@@ -1,0 +1,47 @@
+{
+ "tabs": [
+  {
+   "vis": true,
+   "attr": "data-shell-tab=next",
+   "name": "Next step"
+  },
+  {
+   "vis": true,
+   "attr": "data-shell-tab=plan",
+   "name": "Your plan"
+  },
+  {
+   "vis": true,
+   "attr": "data-shell-tab=day",
+   "name": "The Day"
+  },
+  {
+   "vis": true,
+   "attr": "data-shell-tab=after",
+   "name": "After"
+  }
+ ],
+ "side": [],
+ "parts": [],
+ "doors": [],
+ "rows": [],
+ "search": [
+  {
+   "vis": true,
+   "attr": "data-phone-search=true",
+   "name": "Search"
+  }
+ ],
+ "menu": [
+  {
+   "vis": false,
+   "attr": "",
+   "name": "All sections of your plan"
+  },
+  {
+   "vis": false,
+   "attr": "",
+   "name": "Sections"
+  }
+ ]
+}

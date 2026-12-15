@@ -1,0 +1,2858 @@
+{
+ "built": "2026-12-15",
+ "note": "Built from source by scripts/buildInventory.mjs. Populations are counted separately.",
+ "populations": {
+  "screen": 110,
+  "state": 5,
+  "guest": 8,
+  "step-target": 55
+ },
+ "uniqueIds": 178,
+ "doorKeys": [
+  "venue",
+  "guests",
+  "food",
+  "budget",
+  "vendors",
+  "space",
+  "days",
+  "seating",
+  "tasks",
+  "calendar",
+  "decisions",
+  "risks",
+  "rain",
+  "messages",
+  "lodging",
+  "air",
+  "ground",
+  "crabs",
+  "costshare",
+  "split",
+  "meaning",
+  "family",
+  "cohosts",
+  "ask",
+  "pass",
+  "help",
+  "settings"
+ ],
+ "entries": [
+  {
+   "id": "tab:next",
+   "population": "screen",
+   "kind": "tab",
+   "title": "Next step",
+   "match": {
+    "place": "next"
+   },
+   "reach": [
+    "[data-shell-tab=next] / [data-shell-place=next]",
+    "palette"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx SHELL_TABS"
+  },
+  {
+   "id": "tab:plan",
+   "population": "screen",
+   "kind": "tab",
+   "title": "Your plan",
+   "match": {
+    "place": "plan"
+   },
+   "reach": [
+    "[data-shell-tab=plan] / [data-shell-place=plan]",
+    "palette"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx SHELL_TABS"
+  },
+  {
+   "id": "tab:day",
+   "population": "screen",
+   "kind": "tab",
+   "title": "The Day",
+   "match": {
+    "place": "day"
+   },
+   "reach": [
+    "[data-shell-tab=day] / [data-shell-place=day]",
+    "palette"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx SHELL_TABS"
+  },
+  {
+   "id": "tab:after",
+   "population": "screen",
+   "kind": "tab",
+   "title": "After",
+   "match": {
+    "place": "after"
+   },
+   "reach": [
+    "[data-shell-tab=after] / [data-shell-place=after]",
+    "palette"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx SHELL_TABS"
+  },
+  {
+   "id": "sheet:pass",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "The One-Event Pass",
+   "match": {
+    "title": "The One-Event Pass"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=pass]",
+    "rail [data-side-section=pass]",
+    "palette"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx sheet.kind === 'pass'"
+  },
+  {
+   "id": "sheet:space",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Space, seats & helpers",
+   "match": {
+    "title": "Space, seats & helpers"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=space]",
+    "rail [data-side-section=space]",
+    "palette"
+   ],
+   "needs": {
+    "notPair": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'space'"
+  },
+  {
+   "id": "sheet:meaning",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Make it yours",
+   "match": {
+    "title": "Make it yours"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=meaning]",
+    "rail [data-side-section=meaning]",
+    "palette"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx sheet.kind === 'meaning'"
+  },
+  {
+   "id": "sheet:vendors",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "People you’re hiring",
+   "match": {
+    "title": "People you’re hiring"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=vendors]",
+    "rail [data-side-section=vendors]",
+    "palette"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx sheet.kind === 'vendors'"
+  },
+  {
+   "id": "sheet:risks",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "What could go wrong",
+   "match": {
+    "title": "What could go wrong"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=risks]",
+    "rail [data-side-section=risks]",
+    "palette"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx sheet.kind === 'risks'"
+  },
+  {
+   "id": "sheet:tasks",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Your checklist",
+   "match": {
+    "title": "Your checklist"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=tasks]",
+    "rail [data-side-section=tasks]",
+    "palette"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx sheet.kind === 'tasks'"
+  },
+  {
+   "id": "sheet:food",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Food, drinks & supplies",
+   "match": {
+    "title": "Food, drinks & supplies"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=food]",
+    "rail [data-side-section=food]",
+    "palette"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx sheet.kind === 'food'"
+  },
+  {
+   "id": "sheet:foodplan",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Food, drinks & supplies",
+   "match": {
+    "title": "Food, drinks & supplies"
+   },
+   "reach": [
+    "opened from inside another screen (setSheet({kind:'foodplan'}))"
+   ],
+   "needs": {
+    "inside": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'foodplan'"
+  },
+  {
+   "id": "sheet:bringing",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Food, drinks & supplies",
+   "match": {
+    "title": "Food, drinks & supplies"
+   },
+   "reach": [
+    "opened from inside another screen (setSheet({kind:'bringing'}))"
+   ],
+   "needs": {
+    "inside": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'bringing'"
+  },
+  {
+   "id": "sheet:seating",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Who sits where",
+   "match": {
+    "title": "Who sits where"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=seating]",
+    "rail [data-side-section=seating]",
+    "palette"
+   ],
+   "needs": {
+    "notPair": true,
+    "notTrip": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'seating'"
+  },
+  {
+   "id": "sheet:lodging",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Travel & where you are staying",
+   "match": {
+    "title": "Travel & where you are staying"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=lodging]",
+    "rail [data-side-section=lodging]",
+    "palette"
+   ],
+   "needs": {
+    "travel": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'lodging'"
+  },
+  {
+   "id": "sheet:costshare",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Who pays for what",
+   "match": {
+    "title": "Who pays for what"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=costshare]",
+    "rail [data-side-section=costshare]",
+    "palette"
+   ],
+   "needs": {
+    "travel": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'costshare'"
+  },
+  {
+   "id": "sheet:ground",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Getting around",
+   "match": {
+    "title": "Getting around"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=ground]",
+    "rail [data-side-section=ground]",
+    "palette"
+   ],
+   "needs": {
+    "travel": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'ground'"
+  },
+  {
+   "id": "sheet:air",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Getting here",
+   "match": {
+    "title": "Getting here"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=air]",
+    "rail [data-side-section=air]",
+    "palette"
+   ],
+   "needs": {
+    "travel": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'air'"
+  },
+  {
+   "id": "sheet:settings",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "You & settings",
+   "match": {
+    "title": "You & settings"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=settings]",
+    "rail [data-side-section=settings]",
+    "palette"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx sheet.kind === 'settings'"
+  },
+  {
+   "id": "sheet:messages",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Messages",
+   "match": {
+    "title": "Messages"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=messages]",
+    "rail [data-side-section=messages]",
+    "palette"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx sheet.kind === 'messages'"
+  },
+  {
+   "id": "sheet:nav",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Menu",
+   "match": {
+    "title": "Menu"
+   },
+   "reach": [
+    "opened from inside another screen (setSheet({kind:'nav'}))"
+   ],
+   "needs": {
+    "inside": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'nav'"
+  },
+  {
+   "id": "sheet:shop-share",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Share the list",
+   "match": {
+    "title": "Share the list"
+   },
+   "reach": [
+    "opened from inside another screen (setSheet({kind:'shop-share'}))"
+   ],
+   "needs": {
+    "inside": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'shop-share'"
+  },
+  {
+   "id": "sheet:shop-prices",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Prices",
+   "match": {
+    "title": "Prices"
+   },
+   "reach": [
+    "opened from inside another screen (setSheet({kind:'shop-prices'}))"
+   ],
+   "needs": {
+    "inside": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'shop-prices'"
+  },
+  {
+   "id": "sheet:invite-check",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Before your invite goes out",
+   "match": {
+    "title": "Before your invite goes out"
+   },
+   "reach": [
+    "opened from inside another screen (setSheet({kind:'invite-check'}))"
+   ],
+   "needs": {
+    "inside": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'invite-check'"
+  },
+  {
+   "id": "sheet:invite-design",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Invite page",
+   "match": {
+    "title": "Invite page"
+   },
+   "reach": [
+    "opened from inside another screen (setSheet({kind:'invite-design'}))"
+   ],
+   "needs": {
+    "inside": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'invite-design'"
+  },
+  {
+   "id": "sheet:invite-sent",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "What went out",
+   "match": {
+    "title": "What went out"
+   },
+   "reach": [
+    "opened from inside another screen (setSheet({kind:'invite-sent'}))"
+   ],
+   "needs": {
+    "inside": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'invite-sent'"
+  },
+  {
+   "id": "sheet:date",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Date & time",
+   "match": {
+    "title": "Date & time"
+   },
+   "reach": [
+    "opened from inside another screen (setSheet({kind:'date'}))"
+   ],
+   "needs": {
+    "inside": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'date'"
+  },
+  {
+   "id": "sheet:venue",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Venue",
+   "match": {
+    "title": "Venue"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=venue]",
+    "rail [data-side-section=venue]",
+    "palette"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx sheet.kind === 'venue'"
+  },
+  {
+   "id": "sheet:sections",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "All sections",
+   "match": {
+    "title": "All sections"
+   },
+   "reach": [
+    "opened from inside another screen (setSheet({kind:'sections'}))"
+   ],
+   "needs": {
+    "inside": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'sections'"
+  },
+  {
+   "id": "sheet:help",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Feeling stuck?",
+   "match": {
+    "title": "Feeling stuck?"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=help]",
+    "rail [data-side-section=help]",
+    "palette"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx sheet.kind === 'help'"
+  },
+  {
+   "id": "sheet:ask",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Ask No Guesswork",
+   "match": {
+    "title": "Ask No Guesswork"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=ask]",
+    "rail [data-side-section=ask]",
+    "palette"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx sheet.kind === 'ask'"
+  },
+  {
+   "id": "sheet:budget",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Your money",
+   "match": {
+    "title": "Your money"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=budget]",
+    "rail [data-side-section=budget]",
+    "palette"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx sheet.kind === 'budget'"
+  },
+  {
+   "id": "sheet:draft",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Written for you",
+   "match": {
+    "title": "Written for you"
+   },
+   "reach": [
+    "opened from inside another screen (setSheet({kind:'draft'}))"
+   ],
+   "needs": {
+    "inside": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'draft'"
+  },
+  {
+   "id": "sheet:decisions",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Calls to make",
+   "match": {
+    "title": "Calls to make"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=decisions]",
+    "rail [data-side-section=decisions]",
+    "palette"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx sheet.kind === 'decisions'"
+  },
+  {
+   "id": "sheet:celebration",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "The dinner",
+   "match": {
+    "title": "The dinner"
+   },
+   "reach": [
+    "opened from inside another screen (setSheet({kind:'celebration'}))"
+   ],
+   "needs": {
+    "inside": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'celebration'"
+  },
+  {
+   "id": "sheet:days",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Your days",
+   "match": {
+    "title": "Your days"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=days]",
+    "rail [data-side-section=days]",
+    "palette"
+   ],
+   "needs": {
+    "multiDay": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'days'"
+  },
+  {
+   "id": "sheet:split",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Split the costs",
+   "match": {
+    "title": "Split the costs"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=split]",
+    "rail [data-side-section=split]",
+    "palette"
+   ],
+   "needs": {
+    "notTravel": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'split'"
+  },
+  {
+   "id": "sheet:family",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Share with family",
+   "match": {
+    "title": "Share with family"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=family]",
+    "rail [data-side-section=family]",
+    "palette"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx sheet.kind === 'family'"
+  },
+  {
+   "id": "sheet:calendar",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Calendar",
+   "match": {
+    "title": "Calendar"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=calendar]",
+    "rail [data-side-section=calendar]",
+    "palette"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx sheet.kind === 'calendar'"
+  },
+  {
+   "id": "sheet:remind",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Reminders in your calendar",
+   "match": {
+    "title": "Reminders in your calendar"
+   },
+   "reach": [
+    "opened from inside another screen (setSheet({kind:'remind'}))"
+   ],
+   "needs": {
+    "inside": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'remind'"
+  },
+  {
+   "id": "sheet:cohosts",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Co-hosts",
+   "match": {
+    "title": "Co-hosts"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=cohosts]",
+    "rail [data-side-section=cohosts]",
+    "palette"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx sheet.kind === 'cohosts'"
+  },
+  {
+   "id": "sheet:rain",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "If it rains",
+   "match": {
+    "title": "If it rains"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=rain]",
+    "rail [data-side-section=rain]",
+    "palette"
+   ],
+   "needs": {
+    "outdoor": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'rain'"
+  },
+  {
+   "id": "sheet:calmer",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "A calmer order",
+   "match": {
+    "title": "A calmer order"
+   },
+   "reach": [
+    "opened from inside another screen (setSheet({kind:'calmer'}))"
+   ],
+   "needs": {
+    "inside": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'calmer'"
+  },
+  {
+   "id": "sheet:shop-run",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Send a run to a helper",
+   "match": {
+    "title": "Send a run to a helper"
+   },
+   "reach": [
+    "opened from inside another screen (setSheet({kind:'shop-run'}))"
+   ],
+   "needs": {
+    "inside": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'shop-run'"
+  },
+  {
+   "id": "sheet:crabs",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "The crab order",
+   "match": {
+    "title": "The crab order"
+   },
+   "reach": [
+    "Your plan row [data-yp-section=crabs]",
+    "rail [data-side-section=crabs]",
+    "palette"
+   ],
+   "needs": {
+    "crabEvent": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'crabs'"
+  },
+  {
+   "id": "sheet:events",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Your plans",
+   "match": {
+    "title": "Your plans"
+   },
+   "reach": [
+    "opened from inside another screen (setSheet({kind:'events'}))"
+   ],
+   "needs": {
+    "inside": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'events'"
+  },
+  {
+   "id": "sheet:qr",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Scan to RSVP",
+   "match": {
+    "title": "Scan to RSVP"
+   },
+   "reach": [
+    "opened from inside another screen (setSheet({kind:'qr'}))"
+   ],
+   "needs": {
+    "inside": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'qr'"
+  },
+  {
+   "id": "sheet:sweep",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Confirm every booking",
+   "match": {
+    "title": "Confirm every booking"
+   },
+   "reach": [
+    "opened from inside another screen (setSheet({kind:'sweep'}))"
+   ],
+   "needs": {
+    "inside": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'sweep'"
+  },
+  {
+   "id": "sheet:thanks",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "The thank-you run",
+   "match": {
+    "title": "The thank-you run"
+   },
+   "reach": [
+    "opened from inside another screen (setSheet({kind:'thanks'}))"
+   ],
+   "needs": {
+    "inside": true
+   },
+   "source": "HostShellV2.jsx sheet.kind === 'thanks'"
+  },
+  {
+   "id": "sheet:guests(default)",
+   "population": "screen",
+   "kind": "sheet",
+   "title": "Guest list / People",
+   "match": {
+    "title": "Guest list"
+   },
+   "reach": [
+    "setSheet({kind:'guests'}) falls to the default title when no kit layer"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx title ternary fallthrough"
+  },
+  {
+   "id": "settings:account",
+   "population": "screen",
+   "kind": "settings-section",
+   "title": "Your account",
+   "match": {
+    "title": "Your account"
+   },
+   "reach": [
+    "You & settings, the raised key"
+   ],
+   "needs": {
+    "look": "neu"
+   },
+   "source": "HostShellV2.jsx NEU_SET_KEYS"
+  },
+  {
+   "id": "settings:plan",
+   "population": "screen",
+   "kind": "settings-section",
+   "title": "How you plan",
+   "match": {
+    "title": "How you plan"
+   },
+   "reach": [
+    "You & settings, the raised key"
+   ],
+   "needs": {
+    "look": "neu"
+   },
+   "source": "HostShellV2.jsx NEU_SET_KEYS"
+  },
+  {
+   "id": "settings:area",
+   "population": "screen",
+   "kind": "settings-section",
+   "title": "Your area",
+   "match": {
+    "title": "Your area"
+   },
+   "reach": [
+    "You & settings, the raised key"
+   ],
+   "needs": {
+    "look": "neu"
+   },
+   "source": "HostShellV2.jsx NEU_SET_KEYS"
+  },
+  {
+   "id": "settings:alerts",
+   "population": "screen",
+   "kind": "settings-section",
+   "title": "Alerts",
+   "match": {
+    "title": "Alerts"
+   },
+   "reach": [
+    "You & settings, the raised key"
+   ],
+   "needs": {
+    "look": "neu"
+   },
+   "source": "HostShellV2.jsx NEU_SET_KEYS"
+  },
+  {
+   "id": "settings:look",
+   "population": "screen",
+   "kind": "settings-section",
+   "title": "Look & sound",
+   "match": {
+    "title": "Look & sound"
+   },
+   "reach": [
+    "You & settings, the raised key"
+   ],
+   "needs": {
+    "look": "neu"
+   },
+   "source": "HostShellV2.jsx NEU_SET_KEYS"
+  },
+  {
+   "id": "settings:data",
+   "population": "screen",
+   "kind": "settings-section",
+   "title": "Your data",
+   "match": {
+    "title": "Your data"
+   },
+   "reach": [
+    "You & settings, the raised key"
+   ],
+   "needs": {
+    "look": "neu"
+   },
+   "source": "HostShellV2.jsx NEU_SET_KEYS"
+  },
+  {
+   "id": "settings:help",
+   "population": "screen",
+   "kind": "settings-section",
+   "title": "Help",
+   "match": {
+    "title": "Help"
+   },
+   "reach": [
+    "You & settings, the raised key"
+   ],
+   "needs": {
+    "look": "neu"
+   },
+   "source": "HostShellV2.jsx NEU_SET_KEYS"
+  },
+  {
+   "id": "settings:improve",
+   "population": "screen",
+   "kind": "settings-section",
+   "title": "Help improve the app",
+   "match": {
+    "title": "Help improve the app"
+   },
+   "reach": [
+    "You & settings, the raised key"
+   ],
+   "needs": {
+    "look": "neu"
+   },
+   "source": "HostShellV2.jsx NEU_SET_KEYS"
+  },
+  {
+   "id": "part:food",
+   "population": "screen",
+   "kind": "part-page",
+   "title": "Food, drinks & supplies",
+   "match": {
+    "partsKit": "food"
+   },
+   "reach": [
+    "the same door as the sheet of that name (the kit draws it as a page)"
+   ],
+   "needs": {},
+   "source": "PartsKitV2.jsx PART_TITLE"
+  },
+  {
+   "id": "part:venue",
+   "population": "screen",
+   "kind": "part-page",
+   "title": "Venue",
+   "match": {
+    "partsKit": "venue"
+   },
+   "reach": [
+    "the same door as the sheet of that name (the kit draws it as a page)"
+   ],
+   "needs": {},
+   "source": "PartsKitV2.jsx PART_TITLE"
+  },
+  {
+   "id": "part:money",
+   "population": "screen",
+   "kind": "part-page",
+   "title": "Your money",
+   "match": {
+    "partsKit": "money"
+   },
+   "reach": [
+    "the same door as the sheet of that name (the kit draws it as a page)"
+   ],
+   "needs": {},
+   "source": "PartsKitV2.jsx PART_TITLE"
+  },
+  {
+   "id": "part:vendors",
+   "population": "screen",
+   "kind": "part-page",
+   "title": "People you’re hiring",
+   "match": {
+    "partsKit": "vendors"
+   },
+   "reach": [
+    "the same door as the sheet of that name (the kit draws it as a page)"
+   ],
+   "needs": {},
+   "source": "PartsKitV2.jsx PART_TITLE"
+  },
+  {
+   "id": "part:calls",
+   "population": "screen",
+   "kind": "part-page",
+   "title": "Calls to make",
+   "match": {
+    "partsKit": "calls"
+   },
+   "reach": [
+    "the same door as the sheet of that name (the kit draws it as a page)"
+   ],
+   "needs": {},
+   "source": "PartsKitV2.jsx PART_TITLE"
+  },
+  {
+   "id": "part:checklist",
+   "population": "screen",
+   "kind": "part-page",
+   "title": "Your checklist",
+   "match": {
+    "partsKit": "checklist"
+   },
+   "reach": [
+    "the same door as the sheet of that name (the kit draws it as a page)"
+   ],
+   "needs": {},
+   "source": "PartsKitV2.jsx PART_TITLE"
+  },
+  {
+   "id": "part:date",
+   "population": "screen",
+   "kind": "part-page",
+   "title": "Date & time",
+   "match": {
+    "partsKit": "date"
+   },
+   "reach": [
+    "the same door as the sheet of that name (the kit draws it as a page)"
+   ],
+   "needs": {},
+   "source": "PartsKitV2.jsx PART_TITLE"
+  },
+  {
+   "id": "part:space",
+   "population": "screen",
+   "kind": "part-page",
+   "title": "Space, seats & helpers",
+   "match": {
+    "partsKit": "space"
+   },
+   "reach": [
+    "the same door as the sheet of that name (the kit draws it as a page)"
+   ],
+   "needs": {},
+   "source": "PartsKitV2.jsx PART_TITLE"
+  },
+  {
+   "id": "part:seating",
+   "population": "screen",
+   "kind": "part-page",
+   "title": "Who sits where",
+   "match": {
+    "partsKit": "seating"
+   },
+   "reach": [
+    "the same door as the sheet of that name (the kit draws it as a page)"
+   ],
+   "needs": {},
+   "source": "PartsKitV2.jsx PART_TITLE"
+  },
+  {
+   "id": "part:risks",
+   "population": "screen",
+   "kind": "part-page",
+   "title": "What could go wrong",
+   "match": {
+    "partsKit": "risks"
+   },
+   "reach": [
+    "the same door as the sheet of that name (the kit draws it as a page)"
+   ],
+   "needs": {},
+   "source": "PartsKitV2.jsx PART_TITLE"
+  },
+  {
+   "id": "part:meaning",
+   "population": "screen",
+   "kind": "part-page",
+   "title": "Make it yours",
+   "match": {
+    "partsKit": "meaning"
+   },
+   "reach": [
+    "the same door as the sheet of that name (the kit draws it as a page)"
+   ],
+   "needs": {},
+   "source": "PartsKitV2.jsx PART_TITLE"
+  },
+  {
+   "id": "guests-kit:guests",
+   "population": "screen",
+   "kind": "guests-kit-page",
+   "title": "Guests",
+   "match": {
+    "guestsKit": "guests"
+   },
+   "reach": [
+    "Guests & invite door, then its rows"
+   ],
+   "needs": {},
+   "source": "GuestsKitV2.jsx TITLE"
+  },
+  {
+   "id": "guests-kit:invite",
+   "population": "screen",
+   "kind": "guests-kit-page",
+   "title": "Your invite",
+   "match": {
+    "guestsKit": "invite"
+   },
+   "reach": [
+    "Guests & invite door, then its rows"
+   ],
+   "needs": {
+    "notPair": true
+   },
+   "source": "GuestsKitV2.jsx TITLE"
+  },
+  {
+   "id": "guests-kit:invite-design",
+   "population": "screen",
+   "kind": "guests-kit-page",
+   "title": "Design your invite",
+   "match": {
+    "guestsKit": "invite-design"
+   },
+   "reach": [
+    "Guests & invite door, then its rows"
+   ],
+   "needs": {
+    "notPair": true
+   },
+   "source": "GuestsKitV2.jsx TITLE"
+  },
+  {
+   "id": "guests-kit:invite-message",
+   "population": "screen",
+   "kind": "guests-kit-page",
+   "title": "Message",
+   "match": {
+    "guestsKit": "invite-message"
+   },
+   "reach": [
+    "Guests & invite door, then its rows"
+   ],
+   "needs": {
+    "notPair": true
+   },
+   "source": "GuestsKitV2.jsx TITLE"
+  },
+  {
+   "id": "guests-kit:invite-rules",
+   "population": "screen",
+   "kind": "guests-kit-page",
+   "title": "Rules",
+   "match": {
+    "guestsKit": "invite-rules"
+   },
+   "reach": [
+    "Guests & invite door, then its rows"
+   ],
+   "needs": {
+    "notPair": true
+   },
+   "source": "GuestsKitV2.jsx TITLE"
+  },
+  {
+   "id": "guests-kit:updates",
+   "population": "screen",
+   "kind": "guests-kit-page",
+   "title": "Updates and questions",
+   "match": {
+    "guestsKit": "updates"
+   },
+   "reach": [
+    "Guests & invite door, then its rows"
+   ],
+   "needs": {},
+   "source": "GuestsKitV2.jsx TITLE"
+  },
+  {
+   "id": "overlay:search",
+   "population": "screen",
+   "kind": "overlay",
+   "title": "Search",
+   "match": {
+    "title": "Search"
+   },
+   "reach": [
+    "[data-shell-search] or Cmd-K or /"
+   ],
+   "needs": {},
+   "source": "SearchPalette.jsx"
+  },
+  {
+   "id": "overlay:calm-entry",
+   "population": "screen",
+   "kind": "overlay",
+   "title": "Calm entry (neu)",
+   "match": {
+    "title": "Calm entry (neu)"
+   },
+   "reach": [
+    "first open of a plan in the neu look when calm"
+   ],
+   "needs": {},
+   "source": "NeuCalmEntry.jsx"
+  },
+  {
+   "id": "overlay:calm-top",
+   "population": "screen",
+   "kind": "overlay",
+   "title": "Quiet until ... / See what’s below",
+   "match": {
+    "title": "Quiet until ... / See what’s below"
+   },
+   "reach": [
+    "Next step when nothing is due (listIsCalm and mayBeCalm)"
+   ],
+   "needs": {},
+   "source": "NeuCalmTop.jsx + HostShellV2.jsx .cp-look"
+  },
+  {
+   "id": "overlay:oaat",
+   "population": "screen",
+   "kind": "overlay",
+   "title": "One at a time (shopping)",
+   "match": {
+    "title": "One at a time (shopping)"
+   },
+   "reach": [
+    "shopping list, \"one at a time\""
+   ],
+   "needs": {},
+   "source": "NeuOneAtATime.jsx"
+  },
+  {
+   "id": "overlay:round-two",
+   "population": "screen",
+   "kind": "overlay",
+   "title": "Round two",
+   "match": {
+    "title": "Round two"
+   },
+   "reach": [
+    "after-event second round"
+   ],
+   "needs": {},
+   "source": "NeuRoundTwo.jsx"
+  },
+  {
+   "id": "overlay:day-board",
+   "population": "screen",
+   "kind": "overlay",
+   "title": "The day, stood up",
+   "match": {
+    "title": "The day, stood up"
+   },
+   "reach": [
+    "The Day, neu look"
+   ],
+   "needs": {},
+   "source": "NeuVpDay.jsx"
+  },
+  {
+   "id": "overlay:day-more",
+   "population": "screen",
+   "kind": "overlay",
+   "title": "More for today",
+   "match": {
+    "title": "More for today"
+   },
+   "reach": [
+    "The Day, \"more\""
+   ],
+   "needs": {},
+   "source": "DayPage.jsx"
+  },
+  {
+   "id": "overlay:vendor-card",
+   "population": "screen",
+   "kind": "overlay",
+   "title": "Vendor card (neu)",
+   "match": {
+    "title": "Vendor card (neu)"
+   },
+   "reach": [
+    "People you’re hiring, Hire"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx neu-vc-sheet"
+  },
+  {
+   "id": "overlay:vendor-more",
+   "population": "screen",
+   "kind": "overlay",
+   "title": "More for <vendor> (menu)",
+   "match": {
+    "title": "More for <vendor> (menu)"
+   },
+   "reach": [
+    "vendor card, More"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx:29880"
+  },
+  {
+   "id": "overlay:receipt",
+   "population": "screen",
+   "kind": "overlay",
+   "title": "Receipt sheet",
+   "match": {
+    "title": "Receipt sheet"
+   },
+   "reach": [
+    "Your money, add a receipt"
+   ],
+   "needs": {},
+   "source": "ReceiptSheet.jsx"
+  },
+  {
+   "id": "overlay:item-sheet",
+   "population": "screen",
+   "kind": "overlay",
+   "title": "Shopping item sheet",
+   "match": {
+    "title": "Shopping item sheet"
+   },
+   "reach": [
+    "shopping list row"
+   ],
+   "needs": {},
+   "source": "NeuItemSheet.jsx"
+  },
+  {
+   "id": "overlay:photo-viewer",
+   "population": "screen",
+   "kind": "overlay",
+   "title": "Photo viewer",
+   "match": {
+    "title": "Photo viewer"
+   },
+   "reach": [
+    "a plan photo"
+   ],
+   "needs": {},
+   "source": "PhotoViewer.jsx / PhotoStrip.jsx"
+  },
+  {
+   "id": "overlay:invite-full",
+   "population": "screen",
+   "kind": "overlay",
+   "title": "Invite design, full (neu)",
+   "match": {
+    "title": "Invite design, full (neu)"
+   },
+   "reach": [
+    "Guests kit, Design your invite"
+   ],
+   "needs": {},
+   "source": "NeuInviteDesign.jsx"
+  },
+  {
+   "id": "overlay:flights-filters",
+   "population": "screen",
+   "kind": "overlay",
+   "title": "Flight filters",
+   "match": {
+    "title": "Flight filters"
+   },
+   "reach": [
+    "Getting here, flights, Filters"
+   ],
+   "needs": {},
+   "source": "FlightsCockpit.jsx"
+  },
+  {
+   "id": "overlay:plans-switcher",
+   "population": "screen",
+   "kind": "overlay",
+   "title": "Your plans (switcher)",
+   "match": {
+    "title": "Your plans (switcher)"
+   },
+   "reach": [
+    "plan name chevron"
+   ],
+   "needs": {},
+   "source": "PlanSwitcherSheet.jsx"
+  },
+  {
+   "id": "overlay:whats-new",
+   "population": "screen",
+   "kind": "overlay",
+   "title": "What’s new",
+   "match": {
+    "title": "What’s new"
+   },
+   "reach": [
+    "Settings, version"
+   ],
+   "needs": {},
+   "source": "WhatsNew.jsx"
+  },
+  {
+   "id": "overlay:calendar-reminders",
+   "population": "screen",
+   "kind": "overlay",
+   "title": "Reminders in your calendar",
+   "match": {
+    "title": "Reminders in your calendar"
+   },
+   "reach": [
+    "Calendar, Keep it in your calendar"
+   ],
+   "needs": {},
+   "source": "RemindersSheet.jsx"
+  },
+  {
+   "id": "overlay:shell-menu",
+   "population": "screen",
+   "kind": "overlay",
+   "title": "Shell menu (drawer)",
+   "match": {
+    "title": "Shell menu (drawer)"
+   },
+   "reach": [
+    "hamburger at 820 default look"
+   ],
+   "needs": {},
+   "source": "ShellMenuSheet.jsx"
+  },
+  {
+   "id": "overlay:all-sections",
+   "population": "screen",
+   "kind": "overlay",
+   "title": "All sections (index)",
+   "match": {
+    "title": "All sections (index)"
+   },
+   "reach": [
+    "phone and tall iPad pill"
+   ],
+   "needs": {},
+   "source": "AllSectionsSheet.jsx"
+  },
+  {
+   "id": "page:create",
+   "population": "screen",
+   "kind": "page",
+   "title": "Create (what are we planning?)",
+   "match": {
+    "title": "Create (what are we planning?)"
+   },
+   "reach": [
+    "Start my event, or New plan"
+   ],
+   "needs": {},
+   "source": "CreatePage.jsx"
+  },
+  {
+   "id": "page:trip-flights",
+   "population": "screen",
+   "kind": "page",
+   "title": "Flights page",
+   "match": {
+    "title": "Flights page"
+   },
+   "reach": [
+    "Getting here, Flights"
+   ],
+   "needs": {},
+   "source": "TripFlights.jsx / FlightsCockpit.jsx"
+  },
+  {
+   "id": "page:trip-bookings",
+   "population": "screen",
+   "kind": "page",
+   "title": "Bookings",
+   "match": {
+    "title": "Bookings"
+   },
+   "reach": [
+    "Bookings (trip vendors)"
+   ],
+   "needs": {},
+   "source": "TripBookings.jsx"
+  },
+  {
+   "id": "page:lodging-cockpit",
+   "population": "screen",
+   "kind": "page",
+   "title": "Go find some places (lodging cockpit)",
+   "match": {
+    "title": "Go find some places (lodging cockpit)"
+   },
+   "reach": [
+    "Travel & where you are staying"
+   ],
+   "needs": {},
+   "source": "LodgingCockpit.jsx (?demo=lodging)"
+  },
+  {
+   "id": "page:neu-wrapped",
+   "population": "screen",
+   "kind": "page",
+   "title": "Wrapped (after)",
+   "match": {
+    "title": "Wrapped (after)"
+   },
+   "reach": [
+    "After, a finished event"
+   ],
+   "needs": {},
+   "source": "NeuWrapped.jsx"
+  },
+  {
+   "id": "page:neu-stuck",
+   "population": "screen",
+   "kind": "page",
+   "title": "Feeling stuck (neu)",
+   "match": {
+    "title": "Feeling stuck (neu)"
+   },
+   "reach": [
+    "Feeling stuck?"
+   ],
+   "needs": {},
+   "source": "NeuStuck.jsx"
+  },
+  {
+   "id": "page:neu-thanks-run",
+   "population": "screen",
+   "kind": "page",
+   "title": "The thank-you run (neu)",
+   "match": {
+    "title": "The thank-you run (neu)"
+   },
+   "reach": [
+    "After"
+   ],
+   "needs": {},
+   "source": "NeuThanksRun.jsx"
+  },
+  {
+   "id": "page:neu-crab-order",
+   "population": "screen",
+   "kind": "page",
+   "title": "The crab order (neu)",
+   "match": {
+    "title": "The crab order (neu)"
+   },
+   "reach": [
+    "crab events"
+   ],
+   "needs": {},
+   "source": "NeuCrabOrder.jsx"
+  },
+  {
+   "id": "page:pair-travelers",
+   "population": "screen",
+   "kind": "page",
+   "title": "Travelers (pair)",
+   "match": {
+    "title": "Travelers (pair)"
+   },
+   "reach": [
+    "pair trips, Who’s going"
+   ],
+   "needs": {},
+   "source": "PairTravelers.jsx"
+  },
+  {
+   "id": "page:inline-day",
+   "population": "screen",
+   "kind": "page",
+   "title": "The Day (page)",
+   "match": {
+    "title": "The Day (page)"
+   },
+   "reach": [
+    "The Day tab"
+   ],
+   "needs": {},
+   "source": "DayPage.jsx"
+  },
+  {
+   "id": "page:after",
+   "population": "screen",
+   "kind": "page",
+   "title": "After (page)",
+   "match": {
+    "title": "After (page)"
+   },
+   "reach": [
+    "After tab"
+   ],
+   "needs": {},
+   "source": "AfterPage.jsx / NeuAfterPage.jsx"
+  },
+  {
+   "id": "page:neu-venue",
+   "population": "screen",
+   "kind": "page",
+   "title": "Venue (neu page)",
+   "match": {
+    "title": "Venue (neu page)"
+   },
+   "reach": [
+    "Venue door in the neu look"
+   ],
+   "needs": {},
+   "source": "NeuVenuePage.jsx"
+  },
+  {
+   "id": "page:neu-date",
+   "population": "screen",
+   "kind": "page",
+   "title": "Date page (neu)",
+   "match": {
+    "title": "Date page (neu)"
+   },
+   "reach": [
+    "Date & time"
+   ],
+   "needs": {},
+   "source": "NeuDatePage.jsx / DatePartPage.jsx"
+  },
+  {
+   "id": "page:neu-calls",
+   "population": "screen",
+   "kind": "page",
+   "title": "Calls (neu)",
+   "match": {
+    "title": "Calls (neu)"
+   },
+   "reach": [
+    "Calls to make"
+   ],
+   "needs": {},
+   "source": "NeuCalls.jsx / CallsPartPage.jsx"
+  },
+  {
+   "id": "page:neu-hiring",
+   "population": "screen",
+   "kind": "page",
+   "title": "People you’re hiring (neu)",
+   "match": {
+    "title": "People you’re hiring (neu)"
+   },
+   "reach": [
+    "hiring door"
+   ],
+   "needs": {},
+   "source": "NeuHiring.jsx"
+  },
+  {
+   "id": "page:neu-seats",
+   "population": "screen",
+   "kind": "page",
+   "title": "Seats (neu)",
+   "match": {
+    "title": "Seats (neu)"
+   },
+   "reach": [
+    "Who sits where"
+   ],
+   "needs": {},
+   "source": "NeuSeats.jsx / SeatingPartPage.jsx"
+  },
+  {
+   "id": "state:load-failure",
+   "population": "state",
+   "kind": "shell-state",
+   "title": "Couldn’t load — please refresh.",
+   "match": {
+    "title": "Couldn’t load — please refresh."
+   },
+   "reach": [
+    "block the HostShellV2 chunk request"
+   ],
+   "needs": {
+    "route": "page.route on the shell chunk"
+   },
+   "source": "main.jsx data-app-failed=load"
+  },
+  {
+   "id": "state:crash",
+   "population": "state",
+   "kind": "shell-state",
+   "title": "ErrorBoundary crash screen",
+   "match": {
+    "title": "ErrorBoundary crash screen"
+   },
+   "reach": [
+    "throw inside a render"
+   ],
+   "needs": {
+    "cannotDriveFromOutside": true
+   },
+   "source": "ErrorBoundary.jsx data-app-failed=crash"
+  },
+  {
+   "id": "state:splash",
+   "population": "state",
+   "kind": "shell-state",
+   "title": "No Guesswork Events splash",
+   "match": {
+    "title": "No Guesswork Events splash"
+   },
+   "reach": [
+    "first load, ngw-v2-splash-seen unset"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx splash"
+  },
+  {
+   "id": "state:welcome",
+   "population": "state",
+   "kind": "shell-state",
+   "title": "Welcome",
+   "match": {
+    "title": "Welcome"
+   },
+   "reach": [
+    "first load, ngw-welcomed unset"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx ngw-welcomed"
+  },
+  {
+   "id": "state:no-plan",
+   "population": "state",
+   "kind": "shell-state",
+   "title": "No plan yet",
+   "match": {
+    "title": "No plan yet"
+   },
+   "reach": [
+    "no saved events"
+   ],
+   "needs": {},
+   "source": "HostShellV2.jsx"
+  },
+  {
+   "id": "guest:rsvp-invite",
+   "population": "guest",
+   "kind": "guest-page",
+   "title": "The invite (?rsvp=CODE)",
+   "match": {
+    "title": "The invite (?rsvp=CODE)"
+   },
+   "reach": [
+    "?rsvp=CODE"
+   ],
+   "needs": {
+    "api": "GET invite by code (mock)"
+   },
+   "source": "InviteV2.jsx"
+  },
+  {
+   "id": "guest:invite-preview",
+   "population": "guest",
+   "kind": "guest-page",
+   "title": "Invite preview (?invite-preview=PLAN_ID)",
+   "match": {
+    "title": "Invite preview (?invite-preview=PLAN_ID)"
+   },
+   "reach": [
+    "?invite-preview=<saved plan id>"
+   ],
+   "needs": {
+    "savedPlan": true
+   },
+   "source": "main.jsx + InviteV2.jsx"
+  },
+  {
+   "id": "guest:vendor-brief",
+   "population": "guest",
+   "kind": "guest-page",
+   "title": "Vendor brief (?vendor=TOKEN)",
+   "match": {
+    "title": "Vendor brief (?vendor=TOKEN)"
+   },
+   "reach": [
+    "?vendor=<legacy base64 snapshot or VB2 code>"
+   ],
+   "needs": {
+    "token": true
+   },
+   "source": "VendorBriefV2.jsx"
+  },
+  {
+   "id": "guest:helper",
+   "population": "guest",
+   "kind": "guest-page",
+   "title": "Helper link (?helper=CODE)",
+   "match": {
+    "title": "Helper link (?helper=CODE)"
+   },
+   "reach": [
+    "?helper=CODE"
+   ],
+   "needs": {
+    "api": "GET helper by code (mock)"
+   },
+   "source": "HelperLinkV2.jsx"
+  },
+  {
+   "id": "guest:family",
+   "population": "guest",
+   "kind": "guest-page",
+   "title": "Family view (?family=CODE)",
+   "match": {
+    "title": "Family view (?family=CODE)"
+   },
+   "reach": [
+    "?family=CODE"
+   ],
+   "needs": {
+    "api": "GET family plan by code (mock)"
+   },
+   "source": "FamilyViewV2.jsx"
+  },
+  {
+   "id": "guest:ask",
+   "population": "guest",
+   "kind": "guest-page",
+   "title": "Guest ask",
+   "match": {
+    "title": "Guest ask"
+   },
+   "reach": [
+    "inside the invite page"
+   ],
+   "needs": {
+    "insideInvite": true
+   },
+   "source": "GuestAskV2.jsx"
+  },
+  {
+   "id": "guest:updates",
+   "population": "guest",
+   "kind": "guest-page",
+   "title": "Guest updates",
+   "match": {
+    "title": "Guest updates"
+   },
+   "reach": [
+    "inside the invite page"
+   ],
+   "needs": {
+    "insideInvite": true
+   },
+   "source": "GuestUpdatesV2.jsx"
+  },
+  {
+   "id": "guest:photos",
+   "population": "guest",
+   "kind": "guest-page",
+   "title": "Guest photos",
+   "match": {
+    "title": "Guest photos"
+   },
+   "reach": [
+    "inside the invite page"
+   ],
+   "needs": {
+    "insideInvite": true
+   },
+   "source": "GuestPhotosV2.jsx"
+  },
+  {
+   "id": "target:day",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "See the day plan",
+   "match": {
+    "label": "See the day plan"
+   },
+   "reach": [
+    "a checklist step whose target is \"day\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "day"
+   },
+   "route": "DAY",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:build-day",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Build the day",
+   "match": {
+    "label": "Build the day"
+   },
+   "reach": [
+    "a checklist step whose target is \"build-day\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "build-day"
+   },
+   "route": "DAY",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:open-day",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open the day",
+   "match": {
+    "label": "Open the day"
+   },
+   "reach": [
+    "a checklist step whose target is \"open-day\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "open-day"
+   },
+   "route": "DAY",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:guests",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open guests",
+   "match": {
+    "label": "Open guests"
+   },
+   "reach": [
+    "a checklist step whose target is \"guests\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "guests"
+   },
+   "route": "{ tab: 'Guests', focusField: 'guests-entry' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:guest-list",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open your guest list",
+   "match": {
+    "label": "Open your guest list"
+   },
+   "reach": [
+    "a checklist step whose target is \"guest-list\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "guest-list"
+   },
+   "route": "{ tab: 'Guests' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:spread",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Plan the menu",
+   "match": {
+    "label": "Plan the menu"
+   },
+   "reach": [
+    "a checklist step whose target is \"spread\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "spread"
+   },
+   "route": "FOOD",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:list",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open the list",
+   "match": {
+    "label": "Open the list"
+   },
+   "reach": [
+    "a checklist step whose target is \"list\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "list"
+   },
+   "route": "FOOD",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:bringing",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Name who’s bringing what",
+   "match": {
+    "label": "Name who’s bringing what"
+   },
+   "reach": [
+    "a checklist step whose target is \"bringing\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "bringing"
+   },
+   "route": "{ tab: 'Planning', focusField: 'bringing' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:diet",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open the allergy counts",
+   "match": {
+    "label": "Open the allergy counts"
+   },
+   "reach": [
+    "a checklist step whose target is \"diet\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "diet"
+   },
+   "route": "{ tab: 'Planning', focusField: 'fp-diet' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:vendors",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Line them up",
+   "match": {
+    "label": "Line them up"
+   },
+   "reach": [
+    "a checklist step whose target is \"vendors\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "vendors"
+   },
+   "route": "firstUndoneVendorRoute",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:vendor-docs",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open the paperwork",
+   "match": {
+    "label": "Open the paperwork"
+   },
+   "reach": [
+    "a checklist step whose target is \"vendor-docs\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "vendor-docs"
+   },
+   "route": "(e) => ({ ...firstUndoneVendorRoute(e), vendorSection: 'documents' })",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:vendor-deliveries",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Check the delivery times",
+   "match": {
+    "label": "Check the delivery times"
+   },
+   "reach": [
+    "a checklist step whose target is \"vendor-deliveries\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "vendor-deliveries"
+   },
+   "route": "deliveryVendorRoute",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:vendors-tab",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open your vendors",
+   "match": {
+    "label": "Open your vendors"
+   },
+   "reach": [
+    "a checklist step whose target is \"vendors-tab\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "vendors-tab"
+   },
+   "route": "{ tab: 'Vendors' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:parking",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open the parking note",
+   "match": {
+    "label": "Open the parking note"
+   },
+   "reach": [
+    "a checklist step whose target is \"parking\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "parking"
+   },
+   "route": "{ focusField: 'parking-notes' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:rides",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open rides",
+   "match": {
+    "label": "Open rides"
+   },
+   "reach": [
+    "a checklist step whose target is \"rides\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "rides"
+   },
+   "route": "{ focusField: 'ground' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:stay",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open the stay",
+   "match": {
+    "label": "Open the stay"
+   },
+   "reach": [
+    "a checklist step whose target is \"stay\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "stay"
+   },
+   "route": "{ focusField: 'lodging' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:cvb",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Find the visitors bureau",
+   "match": {
+    "label": "Find the visitors bureau"
+   },
+   "reach": [
+    "a checklist step whose target is \"cvb\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "cvb"
+   },
+   "route": "{ focusField: 'air' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:arrivals",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open arrivals",
+   "match": {
+    "label": "Open arrivals"
+   },
+   "reach": [
+    "a checklist step whose target is \"arrivals\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "arrivals"
+   },
+   "route": "{ focusField: 'air' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:airports",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open the airports",
+   "match": {
+    "label": "Open the airports"
+   },
+   "reach": [
+    "a checklist step whose target is \"airports\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "airports"
+   },
+   "route": "{ focusField: 'air' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:flights",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open the flights",
+   "match": {
+    "label": "Open the flights"
+   },
+   "reach": [
+    "a checklist step whose target is \"flights\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "flights"
+   },
+   "route": "{ focusField: 'air' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:travel",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open travel & stays",
+   "match": {
+    "label": "Open travel & stays"
+   },
+   "reach": [
+    "a checklist step whose target is \"travel\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "travel"
+   },
+   "route": "{ tab: 'Travel' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:where-staying",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open where everyone stays",
+   "match": {
+    "label": "Open where everyone stays"
+   },
+   "reach": [
+    "a checklist step whose target is \"where-staying\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "where-staying"
+   },
+   "route": "{ tab: 'Travel' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:your-days",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open Your days",
+   "match": {
+    "label": "Open Your days"
+   },
+   "reach": [
+    "a checklist step whose target is \"your-days\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "your-days"
+   },
+   "route": "{ focusField: 'your-days' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:dinner",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open the dinner",
+   "match": {
+    "label": "Open the dinner"
+   },
+   "reach": [
+    "a checklist step whose target is \"dinner\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "dinner"
+   },
+   "route": "{ focusField: 'dinner' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:venue",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open Venue",
+   "match": {
+    "label": "Open Venue"
+   },
+   "reach": [
+    "a checklist step whose target is \"venue\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "venue"
+   },
+   "route": "{ tab: 'Event Details', focusField: 'event-venue' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:details",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open the details",
+   "match": {
+    "label": "Open the details"
+   },
+   "reach": [
+    "a checklist step whose target is \"details\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "details"
+   },
+   "route": "{ tab: 'Event Details' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:invite",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open the invite",
+   "match": {
+    "label": "Open the invite"
+   },
+   "reach": [
+    "a checklist step whose target is \"invite\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "invite"
+   },
+   "route": "{ focusField: 'guests-invites' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:share-invite",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open share & invite",
+   "match": {
+    "label": "Open share & invite"
+   },
+   "reach": [
+    "a checklist step whose target is \"share-invite\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "share-invite"
+   },
+   "route": "{ focusField: 'guests-invites' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:updates",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open updates to everyone",
+   "match": {
+    "label": "Open updates to everyone"
+   },
+   "reach": [
+    "a checklist step whose target is \"updates\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "updates"
+   },
+   "route": "{ tab: 'Guests', focusField: 'guests-updates' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:money",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open your money",
+   "match": {
+    "label": "Open your money"
+   },
+   "reach": [
+    "a checklist step whose target is \"money\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "money"
+   },
+   "route": "{ tab: 'Budget', focusField: 'hsp-budget' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:sponsors",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open your sponsors",
+   "match": {
+    "label": "Open your sponsors"
+   },
+   "reach": [
+    "a checklist step whose target is \"sponsors\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "sponsors"
+   },
+   "route": "{ focusField: 'budget-sponsors' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:sponsor-ask",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Draft the sponsor ask",
+   "match": {
+    "label": "Draft the sponsor ask"
+   },
+   "reach": [
+    "a checklist step whose target is \"sponsor-ask\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "sponsor-ask"
+   },
+   "route": "{ focusField: 'draft-sponsor-ask' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:cost-split",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Split the costs",
+   "match": {
+    "label": "Split the costs"
+   },
+   "reach": [
+    "a checklist step whose target is \"cost-split\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "cost-split"
+   },
+   "route": "{ focusField: 'cost-split' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:assign",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Assign it",
+   "match": {
+    "label": "Assign it"
+   },
+   "reach": [
+    "a checklist step whose target is \"assign\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "assign"
+   },
+   "route": "SPACE",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:space",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open the space list",
+   "match": {
+    "label": "Open the space list"
+   },
+   "reach": [
+    "a checklist step whose target is \"space\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "space"
+   },
+   "route": "SPACE",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:place-notes",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open the place notes",
+   "match": {
+    "label": "Open the place notes"
+   },
+   "reach": [
+    "a checklist step whose target is \"place-notes\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "place-notes"
+   },
+   "route": "SPACE",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:place-rules",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open the place rules",
+   "match": {
+    "label": "Open the place rules"
+   },
+   "reach": [
+    "a checklist step whose target is \"place-rules\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "place-rules"
+   },
+   "route": "{ focusField: 'house-rules' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:borrowed",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open the borrowed list",
+   "match": {
+    "label": "Open the borrowed list"
+   },
+   "reach": [
+    "a checklist step whose target is \"borrowed\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "borrowed"
+   },
+   "route": "{ focusField: 'space-borrowed' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:weather",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Plan for weather",
+   "match": {
+    "label": "Plan for weather"
+   },
+   "reach": [
+    "a checklist step whose target is \"weather\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "weather"
+   },
+   "route": "{ tab: 'Event Details', focusField: 'rain-plan' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:nudge",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open the nudge",
+   "match": {
+    "label": "Open the nudge"
+   },
+   "reach": [
+    "a checklist step whose target is \"nudge\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "nudge"
+   },
+   "route": "{ tab: 'Guests', focusField: 'rsvp-nudge' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:chase",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "(label from event)",
+   "match": {
+    "label": "(e) => (e && showsReplyTracking(e) ? 'Open the nudge' : 'Open guests')"
+   },
+   "reach": [
+    "a checklist step whose target is \"chase\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "chase"
+   },
+   "route": "(e) => (e && showsReplyTracking(e) ? { tab: 'Guests', focusField: 'rsvp-nudge' } : { tab: 'Guests', focusField: 'guests-",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:crab",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open the crab plan",
+   "match": {
+    "label": "Open the crab plan"
+   },
+   "reach": [
+    "a checklist step whose target is \"crab\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "crab"
+   },
+   "route": "{ focusField: 'crab-plan' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:gifts",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Log gifts and cash",
+   "match": {
+    "label": "Log gifts and cash"
+   },
+   "reach": [
+    "a checklist step whose target is \"gifts\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "gifts"
+   },
+   "route": "{ focusField: 'after-gifts' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:album",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Add the album link",
+   "match": {
+    "label": "Add the album link"
+   },
+   "reach": [
+    "a checklist step whose target is \"album\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "album"
+   },
+   "route": "{ focusField: 'after-album' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:hashtag",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Pick the hashtag",
+   "match": {
+    "label": "Pick the hashtag"
+   },
+   "reach": [
+    "a checklist step whose target is \"hashtag\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "hashtag"
+   },
+   "route": "{ focusField: 'meaning-hashtag' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:date-options",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Ask on the invite",
+   "match": {
+    "label": "Ask on the invite"
+   },
+   "reach": [
+    "a checklist step whose target is \"date-options\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "date-options"
+   },
+   "route": "{ focusField: 'date-options' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:set-date",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Set the date",
+   "match": {
+    "label": "Set the date"
+   },
+   "reach": [
+    "a checklist step whose target is \"set-date\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "set-date"
+   },
+   "route": "{ tab: 'Event Details', focusField: 'event-date' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:trip-details",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Draft the trip details",
+   "match": {
+    "label": "Draft the trip details"
+   },
+   "reach": [
+    "a checklist step whose target is \"trip-details\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "trip-details"
+   },
+   "route": "{ focusField: 'draft-trip-details' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:rooms",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Plan who sleeps where",
+   "match": {
+    "label": "Plan who sleeps where"
+   },
+   "reach": [
+    "a checklist step whose target is \"rooms\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "rooms"
+   },
+   "route": "{ focusField: 'lodging-rooms' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:reconfirm",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Reconfirm each booking",
+   "match": {
+    "label": "Reconfirm each booking"
+   },
+   "reach": [
+    "a checklist step whose target is \"reconfirm\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "reconfirm"
+   },
+   "route": "{ focusField: 'reconfirm-sweep' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:rain",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Plan for weather",
+   "match": {
+    "label": "Plan for weather"
+   },
+   "reach": [
+    "a checklist step whose target is \"rain\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "rain"
+   },
+   "route": "{ focusField: 'rain-plan' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:seating",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open seating",
+   "match": {
+    "label": "Open seating"
+   },
+   "reach": [
+    "a checklist step whose target is \"seating\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "seating"
+   },
+   "route": "{ tab: 'Seating' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:timeline",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open the timeline",
+   "match": {
+    "label": "Open the timeline"
+   },
+   "reach": [
+    "a checklist step whose target is \"timeline\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "timeline"
+   },
+   "route": "{ tab: 'Timeline' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:budget-tab",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open your money",
+   "match": {
+    "label": "Open your money"
+   },
+   "reach": [
+    "a checklist step whose target is \"budget-tab\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "budget-tab"
+   },
+   "route": "{ tab: 'Budget' }",
+   "source": "src/lib/stepTarget.js"
+  },
+  {
+   "id": "target:food",
+   "population": "step-target",
+   "kind": "step-target",
+   "title": "Open the food plan",
+   "match": {
+    "label": "Open the food plan"
+   },
+   "reach": [
+    "a checklist step whose target is \"food\" (steps carry it), then its button"
+   ],
+   "needs": {
+    "planTypeWithStepUsingTarget": "food"
+   },
+   "route": "{ tab: 'Planning', focusField: 'food' }",
+   "source": "src/lib/stepTarget.js"
+  }
+ ]
+}

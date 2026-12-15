@@ -11,6 +11,7 @@ export const VP = {
   t1180: { name: '1180x820 touch', w: 1180, h: 820, touch: true },
   t820: { name: '820x1180 touch', w: 820, h: 1180, touch: true },
   p390: { name: '390x844 touch', w: 390, h: 844, touch: true, mobile: true },
+  l844: { name: '844x390 sideways touch', w: 844, h: 390, touch: true, mobile: true },
 };
 
 // Controls this audit refuses to activate (owner: the app is billing-live on production; run only against the local e2e build, and never press a
@@ -22,8 +23,8 @@ export const sha = (s) => createHash('sha1').update(String(s)).digest('hex').sli
 
 // One recorder per page: console errors, page errors, requests that are not static assets, popups, dialogs, downloads.
 export const recorder = (page) => {
-  const r = { errors: [], reqs: [], popups: [], dialogs: [], downloads: [], blocked: [] };
-  page.on('console', (m) => { if (m.type() === 'error') { const t = m.text(); if (!/Failed to load resource.*(e2e-mock|invalid)|net::ERR_(NAME_NOT_RESOLVED|BLOCKED|FAILED)/i.test(t)) r.errors.push(t.slice(0, 240)); else r.blocked.push(t.slice(0, 120)); } });
+  const r = { errors: [], reqs: [], popups: [], dialogs: [], downloads: [], blocked: [], expected401: [] };
+  page.on('console', (m) => { if (m.type() === 'error') { const t = m.text(); if (/status of 401/.test(t)) { r.expected401.push(t.slice(0, 120)); return; } if (!/Failed to load resource.*(e2e-mock|invalid)|net::ERR_(NAME_NOT_RESOLVED|BLOCKED|FAILED)/i.test(t)) r.errors.push(t.slice(0, 240)); else r.blocked.push(t.slice(0, 120)); } });
   page.on('pageerror', (e) => r.errors.push('PAGEERROR ' + String(e.message || e).slice(0, 240)));
   page.on('request', (q) => { const t = q.resourceType(); if (['fetch', 'xhr', 'websocket', 'eventsource', 'ping'].includes(t) || (t === 'document' && q.isNavigationRequest())) r.reqs.push(q.method() + ' ' + q.url().replace(/\?.*$/, '').slice(0, 140)); });
   page.on('popup', (p) => { r.popups.push(p.url().slice(0, 140)); p.close().catch(() => {}); });

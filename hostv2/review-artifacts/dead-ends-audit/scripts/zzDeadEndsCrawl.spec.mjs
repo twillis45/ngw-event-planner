@@ -110,13 +110,19 @@ for (const cfg of CFGS) {
         if (seenCover.has(ck)) { out.notClicked.push({ screen: key, name: d.name, why: 'covered by an earlier run' }); continue; }
         const cur = await finder(d); if (!cur) { out.notClicked.push({ screen: key, name: d.name, why: 'gone after earlier click' }); continue; }
         const m = mark(rec); const before = await snap(page);
+        // KIT FIX (round 2): the control's OWN state counts as a change (a chip that flips aria-pressed is not dead), and a text field is a field, not a button.
+        const ownOf = () => page.evaluate((i) => { const e = document.querySelector(`[data-zz="${i}"]`); return e ? [...e.attributes].filter((a) => a.name !== 'data-zz').map((a) => a.name + '=' + a.value).join(';') + '|' + (e.value ?? '') + '|' + (document.activeElement === e) : 'gone'; }, d.i).catch(() => 'gone');
+        const own0 = await ownOf();
+        const isField = d.tag === 'textarea' || d.tag === 'select' || (d.tag === 'input' && !/^(button|submit|checkbox|radio|reset|image|file|color|range)$/.test(d.type || 'text'));
         const res = await press(page, cur, cfg.vp); clicks++;
         await page.waitForTimeout(350);
         let after = await snap(page); let net = since(rec, m); let changed = diff(before, after);
+        { const own1 = await ownOf(); if (own1 !== own0 && own1 !== 'gone') changed = [...changed, 'own']; if (isField && (await page.evaluate((i) => document.activeElement === document.querySelector(`[data-zz="${i}"]`), d.i).catch(() => false))) changed = [...changed, 'field-focus']; }
         let dead = res.ok && !changed.length && !net.reqs.length && !net.popups.length && !net.downloads.length && !net.dialogs.length;
         let kb = null;
         if (dead) { // one more second, then the keyboard, before calling it dead
           await page.waitForTimeout(900); after = await snap(page); net = since(rec, m); changed = diff(before, after);
+          { const own1 = await ownOf(); if (own1 !== own0 && own1 !== 'gone') changed = [...changed, 'own']; }
           dead = !changed.length && !net.reqs.length && !net.popups.length && !net.downloads.length && !net.dialogs.length;
           if (dead) { const loc = page.locator(`[data-zz="${d.i}"]`).first(); const m2 = mark(rec); await loc.focus({ timeout: 1500 }).catch(() => {}); await page.keyboard.press('Enter').catch(() => {}); await page.waitForTimeout(600); const a2 = await snap(page); const n2 = since(rec, m2); kb = diff(before, a2).filter((x) => x !== 'focus').length > 0 || n2.reqs.length > 0; if (kb) { dead = false; changed = diff(before, a2); } }
         }

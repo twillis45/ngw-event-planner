@@ -1,0 +1,538 @@
+{
+ "first": [
+  {
+   "n": "Couples Trip",
+   "d": "",
+   "c": "tt-title"
+  },
+  {
+   "n": "Name it",
+   "d": "",
+   "c": "tt-nameit"
+  },
+  {
+   "n": "Your steps by when they’re due: 21 this ",
+   "d": "",
+   "c": "pulse-rw"
+  },
+  {
+   "n": "Budget $0, tap to type an exact number",
+   "d": "",
+   "c": "neu-bd-mid"
+  },
+  {
+   "n": "Save it",
+   "d": "",
+   "c": "cta"
+  },
+  {
+   "n": "Cancel",
+   "d": "",
+   "c": "neu-key"
+  },
+  {
+   "n": "What’s counted Close ▴",
+   "d": "",
+   "c": "wc-bar"
+  },
+  {
+   "n": "Confirm the first day’s start time",
+   "d": "",
+   "c": "frow"
+  },
+  {
+   "n": "Where it happens handled",
+   "d": "",
+   "c": "line"
+  },
+  {
+   "n": "Guests handled",
+   "d": "",
+   "c": "line"
+  },
+  {
+   "n": "Sort where you are staying",
+   "d": "",
+   "c": "frow"
+  },
+  {
+   "n": "Set your budget",
+   "d": "",
+   "c": "frow"
+  },
+  {
+   "n": "+ 1 more worth protecting",
+   "d": "",
+   "c": "mini"
+  },
+  {
+   "n": "Calls to make Worth a look — 8 open",
+   "d": "",
+   "c": "pill"
+  },
+  {
+   "n": "Checklist Worth a look — 20 late",
+   "d": "",
+   "c": "pill"
+  },
+  {
+   "n": "Close what’s counted ▴",
+   "d": "",
+   "c": "wc-close"
+  },
+  {
+   "n": "Couples Trip. Back to the top",
+   "d": "",
+   "c": "shell-ctitle-b"
+  },
+  {
+   "n": "Settings",
+   "d": "",
+   "c": "phone-search"
+  },
+  {
+   "n": "Search",
+   "d": "",
+   "c": "phone-search"
+  },
+  {
+   "n": "Next step",
+   "d": "data-shell-tab=next",
+   "c": "shell-tab"
+  },
+  {
+   "n": "Your plan",
+   "d": "data-shell-tab=plan",
+   "c": "shell-tab"
+  },
+  {
+   "n": "The Day",
+   "d": "data-shell-tab=day",
+   "c": "shell-tab"
+  },
+  {
+   "n": "After",
+   "d": "data-shell-tab=after",
+   "c": "shell-tab"
+  },
+  {
+   "n": "Skip intro",
+   "d": "",
+   "c": "splash"
+  }
+ ],
+ "afterMenu": [
+  {
+   "n": "Settings",
+   "d": "",
+   "c": "phone-search"
+  },
+  {
+   "n": "Search",
+   "d": "",
+   "c": "phone-search"
+  },
+  {
+   "n": "Walk it",
+   "d": "",
+   "c": "chip"
+  },
+  {
+   "n": "Full agenda",
+   "d": "",
+   "c": "chip"
+  },
+  {
+   "n": "Check that you both have an ID airport s",
+   "d": "",
+   "c": "neu-dial-dot"
+  },
+  {
+   "n": "Have your photo ID in hand for the secur",
+   "d": "",
+   "c": "neu-dial-dot"
+  },
+  {
+   "n": "Travel days count as full days, so plan ",
+   "d": "",
+   "c": "neu-dial-dot"
+  },
+  {
+   "n": "If the place is a rental, walk through i",
+   "d": "",
+   "c": "neu-dial-dot"
+  },
+  {
+   "n": "Report anything wrong to the booking sit",
+   "d": "",
+   "c": "neu-dial-dot"
+  },
+  {
+   "n": "Pick the one anchor activity for the res",
+   "d": "",
+   "c": "neu-dial-dot"
+  },
+  {
+   "n": "Leave some of this evening unscheduled",
+   "d": "",
+   "c": "neu-dial-dot"
+  },
+  {
+   "n": "The dinner you reserved ahead",
+   "d": "",
+   "c": "neu-dial-dot"
+  },
+  {
+   "n": "Next: step 2 of 8",
+   "d": "",
+   "c": "neu-dial-well"
+  },
+  {
+   "n": "Earlier",
+   "d": "",
+   "c": "neu-key"
+  },
+  {
+   "n": "Later",
+   "d": "",
+   "c": "neu-key"
+  },
+  {
+   "n": "That’s right — pencil the day from it",
+   "d": "",
+   "c": "neu-key"
+  },
+  {
+   "n": "Another time",
+   "d": "",
+   "c": "neu-key"
+  },
+  {
+   "n": "Set a time ›",
+   "d": "",
+   "c": "tap-44"
+  },
+  {
+   "n": "Every day, one anchor activity at most, ",
+   "d": "",
+   "c": "then-row"
+  },
+  {
+   "n": "Leave unscheduled time, and do not start",
+   "d": "",
+   "c": "then-row"
+  },
+  {
+   "n": "Leave room for a few hours apart if eith",
+   "d": "",
+   "c": "then-row"
+  },
+  {
+   "n": "Print the day sheet",
+   "d": "",
+   "c": "mini"
+  },
+  {
+   "n": "Parking note",
+   "d": "",
+   "c": "mini"
+  },
+  {
+   "n": "Clock now Tap to wake",
+   "d": "",
+   "c": "neu-day-scr"
+  },
+  {
+   "n": "Clock when idle On · 2 min",
+   "d": "",
+   "c": "neu-day-scr"
+  },
+  {
+   "n": "Keep screen on Off",
+   "d": "",
+   "c": "neu-day-scr"
+  },
+  {
+   "n": "Check that you both have an ID airport s",
+   "d": "",
+   "c": "neu-day-row"
+  },
+  {
+   "n": "Have your photo ID in hand for the secur",
+   "d": "",
+   "c": "neu-day-row"
+  },
+  {
+   "n": "Travel days count as full days, so plan ",
+   "d": "",
+   "c": "neu-day-row"
+  },
+  {
+   "n": "If the place is a rental, walk through i",
+   "d": "",
+   "c": "neu-day-row"
+  },
+  {
+   "n": "5 more ›",
+   "d": "",
+   "c": "neu-day-row"
+  },
+  {
+   "n": "Add it",
+   "d": "",
+   "c": "mini"
+  },
+  {
+   "n": "Start to finish 0 of 2 ›",
+   "d": "",
+   "c": "neu-day-pathkey"
+  },
+  {
+   "n": "Next step",
+   "d": "data-shell-tab=next",
+   "c": "shell-tab"
+  },
+  {
+   "n": "Your plan",
+   "d": "data-shell-tab=plan",
+   "c": "shell-tab"
+  },
+  {
+   "n": "The Day",
+   "d": "data-shell-tab=day",
+   "c": "shell-tab"
+  },
+  {
+   "n": "After",
+   "d": "data-shell-tab=after",
+   "c": "shell-tab"
+  }
+ ],
+ "plan": [
+  {
+   "n": "Settings",
+   "d": "",
+   "c": "phone-search"
+  },
+  {
+   "n": "Search",
+   "d": "",
+   "c": "phone-search"
+  },
+  {
+   "n": "0 of 11 sections done · amber needs you,",
+   "d": "data-yp-prog=true",
+   "c": "yp-prog"
+  },
+  {
+   "n": "Date & time Date Date & time Open",
+   "d": "data-yp-part=datetime",
+   "c": "yp-row"
+  },
+  {
+   "n": "Where you’re going The destination, addr",
+   "d": "data-yp-section=venue",
+   "c": "yp-row"
+  },
+  {
+   "n": "Who’s going The two of you, and what you",
+   "d": "data-yp-section=guests",
+   "c": "yp-row"
+  },
+  {
+   "n": "Meals & groceries Where you eat, and who",
+   "d": "data-yp-section=food",
+   "c": "yp-row"
+  },
+  {
+   "n": "Your money Budget, expected, and spent M",
+   "d": "data-yp-section=budget",
+   "c": "yp-row"
+  },
+  {
+   "n": "Bookings Stay, tables and tours: booked,",
+   "d": "data-yp-section=vendors",
+   "c": "yp-row"
+  },
+  {
+   "n": "Your days The plan, day by day Days",
+   "d": "data-yp-section=days",
+   "c": "yp-row"
+  },
+  {
+   "n": "Your checklist Every step, in the order ",
+   "d": "data-yp-section=tasks",
+   "c": "yp-row"
+  },
+  {
+   "n": "Calendar Your steps and booking dates, b",
+   "d": "data-yp-section=calendar",
+   "c": "yp-row"
+  },
+  {
+   "n": "Calls to make Open choices the plan is w",
+   "d": "data-yp-section=decisions",
+   "c": "yp-row"
+  },
+  {
+   "n": "What could go wrong The risks the plan i",
+   "d": "data-yp-section=risks",
+   "c": "yp-row"
+  },
+  {
+   "n": "Messages What you’ve sent, and what came",
+   "d": "data-yp-section=messages",
+   "c": "yp-row"
+  },
+  {
+   "n": "Travel & where you are staying Lodging, ",
+   "d": "data-yp-section=lodging",
+   "c": "yp-row"
+  },
+  {
+   "n": "Getting here Flights and arrival times G",
+   "d": "data-yp-section=air",
+   "c": "yp-row"
+  },
+  {
+   "n": "Getting around Rides, pickups, who drive",
+   "d": "data-yp-section=ground",
+   "c": "yp-row"
+  },
+  {
+   "n": "Who pays for what Splitting the cost Who",
+   "d": "data-yp-section=costshare",
+   "c": "yp-row"
+  },
+  {
+   "n": "Make it yours The moments that make it p",
+   "d": "data-yp-section=meaning",
+   "c": "yp-row"
+  },
+  {
+   "n": "Share with family A view-only link to th",
+   "d": "data-yp-section=family",
+   "c": "yp-row"
+  },
+  {
+   "n": "Co-hosts Plan this event with someone Co",
+   "d": "data-yp-section=cohosts",
+   "c": "yp-row"
+  },
+  {
+   "n": "Ask No Guesswork A question, answered fr",
+   "d": "data-yp-section=ask",
+   "c": "yp-row"
+  },
+  {
+   "n": "Feeling stuck? Where you stand, and the ",
+   "d": "data-yp-section=help",
+   "c": "yp-row"
+  },
+  {
+   "n": "You & settings Your name, area, what it ",
+   "d": "data-yp-section=settings",
+   "c": "yp-row"
+  },
+  {
+   "n": "The One-Event Pass $39 · one event Pass",
+   "d": "data-yp-section=pass",
+   "c": "yp-row"
+  },
+  {
+   "n": "Your days · meals on the trip Thu 10 Fri",
+   "d": "",
+   "c": "trip-days-row"
+  },
+  {
+   "n": "If the rental listing is a scam",
+   "d": "",
+   "c": "watch-row"
+  },
+  {
+   "n": "If a passport is not ready in time",
+   "d": "",
+   "c": "watch-row"
+  },
+  {
+   "n": "Guests 2 planned around",
+   "d": "",
+   "c": "tile"
+  },
+  {
+   "n": "Budget — you haven’t set one yet — tap t",
+   "d": "",
+   "c": "tile"
+  },
+  {
+   "n": "What’s counted Close ▴",
+   "d": "",
+   "c": "wc-bar"
+  },
+  {
+   "n": "Confirm the first day’s start time",
+   "d": "",
+   "c": "frow"
+  },
+  {
+   "n": "Where it happens handled",
+   "d": "",
+   "c": "line"
+  },
+  {
+   "n": "Guests handled",
+   "d": "",
+   "c": "line"
+  },
+  {
+   "n": "Sort where you are staying",
+   "d": "",
+   "c": "frow"
+  },
+  {
+   "n": "Set your budget",
+   "d": "",
+   "c": "frow"
+  },
+  {
+   "n": "+ 1 more worth protecting",
+   "d": "",
+   "c": "mini"
+  },
+  {
+   "n": "Calls to make Worth a look — 8 open",
+   "d": "",
+   "c": "pill"
+  },
+  {
+   "n": "Checklist Worth a look — 20 late",
+   "d": "",
+   "c": "pill"
+  },
+  {
+   "n": "Close what’s counted ▴",
+   "d": "",
+   "c": "wc-close"
+  },
+  {
+   "n": "Next step",
+   "d": "data-shell-tab=next",
+   "c": "shell-tab"
+  },
+  {
+   "n": "Your plan",
+   "d": "data-shell-tab=plan",
+   "c": "shell-tab"
+  },
+  {
+   "n": "The Day",
+   "d": "data-shell-tab=day",
+   "c": "shell-tab"
+  },
+  {
+   "n": "After",
+   "d": "data-shell-tab=after",
+   "c": "shell-tab"
+  }
+ ]
+}

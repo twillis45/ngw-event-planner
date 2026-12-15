@@ -1,0 +1,325 @@
+{
+ "tabs": [
+  {
+   "vis": true,
+   "attr": "data-shell-place=next data-shell-row=true",
+   "name": "Next step"
+  },
+  {
+   "vis": true,
+   "attr": "data-shell-place=plan data-shell-row=true",
+   "name": "Your plan"
+  },
+  {
+   "vis": true,
+   "attr": "data-shell-place=day data-shell-row=true",
+   "name": "The Day"
+  },
+  {
+   "vis": true,
+   "attr": "data-shell-place=after data-shell-row=true",
+   "name": "After"
+  }
+ ],
+ "side": [
+  {
+   "vis": true,
+   "attr": "data-side-section=venue data-shell-row=",
+   "name": "Where you’re going , Open"
+  },
+  {
+   "vis": true,
+   "attr": "data-side-section=guests data-shell-row=",
+   "name": "Who’s going , Open"
+  },
+  {
+   "vis": true,
+   "attr": "data-side-section=food data-shell-row=",
+   "name": "Meals & groceries , Open"
+  },
+  {
+   "vis": true,
+   "attr": "data-side-section=budget data-shell-row=",
+   "name": "Your money , Needs you"
+  },
+  {
+   "vis": true,
+   "attr": "data-side-section=vendors data-shell-row=",
+   "name": "Bookings , Open"
+  },
+  {
+   "vis": true,
+   "attr": "data-side-section=days data-shell-row=",
+   "name": "Your days"
+  },
+  {
+   "vis": true,
+   "attr": "data-side-section=tasks data-shell-row=",
+   "name": "Your checklist , Open"
+  },
+  {
+   "vis": true,
+   "attr": "data-side-section=calendar data-shell-row=",
+   "name": "Calendar"
+  },
+  {
+   "vis": true,
+   "attr": "data-side-section=decisions data-shell-row=",
+   "name": "Calls to make , Open"
+  },
+  {
+   "vis": false,
+   "attr": "data-side-section=risks data-shell-row=",
+   "name": "What could go wrong , Open"
+  },
+  {
+   "vis": false,
+   "attr": "data-side-section=messages data-shell-row=",
+   "name": "Messages"
+  },
+  {
+   "vis": false,
+   "attr": "data-side-section=lodging data-shell-row=",
+   "name": "Travel & where you are staying , Open"
+  },
+  {
+   "vis": false,
+   "attr": "data-side-section=air data-shell-row=",
+   "name": "Getting here"
+  },
+  {
+   "vis": false,
+   "attr": "data-side-section=ground data-shell-row=",
+   "name": "Getting around"
+  },
+  {
+   "vis": false,
+   "attr": "data-side-section=costshare data-shell-row=",
+   "name": "Who pays for what"
+  },
+  {
+   "vis": false,
+   "attr": "data-side-section=meaning data-shell-row=",
+   "name": "Make it yours , Open"
+  },
+  {
+   "vis": false,
+   "attr": "data-side-section=family data-shell-row=",
+   "name": "Share with family"
+  },
+  {
+   "vis": false,
+   "attr": "data-side-section=cohosts data-shell-row=",
+   "name": "Co-hosts"
+  },
+  {
+   "vis": false,
+   "attr": "data-side-section=ask data-shell-row=",
+   "name": "Ask No Guesswork"
+  },
+  {
+   "vis": false,
+   "attr": "data-side-section=pass data-shell-row=",
+   "name": "The One-Event Pass · $39 · one event"
+  },
+  {
+   "vis": false,
+   "attr": "data-side-section=settings data-shell-row=",
+   "name": "You & settings"
+  }
+ ],
+ "parts": [
+  {
+   "vis": true,
+   "attr": "data-yp-part=datetime data-shell-row=true",
+   "name": "Date & time , Open"
+  }
+ ],
+ "doors": [],
+ "rows": [
+  {
+   "vis": false,
+   "attr": "",
+   "name": "Icons only"
+  },
+  {
+   "vis": true,
+   "attr": "data-shell-plan=true data-shell-row=true",
+   "name": "Couples Trip Thu, Jun 10 , your plans"
+  },
+  {
+   "vis": true,
+   "attr": "data-shell-search=true data-shell-row=true",
+   "name": "Search"
+  },
+  {
+   "vis": true,
+   "attr": "data-shell-place=next data-shell-row=true",
+   "name": "Next step"
+  },
+  {
+   "vis": true,
+   "attr": "data-shell-place=plan data-shell-row=true",
+   "name": "Your plan"
+  },
+  {
+   "vis": true,
+   "attr": "data-shell-place=day data-shell-row=true",
+   "name": "The Day"
+  },
+  {
+   "vis": true,
+   "attr": "data-shell-place=after data-shell-row=true",
+   "name": "After"
+  },
+  {
+   "vis": true,
+   "attr": "data-yp-part=datetime data-shell-row=true",
+   "name": "Date & time , Open"
+  },
+  {
+   "vis": true,
+   "attr": "data-side-section=venue data-shell-row=",
+   "name": "Where you’re going , Open"
+  },
+  {
+   "vis": true,
+   "attr": "data-side-section=guests data-shell-row=",
+   "name": "Who’s going , Open"
+  },
+  {
+   "vis": true,
+   "attr": "data-side-section=food data-shell-row=",
+   "name": "Meals & groceries , Open"
+  },
+  {
+   "vis": true,
+   "attr": "data-side-section=budget data-shell-row=",
+   "name": "Your money , Needs you"
+  },
+  {
+   "vis": true,
+   "attr": "data-side-section=vendors data-shell-row=",
+   "name": "Bookings , Open"
+  },
+  {
+   "vis": true,
+   "attr": "data-side-section=days data-shell-row=",
+   "name": "Your days"
+  },
+  {
+   "vis": true,
+   "attr": "data-side-section=tasks data-shell-row=",
+   "name": "Your checklist , Open"
+  },
+  {
+   "vis": true,
+   "attr": "data-side-section=calendar data-shell-row=",
+   "name": "Calendar"
+  },
+  {
+   "vis": true,
+   "attr": "data-side-section=decisions data-shell-row=",
+   "name": "Calls to make , Open"
+  },
+  {
+   "vis": false,
+   "attr": "data-side-section=risks data-shell-row=",
+   "name": "What could go wrong , Open"
+  },
+  {
+   "vis": false,
+   "attr": "data-side-section=messages data-shell-row=",
+   "name": "Messages"
+  },
+  {
+   "vis": false,
+   "attr": "data-side-section=lodging data-shell-row=",
+   "name": "Travel & where you are staying , Open"
+  },
+  {
+   "vis": false,
+   "attr": "data-side-section=air data-shell-row=",
+   "name": "Getting here"
+  },
+  {
+   "vis": false,
+   "attr": "data-side-section=ground data-shell-row=",
+   "name": "Getting around"
+  },
+  {
+   "vis": false,
+   "attr": "data-side-section=costshare data-shell-row=",
+   "name": "Who pays for what"
+  },
+  {
+   "vis": false,
+   "attr": "data-side-section=meaning data-shell-row=",
+   "name": "Make it yours , Open"
+  },
+  {
+   "vis": false,
+   "attr": "data-side-section=family data-shell-row=",
+   "name": "Share with family"
+  },
+  {
+   "vis": false,
+   "attr": "data-side-section=cohosts data-shell-row=",
+   "name": "Co-hosts"
+  },
+  {
+   "vis": false,
+   "attr": "data-side-section=ask data-shell-row=",
+   "name": "Ask No Guesswork"
+  },
+  {
+   "vis": false,
+   "attr": "data-side-section=pass data-shell-row=",
+   "name": "The One-Event Pass · $39 · one event"
+  },
+  {
+   "vis": false,
+   "attr": "data-side-section=settings data-shell-row=",
+   "name": "You & settings"
+  },
+  {
+   "vis": true,
+   "attr": "data-shell-row=",
+   "name": "Feeling stuck?"
+  },
+  {
+   "vis": true,
+   "attr": "data-settings-key=true data-shell-row=",
+   "name": "Settings"
+  }
+ ],
+ "search": [
+  {
+   "vis": true,
+   "attr": "data-shell-search=true data-shell-row=true",
+   "name": "Search"
+  }
+ ],
+ "menu": [
+  {
+   "vis": true,
+   "attr": "data-side-prog=true",
+   "name": "Your plan · 0 of 11 sections done"
+  },
+  {
+   "vis": false,
+   "attr": "",
+   "name": "All sections of your plan"
+  },
+  {
+   "vis": false,
+   "attr": "",
+   "name": "Menu"
+  },
+  {
+   "vis": false,
+   "attr": "",
+   "name": "Sections"
+  }
+ ]
+}
