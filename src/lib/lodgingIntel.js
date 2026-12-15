@@ -3551,8 +3551,9 @@ export function stayTotals(event) {
   const pos = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : null; };
   const total = pos(lo.totalCost) != null ? pos(lo.totalCost) : (row ? pos(row.budgeted) : null);
   // TYPED ONLY (owner Q2A, 12/14/2026): what each person puts down and the day they pay it by. The app collects nothing.
-  const deposit = pos(lo.depositEach);
+  const deposit0 = pos(lo.depositEach);
   const payBy = /^\d{4}-\d{2}-\d{2}$/.test(String(lo.payBy || '')) ? String(lo.payBy) : null;
+  const deposit = deposit0 != null && (total == null || deposit0 <= total) ? deposit0 : null;
   if (total == null) return { total: null, guests: null, each: null, nights: null, perNight: null, deposit, payBy };
   // The division is perHead.js's (the one per-head rule: whose number is the headcount), never a second one here.
   let ph = null;
@@ -3630,4 +3631,38 @@ export function inviteStayLine(event) {
  */
 export function guestsBookTheBlock(event) {
   return !isHostBookedRental(event) && !isPairTrip(event);
+}
+
+/**
+ * Typed money for the stay (deposit each). Digits and one decimal point only, optionally a leading $ and thousands commas:
+ * no sign, no exponent, no letters. Returns { value, error, warn }. `value` is null when nothing is saved: blank (clears it)
+ * or refused (error says why, in plain words). `each` is the person's share and `total` the whole stay, both optional:
+ * more than the whole stay is refused; more than one person's share is saved with a warning to check it.
+ */
+export function checkTypedDeposit(text, { each = null, total = null } = {}) {
+  const raw = String(text == null ? '' : text).trim();
+  if (!raw) return { value: null, error: '', warn: '' };
+  const plain = raw.replace(/^\$\s*/, '');
+  if (!/^(\d{1,3}(,\d{3})+|\d+)(\.\d{1,2})?$/.test(plain)) return { value: null, error: 'Type the amount in dollars, like 250 or 250.50.', warn: '' };
+  const n = Math.round(Number(plain.replace(/,/g, '')) * 100) / 100;
+  if (!(n > 0)) return { value: null, error: 'Type an amount above zero.', warn: '' };
+  if (total != null && n > total) return { value: null, error: `That is more than the whole stay ($${total.toLocaleString('en-US')}). Type what each person puts down.`, warn: '' };
+  if (each != null && n > each) return { value: n, error: '', warn: `That is more than each person’s share ($${each.toLocaleString('en-US')}). Check it is what you mean.` };
+  return { value: n, error: '', warn: '' };
+}
+
+/** A day each person's share is due by: a real YYYY-MM-DD, today or later. `today` is a YYYY-MM-DD string. */
+export function checkPayBy(iso, today) {
+  const v = String(iso || '').trim();
+  if (!v) return { value: '', error: '' };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(new Date(v + 'T12:00:00').getTime())) return { value: '', error: 'Pick a real date.' };
+  if (today && v < today) return { value: '', error: 'That date has passed. Pick a day from today on.' };
+  return { value: v, error: '' };
+}
+
+/** A dollar amount for a message: whole dollars plain, cents with two places. */
+export function dollarsText(n) {
+  const x = Number(n);
+  if (!Number.isFinite(x)) return '';
+  return '$' + (Number.isInteger(x) ? x.toLocaleString('en-US') : x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 }

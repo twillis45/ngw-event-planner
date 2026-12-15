@@ -41,7 +41,7 @@ import {
   warmUnfurl,
   LODGING_PLATFORM_LABELS,
   lodgingTitleFor, lodgingTitleIsReal, lodgingTrouble, lodgingProvenance, lodgingRankBasis, lodgingPriceHistory,
-  STAY_FROM_CONFIRMATION, STAY_FROM_PLAN, lodgingIsHeld, stayTotals, isHostBookedRental, isPairTrip,
+  STAY_FROM_CONFIRMATION, STAY_FROM_PLAN, lodgingIsHeld, stayTotals, isHostBookedRental, isPairTrip, checkTypedDeposit, checkPayBy,
   lookupTargets, needsLookup, isLiveOption,
 } from '@app/lib/lodgingIntel';
 import { buildTravelPlan, nextLodgingStatus, LODGING_STATUS_LABEL } from '@app/lib/travelPlan';
@@ -3259,9 +3259,23 @@ function StayTotal({ event, patch }) {
   // TYPED ONLY (owner Q2A, 12/14/2026): the deposit each person puts down and the day they do it by. The share is the
   // one stayTotals gives (perHead.js); nothing here collects, charges or sends anything.
   const [dep, setDep] = useState(stay.depositEach ? String(stay.depositEach) : '');
+  const [depMsg, setDepMsg] = useState({ error: '', warn: '' });
+  const [payMsg, setPayMsg] = useState('');
+  // Typed money is checked before it is saved: digits and one decimal point, never more than the whole stay, a warning
+  // when it is more than one person's share. A refused entry is not saved and says why.
   const saveDep = () => {
-    const n = Number(String(dep || '').replace(/[^0-9.]/g, ''));
-    patch({ lodging: { ...latestStay(event), depositEach: Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : '' } });
+    const r = checkTypedDeposit(dep, { each: t.each, total: t.total });
+    setDepMsg({ error: r.error, warn: r.warn });
+    if (r.error) return;
+    patch({ lodging: { ...latestStay(event), depositEach: r.value == null ? '' : r.value } });
+    setDep(r.value == null ? '' : String(r.value));
+  };
+  const savePayBy = (v) => {
+    const d = new Date(); const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const r = checkPayBy(v, today);
+    setPayMsg(r.error);
+    if (r.error) return;
+    patch({ lodging: { ...latestStay(event), payBy: r.value } });
   };
   if (t.total == null) return null;
   const by = t.payBy ? new Date(t.payBy + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : null;
@@ -3278,10 +3292,13 @@ function StayTotal({ event, patch }) {
       <div className="lc-row-form">
         <label className="lc-field-label" htmlFor="lc-dep-each">Deposit each person puts down</label>
         <input className="lc-field lc-field-sm" id="lc-dep-each" inputMode="decimal" placeholder="Amount in dollars" value={dep}
-          onChange={(e) => setDep(e.target.value)} onBlur={saveDep} aria-label="Deposit for each person" />
+          onChange={(e) => setDep(e.target.value)} onBlur={saveDep} aria-label="Deposit for each person" aria-invalid={depMsg.error ? 'true' : undefined} />
+        {depMsg.error && <p className="lc-note warn-note" role="alert" data-dep-error>{depMsg.error}</p>}
+        {!depMsg.error && depMsg.warn && <p className="lc-note warn-note" data-dep-warn>{depMsg.warn}</p>}
         <label className="lc-field-label" htmlFor="lc-pay-by">Each person’s share is due by</label>
         <input className="lc-field lc-field-sm" id="lc-pay-by" type="date" value={stay.payBy || ''}
-          onChange={(e) => patch({ lodging: { ...latestStay(event), payBy: e.target.value } })} aria-label="Date each person’s share is due" />
+          onChange={(e) => savePayBy(e.target.value)} aria-label="Date each person’s share is due" aria-invalid={payMsg ? 'true' : undefined} />
+        {payMsg && <p className="lc-note warn-note" role="alert" data-payby-error>{payMsg}</p>}
       </div>
       <p className="lc-note" data-stay-collect>You collect these yourself, through your own payment app. This app does not take or track payments.</p>
     </Panel>

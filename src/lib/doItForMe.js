@@ -14,7 +14,7 @@ import { clock12 } from './clock';
 import { guestSafeText } from './guestFacing';
 import { guestCountIsConfirmed, guestCountNotice } from './guestCountFor';
 import { arrivalLines } from './lodgingArrival';
-import { STAY_FROM_PICK, STAY_FROM_PLAN, lodgingIsHeld, isHostBookedRental, guestsBookTheBlock, stayTotals } from './lodgingIntel';
+import { STAY_FROM_PICK, STAY_FROM_PLAN, lodgingIsHeld, isHostBookedRental, guestsBookTheBlock, stayTotals, dollarsText } from './lodgingIntel';
 import { readSplit, settle, formatCents } from './costSplit';
 import { normalizeCvbContact } from './cvbIntel';
 import { incidentPlanFor } from './knowledge/incidentContext';
@@ -1400,7 +1400,7 @@ export function draftLodgingNote(event, profile = null) {
     if (t.each != null) lines.push(`Each person’s share is about $${t.each.toLocaleString('en-US')} (the stay is $${t.total.toLocaleString('en-US')} for ${t.guests}).`);
     if (t.deposit != null || t.payBy) {
       const by = t.payBy ? (() => { try { return fmtLongDate(t.payBy); } catch { return ''; } })() : '';
-      lines.push(t.deposit != null ? `A $${t.deposit.toLocaleString('en-US')} deposit${by ? ` is due by ${by}` : ' is due'}.` : `Please have your share in by ${by}.`);
+      lines.push(t.deposit != null ? `A ${dollarsText(t.deposit)} deposit${by ? ` is due by ${by}` : ' is due'}.` : `Please have your share in by ${by}.`);
     }
     lines.push(...arrivalLines(ev));
     lines.push('', 'Questions? Just reply here.');
