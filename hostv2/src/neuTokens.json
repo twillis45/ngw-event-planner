@@ -567,7 +567,12 @@
       "opacityMax": 1,
       "$why": "Samsung's Remove animations turns on reduced motion: the light still breathes, opacity only"
     },
-    "breath": "motion.dur.litBreath"
+    "breath": "motion.dur.litBreath",
+    "lip": {
+      "$why": "The accent's alpha in the lip under every lit key (--neu-c-accent-lip, read by --neu-lit and --neu-lit-ring). Light .85 (owner 12/14, the lip looked desaturated: at .4 it composited to #A8CCF3, 1.36:1 on the key face; at .85 it composites to about #66AEFC, 1.8 to 1.9:1 on every key face measured (.8 left two faces at 1.78 and 1.79)). Dark stays .4 (2.10:1 on its face, the look the owner chose). The accent token itself is the same blue in both themes (owner 12/11).",
+      "light": 0.85,
+      "dark": 0.4
+    }
   },
   "well": {
     "$why": "The money well, option Q (owner 12/10 9:41 PM): greys from the ink, deep at the bottom and lighter as it rises; the fill meets the walls and sits inside. inkFrom is the bottom layer's share of ink in the page, inkTo the top layer's.",

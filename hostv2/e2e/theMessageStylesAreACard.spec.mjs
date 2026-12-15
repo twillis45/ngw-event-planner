@@ -13,7 +13,7 @@ import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
 import { dateIn, layoutSettled } from './fixtures.mjs';
 
-const BASE = previewUrl(5255);
+const BASE = previewUrl(Number(process.env.PW_GOLD07_PORT || 5255));
 const API = 'https://gold07-mock.invalid';
 const MINE = 'Supper at six. Bring a chair if you have one.';
 

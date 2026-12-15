@@ -4,6 +4,7 @@ import ErrorBoundary from './ErrorBoundary.jsx';
 import { applyStudioMatte } from './theme.js';
 import { applyPaletteAB } from './paletteAB.js';
 import { initSentry, captureError } from '@app/lib/sentry';
+import { pruneBackupExcess } from '@app/lib/customEventStore';
 import { BUILD } from './BuildLine.jsx';
 import './styles.css';
 
@@ -58,6 +59,10 @@ initSentry();
 
 // Studio Matte doctrine tokens land on :root before first paint.
 applyStudioMatte();
+
+// One-time, before first paint: cut the saved copies already on this device to
+// the caps (docs/audits/2026-12-14_BACKUP_CAP.md). Backup keys only; never throws.
+try { pruneBackupExcess(); } catch { /* never block a first paint */ }
 // PALETTE A/B REVIEW INSTRUMENT — no-op unless ?palette=warm. Overrides a few
 // surface/accent custom properties AFTER the production tokens so the two
 // variants can be photographed on identical composition and content. Production
