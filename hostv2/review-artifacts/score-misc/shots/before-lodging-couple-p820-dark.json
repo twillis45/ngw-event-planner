@@ -1,0 +1,51 @@
+{
+ "small": [
+  {
+   "t": "Change it",
+   "w": 57,
+   "h": 12
+  },
+  {
+   "t": "Add the venue address",
+   "w": 129,
+   "h": 12
+  }
+ ],
+ "controls": 28,
+ "h1": {
+  "text": "The stay is on the books.",
+  "px": 40,
+  "w": 642
+ },
+ "wrapW": 820,
+ "vw": 820,
+ "sideScroll": 0,
+ "stepLabels": [
+  {
+   "c": "lc-step is-done",
+   "t": "The town",
+   "h": 46
+  },
+  {
+   "c": "lc-step is-done",
+   "t": "Go look",
+   "h": 46
+  },
+  {
+   "c": "lc-step is-done",
+   "t": "Weigh them",
+   "h": 46
+  },
+  {
+   "c": "lc-step is-done",
+   "t": "The pick",
+   "h": 46
+  },
+  {
+   "c": "lc-step is-on",
+   "t": "On the books",
+   "h": 46
+  }
+ ],
+ "text": "The rest of the plan Where you are staying Saved on this device only. The town Go look Weigh them The pick On the books The stay is on the books. What is watched from here: the refund window, the next payment, and who still needs a room. Your stay: with people · Charleston, SC · Change it The venue address isn’t set yet. Rooms booked now can be an hour away, and most aren’t refundable — ask hotels to hold instead.Add the venue address ON THE BOOKS The Harbor Inn Booking code HI-77 THE STAY’S DETAILS Keep what you were quoted or charged, the confirmation, and who to reach for The Harbor Inn. It stays on this plan; nothing here is sent anywhere. How were you quoted? The whole stay Per night Total for the stay Travel insurance, if you want it, usually runs 4–10% of what is prepaid: $59–$148 (est.). Source: Squaremouth, 2026. Save the stay details THE MONEY-SAFE DATES Copy these off the booking confirmation — they are the ones with a deadline. Refund window closes Next payment due Final headcount due WHO TO CALL A block is a phone call, not a checkout. Keep the desk’s number where the dates are. Save who to call Find their group sales desk IF THE FIRST ONE FILLS Rooms sell out. A second place, named now, is what the group gets told instead of nothing. WHO’S BOOKED A ROOM Add the guest list and this tracks who still needs a room. WHAT THE GROUP GETS TOLD Everything above, written out. Read it, change what you want, then send it yourself. Hi everyone — here’s where to stay for Anniversary: We’ve lined up rooms at The Harbor Inn. Give them the code HI-77 when you book to get the group rate. Questions about rooms? Just reply here. Copy the note THAT’S THE STAY The stay is on the books. Next is getting everyone there: the airports, when to land, and who arrives when. Next: getti"
+}
