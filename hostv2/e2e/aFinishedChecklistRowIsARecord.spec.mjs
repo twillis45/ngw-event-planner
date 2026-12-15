@@ -49,10 +49,16 @@ test('depth look, every step done: the open phase lists its steps as records, no
 
 test('depth look, one step open: the open step is still a button, the done ones are records', async ({ page }) => {
   await boot(page, oneOpen, '&neu=1');
-  const open = kit(page).locator('button[data-step-row]');
-  // The first phase holds the open step; make sure it is the one showing.
+  // The phases are an accordion: open them until the one holding the open step shows (its done steps are in view with it).
   const phases = kit(page).locator('[data-neu-ck-phase]');
-  for (let i = 0; i < await phases.count() && !(await open.count()); i++) { if ((await phases.nth(i).getAttribute('aria-expanded')) !== 'true') await phases.nth(i).click(); }
-  expect(await open.count(), 'the open step is a button').toBeGreaterThan(0);
+  for (let i = 0; i < await phases.count() && !(await kit(page).locator('button[data-step-row]').count()); i++) { if ((await phases.nth(i).getAttribute('aria-expanded')) !== 'true') await phases.nth(i).click(); }
+  const rows = await kit(page).locator('[data-step-row]').evaluateAll((els) => els.map((e) => ({ tag: e.tagName, record: e.hasAttribute('data-step-record'), t: e.textContent.trim().slice(0, 30) })));
+  expect(rows.filter((r) => r.tag === 'BUTTON').length, 'the open step is still a button').toBeGreaterThan(0);
+  // The records: each done step is a plain row marked as a record. With the plain-row branch removed they are unmarked buttons: this goes red.
+  const records = rows.filter((r) => r.record);
+  expect(records.length, 'the done steps are listed as records').toBeGreaterThan(0);
+  for (const r of records) expect(r.tag, r.t + ' is not a button').not.toBe('BUTTON');
   expect(await kit(page).locator('button[data-step-record]').count(), 'no record is a button').toBe(0);
+  expect(rows.filter((r) => r.tag !== 'BUTTON').length, 'every row that is not a button is a record').toBe(records.length);
+  expect(rows.filter((r) => r.tag === 'BUTTON' && !r.record).length, 'every button row is an open step, none is a done one').toBe(rows.filter((r) => r.tag === 'BUTTON').length);
 });
