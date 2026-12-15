@@ -18,6 +18,34 @@ D=${PWSLOT_DIR:-/tmp/pwslot-${USER:-u}}
 LEGACY=${PWSLOT_LEGACY_LOCK-/private/tmp/claude-501/s/510490168880/scratchpad/pwlock.sh}
 Q=$D/queue
 mkdir -p "$Q" "$D/slots"
+# BUILD GATE (12/15/2026): a command line containing `e2e:build` or `vite build` is a BUILD, not a test run.
+# 26 builds at once took the machine to load 297, so only ONE build runs machine-wide: oldest ticket first,
+# lock = mkdir $D/build (pid inside), a dead holder or one older than 60 min is dropped. A build takes no
+# slot and no ports. Tests are untouched. usage: pwslot.sh npm run e2e:build
+case "$*" in
+  *e2e:build*|*"vite build"*)
+    BQ=$D/buildq; BL=$D/build; mkdir -p "$BQ"
+    BT="$BQ/${EPOCHREALTIME/./}-$$"; print -r -- $$ > "$BT"
+    bgot=""; bwaited=0
+    bcleanup() { rm -f "$BT"; [ -n "$bgot" ] && [ "$(cat "$BL/pid" 2>/dev/null)" = "$$" ] && rm -rf "$BL"; }
+    trap bcleanup EXIT INT TERM HUP
+    while [ -z "$bgot" ]; do
+      for f in "$BQ"/*(N); do p=$(cat "$f" 2>/dev/null); [ -n "$p" ] && ! kill -0 "$p" 2>/dev/null && rm -f "$f"; done
+      bfirst=$(ls "$BQ" 2>/dev/null | sort | head -1)
+      if [ "$BQ/$bfirst" = "$BT" ]; then
+        if mkdir "$BL" 2>/dev/null; then print -r -- $$ > "$BL/pid"; bgot=1; break; fi
+        bh=$(cat "$BL/pid" 2>/dev/null)
+        if [ -n "$bh" ] && ! kill -0 "$bh" 2>/dev/null; then rm -rf "$BL"; continue; fi
+        [ -n "$(find "$BL" -maxdepth 0 -mmin +60 2>/dev/null)" ] && { rm -rf "$BL"; continue; }
+      fi
+      sleep ${PWBUILD_POLL:-2}; bwaited=$((bwaited+${PWBUILD_POLL:-2}))
+      [ $((bwaited % 60)) -eq 0 ] && echo "[pwslot] build gate: another build is running, waiting (${bwaited}s)" >&2
+    done
+    rm -f "$BT"
+    [ $bwaited -gt 0 ] && echo "[pwslot] build gate: waited ${bwaited}s" >&2
+    "$@"; exit $?
+    ;;
+esac
 T="$Q/${EPOCHREALTIME/./}-$$"
 print -r -- $$ > "$T"
 K=""
