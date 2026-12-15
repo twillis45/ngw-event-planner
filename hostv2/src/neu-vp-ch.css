@@ -4,6 +4,7 @@
    right and bottom sides), the sheet's handle and Done key (CL-D has neither; the sidebar is the way out) are gone, the month and the rail
    plates take the height that is left and scroll inside themselves, and the "Keep it in your calendar" banner sits whole under them. */
 @media (min-width:1024px){
+  [data-neu][data-neu] .neu-cal-donekey{ display:inline-flex; align-items:center; justify-content:center; align-self:flex-start; min-height:var(--neu-sz-keyRow, 44px); padding:0 18px; border:0; border-radius:14px; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); font:inherit; cursor:pointer; }
   [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-rail="1"] .sheet:has(> .sheet-body [data-neu-cal-cols]){ left:calc(var(--rail-w) - var(--neu-sp-stageGap)); border-left:0; }
   [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .sheet > .sheet-body:has(> [data-calendar] [data-neu-cal-cols]){
     padding:var(--neu-sp-stageY) var(--neu-sp-stageX) var(--neu-sp-stageY) var(--neu-sp-stageGap); overflow:hidden;

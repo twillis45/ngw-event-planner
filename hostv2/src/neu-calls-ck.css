@@ -50,7 +50,8 @@
 [data-neu] .neu-ck-steps{ list-style:none; margin:0; padding:8px; display:flex; flex-direction:column; gap:4px; border-radius:var(--neu-r-card); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
 [data-neu][data-neu] .neu-ck-step{ display:flex; align-items:center; gap:14px; width:100%; min-height:52px; padding:8px 12px; border:0; border-radius:var(--neu-r-row); background:transparent; color:var(--neu-c-ink); font:inherit; text-align:left; cursor:pointer; }
 [data-neu][data-neu] .neu-ck-step:active{ background:var(--neu-c-page); box-shadow:var(--neu-press); }
-[data-neu][data-neu] .neu-ck-step.is-next{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu] .neu-ck-step.is-record{ cursor:default; }
+[data-neu][data-neu] .neu-ck-step.is-record:active{ background:transparent; box-shadow:none; }[data-neu][data-neu] .neu-ck-step.is-next{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
 [data-neu] .neu-ck-t{ font-size:14.5px; line-height:1.35; overflow-wrap:anywhere; }
 [data-neu] .neu-ck-step.is-next .neu-ck-t{ font-weight:700; }
 [data-neu] .neu-ck-step.is-got .neu-ck-t{ color:var(--neu-c-ink2); }

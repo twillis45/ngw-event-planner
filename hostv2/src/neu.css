@@ -932,7 +932,7 @@
 [data-neu] .cal-bar .cal-toggle{ display:none; }
 [data-neu] .cal-bar{ justify-content:flex-end; }
 [data-neu] .neu-cal-foot{ display:flex; flex-direction:column; gap:12px; }
-[data-neu] .neu-cal-once{ align-self:flex-start; background:none; border:0; padding:4px 0; font:inherit; font-size:13px; color:var(--neu-c-ink2); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+[data-neu] .neu-cal-donekey{ display:none; }   /* drawn only from 1024, where the sheet head (and its Done) is hidden: neu-vp-ch.css */[data-neu] .neu-cal-once{ align-self:flex-start; background:none; border:0; padding:4px 0; font:inherit; font-size:13px; color:var(--neu-c-ink2); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 /* THE RAIL IS THE WORKFLOW (owner 12/10, the rail circled: "biggest advantage
    … workflows"): the month grid and its arrows step aside. Tap a day on the
    rail and that day's steps list below it; tap a step to mark it done or move

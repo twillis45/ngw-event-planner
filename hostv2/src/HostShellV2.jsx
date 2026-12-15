@@ -78,6 +78,7 @@ import { buildVendorPlan, vendorFitsRole } from '@app/lib/vendorPlan';
 // src/lib/priceVintage.js for the measurement and for the judgment calls.
 import { priceVintage } from '@app/lib/priceVintage';
 import { METRO_MARKETS, METRO_TIER_LABEL, getMetroFactor, getRushFactor } from '@app/lib/vendorEstimator';
+import { whyOff, WhyOff } from './whyOff.jsx';
 import { parseVendorReply, isAiProxyConfigured, extractDocumentAI, callAiFeature } from '@app/lib/aiProxy';
 import { buildReplyDiff, buildPatch, replyLogEntry } from '@app/lib/vendorReplyParse';
 import { positiveAttention } from '@app/lib/positiveAttention';
@@ -2171,7 +2172,8 @@ export default function HostShellV2() {
             value={venueDraft} onChange={e => { setVenueDraft(e.target.value); setVenueErr(null); setPendingCity(''); setPendingPick(p => keepPickAfterEdit(p, e.target.value)); fetchAddrSugs(e.target.value); }} autoFocus={autoFocus} />
         </label>
         {/* Not lit while there is nothing to save (Wanda audit P1-2). */}
-        <button className={ctaClass} onClick={saveVenue} disabled={!String(venueDraft || '').trim()}>{town ? 'Add the town' : 'Save'}</button>
+        <button className={ctaClass} onClick={saveVenue} {...whyOff('why-save-venue', !String(venueDraft || '').trim(), town ? 'Type the town first.' : 'Type the place first.')}>{town ? 'Add the town' : 'Save'}</button>
+        <WhyOff id="why-save-venue" off={!String(venueDraft || '').trim()}>{town ? 'Type the town first.' : 'Type the place first.'}</WhyOff>
       </div>
       {addrFailed && addrSugs.length === 0 && <p className="grounding" data-lookup-failed style={{ margin: 'var(--sp-1) 0 0' }}>{LOOKUP_FAILED}</p>}
       {!addrFailed && addrEmpty && addrSugs.length === 0 && <p className="grounding" data-lookup-empty style={{ margin: 'var(--sp-1) 0 0' }}>No match on the map yet. Add the town, or Save keeps it as you typed it.</p>}
@@ -5460,6 +5462,25 @@ export default function HostShellV2() {
     }, 60);
   };
 
+  // THE "SET STATUS" PILL LANDS ON ITS PICKER (dead-ends audit F2, 12/14/2026). The ladder is always on the open card now, so the
+  // pill opened nothing the host could see. It lands the Status tab, brings the ladder to the middle of the view and puts focus on
+  // the current rung (the first when none is set), with the same pulse the "Next:" links give.
+  const landOnStatusPicker = (vendorId) => {
+    if (neuMode) setVendorTab(m => ({ ...m, [vendorId]: 'status' }));
+    setTimeout(() => {
+      try {
+        const card = document.querySelector('.vcard[data-vid="' + CSS.escape(String(vendorId)) + '"]');
+        const pick = card && card.querySelector('.vc-statuspick');
+        if (!pick) return;
+        pick.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        pick.classList.add('vgo-lands');
+        setTimeout(() => { try { pick.classList.remove('vgo-lands'); } catch { /* gone */ } }, 1400);
+        const rung = pick.querySelector('[aria-pressed="true"]') || pick.querySelector('button');
+        if (rung && typeof rung.focus === 'function') rung.focus({ preventScroll: true });
+      } catch { /* a card that unmounted mid-scroll is not an error */ }
+    }, 60);
+  };
+
   const logVendorContact = (id, source = 'host-logged') => {
     const v = (event.vendors || []).find(x => x && x.id === id);
     const name = (v && String(v.name || '').trim()) || 'them';
@@ -5526,6 +5547,19 @@ export default function HostShellV2() {
   // next action points at (vendorTabFor). The ⋯ sheet (HR12) holds the vendor id it is open for.
   const [vendorTab, setVendorTab] = useState({});
   const [vendorMoreFor, setVendorMoreFor] = useState(null);
+  // ESCAPE CLOSES THE ⋯ SHEET FIRST (dead-ends audit F6, 12/14/2026): it is aria-modal, so Escape belongs to it and not to the card under it.
+  // Capture phase, and the key is marked handled, so the sheet's own Escape (which runs later) leaves the card open.
+  useEffect(() => {
+    if (!vendorMoreFor) return undefined;
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      setVendorMoreFor(null);
+      try { const k = document.querySelector('[data-vendor-more]'); if (k) k.focus({ preventScroll: true }); } catch { /* the key went with the card */ }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [vendorMoreFor]);
   // (rsvpPickFor retired 2026-08-07: the reply picker lives in the guest's own
   // disclosure now, so `guestOpen` is the only open/closed state for that row.)
   const setVendorStatus = (v, status) => {
@@ -7596,6 +7630,13 @@ export default function HostShellV2() {
   // (Any sheet the page opened: `legacy` one tap down, or `over` it, like Food's diet.)
   const partsUnder = partsNew && !partsBeside && !partsKitPage && sheet && !guestsKitPage && partOf(sheet.from) ? partOf(sheet.from) : null;
   const kitLayer = !!(guestsKitPage || partsKitPage);
+  // A TURNED iPAD LEAVES NO STALE LAYER (dead-ends audit round 2, F9, 12/15/2026): from 1194 beside the sidebar a part page opens its lead
+  // card on its own (`auto`, below). Turn to portrait and the card was left open as a layer the host never asked for. It closes to its page
+  // when the room beside the list goes. Only a lead card: a card the host opened stays.
+  const leadWide = partsNew && splitWide && (railUp || shellSide);
+  useEffect(() => {
+    if (!leadWide) setSheet((s) => (s && s.lead && s.from ? s.from : s));
+  }, [leadWide]);
   // ─── WHEN A SECTION IS DONE, GO TO THE NEXT (owner, 12/5/2026) ────────────
   // "Other than next the section completion should go to the next." Next step
   // already moves on (ADVANCE ON SELECTION). Every section page, the Guests kit
@@ -7805,7 +7846,9 @@ export default function HostShellV2() {
   sheetNowRef.current = sheet;
   const closeSheet = () => {
     const cur = sheetNowRef.current;
-    if (cur && cur.from && cur.lead) setLeadShut(partOf(cur.from));
+    // A VENDOR'S CARD CLOSED WITH DONE STAYS CLOSED (dead-ends audit F2, 12/14/2026): a card the host opened on a vendor (Hire, a row)
+    // is shut the same way the lead card is. Without this the page's `auto` lead card re-opened at once, so Done looked dead.
+    if (cur && cur.from && (cur.lead || (cur.kind === 'vendors' && cur.focus != null))) setLeadShut(partOf(cur.from));
     setSheet(s => {
       if (s && s.from) {
         if (!overlayPushedRef.current) {
@@ -12835,8 +12878,9 @@ export default function HostShellV2() {
             type="number" inputMode="numeric" min="0" placeholder="Your own number"
             value={customBudget} onChange={e => setCustomBudget(e.target.value)}
             aria-label="Custom budget amount" />
-          <button className="cta" disabled={customN <= 0}
+          <button className="cta" {...whyOff('why-own-budget', customN <= 0, 'Type your own number first.')}
             onClick={() => setB(customN)}>Use it</button>
+          <WhyOff id="why-own-budget" off={customN <= 0}>Type your own number first.</WhyOff>
         </CtaRow>}
         <Grounding gap={ASK_COMPACT.ctaToFoot}>
           {est ? `For ${_bc.guestsLabel || _bc.guests} at ${aOccasion(event.type)}: lean runs about ${fmt(est.lowTotal)}, all-out about ${fmt(est.highTotal)}.${est.nightsAdjusted ? ` That covers your ${spanNights(event) + 1} days — food and drinks for the extra days are in the range.` : spanNights(event) > 0 && !est.destinationAdjusted ? ` That prices the main day — your ${spanNights(event) + 1}-day stretch adds food and drinks for each extra day; the menu sizes those.` : ''}` : ''}
@@ -18106,7 +18150,7 @@ export default function HostShellV2() {
             onBack={partsBeside ? () => setSheet(here.from || null) : closeSheet}
             // From 1194 beside the sidebar the third column is always showing: a
             // page with nothing beside it opens its lead item there (PartsKitV2).
-            auto={!partsBeside && !partsUnder && partsNew && splitWide && (railUp || shellSide) && leadShut !== partPage}
+            auto={!partsBeside && !partsUnder && leadWide && leadShut !== partPage}
             // A docked step card holds the step's action (live check of #393).
             cardOwnsAction={!!besideTask}
             // Under a card (below 1024) the page is out of reach, so the shell keeps the line.
@@ -19710,7 +19754,7 @@ export default function HostShellV2() {
                   const tl = (event.timeline || []).map((t, ix) => (ix === i ? { ...t, leadDays: lead } : t));
                   patchEvent({ timeline: tl }, 'Moved to ' + new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + '.');
                 }}
-                signedIn={Boolean(session)} onSave={(patch, msg) => patchEvent(patch, msg)} onLine={(l) => toast(l)} onSignIn={signInFromSheet} />
+                signedIn={Boolean(session)} onSave={(patch, msg) => patchEvent(patch, msg)} onLine={(l) => toast(l)} onSignIn={signInFromSheet} onDone={closeSheet} />
             )}
             {sheet.kind === 'family' && (() => { const h = familyHeadline(event); return <div data-section-headline><SheetHero eyebrow={h.label} star={h.figure} sub={h.sub || null} /></div>; })()}
             {/* The family link asks the one outward guard first (cause 6). */}
@@ -23156,7 +23200,8 @@ export default function HostShellV2() {
                     <div className="neu-ak-q" data-ask-well>
                       <input className="neu-ak-in" aria-label="Your question" placeholder="For example: will $2,000 cover it?"
                         value={askQ} onChange={e => setAskQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') ask(askQ); }} autoFocus data-esc-closes />
-                      <button type="button" className="neu-key neu-ak-send" aria-label="Ask" onClick={() => ask(askQ)} disabled={!askQ.trim()}>›</button>
+                      <button type="button" className="neu-key neu-ak-send" aria-label="Ask" onClick={() => ask(askQ)} {...whyOff('why-ask-key', !askQ.trim(), 'Type your question first.')}>›</button>
+                      <WhyOff id="why-ask-key" off={!askQ.trim()} quiet>Type your question first.</WhyOff>
                     </div>
                   ) : (
                     <div style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'flex-end' }}>
@@ -23165,7 +23210,8 @@ export default function HostShellV2() {
                         <input className="field ex-ph" style={{ maxWidth: 'none', width: '100%', fontSize: 'var(--t-input)' }} placeholder="For example: will $2,000 cover it?"
                           value={askQ} onChange={e => setAskQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') ask(askQ); }} autoFocus data-esc-closes />
                       </label>
-                      <button className="cta" onClick={() => ask(askQ)} disabled={!askQ.trim()}>Ask</button>
+                      <button className="cta" onClick={() => ask(askQ)} {...whyOff('why-ask', !askQ.trim(), 'Type your question first.')}>Ask</button>
+                      <WhyOff id="why-ask" off={!askQ.trim()}>Type your question first.</WhyOff>
                     </div>
                   )}
                   {/* The earlier turns of this conversation, oldest first: the
@@ -28883,7 +28929,7 @@ export default function HostShellV2() {
                                every state and taps the real one. */
                             <button data-vaction="booking" className={'vc-pill' + (good ? ' good' : v.status ? ' mid' : '')}
                               data-vstate={vendorDepositOwed(v) ? 'needs' : (good || v.status === 'Deposit Paid') ? 'done' : v.status === 'Contracted' ? 'now' : 'open'}
-                              onClick={ev => { ev.stopPropagation(); setStatusPickFor(v.id); setSheet(s => ({ ...s, focus: v.id })); }}
+                              onClick={ev => { ev.stopPropagation(); setStatusPickFor(v.id); setSheet(s => ({ ...s, focus: v.id })); landOnStatusPicker(v.id); }}
                               aria-expanded={statusPickFor === v.id} aria-haspopup="true"
                               title={v.status ? (VENDOR_STATUS_MEANING[vendorStatusIsCurrent(v, 'Confirmed') ? 'Confirmed' : v.status] || vendorStatusLabel(v.status)) : 'Tap to set where this vendor stands'}
                               aria-label={'Booking status: ' + (v.status ? vendorStatusLabel(v.status) : 'not set') + (v.status && VENDOR_STATUS_MEANING[vendorStatusIsCurrent(v, 'Confirmed') ? 'Confirmed' : v.status] ? ' — ' + VENDOR_STATUS_MEANING[vendorStatusIsCurrent(v, 'Confirmed') ? 'Confirmed' : v.status] : '') + '. Tap to change.'}>
