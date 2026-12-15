@@ -1,0 +1,3 @@
+# Both sides of a branch append a row to the audit index; take both instead of conflicting.
+# The union driver is built in (no git config). Duplicates it can produce are caught by `npm run audits:index`.
+docs/audits/INDEX.md merge=union
