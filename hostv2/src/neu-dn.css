@@ -52,7 +52,7 @@
 [data-neu] .neu-dn-segs{ display:flex; align-items:center; gap:var(--neu-sp-gapTight); height:var(--neu-sz-dnSegBox); }
 [data-neu] .neu-dn-seg{ flex:1 1 0; height:var(--neu-sz-dnSegOpen); border-radius:var(--neu-r-dnSeg); background:var(--neu-c-seg-open); }
 [data-neu] .neu-dn-seg[data-state="done"]{ height:var(--neu-sz-dnSegDone); background:var(--neu-c-seg-done); }
-[data-neu] .neu-dn-seg[data-state="now"]{ height:var(--neu-sz-dnSegNow); background:var(--neu-status-now); box-shadow:0 0 var(--neu-led-glow-blur) color-mix(in srgb, var(--neu-status-now) var(--neu-led-glow-mix), transparent); }
+[data-neu] .neu-dn-seg[data-state="now"]{ height:var(--neu-sz-dnSegNow); background:var(--neu-c-bar); box-shadow:0 0 var(--neu-led-glow-blur) color-mix(in srgb, var(--neu-c-bar) var(--neu-led-glow-mix), transparent); }
 [data-neu] .neu-dn-line{
   align-self:flex-start; min-height:var(--neu-sz-tap); padding:0; border:0; background:none; font:inherit; font-size:var(--neu-ty-body); color:var(--neu-c-muted); text-align:left; cursor:pointer;
   display:inline-flex; align-items:center; gap:0; border-radius:var(--neu-r-field);

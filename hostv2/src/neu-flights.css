@@ -115,7 +115,7 @@
   [data-neu][data-neu] .neu-fl-tabs{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:0; border-bottom:1px solid var(--neu-c-line); }
   [data-neu][data-neu] .neu-fl-tabs .neu-fl-tab{ align-items:flex-start; justify-content:flex-start; border-radius:0; box-shadow:none; background:transparent; padding:8px 4px 8px 4px; min-height:52px; gap:0; text-align:left; border-bottom:2px solid transparent; margin-bottom:-1px; }
   [data-neu][data-neu] .neu-fl-tabs .neu-fl-tab > span:first-child{ font-size:14px; font-weight:700; color:var(--neu-c-ink); }
-  [data-neu][data-neu] .neu-fl-tabs .neu-fl-tab[aria-pressed="true"]{ box-shadow:none; border-bottom-color:var(--neu-status-now); }
+  [data-neu][data-neu] .neu-fl-tabs .neu-fl-tab[aria-pressed="true"]{ box-shadow:none; border-bottom-color:var(--neu-c-bar); }
   [data-neu] .neu-fl-tab-ans{ font-size:13px; font-weight:500; color:var(--neu-c-ink2); font-variant-numeric:tabular-nums; min-height:18px; text-align:left; }
   /* rows: edges are lines; the price is the largest type; one short action */
   [data-neu] .neu-fl-rows, [data-neu] .neu-fl-cmpgrid > .neu-fl-cards{ gap:0; container-type:inline-size; }

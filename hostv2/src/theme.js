@@ -567,6 +567,8 @@ export function applyStudioMatte(override) {
   set('--neu-c-muted', NEU.muted);
   set('--neu-c-faint', NEU.faint);
   set('--neu-c-accent', NEU.accent);
+  // Every selection / current bar (neuTokens.bar.color names the color key; default accent): one variable, so the accent moves every bar.
+  set('--neu-c-bar', NEU[NEU_TOKENS.bar.color]);
   // Words on a filled accent pill (owner 12/11 pop-up card): deep ink, 7:1 on the accent.
   set('--neu-c-on-accent', NEU.onAccent);
   // Focus rings draw in the focus token itself: ONE colour, so the ring that renders is the one the 3:1 gate (theDepthLookIsAccessible) measures.
