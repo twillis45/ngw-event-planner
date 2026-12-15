@@ -1,0 +1,22 @@
+// Candidate lip and amber-dot colors for the LIGHT theme at constant OKLCH hue (not a recommendation). Prints markdown.
+import { oklch, wcag, over, hex } from './laColor.mjs';
+const toRgb = (L, C, h) => { const a = C * Math.cos(h * Math.PI / 180), b = C * Math.sin(h * Math.PI / 180);
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const lin = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+  return lin.map((v) => { v = Math.min(1, Math.max(0, v)); return 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055); }); };
+const G = { page: [230, 233, 237], well: [223, 226, 231], face: [229, 231, 235], rail: [230, 233, 237] };
+const f2 = (x) => x.toFixed(2), f3 = (x) => x.toFixed(3);
+const row = (name, rgb, a) => { const cells = Object.entries(G).map(([k, g]) => f2(wcag(over(rgb, a, g), g))); const c = over(rgb, a, G.face); const k = oklch(c);
+  console.log(`| ${name} | ${hex(rgb)} a${a} | ${hex(c)} (on face) | ${f3(k.L)} / ${f3(k.C)} | ${cells.join(' | ')} |`); };
+const hb = oklch([77, 163, 255]).h, ha = oklch([240, 161, 46]).h;
+console.log(`blue hue ${hb.toFixed(1)}, amber hue ${ha.toFixed(1)}`);
+console.log('\n#### LIP candidates (the 2px bottom light; composited over the key face; contrast vs page / well / face / rail)\n| candidate | token and alpha | composited | OKLCH L / C | page | well | face | rail |\n|---|---|---|---|---|---|---|---|');
+row('now: accent at the lip alpha', [77, 163, 255], 0.4); row('original accent, same alpha', [47, 134, 232], 0.4);
+row('L1: today\'s accent, alpha .8 (the --neu-c-accent-80 step)', [77, 163, 255], 0.8);
+row('L2: constant hue, L .62 C .169 (the original lightness), alpha .6', toRgb(0.62, 0.169, hb), 0.6);
+row('L3: constant hue, L .55 C .15, alpha 1 (a solid 2px line)', toRgb(0.55, 0.15, hb), 1);
+console.log('\n#### AMBER DOT candidates (7px light; contrast of the fill vs page / well / face / rail; ring = 1px #B06400 today)\n| candidate | fill | fill as painted | OKLCH L / C | page | well | face | rail |\n|---|---|---|---|---|---|---|---|');
+row('now: fill #F0A12E (ringed #B06400)', [240, 161, 46], 1); row('now: ring #B06400', [176, 100, 0], 1);
+row('A1: ring only, no fill (ring #B06400, 7px, no glow)', [176, 100, 0], 1);
+row('A2: lower chroma, constant hue, L .769 C .10', toRgb(0.769, 0.10, ha), 1);
+row('A3: lower chroma and deeper, constant hue, L .70 C .12', toRgb(0.70, 0.12, ha), 1);
