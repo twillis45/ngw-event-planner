@@ -18,10 +18,10 @@ Leaders: this repo's own named set (`2026-07-13_PER_SCREEN_AUDIT_VS_LEADERS.md`)
 | 3 Hero r3 fixes (nudge door, "N late" over calm, strip "7 of 8") | no board | 8.0 | not scored | **8.0** | PASS (late-row link is 32px tall, below 44) |
 | 4 Seat drag, all surfaces | hint only | 8.5 | 8.5 (Seats page only) | **8.5** | PASS |
 | 5 Space/seats plate | 6.5 | 6.5 | 6.5 | **6.5** | **FAIL** |
-| 6 Dead controls r2 | no board | PENDING (section 7) | not scored | PENDING | PENDING |
+| 6 Dead controls r2 | no board | 8.0 | not scored | **8.5** | PASS (252 of 252 run pass across desktop and mobile; I did not red-proof them) |
 | 7 Calm over late | QE-D 7.0 | 8.5 | not scored | **8.0** | PASS |
 | 8 Pulse | no board | 8.0 | not scored | **8.0** | PASS (litKeyPulses 4 of 4; "bar" not defined in my brief, nothing separate scored) |
-| 9 Hero honesty (18 of 96) | n/a | n/a | 18 of 96 open | PENDING (section 8) | PENDING |
+| 9 Hero honesty (18 of 96) | n/a | n/a | 18 of 96 open | R1 and R2 closed, R3 not run (section 8) | PASS for R1 and R2; the audit's C3 check is itself wrong (section 8) |
 | 10 Safari | NOT VERIFIED (c) | | | | scores nothing |
 
 ## 1. Hero truth and size
@@ -84,4 +84,43 @@ Seats (BX-seats-D vs built, SE1 vs built, opened): left layers match (hero "7 of
 
 Safari and real devices (nothing scored); the Guests part's own count after a drag; light-theme composites (captured, not opened); long guest lists on the sheet; a BEFORE rebuild; leaders (judgment, no live scan); the 4px element; the preview at `ac16b2098`.
 
-## Sections 6 to 8 follow (specs run after the first push).
+
+## 6. Suites (Playwright through `pwslot.sh`, `--retries=0`, my build of `6322a30bf`; a run with no summary line did not run)
+
+Slots: the free slots were 3 and up (slots 0 to 2 were held by other sessions, slot 0's port 5233 was in use by another session's preview, which I did not touch), so `PWSLOTS` was 4 to 7, `PWWORKERS` 1 or 2, not the 3 I was told. Several runs started at 1-minute load 8 to 12.
+
+| Group | Result | Names that failed |
+|---|---|---|
+| everyAskHasADoor, everySurfaceSaysTheSame, noHeroDeadEnds, theSeatAskHasADoor, theCalmHeroCountsWhatIsLate (desktop) | 117 tests: 113 passed, 1 skipped, 3 failed | everySurfaceSaysTheSame:35 at 1440, 1180, 820 (S2, parts vs sections, owner call, on the known-red list) |
+| heroTellsTheTruth, heroAsksSomething, heroHeadlineFitsItsCard, heroHeadlineScoreFixes, heroVoid, litKeyPulses, theCalmTopInTheDepthLook, theDesktopNextStep, aShortLandscapeFitsEveryAsk (desktop) | 201 tests: 199 passed, 0 skipped, 2 failed | theDesktopNextStep:301 sidebar at 1440 and 1180 (known-red) |
+| draggingANameToATable, seatsMoreSheet, neuSeatSpreadHouseholds, tablesSeatPeople (desktop) | 39 tests: 38 passed, 1 skipped, 0 failed | none |
+| aHandOpenedCardClosesOnTheFirstDone, everyKitDialogKeepsTabInside, everyDisabledControlShowsItsReason, everyDisabledControlSaysWhy, aFinishedChecklistRowIsARecord, everyDialogTakesFocusAndHasAWayOut (desktop and mobile) | 260 tests: 252 passed, 8 skipped, 0 failed | none |
+| everyTapIsFortyFourSquare | desktop: 10 of 10 skipped (nothing exercised); mobile: 8 passed, 2 skipped, 0 failed | none. The spec does not cover the 34px seat tokens or the 32px late-row links I measured: it passes over them (spec gap) |
+| Unit: jest calmNeverOverOverdue, heroEditorNudge, partsLedgerReadsTheOpenGuestAsks; vitest theCalmGateReadsTheOneLateCount | 23 passed (jest, 3 suites); 4 passed (vitest) | none |
+| zzHeroHonestyA (from `origin/neu-hero-honesty-audit`, desktop) | 105 tests: 31 passed, 74 "failed" (soft-assert cells; see section 8) | audit spec, not on the known-red list by design |
+
+Nothing outside the known-red list failed in the hero, drag and dead-control groups. Not run: the broader known-red names (typeParity, neuOpensAndAnswer, moneyHasOneOwner, and so on): they are outside this scope, so I make no claim on them.
+
+## 7. Dead controls r2
+
+The builder's fixes (a hand-opened card closes on the first Done; one Tab trap for the kit dialogs; every disabled control shows a reason; finished checklist rows are records; dialogs take focus) are covered by the group above: 252 passed, 0 failed, 8 skipped (no door at that size or look). I did not press the controls by hand and did not red-proof these specs. Open per the builder: `PartsKitV2` has no Tab trap (owner call); the calendar Done placement (owner call). Dead controls found by me this round: none; the seat-page "Open seating" key at 390 sits on the seating page itself (section 5), which I did not press, so I cannot say whether it is dead.
+
+## 8. Hero honesty: how many of the 18 are closed
+
+I ran `zzHeroHonestyA.spec.mjs` (copied from `origin/neu-hero-honesty-audit` into my worktree, not committed here) against my build: 96 result cells, 1,275 checks, 128 failed in 65 cells.
+
+| Original finding | Original | Now | Closed? |
+|---|---|---|---|
+| R2 L1: "nothing due today" over a late row | 17 of 17 cells | 0 cells. The check records only when both are present; no cell records it. The Calendar tile now reads "Today's session 0 · 1 late" | **closed** |
+| R1 C3: "Everything else can wait." over a late row in the same entry | 14 of 27 aside cells | 0 of 15 aside cells that list a late row show the wait line (it appears in 8 aside cells, none with a late row; I read the captured entry text of all 27). The spec's C3 check still reports red in 21 cells: it fires on any late row in the aside and never tests for the wait line, so it is a defect in the audit spec, not a remaining contradiction | **closed in substance; the check needs rewriting** |
+| R3 R4: key below the fold at 844x390 | 2 cells | not run (R4 sits in a different audit spec file I did not run) | **not verified** |
+
+So of the 18 contradicting states, the ones that came from R1 and R2 no longer reproduce; I cannot say how many of the 18 were R3-only. Remaining red in this run (H1 25 cells, K0 4, N0 19, L2 4, P1 13 cells) are the families the audit itself called harness or expectation errors (primary-action selector, past-plan landing, wedding parser); I did not re-triage them. Eight retreat cells timed out as in the audit (a typed sentence does not make a retreat plan). One check (L2) reads a "today" of 2027-06-06 in some cells, which is not this machine's date: a harness clock issue, unexplained.
+
+A related source split worth the owner's eye: the calm gate vetoes on `calendarLate`, while the entry's "Then, in order" aside lists late decisions ("Resolve 6 decisions 10 days late") by its own path; that is why a calm entry can still list a late row with the wait line dropped.
+
+## Final ranked fix list additions
+
+8. (a) Rewrite C3 so it asserts the wait line is absent whenever the aside lists a late row (today it fails on the honest entry). Red-proof: reintroduce the wait line over a late row.
+9. (a) `everyTapIsFortyFourSquare` should cover the Seats page tokens and the late-row links (it skipped the desktop project entirely).
+10. (b) Run R4 (844x390 key below the fold) again; it is the one honesty item I could not verify.
