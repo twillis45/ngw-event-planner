@@ -1403,6 +1403,10 @@ export function draftLodgingNote(event, profile = null) {
       lines.push(t.deposit != null ? `A ${dollarsText(t.deposit)} deposit${by ? ` is due by ${by}` : ' is due'}.` : `Please have your share in by ${by}.`);
     }
     lines.push(...arrivalLines(ev));
+    if (backups.length) {
+      lines.push('', 'If it fills up, or you’d rather stay somewhere else:');
+      backups.forEach((b) => { const note = String(b.note || '').trim(); lines.push(`- ${String(b.name).trim()}${note ? ` — ${note}` : ''}`); });
+    }
     lines.push('', 'Questions? Just reply here.');
     const hostR = hostName(profile);
     if (hostR) lines.push('', `— ${hostR}`);

@@ -25,9 +25,9 @@ describe('the invite stay line for a rented house', () => {
     expect(t).toMatch(/412 Lakeshore Dr/);
     expect(t).not.toMatch(/CONF-12345|727|code|book by/i);
   });
-  test('a room block still gives the rate, code and cutoff', () => {
+  test('a hotel the host said is a group block still gives the rate, code and cutoff', () => {
     const t = inviteStayLine({ id: 'h', type: 'Reunion', isDestination: true, foodChoices: { dest_lodging: 'A room block I guarantee fills' },
-      lodging: { hotelName: 'The Grand', rate: 149, code: 'GRAND27', from: 'typed off the confirmation', deadline: '2027-01-20' } });
+      lodging: { hotelName: 'The Grand', rate: 149, code: 'GRAND27', from: 'typed off the confirmation', deadline: '2027-01-20', groupBlock: true } });
     expect(t).toMatch(/\$149\/night group rate/); expect(t).toMatch(/code GRAND27/); expect(t).toMatch(/book by January 20/);
   });
   test('nothing typed -> empty', () => { expect(inviteStayLine({ id: 'x', type: 'Reunion' })).toBe(''); });

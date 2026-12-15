@@ -3056,7 +3056,7 @@ function StayDetails({ event, patch }) {
   const save = () => patch({
     ...withStayRow(),
     lodging: {
-      ...stay,
+      ...latestStay(event),
       ...(effTotal != null ? { totalCost: effTotal } : null),
       ...(num(rate) != null ? { rate: num(rate) } : null),
       ...(code.trim() ? { code: code.trim(), bookingCode: code.trim() } : null),
@@ -3090,6 +3090,18 @@ function StayDetails({ event, patch }) {
         {insure && <p className="lc-note" role="note">Travel insurance, if you want it, usually runs 4–10% of what is prepaid: {formatCurrency(insure.low)}–{formatCurrency(insure.high)} ({insureMark}). Source: Squaremouth, 2026.</p>}
         <input className="lc-field" placeholder="Confirmation number" value={code}
           onChange={(e) => setCode(e.target.value)} aria-label="Confirmation number" />
+        {!isHostBookedRental(event) && !isPairTrip(event) && (
+          <div className="lc-block-ask" data-group-block>
+            <span className="lc-field-label" id="lc-group-block-q">Is this a group room block guests book with?</span>
+            <div className="chips" role="group" aria-labelledby="lc-group-block-q">
+              {[[true, 'Yes'], [false, 'No']].map(([v, label]) => (
+                <button key={label} type="button" className="chip" aria-pressed={(stay.groupBlock === true) === v}
+                  onClick={() => patch({ lodging: { ...latestStay(event), groupBlock: v } })}>{label}</button>
+              ))}
+            </div>
+            <p className="lc-note">{stay.groupBlock === true ? 'Guests are shown this stay’s rate, booking code and book-by date.' : 'Guests are shown only the place and address, never your booking code or rate. Say yes if guests book their own rooms with a block code.'}</p>
+          </div>
+        )}
         <input className="lc-field" placeholder="Booking or resort web address" value={link} inputMode="url" autoCapitalize="none"
           onChange={(e) => setLink(e.target.value)} aria-label="Booking or resort web address" />
         {badLink && <p className="grounding warn-note" role="status">That does not look like a web address yet. It is saved as typed.</p>}

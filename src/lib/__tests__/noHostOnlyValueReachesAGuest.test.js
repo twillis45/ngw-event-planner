@@ -9,7 +9,7 @@ const COUPLE = { id: 'c', name: 'Anniversary', type: 'Couples Trip', isDestinati
 const HOUSE = { id: 'h', name: 'Girls Trip', type: 'Group Trip', isDestination: true, date: '2027-03-06', endDate: '2027-03-09', guestCount: 8, venueCity: 'Nashville', venueState: 'TN',
   foodChoices: { dest_lodging: 'We are renting a house' }, lodging: { ...HOTEL, rate: 727, totalCost: 3200 } };
 const BLOCK = { id: 'b', name: 'Reunion', type: 'Reunion', isDestination: true, date: '2027-08-03', endDate: '2027-08-07', guestCount: 12, venueCity: 'Asheville', venueState: 'NC',
-  foodChoices: { dest_lodging: 'A room block I guarantee fills' }, lodging: { ...HOTEL, rate: 149, code: 'GRAND27' } };
+  foodChoices: { dest_lodging: 'A room block I guarantee fills' }, lodging: { ...HOTEL, rate: 149, code: 'GRAND27', groupBlock: true } };
 const LEAKS = /CONF-12345|\$212|\$727|212\/night|727|5055550123|\(505\)|\$250|deposit|call front desk/i;
 
 describe.each([['a couple', COUPLE], ['a rented house', HOUSE]])('%s: no host-only value on a guest surface', (_n, ev) => {
@@ -28,3 +28,23 @@ test('a real room block still tells guests the rate, code and cutoff', () => {
   expect(draftLodgingNote(BLOCK).body).toMatch(/GRAND27/);
 });
 
+
+describe('a hotel typed off the host\'s own confirmation: the block terms need the host\'s yes', () => {
+  const HOTEL_GROUP = (groupBlock) => { const { groupBlock: _drop, ...rest } = BLOCK.lodging; return { ...BLOCK, lodging: { ...rest, from: 'typed off the confirmation', code: 'CONF-12345', rate: 727, ...(groupBlock === undefined ? {} : { groupBlock }) } }; };
+  test.each([['unanswered', undefined], ['No', false]])('%s: no code, rate or book-by to a guest', (_n, v) => {
+    const ev = HOTEL_GROUP(v);
+    expect(guestsBookTheBlock(ev)).toBe(false);
+    expect(inviteStayLine(ev)).not.toMatch(/CONF-12345|727|code|book by/i);
+    expect(draftLodgingNote(ev).body).not.toMatch(/CONF-12345|\$727|book by|5055550123/i);
+    expect(inviteStayLine(ev)).toMatch(/Inn of the Turquoise Bear/);
+  });
+  test('Yes: the guests are told the rate, code and cutoff', () => {
+    const ev = HOTEL_GROUP(true);
+    expect(guestsBookTheBlock(ev)).toBe(true);
+    expect(inviteStayLine(ev)).toMatch(/\$727\/night group rate · code CONF-12345 · book by January 20/);
+  });
+  test('Yes does not turn a rented house or a couple into a block', () => {
+    expect(guestsBookTheBlock({ ...HOUSE, lodging: { ...HOUSE.lodging, groupBlock: true } })).toBe(false);
+    expect(guestsBookTheBlock({ ...COUPLE, lodging: { ...COUPLE.lodging, groupBlock: true } })).toBe(false);
+  });
+});

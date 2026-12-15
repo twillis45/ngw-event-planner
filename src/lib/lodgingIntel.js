@@ -3624,13 +3624,16 @@ export function inviteStayLine(event) {
 }
 
 /**
- * Do the guests book their own rooms in a block the host set up? False for a rented house (the host books it once) and
- * for a stay for two (the couple's own booking). It is the ONE gate for every guest-facing line that would print the host's
- * booking code, the nightly rate or a book-by date: the invite, the invite text and the where-to-stay note. Composed of the
- * two existing predicates, not a third rule.
+ * Do the guests book their own rooms in a block the host set up? Only when the host SAID so ("Is this a group room block
+ * guests book with?" on the stay form, `lodging.groupBlock === true`). The app cannot tell a block code from the host's own
+ * confirmation code, so with no answer the guests see the place and address only. A rented house (the host books it once)
+ * and a stay for two (the couple's own booking) are never a block. It is the ONE gate for every guest-facing line that
+ * would print the booking code, the nightly rate or a book-by date: the invite, the invite text, the where-to-stay note.
+ * UNDO / flip the default: `=== true` below becomes `!== false`, and an unanswered hotel shows its block terms again.
  */
 export function guestsBookTheBlock(event) {
-  return !isHostBookedRental(event) && !isPairTrip(event);
+  const lo = (event && event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
+  return lo.groupBlock === true && !isHostBookedRental(event) && !isPairTrip(event);
 }
 
 /**

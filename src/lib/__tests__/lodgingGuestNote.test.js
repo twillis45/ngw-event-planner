@@ -10,7 +10,7 @@ const RENTAL = (o = {}) => ({ id: 'g', name: 'Girls Trip', type: 'Group Trip', i
   lodging: { hotelName: 'Lakeside House', rate: 727, code: 'CONF-12345', from: 'typed off the confirmation', totalCost: 3200, deadline: '2027-01-20' }, ...o });
 const BLOCK = () => ({ id: 'h', name: 'Reunion', type: 'Reunion', isDestination: true, date: '2027-03-06', guestCount: 20,
   foodChoices: { dest_lodging: 'A room block I guarantee fills' },
-  lodging: { hotelName: 'The Grand Hotel', rate: 149, code: 'GRAND2027', from: 'typed off the confirmation', deadline: '2027-01-20' } });
+  lodging: { hotelName: 'The Grand Hotel', groupBlock: true, rate: 149, code: 'GRAND2027', from: 'typed off the confirmation', deadline: '2027-01-20' } });
 
 describe('the note for a house the host rented', () => {
   const body = draftLodgingNote(RENTAL()).body;
@@ -37,7 +37,7 @@ describe('a room block keeps its hotel-block note, minus the doubled word', () =
   test('still gives the rate and the code', () => { expect(body).toMatch(/\$149 a night/); expect(body).toMatch(/GRAND2027/); });
   test('"that that" is gone, for a negotiated rate and for a read one', () => {
     expect(body).not.toMatch(/\bthat that\b/i);
-    const read = draftLodgingNote({ ...BLOCK(), lodging: { hotelName: 'Inn', rate: 100, code: 'X', from: 'the option you picked', deadline: '2027-01-20' } }).body;
+    const read = draftLodgingNote({ ...BLOCK(), lodging: { hotelName: 'Inn', groupBlock: true, rate: 100, code: 'X', from: 'the option you picked', deadline: '2027-01-20' } }).body;
     expect(read).not.toMatch(/\bthat that\b/i);
   });
 });
