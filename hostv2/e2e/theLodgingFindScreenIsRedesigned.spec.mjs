@@ -14,7 +14,7 @@
 //   8  no "the party" in the stay flow
 //   9  nothing is a dead end: the venue key opens the editor, the list can be expanded, a removed place can be put back
 //  10  text clears 4.5:1, in both themes
-//  11  the lit status dots (done and here) clear 3:1 against their key; expected-red on light (shared blue, owned by neu-dot-dome)
+//  11  the lit status dots (done and here) clear 3:1 against their key
 // Red-proof (12/15/2026): this file was run on the unchanged origin/neu-preview build first and failed (see docs/audits/2026-12-15_LODGING_FIND.md).
 import fs from 'node:fs';
 import { test, expect } from './fixtures.mjs';
@@ -133,9 +133,9 @@ for (const theme of ['dark', 'light']) {
         // same as it does: the dot's structure (background-image and box-shadow with every color stripped) is one string for all states.
         if (fs.existsSync(new URL('./everyStatusDotIsADome.spec.mjs', import.meta.url))) {
           const hashes = await inPage(page, `
-            const strip = (s) => String(s).replace(/rgba?\\([^)]*\\)/g, 'C').replace(/#[0-9a-f]{3,8}/gi, 'C');
-            return [...new Set([...document.querySelectorAll('[data-lc-step-key] .neu-light')].map((d) => { const cs = getComputedStyle(d); return strip(cs.backgroundImage) + '|' + strip(cs.boxShadow).replace(/\\s+/g, ' '); }))];`);
-          expect(hashes.length, 'one recipe for every state').toBe(1);
+            const strip = (s) => String(s).replace(/color\\([^)]*\\)|rgba?\\([^)]*\\)|oklab\\([^)]*\\)|oklch\\([^)]*\\)|hsla?\\([^)]*\\)|#[0-9a-fA-F]{3,8}\\b/g, 'C').replace(/\\s+/g, ' ').trim();
+            return [...new Set([...document.querySelectorAll('[data-lc-step-key] .neu-light')].map((d) => { const cs = getComputedStyle(d); return strip(cs.backgroundImage) + ' | ' + strip(cs.boxShadow); }))];`);
+          expect(hashes.length, 'one recipe for every state: ' + JSON.stringify(hashes)).toBe(1);
         }
       });
 
@@ -206,10 +206,8 @@ for (const theme of ['dark', 'light']) {
       });
 
       test('11 the lit step dots clear 3:1 against their key', async ({ page }) => {
-        // The dot is the shared .neu-light (the one dome recipe), so its colors are not this screen's to change. On the light theme the shared
-        // --neu-status-now blue measures 2.16:1 on the key; that is owned by the neu-dot-dome branch. test.fail makes this a ratchet: it passes
-        // while the shared blue is under 3:1 and goes red the day the dome recipe lands a darker blue, telling whoever lands it to drop this line.
-        test.fail(theme === 'light', 'shared --neu-status-now is 2.16:1 on light; owned by neu-dot-dome');
+        // The dot is the shared .neu-light (the one dome recipe), so its colors are not this screen's to change. The light "here" blue was 2.16:1;
+        // the plan-r2 dot fix (890511538) made it 4.97:1, so the expected-fail ratchet that said so is gone and this is a plain test.
         await boot(page, w, h, theme);
         const dots = await inPage(page, `
           return [...document.querySelectorAll('[data-lc-step-key] .neu-light')].map((d) => ({ state: d.className, k: ratio(parse(getComputedStyle(d).backgroundColor), ground(d.parentElement)) }));`);
