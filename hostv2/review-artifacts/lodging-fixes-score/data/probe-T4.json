@@ -1,0 +1,28 @@
+{
+ "saved": {
+  "addr": "12 Elm <script>window.__xss=1</script> \"Q\" 'a' & <img src=x onerror=\"window.__xss=2\"> 🏠",
+  "venueAddress": "12 Elm <script>window.__xss=1</script> \"Q\" 'a' & <img src=x onerror=\"window.__xss=2\"> 🏠",
+  "addressWrote": true
+ },
+ "summary": "12 Elm <script>window.__xss=1</script> \"Q\" 'a' & <img src=x onerror=\"window.__xss=2\"> 🏠",
+ "note": "Hi everyone — here’s where to stay for Girls Trip: We’re staying at House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths. Each person’s share is about $400 (the stay is $3,200 for 8). The address is 12 Elm <script>window.__xss=1</script> \"Q\" 'a' & <img src=x onerror=\"window.__xss=2\"> 🏠. Gate 1234 <b>bold</b> \"ok\". Questions? Just reply here.",
+ "cockpitDom": {
+  "scripts": 0,
+  "imgs": 0,
+  "xss": null
+ },
+ "bannerAfter": false,
+ "shellDom": {
+  "scripts": 0,
+  "imgs": 0,
+  "xss": null
+ },
+ "shellShowsAddr": false,
+ "invite": {
+  "text": "AN INVITATION MAR 2027 Girls Trip It wouldn’t be the same without you WHEN Saturday, March 6 – Tuesday, March 9 Add to calendar WHERE 12 Elm <script>window.__xss=1</script> \"Q\" 'a' & <img src=x onerror=\"window.__xss=2\"> 🏠 Nashville STAY House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths · 12 Elm <script>window.__xss=1</script> \"Q\" 'a' & <img src=x onerror=\"window.__xss=2\"> 🏠 82 DAYS TO GO The favor of a reply Yes, I’m in Can’t make it Maybe Just a preview — replies here stay on this phone. To answer, use the invite link you were sent, or message your host. Forward this invite THANKS FOR TELLING US STRAIGHT Planning something of your own? Make it with No Guesswork Events → How your answer is used: Privacy · Terms · Refunds · Security NO GUESSWORK EVENTS",
+  "scripts": 0,
+  "imgs": 0,
+  "xss": null
+ },
+ "inviteShowsAddr": true
+}

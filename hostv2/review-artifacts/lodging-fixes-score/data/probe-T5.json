@@ -1,0 +1,47 @@
+{
+ "groupRental": {
+  "inviteStay": "(no Stay row)",
+  "inviteLeaks": {
+   "code": true,
+   "rate727": true,
+   "phone": false,
+   "deposit": false
+  },
+  "note": "Hi everyone — here’s where to stay for Girls Trip: We’re staying at House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths. The rate is $727 a night — give them the code CONF-12345 when you book. Book by Wednesday, January 20 — after that that rate goes away and rooms may cost more. Call Desk — 555-0142 to book, and give them the code CONF-12345. Questions about rooms? Just reply here.",
+  "noteLeaks": {
+   "code": true,
+   "rate727": true,
+   "phone": true
+  }
+ },
+ "coupleHotel": {
+  "inviteStay": "(no Stay row)",
+  "inviteLeaks": {
+   "code": true,
+   "rate727": false,
+   "phone": false,
+   "deposit": false
+  },
+  "note": "Hi everyone — here’s where to stay for Anniversary Trip: We’re staying at Inn of the Turquoise Bear. The rate is $212 a night — give them the code CONF-12345 when you book. Call Desk — 555-0142 to book, and give them the code CONF-12345. Questions about rooms? Just reply here.",
+  "noteLeaks": {
+   "code": true,
+   "rate727": false,
+   "phone": true
+  }
+ },
+ "groupBlock": {
+  "inviteStay": "(no Stay row)",
+  "inviteLeaks": {
+   "code": true,
+   "rate727": true,
+   "phone": false,
+   "deposit": false
+  },
+  "note": "Hi everyone — here’s where to stay for Girls Trip: We’ve lined up rooms at Hotel Magnolia. The group rate is $727 a night — give them the code CONF-12345 when you book. Book by Wednesday, January 20 — after that the group rate goes away and rooms may cost more. Call Desk — 555-0142 to book, and give them the code CONF-12345. Questions about rooms? Just reply here.",
+  "noteLeaks": {
+   "code": true,
+   "rate727": true,
+   "phone": true
+  }
+ }
+}

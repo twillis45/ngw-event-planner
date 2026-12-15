@@ -1,0 +1,21 @@
+{
+ "before": "The rest of the plan Where you are staying Saved on this device only. Go look 2 of 5 Go find some places. Bring back a link — or the whole results page. Your stay: with people · Nashville · Change it ",
+ "addButton": 1,
+ "afterAdd": {
+  "marker": "alive",
+  "url": "?demo=lodging&neu=1",
+  "field": 1,
+  "focused": "lc-venue"
+ },
+ "afterSave": {
+  "venue": "42 Elm Ct <b>x</b>",
+  "bannerGone": true
+ },
+ "backButton": 1,
+ "afterBack": {
+  "marker": "alive",
+  "url": "?neu=1",
+  "splash": 0,
+  "text": "Girls Trip Sat, Mar 6 , your plans , Search ⌘K Next step Your plan The Day After Your plan Date & time Date Open Where you’re going Going Open Who’s going Who’s"
+ }
+}

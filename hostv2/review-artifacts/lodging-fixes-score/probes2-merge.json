@@ -1,0 +1,397 @@
+{
+ "T1": {
+  "n0": {
+   "each": null,
+   "total": "$3,200 for the stay",
+   "night": "$1,067 a night · 3 nights",
+   "note": "Hi everyone — here’s where to stay for Girls Trip: We’re staying at House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths. Questions? Just reply here.",
+   "bad": false
+  },
+  "n1": {
+   "each": "$3,200 each · 1 person",
+   "total": "$3,200 for the stay",
+   "night": "$1,067 a night · 3 nights",
+   "note": "Hi everyone — here’s where to stay for Girls Trip: We’re staying at House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths. Each person’s share is about $3,200 (the stay is $3,200 for 1). Questions? Just reply here.",
+   "bad": false
+  },
+  "n7": {
+   "each": "$457 each · 7 people",
+   "total": "$3,200 for the stay",
+   "night": "$1,067 a night · 3 nights",
+   "note": "Hi everyone — here’s where to stay for Girls Trip: We’re staying at House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths. Each person’s share is about $457 (the stay is $3,200 for 7). Questions? Just reply here.",
+   "bad": false
+  },
+  "n8": {
+   "each": "$400 each · 8 people",
+   "total": "$3,200 for the stay",
+   "night": "$1,067 a night · 3 nights",
+   "note": "Hi everyone — here’s where to stay for Girls Trip: We’re staying at House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths. Each person’s share is about $400 (the stay is $3,200 for 8). Questions? Just reply here.",
+   "bad": false
+  },
+  "noTotal": {
+   "panel": 0,
+   "note": "Hi everyone — here’s where to stay for Girls Trip: We’re staying at House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths. Questions? Just reply here.",
+   "bad": false
+  },
+  "blankRate": {
+   "total": "$1,480 for the stay",
+   "each": "$740 each · 2 people",
+   "bad": false
+  }
+ },
+ "T2": {
+  "big": {
+   "typed": "900",
+   "shown": "$900 deposit each",
+   "field": "900",
+   "saved": 900,
+   "note": "Hi everyone — here’s where to stay for Girls Trip: We’re staying at House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths. Each person’s share is about $400 (the stay is $3,200 for 8). A $900 deposit is due. Questions? Just reply here."
+  },
+  "junk": {
+   "typed": "abc",
+   "shown": null,
+   "field": "abc",
+   "saved": "",
+   "note": "Hi everyone — here’s where to stay for Girls Trip: We’re staying at House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths. Each person’s share is about $400 (the stay is $3,200 for 8). Questions? Just reply here."
+  },
+  "neg": {
+   "typed": "-5",
+   "shown": "$5 deposit each",
+   "field": "-5",
+   "saved": 5,
+   "note": "Hi everyone — here’s where to stay for Girls Trip: We’re staying at House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths. Each person’s share is about $400 (the stay is $3,200 for 8). A $5 deposit is due. Questions? Just reply here."
+  },
+  "dollar": {
+   "typed": "$1,000.50",
+   "shown": "$1,000.50 deposit each",
+   "field": "$1,000.50",
+   "saved": 1000.5,
+   "note": "Hi everyone — here’s where to stay for Girls Trip: We’re staying at House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths. Each person’s share is about $400 (the stay is $3,200 for 8). A $1,000.5 deposit is due. Questions? Just reply here."
+  },
+  "exp": {
+   "typed": "1e3",
+   "shown": "$13 deposit each",
+   "field": "1e3",
+   "saved": 13,
+   "note": "Hi everyone — here’s where to stay for Girls Trip: We’re staying at House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths. Each person’s share is about $400 (the stay is $3,200 for 8). A $13 deposit is due. Questions? Just reply here."
+  },
+  "zero": {
+   "typed": "0",
+   "shown": null,
+   "field": "0",
+   "saved": "",
+   "note": "Hi everyone — here’s where to stay for Girls Trip: We’re staying at House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths. Each person’s share is about $400 (the stay is $3,200 for 8). Questions? Just reply here."
+  },
+  "past": {
+   "shown": "$100 deposit each · due December 1",
+   "note": "Hi everyone — here’s where to stay for Girls Trip: We’re staying at House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths. Each person’s share is about $400 (the stay is $3,200 for 8). A $100 deposit is due by Tuesday, December 1. Questions? Just reply here."
+  }
+ },
+ "T3": {
+  "apos": {
+   "text": "We’re celebrating Mom's 70th birthday: if possible, a late check-out or a quiet room. Thank you.",
+   "len": 96,
+   "overflowX": false,
+   "xss": null,
+   "hasTags": false,
+   "caveat": "A request, not guaranteed. The front desk decides."
+  },
+  "emoji": {
+   "text": "We’re celebrating our 10th anniversary 🎉💍: if possible, a late check-out or a quiet room. Thank you.",
+   "len": 102,
+   "overflowX": false,
+   "xss": null,
+   "hasTags": false,
+   "caveat": "A request, not guaranteed. The front desk decides."
+  },
+  "markup": {
+   "text": "We’re celebrating <b>hi</b> & \"quotes\" <script>window.__x=1</script>: if possible, a late check-out or a quiet room. Thank you.",
+   "len": 127,
+   "overflowX": false,
+   "xss": null,
+   "hasTags": false,
+   "caveat": "A request, not guaranteed. The front desk decides."
+  },
+  "long": {
+   "text": "We’re celebrating an extremely long occasion an extremely long occasion an extremely long occasion an extremely long occasion an extremely long occasion an extremely long occasion an extremely long oc",
+   "len": 1156,
+   "overflowX": false,
+   "xss": null,
+   "hasTags": false,
+   "caveat": "A request, not guaranteed. The front desk decides."
+  },
+  "blank": {
+   "blocks": 0
+  },
+  "copy": {
+   "msg": "Copied. Paste it into your booking or an email to the hotel.",
+   "externalRequests": []
+  }
+ },
+ "T5": {
+  "groupRental": {
+   "inviteStay": "STAY House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths HOST Text 81 DAYS TO GO The favor of a reply Yes, I’m in Can’t make it Maybe Just a preview — replies here",
+   "leaks": {
+    "code": false,
+    "r727": false,
+    "phone": false,
+    "deposit": false
+   },
+   "note": "Hi everyone — here’s where to stay for Girls Trip: We’re staying at House in Nashville · ★4.86 · 4 bedrooms · 6 beds · 3 baths. Each person’s share is about $400 (the stay is $3,200 for 8). A $150 deposit is due by Sunday, January 10. Questions? Just reply here.",
+   "noteLeaks": {
+    "code": false,
+    "r727": false,
+    "phone": false
+   }
+  },
+  "coupleHotel": {
+   "inviteStay": "STAY Inn of the Turquoise Bear · $212/night · code CONF-12345 HOST Text 177 DAYS TO GO The favor of a reply Yes, I’m in Can’t make it Maybe Just a preview — replies here ",
+   "leaks": {
+    "code": true,
+    "r727": false,
+    "phone": false,
+    "deposit": false
+   },
+   "note": null,
+   "noteLeaks": "none"
+  },
+  "groupBlock": {
+   "inviteStay": "STAY Hotel Magnolia · $727/night group rate · code CONF-12345 · book by January 20 HOST Text 81 DAYS TO GO The favor of a reply Yes, I’m in Can’t make it Maybe Just a pre",
+   "leaks": {
+    "code": true,
+    "r727": true,
+    "phone": false,
+    "deposit": false
+   },
+   "note": "Hi everyone — here’s where to stay for Girls Trip: We’ve lined up rooms at Hotel Magnolia. The group rate is $727 a night — give them the code CONF-12345 when you book. Book by Wednesday, January 20 — after that the group rate goes away and rooms may cost more. Call Desk — 555-0142 to book, and give them the code CONF-12345. Questions about rooms? Just reply here.",
+   "noteLeaks": {
+    "code": true,
+    "r727": true,
+    "phone": true
+   }
+  }
+ },
+ "T6c": {
+  "reopen": "Is anyone traveling in?",
+  "afterYes": true,
+  "h1": "Name the town."
+ },
+ "T8": [
+  {
+   "label": "#lc-dep-each land1",
+   "iw": 1180,
+   "ih": 820,
+   "val": "250",
+   "focusIsField": true,
+   "focus": "lc-dep-each",
+   "inView": true,
+   "rectRight": 700,
+   "scrollW": 1180,
+   "vhClip": 0
+  },
+  {
+   "label": "#lc-dep-each port",
+   "iw": 820,
+   "ih": 1180,
+   "val": "250",
+   "focusIsField": true,
+   "focus": "lc-dep-each",
+   "inView": true,
+   "rectRight": 456,
+   "scrollW": 820,
+   "vhClip": 0
+  },
+  {
+   "label": "#lc-dep-each land2",
+   "iw": 1180,
+   "ih": 820,
+   "val": "250",
+   "focusIsField": true,
+   "focus": "lc-dep-each",
+   "inView": true,
+   "rectRight": 700,
+   "scrollW": 1180,
+   "vhClip": 0
+  },
+  {
+   "label": "#lc-occasion land1",
+   "iw": 1180,
+   "ih": 820,
+   "val": "our anniversary",
+   "focusIsField": true,
+   "focus": "lc-occasion",
+   "inView": true,
+   "rectRight": 928,
+   "scrollW": 1180,
+   "vhClip": 0
+  },
+  {
+   "label": "#lc-occasion port",
+   "iw": 820,
+   "ih": 1180,
+   "val": "our anniversary",
+   "focusIsField": true,
+   "focus": "lc-occasion",
+   "inView": true,
+   "rectRight": 683,
+   "scrollW": 820,
+   "vhClip": 0
+  },
+  {
+   "label": "#lc-occasion land2",
+   "iw": 1180,
+   "ih": 820,
+   "val": "our anniversary",
+   "focusIsField": true,
+   "focus": "lc-occasion",
+   "inView": true,
+   "rectRight": 928,
+   "scrollW": 1180,
+   "vhClip": 0
+  },
+  {
+   "label": "#lc-stay-address land1",
+   "iw": 1180,
+   "ih": 820,
+   "val": "9 Rotation Rd",
+   "focusIsField": true,
+   "focus": "lc-stay-address",
+   "inView": true,
+   "rectRight": 834,
+   "scrollW": 1180,
+   "vhClip": 0
+  },
+  {
+   "label": "#lc-stay-address port",
+   "iw": 820,
+   "ih": 1180,
+   "val": "9 Rotation Rd",
+   "focusIsField": true,
+   "focus": "lc-stay-address",
+   "inView": true,
+   "rectRight": 590,
+   "scrollW": 820,
+   "vhClip": 0
+  },
+  {
+   "label": "#lc-stay-address land2",
+   "iw": 1180,
+   "ih": 820,
+   "val": "9 Rotation Rd",
+   "focusIsField": true,
+   "focus": "lc-stay-address",
+   "inView": true,
+   "rectRight": 834,
+   "scrollW": 1180,
+   "vhClip": 0
+  },
+  {
+   "label": "#lc-arrival-notes land1",
+   "iw": 1180,
+   "ih": 820,
+   "val": "park at the back",
+   "focusIsField": true,
+   "focus": "lc-arrival-notes",
+   "inView": true,
+   "rectRight": 928,
+   "scrollW": 1180,
+   "vhClip": 0
+  },
+  {
+   "label": "#lc-arrival-notes port",
+   "iw": 820,
+   "ih": 1180,
+   "val": "park at the back",
+   "focusIsField": true,
+   "focus": "lc-arrival-notes",
+   "inView": true,
+   "rectRight": 683,
+   "scrollW": 820,
+   "vhClip": 0
+  },
+  {
+   "label": "#lc-arrival-notes land2",
+   "iw": 1180,
+   "ih": 820,
+   "val": "park at the back",
+   "focusIsField": true,
+   "focus": "lc-arrival-notes",
+   "inView": true,
+   "rectRight": 928,
+   "scrollW": 1180,
+   "vhClip": 0
+  },
+  {
+   "label": "#lc-pay-by land1",
+   "iw": 1180,
+   "ih": 820,
+   "val": "2027-01-12",
+   "focusIsField": true,
+   "focus": "lc-pay-by",
+   "inView": true,
+   "rectRight": 475,
+   "scrollW": 1180,
+   "vhClip": 0
+  },
+  {
+   "label": "#lc-pay-by port",
+   "iw": 820,
+   "ih": 1180,
+   "val": "2027-01-12",
+   "focusIsField": true,
+   "focus": "lc-pay-by",
+   "inView": true,
+   "rectRight": 231,
+   "scrollW": 820,
+   "vhClip": 0
+  },
+  {
+   "label": "#lc-pay-by land2",
+   "iw": 1180,
+   "ih": 820,
+   "val": "2027-01-12",
+   "focusIsField": true,
+   "focus": "lc-pay-by",
+   "inView": true,
+   "rectRight": 475,
+   "scrollW": 1180,
+   "vhClip": 0
+  },
+  {
+   "label": "#lc-checkin land1",
+   "iw": 1180,
+   "ih": 820,
+   "val": "15:30",
+   "focusIsField": true,
+   "focus": "lc-checkin",
+   "inView": true,
+   "rectRight": 579,
+   "scrollW": 1180,
+   "vhClip": 0
+  },
+  {
+   "label": "#lc-checkin port",
+   "iw": 820,
+   "ih": 1180,
+   "val": "15:30",
+   "focusIsField": true,
+   "focus": "lc-checkin",
+   "inView": true,
+   "rectRight": 335,
+   "scrollW": 820,
+   "vhClip": 0
+  },
+  {
+   "label": "#lc-checkin land2",
+   "iw": 1180,
+   "ih": 820,
+   "val": "15:30",
+   "focusIsField": true,
+   "focus": "lc-checkin",
+   "inView": true,
+   "rectRight": 579,
+   "scrollW": 1180,
+   "vhClip": 0
+  }
+ ]
+}

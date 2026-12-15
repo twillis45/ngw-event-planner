@@ -1,0 +1,40 @@
+{
+ "bachNoTown": {
+  "travelRow": null,
+  "type": "Bachelor Party",
+  "venueCity": "",
+  "cockpit": "Where everyone stays Is anyone traveling in? If people are coming from out of town, this page plans where they all stay. If not, the plan stays as it "
+ },
+ "bachTown": {
+  "travelRow": null,
+  "isDestination": true,
+  "type": "Bachelor Party",
+  "venueCity": "",
+  "cockpit": "The rest of the plan Where everyone stays Saved on this device only. Go look 2 of 5 Go find some places. Bring back a link — or the whole results page"
+ },
+ "reunionNoTown": {
+  "travelRow": null,
+  "type": "Reunion",
+  "venueCity": "",
+  "cockpit": "Where everyone stays Is anyone traveling in? If people are coming from out of town, this page plans where they all stay. If not, the plan stays as it "
+ },
+ "bacheloretteNoTown": {
+  "travelRow": null,
+  "type": "Bachelorette Party",
+  "venueCity": "",
+  "cockpit": "Where everyone stays Is anyone traveling in? If people are coming from out of town, this page plans where they all stay. If not, the plan stays as it "
+ },
+ "honeymoonMaui": {
+  "error": "locator.click: Timeout 30000ms exceeded."
+ },
+ "couplesTripMaui": {
+  "travelRow": null,
+  "isDestination": true,
+  "type": "Couples Trip",
+  "venueCity": "",
+  "cockpit": "The rest of the plan Where you are staying Saved on this device only. The town 1 of 5 Name the town. Airbnb, Vrbo and hotel searches all need a place."
+ },
+ "retreat": {
+  "error": "locator.click: Timeout 30000ms exceeded."
+ }
+}

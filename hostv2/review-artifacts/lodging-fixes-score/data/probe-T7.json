@@ -1,0 +1,55 @@
+{
+ "group-neu": {
+  "controlsBad": [],
+  "hrefSvc": [],
+  "bodyService": [
+   "Square"
+  ],
+  "bodyPayWords": [
+   "sit each person puts down Each person’s share is due by You collect these yourself, through your own payment app",
+   "This app does not take or track payments",
+   "Refund window closes Next payment due Final headcount due WHO TO CALL A block is a phone call",
+   "Read it, change what you want, then send it yourself"
+  ]
+ },
+ "group-plain": {
+  "controlsBad": [],
+  "hrefSvc": [],
+  "bodyService": [
+   "Square"
+  ],
+  "bodyPayWords": [
+   "What is watched from here: the refund window, the next payment, and who still needs a room",
+   "sit each person puts down Each person’s share is due by You collect these yourself, through your own payment app",
+   "This app does not take or track payments",
+   "Refund window closes Next payment due Final headcount due WHO TO CALL A block is a phone call",
+   "Read it, change what you want, then send it yourself"
+  ]
+ },
+ "couple-neu": {
+  "controlsBad": [],
+  "hrefSvc": [],
+  "bodyService": [
+   "Square"
+  ],
+  "bodyPayWords": [
+   "What is watched from here: the refund window and the next payment",
+   "sit each person puts down Each person’s share is due by You collect these yourself, through your own payment app",
+   "This app does not take or track payments",
+   "Refund window closes Next payment due WHO TO CALL Keep the front desk’s number where the date"
+  ]
+ },
+ "couple-plain": {
+  "controlsBad": [],
+  "hrefSvc": [],
+  "bodyService": [
+   "Square"
+  ],
+  "bodyPayWords": [
+   "What is watched from here: the refund window and the next payment",
+   "sit each person puts down Each person’s share is due by You collect these yourself, through your own payment app",
+   "This app does not take or track payments",
+   "Refund window closes Next payment due WHO TO CALL Keep the front desk’s number where the date"
+  ]
+ }
+}

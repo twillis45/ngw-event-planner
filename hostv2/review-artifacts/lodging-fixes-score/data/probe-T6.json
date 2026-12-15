@@ -1,0 +1,45 @@
+{
+ "start": {
+  "h1": "Is anyone traveling in?",
+  "travelQ": 1,
+  "btns": [
+   "Yes, people are traveling in",
+   "No, it stays local"
+  ]
+ },
+ "ev0": null,
+ "afterYes": {
+  "h1": "Name the town.",
+  "travelQ": 0,
+  "isDest": true
+ },
+ "afterYesControls": [],
+ "answeredNo": {
+  "h1": "Everyone is local.",
+  "btns": [
+   "Someone is traveling in",
+   "The rest of the plan"
+  ]
+ },
+ "noThenYes": {
+  "h1": "Name the town.",
+  "isDest": true
+ },
+ "clickNo": {
+  "marker": "alive",
+  "url": "?neu=1",
+  "keys": []
+ },
+ "town_Reunion": {
+  "h1": "Is anyone traveling in?",
+  "travelQ": 1
+ },
+ "town_Bachelorette Party": {
+  "h1": "Is anyone traveling in?",
+  "travelQ": 1
+ },
+ "town_Bachelor Party": {
+  "h1": "Is anyone traveling in?",
+  "travelQ": 1
+ }
+}
