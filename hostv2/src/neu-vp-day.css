@@ -220,6 +220,7 @@
     width:100%; height:var(--neu-sz-dayCell); padding:0; border:0; border-radius:var(--neu-r-key); background:transparent; box-shadow:none;
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--neu-sp-gapRow); color:var(--neu-c-ink); font:inherit; cursor:pointer;
   }
+  [data-neu][data-neu] .neu-cal-plate .cal-cell:has(.cal-more){ height:auto; min-height:var(--neu-sz-dayCell); }   /* a day with a "+N" is one line taller (styles.css .cal-mrow) */
   [data-neu][data-neu] .neu-cal-plate .cal-cell.is-out{ color:var(--neu-c-faint); }
   [data-neu][data-neu] .neu-cal-plate .cal-cell.is-today{ box-shadow:var(--neu-raise-sm); font-weight:700; }
   [data-neu][data-neu] .neu-cal-plate .cal-cell.is-picked{ background:var(--neu-c-page); box-shadow:var(--neu-press); }
