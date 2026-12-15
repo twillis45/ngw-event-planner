@@ -100,10 +100,11 @@ export function findEntry({ sha, specs, tip, allowStale }) {
   const notes = [];
   const wanted = sha || tip;
   if (wanted !== tip) {
-    const behind = distance(wanted, tip);
-    notes.push(`!! ${wanted.slice(0, 9)} is NOT ${TIP_REF()}'s tip (${tip.slice(0, 9)}); the tip is ${behind} commit(s) ahead of it.`);
+    const behind = distance(wanted, tip); const ahead = distance(tip, wanted);
+    notes.push(`!! ${wanted.slice(0, 9)} is NOT ${TIP_REF()}'s tip (${tip.slice(0, 9)}); the tip is ${behind} commit(s) ahead of it`
+      + (ahead ? ` and it is ${ahead} commit(s) ahead of the tip (not on ${TIP_REF()})` : '') + '.');
     if (!allowStale) throw new Refusal(`${notes[0]}\nRefusing to use a baseline from another SHA. Run \`baseline.sh run\` at the tip, or pass --allow-stale to use this one anyway.`);
-    notes.push(`!! --allow-stale: using a baseline ${behind} commit(s) behind the tip. A failure fixed or introduced in those commits is not reflected.`);
+    notes.push(`!! --allow-stale: using a baseline ${behind} commit(s) behind the tip (${ahead} ahead). A failure fixed or introduced in those commits is not reflected.`);
   }
   const p = entryPath(wanted, specs);
   if (!fs.existsSync(p)) {
@@ -169,7 +170,7 @@ function cmdRun(args) {
       { cwd: hv2, env: { ...process.env, PWSLOTS: process.env.PWSLOTS || '2', PWWORKERS: process.env.PWWORKERS || '2', PLAYWRIGHT_JSON_OUTPUT_NAME: out }, stdio: ['inherit', 'ignore', 'inherit'] });
     if (!fs.existsSync(out)) { console.error(`[baseline] run ${i} wrote no report; it did not run. Nothing recorded.`); return 1; }
     const rows = parseResults(JSON.parse(fs.readFileSync(out, 'utf8')));
-    if (!rows.length) { console.error(`[baseline] run ${i} found no tests; nothing recorded.`); return 1; }
+    if (!rows.length) { const errs = (JSON.parse(fs.readFileSync(out, 'utf8')).errors || []).map((e) => e.message.split('\n')[0]).join('; '); console.error(`[baseline] run ${i} found no tests (${errs || 'no error in the report'}); nothing recorded.`); return 1; }
     runs.push(rows);
   }
   const { failing, flaky } = classify(runs);
