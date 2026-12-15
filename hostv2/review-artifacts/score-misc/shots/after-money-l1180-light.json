@@ -1,0 +1,149 @@
+{
+ "small": [],
+ "well": {
+  "w": 118,
+  "h": 360
+ },
+ "sideScroll": 0,
+ "text": "Test Cookout Tue, Jan 12 , your plans , Search ⌘K Next step Your plan The Day After Your plan Date & time Date Done Venue Venue Open Guests & invite Guests Open Food, drinks & supplies Food Needs you Your money Money Open People you’re hiring Hiring Open Space, seats & helpers Space & helpers Open Who sits where Seats Open Your checklist Checklist Calendar Calendar Calls to make Calls Open Keep it on track What could go wrong Risks Open If it rains If it rains Open Messages Messages Split the costs Split More Make it yours Make it yours Open Share with family Family Co-hosts Co-hosts Ask No Guesswork Ask No Guesswork Feeling stuck? Stuck? You & settings Settings The one you’re looking at Needs you Open, still to do Done, pressed in Feeling stuck? Settings Calendar Months Today · Tue, Dec 15 2 late Tue, Dec 22 Sam Example Photo: Second shooter confirmed Tue, Dec 29 Sam Example Photo: Coverage hours (start–end) + 7 more Tue, Jan 5 Sam Example Photo: Arrival time + 6 more Sun, Jan 10 Send: the day’s details Tue, Jan 12 The day 1 step on the day · starts 3 AM Plan parts · 6 of 8 · What’s counted ▾ Today’s session 0 2 late Waiting on others 0 no one to wait on Food · 5 menu choices left · diets Make the food calls. Who is running the grill? · 5 open The last of the planning essentials — 6 of 8 are already handled. Designated grill master (uncle / family pitmaster) our pick Other ways ▸ Open the menu (42 items) › Then, in order Add a rain backup What’s counted Close ▴ Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What nee",
+ "agree": {
+  "Your money": {
+   "fact": "money",
+   "stated": 57,
+   "values": [
+    "623",
+    "2/000",
+    "400",
+    "292",
+    "1/377",
+    "204",
+    "231",
+    "250",
+    "300",
+    "350",
+    "146",
+    "4"
+   ],
+   "agrees": false,
+   "bySurface": {
+    "section[data-part].partpage": [
+     "623",
+     "2/000",
+     "350",
+     "1/377",
+     "250",
+     "400",
+     "204",
+     "146",
+     "231"
+    ],
+    "section[data-money-card].neu-wq-card": [
+     "2/000",
+     "400",
+     "292",
+     "1/377",
+     "204",
+     "231",
+     "250",
+     "300"
+    ],
+    "section[data-money-notin].neu-nit": [
+     "4"
+    ],
+    "section[data-vp-path].neu-vp-path": [
+     "2/000",
+     "1/377",
+     "300",
+     "350"
+    ]
+   }
+  },
+  "Next step": {
+   "fact": "money",
+   "stated": 0,
+   "values": [],
+   "agrees": true,
+   "bySurface": {}
+  },
+  "Your plan": {
+   "fact": "money",
+   "stated": 3,
+   "values": [
+    "39"
+   ],
+   "agrees": true,
+   "bySurface": {
+    "section[data-yp-group].yp-g": [
+     "39"
+    ]
+   }
+  }
+ },
+ "moneyHits": {
+  "Your money": [
+   "$623 @ section[data-part].partpage :: $623 left of your $2,000 budget",
+   "$623 @ section[data-part].partpage :: $623",
+   "$2,000 @ section[data-part].partpage :: left of your $2,000 budget",
+   "$2,000 @ section[data-money-card].neu-wq-card :: your budget $2,000",
+   "$400 @ section[data-money-card].neu-wq-card :: DJ$400",
+   "$292 @ section[data-money-card].neu-wq-card :: Everything else$292",
+   "$2,000 @ section[data-money-card].neu-wq-card :: The line · your budget $2,000 The well fills to what it should cost: $1,377",
+   "$2,000 @ section[data-money-card].neu-wq-card :: $2,000",
+   "$1,377 @ section[data-money-card].neu-wq-card :: The well fills to what it should cost: $1,377",
+   "$204 @ section[data-money-card].neu-wq-card :: Food $204",
+   "$204 @ section[data-money-card].neu-wq-card :: Food $204",
+   "$204 @ section[data-money-card].neu-wq-card :: $204",
+   "$231 @ section[data-money-card].neu-wq-card :: Rentals $231",
+   "$231 @ section[data-money-card].neu-wq-card :: Rentals $231",
+   "$231 @ section[data-money-card].neu-wq-card :: $231",
+   "$250 @ section[data-money-card].neu-wq-card :: Photographer $250",
+   "$250 @ section[data-money-card].neu-wq-card :: Photographer $250",
+   "$250 @ section[data-money-card].neu-wq-card :: $250",
+   "$292 @ section[data-money-card].neu-wq-card :: Everything else $292",
+   "$292 @ section[data-money-card].neu-wq-card :: Everything else $292",
+   "$292 @ section[data-money-card].neu-wq-card :: $292",
+   "$400 @ section[data-money-card].neu-wq-card :: DJ $400",
+   "$400 @ section[data-money-card].neu-wq-card :: DJ $400",
+   "$400 @ section[data-money-card].neu-wq-card :: $400",
+   "$300 @ section[data-money-card].neu-wq-card :: Spent so far · $300 · $1,077 still to pay",
+   "$350 @ section[data-part].partpage :: Log a payment What’s spent — a receipt, a deposit Owed to vendors $350 · deposits and balances",
+   "$350 @ section[data-part].partpage :: Owed to vendors $350 · deposits and balances",
+   "$350 @ section[data-part].partpage :: $350 · deposits and balances",
+   "$1,377 @ section[data-part].partpage :: $1,377",
+   "$2,000 @ section[data-part].partpage :: $2,000",
+   "$250 @ section[data-part].partpage :: Photographer Booked price $250",
+   "$250 @ section[data-part].partpage :: $250",
+   "$400 @ section[data-part].partpage :: DJ Booked price $400",
+   "$400 @ section[data-part].partpage :: $400",
+   "$204 @ section[data-part].partpage :: Food estimate · from your shopping list $204",
+   "$204 @ section[data-part].partpage :: $204",
+   "$146 @ section[data-part].partpage :: Drinks estimate · from your shopping list $146",
+   "$146 @ section[data-part].partpage :: $146",
+   "$146 @ section[data-part].partpage :: Supplies estimate · from your shopping list $146",
+   "$146 @ section[data-part].partpage :: $146",
+   "$231 @ section[data-part].partpage :: Rentals estimate $231",
+   "$231 @ section[data-part].partpage :: $231",
+   "$1,377 @ section[data-part].partpage :: What it should cost $1,377",
+   "$1,377 @ section[data-part].partpage :: $1,377",
+   "$4 @ section[data-money-notin].neu-nit :: $4–$12",
+   "$2,000 @ section[data-vp-path].neu-vp-path :: Your budget $2,000",
+   "$2,000 @ section[data-vp-path].neu-vp-path :: Your budget $2,000",
+   "$2,000 @ section[data-vp-path].neu-vp-path :: $2,000",
+   "$1,377 @ section[data-vp-path].neu-vp-path :: What it should cost $1,377 · $623 left in your budget",
+   "$1,377 @ section[data-vp-path].neu-vp-path :: What it should cost $1,377 · $623 left in your budget",
+   "$1,377 @ section[data-vp-path].neu-vp-path :: $1,377 · $623 left in your budget",
+   "$300 @ section[data-vp-path].neu-vp-path :: What’s spent $300 so far",
+   "$300 @ section[data-vp-path].neu-vp-path :: What’s spent $300 so far",
+   "$300 @ section[data-vp-path].neu-vp-path :: $300 so far",
+   "$350 @ section[data-vp-path].neu-vp-path :: Owed to vendors $350 · Deposits and balances",
+   "$350 @ section[data-vp-path].neu-vp-path :: Owed to vendors $350 · Deposits and balances",
+   "$350 @ section[data-vp-path].neu-vp-path :: $350 · Deposits and balances"
+  ],
+  "Next step": [],
+  "Your plan": [
+   "$39 @ section[data-yp-group].yp-g :: The One-Event Pass $39 · one event Pass",
+   "$39 @ section[data-yp-group].yp-g :: The One-Event Pass $39 · one event Pass",
+   "$39 @ section[data-yp-group].yp-g :: $39 · one event"
+  ]
+ }
+}

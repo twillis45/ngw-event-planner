@@ -1,0 +1,3 @@
+## score-misc: independent score of splash, lodging, flights, money (12/15/2026)
+
+Branch `score-misc-splash-lodging-flights-money` (the name `score-misc` is taken locally by another worktree), scored commit `bafab878a`. Partial push at 13:45; full state, provisional observations and resume commands are in the "STATE AT PUSH" section of `docs/audits/2026-12-15_SCORE_MISC.md`. Scoring only: no product code changed. Added: `hostv2/e2e/scoreMiscShots.spec.mjs` (capture, not a product spec) and `hostv2/review-artifacts/score-misc/` (composite script, rendered boards, BOARD | BUILT composites, measurement JSON). Not yet scored; no bless verdict yet.

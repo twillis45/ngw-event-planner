@@ -1,0 +1,37 @@
+{
+ "stage": "compare",
+ "small": [],
+ "controls": 14,
+ "rows": [
+  {
+   "y": 511,
+   "h": 279,
+   "w": 358
+  },
+  {
+   "y": 804,
+   "h": 302,
+   "w": 358
+  },
+  {
+   "y": 1120,
+   "h": 279,
+   "w": 358
+  },
+  {
+   "y": 1413,
+   "h": 279,
+   "w": 358
+  }
+ ],
+ "firstRowPricePx": [
+  22,
+  22
+ ],
+ "sideScroll": 0,
+ "firstFold": {
+  "h": 844,
+  "firstRowY": 511
+ },
+ "text": "Find a fare Compare 3 of 5 Four found Compare Fares from Duffel, searched 3:42 PM. Prices can change before booking. Times are local to each airport. Suggested Cheapest Fastest Fewest stops Delta Duffel · 3:42 PM 7:05a → 9:20a Nonstop · 3h 15m Back 10:15a → 2:55p · Nonstop · 3h 40m Per person $683 For 2 travelers $1,366 Use this one · Flights becomes $1,366 Remove American Lowest total Duffel · 3:42 PM 6:10a → 2:10p 1 stop · 9h Back 12:30p → 8:50p · 1 stop · 7h 20m Per person $655 For 2 travelers $1,310 Use this one · Flights becomes $1,310 Remove JetBlue Duffel · 3:42 PM 8:30a → 10:35a Nonstop · 3h 5m Back 11:40a → 4:10p · Nonstop · 3h 30m Per person $703 For 2 travelers $1,406 Use this one · Flights becomes $1,406 Remove Southwest Duffel · 3:42 PM 9:15a → 3:55p 1 stop · 7h 40m Back 1:05p → 8:30p · 1 stop · 6h 25m Per person $729 For 2 travelers $1,458 Use this one · Flights becomes $1,458 Remove Type another total Names, times and amounts come from you. Booking happens on the airline’s site."
+}

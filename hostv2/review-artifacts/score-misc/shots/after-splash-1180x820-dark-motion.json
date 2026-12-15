@@ -1,0 +1,45 @@
+{
+ "frame": {
+  "x": 0,
+  "y": 0,
+  "w": 1180,
+  "h": 820,
+  "r": 1180,
+  "b": 820
+ },
+ "union": {
+  "x": 147.828125,
+  "r": 1032.171875,
+  "y": 172.34375,
+  "b": 628.0625
+ },
+ "dx": 0,
+ "dy": -9.796875,
+ "markPx": 141.6,
+ "mark2Px": 175.584,
+ "capsPx": 15,
+ "tagPx": 28,
+ "wordmarkLeftGap": 147.828125,
+ "unionWidthPct": 75,
+ "inside": true,
+ "runningAnimations": 7,
+ "anim": [
+  "sp-glow-follow, sp-glow-settle",
+  "sp-resolve",
+  "sp-resolve, sp-boss-dip",
+  "sp-bead-fall, sp-bead-light, sp-breathe",
+  "sp-caps",
+  "sp-tag1"
+ ],
+ "bg": "rgb(13, 16, 20)",
+ "ink": "rgb(238, 240, 244)",
+ "capsInk": "rgb(168, 189, 201)",
+ "tagInk": "rgb(205, 217, 226)",
+ "scroll": [
+  1180,
+  820,
+  1180,
+  820
+ ],
+ "text": "No Guesswork Events NO GUESSWORK EVENTS the details are ours. the day is yours."
+}

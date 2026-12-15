@@ -1,0 +1,116 @@
+{
+ "small": [
+  {
+   "t": "Change the venue",
+   "w": 104,
+   "h": 12
+  },
+  {
+   "t": "Add the venue address",
+   "w": 129,
+   "h": 12
+  },
+  {
+   "t": "Add Hot tub to what the house ",
+   "w": 96,
+   "h": 32
+  },
+  {
+   "t": "Add Pool to what the house nee",
+   "w": 75,
+   "h": 32
+  },
+  {
+   "t": "Add Pets welcome to what the h",
+   "w": 138,
+   "h": 32
+  },
+  {
+   "t": "Add Step-free access to what t",
+   "w": 151,
+   "h": 32
+  },
+  {
+   "t": "Add Kid-ready to what the hous",
+   "w": 104,
+   "h": 32
+  },
+  {
+   "t": "Add Dock / water access to wha",
+   "w": 170,
+   "h": 32
+  },
+  {
+   "t": "Add Air conditioning to what t",
+   "w": 143,
+   "h": 32
+  },
+  {
+   "t": "Add Gathering allowed in writi",
+   "w": 223,
+   "h": 32
+  },
+  {
+   "t": "Add Wifi that holds a call to ",
+   "w": 172,
+   "h": 32
+  },
+  {
+   "t": "Add Free cancellation to what ",
+   "w": 151,
+   "h": 32
+  },
+  {
+   "t": "Add Superhost to what the hous",
+   "w": 107,
+   "h": 32
+  },
+  {
+   "t": "Add EV charger to what the hou",
+   "w": 111,
+   "h": 32
+  },
+  {
+   "t": "Add Grill for cooking out to w",
+   "w": 169,
+   "h": 32
+  }
+ ],
+ "controls": 37,
+ "h1": {
+  "text": "Go find some places.",
+  "px": 40,
+  "w": 642
+ },
+ "wrapW": 820,
+ "vw": 820,
+ "sideScroll": 0,
+ "stepLabels": [
+  {
+   "c": "lc-step is-done",
+   "t": "The town",
+   "h": 46
+  },
+  {
+   "c": "lc-step is-on",
+   "t": "Go look",
+   "h": 46
+  },
+  {
+   "c": "lc-step",
+   "t": "Weigh them",
+   "h": 46
+  },
+  {
+   "c": "lc-step",
+   "t": "The pick",
+   "h": 46
+  },
+  {
+   "c": "lc-step",
+   "t": "On the books",
+   "h": 46
+  }
+ ],
+ "text": "The rest of the plan Where everyone stays Saved on this device only. The town Go look Weigh them The pick On the books Go find some places. Bring back a link — or the whole results page. The party: your place · Santa Fe, NM · Change the venue The venue address isn’t set yet. Rooms booked now can be an hour away, and most aren’t refundable — ask hotels to hold instead.Add the venue address WHAT THE HOUSE NEEDS Has to have · from your event 7 things ▾ Table for everyone More than one night together means at least one meal where everyone sits down at once. Washer & dryer Past a couple of nights, laundry stops being a luxury. Parking for several A group this size arrives in several cars, and a one-car driveway becomes the neighbors' problem. Real beds, not pull-outs Sleeping 10 on paper often means sofa beds and air mattresses — the guidance is to book under the headline capacity so everyone gets a real bed. Enough bathrooms One bathroom per two or three people is the working ratio; 10 people sharing one is the morning everybody remembers. A room to escape to A few days under one roof needs somewhere to escape to as much as it needs the big room. Enough bedrooms 10 people, two to a room — 5 bedrooms. Nobody on the roster has a plus-one filled in yet, so this assumes they pair up; change it if they do not. Add if you want it + Hot tub · + Pool · + Pets welcome · + Step-free access + Kid-ready + Dock / water access + Air conditioning + Gathering allowed in writing + Wifi that holds a call + Free cancellation + Superhost + EV charger + Grill for cooking out Yours to change. Sources under You & settings → Grounding. THREE DOORS Airbnb Vrbo Hotels These open with your own answers already in it — Santa Fe, NM · Jun 17–Jun 20 · 10 guests. No regional figure for Santa Fe — Inside A"
+}

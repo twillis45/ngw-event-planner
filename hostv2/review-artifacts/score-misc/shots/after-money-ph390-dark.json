@@ -1,0 +1,156 @@
+{
+ "small": [],
+ "well": {
+  "w": 118,
+  "h": 360
+ },
+ "sideScroll": 0,
+ "text": "Your plan Test Cookout · January 12 1 of 12 sections done · blue bar = the one you’re looking at · blue line under it = Next, what the plan does next · amber = needs you · grey = open, still to do · green = done, pressed in · What’s counted ▾ Sections Date & time Date Date & time Done Venue The place, address, and town Venue Open Guests & invite Who’s coming, and what they need Guests Open Food, drinks & supplies Menu, shopping list and who brings what Food Needs you Your money Budget, expected, and spent Money Open People you’re hiring Bookings, deposits, day-of arrival Hiring Open Space, seats & helpers Tables, chairs, rentals, who’s helping Space & helpers Open Who sits where The floor plan Seats Open Your checklist Every step, in the order it matters Checklist Calendar Your steps and vendor dates, by week or month Calendar Calls to make Open choices the plan is waiting on Calls Open Keep it on track What could go wrong The risks the plan is watching Risks Open If it rains Your weather backup If it rains Open Messages What you’ve sent, and what came of it Messages Split the costs Who paid for what, and who owes whom Split More The rest of the plan More Worth having a plan for If perishable sides sit out in the heat too long — and more… If a guest who has been drinking drives home If food allergies not collected before the menu is set If the grill flares up or burns someone If grill master flakes or is overwhelmed running it solo all day If run out of charcoal — and more… If final headcount still not locked 3 days out If a vendor you booked cancels or doesn’t show If bad ",
+ "agree": {
+  "Your money": {
+   "fact": "money",
+   "stated": 51,
+   "values": [
+    "2/000",
+    "727",
+    "623",
+    "1/377",
+    "300",
+    "400",
+    "292",
+    "204",
+    "231",
+    "250",
+    "350",
+    "146",
+    "4"
+   ],
+   "agrees": false,
+   "bySurface": {
+    "div.hero.elegant": [
+     "2/000",
+     "727",
+     "623",
+     "1/377",
+     "300"
+    ],
+    "section[data-part].partpage": [
+     "623",
+     "2/000",
+     "350",
+     "1/377",
+     "250",
+     "400",
+     "204",
+     "146",
+     "231"
+    ],
+    "section[data-money-card].neu-wq-card": [
+     "2/000",
+     "400",
+     "292",
+     "1/377",
+     "204",
+     "231",
+     "250",
+     "300"
+    ],
+    "section[data-money-notin].neu-nit": [
+     "4"
+    ]
+   }
+  },
+  "Next step": {
+   "fact": "money",
+   "stated": 0,
+   "values": [],
+   "agrees": true,
+   "bySurface": {}
+  },
+  "Your plan": {
+   "fact": "money",
+   "stated": 6,
+   "values": [
+    "2/000",
+    "727",
+    "623",
+    "1/377",
+    "300"
+   ],
+   "agrees": false,
+   "bySurface": {
+    "div.hero.elegant": [
+     "2/000",
+     "727",
+     "623",
+     "1/377",
+     "300"
+    ]
+   }
+  }
+ },
+ "moneyHits": {
+  "Your money": [
+   "$2,000 @ div.hero.elegant :: Budget $2,000 $623 left · $1,377 expected, $727 of it est. · $300 spent",
+   "$2,000 @ div.hero.elegant :: $2,000",
+   "$727 @ div.hero.elegant :: left · expected , $727 of it est. · spent",
+   "$623 @ div.hero.elegant :: $623",
+   "$1,377 @ div.hero.elegant :: $1,377",
+   "$300 @ div.hero.elegant :: $300",
+   "$623 @ section[data-part].partpage :: $623 left of your $2,000 budget Based on what everything should cost, not what you’ve paid yet.",
+   "$623 @ section[data-part].partpage :: $623",
+   "$2,000 @ section[data-part].partpage :: left of your $2,000 budget",
+   "$2,000 @ section[data-money-card].neu-wq-card :: your budget $2,000",
+   "$400 @ section[data-money-card].neu-wq-card :: DJ$400",
+   "$292 @ section[data-money-card].neu-wq-card :: Everything else$292",
+   "$2,000 @ section[data-money-card].neu-wq-card :: The line · your budget $2,000 The well fills to what it should cost: $1,377",
+   "$2,000 @ section[data-money-card].neu-wq-card :: $2,000",
+   "$1,377 @ section[data-money-card].neu-wq-card :: The well fills to what it should cost: $1,377",
+   "$204 @ section[data-money-card].neu-wq-card :: Food $204",
+   "$204 @ section[data-money-card].neu-wq-card :: Food $204",
+   "$204 @ section[data-money-card].neu-wq-card :: $204",
+   "$231 @ section[data-money-card].neu-wq-card :: Rentals $231",
+   "$231 @ section[data-money-card].neu-wq-card :: Rentals $231",
+   "$231 @ section[data-money-card].neu-wq-card :: $231",
+   "$250 @ section[data-money-card].neu-wq-card :: Photographer $250",
+   "$250 @ section[data-money-card].neu-wq-card :: Photographer $250",
+   "$250 @ section[data-money-card].neu-wq-card :: $250",
+   "$292 @ section[data-money-card].neu-wq-card :: Everything else $292",
+   "$292 @ section[data-money-card].neu-wq-card :: Everything else $292",
+   "$292 @ section[data-money-card].neu-wq-card :: $292",
+   "$400 @ section[data-money-card].neu-wq-card :: DJ $400",
+   "$400 @ section[data-money-card].neu-wq-card :: DJ $400",
+   "$400 @ section[data-money-card].neu-wq-card :: $400",
+   "$300 @ section[data-money-card].neu-wq-card :: Spent so far · $300",
+   "$350 @ section[data-part].partpage :: Log a payment What’s spent — a receipt, a deposit Owed to vendors $350 · deposits and balances",
+   "$350 @ section[data-part].partpage :: Owed to vendors $350 · deposits and balances",
+   "$350 @ section[data-part].partpage :: $350 · deposits and balances",
+   "$1,377 @ section[data-part].partpage :: $1,377",
+   "$2,000 @ section[data-part].partpage :: $2,000",
+   "$250 @ section[data-part].partpage :: Photographer Booked price $250",
+   "$250 @ section[data-part].partpage :: $250",
+   "$400 @ section[data-part].partpage :: DJ Booked price $400",
+   "$400 @ section[data-part].partpage :: $400",
+   "$204 @ section[data-part].partpage :: Food estimate · from your shopping list $204",
+   "$204 @ section[data-part].partpage :: $204",
+   "$146 @ section[data-part].partpage :: Drinks estimate · from your shopping list $146",
+   "$146 @ section[data-part].partpage :: $146",
+   "$146 @ section[data-part].partpage :: Supplies estimate · from your shopping list $146",
+   "$146 @ section[data-part].partpage :: $146",
+   "$231 @ section[data-part].partpage :: Rentals estimate $231",
+   "$231 @ section[data-part].partpage :: $231",
+   "$1,377 @ section[data-part].partpage :: What it should cost $1,377",
+   "$1,377 @ section[data-part].partpage :: $1,377",
+   "$4 @ section[data-money-notin].neu-nit :: $4–$12"
+  ],
+  "Next step": [],
+  "Your plan": [
+   "$2,000 @ div.hero.elegant :: Budget $2,000 $623 left · $1,377 expected, $727 of it est. · $300 spent",
+   "$2,000 @ div.hero.elegant :: $2,000",
+   "$727 @ div.hero.elegant :: left · expected , $727 of it est. · spent",
+   "$623 @ div.hero.elegant :: $623",
+   "$1,377 @ div.hero.elegant :: $1,377",
+   "$300 @ div.hero.elegant :: $300"
+  ]
+ }
+}

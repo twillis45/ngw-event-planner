@@ -1,0 +1,34 @@
+{
+ "stage": "compare",
+ "small": [],
+ "controls": 14,
+ "rows": [
+  {
+   "y": 245,
+   "h": 105,
+   "w": 712
+  },
+  {
+   "y": 350,
+   "h": 105,
+   "w": 712
+  },
+  {
+   "y": 455,
+   "h": 105,
+   "w": 712
+  },
+  {
+   "y": 560,
+   "h": 105,
+   "w": 712
+  }
+ ],
+ "firstRowPricePx": [],
+ "sideScroll": 0,
+ "firstFold": {
+  "h": 1180,
+  "firstRowY": 245
+ },
+ "text": "Four found Compare Suggested $683 · 6h 55m Cheapest $655 · 16h 20m Fastest $703 · 6h 35m Fewest stops $683 · Nonstop Delta Duffel · 3:42 PM BWI to CUN, 7:05a → 9:20a · Nonstop · 3h 15m BWI 7:05a 9:20a CUN Nonstop · 3h 15m CUN to BWI, Back 10:15a → 2:55p · Nonstop · 3h 40m CUN 10:15a 2:55p BWI Back · Nonstop · 3h 40m $683 per person · $1,366 for 2 Use this one Remove American Lowest total Duffel · 3:42 PM BWI to CUN, 6:10a → 2:10p · 1 stop · 9h BWI 6:10a 2:10p CUN 1 stop · 9h CUN to BWI, Back 12:30p → 8:50p · 1 stop · 7h 20m CUN 12:30p 8:50p BWI Back · 1 stop · 7h 20m $655 per person · $1,310 for 2 Use this one Remove JetBlue Duffel · 3:42 PM BWI to CUN, 8:30a → 10:35a · Nonstop · 3h 5m BWI 8:30a 10:35a CUN Nonstop · 3h 5m CUN to BWI, Back 11:40a → 4:10p · Nonstop · 3h 30m CUN 11:40a 4:10p BWI Back · Nonstop · 3h 30m $703 per person · $1,406 for 2 Use this one Remove Southwest Duffel · 3:42 PM BWI to CUN, 9:15a → 3:55p · 1 stop · 7h 40m BWI 9:15a 3:55p CUN 1 stop · 7h 40m CUN to BWI, Back 1:05p → 8:30p · 1 stop · 6h 25m CUN 1:05p 8:30p BWI Back · 1 stop · 6h 25m $729 per person · $1,458 for 2 Use this one Remove Type another total Delta If you use Delta, 7:05a → 9:20a, Flights becomes $1,366 Use this one What choosing changes If you choose Delta $1,366 for two If you choose American $1,310 for two If you choose JetBlue $1,406 for two If you choose Southwest $1,458 for two “For two” is the per-person total times 2. Fares from Duffel, searched 3:42 PM. Prices can change before b"
+}
