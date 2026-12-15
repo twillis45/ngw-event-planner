@@ -116,7 +116,7 @@ for (const vp of [D, IL]) {
     await expect(sess).toContainText('Today’s session');
     await expect(sess.locator('[data-dn-tile-n]')).toHaveText('0');
     // this seed has one late row, so the tile says it ("nothing due today" over a late row was the hero-honesty audit's R2)
-    await expect(sess).toContainText(/(^|[^0-9])1 late\b/);
+    await expect(sess).toHaveText(/^Today’s session\s*0\s*1 late\s*$/); // exact: toContainText('1 late') also passed '11 late'
     await expect(sess).not.toContainText('nothing due today');
     const sr = await rect(sess);
     expect(Math.abs((await rect(tile)).y - sr.y), 'side by side').toBeLessThan(2);
