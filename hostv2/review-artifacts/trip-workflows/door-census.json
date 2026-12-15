@@ -1,0 +1,1065 @@
+{
+ "tally": {
+  "Couples Trip": {
+   "shared": 16,
+   "own": 4,
+   "reskin": 1
+  },
+  "Group Trip": {
+   "shared": 17,
+   "reskin": 2,
+   "own": 3
+  },
+  "Wellness Retreat": {
+   "shared": 18,
+   "reskin": 2,
+   "own": 3
+  },
+  "Team Retreat": {
+   "shared": 18,
+   "reskin": 2,
+   "own": 3
+  },
+  "Bachelorette Party": {
+   "shared": 18,
+   "reskin": 2,
+   "own": 3
+  },
+  "Bachelor Party": {
+   "shared": 18,
+   "reskin": 2,
+   "own": 3
+  },
+  "Elopement": {
+   "shared": 18,
+   "reskin": 2,
+   "own": 3
+  }
+ },
+ "census": {
+  "Couples Trip": [
+   {
+    "k": "venue",
+    "label": "Where you’re going",
+    "screen": "NeuVenuePage.jsx (Where you’re going: town, address, flights card inline)",
+    "kind": "shared",
+    "note": "party venue page; trip voice + TripFlights card inline"
+   },
+   {
+    "k": "guests",
+    "label": "Who’s going",
+    "screen": "PairTravelers.jsx / NeuGuestsPair.jsx",
+    "kind": "own"
+   },
+   {
+    "k": "food",
+    "label": "Meals & groceries",
+    "screen": "Food page (PartsKitV2) with tripMeals / tripFood",
+    "kind": "shared",
+    "note": "meals-out vs house modes are trip-built; shopping list is the party’s"
+   },
+   {
+    "k": "budget",
+    "label": "Your money",
+    "screen": "Money (NeuMoneySheets) with tripBudget rows",
+    "kind": "shared",
+    "note": "trip rows (stay, flights, around) are trip-built; layout is the party’s"
+   },
+   {
+    "k": "vendors",
+    "label": "Bookings",
+    "screen": "TripBookings.jsx",
+    "kind": "own"
+   },
+   {
+    "k": "days",
+    "label": "Your days",
+    "screen": "Space sheet focused on the program (virtual kind)",
+    "kind": "shared",
+    "note": "one surface behind two doors; itinerary.js days"
+   },
+   {
+    "k": "tasks",
+    "label": "Your checklist",
+    "screen": "ChecklistPartPage.jsx (playbook steps)",
+    "kind": "shared",
+    "note": "steps are the trip playbooks’; page is the party’s"
+   },
+   {
+    "k": "calendar",
+    "label": "Calendar",
+    "screen": "CalendarSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "decisions",
+    "label": "Calls to make",
+    "screen": "CallsPartPage.jsx (playbook decisions)",
+    "kind": "shared"
+   },
+   {
+    "k": "risks",
+    "label": "What could go wrong",
+    "screen": "RisksPartPage.jsx (playbook risks)",
+    "kind": "shared"
+   },
+   {
+    "k": "messages",
+    "label": "Messages",
+    "screen": "MessagesSheet.jsx",
+    "kind": "shared",
+    "note": "read-only log; same for every type"
+   },
+   {
+    "k": "lodging",
+    "label": "Travel & where you are staying",
+    "screen": "LodgingCockpit.jsx (stay cockpit)",
+    "kind": "own"
+   },
+   {
+    "k": "air",
+    "label": "Getting here",
+    "screen": "HostShellV2 air sheet (arrivals roster) + FlightsCockpit.jsx (fares)",
+    "kind": "own"
+   },
+   {
+    "k": "ground",
+    "label": "Getting around",
+    "screen": "HostShellV2 ground sheet",
+    "kind": "reskin",
+    "note": "one sheet for a party’s “getting back at night” and a trip’s airport transfer: tripG swaps four labels"
+   },
+   {
+    "k": "costshare",
+    "label": "Who pays for what",
+    "screen": "CostSplitSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "meaning",
+    "label": "Make it yours",
+    "screen": "MeaningPartPage.jsx",
+    "kind": "shared",
+    "note": "moments for any occasion"
+   },
+   {
+    "k": "family",
+    "label": "Share with family",
+    "screen": "FamilyLinkSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "cohosts",
+    "label": "Co-hosts",
+    "screen": "CohostsSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "ask",
+    "label": "Ask No Guesswork",
+    "screen": "Ask sheet",
+    "kind": "shared"
+   },
+   {
+    "k": "pass",
+    "label": "The One-Event Pass",
+    "screen": "Pass sheet",
+    "kind": "shared"
+   },
+   {
+    "k": "settings",
+    "label": "You & settings",
+    "screen": "Settings",
+    "kind": "shared"
+   }
+  ],
+  "Group Trip": [
+   {
+    "k": "venue",
+    "label": "Where you’re going",
+    "screen": "NeuVenuePage.jsx (Where you’re going: town, address, flights card inline)",
+    "kind": "shared",
+    "note": "party venue page; trip voice + TripFlights card inline"
+   },
+   {
+    "k": "guests",
+    "label": "Who’s going",
+    "screen": "NeuGuests.jsx (party guest page)",
+    "kind": "reskin",
+    "note": "RSVP, invite design and guest list under the label “Who’s going”"
+   },
+   {
+    "k": "food",
+    "label": "Meals & groceries",
+    "screen": "Food page (PartsKitV2) with tripMeals / tripFood",
+    "kind": "shared",
+    "note": "meals-out vs house modes are trip-built; shopping list is the party’s"
+   },
+   {
+    "k": "budget",
+    "label": "Your money",
+    "screen": "Money (NeuMoneySheets) with tripBudget rows",
+    "kind": "shared",
+    "note": "trip rows (stay, flights, around) are trip-built; layout is the party’s"
+   },
+   {
+    "k": "vendors",
+    "label": "Bookings",
+    "screen": "TripBookings.jsx",
+    "kind": "own"
+   },
+   {
+    "k": "space",
+    "label": "Space, seats & helpers",
+    "screen": "SpacePartPage.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "days",
+    "label": "Your days",
+    "screen": "Space sheet focused on the program (virtual kind)",
+    "kind": "shared",
+    "note": "one surface behind two doors; itinerary.js days"
+   },
+   {
+    "k": "tasks",
+    "label": "Your checklist",
+    "screen": "ChecklistPartPage.jsx (playbook steps)",
+    "kind": "shared",
+    "note": "steps are the trip playbooks’; page is the party’s"
+   },
+   {
+    "k": "calendar",
+    "label": "Calendar",
+    "screen": "CalendarSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "decisions",
+    "label": "Calls to make",
+    "screen": "CallsPartPage.jsx (playbook decisions)",
+    "kind": "shared"
+   },
+   {
+    "k": "risks",
+    "label": "What could go wrong",
+    "screen": "RisksPartPage.jsx (playbook risks)",
+    "kind": "shared"
+   },
+   {
+    "k": "messages",
+    "label": "Messages",
+    "screen": "MessagesSheet.jsx",
+    "kind": "shared",
+    "note": "read-only log; same for every type"
+   },
+   {
+    "k": "lodging",
+    "label": "Travel & where everyone stays",
+    "screen": "LodgingCockpit.jsx (stay cockpit)",
+    "kind": "own"
+   },
+   {
+    "k": "air",
+    "label": "Getting here",
+    "screen": "HostShellV2 air sheet (arrivals roster) + FlightsCockpit.jsx (fares)",
+    "kind": "own"
+   },
+   {
+    "k": "ground",
+    "label": "Getting around",
+    "screen": "HostShellV2 ground sheet",
+    "kind": "reskin",
+    "note": "one sheet for a party’s “getting back at night” and a trip’s airport transfer: tripG swaps four labels"
+   },
+   {
+    "k": "costshare",
+    "label": "Who pays for what",
+    "screen": "CostSplitSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "meaning",
+    "label": "Make it yours",
+    "screen": "MeaningPartPage.jsx",
+    "kind": "shared",
+    "note": "moments for any occasion"
+   },
+   {
+    "k": "family",
+    "label": "Share with family",
+    "screen": "FamilyLinkSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "cohosts",
+    "label": "Co-hosts",
+    "screen": "CohostsSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "ask",
+    "label": "Ask No Guesswork",
+    "screen": "Ask sheet",
+    "kind": "shared"
+   },
+   {
+    "k": "pass",
+    "label": "The One-Event Pass",
+    "screen": "Pass sheet",
+    "kind": "shared"
+   },
+   {
+    "k": "settings",
+    "label": "You & settings",
+    "screen": "Settings",
+    "kind": "shared"
+   }
+  ],
+  "Wellness Retreat": [
+   {
+    "k": "venue",
+    "label": "Venue",
+    "screen": "NeuVenuePage.jsx (Where you’re going: town, address, flights card inline)",
+    "kind": "shared",
+    "note": "party venue page; trip voice + TripFlights card inline"
+   },
+   {
+    "k": "guests",
+    "label": "Guests & invite",
+    "screen": "NeuGuests.jsx (party guest page)",
+    "kind": "reskin",
+    "note": "RSVP, invite design and guest list under the label “Who’s going”"
+   },
+   {
+    "k": "food",
+    "label": "Food, drinks & supplies",
+    "screen": "Food page (PartsKitV2) with tripMeals / tripFood",
+    "kind": "shared",
+    "note": "meals-out vs house modes are trip-built; shopping list is the party’s"
+   },
+   {
+    "k": "budget",
+    "label": "Your money",
+    "screen": "Money (NeuMoneySheets) with tripBudget rows",
+    "kind": "shared",
+    "note": "trip rows (stay, flights, around) are trip-built; layout is the party’s"
+   },
+   {
+    "k": "vendors",
+    "label": "People you’re hiring",
+    "screen": "TripBookings.jsx",
+    "kind": "own"
+   },
+   {
+    "k": "space",
+    "label": "Space, seats & helpers",
+    "screen": "SpacePartPage.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "days",
+    "label": "Your days",
+    "screen": "Space sheet focused on the program (virtual kind)",
+    "kind": "shared",
+    "note": "one surface behind two doors; itinerary.js days"
+   },
+   {
+    "k": "seating",
+    "label": "Who sits where",
+    "screen": "SeatingPartPage.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "tasks",
+    "label": "Your checklist",
+    "screen": "ChecklistPartPage.jsx (playbook steps)",
+    "kind": "shared",
+    "note": "steps are the trip playbooks’; page is the party’s"
+   },
+   {
+    "k": "calendar",
+    "label": "Calendar",
+    "screen": "CalendarSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "decisions",
+    "label": "Calls to make",
+    "screen": "CallsPartPage.jsx (playbook decisions)",
+    "kind": "shared"
+   },
+   {
+    "k": "risks",
+    "label": "What could go wrong",
+    "screen": "RisksPartPage.jsx (playbook risks)",
+    "kind": "shared"
+   },
+   {
+    "k": "messages",
+    "label": "Messages",
+    "screen": "MessagesSheet.jsx",
+    "kind": "shared",
+    "note": "read-only log; same for every type"
+   },
+   {
+    "k": "lodging",
+    "label": "Travel & where everyone stays",
+    "screen": "LodgingCockpit.jsx (stay cockpit)",
+    "kind": "own"
+   },
+   {
+    "k": "air",
+    "label": "Getting here",
+    "screen": "HostShellV2 air sheet (arrivals roster) + FlightsCockpit.jsx (fares)",
+    "kind": "own"
+   },
+   {
+    "k": "ground",
+    "label": "Getting around",
+    "screen": "HostShellV2 ground sheet",
+    "kind": "reskin",
+    "note": "one sheet for a party’s “getting back at night” and a trip’s airport transfer: tripG swaps four labels"
+   },
+   {
+    "k": "costshare",
+    "label": "Who pays for what",
+    "screen": "CostSplitSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "meaning",
+    "label": "Make it yours",
+    "screen": "MeaningPartPage.jsx",
+    "kind": "shared",
+    "note": "moments for any occasion"
+   },
+   {
+    "k": "family",
+    "label": "Share with family",
+    "screen": "FamilyLinkSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "cohosts",
+    "label": "Co-hosts",
+    "screen": "CohostsSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "ask",
+    "label": "Ask No Guesswork",
+    "screen": "Ask sheet",
+    "kind": "shared"
+   },
+   {
+    "k": "pass",
+    "label": "The One-Event Pass",
+    "screen": "Pass sheet",
+    "kind": "shared"
+   },
+   {
+    "k": "settings",
+    "label": "You & settings",
+    "screen": "Settings",
+    "kind": "shared"
+   }
+  ],
+  "Team Retreat": [
+   {
+    "k": "venue",
+    "label": "Venue",
+    "screen": "NeuVenuePage.jsx (Where you’re going: town, address, flights card inline)",
+    "kind": "shared",
+    "note": "party venue page; trip voice + TripFlights card inline"
+   },
+   {
+    "k": "guests",
+    "label": "Guests & invite",
+    "screen": "NeuGuests.jsx (party guest page)",
+    "kind": "reskin",
+    "note": "RSVP, invite design and guest list under the label “Who’s going”"
+   },
+   {
+    "k": "food",
+    "label": "Food, drinks & supplies",
+    "screen": "Food page (PartsKitV2) with tripMeals / tripFood",
+    "kind": "shared",
+    "note": "meals-out vs house modes are trip-built; shopping list is the party’s"
+   },
+   {
+    "k": "budget",
+    "label": "Your money",
+    "screen": "Money (NeuMoneySheets) with tripBudget rows",
+    "kind": "shared",
+    "note": "trip rows (stay, flights, around) are trip-built; layout is the party’s"
+   },
+   {
+    "k": "vendors",
+    "label": "People you’re hiring",
+    "screen": "TripBookings.jsx",
+    "kind": "own"
+   },
+   {
+    "k": "space",
+    "label": "Space, seats & helpers",
+    "screen": "SpacePartPage.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "days",
+    "label": "Your days",
+    "screen": "Space sheet focused on the program (virtual kind)",
+    "kind": "shared",
+    "note": "one surface behind two doors; itinerary.js days"
+   },
+   {
+    "k": "seating",
+    "label": "Who sits where",
+    "screen": "SeatingPartPage.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "tasks",
+    "label": "Your checklist",
+    "screen": "ChecklistPartPage.jsx (playbook steps)",
+    "kind": "shared",
+    "note": "steps are the trip playbooks’; page is the party’s"
+   },
+   {
+    "k": "calendar",
+    "label": "Calendar",
+    "screen": "CalendarSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "decisions",
+    "label": "Calls to make",
+    "screen": "CallsPartPage.jsx (playbook decisions)",
+    "kind": "shared"
+   },
+   {
+    "k": "risks",
+    "label": "What could go wrong",
+    "screen": "RisksPartPage.jsx (playbook risks)",
+    "kind": "shared"
+   },
+   {
+    "k": "messages",
+    "label": "Messages",
+    "screen": "MessagesSheet.jsx",
+    "kind": "shared",
+    "note": "read-only log; same for every type"
+   },
+   {
+    "k": "lodging",
+    "label": "Travel & where everyone stays",
+    "screen": "LodgingCockpit.jsx (stay cockpit)",
+    "kind": "own"
+   },
+   {
+    "k": "air",
+    "label": "Getting here",
+    "screen": "HostShellV2 air sheet (arrivals roster) + FlightsCockpit.jsx (fares)",
+    "kind": "own"
+   },
+   {
+    "k": "ground",
+    "label": "Getting around",
+    "screen": "HostShellV2 ground sheet",
+    "kind": "reskin",
+    "note": "one sheet for a party’s “getting back at night” and a trip’s airport transfer: tripG swaps four labels"
+   },
+   {
+    "k": "costshare",
+    "label": "Who pays for what",
+    "screen": "CostSplitSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "meaning",
+    "label": "Make it yours",
+    "screen": "MeaningPartPage.jsx",
+    "kind": "shared",
+    "note": "moments for any occasion"
+   },
+   {
+    "k": "family",
+    "label": "Share with family",
+    "screen": "FamilyLinkSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "cohosts",
+    "label": "Co-hosts",
+    "screen": "CohostsSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "ask",
+    "label": "Ask No Guesswork",
+    "screen": "Ask sheet",
+    "kind": "shared"
+   },
+   {
+    "k": "pass",
+    "label": "The One-Event Pass",
+    "screen": "Pass sheet",
+    "kind": "shared"
+   },
+   {
+    "k": "settings",
+    "label": "You & settings",
+    "screen": "Settings",
+    "kind": "shared"
+   }
+  ],
+  "Bachelorette Party": [
+   {
+    "k": "venue",
+    "label": "Venue",
+    "screen": "NeuVenuePage.jsx (Where you’re going: town, address, flights card inline)",
+    "kind": "shared",
+    "note": "party venue page; trip voice + TripFlights card inline"
+   },
+   {
+    "k": "guests",
+    "label": "Guests & invite",
+    "screen": "NeuGuests.jsx (party guest page)",
+    "kind": "reskin",
+    "note": "RSVP, invite design and guest list under the label “Who’s going”"
+   },
+   {
+    "k": "food",
+    "label": "Food, drinks & supplies",
+    "screen": "Food page (PartsKitV2) with tripMeals / tripFood",
+    "kind": "shared",
+    "note": "meals-out vs house modes are trip-built; shopping list is the party’s"
+   },
+   {
+    "k": "budget",
+    "label": "Your money",
+    "screen": "Money (NeuMoneySheets) with tripBudget rows",
+    "kind": "shared",
+    "note": "trip rows (stay, flights, around) are trip-built; layout is the party’s"
+   },
+   {
+    "k": "vendors",
+    "label": "People you’re hiring",
+    "screen": "TripBookings.jsx",
+    "kind": "own"
+   },
+   {
+    "k": "space",
+    "label": "Space, seats & helpers",
+    "screen": "SpacePartPage.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "days",
+    "label": "Your days",
+    "screen": "Space sheet focused on the program (virtual kind)",
+    "kind": "shared",
+    "note": "one surface behind two doors; itinerary.js days"
+   },
+   {
+    "k": "seating",
+    "label": "Who sits where",
+    "screen": "SeatingPartPage.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "tasks",
+    "label": "Your checklist",
+    "screen": "ChecklistPartPage.jsx (playbook steps)",
+    "kind": "shared",
+    "note": "steps are the trip playbooks’; page is the party’s"
+   },
+   {
+    "k": "calendar",
+    "label": "Calendar",
+    "screen": "CalendarSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "decisions",
+    "label": "Calls to make",
+    "screen": "CallsPartPage.jsx (playbook decisions)",
+    "kind": "shared"
+   },
+   {
+    "k": "risks",
+    "label": "What could go wrong",
+    "screen": "RisksPartPage.jsx (playbook risks)",
+    "kind": "shared"
+   },
+   {
+    "k": "messages",
+    "label": "Messages",
+    "screen": "MessagesSheet.jsx",
+    "kind": "shared",
+    "note": "read-only log; same for every type"
+   },
+   {
+    "k": "lodging",
+    "label": "Travel & where everyone stays",
+    "screen": "LodgingCockpit.jsx (stay cockpit)",
+    "kind": "own"
+   },
+   {
+    "k": "air",
+    "label": "Getting here",
+    "screen": "HostShellV2 air sheet (arrivals roster) + FlightsCockpit.jsx (fares)",
+    "kind": "own"
+   },
+   {
+    "k": "ground",
+    "label": "Getting around",
+    "screen": "HostShellV2 ground sheet",
+    "kind": "reskin",
+    "note": "one sheet for a party’s “getting back at night” and a trip’s airport transfer: tripG swaps four labels"
+   },
+   {
+    "k": "costshare",
+    "label": "Who pays for what",
+    "screen": "CostSplitSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "meaning",
+    "label": "Make it yours",
+    "screen": "MeaningPartPage.jsx",
+    "kind": "shared",
+    "note": "moments for any occasion"
+   },
+   {
+    "k": "family",
+    "label": "Share with family",
+    "screen": "FamilyLinkSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "cohosts",
+    "label": "Co-hosts",
+    "screen": "CohostsSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "ask",
+    "label": "Ask No Guesswork",
+    "screen": "Ask sheet",
+    "kind": "shared"
+   },
+   {
+    "k": "pass",
+    "label": "The One-Event Pass",
+    "screen": "Pass sheet",
+    "kind": "shared"
+   },
+   {
+    "k": "settings",
+    "label": "You & settings",
+    "screen": "Settings",
+    "kind": "shared"
+   }
+  ],
+  "Bachelor Party": [
+   {
+    "k": "venue",
+    "label": "Venue",
+    "screen": "NeuVenuePage.jsx (Where you’re going: town, address, flights card inline)",
+    "kind": "shared",
+    "note": "party venue page; trip voice + TripFlights card inline"
+   },
+   {
+    "k": "guests",
+    "label": "Guests & invite",
+    "screen": "NeuGuests.jsx (party guest page)",
+    "kind": "reskin",
+    "note": "RSVP, invite design and guest list under the label “Who’s going”"
+   },
+   {
+    "k": "food",
+    "label": "Food, drinks & supplies",
+    "screen": "Food page (PartsKitV2) with tripMeals / tripFood",
+    "kind": "shared",
+    "note": "meals-out vs house modes are trip-built; shopping list is the party’s"
+   },
+   {
+    "k": "budget",
+    "label": "Your money",
+    "screen": "Money (NeuMoneySheets) with tripBudget rows",
+    "kind": "shared",
+    "note": "trip rows (stay, flights, around) are trip-built; layout is the party’s"
+   },
+   {
+    "k": "vendors",
+    "label": "People you’re hiring",
+    "screen": "TripBookings.jsx",
+    "kind": "own"
+   },
+   {
+    "k": "space",
+    "label": "Space, seats & helpers",
+    "screen": "SpacePartPage.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "days",
+    "label": "Your days",
+    "screen": "Space sheet focused on the program (virtual kind)",
+    "kind": "shared",
+    "note": "one surface behind two doors; itinerary.js days"
+   },
+   {
+    "k": "seating",
+    "label": "Who sits where",
+    "screen": "SeatingPartPage.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "tasks",
+    "label": "Your checklist",
+    "screen": "ChecklistPartPage.jsx (playbook steps)",
+    "kind": "shared",
+    "note": "steps are the trip playbooks’; page is the party’s"
+   },
+   {
+    "k": "calendar",
+    "label": "Calendar",
+    "screen": "CalendarSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "decisions",
+    "label": "Calls to make",
+    "screen": "CallsPartPage.jsx (playbook decisions)",
+    "kind": "shared"
+   },
+   {
+    "k": "risks",
+    "label": "What could go wrong",
+    "screen": "RisksPartPage.jsx (playbook risks)",
+    "kind": "shared"
+   },
+   {
+    "k": "messages",
+    "label": "Messages",
+    "screen": "MessagesSheet.jsx",
+    "kind": "shared",
+    "note": "read-only log; same for every type"
+   },
+   {
+    "k": "lodging",
+    "label": "Travel & where everyone stays",
+    "screen": "LodgingCockpit.jsx (stay cockpit)",
+    "kind": "own"
+   },
+   {
+    "k": "air",
+    "label": "Getting here",
+    "screen": "HostShellV2 air sheet (arrivals roster) + FlightsCockpit.jsx (fares)",
+    "kind": "own"
+   },
+   {
+    "k": "ground",
+    "label": "Getting around",
+    "screen": "HostShellV2 ground sheet",
+    "kind": "reskin",
+    "note": "one sheet for a party’s “getting back at night” and a trip’s airport transfer: tripG swaps four labels"
+   },
+   {
+    "k": "costshare",
+    "label": "Who pays for what",
+    "screen": "CostSplitSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "meaning",
+    "label": "Make it yours",
+    "screen": "MeaningPartPage.jsx",
+    "kind": "shared",
+    "note": "moments for any occasion"
+   },
+   {
+    "k": "family",
+    "label": "Share with family",
+    "screen": "FamilyLinkSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "cohosts",
+    "label": "Co-hosts",
+    "screen": "CohostsSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "ask",
+    "label": "Ask No Guesswork",
+    "screen": "Ask sheet",
+    "kind": "shared"
+   },
+   {
+    "k": "pass",
+    "label": "The One-Event Pass",
+    "screen": "Pass sheet",
+    "kind": "shared"
+   },
+   {
+    "k": "settings",
+    "label": "You & settings",
+    "screen": "Settings",
+    "kind": "shared"
+   }
+  ],
+  "Elopement": [
+   {
+    "k": "venue",
+    "label": "Venue",
+    "screen": "NeuVenuePage.jsx (Where you’re going: town, address, flights card inline)",
+    "kind": "shared",
+    "note": "party venue page; trip voice + TripFlights card inline"
+   },
+   {
+    "k": "guests",
+    "label": "Guests & invite",
+    "screen": "NeuGuests.jsx (party guest page)",
+    "kind": "reskin",
+    "note": "RSVP, invite design and guest list under the label “Who’s going”"
+   },
+   {
+    "k": "food",
+    "label": "Food, drinks & supplies",
+    "screen": "Food page (PartsKitV2) with tripMeals / tripFood",
+    "kind": "shared",
+    "note": "meals-out vs house modes are trip-built; shopping list is the party’s"
+   },
+   {
+    "k": "budget",
+    "label": "Your money",
+    "screen": "Money (NeuMoneySheets) with tripBudget rows",
+    "kind": "shared",
+    "note": "trip rows (stay, flights, around) are trip-built; layout is the party’s"
+   },
+   {
+    "k": "vendors",
+    "label": "People you’re hiring",
+    "screen": "TripBookings.jsx",
+    "kind": "own"
+   },
+   {
+    "k": "space",
+    "label": "Space, seats & helpers",
+    "screen": "SpacePartPage.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "days",
+    "label": "Your days",
+    "screen": "Space sheet focused on the program (virtual kind)",
+    "kind": "shared",
+    "note": "one surface behind two doors; itinerary.js days"
+   },
+   {
+    "k": "seating",
+    "label": "Who sits where",
+    "screen": "SeatingPartPage.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "tasks",
+    "label": "Your checklist",
+    "screen": "ChecklistPartPage.jsx (playbook steps)",
+    "kind": "shared",
+    "note": "steps are the trip playbooks’; page is the party’s"
+   },
+   {
+    "k": "calendar",
+    "label": "Calendar",
+    "screen": "CalendarSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "decisions",
+    "label": "Calls to make",
+    "screen": "CallsPartPage.jsx (playbook decisions)",
+    "kind": "shared"
+   },
+   {
+    "k": "risks",
+    "label": "What could go wrong",
+    "screen": "RisksPartPage.jsx (playbook risks)",
+    "kind": "shared"
+   },
+   {
+    "k": "messages",
+    "label": "Messages",
+    "screen": "MessagesSheet.jsx",
+    "kind": "shared",
+    "note": "read-only log; same for every type"
+   },
+   {
+    "k": "lodging",
+    "label": "Travel & where everyone stays",
+    "screen": "LodgingCockpit.jsx (stay cockpit)",
+    "kind": "own"
+   },
+   {
+    "k": "air",
+    "label": "Getting here",
+    "screen": "HostShellV2 air sheet (arrivals roster) + FlightsCockpit.jsx (fares)",
+    "kind": "own"
+   },
+   {
+    "k": "ground",
+    "label": "Getting around",
+    "screen": "HostShellV2 ground sheet",
+    "kind": "reskin",
+    "note": "one sheet for a party’s “getting back at night” and a trip’s airport transfer: tripG swaps four labels"
+   },
+   {
+    "k": "costshare",
+    "label": "Who pays for what",
+    "screen": "CostSplitSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "meaning",
+    "label": "Make it yours",
+    "screen": "MeaningPartPage.jsx",
+    "kind": "shared",
+    "note": "moments for any occasion"
+   },
+   {
+    "k": "family",
+    "label": "Share with family",
+    "screen": "FamilyLinkSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "cohosts",
+    "label": "Co-hosts",
+    "screen": "CohostsSheet.jsx",
+    "kind": "shared"
+   },
+   {
+    "k": "ask",
+    "label": "Ask No Guesswork",
+    "screen": "Ask sheet",
+    "kind": "shared"
+   },
+   {
+    "k": "pass",
+    "label": "The One-Event Pass",
+    "screen": "Pass sheet",
+    "kind": "shared"
+   },
+   {
+    "k": "settings",
+    "label": "You & settings",
+    "screen": "Settings",
+    "kind": "shared"
+   }
+  ]
+ }
+}

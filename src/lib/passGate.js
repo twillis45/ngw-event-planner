@@ -62,6 +62,7 @@ import { serverPassHeld } from './passEntitlement';
 import { formatPassPrice, PASS_PRICE_CENTS } from './passPrice';
 import { REFUND_WINDOW_DAYS } from './refundRule';
 import { isPairEvent } from './playbooks';
+import { tripKind } from './tripCopy';
 
 // Reads env at CALL time, not import time — stripeApi captures its BASE const
 // on import, which is fine for the app but untestable and one restart stale.
@@ -242,12 +243,14 @@ export function creationDisclosure(verdict, cents = PASS_PRICE_CENTS) {
  */
 export function passSheetCopy(ev, cents = PASS_PRICE_CENTS) {
   const trip = lockingReasons(ev).length > 0;
+  // A trip's pass sends the details to its bookings (tables, tours), not to vendors it hired (lib/tripCopy).
+  const v = (t) => (tripKind(ev) ? t.replace(/vendors/g, 'bookings').replace(/vendor/g, 'booking') : t);
   const price = formatPassPrice(cents);   // null while not known: say no price
   const perks = [
     // Wording C (owner, 11/16/2026): the button says "Send <name> the details",
     // so the sheet does too — "brief" and "say yes to you" confused 25 of 44
     // panel hosts who saw the old sheet (consumer panel round 3, simulated).
-    ['Send every vendor the details', 'Plan every event free, including sending one vendor the details with a free account. The pass lets you send the details to every vendor on this event — each gets the same clean, honest text and link.'],
+    [v('Send every vendor the details'), v('Plan every event free, including sending one vendor the details with a free account. The pass lets you send the details to every vendor on this event — each gets the same clean, honest text and link.')],
     ...(trip ? [['The full destination toolkit', 'Lodging coordination, group travel, and the multi-day program — the deep end of the planner, included.']] : []),
     ['One event, one price', 'A single ' + (price || 'price') + ' for this event. No monthly fee, no auto-renew, nothing to cancel.'],
   ];
@@ -256,9 +259,9 @@ export function passSheetCopy(ev, cents = PASS_PRICE_CENTS) {
     // that nothing is added to it (Terms section 4: no sales tax is added). The price is
     // the device's, so it follows `cents`; null names none.
     dueToday: (price ? price + ' today. ' : '') + 'No tax added.',
-    beforePaying: 'Planning stays free. Pay ' + (price ? price + ' ' : '') + 'once to send the details to all your vendors, not just the first' + (trip ? ', and get trip tools.' : '.'),
+    beforePaying: 'Planning stays free. Pay ' + (price ? price + ' ' : '') + v('once to send the details to all your vendors, not just the first') + (trip ? ', and get trip tools.' : '.'),
     perks,
-    heldLine: (trip ? 'Sending the details to every vendor and the full destination toolkit are unlocked here.' : 'Sending the details to every vendor is unlocked here.')
+    heldLine: v(trip ? 'Sending the details to every vendor and the full destination toolkit are unlocked here.' : 'Sending the details to every vendor is unlocked here.')
       + ' Nothing more to pay on this event — the pass covers it.',
   };
 }

@@ -1,0 +1,337 @@
+{
+ "id": "cust-n2ot7sw0-hus7ws",
+ "rsvpCode": "OHTq8cDpP2a7brrneHTxcv",
+ "inviteStyle": "auto",
+ "createdAt": "2027-04-20T14:00:00.000Z",
+ "name": "Mom’s 60th Birthday",
+ "honoree": "Mom",
+ "type": "Birthday",
+ "date": "2027-05-15",
+ "recordKind": "host_event",
+ "venue": "Home",
+ "venueKind": "home",
+ "venueCity": "",
+ "guestMode": "count",
+ "guestModeSource": "default",
+ "guestEstimate": 25,
+ "guestCountSource": "host",
+ "totalBudget": "",
+ "createdFromText": "Birthday party for my mom turning 60, 25 guests, at my house on May 15",
+ "budget": [],
+ "guests": [],
+ "vendors": [],
+ "timeline": [
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_invite",
+   "week": "1 month out",
+   "leadDays": -18,
+   "task": "Send invites with date/time/place + RSVP-by + allergy ask",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "guest",
+   "provenance": {
+    "source": "Birthday playbook",
+    "taskId": "t_invite"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_lists",
+   "week": "1 month out",
+   "leadDays": -17,
+   "task": "Keep an A-list and a B-list, and do not count on a share of guests declining, especially for a milestone birthday. Track dietary and accessibility needs in one sheet",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "guest",
+   "provenance": {
+    "source": "Birthday playbook",
+    "taskId": "t_lists"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_venue_check",
+   "week": "1 month out",
+   "leadDays": -17,
+   "task": "If you are renting a room, ask for its seated capacity, not its maximum (a room advertised for 50 may seat only 35 comfortably), and check access, parking, noise restrictions and cancellation terms before you pay a deposit",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "logistics",
+   "provenance": {
+    "source": "Birthday playbook",
+    "taskId": "t_venue_check"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_rsvp",
+   "week": "Week of",
+   "leadDays": -7,
+   "task": "Chase non-responders; lock the count",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "guest",
+   "provenance": {
+    "source": "Birthday playbook",
+    "taskId": "t_rsvp"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_host_rules",
+   "week": "Week of",
+   "leadDays": -7,
+   "task": "Serve food throughout, especially foods high in protein and healthy fat. Keep non-alcoholic drinks out the whole time, stop serving alcohol one to two hours before the party ends, and line up safe rides home with ride-sharing, taxis or non-drinking designated drivers. That is Washington State guidance; other states differ",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "beverage",
+   "provenance": {
+    "source": "Birthday playbook",
+    "taskId": "t_host_rules"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_decor_shop",
+   "week": "Week of",
+   "leadDays": -3,
+   "task": "Decor, balloons, drinks, paper goods, favors run",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "shopping",
+   "provenance": {
+    "source": "Birthday playbook",
+    "taskId": "t_decor_shop"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_food_shop",
+   "week": "Day before",
+   "leadDays": -1,
+   "task": "Food + pick up the cake",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "shopping",
+   "provenance": {
+    "source": "Birthday playbook",
+    "taskId": "t_food_shop"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_prep_ahead",
+   "week": "Day before",
+   "leadDays": -1,
+   "task": "Prep the make-ahead sides; assemble the favor bags; charge the speaker",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "food",
+   "provenance": {
+    "source": "Birthday playbook",
+    "taskId": "t_prep_ahead"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_decorate",
+   "week": "Day of",
+   "leadDays": 0,
+   "task": "Hang decor, blow up balloons, set the table + food station",
+   "done": false,
+   "owner": "",
+   "category": "event-day",
+   "phase": "setup",
+   "provenance": {
+    "source": "Birthday playbook",
+    "taskId": "t_decorate"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_chill",
+   "week": "Day of",
+   "leadDays": 0,
+   "task": "Chill drinks; set up the drinks station + ice",
+   "done": false,
+   "owner": "",
+   "category": "event-day",
+   "phase": "beverage",
+   "provenance": {
+    "source": "Birthday playbook",
+    "taskId": "t_chill"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_cake",
+   "week": "Day of",
+   "leadDays": 0,
+   "task": "Cake + candles moment; cut + serve",
+   "done": false,
+   "owner": "",
+   "category": "event-day",
+   "phase": "food",
+   "provenance": {
+    "source": "Birthday playbook",
+    "taskId": "t_cake"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_reset",
+   "week": "Day of",
+   "leadDays": 0,
+   "task": "Pack leftovers, hand out favors, bag trash + recycling, deflate/clear decor",
+   "done": false,
+   "owner": "",
+   "category": "event-day",
+   "phase": "cleanup",
+   "provenance": {
+    "source": "Birthday playbook",
+    "taskId": "t_reset"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_giftlog",
+   "week": "The day after",
+   "leadDays": 1,
+   "task": "Go through the gifts with the guest list beside you and write down the giver next to each one — the cards come off in the unwrapping and this is the last hour anyone remembers",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "guest",
+   "provenance": {
+    "source": "Birthday playbook",
+    "taskId": "t_after_giftlog"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_cashgifts",
+   "week": "The day after",
+   "leadDays": 1,
+   "task": "Record the cash and gift cards separately, with the amount, then put them somewhere that is not the card box on the counter",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "guest",
+   "provenance": {
+    "source": "Birthday playbook",
+    "taskId": "t_after_cashgifts"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_absent",
+   "week": "The day after",
+   "leadDays": 1,
+   "task": "Add the gifts that arrived by mail or came from people who could not make it — those are the ones that get thanked last, if at all",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "guest",
+   "provenance": {
+    "source": "Birthday playbook",
+    "taskId": "t_after_absent"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_album",
+   "week": "3 days after",
+   "leadDays": 3,
+   "task": "Start a shared album and send the link to everyone who was there, asking them to drop in what they shot — you will get more in the first two days than in the next two months",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "photo",
+   "provenance": {
+    "source": "Birthday playbook",
+    "taskId": "t_after_album"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_bestshots",
+   "week": "3 days after",
+   "leadDays": 3,
+   "task": "Pull out the handful of photos worth printing — the candles, the whole room together — and send those to the guest of honor on their own",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "photo",
+   "provenance": {
+    "source": "Birthday playbook",
+    "taskId": "t_after_bestshots"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_deposits",
+   "week": "5 days after",
+   "leadDays": 5,
+   "task": "Ask for the refundable deposits back: the venue or clubhouse hold, the rental damage deposit, the bounce-house or equipment security — none of them return on their own",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "budget",
+   "provenance": {
+    "source": "Birthday playbook",
+    "taskId": "t_after_deposits"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_invoices",
+   "week": "5 days after",
+   "leadDays": 5,
+   "task": "Pay the last invoices while the numbers are fresh — the bartender's hours, anything that ran over",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "budget",
+   "provenance": {
+    "source": "Birthday playbook",
+    "taskId": "t_after_invoices"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_thanks",
+   "week": "7 days after",
+   "leadDays": 7,
+   "task": "Write the thank-yous off the gift log, naming the actual gift so it does not read as a form note",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "guest",
+   "provenance": {
+    "source": "Birthday playbook",
+    "taskId": "t_after_thanks"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_thanks_help",
+   "week": "7 days after",
+   "leadDays": 7,
+   "task": "Thank the people who did the work rather than brought a box — whoever picked up the cake, ran the grill, or stayed to clean up",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "guest",
+   "provenance": {
+    "source": "Birthday playbook",
+    "taskId": "t_after_thanks_help"
+   }
+  }
+ ],
+ "startTime": "15:00",
+ "startTimeSource": "derived",
+ "startTimeWhy": "Most birthdays are afternoon gatherings, so we set a 3:00 PM start to plan around — this is a starting point, not your plan. Change it to whatever is true.",
+ "startTimeBasis": "rule-of-thumb",
+ "startTimeMeans": "arrival",
+ "foodChoices": {
+  "age_band": "An adult milestone (30, 40, 50, 60)"
+ },
+ "choiceSource": {
+  "age_band": "host"
+ },
+ "passRequired": false,
+ "passReasons": [],
+ "briefSharedVendorIds": [],
+ "checklistCount": {
+  "done": 0,
+  "total": 21
+ }
+}

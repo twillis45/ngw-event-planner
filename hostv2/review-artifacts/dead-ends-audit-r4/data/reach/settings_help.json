@@ -1,0 +1,16 @@
+{
+ "id": "settings:help",
+ "ok": true,
+ "walk": "x-settings",
+ "seed": "wedding:mid",
+ "vp": "d1440",
+ "look": "neu",
+ "theme": "dark",
+ "matched": "click Help Email us",
+ "title": "Help",
+ "heads": [
+  "Calendar",
+  "6 key vendors are still not booked.",
+  "Help"
+ ]
+}

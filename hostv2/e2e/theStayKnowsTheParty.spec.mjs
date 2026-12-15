@@ -32,7 +32,7 @@ test('the stay screen names the party, changes it, and searches hotels near it',
   await seed(page, trip('House of Blues Anaheim'));
   await page.goto('./?demo=lodging');
   const line = page.locator('[data-stay-party]');
-  await expect(line).toContainText('The party: House of Blues Anaheim · Anaheim, CA');
+  await expect(line).toContainText('The venue: House of Blues Anaheim · Anaheim, CA');
   await expect(line.getByRole('button', { name: 'Change the venue' })).toBeVisible();
   const hotels = page.locator('a[href*="google.com/travel"]').first();
   expect(decodeURIComponent(await hotels.getAttribute('href'))).toContain('q=hotels near House of Blues Anaheim, Anaheim, CA');

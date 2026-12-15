@@ -4,14 +4,14 @@
 //   needs  amber  the word "Needs you": something is waiting on you; a step whose day has passed is late, and late needs you
 //   next   blue   what the plan does next
 //   open   grey   still to do
-//   done   green  finished (drawn pressed in on the plan tiles)
+//   done   green  finished (a green dot on a tile that is raised like the rest: owner 12/15 10:27; only the SELECTED tile is carved)
 // `token` is the fill; `ring` is the edge that keeps a light visible on the pale plate (light: warnRing #B06400; in dark it
 // is the light itself). Both are CSS custom properties set by theme.js from neuTokens.status, so no hex lives here.
 export const STATUS = Object.freeze({
   needs: Object.freeze({ key: 'needs', word: 'Needs you', color: 'amber', token: '--neu-status-needs', ring: '--neu-c-led-warn-ring' }),
-  next: Object.freeze({ key: 'next', word: 'Next', color: 'blue', note: 'what the plan does next', token: '--neu-status-now', ring: '--neu-status-now' }),
+  next: Object.freeze({ key: 'next', word: 'Next', color: 'blue', note: 'what the plan does next', token: '--neu-c-accent-ink', ring: '--neu-c-accent-ink' }),
   open: Object.freeze({ key: 'open', word: 'Open', color: 'grey', note: 'still to do', token: null, ring: null }),
-  done: Object.freeze({ key: 'done', word: 'Done', color: 'green', note: 'pressed in', token: '--neu-status-done', ring: '--neu-status-done' }),
+  done: Object.freeze({ key: 'done', word: 'Done', color: 'green', token: '--neu-status-done', ring: '--neu-status-done' }),
 });
 
 // What each mark on the Calendar's month grid means. `status` ties a mark to the shared state it shows; a mark with none

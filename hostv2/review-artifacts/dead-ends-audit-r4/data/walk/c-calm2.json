@@ -1,0 +1,52 @@
+{
+ "id": "c-calm2",
+ "steps": [
+  {
+   "label": "start",
+   "layerKind": "screen",
+   "title": "",
+   "pane": "",
+   "place": "next",
+   "heads": [
+    "Calendar",
+    "Quiet until Feb 5."
+   ],
+   "n": 31,
+   "controls": [
+    "Todd’s Winter Cookout Fri, Feb 12 , your plans",
+    "Search",
+    "Next step",
+    "Your plan",
+    "The Day",
+    "After",
+    "Your plan · 3 of 12 sections done",
+    "Date & time , Done",
+    "Venue , Open",
+    "Guests & invite , Open",
+    "Food, drinks & supplies , Open",
+    "Your money , Open",
+    "People you’re hiring , Open",
+    "Space, seats & helpers , Open",
+    "Who sits where , Open",
+    "Your checklist",
+    "Calendar",
+    "Calls to make , Done",
+    "What could go wrong , Open",
+    "If it rains , Done",
+    "Messages",
+    "Split the costs",
+    "Make it yours , Open",
+    "Share with family",
+    "Co-hosts",
+    "Ask No Guesswork",
+    "Feeling stuck?",
+    "You & settings",
+    "Feeling stuck?",
+    "Settings",
+    "Skip intro"
+   ]
+  }
+ ],
+ "errors": [],
+ "claimed": []
+}

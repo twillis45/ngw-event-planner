@@ -1,0 +1,88 @@
+{
+ "id": "f-food",
+ "steps": [
+  {
+   "label": "start",
+   "layerKind": "screen",
+   "title": "",
+   "pane": "",
+   "place": "next",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked."
+   ],
+   "n": 30,
+   "controls": [
+    "Wedding Sat, Oct 9 , your plans",
+    "Search",
+    "Next step",
+    "Your plan",
+    "The Day",
+    "After",
+    "Your plan · 0 of 12 sections done",
+    "Date & time , Open",
+    "Venue , Open",
+    "Guests & invite , Open",
+    "Food, drinks & supplies , Open",
+    "Your money , Open",
+    "People you’re hiring , Open",
+    "Space, seats & helpers , Open",
+    "Who sits where , Open",
+    "Your checklist , Open",
+    "Calendar",
+    "Calls to make , Open",
+    "What could go wrong , Open",
+    "Messages",
+    "Split the costs",
+    "Make it yours , Open",
+    "Share with family",
+    "Co-hosts",
+    "Ask No Guesswork",
+    "Feeling stuck?",
+    "You & settings",
+    "Feeling stuck?",
+    "Settings",
+    "Skip intro"
+   ]
+  },
+  {
+   "label": "click Food, drinks & supplies , Open",
+   "layerKind": "part:food",
+   "title": "Food, drinks & supplies",
+   "pane": "",
+   "place": "",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked.",
+    "Food, drinks & supplies",
+    "How is the food happening?",
+    "Start to finish · 1 of 5 done",
+    "$10,710–$36,520",
+    "The list · 0 of 7 bought"
+   ],
+   "n": 16,
+   "controls": [
+    "Back to Your plan",
+    "More",
+    "Plated / seated Our pick",
+    "Buffet",
+    "Family-style",
+    "Stations / heavy passed",
+    "Go with plated",
+    "Cooking or potluck Plated / seated",
+    "The menu 3 to decide",
+    "Dietary needs Not noted yet",
+    "The shopping list 7 lines",
+    "Bought 0 of 7 bought",
+    "Food about $8,400–$30,000 0 of 1",
+    "Catering — the caterer provides the food 120 guests about $8,400–$30,000",
+    "Drinks about $1,884–$5,635 0 of 5",
+    "Supplies Decor, cleanup and rentals · about $20–$45 0 of 1"
+   ]
+  }
+ ],
+ "errors": [
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216."
+ ],
+ "claimed": []
+}

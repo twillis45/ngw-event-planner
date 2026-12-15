@@ -1,0 +1,14 @@
+[
+ {"id":"w-start","seed":"wedding:mid","steps":[]},
+ {"id":"w-guests","seed":"wedding:mid","steps":["^Guests"]},
+ {"id":"w-settings","seed":"wedding:mid","steps":[{"sel":"[data-settings-key]"}]},
+ {"id":"w-settings-acct","seed":"wedding:mid","steps":[{"sel":"[data-settings-key]"},"Your account"]},
+ {"id":"w-day","seed":"wedding:mid","steps":["The Day"]},
+ {"id":"w-plan","seed":"wedding:mid","steps":["Your plan"]},
+ {"id":"p-after","seed":"pastwedding:mid","steps":["After"]},
+ {"id":"t-start","seed":"pairtrip:mid","steps":[]},
+ {"id":"t-plan","seed":"pairtrip:mid","steps":["Your plan"]},
+ {"id":"b-start","seed":"bare","steps":[]},
+ {"id":"d-menu","seed":"wedding:mid","vp":"t820","look":"default","steps":[]},
+ {"id":"p-start","seed":"wedding:mid","vp":"p390","steps":[]}
+]

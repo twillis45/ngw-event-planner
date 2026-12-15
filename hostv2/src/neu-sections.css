@@ -13,7 +13,10 @@
 [data-neu] .board[data-shell-view="plan"] .yp-sub{ order:-1; margin:0 0 4px; color:var(--neu-c-ink2); }
 [data-neu] .board[data-shell-view="plan"] .yp-title{ color:var(--neu-c-ink); }
 [data-neu] .board[data-shell-view="plan"] .yp-prog{ color:var(--neu-c-ink2); }
-[data-neu][data-neu] .board[data-shell-view="plan"] .neu-yp-hint{ display:inline; }
+[data-neu][data-neu] .board[data-shell-view="plan"] .neu-yp-hint{ display:block; margin:0; font-size:var(--neu-ty-small); color:var(--neu-c-ink2); }
+/* THE ONE CLAMP RULE for the lines under "Your plan" (the handled count and the key): never more than two lines, whatever the width. The count is one
+   fact and runs one line; the key is cut here and nowhere else. Test: e2e/thePlanSubtitleIsOneFact.spec.mjs. */
+[data-neu][data-neu] .board[data-shell-view="plan"] :is(.yp-prog, .yp-legend){ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; }
 [data-neu][data-neu] .board[data-shell-view="plan"] .yp-g{ order:2; margin-top:16px; }
 [data-neu][data-neu] .board[data-shell-view="plan"] > .hero > .bento{ order:5; }
 [data-neu][data-neu] .board[data-shell-view="plan"] > .hero > .then-fold{ display:none; }

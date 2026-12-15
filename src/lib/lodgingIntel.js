@@ -2092,7 +2092,7 @@ export function suggestedMustHaves(event) {
   }
   // TRAVELLING IN — cars have to land somewhere.
   if (ev.isDestination || guests >= 8) {
-    add('parking', `${guests >= 8 ? 'A group this size' : 'People traveling in'} arrives in several cars, and a one-car driveway becomes the neighbors' problem.`, 'airbnb-disturbance');
+    add('parking', `${guests >= 8 ? 'A group this size' : 'People traveling in'} arrives in several cars, and a one-car driveway will not hold them.`, 'airbnb-disturbance');
   }
   return out;
 }

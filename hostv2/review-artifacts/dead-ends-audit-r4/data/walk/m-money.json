@@ -1,0 +1,99 @@
+{
+ "id": "m-money",
+ "steps": [
+  {
+   "label": "start",
+   "layerKind": "screen",
+   "title": "",
+   "pane": "",
+   "place": "next",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked."
+   ],
+   "n": 30,
+   "controls": [
+    "Wedding Sat, Oct 9 , your plans",
+    "Search",
+    "Next step",
+    "Your plan",
+    "The Day",
+    "After",
+    "Your plan · 0 of 12 sections done",
+    "Date & time , Open",
+    "Venue , Open",
+    "Guests & invite , Open",
+    "Food, drinks & supplies , Open",
+    "Your money , Open",
+    "People you’re hiring , Open",
+    "Space, seats & helpers , Open",
+    "Who sits where , Open",
+    "Your checklist , Open",
+    "Calendar",
+    "Calls to make , Open",
+    "What could go wrong , Open",
+    "Messages",
+    "Split the costs",
+    "Make it yours , Open",
+    "Share with family",
+    "Co-hosts",
+    "Ask No Guesswork",
+    "Feeling stuck?",
+    "You & settings",
+    "Feeling stuck?",
+    "Settings",
+    "Skip intro"
+   ]
+  },
+  {
+   "label": "click Your money , Open",
+   "layerKind": "part:money",
+   "title": "Your money",
+   "pane": "",
+   "place": "",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked.",
+    "Your money",
+    "$16,384",
+    "Expected costs",
+    "Start to finish · 2 of 4 done"
+   ],
+   "n": 28,
+   "controls": [
+    "Back to Your plan",
+    "More",
+    "Log a payment",
+    "The well",
+    "Line by line",
+    "Supplies $33",
+    "Rentals $623",
+    "Drinks $3,760",
+    "Food $19,200",
+    "Log a payment What’s spent — a receipt, a deposit",
+    "Owed to vendors Nothing booked yet",
+    "How we got this",
+    "Food estimate · from your shopping list $19,200",
+    "Drinks estimate · from your shopping list $3,760",
+    "Supplies estimate · from your shopping list $33",
+    "Rentals estimate $623",
+    "Nice-to-haves 4 lines — in the plan, not in the total",
+    "Food per head From the food plan, at the area’s prices",
+    "Real prices Where you typed one, it replaces the estimate",
+    "Where prices come from National averages unless your area has a better source",
+    "Your budget $40,000",
+    "What it should cost $23,616 · $16,384 left in your budget",
+    "What’s spent Nothing yet",
+    "Owed to vendors Nothing booked yet",
+    "Food$19,200",
+    "(unnamed)",
+    "(unnamed)",
+    "(unnamed)"
+   ]
+  }
+ ],
+ "errors": [
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216."
+ ],
+ "claimed": []
+}

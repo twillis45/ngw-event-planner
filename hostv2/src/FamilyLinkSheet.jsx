@@ -9,6 +9,7 @@
 import { useState } from 'react';
 import { track as trackEvent, EVENTS as ANALYTICS } from '@app/lib/analytics';
 import { newFamilyCode } from '@app/lib/api/familyView';
+import { tripWord } from '@app/lib/tripCopy';
 import { familyHeadline } from '@app/lib/sectionHeadlines';
 import { headingMap } from './headingRows.js';
 
@@ -23,8 +24,8 @@ export function familySections(event, { signedIn = false, blocked = false } = {}
   return [
     { k: 'headline', label: h.label, sub: h.figure },
     ...(blocked ? [] : [
-      { k: 'see', label: FAMILY_LABEL.see, sub: FAMILY_SEE },
-      { k: 'not', label: FAMILY_LABEL.not, sub: FAMILY_NOT },
+      { k: 'see', label: FAMILY_LABEL.see, sub: tripWord(event, 'familySees', FAMILY_SEE) },
+      { k: 'not', label: FAMILY_LABEL.not, sub: tripWord(event, 'familyWontSee', FAMILY_NOT) },
       ...(signedIn && String(event.familyCode || '').trim() ? [{ k: 'link', label: FAMILY_LABEL.link, sub: 'On' }] : []),
     ]),
   ];
@@ -51,11 +52,11 @@ export default function FamilyLinkSheet({ event, signedIn, appUrl, onSave, onLin
       <div className="fam-two">
         <div>
           <div className="shelf-label" style={{ margin: '0 0 var(--sp-1)' }}>{FAMILY_LABEL.see}</div>
-          <p className="grounding" style={{ margin: 0 }}>{FAMILY_SEE}</p>
+          <p className="grounding" style={{ margin: 0 }}>{tripWord(event, 'familySees', FAMILY_SEE)}</p>
         </div>
         <div>
           <div className="shelf-label" style={{ margin: '0 0 var(--sp-1)' }}>{FAMILY_LABEL.not}</div>
-          <p className="grounding" style={{ margin: 0 }}>{FAMILY_NOT}</p>
+          <p className="grounding" style={{ margin: 0 }}>{tripWord(event, 'familyWontSee', FAMILY_NOT)}</p>
         </div>
       </div>
 

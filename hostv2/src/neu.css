@@ -614,10 +614,10 @@
    well (light: the status ring token under the status amber; dark: the amber itself). 12px with a 1.8px core where the cell has room (three of them and "+1" fit a 56px day); 11px on a phone, where three of
    them and the gaps must fit the day's ~37px. The key under the grid draws the same class, so they cannot differ. */
 [data-neu] .cal-mlate{ width:11px; height:11px; color:var(--neu-status-needs); }
-[data-neu] .cal-dots{ gap:2px; max-width:100%; overflow:hidden; }
+[data-neu] .cal-dots{ gap:1px; max-width:100%; overflow:hidden; }
 @media (min-width:481px){ [data-neu] .cal-mlate{ width:12px; height:12px; } }
 /* In a narrower day (the iPad plate's) the rings shrink together, down to 8px, so three of them and "+N" still fit instead of "+N" being clipped. */
-[data-neu] .cal-dots > .cal-mlate{ flex:0 1 auto; min-width:8px; }
+[data-neu] .cal-dots .cal-mlate{ flex:0 1 auto; min-width:8px; }
 /* The key under the month grid: words in ink, the meaning in muted (both clear 4.5:1 on the plate), today and the day drawn as the grid draws them. */
 [data-neu] .neu-cal-key ul{ gap:6px 16px; font-size:var(--neu-ty-sub); color:var(--neu-c-ink); }
 [data-neu] .neu-cal-key [data-key-says]{ color:var(--neu-c-muted); }

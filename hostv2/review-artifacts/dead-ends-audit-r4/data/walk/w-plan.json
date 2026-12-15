@@ -1,0 +1,82 @@
+{
+ "id": "w-plan",
+ "steps": [
+  {
+   "label": "start",
+   "layerKind": "screen",
+   "title": "",
+   "pane": "",
+   "place": "next",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked."
+   ],
+   "n": 30,
+   "controls": [
+    "Wedding Sat, Oct 9 , your plans",
+    "Search",
+    "Next step",
+    "Your plan",
+    "The Day",
+    "After",
+    "Your plan · 0 of 12 sections done",
+    "Date & time , Open",
+    "Venue , Open",
+    "Guests & invite , Open",
+    "Food, drinks & supplies , Open",
+    "Your money , Open",
+    "People you’re hiring , Open",
+    "Space, seats & helpers , Open",
+    "Who sits where , Open",
+    "Your checklist , Open",
+    "Calendar",
+    "Calls to make , Open",
+    "What could go wrong , Open",
+    "Messages",
+    "Split the costs",
+    "Make it yours , Open",
+    "Share with family",
+    "Co-hosts",
+    "Ask No Guesswork",
+    "Feeling stuck?",
+    "You & settings",
+    "Feeling stuck?",
+    "Settings",
+    "Skip intro"
+   ]
+  },
+  {
+   "label": "click Wedding Sat, Oct 9 , your plans",
+   "layerKind": "sheet",
+   "title": "Your plans",
+   "pane": "",
+   "place": "",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked.",
+    "Your plans",
+    "Yours",
+    "Samples"
+   ],
+   "n": 12,
+   "controls": [
+    "Done",
+    "6 months Wedding Wedding 2 of 5 handled Open now Open now",
+    "Rename Wedding",
+    "Delete Wedding",
+    "+ New plan",
+    "43 days Retirement Party Sample Margaret Adeyemi's Retirement Celebration · The Ironwood R",
+    "— past Retirement + Birthday Sample Wanda’s 50th & 30-Year Army Retirement — Black & Gold ",
+    "1 day Birthday Sample Priya's 40th — Disco Dreams · The Loft at Wells Fargo Center Tomorro",
+    "— past Graduation Sample Maya Restrepo's Graduation Open House · The Restrepo Home & Backy",
+    "3 months Wedding Sample Marcus & Adaeze — Wedding · Oxon Hill Manor — Oxon Hill, MD in 85 ",
+    "— past Repast Sample A Repast for Deacon Willie Hayes · Mount Zion Baptist Church — Fellow",
+    "21 days My Crab Feast Sample Backyard in 21 days in 21 days"
+   ]
+  }
+ ],
+ "errors": [
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216."
+ ],
+ "claimed": []
+}

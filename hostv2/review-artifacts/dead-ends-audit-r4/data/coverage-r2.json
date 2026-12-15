@@ -1,0 +1,1442 @@
+{
+ "summary": {
+  "inventoriedScreens": 110,
+  "reachedScreens": 58,
+  "unreached": [
+   "sheet:nav (Menu)",
+   "sheet:invite-check (Before your invite goes out)",
+   "sheet:invite-design (Invite page)",
+   "sheet:invite-sent (What went out)",
+   "sheet:sections (All sections)",
+   "sheet:draft (Written for you)",
+   "sheet:celebration (The dinner)",
+   "sheet:remind (Reminders in your calendar)",
+   "sheet:calmer (A calmer order)",
+   "sheet:shop-run (Send a run to a helper)",
+   "sheet:qr (Scan to RSVP)",
+   "sheet:sweep (Confirm every booking)",
+   "sheet:thanks (The thank-you run)",
+   "sheet:guests(default) (Guest list / People)",
+   "settings:account (Your account)",
+   "settings:plan (How you plan)",
+   "settings:area (Your area)",
+   "settings:alerts (Alerts)",
+   "settings:look (Look & sound)",
+   "settings:data (Your data)",
+   "settings:help (Help)",
+   "settings:improve (Help improve the app)",
+   "guests-kit:invite (Your invite)",
+   "guests-kit:invite-design (Design your invite)",
+   "guests-kit:invite-message (Message)",
+   "guests-kit:invite-rules (Rules)",
+   "overlay:calm-entry (Calm entry (neu))",
+   "overlay:calm-top (Quiet until ... / See what’s below)",
+   "overlay:oaat (One at a time (shopping))",
+   "overlay:round-two (Round two)",
+   "overlay:day-board (The day, stood up)",
+   "overlay:day-more (More for today)",
+   "overlay:vendor-card (Vendor card (neu))",
+   "overlay:vendor-more (More for <vendor> (menu))",
+   "overlay:receipt (Receipt sheet)",
+   "overlay:item-sheet (Shopping item sheet)",
+   "overlay:photo-viewer (Photo viewer)",
+   "overlay:invite-full (Invite design, full (neu))",
+   "overlay:flights-filters (Flight filters)",
+   "overlay:whats-new (What’s new)",
+   "overlay:calendar-reminders (Reminders in your calendar)",
+   "overlay:shell-menu (Shell menu (drawer))",
+   "overlay:all-sections (All sections (index))",
+   "page:create (Create (what are we planning?))",
+   "page:trip-flights (Flights page)",
+   "page:neu-wrapped (Wrapped (after))",
+   "page:neu-thanks-run (The thank-you run (neu))",
+   "page:pair-travelers (Travelers (pair))",
+   "page:after (After (page))",
+   "page:neu-date (Date page (neu))",
+   "page:neu-calls (Calls (neu))",
+   "page:neu-seats (Seats (neu))"
+  ],
+  "rule1_everyViewportAndLookAtLeastOnce": 41,
+  "perViewport": {
+   "d1440": 55,
+   "t1180": 55,
+   "t820": 51,
+   "p390": 50,
+   "l844": 50
+  },
+  "perLook": {
+   "default": 53,
+   "neu": 58
+  }
+ },
+ "rows": [
+  {
+   "id": "tab:next",
+   "title": "Next step",
+   "reached": true,
+   "vps": [
+    "p390",
+    "d1440",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "tab:plan",
+   "title": "Your plan",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "tab:day",
+   "title": "The Day",
+   "reached": true,
+   "vps": [
+    "p390",
+    "t820",
+    "d1440",
+    "t1180",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "tab:after",
+   "title": "After",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "t1180",
+    "t820",
+    "p390",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:pass",
+   "title": "The One-Event Pass",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:space",
+   "title": "Space, seats & helpers",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "t1180",
+    "t820",
+    "p390",
+    "l844"
+   ],
+   "looks": [
+    "neu",
+    "default"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:meaning",
+   "title": "Make it yours",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:vendors",
+   "title": "People you’re hiring",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "neu",
+    "default"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:risks",
+   "title": "What could go wrong",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t820",
+    "t1180",
+    "l844"
+   ],
+   "looks": [
+    "neu",
+    "default"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:tasks",
+   "title": "Your checklist",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t820",
+    "t1180",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:food",
+   "title": "Food, drinks & supplies",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "neu",
+    "default"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:foodplan",
+   "title": "Food, drinks & supplies",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "neu",
+    "default"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:bringing",
+   "title": "Food, drinks & supplies",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "neu",
+    "default"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:seating",
+   "title": "Who sits where",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:lodging",
+   "title": "Travel & where you are staying",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "t1180",
+    "p390",
+    "l844",
+    "t820"
+   ],
+   "looks": [
+    "neu",
+    "default"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:costshare",
+   "title": "Who pays for what",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:ground",
+   "title": "Getting around",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:air",
+   "title": "Getting here",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:settings",
+   "title": "You & settings",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:messages",
+   "title": "Messages",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "t1180",
+    "t820",
+    "p390",
+    "l844"
+   ],
+   "looks": [
+    "neu",
+    "default"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:nav",
+   "title": "Menu",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "sheet:shop-share",
+   "title": "Share the list",
+   "reached": true,
+   "vps": [
+    "d1440"
+   ],
+   "looks": [
+    "neu"
+   ],
+   "combos": 1
+  },
+  {
+   "id": "sheet:shop-prices",
+   "title": "Prices",
+   "reached": true,
+   "vps": [
+    "d1440"
+   ],
+   "looks": [
+    "neu"
+   ],
+   "combos": 1
+  },
+  {
+   "id": "sheet:invite-check",
+   "title": "Before your invite goes out",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "sheet:invite-design",
+   "title": "Invite page",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "sheet:invite-sent",
+   "title": "What went out",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "sheet:date",
+   "title": "Date & time",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 7
+  },
+  {
+   "id": "sheet:venue",
+   "title": "Venue",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "neu",
+    "default"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:sections",
+   "title": "All sections",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "sheet:help",
+   "title": "Feeling stuck?",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 9
+  },
+  {
+   "id": "sheet:ask",
+   "title": "Ask No Guesswork",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:budget",
+   "title": "Your money",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:draft",
+   "title": "Written for you",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "sheet:decisions",
+   "title": "Calls to make",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t820",
+    "t1180",
+    "l844"
+   ],
+   "looks": [
+    "neu",
+    "default"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:celebration",
+   "title": "The dinner",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "sheet:days",
+   "title": "Your days",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:split",
+   "title": "Split the costs",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:family",
+   "title": "Share with family",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:calendar",
+   "title": "Calendar",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "neu",
+    "default"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:remind",
+   "title": "Reminders in your calendar",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "sheet:cohosts",
+   "title": "Co-hosts",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "sheet:rain",
+   "title": "If it rains",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "neu",
+    "default"
+   ],
+   "combos": 7
+  },
+  {
+   "id": "sheet:calmer",
+   "title": "A calmer order",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "sheet:shop-run",
+   "title": "Send a run to a helper",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "sheet:crabs",
+   "title": "The crab order",
+   "reached": true,
+   "vps": [
+    "t1180"
+   ],
+   "looks": [
+    "neu"
+   ],
+   "combos": 1
+  },
+  {
+   "id": "sheet:events",
+   "title": "Your plans",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "t1180"
+   ],
+   "looks": [
+    "neu",
+    "default"
+   ],
+   "combos": 3
+  },
+  {
+   "id": "sheet:qr",
+   "title": "Scan to RSVP",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "sheet:sweep",
+   "title": "Confirm every booking",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "sheet:thanks",
+   "title": "The thank-you run",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "sheet:guests(default)",
+   "title": "Guest list / People",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "settings:account",
+   "title": "Your account",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "settings:plan",
+   "title": "How you plan",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "settings:area",
+   "title": "Your area",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "settings:alerts",
+   "title": "Alerts",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "settings:look",
+   "title": "Look & sound",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "settings:data",
+   "title": "Your data",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "settings:help",
+   "title": "Help",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "settings:improve",
+   "title": "Help improve the app",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "part:food",
+   "title": "Food, drinks & supplies",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "neu",
+    "default"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "part:venue",
+   "title": "Venue",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "neu",
+    "default"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "part:money",
+   "title": "Your money",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "part:vendors",
+   "title": "People you’re hiring",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "neu",
+    "default"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "part:calls",
+   "title": "Calls to make",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t820",
+    "t1180",
+    "l844"
+   ],
+   "looks": [
+    "neu",
+    "default"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "part:checklist",
+   "title": "Your checklist",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t820",
+    "t1180",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "part:date",
+   "title": "Date & time",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 7
+  },
+  {
+   "id": "part:space",
+   "title": "Space, seats & helpers",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "t1180",
+    "t820",
+    "p390",
+    "l844"
+   ],
+   "looks": [
+    "neu",
+    "default"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "part:seating",
+   "title": "Who sits where",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "part:risks",
+   "title": "What could go wrong",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t820",
+    "t1180",
+    "l844"
+   ],
+   "looks": [
+    "neu",
+    "default"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "part:meaning",
+   "title": "Make it yours",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "guests-kit:guests",
+   "title": "Guests",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "t1180",
+    "t820",
+    "p390",
+    "l844"
+   ],
+   "looks": [
+    "neu",
+    "default"
+   ],
+   "combos": 9
+  },
+  {
+   "id": "guests-kit:invite",
+   "title": "Your invite",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "guests-kit:invite-design",
+   "title": "Design your invite",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "guests-kit:invite-message",
+   "title": "Message",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "guests-kit:invite-rules",
+   "title": "Rules",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "guests-kit:updates",
+   "title": "Updates and questions",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 9
+  },
+  {
+   "id": "overlay:search",
+   "title": "Search",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 9
+  },
+  {
+   "id": "overlay:calm-entry",
+   "title": "Calm entry (neu)",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "overlay:calm-top",
+   "title": "Quiet until ... / See what’s below",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "overlay:oaat",
+   "title": "One at a time (shopping)",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "overlay:round-two",
+   "title": "Round two",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "overlay:day-board",
+   "title": "The day, stood up",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "overlay:day-more",
+   "title": "More for today",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "overlay:vendor-card",
+   "title": "Vendor card (neu)",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "overlay:vendor-more",
+   "title": "More for <vendor> (menu)",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "overlay:receipt",
+   "title": "Receipt sheet",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "overlay:item-sheet",
+   "title": "Shopping item sheet",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "overlay:photo-viewer",
+   "title": "Photo viewer",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "overlay:invite-full",
+   "title": "Invite design, full (neu)",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "overlay:flights-filters",
+   "title": "Flight filters",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "overlay:plans-switcher",
+   "title": "Your plans (switcher)",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "t1180"
+   ],
+   "looks": [
+    "neu",
+    "default"
+   ],
+   "combos": 3
+  },
+  {
+   "id": "overlay:whats-new",
+   "title": "What’s new",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "overlay:calendar-reminders",
+   "title": "Reminders in your calendar",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "overlay:shell-menu",
+   "title": "Shell menu (drawer)",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "overlay:all-sections",
+   "title": "All sections (index)",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "page:create",
+   "title": "Create (what are we planning?)",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "page:trip-flights",
+   "title": "Flights page",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "page:trip-bookings",
+   "title": "Bookings",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "t1180"
+   ],
+   "looks": [
+    "neu"
+   ],
+   "combos": 2
+  },
+  {
+   "id": "page:lodging-cockpit",
+   "title": "Go find some places (lodging cockpit)",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 8
+  },
+  {
+   "id": "page:neu-wrapped",
+   "title": "Wrapped (after)",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "page:neu-stuck",
+   "title": "Feeling stuck (neu)",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 9
+  },
+  {
+   "id": "page:neu-thanks-run",
+   "title": "The thank-you run (neu)",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "page:neu-crab-order",
+   "title": "The crab order (neu)",
+   "reached": true,
+   "vps": [
+    "t1180"
+   ],
+   "looks": [
+    "neu"
+   ],
+   "combos": 1
+  },
+  {
+   "id": "page:pair-travelers",
+   "title": "Travelers (pair)",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "page:inline-day",
+   "title": "The Day (page)",
+   "reached": true,
+   "vps": [
+    "p390",
+    "t820"
+   ],
+   "looks": [
+    "default",
+    "neu"
+   ],
+   "combos": 3
+  },
+  {
+   "id": "page:after",
+   "title": "After (page)",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "page:neu-venue",
+   "title": "Venue (neu page)",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "neu",
+    "default"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "page:neu-date",
+   "title": "Date page (neu)",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "page:neu-calls",
+   "title": "Calls (neu)",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  },
+  {
+   "id": "page:neu-hiring",
+   "title": "People you’re hiring (neu)",
+   "reached": true,
+   "vps": [
+    "d1440",
+    "p390",
+    "t1180",
+    "t820",
+    "l844"
+   ],
+   "looks": [
+    "neu",
+    "default"
+   ],
+   "combos": 10
+  },
+  {
+   "id": "page:neu-seats",
+   "title": "Seats (neu)",
+   "reached": false,
+   "vps": [],
+   "looks": [],
+   "combos": 0
+  }
+ ]
+}

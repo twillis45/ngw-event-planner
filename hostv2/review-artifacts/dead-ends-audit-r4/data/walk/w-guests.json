@@ -1,0 +1,72 @@
+{
+ "id": "w-guests",
+ "steps": [
+  {
+   "label": "start",
+   "layerKind": "screen",
+   "title": "",
+   "pane": "",
+   "place": "next",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked."
+   ],
+   "n": 30,
+   "controls": [
+    "Wedding Sat, Oct 9 , your plans",
+    "Search",
+    "Next step",
+    "Your plan",
+    "The Day",
+    "After",
+    "Your plan · 0 of 12 sections done",
+    "Date & time , Open",
+    "Venue , Open",
+    "Guests & invite , Open",
+    "Food, drinks & supplies , Open",
+    "Your money , Open",
+    "People you’re hiring , Open",
+    "Space, seats & helpers , Open",
+    "Who sits where , Open",
+    "Your checklist , Open",
+    "Calendar",
+    "Calls to make , Open",
+    "What could go wrong , Open",
+    "Messages",
+    "Split the costs",
+    "Make it yours , Open",
+    "Share with family",
+    "Co-hosts",
+    "Ask No Guesswork",
+    "Feeling stuck?",
+    "You & settings",
+    "Feeling stuck?",
+    "Settings",
+    "Skip intro"
+   ]
+  },
+  {
+   "label": "click Guests & invite , Open",
+   "layerKind": "guests",
+   "title": "Guests",
+   "pane": "",
+   "place": "",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked.",
+    "Guests",
+    "Do you want to track who’s coming by name?"
+   ],
+   "n": 3,
+   "controls": [
+    "Back to Your plan",
+    "Yes, I’ll list names",
+    "No, a headcount is enough ✓"
+   ]
+  }
+ ],
+ "errors": [
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216."
+ ],
+ "claimed": []
+}

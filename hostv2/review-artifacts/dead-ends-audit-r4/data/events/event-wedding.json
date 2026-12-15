@@ -1,0 +1,373 @@
+{
+ "id": "cust-n2ot7sw0-p93w20",
+ "rsvpCode": "gOpvcXC60oe5mbdsKq6alE",
+ "inviteStyle": "auto",
+ "createdAt": "2027-04-20T14:00:00.000Z",
+ "name": "Wedding",
+ "honoree": "",
+ "type": "Wedding",
+ "date": "2027-10-09",
+ "recordKind": "host_event",
+ "venue": "",
+ "venueKind": "",
+ "venueCity": "",
+ "guestMode": "count",
+ "guestModeSource": "default",
+ "guestEstimate": 120,
+ "guestCountSource": "host",
+ "totalBudget": 40000,
+ "createdFromText": "Wedding for 120 guests at a vineyard in Charlottesville on October 9, budget $40000",
+ "budget": [],
+ "guests": [],
+ "vendors": [],
+ "timeline": [
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_budget",
+   "week": "12 months out",
+   "leadDays": -365,
+   "task": "Agree who pays",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Wedding playbook",
+    "taskId": "t_budget"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_vision_brief",
+   "week": "12 months out",
+   "leadDays": -365,
+   "task": "Write the vision brief",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Wedding playbook",
+    "taskId": "t_vision_brief"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_venue",
+   "week": "12 months out",
+   "leadDays": -365,
+   "task": "Tour, compare, sign venue contract + deposit; lock the date",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "venue",
+   "provenance": {
+    "source": "Wedding playbook",
+    "taskId": "t_venue"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_keyvendors",
+   "week": "10 months out",
+   "leadDays": -300,
+   "task": "Sign planner, photographer, caterer, band/DJ (these book a year out)",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "vendor",
+   "provenance": {
+    "source": "Wedding playbook",
+    "taskId": "t_keyvendors"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_attire",
+   "week": "8 months out",
+   "leadDays": -240,
+   "task": "Order dress/attire; schedule alterations runway",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Wedding playbook",
+    "taskId": "t_attire"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_design",
+   "week": "6 months out",
+   "leadDays": -180,
+   "task": "Book florist, rentals, baker, officiant; order stationery; build registry + website",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "vendor",
+   "provenance": {
+    "source": "Wedding playbook",
+    "taskId": "t_design"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_invites",
+   "week": "3 months out",
+   "leadDays": -90,
+   "task": "Mail invitations 6–8 wks out; track RSVPs + meal choices",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "guest",
+   "provenance": {
+    "source": "Wedding playbook",
+    "taskId": "t_invites"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_details",
+   "week": "2 months out",
+   "leadDays": -60,
+   "task": "Menu tasting, hair/makeup trial, build the day’s schedule, draft seating chart",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Wedding playbook",
+    "taskId": "t_details"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_finalcount",
+   "week": "2 weeks out",
+   "leadDays": -14,
+   "task": "Give caterer final headcount; pay remaining vendor balances; prep tip envelopes",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "vendor",
+   "provenance": {
+    "source": "Wedding playbook",
+    "taskId": "t_finalcount"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_runofshow",
+   "week": "Week of",
+   "leadDays": -7,
+   "task": "Send the day’s schedule to every vendor; confirm arrival times; decide the rain plan",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Wedding playbook",
+    "taskId": "t_runofshow"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_rehearsal",
+   "week": "Day before",
+   "leadDays": -1,
+   "task": "Rehearsal + dinner; pack emergency kit; stage welcome bags, favors, signage, seating cards",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "setup",
+   "provenance": {
+    "source": "Wedding playbook",
+    "taskId": "t_rehearsal"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_dayof",
+   "week": "Day of",
+   "leadDays": 0,
+   "task": "Hair/makeup → first look → ceremony → cocktail → reception → toasts → first dance → cake → send-off",
+   "done": false,
+   "owner": "",
+   "category": "event-day",
+   "phase": "event",
+   "provenance": {
+    "source": "Wedding playbook",
+    "taskId": "t_dayof"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_dress",
+   "week": "2 days after",
+   "leadDays": 2,
+   "task": "Get the dress and the rented suits out of the car: suits back by their return date, and the dress to the cleaner for preservation while the champagne and grass stains are still fresh",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "vendor",
+   "provenance": {
+    "source": "Wedding playbook",
+    "taskId": "t_after_dress"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_borrowed",
+   "week": "2 days after",
+   "leadDays": 2,
+   "task": "Give back what family lent you — the cake stand, the veil, the frames from the memory table, the coolers — with a note of whose is whose",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "vendor",
+   "provenance": {
+    "source": "Wedding playbook",
+    "taskId": "t_after_borrowed"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_preserve",
+   "week": "2 days after",
+   "leadDays": 2,
+   "task": "Deal with the things that spoil: the top tier of the cake wrapped and frozen, and the bouquet to a preserver — drying and pressing both want the flowers within days, not weeks",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "vendor",
+   "provenance": {
+    "source": "Wedding playbook",
+    "taskId": "t_after_preserve"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_balances",
+   "week": "5 days after",
+   "leadDays": 5,
+   "task": "Pay any final balance that came due after the day: overtime hours, the extra bar consumption, the vendor meals nobody counted",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "vendor",
+   "provenance": {
+    "source": "Wedding playbook",
+    "taskId": "t_after_balances"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_tips",
+   "week": "5 days after",
+   "leadDays": 5,
+   "task": "Send gratuities to anyone the tip envelopes missed — the setup crew, the second shooter, the person who parked cars all night",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "vendor",
+   "provenance": {
+    "source": "Wedding playbook",
+    "taskId": "t_after_tips"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_deposits",
+   "week": "5 days after",
+   "leadDays": 5,
+   "task": "Chase the money coming back to you: the venue damage deposit and any rental security hold, both of which are refunded only if you ask",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "vendor",
+   "provenance": {
+    "source": "Wedding playbook",
+    "taskId": "t_after_deposits"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_giftlog",
+   "week": "7 days after",
+   "leadDays": 7,
+   "task": "Open the card box with the guest list open beside it: write down the giver and the gift as each envelope is opened, and never separate a card from its box first",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "guest",
+   "provenance": {
+    "source": "Wedding playbook",
+    "taskId": "t_after_giftlog"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_shipped",
+   "week": "7 days after",
+   "leadDays": 7,
+   "task": "Add the gifts that came by mail from the registry and from guests who could not travel — they are the easiest ones to leave off the thank-you list",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "guest",
+   "provenance": {
+    "source": "Wedding playbook",
+    "taskId": "t_after_shipped"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_thanks",
+   "week": "7 days after",
+   "leadDays": 7,
+   "task": "Write the thank-you notes off that log, naming the actual gift, and start with the people who traveled to be there",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "guest",
+   "provenance": {
+    "source": "Wedding playbook",
+    "taskId": "t_after_thanks"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_license",
+   "week": "30 days after",
+   "leadDays": 30,
+   "task": "Confirm the officiant filed the signed license with the county, then order two or three certified copies of the marriage certificate — every name change asks for an original, not a photocopy",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Wedding playbook",
+    "taskId": "t_after_license"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_namechange",
+   "week": "30 days after",
+   "leadDays": 30,
+   "task": "If anyone is changing their name, do it in order: Social Security first, then the driver's license, then passport, banks, and payroll",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Wedding playbook",
+    "taskId": "t_after_namechange"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_gallery",
+   "week": "30 days after",
+   "leadDays": 30,
+   "task": "Hold the photographer and videographer to the delivery date in their contract, and send them the shortlist of shots you want first for family who are waiting",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Wedding playbook",
+    "taskId": "t_after_gallery"
+   }
+  }
+ ],
+ "startTime": "18:00",
+ "startTimeSource": "derived",
+ "startTimeWhy": "Most weddings are evening gatherings, so we set a 6:00 PM start to plan around — this is a starting point, not your plan. Change it to whatever is true.",
+ "startTimeBasis": "rule-of-thumb",
+ "startTimeMeans": "arrival",
+ "passRequired": false,
+ "passReasons": [],
+ "briefSharedVendorIds": [],
+ "checklistCount": {
+  "done": 1,
+  "total": 24
+ }
+}

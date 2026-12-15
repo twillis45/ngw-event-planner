@@ -564,7 +564,7 @@
     "glowBlur": 6,
     "glowSpread": 1,
     "glowMix": { "done": 60, "needs": 70, "now": 75, "open": 0 },
-    "open": { "fillMix": 45, "ringMix": 60 },
+    "open": { "fillMix": 100, "ringMix": 100 },
     "minDelta": 0.08,
     "$minDelta": "The least luminance the lit top-left third of a dot may have over its shaded bottom-right third, measured from pixels (0 to 1). e2e/everyStatusDotIsADome.spec.mjs fails any dot under it."
   },

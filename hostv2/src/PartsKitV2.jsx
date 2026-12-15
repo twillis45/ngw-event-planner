@@ -36,7 +36,8 @@ import { sponsorsOf, SPONSOR_TYPES } from '@app/lib/sponsors';
 import { sizingRange, isPairEvent } from '@app/lib/playbooks';
 import VendorsPartPage, { VENDORS_TITLE } from './VendorsPartPage.jsx';
 import TripBookings from './TripBookings.jsx';
-import { isTripType } from '@app/lib/sectionDirectory';
+import { isTripType, rowVoice } from '@app/lib/sectionDirectory';
+import { tripWord } from '@app/lib/tripCopy';
 import CallsPartPage, { CALLS_TITLE } from './CallsPartPage.jsx';
 import DatePartPage, { DATE_TITLE } from './DatePartPage.jsx';
 import SpacePartPage, { SPACE_TITLE } from './SpacePartPage.jsx';
@@ -58,6 +59,9 @@ import { bringingRows } from '@app/lib/foodBringing';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
 
+// A trip names these pages by its voiced door (sectionDirectory VOICE), not the party's title.
+const VOICED_PAGE = { food: 'food', venue: 'venue', vendors: 'vendors' };
+export const partTitle = (page, ev) => ((VOICED_PAGE[page] && rowVoice(ev, VOICED_PAGE[page])) || {}).label || PART_TITLE[page];
 export const PART_TITLE = { food: 'Food, drinks & supplies', venue: 'Venue', money: 'Your money', vendors: VENDORS_TITLE, calls: CALLS_TITLE, checklist: CHECKLIST_TITLE, date: DATE_TITLE, space: SPACE_TITLE, seating: SEATING_TITLE, risks: RISKS_TITLE, meaning: MEANING_TITLE };
 const back = <Glyph name="chevron" back size={20} />;
 const usd = (n) => formatCurrency(Math.round(Number(n) || 0));
@@ -156,8 +160,8 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
       <div className="neu-vp-cols" data-vp="food">
         <div className="neu-vp-col neu-vp-a">
           {wideQ
-            ? <NeuQuestionPlate kicker={PART_TITLE.food + (now ? ' · ' + now.label : '')} q="How is the food happening?" options={qOptions} why={qWhy} fine="You can change this later." keyLabel={questionAction ? questionAction.label : null} onKey={questionAction ? questionAction.go : null} />
-            : <NeuStepCard kicker={PART_TITLE.food + (now ? ' · ' + now.label : '')} title={pathX.action.label} why={why} keyLabel={pathX.action.label} onKey={stepGo} />}
+            ? <NeuQuestionPlate kicker={partTitle('food', event) + (now ? ' · ' + now.label : '')} q="How is the food happening?" options={qOptions} why={qWhy} fine="You can change this later." keyLabel={questionAction ? questionAction.label : null} onKey={questionAction ? questionAction.go : null} />
+            : <NeuStepCard kicker={partTitle('food', event) + (now ? ' · ' + now.label : '')} title={pathX.action.label} why={why} keyLabel={pathX.action.label} onKey={stepGo} />}
           {menuCalls ? <NeuMenuCalls event={event} calls={menuCalls} save={save} onOpen={a.choices} /> : null}
           <NeuStartToFinish steps={path.steps} tap={tapMap} heading="Your food, start to finish" />
         </div>
@@ -190,7 +194,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
       path={pathX}
       tap={tapMap}
       go={goX}
-      after={wide ? wideAfter : after} moreTitle={PART_TITLE.food}
+      after={wide ? wideAfter : after} moreTitle={partTitle('food', event)}
       more={[
         noKitchen ? [] : [
           { key: 'copy', label: 'Copy the shopping list', go: a.copyList },
@@ -216,7 +220,7 @@ function VenuePage({ event, save, engine, a, common, onBack = null, risks = null
   const questionEl = q === 'where' ? (<>
     <h2 className="gk-q">Where is it?</h2>
     <div className="partcapture" data-venue-capture>{a.capture}</div>
-    <p className="fine">A name or a street address. Invites, maps and the weather read from it.</p>
+    <p className="fine">{tripWord(event, 'placeNote', 'A name or a street address. Invites, maps and the weather read from it.')}</p>
   </>) : q === 'kind' ? (
     <ChoiceQuestion q={'Is ' + (vf.name || vf.display) + ' a private home, or a venue?'}
       options={[
@@ -253,13 +257,13 @@ function VenuePage({ event, save, engine, a, common, onBack = null, risks = null
       sub: a.stayLocked ? undefined : a.stayDoor || undefined, val: a.stayName || 'Not picked yet', go: a.stay }]} />}
   </>);
   return (
-    <PartPage {...common} part="venue" sub="Invites, maps, weather and the rain note all read from it." question={q} questionEl={questionEl}
+    <PartPage {...common} part="venue" sub={tripWord(event, 'placeNote', 'Invites, maps, weather and the rain note all read from it.')} question={q} questionEl={questionEl}
       hero={vf.display ? { figure: vf.name || vf.display } : null}
       guide={vDone ? <DoneCard copy={vDone} part="venue" onBack={onBack} /> : vf.display ? (vf.address && vf.address !== (vf.name || vf.display) ? vf.address : vf.townLine) || null : null}
       heading="Your venue, start to finish" path={path}
       tap={{ where: a.venue, address: a.venue, space: a.space, booked: vf.isHome ? a.venue : a.vendors }}
       go={{ where: a.venue, address: a.venue, space: a.space, book: a.vendors, kind: () => save({ patch: confirmVenue(event, { kind: 'home' }), msg: 'Confirmed: the party is at a private home.' }), unpark, ...engineGo(engine) }}
-      after={after} moreTitle={PART_TITLE.venue}
+      after={after} moreTitle={partTitle('venue', event)}
       more={[[
         { key: 'change', label: vf.display ? 'Change the place' : 'Add the place', go: a.venue },
         // a plan for two has no space door (lib/sectionDirectory)
@@ -284,7 +288,7 @@ const wellBands = (rows) => {
   return [...live.filter((r) => keep.has(r)), { label: 'Everything else', est: rest.reduce((n, r) => n + r.est, 0), go: null, members: rest.flatMap((r) => r.members) }];
 };
 const chevron = <Glyph name="chevron" size={12} className="neu-wr-chev" />;
-function MoneyWell({ mf, rows, owed, a, foot = null }) {
+function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
   const phone = useLayout() === 'phone';   // on a phone, over budget, the way-back keys stand BESIDE the well as canvas MN11 draws them; the legend moves under
   // The well is narrow and tall with its legend beside it at every width (canvas MN7 at 390, MN-D and MN-IL wider); the legend's rows are its controls, so the picture's bands are not 10px buttons, and no name is laid over a band (owner 12/13/2026: the phone's money graph was not presented well).
   const Band = 'span';
@@ -427,7 +431,7 @@ function MoneyWell({ mf, rows, owed, a, foot = null }) {
       </div>)}
     <div className="neu-wellrows" data-money-rows>
       <button className="neu-wellrow" data-row="pay" onClick={a.pay}><i className="neu-wr-dot" aria-hidden="true" /><span className="neu-wr-t">Log a payment<small>What’s spent — a receipt, a deposit</small></span>{chevron}</button>
-      <button className={'neu-wellrow' + (owed > 0 ? ' is-owed' : '')} data-row="owed" onClick={a.vendors}><i className="neu-wr-dot" aria-hidden="true" /><span className="neu-wr-t">Owed to vendors<small>{owedSub}</small></span>{chevron}</button>
+      <button className={'neu-wellrow' + (owed > 0 ? ' is-owed' : '')} data-row="owed" onClick={a.vendors}><i className="neu-wr-dot" aria-hidden="true" /><span className="neu-wr-t">{tripWord(event, 'owedRow', 'Owed to vendors')}<small>{owedSub}</small></span>{chevron}</button>
     </div>
     {foot ? <p className="neu-wq-note" data-money-footnote>{foot}</p> : null}
   </div>);
@@ -451,7 +455,7 @@ export function NeuMoneyPlateBody({ event, spend, costRows, a }) {
           <div className="neu-vp-head"><span className="neu-vp-head-l">{headroomLabel(mf) + (spend && spend.expectedEstimated > 0 ? ' (est.)' : '')}</span>
             <b className="neu-vp-fig" data-dp-fig role="heading" aria-level={3}>{moneyText(mf, 'headroom')}</b></div>
         )}
-        <MoneyWell mf={mf} rows={costRows} owed={s.owed} a={a} />
+        <MoneyWell event={event} mf={mf} rows={costRows} owed={s.owed} a={a} />
         {s.isSet && sized ? <p className="neu-vp-fine" data-money-sized>This budget is sized for {sized} guests.</p> : null}
       </div>
     </div>
@@ -484,7 +488,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
   const well = (costRows || []).some((r) => Number(r.est) > 0);
   const lead = !q && (<>
     {s.isSet && sized && !(neu && mb && well) && <p className="fine" data-money-sized>This budget is sized for {sized} guests.</p>}
-    {neu && mb && well && <MoneyWell mf={mf} rows={costRows} owed={s.owed} a={a} foot={(sized ? 'Sized for ' + sized + ' guests. ' : '') + 'Every band is an estimate until something is booked.'} />}
+    {neu && mb && well && <MoneyWell event={event} mf={mf} rows={costRows} owed={s.owed} a={a} foot={(sized ? 'Sized for ' + sized + ' guests. ' : '') + 'Every band is an estimate until something is booked.'} />}
     {mb && bar.length > 0 && !(neu && well) && <div className="hbar partbar" data-money-bar role="img" aria-label={mb.key}>
       {bar.map(([k, n]) => <i key={k} className={k} style={{ flex: n / mb.scale }} />)}
     </div>}
@@ -531,7 +535,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
       <div className="neu-vp-col neu-vp-a">
         {hero ? <div className="neu-vp-head" data-part-hero><span className="neu-vp-head-l">{hero.label}</span><b className={'neu-vp-fig' + (hero.tone === 'warn' ? ' is-warn' : '')} role="heading" aria-level={2}>{hero.figure}</b>{hero.note ? <span className="neu-vp-head-l">{hero.note}</span> : null}</div> : null}
         {plateAct ? <button type="button" className="neu-af-cta neu-am-act" data-part-action={plateAct.kind} onClick={plateAct.go}><i className="neu-light is-now" aria-hidden="true" />{plateAct.label}</button> : null}
-        <MoneyWell mf={mf} rows={costRows} owed={s.owed} a={a} />
+        <MoneyWell event={event} mf={mf} rows={costRows} owed={s.owed} a={a} />
         {s.isSet && sized && <p className="neu-vp-fine" data-money-sized>This budget is sized for {sized} guests.</p>}
         <p className="neu-vp-fine" data-part-lead>
           {mf.expected > 0 ? <><b>{moneyText(mf, 'expected')}</b> expected{s.isSet ? <> against your <b>{moneyText(mf, 'planned')}</b> budget</> : null}. </> : null}<button className="link" data-how onClick={a.budget}>How we got this</button>
@@ -659,7 +663,7 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
   const nav = (acts, kicker) => (<>
     <div className="navbar"><button className="backbtn" data-part-back onClick={inner ? inner.go : onBack} aria-label={'Back to ' + (inner ? inner.label : backTo)}>{back}{inner ? inner.label : backTo}</button></div>
     {kicker || null}
-    <div className="ltrow"><h1 className="lt">{PART_TITLE[page]}</h1>{acts}</div>
+    <div className="ltrow"><h1 className="lt">{partTitle(page, event)}</h1>{acts}</div>
   </>);
   // From 1440 a one-column page (Food, Venue, Money, and group B's Date & time,
   // Space and Who sits where) shows its path as its own
@@ -695,7 +699,7 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
       onAnimationEnd={risen}
       // Under a card opened over it: there, but out of reach until the card closes.
       data-under={under ? '' : undefined} inert={under ? true : undefined} aria-hidden={under ? 'true' : undefined}
-      role="dialog" aria-modal={beside || under ? 'false' : 'true'} aria-label={PART_TITLE[page]} tabIndex={-1} data-neu-ax-focus
+      role="dialog" aria-modal={beside || under ? 'false' : 'true'} aria-label={partTitle(page, event)} tabIndex={-1} data-neu-ax-focus
       style={beside ? { ...(box || {}), right: 'auto', width: 'var(--parts-list-w)' } : (box || undefined)}>
       {layout === 'phone' ? body : <div className={'tablet compact'} data-layout={layout}>{body}</div>}
     </div>

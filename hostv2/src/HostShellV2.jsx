@@ -36,7 +36,9 @@ const paneTitle = (view) => (SHELL_TABS.find(([id]) => id === view) || [null, ''
 const voiceLabel = (ev, k, d) => ((rowVoice(ev, k) || {}).label) || d;
 // A plan for two stays "where you are staying", never "everyone" (owner 12/10; rule r39). Pass the event.
 const STAY_HERE = (ev) => (ev && isPairEvent(ev) ? 'Where you are staying' : 'Where everyone stays');
-const areaLabelFor = (id, ev) => (id === 'lodging' && ev && isPairEvent(ev) ? STAY_HERE(ev) : AREA_LABELS[id])
+// A trip names its plan parts by their door's voiced name (sectionDirectory VOICE): one table, not a second list of labels.
+const TRIP_AREA_DOOR = { location: 'venue', headcount: 'guests', vendors: 'vendors', food: 'food' };
+const areaLabelFor = (id, ev) => (id === 'lodging' && ev && isPairEvent(ev) ? STAY_HERE(ev) : (tripKind(ev) && voiceLabel(ev, TRIP_AREA_DOOR[id], null)) || AREA_LABELS[id])
   || (id ? String(id).charAt(0).toUpperCase() + String(id).slice(1) : 'Area');
 
 // Host Shell V2 — WIRED PROTOTYPE (separate app, real engines).
@@ -462,6 +464,7 @@ import { venueFor, setVenue, confirmVenue, formatVenueAddress, venueGeoQuery, ad
 import { venueHeadline, familyHeadline, helpHeadline, vendorsEmptyHeadline, seatingEmptyHeadline, tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
 import { guestItinerary, dayLabelFor } from '@app/lib/itinerary';
+import { noBoardNote, tripWord, tripKind } from '@app/lib/tripCopy';
 import { tripDays, celebrationNight, celebrationTitle, celebrationPlace, aroundMeals, mealsOutPayer, placeWithArticle, MEAL_PLANS, MEAL_MODES, MEAL_PAYERS, MEAL_LABEL, tripIsMultiDay, DINNER_GROUP, groupDinnerSteps } from '@app/lib/tripMeals';
 import { celebrationApplies, tripFoodMoney, aroundSummary, dinnerParts, RESTAURANT_DINNER } from '@app/lib/tripFood';
 import { spanIntel, shouldAskSpan } from '@app/lib/eventSpan';
@@ -573,7 +576,7 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
 import { neuOn, planLights, keyWord, wxShort, calendarLate, lateItems, queueLate } from './neuMode.js';
-import { planDoorGroups, planLegendLine, planLegendWords, PLAN_STATES, PLAN_NEXT_MARK, heroDoorId } from './planDoors.js';
+import { planDoorGroups, planLegendLine, planLegendFull, planLegendWords, PLAN_STATES, PLAN_NEXT_MARK, heroDoorId } from './planDoors.js';
 import NeuShellRail from './NeuShellRail.jsx';
 import { NeuDnProgress, NeuDnKicker, NeuDnKeys, NeuDnTiles } from './NeuDeskNext.jsx';
 import { calendarItems } from '@app/lib/planCalendar';
@@ -2179,7 +2182,7 @@ export default function HostShellV2() {
         {/* Labeled, with an example (cohesion G): it was named only by its placeholder. */}
         <label className="field-wrap" style={{ flex: 1, minWidth: 0 }}>
           <span className={town ? 'field-label sr-only' : 'field-label'}>{venueFor(event).needsCityForWeather ? 'Your street, city and state' : 'The place’s name or street address'}</span>
-          <input className="field ex-ph" data-venue-field style={{ maxWidth: 'none', width: '100%' }} placeholder={town ? 'Town, state' : venueFor(event).needsCityForWeather ? 'For example: 42 Elm Ct, Springfield, VA' : 'For example: Elm Court Hall, or 42 Elm Ct'}
+          <input className="field ex-ph" data-venue-field style={{ maxWidth: 'none', width: '100%' }} placeholder={town ? 'Town, state' : venueFor(event).needsCityForWeather ? 'For example: 42 Elm Ct, Springfield, VA' : tripWord(event, 'venuePlaceholder', 'For example: Elm Court Hall, or 42 Elm Ct')}
             value={venueDraft} onChange={e => { setVenueDraft(e.target.value); setVenueErr(null); setPendingCity(''); setPendingPick(p => keepPickAfterEdit(p, e.target.value)); fetchAddrSugs(e.target.value); }} autoFocus={autoFocus} />
         </label>
         {/* Not lit while there is nothing to save (Wanda audit P1-2). */}
@@ -6108,7 +6111,9 @@ export default function HostShellV2() {
   // (App.js) is untouched.
   const _vRollup = plan.vendorReadinessRollup;
   const confirmGating = !!(_vRollup && _vRollup.counts && _vRollup.counts.toConfirm === 1);
-  const isVendorConfirmAction = (a) => !!(a && a.route && a.route.vendorId && !a.route.vendorSection);
+  // Round 4 (F-R4-1): a vendor CONFLICT and a catering COUNT are vendor-routed too, but they are not record-only confirms; demoting them left "All quiet"
+  // over a critical conflict. Only the confirm, reconfirm and chase asks are the record-only kind this ruling demotes.
+  const isVendorConfirmAction = (a) => !!(a && a.route && a.route.vendorId && !a.route.vendorSection && a.askKind !== 'conflict' && a.askKind !== 'catering-count');
   // ROLL-TO-NEXT (host 2026-07-18): a hero decision the host just settled is dropped from the
   // queue so the hero advances — even when its underlying PHASE lingers (e.g. phase:food still
   // has 3 open items after the sourcing pick). Without this the host re-sees the same hero after
@@ -8496,6 +8501,8 @@ export default function HostShellV2() {
   // dest_transport (Phase 1's decision) owns it; this sheet only reads the
   // answer and routes to the real decision row.
   const [groundForm, setGroundForm] = useState(null);
+  // A sheet's title is its door's name for THIS kind of event (sectionDirectory VOICE): one table, so a trip's Where you’re going, Bookings and Meals & groceries are not retitled Venue, People you’re hiring and Food, drinks & supplies.
+  const voiced = (k, d) => (rowVoice(event, k) || {}).label || d;
   const groundSheetOpen = !!(sheet && sheet.kind === 'ground');
   useEffect(() => {
     if (!groundSheetOpen) { setGroundForm(null); return; }
@@ -14471,11 +14478,12 @@ export default function HostShellV2() {
                       {showProg && (
                         <button type="button" className="yp-prog" data-yp-prog aria-expanded={handledOpen} aria-controls="whats-counted"
                           onClick={() => setHandledOpen((o) => !o)}>
-                          {shellHandledLine()}<span className="neu-yp-hint"> · {planLegendLine()}</span>
+                          {shellHandledLine()}
                           <span className="pp-dot" aria-hidden="true"> · </span>
                           <span className="pp-wc">{handledOpen ? 'What’s counted ▴' : 'What’s counted ▾'}</span>
                         </button>
                       )}
+                      {showProg && <p className="yp-legend neu-yp-hint" data-yp-legend title={planLegendFull()}>{planLegendLine()}</p>}
                       {handledOpen && showProg && <div className="wc-slot" ref={setWcSlot} />}
                     </div>
                     {neuMode && roundTwoNoteOpen(event) && (
@@ -17315,7 +17323,7 @@ export default function HostShellV2() {
                       two engines, two answers. That is fixed — they now read the same list —
                       but agreeing is not the same as EXPLAINING.) */}
                   <p className="grounding" style={{ margin: '0 0 10px' }}>
-                    Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it.
+                    {tripWord(event, 'planParts', 'Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it.')}
                     What needs you today is at the top of the board.
                   </p>
                   {/* POP-1C consumer: the recommendation lifecycle is the one
@@ -18552,7 +18560,7 @@ export default function HostShellV2() {
                     ‹ Sections
                   </button>
                 )}
-              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'calmer' ? 'A calmer order' : sheet.kind === 'shop-run' ? 'Send a run to a helper' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? ((neuMode && NEU_SET_TITLE[sheet.section || (sheet.account || sheet.keep ? 'account' : '')]) || 'You & settings') : (peopleMode ? 'People' : 'Guest list')}</strong>
+              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? voiced('venue', 'Venue') : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : voiced('vendors', 'People you’re hiring')) : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? voiced('food', 'Food, drinks & supplies') : sheet.kind === 'bringing' ? voiced('food', 'Food, drinks & supplies') : sheet.kind === 'foodplan' ? voiced('food', 'Food, drinks & supplies') : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'calmer' ? 'A calmer order' : sheet.kind === 'shop-run' ? 'Send a run to a helper' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? ((neuMode && NEU_SET_TITLE[sheet.section || (sheet.account || sheet.keep ? 'account' : '')]) || 'You & settings') : voiced('guests', peopleMode ? 'People' : 'Guest list')}</strong>
               </div>
               {(() => {
                 // ── CLOSE EARNS ITS WEIGHT AS THE WORK LANDS (2026-09-17) ────────
@@ -19948,7 +19956,7 @@ export default function HostShellV2() {
                       </div>
                     </>
                   )}
-                  <p className="grounding" style={{ marginTop: 14 }}>This sits beside your budget, not inside it — the pool never gets totaled up, because who lands in each group is the family’s call, not the app’s.</p>
+                  <p className="grounding" style={{ marginTop: 14 }}>{tripWord(event, 'costPoolNote', null) || 'This sits beside your budget, not inside it — the pool never gets totaled up, because who lands in each group is the family’s call, not the app’s.'}</p>
                 </>
               );
             })()}
@@ -21416,7 +21424,7 @@ export default function HostShellV2() {
                   ) : (
                     // Headcount mode: the engine returns no roster and a null
                     // count — show the stay card only, never invented rows.
-                    <p className="grounding" style={{ marginTop: 14 }}>You’re planning by headcount, so there’s no name-by-name booking list here. Switch to a guest list when you want to track who’s booked a room.</p>
+                    <p className="grounding" style={{ marginTop: 14 }}>{noBoardNote(event, 'booking list', 'who’s booked a room')}</p>
                   )}
                   {/* DRAFT-ONLY (UX_07): written from the SAVED details, reviewed
                       by the host, sent from their own messages — the label says
@@ -21623,7 +21631,7 @@ export default function HostShellV2() {
                   ) : (
                     // Headcount mode: the engine returns no roster — the host
                     // info card above stands alone, never invented rows.
-                    <p className="grounding" style={{ marginTop: 14 }}>You’re planning by headcount, so there’s no name-by-name ride board here. Switch to a guest list when you want to track who needs a ride.</p>
+                    <p className="grounding" style={{ marginTop: 14 }}>{noBoardNote(event, 'ride board', 'who needs a ride')}</p>
                   )}
                   {/* DRAFT-ONLY (UX_07): written from SAVED details + the decision's
                       real answer. Sits at the foot of the sheet (Figma 430). */}
@@ -21879,7 +21887,7 @@ export default function HostShellV2() {
                   ) : (
                     // Headcount mode: the engine returns no roster — the
                     // airports card above stands alone, never invented rows.
-                    <p className="grounding" style={{ marginTop: 14 }}>You’re planning by headcount, so there’s no name-by-name arrivals board here. Switch to a guest list when you want to track who lands when.</p>
+                    <p className="grounding" style={{ marginTop: 14 }}>{noBoardNote(event, 'arrivals board', 'who lands when')}</p>
                   )}
                   {/* DRAFT-ONLY (UX_07): written from SAVED options + the event's
                       real dates. Sits at the foot of the sheet (Figma 429). */}
@@ -22992,12 +23000,12 @@ export default function HostShellV2() {
                       hero at all. The star is the honest promise of the surface,
                       not a metric, because there is no number here to state. */}
                   {neuMode ? (
-                    <p className="neu-ak-sub">Money, food, guests, weather, or what’s next — with the assumptions shown, and nothing made up.</p>
+                    <p className="neu-ak-sub">{tripWord(event, 'askBlurb', 'Money, food, guests, weather, or what’s next — with the assumptions shown, and nothing made up.')}</p>
                   ) : (
                     <SheetHero
                       eyebrow="Answered from your plan"
                       star="Ask me anything"
-                      sub="Money, food, guests, weather, or what’s next — with the assumptions shown, and nothing made up."
+                      sub={tripWord(event, 'askBlurb', 'Money, food, guests, weather, or what’s next — with the assumptions shown, and nothing made up.')}
                     />
                   )}
                   {neuMode ? (

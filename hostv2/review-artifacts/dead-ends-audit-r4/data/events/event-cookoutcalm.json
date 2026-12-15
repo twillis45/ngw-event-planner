@@ -1,0 +1,83 @@
+{
+ "id": "r3-cookoutcalm",
+ "name": "Todd’s Winter Cookout",
+ "type": "Cookout",
+ "createdAt": "2026-10-01",
+ "date": "2027-02-12",
+ "startTime": "15:00",
+ "startTimeSource": "host",
+ "venue": "Elm Court Hall",
+ "venueAddress": "42 Elm Ct, Springfield, VA 22150",
+ "venueConfirmed": true,
+ "guestMode": "list",
+ "guestEstimate": 8,
+ "guestCountSource": "host",
+ "guests": [
+  {
+   "id": "g0",
+   "name": "Guest Number0",
+   "rsvp": "Pending",
+   "email": "g0@example.com"
+  },
+  {
+   "id": "g1",
+   "name": "Guest Number1",
+   "rsvp": "Pending",
+   "email": "g1@example.com"
+  },
+  {
+   "id": "g2",
+   "name": "Guest Number2",
+   "rsvp": "Pending",
+   "email": "g2@example.com"
+  },
+  {
+   "id": "g3",
+   "name": "Guest Number3",
+   "rsvp": "Pending",
+   "email": "g3@example.com"
+  },
+  {
+   "id": "g4",
+   "name": "Guest Number4",
+   "rsvp": "Pending",
+   "email": "g4@example.com"
+  },
+  {
+   "id": "g5",
+   "name": "Guest Number5",
+   "rsvp": "Pending",
+   "email": "g5@example.com"
+  },
+  {
+   "id": "g6",
+   "name": "Guest Number6",
+   "rsvp": "Pending",
+   "email": "g6@example.com"
+  },
+  {
+   "id": "g7",
+   "name": "Guest Number7",
+   "rsvp": "Pending",
+   "email": "g7@example.com"
+  }
+ ],
+ "vendors": [],
+ "budget": [],
+ "timeline": [],
+ "totalBudget": 1200,
+ "dietaryNoted": true,
+ "rainPlan": "Move it indoors",
+ "must_have_moment": "The toast",
+ "foodChoices": {
+  "fire_type": "Charcoal grill",
+  "grill_master": "Host grills",
+  "cooking_model": "Host cooks everything",
+  "drinks": "Red drink + soda + water (family-friendly)",
+  "music": "Curated playlist + good speaker",
+  "game_day": "No — cookout only",
+  "shade_seating": "Existing patio/yard shade"
+ },
+ "invitesSent": true,
+ "__clock": "2026-12-14T10:00:00"
+}

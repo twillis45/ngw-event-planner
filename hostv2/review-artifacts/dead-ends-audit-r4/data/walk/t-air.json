@@ -1,0 +1,88 @@
+{
+ "id": "t-air",
+ "steps": [
+  {
+   "label": "start",
+   "layerKind": "screen",
+   "title": "",
+   "pane": "",
+   "place": "next",
+   "heads": [
+    "Calendar",
+    "How much do you want to spend?",
+    "Set your budget"
+   ],
+   "n": 32,
+   "controls": [
+    "Couples Trip Thu, Jun 10 , your plans",
+    "Search",
+    "Next step",
+    "Your plan",
+    "The Day",
+    "After",
+    "Your plan · 0 of 11 sections done",
+    "Date & time , Open",
+    "Where you’re going , Open",
+    "Who’s going , Open",
+    "Meals & groceries , Open",
+    "Your money , Needs you",
+    "Bookings , Open",
+    "Your days",
+    "Your checklist , Open",
+    "Calendar",
+    "Calls to make , Open",
+    "What could go wrong , Open",
+    "Messages",
+    "Travel & where you are staying , Open",
+    "Getting here",
+    "Getting around",
+    "Who pays for what",
+    "Make it yours , Open",
+    "Share with family",
+    "Co-hosts",
+    "Ask No Guesswork",
+    "Feeling stuck?",
+    "You & settings",
+    "Feeling stuck?",
+    "Settings",
+    "Skip intro"
+   ]
+  },
+  {
+   "label": "click Getting here",
+   "layerKind": "sheet",
+   "title": "Getting here",
+   "pane": "",
+   "place": "",
+   "heads": [
+    "Calendar",
+    "How much do you want to spend?",
+    "Set your budget",
+    "Getting here",
+    "Not yet"
+   ],
+   "n": 11,
+   "controls": [
+    "Done",
+    "Airport or city you fly from",
+    "Paste a flight link or results",
+    "Read this link [off]",
+    "Airport name 1",
+    "Airport code 1",
+    "The honest tradeoff of airport 1",
+    "+ Add another airport",
+    "Save the airport options",
+    "Dana Lane — no flight info yet. Tap to enter flights.",
+    "Sam Lane — no flight info yet. Tap to enter flights."
+   ]
+  }
+ ],
+ "errors": [
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216."
+ ],
+ "claimed": []
+}

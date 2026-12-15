@@ -273,7 +273,7 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) {
     const hasNext = (await page.locator(RAIL_BTN + ' [data-yp-nx]').count()) > 0;
     const legend = await page.evaluate(() => [...document.querySelectorAll('[data-plan-legend] [data-plan-legend-state]')].map((l) => ({ state: l.getAttribute('data-plan-legend-state'), text: l.textContent.trim(), dot: getComputedStyle(l.querySelector('.srail-lgdot')).backgroundColor })));
     expect(legend.map((l) => l.state), 'one entry per light in use, in the legend\'s order').toEqual(['next', 'now', 'open', 'done'].filter((s) => s === 'next' ? hasNext : inUse.includes(s)));
-    const WORDS = { next: 'Next, what the plan does next', now: 'Needs you', open: 'Open, still to do', done: 'Done, pressed in' };
+    const WORDS = { next: 'Next, what the plan does next', now: 'Needs you', open: 'Open, still to do', done: 'Done' };
     for (const l of legend) {
       if (l.state === 'next') { expect(l.text).toBe(WORDS.next); continue; }
       expect(l.text, l.state + ': the legend says it in the subtitle\'s words').toBe(WORDS[l.state]);
@@ -290,7 +290,7 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) {
     // the page's subtitle says the same words in the same order
     await page.locator('[data-shell-place="plan"]').click();
     await page.waitForTimeout(500);
-    expect(await page.locator('[data-yp-prog]').textContent()).toContain('blue bar = the one you’re looking at · blue line under it = Next, what the plan does next · amber = needs you · grey = open, still to do · green = done, pressed in');
+    expect(await page.locator('[data-yp-legend]').textContent()).toBe('blue bar = this one · blue line = Next · amber = needs you · grey = open · green = done');
     await page.locator('[data-shell-place="next"]').click();
     await page.waitForTimeout(500);
     // fits: Search and the foot stay in view, and nothing in the rail is clipped without a way to scroll to it

@@ -1,0 +1,24 @@
+{
+  "_why": "The ONE list the trip copy-leak spec reads (owner 12/15/2026: 'make sure copy is correct for each workflow, looking for leakage'). A term here is a party word that must not show on a trip's screens; `kinds` says which trips (pair = Couples Trip, group = Group Trip, any = both). To ban a new leak add a row; to fix one, add the trip's word to src/lib/tripCopy.js and read it at the source. `required` are words a trip's Your plan must say where a party word would be wrong.",
+  "kinds": { "pair": ["Couples Trip"], "group": ["Group Trip"] },
+  "banned": [
+    { "id": "rsvp", "re": "\\bRSVP\\b", "kinds": ["pair", "group"], "why": "a trip asks who is going, not for an RSVP" },
+    { "id": "caterer", "re": "\\bcaterer", "kinds": ["pair", "group"], "why": "a trip books tables and tours" },
+    { "id": "guest-list", "re": "\\bguest list\\b", "kinds": ["pair", "group"], "why": "travelers, not a guest list" },
+    { "id": "guests-pair", "re": "\\bguests?\\b", "kinds": ["pair"], "why": "a trip for two has travelers, no guests" },
+    { "id": "invite-pair", "re": "\\binvit(?:e|es|ed|ation|ations)\\b(?! others)", "kinds": ["pair"], "why": "a trip for two invites no one" },
+    { "id": "replies-pair", "re": "\\breplies\\b|\\breply-by\\b|\\bNo reply\\b", "kinds": ["pair"], "why": "a trip for two counts no replies" },
+    { "id": "seating", "re": "\\bseating\\b|Who sits where|Space, seats", "kinds": ["pair", "group"], "why": "a trip has no floor plan" },
+    { "id": "hiring", "re": "People you.re hiring|Who you need|Owed to vendors|Send every vendor|Reconfirm your vendors|Confirmed for the day", "kinds": ["pair", "group"], "why": "a trip books, it does not hire" },
+    { "id": "venue-title", "re": "(?:^|\\n)Venue(?:\\n|$)", "kinds": ["pair", "group"], "why": "the page is Where you’re going" },
+    { "id": "food-title", "re": "Food, drinks & supplies", "kinds": ["pair", "group"], "why": "the page is Meals & groceries" },
+    { "id": "party", "re": "\\bparty\\b", "kinds": ["pair", "group"], "why": "a trip is not a party" },
+    { "id": "placeholder-venue", "re": "Elm Court Hall", "kinds": ["pair", "group"], "why": "a party venue used as the example" },
+    { "id": "party-things", "re": "\\bDJ\\b|\\bcake\\b|\\bcrab|\\bbartender", "kinds": ["pair", "group"], "why": "party and cookout words" },
+    { "id": "host-of-party", "re": "Open the guests|guests’ questions|who’s been hired|family’s call", "kinds": ["pair", "group"], "why": "host-of-a-party phrasing" },
+    { "id": "arrive-ask", "re": "What time do guests arrive", "kinds": ["pair", "group"], "why": "travelers arrive" }
+  ],
+  "required": [
+    { "kinds": ["pair", "group"], "screen": "02-your-plan", "terms": ["Where you’re going", "Who’s going", "Bookings", "Meals & groceries"] }
+  ]
+}

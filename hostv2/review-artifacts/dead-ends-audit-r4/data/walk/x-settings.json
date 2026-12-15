@@ -1,0 +1,478 @@
+{
+ "id": "x-settings",
+ "steps": [
+  {
+   "label": "start",
+   "layerKind": "screen",
+   "title": "",
+   "pane": "",
+   "place": "next",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked."
+   ],
+   "n": 30,
+   "controls": [
+    "Wedding Sat, Oct 9 , your plans",
+    "Search",
+    "Next step",
+    "Your plan",
+    "The Day",
+    "After",
+    "Your plan · 0 of 12 sections done",
+    "Date & time , Open",
+    "Venue , Open",
+    "Guests & invite , Open",
+    "Food, drinks & supplies , Open",
+    "Your money , Open",
+    "People you’re hiring , Open",
+    "Space, seats & helpers , Open",
+    "Who sits where , Open",
+    "Your checklist , Open",
+    "Calendar",
+    "Calls to make , Open",
+    "What could go wrong , Open",
+    "Messages",
+    "Split the costs",
+    "Make it yours , Open",
+    "Share with family",
+    "Co-hosts",
+    "Ask No Guesswork",
+    "Feeling stuck?",
+    "You & settings",
+    "Feeling stuck?",
+    "Settings",
+    "Skip intro"
+   ]
+  },
+  {
+   "label": "sel [data-settings-key]",
+   "layerKind": "sheet",
+   "title": "You & settings",
+   "pane": "",
+   "place": "",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked.",
+    "You & settings"
+   ],
+   "n": 10,
+   "controls": [
+    "Done",
+    "Your account Saved on this device",
+    "How you plan Two quick questions",
+    "Your area Prices and weather",
+    "Alerts Device and calendar",
+    "Look & sound Dark · sound on",
+    "Your data Copies and restore",
+    "Help Email us",
+    "Help improve the app On",
+    "Version dev · What’s new"
+   ]
+  },
+  {
+   "label": "click Your account Saved on this device",
+   "layerKind": "sheet",
+   "title": "Your account",
+   "pane": "",
+   "place": "",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked.",
+    "Your account"
+   ],
+   "n": 4,
+   "controls": [
+    "Done",
+    "‹ You & settings",
+    "For example: Rosa Delgado",
+    "The One-Event Pass$39 · one event, no subscription"
+   ]
+  },
+  {
+   "label": "click ‹ You & settings",
+   "layerKind": "sheet",
+   "title": "You & settings",
+   "pane": "",
+   "place": "",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked.",
+    "You & settings"
+   ],
+   "n": 10,
+   "controls": [
+    "Done",
+    "Your account Saved on this device",
+    "How you plan Two quick questions",
+    "Your area Prices and weather",
+    "Alerts Device and calendar",
+    "Look & sound Dark · sound on",
+    "Your data Copies and restore",
+    "Help Email us",
+    "Help improve the app On",
+    "Version dev · What’s new"
+   ]
+  },
+  {
+   "label": "click How you plan Two quick questions",
+   "layerKind": "sheet",
+   "title": "How you plan",
+   "pane": "",
+   "place": "",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked.",
+    "How you plan"
+   ],
+   "n": 6,
+   "controls": [
+    "Done",
+    "‹ You & settings",
+    "This is my first time hosting something like this",
+    "I have done this before",
+    "I am planning this on my own",
+    "I have people helping me"
+   ]
+  },
+  {
+   "label": "click ‹ You & settings",
+   "layerKind": "sheet",
+   "title": "You & settings",
+   "pane": "",
+   "place": "",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked.",
+    "You & settings"
+   ],
+   "n": 10,
+   "controls": [
+    "Done",
+    "Your account Saved on this device",
+    "How you plan Two quick questions",
+    "Your area Prices and weather",
+    "Alerts Device and calendar",
+    "Look & sound Dark · sound on",
+    "Your data Copies and restore",
+    "Help Email us",
+    "Help improve the app On",
+    "Version dev · What’s new"
+   ]
+  },
+  {
+   "label": "click Your area Prices and weather",
+   "layerKind": "sheet",
+   "title": "Your area",
+   "pane": "",
+   "place": "",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked.",
+    "Your area"
+   ],
+   "n": 3,
+   "controls": [
+    "Done",
+    "‹ You & settings",
+    "For example: Springfield, VA"
+   ]
+  },
+  {
+   "label": "click ‹ You & settings",
+   "layerKind": "sheet",
+   "title": "You & settings",
+   "pane": "",
+   "place": "",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked.",
+    "You & settings"
+   ],
+   "n": 10,
+   "controls": [
+    "Done",
+    "Your account Saved on this device",
+    "How you plan Two quick questions",
+    "Your area Prices and weather",
+    "Alerts Device and calendar",
+    "Look & sound Dark · sound on",
+    "Your data Copies and restore",
+    "Help Email us",
+    "Help improve the app On",
+    "Version dev · What’s new"
+   ]
+  },
+  {
+   "label": "click Alerts Device and calendar",
+   "layerKind": "sheet",
+   "title": "Alerts",
+   "pane": "",
+   "place": "",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked.",
+    "Alerts"
+   ],
+   "n": 3,
+   "controls": [
+    "Done",
+    "‹ You & settings",
+    "Reminders in your calendar The day’s timed moments, as alerts in your calendar app"
+   ]
+  },
+  {
+   "label": "click ‹ You & settings",
+   "layerKind": "sheet",
+   "title": "You & settings",
+   "pane": "",
+   "place": "",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked.",
+    "You & settings"
+   ],
+   "n": 10,
+   "controls": [
+    "Done",
+    "Your account Saved on this device",
+    "How you plan Two quick questions",
+    "Your area Prices and weather",
+    "Alerts Device and calendar",
+    "Look & sound Dark · sound on",
+    "Your data Copies and restore",
+    "Help Email us",
+    "Help improve the app On",
+    "Version dev · What’s new"
+   ]
+  },
+  {
+   "label": "click Look & sound Dark · sound on",
+   "layerKind": "sheet",
+   "title": "Look & sound",
+   "pane": "",
+   "place": "",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked.",
+    "Look & sound"
+   ],
+   "n": 6,
+   "controls": [
+    "Done",
+    "‹ You & settings",
+    "On",
+    "On",
+    "On",
+    "Off"
+   ]
+  },
+  {
+   "label": "click ‹ You & settings",
+   "layerKind": "sheet",
+   "title": "You & settings",
+   "pane": "",
+   "place": "",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked.",
+    "You & settings"
+   ],
+   "n": 10,
+   "controls": [
+    "Done",
+    "Your account Saved on this device",
+    "How you plan Two quick questions",
+    "Your area Prices and weather",
+    "Alerts Device and calendar",
+    "Look & sound Dark · sound on",
+    "Your data Copies and restore",
+    "Help Email us",
+    "Help improve the app On",
+    "Version dev · What’s new"
+   ]
+  },
+  {
+   "label": "click Your data Copies and restore",
+   "layerKind": "sheet",
+   "title": "Your data",
+   "pane": "",
+   "place": "",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked.",
+    "Your data"
+   ],
+   "n": 5,
+   "controls": [
+    "Done",
+    "‹ You & settings",
+    "Download a copy",
+    "Restore from a file",
+    "Put this back"
+   ]
+  },
+  {
+   "label": "click ‹ You & settings",
+   "layerKind": "sheet",
+   "title": "You & settings",
+   "pane": "",
+   "place": "",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked.",
+    "You & settings"
+   ],
+   "n": 10,
+   "controls": [
+    "Done",
+    "Your account Saved on this device",
+    "How you plan Two quick questions",
+    "Your area Prices and weather",
+    "Alerts Device and calendar",
+    "Look & sound Dark · sound on",
+    "Your data Copies and restore",
+    "Help Email us",
+    "Help improve the app On",
+    "Version dev · What’s new"
+   ]
+  },
+  {
+   "label": "click Help Email us",
+   "layerKind": "sheet",
+   "title": "Help",
+   "pane": "",
+   "place": "",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked.",
+    "Help"
+   ],
+   "n": 5,
+   "controls": [
+    "Done",
+    "‹ You & settings",
+    "Feeling stuck? Where you stand, and the next move",
+    "Ask No Guesswork A question, answered from your plan",
+    "Email events@noguessworksystems.com"
+   ]
+  },
+  {
+   "label": "click ‹ You & settings",
+   "layerKind": "sheet",
+   "title": "You & settings",
+   "pane": "",
+   "place": "",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked.",
+    "You & settings"
+   ],
+   "n": 10,
+   "controls": [
+    "Done",
+    "Your account Saved on this device",
+    "How you plan Two quick questions",
+    "Your area Prices and weather",
+    "Alerts Device and calendar",
+    "Look & sound Dark · sound on",
+    "Your data Copies and restore",
+    "Help Email us",
+    "Help improve the app On",
+    "Version dev · What’s new"
+   ]
+  },
+  {
+   "label": "click Help improve the app On",
+   "layerKind": "sheet",
+   "title": "Help improve the app",
+   "pane": "",
+   "place": "",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked.",
+    "Help improve the app"
+   ],
+   "n": 3,
+   "controls": [
+    "Done",
+    "‹ You & settings",
+    "On"
+   ]
+  },
+  {
+   "label": "click ‹ You & settings",
+   "layerKind": "sheet",
+   "title": "You & settings",
+   "pane": "",
+   "place": "",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked.",
+    "You & settings"
+   ],
+   "n": 10,
+   "controls": [
+    "Done",
+    "Your account Saved on this device",
+    "How you plan Two quick questions",
+    "Your area Prices and weather",
+    "Alerts Device and calendar",
+    "Look & sound Dark · sound on",
+    "Your data Copies and restore",
+    "Help Email us",
+    "Help improve the app On",
+    "Version dev · What’s new"
+   ]
+  },
+  {
+   "label": "click Version dev · What’s new",
+   "layerKind": "sheet",
+   "title": "You & settings",
+   "pane": "",
+   "place": "",
+   "heads": [
+    "Calendar",
+    "6 key vendors are still not booked.",
+    "You & settings",
+    "Brunch is its own occasion",
+    "Read a receipt from a photo, and keep it",
+    "Call, text, email, website and directions look the same everywhere",
+    "Adding a guest’s email and phone together works, and tapping a name op",
+    "An address never breaks mid-phrase",
+    "Your invite email carries your invite’s look",
+    "An invite link opened on your own phone is the guest’s invite",
+    "The calendar shows done and late with a mark, not only a color",
+    "A long answer stays inside its row",
+    "The budget question is sized for who is coming",
+    "Colors in the light theme are easier to read"
+   ],
+   "n": 10,
+   "controls": [
+    "Done",
+    "Your account Saved on this device",
+    "How you plan Two quick questions",
+    "Your area Prices and weather",
+    "Alerts Device and calendar",
+    "Look & sound Dark · sound on",
+    "Your data Copies and restore",
+    "Help Email us",
+    "Help improve the app On",
+    "Version dev · What’s new"
+   ]
+  }
+ ],
+ "errors": [
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216."
+ ],
+ "claimed": [
+  "settings:account",
+  "settings:plan",
+  "settings:area",
+  "settings:alerts",
+  "settings:look",
+  "settings:data",
+  "settings:help",
+  "settings:improve"
+ ]
+}

@@ -1,0 +1,784 @@
+{
+ "summary": {
+  "inventoried": 110,
+  "reachedByCrawl": 58,
+  "reachedByRecipe": 8,
+  "recipeNotRun": 36,
+  "reasonedB": 3,
+  "reasonedC": 5,
+  "unaccounted": 0,
+  "accountedFor": 110
+ },
+ "rows": [
+  {
+   "id": "tab:next",
+   "title": "Next step",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-done-d1440-default-dark-x.json"
+  },
+  {
+   "id": "tab:plan",
+   "title": "Your plan",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-default-dark-in.json"
+  },
+  {
+   "id": "tab:day",
+   "title": "The Day",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-p390-default-dark-out.json"
+  },
+  {
+   "id": "tab:after",
+   "title": "After",
+   "status": "reached",
+   "by": "crawl",
+   "via": "round-2 coverage.json"
+  },
+  {
+   "id": "sheet:pass",
+   "title": "The One-Event Pass",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-default-dark-in.json"
+  },
+  {
+   "id": "sheet:space",
+   "title": "Space, seats & helpers",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-birthday-mid-d1440-neu-dark-x.json"
+  },
+  {
+   "id": "sheet:meaning",
+   "title": "Make it yours",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-default-dark-in.json"
+  },
+  {
+   "id": "sheet:vendors",
+   "title": "People you’re hiring",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-birthday-mid-d1440-neu-dark-x.json"
+  },
+  {
+   "id": "sheet:risks",
+   "title": "What could go wrong",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-birthday-mid-d1440-neu-dark-x.json"
+  },
+  {
+   "id": "sheet:tasks",
+   "title": "Your checklist",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-done-d1440-default-dark-x.json"
+  },
+  {
+   "id": "sheet:food",
+   "title": "Food, drinks & supplies",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-birthday-mid-d1440-neu-dark-x.json"
+  },
+  {
+   "id": "sheet:foodplan",
+   "title": "Food, drinks & supplies",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-birthday-mid-d1440-neu-dark-x.json"
+  },
+  {
+   "id": "sheet:bringing",
+   "title": "Food, drinks & supplies",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-birthday-mid-d1440-neu-dark-x.json"
+  },
+  {
+   "id": "sheet:seating",
+   "title": "Who sits where",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-default-dark-out.json"
+  },
+  {
+   "id": "sheet:lodging",
+   "title": "Travel & where you are staying",
+   "status": "reached",
+   "by": "crawl",
+   "via": "round-2 coverage.json"
+  },
+  {
+   "id": "sheet:costshare",
+   "title": "Who pays for what",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-default-dark-in.json"
+  },
+  {
+   "id": "sheet:ground",
+   "title": "Getting around",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-default-dark-in.json"
+  },
+  {
+   "id": "sheet:air",
+   "title": "Getting here",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-default-dark-in.json"
+  },
+  {
+   "id": "sheet:settings",
+   "title": "You & settings",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-default-dark-in.json"
+  },
+  {
+   "id": "sheet:messages",
+   "title": "Messages",
+   "status": "reached",
+   "by": "crawl",
+   "via": "round-2 coverage.json"
+  },
+  {
+   "id": "sheet:nav",
+   "title": "Menu",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "Menu button (aria-label \"Menu\") on The Day and After headers; walk d-menu opened the day page, press Menu. Recipe from code, not run."
+  },
+  {
+   "id": "sheet:shop-share",
+   "title": "Share the list",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-birthday-mid-d1440-neu-dark-x.json"
+  },
+  {
+   "id": "sheet:shop-prices",
+   "title": "Prices",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-birthday-mid-d1440-neu-dark-x.json"
+  },
+  {
+   "id": "sheet:invite-check",
+   "title": "Before your invite goes out",
+   "status": "reasoned",
+   "tag": "b",
+   "reason": "Opens only when invite gaps exist AND the guests-kit door is off (inviteDoorFor); not shown reachable on the shipped flags. Owner: keep or retire. Not proven unreachable."
+  },
+  {
+   "id": "sheet:invite-design",
+   "title": "Invite page",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "Guests kit, Your invite, Design row (setSheet invite-design); walk g-design drives it from the seated-all seed. Recipe from code, not run to a reading."
+  },
+  {
+   "id": "sheet:invite-sent",
+   "title": "What went out",
+   "status": "reasoned",
+   "tag": "b",
+   "reason": "Opens after an invite has been sent (\"What went out\"); sending is never pressed in this audit (safety rule). Owner/real send needed."
+  },
+  {
+   "id": "sheet:date",
+   "title": "Date & time",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-default-dark-in.json"
+  },
+  {
+   "id": "sheet:venue",
+   "title": "Venue",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-birthday-mid-d1440-neu-dark-x.json"
+  },
+  {
+   "id": "sheet:sections",
+   "title": "All sections",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "Plan page, \"All sections\" / the Menu sections row; walk n-menu at 390. Recipe from code, not run to a reading."
+  },
+  {
+   "id": "sheet:help",
+   "title": "Feeling stuck?",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-default-dark-in.json"
+  },
+  {
+   "id": "sheet:ask",
+   "title": "Ask No Guesswork",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-default-dark-in.json"
+  },
+  {
+   "id": "sheet:budget",
+   "title": "Your money",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-default-dark-in.json"
+  },
+  {
+   "id": "sheet:draft",
+   "title": "Written for you",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "\"Written for you\" opens from a drafted message row (NeuDayDrafts); seed with a late guest or vendor message. Recipe from code, not run."
+  },
+  {
+   "id": "sheet:decisions",
+   "title": "Calls to make",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-neu-dark-x.json"
+  },
+  {
+   "id": "sheet:celebration",
+   "title": "The dinner",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "data-layer=\"celebration\" after a finished milestone (data-days-dinner on The Day). Recipe from code, not run."
+  },
+  {
+   "id": "sheet:days",
+   "title": "Your days",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-default-dark-in.json"
+  },
+  {
+   "id": "sheet:split",
+   "title": "Split the costs",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-default-dark-out.json"
+  },
+  {
+   "id": "sheet:family",
+   "title": "Share with family",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-default-dark-in.json"
+  },
+  {
+   "id": "sheet:calendar",
+   "title": "Calendar",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-birthday-mid-d1440-neu-dark-x.json"
+  },
+  {
+   "id": "sheet:remind",
+   "title": "Reminders in your calendar",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "data-open-remind on The Day (DayPage ~235). Recipe from code, not run."
+  },
+  {
+   "id": "sheet:cohosts",
+   "title": "Co-hosts",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-default-dark-in.json"
+  },
+  {
+   "id": "sheet:rain",
+   "title": "If it rains",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-elopement-mid-d1440-neu-dark-x.json"
+  },
+  {
+   "id": "sheet:calmer",
+   "title": "A calmer order",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "data-calmer-open on the shopping/day order card. Recipe from code, not run."
+  },
+  {
+   "id": "sheet:shop-run",
+   "title": "Send a run to a helper",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "Shopping list, \"Send a run to a helper\" (the send itself is never pressed). Recipe from code, not run."
+  },
+  {
+   "id": "sheet:crabs",
+   "title": "The crab order",
+   "status": "reached",
+   "by": "crawl",
+   "via": "round-2 coverage.json"
+  },
+  {
+   "id": "sheet:events",
+   "title": "Your plans",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-birthday-mid-d1440-neu-dark-x.json"
+  },
+  {
+   "id": "sheet:qr",
+   "title": "Scan to RSVP",
+   "status": "reasoned",
+   "tag": "c",
+   "reason": "Scan to RSVP shows a QR for a real phone camera to scan; the sheet opens locally but its job (a scan) needs a real device."
+  },
+  {
+   "id": "sheet:sweep",
+   "title": "Confirm every booking",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "Vendors part, \"Confirm every booking\" row when 2+ vendors are unconfirmed; seed r4-vendor-confirm with 2 vendors. Recipe from code, not run."
+  },
+  {
+   "id": "sheet:thanks",
+   "title": "The thank-you run",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "data-thanks-open on After (a-thanks walk). Recipe from code, not run to a reading."
+  },
+  {
+   "id": "sheet:guests(default)",
+   "title": "Guest list / People",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "Default (non-neu) look, Guests & invite door; walk w-guests opened the guests screen in neu. Default look recipe from code, not run."
+  },
+  {
+   "id": "settings:account",
+   "title": "Your account",
+   "status": "reached",
+   "by": "recipe",
+   "via": "wedding:mid d1440 neu"
+  },
+  {
+   "id": "settings:plan",
+   "title": "How you plan",
+   "status": "reached",
+   "by": "recipe",
+   "via": "wedding:mid d1440 neu"
+  },
+  {
+   "id": "settings:area",
+   "title": "Your area",
+   "status": "reached",
+   "by": "recipe",
+   "via": "wedding:mid d1440 neu"
+  },
+  {
+   "id": "settings:alerts",
+   "title": "Alerts",
+   "status": "reached",
+   "by": "recipe",
+   "via": "wedding:mid d1440 neu"
+  },
+  {
+   "id": "settings:look",
+   "title": "Look & sound",
+   "status": "reached",
+   "by": "recipe",
+   "via": "wedding:mid d1440 neu"
+  },
+  {
+   "id": "settings:data",
+   "title": "Your data",
+   "status": "reached",
+   "by": "recipe",
+   "via": "wedding:mid d1440 neu"
+  },
+  {
+   "id": "settings:help",
+   "title": "Help",
+   "status": "reached",
+   "by": "recipe",
+   "via": "wedding:mid d1440 neu"
+  },
+  {
+   "id": "settings:improve",
+   "title": "Help improve the app",
+   "status": "reached",
+   "by": "recipe",
+   "via": "wedding:mid d1440 neu"
+  },
+  {
+   "id": "part:food",
+   "title": "Food, drinks & supplies",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-birthday-mid-d1440-neu-dark-x.json"
+  },
+  {
+   "id": "part:venue",
+   "title": "Venue",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-birthday-mid-d1440-neu-dark-x.json"
+  },
+  {
+   "id": "part:money",
+   "title": "Your money",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-default-dark-in.json"
+  },
+  {
+   "id": "part:vendors",
+   "title": "People you’re hiring",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-birthday-mid-d1440-neu-dark-x.json"
+  },
+  {
+   "id": "part:calls",
+   "title": "Calls to make",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-neu-dark-x.json"
+  },
+  {
+   "id": "part:checklist",
+   "title": "Your checklist",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-done-d1440-default-dark-x.json"
+  },
+  {
+   "id": "part:date",
+   "title": "Date & time",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-default-dark-in.json"
+  },
+  {
+   "id": "part:space",
+   "title": "Space, seats & helpers",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-birthday-mid-d1440-neu-dark-x.json"
+  },
+  {
+   "id": "part:seating",
+   "title": "Who sits where",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-default-dark-out.json"
+  },
+  {
+   "id": "part:risks",
+   "title": "What could go wrong",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-birthday-mid-d1440-neu-dark-x.json"
+  },
+  {
+   "id": "part:meaning",
+   "title": "Make it yours",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-default-dark-in.json"
+  },
+  {
+   "id": "guests-kit:guests",
+   "title": "Guests",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-birthday-mid-d1440-neu-dark-x.json"
+  },
+  {
+   "id": "guests-kit:invite",
+   "title": "Your invite",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "Guests & invite door, Your invite row (walk g-invite). Recipe from code, not run to a reading."
+  },
+  {
+   "id": "guests-kit:invite-design",
+   "title": "Design your invite",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "Guests kit, Your invite, Design (walk g-design). Recipe from code, not run to a reading."
+  },
+  {
+   "id": "guests-kit:invite-message",
+   "title": "Message",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "Guests kit, Your invite, Message row. Recipe from code, not run."
+  },
+  {
+   "id": "guests-kit:invite-rules",
+   "title": "Rules",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "Guests kit, Your invite, Rules row. Recipe from code, not run."
+  },
+  {
+   "id": "guests-kit:updates",
+   "title": "Updates and questions",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-default-dark-in.json"
+  },
+  {
+   "id": "overlay:search",
+   "title": "Search",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-default-dark-in.json"
+  },
+  {
+   "id": "overlay:calm-entry",
+   "title": "Calm entry (neu)",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "First open of a calm plan in the neu look with sessionStorage ngw-neu-calm-seen unset (the matrix sets it to skip this). Recipe from code, not run."
+  },
+  {
+   "id": "overlay:calm-top",
+   "title": "Quiet until ... / See what’s below",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "Calm hero \"Quiet until ... / See what is below\" (seed r4-vendor-confirm at +60 reaches the calm hero in the matrix: the hero text was read, defs not measured on the overlay). Recipe: that seed."
+  },
+  {
+   "id": "overlay:oaat",
+   "title": "One at a time (shopping)",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "NeuOneAtATime (data-neu-oaat) on the shopping list at <= 7 days. Recipe from code, not run."
+  },
+  {
+   "id": "overlay:round-two",
+   "title": "Round two",
+   "status": "reasoned",
+   "tag": "b",
+   "reason": "\"Round two\" appears nowhere in the source (grep); the inventory entry looks phantom. Owner: confirm it is retired."
+  },
+  {
+   "id": "overlay:day-board",
+   "title": "The day, stood up",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "The Day in the neu look at 1440 (NeuVpDay); walk w-day opened the Day page. Recipe from code, not run to a reading."
+  },
+  {
+   "id": "overlay:day-more",
+   "title": "More for today",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "The Day, \"More\" (data-neu-more-remind). Recipe from code, not run."
+  },
+  {
+   "id": "overlay:vendor-card",
+   "title": "Vendor card (neu)",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "Vendors part row opens the neu vendor card (neu-vc-sheet). Recipe from code, not run."
+  },
+  {
+   "id": "overlay:vendor-more",
+   "title": "More for <vendor> (menu)",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "Vendor card, More menu. Recipe from code, not run."
+  },
+  {
+   "id": "overlay:receipt",
+   "title": "Receipt sheet",
+   "status": "reasoned",
+   "tag": "c",
+   "reason": "Receipt sheet captures a photo of a paper receipt; opens locally from Your money but its job needs a real camera."
+  },
+  {
+   "id": "overlay:item-sheet",
+   "title": "Shopping item sheet",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "Shopping list row opens NeuItemSheet. Recipe from code, not run."
+  },
+  {
+   "id": "overlay:photo-viewer",
+   "title": "Photo viewer",
+   "status": "reasoned",
+   "tag": "c",
+   "reason": "Needs an uploaded plan photo (a real file from a real device); the swipe path is covered by the gesture inventory (Previous/Next buttons exist)."
+  },
+  {
+   "id": "overlay:invite-full",
+   "title": "Invite design, full (neu)",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "NeuInviteDesign full view: Guests kit, Your invite, Design, open the card. Recipe from code, not run."
+  },
+  {
+   "id": "overlay:flights-filters",
+   "title": "Flight filters",
+   "status": "reasoned",
+   "tag": "c",
+   "reason": "Flights need a licensed fare lookup (Duffel) with the owner account and token; no real accounts or tokens in this audit."
+  },
+  {
+   "id": "overlay:plans-switcher",
+   "title": "Your plans (switcher)",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-birthday-mid-d1440-neu-dark-x.json"
+  },
+  {
+   "id": "overlay:whats-new",
+   "title": "What’s new",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "Settings, Version row, \"What is new\" (x-settings walk step \"Version\"). Recipe written, walk run, reading not matched to the title."
+  },
+  {
+   "id": "overlay:calendar-reminders",
+   "title": "Reminders in your calendar",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "Same sheet as sheet:remind from the calendar rail. Recipe from code, not run."
+  },
+  {
+   "id": "overlay:shell-menu",
+   "title": "Shell menu (drawer)",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "Shell menu drawer on the desktop sidebar / the header Menu at 1440. Recipe from code, not run."
+  },
+  {
+   "id": "overlay:all-sections",
+   "title": "All sections (index)",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "All sections index (AllSectionsSheet) via Menu, \"All sections\" (n-menu walk). Recipe from code, not run to a reading."
+  },
+  {
+   "id": "page:create",
+   "title": "Create (what are we planning?)",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "\"New plan\" in the plans sheet (c-create walk) or a bare start. Recipe written, walk run, reading not matched to the title."
+  },
+  {
+   "id": "page:trip-flights",
+   "title": "Flights page",
+   "status": "reasoned",
+   "tag": "c",
+   "reason": "Flights page needs the licensed fare lookup (account and token); no real accounts or tokens in this audit."
+  },
+  {
+   "id": "page:trip-bookings",
+   "title": "Bookings",
+   "status": "reached",
+   "by": "crawl",
+   "via": "round-2 coverage.json"
+  },
+  {
+   "id": "page:lodging-cockpit",
+   "title": "Go find some places (lodging cockpit)",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-default-dark-in.json"
+  },
+  {
+   "id": "page:neu-wrapped",
+   "title": "Wrapped (after)",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "After a finished event (pastwedding seed), the Wrapped card on After. Recipe from code, not run."
+  },
+  {
+   "id": "page:neu-stuck",
+   "title": "Feeling stuck (neu)",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-d1440-default-dark-in.json"
+  },
+  {
+   "id": "page:neu-thanks-run",
+   "title": "The thank-you run (neu)",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "After, Thank-yous run (a-thanks walk). Recipe from code, not run to a reading."
+  },
+  {
+   "id": "page:neu-crab-order",
+   "title": "The crab order (neu)",
+   "status": "reached",
+   "by": "crawl",
+   "via": "round-2 coverage.json"
+  },
+  {
+   "id": "page:pair-travelers",
+   "title": "Travelers (pair)",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "Pair trip (pairtrip seed), Who is going (t-who walk). Recipe written, walk run, reading not matched to the title."
+  },
+  {
+   "id": "page:inline-day",
+   "title": "The Day (page)",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-couples-mid-p390-default-dark-out.json"
+  },
+  {
+   "id": "page:after",
+   "title": "After (page)",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "After tab on a past event (p-after walk reached the After page, heading \"How it landed.\"; title not matched by the rule)."
+  },
+  {
+   "id": "page:neu-venue",
+   "title": "Venue (neu page)",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-birthday-mid-d1440-neu-dark-x.json"
+  },
+  {
+   "id": "page:neu-date",
+   "title": "Date page (neu)",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "Date & time part (w-start list row). Recipe from code, not run."
+  },
+  {
+   "id": "page:neu-calls",
+   "title": "Calls (neu)",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "Calls to make part. Recipe from code, not run."
+  },
+  {
+   "id": "page:neu-hiring",
+   "title": "People you’re hiring (neu)",
+   "status": "reached",
+   "by": "crawl",
+   "via": "crawl-birthday-mid-d1440-neu-dark-x.json"
+  },
+  {
+   "id": "page:neu-seats",
+   "title": "Seats (neu)",
+   "status": "reasoned",
+   "tag": "a",
+   "reason": "Who sits where part (s-seat walk, seat-unseated seed). Recipe written, walk run, reading not matched to the title."
+  }
+ ]
+}

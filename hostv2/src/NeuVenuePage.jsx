@@ -3,6 +3,7 @@
 // then the steps as one plate of keys with their lights. Nothing here owns a write or a fact: the two keys write
 // confirmVenue (lib/venueFor), the name and address go through the shell's own capture (a.capture), the space opens
 // the space sheet (a.space), booking opens Hiring (a.vendors), parking and un-parking are the shell's own writes.
+import { tripWord } from '@app/lib/tripCopy';
 import PartPage from '@app/guestsKit/PartPage.jsx';
 import { confirmVenue } from '@app/lib/venueFor';
 import DoneCard from './DoneCard.jsx';
@@ -114,7 +115,7 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
         {q === 'where'
           ? <div className="partcapture neu-vn-cap" data-venue-capture>{a.capture}</div>
           : <><p className="neu-vn-name" data-vn-name>{name}</p><p className="neu-vn-note" data-vn-note>{trip ? 'Staying with people has nothing to book. A hotel or rental you may book and pay a deposit.' : 'A private home has nothing to book. A venue you may book and pay a deposit.'}</p></>}
-        {q === 'where' ? <p className="neu-vn-note">A name or a street address. Invites, maps and the weather read from it.</p> : null}
+        {q === 'where' ? <p className="neu-vn-note">{tripWord(event, 'placeNote', 'A name or a street address. Invites, maps and the weather read from it.')}</p> : null}
       </div>
     );
   } else if (s.parked && !vf.display) {

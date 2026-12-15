@@ -10,12 +10,18 @@
 //   A door under 44px in either direction is reported (annotation "small door"), not failed: that is the tap-target rule, a different defect.
 // DEFINITION 6, "the hero lies about the screen": the hero's counts disagree with what the rest of the screen says (seats, replies).
 //
+// ROUND 4 (G5) TIGHTENING. A stepper (-, +, a bare number, "Fewer guests", "More guests") and a chip (aria-pressed) are NOT a door. The only
+// exception is an ask whose ANSWER is that value, and each such case DECLARES it in `answer`: 'count' (the ask is a number: "Add who's coming.",
+// "Confirm final guest count."; the exact-count field, a "Lock N in" key, the stepper and chips answer it), 'option' (the ask is a question over
+// option rows or chips: the grill, the allergy question, the budget size, how guests stay), 'field' (a date, a time, an address: a text field or
+// a picker answers it). A case with no declared answer fails before it is judged, so the allow-list below is the whole list.
 // The expected facts come from the SEED (8 confirmed guests, none seated), never from the screen. Local e2e build only; made-up plans
 // (@example.com); a control whose name says send, pay, delete, buy or sign out is NEVER pressed (it is counted as a door by its label and said so).
 // RED-PROOF IN THE SPEC: (1) the seat ask is a normal case: on origin/neu-preview it FAILS (that is F-R3-0), on the branch that fixes it it passes;
 // (2) the "detector flags a door-less hero" test removes the door from a clean ask in the page and asserts the detector flags it, on any branch.
 import { test, expect, settled } from './fixtures.mjs';
 import { newPage } from './focusLandingKit.mjs';
+import { underFloor } from './floorProbes.mjs';
 
 const pad = (n) => String(n).padStart(2, '0');
 const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
@@ -41,19 +47,28 @@ const CASES0 = [
   { k: 'seat-one', kind: 'goto', cta: /open seating/i, ask: /^Seat your guests\.$/, ev: () => quiet({ guests: [...guests(7, 'Yes', { table: 1 }), { ...guests(8, 'Yes')[7] }] }), lead: 60, seatsUnseated: 1, fault: 'F-R3-0', job: SEAT },
   // F-R3-1 (found by this audit's seed matrix): the RSVP nudge ask is drawn with the same headcount stepper.
   { k: 'rsvp-nudge', kind: 'goto', cta: /open the nudge/i, ask: /^Nudge the 8 who haven’t replied\.$/, ev: () => quiet({ guests: guests(8, 'Pending', { invitedAt: '2026-12-01T10:00:00Z' }), rsvpDeadline: addDays(TODAY, -2) }), lead: 20, fault: 'F-R3-1', job: /\b(nudge|remind|guests?|invite|repl)/i },
-  { k: 'confirm-final-count', ask: /^Confirm final guest count\.$/, ev: () => quiet({ guests: guests(8, 'Maybe') }), lead: 3 },
-  { k: 'budget', ask: /^How much do you want to spend\?$/, ev: () => quiet({ totalBudget: '' }), lead: 20 },
-  { k: 'date', ask: /^Add the day\.$/, ev: () => quiet({ date: '' }), lead: 0 },
-  { k: 'start-time', ask: /^Confirm the start time\.$/, ev: () => quiet({ startTime: '', startTimeSource: '' }), lead: 60 },
-  { k: 'address', ask: /^Add your address\.$/, ev: () => quiet({ venue: 'Home', venueKind: 'home', venueAddress: '', venueConfirmed: false }), lead: 20 },
-  { k: 'guest-count', ask: /^Add who’s coming\.$/, ev: () => quiet({ guests: [], guestEstimate: 0, guestMode: 'count' }), lead: 20 },
-  { k: 'food-call', ask: /^Who is running the grill\?$/, ev: () => quiet({ foodChoices: {} }), lead: 10 },
-  { k: 'allergy', ask: /^Who has a food allergy\?$/, ev: () => quiet({ dietaryNoted: false }), lead: 20 },
+  { k: 'confirm-final-count', answer: 'count', ask: /^Confirm final guest count\.$/, ev: () => quiet({ guests: guests(8, 'Maybe') }), lead: 3 },
+  { k: 'budget', answer: 'option', ask: /^How much do you want to spend\?$/, ev: () => quiet({ totalBudget: '' }), lead: 20 },
+  { k: 'date', answer: 'field', ask: /^Add the day\.$/, ev: () => quiet({ date: '' }), lead: 0 },
+  { k: 'start-time', answer: 'field', ask: /^Confirm the start time\.$/, ev: () => quiet({ startTime: '', startTimeSource: '' }), lead: 60 },
+  { k: 'address', answer: 'field', ask: /^Add your address\.$/, ev: () => quiet({ venue: 'Home', venueKind: 'home', venueAddress: '', venueConfirmed: false }), lead: 20 },
+  { k: 'guest-count', answer: 'count', ask: /^Add who’s coming\.$/, ev: () => quiet({ guests: [], guestEstimate: 0, guestMode: 'count' }), lead: 20 },
+  { k: 'food-call', answer: 'option', ask: /^Who is running the grill\?$/, ev: () => quiet({ foodChoices: {} }), lead: 10 },
+  { k: 'allergy', answer: 'option', ask: /^Who has a food allergy\?$/, ev: () => quiet({ dietaryNoted: false }), lead: 20 },
   { k: 'budget-over', kind: 'goto', ask: /^Bring the plan inside your budget\.$/, ev: () => quiet({ totalBudget: 300, budget: [{ id: 'b1', item: 'Food', amount: 900, paid: false }, { id: 'b2', item: 'Rentals', amount: 400, paid: false }] }), lead: 60 },
   { k: 'vendor-pay', kind: 'goto', cta: /mark as paid/i, ask: /^Pay your caterer\.$/, ev: () => quiet({ vendors: [vend('v1', 'Caterer', 'Booked', { cost: 2000, payDueDate: addDays(TODAY, -3), balancePaid: false })] }), lead: 20 },
   { k: 'vendor-coi', kind: 'goto', ask: /^Get proof Test Venue is insured\.$/, ev: () => quiet({ vendors: [vend('v1', 'Venue', 'Booked', { coiStatus: 'requested' })] }), lead: 20 },
   { k: 'decisions', kind: 'goto', ask: /^Settle your decisions\.$/, ev: () => quiet({ type: 'Birthday', name: 'Birthday' }), lead: 3 },
-  { k: 'lodging-call', ask: /^How are guests staying\?$/, ev: () => quiet({ type: 'Group Trip', name: 'Girls Trip', venueCity: 'Cancun', venueCountry: 'Mexico', isDestination: true, guestsStayOvernight: true, endDate: addDays(TODAY, 24) }), lead: 20 },
+  // ROUND 4 (G2): the four asks round 3 could not reach, with seeds that suppress what outranks them (food calls answered, the date moved out of the
+  // shopping window or the plan a trip with no shopping list). The engine ranks each of these FIRST; the hero used to drop two of them (F-R4-1).
+  { k: 'vendor-conflict', answer: 'option', cta: /open vendors/i, ask: /^Confirm early access or adjust arrival time\.$/, ev: () => quiet({ vendors: [vend('v1', 'Venue', 'Booked', { name: 'Test Venue', arrivalTime: '15:00' }), vend('v2', 'DJ', 'Booked', { name: 'Test DJ', arrivalTime: '13:00' })] }), lead: 20, fault: 'F-R4-1', job: /vendor|arriv|access/i },
+  { k: 'catering-count', answer: 'option', ask: /^Fix the catering count\.$/, ev: () => quiet({ catererCount: 30, vendors: [vend('v1', 'Catering', 'Booked', { name: 'Test Caterer' })] }), lead: 20, fault: 'F-R4-1', job: /cater|count|guest/i },
+  // Booked but not confirmed ('Contracted') makes the caterer the ONE vendor gating readiness, so the 2026-07-18 ruling lets the confirm ask lead.
+  { k: 'vendor-confirm', answer: 'option', cta: /mark as locked in/i, ask: /^Confirm your caterer\.$/, ev: () => quiet({ vendors: [vend('v1', 'Catering', 'Contracted', { name: 'Test Caterer' })] }), lead: 20 },
+  { k: 'vendor-reconfirm', answer: 'option', cta: /mark as locked in/i, ask: /^Reconfirm your caterer\.$/, ev: () => quiet({ vendors: [vend('v1', 'Catering', 'Contracted', { name: 'Test Caterer' })] }), lead: 3 },
+  // Flights: a destination plan, every call answered, one guest landing after the event starts.
+  { k: 'flights', kind: 'goto', cta: /open travel/i, ask: /lands after the event starts\.$/, ev: () => { const e = quiet({ type: 'Group Trip', name: 'Girls Trip', venueCity: 'Cancun', venueCountry: 'Mexico', isDestination: true, guestsStayOvernight: true, endDate: addDays(TODAY, 24), totalBudget: 3000 }); e.foodChoices = { ...e.foodChoices, dest_lodging: 'Guests book on their own', dest_transport: 'No, guests self-manage', dest_health: 'No', dest_travelmix: 'Most guests are traveling', money_plan: 'Everyone pays a deposit before anything is booked', split_rule: 'Evenly — everyone pays the same share', travel_booking: 'Everyone books their own flight or drive', golf: 'No golf on this trip' }; e.guests = guests(4, 'Yes', { table: 1 }).map((g, i) => ({ ...g, travel: { lodging: { status: 'booked' }, ...(i === 0 ? { air: { arriveDate: addDays(TODAY, 21), departDate: addDays(TODAY, 24) } } : {}) } })); return e; }, lead: 20, job: /travel|flight|air/i },
+  { k: 'lodging-call', answer: 'option', ask: /^How are guests staying\?$/, ev: () => quiet({ type: 'Group Trip', name: 'Girls Trip', venueCity: 'Cancun', venueCountry: 'Mexico', isDestination: true, guestsStayOvernight: true, endDate: addDays(TODAY, 24) }), lead: 20 },
 ];
 const CASES = CASES0.map((c) => ({ kind: 'answer', ...c }));
 const VP = { D: { name: '1440x900', w: 1440, h: 900, touch: false }, IL: { name: '1180x820', w: 1180, h: 820, touch: true }, IP: { name: '820x1180', w: 820, h: 1180, touch: true }, P: { name: '390x844', w: 390, h: 844, touch: true, mobile: true } };
@@ -61,6 +76,18 @@ const LOOKS = [{ k: 'neu-dark', neu: true, theme: 'dark' }, { k: 'neu-light', ne
 // never pressed: acts that leave the app or cannot be undone
 // never a door for a job: the plan-wide parts strip, the header (event switcher, menu), a defer, a headcount stepper or chip
 const GENERIC = /^(plan parts\b|menu|rename|l later|later|skip|not now|done|[−+\-]|\d+|fewer guests|more guests)|winter cookout|your plans?$/i;
+// ROUND 4 (G5): the header, the parts strip and a defer are never an answer. A stepper is the value-changing pair and a bare number.
+const NOT_AN_ANSWER = /^(plan parts\b|menu|rename|l later|later|skip|not now|done)|winter cookout|your plans?$/i;
+const STEPPER = /^([−+\-]|\d+|fewer guests|more guests)$/i;
+// The documented allow-list: what answers an ask, by the class the CASE declares. A stepper or a chip answers only a 'count' ask; chips answer an
+// 'option' ask (they are its option rows); a 'field' ask is answered by a field or a picker button, never by a stepper or a chip.
+export const answersAsk = (c, answer) => {
+  if (NOT_AN_ANSWER.test(c.name)) return false;
+  if (answer === 'count') return c.field || c.chip || STEPPER.test(c.name) || /^lock \d+ in\b/i.test(c.name);
+  if (answer === 'option') return !c.field && !STEPPER.test(c.name);
+  if (answer === 'field') return c.field || (!c.chip && !STEPPER.test(c.name));
+  return false;
+};
 const UNSAFE = /\b(send|pay|paid|delete|remove|buy|sign out|subscribe|checkout|hold to|share|text|email|call now)\b/i;
 
 async function boot(browser, { vp, ev, lead, look }) {
@@ -98,7 +125,7 @@ const stateOf = (page) => page.evaluate(() => {
 const moved = (a, b) => a.url !== b.url || a.layers !== b.layers || a.title !== b.title || a.view !== b.view || a.ask !== b.ask || a.card !== b.card;
 
 // DEFINITION 5. Press the candidates in order; the first that goes somewhere or advances the job is the door.
-export async function findDoor(page, job = null, kind = 'goto', cta = null) {
+export async function findDoor(page, job = null, kind = 'goto', cta = null, answer = null) {
   const h = await readHero(page);
   if (!h.hasHero) return { applicable: false, ask: h.ask };
   const usable = h.cands.filter((c) => !GENERIC.test(c.name) || UNSAFE.test(c.name));
@@ -107,7 +134,17 @@ export async function findDoor(page, job = null, kind = 'goto', cta = null) {
   // the owner's rule is that the HERO has a door; whether a rail key rescues a door-less hero is an owner call (audit R3, section 6).
   const elsewhere = job ? await page.evaluate((src) => { const re = new RegExp(src, 'i'); const a0 = document.querySelector('h2.ask'); const hero = (a0 && (a0.closest('.escreen') || a0.closest('.hero'))) || document.querySelector('.hero'); return [...document.querySelectorAll('button, a[href], [role="button"]')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !(hero && hero.contains(e)) && !e.closest('[inert],[aria-hidden="true"]') && re.test((e.innerText || e.getAttribute('aria-label') || '')); }).map((e) => (e.innerText || e.getAttribute('aria-label')).replace(/\s+/g, ' ').trim().slice(0, 40)); }, job.source) : [];
   const result = { applicable: true, ask: h.ask, elsewhere, kind, candidates: h.cands.map((c) => `${c.name} ${c.w}x${c.h}${c.chip ? ' chip' : ''}`), big: doors.filter((c) => c.w >= 44 && c.h >= 44).length, all: doors.length, door: null, pressed: [], unsafe: [] };
-  if (kind === 'answer') { const a = doors.find((c) => c.w >= 44 && c.h >= 20); if (a) result.door = { name: a.name || '(field)', how: 'in-place answer', small: a.h < 44 }; return result; }
+  if (kind === 'answer') {
+    // ROUND 4 (G5): the case must declare what its answer IS; a stepper or a chip counts only as that answer (answersAsk above).
+    if (!answer) { result.error = 'an answer-kind case must declare its answer class (count, option or field)'; return result; }
+    const pool = h.cands.filter((c) => answersAsk(c, answer));
+    result.big = pool.filter((c) => c.w >= 44 && c.h >= 44).length; result.all = pool.length;
+    const a = pool.find((c) => c.w >= 44 && c.h >= 20);
+    if (a) result.door = { name: a.name || '(field)', how: 'in-place answer (' + answer + ')', small: a.h < 44 };
+    // The default look moves the ask's primary action into the top bar (outside the hero card); a case that names it (cta) gets it counted by label.
+    else if (cta && await page.getByRole('button', { name: cta }).first().isVisible().catch(() => false)) result.door = { name: String(cta), how: 'primary action in the top bar (label, not pressed)' };
+    return result;
+  }
   // The default look moves the ask's primary action into the top bar (outside the hero card). A case that names it (cta) gets it counted, by label.
   if (cta && !doors.length && await page.getByRole('button', { name: cta }).first().isVisible().catch(() => false)) { result.door = { name: String(cta), how: 'primary action in the top bar (label, not pressed)' }; return result; }
   for (const c of doors.slice(0, 12)) {
@@ -139,7 +176,8 @@ for (const c of CASES) for (const [vk, look] of [['D', LOOKS[0]], ['IP', LOOKS[1
       expect(h.ask, 'the seed reaches the ask this case is about').toMatch(c.ask);
       // def 6: counts the screen states agree with the seed
       if (c.seatsUnseated != null) for (const f of seatCounts(h.full)) expect(f.n, `"${f.text}" disagrees with the seed (${c.seatsUnseated} unseated)`).toBe(c.seatsUnseated);
-      const d = await findDoor(page, c.job || null, c.kind, c.cta || null);
+      const d = await findDoor(page, c.job || null, c.kind, c.cta || null, c.answer || null);
+      expect(d.error || null, 'the case declares what its answer is').toBeNull();
       test.info().annotations.push({ type: 'elsewhere', description: JSON.stringify(d.elsewhere) });
       test.info().annotations.push({ type: 'door', description: JSON.stringify({ door: d.door, pressed: d.pressed, cands: d.candidates }) });
       if (process.env.ASKDOOR_LOG) console.log('ASKDOOR ' + c.k + ' ' + vk + ' ' + look.k + ' ' + JSON.stringify({ door: d.door, pressed: d.pressed, cands: d.candidates, elsewhere: d.elsewhere }));
@@ -156,6 +194,9 @@ for (const c of CASES) for (const [vk, look] of [['D', LOOKS[0]], ['IP', LOOKS[1
 for (const c of CASES.filter((x) => x.fault)) {
   test(`[def 6] ${c.k}: the plan-parts strip does not say everything is handled over this open ask`, async ({ browser }) => {
     test.setTimeout(120_000);
+    // F-R4-2 (OPEN, recorded in the R4 audit): with a catering count of 30 against 8 confirmed, or a DJ arriving before the venue opens, the strip still says "9 of 9". Expected to fail until the
+    // part that owns the catering count counts it as open; test.fail() keeps the spec honest (it flips to a failure the day the strip is fixed).
+    if (c.k === 'catering-count' || c.k === 'vendor-conflict') test.fail(true, 'F-R4-2: the parts strip says 9 of 9 over an open vendor conflict or catering count');
     const { ctx, page } = await boot(browser, { vp: VP.D, ev: c.ev(), lead: c.lead, look: LOOKS[0] });
     try {
       const h = await readHero(page);
@@ -171,16 +212,22 @@ for (const c of CASES.filter((x) => x.fault)) {
 // DEFINITION 6, calm vs late: a calm hero ("Quiet until Dec 17. All quiet") over a Calendar that says "N late" is the screen disagreeing with itself.
 // Seed: a booked venue and DJ (vendors on the plan, nothing else open). The expected fact comes from the page's own late count: calm and N late > 0 is the fault.
 test('[def 6] calm hero: "All quiet" does not sit over a Calendar that says N late', async ({ browser }) => {
-  test.setTimeout(120_000);
-  const ev = quiet({ vendors: [vend('v1', 'Venue', 'Booked', { arrivalTime: '15:00' }), vend('v2', 'DJ', 'Booked', { arrivalTime: '13:00' })] });
-  const { ctx, page } = await boot(browser, { vp: VP.D, ev, lead: 10, look: LOOKS[0] });
-  try {
-    const t = await page.evaluate(() => { const T = (e) => (e ? e.innerText.replace(/\s+/g, ' ').trim() : ''); return { hero: T(document.querySelector('.hero')), board: T(document.querySelector('section.board')) }; });
-    const calm = /All quiet|Nothing needs you today|Nothing more until/.test(t.hero);
-    const late = /(\d+) late/.exec(t.board);
-    test.skip(!calm, 'the seed no longer reaches the calm hero');
-    expect(late ? +late[1] : 0, `the hero says "${(/Quiet until[^.]*\.|All quiet[^.]*\./.exec(t.hero) || [''])[0]}" and the same screen says "${late ? late[0] : ''}"`).toBe(0);
-  } finally { await ctx.close(); }
+  test.setTimeout(240_000);
+  // ROUND 4 (G6): round 3 skipped this test when the seed stopped reaching the calm hero at 10 days, so it proved nothing. It now reads three leads
+  // and FAILS if none of them is calm (the test cannot pass by never seeing the thing it guards). The rule at every lead: calm means zero late.
+  let calmSeen = 0;
+  for (const lead of [10, 20, 60]) {
+    const ev = quiet({ vendors: [vend('v1', 'Venue', 'Booked', { arrivalTime: '15:00' }), vend('v2', 'DJ', 'Booked', { arrivalTime: '15:00' })] });
+    const { ctx, page } = await boot(browser, { vp: VP.D, ev, lead, look: LOOKS[0] });
+    try {
+      const t = await page.evaluate(() => { const T = (e) => (e ? e.innerText.replace(/\s+/g, ' ').trim() : ''); return { hero: T(document.querySelector('.hero')), board: T(document.querySelector('section.board')) }; });
+      const calm = /All quiet|Nothing needs you today|Nothing more until/.test(t.hero);
+      const late = /(\d+) late/.exec(t.board);
+      if (calm) calmSeen++;
+      if (calm) expect(late ? +late[1] : 0, `+${lead} days: the hero says "${(/Quiet until[^.]*\.|All quiet[^.]*\./.exec(t.hero) || [''])[0]}" and the same screen says "${late ? late[0] : ''}"`).toBe(0);
+    } finally { await ctx.close(); }
+  }
+  expect(calmSeen, 'at least one lead reaches the calm hero, or this test guards nothing').toBeGreaterThan(0);
 });
 
 // RED-PROOF OF THE DETECTOR, on any branch: take a clean ask, remove every control from its hero in the page, and the detector must flag it.
@@ -205,3 +252,37 @@ test('the detector flags a hero whose doors were removed, and one that only offe
     expect(dead.door, 'a button that does nothing is not a door').toBeNull();
   } finally { await b.ctx.close(); }
 });
+
+// ROUND 4 (G5), RED-PROOF OF THE TIGHTENING, on any branch. An ask whose answer is a date: remove its controls, leave only a stepper-shaped "+" and a
+// chip. Before the tightening that was a door; now it must be "no door". The same two controls ARE the door of a count ask (the count is the answer).
+test('a stepper and a chip are not a door, unless the ask is a count', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const strip = (page) => page.evaluate(() => { const a = document.querySelector('h2.ask'); const sc = (a && a.closest('.escreen')) || document.querySelector('.hero'); sc.querySelectorAll('button, a[href], summary, [role="button"], input, textarea, select').forEach((e) => e.remove()); const p = document.createElement('div'); p.innerHTML = '<button style="width:60px;height:60px" aria-label="More guests">+</button><button aria-pressed="false" style="width:60px;height:60px">20</button>'; a.after(p); });
+  const dateAsk = CASES.find((x) => x.k === 'date');
+  const a = await boot(browser, { vp: VP.D, ev: dateAsk.ev(), lead: dateAsk.lead, look: LOOKS[0] });
+  try {
+    await strip(a.page);
+    const d = await findDoor(a.page, null, 'answer', null, 'field');
+    expect(d.all, 'the stepper and the chip are candidates on the page').toBe(0);
+    expect(d.door, 'a stepper and a chip do not answer a date ask').toBeNull();
+  } finally { await a.ctx.close(); }
+  // The same two controls ARE the answer of a count ask (the count is the value they change): the allow-list is class-sensitive, not blanket.
+  const plus = { name: '+', field: false, chip: false }; const chip = { name: 'Lock 8 in', field: false, chip: true };
+  expect(answersAsk(plus, 'count') && answersAsk(chip, 'count'), 'a stepper and a chip answer a count ask').toBe(true);
+  expect(answersAsk(plus, 'field') || answersAsk(chip, 'field') || answersAsk(plus, 'option'), 'but never a date or an option ask').toBe(false);
+});
+
+// ROUND 4 (G5), TAP TARGETS ON THE ASK. At touch sizes every control in the hero is a 44 by 44 target, probed with elementFromPoint (floorProbes.underFloor,
+// the walk everyTapIsFortyFourSquare uses: an expander a parent clips computes as 44 and taps as nothing). 820x1180 neu light and 390x844 neu dark.
+for (const c of CASES) for (const [vk, look] of [['IP', LOOKS[1]], ['P', LOOKS[0]]]) {
+  test(`${c.k} ${VP[vk].name} ${look.k}: every control on the ask is a 44px target`, async ({ browser }) => {
+    test.setTimeout(120_000);
+    const { ctx, page } = await boot(browser, { vp: VP[vk], ev: c.ev(), lead: c.lead, look });
+    try {
+      const h = await readHero(page);
+      expect(h.ask, 'the seed reaches the ask this case is about').toMatch(c.ask);
+      const bad = await page.evaluate(underFloor, ['.hero', 44, null, true]);
+      expect(bad, `controls on "${h.ask}" under the 44px floor: ${JSON.stringify(bad)}`).toEqual([]);
+    } finally { await ctx.close(); }
+  });
+}

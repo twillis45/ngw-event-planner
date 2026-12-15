@@ -1,0 +1,87 @@
+{
+ "id": "t-book",
+ "steps": [
+  {
+   "label": "start",
+   "layerKind": "screen",
+   "title": "",
+   "pane": "",
+   "place": "next",
+   "heads": [
+    "Calendar",
+    "How much do you want to spend?",
+    "Set your budget"
+   ],
+   "n": 32,
+   "controls": [
+    "Couples Trip Thu, Jun 10 , your plans",
+    "Search",
+    "Next step",
+    "Your plan",
+    "The Day",
+    "After",
+    "Your plan · 0 of 11 sections done",
+    "Date & time , Open",
+    "Where you’re going , Open",
+    "Who’s going , Open",
+    "Meals & groceries , Open",
+    "Your money , Needs you",
+    "Bookings , Open",
+    "Your days",
+    "Your checklist , Open",
+    "Calendar",
+    "Calls to make , Open",
+    "What could go wrong , Open",
+    "Messages",
+    "Travel & where you are staying , Open",
+    "Getting here",
+    "Getting around",
+    "Who pays for what",
+    "Make it yours , Open",
+    "Share with family",
+    "Co-hosts",
+    "Ask No Guesswork",
+    "Feeling stuck?",
+    "You & settings",
+    "Feeling stuck?",
+    "Settings",
+    "Skip intro"
+   ]
+  },
+  {
+   "label": "click Bookings , Open",
+   "layerKind": "part:vendors",
+   "title": "People you’re hiring",
+   "pane": "",
+   "place": "",
+   "heads": [
+    "Calendar",
+    "How much do you want to spend?",
+    "Set your budget",
+    "0 of 2",
+    "Not yet",
+    "The stay",
+    "Tables and tours",
+    "How to reach them"
+   ],
+   "n": 7,
+   "controls": [
+    "Back to Your plan",
+    "More",
+    "Airport or city you fly from",
+    "Paste a flight link or results",
+    "Read this link [off]",
+    "Where you’re staying Add it under Where you’re going",
+    "Add a dinner table or a tour"
+   ]
+  }
+ ],
+ "errors": [
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216."
+ ],
+ "claimed": []
+}
