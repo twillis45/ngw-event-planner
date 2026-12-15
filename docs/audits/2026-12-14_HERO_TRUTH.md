@@ -87,6 +87,40 @@ Regression set (desktop and mobile):
 - The other 61 failures are identical on live and the branch (the known-failures list, `fiftyHostsHeroClears`, `railSelectedIsClear` mobile, and others).
 - Not re-run after the two spec fixes: the other 35 spec files (the fixes touch only two spec files).
 
+## After the independent score (12/15/2026)
+
+An independent scorer gave the first push 7.0 of 10 (`origin/neu-hero-truth-score`, `docs/audits/2026-12-15_HERO_TRUTH_SCORE.md`). R1 and R2 held; five items did not. One commit per item, test first.
+
+| Item | Before | After | Check |
+|---|---|---|---|
+| 1. Late count | tile and rail said "11 late", the checklist pill "31 late" (couples; wedding 4 vs 10, elopement 4 vs 14, group 8 vs 18; 49 of 127 cells) | one definition, `stepIsLate` in `src/lib/openSteps.js` (a step not done and past its window, the same test as `openSteps.past`). `planCalendar.js` flags `overdue` with it, so the Calendar's Past due, the rail, the tile and the checklist pill all read it. It replaced `taskIsOverdue`, which forgives snoozed and unreachable steps and so counted fewer. The cookout's late row is an engine decision and still comes from the queue (`lateAlso`). | R2b: couples, wedding, elopement, group x 1440x900 and 1180x820. Every visible "N late" leaf must equal the seed's N, and so must the Calendar's Past due group. Red 8 of 8 on the old code, green 8 of 8 after. Jest `planCalendar*` 31 of 31. |
+| 2. Late lead keeps the wait line | "Everything else can wait." shown under a late lead (8 cells) | dropped whenever the lead, or any of the aside's next three rows, is late. This is the owner's ruling applied literally. `HostShellV2` passes `late` on the lead; `NeuCalmEntry` reads it. | R1 late-lead test was red, R1 block 12 of 12 green. |
+| 3. R3 was one ask | The claim "6 ask types" was wrong: it was ONE ask, the budget, on six plan types. Every other ask was below the fold at 844x390 (keys at 404 to 1,366 px). | one landscape recipe for every ask the hero draws (below). | R3b: 8 asks x 3 viewports = 24 geometry cells, 9 keyboard cells, 3 dial cells. Red 33 of 36 before, 36 of 36 green after. |
+| 4. Dial tap target 42px | `.neu-bd-mid` 42px high; number 22px (was 38px) | `min-height:44px; min-width:44px` on `.neu-bd-mid`. The number is 28px, not 22: the dial ring is 144px sideways, and 28px is the floor the owner set (the number is the dial's one reading and must stay legible); the spec checks it fits inside its ring. I did not test 5 or more digit budgets. | R3b dial x 3 viewports (height and width at least 44, number at least 28, number inside its ring). |
+| 5. `1 late` assertion | `toContainText('1 late')` also passes "11 late" | `/(^|[^0-9])1 late\b/` in `theDesktopNextStep.spec.mjs` | The regex rejects "11 late", "31 late" and "1 later" (checked in node); it accepts "0 1 late". |
+
+### Item 3: the asks, and what was and was not measured
+
+Read from `src/lib/heroAsk.js`: `ASK_KINDS`, `VENDOR_ASK_VERBS`, and `coi`.
+
+Triggered by a seed and measured (primary control fully inside the fold, uncovered, at 844x390, 740x360 and 667x375): budget, over-budget, guest count, address, day, start time, food allergy, food calls. For guest count, address and the budget dial, the keyboard is simulated by setting the viewport to 60 percent of its height after typing; the field and its key (Save, or the field itself where there is no key) must stay in view, the typed value kept, and focus kept. Red 33 of 36 before; the `Save` was clipped and the field out of view, as the scorer measured.
+
+NOT triggerable with the scorer's seeds, so NOT claimed: vendor-confirm, vendor-book, vendor-call, vendor-chase, vendor-pay, vendor-reconfirm (`vendorPending`, `vendorDeposit`, `twoVendorsSameSlot` and `catering` all draw a calm "See what's below" hero on the Next-step screen instead), rsvp (`rsvpOut`, same), conflict, catering-count, coi, decisions, and the other kinds in `ASK_KINDS` that no seed reaches. They use the same `.escreen` markup, so the recipe applies to them in principle; that is a hypothesis, not a result.
+
+Not simulated: a real soft keyboard (Playwright resizes the viewport; iOS also scrolls and covers the page), so the 60 percent cells are a model.
+
+**The one recipe** (`hostv2/src/neu-vp-shell.css`, one `@media (max-height:499px) and (max-width:1279px) and (orientation:landscape)` block, every rule `!important` under the 16x `[data-neu]` pile). Scope: `.escreen.on:has(.ask):has(.editor-slot)`, so every ask and nothing else. The rail steps aside; the ask is one column bounded to the screen (`height:calc(100dvh - var(--ht-pad))`); the answer row (`.hc-row`, or the `.editor-slot` when an ask has no row) scrolls inside it; its key (`.actions-row`, or any child holding a `.cta`) is `position:sticky; bottom:0`. Under 300px tall (the soft keyboard's remaining height) the progress strip and the kicker step aside and the dial shrinks to 72px, so the field and its key stay in view.
+
+### Selectors for the `neu-hero-size` reconcile
+
+The headline size is isolated in the last two rules of the block, under the comment "HEADLINE SIZE, ISOLATED": `--neu-ty-dnAskD:20px` and `--neu-ty-dnAskIL:20px`, both with `!important`, set on (a) `.escreen.on:has(.ask):has(.editor-slot)` and (b) the same selector `> .ecenter > .hzone`, under `[data-shell="side"][data-rail="1"] .board[data-shell-view="next"]`. Everything else here uses the shell's other tokens. If the other branch changes the headline's length-aware steps, edit those two rules only. All selectors in the block, all prefixed `[data-neu]` x16 `[data-shell="side"][data-rail="1"] .board[data-shell-view="next"]`: `> #neu-vp-rail`, the board itself (`grid-template-columns`), `.escreen.on:has(.ask):has(.editor-slot)` (height, padding, `--ht-ring`, `--ht-pad`), its `> .ecenter`, `> .ecenter > .neu-dn-keys`, `> .ecenter > .hzone`, `> .ecenter > .hzone > :not(.ask)`, `> .ecenter > .eanswer`, `:is(.card.hero-card, .card-head, .editor-slot)`, `.card-head > :not(.editor-slot)`, `:is(.hc-row, .editor-slot:not(:has(.hc-row)))` and its sticky `> :is(.actions-row, :has(> .cta), :has(> [data-budget-plan]))`, `.neu-bd-h`, `.neu-bd`, `.neu-bd-ring`, `.neu-bd-amt`, `.neu-bd-mid`, `.hc-row .neu-bd-save`, `.neu-bd-in`, `.neu-bd :is(.neu-bd-save, .neu-bd-cancel)`, and under `@media (max-height:299px)`: `> .neu-dn-prog` and `> .ecenter > .neu-dn-kicker`.
+
+### Corrections to earlier claims in this record
+
+- "R3 covers 6 ask types": wrong. It was the budget ask on 6 plan types.
+- "the tile and rail agree with each other, not with the queue list": superseded; there is now one lateness function (item 1), and the Calendar reads it.
+- "R3 puts the key within the fold": true of the budget key only, and only without the keyboard.
+
 ## Not verified
 
 - A real phone sideways (Playwright emulation only), VoiceOver or TalkBack, WebKit (Chromium only), signed-in state, the retreat type.
