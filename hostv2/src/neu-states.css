@@ -158,7 +158,7 @@
   box-shadow:var(--neu-key-raised);
 }
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-done){
-  box-shadow:var(--neu-key-pressed);
+  box-shadow:var(--neu-tile-done-shadow, var(--neu-key-pressed));   /* raised like every unselected tile; the press is the selected tile's (neu-dp.css); one line to revert: neu-vp-shell.css */
 }
 [data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-now){
   transform:translateY(var(--neu-key-lift));
