@@ -20,7 +20,8 @@
 //
 // NOTHING HERE INVENTS DATA. Every number comes from the engines the live sheet
 // uses. A stage the data has not reached says so plainly.
-import { useMemo, useState, useCallback, useEffect, useSyncExternalStore } from 'react';
+import { useMemo, useState, useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
+import { landOn } from './focusLanding.js';
 // The published rungs of the lodging ladder. Rungs 1-2 are the host's own
 // shortlist and this surface already shows those; 3 and 4 are what there is
 // to say BEFORE they have one.
@@ -383,6 +384,9 @@ export default function LodgingCockpit() {
   // what put us here, so clearing it is what leaves. No focus target — this
   // one means "back to the whole plan", not to a row.
   const goBackToPlan = () => {
+    // IN PLACE (audit 2026-12-14, dead-ends F4): the shell takes this page's place in the same session, with no
+    // reload and no splash replay. Where that is not available the old full navigation stands.
+    try { if (typeof window.__ngwEnterShell === 'function' && window.__ngwEnterShell()) return; } catch { /* fall back below */ }
     try {
       const u = new URL(window.location.href);
       u.searchParams.delete('demo');
@@ -392,17 +396,11 @@ export default function LodgingCockpit() {
       window.location.href = window.location.pathname;
     }
   };
-  const goAddVenue = () => {
-    try {
-      const u = new URL(window.location.href);
-      u.searchParams.delete('demo');
-      u.searchParams.delete('focus');
-      u.searchParams.set('focus', 'event-venue');
-      window.location.href = u.toString();
-    } catch {
-      window.location.href = window.location.pathname + '?focus=event-venue';
-    }
-  };
+  // "Add the venue address" and "Change it" open the venue field HERE, in this page, and land on it with focus and
+  // the halo (focusLanding's landOn, the one landing every go-fill-this-in CTA ends in). They used to reload the whole
+  // page onto Next step, where ?focus=event-venue is read by nothing (dead-ends audit F4).
+  const [venueOpen, setVenueOpen] = useState(false);
+  const goAddVenue = () => setVenueOpen(true);
 
   return (
     <Frame>
@@ -563,11 +561,33 @@ export default function LodgingCockpit() {
               may not invent a stage, so a trip not yet booked landed on the town search. The room plan needs people,
               not a booking: it opens here, above the stage she is really at. */}
           {focus === 'rooms' && stage !== 'booked' && <RoomsFirst event={event} patch={patch} onBack={goBackToPlan} />}
+          {venueOpen && <VenueInPlace event={event} patch={patch} onClose={() => setVenueOpen(false)} />}
           <Body stage={stage} event={event} intel={intel} patch={patch} focus={focus} onDone={goBackToPlan} />
           <EventPicker events={events} eventId={eventId} onPick={(id) => { setEventId(id); setViewing(null); }} />
         </main>
       </div>
     </Frame>
+  );
+}
+
+// The venue field, opened in the cockpit itself. Same field the plan's Venue part writes (`venue`); saving it names the
+// venue, which is what takes the "venue address isn't set" guard away.
+function VenueInPlace({ event, patch, onClose }) {
+  const [v, setV] = useState(() => { try { return String(venueFor(event).display || '').trim(); } catch { return ''; } });
+  const ref = useRef(null);
+  useEffect(() => { const t = setTimeout(() => { if (ref.current) landOn(ref.current); }, 30); return () => clearTimeout(t); }, []);
+  const save = () => { const t = v.trim(); if (!t) { if (ref.current) landOn(ref.current); return; } patch({ venue: t }); onClose(); };
+  return (
+    <Panel label="THE VENUE">
+      <p className="lc-note">Where the event happens. Rooms are chosen near it.</p>
+      <div className="lc-row-form">
+        <input ref={ref} className="lc-field" id="lc-venue" data-venue-field value={v} onChange={(e) => setV(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') save(); }}
+          placeholder="For example: Elm Court Hall, or 42 Elm Ct" aria-label="Venue name or address" />
+        <button className="cta" onClick={save}>Save the venue</button>
+        <button className="cta soft" onClick={onClose}>Not now</button>
+      </div>
+    </Panel>
   );
 }
 

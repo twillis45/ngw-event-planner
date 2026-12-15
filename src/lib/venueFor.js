@@ -107,8 +107,12 @@ export function venueFor(event) {
   // Post 3150 — Alexandria, VA") never escapes as a city again.
   // An explicit venueCity still wins; the parsed one only fills a gap.
   const placeFromName = nameIsPlace || tailIsPlace || dashTail;
+  // THE TOWN SHE TYPED IS HER TOWN (lodging audit 2026-12-14, C1): "to Charleston" is kept as `cityHeard` (no state,
+  // so never committed to venueCity), and the app then asked for the town three more times. It is read as the town
+  // when nothing better is on the record: a venueCity, a city or a town in the venue name all outrank it.
   const city = [ev.venueCity, ev.city].map((x) => String(x || '').trim()).find(isPlausibleCityText)
-    || (placeFromName ? String(placeFromName.city || '').trim() : '') || '';
+    || (placeFromName ? String(placeFromName.city || '').trim() : '')
+    || [ev.cityHeard].map((x) => String(x || '').trim()).find(isPlausibleCityText) || '';
   const state = String(ev.venueState || ev.state || '').trim()
     || (placeFromName ? String(placeFromName.state || '').trim() : '');
   // event.address is a PHANTOM (whitelisted+read, never written) — deliberately

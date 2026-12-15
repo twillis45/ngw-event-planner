@@ -81,18 +81,25 @@ test.describe('the lodging spend guard', () => {
     await expect(cta).toHaveText(/Add the venue address/i);
   });
 
-  test('the CTA routes to the venue field, and it is a real destination', async ({ page }) => {
+  test('the CTA opens the venue field in place: same page, focus and the halo on the field', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await boot(page, TOWN_ONLY);
+    // L6 (lodging audit 2026-12-14, dead-ends F4): it used to reload the whole page onto Next step. No reload now:
+    // a marker set before the press survives it, the address does not change, and no splash plays.
+    await page.evaluate(() => { window.__noReload = 'still here'; });
+    const before = page.url();
     await page.locator('.lc-venuegap button').click();
-    // Left the cockpit…
-    await expect(page.locator('.lc-wrap')).toHaveCount(0, { timeout: 15_000 });
-    // …and landed on the surface that owns the field, asking for it. Driven,
-    // not inferred: this repo has shipped CTAs whose route resolved to nothing.
-    await expect(page).toHaveURL(/focus=event-venue/);
-    const ask = page.locator('.hero.elegant .hzone');
-    await expect(ask).toBeVisible({ timeout: 15_000 });
-    await expect(ask).toHaveText(/How are guests staying\?/i);
+    const field = page.locator('#lc-venue[data-venue-field]');
+    await expect(field).toBeVisible();
+    await expect(field).toBeFocused();
+    await expect(field).toHaveAttribute('data-landed', '');
+    expect(await page.evaluate(() => window.__noReload)).toBe('still here');
+    expect(page.url()).toBe(before);
+    expect(await page.locator('.splash').count()).toBe(0);
+    // and saving it names the venue, which takes the guard away
+    await field.fill('The Lodge at Santa Fe');
+    await page.getByRole('button', { name: 'Save the venue' }).click();
+    await expect(page.locator('.lc-venuegap')).toHaveCount(0);
   });
 
   test('a named venue raises no guard at all', async ({ page }) => {

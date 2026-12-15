@@ -1654,7 +1654,8 @@ export default function HostShellV2() {
   // every single reload within it.
   const SS_SPLASH_SEEN = 'ngw-v2-splash-seen-session';
   const SPLASH_REPLAY_DAYS = 21;
-  const [splash, setSplash] = useState('up');
+  // The stay cockpit hands the shell back in the same session (main.jsx __ngwEnterShell): the splash already played.
+  const [splash, setSplash] = useState(() => (typeof window !== 'undefined' && window.__ngwNoSplash ? 'gone' : 'up'));
   // THE CALM ENTRY (canvas 06 / QE; owner 12/9 1:45 PM): behind ?neu=1, once per visit, before the plan.
   const [calmOpen, setCalmOpen] = useState(() => { try { return sessionStorage.getItem(CALM_SEEN_KEY) !== '1'; } catch { return true; } });
   const closeCalm = useCallback(() => { setCalmOpen(false); try { sessionStorage.setItem(CALM_SEEN_KEY, '1'); } catch { /* a convenience only */ } }, []);
