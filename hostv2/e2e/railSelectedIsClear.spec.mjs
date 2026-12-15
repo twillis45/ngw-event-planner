@@ -50,6 +50,9 @@ const TILE = '.srail .srail-g:has(.srail-prog) > .srail-row';
 // every visible row/tile of a kind, with what it paints; the page is photographed once, after reading, at rest.
 const read = async (page, sel) => {
   await page.mouse.move(0, 0);
+  // red-proof hook: REDPROOF_R3_SIB=1 sets the selected item's bar token (--neu-c-bar) to the color of an unselected sibling's own plate, so it has no contrast with its siblings; the sibling row must fail
+  if (process.env.REDPROOF_R3_SIB) await page.evaluate((s) => { const on = document.querySelector(s + '.on'), off = [...document.querySelectorAll(s)].find((e) => !e.classList.contains('on') && e.getClientRects().length); if (!on || !off) return;
+    on.style.setProperty('--neu-c-bar', getComputedStyle(off).backgroundColor); }, sel);
   await page.waitForTimeout(350);
   const items = await page.evaluate((s) => {
     const cue = (e) => { const p = getComputedStyle(e, '::before'); return { content: p.content, width: parseFloat(p.width) || 0, bg: p.backgroundColor, bw: parseFloat(p.borderTopWidth) || 0, bs: p.borderTopStyle, bc: p.borderTopColor, pos: p.position }; };
@@ -85,9 +88,15 @@ const measure = (got, kind) => {
   m.cueContent = s.cue.content; m.cueWidth = filled ? s.cue.width : s.cue.bw; m.cueSolid = filled || (s.cue.bs === 'solid' && solid(s.cue.bc));
   m.markVsRail = +ratio(a.mark, rail).toFixed(2);
   m.markVsFill = +ratio(a.mark, a.fill).toFixed(2);
-  m.markVsSiblingsMin = +Math.min(...off.map((o) => ratio(a.mark, at(got.png, o, kind).mark))).toFixed(2);
+  // R3 (re-score 2, 12/15/2026: "cannot fail for what its name says, the sibling lookup returns NaN"): a sibling below the fold has no pixel in the viewport screenshot,
+  // px() read undefined and Math.min gave NaN, so "is NaN" failed every tile cell whatever the bar looked like. Only siblings fully inside the screenshot are measured,
+  // and expectClear asserts at least SIBLINGS_MIN of them were and that every number is finite, so a lookup that finds nothing fails loudly instead of reading NaN.
+  const seen = off.filter((o) => o.l >= 0 && o.t >= 0 && o.l + o.w <= got.png.width && o.t + o.h <= got.png.height);
+  m.siblingsMeasured = seen.length;
+  { let w = null, wv = Infinity; for (const o of seen) { const v = ratio(a.mark, at(got.png, o, kind).mark); if (v < wv) { wv = v; w = o.label; } } m.closestSibling = w; }
+  m.markVsSiblingsMin = seen.length ? +Math.min(...seen.map((o) => ratio(a.mark, at(got.png, o, kind).mark))).toFixed(2) : null;
   m.fillVsRail = +ratio(a.fill, rail).toFixed(2);
-  m.fillVsSiblingsMin = +Math.min(...off.map((o) => ratio(a.fill, at(got.png, o, kind).fill))).toFixed(2);
+  m.fillVsSiblingsMin = seen.length ? +Math.min(...seen.map((o) => ratio(a.fill, at(got.png, o, kind).fill))).toFixed(2) : null;
   // NOT TOO LOUD (12/14/2026, owner: "selected state is too strong"). markShare = the fraction of the item's own box painted in the
   // cue's color (every pixel within 24 per channel of the cue color, read from the same screenshot; the selected label is the accent ink (owner 12/15/2026), so the row's content box (icon and label, inside the padding) is left out of the count; a ring, a tint or a taller bar still counts). fillVsRail (above) is the tint. Both have a ceiling in expectClear, so the mark cannot silently grow
   // back into a block or a ring-and-tint. The ceilings are measured numbers: see MAX_* below and docs/audits/2026-12-14_RAIL_SOFTER.md.
@@ -105,6 +114,7 @@ const measure = (got, kind) => {
 // and a fill 1.00 to 1.07 against the rail; the loud one (4px bar + tint, 2px ring + tint) measured 0.0089 to 0.0093 / 0.071 to 0.077 and 1.25 to 1.71.
 // Each ceiling sits 13% to 35% above the quiet mark and below the loud one, so it passes the quiet mark and fails every loud variant that was measured
 // (a 4px bar, a ring, a tint), and so does a 1px ring (0.0245 to 0.0296) or a taller bar (0.0213).
+const SIBLINGS_MIN = 3;
 const MAX_SHARE = { row: 0.008, tile: 0.018 }, MAX_TINT = 1.10;
 
 // every check runs (expect.soft) so one run lists everything that is wrong, not only the first
@@ -121,6 +131,8 @@ const expectClear = (m, who) => {
     ['the cue is opaque', m.cueSolid === true],
     ['indicator vs the rail >= ' + barFloor + ' (is ' + m.markVsRail + ')', m.markVsRail >= barFloor],
     ['indicator vs its own fill >= ' + barFloor + ' (is ' + m.markVsFill + ')', m.markVsFill >= barFloor],
+    ['at least ' + SIBLINGS_MIN + ' unselected siblings were measured (is ' + m.siblingsMeasured + ')', m.siblingsMeasured >= SIBLINGS_MIN],
+    ['every measured ratio is a number', [m.markVsRail, m.markVsFill, m.markVsSiblingsMin, m.fillVsRail, m.textVsFill].every(Number.isFinite)],
     ['indicator vs every unselected sibling >= ' + barFloor + ' (is ' + m.markVsSiblingsMin + ')', m.markVsSiblingsMin >= barFloor],
     ['the cue is not too loud: painted cue share of the box <= ' + MAX_SHARE[m.kind] + ' (is ' + m.markShare + ')', m.markShare <= MAX_SHARE[m.kind]],
     ['the fill is not too loud: selected fill vs the rail <= ' + MAX_TINT + ' (is ' + m.fillVsRail + ')', m.fillVsRail <= MAX_TINT],
