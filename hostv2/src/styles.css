@@ -612,6 +612,8 @@ button{font-family:inherit}
    path whispers as then-rows. Type ramp: ask 40 → headings 19 → body 16 →
    controls 14–15 → whispers 13–14.5. */
 .ask{font-size:clamp(34px,11cqw,40px); font-weight:800; letter-spacing:-.02em; line-height:1.06; margin:var(--sp-3) 0 8px; text-wrap:balance; animation:askin var(--ms-enter) var(--ease-out) both}
+/* A long label or an unbroken address wraps inside the headline's column and never runs over the rail (owner 12/15/2026, independent score). */
+h2.ask{ overflow-wrap:anywhere; }
 @keyframes askin{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
 @keyframes rowin{from{opacity:0}to{opacity:1}}
 .truth{font-size:16px; font-weight:600; letter-spacing:-.02em; color:var(--steel-soft); margin:0 0 6px; line-height:1.45}
