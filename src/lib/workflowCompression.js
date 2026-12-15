@@ -545,3 +545,10 @@ export const deriveEventCompressionSummary = (event, daysUntilFn, phaseOffset) =
     headline,
   };
 };
+
+/**
+ * "The date is close" (hero line, lodging audit 2026-12-14: it said so at 178 days out). Close means the plan has under
+ * 60% of the usual lead time for its type, the 'compressed' and 'rush' levels above; 'tight' (60-99%) is "a little less
+ * runway", not close. Needs the same summary deriveEventCompressionSummary returns, with open urgent steps.
+ */
+export const dateIsClose = (summary) => !!(summary && summary.headline && (summary.level === 'compressed' || summary.level === 'rush'));

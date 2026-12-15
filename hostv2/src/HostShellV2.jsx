@@ -232,7 +232,7 @@ import { PLATFORMS, toCSV, COLUMNS, exportFileSlug } from '@app/lib/csvParsers';
 import { GUEST_IMPORT_BATCHES_KEY, loadImportBatches, persistImportBatches, MAX_PERSISTED_BATCHES, fmtBatchTs } from '@app/lib/importHistory';
 import { downloadCSV } from '@app/lib/download';
 import { deriveEventPhaseProgress, nextPlanAttentionDate } from '@app/lib/phaseProgress';
-import { deriveEventCompressionSummary, taskUrgencyChip } from '@app/lib/workflowCompression';
+import { deriveEventCompressionSummary, taskUrgencyChip, dateIsClose } from '@app/lib/workflowCompression';
 import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending } from '@app/lib/hostSpending';
@@ -14691,7 +14691,7 @@ export default function HostShellV2() {
                       heroIsLateStep, heroSpeaksThisOverdue,
                       heroIsBudget: !!(q0 && (q0.askKind === 'budget-over' || q0.askKind === 'budget')),
                       assurance: heroSpeaksThisOverdue && heroDecisionRow ? heroDecisionRow.assurance : null,
-                      overdueDecisions: od, heroLate: heroLateSubject(q0), compressed: !!(compression && compression.headline),
+                      overdueDecisions: od, heroLate: heroLateSubject(q0), compressed: dateIsClose(compression),
                       overBy: (room != null && room < 0) ? -room : 0, solemn, fmt,
                     });
                     if (line) {
@@ -17759,11 +17759,14 @@ export default function HostShellV2() {
                         // the fact that can cost the host real money this week.
                         const md = moneyDatesFor(event);
                         const dueSoon = md.relevant ? md.rows.filter((r) => !r.passed && r.daysLeft <= 14) : [];
+                        // The next typed date, said with its day even when it is further out than the 14-day raise (audit 2026-12-14, D2).
+                        const nextDate = md.relevant ? md.rows.find((r) => !r.passed) : null;
+                        const withNext = (t) => (nextDate ? t + ' · ' + nextDate.label.toLowerCase() + ' ' + new Date(nextDate.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : t);
                         return {
                           key: 'lodging', label: STAY_HERE(event),
                           sub: dueSoon.length
                             ? dueSoon[0].label.toLowerCase() + ' in ' + dueSoon[0].daysLeft + (dueSoon[0].daysLeft === 1 ? ' day' : ' days')
-                            : (travel.lodging.notBookedCount != null && travel.lodging.roster.length > 0
+                            : withNext(travel.lodging.notBookedCount != null && travel.lodging.roster.length > 0
                               ? (travel.lodging.notBookedCount > 0
                                   ? travel.lodging.notBookedCount + ' of ' + travel.lodging.roster.length + (travel.lodging.hostBooked ? ' have no bed yet' : ' have no room yet')
                                   : (lodgingIsHeld(event) ? 'everyone has a room' : 'everyone has a room lined up · stay not booked'))
