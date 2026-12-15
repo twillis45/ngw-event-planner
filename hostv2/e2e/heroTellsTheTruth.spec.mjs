@@ -243,6 +243,100 @@ for (const k of R3_TYPES) for (const v of ['PL', 'PL2', 'PL3']) {
     } finally { await ctx.close(); }
   });
 }
+// ── R3b: EVERY ask the hero can draw keeps its key on the first screen sideways (independent score 12/15: the first R3 was one ask, the budget, on six plans) ──
+// The asks are read off src/lib/heroAsk.js (ASK_KINDS, VENDOR_ASK_VERBS, SHELL_ASK_KINDS) and seeded; "TRIGGERED" lists the ones a seed can put on the Next-step screen.
+// The others are NOT claimed (see the record): conflict, catering-count, rsvp, vendor-confirm/book/call/chase/pay/reconfirm, coi, decisions, food-provider/service/dietary,
+// menu, get-food/supplies/drinks/food-drinks, do-shopping, catch-up. The seeds below put a "See what's below" calm hero there instead of an ask.
+const Q0 = { ...COOKOUT, id: 'hts-quiet', date: '2027-01-18', totalBudget: 1200, guestEstimate: 8, guests: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => g(n, 'Maybe')),
+  dietaryNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast', venueConfirmed: true,
+  foodChoices: { grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', music: 'Curated playlist + good speaker', game_day: 'No — cookout only', shade_seating: 'Existing patio/yard shade' } };
+const Qv = (id, o) => ({ ...Q0, id: 'ht-ask-' + id, ...o });
+const ASKS = {
+  budget: { ev: Qv('budget', { totalBudget: undefined }), want: 'How much do you want to spend?', keys: ['[data-budget-plan]'] },
+  'budget-over': { ev: Qv('over', { totalBudget: 100, budget: [{ id: 'b1', category: 'Food', label: 'Food', estimated: 900, actual: 900, amount: 900, paid: true }] }), want: 'Bring the plan inside your budget.', keys: ['.cta'] },
+  guests: { ev: Qv('guests', { guests: [], guestEstimate: 0 }), want: 'Add who’s coming.', keys: ['input.bigval-input'] },
+  location: { ev: Qv('town', { venue: '', venueAddress: '', venueConfirmed: false }), want: 'Add your address.', keys: ['input.field', 'button.mini'] },
+  date: { ev: Qv('date', { date: '' }), want: 'Add the day.', keys: ['input.field'] },
+  'start-time': { ev: Qv('start', { startTime: '', startTimeSource: '' }), want: 'Confirm the start time.', keys: ['input[type="time"]', 'button.mini'] },
+  'food-allergy': { ev: Qv('allergy', { dietaryNoted: false }), want: 'Who has a food allergy?', keys: ['.cta'] },
+  'food-calls': { ev: Qv('foodcalls', { foodChoices: {} }), want: 'Make the food calls.', keys: ['.decopt'] },
+};
+const askToday = '2026-12-14';
+const measureAsk = (page, keys) => page.evaluate((keys) => {
+  const vis = (e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
+  const es = document.querySelector('.board[data-shell-view="next"] .escreen.on'); if (!es) return { none: true };
+  const ask = es.querySelector('.ask');
+  const per = keys.map((sel) => {
+    const els = [...es.querySelectorAll(sel)].filter(vis);
+    return els.map((k) => {
+      const r = k.getBoundingClientRect(); const pe = k.style.pointerEvents; k.style.pointerEvents = 'auto';
+      const hit = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2))); k.style.pointerEvents = pe;
+      return { sel, t: (k.innerText || k.getAttribute('aria-label') || k.placeholder || '').replace(/\s+/g, ' ').trim().slice(0, 24), top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), below: Math.max(0, Math.round(r.bottom - innerHeight)), covered: !(hit && (k === hit || k.contains(hit))), hit: hit ? String(hit.className).slice(0, 30) : null };
+    });
+  });
+  return { ask: ask ? ask.innerText.trim() : null, vh: innerHeight, sw: document.documentElement.scrollWidth, vw: innerWidth, per };
+}, keys);
+for (const [name, A] of Object.entries(ASKS)) for (const v of ['PL', 'PL2', 'PL3']) {
+  test(`R3b ask ${name} ${VP[v].name}: its key and field are inside the fold, uncovered`, async ({ browser }) => {
+    test.setTimeout(120_000);
+    const { ctx, page } = await boot(browser, { vp: VP[v], ev: A.ev, today: askToday, skipCalm: true });
+    try {
+      const m = await measureAsk(page, A.keys);
+      expect(m.none, 'the Next-step ask is on screen').toBeFalsy();
+      expect(m.ask, 'the seed draws the ask it names').toBe(A.want);
+      await shot(page, `r3b-${name}-${VP[v].name}`);
+      m.per.forEach((els, i) => expect(els.length, `${A.keys[i]} is on the ${name} ask`).toBeGreaterThan(0));
+      for (const k of m.per.flat()) {
+        expect(k.below, `${name}: ${k.sel} "${k.t}" bottom ${k.bottom} against a ${m.vh}px fold`).toBe(0);
+        expect(k.covered, `${name}: ${k.sel} "${k.t}" is covered by ${k.hit}`).toBe(false);
+      }
+      expect(m.sw, 'no sideways scroll').toBeLessThanOrEqual(m.vw + 1);
+    } finally { await ctx.close(); }
+  });
+}
+// the soft keyboard: a text field takes focus and the viewport loses 40 percent of its height. The field AND its key stay in view.
+const KBD = [
+  ['budget dial (couples)', 'couples', null, '.neu-bd-in', '.neu-bd-save', true],
+  ['guest count', null, 'guests', 'input.bigval-input', null, false],
+  ['address', null, 'location', 'input.field', 'button.mini', false],
+];
+for (const [label, plan, ask, fieldSel, keySel, needsTap] of KBD) for (const v of ['PL', 'PL2', 'PL3']) {
+  test(`R3b keyboard ${label} ${VP[v].name}: the field and its key stay in view at 60 percent height`, async ({ browser }) => {
+    test.setTimeout(150_000);
+    const src = plan ? PLAN[plan] : { ev: ASKS[ask].ev, today: askToday };
+    const { ctx, page } = await boot(browser, { vp: VP[v], ev: src.ev, today: src.today, skipCalm: true });
+    try {
+      let field = page.locator('.board[data-shell-view="next"] .escreen.on ' + fieldSel).first();
+      await shot(page, `r3b-kbd0-${label.split(' ')[0]}-${VP[v].name}`);
+      if (needsTap) { await page.locator('.board[data-shell-view="next"] .escreen.on .neu-bd-mid').first().tap({ timeout: 10_000 }); await page.waitForTimeout(300); field = page.locator('.board[data-shell-view="next"] .escreen.on ' + fieldSel).first(); }
+      expect(await field.count(), 'the field is there').toBe(1);
+      await shot(page, `r3b-kbd1-${label.split(' ')[0]}-${VP[v].name}`);
+      await field.focus({ timeout: 10_000 }); await field.fill(ask === 'location' ? '42 Elm Ct' : '850', { timeout: 10_000 });
+      await page.setViewportSize({ width: VP[v].w, height: Math.round(VP[v].h * 0.6) }); await page.waitForTimeout(900);
+      const r = await page.evaluate(([fs, ks]) => {
+        const f = document.querySelector('.board[data-shell-view="next"] .escreen.on ' + fs); const kk = !ks ? null : [...document.querySelectorAll('.board[data-shell-view="next"] .escreen.on ' + ks)].find((e) => e.getBoundingClientRect().width > 0);
+        const R = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom), h: Math.round(b.height) }; };
+        return { vh: innerHeight, field: R(f), key: R(kk), focus: document.activeElement === f, value: f && f.value };
+      }, [fieldSel, keySel]);
+      expect(r.field, 'the field is drawn').not.toBeNull(); if (keySel) expect(r.key, 'the key is drawn').not.toBeNull();
+      expect(r.field.top, `field top ${r.field.top}`).toBeGreaterThanOrEqual(0); expect(r.field.bottom, `field bottom ${r.field.bottom} against ${r.vh}`).toBeLessThanOrEqual(r.vh);
+      if (keySel) { expect(r.key.top, `key top ${r.key.top}`).toBeGreaterThanOrEqual(0); expect(r.key.bottom, `key bottom ${r.key.bottom} against ${r.vh}`).toBeLessThanOrEqual(r.vh); }
+      expect(r.value, 'what was typed is kept').toBe(ask === 'location' ? '42 Elm Ct' : '850'); expect(r.focus, 'focus stays in the field').toBe(true);
+    } finally { await ctx.close(); }
+  });
+}
+// the dial's tap target and number (independent score: 42px, and 22px down from 38)
+for (const v of ['PL', 'PL2', 'PL3']) test(`R3b dial ${VP[v].name}: the tap target is at least 44px and the number at least 28px`, async ({ browser }) => {
+  test.setTimeout(120_000);
+  const { ev, today } = PLAN.couples;
+  const { ctx, page } = await boot(browser, { vp: VP[v], ev, today, skipCalm: true });
+  try {
+    const d = await page.evaluate(() => { const m = document.querySelector('.board[data-shell-view="next"] .escreen.on .neu-bd-mid'); const a = document.querySelector('.board[data-shell-view="next"] .escreen.on .neu-bd-amt'); const ring = document.querySelector('.board[data-shell-view="next"] .escreen.on .neu-bd-ring');
+      const mb = m.getBoundingClientRect(), ab = a.getBoundingClientRect(), rb = ring.getBoundingClientRect(); return { h: mb.height, w: mb.width, fs: parseFloat(getComputedStyle(a).fontSize), ringW: rb.width, amtW: ab.width }; });
+    expect(d.h, 'tap target height').toBeGreaterThanOrEqual(44); expect(d.w, 'tap target width').toBeGreaterThanOrEqual(44);
+    expect(d.fs, 'the dial number').toBeGreaterThanOrEqual(28); expect(d.amtW, 'the number sits inside its ring').toBeLessThanOrEqual(d.ringW);
+  } finally { await ctx.close(); }
+});
 // the ROTATION itself: portrait, sideways, portrait. The picked answer survives, focus stays on the key, the key is reachable each time.
 for (const k of ['cookout', 'couples', 'wedding']) {
   test(`R3 rotation ${k}: 390x844 to 844x390 and back keeps the answer, the focus and the key`, async ({ browser }) => {
