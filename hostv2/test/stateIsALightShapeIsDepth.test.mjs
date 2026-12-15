@@ -29,7 +29,7 @@ describe('one set of state tokens, applied by state', () => {
   });
   it('light keys carry the lower rim; a part that needs you is lifted with the amber light on its bottom edge (canvas C1)', () => {
     expect(read('theme.js')).toContain("set('--neu-c-rim-lo', isLight ? NEU.edge : 'transparent');");
-    expect(CSS).toContain('inset -1px -1px 0 var(--neu-c-rim-lo), inset 1px 1px 0 var(--neu-c-edge-hi)');
+    expect(CSS).toContain('var(--neu-c-rim-lo-line), var(--neu-c-rim-hi)');
     expect(CSS).toContain('.yp-row:has(.yp-st.is-now){ transform:translateY(var(--neu-lift-y)); box-shadow:var(--neu-lift), var(--neu-lip-needs); }');
   });
   it('the lip, the LED and the tint are tokens in neuTokens.json, read by theme.js', () => {

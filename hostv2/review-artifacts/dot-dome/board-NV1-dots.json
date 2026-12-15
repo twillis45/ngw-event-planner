@@ -1,0 +1,5 @@
+{
+ "tile-needs": "width:7px;height:7px;border-radius:50%;background:var(--neu-warn-light);box-shadow:0 0 6px 1px rgba(var(--neu-warn-rgb),.7)",
+ "lit-now": "width:7px;height:7px;border-radius:50%;background:var(--neu-accent);box-shadow:0 0 6px 1px rgba(var(--neu-accent-rgb),.75),0 0 16px 4px rgba(var(--neu-accent-rgb),.25)",
+ "tile-open": "width:8px;height:8px;border-radius:50%;box-shadow:inset 1px 1px 2px var(--neu-sh-dark),inset -1px -1px 2px var(--neu-sh-light)"
+}

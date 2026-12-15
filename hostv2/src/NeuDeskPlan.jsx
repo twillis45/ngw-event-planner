@@ -47,11 +47,12 @@ function useDrawnTabOrder() {
  * @param {string} [kicker]   the section's state in words ("Needs you", "Open", "Done"), when it has one
  * @param {string} [lede]     one line from the section's own state (its next open step), or its note
  * @param {Array}  [steps]    the section's Start to finish, from partPathFor (null when it has none)
+ * @param {{title:string, rows:Array}} [sections]  a door with no step path lists its page's real sections instead (src/plateSections.js): plain rows, no done marks
  * @param {string} keyLabel   the lit key's accessible name ("Open Your money"); the key itself says "Open"
  * @param {Function} onKey    opens the section's full page
  * @param {*} [children]      a section with a picture of its own (Money's well, the Calendar's rail) draws it here
  */
-export default function NeuDeskPlate({ openK, title, kicker, lede, steps, keyLabel, onKey, children }) {
+export default function NeuDeskPlate({ openK, title, kicker, lede, steps, sections, keyLabel, onKey, children }) {
   useDrawnTabOrder();
   const list = (steps || []).filter(Boolean);
   return (
@@ -67,7 +68,8 @@ export default function NeuDeskPlate({ openK, title, kicker, lede, steps, keyLab
       <div className="neu-dp-body">
         {children}
         {!children && list.length ? <NeuStartToFinish steps={list} tap={{}} heading={title + ', start to finish'} /> : null}
-        {!children && !list.length && !lede ? <p className="neu-dp-plain" data-dp-plain>Nothing to track here yet. Open it to see everything in it.</p> : null}
+        {!children && !list.length && sections && sections.rows.length ? <NeuStartToFinish steps={sections.rows} tap={{}} title={sections.title} heading={title + ', ' + sections.title.toLowerCase()} /> : null}
+        {!children && !list.length && !(sections && sections.rows.length) && !lede ? <p className="neu-dp-plain" data-dp-plain>Nothing to track here yet. Open it to see everything in it.</p> : null}
       </div>
     </aside>
   );

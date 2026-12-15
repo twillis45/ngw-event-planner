@@ -1,0 +1,724 @@
+{
+ "toks": {
+  "done": [
+   93,
+   190,
+   138
+  ],
+  "needs": [
+   227,
+   165,
+   74
+  ],
+  "now": [
+   77,
+   163,
+   255
+  ]
+ },
+ "minDelta": 0.08,
+ "dots": [
+  {
+   "kind": "plan-tile",
+   "state": "done",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 82,
+    "y": 219.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "px": {
+    "delta": 0.12699585751245102,
+    "mean": [
+     104.66666666666667,
+     194.71428571428572,
+     146.57142857142858
+    ],
+    "hue": 147.92173453199365,
+    "edge": [
+     86.875,
+     176.8125,
+     128.9375
+    ]
+   },
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 172.5,
+    "y": 219.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "px": {
+    "delta": 0.04492602002559812,
+    "mean": [
+     31.285714285714285,
+     32.333333333333336,
+     35.285714285714285
+    ],
+    "hue": 224.28571428571422,
+    "edge": [
+     33,
+     34.5625,
+     37.625
+    ]
+   },
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 263,
+    "y": 219.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "px": {
+    "delta": 0.12567171836698482,
+    "mean": [
+     229,
+     171.42857142857142,
+     87.0952380952381
+    ],
+    "hue": 35.657718120805384,
+    "edge": [
+     211.0625,
+     153.875,
+     70.0625
+    ]
+   },
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 353.5,
+    "y": 219.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 82,
+    "y": 309.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 172.5,
+    "y": 309.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 263,
+    "y": 309.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 353.5,
+    "y": 309.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 82,
+    "y": 400.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 172.5,
+    "y": 400.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 82,
+    "y": 524.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 172.5,
+    "y": 524.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "done",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 82,
+    "y": 219.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "px": {
+    "delta": 0.12699585751245102,
+    "mean": [
+     104.66666666666667,
+     194.71428571428572,
+     146.57142857142858
+    ],
+    "hue": 147.92173453199365,
+    "edge": [
+     86.875,
+     176.8125,
+     128.9375
+    ]
+   },
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 172.5,
+    "y": 219.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "px": {
+    "delta": 0.04492602002559812,
+    "mean": [
+     31.285714285714285,
+     32.333333333333336,
+     35.285714285714285
+    ],
+    "hue": 224.28571428571422,
+    "edge": [
+     33,
+     34.5625,
+     37.625
+    ]
+   },
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 263,
+    "y": 219.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "px": {
+    "delta": 0.12567171836698482,
+    "mean": [
+     229,
+     171.42857142857142,
+     87.0952380952381
+    ],
+    "hue": 35.657718120805384,
+    "edge": [
+     211.0625,
+     153.875,
+     70.0625
+    ]
+   },
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 353.5,
+    "y": 219.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 82,
+    "y": 309.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 172.5,
+    "y": 309.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 263,
+    "y": 309.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 353.5,
+    "y": 309.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 82,
+    "y": 400.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 172.5,
+    "y": 400.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 82,
+    "y": 524.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 172.5,
+    "y": 524.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "done",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 82,
+    "y": 219.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "px": {
+    "delta": 0,
+    "mean": [
+     30,
+     32,
+     36
+    ],
+    "hue": 220,
+    "edge": [
+     30,
+     32,
+     36
+    ]
+   },
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 172.5,
+    "y": 219.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "px": {
+    "delta": 0,
+    "mean": [
+     30,
+     32,
+     36
+    ],
+    "hue": 220,
+    "edge": [
+     30,
+     32,
+     36
+    ]
+   },
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 263,
+    "y": 219.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "px": {
+    "delta": 0,
+    "mean": [
+     30,
+     32,
+     36
+    ],
+    "hue": 220,
+    "edge": [
+     30,
+     32,
+     36
+    ]
+   },
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 353.5,
+    "y": 219.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 82,
+    "y": 309.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 172.5,
+    "y": 309.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 263,
+    "y": 309.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 353.5,
+    "y": 309.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 82,
+    "y": 400.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 172.5,
+    "y": 400.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 82,
+    "y": 524.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 172.5,
+    "y": 524.6875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%), radial-gradient(circle, C 52%, C 100%) | C 0px 0px 0px 1px inset, C 0px 1px 2px 0px, C 0px 0px 6px 1px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  }
+ ]
+}

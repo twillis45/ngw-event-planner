@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PS1 · The One-Event Pass · before you pay</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0C0C0C}
+button{border:0;font:inherit;color:inherit;cursor:pointer;padding:0;background:none}
+.rz{position:relative;background:#1E2024;box-shadow:7px 7px 14px #111215,-7px -7px 14px #2A2D32}
+.rz::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 1px 1px 0 #686D75;pointer-events:none}
+.in{position:relative;background:#1B1D20;box-shadow:inset 4px 4px 9px #111215,inset -4px -4px 9px #272A2F}
+.in::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset -1px -1px 0 #686D75;pointer-events:none}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+:focus-visible{outline:2px solid #4DA3FF;outline-offset:3px}
+.pulse{animation:pulse 2.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:8px 8px 16px #0F1012,-8px -8px 16px #2C2F35,inset 1px 1px 0 #686D75,inset 0 -2px 0 rgba(77,163,255,.4),0 8px 12px -10px rgba(77,163,255,.3)}50%{box-shadow:8px 8px 16px #0F1012,-8px -8px 16px #2C2F35,inset 1px 1px 0 #686D75,inset 0 -2px 0 rgba(77,163,255,.8),0 10px 16px -9px rgba(77,163,255,.7)}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+.perk{padding:12px 0;border-top:1px solid #25282D}
+.perk b{display:block;font-size:13.5px;font-weight:600;margin-bottom:2px}
+.perk span{font-size:12px;color:#9AA0A8;line-height:1.45}
+.g{font-size:12px;color:#9AA0A8;line-height:1.45;margin:0}
+.cta{height:58px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:#F4F5F7;background:linear-gradient(145deg,#24272B,#1A1C1F);box-shadow:8px 8px 16px #0F1012,-8px -8px 16px #2C2F35,inset 1px 1px 0 #686D75,inset 0 -2px 0 rgba(77,163,255,.6);text-decoration:none}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#1E2024;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Segoe UI',Roboto,Inter,Helvetica,Arial,sans-serif;color:#E8EAED;padding:28px 24px;display:flex;flex-direction:column;gap:6px">
+  <a href="YP1.dc.html" style="display:flex;align-items:center;gap:6px;font-size:14px;color:#C9CDD2;text-decoration:none;padding:6px 0;align-self:flex-start"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="#C9CDD2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2L2 8l6 6"/></svg>Your plan</a>
+  <h1 style="margin:0 0 8px;font-size:28px;font-weight:800;letter-spacing:-.02em">The One-Event Pass</h1>
+  <span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#9AA0A8">One event · one price</span>
+  <div class="num" style="font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:4px 0 6px">$39</div>
+  <p class="g">Planning stays free. Pay $39 once to send the details to all your vendors, not just the first.</p>
+  <p class="g" style="margin-top:4px">Your vendors pay us nothing — no lead fees, no pay-to-play placement, nothing baked into their quotes. That’s why the pass exists.</p>
+  <div style="margin-top:8px">
+  <div class="perk"><b>Send every vendor the details</b><span>Plan every event free, including sending one vendor the details with a free account. The pass lets you send the details to every vendor on this event.</span></div>
+  <div class="perk"><b>One event, one price</b><span>A single $39 for this event. No monthly fee, no auto-renew, nothing to cancel.</span></div>
+  </div>
+  <p class="g" style="text-align:center;margin-top:10px">Changed your mind? If you haven’t sent the details to another vendor yet, get all $39 back within 14 days.</p>
+  <a href="PS5.dc.html" class="cta pulse" style="margin-top:auto">Get the pass — $39</a>
+  <p class="g" style="text-align:center;margin-top:6px">Secure checkout on Stripe. We never see your card.</p>
+  <p class="g" style="text-align:center;margin-top:6px">Questions about the pass or a charge? events@noguessworksystems.com</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
