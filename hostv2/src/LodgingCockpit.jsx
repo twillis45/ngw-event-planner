@@ -3208,10 +3208,10 @@ function Picked({ event, intel, patch, focus }) {
       <div className="lc-row-form">
         <input className="lc-field" placeholder="Booking code" value={code}
           onChange={(e) => setCode(e.target.value)} aria-label="Booking code" />
-        <label className="lc-field-label" htmlFor="lc-rate-ends">{isPairTrip(event) ? 'Rate ends' : 'Group rate ends'}</label>
+        <label className="lc-field-label" htmlFor="lc-rate-ends">{isHostBookedRental(event) ? 'Booking deadline' : isPairTrip(event) ? 'Rate ends' : 'Group rate ends'}</label>
         <input className="lc-field" id="lc-rate-ends" type="date" value={rateEnds}
           onChange={(e) => setRateEnds(e.target.value)}
-          aria-label={isPairTrip(event) ? 'Last day to book at this rate' : 'Last day to book at the group rate'}
+          aria-label={isHostBookedRental(event) ? 'Last day to book this place' : isPairTrip(event) ? 'Last day to book at this rate' : 'Last day to book at the group rate'}
           /* THE LANDING. Same idiom the shell uses at every focus row —
              scrollIntoView, block:'center', no focus() call. Focusing a date
              input pops the picker on some platforms, which is a modal dialog
@@ -3391,7 +3391,7 @@ function Booked({ event, patch, focus, onDone }) {
       <Panel label="THE MONEY-SAFE DATES">
         <p className="lc-note">Copy these off the booking confirmation — they are the ones with a deadline.</p>
         {[['refundDeadline', 'Refund window closes'], ['installmentDue', 'Next payment due'],
-          ['headcountDue', 'Final headcount due']].filter(([k]) => !(isPairTrip(event) && k === 'headcountDue')).map(([k, label]) => (
+          ['headcountDue', 'Final headcount due']].filter(([k]) => !((isPairTrip(event) || isHostBookedRental(event)) && k === 'headcountDue')).map(([k, label]) => (
           <div key={k} className="lc-date" data-set={md[k] ? '1' : undefined}>
             <i className="neu-lc-led" aria-hidden="true" />
             <span className="lc-row-label">{label}</span>
@@ -3446,14 +3446,15 @@ function StayContact({ event, patch }) {
   const town = String(venueFor(event).city || '').trim();
   const hotel = String(stay.hotelName || '').trim();
   const two = isPairTrip(event);
+  const house = isHostBookedRental(event);   // a rented house: the host or owner, not a group sales desk
   return (
     <Panel label="WHO TO CALL">
-      <p className="lc-note">{two ? 'Keep the front desk’s number where the dates are.' : 'A block is a phone call, not a checkout. Keep the desk’s number where the dates are.'}</p>
+      <p className="lc-note">{house ? 'Keep the host’s number where the dates are.' : two ? 'Keep the front desk’s number where the dates are.' : 'A block is a phone call, not a checkout. Keep the desk’s number where the dates are.'}</p>
       <div className="lc-row-form">
         <input className="lc-field" value={name} onChange={(e) => setName(e.target.value)}
-          placeholder={two ? 'Contact name' : 'Group sales contact'} aria-label={two ? 'Front desk contact name' : 'Group sales contact name'} />
+          placeholder={house ? 'Host name' : two ? 'Contact name' : 'Group sales contact'} aria-label={house ? 'Host name' : two ? 'Front desk contact name' : 'Group sales contact name'} />
         <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <ContactInput kind="phone" label={two ? 'Front desk phone number' : 'Group sales phone number'} className="lc-field" value={phone} onWrite={setPhone}
+          <ContactInput kind="phone" label={house ? 'Host phone number' : two ? 'Front desk phone number' : 'Group sales phone number'} className="lc-field" value={phone} onWrite={setPhone}
             placeholder="Phone" problemClassName="grounding warn-note" />
         </span>
         <button className="cta" disabled={!name.trim() && !phone.trim()}
@@ -3464,7 +3465,7 @@ function StayContact({ event, patch }) {
       {c && contactHref('call', c.phone) && (
         <ContactLink kind="call" value={c.phone} detail={`${c.name || hotel || 'the hotel'} · ${c.phone}`} />
       )}
-      {!(c && contactHref('call', c.phone)) && (hotel || town) && (
+      {!house && !(c && contactHref('call', c.phone)) && (hotel || town) && (
         // No number yet. A LABELLED search is truthful; a fabricated number is
         // not. Same shape cvbIntel already uses for the bureau.
         <a className="cta soft" target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}
@@ -3559,7 +3560,7 @@ function Backups({ event, patch }) {
       {/* travelPlan keeps `{name, note}` and drops any row with no name
           (travelPlan.js:328-331); draftLodgingNote reads them into the guest
           note. Same field names, so what is typed here is what those read. */}
-      <p className="lc-note">{isPairTrip(event) ? 'Rooms sell out. A second place, named now, is the one the two of you fall back on.' : 'Rooms sell out. A second place, named now, is what the group gets told instead of nothing.'}</p>
+      <p className="lc-note">{isHostBookedRental(event) ? 'Rentals get taken. A second place, named now, is what you fall back on.' : isPairTrip(event) ? 'Rooms sell out. A second place, named now, is the one the two of you fall back on.' : 'Rooms sell out. A second place, named now, is what the group gets told instead of nothing.'}</p>
       {shown.map((b, i) => (
         <div key={i} className="lc-row-form">
           <input className="lc-field" value={b.name || ''} onChange={setAt(i, 'name')}
