@@ -113,7 +113,7 @@ What each option costs, in numbers only: restoring `#2F86E8` recovers 0.035 of l
 ## Not verified
 
 - A real display. Everything is Chromium's rendering of computed styles.
-- The Ask sheet, the Pass sheet's non-purchase buttons and the invite sheet: not reached in the run this doc is built from (their Your plan rows were folded or absent for this trip and the taps timed out at 10 seconds). A later run with a DOM-click fallback is queued behind the shared lock; if it lands, the numbers are appended to this file. The panel-button lip is shared (`--neu-lit`), so the lip numbers should carry, but I have not measured those sheets.
+- The Ask sheet, the Pass sheet's non-purchase buttons and the invite sheet: not reached in the run this doc is built from (their Your plan rows were folded or absent for this trip and the taps timed out at 10 seconds). A retry with a DOM-click fallback was queued behind the shared Playwright lock and had not run when this was written; those three sheets remain unmeasured. The panel-button lip is shared (`--neu-lit`), so the lip numbers should carry, but I have not measured those sheets.
 - Bookings at 390 was not reached in this run (Money, Next step and Your plan at 390 were).
 - The pre-12/11 build itself. The override reproduces the old accent on today's code, not the whole old build (other 12/11 to 12/14 changes, such as the rim and key face, remain).
 - The perception in item 3 (what changed on the rail on 12/14). I measured tokens, not eyes.
