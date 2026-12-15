@@ -1,0 +1,350 @@
+{
+ "plan": "elopement",
+ "type": "Elopement",
+ "vp": "1440x900",
+ "phases": 8,
+ "rows": [
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-dest_t_cvb",
+   "label": "Call the destination’s visitors bureau — it’s free (hotel tax pays for it). Ask for: room-",
+   "opened": true,
+   "acts": [
+    "Find the visitors bureau"
+   ],
+   "btns": [
+    "March Through Mar 31 7 left",
+    "April Through Apr 30 3 left",
+    "Early May May 1–15 1 left",
+    "The last week May 16–21 2 left",
+    "On the day Sat, May 22 2 left",
+    "Find the visitors bureau"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-dest_t_lodging",
+   "label": "Confirm the room block or share group hotel options with guests Sat, Oct 24",
+   "opened": true,
+   "acts": [
+    "Open the stay"
+   ],
+   "btns": [
+    "March Through Mar 31 7 left",
+    "April Through Apr 30 3 left",
+    "Early May May 1–15 1 left",
+    "The last week May 16–21 2 left",
+    "On the day Sat, May 22 2 left",
+    "Open the stay"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-dest_t_access",
+   "label": "Walk the whole guest path, not just the room — door widths, the ground between rooms and t",
+   "opened": true,
+   "acts": [
+    "Open the place notes"
+   ],
+   "btns": [
+    "March Through Mar 31 7 left",
+    "April Through Apr 30 3 left",
+    "Early May May 1–15 1 left",
+    "The last week May 16–21 2 left",
+    "On the day Sat, May 22 2 left",
+    "Open the place notes"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_research_license",
+   "label": "Decide which county or state issues your marriage license Mon, Mar 8",
+   "opened": true,
+   "acts": [
+    "Make the call"
+   ],
+   "btns": [
+    "Order and size the rings — allow 6–8 wee",
+    "April Through Apr 30 3 left",
+    "Early May May 1–15 1 left",
+    "The last week May 16–21 2 left",
+    "On the day Sat, May 22 2 left",
+    "Make the call"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_research_clerk",
+   "label": "Look up the county clerk: waiting period, validity window, witness count, ID + fee, whethe",
+   "opened": true,
+   "acts": [
+    "Check it off"
+   ],
+   "btns": [
+    "Build the arrivals/departures grid — who",
+    "Order and size the rings — allow 6–8 wee",
+    "April Through Apr 30 3 left",
+    "Early May May 1–15 1 left",
+    "The last week May 16–21 2 left",
+    "On the day Sat, May 22 2 left"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_book_photog",
+   "label": "Book elopement photographer (and officiant); confirm they know the location + permit Mon, ",
+   "opened": true,
+   "acts": [
+    "Line them up"
+   ],
+   "btns": [
+    "Order and size the rings — allow 6–8 wee",
+    "April Through Apr 30 3 left",
+    "Early May May 1–15 1 left",
+    "The last week May 16–21 2 left",
+    "On the day Sat, May 22 2 left",
+    "Line them up"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_permit",
+   "label": "Submit special-use permit for the park/site; note any monitor fee and per-vehicle entrance",
+   "opened": true,
+   "acts": [
+    "Open the place rules"
+   ],
+   "btns": [
+    "Order and size the rings — allow 6–8 wee",
+    "April Through Apr 30 3 left",
+    "Early May May 1–15 1 left",
+    "The last week May 16–21 2 left",
+    "On the day Sat, May 22 2 left",
+    "Open the place rules"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_travel",
+   "label": "Book flights/drive plan + lodging near the site; build buffer days for weather Tue, Mar 23",
+   "opened": true,
+   "acts": [
+    "Open the airports"
+   ],
+   "btns": [
+    "Order and size the rings — allow 6–8 wee",
+    "April Through Apr 30 3 left",
+    "Early May May 1–15 1 left",
+    "The last week May 16–21 2 left",
+    "On the day Sat, May 22 2 left",
+    "Open the airports"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-dest_t_grid",
+   "label": "Build the arrivals/departures grid — who gets in when Tue, Mar 23",
+   "opened": true,
+   "acts": [
+    "Open arrivals"
+   ],
+   "btns": [
+    "Order and size the rings — allow 6–8 wee",
+    "April Through Apr 30 3 left",
+    "Early May May 1–15 1 left",
+    "The last week May 16–21 2 left",
+    "On the day Sat, May 22 2 left",
+    "Open arrivals"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_rings",
+   "label": "Order and size the rings — allow 6–8 weeks for making, engraving and any resize Sat, Mar 2",
+   "opened": true,
+   "acts": [
+    "Check it off"
+   ],
+   "btns": [
+    "Build the arrivals/departures grid — who",
+    "Order and size the rings — allow 6–8 wee",
+    "April Through Apr 30 3 left",
+    "Early May May 1–15 1 left",
+    "The last week May 16–21 2 left",
+    "On the day Sat, May 22 2 left"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-dest_t_transport",
+   "label": "Confirm the ground-transport plan — shuttle, self-drive, or real rideshare coverage Wed, A",
+   "opened": true,
+   "acts": [
+    "Open rides"
+   ],
+   "btns": [
+    "Choose attire + any alterations; write a",
+    "Send guests the getting-here info — how ",
+    "Early May May 1–15 1 left",
+    "The last week May 16–21 2 left",
+    "On the day Sat, May 22 2 left",
+    "Open rides"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_attire_vows",
+   "label": "Choose attire + any alterations; write and practice vows Thu, Apr 22",
+   "opened": true,
+   "acts": [
+    "Open your vendors"
+   ],
+   "btns": [
+    "Choose attire + any alterations; write a",
+    "Send guests the getting-here info — how ",
+    "Early May May 1–15 1 left",
+    "The last week May 16–21 2 left",
+    "On the day Sat, May 22 2 left",
+    "Open your vendors"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-dest_t_info",
+   "label": "Send guests the getting-here info — how to get there, hotel, transport, cutoff dates Thu, ",
+   "opened": true,
+   "acts": [
+    "Open travel & stays"
+   ],
+   "btns": [
+    "Choose attire + any alterations; write a",
+    "Send guests the getting-here info — how ",
+    "Early May May 1–15 1 left",
+    "The last week May 16–21 2 left",
+    "On the day Sat, May 22 2 left",
+    "Open travel & stays"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_get_license",
+   "label": "Appear in person at the clerk's office for the license (both parties, valid ID); confirm i",
+   "opened": true,
+   "acts": [
+    "Check it off"
+   ],
+   "btns": [
+    "March Through Mar 31 7 left",
+    "April Through Apr 30 3 left",
+    "Early May May 1–15 1 left",
+    "Appear in person at the clerk's office f",
+    "The last week May 16–21 2 left",
+    "On the day Sat, May 22 2 left"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_confirm",
+   "label": "Confirm photographer/officiant arrival, check the forecast, set the day-of timeline, order",
+   "opened": true,
+   "acts": [
+    "Line them up"
+   ],
+   "btns": [
+    "Early May May 1–15 1 left",
+    "The last week May 16–21 2 left",
+    "Confirm photographer/officiant arrival, ",
+    "Drop welcome bags at the hotel for out-o",
+    "On the day Sat, May 22 2 left",
+    "Line them up"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-dest_t_welcome",
+   "label": "Drop welcome bags at the hotel for out-of-town guests Fri, May 21",
+   "opened": true,
+   "acts": [
+    "Check it off"
+   ],
+   "btns": [
+    "April Through Apr 30 3 left",
+    "Early May May 1–15 1 left",
+    "The last week May 16–21 2 left",
+    "Confirm photographer/officiant arrival, ",
+    "Drop welcome bags at the hotel for out-o",
+    "On the day Sat, May 22 2 left"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_sign",
+   "label": "Sign the license with officiant + witnesses; photographer captures it; mail/return to the ",
+   "opened": true,
+   "acts": [
+    "See the day plan"
+   ],
+   "btns": [
+    "Early May May 1–15 1 left",
+    "The last week May 16–21 2 left",
+    "On the day Sat, May 22 2 left",
+    "Sign the license with officiant + witnes",
+    "Pack out everything (leave no trace), re",
+    "See the day plan"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_reset",
+   "label": "Pack out everything (leave no trace), recycle bottles, send announcement if telling family",
+   "opened": true,
+   "acts": [
+    "See the day plan"
+   ],
+   "btns": [
+    "Early May May 1–15 1 left",
+    "The last week May 16–21 2 left",
+    "On the day Sat, May 22 2 left",
+    "Sign the license with officiant + witnes",
+    "Pack out everything (leave no trace), re",
+    "See the day plan"
+   ]
+  }
+ ],
+ "seen": 18,
+ "withAction": 18,
+ "noAction": 0,
+ "noOpen": 0,
+ "airportRows": [
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_travel",
+   "label": "Book flights/drive plan + lodging near the site; build buffer days for weather Tue, Mar 23",
+   "opened": true,
+   "acts": [
+    "Open the airports"
+   ],
+   "btns": [
+    "Order and size the rings — allow 6–8 wee",
+    "April Through Apr 30 3 left",
+    "Early May May 1–15 1 left",
+    "The last week May 16–21 2 left",
+    "On the day Sat, May 22 2 left",
+    "Open the airports"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-dest_t_transport",
+   "label": "Confirm the ground-transport plan — shuttle, self-drive, or real rideshare coverage Wed, A",
+   "opened": true,
+   "acts": [
+    "Open rides"
+   ],
+   "btns": [
+    "Choose attire + any alterations; write a",
+    "Send guests the getting-here info — how ",
+    "Early May May 1–15 1 left",
+    "The last week May 16–21 2 left",
+    "On the day Sat, May 22 2 left",
+    "Open rides"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-dest_t_info",
+   "label": "Send guests the getting-here info — how to get there, hotel, transport, cutoff dates Thu, ",
+   "opened": true,
+   "acts": [
+    "Open travel & stays"
+   ],
+   "btns": [
+    "Choose attire + any alterations; write a",
+    "Send guests the getting-here info — how ",
+    "Early May May 1–15 1 left",
+    "The last week May 16–21 2 left",
+    "On the day Sat, May 22 2 left",
+    "Open travel & stays"
+   ]
+  }
+ ]
+}

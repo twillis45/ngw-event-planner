@@ -1,0 +1,349 @@
+{
+ "plan": "birthday",
+ "type": "Birthday",
+ "vp": "1440x900",
+ "phases": 5,
+ "rows": [
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_invite",
+   "label": "Send invites with date/time/place + RSVP-by + allergy ask Up next · Tue, Apr 27",
+   "opened": true,
+   "acts": [
+    "Open the invite"
+   ],
+   "btns": [
+    "If you are renting a room, ask for its s",
+    "Early May May 1–8 2 left",
+    "The last week May 9–14 3 left",
+    "On the day Sat, May 15 4 left",
+    "After the party 9 left",
+    "Open the invite"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_lists",
+   "label": "Keep an A-list and a B-list, and do not count on a share of guests declining, especially f",
+   "opened": true,
+   "acts": [
+    "Open your guest list"
+   ],
+   "btns": [
+    "If you are renting a room, ask for its s",
+    "Early May May 1–8 2 left",
+    "The last week May 9–14 3 left",
+    "On the day Sat, May 15 4 left",
+    "After the party 9 left",
+    "Open your guest list"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_venue_check",
+   "label": "If you are renting a room, ask for its seated capacity, not its maximum (a room advertised",
+   "opened": true,
+   "acts": [
+    "Open Venue"
+   ],
+   "btns": [
+    "If you are renting a room, ask for its s",
+    "Early May May 1–8 2 left",
+    "The last week May 9–14 3 left",
+    "On the day Sat, May 15 4 left",
+    "After the party 9 left",
+    "Open Venue"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_rsvp",
+   "label": "Chase non-responders; lock the count Sat, May 8",
+   "opened": true,
+   "acts": [
+    "Open guests"
+   ],
+   "btns": [
+    "Chase non-responders; lock the count Sat",
+    "Serve food throughout, especially foods ",
+    "The last week May 9–14 3 left",
+    "On the day Sat, May 15 4 left",
+    "After the party 9 left",
+    "Open guests"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_host_rules",
+   "label": "Serve food throughout, especially foods high in protein and healthy fat. Keep non-alcoholi",
+   "opened": true,
+   "acts": [
+    "Check it off"
+   ],
+   "btns": [
+    "Early May May 1–8 2 left",
+    "Chase non-responders; lock the count Sat",
+    "Serve food throughout, especially foods ",
+    "The last week May 9–14 3 left",
+    "On the day Sat, May 15 4 left",
+    "After the party 9 left"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_decor_shop",
+   "label": "Decor, balloons, drinks, paper goods, favors run Wed, May 12",
+   "opened": true,
+   "acts": [
+    "Open the list"
+   ],
+   "btns": [
+    "Decor, balloons, drinks, paper goods, fa",
+    "Food + pick up the cake Fri, May 14",
+    "Prep the make-ahead sides; assemble the ",
+    "On the day Sat, May 15 4 left",
+    "After the party 9 left",
+    "Open the list"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_food_shop",
+   "label": "Food + pick up the cake Fri, May 14",
+   "opened": true,
+   "acts": [
+    "Plan the menu"
+   ],
+   "btns": [
+    "Decor, balloons, drinks, paper goods, fa",
+    "Food + pick up the cake Fri, May 14",
+    "Prep the make-ahead sides; assemble the ",
+    "On the day Sat, May 15 4 left",
+    "After the party 9 left",
+    "Plan the menu"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_prep_ahead",
+   "label": "Prep the make-ahead sides; assemble the favor bags; charge the speaker Fri, May 14",
+   "opened": true,
+   "acts": [
+    "Check it off"
+   ],
+   "btns": [
+    "The last week May 9–14 3 left",
+    "Decor, balloons, drinks, paper goods, fa",
+    "Food + pick up the cake Fri, May 14",
+    "Prep the make-ahead sides; assemble the ",
+    "On the day Sat, May 15 4 left",
+    "After the party 9 left"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_decorate",
+   "label": "Hang decor, blow up balloons, set the table + food station Sat, May 15",
+   "opened": true,
+   "acts": [
+    "See the day plan"
+   ],
+   "btns": [
+    "Hang decor, blow up balloons, set the ta",
+    "Chill drinks; set up the drinks station ",
+    "Cake + candles moment; cut + serve Sat, ",
+    "Pack leftovers, hand out favors, bag tra",
+    "After the party 9 left",
+    "See the day plan"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_chill",
+   "label": "Chill drinks; set up the drinks station + ice Sat, May 15",
+   "opened": true,
+   "acts": [
+    "See the day plan"
+   ],
+   "btns": [
+    "Hang decor, blow up balloons, set the ta",
+    "Chill drinks; set up the drinks station ",
+    "Cake + candles moment; cut + serve Sat, ",
+    "Pack leftovers, hand out favors, bag tra",
+    "After the party 9 left",
+    "See the day plan"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_cake",
+   "label": "Cake + candles moment; cut + serve Sat, May 15",
+   "opened": true,
+   "acts": [
+    "See the day plan"
+   ],
+   "btns": [
+    "Hang decor, blow up balloons, set the ta",
+    "Chill drinks; set up the drinks station ",
+    "Cake + candles moment; cut + serve Sat, ",
+    "Pack leftovers, hand out favors, bag tra",
+    "After the party 9 left",
+    "See the day plan"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_reset",
+   "label": "Pack leftovers, hand out favors, bag trash + recycling, deflate/clear decor Sat, May 15",
+   "opened": true,
+   "acts": [
+    "See the day plan"
+   ],
+   "btns": [
+    "Hang decor, blow up balloons, set the ta",
+    "Chill drinks; set up the drinks station ",
+    "Cake + candles moment; cut + serve Sat, ",
+    "Pack leftovers, hand out favors, bag tra",
+    "After the party 9 left",
+    "See the day plan"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_giftlog",
+   "label": "Go through the gifts with the guest list beside you and write down the giver next to each ",
+   "opened": true,
+   "acts": [
+    "Log gifts and cash"
+   ],
+   "btns": [
+    "Pull out the handful of photos worth pri",
+    "Ask for the refundable deposits back: th",
+    "Pay the last invoices while the numbers ",
+    "Write the thank-yous off the gift log, n",
+    "Thank the people who did the work rather",
+    "Log gifts and cash"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_cashgifts",
+   "label": "Record the cash and gift cards separately, with the amount, then put them somewhere that i",
+   "opened": true,
+   "acts": [
+    "Log gifts and cash"
+   ],
+   "btns": [
+    "Pull out the handful of photos worth pri",
+    "Ask for the refundable deposits back: th",
+    "Pay the last invoices while the numbers ",
+    "Write the thank-yous off the gift log, n",
+    "Thank the people who did the work rather",
+    "Log gifts and cash"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_absent",
+   "label": "Add the gifts that arrived by mail or came from people who could not make it — those are t",
+   "opened": true,
+   "acts": [
+    "Log gifts and cash"
+   ],
+   "btns": [
+    "Pull out the handful of photos worth pri",
+    "Ask for the refundable deposits back: th",
+    "Pay the last invoices while the numbers ",
+    "Write the thank-yous off the gift log, n",
+    "Thank the people who did the work rather",
+    "Log gifts and cash"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_album",
+   "label": "Start a shared album and send the link to everyone who was there, asking them to drop in w",
+   "opened": true,
+   "acts": [
+    "Open your guest list"
+   ],
+   "btns": [
+    "Pull out the handful of photos worth pri",
+    "Ask for the refundable deposits back: th",
+    "Pay the last invoices while the numbers ",
+    "Write the thank-yous off the gift log, n",
+    "Thank the people who did the work rather",
+    "Open your guest list"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_bestshots",
+   "label": "Pull out the handful of photos worth printing — the candles, the whole room together — and",
+   "opened": true,
+   "acts": [
+    "Open guests"
+   ],
+   "btns": [
+    "Pull out the handful of photos worth pri",
+    "Ask for the refundable deposits back: th",
+    "Pay the last invoices while the numbers ",
+    "Write the thank-yous off the gift log, n",
+    "Thank the people who did the work rather",
+    "Open guests"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_deposits",
+   "label": "Ask for the refundable deposits back: the venue or clubhouse hold, the rental damage depos",
+   "opened": true,
+   "acts": [
+    "Line them up"
+   ],
+   "btns": [
+    "Pull out the handful of photos worth pri",
+    "Ask for the refundable deposits back: th",
+    "Pay the last invoices while the numbers ",
+    "Write the thank-yous off the gift log, n",
+    "Thank the people who did the work rather",
+    "Line them up"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_invoices",
+   "label": "Pay the last invoices while the numbers are fresh — the bartender's hours, anything that r",
+   "opened": true,
+   "acts": [
+    "Line them up"
+   ],
+   "btns": [
+    "Pull out the handful of photos worth pri",
+    "Ask for the refundable deposits back: th",
+    "Pay the last invoices while the numbers ",
+    "Write the thank-yous off the gift log, n",
+    "Thank the people who did the work rather",
+    "Line them up"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_thanks",
+   "label": "Write the thank-yous off the gift log, naming the actual gift so it does not read as a for",
+   "opened": true,
+   "acts": [
+    "Open your guest list"
+   ],
+   "btns": [
+    "Pull out the handful of photos worth pri",
+    "Ask for the refundable deposits back: th",
+    "Pay the last invoices while the numbers ",
+    "Write the thank-yous off the gift log, n",
+    "Thank the people who did the work rather",
+    "Open your guest list"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_thanks_help",
+   "label": "Thank the people who did the work rather than brought a box — whoever picked up the cake, ",
+   "opened": true,
+   "acts": [
+    "Open your guest list"
+   ],
+   "btns": [
+    "Pull out the handful of photos worth pri",
+    "Ask for the refundable deposits back: th",
+    "Pay the last invoices while the numbers ",
+    "Write the thank-yous off the gift log, n",
+    "Thank the people who did the work rather",
+    "Open your guest list"
+   ]
+  }
+ ],
+ "seen": 21,
+ "withAction": 21,
+ "noAction": 0,
+ "noOpen": 0,
+ "airportRows": []
+}

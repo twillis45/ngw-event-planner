@@ -1,0 +1,29 @@
+{
+ "exits": [
+  {
+   "name": "Escape",
+   "opened": true,
+   "closed": false,
+   "err": ""
+  },
+  {
+   "name": "close button",
+   "opened": false,
+   "closed": true,
+   "err": "locator.click: Timeout 2000ms exceeded."
+  },
+  {
+   "name": "tap outside (4,4)",
+   "opened": false,
+   "closed": true,
+   "err": ""
+  },
+  {
+   "name": "tap scrim (700,200)",
+   "opened": false,
+   "closed": true,
+   "err": ""
+  }
+ ],
+ "moreCount": 1
+}

@@ -1,0 +1,136 @@
+{
+ "first": [
+  {
+   "nm": "What’s counted Close ▴",
+   "c": {
+    "name": "What’s counted Close ▴",
+    "onScreen": true,
+    "y": 77,
+    "h": 44
+   },
+   "info": {
+    "rect": [
+     327,
+     77,
+     676,
+     44
+    ],
+    "top": "DIV.escreen on",
+    "inert": true,
+    "ariaHidden": false,
+    "opacity": "1",
+    "vis": "visible",
+    "why": "slidepanel-inner"
+   },
+   "err": "locator.click: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-zz=\"39\"]').first()\u001b[22m\n\u001b[2m    - locator resolved to <button data-zz=\"39\" type=\"button\" class=\"wc-bar\" data-wc-bar=\"true\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is inert\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is inert\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    4 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is inert\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 500ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n"
+  },
+  {
+   "nm": "Confirm the first day’s start time",
+   "c": {
+    "name": "Confirm the first day’s start time",
+    "onScreen": true,
+    "y": 231,
+    "h": 44
+   },
+   "info": {
+    "rect": [
+     327,
+     231,
+     676,
+     44
+    ],
+    "top": "H2.ask",
+    "inert": true,
+    "ariaHidden": false,
+    "opacity": "1",
+    "vis": "visible",
+    "why": "slidepanel-inner"
+   },
+   "err": "locator.click: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-zz=\"40\"]').first()\u001b[22m\n\u001b[2m    - locator resolved to <button class=\"frow\" data-zz=\"40\" data-plan-part=\"datetime\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is inert\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is inert\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    5 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is inert\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 500ms\u001b[22m\n"
+  },
+  {
+   "nm": "Set your budget",
+   "c": {
+    "name": "Set your budget",
+    "onScreen": true,
+    "y": 407,
+    "h": 44
+   },
+   "info": {
+    "rect": [
+     327,
+     407,
+     676,
+     44
+    ],
+    "top": "P.",
+    "inert": true,
+    "ariaHidden": false,
+    "opacity": "1",
+    "vis": "visible",
+    "why": "slidepanel-inner"
+   },
+   "err": "locator.click: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-zz=\"44\"]').first()\u001b[22m\n\u001b[2m    - locator resolved to <button class=\"frow\" data-zz=\"44\" data-plan-part=\"budget\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is inert\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is inert\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    5 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is inert\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 500ms\u001b[22m\n"
+  },
+  {
+   "nm": "Checklist Worth a look — 5 late",
+   "c": {
+    "name": "Checklist Worth a look — 20 late",
+    "onScreen": true,
+    "y": 538,
+    "h": 44
+   },
+   "info": {
+    "rect": [
+     601,
+     538,
+     241,
+     44
+    ],
+    "top": "DIV.shell-pane shell-pane-detail",
+    "inert": true,
+    "ariaHidden": false,
+    "opacity": "1",
+    "vis": "visible",
+    "why": "pills"
+   },
+   "err": "locator.click: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-zz=\"47\"]').first()\u001b[22m\n\u001b[2m    - locator resolved to <button data-zz=\"47\" class=\"pill p-warn\" title=\"Worth a look\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is inert\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is inert\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    5 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is inert\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 500ms\u001b[22m\n"
+  }
+ ],
+ "paletteN": 30,
+ "palette": [
+  {
+   "name": "Done",
+   "info": {
+    "rect": [
+     970,
+     106,
+     47,
+     44
+    ],
+    "top": "BUTTON.palette-done|",
+    "chain": [
+     "BUTTON.palette-done",
+     "DIV.palette-head",
+     "DIV.palette",
+     "DIV.palette-scrim",
+     "DIV.stagewrap stagewrap--responsiv",
+     "DIV.",
+     "BODY.",
+     "HTML."
+    ]
+   },
+   "err": ""
+  },
+  {
+   "name": "Search places and plans",
+   "info": null,
+   "err": "locator.click: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-zz=\"1\"]').first()\u001b[22m\n"
+  },
+  {
+   "name": "Ask No Guesswork a question, answered from your plan",
+   "info": null,
+   "err": "locator.click: Timeout 2500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-zz=\"2\"]').first()\u001b[22m\n"
+  }
+ ]
+}

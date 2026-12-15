@@ -1,0 +1,382 @@
+{
+ "plan": "group",
+ "type": "Group Trip",
+ "vp": "1440x900",
+ "phases": 7,
+ "rows": [
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-dest_t_cvb",
+   "label": "Call the destination’s visitors bureau — it’s free (hotel tax pays for it). Ask for: room-",
+   "opened": true,
+   "acts": [
+    "Find the visitors bureau"
+   ],
+   "btns": [
+    "November 2027 Through Nov 30 6 left",
+    "December 2027 Through Dec 31 1 left",
+    "January Through Jan 31 5 left",
+    "February Through Feb 29 4 left",
+    "The last week Feb 29–Mar 5 1 left",
+    "Find the visitors bureau"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-dest_t_lodging",
+   "label": "Confirm the room block or share group hotel options with guests Mon, Aug 9",
+   "opened": true,
+   "acts": [
+    "Open the stay"
+   ],
+   "btns": [
+    "November 2027 Through Nov 30 6 left",
+    "December 2027 Through Dec 31 1 left",
+    "January Through Jan 31 5 left",
+    "February Through Feb 29 4 left",
+    "The last week Feb 29–Mar 5 1 left",
+    "Open the stay"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_commit",
+   "label": "Ask each person for a firm yes. \"Probably\" and \"I'll try\" are not a yes until the deposit ",
+   "opened": true,
+   "acts": [
+    "Open guests"
+   ],
+   "btns": [
+    "Offer two or three date ranges and give ",
+    "December 2027 Through Dec 31 1 left",
+    "January Through Jan 31 5 left",
+    "February Through Feb 29 4 left",
+    "The last week Feb 29–Mar 5 1 left",
+    "Open guests"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_money",
+   "label": "Put the money plan in writing before anyone books: what is shared, what each person pays o",
+   "opened": true,
+   "acts": [
+    "Open your money"
+   ],
+   "btns": [
+    "Offer two or three date ranges and give ",
+    "December 2027 Through Dec 31 1 left",
+    "January Through Jan 31 5 left",
+    "February Through Feb 29 4 left",
+    "The last week Feb 29–Mar 5 1 left",
+    "Open your money"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_deposit",
+   "label": "Collect each person's deposit within 48 hours of locking the dates, and tell everyone thei",
+   "opened": true,
+   "acts": [
+    "Open your money"
+   ],
+   "btns": [
+    "Offer two or three date ranges and give ",
+    "December 2027 Through Dec 31 1 left",
+    "January Through Jan 31 5 left",
+    "February Through Feb 29 4 left",
+    "The last week Feb 29–Mar 5 1 left",
+    "Open your money"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_book_stay",
+   "label": "Book the place: check its cancellation policy before you pay, and pay by credit card throu",
+   "opened": true,
+   "acts": [
+    "Open where everyone stays"
+   ],
+   "btns": [
+    "Offer two or three date ranges and give ",
+    "December 2027 Through Dec 31 1 left",
+    "January Through Jan 31 5 left",
+    "February Through Feb 29 4 left",
+    "The last week Feb 29–Mar 5 1 left",
+    "Open where everyone stays"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_check_listing",
+   "label": "Before you pay, search the listing's address with the owner's name. If other ads show the ",
+   "opened": true,
+   "acts": [
+    "Open where everyone stays"
+   ],
+   "btns": [
+    "Offer two or three date ranges and give ",
+    "December 2027 Through Dec 31 1 left",
+    "January Through Jan 31 5 left",
+    "February Through Feb 29 4 left",
+    "The last week Feb 29–Mar 5 1 left",
+    "Open where everyone stays"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_send_travel",
+   "label": "Send everyone the dates and the town so each person books their own flight or drive Mon, N",
+   "opened": true,
+   "acts": [
+    "Open the airports"
+   ],
+   "btns": [
+    "Offer two or three date ranges and give ",
+    "December 2027 Through Dec 31 1 left",
+    "January Through Jan 31 5 left",
+    "February Through Feb 29 4 left",
+    "The last week Feb 29–Mar 5 1 left",
+    "Open the airports"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_dates",
+   "label": "Offer two or three date ranges and give everyone three days to answer Sun, Nov 7",
+   "opened": true,
+   "acts": [
+    "Ask on the invite"
+   ],
+   "btns": [
+    "December 2027 Through Dec 31 1 left",
+    "January Through Jan 31 5 left",
+    "February Through Feb 29 4 left",
+    "The last week Feb 29–Mar 5 1 left",
+    "Ask on the invite",
+    "Confirm it’s done"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-dest_t_access",
+   "label": "Walk the whole guest path, not just the room — door widths, the ground between rooms and t",
+   "opened": true,
+   "acts": [
+    "Open the place notes"
+   ],
+   "btns": [
+    "December 2027 Through Dec 31 1 left",
+    "Walk the whole guest path, not just the ",
+    "January Through Jan 31 5 left",
+    "February Through Feb 29 4 left",
+    "The last week Feb 29–Mar 5 1 left",
+    "Open the place notes"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-dest_t_grid",
+   "label": "Build the arrivals/departures grid — who gets in when Thu, Jan 6",
+   "opened": true,
+   "acts": [
+    "Open arrivals"
+   ],
+   "btns": [
+    "Send everyone the trip details: the date",
+    "Settle who sleeps where: draw lots for t",
+    "Reserve the group dinners. A table for t",
+    "February Through Feb 29 4 left",
+    "The last week Feb 29–Mar 5 1 left",
+    "Open arrivals"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-dest_t_transport",
+   "label": "Confirm the ground-transport plan — shuttle, self-drive, or real rideshare coverage Fri, J",
+   "opened": true,
+   "acts": [
+    "Open rides"
+   ],
+   "btns": [
+    "Send everyone the trip details: the date",
+    "Settle who sleeps where: draw lots for t",
+    "Reserve the group dinners. A table for t",
+    "February Through Feb 29 4 left",
+    "The last week Feb 29–Mar 5 1 left",
+    "Open rides"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_details",
+   "label": "Send everyone the trip details: the dates, the address, the few things everyone does toget",
+   "opened": true,
+   "acts": [
+    "Draft the trip details"
+   ],
+   "btns": [
+    "Send everyone the trip details: the date",
+    "Settle who sleeps where: draw lots for t",
+    "Reserve the group dinners. A table for t",
+    "February Through Feb 29 4 left",
+    "The last week Feb 29–Mar 5 1 left",
+    "Draft the trip details"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_rooms",
+   "label": "Settle who sleeps where: draw lots for the best rooms, and keep the early risers apart fro",
+   "opened": true,
+   "acts": [
+    "Plan who sleeps where"
+   ],
+   "btns": [
+    "Send everyone the trip details: the date",
+    "Settle who sleeps where: draw lots for t",
+    "Reserve the group dinners. A table for t",
+    "February Through Feb 29 4 left",
+    "The last week Feb 29–Mar 5 1 left",
+    "Plan who sleeps where"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_dinners",
+   "label": "Reserve the group dinners. A table for the whole group needs a booking Mon, Jan 31",
+   "opened": true,
+   "acts": [
+    "Line them up"
+   ],
+   "btns": [
+    "Send everyone the trip details: the date",
+    "Settle who sleeps where: draw lots for t",
+    "Reserve the group dinners. A table for t",
+    "February Through Feb 29 4 left",
+    "The last week Feb 29–Mar 5 1 left",
+    "Line them up"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_balance",
+   "label": "Collect the rest of each person's share Sat, Feb 5",
+   "opened": true,
+   "acts": [
+    "Split the costs"
+   ],
+   "btns": [
+    "Collect the rest of each person's share ",
+    "Send guests the getting-here info — how ",
+    "Confirm every reservation: the place to ",
+    "Send a short list of house norms, includ",
+    "The last week Feb 29–Mar 5 1 left",
+    "Split the costs"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-dest_t_info",
+   "label": "Send guests the getting-here info — how to get there, hotel, transport, cutoff dates Sat, ",
+   "opened": true,
+   "acts": [
+    "Open travel & stays"
+   ],
+   "btns": [
+    "Collect the rest of each person's share ",
+    "Send guests the getting-here info — how ",
+    "Confirm every reservation: the place to ",
+    "Send a short list of house norms, includ",
+    "The last week Feb 29–Mar 5 1 left",
+    "Open travel & stays"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_confirm",
+   "label": "Confirm every reservation: the place to stay, the dinners, and anything else that is booke",
+   "opened": true,
+   "acts": [
+    "Reconfirm each booking"
+   ],
+   "btns": [
+    "Collect the rest of each person's share ",
+    "Send guests the getting-here info — how ",
+    "Confirm every reservation: the place to ",
+    "Send a short list of house norms, includ",
+    "The last week Feb 29–Mar 5 1 left",
+    "Reconfirm each booking"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_norms",
+   "label": "Send a short list of house norms, including the booking site's rule against parties at a r",
+   "opened": true,
+   "acts": [
+    "Open updates to everyone"
+   ],
+   "btns": [
+    "Collect the rest of each person's share ",
+    "Send guests the getting-here info — how ",
+    "Confirm every reservation: the place to ",
+    "Send a short list of house norms, includ",
+    "The last week Feb 29–Mar 5 1 left",
+    "Open updates to everyone"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-dest_t_welcome",
+   "label": "Drop welcome bags at the hotel for out-of-town guests Sun, Mar 5",
+   "opened": true,
+   "acts": [
+    "Check it off"
+   ],
+   "btns": [
+    "November 2027 Through Nov 30 6 left",
+    "December 2027 Through Dec 31 1 left",
+    "January Through Jan 31 5 left",
+    "February Through Feb 29 4 left",
+    "The last week Feb 29–Mar 5 1 left",
+    "Drop welcome bags at the hotel for out-o"
+   ]
+  }
+ ],
+ "seen": 20,
+ "withAction": 20,
+ "noAction": 0,
+ "noOpen": 0,
+ "airportRows": [
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_send_travel",
+   "label": "Send everyone the dates and the town so each person books their own flight or drive Mon, N",
+   "opened": true,
+   "acts": [
+    "Open the airports"
+   ],
+   "btns": [
+    "Offer two or three date ranges and give ",
+    "December 2027 Through Dec 31 1 left",
+    "January Through Jan 31 5 left",
+    "February Through Feb 29 4 left",
+    "The last week Feb 29–Mar 5 1 left",
+    "Open the airports"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-dest_t_transport",
+   "label": "Confirm the ground-transport plan — shuttle, self-drive, or real rideshare coverage Fri, J",
+   "opened": true,
+   "acts": [
+    "Open rides"
+   ],
+   "btns": [
+    "Send everyone the trip details: the date",
+    "Settle who sleeps where: draw lots for t",
+    "Reserve the group dinners. A table for t",
+    "February Through Feb 29 4 left",
+    "The last week Feb 29–Mar 5 1 left",
+    "Open rides"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-dest_t_info",
+   "label": "Send guests the getting-here info — how to get there, hotel, transport, cutoff dates Sat, ",
+   "opened": true,
+   "acts": [
+    "Open travel & stays"
+   ],
+   "btns": [
+    "Collect the rest of each person's share ",
+    "Send guests the getting-here info — how ",
+    "Confirm every reservation: the place to ",
+    "Send a short list of house norms, includ",
+    "The last week Feb 29–Mar 5 1 left",
+    "Open travel & stays"
+   ]
+  }
+ ]
+}

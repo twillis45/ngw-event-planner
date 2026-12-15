@@ -1,0 +1,26 @@
+{
+ "vp": "390x844 touch",
+ "plan": "wedding",
+ "first": {
+  "rail": [],
+  "parts": [],
+  "places": [
+   "next|shown",
+   "plan|shown",
+   "day|shown",
+   "after|shown"
+  ]
+ },
+ "afterMenu": {
+  "rail": [],
+  "parts": [],
+  "places": [
+   "next|shown",
+   "plan|shown",
+   "day|shown",
+   "after|shown"
+  ]
+ },
+ "allSections": [],
+ "allSectionsTitle": ""
+}

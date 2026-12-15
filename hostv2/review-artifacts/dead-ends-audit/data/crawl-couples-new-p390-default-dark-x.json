@@ -1,0 +1,98 @@
+{
+ "id": "couples-new-p390-default-dark-x",
+ "cfg": {
+  "plan": "couples",
+  "state": "new",
+  "vp": "390x844 touch",
+  "vpk": "p390",
+  "look": "default",
+  "theme": "dark",
+  "auth": "",
+  "calm": false
+ },
+ "planType": "Couples Trip",
+ "timeline": 31,
+ "screens": {
+  "screen|how much do you want to spend?||next": {
+   "depth": 0,
+   "path": [],
+   "n": 5,
+   "title": "",
+   "heads": [
+    "How much do you want to spend?",
+    "Next step"
+   ],
+   "pane": "",
+   "text": 940,
+   "layerKind": "screen",
+   "url": "/?elegant=1&theme=dark"
+  }
+ },
+ "obs": [
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Skip intro",
+   "tag": "div",
+   "role": "button",
+   "why": "sel",
+   "w": 390,
+   "h": 844,
+   "res": "ok",
+   "changed": [
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false
+  }
+ ],
+ "disabled": [],
+ "traps": [],
+ "empties": [],
+ "rows": [
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  }
+ ],
+ "notClicked": [
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Next step",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Your plan",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "The Day",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "After",
+   "why": "covered by an earlier run"
+  }
+ ],
+ "bootErrors": [],
+ "clicks": 1,
+ "minutes": 0,
+ "queueLeft": 0,
+ "overBudget": false
+}

@@ -1,0 +1,414 @@
+{
+ "plan": "wedding",
+ "type": "Wedding",
+ "vp": "1440x900",
+ "phases": 11,
+ "rows": [
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_budget",
+   "label": "Agree who pays Up next · Fri, Oct 9",
+   "opened": true,
+   "acts": [
+    "Open your money"
+   ],
+   "btns": [
+    "September Through Sep 30 1 left",
+    "Early October Oct 1–2 1 left",
+    "The last week Oct 3–8 1 left",
+    "On the day Sat, Oct 9 1 left",
+    "After the party 11 left",
+    "Open your money"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_vision_brief",
+   "label": "Write the vision brief Fri, Oct 9",
+   "opened": true,
+   "acts": [
+    "Pick the style"
+   ],
+   "btns": [
+    "September Through Sep 30 1 left",
+    "Early October Oct 1–2 1 left",
+    "The last week Oct 3–8 1 left",
+    "On the day Sat, Oct 9 1 left",
+    "After the party 11 left",
+    "Pick the style"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_venue",
+   "label": "Tour, compare, sign venue contract + deposit; lock the date Fri, Oct 9",
+   "opened": true,
+   "acts": [
+    "Line them up"
+   ],
+   "btns": [
+    "September Through Sep 30 1 left",
+    "Early October Oct 1–2 1 left",
+    "The last week Oct 3–8 1 left",
+    "On the day Sat, Oct 9 1 left",
+    "After the party 11 left",
+    "Line them up"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_keyvendors",
+   "label": "Sign planner, photographer, caterer, band/DJ (these book a year out) Sun, Dec 13",
+   "opened": true,
+   "acts": [
+    "Line them up"
+   ],
+   "btns": [
+    "September Through Sep 30 1 left",
+    "Early October Oct 1–2 1 left",
+    "The last week Oct 3–8 1 left",
+    "On the day Sat, Oct 9 1 left",
+    "After the party 11 left",
+    "Line them up"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_attire",
+   "label": "Order dress/attire; schedule alterations runway Thu, Feb 11",
+   "opened": true,
+   "acts": [
+    "Open your vendors"
+   ],
+   "btns": [
+    "September Through Sep 30 1 left",
+    "Early October Oct 1–2 1 left",
+    "The last week Oct 3–8 1 left",
+    "On the day Sat, Oct 9 1 left",
+    "After the party 11 left",
+    "Open your vendors"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_design",
+   "label": "Book florist, rentals, baker, officiant; order stationery; build registry + website Mon, A",
+   "opened": true,
+   "acts": [
+    "Line them up"
+   ],
+   "btns": [
+    "September Through Sep 30 1 left",
+    "Early October Oct 1–2 1 left",
+    "The last week Oct 3–8 1 left",
+    "On the day Sat, Oct 9 1 left",
+    "After the party 11 left",
+    "Line them up"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_invites",
+   "label": "Mail invitations 6–8 wks out; track RSVPs + meal choices Sun, Jul 11",
+   "opened": true,
+   "acts": [
+    "Open the invite"
+   ],
+   "btns": [
+    "September Through Sep 30 1 left",
+    "Early October Oct 1–2 1 left",
+    "The last week Oct 3–8 1 left",
+    "On the day Sat, Oct 9 1 left",
+    "After the party 11 left",
+    "Open the invite"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_details",
+   "label": "Menu tasting, hair/makeup trial, build the day’s schedule, draft seating chart Tue, Aug 10",
+   "opened": true,
+   "acts": [
+    "Build the day"
+   ],
+   "btns": [
+    "September Through Sep 30 1 left",
+    "Early October Oct 1–2 1 left",
+    "The last week Oct 3–8 1 left",
+    "On the day Sat, Oct 9 1 left",
+    "After the party 11 left",
+    "Build the day"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_finalcount",
+   "label": "Give caterer final headcount; pay remaining vendor balances; prep tip envelopes Sat, Sep 2",
+   "opened": true,
+   "acts": [
+    "Line them up"
+   ],
+   "btns": [
+    "Give caterer final headcount; pay remain",
+    "Early October Oct 1–2 1 left",
+    "The last week Oct 3–8 1 left",
+    "On the day Sat, Oct 9 1 left",
+    "After the party 11 left",
+    "Line them up"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_runofshow",
+   "label": "Send the day’s schedule to every vendor; confirm arrival times; decide the rain plan Sat, ",
+   "opened": true,
+   "acts": [
+    "Build the day"
+   ],
+   "btns": [
+    "Early October Oct 1–2 1 left",
+    "Send the day’s schedule to every vendor;",
+    "The last week Oct 3–8 1 left",
+    "On the day Sat, Oct 9 1 left",
+    "After the party 11 left",
+    "Build the day"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_rehearsal",
+   "label": "Rehearsal + dinner; pack emergency kit; stage welcome bags, favors, signage, seating cards",
+   "opened": true,
+   "acts": [
+    "Open the list"
+   ],
+   "btns": [
+    "Early October Oct 1–2 1 left",
+    "The last week Oct 3–8 1 left",
+    "Rehearsal + dinner; pack emergency kit; ",
+    "On the day Sat, Oct 9 1 left",
+    "After the party 11 left",
+    "Open the list"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_dayof",
+   "label": "Hair/makeup → first look → ceremony → cocktail → reception → toasts → first dance → cake →",
+   "opened": true,
+   "acts": [
+    "See the day plan"
+   ],
+   "btns": [
+    "Early October Oct 1–2 1 left",
+    "The last week Oct 3–8 1 left",
+    "On the day Sat, Oct 9 1 left",
+    "Hair/makeup → first look → ceremony → co",
+    "After the party 11 left",
+    "See the day plan"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_dress",
+   "label": "Get the dress and the rented suits out of the car: suits back by their return date, and th",
+   "opened": true,
+   "acts": [
+    "Open the list"
+   ],
+   "btns": [
+    "Write the thank-you notes off that log, ",
+    "Confirm the officiant filed the signed l",
+    "If anyone is changing their name, do it ",
+    "Hold the photographer and videographer t",
+    "Open the card box with the guest list op",
+    "Open the list"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_borrowed",
+   "label": "Give back what family lent you — the cake stand, the veil, the frames from the memory tabl",
+   "opened": true,
+   "acts": [
+    "Open the borrowed list"
+   ],
+   "btns": [
+    "Write the thank-you notes off that log, ",
+    "Confirm the officiant filed the signed l",
+    "If anyone is changing their name, do it ",
+    "Hold the photographer and videographer t",
+    "Open the card box with the guest list op",
+    "Open the borrowed list"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_preserve",
+   "label": "Deal with the things that spoil: the top tier of the cake wrapped and frozen, and the bouq",
+   "opened": true,
+   "acts": [
+    "Check it off"
+   ],
+   "btns": [
+    "Add the gifts that came by mail from the",
+    "Write the thank-you notes off that log, ",
+    "Confirm the officiant filed the signed l",
+    "If anyone is changing their name, do it ",
+    "Hold the photographer and videographer t",
+    "Open the card box with the guest list op"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_balances",
+   "label": "Pay any final balance that came due after the day: overtime hours, the extra bar consumpti",
+   "opened": true,
+   "acts": [
+    "Open your money"
+   ],
+   "btns": [
+    "Write the thank-you notes off that log, ",
+    "Confirm the officiant filed the signed l",
+    "If anyone is changing their name, do it ",
+    "Hold the photographer and videographer t",
+    "Open the card box with the guest list op",
+    "Open your money"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_tips",
+   "label": "Send gratuities to anyone the tip envelopes missed — the setup crew, the second shooter, t",
+   "opened": true,
+   "acts": [
+    "Check it off"
+   ],
+   "btns": [
+    "Add the gifts that came by mail from the",
+    "Write the thank-you notes off that log, ",
+    "Confirm the officiant filed the signed l",
+    "If anyone is changing their name, do it ",
+    "Hold the photographer and videographer t",
+    "Open the card box with the guest list op"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_deposits",
+   "label": "Chase the money coming back to you: the venue damage deposit and any rental security hold,",
+   "opened": true,
+   "acts": [
+    "Line them up"
+   ],
+   "btns": [
+    "Write the thank-you notes off that log, ",
+    "Confirm the officiant filed the signed l",
+    "If anyone is changing their name, do it ",
+    "Hold the photographer and videographer t",
+    "Open the card box with the guest list op",
+    "Line them up"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_shipped",
+   "label": "Add the gifts that came by mail from the registry and from guests who could not travel — t",
+   "opened": true,
+   "acts": [
+    "Open your guest list"
+   ],
+   "btns": [
+    "Write the thank-you notes off that log, ",
+    "Confirm the officiant filed the signed l",
+    "If anyone is changing their name, do it ",
+    "Hold the photographer and videographer t",
+    "Open the card box with the guest list op",
+    "Open your guest list"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_thanks",
+   "label": "Write the thank-you notes off that log, naming the actual gift, and start with the people ",
+   "opened": true,
+   "acts": [
+    "Open your guest list"
+   ],
+   "btns": [
+    "Write the thank-you notes off that log, ",
+    "Confirm the officiant filed the signed l",
+    "If anyone is changing their name, do it ",
+    "Hold the photographer and videographer t",
+    "Open the card box with the guest list op",
+    "Open your guest list"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_license",
+   "label": "Confirm the officiant filed the signed license with the county, then order two or three ce",
+   "opened": true,
+   "acts": [
+    "Check it off"
+   ],
+   "btns": [
+    "Add the gifts that came by mail from the",
+    "Write the thank-you notes off that log, ",
+    "Confirm the officiant filed the signed l",
+    "If anyone is changing their name, do it ",
+    "Hold the photographer and videographer t",
+    "Open the card box with the guest list op"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_namechange",
+   "label": "If anyone is changing their name, do it in order: Social Security first, then the driver's",
+   "opened": true,
+   "acts": [
+    "Check it off"
+   ],
+   "btns": [
+    "Add the gifts that came by mail from the",
+    "Write the thank-you notes off that log, ",
+    "Confirm the officiant filed the signed l",
+    "If anyone is changing their name, do it ",
+    "Hold the photographer and videographer t",
+    "Open the card box with the guest list op"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_gallery",
+   "label": "Hold the photographer and videographer to the delivery date in their contract, and send th",
+   "opened": true,
+   "acts": [
+    "Line them up"
+   ],
+   "btns": [
+    "Write the thank-you notes off that log, ",
+    "Confirm the officiant filed the signed l",
+    "If anyone is changing their name, do it ",
+    "Hold the photographer and videographer t",
+    "Open the card box with the guest list op",
+    "Line them up"
+   ]
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_giftlog",
+   "label": "Open the card box with the guest list open beside it: write down the giver and the gift as",
+   "opened": true,
+   "acts": [
+    "Open guests"
+   ],
+   "btns": [
+    "Confirm the officiant filed the signed l",
+    "If anyone is changing their name, do it ",
+    "Hold the photographer and videographer t",
+    "Open the card box with the guest list op",
+    "Open guests",
+    "Confirm it’s done"
+   ]
+  }
+ ],
+ "seen": 24,
+ "withAction": 24,
+ "noAction": 0,
+ "noOpen": 0,
+ "airportRows": [
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_shipped",
+   "label": "Add the gifts that came by mail from the registry and from guests who could not travel — t",
+   "opened": true,
+   "acts": [
+    "Open your guest list"
+   ],
+   "btns": [
+    "Write the thank-you notes off that log, ",
+    "Confirm the officiant filed the signed l",
+    "If anyone is changing their name, do it ",
+    "Hold the photographer and videographer t",
+    "Open the card box with the guest list op",
+    "Open your guest list"
+   ]
+  }
+ ]
+}

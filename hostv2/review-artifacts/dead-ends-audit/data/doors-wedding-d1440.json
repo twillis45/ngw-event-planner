@@ -1,0 +1,70 @@
+{
+ "vp": "1440x900",
+ "plan": "wedding",
+ "first": {
+  "rail": [
+   "venue|shown",
+   "guests|shown",
+   "food|shown",
+   "budget|shown",
+   "vendors|shown",
+   "space|shown",
+   "seating|shown",
+   "tasks|shown",
+   "calendar|shown",
+   "decisions|shown",
+   "risks|hidden",
+   "messages|hidden",
+   "split|hidden",
+   "meaning|hidden",
+   "family|hidden",
+   "cohosts|hidden",
+   "ask|hidden",
+   "pass|hidden",
+   "settings|hidden"
+  ],
+  "parts": [
+   "datetime|shown"
+  ],
+  "places": [
+   "next|shown",
+   "plan|shown",
+   "day|shown",
+   "after|shown"
+  ]
+ },
+ "afterMenu": {
+  "rail": [
+   "venue|shown",
+   "guests|shown",
+   "food|shown",
+   "budget|shown",
+   "vendors|shown",
+   "space|shown",
+   "seating|shown",
+   "tasks|shown",
+   "calendar|shown",
+   "decisions|shown",
+   "risks|hidden",
+   "messages|hidden",
+   "split|hidden",
+   "meaning|hidden",
+   "family|hidden",
+   "cohosts|hidden",
+   "ask|hidden",
+   "pass|hidden",
+   "settings|hidden"
+  ],
+  "parts": [
+   "datetime|shown"
+  ],
+  "places": [
+   "next|shown",
+   "plan|shown",
+   "day|shown",
+   "after|shown"
+  ]
+ },
+ "allSections": [],
+ "allSectionsTitle": ""
+}

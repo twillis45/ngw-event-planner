@@ -1,0 +1,74 @@
+{
+ "vp": "1440x900",
+ "plan": "couples",
+ "first": {
+  "rail": [
+   "venue|shown",
+   "guests|shown",
+   "food|shown",
+   "budget|shown",
+   "vendors|shown",
+   "days|shown",
+   "tasks|shown",
+   "calendar|shown",
+   "decisions|shown",
+   "risks|hidden",
+   "messages|hidden",
+   "lodging|hidden",
+   "air|hidden",
+   "ground|hidden",
+   "costshare|hidden",
+   "meaning|hidden",
+   "family|hidden",
+   "cohosts|hidden",
+   "ask|hidden",
+   "pass|hidden",
+   "settings|hidden"
+  ],
+  "parts": [
+   "datetime|shown"
+  ],
+  "places": [
+   "next|shown",
+   "plan|shown",
+   "day|shown",
+   "after|shown"
+  ]
+ },
+ "afterMenu": {
+  "rail": [
+   "venue|shown",
+   "guests|shown",
+   "food|shown",
+   "budget|shown",
+   "vendors|shown",
+   "days|shown",
+   "tasks|shown",
+   "calendar|shown",
+   "decisions|shown",
+   "risks|hidden",
+   "messages|hidden",
+   "lodging|hidden",
+   "air|hidden",
+   "ground|hidden",
+   "costshare|hidden",
+   "meaning|hidden",
+   "family|hidden",
+   "cohosts|hidden",
+   "ask|hidden",
+   "pass|hidden",
+   "settings|hidden"
+  ],
+  "parts": [
+   "datetime|shown"
+  ],
+  "places": [
+   "next|shown",
+   "plan|shown",
+   "day|shown",
+   "after|shown"
+  ]
+ },
+ "allSections": [],
+ "allSectionsTitle": ""
+}

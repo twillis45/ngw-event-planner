@@ -1,0 +1,201 @@
+{
+ "plan": "retreat",
+ "type": "Team Retreat",
+ "steps": 13,
+ "rows": [
+  {
+   "id": "pbt-zz-retreat-t_venue",
+   "label": "Tour/shortlist retreat centers; sign contract + hold room block",
+   "act": "Open the stay"
+  },
+  {
+   "id": "pbt-zz-retreat-t_purpose",
+   "label": "Write a one-line purpose + 2-3 success outcomes; agree budget and headcount",
+   "act": "Open guests"
+  },
+  {
+   "id": "pbt-zz-retreat-t_dates",
+   "label": "Poll the team / check calendars for holidays, PTO, deadlines, observances",
+   "act": "Ask on the invite"
+  },
+  {
+   "id": "pbt-zz-retreat-t_facilitator",
+   "label": "Brief facilitator on purpose; agree session goals and intensity",
+   "act": "Check it off"
+  },
+  {
+   "id": "pbt-zz-retreat-t_transport",
+   "label": "Book flights/shuttles; build an arrivals/departures grid; plan airport transfers",
+   "act": "Open the airports"
+  },
+  {
+   "id": "pbt-zz-retreat-t_meals",
+   "label": "Confirm caterer, group dinner reservation, and the team-building activity (+ opt",
+   "act": "Line them up"
+  },
+  {
+   "id": "pbt-zz-retreat-t_survey",
+   "label": "Send agenda preview, packing list, expense/per-diem rules, dietary + accessibili",
+   "act": "Build the day"
+  },
+  {
+   "id": "pbt-zz-retreat-t_agenda",
+   "label": "Decide how full the days are: light, balanced, or packed",
+   "act": "Make the call"
+  },
+  {
+   "id": "pbt-zz-retreat-t_agenda_lock",
+   "label": "Lock the daily flow with real downtime; prep slides/worksheets; assign session o",
+   "act": "Build the day"
+  },
+  {
+   "id": "pbt-zz-retreat-t_reconfirm",
+   "label": "Call every vendor to reconfirm dates, counts, dietary, timings, AV",
+   "act": "Line them up"
+  },
+  {
+   "id": "pbt-zz-retreat-t_final_comms",
+   "label": "Send arrival instructions, on-site contact numbers, and the day-1 schedule",
+   "act": "Open updates to everyone"
+  },
+  {
+   "id": "pbt-zz-retreat-t_setup",
+   "label": "Lay out name tags + welcome kits, test AV/Wi-Fi, set the room, name a day-of poi",
+   "act": "Open guests"
+  },
+  {
+   "id": "pbt-zz-retreat-t_followup",
+   "label": "Within a week: send recap + decisions + owners, run a feedback survey so the wor",
+   "act": "Check it off"
+  }
+ ],
+ "pressed": [
+  {
+   "act": "Open the stay",
+   "step": "Tour/shortlist retreat centers; sign contract + hold room block",
+   "result": "landed",
+   "at": "screen|not a destination event.||",
+   "heads": [
+    "Not a destination event."
+   ],
+   "where": null
+  },
+  {
+   "act": "Open guests",
+   "step": "Write a one-line purpose + 2-3 success outcomes; agree budget and headcount",
+   "result": "landed",
+   "at": "guests|guests|guests|",
+   "heads": [
+    "Guests",
+    "Can guests bring someone?"
+   ],
+   "where": {
+    "tag": "button",
+    "name": "Your checklist\nChecklist\nOpen",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Ask on the invite",
+   "step": "Poll the team / check calendars for holidays, PTO, deadlines, observances",
+   "result": "landed",
+   "at": "sheet|date & time||",
+   "heads": [
+    "Date & time"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "Date & time\nDone\n\nChange the day or the ",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open the airports",
+   "step": "Book flights/shuttles; build an arrivals/departures grid; plan airport transfers",
+   "result": "landed",
+   "at": "sheet|getting here||",
+   "heads": [
+    "Getting here"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "Getting here\nDone\nThis is a local event ",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Line them up",
+   "step": "Confirm caterer, group dinner reservation, and the team-building activity (+ opt",
+   "result": "landed",
+   "at": "part:vendors|people you’re hiring||",
+   "heads": [
+    "0 of 7 covered"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "People you’re hiring",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Build the day",
+   "step": "Send agenda preview, packing list, expense/per-diem rules, dietary + accessibili",
+   "result": "landed",
+   "at": "screen|is 3:00 pm right?||day",
+   "heads": [
+    "Is 3:00 PM right?",
+    "Before guests arrive"
+   ],
+   "where": {
+    "tag": "button",
+    "name": "Your checklist\nChecklist\nOpen",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Make the call",
+   "step": "Decide how full the days are: light, balanced, or packed",
+   "result": "landed",
+   "at": "sheet|calls to make||",
+   "heads": [
+    "Calls to make"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "Calls to make\nDone\nOpen now\n5 to settle\n",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open updates to everyone",
+   "step": "Send arrival instructions, on-site contact numbers, and the day-1 schedule",
+   "result": "landed",
+   "at": "guests|updates and questions|updates and questions|",
+   "heads": [
+    "Updates and questions",
+    "Everything that went out"
+   ],
+   "where": {
+    "tag": "button",
+    "name": "Your checklist\nChecklist\nOpen",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  }
+ ],
+ "checkOffOnly": 2,
+ "noButton": 0
+}

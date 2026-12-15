@@ -1,0 +1,316 @@
+{
+ "plan": "wedding",
+ "type": "Wedding",
+ "steps": 24,
+ "rows": [
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_budget",
+   "label": "Agree who pays",
+   "act": "Open your money"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_vision_brief",
+   "label": "Write the vision brief",
+   "act": "Pick the style"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_venue",
+   "label": "Tour, compare, sign venue contract + deposit; lock the date",
+   "act": "Line them up"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_keyvendors",
+   "label": "Sign planner, photographer, caterer, band/DJ (these book a year out)",
+   "act": "Line them up"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_attire",
+   "label": "Order dress/attire; schedule alterations runway",
+   "act": "Open your vendors"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_design",
+   "label": "Book florist, rentals, baker, officiant; order stationery; build registry + webs",
+   "act": "Line them up"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_invites",
+   "label": "Mail invitations 6–8 wks out; track RSVPs + meal choices",
+   "act": "Open the invite"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_details",
+   "label": "Menu tasting, hair/makeup trial, build the day’s schedule, draft seating chart",
+   "act": "Build the day"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_finalcount",
+   "label": "Give caterer final headcount; pay remaining vendor balances; prep tip envelopes",
+   "act": "Line them up"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_runofshow",
+   "label": "Send the day’s schedule to every vendor; confirm arrival times; decide the rain ",
+   "act": "Build the day"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_rehearsal",
+   "label": "Rehearsal + dinner; pack emergency kit; stage welcome bags, favors, signage, sea",
+   "act": "Open the list"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_dayof",
+   "label": "Hair/makeup → first look → ceremony → cocktail → reception → toasts → first danc",
+   "act": "See the day plan"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_dress",
+   "label": "Get the dress and the rented suits out of the car: suits back by their return da",
+   "act": "Open the list"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_borrowed",
+   "label": "Give back what family lent you — the cake stand, the veil, the frames from the m",
+   "act": "Open the borrowed list"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_preserve",
+   "label": "Deal with the things that spoil: the top tier of the cake wrapped and frozen, an",
+   "act": "Check it off"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_balances",
+   "label": "Pay any final balance that came due after the day: overtime hours, the extra bar",
+   "act": "Open your money"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_tips",
+   "label": "Send gratuities to anyone the tip envelopes missed — the setup crew, the second ",
+   "act": "Check it off"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_deposits",
+   "label": "Chase the money coming back to you: the venue damage deposit and any rental secu",
+   "act": "Line them up"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_shipped",
+   "label": "Add the gifts that came by mail from the registry and from guests who could not ",
+   "act": "Open your guest list"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_thanks",
+   "label": "Write the thank-you notes off that log, naming the actual gift, and start with t",
+   "act": "Open your guest list"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_license",
+   "label": "Confirm the officiant filed the signed license with the county, then order two o",
+   "act": "Check it off"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_namechange",
+   "label": "If anyone is changing their name, do it in order: Social Security first, then th",
+   "act": "Check it off"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_gallery",
+   "label": "Hold the photographer and videographer to the delivery date in their contract, a",
+   "act": "Line them up"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-p93w20-t_after_giftlog",
+   "label": "Open the card box with the guest list open beside it: write down the giver and t",
+   "act": "Open guests"
+  }
+ ],
+ "pressed": [
+  {
+   "act": "Open your money",
+   "step": "Agree who pays",
+   "result": "landed",
+   "at": "part:money|your money|your money|",
+   "heads": [
+    "Your money",
+    "$16,384",
+    "Expected costs"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "Your money",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Pick the style",
+   "step": "Write the vision brief",
+   "result": "landed",
+   "at": "sheet|calls to make||",
+   "heads": [
+    "Calls to make"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "Calls to make\nDone\nOpen now\n8 to settle\n",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Line them up",
+   "step": "Tour, compare, sign venue contract + deposit; lock the date",
+   "result": "landed",
+   "at": "part:vendors|people you’re hiring||",
+   "heads": [
+    "0 of 13 covered"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "People you’re hiring",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open your vendors",
+   "step": "Order dress/attire; schedule alterations runway",
+   "result": "landed",
+   "at": "part:vendors|people you’re hiring||",
+   "heads": [
+    "0 of 13 covered"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "People you’re hiring",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open the invite",
+   "step": "Mail invitations 6–8 wks out; track RSVPs + meal choices",
+   "result": "landed",
+   "at": "guests|your invite|your invite|",
+   "heads": [
+    "Your invite",
+    "Before it can go out"
+   ],
+   "where": {
+    "tag": "button",
+    "name": "Your checklist\nChecklist\nOpen",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Build the day",
+   "step": "Menu tasting, hair/makeup trial, build the day’s schedule, draft seating chart",
+   "result": "landed",
+   "at": "screen|is 6:00 pm right?||day",
+   "heads": [
+    "Is 6:00 PM right?",
+    "Before guests arrive"
+   ],
+   "where": {
+    "tag": "button",
+    "name": "Your checklist\nChecklist\nOpen",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open the list",
+   "step": "Rehearsal + dinner; pack emergency kit; stage welcome bags, favors, signage, sea",
+   "result": "landed",
+   "at": "part:food|food, drinks & supplies|food, drinks & supplies|",
+   "heads": [
+    "Food, drinks & supplies",
+    "How is the food happening?",
+    "Start to finish · 1 of 5 done"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "Food, drinks & supplies",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "See the day plan",
+   "step": "Hair/makeup → first look → ceremony → cocktail → reception → toasts → first danc",
+   "result": "landed",
+   "at": "screen|is 6:00 pm right?||day",
+   "heads": [
+    "Is 6:00 PM right?",
+    "Before guests arrive"
+   ],
+   "where": {
+    "tag": "button",
+    "name": "Your checklist\nChecklist\nOpen",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open the borrowed list",
+   "step": "Give back what family lent you — the cake stand, the veil, the frames from the m",
+   "result": "landed",
+   "at": "sheet|space, seats & helpers||",
+   "heads": [
+    "Space, seats & helpers"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "Space, seats & helpers\nDone\nDecor, clean",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open your guest list",
+   "step": "Add the gifts that came by mail from the registry and from guests who could not ",
+   "result": "landed",
+   "at": "guests|guests|guests|",
+   "heads": [
+    "Guests",
+    "Do you want to track who’s coming by name?"
+   ],
+   "where": {
+    "tag": "button",
+    "name": "Your checklist\nChecklist\nOpen",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open guests",
+   "step": "Open the card box with the guest list open beside it: write down the giver and t",
+   "result": "landed",
+   "at": "guests|guests|guests|",
+   "heads": [
+    "Guests",
+    "Do you want to track who’s coming by name?"
+   ],
+   "where": {
+    "tag": "button",
+    "name": "Your checklist\nChecklist\nOpen",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  }
+ ],
+ "checkOffOnly": 4,
+ "noButton": 0
+}

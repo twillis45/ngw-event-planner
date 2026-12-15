@@ -1,0 +1,45 @@
+{
+ "label": "Change it",
+ "vp": "1440x900",
+ "rowFound": true,
+ "urlAtFinder": "http://127.0.0.1:5233/ngw-event-planner/hostv2/?elegant=1&theme=dark&demo=lodging",
+ "titleAtFinder": "Go find some places.",
+ "btnFound": true,
+ "at300": {
+  "url": "/?elegant=1&theme=dark&focus=event-venue",
+  "splash": 1,
+  "heads": [
+   "Next step",
+   "How much do you want to spend?",
+   "Where you stand▾ what’s counted",
+   "Couples Trip"
+  ],
+  "layer": "screen"
+ },
+ "at1500": {
+  "url": "/?elegant=1&theme=dark&focus=event-venue",
+  "splash": 0,
+  "heads": [
+   "Next step",
+   "How much do you want to spend?",
+   "Where you stand▾ what’s counted",
+   "Couples Trip"
+  ],
+  "layer": "screen"
+ },
+ "at4500": {
+  "url": "/?elegant=1&theme=dark&focus=event-venue",
+  "splash": 0,
+  "heads": [
+   "Next step",
+   "How much do you want to spend?",
+   "Where you stand▾ what’s counted",
+   "Couples Trip"
+  ],
+  "layer": "screen"
+ },
+ "navs": [
+  "/?elegant=1&theme=dark&focus=event-venue"
+ ],
+ "ms": 4577
+}

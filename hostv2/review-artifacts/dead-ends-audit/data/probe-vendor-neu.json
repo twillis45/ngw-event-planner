@@ -1,0 +1,37 @@
+{
+ "look": "neu",
+ "steps": [
+  {
+   "name": "Hire (first row)",
+   "err": "",
+   "keyBefore": "part:vendors|people you’re hiring||",
+   "keyAfter": "sheet|venue||",
+   "moved": true,
+   "textDelta": 378,
+   "focus": "div[Done ? Unnamed Venue set statu].sheet"
+  },
+  {
+   "name": "Done",
+   "err": "",
+   "keyBefore": "sheet|venue||",
+   "keyAfter": "sheet|venue||",
+   "moved": false,
+   "textDelta": 0,
+   "focus": "div[Done ? Unnamed Venue set statu].sheet"
+  },
+  {
+   "name": "Booking status",
+   "err": "",
+   "keyBefore": "sheet|venue||",
+   "keyAfter": "sheet|venue||",
+   "moved": false,
+   "textDelta": 0,
+   "focus": "div[Done ? Unnamed Venue set statu].sheet"
+  }
+ ],
+ "doneCount": 1,
+ "doneStill": 1,
+ "detailStill": 1,
+ "statusCount": 1,
+ "statusTag": "BUTTON:"
+}

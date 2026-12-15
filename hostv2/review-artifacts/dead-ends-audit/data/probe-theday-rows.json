@@ -1,0 +1,50 @@
+[
+ {
+  "nm": "/^The event/",
+  "found": true,
+  "meta": {
+   "tag": "SPAN",
+   "cur": "pointer",
+   "btn": false,
+   "btnTag": null,
+   "w": 940,
+   "h": 18
+  },
+  "clickMoved": false,
+  "enterMoved": false,
+  "before": "screen|check that you both have an id airport security accepts, a r||day",
+  "afterClick": "screen|check that you both have an id airport security accepts, a r||day"
+ },
+ {
+  "nm": "/^8 to go/",
+  "found": true,
+  "meta": {
+   "tag": "SPAN",
+   "cur": "pointer",
+   "btn": false,
+   "btnTag": null,
+   "w": 54,
+   "h": 18
+  },
+  "clickMoved": false,
+  "enterMoved": false,
+  "before": "screen|check that you both have an id airport security accepts, a r||day",
+  "afterClick": "screen|check that you both have an id airport security accepts, a r||day"
+ },
+ {
+  "nm": "/^Before guests arrive/",
+  "found": true,
+  "meta": {
+   "tag": "SPAN",
+   "cur": "pointer",
+   "btn": true,
+   "btnTag": "BUTTON",
+   "w": 956,
+   "h": 18
+  },
+  "clickMoved": false,
+  "enterMoved": false,
+  "before": "screen|check that you both have an id airport security accepts, a r||day",
+  "afterClick": "screen|check that you both have an id airport security accepts, a r||day"
+ }
+]

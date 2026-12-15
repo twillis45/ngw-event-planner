@@ -1,0 +1,102 @@
+{
+ "id": "couples-new-d1440-neu-dark-x-calm",
+ "cfg": {
+  "plan": "couples",
+  "state": "new",
+  "vp": "1440x900",
+  "vpk": "d1440",
+  "look": "neu",
+  "theme": "dark",
+  "auth": "",
+  "calm": true
+ },
+ "planType": "Couples Trip",
+ "timeline": 31,
+ "screens": {
+  "neu-calm|couples trip|couples trip|next": {
+   "depth": 0,
+   "path": [],
+   "n": 4,
+   "title": "Couples Trip",
+   "heads": [
+    "Couples Trip"
+   ],
+   "pane": "",
+   "text": 340,
+   "layerKind": "neu-calm",
+   "url": "/?elegant=1&neu=1&theme=dark"
+  }
+ },
+ "obs": [
+  {
+   "screen": "neu-calm|couples trip|couples trip|next",
+   "name": "Open the plan",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 360,
+   "h": 58,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|calendar||next",
+   "toTitle": "Calendar",
+   "sw": false,
+   "land": null
+  }
+ ],
+ "disabled": [],
+ "traps": [],
+ "empties": [],
+ "rows": [
+  {
+   "screen": "neu-calm|couples trip|couples trip|next",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  }
+ ],
+ "notClicked": [
+  {
+   "screen": "neu-calm|couples trip|couples trip|next",
+   "name": "Set your budget unblocks 1 more step",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "neu-calm|couples trip|couples trip|next",
+   "name": "Sort where you are staying",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "neu-calm|couples trip|couples trip|next",
+   "name": "Confirm the start time",
+   "why": "gone after earlier click"
+  },
+  {
+   "path": [
+    "Open the plan"
+   ],
+   "why": "path could not be replayed"
+  }
+ ],
+ "bootErrors": [],
+ "clicks": 1,
+ "minutes": 0.1,
+ "queueLeft": 0,
+ "overBudget": false
+}

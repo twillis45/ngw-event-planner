@@ -1,0 +1,125 @@
+{
+ "vp": "1440x900",
+ "parts": [
+  {
+   "label": "Date & time",
+   "found": true,
+   "active": "div.gk[Your plan Date & time ⋯ In 51 ]",
+   "inDialog": true,
+   "hasDialog": true,
+   "modal": true
+  },
+  {
+   "label": "Where you’re going",
+   "found": true,
+   "active": "div.gk[Your plan Venue ⋯ Invites, map]",
+   "inDialog": true,
+   "hasDialog": true,
+   "modal": true
+  },
+  {
+   "label": "Who’s going",
+   "found": true,
+   "active": "button.srail-row[Who’s going Open]",
+   "inDialog": false,
+   "hasDialog": true,
+   "modal": true
+  },
+  {
+   "label": "Meals & groceries",
+   "found": true,
+   "active": "div.gk[Your plan Food, drinks & suppl]",
+   "inDialog": true,
+   "hasDialog": true,
+   "modal": true
+  },
+  {
+   "label": "Your money",
+   "found": true,
+   "active": "div.gk[Your plan Your money ⋯ How muc]",
+   "inDialog": true,
+   "hasDialog": true,
+   "modal": true
+  },
+  {
+   "label": "Bookings",
+   "found": true,
+   "active": "div.gk[Your plan People you’re hiring]",
+   "inDialog": true,
+   "hasDialog": true,
+   "modal": true
+  },
+  {
+   "label": "Your days",
+   "found": true,
+   "active": "div.sheet[Your days Done 5 days in Cancu]",
+   "inDialog": true,
+   "hasDialog": true,
+   "modal": true
+  },
+  {
+   "label": "Your checklist",
+   "found": true,
+   "active": "div.sheet[If you want Global Entry, appl]",
+   "inDialog": false,
+   "hasDialog": true,
+   "modal": false
+  },
+  {
+   "label": "Calendar",
+   "found": true,
+   "active": "div.sheet[Calendar Done Your plan by dat]",
+   "inDialog": true,
+   "hasDialog": true,
+   "modal": true
+  },
+  {
+   "label": "Calls to make",
+   "found": true,
+   "active": "div.sheet[What kind of trip is it Done W]",
+   "inDialog": false,
+   "hasDialog": true,
+   "modal": false
+  },
+  {
+   "label": "What could go wrong",
+   "found": true,
+   "active": "div.sheet[The rental listing is a scam D]",
+   "inDialog": false,
+   "hasDialog": true,
+   "modal": false
+  },
+  {
+   "label": "Messages",
+   "found": true,
+   "active": "button.srail-row[Messages]",
+   "inDialog": false,
+   "hasDialog": true,
+   "modal": true
+  },
+  {
+   "label": "Getting here",
+   "found": true,
+   "active": "div.sheet[Getting here Done Arrival plan]",
+   "inDialog": true,
+   "hasDialog": true,
+   "modal": true
+  },
+  {
+   "label": "Share with family",
+   "found": true,
+   "active": "div.sheet[Share with family Done The fam]",
+   "inDialog": true,
+   "hasDialog": true,
+   "modal": true
+  },
+  {
+   "label": "Make it yours",
+   "found": true,
+   "active": "div.gk[Your plan Make it yours ⋯ The ]",
+   "inDialog": true,
+   "hasDialog": true,
+   "modal": true
+  }
+ ]
+}

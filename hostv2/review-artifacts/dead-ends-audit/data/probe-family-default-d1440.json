@@ -1,0 +1,15 @@
+{
+ "ok": true,
+ "vp": "1440x900",
+ "look": "default",
+ "controls": [
+  {
+   "name": "Done",
+   "tag": "button",
+   "disabled": false,
+   "w": 47,
+   "h": 44
+  }
+ ],
+ "text": "Share with family\nDone\nThe family link\nShare it with family?\n\nOne link for family to see the plan — they can look, not change anything.\n\nThey’ll see\n\nWhen and where, how replies stand, the day’s schedule, the checklist, and who’s been hired.\n\nThey won’t see\n\nGuest names or contact details, any money, or your notes.\n\nSign in and keep this plan first — the family link shows the plan as it’s saved."
+}

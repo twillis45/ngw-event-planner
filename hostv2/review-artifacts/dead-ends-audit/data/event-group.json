@@ -1,0 +1,326 @@
+{
+ "id": "cust-n2ot7sw0-rcs42y",
+ "rsvpCode": "kgRmvowiQsG8E8OlK2j7lF",
+ "inviteStyle": "auto",
+ "createdAt": "2027-04-20T14:00:00.000Z",
+ "name": "Girls Trip",
+ "honoree": "",
+ "type": "Group Trip",
+ "date": "2028-03-06",
+ "endDate": "2028-03-09",
+ "recordKind": "host_event",
+ "venue": "",
+ "venueKind": "",
+ "venueCity": "",
+ "cityHeard": "Nashville",
+ "guestMode": "count",
+ "guestModeSource": "default",
+ "guestEstimate": 8,
+ "guestCountSource": "host",
+ "totalBudget": "",
+ "isDestination": true,
+ "destinationBasis": "travel-language",
+ "guestsStayOvernight": true,
+ "overnightBasis": "multi-day-span",
+ "createdFromText": "Girls trip to Nashville March 6-9 for 8",
+ "budget": [],
+ "guests": [],
+ "vendors": [],
+ "timeline": [
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-dest_t_cvb",
+   "week": "8 months out",
+   "leadDays": -240,
+   "task": "Call the destination’s visitors bureau — it’s free (hotel tax pays for it). Ask for: room-block options at 2-3 price points, their group planning kit, welcome bags, and a welcome letter for the program",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Group Trip playbook",
+    "taskId": "dest_t_cvb"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-dest_t_lodging",
+   "week": "7 months out",
+   "leadDays": -210,
+   "task": "Confirm the room block or share group hotel options with guests",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Group Trip playbook",
+    "taskId": "dest_t_lodging"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_dates",
+   "week": "4 months out",
+   "leadDays": -120,
+   "task": "Offer two or three date ranges and give everyone three days to answer",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Group Trip playbook",
+    "taskId": "t_dates"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_commit",
+   "week": "4 months out",
+   "leadDays": -120,
+   "task": "Ask each person for a firm yes. \"Probably\" and \"I'll try\" are not a yes until the deposit is paid",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "guest",
+   "provenance": {
+    "source": "Group Trip playbook",
+    "taskId": "t_commit"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_money",
+   "week": "4 months out",
+   "leadDays": -120,
+   "task": "Put the money plan in writing before anyone books: what is shared, what each person pays on their own, how the place is split, and when you settle up",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Group Trip playbook",
+    "taskId": "t_money"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_deposit",
+   "week": "4 months out",
+   "leadDays": -120,
+   "task": "Collect each person's deposit within 48 hours of locking the dates, and tell everyone their share of the total in writing",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Group Trip playbook",
+    "taskId": "t_deposit"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_book_stay",
+   "week": "4 months out",
+   "leadDays": -105,
+   "task": "Book the place: check its cancellation policy before you pay, and pay by credit card through the booking site, never by wire transfer, gift card, or a payment app",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "logistics",
+   "provenance": {
+    "source": "Group Trip playbook",
+    "taskId": "t_book_stay"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_check_listing",
+   "week": "4 months out",
+   "leadDays": -105,
+   "task": "Before you pay, search the listing's address with the owner's name. If other ads show the same address under a different name, it is probably a scam",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "logistics",
+   "provenance": {
+    "source": "Group Trip playbook",
+    "taskId": "t_check_listing"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_send_travel",
+   "week": "4 months out",
+   "leadDays": -105,
+   "task": "Send everyone the dates and the town so each person books their own flight or drive",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "guest",
+   "provenance": {
+    "source": "Group Trip playbook",
+    "taskId": "t_send_travel"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-dest_t_access",
+   "week": "3 months out",
+   "leadDays": -90,
+   "task": "Walk the whole guest path, not just the room — door widths, the ground between rooms and the event space, and the distance from parking",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Group Trip playbook",
+    "taskId": "dest_t_access"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-dest_t_grid",
+   "week": "2 months out",
+   "leadDays": -60,
+   "task": "Build the arrivals/departures grid — who gets in when",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Group Trip playbook",
+    "taskId": "dest_t_grid"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-dest_t_transport",
+   "week": "2 months out",
+   "leadDays": -45,
+   "task": "Confirm the ground-transport plan — shuttle, self-drive, or real rideshare coverage",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Group Trip playbook",
+    "taskId": "dest_t_transport"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_details",
+   "week": "1 months out",
+   "leadDays": -35,
+   "task": "Send everyone the trip details: the dates, the address, the few things everyone does together, and what each person owes",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "guest",
+   "provenance": {
+    "source": "Group Trip playbook",
+    "taskId": "t_details"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_rooms",
+   "week": "1 months out",
+   "leadDays": -35,
+   "task": "Settle who sleeps where: draw lots for the best rooms, and keep the early risers apart from the night owls",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Group Trip playbook",
+    "taskId": "t_rooms"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_dinners",
+   "week": "1 months out",
+   "leadDays": -35,
+   "task": "Reserve the group dinners. A table for the whole group needs a booking",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "logistics",
+   "provenance": {
+    "source": "Group Trip playbook",
+    "taskId": "t_dinners"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_balance",
+   "week": "1 month out",
+   "leadDays": -30,
+   "task": "Collect the rest of each person's share",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Group Trip playbook",
+    "taskId": "t_balance"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-dest_t_info",
+   "week": "1 month out",
+   "leadDays": -30,
+   "task": "Send guests the getting-here info — how to get there, hotel, transport, cutoff dates",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Group Trip playbook",
+    "taskId": "dest_t_info"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_confirm",
+   "week": "2 weeks out",
+   "leadDays": -10,
+   "task": "Confirm every reservation: the place to stay, the dinners, and anything else that is booked",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "logistics",
+   "provenance": {
+    "source": "Group Trip playbook",
+    "taskId": "t_confirm"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_norms",
+   "week": "Week of",
+   "leadDays": -7,
+   "task": "Send a short list of house norms, including the booking site's rule against parties at a rental",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "guest",
+   "provenance": {
+    "source": "Group Trip playbook",
+    "taskId": "t_norms"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-dest_t_welcome",
+   "week": "Day before",
+   "leadDays": -1,
+   "task": "Drop welcome bags at the hotel for out-of-town guests",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Group Trip playbook",
+    "taskId": "dest_t_welcome"
+   }
+  }
+ ],
+ "startTime": "15:00",
+ "startTimeSource": "derived",
+ "startTimeWhy": "We set 3:00 PM on the first day as the time everyone arrives, to plan around — this is a starting point, not your plan. Change it to whatever is true.",
+ "startTimeBasis": "rule-of-thumb",
+ "startTimeMeans": "arrival",
+ "passRequired": true,
+ "passReasons": [
+  "destination",
+  "multi-day"
+ ],
+ "briefSharedVendorIds": [],
+ "checklistCount": {
+  "done": 1,
+  "total": 20
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "vp": "820x1180 touch",
+ "plan": "group",
+ "first": {
+  "rail": [],
+  "parts": [],
+  "places": [
+   "next|shown",
+   "plan|shown",
+   "day|shown",
+   "after|shown"
+  ]
+ },
+ "afterMenu": {
+  "rail": [],
+  "parts": [],
+  "places": [
+   "next|shown",
+   "plan|shown",
+   "day|shown",
+   "after|shown"
+  ]
+ },
+ "allSections": [],
+ "allSectionsTitle": ""
+}

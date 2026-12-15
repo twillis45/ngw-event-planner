@@ -1,0 +1,568 @@
+{
+ "id": "couples-done-d1440-neu-dark-x",
+ "cfg": {
+  "plan": "couples",
+  "state": "done",
+  "vp": "1440x900",
+  "vpk": "d1440",
+  "look": "neu",
+  "theme": "dark",
+  "auth": "",
+  "calm": false
+ },
+ "planType": "Couples Trip",
+ "timeline": 31,
+ "screens": {
+  "screen|calendar||next": {
+   "depth": 0,
+   "path": [],
+   "n": 20,
+   "title": "",
+   "heads": [
+    "Calendar",
+    "How much do you want to spend?",
+    "Set your budget"
+   ],
+   "pane": "",
+   "text": 1504,
+   "layerKind": "screen",
+   "url": "/?elegant=1&neu=1&theme=dark"
+  },
+  "part:checklist|your checklist|your checklist|": {
+   "depth": 1,
+   "path": [
+    "Your checklist , Done"
+   ],
+   "n": 17,
+   "title": "Your checklist",
+   "heads": [
+    "Your checklist",
+    "31 of 31"
+   ],
+   "pane": "",
+   "text": 2582,
+   "layerKind": "part:checklist",
+   "url": "/?elegant=1&neu=1&theme=dark",
+   "exit": "escape"
+  }
+ },
+ "obs": [
+  {
+   "screen": "screen|calendar||next",
+   "name": "Your plan · 1 of 11 sections done",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 268,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 342
+   }
+  },
+  {
+   "screen": "screen|calendar||next",
+   "name": "Your checklist , Done",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 84,
+   "h": 66,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:checklist|your checklist|your checklist|",
+   "toTitle": "Your checklist",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 7
+   },
+   "shot": "shots/couples-done-d1440-neu-dark-x/f002-Your-checklist-Done.png"
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "name": "If you want Global Entry, apply now: most applicants without a criminal history get it in ",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 1036,
+   "h": 93,
+   "res": "ok",
+   "changed": [],
+   "current": false,
+   "dead": true,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "shot": "shots/couples-done-d1440-neu-dark-x/f003-If-you-want-Global-Entry-apply.png"
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "name": "Sit down together and decide the budget before you pick the destination: a number you both",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 1036,
+   "h": 54,
+   "res": "ok",
+   "changed": [],
+   "current": false,
+   "dead": true,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "shot": "shots/couples-done-d1440-neu-dark-x/f004-Sit-down-together-and-decide-t.png"
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "name": "Check the State Department travel advisory for where you are going before you book. Level ",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 1036,
+   "h": 73,
+   "res": "ok",
+   "changed": [],
+   "current": false,
+   "dead": true,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "shot": "shots/couples-done-d1440-neu-dark-x/f005-Check-the-State-Department-tra.png"
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "name": "Book the place to stay. AvantStay says to book three to six months out for the best select",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 1036,
+   "h": 93,
+   "res": "ok",
+   "changed": [],
+   "current": false,
+   "dead": true,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "shot": "shots/couples-done-d1440-neu-dark-x/f006-Book-the-place-to-stay-AvantSt.png"
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "name": "If the place is a rental, check its cancellation policy before you pay, and pay by credit ",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 1036,
+   "h": 73,
+   "res": "ok",
+   "changed": [],
+   "current": false,
+   "dead": true,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "shot": "shots/couples-done-d1440-neu-dark-x/f007-If-the-place-is-a-rental-check.png"
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "name": "If the place is a rental, search the listing's address with the owner's name before you pa",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 1036,
+   "h": 73,
+   "res": "ok",
+   "changed": [],
+   "current": false,
+   "dead": true,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "shot": "shots/couples-done-d1440-neu-dark-x/f008-If-the-place-is-a-rental-searc.png"
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "name": "Decide on insurance before you make the first payment, because the windows run from it. Ne",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 1036,
+   "h": 93,
+   "res": "ok",
+   "changed": [
+    "scroll"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "name": "If you add Cancel For Any Reason, know it pays back only part of the cost, 50% to 75% depe",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 1036,
+   "h": 73,
+   "res": "ok",
+   "changed": [
+    "scroll"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "name": "Check what your credit card already covers. Some cards offer trip cancellation and lost ba",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 1036,
+   "h": 73,
+   "res": "ok",
+   "changed": [],
+   "current": false,
+   "dead": true,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "shot": "shots/couples-done-d1440-neu-dark-x/f011-Check-what-your-credit-card-al.png"
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "name": "April Through Apr 30 Done",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 1052,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 4
+   }
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "name": "May Through May 31 Done",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 1052,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 119
+   }
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "name": "Early June Jun 1–3 Done",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 1052,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 620
+   }
+  }
+ ],
+ "disabled": [],
+ "traps": [],
+ "empties": [],
+ "rows": [
+  {
+   "screen": "screen|calendar||next",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  }
+ ],
+ "notClicked": [
+  {
+   "screen": "screen|calendar||next",
+   "name": "Couples Trip Thu, Jun 10 , your plans",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|calendar||next",
+   "name": "Search",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|calendar||next",
+   "name": "Next step",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|calendar||next",
+   "name": "Your plan",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|calendar||next",
+   "name": "The Day",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|calendar||next",
+   "name": "After",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|calendar||next",
+   "name": "Date & time , Open",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|calendar||next",
+   "name": "Where you’re going , Open",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|calendar||next",
+   "name": "Who’s going , Open",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|calendar||next",
+   "name": "Meals & groceries , Open",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|calendar||next",
+   "name": "Your money , Needs you",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|calendar||next",
+   "name": "Bookings , Open",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|calendar||next",
+   "name": "Your days",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|calendar||next",
+   "name": "Calendar",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|calendar||next",
+   "name": "Calls to make , Open",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|calendar||next",
+   "name": "Feeling stuck?",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|calendar||next",
+   "name": "Settings",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|calendar||next",
+   "name": "Skip intro",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "name": "Back to Your plan",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "name": "More",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "name": "December 2026 Through Dec 31 Done",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "name": "February Through Feb 28 Done",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "name": "March Through Mar 31 Done",
+   "why": "covered by an earlier run"
+  }
+ ],
+ "bootErrors": [
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216."
+ ],
+ "clicks": 14,
+ "minutes": 0.4,
+ "queueLeft": 0,
+ "overBudget": false
+}

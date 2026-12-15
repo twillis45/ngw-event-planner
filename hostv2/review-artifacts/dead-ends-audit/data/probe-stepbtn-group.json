@@ -1,0 +1,368 @@
+{
+ "plan": "group",
+ "type": "Group Trip",
+ "steps": 20,
+ "rows": [
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-dest_t_cvb",
+   "label": "Call the destination’s visitors bureau — it’s free (hotel tax pays for it). Ask ",
+   "act": "Find the visitors bureau"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-dest_t_lodging",
+   "label": "Confirm the room block or share group hotel options with guests",
+   "act": "Open the stay"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_commit",
+   "label": "Ask each person for a firm yes. \"Probably\" and \"I'll try\" are not a yes until th",
+   "act": "Open guests"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_money",
+   "label": "Put the money plan in writing before anyone books: what is shared, what each per",
+   "act": "Open your money"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_deposit",
+   "label": "Collect each person's deposit within 48 hours of locking the dates, and tell eve",
+   "act": "Open your money"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_book_stay",
+   "label": "Book the place: check its cancellation policy before you pay, and pay by credit ",
+   "act": "Open where everyone stays"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_check_listing",
+   "label": "Before you pay, search the listing's address with the owner's name. If other ads",
+   "act": "Open where everyone stays"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_send_travel",
+   "label": "Send everyone the dates and the town so each person books their own flight or dr",
+   "act": "Open the airports"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_dates",
+   "label": "Offer two or three date ranges and give everyone three days to answer",
+   "act": "Ask on the invite"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-dest_t_access",
+   "label": "Walk the whole guest path, not just the room — door widths, the ground between r",
+   "act": "Open the place notes"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-dest_t_grid",
+   "label": "Build the arrivals/departures grid — who gets in when",
+   "act": "Open arrivals"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-dest_t_transport",
+   "label": "Confirm the ground-transport plan — shuttle, self-drive, or real rideshare cover",
+   "act": "Open rides"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_details",
+   "label": "Send everyone the trip details: the dates, the address, the few things everyone ",
+   "act": "Draft the trip details"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_rooms",
+   "label": "Settle who sleeps where: draw lots for the best rooms, and keep the early risers",
+   "act": "Plan who sleeps where"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_dinners",
+   "label": "Reserve the group dinners. A table for the whole group needs a booking",
+   "act": "Line them up"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_balance",
+   "label": "Collect the rest of each person's share",
+   "act": "Split the costs"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-dest_t_info",
+   "label": "Send guests the getting-here info — how to get there, hotel, transport, cutoff d",
+   "act": "Open travel & stays"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_confirm",
+   "label": "Confirm every reservation: the place to stay, the dinners, and anything else tha",
+   "act": "Reconfirm each booking"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-t_norms",
+   "label": "Send a short list of house norms, including the booking site's rule against part",
+   "act": "Open updates to everyone"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-rcs42y-dest_t_welcome",
+   "label": "Drop welcome bags at the hotel for out-of-town guests",
+   "act": "Check it off"
+  }
+ ],
+ "pressed": [
+  {
+   "act": "Find the visitors bureau",
+   "step": "Call the destination’s visitors bureau — it’s free (hotel tax pays for it). Ask ",
+   "result": "landed",
+   "at": "sheet|call the destination’s visitors bureau|your checklist|",
+   "heads": [
+    "Call the destination’s visitors bureau",
+    "Up next"
+   ],
+   "where": {
+    "tag": "button",
+    "name": "Find the visitors bureau",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open the stay",
+   "step": "Confirm the room block or share group hotel options with guests",
+   "result": "landed",
+   "at": "screen|name the town.||",
+   "heads": [
+    "Name the town."
+   ],
+   "where": null
+  },
+  {
+   "act": "Open guests",
+   "step": "Ask each person for a firm yes. \"Probably\" and \"I'll try\" are not a yes until th",
+   "result": "landed",
+   "at": "guests|guests|guests|",
+   "heads": [
+    "Guests",
+    "Do you want to track who’s coming by name?"
+   ],
+   "where": {
+    "tag": "button",
+    "name": "Your checklist\nChecklist\nOpen",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open your money",
+   "step": "Put the money plan in writing before anyone books: what is shared, what each per",
+   "result": "landed",
+   "at": "part:money|your money|your money|",
+   "heads": [
+    "Your money",
+    "How much do you want to spend?"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "Your money",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open where everyone stays",
+   "step": "Book the place: check its cancellation policy before you pay, and pay by credit ",
+   "result": "landed",
+   "at": "screen|name the town.||",
+   "heads": [
+    "Name the town."
+   ],
+   "where": null
+  },
+  {
+   "act": "Open the airports",
+   "step": "Send everyone the dates and the town so each person books their own flight or dr",
+   "result": "landed",
+   "at": "sheet|getting here||",
+   "heads": [
+    "Getting here",
+    "Not yet"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "Getting here\nDone\nArrival plan\nNo airpor",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Ask on the invite",
+   "step": "Offer two or three date ranges and give everyone three days to answer",
+   "result": "landed",
+   "at": "sheet|date & time||",
+   "heads": [
+    "Date & time"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "Date & time\nDone\n\nChange the day or the ",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open the place notes",
+   "step": "Walk the whole guest path, not just the room — door widths, the ground between r",
+   "result": "landed",
+   "at": "part:space|space||",
+   "heads": [
+    "Space",
+    "0"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "Space, seats & helpers",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open arrivals",
+   "step": "Build the arrivals/departures grid — who gets in when",
+   "result": "landed",
+   "at": "sheet|getting here||",
+   "heads": [
+    "Getting here",
+    "Not yet"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "Getting here\nDone\nArrival plan\nNo airpor",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open rides",
+   "step": "Confirm the ground-transport plan — shuttle, self-drive, or real rideshare cover",
+   "result": "landed",
+   "at": "sheet|getting around||",
+   "heads": [
+    "Getting around"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "Getting around\nDone\nGetting around\nNot d",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Draft the trip details",
+   "step": "Send everyone the trip details: the dates, the address, the few things everyone ",
+   "result": "landed",
+   "at": "sheet|the trip details||",
+   "heads": [
+    "The trip details"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "The trip details\nDone\nVoice\nAs written\nT",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Plan who sleeps where",
+   "step": "Settle who sleeps where: draw lots for the best rooms, and keep the early risers",
+   "result": "landed",
+   "at": "screen|name the town.||",
+   "heads": [
+    "Name the town."
+   ],
+   "where": null
+  },
+  {
+   "act": "Line them up",
+   "step": "Reserve the group dinners. A table for the whole group needs a booking",
+   "result": "landed",
+   "at": "part:vendors|people you’re hiring||",
+   "heads": [
+    "0 of 2",
+    "Not yet",
+    "The stay"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "People you’re hiring",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Split the costs",
+   "step": "Collect the rest of each person's share",
+   "result": "landed",
+   "at": "sheet|split the costs||",
+   "heads": [
+    "Split the costs"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "Split the costs\nDone\nSplitting the costs",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open travel & stays",
+   "step": "Send guests the getting-here info — how to get there, hotel, transport, cutoff d",
+   "result": "landed",
+   "at": "screen|name the town.||",
+   "heads": [
+    "Name the town."
+   ],
+   "where": null
+  },
+  {
+   "act": "Reconfirm each booking",
+   "step": "Confirm every reservation: the place to stay, the dinners, and anything else tha",
+   "result": "landed",
+   "at": "sheet|confirm every booking||",
+   "heads": [
+    "Confirm every booking"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "Confirm every booking\nDone\nAnswered so f",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open updates to everyone",
+   "step": "Send a short list of house norms, including the booking site's rule against part",
+   "result": "landed",
+   "at": "guests|updates and questions|updates and questions|",
+   "heads": [
+    "Updates and questions",
+    "Everything that went out"
+   ],
+   "where": {
+    "tag": "button",
+    "name": "Your checklist\nChecklist\nOpen",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  }
+ ],
+ "checkOffOnly": 1,
+ "noButton": 0
+}

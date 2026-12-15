@@ -1,0 +1,109 @@
+{
+ "look": "default",
+ "click": "none",
+ "before": [
+  {
+   "t": "Your plan",
+   "cls": "backbtn",
+   "attrs": "data-part-back"
+  },
+  {
+   "t": "⋯",
+   "cls": "ic",
+   "attrs": ""
+  },
+  {
+   "t": "December 2026 Through Dec 31 9 left",
+   "cls": "row gk-go step s-now",
+   "attrs": "data-step,data-state"
+  },
+  {
+   "t": "February Through Feb 28 2 left",
+   "cls": "row gk-go step s-later",
+   "attrs": "data-step,data-state"
+  },
+  {
+   "t": "March Through Mar 31 2 left",
+   "cls": "row gk-go step s-later",
+   "attrs": "data-step,data-state"
+  },
+  {
+   "t": "April Through Apr 30 8 left",
+   "cls": "row gk-go step s-later",
+   "attrs": "data-step,data-state"
+  },
+  {
+   "t": "May Through May 31 9 left",
+   "cls": "row gk-go step s-later",
+   "attrs": "data-step,data-state"
+  },
+  {
+   "t": "Early June Jun 1–3 1 left",
+   "cls": "row gk-go step s-later",
+   "attrs": "data-step,data-state"
+  },
+  {
+   "t": "Done",
+   "cls": "sheet-done",
+   "attrs": ""
+  },
+  {
+   "t": "Check it off",
+   "cls": "cta",
+   "attrs": "data-up-next-go"
+  }
+ ],
+ "after": [
+  {
+   "t": "Your plan",
+   "cls": "backbtn",
+   "attrs": "data-part-back"
+  },
+  {
+   "t": "⋯",
+   "cls": "ic",
+   "attrs": ""
+  },
+  {
+   "t": "December 2026 Through Dec 31 9 left",
+   "cls": "row gk-go step s-now",
+   "attrs": "data-step,data-state"
+  },
+  {
+   "t": "February Through Feb 28 2 left",
+   "cls": "row gk-go step s-later",
+   "attrs": "data-step,data-state"
+  },
+  {
+   "t": "March Through Mar 31 2 left",
+   "cls": "row gk-go step s-later",
+   "attrs": "data-step,data-state"
+  },
+  {
+   "t": "April Through Apr 30 8 left",
+   "cls": "row gk-go step s-later",
+   "attrs": "data-step,data-state"
+  },
+  {
+   "t": "May Through May 31 9 left",
+   "cls": "row gk-go step s-later",
+   "attrs": "data-step,data-state"
+  },
+  {
+   "t": "Early June Jun 1–3 1 left",
+   "cls": "row gk-go step s-later",
+   "attrs": "data-step,data-state"
+  },
+  {
+   "t": "Done",
+   "cls": "sheet-done",
+   "attrs": ""
+  },
+  {
+   "t": "Check it off",
+   "cls": "cta",
+   "attrs": "data-up-next-go"
+  }
+ ],
+ "hasStepRow": 0
+}

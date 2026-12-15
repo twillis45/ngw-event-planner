@@ -1,0 +1,306 @@
+[
+ {
+  "n": "Nut allergy",
+  "found": true,
+  "before": {
+   "pressed": "false",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "after": {
+   "pressed": "true",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "changed": true
+ },
+ {
+  "n": "Shellfish",
+  "found": true,
+  "before": {
+   "pressed": "false",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "after": {
+   "pressed": "true",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "changed": true
+ },
+ {
+  "n": "Egg allergy",
+  "found": true,
+  "before": {
+   "pressed": "false",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "after": {
+   "pressed": "true",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "changed": true
+ },
+ {
+  "n": "Milk allergy",
+  "found": true,
+  "before": {
+   "pressed": "false",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "after": {
+   "pressed": "true",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "changed": true
+ },
+ {
+  "n": "Soy allergy",
+  "found": true,
+  "before": {
+   "pressed": "false",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "after": {
+   "pressed": "true",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "changed": true
+ },
+ {
+  "n": "Fish allergy",
+  "found": true,
+  "before": {
+   "pressed": "false",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "after": {
+   "pressed": "true",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "changed": true
+ },
+ {
+  "n": "Sesame allergy",
+  "found": true,
+  "before": {
+   "pressed": "false",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "after": {
+   "pressed": "true",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "changed": true
+ },
+ {
+  "n": "Celiac",
+  "found": true,
+  "before": {
+   "pressed": "false",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "after": {
+   "pressed": "true",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "changed": true
+ },
+ {
+  "n": "Vegetarian",
+  "found": true,
+  "before": {
+   "pressed": "false",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "after": {
+   "pressed": "true",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "changed": true
+ },
+ {
+  "n": "Vegan",
+  "found": true,
+  "before": {
+   "pressed": "false",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "after": {
+   "pressed": "true",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "changed": true
+ },
+ {
+  "n": "Pescatarian",
+  "found": true,
+  "before": {
+   "pressed": "false",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "after": {
+   "pressed": "true",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "changed": true
+ },
+ {
+  "n": "Gluten-free",
+  "found": true,
+  "before": {
+   "pressed": "false",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "after": {
+   "pressed": "true",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "changed": true
+ },
+ {
+  "n": "Dairy-free",
+  "found": true,
+  "before": {
+   "pressed": "false",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "after": {
+   "pressed": "true",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "changed": true
+ },
+ {
+  "n": "Halal",
+  "found": true,
+  "before": {
+   "pressed": "false",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "after": {
+   "pressed": "true",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "changed": true
+ },
+ {
+  "n": "Kosher",
+  "found": true,
+  "before": {
+   "pressed": "false",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "after": {
+   "pressed": "true",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "changed": true
+ },
+ {
+  "n": "Alcohol-free",
+  "found": true,
+  "before": {
+   "pressed": "false",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "after": {
+   "pressed": "true",
+   "checked": null,
+   "cls": "pt-chip",
+   "bg": "rgb(107, 107, 107)",
+   "color": "rgb(255, 255, 255)"
+  },
+  "changed": true
+ }
+]

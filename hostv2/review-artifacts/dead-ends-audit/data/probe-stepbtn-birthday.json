@@ -1,0 +1,270 @@
+{
+ "plan": "birthday",
+ "type": "Birthday",
+ "steps": 21,
+ "rows": [
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_invite",
+   "label": "Send invites with date/time/place + RSVP-by + allergy ask",
+   "act": "Open the invite"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_lists",
+   "label": "Keep an A-list and a B-list, and do not count on a share of guests declining, es",
+   "act": "Open your guest list"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_venue_check",
+   "label": "If you are renting a room, ask for its seated capacity, not its maximum (a room ",
+   "act": "Open Venue"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_rsvp",
+   "label": "Chase non-responders; lock the count",
+   "act": "Open guests"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_host_rules",
+   "label": "Serve food throughout, especially foods high in protein and healthy fat. Keep no",
+   "act": "Check it off"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_decor_shop",
+   "label": "Decor, balloons, drinks, paper goods, favors run",
+   "act": "Open the list"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_food_shop",
+   "label": "Food + pick up the cake",
+   "act": "Plan the menu"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_prep_ahead",
+   "label": "Prep the make-ahead sides; assemble the favor bags; charge the speaker",
+   "act": "Check it off"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_decorate",
+   "label": "Hang decor, blow up balloons, set the table + food station",
+   "act": "See the day plan"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_chill",
+   "label": "Chill drinks; set up the drinks station + ice",
+   "act": "See the day plan"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_cake",
+   "label": "Cake + candles moment; cut + serve",
+   "act": "See the day plan"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_reset",
+   "label": "Pack leftovers, hand out favors, bag trash + recycling, deflate/clear decor",
+   "act": "See the day plan"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_giftlog",
+   "label": "Go through the gifts with the guest list beside you and write down the giver nex",
+   "act": "Log gifts and cash"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_cashgifts",
+   "label": "Record the cash and gift cards separately, with the amount, then put them somewh",
+   "act": "Log gifts and cash"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_absent",
+   "label": "Add the gifts that arrived by mail or came from people who could not make it — t",
+   "act": "Log gifts and cash"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_album",
+   "label": "Start a shared album and send the link to everyone who was there, asking them to",
+   "act": "Open your guest list"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_bestshots",
+   "label": "Pull out the handful of photos worth printing — the candles, the whole room toge",
+   "act": "Open guests"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_deposits",
+   "label": "Ask for the refundable deposits back: the venue or clubhouse hold, the rental da",
+   "act": "Line them up"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_invoices",
+   "label": "Pay the last invoices while the numbers are fresh — the bartender's hours, anyth",
+   "act": "Line them up"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_thanks",
+   "label": "Write the thank-yous off the gift log, naming the actual gift so it does not rea",
+   "act": "Open your guest list"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-hus7ws-t_after_thanks_help",
+   "label": "Thank the people who did the work rather than brought a box — whoever picked up ",
+   "act": "Open your guest list"
+  }
+ ],
+ "pressed": [
+  {
+   "act": "Open the invite",
+   "step": "Send invites with date/time/place + RSVP-by + allergy ask",
+   "result": "landed",
+   "at": "guests|your invite|your invite|",
+   "heads": [
+    "Your invite",
+    "Before it can go out"
+   ],
+   "where": {
+    "tag": "button",
+    "name": "Your checklist\nChecklist\nOpen",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open your guest list",
+   "step": "Keep an A-list and a B-list, and do not count on a share of guests declining, es",
+   "result": "landed",
+   "at": "guests|guests|guests|",
+   "heads": [
+    "Guests",
+    "Do you want to track who’s coming by name?"
+   ],
+   "where": {
+    "tag": "button",
+    "name": "Your checklist\nChecklist\nOpen",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open Venue",
+   "step": "If you are renting a room, ask for its seated capacity, not its maximum (a room ",
+   "result": "landed",
+   "at": "part:venue|venue||",
+   "heads": [
+    "Where is it?",
+    "None open"
+   ],
+   "where": {
+    "tag": "button",
+    "name": "A private home",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open guests",
+   "step": "Chase non-responders; lock the count",
+   "result": "landed",
+   "at": "guests|guests|guests|",
+   "heads": [
+    "Guests",
+    "Do you want to track who’s coming by name?"
+   ],
+   "where": {
+    "tag": "button",
+    "name": "Your checklist\nChecklist\nOpen",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open the list",
+   "step": "Decor, balloons, drinks, paper goods, favors run",
+   "result": "landed",
+   "at": "part:food|food, drinks & supplies|food, drinks & supplies|",
+   "heads": [
+    "Food, drinks & supplies",
+    "How is the food happening?",
+    "Start to finish · 1 of 5 done"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "Food, drinks & supplies",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Plan the menu",
+   "step": "Food + pick up the cake",
+   "result": "landed",
+   "at": "part:food|food, drinks & supplies|food, drinks & supplies|",
+   "heads": [
+    "Food, drinks & supplies",
+    "How is the food happening?",
+    "Start to finish · 1 of 5 done"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "Food, drinks & supplies",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "See the day plan",
+   "step": "Hang decor, blow up balloons, set the table + food station",
+   "result": "landed",
+   "at": "screen|is 3:00 pm right?||day",
+   "heads": [
+    "Is 3:00 PM right?",
+    "Before guests arrive"
+   ],
+   "where": {
+    "tag": "button",
+    "name": "Your checklist\nChecklist\nOpen",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Log gifts and cash",
+   "step": "Go through the gifts with the guest list beside you and write down the giver nex",
+   "result": "landed",
+   "at": "screen|how it’ll land.||after",
+   "heads": [
+    "How it’ll land.",
+    "Write the thank-yous."
+   ],
+   "where": {
+    "tag": "button",
+    "name": "Your checklist\nChecklist\nOpen",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Line them up",
+   "step": "Ask for the refundable deposits back: the venue or clubhouse hold, the rental da",
+   "result": "landed",
+   "at": "part:vendors|people you’re hiring||",
+   "heads": [
+    "0 of 4 covered"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "People you’re hiring",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  }
+ ],
+ "checkOffOnly": 2,
+ "noButton": 0
+}

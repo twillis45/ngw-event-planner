@@ -1,0 +1,125 @@
+{
+ "vp": "390x844 touch",
+ "parts": [
+  {
+   "label": "Date & time",
+   "found": true,
+   "active": "div.gk[Your plan Date & time ⋯ In 51 ]",
+   "inDialog": true,
+   "hasDialog": true,
+   "modal": true
+  },
+  {
+   "label": "Where you’re going",
+   "found": true,
+   "active": "div.gk[Your plan Venue ⋯ Invites, map]",
+   "inDialog": true,
+   "hasDialog": true,
+   "modal": true
+  },
+  {
+   "label": "Who’s going",
+   "found": true,
+   "active": "button.yp-row[Who’s going The two of you, an]",
+   "inDialog": false,
+   "hasDialog": true,
+   "modal": true
+  },
+  {
+   "label": "Meals & groceries",
+   "found": true,
+   "active": "div.gk[Your plan Food, drinks & suppl]",
+   "inDialog": true,
+   "hasDialog": true,
+   "modal": true
+  },
+  {
+   "label": "Your money",
+   "found": true,
+   "active": "div.gk[Your plan Your money ⋯ How muc]",
+   "inDialog": true,
+   "hasDialog": true,
+   "modal": true
+  },
+  {
+   "label": "Bookings",
+   "found": true,
+   "active": "div.gk[Your plan People you’re hiring]",
+   "inDialog": true,
+   "hasDialog": true,
+   "modal": true
+  },
+  {
+   "label": "Your days",
+   "found": true,
+   "active": "div.sheet[‹ Sections Your days Done 5 da]",
+   "inDialog": true,
+   "hasDialog": true,
+   "modal": true
+  },
+  {
+   "label": "Your checklist",
+   "found": true,
+   "active": "div.gk[Your plan Your checklist ⋯ Che]",
+   "inDialog": true,
+   "hasDialog": true,
+   "modal": true
+  },
+  {
+   "label": "Calendar",
+   "found": true,
+   "active": "div.sheet[‹ Sections Calendar Done Your ]",
+   "inDialog": true,
+   "hasDialog": true,
+   "modal": true
+  },
+  {
+   "label": "Calls to make",
+   "found": true,
+   "active": "div.gk[Your plan Calls to make ⋯ Open]",
+   "inDialog": true,
+   "hasDialog": true,
+   "modal": true
+  },
+  {
+   "label": "What could go wrong",
+   "found": true,
+   "active": "div.gk[Your plan What could go wrong ]",
+   "inDialog": true,
+   "hasDialog": true,
+   "modal": true
+  },
+  {
+   "label": "Messages",
+   "found": true,
+   "active": "button.yp-row[Messages What you’ve sent, and]",
+   "inDialog": false,
+   "hasDialog": true,
+   "modal": true
+  },
+  {
+   "label": "Getting here",
+   "found": true,
+   "active": "div.sheet[‹ Sections Getting here Done A]",
+   "inDialog": true,
+   "hasDialog": true,
+   "modal": true
+  },
+  {
+   "label": "Share with family",
+   "found": true,
+   "active": "div.sheet[‹ Sections Share with family D]",
+   "inDialog": true,
+   "hasDialog": true,
+   "modal": true
+  },
+  {
+   "label": "Make it yours",
+   "found": true,
+   "active": "div.gk[Your plan Make it yours ⋯ The ]",
+   "inDialog": true,
+   "hasDialog": true,
+   "modal": true
+  }
+ ]
+}

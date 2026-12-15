@@ -1,0 +1,9629 @@
+{
+ "id": "couples-mid-p390-neu-light-x",
+ "cfg": {
+  "plan": "couples",
+  "state": "mid",
+  "vp": "390x844 touch",
+  "vpk": "p390",
+  "look": "neu",
+  "theme": "light",
+  "auth": "",
+  "calm": false
+ },
+ "planType": "Couples Trip",
+ "timeline": 31,
+ "screens": {
+  "screen|how much do you want to spend?||next": {
+   "depth": 0,
+   "path": [],
+   "n": 8,
+   "title": "",
+   "heads": [
+    "How much do you want to spend?",
+    "Set your budget",
+    "Next step"
+   ],
+   "pane": "",
+   "text": 885,
+   "layerKind": "screen",
+   "url": "/?elegant=1&neu=1&theme=light"
+  },
+  "palette|search|next step|next": {
+   "depth": 1,
+   "path": [
+    "Search"
+   ],
+   "n": 30,
+   "title": "",
+   "heads": [
+    "Search",
+    "Places in this plan",
+    "Plans"
+   ],
+   "pane": "",
+   "text": 1308,
+   "layerKind": "palette",
+   "url": "/?elegant=1&neu=1&theme=light",
+   "exit": "escape"
+  },
+  "screen|your plan||plan": {
+   "depth": 1,
+   "path": [
+    "Your plan"
+   ],
+   "n": 35,
+   "title": "",
+   "heads": [
+    "Your plan",
+    "Sections",
+    "Keep it on track",
+    "More"
+   ],
+   "pane": "",
+   "text": 2347,
+   "layerKind": "screen",
+   "url": "/?elegant=1&neu=1&theme=light"
+  },
+  "screen|the day||day": {
+   "depth": 1,
+   "path": [
+    "The Day"
+   ],
+   "n": 37,
+   "title": "",
+   "heads": [
+    "The Day",
+    "Is 3:00 PM right?",
+    "Before you arrive",
+    "The Day"
+   ],
+   "pane": "",
+   "text": 1529,
+   "layerKind": "screen",
+   "url": "/?elegant=1&neu=1&theme=light"
+  },
+  "screen|how it’ll land.||after": {
+   "depth": 1,
+   "path": [
+    "After"
+   ],
+   "n": 8,
+   "title": "",
+   "heads": [
+    "How it’ll land."
+   ],
+   "pane": "",
+   "text": 263,
+   "layerKind": "screen",
+   "url": "/?elegant=1&neu=1&theme=light"
+  },
+  "sheet|ask no guesswork|next step|next": {
+   "depth": 2,
+   "path": [
+    "Search",
+    "Ask No Guesswork a question, answered from your plan"
+   ],
+   "n": 8,
+   "title": "Ask No Guesswork",
+   "heads": [
+    "Ask No Guesswork"
+   ],
+   "pane": "",
+   "text": 220,
+   "layerKind": "sheet",
+   "url": "/?elegant=1&neu=1&theme=light",
+   "exit": "escape"
+  },
+  "screen|what are we planning?||": {
+   "depth": 2,
+   "path": [
+    "Search",
+    "New event start another"
+   ],
+   "n": 8,
+   "title": "",
+   "heads": [
+    "What are we planning?"
+   ],
+   "pane": "",
+   "text": 331,
+   "layerKind": "screen",
+   "url": "/?elegant=1&neu=1&theme=light"
+  },
+  "part:money|your money|next step|next": {
+   "depth": 2,
+   "path": [
+    "Search",
+    "Your money budget"
+   ],
+   "n": 6,
+   "title": "Your money",
+   "heads": [
+    "Your money",
+    "How much do you want to spend?",
+    "Set your budget"
+   ],
+   "pane": "",
+   "text": 99,
+   "layerKind": "part:money",
+   "url": "/?elegant=1&neu=1&theme=light",
+   "exit": "escape"
+  },
+  "sheet|split the costs|next step|next": {
+   "depth": 2,
+   "path": [
+    "Search",
+    "Split the costs who paid, who owes whom"
+   ],
+   "n": 4,
+   "title": "Split the costs",
+   "heads": [
+    "Split the costs"
+   ],
+   "pane": "",
+   "text": 246,
+   "layerKind": "sheet",
+   "url": "/?elegant=1&neu=1&theme=light",
+   "exit": "escape"
+  },
+  "sheet|share with family|next step|next": {
+   "depth": 2,
+   "path": [
+    "Search",
+    "Share with family a view-only link to the plan"
+   ],
+   "n": 2,
+   "title": "Share with family",
+   "heads": [
+    "Share with family"
+   ],
+   "pane": "",
+   "text": 403,
+   "layerKind": "sheet",
+   "url": "/?elegant=1&neu=1&theme=light",
+   "exit": "escape"
+  },
+  "sheet|co-hosts|next step|next": {
+   "depth": 2,
+   "path": [
+    "Search",
+    "Co-hosts plan this event with someone"
+   ],
+   "n": 2,
+   "title": "Co-hosts",
+   "heads": [
+    "Co-hosts"
+   ],
+   "pane": "",
+   "text": 418,
+   "layerKind": "sheet",
+   "url": "/?elegant=1&neu=1&theme=light",
+   "exit": "escape"
+  },
+  "part:food|food, drinks & supplies|next step|next": {
+   "depth": 2,
+   "path": [
+    "Search",
+    "Food, drinks & supplies menu, shopping, supplies, rentals, the spread"
+   ],
+   "n": 7,
+   "title": "Food, drinks & supplies",
+   "heads": [
+    "Food, drinks & supplies",
+    "$0",
+    "Note dietary needs."
+   ],
+   "pane": "",
+   "text": 305,
+   "layerKind": "part:food",
+   "url": "/?elegant=1&neu=1&theme=light",
+   "exit": "escape"
+  },
+  "part:vendors|people you’re hiring|next step|next": {
+   "depth": 2,
+   "path": [
+    "Search",
+    "People you’re hiring vendors"
+   ],
+   "n": 7,
+   "title": "People you’re hiring",
+   "heads": [
+    "0 of 2",
+    "Not yet",
+    "The stay",
+    "Tables and tours"
+   ],
+   "pane": "",
+   "text": 785,
+   "layerKind": "part:vendors",
+   "url": "/?elegant=1&neu=1&theme=light",
+   "exit": "escape"
+  },
+  "part:seating|who sits where|next step|next": {
+   "depth": 2,
+   "path": [
+    "Search",
+    "Who sits where seating"
+   ],
+   "n": 7,
+   "title": "Who sits where",
+   "heads": [
+    "Who sits where",
+    "No one to seat yet",
+    "Tables"
+   ],
+   "pane": "",
+   "text": 221,
+   "layerKind": "part:seating",
+   "url": "/?elegant=1&neu=1&theme=light",
+   "exit": "escape"
+  },
+  "guests|who’s going|next step|next": {
+   "depth": 2,
+   "path": [
+    "Search",
+    "Guests & invite guests & replies"
+   ],
+   "n": 43,
+   "title": "Who’s going",
+   "heads": [
+    "Who’s going",
+    "Traveler 1",
+    "Allergies",
+    "Diets"
+   ],
+   "pane": "",
+   "text": 1060,
+   "layerKind": "guests",
+   "url": "/?elegant=1&neu=1&theme=light",
+   "exit": "escape"
+  },
+  "part:checklist|your checklist|next step|next": {
+   "depth": 2,
+   "path": [
+    "Search",
+    "Your checklist tasks"
+   ],
+   "n": 17,
+   "title": "Your checklist",
+   "heads": [
+    "Your checklist",
+    "15 of 31"
+   ],
+   "pane": "",
+   "text": 2500,
+   "layerKind": "part:checklist",
+   "url": "/?elegant=1&neu=1&theme=light",
+   "exit": "escape"
+  },
+  "sheet|calendar|next step|next": {
+   "depth": 2,
+   "path": [
+    "Search",
+    "Calendar the plan by week or month"
+   ],
+   "n": 16,
+   "title": "Calendar",
+   "heads": [
+    "Calendar",
+    "Rest of this week",
+    "Keep it in your calendar"
+   ],
+   "pane": "",
+   "text": 1226,
+   "layerKind": "sheet",
+   "url": "/?elegant=1&neu=1&theme=light",
+   "exit": "escape"
+  },
+  "guests|updates and questions|next step|next": {
+   "depth": 2,
+   "path": [
+    "Search",
+    "Messages what you’ve sent, and what came of it"
+   ],
+   "n": 4,
+   "title": "Updates and questions",
+   "heads": [
+    "Updates and questions",
+    "Everything that went out"
+   ],
+   "pane": "",
+   "text": 288,
+   "layerKind": "guests",
+   "url": "/?elegant=1&neu=1&theme=light",
+   "exit": "escape"
+  },
+  "part:calls|calls to make|next step|next": {
+   "depth": 2,
+   "path": [
+    "Search",
+    "Calls to make decisions"
+   ],
+   "n": 13,
+   "title": "Calls to make",
+   "heads": [
+    "Calls to make",
+    "8 open",
+    "How do you set the budget?"
+   ],
+   "pane": "",
+   "text": 812,
+   "layerKind": "part:calls",
+   "url": "/?elegant=1&neu=1&theme=light",
+   "exit": "escape"
+  },
+  "part:risks|what could go wrong|next step|next": {
+   "depth": 2,
+   "path": [
+    "Search",
+    "What could go wrong risks"
+   ],
+   "n": 10,
+   "title": "What could go wrong",
+   "heads": [
+    "What could go wrong",
+    "5 open",
+    "The rental listing is a scam",
+    "Also worth a plan"
+   ],
+   "pane": "",
+   "text": 639,
+   "layerKind": "part:risks",
+   "url": "/?elegant=1&neu=1&theme=light",
+   "exit": "escape"
+  },
+  "part:meaning|make it yours|next step|next": {
+   "depth": 2,
+   "path": [
+    "Search",
+    "Make it yours the meaning"
+   ],
+   "n": 7,
+   "title": "Make it yours",
+   "heads": [
+    "Make it yours",
+    "4 to answer",
+    "Who is it for?"
+   ],
+   "pane": "",
+   "text": 214,
+   "layerKind": "part:meaning",
+   "url": "/?elegant=1&neu=1&theme=light",
+   "exit": "escape"
+  },
+  "sheet|you & settings|next step|next": {
+   "depth": 2,
+   "path": [
+    "Search",
+    "You & settings your name, your area"
+   ],
+   "n": 10,
+   "title": "You & settings",
+   "heads": [
+    "You & settings"
+   ],
+   "pane": "",
+   "text": 333,
+   "layerKind": "sheet",
+   "url": "/?elegant=1&neu=1&theme=light",
+   "exit": "escape"
+  },
+  "screen|pay your caterer.||next": {
+   "depth": 2,
+   "path": [
+    "Search",
+    "Margaret Adeyemi's Retirement Celebration Retirement Party · The Ironwood Room at Maplewoo"
+   ],
+   "n": 10,
+   "title": "",
+   "heads": [
+    "Pay your caterer.",
+    "Send payment to Hearthstone Catering Co",
+    "Next step"
+   ],
+   "pane": "",
+   "text": 1384,
+   "layerKind": "screen",
+   "url": "/?elegant=1&neu=1&theme=light"
+  },
+  "sheet|you & settings|your plan|plan": {
+   "depth": 2,
+   "path": [
+    "Your plan",
+    "Settings"
+   ],
+   "n": 10,
+   "title": "You & settings",
+   "heads": [
+    "You & settings"
+   ],
+   "pane": "",
+   "text": 333,
+   "layerKind": "sheet",
+   "url": "/?elegant=1&neu=1&theme=light",
+   "exit": "escape"
+  },
+  "palette|search|your plan|plan": {
+   "depth": 2,
+   "path": [
+    "Your plan",
+    "Search"
+   ],
+   "n": 30,
+   "title": "",
+   "heads": [
+    "Search",
+    "Places in this plan",
+    "Plans"
+   ],
+   "pane": "",
+   "text": 1308,
+   "layerKind": "palette",
+   "url": "/?elegant=1&neu=1&theme=light",
+   "exit": "escape"
+  }
+ },
+ "obs": [
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Couples Trip. Back to the top",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 111,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Settings",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 44,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|you & settings|next step|next",
+   "toTitle": "You & settings",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Search",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 44,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "palette|search|next step|next",
+   "toTitle": "Search",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 172
+   }
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Next step",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 84,
+   "h": 56,
+   "res": "ok",
+   "changed": [
+    "focus"
+   ],
+   "current": true,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 776
+   }
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Your plan",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 84,
+   "h": 56,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|your plan||plan",
+   "toTitle": "Your plan",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 776
+   }
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "The Day",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 84,
+   "h": 56,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|the day||day",
+   "toTitle": "The Day",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 776
+   }
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "After",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 84,
+   "h": 56,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how it’ll land.||after",
+   "toTitle": "How it’ll land.",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 776
+   }
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "Done",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 40,
+   "h": 40,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how much do you want to spend?||next",
+   "toTitle": "How much do you want to spend?",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "Search places and plans",
+   "tag": "input",
+   "role": "combobox",
+   "why": "sel",
+   "w": 294,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": true,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 160
+   }
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "Ask No Guesswork a question, answered from your plan",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": true,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|ask no guesswork|next step|next",
+   "toTitle": "Ask No Guesswork",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 164
+   }
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "Plan the command board",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how much do you want to spend?||next",
+   "toTitle": "How much do you want to spend?",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "The Day the day’s schedule",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|the day||day",
+   "toTitle": "The Day",
+   "sw": false,
+   "wrong": true,
+   "land": null,
+   "shot": "shots/couples-mid-p390-neu-light-x/f012-The-Day-the-day-s-schedule.png"
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "After wrap-up & thank-yous",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how it’ll land.||after",
+   "toTitle": "How it’ll land.",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "New event start another",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|what are we planning?||",
+   "toTitle": "What are we planning?",
+   "sw": false,
+   "wrong": true,
+   "land": null,
+   "shot": "shots/couples-mid-p390-neu-light-x/f014-New-event-start-another.png"
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "Your money budget",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:money|your money|next step|next",
+   "toTitle": "Your money",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 7
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f015-Your-money-budget.png"
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "Split the costs who paid, who owes whom",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|split the costs|next step|next",
+   "toTitle": "Split the costs",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f016-Split-the-costs-who-paid-who-o.png"
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "Share with family a view-only link to the plan",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|share with family|next step|next",
+   "toTitle": "Share with family",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f017-Share-with-family-a-view-only-.png"
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "Co-hosts plan this event with someone",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|co-hosts|next step|next",
+   "toTitle": "Co-hosts",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f018-Co-hosts-plan-this-event-with-.png"
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "Food, drinks & supplies menu, shopping, supplies, rentals, the spread",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:food|food, drinks & supplies|next step|next",
+   "toTitle": "Food, drinks & supplies",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 7
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f019-Food-drinks-supplies-menu-shop.png"
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "People you’re hiring vendors",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states",
+    "fields"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:vendors|people you’re hiring|next step|next",
+   "toTitle": "People you’re hiring",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 5
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f020-People-you-re-hiring-vendors.png"
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "Who sits where seating",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:seating|who sits where|next step|next",
+   "toTitle": "Who sits where",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 7
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f021-Who-sits-where-seating.png"
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "Guests & invite guests & replies",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states",
+    "fields"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "guests|who’s going|next step|next",
+   "toTitle": "Who’s going",
+   "sw": false,
+   "wrong": true,
+   "land": null,
+   "shot": "shots/couples-mid-p390-neu-light-x/f022-Guests-invite-guests-replies.png"
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "Your checklist tasks",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:checklist|your checklist|next step|next",
+   "toTitle": "Your checklist",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 5
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f023-Your-checklist-tasks.png"
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "Calendar the plan by week or month",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|calendar|next step|next",
+   "toTitle": "Calendar",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f024-Calendar-the-plan-by-week-or-m.png"
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "Messages what you’ve sent, and what came of it",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [
+    "GET https://e2e-mock.invalid/api/events/cust-n2ot7sw0-be4fa3/communication/sent"
+   ],
+   "popups": [],
+   "opened": true,
+   "to": "guests|updates and questions|next step|next",
+   "toTitle": "Updates and questions",
+   "sw": false,
+   "wrong": true,
+   "land": null,
+   "shot": "shots/couples-mid-p390-neu-light-x/f025-Messages-what-you-ve-sent-and-.png"
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "Calls to make decisions",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:calls|calls to make|next step|next",
+   "toTitle": "Calls to make",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 5
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f026-Calls-to-make-decisions.png"
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "What could go wrong risks",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:risks|what could go wrong|next step|next",
+   "toTitle": "What could go wrong",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 7
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f027-What-could-go-wrong-risks.png"
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "Make it yours the meaning",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:meaning|make it yours|next step|next",
+   "toTitle": "Make it yours",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 7
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f028-Make-it-yours-the-meaning.png"
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "You & settings your name, your area",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|you & settings|next step|next",
+   "toTitle": "You & settings",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f029-You-settings-your-name-your-ar.png"
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "Margaret Adeyemi's Retirement Celebration Retirement Party · The Ironwood Room at Maplewoo",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 78,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|pay your caterer.||next",
+   "toTitle": "Pay your caterer.",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "Couples Trip Couples Trip",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how much do you want to spend?||next",
+   "toTitle": "How much do you want to spend?",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Settings",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 44,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|you & settings|your plan|plan",
+   "toTitle": "You & settings",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Search",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 44,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "palette|search|your plan|plan",
+   "toTitle": "Search",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 172
+   }
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "0 of 11 sections done · amber needs you, green is done · What’s counted ▾",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 350,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 125
+   }
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Date & time Date Date & time Open",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 79,
+   "h": 79,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:date|date & time|your plan|plan",
+   "toTitle": "Date & time",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 7
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f035-Date-time-Date-Date-time-Open.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Where you’re going The destination, address, and town Going Open",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 79,
+   "h": 79,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:venue|venue|your plan|plan",
+   "toTitle": "Venue",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 7
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f036-Where-you-re-going-The-destina.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Who’s going The two of you, and what you need Who’s going Open",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 79,
+   "h": 79,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states",
+    "fields"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "guests|who’s going|your plan|plan",
+   "toTitle": "Who’s going",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": true,
+    "top": 383
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f037-Who-s-going-The-two-of-you-and.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Meals & groceries Where you eat, and who pays Meals Open",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 79,
+   "h": 79,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:food|food, drinks & supplies|your plan|plan",
+   "toTitle": "Food, drinks & supplies",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 7
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f038-Meals-groceries-Where-you-eat-.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Your money Budget, expected, and spent Money Needs you",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 79,
+   "h": 79,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:money|your money|your plan|plan",
+   "toTitle": "Your money",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 7
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f039-Your-money-Budget-expected-and.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Bookings Stay, tables and tours: booked, and what is owed Bookings Open",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 79,
+   "h": 79,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "fields"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:vendors|people you’re hiring|your plan|plan",
+   "toTitle": "People you’re hiring",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 7
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f040-Bookings-Stay-tables-and-tours.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Your days The plan, day by day Days",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 79,
+   "h": 79,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|your days|your plan|plan",
+   "toTitle": "Your days",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": -47
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f041-Your-days-The-plan-day-by-day-.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Your checklist Every step, in the order it matters Checklist Open",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 79,
+   "h": 79,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:checklist|your checklist|your plan|plan",
+   "toTitle": "Your checklist",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 7
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f042-Your-checklist-Every-step-in-t.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Calendar Your steps and booking dates, by week or month Calendar",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 79,
+   "h": 79,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|calendar|your plan|plan",
+   "toTitle": "Calendar",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": -47
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f043-Calendar-Your-steps-and-bookin.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Calls to make Open choices the plan is waiting on Calls Open",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 79,
+   "h": 79,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:calls|calls to make|your plan|plan",
+   "toTitle": "Calls to make",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 7
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f044-Calls-to-make-Open-choices-the.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "What could go wrong The risks the plan is watching Risks Open",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 79,
+   "h": 79,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:risks|what could go wrong|your plan|plan",
+   "toTitle": "What could go wrong",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 7
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f045-What-could-go-wrong-The-risks-.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Messages What you’ve sent, and what came of it Messages",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 79,
+   "h": 79,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [
+    "GET https://e2e-mock.invalid/api/events/cust-n2ot7sw0-be4fa3/communication/sent"
+   ],
+   "popups": [],
+   "opened": true,
+   "to": "guests|updates and questions|your plan|plan",
+   "toTitle": "Updates and questions",
+   "sw": false,
+   "wrong": true,
+   "land": {
+    "inView": true,
+    "covered": true,
+    "top": 689
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f046-Messages-What-you-ve-sent-and-.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Travel & where you are staying Lodging, rides, arrivals Travel Open",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 79,
+   "h": 79,
+   "res": "ok",
+   "changed": [
+    "url",
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states",
+    "fields"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [
+    "GET http://127.0.0.1:5233/ngw-event-planner/hostv2/",
+    "GET https://e2e-mock.invalid/health"
+   ],
+   "popups": [],
+   "opened": true,
+   "to": "screen|go find some places.||",
+   "toTitle": "Go find some places.",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Getting here Flights and arrival times Getting here",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 79,
+   "h": 79,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "fields"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [
+    "GET https://e2e-mock.invalid/api/weather/geocode"
+   ],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|getting here|your plan|plan",
+   "toTitle": "Getting here",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f048-Getting-here-Flights-and-arriv.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Getting around Rides, pickups, who drives Getting around",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 79,
+   "h": 79,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "fields"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|getting around|your plan|plan",
+   "toTitle": "Getting around",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f049-Getting-around-Rides-pickups-w.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Who pays for what Splitting the cost Who pays",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 79,
+   "h": 79,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|who pays for what|your plan|plan",
+   "toTitle": "Who pays for what",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f050-Who-pays-for-what-Splitting-th.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Make it yours The moments that make it personal Make it yours Open",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 79,
+   "h": 79,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:meaning|make it yours|your plan|plan",
+   "toTitle": "Make it yours",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 7
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f051-Make-it-yours-The-moments-that.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Share with family A view-only link to the plan Family",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 79,
+   "h": 79,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|share with family|your plan|plan",
+   "toTitle": "Share with family",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f052-Share-with-family-A-view-only-.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Co-hosts Plan this event with someone Co-hosts",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 79,
+   "h": 79,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|co-hosts|your plan|plan",
+   "toTitle": "Co-hosts",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f053-Co-hosts-Plan-this-event-with-.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Ask No Guesswork A question, answered from your numbers Ask No Guesswork",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 79,
+   "h": 79,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|ask no guesswork|your plan|plan",
+   "toTitle": "Ask No Guesswork",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 167
+   }
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Feeling stuck? Where you stand, and the next move Stuck?",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 79,
+   "h": 79,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|feeling stuck?|your plan|plan",
+   "toTitle": "Feeling stuck?",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f055-Feeling-stuck-Where-you-stand-.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "You & settings Your name, area, what it remembers Settings",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 79,
+   "h": 79,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|you & settings|your plan|plan",
+   "toTitle": "You & settings",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f056-You-settings-Your-name-area-wh.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "The One-Event Pass $39 · one event Pass",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 350,
+   "h": 350,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|the one-event pass|your plan|plan",
+   "toTitle": "The One-Event Pass",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f057-The-One-Event-Pass-39-one-even.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Your days · meals on the trip Thu 10 Fri 11 Sat 12 Sun 13 Mon 14 not planned",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 350,
+   "h": 73,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|your days|your plan|plan",
+   "toTitle": "Your days",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f058-Your-days-meals-on-the-trip-Th.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "If the rental listing is a scam",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 316,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|what could go wrong|your plan|plan",
+   "toTitle": "What could go wrong",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f059-If-the-rental-listing-is-a-sca.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "If a passport is not ready in time",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 316,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|what could go wrong|your plan|plan",
+   "toTitle": "What could go wrong",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f060-If-a-passport-is-not-ready-in-.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Guests 2 planned around",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 316,
+   "h": 73,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states",
+    "fields"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "guests|who’s going|your plan|plan",
+   "toTitle": "Who’s going",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": true,
+    "top": 299
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f061-Guests-2-planned-around.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Budget — you haven’t set one yet — tap to lock a number in",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 316,
+   "h": 74,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:money|your money|your plan|plan",
+   "toTitle": "Your money",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 7
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f062-Budget-you-haven-t-set-one-yet.png"
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Next step",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 84,
+   "h": 56,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how much do you want to spend?||next",
+   "toTitle": "How much do you want to spend?",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 776
+   }
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "Your plan",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 84,
+   "h": 56,
+   "res": "ok",
+   "changed": [],
+   "current": true,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "The Day",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 84,
+   "h": 56,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|the day||day",
+   "toTitle": "The Day",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 776
+   }
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "name": "After",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 84,
+   "h": 56,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how it’ll land.||after",
+   "toTitle": "How it’ll land.",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 776
+   }
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Settings",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 44,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|you & settings|the day|day",
+   "toTitle": "You & settings",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Search",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 44,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "palette|search|the day|day",
+   "toTitle": "Search",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 172
+   }
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Walk it",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 169,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "focus"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 117
+   }
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Full agenda",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 169,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "states",
+    "fields"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 117
+   }
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Check that you both have an ID airport security accepts, a Real ID or a passport, and your",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 10,
+   "h": 10,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "focus",
+    "text",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Have your photo ID in hand for the security checkpoint: adults must show it",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 4,
+   "h": 4,
+   "res": "ok",
+   "changed": [
+    "text",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Travel days count as full days, so plan nothing big for this one",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 4,
+   "h": 4,
+   "res": "ok",
+   "changed": [
+    "text",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "If the place is a rental, walk through it before you unpack and photograph anything wrong ",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 4,
+   "h": 4,
+   "res": "ok",
+   "changed": [
+    "text",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Report anything wrong to the booking site now, with the photos: problems have to be report",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 4,
+   "h": 4,
+   "res": "ok",
+   "changed": [
+    "text",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Pick the one anchor activity for the rest of today, and let everything else stay open",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 4,
+   "h": 4,
+   "res": "ok",
+   "changed": [
+    "text",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Leave some of this evening unscheduled",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 4,
+   "h": 4,
+   "res": "ok",
+   "changed": [
+    "text",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "The dinner you reserved ahead",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 4,
+   "h": 4,
+   "res": "ok",
+   "changed": [
+    "text",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Another time",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 310,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 175
+   }
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "5 more ›",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 334,
+   "h": 48,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": true,
+    "top": 711
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f080-5-more-.png"
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Add it",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 71,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "focus",
+    "text",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 484
+   }
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Start to finish 0 of 2 ›",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 350,
+   "h": 56,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 554
+   }
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Next step",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 84,
+   "h": 56,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states",
+    "fields"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how much do you want to spend?||next",
+   "toTitle": "How much do you want to spend?",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 776
+   }
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Your plan",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 84,
+   "h": 56,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|your plan||plan",
+   "toTitle": "Your plan",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 776
+   }
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "The Day",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 84,
+   "h": 56,
+   "res": "ok",
+   "changed": [],
+   "current": true,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "After",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 84,
+   "h": 56,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how it’ll land.||after",
+   "toTitle": "How it’ll land.",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 776
+   }
+  },
+  {
+   "screen": "screen|how it’ll land.||after",
+   "name": "Settings",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 44,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|you & settings|how it’ll land.|after",
+   "toTitle": "You & settings",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "screen|how it’ll land.||after",
+   "name": "Search",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 44,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "palette|search|how it’ll land.|after",
+   "toTitle": "Search",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 172
+   }
+  },
+  {
+   "screen": "screen|how it’ll land.||after",
+   "name": "Couples Trip",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 142,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|your plans|how it’ll land.|after",
+   "toTitle": "Your plans",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "screen|how it’ll land.||after",
+   "name": "Name it",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 63,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "fields"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 24
+   }
+  },
+  {
+   "screen": "sheet|ask no guesswork|next step|next",
+   "name": "Back to all sections",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 67,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|all sections|next step|next",
+   "toTitle": "All sections",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "sheet|ask no guesswork|next step|next",
+   "name": "Done",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 67,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how much do you want to spend?||next",
+   "toTitle": "How much do you want to spend?",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "sheet|ask no guesswork|next step|next",
+   "name": "Your question",
+   "tag": "input",
+   "role": "",
+   "why": "sel",
+   "w": 274,
+   "h": 44,
+   "res": "ok",
+   "changed": [],
+   "current": false,
+   "dead": true,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "shot": "shots/couples-mid-p390-neu-light-x/f093-Your-question.png"
+  },
+  {
+   "screen": "sheet|ask no guesswork|next step|next",
+   "name": "Will $2,000 cover it?",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 169,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "fields",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 697
+   }
+  },
+  {
+   "screen": "sheet|ask no guesswork|next step|next",
+   "name": "How much food do I need?",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 169,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "fields",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 450
+   }
+  },
+  {
+   "screen": "sheet|ask no guesswork|next step|next",
+   "name": "Am I ready?",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 169,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "fields",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 737
+   }
+  },
+  {
+   "screen": "sheet|ask no guesswork|next step|next",
+   "name": "Will it rain?",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 169,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "fields",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 720
+   }
+  },
+  {
+   "screen": "screen|what are we planning?||",
+   "name": "‹ Back to my plan",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 140,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how much do you want to spend?||next",
+   "toTitle": "How much do you want to spend?",
+   "sw": false
+  },
+  {
+   "screen": "screen|what are we planning?||",
+   "name": "Describe your event",
+   "tag": "textarea",
+   "role": "",
+   "why": "sel",
+   "w": 350,
+   "h": 58,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 334
+   }
+  },
+  {
+   "screen": "screen|what are we planning?||",
+   "name": "Or speak it instead",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 165,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 400
+   }
+  },
+  {
+   "screen": "screen|what are we planning?||",
+   "name": "Answer a few quick questions instead ›",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 261,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "screen|what are we planning?||",
+   "name": "Next step",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 84,
+   "h": 56,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how much do you want to spend?||next",
+   "toTitle": "How much do you want to spend?",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 776
+   }
+  },
+  {
+   "screen": "screen|what are we planning?||",
+   "name": "Your plan",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 84,
+   "h": 56,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|your plan||plan",
+   "toTitle": "Your plan",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 776
+   }
+  },
+  {
+   "screen": "screen|what are we planning?||",
+   "name": "The Day",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 84,
+   "h": 56,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|the day||day",
+   "toTitle": "The Day",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 776
+   }
+  },
+  {
+   "screen": "screen|what are we planning?||",
+   "name": "After",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 84,
+   "h": 56,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how it’ll land.||after",
+   "toTitle": "How it’ll land.",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 776
+   }
+  },
+  {
+   "screen": "part:money|your money|next step|next",
+   "name": "Back to Your plan",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 107,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how much do you want to spend?||next",
+   "toTitle": "How much do you want to spend?",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "part:money|your money|next step|next",
+   "name": "More",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 44,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "gk-sheet|your money|next step|next",
+   "toTitle": "Your money",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 436
+   }
+  },
+  {
+   "screen": "part:money|your money|next step|next",
+   "name": "Your budget",
+   "tag": "div",
+   "role": "slider",
+   "why": "sel",
+   "w": 240,
+   "h": 240,
+   "res": "obscured",
+   "msg": "<span class=\"neu-bd-amt\">$0</span> from <div class=\"neu-bd-disc\">…</div> subtree intercepts pointer events",
+   "who": "{\"rect\":[75,262,240,240],\"stack\":[\"span.neu-bd-amt\",\"button.neu-bd-mid\",\"div.neu-bd-disc\",\"div.neu-bd-grip\"],\"vp\":[390,844]}",
+   "changed": [],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "shot": "shots/couples-mid-p390-neu-light-x/f108-Your-budget.png"
+  },
+  {
+   "screen": "part:money|your money|next step|next",
+   "name": "Budget $0, tap to type an exact number",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 180,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "fields"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 350
+   }
+  },
+  {
+   "screen": "part:money|your money|next step|next",
+   "name": "Cancel",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 342,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "fields"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 592
+   }
+  },
+  {
+   "screen": "sheet|split the costs|next step|next",
+   "name": "Back",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 70,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how much do you want to spend?||next",
+   "toTitle": "How much do you want to spend?",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "sheet|split the costs|next step|next",
+   "name": "Add someone to the split",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 46,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 496
+   }
+  },
+  {
+   "screen": "sheet|split the costs|next step|next",
+   "name": "For example: Sam",
+   "tag": "input",
+   "role": "",
+   "why": "sel",
+   "w": 220,
+   "h": 46,
+   "res": "ok",
+   "changed": [],
+   "current": false,
+   "dead": true,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "shot": "shots/couples-mid-p390-neu-light-x/f113-For-example-Sam.png"
+  },
+  {
+   "screen": "sheet|share with family|next step|next",
+   "name": "Back to all sections",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 67,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|all sections|next step|next",
+   "toTitle": "All sections",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "sheet|share with family|next step|next",
+   "name": "Done",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 67,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how much do you want to spend?||next",
+   "toTitle": "How much do you want to spend?",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "sheet|co-hosts|next step|next",
+   "name": "Back to all sections",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 67,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|all sections|next step|next",
+   "toTitle": "All sections",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "sheet|co-hosts|next step|next",
+   "name": "Done",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 67,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how much do you want to spend?||next",
+   "toTitle": "How much do you want to spend?",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "part:food|food, drinks & supplies|next step|next",
+   "name": "Back to Your plan",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 107,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how much do you want to spend?||next",
+   "toTitle": "How much do you want to spend?",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "part:food|food, drinks & supplies|next step|next",
+   "name": "More",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 44,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "gk-sheet|food, drinks & supplies|next step|next",
+   "toTitle": "Food, drinks & supplies",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 252
+   }
+  },
+  {
+   "screen": "part:food|food, drinks & supplies|next step|next",
+   "name": "How we got this",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 114,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|food, drinks & supplies|next step|next",
+   "toTitle": "Food, drinks & supplies",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "part:food|food, drinks & supplies|next step|next",
+   "name": "Note dietary needs",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 306,
+   "h": 58,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|food, drinks & supplies|next step|next",
+   "toTitle": "Food, drinks & supplies",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "part:food|food, drinks & supplies|next step|next",
+   "name": "How it’s sourced Our pick · Fastest · grab it on your regular run Grocery · one-stop",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 342,
+   "h": 82,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|food, drinks & supplies|next step|next",
+   "toTitle": "Food, drinks & supplies",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "part:food|food, drinks & supplies|next step|next",
+   "name": "Food across the trip",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 342,
+   "h": 52,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|food, drinks & supplies|next step|next",
+   "toTitle": "Food, drinks & supplies",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "part:food|food, drinks & supplies|next step|next",
+   "name": "Your food, start to finish",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 342,
+   "h": 52,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 461
+   }
+  },
+  {
+   "screen": "part:vendors|people you’re hiring|next step|next",
+   "name": "Back to Your plan",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 107,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "fields"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how much do you want to spend?||next",
+   "toTitle": "How much do you want to spend?",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "part:vendors|people you’re hiring|next step|next",
+   "name": "More",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 44,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "gk-sheet||next step|next",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 656
+   }
+  },
+  {
+   "screen": "part:vendors|people you’re hiring|next step|next",
+   "name": "Airport or city you fly from",
+   "tag": "input",
+   "role": "",
+   "why": "sel",
+   "w": 320,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "focus"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 574
+   }
+  },
+  {
+   "screen": "part:vendors|people you’re hiring|next step|next",
+   "name": "Paste a flight link or results",
+   "tag": "textarea",
+   "role": "",
+   "why": "sel",
+   "w": 320,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "focus"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 752
+   }
+  },
+  {
+   "screen": "part:vendors|people you’re hiring|next step|next",
+   "name": "Where you’re staying Add it under Where you’re going",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 342,
+   "h": 63,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|people you’re hiring|next step|next",
+   "toTitle": "People you’re hiring",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "part:vendors|people you’re hiring|next step|next",
+   "name": "Add a dinner table or a tour",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 342,
+   "h": 52,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|people you’re hiring|next step|next",
+   "toTitle": "People you’re hiring",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "part:seating|who sits where|next step|next",
+   "name": "Back to Your plan",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 107,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how much do you want to spend?||next",
+   "toTitle": "How much do you want to spend?",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "part:seating|who sits where|next step|next",
+   "name": "More",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 44,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "gk-sheet|who sits where|next step|next",
+   "toTitle": "Who sits where",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 515
+   }
+  },
+  {
+   "screen": "part:seating|who sits where|next step|next",
+   "name": "Use 1",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 46,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "focus",
+    "text",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "part:seating|who sits where|next step|next",
+   "name": "One table more",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 48,
+   "h": 48,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 389
+   }
+  },
+  {
+   "screen": "part:seating|who sits where|next step|next",
+   "name": "Your seating, start to finish",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 342,
+   "h": 52,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 276
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Back to Your plan",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 107,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "text",
+    "states",
+    "fields"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how much do you want to spend?||next",
+   "toTitle": "How much do you want to spend?",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Name as it is on their ID, traveler 1",
+   "tag": "input",
+   "role": "",
+   "why": "sel",
+   "w": 320,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 284
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Birthday, traveler 1",
+   "tag": "input",
+   "role": "",
+   "why": "sel",
+   "w": 320,
+   "h": 48,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 361
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Passport expires, traveler 1",
+   "tag": "input",
+   "role": "",
+   "why": "sel",
+   "w": 320,
+   "h": 48,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 440
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Nut allergy",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 98,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 571
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Shellfish",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 83,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 571
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Egg allergy",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 100,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 571
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Milk allergy",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 101,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 625
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Soy allergy",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 99,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 625
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Fish allergy",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 101,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 679
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Sesame allergy",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 126,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 679
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Celiac",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 68,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 679
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Vegetarian",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 97,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 772
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Vegan",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 68,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 772
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Pescatarian",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 103,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 772
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Gluten-free",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 102,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 798
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f151-Gluten-free.png"
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Dairy-free",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 93,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 798
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f152-Dairy-free.png"
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Halal",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 60,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 798
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f153-Halal.png"
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Kosher",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 73,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 399
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Alcohol-free",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 108,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 399
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Anything that needs planning around (mobility, a seat, medicine), traveler 1",
+   "tag": "input",
+   "role": "",
+   "why": "sel",
+   "w": 320,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 491
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Emergency contact, a name and a phone, traveler 1",
+   "tag": "input",
+   "role": "",
+   "why": "sel",
+   "w": 320,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "focus",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 568
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Name as it is on their ID, traveler 2",
+   "tag": "input",
+   "role": "",
+   "why": "sel",
+   "w": 320,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 712
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Birthday, traveler 2",
+   "tag": "input",
+   "role": "",
+   "why": "sel",
+   "w": 320,
+   "h": 48,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 789
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Passport expires, traveler 2",
+   "tag": "input",
+   "role": "",
+   "why": "sel",
+   "w": 320,
+   "h": 48,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "focus",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 398
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Nut allergy",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 98,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 529
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Shellfish",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 83,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 529
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Egg allergy",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 100,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 529
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Milk allergy",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 101,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 583
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Soy allergy",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 99,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 583
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Fish allergy",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 101,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 637
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Sesame allergy",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 126,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 637
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Celiac",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 68,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 637
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Vegetarian",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 97,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 730
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Vegan",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 68,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 730
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Pescatarian",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 103,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 730
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Gluten-free",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 102,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 784
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Dairy-free",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 93,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 784
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Halal",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 60,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 784
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Kosher",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 73,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 798
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f175-Kosher.png"
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Alcohol-free",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 108,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 798
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f176-Alcohol-free.png"
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Anything that needs planning around (mobility, a seat, medicine), traveler 2",
+   "tag": "input",
+   "role": "",
+   "why": "sel",
+   "w": 320,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "focus"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 681
+   }
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "name": "Emergency contact, a name and a phone, traveler 2",
+   "tag": "input",
+   "role": "",
+   "why": "sel",
+   "w": 320,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "focus",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 758
+   }
+  },
+  {
+   "screen": "part:checklist|your checklist|next step|next",
+   "name": "Back to Your plan",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 107,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how much do you want to spend?||next",
+   "toTitle": "How much do you want to spend?",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "part:checklist|your checklist|next step|next",
+   "name": "More",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 44,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "gk-sheet|your checklist|next step|next",
+   "toTitle": "Your checklist",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 664
+   }
+  },
+  {
+   "screen": "part:checklist|your checklist|next step|next",
+   "name": "December 2026 Through Dec 31 Done",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 358,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 257
+   }
+  },
+  {
+   "screen": "part:checklist|your checklist|next step|next",
+   "name": "February Through Feb 28 Done",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 358,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 126
+   }
+  },
+  {
+   "screen": "part:checklist|your checklist|next step|next",
+   "name": "March Through Mar 31 Done",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 358,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 198
+   }
+  },
+  {
+   "screen": "part:checklist|your checklist|next step|next",
+   "name": "April Through Apr 30 6 left",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 358,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": true,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 269
+   }
+  },
+  {
+   "screen": "part:checklist|your checklist|next step|next",
+   "name": "If you are going to Europe, check entry before you book. U.S. citizens need no electronic ",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 342,
+   "h": 230,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|your checklist|next step|next",
+   "toTitle": "Your checklist",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f185-If-you-are-going-to-Europe-che.png"
+  },
+  {
+   "screen": "part:checklist|your checklist|next step|next",
+   "name": "Book a travel-health visit 4–6 weeks before you leave: routine vaccines, anything the dest",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 342,
+   "h": 113,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|your checklist|next step|next",
+   "toTitle": "Your checklist",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "part:checklist|your checklist|next step|next",
+   "name": "Book the flights. For international flights the sellers disagree: Google Flights puts the ",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 342,
+   "h": 191,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|your checklist|next step|next",
+   "toTitle": "Your checklist",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "part:checklist|your checklist|next step|next",
+   "name": "Book with the airline directly if you can. For a ticket bought at least seven days before ",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 342,
+   "h": 191,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|your checklist|next step|next",
+   "toTitle": "Your checklist",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "part:checklist|your checklist|next step|next",
+   "name": "Check that you both have an ID airport security accepts: a Real ID driver's license or a p",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 342,
+   "h": 152,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|your checklist|next step|next",
+   "toTitle": "Your checklist",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "part:checklist|your checklist|next step|next",
+   "name": "Confirm the ground-transport plan — shuttle, self-drive, or real rideshare coverage Mon, A",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 342,
+   "h": 93,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|your checklist|next step|next",
+   "toTitle": "Your checklist",
+   "sw": false,
+   "wrong": true,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f190-Confirm-the-ground-transport-p.png"
+  },
+  {
+   "screen": "part:checklist|your checklist|next step|next",
+   "name": "Check both passports now. Routine processing takes 4 to 6 weeks and expedited 2 to 3, and ",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 342,
+   "h": 171,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|your checklist|next step|next",
+   "toTitle": "Your checklist",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "part:checklist|your checklist|next step|next",
+   "name": "Check how long each passport must stay valid. The State Department says some destinations ",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 342,
+   "h": 230,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|your checklist|next step|next",
+   "toTitle": "Your checklist",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "part:checklist|your checklist|next step|next",
+   "name": "May Through May 31 9 left",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 358,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": true,
+    "top": -533
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f193-May-Through-May-31-9-left.png"
+  },
+  {
+   "screen": "part:checklist|your checklist|next step|next",
+   "name": "Early June Jun 1–3 1 left",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 358,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 608
+   }
+  },
+  {
+   "screen": "part:checklist|your checklist|next step|next",
+   "name": "Check it off",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 358,
+   "h": 52,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 780
+   }
+  },
+  {
+   "screen": "sheet|calendar|next step|next",
+   "name": "Back to all sections",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 67,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|all sections|next step|next",
+   "toTitle": "All sections",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "sheet|calendar|next step|next",
+   "name": "Done",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 67,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how much do you want to spend?||next",
+   "toTitle": "How much do you want to spend?",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "sheet|calendar|next step|next",
+   "name": "Months",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 85,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 100
+   }
+  },
+  {
+   "screen": "sheet|calendar|next step|next",
+   "name": "Mon, Apr 26 Confirm the ground-transport plan — shuttle, self-drive, or real rideshare cov",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 292,
+   "h": 73,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "focus",
+    "text",
+    "states",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 267
+   }
+  },
+  {
+   "screen": "sheet|calendar|next step|next",
+   "name": "Thu, Jun 3 Pack, and download your travel documents",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 292,
+   "h": 55,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 475
+   }
+  },
+  {
+   "screen": "sheet|calendar|next step|next",
+   "name": "Show the month",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 133,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 694
+   }
+  },
+  {
+   "screen": "sheet|calendar|next step|next",
+   "name": "Add a date",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 44,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "fields"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "gk-sheet|add a date|next step|next",
+   "toTitle": "Add a date",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 351
+   }
+  },
+  {
+   "screen": "sheet|calendar|next step|next",
+   "name": "Or download a one-time copy",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 179,
+   "h": 24,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "focus"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 748
+   }
+  },
+  {
+   "screen": "guests|updates and questions|next step|next",
+   "name": "Back to Your plan",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 107,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how much do you want to spend?||next",
+   "toTitle": "How much do you want to spend?",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "guests|updates and questions|next step|next",
+   "name": "Sign in",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 53,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states",
+    "fields"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|your account|next step|next",
+   "toTitle": "Your account",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "guests|updates and questions|next step|next",
+   "name": "Guests",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 172,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 198
+   }
+  },
+  {
+   "screen": "guests|updates and questions|next step|next",
+   "name": "Everyone",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 172,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 198
+   }
+  },
+  {
+   "screen": "part:calls|calls to make|next step|next",
+   "name": "Back to Your plan",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 107,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how much do you want to spend?||next",
+   "toTitle": "How much do you want to spend?",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "part:calls|calls to make|next step|next",
+   "name": "More",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 44,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "gk-sheet|calls to make|next step|next",
+   "toTitle": "Calls to make",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 515
+   }
+  },
+  {
+   "screen": "part:calls|calls to make|next step|next",
+   "name": "Are you leaving the United States",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 170,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|calls to make|next step|next",
+   "toTitle": "Calls to make",
+   "sw": false,
+   "wrong": true,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f210-Are-you-leaving-the-United-Sta.png"
+  },
+  {
+   "screen": "part:calls|calls to make|next step|next",
+   "name": "How do you set the budget",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 170,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "focus"
+   ],
+   "current": true,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 264
+   }
+  },
+  {
+   "screen": "part:calls|calls to make|next step|next",
+   "name": "What kind of trip is it",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 164,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 264
+   }
+  },
+  {
+   "screen": "part:calls|calls to make|next step|next",
+   "name": "Is it a surprise for one of you",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 170,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 264
+   }
+  },
+  {
+   "screen": "part:calls|calls to make|next step|next",
+   "name": "Do you want travel insurance",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 170,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 264
+   }
+  },
+  {
+   "screen": "part:calls|calls to make|next step|next",
+   "name": "Does either of you need accessibility help",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 170,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 264
+   }
+  },
+  {
+   "screen": "part:calls|calls to make|next step|next",
+   "name": "Are you flying",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 118,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 264
+   }
+  },
+  {
+   "screen": "part:calls|calls to make|next step|next",
+   "name": "Who books the travel",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 166,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 264
+   }
+  },
+  {
+   "screen": "part:calls|calls to make|next step|next",
+   "name": "Is either of you 65 or older",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 170,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 264
+   }
+  },
+  {
+   "screen": "part:risks|what could go wrong|next step|next",
+   "name": "Back to Your plan",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 107,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how much do you want to spend?||next",
+   "toTitle": "How much do you want to spend?",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "part:risks|what could go wrong|next step|next",
+   "name": "More",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 44,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "gk-sheet|what could go wrong|next step|next",
+   "toTitle": "What could go wrong",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 664
+   }
+  },
+  {
+   "screen": "part:risks|what could go wrong|next step|next",
+   "name": "Plan for this",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 326,
+   "h": 48,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states",
+    "fields"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:vendors|people you’re hiring|next step|next",
+   "toTitle": "People you’re hiring",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 5
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f221-Plan-for-this.png"
+  },
+  {
+   "screen": "part:risks|what could go wrong|next step|next",
+   "name": "I’ve covered this",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 326,
+   "h": 48,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "focus",
+    "text",
+    "storage"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 601
+   }
+  },
+  {
+   "screen": "part:risks|what could go wrong|next step|next",
+   "name": "The budget becomes the argument Keep an eye on it",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 358,
+   "h": 53,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|what could go wrong|next step|next",
+   "toTitle": "What could go wrong",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f223-The-budget-becomes-the-argumen.png"
+  },
+  {
+   "screen": "part:risks|what could go wrong|next step|next",
+   "name": "Plans change after the place is paid for Keep an eye on it",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 358,
+   "h": 53,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|what could go wrong|next step|next",
+   "toTitle": "What could go wrong",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "part:risks|what could go wrong|next step|next",
+   "name": "Every day is booked and neither of you gets a rest Minor",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 358,
+   "h": 73,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|what could go wrong|next step|next",
+   "toTitle": "What could go wrong",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "part:risks|what could go wrong|next step|next",
+   "name": "What could go wrong, start to finish",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 342,
+   "h": 52,
+   "res": "ok",
+   "changed": [
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": -62
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f226-What-could-go-wrong-start-to-f.png"
+  },
+  {
+   "screen": "part:risks|what could go wrong|next step|next",
+   "name": "Plan for this",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 358,
+   "h": 52,
+   "res": "ok",
+   "changed": [
+    "url",
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states",
+    "fields"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [
+    "GET http://127.0.0.1:5233/ngw-event-planner/hostv2/",
+    "GET https://e2e-mock.invalid/health"
+   ],
+   "popups": [],
+   "opened": true,
+   "to": "screen|go find some places.||",
+   "toTitle": "Go find some places.",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "part:meaning|make it yours|next step|next",
+   "name": "Back to Your plan",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 107,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how much do you want to spend?||next",
+   "toTitle": "How much do you want to spend?",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "part:meaning|make it yours|next step|next",
+   "name": "More",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 44,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "gk-sheet|make it yours|next step|next",
+   "toTitle": "Make it yours",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 664
+   }
+  },
+  {
+   "screen": "part:meaning|make it yours|next step|next",
+   "name": "Who the day is really for",
+   "tag": "textarea",
+   "role": "",
+   "why": "sel",
+   "w": 342,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "focus"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 387
+   }
+  },
+  {
+   "screen": "part:meaning|make it yours|next step|next",
+   "name": "Skip for now",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 342,
+   "h": 48,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 467
+   }
+  },
+  {
+   "screen": "part:meaning|make it yours|next step|next",
+   "name": "An event hashtag",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 342,
+   "h": 52,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states",
+    "fields"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|make it yours|next step|next",
+   "toTitle": "Make it yours",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "part:meaning|make it yours|next step|next",
+   "name": "Make it yours, start to finish",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 342,
+   "h": 52,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 261
+   }
+  },
+  {
+   "screen": "part:meaning|make it yours|next step|next",
+   "name": "Save",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 358,
+   "h": 52,
+   "res": "ok",
+   "changed": [
+    "focus"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 780
+   }
+  },
+  {
+   "screen": "sheet|you & settings|next step|next",
+   "name": "Back",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 70,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how much do you want to spend?||next",
+   "toTitle": "How much do you want to spend?",
+   "sw": false,
+   "land": null
+  },
+  {
+   "screen": "sheet|you & settings|next step|next",
+   "name": "Your account Saved on this device",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 169,
+   "h": 104,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states",
+    "fields"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|your account|next step|next",
+   "toTitle": "Your account",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "sheet|you & settings|next step|next",
+   "name": "How you plan Two quick questions",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 169,
+   "h": 104,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|how you plan|next step|next",
+   "toTitle": "How you plan",
+   "sw": false,
+   "wrong": true,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f237-How-you-plan-Two-quick-questio.png"
+  },
+  {
+   "screen": "sheet|you & settings|next step|next",
+   "name": "Your area Prices and weather",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 169,
+   "h": 104,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|your area|next step|next",
+   "toTitle": "Your area",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "sheet|you & settings|next step|next",
+   "name": "Alerts Device and calendar",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 169,
+   "h": 104,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|alerts|next step|next",
+   "toTitle": "Alerts",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "sheet|you & settings|next step|next",
+   "name": "Look & sound Light · sound on",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 169,
+   "h": 104,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|look & sound|next step|next",
+   "toTitle": "Look & sound",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "sheet|you & settings|next step|next",
+   "name": "Your data Copies and restore",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 169,
+   "h": 104,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|your data|next step|next",
+   "toTitle": "Your data",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "sheet|you & settings|next step|next",
+   "name": "Help Email us",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 169,
+   "h": 104,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|help|next step|next",
+   "toTitle": "Help",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "sheet|you & settings|next step|next",
+   "name": "Help improve the app On",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 169,
+   "h": 104,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|help improve the app|next step|next",
+   "toTitle": "Help improve the app",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "sheet|you & settings|next step|next",
+   "name": "Version dev · What’s new",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 143,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 641
+   }
+  },
+  {
+   "screen": "screen|pay your caterer.||next",
+   "name": "Settings",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 44,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|you & settings|next step|next",
+   "toTitle": "You & settings",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "screen|pay your caterer.||next",
+   "name": "Search",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 44,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "palette|search|next step|next",
+   "toTitle": "Search",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 172
+   }
+  },
+  {
+   "screen": "screen|pay your caterer.||next",
+   "name": "Margaret Adeyemi's Retirement Celebration",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 292,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|your plans|next step|next",
+   "toTitle": "Your plans",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "screen|pay your caterer.||next",
+   "name": "Your steps by when they’re due: 20 later. Open your checklist.",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 350,
+   "h": 70,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|your checklist|next step|next",
+   "toTitle": "Your checklist",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "screen|pay your caterer.||next",
+   "name": "Plan parts: 4 of 7 handled. Open Your plan",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 314,
+   "h": 58,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|your plan||plan",
+   "toTitle": "Your plan",
+   "sw": false,
+   "wrong": true,
+   "land": null,
+   "shot": "shots/couples-mid-p390-neu-light-x/f249-Plan-parts-4-of-7-handled-Open.png"
+  },
+  {
+   "screen": "screen|pay your caterer.||next",
+   "name": "Next step",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 84,
+   "h": 56,
+   "res": "ok",
+   "changed": [
+    "focus"
+   ],
+   "current": true,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 776
+   }
+  },
+  {
+   "screen": "screen|pay your caterer.||next",
+   "name": "Your plan",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 84,
+   "h": 56,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|your plan||plan",
+   "toTitle": "Your plan",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 776
+   }
+  },
+  {
+   "screen": "screen|pay your caterer.||next",
+   "name": "The Day",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 84,
+   "h": 56,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states",
+    "fields"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|the day||day",
+   "toTitle": "The Day",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 776
+   }
+  },
+  {
+   "screen": "screen|pay your caterer.||next",
+   "name": "After",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 84,
+   "h": 56,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how it’ll land.||after",
+   "toTitle": "How it’ll land.",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 776
+   }
+  },
+  {
+   "screen": "sheet|you & settings|your plan|plan",
+   "name": "Back",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 70,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|your plan||plan",
+   "toTitle": "Your plan",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 20
+   }
+  },
+  {
+   "screen": "sheet|you & settings|your plan|plan",
+   "name": "Your account Saved on this device",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 169,
+   "h": 104,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states",
+    "fields"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|your account|your plan|plan",
+   "toTitle": "Your account",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "sheet|you & settings|your plan|plan",
+   "name": "How you plan Two quick questions",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 169,
+   "h": 104,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|how you plan|your plan|plan",
+   "toTitle": "How you plan",
+   "sw": false,
+   "wrong": true,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f256-How-you-plan-Two-quick-questio.png"
+  },
+  {
+   "screen": "sheet|you & settings|your plan|plan",
+   "name": "Your area Prices and weather",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 169,
+   "h": 104,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|your area|your plan|plan",
+   "toTitle": "Your area",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "sheet|you & settings|your plan|plan",
+   "name": "Alerts Device and calendar",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 169,
+   "h": 104,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|alerts|your plan|plan",
+   "toTitle": "Alerts",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "sheet|you & settings|your plan|plan",
+   "name": "Look & sound Light · sound on",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 169,
+   "h": 104,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|look & sound|your plan|plan",
+   "toTitle": "Look & sound",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "sheet|you & settings|your plan|plan",
+   "name": "Your data Copies and restore",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 169,
+   "h": 104,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|your data|your plan|plan",
+   "toTitle": "Your data",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "sheet|you & settings|your plan|plan",
+   "name": "Help Email us",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 169,
+   "h": 104,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|help|your plan|plan",
+   "toTitle": "Help",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "sheet|you & settings|your plan|plan",
+   "name": "Help improve the app On",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 169,
+   "h": 104,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|help improve the app|your plan|plan",
+   "toTitle": "Help improve the app",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 0
+   }
+  },
+  {
+   "screen": "sheet|you & settings|your plan|plan",
+   "name": "Version dev · What’s new",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 143,
+   "h": 44,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 641
+   }
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "Done",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 40,
+   "h": 40,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|your plan||plan",
+   "toTitle": "Your plan",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 20
+   }
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "Search places and plans",
+   "tag": "input",
+   "role": "combobox",
+   "why": "sel",
+   "w": 294,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": true,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 160
+   }
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "Ask No Guesswork a question, answered from your plan",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": true,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|ask no guesswork|your plan|plan",
+   "toTitle": "Ask No Guesswork",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 163
+   }
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "Plan the command board",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|your plan||plan",
+   "toTitle": "Your plan",
+   "sw": false,
+   "wrong": true,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 20
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f267-Plan-the-command-board.png"
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "The Day the day’s schedule",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|the day||day",
+   "toTitle": "The Day",
+   "sw": false,
+   "wrong": true,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 20
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f268-The-Day-the-day-s-schedule.png"
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "After wrap-up & thank-yous",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|how it’ll land.||after",
+   "toTitle": "How it’ll land.",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 20
+   }
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "New event start another",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "screen|what are we planning?||",
+   "toTitle": "What are we planning?",
+   "sw": false,
+   "wrong": true,
+   "land": null,
+   "shot": "shots/couples-mid-p390-neu-light-x/f270-New-event-start-another.png"
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "Your money budget",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:money|your money|your plan|plan",
+   "toTitle": "Your money",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 5
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f271-Your-money-budget.png"
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "Split the costs who paid, who owes whom",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|split the costs|your plan|plan",
+   "toTitle": "Split the costs",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f272-Split-the-costs-who-paid-who-o.png"
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "Share with family a view-only link to the plan",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|share with family|your plan|plan",
+   "toTitle": "Share with family",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f273-Share-with-family-a-view-only-.png"
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "Co-hosts plan this event with someone",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|co-hosts|your plan|plan",
+   "toTitle": "Co-hosts",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f274-Co-hosts-plan-this-event-with-.png"
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "Food, drinks & supplies menu, shopping, supplies, rentals, the spread",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:food|food, drinks & supplies|your plan|plan",
+   "toTitle": "Food, drinks & supplies",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 5
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f275-Food-drinks-supplies-menu-shop.png"
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "People you’re hiring vendors",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states",
+    "fields"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:vendors|people you’re hiring|your plan|plan",
+   "toTitle": "People you’re hiring",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 5
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f276-People-you-re-hiring-vendors.png"
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "Who sits where seating",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:seating|who sits where|your plan|plan",
+   "toTitle": "Who sits where",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 5
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f277-Who-sits-where-seating.png"
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "Guests & invite guests & replies",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states",
+    "fields"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "guests|who’s going|your plan|plan",
+   "toTitle": "Who’s going",
+   "sw": false,
+   "wrong": true,
+   "land": {
+    "inView": true,
+    "covered": true,
+    "top": 20
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f278-Guests-invite-guests-replies.png"
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "Your checklist tasks",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:checklist|your checklist|your plan|plan",
+   "toTitle": "Your checklist",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 5
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f279-Your-checklist-tasks.png"
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "Calendar the plan by week or month",
+   "tag": "button",
+   "role": "option",
+   "why": "sel",
+   "w": 350,
+   "h": 60,
+   "res": "ok",
+   "changed": [
+    "screen",
+    "scroll",
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "sheet|calendar|your plan|plan",
+   "toTitle": "Calendar",
+   "sw": false,
+   "land": {
+    "inView": false,
+    "covered": false,
+    "top": 0
+   },
+   "shot": "shots/couples-mid-p390-neu-light-x/f280-Calendar-the-plan-by-week-or-m.png"
+  }
+ ],
+ "disabled": [
+  {
+   "screen": "screen|the day||day",
+   "name": "Earlier",
+   "near": "1 of 8 · turn to walk the day",
+   "title": "",
+   "explained": false
+  },
+  {
+   "screen": "sheet|ask no guesswork|next step|next",
+   "name": "Ask",
+   "near": "›",
+   "title": "",
+   "explained": false
+  },
+  {
+   "screen": "part:money|your money|next step|next",
+   "name": "Save it",
+   "near": "Set your budget $0 your budget Save it Cancel",
+   "title": "",
+   "explained": true
+  },
+  {
+   "screen": "sheet|split the costs|next step|next",
+   "name": "Add",
+   "near": "Add someone to the split Add",
+   "title": "",
+   "explained": true
+  },
+  {
+   "screen": "part:vendors|people you’re hiring|next step|next",
+   "name": "Read this link",
+   "near": "Paste a flight link, or the results text Read this link Results text is read on this device. Nothing is sent anywhere.",
+   "title": "",
+   "explained": false
+  },
+  {
+   "screen": "part:seating|who sits where|next step|next",
+   "name": "One table fewer",
+   "near": "− 1 +",
+   "title": "",
+   "explained": false
+  },
+  {
+   "screen": "sheet|calendar|next step|next",
+   "name": "15 steps done",
+   "near": "15 steps done Today · Tue, Apr 20 Nothing due today — next is Monday Mon, Apr 26 Confirm the ground-transport plan — shuttle, self-drive, or real rideshare cove",
+   "title": "",
+   "explained": false
+  }
+ ],
+ "traps": [],
+ "empties": [],
+ "rows": [
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  },
+  {
+   "screen": "screen|your plan||plan",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  },
+  {
+   "screen": "sheet|ask no guesswork|next step|next",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  },
+  {
+   "screen": "part:money|your money|next step|next",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  },
+  {
+   "screen": "sheet|split the costs|next step|next",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  },
+  {
+   "screen": "sheet|share with family|next step|next",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  },
+  {
+   "screen": "sheet|co-hosts|next step|next",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  },
+  {
+   "screen": "part:food|food, drinks & supplies|next step|next",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  },
+  {
+   "screen": "part:vendors|people you’re hiring|next step|next",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  },
+  {
+   "screen": "part:seating|who sits where|next step|next",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  },
+  {
+   "screen": "guests|who’s going|next step|next",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  },
+  {
+   "screen": "part:checklist|your checklist|next step|next",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  },
+  {
+   "screen": "sheet|calendar|next step|next",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  },
+  {
+   "screen": "guests|updates and questions|next step|next",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  },
+  {
+   "screen": "part:calls|calls to make|next step|next",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  },
+  {
+   "screen": "part:risks|what could go wrong|next step|next",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  },
+  {
+   "screen": "part:meaning|make it yours|next step|next",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  },
+  {
+   "screen": "sheet|you & settings|next step|next",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  },
+  {
+   "screen": "screen|pay your caterer.||next",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the start time",
+    "How is the food handled? · 2 open",
+    "Follow up with Maplewood Country Club — Ironwood Room"
+   ]
+  },
+  {
+   "screen": "sheet|you & settings|your plan|plan",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  }
+ ],
+ "notClicked": [
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Skip intro",
+   "why": "gone after earlier click"
+  },
+  {
+   "path": [
+    "Settings"
+   ],
+   "why": "path could not be replayed"
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "Wanda’s 50th & 30-Year Army Retirement — Black & Gold Retirement + Birthday · Freedom Hall",
+   "why": "another built-in sample plan (switches plan); one per screen is clicked"
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "Priya's 40th — Disco Dreams Birthday · The Loft at Wells Fargo Center",
+   "why": "another built-in sample plan (switches plan); one per screen is clicked"
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "Maya Restrepo's Graduation Open House Graduation · The Restrepo Home & Backyard",
+   "why": "another built-in sample plan (switches plan); one per screen is clicked"
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "Marcus & Adaeze — Wedding Wedding · Oxon Hill Manor — Oxon Hill, MD",
+   "why": "another built-in sample plan (switches plan); one per screen is clicked"
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "A Repast for Deacon Willie Hayes Repast · Mount Zion Baptist Church — Fellowship Hall",
+   "why": "another built-in sample plan (switches plan); one per screen is clicked"
+  },
+  {
+   "screen": "palette|search|next step|next",
+   "name": "My Crab Feast Crab Feast · Backyard",
+   "why": "another built-in sample plan (switches plan); one per screen is clicked"
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Next: step 2 of 8",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Later",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "That’s right — pencil the day from it",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Set a time ›",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Every day, one anchor activity at most, with rest in between",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Leave unscheduled time, and do not start the days too early or end them really late",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Leave room for a few hours apart if either of you wants them: it does not have to be every",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Print the day sheet",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Parking note",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Clock now Tap to wake",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Clock when idle On · 2 min",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Keep screen on Off",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Check that you both have an ID airport security accepts, a Real ID or a passport, and your",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Have your photo ID in hand for the security checkpoint: adults must show it",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "Travel days count as full days, so plan nothing big for this one",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "screen|the day||day",
+   "name": "If the place is a rental, walk through it before you unpack and photograph anything wrong ",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "screen|how it’ll land.||after",
+   "name": "Next step",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "screen|how it’ll land.||after",
+   "name": "Your plan",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "screen|how it’ll land.||after",
+   "name": "The Day",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "screen|how it’ll land.||after",
+   "name": "After",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "part:seating|who sits where|next step|next",
+   "name": "Set the tables",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "sheet|calendar|next step|next",
+   "name": "Today · Tue, Apr 20 Nothing due today — next is Monday",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "sheet|calendar|next step|next",
+   "name": "Tue, May 11 Finalize the itinerary, and leave room in it. AvantStay says one anchor activi",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "sheet|calendar|next step|next",
+   "name": "Thu, May 27 Keep your hotel booking and return ticket where you can show them — Mexican im",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "sheet|calendar|next step|next",
+   "name": "Tue, Jun 8 Send: the day’s details",
+   "why": "REFUSED (purchase/send/delete/sign-out class)"
+  },
+  {
+   "screen": "sheet|calendar|next step|next",
+   "name": "Thu, Jun 10 The day starts 3 PM",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "sheet|calendar|next step|next",
+   "name": "Done: Confirm the ground-transport plan — shuttle, self-drive, or real rideshare coverage",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "sheet|calendar|next step|next",
+   "name": "Confirm the ground-transport plan — shuttle, self-drive, or real rideshare coverage",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "part:calls|calls to make|next step|next",
+   "name": "Decide the budget together first Our pick",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "part:calls|calls to make|next step|next",
+   "name": "We have already agreed on a budget",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "part:risks|what could go wrong|next step|next",
+   "name": "A passport is not ready in time Worth planning now",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "screen|pay your caterer.||next",
+   "name": "Mark as paid, press and hold",
+   "why": "REFUSED (purchase/send/delete/sign-out class)"
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "Messages what you’ve sent, and what came of it",
+   "why": "time budget"
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "Calls to make decisions",
+   "why": "time budget"
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "What could go wrong risks",
+   "why": "time budget"
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "Make it yours the meaning",
+   "why": "time budget"
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "You & settings your name, your area",
+   "why": "time budget"
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "Margaret Adeyemi's Retirement Celebration Retirement Party · The Ironwood Room at Maplewoo",
+   "why": "time budget"
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "Wanda’s 50th & 30-Year Army Retirement — Black & Gold Retirement + Birthday · Freedom Hall",
+   "why": "time budget"
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "Priya's 40th — Disco Dreams Birthday · The Loft at Wells Fargo Center",
+   "why": "time budget"
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "Maya Restrepo's Graduation Open House Graduation · The Restrepo Home & Backyard",
+   "why": "time budget"
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "Marcus & Adaeze — Wedding Wedding · Oxon Hill Manor — Oxon Hill, MD",
+   "why": "time budget"
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "A Repast for Deacon Willie Hayes Repast · Mount Zion Baptist Church — Fellowship Hall",
+   "why": "time budget"
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "My Crab Feast Crab Feast · Backyard",
+   "why": "time budget"
+  },
+  {
+   "screen": "palette|search|your plan|plan",
+   "name": "Couples Trip Couples Trip",
+   "why": "time budget"
+  }
+ ],
+ "bootErrors": [
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216."
+ ],
+ "clicks": 280,
+ "minutes": 13.1,
+ "queueLeft": 63,
+ "overBudget": true
+}

@@ -1,0 +1,444 @@
+{
+ "id": "couples-done-d1440-default-dark-x",
+ "cfg": {
+  "plan": "couples",
+  "state": "done",
+  "vp": "1440x900",
+  "vpk": "d1440",
+  "look": "default",
+  "theme": "dark",
+  "auth": "",
+  "calm": false
+ },
+ "planType": "Couples Trip",
+ "timeline": 31,
+ "screens": {
+  "screen|how much do you want to spend?||next": {
+   "depth": 0,
+   "path": [],
+   "n": 33,
+   "title": "",
+   "heads": [
+    "How much do you want to spend?"
+   ],
+   "pane": "Next step",
+   "text": 1696,
+   "layerKind": "screen",
+   "url": "/?elegant=1&theme=dark"
+  },
+  "part:checklist|your checklist|your checklist|": {
+   "depth": 1,
+   "path": [
+    "Your checklist , Done"
+   ],
+   "n": 8,
+   "title": "Your checklist",
+   "heads": [
+    "Your checklist",
+    "31 of 31",
+    "Start to finish"
+   ],
+   "pane": "Next step",
+   "text": 281,
+   "layerKind": "part:checklist",
+   "url": "/?elegant=1&theme=dark",
+   "exit": "escape"
+  }
+ },
+ "obs": [
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Your plan · 1 of 11 sections done",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 239,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "focus",
+    "text",
+    "states"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 429
+   }
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Your checklist , Done",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 239,
+   "h": 46,
+   "res": "ok",
+   "changed": [
+    "layers",
+    "screen",
+    "focus",
+    "text"
+   ],
+   "current": false,
+   "dead": false,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": true,
+   "to": "part:checklist|your checklist|your checklist|",
+   "toTitle": "Your checklist",
+   "sw": false,
+   "land": {
+    "inView": true,
+    "covered": false,
+    "top": 28
+   }
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "name": "✓ December 2026 Through Dec 31 Done",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 780,
+   "h": 63,
+   "res": "ok",
+   "changed": [],
+   "current": false,
+   "dead": true,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "shot": "shots/couples-done-d1440-default-dark-x/f003--December-2026-Through-Dec-31-.png"
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "name": "✓ February Through Feb 28 Done",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 780,
+   "h": 63,
+   "res": "ok",
+   "changed": [],
+   "current": false,
+   "dead": true,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "shot": "shots/couples-done-d1440-default-dark-x/f004--February-Through-Feb-28-Done.png"
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "name": "✓ March Through Mar 31 Done",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 780,
+   "h": 63,
+   "res": "ok",
+   "changed": [],
+   "current": false,
+   "dead": true,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "shot": "shots/couples-done-d1440-default-dark-x/f005--March-Through-Mar-31-Done.png"
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "name": "✓ April Through Apr 30 Done",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 780,
+   "h": 63,
+   "res": "ok",
+   "changed": [],
+   "current": false,
+   "dead": true,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "shot": "shots/couples-done-d1440-default-dark-x/f006--April-Through-Apr-30-Done.png"
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "name": "✓ May Through May 31 Done",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 780,
+   "h": 63,
+   "res": "ok",
+   "changed": [],
+   "current": false,
+   "dead": true,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "shot": "shots/couples-done-d1440-default-dark-x/f007--May-Through-May-31-Done.png"
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "name": "✓ Early June Jun 1–3 Done",
+   "tag": "button",
+   "role": "",
+   "why": "sel",
+   "w": 780,
+   "h": 63,
+   "res": "ok",
+   "changed": [],
+   "current": false,
+   "dead": true,
+   "kbOnly": false,
+   "errors": [],
+   "reqs": [],
+   "popups": [],
+   "opened": false,
+   "to": "",
+   "toTitle": "",
+   "sw": false,
+   "shot": "shots/couples-done-d1440-default-dark-x/f008--Early-June-Jun-1-3-Done.png"
+  }
+ ],
+ "disabled": [],
+ "traps": [],
+ "empties": [],
+ "rows": [
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "total": 3,
+   "bare": 3,
+   "samples": [
+    "Confirm the first day’s start time",
+    "Sort where you are staying",
+    "Set your budget"
+   ]
+  }
+ ],
+ "notClicked": [
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Icons only",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Couples Trip Thursday, June 10 · 51 days , your plans",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Search",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Next step",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Your plan",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "The Day",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "After",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Date & time , Open",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Where you’re going , Open",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Who’s going , Open",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Meals & groceries , Open",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Your money , Needs you",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Bookings , Open",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Your days",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Calendar",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Calls to make , Open",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "What could go wrong , Open",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Messages",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Travel & where you are staying , Open",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Getting here",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Getting around",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Who pays for what",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Make it yours , Open",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Share with family",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Co-hosts",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Ask No Guesswork",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "The One-Event Pass · $39 · one event",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "You & settings",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Feeling stuck?",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Settings",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "screen|how much do you want to spend?||next",
+   "name": "Skip intro",
+   "why": "gone after earlier click"
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "name": "Back to Your plan",
+   "why": "covered by an earlier run"
+  },
+  {
+   "screen": "part:checklist|your checklist|your checklist|",
+   "name": "More",
+   "why": "covered by an earlier run"
+  }
+ ],
+ "bootErrors": [
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216."
+ ],
+ "clicks": 8,
+ "minutes": 0.3,
+ "queueLeft": 0,
+ "overBudget": false
+}

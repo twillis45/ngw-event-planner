@@ -1,0 +1,16 @@
+{
+ "id": "zz-retreat",
+ "name": "Team Retreat",
+ "type": "Team Retreat",
+ "date": "2027-06-03",
+ "endDate": "2027-06-05",
+ "venueCity": "Asheville, NC",
+ "guestMode": "count",
+ "guestEstimate": 20,
+ "guestCount": 20,
+ "totalBudget": 12000,
+ "budget": [],
+ "vendors": [],
+ "guests": [],
+ "timeline": []
+}

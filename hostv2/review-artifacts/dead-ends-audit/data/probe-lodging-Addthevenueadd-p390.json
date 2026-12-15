@@ -1,0 +1,45 @@
+{
+ "label": "Add the venue address",
+ "vp": "390x844 touch",
+ "rowFound": true,
+ "urlAtFinder": "http://127.0.0.1:5233/ngw-event-planner/hostv2/?elegant=1&theme=dark&demo=lodging",
+ "titleAtFinder": "Go find some places.",
+ "btnFound": true,
+ "at300": {
+  "url": "/?elegant=1&theme=dark&focus=event-venue",
+  "splash": 1,
+  "heads": [
+   "How much do you want to spend?",
+   "Where you stand",
+   "Next step",
+   "Couples Trip"
+  ],
+  "layer": "screen"
+ },
+ "at1500": {
+  "url": "/?elegant=1&theme=dark&focus=event-venue",
+  "splash": 0,
+  "heads": [
+   "How much do you want to spend?",
+   "Where you stand",
+   "Next step",
+   "Couples Trip"
+  ],
+  "layer": "screen"
+ },
+ "at4500": {
+  "url": "/?elegant=1&theme=dark&focus=event-venue",
+  "splash": 0,
+  "heads": [
+   "How much do you want to spend?",
+   "Where you stand",
+   "Next step",
+   "Couples Trip"
+  ],
+  "layer": "screen"
+ },
+ "navs": [
+  "/?elegant=1&theme=dark&focus=event-venue"
+ ],
+ "ms": 4588
+}

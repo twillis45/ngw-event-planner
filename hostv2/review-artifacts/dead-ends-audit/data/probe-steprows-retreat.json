@@ -1,0 +1,238 @@
+{
+ "plan": "retreat",
+ "type": "Team Retreat",
+ "vp": "1440x900",
+ "phases": 5,
+ "rows": [
+  {
+   "id": "pbt-zz-retreat-t_venue",
+   "label": "Tour/shortlist retreat centers; sign contract + hold room block Up next · Late · Sat, Mar ",
+   "opened": true,
+   "acts": [
+    "Open the stay"
+   ],
+   "btns": [
+    "Poll the team / check calendars for holi",
+    "April Through Apr 30 3 late",
+    "May Through May 31 5 left",
+    "The last week May 28–Jun 2 1 left",
+    "After the party 1 left",
+    "Open the stay"
+   ]
+  },
+  {
+   "id": "pbt-zz-retreat-t_purpose",
+   "label": "Write a one-line purpose + 2-3 success outcomes; agree budget and headcount Fri, Mar 5",
+   "opened": true,
+   "acts": [
+    "Open guests"
+   ],
+   "btns": [
+    "April Through Apr 30 3 late",
+    "May Through May 31 5 left",
+    "The last week May 28–Jun 2 1 left",
+    "After the party 1 left",
+    "Open guests",
+    "Confirm it’s done"
+   ]
+  },
+  {
+   "id": "pbt-zz-retreat-t_dates",
+   "label": "Poll the team / check calendars for holidays, PTO, deadlines, observances Wed, Mar 10",
+   "opened": true,
+   "acts": [
+    "Ask on the invite"
+   ],
+   "btns": [
+    "April Through Apr 30 3 late",
+    "May Through May 31 5 left",
+    "The last week May 28–Jun 2 1 left",
+    "After the party 1 left",
+    "Ask on the invite",
+    "Confirm it’s done"
+   ]
+  },
+  {
+   "id": "pbt-zz-retreat-t_facilitator",
+   "label": "Brief facilitator on purpose; agree session goals and intensity Late · Sun, Apr 4",
+   "opened": true,
+   "acts": [
+    "Check it off"
+   ],
+   "btns": [
+    "Brief facilitator on purpose; agree sess",
+    "Book flights/shuttles; build an arrivals",
+    "Confirm caterer, group dinner reservatio",
+    "May Through May 31 5 left",
+    "The last week May 28–Jun 2 1 left",
+    "After the party 1 left"
+   ]
+  },
+  {
+   "id": "pbt-zz-retreat-t_transport",
+   "label": "Book flights/shuttles; build an arrivals/departures grid; plan airport transfers Late · Mo",
+   "opened": true,
+   "acts": [
+    "Open the airports"
+   ],
+   "btns": [
+    "Book flights/shuttles; build an arrivals",
+    "Confirm caterer, group dinner reservatio",
+    "May Through May 31 5 left",
+    "The last week May 28–Jun 2 1 left",
+    "After the party 1 left",
+    "Open the airports"
+   ]
+  },
+  {
+   "id": "pbt-zz-retreat-t_meals",
+   "label": "Confirm caterer, group dinner reservation, and the team-building activity (+ opt-out alt) ",
+   "opened": true,
+   "acts": [
+    "Line them up"
+   ],
+   "btns": [
+    "Book flights/shuttles; build an arrivals",
+    "Confirm caterer, group dinner reservatio",
+    "May Through May 31 5 left",
+    "The last week May 28–Jun 2 1 left",
+    "After the party 1 left",
+    "Line them up"
+   ]
+  },
+  {
+   "id": "pbt-zz-retreat-t_survey",
+   "label": "Send agenda preview, packing list, expense/per-diem rules, dietary + accessibility survey ",
+   "opened": true,
+   "acts": [
+    "Build the day"
+   ],
+   "btns": [
+    "Lock the daily flow with real downtime; ",
+    "Call every vendor to reconfirm dates, co",
+    "Send arrival instructions, on-site conta",
+    "The last week May 28–Jun 2 1 left",
+    "After the party 1 left",
+    "Build the day"
+   ]
+  },
+  {
+   "id": "pbt-zz-retreat-t_agenda",
+   "label": "Decide how full the days are: light, balanced, or packed Thu, May 13",
+   "opened": true,
+   "acts": [
+    "Make the call"
+   ],
+   "btns": [
+    "Lock the daily flow with real downtime; ",
+    "Call every vendor to reconfirm dates, co",
+    "Send arrival instructions, on-site conta",
+    "The last week May 28–Jun 2 1 left",
+    "After the party 1 left",
+    "Make the call"
+   ]
+  },
+  {
+   "id": "pbt-zz-retreat-t_agenda_lock",
+   "label": "Lock the daily flow with real downtime; prep slides/worksheets; assign session owners Thu,",
+   "opened": true,
+   "acts": [
+    "Build the day"
+   ],
+   "btns": [
+    "Lock the daily flow with real downtime; ",
+    "Call every vendor to reconfirm dates, co",
+    "Send arrival instructions, on-site conta",
+    "The last week May 28–Jun 2 1 left",
+    "After the party 1 left",
+    "Build the day"
+   ]
+  },
+  {
+   "id": "pbt-zz-retreat-t_reconfirm",
+   "label": "Call every vendor to reconfirm dates, counts, dietary, timings, AV Thu, May 20",
+   "opened": true,
+   "acts": [
+    "Line them up"
+   ],
+   "btns": [
+    "Lock the daily flow with real downtime; ",
+    "Call every vendor to reconfirm dates, co",
+    "Send arrival instructions, on-site conta",
+    "The last week May 28–Jun 2 1 left",
+    "After the party 1 left",
+    "Line them up"
+   ]
+  },
+  {
+   "id": "pbt-zz-retreat-t_final_comms",
+   "label": "Send arrival instructions, on-site contact numbers, and the day-1 schedule Thu, May 27",
+   "opened": true,
+   "acts": [
+    "Open updates to everyone"
+   ],
+   "btns": [
+    "Lock the daily flow with real downtime; ",
+    "Call every vendor to reconfirm dates, co",
+    "Send arrival instructions, on-site conta",
+    "The last week May 28–Jun 2 1 left",
+    "After the party 1 left",
+    "Open updates to everyone"
+   ]
+  },
+  {
+   "id": "pbt-zz-retreat-t_setup",
+   "label": "Lay out name tags + welcome kits, test AV/Wi-Fi, set the room, name a day-of point person ",
+   "opened": true,
+   "acts": [
+    "Open guests"
+   ],
+   "btns": [
+    "April Through Apr 30 3 late",
+    "May Through May 31 5 left",
+    "The last week May 28–Jun 2 1 left",
+    "Lay out name tags + welcome kits, test A",
+    "After the party 1 left",
+    "Open guests"
+   ]
+  },
+  {
+   "id": "pbt-zz-retreat-t_followup",
+   "label": "Within a week: send recap + decisions + owners, run a feedback survey so the work sticks T",
+   "opened": true,
+   "acts": [
+    "Check it off"
+   ],
+   "btns": [
+    "March Through Mar 31 1 late",
+    "April Through Apr 30 3 late",
+    "May Through May 31 5 left",
+    "The last week May 28–Jun 2 1 left",
+    "After the party 1 left",
+    "Within a week: send recap + decisions + "
+   ]
+  }
+ ],
+ "seen": 13,
+ "withAction": 13,
+ "noAction": 0,
+ "noOpen": 0,
+ "airportRows": [
+  {
+   "id": "pbt-zz-retreat-t_transport",
+   "label": "Book flights/shuttles; build an arrivals/departures grid; plan airport transfers Late · Mo",
+   "opened": true,
+   "acts": [
+    "Open the airports"
+   ],
+   "btns": [
+    "Book flights/shuttles; build an arrivals",
+    "Confirm caterer, group dinner reservatio",
+    "May Through May 31 5 left",
+    "The last week May 28–Jun 2 1 left",
+    "After the party 1 left",
+    "Open the airports"
+   ]
+  }
+ ]
+}

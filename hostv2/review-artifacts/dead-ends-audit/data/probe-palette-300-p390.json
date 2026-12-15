@@ -1,0 +1,22 @@
+{
+ "wait": 300,
+ "vp": "390x844 touch",
+ "rowName": "Ask No Guesswork\na question, answered from your plan",
+ "stack": {
+  "rect": [
+   20,
+   275,
+   350,
+   60
+  ],
+  "stack": [
+   "span.palette-main",
+   "button.palette-row",
+   "div.sl-panel",
+   "div.palette-g"
+  ]
+ },
+ "click": "ok",
+ "moved": true,
+ "after": "sheet|ask no guesswork|your plan|plan"
+}

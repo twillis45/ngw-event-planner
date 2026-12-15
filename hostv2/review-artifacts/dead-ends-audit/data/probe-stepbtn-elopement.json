@@ -1,0 +1,284 @@
+{
+ "plan": "elopement",
+ "type": "Elopement",
+ "steps": 18,
+ "rows": [
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-dest_t_cvb",
+   "label": "Call the destination’s visitors bureau — it’s free (hotel tax pays for it). Ask ",
+   "act": "Find the visitors bureau"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-dest_t_lodging",
+   "label": "Confirm the room block or share group hotel options with guests",
+   "act": "Open the stay"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-dest_t_access",
+   "label": "Walk the whole guest path, not just the room — door widths, the ground between r",
+   "act": "Open the place notes"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_research_license",
+   "label": "Decide which county or state issues your marriage license",
+   "act": "Make the call"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_research_clerk",
+   "label": "Look up the county clerk: waiting period, validity window, witness count, ID + f",
+   "act": "Check it off"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_book_photog",
+   "label": "Book elopement photographer (and officiant); confirm they know the location + pe",
+   "act": "Line them up"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_permit",
+   "label": "Submit special-use permit for the park/site; note any monitor fee and per-vehicl",
+   "act": "Open the place rules"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_travel",
+   "label": "Book flights/drive plan + lodging near the site; build buffer days for weather",
+   "act": "Open the airports"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-dest_t_grid",
+   "label": "Build the arrivals/departures grid — who gets in when",
+   "act": "Open arrivals"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_rings",
+   "label": "Order and size the rings — allow 6–8 weeks for making, engraving and any resize",
+   "act": "Check it off"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-dest_t_transport",
+   "label": "Confirm the ground-transport plan — shuttle, self-drive, or real rideshare cover",
+   "act": "Open rides"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_attire_vows",
+   "label": "Choose attire + any alterations; write and practice vows",
+   "act": "Open your vendors"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-dest_t_info",
+   "label": "Send guests the getting-here info — how to get there, hotel, transport, cutoff d",
+   "act": "Open travel & stays"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_get_license",
+   "label": "Appear in person at the clerk's office for the license (both parties, valid ID);",
+   "act": "Check it off"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_confirm",
+   "label": "Confirm photographer/officiant arrival, check the forecast, set the day-of timel",
+   "act": "Line them up"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-dest_t_welcome",
+   "label": "Drop welcome bags at the hotel for out-of-town guests",
+   "act": "Check it off"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_sign",
+   "label": "Sign the license with officiant + witnesses; photographer captures it; mail/retu",
+   "act": "See the day plan"
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_reset",
+   "label": "Pack out everything (leave no trace), recycle bottles, send announcement if tell",
+   "act": "See the day plan"
+  }
+ ],
+ "pressed": [
+  {
+   "act": "Find the visitors bureau",
+   "step": "Call the destination’s visitors bureau — it’s free (hotel tax pays for it). Ask ",
+   "result": "landed",
+   "at": "sheet|call the destination’s visitors bureau|your checklist|",
+   "heads": [
+    "Call the destination’s visitors bureau",
+    "Up next"
+   ],
+   "where": {
+    "tag": "button",
+    "name": "Find the visitors bureau",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open the stay",
+   "step": "Confirm the room block or share group hotel options with guests",
+   "result": "landed",
+   "at": "screen|go find some places.||",
+   "heads": [
+    "Go find some places."
+   ],
+   "where": null
+  },
+  {
+   "act": "Open the place notes",
+   "step": "Walk the whole guest path, not just the room — door widths, the ground between r",
+   "result": "landed",
+   "at": "part:space|3 still to get||",
+   "heads": [
+    "3 still to get",
+    "0"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "Space, seats & helpers",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Make the call",
+   "step": "Decide which county or state issues your marriage license",
+   "result": "landed",
+   "at": "sheet|calls to make||",
+   "heads": [
+    "Calls to make"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "Calls to make\nDone\nOpen now\n10 to settle",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Line them up",
+   "step": "Book elopement photographer (and officiant); confirm they know the location + pe",
+   "result": "landed",
+   "at": "part:vendors|people you’re hiring||",
+   "heads": [
+    "0 of 9 covered"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "People you’re hiring",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open the place rules",
+   "step": "Submit special-use permit for the park/site; note any monitor fee and per-vehicl",
+   "result": "landed",
+   "at": "sheet|space, seats & helpers||",
+   "heads": [
+    "Space, seats & helpers"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "Space, seats & helpers\nDone\nDecor, clean",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open the airports",
+   "step": "Book flights/drive plan + lodging near the site; build buffer days for weather",
+   "result": "landed",
+   "at": "sheet|getting here||",
+   "heads": [
+    "Getting here"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "Getting here\nDone\nArrival plan\nNo airpor",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open arrivals",
+   "step": "Build the arrivals/departures grid — who gets in when",
+   "result": "landed",
+   "at": "sheet|getting here||",
+   "heads": [
+    "Getting here"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "Getting here\nDone\nArrival plan\nNo airpor",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open rides",
+   "step": "Confirm the ground-transport plan — shuttle, self-drive, or real rideshare cover",
+   "result": "landed",
+   "at": "sheet|getting around||",
+   "heads": [
+    "Getting around"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "Getting around\nDone\nGetting around\nNot d",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open your vendors",
+   "step": "Choose attire + any alterations; write and practice vows",
+   "result": "landed",
+   "at": "part:vendors|people you’re hiring||",
+   "heads": [
+    "0 of 9 covered"
+   ],
+   "where": {
+    "tag": "div",
+    "name": "People you’re hiring",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  },
+  {
+   "act": "Open travel & stays",
+   "step": "Send guests the getting-here info — how to get there, hotel, transport, cutoff d",
+   "result": "landed",
+   "at": "screen|go find some places.||",
+   "heads": [
+    "Go find some places."
+   ],
+   "where": null
+  },
+  {
+   "act": "See the day plan",
+   "step": "Sign the license with officiant + witnesses; photographer captures it; mail/retu",
+   "result": "landed",
+   "at": "screen|is 3:00 pm right?||day",
+   "heads": [
+    "Is 3:00 PM right?",
+    "Before guests arrive"
+   ],
+   "where": {
+    "tag": "button",
+    "name": "Your checklist\nChecklist\nOpen",
+    "inView": true,
+    "covered": false,
+    "isInput": false
+   }
+  }
+ ],
+ "checkOffOnly": 4,
+ "noButton": 0
+}

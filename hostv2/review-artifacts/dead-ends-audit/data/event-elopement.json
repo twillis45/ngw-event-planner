@@ -1,0 +1,294 @@
+{
+ "id": "cust-n2ot7sw0-91thwe",
+ "rsvpCode": "APpE66DwtD0onPs7O5tRyF",
+ "inviteStyle": "auto",
+ "createdAt": "2027-04-20T14:00:00.000Z",
+ "name": "Elopement",
+ "honoree": "",
+ "type": "Elopement",
+ "date": "2027-05-22",
+ "recordKind": "host_event",
+ "venue": "",
+ "venueKind": "",
+ "venueCity": "Sedona",
+ "venueState": "AZ",
+ "guestMode": "count",
+ "guestModeSource": "default",
+ "guestEstimate": 2,
+ "guestCountSource": "host",
+ "totalBudget": "",
+ "isDestination": true,
+ "destinationBasis": "landmark-named",
+ "createdFromText": "Elopement in Sedona for 2 on May 22",
+ "budget": [],
+ "guests": [],
+ "vendors": [],
+ "timeline": [
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-dest_t_cvb",
+   "week": "8 months out",
+   "leadDays": -240,
+   "task": "Call the destination’s visitors bureau — it’s free (hotel tax pays for it). Ask for: room-block options at 2-3 price points, their group planning kit, welcome bags, and a welcome letter for the program",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Elopement playbook",
+    "taskId": "dest_t_cvb"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-dest_t_lodging",
+   "week": "7 months out",
+   "leadDays": -210,
+   "task": "Confirm the room block or share group hotel options with guests",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Elopement playbook",
+    "taskId": "dest_t_lodging"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-dest_t_access",
+   "week": "3 months out",
+   "leadDays": -90,
+   "task": "Walk the whole guest path, not just the room — door widths, the ground between rooms and the event space, and the distance from parking",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Elopement playbook",
+    "taskId": "dest_t_access"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_research_license",
+   "week": "3 months out",
+   "leadDays": -75,
+   "task": "Decide which county or state issues your marriage license",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "legal",
+   "provenance": {
+    "source": "Elopement playbook",
+    "taskId": "t_research_license"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_research_clerk",
+   "week": "3 months out",
+   "leadDays": -75,
+   "task": "Look up the county clerk: waiting period, validity window, witness count, ID + fee, whether online-ordained officiants are accepted",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "legal",
+   "provenance": {
+    "source": "Elopement playbook",
+    "taskId": "t_research_clerk"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_book_photog",
+   "week": "3 months out",
+   "leadDays": -75,
+   "task": "Book elopement photographer (and officiant); confirm they know the location + permit",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "vendor",
+   "provenance": {
+    "source": "Elopement playbook",
+    "taskId": "t_book_photog"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_permit",
+   "week": "2 months out",
+   "leadDays": -60,
+   "task": "Submit special-use permit for the park/site; note any monitor fee and per-vehicle entrance fee",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "legal",
+   "provenance": {
+    "source": "Elopement playbook",
+    "taskId": "t_permit"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_travel",
+   "week": "2 months out",
+   "leadDays": -60,
+   "task": "Book flights/drive plan + lodging near the site; build buffer days for weather",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "logistics",
+   "provenance": {
+    "source": "Elopement playbook",
+    "taskId": "t_travel"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-dest_t_grid",
+   "week": "2 months out",
+   "leadDays": -60,
+   "task": "Build the arrivals/departures grid — who gets in when",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Elopement playbook",
+    "taskId": "dest_t_grid"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_rings",
+   "week": "2 months out",
+   "leadDays": -56,
+   "task": "Order and size the rings — allow 6–8 weeks for making, engraving and any resize",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Elopement playbook",
+    "taskId": "t_rings"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-dest_t_transport",
+   "week": "2 months out",
+   "leadDays": -45,
+   "task": "Confirm the ground-transport plan — shuttle, self-drive, or real rideshare coverage",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Elopement playbook",
+    "taskId": "dest_t_transport"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_attire_vows",
+   "week": "1 month out",
+   "leadDays": -30,
+   "task": "Choose attire + any alterations; write and practice vows",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Elopement playbook",
+    "taskId": "t_attire_vows"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-dest_t_info",
+   "week": "1 month out",
+   "leadDays": -30,
+   "task": "Send guests the getting-here info — how to get there, hotel, transport, cutoff dates",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Elopement playbook",
+    "taskId": "dest_t_info"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_get_license",
+   "week": "Week of",
+   "leadDays": -7,
+   "task": "Appear in person at the clerk's office for the license (both parties, valid ID); confirm it covers the ceremony date",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "legal",
+   "provenance": {
+    "source": "Elopement playbook",
+    "taskId": "t_get_license"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_confirm",
+   "week": "Day before",
+   "leadDays": -1,
+   "task": "Confirm photographer/officiant arrival, check the forecast, set the day-of timeline, order/pick up the small meal + champagne",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "logistics",
+   "provenance": {
+    "source": "Elopement playbook",
+    "taskId": "t_confirm"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-dest_t_welcome",
+   "week": "Day before",
+   "leadDays": -1,
+   "task": "Drop welcome bags at the hotel for out-of-town guests",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning",
+   "provenance": {
+    "source": "Elopement playbook",
+    "taskId": "dest_t_welcome"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_sign",
+   "week": "Day of",
+   "leadDays": 0,
+   "task": "Sign the license with officiant + witnesses; photographer captures it; mail/return to the clerk",
+   "done": false,
+   "owner": "",
+   "category": "event-day",
+   "phase": "legal",
+   "provenance": {
+    "source": "Elopement playbook",
+    "taskId": "t_sign"
+   }
+  },
+  {
+   "id": "pbt-cust-n2ot7sw0-91thwe-t_reset",
+   "week": "Day of",
+   "leadDays": 0,
+   "task": "Pack out everything (leave no trace), recycle bottles, send announcement if telling family after",
+   "done": false,
+   "owner": "",
+   "category": "event-day",
+   "phase": "cleanup",
+   "provenance": {
+    "source": "Elopement playbook",
+    "taskId": "t_reset"
+   }
+  }
+ ],
+ "startTime": "15:00",
+ "startTimeSource": "derived",
+ "startTimeWhy": "Most elopements are afternoon gatherings, so we set a 3:00 PM start to plan around — this is a starting point, not your plan. Change it to whatever is true.",
+ "startTimeBasis": "rule-of-thumb",
+ "startTimeMeans": "arrival",
+ "passRequired": true,
+ "passReasons": [
+  "destination"
+ ],
+ "briefSharedVendorIds": [],
+ "checklistCount": {
+  "done": 0,
+  "total": 18
+ }
+}

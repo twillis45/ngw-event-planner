@@ -1,0 +1,27 @@
+{
+ "look": "default",
+ "steps": [
+  {
+   "name": "Hire (first row)",
+   "err": "locator.click: Timeout 3000ms exceeded.",
+   "keyBefore": "part:vendors|people you’re hiring|people you’re hiring|",
+   "keyAfter": "part:vendors|people you’re hiring|people you’re hiring|",
+   "moved": false,
+   "textDelta": 0,
+   "focus": "div[People you’re hiring].gk.gk-v2"
+  },
+  {
+   "name": "Done",
+   "err": "locator.click: Timeout 3000ms exceeded.",
+   "keyBefore": "part:vendors|people you’re hiring|people you’re hiring|",
+   "keyAfter": "part:vendors|people you’re hiring|people you’re hiring|",
+   "moved": false,
+   "textDelta": 0,
+   "focus": "div[People you’re hiring].gk.gk-v2"
+  }
+ ],
+ "doneCount": 0,
+ "doneStill": 0,
+ "detailStill": 0,
+ "statusCount": 0
+}

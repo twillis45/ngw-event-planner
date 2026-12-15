@@ -1,0 +1,229 @@
+{
+ "look": "neu",
+ "click": "phase",
+ "before": [
+  {
+   "t": "Your plan",
+   "cls": "backbtn",
+   "attrs": "data-part-back"
+  },
+  {
+   "t": "⋯",
+   "cls": "ic",
+   "attrs": ""
+  },
+  {
+   "t": "Check it off",
+   "cls": "neu-af-cta",
+   "attrs": "data-ck-check"
+  },
+  {
+   "t": "Open the step",
+   "cls": "neu-af-plain",
+   "attrs": "data-ck-open"
+  },
+  {
+   "t": "Sit down together and decide the budget before you",
+   "cls": "neu-bx-row",
+   "attrs": "data-step-row"
+  },
+  {
+   "t": "Check the State Department travel advisory for whe",
+   "cls": "neu-bx-row",
+   "attrs": "data-step-row"
+  },
+  {
+   "t": "Book the place to stay. AvantStay says to book thr",
+   "cls": "neu-bx-row",
+   "attrs": "data-step-row"
+  },
+  {
+   "t": "December 2026 Through Dec 31 9 left",
+   "cls": "neu-key neu-ck-phase",
+   "attrs": "data-neu-ck-phase,data-state"
+  },
+  {
+   "t": "If you want Global Entry, apply now: most applican",
+   "cls": "neu-ck-step is-next",
+   "attrs": "data-step-row,data-up-next"
+  },
+  {
+   "t": "Sit down together and decide the budget before you",
+   "cls": "neu-ck-step",
+   "attrs": "data-step-row"
+  },
+  {
+   "t": "Check the State Department travel advisory for whe",
+   "cls": "neu-ck-step",
+   "attrs": "data-step-row"
+  },
+  {
+   "t": "Book the place to stay. AvantStay says to book thr",
+   "cls": "neu-ck-step",
+   "attrs": "data-step-row"
+  },
+  {
+   "t": "If the place is a rental, check its cancellation p",
+   "cls": "neu-ck-step",
+   "attrs": "data-step-row"
+  },
+  {
+   "t": "If the place is a rental, search the listing's add",
+   "cls": "neu-ck-step",
+   "attrs": "data-step-row"
+  },
+  {
+   "t": "Decide on insurance before you make the first paym",
+   "cls": "neu-ck-step",
+   "attrs": "data-step-row"
+  },
+  {
+   "t": "If you add Cancel For Any Reason, know it pays bac",
+   "cls": "neu-ck-step",
+   "attrs": "data-step-row"
+  },
+  {
+   "t": "Check what your credit card already covers. Some c",
+   "cls": "neu-ck-step",
+   "attrs": "data-step-row"
+  },
+  {
+   "t": "February Through Feb 28 2 left",
+   "cls": "neu-key neu-ck-phase",
+   "attrs": "data-neu-ck-phase,data-state"
+  },
+  {
+   "t": "March Through Mar 31 2 left",
+   "cls": "neu-key neu-ck-phase",
+   "attrs": "data-neu-ck-phase,data-state"
+  },
+  {
+   "t": "April Through Apr 30 8 left",
+   "cls": "neu-key neu-ck-phase",
+   "attrs": "data-neu-ck-phase,data-state"
+  },
+  {
+   "t": "May Through May 31 9 left",
+   "cls": "neu-key neu-ck-phase",
+   "attrs": "data-neu-ck-phase,data-state"
+  },
+  {
+   "t": "Early June Jun 1–3 1 left",
+   "cls": "neu-key neu-ck-phase",
+   "attrs": "data-neu-ck-phase,data-state"
+  }
+ ],
+ "after": [
+  {
+   "t": "Your plan",
+   "cls": "backbtn",
+   "attrs": "data-part-back"
+  },
+  {
+   "t": "⋯",
+   "cls": "ic",
+   "attrs": ""
+  },
+  {
+   "t": "Check it off",
+   "cls": "neu-af-cta",
+   "attrs": "data-ck-check"
+  },
+  {
+   "t": "Open the step",
+   "cls": "neu-af-plain",
+   "attrs": "data-ck-open"
+  },
+  {
+   "t": "Sit down together and decide the budget before you",
+   "cls": "neu-bx-row",
+   "attrs": "data-step-row"
+  },
+  {
+   "t": "Check the State Department travel advisory for whe",
+   "cls": "neu-bx-row",
+   "attrs": "data-step-row"
+  },
+  {
+   "t": "Book the place to stay. AvantStay says to book thr",
+   "cls": "neu-bx-row",
+   "attrs": "data-step-row"
+  },
+  {
+   "t": "December 2026 Through Dec 31 9 left",
+   "cls": "neu-key neu-ck-phase",
+   "attrs": "data-neu-ck-phase,data-state"
+  },
+  {
+   "t": "If you want Global Entry, apply now: most applican",
+   "cls": "neu-ck-step is-next",
+   "attrs": "data-step-row,data-up-next"
+  },
+  {
+   "t": "Sit down together and decide the budget before you",
+   "cls": "neu-ck-step",
+   "attrs": "data-step-row"
+  },
+  {
+   "t": "Check the State Department travel advisory for whe",
+   "cls": "neu-ck-step",
+   "attrs": "data-step-row"
+  },
+  {
+   "t": "Book the place to stay. AvantStay says to book thr",
+   "cls": "neu-ck-step",
+   "attrs": "data-step-row"
+  },
+  {
+   "t": "If the place is a rental, check its cancellation p",
+   "cls": "neu-ck-step",
+   "attrs": "data-step-row"
+  },
+  {
+   "t": "If the place is a rental, search the listing's add",
+   "cls": "neu-ck-step",
+   "attrs": "data-step-row"
+  },
+  {
+   "t": "Decide on insurance before you make the first paym",
+   "cls": "neu-ck-step",
+   "attrs": "data-step-row"
+  },
+  {
+   "t": "If you add Cancel For Any Reason, know it pays bac",
+   "cls": "neu-ck-step",
+   "attrs": "data-step-row"
+  },
+  {
+   "t": "Check what your credit card already covers. Some c",
+   "cls": "neu-ck-step",
+   "attrs": "data-step-row"
+  },
+  {
+   "t": "February Through Feb 28 2 left",
+   "cls": "neu-key neu-ck-phase",
+   "attrs": "data-neu-ck-phase,data-state"
+  },
+  {
+   "t": "March Through Mar 31 2 left",
+   "cls": "neu-key neu-ck-phase",
+   "attrs": "data-neu-ck-phase,data-state"
+  },
+  {
+   "t": "April Through Apr 30 8 left",
+   "cls": "neu-key neu-ck-phase",
+   "attrs": "data-neu-ck-phase,data-state"
+  },
+  {
+   "t": "May Through May 31 9 left",
+   "cls": "neu-key neu-ck-phase",
+   "attrs": "data-neu-ck-phase,data-state"
+  },
+  {
+   "t": "Early June Jun 1–3 1 left",
+   "cls": "neu-key neu-ck-phase",
+   "attrs": "data-neu-ck-phase,data-state"
+  }
+ ],
+ "hasStepRow": 12
+}
