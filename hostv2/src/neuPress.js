@@ -113,6 +113,9 @@ function iosTap() {
     document.body.appendChild(sw);
   }
   try { sw.click(); } catch { /* fine */ }
+  // WebKit leaves keyboard focus on the hidden switch after a click. A focused INPUT reads as "she is typing", so
+  // Enter and "/" went dead after every tap. Give focus back to nowhere (the same place a tapped button leaves it).
+  try { const f = sw.firstChild; if (document.activeElement === f) f.blur(); } catch { /* fine */ }
 }
 
 /** One haptic tap, honouring the Haptics switch and reduce-motion. */
