@@ -20,12 +20,12 @@
   --neu-ring-done: 0 0 0 2px var(--neu-status-done);
   --neu-ring-pick: 0 0 0 2px var(--neu-status-now);
   /* the raised recipes again, with the lower rim (light only: --neu-c-rim-lo is transparent in dark), canvas C1 */
-  --neu-raise: 7px 7px 14px var(--neu-c-sh-dark), -7px -7px 14px var(--neu-c-sh-light), inset -1px -1px 0 var(--neu-c-rim-lo), inset 1px 1px 0 var(--neu-c-edge-hi);
-  --neu-raise-sm: 4px 4px 9px var(--neu-c-sh-dark), -4px -4px 9px var(--neu-c-sh-light), inset -1px -1px 0 var(--neu-c-rim-lo), inset 1px 1px 0 var(--neu-c-edge-hi);
+  --neu-raise: 7px 7px 14px var(--neu-c-sh-dark), -7px -7px 14px var(--neu-c-sh-light), var(--neu-c-rim-lo-line), var(--neu-c-rim-hi);
+  --neu-raise-sm: 4px 4px 9px var(--neu-c-sh-dark), -4px -4px 9px var(--neu-c-sh-light), var(--neu-c-rim-lo-line), var(--neu-c-rim-hi);
   /* a key whose part waits on you is lifted, with the status light along its bottom edge (canvas C1 "Money, needs you").
      TIGHTER (owner 12/11, "a little too much spread"): was 12/22 and -9/18, a halo wider than the gap between keys.
      Now 8/14 and -6/12: still a step above a resting key (7/14), held inside its own gutter. */
-  --neu-lift: 8px 8px 14px var(--neu-c-sh-deep), -6px -6px 12px var(--neu-c-sh-light2), inset -1px -1px 0 var(--neu-c-rim-lo), inset 1px 1px 0 var(--neu-c-edge-hi);
+  --neu-lift: 8px 8px 14px var(--neu-c-sh-deep), -6px -6px 12px var(--neu-c-sh-light2), var(--neu-c-rim-lo-line), var(--neu-c-rim-hi);
   /* THE FOURTH GRADIENT (owner ruling 12/10/2026, "on hold should be gradient"): the hold's fill, a blue light
      that deepens toward where the finger is going. A named token, like the other three. */
   --neu-hold-grad: linear-gradient(90deg, color-mix(in srgb, var(--neu-status-now) 6%, transparent), color-mix(in srgb, var(--neu-status-now) 42%, transparent));
@@ -215,7 +215,7 @@
   --neu-key-raised:
     10px 12px 22px var(--neu-c-sh-dark),
     -8px -8px 18px var(--neu-c-sh-light),
-    inset 1px 1px 0 var(--neu-c-edge-hi),
+    var(--neu-c-rim-hi),
     inset 0 -4px 6px -3px var(--neu-c-sh-dark),
     inset -2px -2px 0 var(--neu-c-rim-lo, var(--neu-c-sh-dark));
   --neu-key-pressed:
@@ -226,7 +226,7 @@
   --neu-key-lit-needs:
     14px 18px 28px var(--neu-c-sh-deep, var(--neu-c-sh-dark)),
     -9px -9px 18px var(--neu-c-sh-light2, var(--neu-c-sh-light)),
-    inset 1px 1px 0 var(--neu-c-edge-hi),
+    var(--neu-c-rim-hi),
     inset 0 -4px 6px -3px var(--neu-c-sh-dark),
     inset 0 -2px 0 color-mix(in srgb, var(--neu-status-needs) 85%, transparent),
     0 10px 14px -8px color-mix(in srgb, var(--neu-status-needs) 95%, transparent),
@@ -234,7 +234,7 @@
   --neu-key-lit-now:
     14px 18px 28px var(--neu-c-sh-deep, var(--neu-c-sh-dark)),
     -9px -9px 18px var(--neu-c-sh-light2, var(--neu-c-sh-light)),
-    inset 1px 1px 0 var(--neu-c-edge-hi),
+    var(--neu-c-rim-hi),
     inset 0 -4px 6px -3px var(--neu-c-sh-dark),
     inset 0 -2px 0 color-mix(in srgb, var(--neu-status-now) 85%, transparent),
     0 10px 14px -8px color-mix(in srgb, var(--neu-status-now) 95%, transparent),
@@ -297,20 +297,20 @@
     0 2px 3px var(--neu-c-sh-dark),
     6px 12px 20px -4px var(--neu-c-sh-dark),
     -4px -4px 8px var(--neu-c-sh-light),
-    inset 1px 1px 0 var(--neu-c-edge-hi),
+    var(--neu-c-rim-hi),
     inset 0 -4px 6px -3px var(--neu-c-sh-dark);
   --neu-key-lit-needs:
     0 3px 4px var(--neu-c-sh-deep, var(--neu-c-sh-dark)),
     8px 18px 28px -6px var(--neu-c-sh-deep, var(--neu-c-sh-dark)),
     -4px -4px 8px var(--neu-c-sh-light),
-    inset 1px 1px 0 var(--neu-c-edge-hi),
+    var(--neu-c-rim-hi),
     inset 0 -2px 0 color-mix(in srgb, var(--neu-status-needs) 85%, transparent),
     0 10px 14px -8px color-mix(in srgb, var(--neu-status-needs) 95%, transparent);
   --neu-key-lit-now:
     0 3px 4px var(--neu-c-sh-deep, var(--neu-c-sh-dark)),
     8px 18px 28px -6px var(--neu-c-sh-deep, var(--neu-c-sh-dark)),
     -4px -4px 8px var(--neu-c-sh-light),
-    inset 1px 1px 0 var(--neu-c-edge-hi),
+    var(--neu-c-rim-hi),
     inset 0 -2px 0 color-mix(in srgb, var(--neu-status-now) 85%, transparent),
     0 10px 14px -8px color-mix(in srgb, var(--neu-status-now) 95%, transparent);
 }
@@ -327,20 +327,20 @@
     0 2px 3px var(--neu-c-sh-dark),
     6px 12px 20px -4px var(--neu-c-sh-dark),
     var(--neu-key-hi),
-    inset 1px 1px 0 var(--neu-c-edge-hi),
+    var(--neu-c-rim-hi),
     inset 0 -4px 6px -3px var(--neu-c-sh-dark);
   --neu-key-lit-needs:
     0 3px 4px var(--neu-c-sh-deep, var(--neu-c-sh-dark)),
     8px 18px 28px -6px var(--neu-c-sh-deep, var(--neu-c-sh-dark)),
     var(--neu-key-hi),
-    inset 1px 1px 0 var(--neu-c-edge-hi),
+    var(--neu-c-rim-hi),
     inset 0 -2px 0 color-mix(in srgb, var(--neu-status-needs) 85%, transparent),
     0 10px 14px -8px color-mix(in srgb, var(--neu-status-needs) 95%, transparent);
   --neu-key-lit-now:
     0 3px 4px var(--neu-c-sh-deep, var(--neu-c-sh-dark)),
     8px 18px 28px -6px var(--neu-c-sh-deep, var(--neu-c-sh-dark)),
     var(--neu-key-hi),
-    inset 1px 1px 0 var(--neu-c-edge-hi),
+    var(--neu-c-rim-hi),
     inset 0 -2px 0 color-mix(in srgb, var(--neu-status-now) 85%, transparent),
     0 10px 14px -8px color-mix(in srgb, var(--neu-status-now) 95%, transparent);
 }
@@ -353,13 +353,13 @@
    keep their direction and height; the shadows are shorter, the blur tighter, the dark a touch lighter,
    so the page reads calmer. Tokens only. */
 [data-neu][data-neu]{
-  --neu-raise: 4px 5px 10px color-mix(in srgb, var(--neu-c-sh-dark) 80%, transparent), -3px -3px 6px color-mix(in srgb, var(--neu-c-sh-light) 80%, transparent), inset 1px 1px 0 color-mix(in srgb, var(--neu-c-edge-hi) 70%, transparent);
-  --neu-raise-sm: 2px 3px 6px color-mix(in srgb, var(--neu-c-sh-dark) 80%, transparent), -2px -2px 4px color-mix(in srgb, var(--neu-c-sh-light) 80%, transparent), inset 1px 1px 0 color-mix(in srgb, var(--neu-c-edge-hi) 70%, transparent);
+  --neu-raise: 4px 5px 10px color-mix(in srgb, var(--neu-c-sh-dark) 80%, transparent), -3px -3px 6px color-mix(in srgb, var(--neu-c-sh-light) 80%, transparent), var(--neu-c-rim-hi-soft);
+  --neu-raise-sm: 2px 3px 6px color-mix(in srgb, var(--neu-c-sh-dark) 80%, transparent), -2px -2px 4px color-mix(in srgb, var(--neu-c-sh-light) 80%, transparent), var(--neu-c-rim-hi-soft);
   --neu-key-raised:
     0 2px 3px color-mix(in srgb, var(--neu-c-sh-dark) 85%, transparent),
     4px 9px 14px -4px color-mix(in srgb, var(--neu-c-sh-dark) 85%, transparent),
     var(--neu-key-hi),
-    inset 1px 1px 0 var(--neu-c-edge-hi),
+    var(--neu-c-rim-hi),
     inset 0 -3px 5px -3px var(--neu-c-sh-dark);
 }
 
@@ -376,13 +376,13 @@
    own lower lip; the wide, soft spread is unchanged. Tokens only, so keys, cards and tiles all get it. */
 [data-neu][data-neu][data-neu]{
   --neu-edge-lo: inset 0 -1px 0 color-mix(in srgb, var(--neu-c-sh-dark) 55%, transparent), 0 1px 1px color-mix(in srgb, var(--neu-c-sh-dark) 75%, transparent);
-  --neu-raise: 4px 5px 10px color-mix(in srgb, var(--neu-c-sh-dark) 80%, transparent), -3px -3px 6px color-mix(in srgb, var(--neu-c-sh-light) 80%, transparent), inset 1px 1px 0 color-mix(in srgb, var(--neu-c-edge-hi) 70%, transparent), var(--neu-edge-lo);
-  --neu-raise-sm: 2px 3px 6px color-mix(in srgb, var(--neu-c-sh-dark) 80%, transparent), -2px -2px 4px color-mix(in srgb, var(--neu-c-sh-light) 80%, transparent), inset 1px 1px 0 color-mix(in srgb, var(--neu-c-edge-hi) 70%, transparent), var(--neu-edge-lo);
+  --neu-raise: 4px 5px 10px color-mix(in srgb, var(--neu-c-sh-dark) 80%, transparent), -3px -3px 6px color-mix(in srgb, var(--neu-c-sh-light) 80%, transparent), var(--neu-c-rim-hi-soft), var(--neu-edge-lo);
+  --neu-raise-sm: 2px 3px 6px color-mix(in srgb, var(--neu-c-sh-dark) 80%, transparent), -2px -2px 4px color-mix(in srgb, var(--neu-c-sh-light) 80%, transparent), var(--neu-c-rim-hi-soft), var(--neu-edge-lo);
   --neu-key-raised:
     0 2px 3px color-mix(in srgb, var(--neu-c-sh-dark) 85%, transparent),
     4px 9px 14px -4px color-mix(in srgb, var(--neu-c-sh-dark) 85%, transparent),
     var(--neu-key-hi),
-    inset 1px 1px 0 var(--neu-c-edge-hi),
+    var(--neu-c-rim-hi),
     inset 0 -3px 5px -3px var(--neu-c-sh-dark),
     var(--neu-edge-lo);
 }
@@ -622,7 +622,7 @@
    only; the soft shadow spread is unchanged. */
 [data-neu][data-neu][data-neu][data-neu][data-neu]:not([data-neu-light]){
   --neu-rim-hi: var(--neu-c-edge);
-  --neu-rim-lit: inset 1px 1px 0 var(--neu-rim-hi), inset 0 1px 0 var(--neu-rim-hi), 0 0 0 1px color-mix(in srgb, var(--neu-c-sh-dark) 60%, transparent);
+  --neu-rim-lit: var(--neu-c-rim-edge), 0 0 0 1px color-mix(in srgb, var(--neu-c-sh-dark) 60%, transparent);
   --neu-raise: 4px 5px 10px color-mix(in srgb, var(--neu-c-sh-dark) 80%, transparent), -3px -3px 6px color-mix(in srgb, var(--neu-c-sh-light) 80%, transparent), var(--neu-rim-lit), var(--neu-edge-lo);
   --neu-raise-sm: 2px 3px 6px color-mix(in srgb, var(--neu-c-sh-dark) 80%, transparent), -2px -2px 4px color-mix(in srgb, var(--neu-c-sh-light) 80%, transparent), var(--neu-rim-lit), var(--neu-edge-lo);
   --neu-key-raised:

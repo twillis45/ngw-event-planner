@@ -1,8 +1,8 @@
 // Measuring a raised tile's top-left corner from PAINTED pixels (not from CSS). Not a spec itself.
 // The rim (the 1px inset hairline) is read along rays from the arc's center: for each angle the RIM MASS is the sum of
 // (luminance - the tile's own fill) over the 3px just inside the edge, in luminance*px (a 1px line of contrast C has mass C).
-//   corner excess = max over the arc of (mass - mass on the straight edges)   (a rim thicker at the corner reads as a bright spot)
-//   kink          = max |mass step| between adjacent samples (3 degrees apart) along the arc
+//   corner excess = max over the arc of (mass - the straight-edge mass blended from the left edge to the top edge)   (a rim thicker at the corner reads as a bright spot)
+//   kink          = max step of that residual between adjacent samples (3 degrees apart) along the arc
 import { PNG } from 'pngjs';
 export { PNG };
 const L = (d, i) => 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
@@ -20,9 +20,11 @@ export const rimMass = (png, cx, cy, R, s, deg) => {
   return mass;
 };
 export const corner = (png, cx, cy, R, s) => {
-  const straight = (rimMass(png, cx, cy, R, s, 180) + rimMass(png, cx, cy, R, s, 270)) / 2;
-  const arc = []; for (let d = 183; d <= 267; d += 3) arc.push(rimMass(png, cx, cy, R, s, d));
-  const excess = Math.max(...arc) - straight;
-  let kink = 0; for (let i = 1; i < arc.length; i++) kink = Math.max(kink, Math.abs(arc[i] - arc[i - 1]));
-  return { straight: +straight.toFixed(1), excess: +excess.toFixed(1), kink: +kink.toFixed(1), peakAt: 183 + 3 * arc.indexOf(Math.max(...arc)) };
+  // The two straight edges may carry different rims (a lit key has more layers on its top than its left), so the arc is compared with the
+  // straight-edge value BLENDED linearly from the left edge (180 degrees) to the top edge (270), not with their average.
+  const mL = rimMass(png, cx, cy, R, s, 180), mT = rimMass(png, cx, cy, R, s, 270);
+  const res = [], degs = []; for (let d = 183; d <= 267; d += 3) { degs.push(d); res.push(rimMass(png, cx, cy, R, s, d) - (mL + (mT - mL) * (d - 180) / 90)); }
+  const excess = Math.max(...res);
+  let kink = 0; for (let i = 1; i < res.length; i++) kink = Math.max(kink, Math.abs(res[i] - res[i - 1]));
+  return { straight: +((mL + mT) / 2).toFixed(1), excess: +excess.toFixed(1), kink: +kink.toFixed(1), peakAt: degs[res.indexOf(excess)] };
 };

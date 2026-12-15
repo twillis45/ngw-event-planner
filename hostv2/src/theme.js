@@ -556,12 +556,17 @@ export function applyStudioMatte(override) {
   // 1px rim on its lower right as well as the white one on its upper left; dark has only the upper one.
   set('--neu-c-rim-lo', isLight ? NEU.edge : 'transparent');
   // THE RIMS (neuTokens.json rim): which side of a plate or a well carries the 1px line, per theme.
+  // A rim is a FAN of inset offsets, one per direction in rim.fan (unit vectors), not one (d, d) offset: a single diagonal offset
+  // is d thick on a straight edge but d*sqrt(2) on the diagonal of a rounded corner, so the hairline swelled into a sharp bright
+  // spot at every raised corner (owner 12/15). The union of the fan is d*max(cos) thick at every angle (within ~3.5% with the four in rim.fan).
   { const R = NEU_TOKENS.rim[isLight ? 'light' : 'dark'];
-    // A rim is a FAN of inset offsets, one per direction in rim.fan (unit vectors), not one (d, d) offset: a single diagonal offset
-    // is d thick on a straight edge but d*sqrt(2) on the diagonal of a rounded corner, so the hairline swelled into a sharp bright
-    // spot at every raised corner. The union of the fan is d*max(cos) thick at every angle (within ~3.5% with the four in rim.fan).
-    const rim = (list) => list.map(([d, c]) => NEU_TOKENS.rim.fan.map(([ux, uy]) => `inset ${+(d * ux).toFixed(3)}px ${+(d * uy).toFixed(3)}px 0 ${NEU[c]}`).join(', ')).join(', ');
-    set('--neu-c-rim-raise', rim(R.raise)); set('--neu-c-rim-carve', rim(R.carve)); }
+    const fan = (d, color) => NEU_TOKENS.rim.fan.map(([ux, uy]) => `inset ${+(d * ux).toFixed(3)}px ${+(d * uy).toFixed(3)}px 0 ${color}`).join(', ');
+    const rim = (list) => list.map(([d, c]) => fan(d, NEU[c])).join(', ');
+    set('--neu-c-rim-raise', rim(R.raise)); set('--neu-c-rim-carve', rim(R.carve));
+    // The same hairlines for the state recipes (neu-states.css, neu-over.css, neu.css) that used to spell `inset 1px 1px 0 <color>` themselves:
+    // the lit top-left line, its 70% form, the light-only lower-right shade line, and the plain edge line.
+    set('--neu-c-rim-hi', fan(1, NEU.edgeHi)); set('--neu-c-rim-hi-soft', fan(1, `color-mix(in srgb, ${NEU.edgeHi} 70%, transparent)`));
+    set('--neu-c-rim-lo-line', isLight ? fan(-1, NEU.edge) : 'inset 0 0 0 0 transparent'); set('--neu-c-rim-edge', fan(1, NEU.edge)); }
   set('--neu-c-line', NEU.line);
   set('--neu-c-ink', NEU.ink);
   // THE LIT KEY'S FACE (owner 12/11, Light-NV1): a 145deg keyTop→keyBottom gradient, so the one next thing reads as a lifted key, not a flat panel.

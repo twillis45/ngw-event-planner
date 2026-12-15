@@ -32,7 +32,9 @@ const boardHtml = (id, theme) => {
     hex['#686D75'] = lt.edge || hex['#686D75'];
     const sub = (t) => t.replace(/--neu-([a-z0-9-]+):(#[0-9A-Fa-f]{6})/g, (m, name, v) => { const k = camel(name); return lt[k] && /^#/.test(lt[k]) ? `--neu-${name}:${lt[k]}` : m; })
       .replace(/#[0-9A-Fa-f]{6}\b/g, (h) => hex[h.toUpperCase()] || h);
+    // the board has ONE edge color and draws it top-left on a raised tile; in the light look that line is the white one (neuTokens rim.light.raise)
     css = sub(css); body = sub(body);
+    css = css.replace(/(\.rz::after\{[^}]*inset 1px 1px 0 )(var\(--neu-edge\)|#[0-9A-Fa-f]{6})/, `$1${lt.edgeHi}`);
   }
   return `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body style="margin:0">${body}</body></html>`;
 };
