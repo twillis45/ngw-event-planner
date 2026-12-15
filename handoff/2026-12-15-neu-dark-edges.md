@@ -1,0 +1,4 @@
+## 2026-12-15 neu-raise-corner-2: dark edges and the lip spec
+
+Read docs/audits/2026-12-15_DARK_EDGES.md. Summary: the rim fan did not soften dark edges (straight hairlines identical before/after at DPR 1/2/4); dark had no right/top-right lit hairline (neither does the board); added via rim.dark.right (revert: offset 0), spec darkEdgesAreCrisp red then green, red-proofed. lightLipIsClear's dark half now compares painted pixels (baseline re-recorded from the pre-fan build, LIGHTS_RECORD=1), red-proofed. New specs: e2e/darkEdgesAreCrisp.spec.mjs (guard), e2e/darkEdgesBoard.spec.mjs (board edge numbers and crops), kits e2e/edgeKit.mjs, e2e/boardKit.mjs (board static pages, extracted from boardVsBuilt).
+Resume: `cd hostv2 && AUTH_BYPASS=false ./scripts/pwslot.sh npm run e2e:build` then `PWSLOTS=3 PWWORKERS=2 ./scripts/pwslot.sh npx playwright test e2e/darkEdgesAreCrisp.spec.mjs e2e/lightLipIsClear.spec.mjs --project=desktop`.

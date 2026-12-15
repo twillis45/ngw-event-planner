@@ -563,11 +563,14 @@ export function applyStudioMatte(override) {
   { const R = NEU_TOKENS.rim[isLight ? 'light' : 'dark'];
     const fan = (d, color) => NEU_TOKENS.rim.fan.map(([ux, uy]) => `inset ${+(d * ux).toFixed(3)}px ${+(d * uy).toFixed(3)}px 0 ${color}`).join(', ');
     const rim = (list) => list.map(([d, c]) => fan(d, NEU[c])).join(', ');
-    set('--neu-c-rim-raise', rim(R.raise)); set('--neu-c-rim-carve', rim(R.carve));
+    // the dark right rim: the fan mirrored in x (the right edge and the top-right arc; the (0,1) vector is the top edge, already drawn by raise)
+    const right = (R.right || []).map(([d, c]) => NEU_TOKENS.rim.fan.slice(0, 3).map(([ux, uy]) => `inset ${+(-d * ux).toFixed(3)}px ${+(d * uy).toFixed(3)}px 0 ${NEU[c]}`).join(', ')).join(', ');
+    const rightSoft = right.split(', ').map((x) => x.replace(/ (#[0-9a-fA-F]{3,8}|rgba?\([^)]*\))$/, (_, c) => ` color-mix(in srgb, ${c} 70%, transparent)`)).join(', ');
+    set('--neu-c-rim-raise', [rim(R.raise), right].filter(Boolean).join(', ')); set('--neu-c-rim-carve', rim(R.carve));
     // The same hairlines for the state recipes (neu-states.css, neu-over.css, neu.css) that used to spell `inset 1px 1px 0 <color>` themselves:
     // the lit top-left line, its 70% form, the light-only lower-right shade line, and the plain edge line.
-    set('--neu-c-rim-hi', fan(1, NEU.edgeHi)); set('--neu-c-rim-hi-soft', fan(1, `color-mix(in srgb, ${NEU.edgeHi} 70%, transparent)`));
-    set('--neu-c-rim-lo-line', isLight ? fan(-1, NEU.edge) : 'inset 0 0 0 0 transparent'); set('--neu-c-rim-edge', fan(1, NEU.edge)); }
+    set('--neu-c-rim-hi', [fan(1, NEU.edgeHi), right].filter(Boolean).join(', ')); set('--neu-c-rim-hi-soft', [fan(1, `color-mix(in srgb, ${NEU.edgeHi} 70%, transparent)`), rightSoft].filter(Boolean).join(', '));
+    set('--neu-c-rim-lo-line', isLight ? fan(-1, NEU.edge) : 'inset 0 0 0 0 transparent'); set('--neu-c-rim-edge', [fan(1, NEU.edge), right].filter(Boolean).join(', ')); }
   set('--neu-c-line', NEU.line);
   set('--neu-c-ink', NEU.ink);
   // THE LIT KEY'S FACE (owner 12/11, Light-NV1): a 145deg keyTop→keyBottom gradient, so the one next thing reads as a lifted key, not a flat panel.
