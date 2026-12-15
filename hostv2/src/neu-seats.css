@@ -20,7 +20,7 @@
 /* the room: two tables across, as many down as there are tables */
 [data-neu] .neu-s-room{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:18px 8px; }
 [data-neu] .neu-s-table{ display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; }
-[data-neu] .neu-s-ring{ position:relative; width:100%; max-width:176px; aspect-ratio:1; container-type:inline-size; }
+[data-neu] .neu-s-ring{ position:relative; width:100%; max-width:176px; min-width:calc(44px / sin(180deg / max(var(--n), 3)) + 44px); aspect-ratio:1; container-type:inline-size; } /* a seat is 44, and the ring is as wide as 44px seats need (hero r4 item 3) */
 [data-neu] .neu-s-plate{ position:absolute; left:50%; top:50%; width:50%; height:50%; transform:translate(-50%, -50%); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; padding:0; border:0; border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); font:inherit; color:var(--neu-c-ink); cursor:default; }
 [data-neu] .neu-s-plate.is-ready{ cursor:pointer; }
 [data-neu] .neu-s-plate:focus-visible{ outline:2px solid var(--neu-c-ink2); outline-offset:3px; }
@@ -30,11 +30,10 @@
 [data-neu] .neu-s-name{ margin:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; color:var(--neu-c-ink2); }
 
 /* a seat: a slot at its angle around the circle; a token inside it, or a pressed ring */
-[data-neu] .neu-s-slot{ position:absolute; left:50%; top:50%; width:34px; height:34px; margin:-17px 0 0 -17px;
-  transform:rotate(calc(var(--i) / var(--n) * 360deg - 90deg)) translateX(39cqw) rotate(calc(var(--i) / var(--n) * -360deg + 90deg)); }
-[data-neu] .neu-s-slot .neu-g-tok{ width:34px; height:34px; position:relative; }
-[data-neu] .neu-s-slot .neu-g-tok::before{ content:''; position:absolute; inset:-5px; }
-[data-neu] .neu-s-slot .neu-g-disc{ width:34px; height:34px; font-size:11.5px; font-weight:700; }
+[data-neu] .neu-s-slot{ position:absolute; left:50%; top:50%; width:44px; height:44px; margin:-22px 0 0 -22px;
+  transform:rotate(calc(var(--i) / var(--n) * 360deg - 90deg)) translateX(max(39cqw, calc(22px / sin(180deg / max(var(--n), 3))))) rotate(calc(var(--i) / var(--n) * -360deg + 90deg)); }
+[data-neu] .neu-s-slot .neu-g-tok{ width:44px; height:44px; position:relative; }
+[data-neu] .neu-s-slot .neu-g-disc{ width:44px; height:44px; font-size:12px; font-weight:700; }
 [data-neu] .neu-s-slot .neu-g-toklab{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 [data-neu] .neu-s-open{ display:block; width:30px; height:30px; margin:2px; border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-press); }
 
