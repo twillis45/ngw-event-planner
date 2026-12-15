@@ -5545,6 +5545,19 @@ export default function HostShellV2() {
   // next action points at (vendorTabFor). The ⋯ sheet (HR12) holds the vendor id it is open for.
   const [vendorTab, setVendorTab] = useState({});
   const [vendorMoreFor, setVendorMoreFor] = useState(null);
+  // ESCAPE CLOSES THE ⋯ SHEET FIRST (dead-ends audit F6, 12/14/2026): it is aria-modal, so Escape belongs to it and not to the card under it.
+  // Capture phase, and the key is marked handled, so the sheet's own Escape (which runs later) leaves the card open.
+  useEffect(() => {
+    if (!vendorMoreFor) return undefined;
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      setVendorMoreFor(null);
+      try { const k = document.querySelector('[data-vendor-more]'); if (k) k.focus({ preventScroll: true }); } catch { /* the key went with the card */ }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [vendorMoreFor]);
   // (rsvpPickFor retired 2026-08-07: the reply picker lives in the guest's own
   // disclosure now, so `guestOpen` is the only open/closed state for that row.)
   const setVendorStatus = (v, status) => {
@@ -19731,7 +19744,7 @@ export default function HostShellV2() {
                   const tl = (event.timeline || []).map((t, ix) => (ix === i ? { ...t, leadDays: lead } : t));
                   patchEvent({ timeline: tl }, 'Moved to ' + new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + '.');
                 }}
-                signedIn={Boolean(session)} onSave={(patch, msg) => patchEvent(patch, msg)} onLine={(l) => toast(l)} onSignIn={signInFromSheet} />
+                signedIn={Boolean(session)} onSave={(patch, msg) => patchEvent(patch, msg)} onLine={(l) => toast(l)} onSignIn={signInFromSheet} onDone={closeSheet} />
             )}
             {sheet.kind === 'family' && (() => { const h = familyHeadline(event); return <div data-section-headline><SheetHero eyebrow={h.label} star={h.figure} sub={h.sub || null} /></div>; })()}
             {/* The family link asks the one outward guard first (cause 6). */}
