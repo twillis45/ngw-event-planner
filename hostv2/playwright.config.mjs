@@ -52,6 +52,8 @@ const SELF_PINNED = [
   '**/heroTellsTheTruth.spec.mjs',
   // Its own viewports, 1440x900, 1180x820, 820x1180 and 390x844, dark and light (the seating ask has a door: the Next step hero over a confirmed guest with no seat opens Seats; the sweep over every other ask that no hero is a dead end; ?neu=1, owner 12/15/2026).
   '**/theSeatAskHasADoor.spec.mjs',
+  // Its own viewports, 1440x900, 1180x820, 820x1180 and 390x844, mouse and touch (a name dragged onto a table, owner 12/15/2026).
+  '**/draggingANameToATable.spec.mjs',
   // Its own viewports, 1440x900, 1180x820, 820x1180 and the phone (money and food on a tablet and a laptop, ?neu=1, canvas MN-D, MN-IL, FD-D, FD-IL, FD-IP, owner 12/12/2026).
   '**/moneyAndFoodOnABigScreen.spec.mjs',
   // Its own viewports, 1440x900 and 1180x820 (Food asking its question, Food past it, and Guests before the invites go, as their canvas boards FD-D / FD-IL / BX-guests-D / BX-guests-IL; ?neu=1, owner 12/12/2026).
@@ -63,6 +65,9 @@ const SELF_PINNED = [
   '**/theCalendarAtIpadAndDesktop.spec.mjs',
   // Its own viewports, 1440x900, 1180x820, 820x1180 and 390x844, light and dark (the Calendar's key to its month marks, ?neu=1, owner 12/15/2026).
   '**/theCalendarHasALegend.spec.mjs',
+  '**/theEventDayFitsItsMarks.spec.mjs',   // its own four viewports, light and dark (the event day's outline and its marks, owner 12/15/2026 12:55)
+  // Its own viewports, 1440x900 and 390x844, light and dark (every status dot is a dome drawn from one recipe: tile dots, the lit key's bead, legend swatches, plate marks, the Calendar's key; ?neu=1, owner 12/15/2026).
+  '**/everyStatusDotIsADome.spec.mjs',
   // Its own viewports, 1440x900 and 1180x820 (two-pane Hiring, Risks, Seats, Space and Venue in the depth look, canvas BX-*, ?neu=1, owner 12/12/2026).
   '**/twoPaneFlowsB.spec.mjs',
   // Its own viewports, 1440x900 and 1180x820 (Calendar and Hiring keep the stage's padding, Next step's plate is one plate at both; ?neu=1, owner 12/12/2026).
@@ -379,6 +384,7 @@ const SELF_PINNED = [
   // surface and that is the geometry its behaviour was driven at.
   '**/dietaryHoldsTwo.spec.mjs',
   '**/_boardCapture.spec.mjs',
+  '**/_calendarEventDaySideBySide.spec.mjs',
   '**/_riskLaneCapture.spec.mjs',
   '**/_venueReaderCapture.spec.mjs',
   // Self-pinned to 390px: it drives the creation flow as a phone host meets it

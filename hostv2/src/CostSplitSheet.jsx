@@ -11,14 +11,31 @@ import { splitHeadline } from '@app/lib/sectionHeadlines';
 import { Eyebrow, BigValue, GuideLine } from './parity/askKit';
 import { randomId } from '@app/lib/eventIds';
 import { SplitToken } from './NeuMoneySheets.jsx';
+import { headingMap } from './headingRows.js';
 
 const newId = (p) => p + randomId(7);
+
+// THE SHEET'S SECTIONS, ONE LIST (owner 12/15/2026: the right plate lists a page's real sections). The headings below read SPLIT_LABEL, and
+// which of them draw (and their one-line summaries) come from splitSections, the same function the sidebar's plate reads, so they cannot drift.
+export const SPLIT_HEADINGS = [{ k: 'who', label: 'Who’s splitting' }, { k: 'paid', label: 'What people paid' }, { k: 'result', label: 'Who pays whom' }];
+export const SPLIT_LABEL = headingMap(SPLIT_HEADINGS);
+export function splitSections(event, plan) {
+  const split = readSplit(event, plan);
+  const r = settle(split);
+  const n = split.people.length;
+  return [
+    { k: 'who', label: SPLIT_LABEL.who, sub: n ? n + (n === 1 ? ' person' : ' people') : 'Nobody added yet' },
+    ...(n > 0 ? [{ k: 'paid', label: SPLIT_LABEL.paid, sub: split.expenses.length ? split.expenses.length + ' listed' + (r.total ? ' · ' + formatCents(r.total) : '') : 'Nothing added yet' }] : []),
+    ...(n > 1 && r.total > 0 ? [{ k: 'result', label: SPLIT_LABEL.result, sub: r.transfers.length ? r.transfers.length + (r.transfers.length === 1 ? ' payment' : ' payments') + ' to settle' : 'Everyone’s even' }] : []),
+  ];
+}
 
 // `plan` is the shell's playbookFoodPlan: a receipt for a dish a guest brings
 // is listed but not split (lib/costSplit, the reader Shop uses).
 export default function CostSplitSheet({ event, plan, onSave, onLine, neu = false }) {
   const split = readSplit(event, plan);
   const r = settle(split);
+  const shownSections = new Set(splitSections(event, plan).map((x) => x.k));
   const [name, setName] = useState('');
   const [who, setWho] = useState('');
   const [what, setWhat] = useState('');
@@ -68,9 +85,9 @@ export default function CostSplitSheet({ event, plan, onSave, onLine, neu = fals
   };
 
   const resultEl = (
-    people.length > 1 && r.total > 0 && (
+    shownSections.has('result') && (
       <div className="split-result" data-split-result style={{ margin: '0 0 var(--sp-5)' }}>
-        <div className="shelf-label" style={{ margin: '0 0 var(--sp-2)' }}>Who pays whom</div>
+        <div className="shelf-label" style={{ margin: '0 0 var(--sp-2)' }}>{SPLIT_LABEL.result}</div>
         <p className="grounding" style={{ margin: '0 0 var(--sp-2)' }}>
           {formatCents(r.total)} total, split {people.length} ways — {formatCents(r.each)} each{r.people.some((p) => p.share !== r.each) ? ' (a cent more for some, so it adds up)' : ''}.
         </p>
@@ -111,7 +128,7 @@ export default function CostSplitSheet({ event, plan, onSave, onLine, neu = fals
 
       {/* The answer leads: it is why the host opened the sheet. */}
       {!neu && resultEl}
-      <div className="shelf-label" style={{ margin: '0 0 var(--sp-2)' }}>Who’s splitting</div>
+      <div className="shelf-label" style={{ margin: '0 0 var(--sp-2)' }}>{SPLIT_LABEL.who}</div>
       {neu && (
         <div className="neu-toks" data-split-tokens role="group" aria-label="Who’s splitting">
           {people.map((p) => (
@@ -153,9 +170,9 @@ export default function CostSplitSheet({ event, plan, onSave, onLine, neu = fals
         )}
       </div>
 
-      {people.length > 0 && (
+      {shownSections.has('paid') && (
         <>
-          <div className="shelf-label" style={{ margin: 'var(--sp-5) 0 var(--sp-2)' }}>What people paid</div>
+          <div className="shelf-label" style={{ margin: 'var(--sp-5) 0 var(--sp-2)' }}>{SPLIT_LABEL.paid}</div>
           {expenses.length > 0 && (
             <ul className="split-expenses" data-split-expenses>
               {expenses.map((x) => {

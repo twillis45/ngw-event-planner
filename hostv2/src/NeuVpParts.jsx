@@ -48,18 +48,18 @@ const markOf =(state) => (state === 'done'
     : <span className="neu-vp-mark" />);
 
 /** Start to finish: every step of the path in one carved well, its light first, its word in ink, its count under it. */
-export function NeuStartToFinish({ steps, tap, heading }) {
+export function NeuStartToFinish({ steps, tap, heading, title }) {
   const list = (steps || []).filter(Boolean);
   if (!list.length) return null;
   const done = list.filter((x) => x.state === 'done').length;
   return (
     <section className="neu-vp-path" aria-label={heading} data-vp-path>
-      <h2 className="neu-vp-psh">Start to finish · {done} of {list.length} done</h2>
+      <h2 className="neu-vp-psh">{title || 'Start to finish · ' + done + ' of ' + list.length + ' done'}</h2>
       <div className="neu-vp-well" data-path>
         {list.map((st) => {
           const sub = [st.val, st.sub].filter(Boolean).join(' · ');
           const inner = (<>
-            {markOf(st.state)}
+            {st.state ? markOf(st.state) : null}
             <span className="neu-vp-rt"><span className={'neu-vp-rn' + (st.state === 'now' ? ' is-now' : '')}>{st.label}</span>{sub ? <small>{sub}</small> : null}</span>
             {tap[st.k] ? <Glyph name="chevron" size={12} className="neu-vp-chev" /> : null}
           </>);

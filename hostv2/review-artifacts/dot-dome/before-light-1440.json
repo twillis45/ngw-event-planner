@@ -1,0 +1,1264 @@
+{
+ "toks": {
+  "done": [
+   27,
+   112,
+   71
+  ],
+  "needs": [
+   240,
+   161,
+   46
+  ],
+  "now": [
+   77,
+   163,
+   255
+  ]
+ },
+ "minDelta": null,
+ "dots": [
+  {
+   "kind": "rail-tile",
+   "state": "done",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 127,
+    "y": 420,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "next-step",
+   "hash": "none | C 0px 0px 7px 2px",
+   "px": {
+    "delta": 0,
+    "mean": [
+     27,
+     112,
+     71
+    ],
+    "hue": 151.05882352941177,
+    "edge": [
+     38.625,
+     119.3125,
+     80.75
+    ]
+   },
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 215,
+    "y": 420,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "next-step",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "px": {
+    "delta": -0.10107025543165193,
+    "mean": [
+     210.28571428571428,
+     215.33333333333334,
+     222.33333333333334
+    ],
+    "hue": 214.86166007905138,
+    "edge": [
+     215.5625,
+     219.9375,
+     225.9375
+    ]
+   },
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 303,
+    "y": 420,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "next-step",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 127,
+    "y": 494,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "next-step",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 215,
+    "y": 494,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "next-step",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 303,
+    "y": 494,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "next-step",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 127,
+    "y": 568,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "next-step",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 215,
+    "y": 568,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "next-step",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 303,
+    "y": 568,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "next-step",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 215,
+    "y": 642,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "next-step",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 127,
+    "y": 748,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "next-step",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 215,
+    "y": 748,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "next-step",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 127,
+    "y": 928,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "next-step",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "legend",
+   "state": "open",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 68,
+    "y": 1073,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "next-step",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "legend",
+   "state": "done",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 178.203125,
+    "y": 1073,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "next-step",
+   "hash": "none | C 0px 0px 7px 2px",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "done",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 476,
+    "y": 186.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%) | C 0px 0px 7px 2px",
+   "px": {
+    "delta": 0.17203264005099442,
+    "mean": [
+     71.19047619047619,
+     157.14285714285714,
+     111.42857142857143
+    ],
+    "hue": 148.0886426592798,
+    "edge": [
+     67.3125,
+     154.3125,
+     108.5625
+    ]
+   },
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 601,
+    "y": 186.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "px": {
+    "delta": -0.10107025543165193,
+    "mean": [
+     210.28571428571428,
+     215.33333333333334,
+     222.33333333333334
+    ],
+    "hue": 214.86166007905138,
+    "edge": [
+     215.5625,
+     219.9375,
+     225.9375
+    ]
+   },
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 726,
+    "y": 186.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%) | C 0px 0px 7px 2px",
+   "px": {
+    "delta": 0.1400437945611026,
+    "mean": [
+     241.23809523809524,
+     169.04761904761904,
+     63.904761904761905
+    ],
+    "hue": 35.57465091299679,
+    "edge": [
+     239.3125,
+     166.1875,
+     59.5
+    ]
+   },
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 851,
+    "y": 186.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%) | C 0px 0px 7px 2px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 476,
+    "y": 272.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 601,
+    "y": 272.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 726,
+    "y": 272.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 851,
+    "y": 272.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 476,
+    "y": 358.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%) | C 0px 0px 7px 2px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 601,
+    "y": 358.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 476,
+    "y": 478.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "needs",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 601,
+    "y": 478.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%) | C 0px 0px 7px 2px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "plan-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 476,
+    "y": 598.1875,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "your-plan",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "light",
+   "state": "now",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 1276.640625,
+    "y": 80.5,
+    "w": 9,
+    "h": 9
+   },
+   "scene": "your-plan",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%) | C 0px 0px 7px 2px",
+   "px": {
+    "delta": 0.14862582510422767,
+    "mean": [
+     91.08108108108108,
+     170.24324324324326,
+     255
+    ],
+    "hue": 211.02390766694145,
+    "edge": [
+     89.33333333333333,
+     168.91666666666666,
+     253.83333333333334
+    ]
+   },
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "light",
+   "state": "now",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 957.5,
+    "y": 203.78125,
+    "w": 9,
+    "h": 9
+   },
+   "scene": "your-plan",
+   "hash": "radial-gradient(circle at 34% 28%, C 0px, C 22%) | C 0px 0px 7px 2px",
+   "bgImage": "radial-gradient(circle at 34% 28%, color(srgb 1 1 1 / 0.9) 0px, color(srgb 0 0 0",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "done",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 127,
+    "y": 420,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "none | C 0px 0px 7px 2px",
+   "px": {
+    "delta": 0,
+    "mean": [
+     27,
+     112,
+     71
+    ],
+    "hue": 151.05882352941177,
+    "edge": [
+     38.625,
+     119.3125,
+     80.75
+    ]
+   },
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 215,
+    "y": 420,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "px": {
+    "delta": -0.10107025543165193,
+    "mean": [
+     210.28571428571428,
+     215.33333333333334,
+     222.33333333333334
+    ],
+    "hue": 214.86166007905138,
+    "edge": [
+     215.5625,
+     219.9375,
+     225.9375
+    ]
+   },
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 303,
+    "y": 420,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 127,
+    "y": 494,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 215,
+    "y": 494,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 303,
+    "y": 494,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 127,
+    "y": 568,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 215,
+    "y": 568,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 303,
+    "y": 568,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 215,
+    "y": 642,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 127,
+    "y": 748,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 215,
+    "y": 748,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 127,
+    "y": 928,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "legend",
+   "state": "open",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 68,
+    "y": 1094,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "legend",
+   "state": "done",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 178.203125,
+    "y": 1094,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "plate",
+   "hash": "none | C 0px 0px 7px 2px",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "done",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 127,
+    "y": 408,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "none | C 0px 0px 7px 2px",
+   "px": {
+    "delta": 0,
+    "mean": [
+     27,
+     112,
+     71
+    ],
+    "hue": 151.05882352941177,
+    "edge": [
+     38.625,
+     119.3125,
+     80.75
+    ]
+   },
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 215,
+    "y": 408,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "px": {
+    "delta": -0.10426046327489158,
+    "mean": [
+     210.47619047619048,
+     215.47619047619048,
+     222.42857142857142
+    ],
+    "hue": 214.9003984063745,
+    "edge": [
+     215.4375,
+     219.9375,
+     226
+    ]
+   },
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 303,
+    "y": 408,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 127,
+    "y": 482,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 215,
+    "y": 482,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 303,
+    "y": 482,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 127,
+    "y": 556,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 215,
+    "y": 556,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 303,
+    "y": 556,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 215,
+    "y": 630,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 127,
+    "y": 736,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 215,
+    "y": 736,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "rail-tile",
+   "state": "open",
+   "pseudo": "::after",
+   "style": "",
+   "box": {
+    "x": 127,
+    "y": 916,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "legend",
+   "state": "open",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 68,
+    "y": 1082,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "none | C 1px 1px 1.5px 0px inset, C -1px -1px 1px 0px inset",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "legend",
+   "state": "done",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 178.203125,
+    "y": 1082,
+    "w": 7,
+    "h": 7
+   },
+   "scene": "calendar",
+   "hash": "none | C 0px 0px 7px 2px",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "calendar",
+   "state": "open",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 583,
+    "y": 338,
+    "w": 6,
+    "h": 6
+   },
+   "scene": "calendar",
+   "hash": "none | none",
+   "px": {
+    "delta": 0,
+    "mean": [
+     78,
+     84,
+     92
+    ],
+    "hue": 214.28571428571433,
+    "edge": [
+     89,
+     95,
+     102.5
+    ]
+   },
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "calendar",
+   "state": "open",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 591,
+    "y": 338,
+    "w": 6,
+    "h": 6
+   },
+   "scene": "calendar",
+   "hash": "none | none",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "calendar",
+   "state": "open",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 599,
+    "y": 338,
+    "w": 6,
+    "h": 6
+   },
+   "scene": "calendar",
+   "hash": "none | none",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "calendar",
+   "state": "open",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 636.546875,
+    "y": 338,
+    "w": 6,
+    "h": 6
+   },
+   "scene": "calendar",
+   "hash": "none | none",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "calendar",
+   "state": "open",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 644.546875,
+    "y": 338,
+    "w": 6,
+    "h": 6
+   },
+   "scene": "calendar",
+   "hash": "none | none",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "calendar",
+   "state": "open",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 652.546875,
+    "y": 338,
+    "w": 6,
+    "h": 6
+   },
+   "scene": "calendar",
+   "hash": "none | none",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "calendar",
+   "state": "open",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 715,
+    "y": 338,
+    "w": 6,
+    "h": 6
+   },
+   "scene": "calendar",
+   "hash": "none | none",
+   "bgImage": "none",
+   "shadowN": 1
+  },
+  {
+   "kind": "calendar",
+   "state": "open",
+   "pseudo": "",
+   "style": "",
+   "box": {
+    "x": 537.96875,
+    "y": 526.4375,
+    "w": 6,
+    "h": 6
+   },
+   "scene": "calendar",
+   "hash": "none | none",
+   "bgImage": "none",
+   "shadowN": 1
+  }
+ ]
+}

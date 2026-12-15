@@ -20,6 +20,7 @@ import { calendarHeadline } from '@app/lib/sectionHeadlines';
 import { Eyebrow, BigValue, GuideLine } from './parity/askKit';
 import { track as trackEvent, EVENTS as ANALYTICS } from '@app/lib/analytics';
 import { calendarFeedUrl, calendarWebcalUrl, newCalendarCode, isCalendarFeedConfigured } from '@app/lib/api/calendarFeed';
+import { countOf } from './plural.js';
 
 const VIEW_KEY = 'ngw-calendar-view';
 const VIEWS = ['today', 'week', 'month'];
@@ -594,7 +595,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
       {neuCal && wide && (
         <p className="neu-cal-s neu-cal-today" data-neu-cal-today>
           Today · {dayName(today, { weekday: 'short', month: 'short', day: 'numeric' })}
-          {event.date && event.date > today ? ' · ' + Math.round((Date.parse(event.date + 'T12:00:00') - Date.parse(today + 'T12:00:00')) / 86400000) + ' days' : ''}
+          {event.date && event.date > today ? ' · ' + countOf(Math.round((Date.parse(event.date + 'T12:00:00') - Date.parse(today + 'T12:00:00')) / 86400000), 'day') : ''}
         </p>
       )}
 
@@ -663,9 +664,9 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
                           listed in full under the grid (owner, 12/6/2026, option C). */}
                       {m.count > 0 && (
                         <span className="cal-dots" aria-hidden="true" data-cal-dots={m.count}>
-                          {m.dots.map((d, k) => (d.late
+                          <span className="cal-mrow">{m.dots.map((d, k) => (d.late
                             ? <LateMark key={k} />
-                            : <i key={k} className="cal-mdot" />))}
+                            : <i key={k} className="cal-mdot" />))}</span>
                           {m.more > 0 && <span className="cal-more">+{m.more}</span>}
                         </span>
                       )}
