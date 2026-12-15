@@ -773,6 +773,8 @@
   .neu-calm-main{ display:flex; flex:1; flex-direction:column; align-items:center; justify-content:center; gap:28px; border-right:1px solid var(--neu-c-line); align-self:stretch; }
   .neu-calm-side{ display:flex; flex:1; flex-direction:column; align-items:stretch; justify-content:center; gap:10px; max-width:440px; margin:0 auto; padding:0 48px; text-align:left; }
 }
+/* The wait promise goes where the aside that contradicts it is drawn (1024 and up); the phone has no aside, so its line stays. */
+@media (min-width:1024px){ .neu-calm.has-late-then .neu-calm-wait{ display:none; } }
 .neu-calm-sl{ margin:8px 0 0; font-size:13px; color:var(--neu-c-muted); }
 .neu-calm-lead{ display:flex; flex-direction:column; gap:4px; padding:16px 18px; border:0; border-radius:20px; background:var(--neu-c-page); color:var(--neu-c-ink); text-align:left; font:inherit; box-shadow:var(--neu-raise); cursor:pointer; }
 .neu-calm-lt{ font-size:15px; font-weight:600; }

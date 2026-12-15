@@ -32,9 +32,12 @@ export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen, lead 
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onOpen]);
+  // "Everything else can wait." is not said over an aside that lists a late row (audit R1, owner ruled 12/14/2026): the aside is the
+  // three rows it draws, so the same slice decides. The lead being the late one keeps the line, as before.
+  const lateThen = !!(then && then.slice(0, 3).some((t) => t && t.late));
   const ringWord = days === 0 ? 'today' : days === 1 ? 'day' : 'days';
   return (
-    <div className={'neu-calm' + (photo && photo.url && photo.on ? ' has-photo' : '')} data-neu-calm role="dialog" aria-modal="true" aria-label={`${name}. ${ask ? 'One thing first: ' + ask : ''}`}>
+    <div className={'neu-calm' + (photo && photo.url && photo.on ? ' has-photo' : '') + (lateThen ? ' has-late-then' : '')} data-neu-calm role="dialog" aria-modal="true" aria-label={`${name}. ${ask ? 'One thing first: ' + ask : ''}`}>
       {/* FB1: her photo fades into the top; the switch is only there when there is a photo. */}
       {photo && photo.url && photo.on && (<>
         <div className="neu-calm-photo" data-neu-calm-photo style={{ backgroundImage: `url(${photo.url})` }} aria-hidden="true" />

@@ -114,6 +114,62 @@ test('R2 nothing late: the tile still says "nothing due today"', async ({ browse
   } finally { await ctx.close(); }
 });
 
+// ── R1: the calm entry never promises "Everything else can wait." over a late row in its own aside ──
+const readCalm = (page) => page.evaluate(() => {
+  const vis = (e) => { if (!e) return false; const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
+  const T = (e) => (e ? e.innerText.replace(/\s+/g, ' ').trim() : null);
+  const c = document.querySelector('[data-neu-calm]'); if (!c) return null;
+  const side = c.querySelector('[data-neu-calm-side]');
+  const wait = c.querySelector('.neu-calm-wait');
+  const asideRows = side && vis(side) ? [...side.querySelectorAll('.neu-calm-row, .neu-calm-lead')].filter(vis).map((e) => ({ lead: e.classList.contains('neu-calm-lead'), text: T(e) })) : [];
+  return { asideShown: vis(side), waitShown: vis(wait), waitText: wait ? T(wait) : null, asideRows };
+});
+const lateInAside = (c) => c.asideRows.filter((r) => /\blate\b/i.test(r.text));
+const R1_CELLS = [
+  ...['cookout', 'couples', 'wedding'].flatMap((k) => ['D', 'IL'].map((v) => [k, v])),
+  ...['birthday', 'elopement', 'group'].map((k) => [k, 'D']),
+  ['cookout', 'P'], ['cookout', 'IP'],
+];
+// the audit found a late row in the aside for these (so the check below cannot pass by there being nothing to check)
+const MUST_LIST_LATE = new Set(['cookout D', 'wedding D', 'birthday D']);
+for (const [k, v] of R1_CELLS) {
+  test(`R1 ${k} ${VP[v].name}: the calm entry's wait line is true`, async ({ browser }) => {
+    test.setTimeout(120_000);
+    const { ev, today } = PLAN[k];
+    const { ctx, page } = await boot(browser, { vp: VP[v], ev, today });
+    try {
+      await expect(page.locator('[data-neu-calm]')).toBeVisible({ timeout: 15_000 });
+      const c = await readCalm(page);
+      await shot(page, `r1-${k}-${VP[v].name}`);
+      if (MUST_LIST_LATE.has(k + ' ' + v)) expect(lateInAside(c).length, 'the aside lists a late row, so C3 can fail here').toBeGreaterThan(0);
+      if (c.asideShown && lateInAside(c).length) {
+        // C3: a late row listed in the aside means the wait promise is gone
+        expect(c.waitShown, '"Everything else can wait." over: ' + lateInAside(c)[0].text).toBe(false);
+      } else {
+        // nothing late in the aside (or no aside): the line is true and stays
+        expect(c.waitShown, 'the wait line stays where nothing in the aside is late').toBe(true);
+        expect(c.waitText).toBe('Everything else can wait.');
+      }
+    } finally { await ctx.close(); }
+  });
+}
+// the lead is allowed to be the late one: "Book the tent rental, 10 days late" as the lead, nothing late after it, keeps its line
+test('R1 a late LEAD with nothing late after it keeps "Everything else can wait."', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const ev = { ...COOKOUT, id: 'ht-leadlate', totalBudget: 1200, dietaryNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast', venueConfirmed: true,
+    foodChoices: { grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', music: 'Curated playlist + good speaker', game_day: 'No — cookout only', shade_seating: 'Existing patio/yard shade' },
+    guests: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => g(n, 'Maybe')), guestEstimate: 8, date: '2026-12-24',
+    timeline: [{ id: 'late1', week: '2 weeks out', leadDays: -20, task: 'Book the tent rental', done: false, owner: '', category: 'planning' }] };
+  const { ctx, page } = await boot(browser, { vp: VP.D, ev, today: '2026-12-14' });
+  try {
+    await expect(page.locator('[data-neu-calm]')).toBeVisible({ timeout: 15_000 });
+    const c = await readCalm(page);
+    expect(c.asideShown, 'the aside is up at 1440').toBe(true);
+    expect(c.asideRows.some((r) => r.lead && /\blate\b/i.test(r.text)), 'the lead is the late one: ' + JSON.stringify(c.asideRows)).toBe(true);
+    expect(lateInAside(c).filter((r) => !r.lead), 'nothing late after the lead').toEqual([]);
+    expect(c.waitShown).toBe(true);
+  } finally { await ctx.close(); }
+});
 // ── screens for the before/after pixel compare (only when HT_SHOTS is set): the portrait phone, both iPads, the desktop ──
 if (SHOTS) for (const k of ['cookout', 'couples']) for (const v of ['P', 'IP', 'IL', 'D']) {
   test(`shots ${k} ${VP[v].name}`, async ({ browser }) => {
