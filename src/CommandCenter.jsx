@@ -2438,6 +2438,9 @@ export function eventPlan(event, ctx = null) {
       .filter(i => i && !i.handled && i.cueLabel && i.route)
       .sort((a, b) => (a.priority || 9) - (b.priority || 9));
     for (const i of openPhase) {
+      // A ledger item held open BY a surface's own raise (the Guests part over its seating or reply-nudge ask) is already on the list as
+      // that raise; a second row for it would re-rank the hero (audit R3, F-R3-2).
+      if (i.raisedBy) continue;
       const domain = PHASE_TO_DOMAIN[i.id] || i.id;
       if (seen.has(domain)) {
         // the foundation or the reactive top already says it — but a CLOSING

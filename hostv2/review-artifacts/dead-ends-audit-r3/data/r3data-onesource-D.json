@@ -1,0 +1,72 @@
+{
+ "v": "D",
+ "next": {
+  "keys": [
+   "Date",
+   "Venue",
+   "Guests",
+   "Food",
+   "Money",
+   "Hiring",
+   "Space",
+   "Seats",
+   "Checklist",
+   "Calendar",
+   "Calls"
+  ],
+  "rows": [
+   "venue=Venue Venue Open",
+   "guests=Guests & invite Guests Open",
+   "food=Food, drinks & supplies Food Open",
+   "budget=Your money Money Open",
+   "vendors=People you’re hiring Hiring Open",
+   "space=Space, seats & helpers Space Open",
+   "seating=Who sits where Seats Open",
+   "tasks=Your checklist Checklist",
+   "calendar=Calendar Calendar",
+   "decisions=Calls to make Calls Done"
+  ],
+  "ask": "Seat your guests.",
+  "nextUp": []
+ },
+ "plan": {
+  "keys": [
+   "Date",
+   "Venue",
+   "Guests",
+   "Food",
+   "Money",
+   "Hiring",
+   "Space & helpers",
+   "Seats",
+   "Checklist",
+   "Calendar",
+   "Calls",
+   "Risks",
+   "If it rains",
+   "Messages",
+   "Split",
+   "More"
+  ],
+  "rows": [
+   "venue=Venue The place, address, and town Venue",
+   "guests=Guests & invite Who’s coming, and what t",
+   "food=Food, drinks & supplies Menu, shopping l",
+   "budget=Your money Budget, expected, and spent M",
+   "vendors=People you’re hiring Bookings, deposits,",
+   "space=Space, seats & helpers Tables, chairs, r",
+   "seating=Who sits where The floor plan Seats Open",
+   "tasks=Your checklist Every step, in the order ",
+   "calendar=Calendar Your steps and vendor dates, by",
+   "decisions=Calls to make Open choices the plan is w",
+   "risks=What could go wrong The risks the plan i",
+   "rain=If it rains Your weather backup If it ra",
+   "messages=Messages What you’ve sent, and what came",
+   "split=Split the costs Who paid for what, and w"
+  ],
+  "ask": "Seat your guests.",
+  "nextUp": [
+   "Venue The place, address, and town Venue Open"
+  ]
+ }
+}

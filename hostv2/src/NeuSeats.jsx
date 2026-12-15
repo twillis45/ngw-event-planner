@@ -16,6 +16,7 @@ import { whyOff, WhyOff } from './whyOff.jsx';
 import { keepHouseholds, setKeepHouseholds } from './neuKeepHouseholds.js';
 import { plusOneCount } from '@app/lib/plusOneCount';
 import { Token, initials, tokLabel, firstOf } from './NeuGuests.jsx';
+import { useNameDrag } from './seatNameDrag.jsx';
 
 const TRAY_SHOWN = 4;
 const RING_MAX = 14;
@@ -25,18 +26,18 @@ const plural = (n, one, many) => (n === 1 ? one : many);
 const seatTokens = (g) => [{ key: String(g.id), g, ini: initials(g.name), label: firstOf(g.name) || 'Guest', plus: false }]
   .concat(Array.from({ length: Math.min(plusOneCount(g), 5) }, (_, k) => ({ key: g.id + '+' + k, g, ini: '+1', label: 'Plus one of ' + (g.name || 'a guest'), plus: true })));
 
-function TableFigure({ tb, pick, onTap, onSeat }) {
+function TableFigure({ tb, pick, onTap, onSeat, bind }) {
   const toks = tb.guests.flatMap(seatTokens);
   const seats = tb.seats != null ? Math.min(tb.seats, RING_MAX) : 0;
   const slots = Math.max(toks.length, seats);
   const word = pick ? 'Seat ' + (pick.name || 'them') + ' at ' + tb.label : tb.label + ', ' + tb.count + (tb.seats != null ? ' of ' + tb.seats : '') + ' seated';
   return (
-    <div className={'neu-s-table' + (tb.over ? ' is-over' : '')} data-seat-table={tb.number}>
+    <div className={'neu-s-table' + (tb.over ? ' is-over' : '')} data-seat-table={tb.number} data-seat-drop={tb.number}>
       <div className="neu-s-ring" style={{ '--n': Math.max(slots, 1) }}>
         {Array.from({ length: slots }, (_, i) => {
           const t = toks[i];
           return (
-            <span key={t ? t.key : 'open' + i} className={'neu-s-slot' + (t && pick && pick.id === t.g.id ? ' is-picked' : '')} style={{ '--i': i }}>
+            <span key={t ? t.key : 'open' + i} className={'neu-s-slot' + (t && pick && pick.id === t.g.id ? ' is-picked' : '')} {...(t ? bind(t.g) : {})} style={{ '--i': i, ...(t ? bind(t.g).style : {}) }}>
               {t ? <Token g={t.g} plus={t.plus} ini={t.ini} label={t.label} state={null} onOpen={() => onTap(t.g)} />
                 : <i className="neu-s-open" data-seat-open aria-hidden="true" />}
             </span>
@@ -79,12 +80,15 @@ export default function NeuSeats({ sp, n, a, countWhy, basis, confirmed, pickId:
     a.seatGuest(pick.id, tb.number);
     setPickId(null);
   };
+  // A name dragged onto a table seats through the same write a tap uses (a.seatGuest), so a full table refuses the same way.
+  const { bind, ghost } = useNameDrag((g, num) => { if (g.table !== num) a.seatGuest(g.id, num); setPickId(null); });
   const open = (sp.totals && sp.totals.unassigned) || 0;
   const hint = pick
     ? (pick.name || 'They') + ' is chosen. Tap a table to ' + (pick.table ? 'move them there.' : 'seat them there.')
-    : 'Tap a name, then a table.';
+    : 'Drag a name onto a table, or tap a name, then a table.';
   return (
     <div className="neu-s" data-neu-seats>
+      {ghost}
       <div className="neu-s-head" data-seat-tables>
         <div className="neu-s-headl">
           <h2 className="neu-s-h">Tables</h2>
@@ -99,14 +103,14 @@ export default function NeuSeats({ sp, n, a, countWhy, basis, confirmed, pickId:
       </div>
       {confirmed > 0 && (<>
         <div className="neu-s-room" data-seat-room>
-          {tables.map((tb) => <TableFigure key={tb.number} tb={tb} pick={pick} onTap={onTap} onSeat={onSeat} />)}
+          {tables.map((tb) => <TableFigure key={tb.number} tb={tb} pick={pick} onTap={onTap} onSeat={onSeat} bind={bind} />)}
         </div>
         {open > 0 && (
           <div className="neu-s-tray" data-seat-tray>
             <p className="neu-s-traylab">Still need a seat · {open}</p>
             <div className="neu-s-toks">
               {tray.slice(0, TRAY_SHOWN).map((g) => (
-                <span key={g.id} className={'neu-s-pick' + (pickId === g.id ? ' is-picked' : '')}>
+                <span key={g.id} className={'neu-s-pick' + (pickId === g.id ? ' is-picked' : '')} {...bind(g)}>
                   <Token g={g} ini={initials(g.name)} label={tokLabel(g.name)} state={null} onOpen={() => onTap(g)} />
                 </span>
               ))}

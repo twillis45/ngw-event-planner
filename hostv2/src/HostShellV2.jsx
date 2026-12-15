@@ -144,6 +144,7 @@ function rankReasonForV2(row) {
 // low|simple|light as easy, where this copy called all five moderate — a divergence waiting
 // for the first playbook to use one of those words. The surface now reads the engine.
 import { buildTravelPlan, nextLodgingStatus, LODGING_STATUS_LABEL, rideStatusOf, nextRideStatus, rideFieldsFor, RIDE_STATUS_LABEL, arrivalClusters } from '@app/lib/travelPlan';
+import { dropAt, hotOnly } from './seatNameDrag.jsx';
 import { buildSeatingPlan, seatingClaim, assignGuestToTable, unassignGuest, autoAssignByGroup, spreadKeepingHouseholds, renameTable, clampTableCount, tableCountBasis, MEAL_SHORT } from '@app/lib/seatingPlan';
 import { costSharingSummary } from '@app/lib/costSharing';
 import { answerPlanQuestion } from '@app/lib/askPlan';
@@ -571,7 +572,7 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 // The host's word for the day's plan (owner: "Host doesn't use run of show language", 11/24/2026).
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
-import { neuOn, planLights, keyWord, wxShort, calendarLate } from './neuMode.js';
+import { neuOn, planLights, keyWord, wxShort, calendarLate, lateItems, queueLate } from './neuMode.js';
 import { planDoorGroups, planLegendLine, planLegendWords, PLAN_STATES, PLAN_NEXT_MARK, heroDoorId } from './planDoors.js';
 import NeuShellRail from './NeuShellRail.jsx';
 import { NeuDnProgress, NeuDnKicker, NeuDnKeys, NeuDnTiles } from './NeuDeskNext.jsx';
@@ -6292,26 +6293,19 @@ export default function HostShellV2() {
   // label derives from the raw due number and forgives neither. Green in jest,
   // nothing on the screen. Driving the real app is what caught it.
   // The ROWS themselves, so the board can name them where it counts them.
-  const overdueRows = useMemo(() => {
+  // THE LATE ROWS ARE THE CALENDAR'S (audit R3, F-R3-3, owner 12/15/2026: "the hero has to be honest with the rest of screen").
+  // This gate counted its own rule (taskWindowClosed over event.timeline) while the tile, the rail and the Calendar read
+  // calendarLate, so the calm hero said "All quiet" over "14 late". One list now (neuMode.lateItems); the count is its length.
+  const lateRows = useMemo(() => {
     try {
-      return (event.timeline || []).filter(t =>
-        taskWindowClosed(t, event) && !isTimelineStepResolved(t));
+      return lateItems(calendarItems(event).items, localISO(getToday()))
+        .map((i) => ({ id: String(i.id), task: i.label, stepId: String(i.id).startsWith('task-') ? String(i.id).slice(5) : null }));
     } catch (_e) { return []; }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [event]);
-  const overdueShown = useMemo(() => {
-    try {
-      return (event.timeline || []).filter(t =>
-        taskWindowClosed(t, event) && !isTimelineStepResolved(t)).length;
-    } catch (_e) { return 0; }
-    // `event` alone: isTimelineStepResolved is a plain closure over this same
-    // event, rebuilt every render, so listing it would defeat the memo without
-    // adding a dependency the memo does not already have.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [event]);
   const calmVeto = calmVetoFor({
     moneyWorry: (worries || []).find(w => w && String(w.category) === 'money') || null,
-    overdueCount: overdueShown,
+    overdueCount: lateRows.length,
     openCalls: openCallsN,
     stepsBeforeDay: runway && runway.days <= 7 ? runway.soon : 0,
     daysToGo: runway ? runway.days : null,
@@ -8105,29 +8099,37 @@ export default function HostShellV2() {
     guestDraggedRef.current = false;
     const start = { x: e.clientX, y: e.clientY };
     let moved = false;
+    let hot = null;
     const move = (ev) => {
       if (!moved && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < 6) return;
       moved = true; guestDraggedRef.current = true;
+      const d = dropAt(ev.clientX, ev.clientY);
+      hot = hotOnly(hot, d ? d.el : null);
       setGuestDrag({ id: g.id, name: g.name, x: ev.clientX, y: ev.clientY });
     };
-    const up = (ev) => {
+    const end = (ev, drop) => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
-      if (moved) {
-        const els = document.elementsFromPoint(ev.clientX, ev.clientY) || [];
-        const puck = els.find(el => el.classList && el.classList.contains('tpuck'));
-        if (puck) {
-          const t = (seating.tables || []).find(x => x.number === Number(puck.getAttribute('data-tnum')));
-          if (t) seatGuestAt(g, t);
-        } else if (g.table && els.some(el => el.classList && el.classList.contains('seat-tray'))) {
+      window.removeEventListener('pointercancel', cancel);
+      hot = hotOnly(hot, null);
+      if (moved && drop) {
+        // A table is anything marked data-seat-drop: a floor-plan puck AND a row of the List view (that one used to be no target at all).
+        const d = dropAt(ev.clientX, ev.clientY);
+        const t = d ? (seating.tables || []).find(x => x.number === d.number) : null;
+        if (t) {
+          if (seatGuestAt(g, t) && seatView === 'list') setSeatOpenTable(t.number);
+        } else if (g.table && (document.elementsFromPoint(ev.clientX, ev.clientY) || []).some(el => el.classList && el.classList.contains('seat-tray'))) {
           unseatGuest(g);
         }
       }
       setGuestDrag(null);
       setTimeout(() => { guestDraggedRef.current = false; }, 0);
     };
+    const up = (ev) => end(ev, true);
+    const cancel = (ev) => end(ev, false);
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', cancel);
   };
   // Host-placed DOOR: the app has no room geometry, so the host drops the door
   // where it really is. Dragging updates event.doorPos (fractions) — this is what
@@ -8157,10 +8159,13 @@ export default function HostShellV2() {
     setSeatOpenTable(focusG && focusG.table ? Number(focusG.table) : null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seatingSheetOpen, event.id]);
+  // The one write for seating a person (a tap, a drag, the floor plan, the Seats page). It does not refuse a full table: seating past
+  // a table's seats is allowed on purpose and shown as "Over by N" (tb.over); returns true once the seat is written.
   const seatGuestAt = (g, t) => {
     patchEvent({ guests: assignGuestToTable(event.guests || [], g.id, t.number) },
       (g.name || 'Guest') + ' → ' + t.label + '.');
     setSeatPick(null);
+    return true;
   };
   const unseatGuest = (g) => {
     patchEvent({ guests: unassignGuest(event.guests || [], g.id) },
@@ -14299,7 +14304,7 @@ export default function HostShellV2() {
                   screen is the detail, "Then, in order" is the list. */}
               {/* THE CALENDAR BESIDE THE QUESTION (canvas NV1-D / NV1-IL / NV1-IP): on an iPad or a desktop, the third column (below the
                   hero on an iPad held upright) is the Calendar's own rail, so what is due and when costs no click. ?neu=1 only. */}
-              {neuMode && planView === 'next' && (shellSide || (shellTabs && bp !== 'mobile')) && <NeuShellRail event={event} onOpen={() => setSheet({ kind: 'calendar' })} lateAlso={queue.filter((a) => a && a.dueInDays != null && Number(a.dueInDays) < 0).length} />}
+              {neuMode && planView === 'next' && (shellSide || (shellTabs && bp !== 'mobile')) && <NeuShellRail event={event} onOpen={() => setSheet({ kind: 'calendar' })} lateAlso={queueLate(queue)} />}
               {/* THE DESKTOP'S NEXT STEP (canvas NV1-D / NV1-IL; NeuDeskNext.jsx): the plan's parts as a bar above the plate, and the tile of
                   what is waiting on others under it. The plan's own ribbon and its who-is-confirmed groups, never a second count. */}
               {neuMode && (shellSide || ipadP) && planView === 'next' && !dayHero && !isPast && (
@@ -14312,7 +14317,7 @@ export default function HostShellV2() {
                     const today = localISO(getToday());
                     const items = calendarItems(event).items;
                     // late: the rail's own count, else the late rows the plan's order lists (the same number the rail's today bead says)
-                    const late = calendarLate(items, today) || queue.filter((a) => a && a.dueInDays != null && Number(a.dueInDays) < 0).length;
+                    const late = calendarLate(items, today) || queueLate(queue);
                     return { n: items.filter((i) => i.date === today && i.kind !== 'event' && !i.done && !i.setAside).length, late };
                   } catch { return null; }
                 })()} waiting={(() => {
@@ -15293,11 +15298,11 @@ export default function HostShellV2() {
                     <div data-overdue-here>
                       <div>{calmVeto.label}:</div>
                       <ul style={{ listStyle: 'none', margin: 'var(--sp-2) 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-1)' }}>
-                        {overdueRows.slice(0, 5).map((t) => (
+                        {lateRows.slice(0, 5).map((t) => (
                           <li key={t.id}>
-                            <button className="later-row" data-overdue-step={t.id}
+                            <button className="later-row" data-overdue-step={t.stepId || t.id}
                               style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: 'var(--sp-1) 0' }}
-                              onClick={() => setSheet({ kind: 'tasks', focus: t.id })}>
+                              onClick={() => setSheet(t.stepId ? { kind: 'tasks', focus: t.stepId } : { kind: 'calendar' })}>
                               <span className="t" style={{ fontWeight: 550 }}>{t.task}</span>
                               <Glyph name="chevron" size={12} className="chev" />
                             </button>
@@ -15306,7 +15311,7 @@ export default function HostShellV2() {
                       </ul>
                       <button className="mini" style={{ marginTop: 'var(--sp-2)' }} data-overdue-all
                         onClick={() => setSheet({ kind: 'tasks', focus: null })}>
-                        {overdueRows.length > 5 ? `See all ${overdueRows.length} in your checklist` : 'Open your checklist'}
+                        {lateRows.length > 5 ? `See all ${lateRows.length} in your checklist` : 'Open your checklist'}
                       </button>
                     </div>
                   )
@@ -22107,7 +22112,7 @@ export default function HostShellV2() {
                         const gc = groupColor(domGroup);
                         const tHonoree = !!honoreeName && t.guests.some(g => String(g.name || '').trim().toLowerCase() === honoreeName);
                         return (
-                          <button key={t.number} type="button" data-tnum={t.number}
+                          <button key={t.number} type="button" data-tnum={t.number} data-seat-drop={t.number}
                             className={'tpuck' + (t.count ? ' seated' : '') + (picked || guestDrag ? ' seatable' : '') + (caution ? ' caution' : '') + ((t.shape ? t.shape === 'long' : longTables) ? ' long' : '') + (tHonoree ? ' honoree' : '') + (seatSelTable === t.number ? ' sel' : '')}
                             style={{ left: (dp.x * 100) + '%', top: (dp.y * 100) + '%', ...(gc && !t.count ? { borderColor: gc } : {}), ...(gc && t.count ? { boxShadow: '0 0 0 2px ' + gc + ', 0 2px 8px -3px rgba(0,0,0,.5)' } : {}) }}
                             onPointerDown={startPuckDrag(t.number)}
@@ -22177,7 +22182,7 @@ export default function HostShellV2() {
                     const renaming = tableNameDraft && tableNameDraft.num === t.number;
                     return (
                       <div key={t.number}>
-                        <button className="frow" style={picked ? { boxShadow: 'inset 0 0 0 1px var(--steel-tint)' } : undefined}
+                        <button className="frow" data-seat-drop={t.number} style={picked ? { boxShadow: 'inset 0 0 0 1px var(--steel-tint)' } : undefined}
                           onClick={() => { if (picked) { seatGuestAt(picked, t); setSeatOpenTable(t.number); } else setSeatOpenTable(isOpen ? null : t.number); }}
                           aria-label={t.label + ' — ' + t.count + ' seated.' + (picked ? ' Tap to seat ' + picked.name + ' here.' : ' Tap to open.')}>
                           <span className="f-main">
