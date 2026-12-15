@@ -31,3 +31,8 @@ test('R6 a rented house and a couple are not asked', async ({ page }) => {
   await bootCockpit(page, groupBooked());
   await expect(page.locator('[data-group-block]')).toHaveCount(0);
 });
+
+test('R6 the venue-address warning is gone once the stay is booked', async ({ page }) => {
+  await bootCockpit(page, groupBooked());
+  expect(await bodyText(page)).not.toMatch(/The venue address isn.t set yet/);
+});

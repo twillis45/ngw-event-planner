@@ -561,7 +561,7 @@ export default function LodgingCockpit() {
               sits above the doors, where it can still stop a host booking a
               room an hour from an unsigned venue. It just no longer answers
               the question "what am I doing here?" before the headline does. */}
-          {addressUnsigned && (
+          {addressUnsigned && stage !== 'booked' && (
             <>{/* ── SHORT, BUT STILL THE WHOLE WARNING (host + board, 2026-09-27)
                 Six lines, 109pt, the tallest block above the fold — warning
                 about a venue address on the screen whose job is finding
