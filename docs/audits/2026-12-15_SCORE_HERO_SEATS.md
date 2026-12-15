@@ -55,3 +55,47 @@ node scripts/score-hero-seats.mjs <afterRoot> <beforeRoot> <boardsDir> review-ar
 node scripts/score-seat-drag.mjs <root> <port> AFTER|BEFORE
 cd <path>/hostv2 && PWSLOTS=3 PWWORKERS=2 ./scripts/pwslot.sh npx playwright test e2e/<spec> --project=desktop --retries=0
 ```
+
+## FINAL AT WRAP-UP (12/15 ~15:55; supersedes the provisional table; coordinator stopped the run, a fresh re-score on branch `rescore-hero` covers the rest)
+
+Scored commit `bafab878a`; BEFORE `d4cd44ba4`. Anything not listed as run is NOT SCORED. Suites: none run through pwslot.sh (no Playwright spec runs; stopped before any). Only my own harness runs: 2 builds (AFTER, BEFORE), ~60 scene captures x 2 builds, 12 seat-drag runs on AFTER (10 grid + 2 over-seat/tap).
+
+| Item | Score /10 | BEFORE | AFTER | Columns (leader properties) |
+|---|---|---|---|---|
+| 1 Hero truth + size | 7.5 | not scored separately | 7.5 | one lit key: pass (1 `.cta`, 54-58px). Headline size: pass (46/38/36, steps to 31px at 390). Layout vs iPad board: departs (centered card, parts strip, rail; board is flat, left-aligned, "Then, in order" 3 rows, "Where you stand" tiles). Overflow: 4px sideways at 1440/1180 (calm, seat asks); BEFORE not compared. NOT SCORED: contrast numbers, long-label (turkey) render |
+| 2 Seat door | 8.0 | ~3 (no door: 0 lit keys) | 8.0 | door: pass 4 sizes x 2 themes, 58/54px; no board; count agreement with the Seats list not run |
+| 3 Hero r3 fixes (nudge door, calm over late, strip 7 of 8) | nudge door 8.0; strip 7 of 8 seen (7.5); calm-over-late NOT SCORED | nudge 0 lit keys | nudge 1 lit "Open the nudge" | late screen: "14 late" x3 but "9 of 9" and "8 of 8" both on screen at 1440 (everySurfaceSaysTheSame not run); "See all 14 in your checklist" 200x32 |
+| 4 Dead controls r2 | NOT SCORED | | | no board; sweep not run |
+| 5 Space/seats plate | 6.5 FAIL at 8.0 | not scored | 6.5 | structure vs BX-seats-D/SE1/BX-space-D: skeleton matches; departures: no lit "Spread everyone across tables" key; "Open seating" lit on the seating page at 390; Tables hint "Your number."; dials say "seated" not "of 8"; floor plan has no Honoree/Door/Grill; extra bands at 390; name tokens/dials 34x34 (<44) all sizes. Space part page matches board skeleton (sheet is a full-width list, not 2-pane) |
+| 5b Seat drag | 8.5 (Seats page only) | NOT RUN | 8.5 | mouse 1440/1180 and touch 1180/820/390, dark+light: guest lands (`table: 2` in stored plan), unseated 10 to 9, survives reload, 0 page errors; over-seat landed, no refusal text, tap-then-table landed. "Over by N" not found in page text at check point (unconfirmed). Sheet list/floor drag NOT RUN by me |
+| 6 Pulse/bar | NOT SCORED | | | spec not run |
+| 6 Safari fix | NOT VERIFIED (c) | | | needs real Safari; no score |
+
+### Corrections table (builder claims rejected or narrowed)
+
+| Claim | Verdict | Why |
+|---|---|---|
+| Seats plate/sheet "rebuilt to the canvas" (SPACE_REBUILD, 54ad579d7) | Narrowed | Seats page skeleton and Space part page match; the lit "Spread everyone across tables" key, board hint copy, floor-plan Honoree/Door/Grill and dial "of 8" do not. Not at board level (6.5). |
+| Seat/nudge steppers 44px | Held for steppers and keys | Not in the under-44 list. Narrowed: the name tokens and dials on the same page are 34px. |
+| Seat drag works on mouse and touch (SEAT_DRAG) | Held on the Seats page (AFTER) | Driven by me with real input; guest lands in stored state. Not verified: sheet list/floor drag, real iPad/Safari. "Over by N" display not confirmed by my text check. |
+| Hero count text agrees with Seats (SEAT_DEAD_END) | NOT SCORED | Not re-run. |
+| Hero r3: strip reads "7 of 8" over open asks | Held for seat and nudge asks | Seen "7 of 8". Narrowed: on the late screen two different "N of N" strings show (9 of 9, 8 of 8); known S2 owner call, not re-checked. |
+| Calm blocked by late rows (HERO_R3_FIXES) | NOT SCORED | My calm seed did not reach the calm hero; late screen shows the late list, but I did not run the new spec. |
+| "No dead ends" | Narrowed | The Seats page lit key "Open seating" at 390 sits on the seating page itself; I did not press it to see where it goes. |
+
+### Ranked fix list
+
+1. (a) Seat name tokens and dials to 44px on touch (machine check: every interactive element on the Seats page >= 44 per side at 390/820/1180; red-proof: set token to 34px and watch it fail).
+2. (a) The Seats page lit key: say what the board says ("Spread everyone across tables") and never "Open seating" on the seating page (check: key label on the Seats page is not a route to itself; red-proof: restore the label).
+3. (a) Floor plan draws Honoree, Door and Grill as BX-seats-D does; dial reads "N of 8"; Tables hint copy (check: text assertions from the board; red-proof: revert copy).
+4. (a) The late screen: one parts number everywhere (everySurfaceSaysTheSame on the late seed; red-proof: reintroduce the second source).
+5. (a) 4px sideways scroll at 1440/1180 on calm and seat heroes (check: `.app` scrollWidth == clientWidth; red-proof: restore the 4px).
+6. (a) "See all N in your checklist" to 44px.
+7. (b) Owner: hero layout vs the iPad board (centered card + strip + rail vs flat left-aligned page with a 3-row Then list); S2 parts-vs-sections units.
+8. (c) Real iPad and real Safari: seat drag by touch, the Enter and / fix after a tap, pulse; Pencil hover.
+
+### Bless verdict at 8.0
+**FAIL** for the bundle. Blocking reason: the Space/seats plate scores 6.5 against its own boards (below 8.0), with 34px touch targets on the seat tokens. Seat door (8.0), nudge door (8.0) and seat drag (8.5, Seats page) pass individually; hero 7.5 is under the bar on the overflow and board departures. Dead controls, pulse/bar and calm-over-late are NOT SCORED; Safari NOT VERIFIED (c).
+
+### What I did not verify
+Playwright suites and the known-red comparison; contrast numbers; the 820x1180 and light board comparisons (no light boards); the long-label (turkey) headline render; dead-controls sweep; pulse/bar; the sheet's drag; "Over by N" text; SS1, BX-seats-IL and BX-space-IL composites were captured, not opened; any real device.
