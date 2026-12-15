@@ -158,6 +158,7 @@ import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
 import { linkNotReady } from '@app/guestsKit/linkNotReady.js';
 import PartsKitV2, { PART_TITLE, NeuMoneyPlateBody } from './PartsKitV2.jsx';
 import NeuDeskPlate from './NeuDeskPlan.jsx';
+import NeuSpaceSheet from './NeuSpaceSheet.jsx';
 import DoneCard from './DoneCard.jsx';
 import { guestsDoneCopy } from './partDone.js';
 import { guestPathState, inviteSentLabel } from '@app/lib/guestPath';
@@ -7937,6 +7938,7 @@ export default function HostShellV2() {
   useEffect(() => {
     if (!sheet) return undefined;
     const opener = document.activeElement; // who opened us (a button, usually)
+    const sheetKindForFocus = sheet.kind;
     const el = sheetRef.current;
     // Move focus into the dialog on open — but never yank it from a child that
     // already claimed focus (an autoFocus input in the sheet body).
@@ -7979,7 +7981,14 @@ export default function HostShellV2() {
       window.removeEventListener('keydown', onKey, false);
       // Restore focus to the opener (no-op if it's gone or was a programmatic
       // open from voice/routes with no real DOM trigger).
-      if (opener && typeof opener.focus === 'function' && document.contains(opener)) opener.focus();
+      if (opener && opener !== document.body && typeof opener.focus === 'function' && document.contains(opener)) opener.focus();
+      // Space, seats & helpers is opened from its part page's More menu, which has closed by now: its opener is gone, so focus
+      // goes to the More key it came from rather than to the body (owner 12/15/2026, rebuilt sheet).
+      else if (sheetKindForFocus === 'space') {
+        const more = [...document.querySelectorAll('[data-parts-kit="space"] button')].find((b) => b.getAttribute('aria-label') === 'More');
+        // after the part page under the sheet has left its inert state (it re-renders once the sheet is gone)
+        if (more) setTimeout(() => more.focus(), 60);
+      }
     };
   }, [sheet]);
   // ── DESTINATION-2 · Where everyone stays ── the stay-details form is local
@@ -19182,306 +19191,82 @@ export default function HostShellV2() {
                 )}
               </>
             )}
-            <Panel on={panels && sheet.kind === 'space'}>
-            {/* DECOR, CLEANUP AND RENTALS STAY ON THE SHOPPING LIST (part-path
-                renders, 11/29/2026): one home, under Supplies, with a link from
-                here. Behind ?parts=new with the part pages. */}
-            {sheet.kind === 'space' && partsNew && supplGroupName && !noKitchen && (
-              <button className="fold-btn" data-decor-link onClick={() => { setFoodGroupsOpen(m => ({ ...m, [supplGroupName]: true })); setSheet({ kind: 'food', legacy: true, from: sheet }); }}>
-                Decor, cleanup and rentals · on your shopping list ›
-              </button>
-            )}
+            {/* SPACE, SEATS & HELPERS, REBUILT (owner 12/15/2026, "i believe this is a reskin"): NeuSpaceSheet owns the layout
+                (canvas SS1 / BX-space-D; docs/audits/2026-12-15_SPACE_REBUILD.md). Every write below is this shell's own and is
+                handed down: the place editors, patchEvent, the helper add and confirm, the What to bring and Borrowed editors. */}
             {sheet.kind === 'space' && (() => {
-              // THE HERO FOLLOWS THE ORDER (owner ruling 11/18/2026). Since the
-              // 2026-07-11 request the star was the helper count — "No helpers
-              // yet" — while the helpers list sat at the bottom, under the place
-              // checks and What to bring. The sheet opens on the place, so the
-              // hero speaks to the place: how many of its checks are settled
-              // (derivePlaceIntelligence, 'na' suppressed exactly as the rows
-              // below suppress it) and which are still open. The helper count
-              // moved to the "Who's helping" label, next to the helpers.
-              const venue = vf.name;
-              // AN ADDRESS IS A PLACE (run 2, R2-10): with only a street given,
-              // this said "No venue named yet" directly above "Venue / location —
-              // Set: 12 Sample Rd". The street she typed is the place.
-              const street = String(vf.address || '').trim();
-              const venuePhrase = venue
-                ? `${/^(the|a|an)\s|^\d|['’]s\b/i.test(venue) ? '' : 'The '}${venue} is set — arrival, parking, and the rain plan live here.`
-                : street
-                  ? `${street} is set — arrival, parking, and the rain plan live here.`
-                  : 'No venue named yet — name it and arrival, parking, and the rain plan live here.';
               let place = null; try { place = derivePlaceIntelligence(event); } catch { place = null; }
-              const rows = ((place && place.sections) || []).filter(r => r && r.state !== 'na');
-              const done = rows.filter(r => r.state === 'handled').length;
-              const open = rows.filter(r => r.state !== 'handled').map(r => r.label.toLowerCase());
-              return (
-                <SheetHero
-                  eyebrow="The place"
-                  star={rows.length ? `${done} of ${rows.length} set` : 'Not started'}
-                  sub={!rows.length ? 'Name the place and the arrival, parking, and rain checks follow.'
-                    : open.length ? `Still open: ${open.join(', ')}.`
-                      : 'Every place check is settled.'}
-                  grounding={venuePhrase}
-                />
-              );
-            })()}
-            {sheet.kind === 'space' && (
-              // INDOORS OR OUTSIDE (owner, 11/18/2026: "App needs an indoor and
-              // outdoor"). hostv2 never asked, so the rain backup, the day-of rain
-              // row, the forecast and the safety plan all guessed from the venue
-              // name. event.indoorOutdoor is the field every reader already
-              // honors (placeIsOutdoors); the host's answer now beats the guess.
-              // Same control as the guest sheet's "counting:" row — one wrapping
-              // row of small chips, aria-pressed marking the answer.
-              <div className="actions-row" style={{ margin: '0 0 10px', alignItems: 'center' }}>
-                <span className="of">indoors or outside:</span>
-                {[['indoor', 'Indoors'], ['outdoor', 'Outside'], ['both', 'Both']].map(([v, label]) => (
-                  <button key={v} className="chip" style={{ padding: '5px 11px', fontSize: 'var(--t-pill)' }}
-                    data-indoor-outdoor={v} aria-pressed={event.indoorOutdoor === v}
-                    onClick={() => patchEvent({ indoorOutdoor: event.indoorOutdoor === v ? null : v },
-                      event.indoorOutdoor === v ? 'Cleared — the plan will go by the venue again.'
-                        : v === 'indoor' ? 'Indoors — no rain backup needed.'
-                          : 'Noted — a rain backup is on your list.')}>
-                    {label}
-                  </button>
-                ))}
-              </div>
-            )}
-            {sheet.kind === 'space' && (() => {
-              // DIFM (owner, 11/18/2026): the app's own inference — an outdoor
-              // venue, an outdoor word in the name or notes, a usually-outdoor
-              // event type — is proposed with its reason and taken in one tap.
-              // Nothing is stored until she taps; once she answers, it is gone.
-              const g = (() => { try { return outdoorsGuess(event); } catch { return null; } })();
-              if (!g) return null;
-              return (
-                <div className="actions-row" data-outdoors-guess style={{ margin: '-4px 0 10px', alignItems: 'center' }}>
-                  <span className="grounding" style={{ margin: 0 }}>Looks like it’s outside — {g.because}.</span>
-                  <button className="mini" onClick={() => patchEvent({ indoorOutdoor: 'outdoor' }, 'Outside — a rain backup is on your list.')}>Yes, outside</button>
-                </div>
-              );
-            })()}
-            {sheet.kind === 'space' && (
-              // DESTINATION-1: a real toggle so the modifier can be set (or
-              // unset) after creation too, not just guessed once from the
-              // smart-text input and locked in forever.
-              <div className="line" style={{ padding: '2px 0 10px' }}>
-                <span>Destination event <span className="of">— guests traveling to a lodging/venue combo</span></span>
-                <button className="mini" style={event.isDestination ? { color: 'var(--ok)', background: 'var(--ok-tint)' } : undefined}
-                  onClick={() => patchEvent({ isDestination: !event.isDestination },
-                    !event.isDestination ? 'Marked as a destination event. Lodging, transport, and travel decisions are now in your plan.' : 'Back to a local event — the travel decisions and vendor categories are removed.')}>
-                  {event.isDestination ? 'yes' : 'no'}
-                </button>
-              </div>
-            )}
-            {/* SPAN RECOGNITION: the engine knows when an event probably runs more
-                than one day — a destination trip, guests flying in or staying over,
-                or a type that spans by definition. It used to know this and say
-                nothing, so a five-day Santa Fe birthday sat as a one-afternoon plan
-                and was never asked. Ask here, with the reason, and let the host
-                answer with the control directly below. Never writes an endDate. */}
-            {sheet.kind === 'space' && shouldAskSpan(event) && (
-              <p className="grounding" style={{ padding: '2px 0 8px', margin: 0 }}>
-                {spanIntel(event).why}
-              </p>
-            )}
-            {sheet.kind === 'space' && (
-              // ── THE DATES ARE SHOWN HERE, SET IN DATE & TIME (owner, 11/21/2026)
-              // This sheet kept its own "Last day" field and add/drop-a-day
-              // buttons: a second date control, on a sheet about seats, beside
-              // the one in Date & time. Under the no-duplicate-surfaces rule
-              // (01_PRODUCT_ARCHITECTURE_GUARDRAILS) the copy goes and the span is
-              // read from the event, with "Change" opening the one place that
-              // writes it. Shrinking a span still names stranded rows first; that
-              // check moved into the Date & time confirm with the control.
-              <div className="line" data-space-dates style={{ padding: '2px 0 10px', alignItems: 'center' }}>
-                <span>Dates <span className="of">· {event.date ? eventSpanLabel(event) : 'not set yet'}{event.datesToConfirm ? ' · last day not set' : ''}</span></span>
-                <button className="mini rowlink" style={{ minHeight: 'var(--tap-min)' }} aria-label="Change the dates in Date & time"
-                  onClick={() => setSheet({ kind: 'date' })}>{event.date && !event.datesToConfirm ? 'Change' : 'Set the dates'}</button>
-              </div>
-            )}
-            {sheet.kind === 'space' && spanNights(event) >= 1 && (
-              // "Your days" is its own sheet (owner, 11/21/2026: "Its own
-              // sheet"). Space keeps one read-only row that opens it — never a
-              // second editor of the days.
-              <div className="fstat-list" style={{ marginTop: 'var(--sp-3)' }}>
-                <button type="button" className="fstat" data-space-days onClick={() => setSheet({ kind: 'days' })}>
-                  <span className="fstat-l">Your days</span>
-                  <RowValue status="open" chev>{spanNights(event) + 1} days · open</RowValue>
-                </button>
-              </div>
-            )}
-            {sheet.kind === 'space' && (() => {
-              // ONE Place Core (queue: untouched list) — venue/location states;
-              // 'na' is suppression, never failure.
-              let place = null; try { place = derivePlaceIntelligence(event); } catch { place = null; }
-              const placeRows = ((place && place.sections) || []).filter(s => s && s.state !== 'na');
-              return placeRows.length ? (
-                <>
-                  {placeRows.map(s => {
-                    const isOpenRow = s.state === 'risk' || s.state === 'needs';
-                    // Amber for any open row, risk included (owner, 11/29/2026: "switch
-                    // red to amber"; UX_12 green done, amber attention). The row's
-                    // words say how serious it is.
-                    const rowColor = isOpenRow ? 'var(--warn)' : 'var(--ok)';
-                    const noteField = PLACE_NOTE_FIELD[s.key];
-                    // A row with nothing behind it to edit stays plain text. A SAVED row
-                    // opens too (owner 12/10, "need undo for these"): the same editor,
-                    // filled, with Clear beside Save; every write keeps its Undo toast.
-                    if (s.key !== 'rain' && !noteField) {
-                      return (
-                        <div key={s.key} className="line" style={{ alignItems: 'flex-start' }}>
-                          <span style={{ fontSize: 'var(--t-body-s)' }}>
-                            <strong style={{ color: rowColor }}>{s.label}</strong>
-                            {s.detail ? ' — ' + s.detail : ''}
-                          </span>
-                        </div>
-                      );
-                    }
-                    if (s.key === 'rain') {
-                      return (
-                        <button key={s.key} className="line place-line" style={{ width: '100%', alignItems: 'flex-start', background: 'none', border: 'none', font: 'inherit', textAlign: 'left', cursor: 'pointer', padding: '7px 0' }}
-                          onClick={() => setSheet({ kind: 'rain' })} aria-label={'Open ' + s.label}>
-                          <span style={{ fontSize: 'var(--t-body-s)' }}>
-                            <strong style={{ color: rowColor }}>{s.label} <Glyph name="chevron" size={12} className="chev" style={{ position: 'static', color: 'var(--faint)' }} /></strong>
-                            {s.detail ? ' — ' + s.detail : ''}
-                          </span>
-                        </button>
-                      );
-                    }
-                    const isNoteOpen = placeNoteOpen === s.key;
-                    return (
-                      <div key={s.key}>
-                        {/* The 7px lives IN the button (50-host run, 11/16/2026): on the
-                            wrapper it left a one-line row a ~20px tap target. */}
-                        <button className="place-line" style={{ width: '100%', alignItems: 'flex-start', background: 'none', border: 'none', font: 'inherit', textAlign: 'left', cursor: 'pointer', padding: '7px 0', display: 'flex' }}
-                          onClick={() => { const opening = !isNoteOpen; setPlaceNoteOpen(opening ? s.key : null); if (opening) setPlaceNoteDraft(event[noteField] || ''); }} aria-label={'Add note for ' + s.label}>
-                          <span style={{ fontSize: 'var(--t-body-s)' }}>
-                            <strong style={{ color: rowColor }}>{s.label} <span className="chev" aria-hidden="true" style={{ position: 'static', color: 'var(--faint)' }}>{isNoteOpen ? '⌄' : '›'}</span></strong>
-                            {s.detail ? ' — ' + s.detail : ''}
-                          </span>
-                        </button>
-                        {isNoteOpen && (() => {
-                          // Controlled draft (was uncontrolled + a fragile
-                          // previousSibling.value read). The 'arrival' row edits
-                          // venueAddress — a real street address — so it gets the
-                          // shared AddressField autocomplete like the venue field;
-                          // parking/load-in/contact/rules are free-text notes.
-                          // The arrival row's picked address keeps its ZIP, town and
-                          // state (addressPickFields → placeZip, 12/3/2026). A line
-                          // typed with no pick keeps the ZIP, state and town at its
-                          // end (typedAddressFields), and the Venue row's typed name
-                          // is saved by typedPlaceEdit, the one rule for a typed
-                          // place (12/4/2026): never a raw write without its ZIP.
-                          const picked = noteField === 'venueAddress' ? (addressPickFields(event, placeNotePick, placeNoteDraft) || typedAddressFields(placeNoteDraft)) : null;
-                          const save = () => {
-                            if (noteField === 'venue') {
-                              const ed = typedPlaceEdit(event, placeNoteDraft);
-                              if (ed.error) { toast(ed.error); return; }
-                              patchEvent(ed.patch, ed.msg);
-                            } else patchEvent(picked || { [noteField]: placeNoteDraft.trim() }, s.label + ' saved.');
-                            setPlaceNoteOpen(null); setPlaceNotePick(null);
-                          };
-                          return (
-                            <div className="actions-row" data-place-note-edit style={{ marginTop: 'var(--sp-2)' }}>
-                              {noteField === 'venueAddress' ? (
-                                <AddressField value={placeNoteDraft} onChange={setPlaceNoteDraft} onPick={sg => { setPlaceNoteDraft(sg.label); setPlaceNotePick(sg); }} onEnter={save}
-                                  placeholder={'Add ' + s.label.toLowerCase() + '…'} ariaLabel={s.label} />
-                              ) : (
-                                <input className="field" style={{ flex: 1 }} placeholder={'Add ' + s.label.toLowerCase() + '…'}
-                                  value={placeNoteDraft} aria-label={s.label}
-                                  onChange={e => setPlaceNoteDraft(e.target.value)}
-                                  onKeyDown={e => { if (e.key === 'Enter') save(); }} />
-                              )}
-                              <button className="mini" onClick={save}>Save</button>
-                              {noteField !== 'venue' && String(event[noteField] || '').trim() ? (
-                                <button className="mini" data-place-clear onClick={() => {
-                                  patchEvent({ [noteField]: '' }, s.label + ' cleared.');
-                                  setPlaceNoteOpen(null); setPlaceNotePick(null);
-                                }}>Clear</button>
-                              ) : null}
-                            </div>
-                          );
-                        })()}
-                      </div>
-                    );
-                  })}
-                  <div style={{ height: 10 }} />
-                </>
-              ) : null;
-            })()}
-            </Panel>
-            {sheet.kind === 'space' && (
-              <>
-                {/* WHAT TO BRING (Figma 433): each item folds to one settled
-                    hairline row — label · need N on the left, its status/cost on
-                    the right. The dense have/helper inputs + retail links reveal
-                    on tap. At 12 items this stays a calm column instead of 12
-                    stacked 3-line input+chip clusters. */}
-                {/* SEATING WITHOUT NAMES (owner approved 11/18/2026). "Who sits where"
-                    opens only once guests have said yes, so a Friendsgiving planned
-                    by headcount never learned whether 15 people fit. The same count
-                    the seating sheet uses, with where it came from, and the ± that
-                    sets the host's own number. */}
-                <Panel on={panels}>
-                {(() => {
-                  const gc = (() => { try { return guestCountFor(event).count; } catch { return null; } })();
-                  if (!gc || !seating) return null;
-                  const n = seating.tableCount;
-                  const basis = (() => { try { return tableCountBasis(event); } catch { return 'default'; } })();
-                  const tables = n + (n === 1 ? ' table' : ' tables');
-                  // Sit-down or buffet (owner, 11/18/2026): a buffet needs a seat for
-                  // everyone, not a place at a table for everyone.
-                  const style = (() => { try { return serviceStyle(event); } catch { return null; } })();
-                  if (style === 'buffet') {
-                    return (
-                      <div data-seat-check data-service-style="buffet" style={{ margin: '0 0 var(--sp-3)' }}>
-                        <div className="shelf-label" style={{ margin: '2px 0 var(--sp-1)' }}>Seating</div>
-                        <span>Buffet — a seat for each of {gc} guests, not all at a table: chairs, the couch, a folding table. The food goes on the buffet.</span>
-                      </div>
-                    );
-                  }
-                  const why = basis === 'host' ? `${tables} — your number, for ${gc} guests.`
-                    : basis === 'playbook' ? `${tables} for ${gc} guests — what ${aOccasion(event.type || 'event')} this size usually needs.`
-                      : basis === 'headcount' ? `About ${tables} of 8 for ${gc} guests — a standard round or banquet table seats 8.`
-                        : `${tables} — a starting point, not a read of your room.`;
-                  // ONE DOOR TO THE TABLES (cohesion audit #18; owner approved the
-                  // render 11/24/2026). Once Who sits where is open (a guest has
-                  // said yes) it owns the table count with its own ±, so this
-                  // sheet says the count and routes there. Before that, Who sits
-                  // where has nothing to show and this ± is the only place to set
-                  // the tables (owner, 11/18/2026), so it stays.
-                  const seatingOpen = !!(seating.hasRoster && seating.totals.confirmed > 0);
-                  return (
-                    <div data-seat-check style={{ margin: '0 0 var(--sp-3)' }}>
-                      <div className="shelf-label" style={{ margin: '2px 0 var(--sp-1)' }}>Seating</div>
-                      {seatingOpen ? (
-                        <>
-                          <span>{why}</span>
-                          <div className="fstat-list" style={{ marginTop: 'var(--sp-2)' }}>
-                            <button type="button" className="fstat" data-seat-door onClick={() => setSheet({ kind: 'seating' })}>
-                              <span className="fstat-l">Change the tables</span>
-                              <RowValue status="open" chev>Who sits where</RowValue>
-                            </button>
-                          </div>
-                        </>
-                      ) : (
-                        <div className="actions-row" style={{ alignItems: 'center', flexWrap: 'wrap' }}>
-                          <span style={{ flex: 1, minWidth: 0 }}>{why}</span>
-                          <button className="mini" aria-label="One fewer table" disabled={n <= 1}
-                            onClick={() => patchEvent({ tables: clampTableCount(n - 1) })}>−</button>
-                          <button className="mini" aria-label="One more table"
-                            onClick={() => patchEvent({ tables: clampTableCount(n + 1) })}>+</button>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })()}
-                <Panel on={panels}>
-                </Panel>
-                {capacity && (capacity.items || []).filter(it => it && !it.skipped).length > 0 && (
-                  <>
-                    <div className="shelf-label" style={{ margin: '2px 0 var(--sp-1)' }}>What to bring</div>
+              const placeRows = ((place && place.sections) || []).filter(r => r && r.state !== 'na')
+                .map(r => ({ ...r, door: r.key === 'rain' || !!PLACE_NOTE_FIELD[r.key] }));
+              // INDOORS OR OUTSIDE (owner, 11/18/2026): event.indoorOutdoor is the field every reader honors; a second tap clears it.
+              const setIO = (v) => patchEvent({ indoorOutdoor: event.indoorOutdoor === v ? null : v },
+                event.indoorOutdoor === v ? 'Cleared — the plan will go by the venue again.'
+                  : v === 'indoor' ? 'Indoors — no rain backup needed.' : 'Noted — a rain backup is on your list.');
+              // DIFM (owner, 11/18/2026): the app's own inference, with its reason, taken in one tap; nothing stored until then.
+              const guess = (() => { try { return outdoorsGuess(event); } catch { return null; } })();
+              // The place editors: the same field, the same writes, with Clear beside Save (owner 12/10, "need undo for these").
+              const renderEditor = (s) => {
+                const noteField = PLACE_NOTE_FIELD[s.key];
+                if (!noteField) return null;
+                const picked = noteField === 'venueAddress' ? (addressPickFields(event, placeNotePick, placeNoteDraft) || typedAddressFields(placeNoteDraft)) : null;
+                const save = () => {
+                  if (noteField === 'venue') {
+                    const ed = typedPlaceEdit(event, placeNoteDraft);
+                    if (ed.error) { toast(ed.error); return; }
+                    patchEvent(ed.patch, ed.msg);
+                  } else patchEvent(picked || { [noteField]: placeNoteDraft.trim() }, s.label + ' saved.');
+                  setPlaceNoteOpen(null); setPlaceNotePick(null);
+                };
+                return (
+                  <div className="actions-row" data-place-note-edit style={{ marginTop: 'var(--sp-2)' }}>
+                    {noteField === 'venueAddress' ? (
+                      <AddressField value={placeNoteDraft} onChange={setPlaceNoteDraft} onPick={sg => { setPlaceNoteDraft(sg.label); setPlaceNotePick(sg); }} onEnter={save}
+                        placeholder={'Add ' + s.label.toLowerCase() + '…'} ariaLabel={s.label} />
+                    ) : (
+                      <input className="field" style={{ flex: 1 }} placeholder={'Add ' + s.label.toLowerCase() + '…'}
+                        value={placeNoteDraft} aria-label={s.label}
+                        onChange={e => setPlaceNoteDraft(e.target.value)}
+                        onKeyDown={e => { if (e.key === 'Enter') save(); }} />
+                    )}
+                    <button className="mini" onClick={save}>Save</button>
+                    {noteField !== 'venue' && String(event[noteField] || '').trim() ? (
+                      <button className="mini" data-place-clear onClick={() => {
+                        patchEvent({ [noteField]: '' }, s.label + ' cleared.');
+                        setPlaceNoteOpen(null); setPlaceNotePick(null);
+                      }}>Clear</button>
+                    ) : null}
+                  </div>
+                );
+              };
+              // SEATING (owner approved 11/18/2026; one door to the tables, cohesion audit #18, 11/24/2026): the count with its
+              // table math as a result; once Who sits where is open it owns the count and this routes there.
+              const seat = (() => {
+                const gc = (() => { try { return guestCountFor(event).count; } catch { return null; } })();
+                if (!gc || !seating) return null;
+                const n = seating.tableCount;
+                const basis = (() => { try { return tableCountBasis(event); } catch { return 'default'; } })();
+                const style = (() => { try { return serviceStyle(event); } catch { return null; } })();
+                if (style === 'buffet') {
+                  return { buffet: true, guests: gc, note: 'A buffet needs a seat for each guest, not a place at a table: chairs, the couch, a folding table.' };
+                }
+                // No per-table capacity is stored: the standard table of 8 is the stated size until the host sets a count of their own.
+                const perTable = (basis === 'headcount' || basis === 'default') ? 'tables of 8' : 'about ' + Math.ceil(gc / n) + ' a table';
+                const result = gc + (gc === 1 ? ' guest' : ' guests') + ' · ' + perTable + ' · ' + n + (n === 1 ? ' table' : ' tables');
+                const note = basis === 'host' ? 'Your number.'
+                  : basis === 'playbook' ? 'What ' + aOccasion(event.type || 'event') + ' this size usually needs.'
+                    : basis === 'headcount' ? 'A standard round or banquet table seats 8.'
+                      : 'A starting point, not a read of your room.';
+                const seatingOpen = !!(seating.hasRoster && seating.totals.confirmed > 0);
+                return {
+                  guests: gc, tables: n, result, note,
+                  door: seatingOpen ? () => setSheet({ kind: 'seating' }) : null,
+                  onMinus: () => { if (n <= 1) { toast('One table is the fewest.'); return; } patchEvent({ tables: clampTableCount(n - 1) }); },
+                  onPlus: () => patchEvent({ tables: clampTableCount(n + 1) }),
+                };
+              })();
+                const bringNode = capacity && (capacity.items || []).filter(it => it && !it.skipped).length > 0 && (
+                  <section className="panel nsp-group" aria-label="What to bring" data-space-bring>
+                    <h3 className="shelf-label nsp-h">What to bring</h3>
                     <div className="fstat-list">
                 {(capacity.items || []).filter(it => it && !it.skipped).map((it, i) => {
                   const links = it.owned ? null : (() => { try { return supplyRetailLinks(it.short || it.item, vf.name); } catch { return null; } })();
@@ -19583,14 +19368,9 @@ export default function HostShellV2() {
                   );
                 })}
                     </div>
-                  </>
-                )}
-                </Panel>
-                {/* BORROWED · N OF M BACK (owner pick B, 11/21/2026). The return
-                    rows land here. What a helper brings on What to bring appears
-                    on its own; anything else is added by hand; each is marked
-                    returned; the last line says who is still owed what. */}
-                {(() => {
+                  </section>
+                );
+                const borrowedNode = (() => {
                   const names = Object.fromEntries(((capacity && capacity.items) || []).filter(Boolean).map((it) => [it.key, it.short || it.item]));
                   const b = borrowedList(event, names);
                   const asked = sheet.focus === 'borrowed';
@@ -19602,9 +19382,9 @@ export default function HostShellV2() {
                     setBorrowForm({ what: '', from: '' });
                   };
                   return (
-                    <Panel on={panels}>
+                    <section className="panel nsp-group" aria-label="Borrowed">
                       <div id="space-borrowed" data-borrowed ref={scrollIntoViewOnOpen(asked)}>
-                        <div className="shelf-label" style={{ margin: 'var(--sp-3) 0 var(--sp-1)' }}>Borrowed · {b.back} of {b.total} back</div>
+                        <h3 className="shelf-label nsp-h">Borrowed · {b.back} of {b.total} back</h3>
                         {b.rows.map((r) => (
                           <div key={r.id} data-borrowed-row={r.id} className="actions-row" style={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'nowrap', borderTop: '1px solid var(--line-soft)', padding: 'var(--sp-1) 0' }}>
                             <span style={{ minWidth: 0 }}><b>{r.what}</b>{r.from ? <span className="of"> from {r.from}</span> : null}</span>
@@ -19629,98 +19409,38 @@ export default function HostShellV2() {
                             : b.stillToGo ? 'Still to go back: ' + b.stillToGo : 'Everything borrowed is back.'}
                         </p>
                       </div>
-                    </Panel>
+                    </section>
                   );
-                })()}
-                {/* ALWAYS RENDERED (host report 2026-07-28: "doesn't have an
-                    action to add helpers"). Helpers are DERIVED from owner names
-                    on real items, so the empty state used to render nothing at
-                    all — the hero said "No helpers yet" and the sheet offered no
-                    way to change that. The add form below writes a real timeline
-                    row with an owner, which is exactly what the derivation reads,
-                    so a helper added here shows up on the day plan, in the helper
-                    messages, and in the checklist — one write, every surface. */}
-                <Panel on={panels}>
-                {(
-                  <>
-                    <div className="shelf-label" style={{ margin: '14px 0 var(--sp-1)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      {/* UX_11 rule 12 (audit #19): the count is the rows it heads,
-                          the helper jobs the board's "Helpers x of N" counts
-                          (whoIsConfirmed reads the same responsibilities). It
-                          counted the de-duplicated people: 3 over six rows. */}
-                      <span>Who’s helping{helpers.length ? ` · ${helpers.length}` : ''}</span>
-                      {(helperData.helpers || []).length > 0 && (
-                        <button className="mini" onClick={startHelperMessages}>Draft helper messages</button>
-                      )}
-                    </div>
-                    <div className="lodge-form" style={{ marginBottom: 4 }}>
-                      <label className="lodge-f"><span className="of">Who</span>
-                        <input className="field" style={HELPER_FLD} placeholder="Aunt Rose" value={helperForm.name}
-                          aria-label="Helper name"
-                          onChange={e => setHelperForm(f => ({ ...f, name: e.target.value }))} /></label>
-                      <label className="lodge-f"><span className="of">What they’ve got</span>
-                        <input className="field" style={HELPER_FLD} placeholder="Runs the welcome table" value={helperForm.job}
-                          aria-label="What this helper is covering"
-                          onChange={e => setHelperForm(f => ({ ...f, job: e.target.value }))} /></label>
-                      <label className="lodge-f full">
-                        <button className="mini" type="button" onClick={addHelper}>Add this helper</button>
-                      </label>
-                    </div>
-                    {/* Stacked row (was a ragged 2-col .line where the status
-                        REPEATED the owner name and both columns wrapped
-                        independently into a text wall on 393px). Task on line 1,
-                        owner + one short color-coded status chip on line 2. */}
-                    {helpers.map((h, i) => {
-                      const st = h.status;
-                      const short = st === 'handled' ? 'brought it' : st === 'confirmed' ? 'covered' : 'not confirmed';
-                      const stColor = (st === 'handled' || st === 'confirmed')
-                        ? { color: 'var(--ok)', background: 'var(--ok-tint)' }
-                        : { color: 'var(--warn)', background: 'var(--warn-tint)' };
-                      return (
-                        <div key={i} style={{ padding: '11px 2px', borderTop: '1px solid var(--line-soft)' }}>
-                          <div style={{ fontWeight: 600, lineHeight: 1.4 }}>{h.label}</div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 3, flexWrap: 'wrap' }}>
-                            <span className="of">{h.helperName}</span>
-                            {/* ── THE CHIP IS THE CONTROL (ownership ruling, 2026-08-21) ──
-                                This panel is the canonical view of who owes what,
-                                and it was READ-ONLY: a host looking at "not
-                                confirmed" beside a name had no way to act on it
-                                and had to go find the task row to change it.
-                                `helperConfirmed` had no writer at all until this
-                                slice, so the chip could never move -- but giving
-                                it a writer elsewhere and leaving this surface
-                                inert just moved the dead end.
-
-                                `handled` is not offered: the work is finished,
-                                and asking a host to confirm a promise about
-                                something already done is a control with nothing
-                                behind it. Only the assigned -> confirmed step is
-                                a real act here. */}
-                            {st === 'handled' ? (
-                              <span className="tag plan" style={stColor}>{short}</span>
-                            ) : (
-                              <button className="tag plan helper-confirm" style={{ ...stColor, border: 'none', cursor: 'pointer', font: 'inherit' }}
-                                aria-label={st === 'confirmed'
-                                  ? `${h.helperName} confirmed ${h.label}. Mark not confirmed.`
-                                  : `Mark that ${h.helperName} confirmed ${h.label}`}
-                                onClick={() => confirmHelper(h.itemId, h.helperName)}>
-                                {short}
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </>
-                )}
-                <Panel on={panels}>
-                </Panel>
-                {!((capacity && (capacity.items || []).length) || helpers.length) && (
-                  <div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>Nothing to set up or borrow for this one.</div>
-                )}
-                </Panel>
-              </>
-            )}
+                })();
+              return (
+                <NeuSpaceSheet
+                  place={{ rows: placeRows }} renderEditor={renderEditor} openKey={placeNoteOpen}
+                  onRow={(s) => { const opening = placeNoteOpen !== s.key; setPlaceNoteOpen(opening ? s.key : null); if (opening) setPlaceNoteDraft(event[PLACE_NOTE_FIELD[s.key]] || ''); }}
+                  onRain={() => setSheet({ kind: 'rain' })}
+                  indoorOutdoor={event.indoorOutdoor} onIndoorOutdoor={setIO}
+                  guess={guess} onGuess={() => patchEvent({ indoorOutdoor: 'outdoor' }, 'Outside — a rain backup is on your list.')}
+                  destination={{ on: !!event.isDestination }}
+                  // DESTINATION-1: a real toggle so the modifier can be set (or unset) after creation too.
+                  onDestination={() => patchEvent({ isDestination: !event.isDestination },
+                    !event.isDestination ? 'Marked as a destination event. Lodging, transport, and travel decisions are now in your plan.' : 'Back to a local event — the travel decisions and vendor categories are removed.')}
+                  // THE DATES ARE SHOWN HERE, SET IN DATE & TIME (owner, 11/21/2026): the span is read from the event; "Change" opens the one place that writes it.
+                  dates={{ label: (event.date ? eventSpanLabel(event) : 'Not set yet') + (event.datesToConfirm ? ' · last day not set' : ''), set: !!(event.date && !event.datesToConfirm) }}
+                  onDates={() => setSheet({ kind: 'date' })}
+                  // SPAN RECOGNITION: when the engine thinks the event runs more than a day it asks, with the reason; it never writes an endDate.
+                  spanWhy={shouldAskSpan(event) ? spanIntel(event).why : null}
+                  days={spanNights(event) >= 1 ? { sub: (spanNights(event) + 1) + ' days' } : null} onDays={() => setSheet({ kind: 'days' })}
+                  // DECOR, CLEANUP AND RENTALS STAY ON THE SHOPPING LIST (part-path renders, 11/29/2026): one home, with a link from here.
+                  decor={partsNew && supplGroupName && !noKitchen}
+                  onDecor={() => { setFoodGroupsOpen(m => ({ ...m, [supplGroupName]: true })); setSheet({ kind: 'food', legacy: true, from: sheet }); }}
+                  seat={seat} bring={bringNode} borrowed={borrowedNode}
+                  helpers={{
+                    rows: helpers, onConfirm: (h) => confirmHelper(h.itemId, h.helperName),
+                    form: { name: helperForm.name, job: helperForm.job, setName: (v) => setHelperForm(f => ({ ...f, name: v })), setJob: (v) => setHelperForm(f => ({ ...f, job: v })) },
+                    onAdd: addHelper, onDraft: startHelperMessages,
+                  }}
+                />
+              );
+            })()}
             {sheet.kind === 'cohosts' && (
               <CohostsSheet event={event} signedIn={Boolean(session)} onLine={(l) => toast(l)} onSignIn={signInFromSheet}
                 onLeft={() => { try { window.location.reload(); } catch { /* the next load drops it */ } }} />

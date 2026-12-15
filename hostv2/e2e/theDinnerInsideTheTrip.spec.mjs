@@ -247,7 +247,7 @@ test('nothing known is re-asked, and the kitchen is asked once', async ({ page }
   // One home: Space has a summary row, not a second editor of the days.
   await openSpaceSheet(page);
   await expect(sheet(page).locator('[data-trip-meals], #days-plan')).toHaveCount(0);
-  await expect(sheet(page).locator('[data-space-days]')).toContainText('4 days · open');
+  await expect(sheet(page).locator('[data-space-days]')).toContainText(/4 days.*Open/);
 });
 
 test('a Group Trip has no single celebration: it shows only the trip meals', async ({ page }) => {
@@ -272,7 +272,7 @@ test('Space\'s "Your days" row opens the sheet, with no day controls; a single-d
   const row = sheet(page).locator('[data-space-days]');
   await row.scrollIntoViewIfNeeded();
   await expect(row).toContainText('Your days');
-  await expect(row).toContainText('4 days · open');
+  await expect(row).toContainText(/4 days.*Open/);
   await expect(sheet(page).locator('.day-crud')).toHaveCount(0);
   await row.click();
   await expect(partTitle(page)).toHaveText('Your days');

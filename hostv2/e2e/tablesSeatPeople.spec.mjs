@@ -33,9 +33,10 @@ test('15 guests, no names: about 2 tables of 8, and the ± sets her own number',
   // TheirPages "Who sits where owns the tables and seats people").
   await boot(page, undefined, '?elegant=1&parts=old');
   const line = page.locator('[data-seat-check]');
-  await expect(line).toContainText('About 2 tables of 8 for 15 guests');
+  await expect(line).toContainText('15 guests · tables of 8 · 2 tables');   // the result line of the rebuilt sheet (12/15/2026)
   await line.getByRole('button', { name: 'One more table' }).click();
-  await expect(line).toContainText('3 tables — your number, for 15 guests.');
+  await expect(line).toContainText('15 guests · about 5 a table · 3 tables');
+  await expect(line).toContainText('Your number.');
   expect(await stored(page)).toBe(3);
 });
 
