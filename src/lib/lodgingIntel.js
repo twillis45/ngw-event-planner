@@ -3078,6 +3078,7 @@ export function lodgingStage(event, intel) {
     booked: {
       title: 'The stay is on the books.',
       why: 'What is watched from here: the refund window, the next payment, and who still needs a room.',
+      whyForTwo: 'What is watched from here: the refund window and the next payment.',
       act: 'Open the money dates',
     },
   };
@@ -3088,7 +3089,7 @@ export function lodgingStage(event, intel) {
     index: LODGING_STAGES.indexOf(stage),
     total: LODGING_STAGES.length,
     title: c.title,
-    why: c.why,
+    why: (isPairTrip(ev) && c.whyForTwo) ? c.whyForTwo : c.why,
     act: c.act,
     counts: { options: opts.length, fits, guests },
     // Every stage stays REACHABLE — the point is that only one is loud, not
@@ -3579,4 +3580,14 @@ export function isHostBookedRental(event) {
   const opts = Array.isArray(ev.lodgingOptions) ? ev.lodgingOptions : [];
   const chosen = opts.find((o) => o && o.status === 'chosen');
   return [lo.url, chosen && chosen.url].some((u) => { const p = lodgingPlatformFor(u); return p === 'airbnb' || p === 'vrbo'; });
+}
+
+/**
+ * A plan for two (a couple's trip, or a headcount of two). Its stay is one room the two of them book; the
+ * group-sales words (a block, a group desk, a final headcount, "what the group gets told") do not fit it.
+ * The same test the stay screen already used for "You're staying at" (cockpit Picked), kept in one place.
+ */
+export function isPairTrip(event) {
+  const ev = event || {};
+  return /couple/i.test(String(ev.type || '')) || Number(ev.guestCount) === 2;
 }

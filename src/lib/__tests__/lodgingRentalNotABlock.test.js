@@ -50,3 +50,19 @@ describe('the hero and Next step stop speaking hotel-block to a rental', () => {
     expect(s.raise(blk).some((r) => /8 of 8 haven’t booked a room/.test(r.title))).toBe(true);
   });
 });
+
+// L5: couples words for two people
+const { isPairTrip, lodgingStage } = require('../lodgingIntel');
+describe('a plan for two does not speak group-sales words', () => {
+  const COUPLE = { id: 'c', type: 'Couples Trip', isDestination: true, guestCount: 2, date: '2027-06-10', endDate: '2027-06-14',
+    lodging: { hotelName: 'The Harbor Inn', from: 'typed off the confirmation', code: 'HI-77' } };
+  test('isPairTrip: couples type or a headcount of two; not a group', () => {
+    expect(isPairTrip(COUPLE)).toBe(true);
+    expect(isPairTrip({ type: 'Reunion', guestCount: 2 })).toBe(true);
+    expect(isPairTrip({ type: 'Group Trip', guestCount: 8 })).toBe(false);
+  });
+  test('the booked stage says what is watched without "who still needs a room"; a group still says it', () => {
+    expect(lodgingStage(COUPLE).why).toBe('What is watched from here: the refund window and the next payment.');
+    expect(lodgingStage({ ...COUPLE, type: 'Group Trip', guestCount: 8 }).why).toMatch(/who still needs a room/);
+  });
+});

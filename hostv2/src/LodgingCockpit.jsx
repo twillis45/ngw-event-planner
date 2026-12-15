@@ -35,7 +35,7 @@ import {
   warmUnfurl,
   LODGING_PLATFORM_LABELS,
   lodgingTitleFor, lodgingTitleIsReal, lodgingTrouble, lodgingProvenance, lodgingRankBasis, lodgingPriceHistory,
-  STAY_FROM_CONFIRMATION, STAY_FROM_PLAN, lodgingIsHeld, stayTotals, isHostBookedRental,
+  STAY_FROM_CONFIRMATION, STAY_FROM_PLAN, lodgingIsHeld, stayTotals, isHostBookedRental, isPairTrip,
   lookupTargets, needsLookup, isLiveOption,
 } from '@app/lib/lodgingIntel';
 import { buildTravelPlan, nextLodgingStatus, LODGING_STATUS_LABEL } from '@app/lib/travelPlan';
@@ -3069,7 +3069,7 @@ function Picked({ event, intel, patch, focus }) {
   // what it is, with the one next step: say when the rooms are held.
   const stayRec = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
   // A plan for two (the type says couples, or two guests) books a room, not a block of rooms.
-  const twoOfYou = /couple/i.test(String(event.type || '')) || Number(event.guestCount) === 2;
+  const twoOfYou = isPairTrip(event);
   if (!chosen && String(stayRec.hotelName || '').trim() && stayRec.from === STAY_FROM_PLAN) {
     return (
       <>
@@ -3162,10 +3162,10 @@ function Picked({ event, intel, patch, focus }) {
       <div className="lc-row-form">
         <input className="lc-field" placeholder="Booking code" value={code}
           onChange={(e) => setCode(e.target.value)} aria-label="Booking code" />
-        <label className="lc-field-label" htmlFor="lc-rate-ends">Group rate ends</label>
+        <label className="lc-field-label" htmlFor="lc-rate-ends">{isPairTrip(event) ? 'Rate ends' : 'Group rate ends'}</label>
         <input className="lc-field" id="lc-rate-ends" type="date" value={rateEnds}
           onChange={(e) => setRateEnds(e.target.value)}
-          aria-label="Last day to book at the group rate"
+          aria-label={isPairTrip(event) ? 'Last day to book at this rate' : 'Last day to book at the group rate'}
           /* THE LANDING. Same idiom the shell uses at every focus row —
              scrollIntoView, block:'center', no focus() call. Focusing a date
              input pops the picker on some platforms, which is a modal dialog
@@ -3222,10 +3222,11 @@ function Booked({ event, patch, focus, onDone }) {
       return lg.notBookedCount;
     } catch { return null; }
   })();
+  const pair = isPairTrip(event);   // the two of you: no group desk, headcount, room roster or note to a group
   const rented = isHostBookedRental(event);   // the host books a house once: the count is beds, not rooms the guests book
   return (
     <>
-      {roomCount != null && (
+      {roomCount != null && !pair && (
         <div className="neu-lc-count" data-neu-lc-count>
           <p className="neu-lc-count-t">
             On the books · {roomCount > 0 ? (rented ? 'still need a bed' : 'still need a room') : (rented ? 'everyone has a bed' : (lodgingIsHeld(event) ? 'everyone has a room' : 'everyone says they have a room'))}
@@ -3244,7 +3245,7 @@ function Booked({ event, patch, focus, onDone }) {
       <Panel label="THE MONEY-SAFE DATES">
         <p className="lc-note">Copy these off the booking confirmation — they are the ones with a deadline.</p>
         {[['refundDeadline', 'Refund window closes'], ['installmentDue', 'Next payment due'],
-          ['headcountDue', 'Final headcount due']].map(([k, label]) => (
+          ['headcountDue', 'Final headcount due']].filter(([k]) => !(isPairTrip(event) && k === 'headcountDue')).map(([k, label]) => (
           <div key={k} className="lc-date" data-set={md[k] ? '1' : undefined}>
             <i className="neu-lc-led" aria-hidden="true" />
             <span className="lc-row-label">{label}</span>
@@ -3254,9 +3255,9 @@ function Booked({ event, patch, focus, onDone }) {
       </Panel>
       <StayContact event={event} patch={patch} />
       <Backups event={event} patch={patch} />
-      <RoomPlan event={event} patch={patch} focus={focus} />
-      {!rented && <WhosBooked event={event} patch={patch} focus={focus} />}
-      <GuestNote event={event} />
+      {!pair && <RoomPlan event={event} patch={patch} focus={focus} />}
+      {!rented && !pair && <WhosBooked event={event} patch={patch} focus={focus} />}
+      {!pair && <GuestNote event={event} />}
       {/* NOT A DEAD END (owner screenshot 12/9 10:56 PM, "Dead end"): the stay is on the books, so the page hands back
           to the plan with one lit key, the same move as "The rest of the plan" above. The dates and the room plan above
           stay here to come back to. */}
@@ -3298,14 +3299,15 @@ function StayContact({ event, patch }) {
   const c = normalizeCvbContact({ name, phone });
   const town = String(venueFor(event).city || '').trim();
   const hotel = String(stay.hotelName || '').trim();
+  const two = isPairTrip(event);
   return (
     <Panel label="WHO TO CALL">
-      <p className="lc-note">A block is a phone call, not a checkout. Keep the desk’s number where the dates are.</p>
+      <p className="lc-note">{two ? 'Keep the front desk’s number where the dates are.' : 'A block is a phone call, not a checkout. Keep the desk’s number where the dates are.'}</p>
       <div className="lc-row-form">
         <input className="lc-field" value={name} onChange={(e) => setName(e.target.value)}
-          placeholder="Group sales contact" aria-label="Group sales contact name" />
+          placeholder={two ? 'Contact name' : 'Group sales contact'} aria-label={two ? 'Front desk contact name' : 'Group sales contact name'} />
         <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <ContactInput kind="phone" label="Group sales phone number" className="lc-field" value={phone} onWrite={setPhone}
+          <ContactInput kind="phone" label={two ? 'Front desk phone number' : 'Group sales phone number'} className="lc-field" value={phone} onWrite={setPhone}
             placeholder="Phone" problemClassName="grounding warn-note" />
         </span>
         <button className="cta" disabled={!name.trim() && !phone.trim()}
@@ -3320,8 +3322,8 @@ function StayContact({ event, patch }) {
         // No number yet. A LABELLED search is truthful; a fabricated number is
         // not. Same shape cvbIntel already uses for the bureau.
         <a className="cta soft" target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}
-          href={`https://www.google.com/search?q=${encodeURIComponent(`${town} ${hotel} group sales room block`.trim())}`}>
-          Find their group sales desk <Glyph name="external" size={12} />
+          href={`https://www.google.com/search?q=${encodeURIComponent(`${town} ${hotel} ${two ? 'hotel phone number' : 'group sales room block'}`.trim())}`}>
+          {two ? 'Find their number' : 'Find their group sales desk'} <Glyph name="external" size={12} />
         </a>
       )}
     </Panel>
@@ -3411,7 +3413,7 @@ function Backups({ event, patch }) {
       {/* travelPlan keeps `{name, note}` and drops any row with no name
           (travelPlan.js:328-331); draftLodgingNote reads them into the guest
           note. Same field names, so what is typed here is what those read. */}
-      <p className="lc-note">Rooms sell out. A second place, named now, is what the group gets told instead of nothing.</p>
+      <p className="lc-note">{isPairTrip(event) ? 'Rooms sell out. A second place, named now, is the one the two of you fall back on.' : 'Rooms sell out. A second place, named now, is what the group gets told instead of nothing.'}</p>
       {shown.map((b, i) => (
         <div key={i} className="lc-row-form">
           <input className="lc-field" value={b.name || ''} onChange={setAt(i, 'name')}
