@@ -666,6 +666,8 @@ export function webkitNamed(argv = process.argv, env = process.env) {
   }
   return false;
 }
+// Workers re-read this file without the runner's argv; the runner (this load) leaves the answer in the environment it forks them with.
+if (webkitNamed()) process.env.PW_WEBKIT = '1';
 const WEBKIT_PROJECTS = [
   { name: 'webkit', use: { browserName: 'webkit', viewport: { width: 1440, height: 900 } } },
   // devices['iPhone 14'] is 390x664 (Safari's chrome removed); the board's phone is 390x844, so the viewport is set back to it.

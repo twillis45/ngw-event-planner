@@ -39,6 +39,25 @@ describe('the seven existing projects', () => {
   });
 });
 
+describe('workers', () => {
+  // A worker re-reads the config but does not see the runner's argv ("Project "webkit" not found in the
+  // worker process", found on the first real webkit run), so the runner's load must leave PW_WEBKIT=1 in the
+  // environment it forks workers with, and ONLY when a webkit project was named.
+  const envAfter = (args) => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `
+    process.argv = ['node', 'playwright', 'test', ...${JSON.stringify(args)}];
+    await import(${JSON.stringify(path.join(root, 'playwright.config.mjs'))});
+    console.log(JSON.stringify(process.env.PW_WEBKIT ?? null));
+  `], { cwd: root, env: { PATH: process.env.PATH }, encoding: 'utf8' }));
+  it('inherit PW_WEBKIT=1 from a run that named webkit, so they define the same projects', () => {
+    expect(envAfter(['--project=webkit'])).toBe('1');
+    expect(envAfter(['-p', 'webkit-mobile'])).toBe('1');
+  });
+  it('get nothing from a run that did not', () => {
+    expect(envAfter(['--project=desktop'])).toBe(null);
+    expect(envAfter([])).toBe(null);
+  });
+});
+
 describe('webkit and webkit-mobile', () => {
   it('are absent from a bare run and from runs naming only the existing projects', () => {
     for (const args of [[], ['e2e/x.spec.mjs'], ['--project=desktop'], ['--project=mobile', '--retries=0'], ['-p', 'desktop', 'mobile'], ['--grep', 'webkit']]) {
