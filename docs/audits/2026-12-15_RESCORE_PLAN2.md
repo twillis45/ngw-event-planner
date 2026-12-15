@@ -81,4 +81,32 @@ No regression found: `aRaisedTileHasASmoothCorner` 4 of 4, `lightLipIsClear` 4 o
 
 Run B (12 files, 83 tests, summary line present): 72 passed, 10 failed, 1 skipped. Failing names: `doneLooksDone` D1 and D3 at 390 and 1194 (x4), `railSelectedIsClear` rail and plan tile at 1440 and 1180 dark and light, and the iPad turn dark and light (x6): all on the known-red list. Passed in full: `thePlanSubtitleIsOneFact` 12, `thePlanLegendIsOneLine` 12, `thePhonePlanIsFourAcross` 6, `everyStatusDotIsSeen` 4, `everyStatusDotIsADome` 4, `aRaisedTileHasASmoothCorner` 4, `darkEdgesAreCrisp` 6, `lightLipIsClear` 4, `everyDoorHasAPlate` 8, `everyPlateIsFilled` 8; `doneLooksDone` 3 of 7; `railSelectedIsClear` 1 of 8 plus 1 skipped.
 
-Run A (`planListsMatch`, `theCalendarHasALegend`, `theEventDayFitsItsMarks`, `scoreFixesPlan`, `everyTapIsFortyFourSquare`): PENDING at the time of this first commit; updated below if it finishes.
+Run A (`planListsMatch` 46, `theCalendarHasALegend` 8, `theEventDayFitsItsMarks` 24, `scoreFixesPlan` 28, `everyTapIsFortyFourSquare` 10; summary line present): 106 passed, 0 failed, 10 skipped. The 10 skipped are all `everyTapIsFortyFourSquare` (it skips non-touch projects), so that spec was NOT RUN here; tap targets are covered only by my script (all tiles at or above 71x71, Open key 44 or more not re-measured this round). `planListsMatch` passed in full, including "selecting a tile presses it in" (4 cells that were known red now pass).
+
+Totals: 178 passed, 10 failed, 11 skipped (199 tests, 17 files; 16 ran). Every failing name is on the known-red list (`doneLooksDone` x4, `railSelectedIsClear` x6). Nothing new is red. Not run: the rest of the known-red list, so no wider regression comparison. I did not red-proof the specs (scoring only); the builder's red-proofs are claims I did not repeat. `railSelectedIsClear` still cannot fail for its name.
+
+## Corrections to builder claims
+
+| Builder claim | Finding |
+|---|---|
+| Legend "from STATUS at 12px" | Computed 11px (`--neu-ty-small` = 11), 1440 to 360 |
+| Legend one line at 1440, two at 390 | True at 1440, 820, 390, 360. At 1180 it is two lines; the spec's viewport list omits 1180 |
+| Dot contrast 3:1 | Confirmed (grey 6.7 / 5.2, bead 6.5 / 4.4); light amber body still 1.88, ring 3.24 |
+| `rim.dark.right` plate 3.13 vs light within 1.5x | Confirmed on right and top-right, plate, tile, key, rail. Its own "luminance steps" metric (76.7 vs 82 to 107) agrees with my WCAG ratios (3.13 vs 3.36). The bottom edge is outside the claim and still 0.3 to 0.4 of light |
+| `everyTapIsFortyFourSquare` in the requested list | Skips on the desktop project; not a result |
+
+## Ranked fix list (a code with machine check and red-proof fault, b owner, c device)
+
+1. (a) Legend size and 1180: assert the `[data-yp-legend]` computed font size at or above 12 (or record 11 as the design token and drop the claim) and at most 1 line at 1180; add 1180 to `thePlanLegendIsOneLine`. Red-proof: set `font-size` to 10px, and restore the long key at 1180.
+2. (a) Dark bottom edge: if the owner wants dark to match light all round, assert bottom hairline contrast within 1.5x of light on plate, tile, key (today 1.05 vs 2.0 to 3.4); red-proof: remove the new bottom shade rim token. (b) Owner call first: this would add a second departure from the board and flatten the soft shadow.
+3. (a) Plates: Messages, Co-hosts, Your days get a live sub per row or a second real section; assert at least two rows or an honest sub on each. (b) Owner: plate height fits content vs full height.
+4. (a) Legend swatches: draw each color as a dot beside its word so the key is not color named only; assert one dot per word. Low priority.
+5. (a) Make `railSelectedIsClear` find an unselected sibling so it can fail for its name; fix or retire `doneLooksDone` D1 and D3 (known red x4).
+6. (b) Owner: the board YP1 phone subtitle still says "pressed in means done" and draws flat dots; redraw the board to match the rulings so board and build agree.
+7. (c) Device: real retina top-right edge, WebKit, VoiceOver on the legend, 11px legend on an actual phone, iPad rotation, 1024 to 1179 widths.
+
+## What I did not verify
+
+Real devices, WebKit, VoiceOver, 1024 to 1179 widths, the iPad rotation, the Mobbin scan (reused, not repeated), the light variant of every composite (boards are dark only), other events' calendars beyond what the specs cover, the "needs you" tile state on a Wedding seed, `everyTapIsFortyFourSquare` (skipped), and the builder's red-proofs. Edge numbers are one event, one machine, Chromium, 1440 wide (390 plate tops sit off screen). Composites opened and read: YP1-D, YP1 (phone), CL-D, SD1 (Messages), and the dark/light tile edge crop; the other 13 composites in `hostv2/review-artifacts/rescore-plan2/` were generated but not individually opened.
+
+Files: `hostv2/review-artifacts/rescore-plan2/` (`capture.mjs`, `dots.mjs`, `edges.mjs`, `edgeStats.mjs`, `edgecrop.mjs`, `legend.mjs`, `calphone.mjs`, `renderBoards.mjs`, `composite.mjs`, `sidebyside-board-*.png`, `edgecompare-dark-light-tile.png`, `legend-P*.png`, `measure-*.json`).
