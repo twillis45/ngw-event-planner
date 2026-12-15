@@ -58,8 +58,14 @@ Visual nits I saw and did not fix: the "here" dot's pressed key reads as a dark 
 - Removing and restoring a place: `removeOption`/`undoRemove` in Weighing now call shared `markRemoved`/`markRestored`, which `BroughtBack` also uses. `BroughtBack` lists live rows (`isLiveOption`) with Keep, Remove and "Put it back".
 - Two derivations of "pair trip" (stay head and party line) collapsed into one `pairStay` that reads `stayWords`.
 
-## Neighbors
-See "Run record" below for the exact names.
+## Neighbors (run record)
+Pre-merge build, project `desktop`, 29 files (redesign spec, `lodgingCockpit`, `lodgingFixes*`, `lodgingSpendGuard`, `lodgingReachesTheAccount`, `lodgingWearsTheAppFrame`, `whatTheHouseNeeds`, `theStayKnowsTheParty`, `theRegionSaysWhatItAsks`, `theDestinationToolkitIsWhatThePassSells`, `nothingPressableIsUnderTheFloor`, `everyCtaLandsOnItsFieldWithTheHalo`, `planListsMatch`, `theDesktopNextStep`): **310 tests, 276 passed, 32 failed, 2 skipped.** The 32 failing names:
+- `theDesktopNextStep` sidebar 1440x900 and 1180x820 (2): on the known-red list.
+- `everyCtaLandsOnItsFieldWithTheHalo` (29): not on the known-red list, so I ran the same file on an unchanged origin/neu-preview build (a worktree at the merge base): the **same 29 names fail there too** (field jump at 390 and 820, hero title and Mark done, iPad rotation). Not caused by this change; they should be added to the known-red list.
+- `theRegionSaysWhatItAsks:120` "THERE IS A WAY BACK" (1): fails on the unchanged build too (its post-click text match), so not mine.
+- Vitest: `singleSourceRatchets` green (10 of 10) after replacing six raw `font-size` px values with `--t-*` tokens; `whereEveryoneStaysInTheDepthLook` 3 of 4 (the 4th fails on origin/neu-preview too).
+
+**After merging origin/neu-preview 6322a30bf (dome tokens included):** rebuilt clean (8.1s) and `singleSourceRatchets` plus the depth-look unit test unchanged (the same one pre-existing failure). The combined Playwright run of the redesign spec, `everyStatusDotIsADome`, `lodgingCockpit`, `lodgingSpendGuard`, `whatTheHouseNeeds`, `theStayKnowsTheParty` and `lodgingFixes*` **did not run**: `pwslot` refused three times because port 5233 is held by another agent's `vite preview` (from `rescore-plan-wt`, up 38+ minutes). A run with no summary line did not run, so the post-merge Playwright result is unverified. First action next session: rerun that one invocation.
 
 ## Follow-ups
 | # | Item | Severity | Tag |
