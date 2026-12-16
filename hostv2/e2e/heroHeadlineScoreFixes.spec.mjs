@@ -8,6 +8,7 @@
 // card. (4) The headline is at least 1.3x the right rail's text and no lighter. (5) "Mark done" is 44px tall. Made-up plan only.
 import fs from 'node:fs';
 import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { heroHeadline } from '../../src/lib/heroAsk.js';   // the one producer of a hero headline (HERO_HEAD_MAX): the step's words are cut here before they are drawn
 import { ASK_MAX_LINES } from '../src/askLimits.js';   // the headline's line cap has one home; the budget below reads it
 
 const LABEL_ = 'Buy the turkey: about a pound and a quarter per guest, in a size that fits your oven. A frozen bird now; a fresh one reserved now and picked up a day or two before. Over about 20 pounds, roast two smaller birds or a bird and a breast instead';
@@ -79,7 +80,8 @@ for (const [look, w, h] of CELLS) {
     }, label);
     const bad = []; const sizes = []; const boxed = []; const floored = [];
     for (const s of SEL) {
-      const r = await measureOne(s.label); const why = [];
+      // what the page draws for this step, not its raw words (a 442-character label never reaches the headline)
+      const r = await measureOne(heroHeadline(s.label) || s.label); const why = [];
       if (r.askTop < 0) why.push('first line off the top');
       for (const [k, v] of [['keys', r.keysBottom], ['late', r.lateBottom], ['strip', r.stripBottom]]) if (v != null && v > r.foot + 0.5) why.push(k + ' under the bar (' + Math.round(v) + ' > ' + Math.round(r.foot) + ')');
       if (!(r.lines <= 4 || r.h <= 0.30 * h + 1 || r.boxed || r.fs <= 20.5)) why.push('headline ' + r.lines + ' lines, ' + Math.round(100 * r.h / h) + '%');
