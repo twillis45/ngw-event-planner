@@ -49,7 +49,7 @@ MIN_FAMILY_CODE = 24
 # are taken out first (outward.without_home_street): family reads its town.
 WHEN_WHERE = ("name", "type", "date", "endDate", "startTime", "timeOfDay", "endTime", "venue",
               "venueAddress", "venueStreet", "venueCity", "venueState", "venueZip", "venueKind",
-              "venueConfirmed", "address", "hostNames", "dressCode",
+              "venueConfirmed", "venueRegion", "venueCountry", "venueCountryName", "address", "hostNames", "dressCode",
               "parking", "parkingNotes", "hashtag", "guestEstimate", "guestCount")
 
 

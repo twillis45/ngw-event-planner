@@ -315,7 +315,14 @@ def venue_for(ev: dict) -> dict:
         ", ".join(x for x in (street, _join_town(city, state, _clean(ev.get("venueZip")))) if x) if street
         else (name if name_is_street else ""))
     zip_ = _zip_of(ev, address)
-    town = _join_town(city, state, zip_)
+    # Outside the US (venueFor.js): a country on the record, read only when no US state or ZIP is, with its region.
+    # The country's NAME is the one the host's app saved (venueCountryName); no table is kept here.
+    country = "" if (state or zip_) else _clean(ev.get("venueCountry")).upper()
+    country = "" if country == "US" else country
+    if country:
+        town = ", ".join(x for x in (city, _clean(ev.get("venueRegion")), _clean(ev.get("venueCountryName"))) if x)
+    else:
+        town = _join_town(city, state, zip_)
     full = _with_missing_parts(address, city, state, zip_) if address else ""
 
     def zip_tail(x):     # the ZIP wherever it is known (owner's invite, 11/24/2026)

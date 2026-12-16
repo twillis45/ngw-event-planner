@@ -143,6 +143,7 @@ PUBLIC_EVENT_FIELDS = (
     #                  the values the host app writes (_RULES); public_rsvp
     #                  enforces the first two on every submit.
     "deckLine", "secondaryType", "venueStreet", "venueZip", "venueKind", "venueConfirmed",
+    "venueRegion", "venueCountry", "venueCountryName",
     # hostPhoto (owner, 11/24/2026): the VERSION of the host's photo. Listed so
     # the guest-visible set is written down in one place; _resolve_event drops
     # whatever the event's JSON holds and sets it only from her account.

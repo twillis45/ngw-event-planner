@@ -204,7 +204,8 @@ export function venueFor(event) {
   const usPlace = !!(state && readState(state, { position: 'whole' })) || !!zipKnown;
   const countryRaw = usPlace ? '' : String(ev.venueCountry || (placeFromName && placeFromName.country) || '').trim().toUpperCase();
   const country = countryRaw === 'US' ? '' : countryRaw;
-  const countryNameOf = country ? nameOfCountry(country) : '';
+  // The country's name: the table's, else the one the lookup or the page gave when it was saved (a country the table lacks).
+  const countryNameOf = country ? (nameOfCountry(country) || String(ev.venueCountryName || '').trim()) : '';
   // THE REGION AND POSTCODE OUTSIDE THE US (owner 12/15/2026, "Nizuc", Punta Brava, Quintana Roo, Mexico): a province,
   // department or state that is not one of ours is a region, never a state code; it is read only beside a country.
   const region = country ? String(ev.venueRegion || '').trim() : '';
@@ -424,7 +425,7 @@ const abroadPick = (r) => !!(r && r.countryCode && String(r.countryCode).toUpper
 export function abroadPickFields(r) {
   if (!abroadPick(r)) return {};
   const put = (k, v) => (String(v || '').trim() ? { [k]: String(v).trim() } : {});
-  return { ...put('venueCity', r.cityName), ...put('venueRegion', r.region), venueCountry: String(r.countryCode).toUpperCase(), ...put('venuePostcode', r.postcode) };
+  return { ...put('venueCity', r.cityName), ...put('venueRegion', r.region), venueCountry: String(r.countryCode).toUpperCase(), ...put('venueCountryName', r.countryName), ...put('venuePostcode', r.postcode) };
 }
 
 // The address parts of a picked lookup result: street, town, state, ZIP and
@@ -442,7 +443,7 @@ function resolvedAddressParts(cur, r, typed) {
   const zip = placeZip({ typed, geo: r });
   if (abroadPick(r)) {
     const f = abroadPickFields(r);
-    const line = [street, f.venueCity, f.venueRegion, nameOfCountry(f.venueCountry)].filter((x, i, a) => x && !carries(a.slice(0, i).join(', '), x)).join(', ');
+    const line = [street, f.venueCity, f.venueRegion, nameOfCountry(f.venueCountry) || f.venueCountryName].filter((x, i, a) => x && !carries(a.slice(0, i).join(', '), x)).join(', ');
     const n = (v) => (v == null || v === '' ? NaN : Number(v));
     return { venueStreet: street, ...f, venueState: '', venueZip: '', venueAddress: line,
       venueLat: Number.isFinite(n(r.lat)) ? n(r.lat) : null, venueLon: Number.isFinite(n(r.lon)) ? n(r.lon) : null };
