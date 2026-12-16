@@ -13,6 +13,9 @@
 //                sub   a second line under the label (only when declared);
 //                when  the step applies to this plan (default: always);
 //                now   the step is the one to do (default: not done);
+//                ask   the step's own question, said as its second line while the step is
+//                      not done and has no sub of its own (emptyLine, below). A step with no
+//                      ask says nothing: no page writes its own "Not yet" (owner, 12/16/2026);
 //                done  the step is done; a step that declares it is shown done
 //                      only when it is, never by its place (a parked venue's
 //                      steps are all still to come). Without it, the steps
@@ -58,6 +61,14 @@ export function partQuestions(part, ev) {
   return out;
 }
 
+/** THE ONE EMPTY-STATE LINE (owner, 12/16/2026: "Not yet" says nothing). An unanswered step says the
+ *  question it asks, from its own `ask`; a step with no ask says nothing, never a placeholder word. */
+export function emptyLine(st, s) {
+  if (!st || !st.ask) return '';
+  const q = typeof st.ask === 'function' ? st.ask(s) : st.ask;
+  return String(q || '').trim();
+}
+
 /** The path: every step with its state and value, the current step and its button. */
 export function partPath(part, s, ctx) {
   const all = part.steps || [];
@@ -85,6 +96,7 @@ export function partPath(part, s, ctx) {
         : i < at ? 'done' : i === at ? 'now' : 'later',
     };
     if (st.sub) o.sub = st.sub(s) || '';
+    if (!o.sub && o.state !== 'done') { const q = emptyLine(st, s); if (q) o.sub = q; }
     // A step may say it is LATE (past its own dates, still open): a flag beside its state,
     // so 'now' / 'done' / 'later' keep their meaning and every reader of state is unchanged.
     if (st.late && o.state !== 'done' && st.late(s)) o.late = true;

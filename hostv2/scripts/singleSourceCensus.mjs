@@ -24,7 +24,11 @@ export const HOMES = {
   pxFontSizeCss: 'the --t-* type tokens',
   motionLiterals: 'the --ms-* duration and --ease-* easing tokens (src/design/tokens.js via theme.js; neuTokens.json motion): a literal 220ms or cubic-bezier( in a transition or animation is a second answer to "how long"',
   dotColorDeclarations: 'hostv2/src/neu-dot.css: --neu-dot-<state> / --neu-dot-bead / --neu-dot-<state>-shadow (neuTokens.dot via theme.js). CENSUS SCOPE EXTENDED 12/15/2026 19:37 (owner: "some amber dots don\'t match across app"): a status dot is painted there and nowhere else',
+  placeholderWords: 'src/lib/partPath.js (emptyLine): an unanswered row says its own question (step.ask) or nothing; no page writes "Not yet" / "Not set" itself. State words live in statusLegend',
 };
+// The words an unanswered row used to say in place of a question (owner, 12/16/2026). Whole string literals only: '—' (a numeric
+// tile's dash, the meal sentinel) and 'Pending' (the RSVP value) are data, not copy, and are left out on purpose.
+export const PLACEHOLDER_WORDS = ['Not yet', 'Not set yet', 'Not set', 'None yet', 'Nothing yet', 'Not noted yet', 'Not booked yet', 'Nothing booked yet', 'Nothing to buy yet', 'No one yet', 'Not decided', 'TBD'];
 
 const walk = (dir, exts, skip = []) => {
   const out = [];
@@ -98,6 +102,7 @@ export function census() {
     hexInCss: tally(CSS, (s) => count(s, /#[0-9a-fA-F]{3,8}\b/g), { comments: false }),
     hexInJs: tally(HOSTV2_JS.filter((f) => rel(f) !== 'hostv2/src/theme.js'), (s) => count(s, /['"`]#[0-9a-fA-F]{3,8}['"`]/g)),
     motionLiterals: tally([...CSS, ...HOSTV2_JS.filter((f) => f.endsWith('.jsx'))], (s) => motionLiteralsIn(s), { comments: true }),
+    placeholderWords: tally(JS, (s) => count(s, new RegExp('[\'"`](?:' + PLACEHOLDER_WORDS.join('|') + ')[\'"`]', 'g'))),
     pxFontSizeCss: tally(CSS, (s) => count(s, /font-size:\s*[0-9.]+px/g), { comments: false }),
     dotColorDeclarations: tally(CSS.filter((f) => !/neu-dot\.css$/.test(f)), dotDecls, { comments: false }),
   };
@@ -111,7 +116,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv.includes('--write')) {
     const old = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, 'utf8')) : null;
     if (old && !process.argv.includes('--force')) {
-      for (const k of Object.keys(facts)) for (const [f, n] of Object.entries(facts[k])) if (n > ((old[k] || {})[f] || 0)) { console.error(`refusing to raise ${k} ${f}: ${(old[k] || {})[f] || 0} -> ${n}`); process.exit(1); }
+      for (const k of Object.keys(facts)) if (old[k]) for (const [f, n] of Object.entries(facts[k])) if (n > ((old[k] || {})[f] || 0)) { console.error(`refusing to raise ${k} ${f}: ${(old[k] || {})[f] || 0} -> ${n}`); process.exit(1); }
     }
     fs.writeFileSync(BASELINE, JSON.stringify(facts, null, 1) + '\n');
     console.log('baseline written');
