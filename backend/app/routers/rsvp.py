@@ -25,6 +25,7 @@ Security model:
 
 See supabase/migrations/009_rsvp_submissions.sql for the table + RLS.
 """
+import datetime
 import time
 import re
 from typing import Optional, Literal
@@ -419,6 +420,17 @@ async def _resolve_event(conn, rsvp_code: str):
     # else (a URL, an image) ever reaches a guest. The page asks for the photo
     # by invite code: GET /api/public/host-photo/{code}?v=<version>.
     public.pop("hostPhoto", None)
+    # THE HOST'S REPLY-BY DAY (invite audit, 12/15/2026): typed for guests, and the invite prints "Kindly reply by <day>" from it,
+    # but it was never whitelisted, so only the host's own device showed it. Only a calendar day ships; the event's JSON cannot
+    # put anything else in this field in front of a guest.
+    rb = data.get("rsvpDeadline")
+    public.pop("rsvpDeadline", None)
+    if isinstance(rb, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", rb):
+        try:
+            datetime.date.fromisoformat(rb)
+            public["rsvpDeadline"] = rb
+        except ValueError:
+            pass
     # The invite's layout (owner, 11/24/2026): only the two the host app writes.
     if public.get("inviteLayout") not in ("classic", "glance"):
         public.pop("inviteLayout", None)

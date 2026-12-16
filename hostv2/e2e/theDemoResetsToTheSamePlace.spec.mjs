@@ -55,6 +55,9 @@ const stored = (page, key) => page.evaluate((k) => {
   try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; }
 }, key);
 
+// One tap of Seed makes three samples (12/15/2026): the Retirement Party and two trips. The Couples Trip is last, and is where the host lands.
+const SAMPLES = 3;
+const RETIRE = (id) => !/-(couples|group)$/.test(id);
 const demoIds = async (page) =>
   (await stored(page, LS_CUSTOMS))
     .map((e) => String(e && e.id))
@@ -106,7 +109,7 @@ test.describe('the demo account the runbook describes', () => {
   });
 
   // ── STEP 4: THE ONE TAP THE WHOLE PRECONDITION RESTS ON ──────────────────
-  test('Seed / reset lands on the flagship event, on the "Set your budget" beat', async ({ page }) => {
+  test('Seed / reset makes the flagship event, and it opens on the "Set your budget" beat', async ({ page }) => {
     await boot(page, '?demo=1&elegant=1');
     // PREMISE: nothing demo-shaped exists yet, so the assertions below are
     // measuring the button rather than a leftover fixture.
@@ -114,16 +117,21 @@ test.describe('the demo account the runbook describes', () => {
 
     await openBar(page); await bar(page).click();
 
-    // The event is stored, and it is exactly one — reset is delete+reseed, not
+    // The samples are stored, and exactly three — reset is delete+reseed, not
     // accumulate. A second demo row is how a demo opens on the wrong plan.
-    await expect.poll(() => demoIds(page)).toHaveLength(1);
+    await expect.poll(() => demoIds(page)).toHaveLength(SAMPLES);
 
     // The flagship identity, read off the stored row rather than the builder,
     // so a seed that wrote a different shape than demoSeed.js builds fails here.
-    const [ev] = (await stored(page, LS_CUSTOMS)).filter((e) => String(e.id).startsWith(DEMO_PREFIX));
+    const rows = (await stored(page, LS_CUSTOMS)).filter((e) => String(e.id).startsWith(DEMO_PREFIX));
+    const ev = rows.find((e) => e.type === 'Retirement Party');
     expect(ev.name).toMatch(/Army Retirement Celebration at the VFW/);
-    expect(ev.type).toBe('Retirement Party');
     expect(ev.budget).toEqual([]);
+    expect(rows.map((e) => e.type).sort()).toEqual(['Couples Trip', 'Group Trip', 'Retirement Party']);
+
+    // The host lands on the Couples Trip; the Retirement Party is one switch away. Open it the way the app remembers it.
+    await page.evaluate((id) => localStorage.setItem('ngw-hostv2-last-event', id), ev.id);
+    await page.reload(); await settled(page);
 
     // THE BEAT. The demo script opens here, and this is the assertion the
     // engine-side test cannot make: that the screen the operator shows a buyer
@@ -136,21 +144,22 @@ test.describe('the demo account the runbook describes', () => {
     await boot(page, '?demo=1&elegant=1');
 
     await openBar(page); await bar(page).click();
-    await expect.poll(() => demoIds(page)).toHaveLength(1);
-    const [first] = await demoIds(page);
+    await expect.poll(() => demoIds(page)).toHaveLength(SAMPLES);
+    const firstIds = await demoIds(page);
 
     await openBar(page); await bar(page).click();
     // Still exactly one, and NOT the same one. Both halves matter: the count
     // proves the old row was deleted, the inequality proves the new row is a
     // new identity — which is what makes the vendor-brief code fresh and the
     // previous demo's confirmations unreachable.
-    await expect.poll(() => demoIds(page)).toHaveLength(1);
-    const [second] = await demoIds(page);
-    expect(second).not.toBe(first);
+    await expect.poll(() => demoIds(page)).toHaveLength(SAMPLES);
+    const secondIds = await demoIds(page);
+    expect(secondIds.filter((id) => firstIds.includes(id))).toEqual([]);
+    const second = secondIds.find(RETIRE);
 
     // Vendor ids are derived from the event id, so they moved too. This is the
     // id that actually becomes the shared brief code.
-    const [ev] = (await stored(page, LS_CUSTOMS)).filter((e) => String(e.id).startsWith(DEMO_PREFIX));
+    const ev = (await stored(page, LS_CUSTOMS)).find((e) => e.id === second);
     expect(ev.vendors.length).toBeGreaterThan(0);
     for (const v of ev.vendors) expect(String(v.id).startsWith(second)).toBe(true);
   });
@@ -159,7 +168,7 @@ test.describe('the demo account the runbook describes', () => {
   test('Remove clears the demo data and tombstones it against a hydrate', async ({ page }) => {
     await boot(page, '?demo=1&elegant=1');
     await openBar(page); await bar(page).click();
-    await expect.poll(() => demoIds(page)).toHaveLength(1);
+    await expect.poll(() => demoIds(page)).toHaveLength(SAMPLES);
     const [id] = await demoIds(page);
 
     await openBar(page); await page.locator('button', { hasText: /^Remove$/ }).click();
@@ -186,10 +195,11 @@ test.describe('the demo account the runbook describes', () => {
     // has to hold is that the PREFIX does not drift — the gate reads the id.
     await boot(page, '?demo=1&elegant=1');
     await openBar(page); await bar(page).click();
-    await expect.poll(() => demoIds(page)).toHaveLength(1);
-    const [id] = await demoIds(page);
-    expect(id.startsWith('demoqa-')).toBe(true);
-    expect(id.startsWith('cust-')).toBe(false);
-    expect(id.startsWith('ev-copy-')).toBe(false);
+    await expect.poll(() => demoIds(page)).toHaveLength(SAMPLES);
+    for (const id of await demoIds(page)) {
+      expect(id.startsWith('demoqa-')).toBe(true);
+      expect(id.startsWith('cust-')).toBe(false);
+      expect(id.startsWith('ev-copy-')).toBe(false);
+    }
   });
 });

@@ -567,7 +567,10 @@ export function applyStudioMatte(override) {
     // The same hairlines for the state recipes (neu-states.css, neu-over.css, neu.css) that used to spell `inset 1px 1px 0 <color>` themselves:
     // the lit top-left line, its 70% form, the light-only lower-right shade line, and the plain edge line.
     set('--neu-c-rim-hi', fan(1, NEU.edgeHi)); set('--neu-c-rim-hi-soft', fan(1, `color-mix(in srgb, ${NEU.edgeHi} 70%, transparent)`));
-    set('--neu-c-rim-lo-line', isLight ? fan(-1, NEU.edge) : 'inset 0 0 0 0 transparent'); set('--neu-c-rim-edge', fan(1, NEU.edge)); }
+    // the dark bottom lip: a straight inset line at the bottom edge (rim.dark.bottom), NOT in rim-raise (a lit key's accent lip sits there)
+    const bottom = (R.bottom || []).map(([d, c]) => `inset 0 ${+(-d).toFixed(3)}px 0 ${NEU[c]}`).join(', ');
+    set('--neu-c-rim-bottom', bottom || 'inset 0 0 0 0 transparent');
+    set('--neu-c-rim-lo-line', isLight ? fan(-1, NEU.edge) : (bottom || 'inset 0 0 0 0 transparent')); set('--neu-c-rim-edge', [fan(1, NEU.edge), bottom].filter(Boolean).join(', ')); }
   set('--neu-c-line', NEU.line);
   set('--neu-c-ink', NEU.ink);
   // THE LIT KEY'S FACE (owner 12/11, Light-NV1): a 145deg keyTop→keyBottom gradient, so the one next thing reads as a lifted key, not a flat panel.
@@ -677,6 +680,19 @@ export function applyStudioMatte(override) {
   set('--neu-status-done', NEU[ST.done]);
   set('--neu-status-needs', NEU[ST.needs]);
   set('--neu-status-now', NEU[ST.now]);
+  // The status INK (neuTokens.status.ink / inkOn): the color of a status tile's icon and copy, one per STATUS word. A state's icon wears it only if it
+  // clears 3:1 on the page plate and its copy gets a hairline where it is under inkTextMin (owner-accepted exception, neuTokens.status.$ink); the lists go on <html> and neu-dot.css reads them.
+  { const lumOf = (h) => { const f = (i) => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(1) + 0.7152 * f(3) + 0.0722 * f(5); };
+    const ratioOn = (h) => { const a = lumOf(h), b = lumOf(NEU.page); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+    const icon = [], text = [], edge = [];
+    for (const st of Object.values(STATUS)) {
+      const hex = NEU[ST.ink[st.key]]; set(st.ink, hex); set(st.inkEdge, NEU[ST.inkEdge[st.key]]);
+      if (ST.inkOn[st.key] && ratioOn(hex) >= 3) icon.push(st.key);
+      if (ST.inkOn[st.key]) text.push(st.key);
+      if (ST.inkOn[st.key] && ratioOn(hex) < ST.inkTextMin) edge.push(st.key);
+    }
+    const root = document.documentElement; root.setAttribute('data-status-ink-icon', icon.join(' ')); root.setAttribute('data-status-ink-text', text.join(' ')); root.setAttribute('data-status-ink-edge', edge.join(' ')); set('--neu-status-ink-edge-w', ST.inkEdgeWidth + 'px');
+  }
   set('--neu-status-done-tint', `color-mix(in srgb, ${NEU[ST.done]} ${ST.tintPct}%, transparent)`);
   set('--neu-status-needs-tint', `color-mix(in srgb, ${NEU[ST.needs]} ${ST.tintPct}%, transparent)`);
   // The status lip and the status LED (neuTokens.status.lip / .led): every key's bottom-edge light and every status dot.
