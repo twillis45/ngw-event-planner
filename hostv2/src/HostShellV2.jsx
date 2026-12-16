@@ -19660,13 +19660,10 @@ export default function HostShellV2() {
                   <div className="trip-card" data-stay-ask {...(!stayNow ? { 'data-kitchen-ask': '' } : {})}>
                     <strong className="trip-card-t">What kind of stay?</strong>
                     <GuideLine>{stayNow ? `${stayNow.label}. ${stayNow.sub}.` : (/couple/i.test(String(event.type || '')) ? 'Where you stay decides whether the food plan is a grocery run or a set of reservations.' : 'Where everyone sleeps decides whether the food plan is a grocery run or a set of reservations.')}</GuideLine>
-                    <div className="actions-row" style={{ marginTop: 'var(--sp-2)', flexWrap: 'wrap' }}>
-                      {STAY_TYPES.map((a) => (
-                        <button key={a.id} type="button" className="mini" aria-pressed={!!stayNow && stayNow.id === a.id} onClick={() => patchEvent(
-                          a.pick ? settleChoicePatch(event, 'dest_lodging', a.pick, 'host') : stayPatch(a.id),
-                          a.kitchen ? 'A kitchen — house meals are on the table.' : 'Saved — the food plan follows the stay.')}>{/couple/i.test(String(event.type || '')) ? (a.id === 'hotel' ? 'A hotel or resort' : a.id === 'rental' ? 'A rental we book' : a.label) : a.label}</button>
-                      ))}
-                    </div>
+                    <OptionList ariaLabel="What kind of stay?" style={{ marginTop: 'var(--sp-2)' }}
+                      options={STAY_TYPES.map((a) => ({ value: a.id, label: /couple/i.test(String(event.type || '')) ? (a.id === 'hotel' ? 'A hotel or resort' : a.id === 'rental' ? 'A rental we book' : a.label) : a.label }))}
+                      value={stayNow ? stayNow.id : null}
+                      onPick={(id) => { const a = STAY_TYPES.find((x) => x.id === id); patchEvent(a.pick ? settleChoicePatch(event, 'dest_lodging', a.pick, 'host') : stayPatch(a.id), a.kitchen ? 'A kitchen — house meals are on the table.' : 'Saved — the food plan follows the stay.'); }} />
                     <p className="v-meta">{/couple/i.test(String(event.type || '')) ? 'Same answer as “Where you are staying” — one question, saved once.' : 'Same answer as “How are guests staying?” — one question, saved once.'}</p>
                   </div>
                   {included ? (

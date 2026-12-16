@@ -75,8 +75,10 @@ const SOURCE = { vendor: 'Booked price', budget: 'Added by you', estimate: '', p
 // A PART FINISHES, AND HANDS OVER: DoneCard.jsx (shared by every part's page).
 
 // ── FOOD, DRINKS & SUPPLIES ──────────────────────────────────────────────────
-function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, common, hero, onBack = null }) {
+function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine: engineIn, a, common, hero, onBack = null }) {
   const layout = useLayout();
+  // An open menu call with no pick of ours opens the choices (the style question among them), not the board's food sheet.
+  const engine = engineIn && engineIn.lead && engineIn.lead.step === 'menu' && !engineIn.lead.pick ? { ...engineIn, lead: { ...engineIn.lead, go: a.choices } } : engineIn;
   // The page's path, from the one builder the sidebar's status reads (partPathFor).
   const { s, path } = partPathFor('food', { event, foodPlan, noKitchen, engine });
   const fp = foodPlan || {};
