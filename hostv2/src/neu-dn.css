@@ -15,7 +15,7 @@
 
 [data-neu]{
   /* the board's own plate and key shadows (canvas NV1-D: 12/24 on the plate, 2/4 on a key cap), from the same colour tokens as --neu-raise */
-  --neu-raise-hero: 12px 12px 24px var(--neu-c-sh-hero), -10px -10px 20px var(--neu-c-sh-light2), var(--neu-c-rim-raise);
+  --neu-raise-hero: 12px 12px 24px var(--neu-c-sh-hero), -10px -10px 20px var(--neu-c-sh-light2), var(--neu-c-rim-raise), var(--neu-c-rim-bottom);
   --neu-raise-xs: 2px 2px 4px var(--neu-c-sh-dark), -2px -2px 4px var(--neu-c-sh-light);
 }
 
