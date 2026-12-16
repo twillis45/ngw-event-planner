@@ -16,6 +16,7 @@ const CASES = [
   ['couples-cruise', trip('Couples Trip', { name: 'Cruise for two', stayType: 'cruise' })],
   ['couples-trip', trip('Couples Trip', { name: 'Charleston for two', foodChoices: { trip_kind: 'An all-inclusive resort' } })],
   ['wedding', { type: 'Wedding', name: 'Our wedding', date: dateIn(200), guestCount: 120, venueCity: 'Baltimore', state: 'MD', foodChoices: { catering_style: 'Buffet' } }],
+  ['team-lunch-pick', { type: 'Team Retreat', name: 'Team lunch', date: dateIn(40), guestCount: 25, venueCity: 'Baltimore', state: 'MD', foodChoices: { sourcing: 'caterer' } }],
   ['team-lunch-truck', { type: 'Team Retreat', name: 'Team lunch', date: dateIn(40), guestCount: 25, venueCity: 'Baltimore', state: 'MD', foodChoices: { sourcing: 'caterer', serve_style: 'Food truck' } }],
   ['corporate-lunch', { type: 'Team Retreat', name: 'Team lunch', date: dateIn(40), guestCount: 25, venueCity: 'Baltimore', state: 'MD', foodChoices: { sourcing: 'caterer' } }],
   ['brunch', { type: 'Brunch', name: 'Sunday brunch', date: dateIn(30), guestCount: 12, venueCity: 'Baltimore', state: 'MD' }],
@@ -47,6 +48,10 @@ for (const [id, ev] of CASES) for (const [w, h] of WIDTHS) {
     };
     await shoot('', isTrip ? 'Meals & groceries' : 'Food, drinks & supplies');
     if (isTrip) { await boot(page, ev); await shoot('-days', 'Your days'); }
+    else if (ev.foodChoices && (ev.foodChoices.sourcing || ev.foodChoices.catering_style)) {
+      const go = page.getByRole('button', { name: /Start to finish/ }).first();
+      if (await go.count()) { await go.click(); await settled(page); await page.screenshot({ path: path.join(OUT, `${id}-${w}-path.png`) }); fs.writeFileSync(path.join(OUT, `${id}-${w}-path.txt`), await page.evaluate(() => document.body.innerText)); }
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   });
 }

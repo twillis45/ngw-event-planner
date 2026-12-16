@@ -9177,6 +9177,7 @@ button.vc-pill::after{
 .meal-seg{ min-height:var(--tap-min); padding:0 var(--sp-3); border:1px solid var(--line); border-radius:var(--r-pill);
   background:transparent; color:var(--ink); font:inherit; font-size:var(--t-row-sub); cursor:pointer; white-space:nowrap; }
 .meal-seg[aria-checked="true"]{ background:var(--sel-bg); border-color:var(--sel-line); color:var(--sel-ink); font-weight:650; }
+.mini[aria-pressed="true"]{ background:var(--sel-bg); border-color:var(--sel-line); color:var(--sel-ink); font-weight:650; }
 .meal-cel{ display:flex; justify-content:space-between; align-items:center; gap:var(--sp-2); width:100%; min-height:var(--tap-min);
   border:1px solid var(--sel-line); border-radius:var(--r-md); background:var(--sel-bg); color:var(--ink); font:inherit;
   text-align:left; padding:var(--sp-2) var(--sp-3); margin:0 0 var(--sp-2); cursor:pointer; }
