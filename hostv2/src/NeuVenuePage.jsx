@@ -11,6 +11,8 @@ import { NeuDateRows } from './NeuDatePage.jsx';
 import { engineGo } from './partsEngine.js';
 import { NeuBxVenue, useBxWide } from './NeuBxB.jsx';
 import { risksModel } from './RisksPartPage.jsx';
+import { RefOut } from './Ref.jsx';
+import { contactHref } from './ContactLink.jsx';
 
 const light = (st) => <i className={'neu-light ' + (st === 'done' ? 'is-done' : st === 'needs' ? 'is-needs' : st === 'now' ? 'is-now' : 'is-open')} aria-hidden="true" />;
 const lightOf = (st) => (st === 'done' ? 'done' : st === 'now' ? 'now' : 'open');
@@ -130,7 +132,7 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
     );
   } else {
     hero = { figure: name || vf.display || 'Venue' };
-    guide = vDone ? <DoneCard copy={vDone} part="venue" onBack={onBack} /> : vf.display ? (vf.address && vf.address !== name ? vf.address : vf.townLine) || null : null;
+    guide = vDone ? <DoneCard copy={vDone} part="venue" onBack={onBack} /> : vf.display ? (vf.address && vf.address !== name ? <RefOut href={contactHref('map', vf.address)} outside>{vf.address}</RefOut> : vf.townLine) || null : null;
     if (!vDone && cur === 'address') {
       ask = (
         <NeuVenueAsk kicker="The address" q={vf.needsCityForWeather ? 'Which town?' : 'What’s the address?'} why="Prices, weather and the rain plan read from it.">
