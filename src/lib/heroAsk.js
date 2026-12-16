@@ -129,7 +129,7 @@ export function heroAskFor(a, event) {
       // title is spoken back as-is (never matched: heroAskReadsNoTitleWords);
       // `stepTitle` first when a producer carries it.
       const words = a.stepTitle || a.title;
-      const own = words ? normalizeAsk(String(words).replace(/\.+$/, '').trim() + '.') : null;
+      const own = words ? heroHeadline(words) : null;
       return own || ASK_KINDS['catch-up'];
     }
     if (a && a.category === 'compression' && a.leadIsStep) return ASK_KINDS['catch-up'];
@@ -175,16 +175,28 @@ export function heroAskFor(a, event) {
     if (first) {
       const fa = heroAskFor(first, event);
       if (fa && fa !== 'Your next step.' && fa !== ASK_KINDS['catch-up']) return fa;
-      const ft = normalizeAsk(String(first.title || '').replace(/\.+$/, '').trim() + '.');
+      const ft = heroHeadline(first.title);
       if (ft) return ft;
     }
     // A LONE ITEM NAMES ITSELF (batch 11, #229 Left). Only an item with no
     // words at all keeps the placeholder; there is nothing else to name.
-    if (t) { const own = normalizeAsk(t + '.'); if (own) return own; }
+    if (t) { const own = heroHeadline(t); if (own) return own; }
     return 'Your next step.';
   } catch { return 'Your next step.'; }
 }
 
+// ─── THE HEADLINE'S LENGTH: ONE RULE, ONE HOME (owner 12/16/2026, "does this copy fit nicely") ───────────────────────────────────────
+// The headline of the Next step hero is the display line (canvas NV1-D: "Shop the list.", 46px, 800, centered, in a 576px plate: about 23
+// characters a line). A step's words are a sentence or a paragraph (937 playbook steps; 677 run past 80 characters), and spoken whole the
+// Cancun budget step set five lines of display type. The headline is at most HERO_HEAD_MAX characters, which is three lines at 46px in that plate
+// (measured, test/everyHeroHeadlineIsShort.test.mjs): the step's first clause that fits, else its words cut at a word. The step's full
+// words are not lost: the card under the headline (heroRecord) and the checklist carry them. Every producer of a headline goes through here
+// (heroAskFor's step branch) and the census test calls the builder itself, so a longer string cannot reach the hero.
+export const HERO_HEAD_MAX = 60;
+export function heroHeadline(words) {
+  const lead = shortLead(String(words == null ? '' : words).replace(/\.+$/, '').trim(), HERO_HEAD_MAX - 1, HERO_HEAD_MAX - 1);  // minus the closing mark
+  return lead ? normalizeAsk(/…$/.test(lead) ? lead : lead + '.') : null;
+}
 // The first sentence of a step's words, kept to a title: cut at a clause, else at a word, past `max` (90). A step whose words are one short line is
 // returned whole. A cut never lands inside an open quotation (an example in quotes keeps its close), so that case may run to `hard` (140).
 export function shortLead(text, max = 90, hard = 140) {

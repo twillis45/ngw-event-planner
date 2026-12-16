@@ -52,7 +52,7 @@ const quinceanera = {
   decisions: [
     {
       id: 'religious_or_secular',
-      label: 'Will there be a church Mass / blessing (misa), or a secular celebration?',
+      label: 'A church Mass (misa) or blessing, or a secular celebration?',
       options: ['Catholic Mass (misa) then reception', 'Church blessing only, then reception', 'Reception only (secular)'],
       default: 'Catholic Mass (misa) then reception',
       when: 'T-270d',

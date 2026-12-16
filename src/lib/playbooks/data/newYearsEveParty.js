@@ -73,7 +73,7 @@ const newYearsEveParty = {
   decisions: [
     {
       id: 'midnight_model',
-      label: 'Whose midnight is it — a late adult party, or an early family countdown?',
+      label: 'A late adult midnight, or an early family countdown?',
       options: ['Adult party — real midnight', 'Family party — countdown at 9, kids in pajamas', 'Both — early family countdown, then the adult night continues'],
       default: 'Adult party — real midnight',
       when: 'T-21d',
