@@ -585,7 +585,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
               <li key={it.id} className="cal-item cal-trow cal-task" data-kind="task">
                 {step && step.of(it) >= 0 ? <>
                   <Check it={it} step={step} />
-                  <button type="button" className="cal-trow-nm cal-open" aria-label={it.label} onClick={() => step.open(it)}>
+                  <button type="button" className="cal-trow-nm cal-open" aria-label={it.label} onClick={() => step.open(it, noDate.filter((x) => step.of(x) >= 0))}>
                     {it.label}{leadWords(it.lead) ? <small>{leadWords(it.lead)}</small> : null}
                   </button>
                   <Route />

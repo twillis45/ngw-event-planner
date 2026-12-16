@@ -40,7 +40,8 @@ export async function arrowKeys(page, { titleOf, names, from }) {
   await page.keyboard.press('ArrowRight');
   await expect.poll(titleOf).toBe(names[from + 1]);
   // A surface may put the cursor in a field after a step (the shopping line does, for the next price): there the arrows are the cursor's.
-  await page.locator('[data-sib-heading]').first().click();
+  await page.waitForTimeout(500);                                   // the next price box takes focus a frame or two after the step
+  await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); });
   await page.keyboard.press('ArrowLeft');
   await expect.poll(titleOf).toBe(names[from]);
 }

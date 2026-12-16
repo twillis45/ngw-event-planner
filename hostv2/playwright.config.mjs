@@ -446,7 +446,7 @@ const SELF_PINNED = [
   '**/heroHeadlineFitsItsCard.spec.mjs',
   // Its own viewports, 360x740 to 1440x900, neu and default look (the headline fit after the independent score, owner 12/15/2026).
   '**/heroHeadlineScoreFixes.spec.mjs',
-  // Its own viewports, 1440x900 and 390x844 (next-through on the shopping line and on a calendar step, owner 12/15/2026).
+  // Its own viewports, 1440x900 and 390x844 (next-through: the shopping line at 1440, 820 and 390, a calendar step at 820 and 390, owner 12/15/2026).
   '**/nextThroughShopping.spec.mjs',
   '**/nextThroughCalendarStep.spec.mjs',
 ];

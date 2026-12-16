@@ -36,7 +36,8 @@ const boot = async (page, [w, h]) => {
   return { names, titleOf };
 };
 
-for (const vp of [[1440, 900], [390, 844]]) {
+// The Today list is the phone and iPad look; from the laptop width the Calendar is the month and its rail (rows there open a step alone, no list yet).
+for (const vp of [[820, 1180], [390, 844]]) {
   test(`${vp[0]}: Next and Previous walk the group in its order; ends stop; keys 44px and named`, async ({ page }) => {
     const { names, titleOf } = await boot(page, vp);
     await expect(prevKey(page)).toBeDisabled();
