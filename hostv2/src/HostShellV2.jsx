@@ -18306,7 +18306,8 @@ export default function HostShellV2() {
               // Food, drinks & supplies
               list: legacy('food'),
               estimate: () => { setEstOpen(true); legacy('food')(); },
-              choices: () => { setFoodSect(m => ({ ...m, choices: true })); legacy('food')(); },
+              // Lands ON the open calls: the sheet opens at its end otherwise, past the question.
+              choices: () => { setFoodSect(m => ({ ...m, choices: true })); legacy('food')(); [150, 450, 900, 1400].forEach((ms) => setTimeout(() => { try { const el = [...document.querySelectorAll('.sheet-body .sect-h')].find((h) => /^Your choices/.test(h.textContent || '')); if (el) el.scrollIntoView({ block: 'start' }); } catch { /* the sheet is still the right landing */ } }, ms)); },
               diet: over({ kind: 'food', focus: 'diet' }),
               bring: legacy('bringing'),
               bringDish: (id) => legacy('bringing', { focus: id })(),

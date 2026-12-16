@@ -6,7 +6,7 @@ import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs
 
 const boot = async (page, ev, theme = 'dark', q = '?elegant=1') => {
   await page.addInitScript(([e, th]) => {
-    localStorage.clear();
+    localStorage.clear(); sessionStorage.setItem('ngw-neu-calm-seen', '1');
     localStorage.setItem('ngw-theme', th);
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([{ id: 'pb1', startTime: '18:00', startTimeSource: 'host', venue: 'TBD', guestMode: 'count', vendors: [], guests: [], budget: [], timeline: [], foodChoices: {}, ...e }]));
     localStorage.setItem('ngw-hostv2-last-event', 'pb1');
@@ -58,5 +58,10 @@ for (const [w, h] of VIEWS) {
     await key.click();
     await settled(page);
     await expect(page.getByText('How is the food served?').first()).toBeVisible();
+    // landed ON the ask: the first style option is inside the screen, and the options are a tap target (44px on a phone)
+    const first = page.getByRole('button', { name: 'Drop-off or delivery' }).first();
+    await expect(first).toBeInViewport();
+    const box = await first.boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(w < 600 ? 44 : 30);
   });
 }
