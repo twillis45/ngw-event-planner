@@ -5,16 +5,9 @@
 // found by the compact build's data-option-group, else by its heading (the inline build).
 import { test } from '@playwright/test';
 import fs from 'node:fs';
-import { settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { settled, openSectionByName } from './fixtures.mjs';
+import { SEEDS } from './compactOptionsSeeds.mjs';
 
-const base = { type: 'Couples Trip', date: dateIn(90), endDate: dateIn(95), createdAt: new Date(Date.now() - 30 * 864e5).toISOString(),
-  venueCity: 'Cancún', venueState: '', venueCountry: 'MX', guestMode: 'count', guestEstimate: 2, guestCountSource: 'host', guests: [], vendors: [], budget: [], timeline: [] };
-export const SEEDS = {
-  cancun: { ...base, id: 'c-cancun', name: 'Cancun Couples Trip' },
-  filled: { ...base, id: 'c-filled', name: 'Anniversary in Lisbon', venueCity: 'Lisbon', venueCountry: 'PT',
-    travelers: [{ name: 'Sam Lee', birthday: '1988-04-02', passportExpiry: '2030-01-15', allergies: ['Nut allergy', 'Shellfish'], diets: ['Vegan'], access: '', emergency: 'Alex Lee, 410-555-0100' },
-      { name: 'Alex Lee', birthday: '1990-09-12', passportExpiry: '2031-06-01', allergies: [], diets: [], access: '', emergency: '' }] },
-};
 const VIEWS = [[1440, 900], [820, 1180], [390, 844]];
 
 export const measure = () => {

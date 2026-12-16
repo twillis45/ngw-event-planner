@@ -4,8 +4,8 @@
 // docs/audits/2026-12-16_COMPACT_OPTIONS.md): "Allergies: None" and one key, Add or Change, that opens the list in place. These
 // specs MEASURE it at 1440, 820 and 390, dark and light, on two seeds (the empty Cancun couple, and a couple with picks saved).
 import { test, expect } from '@playwright/test';
-import { settled, dateIn, openSectionByName } from './fixtures.mjs';
-import { SEEDS } from './compactOptionsMeasure.spec.mjs';
+import { settled, openSectionByName } from './fixtures.mjs';
+import { SEEDS } from './compactOptionsSeeds.mjs';
 
 const VIEWS = [[1440, 900], [820, 1180], [390, 844]];
 // The traveler card with nothing selected, measured on the inline build (docs/audits/2026-12-16_COMPACT_OPTIONS.md, table B).

@@ -3,14 +3,14 @@
    in); the one selected recipe (blue bar) lands everywhere at once when neu-one-selected does. Tokens only; no new hex. */
 [data-neu] .co{ display:flex; flex-direction:column; gap:10px; }
 [data-neu] .co-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:var(--neu-sz-tap, 46px); }
-[data-neu] .co-sum{ min-width:0; font-size:14px; color:var(--neu-c-ink); overflow-wrap:anywhere; }
+[data-neu] .co-sum{ min-width:0; font-size:var(--t-chip); color:var(--neu-c-ink); overflow-wrap:anywhere; }
 [data-neu] .co-l{ font-weight:600; color:var(--neu-c-ink2); }
 [data-neu] .co-l[data-warn]{ color:var(--neu-c-warn); }
 [data-neu] .co-v[data-none]{ color:var(--neu-c-muted); }
 [data-neu] .co-key{ flex:none; min-width:var(--neu-sz-tap, 46px); min-height:var(--neu-sz-tap, 46px); padding:0 16px; }
-[data-neu] .co-note{ margin:0 0 8px; font-size:12.5px; color:var(--neu-c-ink); }
+[data-neu] .co-note{ margin:0 0 8px; font-size:var(--t-note); color:var(--neu-c-ink); }
 [data-neu] .co-chips{ display:flex; flex-wrap:wrap; gap:8px; }
-[data-neu] .co-chip{ min-height:var(--neu-sz-tap, 46px); padding:0 14px; border:0; border-radius:16px; background:var(--neu-c-page); color:var(--neu-c-ink2); font:inherit; font-size:14px; box-shadow:var(--neu-raise-sm); cursor:pointer; }
+[data-neu] .co-chip{ min-height:var(--neu-sz-tap, 46px); padding:0 14px; border:0; border-radius:var(--neu-r-keypad); background:var(--neu-c-page); color:var(--neu-c-ink2); font:inherit; font-size:var(--t-chip); box-shadow:var(--neu-raise-sm); cursor:pointer; }
 [data-neu] .co-chip:active{ box-shadow:var(--neu-press); }
 [data-neu] .co-chip[data-on]{ box-shadow:var(--neu-carve); color:var(--neu-c-ink); font-weight:600; }
 [data-neu] .co-chip:focus-visible, [data-neu] .co-key:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:3px; }
