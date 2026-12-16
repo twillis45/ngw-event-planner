@@ -1,23 +1,8 @@
-/* ─── PAGE TRANSITIONS: ONE RECIPE (motion round 1, owner 12/15/2026 19:12) ─────────────────────────────────────────────────────
-   navTransition.js sets html[data-nav] to forward, back or swap around a layer change, in browsers that have the View Transitions API.
-   Forward is the layer's own entrance (sheetrise, the --ms-sheet token, from the row that was tapped): up. Back is the mirror, on the same
-   axis: the layer goes down and fades, --ms-base. Transform and opacity only. The page under a layer swaps instantly (no cross-fade of the
-   whole screen). Reduced motion: navTransition.js never starts one, and the rules below also stop any that exists. */
-html[data-nav] .sheet{ view-transition-name:ngw-layer; }
-html[data-nav] .gk-part{ view-transition-name:ngw-part; }
-html[data-nav] .sheet-scrim{ view-transition-name:ngw-scrim; }
-::view-transition-group(root){ animation-duration:0s; }
-::view-transition-old(root), ::view-transition-new(root){ animation:none; mix-blend-mode:normal; }
-::view-transition-new(ngw-layer), ::view-transition-new(ngw-part){ animation:none; }
-::view-transition-old(ngw-layer), ::view-transition-old(ngw-part){ animation:ngw-layer-out var(--ms-base) var(--ease-standard) both; }
-::view-transition-old(ngw-scrim){ animation:ngw-fade-out var(--ms-base) var(--ease-standard) both; }
-::view-transition-new(ngw-scrim){ animation:ngw-fade-in var(--ms-base) var(--ease-standard) both; }
-@keyframes ngw-layer-out{ to{ transform:translateY(var(--nav-travel)); opacity:0; } }
-@keyframes ngw-fade-out{ to{ opacity:0; } }
-@keyframes ngw-fade-in{ from{ opacity:0; } }
-@media (prefers-reduced-motion:reduce){
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*){ animation:none !important; }
-}
-/* A part page opening moves on ONE axis: the vertical rise. The kit's own page-to-page push (.gk .pushed .view, a horizontal slide) is for
-   moving between pages inside a part, so it is finished instantly during the arrival (data-arrival, 700 ms, set by PartsKitV2 when the part rises). The duration is zeroed, not the animation removed: taking `animation:none` away later would START the push the moment the window ended (measured at 759 ms). */
+/* ─── A PART OPENS ON ONE AXIS (motion round 1, owner 12/15/2026 19:12) ──────────────────────────────────────────────────────────
+   The kit's own page-to-page push (.gk .pushed .view, a horizontal slide) is for moving between pages INSIDE a part. On arrival it stacked a
+   second, horizontal move on the part's vertical rise (sheetrise), so it is finished instantly during the arrival (data-arrival, 700 ms, set by
+   PartsKitV2 when the part rises). The duration is zeroed, not the animation removed: taking `animation:none` away later would START the push the
+   moment the window ended (measured at 759 ms).
+   THE CLOSE TRANSITION IS OPEN, NOT SHIPPED: a View Transitions exit on close was built and passed its own gate, but motionContinuity
+   "a sheet rises from the row that opened it" stayed red with it (origin 25, tap 835.75, top 21), so it was taken out. See handoff. */
 .gk.gk-part[data-arrival] .pushed .view{ animation-duration:0s; }

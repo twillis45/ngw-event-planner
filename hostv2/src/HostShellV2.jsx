@@ -47,7 +47,6 @@ const areaLabelFor = (id, ev) => (id === 'lodging' && ev && isPairEvent(ev) ? ST
 // (lib/eventIdentity), real sample events, real budget + run-of-show data.
 // Nothing invented — where data is missing, the UI says so.
 import { reportFailure, recordPassFunnel } from '@app/lib/failureTelemetry';
-import { navigate, layerDir, settle } from './navTransition.js';
 import { createVoice, speechCtor, voiceProblem, UNSUPPORTED } from '@app/lib/voiceInput';
 import { Fragment, useMemo, useState, useEffect, useLayoutEffect, useRef, useCallback, useSyncExternalStore, cloneElement, createElement } from 'react';
 import { createPortal } from 'react-dom';
@@ -6683,21 +6682,9 @@ export default function HostShellV2() {
   const [guestDraft, setGuestDraft] = useState(null);
   // `?open=invite` under ?parts=new lands on the kit's "Your invite", its name
   // (audit F-24, 12/3/2026); "Design your invite" is one tap down from it.
-  const [sheet, setSheetRaw] = useState(() => (OPEN_ON_LOAD === 'invite-design' && partsNew && guestsKitOn ? { kind: 'guests-kit', page: 'invite' }
+  const [sheet, setSheet] = useState(() => (OPEN_ON_LOAD === 'invite-design' && partsNew && guestsKitOn ? { kind: 'guests-kit', page: 'invite' }
     : OPEN_ON_LOAD === 'trim' ? { kind: 'food', legacy: true }
     : OPEN_ON_LOAD ? { kind: OPEN_ON_LOAD } : null));   // deep-link landing: {kind, focus}
-  // ONE door for every layer change, so ONE transition recipe (src/navTransition.js): the layer that leaves is animated out, not cut.
-  const sheetNow = useRef(sheet); sheetNow.current = sheet;
-  // Only a layer LEAVING is a transition: arriving already has its entrance (sheetrise, from the tapped row, measured at mount), and an in-place
-  // change (a functional update, one sheet replacing another) must not replay anything. Measured: wrapping arrivals too delayed the update a frame
-  // and broke the origin measure (motionContinuity).
-  const setSheet = useCallback((next) => {
-    settle();   // a close still waiting for its frame lands before whatever this call is
-    // A close is `null`, or an updater that returns it (read against the layer on screen; updaters are pure).
-    let after = next; if (typeof next === 'function') { try { after = next(sheetNow.current); } catch { after = sheetNow.current; } }
-    if (sheetNow.current && layerDir(sheetNow.current, after) === 'back') navigate('back', () => setSheetRaw(next));
-    else setSheetRaw(next);
-  }, []);
   // BACK FROM A CANCELED CHECKOUT, A DOOR BACK TO THE PASS (audit P9, 12/14/2026).
   // `?pass_cancel=1&event_id=…` reopens the pass sheet on that event, once, and
   // only for one of the host's own events (an id that is not theirs opens

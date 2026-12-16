@@ -595,7 +595,6 @@ export function applyStudioMatte(override) {
   // THE ONE LIT KEY, from the tokens (neuTokens.json lit + motion.dur.litBreath; owner 12/9 7:59 PM "needs tokenized").
   const LIT = NEU_TOKENS.lit;
   set('--neu-lit-breath', NEU_TOKENS.motion.dur.litBreath + 'ms');
-  set('--nav-travel', NEU_TOKENS.motion.travel.rise + 'px');   // how far a leaving layer travels (src/neu-nav.css)
   set('--neu-led-size', LIT.led.size + 'px');
   set('--neu-led-glow-min', LIT.led.glowMin + 'px');
   set('--neu-led-glow-max', LIT.led.glowMax + 'px');
