@@ -437,7 +437,7 @@ import { signInCode } from '@app/lib/signInCode';
 import { buildVendorBriefPayload } from '@app/lib/vendorBrief';
 import { NeuParkingNote, NeuHelperPart } from './NeuDayDrafts.jsx';
 import { rainCallMoment } from '@app/lib/rainCall';
-import { buildVendorDetailsMessage, vendorGreetingName, detailsSmsHref, detailsMailtoHref, draftSmsHref, detailsLinkSentence, hostSignName } from '@app/lib/vendorDetailsMessage';
+import { buildVendorDetailsMessage, vendorGreetingName, detailsSmsHref, detailsMailtoHref, draftSmsHref, detailsLinkSentence } from '@app/lib/vendorDetailsMessage';
 import { polishMessage } from '@app/lib/polishMessage';
 import { summarizeWhoIsConfirmed, whoIsConfirmedLines, whoIsConfirmedGroups } from '@app/lib/whoIsConfirmed';
 import { mintVendorBriefLinkResult, mintStatusClass, isVendorBriefApiConfigured, fetchVendorConfirmations } from '@app/lib/api/vendorBrief';
@@ -18384,7 +18384,7 @@ export default function HostShellV2() {
                 let body = '';
                 try { body = buildVendorDetailsMessage({ vendor: v, event, profile }).body; } catch { return; }
                 setDetailsPolish((m) => ({ ...m, [id]: { ...(m[id] || {}), busy: true, note: null } }));
-                const keep = [vendorGreetingName(v), (() => { try { return hostSignName(event, profile); } catch { return ''; } })(), event.name];
+                const keep = [vendorGreetingName(v), (() => { try { return hostNameFor(event, profile); } catch { return ''; } })(), event.name];
                 const r = await polishMessage(body, { keep, audience: 'vendor', call: callAiFeature });
                 setDetailsPolish((m) => ({ ...m, [id]: r.ok ? { text: r.text } : { ...(m[id] || {}), busy: false, note: r.reason } }));
               },

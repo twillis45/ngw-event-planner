@@ -2,6 +2,14 @@
   {
     "date": "2026-12-16",
     "through": "next",
+    "headline": "Your email address is never your name",
+    "bullets": [
+      "If your name field holds an email address, guests and vendors no longer see it as “Hosted by,” in a vendor text, or on a vendor page button. They see the next name you gave, or none."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
     "headline": "A car service is no longer treated like a rental",
     "bullets": [
       "A ride service on your list now asks about passengers, pickup times and a driver contact, not a delivery window, a pickup window or a final inventory list.",
