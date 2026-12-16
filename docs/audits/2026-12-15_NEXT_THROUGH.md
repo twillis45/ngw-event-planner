@@ -96,8 +96,10 @@ In `src/guestsKit/GuestsPage.jsx`:
 - Found by the specs on the way, both fixed: (1) the hook's `stageProps` replaced the sheet body's `className` (`sheet-body` lost); the touch spec could not find `.sheet-body`. (2) The arrow keys went dead after a step on the shopping line, because the next price box takes focus and a text field keeps its arrows by design; the spec now blurs first, and the keys in the head step from there.
 - Not red-proofed: the edge-swipe and vertical-swipe guards in the browser (covered by unit tests of `swipeDirection`; the touch spec asserts "exactly one step" after all five swipes).
 
-## Composites (BOARD | BUILT before | BUILT after)
-Script committed at `hostv2/review-artifacts/next-through/capture.mjs` (before = `origin/neu-preview` dist, after = this branch). **Not run**: the slot runner kept refusing slot 0 (ports held by another agent's process) and the time-box ended. No canvas board draws previous / next; the reference is the canvas Rules (raised = tappable, one lit key, focus ring). Discoverability, collision with the lit key and the sheet grabber are therefore unlooked-at.
+## Composites (BOARD | BUILT before | BUILT after), opened and read
+`hostv2/review-artifacts/next-through/`: `shop-1440.png`, `shop-820.png`, `shop-390.png`, `cal-820.png`, `cal-390.png` (script `capture.mjs`; before = `origin/neu-preview` dist, after = this branch; dark look; the Calendar at 1440 has no Today list, so no calendar composite there). No canvas board draws previous / next; the reference is the canvas Rules (raised = tappable, one lit key, focus ring).
+- **Shopping line:** before and after look the same, on purpose (the keys and "2 of 13" were already there; the code behind them is now the shared recipe). Raised round keys, 44px (spec-asserted), left of Done, quiet; the grabber sits above the head, no collision.
+- **Calendar step (new):** the keys appear in the head between the name and Done, "2 of 4". Discoverable but quiet. They are raised, dark circles with a light chevron: a little heavier than the flat blue "Done" link beside them, and not lit; the sheet's actions (Mark done and the rest) stay the sheet's own. At 390 a long step name will have less room (the name shrinks first); not exercised with a long name.
 
 ## Not verified
 A real touch device, VoiceOver reading the live line, iOS back-swipe at the edge, the motion builder's `navTransition` (not on origin when built).

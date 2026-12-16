@@ -8,6 +8,7 @@ import { createServer } from 'node:net';
 import { writeFileSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { openSectionByName } from '../../e2e/fixtures.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const [BEFORE, AFTER] = process.argv.slice(2);
 
@@ -38,7 +39,7 @@ async function shoot(browser, base, which, [w, h]) {
   }, [plan, which === 'cal']);
   await page.goto(which === 'shop' ? '?elegant=1&parts=new&shell=new&neu=1' : '?elegant=1&neu=1');
   await page.waitForTimeout(1500);
-  const openSection = async (re) => { const b = page.getByRole('button', { name: re }).first(); await b.click(); await page.waitForTimeout(800); };
+  const openSection = (re) => openSectionByName(page, re, { settle: 700 });
   if (which === 'shop') {
     await openSection(/The spread|Food/);
     await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
@@ -48,14 +49,18 @@ async function shoot(browser, base, which, [w, h]) {
     await sheet.locator('button[aria-label^="Open "]').nth(1).click();
     await page.locator('[data-shop-item-sheet]').waitFor();
   } else {
-    await openSection(/^Calendar/);
+    await openSection('Calendar');
     await page.locator('[data-calendar] [data-today-group="week"] .cal-open').nth(1).click();
-    await page.locator('.cal-stepsheet').waitFor();
+    await page.locator('.cal-stepsheet-head').waitFor();
   }
   await page.waitForTimeout(700);
   const sel = which === 'shop' ? '[data-shop-item-sheet]' : '.cal-stepsheet .sheet, .cal-stepsheet';
   const head = which === 'shop' ? '[data-shop-item-sheet] .sheet-head' : '.cal-stepsheet-head';
-  const png = await page.screenshot({ clip: await (async () => { const b = await page.locator(sel).first().boundingBox(); const x = Math.max(0, b.x - 12); const y = Math.max(0, b.y - 12); return { x, y, width: Math.min(w - x, b.width + 24), height: Math.min(h - y, Math.min(b.height, 560) + 24) }; })() });
+  // The sheet's head (name, the keys, Done) and what sits under it: clip from the head, so the keys are in the picture.
+  await page.locator(head).first().scrollIntoViewIfNeeded();
+  const hb = await page.locator(head).first().boundingBox();
+  const hx = Math.max(0, hb.x - 16); const hy = Math.max(0, hb.y - 56);
+  const png = await page.screenshot({ clip: { x: hx, y: hy, width: Math.min(w - hx, hb.width + 32), height: Math.min(h - hy, 420) } });
   const keys = await page.locator(head + ' [data-sib-nav], ' + head + ' .ni-step').count();
   await ctx.close();
   return { png, keys };
@@ -67,7 +72,8 @@ const board = (which) => which === 'shop'
 const b = await serve(path.join(BEFORE)); const a = await serve(path.join(AFTER));
 const browser = await chromium.launch();
 try {
-  for (const which of ['shop', 'cal']) for (const vp of [[1440, 900], [390, 844]]) {
+  for (const which of ['shop', 'cal']) for (const vp of [[1440, 900], [820, 1180], [390, 844]]) {
+    if (which === 'cal' && vp[0] > 1000) continue; // the laptop Calendar is the month and its rail: no Today list to step through
     const before = await shoot(browser, b.base, which, vp); const after = await shoot(browser, a.base, which, vp);
     const img = (r) => `<img src="data:image/png;base64,${r.png.toString('base64')}" style="max-width:100%;border:1px solid #444">`;
     const html = `<body style="margin:0;background:#16181c;color:#d8dde3;font:14px/1.4 system-ui"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;padding:16px;width:${vp[0] > 800 ? 1800 : 1500}px">
