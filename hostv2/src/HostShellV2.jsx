@@ -465,7 +465,7 @@ import { venueHeadline, familyHeadline, helpHeadline, vendorsEmptyHeadline, seat
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
 import { guestItinerary, dayLabelFor } from '@app/lib/itinerary';
 import { noBoardNote, tripWord, tripKind } from '@app/lib/tripCopy';
-import { STAY_TYPES, stayTypeOf, stayPatch, mealPlansOffered } from '@app/lib/stayTypes';
+import { STAY_TYPES, stayTypeOf, stayPatch, mealPlansOffered, noKitchenWords } from '@app/lib/stayTypes';
 import { tripDays, celebrationNight, celebrationTitle, celebrationPlace, aroundMeals, mealsOutPayer, placeWithArticle, MEAL_PLANS, MEAL_MODES, MEAL_PAYERS, MEAL_LABEL, tripIsMultiDay, DINNER_GROUP, groupDinnerSteps } from '@app/lib/tripMeals';
 import { celebrationApplies, tripFoodMoney, aroundSummary, dinnerParts, RESTAURANT_DINNER } from '@app/lib/tripFood';
 import { spanIntel, shouldAskSpan } from '@app/lib/eventSpan';
@@ -18283,7 +18283,7 @@ export default function HostShellV2() {
             // expressions (no second formula): Food's all-in range (or "Eaten
             // out" with no kitchen), Money's room left or over.
             heroes={{
-              food: noKitchen ? { label: 'Food for the trip', figure: 'Eaten out' }
+              food: noKitchen ? { label: 'Food for the trip', figure: noKitchenWords(event).figure }
                 : (foodPlan && foodPlan.hasRealCount) ? (() => { try { const t = allInTotal(foodPlan, capacity); return { figure: moneyRange(t.low, t.high, fmt) }; } catch { return null; } })()
                 : null,
               money: (() => {
@@ -25794,8 +25794,8 @@ export default function HostShellV2() {
                      stays, because it is the one thing still true. */
                   <div style={{ padding: '2px 0 14px' }}>
                     <Eyebrow>Food for the trip</Eyebrow>
-                    <BigValue>Eaten out</BigValue>
-                    <GuideLine>Nothing to shop for, so there is no bought count to keep.</GuideLine>
+                    <BigValue>{noKitchenWords(event).figure}</BigValue>
+                    <GuideLine>{noKitchenWords(event).guide}</GuideLine>
                     {foodSpan ? <Grounding gap={ASK_RHYTHM.valueToWhy}>{foodSpan.text}</Grounding> : null}
                   </div>
                 ) : foodPlan.hasRealCount ? (() => {

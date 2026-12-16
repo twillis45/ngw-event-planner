@@ -40,3 +40,14 @@ describe('ask count: never more than three new asks at once', () => {
     for (const s of STAY_TYPES) expect(injectedDecisionsFor(trip({ stayType: s.id }), ALL_PLAYBOOKS.find((p) => p.type === 'Group Trip')).filter((d) => d.id.startsWith('stay_')).length, s.id).toBeLessThanOrEqual(MAX_AT_ONCE);
   });
 });
+
+import { noKitchenWords, stayTypeOf as _stayTypeOf } from '@app/lib/stayTypes';
+describe('a stay that serves the meals is not called "eaten out"', () => {
+  for (const s of STAY_TYPES) {
+    it(`${s.id}: the no-kitchen words match what the stay covers`, () => {
+      const w = noKitchenWords(trip({ stayType: s.id }));
+      if (s.meals === 'all') { expect(w.figure, s.id).toBe('Meals included'); expect(w.line).not.toMatch(/eaten out/i); expect(w.hideSourcing).toBe(true); }
+      else { expect(w.figure, s.id).toBe('Eaten out'); expect(w.hideSourcing).toBe(false); }
+    });
+  }
+});
