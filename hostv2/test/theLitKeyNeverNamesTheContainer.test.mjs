@@ -1,8 +1,8 @@
-// THE LIT KEY NAMES THE NEXT WORK, AS A RATCHET (owner 12/16/2026). A label literal that opens a place instead of naming the work ("Open the food plan",
-// "Continue", "Next", "Go", "View", "Start") written where a label, cta or key is built can reach a lit key. This pins today's count per file
-// (test/litKeyContainerBaseline.json) so the number only falls; a new one fails here naming the file. A literal is paid down by routing the key
-// through the part's own act (lib/partPath partPath / partPathFor litKeyFor), never by hand-writing a label per page.
-// Lower the baseline after a fix: LITKEY_WRITE=1 npx vitest run test/theLitKeyNeverNamesTheContainer.test.mjs (it refuses to raise a count).
+// THE LIT KEY NAMES THE NEXT WORK: ZERO OUTSIDE THE LIST (owner 12/16/2026: "one answer, one source; a ratchet that accepts 111 hand-written labels is not OK").
+// A label literal that opens a place instead of naming the work ("Open the food plan", "Continue", "Next", "Go", "View", "Start") fails here unless
+// test/litKeyExceptions.json names it (an exception with its reason) or its file (notKeys: read only by mini buttons, links, headings, aria-labels).
+// A key's words come from the part's own act (lib/partPath partPath, partPathFor litKeyFor), the cue's own label (phaseProgress cueActionLabel) or
+// the step's own words (workWords), never a literal per page. docs/audits/2026-12-16_LIT_KEY_ZERO.md holds the classification of every literal.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -43,22 +43,30 @@ export const census = () => {
   return { found, lines };
 };
 
-describe('a lit key never names the container: the count of container-verb labels only falls', () => {
+const X = JSON.parse(fs.readFileSync(path.join(HERE, 'litKeyExceptions.json'), 'utf8'));
+const read = (rel) => fs.readFileSync(path.join(REPO, rel), 'utf8');
+
+describe('a lit key never names the container: zero outside the exception list', () => {
   const now = census();
-  if (process.env.LITKEY_WRITE) {
-    const base = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, 'utf8')) : null;
-    const raised = base && Object.keys(base).length ? Object.entries(now.found).filter(([f, n]) => n > (base[f] || 0)) : [];
-    if (raised.length) throw new Error('refusing to raise: ' + raised.map(([f, n]) => f + ' ' + (base[f] || 0) + ' -> ' + n).join(', '));
-    fs.writeFileSync(BASELINE, JSON.stringify(Object.fromEntries(Object.entries(now.found).sort()), null, 1) + '\n');
-  }
-  const base = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
-  it('(premise) the census finds container labels to count', () => { expect(Object.values(base).reduce((a, b) => a + b, 0)).toBeGreaterThan(10); });
-  it('no file writes more container-verb labels than today, and no new file starts', () => {
-    const over = Object.entries(now.found).filter(([f, n]) => n > (base[f] || 0)).map(([f, n]) => f + ' ' + (base[f] || 0) + ' -> ' + n);
-    expect(over, 'route the key through partPath (the part\'s own act), not a hand-written label').toEqual([]);
+  it('(premise) the census still finds the container labels it classifies', () => { expect(now.lines.length).toBeGreaterThan(50); });
+  it('every container-verb label is a named exception or sits in a file classed not-a-key', () => {
+    const loose = now.lines.filter((l) => {
+      const m = /^(\S+?):(\d+) "(.*)"$/.exec(l);
+      return !(X.notKeys[m[1]] || X.exceptions.some((e) => e.file === m[1] && e.literal === m[3]));
+    });
+    expect(loose, 'a container label reaching a key: derive it from the part\'s act (partPath), the cue (cueActionLabel) or the step (workWords); or classify it with its reason in test/litKeyExceptions.json').toEqual([]);
   });
-  it('the baseline is not stale: it never lists more than the census finds', () => {
-    const stale = Object.entries(base).filter(([f, n]) => n > (now.found[f] || 0)).map(([f, n]) => f + ' ' + n + ' -> ' + (now.found[f] || 0));
-    expect(stale, 'lower the baseline: LITKEY_WRITE=1 npx vitest run test/theLitKeyNeverNamesTheContainer.test.mjs').toEqual([]);
+  it('every exception and every not-key file still exists in the census (nothing stale)', () => {
+    const lit = new Set(now.lines.map((l) => /^(\S+?):\d+ "(.*)"$/.exec(l).slice(1, 3).join('|')));
+    const files = new Set(now.lines.map((l) => l.split(':')[0]));
+    expect(X.exceptions.filter((e) => !lit.has(e.file + '|' + e.literal)).map((e) => e.file + ' ' + e.literal)).toEqual([]);
+    expect(Object.keys(X.notKeys).filter((f) => !files.has(f))).toEqual([]);
+  });
+  it('each exception names its reason', () => { for (const e of X.exceptions) expect(e.reason.length, e.file).toBeGreaterThan(30); });
+  it('the lit sinks read the one function: no literal can reach them', () => {
+    expect(read('hostv2/src/HostShellV2.jsx')).toMatch(/heroWorkKey\(a, ctaLabelFor\(a\.cta, a\.route, event\)\)/);     // the hero's key
+    expect(read('hostv2/src/HostShellV2.jsx')).toMatch(/litLabel=\{litKeyFor\(pp\)\}/);                                    // Your plan's plate key
+    expect(read('src/lib/partPath.js')).toMatch(/const own = engine && \(!engine\.label \|\| isContainerLabel\(engine\.label\)\)/); // a part page's key
+    expect(read('src/lib/phaseProgress.js')).toMatch(/export const cueActionLabel = \(cue\) => workWords\(/);                   // a cue's key
   });
 });

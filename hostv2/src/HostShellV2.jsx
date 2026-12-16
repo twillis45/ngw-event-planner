@@ -179,7 +179,7 @@ import NeuRoundTwo, { NeuRoundTwoNote } from './NeuRoundTwo.jsx'; // round 2: th
 import { roundTwoFacts, comesWithYou, roundTwoLine, roundTwoTitle, roundTwoOf, roundTwoWelcomeOpen, roundTwoNoteOpen } from '@app/lib/roundTwo';
 import { partPathFor, litKeyFor, pathStatus, statusTally, pageAsks, SECTION_PARTS, SECTION_PAGE, sectionOfPart, sectionRowStatus, outdoorsForDoors } from './partPathFor.js';
 import { engineStepFor, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
-import { isContainerLabel } from '@app/lib/partPath';
+import { isContainerLabel, workWords } from '@app/lib/partPath';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement } from '@app/lib/eventIdentity';
 import { getToday, daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor, taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate } from '@app/lib/dates';
@@ -7007,13 +7007,15 @@ export default function HostShellV2() {
   // takes the words of the part page's one lit key for the step it lands on (engineStepFor -> partPathFor -> litKeyFor): the same field the
   // page's row lists, so the hero and the page say one thing. Null when the action is not a part's step, or its words already name work.
   const heroWorkKey = (a, words) => {
-    if (!a || !isContainerLabel(words)) return null;
+    if (!a || !(isContainerLabel(words) || a.source === 'phaseProgress')) return null;
     for (const part of ['food', 'venue', 'vendors', 'calls', 'date', 'space', 'seating', 'money']) {
       let step = null;
       try { step = engineStepFor(part, a, event, foodPlan); } catch { step = null; }
-      if (step) return litKeyFor(shellPagePath(part));
+      const k = step ? litKeyFor(shellPagePath(part)) : null;
+      if (k) return k;
     }
-    return null;
+    // Not a part's step: the action's own sentence is the work (lib/partPath workWords), never the place it opens.
+    return isContainerLabel(words) ? workWords(a.title) : null;
   };
   const pageStatus = (page, needsYou) => { const r = shellPagePath(page); return r ? pathStatus(r.path, needsYou, r.asking) : null; };
   // THE SIDEBAR FOLLOWS THE PLAN PART (owner, 12/5/2026): a row that is a

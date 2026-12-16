@@ -22,6 +22,7 @@
 
 import { playbookFoodPlan, playbookCapacity, guestCountResolved, effectiveRos, openFoodChoices, menuChoicesTally, getPlaybook, isPairEvent } from './playbooks';
 import { stayWords } from './stayWords';
+import { workWords } from './partPath';
 import { rainPlanStatus } from './weather';
 import { placeIsOutdoors, OUTDOOR_TYPE } from './placeIntelligence';
 import { spanNights, daysUntil, spanEnd, getToday, localISO } from './dates';
@@ -609,46 +610,16 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
   };
 }
 
-// ── THE CUE'S ACTION LABEL (host ruling 2026-07-28: no "Do this" CTAs) ───────
-// Every cue used to carry `actionLabel: 'Go'`, and the two CommandCenter tiers
-// that render a cue as the hero hard-coded "Take me to it" over the top of it —
-// a label that describes the HOST moving, not the work. The cue id set is small
-// and closed, so each one can name its own destination as an act.
-//
-// Deliberately NOT the cueLabel: the cue label is already the hero TITLE, and a
-// button that repeats the headline verbatim is the same overlap the hero/voice
-// audit removed. Title says what's open; the button says where the work is.
-const CUE_ACTIONS = {
-  datetime: 'Open the date',
-  location: 'Open the place',
-  venueaddress: 'Open the venue field',
-  headcount: 'Open guests',
-  food: 'Open the food plan',
-  shopping: 'Open the list',
-  vendors: 'Open vendors',
-  rain: 'Open the backup plan',
-  budget: 'Open your money',
-  payments: 'Open vendors',
-  thankyous: 'Open guests',
-  rentals: 'Open the rentals',
-  'ros-next': 'Open the day plan',
-  // THREE AXES HAD NO ENTRY and fell through to the generic 'Open the plan'
-  // (found on a live drive, 2026-08-03: the hero read "Add the location." above
-  // a button that said "Open the plan" — a CTA that names no act, which is
-  // exactly what ctaNamesTheAct exists to forbid). The fallback made the hole
-  // silent: a new axis inherits a plausible-looking label and nobody notices.
-  // The gate below now fails when an axis has no label of its own.
-  lodging: 'Open where everyone stays',
-  crabs: 'Open the crab order',
-  moment: 'Open what matters most',
-};
-
-// Every axis phaseProgress can raise MUST name its own act. Exported so the
-// gate can assert coverage rather than trusting the fallback.
-export const CUE_ACTION_IDS = Object.keys(CUE_ACTIONS);
-export const CUE_ACTION_LABELS = { ...CUE_ACTIONS };
-export const cueActionLabel = (cue) =>
-  (cue && CUE_ACTIONS[cue.id]) || (cue && CUE_ACTIONS[cue.source]) || 'Open the plan';
+// ── THE CUE'S KEY NAMES ITS WORK (owner 12/16/2026; was: host ruling 2026-07-28, no "Do this" CTAs) ───────
+// Every cue carried a hand-written destination ("Open the food plan", "Open the list"): a label that names the place the host
+// is going, not the work. The cue's own label IS the work ("Add the location.", "Return the rentals", "Send thank-yous · 3 left"),
+// written once beside its count by the axis that raises it, so the key reads that one source (lib/partPath workWords) and no
+// per-axis button literal exists to drift. The hero swaps in the part page's own act when the cue lands on a part step
+// (HostShellV2 heroWorkKey), so the hero and the page say one thing.
+// Every axis phaseProgress can raise is listed so the coverage gate (cueActionCoverage) can assert each has a cue label.
+export const CUE_ACTION_IDS = ['datetime', 'location', 'venueaddress', 'headcount', 'food', 'shopping', 'vendors', 'rain', 'budget', 'payments',
+  'thankyous', 'rentals', 'ros-next', 'lodging', 'crabs', 'moment'];
+export const cueActionLabel = (cue) => workWords(cue && (cue.label || cue.cueLabel)) || null;
 
 // One cue: nearest meaningful finishable step, spec priority order.
 function pickCue(items) {
@@ -658,7 +629,7 @@ function pickCue(items) {
   const best = open.sort((a, b) => (a.priority || 9) - (b.priority || 9))[0];
   return {
     id: best.id, label: best.cueLabel, route: best.route, source: best.id,
-    actionLabel: CUE_ACTIONS[best.id] || 'Open the plan',
+    actionLabel: workWords(best.cueLabel),
     // `records` names the decision rows this cue summarises. It was being
     // DROPPED here: axes declare it (food since wave 6, lodging since the
     // 2026-08-06 ruling) and this narrowing returned an object without it, so

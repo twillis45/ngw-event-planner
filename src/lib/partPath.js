@@ -37,6 +37,16 @@ const CONTAINER_LABEL = /^(?:open|continue|next|go(?!\s+with\b)|view|start)(?=\s
 /** True for a key label that names the place it opens instead of the work. */
 export const isContainerLabel = (label) => CONTAINER_LABEL.test(String(label || '').trim());
 
+/**
+ * THE WORDS OF THE WORK, from a step's or cue's own sentence ("Add the location.", "Send the invite — then pick a card"): the first clause,
+ * no closing period. One reader for every key that has no part act to borrow (a cue, an urgent step), so no screen hand-writes a label.
+ * Null for an empty sentence or one that only names a place (then the caller keeps the part's own act).
+ */
+export const workWords = (text) => {
+  const t = String(text || '').split(/\s+[—–]\s+|:\s+/)[0].replace(/[\s.!?]+$/, '').trim();
+  return t && !isContainerLabel(t) ? t : null;
+};
+
 /** The questions still to ask, in the part's order. */
 export function partQuestions(part, ev) {
   const out = [];

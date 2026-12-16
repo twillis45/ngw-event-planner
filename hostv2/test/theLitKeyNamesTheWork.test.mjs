@@ -42,3 +42,9 @@ describe('the one lit key is the part\'s own act for the engine\'s step', () => 
     expect(p.action).toBeNull();
   });
 });
+
+import { workWords } from '../../src/lib/partPath.js';
+describe('the words of the work come from the step\'s own sentence', () => {
+  it.each([['Add the location.', 'Add the location'], ['Send the invite — then pick a card', 'Send the invite'], ['Send thank-yous · 3 left', 'Send thank-yous · 3 left'],
+    ['Open the food plan', null], ['', null], [null, null]])('%s', (t, w) => expect(workWords(t)).toBe(w));
+});

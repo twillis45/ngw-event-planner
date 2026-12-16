@@ -26,7 +26,7 @@ Branch `neu-key-names-work`. Owner ask 12/16/2026: on a Team Retreat with a cate
 | 14 | `LodgingCockpit.jsx` keys | "Open the listing", "Open the web page" are links out, not the lit key | n/a |
 | 15 | `eventContextNudges.js` (17), `budgetRecovery.js` (14), `planHeroCopy.js` (6), `dayBefore.js` (3) | `actionLabel` / `cta` literals on nudge and recap rows | Yes; mini keys on rows, not the one lit key |
 
-Ratchet census (`hostv2/test/theLitKeyNeverNamesTheContainer.test.mjs`, container-verb literals in label/cta/key position under `src/lib` and `hostv2/src`, authored data dirs excluded): 130 literals in 26 files before the fix.
+Ratchet census (`hostv2/test/theLitKeyNeverNamesTheContainer.test.mjs`, container-verb literals in label/cta/key position under `src/lib` and `hostv2/src`, authored data dirs excluded): 110 literals in 27 files before the fix (the first count, 130, used a looser pattern).
 
 ## Phase 1b: dynamic census (browser, 390 and 1440)
 
