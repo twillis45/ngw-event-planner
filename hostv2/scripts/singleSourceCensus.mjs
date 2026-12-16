@@ -23,6 +23,7 @@ export const HOMES = {
   hexInJs: 'hostv2/src/theme.js and neuTokens.json',
   pxFontSizeCss: 'the --t-* type tokens',
   motionLiterals: 'the --ms-* duration and --ease-* easing tokens (src/design/tokens.js via theme.js; neuTokens.json motion): a literal 220ms or cubic-bezier( in a transition or animation is a second answer to "how long"',
+  dotColorDeclarations: 'hostv2/src/neu-dot.css: --neu-dot-<state> / --neu-dot-bead / --neu-dot-<state>-shadow (neuTokens.dot via theme.js). CENSUS SCOPE EXTENDED 12/15/2026 19:37 (owner: "some amber dots don\'t match across app"): a status dot is painted there and nowhere else',
 };
 
 const walk = (dir, exts, skip = []) => {
@@ -57,6 +58,21 @@ export const motionLiteralsIn = (s) => {
   }
   return n;
 };
+// A status dot painted outside the recipe: a rule that fills a round or glowing thing with a status color token (needs/done/now, or the older ok/warn/accent aliases).
+const DOT_COLOR = /var\(--(neu-status-(needs|done|now)|neu-done|neu-c-led-(warn|ok)|neu-c-warn-light|neu-c-ok|warn|ok)\b/;
+const normSel = (x) => x.replace(/\s+/g, ' ').trim().replace(/^(\[data-neu\])+\s*/, '');
+const RECIPE = fs.readFileSync(path.join(HERE, '..', 'src', 'neu-dot.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ' ');
+const RECIPE_SELS = new Set([...RECIPE.matchAll(/([^{}]+)\{/g)].flatMap((m) => m[1].split(/,(?![^(]*\))/).map(normSel)));
+const dotDecls = (s) => {
+  let n = 0;
+  for (const m of s.replace(/\/\*[\s\S]*?\*\//g, ' ').matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const body = m[2]; const bg = body.match(/(?:^|;)\s*background(?:-color)?\s*:\s*([^;]+)/);
+    if (!bg || !DOT_COLOR.test(bg[1]) || /gradient|url\(/.test(bg[1]) || /pulse-line|conflictbar|\bbar\b|meter/.test(m[1])) continue;
+    if (m[1].split(/,(?![^(]*\))/).every((x) => RECIPE_SELS.has(normSel(x)))) continue;   // the recipe repaints it (neu-dot.css, !important): the old declaration is a dead fallback, not a second source
+    if (/border-radius\s*:\s*(50%|var\(--neu-r-pill)/.test(body) || /box-shadow\s*:[^;]*0 0 \d/.test(body)) n++;
+  }
+  return n;
+};
 const count = (s, re) => (s.match(re) || []).length;
 
 export function sectionLabels() {
@@ -83,8 +99,10 @@ export function census() {
     hexInJs: tally(HOSTV2_JS.filter((f) => rel(f) !== 'hostv2/src/theme.js'), (s) => count(s, /['"`]#[0-9a-fA-F]{3,8}['"`]/g)),
     motionLiterals: tally([...CSS, ...HOSTV2_JS.filter((f) => f.endsWith('.jsx'))], (s) => motionLiteralsIn(s), { comments: true }),
     pxFontSizeCss: tally(CSS, (s) => count(s, /font-size:\s*[0-9.]+px/g), { comments: false }),
+    dotColorDeclarations: tally(CSS.filter((f) => !/neu-dot\.css$/.test(f)), dotDecls, { comments: false }),
   };
 }
+export { dotDecls };
 export const total = (m) => Object.values(m || {}).reduce((a, b) => a + b, 0);
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
