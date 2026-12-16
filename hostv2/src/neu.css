@@ -1138,3 +1138,10 @@
 [data-neu] .neu-bd-how{ font-size:14px; color:var(--neu-c-ink2); }
 [data-neu] .neu-bd-how summary{ min-height:var(--neu-sz-tap, 46px); display:flex; align-items:center; cursor:pointer; color:var(--neu-c-ink); }
 [data-neu] .neu-bd-cancel{ width:100%; min-height:var(--neu-sz-tap, 46px); }
+
+/* ─── THE SURFACE FILLS THE VIEWPORT (owner 12/15/2026: "check canvas on super wide screens. extra large are missing some background
+   canvas on edges") ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   The stage is capped at --neu-sz-stageMax (1680) and centered, and the body behind it took --field (carbon deep) at 1024 and up, so
+   above 1680 two bands of a different dark framed the plan (120px a side at 1920, 880px at 3440). --neu-c-page is set on the root by
+   theme.js, so the page and the body can read the stage's own surface: html and body paint it, the stage keeps its measure. */
+html:has([data-neu]), html:has([data-neu]) body{ background-color:var(--neu-c-page); }

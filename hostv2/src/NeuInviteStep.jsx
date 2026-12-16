@@ -7,18 +7,9 @@
 import { NeuCardPicture, NeuCardFull } from './NeuInviteDesign.jsx';
 import { useState } from 'react';
 import HoldToSend from './HoldToSend.jsx';
-import { inviteRecipients } from '@app/lib/inviteBatch';
-import { guestToldMap } from '@app/lib/guestTold';
+import { routeLine } from '@app/lib/inviteBatch';
 
-/** GI4: how the invite goes out, said once: "To 9 guests · 6 by email, 2 by text, 1 to reach" (empty when nobody is left to invite). */
-export function routeLine(ev) {
-  const r = inviteRecipients(ev && ev.guests, guestToldMap(ev));
-  const reach = r.unreachable.length + r.noContact.length;
-  const n = r.email.length + r.text.length + reach;
-  if (!n) return '';
-  const bits = [r.email.length && r.email.length + ' by email', r.text.length && r.text.length + ' by text', reach && reach + ' to reach'].filter(Boolean);
-  return 'To ' + n + (n === 1 ? ' guest' : ' guests') + ' · ' + bits.join(', ');
-}
+export { routeLine };
 
 /** Who is on the list: everyone who has not said no (the same people the Guests page counts as invited). */
 export function listCount(ev) {
