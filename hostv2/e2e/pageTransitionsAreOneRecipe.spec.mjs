@@ -7,7 +7,8 @@
 //   4. a plan tile shows a pressed state in the frame it is pressed: its shadow changes on :active (before: identical)
 //   5. reduced motion: no view-transition animation and no finite animation at all on open, close or tab change
 //   6. input is never blocked: a tap during the transition lands (the second door opens)
-import { test, expect } from './fixtures.mjs';
+import { test as plain } from '@playwright/test';
+import { test, expect, settled, dateIn } from './fixtures.mjs';
 import { boot, installRecorder, record, sectionDoor, toPlanTab, press, VPS } from './motionHarness.mjs';
 
 const PART = 'Your checklist';
@@ -91,3 +92,40 @@ test.fixme('p390 dark: closing a part leaves on one axis, 280 ms or less', async
   expect(out.length, 'closing a part has no view-transition animation (a hard cut)').toBeGreaterThan(0);
   for (const a of out) { expect(a.duration).toBeLessThanOrEqual(280); expect(a.props.filter((p) => /^(width|height|left|top|margin|letterSpacing)/.test(p))).toEqual([]); }
 });
+
+// ─── REDUCED MOTION IS STATIC (owner ruling 12/16/2026 03:57: "follow the canvas on reduced motion", canvas = animation:none) ───────
+// Under prefers-reduced-motion: reduce the lit key's two layers (glow ::after, LED ::before) have no animation (computed animationName none, not infinite).
+// With motion allowed they still pulse on the 2400 ms beat (litKeyPulses.spec.mjs measures the swing; this checks the declared name, duration, count).
+
+const g = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email: 'g' + n + '@example.com' });
+const TRIP = { id: 'c-rm', name: 'Cancun Couples Trip', type: 'Couples Trip', date: dateIn(40), endDate: dateIn(45),
+  createdAt: new Date(Date.now() - 30 * 864e5).toISOString(), venueCity: 'Cancún', venueState: '', venueCountry: 'MX',
+  isDestination: true, passRequired: true, passReasons: ['destination'], guestMode: 'list', guestEstimate: 6, guestCountSource: 'host', guests: Array.from({ length: 6 }, (_, i) => g(i, i < 3 ? 'Yes' : 'Pending')), vendors: [],
+  budget: [{ id: 'food', category: 'Food', budgeted: 600, actual: 150 }], timeline: [] };
+const KEYS = '.hero.elegant .card.hero-card .cta, .shell-cta .cta:first-of-type, .gk.gk-v2 .primary, .cta.big, .neu-handoff-go, .neu-live-done';
+const SAFE = /buy|pay|purchase|charge|send|delete|remove|\$\d|sign|subscribe|checkout|close/i;
+
+const read = (page) => page.evaluate(([sel, safe]) => { const S = new RegExp(safe, 'i');
+  for (const e of document.querySelectorAll(sel)) { if (!e.getClientRects().length || e.disabled || e.classList.contains('soft') || S.test(e.textContent || '')) continue;
+    const r = (ps) => { const c = getComputedStyle(e, ps); return { name: c.animationName, dur: c.animationDuration, count: c.animationIterationCount }; };
+    return { key: (e.textContent || '').trim().slice(0, 30), after: r('::after'), before: r('::before') }; }
+  return null; }, [KEYS, SAFE.source]);
+
+for (const reduced of [true, false]) for (const theme of ['dark', 'light']) {
+  plain(`the lit key ${reduced ? 'is still (animation none)' : 'pulses on the 2400 ms beat'} with motion ${reduced ? 'reduced' : 'allowed'}: ${theme}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.route('https://e2e-mock.invalid/**', (r) => r.fulfill({ status: 200, json: { ok: true } }));
+    await page.addInitScript((ev) => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
+      localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([ev])); localStorage.setItem('ngw-hostv2-last-event', ev.id);
+      localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); }, TRIP);
+    await page.goto('./?neu=1&noanalytics=1&theme=' + theme); await settled(page);
+    if (await page.locator('[data-neu-calm]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
+    const s = await read(page);
+    expect(s, 'a lit key is on screen').not.toBeNull();
+    for (const layer of [s.after, s.before]) {
+      if (reduced) { expect(layer.name, s.key).toBe('none'); expect(layer.count, 'not infinite').not.toBe('infinite'); }
+      else { expect(layer.name, s.key).not.toBe('none'); expect(layer.dur).toBe('2.4s'); expect(layer.count).toBe('infinite'); }
+    }
+  });
+}
