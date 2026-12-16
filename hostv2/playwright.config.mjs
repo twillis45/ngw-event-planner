@@ -28,6 +28,10 @@ const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
 const SELF_PINNED = [
   // Its own viewports, 390x844 and 1440x900 (a venue outside the US found by name, and a venue's website read and confirmed; the geocoder and the read endpoint are mocked; owner 12/15/2026).
   '**/aVenueFoundByNameOrSite.spec.mjs',
+  // Its own viewports, 1440x900, 820x1180 and 390x844, dark and light (the small slice rule: a line that is 0.2% of the plan is still drawn, listed and named; owner 12/15/2026).
+  '**/smallSlices.spec.mjs',
+  // Its own viewports, 1440x900 and 390x844 (the small slice rule's side-by-side; skipped unless SS_TAG is set).
+  '**/smallSlicesComposite.spec.mjs',
   // Its own viewports, 320x568, 390x844, 820x1180, 1180x820 and 1440x900, depth dark and light and the default look (the Space, seats & helpers sheet rebuilt: one hero, one row per place item, seating as a result, helpers as people, a measured hierarchy; owner 12/15/2026).
   '**/spaceSheetIsRebuilt.spec.mjs',
   // Its own viewports, 390x844, 820x1180, 1180x820, 1440x900, 1920x1080 and 2560x1440, depth dark, depth light and the default look (the first-run splash fits wide screens and desktops: centered, to the measure, token type, one hero, a way on; owner 12/15/2026).

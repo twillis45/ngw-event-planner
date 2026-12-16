@@ -10,6 +10,7 @@
 // sheet's rows) is the part's own and is passed in; the page owns the layout.
 import { useEffect, useRef, useState } from 'react';
 import Sheet from './Sheet.jsx';
+import { haptic } from '../lib/feedback';
 
 // Which parts' paths are open, for this visit: a card opened from the list
 // and closed again comes back to the list as it was left.
@@ -137,7 +138,7 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
   const nowStates = Object.fromEntries(((path && path.steps) || []).map((st) => [st.k, st.state]));
   const justDone = seen.current ? Object.keys(nowStates).filter((k) => nowStates[k] === 'done' && seen.current[k] && seen.current[k] !== 'done') : [];
   useEffect(() => {
-    if (justDone.length) { try { if (navigator.vibrate) navigator.vibrate([8, 40, 8]); } catch { /* no haptics here */ } }
+    if (justDone.length) { haptic('tick'); }
     seen.current = nowStates;
   });   // eslint-disable-line react-hooks/exhaustive-deps
   const stepRow = (st) => {
