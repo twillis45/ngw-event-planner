@@ -19,7 +19,7 @@ import { dateOptionsOf, rangeLabel } from '@app/lib/datePoll';
 import { guestSafeText } from '@app/lib/guestFacing';
 import { GUEST_DATA_NOTICE } from '@app/lib/guestDataNotice';
 import { track as trackInvite, EVENTS as INVITE_EVENTS } from '@app/lib/analytics';
-import { isRsvpApiConfigured, checkRsvpCapability, submitRsvp, rsvpIdempotencyKey, existingRsvpKey, fetchMyRsvp, withdrawRsvp, flushRsvpOutbox, fetchPublicInvite, INVITE_FETCH_FAILED } from '@app/lib/api/rsvp';
+import { isRsvpApiConfigured, checkRsvpCapability, submitRsvp, rsvpIdempotencyKey, existingRsvpKey, fetchMyRsvp, withdrawRsvp, flushRsvpOutbox, fetchPublicInvite, INVITE_FETCH_FAILED, isRefusedReply, refusedReplyLine } from '@app/lib/api/rsvp';
 import { rsvpDeadlineFor, daysUntil, daysUntilEnd, spanEnd } from '@app/lib/dates';
 import { eventTimeLine } from '@app/lib/eventWhen';
 import { inviteCalendar } from './inviteCalendar.js';
@@ -757,7 +757,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
       savedLocally = true;
     } catch { /* storage blocked — the server path below may still deliver */ }
 
-    let delivered = false;
+    let delivered = false, refused = '';
     if (isRsvpApiConfigured()) {
       setSending(true);
       try {
@@ -788,8 +788,21 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
           if (rest.length) localStorage.setItem(key, JSON.stringify(rest));
           else localStorage.removeItem(key);
         } catch { /* delivered anyway */ }
-      } catch { delivered = false; }
+      } catch (e) {
+        delivered = false;
+        // A refusal is said, not held (invite audit I2): the server answered and the answer was no, so there is nothing to retry.
+        if (isRefusedReply(e)) refused = refusedReplyLine(e);
+      }
       setSending(false);
+    }
+    if (refused) {
+      try {
+        const q = JSON.parse(localStorage.getItem(key) || '[]');
+        const rest = (Array.isArray(q) ? q : []).filter(x => x.idempotencyKey !== idk);
+        if (rest.length) localStorage.setItem(key, JSON.stringify(rest)); else localStorage.removeItem(key);
+      } catch { /* nothing held either way */ }
+      setErr(refused);
+      return;
     }
     if (!delivered && !savedLocally) {
       setErr('Your reply was not sent or saved. Try again, or contact your host directly.');
