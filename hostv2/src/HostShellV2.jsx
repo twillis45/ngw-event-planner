@@ -6843,7 +6843,10 @@ export default function HostShellV2() {
   // The header's weather slot (owner ruling 11/23/2026): on a tall iPad the
   // weather pill rides the date line instead of floating over the board.
   const [ttWxSlot, setTtWxSlot] = useState(null);
-  const placeWx = (el) => (ttHead ? (ttWxSlot ? createPortal(el, ttWxSlot) : null) : el);
+  // Beside the sidebar the weather is a band IN the plan column, above the board (owner 12/16/2026: the fixed pill
+  // sat over the plan's own text); on the tall header it rides the date line. One slot each, never over the content.
+  const [deskWxSlot, setDeskWxSlot] = useState(null);
+  const placeWx = (el) => { const slot = ttHead ? ttWxSlot : deskWxSlot; return slot ? createPortal(el, slot) : null; };
   // THE RIBBON (owner, 11/22/2026): the plan-parts ledger the chips and the
   // .eprog strips read, plus which open part the hero question is about.
   const tallRibbon = ttHead ? planRibbon(phaseCues, askMode ? queue[0] : null) : null;
@@ -13958,7 +13961,7 @@ export default function HostShellV2() {
       {/* has-nextbar: the .next-bar is absolutely positioned over the scroll area,
           so the container reserves room for it exactly while it shows — same
           condition as its render below. See the note at .next-bar in styles.css. */}
-      <div className={'app' + (stage === 'day' ? ' dark-stage' : '') + (elegantMode ? ' app-elegant' : '') + ((wxImpact || travelWx) && stage === 'plan' ? ' has-wxpill' : '') + (stage === 'plan' && !heroInView && !ttHead && !shellOn ? ' has-nextbar' : '') + (shellTabs ? ' has-phone-search' : '')} id="app" ref={appRef} inert={splash !== 'gone'}
+      <div className={'app' + (stage === 'day' ? ' dark-stage' : '') + (elegantMode ? ' app-elegant' : '') + ((wxImpact || travelWx) && stage === 'plan' && ttHead ? ' has-wxpill' : '') + (stage === 'plan' && !heroInView && !ttHead && !shellOn ? ' has-nextbar' : '') + (shellTabs ? ' has-phone-search' : '')} id="app" ref={appRef} inert={splash !== 'gone'}
         data-bp={bp} data-wide={isWideScreen ? '1' : '0'} data-rail={railUp ? '1' : '0'} data-tall={tallTablet ? '1' : '0'} data-pill={phonePill ? '1' : '0'}>
         {/* dash-hold: same mechanism as .welcome.splash-hold — any one-shot
             entrance animation in here (sweepcard's cardin, etc.) pauses at
@@ -14220,6 +14223,7 @@ export default function HostShellV2() {
           )}
 
           {/* ══════════ PLAN ══════════ */}
+          {stage === 'plan' && !ttHead && <div className="wx-band" ref={setDeskWxSlot} />}
           {stage === 'plan' && (
             /* `.board` scopes the one-lit-button rule (styles.css, ".board >
                :not(.hero) .cta"): outside the hero, the board's buttons are soft. */
@@ -31940,22 +31944,32 @@ export default function HostShellV2() {
       )}
 
       {wxImpact && stage === 'plan' && placeWx(
-        <div className={'wxpill' + (wxOpen ? ' open' : '') + (!heroInView ? ((elegantMode || dockHidden) ? ' wxpill-mid' : ' wxpill-raised') : '')}>
+        <div className={'wxpill' + (wxOpen ? ' open' : '') + (!heroInView ? ((elegantMode || dockHidden) ? ' wxpill-mid' : ' wxpill-raised') : '') + (!ttHead ? (rainPlanStatus(event).hasPlan ? ' wx-ready' : ' wx-needs') : '')}>
           <button className="wxpill-head" onClick={() => { setWxOpen(o => !o); feedback('tick'); }} aria-expanded={wxOpen}>
+            {/* The status light, from the one source (STATUS.needs; neu-dot.css draws every light): amber while the rain plan is
+                missing, gone once it is set. Beside the sidebar only: the tall header's date line stays a plain line. */}
+            {!ttHead && !rainPlanStatus(event).hasPlan && <i className="neu-light is-needs" aria-hidden="true" />}
             {/* The day's own sky (weatherGlyphs, 11/18/2026), drawn in the rail's
                 stroke family — it was one rain cloud for every alert, heat
                 included. aria-hidden; the wx-line text carries the meaning. */}
-            <span className="wx-glyph" aria-hidden="true">{weatherGlyph(skyKind(wx), { mono: true })}</span>
-            <span className="wx-line">
+            <span className="wx-glyph" aria-hidden="true">{weatherGlyph(skyKind(wx), { mono: true, size: ttHead ? 16 : 24 })}</span>
+            <span className="wx-line" aria-live="polite">
               {/* The sample marker rides the COLLAPSED line — the only line most
                   hosts read. A forecast claim may never outrun its source. */}
               {wxOpen ? (liveWxSpan ? 'Weather across your days' : 'Weather on your day') : (wx._sample ? 'Sample forecast · ' : '') + rainAwareSummary(wxImpact.headline, rainPlanStatus(event).hasPlan)}
             </span>
-            <span className="chev" aria-hidden="true" style={{ position: 'static' }}>{wxOpen ? '▾' : '›'}</span>
+            {ttHead
+              ? <span className="chev" aria-hidden="true" style={{ position: 'static' }}>{wxOpen ? '▾' : '›'}</span>
+              : <span className="wx-open" data-wx-open>{wxOpen ? 'Close' : 'Open'}</span>}
           </button>
+          {/* The one action, a RAISED key: the question's own key is the screen's lit one (one domed button per screen). */}
+          {!ttHead && !rainPlanStatus(event).hasPlan && (
+            <button type="button" className="neu-key wx-key" data-wx-key onClick={() => { setWxOpen(false); setSheet({ kind: 'rain' }); }}>Make the plan</button>
+          )}
           {wxOpen && (
             <div className="wx-body">
               <p className="wx-headline">{(wx._sample ? 'Sample forecast · ' : '') + rainAwareSummary(wxImpact.headline, rainPlanStatus(event).hasPlan)}</p>
+              {wxImpact.confidence === 'daily' && <p className="grounding" style={{ margin: 'var(--sp-1) 0 0' }}>Hourly timing isn’t available yet — we won’t guess when it will hit.</p>}
               {wx.rainWindow && <p className="grounding" style={{ margin: 'var(--sp-1) 0 0' }}>Rain looks most likely {wx.rainWindow.label} — {wx._sample ? 'sample timing for this preview, not a live read' : wxImpact.confidence === 'hourly' ? 'from the hour-by-hour read' : 'timing is a day-level read'}.</p>}
               {/* WEATHER-IMPACT-1 (queue item 4): the engine's per-phase rows,
                   not a hand-built summary — each names its own moment. */}

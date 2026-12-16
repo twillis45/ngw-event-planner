@@ -2894,6 +2894,20 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .wx-headline{margin:0; font-size:var(--t-body-s); font-weight:600; color:var(--ink); line-height:1.45}
 @media(prefers-reduced-motion:reduce){.wxpill{animation:none}}
 
+/* ── The weather band: beside the sidebar the pill is IN the plan column, above the board, never over it (owner 12/16/2026,
+   1440 screenshot: the fixed capsule sat on the plan's own text, in the ground's tone, with a gray cloud for a signal).
+   A raised plate; the "needs you" ring while the rain plan is missing (the one status source), plain once it is set. ── */
+.wx-band:empty{display:none}
+.wx-band{padding:var(--sp-4) var(--sp-5) 0}
+.wx-band .wxpill{position:static; animation:none; transition:none; display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2) var(--sp-3);
+  padding:0 var(--sp-3) 0 0; overflow:visible; background:var(--bg); -webkit-backdrop-filter:none; backdrop-filter:none; border:1px solid transparent; box-shadow:var(--neu-raise-sm)}
+.wx-band .wxpill.wx-needs{border-color:var(--neu-c-led-warn-ring)}
+.wx-band .wxpill-head{flex:1 1 280px; width:auto; min-height:var(--tap-min,44px); padding:var(--sp-2) var(--sp-4)}
+.wx-band .wx-line{white-space:normal; overflow:visible; text-overflow:clip}
+.wx-band .wx-open{flex:none; font-size:var(--t-meta); font-weight:700; color:var(--ink-soft)}
+.wx-band .wx-key{flex:none; min-height:var(--tap-min,44px)}
+.wx-band .wx-body{flex:1 0 100%; padding:0 var(--sp-4) var(--sp-4)}
+
 /* ── InviteV2 stationery (the approved motion-demo spec, verbatim recipe):
    linen weave = deterministic 1px threads at 3/4px pitch + stitched noise
    for tooth and pulp only (noise-based weaves read as plaid blocks);
