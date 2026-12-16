@@ -99,9 +99,12 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) {
     const loose = await page.$$eval('[data-yp-part]', (els) => els.map((e) => e.getAttribute('data-yp-part')));
     for (const k of [...new Set([...loose, ...PARTS])]) {
       await go('plan');
-      const row = page.locator('[data-yp-section="' + k + '"], [data-yp-part="' + k + '"]').first();
-      if (!(await row.count())) continue;
-      await row.scrollIntoViewIfNeeded().catch(() => {}); await row.click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(900);
+      // PREFER THE VISIBLE MATCH: at 1440 `datetime` matches two elements (a rail row inside a collapsed .srail-g, and the visible plan tile). `.first()` took the
+      // hidden one and scrollIntoViewIfNeeded (action timeout 0 = none) waited the whole 300 s test budget. Visible first, and every wait here is bounded.
+      const both = page.locator('[data-yp-section="' + k + '"], [data-yp-part="' + k + '"]');
+      const row = (await both.locator('visible=true').count()) ? both.locator('visible=true').first() : both.first();
+      if (!(await both.count())) continue;
+      await row.scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {}); await row.click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(900);
       await here('part-' + k);
       const back = page.locator('[data-part-back]').first();
       if (await back.count()) await back.click({ timeout: 3000 }).catch(() => {}); else await page.keyboard.press('Escape');

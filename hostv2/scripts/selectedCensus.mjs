@@ -28,6 +28,16 @@ const VISUAL = /^(background|background-color|background-image|box-shadow|color|
 const PRESSED = /--neu-press|--neu-carve|--neu-sel\b/;
 const BAR = /--neu-c-bar|--neu-sel\b|--neu-sz-railMark/;
 
+// WHAT IS NOT A SELECTED STATE (owner 12/16/2026, census false positives; each has a test in selectedStateCensus.test.mjs):
+//  1 a hook inside :not(...) names the UNSELECTED state (`.srail-row:not(.on):active` is a press on a row that is not selected), so
+//    the selector is tested with its :not(...) arguments removed. A hook outside the :not (`:not(.on).sel`) still counts.
+//  2 a STATUS LIGHT: a rule whose paint is the status bead (--neu-dot-bead, the one recipe in neu-dot.css) lights a dot on an element
+//    that merely carries `.on` / `.is-on` / a pressed sibling (`.seat.on::after`, `.neu-fl-dot.is-on`, a pill's dot before the
+//    pressed pill). The dot says "done / now / needs"; it is not an option picked from a set. A control that is selected AND wears
+//    the bead is still judged by the browser spec (everySelectedIsOneRecipe), which measures the pressed-in look and the bar.
+const dropNot = (sel) => { let out = '', i = 0; while (i < sel.length) { if (sel.startsWith(':not(', i)) { let d = 0, j = i + 4; for (; j < sel.length; j++) { if (sel[j] === '(') d++; if (sel[j] === ')' && --d === 0) break; } i = j + 1; } else out += sel[i++]; } return out; };
+export const isSelectedHook = (sel) => SELECTED.test(dropNot(sel));
+export const isStatusLight = (body) => /--neu-dot-bead\b/.test(body);
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
 const splitTop = (s) => { const out = []; let d = 0, cur = ''; for (const c of s) { if (c === '(' || c === '[') d++; if (c === ')' || c === ']') d--; if (c === ',' && d === 0) { out.push(cur); cur = ''; } else cur += c; } out.push(cur); return out.map((x) => x.trim()).filter(Boolean); };
 const lastCompound = (sel) => sel.replace(/::?[\w-]+(\([^)]*\))?$/g, '').split(/[\s>+~]+/).filter(Boolean).pop() || '';
@@ -35,9 +45,12 @@ const classesOf = (sel) => (sel.match(/\.[\w-]+/g) || []);
 
 export function rules() {
   const out = [];
-  const files = fs.readdirSync(SRC).filter((f) => f.endsWith('.css'));
-  for (const f of files) {
-    const raw = fs.readFileSync(path.join(SRC, f), 'utf8');
+  for (const f of fs.readdirSync(SRC).filter((f) => f.endsWith('.css'))) out.push(...parseCss(f, fs.readFileSync(path.join(SRC, f), 'utf8')));
+  return out;
+}
+export function parseCss(f, raw) {
+  const out = [];
+  {
     const t = strip(raw);
     const re = /([^{}@;]+)\{([^{}]*)\}/g; let m;
     while ((m = re.exec(t))) {
@@ -45,9 +58,9 @@ export function rules() {
       const line = raw.slice(0, m.index + m[0].indexOf(selText[0])).split('\n').length;
       const decls = body.split(';').map((d) => d.trim()).filter(Boolean).map((d) => { const i = d.indexOf(':'); return [d.slice(0, i).trim(), d.slice(i + 1).trim()]; });
       const visual = decls.filter(([p]) => VISUAL.test(p));
-      if (!visual.length) continue;
+      if (!visual.length || isStatusLight(body)) continue;
       for (const sel of splitTop(selText)) {
-        if (!SELECTED.test(sel)) continue;
+        if (!isSelectedHook(sel)) continue;
         // a selector whose selected hook sits on a pseudo or a child of the control (e.g. .on .optdot) paints the control's PART, still its state
         out.push({ file: f, line, sel, scoped: /\[data-neu\]|\[data-shell/.test(sel) || f.startsWith('neu-') && !/^styles/.test(f), neuScoped: /\[data-neu\]/.test(sel), decls: body, visual });
       }

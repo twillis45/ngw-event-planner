@@ -1,10 +1,9 @@
 {
  "guestsKitSkin.css": 1,
  "neu-after.css": 3,
- "neu-date.css": 2,
+ "neu-date.css": 1,
  "neu-day.css": 2,
  "neu-dial.css": 3,
- "neu-dot.css": 8,
  "neu-dp.css": 3,
  "neu-fg.css": 1,
  "neu-flights.css": 2,
@@ -32,5 +31,5 @@
  "shellLists.css": 4,
  "shoppingList.css": 4,
  "space-sheet.css": 1,
- "styles.css": 53
+ "styles.css": 47
 }
