@@ -11717,6 +11717,13 @@ export default function HostShellV2() {
       next[itemId] ? `${name || 'They'} confirmed — that one is spoken for.` : `Reopened — ${name || 'they'} have not confirmed.`);
   };
 
+  // Confirm several helper jobs in ONE write (a person's whole list, or everyone's): confirmHelper toggles one id and would race itself.
+  const confirmHelpers = (ids, name) => {
+    const next = { ...((event.helperConfirmed && typeof event.helperConfirmed === 'object') ? event.helperConfirmed : {}) };
+    for (const id of ids || []) next[id] = true;
+    patchEvent({ helperConfirmed: next }, `${name || 'They'} confirmed — ${(ids || []).length === 1 ? 'that one is' : 'those are'} spoken for.`);
+  };
+
   // Which engine actions have a real in-place edit here. Everything else stays an
   // honest route toast — never a button that pretends. The kind comes from what
   // the card declares (lib/heroEditor: its editor, its step's target, its
@@ -18386,6 +18393,7 @@ export default function HostShellV2() {
               helpersSheet: legacy('space'),
               helperMessages: () => { startHelperMessages(); keepHere(); },
               confirmHelper: (itemId, name) => confirmHelper(itemId, name),
+              confirmHelpers,
               venuePage: over({ kind: 'venue' }),
               seatingPage: over({ kind: 'seating' }),
               rain: (() => { try { return placeIsOutdoors(event) || !!event.rainPlan; } catch { return !!event.rainPlan; } })() ? legacy('rain') : null,
