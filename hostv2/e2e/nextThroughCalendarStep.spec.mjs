@@ -1,6 +1,6 @@
 // ─── NEXT-THROUGH ON A CALENDAR STEP (owner 12/15/2026) ─────────────────────────────────────────────
 // Open a step from the Calendar's Today list (Late, Today or Rest of this week) and move to the one before or after it
-// in that same group, without closing the sheet: the keys by its name, the arrows, a swipe. The shared recipe (siblingNav.js).
+// in that same group, without closing the sheet: the keys by its name, the arrows, a swipe. The shared recipe (nextThrough.js).
 import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
 import { walkWithKeys, keysAreSizedAndNamed, arrowKeys, touchRules, prevKey } from './_nextThrough.mjs';
 

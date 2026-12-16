@@ -1,4 +1,4 @@
-// SiblingNav — Previous / "3 of 12" / Next for one opened item (rules: siblingNav.js; hook: useSiblingNav.js).
+// SiblingNav — Previous / "3 of 12" / Next for one opened item (rules: nextThrough.js; hook: useSiblingNav.js).
 // Raised keys, 44px: raised means tappable, and neither is the lit key, which stays the screen's one action.
 // Nothing renders for one item or none. The live line (visually hidden) says the new item when it changes.
 import { Glyph } from './glyphs';

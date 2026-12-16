@@ -8,7 +8,7 @@
 import { useEffect, useRef } from 'react';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import useSiblingNav from './useSiblingNav';
-import SiblingNav from './SiblingNav';
+import SiblingNav from './SiblingNav.jsx';
 
 export default function NeuItemSheet({ title, onClose, children, foot, ids = null, currentId = null, onGo = () => {}, doneLabel = 'Done' }) {
   const root = useRef(null);

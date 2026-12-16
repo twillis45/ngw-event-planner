@@ -1,4 +1,4 @@
-// useSiblingNav — next-through for one opened item (rules: siblingNav.js). No dependency: pointer events only.
+// useSiblingNav — next-through for one opened item (rules: nextThrough.js). No dependency: pointer events only.
 //
 //   const nav = useSiblingNav({ ids, currentId, onGo, noun: 'guest', name: guest.name });
 //   <div {...nav.stageProps}> …the open item… </div>        // swipe + slide, vertical scroll untouched
@@ -8,7 +8,7 @@
 // What the host typed is kept first: the focused field is blurred before moving, so a field that saves
 // on blur has saved (one rule: moving never drops input and never asks).
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { siblingsOf, settledId, stepLabel, announce, swipeDirection, isSidewaysDrag, keyDirection } from './siblingNav.js';
+import { siblingsOf, settledId, stepLabel, announce, swipeDirection, isSidewaysDrag, keyDirection } from './nextThrough.js';
 
 // Parts of an item that scroll or are dragged sideways themselves, or that belong to the sheet's own
 // swipe-down handle: a swipe that starts there is theirs.

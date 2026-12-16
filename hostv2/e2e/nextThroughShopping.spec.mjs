@@ -1,6 +1,6 @@
 // ─── NEXT-THROUGH ON THE SHOPPING LINE (owner 12/15/2026: "swipe or click through to next") ─────────────
 // An opened shopping line moves to the line before or after it, in the list's own order: the keys in its head,
-// the arrow keys, a swipe. The shared recipe (siblingNav.js); this surface was the first to have it (12/10).
+// the arrow keys, a swipe. The shared recipe (nextThrough.js); this surface was the first to have it (12/10).
 // Made-up plan; nothing sent. Touch uses real CDP touch events.
 import { test, expect, settled, openSectionByName, quietDateIn } from './fixtures.mjs';
 import { walkWithKeys, keysAreSizedAndNamed, arrowKeys, touchRules, prevKey, nextKey, pos } from './_nextThrough.mjs';
@@ -63,3 +63,30 @@ test('one line alone shows no keys', async ({ page }) => {
   expect(names.length).toBeGreaterThan(0);
   await expect(pos(page)).toHaveText(new RegExp('^1 of ' + names.length + '$'));
 });
+
+// THE PAYOFF, AS A NUMBER: looking at the first N lines one after another. Today: open, Done, open the next, Done...
+// (2 taps a line). With next-through: open the first, Next N-1 times, Done (N + 1 taps). Counted as the host would tap.
+for (const vp of [[1440, 900], [820, 1180], [390, 844]]) {
+  test(`${vp[0]}x${vp[1]}: reading six lines in a row takes fewer taps with next-through`, async ({ page }) => {
+    const { names } = await boot(page, vp);
+    const N = Math.min(6, names.length);
+    const sheet = page.locator('.sheet[role="dialog"]').first();
+    const done = page.locator('[data-shop-item-sheet] .sheet-done');
+    let today = 0;
+    await done.click(); today += 1;                                  // the first line is already open from boot: that open was 1 tap
+    today += 1;
+    for (let i = 1; i < N; i += 1) {
+      await page.locator('.sheet[role="dialog"] button[aria-label="Open ' + names[i] + '"]').click(); today += 1;
+      await expect(page.locator('#neu-item-title')).toHaveText(names[i]);
+      await done.click(); today += 1;
+    }
+    let next = 0;
+    await page.locator('.sheet[role="dialog"] button[aria-label="Open ' + names[0] + '"]').click(); next += 1;
+    for (let i = 1; i < N; i += 1) { await nextKey(page).click(); next += 1; await expect(page.locator('#neu-item-title')).toHaveText(names[i]); }
+    await done.click(); next += 1;
+    test.info().annotations.push({ type: 'payoff', description: `${vp[0]}x${vp[1]}: ${N} lines: today ${today} taps, next-through ${next} taps` });
+    console.log(`PAYOFF shopping ${vp[0]}x${vp[1]} N=${N}: today ${today}, next-through ${next}`);
+    expect(next).toBeLessThan(today);
+    expect(sheet).toBeTruthy();
+  });
+}

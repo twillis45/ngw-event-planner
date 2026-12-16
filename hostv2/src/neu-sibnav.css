@@ -1,4 +1,4 @@
-/* Next-through (siblingNav.js / SiblingNav.jsx). Raised keys = tappable; the lit key stays the screen's one action.
+/* Next-through (nextThrough.js / SiblingNav.jsx). Raised keys = tappable; the lit key stays the screen's one action.
    No literal durations (the slide runs from --ms-enter in the hook), no new colors. */
 [data-neu] .sib-nav{ position:relative; display:inline-flex; align-items:center; gap:4px; }
 [data-neu] .sib-k{ width:44px; height:44px; display:inline-grid; place-items:center; border:0; border-radius:50%; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); cursor:pointer; }

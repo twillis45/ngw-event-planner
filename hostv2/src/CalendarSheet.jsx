@@ -12,7 +12,7 @@ import { neuOn } from './neuMode.js';
 import { useEffect, useMemo, useState } from 'react';
 import Sheet from '@app/guestsKit/Sheet';
 import useSiblingNav from './useSiblingNav';
-import SiblingNav from './SiblingNav';
+import SiblingNav from './SiblingNav.jsx';
 import { CALENDAR_KEY } from './statusLegend.js';
 import { calendarItems, calendarToday, monthDayMarks, addOwnDate, removeOwnDate, leadWords, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs } from '@app/lib/planCalendar';
 import { localISO, getToday } from '@app/lib/dates';

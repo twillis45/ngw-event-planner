@@ -1,4 +1,4 @@
-// The checks every next-through surface shares (siblingNav.js). A surface passes its own `titleOf`
+// The checks every next-through surface shares (nextThrough.js). A surface passes its own `titleOf`
 // (the open item's name), the names in the list's visible order, and the index it opened on.
 import { expect } from './fixtures.mjs';
 import { swipe } from './_swipe.mjs';

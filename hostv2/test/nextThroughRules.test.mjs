@@ -1,9 +1,9 @@
 // ─── NEXT-THROUGH: ONE SET OF RULES (owner 12/15/2026) ───────────────────────
 // Opening one item from a list, the host moves to the next or previous one without going back.
-// These are the rules every screen shares (hostv2/src/siblingNav.js): order, ends, one item, an item
+// These are the rules every screen shares (hostv2/src/nextThrough.js): order, ends, one item, an item
 // that left the list, the swipe, the arrow keys, the spoken words.
 import { describe, it, expect } from 'vitest';
-import { siblingsOf, settledId, stepLabel, announce, swipeDirection, isSidewaysDrag, keyDirection, SWIPE_MIN_PX, EDGE_PX } from '../src/siblingNav.js';
+import { siblingsOf, settledId, stepLabel, announce, swipeDirection, isSidewaysDrag, keyDirection, SWIPE_MIN_PX, EDGE_PX } from '../src/nextThrough.js';
 
 const ids = ['a', 'b', 'c', 'd'];
 

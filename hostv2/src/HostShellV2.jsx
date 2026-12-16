@@ -31983,7 +31983,7 @@ export default function HostShellV2() {
             // before, in the list's own order; the ‹ › keys do the same. What she typed is kept
             // first (the item's own close commits it), then the next line opens in its place.
             const k = neuOrder.indexOf(neuItem.id);
-            // (the shared recipe: siblingNav.js / useSiblingNav.js; the order is the list's own, neuOrder)
+            // (the shared recipe: nextThrough.js / useSiblingNav.js; the order is the list's own, neuOrder)
             return <NeuItemSheet key={neuItem.id} title={neuItem.title} onClose={neuItem.onClose} foot={neuItem.foot}
               ids={k >= 0 ? neuOrder : null} currentId={neuItem.id} onGo={(id) => { neuItem.onClose(); openLineWithItsPrice(id); }}>{neuItem.body}</NeuItemSheet>;
           })() : null}

@@ -1,4 +1,4 @@
-// siblingNav — the pure rules of "next-through" (owner 12/15/2026: "guests lists should be swipe or
+// nextThrough — the pure rules of "next-through" (owner 12/15/2026: "guests lists should be swipe or
 // click through to next"). When the host opens one item from a list she can move to the item before
 // or after it without going back: Previous / Next keys, the arrow keys, or a sideways swipe.
 //
