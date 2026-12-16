@@ -236,11 +236,17 @@ for (const [tag, v, touch] of [['1440x900', DESKTOP, false], ['1180x820 iPad lan
         await S.open(page, v); await page.waitForTimeout(300);
         await page.evaluate(() => { document.activeElement && document.activeElement.blur(); window.scrollTo(0, 0); }); await page.mouse.click(2, 2).catch(() => {}); await page.evaluate(() => document.activeElement && document.activeElement.blur());   // Tab starts from the top of the page, not from where the paste left off
         const stops = [];
-        for (let i = 0; i < 45; i++) {
+        // RED-PROOF HOOK (run by hand, never set in CI): put the menu ahead of "Find a fare" in the page, and the order assertion below must fail
+        if (process.env.FTS_SWAP_HEADER) await page.evaluate(() => { const hs = [...document.querySelectorAll('main.view button, main.view a[href]')].filter((e) => e.getBoundingClientRect().y < 70); const f = hs.find((e) => /Find a fare/.test(e.textContent)), m = hs.find((e) => (e.getAttribute('aria-label') || e.textContent).trim() === 'More'); f.parentNode.insertBefore(m, f); });
+        // walk Tab until focus comes back to the first stop (the page wrapped), never a fixed count: the page's own stop count moves as the plan and dock change
+        for (let i = 0; i < 120; i++) {
           await page.keyboard.press('Tab');
+          const wrapped = await page.evaluate((first) => { const a = document.activeElement; if (!first || !a || a === document.body) return false; const r = a.getBoundingClientRect(); return (a.getAttribute('aria-label') || a.textContent).trim().replace(/\s+/g, ' ').slice(0, 30) === first.who && Math.round(r.x) === first.x && Math.round(r.y) === first.y; }, stops[0] || null);
+          if (wrapped) break;
           stops.push(await page.evaluate(() => { const a = document.activeElement; if (!a || a === document.body) return null; const r = a.getBoundingClientRect();
             return { who: (a.getAttribute('aria-label') || a.textContent || a.tagName).trim().replace(/\s+/g, ' ').slice(0, 30), x: Math.round(r.x), y: Math.round(r.y), inMain: !!a.closest('main.view') }; }));
         }
+        expect(stops.length, 'the walk ended at a wrap, not at the loop cap').toBeLessThan(120);
         const head = stops.filter((s) => s && s.inMain && s.y < 70);
         expect(head.map((s) => s.who), 'header stops in the order Tab reaches them').toEqual([expect.stringMatching(/^Back to /), 'Find a fare', "More"]);
         const xs = head.map((s) => s.x); expect(xs, 'and left to right on the screen: ' + JSON.stringify(head)).toEqual([...xs].sort((a, b) => a - b));
