@@ -95,6 +95,7 @@
       "glassRgb": "255,255,255",
       "mistRgb": "150,160,175",
       "accentInk": "#4DA3FF",
+      "selectedInk": "#4DA3FF",
       "focus": "#4DA3FF",
       "shLightIn": "#272A2F"
     },
@@ -138,6 +139,7 @@
       "glassRgb": "22,24,28",
       "mistRgb": "110,118,130",
       "accentInk": "#1762B7",
+      "selectedInk": "#1D68BE",
       "focus": "#1762B7",
       "shLightIn": "#FFFFFF"
     }

@@ -643,6 +643,8 @@ export function applyStudioMatte(override) {
   set('--neu-c-dim', NEU.dim);
   set('--neu-c-hint', NEU.hint);
   set('--neu-c-accent-ink', NEU.accentInk);
+  // THE SELECTED TILE'S INK (owner 12/15/2026 19:24, "tick the accent a tad lighter"): the icon and label of the selected rail place, rail tile and plan tile. One token; a theme with none (dark) keeps accentInk, which is already the bar's own blue.
+  set('--neu-c-selected-ink', NEU.selectedInk || NEU.accentInk);
   // Focus rings and selected edges (3:1 on page and well, both themes); never the accent light.
   set('--neu-c-focus', NEU.focus);
   // GLYPH WEIGHT (canvas Glyphs board: 16 grid, 1.3 stroke): one token, read by `.gl` under [data-neu] (neu.css).
