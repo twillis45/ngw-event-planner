@@ -26,6 +26,17 @@ const boot = async (page, vp, theme, kind) => {
   await page.setViewportSize({ width: vp[0], height: vp[1] });
   const q = './?neu=1&noanalytics=1&theme=' + theme + (kind === 'demo' ? '&demo=1' : '');
   await page.goto('about:blank');
+  if (kind === 'rail') {
+    // a host with a plan, welcomed, back within three weeks: the main shell (rail up) under the quick splash
+    const ev = { id: 'sp-brunch', name: 'Sunday Brunch', type: 'Brunch', createdAt: '2026-10-01', date: '2027-02-10', startTime: '11:00', venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], vendors: [], timeline: [], budget: [] };
+    await page.addInitScript(([e, now]) => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+      localStorage.setItem('ngw-v2-splash-seen', now); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); }, [ev, seen()]);
+    await page.goto(q + '&splashhold');
+    await page.locator('.splash').waitFor();
+    await page.waitForTimeout(700);
+    return;
+  }
   await page.goto(q);
   await page.evaluate((s) => { localStorage.clear(); sessionStorage.clear(); if (s.returning) localStorage.setItem('ngw-v2-splash-seen', s.now); }, { returning: kind === 'returning', now: seen() });
   await page.goto(q + '&splashhold' + (kind === 'returning' ? '' : '&splashfull'));
@@ -65,16 +76,22 @@ const sample = async (page, w, h) => {
 
 const radiusOk = (m) => [...m.splashR, ...m.beforeR, ...m.afterR].every((v) => v === 0);
 
-for (const kind of ['first', 'returning', 'demo']) {
+for (const kind of ['first', 'returning', 'demo', 'rail']) {
   for (const theme of THEMES) {
     for (const h of HEIGHTS) {
       for (const w of WIDTHS) {
-        if (kind === 'demo' && h !== 900) continue;
+        if ((kind === 'demo' || kind === 'rail') && h !== 900) continue;
         test(`the splash is full bleed on a desktop: ${kind} ${theme} ${w}x${h}`, async ({ page }, ti) => {
           test.skip(ti.project.name !== 'desktop');
           await boot(page, [w, h], theme, kind);
           const m = await read(page);
           const px = await sample(page, w, h);
+          if (process.env.SPLASH_SHOTS && kind === 'first' && [1440, 2560, 3840].includes(w) && h === 900) {
+            const f = process.env.SPLASH_SHOTS + '/' + (process.env.SPLASH_TAG || 'shot') + '-' + theme + '-' + w;
+            await page.screenshot({ path: f + '-full.png' });
+            await page.screenshot({ path: f + '-corner.png', clip: { x: 0, y: 0, width: Math.min(w, 700), height: 360 } });
+            if (w > 1680) await page.screenshot({ path: f + '-edge.png', clip: { x: Math.round(w / 2 - 700), y: 0, width: 700, height: 360 } });
+          }
           if (process.env.SPLASH_REPORT) appendFileSync(process.env.SPLASH_REPORT, JSON.stringify({ kind, theme, w, h, m, px }) + '\n');
           expect.soft(m.splashR, '.splash corners').toEqual([0, 0, 0, 0]);
           expect.soft([...m.beforeR, ...m.afterR], 'the ::before / ::after overlays follow it').toEqual(Array(8).fill(0));

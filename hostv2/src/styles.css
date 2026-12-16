@@ -4266,7 +4266,7 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
    MEASURED at 1440 before this rule: stagewrap 20px, splash 48px, app 0px —
    three different corners stacked on the same rectangle, the same defect the
    sheet carried until the parity pass. The splash now takes the frame's. */
-.stagewrap[data-rail="1"] > .splash{ border-radius:var(--r-xl); }
+.stagewrap[data-rail="1"] > .splash{ border-radius:inherit; } /* the frame's own corner, one source (neu and touch: 0; the plain card: --r-xl) */
 /* KEEP pointer-events during the fade: with `none`, a second impatient tap
    inside the var(--ms-base) fade hit-tests through the still-visible overlay and
    invisibly presses whatever sits beneath — live-verified consuming the
@@ -9114,11 +9114,13 @@ button.vc-pill::after{
 @media (pointer:coarse) and (max-width:1279px){
   .stagewrap[data-rail="0"] > .splash{ border-radius:0; }
 }
-@media (pointer:coarse){
+/* FROM 1024, ANY POINTER (owner 12/16/2026: "edges of splash are rounded on desktop"): the welcome gate is a full-bleed screen there, so its
+   splash and app are square. A mouse used to keep the 48px phone bezel and the inset card (1280 wide at 1440); only a phone silhouette keeps it. */
+@media (pointer:coarse), (min-width:1024px){
   .stagewrap[data-rail="0"]:has(> .app > .content.welcome) > .splash{ border-radius:0; }
   .stagewrap[data-rail="0"]:has(> .app > .content.welcome) > .app{ border-radius:0; box-shadow:none; }
 }
-@media (pointer:coarse) and (min-width:1280px){
+@media (min-width:1280px){
   .stagewrap[data-rail="0"]:has(> .app > .content.welcome){
     width:auto; max-width:none;
     height:100dvh; max-height:none;
