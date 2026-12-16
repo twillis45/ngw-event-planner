@@ -1,4 +1,4 @@
-## 2026-12-16 orchestrator state (written 3:15 AM EST; read this first)
+## 2026-12-16 orchestrator state (rewritten at the freeze, 7:40 AM EST; read this first; the TODOS section below is the ranked list)
 
 This is the one document a fresh session needs to take over the parity and fixes work on `hostv2/`. Everything it names is on `origin`. If this file and a builder's handoff disagree, the newer commit wins; if a number here disagrees with a run you did, yours wins and you fix this file.
 
@@ -27,39 +27,36 @@ This is the one document a fresh session needs to take over the parity and fixes
   - Their paths are hard-coded to the scratchpad of the session that wrote them; edit `S=` first.
 - Playwright only through `hostv2/scripts/pwslot.sh` (strict first-come queue, `PWSLOTS` slots). Never set `PW_*_PORT` by hand. Kill only your own servers by exact PID. A "task completed" notice means the launcher exited, not that the test passed: read the log.
 
-### Landed on preview (all gated; build ok, ratchet green)
+### Landed on preview (all gated; build ok, ratchet green; NOT the browser suite). Preview tip at the freeze: `7f1e2e4e6`
 
-`4e993290d` splash wide, `3da78477b` money round 2, `e06bb1993` demo trips, `7f2c2259d` dark bottom lip, `36ee39135` small slices (2% floor), `d970fc67b` mic and haptics (Samsung unverified), `7e960b67c` wide-canvas edges, `721b043c0` amber ink, `dd8731fed` next-through, `07f3c7adc` invite round 1, `1c2141beb` done mark and the one dot recipe (phone variant of `theDoneMarkIsADome` unexplained).
+Tonight, newest first: `7f1e2e4e6` should-click, `a6197fe9d` Day morning, `d23a6bd6e` splash full bleed + scaled mark, `a5707b687` playbooks, `b809446f9` accent ink, `d6b444672` weather pill, `e4540785e` amber label, `bd8a57e6f` rail scroll, `3a620719c` done-check no gloss, `62ab5c1ab` motion. Earlier: `1c2141beb` done mark and the one dot recipe (phone variant of `theDoneMarkIsADome` unexplained), `07f3c7adc` invite round 1, `dd8731fed` next-through, `721b043c0` amber ink, `7e960b67c` wide-canvas edges, `d970fc67b` mic and haptics (Samsung unverified), `36ee39135` small slices, `7f2c2259d` dark bottom lip, `e06bb1993` demo trips, `3da78477b` money round 2.
 
-### Open branches (state at checkpoint; every one is pushed to `origin`)
+### Branch states at the freeze (every tip is on `origin`; "behind" = commits behind preview `7f1e2e4e6`)
 
-| Branch | What | State | Before merging |
-|---|---|---|---|
-| `neu-amber-icon` | light amber label = tile ink, no hairline; icon candidates A-F | red proven on old build; label change committed; green run and crops not done | green run, `everyDotIsTheOneDot`, crop read; icon choice is the owner's |
-| `neu-rail-scroll` | tile list jumps to top on open; "Messages" wraps mid-word; one focus helper + census | local fix written; specs written; no green run | green run, neighbors, crop |
-| `neu-wx-pill` | weather pill in flow on desktop, amber needs-you, shorter copy | code and spec written, nothing run | red then green, composites |
-| `neu-splash-edges` | splash square and edge to edge on desktop and widest | spec written, no CSS yet, nothing measured | measure first |
-| `neu-day-morning` | rebuild The Day morning screen against TD4/TD3/TD5-D | audit and spec in progress | phase 1 pushed first |
-| `neu-row-words` | one rule for empty-state row words ("Not yet") + ratchet | in progress | exhaustive census |
-| `neu-helpers-page` | helpers grouped by person; headline cannot say "All covered" over unconfirmed helpers | code + 15 unit tests; no browser run | red run, crops |
-| `neu-key-names-work` | lit key names the next work, not the container | 23 unit tests, ratchet 112 to 111; no browser run | browser census |
-| `neu-one-selected` | one selected-state recipe + census | in progress | audit |
-| `neu-compact-options` | long option lists compact (allergies/diets) | in progress | audit |
-| `neu-hero-copy-fit` | hero headline length rule + census | in progress | audit |
-| `neu-known-red` | one owned list of known-red tests that can only shrink | in progress | needs one clean full run on preview |
-| `neu-accent-ink` | light selected ink `#1D68BE` (4.21:1, owner-accepted sub-4.5) | WIP pushed; merged with preview; green run not done | Playwright green run |
-| `neu-motion-r1` | one page-transition recipe, tile press, census | 8 commits; the sheet-close transition breaks `motionContinuity` ("rises from the row that opened it"); revert it if still red | gate spec + neighbors |
-| `neu-guests-r1` | guests deep dive, meal default Standard (default already on preview) | merging preview + next-through; neighbor specs not green | do not merge until green |
-| `neu-should-click` | `<Ref>` recipe, doors for plate rows | not neighbor-clean; baseline classification queued | classify every red against a clean preview |
-| `neu-playbooks-r1` | stay types (9), service styles (14), no-kitchen reader | selected stay not lit, hero key lie, picker unseen, no real BEFORE | see its handoff |
-| `neu-venue-find` | venue by name or pasted site, worldwide | security fixes pushed; 90 neighbor failures unclassified | independent re-audit; owner decides any deploy; NOT deployed |
-| `neu-grp-money` | half-done, 427 behind preview | abandoned? | owner decides |
+MERGED (on preview; the branches are done, do not re-merge): `neu-motion-r1` 62ab5c1ab, `neu-done-no-gloss` 6bb75dd7e, `neu-rail-scroll` ed0b361ab, `neu-amber-icon` e4540785e (label only; the ICON is an open owner pick, A-F), `neu-wx-pill` ec8ff65b5, `neu-accent-ink` b809446f9, `neu-playbooks-r1` 7a6fb97ea, `neu-splash-edges` d23a6bd6e, `neu-day-morning` 480038123, `neu-should-click` a839872a0.
+
+NOT MERGED (each has its own `handoff/2026-12-*-neu-*.md` on its branch):
+
+| Branch | Tip | Behind | State | Before merging |
+|---|---|---|---|---|
+| `neu-key-names-work` | 49d2acc59 | 0 (preview merged in) | rule + classification + zero guard, 46 vitest pass; census partial (101 of 233 pages, first-fix build) and was STOPPED at the freeze | rebuild, AFTER census, neighbors (hero specs pin "Open the list"), open crops; 5 owner calls |
+| `neu-helpers-page` | fa18b57c1 | 78 | code + 15 unit tests; old build red 91 of 105 | browser green, neighbors, crops |
+| `neu-hero-copy-fit` | 9b76c8000 | 78 | static only; 186 headlines cut at a word | read 30+ rendered headlines, browser run |
+| `neu-compact-options` | 810bf2d8b | 78 | census test 4/4; no browser | measure old card height, 35% guard, crops |
+| `neu-row-words` | ac1bab6b1 | 82 | unit red 2/3 then 3/3; no Playwright ever ran | run both specs |
+| `neu-one-selected` | ddbb1a1ec | 82 | census test 3/3; no browser | selected-state spec red then green, crops |
+| `neu-guests-r1` | 602543310 | 96 | `theGuestPanelIsInPlace` Seats x4 / Food x2 red | portal fix run, neighbors; do not merge until green |
+| `neu-known-red` | a4facbe12 | 82 | docs + tests only; 271 entries from 28 of 772 spec files | wire into the gate; one full run to complete the list |
+| `neu-venue-find` | 5dc02ed4c | 106 | HELD, NOT deployed; 90 neighbor failures unclassified | owner decides any deploy; independent re-audit |
+| `neu-grp-money` | 9119526ea | 509 | abandoned | owner: drop |
 
 Merge order matters where files overlap: `neuTokens.json`, `theme.js`, `neu-dot.css` (amber, accent, dots). Keep both sides; JSON must stay one line per theme, no duplicate keys.
 
 ### Known red (not new; do not claim a regression for these)
 
-Playwright: `theDesktopNextStep:301`, `noSmallCapitalsOnTheBoard:72`, `typeParity`, `neuOpensAndAnswer` GA10, `moneyHasOneOwner:90`, `theStoreHeaderAndTheCart:157`, `theDepthLookIsAccessible:21`, `theNavigationPackage`, `theSweepHoldsTheShell:128`, `theNewShellKeepsEveryFeature:191`, `everySheetKeepsTheCohesionRules`, `nothingIsUnreadableInLight` (red on base too), `groupMoneyA` RK4, `aFinishedSectionGoesToTheNext`, `everyPartSaysWhy:57`, `theGuestsKitStaysInHostv2:49`, `seatingAndRainBaseline`, `doneLooksDone` D1/D3, `everyTapIsFortyFourSquare:272`, `everySurfaceSaysTheSame` S2, `railSelectedIsClear`, `everyCtaLandsOnItsFieldWithTheHalo` x29, `tripCopyLeak` (couples 1440 also fails on the base commit; the base build was not confirmed to match its source), `theCalmHeroCountsWhatIsLate`. Vitest: `gradientDoctrine` (2), `everyBarReadsTheBarToken` (1). `auditsIndexCheck` fails on the base for duplicate/missing index rows. Jest: 35 suites fail identically on preview. The owned list is being built in `neu-known-red`.
+The owned list is `hostv2/test/knownRed.json` on `neu-known-red` (271 entries: 157 Playwright, 67 vitest, 47 jest, from 28 of 772 spec files at preview `07f3c7adc`), with `knownRedBaseline.json` and `scripts/checkKnownRed.mjs`. It is INCOMPLETE (744 spec files never ran) and is not wired into the merge gate. Largest causes: 26 vitest source-text pins, 25 one "Your plan" tile locator (inferred), 24 `aFinishedSectionGoesToTheNext` (may be a real defect: "risks part page not found"), 21 parts-vs-sections count, 17 vitest stylesheet doctrine.
+
+Corrections to the older list: now PASSING, do not call them known red: `theHostChoosesTheInvite`, `theGuestsKitStaysInHostv2:49`, `planListsMatch`, `lightLipIsClear`. Red but missing from the older list: `theRegionSaysWhatItAsks:120`, `tripCopyLeak`, `theCalmHeroCountsWhatIsLate`, `everyCtaLandsOnItsFieldWithTheHalo`. Also red: `theDesktopNextStep:301`, `noSmallCapitalsOnTheBoard:72`, `typeParity`, `railSelectedIsClear`, `nothingIsUnreadableInLight`, `theSweepHoldsTheShell:128`, `theNewShellKeepsEveryFeature:191`, `seatingAndRainBaseline` (2, believed pre-existing, unconfirmed), `neuFoodParity` at 1024 and 390 (red on a clean preview too), `theShellAtIpadAndDesktopWidths:88`, `auditsIndexCheck` (duplicate rows), `theDoneMarkIsADome` phone variants (4, undiagnosed). Splash: `theSplashFitsWideScreens` is fixed by the scale (green).
 
 ### Owner decisions still open
 
@@ -76,7 +73,7 @@ Shared `node_modules` may be x64: run `npm ci` in a worktree or link a known-goo
 ### First moves for a fresh session
 
 1. `git fetch origin`; confirm the preview tip equals the last landed commit above.
-2. For each open branch: read its own `handoff/2026-12-*-neu-*.md`, then run its named specs once through `pwslot.sh`, then gate-merge with `merge-ship.sh` only if neighbor-clean.
+2. For each NOT MERGED branch in the table: read its own `handoff/2026-12-*-neu-*.md`, then run its named specs once through `pwslot.sh`, then gate-merge with `merge-ship.sh` only if neighbor-clean.
 3. Do not start new builders until the queue is short; parallel Playwright is the bottleneck, not ideas.
 
 ---
