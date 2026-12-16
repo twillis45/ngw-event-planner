@@ -45,7 +45,7 @@ const CHECKS = {
       const large = parseFloat(cs.fontSize) >= 24 || (parseFloat(cs.fontSize) >= 18.66 && +cs.fontWeight >= 700); if (r < (large ? 3 : 4.5)) out.push(t.slice(0, 30) + ' ' + r.toFixed(2)); } return out; },
   fits: () => { const o = []; if (document.documentElement.scrollWidth > document.documentElement.clientWidth) o.push('horizontal overflow');
     const k = document.querySelector('[data-neu-up-first]'); if (!k) return o.concat('no lit key'); const b = k.getBoundingClientRect(); if (b.bottom > innerHeight + 0.5 || b.top < 0) o.push('the lit key is off the first screen: ' + Math.round(b.top) + '-' + Math.round(b.bottom) + ' of ' + innerHeight);
-    else { const at = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (!at || !k.contains(at)) o.push('the lit key is covered by ' + (at && (at.className || at.tagName))); } return o; },
+    else for (const [x, y] of [[b.left + b.width / 2, b.top + b.height / 2], [b.left + 12, b.bottom - 4], [b.right - 12, b.bottom - 4]]) { const at = document.elementFromPoint(x, y); if (!at || !k.contains(at)) { o.push('the lit key is covered at ' + Math.round(y) + ' by ' + (at && (at.className || at.tagName))); break; } } return o; },
 };
 const run = (page, name) => page.evaluate(CHECKS[name], name === 'census' ? OLD : undefined);
 
