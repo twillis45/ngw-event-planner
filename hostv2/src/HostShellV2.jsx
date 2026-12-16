@@ -29923,7 +29923,8 @@ export default function HostShellV2() {
                     // THE DEPTH LOOK (owner 12/11 markup "redesign"): one raised card, the bar and
                     // its meanings inside it (NeuMoneyHead). Same figures, same engine sentence.
                     if (neuMode) return <NeuMoneyHead mf={mf} estimated={money.expectedEstimated > 0} lean={over ? 'over' : hcState === 'near' ? 'near' : 'ok'}
-                      say={[warmSub, guestPhrase ? 'Sized for ' + guestPhrase + '.' : null].filter(Boolean).join(' ') || null} />;
+                      say={[warmSub, guestPhrase ? 'Sized for ' + guestPhrase + '.' : null].filter(Boolean).join(' ') || null}
+                      onBudget={() => { setBudgetFoldOpen(true); setTimeout(() => { try { const el = document.querySelector('[data-neu-budget-dial]'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch { /* the editor is open either way */ } }, 120); }} />;
                     return (
                     <SheetHero
                       eyebrow={headroomLabel(mf) + (money.expectedEstimated > 0 ? ' (est.)' : '')}
