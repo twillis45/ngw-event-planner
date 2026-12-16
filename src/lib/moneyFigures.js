@@ -20,6 +20,7 @@
 // (`estimate`), and moneyText prints it through lib/currency formatMoney, the
 // one place the rule lives.
 import { formatMoney } from './currency';
+import { sliceExtents } from './sliceFloor';
 
 const num = (x) => (Number.isFinite(Number(x)) ? Number(x) : 0);
 // Whole cents, so the parts add up exactly; figures come back in dollars.
@@ -98,7 +99,10 @@ export function moneyBar(mf, opts = {}) {
   const over = mf.headroom < 0;
   const scale = Math.max(mf.planned, mf.expected) || 1;
   const pct = (x) => (x / scale) * 100;
-  const segments = ['spent', 'booked', 'estimated'].map((k) => ({ key: k, amount: mf[k], pct: pct(mf[k]) }));
+  // THE SMALL SLICE RULE (lib/sliceFloor): a part under 2% of the bar is drawn at 2%, taken from the bigger parts; the amount stays the real one.
+  const keys = ['spent', 'booked', 'estimated'];
+  const drawn = sliceExtents(keys.map((k) => mf[k]), scale, 100);
+  const segments = keys.map((k, i) => ({ key: k, amount: mf[k], pct: drawn[i] }));
   const parts = over
     ? [{ key: 'expected', text: `${moneyText(mf, 'expected')} expected${opts.estimated ? ' (est.)' : ''}` }, { key: 'spent', text: `${moneyText(mf, 'spent')} spent` }]
     : segments.filter((s) => s.amount > 0 || s.key === 'spent').map((s) => ({ key: s.key, text: `${moneyText(mf, s.key)} ${MONEY_LABELS[s.key]}` }));

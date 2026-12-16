@@ -48,7 +48,8 @@
 [data-neu][data-neu] .neu-vp-cols .neu-wq-card{ margin:0; padding:0; border-radius:0; background:none; box-shadow:none; }
 [data-neu] .neu-vp-cols .neu-moneywell{ margin:0; gap:var(--neu-sp-stack); }
 [data-neu] .neu-vp-cols .neu-well-views{ margin:0 0 var(--neu-sp-gap); }
-[data-neu] .neu-vp-wellrow{ display:grid; grid-template-columns:var(--neu-sz-wellW) minmax(0, 1fr); gap:var(--neu-sp-stack); align-items:stretch; }
+[data-neu] .neu-vp-wellrow{ --neu-wq-gutter:var(--neu-sp-stack); display:grid; grid-template-columns:var(--neu-sz-wellW) minmax(0, 1fr); gap:var(--neu-sp-stack) var(--neu-wq-gutter); align-items:stretch; }
+@media (min-width:600px){ [data-neu] .neu-vp-wellrow{ --neu-wq-gutter:calc(var(--neu-sp-gapWays) + var(--neu-sp-gapTight)); } }   /* the gutter holds the turned budget label (gapWays wide) and 8px of air before the legend or the way-back keys */
 [data-neu][data-neu] .neu-vp-wellrow .neu-wq{ width:var(--neu-sz-wellW); height:var(--neu-sz-wellH); border-radius:var(--neu-r-tray); }
 [data-neu][data-neu] .neu-vp-wellrow .neu-wq-in, [data-neu][data-neu] .neu-vp-wellrow .neu-wq-shade{ border-radius:var(--neu-r-tray); }
 [data-neu] .neu-vp-cols .neu-well-views .neu-wv{ min-height:var(--neu-sz-tap); }
@@ -193,5 +194,3 @@
 /* the headline's basis line is a caption: smaller and lighter than the words above it, a clear step below them, the same colour tier */
 [data-neu][data-neu] .gk .partpage[data-part="money"] .parthero .lbl[data-money-basis]{ margin-top:var(--neu-sp-gapTight); font-size:var(--neu-ty-sub); font-weight:400; line-height:1.4; }
 /* THE DONE CHECK, STRONG ENOUGH TO SEE (owner 12/15/2026: "check may not be strong enough"): the done-green disc (the one status-done token the tile's green dot uses) with the plate's own page tone as the tick, drawn at 16px with a 2.25 stroke (the glyph family's 1.5 at 12px rendered 1.1px, green on the carved well). The current step is still the light, a later step still the empty well. */
-[data-neu][data-neu] .neu-vp-mark.is-done{ background:var(--neu-status-done); box-shadow:none; color:var(--neu-c-page); }
-[data-neu][data-neu] .neu-vp-mark.is-done svg{ width:16px; height:16px; stroke-width:2.25; }

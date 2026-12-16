@@ -47,6 +47,7 @@ const areaLabelFor = (id, ev) => (id === 'lodging' && ev && isPairEvent(ev) ? ST
 // (lib/eventIdentity), real sample events, real budget + run-of-show data.
 // Nothing invented — where data is missing, the UI says so.
 import { reportFailure, recordPassFunnel } from '@app/lib/failureTelemetry';
+import { createVoice, speechCtor, voiceProblem, UNSUPPORTED } from '@app/lib/voiceInput';
 import { Fragment, useMemo, useState, useEffect, useLayoutEffect, useRef, useCallback, useSyncExternalStore, cloneElement, createElement } from 'react';
 import { createPortal } from 'react-dom';
 import PhotoStrip from './PhotoStrip.jsx';
@@ -589,6 +590,7 @@ import { installPress, pressPrefs, setPressPref, keyClick, buzz, reduceMotion } 
 import NeuMoneyHead from './NeuMoneyHead.jsx';
 import HoldToConfirm, { PlanLights } from './HoldToConfirm.jsx';
 import NeuItemSheet from './NeuItemSheet.jsx';
+import { focusKeepScroll } from './focusKeepScroll.js';
 
 
 const fmt = formatCurrency;
@@ -2312,119 +2314,35 @@ export default function HostShellV2() {
     patchEvent(parsed, 'City noted — weather and the venue check now line up.');
     setCityDraft('');
   };
-  // Voice input (Web Speech API) — the browser's own recognizer; nothing fake.
+  // Voice input (Web Speech API) — the browser's own recognizer; nothing fake. ONE module (src/lib/voiceInput.js)
+  // owns the restart-while-wanted loop, the plain-language failures and the double-tap guard (owner 12/15/2026:
+  // "microphone ... not working for a long time"). Failures land in a persistent line (#voice-status), not a 3.4 s toast.
   const [listening, setListening] = useState(false);
-  const recogRef = useRef(null);
-  const SpeechRec = typeof window !== 'undefined' ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
-  // continuous:true (below) means the browser's own endpointer no longer ends
-  // the session on a pause — good for not cutting hosts off mid-sentence, but
-  // it also means nothing stops a genuinely forgotten open mic. A soft idle
-  // timer is the app-level backstop: resets on every real result, only fires
-  // after real silence, never mid-sentence.
-  const VOICE_IDLE_MS = 20000;
-  const voiceIdleTimer = useRef(null);
-  const clearVoiceIdleTimer = () => { if (voiceIdleTimer.current) { clearTimeout(voiceIdleTimer.current); voiceIdleTimer.current = null; } };
-  // ── IT KEPT CLOSING MID-SENTENCE, AND continuous:true DID NOT FIX IT ───────
-  //
-  // Host, 2026-09-25: "Say it feature is closing before finished speaking. I
-  // thought this was done." It WAS addressed — `continuous = true` is still set
-  // below, and on Chrome that is the fix. It does nothing on the platform this
-  // app is built for.
-  //
-  // WebKit's own issue tracker and the Web Speech API community are explicit:
-  // continuous mode "is completely useless on iOS", and worse, a natural pause
-  // of a second or two makes iOS CLEAR the text already transcribed and start
-  // over. So a host pausing to think lost the sentence twice — the session
-  // ended, and what they had said was wiped.
-  //   https://github.com/WebAudio/web-speech-api/issues/96
-  //   https://github.com/WebKit/Documentation/issues/120
-  //
-  // TWO FIXES, because there are two bugs:
-  //
-  // 1. WANT vs STATE. `listening` was both "the host asked for this" and "a
-  //    recognition session is open" — so when iOS ended the session on its own,
-  //    the app concluded the host was done. `wantVoiceRef` is the host's
-  //    intent, and it only goes false when they tap stop, the idle backstop
-  //    fires, or a real error lands. While it is true, `onend` starts a FRESH
-  //    instance rather than giving up. A new object per cycle is also what the
-  //    WebKit guidance recommends over holding one open.
-  //
-  // 2. ACCUMULATE. Because iOS wipes the transcript across a pause, the text is
-  //    kept here, not read back off `ev.results`. Finalized phrases append to
-  //    `voiceFinalRef`; the live interim is shown after them. Without this the
-  //    auto-restart would make it worse — every restart would blank the field.
-  const wantVoiceRef = useRef(false);
-  const voiceFinalRef = useRef('');
-  const voiceRestartsRef = useRef(0);
-
-  const makeRecognizer = () => {
-    const r = new SpeechRec();
-    r.lang = 'en-US'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
-    r.onresult = (ev) => {
-      clearVoiceIdleTimer();
-      voiceIdleTimer.current = setTimeout(() => { toast('Stopped listening — quiet for a while.'); stopVoice(); }, VOICE_IDLE_MS);
-      let interim = '';
-      for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
-        const res = ev.results[i];
-        const chunk = (res[0] && res[0].transcript) || '';
-        if (res.isFinal) voiceFinalRef.current = `${voiceFinalRef.current} ${chunk}`.replace(/\s+/g, ' ').trim();
-        else interim += chunk;
-      }
-      const text = `${voiceFinalRef.current} ${interim}`.replace(/\s+/g, ' ').trim();
-      if (text) { setSmartText(text); setFType(null); setCreateEdit(null); }
-    };
-    r.onend = () => {
-      // THE RESTART. Only while the host still wants it, and capped so a
-      // recognizer that dies instantly cannot spin — 40 restarts is far more
-      // than a real dictation needs and stops well short of a hot loop.
-      if (wantVoiceRef.current && voiceRestartsRef.current < 40) {
-        voiceRestartsRef.current += 1;
-        try { recogRef.current = makeRecognizer(); recogRef.current.start(); return; }
-        catch { /* fall through and settle */ }
-      }
-      clearVoiceIdleTimer(); wantVoiceRef.current = false; setListening(false);
-    };
-    r.onerror = (ev) => {
-      const code = (ev && ev.error) || '';
-      // 'no-speech' is a pause, not a failure — iOS raises it constantly during
-      // normal dictation. Let onend restart and say nothing to the host.
-      if (code === 'no-speech') return;
-      // 'aborted' is the host's own tap to stop — never an error to report.
-      clearVoiceIdleTimer(); wantVoiceRef.current = false; setListening(false);
-      if (code === 'aborted') return;
-      toast(
-        code === 'not-allowed' || code === 'service-not-allowed'
-          ? 'Mic is blocked. Allow it in your browser settings, or type instead.'
-        : code === 'audio-capture' ? 'No microphone found — type it instead.'
-        : code === 'network' ? 'Voice needs a connection right now — type it instead.'
-        : 'Couldn’t hear that — try again or type it.'
-      );
-    };
-    return r;
-  };
-
+  const [voiceNote, setVoiceNote] = useState(() => (speechCtor() ? '' : UNSUPPORTED));
+  const [micLast, setMicLast] = useState('');
+  const voiceRef = useRef(null);
+  if (!voiceRef.current) {
+    voiceRef.current = createVoice({
+      onState: setListening,
+      onText: (text) => { setSmartText(text); setFType(null); setCreateEdit(null); setVoiceNote(''); },
+      onProblem: (code) => { setMicLast(code); setVoiceNote(voiceProblem(code === 'unsupported' ? 'service-not-allowed' : code)); },
+    });
+  }
   const startVoice = () => {
-    if (!SpeechRec) { toast('Voice input isn’t available in this browser — type it instead.'); return; }
-    try {
-      wantVoiceRef.current = true;
-      voiceRestartsRef.current = 0;
-      // A fresh dictation starts from empty; picking up mid-session does not.
-      voiceFinalRef.current = '';
-      recogRef.current = makeRecognizer();
-      setListening(true);
-      recogRef.current.start();
-      voiceIdleTimer.current = setTimeout(() => { toast('Stopped listening — quiet for a while.'); stopVoice(); }, VOICE_IDLE_MS);
-      feedback('act');
-    } catch { wantVoiceRef.current = false; setListening(false); toast('Voice input didn’t start — type it instead.'); }
+    setVoiceNote('');
+    if (voiceRef.current.start()) feedback('act');
   };
-  // Intent goes false FIRST, so the onend this triggers settles instead of
-  // restarting.
   const stopVoice = () => {
-    wantVoiceRef.current = false;
-    clearVoiceIdleTimer();
-    try { recogRef.current && recogRef.current.stop(); } catch {}
-    setListening(false);
+    voiceRef.current.stop();
+    const f = typeof document !== 'undefined' && document.getElementById('smart-text-input');
+    if (f) { try { f.focus({ preventScroll: true }); } catch { /* not focusable */ } }
   };
+  // A page that goes to the background keeps no open mic.
+  useEffect(() => {
+    const h = () => { if (document.visibilityState === 'hidden') voiceRef.current.stop('silent'); };
+    document.addEventListener('visibilitychange', h);
+    return () => { document.removeEventListener('visibilitychange', h); voiceRef.current.stop('silent'); };
+  }, []);
   const [revealed, setRevealed] = useState(false);
   // ── TRY FIRST, SIGN IN TO KEEP (owner ruling, 11/12/2026) ─────────────────
   // With accounts configured, a signed-out visitor still gets the whole
@@ -5063,12 +4981,14 @@ export default function HostShellV2() {
     if (!res || res.ok === false) { toast('Couldn’t seed the demo event.'); return; }
     removed.forEach(tombstoneAndCloudDelete);
     setCustoms(next);
-    const seeded = next.find(isDemoEvent);
+    // Three samples (Retirement Party and two trips); the last one, the Couples Trip, is where the host lands.
+    const seededAll = next.filter(isDemoEvent);
+    const seeded = seededAll[seededAll.length - 1];
     if (seeded) {
-      if (isSupabaseConfigured() && session) { cloudSaveEvent(seeded).then(r => recordSaveResult(seeded, r)).catch(() => {}); }
+      if (isSupabaseConfigured() && session) { seededAll.forEach((se) => { cloudSaveEvent(se).then(r => recordSaveResult(se, r)).catch(() => {}); }); }
       switchEvent(seeded.id);
     }
-    toast('Demo event is set — fresh ids, fresh brief codes.', null, 'ok');
+    toast('Demo events are set: a retirement party and two trips. Fresh ids, fresh brief codes.', null, 'ok');
   };
   const demoRemove = () => {
     const { events: next, removed } = withDemoRemoved(customs || []);
@@ -7340,6 +7260,13 @@ export default function HostShellV2() {
       }, 120);
     }
   }, [sheet]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lastTriggerRef = useRef({ el: null, t: 0 });
+  useEffect(() => {
+    const rec = (e) => { const t = e.target && e.target.closest && e.target.closest('button, a[href], [role="button"], summary'); if (t && !t.closest('[role="dialog"]')) lastTriggerRef.current = { el: t, t: Date.now() }; };
+    document.addEventListener('pointerdown', rec, true); document.addEventListener('focusin', rec, true);
+    return () => { document.removeEventListener('pointerdown', rec, true); document.removeEventListener('focusin', rec, true); };
+  }, []);
+  const sheetOpenerRef = useRef(null);       // the tile or button the open sheet came from, kept across a swap between sheets
   const sheetRef = useRef(null);              // the .sheet dialog container (a11y focus mgmt)
   const sheetBodyRef = useRef(null);          // .sheet-body, the sheet's scroller (the footer docks below it)
 
@@ -7530,7 +7457,7 @@ export default function HostShellV2() {
     // holding roughly 700px/s: 24px still opens in the 240ms floor, 320px now
     // takes 457ms instead of 300. Far sheets read as travelling further
     // rather than faster, which is what distance is supposed to mean.
-    el.style.setProperty('--sheet-ms', Math.round(Math.max(240, Math.min(520, fromY / 0.7))) + 'ms');
+    el.style.setProperty('--sheet-ms', Math.round(Math.max(240, Math.min(260, fromY / 0.7))) + 'ms');
     el.style.animation = '';
   }, [sheet && sheet.kind, sheet && sheet.focus]);
   // The meaning sheet can be opened generically (Sections directory) which
@@ -7802,7 +7729,7 @@ export default function HostShellV2() {
     const onKey = (e) => {
       if (e.key === 'Escape' && shellPane && shellMenu) {
         e.preventDefault(); e.stopImmediatePropagation(); setShellMenu(false);
-        try { shellMenuBtnRef.current && shellMenuBtnRef.current.focus(); } catch { /* not mounted */ }
+        try { shellMenuBtnRef.current && focusKeepScroll(shellMenuBtnRef.current); } catch { /* not mounted */ }
         return;
       }
       if (e.metaKey || e.ctrlKey || e.altKey || typing(document.activeElement) || paletteOpen || guestsKitPage) return;
@@ -7981,12 +7908,20 @@ export default function HostShellV2() {
   // runs first and Escape only closes the sheet when focus isn't in a text box.
   useEffect(() => {
     if (!sheet) return undefined;
-    const opener = document.activeElement; // who opened us (a button, usually)
+    // Who opened us (a button, usually). Pressing another tile while a sheet is open swaps the sheet without closing it: the old opener must not take
+    // focus back in between (it would scroll the tile list to it, and the next sheet would then read it as ITS opener, so Esc went to the wrong tile).
+    // The opener is the last button the user pressed or focused OUTSIDE a dialog, read from the capture listeners below, not from document.activeElement:
+    // by the time this effect runs an autofocus field in the new sheet (Ask) already holds focus, and Safari never focuses a button on a click.
+    const trig = lastTriggerRef.current;
+    const a0 = document.activeElement;
+    if (trig.el && document.contains(trig.el) && Date.now() - trig.t < 2500) sheetOpenerRef.current = trig.el;
+    else if (a0 && a0 !== document.body && !(a0.closest && a0.closest('[role="dialog"]'))) sheetOpenerRef.current = a0;
+    const opener = sheetOpenerRef.current;
     const sheetKindForFocus = sheet.kind;
     const el = sheetRef.current;
     // Move focus into the dialog on open — but never yank it from a child that
     // already claimed focus (an autoFocus input in the sheet body).
-    if (el && !el.contains(document.activeElement)) el.focus();
+    if (el && !el.contains(document.activeElement)) focusKeepScroll(el);
     const onKey = (e) => {
       // A sheet on top of this one (the calendar's step sheet, the kit's one
       // Sheet) handled the key first: Tab stays in it, Escape closes it only.
@@ -8025,13 +7960,17 @@ export default function HostShellV2() {
       window.removeEventListener('keydown', onKey, false);
       // Restore focus to the opener (no-op if it's gone or was a programmatic
       // open from voice/routes with no real DOM trigger).
-      if (opener && opener !== document.body && typeof opener.focus === 'function' && document.contains(opener)) opener.focus();
+      // preventScroll: the opener is usually a rail tile, and the rail is a panel that scrolls on its own. A tile pressed after the list was scrolled
+      // away from the opener made this focus() scroll the panel to bring the OPENER back (owner 12/15/2026: "some tiles when pressed scroll to top").
+      if (sheetNowRef.current) return; // a swap to another sheet: the new effect keeps the opener
+      sheetOpenerRef.current = null;
+      if (opener && opener !== document.body && typeof opener.focus === 'function' && document.contains(opener)) focusKeepScroll(opener);
       // Space, seats & helpers is opened from its part page's More menu, which has closed by now: its opener is gone, so focus
       // goes to the More key it came from rather than to the body (owner 12/15/2026, rebuilt sheet).
       else if (sheetKindForFocus === 'space') {
         const more = [...document.querySelectorAll('[data-parts-kit="space"] button')].find((b) => b.getAttribute('aria-label') === 'More');
         // after the part page under the sheet has left its inert state (it re-renders once the sheet is gone)
-        if (more) setTimeout(() => more.focus(), 60);
+        if (more) setTimeout(() => focusKeepScroll(more), 60);
       }
     };
   }, [sheet]);
@@ -13244,7 +13183,7 @@ export default function HostShellV2() {
   // instead of being stranded at the top of a now-static screen.
   useEffect(() => {
     if (revealed && revealPhase === 'rest' && revealCtaRef.current) {
-      try { revealCtaRef.current.focus(); } catch { /* focus is best-effort */ }
+      try { focusKeepScroll(revealCtaRef.current); } catch { /* focus is best-effort */ }
     }
   }, [revealed, revealPhase]);
   const customPlan = useMemo(() => {
@@ -14206,7 +14145,7 @@ export default function HostShellV2() {
                    blank; the instant the host types, the stage collapses to the
                    top and the recognition flow takes over. */
                 <CreatePage c={{
-                  smartText, setSmartText, listening, startVoice, stopVoice, intakeOpen, setIntakeOpen, intakePick, setIntakePick,
+                  smartText, setSmartText, listening, startVoice, stopVoice, voiceNote, micLast, intakeOpen, setIntakeOpen, intakePick, setIntakePick,
                   arrival, eventIsTheHostsOwn, event, setStage, assemble, dstatC, expectC, customs, parsed,
                   effType, effGuests, effDate, effEndDate, effName, effCityText, effBudget, effIsDestination, effOvernight, effTravelMode, saidOvernight,
                   fGuests, fDate, fEndDate, fCity, fBudget, fIsDestination, fOvernight, fTravelMode,
@@ -14474,7 +14413,7 @@ export default function HostShellV2() {
                   );
                 })();
                 return (
-                  <div className="yp" data-your-plan onKeyDown={(e) => { if (e.key === 'Escape' && deskMore && !deskSel) { setDeskMore(false); setTimeout(() => { try { const b = document.querySelector('[data-yp-more]'); if (b) b.focus(); } catch { /* courtesy */ } }, 0); } }}>
+                  <div className="yp" data-your-plan onKeyDown={(e) => { if (e.key === 'Escape' && deskMore && !deskSel) { setDeskMore(false); setTimeout(() => { try { const b = document.querySelector('[data-yp-more]'); if (b) focusKeepScroll(b); } catch { /* courtesy */ } }, 0); } }}>
                     <div className="yp-head" data-yp-head>
                       <h2 className="yp-title">Your plan</h2>
                       <p className="yp-sub">{[String(event.name || '').trim(), when].filter(Boolean).join(' · ')}</p>
@@ -14503,7 +14442,7 @@ export default function HostShellV2() {
                           <div className="yp-panel">
                             {dg.doors.map((d) => {
                               if (d.kind === 'more') return (
-                                <button key="more" type="button" className="yp-row neu-am-more" data-yp-more aria-expanded={moreOpen} onClick={() => { setDeskMore(!moreOpen); setTimeout(() => { try { const b = document.querySelector('[data-yp-more]'); if (b) b.focus(); } catch { /* focus is a courtesy */ } }, 0); }}>
+                                <button key="more" type="button" className="yp-row neu-am-more" data-yp-more aria-expanded={moreOpen} onClick={() => { setDeskMore(!moreOpen); setTimeout(() => { try { const b = document.querySelector('[data-yp-more]'); if (b) focusKeepScroll(b); } catch { /* focus is a courtesy */ } }, 0); }}>
                                   {sectionIcon('sections')}
                                   <span className="yp-name">{d.label}<small>{moreOpen ? 'Put the rest away' : 'The rest of the plan'}</small></span><span className="neu-yp-key" aria-hidden="true">{d.key}</span>
                                 </button>
@@ -31994,10 +31933,9 @@ export default function HostShellV2() {
             // before, in the list's own order; the ‹ › keys do the same. What she typed is kept
             // first (the item's own close commits it), then the next line opens in its place.
             const k = neuOrder.indexOf(neuItem.id);
-            const go = (id) => (id ? () => { neuItem.onClose(); openLineWithItsPrice(id); } : null);
+            // (the shared recipe: nextThrough.js / useSiblingNav.js; the order is the list's own, neuOrder)
             return <NeuItemSheet key={neuItem.id} title={neuItem.title} onClose={neuItem.onClose} foot={neuItem.foot}
-              onPrev={k > 0 ? go(neuOrder[k - 1]) : null} onNext={k >= 0 && k < neuOrder.length - 1 ? go(neuOrder[k + 1]) : null}
-              pos={k >= 0 ? (k + 1) + ' of ' + neuOrder.length : null}>{neuItem.body}</NeuItemSheet>;
+              ids={k >= 0 ? neuOrder : null} currentId={neuItem.id} onGo={(id) => { neuItem.onClose(); openLineWithItsPrice(id); }}>{neuItem.body}</NeuItemSheet>;
           })() : null}
         </>
       )}

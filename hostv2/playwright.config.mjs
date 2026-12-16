@@ -26,6 +26,10 @@ const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewports, 1440x900, 820x1180 and 390x844, dark and light (the small slice rule: a line that is 0.2% of the plan is still drawn, listed and named; owner 12/15/2026).
+  '**/smallSlices.spec.mjs',
+  // Its own viewports, 1440x900 and 390x844 (the small slice rule's side-by-side; skipped unless SS_TAG is set).
+  '**/smallSlicesComposite.spec.mjs',
   // Its own viewports, 320x568, 390x844, 820x1180, 1180x820 and 1440x900, depth dark and light and the default look (the Space, seats & helpers sheet rebuilt: one hero, one row per place item, seating as a result, helpers as people, a measured hierarchy; owner 12/15/2026).
   '**/spaceSheetIsRebuilt.spec.mjs',
   // Its own viewports, 390x844, 820x1180, 1180x820, 1440x900, 1920x1080 and 2560x1440, depth dark, depth light and the default look (the first-run splash fits wide screens and desktops: centered, to the measure, token type, one hero, a way on; owner 12/15/2026).
@@ -70,6 +74,9 @@ const SELF_PINNED = [
   '**/theEventDayFitsItsMarks.spec.mjs',   // its own four viewports, light and dark (the event day's outline and its marks, owner 12/15/2026 12:55)
   // Its own viewports, 1440x900 and 390x844, light and dark (every status dot is a dome drawn from one recipe: tile dots, the lit key's bead, legend swatches, plate marks, the Calendar's key; ?neu=1, owner 12/15/2026).
   '**/everyStatusDotIsADome.spec.mjs',
+  // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (motion round 1: one page-transition recipe, press on tiles, reduced motion; owner 12/15/2026 19:12).
+  '**/pageTransitionsAreOneRecipe.spec.mjs',
+  '**/motionR1Audit.spec.mjs',
   // Its own viewports, 1440x900 and 1180x820 (two-pane Hiring, Risks, Seats, Space and Venue in the depth look, canvas BX-*, ?neu=1, owner 12/12/2026).
   '**/twoPaneFlowsB.spec.mjs',
   // Its own viewports, 1440x900 and 1180x820 (Calendar and Hiring keep the stage's padding, Next step's plate is one plate at both; ?neu=1, owner 12/12/2026).
@@ -448,6 +455,9 @@ const SELF_PINNED = [
   '**/heroHeadlineFitsItsCard.spec.mjs',
   // Its own viewports, 360x740 to 1440x900, neu and default look (the headline fit after the independent score, owner 12/15/2026).
   '**/heroHeadlineScoreFixes.spec.mjs',
+  // Its own viewports, 1440x900 and 390x844 (next-through: the shopping line at 1440, 820 and 390, a calendar step at 820 and 390, owner 12/15/2026).
+  '**/nextThroughShopping.spec.mjs',
+  '**/nextThroughCalendarStep.spec.mjs',
 ];
 
 // VIEWPORT-INDEPENDENT specs — deliberately a separate list from SELF_PINNED,

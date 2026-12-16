@@ -47,7 +47,9 @@ test('no kit page in hostv2 points to "the current app"', async ({ page }) => {
 });
 
 test('a missing place opens hostv2’s own Venue sheet, and Back returns to the invite', async ({ page }) => {
-  await boot(page, { ...EV, venue: '', venueKind: '' });
+  // A town alone is a place (the gap is then the street address, whose one key is "Add the street address"); the place is missing
+  // only with no town either.
+  await boot(page, { ...EV, venue: '', venueKind: '', venueCity: '' });
   await kit(page).locator('.action .primary').click();
   await expect(page.locator('[data-guests-kit="invite"]')).toBeVisible();
   // The place is typed in its row (renders frame 2, 12/4/2026); a lookup, with

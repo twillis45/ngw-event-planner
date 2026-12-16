@@ -16,20 +16,25 @@
 
 // Exported so a consumer's intent map can be checked against the real bands
 // instead of a test restating them. `VIBE` stays the internal name.
+// THE HAPTIC ROLE LADDER — ONE source (owner 12/15/2026: "I don't feel any feedback on samsung for haptic").
+// Canvas: board M1 "light tap on press; success on hold complete", board FL1 tick [8,40,8] ms. Those durations are
+// below what an Android motor renders, so each role KEEPS the canvas shape (tick-gap-tick, light vs success) with
+// durations scaled to HAPTIC_FLOOR_MS or more. Undo = lower the numbers here; nothing else holds a literal.
+// A pattern alternates vibrate, pause, vibrate...: the old "[0, 28, 45, 55]" roles were a LEADING PAUSE then ONE
+// buzz, so "a firm double" and "a rising triplet" were single buzzes. Every even slot below is a real pulse.
+export const HAPTIC_FLOOR_MS = 25;
 export const VIBE_BANDS = {
-  // Durations tuned ABOVE the Android perceptible floor (~25-30ms) — a 9ms buzz
-  // technically fires but the motor renders nothing, so a haptic you can't feel is
-  // pointless. Light = ~25ms, medium = ~40ms, committed actions get a pattern.
-  tap:     22,                 // a light acknowledgement
-  select:  26,                 // a light scan-a-choice tick (Create/Invite/Menus)
+  tap:     28,                 // PRESS: a light acknowledgement (canvas M1 "light tap on press"; the sunken swap)
+  select:  26,                 // a light scan-a-choice tick (Create/Invite/Menus, dial notch, swipe)
+  tick:    [26, 40, 26],       // canvas FL1 tick-gap-tick ([8,40,8] scaled): a state change landed
   commit:  42,                 // a value committed
-  lock:    [0, 28, 45, 55],    // a decision locked — a firm double
-  seal:    [0, 30, 55, 45, 70, 60], // the one thing done — a rising triplet
-  success: [0, 24, 40, 45],    // a positive lift — lighter than seal (sent / copied / shared)
-  warning: [0, 35, 55, 40],    // a sharper double — gets the eyes (alert / over-budget / weather)
-  soft:    [0, 20],            // a single soft pulse settling (settings toggle-slide-settle)
-  advance: 24,                 // the engine moved you to what's next
-  error:   [0, 35, 30, 35],
+  lock:    [30, 50, 45],       // a decision locked: a firm double
+  seal:    [30, 50, 45, 50, 60], // the one thing done: a rising triplet
+  success: [26, 40, 26],       // a positive lift, hold-to-send complete (canvas M1 "success on hold complete")
+  warning: [40, 60, 40],       // a longer double: gets the eyes (alert / over-budget / weather)
+  soft:    26,                 // a single soft pulse settling (settings toggle-slide-settle)
+  advance: 28,                 // the engine moved you to what's next
+  error:   [40, 40, 40],
 };
 
 function reducedMotion() {

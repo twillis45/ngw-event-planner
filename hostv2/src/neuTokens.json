@@ -1,7 +1,7 @@
 {
   "$comment": "THE DEPTH LOOK'S TOKENS, ONE SOURCE (owner, 12/9/2026 9:09 AM: 'make sure we're tokenizing as we build'). The app (theme.js sets --neu-c-* from this file under ?neu=1) and the design canvas (gen/ reads this file and writes :root vars into every board) use the same values. Change a value here and both move. Dark and light from the approved canvas (gen/build.py .rz/.in/.pulse; gen/light.py).",
   "rim": {
-    "$comment": "THE 1PX RIMS (owner 12/11 04:57, light surfaces to the canvas). Each entry is [offset px, colour token]: an inset hairline drawn at that offset. Light canvas Light-YP1: raised plates have a shade line bottom-right and a white line top-left; carved wells have the shade line top-left. Dark keeps its one lit edge. THE FAN (owner 12/15 13:00, 'raised tiles have a sharp corner highlight everywhere'): a rim is drawn as one inset shadow per unit vector in fan, scaled by the offset, instead of one diagonal (d, d) offset; a diagonal offset is d thick on a straight edge but d*1.41 thick at the 45 degree point of a rounded corner. The fan keeps the hairline within 3.5% of d at every angle.",
+    "$comment": "THE 1PX RIMS (owner 12/11 04:57, light surfaces to the canvas). Each entry is [offset px, colour token]: an inset hairline drawn at that offset. Light canvas Light-YP1: raised plates have a shade line bottom-right and a white line top-left; carved wells have the shade line top-left. Dark keeps its lit top-left edge and gains a `bottom` lip (owner 12/15 18:53, 'bottom lip of tiles is faded out'): a straight 1px inset line at the bottom edge in `edgeHi`, so the lower edge reads as a line as it does in light (measured: dark bottom step -13 to -16 and a 3 to 15 device px gradient; light -57 to -108, 0.8 px). It is drawn only by the lit-edge variables of plain raised tiles (rim-edge, rim-lo-line), never by the lit key's rim-raise, so the 12/14 lip rows do not move. THE FAN (owner 12/15 13:00, 'raised tiles have a sharp corner highlight everywhere'): a rim is drawn as one inset shadow per unit vector in fan, scaled by the offset, instead of one diagonal (d, d) offset; a diagonal offset is d thick on a straight edge but d*1.41 thick at the 45 degree point of a rounded corner. The fan keeps the hairline within 3.5% of d at every angle.",
     "fan": [
       [
         1,
@@ -22,6 +22,12 @@
     ],
     "dark": {
       "raise": [
+        [
+          1,
+          "edgeHi"
+        ]
+      ],
+      "bottom": [
         [
           1,
           "edgeHi"
@@ -559,6 +565,7 @@
     "glowSpread": 1,
     "glowMix": { "done": 60, "needs": 70, "now": 75, "open": 0 },
     "open": { "fillMix": 100, "ringMix": 100 },
+    "check": { "size": 18, "stroke": 2, "hlSpec": 0, "$hl": "The specular on the done check bead, % of the spec white (the dots use dot.hlSpec). 0 = no highlight blob: the check bead is flat-lit with the same rim, edge and glow (owner 12/16 03:16, \"remove the reflection\").", "$why": "The done check drawn on the done dome (owner 12/15/2026 19:28): the dome is size px across, the tick a stroke px wide in the plate's page tone. Same bead, same edge, same glow as every other dot." },
     "minDelta": 0.08,
     "$minDelta": "The least luminance the lit top-left third of a dot may have over its shaded bottom-right third, measured from pixels (0 to 1). e2e/everyStatusDotIsADome.spec.mjs fails any dot under it."
   },
@@ -567,6 +574,10 @@
     "done": "ok",
     "needs": "warnLight",
     "now": "accent",
+    "ink": { "needs": "warnRing", "next": "accentInk", "open": "muted", "done": "ok" },
+    "inkOn": { "needs": true, "next": false, "open": false, "done": false },
+    "$ink": "STATUS TILES WEAR THEIR STATUS (owner 12/15/2026 18:58 and 19:00, \"if tile is amber the icon and copy should match lip and dot\"; \"status tiles\"). ink is the color of a status tile's ICON and its COPY, one per STATUS word (statusLegend.js STATUS.<state>.ink, set by theme.js as --neu-status-<state>-ink). inkOn turns a state on: ONLY needs (amber) ships on. next (blue), open (grey) and done (green) are measured and left off: done is a green dot only (standing ruling) and open and next-up are the owner's to pick; flip one to true to turn it on, nothing else changes. A state's ICON wears its ink only when the ink clears 3:1 on the plate, and its COPY only when it clears inkTextMin (theme.js measures the ratio on the plate and sets html[data-status-ink-icon] and [data-status-ink-text]). Light amber (#B06400, 3.69:1) therefore keeps its icon amber but its copy stays the normal tile ink: OWNER RULING 12/16 02:41 (the 0.5px hairline on the amber copy \"reads as a dirty double-outlined smear\"; \"copy in bold black should be ok\"), which closes the hairline-versus-none-versus-darker-amber question. Dark amber copy (7.57:1) wears the ink. This is a deliberate exception to Studio Matte's \"secondary text is steel, not amber\": that rule is for ordinary secondary text, this is a status tile.",
+    "inkTextMin": 4.5,
     "tintPct": 30,
     "$tint": "30 (owner 12/10 5:37 AM, \"1 day late\": is this the correct colour?): at 16 the amber fill under ink read beige; 30 reads amber and ink still reads on it.",
     "lip": {

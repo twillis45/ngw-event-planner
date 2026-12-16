@@ -23,7 +23,9 @@ import { dateIn, settled, sheetSettled } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const CODE = 'choose-invite-code-000001';
-const SUGGESTED = 'It wouldn’t be the same without you';
+// The suggested line is the OCCASION TABLE's for this plan (a Thanksgiving: src/lib/inviteOccasions.js, owner 12/10/2026); the generic
+// "It wouldn’t be the same without you" is only the line for an occasion the table has no row for.
+const SUGGESTED = 'Come grateful, come hungry';
 const MINE = 'Come hungry, and bring a story from your year.';
 const NOTICE = 'Just a preview — replies here stay on this phone. To answer, use the invite link you were sent, or message Dana.';
 

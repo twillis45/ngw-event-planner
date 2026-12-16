@@ -59,7 +59,7 @@
 [data-neu] .neu-iv-step:disabled{ opacity:.3; cursor:default; }
 [data-neu] .neu-iv-step:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:-2px; }
 [data-neu] .neu-iv-dots{ display:inline-flex; align-items:center; gap:6px; padding:6px 8px; border-radius:999px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
-[data-neu] .neu-iv-dot{ width:7px; height:7px; border-radius:999px; background:var(--neu-c-faint); flex:0 0 auto; transition:width .2s ease; }
+[data-neu] .neu-iv-dot{ width:7px; height:7px; border-radius:999px; background:var(--neu-c-faint); flex:0 0 auto; transition:width var(--ms-base) ease; }
 [data-neu] .neu-iv-dot.is-on{ width:22px; background:var(--neu-c-bar); box-shadow:var(--neu-glow-now); }
 [data-neu] .neu-iv-hint{ margin:0; text-align:center; font-size:11.5px; color:var(--neu-c-ink2); white-space:nowrap; flex:0 0 auto; }
 [data-neu] .neu-iv-alt{ display:flex; justify-content:space-between; gap:0; flex:0 0 auto; margin-top:-6px; }
