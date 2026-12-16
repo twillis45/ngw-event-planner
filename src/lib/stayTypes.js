@@ -77,9 +77,10 @@ export function mealPlansOffered(event, allIds) {
 /** The event patch that records a stay: the one field. "How are guests staying?" stays its own question (how guests book). */
 export const stayPatch = (id) => (stayType(id) ? { stayType: id } : null);
 
-/** What the Food page says when there is no kitchen: "Eaten out" unless the stay itself serves the meals (all-inclusive, a cruise). */
+/** What the Food page says when there is no kitchen: "Eaten out" unless the stay itself serves the meals (all-inclusive, a cruise).
+ *  hideSourcing is true on EVERY no-kitchen stay: "How it’s sourced · Grocery · one-stop" is a shopping answer, and a hotel has nothing to shop for (12/16/2026, couples food walk gap 1). */
 export function noKitchenWords(event) {
   const s = stayTypeOf(event);
   if (s && s.meals === 'all') return { figure: 'Meals included', line: 'No shopping list here: the stay serves the meals.', guide: 'The stay serves the meals, so there is nothing to shop for.', hideSourcing: true };
-  return { figure: 'Eaten out', line: 'No shopping list here: no kitchen on this trip, so meals are eaten out.', guide: 'Nothing to shop for, so there is no bought count to keep.', hideSourcing: false };
+  return { figure: 'Eaten out', line: 'No shopping list here: no kitchen on this trip, so meals are eaten out.', guide: 'Nothing to shop for, so there is no bought count to keep.', hideSourcing: true };
 }

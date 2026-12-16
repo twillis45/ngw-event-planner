@@ -19,6 +19,7 @@ import { cookDecisionFor, cookTasksFor, cookRisksFor, cookLeverOf } from './cook
 import { aOccasion } from '../occasionWords';
 import { sharedSafetyRisksFor, inWarmMonths } from './sharedSafety';
 import { sharedCommonRisksFor } from './sharedCommon';
+import { tripKind } from '../tripCopy';
 import { cashBarDecisionsFor, cashBarKeeps, aliasedChoices } from './cashBarCover';
 import { cateredCourseDecisionsFor, cateredCourseCovers, cateredCoursePendingWhy } from './cateredCourse';
 import { serviceStyleDecisionsFor } from './serviceStyles';
@@ -3732,7 +3733,7 @@ export function playbookRisks(event, domain) {
   // risk is treated as already covered (isPairPlan; the same declaration as above).
   const coveredTopics = [...shown.map((r) => r.topic).filter(Boolean), ...(isPairPlan(pb) ? ['headcount'] : [])];
   const commonRisks = sharedCommonRisksFor(commonFactsFor(event, facts), coveredTopics,
-    pb.headcountLockDays, (id) => !!status[id]);
+    pb.headcountLockDays, (id) => !!status[id], !!tripKind(event));
   const dre = domain ? RISK_DOMAIN_RE[domain] : null;
   const items = [...authoredRisks, ...sharedRisks, ...commonRisks]
     .filter((r) => r && r.trigger && r.mitigation)
@@ -3760,7 +3761,7 @@ export function playbookRisks(event, domain) {
     // "Wrong or late to the caterer" and a guarantee "on a stale number"
     // retire once the caterer has been given a count (catererCount), or no
     // caterer is hired.
-    .filter((r) => !(/final headcount still not (?:confirmed|locked)/i.test(String(r.trigger || '')) && (Number(event.guestCount) > 0 || event.guestCountLocked === true)))
+    .filter((r) => !(/(?:final headcount|who’s going is) still not (?:confirmed|locked)/i.test(String(r.trigger || '')) && (Number(event.guestCount) > 0 || event.guestCountLocked === true)))
     .filter((r) => !(/wrong or late to the caterer|headcount guarantee is submitted on a stale/i.test(String(r.trigger || ''))
       && (Number(event.catererCount) > 0 || !(() => { try { return catererHired(event); } catch (_e) { return true; } })())))
     .filter((r) => !dre || dre.test(`${r.id || ''} ${r.trigger}`)) // match the trigger/id, not the fix (mitigations mention "guest" generically)

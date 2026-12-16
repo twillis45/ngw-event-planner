@@ -7,6 +7,7 @@
 // checklist. Today is what's late, what's due today and the rest of this week
 // (on the event day, the day's run by time); Week is a day-by-day list (made
 // for a phone); Month is a grid whose days open their list below it.
+import { tripWord } from '@app/lib/tripCopy';
 import NeuCalendarRail from './NeuCalendarRail.jsx';
 import { neuOn } from './neuMode.js';
 import { useEffect, useMemo, useState } from 'react';
@@ -711,7 +712,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
             ? <button type="button" className="neu-cal-once" data-cal-ics onClick={() => addToCalendar(event)}>Or download a one-time copy</button>
             : <button type="button" className="mini" data-cal-ics onClick={() => addToCalendar(event)}>Add to my calendar</button>
         )}
-        <p className="grounding neu-cal-source" style={{ margin: 0 }}>Every date here comes from your checklist and your vendors. Change it there and it moves here.</p>
+        <p className="grounding neu-cal-source" style={{ margin: 0 }}>{tripWord(event, 'calendarSource', 'Every date here comes from your checklist and your vendors. Change it there and it moves here.')}</p>
         {/* THE WAY OUT ON A LANDSCAPE IPAD (dead-ends audit F8, 12/14/2026): from 1024 the sheet's handle and Done are hidden (the
             sidebar is the exit), and a touch screen has no Escape. This Done is drawn only there; below 1024 the sheet's own head has one. */}
         {onDone && <button type="button" className="neu-cal-donekey" data-cal-done onClick={onDone}>Done</button>}
@@ -719,7 +720,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
       ) : (
       <div className="cal-foot">
         <p className="grounding" style={{ margin: 0 }}>
-          From your checklist and your vendors — change a step there and it moves here.
+          {tripWord(event, 'calendarSourceShort', 'From your checklist and your vendors — change a step there and it moves here.')}
         </p>
         {items.length > 0 && (
           <>

@@ -23,6 +23,8 @@ import {
   celebrationAppliesWith, celebrationNight, celebrationTitle, celebrationPlace,
   aroundMeals, mealsOutPayer, placeWithArticle,
 } from './tripMeals';
+import { stayTypeOf } from './stayTypes';
+import { tripWord } from './tripCopy';
 
 /** The celebration dinner applies to this event (destination, multi-day, a type with one). */
 export function celebrationApplies(event) {
@@ -111,14 +113,34 @@ export function tripFoodMoney(event, { foodEstimate } = {}) {
   };
 }
 
-/** "1 out together · 4 at the house · 2 on your own" — the around layer in words. */
-export function aroundSummary(money) {
+/** "1 out together · 4 at the house · 2 on your own" — the around layer in words. A trip for two says "cooked in", never "the house". */
+export function aroundSummary(money, ev) {
   const by = Object.fromEntries(((money && money.around && money.around.rows) || []).map((r) => [r.mode, r.count]));
+  const out = tripWord(ev, 'mealsOutSummary', (n) => `${n} out together`);
+  const inn = tripWord(ev, 'mealsInSummary', (n) => `${n} at the house`);
   return [
-    by.out ? `${by.out} out together` : null,
-    by.house ? `${by.house} at the house` : null,
+    by.out ? out(by.out) : null,
+    by.house ? inn(by.house) : null,
     by.own ? `${by.own} on your own` : null,
   ].filter(Boolean).join(' · ');
+}
+
+/**
+ * tripFoodReading(event, money) → { kind: 'included' | 'amount' | 'notSet' }
+ * What the "Food across the trip" figure may SAY. A number is printed only when it is a real one:
+ *   included — the stay serves the meals (all-inclusive, a cruise) and there is no dinner of the host's to price: the meals are in
+ *              the stay's price, which this app does not know, so it says so instead of "$0".
+ *   amount   — something is priced, or every planned meal is genuinely $0 to the host (each pays, on their own) with none unpriced.
+ *   notSet   — nothing is planned, or what is planned has no price source: a $0 here would be a number nobody entered or measured.
+ */
+export function tripFoodReading(event, money) {
+  const m = money || {};
+  const stay = stayTypeOf(event);
+  if (stay && stay.meals === 'all' && !m.celebration) return { kind: 'included' };
+  const planned = (m.around && m.around.planned) || 0;
+  if ((m.totalHigh || 0) > 0) return { kind: 'amount' };
+  if (planned > 0 && !(m.unpricedMeals > 0) && !(m.celebration && m.celebration.low == null)) return { kind: 'amount' };
+  return { kind: 'notSet' };
 }
 
 /**

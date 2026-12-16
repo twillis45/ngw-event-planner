@@ -47,7 +47,8 @@ describe('a stay that serves the meals is not called "eaten out"', () => {
     it(`${s.id}: the no-kitchen words match what the stay covers`, () => {
       const w = noKitchenWords(trip({ stayType: s.id }));
       if (s.meals === 'all') { expect(w.figure, s.id).toBe('Meals included'); expect(w.line).not.toMatch(/eaten out/i); expect(w.hideSourcing).toBe(true); }
-      else { expect(w.figure, s.id).toBe('Eaten out'); expect(w.hideSourcing).toBe(false); }
+      // hideSourcing is true on EVERY no-kitchen stay (12/16/2026, couples food walk gap 1): "Grocery · one-stop" is a shopping answer and there is nothing to shop for.
+      else { expect(w.figure, s.id).toBe('Eaten out'); expect(w.hideSourcing).toBe(true); }
     });
   }
 });

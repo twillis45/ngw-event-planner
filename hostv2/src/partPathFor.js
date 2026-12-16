@@ -19,6 +19,7 @@ import { FOOD_PART, foodPathState, VENUE_PART, venuePathState, MONEY_PART, money
   VENDORS_PART, vendorsPathState, CALLS_PART, callsPathState, engineChoice, goWithLabel, shortPick } from '@app/lib/partPaths';
 import { SPACE_PART, spacePathState, SEATING_PART, seatingPathState, DATE_PART, datePathState } from '@app/lib/partPathsB';
 import { guestPath, guestPathState } from '@app/lib/guestPath';
+import { tripWord } from '@app/lib/tripCopy';
 import { heartFieldsFor } from '@app/lib/heartPrompts';
 import { led } from './partsEngine.js';
 import { checklistModel } from './ChecklistPartPage.jsx';
@@ -36,7 +37,8 @@ export function foodAskKey(event, s) {
   return pick ? goWithLabel(shortPick(pick)) : null;
 }
 /** Guests' open answers, by the step's own count ("Your answers · 3 to answer"). */
-export const guestAskKey = (n) => (n === 1 ? 'Answer the guest question' : 'Answer the ' + n + ' guest questions');
+// A trip has travelers, not guests (tripCopyLeak, 12/16/2026): the one key reads the trip's word through tripWord.
+export const guestAskKey = (n, ev = null) => { const w = tripWord(ev, 'askerWord', 'guest'); return n === 1 ? 'Answer the ' + w + ' question' : 'Answer the ' + n + ' ' + w + ' questions'; };
 
 const EMPTY_SEATING = { tables: [], totals: {}, confirmed: [], unassigned: [], dietChips: [], accessibleSeats: [] };
 
@@ -94,7 +96,7 @@ export function partPathFor(page, x) {
     case 'guests': {
       const s = guestPathState(event, { waiting: x.waiting || 0 });
       const path = guestPath(s, '');
-      return { s, path, ask: path.current === 'answers' && s.qs.length ? guestAskKey(s.qs.length) : null };
+      return { s, path, ask: path.current === 'answers' && s.qs.length ? guestAskKey(s.qs.length, event) : null };
     }
     default: return null;
   }

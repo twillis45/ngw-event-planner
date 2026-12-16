@@ -12,6 +12,7 @@
 //
 // A step shows done only from a saved host fact (#367's rule): our proposed
 // start time is ours, not hers, so "Arrival time" is not done until she says.
+import { tripKind } from './tripCopy';
 import { venuePathState } from './partPaths';
 import { partQuestions } from './partPath';
 import { eventSpanLabel } from './eventDates';
@@ -155,7 +156,8 @@ export function spacePathState(ev, { capacity = null, helpers = [], seating = nu
   return {
     qs: [],
     place: venuePathState(e).place,
-    tables: guests && n && style !== 'buffet' ? {
+    // A trip has no tables: its "Who sits where" door is hidden (sectionDirectory VOICE.trip.seating), so the Tables step and its row do not exist (tripCopyLeak, Group Trip 390).
+    tables: guests && n && style !== 'buffet' && !tripKind(e) ? {
       n,
       basis,
       host: basis === 'host',

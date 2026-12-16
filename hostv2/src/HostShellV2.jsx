@@ -467,10 +467,10 @@ import { venueFor, setVenue, confirmVenue, formatVenueAddress, venueGeoQuery, ad
 import { venueHeadline, familyHeadline, helpHeadline, vendorsEmptyHeadline, seatingEmptyHeadline, tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
 import { guestItinerary, dayLabelFor } from '@app/lib/itinerary';
-import { noBoardNote, tripWord, tripKind } from '@app/lib/tripCopy';
+import { noBoardNote, tripWord, tripKind, mealPlanWords, stayLabelWords } from '@app/lib/tripCopy';
 import { STAY_TYPES, stayTypeOf, stayPatch, mealPlansOffered, noKitchenWords } from '@app/lib/stayTypes';
 import { tripDays, celebrationNight, celebrationTitle, celebrationPlace, aroundMeals, mealsOutPayer, placeWithArticle, MEAL_PLANS, MEAL_MODES, MEAL_PAYERS, MEAL_LABEL, tripIsMultiDay, DINNER_GROUP, groupDinnerSteps } from '@app/lib/tripMeals';
-import { celebrationApplies, tripFoodMoney, aroundSummary, dinnerParts, RESTAURANT_DINNER } from '@app/lib/tripFood';
+import { celebrationApplies, tripFoodMoney, tripFoodReading, aroundSummary, dinnerParts, RESTAURANT_DINNER } from '@app/lib/tripFood';
 import { spanIntel, shouldAskSpan } from '@app/lib/eventSpan';
 import { mayExhale, calmVetoFor } from '@app/lib/exhaleGate';
 import { checklistRouteFor, actionRoute, upNextRoute } from '@app/lib/taskRoute';
@@ -9510,7 +9510,9 @@ export default function HostShellV2() {
     const by = Object.fromEntries(mo.around.rows.map((r) => [r.mode, r]));
     const money = (lo, hi) => (lo === hi ? fmt(lo) : `${fmt(lo)}–${fmt(hi)}`);
     const unpriced = mo.unpricedMeals;
-    const summary = aroundSummary(mo);
+    const summary = aroundSummary(mo, event);
+    const reading = tripFoodReading(event, mo);
+    const figure = reading.kind === 'included' ? 'Included' : reading.kind === 'notSet' ? 'Not set' : money(mo.totalLow, mo.totalHigh);
     return (
       <div className="trip-layers" data-trip-layers={where}>
         <Eyebrow>Food across the trip</Eyebrow>
@@ -9518,10 +9520,10 @@ export default function HostShellV2() {
             the trip total is a line, not a second big number; Your money
             leads with it. */}
         {where === 'money'
-          ? <BigValue style={{ fontVariantNumeric: 'tabular-nums' }}>{money(mo.totalLow, mo.totalHigh)}</BigValue>
-          : <div className="trip-total" data-trip-total>{money(mo.totalLow, mo.totalHigh)}</div>}
+          ? <BigValue style={{ fontVariantNumeric: 'tabular-nums' }}>{figure}</BigValue>
+          : <div className="trip-total" data-trip-total>{figure}</div>}
         <Grounding gap={ASK_RHYTHM.valueToWhy}>
-          {`what you pay for${trip.cel ? ' · the dinner' : ''}${unpriced ? ` · plus ${unpriced} meal${unpriced === 1 ? '' : 's'} that still need${unpriced === 1 ? 's' : ''} a price source` : ''}`}
+          {reading.kind === 'included' ? 'the stay serves the meals · what you pay for is in the stay’s price' : reading.kind === 'notSet' ? 'plan the meals and what you pay for shows here' : `what you pay for${trip.cel ? ' · the dinner' : ''}${unpriced ? ` · plus ${unpriced} meal${unpriced === 1 ? '' : 's'} that still need${unpriced === 1 ? 's' : ''} a price source` : ''}`}
         </Grounding>
         <div className="fstat-list" style={{ marginTop: 'var(--sp-3)' }}>
           {trip.cel && mo.celebration && (
@@ -9531,18 +9533,18 @@ export default function HostShellV2() {
             </button>
           )}
           <button type="button" className="fstat" data-layer="around" onClick={() => goToSection('days')}>
-            <span className="fstat-l">{trip.cel ? 'Around it' : 'Meals on the trip'}<span className="trip-part-sub">{mo.around.planned ? `${mo.around.total} meals · ${summary}` : `${mo.around.total} meals · not planned yet`}</span></span>
-            <RowValue status={rowStatus({ settled: !!mo.around.planned })} chev>{mo.around.planned ? (by.out && by.out.low ? `${money(by.out.low, by.out.high)} to you` : '$0 to you') : 'plan them'}</RowValue>
+            <span className="fstat-l">{trip.cel ? 'Around it' : 'Meals on the trip'}<span className="trip-part-sub">{reading.kind === 'included' ? `${mo.around.total} meals · the stay serves them` : mo.around.planned ? `${mo.around.total} meals · ${summary}` : `${mo.around.total} meals · not planned yet`}</span></span>
+            <RowValue status={reading.kind === 'included' ? 'settled' : rowStatus({ settled: !!mo.around.planned })} chev>{reading.kind === 'included' ? 'included' : mo.around.planned ? (by.out && by.out.low ? `${money(by.out.low, by.out.high)} to you` : '$0 to you') : 'plan them'}</RowValue>
           </button>
         </div>
         {mo.around.planned > 0 && (
           <div className="trip-around" data-around-rows>
             {by.out && by.out.count > 0 && (
-              <div className="trip-money-line"><span>{by.out.count} group meal{by.out.count === 1 ? '' : 's'} out<span className="trip-part-sub">{by.out.payer === 'host' ? 'You cover them · dinners at $25–$75 a head' : by.out.payer === 'split' ? 'Split evenly at the table' : 'Each pays · about $25–$75 a head a dinner'}</span></span>
+              <div className="trip-money-line"><span>{tripWord(event, 'mealsOut', (n) => `${n} group meal${n === 1 ? '' : 's'} out`)(by.out.count)}<span className="trip-part-sub">{by.out.payer === 'host' ? 'You cover them · dinners at $25–$75 a head' : by.out.payer === 'split' ? 'Split evenly at the table' : 'Each pays · about $25–$75 a head a dinner'}</span></span>
                 <strong>{by.out.payer === 'host' ? (by.out.low ? `${money(by.out.low, by.out.high)}${by.out.unpriced ? ' + needs a price source' : ''}` : 'needs a price source') : '$0 to you'}</strong></div>
             )}
             {by.house && by.house.count > 0 && (
-              <div className="trip-money-line"><span>{by.house.count} meal{by.house.count === 1 ? '' : 's'} at the house<span className="trip-part-sub">Groceries for the group · one person holds the list</span></span><em>needs a price source</em></div>
+              <div className="trip-money-line"><span>{tripWord(event, 'mealsIn', (n) => `${n} meal${n === 1 ? '' : 's'} at the house`)(by.house.count)}<span className="trip-part-sub">{tripWord(event, 'mealsInSub', 'Groceries for the group · one person holds the list')}</span></span><em>needs a price source</em></div>
             )}
             {by.own && by.own.count > 0 && (
               <div className="trip-money-line"><span>{by.own.count} on your own<span className="trip-part-sub">Each person buys their own</span></span><strong>$0 to you</strong></div>
@@ -16920,7 +16922,7 @@ export default function HostShellV2() {
                   )}
                 </div>
                 <button className="tile tile-b" onClick={() => setSheet({ kind: 'guests' })}>
-                  <div className="t-label">Guests</div>
+                  <div className="t-label">{voiceLabel(event, 'guests', 'Guests')}</div>
                   <div>
                     <div className="t-num">{guests ? gAnim : '—'}</div>
                     {/* When the host keeps a ROSTER, the honest line is who has actually
@@ -19627,9 +19629,9 @@ export default function HostShellV2() {
                       (src/lib/stayTypes.js). The stay's own food questions are calls on the Food page. Unanswered, it keeps the kitchen-ask hook. */}
                   <div className="trip-card" data-stay-ask {...(!stayNow ? { 'data-kitchen-ask': '' } : {})}>
                     <strong className="trip-card-t">What kind of stay?</strong>
-                    <GuideLine>{stayNow ? `${stayNow.label}. ${stayNow.sub}.` : (/couple/i.test(String(event.type || '')) ? 'Where you stay decides whether the food plan is a grocery run or a set of reservations.' : 'Where everyone sleeps decides whether the food plan is a grocery run or a set of reservations.')}</GuideLine>
+                    <GuideLine>{stayNow ? `${stayLabelWords(event, stayNow)}. ${stayNow.sub}.` : (/couple/i.test(String(event.type || '')) ? 'Where you stay decides whether the food plan is a grocery run or a set of reservations.' : 'Where everyone sleeps decides whether the food plan is a grocery run or a set of reservations.')}</GuideLine>
                     <OptionList ariaLabel="What kind of stay?" style={{ marginTop: 'var(--sp-2)' }}
-                      options={STAY_TYPES.map((a) => ({ value: a.id, label: /couple/i.test(String(event.type || '')) ? (a.id === 'hotel' ? 'A hotel or resort' : a.id === 'rental' ? 'A rental we book' : a.label) : a.label }))}
+                      options={STAY_TYPES.map((a) => ({ value: a.id, label: stayLabelWords(event, a) }))}
                       value={stayNow ? stayNow.id : null}
                       onPick={(id) => { const a = STAY_TYPES.find((x) => x.id === id); patchEvent(a.pick ? settleChoicePatch(event, 'dest_lodging', a.pick, 'host') : stayPatch(a.id), a.kitchen ? 'A kitchen — house meals are on the table.' : 'Saved — the food plan follows the stay.'); }} />
                     <p className="v-meta">{/couple/i.test(String(event.type || '')) ? 'Same answer as “Where you are staying” — one question, saved once.' : 'Same answer as “How are guests staying?” — one question, saved once.'}</p>
@@ -19637,14 +19639,14 @@ export default function HostShellV2() {
                   {included ? (
                     <div className="trip-card" data-meals-included>
                       <strong className="trip-card-t">Meals are included</strong>
-                      <GuideLine>{`${stayNow.label.replace(/^An? /, 'The ')} serves the meals, so there is no meal plan to build. What is left is on the Food page.`}</GuideLine>
+                      <GuideLine>{`${stayLabelWords(event, stayNow).replace(/^An? /, 'The ')} serves the meals, so there is no meal plan to build. What is left is on the Food page.`}</GuideLine>
                     </div>
                   ) : (
                   <>
                   <div className="shelf-label">How do the other meals work?</div>
                   <GuideLine>{`${m.total} meals ${trip.cel ? 'around the dinner' : 'on the trip'}, ${first.label} to ${last.label}. Pick a starting point, then change any meal.`}</GuideLine>
                   <OptionList ariaLabel="How do the other meals work?" style={{ marginTop: 'var(--sp-2)' }}
-                    options={MEAL_PLANS.filter((p) => plansOn.includes(p.id)).map((p) => ({ value: p.id, label: p.label, sub: p.id === 'own' && !trip.cel ? 'Nobody plans a group meal' : p.sub }))}
+                    options={MEAL_PLANS.filter((p) => plansOn.includes(p.id)).map((p0) => { const p = mealPlanWords(event, p0); return { value: p.id, label: p.label, sub: p.id === 'own' && !trip.cel ? tripWord(event, 'mealOwnNoDinner', 'Nobody plans a group meal') : p.sub }; })}
                     value={m.plan} onPick={(id) => setTripMeals({ plan: id }, 'Meals set — change any one below.')} />
                   </>
                   )}
@@ -20261,7 +20263,7 @@ export default function HostShellV2() {
                                       settleChoicePatch(event, 'dest_lodging', a.pick, 'host'),
                                       a.kitchen
                                         ? 'A kitchen — the food plan is a grocery run.'
-                                        : 'No kitchen — the food plan is reservations.')}>{/couple/i.test(String(event.type || '')) ? (a.id === 'hotel' ? 'A hotel or resort' : a.id === 'rental' ? 'A rental we book' : a.label) : a.label}</button>
+                                        : 'No kitchen — the food plan is reservations.')}>{stayLabelWords(event, a)}</button>
                                   ))}
                                 </div>
                               )}

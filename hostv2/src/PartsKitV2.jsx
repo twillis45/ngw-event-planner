@@ -62,7 +62,7 @@ import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
 
 // A trip names these pages by its voiced door (sectionDirectory VOICE), not the party's title.
-const VOICED_PAGE = { food: 'food', venue: 'venue', vendors: 'vendors' };
+const VOICED_PAGE = { food: 'food', venue: 'venue', vendors: 'vendors', space: 'space' };
 export const partTitle = (page, ev) => ((VOICED_PAGE[page] && rowVoice(ev, VOICED_PAGE[page])) || {}).label || PART_TITLE[page];
 export const PART_TITLE = { food: 'Food, drinks & supplies', venue: 'Venue', money: 'Your money', vendors: VENDORS_TITLE, calls: CALLS_TITLE, checklist: CHECKLIST_TITLE, date: DATE_TITLE, space: SPACE_TITLE, seating: SEATING_TITLE, risks: RISKS_TITLE, meaning: MEANING_TITLE };
 const back = <Glyph name="chevron" back size={20} />;
@@ -128,7 +128,9 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine: engineIn
   const doneCopy = neuIsOn() && !s.qs.length && pathStatus(path) === 'done' ? foodDoneCopy({ s, rows: bringingRows(fp), lead: engine && (engine.lead || engine.planNext) }) : null;
   const handoff = doneCopy ? <DoneCard copy={doneCopy} part="food" onBack={onBack} /> : null;
   const tier = (fp.sourcingTiers || []).length ? (() => { try { return sourcingTier(event.sourcing); } catch { return null; } })() : null;
-  const sourcingEl = tier && <PartRows data="sourcing" rows={[{ key: 'sourcing-row', label: 'How it’s sourced', sub: event.sourcing ? tier.note : 'Our pick · ' + tier.note, val: tier.label, go: a.sourcing }]} />;
+  // ONE GATE for the sourcing row (a grocery tier is a shopping answer): it is withheld whenever the stay has no kitchen (stayTypes.noKitchenWords).
+  const showSourcing = !!tier && !(noKitchen && noKitchenWords(event).hideSourcing);
+  const sourcingEl = showSourcing && <PartRows data="sourcing" rows={[{ key: 'sourcing-row', label: 'How it’s sourced', sub: event.sourcing ? tier.note : 'Our pick · ' + tier.note, val: tier.label, go: a.sourcing }]} />;
   const tapMap = { approach: a.choices, menu: a.choices, diet: a.diet, bring: a.bring, list: a.list, bought: a.list };
   const goMap = { menu: a.choices, diet: a.diet, bring: a.bring, add: a.add, shop: a.list, ...engineGo(engine) };
   // PAST 600PX (canvas FD-D, FD-IL, FD-IP): the next step as one lit key with the path under it; the list and who is bringing what beside it.
@@ -186,7 +188,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine: engineIn
   })() : null;
   const after = (<>
     <EngineBlock engine={engine} path={path} />
-    {tier && !(noKitchen && noKitchenWords(event).hideSourcing) && <PartRows data="sourcing" rows={[{ key: 'sourcing-row', label: 'How it’s sourced', sub: event.sourcing ? tier.note : 'Our pick · ' + tier.note, val: tier.label, go: a.sourcing }]} />}
+    {showSourcing && <PartRows data="sourcing" rows={[{ key: 'sourcing-row', label: 'How it’s sourced', sub: event.sourcing ? tier.note : 'Our pick · ' + tier.note, val: tier.label, go: a.sourcing }]} />}
     {noKitchen && (neuIsOn()
       ? <NeuNoKitchen onBring={a.bring} onCaterer={a.vendors} />
       : <p className="fine" data-no-kitchen>{noKitchenWords(event).line}</p>)}

@@ -22,6 +22,10 @@ const COMMON = {
   venuePlaceholder: 'For example: The Harbor Inn, or 12 Main St',
   passNothing: 'The companies you book pay us nothing — no lead fees, no pay-to-play placement, nothing baked into their quotes. That’s why the pass exists.',
   waitingBookings: 'bookings',
+  askerWord: 'traveler',
+  openGuests: 'See who’s going ›',
+  calendarSource: 'Every date here comes from your checklist and your bookings. Change it there and it moves here.',
+  calendarSourceShort: 'From your checklist and your bookings — change a step there and it moves here.',
 };
 const WORDS = {
   pair: {
@@ -30,6 +34,14 @@ const WORDS = {
     familySees: 'When and where, the day-by-day plan, the checklist, and what is booked.',
     familyWontSee: 'Traveler names or contact details, any money, or your notes.',
     costPoolNote: 'This sits beside your budget, not inside it — the pool never gets totaled up.',
+    // Meals for two: a couple has a table for two, not a group dinner, and no "house" unless they rent one (12/16/2026, couples food walk gap 3).
+    mealOwnNoDinner: 'Nothing planned together',
+    mealsOut: (n) => `${n} meal${n === 1 ? '' : 's'} out together`,
+    mealsIn: (n) => `${n} meal${n === 1 ? '' : 's'} cooked in`,
+    mealsInSub: 'Groceries for the two of you',
+    mealsOutPayerHost: 'You cover them · dinners at $25–$75 a head',
+    mealsOutSummary: (n) => `${n} out together`,
+    mealsInSummary: (n) => `${n} cooked in`,
   },
   group: {
     ...COMMON,
@@ -49,3 +61,15 @@ export const noBoardNote = (ev, board, ask) => {
 export const tripWords = (ev) => { const k = tripKind(ev); return k ? WORDS[k] : null; };
 /** `fallback` unless the event is a trip with its own word for `key`. */
 export const tripWord = (ev, key, fallback) => { const w = tripWords(ev); return (w && w[key]) || fallback; };
+
+/** The meal plans' starting points, voiced for the trip: a couple's "group dinner" is a table for two. One source for the sheet's list and the walk. */
+const PAIR_MEAL_PLANS = {
+  own: { sub: 'The dinner is the one shared meal' },
+  dinners: { label: 'A table for two each night', sub: 'Lunch on your own · breakfast in when there’s a kitchen' },
+  house: { label: 'We cook together', sub: 'Breakfasts and dinners at the rental · needs the rental’s kitchen' },
+};
+export const mealPlanWords = (ev, plan) => (tripKind(ev) === 'pair' && PAIR_MEAL_PLANS[plan.id] ? { ...plan, ...PAIR_MEAL_PLANS[plan.id] } : plan);
+
+/** The stay's name for this trip: a couple books "a hotel or resort" and "a rental we book"; everyone else keeps the table's label. The card's intro and its list both read this. */
+const PAIR_STAY_LABELS = { hotel: 'A hotel or resort', rental: 'A rental we book' };
+export const stayLabelWords = (ev, stay) => (stay && tripKind(ev) === 'pair' && PAIR_STAY_LABELS[stay.id]) || (stay && stay.label) || '';
