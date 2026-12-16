@@ -7456,7 +7456,7 @@ export default function HostShellV2() {
     // holding roughly 700px/s: 24px still opens in the 240ms floor, 320px now
     // takes 457ms instead of 300. Far sheets read as travelling further
     // rather than faster, which is what distance is supposed to mean.
-    el.style.setProperty('--sheet-ms', Math.round(Math.max(240, Math.min(520, fromY / 0.7))) + 'ms');
+    el.style.setProperty('--sheet-ms', Math.round(Math.max(240, Math.min(260, fromY / 0.7))) + 'ms');
     el.style.animation = '';
   }, [sheet && sheet.kind, sheet && sheet.focus]);
   // The meaning sheet can be opened generically (Sections directory) which

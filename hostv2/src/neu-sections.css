@@ -77,7 +77,7 @@
 [data-neu] .sl-index .tt-tile{
   min-height:72px; padding:14px 16px; border:0; border-radius:18px;
   background:var(--bg); box-shadow:var(--neu-raise-sm); font-weight:600;
-  transition:box-shadow .15s ease, transform .15s ease;
+  transition:box-shadow var(--ms-fast) ease, transform var(--ms-fast) ease;
 }
 [data-neu] .sl-index .tt-tile:hover{ background:var(--bg); }
 [data-neu] .sl-index .tt-tile:active{ box-shadow:var(--neu-press); transform:translateY(1px); }

@@ -1,0 +1,155 @@
+{
+ "vp": "t820",
+ "theme": "dark",
+ "event": "couples",
+ "scenarios": {
+  "tabChange": {
+   "label": "tab Next step -> Your plan",
+   "animations": [],
+   "frames": 58,
+   "frameMaxMs": 17,
+   "framesOver50": 0,
+   "framesOver20": 0,
+   "longAnimationFrames": [],
+   "cls": 0,
+   "firstMutationMs": 35,
+   "pointerDownMs": 13,
+   "clickMs": 14,
+   "where": {
+    "focus": "button.shell-tab",
+    "inBody": false,
+    "winY": 0,
+    "scrolled": [],
+    "sheets": 0
+   }
+  },
+  "partOpen": {
+   "label": "section door -> part page",
+   "animations": [
+    {
+     "target": "div.gk.gk-v2",
+     "kind": "animation:sheetrise",
+     "props": [
+      "transform",
+      "opacity"
+     ],
+     "duration": 457,
+     "delay": 0,
+     "endDelay": 0,
+     "easing": "linear",
+     "iterations": 1,
+     "firstSeenMs": 53,
+     "layout": false,
+     "infinite": false
+    },
+    {
+     "target": "main.view",
+     "kind": "animation:gk-push",
+     "props": [
+      "transform",
+      "opacity"
+     ],
+     "duration": 350,
+     "delay": 0,
+     "endDelay": 0,
+     "easing": "linear",
+     "iterations": 1,
+     "firstSeenMs": 53,
+     "layout": false,
+     "infinite": false
+    },
+    {
+     "target": "button.primary::before",
+     "kind": "animation:neu-led-breath",
+     "props": [
+      "boxShadow",
+      "opacity"
+     ],
+     "duration": 2400,
+     "delay": 0,
+     "endDelay": 0,
+     "easing": "linear",
+     "iterations": null,
+     "firstSeenMs": 53,
+     "layout": false,
+     "infinite": true
+    },
+    {
+     "target": "button.primary::after",
+     "kind": "animation:neu-lit-glow",
+     "props": [
+      "transform",
+      "opacity"
+     ],
+     "duration": 2400,
+     "delay": 0,
+     "endDelay": 0,
+     "easing": "linear",
+     "iterations": null,
+     "firstSeenMs": 53,
+     "layout": false,
+     "infinite": true
+    }
+   ],
+   "frames": 57,
+   "frameMaxMs": 18,
+   "framesOver50": 0,
+   "framesOver20": 0,
+   "longAnimationFrames": [],
+   "cls": 0,
+   "firstMutationMs": 50,
+   "pointerDownMs": 7,
+   "clickMs": 7,
+   "where": {
+    "focus": "div.gk",
+    "inBody": false,
+    "winY": 0,
+    "scrolled": [],
+    "sheets": 0
+   }
+  },
+  "partBack": {
+   "label": "Escape (back)",
+   "animations": [],
+   "frames": 57,
+   "frameMaxMs": 17,
+   "framesOver50": 0,
+   "framesOver20": 0,
+   "longAnimationFrames": [],
+   "cls": 0,
+   "firstMutationMs": 10,
+   "pointerDownMs": null,
+   "clickMs": null,
+   "where": {
+    "focus": "button[tasks].yp-row",
+    "inBody": false,
+    "winY": 0,
+    "scrolled": [],
+    "sheets": 0
+   }
+  }
+ },
+ "press": {
+  "before": {
+   "transform": "none",
+   "boxShadow": "color(srgb 0.0666667 0.0705882 0.0823529 / 0.85) 0px 2px 3px 0px, color(srgb 0.0666667 0.0705882 0.0823529 / 0.85) 4px 9px 14px -4px, rgb(42, 45, 50) -2px -2px ",
+   "opacity": "1",
+   "transition": "all 0s ease"
+  },
+  "during": {
+   "transform": "none",
+   "boxShadow": "color(srgb 0.0666667 0.0705882 0.0823529 / 0.85) 0px 2px 3px 0px, color(srgb 0.0666667 0.0705882 0.0823529 / 0.85) 4px 9px 14px -4px, rgb(42, 45, 50) -2px -2px ",
+   "opacity": "1",
+   "transition": "all 0s ease"
+  },
+  "activeAfterMs": 6,
+  "frames": 1,
+  "active": true,
+  "swap": false,
+  "scaled": false
+ },
+ "vtApi": {
+  "startViewTransition": "function",
+  "vtRules": 4
+ }
+}
