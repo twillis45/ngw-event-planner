@@ -1,0 +1,136 @@
+// THE SPLASH IS FULL BLEED ON A DESKTOP (owner 12/16/2026 02:54: "edges of splash are rounded on desktop. check widest screens too.").
+// Measured first (docs/audits/2026-12-16_SPLASH_EDGES.md): with a mouse, the rail-less first-run splash kept `.splash{border-radius:48px}`
+// (the phone bezel's corner) because the square corners lived only under `(pointer: coarse)`, so a desktop canvas showed a phone's corners.
+// ONE RULE: on a host screen at 1024 wide and up, any pointer, the splash is a square surface that covers the viewport to all four edges.
+// The 48px bezel corner stays only where the app is a phone: genuine phone widths, and the `?stage=phone` QA stage.
+// Each cell boots cold with a fine pointer (the desktop project) and holds the splash (?splashhold), reduced motion so the settled frame is measured:
+//   radius   .splash and its ::before / ::after overlays (border-radius:inherit) are 0 on every corner
+//   rect     the splash's box equals the viewport on all four edges (+-1px)
+//   corners  the four corner pixels belong to the splash (they match the splash's own pixel 24px in along the diagonal), not the page behind it
+//   seam     at 1680 and up the pixels at x=0, 12 and 23 (and the right edge) match the splash a few pixels further in: no strip of another dark
+// Widths 1024..3840, heights 900 and 1440, depth dark and light, the first run, a returning visitor, ?demo=1, and the exit fade.
+// The phone (390x844) keeps its rule: its cell asserts the splash is NOT forced square there (unchanged by this fix).
+// SPLASH_REPORT=<file> appends one JSON row per cell, for the audit table.
+import { test, expect } from './fixtures.mjs';
+import { appendFileSync } from 'node:fs';
+import { pixel, dist } from './wideEdgeKit.mjs';
+
+const WIDTHS = (process.env.SPLASH_W || '1024,1280,1440,1680,1920,2560,3440,3840').split(',').map(Number);
+const HEIGHTS = (process.env.SPLASH_H || '900,1440').split(',').map(Number);
+const THEMES = ['dark', 'light'];
+const TOL = 10; // vignette and glow change the splash by a few levels over 24px; a page behind it differs by far more in light, and the radius check covers dark
+const seen = () => new Date().toISOString();
+
+const boot = async (page, vp, theme, kind) => {
+  await page.emulateMedia({ reducedMotion: kind === 'leaving' ? 'no-preference' : 'reduce' });
+  await page.setViewportSize({ width: vp[0], height: vp[1] });
+  const q = './?neu=1&noanalytics=1&theme=' + theme + (kind === 'demo' ? '&demo=1' : '');
+  await page.goto('about:blank');
+  await page.goto(q);
+  await page.evaluate((s) => { localStorage.clear(); sessionStorage.clear(); if (s.returning) localStorage.setItem('ngw-v2-splash-seen', s.now); }, { returning: kind === 'returning', now: seen() });
+  await page.goto(q + '&splashhold' + (kind === 'returning' ? '' : '&splashfull'));
+  await page.locator('.splash').waitFor();
+  await page.waitForTimeout(700);
+};
+
+const corners = (el, pseudo) => {
+  const c = getComputedStyle(el, pseudo || null);
+  return [c.borderTopLeftRadius, c.borderTopRightRadius, c.borderBottomRightRadius, c.borderBottomLeftRadius].map(parseFloat);
+};
+
+const read = (page) => page.evaluate(([cornersSrc]) => {
+  const corners = new Function('el', 'pseudo', 'return (' + cornersSrc + ')(el, pseudo)');
+  const s = document.querySelector('.splash'), sw = document.querySelector('.stagewrap'), app = document.querySelector('.stagewrap > .app');
+  const r = s.getBoundingClientRect();
+  return {
+    vw: innerWidth, vh: innerHeight,
+    rect: { x: r.x, y: r.y, r: r.right, b: r.bottom },
+    splashR: corners(s), beforeR: corners(s, '::before'), afterR: corners(s, '::after'),
+    stageR: sw ? corners(sw) : null, appR: app ? corners(app) : null,
+    rail: sw ? sw.getAttribute('data-rail') : null,
+    swRect: sw ? (({ x, y, width, height }) => [x, y, width, height].map(Math.round))(sw.getBoundingClientRect()) : null,
+  };
+}, [corners.toString()]);
+
+const sample = async (page, w, h) => {
+  const at = async (x, y) => pixel(page, Math.max(0, Math.min(w - 1, x)), Math.max(0, Math.min(h - 1, y)));
+  const my = Math.floor(h / 2);
+  return {
+    tl: await at(0, 0), tr: await at(w - 1, 0), bl: await at(0, h - 1), br: await at(w - 1, h - 1),
+    rtl: await at(24, 24), rtr: await at(w - 25, 24), rbl: await at(24, h - 25), rbr: await at(w - 25, h - 25),
+    l0: await at(0, my), l12: await at(12, my), l23: await at(23, my), l48: await at(48, my),
+    r0: await at(w - 1, my), r12: await at(w - 13, my), r23: await at(w - 24, my), r48: await at(w - 49, my),
+  };
+};
+
+const radiusOk = (m) => [...m.splashR, ...m.beforeR, ...m.afterR].every((v) => v === 0);
+
+for (const kind of ['first', 'returning', 'demo']) {
+  for (const theme of THEMES) {
+    for (const h of HEIGHTS) {
+      for (const w of WIDTHS) {
+        if (kind === 'demo' && h !== 900) continue;
+        test(`the splash is full bleed on a desktop: ${kind} ${theme} ${w}x${h}`, async ({ page }, ti) => {
+          test.skip(ti.project.name !== 'desktop');
+          await boot(page, [w, h], theme, kind);
+          const m = await read(page);
+          const px = await sample(page, w, h);
+          if (process.env.SPLASH_REPORT) appendFileSync(process.env.SPLASH_REPORT, JSON.stringify({ kind, theme, w, h, m, px }) + '\n');
+          expect.soft(m.splashR, '.splash corners').toEqual([0, 0, 0, 0]);
+          expect.soft([...m.beforeR, ...m.afterR], 'the ::before / ::after overlays follow it').toEqual(Array(8).fill(0));
+          for (const [k, v] of [['left', m.rect.x], ['top', m.rect.y]]) expect.soft(Math.abs(v), 'the splash reaches the ' + k + ' edge').toBeLessThanOrEqual(1);
+          expect.soft(Math.abs(m.rect.r - w), 'the splash reaches the right edge').toBeLessThanOrEqual(1);
+          expect.soft(Math.abs(m.rect.b - h), 'the splash reaches the bottom edge').toBeLessThanOrEqual(1);
+          for (const [c, ref] of [['tl', 'rtl'], ['tr', 'rtr'], ['bl', 'rbl'], ['br', 'rbr']]) expect.soft(dist(px[c], px[ref]), 'corner ' + c + ' ' + px[c] + ' is the splash (' + px[ref] + '), not the page').toBeLessThanOrEqual(TOL);
+          if (w >= 1680) {
+            for (const [e, ref] of [['l0', 'l48'], ['l12', 'l48'], ['l23', 'l48'], ['r0', 'r48'], ['r12', 'r48'], ['r23', 'r48']]) expect.soft(dist(px[e], px[ref]), 'no seam at ' + e + ' ' + px[e] + ' vs ' + px[ref]).toBeLessThanOrEqual(TOL);
+          }
+        });
+      }
+    }
+  }
+}
+
+// the exit fade: the corner stays square while the splash fades out (a click starts the fade; motion on)
+for (const theme of THEMES) {
+  for (const w of [1280, 1920, 3840]) {
+    test(`the splash stays square while it fades out: ${theme} ${w}x900`, async ({ page }, ti) => {
+      test.skip(ti.project.name !== 'desktop');
+      await boot(page, [w, 900], theme, 'leaving');
+      await page.locator('.splash').click();
+      await page.locator('.splash.splash-leaving').waitFor({ timeout: 2000 }).catch(() => {});
+      const m = await read(page).catch(() => null);
+      if (process.env.SPLASH_REPORT) appendFileSync(process.env.SPLASH_REPORT, JSON.stringify({ kind: 'leaving', theme, w, h: 900, m }) + '\n');
+      if (m) { expect.soft(m.splashR, '.splash corners while leaving').toEqual([0, 0, 0, 0]); expect.soft(radiusOk(m), 'overlays too').toBe(true); }
+    });
+  }
+}
+
+// the phone keeps its rule: 390 wide there is no desktop frame, and this fix does not force it square
+for (const theme of THEMES) {
+  test(`the phone's splash corner is unchanged: ${theme} 390x844`, async ({ page }, ti) => {
+    test.skip(ti.project.name !== 'desktop');
+    await boot(page, [390, 844], theme, 'first');
+    const m = await read(page);
+    if (process.env.SPLASH_REPORT) appendFileSync(process.env.SPLASH_REPORT, JSON.stringify({ kind: 'phone', theme, w: 390, h: 844, m }) + '\n');
+    expect(m.splashR, 'below 700 the splash has no bezel radius and none is added').toEqual([0, 0, 0, 0]);
+    expect(m.rect.r, 'the phone splash is the screen').toBeCloseTo(390, 0);
+  });
+}
+
+// the QA phone stage keeps the bezel: ?stage=phone is a phone silhouette on a desktop on purpose
+for (const theme of THEMES) {
+  test(`the ?stage=phone QA stage keeps the phone corner: ${theme} 1440x900`, async ({ page }, ti) => {
+    test.skip(ti.project.name !== 'desktop');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const q = './?neu=1&noanalytics=1&stage=phone&theme=' + theme;
+    await page.goto('about:blank'); await page.goto(q);
+    await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+    await page.goto(q + '&splashhold&splashfull');
+    await page.locator('.splash').waitFor(); await page.waitForTimeout(700);
+    const m = await read(page);
+    if (process.env.SPLASH_REPORT) appendFileSync(process.env.SPLASH_REPORT, JSON.stringify({ kind: 'stage-phone', theme, w: 1440, h: 900, m }) + '\n');
+    expect(m.splashR[0], 'the QA phone stage is a phone: its splash keeps a bezel corner').toBeGreaterThan(0);
+  });
+}

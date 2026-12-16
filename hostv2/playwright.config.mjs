@@ -36,6 +36,8 @@ const SELF_PINNED = [
   '**/theSplashFitsWideScreens.spec.mjs',
   // Its own viewports, 390x844 and 820x1180 to 2560x1440, depth dark and light (the splash's period still drops: sampled every frame, motion on and off; owner 12/15/2026).
   '**/theSplashPeriodDrops.spec.mjs',
+  // Its own viewports, 390x844 and 1024x900 to 3840x1440, depth dark and light (the splash is a square full-bleed surface on a desktop: radius 0, the viewport's four edges, no seam; owner 12/16/2026).
+  '**/theSplashIsFullBleedOnDesktop.spec.mjs',
   // Pinned to 390x844 (a brunch typed in one sentence is a Brunch, and its food list is a brunch one; ?neu=1, owner 12/12/2026).
   '**/aBrunchIsItsOwnPlan.spec.mjs',
   // Its own viewports, 820x1180, 834x1194 and 1024x1366 (the iPad held upright in the depth look: Next step, Your plan, Food, The Day, the Calendar, Money and the flows, canvas NV1-IP, YP1-IP, FD-IP, TD5-IP, QE-IP, ?neu=1, owner 12/12/2026).
