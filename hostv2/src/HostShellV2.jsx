@@ -28709,7 +28709,11 @@ export default function HostShellV2() {
                         // Alone in the docked card there is nothing to scroll past:
                         // it opens at its top (a section route still lands its section).
                         ref={scrollIntoViewOnOpen(isOpen && !besideVendor)}
-                        onClick={() => setSheet(s => ({ ...s, focus: isOpen ? null : v.id }))}>
+                        onClick={() => setSheet(s => ({ ...s, focus: isOpen ? null : v.id }))}
+                        // KEYBOARD (should-click audit 12/15/2026): the card opened by mouse only. Now it is a stop on the Tab ring, and Enter or Space on the
+                        // CARD ITSELF (not on the status picker or a button inside it) does what the click does: one door, the same setSheet.
+                        tabIndex={0} role="group" aria-label={(v.name || 'Unnamed') + (isOpen ? ', open. Press Enter to close' : '. Press Enter to open')}
+                        onKeyDown={(ev) => { if (ev.target === ev.currentTarget && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); setSheet(s => ({ ...s, focus: isOpen ? null : v.id })); } }}>
                         <div className="vc-head">
                           <div className="vc-avatar" aria-hidden>{String(v.name || '?').trim().charAt(0).toUpperCase()}</div>
                           {/* THE NAME GETS ITS OWN LINE (owner's fix 1 to the approved

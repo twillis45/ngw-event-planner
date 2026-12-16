@@ -34,7 +34,7 @@ export function Ref({ to, route, block = false, children, className = '', ...res
 
 /** The same mark for a value that opens something OUTSIDE the app: an address (maps), a phone (tel:), an email (mailto:). `href` comes from ContactLink's
  *  contactHref (verified data only, never a search URL); a value with no good href renders as plain text. */
-export function RefOut({ href, children, outside = false }) {
+export function RefOut({ href, children, outside = false, fit = false }) {
   if (!href) return <>{children}</>;
-  return <a className="neu-ref" href={href} {...(outside ? { target: '_blank', rel: 'noopener noreferrer' } : null)}>{children}<span className="sr-only">{outside ? ', opens in a new tab' : ''}</span></a>;
+  return <a className={'neu-ref' + (fit ? ' neu-ref-fit' : '')} href={href} {...(outside ? { target: '_blank', rel: 'noopener noreferrer' } : null)}>{children}<span className="sr-only">{outside ? ', opens in a new tab' : ''}</span></a>;
 }

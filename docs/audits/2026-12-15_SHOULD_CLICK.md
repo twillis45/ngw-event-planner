@@ -70,3 +70,10 @@ Class 4 inventory, by source: the "..." More key on every part page (`guestsKit/
 3. `644b1a5a9` Calendar add key reads "+ Add a date" (44px), the page "..." key gets `title`.
 
 Spec: `e2e/everyReferenceOpensItsPlace.spec.mjs`. Red on the baseline build: 8 of 8 failed for the right reasons (element not found; "+" received where "Add a date" expected). Green on the build: 7 of 8; the 8th (venue at 1440) asserted the row that is not built, so the case now runs at 390 only (the 390 case passed). Red-proof of the fix is the baseline build itself (the fault, plain text, reintroduced, 8 of 8 red). The single-source ratchet passes (`singleSourceRatchets.test.mjs`, 10 of 10; no new hex, no label map).
+
+## Round 2 (12/15/2026, continued)
+- Merged `origin/neu-preview`; neighbor regression run once on the build (363 specs: 342 passed, 21 failed, 10 skipped).
+- Introduced by this branch and fixed: Calendar add key name ("Add a date", 5 specs updated to the exact name), Next-step tile text (the sr-only ", opens Your checklist" is allowed in `theDesktopNextStep:119`), and two inline targets under 44px (rail title is now a block Ref; the venue address uses `neu-ref-fit`).
+- Built finding 6: every step row on the 1440 plate (`NeuDeskPlan`) and the venue page's steps open the place they count. Red on the old build: 48 rows were plain text. Vendor card: Tab stop, Enter or Space on the card itself toggles it. Spec: `e2e/everyPathRowHasADoor.spec.mjs` (2 passed).
+- Failing, not touched by this branch, NOT baselined: `theDesktopNextStep:301` and `theShellAtIpadAndDesktopWidths:88` ("nothing covers the sidebar", foot gap 74), `tripCopyLeak` (4), `theVenueIsAskedOnce` (4), `theRegionSaysWhatItAsks:120`.
+- Still open: the 390 part pages' step rows (`PartPage` `tap` per part), the 1440 venue address inside the step row value, `.parthero .fig` counts, header date door.
