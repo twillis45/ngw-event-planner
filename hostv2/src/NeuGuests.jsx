@@ -284,7 +284,9 @@ export function GuestCounts({ ev, ps, planned, named, counts, showReplies, onLis
  */
 export default function NeuGuestsBody({ p }) {
   const { ev, save, ps, steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest, text, setText, add, couple, coupleName, preview, keepAsWritten, hint, answersLine, openAnswers, onUpdates, waiting, canAdd, onInvite, inviteVal, late, onInviteLate, openLock } = p;
-  const [find, setFind] = useState('');
+  // The find query is the kit's own when it hands one over (GuestsPage): the sheet's next/previous walk the list THIS box filters, so there is one query, not two.
+  const [ownFind, setOwnFind] = useState('');
+  const find = p.find !== undefined ? p.find : ownFind; const setFind = p.setFind || setOwnFind;
   const showReplies = trackReplies && (ps.sent || guests.some((g) => rsvpState(g) !== 'pending'));
   const asking = qs.length > 0;
   const nudgedNote = showReplies ? nudgedWord(guests) : null;

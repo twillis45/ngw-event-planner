@@ -48,7 +48,7 @@ export function GuestPanel({ event, save, filter, onDone, neu = false }) {
     if (save({ patch, msg: ed.msg })) setText('');
   };
   return (
-    <div className="gk gk-v2" data-guest-panel={filter}>
+    <div className="gk gk-v2 gk-panelhost" data-guest-panel={filter}>
       <Sheet label={opened ? opened.name : f.title} onDone={onDone}>
         <div className="grabber" aria-hidden="true" />
         <div className="sheethead"><h2>{opened ? opened.name : f.title}</h2><button className="link" onClick={opened ? () => setOpenId(null) : onDone}>{opened ? 'Back' : 'Done'}</button></div>

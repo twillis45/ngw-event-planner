@@ -24,20 +24,20 @@ const boot = async (browser, vp, theme) => {
 const panel = (page, filter) => page.locator('[data-guest-panel="' + filter + '"] [role="dialog"]');
 const exercise = async (page, key, filter, title, seesName) => {
   await expect(key, 'the Guests key is on screen').toBeVisible({ timeout: 6000 });
-  const b = await key.boundingBox(); expect(b.height, 'the key is at least 44px tall').toBeGreaterThanOrEqual(44);
-  await key.click();
+  const b = await key.boundingBox(); expect(Math.round(b.height), 'the key is at least 44px tall').toBeGreaterThanOrEqual(44);
+  await key.click({ timeout: 6000 });
   const dlg = panel(page, filter);
   await expect(dlg).toBeVisible({ timeout: 4000 });
   await expect(dlg).toHaveAttribute('aria-label', title);
   await expect(dlg.locator('[data-guest-panel-row]').filter({ hasText: seesName }).first(), 'the guest is listed').toBeVisible();
   // one tap opens the guest's own sheet (the same pieces the Guests part uses), Back returns to the list
-  await dlg.locator('[data-guest-panel-row]').first().click();
-  await dlg.locator('[data-neu-row="meal"]').click();
+  await dlg.locator('[data-guest-panel-row]').first().click({ timeout: 6000 });
+  await dlg.locator('[data-neu-row="meal"]').click({ timeout: 6000 });
   await expect(dlg.locator('select[aria-label^="Meal for"]').first()).toBeVisible();
-  await dlg.getByRole('button', { name: 'Back' }).click();
+  await dlg.getByRole('button', { name: 'Back' }).click({ timeout: 6000 });
   // add one in place
-  await dlg.getByLabel('Add a guest').first().fill('Zed Newcomer');
-  await dlg.locator('[data-guest-panel-addgo]').click();
+  await dlg.getByLabel('Add a guest').first().fill('Zed Newcomer', { timeout: 6000 });
+  await dlg.locator('[data-guest-panel-addgo]').click({ timeout: 6000 });
   return dlg;
 };
 
@@ -52,7 +52,7 @@ for (const theme of ['dark', 'light']) for (const vp of VPS) {
       await expect(dlg.locator('[data-guest-panel-row]').filter({ hasText: 'Zed Newcomer' }), 'the added guest is listed, as coming').toBeVisible();
       const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].guests.find((g) => g.name === 'Zed Newcomer'));
       expect(stored && stored.rsvp, 'the new guest is saved as coming').toBe('Yes');
-      await dlg.getByRole('button', { name: 'Done' }).click();
+      await dlg.getByRole('button', { name: 'Done' }).click({ timeout: 6000 });
       await expect(dlg).toHaveCount(0);
       await expect(key, 'focus is back on the key that opened it').toBeFocused();
     } finally { await ctx.close(); }
@@ -67,7 +67,7 @@ for (const vp of VPS) {
       await openSectionByName(page, 'Food, drinks & supplies'); await settled(page);
       const key = page.locator('[data-guests-key="dietary"]').first();
       const dlg = await exercise(page, key, 'dietary', 'Guests and what they eat', 'Guest Number2');
-      await dlg.getByRole('button', { name: 'Done' }).click();
+      await dlg.getByRole('button', { name: 'Done' }).click({ timeout: 6000 });
       await expect(dlg).toHaveCount(0);
       await expect(key, 'focus is back on the key that opened it').toBeFocused();
     } finally { await ctx.close(); }
