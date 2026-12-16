@@ -105,6 +105,8 @@ for (const { type, task, ev, label } of CASES) for (const vp of VPS) {
     const said = `"${m.text}" at ${m.fs}px, ${m.lineCount} lines ${JSON.stringify(m.lines)}`;
     expect.soft(m.lineCount, `at most 3 lines: ${said}`).toBeLessThanOrEqual(3);
     expect.soft(m.split, `no word is split across lines (a hyphenated word stays whole): ${said}`).toEqual([]);
+    // No line starts with a slash (Dinner Party 390: "or buffet" / "/ family-style?"): the slash stays with the word before it.
+    expect.soft(m.lines.filter((l, i) => i > 0 && /^\//.test(l)), `no line starts with "/": ${said}`).toEqual([]);
     if (m.lineCount > 1) expect.soft(m.lastWords >= 2 || m.lastRatio >= 0.4, `the last line is not an orphan (${m.lastWords} word, ${(m.lastRatio * 100).toFixed(0)}% of the widest line): ${said}`).toBe(true);
     expect.soft(m.insidePlate, `the headline sits inside its plate: headline ${m.head} plate ${m.plate}`).toBe(true);
     expect.soft(m.clipped, `the headline is not clipped: ${said}`).toBe(false);
