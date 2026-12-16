@@ -17,11 +17,18 @@ Builder record, not scored. Owner request: "allow app to be able to find this: n
 
 **Owner decisions**: display uses " · " (house style) not commas; auth on the route; robots meta not honored; weather/timezone/currency for non-US venues (price note already says US average); whether Use these may fill the hero's venue contact; a country not in `abroadPlace` shows no country name.
 
-**Not verified**: live geocoder, live site, device, OpenWeather for "Punta Brava,,MX", neighbor Playwright regression, side-by-side composites (board VN6 draws no website row or non-US suggestion). Pre-existing reds seen: auditsIndexCheck duplicate rows, test_route_auth_coverage POST /search, venueSourceProof TripBookings.jsx, 35 jest suites identical before and after.
+**Not verified**: live geocoder, live site, device, OpenWeather for "Punta Brava,,MX", side-by-side composites (board VN6 draws no website row or non-US suggestion). Pre-existing reds seen: auditsIndexCheck duplicate rows, test_route_auth_coverage POST /search, venueSourceProof TripBookings.jsx, 35 jest suites identical before and after.
 
 **Security review (independent, report `scratchpad/venue-security-review.md`)**: verdict was "not safe as written"; fixed B1 gzip bomb (identity encoding, other Content-Encoding refused), B2 quadratic parser (linear bounded scan, no HTMLParser), B3 JSON-LD recursion (depth, node and size caps, RecursionError caught), S1 spoofable X-Forwarded-For (rightmost hop, `app/client_ip.py`, moved out of `routers/rsvp.py`), S2 unbounded limiter dict (5,000 cap and sweep), S3 mailto injection (strict email and phone patterns, re-checked on the client), S4 IDN host 500, S5 CGNAT/NAT64/6to4/Teredo ranges (the shared `safe_fetch._ip_is_public` is now stricter for every route that uses it). Backend: 209 passed on Python 3.10.6 (only interpreter here; Render pins 3.12.7, so the B2 timing is not measured there). S4 was not red-provable under `httpx.MockTransport` (it does not raise on a unicode host); a direct `_check_link` IDNA test covers it. Two reviewer tests were adjusted (spoofed XFF sends `<spoofed>, 203.0.113.7`; the unicode host stub table has the IDNA name). The route needs a fresh re-audit before any deploy.
 
 **Public pages**: `backend/app/outward.py` `venue_for` ported (country read only when there is no state or ZIP); `venueRegion`, `venueCountry`, `venueCountryName` added to the vendor brief, helper link, family view and RSVP whitelists; two fixture rows in `outwardLines.fixture.json`.
 
 **Display line**: the app's convention is the tile and hero say the NAME and the full place line ("name · town") is what Currently, the invite and lodging say. The e2e asserts each exactly and that name plus town composes to the line.
+
+**STATUS AT FREEZE (12/16/2026), stated plainly**
+- Security fixes: DONE (B1-B3, S1-S5). 209 backend tests passed on Python 3.10.6; the 3.12 timing is UNMEASURED.
+- Independent re-audit of `POST /api/venue/read`: NOT done. Deploy: NOT decided. Venue stays HELD, not deployed.
+- Neighbor regression (one invocation, 51 min): 1508 passed, 90 failed, 504 skipped. The 90 are UNCLASSIFIED against clean `origin/neu-preview`. By spec: `handlingTheVenueMyself` 49, `theVenueIsAskedOnce` 28, `aPlaceTypedOnTheInviteSavesLikeTheVenueSheet` 7, `tripCopyLeak` 4 (Couples 390 and 1440, Group 390 and 1440; the coordinator named only Couples 390 and Group 1440+390 as known-red), my own `aVenueFoundByNameOrSite` 2. The comparison run on a clean preview build never got a Playwright slot.
+- My own spec: the new place-line assertions FAIL at the "A." tests. `.ev-venue` is the old masthead and is not rendered in the board layout, so the selector is wrong. The selector fix is NOT done; hero and tile selectors need a probe. The "Currently" assertion passed.
+- Composites (BOARD VN6 | before | after): NOT captured. `_venueFindCapture.spec.mjs` is written but never run. E2E red-proof (country parse broken): NOT done.
 
