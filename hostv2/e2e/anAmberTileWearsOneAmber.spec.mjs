@@ -102,9 +102,9 @@ for (const theme of ['dark', 'light']) for (const vp of VPS) for (const type of 
         expect.soft(l.shadow, `${w}: ${l.cls} no text-shadow`).toBe('none');
         if (reads) expect.soft(same(l.color, got.ink), `${w}: ${l.cls} label ${l.color} is the ink ${got.ink}`).toBe(true);
         else {
-          const nbl = nb && nb.labels.find((x) => x.cls === l.cls);
-          expect.soft(nbl, `${w}: a neighbor tile has a ${l.cls} to compare`).toBeTruthy();
-          if (nbl) expect.soft(same(l.color, nbl.color), `${w}: ${l.cls} label ${l.color} is the neighbor's ${nbl && nbl.color}`).toBe(true);
+          // the key word is the neighbor tile's key word color; the "Before the day" note exists only on amber tiles (no neighbor has one), so it must be a neutral ink
+          if (/neu-yp-key/.test(l.cls)) { const nbl = nb && nb.labels.find((x) => /neu-yp-key/.test(x.cls)); expect.soft(nbl, `${w}: a neighbor tile has a key word to compare`).toBeTruthy(); if (nbl) expect.soft(same(l.color, nbl.color), `${w}: ${l.cls} label ${l.color} is the neighbor's ${nbl && nbl.color}`).toBe(true); }
+          else expect.soft(Math.max(...l.color.slice(0, 3)) - Math.min(...l.color.slice(0, 3)), `${w}: ${l.cls} note is a neutral ink, not amber`).toBeLessThanOrEqual(12);
           expect.soft(ratio(l.color, t.face), `${w}: ${l.cls} label vs face`).toBeGreaterThanOrEqual(7);
         }
       }
