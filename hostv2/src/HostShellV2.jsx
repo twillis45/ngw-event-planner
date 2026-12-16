@@ -89,6 +89,7 @@ import { isSolemnEvent } from '@app/lib/solemn';
 import { heroStatusLine } from '@app/lib/heroStatusLine';
 import { heroLateSubject, heroOwedRows, numberWord, capFirst } from '@app/lib/nextStepWords';
 import { heroAskFor, heroRecord, foodCallsAsk, asksForTheVenue } from '@app/lib/heroAsk';
+import { RefDoors } from './Ref.jsx';   // <Ref>: copy that names a place opens it through goToSection / routeSheet below
 import { focusLanding, landOn } from './focusLanding.js';   // the ONE landing for every go-fill-this-in CTA (scroll clear, focus, halo)
 import { landingSelectors } from './landingTargets.js'; // the ASK vocabulary — see src/lib/heroAsk.js
 // ONE selected decision across the hero, the panel and the CTA — see src/lib/selectedAction.js
@@ -13765,7 +13766,15 @@ export default function HostShellV2() {
     setDayofHidden, setRosDragId, setRosOverId, setSheet, setTimeEditIds, solemn, stage, timeEditIds, toast,
     toggleTask, ttHead, headerMenu, vf, writeRosCue, writeStartTime, wx
   };
+  // THE DOORS A <Ref> MAY USE (src/Ref.jsx): this component's own goToSection and routeSheet, and the one label source (sectionGroups) for where each goes. No second router.
+  const refDoorRow = (k) => shellDoors().flatMap((g) => g.rows).find((r) => r.k === k) || null;
+  const refDoors = {
+    has: (k) => !!refDoorRow(k), labelOf: (k) => (refDoorRow(k) || {}).label || '', open: (k) => goToSection(k),
+    canRoute: (r) => { try { const x = resolveRoute(r); return !!(x && refDoorRow(x.kind)); } catch { return false; } },
+    routeLabel: (r) => { try { return (refDoorRow(resolveRoute(r).kind) || {}).label || ''; } catch { return ''; } }, openRoute: (r) => routeSheet(r),
+  };
   return (
+    <RefDoors.Provider value={refDoors}>
     <div className={['stagewrap', stageMode].filter(Boolean).join(' ')}
       data-bp={bp} data-wide={isWideScreen ? '1' : '0'} data-rail={railUp ? '1' : '0'}
       data-railmin={railUp && railMin && !shortSide ? '1' : '0'} data-tall={tallTablet ? '1' : '0'} data-pill={phonePill ? '1' : '0'}
@@ -14335,8 +14344,8 @@ export default function HostShellV2() {
                   try {
                     const gcr = guestCountResolved(event);
                     const grp = whoIsConfirmedGroups(event, confirmationByVendor, helperAnswerByKey) || {};
-                    const parts = [['replies', gcr && gcr.reason === 'pending-rsvps' ? Number(gcr.pending) || 0 : 0], ['helpers', grp.helpers ? grp.helpers.count : 0], [tripWord(event, 'waitingBookings', 'vendors'), grp.vendors ? grp.vendors.count : 0]].filter(([, n]) => n > 0);
-                    return { n: parts.reduce((a, [, n]) => a + n, 0), words: parts.map(([w]) => w).join(', ') };
+                    const parts = [['replies', gcr && gcr.reason === 'pending-rsvps' ? Number(gcr.pending) || 0 : 0, 'guests'], ['helpers', grp.helpers ? grp.helpers.count : 0, 'space'], [tripWord(event, 'waitingBookings', 'vendors'), grp.vendors ? grp.vendors.count : 0, 'vendors']].filter(([, n]) => n > 0);
+                    return { n: parts.reduce((a, [, n]) => a + n, 0), words: parts.map(([w]) => w).join(', '), pieces: parts.map(([word, , to]) => ({ word, to })) };
                   } catch { return null; }
                 })()} />
               )}
@@ -32472,5 +32481,6 @@ export default function HostShellV2() {
       {/* Boot splash overlay — last child so it paints over dock/toast/sheet */}
       {splashEl}
     </div>
+    </RefDoors.Provider>
   );
 }

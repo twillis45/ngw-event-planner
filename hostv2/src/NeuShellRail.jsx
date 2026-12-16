@@ -13,14 +13,15 @@ import { localISO, getToday } from '@app/lib/dates';
 const dayName = (iso, opts) => new Date(iso + 'T00:00:00').toLocaleDateString('en-US', opts);
 const startWords = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); if (!m) return null; const h = +m[1]; return (h % 12 || 12) + (m[2] !== '00' ? ':' + m[2] : '') + (h < 12 ? ' AM' : ' PM'); };
 
+import { Ref } from './Ref.jsx';
 export default function NeuShellRail({ event, onOpen, lateAlso = 0 }) {
   const today = localISO(getToday());
   const items = useMemo(() => calendarItems(event).items, [event]);
   return (
     <aside className="neu-vp-rail" id="neu-vp-rail" data-vp-rail aria-label="Calendar">
       <div className="neu-vp-rail-head">
-        <h2 className="neu-vp-rail-t">Calendar</h2>
-        <button type="button" className="neu-vp-rail-add" data-vp-rail-open aria-label="Open the calendar" onClick={onOpen}><Glyph name="plus" /></button>
+        <h2 className="neu-vp-rail-t"><Ref to="calendar">Calendar</Ref></h2>
+        <button type="button" className="neu-vp-rail-add" data-vp-rail-open aria-label="Open the calendar" title="Open the calendar" onClick={onOpen}><Glyph name="plus" /></button>
       </div>
       <NeuCalendarRail items={items} today={today} eventDate={event.date || null} dayName={dayName} startLabel={startWords(event.startTime)} onOpen={onOpen} lateAlso={lateAlso} />
     </aside>
