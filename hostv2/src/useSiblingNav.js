@@ -24,20 +24,21 @@ function scrollsSideways(el, stop) {
   return false;
 }
 
+// What the last step was, kept outside the hook: a screen that remounts per item (key={id}) still slides it in.
+const step = { dir: null, viaKeys: false };
+
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 // The slide uses the app's own enter time (--ms-enter) and easing (--ease-out); nothing is spelled here.
 const token = (name) => (typeof document !== 'undefined' ? getComputedStyle(document.documentElement).getPropertyValue(name).trim() : '');
 const ms = (name) => { const v = parseFloat(token(name)); return Number.isFinite(v) ? v : 0; };
 
-export default function useSiblingNav({ ids, currentId, onGo, noun = 'item', name = '', enabled = true }) {
+export default function useSiblingNav({ ids, currentId, onGo, noun = 'item', name = '', enabled = true, focusHeading = true, skipSwipe = '' }) {
   const s = siblingsOf(ids, currentId);
   const live = useRef({ ids, currentId, onGo, s });
   live.current = { ids, currentId, onGo, s };
   const lastIndex = useRef(s.index);
   const stage = useRef(null);
   const drag = useRef(null);
-  const dir = useRef(null);       // which way the last step went, for the slide in
-  const viaKeys = useRef(false);  // arrows and swipes move focus to the heading; the on-screen keys keep it
   const [said, setSaid] = useState('');
 
   // Remember where the open item sits, so a deleted or filtered-out item hands over to its neighbor.
@@ -45,7 +46,7 @@ export default function useSiblingNav({ ids, currentId, onGo, noun = 'item', nam
   useEffect(() => {
     if (!enabled) return;
     const id = settledId(ids, currentId, lastIndex.current);
-    if (id != null) { dir.current = null; onGo(id); }
+    if (id != null) { step.dir = null; onGo(id); }
   }, [ids, currentId, enabled]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const go = useCallback((d, how = 'key') => {
@@ -54,7 +55,7 @@ export default function useSiblingNav({ ids, currentId, onGo, noun = 'item', nam
     if (to == null) return false;
     const a = document.activeElement;
     if (a && a !== document.body && a.matches && a.matches('input, textarea, select, [contenteditable="true"]') && a.blur) a.blur();
-    dir.current = d; viaKeys.current = how !== 'button';
+    step.dir = d; step.viaKeys = how !== 'button';
     open(to);
     return true;
   }, []);
@@ -62,19 +63,19 @@ export default function useSiblingNav({ ids, currentId, onGo, noun = 'item', nam
   // After the item changes: slide it in from the side it came from, say it, and (for arrows and swipes) land on its heading.
   useEffect(() => {
     if (!enabled || !s.found) return;
+    const d = step.dir; const keys = step.viaKeys; step.dir = null; step.viaKeys = false;
+    if (!d) return; // the first open, or an item that was not stepped to: the dialog's own title speaks
     setSaid(announce(noun, name, s.pos));
     const el = stage.current;
-    const d = dir.current; dir.current = null;
     if (el && d && !reduced() && el.animate) {
       const from = d === 'next' ? 28 : -28;
       el.animate([{ transform: `translateX(${from}px)`, opacity: 0 }, { transform: 'translateX(0)', opacity: 1 }],
         { duration: ms('--ms-enter'), easing: token('--ease-out') || 'ease-out' });
     }
-    if (viaKeys.current && el) {
+    if (keys && focusHeading && el) {
       const h = el.querySelector('[data-sib-heading]');
       if (h) { if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
     }
-    viaKeys.current = false;
   }, [currentId, enabled]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -93,7 +94,7 @@ export default function useSiblingNav({ ids, currentId, onGo, noun = 'item', nam
   // commits (past the distance) or springs back. touch-action: pan-y (in the css) leaves vertical scroll to the browser.
   const onPointerDown = (e) => {
     if (!enabled || e.pointerType !== 'touch' || !live.current.s.showControls) return;
-    if (e.target.closest && e.target.closest(OWN_GESTURE)) return;
+    if (e.target.closest && e.target.closest(skipSwipe ? OWN_GESTURE + ', ' + skipSwipe : OWN_GESTURE)) return;
     if (scrollsSideways(e.target, e.currentTarget)) return;
     drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, on: false };
   };

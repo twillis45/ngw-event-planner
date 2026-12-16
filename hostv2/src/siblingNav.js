@@ -13,8 +13,10 @@
 //              edge is the browser's back gesture, not ours.
 //   WORDS      "Next guest, 4 of 12": the key names where it lands.
 
-/** Sideways distance, in px, that commits a swipe. */
-export const SWIPE_MIN_PX = 48;
+import { STEP_PX } from '@app/guestsKit/useSwipeStep';
+
+/** Sideways distance, in px, that commits a swipe: the kit's one step distance (useSwipeStep), not a second number. */
+export const SWIPE_MIN_PX = STEP_PX;
 /** How much more sideways than vertical a move must be to count as a swipe. */
 export const SWIPE_DOMINANCE = 1.5;
 /** A touch that starts this close to the screen edge belongs to the browser's back gesture. */

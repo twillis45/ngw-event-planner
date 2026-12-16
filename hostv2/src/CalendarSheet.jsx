@@ -11,6 +11,8 @@ import NeuCalendarRail from './NeuCalendarRail.jsx';
 import { neuOn } from './neuMode.js';
 import { useEffect, useMemo, useState } from 'react';
 import Sheet from '@app/guestsKit/Sheet';
+import useSiblingNav from './useSiblingNav';
+import SiblingNav from './SiblingNav';
 import { CALENDAR_KEY } from './statusLegend.js';
 import { calendarItems, calendarToday, monthDayMarks, addOwnDate, removeOwnDate, leadWords, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs } from '@app/lib/planCalendar';
 import { localISO, getToday } from '@app/lib/dates';
@@ -117,16 +119,16 @@ function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpe
     late: (it) => ['Was due ' + long(it.date), it.who].filter(Boolean).join(' · '),
     run: (r) => r.detail || '',
   };
-  const group = (key, title, list) => list.length > 0 && (
+  const group = (key, title, list) => list.length > 0 && ((shown) => (
     <section className="cal-group" data-today-group={key}>
       <h3 className="cal-group-label">{title}</h3>
       <ul className="cal-rows">
-        {(key === 'late' && neuT && !lateAll ? list.slice(0, 3) : list).map((it) => (
+        {shown.map((it) => (
           <li key={key + it.id + it.date} className={'cal-item cal-trow cal-' + it.kind} data-kind={it.kind}>
             {key === 'run' ? <span className="cal-trow-time">{clock12(it.time)}</span> : null}
             {step && step.of(it) >= 0 ? <>
               <Check it={it} step={step} />
-              <button type="button" className="cal-trow-nm cal-open" aria-label={it.label} onClick={() => step.open(it)}>
+              <button type="button" className="cal-trow-nm cal-open" aria-label={it.label} onClick={() => step.open(it, shown.filter((x) => step.of(x) >= 0))}>
                 {it.label}{sub[key](it) ? <small>{sub[key](it)}</small> : null}
               </button>
               <Route />
@@ -145,7 +147,7 @@ function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpe
         </button>
       )}
     </section>
-  );
+  ))(key === 'late' && neuT && !lateAll ? list.slice(0, 3) : list);
   const quiet = !t.late.length && !t.today.length && !t.week.length && !t.run.length;
   const wx = forecast && forecast.date === t.date ? forecast : null;
   return (
@@ -201,8 +203,11 @@ function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpe
 // checklist. A new date rewrites the step's lead from the event date, so the
 // checklist, Week and Month move with it; nothing new is stored. The sheet is
 // the kit's one Sheet (focus in, Tab kept inside, Escape closes it only).
-function StepSheet({ it, eventDate, today, step, onOpenChecklist, onClose }) {
+function StepSheet({ it, list, eventDate, today, step, onOpenChecklist, onClose }) {
   const [moving, setMoving] = useState(false);
+  // NEXT-THROUGH (owner 12/15): the step before or after, in the rows it was opened from (the shared recipe, useSiblingNav).
+  const ids = list ? list.map((x) => x.id) : [it.id];
+  const nav = useSiblingNav({ ids, currentId: it.id, onGo: (id) => { const n = list && list.find((x) => x.id === id); if (n) step.open(n, list); }, noun: 'step', name: it.label, enabled: !!list });
   const [to, setTo] = useState(it.date || today);
   const when = !it.date ? ['No date yet', leadWords(it.lead)].filter(Boolean).join(' · ')
     : it.date === today ? 'Due today' : it.date < today ? 'Was due ' + dayName(it.date, { weekday: 'long', month: 'long', day: 'numeric' })
@@ -214,9 +219,11 @@ function StepSheet({ it, eventDate, today, step, onOpenChecklist, onClose }) {
         {/* A sheet shows a grabber and Done (UX_12 §2), as the kit's sheets do. */}
         <div className="cal-grabber" aria-hidden="true" />
         <div className="cal-stepsheet-head">
-          <h3>{it.label}</h3>
+          <h3 data-sib-heading>{it.label}</h3>
+          <SiblingNav nav={nav} />
           <button type="button" className="cal-done" onClick={onClose}>Done</button>
         </div>
+        <div {...nav.stageProps}>
         <p className="cal-stepsheet-when">{when}</p>
         <ul className="cal-rows">
           <li className="cal-trow">
@@ -243,6 +250,7 @@ function StepSheet({ it, eventDate, today, step, onOpenChecklist, onClose }) {
             </li>
           )}
         </ul>
+        </div>
       </Sheet>
     </div>
   );
@@ -464,6 +472,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
   const [viewPick, setView] = useState(readView);
   // A calendar step is a checklist row: its index in the plan's timeline.
   const [opened, setOpened] = useState(null);
+  const [openedList, setOpenedList] = useState(null);
   const [adding, setAdding] = useState(false);
   // The month grid is optional in the depth look (owner 12/10 9:00): the rail leads; a key shows the month.
   const [monthGrid, setMonthGrid] = useState(false);
@@ -478,7 +487,8 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
     of: (it) => (it && it.kind === 'task' ? (event.timeline || []).findIndex((t) => t && 'task-' + (t.id || t.task) === it.id) : -1),
     toggle: (it) => { const i = step.of(it); if (i >= 0) onToggleStep(i); },
     move: (it, lead, iso) => { const i = step.of(it); if (i >= 0 && onMoveStep) onMoveStep(i, lead, iso); },
-    open: (it) => setOpened(it),
+    // `list`: the rows the host tapped it from, in the order shown (Late, Today, Rest of this week): next-through follows them.
+    open: (it, list) => { setOpened(it); setOpenedList(Array.isArray(list) ? list : null); },
   } : null;
   const [anchor, setAnchor] = useState(() => (event.date && event.date < today ? event.date : today));
   const [picked, setPicked] = useState(anchor);
@@ -725,7 +735,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
       </div>
       )}
       {opened && step && opened.kind !== 'own' && (
-        <StepSheet key={opened.id} it={opened} eventDate={event.date} today={today} step={step} onOpenChecklist={onOpenChecklist} onClose={() => setOpened(null)} />
+        <StepSheet key={opened.id} it={opened} list={openedList} eventDate={event.date} today={today} step={step} onOpenChecklist={onOpenChecklist} onClose={() => setOpened(null)} />
       )}
       {opened && opened.kind === 'own' && onSave && (
         <OwnSheet key={opened.id} it={opened} event={event} onSave={onSave} onClose={() => setOpened(null)} />
