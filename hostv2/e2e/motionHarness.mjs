@@ -78,10 +78,12 @@ export const where = (page) => page.evaluate(() => {
 });
 
 // Walk to a section the way the phone or the desktop does, naming only the click so the recorder sees it.
-export const sectionDoor = (page, vp, name) => (vp.width >= 1024
-  ? page.locator('[data-shell-side] .srail-row[data-side-section]', { hasText: name }).first()
-  : page.locator('[data-your-plan] [data-yp-section]', { hasText: name }).first());
-export const toPlanTab = async (page, vp) => { if (vp.width < 1024) { await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click(); await page.waitForTimeout(600); } };
+export const sectionDoor = (page, vp, name) => page.locator('[data-yp-section]', { hasText: name }).first();
+export const toPlanTab = async (page, vp) => {
+  if (vp.width < 1024) await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click();
+  else await page.locator('[data-shell-place="plan"]').first().click();
+  await page.waitForTimeout(600);
+};
 
 // Run fn() inside a recorder window of `ms`. Returns the report.
 export const record = async (page, label, fn, ms = 900) => {

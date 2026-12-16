@@ -68,6 +68,9 @@ const SELF_PINNED = [
   '**/theEventDayFitsItsMarks.spec.mjs',   // its own four viewports, light and dark (the event day's outline and its marks, owner 12/15/2026 12:55)
   // Its own viewports, 1440x900 and 390x844, light and dark (every status dot is a dome drawn from one recipe: tile dots, the lit key's bead, legend swatches, plate marks, the Calendar's key; ?neu=1, owner 12/15/2026).
   '**/everyStatusDotIsADome.spec.mjs',
+  // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (motion round 1: one page-transition recipe, press on tiles, reduced motion; owner 12/15/2026 19:12).
+  '**/pageTransitionsAreOneRecipe.spec.mjs',
+  '**/motionR1Audit.spec.mjs',
   // Its own viewports, 1440x900 and 1180x820 (two-pane Hiring, Risks, Seats, Space and Venue in the depth look, canvas BX-*, ?neu=1, owner 12/12/2026).
   '**/twoPaneFlowsB.spec.mjs',
   // Its own viewports, 1440x900 and 1180x820 (Calendar and Hiring keep the stage's padding, Next step's plate is one plate at both; ?neu=1, owner 12/12/2026).

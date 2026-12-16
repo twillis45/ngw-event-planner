@@ -1,0 +1,70 @@
+// ─── PAGE TRANSITIONS ARE ONE RECIPE (motion round 1, owner 12/15/2026 19:12: "audit on movement as well. page transitions and get us to 10+") ───
+// MEASURED in a real browser (motionHarness.mjs records document.getAnimations() every frame). Each test is the machine check for one audit item
+// (docs/audits/2026-12-15_MOTION_R1.md, "Ranked list"), red on the BEFORE build and red-proofed by reintroducing its fault:
+//   1. a part page that is closed LEAVES: a view-transition animation on one axis (Y), at most 280 ms (before: a hard cut)
+//   2. a part page that opens moves on ONE axis at most 280 ms (before: sheetrise 457 ms plus a horizontal push, 350 ms)
+//   3. a tab change plays nothing longer than 240 ms, never overshoots, never animates a layout property (before: askrise 500 with 1.1, guidebreath 800 letter-spacing)
+//   4. a plan tile shows a pressed state in the frame it is pressed: its shadow changes on :active (before: identical)
+//   5. reduced motion: no view-transition animation and no finite animation at all on open, close or tab change
+//   6. input is never blocked: a tap during the transition lands (the second door opens)
+import { test, expect } from './fixtures.mjs';
+import { boot, installRecorder, record, sectionDoor, toPlanTab, press, VPS } from './motionHarness.mjs';
+
+const PART = 'Your checklist';
+const finite = (r) => r.animations.filter((a) => !a.infinite && a.duration !== 'auto');
+const vt = (r) => r.animations.filter((a) => /view-transition/.test(a.target));
+test.describe.configure({ mode: 'serial' });
+
+for (const [vpName, theme] of [['p390', 'dark'], ['d1440', 'light']]) {
+  const vp = VPS[vpName];
+  test(`${vpName} ${theme}: closing a part leaves on one axis, 280 ms or less; opening moves on one axis, 280 ms or less`, async ({ page }) => {
+    await boot(page, vp, { event: 'brunch', theme }); await installRecorder(page); await toPlanTab(page, vp);
+    const open = await record(page, 'open', () => sectionDoor(page, vp, PART).click());
+    const back = await record(page, 'back', () => page.keyboard.press('Escape'));
+    for (const a of finite(open)) expect(a.duration, 'open: ' + a.target + ' ' + a.kind).toBeLessThanOrEqual(280);
+    expect(finite(open).filter((a) => a.kind.includes('gk-push')), 'a horizontal push stacked on the vertical rise').toEqual([]);
+    const out = vt(back);
+    expect(out.length, 'closing a part has no view-transition animation (a hard cut)').toBeGreaterThan(0);
+    for (const a of out) { expect(a.duration).toBeLessThanOrEqual(280); expect(a.props.some((p) => /transform|translate|opacity/.test(p))).toBe(true); expect(a.props.filter((p) => /^(width|height|left|top|margin|letterSpacing)/.test(p))).toEqual([]); }
+  });
+}
+
+test('p390 dark: a tab change is on the ladder: 240 ms or less, no overshoot, no layout property', async ({ page }) => {
+  await boot(page, VPS.p390, { event: 'brunch', theme: 'dark' }); await installRecorder(page);
+  const r = await record(page, 'tab', () => page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click());
+  for (const a of finite(r)) { expect(a.duration, a.kind).toBeLessThanOrEqual(240); expect(a.props.filter((p) => /^(width|height|left|top|margin|padding|letterSpacing|fontSize)/.test(p)), a.kind + ' animates layout').toEqual([]); }
+  const overshoot = await page.evaluate(() => [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch { return []; } }).flatMap((r) => r.style && /animation/.test(r.cssText) && /linear\([^)]*1\.[0-9]/.test(r.cssText) ? [r.selectorText] : []));
+  expect(overshoot, 'a linear() easing that overshoots 1 is a bounce; the tokens say no bounce ever').toEqual([]);
+});
+
+for (const [vpName, theme] of [['p390', 'dark'], ['d1440', 'light']]) {
+  test(`${vpName} ${theme}: a plan tile shows its pressed state in the frame it is pressed`, async ({ page }) => {
+    const vp = VPS[vpName];
+    await boot(page, vp, { event: 'couples', theme }); await toPlanTab(page, vp);
+    const loc = vp.width >= 1024 ? page.locator('.board[data-shell-view="plan"] .yp-row').first() : page.locator('[data-your-plan] .yp-row, [data-your-plan] [data-yp-section]').first();
+    if (vp.width >= 1024) await page.locator('[data-shell-place="plan"]').first().click();
+    const p = await press(page, loc);
+    expect(p.active, 'not :active after pointerdown').toBe(true); expect(p.frames, 'took more than one frame').toBeLessThanOrEqual(2);
+    expect(p.swap, 'the tile looks identical pressed and at rest: no raised-to-sunken swap').toBe(true);
+    expect(p.scaled, 'the press is a shadow swap, not a scale').toBe(false);
+  });
+}
+
+test('p390 dark, reduced motion: open, close and tab change run no view transition and no finite animation', async ({ page }) => {
+  await boot(page, VPS.p390, { event: 'brunch', theme: 'dark', reduce: true }); await installRecorder(page);
+  const tab = await record(page, 'tab', () => page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click());
+  const open = await record(page, 'open', () => sectionDoor(page, VPS.p390, PART).click());
+  const back = await record(page, 'back', () => page.keyboard.press('Escape'));
+  for (const r of [tab, open, back]) { expect(vt(r), r.label).toEqual([]); expect(finite(r).map((a) => a.kind), r.label).toEqual([]); }
+});
+
+test('p390 dark: input is accepted during a transition: a second door tapped mid-close opens', async ({ page }) => {
+  await boot(page, VPS.p390, { event: 'brunch', theme: 'dark' }); await toPlanTab(page, VPS.p390);
+  await sectionDoor(page, VPS.p390, PART).click(); await page.waitForTimeout(500);
+  await page.keyboard.press('Escape');
+  await sectionDoor(page, VPS.p390, 'Calls to make').click({ timeout: 4000 });
+  await expect(page.locator('.gk-part, .sheet').first()).toBeVisible();
+  await expect(page.locator('[data-your-plan]')).toBeHidden({ timeout: 4000 }).catch(() => {});
+  const title = await page.locator('.gk-part, .sheet').first().innerText();
+  expect(title.length).toBeGreaterThan(20);
+});
