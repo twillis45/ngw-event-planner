@@ -177,8 +177,9 @@ import { useNeuPhoto, PhotoSwitch, NeuAtmosphere } from './NeuHostPhoto.jsx';
 import { announce, ensureLiveRegion } from './neuAnnounce.js';
 import NeuRoundTwo, { NeuRoundTwoNote } from './NeuRoundTwo.jsx'; // round 2: the first view of a Run it again copy (canvas WM4)
 import { roundTwoFacts, comesWithYou, roundTwoLine, roundTwoTitle, roundTwoOf, roundTwoWelcomeOpen, roundTwoNoteOpen } from '@app/lib/roundTwo';
-import { partPathFor, pathStatus, statusTally, pageAsks, SECTION_PARTS, SECTION_PAGE, sectionOfPart, sectionRowStatus, outdoorsForDoors } from './partPathFor.js';
+import { partPathFor, litKeyFor, pathStatus, statusTally, pageAsks, SECTION_PARTS, SECTION_PAGE, sectionOfPart, sectionRowStatus, outdoorsForDoors } from './partPathFor.js';
 import { engineStepFor, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
+import { isContainerLabel, workWords } from '@app/lib/partPath';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement } from '@app/lib/eventIdentity';
 import { getToday, daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor, taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate } from '@app/lib/dates';
@@ -6996,11 +6997,25 @@ export default function HostShellV2() {
             risks: { rows: riskRows.map(x => ({ ...x, mitigation: x.r.mitigation, route: riskRouteFor(x.r) })) },
             dinnerIds: partDinnerIds(),
           });
-          return r ? { path: r.path, asking: pageAsks(page, r) } : null;
+          return r ? { path: r.path, ask: r.ask || null, asking: pageAsks(page, r) } : null;
         } catch { return null; }
       })();
     }
     return shellPathsMemo[page];
+  };
+  // THE HERO'S LIT KEY NAMES THE NEXT WORK (owner 12/16/2026). A queue action whose own words only name the place it opens ("Open the food plan")
+  // takes the words of the part page's one lit key for the step it lands on (engineStepFor -> partPathFor -> litKeyFor): the same field the
+  // page's row lists, so the hero and the page say one thing. Null when the action is not a part's step, or its words already name work.
+  const heroWorkKey = (a, words) => {
+    if (!a || !(isContainerLabel(words) || a.source === 'phaseProgress')) return null;
+    for (const part of ['food', 'venue', 'vendors', 'calls', 'date', 'space', 'seating', 'money']) {
+      let step = null;
+      try { step = engineStepFor(part, a, event, foodPlan); } catch { step = null; }
+      const k = step ? litKeyFor(shellPagePath(part)) : null;
+      if (k) return k;
+    }
+    // Not a part's step: the action's own sentence is the work (lib/partPath workWords), never the place it opens.
+    return isContainerLabel(words) ? workWords(a.title) : null;
   };
   const pageStatus = (page, needsYou) => { const r = shellPagePath(page); return r ? pathStatus(r.path, needsYou, r.asking) : null; };
   // THE SIDEBAR FOLLOWS THE PLAN PART (owner, 12/5/2026): a row that is a
@@ -14422,7 +14437,7 @@ export default function HostShellV2() {
                     : row.k === 'calendar' ? <NeuShellRail event={event} onOpen={() => setSheet({ kind: 'calendar' })} /> : null;
                   return (
                     <NeuDeskPlate key={row.k} openK={row.k} title={row.label} kicker={row.state ? SHELL_STATE[row.state] : null} lede={lede}
-                      steps={steps} sections={sections} keyLabel={'Open ' + row.label} onKey={row.open}>{body}</NeuDeskPlate>
+                      steps={steps} sections={sections} keyLabel={'Open ' + row.label} litLabel={litKeyFor(pp)} onKey={row.open}>{body}</NeuDeskPlate>
                   );
                 })();
                 return (
@@ -15977,7 +15992,7 @@ export default function HostShellV2() {
                           /* NO generic "Take me to it" on the hero (host standing rule): name the real
                              destination when a route is genuinely all we have. One shared helper
                              now, so the four render sites can't drift apart again. */
-                          : ctaLabelFor(a.cta, a.route, event)
+                          : (heroWorkKey(a, ctaLabelFor(a.cta, a.route, event)) || ctaLabelFor(a.cta, a.route, event))
                         }</button>;
                           // The tick goes with the lit button: on the phone the bar takes
                           // both (toShellCta's partners), so "Mark done" never rests half

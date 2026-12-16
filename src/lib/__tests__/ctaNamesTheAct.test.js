@@ -219,16 +219,13 @@ describe('no CTA describes a trip instead of the work', () => {
     expect(bad).toEqual([]);
   });
 
-  test('every phase cue names its destination as an act', () => {
-    const { cueActionLabel } = require('../phaseProgress');
-    for (const id of ['datetime', 'location', 'headcount', 'food', 'shopping',
-      'vendors', 'rain', 'budget', 'payments', 'thankyous', 'rentals', 'ros-next']) {
-      const label = cueActionLabel({ id });
+  test('every phase cue names its work from its own label as an act', () => {
+    const { cueActionLabel, CUE_ACTION_IDS } = require('../phaseProgress');
+    for (const id of CUE_ACTION_IDS.filter((x) => x !== 'ros-next')) {
+      const label = cueActionLabel({ id, label: 'Add the location.' });
       expect(isBanned(label)).toBe(false);
       expect(label.length).toBeGreaterThan(4);   // not a bare verb
     }
-    // An unknown cue still gets a real label, never a trip.
-    expect(isBanned(cueActionLabel({ id: 'something-new' }))).toBe(false);
   });
 
   test('the banned list actually bites (guard against a dead gate)', () => {

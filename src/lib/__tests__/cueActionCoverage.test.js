@@ -13,7 +13,7 @@
 // a label of its own, and no label may be the generic fallback.
 const fs = require('fs');
 const path = require('path');
-const { CUE_ACTION_IDS, CUE_ACTION_LABELS } = require('../phaseProgress');
+const { CUE_ACTION_IDS, cueActionLabel } = require('../phaseProgress');
 
 const SRC = fs.readFileSync(path.join(__dirname, '..', 'phaseProgress.js'), 'utf8');
 
@@ -33,12 +33,13 @@ describe('every phase axis names its own act', () => {
     expect(missing).toEqual([]);
   });
 
-  it('never lets an axis label be the generic fallback', () => {
-    // Asserted against the exported map, not by parsing source — the first cut
-    // of this test scraped quoted strings out of the file and tripped over an
-    // apostrophe in a comment.
-    const generic = Object.entries(CUE_ACTION_LABELS)
-      .filter(([, l]) => /^open the plan$/i.test(String(l)));
-    expect(generic).toEqual([]);
+  it('a cue names its work from its own label, never the place it opens', () => {
+    for (const id of CUE_ACTION_IDS) {
+      const l = cueActionLabel({ id, label: 'Add the thing.' });
+      expect(l).toBe('Add the thing');
+    }
+    // a cue with no words of its own gets none (the shell borrows the part's act), never "Open the plan"
+    expect(cueActionLabel({ id: 'food' })).toBeNull();
+    expect(cueActionLabel({ id: 'food', label: 'Open the food plan' })).toBeNull();
   });
 });

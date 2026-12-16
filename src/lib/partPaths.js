@@ -288,7 +288,8 @@ export const VENDORS_PART = {
   action: (s, current) => {
     const one = (step, list, label, section) => (list[0] ? { step, kind: step, label: label(vname(list[0])), id: list[0].id, section: section || null } : null);
     if (current === 'who') return { step: 'who', kind: 'who', label: 'Add who you’re hiring' };
-    if (current === 'booked') return one('booked', s.unbooked, (n) => 'Book ' + n);
+    // A key role with no one on the list yet (s.toBook) is booked by adding who: the engine can lead this step with no vendor to name.
+    if (current === 'booked') return one('booked', s.unbooked, (n) => 'Book ' + n) || ((s.toBook || [])[0] ? { step: 'booked', kind: 'who', label: 'Book ' + s.toBook[0] } : null);
     if (current === 'paid') return one('paid', s.owed, (n) => 'Pay ' + possessive(n) + ' deposit', 'payment');
     if (current === 'paperwork') return one('paperwork', s.coi, (n) => 'Get ' + possessive(n) + ' insurance', 'coi');
     if (current === 'details') return one('details', s.unsent, (n) => 'Send ' + n + ' the details');
