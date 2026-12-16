@@ -16,6 +16,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import { useState, useEffect, useRef, createContext, useContext, useMemo, Component, Fragment, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
+import { voiceProblem } from './lib/voiceInput';
 import { commApi, isCommApiConfigured, canAuthenticatePlanner, getCapabilities, isEmailConfigured } from './lib/commApi';
 import { isRsvpApiConfigured, fetchPublicInvite, submitRsvp, fetchEventRsvps, rsvpIdempotencyKey, flushRsvpOutbox, purgeStaleOutbox } from './lib/api/rsvp';
 import { isVendorBriefApiConfigured, mintVendorBriefLink, fetchPublicVendorBrief, looksLikeBriefCode, submitVendorBriefConfirmation, vendorBriefIdempotencyKey } from './lib/api/vendorBrief';
@@ -5807,11 +5808,8 @@ function VoiceButton({ onResult, style }) {
     rec.onerror = (e) => {
       clearIdleTimer();
       setActive(false);
-      const reason = e?.error === 'not-allowed' || e?.error === 'service-not-allowed'
-        ? 'Microphone permission was blocked. Allow mic access in your browser, then try again.'
-        : e?.error === 'no-speech' ? 'Didn’t catch anything — tap the mic and speak.'
-        : e?.error === 'audio-capture' ? 'No microphone found.'
-        : 'Voice input didn’t start. Check mic permissions and try again.';
+      if (e?.error === 'no-speech') { toast(voiceProblem('no-speech')); return; }
+      const reason = voiceProblem(e?.error || 'unknown');
       toast(reason);
     };
     rec.onend   = () => { clearIdleTimer(); setActive(false); };

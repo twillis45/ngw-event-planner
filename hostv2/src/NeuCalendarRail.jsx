@@ -37,8 +37,8 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
   const onTouchMove = (e) => {
     if (!pinch.current || e.touches.length !== 2) return;
     const r = dist(e.touches) / pinch.current;
-    if (r < 0.8 && !months) { go(true); pinch.current = null; try { if (navigator.vibrate) navigator.vibrate(8); } catch { /* fine */ } }
-    else if (r > 1.25 && months) { go(false); pinch.current = null; try { if (navigator.vibrate) navigator.vibrate(8); } catch { /* fine */ } }
+    if (r < 0.8 && !months) { go(true); pinch.current = null; buzz(VIBE_BANDS.select); }
+    else if (r > 1.25 && months) { go(false); pinch.current = null; buzz(VIBE_BANDS.select); }
   };
   const onTouchEnd = () => { pinch.current = null; };
   const toggle = <button type="button" className="neu-key neu-rail-zoom" data-neu-rail-zoom aria-pressed={months} onClick={() => go(!months)}>{months ? 'Days' : 'Months'}</button>;

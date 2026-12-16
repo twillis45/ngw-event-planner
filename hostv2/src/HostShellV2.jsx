@@ -47,6 +47,7 @@ const areaLabelFor = (id, ev) => (id === 'lodging' && ev && isPairEvent(ev) ? ST
 // (lib/eventIdentity), real sample events, real budget + run-of-show data.
 // Nothing invented — where data is missing, the UI says so.
 import { reportFailure, recordPassFunnel } from '@app/lib/failureTelemetry';
+import { createVoice, speechCtor, voiceProblem, UNSUPPORTED } from '@app/lib/voiceInput';
 import { Fragment, useMemo, useState, useEffect, useLayoutEffect, useRef, useCallback, useSyncExternalStore, cloneElement, createElement } from 'react';
 import { createPortal } from 'react-dom';
 import PhotoStrip from './PhotoStrip.jsx';
@@ -2313,119 +2314,35 @@ export default function HostShellV2() {
     patchEvent(parsed, 'City noted — weather and the venue check now line up.');
     setCityDraft('');
   };
-  // Voice input (Web Speech API) — the browser's own recognizer; nothing fake.
+  // Voice input (Web Speech API) — the browser's own recognizer; nothing fake. ONE module (src/lib/voiceInput.js)
+  // owns the restart-while-wanted loop, the plain-language failures and the double-tap guard (owner 12/15/2026:
+  // "microphone ... not working for a long time"). Failures land in a persistent line (#voice-status), not a 3.4 s toast.
   const [listening, setListening] = useState(false);
-  const recogRef = useRef(null);
-  const SpeechRec = typeof window !== 'undefined' ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
-  // continuous:true (below) means the browser's own endpointer no longer ends
-  // the session on a pause — good for not cutting hosts off mid-sentence, but
-  // it also means nothing stops a genuinely forgotten open mic. A soft idle
-  // timer is the app-level backstop: resets on every real result, only fires
-  // after real silence, never mid-sentence.
-  const VOICE_IDLE_MS = 20000;
-  const voiceIdleTimer = useRef(null);
-  const clearVoiceIdleTimer = () => { if (voiceIdleTimer.current) { clearTimeout(voiceIdleTimer.current); voiceIdleTimer.current = null; } };
-  // ── IT KEPT CLOSING MID-SENTENCE, AND continuous:true DID NOT FIX IT ───────
-  //
-  // Host, 2026-09-25: "Say it feature is closing before finished speaking. I
-  // thought this was done." It WAS addressed — `continuous = true` is still set
-  // below, and on Chrome that is the fix. It does nothing on the platform this
-  // app is built for.
-  //
-  // WebKit's own issue tracker and the Web Speech API community are explicit:
-  // continuous mode "is completely useless on iOS", and worse, a natural pause
-  // of a second or two makes iOS CLEAR the text already transcribed and start
-  // over. So a host pausing to think lost the sentence twice — the session
-  // ended, and what they had said was wiped.
-  //   https://github.com/WebAudio/web-speech-api/issues/96
-  //   https://github.com/WebKit/Documentation/issues/120
-  //
-  // TWO FIXES, because there are two bugs:
-  //
-  // 1. WANT vs STATE. `listening` was both "the host asked for this" and "a
-  //    recognition session is open" — so when iOS ended the session on its own,
-  //    the app concluded the host was done. `wantVoiceRef` is the host's
-  //    intent, and it only goes false when they tap stop, the idle backstop
-  //    fires, or a real error lands. While it is true, `onend` starts a FRESH
-  //    instance rather than giving up. A new object per cycle is also what the
-  //    WebKit guidance recommends over holding one open.
-  //
-  // 2. ACCUMULATE. Because iOS wipes the transcript across a pause, the text is
-  //    kept here, not read back off `ev.results`. Finalized phrases append to
-  //    `voiceFinalRef`; the live interim is shown after them. Without this the
-  //    auto-restart would make it worse — every restart would blank the field.
-  const wantVoiceRef = useRef(false);
-  const voiceFinalRef = useRef('');
-  const voiceRestartsRef = useRef(0);
-
-  const makeRecognizer = () => {
-    const r = new SpeechRec();
-    r.lang = 'en-US'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
-    r.onresult = (ev) => {
-      clearVoiceIdleTimer();
-      voiceIdleTimer.current = setTimeout(() => { toast('Stopped listening — quiet for a while.'); stopVoice(); }, VOICE_IDLE_MS);
-      let interim = '';
-      for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
-        const res = ev.results[i];
-        const chunk = (res[0] && res[0].transcript) || '';
-        if (res.isFinal) voiceFinalRef.current = `${voiceFinalRef.current} ${chunk}`.replace(/\s+/g, ' ').trim();
-        else interim += chunk;
-      }
-      const text = `${voiceFinalRef.current} ${interim}`.replace(/\s+/g, ' ').trim();
-      if (text) { setSmartText(text); setFType(null); setCreateEdit(null); }
-    };
-    r.onend = () => {
-      // THE RESTART. Only while the host still wants it, and capped so a
-      // recognizer that dies instantly cannot spin — 40 restarts is far more
-      // than a real dictation needs and stops well short of a hot loop.
-      if (wantVoiceRef.current && voiceRestartsRef.current < 40) {
-        voiceRestartsRef.current += 1;
-        try { recogRef.current = makeRecognizer(); recogRef.current.start(); return; }
-        catch { /* fall through and settle */ }
-      }
-      clearVoiceIdleTimer(); wantVoiceRef.current = false; setListening(false);
-    };
-    r.onerror = (ev) => {
-      const code = (ev && ev.error) || '';
-      // 'no-speech' is a pause, not a failure — iOS raises it constantly during
-      // normal dictation. Let onend restart and say nothing to the host.
-      if (code === 'no-speech') return;
-      // 'aborted' is the host's own tap to stop — never an error to report.
-      clearVoiceIdleTimer(); wantVoiceRef.current = false; setListening(false);
-      if (code === 'aborted') return;
-      toast(
-        code === 'not-allowed' || code === 'service-not-allowed'
-          ? 'Mic is blocked. Allow it in your browser settings, or type instead.'
-        : code === 'audio-capture' ? 'No microphone found — type it instead.'
-        : code === 'network' ? 'Voice needs a connection right now — type it instead.'
-        : 'Couldn’t hear that — try again or type it.'
-      );
-    };
-    return r;
-  };
-
+  const [voiceNote, setVoiceNote] = useState(() => (speechCtor() ? '' : UNSUPPORTED));
+  const [micLast, setMicLast] = useState('');
+  const voiceRef = useRef(null);
+  if (!voiceRef.current) {
+    voiceRef.current = createVoice({
+      onState: setListening,
+      onText: (text) => { setSmartText(text); setFType(null); setCreateEdit(null); setVoiceNote(''); },
+      onProblem: (code) => { setMicLast(code); setVoiceNote(voiceProblem(code === 'unsupported' ? 'service-not-allowed' : code)); },
+    });
+  }
   const startVoice = () => {
-    if (!SpeechRec) { toast('Voice input isn’t available in this browser — type it instead.'); return; }
-    try {
-      wantVoiceRef.current = true;
-      voiceRestartsRef.current = 0;
-      // A fresh dictation starts from empty; picking up mid-session does not.
-      voiceFinalRef.current = '';
-      recogRef.current = makeRecognizer();
-      setListening(true);
-      recogRef.current.start();
-      voiceIdleTimer.current = setTimeout(() => { toast('Stopped listening — quiet for a while.'); stopVoice(); }, VOICE_IDLE_MS);
-      feedback('act');
-    } catch { wantVoiceRef.current = false; setListening(false); toast('Voice input didn’t start — type it instead.'); }
+    setVoiceNote('');
+    if (voiceRef.current.start()) feedback('act');
   };
-  // Intent goes false FIRST, so the onend this triggers settles instead of
-  // restarting.
   const stopVoice = () => {
-    wantVoiceRef.current = false;
-    clearVoiceIdleTimer();
-    try { recogRef.current && recogRef.current.stop(); } catch {}
-    setListening(false);
+    voiceRef.current.stop();
+    const f = typeof document !== 'undefined' && document.getElementById('smart-text-input');
+    if (f) { try { f.focus({ preventScroll: true }); } catch { /* not focusable */ } }
   };
+  // A page that goes to the background keeps no open mic.
+  useEffect(() => {
+    const h = () => { if (document.visibilityState === 'hidden') voiceRef.current.stop('silent'); };
+    document.addEventListener('visibilitychange', h);
+    return () => { document.removeEventListener('visibilitychange', h); voiceRef.current.stop('silent'); };
+  }, []);
   const [revealed, setRevealed] = useState(false);
   // ── TRY FIRST, SIGN IN TO KEEP (owner ruling, 11/12/2026) ─────────────────
   // With accounts configured, a signed-out visitor still gets the whole
@@ -5064,12 +4981,14 @@ export default function HostShellV2() {
     if (!res || res.ok === false) { toast('Couldn’t seed the demo event.'); return; }
     removed.forEach(tombstoneAndCloudDelete);
     setCustoms(next);
-    const seeded = next.find(isDemoEvent);
+    // Three samples (Retirement Party and two trips); the last one, the Couples Trip, is where the host lands.
+    const seededAll = next.filter(isDemoEvent);
+    const seeded = seededAll[seededAll.length - 1];
     if (seeded) {
-      if (isSupabaseConfigured() && session) { cloudSaveEvent(seeded).then(r => recordSaveResult(seeded, r)).catch(() => {}); }
+      if (isSupabaseConfigured() && session) { seededAll.forEach((se) => { cloudSaveEvent(se).then(r => recordSaveResult(se, r)).catch(() => {}); }); }
       switchEvent(seeded.id);
     }
-    toast('Demo event is set — fresh ids, fresh brief codes.', null, 'ok');
+    toast('Demo events are set: a retirement party and two trips. Fresh ids, fresh brief codes.', null, 'ok');
   };
   const demoRemove = () => {
     const { events: next, removed } = withDemoRemoved(customs || []);
@@ -14207,7 +14126,7 @@ export default function HostShellV2() {
                    blank; the instant the host types, the stage collapses to the
                    top and the recognition flow takes over. */
                 <CreatePage c={{
-                  smartText, setSmartText, listening, startVoice, stopVoice, intakeOpen, setIntakeOpen, intakePick, setIntakePick,
+                  smartText, setSmartText, listening, startVoice, stopVoice, voiceNote, micLast, intakeOpen, setIntakeOpen, intakePick, setIntakePick,
                   arrival, eventIsTheHostsOwn, event, setStage, assemble, dstatC, expectC, customs, parsed,
                   effType, effGuests, effDate, effEndDate, effName, effCityText, effBudget, effIsDestination, effOvernight, effTravelMode, saidOvernight,
                   fGuests, fDate, fEndDate, fCity, fBudget, fIsDestination, fOvernight, fTravelMode,

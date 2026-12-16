@@ -48,7 +48,8 @@
 [data-neu][data-neu] .neu-vp-cols .neu-wq-card{ margin:0; padding:0; border-radius:0; background:none; box-shadow:none; }
 [data-neu] .neu-vp-cols .neu-moneywell{ margin:0; gap:var(--neu-sp-stack); }
 [data-neu] .neu-vp-cols .neu-well-views{ margin:0 0 var(--neu-sp-gap); }
-[data-neu] .neu-vp-wellrow{ display:grid; grid-template-columns:var(--neu-sz-wellW) minmax(0, 1fr); gap:var(--neu-sp-stack); align-items:stretch; }
+[data-neu] .neu-vp-wellrow{ --neu-wq-gutter:var(--neu-sp-stack); display:grid; grid-template-columns:var(--neu-sz-wellW) minmax(0, 1fr); gap:var(--neu-sp-stack) var(--neu-wq-gutter); align-items:stretch; }
+@media (min-width:600px){ [data-neu] .neu-vp-wellrow{ --neu-wq-gutter:calc(var(--neu-sp-gapWays) + var(--neu-sp-gapTight)); } }   /* the gutter holds the turned budget label (gapWays wide) and 8px of air before the legend or the way-back keys */
 [data-neu][data-neu] .neu-vp-wellrow .neu-wq{ width:var(--neu-sz-wellW); height:var(--neu-sz-wellH); border-radius:var(--neu-r-tray); }
 [data-neu][data-neu] .neu-vp-wellrow .neu-wq-in, [data-neu][data-neu] .neu-vp-wellrow .neu-wq-shade{ border-radius:var(--neu-r-tray); }
 [data-neu] .neu-vp-cols .neu-well-views .neu-wv{ min-height:var(--neu-sz-tap); }

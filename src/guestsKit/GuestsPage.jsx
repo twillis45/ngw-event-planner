@@ -47,6 +47,7 @@ import { questionsWaitingLine } from '@app/lib/guestInbox';
 import { guestPath, guestQuestions, answersLine, guestPathState } from '@app/lib/guestPath';
 import { useKitHost } from './kitHost.js';
 import { guestsHeadline } from '@app/lib/sectionHeadlines';
+import { sliceExtents } from '@app/lib/sliceFloor';
 import Sheet from './Sheet.jsx';
 // Re-exported for the page's own tests, which read them from here.
 export { guestQuestions, answersLine };
@@ -73,7 +74,7 @@ function Headcount({ counts, of }) {
   const rest = parts.filter(([, w]) => w !== 'coming' && w !== 'no reply');
   return (<>
     <div className="hbar" data-headcount role="img" aria-label={said}>
-      {[['yes', counts.yes], ['maybe', counts.maybe], ['pending', counts.pending], ['no', counts.no], ['open', open]].filter(([, n]) => n > 0).map(([k, n]) => <i key={k} className={k} style={{ flex: n }} />)}
+      {(() => { const segs = [['yes', counts.yes], ['maybe', counts.maybe], ['pending', counts.pending], ['no', counts.no], ['open', open]].filter(([, n]) => n > 0); const w = sliceExtents(segs.map(([, n]) => n), 0, 1); return segs.map(([k], i) => <i key={k} className={k} style={{ flex: w[i] }} />); })()}
     </div>
     {/* THE ROOM OF SEATS (canvas GI2; ?neu=1 only): one seat per person planned for (or named, if more), a filled seat is a yes, an empty one is still open. Twelve at most, then +N; the line under it keeps the true numbers. */}
     {(() => {

@@ -9,6 +9,7 @@ import { useState } from 'react';
 import UpdatesPage from '@app/guestsKit/UpdatesPage.jsx';
 import { BxPair, BxPane } from './NeuBx.jsx';
 import { Glyph } from './glyphs';
+import { sliceExtents } from '@app/lib/sliceFloor';
 
 const led = <i className="neu-led" aria-hidden="true" />;
 const GAP = 2;   // degrees of empty ring between two arcs
@@ -21,10 +22,12 @@ export function ringGradient(counts, of) {
   ].filter(([n]) => n > 0);
   const total = Math.max(of || 0, segs.reduce((t, [n]) => t + n, 0), 1);
   const gap = segs.length > 1 ? GAP : 0;
+  // THE SMALL SLICE RULE (lib/sliceFloor): one guest in two hundred is under the gap between arcs and was not drawn at all; every arc is at least 2% of the ring.
+  const sweep = sliceExtents(segs.map(([n]) => n), total, 360);
   let at = 0;
   const stops = [];
-  for (const [n, c] of segs) {
-    const end = at + (n / total) * 360;
+  for (const [i, [, c]] of segs.entries()) {
+    const end = at + sweep[i];
     stops.push(c + ' ' + at.toFixed(2) + 'deg ' + (end - gap).toFixed(2) + 'deg', 'transparent ' + (end - gap).toFixed(2) + 'deg ' + end.toFixed(2) + 'deg');
     at = end;
   }
