@@ -1,0 +1,26 @@
+/* ─── THE DAY, THE MORNING (canvas TD4; owner 12/16/2026) ─── the board's one column: the head (the clock and the doors, a round More key), the carved chips,
+   the weather card, the list as one row per check (done = carved, open = raised), and the one lit key pinned to the foot. Type, size, radius and space
+   are the tokens (neuTokens type / size / radius / space); colors are the plate, well and ink tokens; nothing here is a hex. The status dots are the one
+   recipe in neu-dot.css (.neu-light). Read by NeuDayMorning.jsx; test: e2e/theMorningIsRebuilt.spec.mjs. */
+[data-neu] .neu-mo{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); min-height:100%; }
+[data-neu] .neu-mo-head{ display:flex; justify-content:space-between; align-items:flex-end; gap:var(--neu-sp-gap); }
+[data-neu] .neu-mo-when{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+[data-neu] .neu-mo-eyebrow{ font-size:var(--neu-ty-sub); color:var(--neu-c-muted); }
+[data-neu] .neu-mo-clock{ font-size:var(--neu-ty-heroPhone); font-weight:800; letter-spacing:-.02em; line-height:1; font-variant-numeric:tabular-nums; color:var(--neu-c-ink); white-space:nowrap; }
+[data-neu] .neu-mo-aside{ display:flex; flex-direction:column; align-items:flex-end; gap:var(--neu-sp-gapTight); }
+[data-neu] .neu-mo-doors{ font-size:var(--neu-ty-note); color:var(--neu-c-muted); }
+[data-neu][data-neu] .neu-mo-more{ display:inline-grid; place-items:center; width:var(--neu-sz-tapMin); height:var(--neu-sz-tapMin); padding:0; border:0; border-radius:var(--neu-r-pill); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink2); cursor:pointer; }
+[data-neu][data-neu] .neu-mo-more:active, [data-neu][data-neu] .neu-mo-more[aria-expanded="true"]{ box-shadow:var(--neu-press); }
+[data-neu] .neu-mo-chips{ display:flex; flex-wrap:wrap; gap:var(--neu-sp-gapRow); }
+[data-neu][data-neu] .neu-mo-chip{ display:inline-flex; align-items:center; gap:var(--neu-sp-gapTight); min-height:var(--neu-sz-tokenSm); padding:0 var(--neu-sp-dnTileX); border-radius:var(--neu-r-chip); background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink2); font-size:var(--neu-ty-note); }
+[data-neu] .neu-mo-lh{ display:flex; align-items:center; justify-content:space-between; gap:var(--neu-sp-gap); padding:0 var(--neu-sp-dnLabelX) var(--neu-sp-gapTight); }
+[data-neu] .neu-mo-lt{ margin:0; font-size:var(--neu-ty-sub); font-weight:600; color:var(--neu-c-ink2); }
+[data-neu] .neu-mo-lc{ font-size:var(--neu-ty-note); color:var(--neu-c-muted); font-variant-numeric:tabular-nums; }
+[data-neu] .neu-mo-rows{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); }
+[data-neu][data-neu] .neu-mo-row{ display:flex; align-items:center; gap:var(--neu-sp-gap); width:100%; min-height:var(--neu-sz-rowBig); padding:0 var(--neu-sp-dnTileX); border:0; border-radius:var(--neu-r-row); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font:inherit; font-size:var(--neu-ty-body); text-align:left; cursor:pointer; }
+[data-neu][data-neu] .neu-mo-row:active{ box-shadow:var(--neu-press); }
+[data-neu][data-neu] .neu-mo-row.is-got{ background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink2); }
+[data-neu] .neu-mo-row .neu-light{ flex:none; }
+[data-neu] .neu-mo-row-t{ flex:1; min-width:0; }
+/* the one lit key stays on the first screen, above the places bar: pinned to the foot of the page, which on a phone is the bar's own height up */
+[data-neu] .neu-mo-foot{ position:sticky; bottom:var(--neu-mo-foot-bottom, var(--neu-sp-gap)); margin-top:auto; padding-top:var(--neu-sp-gap); z-index:2; }

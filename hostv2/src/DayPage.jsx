@@ -10,6 +10,7 @@
 import NeuDayDial from './NeuDayDial.jsx';
 import { announce } from './neuAnnounce.js';
 import NeuScreenOff from './NeuScreenOff.jsx';
+import NeuDayMorning from './NeuDayMorning.jsx';
 import { NeuBoard, NeuDayList, useMatch } from './NeuVpDay.jsx';
 import { neuOn, railBeads, TRIP_PHASE_LABEL } from './neuMode.js';
 import { calendarItems, leadWords } from '@app/lib/planCalendar';
@@ -98,6 +99,9 @@ export default function DayPage(props) {
   // what's up first. The path, the reminders row, the nudge and the moment suggestion wait under More for today.
   const neuMorning = neuDay && !!liveDay && !doorsOpen && !dayAllDone;
   const neuShut = (neuLive || neuMorning) && !neuMore;
+  // THE MORNING AS ITS OWN COMPONENT (canvas TD4; owner 12/16/2026): NeuDayMorning draws the head, the chips, the weather card, the list and the lit key;
+  // once a moment is opened (morningOpen) the dial view below takes over, as before.
+  const neuMorningPage = neuMorning && !morningOpen;
   // AS IT RAN (canvas TD11): after the day, the count of moments checked off leads, in plain words, with one lit key
   // to After ("How it landed"). The walk-through and the dial stay below to look back through.
   const neuPast = neuDay && !!isPast && Array.isArray(ros) && ros.filter(Boolean).length > 1;
@@ -239,20 +243,29 @@ export default function DayPage(props) {
   ) : null);
   // The day-of list, read once (lib/dayOfEdits): the card and the path share it.
   const dayOfRc = (() => { try { return dayOfList(event); } catch { return null; } })();
+  // ONE PRESS ON A DAY-OF ROW (the list's card and the morning's rows both call it): the weather row opens the rain plan (the saved plan is its tick,
+  // never a second answer), a row derived from a checklist step writes that step, any other row ticks safetyChecked.
+  const pressDayOfRow = (p) => {
+    const rc = dayOfRc; if (!rc) return;
+    const checked = (event.safetyChecked && typeof event.safetyChecked === 'object') ? event.safetyChecked : {};
+    const rainHas = rc.items.some((q) => q.via === 'rain' && q.checked);
+    if (p.key === 'weather' && (rainHas || !checked[p.key])) { setSheet({ kind: 'rain' }); return; }
+    const it = rc.items.find((q) => q.key === p.key);
+    if (it && it.via === 'step' && !checked[p.key]) { toggleTask(it.stepIndex); return; }
+    const ed = dayOfTickEdit(event, p.key);
+    // THE LAST CHECK SAYS THE LIST IS DONE (owner, 12/5/2026, "the section
+    // completion should go to the next"): The Day is a place, so she stays
+    // on it. Before the day nothing else on it can be done yet, and the line says so.
+    const finishes = partsNew && it && !it.checked && rc.done === rc.items.length - 1;
+    patchEvent(ed.patch, finishes ? '✓ ' + arrivalWords(event).dayList + ' is done.' + (liveDay ? '' : ' The rest of the day opens on the day.') : ed.msg);
+  };
   const dayOfCard = (eyebrow) => {
                 // What is checked, and each tick, are lib/dayOfEdits (dayOfList,
                 // dayOfTickEdit).
                 const rc = dayOfRc;
                 if (!rc || !rc.items || !rc.items.length) return null;
-                const checked = (event.safetyChecked && typeof event.safetyChecked === 'object') ? event.safetyChecked : {};
-                // ONE RAIN PLAN (single-source audit, 11/18/2026): the 'weather'
-                // row was its own tick in safetyChecked while the rain section and
-                // readiness read event.rainPlan, so "If it rains: garage" could sit
-                // beside an unconfirmed "Rain / heat plan". The row now reads the
-                // saved plan, and with none saved a tap opens the rain editor —
-                // where the answer lives — instead of storing a second one.
-                const rainHas = rc.items.some((p) => p.via === 'rain' && p.checked);
-                const isRainRow = (p) => p.key === 'weather';
+                // ONE RAIN PLAN (single-source audit, 11/18/2026): the weather row reads the saved plan (lib/dayOfEdits), and pressDayOfRow opens the rain
+                // editor where the answer lives instead of storing a second one.
                 // ONE TICK (audit 2 lane A P0-6): a row derived from the checklist's
                 // own day-of step IS that step, so it reads and writes the step.
                 const isChecked = (p) => p.checked;
@@ -266,16 +279,6 @@ export default function DayPage(props) {
                     </button>
                   </div>
                 );
-                const toggle = (key) => {
-                  const it = rc.items.find((p) => p.key === key);
-                  if (it && it.via === 'step' && !checked[key]) { toggleTask(it.stepIndex); return; }
-                  const ed = dayOfTickEdit(event, key);
-                  // THE LAST CHECK SAYS THE LIST IS DONE (owner, 12/5/2026, "the section
-                  // completion should go to the next"): The Day is a place, so she stays
-                  // on it. Before the day nothing else on it can be done yet, and the line says so.
-                  const finishes = partsNew && it && !it.checked && done === rc.items.length - 1;
-                  patchEvent(ed.patch, finishes ? '✓ ' + arrivalWords(event).dayList + ' is done.' + (liveDay ? '' : ' The rest of the day opens on the day.') : ed.msg);
-                };
                 if (neuDay) {
                   // THE LIST AS A CARVED WELL (canvas TD4): the title and its count in one line, then each check as a
                   // row with a light (green done, an empty ring still open). Words stay ink; the check's own detail
@@ -298,7 +301,7 @@ export default function DayPage(props) {
                         {(neuListAll ? rc.items : [...rc.items.filter((p) => !isChecked(p)), ...rc.items.filter(isChecked)].slice(0, 4)).map((p) => (
                           <button key={p.key} type="button" className={'neu-day-row' + (isChecked(p) ? ' is-got' : '')} data-dayof-item={p.key} title={p.detail || undefined}
                             aria-pressed={isChecked(p)}
-                            onClick={() => (isRainRow(p) && (rainHas || !checked[p.key]) ? setSheet({ kind: 'rain' }) : toggle(p.key))}>
+                            onClick={() => pressDayOfRow(p)}>
                             <i className={'neu-light ' + (isChecked(p) ? 'is-done' : 'is-open')} aria-hidden="true" />
                             <span className="neu-day-row-t">{p.label}{p.detail ? <small className="neu-day-row-d">{p.detail}</small> : null}</span>
                           </button>
@@ -336,7 +339,7 @@ export default function DayPage(props) {
                       const row = (p, i) => (
                         <button key={p.key} className={'frow' + (isChecked(p) ? ' got' : '')}
                           style={{ animation: rowEnter(i) }} data-dayof-item={p.key}
-                          onClick={() => (isRainRow(p) && (rainHas || !checked[p.key]) ? setSheet({ kind: 'rain' }) : toggle(p.key))}>
+                          onClick={() => pressDayOfRow(p)}>
                           <span className="fcheck" aria-hidden="true" />
                           <span className="f-main">
                             <span className="f-name">{p.label}</span>
@@ -710,6 +713,7 @@ export default function DayPage(props) {
                    where it is, the host never hunts for their place. */
                 const clockText = (() => { const h = Math.floor(nowMin / 60); const m = nowMin % 60; return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`; })();
                 const clockEl = <div className="clock">{clockText}</div>;
+                if (neuMorningPage) return null;   // the morning draws its own head (NeuDayMorning)
                 if (!neuLive) return (<>{eyebrowEl}{clockEl}</>);
                 // TD5-D / -IL / -IP: on a laptop or an iPad the live day is a stage, the head and the dial and the one key on one
                 // side, the whole day on the other (the phone shows only the first: the rest is CSS-hidden under 768px).
@@ -736,17 +740,41 @@ export default function DayPage(props) {
                   </div>
                 );
               })()}
+              {neuMorningPage && (
+                <NeuDayMorning
+                  eyebrow={dayStarted ? 'Today · next up' : 'Today · starts soon'}
+                  clock={(() => { const h = Math.floor(nowMin / 60); const m = nowMin % 60; return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`; })()}
+                  doors={event.startTime && parseStartMinutes(event.startTime) != null ? fmt12h(event.startTime) : ''}
+                  chips={dayWhispers}
+                  weather={dayWeatherCard()}
+                  label={partsNew ? arrivalWords(event).dayList : 'Before guests arrive'}
+                  rows={dayOfRc && dayOfRc.items ? dayOfRc.items.map((p) => ({ key: p.key, label: p.label, title: p.detail, done: p.checked })) : []}
+                  onRow={(r) => pressDayOfRow(r)}
+                  firstWords={nowCue ? (nowActive ? 'On now' : dayStarted ? 'Next up' : 'Up first') + (nowCue.time ? ' · ' + fmt12h(nowCue.time) : '') : ''}
+                  firstSub={nowCue ? nowCue.segment : ''}
+                  onFirst={() => {
+                    // OPENS THE MOMENT, never marks it done: the live view's dial, turned to this moment, with the moment's own
+                    // Done key. The morning is one tap from it and one tap back.
+                    const at = ros.findIndex((r) => r && (r === nowCue || (nowCue.id && r.id === nowCue.id)));
+                    setLiveIdx(at >= 0 ? at : null);
+                    setMorningOpen(true);
+                    requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.querySelector('[data-neu-dial]'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }));
+                  }}
+                  moreOpen={neuMore}
+                  onMore={() => setNeuMore((v) => !v)}
+                />
+              )}
               {neuClear && neuClearEl()}
-              {dayWhispers.length > 0 && !(neuLive && !neuMore) && (
+              {dayWhispers.length > 0 && !(neuLive && !neuMore) && !neuMorningPage && (
                 <div className={neuDay ? 'pills neu-day-chips' : 'pills'} style={neuDay ? undefined : { margin: '-14px 0 18px' }}>
                   {dayWhispers.map(w => <span key={w} className={neuDay ? 'neu-day-chip' : 'pill p-ok'} style={{ cursor: 'default' }}>{neuDay && <i className="neu-light is-done" aria-hidden="true" />}{w}</span>)}
                 </div>
               )}
               {(!foldDay || pathLitsTheList) && !neuShut && dayPathEl}
               {/* Until the doors open: once the event is under way the timeline leads. */}
-              {dayWeatherCard()}
+              {!neuMorningPage && dayWeatherCard()}
               {!foldDay && !neuShut && dayRemindersRow()}
-              {!doorsOpen && dayOfCard('Before guests arrive')}
+              {!doorsOpen && !neuMorningPage && dayOfCard('Before guests arrive')}
               {/* Day alerts — the SAME engine the production app reads
                   (lib/dayAlerts): what needs you RIGHT NOW, three calm tiers. */}
               {rosOverlaps > 0 && (
@@ -818,22 +846,7 @@ export default function DayPage(props) {
                   <button type="button" className="neu-key neu-live-back" data-neu-morning-back onClick={() => { setMorningOpen(false); setLiveIdx(null); }}>Back to the morning</button>
                 </>
               ) : neuMorning && nowCue ? (
-                // UP FIRST (canvas TD4): the morning's one lit key names the first moment and its time. It is the now
-                // card's own write (the same rosDone), the one button on the page.
-                <button type="button" id="ros-now" className="neu-key is-lit is-big neu-day-first" data-neu-up-first onClick={() => {
-                  // OPENS THE MOMENT, never marks it done: the live view's dial, turned to this moment, with the moment's own
-                  // Done key. The morning is one tap from it and one tap back.
-                  const at = ros.findIndex((r) => r && (r === nowCue || (nowCue.id && r.id === nowCue.id)));
-                  setLiveIdx(at >= 0 ? at : null);
-                  setMorningOpen(true);
-                  requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.querySelector('[data-neu-dial]'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }));
-                }}>
-                  <i className="neu-light is-now" aria-hidden="true" />
-                  <span className="neu-day-first-t">
-                    <b>{(nowActive ? 'On now' : dayStarted ? 'Next up' : 'Up first') + (nowCue.time ? ' · ' + fmt12h(nowCue.time) : '')}</b>
-                    <small>{nowCue.segment}</small>
-                  </span>
-                </button>
+                null   // the morning's lit key is NeuDayMorning's own (canvas TD4)
               ) : nowCue && !neuLive && (
                 // "Green means live" — ported from legacy's day-of spine (App.js
                 // ~34667: live-bordered card, tinted background, glow) so the
@@ -876,7 +889,6 @@ export default function DayPage(props) {
                   </button>
                 </div>
               )}
-              {neuMorning && !morningOpen && <button type="button" className="neu-key neu-live-more" aria-expanded={neuMore} data-neu-live-more onClick={() => setNeuMore((v) => !v)}>{neuMore ? 'Less' : 'More for today'}</button>}
               {foldDay && !pathLitsTheList && dayPathEl}
               {foldDay && doorsOpen && listAfterDoors && dayOfCard(arrivalWords(event).dayList)}
               {cuesAfterNow.length > 0 && !neuShut && (
