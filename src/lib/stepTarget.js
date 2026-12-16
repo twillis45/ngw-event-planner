@@ -69,7 +69,10 @@ export const STEP_TARGETS = Object.freeze({
   'vendor-deliveries': { label: 'Check the delivery times', route: deliveryVendorRoute },
   'vendors-tab': { label: 'Open your vendors', route: { tab: 'Vendors' } },
   parking: { label: 'Open the parking note', route: { focusField: 'parking-notes' } },
-  rides: { label: 'Open rides', route: { focusField: 'ground' } },
+  // `rides` is the destination ground-transport call (Getting around, which a local event does not have: it says
+  // "nobody's coordinating travel" and offers nothing). A local event's rides-home work is the day-of row "Everyone
+  // has a sober way home", so `local` is where a risk or step that targets rides lands on a local event (NYE-25 #172).
+  rides: { label: 'Open rides', route: { focusField: 'ground' }, local: { label: 'Open the day plan', route: DAY } },
   stay: { label: 'Open the stay', route: { focusField: 'lodging' } },
   cvb: {
     label: 'Find the visitors bureau',
@@ -218,8 +221,10 @@ export function targetFor(key, event) {
     const id = key.slice(5);
     return { key, label: CALL_LABEL[id] || 'Make the call', route: { tab: 'Decisions', decisionId: id }, editor: null };
   }
-  const t = STEP_TARGETS[key];
-  if (!t) return null;
+  const base = STEP_TARGETS[key];
+  if (!base) return null;
+  // A destination-only surface, asked for by an event that is not a destination: its own local fallback (see `rides`).
+  const t = base.local && event && !event.isDestination ? { ...base, ...base.local, editor: null } : base;
   const label = typeof t.label === 'function' ? t.label(event) : t.label;
   if (t.href) return { key, label, href: t.href(event), editor: null };
   const route = typeof t.route === 'function' ? t.route(event) : { ...t.route };
