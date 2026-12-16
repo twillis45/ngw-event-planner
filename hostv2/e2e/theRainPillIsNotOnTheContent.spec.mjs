@@ -33,6 +33,8 @@ const boot = async (page, theme, ev) => {
   }, ev);
   await page.goto(`?elegant=1&theme=${theme}`);
   await settled(page);
+  // Red-proof switch: WXPILL_REDPROOF=1 puts the old fixed capsule back (the fault), and this spec must fail.
+  if (process.env.WXPILL_REDPROOF) await page.addStyleTag({ content: '.wx-band .wxpill{position:fixed!important;left:14px!important;right:14px!important;bottom:76px!important;z-index:26!important;background:color-mix(in srgb,var(--card) 82%,transparent)!important;box-shadow:none!important;border-color:transparent!important}' });
   await expect(page.locator('.wxpill').first()).toBeVisible();
 };
 
