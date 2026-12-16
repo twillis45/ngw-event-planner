@@ -226,8 +226,15 @@ export function heroRecord(a, ask) {
     // bought at least seven days before departure, the airline must let you cancel for a full refund…" over "Open the airports"). A playbook
     // step carries its sources in the same string as its act, so the record is the first sentence only, kept short; and a verb is dropped
     // only when what follows is a noun phrase ("Book the flights" -> "The flights"), never a preposition ("Book with the airline" lost its verb).
-    const lead = shortLead(t);
-    const bare = /^(?:confirm|book|call|pay|chase|set|plan|add|decide|pick|reconfirm|nudge|ask|fix|buy|resolve|settle)\s+(?!(?:with|to|on|in|for|at|by|from|up|out|off|over|about|after|before|and|or)\b)/i.test(lead)
+    // The headline already spoke the step's first clause (heroHeadline): the line under it carries only what the headline left out ("Decide
+    // the budget together first." over "A number you both agree to and will stick to, before you pick the destination"), never the same words twice.
+    const whole = shortLead(t);
+    const stem = String(ask || '').replace(/[.?!]+$/, '').trim();
+    const spent = stem.length >= 12 && !/…$/.test(stem) && whole.toLowerCase().startsWith(stem.toLowerCase());
+    const rest = spent ? whole.slice(stem.length).replace(/^[\s:;,—–-]+/, '') : '';
+    if (spent && !rest) return null;
+    const lead = spent ? rest.charAt(0).toUpperCase() + rest.slice(1) : whole;
+    const bare = spent ? lead : /^(?:confirm|book|call|pay|chase|set|plan|add|decide|pick|reconfirm|nudge|ask|fix|buy|resolve|settle)\s+(?!(?:with|to|on|in|for|at|by|from|up|out|off|over|about|after|before|and|or)\b)/i.test(lead)
       ? lead.replace(/^(?:confirm|book|call|pay|chase|set|plan|add|decide|pick|reconfirm|nudge|ask|fix|buy|resolve|settle)\s+/i, '') : lead;
     // Only a WHOLLY quoted name loses its quotes. A title that ends in a quoted
     // example keeps its closing mark (owner's phone, 11/19/2026: '…someone at
