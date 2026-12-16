@@ -127,7 +127,7 @@
   "hostv2/src/neu-hiring.css": 29,
   "hostv2/src/neu-incident.css": 6,
   "hostv2/src/neu-invite.css": 31,
-  "hostv2/src/neu-lodging.css": 7,
+  "hostv2/src/neu-lodging.css": 5,
   "hostv2/src/neu-money-head.css": 17,
   "hostv2/src/neu-money.css": 37,
   "hostv2/src/neu-notin.css": 4,
@@ -152,5 +152,12 @@
   "hostv2/src/neu.css": 84,
   "hostv2/src/shoppingList.css": 2,
   "hostv2/src/styles.css": 205
+ },
+ "dotColorDeclarations": {
+  "hostv2/src/neu-day.css": 1,
+  "hostv2/src/neu-money.css": 2,
+  "hostv2/src/neu-states.css": 1,
+  "hostv2/src/neu.css": 1,
+  "hostv2/src/styles.css": 2
  }
 }
