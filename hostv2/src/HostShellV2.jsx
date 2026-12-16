@@ -31910,10 +31910,9 @@ export default function HostShellV2() {
             // before, in the list's own order; the ‹ › keys do the same. What she typed is kept
             // first (the item's own close commits it), then the next line opens in its place.
             const k = neuOrder.indexOf(neuItem.id);
-            const go = (id) => (id ? () => { neuItem.onClose(); openLineWithItsPrice(id); } : null);
+            // (the shared recipe: nextThrough.js / useSiblingNav.js; the order is the list's own, neuOrder)
             return <NeuItemSheet key={neuItem.id} title={neuItem.title} onClose={neuItem.onClose} foot={neuItem.foot}
-              onPrev={k > 0 ? go(neuOrder[k - 1]) : null} onNext={k >= 0 && k < neuOrder.length - 1 ? go(neuOrder[k + 1]) : null}
-              pos={k >= 0 ? (k + 1) + ' of ' + neuOrder.length : null}>{neuItem.body}</NeuItemSheet>;
+              ids={k >= 0 ? neuOrder : null} currentId={neuItem.id} onGo={(id) => { neuItem.onClose(); openLineWithItsPrice(id); }}>{neuItem.body}</NeuItemSheet>;
           })() : null}
         </>
       )}
