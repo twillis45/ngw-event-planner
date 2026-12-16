@@ -1,0 +1,27 @@
+[
+  {
+    "place_id": 900000001,
+    "licence": "Data (c) OpenStreetMap contributors (recorded-shape fixture authored by hand, not a live response)",
+    "osm_type": "node",
+    "osm_id": 900000001,
+    "lat": "20.7400000",
+    "lon": "-86.9800000",
+    "category": "tourism",
+    "type": "resort",
+    "place_rank": 30,
+    "importance": 0.3,
+    "addresstype": "tourism",
+    "name": "Nizuc Resort & Spa",
+    "display_name": "Nizuc Resort & Spa, Punta Brava, Benito Juárez, Quintana Roo, 77500, México",
+    "address": {
+      "tourism": "Nizuc Resort & Spa",
+      "suburb": "Punta Brava",
+      "county": "Benito Juárez",
+      "state": "Quintana Roo",
+      "ISO3166-2-lvl4": "MX-ROO",
+      "postcode": "77500",
+      "country": "México",
+      "country_code": "mx"
+    }
+  }
+]
