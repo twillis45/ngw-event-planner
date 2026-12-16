@@ -178,6 +178,15 @@ def test_public_field_whitelist_contains_no_pii_or_ledger_keys():
     assert forbidden.isdisjoint(set(R.PUBLIC_EVENT_FIELDS))
 
 
+def test_the_hosts_reply_by_day_reaches_the_guests_invite():
+    # The host's "Replies by" is typed for guests and the invite prints "Kindly reply by <day>" from it, but the whitelist
+    # never carried it: the host's own phone and the preview showed the line, a guest on her own phone never did (invite audit 12/15/2026).
+    assert _resolved_public({"name": "Supper", "rsvpDeadline": "2027-01-04"}).get("rsvpDeadline") == "2027-01-04"
+    # Only a calendar day is a day: anything else the event's JSON holds in that field is not shipped.
+    for junk in ("soon", "2027-13-45", "2027-01-04; drop table", "", None, 5, {"a": 1}):
+        assert "rsvpDeadline" not in _resolved_public({"name": "Supper", "rsvpDeadline": junk}), junk
+
+
 def test_public_projection_omits_absent_fields_rather_than_nulling_them():
     public = _resolved_public({"name": "Only a name"})
     assert "venue" not in public and "dressCode" not in public

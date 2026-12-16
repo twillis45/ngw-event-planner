@@ -208,12 +208,8 @@
 [data-neu] .ni-found-stores a{ text-decoration:none; }
 /* tap targets: the cost keys and the store chips were 33 and 32px past the phone (checker 2) */
 [data-neu] .ni [data-cost-ends] > .mini, [data-neu] .ni-found-stores a.mini{ min-height:44px; display:inline-flex; align-items:center; justify-content:center; }
-/* The opened item steps to its neighbours (owner 12/10): ‹ n of m › beside Done; a sideways swipe does the same. */
+/* The opened item steps to its neighbours (owner 12/10): ‹ n of m › beside Done; a sideways swipe does the same (SiblingNav: the keys and the count come from neu-sibnav.css). */
 [data-neu] .ni-step{ display:inline-flex; align-items:center; gap:4px; margin-left:auto; margin-right:8px; }
-[data-neu] .ni-step-k{ width:44px; height:44px; display:inline-grid; place-items:center; border:0; border-radius:50%; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); cursor:pointer; }
-[data-neu] .ni-step-k:active{ box-shadow:var(--neu-press); }
-[data-neu] .ni-step-k:disabled{ box-shadow:none; color:var(--neu-c-muted); cursor:default; }
-[data-neu] .ni-step-pos{ font-size:12px; color:var(--neu-c-ink2); font-variant-numeric:tabular-nums; min-width:44px; text-align:center; }
 /* A skipped line is folded small at the foot of the list (owner 12/10): its name, struck,
    and "tap to restore" as one quiet line; the amount and its note step aside. */
 [data-neu] .frow.food-row.skipped{ min-height:0; padding-top:8px; padding-bottom:8px; box-shadow:none; background:transparent; opacity:.7; }
