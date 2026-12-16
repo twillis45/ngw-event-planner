@@ -14,7 +14,7 @@ import { useKitBox } from './GuestsKitV2.jsx';
 import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { useLayout } from '@app/guestsKit/layout.js';
 import { partPath } from '@app/lib/partPath';
-import { shortPick, engineChoice, goWithLabel } from '@app/lib/partPaths';
+import { shortPick, engineChoice } from '@app/lib/partPaths';
 import NeuBringTokens from './NeuBringTokens.jsx';
 import NeuBoughtBar from './NeuBoughtBar.jsx';
 import { foodStepWhy, boughtMoney } from '@app/lib/foodStepWhy';
@@ -48,7 +48,7 @@ import ChecklistPartPage, { CHECKLIST_TITLE } from './ChecklistPartPage.jsx';
 import RisksPartPage, { RISKS_TITLE } from './RisksPartPage.jsx';
 import MeaningPartPage, { MEANING_TITLE } from './MeaningPartPage.jsx';
 import { engineGo } from './partsEngine.js';
-import { partPathFor, pathStatus } from './partPathFor.js';
+import { partPathFor, pathStatus, foodAskKey } from './partPathFor.js';
 import DoneCard, { neuIsOn } from './DoneCard.jsx';
 import { neuOn } from './neuMode.js';
 import { useBx } from './NeuBx.jsx';
@@ -91,7 +91,8 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine: engineIn
   const qOptions = s.qs[0] === 'approach' && call ? ((choice && choice.options) || call.options || []).map((o) => ({ label: shortPick(o), sub: shortPick(o) !== o ? o : '', on: o === proposed, pick: o === proposed, onPick: () => pick(o) })) : null;
   const qWhy = choice && choice.proposed ? choice.proposed.why : null;
   const questionEl = qOptions ? <ChoiceQuestion q="How is the food happening?" fine="You can change this later." why={qWhy} options={qOptions} /> : null;
-  const questionAction = s.qs[0] === 'approach' && proposed ? { label: goWithLabel(shortPick(proposed)), go: () => pick(proposed) } : null;
+  const askKey = foodAskKey(event, s);   // the one reader of the key's words: the row on Your plan lights the same (partPathFor litKeyFor)
+  const questionAction = askKey && proposed ? { label: askKey, go: () => pick(proposed) } : null;
   // The list, by group (the sheet's own count: what she buys, skipped lines aside).
   const items = (fp.list || []).filter((it) => it && !(it.broughtByCommunity && !it.skipped));
   const got = event.foodGot || {};

@@ -6997,7 +6997,7 @@ export default function HostShellV2() {
             risks: { rows: riskRows.map(x => ({ ...x, mitigation: x.r.mitigation, route: riskRouteFor(x.r) })) },
             dinnerIds: partDinnerIds(),
           });
-          return r ? { path: r.path, asking: pageAsks(page, r) } : null;
+          return r ? { path: r.path, ask: r.ask || null, asking: pageAsks(page, r) } : null;
         } catch { return null; }
       })();
     }

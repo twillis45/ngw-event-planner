@@ -26,6 +26,8 @@ const SEEDS = {
 
 const boot = async (page, w, h, ev) => {
   await page.setViewportSize({ width: w, height: h });
+  // Every wait is bounded (measured 12/16/2026: with no bound, one click on a row that leaves the board - the lodging cockpit - waited out the whole test timeout, and the six trip tests died at 180 s with no census past lodging. Bounded, a trip test finishes in under a minute).
+  page.setDefaultTimeout(10_000);
   await page.route('**/*', (r) => (r.request().method() !== 'GET' ? r.abort() : r.fallback()));
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
@@ -43,12 +45,23 @@ const toPlan = async (page) => {
   await page.waitForTimeout(500);
 };
 // What the screen lights: every visible lit key, and whether the page has work open.
+// ON TOP, NOT JUST IN THE DOM (measured 12/16/2026): at 1440 a part page opens over Your plan, whose plate (and its lit key) stays mounted underneath,
+// covered by the page's own panes. A host sees one key; a DOM query sees two. `lit` and `work` keep the raw DOM reading; `litTop` and `workTop`
+// keep only what is the topmost thing at its own center (or is off the screen, below the fold), which is what the host can press. The checks read the Top ones.
 const read = (page) => page.evaluate(() => {
   const vis = (el) => !!(el.getClientRects().length) && getComputedStyle(el).visibility !== 'hidden';
-  const lit = [...document.querySelectorAll('.neu-af-cta, [data-part-action]')].filter(vis).map((el) => el.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean);
-  const work = !!document.querySelector('[data-parts-kit] [data-path] [data-state="now"], [data-parts-kit] [data-question], [data-dp-plate] [data-state="now"]');
+  const onTop = (el) => {
+    const r = el.getBoundingClientRect(); const x = r.x + r.width / 2; const y = r.y + r.height / 2;
+    if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return true;
+    const t = document.elementFromPoint(x, y);
+    return !!t && (el === t || el.contains(t) || t.contains(el));
+  };
+  const text = (el) => el.innerText.replace(/\s+/g, ' ').trim();
+  const keys = [...document.querySelectorAll('.neu-af-cta, [data-part-action], [data-budget-plan]')].filter(vis);
+  const WORK = '[data-parts-kit] [data-path] [data-state="now"], [data-parts-kit] [data-question], [data-dp-plate] [data-state="now"]';
+  const works = [...document.querySelectorAll(WORK)];
   const kit = (document.querySelector('[data-parts-kit]') || {}).getAttribute ? document.querySelector('[data-parts-kit]').getAttribute('data-parts-kit') : null;
-  return { lit: [...new Set(lit)], work, kit };
+  return { lit: [...new Set(keys.map(text).filter(Boolean))], litTop: [...new Set(keys.filter(onTop).map(text).filter(Boolean))], work: works.length > 0, workTop: works.some(onTop), kit };
 });
 
 const OUT = process.env.CENSUS_OUT;
@@ -58,13 +71,13 @@ const rowsOut = { push: (r) => { if (OUT) fs.appendFileSync(OUT, JSON.stringify(
 for (const [family, ev] of Object.entries(SEEDS)) {
   for (const [w, h] of [[390, 844], [1440, 900]]) {
     test(`${family} at ${w}: every page's one lit key names the work`, async ({ page }) => {
-      test.setTimeout(180_000);
+      test.setTimeout(300_000);   // a trip walks 23 rows; the bound above is what ends a stuck wait, this is the margin
       await boot(page, w, h, ev);
       const bad = [];
       // The Next step: its one lit key is the next ask, so it always names work.
       { const hero = await read(page); rowsOut.push({ family, w, row: 'hero', at: 'home', ...hero });
-        if (hero.lit.length > 1) bad.push(`${family} @${w} hero lights ${hero.lit.length} keys: ${hero.lit.join(' | ')}`);
-        if (hero.lit[0] && isContainerLabel(hero.lit[0])) bad.push(`${family} @${w} hero lit key names the container: "${hero.lit[0]}"`); }
+        if (hero.litTop.length > 1) bad.push(`${family} @${w} hero lights ${hero.litTop.length} keys: ${hero.litTop.join(' | ')}`);
+        if (hero.litTop[0] && isContainerLabel(hero.litTop[0])) bad.push(`${family} @${w} hero lit key names the container: "${hero.litTop[0]}"`); }
       await toPlan(page);
       const keys = await page.locator('.board[data-shell-view="plan"] .yp-row').evaluateAll((els) => els.map((e) => e.getAttribute('data-yp-section') ? 'section:' + e.getAttribute('data-yp-section') : 'part:' + e.getAttribute('data-yp-part')));
       expect(keys.length, 'the app lists its parts').toBeGreaterThan(3);
@@ -85,9 +98,9 @@ for (const [family, ev] of Object.entries(SEEDS)) {
         for (const s of steps) {
           rowsOut.push({ family, w, row: k, ...s });
           const tag = `${family} @${w} ${k} (${s.at}${s.kit ? ' ' + s.kit : ''})`;
-          if (s.lit.length > 1) bad.push(tag + ' lights ' + s.lit.length + ' keys: ' + s.lit.join(' | '));
-          if (s.work && s.lit.length === 0) bad.push(tag + ' has open work and no lit key');
-          if (s.work && s.lit[0] && isContainerLabel(s.lit[0])) bad.push(tag + ' lit key names the container: "' + s.lit[0] + '"');
+          if (s.litTop.length > 1) bad.push(tag + ' lights ' + s.litTop.length + ' keys: ' + s.litTop.join(' | '));
+          if (s.workTop && s.litTop.length === 0) bad.push(tag + ' has open work and no lit key');
+          if (s.workTop && s.litTop[0] && isContainerLabel(s.litTop[0])) bad.push(tag + ' lit key names the container: "' + s.litTop[0] + '"');
         }
       }
       expect(bad, 'lit keys that do not name the work').toEqual([]);
