@@ -623,6 +623,8 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
     if (arrivalRef.current.page !== page) arrivalRef.current = { page, t: now };
     else if (el.hasAttribute('data-risen') || now - arrivalRef.current.t > 600) return;
     el.removeAttribute('data-risen');
+    // The arrival is ONE vertical rise: the kit's own page-to-page push waits it out (src/neu-nav.css).
+    el.setAttribute('data-arrival', ''); window.setTimeout(() => { try { el.removeAttribute('data-arrival'); } catch { /* gone */ } }, 700);
     const tap = tapRef && tapRef.current;
     let fromY = 24;
     el.style.animation = 'none';
@@ -632,7 +634,7 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
       fromY = Math.max(0, Math.min(320, Math.round(tap.y - r.top)));
     }
     el.style.setProperty('--from-y', fromY + 'px');
-    el.style.setProperty('--sheet-ms', Math.round(Math.max(240, Math.min(520, fromY / 0.7))) + 'ms');
+    el.style.setProperty('--sheet-ms', Math.round(Math.max(240, Math.min(260, fromY / 0.7))) + 'ms');
     el.style.animation = '';
   }, [page, box, under]); // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {

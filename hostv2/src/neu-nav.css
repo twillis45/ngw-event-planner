@@ -1,0 +1,8 @@
+/* ─── A PART OPENS ON ONE AXIS (motion round 1, owner 12/15/2026 19:12) ──────────────────────────────────────────────────────────
+   The kit's own page-to-page push (.gk .pushed .view, a horizontal slide) is for moving between pages INSIDE a part. On arrival it stacked a
+   second, horizontal move on the part's vertical rise (sheetrise), so it is finished instantly during the arrival (data-arrival, 700 ms, set by
+   PartsKitV2 when the part rises). The duration is zeroed, not the animation removed: taking `animation:none` away later would START the push the
+   moment the window ended (measured at 759 ms).
+   THE CLOSE TRANSITION IS OPEN, NOT SHIPPED: a View Transitions exit on close was built and passed its own gate, but motionContinuity
+   "a sheet rises from the row that opened it" stayed red with it (origin 25, tap 835.75, top 21), so it was taken out. See handoff. */
+.gk.gk-part[data-arrival] .pushed .view{ animation-duration:0s; }

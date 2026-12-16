@@ -43,7 +43,7 @@
 [data-neu][data-neu][data-neu][data-neu] .neu-af-donemark > svg,
 [data-neu][data-neu][data-neu][data-neu] .neu-af-tick > svg,
 [data-neu][data-neu][data-neu][data-neu] .neu-vpd-row.is-done > svg[data-glyph="tick"],
-[data-neu][data-neu][data-neu][data-neu] .done-fold .done-ck{ box-sizing:border-box; flex:none; width:var(--neu-dot-check-size) !important; height:var(--neu-dot-check-size) !important; border-radius:50%; color:var(--neu-dot-check-ink) !important; stroke-width:var(--neu-dot-check-stroke) !important; background-color:var(--neu-dot-done) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-done-shadow) !important; }
+[data-neu][data-neu][data-neu][data-neu] .done-fold .done-ck{ box-sizing:border-box; flex:none; width:var(--neu-dot-check-size) !important; height:var(--neu-dot-check-size) !important; border-radius:50%; color:var(--neu-dot-check-ink) !important; stroke-width:var(--neu-dot-check-stroke) !important; background-color:var(--neu-dot-done) !important; background-image:var(--neu-dot-check-bead) !important; box-shadow:var(--neu-dot-done-shadow) !important; }
 
 /* EVERY OTHER SURFACE'S DOT, MIGRATED INTO THE RECIPE (owner 12/15/2026 19:37, "some amber dots don't match across app"): each of these was its own flat fill + its own glow alpha (55, 60, 70, 75), some a ring-colored or text-ink amber; now they read --neu-dot-<state> and nothing else. Size and place stay with each rule. test: e2e/everyDotIsTheOneDot.spec.mjs + test/noDotColorLiteralsOutsideTheRecipe.test.mjs */
 [data-neu][data-neu][data-neu][data-neu] .neu-calls-due[data-late]::before,

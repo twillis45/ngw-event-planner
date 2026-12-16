@@ -710,6 +710,7 @@ export function applyStudioMatte(override) {
   set('--neu-dot-bead', `radial-gradient(circle at ${D.hlX}% ${D.hlY}%, ${mixOf(spec, D.hlSpec)} 0, ${mixOf(spec, 0)} ${D.hlReach}%), radial-gradient(circle at 50% 50%, ${mixOf(deep, 0)} ${D.rimFrom}%, ${mixOf(deep, D.rimMix)} 100%)`);
   set('--neu-dot-min-delta', String(D.minDelta));
   // The done check rides the same dome (neu-dot.css): its size, its stroke in px (the glyph's own viewBox is 16 wide) and its ink, the plate's page tone.
+  set('--neu-dot-check-bead', `radial-gradient(circle at ${D.hlX}% ${D.hlY}%, ${mixOf(spec, D.check.hlSpec)} 0, ${mixOf(spec, 0)} ${D.hlReach}%), radial-gradient(circle at 50% 50%, ${mixOf(deep, 0)} ${D.rimFrom}%, ${mixOf(deep, D.rimMix)} 100%)`);
   set('--neu-dot-check-size', D.check.size + 'px');
   set('--neu-dot-check-stroke', (D.check.stroke * 16 / D.check.size).toFixed(3));
   set('--neu-dot-check-ink', 'var(--neu-c-page)');
