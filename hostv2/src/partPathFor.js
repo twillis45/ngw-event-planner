@@ -14,7 +14,7 @@
 //   · Open    otherwise
 // A row with no Start to finish page (Calendar, Messages, Co-hosts…) has no
 // status: it is a tool or a place, not a part of the plan.
-import { partPath } from '@app/lib/partPath';
+import { partPath, isContainerLabel } from '@app/lib/partPath';
 import { FOOD_PART, foodPathState, VENUE_PART, venuePathState, MONEY_PART, moneyPathState,
   VENDORS_PART, vendorsPathState, CALLS_PART, callsPathState } from '@app/lib/partPaths';
 import { SPACE_PART, spacePathState, SEATING_PART, seatingPathState, DATE_PART, datePathState } from '@app/lib/partPathsB';
@@ -88,6 +88,18 @@ export function pathTally(path) {
 const ASKING_PAGES = new Set(['food', 'venue', 'money', 'date']);
 /** Whether `page` is showing its question instead of its path. */
 export const pageAsks = (page, r) => ASKING_PAGES.has(page) && !!(r && r.s && Array.isArray(r.s.qs) && r.s.qs.length);
+
+/**
+ * THE LIT KEY NAMES THE NEXT WORK (owner 12/16/2026). The words of the one lit key for a page, from the path the page itself reads
+ * (partPath's action: the part's act for its first open step, "Make the 3 menu calls"). Null when nothing is open or the only words
+ * left name a container ("Open the food plan"): then the key is not lit and says a plain "Open".
+ */
+export function litKeyFor(r) {
+  const path = r && r.path;
+  const a = path && path.action;
+  if (!a || !a.label || isContainerLabel(a.label)) return null;
+  return !r.asking && pathStatus(path) === 'done' ? null : a.label;
+}
 
 /**
  * A row's status from its page's path: 'done', 'now' (Needs you) or 'open'.

@@ -1,0 +1,91 @@
+// ─── THE LIT KEY NAMES THE NEXT WORK, NOT THE CONTAINER (owner 12/16/2026) ───
+// On a Team Retreat with a caterer picked, the Food page's one lit key said "Open the food plan" while the real next work was
+// "Make the 3 menu calls". Every part page, and every Your plan tile, must light ONE key that says the work.
+// The page list is the app's own: every row on Your plan (.yp-row), never a hand list. For each page that has open work
+// (a step that is "now", or a question), the one lit key is not a container verb (lib/partPath isContainerLabel), and there is exactly
+// one lit key on the screen. A page with no open work lights no key (a raised "Open" key is fine).
+// Seeds: a couples trip, a group trip, a retreat with a caterer picked, a cookout, a wedding. Made-up plans only; nothing leaves the page.
+// CENSUS_OUT=<file> writes every page's lit key as JSON (the dynamic census in docs/audits/2026-12-16_KEY_NAMES_WORK.md).
+import fs from 'node:fs';
+import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { TRIP_SEEDS } from './tripWorkflowsSeeds.mjs';
+import { isContainerLabel } from '../../src/lib/partPath.js';
+
+const base = (o) => ({ createdAt: '2026-11-01', vendors: [], guests: [], timeline: [], budget: [], guestCountSource: 'host', ...o });
+const guests = (n) => Array.from({ length: n }, (_, i) => ({ id: 'g' + i, name: 'Guest Number' + i, rsvp: i % 3 === 0 ? 'Pending' : 'Yes', email: 'g' + i + '@example.com' }));
+const SEEDS = {
+  'couples trip': TRIP_SEEDS['Couples Trip'],
+  'group trip': TRIP_SEEDS['Group Trip'],
+  'retreat with a caterer': { ...TRIP_SEEDS['Team Retreat'], id: 'e2e-ln-retreat', vendors: [{ id: 'v1', name: 'Blue Ridge Catering', category: 'Caterer', status: 'Booked', cost: 2400, depositAmt: 600, depositPaid: true, email: 'hello@example.com' }] },
+  'cookout': base({ id: 'e2e-ln-cookout', name: 'Lee’s cookout', type: 'Backyard BBQ', date: dateIn(12), startTime: '15:00', venueKind: 'home', venue: 'Home', venueAddress: '12 Elm St, Springfield, VA 22150', venueCity: 'Springfield', venueState: 'VA', guestMode: 'list', guestCount: 20, guests: guests(20), totalBudget: 500 }),
+  'wedding': base({ id: 'e2e-ln-wedding', name: 'Ana and Ben', type: 'Wedding', date: dateIn(120), startTime: '16:00', venue: 'Elm Court Hall', venueKind: 'venue', venueAddress: '42 Elm Ct, Springfield, VA 22150', venueCity: 'Springfield', venueState: 'VA', guestMode: 'list', guestCount: 80, guests: guests(12), totalBudget: 20000,
+    vendors: [{ id: 'v1', name: 'Sam Example Photo', category: 'Photographer', status: 'Booked', cost: 2500, depositPaid: true, depositAmt: 500 }] }),
+};
+
+const boot = async (page, w, h, ev) => {
+  await page.setViewportSize({ width: w, height: h });
+  await page.route('**/*', (r) => (r.request().method() !== 'GET' ? r.abort() : r.fallback()));
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, ev);
+  await page.goto('?elegant=1&neu=1'); await settled(page);
+  const go = page.locator('[data-neu-calm-go]');
+  if (await go.count()) await go.first().click().catch(() => {});
+  await page.waitForTimeout(400);
+};
+const toPlan = async (page) => {
+  await page.locator('[data-shell-place="plan"]').first().click();
+  await expect(page.locator('.board[data-shell-view="plan"] .yp-row').first()).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(500);
+};
+// What the screen lights: every visible lit key, and whether the page has work open.
+const read = (page) => page.evaluate(() => {
+  const vis = (el) => !!(el.getClientRects().length) && getComputedStyle(el).visibility !== 'hidden';
+  const lit = [...document.querySelectorAll('.neu-af-cta, [data-part-action]')].filter(vis).map((el) => el.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const work = !!document.querySelector('[data-parts-kit] [data-path] [data-state="now"], [data-parts-kit] [data-question], [data-dp-plate] [data-state="now"]');
+  const kit = (document.querySelector('[data-parts-kit]') || {}).getAttribute ? document.querySelector('[data-parts-kit]').getAttribute('data-parts-kit') : null;
+  return { lit: [...new Set(lit)], work, kit };
+});
+
+const OUT = process.env.CENSUS_OUT;
+const rowsOut = [];
+test.afterAll(() => { if (OUT && rowsOut.length) fs.writeFileSync(OUT, JSON.stringify(rowsOut, null, 1)); });
+
+for (const [family, ev] of Object.entries(SEEDS)) {
+  for (const [w, h] of [[390, 844], [1440, 900]]) {
+    test(`${family} at ${w}: every page's one lit key names the work`, async ({ page }) => {
+      test.setTimeout(240_000);
+      await boot(page, w, h, ev);
+      const bad = [];
+      // The Next step: its one lit key is the next ask, so it always names work.
+      { const hero = await read(page); rowsOut.push({ family, w, row: 'hero', at: 'home', ...hero });
+        if (hero.lit.length > 1) bad.push(`${family} @${w} hero lights ${hero.lit.length} keys: ${hero.lit.join(' | ')}`);
+        if (hero.lit[0] && isContainerLabel(hero.lit[0])) bad.push(`${family} @${w} hero lit key names the container: "${hero.lit[0]}"`); }
+      await toPlan(page);
+      const keys = await page.locator('.board[data-shell-view="plan"] .yp-row').evaluateAll((els) => els.map((e) => e.getAttribute('data-yp-section') ? 'section:' + e.getAttribute('data-yp-section') : 'part:' + e.getAttribute('data-yp-part')));
+      expect(keys.length, 'the app lists its parts').toBeGreaterThan(3);
+      for (const k of keys) {
+        await page.reload(); await settled(page);
+        const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click().catch(() => {});
+        await toPlan(page);
+        const sel = '.board[data-shell-view="plan"] ' + (k.startsWith('section:') ? '[data-yp-section="' + k.slice(8) + '"]' : '[data-yp-part="' + k.slice(5) + '"]');
+        const row = page.locator(sel).first();
+        if (!(await row.count()) || !(await row.isVisible())) continue;
+        await row.click().catch(() => {}); await page.waitForTimeout(700);
+        const steps = [{ at: 'row', ...(await read(page)) }];
+        const dp = page.locator('[data-dp-key]:visible').first();
+        if (await dp.count()) { await dp.click().catch(() => {}); await page.waitForTimeout(700); steps.push({ at: 'page', ...(await read(page)) }); }
+        for (const s of steps) {
+          rowsOut.push({ family, w, row: k, ...s });
+          const tag = `${family} @${w} ${k} (${s.at}${s.kit ? ' ' + s.kit : ''})`;
+          if (s.lit.length > 1) bad.push(tag + ' lights ' + s.lit.length + ' keys: ' + s.lit.join(' | '));
+          if (s.work && s.lit.length === 0) bad.push(tag + ' has open work and no lit key');
+          if (s.work && s.lit[0] && isContainerLabel(s.lit[0])) bad.push(tag + ' lit key names the container: "' + s.lit[0] + '"');
+        }
+      }
+      expect(bad, 'lit keys that do not name the work').toEqual([]);
+    });
+  }
+}
