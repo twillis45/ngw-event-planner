@@ -59,6 +59,12 @@ Rendered at 1440x900, 1180x820, 820x1180 and 390x844, dark and light (8 runs). R
 - "planned for 40" is not on the board (it draws "Handled: …" chips). The chips are the app's own facts (`dayWhispers`); the rebuild keeps them as the board's carved chips and does not add the word "Handled:".
 - The board's weather card is a link; the built card also carries the advice, the wet-coats check and the note to guests (the day-before plan shares `dayWeatherCard`). The rebuild keeps that card as is, since it is shared with the day-before and owned by the weather builder's neighbors.
 
-## 5. Composite (BOARD | BUILT before)
+## 5. Composite (BOARD | BUILT before), opened and read
 
-`hostv2/e2e/_dayMorningSideBySide.spec.mjs` composes it (`DM_SBS=1 DM_TAGS=before`). At the time of this commit the run is waiting for a Playwright slot: slots 1 and 2 cannot start because orphaned `vite preview` servers from the `done-mark` worktree (started about 4.5 hours earlier, ports 5333 to 5388) still hold their ports, so every run is serialized on slot 0 behind about 20 waiters. The composite will be opened and read before the rebuild's own side by side; this record is updated if it shows anything the numbers above do not.
+`hostv2/e2e/_dayMorningSideBySide.spec.mjs` (`DM_SBS=1 DM_TAGS=before`) wrote `review-artifacts/day-morning/sbs-before-dark-1440.png` and `sbs-before-dark-390.png`; both were opened and read. They agree with the numbers above and add three things the numbers did not:
+
+- The board's chips wear the word "Handled:" and a hairline ring; the built chip is "planned for 40" with no ring.
+- The board's done rows are carved with a green check mark; the built done dot is the same bead as the open one, only green (the done-check bead has not landed in `neu-dot.css`).
+- At 390 the built list runs under the places bar before the lit key is reached; the board pins the key above the bar. At 1440 the key starts at y 853 of 900.
+
+Pipeline note: slots 1 and 2 of `scripts/pwslot.sh` could not start while orphaned `vite preview` servers from the `done-mark` worktree (started about 4.5 hours earlier, ports 5333 to 5388) held their ports, so every Playwright run in this branch waited 20 to 35 minutes on slot 0.
