@@ -5062,12 +5062,14 @@ export default function HostShellV2() {
     if (!res || res.ok === false) { toast('Couldn’t seed the demo event.'); return; }
     removed.forEach(tombstoneAndCloudDelete);
     setCustoms(next);
-    const seeded = next.find(isDemoEvent);
+    // Three samples (Retirement Party and two trips); the last one, the Couples Trip, is where the host lands.
+    const seededAll = next.filter(isDemoEvent);
+    const seeded = seededAll[seededAll.length - 1];
     if (seeded) {
-      if (isSupabaseConfigured() && session) { cloudSaveEvent(seeded).then(r => recordSaveResult(seeded, r)).catch(() => {}); }
+      if (isSupabaseConfigured() && session) { seededAll.forEach((se) => { cloudSaveEvent(se).then(r => recordSaveResult(se, r)).catch(() => {}); }); }
       switchEvent(seeded.id);
     }
-    toast('Demo event is set — fresh ids, fresh brief codes.', null, 'ok');
+    toast('Demo events are set: a retirement party and two trips. Fresh ids, fresh brief codes.', null, 'ok');
   };
   const demoRemove = () => {
     const { events: next, removed } = withDemoRemoved(customs || []);

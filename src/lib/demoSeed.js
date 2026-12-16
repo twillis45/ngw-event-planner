@@ -20,6 +20,8 @@
 // All vendors are real-feeling DMV names (never "Vendor A") per the flagship
 // standard.
 
+import { localISO } from './dates';
+
 // 'demoqa-' — NOT 'demo-': the app's own sample seeds use demo-* ids
 // (e.g. 'demo-jun' Juneteenth Cookout) and the reset must never touch them.
 export const DEMO_ID_PREFIX = 'demoqa-';
@@ -94,10 +96,58 @@ export function buildDemoEvent(now = Date.now()) {
   };
 }
 
+// ─── TRIP SAMPLES (owner 12/15/2026: "inject a sample that will show lodging and trips") ───────────────────────────────
+// Two made-up trips ride along with the Retirement Party so one tap of Seed shows lodging and trips end to end. Samples only:
+//   - every id starts 'demoqa-', so passGate never counts them and withDemoRemoved removes them with the rest;
+//   - flights, rides, cover and stays are TYPED values: no lookup, no price from anywhere, nothing collected;
+//   - the only phones that appear are the ones lib/companyContacts verified (Delta, Frontier, Amtrak); every other company
+//     carries no phone, so the surfaces show "Add a phone" honestly.
+// The Couples Trip sits at "Go look" (no stay yet); the Group Trip's stay is booked, with a typed share and deposit.
+const dayOut = (now, n) => { const d = new Date(now); d.setDate(d.getDate() + n); return localISO(d); };
+
+export function buildDemoTrips(now = Date.now()) {
+  const run = now.toString(36);
+  const group = `${DEMO_ID_PREFIX}${run}-group`;
+  const couples = `${DEMO_ID_PREFIX}${run}-couples`;
+  const base = { recordKind: 'host_event', isDestination: true, guestCountSource: 'host', hostName: 'Pat Example', guests: [], timeline: [], createdAt: new Date(now).toISOString() };
+  return [
+    {
+      ...base, id: couples, name: 'Anniversary in Charleston', type: 'Couples Trip',
+      venueCity: 'Charleston', venueState: 'SC',
+      date: dayOut(now, 72), endDate: dayOut(now, 76),
+      guestMode: 'count', guestEstimate: 2, guestCount: 2, totalBudget: 3000,
+      budget: [],
+      // No lodging record yet: the stay is at "Go look".
+      flights: { from: 'IAD', airports: [{ code: 'CHS', name: 'Charleston Intl' }], options: [{ id: `${couples}-f1`, airline: 'Delta', total: 640, status: 'chosen' }, { id: `${couples}-f2`, airline: 'Frontier', total: 410 }] },
+      groundTransport: { providers: [{ id: `${couples}-g1`, kind: 'rental', name: 'Hertz', confirmation: 'H123456', when: 'Arrive Thursday' }, { id: `${couples}-g2`, kind: 'train', name: 'Amtrak', confirmation: 'AMT-4821', when: 'Return Monday' }] },
+      insurance: { name: 'Allianz Travel', policy: 'P-99' },
+      vendors: [{ id: `${couples}-v1`, name: 'Husk dinner', category: 'Restaurant', status: 'Booked' }, { id: `${couples}-v2`, name: 'Harbor sunset sail', category: 'Activity', status: 'Inquired' }],
+    },
+    {
+      ...base, id: group, name: 'Nashville Weekend', type: 'Group Trip',
+      venue: 'Nashville, TN', venueCity: 'Nashville', venueState: 'TN',   // venueCity: "Is anyone traveling in?" is answered yes
+      date: dayOut(now, 63), endDate: dayOut(now, 66),
+      guestMode: 'count', guestEstimate: 8, guestCount: 8, totalBudget: 4800,
+      budget: [{ id: 'trip-stay', category: 'The stay', budgeted: 3200, actual: 0 }],
+      lodgingOptions: [{ id: `${group}-o1`, label: 'Lakeside House', url: 'https://www.airbnb.com/rooms/20421338', sleeps: 10, totalPrice: 3200, fees: 0, status: 'chosen' }],
+      // Booked: a name typed off the confirmation, the total, a typed deposit each and a pay-by day. Nothing is collected here.
+      lodging: { hotelName: 'Lakeside House', url: 'https://www.airbnb.com/rooms/20421338', from: 'typed off the confirmation', code: 'CONF-12345', bookingCode: 'CONF-12345', totalCost: 3200, depositEach: 100, payBy: dayOut(now, 30) },
+      flights: { from: 'IAD', airports: [{ code: 'BNA', name: 'Nashville Intl' }], options: [{ id: `${group}-f1`, airline: 'Frontier', total: 380, status: 'chosen' }, { id: `${group}-f2`, airline: 'Delta', total: 450 }] },
+      groundTransport: { providers: [{ id: `${group}-g1`, kind: 'transfer', name: 'Music City Shuttle', confirmation: 'MCS-310', when: 'Airport to the house, Friday' }, { id: `${group}-g2`, kind: 'train', name: 'Amtrak', confirmation: 'AMT-9077', when: 'Those coming from the north' }] },
+      insurance: { name: 'Allianz Travel', policy: 'G-204' },
+      vendors: [{ id: `${group}-v1`, name: 'Pinewood Social bowling', category: 'Activity', status: 'Booked' }, { id: `${group}-v2`, name: 'Biscuit Love brunch', category: 'Restaurant', status: 'Inquired' }],
+    },
+  ];
+}
+
+// Every sample, landing event LAST (the Couples Trip): both shells open the last-seeded sample.
+export const buildDemoSamples = (now = Date.now()) => [buildDemoEvent(now), ...buildDemoTrips(now).reverse()];
+
 // Pure list transforms — the caller owns persistence (setEvents in App).
+// `removed` is ONLY ever ids that isDemoEvent matched: the 'demoqa-' prefix is the whole fence around a real event.
 export function withDemoSeeded(events, now = Date.now()) {
   const cleared = (events || []).filter((e) => !isDemoEvent(e));
-  return { events: [...cleared, buildDemoEvent(now)], removed: (events || []).filter(isDemoEvent).map((e) => e.id) };
+  return { events: [...cleared, ...buildDemoSamples(now)], removed: (events || []).filter(isDemoEvent).map((e) => e.id) };
 }
 
 export function withDemoRemoved(events) {
