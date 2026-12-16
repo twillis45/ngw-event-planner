@@ -18,8 +18,8 @@ export const EVENT = {
 export const SHOTS = new URL('../review-artifacts/dot-dome/', import.meta.url).pathname;
 fs.mkdirSync(SHOTS, { recursive: true });
 
-export const open = async (page, vp, theme) => {
-  await bootDay(page, vp, { at: AT, event: EVENT, theme });
+export const open = async (page, vp, theme, event = EVENT) => {
+  await bootDay(page, vp, { at: AT, event, theme });
   const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();
   await page.waitForTimeout(300);
 };
