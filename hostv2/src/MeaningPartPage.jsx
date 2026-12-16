@@ -28,6 +28,7 @@ export const MEANING_FIELDS = [
   { k: 'meaning_why', step: 'why', label: 'Why it matters', ask: 'Why does this one matter?' },
   { k: 'must_have_moment', step: 'moment', label: 'The moment', ask: 'What’s the one moment that has to happen?' },
 ];
+export const MEANING_TAG_ASK = 'What should guests tag?';
 const clip = (s, n) => { const t = String(s || '').trim(); return t.length > n ? t.slice(0, n).trimEnd() + '…' : t; };
 const tagOf = (ev) => (ev && ev.hashtag ? '#' + String(ev.hashtag).replace(/^#/, '') : '');
 
@@ -37,8 +38,8 @@ export function meaningPart(h, event, asking) {
     key: 'meaning',
     questions: [],
     steps: [
-      ...MEANING_FIELDS.map((f) => ({ k: f.step, label: f.label, value: () => (h[f.k] ? '' : 'Not yet'), sub: () => clip(h[f.k], 60), done: () => !!h[f.k] })),
-      { k: 'tag', label: 'Hashtag', value: () => tagOf(event) || 'Not yet', done: () => !!event.hashtag },
+      ...MEANING_FIELDS.map((f) => ({ k: f.step, label: f.label, value: () => '', sub: () => clip(h[f.k], 60), ask: () => f.ask, done: () => !!h[f.k] })),
+      { k: 'tag', label: 'Hashtag', value: () => tagOf(event), ask: () => MEANING_TAG_ASK, done: () => !!event.hashtag },
     ],
     action: () => (asking ? { kind: 'save', label: 'Save' } : null),
   };

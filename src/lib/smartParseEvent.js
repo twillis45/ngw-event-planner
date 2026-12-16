@@ -128,7 +128,9 @@ export function parseSmartEventText(text, opts = {}) {
   // alone and marked "Pupusa Gathering", "Ethiopian Coffee Ceremony" and
   // "Repast" as guesses — all three are found by the SECOND step, so comparing
   // against only the first said "guess" about types the host had named exactly.
-  const _resolveType = (text) => {
+  const _resolveType = (rawText) => {
+    // An iPhone types ’ for ' (smart punctuation): "New Year’s Eve" must resolve as "New Year's Eve" (live Safari run 12/16/2026: it was a Birthday).
+    const text = String(rawText || '').replace(/[‘’]/g, "'");
     let out = null;
     try { const c = resolveCanonicalType(text); if (c && HOST_TYPES.includes(c)) out = c; } catch { out = null; }
     if (!out) {

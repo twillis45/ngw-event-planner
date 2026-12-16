@@ -132,6 +132,28 @@
   "hostv2/src/HostShellV2.jsx": 7,
   "hostv2/src/LodgingCockpit.jsx": 2
  },
+ "placeholderWords": {
+  "hostv2/src/FamilyViewV2.jsx": 1,
+  "hostv2/src/FlightsCockpit.jsx": 2,
+  "hostv2/src/HostShellV2.jsx": 2,
+  "hostv2/src/InviteDesignSheet.jsx": 1,
+  "hostv2/src/InviteRules.jsx": 2,
+  "hostv2/src/NeuInviteDesign.jsx": 1,
+  "hostv2/src/PartsKitV2.jsx": 1,
+  "hostv2/src/SpacePartPage.jsx": 1,
+  "hostv2/src/TripBookings.jsx": 1,
+  "src/lib/confidenceGrammar.js": 1,
+  "src/lib/guestPath.js": 1,
+  "src/lib/inviteRules.js": 4,
+  "src/lib/messageTimeline.js": 1,
+  "src/lib/partPaths.js": 10,
+  "src/lib/partPathsB.js": 3,
+  "src/lib/phaseProgress.js": 1,
+  "src/lib/stayTypes.js": 1,
+  "src/lib/travelPlan.js": 1,
+  "src/lib/vendorIntelligence.js": 6,
+  "src/lib/vendorQuestions.js": 17
+ },
  "pxFontSizeCss": {
   "hostv2/src/guestsKitSkin.css": 1,
   "hostv2/src/neu-after.css": 2,
@@ -169,7 +191,7 @@
   "hostv2/src/neu-venue.css": 16,
   "hostv2/src/neu-vp-shell.css": 2,
   "hostv2/src/neu-whatsnew.css": 4,
-  "hostv2/src/neu.css": 84,
+  "hostv2/src/neu.css": 83,
   "hostv2/src/shoppingList.css": 2,
   "hostv2/src/styles.css": 205
  },

@@ -108,7 +108,9 @@ for (const vp of [[390, 844], [834, 1194], [1024, 768], [1194, 834], [390, 844, 
     await expect(path.locator('[data-step="why"] .nm small')).toHaveText(/^Twenty-two years teaching/);
     await expect(path.locator('[data-step="why"] .val')).toHaveCount(0);
     await expect(path.locator('[data-step="moment"]')).toHaveAttribute('data-state', 'now');
-    await expect(path.locator('[data-step="moment"] .val')).toHaveText('Not yet');
+    // An unanswered step says its question (the one the card asks), never a placeholder word (12/16/2026).
+    await expect(path.locator('[data-step="moment"] .val')).toHaveCount(0);
+    await expect(path.locator('[data-step="moment"] .nm small')).toHaveText('What’s the one moment that has to happen?');
     // A step opens the old sheet, which keeps all five.
     await path.locator('[data-step="why"]').click();
     await expect(page.locator('#sheet-title')).toHaveText(DOOR);
