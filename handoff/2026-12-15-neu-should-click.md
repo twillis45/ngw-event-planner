@@ -9,3 +9,10 @@ Branch `neu-should-click` from `neu-preview` 09925c1dc. Not merged, not scored. 
 
 ## Round 2
 Merged neu-preview, fixed what the neighbor regression showed (see the audit's Round 2), built the plate-row doors and vendor card keyboard access (`everyPathRowHasADoor`). Open: 390 part pages' step rows, 1440 venue address link. Unbaselined red: sidebar cover/foot specs, tripCopyLeak, theVenueIsAskedOnce, theRegionSaysWhatItAsks:120.
+
+## Round 3 (12/16/2026): merged neu-preview, baseline classified
+Merged `origin/neu-preview` (clean). Ran the neighbor specs on this branch and on a clean `origin/neu-preview` build (`07f3c7adc`, worktree deleted after). The SAME 13 specs fail on both; nothing new from this branch:
+- BASELINE (red on clean preview): `theDesktopNextStep:301` (1440 and 1180), `theShellAtIpadAndDesktopWidths:88` (1440 and 1180), `tripCopyLeak` (Couples 1440/390, Group 1440/390), `theVenueIsAskedOnce` (4: lines 64, 97, 137, 152), `theRegionSaysWhatItAsks:120`.
+- Green here, red on clean preview (by design): `everyPathRowHasADoor` (2). Green on this branch: `everyReferenceOpensItsPlace`, `sheAddsHerOwnDate`, `theStepsWithNoDateAreNamed`, `venueAddressSpaceSet` (60 passed in that run).
+- Owner items, not built: 390 part-page step rows (per-part target map), 1440 venue address inside the step-row value string, header date door (opens the events switcher by mouse only).
+- Venue overlap with `neu-venue-find`: `src/NeuVenuePage.jsx` (address link and the step-row door map). `venueFor` and `addressSuggest` untouched.
