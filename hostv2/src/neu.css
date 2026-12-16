@@ -416,6 +416,9 @@
    search row and keeps it (it needs the height). Canvas: NV1. */
 [data-neu][data-bp="mobile"] .phone-search-slot:not(:has(.keep-ask)){ height:0; margin-bottom:0; position:relative; z-index:2; }
 [data-neu][data-bp="mobile"] .app.has-phone-search .tt-head{ padding-right:56px; }
+/* The privacy note is the first row after the keys, so with no row of their own the keys floated over it (live iOS
+   Safari check, 12/16/2026). When the note follows them they keep their 44px row, as the sign-in row does. */
+[data-neu][data-bp="mobile"] .phone-search-slot:has(+ .shell-note){ height:auto; margin-bottom:var(--sp-2); }
 
 /* THE LAST ROW ISN'T CUT BY THE KEY'S BAR (same screenshot: "Food · on the shopping list $195" sliced under "Trim the
    shopping list"). The bar is its own row under the scrolling board, so the board's last line met a hard edge. Under the

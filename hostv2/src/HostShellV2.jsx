@@ -5203,7 +5203,7 @@ export default function HostShellV2() {
           markAnalyticsNoticeSeen();
           // ?shell=new: a row in the page, never over a control (UX_12, 11/29/2026).
           if (shellOn) { setPrivacyRow(true); return; }
-          toast('We count which parts of the app get used so we can make them better. No ads, nothing sold, and your guests’ details never leave your plan.',
+          toast('We count which parts of the app get used. No ads, nothing sold, no guest details.',
             // Owner call B (11/16/2026): the action does what it says.
             analyticsNoticeAction(() => {
               setAnalyticsOff(true); patchProfile({ analyticsOff: true });
@@ -14078,7 +14078,7 @@ export default function HostShellV2() {
               (docs/legal/CONSENT_AND_TRACKING_COPY_DRAFT.md §4). */}
           {shellOn && privacyRow && !keepAskEvent && stage !== 'create' && (
             <div className="shell-note" data-privacy-row role="status">
-              <p className="shell-note-t"><b>A note about privacy.</b> We count which parts of the app get used so we can make them better. No ads, nothing sold, and your guests’ details never leave your plan.</p>
+              <p className="shell-note-t"><b>Privacy.</b> We count which parts of the app get used. No ads, nothing sold, no guest details.</p>
               <div className="shell-note-acts">
                 <button type="button" className="mini" onClick={() => {
                   const a = analyticsNoticeAction(() => { setAnalyticsOff(true); patchProfile({ analyticsOff: true }); });
