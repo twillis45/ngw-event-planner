@@ -1,0 +1,109 @@
+#!/usr/bin/env node
+// ─── THE KNOWN-RED PILE IS ONE OWNED LIST THAT CAN ONLY SHRINK (owner 12/16/2026) ───
+// hostv2/test/knownRed.json is every test that is red on the base commit, each with an owner area, a cause, a first-seen
+// date and whether it was reproduced or inferred. This script takes a Playwright, vitest or jest JSON report and fails when:
+//   (a) a failing test is NOT in the list            -> a new regression (or a new red nobody owns)
+//   (b) a listed test now PASSES in this report       -> a stale entry; delete it, so the list only shrinks
+//   (c) the list is longer than knownRedBaseline.json -> counts only fall; never raised (singleSourceBaseline.json doctrine)
+// usage: node scripts/checkKnownRed.mjs <report.json> [more.json ...]   (the kind is read from the report's shape and file paths)
+//        node scripts/checkKnownRed.mjs --lower-baseline     (sets the baseline to the list length; refuses to raise it)
+// Tests the report never ran are NOT stale (a neighbor run covers a few specs); they are counted as "not in this report".
+// Ids: playwright `e2e/<file> > <describe > ...title> [project]`, vitest/jest `<kind>:<repo-relative file> > <fullName>`.
+// Line numbers are not part of an id: they drift on every edit and would turn a moved test into a "new" failure.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+export const LIST = path.join(HERE, '..', 'test', 'knownRed.json');
+export const BASELINE = path.join(HERE, '..', 'test', 'knownRedBaseline.json');
+
+// vitest lives under hostv2/, jest under the repo-root src/; the absolute prefix is machine-specific, so cut it.
+const relFile = (p) => {
+  const s = String(p).replace(/\\/g, '/');
+  const i = s.lastIndexOf('/hostv2/');
+  if (i >= 0) return s.slice(i + 1);
+  const j = s.indexOf('/src/');
+  return j >= 0 ? s.slice(j + 1) : s;
+};
+const kindOfFile = (p) => (String(p).includes('/hostv2/') ? 'vitest' : 'jest');
+
+export function detectKind(report) {
+  if (report && Array.isArray(report.suites)) return 'playwright';
+  if (report && Array.isArray(report.testResults)) return 'vitest';
+  throw new Error('not a Playwright or vitest/jest JSON report (no suites[] and no testResults[])');
+}
+
+// -> Map id -> 'failed' | 'passed'   (skipped, todo and interrupted tests are left out: they prove nothing either way)
+export function results(report, kind = detectKind(report)) {
+  const out = new Map();
+  if (kind === 'playwright') {
+    const walk = (s, titles) => {
+      const here = s.title && s.title !== s.file ? [...titles, s.title] : titles;
+      for (const sp of s.specs || []) {
+        for (const t of sp.tests || []) {
+          const id = `e2e/${sp.file} > ${[...here, sp.title].join(' > ')} [${t.projectName || t.projectId || ''}]`;
+          const st = t.status; // expected | unexpected | flaky | skipped
+          if (st === 'unexpected') out.set(id, 'failed');
+          else if (st === 'expected' || st === 'flaky') out.set(id, 'passed');
+        }
+      }
+      for (const c of s.suites || []) walk(c, here);
+    };
+    for (const s of report.suites) walk(s, []);
+    return out;
+  }
+  for (const f of report.testResults || []) {
+    const file = `${kindOfFile(f.name)}:${relFile(f.name)}`;
+    const a = f.assertionResults || [];
+    if (!a.length && f.status === 'failed') out.set(`${file} > (file did not load)`, 'failed');
+    for (const t of a) {
+      if (t.status === 'failed') out.set(`${file} > ${t.fullName || t.title}`, 'failed');
+      else if (t.status === 'passed') out.set(`${file} > ${t.fullName || t.title}`, 'passed');
+    }
+  }
+  return out;
+}
+
+export function evaluate(reports, list, baseline) {
+  const seen = new Map();
+  for (const r of reports) for (const [id, st] of results(r)) seen.set(id, st);
+  const listed = new Map((list.entries || []).map((e) => [e.id, e]));
+  const newFailures = [...seen].filter(([id, st]) => st === 'failed' && !listed.has(id)).map(([id]) => id);
+  const stale = [...listed.keys()].filter((id) => seen.get(id) === 'passed');
+  const stillRed = [...listed.keys()].filter((id) => seen.get(id) === 'failed');
+  const notInReport = [...listed.keys()].filter((id) => !seen.has(id));
+  const duplicates = (list.entries || []).length - listed.size;
+  const rose = (list.entries || []).length > baseline.entries;
+  return { newFailures, stale, stillRed, notInReport, rose, count: (list.entries || []).length, baselineCount: baseline.entries, duplicates };
+}
+
+function main(argv) {
+  if (argv.includes('--lower-baseline')) {
+    const list = JSON.parse(fs.readFileSync(LIST, 'utf8'));
+    const base = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
+    const n = list.entries.length;
+    if (n > base.entries) {
+      console.error(`REFUSED: the list has ${n} entries and the baseline ${base.entries}. The baseline is never raised.`);
+      return 2;
+    }
+    fs.writeFileSync(BASELINE, JSON.stringify({ ...base, entries: n }, null, 1) + '\n');
+    console.log(`baseline: ${base.entries} -> ${n}`);
+    return 0;
+  }
+  const files = argv.filter((a) => !a.startsWith('--'));
+  if (!files.length) { console.error('usage: checkKnownRed.mjs <report.json> [...] | --lower-baseline'); return 2; }
+  const reports = files.map((f) => JSON.parse(fs.readFileSync(f, 'utf8')));
+  const list = JSON.parse(fs.readFileSync(LIST, 'utf8'));
+  const baseline = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
+  const r = evaluate(reports, list, baseline);
+  const show = (h, a) => { if (a.length) console.log(`${h} (${a.length})\n${a.map((x) => '  ' + x).join('\n')}`); };
+  show('(a) NEW FAILURES, not in knownRed.json: fix them or own them', r.newFailures);
+  show('(b) STALE ENTRIES, now passing: delete from knownRed.json, then --lower-baseline', r.stale);
+  if (r.rose) console.log(`(c) THE LIST ROSE: ${r.count} entries vs baseline ${r.baselineCount}. Counts only fall.`);
+  if (r.duplicates) console.log(`(d) ${r.duplicates} duplicate id(s) in knownRed.json`);
+  console.log(`known red: ${r.count} listed, ${r.stillRed.length} still red here, ${r.notInReport.length} not in this report, ${r.stale.length} stale, ${r.newFailures.length} new`);
+  return r.newFailures.length || r.stale.length || r.rose || r.duplicates ? 1 : 0;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exit(main(process.argv.slice(2)));
