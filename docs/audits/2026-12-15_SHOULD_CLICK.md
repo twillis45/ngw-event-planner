@@ -40,7 +40,7 @@ Tag: (a) code, (b) owner call, (c) real device. Sev: high / med / low. "Built" n
 | 10 | `CalendarSheet.jsx` `.cal-group-label` | 3 | "Monday, December 14" | 4 | that day | med | (a) | none yet | n/a |
 | 11 | `NeuCalendarRail.jsx` `.neu-rail-more`, `.neu-rail-late` | 3 | "+ 1 more", "11 late" | 1 | the day (it is inside the day's button; draws as plain text) | low | (a) | none yet | n/a |
 | 12 | Log a payment `.line .amt` | 1 | "–" where an amount could be entered | 5 | the amount field | med | (a) | none yet | n/a |
-| 13 | Toasts: 209 `toast()` calls in `HostShellV2.jsx`; "8 people added to the split.", "Done: ... 11 still open." | 1 | no action naming the place | 5 seen | the split; the list | med | (a): pass `{label, fn}` through the existing `toast(msg, action)` | none yet | n/a |
+| 13 | Toasts: 209 `toast()` calls in `HostShellV2.jsx`. The two seen with counts ("8 people added to the split.", "Done: ... 11 still open.") are raised on the place they name, so they are fine; the "Couldn't ... try again" family has no action | 1 | no action | 0 reached | the retry or the place | low | (a): pass `{label, fn}` through the existing `toast(msg, action)` | none yet | n/a |
 | 14 | `NeuHiring.jsx` `.neu-hr-n` | 1 | "1 of 1", "0 of 1 sent" | 2 | the vendor list | high | (a) with #6 | none yet | n/a |
 | 15 | Guests: header "+" and "..." (guests builder is fixing them) | 4 | glyph only | for guests | - | med | for guests | - | - |
 | 16 | `AfterPage`/`NeuAfterPage` "0 of 2 thanked. Tap a guest to thank" | 1 | count in a sentence | 2 | the thank-you list | med | for after (a) | none yet | n/a |
@@ -56,3 +56,17 @@ Class 2 (false affordance), confirmed: only the vendor card's inner name and ava
 ## Not covered, said plainly
 
 Guest-facing pages, the invite, the real-device behavior of any tap (c), VoiceOver output (the `sr-only` suffix is asserted by text, not read by a screen reader), the walks of the later cells if they did not finish (see the handoff), and parts reachable only behind a seeded state this run did not create.
+
+## Final run (all cells that finished)
+
+9 of 11 cells finished: Brunch 390 dark, 1440 dark and 1440 light, 820 dark (stopped at the venue: the first run was killed to switch to a parallel shallow run; 820 is **not** covered), Couples 1440, Group 390 and 1440, Wedding 390 and 1440. Brunch 390 light and Couples 390 failed in the harness (timeouts in the walk), not covered. 9,032 rows, 7,074 already inside a control, 475 findings (deduped): class 1 dead reference 61 high / 92 med / 26 low; class 2 false affordance 2 high (both the vendor card's inner boxes) and 25 untested; class 3 mouse-only 61 med; class 4 unlabeled icon 5 high (no aria-label at all), 100 med (named, no word, no title), 4 low.
+
+Class 4 inventory, by source: the "..." More key on every part page (`guestsKit/PartPage.jsx`, 39 screens; title added); Calendar add (built); rail "+" (title added); table / guest steppers ("One table more", "Fewer guests": named, fine); the Day dial dots (named by their step text, fine); done checks in the Calendar list (named); `neu-g-skey` (Guests, "for guests": the key shows "..." or a number with no aria-label, 6 screens); two controls inside the vendor brief `details` and one `a.rowlink` with no name (vendor card; (a), not built).
+
+## Built (each its own commit, pushed)
+
+1. `74597b131` `<Ref>` recipe (`src/Ref.jsx`, `neu-ref.css`, the provider in `HostShellV2`): `<Ref to="tasks">` goes through `goToSection`, `<Ref route>` through `routeSheet`; the where-label is read from `sectionGroups`; no provider or unknown target renders plain text. Converted: desk tiles ("N late", "replies, helpers, vendors"), the rail's Calendar title. Inline hit area: text plus a `::after` that makes it at least 28px tall (WCAG 2.2 2.5.8 spacing exception; asserted by `elementFromPoint` 11px above and below). Accent ink + 1px underline, no fill or shadow, no lit key. A block Ref is a 44px row.
+2. `ff4ff8c2b` venue address as a maps link at 390 (`RefOut`, `contactHref('map')`, a `google.com/maps/dir` URL, never `/search`). At 1440 the address is in a step row's value string (`NeuVenuePage` `stepRows`, through `NeuVpParts`): open, finding 3b.
+3. `644b1a5a9` Calendar add key reads "+ Add a date" (44px), the page "..." key gets `title`.
+
+Spec: `e2e/everyReferenceOpensItsPlace.spec.mjs`. Red on the baseline build: 8 of 8 failed for the right reasons (element not found; "+" received where "Add a date" expected). Green on the build: 7 of 8; the 8th (venue at 1440) asserted the row that is not built, so the case now runs at 390 only (the 390 case passed). Red-proof of the fix is the baseline build itself (the fault, plain text, reintroduced, 8 of 8 red). The single-source ratchet passes (`singleSourceRatchets.test.mjs`, 10 of 10; no new hex, no label map).
