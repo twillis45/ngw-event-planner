@@ -1,0 +1,447 @@
+{
+ "vpn": "390",
+ "open": {
+  "text": "AN INVITATION JAN 2027 Sunday Brunch Come hungry, stay a while WHEN Monday, January 4 · 11:00 AM Add to calendar WHERE 12 Elm St Springfield, VA HOSTED BY Dana Reyes Text 5 have said yes 20 DAYS TO GO THE FAVOR OF A REPLY Kindly reply by Friday, December 25 Yes, I’m in Can’t make it Maybe Your reply goes straight to your host’s plan — nothing to install, no account. Only Dana and any co-hosts see it; the guest list stays private. Forward this invite THANKS FOR TELLING US STRAIGHT Ask your host A question about the day — parking, timing, what to bring. Only Dana and any co-hosts can see it. Email me when Dana replies or posts an update. Send to your host Planning something of your own? Make it with No Guesswork Events → Dana and any co-hosts can see when you last opened this invite. How your answer is used: Privacy · Terms · Refunds · Security NO GUESSWORK EVENTS",
+  "controls": [
+   {
+    "l": "Add to calendar",
+    "t": "button",
+    "role": "",
+    "h": 44,
+    "w": 153,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "12 Elm St, Springfield, VA. Opens in Maps",
+    "t": "a",
+    "role": "",
+    "h": 52,
+    "w": 109,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Text",
+    "t": "a",
+    "role": "",
+    "h": 46,
+    "w": 78,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Yes, I’m in",
+    "t": "button",
+    "role": "radio",
+    "h": 48,
+    "w": 99,
+    "checked": "false",
+    "pressed": ""
+   },
+   {
+    "l": "Can’t make it",
+    "t": "button",
+    "role": "radio",
+    "h": 48,
+    "w": 118,
+    "checked": "false",
+    "pressed": ""
+   },
+   {
+    "l": "Maybe",
+    "t": "button",
+    "role": "radio",
+    "h": 48,
+    "w": 76,
+    "checked": "false",
+    "pressed": ""
+   },
+   {
+    "l": "Forward this invite",
+    "t": "button",
+    "role": "",
+    "h": 46,
+    "w": 149,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Name to sign your question",
+    "t": "input",
+    "role": "",
+    "h": 46,
+    "w": 312,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Your question for your host",
+    "t": "textarea",
+    "role": "",
+    "h": 72,
+    "w": 312,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Email for answers — optional",
+    "t": "input",
+    "role": "",
+    "h": 46,
+    "w": 312,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Email me when Dana replies or posts an update.",
+    "t": "input",
+    "role": "",
+    "h": 22,
+    "w": 22,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Send to your host",
+    "t": "button",
+    "role": "",
+    "h": 46,
+    "w": 162,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Planning something of your own? Make it with No Gu",
+    "t": "a",
+    "role": "",
+    "h": 34,
+    "w": 334,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Privacy",
+    "t": "a",
+    "role": "",
+    "h": 46,
+    "w": 57,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Terms",
+    "t": "a",
+    "role": "",
+    "h": 46,
+    "w": 49,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Refunds",
+    "t": "a",
+    "role": "",
+    "h": 46,
+    "w": 63,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Security",
+    "t": "a",
+    "role": "",
+    "h": 46,
+    "w": 64,
+    "checked": "",
+    "pressed": ""
+   }
+  ],
+  "small": [
+   "Email me when Dana replies or posts an update. 22"
+  ],
+  "unnamed": 0,
+  "hOverflow": false
+ },
+ "afterYes": {
+  "text": "AN INVITATION JAN 2027 Sunday Brunch Come hungry, stay a while WHEN Monday, January 4 · 11:00 AM Add to calendar WHERE 12 Elm St Springfield, VA HOSTED BY Dana Reyes Text 5 have said yes 20 DAYS TO GO THE FAVOR OF A REPLY Kindly reply by Friday, December 25 Yes, I’m in Can’t make it Maybe Your reply goes straight to your host’s plan — nothing to install, no account. Only Dana and any co-hosts see it; the guest list stays private. Forward this invite WONDERFUL — JUST A FEW TAPS Meal Standard Vegetarian Vegan Pescatarian Kids coming with you − 0 + Bringing someone? Add a plus-one Add dietary or access needs How to reach you — optional Optional. Dana will use this to send you updates and day-of details. Only Dana and any co-hosts can see it. A note for your host — optional Send my reply Just a name and an answer — everything else is optional. Open this link again anytime to change your reply. Ask your host A question about the day — parking, timing, what to bring. Only Dana and any co-hosts can see it. Email me when Dana replies or posts an update. Send to your host Planning something of your own? Make it with No Guesswork Events → Dana and any co-hosts can see when you last opened this invite. How your answer is used: Privacy · Terms · Refunds · Security NO GUESSWORK EVENTS",
+  "controls": [
+   {
+    "l": "Add to calendar",
+    "t": "button",
+    "role": "",
+    "h": 44,
+    "w": 153,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "12 Elm St, Springfield, VA. Opens in Maps",
+    "t": "a",
+    "role": "",
+    "h": 52,
+    "w": 109,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Text",
+    "t": "a",
+    "role": "",
+    "h": 46,
+    "w": 78,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Yes, I’m in",
+    "t": "button",
+    "role": "radio",
+    "h": 48,
+    "w": 99,
+    "checked": "true",
+    "pressed": ""
+   },
+   {
+    "l": "Can’t make it",
+    "t": "button",
+    "role": "radio",
+    "h": 48,
+    "w": 118,
+    "checked": "false",
+    "pressed": ""
+   },
+   {
+    "l": "Maybe",
+    "t": "button",
+    "role": "radio",
+    "h": 48,
+    "w": 76,
+    "checked": "false",
+    "pressed": ""
+   },
+   {
+    "l": "Forward this invite",
+    "t": "button",
+    "role": "",
+    "h": 46,
+    "w": 149,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Your name",
+    "t": "input",
+    "role": "",
+    "h": 48,
+    "w": 310,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Standard",
+    "t": "button",
+    "role": "",
+    "h": 46,
+    "w": 87,
+    "checked": "",
+    "pressed": "false"
+   },
+   {
+    "l": "Vegetarian",
+    "t": "button",
+    "role": "",
+    "h": 46,
+    "w": 98,
+    "checked": "",
+    "pressed": "false"
+   },
+   {
+    "l": "Vegan",
+    "t": "button",
+    "role": "",
+    "h": 46,
+    "w": 67,
+    "checked": "",
+    "pressed": "false"
+   },
+   {
+    "l": "Pescatarian",
+    "t": "button",
+    "role": "",
+    "h": 46,
+    "w": 104,
+    "checked": "",
+    "pressed": "false"
+   },
+   {
+    "l": "Fewer kids",
+    "t": "button",
+    "role": "",
+    "h": 46,
+    "w": 46,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "More kids",
+    "t": "button",
+    "role": "",
+    "h": 46,
+    "w": 46,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Add a plus-one",
+    "t": "button",
+    "role": "",
+    "h": 46,
+    "w": 126,
+    "checked": "",
+    "pressed": "false"
+   },
+   {
+    "l": "Add dietary or access needs",
+    "t": "button",
+    "role": "",
+    "h": 46,
+    "w": 213,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Your phone — optional",
+    "t": "input",
+    "role": "",
+    "h": 46,
+    "w": 310,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Your email — optional",
+    "t": "input",
+    "role": "",
+    "h": 46,
+    "w": 310,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Note to host",
+    "t": "textarea",
+    "role": "",
+    "h": 64,
+    "w": 310,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Send my reply",
+    "t": "button",
+    "role": "",
+    "h": 48,
+    "w": 166,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Name to sign your question",
+    "t": "input",
+    "role": "",
+    "h": 46,
+    "w": 312,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Your question for your host",
+    "t": "textarea",
+    "role": "",
+    "h": 72,
+    "w": 312,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Email for answers — optional",
+    "t": "input",
+    "role": "",
+    "h": 46,
+    "w": 312,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Email me when Dana replies or posts an update.",
+    "t": "input",
+    "role": "",
+    "h": 22,
+    "w": 22,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Send to your host",
+    "t": "button",
+    "role": "",
+    "h": 46,
+    "w": 162,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Planning something of your own? Make it with No Gu",
+    "t": "a",
+    "role": "",
+    "h": 34,
+    "w": 334,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Privacy",
+    "t": "a",
+    "role": "",
+    "h": 46,
+    "w": 57,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Terms",
+    "t": "a",
+    "role": "",
+    "h": 46,
+    "w": 49,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Refunds",
+    "t": "a",
+    "role": "",
+    "h": 46,
+    "w": 63,
+    "checked": "",
+    "pressed": ""
+   },
+   {
+    "l": "Security",
+    "t": "a",
+    "role": "",
+    "h": 46,
+    "w": 64,
+    "checked": "",
+    "pressed": ""
+   }
+  ],
+  "small": [
+   "Email me when Dana replies or posts an update. 22"
+  ],
+  "unnamed": 0,
+  "hOverflow": false
+ },
+ "posts": []
+}

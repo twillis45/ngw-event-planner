@@ -15,11 +15,17 @@ const PORT = { after: 5861, before: 5862, boards: 5863 };
 const base = (p) => `http://127.0.0.1:${p}/ngw-event-planner/hostv2/`;
 fs.mkdirSync(OUT, { recursive: true });
 const servers = [];
-const preview = (root, port) => new Promise((res, rej) => {
-  const c = spawn('npx', ['vite', 'preview', '--port', String(port), '--strictPort', '--host', '127.0.0.1'], { cwd: path.join(root, 'hostv2'), env: { ...process.env, E2E_BASE: '1' }, stdio: 'ignore' });
-  servers.push(c); const t0 = Date.now();
-  const tick = () => fetch(base(port)).then((r) => (r.ok ? res() : setTimeout(tick, 400))).catch(() => (Date.now() - t0 > 60000 ? rej(new Error('preview')) : setTimeout(tick, 400)));
-  tick();
+// A built dist served as files under the deploy base (no vite config needed, so any root with a dist works).
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
+const preview = (root, port) => new Promise((res) => {
+  const dist = path.join(root, 'hostv2/dist');
+  const srv = http.createServer((q, r) => {
+    let u = decodeURIComponent(q.url.split('?')[0]).replace('/ngw-event-planner/hostv2/', '/');
+    let f = path.join(dist, u.endsWith('/') ? u + 'index.html' : u);
+    if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(dist, 'index.html');
+    r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f));
+  }).listen(port, '127.0.0.1', res);
+  servers.push({ kill: () => srv.close() });
 });
 const boardSrv = http.createServer((q, r) => { const f = path.join(BOARDS, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.js') ? 'text/javascript' : 'application/octet-stream' }); r.end(d); } }); }).listen(PORT.boards);
 const pad = (n) => String(n).padStart(2, '0');

@@ -165,8 +165,8 @@ test.describe('invite audit drive', () => {
       });
       await page.goto('?rsvp=audit-code-ia-guest-0001&noanalytics=1'); await page.waitForTimeout(3000);
       await page.getByRole('radio', { name: /Yes, I.m in/i }).first().click(); await page.waitForTimeout(700);
-      await page.getByPlaceholder(/Your name/i).fill('Rosa Lane');
-      await page.getByRole('button', { name: /send|reply|confirm|i.m in|submit/i }).last().click().catch(() => {});
+      await page.getByRole('textbox', { name: 'Your name', exact: true }).fill('Rosa Lane');
+      await page.getByRole('button', { name: 'Send my reply' }).click();
       await page.waitForTimeout(1800);
       const t = await formProbe(page);
       save('guest-reply-' + label, { status, text: t.text.slice(0, 1200), queuedLeft: await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('ngw-rsvp-queue-')).map((k) => k + ':' + localStorage.getItem(k).length)) });

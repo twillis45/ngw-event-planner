@@ -1,0 +1,37 @@
+{
+ "kind": "wedding",
+ "vpn": "820x1180",
+ "theme": "dark",
+ "guests": 84,
+ "invitePage": {
+  "layer": "invite",
+  "namesInView": 0,
+  "small": [],
+  "unnamed": 0,
+  "text": "Your plan Your invite What guests open. Tap it to change how it looks. See the full invite Message As written Rules Plus-ones yes · Kids yes · Replies by Dec 25 Design Today’s cream Copy the invite With your reply link in it Copy Send the invite",
+  "controls": [
+   "Back to Your plan|44",
+   "Change how it looks|238",
+   "See the full invite|44",
+   "Message As written|63",
+   "Rules Plus-ones yes · Kids yes · Replies by Dec 25|63",
+   "Design Today’s cream|63",
+   "Copy|44",
+   "Send the invite|44"
+  ],
+  "addGuest": 0,
+  "guestsLink": []
+ },
+ "sendSheet": {
+  "namesInView": 0,
+  "text": "Send the invite Done Sending uses your account, so replies come back to this plan. Sign in I already sent it another way",
+  "small": [],
+  "controls": [
+   "Done|44",
+   "Sign in|44",
+   "I already sent it another way|44"
+  ],
+  "addGuest": 0,
+  "reachFields": 0
+ }
+}
