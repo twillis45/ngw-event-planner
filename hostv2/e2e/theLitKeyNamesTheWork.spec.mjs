@@ -58,7 +58,7 @@ const rowsOut = { push: (r) => { if (OUT) fs.appendFileSync(OUT, JSON.stringify(
 for (const [family, ev] of Object.entries(SEEDS)) {
   for (const [w, h] of [[390, 844], [1440, 900]]) {
     test(`${family} at ${w}: every page's one lit key names the work`, async ({ page }) => {
-      test.setTimeout(600_000);
+      test.setTimeout(180_000);
       await boot(page, w, h, ev);
       const bad = [];
       // The Next step: its one lit key is the next ask, so it always names work.
@@ -71,7 +71,10 @@ for (const [family, ev] of Object.entries(SEEDS)) {
       for (const k of keys) {
         // back to Your plan without a reload: close what is open, then the plan place (a reload only when the board is gone)
         await page.keyboard.press('Escape'); await page.waitForTimeout(150);
-        if (!(await page.locator('.board[data-shell-view="plan"] .yp-row:visible').count())) await toPlan(page).catch(async () => { await page.reload(); await settled(page); await toPlan(page); });
+        if (!(await page.locator('.board[data-shell-view="plan"] .yp-row:visible').count())) {
+          // A row that opens its own page (the lodging cockpit) leaves the board behind: start again from the plan's own address, never reload the cockpit.
+          await toPlan(page).catch(async () => { await page.goto('?elegant=1&neu=1'); await settled(page); const g = page.locator('[data-neu-calm-go]'); if (await g.count()) await g.first().click().catch(() => {}); await toPlan(page); });
+        }
         const sel = '.board[data-shell-view="plan"] ' + (k.startsWith('section:') ? '[data-yp-section="' + k.slice(8) + '"]' : '[data-yp-part="' + k.slice(5) + '"]');
         const row = page.locator(sel).first();
         if (!(await row.count()) || !(await row.isVisible())) continue;
