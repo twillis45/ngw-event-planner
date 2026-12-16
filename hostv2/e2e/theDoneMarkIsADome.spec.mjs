@@ -81,8 +81,8 @@ for (const dpr of [1, 4]) for (const theme of ['light', 'dark']) for (const vp o
     expect.soft(all.filter((m) => Math.abs(m.box.w - TOK.check.size) > 0.5 || m.box.w > m.parentBox.w + 0.5 && /well|mark/.test(m.kind)).map((m) => tag(m) + ' ' + m.box.w), `done checks not ${TOK.check.size}px or bigger than their slot`).toEqual([]);
     for (const m of all.filter((x) => x.px)) {
       expect.soft(Math.min(...m.px.under.map((u) => ratio(m.inkRgb, u))), `${tag(m)} tick vs the worst dome pixel under it (3:1)`).toBeGreaterThanOrEqual(3);
-      // no reflection (owner 12/16 03:16): the brightest pixel inside the bead, away from the rim (r <= 0.6), is the fill itself. A specular blob lifts it by 0.2 or more of luminance; flat-lit reads 0.00 to 0.01 (derived: 1x antialiasing).
-      expect.soft(m.px.peak - lumOf(m.tok), `${tag(m)} no highlight blob inside the bead`).toBeLessThanOrEqual(0.03);
+      // no reflection (owner 12/16 03:16): the brightest pixel inside the bead, away from the rim (r <= 0.6), is the fill itself. A specular blob lifts it by 0.2 or more of luminance; flat-lit measured 0.000 at 1x and 4x, light and dark, so the floor is 0.01.
+      expect.soft(m.px.peak - lumOf(m.tok), `${tag(m)} no highlight blob inside the bead`).toBeLessThanOrEqual(0.01);
       expect.soft(Math.abs(((m.px.hue - hueOf(m.tok)) + 540) % 360 - 180), `${tag(m)} stays the done token's hue`).toBeLessThan(14);
     }
     for (const m of all.filter((x) => /neu-vp-mark|neu-af-donemark/.test(x.kind))) {
