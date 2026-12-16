@@ -48,7 +48,8 @@
 [data-neu][data-neu] .neu-vp-cols .neu-wq-card{ margin:0; padding:0; border-radius:0; background:none; box-shadow:none; }
 [data-neu] .neu-vp-cols .neu-moneywell{ margin:0; gap:var(--neu-sp-stack); }
 [data-neu] .neu-vp-cols .neu-well-views{ margin:0 0 var(--neu-sp-gap); }
-[data-neu] .neu-vp-wellrow{ --neu-wq-gutter:calc(var(--neu-sp-gapWays) + var(--neu-sp-gapTight)); display:grid; grid-template-columns:var(--neu-sz-wellW) minmax(0, 1fr); gap:var(--neu-sp-stack) var(--neu-wq-gutter); align-items:stretch; }   /* the gutter holds the turned budget label (gapWays wide) and 8px of air before the legend or the way-back keys */
+[data-neu] .neu-vp-wellrow{ --neu-wq-gutter:var(--neu-sp-stack); display:grid; grid-template-columns:var(--neu-sz-wellW) minmax(0, 1fr); gap:var(--neu-sp-stack) var(--neu-wq-gutter); align-items:stretch; }
+@media (min-width:600px){ [data-neu] .neu-vp-wellrow{ --neu-wq-gutter:calc(var(--neu-sp-gapWays) + var(--neu-sp-gapTight)); } }   /* the gutter holds the turned budget label (gapWays wide) and 8px of air before the legend or the way-back keys */
 [data-neu][data-neu] .neu-vp-wellrow .neu-wq{ width:var(--neu-sz-wellW); height:var(--neu-sz-wellH); border-radius:var(--neu-r-tray); }
 [data-neu][data-neu] .neu-vp-wellrow .neu-wq-in, [data-neu][data-neu] .neu-vp-wellrow .neu-wq-shade{ border-radius:var(--neu-r-tray); }
 [data-neu] .neu-vp-cols .neu-well-views .neu-wv{ min-height:var(--neu-sz-tap); }
@@ -163,7 +164,7 @@
 @media (max-width: 599px){
   [data-neu][data-neu] .neu-vp-wellrow > .neu-vp-leg{ min-height:var(--neu-sz-wellH); }
   [data-neu][data-neu] .neu-vp-wellrow { align-items:start; }
-  [data-neu][data-neu] .neu-vp-wellrow:has(> .neu-wq-wayscol){ gap:var(--neu-sp-gapWays) var(--neu-wq-gutter); }
+  [data-neu][data-neu] .neu-vp-wellrow:has(> .neu-wq-wayscol){ gap:var(--neu-sp-gapWays); }
   /* a long name is shortened to one line (its full name is the row's title); no row ever scrolls out of sight */
   [data-neu][data-neu] .neu-vp-band > span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   [data-neu][data-neu] .neu-vp-band{ min-height:var(--neu-sz-tapMin); }
