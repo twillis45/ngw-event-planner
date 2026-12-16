@@ -26,6 +26,7 @@ import { dietaryNotedReceipt } from '@app/lib/playbooks';
 import { contactHref } from './ContactLink.jsx';
 import NeuMenuCalls, { menuCallsOf, menuCallsKeyLabel, settleAllPatch, pickedCalls, tidyPick } from './NeuMenuCalls.jsx';
 import { moneyFigures, moneyBar, moneyText, headroomLabel } from '@app/lib/moneyFigures';
+import { sliceExtents } from '@app/lib/sliceFloor';
 import { sourcingTier } from '@app/lib/sourcing';
 import { settleChoicePatch } from '@app/lib/choiceProvenance';
 import { allInTotal, perHeadLine } from '@app/lib/planCosts';
@@ -305,6 +306,8 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
   const pct = (x) => Math.round((x / scale) * WELL_FILL * 1000) / 10;
   // Biggest at the bottom: the deepest grey carries the most money.
   const sorted = [...bands].sort((x, y) => y.est - x.est);
+  // THE SMALL SLICE RULE (lib/sliceFloor): a band under 2% of the scale is drawn at 2%, the lift taken from the bigger bands, so the stack still ends where its total ends.
+  const heights = sliceExtents(sorted.map((b) => b.est), scale, WELL_FILL * 100);
   // The ways back under: the recovery engine's own (real savings, or a talk with no figure), three at most,
   // only while the plan is expected over its budget.
   const rec = a.recovery;
@@ -365,10 +368,10 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
       {/* THE WELL, OPTION Q (owner 12/10 9:41 PM): as wide as the card, the fill meets the walls and sits inside,
           greys deep at the bottom (the biggest line) and lighter as they rise, each layer named inside itself. */}
       {(() => { const wq = (
-      <div className="neu-wq" role="img" aria-label={'Your budget ' + moneyText(mf, 'planned') + '; ' + moneyText(mf, 'expected') + ' expected; ' + moneyText(mf, 'spent') + ' spent'} data-money-wq>
+      <div className="neu-wq" role="img" aria-label={'Your budget ' + moneyText(mf, 'planned') + '; ' + moneyText(mf, 'expected') + ' expected; ' + moneyText(mf, 'spent') + ' spent. ' + [...sorted].reverse().map((b) => b.label + ' ' + formatMoney(b.est)).join(', ')} data-money-wq>
         <div className="neu-wq-in">
           {sorted.map((b, i) => {
-            const h = pct(b.est);
+            const h = Math.round(heights[i] * 10) / 10;
             // Where the budget line crosses this layer, its name sits on the far side of the line.
             const from = sorted.slice(0, i).reduce((n, x) => n + x.est, 0);
             const at = mf.planned > from && mf.planned < from + b.est ? (mf.planned - from) / b.est : null;
@@ -403,7 +406,11 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
           <span className="neu-wq-cell"><small>of what it should cost</small><b>{Math.round((picked.est / (mf.expected || total || 1)) * 100)}%</b></span>
           {picked.go
             ? <button type="button" className="neu-wq-open" onClick={picked.go}>Open {picked.label.toLowerCase()}{chevron}</button>
-            : <span className="neu-wq-cell"><small>{picked.members.map((m) => cap(m.label)).join(', ')}</small></span>}
+            : <ul className="neu-wq-members" data-pick-members>{picked.members.map((m) => (
+              <li key={m.label}>{m.go
+                ? <button type="button" className="neu-wq-member" data-pick-member onClick={m.go}><span>{cap(m.label)}</span><b>{formatMoney(Number(m.est) || 0)}</b>{chevron}</button>
+                : <span className="neu-wq-member" data-pick-member><span>{cap(m.label)}</span><b>{formatMoney(Number(m.est) || 0)}</b></span>}</li>
+            ))}</ul>}
         </div>
       ) : null}
     </section>
@@ -490,7 +497,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
     {s.isSet && sized && !(neu && mb && well) && <p className="fine" data-money-sized>This budget is sized for {sized} guests.</p>}
     {neu && mb && well && <MoneyWell event={event} mf={mf} rows={costRows} owed={s.owed} a={a} foot={(sized ? 'Sized for ' + sized + ' guests. ' : '') + 'Every band is an estimate until something is booked.'} />}
     {mb && bar.length > 0 && !(neu && well) && <div className="hbar partbar" data-money-bar role="img" aria-label={mb.key}>
-      {bar.map(([k, n]) => <i key={k} className={k} style={{ flex: n / mb.scale }} />)}
+      {(() => { const w = sliceExtents(bar.map(([, n]) => n), mb.scale, 1); return bar.map(([k], i) => <i key={k} className={k} style={{ flex: w[i] }} />); })()}
     </div>}
     <p className="fine" data-part-lead>
       {mf.expected > 0 ? <><b>{moneyText(mf, 'expected')}</b> expected{s.isSet ? <> against your <b>{moneyText(mf, 'planned')}</b> budget</> : null}. </> : (s.isSet ? <>Your budget is <b>{moneyText(mf, 'planned')}</b>; nothing is priced yet. </> : null)}<button className="link" data-how onClick={a.budget}>How we got this</button>
