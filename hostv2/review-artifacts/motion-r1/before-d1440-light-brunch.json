@@ -1,0 +1,229 @@
+{
+ "vp": "d1440",
+ "theme": "light",
+ "event": "brunch",
+ "scenarios": {
+  "tabChange": {
+   "label": "rail place -> plan",
+   "animations": [
+    {
+     "target": "h2.ask",
+     "kind": "animation:askrise",
+     "props": [
+      "transform",
+      "opacity"
+     ],
+     "duration": 500,
+     "delay": 0,
+     "endDelay": 0,
+     "easing": "linear",
+     "iterations": 1,
+     "firstSeenMs": 12,
+     "layout": false,
+     "infinite": false
+    },
+    {
+     "target": "p.verdict",
+     "kind": "animation:guidebreath",
+     "props": [
+      "letterSpacing",
+      "opacity"
+     ],
+     "duration": 800,
+     "delay": 120,
+     "endDelay": 0,
+     "easing": "linear",
+     "iterations": 1,
+     "firstSeenMs": 12,
+     "layout": false,
+     "infinite": false
+    },
+    {
+     "target": "article#card-bundle:decisions.card.hero-card",
+     "kind": "animation:askin",
+     "props": [
+      "transform",
+      "opacity"
+     ],
+     "duration": 240,
+     "delay": 60,
+     "endDelay": 0,
+     "easing": "linear",
+     "iterations": 1,
+     "firstSeenMs": 12,
+     "layout": false,
+     "infinite": false
+    },
+    {
+     "target": "button.srail-row.srail-place",
+     "kind": "transition:background-color",
+     "props": [
+      "backgroundColor"
+     ],
+     "duration": 140,
+     "delay": 0,
+     "endDelay": 0,
+     "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+     "iterations": 1,
+     "firstSeenMs": 60,
+     "layout": false,
+     "infinite": false
+    },
+    {
+     "target": "button.srail-row.srail-place",
+     "kind": "transition:color",
+     "props": [
+      "color"
+     ],
+     "duration": 140,
+     "delay": 0,
+     "endDelay": 0,
+     "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+     "iterations": 1,
+     "firstSeenMs": 60,
+     "layout": false,
+     "infinite": false
+    }
+   ],
+   "frames": 59,
+   "frameMaxMs": 48,
+   "framesOver50": 0,
+   "framesOver20": 1,
+   "longAnimationFrames": [],
+   "cls": 0,
+   "firstMutationMs": 54,
+   "pointerDownMs": 16,
+   "clickMs": 17,
+   "where": {
+    "focus": "button.srail-row",
+    "inBody": false,
+    "winY": 0,
+    "scrolled": [],
+    "sheets": 0
+   }
+  },
+  "partOpen": {
+   "label": "section door -> part page",
+   "animations": [],
+   "frames": 58,
+   "frameMaxMs": 19,
+   "framesOver50": 0,
+   "framesOver20": 0,
+   "longAnimationFrames": [],
+   "cls": 0,
+   "firstMutationMs": 29,
+   "pointerDownMs": 12,
+   "clickMs": 13,
+   "where": {
+    "focus": "button[tasks].yp-row",
+    "inBody": false,
+    "winY": 0,
+    "scrolled": [],
+    "sheets": 0
+   }
+  },
+  "partBack": {
+   "label": "Escape (back)",
+   "animations": [],
+   "frames": 57,
+   "frameMaxMs": 17,
+   "framesOver50": 0,
+   "framesOver20": 0,
+   "longAnimationFrames": [],
+   "cls": 0,
+   "firstMutationMs": null,
+   "pointerDownMs": null,
+   "clickMs": null,
+   "where": {
+    "focus": "button[tasks].yp-row",
+    "inBody": false,
+    "winY": 0,
+    "scrolled": [],
+    "sheets": 0
+   }
+  },
+  "RM:tabChange": {
+   "label": "rail place -> plan",
+   "animations": [],
+   "frames": 58,
+   "frameMaxMs": 18,
+   "framesOver50": 0,
+   "framesOver20": 0,
+   "longAnimationFrames": [],
+   "cls": 0,
+   "firstMutationMs": 12,
+   "pointerDownMs": 12,
+   "clickMs": 16,
+   "where": {
+    "focus": "button.srail-row",
+    "inBody": false,
+    "winY": 0,
+    "scrolled": [],
+    "sheets": 0
+   }
+  },
+  "RM:partOpen": {
+   "label": "section door -> part page",
+   "animations": [],
+   "frames": 58,
+   "frameMaxMs": 27,
+   "framesOver50": 0,
+   "framesOver20": 1,
+   "longAnimationFrames": [],
+   "cls": 0,
+   "firstMutationMs": 27,
+   "pointerDownMs": 14,
+   "clickMs": 15,
+   "where": {
+    "focus": "button[tasks].yp-row",
+    "inBody": false,
+    "winY": 0,
+    "scrolled": [],
+    "sheets": 0
+   }
+  },
+  "RM:partBack": {
+   "label": "Escape (back)",
+   "animations": [],
+   "frames": 56,
+   "frameMaxMs": 17,
+   "framesOver50": 0,
+   "framesOver20": 0,
+   "longAnimationFrames": [],
+   "cls": 0,
+   "firstMutationMs": null,
+   "pointerDownMs": null,
+   "clickMs": null,
+   "where": {
+    "focus": "button[tasks].yp-row",
+    "inBody": false,
+    "winY": 0,
+    "scrolled": [],
+    "sheets": 0
+   }
+  }
+ },
+ "press": {
+  "before": {
+   "transform": "none",
+   "boxShadow": "rgb(195, 201, 211) 7px 7px 14px 0px, rgb(255, 255, 255) -7px -7px 14px 0px, rgb(120, 126, 135) -1px 0px 0px 0px inset, rgb(120, 126, 135) -0.866px -0.5px 0px 0p",
+   "opacity": "1",
+   "transition": "all 0s ease"
+  },
+  "during": {
+   "transform": "none",
+   "boxShadow": "rgb(195, 201, 211) 7px 7px 14px 0px, rgb(255, 255, 255) -7px -7px 14px 0px, rgb(120, 126, 135) -1px 0px 0px 0px inset, rgb(120, 126, 135) -0.866px -0.5px 0px 0p",
+   "opacity": "1",
+   "transition": "all 0s ease"
+  },
+  "activeAfterMs": 15,
+  "frames": 1,
+  "active": true,
+  "swap": false,
+  "scaled": false
+ },
+ "vtApi": {
+  "startViewTransition": "function",
+  "vtRules": 4
+ }
+}

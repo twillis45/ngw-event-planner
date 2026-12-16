@@ -5,6 +5,7 @@
 // Done, a swipe down closes). The shell's one list sheet is not replaced, so closing
 // brings the host back to the same scroll position in the list. While this is up the
 // list sheet is inert, so Tab and taps stay here and Escape closes only this.
+import { focusKeepScroll } from './focusKeepScroll.js';
 import { useEffect, useRef } from 'react';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import useSiblingNav from './useSiblingNav';
@@ -24,7 +25,7 @@ export default function NeuItemSheet({ title, onClose, children, foot, ids = nul
     const opener = document.activeElement;
     const under = [...document.querySelectorAll('.sheet[role="dialog"]')].filter((n) => n !== me);
     under.forEach((n) => { n.inert = true; });
-    if (me) me.focus();
+    if (me) focusKeepScroll(me);
     const onKey = (e) => {
       if (e.key === 'Escape') {
         // A text field's own Escape (the amount box) cancels that edit first.
@@ -46,7 +47,7 @@ export default function NeuItemSheet({ title, onClose, children, foot, ids = nul
     return () => {
       window.removeEventListener('keydown', onKey, true);
       under.forEach((n) => { n.inert = false; });
-      if (opener && typeof opener.focus === 'function' && document.contains(opener)) opener.focus();
+      if (opener && typeof opener.focus === 'function' && document.contains(opener)) focusKeepScroll(opener);
     };
   }, []);
 

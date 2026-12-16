@@ -646,6 +646,8 @@ export function applyStudioMatte(override) {
   set('--neu-c-dim', NEU.dim);
   set('--neu-c-hint', NEU.hint);
   set('--neu-c-accent-ink', NEU.accentInk);
+  // THE SELECTED TILE'S INK (owner 12/15/2026 19:24, "tick the accent a tad lighter"): the icon and label of the selected rail place, rail tile and plan tile. One token; a theme with none (dark) keeps accentInk, which is already the bar's own blue.
+  set('--neu-c-selected-ink', NEU.selectedInk || NEU.accentInk);
   // Focus rings and selected edges (3:1 on page and well, both themes); never the accent light.
   set('--neu-c-focus', NEU.focus);
   // GLYPH WEIGHT (canvas Glyphs board: 16 grid, 1.3 stroke): one token, read by `.gl` under [data-neu] (neu.css).
@@ -679,17 +681,16 @@ export function applyStudioMatte(override) {
   set('--neu-status-needs', NEU[ST.needs]);
   set('--neu-status-now', NEU[ST.now]);
   // The status INK (neuTokens.status.ink / inkOn): the color of a status tile's icon and copy, one per STATUS word. A state's icon wears it only if it
-  // clears 3:1 on the page plate and its copy gets a hairline where it is under inkTextMin (owner-accepted exception, neuTokens.status.$ink); the lists go on <html> and neu-dot.css reads them.
+  // clears 3:1 on the page plate and its copy only if it clears inkTextMin (owner 12/16 02:41: light amber copy is the normal tile ink, no hairline); the lists go on <html> and neu-dot.css reads them.
   { const lumOf = (h) => { const f = (i) => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(1) + 0.7152 * f(3) + 0.0722 * f(5); };
     const ratioOn = (h) => { const a = lumOf(h), b = lumOf(NEU.page); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
-    const icon = [], text = [], edge = [];
+    const icon = [], text = [];
     for (const st of Object.values(STATUS)) {
-      const hex = NEU[ST.ink[st.key]]; set(st.ink, hex); set(st.inkEdge, NEU[ST.inkEdge[st.key]]);
+      const hex = NEU[ST.ink[st.key]]; set(st.ink, hex);
       if (ST.inkOn[st.key] && ratioOn(hex) >= 3) icon.push(st.key);
-      if (ST.inkOn[st.key]) text.push(st.key);
-      if (ST.inkOn[st.key] && ratioOn(hex) < ST.inkTextMin) edge.push(st.key);
+      if (ST.inkOn[st.key] && ratioOn(hex) >= ST.inkTextMin) text.push(st.key);
     }
-    const root = document.documentElement; root.setAttribute('data-status-ink-icon', icon.join(' ')); root.setAttribute('data-status-ink-text', text.join(' ')); root.setAttribute('data-status-ink-edge', edge.join(' ')); set('--neu-status-ink-edge-w', ST.inkEdgeWidth + 'px');
+    const root = document.documentElement; root.setAttribute('data-status-ink-icon', icon.join(' ')); root.setAttribute('data-status-ink-text', text.join(' '));
   }
   set('--neu-status-done-tint', `color-mix(in srgb, ${NEU[ST.done]} ${ST.tintPct}%, transparent)`);
   set('--neu-status-needs-tint', `color-mix(in srgb, ${NEU[ST.needs]} ${ST.tintPct}%, transparent)`);
@@ -711,6 +712,7 @@ export function applyStudioMatte(override) {
   set('--neu-dot-bead', `radial-gradient(circle at ${D.hlX}% ${D.hlY}%, ${mixOf(spec, D.hlSpec)} 0, ${mixOf(spec, 0)} ${D.hlReach}%), radial-gradient(circle at 50% 50%, ${mixOf(deep, 0)} ${D.rimFrom}%, ${mixOf(deep, D.rimMix)} 100%)`);
   set('--neu-dot-min-delta', String(D.minDelta));
   // The done check rides the same dome (neu-dot.css): its size, its stroke in px (the glyph's own viewBox is 16 wide) and its ink, the plate's page tone.
+  set('--neu-dot-check-bead', `radial-gradient(circle at ${D.hlX}% ${D.hlY}%, ${mixOf(spec, D.check.hlSpec)} 0, ${mixOf(spec, 0)} ${D.hlReach}%), radial-gradient(circle at 50% 50%, ${mixOf(deep, 0)} ${D.rimFrom}%, ${mixOf(deep, D.rimMix)} 100%)`);
   set('--neu-dot-check-size', D.check.size + 'px');
   set('--neu-dot-check-stroke', (D.check.stroke * 16 / D.check.size).toFixed(3));
   set('--neu-dot-check-ink', 'var(--neu-c-page)');

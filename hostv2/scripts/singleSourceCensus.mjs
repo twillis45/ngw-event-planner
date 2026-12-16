@@ -22,6 +22,7 @@ export const HOMES = {
   hexInCss: 'hostv2/src/neuTokens.json via theme.js (var(--neu-*))',
   hexInJs: 'hostv2/src/theme.js and neuTokens.json',
   pxFontSizeCss: 'the --t-* type tokens',
+  motionLiterals: 'the --ms-* duration and --ease-* easing tokens (src/design/tokens.js via theme.js; neuTokens.json motion): a literal 220ms or cubic-bezier( in a transition or animation is a second answer to "how long"',
   dotColorDeclarations: 'hostv2/src/neu-dot.css: --neu-dot-<state> / --neu-dot-bead / --neu-dot-<state>-shadow (neuTokens.dot via theme.js). CENSUS SCOPE EXTENDED 12/15/2026 19:37 (owner: "some amber dots don\'t match across app"): a status dot is painted there and nowhere else',
 };
 
@@ -45,6 +46,17 @@ const tally = (files, fn, { comments = true } = {}) => {
     if (n > 0) out[rel(f)] = n;
   }
   return out;
+};
+// MOTION LITERALS (owner 12/15/2026, motion round 1): every duration (.2s, 140ms) and easing (cubic-bezier(, ease-out, linear, steps() written inside a
+// transition or animation declaration instead of read from var(--ms-*) / var(--ease-*). var(...) is blanked first so a token with a fallback is not a literal.
+export const motionLiteralsIn = (s) => {
+  let n = 0;
+  for (const m of s.matchAll(/(?<![\w-])(?:transition|animation)(?:-duration|-timing-function)?\s*:\s*([^;{}]*)/g)) {
+    const d = m[1].replace(/var\((?:[^()]|\([^()]*\))*\)/g, ' ');
+    n += (d.match(/(?<![\w.-])(?:\d*\.\d+|[1-9]\d*)m?s(?![\w-])/g) || []).length;
+    n += (d.match(/cubic-bezier\(|steps\(|(?<![\w-])(?:ease-in-out|ease-in|ease-out|ease|linear)(?![\w-])/g) || []).length;
+  }
+  return n;
 };
 // A status dot painted outside the recipe: a rule that fills a round or glowing thing with a status color token (needs/done/now, or the older ok/warn/accent aliases).
 const DOT_COLOR = /var\(--(neu-status-(needs|done|now)|neu-done|neu-c-led-(warn|ok)|neu-c-warn-light|neu-c-ok|warn|ok)\b/;
@@ -85,6 +97,7 @@ export function census() {
     labelMapsInHostv2: tally(HOSTV2_JS, (s) => count(s, /^\s*(?:export\s+)?const\s+[A-Z][A-Z_]*(?:LABELS?|TITLES?|WORDS)\s*=\s*\{/gm)),
     hexInCss: tally(CSS, (s) => count(s, /#[0-9a-fA-F]{3,8}\b/g), { comments: false }),
     hexInJs: tally(HOSTV2_JS.filter((f) => rel(f) !== 'hostv2/src/theme.js'), (s) => count(s, /['"`]#[0-9a-fA-F]{3,8}['"`]/g)),
+    motionLiterals: tally([...CSS, ...HOSTV2_JS.filter((f) => f.endsWith('.jsx'))], (s) => motionLiteralsIn(s), { comments: true }),
     pxFontSizeCss: tally(CSS, (s) => count(s, /font-size:\s*[0-9.]+px/g), { comments: false }),
     dotColorDeclarations: tally(CSS.filter((f) => !/neu-dot\.css$/.test(f)), dotDecls, { comments: false }),
   };

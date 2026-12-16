@@ -14,7 +14,11 @@ const NOW = new Date('2026-07-10T15:00:00');
 const withMenuPicked = (ev) => {
   const fp = playbookFoodPlan(ev);
   const foodChoices = {};
-  (fp && fp.choices ? fp.choices : []).forEach((c) => { foodChoices[c.id] = c.chosen != null ? c.chosen : (c.options && c.options[0]); });
+  // A call's follow-ups (service style, a stay's food questions) appear once it is answered, so answer to a fixed point.
+  for (let pass = 0, plan = fp; pass < 5; pass += 1) {
+    (plan && plan.choices ? plan.choices : []).forEach((c) => { foodChoices[c.id] = c.chosen != null ? c.chosen : (c.options && c.options[0]); });
+    plan = playbookFoodPlan({ ...(ev), foodChoices: { ...foodChoices } });
+  }
   return { ...ev, foodChoices };
 };
 

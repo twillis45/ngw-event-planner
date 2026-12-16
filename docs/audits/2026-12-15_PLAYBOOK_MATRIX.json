@@ -1,0 +1,6852 @@
+{
+ "generated": "2026-12-16",
+ "counts": {
+  "eventTypes": 56,
+  "playbooks": 49,
+  "typesWithoutPlaybook": 7,
+  "byModule": {
+   "guests": {
+    "specialized": 43,
+    "generic": 13
+   },
+   "food": {
+    "specialized": 49,
+    "generic": 7
+   },
+   "lodging": {
+    "absent": 24,
+    "specialized": 31,
+    "generic": 1
+   },
+   "air": {
+    "specialized": 8,
+    "absent": 45,
+    "generic": 3
+   },
+   "ground": {
+    "specialized": 27,
+    "absent": 27,
+    "generic": 2
+   },
+   "money": {
+    "specialized": 23,
+    "generic": 33
+   },
+   "seating": {
+    "specialized": 23,
+    "generic": 31,
+    "absent": 2
+   },
+   "dayof": {
+    "specialized": 49,
+    "absent": 6,
+    "generic": 1
+   },
+   "invite": {
+    "specialized": 37,
+    "generic": 19
+   },
+   "vendors": {
+    "specialized": 47,
+    "generic": 9
+   },
+   "insurance": {
+    "absent": 49,
+    "specialized": 7
+   },
+   "gifts": {
+    "specialized": 18,
+    "absent": 38
+   },
+   "calendar": {
+    "generic": 56
+   }
+  },
+  "stayTypesNotRecordable": 4,
+  "stayTypesNotFeedingFood": 7,
+  "stayFoodGapsLarge": 7,
+  "serviceStylesNamedByNoPlaybook": 2,
+  "cateringAddonsNotCaptured": 8,
+  "consistencyIssues": 8
+ },
+ "types": [
+  {
+   "type": "Wedding",
+   "family": "full_service",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/wedding.js:21",
+   "steps": 25,
+   "asks": 9,
+   "purchases": 10,
+   "vendors": 13,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 5,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/wedding.js:51"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 9,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/wedding.js:51"
+    },
+    "lodging": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "air": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/wedding.js:51"
+    },
+    "ground": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/wedding.js:51"
+    },
+    "money": {
+     "state": "specialized",
+     "door": true,
+     "steps": 6,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/wedding.js:51"
+    },
+    "seating": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/wedding.js:51"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 5,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/wedding.js:21"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/wedding.js:51"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 5,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/wedding.js:21"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "specialized",
+     "door": false,
+     "steps": 5,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/wedding.js:51"
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Elopement",
+   "family": "travel_led",
+   "travel": true,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/elopement.js:16",
+   "steps": 11,
+   "asks": 6,
+   "purchases": 8,
+   "vendors": 6,
+   "doorCount": 23,
+   "cells": {
+    "guests": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/elopement.js:42"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/elopement.js:42"
+    },
+    "air": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/elopement.js:42"
+    },
+    "ground": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/elopement.js:42"
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/elopement.js:16"
+    },
+    "invite": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/elopement.js:16"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Engagement Party",
+   "family": "host_driven",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/engagementParty.js:19",
+   "steps": 19,
+   "asks": 7,
+   "purchases": 40,
+   "vendors": 5,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 6,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/engagementParty.js:52"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 5,
+     "asks": 3,
+     "src": "src/lib/playbooks/data/engagementParty.js:52"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/engagementParty.js:52"
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/engagementParty.js:52"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/engagementParty.js:19"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/engagementParty.js:52"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 3,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/engagementParty.js:19"
+    },
+    "insurance": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/engagementParty.js:52"
+    },
+    "gifts": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/engagementParty.js:52"
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Vow Renewal",
+   "family": "full_service",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/vowRenewal.js:18",
+   "steps": 27,
+   "asks": 9,
+   "purchases": 32,
+   "vendors": 8,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 8,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/vowRenewal.js:51"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 9,
+     "asks": 4,
+     "src": "src/lib/playbooks/data/vowRenewal.js:51"
+    },
+    "lodging": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "specialized",
+     "door": true,
+     "steps": 4,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/vowRenewal.js:51"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/vowRenewal.js:18"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/vowRenewal.js:51"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 5,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/vowRenewal.js:18"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Anniversary",
+   "family": "host_driven",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/anniversary.js:14",
+   "steps": 28,
+   "asks": 8,
+   "purchases": 29,
+   "vendors": 7,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 5,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/anniversary.js:44"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 10,
+     "asks": 3,
+     "src": "src/lib/playbooks/data/anniversary.js:44"
+    },
+    "lodging": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/anniversary.js:44"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 2,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/anniversary.js:14"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/anniversary.js:44"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/anniversary.js:14"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/anniversary.js:44"
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Bridal Shower",
+   "family": "host_driven",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/bridalShower.js:18",
+   "steps": 8,
+   "asks": 7,
+   "purchases": 29,
+   "vendors": 4,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 3,
+     "src": "src/lib/playbooks/data/bridalShower.js:50"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 3,
+     "src": "src/lib/playbooks/data/bridalShower.js:50"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/bridalShower.js:50"
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/bridalShower.js:50"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/bridalShower.js:18"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/bridalShower.js:50"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/bridalShower.js:18"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "specialized",
+     "door": false,
+     "steps": 6,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/bridalShower.js:50"
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Baby Shower",
+   "family": "host_driven",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/babyShower.js:12",
+   "steps": 7,
+   "asks": 7,
+   "purchases": 23,
+   "vendors": 4,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/babyShower.js:44"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 3,
+     "src": "src/lib/playbooks/data/babyShower.js:44"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/babyShower.js:44"
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/babyShower.js:12"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/babyShower.js:44"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/babyShower.js:12"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "specialized",
+     "door": false,
+     "steps": 4,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/babyShower.js:44"
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Gender Reveal",
+   "family": "host_driven",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/genderReveal.js:22",
+   "steps": 11,
+   "asks": 7,
+   "purchases": 23,
+   "vendors": 4,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/genderReveal.js:53"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 3,
+     "asks": 3,
+     "src": "src/lib/playbooks/data/genderReveal.js:53"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/genderReveal.js:53"
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/genderReveal.js:22"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/genderReveal.js:53"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/genderReveal.js:22"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "specialized",
+     "door": false,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/genderReveal.js:53"
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Birthday",
+   "family": "host_driven",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/birthday.js:63",
+   "steps": 47,
+   "asks": 9,
+   "purchases": 25,
+   "vendors": 4,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 18,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/birthday.js:94"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 18,
+     "asks": 5,
+     "src": "src/lib/playbooks/data/birthday.js:94"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": false,
+     "steps": 7,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/birthday.js:94"
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "specialized",
+     "door": false,
+     "steps": 4,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/birthday.js:94"
+    },
+    "money": {
+     "state": "specialized",
+     "door": true,
+     "steps": 3,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/birthday.js:94"
+    },
+    "seating": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/birthday.js:94"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/birthday.js:63"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 6,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/birthday.js:94"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/birthday.js:63"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "specialized",
+     "door": false,
+     "steps": 10,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/birthday.js:94"
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Sweet 16",
+   "family": "full_service",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/sweet16.js:9",
+   "steps": 17,
+   "asks": 9,
+   "purchases": 28,
+   "vendors": 7,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/sweet16.js:40"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 7,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/sweet16.js:40"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/sweet16.js:40"
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/sweet16.js:40"
+    },
+    "money": {
+     "state": "specialized",
+     "door": true,
+     "steps": 3,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/sweet16.js:40"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/sweet16.js:9"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/sweet16.js:40"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/sweet16.js:9"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/sweet16.js:40"
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Quinceañera",
+   "family": "full_service",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/quinceanera.js:23",
+   "steps": 19,
+   "asks": 7,
+   "purchases": 31,
+   "vendors": 11,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/quinceanera.js:52"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 6,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/quinceanera.js:52"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/quinceanera.js:52"
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/quinceanera.js:52"
+    },
+    "money": {
+     "state": "specialized",
+     "door": true,
+     "steps": 4,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/quinceanera.js:52"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 5,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/quinceanera.js:23"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/quinceanera.js:52"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 6,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/quinceanera.js:23"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/quinceanera.js:52"
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Graduation",
+   "family": "host_driven",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/graduation.js:11",
+   "steps": 8,
+   "asks": 6,
+   "purchases": 24,
+   "vendors": 4,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/graduation.js:44"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 4,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/graduation.js:44"
+    },
+    "lodging": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/graduation.js:44"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/graduation.js:11"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/graduation.js:44"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/graduation.js:11"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/graduation.js:44"
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Retirement Party",
+   "family": "host_driven",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/retirementParty.js:22",
+   "steps": 35,
+   "asks": 9,
+   "purchases": 49,
+   "vendors": 7,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 9,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/retirementParty.js:60"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 10,
+     "asks": 3,
+     "src": "src/lib/playbooks/data/retirementParty.js:60"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": false,
+     "steps": 5,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/retirementParty.js:60"
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/retirementParty.js:60"
+    },
+    "seating": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/retirementParty.js:60"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/retirementParty.js:22"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/retirementParty.js:60"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 4,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/retirementParty.js:22"
+    },
+    "insurance": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/retirementParty.js:60"
+    },
+    "gifts": {
+     "state": "specialized",
+     "door": false,
+     "steps": 5,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/retirementParty.js:60"
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Reunion",
+   "family": "host_driven",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/reunion.js:24",
+   "steps": 57,
+   "asks": 9,
+   "purchases": 24,
+   "vendors": 5,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 7,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/reunion.js:56"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 12,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/reunion.js:56"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": false,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/reunion.js:56"
+    },
+    "air": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/reunion.js:56"
+    },
+    "ground": {
+     "state": "specialized",
+     "door": false,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/reunion.js:56"
+    },
+    "money": {
+     "state": "specialized",
+     "door": true,
+     "steps": 9,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/reunion.js:56"
+    },
+    "seating": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/reunion.js:56"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 3,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/reunion.js:24"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 4,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/reunion.js:56"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 4,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/reunion.js:24"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Surprise Proposal",
+   "family": "host_driven",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/surpriseProposal.js:17",
+   "steps": 14,
+   "asks": 5,
+   "purchases": 8,
+   "vendors": 7,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/surpriseProposal.js:43"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/surpriseProposal.js:43"
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "specialized",
+     "door": false,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/surpriseProposal.js:43"
+    },
+    "money": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/surpriseProposal.js:43"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/surpriseProposal.js:17"
+    },
+    "invite": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/surpriseProposal.js:17"
+    },
+    "insurance": {
+     "state": "specialized",
+     "door": false,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/surpriseProposal.js:43"
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Bachelorette Party",
+   "family": "host_driven",
+   "travel": true,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/bacheloretteParty.js:20",
+   "steps": 10,
+   "asks": 5,
+   "purchases": 29,
+   "vendors": 5,
+   "doorCount": 23,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 3,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/bacheloretteParty.js:46"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 3,
+     "src": "src/lib/playbooks/data/bacheloretteParty.js:46"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/bacheloretteParty.js:46"
+    },
+    "air": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "ground": {
+     "state": "specialized",
+     "door": true,
+     "steps": 4,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/bacheloretteParty.js:46"
+    },
+    "money": {
+     "state": "specialized",
+     "door": true,
+     "steps": 5,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/bacheloretteParty.js:46"
+    },
+    "seating": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/bacheloretteParty.js:46"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/bacheloretteParty.js:20"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/bacheloretteParty.js:46"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/bacheloretteParty.js:20"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "specialized",
+     "door": false,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/bacheloretteParty.js:46"
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Bachelor Party",
+   "family": "host_driven",
+   "travel": true,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/bachelorParty.js:18",
+   "steps": 11,
+   "asks": 4,
+   "purchases": 23,
+   "vendors": 4,
+   "doorCount": 23,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/bachelorParty.js:44"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 3,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/bachelorParty.js:44"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": true,
+     "steps": 5,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/bachelorParty.js:44"
+    },
+    "air": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "ground": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/bachelorParty.js:44"
+    },
+    "money": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/bachelorParty.js:44"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/bachelorParty.js:18"
+    },
+    "invite": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/bachelorParty.js:18"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/bachelorParty.js:44"
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Holiday Party",
+   "family": "home_hosted",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/holidayParty.js:12",
+   "steps": 29,
+   "asks": 5,
+   "purchases": 34,
+   "vendors": 6,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 4,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/holidayParty.js:48"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 11,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/holidayParty.js:48"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": false,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/holidayParty.js:48"
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "specialized",
+     "door": false,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/holidayParty.js:48"
+    },
+    "money": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/holidayParty.js:48"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/holidayParty.js:12"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/holidayParty.js:48"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/holidayParty.js:12"
+    },
+    "insurance": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/holidayParty.js:48"
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Board Meeting",
+   "family": "corporate",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/boardMeeting.js:15",
+   "steps": 11,
+   "asks": 4,
+   "purchases": 11,
+   "vendors": 4,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/boardMeeting.js:39"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/boardMeeting.js:39"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/boardMeeting.js:39"
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/boardMeeting.js:39"
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/boardMeeting.js:39"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/boardMeeting.js:15"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/boardMeeting.js:39"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/boardMeeting.js:15"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Conference",
+   "family": "corporate",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/conference.js:21",
+   "steps": 13,
+   "asks": 5,
+   "purchases": 9,
+   "vendors": 9,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/conference.js:45"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/conference.js:45"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": false,
+     "steps": 2,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/conference.js:45"
+    },
+    "air": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/conference.js:45"
+    },
+    "ground": {
+     "state": "specialized",
+     "door": false,
+     "steps": 2,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/conference.js:45"
+    },
+    "money": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/conference.js:45"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/conference.js:21"
+    },
+    "invite": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/conference.js:21"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Product Launch",
+   "family": "corporate",
+   "travel": false,
+   "hasPlaybook": false,
+   "source": null,
+   "steps": 0,
+   "asks": 0,
+   "purchases": 0,
+   "vendors": 0,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "food": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "lodging": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "invite": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "vendors": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Team Retreat",
+   "family": "corporate",
+   "travel": true,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/teamRetreat.js:17",
+   "steps": 13,
+   "asks": 5,
+   "purchases": 12,
+   "vendors": 7,
+   "doorCount": 23,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/teamRetreat.js:41"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/teamRetreat.js:41"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/teamRetreat.js:41"
+    },
+    "air": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/teamRetreat.js:41"
+    },
+    "ground": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/teamRetreat.js:41"
+    },
+    "money": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/teamRetreat.js:41"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/teamRetreat.js:17"
+    },
+    "invite": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/teamRetreat.js:17"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Town Hall",
+   "family": "corporate",
+   "travel": false,
+   "hasPlaybook": false,
+   "source": null,
+   "steps": 0,
+   "asks": 0,
+   "purchases": 0,
+   "vendors": 0,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "food": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "lodging": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "invite": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "vendors": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Training / Workshop",
+   "family": "corporate",
+   "travel": false,
+   "hasPlaybook": false,
+   "source": null,
+   "steps": 0,
+   "asks": 0,
+   "purchases": 0,
+   "vendors": 0,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "food": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "lodging": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "invite": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "vendors": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Award Ceremony",
+   "family": "corporate",
+   "travel": false,
+   "hasPlaybook": false,
+   "source": null,
+   "steps": 0,
+   "asks": 0,
+   "purchases": 0,
+   "vendors": 0,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "food": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "lodging": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "invite": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "vendors": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Client Dinner",
+   "family": "corporate",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/clientDinner.js:38",
+   "steps": 27,
+   "asks": 6,
+   "purchases": 4,
+   "vendors": 3,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 7,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/clientDinner.js:66"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 10,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/clientDinner.js:66"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": false,
+     "steps": 5,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/clientDinner.js:66"
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "specialized",
+     "door": false,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/clientDinner.js:66"
+    },
+    "money": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/clientDinner.js:66"
+    },
+    "seating": {
+     "state": "specialized",
+     "door": true,
+     "steps": 3,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/clientDinner.js:66"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/clientDinner.js:38"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/clientDinner.js:66"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 3,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/clientDinner.js:38"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "specialized",
+     "door": false,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/clientDinner.js:66"
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Fundraiser / Gala",
+   "family": "full_service",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/fundraiserGala.js:49",
+   "steps": 42,
+   "asks": 7,
+   "purchases": 23,
+   "vendors": 10,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 4,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/fundraiserGala.js:79"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 5,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/fundraiserGala.js:79"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": false,
+     "steps": 5,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/fundraiserGala.js:79"
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "specialized",
+     "door": true,
+     "steps": 5,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/fundraiserGala.js:79"
+    },
+    "seating": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/fundraiserGala.js:79"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 3,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/fundraiserGala.js:49"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/fundraiserGala.js:79"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 6,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/fundraiserGala.js:49"
+    },
+    "insurance": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/fundraiserGala.js:79"
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "PTA / Booster Fundraiser",
+   "family": "host_driven",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/ptaBoosterFundraiser.js:57",
+   "steps": 37,
+   "asks": 5,
+   "purchases": 19,
+   "vendors": 5,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 5,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/ptaBoosterFundraiser.js:87"
+    },
+    "lodging": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/ptaBoosterFundraiser.js:87"
+    },
+    "money": {
+     "state": "specialized",
+     "door": true,
+     "steps": 8,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/ptaBoosterFundraiser.js:87"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/ptaBoosterFundraiser.js:57"
+    },
+    "invite": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/ptaBoosterFundraiser.js:57"
+    },
+    "insurance": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/ptaBoosterFundraiser.js:87"
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Networking Event",
+   "family": "corporate",
+   "travel": false,
+   "hasPlaybook": false,
+   "source": null,
+   "steps": 0,
+   "asks": 0,
+   "purchases": 0,
+   "vendors": 0,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "food": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "lodging": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "invite": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "vendors": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Wellness Retreat",
+   "family": "travel_led",
+   "travel": true,
+   "hasPlaybook": false,
+   "source": null,
+   "steps": 0,
+   "asks": 0,
+   "purchases": 0,
+   "vendors": 0,
+   "doorCount": 23,
+   "cells": {
+    "guests": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "food": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "lodging": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "air": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "ground": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "invite": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "vendors": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Group Trip",
+   "family": "travel_led",
+   "travel": true,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/groupTrip.js:68",
+   "steps": 16,
+   "asks": 4,
+   "purchases": 0,
+   "vendors": 0,
+   "doorCount": 22,
+   "cells": {
+    "guests": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/groupTrip.js:103"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/groupTrip.js:103"
+    },
+    "air": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/groupTrip.js:103"
+    },
+    "ground": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/groupTrip.js:103"
+    },
+    "money": {
+     "state": "specialized",
+     "door": true,
+     "steps": 5,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/groupTrip.js:103"
+    },
+    "seating": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/groupTrip.js:68"
+    },
+    "invite": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "vendors": {
+     "state": "generic",
+     "door": true,
+     "steps": 7,
+     "asks": 1,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/groupTrip.js:103"
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Couples Trip",
+   "family": "travel_led",
+   "travel": true,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/couplesTrip.js:99",
+   "steps": 37,
+   "asks": 9,
+   "purchases": 0,
+   "vendors": 0,
+   "doorCount": 21,
+   "cells": {
+    "guests": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 3,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/couplesTrip.js:145"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": true,
+     "steps": 5,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/couplesTrip.js:145"
+    },
+    "air": {
+     "state": "specialized",
+     "door": true,
+     "steps": 13,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/couplesTrip.js:145"
+    },
+    "ground": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "money": {
+     "state": "specialized",
+     "door": true,
+     "steps": 7,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/couplesTrip.js:145"
+    },
+    "seating": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/couplesTrip.js:99"
+    },
+    "invite": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "vendors": {
+     "state": "generic",
+     "door": true,
+     "steps": 16,
+     "asks": 1,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "insurance": {
+     "state": "specialized",
+     "door": false,
+     "steps": 4,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/couplesTrip.js:145"
+    },
+    "gifts": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/couplesTrip.js:145"
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Other",
+   "family": "host_driven",
+   "travel": false,
+   "hasPlaybook": false,
+   "source": null,
+   "steps": 0,
+   "asks": 0,
+   "purchases": 0,
+   "vendors": 0,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "food": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "lodging": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "invite": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "vendors": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Dinner Party",
+   "family": "home_hosted",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/dinnerParty.js:13",
+   "steps": 15,
+   "asks": 7,
+   "purchases": 31,
+   "vendors": 4,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 3,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/dinnerParty.js:44"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 3,
+     "asks": 5,
+     "src": "src/lib/playbooks/data/dinnerParty.js:44"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/dinnerParty.js:44"
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/dinnerParty.js:44"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/dinnerParty.js:13"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/dinnerParty.js:44"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/dinnerParty.js:13"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Brunch",
+   "family": "home_hosted",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/brunch.js:70",
+   "steps": 13,
+   "asks": 6,
+   "purchases": 25,
+   "vendors": 1,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 3,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/brunch.js:116"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 3,
+     "src": "src/lib/playbooks/data/brunch.js:116"
+    },
+    "lodging": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/brunch.js:116"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/brunch.js:70"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/brunch.js:116"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/brunch.js:70"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Watch Party",
+   "family": "home_hosted",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/watchParty.js:283",
+   "steps": 21,
+   "asks": 8,
+   "purchases": 39,
+   "vendors": 3,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 5,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/watchParty.js:370"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 5,
+     "asks": 3,
+     "src": "src/lib/playbooks/data/watchParty.js:370"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/watchParty.js:370"
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/watchParty.js:370"
+    },
+    "seating": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/watchParty.js:370"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/watchParty.js:283"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 3,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/watchParty.js:370"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/watchParty.js:283"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Game Night",
+   "family": "home_hosted",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/gameNight.js:13",
+   "steps": 13,
+   "asks": 3,
+   "purchases": 32,
+   "vendors": 2,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/gameNight.js:40"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 6,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/gameNight.js:40"
+    },
+    "lodging": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/gameNight.js:40"
+    },
+    "seating": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/gameNight.js:40"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/gameNight.js:13"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/gameNight.js:40"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/gameNight.js:13"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Housewarming",
+   "family": "home_hosted",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/housewarming.js:16",
+   "steps": 14,
+   "asks": 5,
+   "purchases": 38,
+   "vendors": 4,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/housewarming.js:50"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 5,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/housewarming.js:50"
+    },
+    "lodging": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/housewarming.js:50"
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/housewarming.js:16"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/housewarming.js:50"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/housewarming.js:16"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "specialized",
+     "door": false,
+     "steps": 4,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/housewarming.js:50"
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Get-Together",
+   "family": "home_hosted",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/backyardBbq.js:12",
+   "steps": 9,
+   "asks": 5,
+   "purchases": 36,
+   "vendors": 3,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/backyardBbq.js:43"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 5,
+     "asks": 3,
+     "src": "src/lib/playbooks/data/backyardBbq.js:43"
+    },
+    "lodging": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/backyardBbq.js:43"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/backyardBbq.js:12"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/backyardBbq.js:43"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/backyardBbq.js:12"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "The Cookout",
+   "family": "home_hosted",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/theCookout.js:20",
+   "steps": 14,
+   "asks": 6,
+   "purchases": 56,
+   "vendors": 5,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/theCookout.js:57"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 8,
+     "asks": 4,
+     "src": "src/lib/playbooks/data/theCookout.js:57"
+    },
+    "lodging": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "air": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/theCookout.js:57"
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/theCookout.js:57"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/theCookout.js:20"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/theCookout.js:57"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/theCookout.js:20"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Fish Fry",
+   "family": "home_hosted",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/fishFry.js:14",
+   "steps": 9,
+   "asks": 5,
+   "purchases": 36,
+   "vendors": 3,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/fishFry.js:42"
+    },
+    "lodging": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/fishFry.js:42"
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/fishFry.js:14"
+    },
+    "invite": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/fishFry.js:14"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Card Party",
+   "family": "home_hosted",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/cardParty.js:19",
+   "steps": 14,
+   "asks": 3,
+   "purchases": 33,
+   "vendors": 3,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/cardParty.js:51"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 5,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/cardParty.js:51"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/cardParty.js:51"
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "specialized",
+     "door": true,
+     "steps": 3,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/cardParty.js:51"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/cardParty.js:19"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/cardParty.js:51"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/cardParty.js:19"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Sunday Dinner",
+   "family": "home_hosted",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/sundayDinner.js:11",
+   "steps": 12,
+   "asks": 6,
+   "purchases": 22,
+   "vendors": 3,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/sundayDinner.js:42"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 3,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/sundayDinner.js:42"
+    },
+    "lodging": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/sundayDinner.js:11"
+    },
+    "invite": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/sundayDinner.js:11"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Day Party",
+   "family": "home_hosted",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/dayParty.js:21",
+   "steps": 11,
+   "asks": 5,
+   "purchases": 24,
+   "vendors": 6,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 3,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/dayParty.js:50"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 4,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/dayParty.js:50"
+    },
+    "lodging": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/dayParty.js:50"
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/dayParty.js:50"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/dayParty.js:21"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 3,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/dayParty.js:50"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/dayParty.js:21"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Crab Feast",
+   "family": "home_hosted",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/crabFeast.js:23",
+   "steps": 14,
+   "asks": 8,
+   "purchases": 27,
+   "vendors": 4,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/crabFeast.js:83"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 3,
+     "src": "src/lib/playbooks/data/crabFeast.js:83"
+    },
+    "lodging": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/crabFeast.js:23"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/crabFeast.js:83"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/crabFeast.js:23"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Crawfish Boil",
+   "family": "home_hosted",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/crawfishBoil.js:16",
+   "steps": 9,
+   "asks": 6,
+   "purchases": 25,
+   "vendors": 4,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/crawfishBoil.js:44"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/crawfishBoil.js:44"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/crawfishBoil.js:44"
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/crawfishBoil.js:44"
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/crawfishBoil.js:16"
+    },
+    "invite": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/crawfishBoil.js:16"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Low Country Boil",
+   "family": "home_hosted",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/lowCountryBoil.js:16",
+   "steps": 9,
+   "asks": 5,
+   "purchases": 33,
+   "vendors": 3,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/lowCountryBoil.js:43"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/lowCountryBoil.js:43"
+    },
+    "lodging": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/lowCountryBoil.js:43"
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/lowCountryBoil.js:16"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/lowCountryBoil.js:43"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/lowCountryBoil.js:16"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Pupusa Gathering",
+   "family": "home_hosted",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/pupusaGathering.js:19",
+   "steps": 7,
+   "asks": 4,
+   "purchases": 18,
+   "vendors": 3,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/pupusaGathering.js:46"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/pupusaGathering.js:46"
+    },
+    "lodging": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/pupusaGathering.js:19"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/pupusaGathering.js:46"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/pupusaGathering.js:19"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Ethiopian Coffee Ceremony",
+   "family": "home_hosted",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/ethiopianCoffeeCeremony.js:17",
+   "steps": 9,
+   "asks": 4,
+   "purchases": 24,
+   "vendors": 3,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/ethiopianCoffeeCeremony.js:47"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/ethiopianCoffeeCeremony.js:47"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/ethiopianCoffeeCeremony.js:47"
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/ethiopianCoffeeCeremony.js:17"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/ethiopianCoffeeCeremony.js:47"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/ethiopianCoffeeCeremony.js:17"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Repast",
+   "family": "home_hosted",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/repast.js:18",
+   "steps": 16,
+   "asks": 4,
+   "purchases": 33,
+   "vendors": 3,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 3,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/repast.js:45"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 9,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/repast.js:45"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/repast.js:45"
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/repast.js:45"
+    },
+    "money": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/repast.js:45"
+    },
+    "seating": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/repast.js:45"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/repast.js:18"
+    },
+    "invite": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/repast.js:18"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Juneteenth Cookout",
+   "family": "home_hosted",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/juneteenthCookout.js:17",
+   "steps": 16,
+   "asks": 6,
+   "purchases": 38,
+   "vendors": 5,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/juneteenthCookout.js:51"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 12,
+     "asks": 3,
+     "src": "src/lib/playbooks/data/juneteenthCookout.js:51"
+    },
+    "lodging": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/juneteenthCookout.js:51"
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/juneteenthCookout.js:51"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/juneteenthCookout.js:17"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/juneteenthCookout.js:51"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/juneteenthCookout.js:17"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Kwanzaa Gathering",
+   "family": "home_hosted",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/kwanzaaGathering.js:21",
+   "steps": 14,
+   "asks": 5,
+   "purchases": 31,
+   "vendors": 5,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/kwanzaaGathering.js:49"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 3,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/kwanzaaGathering.js:49"
+    },
+    "lodging": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/kwanzaaGathering.js:21"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/kwanzaaGathering.js:49"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/kwanzaaGathering.js:21"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "specialized",
+     "door": false,
+     "steps": 2,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/kwanzaaGathering.js:49"
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Thanksgiving Hosting",
+   "family": "home_hosted",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/thanksgivingHosting.js:49",
+   "steps": 31,
+   "asks": 8,
+   "purchases": 40,
+   "vendors": 3,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 6,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/thanksgivingHosting.js:80"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 12,
+     "asks": 6,
+     "src": "src/lib/playbooks/data/thanksgivingHosting.js:80"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": false,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/thanksgivingHosting.js:80"
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/thanksgivingHosting.js:80"
+    },
+    "money": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/thanksgivingHosting.js:80"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/thanksgivingHosting.js:49"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/thanksgivingHosting.js:80"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/thanksgivingHosting.js:49"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Friendsgiving",
+   "family": "home_hosted",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/friendsgiving.js:69",
+   "steps": 36,
+   "asks": 8,
+   "purchases": 38,
+   "vendors": 2,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 6,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/friendsgiving.js:100"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 19,
+     "asks": 3,
+     "src": "src/lib/playbooks/data/friendsgiving.js:100"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/friendsgiving.js:100"
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "specialized",
+     "door": false,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/friendsgiving.js:100"
+    },
+    "money": {
+     "state": "specialized",
+     "door": true,
+     "steps": 3,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/friendsgiving.js:100"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/friendsgiving.js:69"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/friendsgiving.js:100"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/friendsgiving.js:69"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "Halloween Party",
+   "family": "home_hosted",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": "src/lib/playbooks/data/halloweenParty.js:34",
+   "steps": 29,
+   "asks": 4,
+   "purchases": 26,
+   "vendors": 3,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 5,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/halloweenParty.js:64"
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 3,
+     "asks": 2,
+     "src": "src/lib/playbooks/data/halloweenParty.js:64"
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": false,
+     "steps": 3,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/halloweenParty.js:64"
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "specialized",
+     "door": false,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/halloweenParty.js:64"
+    },
+    "money": {
+     "state": "specialized",
+     "door": true,
+     "steps": 8,
+     "asks": 1,
+     "src": "src/lib/playbooks/data/halloweenParty.js:64"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/halloweenParty.js:34"
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/halloweenParty.js:64"
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/playbooks/data/halloweenParty.js:34"
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  },
+  {
+   "type": "New Year's Eve Party",
+   "family": "home_hosted",
+   "travel": false,
+   "hasPlaybook": true,
+   "source": null,
+   "steps": 23,
+   "asks": 4,
+   "purchases": 12,
+   "vendors": 3,
+   "doorCount": 19,
+   "cells": {
+    "guests": {
+     "state": "specialized",
+     "door": true,
+     "steps": 6,
+     "asks": 0,
+     "src": null
+    },
+    "food": {
+     "state": "specialized",
+     "door": true,
+     "steps": 1,
+     "asks": 0,
+     "src": null
+    },
+    "lodging": {
+     "state": "specialized",
+     "door": false,
+     "steps": 3,
+     "asks": 0,
+     "src": null
+    },
+    "air": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "ground": {
+     "state": "specialized",
+     "door": false,
+     "steps": 4,
+     "asks": 0,
+     "src": null
+    },
+    "money": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "seating": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    },
+    "dayof": {
+     "state": "specialized",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "invite": {
+     "state": "specialized",
+     "door": true,
+     "steps": 2,
+     "asks": 0,
+     "src": null
+    },
+    "vendors": {
+     "state": "specialized",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "insurance": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "gifts": {
+     "state": "absent",
+     "door": false,
+     "steps": 0,
+     "asks": 0,
+     "src": null
+    },
+    "calendar": {
+     "state": "generic",
+     "door": true,
+     "steps": 0,
+     "asks": 0,
+     "src": "src/lib/sectionDirectory.js (shared door)"
+    }
+   }
+  }
+ ],
+ "foodStay": {
+  "baseline": {
+   "kitchen": null,
+   "plans": [
+    "own",
+    "dinners",
+    "house"
+   ]
+  },
+  "rows": [
+   {
+    "id": "allInclusive",
+    "label": "All-inclusive resort",
+    "recordedBy": [
+     "Couples Trip trip_kind"
+    ],
+    "recordable": true,
+    "kitchen": null,
+    "kitchenChangesFood": false,
+    "feedsFood": false,
+    "mealPlansOffered": [
+     "own",
+     "dinners",
+     "house"
+    ],
+    "mealPlansAdaptToStay": false,
+    "injectedAsks": [
+     "dest_lodging",
+     "dest_travelmix",
+     "dest_transport",
+     "dest_childcare",
+     "dest_health"
+    ],
+    "gap": "large",
+    "evidence": "Couples Trip trip_kind is recorded but no food reader takes it"
+   },
+   {
+    "id": "hotel",
+    "label": "Hotel (room only, breakfast, or restaurants nearby)",
+    "recordedBy": [
+     "dest_lodging"
+    ],
+    "recordable": true,
+    "kitchen": false,
+    "kitchenChangesFood": true,
+    "feedsFood": true,
+    "mealPlansOffered": [
+     "own",
+     "dinners",
+     "house"
+    ],
+    "mealPlansAdaptToStay": false,
+    "injectedAsks": [
+     "dest_lodging",
+     "dest_travelmix",
+     "dest_transport",
+     "dest_childcare",
+     "dest_health"
+    ],
+    "gap": "small",
+    "evidence": "dest_lodging sets the kitchen only"
+   },
+   {
+    "id": "rental",
+    "label": "Airbnb / vacation rental / house",
+    "recordedBy": [
+     "dest_lodging"
+    ],
+    "recordable": true,
+    "kitchen": true,
+    "kitchenChangesFood": true,
+    "feedsFood": true,
+    "mealPlansOffered": [
+     "own",
+     "dinners",
+     "house"
+    ],
+    "mealPlansAdaptToStay": false,
+    "injectedAsks": [
+     "dest_lodging",
+     "dest_travelmix",
+     "dest_transport",
+     "dest_childcare",
+     "dest_health"
+    ],
+    "gap": "small",
+    "evidence": "dest_lodging sets the kitchen only"
+   },
+   {
+    "id": "cabin",
+    "label": "Cabin or campground",
+    "recordedBy": [],
+    "recordable": false,
+    "kitchen": null,
+    "kitchenChangesFood": false,
+    "feedsFood": false,
+    "mealPlansOffered": [
+     "own",
+     "dinners",
+     "house"
+    ],
+    "mealPlansAdaptToStay": false,
+    "injectedAsks": [
+     "dest_lodging",
+     "dest_travelmix",
+     "dest_transport",
+     "dest_childcare",
+     "dest_health"
+    ],
+    "gap": "large",
+    "evidence": "no answer in the app names this stay; the host cannot say it"
+   },
+   {
+    "id": "cruise",
+    "label": "Cruise",
+    "recordedBy": [
+     "Couples Trip trip_kind"
+    ],
+    "recordable": true,
+    "kitchen": null,
+    "kitchenChangesFood": false,
+    "feedsFood": false,
+    "mealPlansOffered": [
+     "own",
+     "dinners",
+     "house"
+    ],
+    "mealPlansAdaptToStay": false,
+    "injectedAsks": [
+     "dest_lodging",
+     "dest_travelmix",
+     "dest_transport",
+     "dest_childcare",
+     "dest_health"
+    ],
+    "gap": "large",
+    "evidence": "Couples Trip trip_kind is recorded but no food reader takes it"
+   },
+   {
+    "id": "hostel",
+    "label": "Hostel",
+    "recordedBy": [],
+    "recordable": false,
+    "kitchen": null,
+    "kitchenChangesFood": false,
+    "feedsFood": false,
+    "mealPlansOffered": [
+     "own",
+     "dinners",
+     "house"
+    ],
+    "mealPlansAdaptToStay": false,
+    "injectedAsks": [
+     "dest_lodging",
+     "dest_travelmix",
+     "dest_transport",
+     "dest_childcare",
+     "dest_health"
+    ],
+    "gap": "large",
+    "evidence": "no answer in the app names this stay; the host cannot say it"
+   },
+   {
+    "id": "family",
+    "label": "Staying with family or friends",
+    "recordedBy": [],
+    "recordable": false,
+    "kitchen": null,
+    "kitchenChangesFood": false,
+    "feedsFood": false,
+    "mealPlansOffered": [
+     "own",
+     "dinners",
+     "house"
+    ],
+    "mealPlansAdaptToStay": false,
+    "injectedAsks": [
+     "dest_lodging",
+     "dest_travelmix",
+     "dest_transport",
+     "dest_childcare",
+     "dest_health"
+    ],
+    "gap": "large",
+    "evidence": "no answer in the app names this stay; the host cannot say it"
+   },
+   {
+    "id": "dayTrip",
+    "label": "Day trip (no stay)",
+    "recordedBy": [],
+    "recordable": false,
+    "kitchen": null,
+    "kitchenChangesFood": false,
+    "feedsFood": false,
+    "mealPlansOffered": [
+     "own",
+     "dinners",
+     "house"
+    ],
+    "mealPlansAdaptToStay": false,
+    "injectedAsks": [
+     "dest_lodging",
+     "dest_travelmix",
+     "dest_transport",
+     "dest_childcare",
+     "dest_health"
+    ],
+    "gap": "large",
+    "evidence": "no answer in the app names this stay; the host cannot say it"
+   },
+   {
+    "id": "mix",
+    "label": "A mix of stays",
+    "recordedBy": [
+     "dest_lodging"
+    ],
+    "recordable": true,
+    "kitchen": null,
+    "kitchenChangesFood": false,
+    "feedsFood": false,
+    "mealPlansOffered": [
+     "own",
+     "dinners",
+     "house"
+    ],
+    "mealPlansAdaptToStay": false,
+    "injectedAsks": [
+     "dest_lodging",
+     "dest_travelmix",
+     "dest_transport",
+     "dest_childcare",
+     "dest_health"
+    ],
+    "gap": "large",
+    "evidence": "dest_lodging is recorded but no food reader takes it"
+   }
+  ]
+ },
+ "catering": {
+  "rows": [
+   {
+    "type": "Dinner Party",
+    "foodDecision": "help",
+    "optionCount": 9,
+    "catererOptions": 1,
+    "hasCateringVendor": true,
+    "styles": [
+     "dropOff",
+     "buffet",
+     "plated",
+     "family",
+     "bar"
+    ],
+    "hasCatering": true
+   },
+   {
+    "type": "Birthday",
+    "foodDecision": "food_style",
+    "optionCount": 4,
+    "catererOptions": 2,
+    "hasCateringVendor": true,
+    "styles": [
+     "dropOff",
+     "potluck"
+    ],
+    "hasCatering": true
+   },
+   {
+    "type": "Baby Shower",
+    "foodDecision": "food_style",
+    "optionCount": 4,
+    "catererOptions": 1,
+    "hasCateringVendor": true,
+    "styles": [
+     "dropOff",
+     "potluck"
+    ],
+    "hasCatering": true
+   },
+   {
+    "type": "Get-Together",
+    "foodDecision": "food_style",
+    "optionCount": 3,
+    "catererOptions": 1,
+    "hasCateringVendor": true,
+    "styles": [
+     "bbq",
+     "potluck"
+    ],
+    "hasCatering": true
+   },
+   {
+    "type": "Graduation",
+    "foodDecision": "food_style",
+    "optionCount": 7,
+    "catererOptions": 2,
+    "hasCateringVendor": true,
+    "styles": [
+     "dropOff",
+     "bbq",
+     "potluck"
+    ],
+    "hasCatering": true
+   },
+   {
+    "type": "Watch Party",
+    "foodDecision": null,
+    "optionCount": 0,
+    "catererOptions": 0,
+    "hasCateringVendor": true,
+    "styles": [],
+    "hasCatering": true
+   },
+   {
+    "type": "Game Night",
+    "foodDecision": null,
+    "optionCount": 0,
+    "catererOptions": 0,
+    "hasCateringVendor": true,
+    "styles": [],
+    "hasCatering": true
+   },
+   {
+    "type": "Housewarming",
+    "foodDecision": "food_style",
+    "optionCount": 4,
+    "catererOptions": 1,
+    "hasCateringVendor": true,
+    "styles": [
+     "dropOff",
+     "passed"
+    ],
+    "hasCatering": true
+   },
+   {
+    "type": "Bridal Shower",
+    "foodDecision": "food_style",
+    "optionCount": 4,
+    "catererOptions": 2,
+    "hasCateringVendor": true,
+    "styles": [
+     "potluck"
+    ],
+    "hasCatering": true
+   },
+   {
+    "type": "Gender Reveal",
+    "foodDecision": "food_style",
+    "optionCount": 4,
+    "catererOptions": 2,
+    "hasCateringVendor": true,
+    "styles": [
+     "dropOff",
+     "potluck"
+    ],
+    "hasCatering": true
+   },
+   {
+    "type": "Engagement Party",
+    "foodDecision": "food_style",
+    "optionCount": 8,
+    "catererOptions": 2,
+    "hasCateringVendor": true,
+    "styles": [
+     "stations",
+     "passed",
+     "potluck",
+     "dessert"
+    ],
+    "hasCatering": true
+   },
+   {
+    "type": "Anniversary",
+    "foodDecision": "help",
+    "optionCount": 9,
+    "catererOptions": 2,
+    "hasCateringVendor": true,
+    "styles": [
+     "dropOff",
+     "plated",
+     "bar"
+    ],
+    "hasCatering": true
+   },
+   {
+    "type": "Holiday Party",
+    "foodDecision": "food_format",
+    "optionCount": 4,
+    "catererOptions": 2,
+    "hasCateringVendor": true,
+    "styles": [
+     "dropOff",
+     "buffet",
+     "stations",
+     "passed",
+     "fullService"
+    ],
+    "hasCatering": true
+   },
+   {
+    "type": "Sweet 16",
+    "foodDecision": "food_style",
+    "optionCount": 4,
+    "catererOptions": 3,
+    "hasCateringVendor": true,
+    "styles": [
+     "dropOff",
+     "truck"
+    ],
+    "hasCatering": true
+   },
+   {
+    "type": "Retirement Party",
+    "foodDecision": "food_style",
+    "optionCount": 9,
+    "catererOptions": 3,
+    "hasCateringVendor": true,
+    "styles": [
+     "dropOff",
+     "buffet",
+     "plated",
+     "stations",
+     "passed",
+     "potluck",
+     "dessert"
+    ],
+    "hasCatering": true
+   },
+   {
+    "type": "Reunion",
+    "foodDecision": "food-model",
+    "optionCount": 3,
+    "catererOptions": 1,
+    "hasCateringVendor": true,
+    "styles": [
+     "truck",
+     "bbq",
+     "potluck"
+    ],
+    "hasCatering": true
+   },
+   {
+    "type": "Bachelorette Party",
+    "foodDecision": null,
+    "optionCount": 3,
+    "catererOptions": 0,
+    "hasCateringVendor": true,
+    "styles": [],
+    "hasCatering": true
+   },
+   {
+    "type": "Bachelor Party",
+    "foodDecision": null,
+    "optionCount": 0,
+    "catererOptions": 0,
+    "hasCateringVendor": false,
+    "styles": [],
+    "hasCatering": false
+   },
+   {
+    "type": "Vow Renewal",
+    "foodDecision": "food_style",
+    "optionCount": 8,
+    "catererOptions": 2,
+    "hasCateringVendor": true,
+    "styles": [
+     "buffet",
+     "plated",
+     "family",
+     "stations",
+     "passed",
+     "potluck",
+     "dessert"
+    ],
+    "hasCatering": true
+   },
+   {
+    "type": "The Cookout",
+    "foodDecision": "grill_master",
+    "optionCount": 3,
+    "catererOptions": 1,
+    "hasCateringVendor": true,
+    "styles": [
+     "bbq"
+    ],
+    "hasCatering": true
+   },
+   {
+    "type": "Fish Fry",
+    "foodDecision": null,
+    "optionCount": 0,
+    "catererOptions": 0,
+    "hasCateringVendor": true,
+    "styles": [],
+    "hasCatering": true
+   },
+   {
+    "type": "Card Party",
+    "foodDecision": null,
+    "optionCount": 4,
+    "catererOptions": 0,
+    "hasCateringVendor": true,
+    "styles": [],
+    "hasCatering": true
+   },
+   {
+    "type": "Sunday Dinner",
+    "foodDecision": null,
+    "optionCount": 0,
+    "catererOptions": 0,
+    "hasCateringVendor": true,
+    "styles": [],
+    "hasCatering": true
+   },
+   {
+    "type": "Day Party",
+    "foodDecision": "food",
+    "optionCount": 4,
+    "catererOptions": 1,
+    "hasCateringVendor": true,
+    "styles": [
+     "dropOff",
+     "passed",
+     "truck"
+    ],
+    "hasCatering": true
+   },
+   {
+    "type": "Juneteenth Cookout",
+    "foodDecision": "sourcing",
+    "optionCount": 4,
+    "catererOptions": 1,
+    "hasCateringVendor": true,
+    "styles": [
+     "potluck",
+     "dessert"
+    ],
+    "hasCatering": true
+   },
+   {
+    "type": "Crab Feast",
+    "foodDecision": null,
+    "optionCount": 0,
+    "catererOptions": 0,
+    "hasCateringVendor": true,
+    "styles": [],
+    "hasCatering": true
+   },
+   {
+    "type": "Crawfish Boil",
+    "foodDecision": null,
+    "optionCount": 0,
+    "catererOptions": 0,
+    "hasCateringVendor": true,
+    "styles": [],
+    "hasCatering": true
+   },
+   {
+    "type": "Low Country Boil",
+    "foodDecision": "cook",
+    "optionCount": 3,
+    "catererOptions": 1,
+    "hasCateringVendor": true,
+    "styles": [],
+    "hasCatering": true
+   },
+   {
+    "type": "Pupusa Gathering",
+    "foodDecision": null,
+    "optionCount": 0,
+    "catererOptions": 0,
+    "hasCateringVendor": true,
+    "styles": [],
+    "hasCatering": true
+   },
+   {
+    "type": "Ethiopian Coffee Ceremony",
+    "foodDecision": null,
+    "optionCount": 0,
+    "catererOptions": 0,
+    "hasCateringVendor": true,
+    "styles": [],
+    "hasCatering": true
+   },
+   {
+    "type": "Wedding",
+    "foodDecision": "catering_style",
+    "optionCount": 4,
+    "catererOptions": 0,
+    "hasCateringVendor": true,
+    "styles": [
+     "buffet",
+     "plated",
+     "family",
+     "stations",
+     "passed"
+    ],
+    "hasCatering": true
+   },
+   {
+    "type": "Elopement",
+    "foodDecision": null,
+    "optionCount": 0,
+    "catererOptions": 0,
+    "hasCateringVendor": false,
+    "styles": [],
+    "hasCatering": false
+   },
+   {
+    "type": "Quinceañera",
+    "foodDecision": null,
+    "optionCount": 0,
+    "catererOptions": 0,
+    "hasCateringVendor": true,
+    "styles": [],
+    "hasCatering": true
+   },
+   {
+    "type": "Surprise Proposal",
+    "foodDecision": null,
+    "optionCount": 0,
+    "catererOptions": 0,
+    "hasCateringVendor": false,
+    "styles": [],
+    "hasCatering": false
+   },
+   {
+    "type": "Repast",
+    "foodDecision": "food_source",
+    "optionCount": 4,
+    "catererOptions": 2,
+    "hasCateringVendor": true,
+    "styles": [
+     "potluck"
+    ],
+    "hasCatering": true
+   },
+   {
+    "type": "Kwanzaa Gathering",
+    "foodDecision": "food",
+    "optionCount": 4,
+    "catererOptions": 1,
+    "hasCateringVendor": true,
+    "styles": [
+     "potluck",
+     "dessert"
+    ],
+    "hasCatering": true
+   },
+   {
+    "type": "Board Meeting",
+    "foodDecision": null,
+    "optionCount": 6,
+    "catererOptions": 0,
+    "hasCateringVendor": true,
+    "styles": [],
+    "hasCatering": true
+   },
+   {
+    "type": "Conference",
+    "foodDecision": null,
+    "optionCount": 3,
+    "catererOptions": 0,
+    "hasCateringVendor": true,
+    "styles": [],
+    "hasCatering": true
+   },
+   {
+    "type": "Team Retreat",
+    "foodDecision": null,
+    "optionCount": 0,
+    "catererOptions": 0,
+    "hasCateringVendor": true,
+    "styles": [],
+    "hasCatering": true
+   },
+   {
+    "type": "Client Dinner",
+    "foodDecision": null,
+    "optionCount": 0,
+    "catererOptions": 0,
+    "hasCateringVendor": false,
+    "styles": [],
+    "hasCatering": false
+   },
+   {
+    "type": "Fundraiser / Gala",
+    "foodDecision": null,
+    "optionCount": 0,
+    "catererOptions": 0,
+    "hasCateringVendor": true,
+    "styles": [],
+    "hasCatering": true
+   },
+   {
+    "type": "Thanksgiving Hosting",
+    "foodDecision": "hosting_model",
+    "optionCount": 6,
+    "catererOptions": 1,
+    "hasCateringVendor": false,
+    "styles": [
+     "buffet",
+     "plated",
+     "potluck",
+     "dessert"
+    ],
+    "hasCatering": true
+   },
+   {
+    "type": "Friendsgiving",
+    "foodDecision": "hosting_model",
+    "optionCount": 7,
+    "catererOptions": 2,
+    "hasCateringVendor": true,
+    "styles": [
+     "buffet",
+     "plated",
+     "potluck",
+     "dessert"
+    ],
+    "hasCatering": true
+   },
+   {
+    "type": "Brunch",
+    "foodDecision": null,
+    "optionCount": 3,
+    "catererOptions": 0,
+    "hasCateringVendor": true,
+    "styles": [
+     "buffet",
+     "plated",
+     "family"
+    ],
+    "hasCatering": true
+   },
+   {
+    "type": "Halloween Party",
+    "foodDecision": null,
+    "optionCount": 0,
+    "catererOptions": 0,
+    "hasCateringVendor": false,
+    "styles": [],
+    "hasCatering": false
+   },
+   {
+    "type": "New Year's Eve Party",
+    "foodDecision": null,
+    "optionCount": 0,
+    "catererOptions": 0,
+    "hasCateringVendor": true,
+    "styles": [],
+    "hasCatering": true
+   },
+   {
+    "type": "PTA / Booster Fundraiser",
+    "foodDecision": null,
+    "optionCount": 4,
+    "catererOptions": 0,
+    "hasCateringVendor": true,
+    "styles": [],
+    "hasCatering": true
+   },
+   {
+    "type": "Group Trip",
+    "foodDecision": null,
+    "optionCount": 0,
+    "catererOptions": 0,
+    "hasCateringVendor": false,
+    "styles": [],
+    "hasCatering": false
+   },
+   {
+    "type": "Couples Trip",
+    "foodDecision": null,
+    "optionCount": 0,
+    "catererOptions": 0,
+    "hasCateringVendor": false,
+    "styles": [],
+    "hasCatering": false
+   }
+  ],
+  "addons": [
+   {
+    "id": "guarantee",
+    "label": "Guarantee date",
+    "captured": false
+   },
+   {
+    "id": "deposit",
+    "label": "Deposit and minimum",
+    "captured": false
+   },
+   {
+    "id": "dietary",
+    "label": "Dietary matrix",
+    "captured": true
+   },
+   {
+    "id": "allergen",
+    "label": "Allergen labeling",
+    "captured": false
+   },
+   {
+    "id": "rentals",
+    "label": "Rentals",
+    "captured": false
+   },
+   {
+    "id": "setup",
+    "label": "Setup and teardown",
+    "captured": true
+   },
+   {
+    "id": "staff",
+    "label": "Servers and staff",
+    "captured": true
+   },
+   {
+    "id": "equipment",
+    "label": "Chafing and equipment",
+    "captured": false
+   },
+   {
+    "id": "serviceware",
+    "label": "Serviceware",
+    "captured": false
+   },
+   {
+    "id": "tasting",
+    "label": "Tasting",
+    "captured": false
+   },
+   {
+    "id": "window",
+    "label": "Delivery window",
+    "captured": true
+   },
+   {
+    "id": "leftovers",
+    "label": "Leftovers",
+    "captured": false
+   }
+  ],
+  "templateKeys": [
+   "finalGuestCount Final guest count confirmed?",
+   "mealCount Meal count confirmed?",
+   "dietary Dietary restrictions confirmed?",
+   "vendorMeals Vendor meals confirmed?",
+   "serviceStyle Service style confirmed?",
+   "arrival Arrival/setup time confirmed?",
+   "kitchen Kitchen access confirmed?",
+   "utilities Power/water needs confirmed?",
+   "staff Staff count confirmed?",
+   "finalPayment Final payment due date known?"
+  ]
+ },
+ "issues": [
+  {
+   "type": "Product Launch",
+   "kind": "type in the taxonomy with no playbook",
+   "detail": "steps, asks and vendors come only from the shared floor"
+  },
+  {
+   "type": "Town Hall",
+   "kind": "type in the taxonomy with no playbook",
+   "detail": "steps, asks and vendors come only from the shared floor"
+  },
+  {
+   "type": "Training / Workshop",
+   "kind": "type in the taxonomy with no playbook",
+   "detail": "steps, asks and vendors come only from the shared floor"
+  },
+  {
+   "type": "Award Ceremony",
+   "kind": "type in the taxonomy with no playbook",
+   "detail": "steps, asks and vendors come only from the shared floor"
+  },
+  {
+   "type": "Networking Event",
+   "kind": "type in the taxonomy with no playbook",
+   "detail": "steps, asks and vendors come only from the shared floor"
+  },
+  {
+   "type": "Wellness Retreat",
+   "kind": "type in the taxonomy with no playbook",
+   "detail": "steps, asks and vendors come only from the shared floor"
+  },
+  {
+   "type": "Wellness Retreat",
+   "kind": "travel type with food but no stay-aware food ask"
+  },
+  {
+   "type": "Other",
+   "kind": "type in the taxonomy with no playbook",
+   "detail": "steps, asks and vendors come only from the shared floor"
+  }
+ ],
+ "table": "| Type | Fam | Steps | Asks | Guests | Food / Catering | Lodging / Stay | Flights / Travel | Rides / Rental | Money | Seating | Day-of | Invite | Vendors | Insurance | Gifts | Calendar |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| Wedding | full_service | 25 | 9 | S | S | . | S | S | S | S | S | S | S | . | S | g |\n| Elopement | travel_led | 11 | 6 | g | S | S | S | S | g | g | S | g | S | . | . | g |\n| Engagement Party | host_driven | 19 | 7 | S | S | S | . | . | g | S | S | S | S | S | S | g |\n| Vow Renewal | full_service | 27 | 9 | S | S | . | . | . | g | S | S | S | S | . | . | g |\n| Anniversary | host_driven | 28 | 8 | S | S | . | . | . | g | S | S | S | S | . | S | g |\n| Bridal Shower | host_driven | 8 | 7 | S | S | S | . | . | g | S | S | S | S | . | S | g |\n| Baby Shower | host_driven | 7 | 7 | S | S | S | . | . | g | g | S | S | S | . | S | g |\n| Gender Reveal | host_driven | 11 | 7 | S | S | S | . | . | g | g | S | S | S | . | S | g |\n| Birthday | host_driven | 47 | 9 | S | S | S | . | S | S | S | S | S | S | . | S | g |\n| Sweet 16 | full_service | 17 | 9 | S | S | S | . | S | S | g | S | S | S | . | S | g |\n| Quinceañera | full_service | 19 | 7 | S | S | S | . | S | S | g | S | S | S | . | S | g |\n| Graduation | host_driven | 8 | 6 | S | S | . | . | . | g | S | S | S | S | . | S | g |\n| Retirement Party | host_driven | 35 | 9 | S | S | S | . | . | S | S | S | S | S | S | S | g |\n| Reunion | host_driven | 57 | 9 | S | S | S | S | S | S | S | S | S | S | . | . | g |\n| Surprise Proposal | host_driven | 14 | 5 | g | S | S | . | S | S | g | S | g | S | S | . | g |\n| Bachelorette Party | host_driven | 10 | 5 | S | S | S | g | S | S | S | S | S | S | . | S | g |\n| Bachelor Party | host_driven | 11 | 4 | S | S | S | g | S | S | g | S | g | S | . | S | g |\n| Holiday Party | home_hosted | 29 | 5 | S | S | S | . | S | S | g | S | S | S | S | . | g |\n| Board Meeting | corporate | 11 | 4 | S | S | S | . | S | g | S | S | S | S | . | . | g |\n| Conference | corporate | 13 | 5 | S | S | S | S | S | S | g | S | g | S | . | . | g |\n| Product Launch (no playbook) | corporate | 0 | 0 | g | g | . | . | . | g | g | . | g | g | . | . | g |\n| Team Retreat | corporate | 13 | 5 | S | S | S | S | S | S | g | S | g | S | . | . | g |\n| Town Hall (no playbook) | corporate | 0 | 0 | g | g | . | . | . | g | g | . | g | g | . | . | g |\n| Training / Workshop (no playbook) | corporate | 0 | 0 | g | g | . | . | . | g | g | . | g | g | . | . | g |\n| Award Ceremony (no playbook) | corporate | 0 | 0 | g | g | . | . | . | g | g | . | g | g | . | . | g |\n| Client Dinner | corporate | 27 | 6 | S | S | S | . | S | S | S | S | S | S | . | S | g |\n| Fundraiser / Gala | full_service | 42 | 7 | S | S | S | . | . | S | S | S | S | S | S | . | g |\n| PTA / Booster Fundraiser | host_driven | 37 | 5 | g | S | . | . | S | S | g | S | g | S | S | . | g |\n| Networking Event (no playbook) | corporate | 0 | 0 | g | g | . | . | . | g | g | . | g | g | . | . | g |\n| Wellness Retreat (no playbook) | travel_led | 0 | 0 | g | g | g | g | g | g | g | g | g | g | . | . | g |\n| Group Trip | travel_led | 16 | 4 | g | S | S | S | S | S | . | S | g | g | . | S | g |\n| Couples Trip | travel_led | 37 | 9 | g | S | S | S | g | S | . | S | g | g | S | S | g |\n| Other (no playbook) | host_driven | 0 | 0 | g | g | . | . | . | g | g | . | g | g | . | . | g |\n| Dinner Party | home_hosted | 15 | 7 | S | S | S | . | . | g | S | S | S | S | . | . | g |\n| Brunch | home_hosted | 13 | 6 | S | S | . | . | . | g | S | S | S | S | . | . | g |\n| Watch Party | home_hosted | 21 | 8 | S | S | S | . | . | S | S | S | S | S | . | . | g |\n| Game Night | home_hosted | 13 | 3 | S | S | . | . | . | S | S | S | S | S | . | . | g |\n| Housewarming | home_hosted | 14 | 5 | S | S | . | . | S | g | g | S | S | S | . | S | g |\n| Get-Together | home_hosted | 9 | 5 | S | S | . | . | . | g | S | S | S | S | . | . | g |\n| The Cookout | home_hosted | 14 | 6 | S | S | . | S | . | g | S | S | S | S | . | . | g |\n| Fish Fry | home_hosted | 9 | 5 | g | S | . | . | S | g | g | S | g | S | . | . | g |\n| Card Party | home_hosted | 14 | 3 | S | S | S | . | . | g | S | S | S | S | . | . | g |\n| Sunday Dinner | home_hosted | 12 | 6 | S | S | . | . | . | g | g | S | g | S | . | . | g |\n| Day Party | home_hosted | 11 | 5 | S | S | . | . | S | g | S | S | S | S | . | . | g |\n| Crab Feast | home_hosted | 14 | 8 | S | S | . | . | . | g | g | S | S | S | . | . | g |\n| Crawfish Boil | home_hosted | 9 | 6 | S | S | S | . | S | g | g | S | g | S | . | . | g |\n| Low Country Boil | home_hosted | 9 | 5 | S | S | . | . | S | g | g | S | S | S | . | . | g |\n| Pupusa Gathering | home_hosted | 7 | 4 | S | S | . | . | . | g | g | S | S | S | . | . | g |\n| Ethiopian Coffee Ceremony | home_hosted | 9 | 4 | S | S | S | . | . | g | g | S | S | S | . | . | g |\n| Repast | home_hosted | 16 | 4 | S | S | S | . | S | S | S | S | g | S | . | . | g |\n| Juneteenth Cookout | home_hosted | 16 | 6 | S | S | . | . | S | g | S | S | S | S | . | . | g |\n| Kwanzaa Gathering | home_hosted | 14 | 5 | S | S | . | . | . | g | g | S | S | S | . | S | g |\n| Thanksgiving Hosting | home_hosted | 31 | 8 | S | S | S | . | S | S | g | S | S | S | . | . | g |\n| Friendsgiving | home_hosted | 36 | 8 | S | S | S | . | S | S | g | S | S | S | . | . | g |\n| Halloween Party | home_hosted | 29 | 4 | S | S | S | . | S | S | g | S | S | S | . | . | g |\n| New Year's Eve Party | home_hosted | 23 | 4 | S | S | S | . | S | g | g | S | S | S | . | . | g |"
+}

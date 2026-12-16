@@ -1,0 +1,21 @@
+{
+ "AfterPage.jsx": 1,
+ "CostSplitSheet.jsx": 1,
+ "CreatePage.jsx": 1,
+ "DayPage.jsx": 2,
+ "EventNameField.jsx": 1,
+ "FlightsCockpit.jsx": 5,
+ "HostShellV2.jsx": 8,
+ "InviteV2.jsx": 1,
+ "LodgingCockpit.jsx": 1,
+ "NeuAfterPage.jsx": 1,
+ "NeuDayDial.jsx": 1,
+ "NeuDeskPlan.jsx": 2,
+ "NeuItemSheet.jsx": 3,
+ "NeuVpDay.jsx": 1,
+ "PhotoViewer.jsx": 1,
+ "ReceiptSheet.jsx": 3,
+ "SeatingPartPage.jsx": 1,
+ "offline/swTemplate.js": 1,
+ "trapTab.js": 3
+}
