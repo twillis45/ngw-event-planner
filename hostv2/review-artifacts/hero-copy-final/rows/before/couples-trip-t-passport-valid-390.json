@@ -1,0 +1,35 @@
+{
+ "type": "Couples Trip",
+ "task": "t_passport_valid",
+ "vp": 390,
+ "text": "How do you set the budget?",
+ "fs": 36,
+ "textWrap": "balance",
+ "lineCount": 2,
+ "lines": [
+  "How do you set",
+  "the budget?"
+ ],
+ "lineW": [
+  261,
+  206
+ ],
+ "split": [],
+ "lastWords": 2,
+ "lastRatio": 0.7891717461455718,
+ "hasEllipsis": false,
+ "insidePlate": true,
+ "plate": [
+  20,
+  370
+ ],
+ "head": [
+  20,
+  370
+ ],
+ "clipped": false,
+ "pageScrollW": 390,
+ "vw": 390,
+ "askAlign": "start",
+ "leaves": []
+}

@@ -621,6 +621,8 @@ button{font-family:inherit}
    once fitted, --ask-fit is its size (the sidebar and new-shell rules read it too), the column is the whole card, and where even the
    20px floor cannot keep the keys above the bottom bar the headline scrolls inside the room it has. */
 h2.ask{ overflow-wrap:anywhere; }
+/* a hyphenated word in the headline stays whole (askSize.js keepHyphenatedWhole): a browser would break it after the hyphen, and no property stops that */
+h2.ask .ask-keep{ white-space:nowrap; }
 .hero.elegant .ask[data-ask-fit]{ font-size:var(--ask-fit) !important; max-width:none !important; }
 .hero.elegant .ask[data-ask-box]{ max-height:var(--ask-max-h); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
 @keyframes askin{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}

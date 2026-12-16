@@ -1,0 +1,37 @@
+{
+ "type": "Sweet 16",
+ "task": "t_dj_brief",
+ "vp": 390,
+ "text": "DJ or self-run playlist?",
+ "fs": 36,
+ "textWrap": "balance",
+ "lineCount": 2,
+ "lines": [
+  "DJ or self-",
+  "run playlist?"
+ ],
+ "lineW": [
+  176,
+  211
+ ],
+ "split": [
+  "self-run"
+ ],
+ "lastWords": 2,
+ "lastRatio": 1,
+ "hasEllipsis": false,
+ "insidePlate": true,
+ "plate": [
+  20,
+  370
+ ],
+ "head": [
+  20,
+  370
+ ],
+ "clipped": false,
+ "pageScrollW": 390,
+ "vw": 390,
+ "askAlign": "start",
+ "leaves": []
+}

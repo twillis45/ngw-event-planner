@@ -64,7 +64,7 @@ const halloweenParty = {
   decisions: [
     {
       id: 'audience',
-      label: 'Who is this party for — adults, kids, or the whole neighborhood?',
+      label: 'Who is it for — adults, kids, or the neighborhood?',
       options: ['Adults-only costume party', 'Kids party', 'Family party — all ages', 'Trunk-or-treat — driveway and street'],
       default: 'Family party — all ages',
       when: 'T-42d',

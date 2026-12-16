@@ -303,7 +303,7 @@ const couplesTrip = {
 
   tasks: [
     // ── decide: six months out ─────────────────────────────────────────────
-    { id: 't_budget', target: 'money', facts: [], milestoneId: 'cp_plan', phase: 'planning', label: 'Sit down together and decide the budget before you pick the destination: a number you both agree to and will stick to', when: 'T-180d', whenChoice: { id: 'budget', in: [BUDGET_FIRST] } },
+    { id: 't_budget', target: 'money', facts: [], milestoneId: 'cp_plan', phase: 'planning', label: 'Decide the budget together first: a number you both agree to and will stick to, before you pick the destination', when: 'T-180d', whenChoice: { id: 'budget', in: [BUDGET_FIRST] } },
     { id: 't_anniversary_place', target: 'none', facts: [], milestoneId: 'cp_plan', phase: 'planning', label: 'Choose a place or an experience that says something true about the two of you, not only the usual romantic trip. For a milestone, going back to where it began is one way to do it', when: 'T-180d', whenChoice: kind(ANNIVERSARY) },
     { id: 't_allinclusive_entry', target: 'none', facts: [], milestoneId: 'cp_plan', phase: 'planning', label: 'Check the entry steps before you book. Most top all-inclusive resorts need an international flight, so you will likely need your passports', when: 'T-180d', whenChoice: kind(ALL_INCLUSIVE) },
     { id: 't_advisory', target: 'none', facts: [], milestoneId: 'cp_plan', phase: 'planning', label: 'Check the State Department travel advisory for where you are going before you book. Level 3 says reconsider travel and Level 4 says do not travel, and at Level 4 the U.S. government may not be able to help in an emergency', when: 'T-180d', whenChoice: abroad },

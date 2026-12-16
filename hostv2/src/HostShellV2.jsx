@@ -100,7 +100,7 @@ import { moneyRange } from '@app/lib/moneyRange';
 import { isOrderVendor, orderWay } from '@app/lib/orderVendor'; // a range whose ends match is one figure — see src/lib/moneyRange.js
 import { boardDecisionND, foodDecisionND, blockerDecisionND, foodPanelQuestion, FOOD_SOURCING_OPTIONS } from '@app/lib/decisionND';
 import { questionFrom, normalizeAsk } from '@app/lib/askVoice'; // the final ask boundary — one terminal mark, never '??'
-import { askFitProps } from './askSize.js'; // the headline's size fits its column and the screen, one place (owner 12/15/2026)
+import { askFitProps, keepHyphenatedWhole } from './askSize.js'; // the headline's size fits its column and the screen, one place (owner 12/15/2026)
 import { showsReplyTracking } from '@app/lib/guestMode';
 import { rsvpHasResponded, notRepliedYet } from '@app/lib/rsvp';
 import { suggestRainPlan, guestRainMessage, weatherImpactByEventPhase, rainAwareSummary, rainPlanStatus, rainPlanOptions, weatherLogistics, isWeatherConfigured, geocodeVenue, getEventWeatherSpan, forecastLine, skyKind, guestTravelMessage, arrivalWeather, dayWeather } from '@app/lib/weather';
@@ -14878,7 +14878,7 @@ export default function HostShellV2() {
                   const live = dayHero.state === 'now';
                   const meta = c ? [c.location, c.owner && ('owner: ' + c.owner), c.vendorName].filter(Boolean).join(' · ') : '';
                   return (<>
-                    <h2 className="ask">{dayHero.headline}</h2>
+                    <h2 className="ask">{keepHyphenatedWhole(dayHero.headline)}</h2>
                     {c ? (
                       <article className="card hero-card" id="card-dayof-cue" data-dayof-cue={dayHero.state}>
                         <div className="card-head">
@@ -14913,7 +14913,7 @@ export default function HostShellV2() {
                         <span className="decided-ck" data-decided-check aria-hidden="true">✓</span>{heroReceipt.done || 'Decided'}{heroReceipt.fn && (<><span className="decided-sep" aria-hidden="true">·</span><button type="button" className="decided-undo" onClick={undoHeroReceipt}>Undo</button></>)}
                       </p>
                     )}
-                    <h2 className="ask" key={'ask-' + String(queue[0].id || queue[0].title || '')} data-hero-part={tallNowPart} {...askFitProps()}>{heroAskText}</h2>
+                    <h2 className="ask" key={'ask-' + String(queue[0].id || queue[0].title || '')} data-hero-part={tallNowPart} {...askFitProps()}>{keepHyphenatedWhole(heroAskText)}</h2>
                     {/* With no date this slot would read "null days". The frame puts
                         the honest sentence here instead — and when the host named a
                         MONTH we can do better than "no date yet" and say which one. */}

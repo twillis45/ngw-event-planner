@@ -26,6 +26,8 @@ const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewports, 1440x900 and 390x844, dark (every hero headline fits its plate: at most 3 lines, no word split across lines, no orphan last line, inside the plate; owner 12/16/2026).
+  '**/everyHeroHeadlineFitsItsPlate.spec.mjs',
   // Its own viewports, 390x844 and 1440x900 (the one lit key names the next work on every Your plan page; owner 12/16/2026).
   '**/theLitKeyNamesTheWork.spec.mjs',
   // Its own viewports, 1440x900, 1180x820 and 390x844 (the plate's head never orphans its Next line or wraps its title when the lit key is long; owner 12/16/2026).

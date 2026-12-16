@@ -1,0 +1,36 @@
+{
+ "type": "Repast",
+ "task": "t_keepsakes_list",
+ "vp": 390,
+ "text": "Make the food call.",
+ "fs": 36,
+ "textWrap": "balance",
+ "lineCount": 1,
+ "lines": [
+  "Make the food call."
+ ],
+ "lineW": [
+  323
+ ],
+ "split": [],
+ "lastWords": 4,
+ "lastRatio": 1,
+ "hasEllipsis": false,
+ "insidePlate": true,
+ "plate": [
+  20,
+  370
+ ],
+ "head": [
+  20,
+  370
+ ],
+ "clipped": false,
+ "pageScrollW": 390,
+ "vw": 390,
+ "askAlign": "start",
+ "leaves": [
+  ":start",
+  "because:start"
+ ]
+}
