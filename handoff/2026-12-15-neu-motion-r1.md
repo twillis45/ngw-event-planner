@@ -19,8 +19,10 @@ Per the coordinator rule I stopped chasing it and reverted `src/navTransition.js
 Red on BEFORE: part open 457 ms against a 280 ms limit (first gate test), plan-tile press with identical shadow at all sizes (audit JSON). Green after: gate spec and press specs. Other red-first checks rest on the BEFORE audit JSON (serial mode skipped them on the first red run, my error).
 Final run status: see the last section of this file.
 
+### OWNER RULING (12/16/2026 03:56): lit-key pulse stays 2.4 s
+Owner: "the pulse 2.4 is fine". `litBreath: 2400` stays, pinned by `litKeyPulses.spec.mjs`; not changed to 2.8. The canvas (`Rules.dc.html`) says 2.8 s ease-in-out, so the board is what needs updating, not the code. Separate and still open: under reduced motion the lit key keeps an infinite opacity fade where the canvas says `animation:none`.
+
 ### Owner calls (b)
-- Lit-key pulse 2.4 s (`litBreath: 2400`, pinned by `litKeyPulses.spec.mjs`) vs the canvas rule 2.8 s ease-in-out. No ruling found that chose 2.4. Under reduced motion the lit key keeps an infinite opacity fade where the canvas says `animation:none`.
 - The canvas has no page-transition or haptic rule; nine draft rules are in the audit doc.
 - `--ease-out` has two answers: tokens.js `(.22,1,.36,1)` and neuTokens.json `(.2,.8,.2,1)`.
 
