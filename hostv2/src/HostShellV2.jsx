@@ -47,6 +47,7 @@ const areaLabelFor = (id, ev) => (id === 'lodging' && ev && isPairEvent(ev) ? ST
 // (lib/eventIdentity), real sample events, real budget + run-of-show data.
 // Nothing invented — where data is missing, the UI says so.
 import { reportFailure, recordPassFunnel } from '@app/lib/failureTelemetry';
+import { navigate, layerDir } from './navTransition.js';
 import { Fragment, useMemo, useState, useEffect, useLayoutEffect, useRef, useCallback, useSyncExternalStore, cloneElement, createElement } from 'react';
 import { createPortal } from 'react-dom';
 import PhotoStrip from './PhotoStrip.jsx';
@@ -6763,9 +6764,12 @@ export default function HostShellV2() {
   const [guestDraft, setGuestDraft] = useState(null);
   // `?open=invite` under ?parts=new lands on the kit's "Your invite", its name
   // (audit F-24, 12/3/2026); "Design your invite" is one tap down from it.
-  const [sheet, setSheet] = useState(() => (OPEN_ON_LOAD === 'invite-design' && partsNew && guestsKitOn ? { kind: 'guests-kit', page: 'invite' }
+  const [sheet, setSheetRaw] = useState(() => (OPEN_ON_LOAD === 'invite-design' && partsNew && guestsKitOn ? { kind: 'guests-kit', page: 'invite' }
     : OPEN_ON_LOAD === 'trim' ? { kind: 'food', legacy: true }
     : OPEN_ON_LOAD ? { kind: OPEN_ON_LOAD } : null));   // deep-link landing: {kind, focus}
+  // ONE door for every layer change, so ONE transition recipe (src/navTransition.js): the layer that leaves is animated out, not cut.
+  const sheetNow = useRef(sheet); sheetNow.current = sheet;
+  const setSheet = useCallback((next) => navigate(typeof next === 'function' ? 'swap' : layerDir(sheetNow.current, next), () => setSheetRaw(next)), []);
   // BACK FROM A CANCELED CHECKOUT, A DOOR BACK TO THE PASS (audit P9, 12/14/2026).
   // `?pass_cancel=1&event_id=…` reopens the pass sheet on that event, once, and
   // only for one of the host's own events (an id that is not theirs opens
@@ -7529,7 +7533,7 @@ export default function HostShellV2() {
     // holding roughly 700px/s: 24px still opens in the 240ms floor, 320px now
     // takes 457ms instead of 300. Far sheets read as travelling further
     // rather than faster, which is what distance is supposed to mean.
-    el.style.setProperty('--sheet-ms', Math.round(Math.max(240, Math.min(520, fromY / 0.7))) + 'ms');
+    el.style.setProperty('--sheet-ms', Math.round(Math.max(240, Math.min(260, fromY / 0.7))) + 'ms');
     el.style.animation = '';
   }, [sheet && sheet.kind, sheet && sheet.focus]);
   // The meaning sheet can be opened generically (Sections directory) which

@@ -625,7 +625,7 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
       fromY = Math.max(0, Math.min(320, Math.round(tap.y - r.top)));
     }
     el.style.setProperty('--from-y', fromY + 'px');
-    el.style.setProperty('--sheet-ms', Math.round(Math.max(240, Math.min(520, fromY / 0.7))) + 'ms');
+    el.style.setProperty('--sheet-ms', Math.round(Math.max(240, Math.min(260, fromY / 0.7))) + 'ms');
     el.style.animation = '';
   }, [page, box, under]); // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
