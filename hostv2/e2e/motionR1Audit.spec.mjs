@@ -17,7 +17,7 @@ const PART = 'Your checklist';
 
 for (const [vpName, theme, event] of MATRIX) {
   test('audit ' + vpName + ' ' + theme + ' ' + event, async ({ page }) => {
-    test.skip(MODE !== 'audit');
+    test.skip(MODE !== 'audit' && MODE !== 'all');
     test.setTimeout(120000);
     const vp = VPS[vpName]; const rep = { vp: vpName, theme, event, scenarios: {} };
     for (const reduce of [false, true]) {
@@ -51,7 +51,7 @@ for (const [vpName, theme, event] of MATRIX) {
 }
 
 test('sheet frames', async ({ page }) => {
-  test.skip(MODE !== 'sheet'); test.setTimeout(180000);
+  test.skip(MODE !== 'sheet' && MODE !== 'all'); test.setTimeout(180000);
   const rows = [];
   for (const [vpName, theme, event] of [['p390', 'dark', 'brunch'], ['d1440', 'dark', 'couples']]) {
     const vp = VPS[vpName]; await boot(page, vp, { event, theme }); await toPlanTab(page, vp);

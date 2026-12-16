@@ -11,17 +11,26 @@ export const reducedMotion = () => { try { return !!(window.matchMedia && window
 // Only a tap or a key press moves a layer: an update from a timer, a restore or a deep link (no current user event) just happens.
 const fromAPerson = () => { try { const e = window.event; return !!e && /^(click|pointer|mouse|touch|key)/.test(e.type); } catch { return false; } };
 
+// The update runs a frame after the tap (the browser captures the old page first). If anything else changes the layer in that frame, the waiting
+// update must land FIRST (and be painted into the DOM, so the next layer mounts fresh and measures its own origin) or it would close the layer that tap just opened: settle() runs it now, flushed.
+let waiting = null; let running = null;
+// A new tap cuts the old transition short (interruptible): the leaving layer's overlay ends at once and the page is live again.
+export function settle() { if (running) { try { running.skipTransition(); } catch { /* done */ } running = null; } const w = waiting; waiting = null; if (w && !w.done) { w.done = true; try { flushSync(w.update); } catch { w.update(); } } }
+
 /** dir: 'forward' (a layer arrives) | 'back' (a layer leaves) | 'swap'. update: the state change. */
 export function navigate(dir, update) {
+  settle();
   const d = typeof document !== 'undefined' ? document : null;
   if (!d || typeof d.startViewTransition !== 'function' || reducedMotion() || !fromAPerson()) { update(); return; }
   const root = d.documentElement;
   root.setAttribute('data-nav', dir);
+  const w = { update, done: false }; waiting = w;
   try {
-    const t = d.startViewTransition(() => { flushSync(update); });
-    const clear = () => { if (root.getAttribute('data-nav') === dir) root.removeAttribute('data-nav'); };
+    const t = d.startViewTransition(() => { if (!w.done) { w.done = true; flushSync(update); } if (waiting === w) waiting = null; });
+    running = t;
+    const clear = () => { if (running === t) running = null; if (root.getAttribute('data-nav') === dir) root.removeAttribute('data-nav'); };
     t.finished.then(clear, clear);
-  } catch { root.removeAttribute('data-nav'); update(); }
+  } catch { waiting = null; root.removeAttribute('data-nav'); if (!w.done) { w.done = true; update(); } }
 }
 
 /** The direction of a layer change, from the layer before to the layer after. */

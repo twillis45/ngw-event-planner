@@ -19,5 +19,5 @@ html[data-nav] .sheet-scrim{ view-transition-name:ngw-scrim; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*){ animation:none !important; }
 }
 /* A part page opening moves on ONE axis: the vertical rise. The kit's own page-to-page push (.gk .pushed .view, a horizontal slide) is for
-   moving between pages inside a part, so it waits until the part has risen (data-risen). */
-.gk.gk-part:not([data-risen]) .pushed .view{ animation:none; }
+   moving between pages inside a part, so it is finished instantly during the arrival (data-arrival, 700 ms, set by PartsKitV2 when the part rises). The duration is zeroed, not the animation removed: taking `animation:none` away later would START the push the moment the window ended (measured at 759 ms). */
+.gk.gk-part[data-arrival] .pushed .view{ animation-duration:0s; }

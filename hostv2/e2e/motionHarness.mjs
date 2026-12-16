@@ -99,6 +99,8 @@ export const press = async (page, loc) => {
   const box = await loc.boundingBox(); if (!box) return null;
   const sel = await loc.evaluate((el) => { el.setAttribute('data-motion-probe', '1'); return '[data-motion-probe]'; });
   const cs = () => loc.evaluate((el) => { const s = getComputedStyle(el); return { transform: s.transform, boxShadow: s.boxShadow.slice(0, 160), opacity: s.opacity, transition: s.transitionProperty + ' ' + s.transitionDuration + ' ' + s.transitionTimingFunction }; });
+  // hover first, so a hover shadow is never mistaken for the press
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.waitForTimeout(350);
   const before = await cs();
   await loc.evaluate((el) => {
     window.__pr = null;

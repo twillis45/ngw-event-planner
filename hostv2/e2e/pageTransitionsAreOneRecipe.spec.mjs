@@ -11,9 +11,9 @@ import { test, expect } from './fixtures.mjs';
 import { boot, installRecorder, record, sectionDoor, toPlanTab, press, VPS } from './motionHarness.mjs';
 
 const PART = 'Your checklist';
-const finite = (r) => r.animations.filter((a) => !a.infinite && a.duration !== 'auto');
-const vt = (r) => r.animations.filter((a) => /view-transition/.test(a.target));
-test.describe.configure({ mode: 'serial' });
+// -ua-view-transition-group-anim-root is the browser's own 0 ms group animation (we set its duration to 0); it moves nothing.
+const finite = (r) => r.animations.filter((a) => !a.infinite && a.duration !== 'auto' && !/anim-root/.test(a.kind));
+const vt = (r) => r.animations.filter((a) => /view-transition/.test(a.target) && !/anim-root/.test(a.kind));
 
 for (const [vpName, theme] of [['p390', 'dark'], ['d1440', 'light']]) {
   const vp = VPS[vpName];
@@ -23,6 +23,8 @@ for (const [vpName, theme] of [['p390', 'dark'], ['d1440', 'light']]) {
     const back = await record(page, 'back', () => page.keyboard.press('Escape'));
     for (const a of finite(open)) expect(a.duration, 'open: ' + a.target + ' ' + a.kind).toBeLessThanOrEqual(280);
     expect(finite(open).filter((a) => a.kind.includes('gk-push')), 'a horizontal push stacked on the vertical rise').toEqual([]);
+    // A desktop part is docked in a pane (no layer leaves, and Escape goes inward): the leaving check is for the phone and the iPad.
+    if (vp.width >= 1024) return;
     const out = vt(back);
     expect(out.length, 'closing a part has no view-transition animation (a hard cut)').toBeGreaterThan(0);
     for (const a of out) { expect(a.duration).toBeLessThanOrEqual(280); expect(a.props.some((p) => /transform|translate|opacity/.test(p))).toBe(true); expect(a.props.filter((p) => /^(width|height|left|top|margin|letterSpacing)/.test(p))).toEqual([]); }
@@ -37,18 +39,23 @@ test('p390 dark: a tab change is on the ladder: 240 ms or less, no overshoot, no
   expect(overshoot, 'a linear() easing that overshoots 1 is a bounce; the tokens say no bounce ever').toEqual([]);
 });
 
-for (const [vpName, theme] of [['p390', 'dark'], ['d1440', 'light']]) {
-  test(`${vpName} ${theme}: a plan tile shows its pressed state in the frame it is pressed`, async ({ page }) => {
+for (const [vpName, theme, which] of [['p390', 'dark', 'plan'], ['t820', 'light', 'plan'], ['d1440', 'light', 'plan'], ['d1440', 'dark', 'rail']]) {
+  test(`${vpName} ${theme}: a ${which} tile shows its pressed state in the frame it is pressed`, async ({ page }) => {
     const vp = VPS[vpName];
     await boot(page, vp, { event: 'couples', theme }); await toPlanTab(page, vp);
-    const loc = vp.width >= 1024 ? page.locator('.board[data-shell-view="plan"] .yp-row').first() : page.locator('[data-your-plan] .yp-row, [data-your-plan] [data-yp-section]').first();
-    if (vp.width >= 1024) await page.locator('[data-shell-place="plan"]').first().click();
+    const loc = which === 'rail' ? page.locator('[data-shell-side] .srail-row:not(.on):visible').first() : page.locator('.board[data-shell-view="plan"] .yp-row:visible, [data-your-plan] .yp-row:visible').first();
     const p = await press(page, loc);
     expect(p.active, 'not :active after pointerdown').toBe(true); expect(p.frames, 'took more than one frame').toBeLessThanOrEqual(2);
     expect(p.swap, 'the tile looks identical pressed and at rest: no raised-to-sunken swap').toBe(true);
     expect(p.scaled, 'the press is a shadow swap, not a scale').toBe(false);
   });
 }
+
+test('d1440 light: the tab entrance is on the ladder at 1440 too', async ({ page }) => {
+  await boot(page, VPS.d1440, { event: 'brunch', theme: 'light' }); await installRecorder(page);
+  const r = await record(page, 'tab', () => page.locator('[data-shell-place="plan"]').first().click());
+  for (const a of finite(r)) { expect(a.duration, a.kind).toBeLessThanOrEqual(240); expect(a.props.filter((p) => /^(width|height|left|top|margin|padding|letterSpacing|fontSize)/.test(p)), a.kind).toEqual([]); }
+});
 
 test('p390 dark, reduced motion: open, close and tab change run no view transition and no finite animation', async ({ page }) => {
   await boot(page, VPS.p390, { event: 'brunch', theme: 'dark', reduce: true }); await installRecorder(page);
@@ -67,4 +74,14 @@ test('p390 dark: input is accepted during a transition: a second door tapped mid
   await expect(page.locator('[data-your-plan]')).toBeHidden({ timeout: 4000 }).catch(() => {});
   const title = await page.locator('.gk-part, .sheet').first().innerText();
   expect(title.length).toBeGreaterThan(20);
+});
+
+test('d1440 dark: a sheet opens and closes on the same tokens (one axis, 280 ms or less, a leaving animation)', async ({ page }) => {
+  await boot(page, VPS.d1440, { event: 'couples', theme: 'dark' }); await installRecorder(page);
+  const open = await record(page, 'sheet open', () => page.getByRole('button', { name: 'Settings', exact: true }).first().click());
+  expect(await page.locator('.sheet').count(), 'Settings did not open a sheet').toBeGreaterThan(0);
+  const close = await record(page, 'sheet close', () => page.keyboard.press('Escape'));
+  for (const a of finite(open)) expect(a.duration, 'open: ' + a.kind).toBeLessThanOrEqual(280);
+  expect(vt(close).length, 'closing a sheet is a hard cut').toBeGreaterThan(0);
+  for (const a of vt(close)) { expect(a.duration).toBeLessThanOrEqual(280); expect(a.props.filter((p) => /^(width|height|left|top|margin|letterSpacing)/.test(p))).toEqual([]); }
 });
