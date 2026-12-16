@@ -10,7 +10,7 @@
 **Findings worth a fix first.**
 1. #172 - "Plan for this" on the drink-and-drive safety risk dead-ends on a "nobody's coordinating travel" page with no action.
 2. #153 - a vendor confirming does not move that vendor's status.
-3. #166 - "Deposit paid" is a one-tap false record.
+3. #165 - "Deposit paid" is a one-tap false record.
 4. #175 - Space & helpers says "All covered" but its tile dot stays gray.
 5. #176 - Make it yours full form shows "Who is it for?" empty after saving it; the first hashtag suggestion uses the host's first name.
 6. #159-#163 - Money: what-if picks apply nothing; a vendor price re-opened the over-budget gate; "Skip" beside the low-end choice wipes the whole line.
@@ -20,4 +20,4 @@
 - A section's tile turns green only when every step is done, so a "done" panel can sit under a gray tile.
 - Leftover scratch: `privacy-note/hostv2/e2e/zz-walk.spec.mjs` in the scratchpad worktree is an untracked probe spec. Delete it before any commit there.
 
-**Next.** Triage the six findings above; the dead-end (#172) and the false "Deposit paid" record (#166) are the host-visible ones. Re-run the walkthrough after Dec 24 to see The count, Replies and After populate.
+**Next.** Triage the six findings above; the dead-end (#172) and the false "Deposit paid" record (#165) are the host-visible ones. Re-run the walkthrough after Dec 24 to see The count, Replies and After populate.
