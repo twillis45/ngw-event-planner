@@ -25,7 +25,7 @@ const shortDay = (iso) => { try { return new Date(String(iso).slice(0, 10) + 'T1
 const dayWords = (iso) => { try { return new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); } catch { return ''; } };
 export const firstOf = (n) => String(n || '').trim().split(/\s+/)[0] || '';
 export const tokLabel = (n) => { const t = String(n || '').trim(); return t.length <= 9 ? t : firstOf(t); };
-export const initials = (n) => String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+export const initials = (n) => String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => [...w][0]).join('').toUpperCase(); // [...w][0]: a whole character, so an emoji name is not cut in half
 const chev = <svg className="neu-g-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
 /** Five round lights, one per step of the part (done, now, open), the step's name and how many are done. */
