@@ -1,5 +1,9 @@
 # Where We Are -- live status board
 
+## December 16, 2026 — a live walkthrough of a New Year's Eve party for 25, and what it found
+
+The host flow was driven live on an iPad, creation to After, for a restaurant private room. Four of twelve sections end green (Date, Hiring, Seats, Make it yours). The rest wait on things only the host can do: a payment, purchases, a venue booking, and the guest count, which opens after Dec 24. No app code changed. The six findings to fix first, led by the drink-and-drive risk that dead-ends and the one-tap "Deposit paid", are in `handoff/2026-12-16-nye25-live-walkthrough.md`.
+
 ## December 2, 2026 (day) — eight more releases, and the app moves to its own address
 
 Eight more releases went out one at a time through the day, from the full bar buying its liquor at 6:38 AM to batch 7 at 2:13 PM Eastern, and each was checked on the live site afterwards: every check passed, apart from a few misses that were the probes' own. Among them: safety risks lead What could go wrong, the invitation prints in one solid ink, what you've spent is counted from the shopping list and what you paid can be entered right on the row, and on the day of the event the Next bar says what the hero's button says.
