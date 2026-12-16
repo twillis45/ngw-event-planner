@@ -34,9 +34,9 @@ Under `prefers-reduced-motion: reduce` the lit key (glow and LED) is `animation:
 
 ### Not verified
 - No real device: frame times on mid-range Android, Safari 18 view-transition behavior, iOS back-swipe, the feel of 240-260 ms.
-- BEFORE contact sheet not captured (no slot after about 32 minutes). The AFTER sheet is `hostv2/review-artifacts/motion-r1/contact-after.png` from an earlier build, not re-read after the revert.
+- BEFORE contact sheet not captured (no slot after about 32 minutes). The AFTER sheet `hostv2/review-artifacts/motion-r1/contact-after.png` is from the final run and was read.
 - Not measured: theme change, event switch, seats drag, splash to shell, hero to door, calendar day.
 - Haptics are owned by the mic-haptics builder; untouched.
 
-### Final run status
-Pending when written: gate spec + motionContinuity + neighbors queued behind other agents on the single slot (log `scratchpad/motion-final7.log`). Known-red on BEFORE too: `theNewShellKeepsEveryFeature` "Set aside is on Your plan, with Bring back". Nothing new added to that list as far as measured; update this section when the run lands.
+### Final run status (one queue, 12/16/2026 04:2x)
+113 passed, 1 failed, 3 skipped. Failed (known-red, red on BEFORE too, nothing new): `theNewShellKeepsEveryFeature` "Set aside is on Your plan, with Bring back". Skipped: the two `test.fixme` close-transition checks and `lightLipIsClear` "the lip in light and dark at 390" (pre-existing). `motionContinuity` "a sheet rises from the row that opened it" green on the reverted code. Gate spec, press x4, lit key x4 and working dot x2 (reduced and allowed) green; `litKeyPulses` x4 green. AFTER numbers and the contact-sheet read are in the audit doc. The lit-key and working-dot specs have no red browser run or red-proof (no slot).
