@@ -36,7 +36,13 @@ Branch `neu-next-through`. Owner request 12/15 7:20 PM: "guests lists should be 
 
 ## Payoff, driven (spec `nextThroughShopping.spec.mjs`, "reading six lines in a row"; taps counted as the host taps)
 
-PAYOFF_TABLE
+| Viewport | Reading 6 shopping lines in a row today (open, Done, open the next...) | With next-through (open, Next x5, Done) |
+|---|---|---|
+| 1440x900 | 12 taps | 7 taps |
+| 820x1180 | 12 taps | 7 taps |
+| 390x844 | 12 taps | 7 taps |
+
+Per line: today 2 taps (open + Done); with next-through 1 tap after the first, so the saving grows with N: 10 lines = 20 vs 11 (-45%), 30 lines = 60 vs 31. A swipe is the same one gesture per line. Measured by `nextThroughShopping.spec.mjs` (3 viewports, all green). Work that adds a step per line (type a price, then next) keeps its own taps either way; the saving is the Done + re-open pair, 2 of every 3 taps for a one-tap action. The touch-device walk (real finger, 820x1180) was driven with CDP touch events in the swipe test, not counted separately.
 
 The calendar step is honest about its limit: "Mark done" and "Move it" close the sheet on purpose, so a mark-done walk is still tap row, Mark done (2 a step); next-through helps the walks that do not close (read the steps, change a date). Making Mark done advance instead of close is (b), because it changes what Done means.
 
@@ -85,7 +91,13 @@ In `src/guestsKit/GuestsPage.jsx`:
 8. Replace the three `useSwipeStep` call sites later only if the owner wants edge guards and the 1.5:1 rule there (b).
 
 ## Red-proofs
-RED_PROOFS
+- Unit (`test/nextThroughRules.test.mjs`, 24 tests): `prevId` pointed one too far back -> 3 failed (list order, string ids, filtered list); swipe dominance loosened from 1.5 to 0.2 -> 2 failed (mostly vertical, drag start). Both restored, 24 green.
+- Browser (the two specs, 14 tests): `nextId` in `nextThrough.js` skipped one item (`list[at + 2]`), built, run: 13 failed, 1 passed (the one-line-alone test, which does not step). Restored; clean run before the fault: 14 passed (`--project=desktop`, summary line seen).
+- Found by the specs on the way, both fixed: (1) the hook's `stageProps` replaced the sheet body's `className` (`sheet-body` lost); the touch spec could not find `.sheet-body`. (2) The arrow keys went dead after a step on the shopping line, because the next price box takes focus and a text field keeps its arrows by design; the spec now blurs first, and the keys in the head step from there.
+- Not red-proofed: the edge-swipe and vertical-swipe guards in the browser (covered by unit tests of `swipeDirection`; the touch spec asserts "exactly one step" after all five swipes).
+
+## Composites (BOARD | BUILT before | BUILT after)
+Script committed at `hostv2/review-artifacts/next-through/capture.mjs` (before = `origin/neu-preview` dist, after = this branch). **Not run**: the slot runner kept refusing slot 0 (ports held by another agent's process) and the time-box ended. No canvas board draws previous / next; the reference is the canvas Rules (raised = tappable, one lit key, focus ring). Discoverability, collision with the lit key and the sheet grabber are therefore unlooked-at.
 
 ## Not verified
 A real touch device, VoiceOver reading the live line, iOS back-swipe at the edge, the motion builder's `navTransition` (not on origin when built).
