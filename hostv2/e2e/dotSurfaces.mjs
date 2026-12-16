@@ -8,7 +8,8 @@ export const visitDoors = async (page, vp, toPlan, fn) => {
   for (const k of SECTIONS) {
     try {
       await toPlan(page, vp);
-      const row = page.locator('.board[data-shell-view="plan"] .yp-row[data-yp-section="' + k + '"]').first();
+      if (vp.width < 1024 && await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
+      const row = (vp.width < 1024 ? page.locator('[data-your-plan] [data-yp-section="' + k + '"]') : page.locator('.board[data-shell-view="plan"] .yp-row[data-yp-section="' + k + '"]')).first();
       if (!(await row.count())) { console.log('DOTSURFACE', k, 'no tile'); continue; }
       await row.click({ timeout: 3000 }); await page.waitForTimeout(500); await fn(k); seen.push(k);
     } catch (e) { console.log('DOTSURFACE', k, 'not reachable', String(e).split('\n')[0].slice(0, 80)); }
@@ -30,7 +31,8 @@ export const collectDots = () => {
   const name = (e, ps) => e.tagName.toLowerCase() + (e.classList.length ? '.' + [...e.classList].slice(0, 3).join('.') : '') + (e.closest('[data-shell-view],[data-part],[data-neu-vp-day],.vcard') ? '' : '') + (ps || '');
   for (const e of document.querySelectorAll('body *')) for (const ps of [null, '::before', '::after']) {
     if (e.closest('svg') || e.tagName === 'svg') continue;
-    if (e.closest('.neu-rail-dot')) continue;   // the calendar rail's raised and pressed beads are structure, not status lights
+    if (e.closest('.neu-rail-dot') || e.classList.contains('watch-dot')) continue;   // list bullets (the hero's watch list, steel) and the calendar rail's beads are structure, not status lights
+    if (false) continue;   // the calendar rail's raised and pressed beads are structure, not status lights
     const cs = getComputedStyle(e, ps); if (ps && (cs.content === 'none' || cs.content === 'normal')) continue;
     if (!e.getClientRects().length) continue;
     const w = parseFloat(cs.width), h = parseFloat(cs.height); if (!(w >= 5 && w <= 16 && h >= 5 && h <= 16) || Math.abs(w - h) > 1) continue;
