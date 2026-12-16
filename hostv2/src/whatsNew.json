@@ -2,6 +2,16 @@
   {
     "date": "2026-12-16",
     "through": "next",
+    "headline": "A private room at a restaurant is heard",
+    "bullets": [
+      "Say “renting a private room at a restaurant” when you start a plan and it is kept as your place, a restaurant, instead of left out. Its address stays open until you name the restaurant.",
+      "A plan with a town and no place no longer says “At home” on the invite. It shows the town until you say where.",
+      "A restaurant now counts as a restaurant for the risks: cleanup no longer falls on you when the room is theirs."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
     "headline": "Trips for two read like trips for two",
     "bullets": [
       "On a couples trip, the meal plans say “A table for two each night” instead of a group dinner, and a hotel no longer shows a grocery row. A hotel stay shows “A hotel or resort” in both places.",

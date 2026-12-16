@@ -22,6 +22,42 @@ const STREET_LINE = /^\d{1,6}[a-z]?\s+(?:[a-z0-9.'-]+\s+){0,4}(st|street|rd|road
 // destination — the city carries the location for those.
 const HOMEISH = /^(backyard|back\s?yard|home|house|my place|host'?s home|our (place|home|backyard))$/i;
 
+// ── THE KIND OF PLACE — ONE READER (NYE-25 triage 12/16/2026, root A1) ──────
+// `kind` below is the HOME CARVE-OUT only: 'home' or 'venue'. What sort of place
+// a named venue is (a restaurant, a bar, a hotel, a hall, a park...) is read
+// from its name, here, once, and published as `placeKind`. It used to live in
+// knownFacts as a second reader, and five comparisons asked `kind` for
+// 'restaurant', 'hotel' or 'outdoor', which it could never return. Order
+// matters: a "courthouse" is not a hall, a "beer garden" is a bar before it is
+// a garden.
+const KIND_WORDS = [
+  ['courthouse', /\b(courthouse|city hall|registry office|county clerk)\b/i],
+  // "café" ends in a letter that \b does not count as a word letter, so it is
+  // matched on its own: with a trailing \b, "La Plazuela Café" was no kind.
+  ['restaurant', /\b(restaurant|bistro|grill|kitchen|cafe|trattoria|steakhouse|tavern|brasserie|osteria|diner|eatery|cantina|taqueria|pizzeria|chophouse|supper club|ale\s?house)\b|\bcafé(?![\p{L}\p{N}_])/iu],
+  ['bar', /\b(bar|pub|brewery|brewing|taproom|winery|lounge|beer garden)\b/i],
+  ['hotel', /\b(hotel|resort|marriott|hilton|hyatt|westin|sheraton)\b/i],
+  // Not a VFW or Legion post: whether one is a hall, a bar or a restaurant room
+  // is the guess the 11/15/2026 ruling refused, so it is asked.
+  ['hall', /\b(hall|ballroom|banquet|salon|salón|clubhouse|community center|civic center|parish)\b/i],
+  ['park', /\b(park|pavilion)\b/i],
+  ['beach', /\b(beach|coast|shore)\b/i],
+  ['office', /\b(office|headquarters|workplace)\b/i],
+  ['backyard', /\b(back\s?yard|yard|garden|patio|lawn)\b/i],
+];
+const BACKYARD_WORDS = /\b(back\s?yard|yard|garden|patio|deck|lawn|outside|outdoors?)\b/i;
+// The kinds that are outdoors by what they are, for the weather and rain checks.
+export const OUTDOOR_PLACE_KINDS = Object.freeze(['park', 'beach', 'backyard']);
+
+// The kind a place's name or description says ("Coyote Grill" → restaurant,
+// "community hall" → hall), or null when the words say none.
+export function placeKindOfName(name) {
+  const n = String(name || '').trim();
+  if (!n) return null;
+  const hit = KIND_WORDS.find(([, re]) => re.test(n));
+  return hit ? hit[0] : null;
+}
+
 export function venueFor(event) {
   const ev = event || {};
   // ── A VENUE FIELD HOLDING "City, ST" IS A PLACE, NOT A VENUE NAME ────────
@@ -103,6 +139,11 @@ export function venueFor(event) {
     && OLD_HOME_GUESS.test(rawName) && !isHomeVenueName(rawName);
   const kind = staleHomeGuess ? 'venue' : (ev.venueKind || (ev.recordKind === 'host_event' && !name ? 'home' : 'venue'));
   const isHome = kind === 'home';
+  // HOME BY DEFAULT, NOT BY WORD (NYE-25 #2, 12/16/2026): an unnamed host event
+  // with no kind said reads as home so the town can plan weather and shopping,
+  // but nobody said "home". The engines keep the carve-out; the LABEL does not
+  // claim it (displayLine below).
+  const homeAssumed = isHome && !ev.venueKind;
   // CITY-LEAK-1 gate rides INSIDE the accessor: a polluted venueCity ("VFW
   // Post 3150 — Alexandria, VA") never escapes as a city again.
   // An explicit venueCity still wins; the parsed one only fills a gap.
@@ -149,6 +190,11 @@ export function venueFor(event) {
   // without a name is NOT set, even with a city" still holds, and so does the
   // production-layer reading that a town alone does not unblock.
   const isSet = isHome ? !!(city || name || address) : !!(name || address);
+  // The kind of place, from the one vocabulary above. null until a place is
+  // set, and when its name says none ("The Vault"); a "TBD" says nothing.
+  const placeKind = !isSet || /^(tbd|tba)$/i.test(name) ? null
+    : (isHome || isHomeVenueName(name)) ? (BACKYARD_WORDS.test(name) ? 'backyard' : 'home')
+      : placeKindOfName(name);
   // The SECOND venue question, distinct from isSet: an at-home event can be
   // "set" (name or city) yet still need a CITY for weather geocoding and maps.
   // The reveal blocker and the shell's city ask both ask THIS, not isSet —
@@ -181,7 +227,12 @@ export function venueFor(event) {
   //
   // A BARE CITY NEVER COUNTS: `address` is street-gated above and `name` is
   // city-rejected, so neither half can be satisfied by a town.
-  const addressSettled = !!(name || address);
+  // A DESCRIPTION IS NOT A NAME (NYE-25 #1, 12/16/2026): "A private room at a
+  // restaurant" is where she is going, kept as she said it, and a guest cannot
+  // find it. It sets the place (the plan knows what kind of place it is) and
+  // leaves the address open, so the next ask is which one, not a quiet "done".
+  const nameIsDescription = !!name && !address && /^(?:an?|the)\s/i.test(name) && !/[A-Z]/.test(name.slice(1)) && !!placeKindOfName(name);
+  const addressSettled = !!((name && !nameIsDescription) || address);
   // ── A GUEST CAN FIND THE DOOR (six root causes, cause 6, 11/23/2026) ─────
   // The OUTWARD verdict (lib/outwardReady): an invite to "my house in Fort
   // Washington, MD" cannot be found. At home only a street counts; elsewhere
@@ -213,7 +264,7 @@ export function venueFor(event) {
       // says its town and state ("VFW Post 3150 — Alexandria, VA") stands alone.
       ? (!fullAddress && (dashTail || (carries(name, city) && (!state || carries(name, state)))) ? zipTail(name)
         : [name, fullAddress || townLine].filter(Boolean).join(' · '))
-      : (isHome && city && !address && ev.isDestination !== true ? zipTail(`At home in ${joinTown(city, state, '')}`) : (fullAddress || townLine));
+      : (isHome && !homeAssumed && city && !address && ev.isDestination !== true ? zipTail(`At home in ${joinTown(city, state, '')}`) : (fullAddress || townLine));
   // The maps query names the ZIP too, and a ZIP alone is enough to ask with.
   const mapsQuery = fullAddress
     || (dashTail ? zipTail(name)
@@ -244,7 +295,7 @@ export function venueFor(event) {
   // A US state or ZIP on the record is the newer answer: a country left from an earlier place outside the US is not read.
   const usPlace = !!(state && readState(state, { position: 'whole' })) || !!zip;
   const country = usPlace ? '' : String(ev.venueCountry || (placeFromName && placeFromName.country) || '').trim().toUpperCase();
-  return { name, kind, isHome, city, state, zip, address, fullAddress, townLine, isSet, addressSettled, findable, needsCityForWeather, displayLine, mapsQuery, display, confirmed, country: country === 'US' ? '' : country, countryName: country && country !== 'US' ? nameOfCountry(country) : '' };
+  return { name, kind, placeKind, homeAssumed, isHome, city, state, zip, address, fullAddress, townLine, isSet, addressSettled, findable, needsCityForWeather, displayLine, mapsQuery, display, confirmed, country: country === 'US' ? '' : country, countryName: country && country !== 'US' ? nameOfCountry(country) : '' };
 }
 
 // ─── venueGeoQuery — what the geocoder is asked for this place ───────────────
