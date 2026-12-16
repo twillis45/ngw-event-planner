@@ -5,6 +5,7 @@
 // save, so the surface under it shows the new number the moment the panel closes. Focus returns to the key that opened it (Sheet's rule).
 // No lit key: the panel has rows and one text box, and the surface keeps its own one lit key.
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import Sheet from '@app/guestsKit/Sheet.jsx';
 import { GuestDetail } from '@app/guestsKit/GuestsPage.jsx';
 import { addNamesEdit, nameLines } from '@app/lib/guestEdits';
@@ -79,5 +80,6 @@ export function GuestPanel({ event, save, filter, onDone, neu = false }) {
 export default function GuestPanelHost({ event, save, neu }) {
   const st = useGuestPanel();
   if (!st || !event) return null;
-  return <GuestPanel key={st.filter} event={event} save={save} filter={st.filter} neu={neu} onDone={closeGuestPanel} />;
+  // In a portal on the body: the part pages (Seats, Food) are their own layer there, and a panel drawn inside the shell's tree sits under them.
+  return createPortal(<div data-neu={neu ? '1' : undefined}><GuestPanel key={st.filter} event={event} save={save} filter={st.filter} neu={neu} onDone={closeGuestPanel} /></div>, document.body);
 }
