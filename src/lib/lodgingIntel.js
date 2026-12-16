@@ -39,6 +39,7 @@ import { googleTravelTs } from './googleTravelTs';
 // dragged the entire 1.4MB playbook corpus onto the guest invite path,
 // because InviteV2 imports this module. See destLodgingOptions.js.
 import { DEST_LODGING_OPTIONS, kitchenFromLodgingPick } from './destLodgingOptions';
+import { stayType } from './stayTypes';
 import { buildTravelPlan } from './travelPlan';
 import { stayWords } from './stayWords';
 // LOCAL calendar date, from the canonical formatter in ./dates. `toISOString()`
@@ -402,6 +403,9 @@ export function kitchenSignal(event) {
   //
   //     Told beats inferred — the app's own grounding ladder, applied here. A
   //     link is us reading a URL host; this is the host answering the question.
+  // The stay the host recorded as its own kind (src/lib/stayTypes.js: a cabin, a cruise, family) tells a kitchen first.
+  const ownStay = stayType(ev.stayType);
+  if (ownStay && ownStay.kitchen !== null) return { value: ownStay.kitchen, from: 'told', basis: `You said: “${ownStay.label}”.` };
   const picks = (ev.foodChoices && typeof ev.foodChoices === 'object') ? ev.foodChoices : {};
   const pick = String(picks.dest_lodging || '').trim();
   // A room block IS a hotel — that is what a block is (kitchenFromLodgingPick).
@@ -3578,6 +3582,8 @@ export function stayTotals(event) {
  */
 export function isHostBookedRental(event) {
   const ev = event || {};
+  const ownStay = stayType(ev.stayType);
+  if (ownStay) return ownStay.id === 'rental' || ownStay.id === 'cabin';
   const picks = (ev.foodChoices && typeof ev.foodChoices === 'object') ? ev.foodChoices : {};
   const told = kitchenFromLodgingPick(String(picks.dest_lodging || '').trim());
   if (told === false) return false;

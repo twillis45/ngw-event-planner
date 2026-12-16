@@ -100,6 +100,8 @@ export async function loadApp() {
     meals: await L('src/lib/tripMeals.js'),
     lodg: await L('src/lib/lodgingIntel.js'),
     vq: await L('src/lib/vendorQuestions.js'),
+    stay: await L('src/lib/stayTypes.js'),
+    svc: await L('src/lib/playbooks/serviceStyles.js'),
   };
   return app;
 }
@@ -163,6 +165,7 @@ function foodByStay(app) {
     if (s.probe.pick && picks.includes(s.probe.pick)) recordable.push('dest_lodging');
     const tripKind = (pbs.getPlaybook('Couples Trip').decisions.find((d) => d.id === 'trip_kind') || {}).options || [];
     if (s.probe.coupleKind && tripKind.includes(s.probe.coupleKind)) recordable.push('Couples Trip trip_kind');
+    if (app.stay.stayType(s.id)) recordable.push('stayType (src/lib/stayTypes.js)');
     rec.recordedBy = recordable;
     rec.recordable = recordable.length > 0;
     // Does anything the food plan reads change when it is recorded? (kitchen is the only stay fact the food readers take)
@@ -172,10 +175,12 @@ function foodByStay(app) {
     rec.kitchenChangesFood = rec.recordable && rec.kitchen !== baseline.kitchen;
     // The trip_kind answer for a couple (cruise, all-inclusive) is a call on the board; no food reader takes it.
     const tripKindFeedsFood = false;
-    rec.feedsFood = rec.kitchenChangesFood || (recordable.includes('Couples Trip trip_kind') && tripKindFeedsFood);
+    const stayAsks = pbs.injectedDecisionsFor(ev('Group Trip', { stayType: s.id }), pbs.getPlaybook('Group Trip')).filter((d) => d.id.startsWith('stay_')).length;
+    rec.feedsFood = rec.kitchenChangesFood || stayAsks > 0 || (recordable.includes('Couples Trip trip_kind') && tripKindFeedsFood);
+    rec.foodAsks = stayAsks;
     // Meal plans offered for it: the same three for every stay.
     rec.mealPlansOffered = meals.MEAL_PLANS.map((p) => p.id);
-    rec.mealPlansAdaptToStay = false;
+    rec.mealPlansAdaptToStay = app.stay.mealPlansOffered(ev('Group Trip', { stayType: s.id }), meals.MEAL_PLANS.map((p) => p.id)).length !== meals.MEAL_PLANS.length;
     // Food asks injected for it: read the decision board the host sees for that event.
     try {
       const board = pbs.injectedDecisionsFor(g, pbs.getPlaybook('Group Trip')).map((d) => d.id);
@@ -184,7 +189,7 @@ function foodByStay(app) {
     out.push(rec);
   }
   for (const r of out) {
-    r.gap = !r.recordable ? 'large' : (r.feedsFood ? 'small' : 'large');
+    r.gap = !r.recordable ? 'large' : (r.foodAsks > 0 ? 'none' : r.feedsFood ? 'small' : 'large');
     r.evidence = !r.recordable ? 'no answer in the app names this stay; the host cannot say it'
       : r.recordedBy.join(' + ') + (r.feedsFood ? ' sets the kitchen only' : ' is recorded but no food reader takes it');
   }
@@ -208,7 +213,8 @@ function cateringByStyle(app) {
   // What the caterer record captures today (the vendor question template), per add-on.
   const tmpl = vq.getVendorRequiredQuestions({ category: 'Catering', name: 'x' }, { id: 'e', guests: [] }) || [];
   const keys = (Array.isArray(tmpl) ? tmpl : tmpl.questions || []).map((q) => `${q.key} ${q.question}`);
-  const addons = CATERER_ADDONS.map(([id, label, re]) => ({ id, label, captured: keys.some((k) => re.test(k)) }));
+  const askLabels = Object.values(app.svc.STYLE_FIELDS).map((f) => f.ask + ' ' + f.label);
+  const addons = CATERER_ADDONS.map(([id, label, re]) => ({ id, label, captured: keys.some((k) => re.test(k)) || askLabels.some((k) => re.test(k)) }));
   return { rows, addons, templateKeys: keys };
 }
 
@@ -246,6 +252,7 @@ export async function buildMatrix() {
       stayTypesNotFeedingFood: foodStay.rows.filter((r) => !r.feedsFood).length,
       stayFoodGapsLarge: foodStay.rows.filter((r) => r.gap === 'large').length,
       serviceStylesNamedByNoPlaybook: STYLE_PROBES.filter((s) => !catering.rows.some((r) => r.styles.includes(s.id))).length,
+      serviceStylesInTheTable: app.svc.SERVICE_STYLES.length, addonsAsksInTheTable: Object.keys(app.svc.STYLE_FIELDS).length,
       cateringAddonsNotCaptured: catering.addons.filter((a) => !a.captured).length,
       consistencyIssues: issues.length,
     };

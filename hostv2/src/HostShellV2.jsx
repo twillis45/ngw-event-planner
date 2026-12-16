@@ -465,6 +465,7 @@ import { venueHeadline, familyHeadline, helpHeadline, vendorsEmptyHeadline, seat
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
 import { guestItinerary, dayLabelFor } from '@app/lib/itinerary';
 import { noBoardNote, tripWord, tripKind } from '@app/lib/tripCopy';
+import { STAY_TYPES, stayTypeOf, stayPatch, mealPlansOffered } from '@app/lib/stayTypes';
 import { tripDays, celebrationNight, celebrationTitle, celebrationPlace, aroundMeals, mealsOutPayer, placeWithArticle, MEAL_PLANS, MEAL_MODES, MEAL_PAYERS, MEAL_LABEL, tripIsMultiDay, DINNER_GROUP, groupDinnerSteps } from '@app/lib/tripMeals';
 import { celebrationApplies, tripFoodMoney, aroundSummary, dinnerParts, RESTAURANT_DINNER } from '@app/lib/tripFood';
 import { spanIntel, shouldAskSpan } from '@app/lib/eventSpan';
@@ -19629,6 +19630,9 @@ export default function HostShellV2() {
               // Only "out together" meals add a step to the checklist; the
               // group meals out reach the invite (itinerary.guestFacingDays).
               const m = trip.meals;
+              const stayNow = stayTypeOf(event);
+              const plansOn = mealPlansOffered(event, MEAL_PLANS.map((p) => p.id));
+              const included = !!stayNow && stayNow.meals === 'all';
               const bySlot = new Map(m.slots.map((x) => [x.key, x]));
               const payer = mealsOutPayer(event);
               const n = trip.night;
@@ -19651,26 +19655,35 @@ export default function HostShellV2() {
                       <span className="trip-card-sub">{[n.picked ? n.label : 'Night not picked', 'evening', placeA].filter(Boolean).join(' · ')}</span>
                     </button>
                   )}
+                  {/* WHAT KIND OF STAY (owner 12/15/2026): the one question that decides the food, asked here once from the one table
+                      (src/lib/stayTypes.js). The stay's own food questions are calls on the Food page. Unanswered, it keeps the kitchen-ask hook. */}
+                  <div className="trip-card" data-stay-ask {...(!stayNow ? { 'data-kitchen-ask': '' } : {})}>
+                    <strong className="trip-card-t">What kind of stay?</strong>
+                    <GuideLine>{stayNow ? `${stayNow.label}. ${stayNow.sub}.` : (/couple/i.test(String(event.type || '')) ? 'Where you stay decides whether the food plan is a grocery run or a set of reservations.' : 'Where everyone sleeps decides whether the food plan is a grocery run or a set of reservations.')}</GuideLine>
+                    <div className="actions-row" style={{ marginTop: 'var(--sp-2)', flexWrap: 'wrap' }}>
+                      {STAY_TYPES.map((a) => (
+                        <button key={a.id} type="button" className="mini" aria-pressed={!!stayNow && stayNow.id === a.id} onClick={() => patchEvent(
+                          a.pick ? settleChoicePatch(event, 'dest_lodging', a.pick, 'host') : stayPatch(a.id),
+                          a.kitchen ? 'A kitchen — house meals are on the table.' : 'Saved — the food plan follows the stay.')}>{/couple/i.test(String(event.type || '')) ? (a.id === 'hotel' ? 'A hotel or resort' : a.id === 'rental' ? 'A rental we book' : a.label) : a.label}</button>
+                      ))}
+                    </div>
+                    <p className="v-meta">{/couple/i.test(String(event.type || '')) ? 'Same answer as “Where you are staying” — one question, saved once.' : 'Same answer as “How are guests staying?” — one question, saved once.'}</p>
+                  </div>
+                  {included ? (
+                    <div className="trip-card" data-meals-included>
+                      <strong className="trip-card-t">Meals are included</strong>
+                      <GuideLine>{`${stayNow.label.replace(/^An? /, 'The ')} serves the meals, so there is no meal plan to build. What is left is on the Food page.`}</GuideLine>
+                    </div>
+                  ) : (
+                  <>
                   <div className="shelf-label">How do the other meals work?</div>
                   <GuideLine>{`${m.total} meals ${trip.cel ? 'around the dinner' : 'on the trip'}, ${first.label} to ${last.label}. Pick a starting point, then change any meal.`}</GuideLine>
                   <OptionList ariaLabel="How do the other meals work?" style={{ marginTop: 'var(--sp-2)' }}
-                    options={MEAL_PLANS.map((p) => ({ value: p.id, label: p.label, sub: p.id === 'own' && !trip.cel ? 'Nobody plans a group meal' : p.sub }))}
+                    options={MEAL_PLANS.filter((p) => plansOn.includes(p.id)).map((p) => ({ value: p.id, label: p.label, sub: p.id === 'own' && !trip.cel ? 'Nobody plans a group meal' : p.sub }))}
                     value={m.plan} onPick={(id) => setTripMeals({ plan: id }, 'Meals set — change any one below.')} />
-                  {m.kitchen == null && (
-                    <div className="trip-card" data-kitchen-ask>
-                      <strong className="trip-card-t">Is there a kitchen?</strong>
-                      <GuideLine>{/couple/i.test(String(event.type || '')) ? 'Where you stay decides whether the food plan is a grocery run or a set of reservations.' : 'Where everyone sleeps decides whether the food plan is a grocery run or a set of reservations.'}</GuideLine>
-                      <div className="actions-row" style={{ marginTop: 'var(--sp-2)', flexWrap: 'wrap' }}>
-                        {KITCHEN_ANSWERS.map((a) => (
-                          <button key={a.id} type="button" className="mini" onClick={() => patchEvent(
-                            settleChoicePatch(event, 'dest_lodging', a.pick, 'host'),
-                            a.kitchen ? 'A kitchen — house meals are on the table.' : 'No kitchen — the meals are out or on your own.')}>{/couple/i.test(String(event.type || '')) ? (a.id === 'hotel' ? 'A hotel or resort' : a.id === 'rental' ? 'A rental we book' : a.label) : a.label}</button>
-                        ))}
-                      </div>
-                      <p className="v-meta">{/couple/i.test(String(event.type || '')) ? 'Same answer as “Where you are staying” — one question, saved once.' : 'Same answer as “How are guests staying?” — one question, saved once.'}</p>
-                    </div>
+                  </>
                   )}
-                  {m.plan && (
+                  {!included && m.plan && (
                     <div className="meal-days" data-meal-days>
                       <div className="shelf-label trip-shelf"><span>Day by day</span><span className="of">House = at the rental · Own = each on their own</span></div>
                       {trip.days.map((d) => (
@@ -19701,7 +19714,7 @@ export default function HostShellV2() {
                       ))}
                     </div>
                   )}
-                  {m.plan && m.counts.out > 0 && (
+                  {!included && m.plan && m.counts.out > 0 && (
                     <>
                       <div className="shelf-label">Who pays for the meals out</div>
                       <OptionList ariaLabel="Who pays for the meals out"

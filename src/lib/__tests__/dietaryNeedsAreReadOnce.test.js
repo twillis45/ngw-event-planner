@@ -69,6 +69,8 @@ describe('the guest rows count, in headcount mode too', () => {
   });
 });
 
+// A call's follow-ups (service style, a stay's food questions) appear once it is answered: answer to a fixed point.
+const answerFollowUps = (ev) => { let e = ev; for (let i = 0; i < 5; i += 1) { const o = openFoodChoices(e).filter((c) => !/^(diet|allerg)/i.test(c.id)); if (!o.length) break; e = { ...e, foodChoices: { ...e.foodChoices, ...Object.fromEntries(o.map((c) => [c.id, c.options[0]])) } }; } return e; };
 describe('noting the needs says only what is true (P1-14)', () => {
   test('with menu calls open, the receipt names them instead of "good to go"', () => {
     const ev = wanda({ dietaryNoted: true });
@@ -80,10 +82,10 @@ describe('noting the needs says only what is true (P1-14)', () => {
   });
 
   test('with every menu call settled, it may say the menu is good to go', () => {
-    const ev = wanda({
+    const ev = answerFollowUps(wanda({
       dietaryNoted: true,
       foodChoices: { food_style: 'Drop-off catering / buffet', format: 'Buffet (mains + sides)', bar: 'Beer + wine only' },
-    });
+    }));
     expect(openFoodChoices(ev)).toEqual([]);
     expect(dietaryNotedReceipt(ev)).toBe('Dietary needs noted — the menu is good to go.');
   });
