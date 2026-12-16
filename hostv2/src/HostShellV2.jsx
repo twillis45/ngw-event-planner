@@ -7260,7 +7260,6 @@ export default function HostShellV2() {
     }
   }, [sheet]); // eslint-disable-line react-hooks/exhaustive-deps
   const sheetOpenerRef = useRef(null);       // the tile or button the open sheet came from, kept across a swap between sheets
-  const sheetNowRef = useRef(null); sheetNowRef.current = sheet; // each render: the sheet that is open now (an effect cleanup reads it to tell a close from a swap)
   const sheetRef = useRef(null);              // the .sheet dialog container (a11y focus mgmt)
   const sheetBodyRef = useRef(null);          // .sheet-body, the sheet's scroller (the footer docks below it)
 
