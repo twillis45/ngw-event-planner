@@ -3606,6 +3606,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .vcard{background:var(--card); border:1px solid var(--line-soft); border-radius:var(--r-lg);/* card-radius unification (was 18px) — see .card */
   padding:var(--pad-card-compact); margin-bottom:var(--sp-3); cursor:pointer; box-shadow:inset 0 1px 0 var(--sheen);/* audit R2 */
   transition:border-color var(--ms-ambient) var(--ease-standard), box-shadow var(--ms-ambient) var(--ease-standard)}
+.vcard:focus-visible{outline:2px solid var(--steel); outline-offset:3px}
 .vcard.open{border-color:var(--steel-tint); box-shadow:inset 0 1px 0 var(--sheen), 0 10px 30px -18px rgba(0,0,0,.3)}
 .vc-head{display:flex; align-items:center; gap:var(--sp-3)}
 /* 24px, down from 40 (ruling clause 2: "monogram to 20px or gone"). At 40 the

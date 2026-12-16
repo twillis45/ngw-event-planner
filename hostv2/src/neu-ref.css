@@ -1,0 +1,13 @@
+/* <Ref> (Ref.jsx): copy that names something the host can open. Accent ink + a 1px underline; no fill, no shadow, no new color, never the lit key.
+   Inline in a sentence the text is the target; the ::after grows the hit area to >= 24px tall (WCAG 2.2 SC 2.5.8) without moving a line.
+   A block Ref is a full-row 44px target. */
+.neu-ref{ appearance:none; -webkit-appearance:none; background:none; border:0; margin:0; padding:0; font:inherit; letter-spacing:inherit; text-align:inherit;
+  color:var(--neu-c-accent-ink, currentColor); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; cursor:pointer; position:relative; display:inline; }
+.neu-ref::after{ content:''; position:absolute; left:-3px; right:-3px; top:50%; height:max(100%, 28px); transform:translateY(-50%); }
+.neu-ref:focus-visible{ outline:2px solid var(--neu-c-accent, currentColor); outline-offset:2px; border-radius:3px; }
+.neu-ref-block{ display:flex; align-items:center; min-height:44px; width:100%; }
+.neu-ref-block::after{ display:none; }
+/* an address on its own line: a 44px-tall target (the app's floor), still inline-sized */
+.neu-ref-fit{ display:inline-flex; align-items:center; min-height:44px; }
+.neu-ref-fit::after{ display:none; }
+@media (forced-colors:active){ .neu-ref{ color:LinkText; } }
