@@ -39,6 +39,7 @@ import { googleTravelTs } from './googleTravelTs';
 // dragged the entire 1.4MB playbook corpus onto the guest invite path,
 // because InviteV2 imports this module. See destLodgingOptions.js.
 import { DEST_LODGING_OPTIONS, kitchenFromLodgingPick } from './destLodgingOptions';
+import { stayType } from './stayTypes';
 import { buildTravelPlan } from './travelPlan';
 import { stayWords } from './stayWords';
 // LOCAL calendar date, from the canonical formatter in ./dates. `toISOString()`
@@ -402,6 +403,9 @@ export function kitchenSignal(event) {
   //
   //     Told beats inferred — the app's own grounding ladder, applied here. A
   //     link is us reading a URL host; this is the host answering the question.
+  // The stay the host recorded as its own kind (src/lib/stayTypes.js: a cabin, a cruise, family) tells a kitchen first.
+  const ownStay = stayType(ev.stayType);
+  if (ownStay && ownStay.kitchen !== null) return { value: ownStay.kitchen, from: 'told', basis: `You said: “${ownStay.label}”.` };
   const picks = (ev.foodChoices && typeof ev.foodChoices === 'object') ? ev.foodChoices : {};
   const pick = String(picks.dest_lodging || '').trim();
   // A room block IS a hotel — that is what a block is (kitchenFromLodgingPick).
@@ -476,10 +480,12 @@ export function kitchenConsequence(event) {
 
   const sig = kitchenSignal(ev);
   const k = sig.value;
+  // A recorded stay (src/lib/stayTypes.js) is the one answer: the cockpit never re-asks it, whatever its kitchen says.
+  const stayRecorded = !!stayType(ev.stayType);
   // An INFERRED answer keeps the answers on offer — it is a good guess about a
   // decision that sets the entire food plan, and the host must be able to
   // overrule it in place. An answer the host TOLD us needs no such escape.
-  const correctable = sig.from === 'inferred' ? KITCHEN_ANSWERS : [];
+  const correctable = sig.from === 'inferred' && !stayRecorded ? KITCHEN_ANSWERS : [];
   if (k === true) {
     return {
       state: 'kitchen', answered: true, from: sig.from, basis: sig.basis,
@@ -495,6 +501,9 @@ export function kitchenConsequence(event) {
       detail: 'So the food plan is reservations. A shopping list is not the plan for a hotel stay.',
       answers: correctable,
     };
+  }
+  if (stayRecorded) {
+    return { state: 'stay', answered: true, from: 'told', basis: `You said: “${stayType(ev.stayType).label}”.`, headline: 'The kitchen depends on the stay.', detail: 'This stay does not say whether there is a kitchen, so the food plan stays open on it.', answers: [] };
   }
   // NOT TOLD. Never assume a hotel — say it is open, and offer the answer.
   return {
@@ -3578,6 +3587,8 @@ export function stayTotals(event) {
  */
 export function isHostBookedRental(event) {
   const ev = event || {};
+  const ownStay = stayType(ev.stayType);
+  if (ownStay) return ownStay.id === 'rental' || ownStay.id === 'cabin';
   const picks = (ev.foodChoices && typeof ev.foodChoices === 'object') ? ev.foodChoices : {};
   const told = kitchenFromLodgingPick(String(picks.dest_lodging || '').trim());
   if (told === false) return false;

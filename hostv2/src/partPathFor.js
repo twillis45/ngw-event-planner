@@ -36,7 +36,13 @@ export function partPathFor(page, x) {
   const { event, engine } = x;
   const a = x.a || {};
   switch (page) {
-    case 'food': { const s = foodPathState(event, x.foodPlan, { noKitchen: x.noKitchen }); return { s, path: partPath(FOOD_PART, s, led(engine)) }; }
+    case 'food': {
+      const s = foodPathState(event, x.foodPlan, { noKitchen: x.noKitchen });
+      // A lead that is a menu call with no pick of ours is named for the work, not by the board's "Open the food plan".
+      const eng = led(engine);
+      const named = eng && eng.engine.step === 'menu' && !engine.lead.pick && s.menuOpen.length ? FOOD_PART.action(s, 'menu') : null;
+      return { s, path: partPath(FOOD_PART, s, named ? { engine: { ...eng.engine, label: named.label } } : eng) };
+    }
     case 'venue': { const s = venuePathState(event); return { s, path: partPath(VENUE_PART, s, led(engine)) }; }
     case 'money': { const s = moneyPathState(event, x.spend); return { s, path: partPath(MONEY_PART, s, led(engine)) }; }
     case 'vendors': {

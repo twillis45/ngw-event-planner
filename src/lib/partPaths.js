@@ -39,6 +39,9 @@ const approachIdOf = (ev) => safe(() => whoCooksCallId(ev && ev.type), null);
 /** The approach answer in a few words: "Potluck — host makes the main…" → "Potluck". */
 export const shortPick = (pick) => String(pick || '').split(/\s+—\s+|,\s+|;\s+/)[0].trim();
 
+// The menu step's key, named for the work: one place, so a lit key never says "Open the food plan" while calls are open.
+export const menuCallsLabel = (n) => (n === 1 ? 'Make the menu call' : 'Make the ' + n + ' menu calls');
+
 export const FOOD_PART = {
   key: 'food',
   questions: [
@@ -75,7 +78,7 @@ export const FOOD_PART = {
       value: (s) => s.bought + ' of ' + s.lines + ' bought' },
   ],
   action: (s, current) => {
-    if (current === 'menu') return { step: 'menu', kind: 'menu', label: s.menuOpen.length === 1 ? 'Make the menu call' : 'Make the ' + s.menuOpen.length + ' menu calls' };
+    if (current === 'menu') return { step: 'menu', kind: 'menu', label: menuCallsLabel(s.menuOpen.length) };
     if (current === 'diet') return { step: 'diet', kind: 'diet', label: 'Note dietary needs' };
     if (current === 'bring') { const left = s.bring.total - s.bring.named; return { step: 'bring', kind: 'bring', label: left === 1 ? 'Name who brings the last dish' : 'Name who brings ' + left + ' dishes' }; }
     if (current === 'list') return { step: 'list', kind: 'add', label: 'Add an item' };
