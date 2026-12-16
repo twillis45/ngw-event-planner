@@ -70,8 +70,8 @@ describe('reset contract — delete + reseed with fresh identity', () => {
     const { events, removed } = withDemoSeeded([real, oldDemo], NOW + 60000);
     expect(removed).toEqual([oldDemo.id]);
     expect(events.some(e => e.id === 'ev-real')).toBe(true);
-    expect(events.filter(isDemoEvent)).toHaveLength(1);
-    expect(events.find(isDemoEvent).id).not.toBe(oldDemo.id);
+    expect(events.filter(isDemoEvent)).toHaveLength(3);
+    expect(events.filter(isDemoEvent).some(e => e.id === oldDemo.id)).toBe(false);
   });
 
   test('withDemoRemoved strips only demo events', () => {
