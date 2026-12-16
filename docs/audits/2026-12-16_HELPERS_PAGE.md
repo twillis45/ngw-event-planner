@@ -52,3 +52,21 @@ is recorded under open items.
   it never shows one person with many items.
 * Confirm key: "Confirm Rae" (names the one who is open), one lit key in the pane.
 * Parity row (docs/audits/2026-12-12_CANVAS_CODE_PARITY.json): BX-space-D/IL "unknown, low"; SS1 "partly".
+
+### Measured on the built page before the change
+
+Plan: Winter Cookout, 12 guests, what to bring covered, one person (Vida Hanyes) owning seven dishes, none confirmed. Built from
+`origin/neu-preview`, driven by `e2e/theHelpersPageMakesSense.spec.mjs` (written first, run red against that build; 91 of 105 runs failed,
+14 passed: the ALLOK cases, where "All covered" is true). The 1440 dark capture reproduces the owner's screenshot.
+
+| Measure | Before | Wanted |
+|---|---|---|
+| Headline, 1440/820/390, dark and light | "All covered" in 42 of 42 runs of the one-person plan | never "covered" while a helper is open |
+| People drawn in the strip / in the list | 7 / 7 (the same person) | 1 / 1 |
+| Bare numbers with no unit (1440) | "7" | none |
+| Trailing status words in the list | seven copies of "Not confirmed" | said once |
+| Confirm key | "Confirm Vida Hanyes" (one of seven jobs; the label does not say so) | who and how many |
+| Space tile dot (rail) | grey, open | agrees with the headline |
+| Tile label "Space & helpers" | wraps to two lines at the word break; read from the capture, not measured (tile CSS is `neu-rail-scroll`'s) | no mid-word break |
+
+The 1440 capture also shows the strip drawing seven identical "VH" circles.
