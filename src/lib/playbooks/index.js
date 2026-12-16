@@ -21,6 +21,8 @@ import { sharedSafetyRisksFor, inWarmMonths } from './sharedSafety';
 import { sharedCommonRisksFor } from './sharedCommon';
 import { cashBarDecisionsFor, cashBarKeeps, aliasedChoices } from './cashBarCover';
 import { cateredCourseDecisionsFor, cateredCourseCovers, cateredCoursePendingWhy } from './cateredCourse';
+import { serviceStyleDecisionsFor } from './serviceStyles';
+import { stayFoodDecisionsFor } from './stayFood';
 import { buildFacts, proposedPickFor, resolveCopy } from './recommendedPick';
 import { matchGuestIndexByName } from '../guestMerge';
 import { ANCHOR_HOUR, parseStartMinutes, eventArrivalMinutes } from '../eventWhen';
@@ -180,6 +182,9 @@ const DECISION_INJECTORS = [
   (event, pb) => cashBarDecisionsFor(pb, (id) => aliasedChoices(event && event.foodChoices)[id]),
   // With one catered course, which course it is (owner, 11/23/2026).
   (event, pb) => cateredCourseDecisionsFor(pb),
+  // With a caterer, how the food is served and what that style needs; with a recorded stay, what the stay makes the host ask (owner, 12/15/2026).
+  (event, pb) => serviceStyleDecisionsFor(event, pb, (() => { try { const a = foodApproach(event); const fc = (event && event.foodChoices) || {}; const told = (a.decisionId && fc[a.decisionId] != null) || !!fc.sourcing; return { usesCaterer: told && a.usesCaterer === true, communityBrings: told && a.communityBrings === true }; } catch (_e) { return null; } })()),
+  (event) => stayFoodDecisionsFor(event),
 ];
 
 // ─── namedHelperCount — how many people the host has said are helping ────────

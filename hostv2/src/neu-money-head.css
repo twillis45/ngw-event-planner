@@ -42,7 +42,7 @@
 [data-neu] .neu-ml-head p{ margin:4px 0 0; font-size:13px; line-height:1.45; color:var(--neu-c-ink2); }
 [data-neu] .neu-ml{ display:flex; flex-direction:column; gap:10px; padding:10px; border-radius:26px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
 [data-neu] .neu-ml-item{ display:flex; flex-direction:column; }
-[data-neu] .neu-ml-row{ display:block; width:100%; padding:14px 16px 12px; border:0; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); font:inherit; color:var(--neu-c-ink); text-align:left; cursor:pointer; transition:box-shadow .16s ease, transform .16s ease; }
+[data-neu] .neu-ml-row{ display:block; width:100%; padding:14px 16px 12px; border:0; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); font:inherit; color:var(--neu-c-ink); text-align:left; cursor:pointer; transition:box-shadow var(--ms-fast) ease, transform var(--ms-fast) ease; }
 [data-neu] .neu-ml-row:active{ box-shadow:var(--neu-press); transform:translateY(1px); }
 [data-neu] .neu-ml-row:focus-visible{ outline:2px solid var(--neu-now); outline-offset:3px; }
 [data-neu] .neu-ml-row .line{ padding:0 0 10px !important; font-weight:650; }
@@ -54,7 +54,7 @@
 [data-neu] .neu-ml-item > .v-meta{ padding:8px 6px 2px !important; font-size:12.5px; line-height:1.45; color:var(--neu-c-ink2); }
 [data-neu] .neu-ml-item > .later-row{ margin:8px 2px 2px !important; border-radius:16px !important; background:var(--neu-c-page) !important; box-shadow:var(--neu-carve); }
 [data-neu] .neu-ml-item > .later-row .t{ color:var(--neu-c-ink) !important; }
-[data-neu] .neu-ml-pay{ display:flex; align-items:center; gap:14px; width:100%; margin:14px 0 4px; padding:14px 16px; min-height:64px; border:0; border-radius:22px; background:var(--neu-c-page); box-shadow:var(--neu-raise); font:inherit; color:var(--neu-c-ink); text-align:left; cursor:pointer; transition:box-shadow .16s ease, transform .16s ease; }
+[data-neu] .neu-ml-pay{ display:flex; align-items:center; gap:14px; width:100%; margin:14px 0 4px; padding:14px 16px; min-height:64px; border:0; border-radius:22px; background:var(--neu-c-page); box-shadow:var(--neu-raise); font:inherit; color:var(--neu-c-ink); text-align:left; cursor:pointer; transition:box-shadow var(--ms-fast) ease, transform var(--ms-fast) ease; }
 [data-neu] .neu-ml-pay:active{ box-shadow:var(--neu-press); transform:translateY(1px); }
 [data-neu] .neu-ml-pay:focus-visible{ outline:2px solid var(--neu-now); outline-offset:3px; }
 [data-neu] .neu-ml-pay-plus{ display:grid; place-items:center; flex:none; width:38px; height:38px; border-radius:50%; background:var(--neu-c-page); box-shadow:var(--neu-carve); font-size:22px; font-weight:600; color:var(--neu-c-ink2); }

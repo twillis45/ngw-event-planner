@@ -90,6 +90,7 @@ import { isSolemnEvent } from '@app/lib/solemn';
 import { heroStatusLine } from '@app/lib/heroStatusLine';
 import { heroLateSubject, heroOwedRows, numberWord, capFirst } from '@app/lib/nextStepWords';
 import { heroAskFor, heroRecord, foodCallsAsk, asksForTheVenue } from '@app/lib/heroAsk';
+import { RefDoors } from './Ref.jsx';   // <Ref>: copy that names a place opens it through goToSection / routeSheet below
 import { focusLanding, landOn } from './focusLanding.js';   // the ONE landing for every go-fill-this-in CTA (scroll clear, focus, halo)
 import { landingSelectors } from './landingTargets.js'; // the ASK vocabulary — see src/lib/heroAsk.js
 // ONE selected decision across the hero, the panel and the CTA — see src/lib/selectedAction.js
@@ -467,6 +468,7 @@ import { venueHeadline, familyHeadline, helpHeadline, vendorsEmptyHeadline, seat
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
 import { guestItinerary, dayLabelFor } from '@app/lib/itinerary';
 import { noBoardNote, tripWord, tripKind } from '@app/lib/tripCopy';
+import { STAY_TYPES, stayTypeOf, stayPatch, mealPlansOffered, noKitchenWords } from '@app/lib/stayTypes';
 import { tripDays, celebrationNight, celebrationTitle, celebrationPlace, aroundMeals, mealsOutPayer, placeWithArticle, MEAL_PLANS, MEAL_MODES, MEAL_PAYERS, MEAL_LABEL, tripIsMultiDay, DINNER_GROUP, groupDinnerSteps } from '@app/lib/tripMeals';
 import { celebrationApplies, tripFoodMoney, aroundSummary, dinnerParts, RESTAURANT_DINNER } from '@app/lib/tripFood';
 import { spanIntel, shouldAskSpan } from '@app/lib/eventSpan';
@@ -590,6 +592,7 @@ import { installPress, pressPrefs, setPressPref, keyClick, buzz, reduceMotion } 
 import NeuMoneyHead from './NeuMoneyHead.jsx';
 import HoldToConfirm, { PlanLights } from './HoldToConfirm.jsx';
 import NeuItemSheet from './NeuItemSheet.jsx';
+import { focusKeepScroll } from './focusKeepScroll.js';
 
 
 const fmt = formatCurrency;
@@ -6844,7 +6847,10 @@ export default function HostShellV2() {
   // The header's weather slot (owner ruling 11/23/2026): on a tall iPad the
   // weather pill rides the date line instead of floating over the board.
   const [ttWxSlot, setTtWxSlot] = useState(null);
-  const placeWx = (el) => (ttHead ? (ttWxSlot ? createPortal(el, ttWxSlot) : null) : el);
+  // Beside the sidebar the weather is a band IN the plan column, above the board (owner 12/16/2026: the fixed pill
+  // sat over the plan's own text); on the tall header it rides the date line. One slot each, never over the content.
+  const [deskWxSlot, setDeskWxSlot] = useState(null);
+  const placeWx = (el) => { const slot = ttHead ? ttWxSlot : deskWxSlot; return slot ? createPortal(el, slot) : null; };
   // THE RIBBON (owner, 11/22/2026): the plan-parts ledger the chips and the
   // .eprog strips read, plus which open part the hero question is about.
   const tallRibbon = ttHead ? planRibbon(phaseCues, askMode ? queue[0] : null) : null;
@@ -7271,6 +7277,13 @@ export default function HostShellV2() {
       }, 120);
     }
   }, [sheet]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lastTriggerRef = useRef({ el: null, t: 0 });
+  useEffect(() => {
+    const rec = (e) => { const t = e.target && e.target.closest && e.target.closest('button, a[href], [role="button"], summary'); if (t && !t.closest('[role="dialog"]')) lastTriggerRef.current = { el: t, t: Date.now() }; };
+    document.addEventListener('pointerdown', rec, true); document.addEventListener('focusin', rec, true);
+    return () => { document.removeEventListener('pointerdown', rec, true); document.removeEventListener('focusin', rec, true); };
+  }, []);
+  const sheetOpenerRef = useRef(null);       // the tile or button the open sheet came from, kept across a swap between sheets
   const sheetRef = useRef(null);              // the .sheet dialog container (a11y focus mgmt)
   const sheetBodyRef = useRef(null);          // .sheet-body, the sheet's scroller (the footer docks below it)
 
@@ -7461,7 +7474,7 @@ export default function HostShellV2() {
     // holding roughly 700px/s: 24px still opens in the 240ms floor, 320px now
     // takes 457ms instead of 300. Far sheets read as travelling further
     // rather than faster, which is what distance is supposed to mean.
-    el.style.setProperty('--sheet-ms', Math.round(Math.max(240, Math.min(520, fromY / 0.7))) + 'ms');
+    el.style.setProperty('--sheet-ms', Math.round(Math.max(240, Math.min(260, fromY / 0.7))) + 'ms');
     el.style.animation = '';
   }, [sheet && sheet.kind, sheet && sheet.focus]);
   // The meaning sheet can be opened generically (Sections directory) which
@@ -7733,7 +7746,7 @@ export default function HostShellV2() {
     const onKey = (e) => {
       if (e.key === 'Escape' && shellPane && shellMenu) {
         e.preventDefault(); e.stopImmediatePropagation(); setShellMenu(false);
-        try { shellMenuBtnRef.current && shellMenuBtnRef.current.focus(); } catch { /* not mounted */ }
+        try { shellMenuBtnRef.current && focusKeepScroll(shellMenuBtnRef.current); } catch { /* not mounted */ }
         return;
       }
       if (e.metaKey || e.ctrlKey || e.altKey || typing(document.activeElement) || paletteOpen || guestsKitPage) return;
@@ -7912,12 +7925,20 @@ export default function HostShellV2() {
   // runs first and Escape only closes the sheet when focus isn't in a text box.
   useEffect(() => {
     if (!sheet) return undefined;
-    const opener = document.activeElement; // who opened us (a button, usually)
+    // Who opened us (a button, usually). Pressing another tile while a sheet is open swaps the sheet without closing it: the old opener must not take
+    // focus back in between (it would scroll the tile list to it, and the next sheet would then read it as ITS opener, so Esc went to the wrong tile).
+    // The opener is the last button the user pressed or focused OUTSIDE a dialog, read from the capture listeners below, not from document.activeElement:
+    // by the time this effect runs an autofocus field in the new sheet (Ask) already holds focus, and Safari never focuses a button on a click.
+    const trig = lastTriggerRef.current;
+    const a0 = document.activeElement;
+    if (trig.el && document.contains(trig.el) && Date.now() - trig.t < 2500) sheetOpenerRef.current = trig.el;
+    else if (a0 && a0 !== document.body && !(a0.closest && a0.closest('[role="dialog"]'))) sheetOpenerRef.current = a0;
+    const opener = sheetOpenerRef.current;
     const sheetKindForFocus = sheet.kind;
     const el = sheetRef.current;
     // Move focus into the dialog on open — but never yank it from a child that
     // already claimed focus (an autoFocus input in the sheet body).
-    if (el && !el.contains(document.activeElement)) el.focus();
+    if (el && !el.contains(document.activeElement)) focusKeepScroll(el);
     const onKey = (e) => {
       // A sheet on top of this one (the calendar's step sheet, the kit's one
       // Sheet) handled the key first: Tab stays in it, Escape closes it only.
@@ -7956,13 +7977,17 @@ export default function HostShellV2() {
       window.removeEventListener('keydown', onKey, false);
       // Restore focus to the opener (no-op if it's gone or was a programmatic
       // open from voice/routes with no real DOM trigger).
-      if (opener && opener !== document.body && typeof opener.focus === 'function' && document.contains(opener)) opener.focus();
+      // preventScroll: the opener is usually a rail tile, and the rail is a panel that scrolls on its own. A tile pressed after the list was scrolled
+      // away from the opener made this focus() scroll the panel to bring the OPENER back (owner 12/15/2026: "some tiles when pressed scroll to top").
+      if (sheetNowRef.current) return; // a swap to another sheet: the new effect keeps the opener
+      sheetOpenerRef.current = null;
+      if (opener && opener !== document.body && typeof opener.focus === 'function' && document.contains(opener)) focusKeepScroll(opener);
       // Space, seats & helpers is opened from its part page's More menu, which has closed by now: its opener is gone, so focus
       // goes to the More key it came from rather than to the body (owner 12/15/2026, rebuilt sheet).
       else if (sheetKindForFocus === 'space') {
         const more = [...document.querySelectorAll('[data-parts-kit="space"] button')].find((b) => b.getAttribute('aria-label') === 'More');
         // after the part page under the sheet has left its inert state (it re-renders once the sheet is gone)
-        if (more) setTimeout(() => more.focus(), 60);
+        if (more) setTimeout(() => focusKeepScroll(more), 60);
       }
     };
   }, [sheet]);
@@ -13175,7 +13200,7 @@ export default function HostShellV2() {
   // instead of being stranded at the top of a now-static screen.
   useEffect(() => {
     if (revealed && revealPhase === 'rest' && revealCtaRef.current) {
-      try { revealCtaRef.current.focus(); } catch { /* focus is best-effort */ }
+      try { focusKeepScroll(revealCtaRef.current); } catch { /* focus is best-effort */ }
     }
   }, [revealed, revealPhase]);
   const customPlan = useMemo(() => {
@@ -13697,7 +13722,15 @@ export default function HostShellV2() {
     setDayofHidden, setRosDragId, setRosOverId, setSheet, setTimeEditIds, solemn, stage, timeEditIds, toast,
     toggleTask, ttHead, headerMenu, vf, writeRosCue, writeStartTime, wx
   };
+  // THE DOORS A <Ref> MAY USE (src/Ref.jsx): this component's own goToSection and routeSheet, and the one label source (sectionGroups) for where each goes. No second router.
+  const refDoorRow = (k) => shellDoors().flatMap((g) => g.rows).find((r) => r.k === k) || null;
+  const refDoors = {
+    has: (k) => !!refDoorRow(k), labelOf: (k) => (refDoorRow(k) || {}).label || '', open: (k) => goToSection(k),
+    canRoute: (r) => { try { const x = resolveRoute(r); return !!(x && refDoorRow(x.kind)); } catch { return false; } },
+    routeLabel: (r) => { try { return (refDoorRow(resolveRoute(r).kind) || {}).label || ''; } catch { return ''; } }, openRoute: (r) => routeSheet(r),
+  };
   return (
+    <RefDoors.Provider value={refDoors}>
     <div className={['stagewrap', stageMode].filter(Boolean).join(' ')}
       data-bp={bp} data-wide={isWideScreen ? '1' : '0'} data-rail={railUp ? '1' : '0'}
       data-railmin={railUp && railMin && !shortSide ? '1' : '0'} data-tall={tallTablet ? '1' : '0'} data-pill={phonePill ? '1' : '0'}
@@ -13971,7 +14004,7 @@ export default function HostShellV2() {
       {/* has-nextbar: the .next-bar is absolutely positioned over the scroll area,
           so the container reserves room for it exactly while it shows — same
           condition as its render below. See the note at .next-bar in styles.css. */}
-      <div className={'app' + (stage === 'day' ? ' dark-stage' : '') + (elegantMode ? ' app-elegant' : '') + ((wxImpact || travelWx) && stage === 'plan' ? ' has-wxpill' : '') + (stage === 'plan' && !heroInView && !ttHead && !shellOn ? ' has-nextbar' : '') + (shellTabs ? ' has-phone-search' : '')} id="app" ref={appRef} inert={splash !== 'gone'}
+      <div className={'app' + (stage === 'day' ? ' dark-stage' : '') + (elegantMode ? ' app-elegant' : '') + ((wxImpact || travelWx) && stage === 'plan' && ttHead ? ' has-wxpill' : '') + (stage === 'plan' && !heroInView && !ttHead && !shellOn ? ' has-nextbar' : '') + (shellTabs ? ' has-phone-search' : '')} id="app" ref={appRef} inert={splash !== 'gone'}
         data-bp={bp} data-wide={isWideScreen ? '1' : '0'} data-rail={railUp ? '1' : '0'} data-tall={tallTablet ? '1' : '0'} data-pill={phonePill ? '1' : '0'}>
         {/* dash-hold: same mechanism as .welcome.splash-hold — any one-shot
             entrance animation in here (sweepcard's cardin, etc.) pauses at
@@ -14233,6 +14266,7 @@ export default function HostShellV2() {
           )}
 
           {/* ══════════ PLAN ══════════ */}
+          {stage === 'plan' && !ttHead && <div className="wx-band" ref={setDeskWxSlot} />}
           {stage === 'plan' && (
             /* `.board` scopes the one-lit-button rule (styles.css, ".board >
                :not(.hero) .cta"): outside the hero, the board's buttons are soft. */
@@ -14267,8 +14301,8 @@ export default function HostShellV2() {
                   try {
                     const gcr = guestCountResolved(event);
                     const grp = whoIsConfirmedGroups(event, confirmationByVendor, helperAnswerByKey) || {};
-                    const parts = [['replies', gcr && gcr.reason === 'pending-rsvps' ? Number(gcr.pending) || 0 : 0], ['helpers', grp.helpers ? grp.helpers.count : 0], [tripWord(event, 'waitingBookings', 'vendors'), grp.vendors ? grp.vendors.count : 0]].filter(([, n]) => n > 0);
-                    return { n: parts.reduce((a, [, n]) => a + n, 0), words: parts.map(([w]) => w).join(', ') };
+                    const parts = [['replies', gcr && gcr.reason === 'pending-rsvps' ? Number(gcr.pending) || 0 : 0, 'guests'], ['helpers', grp.helpers ? grp.helpers.count : 0, 'space'], [tripWord(event, 'waitingBookings', 'vendors'), grp.vendors ? grp.vendors.count : 0, 'vendors']].filter(([, n]) => n > 0);
+                    return { n: parts.reduce((a, [, n]) => a + n, 0), words: parts.map(([w]) => w).join(', '), pieces: parts.map(([word, , to]) => ({ word, to })) };
                   } catch { return null; }
                 })()} />
               )}
@@ -14405,7 +14439,7 @@ export default function HostShellV2() {
                   );
                 })();
                 return (
-                  <div className="yp" data-your-plan onKeyDown={(e) => { if (e.key === 'Escape' && deskMore && !deskSel) { setDeskMore(false); setTimeout(() => { try { const b = document.querySelector('[data-yp-more]'); if (b) b.focus(); } catch { /* courtesy */ } }, 0); } }}>
+                  <div className="yp" data-your-plan onKeyDown={(e) => { if (e.key === 'Escape' && deskMore && !deskSel) { setDeskMore(false); setTimeout(() => { try { const b = document.querySelector('[data-yp-more]'); if (b) focusKeepScroll(b); } catch { /* courtesy */ } }, 0); } }}>
                     <div className="yp-head" data-yp-head>
                       <h2 className="yp-title">Your plan</h2>
                       <p className="yp-sub">{[String(event.name || '').trim(), when].filter(Boolean).join(' · ')}</p>
@@ -14434,7 +14468,7 @@ export default function HostShellV2() {
                           <div className="yp-panel">
                             {dg.doors.map((d) => {
                               if (d.kind === 'more') return (
-                                <button key="more" type="button" className="yp-row neu-am-more" data-yp-more aria-expanded={moreOpen} onClick={() => { setDeskMore(!moreOpen); setTimeout(() => { try { const b = document.querySelector('[data-yp-more]'); if (b) b.focus(); } catch { /* focus is a courtesy */ } }, 0); }}>
+                                <button key="more" type="button" className="yp-row neu-am-more" data-yp-more aria-expanded={moreOpen} onClick={() => { setDeskMore(!moreOpen); setTimeout(() => { try { const b = document.querySelector('[data-yp-more]'); if (b) focusKeepScroll(b); } catch { /* focus is a courtesy */ } }, 0); }}>
                                   {sectionIcon('sections')}
                                   <span className="yp-name">{d.label}<small>{moreOpen ? 'Put the rest away' : 'The rest of the plan'}</small></span><span className="neu-yp-key" aria-hidden="true">{d.key}</span>
                                 </button>
@@ -18214,7 +18248,7 @@ export default function HostShellV2() {
             // expressions (no second formula): Food's all-in range (or "Eaten
             // out" with no kitchen), Money's room left or over.
             heroes={{
-              food: noKitchen ? { label: 'Food for the trip', figure: 'Eaten out' }
+              food: noKitchen ? { label: 'Food for the trip', figure: noKitchenWords(event).figure }
                 : (foodPlan && foodPlan.hasRealCount) ? (() => { try { const t = allInTotal(foodPlan, capacity); return { figure: moneyRange(t.low, t.high, fmt) }; } catch { return null; } })()
                 : null,
               money: (() => {
@@ -18237,7 +18271,8 @@ export default function HostShellV2() {
               // Food, drinks & supplies
               list: legacy('food'),
               estimate: () => { setEstOpen(true); legacy('food')(); },
-              choices: () => { setFoodSect(m => ({ ...m, choices: true })); legacy('food')(); },
+              // Lands ON the open calls: the sheet opens at its end otherwise, past the question.
+              choices: () => { setFoodSect(m => ({ ...m, choices: true })); legacy('food')(); [150, 450, 900, 1400].forEach((ms) => setTimeout(() => { try { const el = [...document.querySelectorAll('.sheet-body .sect-h')].find((h) => /^Your choices/.test(h.textContent || '')); if (el) el.scrollIntoView({ block: 'start' }); } catch { /* the sheet is still the right landing */ } }, ms)); },
               diet: over({ kind: 'food', focus: 'diet' }),
               bring: legacy('bringing'),
               bringDish: (id) => legacy('bringing', { focus: id })(),
@@ -19561,6 +19596,9 @@ export default function HostShellV2() {
               // Only "out together" meals add a step to the checklist; the
               // group meals out reach the invite (itinerary.guestFacingDays).
               const m = trip.meals;
+              const stayNow = stayTypeOf(event);
+              const plansOn = mealPlansOffered(event, MEAL_PLANS.map((p) => p.id));
+              const included = !!stayNow && stayNow.meals === 'all';
               const bySlot = new Map(m.slots.map((x) => [x.key, x]));
               const payer = mealsOutPayer(event);
               const n = trip.night;
@@ -19583,26 +19621,32 @@ export default function HostShellV2() {
                       <span className="trip-card-sub">{[n.picked ? n.label : 'Night not picked', 'evening', placeA].filter(Boolean).join(' · ')}</span>
                     </button>
                   )}
+                  {/* WHAT KIND OF STAY (owner 12/15/2026): the one question that decides the food, asked here once from the one table
+                      (src/lib/stayTypes.js). The stay's own food questions are calls on the Food page. Unanswered, it keeps the kitchen-ask hook. */}
+                  <div className="trip-card" data-stay-ask {...(!stayNow ? { 'data-kitchen-ask': '' } : {})}>
+                    <strong className="trip-card-t">What kind of stay?</strong>
+                    <GuideLine>{stayNow ? `${stayNow.label}. ${stayNow.sub}.` : (/couple/i.test(String(event.type || '')) ? 'Where you stay decides whether the food plan is a grocery run or a set of reservations.' : 'Where everyone sleeps decides whether the food plan is a grocery run or a set of reservations.')}</GuideLine>
+                    <OptionList ariaLabel="What kind of stay?" style={{ marginTop: 'var(--sp-2)' }}
+                      options={STAY_TYPES.map((a) => ({ value: a.id, label: /couple/i.test(String(event.type || '')) ? (a.id === 'hotel' ? 'A hotel or resort' : a.id === 'rental' ? 'A rental we book' : a.label) : a.label }))}
+                      value={stayNow ? stayNow.id : null}
+                      onPick={(id) => { const a = STAY_TYPES.find((x) => x.id === id); patchEvent(a.pick ? settleChoicePatch(event, 'dest_lodging', a.pick, 'host') : stayPatch(a.id), a.kitchen ? 'A kitchen — house meals are on the table.' : 'Saved — the food plan follows the stay.'); }} />
+                    <p className="v-meta">{/couple/i.test(String(event.type || '')) ? 'Same answer as “Where you are staying” — one question, saved once.' : 'Same answer as “How are guests staying?” — one question, saved once.'}</p>
+                  </div>
+                  {included ? (
+                    <div className="trip-card" data-meals-included>
+                      <strong className="trip-card-t">Meals are included</strong>
+                      <GuideLine>{`${stayNow.label.replace(/^An? /, 'The ')} serves the meals, so there is no meal plan to build. What is left is on the Food page.`}</GuideLine>
+                    </div>
+                  ) : (
+                  <>
                   <div className="shelf-label">How do the other meals work?</div>
                   <GuideLine>{`${m.total} meals ${trip.cel ? 'around the dinner' : 'on the trip'}, ${first.label} to ${last.label}. Pick a starting point, then change any meal.`}</GuideLine>
                   <OptionList ariaLabel="How do the other meals work?" style={{ marginTop: 'var(--sp-2)' }}
-                    options={MEAL_PLANS.map((p) => ({ value: p.id, label: p.label, sub: p.id === 'own' && !trip.cel ? 'Nobody plans a group meal' : p.sub }))}
+                    options={MEAL_PLANS.filter((p) => plansOn.includes(p.id)).map((p) => ({ value: p.id, label: p.label, sub: p.id === 'own' && !trip.cel ? 'Nobody plans a group meal' : p.sub }))}
                     value={m.plan} onPick={(id) => setTripMeals({ plan: id }, 'Meals set — change any one below.')} />
-                  {m.kitchen == null && (
-                    <div className="trip-card" data-kitchen-ask>
-                      <strong className="trip-card-t">Is there a kitchen?</strong>
-                      <GuideLine>{/couple/i.test(String(event.type || '')) ? 'Where you stay decides whether the food plan is a grocery run or a set of reservations.' : 'Where everyone sleeps decides whether the food plan is a grocery run or a set of reservations.'}</GuideLine>
-                      <div className="actions-row" style={{ marginTop: 'var(--sp-2)', flexWrap: 'wrap' }}>
-                        {KITCHEN_ANSWERS.map((a) => (
-                          <button key={a.id} type="button" className="mini" onClick={() => patchEvent(
-                            settleChoicePatch(event, 'dest_lodging', a.pick, 'host'),
-                            a.kitchen ? 'A kitchen — house meals are on the table.' : 'No kitchen — the meals are out or on your own.')}>{/couple/i.test(String(event.type || '')) ? (a.id === 'hotel' ? 'A hotel or resort' : a.id === 'rental' ? 'A rental we book' : a.label) : a.label}</button>
-                        ))}
-                      </div>
-                      <p className="v-meta">{/couple/i.test(String(event.type || '')) ? 'Same answer as “Where you are staying” — one question, saved once.' : 'Same answer as “How are guests staying?” — one question, saved once.'}</p>
-                    </div>
+                  </>
                   )}
-                  {m.plan && (
+                  {!included && m.plan && (
                     <div className="meal-days" data-meal-days>
                       <div className="shelf-label trip-shelf"><span>Day by day</span><span className="of">House = at the rental · Own = each on their own</span></div>
                       {trip.days.map((d) => (
@@ -19633,7 +19677,7 @@ export default function HostShellV2() {
                       ))}
                     </div>
                   )}
-                  {m.plan && m.counts.out > 0 && (
+                  {!included && m.plan && m.counts.out > 0 && (
                     <>
                       <div className="shelf-label">Who pays for the meals out</div>
                       <OptionList ariaLabel="Who pays for the meals out"
@@ -25713,8 +25757,8 @@ export default function HostShellV2() {
                      stays, because it is the one thing still true. */
                   <div style={{ padding: '2px 0 14px' }}>
                     <Eyebrow>Food for the trip</Eyebrow>
-                    <BigValue>Eaten out</BigValue>
-                    <GuideLine>Nothing to shop for, so there is no bought count to keep.</GuideLine>
+                    <BigValue>{noKitchenWords(event).figure}</BigValue>
+                    <GuideLine>{noKitchenWords(event).guide}</GuideLine>
                     {foodSpan ? <Grounding gap={ASK_RHYTHM.valueToWhy}>{foodSpan.text}</Grounding> : null}
                   </div>
                 ) : foodPlan.hasRealCount ? (() => {
@@ -28630,7 +28674,11 @@ export default function HostShellV2() {
                         // Alone in the docked card there is nothing to scroll past:
                         // it opens at its top (a section route still lands its section).
                         ref={scrollIntoViewOnOpen(isOpen && !besideVendor)}
-                        onClick={() => setSheet(s => ({ ...s, focus: isOpen ? null : v.id }))}>
+                        onClick={() => setSheet(s => ({ ...s, focus: isOpen ? null : v.id }))}
+                        // KEYBOARD (should-click audit 12/15/2026): the card opened by mouse only. Now it is a stop on the Tab ring, and Enter or Space on the
+                        // CARD ITSELF (not on the status picker or a button inside it) does what the click does: one door, the same setSheet.
+                        tabIndex={0} role="group" aria-label={(v.name || 'Unnamed') + (isOpen ? ', open. Press Enter to close' : '. Press Enter to open')}
+                        onKeyDown={(ev) => { if (ev.target === ev.currentTarget && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); setSheet(s => ({ ...s, focus: isOpen ? null : v.id })); } }}>
                         <div className="vc-head">
                           <div className="vc-avatar" aria-hidden>{String(v.name || '?').trim().charAt(0).toUpperCase()}</div>
                           {/* THE NAME GETS ITS OWN LINE (owner's fix 1 to the approved
@@ -31953,22 +32001,32 @@ export default function HostShellV2() {
       )}
 
       {wxImpact && stage === 'plan' && placeWx(
-        <div className={'wxpill' + (wxOpen ? ' open' : '') + (!heroInView ? ((elegantMode || dockHidden) ? ' wxpill-mid' : ' wxpill-raised') : '')}>
+        <div className={'wxpill' + (wxOpen ? ' open' : '') + (!heroInView ? ((elegantMode || dockHidden) ? ' wxpill-mid' : ' wxpill-raised') : '') + (!ttHead ? (rainPlanStatus(event).hasPlan ? ' wx-ready' : ' wx-needs') : '')}>
           <button className="wxpill-head" onClick={() => { setWxOpen(o => !o); feedback('tick'); }} aria-expanded={wxOpen}>
+            {/* The status light, from the one source (STATUS.needs; neu-dot.css draws every light): amber while the rain plan is
+                missing, gone once it is set. Beside the sidebar only: the tall header's date line stays a plain line. */}
+            {!ttHead && !rainPlanStatus(event).hasPlan && <i className="neu-light is-needs" aria-hidden="true" />}
             {/* The day's own sky (weatherGlyphs, 11/18/2026), drawn in the rail's
                 stroke family — it was one rain cloud for every alert, heat
                 included. aria-hidden; the wx-line text carries the meaning. */}
-            <span className="wx-glyph" aria-hidden="true">{weatherGlyph(skyKind(wx), { mono: true })}</span>
-            <span className="wx-line">
+            <span className="wx-glyph" aria-hidden="true">{weatherGlyph(skyKind(wx), { mono: true, size: ttHead ? 16 : 24 })}</span>
+            <span className="wx-line" aria-live="polite">
               {/* The sample marker rides the COLLAPSED line — the only line most
                   hosts read. A forecast claim may never outrun its source. */}
               {wxOpen ? (liveWxSpan ? 'Weather across your days' : 'Weather on your day') : (wx._sample ? 'Sample forecast · ' : '') + rainAwareSummary(wxImpact.headline, rainPlanStatus(event).hasPlan)}
             </span>
-            <span className="chev" aria-hidden="true" style={{ position: 'static' }}>{wxOpen ? '▾' : '›'}</span>
+            {ttHead
+              ? <span className="chev" aria-hidden="true" style={{ position: 'static' }}>{wxOpen ? '▾' : '›'}</span>
+              : <span className="wx-open" data-wx-open>{wxOpen ? 'Close' : 'Open'}</span>}
           </button>
+          {/* The one action, a RAISED key: the question's own key is the screen's lit one (one domed button per screen). */}
+          {!ttHead && !rainPlanStatus(event).hasPlan && (
+            <button type="button" className="neu-key wx-key" data-wx-key onClick={() => { setWxOpen(false); setSheet({ kind: 'rain' }); }}>Make the plan</button>
+          )}
           {wxOpen && (
             <div className="wx-body">
               <p className="wx-headline">{(wx._sample ? 'Sample forecast · ' : '') + rainAwareSummary(wxImpact.headline, rainPlanStatus(event).hasPlan)}</p>
+              {wxImpact.confidence === 'daily' && <p className="grounding" style={{ margin: 'var(--sp-1) 0 0' }}>Hourly timing isn’t available yet — we won’t guess when it will hit.</p>}
               {wx.rainWindow && <p className="grounding" style={{ margin: 'var(--sp-1) 0 0' }}>Rain looks most likely {wx.rainWindow.label} — {wx._sample ? 'sample timing for this preview, not a live read' : wxImpact.confidence === 'hourly' ? 'from the hour-by-hour read' : 'timing is a day-level read'}.</p>}
               {/* WEATHER-IMPACT-1 (queue item 4): the engine's per-phase rows,
                   not a hand-built summary — each names its own moment. */}
@@ -32403,5 +32461,6 @@ export default function HostShellV2() {
       {/* Boot splash overlay — last child so it paints over dock/toast/sheet */}
       {splashEl}
     </div>
+    </RefDoors.Provider>
   );
 }

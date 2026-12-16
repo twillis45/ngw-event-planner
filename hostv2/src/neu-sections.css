@@ -32,7 +32,7 @@
 [data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .srail-i{ width:22px; height:22px; color:currentColor; }
 [data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .yp-name, [data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .yp-st, [data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .chev{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 [data-neu][data-neu] .board[data-shell-view="plan"] .yp-row{ position:relative; }
-[data-neu][data-neu] .board[data-shell-view="plan"] .neu-yp-key{ display:block; max-width:100%; font-size:12px; line-height:1.2; overflow-wrap:anywhere; }
+[data-neu][data-neu] .board[data-shell-view="plan"] .neu-yp-key{ display:block; max-width:100%; font-size:12px; line-height:1.2; overflow-wrap:normal; word-break:normal; hyphens:manual; }
 
 /* the next key, when nothing is asking: lifted, bold, the blue light along its bottom edge (canvas YP1's lit Food) */
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-yp-next]{ transform:translateY(var(--neu-lift-y, -3px)); font-weight:700; box-shadow:var(--neu-lift, var(--neu-raise)), var(--neu-lip-now, 0 0 0 0 transparent); }   /* tokens: neu-states.css (#609) */
@@ -77,7 +77,7 @@
 [data-neu] .sl-index .tt-tile{
   min-height:72px; padding:14px 16px; border:0; border-radius:18px;
   background:var(--bg); box-shadow:var(--neu-raise-sm); font-weight:600;
-  transition:box-shadow .15s ease, transform .15s ease;
+  transition:box-shadow var(--ms-fast) ease, transform var(--ms-fast) ease;
 }
 [data-neu] .sl-index .tt-tile:hover{ background:var(--bg); }
 [data-neu] .sl-index .tt-tile:active{ box-shadow:var(--neu-press); transform:translateY(1px); }

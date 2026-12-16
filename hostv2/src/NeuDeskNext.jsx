@@ -10,7 +10,8 @@
 //                  (0 is said as 0, with an honest line; the tile is never hidden)
 // "L later" sets the step aside the way the phone's "Set aside" does (the host hands in that same action); it is drawn and
 // answered only while that action can really be set aside (a critical step cannot), so the hint is never a promise.
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Ref } from './Ref.jsx';
 import './neu.css';
 import { Glyph } from './glyphs';
 
@@ -91,8 +92,11 @@ export function NeuDnTiles({ session, waiting }) {
   );
   return (
     <div className="neu-dn-tiles" data-dn-tiles>
-      {session && tile('session', 'Today’s session', session.n, session.n > 0 ? 'due today' + (session.late > 0 ? ' · ' + session.late + ' late' : '') : session.late > 0 ? session.late + ' late' : 'nothing due today')}
-      {waiting && tile('waiting', 'Waiting on others', waiting.n, waiting.n > 0 ? waiting.words : 'no one to wait on')}
+      {session && tile('session', 'Today’s session', session.n,
+        session.n > 0 ? <>due today{session.late > 0 ? <> · <Ref to="tasks">{session.late} late</Ref></> : null}</>
+          : session.late > 0 ? <Ref to="tasks">{session.late} late</Ref> : 'nothing due today')}
+      {waiting && tile('waiting', 'Waiting on others', waiting.n,
+        waiting.n > 0 ? (waiting.pieces ? waiting.pieces.map((p, i) => <Fragment key={p.to}>{i ? ', ' : ''}<Ref to={p.to}>{p.word}</Ref></Fragment>) : waiting.words) : 'no one to wait on')}
     </div>
   );
 }

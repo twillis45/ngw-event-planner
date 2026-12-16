@@ -539,7 +539,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
         </div>
         {view !== 'today' && anchor !== today && <button className="mini" data-cal-back onClick={() => { setAnchor(today); setPicked(today); }}>This {view}</button>}
         {neuCal && <button type="button" className="mini neu-cal-grid" data-cal-grid aria-pressed={monthGrid} onClick={() => { setMonthGrid((v) => !v); pick('month'); }}>{monthGrid ? 'Hide the month' : 'Show the month'}</button>}
-        {onSave && <button className={'mini' + (neuCal ? ' neu-cal-add' : '')} data-cal-add aria-label={neuCal ? 'Add a date' : undefined} onClick={() => setAdding(true)}>{neuCal ? '+' : '+ Add a date'}</button>}
+        {onSave && <button className={'mini' + (neuCal ? ' neu-cal-add' : '')} data-cal-add aria-label="Add a date" onClick={() => setAdding(true)}>+ Add a date</button>}
       </div>
       </Plate>
       <Plate on={neuCal && wide} cls="is-month" data-neu-cal-month-plate>

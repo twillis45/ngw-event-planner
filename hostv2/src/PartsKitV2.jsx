@@ -18,6 +18,7 @@ import { shortPick, engineChoice, goWithLabel } from '@app/lib/partPaths';
 import NeuBringTokens from './NeuBringTokens.jsx';
 import NeuBoughtBar from './NeuBoughtBar.jsx';
 import { foodStepWhy, boughtMoney } from '@app/lib/foodStepWhy';
+import { noKitchenWords } from '@app/lib/stayTypes';
 import NeuNoKitchen from './NeuNoKitchen.jsx';
 import NeuDietReopen from './NeuDietReopen.jsx';
 import { dietReopen } from '@app/lib/dietReopen';
@@ -75,8 +76,10 @@ const SOURCE = { vendor: 'Booked price', budget: 'Added by you', estimate: '', p
 // A PART FINISHES, AND HANDS OVER: DoneCard.jsx (shared by every part's page).
 
 // ── FOOD, DRINKS & SUPPLIES ──────────────────────────────────────────────────
-function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, common, hero, onBack = null }) {
+function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine: engineIn, a, common, hero, onBack = null }) {
   const layout = useLayout();
+  // An open menu call with no pick of ours opens the choices (the style question among them), not the board's food sheet.
+  const engine = engineIn && engineIn.lead && engineIn.lead.step === 'menu' && !engineIn.lead.pick ? { ...engineIn, lead: { ...engineIn.lead, go: a.choices } } : engineIn;
   // The page's path, from the one builder the sidebar's status reads (partPathFor).
   const { s, path } = partPathFor('food', { event, foodPlan, noKitchen, engine });
   const fp = foodPlan || {};
@@ -182,10 +185,10 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   })() : null;
   const after = (<>
     <EngineBlock engine={engine} path={path} />
-    {tier && <PartRows data="sourcing" rows={[{ key: 'sourcing-row', label: 'How it’s sourced', sub: event.sourcing ? tier.note : 'Our pick · ' + tier.note, val: tier.label, go: a.sourcing }]} />}
+    {tier && !(noKitchen && noKitchenWords(event).hideSourcing) && <PartRows data="sourcing" rows={[{ key: 'sourcing-row', label: 'How it’s sourced', sub: event.sourcing ? tier.note : 'Our pick · ' + tier.note, val: tier.label, go: a.sourcing }]} />}
     {noKitchen && (neuIsOn()
       ? <NeuNoKitchen onBring={a.bring} onCaterer={a.vendors} />
-      : <p className="fine" data-no-kitchen>No shopping list here: no kitchen on this trip, so meals are eaten out.</p>)}
+      : <p className="fine" data-no-kitchen>{noKitchenWords(event).line}</p>)}
     {groupRows.some(Boolean) && <><h2 className="psh">The list</h2><PartRows rows={groupRows} data="groups" /></>}
     {a.trip && <PartRows data="trip" rows={[{ key: 'trip', label: 'Food across the trip', go: a.trip }]} />}
   </>);
@@ -623,6 +626,8 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
     if (arrivalRef.current.page !== page) arrivalRef.current = { page, t: now };
     else if (el.hasAttribute('data-risen') || now - arrivalRef.current.t > 600) return;
     el.removeAttribute('data-risen');
+    // The arrival is ONE vertical rise: the kit's own page-to-page push waits it out (src/neu-nav.css).
+    el.setAttribute('data-arrival', ''); window.setTimeout(() => { try { el.removeAttribute('data-arrival'); } catch { /* gone */ } }, 700);
     const tap = tapRef && tapRef.current;
     let fromY = 24;
     el.style.animation = 'none';
@@ -632,7 +637,7 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
       fromY = Math.max(0, Math.min(320, Math.round(tap.y - r.top)));
     }
     el.style.setProperty('--from-y', fromY + 'px');
-    el.style.setProperty('--sheet-ms', Math.round(Math.max(240, Math.min(520, fromY / 0.7))) + 'ms');
+    el.style.setProperty('--sheet-ms', Math.round(Math.max(240, Math.min(260, fromY / 0.7))) + 'ms');
     el.style.animation = '';
   }, [page, box, under]); // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {

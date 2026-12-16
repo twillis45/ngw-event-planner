@@ -10,6 +10,7 @@
 @import './neu-hiring-card.css';
 @import './neu-shop.css';
 @import './neu-day.css';
+@import './neu-day-morning.css';
 @import './neu-hiring.css';
 @import './neu-invite.css';
 @import './neu-reveal.css';
@@ -62,6 +63,7 @@
 @import './neu-r4.css';
 /* The status dot, one recipe (owner 12/15/2026): last of the dot-drawing sheets, in the top import block (an @import after a rule is dropped). */
 @import './neu-dot.css';
+@import './neu-nav.css';
 /* ─── THE DEPTH LOOK (?neu=1 only; owner 12/8/2026) ────────────────────────────
    Every rule here is scoped to a neu-* class that only renders behind the flag,
    so the app without ?neu=1 is untouched. Depth is built from the theme's own
@@ -233,7 +235,7 @@
   min-height:46px; padding:0 18px; border:0; border-radius:16px;
   font:inherit; font-size:var(--t-btn, 14px); font-weight:600; color:var(--ink);
   background:var(--bg); box-shadow:var(--neu-raise-sm); cursor:pointer;
-  transition:box-shadow .15s ease, transform .15s ease;
+  transition:box-shadow var(--ms-fast) ease, transform var(--ms-fast) ease;
 }
 .neu-key:active, .neu-key.is-pressed{ box-shadow:var(--neu-press); transform:translateY(1px); }
 .neu-key.is-lit{ box-shadow:var(--neu-raise), var(--neu-lit-ring); font-weight:700; }
@@ -356,16 +358,11 @@
 @keyframes neu-led-breath{ 0%,100%{ opacity:var(--neu-led-op-min, .55); box-shadow:0 0 var(--neu-led-glow-min, 4px) 0 color-mix(in srgb, var(--neu-c-accent) 50%, transparent); } 50%{ opacity:1; box-shadow:0 0 var(--neu-led-glow-max, 14px) 4px color-mix(in srgb, var(--neu-c-accent) 80%, transparent); } }
 @keyframes neu-led-fade{ 0%,100%{ opacity:var(--neu-rm-op-min, .35); } 50%{ opacity:var(--neu-rm-op-max, 1); } }
 @media (prefers-reduced-motion:reduce){
-  [data-neu] .hero.elegant .card.hero-card .cta:not(.soft):not(:disabled)::after, [data-neu] .shell-cta .cta:first-of-type:not(.soft):not(:disabled)::after, [data-neu] .gk.gk-v2 .primary:not(.soft):not(:disabled)::after, [data-neu] .cta.big:not(.soft):not(:disabled)::after, [data-neu] .neu-handoff-go:not(.soft):not(:disabled)::after, [data-neu] .neu-live-done:not(.soft):not(:disabled)::after{ animation:neu-lit-fade var(--neu-lit-breath, 2400ms) ease-in-out infinite !important; transform:none; }   /* one beat with the LED (owner 12/10 6:06 AM: dot and bar pulse in sync) */
-  [data-neu] .hero.elegant .card.hero-card .cta:not(.soft):not(:disabled)::before, [data-neu] .shell-cta .cta:first-of-type:not(.soft):not(:disabled)::before, [data-neu] .gk.gk-v2 .primary:not(.soft):not(:disabled)::before, [data-neu] .cta.big:not(.soft):not(:disabled)::before, [data-neu] .neu-handoff-go:not(.soft):not(:disabled)::before, [data-neu] .neu-live-done:not(.soft):not(:disabled)::before{ animation:neu-led-fade var(--neu-lit-breath, 2400ms) ease-in-out infinite !important; }
+  [data-neu] .hero.elegant .card.hero-card .cta:not(.soft):not(:disabled)::after, [data-neu] .shell-cta .cta:first-of-type:not(.soft):not(:disabled)::after, [data-neu] .gk.gk-v2 .primary:not(.soft):not(:disabled)::after, [data-neu] .cta.big:not(.soft):not(:disabled)::after, [data-neu] .neu-handoff-go:not(.soft):not(:disabled)::after, [data-neu] .neu-live-done:not(.soft):not(:disabled)::after{ animation:none !important; transform:none; }   /* STATIC under reduced motion (owner ruling 12/16 03:57: follow the canvas, animation:none) */
+  [data-neu] .hero.elegant .card.hero-card .cta:not(.soft):not(:disabled)::before, [data-neu] .shell-cta .cta:first-of-type:not(.soft):not(:disabled)::before, [data-neu] .gk.gk-v2 .primary:not(.soft):not(:disabled)::before, [data-neu] .cta.big:not(.soft):not(:disabled)::before, [data-neu] .neu-handoff-go:not(.soft):not(:disabled)::before, [data-neu] .neu-live-done:not(.soft):not(:disabled)::before{ animation:none !important; }
 }
-/* WHY !important (owner 12/9 9:21 PM, "still no pulse", Chrome preview): styles.css stops EVERY animation under
-   reduced motion with `*,*::before,*::after{animation:none!important}`, which beat these fades, so the key never
-   breathed on a phone with Samsung's "Remove animations" or power saving on. Only these opacity fades win back.
-   Samsung's "Remove animations" and its power saving both turn on reduced motion, and the owner wants the lit key and
-   the working dot to keep breathing there (owner screenshot 12/9 13:13: "doesn't pulse on Samsung"; 10:58: "CTA not
-   pulsing"). Under reduced motion they fade in place, opacity only, slower: nothing moves, grows or flashes. */
-@keyframes neu-lit-fade{ 0%,100%{ opacity:var(--neu-rm-op-min, .35); } 50%{ opacity:var(--neu-rm-op-max, 1); } }
+/* REDUCED MOTION IS STATIC (owner ruling 12/16/2026 03:57, "follow the canvas on reduced motion"; the canvas says animation:none). Until then these two
+   fades won back an infinite opacity pulse over styles.css's blanket stop (owner 12/9, Samsung "Remove animations"). Now the glow and LED stay on, same colors, still. */
 /* The shell's own grounds take the plate: the page, the tab tray, the bottom
    button's bar. One plate color is what makes the keys read as pressed out of it. */
 [data-neu] .app, [data-neu] .board, [data-neu] .shell-cta, [data-neu] .shell-line, [data-neu] .shell-tabs{ background:var(--neu-c-page); }
@@ -607,7 +604,7 @@
 [data-neu][data-neu][data-neu] .cal-toggle .mini.on{ background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); font-weight:700; }
 [data-neu] .neu-late-fold{ display:inline-flex; align-items:center; gap:10px; padding:0; border:0; background:none; font:inherit; color:inherit; cursor:pointer; min-height:44px; }
 [data-neu] .neu-late-fold::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 60%, transparent); }
-[data-neu] .neu-late-fold svg{ transform:rotate(90deg); transition:transform 240ms cubic-bezier(.2,.8,.2,1); }
+[data-neu] .neu-late-fold svg{ transform:rotate(90deg); transition:transform var(--ms-enter) cubic-bezier(.2,.8,.2,1); }
 [data-neu] .neu-late-fold[aria-expanded="true"] svg{ transform:rotate(-90deg); }
 [data-neu] .cal-item.is-late .cal-tag{ color:var(--neu-c-ink2); }
 [data-neu] .cal-late .gl[data-tone="warn"]{ color:var(--neu-status-needs); }
@@ -642,13 +639,12 @@
 [data-neu] .neu-rail-late{ display:inline-flex; align-items:center; gap:8px; color:var(--neu-c-ink); font-weight:650; }
 [data-neu] .neu-rail-late::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 60%, transparent); }
 /* ── WORKING (owner screenshot 12/9 13:13: "doesn't pulse on Samsung", the "Checking 45 prices…" line). A working line
-   is a carved well, not a tinted box; its dot is the one light and breathes. Under reduced motion it fades in place,
-   opacity only (no ping, no grow), so the line still says it's working. */
+   is a carved well, not a tinted box; its dot is the one light and breathes. Under reduced motion the dot is still (owner
+   ruling 12/16 03:59, canvas animation:none); the line's words ("Looking…") and its role=status are what say it is working. */
 [data-neu] .store-busy{ border:0; background:var(--neu-c-page); border-radius:18px; box-shadow:var(--neu-carve); animation:none; }
 [data-neu] .store-busy-dot, [data-neu] .busy-dot{ background:var(--neu-status-done); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-done) 60%, transparent); animation:neu-work 1.6s ease-in-out infinite; }
 @keyframes neu-work{ 0%,100%{ opacity:.35; transform:scale(.8); } 50%{ opacity:1; transform:none; } }
-@keyframes neu-work-fade{ 0%,100%{ opacity:.35; } 50%{ opacity:1; } }
-@media (prefers-reduced-motion:reduce){ [data-neu] .store-busy-dot, [data-neu] .busy-dot{ animation:neu-work-fade 2s ease-in-out infinite !important; transform:none; } }
+@media (prefers-reduced-motion:reduce){ [data-neu] .store-busy-dot, [data-neu] .busy-dot{ animation:none !important; transform:none; } }   /* STATIC under reduced motion (owner ruling 12/16 03:59): a lit dot beside the line's own words */
 /* The rename key sits beside the search key, top edges level (owner screenshot 12/9 13:37: the pencil sat lower than the
    search key; .tt-nameit's own margin-top is !important). The search key's slot takes no height, so the header's top
    is the search key's top: the pencil is placed there, one key-width and a gap to its left. */
@@ -733,7 +729,7 @@
 /* CA1's rail words and its round + (owner 12/9 1:10 PM: "does this match the canvas"; 2:24 PM "the next in order"):
    the day's own line ("5 steps on the day · starts 3 PM") sits small under it; "+ Add a date" is a round + key. */
 [data-neu] .neu-rail-more{ font-size:var(--t-note, 12px); color:var(--neu-c-ink2); }
-[data-neu][data-neu][data-neu] .neu-cal-add{ width:44px; height:44px; min-height:44px; padding:0; border-radius:50%; font-size:22px; line-height:1; display:inline-flex; align-items:center; justify-content:center; }
+[data-neu][data-neu][data-neu] .neu-cal-add{ min-width:44px; height:44px; min-height:44px; padding:0 14px; border-radius:22px; font-size:var(--t-meta, 14px); line-height:1; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; }   /* a word beside the plus: an icon alone does not say what it adds (owner 12/15 19:38) */
 
 /* ── PINCH TO MONTHS (canvas CA3): weeks under their months; a deeper, wider well means more is due; the day is lit;
    this week is raised. Months / Days is a quiet key above the rail. ── */

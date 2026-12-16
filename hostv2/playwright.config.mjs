@@ -40,6 +40,8 @@ const SELF_PINNED = [
   '**/theSplashFitsWideScreens.spec.mjs',
   // Its own viewports, 390x844 and 820x1180 to 2560x1440, depth dark and light (the splash's period still drops: sampled every frame, motion on and off; owner 12/15/2026).
   '**/theSplashPeriodDrops.spec.mjs',
+  // Its own viewports, 390x844 and 1024x900 to 3840x1440, depth dark and light (the splash is a square full-bleed surface on a desktop: radius 0, the viewport's four edges, no seam; owner 12/16/2026).
+  '**/theSplashIsFullBleedOnDesktop.spec.mjs',
   // Pinned to 390x844 (a brunch typed in one sentence is a Brunch, and its food list is a brunch one; ?neu=1, owner 12/12/2026).
   '**/aBrunchIsItsOwnPlan.spec.mjs',
   // Its own viewports, 820x1180, 834x1194 and 1024x1366 (the iPad held upright in the depth look: Next step, Your plan, Food, The Day, the Calendar, Money and the flows, canvas NV1-IP, YP1-IP, FD-IP, TD5-IP, QE-IP, ?neu=1, owner 12/12/2026).
@@ -78,6 +80,9 @@ const SELF_PINNED = [
   '**/theEventDayFitsItsMarks.spec.mjs',   // its own four viewports, light and dark (the event day's outline and its marks, owner 12/15/2026 12:55)
   // Its own viewports, 1440x900 and 390x844, light and dark (every status dot is a dome drawn from one recipe: tile dots, the lit key's bead, legend swatches, plate marks, the Calendar's key; ?neu=1, owner 12/15/2026).
   '**/everyStatusDotIsADome.spec.mjs',
+  // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (motion round 1: one page-transition recipe, press on tiles, reduced motion; owner 12/15/2026 19:12).
+  '**/pageTransitionsAreOneRecipe.spec.mjs',
+  '**/motionR1Audit.spec.mjs',
   // Its own viewports, 1440x900 and 1180x820 (two-pane Hiring, Risks, Seats, Space and Venue in the depth look, canvas BX-*, ?neu=1, owner 12/12/2026).
   '**/twoPaneFlowsB.spec.mjs',
   // Its own viewports, 1440x900 and 1180x820 (Calendar and Hiring keep the stage's padding, Next step's plate is one plate at both; ?neu=1, owner 12/12/2026).

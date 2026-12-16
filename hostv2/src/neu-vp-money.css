@@ -194,5 +194,3 @@
 /* the headline's basis line is a caption: smaller and lighter than the words above it, a clear step below them, the same colour tier */
 [data-neu][data-neu] .gk .partpage[data-part="money"] .parthero .lbl[data-money-basis]{ margin-top:var(--neu-sp-gapTight); font-size:var(--neu-ty-sub); font-weight:400; line-height:1.4; }
 /* THE DONE CHECK, STRONG ENOUGH TO SEE (owner 12/15/2026: "check may not be strong enough"): the done-green disc (the one status-done token the tile's green dot uses) with the plate's own page tone as the tick, drawn at 16px with a 2.25 stroke (the glyph family's 1.5 at 12px rendered 1.1px, green on the carved well). The current step is still the light, a later step still the empty well. */
-[data-neu][data-neu] .neu-vp-mark.is-done{ background:var(--neu-status-done); box-shadow:none; color:var(--neu-c-page); }
-[data-neu][data-neu] .neu-vp-mark.is-done svg{ width:16px; height:16px; stroke-width:2.25; }

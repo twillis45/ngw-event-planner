@@ -57,6 +57,9 @@ function useDrawnTabOrder() {
 export default function NeuDeskPlate({ openK, title, kicker, lede, steps, sections, keyLabel, litLabel, onKey, children }) {
   useDrawnTabOrder();
   const list = (steps || []).filter(Boolean);
+  // EVERY ROW IS A DOOR (should-click audit, 12/15/2026): a row that counts something ("0 of 8", "6 left", "1 owed") opens the section it counts, through the
+  // same onKey the lit key runs. Before this the rows were plain text with a chevron-less look: the plate named things it would not open.
+  const door = (rows) => Object.fromEntries((rows || []).filter(Boolean).map((r) => [r.k, onKey]));
   return (
     <aside className="neu-dp-plate" data-dp-plate data-dp-open={openK} aria-label={title + ', detail'}>
       <header className="neu-dp-head">
@@ -71,8 +74,8 @@ export default function NeuDeskPlate({ openK, title, kicker, lede, steps, sectio
       </header>
       <div className="neu-dp-body">
         {children}
-        {!children && list.length ? <NeuStartToFinish steps={list} tap={{}} heading={title + ', start to finish'} /> : null}
-        {!children && !list.length && sections && sections.rows.length ? <NeuStartToFinish steps={sections.rows} tap={{}} title={sections.title} heading={title + ', ' + sections.title.toLowerCase()} /> : null}
+        {!children && list.length ? <NeuStartToFinish steps={list} tap={door(list)} heading={title + ', start to finish'} /> : null}
+        {!children && !list.length && sections && sections.rows.length ? <NeuStartToFinish steps={sections.rows} tap={door(sections.rows)} title={sections.title} heading={title + ', ' + sections.title.toLowerCase()} /> : null}
         {!children && !list.length && !(sections && sections.rows.length) && !lede ? <p className="neu-dp-plain" data-dp-plain>Nothing to track here yet. Open it to see everything in it.</p> : null}
       </div>
     </aside>
