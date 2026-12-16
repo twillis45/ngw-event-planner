@@ -8,6 +8,7 @@
 import { useEffect, useRef } from 'react';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import { Glyph } from './glyphs';
+import { haptic } from '@app/lib/feedback';
 
 export default function NeuItemSheet({ title, onClose, children, foot, onPrev = null, onNext = null, pos = null, doneLabel = 'Done' }) {
   const root = useRef(null);
@@ -31,7 +32,7 @@ export default function NeuItemSheet({ title, onClose, children, foot, onPrev = 
     const dx = t.clientX - s0.x; const dy = t.clientY - s0.y;
     if (Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
     const f = dx < 0 ? nav.current.onNext : nav.current.onPrev;
-    if (f) { try { if (navigator.vibrate) navigator.vibrate(6); } catch { /* no haptics */ } f(); }
+    if (f) { haptic('select'); f(); }
   };
 
   useEffect(() => {

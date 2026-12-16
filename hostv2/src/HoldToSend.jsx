@@ -8,6 +8,7 @@
 // still applies; only the fill is not drawn (neu.css).
 import { useEffect, useRef, useState } from 'react';
 import { SEND_HOLD_MS, holdProgress } from './neuMode.js';
+import { haptic } from '@app/lib/feedback';
 
 export default function HoldToSend({ className, disabled, onSend, children }) {
   const [p, setP] = useState(0);
@@ -35,7 +36,7 @@ export default function HoldToSend({ className, disabled, onSend, children }) {
     setP(pr);
     if (pr >= 1) {
       start.current = null;
-      try { if (navigator.vibrate) navigator.vibrate(12); } catch { /* no haptics here */ }
+      haptic('success');
       setP(0);
       if (sendRef.current) sendRef.current();
       return;

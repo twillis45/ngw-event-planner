@@ -1,3 +1,4 @@
+import { haptic } from './feedback';
 // ─── Notification sound ────────────────────────────────────────────────────
 // Sprint 60.Y. A soft synthesized "ding-dong" chime for new inbound messages.
 // We synthesize via Web Audio rather than ship an audio asset — we can't reuse
@@ -80,7 +81,7 @@ export function playMessageChime() {
 // the single 10ms tick used for routine state changes. No-op where
 // navigator.vibrate is unsupported (iOS Safari) or the tab isn't focused.
 export function hapticMessageArrival() {
-  try { if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate([8, 40, 8]); } catch (e) { /* ignore */ }
+  haptic('tick');
 }
 
 // The single call site both apps should use for "a message just arrived" —
