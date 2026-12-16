@@ -137,7 +137,7 @@ export default function useSiblingNav({ ids, currentId, onGo, noun = 'item', nam
     nextLabel: stepLabel('next', noun, ids, currentId),
     prevLabel: stepLabel('prev', noun, ids, currentId),
     stageProps: {
-      ref: stage, className: 'sib-stage', 'data-sib-stage': '',
+      ref: stage, 'data-sib-stage': '',
       onPointerDown, onPointerMove, onPointerUp: (e) => finish(e, false), onPointerCancel: (e) => finish(e, true),
     },
   };
