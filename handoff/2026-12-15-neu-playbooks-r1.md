@@ -1,0 +1,11 @@
+## Playbooks round 1 (branch neu-playbooks-r1, 12/15/2026)
+
+Built: the audit (`docs/audits/2026-12-15_PLAYBOOKS_R1.md`, matrix JSON is the BEFORE run, `hostv2/scripts/playbookMatrix.mjs` re-runs it), then two tables.
+- `src/lib/stayTypes.js`: 9 stay types, one field `event.stayType`, old events read "How are guests staying?" (rental, room block) as before; no stay = today's behavior. Kitchen readers (`kitchenTold`, `kitchenSignal`, `isHostBookedRental`) read it first. Food asks per stay are injected through DECISION_INJECTORS (`playbooks/stayFood.js`). Food page (Your days block in HostShellV2): "What kind of stay?" replaces the binary kitchen ask, meal plans filtered by stay, "Meals are included" for all-inclusive and cruise.
+- `src/lib/playbooks/serviceStyles.js`: 14 service styles, `serve_style` question when the host picked a caterer (or a community-brings answer), then only that style's follow-ups plus the common ones (final headcount date, deposit, food needs sent, tasting, leftovers). Playbooks that already ask a style (Wedding, Friendsgiving, Dinner Party) are read, not re-asked. `serviceStyle.js` reads the table's `seating`.
+- Spec: `hostv2/test/stayAndServiceTables.test.mjs` (48 tests, loops both tables and every playbook with a caterer answer). Red-proof: renamed one stay ask and one style field, 23 failed by name; restored, 48 pass.
+- Eight existing jest fixtures that "answer every food call once" now answer to a fixed point, because follow-ups appear after their parent is answered.
+
+Not done: per-person food budget into Money (money graph off limits; the `foodBudget` ask records a band only); the lodging cockpit still shows its two-button kitchen ask (the Food page asks the full stay); the stay patch for rental and hotel still goes through `dest_lodging`; no vendor-record controls for the add-ons.
+Not verified: browser render at 390 and 1440 (capture spec `hostv2/e2e/playbooksR1Capture.spec.mjs` written; Playwright slots were queued), side-by-side composites, neighbor e2e specs (tripCopyLeak, everyAskHasADoor, lodging specs, food specs that click the old kitchen buttons).
+Owner calls (b): all-inclusive trips get only the exception questions (default chosen); 14 style options may be too long; stay labels; whether potluck belongs under catering.
