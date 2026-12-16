@@ -1,0 +1,26 @@
+[
+  {
+    "label": "Everyone’s on their own",
+    "labelLines": 2,
+    "sub": "Nothing planned together",
+    "subLines": 2,
+    "rowH": 62,
+    "noClip": true
+  },
+  {
+    "label": "A table for two each night",
+    "labelLines": 3,
+    "sub": "Lunch on your own · breakfast in when there’s a kitchen",
+    "subLines": 3,
+    "rowH": 83,
+    "noClip": true
+  },
+  {
+    "label": "We cook together",
+    "labelLines": 2,
+    "sub": "Breakfasts and dinners at the rental · needs the rental’s kitchen",
+    "subLines": 3,
+    "rowH": 74,
+    "noClip": true
+  }
+]

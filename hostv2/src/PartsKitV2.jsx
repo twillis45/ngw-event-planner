@@ -19,6 +19,7 @@ import NeuBringTokens from './NeuBringTokens.jsx';
 import NeuBoughtBar from './NeuBoughtBar.jsx';
 import { foodStepWhy, boughtMoney } from '@app/lib/foodStepWhy';
 import { noKitchenWords } from '@app/lib/stayTypes';
+import { groceriesAsked } from '@app/lib/tripFood';
 import NeuNoKitchen from './NeuNoKitchen.jsx';
 import NeuDietReopen from './NeuDietReopen.jsx';
 import { dietReopen } from '@app/lib/dietReopen';
@@ -116,9 +117,11 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine: engineIn
   // W4, W6, W9 (phone boards): the step is the page's Next-step plate, its key inside it (one lit key, so the docked key goes).
   const plate = neuIsOn() && layout === 'phone' && !noKitchen && !s.qs.length && !menuCalls && !reopen && !!path.action && ['diet', 'bring', 'list', 'bought'].includes(path.current) && pathStatus(path) !== 'done';
   const est = fp.hasRealCount ? (() => { try { return allInTotal(fp, capacity); } catch { return null; } })() : null;
-  const lead = !s.qs.length && (
+  // The guess line is for a count that is a guess. A real count with nothing priced yet says that (a couple's 2 is not a "typical guess"), and a stay with no
+  // kitchen has no estimate to explain, so it says nothing (couples-meals neighbor check, 12/16/2026).
+  const lead = !s.qs.length && !noKitchen && (
     <p className="fine" data-part-lead>
-      {est && (est.low || est.high) ? <>{hero ? 'Estimate' : <><b>{range(est.low, est.high)}</b> estimate</>}, all in · {(() => { try { return perHeadLine(est.low, est.high, event, usd); } catch { return ''; } })()}{est.gearHigh > 0 ? ' · seating & gear included' : ''}. </> : 'Sized to a typical guess until you have a count. '}
+      {est && (est.low || est.high) ? <>{hero ? 'Estimate' : <><b>{range(est.low, est.high)}</b> estimate</>}, all in · {(() => { try { return perHeadLine(est.low, est.high, event, usd); } catch { return ''; } })()}{est.gearHigh > 0 ? ' · seating & gear included' : ''}. </> : fp.hasRealCount ? 'Nothing is priced yet. ' : 'Sized to a typical guess until you have a count. '}
       <button className="link" data-how onClick={a.estimate}>How we got this</button>
     </p>
   );
@@ -128,8 +131,9 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine: engineIn
   const doneCopy = neuIsOn() && !s.qs.length && pathStatus(path) === 'done' ? foodDoneCopy({ s, rows: bringingRows(fp), lead: engine && (engine.lead || engine.planNext) }) : null;
   const handoff = doneCopy ? <DoneCard copy={doneCopy} part="food" onBack={onBack} /> : null;
   const tier = (fp.sourcingTiers || []).length ? (() => { try { return sourcingTier(event.sourcing); } catch { return null; } })() : null;
-  // ONE GATE for the sourcing row (a grocery tier is a shopping answer): it is withheld whenever the stay has no kitchen (stayTypes.noKitchenWords).
-  const showSourcing = !!tier && !(noKitchen && noKitchenWords(event).hideSourcing);
+  // ONE GATE for the sourcing row (a grocery tier is a shopping answer): it is withheld whenever the stay has no kitchen (stayTypes.noKitchenWords),
+  // and on a trip until a meal is cooked in (tripFood.groceriesAsked).
+  const showSourcing = !!tier && !(noKitchen && noKitchenWords(event).hideSourcing) && groceriesAsked(event);
   const sourcingEl = showSourcing && <PartRows data="sourcing" rows={[{ key: 'sourcing-row', label: 'How it’s sourced', sub: event.sourcing ? tier.note : 'Our pick · ' + tier.note, val: tier.label, go: a.sourcing }]} />;
   const tapMap = { approach: a.choices, menu: a.choices, diet: a.diet, bring: a.bring, list: a.list, bought: a.list };
   const goMap = { menu: a.choices, diet: a.diet, bring: a.bring, add: a.add, shop: a.list, ...engineGo(engine) };
@@ -211,7 +215,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine: engineIn
         ],
         [
           { key: 'add', label: 'Add an item you’re bringing or buying', go: a.add },
-          (fp.sourcingTiers || []).length ? { key: 'sourcing', label: 'How it’s sourced', go: a.sourcing } : null,
+          showSourcing ? { key: 'sourcing', label: 'How it’s sourced', go: a.sourcing } : null,
           { key: 'everything', label: 'Everything on one page', sub: 'The full list, each item’s amount, price and store', go: a.everything },
         ],
       ]} />

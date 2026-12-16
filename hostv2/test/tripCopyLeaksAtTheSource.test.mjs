@@ -12,6 +12,7 @@ import { SURFACES } from '@app/lib/surfaceRegistry';
 import { spacePathState } from '@app/lib/partPathsB';
 import { tripWords } from '@app/lib/tripCopy';
 import { guestAskKey } from '../src/partPathFor.js';
+import { meaningPart } from '../src/MeaningPartPage.jsx';
 
 const TERMS = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'e2e', 'tripCopyTerms.json'), 'utf8'));
 const leaks = (kind, text) => TERMS.banned.filter((b) => b.kinds.includes(kind)).filter((b) => new RegExp(b.re, 'i').test(text)).map((b) => b.id);
@@ -70,4 +71,19 @@ describe('the words a trip reads from the one table', () => {
     });
   }
   it('a party keeps "Answer the 3 guest questions"', () => expect(guestAskKey(3, { type: 'Birthday Party' })).toBe('Answer the 3 guest questions'));
+});
+
+describe('Make it yours (the "meaning" door) asks for the hashtag in the trip words', () => {
+  // Couples 1440 walk, 12/16/2026: door-meaning said "What should guests tag?" (guests-pair).
+  for (const [type, kind] of KINDS) {
+    it(`${type}: every question and label on the door is clean for a ${kind}`, () => {
+      const ev = trip(type, {});
+      const text = meaningPart({}, ev, true).steps.flatMap((st) => [st.label, st.ask && st.ask()]).filter(Boolean).join(' | ');
+      expect(leaks(kind, text)).toEqual([]);
+    });
+  }
+  it('a party keeps "What should guests tag?"', () => {
+    const st = meaningPart({}, { type: 'Birthday Party' }, true).steps.find((x) => x.k === 'tag');
+    expect(st.ask()).toBe('What should guests tag?');
+  });
 });

@@ -1,6 +1,6 @@
 // ─── A COUPLES TRIP'S MEALS ARE HONEST (couples food walk, 12/16/2026; gaps 1-4) ───
 // Reads the screens of a Couples Trip per stay, at 1440 and 390, and asserts (not records):
-//   1. no kitchen (hotel, all-inclusive) -> the Food page has no "How it's sourced / Grocery - one-stop" row; a rental still has it (the control);
+//   1. no kitchen (hotel, all-inclusive) -> the Food page has no "How it's sourced / Grocery - one-stop" row; a rental with a meal cooked in still has it (the control; before one is planned it has none: e2e/couplesLeftovers.spec.mjs);
 //   2. "Food across the trip" never prints a $0 nobody entered: a dash (—) until the meals are planned, "Included" when the stay serves them;
 //   3. Your days says no "group dinner", "group meal" or "at the house" on a trip for two;
 //   4. the stay card's intro and list say "A hotel or resort", never "room block".
@@ -11,7 +11,7 @@ import { test, expect, settled, dateIn, openSectionByName, openMoneySheet } from
 
 const OUT = path.join(process.cwd(), 'review-artifacts', 'couples-meals', process.env.CM_TAG || 'after');
 const GROUPY = /group (?:dinner|meal)|at the house/i;
-const STAYS = [['hotel', { stayType: 'hotel' }], ['allinclusive', { stayType: 'allInclusive' }], ['rental', { stayType: 'rental' }]];
+const STAYS = [['hotel', { stayType: 'hotel' }], ['allinclusive', { stayType: 'allInclusive' }], ['rental', { stayType: 'rental', tripMeals: { plan: 'house' } }]];
 const boot = async (page, extra) => {
   await page.addInitScript((e) => {
     localStorage.clear(); localStorage.setItem('ngw-theme', 'dark');
@@ -36,7 +36,7 @@ for (const [id, extra] of STAYS) for (const [w, h] of [[1440, 900], [390, 844]])
     await boot(page, extra);
     await openSectionByName(page, 'Meals & groceries'); await settled(page);
     const food = await rec(page, tag + '-1-food');
-    if (id === 'rental') expect(food, 'a kitchen keeps its sourcing row').toMatch(/How it.s sourced/);
+    if (id === 'rental') expect(food, 'a kitchen with a meal cooked in keeps its sourcing row').toMatch(/How it.s sourced/);
     else { expect(food, 'no kitchen, no sourcing row').not.toMatch(/How it.s sourced/); expect(food, 'no grocery tier on a stay with no kitchen').not.toMatch(/Grocery\s*·\s*one-stop/); }
     await boot(page, extra);
     await openSectionByName(page, 'Your days'); await settled(page);

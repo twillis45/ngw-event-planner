@@ -3460,7 +3460,10 @@ button:disabled, .cta:disabled{ pointer-events:none; }
    Fixed on the class, not the new usage: a 40px control row was under the floor
    on every one of its 11 call sites, and scoping the fix to my own would have
    left the same defect everywhere else while making the gate green. */
-.optrow{display:flex; align-items:center; gap:11px; width:100%; text-align:left; min-height:44px;
+/* A SENTENCE UNDER A CHOICE (couples Your days, 390px: "A table for two each night" wrapped to three lines beside its note). The row wraps: a short
+   note (an amount) still sits right-flush on the label's line; one that does not fit beside the label drops to its own line, indented to the label.
+   Shared by every OptionList; the depth look (neu-sections.css) stacks them itself. */
+.optrow{display:flex; flex-wrap:wrap; align-items:center; gap:11px; row-gap:2px; width:100%; text-align:left; min-height:44px;
   background:none; border:none; padding:11px var(--sp-2); font:inherit; cursor:pointer; color:var(--ink)}
 .optrow + .optrow{border-top:1px solid var(--line)}
 .optdot{width:10px; height:10px; border-radius:50%; border:1.5px solid var(--muted); flex:0 0 auto}
@@ -3468,7 +3471,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .optrow.on .optdot{background:var(--sel-line); border-color:var(--sel-line)}
 .optlabel{font-size:var(--t-row); color:var(--ink-soft)}
 .optrow.on .optlabel{color:var(--sel-ink); font-weight:650}
-.optsub{margin-left:auto; font-size:var(--t-meta); color:var(--muted)}
+.optsub{margin-left:auto; padding-left:21px; font-size:var(--t-meta); color:var(--muted)}
 /* A choice's note under its label ("Covers your plan", the budget question, 11/26/2026). */
 .optnote{display:block; font-size:var(--t-row-sub); color:var(--muted); font-weight:500}
 /* THE BUDGET QUESTION (owner, 11/26/2026: "As rendered is fine"). Spacing for the

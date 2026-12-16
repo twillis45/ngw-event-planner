@@ -14,6 +14,7 @@
 import { useState } from 'react';
 import PartPage, { PartRows } from '@app/guestsKit/PartPage.jsx';
 import { partPath } from '@app/lib/partPath';
+import { tripWord } from '@app/lib/tripCopy';
 import { heartFieldsFor, heartPlaceholders } from '@app/lib/heartPrompts';
 import { neuIsOn } from './DoneCard.jsx';
 import { NeuDateKick } from './NeuDatePage.jsx';
@@ -39,7 +40,7 @@ export function meaningPart(h, event, asking) {
     questions: [],
     steps: [
       ...MEANING_FIELDS.map((f) => ({ k: f.step, label: f.label, value: () => '', sub: () => clip(h[f.k], 60), ask: () => f.ask, done: () => !!h[f.k] })),
-      { k: 'tag', label: 'Hashtag', value: () => tagOf(event), ask: () => MEANING_TAG_ASK, done: () => !!event.hashtag },
+      { k: 'tag', label: 'Hashtag', value: () => tagOf(event), ask: () => tripWord(event, 'tagAsk', MEANING_TAG_ASK), done: () => !!event.hashtag },
     ],
     action: () => (asking ? { kind: 'save', label: 'Save' } : null),
   };

@@ -18253,7 +18253,12 @@ export default function HostShellV2() {
             // out" with no kitchen), Money's room left or over.
             heroes={{
               food: noKitchen ? { label: 'Food for the trip', figure: noKitchenWords(event).figure }
-                : (foodPlan && foodPlan.hasRealCount) ? (() => { try { const t = allInTotal(foodPlan, capacity); return { figure: moneyRange(t.low, t.high, fmt) }; } catch { return null; } })()
+                : (foodPlan && foodPlan.hasRealCount) ? (() => { try {
+                  const t = allInTotal(foodPlan, capacity);
+                  // A trip's food reads one way everywhere: with nothing priced, the hero says what "Food across the trip" says (tripFoodReading: a dash), never a $0 nobody entered.
+                  if (!(t.high > 0) && trip && tripFoodReading(event, trip.tripMoney).kind === 'notSet') return { figure: '—' };
+                  return { figure: moneyRange(t.low, t.high, fmt) };
+                } catch { return null; } })()
                 : null,
               money: (() => {
                 // The one money model, printed by its kind (budget audit class E;
