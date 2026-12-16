@@ -24,12 +24,12 @@ RATE_MAX = 10
 _hits: Dict[str, List[float]] = {}
 
 _SAYS = {
-    "bad_link": (400, "That needs to be a full https link to the venue's website."),
-    "blocked": (400, "That link can't be read."),
-    "not_html": (422, "That link isn't a web page we can read."),
-    "declined": (502, "That site wouldn't let us read the page."),
+    "bad_link": (400, "That needs to be a full https link to the venue’s website."),
+    "blocked": (400, "That link can’t be read."),
+    "not_html": (422, "That link isn’t a web page we can read."),
+    "declined": (502, "That site wouldn’t let us read the page."),
     "slow": (504, "That site took too long to answer."),
-    "unreachable": (502, "We couldn't reach that site."),
+    "unreachable": (502, "We couldn’t reach that site."),
 }
 
 
@@ -73,7 +73,7 @@ def _allowed(ip: str) -> bool:
 @router.post("/read", response_model=VenueFacts)
 async def read_venue_page(body: VenueReadIn, request: Request):
     if not _allowed(_client_ip(request)):
-        raise HTTPException(status_code=429, detail="That's a lot of reads. Try again in a minute.")
+        raise HTTPException(status_code=429, detail="That’s a lot of reads. Try again in a minute.")
     try:
         html, final_url = await fetch_public_page(body.url)
     except VenueReadError as exc:
