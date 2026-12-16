@@ -16,8 +16,8 @@
 //   pick      the "How are guests staying?" answer that reads as this stay for an old event with no stayType, or null
 export const STAY_TYPES = [
   { id: 'allInclusive', label: 'An all-inclusive resort', sub: 'Meals and drinks are in the price', kitchen: false, meals: 'all', plans: [], asks: ['exceptions', 'dietaryTold', 'extras'], pick: null },
-  { id: 'hotel', label: 'A hotel', sub: 'A room, maybe breakfast', kitchen: false, meals: 'some', plans: ['own', 'dinners'], asks: ['breakfast', 'dinnersOut', 'foodBudget'], pick: 'A room block, no commitment' },
-  { id: 'rental', label: 'A rental house or apartment', sub: 'Airbnb, Vrbo, a house with a kitchen', kitchen: true, meals: 'none', plans: ['own', 'dinners', 'house'], asks: ['cook', 'groceries', 'foodBudget'], pick: 'A host-arranged Airbnb' },
+  { id: 'hotel', label: 'A hotel or room block', sub: 'A room, maybe breakfast', kitchen: false, meals: 'some', plans: ['own', 'dinners'], asks: ['breakfast', 'dinnersOut', 'foodBudget'], pick: 'A room block, no commitment' },
+  { id: 'rental', label: 'A house we rent', sub: 'Airbnb, Vrbo, a house with a kitchen', kitchen: true, meals: 'none', plans: ['own', 'dinners', 'house'], asks: ['cook', 'groceries', 'foodBudget'], pick: 'A host-arranged Airbnb' },
   { id: 'cabin', label: 'A cabin or campsite', sub: 'Cooking on a stove or a fire', kitchen: true, meals: 'none', plans: ['own', 'house'], asks: ['cook', 'groceries', 'gear'], pick: null },
   { id: 'cruise', label: 'A cruise', sub: 'Dining is on the ship', kitchen: false, meals: 'all', plans: [], asks: ['cruiseDining', 'dietaryTold', 'extras'], pick: null },
   { id: 'hostel', label: 'A hostel', sub: 'A shared kitchen, or a place nearby', kitchen: null, meals: 'none', plans: ['own', 'dinners'], asks: ['breakfast', 'dinnersOut', 'foodBudget'], pick: null },

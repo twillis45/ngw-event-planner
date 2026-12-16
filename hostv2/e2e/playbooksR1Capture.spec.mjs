@@ -32,17 +32,21 @@ const boot = async (page, ev) => {
   await page.goto('?elegant=1');
   await settled(page);
 };
-test.describe.configure({ mode: 'serial' });
 for (const [id, ev] of CASES) for (const [w, h] of WIDTHS) {
   test(`${id} at ${w}`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     await boot(page, ev);
-    await openSectionByName(page, 'Food, drinks & supplies');
-    await settled(page);
-    fs.mkdirSync(OUT, { recursive: true });
-    const text = await page.evaluate(() => (document.querySelector('.sheet:last-of-type, [data-part-surface], main') || document.body).innerText);
-    fs.writeFileSync(path.join(OUT, `${id}-${w}.txt`), text);
-    await page.screenshot({ path: path.join(OUT, `${id}-${w}.png`), fullPage: false });
+    const isTrip = /trip/i.test(ev.type);
+    const shoot = async (suffix, door) => {
+      await openSectionByName(page, door);
+      await settled(page);
+      fs.mkdirSync(OUT, { recursive: true });
+      const text = await page.evaluate(() => (document.querySelector('.sheet:last-of-type, [data-part-surface], main') || document.body).innerText);
+      fs.writeFileSync(path.join(OUT, `${id}-${w}${suffix}.txt`), text);
+      await page.screenshot({ path: path.join(OUT, `${id}-${w}${suffix}.png`), fullPage: false });
+    };
+    await shoot('', isTrip ? 'Meals & groceries' : 'Food, drinks & supplies');
+    if (isTrip) { await boot(page, ev); await shoot('-days', 'Your days'); }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   });
 }
