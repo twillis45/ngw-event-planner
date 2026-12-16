@@ -559,6 +559,7 @@
     "glowSpread": 1,
     "glowMix": { "done": 60, "needs": 70, "now": 75, "open": 0 },
     "open": { "fillMix": 100, "ringMix": 100 },
+    "check": { "size": 18, "stroke": 2, "$why": "The done check drawn on the done dome (owner 12/15/2026 19:28): the dome is size px across, the tick a stroke px wide in the plate's page tone. Same bead, same edge, same glow as every other dot." },
     "minDelta": 0.08,
     "$minDelta": "The least luminance the lit top-left third of a dot may have over its shaded bottom-right third, measured from pixels (0 to 1). e2e/everyStatusDotIsADome.spec.mjs fails any dot under it."
   },

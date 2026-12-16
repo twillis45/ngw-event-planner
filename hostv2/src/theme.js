@@ -694,6 +694,10 @@ export function applyStudioMatte(override) {
   const spec = 'var(--neu-c-spec)', deep = 'var(--neu-c-sh-deep)', mixOf = (c, p) => `color-mix(in srgb, ${c} ${p}%, transparent)`;
   set('--neu-dot-bead', `radial-gradient(circle at ${D.hlX}% ${D.hlY}%, ${mixOf(spec, D.hlSpec)} 0, ${mixOf(spec, 0)} ${D.hlReach}%), radial-gradient(circle at 50% 50%, ${mixOf(deep, 0)} ${D.rimFrom}%, ${mixOf(deep, D.rimMix)} 100%)`);
   set('--neu-dot-min-delta', String(D.minDelta));
+  // The done check rides the same dome (neu-dot.css): its size, its stroke in px (the glyph's own viewBox is 16 wide) and its ink, the plate's page tone.
+  set('--neu-dot-check-size', D.check.size + 'px');
+  set('--neu-dot-check-stroke', (D.check.stroke * 16 / D.check.size).toFixed(3));
+  set('--neu-dot-check-ink', 'var(--neu-c-page)');
   const dotShadow = (fill, ring, glow) => `inset 0 0 0 ${D.edge}px ${ring}, 0 ${D.castY}px ${D.castBlur}px ${mixOf('var(--neu-c-sh-dark)', D.castMix)}, 0 0 ${D.glowBlur}px ${D.glowSpread}px ${mixOf(fill, glow)}`;
   // The open grey is the steel (--neu-c-muted) mixed into the tile, so it clears 3:1 against the tile in both themes (it was the shadow color at 45%: 1.04 to 1.27:1).
   const openFill = `color-mix(in srgb, var(--neu-c-muted) ${D.open.fillMix}%, var(--neu-c-well, var(--neu-c-page)))`;
