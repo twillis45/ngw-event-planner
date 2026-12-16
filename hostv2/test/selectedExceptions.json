@@ -1,0 +1,24 @@
+{
+ "exceptions": [
+  {
+   "selector": "[role=\"tab\"]",
+   "reason": "A tab is the place you are, not an option in a group: it stays pressed in with its blue light (neu-states.css), and a left bar on a tab strip is the wrong shape. OWNER DECISION: confirm, or give tabs the bar."
+  },
+  {
+   "selector": ".shell-tab",
+   "reason": "The bottom bar's place keys are tabs (see [role=tab]): pressed in, ink words, the blue light on the glyph."
+  },
+  {
+   "selector": "[role=\"switch\"]",
+   "reason": "A toggle switch is on or off, not one option picked from a set: its knob and track are its state."
+  },
+  {
+   "selector": "[role=\"checkbox\"]",
+   "reason": "A checkbox says done or on, which is green (done) and not selected; it is not one of a group."
+  },
+  {
+   "selector": "[data-sel-own]",
+   "reason": "A control that must differ from the recipe marks itself, and says why next to the mark."
+  }
+ ]
+}
