@@ -9114,19 +9114,37 @@ button.vc-pill::after{
 @media (pointer:coarse) and (max-width:1279px){
   .stagewrap[data-rail="0"] > .splash{ border-radius:0; }
 }
-/* FROM 1024, ANY POINTER (owner 12/16/2026: "edges of splash are rounded on desktop"): the welcome gate is a full-bleed screen there, so its
-   splash and app are square. A mouse used to keep the 48px phone bezel and the inset card (1280 wide at 1440); only a phone silhouette keeps it. */
-@media (pointer:coarse), (min-width:1024px){
+/* THE DEPTH LOOK'S FRAME IS CAPPED AT --neu-sz-stageMax AND CENTERED, so above 1680 the splash that fills it left a page-colored band each side.
+   From 1024 the splash is the viewport (fixed: the frame is not transformed here), square like the frame it sits in. */
+@media (min-width:1024px){
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] > .splash{ position:fixed; border-radius:0; }
+}
+@media (pointer:coarse){
   .stagewrap[data-rail="0"]:has(> .app > .content.welcome) > .splash{ border-radius:0; }
   .stagewrap[data-rail="0"]:has(> .app > .content.welcome) > .app{ border-radius:0; box-shadow:none; }
 }
-@media (min-width:1280px){
+@media (pointer:coarse) and (min-width:1280px){
   .stagewrap[data-rail="0"]:has(> .app > .content.welcome){
     width:auto; max-width:none;
     height:100dvh; max-height:none;
     margin:0; transform:none;
   }
   .stagewrap[data-rail="0"]:has(> .app > .content.welcome) > .app{ height:100%; min-height:0; }
+}
+/* THE SAME FOR A MOUSE, FROM 1024 (owner 12/16/2026: "edges of splash are rounded on desktop"). The welcome gate on a desktop is the command surface
+   (.stagewrap--responsive-command), which the touch rules above never named, so a mouse kept an inset 1280x840 card with the 48px phone bezel on the
+   splash and the app. The localhost ?stage=phone silhouette carries no such class, so it keeps its bezel: only a real phone silhouette has one. */
+@media (min-width:1024px){
+  .stagewrap--responsive-command[data-rail="0"]:has(> .app > .content.welcome) > .splash{ border-radius:0; }
+  .stagewrap--responsive-command[data-rail="0"]:has(> .app > .content.welcome) > .app{ border-radius:0; box-shadow:none; }
+}
+@media (min-width:1280px){
+  .stagewrap--responsive-command[data-rail="0"]:has(> .app > .content.welcome){
+    width:auto; max-width:none;
+    height:100dvh; max-height:none;
+    margin:0; transform:none;
+  }
+  .stagewrap--responsive-command[data-rail="0"]:has(> .app > .content.welcome) > .app{ height:100%; min-height:0; }
 }
 
 /* ── THE DINNER INSIDE THE TRIP (owner decision 11/21/2026, "B with A's money") ──

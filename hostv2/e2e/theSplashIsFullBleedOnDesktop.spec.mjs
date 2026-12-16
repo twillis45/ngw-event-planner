@@ -54,7 +54,7 @@ const read = (page) => page.evaluate(([cornersSrc]) => {
   const s = document.querySelector('.splash'), sw = document.querySelector('.stagewrap'), app = document.querySelector('.stagewrap > .app');
   const r = s.getBoundingClientRect();
   return {
-    vw: innerWidth, vh: innerHeight,
+    vw: innerWidth, vh: innerHeight, op: getComputedStyle(s).opacity, cls: s.className, pos: getComputedStyle(s).position,
     rect: { x: r.x, y: r.y, r: r.right, b: r.bottom },
     splashR: corners(s), beforeR: corners(s, '::before'), afterR: corners(s, '::after'),
     stageR: sw ? corners(sw) : null, appR: app ? corners(app) : null,
@@ -86,13 +86,14 @@ for (const kind of ['first', 'returning', 'demo', 'rail']) {
           await boot(page, [w, h], theme, kind);
           const m = await read(page);
           const px = await sample(page, w, h);
-          if (process.env.SPLASH_SHOTS && kind === 'first' && [1440, 2560, 3840].includes(w) && h === 900) {
-            const f = process.env.SPLASH_SHOTS + '/' + (process.env.SPLASH_TAG || 'shot') + '-' + theme + '-' + w;
+          if (process.env.SPLASH_SHOTS && (kind === 'first' || kind === 'rail') && [1440, 2560, 3840].includes(w) && h === 900) {
+            const f = process.env.SPLASH_SHOTS + '/' + (process.env.SPLASH_TAG || 'shot') + '-' + kind + '-' + theme + '-' + w;
             await page.screenshot({ path: f + '-full.png' });
             await page.screenshot({ path: f + '-corner.png', clip: { x: 0, y: 0, width: Math.min(w, 700), height: 360 } });
             if (w > 1680) await page.screenshot({ path: f + '-edge.png', clip: { x: Math.round(w / 2 - 700), y: 0, width: 700, height: 360 } });
           }
           if (process.env.SPLASH_REPORT) appendFileSync(process.env.SPLASH_REPORT, JSON.stringify({ kind, theme, w, h, m, px }) + '\n');
+          expect.soft(m.op, 'the splash is really up (opaque), so the pixels below are the splash\'s own; class ' + m.cls).toBe('1');
           expect.soft(m.splashR, '.splash corners').toEqual([0, 0, 0, 0]);
           expect.soft([...m.beforeR, ...m.afterR], 'the ::before / ::after overlays follow it').toEqual(Array(8).fill(0));
           for (const [k, v] of [['left', m.rect.x], ['top', m.rect.y]]) expect.soft(Math.abs(v), 'the splash reaches the ' + k + ' edge').toBeLessThanOrEqual(1);
