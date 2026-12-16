@@ -1,10 +1,10 @@
 // ─── AN UNANSWERED ROW ASKS ITS QUESTION (owner, 12/16/2026, Make it yours at 1440) ────────────────────────
 // "Not yet" under all four rows said nothing: not a status, not a question, not an action. On every part page
-// (the part list is the app's own: sectionGroups), at 1440 and 390, dark and light: no row's second line is a
+// (the part list is the app's own: sectionDirectory, read by sectionLabels), at 1440 and 390, dark and light: no row's second line is a
 // placeholder word, no two sibling rows share a second line, an unanswered row reads its question, an answered
 // row its answer, the lede carries no "· Not yet", every row is 44px tall and a keyboard door.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
-import { sectionGroups } from '../../src/lib/sectionDirectory.js';
+import { sectionLabels } from '../scripts/singleSourceCensus.mjs';
 
 const PLACEHOLDER = /^(not yet|not set( yet)?|none yet|nothing yet|to do|tbd|pending|unknown|—)$/i;
 const FRESH = {
@@ -67,7 +67,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   test(`${w}: every part page's rows say no placeholder word and no two siblings repeat`, async ({ page }) => {
     test.setTimeout(240_000);
     await boot(page, w, h, 'dark');
-    const labels = [...new Set(sectionGroups({ event: FRESH }).flatMap((g) => g.rows.map((r) => r.label)))];
+    const labels = sectionLabels();
     let seen = 0; const bad = [];
     for (const label of labels) {
       try { await openSectionByName(page, label, { settle: 500, timeout: 4000 }); } catch { continue; }
