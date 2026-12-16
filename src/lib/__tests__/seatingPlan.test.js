@@ -78,10 +78,10 @@ test('per-table meal + kids rollups match the legacy card math', () => {
     g('a', { table: 1, meal: 'Vegetarian', kids: 2 }),
     g('b', { table: 1, meal: 'Vegetarian' }),
     g('c', { table: 1, meal: 'Standard', kids: 1 }),
-    g('d', { table: 1, meal: '—' }), // legacy excluded only '—' from the rollup
+    g('d', { table: 1, meal: '—' }), // no pick: eats Standard (owner 12/15/2026, lib/guestMeal)
   ];
   const t1 = buildSeatingPlan(ev({ guests, tables: 2 })).tables[0];
-  expect(t1.meals).toEqual({ Vegetarian: 2, Standard: 1 });
+  expect(t1.meals).toEqual({ Vegetarian: 2, Standard: 2 });
   expect(t1.kids).toBe(3);
   expect(t1.count).toBe(4);
 });

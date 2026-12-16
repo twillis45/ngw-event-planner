@@ -19,14 +19,17 @@ const watchParty = (guests) => ({
 });
 const g = (i, extra) => ({ id: 'g' + i, name: 'Guest ' + (i + 1), rsvp: 'Yes', ...extra });
 
-test('the count is guests who have not picked a meal', () => {
+// SUPERSEDED 12/15/2026 (owner: "default guests to standard meal"): a guest who has not picked a meal eats
+// Standard, so no guest is "open" and the tally counts none. The words (mealsOpenLine) stay for a count of 0.
+test('guests who have not picked a meal are Standard, so none are open', () => {
   const ev = watchParty([g(0, { meal: 'Pescatarian' }), ...Array.from({ length: 12 }, (_, i) => g(i + 1, i < 9 ? { meal: 'Standard' } : {}))]);
-  expect(mealTally(ev).unanswered).toBe(3);
+  expect(mealTally(ev).unanswered).toBe(0);
+  expect(mealTally(ev).counts.Standard).toBe(12);
 });
 
-test('a guest who said no is not counted as not having picked', () => {
+test('a guest who said no has no meal at all', () => {
   const ev = watchParty([g(0, { meal: 'Standard' }), g(1, {}), g(2, { rsvp: 'No' })]);
-  expect(mealTally(ev).unanswered).toBe(1);
+  expect(mealTally(ev).counts).toEqual({ Standard: 2 });
 });
 
 test('the line names the guests, never "unanswered"', () => {
@@ -35,9 +38,9 @@ test('the line names the guests, never "unanswered"', () => {
   expect(mealsOpenLine(0)).toBe('');
 });
 
-test('the food page step says it that way', () => {
+test('the food page step no longer says guests haven\u2019t picked a meal', () => {
   const ev = watchParty([g(0, { meal: 'Pescatarian' }), ...Array.from({ length: 12 }, (_, i) => g(i + 1, i < 9 ? { meal: 'Standard' } : {}))]);
   const step = partPath(FOOD_PART, foodPathState(ev, null), {}).steps.find((x) => x.k === 'diet');
-  expect(step.val).toMatch(/3 guests haven’t picked a meal/);
+  expect(step.val).not.toMatch(/haven.t picked a meal/);
   expect(step.val).not.toMatch(/unanswered/i);
 });

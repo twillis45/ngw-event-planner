@@ -61,7 +61,8 @@ import { AskColumn, Eyebrow, BigValue, BigValueInput, GuideLine, Grounding, CtaR
 import { PeopleHero, AttendanceDecision, StillUnknown, OneMove, GetResponses, PeopleRail, SectionHead } from './PeopleSurface';
 import { eventPlan, applicableReadinessAxes } from '@app/CommandCenter';
 import { replyLinkUrl, emailInviteTo, invitesReachedEdit, inviteSentFields, emailNudgeTo, nudgedEdit, linkSharedFields, markedSentFields } from '@app/lib/inviteSend';
-import { countEdit, modeEdit, addNamesEdit, rsvpEdit, removeGuestEdit, replyByEdit, lockCountEdit, reopenCountEdit, guestFieldEdit, guestsFieldEdit, mealEdit, kidsAddedLine, toldEdit, MEAL_CHOICES, guestListCsv, replyAlertsEdit } from '@app/lib/guestEdits';
+import { countEdit, modeEdit, addNamesEdit, rsvpEdit, removeGuestEdit, replyByEdit, lockCountEdit, reopenCountEdit, guestFieldEdit, guestsFieldEdit, mealEdit, kidsAddedLine, toldEdit, MEAL_PICKS, guestListCsv, replyAlertsEdit } from '@app/lib/guestEdits';
+import { guestMeal, plusOneMeal } from '@app/lib/guestMeal';
 import { saveCustomEvents, patchSavedEvent, exportCustomEvents, listBackups, restoreBackup, importCustomEvents, durabilityStatus, readCustomEvents } from '@app/lib/customEventStore';
 import { buildCrabProcurement } from '@app/lib/procurement';
 import { buildAssembleRevealStages, unresolvedBlockerStages } from '@app/lib/assembleRevealEngines';
@@ -30758,9 +30759,8 @@ export default function HostShellV2() {
                 const kids = Number(g.kids) || 0;
                 const plus = plusOneCount(g);
                 const party = 1 + plus + kids;
-                const meal = String(g.meal || '—');
-                const mealOpen = meal === '—';
-                const meals = MEAL_CHOICES.includes(meal) ? MEAL_CHOICES : [...MEAL_CHOICES, meal];
+                const meal = guestMeal(g); // no pick reads as Standard (lib/guestMeal)
+                const meals = MEAL_PICKS.includes(meal) ? MEAL_PICKS : [...MEAL_PICKS, meal];
                 const initials = (() => {
                   const parts = name.split(/\s+/).filter(Boolean);
                   if (!parts.length) return '?';
@@ -30933,7 +30933,7 @@ export default function HostShellV2() {
                     <section className="ged-sec" data-ged-group="coming">
                       <div className="ged-head">
                         <span className="ged-title">Who’s coming</span>
-                        <span className="ged-aside">{party} {party === 1 ? 'person' : 'people'}{mealOpen ? ' · meal not answered' : ''}</span>
+                        <span className="ged-aside">{party} {party === 1 ? 'person' : 'people'}</span>
                       </div>
                       <div className="ged-card" data-ged-person="guest">
                         <div className="ged-card-h">
@@ -30946,7 +30946,7 @@ export default function HostShellV2() {
                             const ed = mealEdit(event, i, 'meal', e.target.value, name);
                             patchEvent(ed.patch, ed.msg);
                           }}>
-                          {meals.map((m) => <option key={m} value={m}>{m === '—' ? 'Meal not answered' : m}</option>)}
+                          {meals.map((m) => <option key={m} value={m}>{m}</option>)}
                         </select>
                         {/* ALLERGIES AND DIETS ARE TWO ENTRIES, EACH TAKES SEVERAL (owner, 12/13/2026).
                             Allergies write the same `allergens` list the invite writes, diets the same `diets`. */}
@@ -30971,15 +30971,15 @@ export default function HostShellV2() {
                         {plus ? <div className="ged-note">{plus > 1 ? plus + ' people, as written' : 'Adult · guest of ' + first}</div> : null}
                         {plus ? (() => {
                           const pName = String(g.plusOne || '').trim() || 'their +1';
-                          const pMeal = String(g.plusOneMeal || '—');
-                          const pMeals = MEAL_CHOICES.includes(pMeal) ? MEAL_CHOICES : [...MEAL_CHOICES, pMeal];
+                          const pMeal = plusOneMeal(g);
+                          const pMeals = MEAL_PICKS.includes(pMeal) ? MEAL_PICKS : [...MEAL_PICKS, pMeal];
                           return (<>
                             <select className="field ged-field" aria-label={'Meal for ' + pName} value={pMeal}
                               onChange={(e) => {
                                 const ed = mealEdit(event, i, 'plusOneMeal', e.target.value, pName);
                                 patchEvent(ed.patch, ed.msg);
                               }}>
-                              {pMeals.map((m) => <option key={m} value={m}>{m === '—' ? 'Meal not answered' : m}</option>)}
+                              {pMeals.map((m) => <option key={m} value={m}>{m}</option>)}
                             </select>
                             <input className="field ged-field" placeholder="Dietary needs, if any" aria-label={'Dietary needs for ' + pName}
                               value={g.plusOneNeeds || ''} onChange={e => writeGuest(i, { plusOneNeeds: e.target.value }, null)} />

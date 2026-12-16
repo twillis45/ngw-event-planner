@@ -201,12 +201,12 @@ test.describe('the iPad review tells the truth', () => {
     await expect(kit.getByText('No vendors on this event yet.')).toHaveCount(0);
   });
 
-  test('6. Food says how many guests haven’t picked a meal, never "unanswered"', async ({ page }) => {
+  test('6. Food no longer says guests haven’t picked a meal (they eat Standard, 12/15/2026), and never "unanswered"', async ({ page }) => {
     const kit = await openPage(page, 'Food, drinks & supplies', 'food');
     const fold = kit.locator('[data-path-fold] button');
     if (await fold.count() && (await fold.first().getAttribute('aria-expanded')) === 'false') await fold.first().click();
     const diet = kit.locator('[data-step="diet"]').first();
-    await expect(diet).toContainText('3 guests haven’t picked a meal');
+    await expect(diet).not.toContainText(/haven.t picked a meal/);
     await expect(kit).not.toContainText(/unanswered/i);
   });
 

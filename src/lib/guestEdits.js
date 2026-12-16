@@ -276,6 +276,8 @@ export function reopenCountEdit() {
 // Every meal a guest can pick (lib/dietOptions MEALS), plus 'Gluten-Free', which
 // older plans, CSV imports and the seating tally still hold as a meal.
 export const MEAL_CHOICES = ['—', ...MEALS, 'Gluten-Free'];
+/** What a picker offers: no "not answered" entry, because a guest with no pick eats Standard (lib/guestMeal). */
+export const MEAL_PICKS = MEAL_CHOICES.filter((m) => m !== '—');
 
 // Thanked and skipped are one state, never two (reviewer 12/12/2026: Enter on a skipped token left both true): a write that
 // thanks a guest clears skipped, and one that skips clears thanked, unless the write already says both.
@@ -334,7 +336,7 @@ export function listToggleEdit(event, i, field, item, who) {
 /** A meal for the guest ('meal') or their +1 ('plusOneMeal'); `who` is the name said back. */
 export function mealEdit(event, i, field, m, who) {
   const name = who || 'Guest';
-  return guestFieldEdit(event, i, { [field]: m }, m === '—' ? name + '’s meal cleared — counts as unanswered.' : name + ' → ' + m + ' — the meal tally keeps count.');
+  return guestFieldEdit(event, i, { [field]: m }, m === '—' ? name + '’s meal cleared — back to Standard.' : name + ' → ' + m + ' — the meal tally keeps count.');
 }
 
 /** The line when a child is added to a guest's party. */
