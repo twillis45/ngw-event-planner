@@ -41,7 +41,7 @@ describe('the live day, behind ?neu=1, is TD5', () => {
     expect(DAY).toContain('const neuMorning = neuDay && !!liveDay && !doorsOpen && !dayAllDone;');
     expect(DAY).toContain('const neuShut = (neuLive || neuMorning) && !neuMore;');
     expect(DAY).toContain('{(!foldDay || pathLitsTheList) && !neuShut && dayPathEl}');
-    expect(DAY).toContain('{dayWhispers.length > 0 && !(neuLive && !neuMore) && (');
+    expect(DAY).toContain('{dayWhispers.length > 0 && !(neuLive && !neuMore) && !neuMorningPage && (');
   });
   it('as it ran (TD11): moments checked off lead; one lit key to After; nothing claimed that was not checked', () => {
     expect(DAY).toContain('const neuPast = neuDay && !!isPast && Array.isArray(ros) && ros.filter(Boolean).length > 1;');
