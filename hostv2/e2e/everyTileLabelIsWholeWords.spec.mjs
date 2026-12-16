@@ -12,18 +12,26 @@ const WIDTHS = [320, 360, 390, 430, 601, 820, 1180, 1440];
 const SEL = '.board[data-shell-view="plan"] .yp-row .neu-yp-key, .srail .srail-g:has(.srail-prog) > .srail-row .neu-yp-key';
 
 const measure = (page) => page.evaluate((sel) => {
+  const wordsBroken = (k) => { const broken = []; const w = document.createTreeWalker(k, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) { const n = w.currentNode; const re = /\S+/g; let m;
+      while ((m = re.exec(n.textContent))) { const tops = new Set(); for (let i = m.index; i < m.index + m[0].length; i++) { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getBoundingClientRect(); if (b.width) tops.add(Math.round(b.top / 3)); } if (tops.size > 1) broken.push(m[0]); } }
+    return broken; };
+  const read = (k) => { const tile = k.closest('button'); const cs = getComputedStyle(k); const kr = k.getBoundingClientRect(), tr = tile.getBoundingClientRect();
+    return { broken: wordsBroken(k), spill: Math.max(0, kr.right - tr.right, tr.left - kr.left, kr.bottom - tr.bottom, tr.top - kr.top), sw: k.scrollWidth - k.clientWidth, fs: cs.fontSize, cw: Math.round(k.clientWidth * 10) / 10, tw: Math.round(tile.getBoundingClientRect().width * 10) / 10, pad: getComputedStyle(tile).paddingLeft + '/' + getComputedStyle(tile).paddingRight }; };
   const out = [];
   for (const k of document.querySelectorAll(sel)) {
     if (!k.getClientRects().length) continue;
-    const tile = k.closest('button'); const cs = getComputedStyle(k);
-    const broken = [];
-    for (const n of (() => { const w = document.createTreeWalker(k, NodeFilter.SHOW_TEXT); const a = []; while (w.nextNode()) a.push(w.currentNode); return a; })()) {
-      const t = n.textContent; const re = /\S+/g; let m;
-      while ((m = re.exec(t))) { const tops = new Set(); for (let i = m.index; i < m.index + m[0].length; i++) { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getBoundingClientRect(); if (b.width) tops.add(Math.round(b.top / 3)); } if (tops.size > 1) broken.push(m[0]); }
+    const tile = k.closest('button'); const base = read(k);
+    const o = { t: k.textContent.trim(), where: tile.classList.contains('srail-row') ? 'rail' : 'page', ...base, states: [] };
+    // every state a tile can wear, put on this tile alone: the selected one (bar + accent ink), the open one, the next one (lifted, bold)
+    const marks = tile.classList.contains('srail-row') ? [['class', 'on']] : [['attr', 'data-yp-sel'], ['attr', 'data-yp-open'], ['attr', 'data-yp-next']];
+    for (const [kind, name] of marks) {
+      const had = kind === 'attr' ? tile.hasAttribute(name) : tile.classList.contains(name);
+      if (kind === 'attr') tile.setAttribute(name, ''); else tile.classList.add(name);
+      const r = read(k); o.states.push({ state: name, ...r, sameSize: r.fs === base.fs, sameWidth: Math.abs(r.tw - base.tw) <= 0.6 && r.pad === base.pad });
+      if (!had) { if (kind === 'attr') tile.removeAttribute(name); else tile.classList.remove(name); }
     }
-    const kr = k.getBoundingClientRect(), tr = tile.getBoundingClientRect();
-    out.push({ t: k.textContent.trim(), sel: tile.hasAttribute('data-yp-sel') || tile.hasAttribute('data-yp-open') || tile.classList.contains('on'), where: tile.classList.contains('srail-row') ? 'rail' : 'page',
-      broken, spill: Math.max(0, kr.right - tr.right, tr.left - kr.left, kr.bottom - tr.bottom, tr.top - kr.top), sw: k.scrollWidth - k.clientWidth, fs: cs.fontSize, cw: Math.round(k.clientWidth * 10) / 10, grp: tile.parentElement ? [...tile.parentElement.children].indexOf(tile) : 0 });
+    out.push(o);
   }
   return out;
 }, SEL);
@@ -36,11 +44,17 @@ for (const [type, themes] of [['Brunch', ['light', 'dark']], ['Wedding', ['light
     const more = page.locator('[data-yp-more]'); if (await more.count() && (await more.first().getAttribute('aria-expanded')) !== 'true') { await more.first().click(); await page.waitForTimeout(400); }
     if (process.env.REDPROOF_WORDBREAK) await page.addStyleTag({ content: '.neu-yp-key{ word-break:break-all !important; overflow-wrap:anywhere !important; }' });
     await page.waitForTimeout(300);
-    const labels = await measure(page);
-    const sel = labels.filter((l) => l.sel && l.where === 'page'), uns = labels.filter((l) => !l.sel && l.where === 'page');
-    const metrics = sel.map((s) => { const sib = uns.find((u) => u.fs === s.fs) || uns[0]; return { t: s.t, fs: s.fs, sibFs: sib && sib.fs, cw: s.cw, sibCw: sib && sib.cw }; });
-    all.push({ w, n: labels.length, broken: labels.filter((l) => l.broken.length).map((l) => ({ t: l.t, where: l.where, broken: l.broken })), spill: labels.filter((l) => l.spill > 1 || l.sw > 1).map((l) => ({ t: l.t, where: l.where, spill: Math.round(l.spill), sw: l.sw })),
-      selectedShrinks: metrics.filter((m) => m.sibFs && m.fs !== m.sibFs) });
+    let labels = await measure(page);
+    if (w >= 1180) { // the rail's own tiles are drawn on the other views (the Your plan page has its tiles in the page, not the rail)
+      await page.locator('[data-shell-place="next"]:visible').first().click(); await page.waitForTimeout(900);
+      if (process.env.REDPROOF_WORDBREAK) await page.addStyleTag({ content: '.neu-yp-key{ word-break:break-all !important; overflow-wrap:anywhere !important; }' });
+      labels = labels.concat((await measure(page)).filter((l) => l.where === 'rail'));
+    }
+    const bad = (l) => l.broken.length || l.spill > 1 || l.sw > 1;
+    all.push({ w, n: labels.length,
+      broken: labels.flatMap((l) => [l, ...l.states.map((x) => ({ ...x, t: l.t + ' [' + x.state + ']', where: l.where }))]).filter((l) => l.broken.length).map((l) => ({ t: l.t, where: l.where, broken: l.broken })),
+      spill: labels.flatMap((l) => [l, ...l.states.map((x) => ({ ...x, t: l.t + ' [' + x.state + ']', where: l.where }))]).filter((l) => l.spill > 1 || l.sw > 1).map((l) => ({ t: l.t, where: l.where, spill: Math.round(l.spill), sw: l.sw })),
+      selectedShrinks: labels.flatMap((l) => l.states.filter((x) => !x.sameSize || !x.sameWidth).map((x) => ({ t: l.t, state: x.state, fs: x.fs, baseFs: l.fs, tw: x.tw, baseTw: l.tw, pad: x.pad, basePad: l.pad }))) });
     await ctx.close();
   }
   console.log('TILEWORDS ' + JSON.stringify({ type, theme, all }));

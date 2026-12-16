@@ -589,6 +589,7 @@ import { installPress, pressPrefs, setPressPref, keyClick, buzz, reduceMotion } 
 import NeuMoneyHead from './NeuMoneyHead.jsx';
 import HoldToConfirm, { PlanLights } from './HoldToConfirm.jsx';
 import NeuItemSheet from './NeuItemSheet.jsx';
+import { focusKeepScroll } from './focusKeepScroll.js';
 
 
 const fmt = formatCurrency;
@@ -7258,6 +7259,8 @@ export default function HostShellV2() {
       }, 120);
     }
   }, [sheet]); // eslint-disable-line react-hooks/exhaustive-deps
+  const sheetOpenerRef = useRef(null);       // the tile or button the open sheet came from, kept across a swap between sheets
+  const sheetNowRef = useRef(null); sheetNowRef.current = sheet; // each render: the sheet that is open now (an effect cleanup reads it to tell a close from a swap)
   const sheetRef = useRef(null);              // the .sheet dialog container (a11y focus mgmt)
   const sheetBodyRef = useRef(null);          // .sheet-body, the sheet's scroller (the footer docks below it)
 
@@ -7720,7 +7723,7 @@ export default function HostShellV2() {
     const onKey = (e) => {
       if (e.key === 'Escape' && shellPane && shellMenu) {
         e.preventDefault(); e.stopImmediatePropagation(); setShellMenu(false);
-        try { shellMenuBtnRef.current && shellMenuBtnRef.current.focus(); } catch { /* not mounted */ }
+        try { shellMenuBtnRef.current && focusKeepScroll(shellMenuBtnRef.current); } catch { /* not mounted */ }
         return;
       }
       if (e.metaKey || e.ctrlKey || e.altKey || typing(document.activeElement) || paletteOpen || guestsKitPage) return;
@@ -7899,12 +7902,16 @@ export default function HostShellV2() {
   // runs first and Escape only closes the sheet when focus isn't in a text box.
   useEffect(() => {
     if (!sheet) return undefined;
-    const opener = document.activeElement; // who opened us (a button, usually)
+    // Who opened us (a button, usually). Pressing another tile while a sheet is open swaps the sheet without closing it: the old opener must not take
+    // focus back in between (it would scroll the tile list to it, and the next sheet would then read it as ITS opener, so Esc went to the wrong tile).
+    const a0 = document.activeElement;
+    if (a0 && a0 !== document.body && !(a0.closest && a0.closest('[role="dialog"]'))) sheetOpenerRef.current = a0;
+    const opener = sheetOpenerRef.current;
     const sheetKindForFocus = sheet.kind;
     const el = sheetRef.current;
     // Move focus into the dialog on open — but never yank it from a child that
     // already claimed focus (an autoFocus input in the sheet body).
-    if (el && !el.contains(document.activeElement)) el.focus();
+    if (el && !el.contains(document.activeElement)) focusKeepScroll(el);
     const onKey = (e) => {
       // A sheet on top of this one (the calendar's step sheet, the kit's one
       // Sheet) handled the key first: Tab stays in it, Escape closes it only.
@@ -7943,13 +7950,17 @@ export default function HostShellV2() {
       window.removeEventListener('keydown', onKey, false);
       // Restore focus to the opener (no-op if it's gone or was a programmatic
       // open from voice/routes with no real DOM trigger).
-      if (opener && opener !== document.body && typeof opener.focus === 'function' && document.contains(opener)) opener.focus();
+      // preventScroll: the opener is usually a rail tile, and the rail is a panel that scrolls on its own. A tile pressed after the list was scrolled
+      // away from the opener made this focus() scroll the panel to bring the OPENER back (owner 12/15/2026: "some tiles when pressed scroll to top").
+      if (sheetNowRef.current) return; // a swap to another sheet: the new effect keeps the opener
+      sheetOpenerRef.current = null;
+      if (opener && opener !== document.body && typeof opener.focus === 'function' && document.contains(opener)) focusKeepScroll(opener);
       // Space, seats & helpers is opened from its part page's More menu, which has closed by now: its opener is gone, so focus
       // goes to the More key it came from rather than to the body (owner 12/15/2026, rebuilt sheet).
       else if (sheetKindForFocus === 'space') {
         const more = [...document.querySelectorAll('[data-parts-kit="space"] button')].find((b) => b.getAttribute('aria-label') === 'More');
         // after the part page under the sheet has left its inert state (it re-renders once the sheet is gone)
-        if (more) setTimeout(() => more.focus(), 60);
+        if (more) setTimeout(() => focusKeepScroll(more), 60);
       }
     };
   }, [sheet]);
@@ -13162,7 +13173,7 @@ export default function HostShellV2() {
   // instead of being stranded at the top of a now-static screen.
   useEffect(() => {
     if (revealed && revealPhase === 'rest' && revealCtaRef.current) {
-      try { revealCtaRef.current.focus(); } catch { /* focus is best-effort */ }
+      try { focusKeepScroll(revealCtaRef.current); } catch { /* focus is best-effort */ }
     }
   }, [revealed, revealPhase]);
   const customPlan = useMemo(() => {
@@ -14392,7 +14403,7 @@ export default function HostShellV2() {
                   );
                 })();
                 return (
-                  <div className="yp" data-your-plan onKeyDown={(e) => { if (e.key === 'Escape' && deskMore && !deskSel) { setDeskMore(false); setTimeout(() => { try { const b = document.querySelector('[data-yp-more]'); if (b) b.focus(); } catch { /* courtesy */ } }, 0); } }}>
+                  <div className="yp" data-your-plan onKeyDown={(e) => { if (e.key === 'Escape' && deskMore && !deskSel) { setDeskMore(false); setTimeout(() => { try { const b = document.querySelector('[data-yp-more]'); if (b) focusKeepScroll(b); } catch { /* courtesy */ } }, 0); } }}>
                     <div className="yp-head" data-yp-head>
                       <h2 className="yp-title">Your plan</h2>
                       <p className="yp-sub">{[String(event.name || '').trim(), when].filter(Boolean).join(' · ')}</p>
@@ -14421,7 +14432,7 @@ export default function HostShellV2() {
                           <div className="yp-panel">
                             {dg.doors.map((d) => {
                               if (d.kind === 'more') return (
-                                <button key="more" type="button" className="yp-row neu-am-more" data-yp-more aria-expanded={moreOpen} onClick={() => { setDeskMore(!moreOpen); setTimeout(() => { try { const b = document.querySelector('[data-yp-more]'); if (b) b.focus(); } catch { /* focus is a courtesy */ } }, 0); }}>
+                                <button key="more" type="button" className="yp-row neu-am-more" data-yp-more aria-expanded={moreOpen} onClick={() => { setDeskMore(!moreOpen); setTimeout(() => { try { const b = document.querySelector('[data-yp-more]'); if (b) focusKeepScroll(b); } catch { /* focus is a courtesy */ } }, 0); }}>
                                   {sectionIcon('sections')}
                                   <span className="yp-name">{d.label}<small>{moreOpen ? 'Put the rest away' : 'The rest of the plan'}</small></span><span className="neu-yp-key" aria-hidden="true">{d.key}</span>
                                 </button>
