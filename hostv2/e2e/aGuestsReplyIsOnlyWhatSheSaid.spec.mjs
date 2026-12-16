@@ -38,13 +38,33 @@ const sayYes = async (page) => {
   await page.getByRole('textbox', { name: 'Your name' }).fill('Casey Morgan');
 };
 
-test('F-18: a meal she never chose is sent as no answer, not "Standard"', async ({ page }) => {
+// OWNER RULING 12/15/2026 19:07 ("default guests to standard meal") SUPERSEDES F-18 (12/3): an untouched meal reads as the app's own
+// Standard (lib/guestMeal), preselected in the picker, sent as Standard; a guest who declines sends no meal.
+test('12/15: Standard is preselected, and an untouched meal is sent as Standard; a change keeps; a decline sends none', async ({ page }) => {
   const submit = await serve(page);
   await sayYes(page);
-  // Nothing is picked before she picks.
   const meals = page.locator('button.chip').filter({ hasText: /^(Standard|Vegetarian|Vegan|Pescatarian)$/ });
   await expect(meals).toHaveCount(4);
-  await expect(meals.and(page.locator('[aria-pressed="true"]'))).toHaveCount(0);
+  await expect(meals.and(page.locator('[aria-pressed="true"]'))).toHaveCount(1);
+  await expect(page.locator('button.chip[aria-pressed="true"]').filter({ hasText: /^Standard$/ })).toHaveCount(1);
+  await page.getByRole('button', { name: /^Send my reply$/ }).click();
+  await expect.poll(() => submit.length).toBe(1);
+  expect(submit[0].meal).toBe('Standard');
+});
+test('12/15: a meal she changed is kept', async ({ page }) => {
+  const submit = await serve(page);
+  await sayYes(page);
+  await page.locator('button.chip').filter({ hasText: /^Vegan$/ }).click();
+  await page.getByRole('button', { name: /^Send my reply$/ }).click();
+  await expect.poll(() => submit.length).toBe(1);
+  expect(submit[0].meal).toBe('Vegan');
+});
+test('12/15: a guest who declines sends no meal', async ({ page }) => {
+  const submit = await serve(page);
+  await page.goto('?rsvp=' + CODE);
+  await page.waitForTimeout(2600);
+  await page.getByRole('radio', { name: /Can.t make it/i }).first().click();
+  await page.getByRole('textbox', { name: 'Your name' }).fill('Casey Morgan');
   await page.getByRole('button', { name: /^Send my reply$/ }).click();
   await expect.poll(() => submit.length).toBe(1);
   expect(submit[0].meal).toBe('—');

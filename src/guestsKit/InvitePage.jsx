@@ -30,6 +30,7 @@ import { rulesSummary } from '@app/lib/inviteRules';
 import { typedPlaceEdit, isRealPlace } from '@app/lib/typedPlaceEdit';
 import { inviteStyleLabel } from '@app/lib/inviteTone';
 import { lateInvite } from '@app/lib/guestRows';
+import { routeLine } from '@app/lib/inviteBatch';
 import { isPlaceholderName } from '@app/lib/outwardReady';
 import { unnamedStays, stayNameIsOwn } from '@app/lib/stayNames';
 import { WordsSheet, CopySheet, SentSheet, GapRows } from './InviteSheets.jsx';
@@ -168,6 +169,7 @@ export default function InvitePage({ ev, save, nav, status, onDesign, onMessage,
         {/* In the page, not the bar (Guests audit F-20, owner OK 12/3/2026), and
             under the rows, so the preview stays first. */}
         {!gaps.length && late && <p className="fine" data-late-guests>{late.line}</p>}
+        {!late && routeLine(ev) && <p className="fine" data-send-route>{routeLine(ev)}</p>}
         <div className="grp" data-invite-words>
           <div className="row" data-copy-invite><span className="nm">Copy the invite<small>With your reply link in it</small></span><button className="link" onClick={() => setSheet('copy')}>Copy</button></div>
           {wentOut && <button className="row gk-go" data-what-went-out onClick={() => setSheet('sent')}><span className="nm">What went out<small>{wentOut}</small></span>{chev}</button>}

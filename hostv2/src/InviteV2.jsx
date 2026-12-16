@@ -20,7 +20,7 @@ import { dateOptionsOf, rangeLabel } from '@app/lib/datePoll';
 import { guestSafeText } from '@app/lib/guestFacing';
 import { GUEST_DATA_NOTICE } from '@app/lib/guestDataNotice';
 import { track as trackInvite, EVENTS as INVITE_EVENTS } from '@app/lib/analytics';
-import { isRsvpApiConfigured, checkRsvpCapability, submitRsvp, rsvpIdempotencyKey, existingRsvpKey, fetchMyRsvp, withdrawRsvp, flushRsvpOutbox, fetchPublicInvite, INVITE_FETCH_FAILED } from '@app/lib/api/rsvp';
+import { isRsvpApiConfigured, checkRsvpCapability, submitRsvp, rsvpIdempotencyKey, existingRsvpKey, fetchMyRsvp, withdrawRsvp, flushRsvpOutbox, fetchPublicInvite, INVITE_FETCH_FAILED, isRefusedReply, refusedReplyLine } from '@app/lib/api/rsvp';
 import { rsvpDeadlineFor, daysUntil, daysUntilEnd, spanEnd } from '@app/lib/dates';
 import { eventTimeLine } from '@app/lib/eventWhen';
 import { inviteCalendar } from './inviteCalendar.js';
@@ -65,6 +65,7 @@ import ContactLink, { contactHref as buildContactHref } from './ContactLink.jsx'
 import { isGuestMessagesApiConfigured, recordInviteOpened, inviteDeviceId } from '@app/lib/api/guestMessages';
 import { isGuestPhotosApiConfigured } from '@app/lib/api/guestPhotos';
 import { MEALS, ALLERGENS, DIET_RULES } from '@app/lib/dietOptions';
+import { STANDARD_MEAL } from '@app/lib/guestMeal';
 import { rsvpContactLine, rsvpReplyNote, rsvpOpenedLine } from '@app/lib/rsvpContactLine';
 import { monogramFor, inviteMonogramOn } from '@app/lib/hostNameFor';
 import { inviteSockets } from './inviteSockets.js';
@@ -719,11 +720,11 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
     const parts = fullName.split(/\s+/);
     const payload = {
       name: fullName, firstName: parts[0], lastName: parts.slice(1).join(' '),
-      rsvp, meal: rsvp === 'Yes' && meal ? meal : '—', needs: needsJoined,
+      rsvp, meal: rsvp === 'Yes' ? (meal || STANDARD_MEAL) : '—', needs: needsJoined,
       // Structured, so the app consumes clean data instead of regex-on-a-string:
       // allergens → food item flags, diets → food sizing + flags, access → seating.
       allergens: allergensSel, diets: rulesSel, access: accessSel,
-      plusOne: hasPlusOne ? plusOne.trim() : '', plusOneMeal: hasPlusOne && plusOneMeal ? plusOneMeal : '—',
+      plusOne: hasPlusOne ? plusOne.trim() : '', plusOneMeal: hasPlusOne ? (plusOneMeal || STANDARD_MEAL) : '—',
       plusOneNeeds: hasPlusOne ? plusOneNeeds.trim() : '',
       kids: rsvp === 'Yes' ? kids : 0,
       // Only send it when they actually answered AND they're coming — an absent answer
@@ -758,7 +759,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
       savedLocally = true;
     } catch { /* storage blocked — the server path below may still deliver */ }
 
-    let delivered = false;
+    let delivered = false, refused = '';
     if (isRsvpApiConfigured()) {
       setSending(true);
       try {
@@ -789,8 +790,21 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
           if (rest.length) localStorage.setItem(key, JSON.stringify(rest));
           else localStorage.removeItem(key);
         } catch { /* delivered anyway */ }
-      } catch { delivered = false; }
+      } catch (e) {
+        delivered = false;
+        // A refusal is said, not held (invite audit I2): the server answered and the answer was no, so there is nothing to retry.
+        if (isRefusedReply(e)) refused = refusedReplyLine(e);
+      }
       setSending(false);
+    }
+    if (refused) {
+      try {
+        const q = JSON.parse(localStorage.getItem(key) || '[]');
+        const rest = (Array.isArray(q) ? q : []).filter(x => x.idempotencyKey !== idk);
+        if (rest.length) localStorage.setItem(key, JSON.stringify(rest)); else localStorage.removeItem(key);
+      } catch { /* nothing held either way */ }
+      setErr(refused);
+      return;
     }
     if (!delivered && !savedLocally) {
       setErr('Your reply was not sent or saved. Try again, or contact your host directly.');
@@ -1369,7 +1383,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
                   {rsvp === 'Yes' && (
                     <>
                       <div className="shelf-label" style={{ margin: '14px 0 6px' }}>Meal</div>
-                      <div className="chips">{MEALS.map(m => chip(meal === m, m, () => setMeal(m)))}</div>
+                      <div className="chips">{MEALS.map(m => chip((meal || STANDARD_MEAL) === m, m, () => setMeal(m)))}</div>
                       {/* SHELLFISH — SAFETY BEFORE MONEY.
                           The full allergy set lives behind progressive disclosure below,
                           which is right for most events: most guests have no needs, and a
@@ -1500,7 +1514,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
                               <input className="field" style={{ maxWidth: 'none' }} placeholder="Their name"
                                 value={plusOne} onChange={e => setPlusOne(e.target.value)} aria-label="Plus-one name" />
                               <div className="chips" style={{ marginTop: 8 }}>
-                                {MEALS.map(m => chip(plusOneMeal === m, m, () => setPlusOneMeal(m), 'po-' + m))}
+                                {MEALS.map(m => chip((plusOneMeal || STANDARD_MEAL) === m, m, () => setPlusOneMeal(m), 'po-' + m))}
                               </div>
                               <input className="field" style={{ maxWidth: 'none', marginTop: 8, fontSize: 'var(--t-input)' }} placeholder="Their allergies or needs — optional"
                                 value={plusOneNeeds} onChange={e => setPlusOneNeeds(e.target.value)} aria-label="Plus-one needs" />
