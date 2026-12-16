@@ -79,7 +79,17 @@ for (const [label, size] of [['390', { width: 390, height: 844 }], ['1440', { wi
       expect(ev.venueRegion).toBe('Quintana Roo');
       expect(ev.venueCountry).toBe('MX');
       expect(ev.venueState || '').toBe('');
-      await expect(page.locator('body')).toContainText('Punta Brava, Quintana Roo, Mexico');
+      // THE SAME PLACE LINE ON EVERY SURFACE (coordinator 12/15): the app's convention is the tile and the hero say the NAME, and the
+      // place line (formatVenueAddress, "name · town") is what Currently, the invite and the lodging page say. Each is asserted exactly,
+      // and the tile plus the town line must compose to the line.
+      const TOWN = 'Punta Brava, Quintana Roo, Mexico';
+      const currently = page.locator('[data-venue-currently] b').first();
+      await expect(currently).toHaveText(`Nizuc Resort & Spa · ${TOWN}`);
+      await expect(page.locator('.ev-venue').first()).toHaveText('Nizuc Resort & Spa');
+      await expect(page.locator('[data-part-hero]').first()).toContainText('Nizuc Resort & Spa');
+      await expect(page.locator('body')).toContainText(TOWN);
+      expect(`${(await page.locator('.ev-venue').first().innerText()).trim()} · ${TOWN}`).toBe((await currently.innerText()).trim());
+      expect(await page.locator('body').innerText()).not.toContain('Punta Brava, Punta Brava');
     });
 
     test(`B. a pasted website is read on a tap and nothing is saved until Use these (${label})`, async ({ page }) => {
