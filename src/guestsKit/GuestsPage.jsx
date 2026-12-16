@@ -12,8 +12,9 @@
 // nudges, locking the count, updates) says so and opens the current app.
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { typingIn } from './layout.js';
-import { countEdit, modeEdit, addNamesEdit, nameLines, rsvpEdit, removeGuestEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, clearReplyByEdit, guestFieldEdit, mealEdit, listToggleEdit, kidsAddedLine, toldEdit, MEAL_CHOICES, guestListCsv, replyAlertsEdit, kidsCountEdit, sameGuestEdit, repliedAsEdit, guestLine, addPreview, contactFields } from '@app/lib/guestEdits';
+import { countEdit, modeEdit, addNamesEdit, nameLines, rsvpEdit, removeGuestEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, clearReplyByEdit, guestFieldEdit, mealEdit, listToggleEdit, kidsAddedLine, toldEdit, MEAL_PICKS, guestListCsv, replyAlertsEdit, kidsCountEdit, sameGuestEdit, repliedAsEdit, guestLine, addPreview, contactFields } from '@app/lib/guestEdits';
 import { formatPhoneUS, cleanEmail, phoneProblem, emailProblem } from '@app/lib/contactFormat';
+import { guestMeal } from '@app/lib/guestMeal';
 import { guestToldMap, isTold } from '@app/lib/guestTold';
 import { detectCoupleNames } from '@app/lib/guestSplit';
 import { guestCountFor } from '@app/lib/guestCountFor';
@@ -30,6 +31,8 @@ import { isCommApiConfigured, listSentMessages } from '@app/lib/commApi';
 import PickOrNew from '@app/components/PickOrNew';
 import { guestGroupOptions } from '@app/lib/guestGroups';
 import ContactLink, { contactHref } from '../../hostv2/src/ContactLink.jsx';
+import useSiblingNav from '../../hostv2/src/useSiblingNav.js';
+import SiblingNav from '../../hostv2/src/SiblingNav.jsx';
 import NudgeSheet from './NudgeSheet.jsx';
 import ImportSheet from './ImportSheet.jsx';
 import LockSheet from './LockSheet.jsx';
@@ -354,11 +357,11 @@ function Checklist({ label, items, on, onTap, onDone, back }) {
 }
 
 function MealPick({ label, value, onPick }) {
-  const v = String(value || '—');
-  const opts = MEAL_CHOICES.includes(v) ? MEAL_CHOICES : [...MEAL_CHOICES, v];
+  const v = guestMeal({ meal: value }); // no pick reads as Standard (lib/guestMeal)
+  const opts = MEAL_PICKS.includes(v) ? MEAL_PICKS : [...MEAL_PICKS, v];
   return (
     <select className="gk-field" aria-label={label} value={v} onChange={(e) => onPick(e.target.value)}>
-      {opts.map((m) => <option key={m} value={m}>{m === '—' ? 'Meal not answered' : m}</option>)}
+      {opts.map((m) => <option key={m} value={m}>{m}</option>)}
     </select>
   );
 }
@@ -412,7 +415,7 @@ export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge, neu = false
   // rows that open in place (meal and needs, her +1, children), how to reach her, her group, and the quiet acts. The
   // same fields and the same edits as below; only the order and the surfaces change.
   if (neu) {
-    const mealBits = [g.meal, ...(Array.isArray(g.diets) ? g.diets : []), ...(Array.isArray(g.allergens) ? g.allergens : []), String(g.needs || '').trim()].filter(Boolean);
+    const mealBits = [guestMeal(g), ...(Array.isArray(g.diets) ? g.diets : []), ...(Array.isArray(g.allergens) ? g.allergens : []), String(g.needs || '').trim()].filter(Boolean);
     const plusName = String(g.plusOne || '').trim();
     const row = (k, label, val, body) => (<>
       <button type="button" className="neu-g-row" data-neu-row={k} aria-expanded={panel === k} onClick={() => setPanel(panel === k ? null : k)}>
@@ -540,16 +543,24 @@ export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge, neu = false
   </>);
 }
 
+// NEXT-THROUGH (owner, 12/15/2026: "guests lists should be swipe or click through to next"): one opened guest, with Previous / "3 of 12"
+// / Next, swipe and arrow keys, in the order and filter of the list she came from (`ids`). The shared hook and keys
+// (hostv2/src/useSiblingNav, SiblingNav); nothing here is its own swipe code.
+function GuestStage({ ids, g, onGo, children }) {
+  const nav = useSiblingNav({ ids, currentId: g.id, onGo, noun: 'guest', name: g.name });
+  return (<div {...nav.stageProps}><SiblingNav nav={nav} className="gk-sibnav" />{children}</div>);
+}
+
 // On a phone, one guest is a sheet (UX_12); on an iPad it is the detail pane,
 // or a pushed page in portrait (UX_13). The same detail in each.
-function GuestSheet({ ev, g, i, save, onDone, onNudge }) {
+function GuestSheet({ ev, g, i, save, onDone, onNudge, ids, onGo }) {
   const name = String(g.name || '').trim();
   const host = useKitHost();
   return (
     <Sheet label={name} onDone={onDone}>
       <div className="grabber" aria-hidden="true" />
       <div className="sheethead"><h2>{name}</h2><button className="link" onClick={onDone}>Done</button></div>
-      <GuestDetail ev={ev} g={g} i={i} save={save} onDone={onDone} onNudge={onNudge} neu={!!(host && host.neuGuests)} />
+      <GuestStage ids={ids} g={g} onGo={onGo}><GuestDetail key={g.id} ev={ev} g={g} i={i} save={save} onDone={onDone} onNudge={onNudge} neu={!!(host && host.neuGuests)} /></GuestStage>
     </Sheet>
   );
 }
@@ -806,6 +817,43 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
     couple, coupleName: couple ? ((couple.lines || []).map((l) => guestLine(l).name).find((n) => detectCoupleNames(n)) || '') : '', preview: addPreviewNow, keepAsWritten, hint: couplesHint(ev), answersLine: answersLine(ev), openAnswers: () => setAnswers(true), onUpdates, waiting, onInvite, late: ev.invitesSentAt ? lateInvite(ev) : null, onInviteLate, openLock: () => setSheet('lock'), inviteVal: ((path.steps.find((x) => x.k === 'invite') || {}).val) || '',
     canAdd: byName && !locked,
   } : null;
+  // The sheets the + and ⋯ keys open. Their own element, so the pair look (whose Replies plate shows a summary, not the list) still
+  // draws them: they used to live inside the list, which that plate did not render, so + and ⋯ did nothing there.
+  const sheetsEl = (<>
+      {sheet === 'add' && (
+        <Sheet label="Add names" onDone={() => setSheet(null)}>
+          <div className="grabber" aria-hidden="true" />
+          <div className="sheethead"><h2>Add names</h2><button className="link" onClick={() => setSheet(null)}>Done</button></div>
+          {addBox}
+        </Sheet>
+      )}
+
+      {sheet === 'more' && (
+        <Sheet label="More about guests" onDone={() => setSheet(null)}>
+          <div className="grabber" aria-hidden="true" />
+          <div className="sheethead"><h2>Guests</h2><button className="link" onClick={() => setSheet(null)}>Done</button></div>
+          {byName && (<div className="grp" data-more>
+            <button className="row gk-go" data-share-link onClick={shareLink}><span>Share the link</span>{chev}</button>
+            {named > 0 && <button className="row gk-go" data-download onClick={download}><span>Download the list</span>{chev}</button>}
+            <button className="row gk-go" role="switch" aria-checked={ev.hostAlerts !== false} data-alerts onClick={() => save(replyAlertsEdit(ev))}>
+              <span className="nm">Tell me when someone replies<small>By email and notifications, at most once an hour</small></span>
+              <span className={'switch' + (ev.hostAlerts !== false ? ' on' : '')} aria-hidden="true" />
+            </button>
+          </div>)}
+          <div className="grp" data-more-host>
+            {host && host.qr && <button className="row gk-go" data-show-qr onClick={() => { setSheet(null); host.qr(); }}><span>Show QR code</span>{chev}</button>}
+            {byName && <button className="row gk-go" data-import onClick={() => setSheet('import')}><span>Import a list</span>{chev}</button>}
+          </div>
+          {shareLine && <p className="fine" role="status" data-share-line>{typeof shareLine === 'string' ? shareLine : <>{shareLine.text}{shareLine.action === 'sign-in' && <> <button className="link" onClick={() => { setSheet(null); host.openSignIn(); }}>{shareLine.label}</button></>}{shareLine.action === 'try-again' && <> <button className="link" onClick={async () => { setShareLine('Checking your reply link…'); await retryPlanSave(ev); shareLink(); }}>{shareLine.label}</button></>}</>}</p>}
+          {!host && <p className="fine">The QR code is in the current app for now. <a className="link" href="../hostv2/">Open the current app</a></p>}
+        </Sheet>
+      )}
+      {sheet === 'nudge' && <NudgeSheet ev={ev} save={save} onDone={() => setSheet(null)} />}
+      {sheet === 'import' && <ImportSheet ev={ev} save={save} onDone={() => setSheet(null)} />}
+      {nudgeOnly != null && <NudgeSheet ev={ev} save={save} only={nudgeOnly} onDone={() => setNudgeOnly(null)} />}
+      {sheet === 'lock' && <LockSheet ev={ev} save={save} onDone={() => setSheet(null)} />}
+      {opened && layout === 'phone' && <GuestSheet ev={ev} g={opened} i={indexOf(opened)} save={save} onDone={() => setOpen(null)} onNudge={nudgeOne} ids={shown.map((x) => x.id)} onGo={setOpen} />}
+  </>);
   const listPane = (<>
     <main className="view" data-view="guests">
     {pairShows ? null : typeof navInList === 'function' ? navInList(acts) : <>{navInList}{acts}</>}
@@ -909,39 +957,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
         {addBox}
       </>)}
 
-      {sheet === 'add' && (
-        <Sheet label="Add names" onDone={() => setSheet(null)}>
-          <div className="grabber" aria-hidden="true" />
-          <div className="sheethead"><h2>Add names</h2><button className="link" onClick={() => setSheet(null)}>Done</button></div>
-          {addBox}
-        </Sheet>
-      )}
-
-      {sheet === 'more' && (
-        <Sheet label="More about guests" onDone={() => setSheet(null)}>
-          <div className="grabber" aria-hidden="true" />
-          <div className="sheethead"><h2>Guests</h2><button className="link" onClick={() => setSheet(null)}>Done</button></div>
-          {byName && (<div className="grp" data-more>
-            <button className="row gk-go" data-share-link onClick={shareLink}><span>Share the link</span>{chev}</button>
-            {named > 0 && <button className="row gk-go" data-download onClick={download}><span>Download the list</span>{chev}</button>}
-            <button className="row gk-go" role="switch" aria-checked={ev.hostAlerts !== false} data-alerts onClick={() => save(replyAlertsEdit(ev))}>
-              <span className="nm">Tell me when someone replies<small>By email and notifications, at most once an hour</small></span>
-              <span className={'switch' + (ev.hostAlerts !== false ? ' on' : '')} aria-hidden="true" />
-            </button>
-          </div>)}
-          <div className="grp" data-more-host>
-            {host && host.qr && <button className="row gk-go" data-show-qr onClick={() => { setSheet(null); host.qr(); }}><span>Show QR code</span>{chev}</button>}
-            {byName && <button className="row gk-go" data-import onClick={() => setSheet('import')}><span>Import a list</span>{chev}</button>}
-          </div>
-          {shareLine && <p className="fine" role="status" data-share-line>{typeof shareLine === 'string' ? shareLine : <>{shareLine.text}{shareLine.action === 'sign-in' && <> <button className="link" onClick={() => { setSheet(null); host.openSignIn(); }}>{shareLine.label}</button></>}{shareLine.action === 'try-again' && <> <button className="link" onClick={async () => { setShareLine('Checking your reply link…'); await retryPlanSave(ev); shareLink(); }}>{shareLine.label}</button></>}</>}</p>}
-          {!host && <p className="fine">The QR code is in the current app for now. <a className="link" href="../hostv2/">Open the current app</a></p>}
-        </Sheet>
-      )}
-      {sheet === 'nudge' && <NudgeSheet ev={ev} save={save} onDone={() => setSheet(null)} />}
-      {sheet === 'import' && <ImportSheet ev={ev} save={save} onDone={() => setSheet(null)} />}
-      {nudgeOnly != null && <NudgeSheet ev={ev} save={save} only={nudgeOnly} onDone={() => setNudgeOnly(null)} />}
-      {sheet === 'lock' && <LockSheet ev={ev} save={save} onDone={() => setSheet(null)} />}
-      {opened && layout === 'phone' && <GuestSheet key={opened.id} ev={ev} g={opened} i={indexOf(opened)} save={save} onDone={() => setOpen(null)} onNudge={nudgeOne} />}
+      {!pairShows && sheetsEl}
     </section>
     </main>
     {actionEl}
@@ -958,8 +974,8 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
         // The step the list is on, when it is one a key can do from here (send the invite, lock the count): the one lit key before there is anyone to nudge.
         keyAction: action && ['invite', 'lock'].includes(path.action.kind) && action.go ? { label: action.label, go: action.go } : null,
         pendingNames: sat, opened: opened ? { id: opened.id, name: opened.name } : null,
-        detailEl: opened ? <><h2 className="dhead">{opened.name}</h2><GuestDetail key={opened.id} ev={ev} g={opened} i={indexOf(opened)} save={save} onDone={() => setOpen(null)} keys onNudge={nudgeOne} /></> : null,
-        closeGuest: () => setOpen(null),
+        detailEl: opened ? <GuestStage ids={shown.map((x) => x.id)} g={opened} onGo={setOpen}><h2 className="dhead" data-sib-heading>{opened.name}</h2><GuestDetail key={opened.id} ev={ev} g={opened} i={indexOf(opened)} save={save} onDone={() => setOpen(null)} keys onNudge={nudgeOne} /></GuestStage> : null,
+        closeGuest: () => setOpen(null), sheetsEl,
       }} />
     );
   }
@@ -972,15 +988,17 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       {layout === 'split' && (
         <aside className="gk-gdetail" data-detail aria-label="Guest">
           {detailGuest
-            ? <><h2 className="dhead">{detailGuest.name}</h2><GuestDetail key={detailGuest.id} ev={ev} g={detailGuest} i={indexOf(detailGuest)} save={save} onDone={() => setOpen(null)} keys onNudge={nudgeOne} /></>
+            ? <GuestStage ids={shown.map((x) => x.id)} g={detailGuest} onGo={setOpen}><h2 className="dhead" data-sib-heading>{detailGuest.name}</h2><GuestDetail key={detailGuest.id} ev={ev} g={detailGuest} i={indexOf(detailGuest)} save={save} onDone={() => setOpen(null)} keys onNudge={nudgeOne} /></GuestStage>
             : <p className="gk-empty">{named ? 'Pick a name to see their reply, meal and how to reach them.' : 'Names you add show here, one at a time.'}</p>}
         </aside>
       )}
       {layout === 'compact' && detailGuest && (
         <aside className="gk-gdetail pushedpane" data-detail aria-label={detailGuest.name}>
           <div className="navbar"><button className="backbtn" onClick={() => setOpen(null)} aria-label="Back to Guests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>Guests</button></div>
-          <h2 className="dhead">{detailGuest.name}</h2>
-          <GuestDetail key={detailGuest.id} ev={ev} g={detailGuest} i={indexOf(detailGuest)} save={save} onDone={() => setOpen(null)} keys onNudge={nudgeOne} />
+          <GuestStage ids={shown.map((x) => x.id)} g={detailGuest} onGo={setOpen}>
+            <h2 className="dhead" data-sib-heading>{detailGuest.name}</h2>
+            <GuestDetail key={detailGuest.id} ev={ev} g={detailGuest} i={indexOf(detailGuest)} save={save} onDone={() => setOpen(null)} keys onNudge={nudgeOne} />
+          </GuestStage>
         </aside>
       )}
     </div>

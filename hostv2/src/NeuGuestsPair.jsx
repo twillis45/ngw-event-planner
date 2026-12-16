@@ -69,7 +69,7 @@ function Summary({ counts, of, onNudge, nudgeLabel, keyAction, pendingNames, ope
 }
 
 export default function NeuGuestsPair({ p }) {
-  const { ev, save, counts, of, toNudge, listEl, detailEl, onNudge, nudgeLabel, keyAction, pendingNames, chrome, status } = p;
+  const { ev, save, counts, of, toNudge, listEl, detailEl, onNudge, nudgeLabel, keyAction, pendingNames, chrome, status, sheetsEl } = p;
   const [room, setRoom] = useState(false);
   return (
     <main className="view" data-view="guests">
@@ -97,6 +97,7 @@ export default function NeuGuestsPair({ p }) {
         </BxPane>
       </BxPair>
       </div>
+      {sheetsEl}
     </main>
   );
 }

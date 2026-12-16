@@ -52,6 +52,8 @@ const SELF_PINNED = [
   '**/heroTellsTheTruth.spec.mjs',
   // Its own viewports, 1440x900, 1180x820, 820x1180 and 390x844, dark and light (the seating ask has a door: the Next step hero over a confirmed guest with no seat opens Seats; the sweep over every other ask that no hero is a dead end; ?neu=1, owner 12/15/2026).
   '**/theSeatAskHasADoor.spec.mjs',
+  // Its own viewports, 1440x900, 1180x820 and 390x844, dark and light (the Guests header + and ⋯ open their sheets on the pair look; owner 12/15/2026).
+  '**/theGuestsHeaderKeysOpen.spec.mjs',
   // Its own viewports, 1440x900, 1180x820, 820x1180 and 390x844, mouse and touch (a name dragged onto a table, owner 12/15/2026).
   '**/draggingANameToATable.spec.mjs',
   // Its own viewports, 1440x900, 1180x820, 820x1180 and the phone (money and food on a tablet and a laptop, ?neu=1, canvas MN-D, MN-IL, FD-D, FD-IL, FD-IP, owner 12/12/2026).
