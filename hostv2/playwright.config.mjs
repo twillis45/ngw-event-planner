@@ -28,6 +28,8 @@ const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
 const SELF_PINNED = [
   // Its own viewports, 390x844 and 1440x900 (the one lit key names the next work on every Your plan page; owner 12/16/2026).
   '**/theLitKeyNamesTheWork.spec.mjs',
+  // Its own viewports, 1440x900, 1180x820 and 390x844 (the plate's head never orphans its Next line or wraps its title when the lit key is long; owner 12/16/2026).
+  '**/aPlateHeaderNeverOrphansItsNextLine.spec.mjs',
   // Its own viewports, 390x844 and 1440x900 (the lit key's before/after crops; skipped unless KN_SHOTS is set).
   '**/theLitKeyCrops.spec.mjs',
   // Its own viewports, 1440x900, 820x1180 and 390x844, dark and light (the small slice rule: a line that is 0.2% of the plan is still drawn, listed and named; owner 12/15/2026).
