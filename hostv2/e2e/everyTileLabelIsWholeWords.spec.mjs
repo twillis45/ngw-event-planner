@@ -42,7 +42,7 @@ for (const [type, themes] of [['Brunch', ['light', 'dark']], ['Wedding', ['light
   for (const w of WIDTHS) {
     const { ctx, page } = await bootPlan(browser, EVENTS[type], { w, h: w < 600 ? 844 : 900 }, theme);
     const more = page.locator('[data-yp-more]'); if (await more.count() && (await more.first().getAttribute('aria-expanded')) !== 'true') { await more.first().click(); await page.waitForTimeout(400); }
-    if (process.env.REDPROOF_WORDBREAK) await page.addStyleTag({ content: '.neu-yp-key{ word-break:break-all !important; overflow-wrap:anywhere !important; }' });
+    if (process.env.REDPROOF_WORDBREAK) await page.evaluate(() => document.querySelectorAll('.neu-yp-key').forEach((k) => { k.style.setProperty('word-break', 'break-all', 'important'); k.style.setProperty('overflow-wrap', 'anywhere', 'important'); }));
     await page.waitForTimeout(300);
     // BEFORE/AFTER crop (Brunch light only): the tile list with Messages selected, the phase read from the label rule itself
     const crop = async (phase, name, sel) => { const el = page.locator(sel).first(); if (await el.count()) { await el.screenshot({ path: new URL('../review-artifacts/rail-scroll/' + name + '-' + phase + '.png', import.meta.url).pathname }); } };
@@ -54,10 +54,10 @@ for (const [type, themes] of [['Brunch', ['light', 'dark']], ['Wedding', ['light
     let labels = await measure(page);
     if (w >= 1180) { // the rail's own tiles are drawn on the other views (the Your plan page has its tiles in the page, not the rail)
       await page.locator('[data-shell-place="next"]:visible').first().click(); await page.waitForTimeout(900);
-      if (process.env.REDPROOF_WORDBREAK) await page.addStyleTag({ content: '.neu-yp-key{ word-break:break-all !important; overflow-wrap:anywhere !important; }' });
+      if (process.env.REDPROOF_WORDBREAK) await page.evaluate(() => document.querySelectorAll('.neu-yp-key').forEach((k) => { k.style.setProperty('word-break', 'break-all', 'important'); k.style.setProperty('overflow-wrap', 'anywhere', 'important'); }));
       labels = labels.concat((await measure(page)).filter((l) => l.where === 'rail'));
       if (type === 'Brunch' && theme === 'light' && (w === 1180 || w === 1440)) {
-        await page.evaluate(() => { const m = document.querySelector('.srail [data-side-section="messages"]'); if (m) m.classList.add('on'); });
+        await page.evaluate(() => { const m = document.querySelector('.srail [data-side-section="messages"]'); if (m) { m.classList.add('on'); const P = document.querySelector('.srail .srail-g:has(.srail-prog)'); const pr = P.getBoundingClientRect(), tr = m.getBoundingClientRect(); P.scrollTop += (tr.top + tr.height / 2) - (pr.top + pr.height / 2); } });
         await crop(phase, 'rail-' + w + '-messages', '.srail .srail-g:has(.srail-prog)');
       }
     }

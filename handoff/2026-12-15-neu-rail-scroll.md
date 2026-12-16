@@ -15,3 +15,8 @@ is the panel's content getting shorter (the spec was then changed to compare aga
 pressing a tile while another is open remembers the old tile as its opener (Escape returns focus to the wrong tile). Not changed; separate bug.
 `test/yourPlanIsABoardOfKeys.test.mjs` fails on source-string checks, not touched by this branch.
 The Playwright slots were all taken by other agents for long stretches; the run that confirms the relaxed chained check and the label tests may be missing, see the audit.
+
+**Round 2, 12/16.** One `focusKeepScroll` helper plus a census test (`noBareFocusInTheShell`, baseline 38), the sheet opener read from the last pressed
+button (fixes Esc returning to the wrong tile and the Ask tile), the rail and plan-page tile labels never break inside a word, and a selected rail tile
+keeps its weight (the cause of "Message / s"). Two new specs (every tile open/close; every label whole at 8 widths), red then green, red-proofed.
+See the Round 2 section of the audit for the failing-name comparison.
