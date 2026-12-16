@@ -132,3 +132,13 @@ describe('d. Use these writes through the one venue writer', () => {
   });
   test('nothing found writes nothing', () => expect(venuePatchFromSite({}, FACTS())).toBe(null));
 });
+
+describe('e. the saved contact is read back through venueFor, with where it came from', () => {
+  test('phone, email and source are published by the one reader', () => {
+    const vf = venueFor(venuePatchFromSite({}, NIZUC).patch);
+    expect(vf.phone).toBe('1-855-696-4982');
+    expect(vf.contactFrom).toBe('www.nizuc.com');
+    expect(vf.email).toBe('');
+  });
+  test('a venue with none has none', () => expect(venueFor({ venue: 'The Hall' }).phone).toBe(''));
+});

@@ -26,6 +26,8 @@ const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewports, 390x844 and 1440x900 (a venue outside the US found by name, and a venue's website read and confirmed; the geocoder and the read endpoint are mocked; owner 12/15/2026).
+  '**/aVenueFoundByNameOrSite.spec.mjs',
   // Its own viewports, 320x568, 390x844, 820x1180, 1180x820 and 1440x900, depth dark and light and the default look (the Space, seats & helpers sheet rebuilt: one hero, one row per place item, seating as a result, helpers as people, a measured hierarchy; owner 12/15/2026).
   '**/spaceSheetIsRebuilt.spec.mjs',
   // Its own viewports, 390x844, 820x1180, 1180x820, 1440x900, 1920x1080 and 2560x1440, depth dark, depth light and the default look (the first-run splash fits wide screens and desktops: centered, to the measure, token type, one hero, a way on; owner 12/15/2026).

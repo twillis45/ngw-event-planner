@@ -250,7 +250,7 @@ export function venueFor(event) {
   // `confirmed`: the host said so, as opposed to the plan having been told.
   const display = name || address;
   const confirmed = !!ev.venueConfirmed;
-  return { name, kind, isHome, city, state, zip, address, fullAddress, townLine, isSet, addressSettled, findable, needsCityForWeather, displayLine, mapsQuery, display, confirmed, country, countryName: countryNameOf, region, postcode };
+  return { name, kind, isHome, city, state, zip, address, fullAddress, townLine, isSet, addressSettled, findable, needsCityForWeather, displayLine, mapsQuery, display, confirmed, country, countryName: countryNameOf, region, postcode, phone: String(ev.venuePhone || '').trim(), email: String(ev.venueEmail || '').trim(), contactFrom: String(ev.venueContactFrom || '').trim() };
 }
 
 // ─── venueGeoQuery — what the geocoder is asked for this place ───────────────

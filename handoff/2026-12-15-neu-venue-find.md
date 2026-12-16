@@ -1,0 +1,20 @@
+## 12/15/2026 - Venue find: a place outside the US, and a pasted venue website (branch `neu-venue-find`)
+
+Builder record, not scored. Owner request: "allow app to be able to find this: nizuc.com for venue", both meanings.
+
+**What moved**
+- Audit: `docs/audits/2026-12-15_VENUE_FIND.md`. A pick outside the US kept only its town (country, region, postcode dropped); weather was asked for by the venue name; a pasted URL became the venue name.
+- Non-US venue in the one reader (`addressSuggest`, `typedPlaceEdit`, `venueFor`): `venueRegion`, `venuePostcode`, `venueCountry`; US rows byte-identical. Spec `src/lib/__tests__/aVenueOutsideTheUS.test.js` (11).
+- `POST /api/venue/read` (`backend/app/venue_read.py`, `venue_facts.py`, `routers/venue.py`): 73 pytest cases incl. SSRF.
+- Client (`src/lib/venueRead.js`, `hostv2/src/VenueSiteRow.jsx`): read on tap, facts shown with source, nothing saved until Use these, through setVenue/typedPlaceEdit.
+- `hostv2/e2e/aVenueFoundByNameOrSite.spec.mjs`: 12 passed at 390 and 1440 (geocoder and endpoint mocked).
+
+**Red-proof**: country parse off fails 6 of 11 (jest); private-IP check off fails 8, pinned connect off fails 3, JSON-LD priority off fails 1 (pytest); country mapping off fails 2 of 26 (client jest). The e2e spec was not red-proofed (needs a rebuild).
+
+**Deploy (owner step)**: new route in the existing Render service `ngw-events-api` (autoDeploy true on merge); no new env var. In-memory limiter resets on deploy. The endpoint is unauthenticated like `/api/lodging/unfurl`.
+
+**Facts**: the nizuc.com home page states a name and one US toll-free phone only (no address, email or Hotel data). Pasting it gives name and phone; no town is invented.
+
+**Owner decisions**: display uses " · " (house style) not commas; auth on the route; robots meta not honored; weather/timezone/currency for non-US venues (price note already says US average); whether Use these may fill the hero's venue contact; a country not in `abroadPlace` shows no country name.
+
+**Not verified**: live geocoder, live site, device, OpenWeather for "Punta Brava,,MX", neighbor Playwright regression, side-by-side composites (board VN6 draws no website row or non-US suggestion). Pre-existing reds seen: auditsIndexCheck duplicate rows, test_route_auth_coverage POST /search, venueSourceProof TripBookings.jsx, 35 jest suites identical before and after.

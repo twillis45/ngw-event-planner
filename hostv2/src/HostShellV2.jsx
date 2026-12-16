@@ -81,6 +81,7 @@ import { buildVendorPlan, vendorFitsRole } from '@app/lib/vendorPlan';
 import { priceVintage } from '@app/lib/priceVintage';
 import { METRO_MARKETS, METRO_TIER_LABEL, getMetroFactor, getRushFactor } from '@app/lib/vendorEstimator';
 import { whyOff, WhyOff } from './whyOff.jsx';
+import VenueSiteRow from './VenueSiteRow.jsx';
 import { trapTab } from './trapTab.js';
 import { parseVendorReply, isAiProxyConfigured, extractDocumentAI, callAiFeature } from '@app/lib/aiProxy';
 import { buildReplyDiff, buildPatch, replyLogEntry } from '@app/lib/vendorReplyParse';
@@ -2206,6 +2207,8 @@ export default function HostShellV2() {
         </div>
       )}
       {venueErr && <p className="grounding" style={{ marginTop: 6, color: 'var(--danger)' }}>{venueErr}</p>}
+      {/* The venue's own website, read on a tap and confirmed (owner 12/15/2026, "nizuc.com"): never auto-applied. */}
+      {placeOnly || town ? null : <VenueSiteRow event={event} draft={venueDraft} onApply={patchEvent} />}
       {/* ── "AM I EVEN PICKING THE VENUE HERE?" (host ruling 2026-09-22) ──────
           The venue blocker is the most privileged item on the board: it reaches
           the hero at EVERY urgency where every other blocker needs `critical`,
