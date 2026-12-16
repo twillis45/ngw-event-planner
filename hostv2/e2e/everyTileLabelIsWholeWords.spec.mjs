@@ -44,11 +44,22 @@ for (const [type, themes] of [['Brunch', ['light', 'dark']], ['Wedding', ['light
     const more = page.locator('[data-yp-more]'); if (await more.count() && (await more.first().getAttribute('aria-expanded')) !== 'true') { await more.first().click(); await page.waitForTimeout(400); }
     if (process.env.REDPROOF_WORDBREAK) await page.addStyleTag({ content: '.neu-yp-key{ word-break:break-all !important; overflow-wrap:anywhere !important; }' });
     await page.waitForTimeout(300);
+    // BEFORE/AFTER crop (Brunch light only): the tile list with Messages selected, the phase read from the label rule itself
+    const crop = async (phase, name, sel) => { const el = page.locator(sel).first(); if (await el.count()) { await el.screenshot({ path: new URL('../review-artifacts/rail-scroll/' + name + '-' + phase + '.png', import.meta.url).pathname }); } };
+    const phase = (await page.evaluate(() => getComputedStyle(document.querySelector('.board[data-shell-view="plan"] .neu-yp-key')).overflowWrap)) === 'anywhere' ? 'before' : 'after';
+    if (type === 'Brunch' && theme === 'light' && w === 390) {
+      await page.evaluate(() => { const m = document.querySelector('.board[data-shell-view="plan"] [data-yp-section="messages"]'); if (m) m.setAttribute('data-yp-sel', ''); });
+      await crop(phase, 'tiles-390-messages', '.board[data-shell-view="plan"] [data-yp-group]:has([data-yp-section="messages"])');
+    }
     let labels = await measure(page);
     if (w >= 1180) { // the rail's own tiles are drawn on the other views (the Your plan page has its tiles in the page, not the rail)
       await page.locator('[data-shell-place="next"]:visible').first().click(); await page.waitForTimeout(900);
       if (process.env.REDPROOF_WORDBREAK) await page.addStyleTag({ content: '.neu-yp-key{ word-break:break-all !important; overflow-wrap:anywhere !important; }' });
       labels = labels.concat((await measure(page)).filter((l) => l.where === 'rail'));
+      if (type === 'Brunch' && theme === 'light' && (w === 1180 || w === 1440)) {
+        await page.evaluate(() => { const m = document.querySelector('.srail [data-side-section="messages"]'); if (m) m.classList.add('on'); });
+        await crop(phase, 'rail-' + w + '-messages', '.srail .srail-g:has(.srail-prog)');
+      }
     }
     const bad = (l) => l.broken.length || l.spill > 1 || l.sw > 1;
     all.push({ w, n: labels.length,

@@ -7259,6 +7259,12 @@ export default function HostShellV2() {
       }, 120);
     }
   }, [sheet]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lastTriggerRef = useRef({ el: null, t: 0 });
+  useEffect(() => {
+    const rec = (e) => { const t = e.target && e.target.closest && e.target.closest('button, a[href], [role="button"], summary'); if (t && !t.closest('[role="dialog"]')) lastTriggerRef.current = { el: t, t: Date.now() }; };
+    document.addEventListener('pointerdown', rec, true); document.addEventListener('focusin', rec, true);
+    return () => { document.removeEventListener('pointerdown', rec, true); document.removeEventListener('focusin', rec, true); };
+  }, []);
   const sheetOpenerRef = useRef(null);       // the tile or button the open sheet came from, kept across a swap between sheets
   const sheetRef = useRef(null);              // the .sheet dialog container (a11y focus mgmt)
   const sheetBodyRef = useRef(null);          // .sheet-body, the sheet's scroller (the footer docks below it)
@@ -7903,8 +7909,12 @@ export default function HostShellV2() {
     if (!sheet) return undefined;
     // Who opened us (a button, usually). Pressing another tile while a sheet is open swaps the sheet without closing it: the old opener must not take
     // focus back in between (it would scroll the tile list to it, and the next sheet would then read it as ITS opener, so Esc went to the wrong tile).
+    // The opener is the last button the user pressed or focused OUTSIDE a dialog, read from the capture listeners below, not from document.activeElement:
+    // by the time this effect runs an autofocus field in the new sheet (Ask) already holds focus, and Safari never focuses a button on a click.
+    const trig = lastTriggerRef.current;
     const a0 = document.activeElement;
-    if (a0 && a0 !== document.body && !(a0.closest && a0.closest('[role="dialog"]'))) sheetOpenerRef.current = a0;
+    if (trig.el && document.contains(trig.el) && Date.now() - trig.t < 2500) sheetOpenerRef.current = trig.el;
+    else if (a0 && a0 !== document.body && !(a0.closest && a0.closest('[role="dialog"]'))) sheetOpenerRef.current = a0;
     const opener = sheetOpenerRef.current;
     const sheetKindForFocus = sheet.kind;
     const el = sheetRef.current;
