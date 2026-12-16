@@ -59,7 +59,8 @@ const decoy = (n, k) => {
   while (s.length < n) { s += (s ? ' ' : '') + TRIGGERS[i % TRIGGERS.length]; i += 3; }
   return s.slice(0, Math.max(1, n));
 };
-const selfAsk = (t) => normalizeAsk(String(t).replace(/\.+$/, '').trim() + '.');
+// a title is spoken back as its headline (heroHeadline: the whole title when it fits HERO_HEAD_MAX, else its first clause), never matched
+const selfAsk = (t) => heroAsk.heroHeadline(t);
 
 function titleIndependent(a, ev) {
   const t = String(a.title || '');
