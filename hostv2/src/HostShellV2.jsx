@@ -7943,9 +7943,7 @@ export default function HostShellV2() {
       window.removeEventListener('keydown', onKey, false);
       // Restore focus to the opener (no-op if it's gone or was a programmatic
       // open from voice/routes with no real DOM trigger).
-      // preventScroll: the opener is usually a rail tile, and the rail is a panel that scrolls on its own. A tile pressed after the list was scrolled
-      // away from the opener made this focus() scroll the panel to bring the OPENER back (owner 12/15/2026: "some tiles when pressed scroll to top").
-      if (opener && opener !== document.body && typeof opener.focus === 'function' && document.contains(opener)) opener.focus({ preventScroll: true });
+      if (opener && opener !== document.body && typeof opener.focus === 'function' && document.contains(opener)) opener.focus();
       // Space, seats & helpers is opened from its part page's More menu, which has closed by now: its opener is gone, so focus
       // goes to the More key it came from rather than to the body (owner 12/15/2026, rebuilt sheet).
       else if (sheetKindForFocus === 'space') {

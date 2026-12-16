@@ -10,8 +10,6 @@
 // is only for money and acts that cannot be taken back. Everything else stays
 // one tap.
 
-import { ASK_LABEL } from '@app/lib/sectionDirectory';
-
 /** True only when the link asks for the depth look (?neu=1). */
 export function neuOn(search) {
   try { return new URLSearchParams(search || '').get('neu') === '1'; } catch { return false; }
@@ -220,7 +218,7 @@ const KEY_WORDS = {
   'Space, seats & helpers': 'Space & helpers', 'Who sits where': 'Seats', 'Your checklist': 'Checklist', 'Your money': 'Money',
   'Calls to make': 'Calls', 'What could go wrong': 'Risks', 'Split the costs': 'Split', 'Share with family': 'Family',
   'You & settings': 'Settings', 'Who pays for what': 'Who pays', 'Your days': 'Days', 'The crab order': 'Crab order',
-  'The One-Event Pass': 'Pass', 'Feeling stuck?': 'Stuck?', [ASK_LABEL]: 'Ask', 'Date & time': 'Date', 'Where you’re going': 'Going',
+  'The One-Event Pass': 'Pass', 'Feeling stuck?': 'Stuck?', 'Date & time': 'Date', 'Where you’re going': 'Going',
 };
 export function keyWord(label) {
   const l = String(label || '').trim();
