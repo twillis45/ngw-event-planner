@@ -288,6 +288,7 @@ import { expectedFromPlanned } from '@app/lib/attendanceModel';
 import { notIncludedFor } from '@app/lib/budgetEstimator';
 import { venueParked, parkVenuePatch, unparkVenuePatch } from '@app/lib/venuePark';
 import { venueLeadsStay } from '@app/lib/venueLeadsStay'; // owner ruling 11/20/2026: the venue leads the stay
+import { dietDrillExit } from '@app/lib/dietReopen';
 import { isAllergyChoice, dietRowsFor, anyDietFlagged, dietCountsFor, guestDietCounts, mealTally, mealsOpenLine, notedDietaryPatch } from '@app/lib/dietRows';
 import { rosBasisNote } from '@app/lib/rosBasis';
 import { parseStartMinutes, startTimeFieldWords } from '@app/lib/eventWhen';
@@ -9816,6 +9817,8 @@ export default function HostShellV2() {
   // 11/21/2026: and now rendered by NO branch — the sheet shell docks it once,
   // below the scroller (`sheet-foot`). barTally is null outside the three food
   // tabs, so the condition is the one the branches used to apply.
+  // The dietary drill-in's exit is the note while counts wait to be noted (NYE-25 #82, #118); every other drill-in's is Done.
+  const dietExit = foodSect.diet || (sheet && sheet.focus === 'diet') ? dietDrillExit(event) : { kind: 'done', label: 'Done' };
   const pinnedBar = barShows ? (
 
     <div className={'ftotal sheet-foot' + (barIsExit ? ' ftotal-exit' : '')}>
@@ -9849,7 +9852,7 @@ export default function HostShellV2() {
           className={'mini' + (foodSect.choices && choicesAllSettled ? ' lit-done' : '')}
           style={foodSect.choices && choicesAllSettled
             ? { color: 'var(--ok)', background: 'var(--ok-tint)' } : undefined}
-          onClick={closeDrill}>Done</button>
+          onClick={() => { if (dietExit.kind === 'note') patchEvent(notedDietaryPatch(event), dietaryNotedReceipt(event)); closeDrill(); }}>{dietExit.label}</button>
       ) : sheet.kind !== 'food' ? null : (
         (() => {
           // PAID VS ESTIMATED (shopping package, approved renders 12/4/2026):
