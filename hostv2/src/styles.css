@@ -14,8 +14,9 @@
      (stationery engraving tiers, print sheet, display clamps like .mega/
      .clock, monogram badges) are annotated at their selectors. ── */
   /* The splash wordmark on a wide frame (from 700 wide; the phone keeps its vw clamps). cqw of the splash frame, so it grows to
-     the frame's own 1280 cap and stops. Line two is the same lockup ratio the phone uses (124 / 100). */
-  --t-splash-mark:clamp(96px,12cqw,160px);
+     160px and holds there while the frame is up to ~2190 wide, then keeps growing with the frame (7.3cqw) so the lockup stays at least
+     45% of a full-bleed splash up to 3840 (owner 12/16/2026: scale the mark with the frame). Line two is the same lockup ratio the phone uses (124 / 100). */
+  --t-splash-mark:max(clamp(96px,12cqw,160px),7.3cqw);
   --t-splash-mark-2:calc(var(--t-splash-mark)*1.24);
   --t-display-xl:clamp(36px,11cqw,48px); /* serif display XL — welcome/after heroes */
   --t-display-l:clamp(30px,9.5cqw,40px); /* serif display L — reveal name, empty-state heroes */

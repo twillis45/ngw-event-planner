@@ -31,6 +31,8 @@ const boot = async (page, vp, theme, kind) => {
     const ev = { id: 'sp-brunch', name: 'Sunday Brunch', type: 'Brunch', createdAt: '2026-10-01', date: '2027-02-10', startTime: '11:00', venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], vendors: [], timeline: [], budget: [] };
     await page.addInitScript(([e, now]) => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
       localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+      // the calm entry (z-index 90) is once per visit and paints over the splash (z-index 80): mark it seen so the splash is what is on screen
+      sessionStorage.setItem('ngw-neu-calm-seen', '1');
       localStorage.setItem('ngw-v2-splash-seen', now); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); }, [ev, seen()]);
     await page.goto(q + '&splashhold');
     await page.locator('.splash').waitFor();
@@ -53,12 +55,18 @@ const read = (page) => page.evaluate(([cornersSrc]) => {
   const corners = new Function('el', 'pseudo', 'return (' + cornersSrc + ')(el, pseudo)');
   const s = document.querySelector('.splash'), sw = document.querySelector('.stagewrap'), app = document.querySelector('.stagewrap > .app');
   const r = s.getBoundingClientRect();
+  const r0w = () => r.width;
   return {
     vw: innerWidth, vh: innerHeight, op: getComputedStyle(s).opacity, cls: s.className, pos: getComputedStyle(s).position,
     rect: { x: r.x, y: r.y, r: r.right, b: r.bottom },
     splashR: corners(s), beforeR: corners(s, '::before'), afterR: corners(s, '::after'),
     stageR: sw ? corners(sw) : null, appR: app ? corners(app) : null,
     rail: sw ? sw.getAttribute('data-rail') : null,
+    group: (() => { const tb = (el) => { const rg = document.createRange(); rg.selectNodeContents(el); return rg.getBoundingClientRect(); };
+      const ps = ['.sp-l1', '.sp-l2row', '.sp-caps', '.sp-line-1', '.sp-line-2'].map((q) => tb(document.querySelector(q)));
+      const x = Math.min(...ps.map((p) => p.x)), r = Math.max(...ps.map((p) => p.right)), y = Math.min(...ps.map((p) => p.y)), b = Math.max(...ps.map((p) => p.bottom));
+      return { x, r, y, b, w: r - x, share: (r - x) / r0w(), cx: (x + r) / 2 }; })(),
+    l1fs: parseFloat(getComputedStyle(document.querySelector('.sp-l1')).fontSize), l2fs: parseFloat(getComputedStyle(document.querySelector('.sp-l2')).fontSize),
     swRect: sw ? (({ x, y, width, height }) => [x, y, width, height].map(Math.round))(sw.getBoundingClientRect()) : null,
   };
 }, [corners.toString()]);
@@ -86,7 +94,7 @@ for (const kind of ['first', 'returning', 'demo', 'rail']) {
           await boot(page, [w, h], theme, kind);
           const m = await read(page);
           const px = await sample(page, w, h);
-          if (process.env.SPLASH_SHOTS && (kind === 'first' || kind === 'rail') && [1440, 2560, 3840].includes(w) && h === 900) {
+          if (process.env.SPLASH_SHOTS && (kind === 'first' || kind === 'rail') && [1440, 1920, 2560, 3840].includes(w) && h === 900) {
             const f = process.env.SPLASH_SHOTS + '/' + (process.env.SPLASH_TAG || 'shot') + '-' + kind + '-' + theme + '-' + w;
             await page.screenshot({ path: f + '-full.png' });
             await page.screenshot({ path: f + '-corner.png', clip: { x: 0, y: 0, width: Math.min(w, 700), height: 360 } });
@@ -94,12 +102,17 @@ for (const kind of ['first', 'returning', 'demo', 'rail']) {
           }
           if (process.env.SPLASH_REPORT) appendFileSync(process.env.SPLASH_REPORT, JSON.stringify({ kind, theme, w, h, m, px }) + '\n');
           expect.soft(m.op, 'the splash is really up (opaque), so the pixels below are the splash\'s own; class ' + m.cls).toBe('1');
+          expect.soft(px.rtl[0], 'what is painted at the corner is the carbon splash (not the page behind or a screen over it): ' + px.rtl).toBeLessThan(60);
           expect.soft(m.splashR, '.splash corners').toEqual([0, 0, 0, 0]);
           expect.soft([...m.beforeR, ...m.afterR], 'the ::before / ::after overlays follow it').toEqual(Array(8).fill(0));
           for (const [k, v] of [['left', m.rect.x], ['top', m.rect.y]]) expect.soft(Math.abs(v), 'the splash reaches the ' + k + ' edge').toBeLessThanOrEqual(1);
           expect.soft(Math.abs(m.rect.r - w), 'the splash reaches the right edge').toBeLessThanOrEqual(1);
           expect.soft(Math.abs(m.rect.b - h), 'the splash reaches the bottom edge').toBeLessThanOrEqual(1);
           for (const [c, ref] of [['tl', 'rtl'], ['tr', 'rtr'], ['bl', 'rbl'], ['br', 'rbr']]) expect.soft(dist(px[c], px[ref]), 'corner ' + c + ' ' + px[c] + ' is the splash (' + px[ref] + '), not the page').toBeLessThanOrEqual(TOL);
+          // the mark scales with the frame (owner 12/16/2026): the lockup fills at least 45% of the frame at every width, centered, inside it
+          expect.soft(m.group.share, 'the group fills at least 45% of the frame').toBeGreaterThanOrEqual(0.45);
+          expect.soft(Math.abs(m.group.cx - m.rect.x - (m.rect.r - m.rect.x) / 2), 'the group stays centered').toBeLessThanOrEqual(w * 0.02);
+          if (kind === 'first' || kind === 'returning') { expect.soft(m.group.x, 'inside, left').toBeGreaterThanOrEqual(16); expect.soft(m.group.r, 'inside, right').toBeLessThanOrEqual(w - 16); expect.soft(m.group.y, 'inside, top').toBeGreaterThanOrEqual(16); expect.soft(m.group.b, 'inside, bottom').toBeLessThanOrEqual(h - 16); }
           if (w >= 1680) {
             for (const [e, ref] of [['l0', 'l48'], ['l12', 'l48'], ['l23', 'l48'], ['r0', 'r48'], ['r12', 'r48'], ['r23', 'r48']]) expect.soft(dist(px[e], px[ref]), 'no seam at ' + e + ' ' + px[e] + ' vs ' + px[ref]).toBeLessThanOrEqual(TOL);
           }
@@ -133,6 +146,8 @@ for (const theme of THEMES) {
     if (process.env.SPLASH_REPORT) appendFileSync(process.env.SPLASH_REPORT, JSON.stringify({ kind: 'phone', theme, w: 390, h: 844, m }) + '\n');
     expect(m.splashR, 'below 700 the splash has no bezel radius and none is added').toEqual([0, 0, 0, 0]);
     expect(m.rect.r, 'the phone splash is the screen').toBeCloseTo(390, 0);
+    expect(m.l1fs, 'the phone wordmark size is unchanged by the wide-frame scale (measured before it: 72.54px)').toBeCloseTo(72.54, 1);
+    expect(m.l2fs, 'line two too (109.2px)').toBeCloseTo(109.2, 1);
   });
 }
 
@@ -150,5 +165,7 @@ for (const theme of THEMES) {
     const m = await read(page);
     if (process.env.SPLASH_REPORT) appendFileSync(process.env.SPLASH_REPORT, JSON.stringify({ kind: 'stage-phone', theme, w: 1440, h: 900, m }) + '\n');
     expect(m.splashR[0], 'the QA phone stage is a phone: its splash keeps a bezel corner').toBeGreaterThan(0);
+    expect(m.l1fs, 'the QA phone stage mark is unchanged by the scale (measured before it: 96px)').toBeCloseTo(96, 1);
+    expect(m.l2fs, 'line two too (119.04px)').toBeCloseTo(119.04, 1);
   });
 }

@@ -13,12 +13,11 @@ Owner report 12/16 02:54: "edges of splash are rounded on desktop. check widest 
 
 **Neighbors run once:** wideCanvasEdges 56 passed. theSplashPeriodDrops, wideCanvas passed. theWelcomeIsFullBleedOnATablet and aSignedInWelcomeCanSignOut passed on every project. Known reds unchanged: theShellAtIpadAndDesktopWidths:88, railSelectedIsClear, nothingIsUnreadableInLight.
 
-**New red caused by this change, OWNER CALL:** `theSplashFitsWideScreens` at 2560x1440 (three looks) now fails "the group fills the frame" (0.39 vs 0.45). Its frame used to be the 1280 card; the frame is now the screen. The wordmark size at 1920+ is the owner's open call and was NOT changed; the spec's 45% rule was NOT edited.
+**Owner rulings 12/16 06:01, done:** (1) the mark scales with the frame (`--t-splash-mark: max(clamp(96px,12cqw,160px), 7.3cqw)`); `theSplashFitsWideScreens` is green again at every width without editing its 45% floor (shares 0.456 at 2560/3440/3840); phone and `?stage=phone` marks unchanged and asserted. (2) the 700 to 1023 mouse 48px rule is an OPEN ITEM, unchanged. (3) the rail-up splash is now held on screen in the spec (calm entry marked seen) and the crops were opened: square, full viewport, no bands at 1440, 1920, 2560, 3840. Finding: the calm entry (z 90) covers the rail-up splash (z 80) in a real session; owner call.
 
 **Not verified:**
-- A rail-up splash on screen. The fixture reaches the main shell, the splash is opaque and fixed and square by computed style, but the screenshot shows the calm entry, not the splash (probably the calm entry paints over it; not confirmed). So the rail-up cells prove geometry and radius, not pixels. The rail-up 1680+ bands were not seen on screen after the fix.
-- 700 to 1023 wide with a mouse: the 48px rule still applies there (outside the 1024 ask).
+- 700 to 1023 wide with a mouse: the 48px rule still applies there (open item, owner ruled no change).
 - Non-depth look (no ?neu=1) at 1024+: the plain look's rail card keeps its frame corner via `inherit`; not measured.
 - Safari/WebKit not run.
 
-**Owner decisions:** the returning-visitor splash now matches the first run (square, full-bleed); the 700 to 1023 mouse case; the splash mark size at 1920+; whether `theSplashFitsWideScreens` should measure the group against the Content band instead of 45% of the frame.
+**Owner decisions still open:** whether the calm entry should cover the rail-up splash; the 700 to 1023 mouse case.
