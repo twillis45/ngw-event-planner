@@ -62,6 +62,11 @@ export async function readVenueSite(link, { base = process.env.REACT_APP_API_BAS
 }
 
 const str = (v) => String(v == null ? '' : v).trim();
+// What a page may hand us (the server checks the same shapes; this is the second check). A plain address and a plain number only.
+const PLAIN_EMAIL = /^[A-Za-z0-9._+-]{1,64}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+const PLAIN_PHONE = /^[+(]?[0-9][0-9 ()./-]{5,24}[0-9](?:\s?(?:ext\.?|x)\s?[0-9]{1,5})?$/i;
+const plainEmail = (v) => (PLAIN_EMAIL.test(str(v)) ? str(v) : '');
+const plainPhone = (v) => (PLAIN_PHONE.test(str(v)) ? str(v) : '');
 
 /** The facts as a lookup suggestion (the shape addressSuggest returns), so a confirmed read saves like a picked address. */
 function sitePick(f) {
@@ -89,7 +94,7 @@ export function siteSummary(f) {
   const address = structured
     ? (pick.countryCode ? parts.join(', ') : [pick.street, [pick.cityName, pick.stateCode].filter(Boolean).join(', ') + (pick.zip ? ' ' + pick.zip : '')].filter((x) => str(x)).join(', '))
     : str(f.addressText);
-  return { name: str(f.name), address, phone: str(f.phone), phoneHref: str(f.phone) ? phoneHref(f.phone, 'tel') : null, email: str(f.email), source: str(f.sourceHost) };
+  return { name: str(f.name), address, phone: plainPhone(f.phone), phoneHref: plainPhone(f.phone) ? phoneHref(f.phone, 'tel') : null, email: plainEmail(f.email), source: str(f.sourceHost) };
 }
 
 /**
@@ -105,11 +110,11 @@ export function venuePatchFromSite(event, f, { phone = '' } = {}) {
   else if (pick.cityName) patch = typedPlaceEdit(event, pick.line, { city: pick.city, pick }).patch;
   else if (str(f.addressText)) patch = { ...setVenue(event, { name }), ...typedAddressFields(f.addressText) };
   else patch = setVenue(event, { name });
-  const fromPage = str(f.phone), typed = str(phone);
+  const fromPage = plainPhone(f.phone), typed = str(phone), mail = plainEmail(f.email);
   const contact = {
     ...(fromPage || typed ? { venuePhone: fromPage || typed } : {}),
-    ...(str(f.email) ? { venueEmail: str(f.email) } : {}),
-    venueContactFrom: fromPage || str(f.email) ? str(f.sourceHost) : '',
+    ...(mail ? { venueEmail: mail } : {}),
+    venueContactFrom: fromPage || mail ? str(f.sourceHost) : '',
   };
   return { patch: { ...patch, ...contact }, msg: `Venue on the plan, read from ${str(f.sourceHost) || 'the page'}.` };
 }

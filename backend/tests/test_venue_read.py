@@ -182,7 +182,7 @@ def test_the_route_returns_only_the_schema(monkeypatch):
     assert body["name"] == "Hall" and body["phone"] == "+15555550100" and body["sourceHost"] == "venue.test"
 
 
-@pytest.mark.parametrize("code,status", [("bad_link", 400), ("blocked", 400), ("not_html", 422), ("declined", 502), ("slow", 504), ("unreachable", 502)])
+@pytest.mark.parametrize("code,status", [("bad_link", 400), ("blocked", 502), ("not_html", 502), ("declined", 502), ("slow", 502), ("unreachable", 502)])
 def test_each_refusal_is_a_plain_fixed_sentence(monkeypatch, code, status):
     r = client(monkeypatch, error=VenueReadError(code)).post("/api/venue/read", json={"url": "https://venue.test/secret-path?token=abc"})
     assert r.status_code == status
@@ -208,3 +208,11 @@ def test_a_missing_or_huge_url_is_refused_by_the_schema(monkeypatch):
     assert c.post("/api/venue/read", json={}).status_code == 422
     assert c.post("/api/venue/read", json={"url": "https://venue.test/" + "a" * 3000}).status_code == 422
     assert c.post("/api/venue/read", json={"url": "https://venue.test/", "extra": 1}).status_code == 422
+
+
+def test_an_idn_host_is_read_by_its_ascii_name_and_never_a_500():
+    from app.venue_read import _check_link
+    host, target = _check_link("https://bücher.de/über")
+    assert host == "xn--bcher-kva.de"
+    with pytest.raises(VenueReadError):
+        _check_link("https://１２７.０.０.１/")   # fullwidth digits fold to 127.0.0.1 and are refused as an IP

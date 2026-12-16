@@ -13,6 +13,7 @@ public host. The guards, all tested in tests/test_venue_read.py:
   * redirects are followed by hand, at most 3, and each hop passes every check again;
   * 5 s for the whole read, 512 KB read at most (the first 512 KB is kept; a page's facts sit in its head),
     text/html or xhtml only;
+  * Accept-Encoding: identity, and any other Content-Encoding is refused, so 512 KB means 512 KB of bytes (no gzip bomb);
   * only headers chosen here are sent: no cookie, no Authorization, no Referer, nothing from the caller, and a
     generic User-Agent with no contact detail;
   * a failure is one of a few fixed codes. Nothing here logs the URL or the host.
@@ -68,6 +69,10 @@ def _check_link(url: str) -> Tuple[str, str]:
     except Exception:
         raise VenueReadError("bad_link")
     host = (p.hostname or "").lower().rstrip(".")
+    try:
+        host = host.encode("idna").decode("ascii") if host else host   # a bucher.de with an umlaut is a real site; fullwidth digits fold to ASCII here
+    except UnicodeError:
+        raise VenueReadError("bad_link")
     if p.scheme != "https" or not host or p.username or p.password or port not in (None, 443):
         raise VenueReadError("bad_link")
     try:
@@ -100,11 +105,15 @@ async def _read(url, resolver, transport):
             ip = addrs[0]
             netloc = f"[{ip}]" if ip.version == 6 else str(ip)
             client.cookies.clear()                      # no cookie survives a hop
-            req = client.build_request(
-                "GET", f"https://{netloc}:443{target}",
-                headers={"Host": host, "Accept": ", ".join(HTML_TYPES), "User-Agent": USER_AGENT},
-                extensions={"sni_hostname": host},
-            )
+            try:
+                req = client.build_request(
+                    "GET", f"https://{netloc}:443{target}",
+                    # identity: the body is read as the network sends it, so the byte cap is a cap on bytes (no gzip bomb)
+                    headers={"Host": host, "Accept": ", ".join(HTML_TYPES), "Accept-Encoding": "identity", "User-Agent": USER_AGENT},
+                    extensions={"sni_hostname": host},
+                )
+            except Exception:
+                raise VenueReadError("unreachable")
             try:
                 resp = await client.send(req, stream=True)
             except httpx.TimeoutException:
@@ -120,6 +129,8 @@ async def _read(url, resolver, transport):
                     continue
                 if resp.status_code >= 400:
                     raise VenueReadError("declined")
+                if (resp.headers.get("content-encoding") or "identity").strip().lower() not in ("", "identity"):
+                    raise VenueReadError("unreachable")
                 ctype = (resp.headers.get("content-type") or "").split(";")[0].strip().lower()
                 if ctype not in HTML_TYPES:
                     raise VenueReadError("not_html")

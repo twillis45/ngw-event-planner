@@ -142,3 +142,17 @@ describe('e. the saved contact is read back through venueFor, with where it came
   });
   test('a venue with none has none', () => expect(venueFor({ venue: 'The Hall' }).phone).toBe(''));
 });
+
+describe('f. a page cannot smuggle anything through the email or the phone (security review 12/15/2026)', () => {
+  test.each(['a?cc=attacker@evil.com', 'a%3Fcc=x@evil.com', 'a,b@evil.com', 'x"<img>@e.com', 'a b@e.com'])('email %j is dropped', (e) => {
+    const f = FACTS({ name: 'Hall', email: e, found: ['name', 'email'] });
+    expect(siteSummary(f).email).toBe('');
+    expect(venuePatchFromSite({}, f).patch.venueEmail).toBeUndefined();
+  });
+  test('a plain address passes', () => expect(siteSummary(FACTS({ name: 'Hall', email: 'events@harbor-room.test' })).email).toBe('events@harbor-room.test'));
+  test.each(['Call 555 or visit evil.example/pay', 'javascript:alert(1)', 'call us'])('phone %j is dropped', (p) => {
+    const f = FACTS({ name: 'Hall', phone: p, found: ['name'] });
+    expect(siteSummary(f).phone).toBe('');
+    expect(venuePatchFromSite({}, f).patch.venuePhone).toBeUndefined();
+  });
+});
