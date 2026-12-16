@@ -78,3 +78,59 @@ Shared `node_modules` may be x64: run `npm ci` in a worktree or link a known-goo
 1. `git fetch origin`; confirm the preview tip equals the last landed commit above.
 2. For each open branch: read its own `handoff/2026-12-*-neu-*.md`, then run its named specs once through `pwslot.sh`, then gate-merge with `merge-ship.sh` only if neighbor-clean.
 3. Do not start new builders until the queue is short; parallel Playwright is the bottleneck, not ideas.
+
+---
+
+## TODOS (added 7:00 AM 12/16; the single ranked list; the branch table above is older: where they disagree, this section and git win)
+
+Tags: **(a)** code a builder can do now. **(b)** the owner decides. **(c)** needs a real device or a fresh independent scorer. Each item names its branch and the check that closes it.
+
+### Landed on preview tonight (10 gated merges; gate = clean merge + ONE build + ratchet tests, NOT the browser suite)
+
+`62ab5c1ab` motion, `3a620719c` done-check no gloss, `bd8a57e6f` rail scroll + whole-word tile labels, `e4540785e` amber label = tile ink, `d6b444672` weather pill in flow, `b809446f9` accent ink, `a5707b687` playbooks (stay types, service styles), `d23a6bd6e` splash full bleed + scaled mark, `a6197fe9d` Day morning rebuild, `7f1e2e4e6` should-click doors. Browser evidence exists per branch in its own handoff; none was re-run on the merged result.
+
+### A. Finish what is in flight or parked (all (a))
+
+1. **Lit key** (`neu-key-names-work`): browser census (kn-logs/all2.log) never landed; classify the 111 container-verb labels (reachable-as-lit-key vs not); route every reachable one through partPath/litKeyFor/heroWorkKey; exception list in `test/litKeyExceptions.json`; guard becomes "zero outside the exceptions", red-proofed. Branch only; merge origin/neu-preview first (playbooks touched hero keys: expect conflicts in partPaths/heroAsk).
+2. **Helpers page** (`neu-helpers-page`, fa18b57c1): code and 15 unit tests done; browser green run, neighbors, side-by-side crops not run. Check: `e2e/theHelpersPageMakesSense.spec.mjs` green; open the 1440 dark crop against the red capture.
+3. **Hero copy** (`neu-hero-copy-fit`, 9b76c8000): `heroHeadline()` caps at 60 chars; 186 headlines are cut at a word with an ellipsis and nobody has read a sample: read 30+ rendered ones before merging. Browser steps unrun. Not built: centered card with left-aligned option rows; one lit key per card.
+4. **Compact options** (`neu-compact-options`, 810bf2d8b): measure the old traveler card height, set `BEFORE_CARD_H` in `e2e/compactOptions.spec.mjs`, run the guard (>=35% shorter), crops, neighbors; apply the selected-state bar after `neu-one-selected` lands.
+5. **Selected states** (`neu-one-selected`, ddbb1a1ec): run `e2e/everySelectedIsOneRecipe.spec.mjs` (red on preview, then green); crops; check the 19 deleted rules and round pucks (`.neu-bx-puck`, `.neu-dial-dot`) in a browser.
+6. **Row words** (`neu-row-words`, ac1bab6b1): run `anUnansweredRowAsksItsQuestion.spec.mjs` and `makeItYoursHasItsPage.spec.mjs`; census still 57 placeholder literals (Date, Money, Food, Hiring, Guests, Venue, invite rules, vendor questions untouched): extend the shared `emptyLine` rule to them.
+7. **Guests** (`neu-guests-r1`, 602543310): `theGuestPanelIsInPlace` (Seats x4, Food x2) is red (panel under the dialog layer; portal fix never run); neighbor regression was 326 passed / 9 failed before the merge; `theBoardPackageFollowUps:128` unclassified.
+8. **Venue** (`neu-venue-find`, 5dc02ed4c): HELD, NOT deployed. 90 neighbor failures unclassified (`handlingTheVenueMyself` 49, `theVenueIsAskedOnce` 28, `aPlaceTypedOnTheInviteSavesLikeTheVenueSheet` 7, `tripCopyLeak` 4, own spec 2); own spec selector (`.ev-venue` is the old masthead); composites; independent security re-audit; Python 3.12 timing of the CPU-DoS fix unmeasured; branch is far behind preview.
+
+### B. Gaps found tonight, not built (all (a))
+
+9. **Couples meals** (from `docs/audits/2026-12-16_COUPLES_FOOD_WALK.md`): hotel shows "How it's sourced: Grocery · one-stop" with no kitchen; the budget sheet's "Food across the trip $0 / Meals on the trip, plan them" card ignores the stay (all-inclusive and cruise offer to plan included meals; touches the money graph); couples trips read "group dinner", "group meal", "at the house"; stay card intro says "hotel or room block" while the list says "hotel or resort".
+10. **`tripCopyLeak`**: Couples and Group, 1440 and 390 (Couples 1440 also red on the base; "your vendors" in calendar, risks, help).
+11. **Close transition**: closing a sheet or part is a hard cut; `motionContinuity` ("a sheet rises from the row that opened it") failed when it was in; the two `test.fixme` checks in `e2e/pageTransitionsAreOneRecipe.spec.mjs` are the bar. Also: BEFORE motion contact sheet never captured; 259 motion literals left; two `--ease-out` answers; no canvas rule for page transitions or haptics.
+12. **Click scan** (`neu-should-click`): 5 high unlabeled icon controls unchanged; open: the 390 part-page step rows need a per-part target map, the 1440 venue address is inside a step value string, the header date door opens the events switcher by mouse only; scan comparison is approximate (8 of 9 cells, shallow).
+13. **`theDoneMarkIsADome` on the phone** fails in both themes (the spec does not reach a part list on the phone); never diagnosed.
+14. **`aFinishedSectionGoesToTheNext`**: 24 known-red entries ("risks" part page not found); may be a real product defect, not a stale test.
+15. **Known-red checker** (`neu-known-red`, a4facbe12): not wired into the merge gate; only 28 of 772 spec files were run, so the 271-entry list is incomplete; run the full suite through `hostv2/scripts/checkKnownRed.mjs` once and extend the list by one reviewed edit.
+16. **"Mark done" on a recorded budget** (the $6,500 is recorded but the step's row is still open).
+17. **Reduced-motion tests** for the lit key and working dot had no red run and no red-proof; the green came from one pre-merge run.
+18. **Splash**: the 700 to 1023 wide mouse case still has the 48px corner (recorded, unchanged); plain look at 1024+ without `?neu=1` unmeasured.
+
+### C. Owner decisions (all (b))
+
+19. **Icon on amber tiles**: C (dark glyph on an amber dome; reads amber, adds a second bead, 32px) or F (tile ink; neutral). Comparison: `hostv2/review-artifacts/amber-icon/comparison.png`. F undoes the owner's first request that the icon match the dot.
+20. **Dot gloss**: do the blue, amber and grey dots lose their specular like the done check? Right now the check is the only flat one.
+21. **One word**: "rain plan" vs "rain backup" across seven surfaces; should the phone line wear the amber light?
+22. **Splash**: should a returning host in the main shell ever see it (the calm entry paints over it); the splash mark growth is now ruled: scale to >=45%.
+23. **Two blacks for tile copy**: open tile `#16181C`, done tile `#2E3238`; one token?
+24. **Carried from earlier**: parts vs sections "N of M done"; Messages/Split status word; two-pane welcome; one word for amber; calendar Done placement; Money split people list; returning visitors' splash; accent ink 4.2 vs 4.0 vs bar color; haptic durations (about 3x the canvas FL1 `[8,40,8]`); photo viewer wrap vs stop; "Mark done" advance vs close; vendor focus view; blue/grey/green status ink on or off; tabs and the bottom bar stay pressed-in with no bar?; round pucks take the bar or an exception?; 14 service styles at 390 (trim?); 7 event types with no playbook; eyebrow "Open" vs the key "Open" on part cards (the row-words builder recommends keeping "Open" as the state and renaming the key; earlier I recommended the reverse); venue deploy (Render `ngw-events-api`, autoDeploy true); merge `neu-grp-money` (3 days old, 427 behind) or drop it; all-inclusive couples keep an exceptions-only food plan; restaurant picks (typed list is the ceiling?); per-person food budget for cruise and all-inclusive; "Space" sheet says "Covered" while the helpers page says "Confirmed" (one word); day-before key "7 to ask" counts jobs, not people; same-named people with no guest record merge into one helper (confirm).
+25. **Update the canvas**: pulse 2.4 s (owner ruling 12/16, canvas says 2.8), "Not yet" on rows (board MK3), the helpers strip and list (BX-space), the weather pill (no board draws it), reduced-motion lit key `animation:none`.
+
+### D. Real devices and independent scoring (all (c))
+
+26. **Samsung** mic and haptics (`?micdebug=1`); mid-range Android frame times; Safari 18, iOS back-swipe, WebKit project (not run on any branch tonight).
+27. **Fresh independent re-score** of everything merged tonight: a scorer with its own worktree, never the builders. A builder never scores its own work.
+
+### E. Process notes for the next session
+
+- Playwright only through `hostv2/scripts/pwslot.sh`. Tonight's lost hours: a run that holds ports 5233-5288 without holding a slot makes every other run exit 98 and leave the queue; never kill a runner inside a slot (it orphans its vite preview servers); six orphaned preview servers from a finished worktree blocked slot 1 for 7 hours (check `lsof -iTCP:5333`).
+- `PWSLOTS=3` (default) works; load stayed about 5 to 8 with three runs.
+- Disk fell about 2 GB per 10 minutes while gating (each gate builds in a fresh worktree, about 690 MB); remove gate worktrees after each landing (clean, contained in preview, no links into them).
+- A "task completed" notice means the launcher exited, not that tests passed: read the log, then confirm a merge by fetching the preview tip.
