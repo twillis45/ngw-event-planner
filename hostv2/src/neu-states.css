@@ -625,3 +625,10 @@
     inset 0 -3px 5px -3px var(--neu-c-sh-dark),
     var(--neu-edge-lo);
 }
+
+/* ── A PLAN TILE PRESSES: RAISED TO SUNKEN IN THE FRAME IT IS TOUCHED (motion round 1, canvas Rules: "Pressed = the same thing sunken") ──
+   The press shadow for tiles was written (neu.css `.yp-row:active`) but the tile's raised shadow (neu-sections.css, three [data-neu]) outranked it,
+   so a pressed tile looked exactly like a resting one (measured: identical box-shadow, `transition: all 0s`). Four [data-neu] outrank it; the swap
+   runs on the press token (--ms-press), a shadow swap and no scale. */
+[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row{ transition:box-shadow var(--ms-press) var(--ease-out); }
+[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:active{ box-shadow:var(--neu-press); }
