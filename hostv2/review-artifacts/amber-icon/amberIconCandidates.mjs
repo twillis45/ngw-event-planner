@@ -8,7 +8,7 @@
 //   D  current: #B06400 (the shipped amber ink)
 //   E  neutral steel (the ink lists emptied: the tile before the amber ink)
 //   F  icon in the normal tile ink (only the dot and the lip carry amber)
-// The LABEL is whatever the build ships (owner 12/16 02:41: normal tile ink on light, no hairline). TAG=before|after also writes the plain-tile crops (candidate D) as <TAG>-<scene>-<dpr>x.png.
+// The LABEL is whatever the build ships (owner 12/16 02:41: normal tile ink on light, no hairline). The plain-tile crops are written as before-<scene>-<dpr>x.png (W: the label as it WAS, amber with the 0.5px hairline, reproduced by override) and after-<scene>-<dpr>x.png (D: the build as it ships).
 // Writes comparison.png (one screen: every treatment x every tile, 1x and 4x, with the measured table) and measurements.json. Open and read them.
 import fs from 'node:fs';
 import net from 'node:net';
@@ -29,6 +29,8 @@ const CSS = `
 html[data-cand="A"] ${N5} ${TILE} .srail-i{ color:#C27000 !important; }
 html[data-cand="B"] ${N5} ${TILE} .srail-i{ color:var(--neu-status-needs) !important; filter:${HAIR}; }
 html[data-cand="C"] ${N5} ${TILE} .srail-i{ color:var(--neu-c-ink) !important; background-color:var(--neu-dot-needs) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-needs-shadow) !important; border-radius:50%; box-sizing:content-box; padding:5px; margin:-5px; }
+html[data-cand="W"] ${N5} ${TILE} :is(.neu-yp-key, .neu-yp-why){ color:var(--neu-status-needs-ink) !important; -webkit-text-stroke:0.5px var(--neu-c-ink) !important; }
+html[data-cand="W"] ${N5} ${TILE} .srail-i{ color:var(--neu-status-needs-ink) !important; }
 html[data-cand="F"] ${N5} ${TILE} .srail-i{ color:var(--neu-c-ink) !important; }
 `;
 const TREAT = [['A', 'A  #C27000 icon'], ['B', 'B  amber icon + hairline'], ['C', 'C  dark glyph on amber bead'], ['D', 'D  current #B06400'], ['E', 'E  neutral steel (before)'], ['F', 'F  tile ink icon']];
@@ -81,12 +83,14 @@ const main = async () => {
       const ctx = await browser.newContext({ bypassCSP: true, deviceScaleFactor: dpr, baseURL: `http://127.0.0.1:${port}${HOSTV2_BASE}` }); const page = await ctx.newPage();
       await page.route('https://e2e-mock.invalid/**', (r) => r.fulfill({ status: 200, json: { ok: true } }));
       await open(page, vp, theme); await toPlan(page, vp); await page.addStyleTag({ content: CSS });
-      const sel = kind === 'plan' ? `.board[data-shell-view="plan"] .yp-row[data-before-day]` : '.srail .srail-g:has(.srail-prog) > .srail-row[data-before-day]';
+      const sel = kind === 'plan' ? '.board[data-shell-view="plan"] .yp-row:is([data-before-day], :has(.yp-st.is-now))' : '.srail .srail-g:has(.srail-prog) > .srail-row:is([data-before-day], :has(.yp-st.is-now))';
+      if (!(await page.locator(sel).count())) { console.log('NO AMBER TILE for', id); await ctx.close(); continue; }
       const tile = page.locator(sel).first();
+      await setCand(page, 'W'); await settle(page); fs.writeFileSync(path.join(OUT, `before-${id}-${dpr}x.png`), await tile.screenshot());
       for (const [k] of TREAT) {
         await setCand(page, k); await settle(page);
         shots[`${id}|${k}|${dpr}`] = await tile.screenshot();
-        if (process.env.TAG && k === 'D') fs.writeFileSync(path.join(OUT, `${process.env.TAG}-${id}-${dpr}x.png`), shots[`${id}|${k}|${dpr}`]);
+        if (k === 'D') fs.writeFileSync(path.join(OUT, `after-${id}-${dpr}x.png`), shots[`${id}|${k}|${dpr}`]);
         if (dpr === 1) meas[`${id}|${k}`] = await page.evaluate(measure, sel);
       }
       await ctx.close();
@@ -94,11 +98,11 @@ const main = async () => {
     // dark must not move: the shipped amber ink, dark, plan tile 1440 (the candidate overrides are light-only here; this is the read of what dark does today)
     { const ctx = await browser.newContext({ deviceScaleFactor: 1, baseURL: `http://127.0.0.1:${port}${HOSTV2_BASE}` }); const page = await ctx.newPage();
       await page.route('https://e2e-mock.invalid/**', (r) => r.fulfill({ status: 200, json: { ok: true } }));
-      await open(page, VPS[0], 'dark'); await toPlan(page, VPS[0]); meas.dark = await page.evaluate(measure, '.board[data-shell-view="plan"] .yp-row[data-before-day]'); await ctx.close(); }
+      await open(page, VPS[0], 'dark'); await toPlan(page, VPS[0]); meas.dark = await page.evaluate(measure, '.board[data-shell-view="plan"] .yp-row:is([data-before-day], :has(.yp-st.is-now))'); await ctx.close(); }
     fs.writeFileSync(path.join(OUT, 'measurements.json'), JSON.stringify(meas, null, 1));
     const fmt = (m) => m ? `glyph ${m.glyphVsGround}:1 vs ${m.ground}<br>HSL ${m.hsl.h}° s${m.hsl.s} l${m.hsl.l} · OKLCH L${m.oklch.L} C${m.oklch.C}<br>(dot L${m.dotOklch.L} C${m.dotOklch.C}) stroke ${m.strokeW} icon ${m.iconBox.join('x')}` : '';
-    const rows = TREAT.map(([k, label]) => ({ label, num: fmt(meas[`plan1440|${k}`]), cells: SCENES.map(([id]) => ({ x1: shots[`${id}|${k}|1`], x4: shots[`${id}|${k}|4`], h1: 96, h4: 150 })) }));
-    await compose(browser, SCENES.map((s) => ({ name: s[1] + ' (1x, then 4x)' })), rows, 'comparison.png');
+    const rows = TREAT.map(([k, label]) => ({ label, num: fmt(meas[`plan1440|${k}`]), cells: SCENES.filter(([id]) => shots[`${id}|D|1`]).map(([id]) => ({ x1: shots[`${id}|${k}|1`], x4: shots[`${id}|${k}|4`], h1: 96, h4: 150 })) }));
+    await compose(browser, SCENES.filter((s) => shots[`${s[0]}|D|1`]).map((s) => ({ name: s[1] + ' (1x, then 4x)' })), rows, 'comparison.png');
     console.log('MEAS', JSON.stringify(Object.fromEntries(Object.entries(meas).filter(([k]) => k.startsWith('plan1440') || k === 'dark').map(([k, m]) => [k, m && { glyph: m.glyph, ground: m.ground, vsGround: m.glyphVsGround, vsFace: m.glyphVsFace, hsl: m.hsl, oklch: m.oklch, dotOklch: m.dotOklch, strokeW: m.strokeW, icon: m.iconBox, tile: m.tileBox }]))));
     fs.writeFileSync(path.join(OUT, 'comparison-note.txt'), 'see comparison.png, measurements.json\n');
   } finally { await browser.close(); child.kill(); }

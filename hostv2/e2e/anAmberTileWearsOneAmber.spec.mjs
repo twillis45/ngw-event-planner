@@ -96,7 +96,8 @@ for (const theme of ['dark', 'light']) for (const vp of VPS) for (const type of 
       // 4. the label: the ink where it reads as text, else the neighbor tile's label color; never a hairline
       const reads = inkRatioOnFace >= 4.5;
       expect.soft(got.textOn, `html[data-status-ink-text] lists needs exactly where the ink reads (${r1(inkRatioOnFace)})`).toBe(reads);
-      const nb = got.tiles.find((x) => x.kind === t.kind && x.state !== 'needs' && !x.selected && x.labels.some((l) => /neu-yp-key/.test(l.cls)));
+      // the normal tile ink is the OPEN tile's (a done tile's copy is ink2 by its own older rule, left alone)
+      const nb = got.tiles.find((x) => x.kind === t.kind && x.state === 'open' && !x.selected && x.labels.some((l) => /neu-yp-key/.test(l.cls)));
       for (const l of t.labels) {
         expect.soft(l.strokeW, `${w}: ${l.cls} no text-stroke hairline`).toBe(0);
         expect.soft(l.shadow, `${w}: ${l.cls} no text-shadow`).toBe('none');
