@@ -16,7 +16,10 @@
 [data-neu][data-neu] .board[data-shell-view="plan"] .neu-yp-hint{ display:block; margin:0; font-size:var(--neu-ty-note); color:var(--neu-c-ink2); }
 /* THE ONE CLAMP RULE for the lines under "Your plan" (the handled count and the key): never more than two lines, whatever the width. The count is one
    fact and runs one line; the key is cut here and nowhere else. Test: e2e/thePlanSubtitleIsOneFact.spec.mjs. */
-[data-neu][data-neu] .board[data-shell-view="plan"] :is(.yp-prog, .yp-legend){ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; }
+[data-neu][data-neu] .board[data-shell-view="plan"] .yp-prog{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; }
+/* The key is not clamped (owner, live iOS Safari 12/16/2026: "Needs y…"): its entries are inline-flex pairs, and iOS Safari draws the clamp's ellipsis through one of them
+   though all four fit. Four short no-break entries cannot run past two lines at 360, so there is nothing to cut. Test: e2e/thePlanLegendIsOneLine.spec.mjs (lines, box) and the Safari run in review-artifacts/ios-sim. */
+[data-neu][data-neu] .board[data-shell-view="plan"] .yp-legend{ display:block; overflow:visible; }
 /* The key's dots: one dome per STATUS word, painted by neu-dot.css (data-yp-legend-dot), sized as every status light is (--neu-led-size). The entry is a no-break pair so a wrap falls between entries, never between a dot and its word. */
 [data-neu][data-neu] .board[data-shell-view="plan"] .yp-legend .yp-lg{ display:inline-flex; align-items:center; gap:var(--neu-sp-gapRow); white-space:nowrap; vertical-align:top; }
 [data-neu][data-neu] .board[data-shell-view="plan"] .yp-legend .yp-lgdot{ display:inline-block; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; }
