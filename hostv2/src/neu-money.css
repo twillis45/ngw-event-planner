@@ -20,7 +20,7 @@
 /* ─── THE DAY DIAL (P2) ─── */
 .neu-dial-wrap{ display:flex; flex-direction:column; align-items:center; gap:var(--sp-3); margin:var(--sp-4) 0; }
 .neu-dial{ position:relative; width:min(300px, 78vw); aspect-ratio:1; border-radius:50%; background:var(--bg); box-shadow:var(--neu-raise); }
-.neu-dial-ring{ position:absolute; inset:0; border-radius:50%; touch-action:none; transition:transform 240ms cubic-bezier(.2,.8,.2,1); }
+.neu-dial-ring{ position:absolute; inset:0; border-radius:50%; touch-action:none; transition:transform var(--ms-enter) cubic-bezier(.2,.8,.2,1); }
 .neu-dial-ring.is-turning{ transition:none; }
 @media (prefers-reduced-motion:reduce){ .neu-dial-ring{ transition:none; } }
 .neu-dial-dot{ position:absolute; width:12px; height:12px; margin:-6px 0 0 -6px; padding:0; border:0; border-radius:50%; cursor:pointer;
@@ -64,7 +64,7 @@
 .neu-rail-late{ font-size:var(--t-note, 12px); color:var(--warn); font-weight:600; }
 .neu-rail-track{ left:10px; width:20px; border-radius:10px; touch-action:none; cursor:grab; z-index:2; }
 .neu-rail-knob{ position:absolute; left:20px; width:34px; height:34px; margin:-17px 0 0 -17px; border-radius:50%; background:var(--bg);
-  box-shadow:var(--neu-raise); z-index:3; touch-action:none; cursor:grab; transition:top 240ms cubic-bezier(.2,.8,.2,1); display:block; }
+  box-shadow:var(--neu-raise); z-index:3; touch-action:none; cursor:grab; transition:top var(--ms-enter) cubic-bezier(.2,.8,.2,1); display:block; }
 .neu-rail-knob.is-held{ transition:none; box-shadow:var(--neu-press); cursor:grabbing; }
 .neu-rail-knob .neu-led{ position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); }
 .neu-rail-b.is-today .neu-rail-dot::before{ width:18px; height:18px; box-shadow:var(--neu-raise-sm); }
@@ -137,7 +137,7 @@
 [data-neu] .neu-well-views{ display:flex; gap:4px; padding:4px; margin:0 0 var(--sp-3); border-radius:var(--neu-r-pill, 999px); box-shadow:var(--neu-carve); width:max-content; }
 [data-neu] .neu-wv{ border:0; background:transparent; font:inherit; font-size:13px; color:var(--neu-c-ink2); padding:8px 16px; border-radius:var(--neu-r-pill, 999px); cursor:pointer; }
 [data-neu] .neu-wv.on{ color:var(--neu-c-ink); font-weight:600; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
-[data-neu] .neu-band{ cursor:pointer; transition:opacity 200ms ease; }
+[data-neu] .neu-band{ cursor:pointer; transition:opacity var(--ms-base) ease; }
 [data-neu] .neu-band.is-dim, [data-neu] .neu-well-legend li.is-dim{ opacity:.32; }
 [data-neu] .neu-well-legend li button{ all:unset; display:flex; align-items:center; gap:10px; width:100%; cursor:pointer; }
 [data-neu] .neu-well-legend li button:focus-visible{ outline:2px solid var(--neu-c-focus, var(--neu-status-now, var(--steel))); outline-offset:4px; border-radius:6px; }
@@ -188,7 +188,7 @@
 [data-neu] .neu-wq-in{ position:absolute; inset:4px; border-radius:34px; overflow:hidden; background:var(--neu-c-well); display:flex; flex-direction:column-reverse; }
 [data-neu] .neu-wq-band{ flex:none; width:100%; display:flex; align-items:center; justify-content:space-between; padding:0 18px; border:0; margin:0; font:inherit; font-size:14px; font-weight:600; cursor:pointer;
   background:color-mix(in srgb, var(--neu-c-ink) calc(var(--neu-well-ink-from) + (var(--neu-well-ink-to) - var(--neu-well-ink-from)) * var(--k)), var(--neu-c-page));
-  color:var(--neu-c-ink); transition:opacity 200ms ease; }
+  color:var(--neu-c-ink); transition:opacity var(--ms-base) ease; }
 [data-neu] .neu-wq-band:first-child{ color:var(--neu-c-page); }
 [data-neu] .neu-wq-band + .neu-wq-band{ box-shadow:inset 0 -1px 0 color-mix(in srgb, var(--neu-c-sh-deep) 90%, transparent), inset 0 -2px 0 color-mix(in srgb, var(--neu-c-edge-hi) 45%, transparent); }
 [data-neu] .neu-wq-band.is-dim{ opacity:.4; }
@@ -299,7 +299,7 @@
 [data-neu] .neu-bd{ --bd-light:var(--neu-now); --bd-glow:var(--neu-glow-now); }
 [data-neu] .neu-bd[data-lean="under"]{ --bd-light:var(--neu-status-needs); --bd-glow:0 0 var(--neu-led-glow-blur) 2px color-mix(in srgb, var(--neu-status-needs) var(--neu-led-glow-mix), transparent); }
 [data-neu] .neu-bd[data-lean="on"]{ --bd-light:var(--neu-done); --bd-glow:var(--neu-glow-done); }
-[data-neu][data-neu] .neu-bd .neu-bd-lit{ stroke:var(--bd-light); filter:drop-shadow(0 0 4px color-mix(in srgb, var(--bd-light) 60%, transparent)); transition:stroke 200ms ease; }
+[data-neu][data-neu] .neu-bd .neu-bd-lit{ stroke:var(--bd-light); filter:drop-shadow(0 0 4px color-mix(in srgb, var(--bd-light) 60%, transparent)); transition:stroke var(--ms-base) ease; }
 [data-neu][data-neu] .neu-bd .neu-bd-knob{ background:var(--bd-light); box-shadow:var(--bd-glow); }
 [data-neu] .neu-bd-mark{ position:absolute; width:2px; height:12px; border-radius:1px; background:var(--neu-c-ink2); pointer-events:none; }
 [data-neu] .neu-bd-state{ margin-top:4px; font-size:13px; font-weight:600; color:var(--neu-c-ink2); font-variant-numeric:tabular-nums; }

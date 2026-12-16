@@ -395,7 +395,7 @@ export function weatherImpactByEventPhase(event, wx) {
       affectedPhases: [{ phase: 'event_day', label: 'Event day', windowLabel: null, severity: wx.risk, summary: wx.summary, ...(isRainish ? rainCta : {}) }],
     };
     base.headline = isRainish
-      ? `Rain risk is on ${onDay}, but hourly timing isn’t available yet — confirm the rain plan without assuming when it will hit.`
+      ? `Rain risk ${dayName || 'on your event day'}. Pick your rain plan.`
       : wx.summary;
     return base;
   }
@@ -454,7 +454,8 @@ export function rainAwareSummary(summary, hasPlan) {
   if (!hasPlan || !summary) return summary;
   return String(summary)
     .replace(/— rain plan required/i, '— your rain plan is on file')
-    .replace(/— monitor and prepare a rain plan/i, '— monitor; your rain plan is on file');
+    .replace(/— monitor and prepare a rain plan/i, '— monitor; your rain plan is on file')
+    .replace(/Pick your rain plan\./, 'Your rain plan is set.');
 }
 
 // ─── RAIN-2: "Suggest a rain plan" — deterministic starter templates ──────────

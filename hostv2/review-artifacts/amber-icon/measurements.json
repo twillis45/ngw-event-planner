@@ -1,0 +1,730 @@
+{
+ "plan1440|A": {
+  "glyph": [
+   194,
+   112,
+   0
+  ],
+  "ground": "tile face",
+  "face": [
+   230,
+   233,
+   237
+  ],
+  "dot": [
+   240,
+   161,
+   46
+  ],
+  "glyphVsGround": 3.07,
+  "glyphVsFace": 3.07,
+  "dotVsFace": 1.75,
+  "hsl": {
+   "h": 35,
+   "s": 1,
+   "l": 0.38
+  },
+  "dotHsl": {
+   "h": 36,
+   "s": 0.87,
+   "l": 0.56
+  },
+  "oklch": {
+   "L": 0.623,
+   "C": 0.143,
+   "h": 63
+  },
+  "dotOklch": {
+   "L": 0.769,
+   "C": 0.152,
+   "h": 71
+  },
+  "filter": "",
+  "strokeW": "1.5px",
+  "iconBox": [
+   22,
+   22
+  ],
+  "tileBox": [
+   113,
+   74
+  ],
+  "labelColor": [
+   22,
+   24,
+   28
+  ]
+ },
+ "plan1440|B": {
+  "glyph": [
+   240,
+   161,
+   46
+  ],
+  "ground": "tile face",
+  "face": [
+   230,
+   233,
+   237
+  ],
+  "dot": [
+   240,
+   161,
+   46
+  ],
+  "glyphVsGround": 1.75,
+  "glyphVsFace": 1.75,
+  "dotVsFace": 1.75,
+  "hsl": {
+   "h": 36,
+   "s": 0.87,
+   "l": 0.56
+  },
+  "dotHsl": {
+   "h": 36,
+   "s": 0.87,
+   "l": 0.56
+  },
+  "oklch": {
+   "L": 0.769,
+   "C": 0.152,
+   "h": 71
+  },
+  "dotOklch": {
+   "L": 0.769,
+   "C": 0.152,
+   "h": 71
+  },
+  "filter": "hairline",
+  "strokeW": "1.5px",
+  "iconBox": [
+   22,
+   22
+  ],
+  "tileBox": [
+   113,
+   74
+  ],
+  "labelColor": [
+   22,
+   24,
+   28
+  ]
+ },
+ "plan1440|C": {
+  "glyph": [
+   22,
+   24,
+   28
+  ],
+  "ground": "chip 240,161,46",
+  "face": [
+   230,
+   233,
+   237
+  ],
+  "dot": [
+   240,
+   161,
+   46
+  ],
+  "glyphVsGround": 8.33,
+  "glyphVsFace": 14.59,
+  "dotVsFace": 1.75,
+  "hsl": {
+   "h": 220,
+   "s": 0.12,
+   "l": 0.1
+  },
+  "dotHsl": {
+   "h": 36,
+   "s": 0.87,
+   "l": 0.56
+  },
+  "oklch": {
+   "L": 0.209,
+   "C": 0.009,
+   "h": 264
+  },
+  "dotOklch": {
+   "L": 0.769,
+   "C": 0.152,
+   "h": 71
+  },
+  "filter": "",
+  "strokeW": "1.5px",
+  "iconBox": [
+   32,
+   32
+  ],
+  "tileBox": [
+   113,
+   74
+  ],
+  "labelColor": [
+   22,
+   24,
+   28
+  ]
+ },
+ "plan1440|D": {
+  "glyph": [
+   176,
+   100,
+   0
+  ],
+  "ground": "tile face",
+  "face": [
+   230,
+   233,
+   237
+  ],
+  "dot": [
+   240,
+   161,
+   46
+  ],
+  "glyphVsGround": 3.69,
+  "glyphVsFace": 3.69,
+  "dotVsFace": 1.75,
+  "hsl": {
+   "h": 34,
+   "s": 1,
+   "l": 0.35
+  },
+  "dotHsl": {
+   "h": 36,
+   "s": 0.87,
+   "l": 0.56
+  },
+  "oklch": {
+   "L": 0.577,
+   "C": 0.133,
+   "h": 62
+  },
+  "dotOklch": {
+   "L": 0.769,
+   "C": 0.152,
+   "h": 71
+  },
+  "filter": "",
+  "strokeW": "1.5px",
+  "iconBox": [
+   22,
+   22
+  ],
+  "tileBox": [
+   113,
+   74
+  ],
+  "labelColor": [
+   22,
+   24,
+   28
+  ]
+ },
+ "plan1440|E": {
+  "glyph": [
+   22,
+   24,
+   28
+  ],
+  "ground": "tile face",
+  "face": [
+   230,
+   233,
+   237
+  ],
+  "dot": [
+   240,
+   161,
+   46
+  ],
+  "glyphVsGround": 14.59,
+  "glyphVsFace": 14.59,
+  "dotVsFace": 1.75,
+  "hsl": {
+   "h": 220,
+   "s": 0.12,
+   "l": 0.1
+  },
+  "dotHsl": {
+   "h": 36,
+   "s": 0.87,
+   "l": 0.56
+  },
+  "oklch": {
+   "L": 0.209,
+   "C": 0.009,
+   "h": 264
+  },
+  "dotOklch": {
+   "L": 0.769,
+   "C": 0.152,
+   "h": 71
+  },
+  "filter": "",
+  "strokeW": "1.5px",
+  "iconBox": [
+   22,
+   22
+  ],
+  "tileBox": [
+   113,
+   74
+  ],
+  "labelColor": [
+   22,
+   24,
+   28
+  ]
+ },
+ "plan1440|F": {
+  "glyph": [
+   22,
+   24,
+   28
+  ],
+  "ground": "tile face",
+  "face": [
+   230,
+   233,
+   237
+  ],
+  "dot": [
+   240,
+   161,
+   46
+  ],
+  "glyphVsGround": 14.59,
+  "glyphVsFace": 14.59,
+  "dotVsFace": 1.75,
+  "hsl": {
+   "h": 220,
+   "s": 0.12,
+   "l": 0.1
+  },
+  "dotHsl": {
+   "h": 36,
+   "s": 0.87,
+   "l": 0.56
+  },
+  "oklch": {
+   "L": 0.209,
+   "C": 0.009,
+   "h": 264
+  },
+  "dotOklch": {
+   "L": 0.769,
+   "C": 0.152,
+   "h": 71
+  },
+  "filter": "",
+  "strokeW": "1.5px",
+  "iconBox": [
+   22,
+   22
+  ],
+  "tileBox": [
+   113,
+   74
+  ],
+  "labelColor": [
+   22,
+   24,
+   28
+  ]
+ },
+ "plan390|A": {
+  "glyph": [
+   194,
+   112,
+   0
+  ],
+  "ground": "tile face",
+  "face": [
+   230,
+   233,
+   237
+  ],
+  "dot": [
+   240,
+   161,
+   46
+  ],
+  "glyphVsGround": 3.07,
+  "glyphVsFace": 3.07,
+  "dotVsFace": 1.75,
+  "hsl": {
+   "h": 35,
+   "s": 1,
+   "l": 0.38
+  },
+  "dotHsl": {
+   "h": 36,
+   "s": 0.87,
+   "l": 0.56
+  },
+  "oklch": {
+   "L": 0.623,
+   "C": 0.143,
+   "h": 63
+  },
+  "dotOklch": {
+   "L": 0.769,
+   "C": 0.152,
+   "h": 71
+  },
+  "filter": "",
+  "strokeW": "1.5px",
+  "iconBox": [
+   22,
+   22
+  ],
+  "tileBox": [
+   79,
+   79
+  ],
+  "labelColor": [
+   22,
+   24,
+   28
+  ]
+ },
+ "plan390|B": {
+  "glyph": [
+   240,
+   161,
+   46
+  ],
+  "ground": "tile face",
+  "face": [
+   230,
+   233,
+   237
+  ],
+  "dot": [
+   240,
+   161,
+   46
+  ],
+  "glyphVsGround": 1.75,
+  "glyphVsFace": 1.75,
+  "dotVsFace": 1.75,
+  "hsl": {
+   "h": 36,
+   "s": 0.87,
+   "l": 0.56
+  },
+  "dotHsl": {
+   "h": 36,
+   "s": 0.87,
+   "l": 0.56
+  },
+  "oklch": {
+   "L": 0.769,
+   "C": 0.152,
+   "h": 71
+  },
+  "dotOklch": {
+   "L": 0.769,
+   "C": 0.152,
+   "h": 71
+  },
+  "filter": "hairline",
+  "strokeW": "1.5px",
+  "iconBox": [
+   22,
+   22
+  ],
+  "tileBox": [
+   79,
+   79
+  ],
+  "labelColor": [
+   22,
+   24,
+   28
+  ]
+ },
+ "plan390|C": {
+  "glyph": [
+   22,
+   24,
+   28
+  ],
+  "ground": "chip 240,161,46",
+  "face": [
+   230,
+   233,
+   237
+  ],
+  "dot": [
+   240,
+   161,
+   46
+  ],
+  "glyphVsGround": 8.33,
+  "glyphVsFace": 14.59,
+  "dotVsFace": 1.75,
+  "hsl": {
+   "h": 220,
+   "s": 0.12,
+   "l": 0.1
+  },
+  "dotHsl": {
+   "h": 36,
+   "s": 0.87,
+   "l": 0.56
+  },
+  "oklch": {
+   "L": 0.209,
+   "C": 0.009,
+   "h": 264
+  },
+  "dotOklch": {
+   "L": 0.769,
+   "C": 0.152,
+   "h": 71
+  },
+  "filter": "",
+  "strokeW": "1.5px",
+  "iconBox": [
+   32,
+   32
+  ],
+  "tileBox": [
+   79,
+   79
+  ],
+  "labelColor": [
+   22,
+   24,
+   28
+  ]
+ },
+ "plan390|D": {
+  "glyph": [
+   176,
+   100,
+   0
+  ],
+  "ground": "tile face",
+  "face": [
+   230,
+   233,
+   237
+  ],
+  "dot": [
+   240,
+   161,
+   46
+  ],
+  "glyphVsGround": 3.69,
+  "glyphVsFace": 3.69,
+  "dotVsFace": 1.75,
+  "hsl": {
+   "h": 34,
+   "s": 1,
+   "l": 0.35
+  },
+  "dotHsl": {
+   "h": 36,
+   "s": 0.87,
+   "l": 0.56
+  },
+  "oklch": {
+   "L": 0.577,
+   "C": 0.133,
+   "h": 62
+  },
+  "dotOklch": {
+   "L": 0.769,
+   "C": 0.152,
+   "h": 71
+  },
+  "filter": "",
+  "strokeW": "1.5px",
+  "iconBox": [
+   22,
+   22
+  ],
+  "tileBox": [
+   79,
+   79
+  ],
+  "labelColor": [
+   22,
+   24,
+   28
+  ]
+ },
+ "plan390|E": {
+  "glyph": [
+   22,
+   24,
+   28
+  ],
+  "ground": "tile face",
+  "face": [
+   230,
+   233,
+   237
+  ],
+  "dot": [
+   240,
+   161,
+   46
+  ],
+  "glyphVsGround": 14.59,
+  "glyphVsFace": 14.59,
+  "dotVsFace": 1.75,
+  "hsl": {
+   "h": 220,
+   "s": 0.12,
+   "l": 0.1
+  },
+  "dotHsl": {
+   "h": 36,
+   "s": 0.87,
+   "l": 0.56
+  },
+  "oklch": {
+   "L": 0.209,
+   "C": 0.009,
+   "h": 264
+  },
+  "dotOklch": {
+   "L": 0.769,
+   "C": 0.152,
+   "h": 71
+  },
+  "filter": "",
+  "strokeW": "1.5px",
+  "iconBox": [
+   22,
+   22
+  ],
+  "tileBox": [
+   79,
+   79
+  ],
+  "labelColor": [
+   22,
+   24,
+   28
+  ]
+ },
+ "plan390|F": {
+  "glyph": [
+   22,
+   24,
+   28
+  ],
+  "ground": "tile face",
+  "face": [
+   230,
+   233,
+   237
+  ],
+  "dot": [
+   240,
+   161,
+   46
+  ],
+  "glyphVsGround": 14.59,
+  "glyphVsFace": 14.59,
+  "dotVsFace": 1.75,
+  "hsl": {
+   "h": 220,
+   "s": 0.12,
+   "l": 0.1
+  },
+  "dotHsl": {
+   "h": 36,
+   "s": 0.87,
+   "l": 0.56
+  },
+  "oklch": {
+   "L": 0.209,
+   "C": 0.009,
+   "h": 264
+  },
+  "dotOklch": {
+   "L": 0.769,
+   "C": 0.152,
+   "h": 71
+  },
+  "filter": "",
+  "strokeW": "1.5px",
+  "iconBox": [
+   22,
+   22
+  ],
+  "tileBox": [
+   79,
+   79
+  ],
+  "labelColor": [
+   22,
+   24,
+   28
+  ]
+ },
+ "dark": {
+  "glyph": [
+   227,
+   165,
+   74
+  ],
+  "ground": "tile face",
+  "face": [
+   30,
+   32,
+   36
+  ],
+  "dot": [
+   227,
+   165,
+   74
+  ],
+  "glyphVsGround": 7.57,
+  "glyphVsFace": 7.57,
+  "dotVsFace": 7.57,
+  "hsl": {
+   "h": 36,
+   "s": 0.73,
+   "l": 0.59
+  },
+  "dotHsl": {
+   "h": 36,
+   "s": 0.73,
+   "l": 0.59
+  },
+  "oklch": {
+   "L": 0.764,
+   "C": 0.129,
+   "h": 74
+  },
+  "dotOklch": {
+   "L": 0.764,
+   "C": 0.129,
+   "h": 74
+  },
+  "filter": "",
+  "strokeW": "1.5px",
+  "iconBox": [
+   22,
+   22
+  ],
+  "tileBox": [
+   113,
+   74
+  ],
+  "labelColor": [
+   227,
+   165,
+   74
+  ]
+ }
+}

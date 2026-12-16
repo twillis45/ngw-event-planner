@@ -625,3 +625,10 @@
     inset 0 -3px 5px -3px var(--neu-c-sh-dark),
     var(--neu-edge-lo);
 }
+
+/* ── EVERY RAISED TAPPABLE PRESSES: RAISED TO SUNKEN IN THE FRAME IT IS TOUCHED (motion round 1, canvas Rules: "Pressed = the same thing sunken") ──
+   The press shadow for tiles was written (neu.css `.yp-row:active`) but each layout's raised shadow outranked it (neu-sections.css three [data-neu] for
+   the Your-plan tiles, neu-vp-shell.css thirteen to fifteen for the rail's rows), so a pressed tile looked exactly like a resting one (measured at 390,
+   820 and 1440: identical box-shadow). Counting [data-neu] is a race nobody wins, so the press is ONE rule with !important, for the Your-plan tiles and
+   the rail's rows alike: a shadow swap in the frame of the pointerdown, no scale, no transition to wait for. */
+[data-neu] .board[data-shell-view="plan"] .yp-row:active, [data-neu] .srail-row:not(.on):active{ box-shadow:var(--neu-press) !important; }
