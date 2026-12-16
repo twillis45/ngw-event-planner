@@ -733,7 +733,7 @@
 /* CA1's rail words and its round + (owner 12/9 1:10 PM: "does this match the canvas"; 2:24 PM "the next in order"):
    the day's own line ("5 steps on the day · starts 3 PM") sits small under it; "+ Add a date" is a round + key. */
 [data-neu] .neu-rail-more{ font-size:var(--t-note, 12px); color:var(--neu-c-ink2); }
-[data-neu][data-neu][data-neu] .neu-cal-add{ width:44px; height:44px; min-height:44px; padding:0; border-radius:50%; font-size:22px; line-height:1; display:inline-flex; align-items:center; justify-content:center; }
+[data-neu][data-neu][data-neu] .neu-cal-add{ min-width:44px; height:44px; min-height:44px; padding:0 14px; border-radius:22px; font-size:var(--t-meta, 14px); line-height:1; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; }   /* a word beside the plus: an icon alone does not say what it adds (owner 12/15 19:38) */
 
 /* ── PINCH TO MONTHS (canvas CA3): weeks under their months; a deeper, wider well means more is due; the day is lit;
    this week is raised. Months / Days is a quiet key above the rail. ── */
