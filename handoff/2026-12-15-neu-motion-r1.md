@@ -20,7 +20,10 @@ Red on BEFORE: part open 457 ms against a 280 ms limit (first gate test), plan-t
 Final run status: see the last section of this file.
 
 ### OWNER RULING (12/16/2026 03:56): lit-key pulse stays 2.4 s
-Owner: "the pulse 2.4 is fine". `litBreath: 2400` stays, pinned by `litKeyPulses.spec.mjs`; not changed to 2.8. The canvas (`Rules.dc.html`) says 2.8 s ease-in-out, so the board is what needs updating, not the code. Separate and still open: under reduced motion the lit key keeps an infinite opacity fade where the canvas says `animation:none`.
+Owner: "the pulse 2.4 is fine". `litBreath: 2400` stays, pinned by `litKeyPulses.spec.mjs`; not changed to 2.8. The canvas (`Rules.dc.html`) says 2.8 s ease-in-out, so the board is what needs updating, not the code. 
+
+### OWNER RULING (12/16/2026 03:57): reduced motion follows the canvas
+Under `prefers-reduced-motion: reduce` the lit key (glow and LED) is `animation:none`, same colors; 2.4 s kept for normal motion. Built in `hostv2/src/neu.css` (the one lit-key reduced block), spec appended to the gate spec (4 tests). Red browser run and red-proof NOT run (no slot; green is in the queued run). Still infinite under reduced motion, listed and not fixed: the working dot (`.store-busy-dot`, `.busy-dot`, `neu-work-fade` 2 s). Details in the audit doc.
 
 ### Owner calls (b)
 - The canvas has no page-transition or haptic rule; nine draft rules are in the audit doc.
