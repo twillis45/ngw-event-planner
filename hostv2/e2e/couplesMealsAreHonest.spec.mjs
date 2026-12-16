@@ -1,7 +1,7 @@
 // ─── A COUPLES TRIP'S MEALS ARE HONEST (couples food walk, 12/16/2026; gaps 1-4) ───
 // Reads the screens of a Couples Trip per stay, at 1440 and 390, and asserts (not records):
 //   1. no kitchen (hotel, all-inclusive) -> the Food page has no "How it's sourced / Grocery - one-stop" row; a rental still has it (the control);
-//   2. "Food across the trip" never prints a $0 nobody entered: "Not set" until the meals are planned, "Included" when the stay serves them;
+//   2. "Food across the trip" never prints a $0 nobody entered: a dash (—) until the meals are planned, "Included" when the stay serves them;
 //   3. Your days says no "group dinner", "group meal" or "at the house" on a trip for two;
 //   4. the stay card's intro and list say "A hotel or resort", never "room block".
 // The captures are the evidence: review-artifacts/couples-meals/<tag>.txt|png. Unit twin: test/couplesMealsAreHonest.test.mjs.
@@ -49,7 +49,7 @@ for (const [id, extra] of STAYS) for (const [w, h] of [[1440, 900], [390, 844]])
     await openMoneySheet(page); await settled(page);
     const money = await rec(page, tag + '-4-budget');
     if (id === 'allinclusive') expect(money, 'the stay serves the meals').toMatch(/Food across the trip\s*\n\s*Included\n/);
-    else expect(money, 'nothing planned is "Not set", not $0').toMatch(/Food across the trip\s*\n\s*Not set/);
+    else expect(money, 'nothing planned is a dash, not $0').toMatch(/Food across the trip\s*\n\s*—/);
     expect(money, 'no fake zero under the food heading').not.toMatch(/Food across the trip\s*\n\s*\$0\b/);
   });
 }

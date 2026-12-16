@@ -9512,7 +9512,7 @@ export default function HostShellV2() {
     const unpriced = mo.unpricedMeals;
     const summary = aroundSummary(mo, event);
     const reading = tripFoodReading(event, mo);
-    const figure = reading.kind === 'included' ? 'Included' : reading.kind === 'notSet' ? 'Not set' : money(mo.totalLow, mo.totalHigh);
+    const figure = reading.kind === 'included' ? 'Included' : reading.kind === 'notSet' ? '—' : money(mo.totalLow, mo.totalHigh);
     return (
       <div className="trip-layers" data-trip-layers={where}>
         <Eyebrow>Food across the trip</Eyebrow>
