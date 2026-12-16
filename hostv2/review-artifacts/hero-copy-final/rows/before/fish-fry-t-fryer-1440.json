@@ -1,0 +1,37 @@
+{
+ "type": "Fish Fry",
+ "task": "t_fryer",
+ "vp": 1440,
+ "text": "Home gathering or plates-for-sale fundraiser?",
+ "fs": 46,
+ "textWrap": "balance",
+ "lineCount": 2,
+ "lines": [
+  "Home gathering or plates-",
+  "for-sale fundraiser?"
+ ],
+ "lineW": [
+  573,
+  437
+ ],
+ "split": [
+  "plates-for-sale"
+ ],
+ "lastWords": 2,
+ "lastRatio": 0.7626818020574672,
+ "hasEllipsis": false,
+ "insidePlate": true,
+ "plate": [
+  412,
+  988
+ ],
+ "head": [
+  412,
+  988
+ ],
+ "clipped": false,
+ "pageScrollW": 1440,
+ "vw": 1440,
+ "askAlign": "center",
+ "leaves": []
+}

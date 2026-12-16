@@ -1,0 +1,39 @@
+{
+ "type": "Quinceañera",
+ "task": "t_ceremony_items",
+ "vp": 390,
+ "text": "A church Mass or blessing, or a secular celebration?",
+ "fs": 36,
+ "textWrap": "balance",
+ "lineCount": 3,
+ "lines": [
+  "A church Mass",
+  "or blessing, or a",
+  "secular celebration?"
+ ],
+ "lineW": [
+  256,
+  271,
+  350
+ ],
+ "split": [],
+ "lastWords": 2,
+ "lastRatio": 1,
+ "hasEllipsis": false,
+ "insidePlate": true,
+ "plate": [
+  20,
+  370
+ ],
+ "head": [
+  20,
+  370
+ ],
+ "clipped": false,
+ "pageScrollW": 390,
+ "vw": 390,
+ "askAlign": "start",
+ "leaves": [
+  ":start"
+ ]
+}

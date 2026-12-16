@@ -1,0 +1,37 @@
+{
+ "type": "New Year's Eve Party",
+ "task": "t_morning_coffee",
+ "vp": 390,
+ "text": "A late adult midnight, or an early family countdown?",
+ "fs": 35,
+ "textWrap": "balance",
+ "lineCount": 3,
+ "lines": [
+  "A late adult",
+  "midnight, or an early",
+  "family countdown?"
+ ],
+ "lineW": [
+  187,
+  342,
+  321
+ ],
+ "split": [],
+ "lastWords": 2,
+ "lastRatio": 0.9365927143248425,
+ "hasEllipsis": false,
+ "insidePlate": true,
+ "plate": [
+  20,
+  370
+ ],
+ "head": [
+  20,
+  370
+ ],
+ "clipped": false,
+ "pageScrollW": 390,
+ "vw": 390,
+ "askAlign": "start",
+ "leaves": []
+}

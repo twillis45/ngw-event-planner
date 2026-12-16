@@ -1,0 +1,35 @@
+{
+ "type": "Wedding",
+ "task": "t_after_rentals",
+ "vp": 390,
+ "text": "Is The Grange Hall full-service?",
+ "fs": 36,
+ "textWrap": "balance",
+ "lineCount": 2,
+ "lines": [
+  "Is The Grange",
+  "Hall full-service?"
+ ],
+ "lineW": [
+  236,
+  293
+ ],
+ "split": [],
+ "lastWords": 2,
+ "lastRatio": 1,
+ "hasEllipsis": false,
+ "insidePlate": true,
+ "plate": [
+  20,
+  370
+ ],
+ "head": [
+  20,
+  370
+ ],
+ "clipped": false,
+ "pageScrollW": 390,
+ "vw": 390,
+ "askAlign": "start",
+ "leaves": []
+}

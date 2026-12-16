@@ -1,0 +1,37 @@
+{
+ "type": "Watch Party",
+ "task": "t_continuous_reset",
+ "vp": 1440,
+ "text": "Are you feeding everybody, or are guests bringing a dish?",
+ "fs": 46,
+ "textWrap": "balance",
+ "lineCount": 3,
+ "lines": [
+  "Are you feeding",
+  "everybody, or are",
+  "guests bringing a dish?"
+ ],
+ "lineW": [
+  347,
+  384,
+  509
+ ],
+ "split": [],
+ "lastWords": 4,
+ "lastRatio": 1,
+ "hasEllipsis": false,
+ "insidePlate": true,
+ "plate": [
+  412,
+  988
+ ],
+ "head": [
+  412,
+  988
+ ],
+ "clipped": false,
+ "pageScrollW": 1440,
+ "vw": 1440,
+ "askAlign": "center",
+ "leaves": []
+}

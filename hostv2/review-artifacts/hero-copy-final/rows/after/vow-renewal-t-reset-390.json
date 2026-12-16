@@ -1,0 +1,35 @@
+{
+ "type": "Vow Renewal",
+ "task": "t_reset",
+ "vp": 390,
+ "text": "Officiant-led or self-led ceremony?",
+ "fs": 36,
+ "textWrap": "balance",
+ "lineCount": 2,
+ "lines": [
+  "Officiant-led or",
+  "self-led ceremony?"
+ ],
+ "lineW": [
+  261,
+  333
+ ],
+ "split": [],
+ "lastWords": 2,
+ "lastRatio": 1,
+ "hasEllipsis": false,
+ "insidePlate": true,
+ "plate": [
+  20,
+  370
+ ],
+ "head": [
+  20,
+  370
+ ],
+ "clipped": false,
+ "pageScrollW": 390,
+ "vw": 390,
+ "askAlign": "start",
+ "leaves": []
+}
