@@ -9,6 +9,7 @@
 // Nothing the old sheets do is lost (test/partFeatureMap.json): what the page
 // doesn't hold itself opens the old sheet's own section over the page ("one tap
 // down"), and its Back returns here, the way the Guests kit started (G2c-2a).
+import { GuestsKey } from './GuestPanel.jsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useKitBox } from './GuestsKitV2.jsx';
 import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
@@ -114,7 +115,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   const lead = !s.qs.length && (
     <p className="fine" data-part-lead>
       {est && (est.low || est.high) ? <>{hero ? 'Estimate' : <><b>{range(est.low, est.high)}</b> estimate</>}, all in · {(() => { try { return perHeadLine(est.low, est.high, event, usd); } catch { return ''; } })()}{est.gearHigh > 0 ? ' · seating & gear included' : ''}. </> : 'Sized to a typical guess until you have a count. '}
-      <button className="link" data-how onClick={a.estimate}>How we got this</button>
+      <button className="link" data-how onClick={a.estimate}>How we got this</button>{neuIsOn() && (event.guests || []).length > 0 ? <> · <GuestsKey filter="dietary" label="Guests and what they eat" /></> : null}
     </p>
   );
   // A PART FINISHES, AND HANDS OVER (behind ?neu=1; partDone.js, canvas WM1): every step

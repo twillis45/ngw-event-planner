@@ -50,6 +50,5 @@ test('390 touch: Previous is disabled on the first guest and Next on the last; t
     await openGuest(page, 'g0');
     await expect(page.locator('[data-sib-prev]').first()).toBeDisabled();
     await walkWithKeys(page, { titleOf: title(page), names: NAMES, from: 0 });
-    await openGuest(page, 'g5').catch(() => {});
   } finally { await ctx.close(); }
 });

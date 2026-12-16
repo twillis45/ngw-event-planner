@@ -16,6 +16,7 @@ import { whyOff, WhyOff } from './whyOff.jsx';
 import { keepHouseholds, setKeepHouseholds } from './neuKeepHouseholds.js';
 import { plusOneCount } from '@app/lib/plusOneCount';
 import { Token, initials, tokLabel, firstOf } from './NeuGuests.jsx';
+import { GuestsKey } from './GuestPanel.jsx';
 import { useNameDrag } from './seatNameDrag.jsx';
 
 const TRAY_SHOWN = 4;
@@ -101,6 +102,7 @@ export default function NeuSeats({ sp, n, a, countWhy, basis, confirmed, pickId:
         </div>
         <WhyOff id="why-tables-fewer" off={n <= 1}>One table is the fewest.</WhyOff>
       </div>
+      <div className="neu-s-guestskey" data-seat-guests><GuestsKey filter="unseated" label={open > 0 ? 'Guests · ' + open + ' still need a seat' : 'Guests'} /></div>
       {confirmed > 0 && (<>
         <div className="neu-s-room" data-seat-room>
           {tables.map((tb) => <TableFigure key={tb.number} tb={tb} pick={pick} onTap={onTap} onSeat={onSeat} bind={bind} />)}

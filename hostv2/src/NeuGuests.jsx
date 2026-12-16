@@ -291,7 +291,9 @@ export default function NeuGuestsBody({ p }) {
   return (
     <div className="neu-g" data-neu-guests>
       <GuestStepLights steps={steps} />
-      {asking ? <GuestSentence ev={ev} qs={qs} count={count} setCount={setCount} save={save} /> : (<>
+      {asking && <GuestSentence ev={ev} qs={qs} count={count} setCount={setCount} save={save} />}
+      {/* F1 (Guests round 1): the room and the add box stay under a waiting question. */}
+      {(!asking || (byName && named > 0)) && (<>
         {!byName ? (
           <div className="neu-g-counts" data-neu-g-counts>
             <div><p className="neu-g-cl">Planning around</p><p className="neu-g-cn">{planned}</p></div>
@@ -322,7 +324,7 @@ export default function NeuGuestsBody({ p }) {
           {hint && <p className="neu-g-fine" data-couples-hint>{hint}</p>}
           {couple && <p className="neu-g-note" data-couple>{coupleName ? '“' + coupleName + '” became two guests.' : 'Couples count as two people.'} <button type="button" className="neu-g-link" onClick={keepAsWritten}>Keep as written</button></p>}
         </>)}
-        <button type="button" className="neu-g-row" data-neu-g-answers onClick={openAnswers}><span className="neu-g-rowl">Your answers<small>{answersLine}</small></span>{chev}</button>
+        {!asking && <button type="button" className="neu-g-row" data-neu-g-answers onClick={openAnswers}><span className="neu-g-rowl">Your answers<small>{answersLine}</small></span>{chev}</button>}
       </>)}
       {!asking && onInvite && <button type="button" className="neu-g-row" data-step="invite" onClick={onInvite}><span className="neu-g-rowl">Your invite</span>{inviteVal && <span className="neu-g-rowv">{inviteVal}</span>}{chev}</button>}
       {!asking && <button type="button" className="neu-g-row" data-step="updates" onClick={onUpdates}><span className="neu-g-rowl">Updates and questions</span>{waiting > 0 && <span className="neu-g-rowv" data-questions-waiting>{questionsWaitingLine(waiting)}</span>}{chev}</button>}

@@ -799,7 +799,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
     {couple && <p className="gk-line" data-couple>Couples count as two people. <button className="link" onClick={keepAsWritten}>Keep as written</button></p>}
   </>);
   // + and ⋯, beside the title: adding names and everything else, off the page.
-  const acts = !qs.length && (
+  const acts = (!qs.length || (byName && named > 0)) && (
     <span className="pageacts">
       {byName && named > 0 && <button className="ic" aria-label="Add names" onClick={() => setSheet('add')}>＋</button>}
       <button className="ic" aria-label="More" onClick={() => setSheet('more')}>⋯</button>
@@ -915,7 +915,8 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
           <button className="row gk-go" onClick={() => save(modeEdit('list'))}>Switch to a list of names{chev}</button></div>
       </>)}
 
-      {!NeuBody && !qs.length && byName && named > 0 && (<>
+      {/* The roster stays under a waiting question (Guests round 1, F1, 12/15/2026): a question can wait for weeks and the names must not. */}
+      {!NeuBody && byName && named > 0 && (<>
         {named >= FIND_FROM && <input className="gk-field" id="findguest" type="search" placeholder="Find someone on the list" aria-label="Find someone on the list" value={find} onChange={(e) => setFind(e.target.value)} />}
         {finding ? (
           shown.length ? <div className="grp" data-names>{shown.map(row)}</div> : <p className="fine">No one here matches.</p>

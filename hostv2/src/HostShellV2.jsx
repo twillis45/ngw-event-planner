@@ -159,6 +159,7 @@ import ContactInput from './ContactInput.jsx';
 import ContactLink, { contactHref } from './ContactLink.jsx';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
+import GuestPanelHost, { GuestsKey } from './GuestPanel.jsx';
 import { linkNotReady } from '@app/guestsKit/linkNotReady.js';
 import PartsKitV2, { PART_TITLE, NeuMoneyPlateBody } from './PartsKitV2.jsx';
 import NeuDeskPlate from './NeuDeskPlan.jsx';
@@ -18194,6 +18195,13 @@ export default function HostShellV2() {
             return true;
           }} />
       )}
+      {/* ── THE IN-PLACE GUEST PANEL (owner 12/15/2026): opened by a "Guests" key on Seats, Food and the rest; one list, one save. ── */}
+      <GuestPanelHost event={event} neu={neuMode} save={(ed) => {
+        if (!ed) return false;
+        if (!Object.keys(ed.patch || {}).length) { if (ed.msg) toast(ed.msg); return true; }
+        patchEvent(ed.patch, ed.msg);
+        return true;
+      }} />
       {/* ── A PAGE FOR EACH PLAN PART (?parts=new; PartsKitV2). What the page
           doesn't hold itself opens the old sheet's own section over it
           (`legacy`), and that sheet's Back returns here (`from`). ── */}
@@ -21917,7 +21925,7 @@ export default function HostShellV2() {
               if (!sp.hasRoster || sp.totals.confirmed === 0) {
                 // The headline stays on a new plan (owner, 11/29/2026; UX_12 §4).
                 const h = seatingEmptyHeadline();
-                return <div data-section-headline><SheetHero eyebrow={h.label} star={h.figure} sub={h.sub} /></div>;
+                return <><div data-section-headline><SheetHero eyebrow={h.label} star={h.figure} sub={h.sub} /></div><GuestsKey filter="unseated" label="Add a guest" /></>;
               }
               const picked = seatPick != null ? sp.confirmed.find(g => String(g.id) === String(seatPick)) : null;
               const focusId = sheet.focus != null ? String(sheet.focus) : null;
