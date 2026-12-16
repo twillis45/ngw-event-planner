@@ -8,6 +8,7 @@
 // What the host typed is kept first: the focused field is blurred before moving, so a field that saves
 // on blur has saved (one rule: moving never drops input and never asks).
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { haptic } from '@app/lib/feedback';
 import { siblingsOf, settledId, stepLabel, announce, swipeDirection, isSidewaysDrag, keyDirection } from './nextThrough.js';
 
 // Parts of an item that scroll or are dragged sideways themselves, or that belong to the sheet's own
@@ -127,7 +128,7 @@ export default function useSiblingNav({ ids, currentId, onGo, noun = 'item', nam
         el.animate([{ transform: `translateX(${back}px)` }, { transform: 'translateX(0)' }], { duration: ms('--ms-fast'), easing: token('--ease-out') || 'ease-out' });
       }
     }
-    if (d) go(d, 'swipe');
+    if (d && go(d, 'swipe')) haptic('select'); // the same tick the shopping line's own swipe gave (preview 12/15)
   };
 
   return {

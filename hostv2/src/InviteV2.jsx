@@ -11,6 +11,7 @@
 // it"). No fake AI, no invented data: everything shown comes off the event.
 import { useMemo, useState, useEffect, useRef } from 'react';
 import { BRAND } from '@app/lib/brand';
+import { haptic } from '@app/lib/feedback';
 import { recruitHref } from '@app/lib/acquisition';
 import PhotoStrip from './PhotoStrip.jsx';
 import PolicyLinks from './PolicyLinks.jsx';
@@ -465,7 +466,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
         if (d <= 0.8) {
           setNearState('near');
           try { navigator.geolocation.clearWatch(watchRef.current); } catch { /* done */ }
-          try { if (navigator.vibrate) navigator.vibrate([12, 70, 12]); } catch { /* no haptics */ }
+          haptic('success');
         }
       }, () => setNearState('denied'), { enableHighAccuracy: true, maximumAge: 30000 });
     } catch { setNearState('denied'); }
@@ -802,7 +803,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
     // host can act on, and collapsing them would overstate the conversion.
     // Behavioural only — the guest's name, meal and notes never ride along.
     try { trackInvite(INVITE_EVENTS.INVITE_RSVP_SUBMITTED, { rsvp: payload.rsvp, delivered, event_type: event && event.type }); } catch (_e) { /* a counter never blocks a reply */ }
-    try { if (navigator.vibrate) navigator.vibrate([12, 70, 12]); } catch { /* no haptics */ }
+    haptic('success');
   };
 
   // Delete her reply: the server wipes every answer (and the host's app takes

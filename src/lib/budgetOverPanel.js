@@ -18,6 +18,7 @@
 // figure is an estimate, "($N est.)" when part of it is.
 import { expectedHeadroom } from './budgetCopy';
 import { formatCurrency, roundCurrency } from './currency';
+import { sliceExtents } from './sliceFloor';
 
 const fmt = (n) => formatCurrency(Math.abs(Number(n) || 0));
 const num = (n) => Number(n) || 0;
@@ -101,7 +102,7 @@ export function budgetOverPanel({ planned, spend } = {}) {
     // The tick is the budget, said as hers (budget audit class G, 12/5/2026):
     // "budget line" also named a row she entered on Your money.
     tick: 'your budget',
-    bar: { boughtPct: pct(spent), stillPct: pct(Math.max(0, expected - spent)), budgetPct: pct(budget) },
+    bar: { ...(([bought, still]) => ({ boughtPct: bought, stillPct: still }))(sliceExtents([spent, Math.max(0, expected - spent)], scale, 100)), budgetPct: pct(budget) },   // the small slice rule (lib/sliceFloor): a part under 2% of the bar is drawn at 2%, taken from the other
     parts,
     trimMain: parts.some((p) => p.onList),
   };

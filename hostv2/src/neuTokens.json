@@ -1,7 +1,7 @@
 {
   "$comment": "THE DEPTH LOOK'S TOKENS, ONE SOURCE (owner, 12/9/2026 9:09 AM: 'make sure we're tokenizing as we build'). The app (theme.js sets --neu-c-* from this file under ?neu=1) and the design canvas (gen/ reads this file and writes :root vars into every board) use the same values. Change a value here and both move. Dark and light from the approved canvas (gen/build.py .rz/.in/.pulse; gen/light.py).",
   "rim": {
-    "$comment": "THE 1PX RIMS (owner 12/11 04:57, light surfaces to the canvas). Each entry is [offset px, colour token]: an inset hairline drawn at that offset. Light canvas Light-YP1: raised plates have a shade line bottom-right and a white line top-left; carved wells have the shade line top-left. Dark keeps its one lit edge. THE FAN (owner 12/15 13:00, 'raised tiles have a sharp corner highlight everywhere'): a rim is drawn as one inset shadow per unit vector in fan, scaled by the offset, instead of one diagonal (d, d) offset; a diagonal offset is d thick on a straight edge but d*1.41 thick at the 45 degree point of a rounded corner. The fan keeps the hairline within 3.5% of d at every angle.",
+    "$comment": "THE 1PX RIMS (owner 12/11 04:57, light surfaces to the canvas). Each entry is [offset px, colour token]: an inset hairline drawn at that offset. Light canvas Light-YP1: raised plates have a shade line bottom-right and a white line top-left; carved wells have the shade line top-left. Dark keeps its lit top-left edge and gains a `bottom` lip (owner 12/15 18:53, 'bottom lip of tiles is faded out'): a straight 1px inset line at the bottom edge in `edgeHi`, so the lower edge reads as a line as it does in light (measured: dark bottom step -13 to -16 and a 3 to 15 device px gradient; light -57 to -108, 0.8 px). It is drawn only by the lit-edge variables of plain raised tiles (rim-edge, rim-lo-line), never by the lit key's rim-raise, so the 12/14 lip rows do not move. THE FAN (owner 12/15 13:00, 'raised tiles have a sharp corner highlight everywhere'): a rim is drawn as one inset shadow per unit vector in fan, scaled by the offset, instead of one diagonal (d, d) offset; a diagonal offset is d thick on a straight edge but d*1.41 thick at the 45 degree point of a rounded corner. The fan keeps the hairline within 3.5% of d at every angle.",
     "fan": [
       [
         1,
@@ -22,6 +22,12 @@
     ],
     "dark": {
       "raise": [
+        [
+          1,
+          "edgeHi"
+        ]
+      ],
+      "bottom": [
         [
           1,
           "edgeHi"

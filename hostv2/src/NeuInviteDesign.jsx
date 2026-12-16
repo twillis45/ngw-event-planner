@@ -20,6 +20,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { inviteLooks, lookIndexFor, lookColors, lookArrangements, lookFoils, lookFinishes, sameLook } from '@app/lib/inviteLooks';
 import { parseInviteStyle } from '@app/lib/inviteTone';
+import { haptic } from '@app/lib/feedback';
 import { suggestedInviteLine, INVITE_MESSAGE_MAX } from '@app/lib/inviteDeck';
 import { hostNameFor } from '@app/lib/hostNameFor';
 import { contactForStore, contactProblem, formatPhoneUS } from '@app/lib/contactFormat';
@@ -295,7 +296,7 @@ export default function NeuInviteDesign({ ev, save, status, backRow, onBack, bac
     const s = g.current; if (!s || s.dead) return;
     const p = holdProgress(t - s.t0, SEND_HOLD_MS);
     setHold(p);
-    if (p >= 1) { s.dead = true; s.held = true; setHold(0); try { if (navigator.vibrate) navigator.vibrate(12); } catch { /* no haptics here */ } turn('back'); return; }
+    if (p >= 1) { s.dead = true; s.held = true; setHold(0); haptic('success'); turn('back'); return; }
     raf.current = requestAnimationFrame(tickHold);
   };
   const hitAt = (x, y) => {
