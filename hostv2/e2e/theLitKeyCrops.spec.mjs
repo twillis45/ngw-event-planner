@@ -20,7 +20,7 @@ for (const [name, w, h, sel] of [['hero-390', 390, 844, null], ['food-390', 390,
     const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click().catch(() => {});
     await page.waitForTimeout(500);
     if (sel) {
-      await page.locator('[data-shell-place="plan"]').first().click(); await page.waitForTimeout(500);
+      await page.locator('[data-shell-place="plan"]:visible, [data-shell-tab="plan"]:visible').first().click(); await page.waitForTimeout(500);
       await page.locator('.board[data-shell-view="plan"] ' + sel).first().click(); await page.waitForTimeout(900);
       if (w === 390) { const dp = page.locator('[data-dp-key]:visible').first(); if (await dp.count()) { await dp.click(); await page.waitForTimeout(900); } }
     }
