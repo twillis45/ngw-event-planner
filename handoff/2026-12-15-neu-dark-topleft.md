@@ -1,0 +1,4 @@
+## 2026-12-15 neu-dark-topleft: upper-left measured (no change), bottom lip line added
+
+Read docs/audits/2026-12-15_DARK_TOPLEFT.md. Upper left: dark lit hairline is stronger than light's (no code change); the only smaller thing is the soft sh-light glow. Bottom lip: weak in dark since before the fan (identical pre-fan); rim.dark.bottom adds a 1px edgeHi line (rim-edge, rim-lo-line, --neu-c-rim-bottom on the hero plate; never rim-raise). Owner to see it before it ships. Specs: e2e/darkBottomLipIsClear.spec.mjs (guard), e2e/topLeftEdge.spec.mjs and topLeftBoard.spec.mjs (measurement).
+Resume: cd hostv2 && AUTH_BYPASS=false ./scripts/pwslot.sh npm run e2e:build; PWSLOTS=3 PWWORKERS=2 ./scripts/pwslot.sh npx playwright test e2e/darkBottomLipIsClear.spec.mjs e2e/aRaisedTileHasASmoothCorner.spec.mjs e2e/lightLipIsClear.spec.mjs --project=desktop
