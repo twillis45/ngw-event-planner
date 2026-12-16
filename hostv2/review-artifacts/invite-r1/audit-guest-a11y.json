@@ -1,0 +1,25 @@
+{
+ "lang": "en",
+ "h1": 1,
+ "imgNoAlt": 0,
+ "landmarks": 0,
+ "radiogroups": [
+  "Attendance"
+ ],
+ "tabOrder": [
+  "Add to calendar",
+  "12 Elm St, Springfield, VA. Opens in Map",
+  "Text",
+  "Yes, I’m in",
+  "Can’t make it",
+  "Maybe",
+  "Forward this invite",
+  "Name to sign your question",
+  "Your question for your host",
+  "Email for answers — optional",
+  "INPUT",
+  "Send to your host",
+  "Planning something of your own? Make it ",
+  "Privacy"
+ ]
+}
