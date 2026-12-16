@@ -1,0 +1,25 @@
+{
+ "invitePage": {
+  "text": "Your plan Your invite What guests open. Tap it to change how it looks. See the full invite Message As written Rules Plus-ones yes · Kids yes · Replies by Dec 25 Design Today’s cream Dev Shah and Luis Shah were added after your invite went out. They get the same message by email or text. Copy the invite With your reply link in it Copy What went out Dec 10 · email to 27 Invite 2 new guests",
+  "controls": [
+   "Back to Your plan|44",
+   "Change how it looks|238",
+   "See the full invite|44",
+   "Message As written|63",
+   "Rules Plus-ones yes · Kids yes · Replies by Dec 25|82",
+   "Design Today’s cream|63",
+   "Copy|44",
+   "What went out Dec 10 · email to 27|63",
+   "Invite 2 new guests|52"
+  ],
+  "mentionsDateChange": false
+ },
+ "sendSheet": {
+  "text": "Invite 2 new guests Done Sending uses your account, so replies come back to this plan. Sign in I already sent it another way",
+  "controls": [
+   "Done|44",
+   "Sign in|52",
+   "I already sent it another way|44"
+  ]
+ }
+}

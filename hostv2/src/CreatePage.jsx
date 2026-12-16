@@ -13,7 +13,7 @@
 //   - a blocked date says why right ABOVE the button.
 // State lives in the shell (the reveal, the draft, assemble read it); this file
 // only draws it. Every rule carried over keeps the dated reason it was made.
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import CityField from './CityField.jsx';
 import { TierRow } from './parity/askKit';
 import { estimateTotalRange } from '@app/lib/budgetEstimator';
@@ -26,6 +26,7 @@ import { likelyAttendancePhrase } from '@app/lib/attendanceModel';
 import { landingStage } from '@app/lib/landingStage';
 import { heardRows } from './createRows.js';
 import { Glyph } from './glyphs';
+import { speechCtor, MIC_DEBUG, micCheckLine } from '@app/lib/voiceInput';
 
 // A row's editor opens in place, and on a short phone that is behind the pinned
 // "Put my plan together" bar (owner review 12/10/2026: 360x640, editor at 451 to
@@ -43,7 +44,7 @@ function revealAboveBar(el) {
 
 export default function CreatePage({ c }) {
   const {
-    smartText, setSmartText, listening, startVoice, stopVoice, intakeOpen, setIntakeOpen, intakePick, setIntakePick,
+    smartText, setSmartText, listening, startVoice, stopVoice, voiceNote, micLast, intakeOpen, setIntakeOpen, intakePick, setIntakePick,
     arrival, eventIsTheHostsOwn, event, setStage, assemble, dstatC, expectC, customs, parsed,
     effType, effGuests, effDate, effEndDate, effName, effCityText, effBudget, effIsDestination, effOvernight, effTravelMode, saidOvernight,
     fGuests, fDate, fEndDate, fCity, fBudget, fIsDestination, fOvernight, fTravelMode,
@@ -51,6 +52,8 @@ export default function CreatePage({ c }) {
     createEdit, setCreateEdit, setTypeOpen, typeQuery, setTypeQuery, typeMatches, browseAllTypes, setBrowseAllTypes, pickType,
     QUICK_TYPES, TYPE_GROUPS,
   } = c;
+  const [micLine, setMicLine] = useState('');
+  useEffect(() => { if (MIC_DEBUG) micCheckLine(micLast).then(setMicLine); }, [micLast, listening]);
   const empty = smartText.trim() === '';
   const blocked = !!effDate && dstatC.blocking;
 
@@ -340,7 +343,7 @@ export default function CreatePage({ c }) {
         {/* VOICE IS A QUIET DOOR, NOT THE FIELD'S SUBMIT (2026-10-06). It retires
             once there is text — but never while listening, or a live microphone
             would lose its only off switch (2026-10-07). */}
-        {(empty || listening) && (
+        {(empty || listening) && speechCtor() && (
           <button className="voice-door" onClick={() => listening ? stopVoice() : startVoice()} aria-pressed={listening}>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
@@ -352,6 +355,8 @@ export default function CreatePage({ c }) {
             {listening ? 'Listening… tap to stop' : 'Or speak it instead'}
           </button>
         )}
+        {voiceNote && <p id="voice-status" className="grounding" role="status" aria-live="polite">{voiceNote}</p>}
+        {MIC_DEBUG && <p id="mic-check" className="grounding" style={{ wordBreak: 'break-word' }}>{micLine}</p>}
         {empty && !intakeOpen && (
           <>
             <button className="intake-door" onClick={() => setIntakeOpen(true)}>Answer a few quick questions instead ›</button>

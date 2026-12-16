@@ -1,0 +1,30 @@
+{
+ "kind": "group",
+ "vpn": "1440",
+ "theme": "light",
+ "guests": 8,
+ "invitePage": {
+  "layer": "invite",
+  "namesInView": 0,
+  "small": [],
+  "unnamed": 0,
+  "text": "Your plan Your invite Before it can go out The day Set The time guests arrive Missing Set the time Where it is Set 1 thing above before it can go out. What guests open. Tap it to change how it looks. See the full invite Message As written Rules Plus-ones yes · Kids yes · Replies by Dec 25 Design Today’s cream Copy the invite With your reply link in it Copy Send the invite",
+  "controls": [
+   "Back to Your plan|44",
+   "Set the time|44",
+   "Change how it looks|238",
+   "See the full invite|44",
+   "Message As written|63",
+   "Rules Plus-ones yes · Kids yes · Replies by Dec 25|63",
+   "Design Today’s cream|63",
+   "Copy|44",
+   "Send the invite|44"
+  ],
+  "addGuest": 0,
+  "guestsLink": []
+ },
+ "sendSheet": {
+  "disabled": true,
+  "reason": "Before it can go out The day Set The time guests arrive Missing Set the time Where it is Set 1 thing above before it can go out."
+ }
+}
