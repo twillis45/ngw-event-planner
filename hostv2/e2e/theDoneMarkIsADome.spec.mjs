@@ -7,7 +7,7 @@
 //      and its fill is the done token (the one --neu-status-done green the tile's dot and the legend use);
 //   2. the tick is there: a path drawn, about dot.check.stroke px wide (never thinner than 1.8), 2px-class round caps from the glyph;
 //   3. the ink clears 3:1 (WCAG 1.4.11) against the WORST pixel of the dome under the tick (the highlight included), dome drawn without its tick;
-//   4. the dome is lit top-left over bottom-right by at least dot.minDelta, and its body is still the done green (hue within 14 degrees);
+//   4. NO REFLECTION (owner 12/16 03:16): the brightest pixel inside the bead is the fill itself (the check bead's specular is dot.check.hlSpec = 0), and the body is still the done green (hue within 14 degrees);
 //   5. size is dot.check.size and fits the slot (the part list's well is 24px and stays a well: its own tone and carve, not a done fill);
 //   6. the row's words are not printed green (DONE = the dot only);  7. no inline color.
 import fs from 'node:fs';
@@ -16,7 +16,6 @@ import { VPS, open, toPlan } from './dotDomeFixture.mjs';
 import { DONE_SEL, collectMarks } from './doneMarkFixture.mjs';
 import { visitDoors } from './dotSurfaces.mjs';
 
-test.use({ deviceScaleFactor: 4 });
 const TOK = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8')).dot;
 const STRIP = (s) => s.replace(/color\([^)]*\)|rgba?\([^)]*\)|oklab\([^)]*\)|oklch\([^)]*\)|hsla?\([^)]*\)|#[0-9a-fA-F]{3,8}\b/g, 'C').replace(/\s+/g, ' ').trim();
 const rgbaFn = (c) => { const cv = document.createElement('canvas'); cv.width = cv.height = 1; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2]]; };
@@ -36,14 +35,16 @@ const pixFn = async ([b64, w, h, pts]) => {
   const under = pts.map(([px, py]) => { const a = acc(); for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const x = Math.round(px * S) + dx, y = Math.round(py * S) + dy; if (x >= 0 && y >= 0 && x < img.width && y < img.height) add(a, (y * img.width + x) * 4); } return mean(a); });
   const m = mean(all); const [r, g, b] = m.map((v) => v / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b), dd = mx - mn;
   const hue = dd === 0 ? 0 : ((mx === r ? ((g - b) / dd) % 6 : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4) * 60 + 360) % 360;
-  return { delta: lum(mean(tl)) - lum(mean(br)), hue, under, mean: m };
+  let peak = 0; for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) { const dx = x + 0.5 - cxp, dy = y + 0.5 - cyp; if (Math.hypot(dx, dy) > 0.6 * R) continue; const i = (y * img.width + x) * 4; peak = Math.max(peak, lum([d[i], d[i + 1], d[i + 2]])); }
+  return { delta: lum(mean(tl)) - lum(mean(br)), peak, hue, under, mean: m };
 };
 const lumOf = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
 const ratio = (a, b) => { const x = lumOf(a), y = lumOf(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 const hueOf = ([r, g, b]) => { [r, g, b] = [r / 255, g / 255, b / 255]; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), dd = mx - mn; return dd === 0 ? 0 : ((mx === r ? ((g - b) / dd) % 6 : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4) * 60 + 360) % 360; };
 
-for (const theme of ['light', 'dark']) for (const vp of VPS) {
-  test(`${theme} ${vp.name}: every done check is the done dome`, async ({ page }) => {
+for (const dpr of [1, 4]) for (const theme of ['light', 'dark']) for (const vp of VPS) {
+  test.describe(`${dpr}x`, () => { test.use({ deviceScaleFactor: dpr });
+  test(`${theme} ${vp.name} ${dpr}x: every done check is the done dome`, async ({ page }) => {
     test.setTimeout(540000);
     await open(page, vp, theme); await toPlan(page, vp);
     const lab = page.context().pages().find((p) => p.url() === 'about:blank') || await page.context().newPage();
@@ -70,7 +71,7 @@ for (const theme of ['light', 'dark']) for (const vp of VPS) {
       }
     });
     const tag = (m) => `${m.scene}/${m.kind}`;
-    for (const m of all) console.log('MARK', theme, vp.name, tag(m), 'size', m.box.w.toFixed(1), 'stroke', m.strokePx.toFixed(2), 'bg', /radial-gradient/.test(m.bgImage) ? 'dome' : 'FLAT', 'fill', m.fill, m.px ? `delta ${m.px.delta.toFixed(3)} worst-ink:dome ${Math.min(...m.px.under.map((u) => ratio(m.inkRgb, u))).toFixed(2)}` : '');
+    for (const m of all) console.log('MARK', theme, vp.name, tag(m), 'size', m.box.w.toFixed(1), 'stroke', m.strokePx.toFixed(2), 'bg', /radial-gradient/.test(m.bgImage) ? 'dome' : 'FLAT', 'fill', m.fill, m.px ? `peak-fill ${(m.px.peak - lumOf(m.tok)).toFixed(3)} worst-ink:dome ${Math.min(...m.px.under.map((u) => ratio(m.inkRgb, u))).toFixed(2)}` : '');
     expect(seenPartList, 'the part list (.neu-vp-mark.is-done) is on a scene: nothing below is vacuous').toBe(true);
     expect(all.length, 'done checks were found').toBeGreaterThan(0);
     expect.soft(all.filter((m) => !/radial-gradient/.test(m.bgImage)).map(tag), 'done checks with no radial-gradient (flat discs)').toEqual([]);
@@ -80,7 +81,8 @@ for (const theme of ['light', 'dark']) for (const vp of VPS) {
     expect.soft(all.filter((m) => Math.abs(m.box.w - TOK.check.size) > 0.5 || m.box.w > m.parentBox.w + 0.5 && /well|mark/.test(m.kind)).map((m) => tag(m) + ' ' + m.box.w), `done checks not ${TOK.check.size}px or bigger than their slot`).toEqual([]);
     for (const m of all.filter((x) => x.px)) {
       expect.soft(Math.min(...m.px.under.map((u) => ratio(m.inkRgb, u))), `${tag(m)} tick vs the worst dome pixel under it (3:1)`).toBeGreaterThanOrEqual(3);
-      expect.soft(m.px.delta, `${tag(m)} lit top-left over bottom-right`).toBeGreaterThanOrEqual(TOK.minDelta);
+      // no reflection (owner 12/16 03:16): the brightest pixel inside the bead, away from the rim (r <= 0.6), is the fill itself. A specular blob lifts it by 0.2 or more of luminance; flat-lit reads 0.00 to 0.01 (derived: 1x antialiasing).
+      expect.soft(m.px.peak - lumOf(m.tok), `${tag(m)} no highlight blob inside the bead`).toBeLessThanOrEqual(0.03);
       expect.soft(Math.abs(((m.px.hue - hueOf(m.tok)) + 540) % 360 - 180), `${tag(m)} stays the done token's hue`).toBeLessThan(14);
     }
     for (const m of all.filter((x) => /neu-vp-mark|neu-af-donemark/.test(x.kind))) {
@@ -89,5 +91,6 @@ for (const theme of ['light', 'dark']) for (const vp of VPS) {
     }
     for (const m of all.filter((x) => x.label)) { const [r, g, b] = m.label.match(/\d+(\.\d+)?/g).map(Number); expect.soft(g - Math.max(r, b), `${tag(m)} row words are not green`).toBeLessThan(20); }
     expect.soft(all.filter((m) => /#[0-9a-f]{3,8}|rgb|hsl|background|box-shadow|color/i.test(m.style)).map(tag), 'done checks carrying an inline color').toEqual([]);
+  });
   });
 }
