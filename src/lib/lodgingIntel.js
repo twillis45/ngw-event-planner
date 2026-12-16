@@ -480,10 +480,12 @@ export function kitchenConsequence(event) {
 
   const sig = kitchenSignal(ev);
   const k = sig.value;
+  // A recorded stay (src/lib/stayTypes.js) is the one answer: the cockpit never re-asks it, whatever its kitchen says.
+  const stayRecorded = !!stayType(ev.stayType);
   // An INFERRED answer keeps the answers on offer — it is a good guess about a
   // decision that sets the entire food plan, and the host must be able to
   // overrule it in place. An answer the host TOLD us needs no such escape.
-  const correctable = sig.from === 'inferred' ? KITCHEN_ANSWERS : [];
+  const correctable = sig.from === 'inferred' && !stayRecorded ? KITCHEN_ANSWERS : [];
   if (k === true) {
     return {
       state: 'kitchen', answered: true, from: sig.from, basis: sig.basis,
@@ -499,6 +501,9 @@ export function kitchenConsequence(event) {
       detail: 'So the food plan is reservations. A shopping list is not the plan for a hotel stay.',
       answers: correctable,
     };
+  }
+  if (stayRecorded) {
+    return { state: 'stay', answered: true, from: 'told', basis: `You said: “${stayType(ev.stayType).label}”.`, headline: 'The kitchen depends on the stay.', detail: 'This stay does not say whether there is a kitchen, so the food plan stays open on it.', answers: [] };
   }
   // NOT TOLD. Never assume a hotel — say it is open, and offer the answer.
   return {

@@ -9,6 +9,8 @@
 // DECISION_INJECTORS; it raises the style question, then only the follow-ups that style needs (STYLE_FIELDS, in order), then the
 // ones every caterer needs (COMMON_FIELDS). `seating` is what serviceStyle.js (buffet or seated) reads, so it is no second list.
 // No prices, names or vendors live here.
+// The most follow-up asks open at once after a style is picked.
+export const MAX_OPEN = 3;
 export const SERVE_STYLE_ID = 'serve_style';
 export const SERVE_FIELD_PREFIX = 'serve_';
 // The playbook decisions that already ask the style; when one exists, the question here is not raised.
@@ -99,6 +101,16 @@ export function serviceStyleDecisionsFor(event, pb, carried) {
   const style = serviceStyleOf(event, pb);
   if (!style) return out;
   const ids = [...style.fields, ...(style.noCaterer ? [] : COMMON_FIELDS)];
-  for (const f of [...new Set(ids)]) if (STYLE_FIELDS[f]) out.push(decisionFor(SERVE_FIELD_PREFIX + f, STYLE_FIELDS[f]));
+  // PROGRESSIVE (owner doctrine, about three to-dos): never more than MAX_OPEN follow-ups unanswered at once. Answered ones stay
+  // listed; the next unanswered ones appear as room opens, the style's own first, then the common ones.
+  const p = picks(event);
+  let open = 0;
+  for (const f of [...new Set(ids)]) {
+    if (!STYLE_FIELDS[f]) continue;
+    const answered = p[SERVE_FIELD_PREFIX + f] != null;
+    if (!answered && open >= MAX_OPEN) break;
+    out.push(decisionFor(SERVE_FIELD_PREFIX + f, STYLE_FIELDS[f]));
+    if (!answered) open += 1;
+  }
   return out;
 }

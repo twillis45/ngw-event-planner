@@ -100,7 +100,14 @@ describe('service styles: the one table, every playbook', () => {
       expect(ids(ds0).includes(SERVE_STYLE_ID), 'the one style question').toBe(!ownStyle);
       for (const s of SERVICE_STYLES) {
         const ev = { ...base, foodChoices: { ...base.foodChoices, [SERVE_STYLE_ID]: s.label } };
-        const ds = injectedDecisionsFor(ev, pb).filter((d) => d.id.startsWith('serve_') && d.id !== SERVE_STYLE_ID);
+        // Follow-ups open a few at a time (MAX_OPEN); answer each batch to reach the whole list the style needs.
+        let cur = ev;
+        for (let i = 0; i < 6; i += 1) {
+          const o = injectedDecisionsFor(cur, pb).filter((d) => d.id.startsWith('serve_') && d.id !== SERVE_STYLE_ID && cur.foodChoices[d.id] == null);
+          if (!o.length) break;
+          cur = { ...cur, foodChoices: { ...cur.foodChoices, ...Object.fromEntries(o.map((d) => [d.id, d.options[0]])) } };
+        }
+        const ds = injectedDecisionsFor(cur, pb).filter((d) => d.id.startsWith('serve_') && d.id !== SERVE_STYLE_ID);
         expect(serviceStyleOf(ev, pb) && serviceStyleOf(ev, pb).id, s.id).toBe(ownStyle ? serviceStyleOf(ev, pb).id : s.id);
         if (ownStyle) continue;
         const want = [...new Set([...s.fields, ...(s.noCaterer ? [] : COMMON_FIELDS)])].map((f) => 'serve_' + f);
