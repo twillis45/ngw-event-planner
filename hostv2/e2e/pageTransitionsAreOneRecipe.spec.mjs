@@ -129,3 +129,25 @@ for (const reduced of [true, false]) for (const theme of ['dark', 'light']) {
     }
   });
 }
+
+// The working dot (.store-busy-dot, .busy-dot) follows the same ruling (owner 12/16/2026 03:59): still under reduced motion, pulsing otherwise.
+// The dot is injected under the shell so the shipped selectors are what is measured (the real one needs a live price lookup or a busy toast).
+for (const reduced of [true, false]) {
+  plain(`the working dot ${reduced ? 'is still (animation none)' : 'still pulses'} with motion ${reduced ? 'reduced' : 'allowed'}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.route('https://e2e-mock.invalid/**', (r) => r.fulfill({ status: 200, json: { ok: true } }));
+    await page.addInitScript((ev) => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
+      localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([ev])); localStorage.setItem('ngw-hostv2-last-event', ev.id);
+      localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); }, TRIP);
+    await page.goto('./?neu=1&noanalytics=1&theme=dark'); await settled(page);
+    const r = await page.evaluate(() => { const host = document.querySelector('[data-neu] .app, [data-neu] .board') || document.querySelector('[data-neu]'); const out = {};
+      for (const cls of ['store-busy-dot', 'busy-dot']) { const w = document.createElement('div'); w.className = 'store-busy'; const d = document.createElement('span'); d.className = cls; w.appendChild(d); host.appendChild(w);
+        const c = getComputedStyle(d); out[cls] = { name: c.animationName, count: c.animationIterationCount }; w.remove(); }
+      return out; });
+    for (const [cls, a] of Object.entries(r)) {
+      if (reduced) { expect(a.name, cls).toBe('none'); expect(a.count, cls + ' not infinite').not.toBe('infinite'); }
+      else { expect(a.name, cls).not.toBe('none'); expect(a.count, cls).toBe('infinite'); }
+    }
+  });
+}

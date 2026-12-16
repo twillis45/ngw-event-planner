@@ -638,13 +638,12 @@
 [data-neu] .neu-rail-late{ display:inline-flex; align-items:center; gap:8px; color:var(--neu-c-ink); font-weight:650; }
 [data-neu] .neu-rail-late::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 60%, transparent); }
 /* ── WORKING (owner screenshot 12/9 13:13: "doesn't pulse on Samsung", the "Checking 45 prices…" line). A working line
-   is a carved well, not a tinted box; its dot is the one light and breathes. Under reduced motion it fades in place,
-   opacity only (no ping, no grow), so the line still says it's working. */
+   is a carved well, not a tinted box; its dot is the one light and breathes. Under reduced motion the dot is still (owner
+   ruling 12/16 03:59, canvas animation:none); the line's words ("Looking…") and its role=status are what say it is working. */
 [data-neu] .store-busy{ border:0; background:var(--neu-c-page); border-radius:18px; box-shadow:var(--neu-carve); animation:none; }
 [data-neu] .store-busy-dot, [data-neu] .busy-dot{ background:var(--neu-status-done); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-done) 60%, transparent); animation:neu-work 1.6s ease-in-out infinite; }
 @keyframes neu-work{ 0%,100%{ opacity:.35; transform:scale(.8); } 50%{ opacity:1; transform:none; } }
-@keyframes neu-work-fade{ 0%,100%{ opacity:.35; } 50%{ opacity:1; } }
-@media (prefers-reduced-motion:reduce){ [data-neu] .store-busy-dot, [data-neu] .busy-dot{ animation:neu-work-fade 2s ease-in-out infinite !important; transform:none; } }
+@media (prefers-reduced-motion:reduce){ [data-neu] .store-busy-dot, [data-neu] .busy-dot{ animation:none !important; transform:none; } }   /* STATIC under reduced motion (owner ruling 12/16 03:59): a lit dot beside the line's own words */
 /* The rename key sits beside the search key, top edges level (owner screenshot 12/9 13:37: the pencil sat lower than the
    search key; .tt-nameit's own margin-top is !important). The search key's slot takes no height, so the header's top
    is the search key's top: the pencil is placed there, one key-width and a gap to its left. */

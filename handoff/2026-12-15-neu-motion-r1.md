@@ -23,7 +23,10 @@ Final run status: see the last section of this file.
 Owner: "the pulse 2.4 is fine". `litBreath: 2400` stays, pinned by `litKeyPulses.spec.mjs`; not changed to 2.8. The canvas (`Rules.dc.html`) says 2.8 s ease-in-out, so the board is what needs updating, not the code. 
 
 ### OWNER RULING (12/16/2026 03:57): reduced motion follows the canvas
-Under `prefers-reduced-motion: reduce` the lit key (glow and LED) is `animation:none`, same colors; 2.4 s kept for normal motion. Built in `hostv2/src/neu.css` (the one lit-key reduced block), spec appended to the gate spec (4 tests). Red browser run and red-proof NOT run (no slot; green is in the queued run). Still infinite under reduced motion, listed and not fixed: the working dot (`.store-busy-dot`, `.busy-dot`, `neu-work-fade` 2 s). Details in the audit doc.
+Under `prefers-reduced-motion: reduce` the lit key (glow and LED) is `animation:none`, same colors; 2.4 s kept for normal motion. Built in `hostv2/src/neu.css` (the one lit-key reduced block), spec appended to the gate spec (4 tests). Red browser run and red-proof NOT run (no slot; green is in the queued run). 
+
+### OWNER RULING (12/16/2026 03:59): the working dot is still too
+`.store-busy-dot` and `.busy-dot` are `animation:none !important` under reduced motion, same neu.css block, 2 tests in the gate spec (red/red-proof not run, no slot; green in the queued run). The words and `role=status` say "working"; no copy added. Blanket check of all 20 infinite animations (all CSS, none in JS/JSX) is in the audit doc: all covered by the `styles.css:2123` reduced-motion blanket; one finite animation (`.rv-tile-compose`, `!important`, later in the file) beats it and plays once. Listed, not fixed.
 
 ### Owner calls (b)
 - The canvas has no page-transition or haptic rule; nine draft rules are in the audit doc.
