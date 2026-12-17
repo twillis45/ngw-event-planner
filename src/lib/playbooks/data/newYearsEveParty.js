@@ -183,7 +183,7 @@ const newYearsEveParty = {
     { id: 't_bedding', target: 'none', facts: [], milestoneId: 'ny_prep', phase: 'setup', label: 'Stage the overnight setup: bedding stacked, couches assigned, and a plan for morning coffee that survives the night before', when: 'T-1d', whenChoice: { id: 'staying_late', in: ['The overnight option — couches and floors offered up front'] } },
     { id: 't_wave_prep', whenChoice: AT_HOME, target: 'none', facts: [], milestoneId: 'ny_prep', phase: 'food', label: 'Prep both waves: the evening spread ready to serve, and the midnight wave — sliders, a breakfast bite, something salty — staged to fire in fifteen minutes', when: 'T-1d' },
     { id: 't_midnight_station', whenChoice: AT_HOME, target: 'none', facts: [], milestoneId: 'ny_prep', phase: 'setup', label: 'Stage the midnight station: flutes counted to the headcount, bottles chilling, poppers and noisemakers in a bowl, the toast spot chosen', when: 'T-1d' },
-    { id: 't_pour_crew', whenChoice: AT_HOME, target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Recruit two pourers for 11:40 — every glass full and in a hand before the count starts is a two-person job at twenty guests', when: 'T0 +2h' },
+    { id: 't_pour_crew', whenChoice: AT_HOME, target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Recruit two pourers for 11:40 — every glass full and in a hand before the count starts is a two-person job for a room this size', when: 'T0 +2h' },
     { id: 't_gather', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Call the gather at 11:45: music down a notch, everyone to the countdown room, glasses distributed — the moment fails only if the room is scattered', when: 'T0 +2:45' },
     { id: 't_rides_check', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Run the rides check after the toast settles: drivers confirmed sober, rideshares ordered ahead of the surge, couch guests claimed', when: 'T0 +3:20' },
     { id: 't_morning_coffee', target: 'none', facts: [], milestoneId: 'ny_morning', phase: 'food', label: 'Put out coffee and something plain — eggs, bagels, fruit, the leftover midnight sliders reheated — for whoever slept over; nobody wants a project on January 1', when: 'T0 +1d', whenChoice: { id: 'staying_late', in: ['The overnight option — couches and floors offered up front'] } },
@@ -216,14 +216,14 @@ const newYearsEveParty = {
   ],
 
   rentalsGap: [
-    { item: 'Flute count to the full headcount', qtyPerGuest: 1.2, note: 'Borrow or buy — the toast cannot queue at a sink. Spares cover the set-down-and-lost glasses.' },
+    { item: 'Flutes counted to the headcount, plus spares', qtyPerGuest: 1.2, note: 'Borrow or buy — the toast cannot queue at a sink. Spares cover the set-down-and-lost glasses.' },
     { item: 'A screen everyone can see from the countdown room', qtyFlat: 1, note: 'The countdown source needs a screen the whole gathered room can see — test the sightlines when you stage the station.' },
     { item: 'Overnight bedding (if couches are offered)', qtyFlat: 2, note: 'Blankets and pillows stacked where guests can find them at 1 AM without waking the host.' },
   ],
 
   vendors: [
     { category: 'Rideshare / car service staging', required: false, altToDIY: 'Guests order their own with the surge warning given at the toast — the host\'s job is the heads-up and the warm place to wait, not the bill', when: 'T-4d', costRange: [50, 200], costUnit: 'flat' },
-    { whenChoice: AT_HOME, category: 'Late-night food drop (the midnight wave, outsourced)', required: false, altToDIY: 'A tray of sliders staged in your own oven at 11:45 — cheaper and it fires on your clock, not a driver\'s', when: 'T-7d', costRange: [60, 200], costUnit: 'flat' },
+    { whenChoice: AT_HOME, category: 'Late-night food drop (the midnight wave, outsourced)', required: false, altToDIY: 'A tray of sliders staged in your own oven at 11:45 — cheaper and it fires on your clock, not on a driver\'s schedule', when: 'T-7d', costRange: [60, 200], costUnit: 'flat' },
     { whenChoice: AT_HOME, category: 'Morning-after cleaning', required: false, altToDIY: 'The staged cleanup kit and a slow morning — the paid clean is a gift to your own January 1st', when: 'T-7d', costRange: [120, 250], costUnit: 'flat' },
   ],
 
