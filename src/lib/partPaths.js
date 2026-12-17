@@ -385,10 +385,14 @@ export const CALLS_PART = {
     : null),
 };
 
-/** `board` is playbookDecisionBoard(ev, …), the shell's memo; `lead` = { pick } for the call shown first. */
+/** A row of the decision board that is a CALL. The board also carries the plan's foundation facts (date, venue, headcount: ids starting `f-`),
+ *  which are not calls and which the Calls page does not show; the page and its counts both read this. */
+export const isCall = (r) => !!r && !/^f-/.test(String(r.id || ''));
+
+/** `board` is playbookDecisionBoard(ev, …), the shell's memo; `lead` = { pick } for the call shown first. Only calls are counted (isCall). */
 export function callsPathState(board, lead) {
   const b = board || {};
-  const n = (k) => (Array.isArray(b[k]) ? b[k].length : 0);
+  const n = (k) => (Array.isArray(b[k]) ? b[k].filter(isCall).length : 0);
   const open = n('open'), deferred = n('deferred'), locked = n('locked');
   return { qs: [], open, deferred, locked, total: open + deferred + locked, pick: (lead && lead.pick) || null };
 }

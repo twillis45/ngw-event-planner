@@ -1,0 +1,62 @@
+// CALLS TO MAKE, OPTION C (owner 12/17/2026, "Build option C"): the call in front of you is a card whose lit key settles it, and every open call
+// is a row with its WHOLE name and ONE status line. The browser half (measured numbers, dark and light, 390 / 820 / 1440) is
+// e2e/callsOptionC.spec.mjs. This half pins what a reader of the source can check: the one status reader, the tokens, and that the old
+// ellipsizing key strip is gone. Red-proof: run it against 7309fd0f6 (the strip and "Was due 11 days ago." with its period) and watch it fail.
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { callDueLine, callStatusLine } from '../src/NeuCalls.jsx';
+
+const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
+const read = (f) => fs.readFileSync(path.join(SRC, f), 'utf8');
+const TOK = JSON.parse(read('neuTokens.json'));
+
+describe('a call row says its lateness once, in one line', () => {
+  it('joins how late and how costly with a middle dot, no stray period', () => {
+    expect(callDueLine({ status: 'overdue', daysOut: -11, reversibility: 'costly' })).toBe('Was due 11 days ago · costly to change');
+    expect(callDueLine({ status: 'overdue', daysOut: -1 })).toBe('Was due 1 day ago');
+    expect(callDueLine({ status: 'open', reversibility: 'locked' })).toBe('Costly to change');
+    expect(callDueLine({ status: 'open' })).toBe('');
+  });
+  it('falls back to what the call waits on, and says nothing when it has nothing', () => {
+    expect(callStatusLine({ status: 'open', because: 'Waiting on who is running the grill' })).toBe('Waiting on who is running the grill');
+    expect(callStatusLine({ status: 'open', because: 'Waiting on who is running the grill.' }), 'one style: no trailing period').toBe('Waiting on who is running the grill');
+    expect(callStatusLine({ status: 'overdue', daysOut: -7, because: 'Was due 7 days ago.' })).toBe('Was due 7 days ago');
+    expect(callStatusLine({ status: 'open' })).toBe('');
+    expect(callStatusLine(null)).toBe('');
+  });
+});
+
+describe('the old key strip is gone and the rows are tokened', () => {
+  const css = read('neu-calls-ck.css') + read('neu-vp-bxa.css');
+  const jsx = read('NeuCalls.jsx');
+  it('no chip strip, no pair of plates for Calls', () => {
+    expect(css).not.toMatch(/neu-calls-chip/);
+    expect(jsx).not.toMatch(/neu-calls-chip|BxPair|BxPane|neu-calls-foot|See every other call/);
+  });
+  it('a row wraps its whole name: no ellipsis and no nowrap on the row or its name', () => {
+    const rule = (sel) => (css.match(new RegExp(sel.replace(/[.[\]]/g, '\\$&') + '\\s*\\{[^}]*\\}', 'g')) || []).join('\n');
+    for (const sel of ['.neu-calls-row', '.neu-calls-rn', '.neu-calls-rn b', '.neu-calls-rn small']) expect(rule(sel), sel).not.toMatch(/text-overflow|nowrap/);
+  });
+  it('a row is at least 52 tall and the list column is 360, both from neuTokens', () => {
+    expect(TOK.size.callRow).toBeGreaterThanOrEqual(52);
+    expect(TOK.size.callsSide).toBe(360);
+    expect(css).toMatch(/min-height:var\(--neu-sz-callRow\)/);
+    expect(css).toMatch(/var\(--neu-sz-callsSide\)/);
+  });
+  it('the two columns start at 1280 and everything stacks under it', () => {
+    expect(css).toMatch(/@media \(min-width:1280px\)/);
+    expect(css).toMatch(/@media \(max-width:1279px\)/);
+  });
+  it('the card has one lit key and no status line of its own', () => {
+    expect(jsx).toMatch(/neu-af-cta neu-calls-go/);
+    expect(jsx).not.toMatch(/neu-calls-due/);
+    expect(jsx).not.toMatch(/is-lit/);
+  });
+  it('tapping an answer only chooses it; the key settles', () => {
+    expect(jsx).toMatch(/onClick=\{\(\) => onChoose\(o\.value\)\}/);
+    expect(jsx).not.toMatch(/a\.decide\(nd, o\.value\)/);
+    expect(jsx).toMatch(/'Go with our pick' : 'Go with this one'/);
+  });
+});

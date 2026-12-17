@@ -2,6 +2,16 @@
   {
     "date": "2026-12-17",
     "through": "next",
+    "headline": "Calls to make, one at a time",
+    "bullets": [
+      "The call in front of you is a card with its answers as keys. Our pick is already chosen. Tap another answer to choose it, then tap the lit key to settle it. Nothing settles until you do.",
+      "Every open call is a row under the card, with its whole name and when it was due. Tap a row to bring that call into the card. The list keeps its order.",
+      "With room to spare, the list sits beside the card. The old strip of cut-off call names is gone."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
     "headline": "A picked address now finds its ZIP",
     "bullets": [
       "Pick an address from the search and, when it came back with no ZIP, we look the spot up once and save the ZIP it has.",

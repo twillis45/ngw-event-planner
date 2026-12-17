@@ -1,6 +1,5 @@
 // ─── CALLS TO MAKE AND YOUR CHECKLIST ON A WIDE SCREEN: TWO PLATES (?neu=1; canvas BX-calls and BX-checklist, 1440x900 and 1180x820) ──
-// Calls: the call in front of you on the left plate, the next open one on the right, each with its answers one tap away (the canvas
-// draws CL1 beside the next call). Checklist: the step up next with its one lit key on the left (CK1; the three after it moved to the right plate's list, 12/17/2026), the
+// Calls left the two plates for option C on 12/17/2026 (e2e/callsOptionC.spec.mjs). Checklist: the step up next with its one lit key on the left (CK1; the three after it moved to the right plate's list, 12/17/2026), the
 // whole checklist as phases on the right (CK4). Nothing opens beside the page, so nothing is docked over a plate. Sizes and gaps are
 // MEASURED against neuTokens.json; each screen is saved to review-shots/bxa-calls-checklist/ and every plate runs the neumorphism audit
 // (R7 reads what a thumb would touch). Made-up plan only (@example.com).
@@ -63,32 +62,6 @@ const reachable = async (page, scope) => {
 };
 
 for (const vp of VIEWPORTS) {
-  test('Calls to make, two plates, at ' + vp.name, async ({ page }) => {
-    await boot(page, vp, 'Calls to make');
-    const here = page.locator('[data-neu-calls-pair]');
-    await expect(here).toBeVisible({ timeout: 15_000 });
-    await twoPlates(page, '[data-neu-calls-pair]');
-    const left = page.locator('[data-calls-pane="now"]'), right = page.locator('[data-calls-pane="next"]');
-    const lid = await left.locator('[data-next-call]').getAttribute('data-next-call');
-    const rid = await right.locator('[data-up-next-call]').getAttribute('data-up-next-call');
-    expect(rid, 'the right plate is a different call').not.toBe(lid);
-    await expect(left.locator('.neu-bxp-figure')).toHaveText(/^\d+ open$/);
-    const open = Number((await left.locator('.neu-bxp-figure').textContent()).split(' ')[0]);
-    expect(open).toBeGreaterThan(1);
-    // the page's old docked card is not opened beside it, and nothing here is a second hero
-    await expect(page.locator('.sheet')).toHaveCount(0);
-    for (const h of await here.locator('.neu-calls-chip').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))) expect(h).toBeGreaterThanOrEqual(44);
-    await reachable(page, '[data-neu-calls-pair]');
-    await audit(page, '[data-calls-pane="now"]', 'the call plate');
-    await audit(page, '[data-calls-pane="next"]', 'the next-call plate');
-    await shot(page, vp, 'calls-1');
-    // ONE TAP on the right plate's own pick settles that call, with no sheet in between; the count on the left follows
-    await right.locator('[data-our-pick]').click();
-    await expect(left.locator('.neu-bxp-figure')).toHaveText((open - 1) + ' open');
-    await expect(page.locator('.sheet')).toHaveCount(0);
-    await shot(page, vp, 'calls-2-after-one-tap');
-  });
-
   test('Your checklist, two plates, at ' + vp.name, async ({ page }) => {
     await boot(page, vp, 'Your checklist');
     const here = page.locator('[data-neu-ck-pair]');
