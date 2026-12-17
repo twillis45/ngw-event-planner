@@ -16,7 +16,7 @@ describe('said: the fifth status, one source', () => {
     const s = STATUS.said;
     expect(s, 'STATUS.said').toBeTruthy();
     expect(s.key).toBe('said');
-    expect(s.word).toBe('You said so');
+    expect(s.word).toBe('Marked by you');
     expect(s.color).toBe('grey');
     expect(s.note).toBeTruthy();
   });
@@ -36,8 +36,8 @@ describe('said: the fifth status, one source', () => {
     expect(PLAN_STATES.map((p) => p.status).filter(Boolean)).toEqual(['next', 'needs', 'open', 'done']);
   });
   it('theme.js and the plan legend restate nothing: the word lives once, in statusLegend', () => {
-    for (const f of ['theme.js', 'planDoors.js', 'CalendarSheet.jsx']) expect(src(f).includes('You said so'), f).toBe(false);
-    expect((src('statusLegend.js').match(/You said so/g) || []).length).toBe(1);
+    for (const f of ['theme.js', 'planDoors.js', 'CalendarSheet.jsx']) expect(src(f).includes('Marked by you'), f).toBe(false);
+    expect((src('statusLegend.js').match(/Marked by you/g) || []).length).toBe(1);
   });
 });
 
