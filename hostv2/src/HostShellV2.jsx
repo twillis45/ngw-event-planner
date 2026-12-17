@@ -496,6 +496,7 @@ import EventNameField from './EventNameField.jsx';
 import { effectiveAnswers, eventFromSentence } from '@app/lib/eventFromSentence';
 import { vendorObligations } from '@app/lib/vendorObligations';
 import { heartPlaceholders, heartFieldsFor } from '@app/lib/heartPrompts';
+import { changedFields } from '@app/lib/formPatch';
 // The viewport system, ported 2026-08-07. hostv2 had NO breakpoint machinery at
 // all — 0 uses of useBreakpoint/innerWidth against 117 in the donor shell — so
 // tablet, desktop and widescreen were the phone layout stretched. The bp lands
@@ -4023,7 +4024,13 @@ export default function HostShellV2() {
   // MEANING CAPTURE — the raw fields the engines already read (single truth:
   // dayBefore's protect-the-moment, phaseProgress's moment item, the nudge
   // layer, and doItForMe's toast all DERIVE from these; V2 only writes them).
-  const [meaningDraft, setMeaningDraft] = useState(null);
+  // ONE FIELD, ONE WRITER (#347, P0-1): the form keeps only what she EDITED
+  // (null = the sheet is not open). A box she has not touched shows the event's
+  // own words, live, so an answer the Start to finish card saved while this
+  // sheet was away is never shadowed by a stale empty copy, and a save writes
+  // only her edits (lib/formPatch). The five boxes read `meaningDraft`, which
+  // is the event's heart fields with her edits laid over them.
+  const [meaningEdits, setMeaningEdits] = useState(null);
   // WHAT SHE ALREADY SAID (Wanda audit P1-9, 11/22/2026): the creation story
   // and meaning fill the heart fields (heartFieldsFor) instead of an empty form.
   const buildMeaningDraft = () => ({
@@ -4039,7 +4046,8 @@ export default function HostShellV2() {
     // the invitation.
     // deckLine and hostName are edited in "Your invite" now (11/24/2026).
   });
-  const openMeaning = () => { setMeaningDraft(buildMeaningDraft()); setSheet({ kind: 'meaning' }); };
+  const meaningDraft = meaningEdits ? { ...buildMeaningDraft(), ...meaningEdits } : null;
+  const openMeaning = () => { setMeaningEdits({}); setSheet({ kind: 'meaning' }); };
   const hasMeaning = (() => { const h = heartFieldsFor(event); return !!(h.must_have_moment || h.meaning_why || h.honoree_story); })();
   const [lessonDraft, setLessonDraft] = useState('');
   // Seed the draft from the saved lesson whenever the event changes (getLesson
@@ -7484,8 +7492,8 @@ export default function HostShellV2() {
   // doesn't call openMeaning — seed the draft here so the sheet is never blank
   // (audit: title over empty body). Only seeds when null, so it never clobbers edits.
   useEffect(() => {
-    if (sheet && sheet.kind === 'meaning' && !meaningDraft) setMeaningDraft(buildMeaningDraft());
-  }, [sheet, meaningDraft]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (sheet && sheet.kind === 'meaning' && !meaningEdits) setMeaningEdits({});
+  }, [sheet, meaningEdits]); // eslint-disable-line react-hooks/exhaustive-deps
   // When the plan's "Confirm [vendor]" routes here (Vendors + a vendorId, no
   // specific section like documents/payment), auto-open that vendor's status
   // picker so the confirm choices are right there — the host asked "where do I
@@ -22426,10 +22434,10 @@ export default function HostShellV2() {
                     <label htmlFor={'mean-' + key} style={{ display: 'block', fontSize: 'var(--t-body)', fontWeight: 650, color: 'var(--ink)', letterSpacing: '-.01em', marginBottom: 6 }}>{label}</label>
                     {multi ? (
                       <textarea id={'mean-' + key} className="field ex-ph" style={{ maxWidth: 'none', minHeight: 58, resize: 'vertical', fontSize: 'var(--t-input)' }} placeholder={exampleText(ph)}
-                        value={meaningDraft[key]} onChange={e => setMeaningDraft(d => ({ ...d, [key]: e.target.value }))} />
+                        value={meaningDraft[key]} onChange={e => { const v = e.target.value; setMeaningEdits(d => ({ ...d, [key]: v })); }} />
                     ) : (
                       <input id={'mean-' + key} className="field ex-ph" style={{ maxWidth: 'none', fontSize: 'var(--t-input)' }} placeholder={exampleText(ph)}
-                        value={meaningDraft[key]} onChange={e => setMeaningDraft(d => ({ ...d, [key]: e.target.value }))} />
+                        value={meaningDraft[key]} onChange={e => { const v = e.target.value; setMeaningEdits(d => ({ ...d, [key]: v })); }} />
                     )}
                   </div>
                 ))}
@@ -22444,14 +22452,13 @@ export default function HostShellV2() {
                     const _mk = ['honoree', 'honoree_story', 'meaning_why', 'feeling_words', 'must_have_moment'];
                     // Compared with what the sheet opened on — the creation story it
                     // shows is not an edit, so Save stays dim until she changes something.
-                    const base = buildMeaningDraft();
-                    const dirty = _mk.some(k => String(meaningDraft[k] || '').trim() !== String(base[k] || '').trim());
+                    // The edits that differ from what is stored, from the one source (lib/formPatch).
+                    const changed = changedFields(buildMeaningDraft(), meaningEdits, _mk);
+                    const dirty = Object.keys(changed).length > 0;
                     return (
                       <button className="cta" disabled={!dirty} onClick={() => {
                         if (!dirty) return;
-                        const clean = {};
-                        Object.entries(meaningDraft).forEach(([k, v]) => { clean[k] = String(v || '').trim(); });
-                        patchEvent(clean, MEANING_SAVED);
+                        patchEvent(changed, MEANING_SAVED);
                         setSheet(null);
                       }}>Save it</button>
                     );
