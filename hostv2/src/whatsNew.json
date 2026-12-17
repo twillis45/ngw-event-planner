@@ -12,6 +12,25 @@
   {
     "date": "2026-12-17",
     "through": "next",
+    "headline": "Something else now shows more kinds of events",
+    "bullets": [
+      "Tapping Something else under What\u2019s the occasion shows every kind of event, grouped. Pick one and the questions go on, or tap Back to the short list.",
+      "Describe it in my own words is the last choice. It puts your cursor in the box."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "Nudge one guest on any plan, and an Undo you can see",
+    "bullets": [
+      "Nudge one guest now shows for a plan you shared by link, the same as Nudge everyone.",
+      "Remove a guest far down a long list and the Undo stays on screen.",
+      "Add how to reach them now shows beside your guest list when no one waiting has a phone or email."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
     "headline": "The plan strip says how many basics are set and names the open one",
     "bullets": [
       "It now reads \u201c7 of 8 basics set\u201d instead of \u201chandled\u201d, because each basic only needs its date, place or count to be filled in.",

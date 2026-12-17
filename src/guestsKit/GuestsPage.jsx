@@ -24,7 +24,7 @@ import { guestTally } from '@app/lib/guestTally';
 import { lateInvite, guestRowTags, guestReachTag, findGuests, households, partyTotals, FIND_FROM, turnoutLine, notToldYet, couplesHint } from '@app/lib/guestRows';
 import { proposeReplyBy } from '@app/lib/replyBy';
 import { ALLERGENS, DIET_RULES } from '@app/lib/dietOptions';
-import { nudgeRowLine, nudgeDeliveryFor, wasInvited } from '@app/lib/replyNudge';
+import { nudgeRowLine, nudgeDeliveryFor, canNudgeGuest } from '@app/lib/replyNudge';
 import { renamedGuestPatch, repliedAsLine } from '@app/lib/guestMerge';
 import { guestHelperRoles } from '@app/lib/helperResponsibility';
 import { isCommApiConfigured, listSentMessages } from '@app/lib/commApi';
@@ -392,10 +392,9 @@ export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge, neu = false
   const first = name.split(/\s+/)[0] || 'them';
   // THE REST OF ONE GUEST (G2c-2b-1, owner 11/28/2026; UX_12 §8a): rename in
   // place, call / text / email, a group, nudge her alone, "Helping with".
-  const digits = String(g.phone || '').replace(/\D/g, '');
   const email = String(g.email || '').trim();
   const roles = (() => { try { return guestHelperRoles(ev, g.id); } catch { return []; } })();
-  const canNudge = !!onNudge && r === 'pending' && wasInvited(ev, g) && (!!email || digits.length >= 7);
+  const canNudge = !!onNudge && canNudgeGuest(ev, g);
   const sentMail = useSentMail(ev, g);
   const nudgeLine = nudgeRowLine(g, nudgeDeliveryFor(g, sentMail));
   const rename = (el) => {
@@ -918,7 +917,9 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
 
       {/* The roster stays under a waiting question (Guests round 1, F1, 12/15/2026): a question can wait for weeks and the names must not. */}
       {!NeuBody && byName && named > 0 && (<>
-        {named >= FIND_FROM && <input className="gk-field" id="findguest" type="search" placeholder="Find someone on the list" aria-label="Find someone on the list" value={find} onChange={(e) => setFind(e.target.value)} />}
+        {named >= FIND_FROM && <input className="gk-field" id="findguest" type="search" placeholder="Find someone on the list" aria-label="Find someone on the list" value={find}
+          // THE FIRST LETTER BRINGS THE RESULTS UP (audit 12/17/2026, D8): on a phone the box sat low and the first results were under the bottom key.
+          onChange={(e) => { const v = e.target.value; if (!find.trim() && v.trim() && e.currentTarget.scrollIntoView) e.currentTarget.scrollIntoView({ block: 'start' }); setFind(v); }} />}
         {finding ? (
           shown.length ? <div className="grp" data-names>{shown.map(row)}</div> : <p className="fine">No one here matches.</p>
         ) : !trackReplies ? (
@@ -973,8 +974,8 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
         ev, save, counts, of: locked || planned, named, toNudge, noReach, sample, status,
         chrome: typeof nav === 'function' ? nav(acts) : <>{nav}{acts}</>,
         listEl: listPane, onNudge: () => setSheet('nudge'), nudgeLabel: path.action && path.action.kind === 'nudge' ? path.action.label : null,
-        // The step the list is on, when it is one a key can do from here (send the invite, lock the count): the one lit key before there is anyone to nudge.
-        keyAction: action && ['invite', 'lock'].includes(path.action.kind) && action.go ? { label: action.label, go: action.go } : null,
+        // The step the list is on, when it is one a key can do from here (send the invite, lock the count, add how to reach them): the one lit key before there is anyone to nudge.
+        keyAction: action && ['invite', 'lock', 'reach'].includes(path.action.kind) && action.go ? { label: action.label, go: action.go } : null,
         pendingNames: sat, opened: opened ? { id: opened.id, name: opened.name } : null,
         detailEl: opened ? <GuestStage ids={shown.map((x) => x.id)} g={opened} onGo={setOpen}><h2 className="dhead" data-sib-heading>{opened.name}</h2><GuestDetail key={opened.id} ev={ev} g={opened} i={indexOf(opened)} save={save} onDone={() => setOpen(null)} keys onNudge={nudgeOne} /></GuestStage> : null,
         closeGuest: () => setOpen(null), sheetsEl,
