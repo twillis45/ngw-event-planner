@@ -2,6 +2,16 @@
   {
     "date": "2026-12-17",
     "through": "next",
+    "headline": "The reply counts now filter your guest list",
+    "bullets": [
+      "From 8 names, tap Coming, Maybe, No reply or Can\u2019t to see only those guests. Tap it again, or Show everyone, to see them all.",
+      "A line says how many names you are looking at. Coming counts plus-ones and kids, so it can say 10 people for 9 names.",
+      "Next and Previous on a guest now step through the guests you filtered to."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
     "headline": "What\u2019s counted shows what is open first",
     "bullets": [
       "It opens with a plain line, like \u201c2 parts still open.\u201d Each open part comes first, with why it is open and what to do about it.",

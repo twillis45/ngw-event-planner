@@ -6,7 +6,7 @@
 // the tile and the list can never disagree.
 import { rsvpState } from './rsvp';
 import { plusOneCount } from './plusOneCount';
-import { FIND_FROM } from './guestRows';
+import { FIND_FROM, findGuests } from './guestRows';
 
 /** The four keys, in the order the tiles read. */
 export const REPLY_KEYS = ['yes', 'maybe', 'pending', 'no'];
@@ -19,6 +19,12 @@ export function filterGuestsByReply(guests, key) {
   const list = (guests || []).filter(Boolean);
   return REPLY_KEYS.includes(key) ? list.filter((g) => rsvpState(g) === key) : list;
 }
+
+/** The key in force: one of the four, and only from FIND_FROM names (below that a stale key from a longer list shows nothing). */
+export const activeReplyKey = (key, names) => (REPLY_KEYS.includes(key) && replyFilterApplies(names) ? key : null);
+
+/** What the plate shows: the reply filter and the Find box together, in the list's order. The sibling walk (Next, Previous, "1 of 9") reads this. */
+export const shownGuests = (guests, key, find) => findGuests(filterGuestsByReply(guests, key), find);
 
 const WHO = { yes: 'who are coming', maybe: 'who said maybe', pending: 'who haven’t replied', no: 'who can’t make it' };
 
