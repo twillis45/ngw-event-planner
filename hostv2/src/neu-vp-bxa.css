@@ -68,6 +68,7 @@
 [data-neu] .gk .tablet .view:has(> .neu-gp){ padding-left:var(--neu-sp-pad); padding-right:var(--neu-sp-pad); }
 [data-neu] .neu-gp{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); }
 /* the ring: a carved groove, the arcs on it (a conic gradient on the status tokens, set from the list's counts), a raised core with the number */
+[data-neu] .neu-gp-head{ display:flex; align-items:center; gap:var(--neu-sp-gap); }
 [data-neu] .neu-gp-ring{ position:relative; align-self:center; width:var(--neu-sz-ring); height:var(--neu-sz-ring); flex:none; }
 [data-neu] .neu-gp-groove{ position:absolute; inset:0; border-radius:var(--neu-r-pill); background:var(--neu-c-well); box-shadow:var(--neu-carve), var(--neu-c-rim-carve); }
 [data-neu] .neu-gp-arcs{ position:absolute; inset:var(--neu-sz-ringInset); border-radius:var(--neu-r-pill); background:var(--neu-ring); }
@@ -75,12 +76,12 @@
 [data-neu] .neu-gp-hole{ position:absolute; inset:calc(var(--neu-sz-ringInset) + var(--neu-sz-ringStroke)); border-radius:var(--neu-r-pill); background:var(--neu-c-well); }
 [data-neu] .neu-gp-core{
   position:absolute; inset:var(--neu-sz-ringCore); display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:var(--neu-r-pill);
-  background:var(--neu-c-page); box-shadow:var(--neu-raise), var(--neu-c-rim-raise);
+  background:var(--neu-c-page); box-shadow:var(--neu-raise-sm), var(--neu-c-rim-raise);   /* the small raise: the big one's blur spills over a band this thin and washes the arcs out */
 }
 [data-neu] .neu-gp-core b{ font-size:var(--neu-ty-heroPhone); font-weight:800; letter-spacing:-.025em; line-height:1; font-variant-numeric:tabular-nums; }
 [data-neu] .neu-gp-core small{ font-size:var(--neu-ty-note); color:var(--neu-c-muted); }
-/* the four readouts: carved, a light and a number over the word; the one that needs you is raised */
-[data-neu] .neu-gp-stats{ display:flex; gap:var(--neu-sp-gapTight); }
+/* the readouts sit beside the ring, two across: carved, a light and a number over the word; the one that needs you is raised */
+[data-neu] .neu-gp-stats{ flex:1 1 0; min-width:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--neu-sp-gapTight); }
 [data-neu] .neu-gp-stat{
   flex:1 1 0; min-width:0; min-height:var(--neu-sz-stat); box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
   border-radius:var(--neu-r-key); background:var(--neu-c-well); box-shadow:var(--neu-carve), var(--neu-c-rim-carve);
@@ -89,7 +90,17 @@
 [data-neu] .neu-gp-statn{ display:flex; align-items:center; gap:var(--neu-sp-gapTight); }
 [data-neu] .neu-gp-statn b{ font-size:var(--neu-ty-stat); font-weight:700; font-variant-numeric:tabular-nums; }
 [data-neu] .neu-gp-statl{ font-size:var(--neu-ty-small); color:var(--neu-c-muted); }
-[data-neu] .neu-gp-back{ align-self:flex-start; }
+/* the list is the left plate (the ring is its header): it takes what is under the header and scrolls inside the plate, so 25 guests or 250 never lengthen the page */
+[data-neu][data-neu] .gk .tablet .view:has(> .neu-gp){ display:flex; flex-direction:column; height:100%; box-sizing:border-box; overflow:hidden; padding-bottom:var(--neu-sp-stageY); }
+[data-neu] .neu-gp{ flex:1 1 0; min-height:0; }
+[data-neu] .neu-gp > .neu-bx{ flex:1 1 0; min-height:0; grid-template-rows:minmax(0, 1fr); }
+[data-neu] .neu-gp .neu-bxp{ min-height:0; overflow-y:auto; }
+[data-neu] .neu-gp .neu-bxp[data-gp-pane="replies"]{ overflow:hidden; }
+[data-neu] .neu-gp-room{ flex:1 1 0; min-height:0; overflow-y:auto; }
+/* the add box's field is a control the host taps: the tap token high, like every key */
+[data-neu][data-neu][data-neu] .neu-gp-room .neu-g-addin{ height:var(--neu-sz-tap); min-height:var(--neu-sz-tap); line-height:var(--neu-sz-tap); }
+/* a row that wraps to two lines keeps the plate's inset (the row's own 8px was set for one line) */
+[data-neu][data-neu] .neu-gp-room .neu-g-row{ padding-top:var(--neu-sp-gap); padding-bottom:var(--neu-sp-gap); }
 /* the room and a guest sit inside a plate: the kit's own page frame (its top inset, its padding) gives way to the plate's */
 [data-neu][data-neu][data-neu] .neu-gp-room .view, [data-neu] .neu-gp-detail, [data-neu][data-neu][data-neu] .neu-gp-updates .view{ position:static; padding:0; border:0; overflow:visible; }
 [data-neu] .neu-gp-room .view > *, [data-neu] .neu-gp-updates .view > *{ max-width:none; }

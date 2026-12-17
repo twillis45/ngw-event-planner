@@ -813,7 +813,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const navInList = pairShows ? null : nav;
   if (pairShows) NeuBody = host.neuGuests;   // the room in the left plate is the depth look's own (tokens, households), as on a phone
   const neuBundle = NeuBody ? { find, setFind,
-    ev, save, ps, steps: path.steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest,
+    inPair: pairShows, ev, save, ps, steps: path.steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest,
     text, setText, add: () => { const ed = addNamesEdit(ev, addLines, { splitCouples: true }); if (!ed) return; const split = addLines.some((l) => detectCoupleNames(guestLine(l).name)); if (save(ed)) { setText(''); setContact(''); setCouple(split ? { lines: addLines, before: guests } : null); } },
     couple, coupleName: couple ? ((couple.lines || []).map((l) => guestLine(l).name).find((n) => detectCoupleNames(n)) || '') : '', preview: addPreviewNow, keepAsWritten, hint: couplesHint(ev), answersLine: answersLine(ev), openAnswers: () => setAnswers(true), onUpdates, waiting, onInvite, late: ev.invitesSentAt ? lateInvite(ev) : null, onInviteLate, openLock: () => setSheet('lock'), inviteVal: ((path.steps.find((x) => x.k === 'invite') || {}).val) || '',
     canAdd: byName && !locked,
@@ -962,7 +962,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       {!pairShows && sheetsEl}
     </section>
     </main>
-    {actionEl}
+    {pairShows ? null : actionEl}
   </>);
   if (!tablet) return listPane;
   if (pairShows) {

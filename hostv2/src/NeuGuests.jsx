@@ -254,7 +254,13 @@ function AddingNotes({ rows }) {
 }
 
 /** The counts header (GI2, GI7): the number that matters left, the rest said short on the right. */
-export function GuestCounts({ ev, ps, planned, named, counts, showReplies, onList, late }) {
+export function GuestCounts({ ev, ps, planned, named, counts, showReplies, onList, late, inPair }) {
+  // Beside the reply ring (the wide Guests screen) the number and the three counts are the ring's: only what the ring does not say stays (a late guest, the reply-by day).
+  if (inPair) {
+    const extra = late && late.count > 0 ? [named + ' on the list', late.count + (late.count === 1 ? ' hasn’t' : ' haven’t') + ' had the invite']
+      : [counts.pending && ev.rsvpDeadline && !ps.replyByPassed ? 'Replies by ' + shortDay(ev.rsvpDeadline) : ''].filter(Boolean);
+    return extra.length ? <p className="neu-g-fine" data-neu-g-counts>{extra.join(' · ')}</p> : null;
+  }
   const open = Math.max(0, (planned || 0) - named);
   let left; let right;
   if (onList) { left = ['On the list', named]; right = planned ? ['of ' + planned + ' planned', open > 0 ? open + ' open ' + (open === 1 ? 'seat' : 'seats') : ''].filter(Boolean) : []; }
@@ -292,7 +298,7 @@ export default function NeuGuestsBody({ p }) {
   const nudgedNote = showReplies ? nudgedWord(guests) : null;
   return (
     <div className="neu-g" data-neu-guests>
-      <GuestStepLights steps={steps} />
+      {!p.inPair && <GuestStepLights steps={steps} />}
       {asking && <GuestSentence ev={ev} qs={qs} count={count} setCount={setCount} save={save} />}
       {/* F1 (Guests round 1): the room and the add box stay under a waiting question. */}
       {(!asking || (byName && named > 0)) && (<>
@@ -304,7 +310,7 @@ export default function NeuGuestsBody({ p }) {
         ) : (<>
           {preview && preview.count > 0
             ? <GuestCounts ev={ev} ps={{ ...ps, locked: 0 }} planned={planned} named={named + preview.count} counts={counts} showReplies={false} onList />
-            : <GuestCounts ev={ev} ps={ps} planned={planned} named={named} counts={counts} showReplies={showReplies} late={late} />}
+            : <GuestCounts ev={ev} ps={ps} planned={planned} named={named} counts={counts} showReplies={showReplies} late={late} inPair={!!p.inPair && showReplies && !ps.locked} />}
           {named >= FIND_FROM && <input className="neu-g-find" type="search" placeholder="Find someone on the list" aria-label="Find someone on the list" value={find} onChange={(e) => setFind(e.target.value)} />}
           <GuestRoom guests={guests} planned={planned} showReplies={showReplies} openGuest={openGuest} find={find.trim()} adding={preview && preview.count > 0 ? preview.rows : null} />
           {preview && preview.count > 0 && <AddingNotes rows={preview.rows} />}
@@ -329,7 +335,7 @@ export default function NeuGuestsBody({ p }) {
         {!asking && <button type="button" className="neu-g-row" data-neu-g-answers onClick={openAnswers}><span className="neu-g-rowl">Your answers<small>{answersLine}</small></span>{chev}</button>}
       </>)}
       {!asking && onInvite && <button type="button" className="neu-g-row" data-step="invite" onClick={onInvite}><span className="neu-g-rowl">Your invite</span>{inviteVal && <span className="neu-g-rowv">{inviteVal}</span>}{chev}</button>}
-      {!asking && <button type="button" className="neu-g-row" data-step="updates" onClick={onUpdates}><span className="neu-g-rowl">Updates and questions</span>{waiting > 0 && <span className="neu-g-rowv" data-questions-waiting>{questionsWaitingLine(waiting)}</span>}{chev}</button>}
+      {!asking && !p.inPair && <button type="button" className="neu-g-row" data-step="updates" onClick={onUpdates}><span className="neu-g-rowl">Updates and questions</span>{waiting > 0 && <span className="neu-g-rowv" data-questions-waiting>{questionsWaitingLine(waiting)}</span>}{chev}</button>}
     </div>
   );
 }

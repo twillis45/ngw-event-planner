@@ -2,6 +2,16 @@
   {
     "date": "2026-12-17",
     "through": "next",
+    "headline": "Your guests are the first thing on Guests",
+    "bullets": [
+      "On a wide screen, Guests opens on your guest list, with the reply ring and counts above it.",
+      "The list scrolls inside its panel, and tapping a guest opens them beside it.",
+      "The Open the room step and the note under the ring are gone."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
     "headline": "Meal questions on a stay",
     "bullets": [
       "On a trip with a stay, the first button on Food now reads \u201cAnswer the 3 meal questions.\u201d"
