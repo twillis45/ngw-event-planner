@@ -49,6 +49,77 @@ const BACKYARD_WORDS = /\b(back\s?yard|yard|garden|patio|deck|lawn|outside|outdo
 // The kinds that are outdoors by what they are, for the weather and rain checks.
 export const OUTDOOR_PLACE_KINDS = Object.freeze(['park', 'beach', 'backyard']);
 
+// The words that read a venue name or notes as OUTDOOR, for rain planning
+// (isLikelyOutdoor in weather.js). ONE list, one word per line with a comment
+// line above and a blank line below, so a ruling on one word edits only its own
+// lines. This is a different question from KIND_WORDS above (what KIND of place
+// is it, for the venue plan): a winery is a 'bar' there and outdoor here, and
+// both are right about their own question. Substring match, lower case.
+export const OUTDOOR_WORDS = Object.freeze([
+  // garden: no ruling recorded
+  'garden',
+
+  // park: no ruling recorded
+  'park',
+
+  // outdoor: no ruling recorded
+  'outdoor',
+
+  // outside: no ruling recorded
+  'outside',
+
+  // patio: no ruling recorded
+  'patio',
+
+  // terrace: no ruling recorded
+  'terrace',
+
+  // rooftop: no ruling recorded
+  'rooftop',
+
+  // beach: no ruling recorded
+  'beach',
+
+  // lawn: no ruling recorded
+  'lawn',
+
+  // field: no ruling recorded
+  'field',
+
+  // vineyard: no ruling recorded
+  'vineyard',
+
+  // winery: no ruling recorded
+  'winery',
+
+  // barn: no ruling recorded
+  'barn',
+
+  // farm: no ruling recorded
+  'farm',
+
+  // tent: no ruling recorded
+  'tent',
+
+  // pavilion: no ruling recorded
+  'pavilion',
+
+  // amphitheater: no ruling recorded
+  'amphitheater',
+
+  // backyard: no ruling recorded
+  'backyard',
+
+  // estate grounds: no ruling recorded
+  'estate grounds',
+
+  // lake: no ruling recorded
+  'lake',
+
+  // riverside: no ruling recorded
+  'riverside',
+]);
+
 // The kind a place's name or description says ("Coyote Grill" → restaurant,
 // "community hall" → hall), or null when the words say none.
 export function placeKindOfName(name) {
