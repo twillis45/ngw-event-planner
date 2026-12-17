@@ -13,7 +13,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useKitBox } from './GuestsKitV2.jsx';
 import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { useLayout } from '@app/guestsKit/layout.js';
-import { partPath } from '@app/lib/partPath';
+import { partPath, stepReading } from '@app/lib/partPath';
 import { shortPick, engineChoice } from '@app/lib/partPaths';
 import NeuBringTokens from './NeuBringTokens.jsx';
 import NeuBoughtBar from './NeuBoughtBar.jsx';
@@ -164,7 +164,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine: engineIn
     const now = path.steps.find((x) => x.state === 'now');
     const eLead = engine && engine.lead && (!engine.lead.step || engine.lead.step === path.current) ? engine.lead : null;
     // W4, W9, W6 (no wide board: ASSUMPTION): the phone sentence leads, the engine's reason follows it, as on W9's board.
-    const why = [stepWhy, (eLead && eLead.reason) || (!stepWhy && now && [now.val, now.sub].filter(Boolean).join(' · ')) || null].filter(Boolean).join(' ') || null;
+    const why = [stepWhy, (eLead && eLead.reason) || (!stepWhy && now && stepReading(now)) || null].filter(Boolean).join(' ') || null;
     const bring = bringingRows(fp);
     const acts = items.filter((it) => !it.skipped);
     const first = (fp.groups || []).find((g) => acts.some((it) => (it.group || 'Other') === g && !got[it.id]));

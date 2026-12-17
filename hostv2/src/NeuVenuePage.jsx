@@ -4,6 +4,7 @@
 // confirmVenue (lib/venueFor), the name and address go through the shell's own capture (a.capture), the space opens
 // the space sheet (a.space), booking opens Hiring (a.vendors), parking and un-parking are the shell's own writes.
 import { tripWord } from '@app/lib/tripCopy';
+import { stepReading } from '@app/lib/partPath';
 import PartPage from '@app/guestsKit/PartPage.jsx';
 import { confirmVenue } from '@app/lib/venueFor';
 import DoneCard from './DoneCard.jsx';
@@ -154,7 +155,7 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
     const sub = st.k === 'where' ? [vf.display ? KIND_DONE(vf, trip) : null, st.val].filter(Boolean).join(' · ')
       : homeDone && st.k === 'address' ? 'Town set — prices, weather and the rain plan read from it'
       : homeDone && st.k === 'space' ? 'Parking, the path to the yard, the step-free way in'
-      : [st.val, st.sub].filter(Boolean).join(' · ');
+      : stepReading(st);
     const go = st.k === 'booked' ? (vf.isHome ? a.venue : a.vendors) : st.k === 'space' ? () => a.space() : a.venue;
     return { key: st.k, st: lightOf(st.state), t: st.label, sub, go };
   });
