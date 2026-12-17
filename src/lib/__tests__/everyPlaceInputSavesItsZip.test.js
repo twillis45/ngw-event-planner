@@ -14,6 +14,7 @@ import { nominatimToSuggestion } from '../addressSuggest';
 import { setVenue, addressPickFields, venueFor } from '../venueFor';
 import { townFieldsToPersist, bareTownFields, townChipFields } from '../townFieldsToPersist';
 import { parseSmartEventText } from '../smartParseEvent';
+import { typedPlaceEdit, typedAddressFields } from '../typedPlaceEdit';
 
 // One OpenStreetMap result, as fetchAddressSuggestions receives it.
 const OSM = {
@@ -103,5 +104,65 @@ describe('A. each call site saves the ZIP', () => {
   test('create sentence: a ZIP said saves venueZip', () => {
     const p = parseSmartEventText('Game night for 8 at 100 Example Ln, Annapolis, MD 21401 on Friday');
     expect(townFieldsToPersist('', p).venueZip).toBe('21401');
+  });
+});
+
+// ─── B. THE AUDIT OF 12/17/2026 (owner: "those geos should save the zipcode with the address") ───────────────
+// Each case below is one door a place goes in by, with a lookup fixture (never a live geocoder) or a typed
+// line. (a) a pick with a postcode and (c) a typed line with a ZIP keep it; (b) a pick with no postcode and
+// (d) a typed line with none leave it empty: nothing is guessed.
+const OSM_NO_ZIP = { ...OSM, display_name: '100, Example Ln, Annapolis, Anne Arundel County, Maryland, United States',
+  address: { house_number: '100', road: 'Example Ln', city: 'Annapolis', state: 'Maryland', 'ISO3166-2-lvl4': 'US-MD', country_code: 'us' } };
+const HALL = nominatimToSuggestion({ name: 'Elm Hall', display_name: 'Elm Hall, Elm St, Annapolis, Maryland, 21401, United States', lat: '38.97', lon: '-76.49',
+  address: { road: 'Elm St', city: 'Annapolis', state: 'Maryland', 'ISO3166-2-lvl4': 'US-MD', postcode: '21401', country_code: 'us' } });
+const TOWN = nominatimToSuggestion({ name: 'Annapolis', display_name: 'Annapolis, Anne Arundel County, Maryland, United States', lat: '38.97', lon: '-76.49',
+  address: { city: 'Annapolis', state: 'Maryland', 'ISO3166-2-lvl4': 'US-MD', postcode: '21401', country_code: 'us' } });
+const NONE = { recordKind: 'host_event' };
+
+describe('B. (a) a pick with a postcode keeps it, whatever the pick is', () => {
+  test('a named hall keeps its name and its ZIP (the Venue capture, new page and old)', () => {
+    const p = setVenue(NONE, { resolved: HALL, typed: HALL.line });
+    expect(p).toMatchObject({ venue: 'Elm Hall', venueStreet: 'Elm St', venueZip: '21401' });
+  });
+  test('a town picked in the town capture keeps its ZIP (typedPlaceEdit with the pick)', () => {
+    expect(typedPlaceEdit(NONE, TOWN.line, { pick: TOWN }).patch).toMatchObject({ venueCity: 'Annapolis', venueState: 'MD', venueZip: '21401' });
+  });
+});
+
+describe('B. (b) a pick with no postcode: the ZIP stays empty, never invented', () => {
+  const NZ = nominatimToSuggestion(OSM_NO_ZIP);
+  test('the lookup reader finds none', () => { expect(NZ.zip).toBe(''); });
+  test('venue picker and address rows save the street, town and state and an empty ZIP', () => {
+    const v = setVenue(NONE, { resolved: NZ, typed: NZ.line });
+    expect(v).toMatchObject({ venueStreet: '100 Example Ln', venueCity: 'Annapolis', venueState: 'MD', venueZip: '' });
+    expect(addressPickFields(BACKYARD, NZ, NZ.label)).toMatchObject({ venueZip: '' });
+  });
+});
+
+describe('B. (c) a typed line with a ZIP keeps it, with or without a state before it', () => {
+  test.each([
+    '100 Example Ln, Annapolis 21401',
+    '100 Example Ln, Annapolis, 21401',
+    '100 Example Ln, Annapolis 21401-1234',
+  ])('an address line (a street with its town and ZIP): %s', (line) => {
+    expect(typedPlaceEdit(NONE, line).patch.venueZip).toBe('21401');
+    expect(typedAddressFields(line)).toMatchObject({ venueAddress: line, venueZip: '21401' });
+    expect(venueFor({ ...NONE, ...typedAddressFields(line) }).zip).toBe('21401');
+  });
+  test('the Create flow and the home "Which town?" box (townFieldsToPersist) keep it too', () => {
+    expect(townFieldsToPersist('100 Example Ln, Annapolis 21401').venueZip).toBe('21401');
+    expect(townFieldsToPersist('100 Example Ln, Annapolis, 21401').venueZip).toBe('21401');
+  });
+  test('a named place with a street and a ZIP: Elm Hall, 100 Example Ln, Annapolis 21401', () => {
+    expect(typedPlaceEdit(NONE, 'Elm Hall, 100 Example Ln, Annapolis 21401').patch.venueZip).toBe('21401');
+  });
+});
+
+describe('B. (d) a typed line with no ZIP, or only digits that are not one: none saved', () => {
+  test.each(['100 Example Ln, Annapolis, MD', '100 Example Ln, Annapolis', 'Lot 12345', 'Studio 54', 'Hangar Annapolis 21401',
+    '12345 Elm St', '12345 Elm St, Annapolis', 'Elm Hall, Lot 12345'])('%s', (line) => {
+    expect(typedAddressFields(line)).not.toHaveProperty('venueZip');
+    expect(typedPlaceEdit(NONE, line).patch.venueZip || '').toBe('');
+    expect(townFieldsToPersist(line).venueZip || '').toBe('');
   });
 });

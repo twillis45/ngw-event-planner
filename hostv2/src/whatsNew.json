@@ -2,6 +2,16 @@
   {
     "date": "2026-12-17",
     "through": "next",
+    "headline": "Your address now keeps its ZIP",
+    "bullets": [
+      "Type a street with its town and ZIP, like 100 Example Ln, Annapolis 21401, and the ZIP is saved with the address, even with no state. Prices, weather and the map read from it.",
+      "The venue box on the lodging page saves a typed address the same way, with its town and state.",
+      "A ZIP is only saved when you type it or the lookup finds it. If the lookup has none, the ZIP stays empty."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
     "headline": "Select several guests at once",
     "bullets": [
       "Open the three dots and choose Select, hold a row, or press S. Check as many as you like, then mark them all at once, nudge the ones you can reach, or remove them.",

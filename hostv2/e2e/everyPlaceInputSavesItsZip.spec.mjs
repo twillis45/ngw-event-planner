@@ -10,7 +10,8 @@
 //
 // The lookup (OpenStreetMap Nominatim) is mocked, as other specs mock it; no
 // live geocoder is called. Made-up address.
-import { test, expect, settled, sheetSettled, dateIn, openSectionByName, openPartMore, partTitle } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, dateIn, openSectionByName, openPartMore, partTitle, quietDateIn } from './fixtures.mjs';
+import { bootNeu } from './neuBoardMeasure.mjs';
 
 const HIT = {
   lat: '38.9700', lon: '-76.4900', name: '', category: 'place', type: 'house',
@@ -163,4 +164,129 @@ test('the Space sheet\'s Venue row: a typed place keeps its ZIP, state and town'
   // Where the line lands (her home's address or a named place) is typedPlaceEdit's
   // call, the same as the Venue sheet's; the ZIP, state and town are kept either way.
   expect(e).toMatchObject({ venueZip: '21401', venueState: 'MD', venueCity: 'Annapolis' });
+});
+
+// ─── THE NEW VENUE PAGE (owner, 12/17/2026: "those geos should save the zipcode with the address") ────────────────
+// "The address" step on the Venue page (?neu=1) shows the same capture the old sheets do (a.capture, a.captureTown,
+// HostShellV2 renderVenueCapture, saveVenue). Each case: (a) a pick with a postcode, (b) a pick without one,
+// (c) a typed line with a ZIP, (d) a typed line with none. The lookup is mocked; nothing leaves the page.
+const NO_ZIP = { ...HIT, display_name: '100, Example Lane, Annapolis, Anne Arundel County, Maryland, United States',
+  address: { ...HIT.address, postcode: undefined } };
+const TOWN_HIT = { lat: '38.9784', lon: '-76.4922', name: 'Annapolis', category: 'boundary', type: 'administrative',
+  display_name: 'Annapolis, Anne Arundel County, Maryland, United States',
+  address: { city: 'Annapolis', county: 'Anne Arundel County', state: 'Maryland', 'ISO3166-2-lvl4': 'US-MD', postcode: '21401', country: 'United States', country_code: 'us' } };
+const VBASE = { type: 'Cookout', name: 'Test Cookout', date: quietDateIn(24), startTime: '3:00 PM', guestMode: 'count', guestEstimate: 12, guestCountSource: 'host',
+  totalBudget: 800, budget: [], vendors: [], guests: [], timeline: [], createdAt: '2026-11-20', hostName: 'Pat Example', recordKind: 'host_event' };
+const KITV = '[data-parts-kit="venue"]';
+// A place she described but did not name, in a known town: the page asks which one ("The address"). A named venue is its own address.
+const NAMED = { ...VBASE, venue: 'A private room at a restaurant', venueKind: 'venue', venueConfirmed: true, venueCity: 'Annapolis', venueState: 'MD' };
+// Her home with no town yet: the page asks "Which town?" (the town capture).
+const HOME = { ...VBASE, venue: 'Our place', venueKind: 'home', venueConfirmed: true };
+
+const bootVenue = async (page, plan, hits) => {
+  await page.route('https://e2e-mock.invalid/**', (route) => route.fulfill({ status: 404, json: { detail: 'not found' } }));
+  await page.route('https://nominatim.openstreetmap.org/**', (route) => route.fulfill({ status: 200, json: hits }));
+  await bootNeu(page, plan, { section: 'Venue' });
+  const ask = page.locator(KITV + ' [data-vn-ask]').first();
+  await expect(ask).toBeVisible();
+  return ask;
+};
+const typeLine = async (ask, text) => {
+  const box = ask.locator('input[data-venue-field]').first();
+  await box.click();
+  await box.pressSequentially(text, { delay: 5 });
+  return box;
+};
+
+test.describe('the new Venue page keeps the ZIP with the address', () => {
+  test('(a) a picked street with a postcode saves the street, town, state and ZIP', async ({ page }) => {
+    test.setTimeout(90000);
+    const ask = await bootVenue(page, { ...NAMED, id: 'e2e-vn-zip-a' }, [HIT]);
+    await expect(ask.getByText('The address', { exact: true })).toBeVisible();
+    await typeLine(ask, '100 Example Ln');
+    await ask.locator('[data-venue-suggestion]').first().click();
+    await ask.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.waitForTimeout(600);
+    expect(await stored(page)).toMatchObject({ venueStreet: '100 Example Lane', venueCity: 'Annapolis', venueState: 'MD', venueZip: '21401', venueAddress: '100 Example Lane, Annapolis, MD 21401' });
+  });
+
+  test('(b) a picked street with no postcode saves the street and leaves the ZIP empty', async ({ page }) => {
+    test.setTimeout(90000);
+    const ask = await bootVenue(page, { ...NAMED, id: 'e2e-vn-zip-b' }, [NO_ZIP]);
+    await typeLine(ask, '100 Example Ln');
+    await ask.locator('[data-venue-suggestion]').first().click();
+    await ask.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.waitForTimeout(600);
+    const e = await stored(page);
+    expect(e).toMatchObject({ venueStreet: '100 Example Lane', venueCity: 'Annapolis', venueState: 'MD' });
+    expect(e.venueZip || '').toBe('');
+  });
+
+  test('(c) a typed street line with a ZIP and no state saves the ZIP', async ({ page }) => {
+    test.setTimeout(90000);
+    const ask = await bootVenue(page, { ...NAMED, id: 'e2e-vn-zip-c' }, []);
+    await typeLine(ask, '100 Example Ln, Annapolis 21401');
+    await ask.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.waitForTimeout(600);
+    expect((await stored(page)).venueZip).toBe('21401');
+  });
+
+  test('(d) a typed street line with no ZIP saves none', async ({ page }) => {
+    test.setTimeout(90000);
+    const ask = await bootVenue(page, { ...NAMED, id: 'e2e-vn-zip-d' }, []);
+    await typeLine(ask, '100 Example Ln, Annapolis, MD');
+    await ask.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.waitForTimeout(600);
+    expect((await stored(page)).venueZip || '').toBe('');
+  });
+
+  test('town capture: a picked town with a postcode saves the town, state and ZIP', async ({ page }) => {
+    test.setTimeout(90000);
+    const ask = await bootVenue(page, { ...HOME, id: 'e2e-vn-zip-town-pick' }, [TOWN_HIT]);
+    await expect(ask.getByText('Which town?')).toBeVisible();
+    await typeLine(ask, 'Annapolis');
+    await ask.locator('[data-venue-suggestion]').first().click();
+    await ask.getByRole('button', { name: 'Add the town', exact: true }).click();
+    await page.waitForTimeout(600);
+    expect(await stored(page)).toMatchObject({ venueCity: 'Annapolis', venueState: 'MD', venueZip: '21401' });
+  });
+
+  test('town capture: a typed town and ZIP saves the ZIP', async ({ page }) => {
+    test.setTimeout(90000);
+    const ask = await bootVenue(page, { ...HOME, id: 'e2e-vn-zip-town-typed' }, []);
+    await typeLine(ask, 'Annapolis, MD 21401');
+    await ask.getByRole('button', { name: 'Add the town', exact: true }).click();
+    await page.waitForTimeout(600);
+    expect(await stored(page)).toMatchObject({ venueCity: 'Annapolis', venueState: 'MD', venueZip: '21401' });
+  });
+
+  test('town capture: a typed street line with a ZIP and no state saves the ZIP', async ({ page }) => {
+    test.setTimeout(90000);
+    const ask = await bootVenue(page, { ...HOME, id: 'e2e-vn-zip-town-line' }, []);
+    await typeLine(ask, '100 Example Ln, Annapolis 21401');
+    await ask.getByRole('button', { name: 'Add the town', exact: true }).click();
+    await page.waitForTimeout(600);
+    expect((await stored(page)).venueZip).toBe('21401');
+  });
+});
+
+// The lodging cockpit's "Save the venue" field wrote the text as the venue's name, so a typed address lost its ZIP.
+test('the lodging cockpit venue field: a typed address keeps its ZIP, state and town', async ({ page }) => {
+  test.setTimeout(90000);
+  const plan = { id: 'E2E_zip_lodging', type: 'Birthday', name: "Mom's 70th", isDestination: true, venueCity: 'Santa Fe', venueState: 'NM',
+    date: '2027-06-20', endDate: '2027-06-24', guestMode: 'count', guestEstimate: 24, guestCount: 24, totalBudget: 9000, budget: [], guests: [], vendors: [], timeline: [] };
+  await page.addInitScript((e) => {
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e]));
+    localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', '1');
+    localStorage.setItem('ngw-v2-welcomed', '1');
+  }, plan);
+  await page.goto('./?demo=lodging');
+  await page.locator('.lc-venuegap').waitFor({ state: 'visible', timeout: 20_000 });
+  await page.locator('.lc-venuegap button').click();
+  const field = page.locator('#lc-venue[data-venue-field]');
+  await field.fill('The Lodge, 100 Example Ln, Santa Fe, NM 87501');
+  await page.getByRole('button', { name: 'Save the venue' }).click();
+  await page.waitForTimeout(600);
+  expect(await stored(page)).toMatchObject({ venueZip: '87501', venueState: 'NM', venueCity: 'Santa Fe' });
 });

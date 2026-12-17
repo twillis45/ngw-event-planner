@@ -24,7 +24,7 @@
 //   - naming the place ends "I'll sort this" (50-host run, 11/16/2026).
 // Returns { patch, msg } for the caller's save, or { error } in plain words.
 import { venueFor, setVenue } from './venueFor';
-import { placeZip } from './placeZip';
+import { placeZip, addressLineZip } from './placeZip';
 import { townFieldsToPersist, bareTownFields, bareTownNote } from './townFieldsToPersist';
 import { venueParked, unparkVenuePatch } from './venuePark';
 import { readState, parseVenueLocation, parseAnyLocation } from './cityText';
@@ -33,6 +33,10 @@ import { readState, parseVenueLocation, parseAnyLocation } from './cityText';
 function addressTail(v) {
   const hit = readState(v);
   if (!hit || !hit.zip) {
+    // A street line whose town ends in a ZIP with no state ("100 Example Ln, Annapolis 21401"): the line
+    // itself says it is an address, so the ZIP is kept (placeZip's addressLineZip, the one reader).
+    const zip = addressLineZip(v);
+    if (zip) return { venueZip: zip };
     // No ZIP: "8100 Example Way, Greenbelt, Md" still says its town and state
     // (parseVenueLocation's strict gate; "Md" reads as MD). A street with no
     // "City, ST" at its end says nothing, and nothing is guessed.

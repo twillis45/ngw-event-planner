@@ -27,4 +27,11 @@ describe('every place input in the shell routes through the one ZIP reader', () 
   it('the shell parses no ZIP of its own on a save path', () => {
     expect(/parsed\.zip \? \{ venueCity: parsed\.zip \}/.test(SHELL)).toBe(false);
   });
+  // The lodging cockpit's "Save the venue" field (LodgingCockpit VenueInPlace) wrote `{ venue: text }` straight
+  // to the plan, so a typed address lost its ZIP. It saves through typedPlaceEdit, the one rule every typed place uses.
+  it('the lodging cockpit venue field saves through typedPlaceEdit, not a bare { venue }', () => {
+    const LODGE = fs.readFileSync(path.join(here, '..', 'src', 'LodgingCockpit.jsx'), 'utf8');
+    expect(/patch\(\{ venue: t \}\)/.test(LODGE)).toBe(false);
+    expect(/typedPlaceEdit\(event, t\)/.test(LODGE)).toBe(true);
+  });
 });
