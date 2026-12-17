@@ -113,7 +113,7 @@ export const OUTDOOR_WORDS = Object.freeze([
   // estate grounds: no ruling recorded
   'estate grounds',
 
-  // lake: no ruling recorded
+  // ruling 12/17/2026: outdoor — lakeside events are open to the weather
   'lake',
 
   // riverside: no ruling recorded
