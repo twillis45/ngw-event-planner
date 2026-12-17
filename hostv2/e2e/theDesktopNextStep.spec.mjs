@@ -69,7 +69,7 @@ for (const vp of [D, IL]) {
     const s0 = await rect(segs.nth(0)), s1 = await rect(segs.nth(1));
     expect(Math.round(s1.x - s0.right), 'segments 8px apart').toBe(TOK.space.gapTight);
     const line = prog.locator('[data-dn-prog-line]');
-    await expect(line).toHaveText(/^Plan parts · \d+ of \d+ · What’s counted/);
+    await expect(line).toHaveText(/^Plan parts · (?:\d+ of \d+ basics set|All \d+ set)(?: · .+)? · What’s counted/);
     expect(await css(line, 'fontSize')).toBe(px(TOK.type.body));
     const rib = await page.evaluate(() => document.querySelectorAll('[data-dn-seg]').length);
     expect(rib).toBe(n);

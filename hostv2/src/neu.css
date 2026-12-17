@@ -129,6 +129,10 @@
     var(--neu-carve, inset 4px 4px 9px var(--neu-c-sh-dark));
 }
 .neu-strip:focus-visible{ outline:2px solid var(--steel); outline-offset:3px; }
+/* the row holds the title, the lights and the count; the one open part, when there is one, is named under it and ends in an ellipsis */
+.neu-strip{ flex-direction:column; align-items:stretch; justify-content:center; gap:4px; }
+.neu-strip-row{ display:flex; align-items:center; gap:14px; min-width:0; }
+.neu-strip-open{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--t-meta, 14px); color:var(--muted); }
 .neu-strip-t{ font-size:var(--t-meta, 14px); flex-shrink:0; }
 .neu-strip-lights{ flex:1; display:flex; align-items:center; justify-content:space-between; max-width:180px; }
 .neu-strip-n{ margin-left:auto; font-size:var(--t-btn, 13.5px); color:var(--muted); font-variant-numeric:tabular-nums; }

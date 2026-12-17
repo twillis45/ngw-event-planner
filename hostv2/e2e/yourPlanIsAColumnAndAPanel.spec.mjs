@@ -54,7 +54,7 @@ for (const [w, h] of [[1440, 900], [1920, 1080]]) {
     const size = (sel) => page.locator(sel).first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
     expect(await size(`${BOARD} .bento .tile-a > .t-label`), 'the section size, 20').toBe(20);
     // The count is one line over its bar; the three-line sentence it replaces is gone.
-    await expect(page.locator(`${BOARD} [data-ws-count]`)).toHaveText(/^\d+ of \d+ handled( · \d+ open)?$/);
+    await expect(page.locator(`${BOARD} [data-ws-count]`)).toHaveText(/^(?:\d+ of \d+ basics set|All \d+ set)( · \d+ open)?$/);
     expect(await shownCount(page, `${BOARD} .bento .tile-a > .v-meta`)).toBe(0);
     // The bar spans the panel and fills to the same count the line prints.
     const bar = await page.locator(`${BOARD} [data-ws-count]`).evaluate((c) => {

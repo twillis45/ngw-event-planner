@@ -39,7 +39,7 @@ test('a handled part opens its section: Date & time, Where it happens, Guests', 
   for (const [name, sheetText] of [['Date & time', /date/i], ['Where it happens', /venue|where/i], ['Guests', /guests/i]]) {
     await openPanel(page);
     const row = part(page, name);
-    await expect(row, name).toContainText('handled');
+    await expect(row, name).toContainText(/\bset\b/);
     expect(await row.evaluate((e) => e.tagName), `${name} is a button`).toBe('BUTTON');
     await row.click();
     const sh = partSurface(page);

@@ -1041,21 +1041,6 @@
    "evidence": "12/16 run on origin/neu-preview 07f3c7adc, retries 0: Error: an opened vendor at tablet-tall: rules 9, 3, 2 and clip | expect(received).toEqual(expected) // deep equality"
   },
   {
-   "id": "e2e/everySurfaceSaysTheSame.spec.mjs > 1180x820: one source for the doors, the count and the next step [desktop]",
-   "kind": "playwright",
-   "file": "e2e/everySurfaceSaysTheSame.spec.mjs",
-   "title": "1180x820: one source for the doors, the count and the next step",
-   "project": "desktop",
-   "area": "Plan counts",
-   "causeId": "C02",
-   "track": "b",
-   "firstSeen": "2026-12-15",
-   "firstSeenSource": "handoff/2026-12-15-session-state.md known-red list (name only)",
-   "cause": "S2: Next step says \"Plan parts 7 of 8\" while Your plan says \"3 of 12 sections done\"; parts vs sections is an owner call (HERO_R4 doc, session-state owner call 1).",
-   "status": "reproduced",
-   "evidence": "12/16 run on origin/neu-preview 07f3c7adc, retries 0: Error: S2 count: Next step says \"Plan parts · 7 of 8\", Your plan says \"3 of 12 sections done\" | expect(received).toEqual(expected) // deep equality"
-  },
-  {
    "id": "e2e/everySurfaceSaysTheSame.spec.mjs > 1180x820: one source for the doors, the count and the next step [landscape]",
    "kind": "playwright",
    "file": "e2e/everySurfaceSaysTheSame.spec.mjs",
@@ -1146,21 +1131,6 @@
    "evidence": "12/16 run on origin/neu-preview 07f3c7adc, retries 0: Error: S2 count: Next step says \"Plan parts · 7 of 8\", Your plan says \"3 of 12 sections done\" | expect(received).toEqual(expected) // deep equality"
   },
   {
-   "id": "e2e/everySurfaceSaysTheSame.spec.mjs > 1440x900: one source for the doors, the count and the next step [desktop]",
-   "kind": "playwright",
-   "file": "e2e/everySurfaceSaysTheSame.spec.mjs",
-   "title": "1440x900: one source for the doors, the count and the next step",
-   "project": "desktop",
-   "area": "Plan counts",
-   "causeId": "C02",
-   "track": "b",
-   "firstSeen": "2026-12-15",
-   "firstSeenSource": "handoff/2026-12-15-session-state.md known-red list (name only)",
-   "cause": "S2: Next step says \"Plan parts 7 of 8\" while Your plan says \"3 of 12 sections done\"; parts vs sections is an owner call (HERO_R4 doc, session-state owner call 1).",
-   "status": "reproduced",
-   "evidence": "12/16 run on origin/neu-preview 07f3c7adc, retries 0: Error: S2 count: Next step says \"Plan parts · 7 of 8\", Your plan says \"3 of 12 sections done\" | expect(received).toEqual(expected) // deep equality"
-  },
-  {
    "id": "e2e/everySurfaceSaysTheSame.spec.mjs > 1440x900: one source for the doors, the count and the next step [landscape]",
    "kind": "playwright",
    "file": "e2e/everySurfaceSaysTheSame.spec.mjs",
@@ -1241,21 +1211,6 @@
    "file": "e2e/everySurfaceSaysTheSame.spec.mjs",
    "title": "1440x900: one source for the doors, the count and the next step",
    "project": "wide",
-   "area": "Plan counts",
-   "causeId": "C02",
-   "track": "b",
-   "firstSeen": "2026-12-15",
-   "firstSeenSource": "handoff/2026-12-15-session-state.md known-red list (name only)",
-   "cause": "S2: Next step says \"Plan parts 7 of 8\" while Your plan says \"3 of 12 sections done\"; parts vs sections is an owner call (HERO_R4 doc, session-state owner call 1).",
-   "status": "reproduced",
-   "evidence": "12/16 run on origin/neu-preview 07f3c7adc, retries 0: Error: S2 count: Next step says \"Plan parts · 7 of 8\", Your plan says \"3 of 12 sections done\" | expect(received).toEqual(expected) // deep equality"
-  },
-  {
-   "id": "e2e/everySurfaceSaysTheSame.spec.mjs > 820x1180: one source for the doors, the count and the next step [desktop]",
-   "kind": "playwright",
-   "file": "e2e/everySurfaceSaysTheSame.spec.mjs",
-   "title": "820x1180: one source for the doors, the count and the next step",
-   "project": "desktop",
    "area": "Plan counts",
    "causeId": "C02",
    "track": "b",

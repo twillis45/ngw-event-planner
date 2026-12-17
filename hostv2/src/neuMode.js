@@ -11,6 +11,7 @@
 // one tap.
 
 import { ASK_LABEL } from '@app/lib/sectionDirectory';
+import { planPartsOpenName } from '@app/lib/planProgress';
 
 /** True only when the link asks for the depth look (?neu=1). */
 export function neuOn(search) {
@@ -54,7 +55,10 @@ export function planLights(ribbon, { late = false } = {}) {
     light: p.handled ? 'done' : p.now ? (late ? 'late' : 'needs') : 'open',
   }));
   const done = lights.filter((l) => l.light === 'done').length;
-  return { lights, done, total: lights.length };
+  // The count's wording and the one open part's name come from the one reader (lib/planProgress), never rebuilt here.
+  const phase = (ribbon && ribbon.phase) || null;
+  const openName = planPartsOpenName({ parts });
+  return { lights, done, total: lights.length, ...(phase ? { phase } : {}), ...(openName ? { openName } : {}) };
 }
 
 // ─── THE SURFACE SYSTEM (owner 12/8/2026, step 1 of the depth-look build) ───

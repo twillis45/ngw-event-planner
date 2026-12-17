@@ -200,7 +200,7 @@ for (const c of CASES.filter((x) => x.fault)) {
     try {
       const h = await readHero(page);
       expect(h.ask).toMatch(c.ask);
-      const m = /Plan parts\s*·\s*(\d+) of (\d+)/.exec(h.board) || /All (\d+) parts of your plan handled/.exec(h.board);
+      const m = /Plan parts\s*·\s*(\d+) of (\d+)/.exec(h.board) || /All (\d+) (?:set|parts of your plan handled)/.exec(h.board);
       expect(m, 'the plan-parts strip is on the screen').not.toBeNull();
       const all = m.length === 3 ? m[1] === m[2] : true;
       expect(all, `the screen says "${m[0]}" over the ask "${h.ask}": either the job belongs to a part (then the part is not handled) or the strip should not claim everything is`).toBe(false);

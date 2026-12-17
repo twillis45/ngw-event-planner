@@ -12,6 +12,7 @@ import './neu.css';
 // Haptics follow the one switch in Look & sound, at a strength you can feel (owner 12/11/2026).
 import { buzz } from './neuPress.js';
 import { VIBE_BANDS } from '@app/lib/feedback';
+import { planPartsCount, planPartsWord } from '@app/lib/planProgress';
 
 export default function HoldToConfirm({ label, hint = 'Hold to confirm · let go to cancel', onConfirm, ms = HOLD_MS }) {
   const [p, setP] = useState(0);
@@ -90,25 +91,30 @@ export default function HoldToConfirm({ label, hint = 'Hold to confirm · let go
 }
 
 /** The plan's lights under the step (planLights). Tapping opens Your plan. */
-export function PlanLights({ lights, done, total, onOpen }) {
+export function PlanLights({ lights, done, total, phase, openName, onOpen }) {
   if (!total) return null;
   const word = { done: 'done', needs: 'needs you', late: 'late', open: 'open' };
+  // The count's words come from the one reader: "7 of 8 basics set" / "All 8 set" before the day, and the one open part named beside it.
+  const prog = { done, total, phase };
   return (
     <button type="button" className="neu-strip" data-neu-lights onClick={onOpen}
-      aria-label={`Plan parts: ${done} of ${total} handled. Open Your plan`}>
+      aria-label={`Plan parts: ${done} of ${total} ${planPartsWord(prog)}.${openName ? ` ${openName}${/[.?!]$/.test(openName) ? '' : '.'}` : ''} Open Your plan`}>
       {/* “Plan parts”, not “Your plan”: the sidebar's “Your plan · N of 13
           sections” counts SECTIONS; this counts the ledger's parts (owner 12/9). */}
+      <span className="neu-strip-row">
       <span className="neu-strip-t">Plan parts</span>
       {/* ALL DONE IS ONE LIGHT (owner 12/9 1:41 PM, "yes" to one "All 8 done" light): eight green LEDs at once
           broke the one-light rule. Until then each part keeps its own light, so what still needs you shows. */}
       {total > 0 && done >= total ? (
-        <span className="neu-strip-all" data-neu-all-done><span className="neu-light is-done" aria-hidden="true" />All {total} done</span>
+        <span className="neu-strip-all" data-neu-all-done><span className="neu-light is-done" aria-hidden="true" />{planPartsCount(prog)}</span>
       ) : (<>
         <span className="neu-strip-lights" aria-hidden="true">
           {lights.map((l) => <span key={l.id} className={'neu-light is-' + l.light} title={l.label + ', ' + word[l.light]} />)}
         </span>
-        <span className="neu-strip-n">{done} of {total}</span>
+        <span className="neu-strip-n">{planPartsCount(prog)}</span>
       </>)}
+      </span>
+      {openName && <span className="neu-strip-open" data-neu-strip-open>{openName}</span>}
     </button>
   );
 }

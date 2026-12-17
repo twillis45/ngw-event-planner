@@ -157,7 +157,7 @@ export const countedParts = (lines) => {
     if (/^\+ \d+ more/.test(l)) continue;
     parts.push({ name: l, handled: false });
   }
-  const m = lines.map((l) => /^(\d+) of (\d+) parts? of your plan handled/.exec(l)).find(Boolean);
+  const m = lines.map((l) => /^(\d+) of (\d+) (?:basics set|parts? of your plan handled)/.exec(l)).find(Boolean);
   return { said: m ? [Number(m[1]), Number(m[2])] : null, parts };
 };
 

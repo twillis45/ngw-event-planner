@@ -20,7 +20,8 @@ describe('one strip under the depth look', () => {
   });
   it('the strip says what it counts: plan parts, in words', () => {
     expect(HOLD).toContain('<span className="neu-strip-t">Plan parts</span>');
-    expect(HOLD).toContain('{done} of {total}');
+    // the count's words come from the one reader (planPartsCount): "7 of 8 basics set", never "handled" before the day
+    expect(HOLD).toContain('{planPartsCount(prog)}');
     expect(HOLD).not.toContain('>Your plan</span>');
   });
 });
