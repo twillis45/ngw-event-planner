@@ -178,7 +178,7 @@ export function Token({ g, label, ini, state, onOpen, plus, ring }) {
 }
 
 /** The room (GI2/GI3/GI7): one token per guest, households as trays, an empty ring for each seat still open. */
-export function GuestRoom({ guests, planned, showReplies, openGuest, find, adding, reply }) {
+export function GuestRoom({ guests, planned, showReplies, openGuest, find, adding, reply, row }) {
   const ringOf = (g) => { if (!showReplies || rsvpState(g) !== 'pending' || !nudgedRecently(g)) return null; return Math.max(0.12, daysSinceNudge(g) / NUDGE_GAP_DAYS); };
   // A reply filter (lib/guestReplyFilter) narrows the room the way Find does: no open seats are drawn under it.
   const shown = findGuests(filterGuestsByReply(guests, reply), find);
@@ -201,6 +201,16 @@ export function GuestRoom({ guests, planned, showReplies, openGuest, find, addin
       const last = String(nx.name).trim().split(/\s+/).slice(-1)[0];
       trays.push({ label: last + ' household · a couple counts as two', rows: [r, nx] }); i += 1;
     } else loose.push(r);
+  }
+  // UNDER A REPLY FILTER THE ROOM IS ROWS (owner, 12/17/2026): the list's own row, handed in by GuestsPage (GuestRow, with its swipe), so a guest
+  // can be swiped to a reply or Removed here as on the classic list. One row component: this file draws none of its own. Without a filter the tokens stay.
+  if (reply && row && !adding) {
+    return (
+      <div className="neu-g-room is-rows" data-neu-g-room data-neu-rows>
+        {shown.length ? <div className="grp" data-names>{shown.map(row)}</div> : null}
+        {find && !shown.length && <p className="neu-g-fine">No one here matches.</p>}
+      </div>
+    );
   }
   const open = find || reply ? 0 : Math.max(0, (planned || 0) - guests.length - (adding ? adding.length : 0));
   const seats = Math.max(0, Math.min(open, SEATS_SHOWN - Math.min(guests.length, SEATS_SHOWN)));
@@ -292,7 +302,7 @@ export function GuestCounts({ ev, ps, planned, named, counts, showReplies, onLis
  * (nothing here reads the plan another way): the plan, its saver, the path, the questions, the add box's state.
  */
 export default function NeuGuestsBody({ p }) {
-  const { ev, save, ps, steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest, replyKey, setReplyKey, text, setText, add, couple, coupleName, preview, keepAsWritten, hint, answersLine, openAnswers, onUpdates, waiting, canAdd, onInvite, inviteVal, late, onInviteLate, openLock } = p;
+  const { ev, save, ps, steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest, replyKey, setReplyKey, row, text, setText, add, couple, coupleName, preview, keepAsWritten, hint, answersLine, openAnswers, onUpdates, waiting, canAdd, onInvite, inviteVal, late, onInviteLate, openLock } = p;
   // The find query is the kit's own when it hands one over (GuestsPage): the sheet's next/previous walk the list THIS box filters, so there is one query, not two.
   const [ownFind, setOwnFind] = useState('');
   const find = p.find !== undefined ? p.find : ownFind; const setFind = p.setFind || setOwnFind;
@@ -318,7 +328,7 @@ export default function NeuGuestsBody({ p }) {
           {!p.inPair && showReplies && replyFilterApplies(named) && setReplyKey && <ReplyStrip counts={counts} active={replyKey} onPick={setReplyKey} />}
           {named >= FIND_FROM && <input className="neu-g-find" id="findguest" type="search" placeholder="Find someone on the list" aria-label="Find someone on the list" value={find} onChange={(e) => setFind(e.target.value)} />}
           {showReplies && replyKey && <ReplyLine guests={guests} active={replyKey} onClear={() => setReplyKey(null)} />}
-          <GuestRoom guests={guests} planned={planned} showReplies={showReplies} openGuest={openGuest} find={find.trim()} reply={showReplies ? replyKey : null} adding={preview && preview.count > 0 ? preview.rows : null} />
+          <GuestRoom guests={guests} planned={planned} showReplies={showReplies} openGuest={openGuest} find={find.trim()} reply={showReplies ? replyKey : null} row={row} adding={preview && preview.count > 0 ? preview.rows : null} />
           {preview && preview.count > 0 && <AddingNotes rows={preview.rows} />}
           {ps.locked > 0 && openLock && <p className="neu-g-fine" data-locked-note>{'Food and seats size to ' + ps.locked + '. A late reply? '}<button type="button" className="neu-g-link" onClick={openLock}>Reopen it</button></p>}
           {late && onInviteLate && (<div className="neu-g-late" data-neu-late>

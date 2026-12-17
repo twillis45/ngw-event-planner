@@ -2,6 +2,16 @@
   {
     "date": "2026-12-17",
     "through": "next",
+    "headline": "Swipe a guest when you filter the list",
+    "bullets": [
+      "Tap Coming, Maybe, No reply or Can\u2019t and the list shows names as rows. Swipe a row right for Coming or Maybe, left for Can\u2019t make it, No reply or Remove.",
+      "A short swipe opens the keys. A long one sets the reply. The saved line with Undo stays in view.",
+      "Tap a name to open the guest, where the same replies are keys. With no filter on, the list stays the round name buttons."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
     "headline": "Search finds what your plan calls things",
     "bullets": [
       "Type venue, food or a part\u2019s name, like Where it happens, and Search takes you to it. It used to read only the small notes under each section.",

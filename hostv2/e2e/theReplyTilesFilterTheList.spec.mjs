@@ -27,7 +27,8 @@ const boot = async (page, w, h, ev) => {
   const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();
   await openSectionByName(page, 'Guests'); await sheetSettled(page);
 };
-const names = (page) => page.locator('[data-guests-kit] [data-neu-g-room] .neu-g-tok:not(.is-plus)');
+// A name is a token with no filter on and the list's own row under one (slice 2, 12/17/2026: the filtered room is rows, with the swipe).
+const names = (page) => page.locator('[data-guests-kit] [data-neu-g-room] :is(.neu-g-tok:not(.is-plus), .row.guest)');
 const line = (page) => page.locator('[data-reply-line]');
 const title = (page) => page.locator('[role="dialog"][aria-label]:not([data-guests-kit]) .sheethead h2, [data-sib-stage] .dhead').first();
 
