@@ -8,7 +8,7 @@
 //   1  Food & drinks: "YOUR CHOICES" and "BRINGING · 0 OF 8 SPOKEN FOR"
 //   2  the board's date line: "THU, DEC 17 · 18 DAYS" above the name
 //   3  "THEN, IN ORDER" over the next steps
-//   4  What's counted: "WHAT'S COUNTED" and "YOUR PLAN, PART BY PART"
+//   4  What's counted: "WHAT'S COUNTED", its headline and its group labels
 //   5  the question screen's guide line, "Mostly on course — …", in italic serif
 // Each is read as the host sees it: the rendered words in sentence case, no
 // uppercase transform and no small-caps variant, and the guide line in the
@@ -102,7 +102,7 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     noCaps(t, '"Then, in order"');
   });
 
-  test(`What's counted: its bar and "Your plan, part by part" — ${w}x${h}`, async ({ page }) => {
+  test(`What's counted: its bar, its headline and its labels — ${w}x${h}`, async ({ page }) => {
     await boot(page, w, h);
     await openWhatsCounted(page);
     const bar = page.locator('#whats-counted .wc-bar-t');
@@ -110,11 +110,11 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     const b = await read(bar);
     expect(b.text).toBe('What’s counted');
     noCaps(b, 'the What’s counted bar');
-    const parts = page.locator('#whats-counted .shelf-label', { hasText: /part by part/i });
-    await expect(parts).toBeVisible();
-    const p = await read(parts);
-    expect(p.text).toBe('Your plan, part by part');
-    noCaps(p, '"Your plan, part by part"');
+    // The rebuilt panel (12/17/2026) has no "Your plan, part by part" heading: its headline and its group labels are sentence case.
+    const head = page.locator('#whats-counted [data-wc-head]');
+    await expect(head).toBeVisible();
+    noCaps(await read(head), 'the What’s counted headline');
+    for (const lab of await page.locator('#whats-counted .neu-wc-lab:visible').all()) noCaps(await read(lab), 'a What’s counted group label');
   });
 
   test(`Food & drinks: "Your choices" and "Bringing" are sentence-case headings — ${w}x${h}`, async ({ page }) => {

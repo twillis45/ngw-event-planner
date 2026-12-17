@@ -42,22 +42,20 @@ test('THE PLAN PARTS READ AS ENGLISH, not as engine keys', async ({ page }) => {
   await expect(page.getByText(/How much do you want to spend\?/i)).toBeVisible({ timeout: 20000 });
 
   await openWhatsCounted(page);
-  const rows = await page.evaluate(() => {
-    const head = [...document.querySelectorAll('*')].find((el) => !el.children.length
-      && /Your plan, part by part/i.test(el.textContent || ''));
-    if (!head) return null;
-    const box = head.parentElement;
-    return [...box.querySelectorAll('.line, .frow')]
-      .map((r) => (r.innerText || '').replace(/\s+/g, ' ').trim())
-      .filter(Boolean);
-  });
+  const rows = await page.evaluate(() => [...document.querySelectorAll('#whats-counted [data-plan-part]')]
+    .map((r) => (r.innerText || '').replace(/\s+/g, ' ').trim()).filter(Boolean));
   expect(rows, 'the plan-parts list is on screen').toBeTruthy();
   expect(rows.length).toBeGreaterThan(0);
 
   for (const row of rows) {
     const first = row.split(/\s|·/)[0].toLowerCase();
-    // No row may LEAD with a bare engine key.
-    expect(ENGINE_IDS).not.toContain(first);
+    // No row may LEAD with a bare engine key. A row now leads with the part's
+    // NAME (12/17/2026), so an id that is also a plain English name ("food",
+    // "budget") may lead, but only with its state word and reason after it;
+    // the compound keys may never show.
+    const PLAIN = ['food', 'budget', 'vendors', 'rain', 'location', 'lodging'];
+    if (PLAIN.includes(first)) expect(row.split(/\s+/).length, `"${row}" has more than its name`).toBeGreaterThan(2);
+    else expect(ENGINE_IDS).not.toContain(first);
     // …and no row may be empty, which is what a null cueLabel produced behind
     // a navigation chevron.
     expect(row.replace(/[›\s]/g, '').length).toBeGreaterThan(0);

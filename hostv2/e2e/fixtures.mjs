@@ -121,6 +121,11 @@ export const openWhatsCounted = async (page) => {
   const panel = page.locator('#whats-counted');
   if (!(await panel.count())) return;
   if ((await panel.getAttribute('inert')) !== null) {
+    // Beside the sidebar the "Your plan" header is a plain entry (12/17/2026): it goes to Your plan, whose progress line is the door.
+    if (!(await page.locator('[aria-controls="whats-counted"]:visible').count())) {
+      const side = page.locator('[data-side-prog]:visible');
+      if (await side.count()) { await side.first().click(); await page.waitForTimeout(500); }
+    }
     await page.locator('[aria-controls="whats-counted"]:visible').first().click();
   }
   await page.waitForFunction(() => {

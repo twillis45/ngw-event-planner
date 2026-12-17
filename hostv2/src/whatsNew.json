@@ -2,6 +2,16 @@
   {
     "date": "2026-12-17",
     "through": "next",
+    "headline": "What\u2019s counted shows what is open first",
+    "bullets": [
+      "It opens with a plain line, like \u201c2 parts still open.\u201d Each open part comes first, with why it is open and what to do about it.",
+      "Parts that are set sit below as keys. Tap one to open its section. The Checklist, Calls and People rows follow, and there is one Close.",
+      "Tapping the plan strip on your phone now opens Your plan with this open, and the Your plan heading in the sidebar takes you to Your plan."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
     "headline": "Something else now shows more kinds of events",
     "bullets": [
       "Tapping Something else under What\u2019s the occasion shows every kind of event, grouped. Pick one and the questions go on, or tap Back to the short list.",
