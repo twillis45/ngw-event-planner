@@ -77,10 +77,10 @@ for (const theme of ['dark', 'light']) {
         expect(m.done).toEqual(['datetime', 'location', 'venueaddress', 'headcount']);
         expect(m.now).toEqual(['food']);
         expect(m.now[0]).toBe(m.heroPart);
-        expect(m.foot).toMatch(/^4 of 7 handled/);
+        expect(m.foot).toMatch(/^4 of 7 basics set/);
         // The count's denominator grows a week out, when shopping joins the
         // plan (audit C P1-8; owner wording: "starts"): the line says so rather than changing silently.
-        expect(m.foot).toMatch(/^4 of 7 handled · shopping starts Mar 13/);
+        expect(m.foot).toMatch(/^4 of 7 basics set · shopping starts Mar 13/);
         // ONE DATE ONCE (parent review, 11/23/2026): no date is printed twice.
         const dates = m.foot.match(/[A-Z][a-z]{2} \d{1,2}\b/g) || [];
         expect(new Set(dates).size, `dates on the line: ${dates.join(', ')}`).toBe(dates.length);

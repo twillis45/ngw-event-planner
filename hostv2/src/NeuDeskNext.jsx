@@ -14,16 +14,19 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Ref } from './Ref.jsx';
 import './neu.css';
 import { Glyph } from './glyphs';
+import { planPartsCount, planPartsOpenName } from '@app/lib/planProgress';
 
 export function NeuDnProgress({ ribbon, open, onToggle }) {
   if (!ribbon || !ribbon.parts || !ribbon.parts.length) return null;
+  // The count's words and the one open part's name come from the one reader (lib/planProgress).
+  const openName = planPartsOpenName(ribbon);
   return (
     <div className="neu-dn-prog" data-dn-prog>
       <span className="neu-dn-segs" aria-hidden="true">
         {ribbon.parts.map((p) => <i key={p.id} className="neu-dn-seg" data-dn-seg data-state={p.handled ? 'done' : p.now ? 'now' : 'open'} />)}
       </span>
       <button type="button" className="neu-dn-line" data-dn-prog-line aria-expanded={open} aria-controls="whats-counted" onClick={onToggle}>
-        {'Plan parts · ' + ribbon.done + ' of ' + ribbon.total}<span className="neu-dn-dot"> · </span><b>{open ? 'What’s counted ▴' : 'What’s counted ▾'}</b>
+        <span className="neu-dn-count">{'Plan parts · ' + planPartsCount(ribbon)}</span>{openName && <span className="neu-dn-open" data-dn-open><span className="neu-dn-dot"> · </span>{openName}</span>}<span className="neu-dn-dot"> · </span><b>{open ? 'What’s counted ▴' : 'What’s counted ▾'}</b>
       </button>
     </div>
   );

@@ -238,7 +238,7 @@ import { isPastEvent } from '@app/lib/closeoutIntel';
 import { setLesson, getLesson, vendorMemoryFor, summarizeVendorMemory } from '@app/lib/eventMemory';
 import { purgeStaleOutbox, readEventRsvps, isRsvpApiConfigured, checkRsvpCapability } from '@app/lib/api/rsvp';
 import { deleteAccount, isAccountDeletionAvailable } from '@app/lib/api/account';
-import { effectiveDone, invitesOut, timelineStepResolved, checklistProgress, TRIP_DETAILS_DRAFT } from '@app/lib/taskEngine';
+import { invitesOut, timelineStepResolved, checklistProgress, TRIP_DETAILS_DRAFT } from '@app/lib/taskEngine';
 import Papa from 'papaparse';
 import QRCode from 'qrcode';
 import { PLATFORMS, toCSV, COLUMNS, exportFileSlug } from '@app/lib/csvParsers';
@@ -489,7 +489,7 @@ import { datePremiumLine } from '@app/lib/estimatorFactors';
 import { listTotal, allInTotal, perHeadLine } from '@app/lib/planCosts';
 import { landingStage } from '@app/lib/landingStage';
 import { checklistPhases, upNextStep, stepWhen, stepDateText, keepDinnerTogether } from '@app/lib/checklistPhases';
-import { planPartsProgress, planPartsLine, planPartsCount } from '@app/lib/planProgress';
+import { planPartsProgress, planPartsLine, planPartsCount, planPartsOpenName, planPartsWord } from '@app/lib/planProgress';
 import { planRunway, planRunwayLine } from '@app/lib/planRunway';
 import { calmerOrder, applyOrder, onTrackLine, tightLine } from '@app/lib/calmerOrder';
 import { shopRunFor } from '@app/lib/shopTaskItems';
@@ -14623,7 +14623,7 @@ export default function HostShellV2() {
                 {tallRibbon && phonePill && !dayHero && !isPast && (
                   <div className="pp-prog" data-pp-prog>
                     <button type="button" className="pp-prog-b" aria-expanded={handledOpen} aria-controls="whats-counted"
-                      aria-label={planPartsCount(tallRibbon, 'parts of your plan') + '. What’s counted.'}
+                      aria-label={planPartsCount(tallRibbon) + '. What’s counted.'}
                       onClick={() => setHandledOpen((o) => !o)}>
                       {!neuMode && (
                       <span className="pp-segs" aria-hidden="true">
@@ -14999,7 +14999,7 @@ export default function HostShellV2() {
                         status={statusNode}
                         receipt={calmReceipt}
                         segments={plateCounts && orient ? orient.segments : []}
-                        line={plateCounts ? (hairlineLabel(orient, { calm: true }) || `${cpDone} of ${cpTotal} plan parts handled`) : null}
+                        line={plateCounts ? (hairlineLabel(orient, { calm: true }) || planPartsCount({ done: cpDone, total: cpTotal })) : null}
                         names={cpTotal > 0 ? partNames : null}
                         expiry={cpTotal > 0 && ledgerExpiry && ledgerExpiryShort && !(tallTablet && tallRibbon) ? `${ledgerExpiryShort} is when ${ledgerExpiry.what}.` : null}
                         onLook={lookAround} />
@@ -15036,7 +15036,7 @@ export default function HostShellV2() {
                             host killed the continuous fill for. Use the engine's own noun. */}
                         {/* ONE PLACE (owner, 11/23/2026): where the progress sits on
                             top (the tall ribbon, the phone's line), the count is said there. */}
-                        {!(ttHead && tallRibbon) && <p className="cp-prog">{hairlineLabel(orient, { calm: true }) || `${cpDone} of ${cpTotal} plan parts handled`}</p>}
+                        {!(ttHead && tallRibbon) && <p className="cp-prog">{hairlineLabel(orient, { calm: true }) || planPartsCount({ done: cpDone, total: cpTotal })}</p>}
                         {partNames && !(ttHead && tallRibbon) && <p className="cp-parts">{partNames}</p>}
                         {/* The denominator moves, so say when. This is the whole reason
                             phaseProgress now emits nextLedgerChange. The tall ribbon's
@@ -16803,7 +16803,7 @@ export default function HostShellV2() {
                       and the bar cannot disagree. */}
                   {shellOn && planView === 'plan' && planTotal > 0 && (
                     <p className="ws-count" data-ws-count data-done={planDone} data-total={planTotal}>
-                      {planDone} of {planTotal} handled
+                      {planPartsCount(planParts)}
                       {planTotal > planDone && <span>{' · '}{planTotal - planDone} open</span>}
                     </p>
                   )}
@@ -16845,10 +16845,10 @@ export default function HostShellV2() {
                         // tail left with it — the hero now has ONE next action
                         // (the Start-here row above), and a second naming here
                         // would be the double-telling this screen keeps killing.
-                        sub = 'parts of your plan handled';
+                        sub = planPartsWord(planParts) === 'set' ? 'basics set' : 'parts of your plan handled';
                       }
-                      else if (openTasks > 0) sub = <>parts of your plan handled — but <b>{openTasks}</b> checklist step{openTasks === 1 ? '' : 's'} still on the list. Not done yet.</>;
-                      else sub = 'parts of your plan handled and the checklist is clear — ready for the day.';
+                      else if (openTasks > 0) sub = <>{planPartsWord(planParts) === 'set' ? 'basics set' : 'parts of your plan handled'} — but <b>{openTasks}</b> checklist step{openTasks === 1 ? '' : 's'} still on the list. Not done yet.</>;
+                      else sub = (planPartsWord(planParts) === 'set' ? 'basics set' : 'parts of your plan handled') + ' and the checklist is clear — ready for the day.';
                       return (
                         <>
                           <div className="t-num" style={{ fontSize: 'clamp(26px,8cqw,34px)' }}>
@@ -17333,8 +17333,13 @@ export default function HostShellV2() {
                     // "N handled" here counted RECOMMENDATIONS (a different unit) and
                     // printed "4 handled" under a "6 of 7" strip (P1-3). Handled is the
                     // plan's parts, from the one reader.
+                    // WORDS FOLLOW THE TEST (owner 12/17/2026): before the day a part
+                    // is "set" (it is there), not "handled", and the one open part is
+                    // named. The checklist, the calls and the guests are counted on
+                    // their own, below, and stay outside this count.
+                    const openOne = planParts ? planPartsOpenName(planParts) : null;
                     const bits = [
-                      planParts ? planPartsLine(planParts) : null,
+                      planParts ? planPartsLine(planParts) + (openOne ? ' · ' + openOne : '') : null,
                       n('Working') ? n('Working') + ' in progress' : null,
                       n('Blocked') ? n('Blocked') + ' need' + (n('Blocked') === 1 ? 's' : '') + ' unblocking' : null,
                     ].filter(Boolean);
@@ -17354,7 +17359,7 @@ export default function HostShellV2() {
                         {/* …and not over an open part of the plan (audit 2 lane C P1-9):
                             the wedding's After read "all clear" above "Settle up with
                             Bluemont Vineyard" and $12,000 unpaid. */}
-                        {bits.join(' · ')}{(n('Blocked') || !listIsCalm || ((phaseCues && phaseCues.items) || []).some(c => c && !c.handled)) ? '' : ' · all clear'}
+                        {bits.join(' · ')}{(n('Blocked') || !listIsCalm || ((phaseCues && phaseCues.items) || []).some(c => c && !c.handled)) ? '' : ' · all clear'}{planParts ? '. The checklist, calls and guests are counted on their own below.' : ''}
                       </p>
                     );
                   })()}
@@ -17375,7 +17380,7 @@ export default function HostShellV2() {
                           style={{ padding: '5px 0', width: '100%', minHeight: 44, alignItems: 'center', background: 'none', border: 0, font: 'inherit', textAlign: 'left', cursor: partCanOpen(c) ? 'pointer' : 'default' }}
                           onClick={() => openPart(c)} disabled={!partCanOpen(c)}>
                           <span className="of">{areaLabelFor(c.id, event)}</span>
-                          <span className="amt" style={{ color: 'var(--ok)', fontWeight: 600 }}>handled{partCanOpen(c) ? <Glyph name="chevron" size={12} style={{ color: 'var(--faint)', marginLeft: 'var(--sp-2)' }} /> : null}</span>
+                          <span className="amt" style={{ color: 'var(--ok)', fontWeight: 600 }}>{planParts ? planPartsWord(planParts) : 'set'}{partCanOpen(c) ? <Glyph name="chevron" size={12} style={{ color: 'var(--faint)', marginLeft: 'var(--sp-2)' }} /> : null}</span>
                         </button>
                       ) : (
                         <button key={c.id || i} className="frow" data-plan-part={c.id} style={{ padding: 'var(--sp-2) 2px', minHeight: 44, alignItems: 'center' }}
@@ -17553,16 +17558,15 @@ export default function HostShellV2() {
                       : null;
                     // HOST WORDS, never percentages: the engine's checklist note can
                     // read "73%" — remap it to the honest count from the SAME
-                    // timeline the pillar was scored on ("11 of 15 done").
-                    // RECON-I3: the pillar was scored on effectiveDone — the note
-                    // must count on the same basis or the pill contradicts itself.
-                    const tlDone = (event.timeline || []).filter(t => {
-                      if (!t) return false;
-                      try { return effectiveDone(event, t); } catch { return !!t.done; }
-                    }).length;
-                    const tlTotal = (event.timeline || []).length;
-                    const checklistPill = readiness.timeline && /%/.test(String(readiness.timeline.note || '')) && tlTotal
-                      ? { ...readiness.timeline, note: tlDone + ' of ' + tlTotal + ' done' }
+                    // timeline the pillar was scored on ("11 of 15 steps checked off").
+                    // ONE READER (taskEngine.checklistProgress, 12/17/2026): the count
+                    // the Checklist page and the family page print — a step is checked
+                    // off when it is ticked or the plan proves it handled, and retired
+                    // steps leave the denominator. This rebuilt it from the raw
+                    // timeline and counted retired steps in the total.
+                    const cl = checklistProgress(event);
+                    const checklistPill = readiness.timeline && /%/.test(String(readiness.timeline.note || '')) && cl.total
+                      ? { ...readiness.timeline, note: cl.done + ' of ' + cl.total + ' steps checked off' }
                       : readiness.timeline;
                     const pillars = [
                       // CANONICAL (queue item 10, ruled 2026-07-08): V2's
@@ -18105,7 +18109,7 @@ export default function HostShellV2() {
           // Where the plan stands (canvas QE boards): a bead per plan part and the count in words, from the ribbon's own reader.
           parts={shellRibbon && shellRibbon.parts && shellRibbon.parts.length ? shellRibbon.parts.map((p) => (p.handled ? 'done' : p.now ? 'now' : 'open')) : null}
           partsLine={(() => { try { if (!shellRibbon || !shellRibbon.total) return null; const nx = (shellRibbon.parts || []).find((p) => p.now) || (shellRibbon.parts || []).find((p) => !p.handled);
-            return [planPartsCount(shellRibbon, 'parts'), nx ? areaLabelFor(nx.id, event) + ' is next' : ''].filter(Boolean).join(' · '); } catch { return null; } })()}
+            return [planPartsCount(shellRibbon), nx ? areaLabelFor(nx.id, event) + ' is next' : ''].filter(Boolean).join(' · '); } catch { return null; } })()}
           // Big screens (QE-IL): the engine's lead and the next three, the plan's own order and words.
           lead={queue[0] ? { title: String(queue[0].title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, ''), sub: (() => { try { const r = getActionReason(queue[0], { event }); return r && r.text ? r.text : ''; } catch { return ''; } })(), late: Number(queue[0].dueInDays) < 0 } : null}
           then={queue.slice(1, 4).map((a) => ({ title: String(a.title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, ''),

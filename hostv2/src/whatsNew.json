@@ -2,6 +2,16 @@
   {
     "date": "2026-12-17",
     "through": "next",
+    "headline": "The plan strip says how many basics are set and names the open one",
+    "bullets": [
+      "It now reads \u201c7 of 8 basics set\u201d instead of \u201chandled\u201d, because each basic only needs its date, place or count to be filled in.",
+      "When one basic is still open, the strip and What\u2019s counted name it. What\u2019s counted says the checklist, calls and guests are counted on their own.",
+      "The Checklist note in What\u2019s counted now reads \u201cN of M steps checked off\u201d, the same count as the checklist."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
     "headline": "Your guests are the first thing on Guests",
     "bullets": [
       "On a wide screen, Guests opens on your guest list, with the reply ring and counts above it.",

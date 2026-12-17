@@ -47,6 +47,7 @@ import { suggestedBudget } from './budgetChoices';
 import { startTimeIsConfirmed } from './startTime';
 import { lodgingIsHeld, lodgingAsk } from './lodgingIntel';
 import { SURFACES } from './surfaceRegistry';
+import { planPartsLine } from './planProgress';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const daysTo = (dateStr, now) => {
@@ -595,7 +596,7 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
   // (see lib/exhaleGate) — not to a checklist that cannot.
   const summary = noDate && !String(ev.date || '').trim()
     ? 'Add the event date to time the plan'
-    : left === 0 ? `All ${total} part${total === 1 ? '' : 's'} of your plan handled` : `${done} of ${total} parts of your plan handled`;
+    : (planPartsLine({ total, done, allHandled: left === 0 }) || '');
   return {
     phase, label, completedCount: done, totalCount: total,
     progress: total ? done / total : 0,
