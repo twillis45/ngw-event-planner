@@ -40,6 +40,16 @@
   {
     "date": "2026-12-16",
     "through": "next",
+    "headline": "Planned meals now count in your budget",
+    "bullets": [
+      "On a trip where you pay for the group dinners out, your budget now includes them as a planned estimate, marked est., once you have said how many guests are coming.",
+      "Meals with no price are counted (\u201c3 meals not priced\u201d) instead of reading as $0, and a hotel trip no longer shows a grocery estimate as the celebration dinner.",
+      "Who pays for dinners out is only what you pick. A shared pool no longer decides it for you."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
     "headline": "Dining out is not a reason to hire",
     "bullets": [
       "A hotel or a day trip means meals out, so its card offers no \u201cHire a caterer\u201d and no \u201cReady-to-eat dishes.\u201d It points to Food across the trip.",

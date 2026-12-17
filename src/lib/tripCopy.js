@@ -40,7 +40,6 @@ const WORDS = {
     mealsOut: (n) => `${n} meal${n === 1 ? '' : 's'} out together`,
     mealsIn: (n) => `${n} meal${n === 1 ? '' : 's'} cooked in`,
     mealsInSub: 'Groceries for the two of you',
-    mealsOutPayerHost: 'You cover them · dinners at $25–$75 a head',
     mealsOutSummary: (n) => `${n} out together`,
     mealsInSummary: (n) => `${n} cooked in`,
   },

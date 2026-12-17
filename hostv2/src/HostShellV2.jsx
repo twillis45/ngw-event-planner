@@ -246,7 +246,7 @@ import { deriveEventPhaseProgress, nextPlanAttentionDate } from '@app/lib/phaseP
 import { deriveEventCompressionSummary, taskUrgencyChip, dateIsClose } from '@app/lib/workflowCompression';
 import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
-import { hostSpending } from '@app/lib/hostSpending';
+import { hostSpending, mealsNotPricedLine } from '@app/lib/hostSpending';
 import { whatMoved, whatMovedLine, movesHeadcount } from '@app/lib/whatMoved';
 import { shoppingSpent, shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped, paidQtyPatch } from '@app/lib/shoppingSpent';
 import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
@@ -470,8 +470,8 @@ import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
 import { guestItinerary, dayLabelFor } from '@app/lib/itinerary';
 import { noBoardNote, tripWord, tripKind, mealPlanWords, stayLabelWords } from '@app/lib/tripCopy';
 import { STAY_TYPES, stayTypeOf, stayPatch, mealPlansOffered, noKitchenWords, EAT_OUT } from '@app/lib/stayTypes';
-import { tripDays, celebrationNight, celebrationTitle, celebrationPlace, aroundMeals, mealsOutPayer, placeWithArticle, MEAL_PLANS, MEAL_MODES, MEAL_PAYERS, MEAL_LABEL, tripIsMultiDay, DINNER_GROUP, groupDinnerSteps } from '@app/lib/tripMeals';
-import { celebrationApplies, tripFoodMoney, tripFoodReading, aroundSummary, dinnerParts, RESTAURANT_DINNER } from '@app/lib/tripFood';
+import { tripDays, celebrationNight, celebrationTitle, celebrationPlace, aroundMeals, mealsOutPayer, placeWithArticle, MEAL_PLANS, MEAL_MODES, MEAL_PAYERS, MEAL_LABEL, restaurantBand, tripIsMultiDay, DINNER_GROUP, groupDinnerSteps } from '@app/lib/tripMeals';
+import { celebrationApplies, tripFoodMoney, tripFoodReading, aroundSummary, dinnerParts, RESTAURANT_DINNER, mealsOutPayerLine } from '@app/lib/tripFood';
 import { spanIntel, shouldAskSpan } from '@app/lib/eventSpan';
 import { mayExhale, calmVetoFor } from '@app/lib/exhaleGate';
 import { checklistRouteFor, actionRoute, upNextRoute } from '@app/lib/taskRoute';
@@ -9542,20 +9542,20 @@ export default function HostShellV2() {
         <div className="fstat-list" style={{ marginTop: 'var(--sp-3)' }}>
           {trip.cel && mo.celebration && (
             <button type="button" className="fstat" data-layer="celebration" onClick={() => setSheet({ kind: 'celebration' })}>
-              <span className="fstat-l">The celebration<span className="trip-part-sub">{mo.celebration.title} · {mo.celebration.basis === 'restaurant' ? 'the restaurant’s rate, before drinks, tax and tip' : 'this spread’s estimate · all in'}</span></span>
-              <RowValue status="open" chev>{mo.celebration.low != null ? money(mo.celebration.low, mo.celebration.high) : 'needs a guest count'}</RowValue>
+              <span className="fstat-l">The celebration<span className="trip-part-sub">{mo.celebration.title} · {mo.celebration.basis === 'restaurant' ? 'the restaurant’s rate, before drinks, tax and tip' : mo.celebration.needs === 'priceSource' ? 'no shopping list on this stay to price it' : 'this spread’s estimate · all in'}</span></span>
+              <RowValue status="open" chev>{mo.celebration.low != null ? money(mo.celebration.low, mo.celebration.high) : mo.celebration.needs === 'priceSource' ? 'needs a price source' : 'needs a guest count'}</RowValue>
             </button>
           )}
           <button type="button" className="fstat" data-layer="around" onClick={() => goToSection('days')}>
             <span className="fstat-l">{trip.cel ? 'Around it' : 'Meals on the trip'}<span className="trip-part-sub">{reading.kind === 'included' ? `${mo.around.total} meals · the stay serves them` : mo.around.planned ? `${mo.around.total} meals · ${summary}` : `${mo.around.total} meals · not planned yet`}</span></span>
-            <RowValue status={reading.kind === 'included' ? 'settled' : rowStatus({ settled: !!mo.around.planned })} chev>{reading.kind === 'included' ? 'included' : mo.around.planned ? (by.out && by.out.low ? `${money(by.out.low, by.out.high)} to you` : '$0 to you') : 'plan them'}</RowValue>
+            <RowValue status={reading.kind === 'included' ? 'settled' : rowStatus({ settled: !!mo.around.planned })} chev>{reading.kind === 'included' ? 'included' : mo.around.planned ? (by.out && by.out.low ? `${money(by.out.low, by.out.high)} to you` : by.out && by.out.count > 0 && by.out.payer == null ? 'who pays?' : '$0 to you') : 'plan them'}</RowValue>
           </button>
         </div>
         {mo.around.planned > 0 && (
           <div className="trip-around" data-around-rows>
             {by.out && by.out.count > 0 && (
-              <div className="trip-money-line"><span>{tripWord(event, 'mealsOut', (n) => `${n} group meal${n === 1 ? '' : 's'} out`)(by.out.count)}<span className="trip-part-sub">{by.out.payer === 'host' ? 'You cover them · dinners at $25–$75 a head' : by.out.payer === 'split' ? 'Split evenly at the table' : 'Each pays · about $25–$75 a head a dinner'}</span></span>
-                <strong>{by.out.payer === 'host' ? (by.out.low ? `${money(by.out.low, by.out.high)}${by.out.unpriced ? ' + needs a price source' : ''}` : 'needs a price source') : '$0 to you'}</strong></div>
+              <div className="trip-money-line"><span>{tripWord(event, 'mealsOut', (n) => `${n} group meal${n === 1 ? '' : 's'} out`)(by.out.count)}<span className="trip-part-sub">{mealsOutPayerLine(by.out.payer)}</span></span>
+                <strong>{by.out.payer == null ? 'who pays?' : by.out.payer === 'host' ? (by.out.low ? `${money(by.out.low, by.out.high)}${by.out.unpriced ? ' + needs a price source' : ''}` : 'needs a price source') : '$0 to you'}</strong></div>
             )}
             {by.house && by.house.count > 0 && (
               <div className="trip-money-line"><span>{tripWord(event, 'mealsIn', (n) => `${n} meal${n === 1 ? '' : 's'} at the house`)(by.house.count)}<span className="trip-part-sub">{tripWord(event, 'mealsInSub', 'Groceries for the group · one person holds the list')}</span></span><em>needs a price source</em></div>
@@ -9564,7 +9564,7 @@ export default function HostShellV2() {
               <div className="trip-money-line"><span>{by.own.count} on your own<span className="trip-part-sub">Each person buys their own</span></span><strong>$0 to you</strong></div>
             )}
             {(mo.sources.length > 0 || (by.out && by.out.count > 0)) && (
-              <p className="v-meta">Restaurant figures: a three-course mid-range dinner for two is $50–$150 nationally (UC Berkeley Cal Dining and Indiana University Catering menus, Numbeo US restaurant data, fetched 8/18/2026). Not adjusted for {vf.city || 'the destination'}. No registered source prices a group breakfast, lunch, or a grocery run per meal, so those are not priced.</p>
+              <p className="v-meta">Restaurant figures: a three-course mid-range dinner for two is {restaurantBand(2)} nationally (UC Berkeley Cal Dining and Indiana University Catering menus, Numbeo US restaurant data, fetched 8/18/2026). Not adjusted for {vf.city || 'the destination'}. No registered source prices a group breakfast, lunch, or a grocery run per meal, so those are not priced.</p>
             )}
           </div>
         )}
@@ -19877,7 +19877,7 @@ export default function HostShellV2() {
                         <strong>{fmt(cm.low)}–{fmt(cm.high)}</strong>
                       </div>
                     ) : (
-                      <p className="v-meta">No number yet — Food, drinks & supplies prices it once there is a guest count.</p>
+                      <p className="v-meta">{cm && cm.needs === 'priceSource' ? 'No number yet — a stay with no kitchen has no shopping list to price this dinner.' : 'No number yet — Food, drinks & supplies prices it once there is a guest count.'}</p>
                     )}
                     <p className="grounding">{cm && cm.basis === 'restaurant'
                       ? `$${RESTAURANT_DINNER.low}–$${RESTAURANT_DINNER.high} a head before drinks, tax and tip — a mid-range three-course dinner, national figures.`
@@ -30229,6 +30229,13 @@ export default function HostShellV2() {
                           Food is not in this total. With no kitchen, {EAT_OUT}, and the only
                           food prices this app has are grocery prices — so it would be guessing. Add what
                           you expect to spend on meals as your own budget line and it will count here.
+                        </p>
+                      ) : null}
+                      {/* The trip's meals with no price source (cooked in; a breakfast or lunch out the host covers) are COUNTED here,
+                          never read as $0 (12/17/2026). The count is tripMealsPlanned's, the trip panel's own. */}
+                      {spend.mealsUnpriced > 0 ? (
+                        <p className="grounding" style={{ margin: '8px 0 0' }}>
+                          {mealsNotPricedLine(spend.mealsUnpriced)}: meals cooked in, or a breakfast or lunch out, have no price here.
                         </p>
                       ) : null}
                       {/* ── THE OPTIONAL MONEY, WHICH HAD A NUMBER NOWHERE ───────
