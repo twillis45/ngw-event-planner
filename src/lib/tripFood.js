@@ -15,7 +15,7 @@
 //     or lunch out the host covers, and meals at the house, have no price
 //     source here, so they are counted and named — never priced by invention.
 import { getPlaybook, decisionAnswered, isMenuDecision } from './playbooks';
-import { guestCountFor } from './guestCountFor';
+import { guestCountFor, guestCountIsConfirmed } from './guestCountFor';
 import { accessNeedsFor } from './accessNeeds';
 import { venueFor } from './venueFor';
 import { placeKindOfName, venueKindOf } from './knownFacts';
@@ -63,14 +63,20 @@ const n0 = (v) => (Number.isFinite(Number(v)) ? Math.round(Number(v)) : null);
 export function tripFoodMoney(event, { foodEstimate } = {}) {
   const ev = event || {};
   const cel = celebrationApplies(ev);
-  const guests = (() => { try { return guestCountFor(ev).count || null; } catch { return null; } })();
+  // A DOLLAR NEEDS THE HOST'S HEADCOUNT (12/17/2026, D2). guestCountFor returns the playbook's typical
+  // number (40) when the host gave none; hostSpending's own gate (guestCountIsConfirmed) refuses to
+  // make money from it, so the trip panel may not either, or the two screens disagree by thousands.
+  const guests = (() => { try { return guestCountIsConfirmed(ev) ? (guestCountFor(ev).count || null) : null; } catch { return null; } })();
   const sources = [];
 
   let celebration = null;
   if (cel) {
-    if (celebrationAtRestaurant(ev) && guests) {
-      celebration = { title: celebrationTitle(ev), low: RESTAURANT_DINNER.low * guests, high: RESTAURANT_DINNER.high * guests, basis: 'restaurant', guests };
-      sources.push(RESTAURANT_DINNER.source);
+    if (celebrationAtRestaurant(ev)) {
+      // A restaurant dinner is priced per head: with no confirmed count there is no figure ("needs a guest count"), not the Spread's.
+      celebration = guests
+        ? { title: celebrationTitle(ev), low: RESTAURANT_DINNER.low * guests, high: RESTAURANT_DINNER.high * guests, basis: 'restaurant', guests }
+        : { title: celebrationTitle(ev), low: null, high: null, basis: 'restaurant', guests: null };
+      if (guests) sources.push(RESTAURANT_DINNER.source);
     } else {
       const lo = n0(foodEstimate && foodEstimate.low);
       const hi = n0(foodEstimate && foodEstimate.high);
@@ -111,6 +117,30 @@ export function tripFoodMoney(event, { foodEstimate } = {}) {
     unpricedMeals: rows.reduce((s, r) => s + (r.unpriced || 0), 0),
     sources: [...new Set(sources)],
   };
+}
+
+/**
+ * tripMealsPlanned(event, { foodEstimate }) → { low, high, unpricedMeals, basis }
+ * The PLANNED dinners the host pays for: dinners out when she covers them, and a restaurant celebration.
+ * ONE reader for the trip panel and the Budget (hostSpending), a thin view of tripFoodMoney so they cannot
+ * disagree. It is NOT the Spread's grocery layer (hostSpending counts that through Catering, Bar and Supplies:
+ * adding it here would count it twice). basis: 'restaurant' (dollars from the restaurant band, a confirmed
+ * count), 'needsGuestCount' (a dinner is planned but no confirmed count: low and high null, never a guess),
+ * 'none' (nothing the host pays for). unpricedMeals counts meals with no price source, never priced.
+ */
+export function tripMealsPlanned(event, { foodEstimate } = {}) {
+  const ev = event || {};
+  const none = { low: 0, high: 0, unpricedMeals: 0, basis: 'none' };
+  if (!tripIsMultiDay(ev)) return none;
+  const m = tripFoodMoney(ev, { foodEstimate });
+  const cel = m.celebration && m.celebration.basis === 'restaurant' ? m.celebration : null;
+  const out = m.around.rows.find((r) => r.mode === 'out');
+  const outPriced = !!(out && out.payer === 'host' && out.count > 0);
+  const needsCount = (cel && cel.low == null) || (outPriced && out.low == null);
+  if (needsCount) return { low: null, high: null, unpricedMeals: m.unpricedMeals, basis: 'needsGuestCount' };
+  const low = (cel ? cel.low : 0) + (outPriced ? out.low : 0);
+  const high = (cel ? cel.high : 0) + (outPriced ? out.high : 0);
+  return { low, high, unpricedMeals: m.unpricedMeals, basis: high > 0 ? 'restaurant' : 'none' };
 }
 
 /** "1 out together · 4 at the house · 2 on your own" — the around layer in words. A trip for two says "cooked in", never "the house". */
