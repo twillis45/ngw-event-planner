@@ -616,9 +616,8 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
 // written once beside its count by the axis that raises it, so the key reads that one source (lib/partPath workWords) and no
 // per-axis button literal exists to drift. The hero swaps in the part page's own act when the cue lands on a part step
 // (HostShellV2 heroWorkKey), so the hero and the page say one thing.
-// Every axis phaseProgress can raise is listed so the coverage gate (cueActionCoverage) can assert each has a cue label.
-export const CUE_ACTION_IDS = ['datetime', 'location', 'venueaddress', 'headcount', 'food', 'shopping', 'vendors', 'rain', 'budget', 'payments',
-  'thankyous', 'rentals', 'ros-next', 'lodging', 'crabs', 'moment'];
+// The coverage gate (cueActionCoverage) scans the axes straight from the add('<id>', …) calls, so no second list of axes exists to drift.
+// An unknown cue gets NO label here (null), never a generic one: the hero then falls back to ctaLabelFor (HostShellV2 `nc.actionLabel || ctaLabelFor(null, …)`).
 export const cueActionLabel = (cue) => workWords(cue && (cue.label || cue.cueLabel)) || null;
 
 // One cue: nearest meaningful finishable step, spec priority order.

@@ -220,12 +220,11 @@ describe('no CTA describes a trip instead of the work', () => {
   });
 
   test('every phase cue names its work from its own label as an act', () => {
-    const { cueActionLabel, CUE_ACTION_IDS } = require('../phaseProgress');
-    for (const id of CUE_ACTION_IDS.filter((x) => x !== 'ros-next')) {
-      const label = cueActionLabel({ id, label: 'Add the location.' });
-      expect(isBanned(label)).toBe(false);
-      expect(label.length).toBeGreaterThan(4);   // not a bare verb
-    }
+    const { cueActionLabel } = require('../phaseProgress');
+    // the label is the cue's own words, whatever the axis (cueActionCoverage scans the axes)
+    const label = cueActionLabel({ id: 'location', label: 'Add the location.' });
+    expect(isBanned(label)).toBe(false);
+    expect(label.length).toBeGreaterThan(4);   // not a bare verb
   });
 
   test('the banned list actually bites (guard against a dead gate)', () => {
