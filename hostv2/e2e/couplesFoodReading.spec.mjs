@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect, settled, dateIn } from './fixtures.mjs';
 
-const OUT = path.join(process.cwd(), 'review-artifacts', 'couples-food-copy');
+const OUT = path.join(process.cwd(), 'review-artifacts', 'couples-eatenout');
 const couple = (stay) => ({ id: 'cfr1', type: 'Couples Trip', name: 'Charleston for two', isDestination: true, date: dateIn(60), endDate: dateIn(63), guestCount: 2, guestMode: 'count', venueCity: 'Charleston', state: 'SC', startTime: '18:00', venue: 'TBD', totalBudget: 3000, vendors: [], guests: [], budget: [], timeline: [], foodChoices: {}, createdAt: '2026-11-01', guestCountSource: 'host', ...stay });
 const cookout = { id: 'cfr2', name: 'Lee’s cookout', type: 'Backyard BBQ', date: dateIn(12), startTime: '15:00', venueKind: 'home', venue: 'Home', venueAddress: '12 Elm St, Springfield, VA 22150', venueCity: 'Springfield', venueState: 'VA', guestMode: 'count', guestCount: 20, vendors: [], guests: [], timeline: [], budget: [], totalBudget: 500, createdAt: '2026-11-01', guestCountSource: 'host', foodChoices: {} };
 const CASES = [
@@ -83,6 +83,13 @@ for (const [tag, ev, kind] of CASES) for (const [w, h] of [[390, 844], [1440, 90
         expect(r.text, 'meals come with the stay: no caterer, no dishes to bring').not.toMatch(/caterer|ready to eat|ready-to-eat|Who brings what/i);
         expect(await page.locator('[data-parts-kit="food"] [data-nk-door]').count(), 'no doors on the card').toBe(0);
       }
+      if (/hotel|daytrip/.test(tag) && r.text.includes('Nothing to shop for')) {
+        // 12/17/2026: eating out is no reason to hire a caterer or bring dishes.
+        expect(r.text, 'a trip eating out offers no caterer and no dishes to bring').not.toMatch(/Hire a caterer|Ready-to-eat dishes/i);
+        expect(await page.locator('[data-parts-kit="food"] [data-nk-door]').count(), 'no doors on the card').toBe(0);
+      }
+      if (/hotel|daytrip/.test(tag)) expect(r.text, 'the no-kitchen card shows on this page').toMatch(/Nothing to shop for|eat out/i);
+      expect(r.text, 'no row leads with a dash and a dot').not.toMatch(/(^|\n)\s*[—–-]\s*·/);
       if (/rental|hotel|allinclusive|cruise/.test(tag)) expect(r.text, 'the stay’s calls say stay questions').toMatch(/stay question/i);
     } else {
       expect(r.text, 'the control keeps its words').not.toMatch(/stay question/i);

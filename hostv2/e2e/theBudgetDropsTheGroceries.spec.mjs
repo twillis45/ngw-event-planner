@@ -69,7 +69,7 @@ test('a room block drops the grocery rows and SAYS the food is missing', async (
   expect(t).not.toMatch(FOOD_ROW);
   // …and the hole is named, rather than leaving a quietly smaller number.
   expect(t).toMatch(/Food is not in this total/i);
-  expect(t).toMatch(/no kitchen the meals are eaten out/i);
+  expect(t).toMatch(/no kitchen, you will eat out/i);
 });
 
 test('the sentence says WHY, and gives the host the way to fix it', async ({ page }) => {

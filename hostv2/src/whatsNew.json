@@ -11,10 +11,29 @@
   {
     "date": "2026-12-16",
     "through": "next",
+    "headline": "Dining out is not a reason to hire",
+    "bullets": [
+      "A hotel or a day trip means meals out, so its card offers no \u201cHire a caterer\u201d and no \u201cReady-to-eat dishes.\u201d It points to Food across the trip.",
+      "\u201cEaten out\u201d now reads \u201cDining out\u201d everywhere, and the sentences say \u201cyou will eat out.\u201d",
+      "A row with nothing to show yet, like the shopping list on a mix of places, now reads only its question, with no stray dash in front."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
     "headline": "Vendor types typed as plurals work again",
     "bullets": [
       "Typing Photographers, DJs, Florists or Bartenders as a vendor type gets the right questions and promises again.",
       "Hairstylist and Makeup artist are recognized too."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
+    "headline": "An email address never reads as the host, anywhere",
+    "bullets": [
+      "A guest\u2019s invite, a helper\u2019s link, the family link and a vendor page now skip an email address on the host line and show the next name you gave, or nothing.",
+      "A co-host invite does the same: it signs with a name, not your address. If your host line is only an address, the invite offers \u201c+ Hosted by\u201d."
     ]
   },
   {

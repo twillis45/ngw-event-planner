@@ -14,6 +14,7 @@ import { fmtLongSpan } from '@app/lib/doItForMe';
 import { effectiveRos } from '@app/lib/playbooks';
 import { isVendorBooked } from '@app/lib/workstreams';
 import { toneVarsFor } from './inviteShared.js';
+import { hostNameFor } from '@app/lib/hostNameFor';
 import { clock12 } from '@app/lib/clock';
 import { formatVenueAddress } from '@app/lib/venueFor';
 
@@ -53,8 +54,9 @@ export default function FamilyViewV2({ code }) {
 }
 
 function FamilyPage({ plan }) {
-  // Who hosts, by hostNameFor's rule: the server sends it as hostName.
-  const host = String(plan.hostName || plan.hostNames || '').trim();
+  // Who hosts, by hostNameFor's rule: the server sends it as hostName; read here
+  // through the same function so an older payload holding an address says "the host".
+  const host = hostNameFor(plan);
   // Every day of a multi-day event (fmtLongSpan, audit 2 E P1-1).
   const when = [fmtLongSpan(plan), fmtTime12(plan.startTime)].filter(Boolean).join(' · ');
   // The one place line (formatVenueAddress): name, street, City, ST ZIP. A
