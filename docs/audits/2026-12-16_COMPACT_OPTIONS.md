@@ -38,7 +38,7 @@ Indexed `docs/audits/2026-12-12_CANVAS_CODE_PARITY.json` by title and note; read
 ## E. What changed (code, in this commit)
 - `hostv2/src/CompactOptions.jsx` (new, one recipe): row "Allergies: None" / "Allergies: Nut, Shellfish" with one 44px `neu-key` (Add, Change, Done while open); disclosure in place (aria-expanded, aria-controls); the list draws every option once as `aria-pressed` toggles in a `role=group`; Escape closes and returns focus to the key. No new component beside it; the app's `SettledRow` is a chevron row for one value and `OptionList` a pick-one radio list, neither fits pick-several with a key, so the in-place disclosure is the existing "fold behind Change" idea (`parity/askKit.jsx`) with the owner's named key.
 - `PairTravelers.jsx`: uses it for allergies (summary strips a trailing " allergy" so "Nut allergy" reads "Nut") and diets; the safety note ("Ask about ingredients at every meal and read the labels") moved into the open list. Option lists still come from `lib/travelers` and `lib/dietOptions` (single source, unchanged). Saved data and the food-plan patch are untouched.
-- `neu-travelers.css`: from 1024px the plate is a six-column grid: Name, Birthday, Passport share a row; Allergies and Diets share a row; Access and Emergency share a row. One column below 1024. Orphaned chip rules removed.
+- `neu-travelers.css`: from 768px (a tablet; was 1024 until the 820 guard measured 561 vs 494) the plate is a six-column grid: Name, Birthday, Passport share a row; Allergies and Diets share a row; Access and Emergency share a row. One column below 768. Orphaned chip rules removed.
 - `neu-compact-options.css`: tokens only (type tokens `--t-chip`, `--t-note`; radius `--neu-r-keypad`); the chip keeps the page's existing carved-in selected look. **The 3px blue bar selected recipe is not applied**: `neu-one-selected` was not on origin when this was built.
 - `e2e/pairTravelers.spec.mjs` (neighbor, edited): opens the Allergies and Diets lists before ticking. Not run.
 
@@ -48,7 +48,7 @@ Indexed `docs/audits/2026-12-12_CANVAS_CODE_PARITY.json` by title and note; read
 
 ## G. Owner decisions
 1. Threshold 6 (7 and up compacts). Changing it moves the playbook decisions and stay types in or out; the ratchet constant is `LONG_OVER`.
-2. Two columns at 1024 and up (builder call, no board). One column below.
+2. Two columns at 768 and up (builder call, no board; 1024 left the 820 tablet at 561px against a 494 limit). One column below.
 3. Summary shortens "Nut allergy" to "Nut". Say if the full word should show.
 
 ## H. Open (not run)

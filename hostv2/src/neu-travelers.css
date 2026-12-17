@@ -26,9 +26,9 @@
 [data-neu] .cc-form{ gap:12px; }
 [data-neu] select.cc-in{ appearance:auto; }
 [data-neu] .cc-adds .mini, [data-neu] .cc-adder .mini{ min-height:var(--neu-sz-tap, 46px); }
-/* The plate uses the page's width at a desktop (owner 12/16/2026: the fields sat in half the card, the other half empty): a six-column grid where the three short
-   facts share a row and the two long-list rows, the two free-text fields share a row each; one column below 1024, as before. */
-@media (min-width:1024px){
+/* The plate uses the page's width from a tablet up (768; owner 12/16/2026, 12/17 the 820 tablet missed the 35% guard at 561 vs 494 in one column: the fields sat in half the card, the other half empty): a six-column grid where the three short
+   facts share a row and the two long-list rows, the two free-text fields share a row each; one column below 768 (a phone), as before. */
+@media (min-width:768px){
   [data-neu] .pt-plate{ display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); column-gap:var(--neu-sp-gap, 14px); row-gap:12px; align-items:start; }
   [data-neu] .pt-plate > .pt-h{ grid-column:1 / -1; }
   [data-neu] .pt-plate > .pt-third{ grid-column:span 2; }

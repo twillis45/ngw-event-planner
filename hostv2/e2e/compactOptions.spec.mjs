@@ -8,8 +8,8 @@ import { settled, openSectionByName } from './fixtures.mjs';
 import { SEEDS } from './compactOptionsSeeds.mjs';
 
 const VIEWS = [[1440, 900], [820, 1180], [390, 844]];
-// The traveler card with nothing selected, measured on the inline build (docs/audits/2026-12-16_COMPACT_OPTIONS.md, table B).
-export const BEFORE_CARD_H = { 1440: 0, 820: 0, 390: 0 };
+// The traveler card with nothing selected, MEASURED 12/17/2026 on the inline build (origin/neu-preview 2edc61d7f, Cancun seed, dark and light alike), px.
+export const BEFORE_CARD_H = { 1440: 760, 820: 760, 390: 898 };
 const SHORTER_BY = 0.35;
 
 async function open(page, ev, w, h, theme) {
@@ -57,6 +57,17 @@ test('compact options at 1440: the short facts share a row and the card uses the
   expect(name.width, 'a field is a third of the card, not the whole of it').toBeLessThan(card.width * 0.4);
   const a = await groupBox(page, 0, 'allergies').boundingBox(); const d = await groupBox(page, 0, 'diets').boundingBox();
   expect(Math.round(a.y), 'Allergies and Diets share a row').toBe(Math.round(d.y));
+});
+
+test('compact options at 820 (a tablet): the plate is the same grid as the desktop, not one long column', async ({ page }) => {
+  await open(page, SEEDS.cancun, 820, 1180, 'dark');
+  const t = page.locator('[data-traveler="0"]');
+  const top = async (label) => Math.round((await t.getByLabel(label).boundingBox()).y);
+  expect(await top(/Name as it is on their ID/)).toBe(await top(/^Birthday/));
+  expect(await top(/^Birthday/)).toBe(await top(/Passport expires/));
+  const a = await groupBox(page, 0, 'allergies').boundingBox(); const d = await groupBox(page, 0, 'diets').boundingBox();
+  expect(Math.round(a.y), 'Allergies and Diets share a row').toBe(Math.round(d.y));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'no sideways scroll').toBe(true);
 });
 
 test('compact options at 390: one column, nothing beside anything else', async ({ page }) => {

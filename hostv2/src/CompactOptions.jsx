@@ -6,6 +6,7 @@
 // The options themselves stay where they are defined (lib/travelers, lib/dietOptions); this file only draws what it is handed.
 // Keyboard: the key is a disclosure (aria-expanded), Escape inside the list closes it and puts focus back on the key.
 import { useId, useRef, useState } from 'react';
+import { focusKeepScroll } from './focusKeepScroll.js';
 import './neu-compact-options.css';
 
 export default function CompactOptions({ group, label, who, options, value, onToggle, note, summarize = (o) => o, warn }) {
@@ -17,7 +18,7 @@ export default function CompactOptions({ group, label, who, options, value, onTo
   const verb = open ? 'Done' : picked.length ? 'Change' : 'Add';
   return (
     <div className="co" data-option-group={group} data-open={open ? '' : undefined}
-      onKeyDown={(e) => { if (open && e.key === 'Escape') { e.stopPropagation(); setOpen(false); key.current && key.current.focus(); } }}>
+      onKeyDown={(e) => { if (open && e.key === 'Escape') { e.stopPropagation(); setOpen(false); focusKeepScroll(key.current); } }}>
       <div className="co-row">
         <span className="co-sum">
           <span className="co-l" data-warn={warn ? '' : undefined}>{label}:</span>{' '}
