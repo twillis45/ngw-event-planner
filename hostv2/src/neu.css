@@ -1066,6 +1066,8 @@
 [data-neu] .gk.gk-v2 .gk-upd-plan{ color:var(--neu-c-ink2); }
 [data-neu] .gk.gk-v2 .gk-upd-key{ border:0; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); }
 [data-neu] .gk.gk-v2 .gk-upd-key:active{ box-shadow:var(--neu-press); }
+/* Write an update (12/17/2026, G3): the closed composer's one key is the page's one lit key (the generic .primary draws it); it sits one gap under the reach line and one above the room left, so the card stacks on one rhythm. */
+[data-neu] .gk.gk-v2 .gk-upd-open{ margin:0 0 var(--neu-sp-gap); }
 [data-neu][data-neu][data-neu] .gk.gk-v2 .gk-upd-post:disabled{ opacity:1; color:var(--neu-c-muted); box-shadow:var(--neu-carve); }
 /* the news field is a carved well; focus is the blue light, not a bright outline (owner 12/11 review) */
 [data-neu][data-neu] .gk.gk-v2 .gk-upd-news{ border:0; border-radius:var(--neu-r-field, 12px); background:var(--neu-c-well); box-shadow:var(--neu-carve); outline:0; }

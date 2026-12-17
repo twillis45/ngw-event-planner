@@ -2,6 +2,16 @@
   {
     "date": "2026-12-17",
     "through": "next",
+    "headline": "Calls, the checklist and updates say things once",
+    "bullets": [
+      "Calls shows its keys once, on the left plate, and has its Start to finish like every other part.",
+      "Your checklist shows its count once, and each step is listed in one place.",
+      "Updates to everyone starts closed. Tap Write an update to open it; posting works the same."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
     "headline": "What\u2019s counted shows what is open first",
     "bullets": [
       "It opens with a plain line, like \u201c2 parts still open.\u201d Each open part comes first, with why it is open and what to do about it.",
