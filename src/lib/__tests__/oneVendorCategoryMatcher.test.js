@@ -117,3 +117,51 @@ describe('one matcher', () => {
     expect(src).not.toMatch(/\.includes\(k\)/);
   });
 });
+
+// Plurals and derived forms. The whole-word matcher (WP-1) only knew singular aliases, so a host typing
+// "Photographers" silently lost the photographer questions and promises (it resolved to other/generic).
+describe('plural and derived forms read as their trade', () => {
+  test.each([
+    ['Photographers', 'photo_video', 'photographer'],
+    ['Florists', 'florist_decor', 'florist'],
+    ['DJs', 'dj_entertainment', 'entertainment'],
+    ['Bartenders', 'bar_beverage', 'bar'],
+    ['Musicians', 'dj_entertainment', 'entertainment'],
+    ['Officiants', 'officiant', 'officiant'],
+    ['Videographers', 'photo_video', 'photographer'],
+    ['Cakes', 'other', 'cake'],
+    ['Hairstylist', 'hair_makeup', 'hairMakeup'],
+    ['Hairstylists', 'hair_makeup', 'hairMakeup'],
+    ['Makeup artists', 'hair_makeup', 'hairMakeup'],
+    ['Caterers', 'catering', 'caterer'],
+    ['Rentals', 'rentals', 'rentals'],
+    ['Limos', 'transportation', 'transportation'],
+    ['Shuttles', 'transportation', 'transportation'],
+    ['Bands', 'dj_entertainment', 'entertainment'],
+  ])('%s', (input, family, questions) => {
+    expect(normalizeCategory(input)).toBe(family);
+    expect(getVendorCategoryKey({ category: input })).toBe(questions);
+    expect(getVendorRequiredQuestions({ category: input }, {}).length)
+      .toBeGreaterThan(getVendorRequiredQuestions({ category: 'Other' }, {}).length - 1);
+  });
+
+  test('a plural gets the same promises as its singular', () => {
+    const keys = (c) => getVendorPlaybook(c).commonPromises.map((p) => p.key);
+    expect(keys('Photographers')).toEqual(keys('Photographer'));
+    expect(keys('Photographers').length).toBeGreaterThan(keys('Other').length - 1);
+  });
+
+  test('the ride-service fix still holds with plurals in play', () => {
+    expect(normalizeCategory('Rideshares / car services staging')).toBe('transportation');
+  });
+
+  test('deriving a plural cannot create a false hit', () => {
+    for (const c of ['Glass', 'Glassware', 'Bass lessons', 'Powerlifting', 'Bus', 'Class', 'Stagecoach']) {
+      expect(normalizeCategory(c)).toBe('other');
+      expect(getVendorCategoryKey({ category: c })).toBeNull();
+    }
+    // "stage" and "staging" are separate aliases; a derived form must not blur them.
+    expect(getVendorCategoryKey({ category: 'Stages' })).toBe('staging');
+    expect(getVendorCategoryKey({ category: 'Staging' })).toBe('staging');
+  });
+});

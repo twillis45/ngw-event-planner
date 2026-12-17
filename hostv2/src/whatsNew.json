@@ -2,6 +2,15 @@
   {
     "date": "2026-12-16",
     "through": "next",
+    "headline": "Vendor types typed as plurals work again",
+    "bullets": [
+      "Typing Photographers, DJs, Florists or Bartenders as a vendor type gets the right questions and promises again.",
+      "Hairstylist and Makeup artist are recognized too."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
     "headline": "Make it yours keeps what you already said",
     "bullets": [
       "An answer you saved on the Start to finish card, like the one moment that must happen, is no longer erased when you save the full form after it.",
