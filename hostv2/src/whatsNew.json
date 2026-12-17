@@ -2,6 +2,15 @@
   {
     "date": "2026-12-17",
     "through": "next",
+    "headline": "Easier to tap, easier to read",
+    "bullets": [
+      "Choice rows, like the ones in You & settings, are a little taller, so they are easier to tap.",
+      "On the light theme, the icon on an amber \u201cNeeds you\u201d tile is now dark like its words. The amber stays on the dot and the glowing edge."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
     "headline": "A trip's food page stops contradicting itself",
     "bullets": [
       "On a cruise or an all-inclusive stay, the Food page no longer says the day needs a caterer or dishes to bring. It says there is nothing to shop for, because the stay serves the meals.",
