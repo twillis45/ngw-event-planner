@@ -2,6 +2,16 @@
   {
     "date": "2026-12-17",
     "through": "next",
+    "headline": "Your guests are the first thing on Guests",
+    "bullets": [
+      "On a wide screen, Guests opens on your guest list, with the reply ring and counts above it.",
+      "The list scrolls inside its panel, and tapping a guest opens them beside it.",
+      "The Open the room step and the note under the ring are gone."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
     "headline": "Guests open in place on Seats and Food",
     "bullets": [
       "On Seats and on Food, a guest opens in a panel over the page, so you stay where you were.",

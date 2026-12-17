@@ -49,7 +49,6 @@ describe('the two-pane flows (After, Calls, Checklist, Guests)', () => {
       expect(src, f).not.toMatch(/[✓✔×✕⌫✎›‹▾▸]/u);
       expect(src, f).not.toMatch(/\p{Extended_Pictographic}/u);
     }
-    expect(read('NeuGuestsPair.jsx')).toContain('<Glyph name="chevron"');
     for (const f of ['NeuCalls.jsx', 'NeuChecklist.jsx']) {
       const src = read(f);
       const added = src.slice(src.indexOf(f === 'NeuCalls.jsx' ? 'function CallsPair' : 'function UpNext'));

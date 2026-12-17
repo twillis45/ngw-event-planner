@@ -1,7 +1,7 @@
 // ─── GUESTS ON A WIDE SCREEN: REPLIES BESIDE UPDATES AND QUESTIONS (?neu=1; canvas BX-guests-D 1440x900 and BX-guests-IL 1180x820) ──────
 // The canvas puts the reply ring (GI13) beside Updates and questions (GA1). The ring, its four readouts and the one lit key are measured
-// against neuTokens.json and against the plan's own guests (nothing is invented: the numbers are the list's); "Open the room" shows every
-// guest as a token on the same plate and a guest tapped there opens on the right. Each screen is saved to review-shots/bxa-guests/ and the
+// against neuTokens.json and against the plan's own guests (nothing is invented: the numbers are the list's); the guests themselves are the left plate
+// (12/17/2026: no "Open the room" key), each a token, and a guest tapped there opens on the right. Each screen is saved to review-shots/bxa-guests/ and the
 // neumorphism audit (R7: nothing covers a control) runs on both plates. Made-up plan only (@example.com).
 import fs from 'node:fs';
 import { test, expect, settled, dateIn, openSectionByName, sheetSettled } from './fixtures.mjs';
@@ -81,13 +81,12 @@ for (const vp of VIEWPORTS) test('Guests, replies beside updates and questions, 
     expect.soft(await neuAudit(page, '[data-gp-pane="updates"]'), 'the updates plate').toEqual([]);
   });
 
-  await test.step('Open the room: every guest is a token on the left plate; one tap on a guest opens them on the right', async () => {
-    await left.locator('[data-gp-room]').click();
-    await expect(left.locator('[data-neu-g-room] .neu-g-tok')).toHaveCount(7);
+  await test.step('the guests are on the left plate without a tap: every guest is a token, and one tap on a guest opens them on the right', async () => {
+    await expect(left.locator('[data-gp-list] [data-neu-g-room] .neu-g-tok')).toHaveCount(7);
+    await expect(left.getByText('Open the room')).toHaveCount(0);
     await left.locator('.neu-g-tok', { hasText: 'Ana' }).first().click();
     await expect(right.locator('[data-gp-detail]')).toContainText('Ana Ruiz');
-    await shot(page, vp, '2-the-room');
-    await left.locator('[data-gp-summary]').click();
     await expect(left.locator('[data-gp-ring]')).toBeVisible();
+    await shot(page, vp, '2-a-guest-opened');
   });
 });
