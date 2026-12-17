@@ -9548,14 +9548,14 @@ export default function HostShellV2() {
           )}
           <button type="button" className="fstat" data-layer="around" onClick={() => goToSection('days')}>
             <span className="fstat-l">{trip.cel ? 'Around it' : 'Meals on the trip'}<span className="trip-part-sub">{reading.kind === 'included' ? `${mo.around.total} meals · the stay serves them` : mo.around.planned ? `${mo.around.total} meals · ${summary}` : `${mo.around.total} meals · not planned yet`}</span></span>
-            <RowValue status={reading.kind === 'included' ? 'settled' : rowStatus({ settled: !!mo.around.planned })} chev>{reading.kind === 'included' ? 'included' : mo.around.planned ? (by.out && by.out.low ? `${money(by.out.low, by.out.high)} to you` : '$0 to you') : 'plan them'}</RowValue>
+            <RowValue status={reading.kind === 'included' ? 'settled' : rowStatus({ settled: !!mo.around.planned })} chev>{reading.kind === 'included' ? 'included' : mo.around.planned ? (by.out && by.out.low ? `${money(by.out.low, by.out.high)} to you` : by.out && by.out.count > 0 && by.out.payer == null ? 'who pays?' : '$0 to you') : 'plan them'}</RowValue>
           </button>
         </div>
         {mo.around.planned > 0 && (
           <div className="trip-around" data-around-rows>
             {by.out && by.out.count > 0 && (
               <div className="trip-money-line"><span>{tripWord(event, 'mealsOut', (n) => `${n} group meal${n === 1 ? '' : 's'} out`)(by.out.count)}<span className="trip-part-sub">{mealsOutPayerLine(by.out.payer)}</span></span>
-                <strong>{by.out.payer === 'host' ? (by.out.low ? `${money(by.out.low, by.out.high)}${by.out.unpriced ? ' + needs a price source' : ''}` : 'needs a price source') : '$0 to you'}</strong></div>
+                <strong>{by.out.payer == null ? 'who pays?' : by.out.payer === 'host' ? (by.out.low ? `${money(by.out.low, by.out.high)}${by.out.unpriced ? ' + needs a price source' : ''}` : 'needs a price source') : '$0 to you'}</strong></div>
             )}
             {by.house && by.house.count > 0 && (
               <div className="trip-money-line"><span>{tripWord(event, 'mealsIn', (n) => `${n} meal${n === 1 ? '' : 's'} at the house`)(by.house.count)}<span className="trip-part-sub">{tripWord(event, 'mealsInSub', 'Groceries for the group · one person holds the list')}</span></span><em>needs a price source</em></div>

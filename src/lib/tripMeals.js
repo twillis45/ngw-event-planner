@@ -32,7 +32,6 @@
 import { spanNights } from './dates';
 import { kitchenFromLodgingPick } from './destLodgingOptions';
 import { kitchenFromStayType } from './stayTypes';
-import { normalizeCostSharingMode } from './costSharing';
 
 export const MEALS = ['breakfast', 'lunch', 'dinner'];
 export const MEAL_SLOT = { breakfast: 'morning', lunch: 'midday', dinner: 'evening' };
@@ -214,11 +213,15 @@ export function kitchenTold(event) {
   return kitchenFromLodgingPick(picks.dest_lodging);
 }
 
-/** Who pays for meals out: the host's pick, else "Who pays for what". */
+/**
+ * Who pays for meals out: the host's pick, and nothing else; null until she picks.
+ * It used to read a shared pool ("Who pays for what: pooled dues") as "the host pays", which put a dollar figure
+ * on a dinner nobody had said she covers (12/17/2026, D6). A pool funds the trip; it does not say who pays a
+ * restaurant bill. With no pick the payer is unknown, the rows ask, and Budget adds $0 until it is answered.
+ */
 export function mealsOutPayer(event) {
   const tm = event && event.tripMeals && typeof event.tripMeals === 'object' ? event.tripMeals : {};
-  if (MEAL_PAYERS.some((p) => p.id === tm.payer)) return tm.payer;
-  return normalizeCostSharingMode(event && event.costSharing && event.costSharing.mode) === 'pooled-dues' ? 'host' : 'each';
+  return MEAL_PAYERS.some((p) => p.id === tm.payer) ? tm.payer : null;
 }
 
 /** The starting point's mode for one meal. Never "house" without a told kitchen. */

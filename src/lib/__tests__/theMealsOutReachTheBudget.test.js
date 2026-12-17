@@ -6,7 +6,7 @@
 // of the band, spent stays 0, and it is marked an estimate. Each-pays adds $0.
 import { hostSpending, MEALS_OUT_LABEL } from '../hostSpending';
 import { budgetOverPanel } from '../budgetOverPanel';
-import { tripMealsPlanned } from '../tripFood';
+import { tripMealsPlanned, mealsOutPayerLine } from '../tripFood';
 
 const LINE = MEALS_OUT_LABEL;
 const HOTEL = (extra = {}) => ({
@@ -106,5 +106,17 @@ describe('meals with no price are counted, not hidden (D5)', () => {
     const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
     expect((read('hostv2/src/AfterPage.jsx').match(/mealsNotPricedLine/g) || []).length).toBeGreaterThanOrEqual(2);
     expect(read('hostv2/src/HostShellV2.jsx')).toMatch(/mealsNotPricedLine\(spend\.mealsUnpriced\)/);
+  });
+});
+
+// D6 — no pick means nobody is known to pay: $0 to Budget until answered, and the rows ask.
+describe('who pays is asked, never assumed (D6)', () => {
+  test('a shared pool does not make the host the payer', () => {
+    const ev = HOTEL({ costSharing: { mode: 'pooled-dues' }, tripMeals: { plan: 'dinners' } });
+    expect(line(hostSpending(ev, 1))).toBeUndefined();
+    expect(hostSpending(ev, 1).mealsUnpriced).toBeGreaterThan(0);
+  });
+  test('the row asks the question the payer picker answers', () => {
+    expect(mealsOutPayerLine(null)).toBe('Who pays for dinners out? Pick one in Your days.');
   });
 });

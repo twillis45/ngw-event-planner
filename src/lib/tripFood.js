@@ -93,7 +93,8 @@ export function tripFoodMoney(event, { foodEstimate } = {}) {
   const outSlots = a.slots.filter((s) => s.mode === 'out');
   const outDinners = outSlots.filter((s) => s.meal === 'dinner').length;
   const hostPays = payer === 'host';
-  const outUnpriced = hostPays ? outSlots.length - outDinners : 0;
+  // Nobody said who pays (no pick): every meal out is unpriced, never "$0 to you" and never the host's (D6).
+  const outUnpriced = payer == null ? outSlots.length : hostPays ? outSlots.length - outDinners : 0;
   let outLow = 0;
   let outHigh = 0;
   if (hostPays && outDinners) {
@@ -151,6 +152,7 @@ export function tripMealsPlanned(event, { foodEstimate } = {}) {
 export function mealsOutPayerLine(payer) {
   if (payer === 'host') return `You cover them · dinners planned at ${restaurantBand()} a head`;
   if (payer === 'split') return 'Split evenly at the table';
+  if (payer == null) return 'Who pays for dinners out? Pick one in Your days.';
   return `Each pays · planned at about ${restaurantBand()} a head a dinner`;
 }
 
