@@ -34,4 +34,19 @@ describe('every place input in the shell routes through the one ZIP reader', () 
     expect(/patch\(\{ venue: t \}\)/.test(LODGE)).toBe(false);
     expect(/typedPlaceEdit\(event, t\)/.test(LODGE)).toBe(true);
   });
+  // A pick with no postcode asks Nominatim's /reverse once (lib/addressLookup pickWithZip; jest
+  // aPickWithNoZipAsksOnce, rendered in the e2e spec). Each of the three pick inputs asks through that one
+  // function; the search notes its calls so the reverse keeps the one-a-second gap; nothing else fetches /reverse.
+  it('the venue picker and both AddressFields ask through pickWithZip, and the search notes its calls', () => {
+    expect((SHELL.match(/pickWithZip\(sug\)/g) || []).length).toBe(1);
+    expect((SHELL.match(/zipForPick\(sg, set(AddressPick|PlaceNotePick)\)/g) || []).length).toBe(2);
+    expect((SHELL.match(/noteNominatimCall\(\)/g) || []).length).toBe(2);
+    expect(/nominatim\.openstreetmap\.org\/reverse/.test(SHELL)).toBe(false);   // the one /reverse URL lives in lib/addressLookup
+  });
+  it('no typed-address path asks: pickWithZip is not in typedPlaceEdit, townFieldsToPersist or venueFor', () => {
+    for (const f of ['typedPlaceEdit', 'townFieldsToPersist', 'venueFor', 'placeZip']) {
+      const src = fs.readFileSync(path.join(here, '..', '..', 'src', 'lib', f + '.js'), 'utf8');
+      expect(/pickWithZip|\/reverse/.test(src), f).toBe(false);
+    }
+  });
 });

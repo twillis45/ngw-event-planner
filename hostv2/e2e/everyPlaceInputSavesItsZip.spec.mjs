@@ -183,9 +183,11 @@ const NAMED = { ...VBASE, venue: 'A private room at a restaurant', venueKind: 'v
 // Her home with no town yet: the page asks "Which town?" (the town capture).
 const HOME = { ...VBASE, venue: 'Our place', venueKind: 'home', venueConfirmed: true };
 
-const bootVenue = async (page, plan, hits) => {
+const bootVenue = async (page, plan, hits, reverse = null) => {
   await page.route('https://e2e-mock.invalid/**', (route) => route.fulfill({ status: 404, json: { detail: 'not found' } }));
   await page.route('https://nominatim.openstreetmap.org/**', (route) => route.fulfill({ status: 200, json: hits }));
+  // Registered after the search route, so it answers first: the /reverse endpoint, counted, never live.
+  if (reverse) await page.route('https://nominatim.openstreetmap.org/reverse**', reverse);
   await bootNeu(page, plan, { section: 'Venue' });
   const ask = page.locator(KITV + ' [data-vn-ask]').first();
   await expect(ask).toBeVisible();
@@ -267,6 +269,75 @@ test.describe('the new Venue page keeps the ZIP with the address', () => {
     await ask.getByRole('button', { name: 'Add the town', exact: true }).click();
     await page.waitForTimeout(600);
     expect((await stored(page)).venueZip).toBe('21401');
+  });
+});
+
+// ─── A PICK WITH NO POSTCODE ASKS ONCE (owner, 12/17/2026) ───────────────────────────────────────────────────────
+// A search result with no postcode makes ONE Nominatim /reverse call from its own lat/lon and saves the postcode it
+// returns; no answer, a failed answer or no postcode leaves the ZIP empty and the pick still saves, with nothing said.
+// A pick with its postcode makes no /reverse call, and neither does a typed line. Both endpoints are mocked.
+test.describe('a pick with no postcode asks Nominatim\'s /reverse once', () => {
+  const ZIP_BACK = { address: { postcode: '21401', country_code: 'us' } };
+  // A /reverse stub that counts its calls and keeps their URLs.
+  const reverseStub = (answer) => {
+    const seen = [];
+    return { seen, handler: (route) => { seen.push(route.request().url()); return answer(route); } };
+  };
+  const pickAndSave = async (page, plan, hits, stub, { waitForReverse = true } = {}) => {
+    const ask = await bootVenue(page, plan, hits, stub.handler);
+    await typeLine(ask, '100 Example Ln');
+    await ask.locator('[data-venue-suggestion]').first().click();
+    if (waitForReverse) await expect.poll(() => stub.seen.length, { timeout: 8000 }).toBe(1);
+    await page.waitForTimeout(500);                       // the answer lands on the held pick
+    await ask.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.waitForTimeout(600);
+    return stored(page);
+  };
+
+  test('(e) reverse returns a postcode: it is saved as the ZIP, after one call from the pick\'s coordinates', async ({ page }) => {
+    test.setTimeout(90000);
+    const stub = reverseStub((route) => route.fulfill({ status: 200, json: ZIP_BACK }));
+    const e = await pickAndSave(page, { ...NAMED, id: 'e2e-vn-rev-e' }, [NO_ZIP], stub);
+    expect(stub.seen).toHaveLength(1);
+    expect(stub.seen[0]).toMatch(/\/reverse\?.*lat=38\.97(&|$)/);
+    expect(stub.seen[0]).toMatch(/lon=-76\.49(&|$)/);
+    expect(e).toMatchObject({ venueStreet: '100 Example Lane', venueCity: 'Annapolis', venueState: 'MD', venueZip: '21401', venueAddress: '100 Example Lane, Annapolis, MD 21401' });
+  });
+
+  for (const [label, answer] of [
+    ['returns no postcode', (route) => route.fulfill({ status: 200, json: { address: { country_code: 'us' } } })],
+    ['answers with an error', (route) => route.fulfill({ status: 429, body: '<html>Too many requests</html>', contentType: 'text/html' })],
+    ['cannot be reached', (route) => route.abort('internetdisconnected')],
+  ]) {
+    test(`(f) reverse ${label}: the ZIP stays empty, the pick still saves, and no error shows`, async ({ page }) => {
+      test.setTimeout(90000);
+      const stub = reverseStub(answer);
+      const e = await pickAndSave(page, { ...NAMED, id: 'e2e-vn-rev-f-' + label.length }, [NO_ZIP], stub);
+      expect(stub.seen).toHaveLength(1);
+      expect(e).toMatchObject({ venueStreet: '100 Example Lane', venueCity: 'Annapolis', venueState: 'MD' });
+      expect(e.venueZip || '').toBe('');
+      await expect(page.getByText(/couldn.t look that up/i)).toHaveCount(0);
+    });
+  }
+
+  test('(g) a pick that has its postcode makes no /reverse call at all', async ({ page }) => {
+    test.setTimeout(90000);
+    const stub = reverseStub((route) => route.fulfill({ status: 200, json: { address: { postcode: '99999', country_code: 'us' } } }));
+    const e = await pickAndSave(page, { ...NAMED, id: 'e2e-vn-rev-g' }, [HIT], stub, { waitForReverse: false });
+    await page.waitForTimeout(1500);                      // longer than the one-a-second gap a call would wait out
+    expect(stub.seen).toHaveLength(0);
+    expect(e.venueZip).toBe('21401');
+  });
+
+  test('(h) a typed line never calls /reverse, even when the lookup has a result with no postcode', async ({ page }) => {
+    test.setTimeout(90000);
+    const stub = reverseStub((route) => route.fulfill({ status: 200, json: ZIP_BACK }));
+    const ask = await bootVenue(page, { ...NAMED, id: 'e2e-vn-rev-h' }, [NO_ZIP], stub.handler);
+    await typeLine(ask, '100 Example Ln, Annapolis, MD');
+    await ask.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.waitForTimeout(1500);
+    expect(stub.seen).toHaveLength(0);
+    expect((await stored(page)).venueZip || '').toBe('');
   });
 });
 

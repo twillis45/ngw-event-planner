@@ -39,6 +39,11 @@ const STATE_ISO = /^US-([A-Z]{2})$/;
 const TOWN_KEYS = ['city', 'town', 'village', 'hamlet', 'municipality', 'borough', 'suburb'];
 // A "Town ST ZIP" tail, the one shape the suggestion's line and an edited line are compared in.
 const townTail = (cityName, stateCode, zip) => [cityName && stateCode ? `${cityName}, ${stateCode}` : (cityName || stateCode), zip].filter(Boolean).join(' ');
+// The one line a suggestion reads as: its name, street and "Town, ST ZIP".
+const suggestionLine = ({ name, street, cityName, stateCode, zip }) =>
+  [name, street, townTail(cityName, stateCode, zip)].filter(Boolean).join(', ');
+/** The same suggestion with a ZIP it was found to have (addressLookup.pickWithZip): its line follows. */
+export const withZip = (sug, zip) => ({ ...sug, zip, line: suggestionLine({ ...sug, zip }) });
 export function nominatimToSuggestion(x) {
   const a = (x && x.address) || {};
   const cityName = String(TOWN_KEYS.map((k) => a[k]).find(Boolean) || '').trim();
@@ -51,8 +56,7 @@ export function nominatimToSuggestion(x) {
   // A named place (a hall, a park) keeps its name; an address has none.
   const rawName = String((x && x.name) || '').trim();
   const name = rawName && rawName !== a.road && rawName !== a.house_number && rawName !== cityName ? rawName : '';
-  const town = townTail(cityName, stateCode, zip);
-  const line = [name, street, town].filter(Boolean).join(', ');
+  const line = suggestionLine({ name, street, cityName, stateCode, zip });
   const short = String((x && x.display_name) || '').split(',').slice(0, 3).join(',');
   const lat = Number(x && x.lat), lon = Number(x && x.lon);
   return {

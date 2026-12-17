@@ -433,7 +433,7 @@ import { CATERED_COURSE_ID } from '@app/lib/playbooks/cateredCourse';
 import { SPONSOR_TYPES, sponsorsOf, sponsorTotals, addSponsor, markSponsor, draftSponsorAsk, draftSponsorReport } from '@app/lib/sponsors';
 import { detectCoupleNames } from '@app/lib/guestSplit';
 import { knownStateCode, preferState, keepPickAfterEdit } from '@app/lib/addressSuggest';
-import { nominatimSuggestions, latestOnly, LOOKUP_FAILED } from '@app/lib/addressLookup';
+import { nominatimSuggestions, latestOnly, LOOKUP_FAILED, pickWithZip, noteNominatimCall } from '@app/lib/addressLookup';
 import { aOccasion } from '@app/lib/occasionWords';
 import { stepToggleEdit } from '@app/lib/stepToggle';
 import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
@@ -1084,12 +1084,19 @@ export async function lookupAddresses(query, { state } = {}) {
     // Each result is read whole (street, town, state, ZIP, coordinates) and the host's state leads
     // (lib/addressLookup). Anything but an answer throws. US first; when the US has nothing, the
     // world (owner 12/10: "Nizuc", a resort in Mexico, found nothing and the field went quiet).
+    noteNominatimCall();   // a /reverse after a pick keeps Nominatim's one request a second (lib/addressLookup)
     const us = await nominatimSuggestions(await fetch(base + '&countrycodes=us'), state);
     if (us.length) return { sugs: us, failed: false };
+    noteNominatimCall();
     return { sugs: await nominatimSuggestions(await fetch(base), state), failed: false };
   } catch { return { sugs: [], failed: true }; }
 }
 export async function fetchAddressSuggestions(query, opts) { return (await lookupAddresses(query, opts)).sugs; }
+
+// A picked result with no postcode asks Nominatim's /reverse once and keeps the postcode it returns
+// (lib/addressLookup pickWithZip). The pick is held at once; the ZIP joins it when it lands, only while
+// it is still the pick held, and a failed or empty answer changes nothing and says nothing.
+const zipForPick = (sg, setPick) => { pickWithZip(sg).then((full) => { if (full !== sg) setPick((p) => (p === sg ? full : p)); }); };
 
 // Reusable address input with its OWN debounced suggestion dropdown. Each
 // instance keeps its own suggestions, so several address fields on one screen
@@ -2107,6 +2114,12 @@ export default function HostShellV2() {
     setPendingCity(sug.city || '');
     setPendingPick(sug);   // a pick with no street keeps its town, state and ZIP too (typedPlaceEdit)
     setAddrSugs([]);
+    // No postcode in the result: one /reverse for it. The line she sees follows only while it is still the one the pick put there.
+    pickWithZip(sug).then((full) => {
+      if (full === sug) return;
+      setPendingPick((p) => (p === sug ? full : p));
+      setVenueDraft((d) => (d === (sug.line || sug.label) ? (full.line || full.label) : d));
+    });
   };
   const saveVenue = () => {
     // A PICKED ADDRESS IS STORED WHOLE (owner report, iPad, 11/21/2026): its
@@ -17648,7 +17661,7 @@ export default function HostShellV2() {
               )}
               {!isPast && vf.name && !venueBlockerShown && !vf.address && !vf.isHome && (vf.kind === 'home' || /backyard|house|place|yard|home|garden|farm|cabin/i.test(vf.name)) && addressOpen && (
                 <div className="hc-row" style={{ marginTop: 'var(--sp-2)' }}>
-                  <AddressField value={addressDraft} onChange={setAddressDraft} onPick={sg => { setAddressDraft(sg.label); setAddressPick(sg); }}
+                  <AddressField value={addressDraft} onChange={setAddressDraft} onPick={sg => { setAddressDraft(sg.label); setAddressPick(sg); zipForPick(sg, setAddressPick); }}
                     inputStyle={{ maxWidth: 'none' }} placeholder="Street address — invites and rain notes will carry it" ariaLabel="Venue address" />
                   <button className="cta" disabled={!addressDraft.trim()}
                     onClick={() => {
@@ -19231,7 +19244,7 @@ export default function HostShellV2() {
                 return (
                   <div className="actions-row" data-place-note-edit style={{ marginTop: 'var(--sp-2)' }}>
                     {noteField === 'venueAddress' ? (
-                      <AddressField value={placeNoteDraft} onChange={setPlaceNoteDraft} onPick={sg => { setPlaceNoteDraft(sg.label); setPlaceNotePick(sg); }} onEnter={save}
+                      <AddressField value={placeNoteDraft} onChange={setPlaceNoteDraft} onPick={sg => { setPlaceNoteDraft(sg.label); setPlaceNotePick(sg); zipForPick(sg, setPlaceNotePick); }} onEnter={save}
                         placeholder={'Add ' + s.label.toLowerCase() + '…'} ariaLabel={s.label} />
                     ) : (
                       <input className="field" style={{ flex: 1 }} placeholder={'Add ' + s.label.toLowerCase() + '…'}
