@@ -41,9 +41,17 @@ def _name_only(v) -> str:
     return "" if _ADDRESS.match(s) else s
 
 
+def _names_only(v) -> str:
+    # A host line kept as a list is held to the same rule one entry at a time:
+    # addresses dropped, the names joined as the host line reads (hostNameFor.js).
+    if isinstance(v, (list, tuple)):
+        return " & ".join(n for n in (_name_only(x) for x in v) if n)
+    return _name_only(v)
+
+
 def host_name_for(ev: dict) -> str:
     ev = ev or {}
-    return _name_only(ev.get("hostName")) or _name_only(ev.get("hostNames")) or _name_only(ev.get("host"))
+    return _names_only(ev.get("hostName")) or _names_only(ev.get("hostNames")) or _names_only(ev.get("host"))
 
 
 # A host with no name (owner's invite, 11/24/2026). The app signs "Your host"
