@@ -12,6 +12,16 @@
   {
     "date": "2026-12-17",
     "through": "next",
+    "headline": "Calls, the checklist and updates say things once",
+    "bullets": [
+      "Calls shows its keys once, on the left plate, and has its Start to finish like every other part.",
+      "Your checklist shows its count once, and each step is listed in one place.",
+      "Updates to everyone starts closed. Tap Write an update to open it; posting works the same."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
     "headline": "Every shopping item shows the price links that fit it",
     "bullets": [
       "Wine and bar items show Total Wine. Food and drinks without alcohol show Walmart and Target. Party supplies show Amazon, Walmart and Target.",

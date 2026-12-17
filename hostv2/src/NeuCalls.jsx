@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { questionFrom } from '@app/lib/askVoice';
 import { BxPair, BxPane } from './NeuBx.jsx';
 
@@ -82,11 +81,12 @@ function CallCard({ row, ndFor, a, openCall, mark }) {
 }
 
 // TWO CALLS AT ONCE (canvas BX-calls, 1440 and 1180): the call in front of you on the left plate, the next one open on the right,
-// each with its own row of keys and its answers one tap away. Settling one moves the next into its place; nothing opens over anything.
-function CallsPair({ keys, open, row, ndFor, a, openCall, onSel }) {
-  const [right, setRight] = useState(null);
+// each with its answers one tap away. Settling one moves the next into its place; nothing opens over anything.
+// THE ROW OF KEYS IS DRAWN ONCE (owner ruling 12/17/2026, "go with your recommendations", Calls/Checklist/Guests audit C1): it was drawn on
+// both plates and each copy was cut short. It stands on the left plate only, and the right plate is the next call, nothing else.
+function CallsPair({ keys, open, row, ndFor, a, openCall, onSel, finish }) {
   const others = open.filter((r) => r.id !== row.id);
-  const next = others.find((r) => r.id === right) || others[0] || null;
+  const next = others[0] || null;
   return (
     <BxPair data-neu-calls-pair>
       <BxPane eyebrow="Calls to make" figure={open.length + ' open'} data-calls-pane="now">
@@ -95,23 +95,25 @@ function CallsPair({ keys, open, row, ndFor, a, openCall, onSel }) {
       </BxPane>
       {next ? (
         <BxPane eyebrow="Up next" figure={others.length + ' more'} data-calls-pane="next">
-          <Chips keys={keys} rowId={next.id} onSel={setRight} openCall={openCall} />
           <CallCard row={next} ndFor={ndFor} a={a} openCall={openCall} mark={{ 'data-up-next-call': next.id }} />
+          {finish}
         </BxPane>
       ) : (
         <BxPane eyebrow="Up next" figure="That’s the last one" data-calls-pane="next">
           <p className="neu-calls-why" data-calls-last>No other call is open. The ones that come closer to the date will show here when they do.</p>
+          {finish}
         </BxPane>
       )}
     </BxPair>
   );
 }
 
-export default function NeuCalls({ list, settled, leadRow, selRow, onSel, engineLead, ndFor, a, openCall, pair = false }) {
+// `finish` is the page's Start to finish well (CallsPartPage builds it from the one path the sidebar reads): the right plate holds it when there are two plates.
+export default function NeuCalls({ list, settled, leadRow, selRow, onSel, engineLead, ndFor, a, openCall, pair = false, finish = null }) {
   const row = selRow || leadRow;
   const decided = (settled || []).filter(isCall);
   const keys = [...decided.map((r) => ({ r, decided: true })), ...list.filter(isCall).map((r) => ({ r, decided: false }))];
-  if (pair && row) return <div className="neu-calls" data-neu-calls><CallsPair keys={keys} open={list.filter(isCall)} row={row} ndFor={ndFor} a={a} openCall={openCall} onSel={onSel} /></div>;
+  if (pair && row) return <div className="neu-calls" data-neu-calls><CallsPair keys={keys} open={list.filter(isCall)} row={row} ndFor={ndFor} a={a} openCall={openCall} onSel={onSel} finish={finish} /></div>;
   return (
     <div className="neu-calls" data-neu-calls>
       <Chips keys={keys} rowId={row ? row.id : null} onSel={onSel} openCall={openCall} />
@@ -138,6 +140,7 @@ export default function NeuCalls({ list, settled, leadRow, selRow, onSel, engine
           {decided.length > 0 && <p className="neu-calls-why">Tap any key above to change one.</p>}
         </div>
       ) : null}
+      {finish}
     </div>
   );
 }

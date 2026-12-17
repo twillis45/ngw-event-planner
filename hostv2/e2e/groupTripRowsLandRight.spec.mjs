@@ -86,8 +86,8 @@ test('the default path: "Send a short list of house norms" opens Updates and que
   await tapRow(page, ROWS.norms, 'Open updates to everyone', '', true);
   const kit = page.locator('[data-guests-kit="updates"]');
   await expect(kit).toBeVisible();
-  // The kit's field was renamed "The news for every guest" in the 12/11 redesign
-  // (theKitUpdateIsWrittenFromThePlan.spec.mjs pins it); the old Guest list keeps its name.
-  await expect(kit.getByRole('textbox', { name: 'The news for every guest' })).toBeInViewport();
+  // The kit's composer starts closed (12/17/2026, G3): its one key, "Write an update", is what is in view; the field it opens was renamed
+  // "The news for every guest" in the 12/11 redesign (theKitUpdateIsWrittenFromThePlan.spec.mjs pins it); the old Guest list keeps its name.
+  await expect(kit.locator('[data-update-open]')).toBeInViewport();
   await expect(page.getByRole('heading', { name: 'Guest list' })).toHaveCount(0);
 });
