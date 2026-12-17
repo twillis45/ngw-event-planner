@@ -97,6 +97,17 @@ export function nudgeRecipients(event, now, { only } = {}) {
   return out;
 }
 
+/**
+ * Can THIS guest be nudged on her own? The bulk nudge's rule, asked for one
+ * guest (`only`), so the guest sheet's "Nudge <name>" and the bulk key never
+ * disagree: a plan shared by the link counts, a per-guest record is not needed.
+ * (Audit 12/17/2026, D1.)
+ */
+export function canNudgeGuest(event, guest, now) {
+  if (!guest || guest.id == null) return false;
+  return nudgeCount(nudgeRecipients(event, now, { only: guest.id })) > 0;
+}
+
 /** How many the one action reaches: "Nudge the N who haven't answered". */
 export const nudgeCount = (r) => (r ? r.email.length + r.text.length : 0);
 

@@ -80,6 +80,15 @@ describe('2 — a named venue answers where; only an unknown kind is asked', () 
     const ev = base({ type: 'Gender Reveal', venue: 'Backyard', venueKind: 'home' });
     expect(decisionSettledByData(ev, dec('Gender Reveal', 'venue')).pick).toBe('Backyard / outdoor');
   });
+  // C2 (audit 12/17/2026): an address with no venue name asked "What kind of place is ?".
+  // One place word for every ask: the name, else the address line, else "it".
+  test('an address with no name asks about the address, never "is ?"', () => {
+    const addr = { venue: '', venueKind: 'venue', venueAddress: '12 Main St, Austin, TX' };
+    const ask = (type, id) => (decisionKnownPart(base({ type, ...addr }), dec(type, id)) || {}).ask;
+    const asks = [ask('Sweet 16', 'venue_type'), ask('Wedding', 'venue')].filter(Boolean);
+    expect(asks.length).toBeGreaterThan(0);
+    for (const a of asks) { expect(a).not.toMatch(/ \?$|is \?|at \?|place is\?/); expect(a).not.toMatch(/\bis +\?|\bat +\?/); expect(a).toMatch(/12 Main St|it\b/); }
+  });
   test('control: plain home still reads home', () => {
     const ev = base({ type: 'Engagement Party', venue: 'Home', venueKind: 'home' });
     expect(decisionSettledByData(ev, dec('Engagement Party', 'venue')).pick).toBe('Host home');
