@@ -32,6 +32,7 @@ import { sliceExtents } from '@app/lib/sliceFloor';
 import { sourcingTier } from '@app/lib/sourcing';
 import { settleChoicePatch } from '@app/lib/choiceProvenance';
 import { allInTotal, perHeadLine } from '@app/lib/planCosts';
+import { foodLeadReading } from '@app/lib/tripFood';
 import { formatCurrency, formatMoney } from '@app/lib/currency';
 import { confirmVenue } from '@app/lib/venueFor';
 import { unparkVenuePatch } from '@app/lib/venuePark';
@@ -77,7 +78,7 @@ const SOURCE = { vendor: 'Booked price', budget: 'Added by you', estimate: '', p
 // A PART FINISHES, AND HANDS OVER: DoneCard.jsx (shared by every part's page).
 
 // ── FOOD, DRINKS & SUPPLIES ──────────────────────────────────────────────────
-function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine: engineIn, a, common, hero, onBack = null }) {
+function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine: engineIn, a, common, hero, foodReading = null, onBack = null }) {
   const layout = useLayout();
   // An open menu call with no pick of ours opens the choices (the style question among them), not the board's food sheet.
   const engine = engineIn && engineIn.lead && engineIn.lead.step === 'menu' && !engineIn.lead.pick ? { ...engineIn, lead: { ...engineIn.lead, go: a.choices } } : engineIn;
@@ -119,10 +120,12 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine: engineIn
   const est = fp.hasRealCount ? (() => { try { return allInTotal(fp, capacity); } catch { return null; } })() : null;
   // The guess line is for a count that is a guess. A real count with nothing priced yet says that (a couple's 2 is not a "typical guess"), and a stay with no
   // kitchen has no estimate to explain, so it says nothing (couples-meals neighbor check, 12/16/2026).
-  const lead = !s.qs.length && !noKitchen && (
+  // ON A TRIP THE LINE IS THE REASON "Food across the trip" READS: foodLeadReading (tripFood), never a line of its own (owner 12/16/2026).
+  const says = foodLeadReading(foodReading, !!(est && (est.low || est.high)));
+  const lead = !s.qs.length && !noKitchen && says !== 'none' && (
     <p className="fine" data-part-lead>
-      {est && (est.low || est.high) ? <>{hero ? 'Estimate' : <><b>{range(est.low, est.high)}</b> estimate</>}, all in · {(() => { try { return perHeadLine(est.low, est.high, event, usd); } catch { return ''; } })()}{est.gearHigh > 0 ? ' · seating & gear included' : ''}. </> : fp.hasRealCount ? 'Nothing is priced yet. ' : 'Sized to a typical guess until you have a count. '}
-      <button className="link" data-how onClick={a.estimate}>How we got this</button>
+      {says === 'included' ? 'Included in the stay. ' : est && (est.low || est.high) ? <>{hero ? 'Estimate' : <><b>{range(est.low, est.high)}</b> estimate</>}, all in · {(() => { try { return perHeadLine(est.low, est.high, event, usd); } catch { return ''; } })()}{est.gearHigh > 0 ? ' · seating & gear included' : ''}. </> : fp.hasRealCount ? 'Nothing is priced yet. ' : 'Sized to a typical guess until you have a count. '}
+      {says === 'included' ? null : <button className="link" data-how onClick={a.estimate}>How we got this</button>}
     </p>
   );
   // A PART FINISHES, AND HANDS OVER (behind ?neu=1; partDone.js, canvas WM1): every step
@@ -596,7 +599,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
  * @param {object} p.status    the shell's saved line ({ msg, ok, action, onAction })
  * @param {object} p.actions   the shell's own sheets and closures for each step
  */
-export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, calls = null, heroes = null, engine = null, beside = false, under = false, auto = false, dinnerIds = null, risks = null, cardOwnsAction = false, actions }) {
+export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, calls = null, heroes = null, foodReading = null, engine = null, beside = false, under = false, auto = false, dinnerIds = null, risks = null, cardOwnsAction = false, actions }) {
   const layout = useLayout();
   const box = useKitBox();
   const [wide1440, setWide1440] = useState(() => { try { return window.matchMedia('(min-width: 1440px)').matches; } catch { return false; } });
@@ -696,7 +699,7 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
   const common = { pair, nav, status: line, actionOff: !!(beside && cardOwnsAction), pathAside: wide1440 && layout !== 'phone' && !beside && !under && ['food', 'venue', 'money', 'date', 'space', 'seating', 'meaning'].includes(page) };
   const body = (
     <div className="gk-app pushed" key={page}>
-      {page === 'food' && <FoodPage key={event.id} event={event} save={save} foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} engine={engine} a={a} common={common} hero={heroes && heroes.food} onBack={onBack} />}
+      {page === 'food' && <FoodPage key={event.id} event={event} save={save} foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} engine={engine} a={a} common={common} hero={heroes && heroes.food} foodReading={foodReading} onBack={onBack} />}
       {page === 'venue' && <VenuePage key={event.id} event={event} save={save} engine={engine} a={a} common={common} onBack={onBack} risks={risks} />}
       {page === 'money' && <MoneyPage key={event.id} event={event} spend={spend} costRows={costRows} engine={engine} a={a} common={common} hero={heroes && heroes.money} onBack={onBack} />}
       {page === 'vendors' && neuIsOn() && isTripType(event) && <TripBookings key={event.id} event={event} a={a} common={common} save={save} />}

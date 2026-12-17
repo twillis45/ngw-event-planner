@@ -18250,6 +18250,8 @@ export default function HostShellV2() {
             calls={{ board: decisionBoard, ordered: callsOrdered, ndFor: playbookDecisionND }}
             risks={{ rows: riskRows.map(x => ({ ...x, mitigation: x.r.mitigation, route: riskRouteFor(x.r) })) }}
             dinnerIds={partDinnerIds()}
+            // The Food page's price line reads the same reading as "Food across the trip" (tripFood foodLeadReading).
+            foodReading={trip ? tripFoodReading(event, trip.tripMoney) : null}
             // THE STRONG HERO HEADLINE (owner, 11/29/2026; UX_12 §4): each part
             // page opens with the figure its sheet's hero shows, from the SAME
             // expressions (no second formula): Food's all-in range (or "Eaten

@@ -144,6 +144,18 @@ export function tripFoodReading(event, money) {
 }
 
 /**
+ * What the Food page's price line (the lead under its title) may SAY on a trip, from the one reading above (owner 12/16/2026):
+ *   'included' — the stay serves the meals;  'estimate' — an amount, and there is an estimate to explain;
+ *   'none'     — nothing planned (or nothing to explain): no line, never "Nothing is priced yet" and never a placeholder;
+ *   'legacy'   — no reading (not a trip): the page keeps its own line.
+ */
+export function foodLeadReading(reading, hasEstimate) {
+  if (!reading) return 'legacy';
+  if (reading.kind === 'included') return 'included';
+  return hasEstimate ? 'estimate' : 'none';   // a real estimate is explained wherever it exists (the hero prints it too); with none, nothing is said
+}
+
+/**
  * Whether the groceries question (the Food page's "How it's sourced" row, the shopping list's count) has anything to ask yet.
  * A trip with dates asks it only once a meal is cooked in (an at-the-stay meal that needs groceries); before that the row answered a question
  * nobody had raised and the list said "Nothing to buy yet" (12/16/2026, neighbor check of the couples-meals merge). Any other event: always asked, as before.
