@@ -95,7 +95,7 @@ export const OUTDOOR_WORDS = Object.freeze([
   // barn: no ruling recorded
   'barn',
 
-  // farm: no ruling recorded
+  // ruling 12/17/2026: outdoor — a farm venue is fields and yard first; the rain plan is the question to ask
   'farm',
 
   // tent: no ruling recorded
