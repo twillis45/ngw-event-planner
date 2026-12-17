@@ -96,6 +96,13 @@ const newYearsEveParty = {
     },
     {
       id: 'venue',
+      // WHERE IT IS IS NOT WHO MAKES THE FOOD (WP-3 scope, 12/17/2026). The last
+      // food-approach candidate reads any venue call with a restaurant option as
+      // "a caterer", which would swap this plan's grocery lines for the generic
+      // per-guest caterer band the moment a restaurant is named, a number change
+      // that belongs to the restaurant food source (triage WP-4, root A3), not to
+      // the content gate. Until that lands, the food call stays the food call.
+      servedByCaterer: false,
       label: 'At home, or in a restaurant, hotel, or hall?',
       options: ['Host home', 'Restaurant private room', 'Hotel event room', 'Rented hall / event space'],
       default: 'Host home',

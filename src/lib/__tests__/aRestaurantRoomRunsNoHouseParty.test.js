@@ -11,6 +11,7 @@
 // rows follow the answer. Silence keeps the rows: no venue named is not a "no".
 import { playbookChecklist, playbookDayOfChecklist, playbookRisks, playbookRunOfShow, playbookFoodPlan } from '../playbooks';
 import { venueFor } from '../venueFor';
+import { foodApproach } from '../playbooks';
 
 const base = { recordKind: 'host_event', type: "New Year's Eve Party", guestCount: 25, guests: 25, date: '2027-12-31', startTime: '21:00' };
 const ROOM = { ...base, venue: 'Harbor Grill, Birch Room, 110 King St, Alexandria, VA', venueKind: 'venue', venueCity: 'Alexandria', venueState: 'VA' };
@@ -80,5 +81,12 @@ describe.each([['a home', HOME], ['a rented hall (the host still hosts the space
     expect(planIds(ev)).toContain('p_cleanup');
     const t = rosText(ev);
     HOUSE_ROS.forEach((re) => expect(t).toMatch(re));
+  });
+});
+
+describe('where it is is not who makes the food', () => {
+  test('naming the room does not turn the grocery lines into a caterer band (the food source is WP-4)', () => {
+    [ROOM, HOTEL, ANSWERED].forEach((ev) => expect(foodApproach(ev).usesCaterer).not.toBe(true));
+    expect(planIds(ROOM)).toEqual(planIds(HOME).filter((id) => id !== 'p_cleanup'));
   });
 });
