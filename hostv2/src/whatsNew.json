@@ -2,6 +2,15 @@
   {
     "date": "2026-12-17",
     "through": "next",
+    "headline": "Tapping Add on a job no longer reopens People you're hiring",
+    "bullets": [
+      "If you had set every job to do it yourself, tapping Add made People you're hiring read \u201cnot done\u201d and dropped Your plan by one, before you had said who you were hiring.",
+      "An Add with no name yet now waits. Once you name someone and they are not booked, the section opens and asks you to book them."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
     "headline": "Who's going is shorter on a tablet",
     "bullets": [
       "Allergies and diets are each one row with an Add key, and name, birthday and passport share a row from a tablet up."
