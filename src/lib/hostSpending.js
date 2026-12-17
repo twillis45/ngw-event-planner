@@ -51,6 +51,9 @@ export const MEALS_OUT_LABEL = 'Meals out (planned)';
 // factors alongside the basket mean. Optional and additive: every existing
 // two-argument caller keeps today's behavior exactly, because an absent map means
 // every line takes the mean, which is what they already got.
+/** "3 meals not priced": the trip's meals with no price source, named in Budget (never a silent $0). Null when none. */
+export const mealsNotPricedLine = (n) => (n > 0 ? `${n} meal${n === 1 ? '' : 's'} not priced` : null);
+
 export function hostSpending(event, priceFactor, itemFactors) {
   const ev = event || {};
 
@@ -368,7 +371,7 @@ export function hostSpending(event, priceFactor, itemFactors) {
   // another until a source exists. Only when those prices are in the total.
   const priceSources = (hasFood || suppliesEstimate > 0) ? priceSourceNote(plan) : null;
 
-  return { priceSources, expected, expectedEstimated, spokenFor, listFloor, categories, moneyDiscrepancies, optionalLow, optionalHigh, optionalEstimate, optionalLines, priceBasis, total: roundCurrency(total), spent, spentFirm, spentEstimated, committed, committedEstimated, uncommitted, vendorOwed, unpricedBooked, lodgingCommitted: lodgingCommitted_, foodEstimate, foodBought, foodBoughtFirm, foodBoughtEstimated, hasFood, foodListApplies, foodUnpriced, mealsOut: { ...mealsOutPlan, estimate: mealsOutEstimate }, suppliesEstimate, suppliesBought, capacityEstimate, capacityBought, hasCapacity: !!(cap && hasRealCount && cap.hasCost), crabEstimate, crabBought };
+  return { priceSources, expected, expectedEstimated, spokenFor, listFloor, categories, moneyDiscrepancies, optionalLow, optionalHigh, optionalEstimate, optionalLines, priceBasis, total: roundCurrency(total), spent, spentFirm, spentEstimated, committed, committedEstimated, uncommitted, vendorOwed, unpricedBooked, lodgingCommitted: lodgingCommitted_, foodEstimate, foodBought, foodBoughtFirm, foodBoughtEstimated, hasFood, foodListApplies, foodUnpriced, mealsOut: { ...mealsOutPlan, estimate: mealsOutEstimate }, mealsUnpriced: num(mealsOutPlan.unpricedMeals), suppliesEstimate, suppliesBought, capacityEstimate, capacityBought, hasCapacity: !!(cap && hasRealCount && cap.hasCost), crabEstimate, crabBought };
 }
 
 export default hostSpending;

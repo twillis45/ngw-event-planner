@@ -79,3 +79,32 @@ describe('double counting: the existing allocation rule still owns expected', ()
     expect(line(s).expected).toBe(midOf(tripMealsPlanned(ev)));
   });
 });
+
+// D5 — a meal with no price source is NAMED in Budget ("N meals not priced"), never silently $0.
+import fs from 'fs';
+import path from 'path';
+import { mealsNotPricedLine } from '../hostSpending';
+
+describe('meals with no price are counted, not hidden (D5)', () => {
+  test('a lunch out the host covers and the cooked-in meals are counted', () => {
+    const ev = HOTEL({ stayType: 'rental', tripMeals: { plan: 'dinners', payer: 'host', meals: { '2027-06-16:lunch': 'out' } } });
+    const p = tripMealsPlanned(ev);
+    expect(p.unpricedMeals).toBeGreaterThan(1);
+    expect(hostSpending(ev, 1).mealsUnpriced).toBe(p.unpricedMeals);
+  });
+  test('nothing planned, or not a trip: nothing to name', () => {
+    expect(hostSpending(HOTEL(), 1).mealsUnpriced).toBe(0);
+    expect(hostSpending({ id: 'p', type: 'Dinner Party', date: '2026-08-01', guestCount: 12, guestMode: 'count', totalBudget: 1200, budget: [] }, 1).mealsUnpriced).toBe(0);
+  });
+  test('the words', () => {
+    expect(mealsNotPricedLine(1)).toBe('1 meal not priced');
+    expect(mealsNotPricedLine(3)).toBe('3 meals not priced');
+    expect(mealsNotPricedLine(0)).toBe(null);
+  });
+  test('every surface that says "Food is not in this total" also says this, from the one reader', () => {
+    const ROOT = path.resolve(__dirname, '../../..');
+    const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+    expect((read('hostv2/src/AfterPage.jsx').match(/mealsNotPricedLine/g) || []).length).toBeGreaterThanOrEqual(2);
+    expect(read('hostv2/src/HostShellV2.jsx')).toMatch(/mealsNotPricedLine\(spend\.mealsUnpriced\)/);
+  });
+});

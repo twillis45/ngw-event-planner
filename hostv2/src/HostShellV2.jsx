@@ -246,7 +246,7 @@ import { deriveEventPhaseProgress, nextPlanAttentionDate } from '@app/lib/phaseP
 import { deriveEventCompressionSummary, taskUrgencyChip, dateIsClose } from '@app/lib/workflowCompression';
 import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
-import { hostSpending } from '@app/lib/hostSpending';
+import { hostSpending, mealsNotPricedLine } from '@app/lib/hostSpending';
 import { whatMoved, whatMovedLine, movesHeadcount } from '@app/lib/whatMoved';
 import { shoppingSpent, shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped, paidQtyPatch } from '@app/lib/shoppingSpent';
 import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
@@ -30229,6 +30229,13 @@ export default function HostShellV2() {
                           Food is not in this total. With no kitchen the meals are eaten out, and the only
                           food prices this app has are grocery prices — so it would be guessing. Add what
                           you expect to spend on meals as your own budget line and it will count here.
+                        </p>
+                      ) : null}
+                      {/* The trip's meals with no price source (cooked in; a breakfast or lunch out the host covers) are COUNTED here,
+                          never read as $0 (12/17/2026). The count is tripMealsPlanned's, the trip panel's own. */}
+                      {spend.mealsUnpriced > 0 ? (
+                        <p className="grounding" style={{ margin: '8px 0 0' }}>
+                          {mealsNotPricedLine(spend.mealsUnpriced)}: meals cooked in, or a breakfast or lunch out, have no price here.
                         </p>
                       ) : null}
                       {/* ── THE OPTIONAL MONEY, WHICH HAD A NUMBER NOWHERE ───────
