@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { STATUS_FACTS, writeScanSources } from '../../src/lib/statusBasis.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO = path.resolve(HERE, '..', '..');
@@ -22,8 +23,14 @@ export const HOMES = {
   hexInCss: 'hostv2/src/neuTokens.json via theme.js (var(--neu-*))',
   hexInJs: 'hostv2/src/theme.js and neuTokens.json',
   pxFontSizeCss: 'the --t-* type tokens',
+  motionLiterals: 'the --ms-* duration and --ease-* easing tokens (src/design/tokens.js via theme.js; neuTokens.json motion): a literal 220ms or cubic-bezier( in a transition or animation is a second answer to "how long"',
   dotColorDeclarations: 'hostv2/src/neu-dot.css: --neu-dot-<state> / --neu-dot-bead / --neu-dot-<state>-shadow (neuTokens.dot via theme.js). CENSUS SCOPE EXTENDED 12/15/2026 19:37 (owner: "some amber dots don\'t match across app"): a status dot is painted there and nowhere else',
+  claimBasisProof: 'src/lib/statusBasis.js (settleClaim): a status value is written WITH its basis (act | evidence | host_claim | inferred) in the same patch. Counts direct writes to the registered status fields (STATUS_FACTS) anywhere else, per "family @ file"; today\'s writers are the grandfather list P0-2 S1-S9 retire. Never --force this one',
+  placeholderWords: 'src/lib/partPath.js (emptyLine): an unanswered row says its own question (step.ask) or nothing; no page writes "Not yet" / "Not set" itself. State words live in statusLegend',
 };
+// The words an unanswered row used to say in place of a question (owner, 12/16/2026). Whole string literals only: '—' (a numeric
+// tile's dash, the meal sentinel) and 'Pending' (the RSVP value) are data, not copy, and are left out on purpose.
+export const PLACEHOLDER_WORDS = ['Not yet', 'Not set yet', 'Not set', 'None yet', 'Nothing yet', 'Not noted yet', 'Not booked yet', 'Nothing booked yet', 'Nothing to buy yet', 'No one yet', 'Not decided', 'TBD'];
 
 const walk = (dir, exts, skip = []) => {
   const out = [];
@@ -46,6 +53,17 @@ const tally = (files, fn, { comments = true } = {}) => {
   }
   return out;
 };
+// MOTION LITERALS (owner 12/15/2026, motion round 1): every duration (.2s, 140ms) and easing (cubic-bezier(, ease-out, linear, steps() written inside a
+// transition or animation declaration instead of read from var(--ms-*) / var(--ease-*). var(...) is blanked first so a token with a fallback is not a literal.
+export const motionLiteralsIn = (s) => {
+  let n = 0;
+  for (const m of s.matchAll(/(?<![\w-])(?:transition|animation)(?:-duration|-timing-function)?\s*:\s*([^;{}]*)/g)) {
+    const d = m[1].replace(/var\((?:[^()]|\([^()]*\))*\)/g, ' ');
+    n += (d.match(/(?<![\w.-])(?:\d*\.\d+|[1-9]\d*)m?s(?![\w-])/g) || []).length;
+    n += (d.match(/cubic-bezier\(|steps\(|(?<![\w-])(?:ease-in-out|ease-in|ease-out|ease|linear)(?![\w-])/g) || []).length;
+  }
+  return n;
+};
 // A status dot painted outside the recipe: a rule that fills a round or glowing thing with a status color token (needs/done/now, or the older ok/warn/accent aliases).
 const DOT_COLOR = /var\(--(neu-status-(needs|done|now)|neu-done|neu-c-led-(warn|ok)|neu-c-warn-light|neu-c-ok|warn|ok)\b/;
 const normSel = (x) => x.replace(/\s+/g, ' ').trim().replace(/^(\[data-neu\])+\s*/, '');
@@ -60,6 +78,24 @@ const dotDecls = (s) => {
     if (/border-radius\s*:\s*(50%|var\(--neu-r-pill)/.test(body) || /box-shadow\s*:[^;]*0 0 \d/.test(body)) n++;
   }
   return n;
+};
+// CLAIM BASIS PROOF (plan P0-2, S0, 12/16/2026): per "family @ file", how many places write a registered status field directly
+// instead of through settleClaim. The patterns live in the registry (writeScanSources) so a family added there is scanned here. It
+// counts source text, so it is a ratchet and not a proof of runtime behavior: it can over-count a destructured read (`{ foodGot: got }`),
+// which only means a baseline entry is a little high, never that a write slips by.
+const CLAIM_SCAN = Object.keys(STATUS_FACTS).map((fam) => ({ fam, res: writeScanSources(fam).map((src) => new RegExp(src, 'g')) }));
+export const claimWritesIn = (s) => {
+  const out = {};
+  for (const { fam, res } of CLAIM_SCAN) { const n = res.reduce((a, re) => a + (s.match(re) || []).length, 0); if (n > 0) out[fam] = n; }
+  return out;
+};
+export const claimBasisProofIn = (files) => {
+  const out = {};
+  for (const f of files) {
+    if (rel(f) === 'src/lib/statusBasis.js') continue;   // the builder and its registry are the one sanctioned home
+    for (const [fam, n] of Object.entries(claimWritesIn(stripComments(fs.readFileSync(f, 'utf8'))))) out[fam + ' @ ' + rel(f)] = n;
+  }
+  return out;
 };
 const count = (s, re) => (s.match(re) || []).length;
 
@@ -85,6 +121,9 @@ export function census() {
     labelMapsInHostv2: tally(HOSTV2_JS, (s) => count(s, /^\s*(?:export\s+)?const\s+[A-Z][A-Z_]*(?:LABELS?|TITLES?|WORDS)\s*=\s*\{/gm)),
     hexInCss: tally(CSS, (s) => count(s, /#[0-9a-fA-F]{3,8}\b/g), { comments: false }),
     hexInJs: tally(HOSTV2_JS.filter((f) => rel(f) !== 'hostv2/src/theme.js'), (s) => count(s, /['"`]#[0-9a-fA-F]{3,8}['"`]/g)),
+    motionLiterals: tally([...CSS, ...HOSTV2_JS.filter((f) => f.endsWith('.jsx'))], (s) => motionLiteralsIn(s), { comments: true }),
+    placeholderWords: tally(JS, (s) => count(s, new RegExp('[\'"`](?:' + PLACEHOLDER_WORDS.join('|') + ')[\'"`]', 'g'))),
+    claimBasisProof: claimBasisProofIn(JS),
     pxFontSizeCss: tally(CSS, (s) => count(s, /font-size:\s*[0-9.]+px/g), { comments: false }),
     dotColorDeclarations: tally(CSS.filter((f) => !/neu-dot\.css$/.test(f)), dotDecls, { comments: false }),
   };
@@ -97,8 +136,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { _labels, ...facts } = now;
   if (process.argv.includes('--write')) {
     const old = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, 'utf8')) : null;
+    // claimBasisProof is never forced: a raised count is a status write that skips settleClaim, not a reviewed exception.
+    if (old && old.claimBasisProof) for (const [f, n] of Object.entries(facts.claimBasisProof || {})) if (n > (old.claimBasisProof[f] || 0)) { console.error(`refusing to raise claimBasisProof ${f}: ${old.claimBasisProof[f] || 0} -> ${n} (not forceable)`); process.exit(1); }
     if (old && !process.argv.includes('--force')) {
-      for (const k of Object.keys(facts)) for (const [f, n] of Object.entries(facts[k])) if (n > ((old[k] || {})[f] || 0)) { console.error(`refusing to raise ${k} ${f}: ${(old[k] || {})[f] || 0} -> ${n}`); process.exit(1); }
+      for (const k of Object.keys(facts)) if (old[k]) for (const [f, n] of Object.entries(facts[k])) if (n > ((old[k] || {})[f] || 0)) { console.error(`refusing to raise ${k} ${f}: ${(old[k] || {})[f] || 0} -> ${n}`); process.exit(1); }
     }
     fs.writeFileSync(BASELINE, JSON.stringify(facts, null, 1) + '\n');
     console.log('baseline written');

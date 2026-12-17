@@ -57,6 +57,7 @@ import { confidencePersona, confidenceFor } from './lib/confidenceGrammar';
 import { getVendorCOIState, coiNextAction } from './lib/vendorIntelligence';
 import { topPlaybookTask, topPlaybookDecision, nextUpcomingTask, playbookCapacity, playbookInfraPrompts, playbookFoodPlan, playbookDecisionBoard, costSettingCallOpen, isPairEvent } from './lib/playbooks';
 import { deriveEventPhaseProgress, cueActionLabel } from './lib/phaseProgress';
+import { workWords } from './lib/partPath';
 import { startTimeIsConfirmed } from './lib/startTime';
 import { taskIsOverdue, taskDueInDays, taskLeadDays } from './lib/taskLead';
 import { raiseAll, surfaceMeta, decisionRaise } from './lib/surfaceRegistry';
@@ -3542,9 +3543,11 @@ export function _selectEventNextActionInner(event, prices = null) {
       // lets the board card tick the step in place.
       ...(() => {
         const hit = (() => { try { return checklistRouteFor(urgent.title, { taskId: urgent.id }, event); } catch (_e) { return null; } })();
+        // THE KEY NAMES THE STEP'S WORK (owner 12/16/2026): the step's own words, not the place it opens (hit.label is the row button's).
+        const work = workWords(urgent.title);
         return (hit && hit.route)
-          ? { primaryCta: hit.label, primaryRoute: hit.route }
-          : { primaryCta: 'Open the checklist', primaryRoute: { tab: 'Planning Tasks', taskId: urgent.id } };
+          ? { primaryCta: work || hit.label, primaryRoute: hit.route }
+          : { primaryCta: work || urgent.title, primaryRoute: { tab: 'Planning Tasks', taskId: urgent.id } };
       })(),
       decisionId: urgent.id,
       taskId: urgent.id,

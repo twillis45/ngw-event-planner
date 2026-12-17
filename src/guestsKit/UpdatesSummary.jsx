@@ -9,7 +9,7 @@
 import { useState } from 'react';
 import { guestTally, nudgeLabel } from '@app/lib/guestTally';
 import { guestCountFor } from '@app/lib/guestCountFor';
-import { tripKind } from '@app/lib/tripCopy';
+import { tripKind, tripWord } from '@app/lib/tripCopy';
 import { nudgeRecipients, nudgeCount } from '@app/lib/replyNudge';
 import NudgeSheet from './NudgeSheet.jsx';
 
@@ -42,7 +42,7 @@ export default function UpdatesSummary({ ev, save, onOpenGuests }) {
         {tiles.map(([k, n]) => <div key={k} className="gk-sum-tile" data-tile={k}><b>{n}</b><span>{k}</span></div>)}
       </div>
       {reach > 0 && <button type="button" className="gk-sum-key" data-nudge onClick={() => setNudge(true)}>{nudgeLabel(reach)}</button>}
-      {onOpenGuests && <button type="button" className="gk-sum-link" data-open-guests onClick={onOpenGuests}>Open the guests ›</button>}
+      {onOpenGuests && <button type="button" className="gk-sum-link" data-open-guests onClick={onOpenGuests}>{tripWord(ev, 'openGuests', 'Open the guests ›')}</button>}
       {nudge && <NudgeSheet ev={ev} save={save} onDone={() => setNudge(false)} />}
     </aside>
   );

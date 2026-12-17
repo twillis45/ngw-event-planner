@@ -47,3 +47,21 @@ describe('a host’s own tag is cleaned, never second-guessed', () => {
     expect(normalizeHashtag('  # !! ')).toBe('');
   });
 });
+
+// ─── A hashtag is never built from an email address (nye25 root H; #176) ─────
+// The host's line is read through hostNameFor, the one reader: an address in it
+// is no name, and the tag comes from what is left (the event's own name).
+describe('the host line that builds a tag is a name', () => {
+  const NYE = { type: 'Holiday Party', name: 'New Year’s Eve Party', date: '2026-12-31' };
+  test('an address as the host line builds nothing from it', () => {
+    const tags = suggestHashtags({ ...NYE, hostName: 'zed.person@example.com' });
+    expect(tags.join(' ')).not.toMatch(/Zed|Person|Example/i);
+    expect(tags.length).toBeGreaterThan(0);
+  });
+  test('the sample seeds’ `host` spelling builds the tag, as on the invite', () => {
+    expect(suggestHashtags({ ...NYE, host: 'Wanda Mundy' })[0]).toMatch(/^#Wandas/);
+  });
+  test('control: a real host first name still leads', () => {
+    expect(suggestHashtags({ ...NYE, hostName: 'Wanda Mundy' })[0]).toMatch(/^#Wandas/);
+  });
+});

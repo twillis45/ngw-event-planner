@@ -16,7 +16,7 @@
 
 import { rainPlanStatus, RAIN_PLAN_TARGET, isLikelyOutdoor } from './weather';
 import { guestSafeText } from './guestFacing';
-import { venueFor, formatVenueAddress } from './venueFor';
+import { venueFor, formatVenueAddress, OUTDOOR_PLACE_KINDS } from './venueFor';
 import { bookedVendorIn } from './workstreams';
 import { ASK_KINDS } from './heroAsk';
 
@@ -48,6 +48,18 @@ const has = (v) => !!String(v || '').trim();
 // outdoor event, so a party at home was told to add a rain backup.
 export const OUTDOOR_TYPE = /\b(?:cookout|bbq|barbecue|fish fry|crab feast|crawfish|boil|picnic|day party|block party|tailgate|luau|beach|garden party|graduation|juneteenth|family reunion|reunion)\b/i;
 
+// An outdoor kind of place (a park, a beach, a yard), as venueFor reads it: the
+// one kind reader, not `vf.kind`, which is only home or venue.
+const kindIsOutdoor = (vf) => OUTDOOR_PLACE_KINDS.includes(vf.placeKind);
+
+// What to ask a place about, by the kind of place the one reader says it is
+// (NYE-25 #11: a restaurant's room is about the room fee, the minimum, the
+// deposit and when the room ends). Words only: the answer is saved in the same
+// house-rules note as any venue's. A kind with no entry gets the general ask.
+const RULES_ASK = Object.freeze({
+  restaurant: 'Ask the restaurant about the room fee, the minimum spend, the deposit, and when the room ends.',
+});
+
 // ─── THE APP'S OWN GUESS, AS A PROPOSAL (owner, 11/18/2026: DIFM) ────────────
 // "Don't remove how we infer that it's outside. Should be part of DIFM." The
 // inference is offered to the host with its reason and accepted in one tap;
@@ -56,7 +68,7 @@ export const OUTDOOR_TYPE = /\b(?:cookout|bbq|barbecue|fish fry|crab feast|crawf
 export function outdoorsGuess(event = {}) {
   if (!event || event.indoorOutdoor) return null;
   const vf = venueFor(event);
-  if (vf.kind === 'outdoor') return { guess: 'outdoor', because: `${vf.display || 'your venue'} is listed as an outdoor venue` };
+  if (kindIsOutdoor(vf)) return { guess: 'outdoor', because: `from the name “${vf.name}”` };
   if (vf.name && isLikelyOutdoor(vf.name, '')) return { guess: 'outdoor', because: `from the name “${vf.name}”` };
   if (isLikelyOutdoor('', event.notes || '')) return { guess: 'outdoor', because: 'from your notes' };
   const type = String(event.type || '').trim();
@@ -71,10 +83,10 @@ export function outdoorsGuess(event = {}) {
 // host's indoor/outdoor answer, or an outdoor word in the venue name or notes.
 export function placeIsOutdoors(event = {}) {
   const vf = venueFor(event || {});
-  return vf.kind === 'outdoor'
-    || event.indoorOutdoor === 'outdoor'
+  // The host's own answer outranks what the name says: "Indoors" at "The Garden Room" is indoors.
+  return event.indoorOutdoor === 'outdoor'
     || event.indoorOutdoor === 'both'
-    || (!event.indoorOutdoor && isLikelyOutdoor(vf.name, event.notes || ''));
+    || (!event.indoorOutdoor && (kindIsOutdoor(vf) || isLikelyOutdoor(vf.name, event.notes || '')));
 }
 
 // MAY ANY OF IT BE OUTSIDE? (owner, 11/26/2026: "Yes rain backup"). What asks
@@ -227,7 +239,7 @@ export function derivePlaceIntelligence(event = {}) {
     add('rules', 'Venue rules', PLACE_STATES.HANDLED, 'Rules noted.');
   } else {
     add('rules', 'Venue rules', PLACE_STATES.NEEDS,
-      'Ask the venue about end time, decor limits, and outside-vendor rules.', 'Add venue rules');
+      RULES_ASK[vf.placeKind] || 'Ask the venue about end time, decor limits, and outside-vendor rules.', 'Add venue rules');
   }
 
   // A TRIP IS NOT A PARTY AT A VENUE. Parking, a rain backup, load-in, a day-of
@@ -253,7 +265,7 @@ export function derivePlaceIntelligence(event = {}) {
   // check, never asserted facts).
   const notes = [];
   const bigGuests = Number(event.guestCount) >= 50 || Number(event.guestEstimate) >= 50;
-  if (outdoors && (bigGuests || kind === 'outdoor')) {
+  if (outdoors && (bigGuests || kindIsOutdoor(vf))) {
     notes.push('Public or large outdoor events often need a city or park permit — check with your city.');
   }
   if (event.coiNeeded === 'required' && hasVendors) {

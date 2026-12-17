@@ -12,7 +12,10 @@ test('1 · daily-only rain says timing unknown, never a phase claim', () => {
   const r = weatherImpactByEventPhase(ev(), wx());
   expect(r.confidence).toBe('daily');
   expect(r.primaryPhase).toBe('event_day');
-  expect(r.headline).toMatch(/timing isn’t available yet/);
+  // Owner 12/16/2026: the headline leads with the decision ("Rain risk Wednesday. Pick your rain plan."); "hourly timing isn't
+  // available yet" moved to the pill's open state, keyed on this same confidence === 'daily'. The headline still names no time.
+  expect(r.headline).toMatch(/^Rain risk Wednesday\. Pick your rain plan\.$/);
+  expect(r.headline).not.toMatch(/\d\s?(AM|PM)|\bat \d/i);
   expect(r.hourlyWindowUsed).toBe(false);
 });
 

@@ -1,0 +1,350 @@
+{
+ "doc": {
+  "sw": 390,
+  "cw": 390
+ },
+ "counts": [
+  "0 of 9"
+ ],
+ "classes": {
+  "day-head": 1,
+  "day-title": 1,
+  "eyebrow": 1,
+  "clock": 1,
+  "pills": 1,
+  "neu-day-chips": 1,
+  "neu-day-chip": 1,
+  "neu-light": 7,
+  "is-done": 1,
+  "neu-day-wx": 1,
+  "neu-day-wx-row": 1,
+  "wx-glyph": 1,
+  "wx-g": 1,
+  "wx-fall": 1,
+  "neu-day-wx-line": 1,
+  "neu-day-wx-rain": 1,
+  "neu-day-wx-more": 1,
+  "neu-day-wx-adv": 1,
+  "neu-day-row": 6,
+  "is-open": 5,
+  "neu-day-row-t": 6,
+  "neu-key": 3,
+  "neu-day-list": 1,
+  "neu-day-lh": 1,
+  "neu-day-lt": 1,
+  "neu-day-lc": 1,
+  "neu-day-well": 1,
+  "neu-day-row-d": 4,
+  "neu-day-more": 1,
+  "is-lit": 1,
+  "is-big": 1,
+  "neu-day-first": 1,
+  "is-now": 1,
+  "neu-day-first-t": 1,
+  "neu-live-more": 1
+ },
+ "old": [
+  "day-head",
+  "day-title",
+  "eyebrow",
+  "clock",
+  "pills",
+  "is-done",
+  "wx-g",
+  "wx-fall",
+  "is-open",
+  "is-lit",
+  "is-big",
+  "is-now"
+ ],
+ "rows": [
+  {
+   "key": "weather",
+   "tag": "BUTTON",
+   "x": 28,
+   "y": 595,
+   "w": 334,
+   "h": 49,
+   "cls": "neu-day-row",
+   "text": "Weather plan Cover and a rain fallback set before guests arrive — an all-day cookout runs ",
+   "sub": {
+    "fs": "12px",
+    "color": "rgb(46, 50, 56)"
+   }
+  },
+  {
+   "key": "food",
+   "tag": "BUTTON",
+   "x": 28,
+   "y": 648,
+   "w": 334,
+   "h": 49,
+   "cls": "neu-day-row",
+   "text": "Food safety Cold sides on ice, hot food held, nothing perishable out more than ~1h in the ",
+   "sub": {
+    "fs": "12px",
+    "color": "rgb(46, 50, 56)"
+   }
+  },
+  {
+   "key": "grill",
+   "tag": "BUTTON",
+   "x": 28,
+   "y": 701,
+   "w": 334,
+   "h": 49,
+   "cls": "neu-day-row",
+   "text": "Grill / fire safety Fuel checked, extinguisher or hose within reach, grill stable and clea",
+   "sub": {
+    "fs": "12px",
+    "color": "rgb(46, 50, 56)"
+   }
+  },
+  {
+   "key": "child",
+   "tag": "BUTTON",
+   "x": 28,
+   "y": 754,
+   "w": 334,
+   "h": 49,
+   "cls": "neu-day-row",
+   "text": "Child safety A watcher assigned for the grill and any pool/water, and kids kept clear of t",
+   "sub": {
+    "fs": "12px",
+    "color": "rgb(46, 50, 56)"
+   }
+  }
+ ],
+ "rain": [
+  {
+   "text": "Light rain · 42–48° · 100% rain",
+   "in": "neu-day-wx"
+  },
+  {
+   "text": "If it rains ›",
+   "in": "neu-day-wx-rain"
+  },
+  {
+   "text": "Rain slows the drive and soaks the walk in. A note to guests now lets them leave a little early; keep a spot by the door",
+   "in": "neu-day-wx"
+  },
+  {
+   "text": "A spot by the door for wet coats and umbrellas",
+   "in": "neu-day-row"
+  },
+  {
+   "text": "Cover and a rain fallback set before guests arrive — an all-day cookout runs people off without shelter from the sun, th",
+   "in": "neu-day-row"
+  }
+ ],
+ "dots": [
+  {
+   "cls": "neu-light is-done",
+   "x": 34,
+   "y": 215,
+   "w": 9,
+   "h": 9,
+   "bg": "rgb(27, 112, 71)",
+   "img": "radial-gradient(circle at 34% 28%, color"
+  },
+  {
+   "cls": "neu-light is-open",
+   "x": 56,
+   "y": 435,
+   "w": 9,
+   "h": 9,
+   "bg": "color(srgb 0.305882 0.329412 0.360784)",
+   "img": "radial-gradient(circle at 34% 28%, color"
+  },
+  {
+   "cls": "neu-light is-open",
+   "x": 40,
+   "y": 615,
+   "w": 9,
+   "h": 9,
+   "bg": "color(srgb 0.305882 0.329412 0.360784)",
+   "img": "radial-gradient(circle at 34% 28%, color"
+  },
+  {
+   "cls": "neu-light is-open",
+   "x": 40,
+   "y": 668,
+   "w": 9,
+   "h": 9,
+   "bg": "color(srgb 0.305882 0.329412 0.360784)",
+   "img": "radial-gradient(circle at 34% 28%, color"
+  },
+  {
+   "cls": "neu-light is-open",
+   "x": 40,
+   "y": 721,
+   "w": 9,
+   "h": 9,
+   "bg": "color(srgb 0.305882 0.329412 0.360784)",
+   "img": "radial-gradient(circle at 34% 28%, color"
+  },
+  {
+   "cls": "neu-light is-open",
+   "x": 40,
+   "y": 773,
+   "w": 9,
+   "h": 9,
+   "bg": "color(srgb 0.305882 0.329412 0.360784)",
+   "img": "radial-gradient(circle at 34% 28%, color"
+  },
+  {
+   "cls": "neu-light is-now",
+   "x": 40,
+   "y": 921,
+   "w": 7,
+   "h": 7,
+   "bg": "rgb(23, 98, 183)",
+   "img": "radial-gradient(circle at 34% 28%, color"
+  }
+ ],
+ "clock": {
+  "x": 20,
+  "y": 118,
+  "w": 350,
+  "h": 70,
+  "text": "2:23 AM",
+  "fs": "70.2px"
+ },
+ "type": {
+  "eyebrow": {
+   "fs": "15px",
+   "fw": "600",
+   "ff": "-apple-system, \"system-ui\", \"S",
+   "color": "rgb(78, 84, 92)",
+   "text": "Today · starts soon · Wednesday, Decembe"
+  },
+  "clock": {
+   "fs": "70.2px",
+   "fw": "200",
+   "ff": "-apple-system, \"system-ui\", \"S",
+   "color": "rgb(13, 15, 18)",
+   "text": "2:23 AM"
+  },
+  "rowT": {
+   "fs": "14.5px",
+   "fw": "400",
+   "ff": "-apple-system, \"system-ui\", \"S",
+   "color": "rgb(22, 24, 28)",
+   "text": "A spot by the door for wet coats and umb"
+  },
+  "rowSmall": {
+   "fs": "12px",
+   "fw": "400",
+   "ff": "-apple-system, \"system-ui\", \"S",
+   "color": "rgb(46, 50, 56)",
+   "text": "Cover and a rain fallback set before gue"
+  },
+  "label": {
+   "fs": "15px",
+   "fw": "700",
+   "ff": "-apple-system, \"system-ui\", \"S",
+   "color": "rgb(22, 24, 28)",
+   "text": "Before guests arrive"
+  },
+  "wx": {
+   "fs": "14px",
+   "fw": "400",
+   "ff": "-apple-system, \"system-ui\", \"S",
+   "color": "rgb(22, 24, 28)",
+   "text": "Light rain · 42–48° · 100% rain"
+  },
+  "key": {
+   "fs": "17px",
+   "fw": "700",
+   "ff": "-apple-system, \"system-ui\", \"S",
+   "color": "rgb(22, 24, 28)",
+   "text": "Up first · 10:00 AM\nBake the mac & chees"
+  }
+ },
+ "targets": [
+  {
+   "t": "If it rains ›",
+   "cls": "neu-day-wx-rain",
+   "x": 272,
+   "y": 262,
+   "w": 86,
+   "h": 44
+  },
+  {
+   "t": "A spot by the door for wet coats and umb",
+   "cls": "neu-day-row",
+   "x": 44,
+   "y": 414,
+   "w": 302,
+   "h": 51
+  },
+  {
+   "t": "Weather note to guests",
+   "cls": "neu-key",
+   "x": 44,
+   "y": 473,
+   "w": 302,
+   "h": 46
+  },
+  {
+   "t": "Weather plan Cover and a rain fallback s",
+   "cls": "neu-day-row",
+   "x": 28,
+   "y": 595,
+   "w": 334,
+   "h": 49
+  },
+  {
+   "t": "Food safety Cold sides on ice, hot food ",
+   "cls": "neu-day-row",
+   "x": 28,
+   "y": 648,
+   "w": 334,
+   "h": 49
+  },
+  {
+   "t": "Grill / fire safety Fuel checked, exting",
+   "cls": "neu-day-row",
+   "x": 28,
+   "y": 701,
+   "w": 334,
+   "h": 49
+  },
+  {
+   "t": "Child safety A watcher assigned for the ",
+   "cls": "neu-day-row",
+   "x": 28,
+   "y": 754,
+   "w": 334,
+   "h": 49
+  },
+  {
+   "t": "5 more ›",
+   "cls": "neu-day-row neu-day-more",
+   "x": 28,
+   "y": 806,
+   "w": 334,
+   "h": 48
+  },
+  {
+   "t": "Up first · 10:00 AM Bake the mac & chees",
+   "cls": "neu-key is-lit is-big neu-day-first",
+   "x": 20,
+   "y": 878,
+   "w": 350,
+   "h": 93
+  },
+  {
+   "t": "More for today",
+   "cls": "neu-key neu-live-more",
+   "x": 129,
+   "y": 987,
+   "w": 132,
+   "h": 46
+  }
+ ],
+ "lit": [
+  "Up first · 10:00 AM Bake the m <neu-key is-lit is-big neu-day->"
+ ],
+ "text": "The Day | Today · starts soon · Wednesday, December 16 | 2:23 AM | planned for 40 | Light rain · 42–48° · 100% rain | If it rains › | Rain slows the drive and soaks the walk in. A note to guests now lets them leave a little early; keep a spot by the door for wet coats and umbrellas. | A spot by the door for wet coats and umbrellas | Weather note to guests | Before guests arrive | 0 of 9 | Weather plan | Cover and a rain fallback set before guests arrive — an all-day cookout runs people off without shelter from the sun, the rain or the cold. | Food safety | Cold sides on ice, hot food held, nothing perishable out more than ~1h in the heat. Grill all meats to safe temps before they leave the grill. | Grill / fire safety | Fuel checked, extinguisher or hose within reach, grill stable and clear of the house — and the pit never left unattended. | Child safety | A watcher assigned for the grill and any pool/water, and kids kept clear of the hot pit and coolers of ice. | 5 more | › | Up first · 10:00 AM | Bake the mac & cheese; finish potato salad and slaw; brew the red drink; pre-cook ribs if needed | More for today"
+}

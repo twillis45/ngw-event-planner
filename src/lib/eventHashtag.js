@@ -7,6 +7,8 @@
 // posts. Board (11/16): never claim a tag is "unused" or "available"; nothing
 // here can know that, so nothing here says it. PURE: no I/O, no clock.
 
+import { hostNameFor } from './hostNameFor';
+
 const MAX = 30;   // characters after the '#': long enough for a name + type + year
 
 const words = (s) => String(s == null ? '' : s)
@@ -32,7 +34,7 @@ export function suggestHashtags(event) {
   const e = event || {};
   const year = yearOf(e.date);
   const type = typeWord(e.type);
-  const who = first(e.honoree) || first(e.hostName);
+  const who = first(e.honoree) || first(hostNameFor(e));   // the one host reader: never an address
   const out = [];
   const add = (body) => {
     if (!body) return;

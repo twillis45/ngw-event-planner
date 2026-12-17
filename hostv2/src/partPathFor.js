@@ -14,16 +14,29 @@
 //   · Open    otherwise
 // A row with no Start to finish page (Calendar, Messages, Co-hosts…) has no
 // status: it is a tool or a place, not a part of the plan.
-import { partPath } from '@app/lib/partPath';
+import { partPath, isContainerLabel } from '@app/lib/partPath';
 import { FOOD_PART, foodPathState, VENUE_PART, venuePathState, MONEY_PART, moneyPathState,
-  VENDORS_PART, vendorsPathState, CALLS_PART, callsPathState } from '@app/lib/partPaths';
+  VENDORS_PART, vendorsPathState, CALLS_PART, callsPathState, engineChoice, goWithLabel, shortPick } from '@app/lib/partPaths';
 import { SPACE_PART, spacePathState, SEATING_PART, seatingPathState, DATE_PART, datePathState } from '@app/lib/partPathsB';
-import { guestPath, guestPathState } from '@app/lib/guestPath';
+import { guestPath, guestPathState, guestAskKey } from '@app/lib/guestPath';
 import { heartFieldsFor } from '@app/lib/heartPrompts';
 import { led } from './partsEngine.js';
 import { checklistModel } from './ChecklistPartPage.jsx';
 import { risksModel } from './RisksPartPage.jsx';
 import { meaningPart, MEANING_FIELDS } from './MeaningPartPage.jsx';
+
+// THE OPEN QUESTION'S KEY, IN THE PAGE'S WORDS (owner 12/16/2026). A page that is asking before it lists steps lights the key for the answer
+// it is asking for; the row (Your plan's plate) must say the same, so both read these. Food: "Go with <the engine's pick>" (the page's own
+// questionAction). Guests: "Your answers · N to answer" names the count it is waiting on.
+/** Food's open approach call as its page words it, "Go with designated grill master". Null when it is not asking, or the engine has no pick. */
+export function foodAskKey(event, s) {
+  if (!s || !s.approachCall || !Array.isArray(s.qs) || s.qs[0] !== 'approach') return null;
+  let pick = null;
+  try { const c = engineChoice(event, s.approachCall.id); pick = c && c.proposed ? c.proposed.value : null; } catch { pick = null; }
+  return pick ? goWithLabel(shortPick(pick)) : null;
+}
+// The guests' ask key lives with the guest path (lib/guestPath); re-exported so existing readers keep this import.
+export { guestAskKey };
 
 const EMPTY_SEATING = { tables: [], totals: {}, confirmed: [], unassigned: [], dietChips: [], accessibleSeats: [] };
 
@@ -36,7 +49,13 @@ export function partPathFor(page, x) {
   const { event, engine } = x;
   const a = x.a || {};
   switch (page) {
-    case 'food': { const s = foodPathState(event, x.foodPlan, { noKitchen: x.noKitchen }); return { s, path: partPath(FOOD_PART, s, led(engine)) }; }
+    case 'food': {
+      const s = foodPathState(event, x.foodPlan, { noKitchen: x.noKitchen });
+      // A lead that is a menu call with no pick of ours is named for the work, not by the board's "Open the food plan".
+      const eng = led(engine);
+      const named = eng && eng.engine.step === 'menu' && !engine.lead.pick && s.menuOpen.length ? FOOD_PART.action(s, 'menu') : null;
+      return { s, ask: foodAskKey(event, s), path: partPath(FOOD_PART, s, named ? { engine: { ...eng.engine, label: named.label } } : eng) };
+    }
     case 'venue': { const s = venuePathState(event); return { s, path: partPath(VENUE_PART, s, led(engine)) }; }
     case 'money': { const s = moneyPathState(event, x.spend); return { s, path: partPath(MONEY_PART, s, led(engine)) }; }
     case 'vendors': {
@@ -72,7 +91,11 @@ export function partPathFor(page, x) {
       const asking = MEANING_FIELDS.some((f) => !String(h[f.k] || '').trim());
       return { h, path: partPath(meaningPart(h, event, asking), {}) };
     }
-    case 'guests': { const s = guestPathState(event, { waiting: x.waiting || 0 }); return { s, path: guestPath(s, '') }; }
+    case 'guests': {
+      const s = guestPathState(event, { waiting: x.waiting || 0 });
+      const path = guestPath(s, '');
+      return { s, path, ask: path.current === 'answers' && s.qs.length ? guestAskKey(s.qs.length, event) : null };
+    }
     default: return null;
   }
 }
@@ -88,6 +111,20 @@ export function pathTally(path) {
 const ASKING_PAGES = new Set(['food', 'venue', 'money', 'date']);
 /** Whether `page` is showing its question instead of its path. */
 export const pageAsks = (page, r) => ASKING_PAGES.has(page) && !!(r && r.s && Array.isArray(r.s.qs) && r.s.qs.length);
+
+/**
+ * THE LIT KEY NAMES THE NEXT WORK (owner 12/16/2026). The words of the one lit key for a page, from the path the page itself reads
+ * (partPath's action: the part's act for its first open step, "Make the 3 menu calls"). Null when nothing is open or the only words
+ * left name a container ("Open the food plan"): then the key is not lit and says a plain "Open".
+ */
+export function litKeyFor(r) {
+  const path = r && r.path;
+  const a = path && path.action;
+  // The part's act for its lit step; else the question the page is asking (r.ask: foodAskKey, guestAskKey), the same words the page lights.
+  const words = a && a.label && !isContainerLabel(a.label) ? a.label : r && r.ask && !isContainerLabel(r.ask) ? r.ask : null;
+  if (!words) return null;
+  return !r.asking && pathStatus(path) === 'done' ? null : words;
+}
 
 /**
  * A row's status from its page's path: 'done', 'now' (Needs you) or 'open'.

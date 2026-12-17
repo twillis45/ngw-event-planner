@@ -57,7 +57,6 @@
 [data-neu] .neu-ck-step.is-got .neu-ck-t{ color:var(--neu-c-ink2); }
 [data-neu] .neu-ck-step:focus-visible, [data-neu] .neu-calls-chip:focus-visible{ outline:2px solid var(--neu-now); outline-offset:2px; }
 /* the engine's own lead, said as a picked row (a pick shown, not chosen here: the page's bottom key takes it) */
-[data-neu][data-neu][data-neu] .neu-calls-ans.is-picked{ box-shadow:var(--neu-press); }
 
 /* The blue light had a lens and a socket but no colour of its own (.neu-light.is-now set only a box-shadow), so it read
    as a pale ring on the calls and the steps. Its colour is the one --neu-status-now, like done and needs-you. */

@@ -20,7 +20,7 @@ describe('a part hands over when it is done', () => {
   it('says only what the plan holds', () => {
     expect(foodDoneCopy({ s: { lines: 45, bought: 45 }, rows: [], lead: null }).line).toBe('Every step is done, and everything on the list is bought.');
     expect(foodDoneCopy({ s: { lines: 45, bought: 40 }, rows: [], lead: null }).line).toBe('Every step is done.');
-    expect(foodDoneCopy({ s: { noKitchen: true }, rows: [], lead: null }).line).toMatch(/eaten out/);
+    expect(foodDoneCopy({ s: { noKitchen: true }, rows: [], lead: null }).line).toMatch(/eat out/);
     expect(foodDoneCopy({ s: {}, rows: [], lead: { title: 'Place the chairs', reason: 'Party Rentals at noon' } }).next).toEqual({ title: 'Place the chairs', reason: 'Party Rentals at noon' });
     expect(foodDoneCopy({ s: {}, rows: [], lead: null }).next).toBeNull();
   });

@@ -11,7 +11,7 @@
 
 import { daysUntil, spanEnd } from './dates';
 import { guestSafeText } from './guestFacing';
-import { venueFor } from './venueFor';
+import { venueFor, matchesOutdoorWord } from './venueFor';
 import { parseClock } from './clock';
 
 const API_KEY = process.env.REACT_APP_OPENWEATHER_KEY;
@@ -22,16 +22,9 @@ const PROXY = process.env.REACT_APP_API_BASE_URL;
 
 export const isWeatherConfigured = () => Boolean(API_KEY || PROXY);
 
-/** Outdoor venue keywords — used to determine if weather check applies */
-const OUTDOOR_KEYWORDS = [
-  'garden', 'park', 'outdoor', 'outside', 'patio', 'terrace', 'rooftop',
-  'beach', 'lawn', 'field', 'vineyard', 'winery', 'barn', 'farm', 'tent',
-  'pavilion', 'amphitheater', 'backyard', 'estate grounds', 'lake', 'riverside',
-];
-
+/** Does the venue name or notes read outdoor? The words and the matching rule live in venueFor.js (OUTDOOR_WORDS, matchesOutdoorWord). */
 export function isLikelyOutdoor(venue = '', notes = '') {
-  const text = `${venue} ${notes}`.toLowerCase();
-  return OUTDOOR_KEYWORDS.some(kw => text.includes(kw));
+  return matchesOutdoorWord(venue) || matchesOutdoorWord(notes);
 }
 
 /**
@@ -395,7 +388,7 @@ export function weatherImpactByEventPhase(event, wx) {
       affectedPhases: [{ phase: 'event_day', label: 'Event day', windowLabel: null, severity: wx.risk, summary: wx.summary, ...(isRainish ? rainCta : {}) }],
     };
     base.headline = isRainish
-      ? `Rain risk is on ${onDay}, but hourly timing isn’t available yet — confirm the rain plan without assuming when it will hit.`
+      ? `Rain risk ${dayName || 'on your event day'}. Pick your rain plan.`
       : wx.summary;
     return base;
   }
@@ -454,7 +447,8 @@ export function rainAwareSummary(summary, hasPlan) {
   if (!hasPlan || !summary) return summary;
   return String(summary)
     .replace(/— rain plan required/i, '— your rain plan is on file')
-    .replace(/— monitor and prepare a rain plan/i, '— monitor; your rain plan is on file');
+    .replace(/— monitor and prepare a rain plan/i, '— monitor; your rain plan is on file')
+    .replace(/Pick your rain plan\./, 'Your rain plan is set.');
 }
 
 // ─── RAIN-2: "Suggest a rain plan" — deterministic starter templates ──────────

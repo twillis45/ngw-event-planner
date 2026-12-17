@@ -1,0 +1,38 @@
+{
+ "type": "Kwanzaa Gathering",
+ "task": "t_ceremony",
+ "vp": 390,
+ "text": "Do you cook the Karamu, or does each family bring a dish?",
+ "fs": 24,
+ "textWrap": "balance",
+ "lineCount": 2,
+ "lines": [
+  "Do you cook the Karamu, or",
+  "does each family bring a dish?"
+ ],
+ "lineW": [
+  313,
+  345
+ ],
+ "split": [],
+ "lastWords": 6,
+ "lastRatio": 1,
+ "hasEllipsis": false,
+ "insidePlate": true,
+ "plate": [
+  20,
+  370
+ ],
+ "head": [
+  20,
+  370
+ ],
+ "clipped": false,
+ "pageScrollW": 390,
+ "vw": 390,
+ "askAlign": "start",
+ "leaves": [
+  ":start",
+  "because:start"
+ ]
+}

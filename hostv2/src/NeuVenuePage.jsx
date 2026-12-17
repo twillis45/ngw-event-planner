@@ -4,6 +4,7 @@
 // confirmVenue (lib/venueFor), the name and address go through the shell's own capture (a.capture), the space opens
 // the space sheet (a.space), booking opens Hiring (a.vendors), parking and un-parking are the shell's own writes.
 import { tripWord } from '@app/lib/tripCopy';
+import { stepReading } from '@app/lib/partPath';
 import PartPage from '@app/guestsKit/PartPage.jsx';
 import { confirmVenue } from '@app/lib/venueFor';
 import DoneCard from './DoneCard.jsx';
@@ -11,6 +12,8 @@ import { NeuDateRows } from './NeuDatePage.jsx';
 import { engineGo } from './partsEngine.js';
 import { NeuBxVenue, useBxWide } from './NeuBxB.jsx';
 import { risksModel } from './RisksPartPage.jsx';
+import { RefOut } from './Ref.jsx';
+import { contactHref } from './ContactLink.jsx';
 
 const light = (st) => <i className={'neu-light ' + (st === 'done' ? 'is-done' : st === 'needs' ? 'is-needs' : st === 'now' ? 'is-now' : 'is-open')} aria-hidden="true" />;
 const lightOf = (st) => (st === 'done' ? 'done' : st === 'now' ? 'now' : 'open');
@@ -130,10 +133,10 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
     );
   } else {
     hero = { figure: name || vf.display || 'Venue' };
-    guide = vDone ? <DoneCard copy={vDone} part="venue" onBack={onBack} /> : vf.display ? (vf.address && vf.address !== name ? vf.address : vf.townLine) || null : null;
+    guide = vDone ? <DoneCard copy={vDone} part="venue" onBack={onBack} /> : vf.display ? (vf.address && vf.address !== name ? <RefOut href={contactHref('map', vf.address)} outside fit>{vf.address}</RefOut> : vf.townLine) || null : null;
     if (!vDone && cur === 'address') {
       ask = (
-        <NeuVenueAsk kicker="The address" q={vf.needsCityForWeather ? 'Which town?' : 'What’s the address?'} why="Prices, weather and the rain plan read from it.">
+        <NeuVenueAsk kicker="The address" q={vf.needsCityForWeather ? 'Which town?' : vf.isDescription && vf.placeKind && !['home', 'backyard'].includes(vf.placeKind) ? 'Which ' + vf.placeKind + '?' : 'What’s the address?'} why="Prices, weather and the rain plan read from it.">
           <div className="partcapture neu-vn-cap" data-venue-capture>{vf.needsCityForWeather && a.captureTown ? a.captureTown : a.capture}</div>
         </NeuVenueAsk>
       );
@@ -152,7 +155,7 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
     const sub = st.k === 'where' ? [vf.display ? KIND_DONE(vf, trip) : null, st.val].filter(Boolean).join(' · ')
       : homeDone && st.k === 'address' ? 'Town set — prices, weather and the rain plan read from it'
       : homeDone && st.k === 'space' ? 'Parking, the path to the yard, the step-free way in'
-      : [st.val, st.sub].filter(Boolean).join(' · ');
+      : stepReading(st);
     const go = st.k === 'booked' ? (vf.isHome ? a.venue : a.vendors) : st.k === 'space' ? () => a.space() : a.venue;
     return { key: st.k, st: lightOf(st.state), t: st.label, sub, go };
   });
@@ -168,7 +171,7 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
   const page = (
     <PartPage {...common} part="venue" sub="" question={null} kicker={<NeuVenueKick steps={kickSteps} label={kickLabel} />} hero={hero} guide={guide}
       actionOff={!!ask || !!q} pathAside={false} hidePath heading="Your venue, start to finish" path={parkedView ? { ...path, action: { step: null, kind: 'unpark', label: 'Put it back' } } : path}
-      tap={{}} go={{ unpark, kind: () => pickKind('home'), where: a.venue, address: a.venue, space: a.space, book: a.vendors, ...engineGo(engine) }}
+      tap={{ where: a.venue, address: a.venue, space: a.space, booked: vf.isHome ? a.venue : a.vendors }} go={{ unpark, kind: () => pickKind('home'), where: a.venue, address: a.venue, space: a.space, book: a.vendors, ...engineGo(engine) }}
       after={after} moreTitle="Venue" more={more} />
   );
   // TWO PANES (?neu=1, 1100 and wider; canvas BX-venue): the venue page beside the risks about the place (the rain plan).

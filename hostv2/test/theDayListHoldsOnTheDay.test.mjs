@@ -27,7 +27,8 @@ test('one renderer for the day-of list and one for the moment', () => {
 });
 test('on the day: the list ("Before guests arrive") and the moment', () => {
   // until the doors open; once the event is under way the timeline leads
-  expect(live).toContain("{!doorsOpen && dayOfCard('Before guests arrive')}");
+  // the neu morning (canvas TD4) draws the same list as NeuDayMorning's rows, from the same dayOfRc, so the card steps aside there
+  expect(live).toContain("{!doorsOpen && !neuMorningPage && dayOfCard('Before guests arrive')}");
   // Not eventLive: that is true all day, so the list never showed (e2e
   // theListShowsBeforeTheDoorsOpen drives the screen with the clock set).
   expect(live).not.toContain("{!eventLive && dayOfCard(");

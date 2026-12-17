@@ -1,0 +1,35 @@
+{
+ "type": "Birthday",
+ "task": "",
+ "vp": 390,
+ "text": "Settle your decisions.",
+ "fs": 36,
+ "textWrap": "balance",
+ "lineCount": 2,
+ "lines": [
+  "Settle your",
+  "decisions."
+ ],
+ "lineW": [
+  185,
+  178
+ ],
+ "split": [],
+ "lastWords": 1,
+ "lastRatio": 0.962310286677909,
+ "hasEllipsis": false,
+ "insidePlate": true,
+ "plate": [
+  20,
+  370
+ ],
+ "head": [
+  20,
+  370
+ ],
+ "clipped": false,
+ "pageScrollW": 390,
+ "vw": 390,
+ "askAlign": "start",
+ "leaves": []
+}

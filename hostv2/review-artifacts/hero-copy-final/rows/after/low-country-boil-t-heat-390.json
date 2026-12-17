@@ -1,0 +1,38 @@
+{
+ "type": "Low Country Boil",
+ "task": "t_heat",
+ "vp": 390,
+ "text": "Who has a food allergy?",
+ "fs": 36,
+ "textWrap": "balance",
+ "lineCount": 2,
+ "lines": [
+  "Who has a",
+  "food allergy?"
+ ],
+ "lineW": [
+  178,
+  224
+ ],
+ "split": [],
+ "lastWords": 2,
+ "lastRatio": 1,
+ "hasEllipsis": false,
+ "insidePlate": true,
+ "plate": [
+  20,
+  370
+ ],
+ "head": [
+  20,
+  370
+ ],
+ "clipped": false,
+ "pageScrollW": 390,
+ "vw": 390,
+ "askAlign": "start",
+ "leaves": [
+  ":start",
+  "because:start"
+ ]
+}

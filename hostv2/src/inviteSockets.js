@@ -8,6 +8,7 @@
 //   need   a fact guests need: the amber light
 //   lit    the one optional socket worth doing next (Replies by): the blue light
 import { inviteGaps } from '@app/lib/inviteGaps';
+import { hostNameFor } from '@app/lib/hostNameFor';
 
 export function inviteSockets(event) {
   const ev = event || {};
@@ -18,7 +19,7 @@ export function inviteSockets(event) {
   if (gaps.includes('place')) out.push({ k: 'place', label: '+ Where it is', need: true });
   if (!String(ev.rsvpDeadline || '').trim()) out.push({ k: 'replyby', label: 'Replies by +', lit: true });
   if (!String(ev.hostContact || '').trim()) out.push({ k: 'contact', label: '+ How guests reach you' });
-  // The page prints Hosted by from these two fields only (InviteV2 hostLine).
-  if (!String(ev.hostName || ev.hostNames || '').trim()) out.push({ k: 'who', label: '+ Hosted by' });
+  // The page prints Hosted by from the one host reader (InviteV2 hostLine): an address prints nothing.
+  if (!hostNameFor(ev)) out.push({ k: 'who', label: '+ Hosted by' });
   return out;
 }

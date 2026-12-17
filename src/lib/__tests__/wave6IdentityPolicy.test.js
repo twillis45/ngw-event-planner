@@ -67,7 +67,11 @@ describe('record-keyed ids — the count moves, the id stays', () => {
     foodChoices: (() => {
       const fp = playbookFoodPlan(feast());
       const picks = {};
-      (fp && fp.choices ? fp.choices : []).forEach((c) => { picks[c.id] = c.chosen != null ? c.chosen : (c.options && c.options[0]); });
+      // A call's follow-ups (service style, a stay's food questions) appear once it is answered, so answer to a fixed point.
+      for (let pass = 0, plan = fp; pass < 5; pass += 1) {
+        (plan && plan.choices ? plan.choices : []).forEach((c) => { picks[c.id] = c.chosen != null ? c.chosen : (c.options && c.options[0]); });
+        plan = playbookFoodPlan({ ...(feast()), foodChoices: { ...picks } });
+      }
       return picks;
     })(),
     guests: [
