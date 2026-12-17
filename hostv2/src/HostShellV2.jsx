@@ -51,6 +51,8 @@ import { createVoice, speechCtor, voiceProblem, UNSUPPORTED } from '@app/lib/voi
 import { Fragment, useMemo, useState, useEffect, useLayoutEffect, useRef, useCallback, useSyncExternalStore, cloneElement, createElement } from 'react';
 import { createPortal } from 'react-dom';
 import PhotoStrip from './PhotoStrip.jsx';
+import { onRail } from './deskArrival.js';
+import { leave, settle, closes } from './navTransition.js';
 import CityField from './CityField.jsx';
 import CreatePage from './CreatePage.jsx';
 import BusyLine from './BusyLine.jsx';
@@ -6698,9 +6700,18 @@ export default function HostShellV2() {
   const [guestDraft, setGuestDraft] = useState(null);
   // `?open=invite` under ?parts=new lands on the kit's "Your invite", its name
   // (audit F-24, 12/3/2026); "Design your invite" is one tap down from it.
-  const [sheet, setSheet] = useState(() => (OPEN_ON_LOAD === 'invite-design' && partsNew && guestsKitOn ? { kind: 'guests-kit', page: 'invite' }
+  const [sheet, setSheetRaw] = useState(() => (OPEN_ON_LOAD === 'invite-design' && partsNew && guestsKitOn ? { kind: 'guests-kit', page: 'invite' }
     : OPEN_ON_LOAD === 'trim' ? { kind: 'food', legacy: true }
     : OPEN_ON_LOAD ? { kind: OPEN_ON_LOAD } : null));   // deep-link landing: {kind, focus}
+  // ONE door for every layer change, so a layer that LEAVES leaves (src/navTransition.js; the rail layout only): a close is `null`, or an updater
+  // that returns it (read against the layer on screen; updaters are pure). Arrivals and in-place changes go straight through.
+  const sheetNow = useRef(sheet); sheetNow.current = sheet;
+  const setSheet = useCallback((next) => {
+    settle();   // a close still waiting for its frame lands before whatever this call is
+    let after = next; if (typeof next === 'function') { try { after = next(sheetNow.current); } catch { after = sheetNow.current; } }
+    if (closes(sheetNow.current, after)) leave(() => setSheetRaw(next));
+    else setSheetRaw(next);
+  }, []);
   // BACK FROM A CANCELED CHECKOUT, A DOOR BACK TO THE PASS (audit P9, 12/14/2026).
   // `?pass_cancel=1&event_id=…` reopens the pass sheet on that event, once, and
   // only for one of the host's own events (an id that is not theirs opens
@@ -7451,7 +7462,11 @@ export default function HostShellV2() {
     if (sheetSurfaceRef.current === surface) return;   // a mode or focus change is not an entrance
     sheetSurfaceRef.current = surface;
     const tap = lastTapRef.current;
-    let fromY = 24;
+    // THE RAIL IS UP: the sheet is a pane's page, not a layer rising from the row (src/deskArrival.js): no origin, the token's duration, and its
+    // content fades in (neu-nav.css, "ONE DESKTOP ARRIVAL AND EXIT"; data-arrival opens that window for 700 ms, as the part page's does).
+    const rail = onRail(el);
+    let fromY = rail ? 0 : 24;
+    if (rail) { el.setAttribute('data-arrival', ''); window.setTimeout(() => { try { el.removeAttribute('data-arrival'); } catch { /* gone */ } }, 700); }
     // MEASURED WITH THE ANIMATION OFF. The element mounts with `sheetrise`
     // already applied, so its rect at this moment is displaced by the very
     // offset we are trying to replace — every origin came out exactly 24px
@@ -7461,7 +7476,7 @@ export default function HostShellV2() {
     // custom property needs to be picked up.
     el.style.animation = 'none';
     void el.offsetHeight;                      // reflow: commits the reset
-    if (tap && Date.now() - tap.t < 1200) {
+    if (!rail && tap && Date.now() - tap.t < 1200) {
       const r = el.getBoundingClientRect();
       // Clamped to 320px: a full-viewport travel at a fixed 260ms reads as a
       // lurch, not a rise. The direction is the cue; the distance only has to
@@ -7488,7 +7503,8 @@ export default function HostShellV2() {
     // holding roughly 700px/s: 24px still opens in the 240ms floor, 320px now
     // takes 457ms instead of 300. Far sheets read as travelling further
     // rather than faster, which is what distance is supposed to mean.
-    el.style.setProperty('--sheet-ms', Math.round(Math.max(240, Math.min(260, fromY / 0.7))) + 'ms');
+    if (rail) el.style.removeProperty('--sheet-ms');
+    else el.style.setProperty('--sheet-ms', Math.round(Math.max(240, Math.min(260, fromY / 0.7))) + 'ms');
     el.style.animation = '';
   }, [sheet && sheet.kind, sheet && sheet.focus]);
   // When the plan's "Confirm [vendor]" routes here (Vendors + a vendorId, no

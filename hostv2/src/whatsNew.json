@@ -11,6 +11,15 @@
   {
     "date": "2026-12-17",
     "through": "next",
+    "headline": "Pages fade in and out on a wide screen",
+    "bullets": [
+      "Opening a tile in the sidebar now fades its page in over the sidebar, instead of cutting and sliding up. Guests and Messages fade too, so every tile moves the same way.",
+      "Going back fades the page out. On a phone, the page still rises from the row you tapped."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
     "headline": "Nudge one guest on any plan, and an Undo you can see",
     "bullets": [
       "Nudge one guest now shows for a plan you shared by link, the same as Nudge everyone.",

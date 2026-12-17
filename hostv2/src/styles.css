@@ -2054,7 +2054,7 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
    Registered non-inheriting, so a surface inside a panel that rises with this
    keyframe (a part page) never picks up the panel's centring. */
 @property --sheet-at{ syntax:'*'; inherits:false; }
-@keyframes sheetrise{from{transform:var(--sheet-at, translate(0,0)) translateY(var(--from-y,24px)); opacity:.4} to{transform:var(--sheet-at, translate(0,0)); opacity:1}}
+@keyframes sheetrise{from{transform:var(--sheet-at, translate(0,0)) translateY(var(--from-y,24px)); opacity:var(--from-o,.4)} to{transform:var(--sheet-at, translate(0,0)); opacity:1}}
 /* A part page rises like the sheet it replaces (coordinator ruling 12/2/2026):
    the same keyframe, duration and curve, from the row that opened it
    (PartsKitV2 writes --from-y and --sheet-ms). Under a card it holds still,

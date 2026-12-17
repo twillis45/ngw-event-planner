@@ -5,4 +5,39 @@
    moment the window ended (measured at 759 ms).
    THE CLOSE TRANSITION IS OPEN, NOT SHIPPED: a View Transitions exit on close was built and passed its own gate, but motionContinuity
    "a sheet rises from the row that opened it" stayed red with it (origin 25, tap 835.75, top 21), so it was taken out. See handoff. */
-.gk.gk-part[data-arrival] .pushed .view{ animation-duration:0s; }
+.stagewrap[data-rail="0"] .gk.gk-part[data-arrival] .pushed .view{ animation-duration:0s; }   /* the rail layout has no vertical rise to stack on: its arrival is the fade below */
+
+/* ─── ONE DESKTOP ARRIVAL AND EXIT (owner 12/17/2026: "screen transition on desktop a little jarring ... any click of tiles") ───────────────
+   With the rail up (`.stagewrap[data-rail="1"]`: a desktop, or a tablet from 1024) the sidebar stays still and only the pane's page changes
+   (UX_13 section 1). Before, opening a tile hard-cut the old page and then a full-window panel rose 320 px at 40% opacity (sheetrise), the
+   Next step page ghosting through it for ~150 ms; Guests and Messages slid 264 px sideways (gk-push) instead; closing was a hard cut.
+   Now ONE rule, from the tokens, for every page that arrives and every one that leaves:
+     arrival  the page's CONTENT fades in, --ms-base (200 ms), --ease-out; no translate, no .4 start. The panel keeps its own opaque ground, so
+              the page that was under it never shows through (a fade of the whole panel would double-expose it).
+     exit     the leaving panel fades out over the page that is already beneath it, --ms-fast (140 ms, ~70% of the arrival, UX_12 section 7).
+   Same animation NAMES as the phone's (sheetrise, gk-push): only what the keyframes read changes, so a turn across 1024 never replays one
+   (12/4/2026, anOpenSheetHoldsOnATurn). The phone and every layout under 1024 keep their own rise and push. Reduced motion is the global
+   kill (styles.css: every animation none), so all of this is instant there. */
+@keyframes deskfade{ from{ opacity:0; } to{ opacity:1; } }
+@keyframes deskout{ to{ opacity:0; } }
+.stagewrap[data-rail="1"]{ --gk-push-x:0%; }
+.stagewrap[data-rail="1"] .sheet, .stagewrap[data-rail="1"] .gk-part{ --from-o:1; --sheet-ms:var(--ms-base); }   /* not the command palette, which shares sheetrise */
+/* A kit page's own push (Guests, Messages, a part page, and a page inside one) becomes the fade: same name, no x offset, the token's time and curve. */
+.stagewrap[data-rail="1"] .gk .pushed .view, .stagewrap[data-rail="1"] .gk .gk-gdetail.pushedpane{ animation-duration:var(--ms-base); animation-timing-function:var(--ease-out); }
+/* A sheet's content, for the arrival window PartsKitV2 / the shell open (data-arrival, 700 ms): `backwards`, so nothing holds after it. */
+.stagewrap[data-rail="1"] .sheet[data-arrival] > *{ animation:deskfade var(--ms-base) var(--ease-out) backwards; }
+/* Your plan's detail plate is remounted per tile (key={row.k}, HostShellV2): its content fades in the same way, a beat quicker, on a chassis that
+   stays put. */
+.stagewrap[data-rail="1"] .neu-dp-plate > *{ animation:deskfade var(--ms-fast) var(--ease-out) backwards; }
+/* The exit: navTransition.js starts a view transition on a close, only with the rail up. The new page under it swaps at once (root), and the
+   panel that is leaving fades out on top of it. */
+html[data-nav="back"] .sheet{ view-transition-name:ngw-layer; }
+html[data-nav="back"] .gk.gk-v2:not([data-under]):not(.gk-stage){ view-transition-name:ngw-part; }
+html[data-nav="back"] .sheet-scrim{ view-transition-name:ngw-scrim; }
+::view-transition-group(root){ animation-duration:0s; }
+::view-transition-old(root), ::view-transition-new(root){ animation:none; mix-blend-mode:normal; }
+::view-transition-new(ngw-layer), ::view-transition-new(ngw-part), ::view-transition-new(ngw-scrim){ animation:none; }
+::view-transition-old(ngw-layer), ::view-transition-old(ngw-part), ::view-transition-old(ngw-scrim){ animation:deskout var(--ms-fast) var(--ease-out) both; }
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*){ animation:none !important; }
+}

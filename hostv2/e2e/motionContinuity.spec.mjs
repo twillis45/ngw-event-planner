@@ -162,6 +162,15 @@ test('a sheet rises from the row that opened it, not from a constant', async ({ 
   const a = await openFrom(0, 'start');
   const b = await openFrom(8, 'end');
 
+  // WITH THE RAIL UP A PAGE HAS NO ORIGIN (owner 12/17/2026, "screen transition on desktop a little jarring ... any click of tiles"): the sidebar
+  // stays still and the pane's page fades in (src/deskArrival.js, deskArrivalIsOneFade.spec.mjs). The origin claim below is the phone's and the
+  // narrow tablet's; here it is its opposite, read the same way (the painted travel of the animation), and equally able to go red: a rise that
+  // came back would read 320.
+  if (hasRail(page.viewportSize())) {
+    for (const o of [a, b]) expect(Math.abs(o.fromY), `the rail layout rose ${o.fromY}px from the row: it should fade in, with no travel`).toBeLessThanOrEqual(0.5);
+    return;
+  }
+
   // THE CLAIM, asserted per-open: the sheet starts from the tap, measured
   // against THAT sheet's own top.
   //
