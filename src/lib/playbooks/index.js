@@ -18,7 +18,7 @@ import { isHostName, hostIsHonoree } from '../hostNameFor';
 import { cookDecisionFor, cookTasksFor, cookRisksFor, cookLeverOf } from './cookLever';
 import { aOccasion } from '../occasionWords';
 import { sharedSafetyRisksFor, inWarmMonths } from './sharedSafety';
-import { sharedCommonRisksFor } from './sharedCommon';
+import { sharedCommonRisksFor, VENUE_RUNS_THE_ROOM } from './sharedCommon';
 import { tripKind } from '../tripCopy';
 import { cashBarDecisionsFor, cashBarKeeps, aliasedChoices } from './cashBarCover';
 import { cateredCourseDecisionsFor, cateredCourseCovers, cateredCoursePendingWhy } from './cateredCourse';
@@ -3818,11 +3818,19 @@ function safetyFactsFor(event, pb) {
 // hall was told cleanup falls on her).
 function commonFactsFor(event, safety) {
   const safe = (fn) => { try { return !!fn(); } catch (_e) { return false; } };
+  // A restaurant's or a hotel's room is stocked, set and cleared by the house
+  // (NYE-25 triage 12/16/2026, WP-3): read once, from the one place-kind reader.
+  // Or the host ANSWERED the plan's venue call that way with no place named
+  // (answered only, never the authored default: a retirement plan defaults to a
+  // restaurant room and must not lose its cleanup risk for it).
+  const venueRunsTheRoom = safe(() => ['restaurant', 'hotel'].includes(venueFor(event).placeKind)
+    || standsDown(event, { id: 'venue', in: VENUE_RUNS_THE_ROOM }));
   return {
+    venueRunsTheRoom,
     food: !!(safety && safety.food),
     vendorBooked: safe(() => (Array.isArray(event.vendors) ? event.vendors : []).some((v) => isReconfirmable(v))),
     outdoorsNoPlan: safe(() => mayBeOutdoors(event) && !String(event.rainPlan || '').trim()),
-    hostsSpace: !!(safety && safety.food) && safe(() => !['restaurant', 'hotel'].includes(venueFor(event).placeKind) && !bookedVendorIn(event, 'catering')),
+    hostsSpace: !!(safety && safety.food) && !venueRunsTheRoom && safe(() => !bookedVendorIn(event, 'catering')),
   };
 }
 

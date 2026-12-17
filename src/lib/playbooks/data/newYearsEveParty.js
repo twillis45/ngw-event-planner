@@ -36,6 +36,18 @@
 // from "about six flutes" to five-to-six to match the source. No fabricated
 // sources, no fabricated costProvenance. ESM default export.
 import { SCHEDULE_WORD } from '../../scheduleWords';
+import { VENUE_RUNS_THE_ROOM } from '../sharedCommon';
+
+// WHERE THE PLACE DOES THE HOSTING (NYE-25 triage 12/16/2026, WP-3). A
+// restaurant's private room or a hotel's event room sets, stocks, pours and
+// clears; the host's home does none of that for itself. These two answers of
+// the `venue` call below (the same call the anniversary, engagement, holiday and
+// retirement plans ask) are the ones that retire a row written for a host's own
+// house. The call is settled from the place the host named (venueFor's
+// placeKind, the one reader) or answered by the host; a rented hall is NOT in
+// the list, because the host still sets up and clears a hall. Unanswered, the
+// call's default is the host's home and every row stays: silence is not a "no".
+const AT_HOME = { id: 'venue', not: VENUE_RUNS_THE_ROOM };
 
 const newYearsEveParty = {
   type: "New Year's Eve Party",
@@ -83,6 +95,25 @@ const newYearsEveParty = {
       why: 'A real-midnight party runs late, needs a second food wave, and carries the rides-home problem; a 9:00 family countdown (a broadcast replay or your own) sends kids home happy by 9:30. Both means the early countdown, then a reset for the adults, so each invitation must say which.',
     },
     {
+      id: 'venue',
+      // WHERE IT IS IS NOT WHO MAKES THE FOOD (WP-3 scope, 12/17/2026). The last
+      // food-approach candidate reads any venue call with a restaurant option as
+      // "a caterer", which would swap this plan's grocery lines for the generic
+      // per-guest caterer band the moment a restaurant is named, a number change
+      // that belongs to the restaurant food source (triage WP-4, root A3), not to
+      // the content gate. Until that lands, the food call stays the food call.
+      servedByCaterer: false,
+      label: 'At home, or in a restaurant, hotel, or hall?',
+      options: ['Host home', 'Restaurant private room', 'Hotel event room', 'Rented hall / event space'],
+      default: 'Host home',
+      defaultWhy: 'Your own home is the default: it is the most common New Year\'s Eve, and it is the answer that keeps every host chore on the plan. Change it to a restaurant room or a hotel and the room sets, pours and clears, so those chores leave.',
+      when: 'T-21d',
+      blocks: ['logistics', 'vendors', 'run_of_show'],
+      weight: 'high', reversibility: 'costly', emotionalWeight: 'low', difmCapable: 'needs-host',
+      priorityBasis: { rationale: 'Whether the room sets, pours and clears for you or your house does decides most of the work on this plan, and a good room books out early for the one night everyone wants one.', tier: 'reasoned' },
+      why: 'In a restaurant or hotel room the staff set up, pour, hold the food and clear; at home, a rented hall or an event space, all of that lands on you. This one answer decides which half of the plan you see.',
+    },
+    {
       id: 'countdown_source',
       label: 'What runs the countdown — a broadcast, or your own clock?',
       options: ['A live broadcast on the TV', 'A streamed countdown on a tested screen', 'Your own clock and a confident voice'],
@@ -125,7 +156,7 @@ const newYearsEveParty = {
   milestones: [
     { id: 'ny_plan', name: 'Lock the date shape, the guest list, and the midnight model', facts: ['guest-count'], offsetDays: 21, owner: 'host', category: 'planning', risk: { ifDelayed: 'Guests commit to competing invitations; the family-vs-late call blocks everything', severity: 'high' } },
     { id: 'ny_invite', name: 'Send invitations with the hour, the countdown plan, and the rides ask', offsetDays: 21, owner: 'host', dependsOn: ['ny_plan'], category: 'guest', risk: { ifDelayed: 'The one night everyone has three invitations — late asks lose', severity: 'high' } },
-    { id: 'ny_neighbors', name: 'Tell the neighbors — or invite them', facts: ['invites-out'], offsetDays: 10, owner: 'host', dependsOn: ['ny_plan'], category: 'planning', risk: { ifDelayed: 'A noise complaint arrives at the exact moment the party peaks', severity: 'med' } },
+    { id: 'ny_neighbors', whenChoice: AT_HOME, name: 'Tell the neighbors — or invite them', facts: ['invites-out'], offsetDays: 10, owner: 'host', dependsOn: ['ny_plan'], category: 'planning', risk: { ifDelayed: 'A noise complaint arrives at the exact moment the party peaks', severity: 'med' } },
     { id: 'ny_countdown', name: 'Choose and test the countdown source', offsetDays: 7, owner: 'host', dependsOn: ['ny_plan'], category: 'planning', risk: { ifDelayed: 'A buffering stream at two minutes to midnight', severity: 'high' } },
     { id: 'ny_headcount', name: 'Confirm headcount, drivers, and who stays over', offsetDays: 4, owner: 'host', dependsOn: ['ny_invite'], category: 'guest', risk: { ifDelayed: 'Toast math and the couch count are both guesses', severity: 'med' } },
     { id: 'ny_shop', name: 'Buy the bubbles, both food waves, and the midnight kit', offsetDays: 3, owner: 'host', dependsOn: ['ny_headcount'], category: 'shopping', risk: { ifDelayed: 'Sparkling wine shelves thin out in the final days of the year', severity: 'med' } },
@@ -142,34 +173,34 @@ const newYearsEveParty = {
     // problem on a week when collection is often skipped for the holiday; and
     // the midnight photos are worth more on January 1 than on January 8.
     { id: 'ny_morning', name: 'Feed the couch guests and get the cars home', offsetDays: -1, owner: 'host', dependsOn: ['event'], category: 'guest', risk: { ifDelayed: 'Guests wake with no coffee and no plan for a car parked at your house', severity: 'med' } },
-    { id: 'ny_bottles', name: 'Get the bottles, glass, and trash out', offsetDays: -1, owner: 'host', dependsOn: ['event'], category: 'cleanup', risk: { ifDelayed: 'A toast party makes more glass than any other night, and holiday collection often skips a day', severity: 'med' } },
+    { id: 'ny_bottles', whenChoice: AT_HOME, name: 'Get the bottles, glass, and trash out', offsetDays: -1, owner: 'host', dependsOn: ['event'], category: 'cleanup', risk: { ifDelayed: 'A toast party makes more glass than any other night, and holiday collection often skips a day', severity: 'med' } },
     { id: 'ny_photos', name: 'Share the midnight photos', offsetDays: -2, owner: 'host', dependsOn: ['event'], category: 'guest', risk: null },
-    { id: 'ny_return', name: 'Return everything borrowed for the toast', offsetDays: -3, owner: 'host', dependsOn: ['event'], category: 'cleanup', risk: { ifDelayed: 'Borrowed flutes and coolers quietly become yours, and the lender remembers', severity: 'med' } },
+    { id: 'ny_return', whenChoice: AT_HOME, name: 'Return everything borrowed for the toast', offsetDays: -3, owner: 'host', dependsOn: ['event'], category: 'cleanup', risk: { ifDelayed: 'Borrowed flutes and coolers quietly become yours, and the lender remembers', severity: 'med' } },
   ],
 
   tasks: [
     { id: 't_model', target: 'call:midnight_model', facts: ['calls-answered'], answeredBy: ['midnight_model'], milestoneId: 'ny_plan', phase: 'planning', label: 'Decide whose midnight it is: the late adult party, the family countdown at 9, or the early-then-late double', when: 'T-21d' },
     { id: 't_invite', target: 'invite', facts: ['invites-out'], milestoneId: 'ny_invite', phase: 'guest', label: 'Send the invitation with the doors time, when the countdown happens, and the rides-and-couches ask built into the RSVP', when: 'T-21d' },
-    { id: 't_neighbors', target: 'guests', facts: [], milestoneId: 'ny_neighbors', phase: 'planning', label: 'Give the near neighbors the date and the honest end time — or invite them, which retires the complaint entirely', when: 'T-10d' },
+    { id: 't_neighbors', whenChoice: AT_HOME, target: 'guests', facts: [], milestoneId: 'ny_neighbors', phase: 'planning', label: 'Give the near neighbors the date and the honest end time — or invite them, which retires the complaint entirely', when: 'T-10d' },
     { id: 't_countdown_test', target: 'none', facts: [], milestoneId: 'ny_countdown', phase: 'planning', label: 'Test the countdown source on the actual screen and wifi it will use, and pick the backup now', when: 'T-7d', whenChoice: { id: 'countdown_source', in: ['A live broadcast on the TV', 'A streamed countdown on a tested screen'] } },
     { id: 't_clock_owner', target: 'assign', facts: [], milestoneId: 'ny_countdown', phase: 'planning', label: 'Name the person who owns the clock and the count — synced to a real time source, committed to calling it', when: 'T-7d', whenChoice: { id: 'countdown_source', in: ['Your own clock and a confident voice'] } },
     { id: 't_early_countdown', target: 'none', facts: [], milestoneId: 'ny_countdown', phase: 'planning', label: 'Set up the early countdown for the kids — a replay or your own count at 9, with the sparkling cider and the noisemakers ready', when: 'T-7d', whenChoice: { id: 'midnight_model', in: ['Family party — countdown at 9, kids in pajamas', 'Both — early family countdown, then the adult night continues'] } },
     { id: 't_headcount', target: 'guests', facts: ['guest-count'], milestoneId: 'ny_headcount', phase: 'guest', label: 'Confirm the headcount, who is driving, who is ridesharing, and who takes the couch — the toast math and the bedding count both hang on it', when: 'T-4d' },
     { id: 't_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'ny_shop', phase: 'shopping', label: 'Buy the sparkling wine and zero-proof sparkler to the bottle-per-five math, both food waves, and the flutes, poppers, and noisemakers', when: 'T-3d' },
     { id: 't_bedding', target: 'none', facts: [], milestoneId: 'ny_prep', phase: 'setup', label: 'Stage the overnight setup: bedding stacked, couches assigned, and a plan for morning coffee that survives the night before', when: 'T-1d', whenChoice: { id: 'staying_late', in: ['The overnight option — couches and floors offered up front'] } },
-    { id: 't_wave_prep', target: 'none', facts: [], milestoneId: 'ny_prep', phase: 'food', label: 'Prep both waves: the evening spread ready to serve, and the midnight wave — sliders, a breakfast bite, something salty — staged to fire in fifteen minutes', when: 'T-1d' },
-    { id: 't_midnight_station', target: 'none', facts: [], milestoneId: 'ny_prep', phase: 'setup', label: 'Stage the midnight station: flutes counted to the headcount, bottles chilling, poppers and noisemakers in a bowl, the toast spot chosen', when: 'T-1d' },
-    { id: 't_pour_crew', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Recruit two pourers for 11:40 — every glass full and in a hand before the count starts is a two-person job at twenty guests', when: 'T0 +2h' },
+    { id: 't_wave_prep', whenChoice: AT_HOME, target: 'none', facts: [], milestoneId: 'ny_prep', phase: 'food', label: 'Prep both waves: the evening spread ready to serve, and the midnight wave — sliders, a breakfast bite, something salty — staged to fire in fifteen minutes', when: 'T-1d' },
+    { id: 't_midnight_station', whenChoice: AT_HOME, target: 'none', facts: [], milestoneId: 'ny_prep', phase: 'setup', label: 'Stage the midnight station: flutes counted to the headcount, bottles chilling, poppers and noisemakers in a bowl, the toast spot chosen', when: 'T-1d' },
+    { id: 't_pour_crew', whenChoice: AT_HOME, target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Recruit two pourers for 11:40 — every glass full and in a hand before the count starts is a two-person job for a room this size', when: 'T0 +2h' },
     { id: 't_gather', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Call the gather at 11:45: music down a notch, everyone to the countdown room, glasses distributed — the moment fails only if the room is scattered', when: 'T0 +2:45' },
     { id: 't_rides_check', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Run the rides check after the toast settles: drivers confirmed sober, rideshares ordered ahead of the surge, couch guests claimed', when: 'T0 +3:20' },
     { id: 't_morning_coffee', target: 'none', facts: [], milestoneId: 'ny_morning', phase: 'food', label: 'Put out coffee and something plain — eggs, bagels, fruit, the leftover midnight sliders reheated — for whoever slept over; nobody wants a project on January 1', when: 'T0 +1d', whenChoice: { id: 'staying_late', in: ['The overnight option — couches and floors offered up front'] } },
     { id: 't_cars_home', target: 'none', facts: [], milestoneId: 'ny_morning', phase: 'guest', label: 'Text everyone who left a car: the car is fine, here is when you need the driveway back, and offer the ride over if you are the one who is up', when: 'T0 +1d' },
-    { id: 't_bottles_out', target: 'none', facts: [], milestoneId: 'ny_bottles', phase: 'cleanup', label: 'Get the bottles and glass into recycling today — a toast party makes more glass than any other night you host, and it will not fit in one bin', when: 'T0 +1d' },
-    { id: 't_collection_check', target: 'none', facts: [], milestoneId: 'ny_bottles', phase: 'cleanup', label: 'Check whether collection actually runs this week — the holiday often pushes it a day, and knowing now beats a full bin sitting until the next pickup', when: 'T0 +1d' },
-    { id: 't_confetti', target: 'none', facts: [], milestoneId: 'ny_bottles', phase: 'cleanup', label: 'Sweep the popper confetti and streamers before they get walked through the whole house — the countdown room first, then the path to the door', when: 'T0 +1d' },
+    { id: 't_bottles_out', whenChoice: AT_HOME, target: 'none', facts: [], milestoneId: 'ny_bottles', phase: 'cleanup', label: 'Get the bottles and glass into recycling today — a toast party makes more glass than any other night you host, and it will not fit in one bin', when: 'T0 +1d' },
+    { id: 't_collection_check', whenChoice: AT_HOME, target: 'none', facts: [], milestoneId: 'ny_bottles', phase: 'cleanup', label: 'Check whether collection actually runs this week — the holiday often pushes it a day, and knowing now beats a full bin sitting until the next pickup', when: 'T0 +1d' },
+    { id: 't_confetti', whenChoice: AT_HOME, target: 'none', facts: [], milestoneId: 'ny_bottles', phase: 'cleanup', label: 'Sweep the popper confetti and streamers before they get walked through the whole house — the countdown room first, then the path to the door', when: 'T0 +1d' },
     { id: 't_photos_out', target: 'album', facts: ['album-link'], milestoneId: 'ny_photos', phase: 'guest', label: 'Share the midnight photos and the countdown video in one album link — this is the picture people want on January 1, and it is ordinary by January 8', when: 'T0 +2d' },
-    { id: 't_thanks_pourers', target: 'guest-list', facts: [], milestoneId: 'ny_photos', phase: 'guest', label: 'Thank the two who poured at 11:40 and whoever called the count — they gave up their own midnight to run yours', when: 'T0 +2d' },
-    { id: 't_return_toast', target: 'borrowed', facts: ['borrowed-back'], milestoneId: 'ny_return', phase: 'cleanup', label: 'Wash and return the borrowed flutes, coolers, and folding chairs — with whose is whose written down while you still remember', when: 'T0 +3d' },
+    { id: 't_thanks_pourers', whenChoice: AT_HOME, target: 'guest-list', facts: [], milestoneId: 'ny_photos', phase: 'guest', label: 'Thank the two who poured at 11:40 and whoever called the count — they gave up their own midnight to run yours', when: 'T0 +2d' },
+    { id: 't_return_toast', whenChoice: AT_HOME, target: 'borrowed', facts: ['borrowed-back'], milestoneId: 'ny_return', phase: 'cleanup', label: 'Wash and return the borrowed flutes, coolers, and folding chairs — with whose is whose written down while you still remember', when: 'T0 +3d' },
     { id: 't_return_bedding', target: 'none', facts: [], milestoneId: 'ny_return', phase: 'cleanup', label: 'Strip and wash the couch bedding and put the spare pillows back — the overnight setup should be gone before the weekend, not living in the front room', when: 'T0 +3d', whenChoice: { id: 'staying_late', in: ['The overnight option — couches and floors offered up front'] } },
   ],
 
@@ -188,19 +219,19 @@ const newYearsEveParty = {
     { id: 'p_flutes', item: 'Flutes (glass or good plastic), counted to the headcount plus spares', category: 'logistics', qtyPerGuest: 1.2, unit: 'flutes', where: ['Party store', 'Costco', 'Dollar store'], unitCostRange: [0.28, 3.5], essential: true, buyAt: 'T-3d', note: 'The toast is the one moment when every guest needs the same glass at the same time — count them, and add spares for the ones set down and lost.', provenance: { tier: 'estimate', confidence: 'low', verificationStatus: 'synthesized' }, costProvenance: { tier: 'researched', confidence: 'medium', verificationStatus: 'cited', sources: ['glassware-disposable-2026', 'target-flutes-2026'], lastVerified: '2026-11-23', claim: 'Flutes per glass: plastic $0.28 (foodservice case of 120) to $0.61-1.00 (party packs), and Target 11/23/2026 gold plastic 4 for $5.00 ($1.25); glass at Target, a Threshold set of 4 $14.00 on sale ($3.50 each) to a single flute $8.00. Corrected from $0.30-1.50 to $0.28-3.50 a flute: the old ceiling bought no glass flute.', sufficientWhen: 'A shelf price at the host\'s own store.' } },
     { id: 'p_poppers', item: 'Poppers, noisemakers & midnight hats', category: 'logistics', qtyPerGuest: 1.5, unit: 'pieces', where: ['Party store', 'Dollar store', 'Amazon'], unitCostRange: [0.3, 1], essential: false, buyAt: 'T-3d', note: 'Confetti poppers read festive in photos and vacuum out of a rug for weeks — string poppers and noisemakers deliver the moment without the January cleanup.', provenance: { tier: 'estimate', confidence: 'low', verificationStatus: 'synthesized' } },
     { id: 'p_decor', item: 'Decor (metallics, balloons, a backdrop for the midnight photo)', category: 'decor', qtyFlat: 1, unit: 'kit', where: ['Party store', 'Target', 'Amazon'], unitCostRange: [30, 100], essential: false, buyAt: 'T-3d', note: 'Gold and black do the whole job. A balloon drop is the one build that earns its effort — rigged over the countdown room, released at zero.', provenance: { tier: 'estimate', confidence: 'low', verificationStatus: 'synthesized' } },
-    { id: 'p_cleanup', item: 'Cleanup kit (trash bags, recycling for the bottles, morning-after supplies)', category: 'cleanup', qtyFlat: 1, unit: 'kit', where: ['Grocery'], unitCostRange: [7, 15], essential: true, buyAt: 'T-3d', note: 'The year\'s best cleanup decision is made the night before: bottle recycling staged, and the morning coffee set up before the party starts.', provenance: { tier: 'estimate', confidence: 'low', verificationStatus: 'synthesized' }, costProvenance: { tier: 'researched', confidence: 'low', verificationStatus: 'cited', sources: ['costco-cleaning-2026', 'trashbags-retail-2026'], lastVerified: '2026-08-21', claim: 'The corpus\'s identical-line cleanup-kit citation: a kit is the sum of its parts — trash and recycling bags at 10-15 cents each by channel, paper towels about $1.97 a roll warehouse, a wipes canister about $4.27 — which is the $7-15 envelope.', sufficientWhen: 'Confidence is low on purpose: nobody sells a cleanup kit; the band is a component sum and a host who already owns supplies lands under the floor.' } },
+    { id: 'p_cleanup', whenChoice: AT_HOME, item: 'Cleanup kit (trash bags, recycling for the bottles, morning-after supplies)', category: 'cleanup', qtyFlat: 1, unit: 'kit', where: ['Grocery'], unitCostRange: [7, 15], essential: true, buyAt: 'T-3d', note: 'The year\'s best cleanup decision is made the night before: bottle recycling staged, and the morning coffee set up before the party starts.', provenance: { tier: 'estimate', confidence: 'low', verificationStatus: 'synthesized' }, costProvenance: { tier: 'researched', confidence: 'low', verificationStatus: 'cited', sources: ['costco-cleaning-2026', 'trashbags-retail-2026'], lastVerified: '2026-08-21', claim: 'The corpus\'s identical-line cleanup-kit citation: a kit is the sum of its parts — trash and recycling bags at 10-15 cents each by channel, paper towels about $1.97 a roll warehouse, a wipes canister about $4.27 — which is the $7-15 envelope.', sufficientWhen: 'Confidence is low on purpose: nobody sells a cleanup kit; the band is a component sum and a host who already owns supplies lands under the floor.' } },
   ],
 
   rentalsGap: [
-    { item: 'Flute count to the full headcount', qtyPerGuest: 1.2, note: 'Borrow or buy — the toast cannot queue at a sink. Spares cover the set-down-and-lost glasses.' },
+    { item: 'Flutes counted to the headcount, plus spares', qtyPerGuest: 1.2, note: 'Borrow or buy — the toast cannot queue at a sink. Spares cover the set-down-and-lost glasses.' },
     { item: 'A screen everyone can see from the countdown room', qtyFlat: 1, note: 'The countdown source needs a screen the whole gathered room can see — test the sightlines when you stage the station.' },
     { item: 'Overnight bedding (if couches are offered)', qtyFlat: 2, note: 'Blankets and pillows stacked where guests can find them at 1 AM without waking the host.' },
   ],
 
   vendors: [
     { category: 'Rideshare / car service staging', required: false, altToDIY: 'Guests order their own with the surge warning given at the toast — the host\'s job is the heads-up and the warm place to wait, not the bill', when: 'T-4d', costRange: [50, 200], costUnit: 'flat' },
-    { category: 'Late-night food drop (the midnight wave, outsourced)', required: false, altToDIY: 'A tray of sliders staged in your own oven at 11:45 — cheaper and it fires on your clock, not a driver\'s', when: 'T-7d', costRange: [60, 200], costUnit: 'flat' },
-    { category: 'Morning-after cleaning', required: false, altToDIY: 'The staged cleanup kit and a slow morning — the paid clean is a gift to your own January 1st', when: 'T-7d', costRange: [120, 250], costUnit: 'flat' },
+    { whenChoice: AT_HOME, category: 'Late-night food drop (the midnight wave, outsourced)', required: false, altToDIY: 'A tray of sliders staged in your own oven at 11:45 — cheaper and it fires on your clock, not on a driver\'s schedule', when: 'T-7d', costRange: [60, 200], costUnit: 'flat' },
+    { whenChoice: AT_HOME, category: 'Morning-after cleaning', required: false, altToDIY: 'The staged cleanup kit and a slow morning — the paid clean is a gift to your own January 1st', when: 'T-7d', costRange: [120, 250], costUnit: 'flat' },
   ],
 
   risks: [
@@ -208,7 +239,7 @@ const newYearsEveParty = {
     { id: 'r_scattered', target: 'none', trigger: 'Midnight arrives with the room scattered — half the guests missing the moment', severity: 'med', mitigation: 'The gather cue at 11:45 is a real announcement, not an assumption: music down, everyone called to the countdown room, glasses handed out as they arrive. Fifteen minutes is exactly enough to collect a house without killing the momentum.' },
     { id: 'r_empty_glasses', target: 'list', trigger: 'The count starts and half the room has no glass', severity: 'med', mitigation: 'Pouring starts at 11:40 with two pourers, from a staged station with flutes counted to the headcount. Pour ahead of the gather, hand glasses at the door of the room, and hold two spares for the guests who set theirs down.' },
     { id: 'r_impaired_driving', hazard: 'impaired-driving', target: 'rides', trigger: 'A guest who toasted drives home after midnight', severity: 'critical', mitigation: 'Line up rides when people reply: designated drivers, rideshare (expect surge pricing) or the couch. Check everyone’s ride right after the toast.' },
-    { id: 'r_neighbors', target: 'none', trigger: 'A noise complaint lands as the party peaks at midnight', severity: 'med', mitigation: 'The neighbors hear the date, the honest end time, and an apology-in-advance from you ten days out — or they get invited. Music moves indoors and down after half past midnight; the countdown minute itself, everyone forgives.' },
+    { id: 'r_neighbors', whenChoice: AT_HOME, target: 'none', trigger: 'A noise complaint lands as the party peaks at midnight', severity: 'med', mitigation: 'The neighbors hear the date, the honest end time, and an apology-in-advance from you ten days out — or they get invited. Music moves indoors and down after half past midnight; the countdown minute itself, everyone forgives.' },
     { id: 'r_food_gap', target: 'food', trigger: 'The food runs out at ten and the night still has three hours of drinking in it', severity: 'high', mitigation: 'Two waves by design: the evening spread replenished until eleven, and the staged midnight wave fired right after the toast. Late food is not a bonus — it is what a five-hour party with a bar requires.' },
     { id: 'r_kids_late', target: 'none', trigger: 'Kids at a family party melting down long before their countdown', severity: 'low', mitigation: 'The family version anchors at 9 sharp, not nine-ish: countdown, cider toast, noisemakers, pajama exit. Holding tired kids toward real midnight serves nobody — that is what the two-anchor model exists for.' },
   ],
@@ -225,25 +256,25 @@ const newYearsEveParty = {
     preparation: [
     ],
     setup: [
-      { when: 'T0 -3h', what: 'The evening spread assembled and covered; the bar built; water station out' },
+      { when: 'T0 -3h', whenChoice: AT_HOME, what: 'The evening spread assembled and covered; the bar built; water station out' },
       { when: 'T0 -1:30', what: 'Countdown source tested on the actual screen and wifi — and the backup confirmed working, tonight, not in theory' },
-      { when: 'T0 -0:45', what: 'Midnight station final check: flutes out, glasses-per-guest counted, the toast spot cleared, balloon drop rigged if there is one' },
+      { when: 'T0 -0:45', whenChoice: AT_HOME, what: 'Midnight station final check: flutes out, glasses-per-guest counted, the toast spot cleared, balloon drop rigged if there is one' },
     ],
     program: [
       { when: 'T0', what: 'Doors: coats, first drinks, the evening spread open' },
       { when: 'T0 +1h', what: 'The party proper: music up, spread replenished, the room mixing' },
-      { when: 'T0 +2h', what: 'Pour crew recruited and briefed; midnight wave moved from refrigerator to oven-ready; around eleven on the default nine-o-clock doors' },
-      { when: 'T0 +2:40', what: 'Pouring starts at the station — every flute filled ahead of the gather, spares held back' },
+      { when: 'T0 +2h', whenChoice: AT_HOME, what: 'Pour crew recruited and briefed; midnight wave moved from refrigerator to oven-ready; around eleven on the default nine-o-clock doors' },
+      { when: 'T0 +2:40', whenChoice: AT_HOME, what: 'Pouring starts at the station — every flute filled ahead of the gather, spares held back' },
       { when: 'T0 +2:45', what: 'The gather cue — 11:45 on the default doors: music down a notch, everyone to the countdown room, glasses into hands at the door' },
       { when: 'T0 +2:55', what: 'Screen up, sound up, last glasses out — the room is assembled with minutes to spare' },
       { when: 'T0 +3h', what: 'Midnight: the count, the toast, the noise, the hugs — and the music already rising underneath' },
-      { when: 'T0 +3:15', what: 'The midnight food wave fires: warm, salty, and exactly what the room wants now' },
+      { when: 'T0 +3:15', whenChoice: AT_HOME, what: 'The midnight food wave fires: warm, salty, and exactly what the room wants now' },
       { when: 'T0 +3:20', what: 'The rides check: drivers confirmed, rideshares ordered ahead of the surge, couch guests claimed' },
       { when: 'T0 +4h', what: 'The long wind-down: coffee out, music indoors and lower, the resolutions conversation finding its people' },
     ],
     cleanup: [
-      { when: 'during', what: 'Bottles to the staged recycling as they empty; abandoned glasses swept each hour; the spread consolidated as it thins' },
-      { when: 'T0 +4:30', what: 'The honest minimum before bed: food away, bottles out, flutes soaking — the rest belongs to the new year\'s slow morning' },
+      { when: 'during', whenChoice: AT_HOME, what: 'Bottles to the staged recycling as they empty; abandoned glasses swept each hour; the spread consolidated as it thins' },
+      { when: 'T0 +4:30', whenChoice: AT_HOME, what: 'The honest minimum before bed: food away, bottles out, flutes soaking — the rest belongs to the new year\'s slow morning' },
     ],
   },
 
@@ -251,13 +282,13 @@ const newYearsEveParty = {
   // and the second half of the list is about everyone getting home from it.
   dayOfChecklist: [
     { id: 'countdown', label: 'Countdown source tested tonight', detail: 'On the actual screen, on the actual wifi, with the backup confirmed — a stream that buffers at 11:59 is the one failure this party cannot recover from.', severity: 'high' },
-    { id: 'station', label: 'The midnight station is staged', detail: 'Flutes counted to the headcount plus spares, bottles chilled, poppers in the bowl, and the toast spot cleared — pouring starts at 11:40, not when someone remembers.', severity: 'high' },
+    { id: 'station', whenChoice: AT_HOME, label: 'The midnight station is staged', detail: 'Flutes counted to the headcount plus spares, bottles chilled, poppers in the bowl, and the toast spot cleared — pouring starts at 11:40, not when someone remembers.', severity: 'high' },
     { id: 'rides', label: 'Every guest has a way home', detail: 'Drivers named, the surge warning given, the couch made up — settled at RSVP and rechecked after the toast, on the year\'s most dangerous night to drive.', severity: 'high' },
-    { id: 'waves', label: 'Both food waves are ready', detail: 'The evening spread out and replenishable, and the midnight wave staged to fire in fifteen minutes — a five-hour party fed once runs dry exactly at midnight.', severity: 'med' },
+    { id: 'waves', whenChoice: AT_HOME, label: 'Both food waves are ready', detail: 'The evening spread out and replenishable, and the midnight wave staged to fire in fifteen minutes — a five-hour party fed once runs dry exactly at midnight.', severity: 'med' },
     { id: 'zero', label: 'The zero-proof toast is real', detail: 'A proper sparkler in the same flutes for drivers, pregnant guests, and kids — every raised glass looks the same at midnight.', severity: 'med' },
-    { id: 'neighbors', label: 'The neighbors already know', detail: 'Date, end time, and your number given days ago — or they are inside the party. The complaint that never gets filed is the one you prevented in person.', severity: 'med' },
+    { id: 'neighbors', whenChoice: AT_HOME, label: 'The neighbors already know', detail: 'Date, end time, and your number given days ago — or they are inside the party. The complaint that never gets filed is the one you prevented in person.', severity: 'med' },
     { id: 'gather', label: 'The gather plan has an owner', detail: 'Someone owns 11:45: the announcement, the room, the glasses at the door. The moment fails only if the house is scattered when the count starts.', severity: 'med' },
-    { id: 'overnight', label: 'The overnight setup is findable', detail: 'Bedding stacked where a guest can find it at 1 AM without waking anyone — the couch offer only works if it is real when someone takes it.', severity: 'low' },
+    { id: 'overnight', whenChoice: AT_HOME, label: 'The overnight setup is findable', detail: 'Bedding stacked where a guest can find it at 1 AM without waking anyone — the couch offer only works if it is real when someone takes it.', severity: 'low' },
   ],
 
   knowledge: {
