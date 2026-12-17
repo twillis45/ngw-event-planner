@@ -29,6 +29,8 @@
   display:flex; align-items:center; justify-content:center; width:100%; border:0; border-radius:22px; min-height:52px; background:var(--neu-c-page); color:var(--neu-c-ink);
   box-shadow:var(--neu-key-raised, var(--neu-raise-sm)); font-weight:600;
 }
+/* The hold key stands in for this one when emailing (UpdatesPage sets hidden); display:flex above must not undo it (audit 12/17/2026, G4). */
+[data-neu] .gk-ga .gk-upd-post[hidden]{ display:none; }
 [data-neu] .gk-ga .gk-upd[data-ready="true"] .gk-upd-post:not(:disabled){ box-shadow:var(--neu-lit-hi); }
 [data-neu] .gk-ga .gk-upd-post:disabled{ opacity:1; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-muted); }
 [data-neu] .gk-ga .gk-upd-key{ border:0; border-radius:16px; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-key-raised, var(--neu-raise-sm)); }
