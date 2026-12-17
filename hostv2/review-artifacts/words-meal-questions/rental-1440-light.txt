@@ -1,0 +1,28 @@
+{
+ "plateKeys": [
+  "Answer the 3 meal questions"
+ ],
+ "keys": [
+  "Answer the 3 meal questions"
+ ]
+}
+---
+Your plan
+Meals & groceries
+⋯
+
+Meals & groceries · Meal questions
+
+Answer the 3 meal questions
+
+3 to decide
+
+Answer the 3 meal questions
+Start to finish · 0 of 3 done
+Meal questions
+3 to decide
+Dietary needs
+Not noted yet
+The shopping list
+Which meals are cooked in?
+Food across the trip

@@ -2,6 +2,14 @@
   {
     "date": "2026-12-17",
     "through": "next",
+    "headline": "Meal questions on a stay",
+    "bullets": [
+      "On a trip with a stay, the first button on Food now reads \u201cAnswer the 3 meal questions.\u201d"
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
     "headline": "Guests open in place on Seats and Food",
     "bullets": [
       "On Seats and on Food, a guest opens in a panel over the page, so you stay where you were.",

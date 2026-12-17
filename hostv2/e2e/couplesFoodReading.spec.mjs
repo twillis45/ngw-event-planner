@@ -1,11 +1,11 @@
 // ─── ON A TRIP WITH NO MENU TO PLAN, THE FOOD PAGE READS ONE WAY (owner rulings 12/16/2026) ───
 // A couple's trip in ?neu=1, per stay, at 390 and 1440. The Food page (reached the way a host does: "Open the plan", then the
 // "Meals & groceries" row on Your plan) must show:
-//   A. a lit key that names the real work ("Answer the 3 stay questions"), never "Make the 3 menu calls";
+//   A. a lit key that names the real work ("Answer the 3 meal questions"), never "Make the 3 menu calls";
 //   B. no "Nothing is priced yet" (nothing is said until a meal is planned; "Included" when the stay serves the meals);
 //   C. no hero figure that is only a dash (a large "—" reads like a divider rule);
 //   D. (12/17/2026) a stay that serves the meals (all-inclusive, a cruise) offers no caterer and no dishes to bring: the meals come with the stay;
-//      and no stay's page says "Menu, shopping list and who brings what" under a key that names stay questions.
+//      and no stay's page says "Menu, shopping list and who brings what" under a key that names meal questions.
 // A normal-home event (a cookout) is the control: it keeps its menu words. Captures: review-artifacts/couples-food-copy/<tag>.png|txt.
 // Unit twin: test/couplesFoodReading.test.mjs.
 import fs from 'node:fs';
@@ -90,9 +90,9 @@ for (const [tag, ev, kind] of CASES) for (const [w, h] of [[390, 844], [1440, 90
       }
       if (/hotel|daytrip/.test(tag)) expect(r.text, 'the no-kitchen card shows on this page').toMatch(/Nothing to shop for|eat out/i);
       expect(r.text, 'no row leads with a dash and a dot').not.toMatch(/(^|\n)\s*[—–-]\s*·/);
-      if (/rental|hotel|allinclusive|cruise/.test(tag)) expect(r.text, 'the stay’s calls say stay questions').toMatch(/stay question/i);
+      if (/rental|hotel|allinclusive|cruise/.test(tag)) expect(r.text, 'the stay’s calls say meal questions').toMatch(/meal question/i);
     } else {
-      expect(r.text, 'the control keeps its words').not.toMatch(/stay question/i);
+      expect(r.text, 'the control keeps its words').not.toMatch(/(stay|meal) question/i);
     }
   });
 }

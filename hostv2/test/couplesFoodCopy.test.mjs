@@ -1,6 +1,6 @@
 // ─── TWO COPY CONTRADICTIONS ON THE FOOD PAGE (couple trip, ?neu=1, 12/17/2026) ───
 // 1. A stay that serves the meals (all-inclusive, a cruise) must not say the day needs a caterer or food people bring: the meals come with the stay.
-// 2. A trip's Food page subtitle must not say "Menu" or "shopping list" when its lit key names stay questions: it is the plan row's own note.
+// 2. A trip's Food page subtitle must not say "Menu" or "shopping list" when its lit key names meal questions: it is the plan row's own note.
 // The owners are stayTypes.noKitchenWords (the card and the sheet line) and sectionDirectory.foodPageSub (the subtitle). e2e twin: e2e/couplesFoodReading.spec.mjs.
 import { describe, it, expect } from 'vitest';
 import { STAY_TYPES, noKitchenWords } from '@app/lib/stayTypes';

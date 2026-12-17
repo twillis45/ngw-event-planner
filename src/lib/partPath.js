@@ -42,7 +42,7 @@ export const isContainerLabel = (label) => CONTAINER_LABEL.test(String(label || 
 
 /**
  * "Answer the 3 guest questions": the one writer of this sentence (audit 12/17/2026).
- * `one` is the singular's own words when they are not "<noun> question" (the stay's "stay’s one question").
+ * `one` is the singular's own words when they are not "<noun> question".
  */
 export const answerLabel = (n, noun, one) => (n === 1 ? 'Answer the ' + (one || noun + ' question') : 'Answer the ' + n + ' ' + noun + ' questions');
 

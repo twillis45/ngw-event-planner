@@ -88,7 +88,7 @@ export function rowVoice(ev, k) {
   const w = workflowOf(ev);
   return (w && VOICE[w](ev)[k]) || null;
 }
-/** The Food page's subtitle: the plan row's own note for this event (a trip's "Where you eat, and who pays"), else the base row's. One owner, so a trip never says Menu under a key that names stay questions. */
+/** The Food page's subtitle: the plan row's own note for this event (a trip's "Where you eat, and who pays"), else the base row's. One owner, so a trip never says Menu under a key that names meal questions. */
 export const FOOD_SUB = 'Menu, shopping list and who brings what';
 export const foodPageSub = (ev) => (rowVoice(ev, 'food') || {}).sub || FOOD_SUB;
 export const vendorsLabelFor = (ev) => (rowVoice(ev, 'vendors') || {}).label || 'People you’re hiring';

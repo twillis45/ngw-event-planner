@@ -46,9 +46,9 @@ export const shortPick = (pick) => String(pick || '').split(/\s+—\s+|,\s+|;\s+
 // A STAY THAT SERVES THE MEALS (all-inclusive, a cruise) has no menu to make: its open calls are the stay's own (dinners out, food needs told, drinks and
 // tips; stayTypes STAY_ASKS), so the key and the step say that, never "menu" beside "Meals included" (12/16/2026, neighbor check of the couples-meals merge).
 // OWNER 12/16/2026: the words follow the calls, not the stay's meal service. A trip whose open calls are the stay's own (stay_*: a rental's "Who cooks?",
-// a hotel's "Is breakfast included?") has no menu to plan either, so its key names the real work, "Answer the 3 stay questions" (foodPathState.stayCalls).
+// a hotel's "Is breakfast included?") has no menu to plan either, so its key names the real work, "Answer the 3 meal questions" (foodPathState.stayCalls).
 export const menuCallsLabel = (n, stayCalls = false) => (stayCalls
-  ? answerLabel(n, 'stay', 'stay’s one question')
+  ? answerLabel(n, 'meal')
   : n === 1 ? 'Make the menu call' : 'Make the ' + n + ' menu calls');
 // "Dietary needs" is the host noting what guests cannot eat for a menu or a list. When the stay cooks, the stay is told by its own call ("Has the stay been
 // told about food needs?"), so the row is kept only when something is on it: a recorded restriction, a reported need, a guest who has not answered.
@@ -64,7 +64,7 @@ export const FOOD_PART = {
   steps: [
     { k: 'approach', label: 'Cooking or potluck', when: (s) => !!s.approachCall, done: (s) => s.approachPicked,
       value: (s) => shortPick(s.approach.pick) || 'Not decided' },
-    { k: 'menu', label: (s) => (s.stayCalls ? 'Stay questions' : 'The menu'), done: (s) => s.menuOpen.length === 0,
+    { k: 'menu', label: (s) => (s.stayCalls ? 'Meal questions' : 'The menu'), done: (s) => s.menuOpen.length === 0,
       value: (s) => (s.menuOpen.length ? s.menuOpen.length + ' to decide' : 'All set') },
     // SAFETY FACTS SIT ON THE PAGE (flip triage, 12/2/2026): what the host
     // recorded (Vegetarian, Nut allergy) and what guests reported read here,
@@ -135,7 +135,7 @@ export function foodPathState(ev, plan, { noKitchen = false } = {}) {
     lines: Number(plan && plan.shoppingCount) || 0,
     bought: Number(plan && plan.shoppingBought) || 0,
     noKitchen: !!noKitchen,
-    // Every open call is the stay's own (stayFood STAY_ASK_PREFIX): no menu to plan, so the step and its key say stay questions.
+    // Every open call is the stay's own (stayFood STAY_ASK_PREFIX): no menu to plan, so the step and its key say meal questions.
     stayCalls: menuOpen.length > 0 && menuOpen.every((id) => String(id).startsWith(STAY_ASK_PREFIX)),
     stayServes: (() => { const st = safe(() => stayTypeOf(ev), null); return !!st && st.meals === 'all'; })(),
     groceriesAsked: safe(() => groceriesAsked(ev), true),

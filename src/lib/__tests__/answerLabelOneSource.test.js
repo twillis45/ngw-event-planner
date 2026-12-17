@@ -17,9 +17,9 @@ describe('answerLabel is the one writer of "Answer the N <noun> questions"', () 
     expect(answerLabel(2, 'stay', 'stay’s one question')).toBe('Answer the 2 stay questions');
     expect(answerLabel(1, 'stay', 'stay’s one question')).toBe('Answer the stay’s one question');
   });
-  test('the stay key and the guest key read it, byte-identical to before', () => {
-    expect(menuCallsLabel(1, true)).toBe('Answer the stay’s one question');
-    expect(menuCallsLabel(3, true)).toBe('Answer the 3 stay questions');
+  test('the stay key (worded as meal questions, 12/17/2026) and the guest key read it', () => {
+    expect(menuCallsLabel(1, true)).toBe('Answer the meal question');
+    expect(menuCallsLabel(3, true)).toBe('Answer the 3 meal questions');
     expect(menuCallsLabel(1)).toBe('Make the menu call');
     expect(menuCallsLabel(3)).toBe('Make the 3 menu calls');
     expect(guestAskKey(1, { type: 'Birthday Party' })).toBe('Answer the guest question');
