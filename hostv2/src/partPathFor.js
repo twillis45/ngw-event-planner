@@ -165,8 +165,8 @@ export const sectionOfPart = (id) => (id === 'location' ? 'venue' : Object.keys(
 // space works and is booked). These keep their page's rule.
 export const SECTION_PAGE = { venue: 'venue', guests: 'guests', food: 'food', budget: 'money', vendors: 'vendors', space: 'space',
   seating: 'seating', tasks: 'checklist', decisions: 'calls', risks: 'risks', meaning: 'meaning' };
-/** The parts' own verdict: Needs you, Open or Done (planRibbon's now and handled). */
-export const partsStatus = (ps) => (!ps || !ps.length ? null : ps.some((p) => p.now) ? 'now' : ps.some((p) => !p.handled) ? 'open' : 'done');
+/** The parts' own verdict: Needs you, Open, Said or Done (planRibbon's now and handled). 'said' (statusLegend STATUS.said) is every part handled but one resting only on the host's word (part.said, planProgress); no ledger part carries it yet. */
+export const partsStatus = (ps) => (!ps || !ps.length ? null : ps.some((p) => p.now) ? 'now' : ps.some((p) => !p.handled) ? 'open' : ps.some((p) => p.said) ? 'said' : 'done');
 /**
  * A sidebar or Your plan row's status. `k` is its section (null for a part
  * that is its own row), `parts` the ledger parts it holds, `pageStatusOf(page,

@@ -17,9 +17,11 @@
 // parts are real facts (a payment settled, thank-yous sent, rentals back), so
 // "handled" stays there. The property stays `handled`; only the words move.
 
+import { greenFrom } from './statusBasis';
+
 /**
- * planPartsProgress(phaseCues) → { parts:[{ id, label, handled, route, cueLabel, why }],
- *   done, total, allHandled, phase } — or null when there is no ledger.
+ * planPartsProgress(phaseCues) → { parts:[{ id, label, handled, route, cueLabel, why, said }],
+ *   done, said, total, allHandled, phase } — or null when there is no ledger.
  */
 export function planPartsProgress(phaseCues) {
   const items = (phaseCues && Array.isArray(phaseCues.items)) ? phaseCues.items.filter(Boolean) : [];
@@ -29,9 +31,12 @@ export function planPartsProgress(phaseCues) {
     route: it.route || null, cueLabel: it.cueLabel || null,
     // Why an open part is open (phaseProgress `why`); null when handled.
     why: it.handled ? null : (it.why || null),
+    // SAID (P0-2 S2): a handled part whose every claim rests only on the host's word. Still counted in `done` (no count moves);
+    // the status vocabulary's "said" (statusLegend STATUS.said) names it. No ledger item carries claims yet (stage 3), so false today.
+    said: !!it.handled && Array.isArray(it.claims) && greenFrom(it.claims) === 'said',
   }));
   const done = parts.filter((p) => p.handled).length;
-  return { parts, done, total: parts.length, allHandled: done === parts.length, phase: (phaseCues && phaseCues.phase) || null };
+  return { parts, done, said: parts.filter((p) => p.said).length, total: parts.length, allHandled: done === parts.length, phase: (phaseCues && phaseCues.phase) || null };
 }
 
 /** True when the count is a PRESENCE count ("set"); false once the parts are real facts (after the day). */

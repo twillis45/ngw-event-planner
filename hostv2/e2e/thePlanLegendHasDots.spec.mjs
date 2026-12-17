@@ -32,7 +32,7 @@ for (const [name, theme] of CELLS) for (const vp of VPS) {
       }
       return { dots, tok, tileDot };
     }, { tile: TILE, tokens: TOKEN });
-    expect(f.dots.map((d) => d.key).sort(), 'one dot per STATUS word').toEqual(Object.keys(STATUS).sort());
+    expect(f.dots.map((d) => d.key).sort(), 'one dot per STATUS word').toEqual(Object.keys(STATUS).filter((k) => k !== 'said').sort());   // said (P0-2 S2) has no screen yet: stage 3 shows it, then this filter goes
     for (const d of f.dots) {
       expect(d.w, `${d.key} dot is drawn`).toBeGreaterThanOrEqual(7);
       expect(d.img, `${d.key} dot is a dome (the shared bead)`).toMatch(/radial-gradient/);
