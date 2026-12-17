@@ -2,6 +2,16 @@
   {
     "date": "2026-12-17",
     "through": "next",
+    "headline": "The call in front of you leads the list",
+    "bullets": [
+      "On Calls to make, the call shown in the card is now the first row under Open calls. The rest follow in their usual order.",
+      "Tap another row and the card switches to it. The list stays where it is.",
+      "Settle a call and its row goes away."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
     "headline": "Calls to make, one at a time",
     "bullets": [
       "The call in front of you is a card with its answers as keys. Our pick is already chosen. Tap another answer to choose it, then tap the lit key to settle it. Nothing settles until you do.",

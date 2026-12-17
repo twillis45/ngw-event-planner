@@ -24,6 +24,13 @@ export function callDueLine(r) {
 // A row's one status line, said once, in its row (the card says none): when it was due and how costly to change, else what it waits on.
 export const callStatusLine = (r) => callDueLine(r) || String(r && r.because ? r.because : '').replace(/\.$/, '');
 
+// The open list's order: the call the page leads with (CallsPartPage's leadRow, the one value that picks the card at load) first, then the rest in the
+// board's own order. Matched by id. It is built from the lead, not from the tapped row, so tapping swaps the card and never reorders.
+export function leadFirst(open, lead) {
+  const at = lead ? open.findIndex((r) => r.id === lead.id) : -1;
+  return at < 1 ? open : [open[at], ...open.slice(0, at), ...open.slice(at + 1)];
+}
+
 // One call as a card. `chosen` is the answer's value: ours until the host taps another.
 function CallCard({ row, ndFor, a, openCall, mark, chosen, onChoose, onGo }) {
   const nd = (() => { try { return ndFor(row); } catch { return null; } })();
@@ -65,7 +72,7 @@ function CallCard({ row, ndFor, a, openCall, mark, chosen, onChoose, onGo }) {
   );
 }
 
-// Every open call, in the board's order, each row with its whole name (it wraps, never an ellipsis) and one status line. The row of the call
+// Every open call, the card's call at load first and then the board's order, each row with its whole name (it wraps, never an ellipsis) and one status line. The row of the call
 // in the card wears the one selected recipe (aria-current). The order never moves when a row is tapped.
 function OpenCalls({ open, rowId, onSel }) {
   if (!open.length) return null;
@@ -95,7 +102,7 @@ function OpenCalls({ open, rowId, onSel }) {
 // order" stand in one column, the list and Start to finish in a 360 one beside it; under 1280 everything stacks (neu-calls-ck.css).
 export default function NeuCalls({ list, settled, leadRow, selRow, onSel, engineLead, ndFor, a, openCall, finish = null, then = null }) {
   const row = selRow || leadRow;
-  const open = list.filter(isCall);
+  const open = leadFirst(list.filter(isCall), leadRow);
   const decided = (settled || []).filter(isCall);
   // The answer chosen in the card, for the call it was chosen on: another call in the card starts from our pick again.
   const [taken, setTaken] = useState({ id: null, value: null });

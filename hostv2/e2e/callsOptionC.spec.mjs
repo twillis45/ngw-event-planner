@@ -71,6 +71,8 @@ for (const theme of THEMES) for (const vp of VIEWPORTS) {
     await expect(card).toHaveCount(1);
     const ids = await rowIds(page);
     expect(ids.length, 'every open call is a row').toBeGreaterThanOrEqual(2);
+    // THE LEAD CALL IS THE FIRST ROW (owner 12/17/2026): the call in the card on load is row one of Open calls.
+    expect(ids[0], 'the card\'s call is the first row').toBe(await card.getAttribute('data-next-call'));
 
     // ONE LIT KEY on the whole screen, and it is "Go with our pick" (our pick is already chosen).
     const lit = await litKeys(page);
@@ -143,6 +145,7 @@ for (const theme of THEMES) for (const vp of VIEWPORTS) {
     const go = page.locator('[data-calls-go]');
     const before = await rowIds(page);
     const idBefore = await card.getAttribute('data-next-call');
+    expect(before[0], 'at load the card\'s call is the first row').toBe(idBefore);
     await expect(go).toHaveText('Go with our pick');
     // Tap an answer that is not our pick: it is chosen, nothing settles, the key reads "Go with this one", still one lit key.
     const other = card.locator('.neu-calls-ans:not([data-our-pick])').first();
@@ -163,6 +166,7 @@ for (const theme of THEMES) for (const vp of VIEWPORTS) {
     expect(await rowIds(page), 'the order did not move').toEqual(before);
     await expect(page.locator('.neu-calls-row[aria-current="true"]')).toHaveAttribute('data-neu-call', target);
     await expect(go).toHaveText('Go with our pick');
+    expect((await rowIds(page))[0], 'the lead call stays the first row while another is in the card').toBe(idBefore);
     // Back to the first call, choose another answer, settle with the lit key: that call leaves the list, one fewer row.
     await page.locator('.neu-calls-row[data-neu-call="' + idBefore + '"]').click();
     await page.locator('.neu-calls-card .neu-calls-ans:not([data-our-pick])').first().click();
@@ -170,6 +174,10 @@ for (const theme of THEMES) for (const vp of VIEWPORTS) {
     await go.click();
     await expect.poll(async () => (await rowIds(page)).length).toBe(before.length - 1);
     expect(await rowIds(page)).not.toContain(idBefore);
+    // Settling removes only that row; the rest are the same calls, and the call now in the card is the first row again.
+    const after = await rowIds(page);
+    expect([...after].sort(), 'only the settled call left').toEqual(before.filter((x) => x !== idBefore).sort());
+    expect(after[0], 'the new card\'s call is the first row').toBe(await page.locator('.neu-calls-card[data-next-call]').getAttribute('data-next-call'));
     expect(otherLabel).toBeTruthy();
   });
 }

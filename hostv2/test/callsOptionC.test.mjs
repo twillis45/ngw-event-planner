@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { callDueLine, callStatusLine } from '../src/NeuCalls.jsx';
+import { callDueLine, callStatusLine, leadFirst } from '../src/NeuCalls.jsx';
 
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const read = (f) => fs.readFileSync(path.join(SRC, f), 'utf8');
@@ -58,5 +58,24 @@ describe('the old key strip is gone and the rows are tokened', () => {
     expect(jsx).toMatch(/onClick=\{\(\) => onChoose\(o\.value\)\}/);
     expect(jsx).not.toMatch(/a\.decide\(nd, o\.value\)/);
     expect(jsx).toMatch(/'Go with our pick' : 'Go with this one'/);
+  });
+});
+
+// THE LEAD CALL IS THE FIRST ROW (owner 12/17/2026): the list is the card's lead call first, then the board's order, from the one lead the page picks.
+describe('the open list leads with the card\'s call', () => {
+  const rows = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
+  it('puts the lead first and keeps the rest in the board\'s order', () => {
+    expect(leadFirst(rows, rows[2]).map((r) => r.id)).toEqual(['c', 'a', 'b', 'd']);
+    expect(leadFirst(rows, rows[0]).map((r) => r.id)).toEqual(['a', 'b', 'c', 'd']);
+  });
+  it('matches the lead by id, so a copy of the row still leads', () => {
+    expect(leadFirst(rows, { id: 'd' }).map((r) => r.id)).toEqual(['d', 'a', 'b', 'c']);
+  });
+  it('leaves the board\'s order alone with no lead or one that is not in the list', () => {
+    expect(leadFirst(rows, null).map((r) => r.id)).toEqual(['a', 'b', 'c', 'd']);
+    expect(leadFirst(rows, { id: 'zz' }).map((r) => r.id)).toEqual(['a', 'b', 'c', 'd']);
+  });
+  it('is taken from the lead the page picks, never from the tapped row', () => {
+    expect(read('NeuCalls.jsx')).toMatch(/leadFirst\(list\.filter\(isCall\), leadRow\)/);
   });
 });
