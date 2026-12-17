@@ -75,6 +75,13 @@ export function emptyLine(st, s) {
   return String(q || '').trim();
 }
 
+/** THE ONE ROW LINE: a step reads "value · question". A step with no value (nothing, or only the placeholder dash) reads as its question alone:
+ *  no leading dash, no leading dot (owner 12/17/2026). Every renderer joins through this. */
+export function stepReading(st) {
+  const val = String((st && st.val) || '').trim();
+  return [/^[—–-]$/.test(val) ? '' : val, st && st.sub].filter(Boolean).join(' · ');
+}
+
 /** The path: every step with its state and value, the current step and its button. */
 export function partPath(part, s, ctx) {
   const all = part.steps || [];

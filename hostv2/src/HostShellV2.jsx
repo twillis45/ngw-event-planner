@@ -469,7 +469,7 @@ import { venueHeadline, familyHeadline, helpHeadline, vendorsEmptyHeadline, seat
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
 import { guestItinerary, dayLabelFor } from '@app/lib/itinerary';
 import { noBoardNote, tripWord, tripKind, mealPlanWords, stayLabelWords } from '@app/lib/tripCopy';
-import { STAY_TYPES, stayTypeOf, stayPatch, mealPlansOffered, noKitchenWords } from '@app/lib/stayTypes';
+import { STAY_TYPES, stayTypeOf, stayPatch, mealPlansOffered, noKitchenWords, EAT_OUT } from '@app/lib/stayTypes';
 import { tripDays, celebrationNight, celebrationTitle, celebrationPlace, aroundMeals, mealsOutPayer, placeWithArticle, MEAL_PLANS, MEAL_MODES, MEAL_PAYERS, MEAL_LABEL, tripIsMultiDay, DINNER_GROUP, groupDinnerSteps } from '@app/lib/tripMeals';
 import { celebrationApplies, tripFoodMoney, tripFoodReading, aroundSummary, dinnerParts, RESTAURANT_DINNER } from '@app/lib/tripFood';
 import { spanIntel, shouldAskSpan } from '@app/lib/eventSpan';
@@ -18267,7 +18267,7 @@ export default function HostShellV2() {
             foodReading={trip ? tripFoodReading(event, trip.tripMoney) : null}
             // THE STRONG HERO HEADLINE (owner, 11/29/2026; UX_12 §4): each part
             // page opens with the figure its sheet's hero shows, from the SAME
-            // expressions (no second formula): Food's all-in range (or "Eaten
+            // expressions (no second formula): Food's all-in range (or "Dining
             // out" with no kitchen), Money's room left or over.
             heroes={{
               food: noKitchen ? { label: 'Food for the trip', figure: noKitchenWords(event).figure }
@@ -30226,7 +30226,7 @@ export default function HostShellV2() {
                           has no food plan. */}
                       {spend.foodUnpriced ? (
                         <p className="grounding" style={{ margin: '8px 0 0', borderTop: '1px solid var(--line-soft)', paddingTop: 8 }}>
-                          Food is not in this total. With no kitchen the meals are eaten out, and the only
+                          Food is not in this total. With no kitchen, {EAT_OUT}, and the only
                           food prices this app has are grocery prices — so it would be guessing. Add what
                           you expect to spend on meals as your own budget line and it will count here.
                         </p>

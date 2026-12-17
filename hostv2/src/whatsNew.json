@@ -11,6 +11,16 @@
   {
     "date": "2026-12-16",
     "through": "next",
+    "headline": "Dining out is not a reason to hire",
+    "bullets": [
+      "A hotel or a day trip means meals out, so its card offers no \u201cHire a caterer\u201d and no \u201cReady-to-eat dishes.\u201d It points to Food across the trip.",
+      "\u201cEaten out\u201d now reads \u201cDining out\u201d everywhere, and the sentences say \u201cyou will eat out.\u201d",
+      "A row with nothing to show yet, like the shopping list on a mix of places, now reads only its question, with no stray dash in front."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
     "headline": "Vendor types typed as plurals work again",
     "bullets": [
       "Typing Photographers, DJs, Florists or Bartenders as a vendor type gets the right questions and promises again.",
