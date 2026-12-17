@@ -21,7 +21,7 @@ import { venueFor } from './venueFor';
 import { placeKindOfName, venueKindOf } from './knownFacts';
 import {
   celebrationAppliesWith, celebrationNight, celebrationTitle, celebrationPlace,
-  aroundMeals, mealsOutPayer, placeWithArticle,
+  aroundMeals, mealsOutPayer, placeWithArticle, tripIsMultiDay,
 } from './tripMeals';
 import { stayTypeOf } from './stayTypes';
 import { tripWord } from './tripCopy';
@@ -141,6 +141,16 @@ export function tripFoodReading(event, money) {
   if ((m.totalHigh || 0) > 0) return { kind: 'amount' };
   if (planned > 0 && !(m.unpricedMeals > 0) && !(m.celebration && m.celebration.low == null)) return { kind: 'amount' };
   return { kind: 'notSet' };
+}
+
+/**
+ * Whether the groceries question (the Food page's "How it's sourced" row, the shopping list's count) has anything to ask yet.
+ * A trip with dates asks it only once a meal is cooked in (an at-the-stay meal that needs groceries); before that the row answered a question
+ * nobody had raised and the list said "Nothing to buy yet" (12/16/2026, neighbor check of the couples-meals merge). Any other event: always asked, as before.
+ */
+export function groceriesAsked(event) {
+  if (!tripIsMultiDay(event)) return true;
+  return aroundMeals(event, { celebration: celebrationApplies(event) }).counts.house > 0;
 }
 
 /**

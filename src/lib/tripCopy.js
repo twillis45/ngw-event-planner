@@ -31,6 +31,7 @@ const WORDS = {
   pair: {
     ...COMMON,
     arriveAsk: 'What time do you arrive?',
+    tagAsk: 'What should the two of you tag?',
     familySees: 'When and where, the day-by-day plan, the checklist, and what is booked.',
     familyWontSee: 'Traveler names or contact details, any money, or your notes.',
     costPoolNote: 'This sits beside your budget, not inside it — the pool never gets totaled up.',

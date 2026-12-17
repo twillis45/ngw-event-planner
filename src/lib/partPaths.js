@@ -25,6 +25,8 @@ import { formatCurrency, formatMoney } from './currency';
 import { partQuestions, partPath } from './partPath';
 import { groupBStepFor } from './partPathsB';
 import { tripWord, tripKind } from './tripCopy';
+import { stayTypeOf } from './stayTypes';
+import { groceriesAsked } from './tripFood';
 import { afterStepFor } from './afterPart';
 
 const picksOf = (ev) => ((ev && ev.foodChoices && typeof ev.foodChoices === 'object') ? ev.foodChoices : {});
@@ -40,7 +42,14 @@ const approachIdOf = (ev) => safe(() => whoCooksCallId(ev && ev.type), null);
 export const shortPick = (pick) => String(pick || '').split(/\s+—\s+|,\s+|;\s+/)[0].trim();
 
 // The menu step's key, named for the work: one place, so a lit key never says "Open the food plan" while calls are open.
-export const menuCallsLabel = (n) => (n === 1 ? 'Make the menu call' : 'Make the ' + n + ' menu calls');
+// A STAY THAT SERVES THE MEALS (all-inclusive, a cruise) has no menu to make: its open calls are the stay's own (dinners out, food needs told, drinks and
+// tips; stayTypes STAY_ASKS), so the key and the step say that, never "menu" beside "Meals included" (12/16/2026, neighbor check of the couples-meals merge).
+export const menuCallsLabel = (n, stayServes = false) => (stayServes
+  ? (n === 1 ? 'Answer the stay’s one question' : 'Answer the ' + n + ' stay questions')
+  : n === 1 ? 'Make the menu call' : 'Make the ' + n + ' menu calls');
+// "Dietary needs" is the host noting what guests cannot eat for a menu or a list. When the stay cooks, the stay is told by its own call ("Has the stay been
+// told about food needs?"), so the row is kept only when something is on it: a recorded restriction, a reported need, a guest who has not answered.
+const dietStillUseful = (s) => !s.stayServes || s.dietNoted || !!s.dietPicked || !!s.dietLine || (s.dietNew || []).length > 0 || s.dietSilent > 0;
 
 export const FOOD_PART = {
   key: 'food',
@@ -52,7 +61,7 @@ export const FOOD_PART = {
   steps: [
     { k: 'approach', label: 'Cooking or potluck', when: (s) => !!s.approachCall, done: (s) => s.approachPicked,
       value: (s) => shortPick(s.approach.pick) || 'Not decided' },
-    { k: 'menu', label: 'The menu', done: (s) => s.menuOpen.length === 0,
+    { k: 'menu', label: (s) => (s.stayServes ? 'Stay questions' : 'The menu'), done: (s) => s.menuOpen.length === 0,
       value: (s) => (s.menuOpen.length ? s.menuOpen.length + ' to decide' : 'All set') },
     // SAFETY FACTS SIT ON THE PAGE (flip triage, 12/2/2026): what the host
     // recorded (Vegetarian, Nut allergy) and what guests reported read here,
@@ -66,19 +75,21 @@ export const FOOD_PART = {
     // said there, and the step stays open while any are.
     // A need a guest reported after noting reopens the step and leads its line
     // (owner, 12/6/2026: a guest's shellfish allergy was ignored once Food was done).
-    { k: 'diet', label: 'Dietary needs', done: (s) => (s.dietNoted || (!!s.dietPicked && !(s.dietNew || []).length)) && !s.mealsOpen,
+    { k: 'diet', label: 'Dietary needs', when: dietStillUseful, done: (s) => (s.dietNoted || (!!s.dietPicked && !(s.dietNew || []).length)) && !s.mealsOpen,
       value: (s) => [(s.dietNew || []).length ? 'New from a reply: ' + s.dietNew.map((t) => t.toLowerCase()).join(', ') : null,
         s.dietPicked || s.dietLine || (s.dietNoted ? 'Noted' : 'Not noted yet'),
         mealsOpenLine(s.mealsOpen) || null].filter(Boolean).join(' · ') },
     { k: 'bring', label: 'Who brings what', when: (s) => s.bring.total > 0, done: (s) => s.bring.named >= s.bring.total,
       value: (s) => s.bring.named + ' of ' + s.bring.total + ' named' },
+    // On a trip with no meal cooked in yet there is nothing to count, so it says a dash and asks, not "Nothing to buy yet" (groceriesAsked).
     { k: 'list', label: 'The shopping list', when: (s) => !s.noKitchen, done: (s) => s.lines > 0,
-      value: (s) => (s.lines ? s.lines + plural(s.lines, ' line', ' lines') : 'Nothing to buy yet') },
+      value: (s) => (s.lines ? s.lines + plural(s.lines, ' line', ' lines') : s.groceriesAsked ? 'Nothing to buy yet' : '—'),
+      ask: (s) => (s.groceriesAsked ? '' : 'Which meals are cooked in?') },
     { k: 'bought', label: 'Bought', when: (s) => !s.noKitchen && s.lines > 0, done: (s) => s.bought >= s.lines,
       value: (s) => s.bought + ' of ' + s.lines + ' bought' },
   ],
   action: (s, current) => {
-    if (current === 'menu') return { step: 'menu', kind: 'menu', label: menuCallsLabel(s.menuOpen.length) };
+    if (current === 'menu') return { step: 'menu', kind: 'menu', label: menuCallsLabel(s.menuOpen.length, s.stayServes) };
     if (current === 'diet') return { step: 'diet', kind: 'diet', label: 'Note dietary needs' };
     if (current === 'bring') { const left = s.bring.total - s.bring.named; return { step: 'bring', kind: 'bring', label: left === 1 ? 'Name who brings the last dish' : 'Name who brings ' + left + ' dishes' }; }
     if (current === 'list') return { step: 'list', kind: 'add', label: 'Add an item' };
@@ -121,6 +132,8 @@ export function foodPathState(ev, plan, { noKitchen = false } = {}) {
     lines: Number(plan && plan.shoppingCount) || 0,
     bought: Number(plan && plan.shoppingBought) || 0,
     noKitchen: !!noKitchen,
+    stayServes: (() => { const st = safe(() => stayTypeOf(ev), null); return !!st && st.meals === 'all'; })(),
+    groceriesAsked: safe(() => groceriesAsked(ev), true),
   };
 }
 
