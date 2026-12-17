@@ -11,6 +11,8 @@
 import UpdatesPage from '@app/guestsKit/UpdatesPage.jsx';
 import { BxPair, BxPane } from './NeuBx.jsx';
 import { sliceExtents } from '@app/lib/sliceFloor';
+import { replyFilterApplies } from '@app/lib/guestReplyFilter';
+import { ReplyKey, REPLY_TILES } from './NeuReplyKeys.jsx';
 
 const led = <i className="neu-led" aria-hidden="true" />;
 const GAP = 2;   // degrees of empty ring between two arcs
@@ -45,7 +47,7 @@ function Readout({ n, label, light }) {
   );
 }
 
-function Summary({ counts, of, onNudge, nudgeLabel, keyAction, pendingNames }) {
+function Summary({ counts, of, onNudge, nudgeLabel, keyAction, pendingNames, filterable, replyKey, setReplyKey }) {
   const open = Math.max(0, (of || 0) - (counts.yes + counts.maybe + counts.pending + counts.no));
   const names = pendingNames.length && pendingNames.length <= 3 ? pendingNames.join(pendingNames.length === 2 ? ' and ' : ', ') : '';
   return (
@@ -59,10 +61,16 @@ function Summary({ counts, of, onNudge, nudgeLabel, keyAction, pendingNames }) {
           <span className="neu-gp-core"><b>{counts.yes}</b><small>{'coming of ' + of}</small></span>
         </div>
         <div className="neu-gp-stats" data-gp-stats>
-          <Readout n={counts.yes} label="Coming" light="is-done" />
-          {counts.maybe > 0 ? <Readout n={counts.maybe} label="Maybe" light="is-needs" /> : null}
-          <Readout n={counts.pending} label="No reply" light="is-now" />
-          <Readout n={counts.no} label="Can’t" light="is-open" />
+          {/* From 8 names the four tiles are the reply filter (NeuReplyKeys); under that they are readouts, and the one that needs the host is raised. */}
+          {filterable
+            ? REPLY_TILES.filter(([k]) => k !== 'maybe' || counts.maybe > 0 || replyKey === 'maybe').map(([k, label, full, light]) => (
+              <ReplyKey key={k} k={k} n={counts[k]} label={label} full={full} light={light} on={replyKey === k} className="neu-gp-stat" onTap={() => setReplyKey(replyKey === k ? null : k)} />))
+            : <>
+              <Readout n={counts.yes} label="Coming" light="is-done" />
+              {counts.maybe > 0 ? <Readout n={counts.maybe} label="Maybe" light="is-needs" /> : null}
+              <Readout n={counts.pending} label="No reply" light="is-now" />
+              <Readout n={counts.no} label="Can’t" light="is-open" />
+            </>}
           {open > 0 ? <Readout n={open} label="Open" light="is-open" /> : null}
         </div>
       </div>
@@ -73,7 +81,7 @@ function Summary({ counts, of, onNudge, nudgeLabel, keyAction, pendingNames }) {
 }
 
 export default function NeuGuestsPair({ p }) {
-  const { ev, save, counts, of, toNudge, listEl, detailEl, onNudge, nudgeLabel, keyAction, pendingNames, chrome, status, sheetsEl } = p;
+  const { ev, save, counts, of, named, replyKey, setReplyKey, toNudge, listEl, detailEl, onNudge, nudgeLabel, keyAction, pendingNames, chrome, status, sheetsEl } = p;
   return (
     <main className="view" data-view="guests">
       {chrome}
@@ -81,7 +89,7 @@ export default function NeuGuestsPair({ p }) {
       <div className="neu-gp" data-neu-guests-pair>
       <BxPair>
         <BxPane label="Replies" eyebrow="Guests & invite · replies" data-gp-pane="replies">
-          <Summary counts={counts} of={of} onNudge={onNudge} nudgeLabel={toNudge ? nudgeLabel : null} keyAction={keyAction} pendingNames={pendingNames} />
+          <Summary filterable={!!setReplyKey && replyFilterApplies(named)} replyKey={replyKey} setReplyKey={setReplyKey} counts={counts} of={of} onNudge={onNudge} nudgeLabel={toNudge ? nudgeLabel : null} keyAction={keyAction} pendingNames={pendingNames} />
           <div className="neu-gp-room" data-gp-list>{listEl}</div>
         </BxPane>
         <BxPane label="Updates and questions" data-gp-pane="updates">
