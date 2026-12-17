@@ -295,7 +295,7 @@ export function venueFor(event) {
   // A US state or ZIP on the record is the newer answer: a country left from an earlier place outside the US is not read.
   const usPlace = !!(state && readState(state, { position: 'whole' })) || !!zip;
   const country = usPlace ? '' : String(ev.venueCountry || (placeFromName && placeFromName.country) || '').trim().toUpperCase();
-  return { name, kind, placeKind, homeAssumed, isHome, city, state, zip, address, fullAddress, townLine, isSet, addressSettled, findable, needsCityForWeather, displayLine, mapsQuery, display, confirmed, country: country === 'US' ? '' : country, countryName: country && country !== 'US' ? nameOfCountry(country) : '' };
+  return { name, kind, placeKind, homeAssumed, isDescription: nameIsDescription, isHome, city, state, zip, address, fullAddress, townLine, isSet, addressSettled, findable, needsCityForWeather, displayLine, mapsQuery, display, confirmed, country: country === 'US' ? '' : country, countryName: country && country !== 'US' ? nameOfCountry(country) : '' };
 }
 
 // ─── venueGeoQuery — what the geocoder is asked for this place ───────────────

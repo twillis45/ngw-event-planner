@@ -152,7 +152,8 @@ export const VENUE_PART = {
   questions: [
     { k: 'where', ask: (ev) => !venueFor(ev).display && !venueParked(ev) },
     // The sheet's own question, under the same conditions (Wanda audit P1-2).
-    { k: 'kind', ask: (ev) => { const vf = venueFor(ev); return !!vf.display && !vf.confirmed && !venueBooked(ev); } },
+    // A described place ("a private room at a restaurant") already says it is a venue: ask which one, not what kind.
+    { k: 'kind', ask: (ev) => { const vf = venueFor(ev); return !!vf.display && !vf.confirmed && !vf.isDescription && !venueBooked(ev); } },
   ],
   steps: [
     { k: 'where', label: 'Where', done: (s) => !!s.vf.display, now: (s) => !s.vf.display && !s.parked,

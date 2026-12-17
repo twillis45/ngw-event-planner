@@ -4,7 +4,7 @@
     "through": "next",
     "headline": "A private room at a restaurant is heard",
     "bullets": [
-      "Say “renting a private room at a restaurant” when you start a plan and it is kept as your place, a restaurant, instead of left out. Its address stays open until you name the restaurant.",
+      "Say “renting a private room at a restaurant” when you start a plan and it is kept as your place, a restaurant, instead of left out. The Venue page asks which restaurant it is, not “private home, or a venue?”",
       "A plan with a town and no place no longer says “At home” on the invite. It shows the town until you say where.",
       "A restaurant now counts as a restaurant for the risks: cleanup no longer falls on you when the room is theirs."
     ]

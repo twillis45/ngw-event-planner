@@ -18686,7 +18686,7 @@ export default function HostShellV2() {
                 })()}
                 {/* A BOOKED VENUE ANSWERS IT (Wanda audit P1-2): "private home, or a
                     venue?" was asked under her booked VFW hall. */}
-                {vf.display && !vf.confirmed && !(event.vendors || []).some(x => x && !x.isInformal && /venue/i.test(String(x.category || '')) && isVendorBooked(x)) && (
+                {vf.display && !vf.confirmed && !vf.isDescription && !(event.vendors || []).some(x => x && !x.isInformal && /venue/i.test(String(x.category || '')) && isVendorBooked(x)) && (
                   <div style={{ margin: '0 0 var(--sp-3)' }}>
                     <p className="grounding" style={{ margin: '0 0 var(--sp-2)' }}>Is this a private home, or a venue?</p>
                     <div style={{ display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' }}>

@@ -135,7 +135,7 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
     guide = vDone ? <DoneCard copy={vDone} part="venue" onBack={onBack} /> : vf.display ? (vf.address && vf.address !== name ? <RefOut href={contactHref('map', vf.address)} outside fit>{vf.address}</RefOut> : vf.townLine) || null : null;
     if (!vDone && cur === 'address') {
       ask = (
-        <NeuVenueAsk kicker="The address" q={vf.needsCityForWeather ? 'Which town?' : 'What’s the address?'} why="Prices, weather and the rain plan read from it.">
+        <NeuVenueAsk kicker="The address" q={vf.needsCityForWeather ? 'Which town?' : vf.isDescription && vf.placeKind && !['home', 'backyard'].includes(vf.placeKind) ? 'Which ' + vf.placeKind + '?' : 'What’s the address?'} why="Prices, weather and the rain plan read from it.">
           <div className="partcapture neu-vn-cap" data-venue-capture>{vf.needsCityForWeather && a.captureTown ? a.captureTown : a.capture}</div>
         </NeuVenueAsk>
       );
