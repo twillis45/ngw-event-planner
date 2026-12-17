@@ -33,7 +33,7 @@ import { ASK_KINDS } from './heroAsk';
 import { foodCallQuestion } from './decisionND';
 import { linesLeftToBuy } from './itemCounts';
 import { buildCrabPlan } from './crabPlan';
-import { isVendorSettled } from './workstreams';
+import { isVendorSettled, isVendorNamed } from './workstreams';
 import { cateringDriftVendor } from './confirmedCovers';
 import { chosenCatererUnbooked } from './vendorPlan';
 import { vendorIsCommitted, vendorBalance } from './vendorMoney';
@@ -427,7 +427,7 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
     { records: ['dest_lodging'], ask: (lodgingAsk(ev, { pair: isPairEvent(ev) }) || stayWords(isPairEvent(ev)).ask) + '.', why: 'Rooms not held yet' });
 
   // Vendors — only when the host uses vendors; first-undone routing.
-  const vendors = (Array.isArray(ev.vendors) ? ev.vendors : []).filter(v => v && String(v.name || '').trim());
+  const vendors = (Array.isArray(ev.vendors) ? ev.vendors : []).filter(isVendorNamed);
   // A caterer the host chose to hire and has not booked is open here too, with
   // or without vendor rows — the same row the hero asks about (design batch 4).
   let caterer = null;
@@ -681,7 +681,7 @@ function liveProgress(ev, now) {
 // ── Post-event — closeout only; stale planning is retired ─────────────────────
 function postProgress(ev) {
   const items = [];
-  const vendors = (Array.isArray(ev.vendors) ? ev.vendors : []).filter(v => v && String(v.name || '').trim());
+  const vendors = (Array.isArray(ev.vendors) ? ev.vendors : []).filter(isVendorNamed);
   // ── A STATUS WORD IS NOT A RECEIPT (2026-09-18) ─────────────────────────────
   // This line used to decide whether the host still owes a vendor with a private
   // regex, /confirmed|booked|contracted/i, over vendor.status. Two things were

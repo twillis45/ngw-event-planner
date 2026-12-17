@@ -10,6 +10,7 @@
 // passed in. No data logic lives here. It serves both looks (tokens only; the depth look draws the plates over the same markup).
 import { useState } from 'react';
 import { Glyph } from './glyphs';
+import { helperWord } from '@app/lib/helperResponsibility';
 import { Eyebrow, BigValue, GuideLine } from './parity/askKit';
 import './space-sheet.css';
 
@@ -141,7 +142,7 @@ export default function NeuSpaceSheet({
         <h3 className="shelf-label nsp-h">Who’s helping{hasHelpers ? ` · ${helpers.rows.length}` : ''}</h3>
         {hasHelpers ? helpers.rows.map((h, i) => {
           const st = h.status;
-          const short = st === 'handled' ? 'Brought it' : st === 'confirmed' ? 'Covered' : 'Not confirmed';
+          const short = helperWord(st);
           const ok = st === 'handled' || st === 'confirmed';
           return st === 'handled' ? (
             <div key={i} className="nsp-row nsp-row-plain" data-helper-row>

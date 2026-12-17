@@ -224,7 +224,7 @@ test.describe('every existing capability', () => {
     await expect(row).toContainText('Not confirmed');
     expect((await row.boundingBox()).height).toBeGreaterThanOrEqual(44);
     await row.click();
-    await expect(sheet.locator('.helper-confirm').first()).toContainText('Covered');
+    await expect(sheet.locator('.helper-confirm').first()).toContainText('Confirmed');
   });
 });
 

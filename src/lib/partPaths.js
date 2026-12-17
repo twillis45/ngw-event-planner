@@ -16,7 +16,7 @@ import { dietCountsFor, guestsSilentOnDiet, mealTally, mealsOpenLine, unnotedGue
 import { venueFor } from './venueFor';
 import { venueParked } from './venuePark';
 import { derivePlaceIntelligence } from './placeIntelligence';
-import { isVendorBooked, isVendorConfirmed, hiredVendors, vendorCounts, vendorDepositOwed } from './workstreams';
+import { isVendorBooked, isVendorConfirmed, hiredVendors, vendorCounts, vendorDepositOwed, isVendorNamed } from './workstreams';
 import { coiNextAction } from './vendorIntelligence';
 import { SURFACES } from './surfaceRegistry';
 import { buildVendorPlan } from './vendorPlan';
@@ -319,8 +319,10 @@ export const VENDORS_PART = {
 
 export function vendorsPathState(ev) {
   const all = Array.isArray(ev && ev.vendors) ? ev.vendors.filter(Boolean) : [];
-  const hired = hiredVendors(all);
-  const c = vendorCounts(all);
+  // A row with no name is a slot the host has not filled, not a hire (isVendorNamed; NYE-25 #360): adding one keeps a finished section finished.
+  const hiredAll = hiredVendors(all);
+  const hired = hiredAll.filter(isVendorNamed);
+  const c = vendorCounts(hired);
   const shared = new Set(Array.isArray(ev && ev.briefSharedVendorIds) ? ev.briefSharedVendorIds : []);
   const bookedList = hired.filter(isVendorBooked);
   const coiAll = bookedList.map((v) => ({ v, act: safe(() => coiNextAction(v, ev, vname(v)), null) }));
@@ -350,7 +352,7 @@ export function vendorsPathState(ev) {
     total: c.total,
     booked: c.booked,
     confirmed: c.confirmed,
-    helping: all.length - hired.length,
+    helping: all.length - hiredAll.length,
     unbooked: hired.filter((v) => !isVendorBooked(v)),
     bookedList,
     unconfirmed: hired.filter((v) => !isVendorConfirmed(v)),
