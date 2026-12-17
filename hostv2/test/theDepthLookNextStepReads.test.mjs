@@ -27,7 +27,14 @@ describe("Next step's runway end and money panel in the depth look", () => {
   it('a key not ready is never lit; size choices are keys, the one in use pressed', () => {
     const ALL = sect(NEU, "── A CARD'S CHOICES");
     expect(ALL).toContain('[data-neu] .cta:disabled::after{ display:none; }');
-    expect(ALL).toContain('[data-neu] .tier-row[aria-pressed="true"]{ box-shadow:var(--neu-press); }');
+    // The one in use is pressed in, but no longer by a hand-written `.tier-row[aria-pressed="true"]` rule: since the one-selected
+    // recipe (owner 12/16/2026, neu-selected.css; the rule was dropped from neu.css in 37f245f8f) every aria-pressed="true" control
+    // takes --neu-sel, which is the press token plus the bar. So: the hand-rolled rule must stay gone, the TierRow must still say
+    // aria-pressed (asserted below), and the one recipe must still cover aria-pressed and be built on --neu-press.
+    expect(ALL).not.toContain('.tier-row[aria-pressed="true"]');
+    const SEL = fs.readFileSync(path.join(__dirname, '..', 'src', 'neu-selected.css'), 'utf8');
+    expect(SEL).toContain('[data-neu]{ --neu-sel: var(--neu-press), inset var(--neu-sz-railMark) 0 0 0 var(--neu-c-bar); }');
+    expect(SEL).toMatch(/:is\(\[aria-pressed="true"\][^{]*\{\s*box-shadow:var\(--neu-sel\) !important;/);
     const KIT = fs.readFileSync(path.join(__dirname, '..', 'src', 'parity', 'askKit.jsx'), 'utf8');
     expect(KIT).toContain('<button className="tier-row" aria-pressed={!!selected}');
   });

@@ -27,7 +27,11 @@ describe('the calendar in the depth look', () => {
     const MODE = fs.readFileSync(path.join(SRC, 'neuMode.js'), 'utf8');
     expect(RAIL).toContain('style={{ height: H }}');
     expect(RAIL).toContain('onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}');
-    expect(RAIL).toContain('navigator.vibrate(5)');
+    // The knob's tick no longer calls navigator.vibrate(5) itself: since 12/11/2026 every haptic goes through the one switch in
+    // Look & sound (neuPress.buzz) at a band you can feel. The pin follows that: the rail imports buzz and ticks with the select band.
+    expect(RAIL).toContain("import { buzz } from './neuPress.js';");
+    expect(RAIL).toContain('buzz(VIBE_BANDS.select)');
+    expect(RAIL).not.toContain('navigator.vibrate');
     expect(RAIL.indexOf('useState(null)')).toBeLessThan(RAIL.indexOf('return null'));
     expect(MODE).toContain("typeof i.overdue === 'boolean' ? i.overdue : i.date < today");
     expect(CAL).toContain("'cal-headline' + (neuCal ? ' neu-cal-head' : '')");
@@ -51,6 +55,9 @@ describe('the calendar in the depth look', () => {
     expect(RAIL).toContain("`${b.count} step${b.count === 1 ? '' : 's'} on the day`");
     const b = railBeads([{ date: '2026-12-10', kind: 'task', label: 'A' }, { date: '2026-12-12', kind: 'task', label: 'B' }, { date: '2026-12-12', kind: 'task', label: 'C', done: true }], '2026-12-09', '2026-12-12');
     expect(b.find((x) => x.kind === 'day').count).toBe(1);
-    expect(CAL).toContain("{neuCal ? '+' : '+ Add a date'}");
+    // 12/15/2026 19:38 (owner): "a word beside the plus: an icon alone does not say what it adds", so the button reads
+    // "+ Add a date" in both modes; the depth look only restyles it (.neu-cal-add in neu.css), it no longer shortens it to "+".
+    expect(CAL).toContain("className={'mini' + (neuCal ? ' neu-cal-add' : '')} data-cal-add aria-label=\"Add a date\" onClick={() => setAdding(true)}>+ Add a date</button>");
+    expect(CAL).not.toContain("{neuCal ? '+' : '+ Add a date'}");
   });
 });

@@ -54,7 +54,8 @@ export const OUTDOOR_PLACE_KINDS = Object.freeze(['park', 'beach', 'backyard']);
 // line above and a blank line below, so a ruling on one word edits only its own
 // lines. This is a different question from KIND_WORDS above (what KIND of place
 // is it, for the venue plan): a winery is a 'bar' there and outdoor here, and
-// both are right about their own question. Substring match, lower case.
+// both are right about their own question. Matched by matchesOutdoorWord below,
+// not as a substring: "Blake House" is not a lake.
 export const OUTDOOR_WORDS = Object.freeze([
   // garden: no ruling recorded
   'garden',
@@ -71,10 +72,10 @@ export const OUTDOOR_WORDS = Object.freeze([
   // patio: no ruling recorded
   'patio',
 
-  // terrace: no ruling recorded
+  // ruling 12/17/2026: outdoor — a terrace is open to the sky unless covered
   'terrace',
 
-  // rooftop: no ruling recorded
+  // ruling 12/17/2026: outdoor — a rooftop is open to the sky; the venue plan may still call it a bar
   'rooftop',
 
   // beach: no ruling recorded
@@ -83,22 +84,22 @@ export const OUTDOOR_WORDS = Object.freeze([
   // lawn: no ruling recorded
   'lawn',
 
-  // field: no ruling recorded
+  // ruling 12/17/2026: outdoor — a field is open ground with no roof
   'field',
 
-  // vineyard: no ruling recorded
+  // ruling 12/17/2026: outdoor — a vineyard event is held among the vines, so rain matters
   'vineyard',
 
-  // winery: no ruling recorded
+  // ruling 12/17/2026: outdoor — for RAIN planning a winery is outdoor even though placeKindOfName calls it a bar: the kind answers the venue plan, the outdoor flag answers rain, and both readers are right about different questions
   'winery',
 
-  // barn: no ruling recorded
+  // ruling 12/17/2026: outdoor — a barn venue is set up around its doors and grounds; guests, parking and the arrival path are outside, so rain matters
   'barn',
 
-  // farm: no ruling recorded
+  // ruling 12/17/2026: outdoor — a farm venue is fields and yard first; the rain plan is the question to ask
   'farm',
 
-  // tent: no ruling recorded
+  // ruling 12/17/2026: outdoor — a tent is the rain cover, and also stands on open ground, so the rain plan still has to say what happens if wind or water gets in
   'tent',
 
   // pavilion: no ruling recorded
@@ -110,15 +111,53 @@ export const OUTDOOR_WORDS = Object.freeze([
   // backyard: no ruling recorded
   'backyard',
 
-  // estate grounds: no ruling recorded
+  // ruling 12/17/2026: outdoor — the grounds are the outdoor part of an estate
   'estate grounds',
 
-  // lake: no ruling recorded
+  // ruling 12/17/2026: outdoor — lakeside events are open to the weather
   'lake',
 
   // riverside: no ruling recorded
   'riverside',
 ]);
+
+// ── HOW A WORD MATCHES (decided 12/17/2026, owner-approved) ────────────────
+// A word matches at a WORD START and may end only in a plural ("s"; "es" for
+// beach; "ies" for winery) or in an ending listed for that word in COMPOUND_ENDINGS,
+// then it must end the word. Not an arbitrary continuation, and not a middle:
+//   lake  → lake, lakes, lakeside, lakefront, lakehouse, lakeview
+//           but not Blake House (starts mid-word), nor Lakewood Hotel
+//   barn  → barn, barns, barnyard                    but not Barnes Hotel
+//   field → field, fields                            but not Springfield Inn,
+//           nor Fieldstone Hotel: "Fieldstone" is a name, not an open field
+//   tent  → tent, tents                              but not tentative, content
+//   park  → park, parks, parkland, parkside, parkview but not Parking Garage,
+//           Parkinson Hall (a parking garage is covered; today it reads outdoor)
+// An ending is listed only where the compound still means the open-air place.
+// An ending list is a ruling like the words: add one per word, with its test.
+// The venue and the notes are matched as separate texts, so a word cannot be
+// made across the join.
+const COMPOUND_ENDINGS = Object.freeze({
+  park: ['land', 'side', 'view'],
+  beach: ['front', 'side'],
+  lake: ['side', 'front', 'house', 'view'],
+  farm: ['house', 'land', 'yard'],
+  barn: ['yard'],
+});
+// Every accepted form of a word, as plain strings: itself, its plurals, and its
+// listed compounds. "winery" pluralizes as "wineries".
+const formsOf = (w) => [
+  w,
+  w.endsWith('y') ? `${w.slice(0, -1)}ies` : w.endsWith('ch') ? `${w}es` : `${w}s`,
+  ...(COMPOUND_ENDINGS[w] || []).map((e) => `${w}${e}`),
+];
+const OUTDOOR_WORD_RE = new RegExp(
+  `\\b(?:${OUTDOOR_WORDS.flatMap(formsOf).map((f) => f.replace(/ /g, '\\s+')).join('|')})\\b`,
+  'i',
+);
+export function matchesOutdoorWord(text) {
+  return OUTDOOR_WORD_RE.test(String(text || ''));
+}
 
 // The kind a place's name or description says ("Coyote Grill" → restaurant,
 // "community hall" → hall), or null when the words say none.

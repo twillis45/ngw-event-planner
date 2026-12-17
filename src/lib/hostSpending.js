@@ -27,6 +27,7 @@ import { vendorOutstanding, moneyCategories, vendorIsCommitted } from './vendorM
 import { vendorDisplayName } from './vendorDisplayName';
 import { lodgingCommitted } from './lodgingIntel';
 import { foodSpanNote } from './foodSpan';
+import { tripMealsPlanned } from './tripFood';
 import { priceSourceNote } from './priceBasis';
 import { shoppingSpent } from './shoppingSpent';
 
@@ -43,10 +44,16 @@ const mid = (lo, hi) => {
 // foodBought — the $ of food the host has checked off — is lib/shoppingSpent,
 // the one sum the list's own bar reads too (12/2/2026).
 
+/** The one name of the planned-meals estimate row, so every reader finds it by this, not by a copy. */
+export const MEALS_OUT_LABEL = 'Meals out (planned)';
+
 // `itemFactors` (added 2026-08-16) carries the backend's PER-ITEM regional
 // factors alongside the basket mean. Optional and additive: every existing
 // two-argument caller keeps today's behavior exactly, because an absent map means
 // every line takes the mean, which is what they already got.
+/** "3 meals not priced": the trip's meals with no price source, named in Budget (never a silent $0). Null when none. */
+export const mealsNotPricedLine = (n) => (n > 0 ? `${n} meal${n === 1 ? '' : 's'} not priced` : null);
+
 export function hostSpending(event, priceFactor, itemFactors) {
   const ev = event || {};
 
@@ -263,6 +270,17 @@ export function hostSpending(event, priceFactor, itemFactors) {
   // What the floor added over the forecast, reported so the sum of the named
   // estimates plus this term is expected, to the dollar.
   const listFloor = useList ? 0 : roundCurrency(Math.max(0, listFood - (foodEstimate - drinks)) + Math.max(0, listDrinks - drinks) + Math.max(0, listSupplies - suppliesEstimate));
+  // ── THE MEALS THE HOST PAYS FOR, ON A TRIP (owner 12/17/2026: "planned cost of meals is tied to budget") ──
+  // The note above declined a restaurant figure because none was researched. One has been since (tripFood.
+  // RESTAURANT_DINNER, 11/21), and the trip panel prices the host-pays dinners with it while this file did not
+  // hear of them. tripMealsPlanned is that panel's own reader (not the Spread's groceries, which Catering, Bar and
+  // Supplies already carry), so the two screens cannot disagree. It is one ESTIMATE: expected is the midpoint of the
+  // band like every other estimate here, spent is 0 (nothing is bought by planning a dinner), and it is not a
+  // commitment. No confirmed headcount, or nobody paying yet: it is withheld, and `mealsOut.basis` says why.
+  // A typed 'Meals' / 'Dining' / 'Eating out' row normalizes to 'other' and sits BESIDE this line; a typed 'Food' or
+  // 'Catering' row owns the Catering estimate only. Neither replaces this line: that is moneyCategories' own rule.
+  const mealsOutPlan = (() => { try { return tripMealsPlanned(ev); } catch (_e) { return { low: 0, high: 0, unpricedMeals: 0, basis: 'none' }; } })();
+  const mealsOutEstimate = mealsOutPlan.basis === 'restaurant' ? mid(mealsOutPlan.low, mealsOutPlan.high) : 0;
   const categories = moneyCategories(ev, [
     { label: 'Catering', expected: listFood, spent: foodBought - drinkBought.total, spentEstimated: foodBoughtEstimated - (drinkBought.total - drinkBought.firm) },
     { label: 'Bar / Beverage', expected: listDrinks, spent: drinkBought.total, spentEstimated: drinkBought.total - drinkBought.firm },
@@ -270,6 +288,7 @@ export function hostSpending(event, priceFactor, itemFactors) {
     { label: 'Rentals', expected: capacityEstimate, spent: capacityBought, spentEstimated: capacityBought },
     { label: 'Crab order', expected: crabEstimate, spent: crabBought },
     { label: 'Lodging', expected: lodgingCommitted_, spent: 0 },
+    { label: MEALS_OUT_LABEL, expected: mealsOutEstimate, spent: 0 },
   ]).filter(c => c.expected > 0 || c.spent > 0);
   // A chosen, priced stay is a commitment, unlike a generated shopping estimate.
   categories.forEach(c => { if (['Lodging', 'Crab order'].includes(c.label) && c.source === 'estimate') c.committed = c.expected; });
@@ -352,7 +371,7 @@ export function hostSpending(event, priceFactor, itemFactors) {
   // another until a source exists. Only when those prices are in the total.
   const priceSources = (hasFood || suppliesEstimate > 0) ? priceSourceNote(plan) : null;
 
-  return { priceSources, expected, expectedEstimated, spokenFor, listFloor, categories, moneyDiscrepancies, optionalLow, optionalHigh, optionalEstimate, optionalLines, priceBasis, total: roundCurrency(total), spent, spentFirm, spentEstimated, committed, committedEstimated, uncommitted, vendorOwed, unpricedBooked, lodgingCommitted: lodgingCommitted_, foodEstimate, foodBought, foodBoughtFirm, foodBoughtEstimated, hasFood, foodListApplies, foodUnpriced, suppliesEstimate, suppliesBought, capacityEstimate, capacityBought, hasCapacity: !!(cap && hasRealCount && cap.hasCost), crabEstimate, crabBought };
+  return { priceSources, expected, expectedEstimated, spokenFor, listFloor, categories, moneyDiscrepancies, optionalLow, optionalHigh, optionalEstimate, optionalLines, priceBasis, total: roundCurrency(total), spent, spentFirm, spentEstimated, committed, committedEstimated, uncommitted, vendorOwed, unpricedBooked, lodgingCommitted: lodgingCommitted_, foodEstimate, foodBought, foodBoughtFirm, foodBoughtEstimated, hasFood, foodListApplies, foodUnpriced, mealsOut: { ...mealsOutPlan, estimate: mealsOutEstimate }, mealsUnpriced: num(mealsOutPlan.unpricedMeals), suppliesEstimate, suppliesBought, capacityEstimate, capacityBought, hasCapacity: !!(cap && hasRealCount && cap.hasCost), crabEstimate, crabBought };
 }
 
 export default hostSpending;
