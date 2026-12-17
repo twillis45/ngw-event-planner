@@ -95,7 +95,7 @@ export const OUTDOOR_WORDS = Object.freeze([
   // ruling 12/17/2026: outdoor — a barn venue is set up around its doors and grounds; guests, parking and the arrival path are outside, so rain matters
   'barn',
 
-  // farm: no ruling recorded
+  // ruling 12/17/2026: outdoor — a farm venue is fields and yard first; the rain plan is the question to ask
   'farm',
 
   // tent: no ruling recorded
