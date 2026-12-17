@@ -3,7 +3,7 @@
 // function for everywhere else." placeZip is that function: what the host typed
 // first, then the postcode the lookup returned, and nothing else. A city alone
 // never yields a ZIP. No live geocoder here: every shape below is a fixture.
-import { placeZip, zip5 } from '../placeZip';
+import { placeZip, zip5, addressLineZip } from '../placeZip';
 
 // The shapes our lookups return (fixtures, not live calls).
 const nominatim = (postcode, country_code = 'us') => ({
@@ -89,5 +89,18 @@ describe('zip5: one ZIP, whole', () => {
     expect(zip5('Annapolis, MD 21401')).toBe('');
     expect(zip5('2140')).toBe('');
     expect(zip5(null)).toBe('');
+  });
+});
+
+describe('addressLineZip: a street line whose town ends in a ZIP, with no state', () => {
+  test('reads the ZIP after a street part', () => {
+    expect(addressLineZip('100 Example Ln, Annapolis 21401')).toBe('21401');
+    expect(addressLineZip('100 Example Ln, Annapolis, 21401-1234')).toBe('21401');
+    expect(addressLineZip('Elm Hall, 100 Example Ln, Annapolis 21401')).toBe('21401');
+  });
+  test('reads nothing without a street part, or without a ZIP', () => {
+    for (const s of ['Hangar Annapolis 21401', 'Lot 12345', 'Elm Hall, Lot 12345', '12345 Elm St', '12345 Elm St, Annapolis', '100 Example Ln, Annapolis', '', null]) {
+      expect(addressLineZip(s)).toBe('');
+    }
   });
 });
