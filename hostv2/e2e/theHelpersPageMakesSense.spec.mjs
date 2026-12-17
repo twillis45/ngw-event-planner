@@ -13,7 +13,9 @@ import { bootSpace, stored, PLAN } from './spaceSheetFixture.mjs';
 
 const SHOTS = new URL('../review-shots/helpers-page/', import.meta.url).pathname;
 fs.mkdirSync(SHOTS, { recursive: true });
-const COVERED = { capacityHave: { canopies: 1, 'folding chairs': 11, 'folding tables': 1, 'large coolers': 2, 'large speaker': 1, 'extra grill': 1 } };
+// rainPlan is set so the engine has no more urgent pick on this part: below 1100px the page's one lit key is the engine's next step
+// ("Add a rain backup" outranks confirming helpers), and these cases measure the helper key. 1440 keeps its helper key in the helpers pane either way.
+const COVERED = { rainPlan: 'Indoors', capacityHave: { canopies: 1, 'folding chairs': 11, 'folding tables': 1, 'large coolers': 2, 'large speaker': 1, 'extra grill': 1 } };
 const tk = (id, owner, extra = {}) => ({ id, task: 'Dish ' + id, owner, week: 'This month', ...extra });
 const plan = (timeline, helperConfirmed = {}) => PLAN({ id: 'e2e-helpers', name: 'Winter Cookout', type: 'Cookout', date: '2026-12-26', honoree: 'Todd', guestMode: 'count', guestEstimate: 12, timeline, helperConfirmed, ...COVERED });
 const L7 = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
@@ -39,7 +41,8 @@ const read = (page) => page.evaluate(() => {
   const vis = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
   const own = (el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(' ').trim();
   const bare = [...root.querySelectorAll('*')].filter((el) => vis(el) && /^\d+$/.test(own(el)) && !el.children.length).map((el) => own(el));
-  const lit = [...root.querySelectorAll(wide ? '.neu-af-cta' : '[data-part-action]')].filter(vis);
+  // below 1100px the page's one lit key is the DOCKED action (aDockedPartHasOneAction...), a sibling of the page body, so it is read from the document
+  const lit = [...(wide ? root : document).querySelectorAll(wide ? '.neu-af-cta' : '[data-parts-kit="space"] [data-part-action]')].filter(vis);
   const small = [...root.querySelectorAll('button, a[href]')].filter(vis).map((el) => { const r = el.getBoundingClientRect(); return { who: (el.getAttribute('aria-label') || el.textContent).trim().slice(0, 30), w: Math.round(r.width), h: Math.round(r.height) }; }).filter((k) => k.h < 44);
   const head = wide ? (root.querySelector('.neu-bx-fig') || {}).textContent : (root.querySelector('[data-part-hero]') || {}).innerText;
   let strip = [], list = [], words = [], listLine = '';
@@ -47,15 +50,18 @@ const read = (page) => page.evaluate(() => {
     strip = [...root.querySelectorAll('[data-bx-faces] .neu-bx-facebtn:not([data-bx-add])')].map((b) => b.querySelector('.neu-bx-facel').textContent.trim());
     list = [...root.querySelectorAll('[data-bx-person]')].map((p) => p.querySelector('.neu-bx-rowt > span').textContent.trim());
     words = [...root.querySelectorAll('[data-bx-person] .neu-bx-state')].map((e) => e.textContent.trim());
-    listLine = (root.querySelector('[data-bx-itemcount]') || {}).textContent || '';
+    // the strip's own label says people and items together; the pane's line under its figure says items (the figure above it says people)
+    listLine = [...root.querySelectorAll('.neu-af-label')].map((l) => l.textContent).find((x) => /helping/.test(x)) || '';
   } else {
     const rows = [...root.querySelectorAll('[data-part-rows="helpers"] [data-row^="helper-"]')];
     list = rows.map((r) => r.querySelector('.nm').childNodes[0].textContent.trim()); strip = list;
     words = rows.map((r) => (r.querySelector('.val') || {}).textContent).filter(Boolean).map((t) => t.trim());
     listLine = [...root.querySelectorAll('h2.psh')].map((h) => h.textContent).find((t) => /helping/.test(t)) || '';
   }
+  // a status word that breaks inside itself ("confir / med") is a squeezed column: every row value must stay on one line
+  const valWrapped = [...root.querySelectorAll(wide ? '.neu-bx-state' : '[data-part-rows="helpers"] .val')].filter(vis).filter((el) => el.getBoundingClientRect().height > parseFloat(getComputedStyle(el).fontSize) * 1.8).map((el) => el.textContent.trim());
   const key = lit.map((b) => b.textContent.trim());
-  return { wide, head: (head || '').trim(), bare, lit: key, small, strip, list, words, listLine, text: root.innerText };
+  return { wide, valWrapped, head: (head || '').trim(), bare, lit: key, small, strip, list, words, listLine, text: root.innerText };
 });
 
 for (const vp of VPS) {
@@ -69,6 +75,7 @@ for (const vp of VPS) {
       expect(r.list, 'the person is drawn once in the list').toEqual(['Vida Hanyes']);
       expect(r.strip, 'and once in the strip').toEqual(['Vida Hanyes']);
       expect(r.bare, 'every number has a unit').toEqual([]);
+      expect(r.valWrapped, 'the status word stays on one line').toEqual([]);
       expect(r.listLine).toMatch(/1 helper, 7 items/);
       expect(r.words, 'one status word, for the one person').toEqual(['Not confirmed']);
       expect(r.lit, 'exactly one lit key, and it says who and how many').toHaveLength(1);

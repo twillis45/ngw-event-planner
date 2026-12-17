@@ -2,6 +2,15 @@
   {
     "date": "2026-12-17",
     "through": "next",
+    "headline": "Who's helping counts people, not jobs",
+    "bullets": [
+      "One person bringing seven dishes is one helper with seven items, shown once, not seven rows.",
+      "Space, seats & helpers no longer says \u201cAll covered\u201d while a helper is still unconfirmed, and the button says who and how many: \u201cConfirm Vida's 7 items.\u201d"
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
     "headline": "Easier to tap, easier to read",
     "bullets": [
       "Choice rows, like the ones in You & settings, are a little taller, so they are easier to tap.",

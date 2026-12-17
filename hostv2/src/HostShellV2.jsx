@@ -11767,20 +11767,16 @@ export default function HostShellV2() {
     patchEvent(ed.patch, ed.msg);
   };
 
-  const confirmHelper = (itemId, name) => {
-    const cur = (event.helperConfirmed && typeof event.helperConfirmed === 'object') ? event.helperConfirmed : {};
-    const next = { ...cur };
-    if (next[itemId]) delete next[itemId]; else next[itemId] = true;
-    patchEvent({ helperConfirmed: next },
-      next[itemId] ? `${name || 'They'} confirmed — that one is spoken for.` : `Reopened — ${name || 'they'} have not confirmed.`);
-  };
-
-  // Confirm several helper jobs in ONE write (a person's whole list, or everyone's): confirmHelper toggles one id and would race itself.
-  const confirmHelpers = (ids, name) => {
+  // ONE writer for `helperConfirmed` (the status ratchet counts direct writes): confirm or reopen any number of jobs in a single patch.
+  const setHelpersConfirmed = (ids, on, name) => {
     const next = { ...((event.helperConfirmed && typeof event.helperConfirmed === 'object') ? event.helperConfirmed : {}) };
-    for (const id of ids || []) next[id] = true;
-    patchEvent({ helperConfirmed: next }, `${name || 'They'} confirmed — ${(ids || []).length === 1 ? 'that one is' : 'those are'} spoken for.`);
+    for (const id of ids || []) { if (on) next[id] = true; else delete next[id]; }
+    patchEvent({ helperConfirmed: next },
+      on ? `${name || 'They'} confirmed — ${(ids || []).length === 1 ? 'that one is' : 'those are'} spoken for.` : `Reopened — ${name || 'they'} have not confirmed.`);
   };
+  const confirmHelper = (itemId, name) => setHelpersConfirmed([itemId], !((event.helperConfirmed || {})[itemId]), name);
+  // Several jobs in ONE write (a person's whole list, or everyone's): confirmHelper toggles one id and would race itself.
+  const confirmHelpers = (ids, name) => setHelpersConfirmed(ids, true, name);
 
   // Which engine actions have a real in-place edit here. Everything else stays an
   // honest route toast — never a button that pretends. The kind comes from what
