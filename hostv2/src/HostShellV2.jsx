@@ -18260,8 +18260,8 @@ export default function HostShellV2() {
               food: noKitchen ? { label: 'Food for the trip', figure: noKitchenWords(event).figure }
                 : (foodPlan && foodPlan.hasRealCount) ? (() => { try {
                   const t = allInTotal(foodPlan, capacity);
-                  // A trip's food reads one way everywhere: with nothing priced, the hero says what "Food across the trip" says (tripFoodReading: a dash), never a $0 nobody entered.
-                  if (!(t.high > 0) && trip && tripFoodReading(event, trip.tripMoney).kind === 'notSet') return { figure: '—' };
+                  // A trip's food reads one way everywhere: with nothing priced, the hero says what "Food across the trip" says (tripFoodReading: not set), and "not set" is a row's word, so the hero prints no figure at all (owner 12/16/2026: a bare dash reads like a divider rule), never a $0 nobody entered.
+                  if (!(t.high > 0) && trip && tripFoodReading(event, trip.tripMoney).kind === 'notSet') return null;
                   return { figure: moneyRange(t.low, t.high, fmt) };
                 } catch { return null; } })()
                 : null,
