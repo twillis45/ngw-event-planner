@@ -34,7 +34,7 @@ test('calls: answers are keys, our pick is chosen, the open calls are rows with 
   assert.match(k, /Was due/);
   assert.doesNotMatch(k, /neu-calls-chip/);
   // foundation facts (date, venue, headcount) are not calls
-  assert.match(k, /\^f-/);
+  assert.match(k, /import \{ isCall \} from .@app\/lib\/partPaths.;/);
 });
 
 test('checklist: phases are keys with their light and count, steps carry data-late', () => {
