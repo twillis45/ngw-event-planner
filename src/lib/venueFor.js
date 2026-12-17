@@ -83,7 +83,7 @@ export const OUTDOOR_WORDS = Object.freeze([
   // lawn: no ruling recorded
   'lawn',
 
-  // field: no ruling recorded
+  // ruling 12/17/2026: outdoor — a field is open ground with no roof
   'field',
 
   // ruling 12/17/2026: outdoor — a vineyard event is held among the vines, so rain matters
