@@ -10,11 +10,13 @@ const KEYS = ['.hero.elegant .card.hero-card .cta', '.shell-cta .cta:first-of-ty
 const list = (suffix, sep) => KEYS.map((k) => '[data-neu] ' + k + ':not(.soft):not(:disabled)' + suffix).join(sep);
 
 describe('every lit key takes the glow and the LED from one list and one set of tokens', () => {
-  it('one list for the glow, the LED, their reduced-motion fades and the stacking root', () => {
+  it('one list for the glow, the LED, their reduced-motion stillness and the stacking root', () => {
     expect(NEU).toContain(list('::after', ',\n') + '{');
     expect(NEU).toContain(list('::before', ',\n') + '{');
-    expect(NEU).toContain(list('::after', ', ') + '{ animation:neu-lit-fade var(--neu-lit-breath, 2400ms) ease-in-out infinite !important;');
-    expect(NEU).toContain(list('::before', ', ') + '{ animation:neu-led-fade var(--neu-lit-breath, 2400ms) ease-in-out infinite !important;');
+    // Reduced motion is STILL (owner ruling 12/16/2026 03:57, commit 60f79ae52): the two fades that used to win back a pulse
+    // (neu-lit-fade on the glow, neu-led-fade on the LED) were replaced by animation:none in the same two lists, same colors.
+    expect(NEU).toContain(list('::after', ', ') + '{ animation:none !important; transform:none; }');
+    expect(NEU).toContain(list('::before', ', ') + '{ animation:none !important; }');
     expect(NEU).toContain(list('', ', ') + '{ position:relative; z-index:0; }');
   });
   it('every key the depth look paints lit is in the list', () => {
