@@ -1,7 +1,7 @@
 // SD8 · Update everyone (?neu=1): five kind keys (General, Time, Place, Parking, Rain), the chosen one pressed in; a key writes that kind's note from
 // the plan into the box; the post stays the GA10 hold. Server mocked at the e2e bundle's fake host. Not built: the board's reach line wording
 // ("To the 9 who got your invite") - the shared wording is kept. Mobile and desktop; not red-proofed.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, openTheUpdateComposer } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const ID = 'gk-upd';
@@ -40,6 +40,7 @@ test('SD8 five kinds of update, each written from the plan; a held post sends th
   await page.locator('[data-guests-kit] [data-step="updates"]').click();
   const view = page.locator('[data-guests-kit="updates"]');
   await expect(view).toBeVisible();
+  await openTheUpdateComposer(view);   // closed until she taps Write an update (12/17/2026)
   const kinds = view.locator('[data-update-kind]');
   await expect(kinds).toHaveText(['General', 'Time', 'Place', 'Parking', 'Rain']);
   for (const h of await kinds.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) expect(h).toBeGreaterThanOrEqual(44);

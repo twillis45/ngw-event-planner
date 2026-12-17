@@ -469,6 +469,7 @@ import { stepToggleEdit } from '@app/lib/stepToggle';
 import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
 import { worryLabel } from '@app/lib/worryLabel';
 import { typedPlaceEdit, typedAddressFields, isRealPlace, PLACE_PROBLEM } from '@app/lib/typedPlaceEdit';
+import { retailLinks, retailerById, areaOf, mapsNearUrl } from '@app/lib/retailers';
 import { venueFor, setVenue, confirmVenue, formatVenueAddress, venueGeoQuery, addressPickFields } from '@app/lib/venueFor';
 import { venueHeadline, familyHeadline, helpHeadline, vendorsEmptyHeadline, seatingEmptyHeadline, tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
@@ -23221,7 +23222,7 @@ export default function HostShellV2() {
                     <span className="nr-r">{!priceStore ? '✓' : 'the plan’s estimates'}</span>
                   </button>
                   <button type="button" className="navrow sl-row" role="radio" aria-checked={!!priceStore} data-price-opt="store"
-                    onClick={() => { if (!priceStore && !storePicker) setStorePicker({ zip: (() => { const vf = venueFor(event); return vf.zip || (vf.city && vf.state ? `${vf.city}, ${vf.state}` : ''); })(), stores: [], busy: false, reason: null }); }}>
+                    onClick={() => { if (!priceStore && !storePicker) setStorePicker({ zip: areaOf(venueFor(event)), stores: [], busy: false, reason: null }); }}>
                     <span className="nr-l">A store near you</span>
                     <span className="nr-r">{priceStore ? '✓ ' + priceStore.name : ''}</span>
                   </button>
@@ -23406,7 +23407,7 @@ export default function HostShellV2() {
                   // rather than losing an assertion. Board D carries no
                   // explainer here at all; this keeps every fact and moves it.
                   return (
-                    <button className="mini" onClick={() => setStorePicker({ zip: (() => { const vf = venueFor(event); return vf.zip || (vf.city && vf.state ? `${vf.city}, ${vf.state}` : ''); })(), stores: [], busy: false, reason: null })}>
+                    <button className="mini" onClick={() => setStorePicker({ zip: areaOf(venueFor(event)), stores: [], busy: false, reason: null })}>
                       Check store prices
                     </button>
                   );
@@ -27893,22 +27894,17 @@ export default function HostShellV2() {
                                   counts it (foodLocked, not paid: she has not bought it yet). Only stores with a real
                                   search page are linked; nothing is fetched or guessed. */}
                               {(() => {
-                                // Stores with a real public search page. A line's own "Buy it at" stores come first
-                                // (Costco / Sam's reads as Costco); Walmart and Amazon are offered on every line as the
-                                // two everyone can check (owner 12/10). Nothing is fetched or guessed.
-                                const STORE_SEARCH = {
-                                  'Total Wine': (q) => 'https://www.totalwine.com/search/all?text=' + encodeURIComponent(q),
-                                  Costco: (q) => 'https://www.costco.com/CatalogSearch?dept=All&keyword=' + encodeURIComponent(q),
-                                  Target: (q) => 'https://www.target.com/s?searchTerm=' + encodeURIComponent(q),
-                                  Walmart: (q) => 'https://www.walmart.com/search?q=' + encodeURIComponent(q),
-                                  Amazon: (q) => 'https://www.amazon.com/s?k=' + encodeURIComponent(q),
-                                };
-                                const asStore = (w) => (/^costco/i.test(String(w)) ? 'Costco' : String(w));
+                                // WHICH LINKS, BY ONE RULE (P4-1, 12/17/2026, findings #312-#314): lib/retailers.js. The line's own "Buy it
+                                // at" retailers, the store she picked under Prices (a Harris Teeter), then the table's defaults for this KIND
+                                // of line (wine and bar: Total Wine; food: Walmart, Target; supplies: Amazon, Walmart, Target). Links only;
+                                // no retailer's public search URL carries a place, so none is added (see the table's header).
                                 if (real || it.skipped || it.broughtByCommunity || (event.foodGot || {})[it.id]) return null;
                                 if (where.length && where.every((w) => /caterer|home|florist|print shop/i.test(String(w)))) return null;
-                                const stores = [...new Set([...where.map(asStore), 'Walmart', 'Amazon'])].filter((w) => STORE_SEARCH[w]);
-                                if (!stores.length) return null;
                                 const q = icSearchTerm(it) || it.short || it.item || name;
+                                const area = areaOf(venueFor(event));
+                                const links = retailLinks(it, { term: q, myStore: priceStore && priceStore.name, area });
+                                const nearFor = links.find((l) => l.physical);
+                                const near = nearFor ? mapsNearUrl(retailerById(nearFor.id), area) : null;
                                 const unit = it.unit ? String(it.unit).replace(/s$/, '') : 'one';
                                 const qty = Number(it.qty) || 1;
                                 return (
@@ -27924,8 +27920,11 @@ export default function HostShellV2() {
                                   }}>
                                     <span className="ni-cap">Check a price · opens their site</span>
                                     <span className="ni-found-stores" data-store-search>
-                                      {stores.map((w) => <a key={w} className="mini" href={STORE_SEARCH[w](q)} target="_blank" rel="noopener noreferrer">{w}</a>)}
+                                      {links.map((l) => <a key={l.id} className="mini" data-retailer={l.id} href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a>)}
                                     </span>
+                                    {/* Their site chooses its own store, and none of these links can carry a place: say so, and offer a map
+                                        that does (Google Maps' documented search URL), only when the plan has a ZIP or town (12/17/2026, #314). */}
+                                    {nearFor ? <span className="fine" data-store-near-note>Their site picks its own store, so check it is near you.{near ? <> <a className="mini" data-near-me href={near} target="_blank" rel="noopener noreferrer">{nearFor.label} near {area} · opens a map</a></> : null}</span> : null}
                                     <label className="fo-cap" htmlFor={'found-' + it.id}>Price you found, per {unit}{qty > 1 ? ' · we count it × ' + qty : ''}</label>
                                     <span style={{ display: 'flex', gap: 8 }}>
                                       <input id={'found-' + it.id} name="found" className="field" inputMode="decimal" placeholder="$ a price" style={{ flex: 1 }}

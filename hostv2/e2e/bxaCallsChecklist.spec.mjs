@@ -1,6 +1,6 @@
 // ─── CALLS TO MAKE AND YOUR CHECKLIST ON A WIDE SCREEN: TWO PLATES (?neu=1; canvas BX-calls and BX-checklist, 1440x900 and 1180x820) ──
 // Calls: the call in front of you on the left plate, the next open one on the right, each with its answers one tap away (the canvas
-// draws CL1 beside the next call). Checklist: the step up next with its one lit key and the three after it on the left (CK1), the
+// draws CL1 beside the next call). Checklist: the step up next with its one lit key on the left (CK1; the three after it moved to the right plate's list, 12/17/2026), the
 // whole checklist as phases on the right (CK4). Nothing opens beside the page, so nothing is docked over a plate. Sizes and gaps are
 // MEASURED against neuTokens.json; each screen is saved to review-shots/bxa-calls-checklist/ and every plate runs the neumorphism audit
 // (R7 reads what a thumb would touch). Made-up plan only (@example.com).
@@ -95,15 +95,15 @@ for (const vp of VIEWPORTS) {
     await expect(here).toBeVisible({ timeout: 15_000 });
     await twoPlates(page, '[data-neu-ck-pair]');
     const left = page.locator('[data-ck-pane="next"]'), right = page.locator('[data-ck-pane="phases"]');
-    // the count, said where the canvas says it
+    // the count, said once, where the canvas says it (12/17/2026, K1: the right plate no longer repeats it)
     await expect(left.locator('.neu-bxp-figure')).toHaveText(/^\d+ of \d+$/);
-    await expect(right.locator('.neu-bxp-figure')).toHaveText(await left.locator('.neu-bxp-figure').textContent());
+    await expect(right.locator('.neu-bxp-figure')).toHaveCount(0);
     // exactly ONE lit key on the whole screen, at the token height, and it is the step's own
     await expect(here.locator('.neu-af-cta')).toHaveCount(1);
     expect(await css(page, '[data-neu-ck-pair] .neu-af-cta', 'height')).toBe(px(TOK.size.cta));
     await expect(left.locator('[data-ck-check]')).toHaveText('Check it off');
-    expect(await left.locator('[data-ck-then] .neu-bx-row').count()).toBeGreaterThanOrEqual(1);
-    for (const h of await left.locator('.neu-bx-row').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))) expect(h).toBeGreaterThanOrEqual(TOK.size.rowBig);
+    // one list (12/17/2026, K1): the steps after this one are read on the right plate, not repeated under the lit key
+    await expect(left.locator('[data-ck-then], .neu-bx-row')).toHaveCount(0);
     expect(await right.locator('.neu-ck-phase').count()).toBeGreaterThanOrEqual(3);
     await reachable(page, '[data-neu-ck-pair]');
     await audit(page, '[data-ck-pane="next"]', 'the up-next plate');
@@ -117,9 +117,9 @@ for (const vp of VIEWPORTS) {
     await shot(page, vp, 'checklist-2-phase-open');
     // checking the step off is one tap and the next step takes its place
     const was = await left.locator('.neu-bx-ask').textContent();
-    const n = Number((await left.locator('.neu-bxp-figure').textContent()).split(' ')[0]);
+    const [n, total] = (await left.locator('.neu-bxp-figure').textContent()).split(' of ').map(Number);
     await left.locator('[data-ck-check]').click();
-    await expect.poll(async () => (await left.locator('.neu-bxp-figure').textContent())).toBe((n + 1) + ' of ' + (await right.locator('.neu-bxp-figure').textContent()).split(' of ')[1]);
+    await expect.poll(async () => (await left.locator('.neu-bxp-figure').textContent())).toBe((n + 1) + ' of ' + total);
     await expect(left.locator('.neu-bx-ask')).not.toHaveText(was);
   });
 }

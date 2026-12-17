@@ -1,7 +1,7 @@
 // GA10 · Updates and questions, the email is a hold (?neu=1): with guests who asked for email, the post key reads "Hold to email N guests",
 // a tap alone posts nothing, a hold posts once (no second-tap confirm), and the warning says an email cannot be taken back.
 // Server mocked at the e2e bundle's fake host. Mobile only; not red-proofed.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, openTheUpdateComposer } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const ID = 'gk-upd';
@@ -40,6 +40,7 @@ test('GA10 the email is a hold: a tap posts nothing, a hold posts once', async (
   await page.locator('[data-guests-kit] [data-step="updates"]').click();
   const view = page.locator('[data-guests-kit="updates"]');
   await expect(view).toBeVisible();
+  await openTheUpdateComposer(view);   // closed until she taps Write an update (12/17/2026)
   await view.getByRole('textbox', { name: 'The news for every guest' }).fill('Parking is on Elm St after 2.');
   await expect(view.locator('[data-update-email-warn]')).toContainText('An email can’t be taken back once it’s sent.');
   const key = view.getByRole('button', { name: 'Hold to email 7 guests' });

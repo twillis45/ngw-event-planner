@@ -6,7 +6,7 @@
 // to guests (the old Messages view's guest rows), read only.
 // The API is mocked at the e2e bundle's fake host; nothing real is contacted.
 // Made-up names only.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, openTheUpdateComposer } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const ID = 'gk-upd';
@@ -46,6 +46,7 @@ const boot = async (page, w = 390, h = 844) => {
   await page.locator('[data-guests-kit] [data-step="updates"]').click();
   const view = page.locator('[data-guests-kit="updates"]');
   await expect(view).toBeVisible();
+  await openTheUpdateComposer(view);   // closed until she taps Write an update (12/17/2026)
   return { view, posts };
 };
 

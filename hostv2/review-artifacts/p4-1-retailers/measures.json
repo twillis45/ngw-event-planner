@@ -1,0 +1,218 @@
+{
+ "wine-dark-390": {
+  "theme": "dark",
+  "bodyBg": "rgb(30, 32, 36)",
+  "links": [
+   {
+    "text": "Total Wine",
+    "w": 96,
+    "h": 44,
+    "contrast": 13.53
+   },
+   {
+    "text": "Total Wine near 22314 · opens a map",
+    "w": 268,
+    "h": 44,
+    "contrast": 13.53
+   }
+  ],
+  "note": {
+   "text": "Their site picks its own store, so check it is near you. Tot",
+   "w": 350,
+   "h": 68,
+   "contrast": 6.19
+  }
+ },
+ "cider-dark-390": {
+  "theme": "dark",
+  "bodyBg": "rgb(30, 32, 36)",
+  "links": [
+   {
+    "text": "Walmart",
+    "w": 82,
+    "h": 44,
+    "contrast": 13.53
+   },
+   {
+    "text": "Target",
+    "w": 69,
+    "h": 44,
+    "contrast": 13.53
+   },
+   {
+    "text": "Walmart near 22314 · opens a map",
+    "w": 253,
+    "h": 44,
+    "contrast": 13.53
+   }
+  ],
+  "note": {
+   "text": "Their site picks its own store, so check it is near you. Wal",
+   "w": 350,
+   "h": 68,
+   "contrast": 6.19
+  }
+ },
+ "wine-dark-1440": {
+  "theme": "dark",
+  "bodyBg": "rgb(30, 32, 36)",
+  "links": [
+   {
+    "text": "Total Wine",
+    "w": 96,
+    "h": 44,
+    "contrast": 13.53
+   },
+   {
+    "text": "Total Wine near 22314 · opens a map",
+    "w": 268,
+    "h": 44,
+    "contrast": 13.53
+   }
+  ],
+  "note": {
+   "text": "Their site picks its own store, so check it is near you. Tot",
+   "w": 820,
+   "h": 68,
+   "contrast": 6.19
+  }
+ },
+ "cider-dark-1440": {
+  "theme": "dark",
+  "bodyBg": "rgb(30, 32, 36)",
+  "links": [
+   {
+    "text": "Walmart",
+    "w": 82,
+    "h": 44,
+    "contrast": 13.53
+   },
+   {
+    "text": "Target",
+    "w": 69,
+    "h": 44,
+    "contrast": 13.53
+   },
+   {
+    "text": "Walmart near 22314 · opens a map",
+    "w": 253,
+    "h": 44,
+    "contrast": 13.53
+   }
+  ],
+  "note": {
+   "text": "Their site picks its own store, so check it is near you. Wal",
+   "w": 820,
+   "h": 68,
+   "contrast": 6.19
+  }
+ },
+ "wine-light-390": {
+  "theme": "light",
+  "bodyBg": "rgb(230, 233, 237)",
+  "links": [
+   {
+    "text": "Total Wine",
+    "w": 96,
+    "h": 44,
+    "contrast": 14.59
+   },
+   {
+    "text": "Total Wine near 22314 · opens a map",
+    "w": 268,
+    "h": 44,
+    "contrast": 14.59
+   }
+  ],
+  "note": {
+   "text": "Their site picks its own store, so check it is near you. Tot",
+   "w": 350,
+   "h": 68,
+   "contrast": 6.28
+  }
+ },
+ "cider-light-390": {
+  "theme": "light",
+  "bodyBg": "rgb(230, 233, 237)",
+  "links": [
+   {
+    "text": "Walmart",
+    "w": 82,
+    "h": 44,
+    "contrast": 14.59
+   },
+   {
+    "text": "Target",
+    "w": 69,
+    "h": 44,
+    "contrast": 14.59
+   },
+   {
+    "text": "Walmart near 22314 · opens a map",
+    "w": 253,
+    "h": 44,
+    "contrast": 14.59
+   }
+  ],
+  "note": {
+   "text": "Their site picks its own store, so check it is near you. Wal",
+   "w": 350,
+   "h": 68,
+   "contrast": 6.28
+  }
+ },
+ "wine-light-1440": {
+  "theme": "light",
+  "bodyBg": "rgb(230, 233, 237)",
+  "links": [
+   {
+    "text": "Total Wine",
+    "w": 96,
+    "h": 44,
+    "contrast": 14.59
+   },
+   {
+    "text": "Total Wine near 22314 · opens a map",
+    "w": 268,
+    "h": 44,
+    "contrast": 14.59
+   }
+  ],
+  "note": {
+   "text": "Their site picks its own store, so check it is near you. Tot",
+   "w": 820,
+   "h": 68,
+   "contrast": 6.28
+  }
+ },
+ "cider-light-1440": {
+  "theme": "light",
+  "bodyBg": "rgb(230, 233, 237)",
+  "links": [
+   {
+    "text": "Walmart",
+    "w": 82,
+    "h": 44,
+    "contrast": 14.59
+   },
+   {
+    "text": "Target",
+    "w": 69,
+    "h": 44,
+    "contrast": 14.59
+   },
+   {
+    "text": "Walmart near 22314 · opens a map",
+    "w": 253,
+    "h": 44,
+    "contrast": 14.59
+   }
+  ],
+  "note": {
+   "text": "Their site picks its own store, so check it is near you. Wal",
+   "w": 820,
+   "h": 68,
+   "contrast": 6.28
+  }
+ }
+}

@@ -205,7 +205,10 @@
 [data-neu] .ni-found-stores{ display:flex; flex-wrap:wrap; gap:8px; }
 [data-neu] .ni-found-stores a{ text-decoration:none; }
 /* tap targets: the cost keys and the store chips were 33 and 32px past the phone (checker 2) */
-[data-neu] .ni [data-cost-ends] > .mini, [data-neu] .ni-found-stores a.mini{ min-height:44px; display:inline-flex; align-items:center; justify-content:center; }
+/* The note under the links: their site picks its own store; the map link carries the place (P4-1, 12/17/2026). */
+[data-neu] .ni-found [data-store-near-note]{ display:flex; flex-direction:column; align-items:flex-start; gap:8px; margin:0; font-size:var(--t-note); color:var(--neu-c-muted); }
+[data-neu] .ni-found [data-near-me]{ text-decoration:none; }
+[data-neu] .ni [data-cost-ends] > .mini, [data-neu] .ni-found-stores a.mini, [data-neu] .ni-found [data-near-me]{ min-height:44px; display:inline-flex; align-items:center; justify-content:center; }
 /* The opened item steps to its neighbours (owner 12/10): ‹ n of m › beside Done; a sideways swipe does the same (SiblingNav: the keys and the count come from neu-sibnav.css). */
 [data-neu] .ni-step{ display:inline-flex; align-items:center; gap:4px; margin-left:auto; margin-right:8px; }
 /* A skipped line is folded small at the foot of the list (owner 12/10): its name, struck,

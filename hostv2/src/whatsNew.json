@@ -22,6 +22,26 @@
   {
     "date": "2026-12-17",
     "through": "next",
+    "headline": "Calls, the checklist and updates say things once",
+    "bullets": [
+      "Calls shows its keys once, on the left plate, and has its Start to finish like every other part.",
+      "Your checklist shows its count once, and each step is listed in one place.",
+      "Updates to everyone starts closed. Tap Write an update to open it; posting works the same."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "Every shopping item shows the price links that fit it",
+    "bullets": [
+      "Wine and bar items show Total Wine. Food and drinks without alcohol show Walmart and Target. Party supplies show Amazon, Walmart and Target.",
+      "If you picked a Harris Teeter under Prices, its link shows on food items too.",
+      "These links open each store\u2019s own site, which picks its own store. Where your plan has a ZIP or town, a map link finds the store near you."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
     "headline": "What\u2019s counted shows what is open first",
     "bullets": [
       "It opens with a plain line, like \u201c2 parts still open.\u201d Each open part comes first, with why it is open and what to do about it.",
