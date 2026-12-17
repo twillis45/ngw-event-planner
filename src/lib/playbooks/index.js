@@ -139,6 +139,7 @@ import { byGuestMode } from '../guestMode';
 // looked green.
 import { DEST_LODGING_OPTIONS } from '../destLodgingOptions';
 import { SCHEDULE_WORD } from '../scheduleWords';
+import { KIND_DEFAULTS, retailerById, retailerSearchUrl } from '../retailers';
 import { assessFreshness, DATA_FRESHNESS } from '../knowledge/dataQuality';
 
 // One list, so every reader takes the same shape as destinationDecisionsFor and
@@ -3438,13 +3439,10 @@ export function supplyIntel(name) {
 // Retail deep links for a supply item — honest product SEARCHES (never a specific
 // listing or endorsement). Rent-type items also get a local-rental map search.
 export function supplyRetailLinks(name, anchor) {
-  const q = encodeURIComponent(String(name || '').replace(/\s*[(/—].*$/, '').trim());
   const intel = supplyIntel(name);
-  const links = [
-    { label: 'Amazon',  url: `https://www.amazon.com/s?k=${q}` },
-    { label: 'Walmart', url: `https://www.walmart.com/search?q=${q}` },
-    { label: 'Target',  url: `https://www.target.com/s?searchTerm=${q}` },
-  ];
+  // The retailers and their URLs come from the ONE table (lib/retailers.js, P4-1 12/17/2026), by the 'supplies' rule.
+  const term = String(name || '').replace(/\s*[(/—].*$/, '').trim();
+  const links = KIND_DEFAULTS.supplies.map((id) => ({ label: retailerById(id).label, url: retailerSearchUrl(id, term) }));
   if (intel && intel.kind === 'rent') {
     const rq = encodeURIComponent(anchor ? `party rental ${intel.label} near ${anchor}` : `party rental ${intel.label}`);
     return { kind: 'rent', rentUrl: `https://www.google.com/maps/search/${rq}`, buy: links };

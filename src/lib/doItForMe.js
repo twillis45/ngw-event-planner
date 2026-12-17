@@ -10,6 +10,7 @@ import { personNeeds } from './dietRows';
 import { isVendorBooked } from './workstreams';
 import { transportDecision } from './travelPlan';
 import { venueFor } from './venueFor';
+import { retailerById, retailerSearchUrl } from './retailers';
 import { clock12 } from './clock';
 import { guestSafeText } from './guestFacing';
 import { guestCountIsConfirmed, guestCountNotice } from './guestCountFor';
@@ -817,11 +818,8 @@ const WAREHOUSE_RE = /costco|sam'?s|warehouse|bj'?s/i;
 // list off for pickup/delivery. NOTE: these order links open each retailer's storefront;
 // they do NOT pre-fill a cart — a true one-tap pre-filled cart requires each retailer's
 // own API (Instacart/Walmart/Amazon), which is future work.
-const ORDER_LINKS = [
-  { label: 'Instacart', url: 'https://www.instacart.com/store/s?k=' + encodeURIComponent('grocery') },
-  { label: 'Walmart', url: 'https://www.walmart.com/search?q=' + encodeURIComponent('grocery') },
-  { label: 'Amazon Fresh', url: 'https://www.amazon.com/alm/storefront' },
-];
+// The retailers and URLs are the ONE table's (lib/retailers.js, P4-1 12/17/2026); only the choice of three lives here.
+const ORDER_LINKS = ['instacart', 'walmart', 'amazon-fresh'].map((id) => ({ label: retailerById(id).label, url: retailerSearchUrl(id, 'grocery') }));
 
 function catRank(c) {
   const i = CATEGORY_ORDER.indexOf((c ? String(c) : 'other').toLowerCase());

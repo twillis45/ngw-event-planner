@@ -26,10 +26,13 @@ export const HOMES = {
   motionLiterals: 'the --ms-* duration and --ease-* easing tokens (src/design/tokens.js via theme.js; neuTokens.json motion): a literal 220ms or cubic-bezier( in a transition or animation is a second answer to "how long"',
   dotColorDeclarations: 'hostv2/src/neu-dot.css: --neu-dot-<state> / --neu-dot-bead / --neu-dot-<state>-shadow (neuTokens.dot via theme.js). CENSUS SCOPE EXTENDED 12/15/2026 19:37 (owner: "some amber dots don\'t match across app"): a status dot is painted there and nowhere else',
   claimBasisProof: 'src/lib/statusBasis.js (settleClaim): a status value is written WITH its basis (act | evidence | host_claim | inferred) in the same patch. Counts direct writes to the registered status fields (STATUS_FACTS) anywhere else, per "family @ file"; today\'s writers are the grandfather list P0-2 S1-S9 retire. Never --force this one',
+  retailerSearchUrls: 'src/lib/retailers.js (RETAILERS, KIND_DEFAULTS, retailLinks): a retailer\'s search-URL template, and which retailers serve which kind of item, are written there and nowhere else (P4-1, 12/17/2026, findings #312-#314). Counts a template for a known retailer outside it; frozen src/App.js is the grandfather list. Cited product pages in src/lib/knowledge are sources, not link builders, and are not counted',
   placeholderWords: 'src/lib/partPath.js (emptyLine): an unanswered row says its own question (step.ask) or nothing; no page writes "Not yet" / "Not set" itself. State words live in statusLegend',
 };
 // The words an unanswered row used to say in place of a question (owner, 12/16/2026). Whole string literals only: '—' (a numeric
 // tile's dash, the meal sentinel) and 'Pending' (the RSVP value) are data, not copy, and are left out on purpose.
+// A search-URL TEMPLATE for a retailer (not a cited product page): host + a search path.
+export const RETAILER_SEARCH_RE = /(?:amazon|walmart|target|instacart|totalwine|costco|harristeeter|kroger|kingsoopers)\.com\/(?:search\?|s\?|s\/|q\/|CatalogSearch|store\/s\?|alm\/storefront)/g;
 export const PLACEHOLDER_WORDS = ['Not yet', 'Not set yet', 'Not set', 'None yet', 'Nothing yet', 'Not noted yet', 'Not booked yet', 'Nothing booked yet', 'Nothing to buy yet', 'No one yet', 'Not decided', 'TBD'];
 
 const walk = (dir, exts, skip = []) => {
@@ -122,6 +125,8 @@ export function census() {
     hexInCss: tally(CSS, (s) => count(s, /#[0-9a-fA-F]{3,8}\b/g), { comments: false }),
     hexInJs: tally(HOSTV2_JS.filter((f) => rel(f) !== 'hostv2/src/theme.js'), (s) => count(s, /['"`]#[0-9a-fA-F]{3,8}['"`]/g)),
     motionLiterals: tally([...CSS, ...HOSTV2_JS.filter((f) => f.endsWith('.jsx'))], (s) => motionLiteralsIn(s), { comments: true }),
+    // Walks past 'playbooks' (data), so the playbooks engine file and frozen App.js are added by name.
+    retailerSearchUrls: tally([...JS.filter((f) => rel(f) !== 'src/lib/retailers.js' && !rel(f).startsWith('src/lib/knowledge/')), path.join(REPO, 'src/lib/playbooks/index.js'), path.join(REPO, 'src/App.js')], (s) => count(s, RETAILER_SEARCH_RE)),
     placeholderWords: tally(JS, (s) => count(s, new RegExp('[\'"`](?:' + PLACEHOLDER_WORDS.join('|') + ')[\'"`]', 'g'))),
     claimBasisProof: claimBasisProofIn(JS),
     pxFontSizeCss: tally(CSS, (s) => count(s, /font-size:\s*[0-9.]+px/g), { comments: false }),

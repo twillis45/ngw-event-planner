@@ -132,6 +132,9 @@
   "hostv2/src/HostShellV2.jsx": 7,
   "hostv2/src/LodgingCockpit.jsx": 2
  },
+ "retailerSearchUrls": {
+  "src/App.js": 6
+ },
  "placeholderWords": {
   "hostv2/src/FamilyViewV2.jsx": 1,
   "hostv2/src/FlightsCockpit.jsx": 2,
@@ -236,7 +239,7 @@
   "hostv2/src/neu-states.css": 3,
   "hostv2/src/neu-stuck.css": 10,
   "hostv2/src/neu-tag.css": 13,
-  "hostv2/src/neu-travelers.css": 9,
+  "hostv2/src/neu-travelers.css": 6,
   "hostv2/src/neu-updates.css": 5,
   "hostv2/src/neu-vendorcard.css": 9,
   "hostv2/src/neu-venue.css": 16,
