@@ -18258,6 +18258,8 @@ export default function HostShellV2() {
             calls={{ board: decisionBoard, ordered: callsOrdered, ndFor: playbookDecisionND }}
             risks={{ rows: riskRows.map(x => ({ ...x, mitigation: x.r.mitigation, route: riskRouteFor(x.r) })) }}
             dinnerIds={partDinnerIds()}
+            // The Food page's price line reads the same reading as "Food across the trip" (tripFood foodLeadReading).
+            foodReading={trip ? tripFoodReading(event, trip.tripMoney) : null}
             // THE STRONG HERO HEADLINE (owner, 11/29/2026; UX_12 §4): each part
             // page opens with the figure its sheet's hero shows, from the SAME
             // expressions (no second formula): Food's all-in range (or "Eaten
@@ -18266,8 +18268,8 @@ export default function HostShellV2() {
               food: noKitchen ? { label: 'Food for the trip', figure: noKitchenWords(event).figure }
                 : (foodPlan && foodPlan.hasRealCount) ? (() => { try {
                   const t = allInTotal(foodPlan, capacity);
-                  // A trip's food reads one way everywhere: with nothing priced, the hero says what "Food across the trip" says (tripFoodReading: a dash), never a $0 nobody entered.
-                  if (!(t.high > 0) && trip && tripFoodReading(event, trip.tripMoney).kind === 'notSet') return { figure: '—' };
+                  // A trip's food reads one way everywhere: with nothing priced, the hero says what "Food across the trip" says (tripFoodReading: not set), and "not set" is a row's word, so the hero prints no figure at all (owner 12/16/2026: a bare dash reads like a divider rule), never a $0 nobody entered.
+                  if (!(t.high > 0) && trip && tripFoodReading(event, trip.tripMoney).kind === 'notSet') return null;
                   return { figure: moneyRange(t.low, t.high, fmt) };
                 } catch { return null; } })()
                 : null,
