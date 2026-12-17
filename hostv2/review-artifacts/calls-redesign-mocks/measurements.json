@@ -1,0 +1,1014 @@
+{
+ "current-390-dark": {
+  "sel": "section.partpage",
+  "theme": "dark",
+  "bodyBg": "30,32,36",
+  "bodyLum": 0.014,
+  "docScrollW": 390,
+  "innerW": 390,
+  "sideways": false,
+  "taps": 13,
+  "tapMinH": 44,
+  "tapMinW": 170,
+  "tapUnder44": [],
+  "cutNames": [
+   "Host cooks the spread, or potluck",
+   "Who is running the grill",
+   "Cover + seating for every age",
+   "Music — DJ or playlist",
+   "Drinks — family + grown folks",
+   "Is this cookout also a watch party",
+   "What are you cooking on"
+  ],
+  "scrollStrips": [
+   "neu-calls-chips 1282>390"
+  ],
+  "rootRight": 374,
+  "rootLeft": 16,
+  "pastRightEdge": 14,
+  "contrastN": 25,
+  "contrastUnparsed": 1,
+  "contrastMin": 6.19,
+  "contrastWorst": [
+   {
+    "ratio": 6.19,
+    "txt": "Open now",
+    "px": 15
+   },
+   {
+    "ratio": 6.19,
+    "txt": "Was due 11 days ago.",
+    "px": 13.5
+   },
+   {
+    "ratio": 6.19,
+    "txt": "The lit one is our pick. Tap",
+    "px": 13
+   }
+  ],
+  "minFontPx": 12,
+  "saidTwice": [
+   "-|open now x2"
+  ],
+  "counts": [
+   "7 open",
+   "0 of 2",
+   "7 to settle",
+   "2 of 9"
+  ],
+  "wasDue": 2,
+  "ourPick": 1,
+  "litKeys": 2,
+  "height": 947,
+  "firstActionBottom": 559,
+  "fold": 844,
+  "pageHeight": 1085
+ },
+ "a-390-dark": {
+  "sel": "[data-mk-host]",
+  "theme": "dark",
+  "bodyBg": "30,32,36",
+  "bodyLum": 0.014,
+  "docScrollW": 390,
+  "innerW": 390,
+  "sideways": false,
+  "taps": 12,
+  "tapMinH": 52,
+  "tapMinW": 322,
+  "tapUnder44": [],
+  "cutNames": [],
+  "scrollStrips": [],
+  "rootRight": 374,
+  "rootLeft": 16,
+  "pastRightEdge": 0,
+  "contrastN": 28,
+  "contrastUnparsed": 0,
+  "contrastMin": 6.19,
+  "contrastWorst": [
+   {
+    "ratio": 6.19,
+    "txt": "Open",
+    "px": 13
+   },
+   {
+    "ratio": 6.19,
+    "txt": "Was due 11 days ago · costly",
+    "px": 13
+   },
+   {
+    "ratio": 6.19,
+    "txt": "Was due 7 days ago · costly ",
+    "px": 13
+   }
+  ],
+  "minFontPx": 12,
+  "saidTwice": [],
+  "counts": [
+   "0 of 2",
+   "7 to settle",
+   "2 of 9"
+  ],
+  "wasDue": 6,
+  "ourPick": 1,
+  "litKeys": 1,
+  "height": 1189,
+  "firstActionBottom": 369,
+  "fold": 844,
+  "pageHeight": 1327
+ },
+ "b-390-dark": {
+  "sel": "[data-mk-host]",
+  "theme": "dark",
+  "bodyBg": "30,32,36",
+  "bodyLum": 0.014,
+  "docScrollW": 390,
+  "innerW": 390,
+  "sideways": false,
+  "taps": 11,
+  "tapMinH": 46,
+  "tapMinW": 322,
+  "tapUnder44": [],
+  "cutNames": [],
+  "scrollStrips": [],
+  "rootRight": 374,
+  "rootLeft": 16,
+  "pastRightEdge": 0,
+  "contrastN": 23,
+  "contrastUnparsed": 0,
+  "contrastMin": 6.19,
+  "contrastWorst": [
+   {
+    "ratio": 6.19,
+    "txt": "Also open",
+    "px": 13
+   },
+   {
+    "ratio": 6.19,
+    "txt": "Was due 11 days ago · costly",
+    "px": 13
+   },
+   {
+    "ratio": 6.19,
+    "txt": "Was due 7 days ago · costly ",
+    "px": 13
+   }
+  ],
+  "minFontPx": 12,
+  "saidTwice": [],
+  "counts": [
+   "0 of 2",
+   "7 to settle",
+   "2 of 9"
+  ],
+  "wasDue": 4,
+  "ourPick": 1,
+  "litKeys": 1,
+  "height": 1113,
+  "firstActionBottom": 526,
+  "fold": 844,
+  "pageHeight": 1251
+ },
+ "current-820-dark": {
+  "sel": "section.partpage",
+  "theme": "dark",
+  "bodyBg": "30,32,36",
+  "bodyLum": 0.014,
+  "docScrollW": 820,
+  "innerW": 820,
+  "sideways": false,
+  "taps": 13,
+  "tapMinH": 44,
+  "tapMinW": 170,
+  "tapUnder44": [],
+  "cutNames": [
+   "Host cooks the spread, or potluck",
+   "Who is running the grill",
+   "Cover + seating for every age",
+   "Music — DJ or playlist",
+   "Drinks — family + grown folks",
+   "Is this cookout also a watch party",
+   "What are you cooking on"
+  ],
+  "scrollStrips": [
+   "neu-calls-chips 1282>744"
+  ],
+  "rootRight": 788,
+  "rootLeft": 32,
+  "pastRightEdge": 7,
+  "contrastN": 25,
+  "contrastUnparsed": 1,
+  "contrastMin": 6.19,
+  "contrastWorst": [
+   {
+    "ratio": 6.19,
+    "txt": "Open now",
+    "px": 15
+   },
+   {
+    "ratio": 6.19,
+    "txt": "Was due 11 days ago.",
+    "px": 13.5
+   },
+   {
+    "ratio": 6.19,
+    "txt": "The lit one is our pick. Tap",
+    "px": 13
+   }
+  ],
+  "minFontPx": 12,
+  "saidTwice": [
+   "-|open now x2"
+  ],
+  "counts": [
+   "7 open",
+   "0 of 2",
+   "7 to settle",
+   "2 of 9"
+  ],
+  "wasDue": 2,
+  "ourPick": 1,
+  "litKeys": 2,
+  "height": 926,
+  "firstActionBottom": 569,
+  "fold": 1180,
+  "pageHeight": 1120
+ },
+ "a-820-dark": {
+  "sel": "[data-mk-host]",
+  "theme": "dark",
+  "bodyBg": "30,32,36",
+  "bodyLum": 0.014,
+  "docScrollW": 820,
+  "innerW": 820,
+  "sideways": false,
+  "taps": 13,
+  "tapMinH": 52,
+  "tapMinW": 311,
+  "tapUnder44": [],
+  "cutNames": [],
+  "scrollStrips": [],
+  "rootRight": 766,
+  "rootLeft": 54,
+  "pastRightEdge": 0,
+  "contrastN": 29,
+  "contrastUnparsed": 0,
+  "contrastMin": 6.19,
+  "contrastWorst": [
+   {
+    "ratio": 6.19,
+    "txt": "Open",
+    "px": 13
+   },
+   {
+    "ratio": 6.19,
+    "txt": "Was due 11 days ago · costly",
+    "px": 13
+   },
+   {
+    "ratio": 6.19,
+    "txt": "Was due 11 days ago · costly",
+    "px": 13
+   }
+  ],
+  "minFontPx": 12,
+  "saidTwice": [],
+  "counts": [
+   "0 of 2",
+   "7 to settle",
+   "2 of 9"
+  ],
+  "wasDue": 6,
+  "ourPick": 1,
+  "litKeys": 1,
+  "height": 677,
+  "firstActionBottom": 337,
+  "fold": 1180,
+  "pageHeight": 1120
+ },
+ "b-820-dark": {
+  "sel": "[data-mk-host]",
+  "theme": "dark",
+  "bodyBg": "30,32,36",
+  "bodyLum": 0.014,
+  "docScrollW": 820,
+  "innerW": 820,
+  "sideways": false,
+  "taps": 11,
+  "tapMinH": 46,
+  "tapMinW": 676,
+  "tapUnder44": [],
+  "cutNames": [],
+  "scrollStrips": [],
+  "rootRight": 766,
+  "rootLeft": 54,
+  "pastRightEdge": 0,
+  "contrastN": 23,
+  "contrastUnparsed": 0,
+  "contrastMin": 6.19,
+  "contrastWorst": [
+   {
+    "ratio": 6.19,
+    "txt": "Also open",
+    "px": 13
+   },
+   {
+    "ratio": 6.19,
+    "txt": "Was due 11 days ago · costly",
+    "px": 13
+   },
+   {
+    "ratio": 6.19,
+    "txt": "Was due 7 days ago · costly ",
+    "px": 13
+   }
+  ],
+  "minFontPx": 12,
+  "saidTwice": [],
+  "counts": [
+   "0 of 2",
+   "7 to settle",
+   "2 of 9"
+  ],
+  "wasDue": 4,
+  "ourPick": 1,
+  "litKeys": 1,
+  "height": 1026,
+  "firstActionBottom": 513,
+  "fold": 1180,
+  "pageHeight": 1168
+ },
+ "current-1440-dark": {
+  "sel": "section.partpage",
+  "theme": "dark",
+  "bodyBg": "30,32,36",
+  "bodyLum": 0.014,
+  "docScrollW": 1440,
+  "innerW": 1440,
+  "sideways": false,
+  "taps": 16,
+  "tapMinH": 44,
+  "tapMinW": 170,
+  "tapUnder44": [],
+  "cutNames": [
+   "Host cooks the spread, or potluck",
+   "Who is running the grill",
+   "Cover + seating for every age",
+   "Music — DJ or playlist",
+   "Drinks — family + grown folks",
+   "Is this cookout also a watch party",
+   "What are you cooking on"
+  ],
+  "scrollStrips": [],
+  "rootRight": 1416,
+  "rootLeft": 364,
+  "pastRightEdge": 0,
+  "contrastN": 35,
+  "contrastUnparsed": 0,
+  "contrastMin": 6.19,
+  "contrastWorst": [
+   {
+    "ratio": 6.19,
+    "txt": "Calls to make",
+    "px": 13
+   },
+   {
+    "ratio": 6.19,
+    "txt": "Was due 11 days ago.",
+    "px": 13.5
+   },
+   {
+    "ratio": 6.19,
+    "txt": "The lit one is our pick. Tap",
+    "px": 13
+   }
+  ],
+  "minFontPx": 12,
+  "saidTwice": [
+   "-|the lit one is our pick. tap an answer to settle x2"
+  ],
+  "counts": [
+   "7 open",
+   "6 more",
+   "0 of 2",
+   "7 to settle",
+   "2 of 9"
+  ],
+  "wasDue": 4,
+  "ourPick": 2,
+  "litKeys": 3,
+  "height": 863,
+  "firstActionBottom": 670,
+  "fold": 900,
+  "pageHeight": 961
+ },
+ "a-1440-dark": {
+  "sel": "[data-mk-host]",
+  "theme": "dark",
+  "bodyBg": "30,32,36",
+  "bodyLum": 0.014,
+  "docScrollW": 1440,
+  "innerW": 1440,
+  "sideways": false,
+  "taps": 13,
+  "tapMinH": 52,
+  "tapMinW": 421,
+  "tapUnder44": [],
+  "cutNames": [],
+  "scrollStrips": [],
+  "rootRight": 1416,
+  "rootLeft": 364,
+  "pastRightEdge": 0,
+  "contrastN": 29,
+  "contrastUnparsed": 0,
+  "contrastMin": 6.19,
+  "contrastWorst": [
+   {
+    "ratio": 6.19,
+    "txt": "Open",
+    "px": 13
+   },
+   {
+    "ratio": 6.19,
+    "txt": "Was due 11 days ago · costly",
+    "px": 13
+   },
+   {
+    "ratio": 6.19,
+    "txt": "Was due 11 days ago · costly",
+    "px": 13
+   }
+  ],
+  "minFontPx": 12,
+  "saidTwice": [],
+  "counts": [
+   "0 of 2",
+   "7 to settle",
+   "2 of 9"
+  ],
+  "wasDue": 6,
+  "ourPick": 1,
+  "litKeys": 1,
+  "height": 651,
+  "firstActionBottom": 310,
+  "fold": 900,
+  "pageHeight": 840
+ },
+ "b-1440-dark": {
+  "sel": "[data-mk-host]",
+  "theme": "dark",
+  "bodyBg": "30,32,36",
+  "bodyLum": 0.014,
+  "docScrollW": 1440,
+  "innerW": 1440,
+  "sideways": false,
+  "taps": 11,
+  "tapMinH": 46,
+  "tapMinW": 304,
+  "tapUnder44": [],
+  "cutNames": [],
+  "scrollStrips": [],
+  "rootRight": 1416,
+  "rootLeft": 364,
+  "pastRightEdge": 0,
+  "contrastN": 23,
+  "contrastUnparsed": 0,
+  "contrastMin": 6.19,
+  "contrastWorst": [
+   {
+    "ratio": 6.19,
+    "txt": "18 days late",
+    "px": 14
+   },
+   {
+    "ratio": 6.19,
+    "txt": "Also open",
+    "px": 13
+   },
+   {
+    "ratio": 6.19,
+    "txt": "Was due 11 days ago · costly",
+    "px": 13
+   }
+  ],
+  "minFontPx": 12,
+  "saidTwice": [],
+  "counts": [
+   "0 of 2",
+   "7 to settle",
+   "2 of 9"
+  ],
+  "wasDue": 4,
+  "ourPick": 1,
+  "litKeys": 1,
+  "height": 550,
+  "firstActionBottom": 491,
+  "fold": 900,
+  "pageHeight": 840
+ },
+ "current-390-light": {
+  "sel": "section.partpage",
+  "theme": "light",
+  "bodyBg": "230,233,237",
+  "bodyLum": 0.812,
+  "docScrollW": 390,
+  "innerW": 390,
+  "sideways": false,
+  "taps": 13,
+  "tapMinH": 44,
+  "tapMinW": 170,
+  "tapUnder44": [],
+  "cutNames": [
+   "Host cooks the spread, or potluck",
+   "Who is running the grill",
+   "Cover + seating for every age",
+   "Music — DJ or playlist",
+   "Drinks — family + grown folks",
+   "Is this cookout also a watch party",
+   "What are you cooking on"
+  ],
+  "scrollStrips": [
+   "neu-calls-chips 1282>390"
+  ],
+  "rootRight": 374,
+  "rootLeft": 16,
+  "pastRightEdge": 14,
+  "contrastN": 25,
+  "contrastUnparsed": 1,
+  "contrastMin": 5.89,
+  "contrastWorst": [
+   {
+    "ratio": 5.89,
+    "txt": "7 to settle",
+    "px": 12
+   },
+   {
+    "ratio": 5.89,
+    "txt": "2 of 9",
+    "px": 12
+   },
+   {
+    "ratio": 6.28,
+    "txt": "Open now",
+    "px": 15
+   }
+  ],
+  "minFontPx": 12,
+  "saidTwice": [
+   "-|open now x2"
+  ],
+  "counts": [
+   "7 open",
+   "0 of 2",
+   "7 to settle",
+   "2 of 9"
+  ],
+  "wasDue": 2,
+  "ourPick": 1,
+  "litKeys": 2,
+  "height": 947,
+  "firstActionBottom": 559,
+  "fold": 844,
+  "pageHeight": 1085
+ },
+ "a-390-light": {
+  "sel": "[data-mk-host]",
+  "theme": "light",
+  "bodyBg": "230,233,237",
+  "bodyLum": 0.812,
+  "docScrollW": 390,
+  "innerW": 390,
+  "sideways": false,
+  "taps": 12,
+  "tapMinH": 52,
+  "tapMinW": 322,
+  "tapUnder44": [],
+  "cutNames": [],
+  "scrollStrips": [],
+  "rootRight": 374,
+  "rootLeft": 16,
+  "pastRightEdge": 0,
+  "contrastN": 28,
+  "contrastUnparsed": 0,
+  "contrastMin": 5.89,
+  "contrastWorst": [
+   {
+    "ratio": 5.89,
+    "txt": "7 to settle",
+    "px": 12
+   },
+   {
+    "ratio": 5.89,
+    "txt": "2 of 9",
+    "px": 12
+   },
+   {
+    "ratio": 6.28,
+    "txt": "Open",
+    "px": 13
+   }
+  ],
+  "minFontPx": 12,
+  "saidTwice": [],
+  "counts": [
+   "0 of 2",
+   "7 to settle",
+   "2 of 9"
+  ],
+  "wasDue": 6,
+  "ourPick": 1,
+  "litKeys": 1,
+  "height": 1189,
+  "firstActionBottom": 369,
+  "fold": 844,
+  "pageHeight": 1327
+ },
+ "b-390-light": {
+  "sel": "[data-mk-host]",
+  "theme": "light",
+  "bodyBg": "230,233,237",
+  "bodyLum": 0.812,
+  "docScrollW": 390,
+  "innerW": 390,
+  "sideways": false,
+  "taps": 11,
+  "tapMinH": 46,
+  "tapMinW": 322,
+  "tapUnder44": [],
+  "cutNames": [],
+  "scrollStrips": [],
+  "rootRight": 374,
+  "rootLeft": 16,
+  "pastRightEdge": 0,
+  "contrastN": 23,
+  "contrastUnparsed": 0,
+  "contrastMin": 5.89,
+  "contrastWorst": [
+   {
+    "ratio": 5.89,
+    "txt": "7 to settle",
+    "px": 12
+   },
+   {
+    "ratio": 5.89,
+    "txt": "2 of 9",
+    "px": 12
+   },
+   {
+    "ratio": 6.28,
+    "txt": "Also open",
+    "px": 13
+   }
+  ],
+  "minFontPx": 12,
+  "saidTwice": [],
+  "counts": [
+   "0 of 2",
+   "7 to settle",
+   "2 of 9"
+  ],
+  "wasDue": 4,
+  "ourPick": 1,
+  "litKeys": 1,
+  "height": 1113,
+  "firstActionBottom": 526,
+  "fold": 844,
+  "pageHeight": 1251
+ },
+ "current-820-light": {
+  "sel": "section.partpage",
+  "theme": "light",
+  "bodyBg": "230,233,237",
+  "bodyLum": 0.812,
+  "docScrollW": 820,
+  "innerW": 820,
+  "sideways": false,
+  "taps": 13,
+  "tapMinH": 44,
+  "tapMinW": 170,
+  "tapUnder44": [],
+  "cutNames": [
+   "Host cooks the spread, or potluck",
+   "Who is running the grill",
+   "Cover + seating for every age",
+   "Music — DJ or playlist",
+   "Drinks — family + grown folks",
+   "Is this cookout also a watch party",
+   "What are you cooking on"
+  ],
+  "scrollStrips": [
+   "neu-calls-chips 1282>744"
+  ],
+  "rootRight": 788,
+  "rootLeft": 32,
+  "pastRightEdge": 7,
+  "contrastN": 25,
+  "contrastUnparsed": 1,
+  "contrastMin": 5.89,
+  "contrastWorst": [
+   {
+    "ratio": 5.89,
+    "txt": "7 to settle",
+    "px": 12
+   },
+   {
+    "ratio": 5.89,
+    "txt": "2 of 9",
+    "px": 12
+   },
+   {
+    "ratio": 6.28,
+    "txt": "Open now",
+    "px": 15
+   }
+  ],
+  "minFontPx": 12,
+  "saidTwice": [
+   "-|open now x2"
+  ],
+  "counts": [
+   "7 open",
+   "0 of 2",
+   "7 to settle",
+   "2 of 9"
+  ],
+  "wasDue": 2,
+  "ourPick": 1,
+  "litKeys": 2,
+  "height": 926,
+  "firstActionBottom": 569,
+  "fold": 1180,
+  "pageHeight": 1120
+ },
+ "a-820-light": {
+  "sel": "[data-mk-host]",
+  "theme": "light",
+  "bodyBg": "230,233,237",
+  "bodyLum": 0.812,
+  "docScrollW": 820,
+  "innerW": 820,
+  "sideways": false,
+  "taps": 13,
+  "tapMinH": 52,
+  "tapMinW": 311,
+  "tapUnder44": [],
+  "cutNames": [],
+  "scrollStrips": [],
+  "rootRight": 766,
+  "rootLeft": 54,
+  "pastRightEdge": 0,
+  "contrastN": 29,
+  "contrastUnparsed": 0,
+  "contrastMin": 5.89,
+  "contrastWorst": [
+   {
+    "ratio": 5.89,
+    "txt": "7 to settle",
+    "px": 12
+   },
+   {
+    "ratio": 5.89,
+    "txt": "2 of 9",
+    "px": 12
+   },
+   {
+    "ratio": 6.28,
+    "txt": "Open",
+    "px": 13
+   }
+  ],
+  "minFontPx": 12,
+  "saidTwice": [],
+  "counts": [
+   "0 of 2",
+   "7 to settle",
+   "2 of 9"
+  ],
+  "wasDue": 6,
+  "ourPick": 1,
+  "litKeys": 1,
+  "height": 677,
+  "firstActionBottom": 337,
+  "fold": 1180,
+  "pageHeight": 1120
+ },
+ "b-820-light": {
+  "sel": "[data-mk-host]",
+  "theme": "light",
+  "bodyBg": "230,233,237",
+  "bodyLum": 0.812,
+  "docScrollW": 820,
+  "innerW": 820,
+  "sideways": false,
+  "taps": 11,
+  "tapMinH": 46,
+  "tapMinW": 676,
+  "tapUnder44": [],
+  "cutNames": [],
+  "scrollStrips": [],
+  "rootRight": 766,
+  "rootLeft": 54,
+  "pastRightEdge": 0,
+  "contrastN": 23,
+  "contrastUnparsed": 0,
+  "contrastMin": 5.89,
+  "contrastWorst": [
+   {
+    "ratio": 5.89,
+    "txt": "7 to settle",
+    "px": 12
+   },
+   {
+    "ratio": 5.89,
+    "txt": "2 of 9",
+    "px": 12
+   },
+   {
+    "ratio": 6.28,
+    "txt": "Also open",
+    "px": 13
+   }
+  ],
+  "minFontPx": 12,
+  "saidTwice": [],
+  "counts": [
+   "0 of 2",
+   "7 to settle",
+   "2 of 9"
+  ],
+  "wasDue": 4,
+  "ourPick": 1,
+  "litKeys": 1,
+  "height": 1026,
+  "firstActionBottom": 513,
+  "fold": 1180,
+  "pageHeight": 1168
+ },
+ "current-1440-light": {
+  "sel": "section.partpage",
+  "theme": "light",
+  "bodyBg": "230,233,237",
+  "bodyLum": 0.812,
+  "docScrollW": 1440,
+  "innerW": 1440,
+  "sideways": false,
+  "taps": 16,
+  "tapMinH": 44,
+  "tapMinW": 170,
+  "tapUnder44": [],
+  "cutNames": [
+   "Host cooks the spread, or potluck",
+   "Who is running the grill",
+   "Cover + seating for every age",
+   "Music — DJ or playlist",
+   "Drinks — family + grown folks",
+   "Is this cookout also a watch party",
+   "What are you cooking on"
+  ],
+  "scrollStrips": [],
+  "rootRight": 1416,
+  "rootLeft": 364,
+  "pastRightEdge": 0,
+  "contrastN": 35,
+  "contrastUnparsed": 0,
+  "contrastMin": 5.89,
+  "contrastWorst": [
+   {
+    "ratio": 5.89,
+    "txt": "7 to settle",
+    "px": 12
+   },
+   {
+    "ratio": 5.89,
+    "txt": "2 of 9",
+    "px": 12
+   },
+   {
+    "ratio": 6.28,
+    "txt": "Calls to make",
+    "px": 13
+   }
+  ],
+  "minFontPx": 12,
+  "saidTwice": [
+   "-|the lit one is our pick. tap an answer to settle x2"
+  ],
+  "counts": [
+   "7 open",
+   "6 more",
+   "0 of 2",
+   "7 to settle",
+   "2 of 9"
+  ],
+  "wasDue": 4,
+  "ourPick": 2,
+  "litKeys": 3,
+  "height": 863,
+  "firstActionBottom": 670,
+  "fold": 900,
+  "pageHeight": 961
+ },
+ "a-1440-light": {
+  "sel": "[data-mk-host]",
+  "theme": "light",
+  "bodyBg": "230,233,237",
+  "bodyLum": 0.812,
+  "docScrollW": 1440,
+  "innerW": 1440,
+  "sideways": false,
+  "taps": 13,
+  "tapMinH": 52,
+  "tapMinW": 421,
+  "tapUnder44": [],
+  "cutNames": [],
+  "scrollStrips": [],
+  "rootRight": 1416,
+  "rootLeft": 364,
+  "pastRightEdge": 0,
+  "contrastN": 29,
+  "contrastUnparsed": 0,
+  "contrastMin": 5.89,
+  "contrastWorst": [
+   {
+    "ratio": 5.89,
+    "txt": "7 to settle",
+    "px": 12
+   },
+   {
+    "ratio": 5.89,
+    "txt": "2 of 9",
+    "px": 12
+   },
+   {
+    "ratio": 6.28,
+    "txt": "Open",
+    "px": 13
+   }
+  ],
+  "minFontPx": 12,
+  "saidTwice": [],
+  "counts": [
+   "0 of 2",
+   "7 to settle",
+   "2 of 9"
+  ],
+  "wasDue": 6,
+  "ourPick": 1,
+  "litKeys": 1,
+  "height": 651,
+  "firstActionBottom": 310,
+  "fold": 900,
+  "pageHeight": 840
+ },
+ "b-1440-light": {
+  "sel": "[data-mk-host]",
+  "theme": "light",
+  "bodyBg": "230,233,237",
+  "bodyLum": 0.812,
+  "docScrollW": 1440,
+  "innerW": 1440,
+  "sideways": false,
+  "taps": 11,
+  "tapMinH": 46,
+  "tapMinW": 304,
+  "tapUnder44": [],
+  "cutNames": [],
+  "scrollStrips": [],
+  "rootRight": 1416,
+  "rootLeft": 364,
+  "pastRightEdge": 0,
+  "contrastN": 23,
+  "contrastUnparsed": 0,
+  "contrastMin": 5.89,
+  "contrastWorst": [
+   {
+    "ratio": 5.89,
+    "txt": "7 to settle",
+    "px": 12
+   },
+   {
+    "ratio": 5.89,
+    "txt": "2 of 9",
+    "px": 12
+   },
+   {
+    "ratio": 6.28,
+    "txt": "18 days late",
+    "px": 14
+   }
+  ],
+  "minFontPx": 12,
+  "saidTwice": [],
+  "counts": [
+   "0 of 2",
+   "7 to settle",
+   "2 of 9"
+  ],
+  "wasDue": 4,
+  "ourPick": 1,
+  "litKeys": 1,
+  "height": 550,
+  "firstActionBottom": 491,
+  "fold": 900,
+  "pageHeight": 840
+ }
+}
