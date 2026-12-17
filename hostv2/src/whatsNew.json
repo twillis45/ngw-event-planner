@@ -2,6 +2,15 @@
   {
     "date": "2026-12-17",
     "through": "next",
+    "headline": "Helpers read Confirmed everywhere",
+    "bullets": [
+      "A helper you marked as done reads Confirmed on the sheet, the same word the page uses.",
+      "The invite key says Send your invite."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
     "headline": "Guests open in place on Seats and Food",
     "bullets": [
       "On Seats and on Food, a guest opens in a panel over the page, so you stay where you were.",

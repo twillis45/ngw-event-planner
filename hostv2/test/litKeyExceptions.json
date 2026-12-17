@@ -2,11 +2,6 @@
  "_readme": "Container-verb labels (Open X, Continue, Next, Go, View, Start) that exist in the source but are not the words of a lit key. exceptions: a literal that may stay, with the reason (name the owner of the decision). notKeys: a file whose container literals are read only by non-lit elements (mini buttons, links, headings, aria-labels), with the evidence. Anything else is zero: test/theLitKeyNeverNamesTheContainer.test.mjs.",
  "exceptions": [
   {
-   "file": "src/lib/guestPath.js",
-   "literal": "Open your invite",
-   "reason": "Guests page lit key (PartsKit path.action). The guests/invite files belong to another builder, and 6 unit and e2e specs pin this label. Owner decision: rename to the work (\"Send your invite\")."
-  },
-  {
    "file": "src/lib/phaseProgress.js",
    "literal": "Open the day plan",
    "reason": "Live-day nextCue (event day): the Day page and its hero belong to the Day builder."

@@ -35,7 +35,7 @@ export const GUESTS_PART = {
   order: ['answers', 'names', 'invite', 'count', 'replies'],
   action: (s, current, planLabel) => (current === 'answers' ? (s.qs[0] === 'count' ? { step: 'answers', kind: 'plan', label: planLabel } : null)
     : current === 'names' ? { step: 'names', kind: 'add', label: 'Add names' }
-      : current === 'invite' ? { step: 'invite', kind: 'invite', label: 'Open your invite' }
+      : current === 'invite' ? { step: 'invite', kind: 'invite', label: 'Send your invite' }
         : current === 'count' ? { step: 'count', kind: 'lock', label: 'Lock the count' }
           : current === 'replies' && s.toNudge ? { step: 'replies', kind: 'nudge', label: nudgeLabel(s.toNudge) }
             // No one to nudge because no phone or email is on file (owner, 11/26/2026: "Yes add button").
