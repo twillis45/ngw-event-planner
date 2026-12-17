@@ -1,0 +1,360 @@
+{
+ "c-390-dark": {
+  "sel": "[data-mk-host]",
+  "theme": "dark",
+  "bodyBg": "30,32,36",
+  "bodyLum": 0.014,
+  "docScrollW": 390,
+  "innerW": 390,
+  "sideways": false,
+  "taps": 14,
+  "tapMinH": 52,
+  "tapMinW": 322,
+  "tapUnder44": [],
+  "cutNames": [],
+  "scrollStrips": [],
+  "rootRight": 374,
+  "rootLeft": 16,
+  "pastRightEdge": 0,
+  "contrastN": 29,
+  "contrastUnparsed": 0,
+  "contrastMin": 6.19,
+  "contrastWorst": [
+   {
+    "ratio": 6.19,
+    "txt": "Open calls",
+    "px": 13
+   },
+   {
+    "ratio": 6.19,
+    "txt": "Was due 11 days ago \u00b7 costly",
+    "px": 13
+   },
+   {
+    "ratio": 6.19,
+    "txt": "Was due 11 days ago \u00b7 costly",
+    "px": 13
+   }
+  ],
+  "minFontPx": 12,
+  "saidTwice": [],
+  "counts": [
+   "0 of 2",
+   "7 to settle",
+   "2 of 9"
+  ],
+  "wasDue": 6,
+  "ourPick": 1,
+  "litKeysOld": 0,
+  "litKeys": 1,
+  "wasDueOutsideRows": 0,
+  "height": 1326,
+  "firstActionBottom": 500,
+  "fold": 844,
+  "pageHeight": 1464,
+  "tapAnswer": {
+   "label": "Go with this one",
+   "checked": [
+    "true",
+    "false",
+    "false"
+   ],
+   "lit": 1,
+   "rows": 7,
+   "sameCard": true,
+   "idBefore": "grill_master",
+   "idAfter": "grill_master"
+  },
+  "tapRow": {
+   "idAfter": "shade_seating",
+   "current": "shade_seating",
+   "sameOrder": true,
+   "goLabel": "Go with our pick",
+   "tapMinH": 52
+  }
+ },
+ "c-820-dark": {
+  "sel": "[data-mk-host]",
+  "theme": "dark",
+  "bodyBg": "30,32,36",
+  "bodyLum": 0.014,
+  "docScrollW": 820,
+  "innerW": 820,
+  "sideways": false,
+  "taps": 14,
+  "tapMinH": 52,
+  "tapMinW": 676,
+  "tapUnder44": [],
+  "cutNames": [],
+  "scrollStrips": [],
+  "rootRight": 766,
+  "rootLeft": 54,
+  "pastRightEdge": 0,
+  "contrastN": 29,
+  "contrastUnparsed": 0,
+  "contrastMin": 6.19,
+  "contrastWorst": [
+   {
+    "ratio": 6.19,
+    "txt": "Open calls",
+    "px": 13
+   },
+   {
+    "ratio": 6.19,
+    "txt": "Was due 11 days ago \u00b7 costly",
+    "px": 13
+   },
+   {
+    "ratio": 6.19,
+    "txt": "Was due 11 days ago \u00b7 costly",
+    "px": 13
+   }
+  ],
+  "minFontPx": 12,
+  "saidTwice": [],
+  "counts": [
+   "0 of 2",
+   "7 to settle",
+   "2 of 9"
+  ],
+  "wasDue": 6,
+  "ourPick": 1,
+  "litKeysOld": 0,
+  "litKeys": 1,
+  "wasDueOutsideRows": 0,
+  "height": 1239,
+  "firstActionBottom": 487,
+  "fold": 1180,
+  "pageHeight": 1381
+ },
+ "c-1440-dark": {
+  "sel": "[data-mk-host]",
+  "theme": "dark",
+  "bodyBg": "30,32,36",
+  "bodyLum": 0.014,
+  "docScrollW": 1440,
+  "innerW": 1440,
+  "sideways": false,
+  "taps": 14,
+  "tapMinH": 52,
+  "tapMinW": 324,
+  "tapUnder44": [],
+  "cutNames": [],
+  "scrollStrips": [],
+  "rootRight": 1416,
+  "rootLeft": 364,
+  "pastRightEdge": 0,
+  "contrastN": 29,
+  "contrastUnparsed": 0,
+  "contrastMin": 6.19,
+  "contrastWorst": [
+   {
+    "ratio": 6.19,
+    "txt": "18 days late",
+    "px": 14
+   },
+   {
+    "ratio": 6.19,
+    "txt": "Open calls",
+    "px": 13
+   },
+   {
+    "ratio": 6.19,
+    "txt": "Was due 11 days ago \u00b7 costly",
+    "px": 13
+   }
+  ],
+  "minFontPx": 12,
+  "saidTwice": [],
+  "counts": [
+   "0 of 2",
+   "7 to settle",
+   "2 of 9"
+  ],
+  "wasDue": 6,
+  "ourPick": 1,
+  "litKeysOld": 0,
+  "litKeys": 1,
+  "wasDueOutsideRows": 0,
+  "height": 703,
+  "firstActionBottom": 465,
+  "fold": 900,
+  "pageHeight": 840
+ },
+ "c-390-light": {
+  "sel": "[data-mk-host]",
+  "theme": "light",
+  "bodyBg": "230,233,237",
+  "bodyLum": 0.812,
+  "docScrollW": 390,
+  "innerW": 390,
+  "sideways": false,
+  "taps": 14,
+  "tapMinH": 52,
+  "tapMinW": 322,
+  "tapUnder44": [],
+  "cutNames": [],
+  "scrollStrips": [],
+  "rootRight": 374,
+  "rootLeft": 16,
+  "pastRightEdge": 0,
+  "contrastN": 29,
+  "contrastUnparsed": 0,
+  "contrastMin": 5.89,
+  "contrastWorst": [
+   {
+    "ratio": 5.89,
+    "txt": "7 to settle",
+    "px": 12
+   },
+   {
+    "ratio": 5.89,
+    "txt": "2 of 9",
+    "px": 12
+   },
+   {
+    "ratio": 6.28,
+    "txt": "Open calls",
+    "px": 13
+   }
+  ],
+  "minFontPx": 12,
+  "saidTwice": [],
+  "counts": [
+   "0 of 2",
+   "7 to settle",
+   "2 of 9"
+  ],
+  "wasDue": 6,
+  "ourPick": 1,
+  "litKeysOld": 0,
+  "litKeys": 1,
+  "wasDueOutsideRows": 0,
+  "height": 1326,
+  "firstActionBottom": 500,
+  "fold": 844,
+  "pageHeight": 1464
+ },
+ "c-820-light": {
+  "sel": "[data-mk-host]",
+  "theme": "light",
+  "bodyBg": "230,233,237",
+  "bodyLum": 0.812,
+  "docScrollW": 820,
+  "innerW": 820,
+  "sideways": false,
+  "taps": 14,
+  "tapMinH": 52,
+  "tapMinW": 676,
+  "tapUnder44": [],
+  "cutNames": [],
+  "scrollStrips": [],
+  "rootRight": 766,
+  "rootLeft": 54,
+  "pastRightEdge": 0,
+  "contrastN": 29,
+  "contrastUnparsed": 0,
+  "contrastMin": 5.89,
+  "contrastWorst": [
+   {
+    "ratio": 5.89,
+    "txt": "7 to settle",
+    "px": 12
+   },
+   {
+    "ratio": 5.89,
+    "txt": "2 of 9",
+    "px": 12
+   },
+   {
+    "ratio": 6.28,
+    "txt": "Open calls",
+    "px": 13
+   }
+  ],
+  "minFontPx": 12,
+  "saidTwice": [],
+  "counts": [
+   "0 of 2",
+   "7 to settle",
+   "2 of 9"
+  ],
+  "wasDue": 6,
+  "ourPick": 1,
+  "litKeysOld": 0,
+  "litKeys": 1,
+  "wasDueOutsideRows": 0,
+  "height": 1239,
+  "firstActionBottom": 487,
+  "fold": 1180,
+  "pageHeight": 1381
+ },
+ "c-1440-light": {
+  "sel": "[data-mk-host]",
+  "theme": "light",
+  "bodyBg": "230,233,237",
+  "bodyLum": 0.812,
+  "docScrollW": 1440,
+  "innerW": 1440,
+  "sideways": false,
+  "taps": 14,
+  "tapMinH": 52,
+  "tapMinW": 324,
+  "tapUnder44": [],
+  "cutNames": [],
+  "scrollStrips": [],
+  "rootRight": 1416,
+  "rootLeft": 364,
+  "pastRightEdge": 0,
+  "contrastN": 29,
+  "contrastUnparsed": 0,
+  "contrastMin": 5.89,
+  "contrastWorst": [
+   {
+    "ratio": 5.89,
+    "txt": "7 to settle",
+    "px": 12
+   },
+   {
+    "ratio": 5.89,
+    "txt": "2 of 9",
+    "px": 12
+   },
+   {
+    "ratio": 6.28,
+    "txt": "18 days late",
+    "px": 14
+   }
+  ],
+  "minFontPx": 12,
+  "saidTwice": [],
+  "counts": [
+   "0 of 2",
+   "7 to settle",
+   "2 of 9"
+  ],
+  "wasDue": 6,
+  "ourPick": 1,
+  "litKeysOld": 0,
+  "litKeys": 1,
+  "wasDueOutsideRows": 0,
+  "height": 703,
+  "firstActionBottom": 465,
+  "fold": 900,
+  "pageHeight": 840
+ },
+ "recount_lit_keys_visible_lit_key_or_Go_key": {
+  "a-390-dark": 1,
+  "b-390-dark": 2,
+  "a-820-dark": 1,
+  "b-820-dark": 2,
+  "a-1440-dark": 1,
+  "b-1440-dark": 2,
+  "a-390-light": 1,
+  "b-390-light": 2,
+  "a-820-light": 1,
+  "b-820-light": 2,
+  "a-1440-light": 1,
+  "b-1440-light": 2
+ }
+}
