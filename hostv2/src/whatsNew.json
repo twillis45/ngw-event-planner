@@ -2,6 +2,16 @@
   {
     "date": "2026-12-16",
     "through": "next",
+    "headline": "A trip's food page says the real work",
+    "bullets": [
+      "On a rental, hotel or cabin trip, the Food page's key says \u201cAnswer the 3 stay questions,\u201d not \u201cMake the 3 menu calls.\u201d",
+      "\u201cNothing is priced yet\u201d is gone. The page says \u201cIncluded\u201d for an all-inclusive or a cruise, and nothing until you plan a meal.",
+      "The big dash at the top of the Food page is gone. A dash shows only in the row beside its label."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
     "headline": "Your email address is never your name",
     "bullets": [
       "If your name field holds an email address, guests and vendors no longer see it as “Hosted by,” in a vendor text, or on a vendor page button. They see the next name you gave, or none."
