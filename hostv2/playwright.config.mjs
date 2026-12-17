@@ -26,6 +26,14 @@ const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewports, 1440x900 and 390x844, dark (every hero headline fits its plate: at most 3 lines, no word split across lines, no orphan last line, inside the plate; owner 12/16/2026).
+  '**/everyHeroHeadlineFitsItsPlate.spec.mjs',
+  // Its own viewports, 390x844 and 1440x900 (the one lit key names the next work on every Your plan page; owner 12/16/2026).
+  '**/theLitKeyNamesTheWork.spec.mjs',
+  // Its own viewports, 1440x900, 1180x820 and 390x844 (the plate's head never orphans its Next line or wraps its title when the lit key is long; owner 12/16/2026).
+  '**/aPlateHeaderNeverOrphansItsNextLine.spec.mjs',
+  // Its own viewports, 390x844 and 1440x900 (the lit key's before/after crops; skipped unless KN_SHOTS is set).
+  '**/theLitKeyCrops.spec.mjs',
   // Its own viewports, 1440x900, 820x1180 and 390x844, dark and light (the small slice rule: a line that is 0.2% of the plan is still drawn, listed and named; owner 12/15/2026).
   '**/smallSlices.spec.mjs',
   // Its own viewports, 1440x900 and 390x844 (the small slice rule's side-by-side; skipped unless SS_TAG is set).
@@ -36,6 +44,8 @@ const SELF_PINNED = [
   '**/theSplashFitsWideScreens.spec.mjs',
   // Its own viewports, 390x844 and 820x1180 to 2560x1440, depth dark and light (the splash's period still drops: sampled every frame, motion on and off; owner 12/15/2026).
   '**/theSplashPeriodDrops.spec.mjs',
+  // Its own viewports, 390x844 and 1024x900 to 3840x1440, depth dark and light (the splash is a square full-bleed surface on a desktop: radius 0, the viewport's four edges, no seam; owner 12/16/2026).
+  '**/theSplashIsFullBleedOnDesktop.spec.mjs',
   // Pinned to 390x844 (a brunch typed in one sentence is a Brunch, and its food list is a brunch one; ?neu=1, owner 12/12/2026).
   '**/aBrunchIsItsOwnPlan.spec.mjs',
   // Its own viewports, 820x1180, 834x1194 and 1024x1366 (the iPad held upright in the depth look: Next step, Your plan, Food, The Day, the Calendar, Money and the flows, canvas NV1-IP, YP1-IP, FD-IP, TD5-IP, QE-IP, ?neu=1, owner 12/12/2026).
@@ -48,6 +58,8 @@ const SELF_PINNED = [
   '**/thePhoneFixes.spec.mjs',
   // Its own phone viewports (the measured phone survey of every screen; skipped unless PHONE_SWEEP_REPORT=1 or PHONE_SWEEP_STRICT=1).
   '**/thePhoneSweep.spec.mjs',
+  // Its own viewports, 1440x900 and 390x844, dark and light (every selected control is pressed in with the 3px bar; the crawl over the app's own screens; ?neu=1, owner 12/16/2026).
+  '**/everySelectedIsOneRecipe.spec.mjs',
   // Its own viewports, 820x1180, 1180x820, 1440x900 and 1920x1080 (the shell, Next step, Your plan and the calm entry at iPad and desktop widths, ?neu=1, owner 12/12/2026).
   '**/theShellAtIpadAndDesktopWidths.spec.mjs',
   // Its own viewports, 1440x900, 1180x820 and the phone for contrast (Your plan as master and detail: the keys and the open section's plate, ?neu=1, canvas YP1-D / YP1-IL, owner 12/12/2026).
@@ -74,6 +86,9 @@ const SELF_PINNED = [
   '**/theEventDayFitsItsMarks.spec.mjs',   // its own four viewports, light and dark (the event day's outline and its marks, owner 12/15/2026 12:55)
   // Its own viewports, 1440x900 and 390x844, light and dark (every status dot is a dome drawn from one recipe: tile dots, the lit key's bead, legend swatches, plate marks, the Calendar's key; ?neu=1, owner 12/15/2026).
   '**/everyStatusDotIsADome.spec.mjs',
+  // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (motion round 1: one page-transition recipe, press on tiles, reduced motion; owner 12/15/2026 19:12).
+  '**/pageTransitionsAreOneRecipe.spec.mjs',
+  '**/motionR1Audit.spec.mjs',
   // Its own viewports, 1440x900 and 1180x820 (two-pane Hiring, Risks, Seats, Space and Venue in the depth look, canvas BX-*, ?neu=1, owner 12/12/2026).
   '**/twoPaneFlowsB.spec.mjs',
   // Its own viewports, 1440x900 and 1180x820 (Calendar and Hiring keep the stage's padding, Next step's plate is one plate at both; ?neu=1, owner 12/12/2026).

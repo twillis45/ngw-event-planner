@@ -13,6 +13,7 @@
 // say, not the plan's).
 import { rsvpState } from '@app/lib/rsvp';
 import { moneyText } from '@app/lib/moneyFigures';
+import { EAT_OUT } from '@app/lib/stayTypes';
 
 /** The names and dishes friends are bringing, at most `max`, and how many more. */
 export function bringersLine(rows, max = 3) {
@@ -25,7 +26,7 @@ export function bringersLine(rows, max = 3) {
 export function foodDoneCopy({ s, rows, lead }) {
   const st = s || {};
   const allBought = st.lines > 0 && st.bought >= st.lines;
-  const line = st.noKitchen ? 'Every step is done. Meals are eaten out on this trip.'
+  const line = st.noKitchen ? `Every step is done. On this trip ${EAT_OUT}.`
     : allBought ? 'Every step is done, and everything on the list is bought.'
     : 'Every step is done.';
   const next = lead && lead.title ? { title: String(lead.title), reason: lead.reason ? String(lead.reason) : '' } : null;

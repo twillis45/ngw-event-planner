@@ -1,0 +1,189 @@
+{
+ "vp": "t820",
+ "theme": "light",
+ "event": "brunch",
+ "scenarios": {
+  "tabChange": {
+   "label": "tab Next step -> Your plan",
+   "animations": [
+    {
+     "target": "h2.ask",
+     "kind": "animation:askrise",
+     "props": [
+      "transform",
+      "opacity"
+     ],
+     "duration": 240,
+     "delay": 0,
+     "endDelay": 0,
+     "easing": "linear",
+     "iterations": 1,
+     "firstSeenMs": 2,
+     "layout": false,
+     "infinite": false
+    },
+    {
+     "target": "p.verdict",
+     "kind": "animation:guidebreath",
+     "props": [
+      "opacity"
+     ],
+     "duration": 240,
+     "delay": 120,
+     "endDelay": 0,
+     "easing": "linear",
+     "iterations": 1,
+     "firstSeenMs": 2,
+     "layout": false,
+     "infinite": false
+    },
+    {
+     "target": "article#card-bundle:decisions.card.hero-card",
+     "kind": "animation:askin",
+     "props": [
+      "transform",
+      "opacity"
+     ],
+     "duration": 240,
+     "delay": 60,
+     "endDelay": 0,
+     "easing": "linear",
+     "iterations": 1,
+     "firstSeenMs": 2,
+     "layout": false,
+     "infinite": false
+    }
+   ],
+   "frames": 59,
+   "frameMaxMs": 34,
+   "framesOver50": 0,
+   "framesOver20": 1,
+   "longAnimationFrames": [],
+   "cls": 0,
+   "firstMutationMs": 48,
+   "pointerDownMs": 19,
+   "clickMs": 20,
+   "where": {
+    "focus": "button.shell-tab",
+    "inBody": false,
+    "winY": 0,
+    "scrolled": [],
+    "sheets": 0
+   }
+  },
+  "partOpen": {
+   "label": "section door -> part page",
+   "animations": [
+    {
+     "target": "div.gk.gk-v2",
+     "kind": "animation:sheetrise",
+     "props": [
+      "transform",
+      "opacity"
+     ],
+     "duration": 260,
+     "delay": 0,
+     "endDelay": 0,
+     "easing": "linear",
+     "iterations": 1,
+     "firstSeenMs": 67,
+     "layout": false,
+     "infinite": false
+    },
+    {
+     "target": "button.primary::before",
+     "kind": "animation:neu-led-breath",
+     "props": [
+      "boxShadow",
+      "opacity"
+     ],
+     "duration": 2400,
+     "delay": 0,
+     "endDelay": 0,
+     "easing": "linear",
+     "iterations": null,
+     "firstSeenMs": 67,
+     "layout": false,
+     "infinite": true
+    },
+    {
+     "target": "button.primary::after",
+     "kind": "animation:neu-lit-glow",
+     "props": [
+      "transform",
+      "opacity"
+     ],
+     "duration": 2400,
+     "delay": 0,
+     "endDelay": 0,
+     "easing": "linear",
+     "iterations": null,
+     "firstSeenMs": 67,
+     "layout": false,
+     "infinite": true
+    }
+   ],
+   "frames": 57,
+   "frameMaxMs": 18,
+   "framesOver50": 0,
+   "framesOver20": 0,
+   "longAnimationFrames": [
+    59
+   ],
+   "cls": 0,
+   "firstMutationMs": 64,
+   "pointerDownMs": 7,
+   "clickMs": 7,
+   "where": {
+    "focus": "div.gk",
+    "inBody": false,
+    "winY": 0,
+    "scrolled": [],
+    "sheets": 0
+   }
+  },
+  "partBack": {
+   "label": "Escape (back)",
+   "animations": [],
+   "frames": 57,
+   "frameMaxMs": 18,
+   "framesOver50": 0,
+   "framesOver20": 0,
+   "longAnimationFrames": [],
+   "cls": 0,
+   "firstMutationMs": 12,
+   "pointerDownMs": null,
+   "clickMs": null,
+   "where": {
+    "focus": "button[tasks].yp-row",
+    "inBody": false,
+    "winY": 0,
+    "scrolled": [],
+    "sheets": 0
+   }
+  }
+ },
+ "press": {
+  "before": {
+   "transform": "none",
+   "boxShadow": "rgb(195, 201, 211) 7px 7px 14px 0px, rgb(255, 255, 255) -7px -7px 14px 0px, rgb(120, 126, 135) -1px 0px 0px 0px inset, rgb(120, 126, 135) -0.866px -0.5px 0px 0p",
+   "opacity": "1",
+   "transition": "all 0s ease"
+  },
+  "during": {
+   "transform": "none",
+   "boxShadow": "rgb(195, 201, 211) 4px 4px 9px 0px inset, rgb(255, 255, 255) -4px -4px 9px 0px inset, rgb(120, 126, 135) 1px 0px 0px 0px inset, rgb(120, 126, 135) 0.866px 0.5px",
+   "opacity": "1",
+   "transition": "all 0s ease"
+  },
+  "activeAfterMs": 8,
+  "frames": 1,
+  "active": true,
+  "swap": true,
+  "scaled": false
+ },
+ "vtApi": {
+  "startViewTransition": "function",
+  "vtRules": 4
+ }
+}

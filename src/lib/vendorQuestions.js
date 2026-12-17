@@ -30,162 +30,20 @@
 // treats as identical.
 import { isOrderVendor, orderWay } from './orderVendor';
 import { isVendorConfirmed } from './workstreams';
+import { questionSetFor } from './vendorAccountability/playbooks';
 // COVERS, NOT ROWS. These five lines each counted `rsvp === 'Yes'` rows and
 // called it confirmedGuests; a row is not a person and vendor-readiness copy
 // sizes real services off it. One reader now, see lib/confirmedCovers.js.
 import { confirmedCoversOrZero } from './confirmedCovers';
 
 // ── Category normalization ───────────────────────────────────────────────────
-// vendor.category strings vary in seed data ("Catering", "Photography", "DJ",
-// "Florals", "Venue", "Rentals", "Videography"). Map to the brief's canonical
-// 6 question template keys.
-const CATEGORY_MAP = {
-  catering: 'caterer',
-  caterer: 'caterer',
-  food: 'caterer',
-  'food & beverage': 'caterer',
-  'bar / beverage': 'bar',
-  bar: 'bar',
-  bartender: 'bar',
-  bartending: 'bar',
-  beverage: 'bar',
-  alcohol: 'bar',
-  liquor: 'bar',
-  spirits: 'bar',
-  mixology: 'bar',
-  'mobile bar': 'bar',
-  photography: 'photographer',
-  photographer: 'photographer',
-  videography: 'photographer', // photo+video share most questions; brief groups them
-  videographer: 'photographer',
-  'photo + video': 'photographer',
-  florist: 'florist',
-  florals: 'florist',
-  flowers: 'florist',
-  decor: 'florist',
-  'florist / decor': 'florist',
-  dj: 'entertainment',
-  band: 'entertainment',
-  entertainment: 'entertainment',
-  music: 'entertainment',
-  'dj / band': 'entertainment',
-  venue: 'venue',
-  rentals: 'rentals',
-  rental: 'rentals',
-  furniture: 'rentals',
-  linens: 'rentals',
-  tent: 'rentals',
-  tents: 'rentals',
-  structures: 'rentals',
-  officiant: 'officiant',
-  celebrant: 'officiant',
-  minister: 'officiant',
-  pastor: 'officiant',
-  transportation: 'transportation',
-  transport: 'transportation',
-  shuttle: 'transportation',
-  limo: 'transportation',
-  limousine: 'transportation',
-  'hair & makeup': 'hairMakeup',
-  'hair / makeup': 'hairMakeup',
-  hair: 'hairMakeup',
-  makeup: 'hairMakeup',
-  beauty: 'hairMakeup',
-  hmu: 'hairMakeup',
-  'av / tech': 'av',
-  'audio visual': 'av',
-  audiovisual: 'av',
-  production: 'av',
-  lighting: 'av',
-  security: 'security',
-  guard: 'security',
-  guards: 'security',
-  staffing: 'staffing',
-  staff: 'staffing',
-  servers: 'staffing',
-  server: 'staffing',
-  waitstaff: 'staffing',
-  valet: 'staffing',
-  attendants: 'staffing',
-  cake: 'cake',
-  bakery: 'cake',
-  desserts: 'cake',
-  'cake / desserts': 'cake',
-  pastry: 'cake',
-  'photo booth': 'photoBooth',
-  photobooth: 'photoBooth',
-  booth: 'photoBooth',
-  coordinator: 'coordinator',
-  'day-of coordinator': 'coordinator',
-  'day of coordinator': 'coordinator',
-  planner: 'coordinator',
-  childcare: 'childcare',
-  'child care': 'childcare',
-  nanny: 'childcare',
-  babysitting: 'childcare',
-  // ── Edge-case / specialty vendors ──
-  'calligraphy / stationery': 'stationery',
-  calligraphy: 'stationery',
-  stationery: 'stationery',
-  'place cards': 'stationery',
-  signage: 'stationery',
-  'dance floor / staging': 'staging',
-  'dance floor': 'staging',
-  dancefloor: 'staging',
-  staging: 'staging',
-  stage: 'staging',
-  riser: 'staging',
-  'restroom trailers': 'restroom',
-  'restroom trailer': 'restroom',
-  restroom: 'restroom',
-  restrooms: 'restroom',
-  'send-off / sparklers': 'sendoff',
-  sparkler: 'sendoff',
-  sparklers: 'sendoff',
-  'send-off': 'sendoff',
-  sendoff: 'sendoff',
-  pyro: 'sendoff',
-  fireworks: 'sendoff',
-  'live painter': 'livepainter',
-  'live painting': 'livepainter',
-  painter: 'livepainter',
-  'generator / power': 'power',
-  generator: 'power',
-  generators: 'power',
-  genset: 'power',
-  draping: 'draping',
-  drape: 'draping',
-  'pipe and drape': 'draping',
-  'pipe & drape': 'draping',
-  'coffee / specialty cart': 'cart',
-  'coffee cart': 'cart',
-  coffee: 'cart',
-  espresso: 'cart',
-  'specialty cart': 'cart',
-  'food truck': 'foodtruck',
-  foodtruck: 'foodtruck',
-  'food trucks': 'foodtruck',
-  'lodging / concierge': 'concierge',
-  concierge: 'concierge',
-  lodging: 'concierge',
-  'room block': 'concierge',
-  'animals / petting zoo': 'animals',
-  animals: 'animals',
-  'petting zoo': 'animals',
-  'content creator': 'content',
-  content: 'content',
-  'social media': 'content',
-};
-
+// vendor.category strings vary in seed data ("Catering", "Photography", "DJ", "Florals", "Venue", "Rentals",
+// "Videography", a role's own words). Which question set a category gets is decided by the ONE category matcher
+// (vendorAccountability/playbooks: questionSetFor), the same match that decides its promise playbook. This file
+// keeps no alias table of its own: a second matcher is how "car service staging" got the staging questions.
 function categoryKey(vendor) {
   if (!vendor || !vendor.category) return null;
-  const lc = vendor.category.toLowerCase().trim();
-  if (CATEGORY_MAP[lc]) return CATEGORY_MAP[lc];
-  // Substring fallback
-  for (const k of Object.keys(CATEGORY_MAP)) {
-    if (lc.includes(k)) return CATEGORY_MAP[k];
-  }
-  return null;
+  return questionSetFor(String(vendor.category));
 }
 
 // ── Common question builders ────────────────────────────────────────────────

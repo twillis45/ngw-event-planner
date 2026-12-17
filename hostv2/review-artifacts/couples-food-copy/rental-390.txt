@@ -1,0 +1,18 @@
+{
+ "plateKeys": [],
+ "keys": [
+  "Answer the 3 stay questions"
+ ],
+ "heroes": []
+}
+---
+Your plan
+Meals & groceries
+⋯
+
+Where you eat, and who pays
+
+Food across the trip
+Start to finish
+0 of 3 done
+Answer the 3 stay questions

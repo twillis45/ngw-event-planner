@@ -31,6 +31,7 @@
 //   answer (foodChoices.dest_lodging), read through kitchenFromLodgingPick.
 import { spanNights } from './dates';
 import { kitchenFromLodgingPick } from './destLodgingOptions';
+import { kitchenFromStayType } from './stayTypes';
 import { normalizeCostSharingMode } from './costSharing';
 
 export const MEALS = ['breakfast', 'lunch', 'dinner'];
@@ -197,6 +198,9 @@ export function celebrationFieldsToPersist(text, heard = {}) {
 
 /** Kitchen, as the host told it through "How are guests staying?". */
 export function kitchenTold(event) {
+  // The stay the host recorded (src/lib/stayTypes.js) first; an old event with none reads "How are guests staying?" as before.
+  const stay = kitchenFromStayType(event);
+  if (stay !== null) return stay;
   const picks = event && event.foodChoices && typeof event.foodChoices === 'object' ? event.foodChoices : {};
   return kitchenFromLodgingPick(picks.dest_lodging);
 }

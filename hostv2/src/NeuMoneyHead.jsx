@@ -11,7 +11,7 @@ import './neu-money-head.css';
 
 const TONE = { spent: 88, booked: 56, estimated: 22 };   // % of the muted ink, deep to light, like the well's bands
 
-export default function NeuMoneyHead({ mf, lean, say, estimated }) {
+export default function NeuMoneyHead({ mf, lean, say, estimated, onBudget }) {
   const [open, setOpen] = useState(false);
   const bar = moneyBar(mf, { estimated });
   if (!bar) return null;
@@ -43,7 +43,10 @@ export default function NeuMoneyHead({ mf, lean, say, estimated }) {
       </div>
 
       <div className="neu-mh-cells">
-        <span className="neu-mh-cell"><small><i className="neu-mh-k-line" aria-hidden="true" />Budget</small><b>{moneyText(mf, 'planned')}</b></span>
+        {/* The budget is the one figure here she can change, so with a way to open it the cell is a key (NYE-25 #77, #103). */}
+        {onBudget
+          ? <button type="button" className="neu-mh-cell neu-mh-cell-key" data-mh-budget aria-label="Change the budget" onClick={onBudget}><small><i className="neu-mh-k-line" aria-hidden="true" />Budget</small><b>{moneyText(mf, 'planned')}</b></button>
+          : <span className="neu-mh-cell"><small><i className="neu-mh-k-line" aria-hidden="true" />Budget</small><b>{moneyText(mf, 'planned')}</b></span>}
         <span className="neu-mh-cell"><small>Expected</small><b>{moneyText(mf, 'expected')}</b></span>
         <span className="neu-mh-cell"><small>{over ? 'Over by' : 'Left'}</small><b>{moneyText(mf, 'headroom')}</b></span>
       </div>

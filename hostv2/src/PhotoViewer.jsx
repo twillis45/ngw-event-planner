@@ -10,6 +10,7 @@
 //
 // `actions(photo)` renders the controls under the photo (Share, Delete, …), so
 // the grid itself stays a quiet wall of pictures.
+import { focusKeepScroll } from './focusKeepScroll.js';
 import { useEffect, useRef, useState } from 'react';
 import { Glyph } from './glyphs';
 
@@ -29,7 +30,7 @@ export default function PhotoViewer({ photos, index, onIndex, onClose, label = (
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     if (closeRef.current) closeRef.current.focus();
-    return () => { document.body.style.overflow = overflow; if (before && before.focus) before.focus(); };
+    return () => { document.body.style.overflow = overflow; if (before && before.focus) focusKeepScroll(before); };
   }, []);
   useEffect(() => {
     const key = (e) => {

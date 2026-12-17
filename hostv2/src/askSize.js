@@ -7,11 +7,18 @@
 // `count` role (20px, Apple's Title 3). TEXT IS NEVER CHANGED OR CLAMPED. Short labels are not touched at all.
 // The size travels as a CSS custom property (--ask-fit) on the h2, read by one rule in styles.css and by the shell
 // rules that set the ask's size with !important (neu-dn.css, neu-ip.css); no stylesheet carries a number.
+import { createElement, Fragment } from 'react';
 import TOK from './neuTokens.json';
+import { ASK_MAX_LINES } from './askLimits.js';   // the cap's one home: a leaf module, so the e2e specs can import it too (this file pulls in a .json)
+export { ASK_MAX_LINES };
 
 export const ASK_FLOOR = TOK.type.count;
 export const ASK_LINES = 4;      // the budget: at most 4 lines ...
 export const ASK_SHARE = 0.30;   // ... or at most 30 percent of the screen's height
+// THE HERO'S OWN CAP, THREE LINES (owner 12/16/2026, "does this copy fit nicely"): a headline is cut to HERO_HEAD_MAX (60) characters, which is three
+// lines in the desktop plate (46px, 576 wide) but four at 390 (36px, 358 wide: 18 characters a line, so "Are you feeding everybody, or are guests bringing
+// a dish?" wrapped to four lines). The 4-lines-or-30-percent budget above never binds on a phone (30 percent of 844 is six lines), so the size is
+// fitted to this cap as well: the largest size at which the headline is at most three lines, down to the same floor. One rule, every screen.
 const CHAR_EM = 0.55;            // bold 800 sans, one character's width in em, wrap loss included (measured: .45 to .68, mean .52)
 const LINE = 1.1;                // the ask's line-height, unitless
 
@@ -59,8 +66,8 @@ export const fitAsk = (el) => {
   const lineMin = ASK_FLOOR * LINE * 3;
   const hMax = Math.max(lineMin, avail);
   const lh = parseFloat(getComputedStyle(el).lineHeight) / ceil || LINE;
-  // the budget (4 lines or 30 percent), but never more than the room above the bar
-  const budget = (px) => Math.min(Math.max(ASK_LINES * px * lh, ASK_SHARE * vh), hMax);
+  // the budget (4 lines or 30 percent), but never more than the room above the bar, and never more than three lines (ASK_MAX_LINES)
+  const budget = (px) => Math.min(Math.max(ASK_LINES * px * lh, ASK_SHARE * vh), hMax, ASK_MAX_LINES * px * lh);
   const height = () => el.getBoundingClientRect().height;
   // a label that already fits at the size the screen gave it is left exactly as it was
   if (height() <= budget(ceil) + 1) return;
@@ -92,3 +99,24 @@ export const askFitProps = () => ({
     el.__askFit = () => { mo.disconnect(); ro.disconnect(); removeEventListener('resize', later); cancelAnimationFrame(raf); delete el.__askFit; };
   },
 });
+
+// ─── A HYPHENATED WORD STAYS WHOLE (owner 12/16/2026: "plates- / for-sale", "self- / led", "co- / plan") ───────────────────────────────
+// A browser may break a line after any hyphen, and no CSS property stops it (`hyphens` only adds breaks; `word-break: keep-all` leaves hyphens
+// alone). Not a non-breaking hyphen (U+2011) in the string either: the headline's text is also the tab title, the aria label and the string
+// the tests compare, and U+2011 is missing from some fonts (iOS Safari draws it from a fallback face). So the one place the headline is
+// drawn wraps each hyphenated word in a nowrap span: the text is unchanged (textContent, copy, search, screen readers), and it works the same
+// in Chromium and WebKit. The same span keeps a lone "/" with the word before it (Dinner Party: "or buffet / family-style?"). A word longer than HYPHEN_KEEP_MAX characters is left breakable (it could not fit a phone line whole).
+export const HYPHEN_KEEP_MAX = 18;
+export const keepHyphenatedWhole = (text) => {
+  const s = String(text == null ? '' : text);
+  if (!/\w-\w/.test(s) && !/\S \/ /.test(s)) return s;
+  const parts = s.split(/(\s+)/);
+  const out = [];
+  for (let i = 0; i < parts.length; i++) {
+    let t = parts[i];
+    // A lone "/" between two words ("buffet / family-style") stays with the word before it: no line starts with a slash.
+    if (parts[i + 2] === '/' && t.trim()) { t += parts[i + 1] + '/'; i += 2; }
+    out.push(t.trim() && ((/\w-\w/.test(t) && t.length <= HYPHEN_KEEP_MAX) || t.includes(' /')) ? createElement('span', { key: i, className: 'ask-keep' }, t) : t);
+  }
+  return createElement(Fragment, null, out);
+};

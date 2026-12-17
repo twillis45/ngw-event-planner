@@ -93,7 +93,10 @@ PUBLIC_EVENT_FIELDS = (
     # "2:00 PM (dinner at 3:00 PM)". No PII; the same class as startTime.
     "startTimeMeans", "arrivalLeadMin",
     "venue", "venueAddress", "venueCity", "venueState", "address",
-    "inviteStyle", "hostNames", "rsvpCode",
+    # NOT hostNames: the raw host line can be the host's account address. A guest
+    # is sent the computed `hostName` only (host_name_for, below), which skips an
+    # address (nye25 root H, 12/16/2026).
+    "inviteStyle", "rsvpCode",
     # parkingNotes: the field hosts ACTUALLY write (both editors). The bare
     # "parking" alias below was whitelisted first but has no writer — guests
     # never saw parking notes on remote invites until parkingNotes joined

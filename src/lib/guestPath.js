@@ -10,10 +10,10 @@ import { proposeReplyBy } from './replyBy';
 import { nudgeRecipients, nudgeCount, wasInvited, nudgeWaitLine } from './replyNudge';
 import { rsvpState } from './rsvp';
 import { guestCountFor } from './guestCountFor';
-import { partPath, partQuestions } from './partPath';
+import { partPath, partQuestions, answerLabel } from './partPath';
 import { invitesOut, lateRecipients } from './invitesOut';
 import { nudgeLabel } from './guestTally';
-import { tripKind } from './tripCopy';
+import { tripKind, tripWord } from './tripCopy';
 
 const day = (iso) => { try { return new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch { return ''; } };
 
@@ -44,6 +44,9 @@ export const GUESTS_PART = {
               : current === 'replies' && s.nudgeWait ? { step: 'replies', kind: 'wait', label: s.nudgeWait }
               : null),
 };
+
+/** Guests' open answers, by the step's own count ("Your answers · 3 to answer"). A trip has travelers, not guests (tripCopyLeak, 12/16/2026): the trip's word comes from tripWord. */
+export const guestAskKey = (n, ev = null) => answerLabel(n, tripWord(ev, 'askerWord', 'guest'));
 
 export function guestPath(s, planLabel = '') {
   return partPath(GUESTS_PART, s, planLabel);

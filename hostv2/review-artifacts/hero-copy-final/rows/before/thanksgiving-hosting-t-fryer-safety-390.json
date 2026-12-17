@@ -1,0 +1,40 @@
+{
+ "type": "Thanksgiving Hosting",
+ "task": "t_fryer_safety",
+ "vp": 390,
+ "text": "Are you cooking the whole meal, or is it a potluck?",
+ "fs": 36,
+ "textWrap": "balance",
+ "lineCount": 3,
+ "lines": [
+  "Are you cooking",
+  "the whole meal,",
+  "or is it a potluck?"
+ ],
+ "lineW": [
+  279,
+  271,
+  287
+ ],
+ "split": [],
+ "lastWords": 5,
+ "lastRatio": 1,
+ "hasEllipsis": false,
+ "insidePlate": true,
+ "plate": [
+  20,
+  370
+ ],
+ "head": [
+  20,
+  370
+ ],
+ "clipped": false,
+ "pageScrollW": 390,
+ "vw": 390,
+ "askAlign": "start",
+ "leaves": [
+  ":start",
+  "because:start"
+ ]
+}

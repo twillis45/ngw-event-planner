@@ -1,0 +1,57 @@
+{
+ "_readme": "Container-verb labels (Open X, Continue, Next, Go, View, Start) that exist in the source but are not the words of a lit key. exceptions: a literal that may stay, with the reason (name the owner of the decision). notKeys: a file whose container literals are read only by non-lit elements (mini buttons, links, headings, aria-labels), with the evidence. Anything else is zero: test/theLitKeyNeverNamesTheContainer.test.mjs.",
+ "exceptions": [
+  {
+   "file": "src/lib/guestPath.js",
+   "literal": "Open your invite",
+   "reason": "Guests page lit key (PartsKit path.action). The guests/invite files belong to another builder, and 6 unit and e2e specs pin this label. Owner decision: rename to the work (\"Send your invite\")."
+  },
+  {
+   "file": "src/lib/phaseProgress.js",
+   "literal": "Open the day plan",
+   "reason": "Live-day nextCue (event day): the Day page and its hero belong to the Day builder."
+  },
+  {
+   "file": "hostv2/src/NeuCalmEntry.jsx",
+   "literal": "Open the plan",
+   "reason": "The calm screen: nothing is open, and its one key is the only door to the plan. Owner decision: show the key unlit, or say what is next."
+  },
+  {
+   "file": "src/lib/nextActionRenderer.js",
+   "literal": "View schedule",
+   "reason": "Operator persona copy (a planner running events), not the host's plan. Reached only through CommandCenter's component, which hostv2 does not import (it imports eventPlan only)."
+  },
+  {
+   "file": "src/lib/partPaths.js",
+   "literal": "Open now",
+   "reason": "A step's row label (the calls still open), not a key. The key for that step is its own act (\"Make the call\")."
+  },
+  {
+   "file": "src/lib/playbooks/index.js",
+   "literal": "Open the list",
+   "reason": "A buy reminder's cta input. It reaches the hero, where heroWorkKey replaces any container cta with the part's own act (\"Shop the list\"); the guard asserts that sink below."
+  }
+ ],
+ "notKeys": {
+  "src/lib/budgetRecovery.js": "Cut-row actions: render as .mini buttons (HostShellV2 CutRows renderGo, className mini neu-cut-go). Never a lit key.",
+  "src/lib/dayBefore.js": "`label` is a section row name (\"Open plan steps\"); `cta` is not read by any renderer (no sec.cta in HostShellV2).",
+  "src/lib/dayOfCopy.js": "Closing sentence (\"Go enjoy it.\"), not a key.",
+  "src/lib/eventContextNudges.js": "Nudge actionLabel: rendered as a .mini button (HostShellV2 nudge row).",
+  "src/lib/lodgingIntel.js": "External links (Open Vrbo), a title sentence, a copy line, and an `act` with no reader outside lodgingIntel.",
+  "src/lib/planHeroCopy.js": "Imported only by src/App.js (the frozen legacy app), not by hostv2.",
+  "src/lib/procurement.js": "\"Go one size down\" is a verb phrase naming the work.",
+  "src/lib/stepTarget.js": "Row-button labels (checklistActionFor .mini). The hero no longer reads them: CommandCenter's urgent-step tier takes the step's own words (workWords).",
+  "src/lib/vendorIntelligence.js": "Vendor card links (.vd-link) and copilot copy; not lit keys.",
+  "hostv2/src/CallsPartPage.jsx": "A hero status label (\"Open now\" of N calls), not a key.",
+  "hostv2/src/HostShellV2.jsx": "Toast action button (\"Open the contract\"), not a lit key.",
+  "hostv2/src/LodgingCockpit.jsx": "Panel heading (START HERE).",
+  "hostv2/src/NeuBxB.jsx": "Pane heading (Start to finish).",
+  "hostv2/src/NeuGuestsPair.jsx": "A status readout label (Open), not a key.",
+  "hostv2/src/NeuInviteDesign.jsx": "aria-label of a stepper arrow (Next look).",
+  "hostv2/src/NeuShellRail.jsx": "aria-label of the rail's calendar button.",
+  "hostv2/src/NeuStuck.jsx": "A section heading (Next move); the key beside it is nc.actionLabel, now the cue's own words.",
+  "hostv2/src/PhotoStrip.jsx": "aria-label (Next photo).",
+  "hostv2/src/PhotoViewer.jsx": "aria-label (Next photo).",
+  "hostv2/src/ReceiptSheet.jsx": "aria-label (View the receipt photo larger)."
+ }
+}

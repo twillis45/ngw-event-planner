@@ -4,8 +4,14 @@
 // Buffet / Grazing), so that answer is read here rather than asked twice.
 // Returns 'buffet', 'seated', or null when the event's playbook asks neither.
 import { choicePickFor } from './playbooks';
+import { SERVICE_STYLES, SERVE_STYLE_ID } from './playbooks/serviceStyles';
 
 export function serviceStyle(event) {
+  // The one style question (playbooks/serviceStyles.js): its table says buffet or seated for each style, so nothing here lists them twice.
+  try {
+    const row = SERVICE_STYLES.find((x) => x.label === choicePickFor(event, SERVE_STYLE_ID));
+    if (row && row.seating) return row.seating;
+  } catch { /* fall through to the playbook's own question */ }
   let v = null;
   try { v = choicePickFor(event, 'service_style'); } catch { v = null; }
   // `format` means other things elsewhere (an engagement party's "grazing

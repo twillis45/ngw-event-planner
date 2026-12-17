@@ -77,7 +77,7 @@ const planMeals = async (page) => {
   await meals.scrollIntoViewIfNeeded();
   await meals.getByRole('radio', { name: /A group dinner each night/ }).click();
   await settled(page);
-  await meals.getByRole('button', { name: 'A house we rent' }).click();
+  await meals.getByRole('radio', { name: 'A house we rent' }).click();
   await settled(page);
   return meals;
 };

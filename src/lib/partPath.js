@@ -13,6 +13,9 @@
 //                sub   a second line under the label (only when declared);
 //                when  the step applies to this plan (default: always);
 //                now   the step is the one to do (default: not done);
+//                ask   the step's own question, said as its second line while the step is
+//                      not done and has no sub of its own (emptyLine, below). A step with no
+//                      ask says nothing: no page writes its own "Not yet" (owner, 12/16/2026);
 //                done  the step is done; a step that declares it is shown done
 //                      only when it is, never by its place (a parked venue's
 //                      steps are all still to come). Without it, the steps
@@ -29,6 +32,30 @@
 // The output keeps guestPath's shape: { steps, current, action }. Each step is
 // { k, label, val, state } with state 'done' | 'now' | 'later'.
 
+// THE LIT KEY NAMES THE NEXT WORK, NOT THE CONTAINER (owner 12/16/2026: a Food page lit "Open the food plan" while the
+// real next work was "Make the 3 menu calls"). A label that opens a place says where the host is going; the work is the
+// verb and the thing to decide or make. One test, read by the path below and by every ratchet and spec:
+// "Open X", "Continue", "Next", "Go", "View" and "Start" are containers. "Go with <the pick>" is the act (lib/partPaths goWithLabel).
+const CONTAINER_LABEL = /^(?:open|continue|next|go(?!\s+with\b)|view|start)(?=\s|$)/i;
+/** True for a key label that names the place it opens instead of the work. */
+export const isContainerLabel = (label) => CONTAINER_LABEL.test(String(label || '').trim());
+
+/**
+ * "Answer the 3 guest questions": the one writer of this sentence (audit 12/17/2026).
+ * `one` is the singular's own words when they are not "<noun> question" (the stay's "stay’s one question").
+ */
+export const answerLabel = (n, noun, one) => (n === 1 ? 'Answer the ' + (one || noun + ' question') : 'Answer the ' + n + ' ' + noun + ' questions');
+
+/**
+ * THE WORDS OF THE WORK, from a step's or cue's own sentence ("Add the location.", "Send the invite — then pick a card"): the first clause,
+ * no closing period. One reader for every key that has no part act to borrow (a cue, an urgent step), so no screen hand-writes a label.
+ * Null for an empty sentence or one that only names a place (then the caller keeps the part's own act).
+ */
+export const workWords = (text) => {
+  const t = String(text || '').split(/\s+[—–]\s+|:\s+/)[0].replace(/[\s.!?]+$/, '').trim();
+  return t && !isContainerLabel(t) ? t : null;
+};
+
 /** The questions still to ask, in the part's order. */
 export function partQuestions(part, ev) {
   const out = [];
@@ -38,6 +65,21 @@ export function partQuestions(part, ev) {
     if (ask) out.push(q.k);
   }
   return out;
+}
+
+/** THE ONE EMPTY-STATE LINE (owner, 12/16/2026: "Not yet" says nothing). An unanswered step says the
+ *  question it asks, from its own `ask`; a step with no ask says nothing, never a placeholder word. */
+export function emptyLine(st, s) {
+  if (!st || !st.ask) return '';
+  const q = typeof st.ask === 'function' ? st.ask(s) : st.ask;
+  return String(q || '').trim();
+}
+
+/** THE ONE ROW LINE: a step reads "value · question". A step with no value (nothing, or only the placeholder dash) reads as its question alone:
+ *  no leading dash, no leading dot (owner 12/17/2026). Every renderer joins through this. */
+export function stepReading(st) {
+  const val = String((st && st.val) || '').trim();
+  return [/^[—–-]$/.test(val) ? '' : val, st && st.sub].filter(Boolean).join(' · ');
 }
 
 /** The path: every step with its state and value, the current step and its button. */
@@ -67,12 +109,18 @@ export function partPath(part, s, ctx) {
         : i < at ? 'done' : i === at ? 'now' : 'later',
     };
     if (st.sub) o.sub = st.sub(s) || '';
+    if (!o.sub && o.state !== 'done') { const q = emptyLine(st, s); if (q) o.sub = q; }
     // A step may say it is LATE (past its own dates, still open): a flag beside its state,
     // so 'now' / 'done' / 'later' keep their meaning and every reader of state is unchanged.
     if (st.late && o.state !== 'done' && st.late(s)) o.late = true;
     return o;
   });
-  const action = engine ? { step: engine.step, kind: 'engine', label: engine.label }
+  // THE LIT KEY NAMES THE NEXT WORK (owner 12/16/2026): the engine picks the step; when its label only names the place it opens
+  // ("Open the food plan"), the key is the part's own act for that step ("Make the 3 menu calls"), read from the same step
+  // data the row lists (an engine lead with no words, as the shell's own status paths carry, reads the same). One helper for every part. A step the part has no act for keeps the engine's words.
+  const own = engine && (!engine.label || isContainerLabel(engine.label)) && part.action ? part.action(s, engine.step, ctx) || null : null;
+  const action = own && own.label && !isContainerLabel(own.label) ? own
+    : engine ? { step: engine.step, kind: 'engine', label: engine.label }
     : part.action ? part.action(s, current, ctx) || null : null;
   return { steps: out, current, action };
 }

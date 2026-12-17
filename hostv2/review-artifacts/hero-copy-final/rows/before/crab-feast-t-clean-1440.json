@@ -1,0 +1,36 @@
+{
+ "type": "Crab Feast",
+ "task": "t_clean",
+ "vp": 1440,
+ "text": "Make the food calls.",
+ "fs": 46,
+ "textWrap": "balance",
+ "lineCount": 1,
+ "lines": [
+  "Make the food calls."
+ ],
+ "lineW": [
+  439
+ ],
+ "split": [],
+ "lastWords": 4,
+ "lastRatio": 1,
+ "hasEllipsis": false,
+ "insidePlate": true,
+ "plate": [
+  412,
+  988
+ ],
+ "head": [
+  481,
+  919
+ ],
+ "clipped": false,
+ "pageScrollW": 1440,
+ "vw": 1440,
+ "askAlign": "center",
+ "leaves": [
+  ":left",
+  "because:left"
+ ]
+}

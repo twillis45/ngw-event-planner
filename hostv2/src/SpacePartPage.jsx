@@ -10,6 +10,7 @@
 // already unfolded on that item, Borrowed opens on its list. The confirm on a
 // helper is the one write the page makes itself, the sheet's own chip.
 // test/partFeatureMap.json maps each of the sheet's features.
+import { rowVoice } from '@app/lib/sectionDirectory';
 import PartPage, { PartRows, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { SPACE_PART } from '@app/lib/partPathsB';
 import { formatCurrency } from '@app/lib/currency';
@@ -29,7 +30,8 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
   // SS2 / SS4 (?neu=1): the list of what to bring, and one item of it. null is the page itself.
   const [bringView, setBringView] = useState(null);
   const neuBring = neuIsOn() && !bx;
-  useBringBack(setInnerBack, neuBring && bringView, SPACE_TITLE, () => setBringView(bringView && bringView.item ? { list: true } : null));
+  const spaceTitle = (rowVoice(event, 'space') || {}).label || SPACE_TITLE;
+  useBringBack(setInnerBack, neuBring && bringView, spaceTitle, () => setBringView(bringView && bringView.item ? { list: true } : null));
   // The page's path, from the one builder the sidebar's status reads (partPathFor).
   const { s, path } = partPathFor('space', { event, capacity, engine, a });
   const bringOpen = (key) => () => a.openBring(key);
@@ -85,7 +87,7 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
       <PartPage {...common} part="space" sub={null} question={null} status={common && common.status}
         hero={item ? { label: 'What to bring · ' + item.label, figure: item.remaining ? 'Still need ' + item.remaining : 'Covered' } : { label: 'What to bring', figure: s.bring.left ? s.bring.left + ' still needed' : 'All covered' }}
         guide={null} hideEmptyPath actionOff heading="Your space, start to finish" path={{ steps: [], current: null, action: null }}
-        after={viewBody} moreTitle={SPACE_TITLE} more={[]} />
+        after={viewBody} moreTitle={spaceTitle} more={[]} />
     );
   }
   return (
@@ -100,7 +102,7 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
       tap={{ place: a.venuePage, tables: a.seatingPage, bring: a.space, borrowed: a.borrowed, helpers: a.helpersSheet }}
       go={{ place: a.venuePage, tables: a.seatingPage, bring: () => path.action && a.openBring(path.action.key),
         borrowed: a.borrowed, helper: () => path.action && a.confirmHelper(path.action.itemId, path.action.name), ...engineGo(engine) }}
-      after={after} moreTitle={SPACE_TITLE}
+      after={after} moreTitle={spaceTitle}
       more={[
         [
           { key: 'indoors', label: 'Indoors or outside', sub: 'Sets whether a rain backup is on your list', go: a.space },
