@@ -6,6 +6,7 @@
 //   (b) a listed test now PASSES in this report       -> a stale entry; delete it, so the list only shrinks
 //   (c) the list is longer than knownRedBaseline.json -> counts only fall; never raised (singleSourceBaseline.json doctrine)
 // usage: node scripts/checkKnownRed.mjs <report.json> [more.json ...]   (the kind is read from the report's shape and file paths)
+//        node scripts/checkKnownRed.mjs --show-ignored <report.json>   (also prints every listed test that is still red here, i.e. what the check let through)
 //        node scripts/checkKnownRed.mjs --lower-baseline     (sets the baseline to the list length; refuses to raise it)
 // Tests the report never ran are NOT stale (a neighbor run covers a few specs); they are counted as "not in this report".
 // Ids: playwright `e2e/<file> > <describe > ...title> [project]`, vitest/jest `<kind>:<repo-relative file> > <fullName>`.
@@ -99,6 +100,7 @@ function main(argv) {
   const r = evaluate(reports, list, baseline);
   const show = (h, a) => { if (a.length) console.log(`${h} (${a.length})\n${a.map((x) => '  ' + x).join('\n')}`); };
   show('(a) NEW FAILURES, not in knownRed.json: fix them or own them', r.newFailures);
+  if (argv.includes('--show-ignored')) show('(i) KNOWN RED, IGNORED (listed, still red here; not a new failure)', r.stillRed);
   show('(b) STALE ENTRIES, now passing: delete from knownRed.json, then --lower-baseline', r.stale);
   if (r.rose) console.log(`(c) THE LIST ROSE: ${r.count} entries vs baseline ${r.baselineCount}. Counts only fall.`);
   if (r.duplicates) console.log(`(d) ${r.duplicates} duplicate id(s) in knownRed.json`);

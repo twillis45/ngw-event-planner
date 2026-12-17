@@ -2,7 +2,7 @@
 
 Branch `neu-known-red` from `origin/neu-preview` `07f3c7adc`, pushed ff-only to `origin/neu-known-red` (not preview, not main). No app source touched. A builder record: not scored.
 
-**Built.** `hostv2/test/knownRed.json` (271 entries: 157 Playwright, 67 vitest, 47 jest; owner area, cause, first-seen, reproduced or inferred), `hostv2/test/knownRedBaseline.json` (271, never raised), `hostv2/scripts/checkKnownRed.mjs`, `hostv2/test/checkKnownRed.test.mjs` (12), `hostv2/test/knownRedRatchets.test.mjs` (6), `docs/audits/2026-12-16_KNOWN_RED.md` and its INDEX row. Not wired into the merge gate (owner instruction).
+**Built.** `hostv2/test/knownRed.json` (271 entries: 157 Playwright, 67 vitest, 47 jest; owner area, cause, first-seen, reproduced or inferred), `hostv2/test/knownRedBaseline.json` (271, never raised), `hostv2/scripts/checkKnownRed.mjs`, `hostv2/test/checkKnownRed.test.mjs` (12), `hostv2/test/knownRedRatchets.test.mjs` (6), `docs/audits/2026-12-16_KNOWN_RED.md` and its INDEX row. Wired 12/17 as `hostv2/scripts/knownRedGate.sh` (vitest only; see the audit doc's merge-gate paragraph); `merge-ship.sh` is on `neu-handoff-12-16` and needs the one line added there.
 
 **Use.** `node hostv2/scripts/checkKnownRed.mjs report.json [more.json]` on any Playwright, vitest or jest JSON report. Exit 1 on a failing test not listed, a listed test that now passes (delete it, then `--lower-baseline`), a list longer than the baseline, or a duplicate id. Entries a report never ran are neither stale nor new.
 

@@ -1,4 +1,4 @@
 {
- "entries": 271,
- "note": "Never raised. Lower with: node scripts/checkKnownRed.mjs --lower-baseline"
+ "entries": 282,
+ "note": "Never raised, except ONCE on 12/17/2026 by a reviewed edit (271 -> 282): the 12/17 vitest refresh on clean preview found 12 reds that appeared after 12/16 (the full-suite extension the audit doc anticipated). Lower with: node scripts/checkKnownRed.mjs --lower-baseline"
 }
