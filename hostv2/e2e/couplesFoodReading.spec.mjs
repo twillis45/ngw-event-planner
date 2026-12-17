@@ -41,7 +41,12 @@ const toFood = async (page, kind) => {
   await expect(page.locator('.board[data-shell-view="plan"] .yp-row').first()).toBeVisible({ timeout: 10_000 });
   const row = page.locator('.yp-row').filter({ hasText: kind === 'control' ? /Food, drinks/ : /Meals & groceries/ }).first();
   await row.click(); await settled(page); await page.waitForTimeout(700);
+  // Past 600px the row opens a plate with the section's one lit key; the page is one tap further (theLitKeyNamesTheWork walks it the same way).
+  const plate = await page.evaluate(() => [...document.querySelectorAll('[data-dp-key]')].filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
+  const dp = page.locator('[data-dp-key]:visible').first();
+  if (!(await page.locator('[data-parts-kit="food"]').count()) && (await dp.count())) { await dp.click(); await settled(page); await page.waitForTimeout(700); }
   await expect(page.locator('[data-parts-kit="food"]')).toBeVisible({ timeout: 10_000 });
+  return plate;
 };
 const read = (page) => page.evaluate(() => {
   const vis = (el) => !!(el.getClientRects().length) && getComputedStyle(el).visibility !== 'hidden';
@@ -55,13 +60,14 @@ for (const [tag, ev, kind] of CASES) for (const [w, h] of [[390, 844], [1440, 90
   test(`${tag} at ${w}: the Food page reads one way`, async ({ page }) => {
     test.setTimeout(120_000);
     await boot(page, w, h, ev);
-    await toFood(page, kind);
+    const plate = await toFood(page, kind);
     fs.mkdirSync(OUT, { recursive: true });
     const r = await read(page);
-    fs.writeFileSync(path.join(OUT, `${tag}-${w}.txt`), JSON.stringify({ keys: r.keys, heroes: r.heroes }, null, 1) + '\n---\n' + r.text);
+    fs.writeFileSync(path.join(OUT, `${tag}-${w}.txt`), JSON.stringify({ plateKeys: plate, keys: r.keys, heroes: r.heroes }, null, 1) + '\n---\n' + r.text);
     await page.screenshot({ path: path.join(OUT, `${tag}-${w}.png`) });
     expect(r.text, 'no "Nothing is priced yet" on any Food page').not.toMatch(/priced yet/i);
     expect(r.heroes.filter((t) => /^[—–-]$/.test(t)), 'no hero that is only a dash').toEqual([]);
+    expect(plate.join(' | '), 'the plate’s key (past 600px) names the work too').not.toMatch(/menu call/i);
     if (kind === 'stay') {
       expect(r.keys.join(' | '), 'no menu calls on a trip with no menu to plan').not.toMatch(/menu call/i);
       expect(r.text, 'no menu calls on a trip with no menu to plan').not.toMatch(/menu call/i);

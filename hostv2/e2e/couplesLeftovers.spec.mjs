@@ -1,6 +1,6 @@
 // ─── THE COUPLES-MEALS LEFTOVERS (neighbor check of 12/16/2026, after the couples-meals merge) ───
 //   2. an all-inclusive stay says "Meals included": its Food page asks no menu question and no Dietary needs row, only what the stay leaves to the host;
-//   3. a rental before any meal is planned: the Food hero reads the way the Money sheet does (a dash, never $0), and there is no "How it's sourced / Grocery"
+//   3. a rental before any meal is planned: the Food hero prints no figure at all (not a $0, not a bare dash: the dash is the Money sheet's row), and there is no "How it's sourced / Grocery"
 //      row and no "Nothing to buy yet" until a meal cooked in is planned (then the sourcing row is back);
 //   4. at 390px the meal-plan rows ("A table for two each night", "We cook together") keep the label on one line and clip nothing, measured not eyeballed.
 //   (1, the "guests" in the Make it yours door, is in test/tripCopyLeaksAtTheSource.test.mjs and e2e/tripCopyLeak.spec.mjs.)
@@ -48,9 +48,8 @@ for (const [w, h] of VPS) {
     await boot(page, { stayType: 'rental' });
     await openSectionByName(page, 'Meals & groceries'); await settled(page);
     const food = await rec(page, `rental-${w}-food-unplanned`);
-    const hero = (await page.locator('[data-part-hero]').first().innerText()).trim();
-    expect(hero, 'the hero is not a fake $0').not.toMatch(/^\$0\b/);
-    expect(hero).toBe('—');
+    // Not set is a row's word: with nothing planned the hero prints no figure at all, never a "$0" and never a bare dash that reads like a rule (owner 12/16/2026).
+    await expect(page.locator('[data-part-hero]'), 'no hero figure when nothing is set').toHaveCount(0);
     expect(food, 'no sourcing before a meal is planned').not.toMatch(/How it.s sourced/);
     expect(food).not.toMatch(/Grocery\s*·\s*one-stop/);
     expect(food, 'nothing to buy is not said before a meal is planned').not.toMatch(/Nothing to buy yet/);
