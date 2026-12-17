@@ -178,7 +178,7 @@ import { announce, ensureLiveRegion } from './neuAnnounce.js';
 import NeuRoundTwo, { NeuRoundTwoNote } from './NeuRoundTwo.jsx'; // round 2: the first view of a Run it again copy (canvas WM4)
 import { roundTwoFacts, comesWithYou, roundTwoLine, roundTwoTitle, roundTwoOf, roundTwoWelcomeOpen, roundTwoNoteOpen } from '@app/lib/roundTwo';
 import { partPathFor, litKeyFor, pathStatus, statusTally, pageAsks, SECTION_PARTS, SECTION_PAGE, sectionOfPart, sectionRowStatus, outdoorsForDoors } from './partPathFor.js';
-import { engineStepFor, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
+import { engineStepFor, ENGINE_STEP_PARTS, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
 import { isContainerLabel, workWords } from '@app/lib/partPath';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement } from '@app/lib/eventIdentity';
@@ -7017,7 +7017,7 @@ export default function HostShellV2() {
   // page's row lists, so the hero and the page say one thing. Null when the action is not a part's step, or its words already name work.
   const heroWorkKey = (a, words) => {
     if (!a || !(isContainerLabel(words) || a.source === 'phaseProgress')) return null;
-    for (const part of ['food', 'venue', 'vendors', 'calls', 'date', 'space', 'seating', 'money']) {
+    for (const part of ENGINE_STEP_PARTS) {
       let step = null;
       try { step = engineStepFor(part, a, event, foodPlan); } catch { step = null; }
       const k = step ? litKeyFor(shellPagePath(part)) : null;

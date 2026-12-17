@@ -407,6 +407,16 @@ export function engineChoice(ev, id) {
 const kindOf = (ev, a) => safe(() => resolveRoute(actionRoute(ev, a)), null);
 
 /**
+ * THE ONE LIST of the parts engineStepFor answers (audit 12/17/2026). Callers
+ * that loop over parts (the hero's heroWorkKey) read this, never a hand copy.
+ * Order is the hero's: the first part whose step the action lands on wins.
+ */
+export const ENGINE_STEP_PARTS = ['food', 'venue', 'vendors', 'calls', 'date', 'space', 'seating', 'money'];
+// 'after' answers engineStepFor too (the gift log and album routes), but it has
+// no shell page path (shellPagePath), so a loop that reads a page's lit key skips it.
+export const ENGINE_STEP_PARTS_NO_PAGE = ['after'];
+
+/**
  * Which of a part's steps an engine action (a board queue row) is about, or
  * null when it is not this part's. By the action's declared decision and its
  * declared route only, never its title, except to tell a vendor payment from
