@@ -98,3 +98,38 @@ test('a box she empties on purpose is cleared, and only that box', async ({ page
   expect(ev.must_have_moment).toBe(MOMENT);
   expect(ev.honoree).toBe('Dana Reyes');
 });
+
+// THE OTHER DOOR (P0-1 neighbor check): the jump menu opens the same sheet without
+// going through openMeaning, so edits left over from an earlier open were never cleared.
+// She typed a moment, put the form down; the card then took a different moment; the form
+// reopened from the jump menu must show the card's words, and Save must not write the old ones back.
+const DRAFT = 'A slideshow nobody asked for';
+const openFormThroughTheJumpMenu = async (page) => {
+  await page.keyboard.press('Control+k');
+  await expect(page.locator('.palette .palette-input')).toBeFocused();
+  await page.keyboard.type('Make it yours');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-parts-kit="meaning"]')).toBeVisible();
+  await openForm(page, page.locator('[data-parts-kit="meaning"]'));
+};
+test('a moment typed earlier does not shadow the card’s when the form is reopened from the jump menu', async ({ page }) => {
+  test.setTimeout(90_000);
+  const kit = await boot(page);
+  await openForm(page, kit);
+  await sheet(page).locator('#mean-must_have_moment').fill(DRAFT);
+  await closeForm(page);
+  const ask = kit.locator('[data-heart-ask]');
+  await expect(ask).toHaveAttribute('data-heart-ask', 'must_have_moment');
+  await ask.locator('textarea').fill(MOMENT);
+  await kit.locator('[data-part-action]').click();
+  await expect(page.getByText(SAVED).first()).toBeVisible();
+  expect((await stored(page)).must_have_moment).toBe(MOMENT);
+  await openFormThroughTheJumpMenu(page);
+  await expect(sheet(page).locator('#mean-must_have_moment')).toHaveValue(MOMENT);
+  await sheet(page).locator('#mean-feeling_words').fill('Warm, loud and unhurried');
+  await sheet(page).getByRole('button', { name: 'Save it' }).click();
+  await expect(page.getByText(SAVED).first()).toBeVisible();
+  const ev = await stored(page);
+  expect(ev.feeling_words).toBe('Warm, loud and unhurried');
+  expect(ev.must_have_moment).toBe(MOMENT);
+});
