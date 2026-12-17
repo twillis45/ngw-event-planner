@@ -2,6 +2,15 @@
   {
     "date": "2026-12-16",
     "through": "next",
+    "headline": "Make it yours keeps what you already said",
+    "bullets": [
+      "An answer you saved on the Start to finish card, like the one moment that must happen, is no longer erased when you save the full form after it.",
+      "The form saves only the boxes you changed. If you empty a box on purpose, it clears."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
     "headline": "Your email address is never your name",
     "bullets": [
       "If your name field holds an email address, guests and vendors no longer see it as “Hosted by,” in a vendor text, or on a vendor page button. They see the next name you gave, or none."
