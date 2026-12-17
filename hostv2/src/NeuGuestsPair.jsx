@@ -47,12 +47,12 @@ function Readout({ n, label, light }) {
   );
 }
 
-function Summary({ counts, of, onNudge, nudgeLabel, keyAction, pendingNames, filterable, replyKey, setReplyKey }) {
+function Summary({ counts, of, onNudge, nudgeLabel, keyAction, pendingNames, filterable, replyKey, setReplyKey, selecting }) {
   const open = Math.max(0, (of || 0) - (counts.yes + counts.maybe + counts.pending + counts.no));
   const names = pendingNames.length && pendingNames.length <= 3 ? pendingNames.join(pendingNames.length === 2 ? ' and ' : ', ') : '';
   return (
     <>
-      <div className="neu-gp-head" data-gp-head>
+      <div className={'neu-gp-head' + (selecting ? ' is-selecting' : '')} data-gp-head>
         <div className="neu-gp-ring" role="img" data-gp-ring
           aria-label={counts.yes + ' coming of ' + of + ', ' + counts.pending + ' no reply, ' + counts.no + ' can’t make it'}>
           <span className="neu-gp-groove" aria-hidden="true" />
@@ -81,7 +81,7 @@ function Summary({ counts, of, onNudge, nudgeLabel, keyAction, pendingNames, fil
 }
 
 export default function NeuGuestsPair({ p }) {
-  const { ev, save, counts, of, named, replyKey, setReplyKey, toNudge, listEl, detailEl, onNudge, nudgeLabel, keyAction, pendingNames, chrome, status, sheetsEl } = p;
+  const { ev, save, counts, of, named, replyKey, setReplyKey, toNudge, listEl, detailEl, onNudge, nudgeLabel, keyAction, pendingNames, chrome, status, sheetsEl, barEl, selecting } = p;
   return (
     <main className="view" data-view="guests">
       {chrome}
@@ -89,8 +89,11 @@ export default function NeuGuestsPair({ p }) {
       <div className="neu-gp" data-neu-guests-pair>
       <BxPair>
         <BxPane label="Replies" eyebrow="Guests & invite · replies" data-gp-pane="replies">
-          <Summary filterable={!!setReplyKey && replyFilterApplies(named)} replyKey={replyKey} setReplyKey={setReplyKey} counts={counts} of={of} onNudge={onNudge} nudgeLabel={toNudge ? nudgeLabel : null} keyAction={keyAction} pendingNames={pendingNames} />
+          <Summary selecting={!!selecting} filterable={!!setReplyKey && replyFilterApplies(named)} replyKey={replyKey} setReplyKey={setReplyKey} counts={counts} of={of} onNudge={onNudge} nudgeLabel={toNudge && !selecting ? nudgeLabel : null} keyAction={selecting ? null : keyAction} pendingNames={pendingNames} />
           <div className="neu-gp-room" data-gp-list>{listEl}</div>
+          {/* SELECT MODE'S BAR sits at the FOOT of this plate, under the list (12/17/2026). UX_13 puts a pane's action in its top bar, but the plate's top is the ring, the four keys and
+              the find box, so a bar there leaves the list about one row tall (measured on the mock); at the foot the list keeps the room and the bar is under the thumb. */}
+          {barEl}
         </BxPane>
         <BxPane label="Updates and questions" data-gp-pane="updates">
           {detailEl ? <div className="neu-gp-detail" data-gp-detail>{detailEl}</div> : (

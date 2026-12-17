@@ -1,0 +1,79 @@
+/* ─── SELECT GUESTS: THE CHECK ON A ROW AND THE SELECT BAR (?neu=1 Guests; GuestSelectBar.jsx; owner 12/17/2026, slice 3) ───
+   While select mode is on, every row is a checkbox (the kit's own GuestRow, role="checkbox"), "Select all N" is the list's first row, and one
+   bar acts on what is checked: the saved line with Undo, "N selected" and Done, four reply keys, the lit nudge key, a plain Remove.
+   A checked row is pressed in with the 3px bar by neu-selected.css (aria-checked="true" on a button): this file adds no selected rule and
+   no exception. Only tokens: sizes, spacing, radii and type from neuTokens.json (--neu-sz-*, --neu-sp-*, --neu-r-*, --neu-ty-*), easing and
+   durations from --ease-out and --ms-*. Under prefers-reduced-motion nothing moves. */
+
+/* The row: the check replaces the round initials while selecting, and the name still reads first. A row is the full row's width to tap. */
+[data-neu] .gk .row.guest.is-pick, [data-neu] .gk .row.neu-gs-all{
+  display:flex; align-items:center; gap:var(--neu-sp-gap); width:100%; min-height:var(--neu-sz-tap); text-align:left; cursor:pointer;
+  -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;
+}
+/* The check takes the place of the round initials while selecting (the name is what is read). Four [data-neu]: neu.css's .tok rule is six selectors deep and comes after this file. */
+[data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .row.guest.is-pick .tok{ display:none; }
+[data-neu] .gk .row.neu-gs-all{ border:0; background:var(--neu-c-page); color:var(--neu-c-ink); font:inherit; font-weight:700; }
+[data-neu] .gk .row.neu-gs-all .nm{ flex:1 1 auto; min-width:0; }
+
+/* The check: a carved ring, with a tick (or a dash for "some") written into it by the row when it is checked. The tick is a character, as the kit's own checks are.
+   The selected LOOK of the row is not here: aria-checked="true" on the button gets the one recipe (neu-selected.css), so this file styles no selected state. */
+[data-neu] .gk .chk{
+  flex:none; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box;
+  width:var(--neu-sz-tokenSm); height:var(--neu-sz-tokenSm); border-radius:var(--neu-r-pill);
+  background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); font-style:normal; font-size:var(--neu-ty-body); font-weight:800; line-height:1;
+}
+
+/* A row in select mode holds the floor for a tap target, and the rows never scroll sideways. */
+[data-neu] .neu-g-room.is-select .grp{ max-width:100%; }
+
+/* ─── THE BAR ───────────────────────────────────────────────────────────────────────────────────────── */
+[data-neu] .neu-gs-bar{
+  flex:none; display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); box-sizing:border-box; min-width:0;
+  margin:var(--neu-sp-gapTight) var(--neu-sp-gapTight) 0; padding:var(--neu-sp-gap) var(--neu-sp-gap) calc(var(--neu-sp-gap) + env(safe-area-inset-bottom, 0px));
+  border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise); color:var(--neu-c-ink);
+}
+/* In the wide pair the bar is the foot of the left plate: inside the plate's own padding, no safe-area inset. */
+[data-neu] .neu-bxp .neu-gs-bar{ margin:var(--neu-sp-gapTight) 0 0; padding-bottom:var(--neu-sp-gap); }
+
+/* The kit's saved line, moved in here while select mode is on: words left, Undo right. */
+[data-neu][data-neu][data-neu] .neu-gs-bar > p[data-done]{ display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:var(--neu-sp-gap); margin:0; font-size:var(--neu-ty-body); line-height:1.35; color:var(--neu-c-ink); }
+[data-neu] .neu-gs-bar > p[data-done] .link{ flex:none; margin:0; color:var(--neu-c-ink); font-weight:700; text-decoration:underline; text-underline-offset:.2em; }
+
+[data-neu] .neu-gs-head{ display:flex; align-items:center; justify-content:space-between; gap:var(--neu-sp-gap); min-height:var(--neu-sz-tapMin); }
+[data-neu] .neu-gs-head b{ font-size:var(--neu-ty-lead); font-weight:700; letter-spacing:-.01em; }
+/* Done and Undo are words, not boxes: held to the 44px floor both ways (a four-letter link measured 40 wide). */
+[data-neu] .neu-gs-head .neu-g-link, [data-neu] .neu-gs-bar > p[data-done] .link{ align-self:center; display:inline-flex; align-items:center; justify-content:center; min-width:var(--neu-sz-tapMin); min-height:var(--neu-sz-tapMin); }
+
+/* The four reply keys: one carved well, four keys that act (they are not a pick-one, so none is pressed). A long word wraps to two lines, never past the bar. */
+[data-neu] .neu-gs-keys{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:var(--neu-sp-gapRow); padding:var(--neu-sp-gapRow); border-radius:var(--neu-r-well); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-gs-key{
+  min-height:var(--neu-sz-tapMin); padding:0 var(--neu-sp-gapRow); border:0; border-radius:var(--neu-r-key); background:none; color:var(--neu-c-ink);
+  font:inherit; font-size:var(--neu-ty-body); line-height:1.15; text-align:center; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  transition:box-shadow var(--ms-press) var(--ease-out);
+}
+[data-neu] .neu-gs-key:not(:disabled):active{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-gs-key:disabled, [data-neu] .neu-gs-remove:disabled{ color:var(--neu-c-faint); cursor:not-allowed; }
+
+/* The nudge key is the page's one lit key (neu-after.css .neu-af-cta); Remove is plain, in the danger ink, not a second lit key. */
+[data-neu] .neu-gs-acts{ display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:center; gap:var(--neu-sp-gap); }
+[data-neu] .neu-gs-nudge{ min-width:0; padding:0 var(--neu-sp-gap); text-align:center; }
+[data-neu] .neu-gs-remove{ min-width:var(--neu-sz-tapMin); min-height:var(--neu-sz-tapMin); padding:0 var(--neu-sp-gapTight); border:0; background:none; font:inherit; font-size:var(--neu-ty-lead); font-weight:700; color:var(--neu-c-danger); cursor:pointer; white-space:nowrap; }
+[data-neu] .neu-gs-remove:not(:disabled):active{ box-shadow:var(--neu-press); border-radius:var(--neu-r-key); }
+[data-neu] .neu-gs-note{ padding:0 var(--neu-sp-gapRow); }
+
+[data-neu] .neu-gs-key:focus-visible, [data-neu] .neu-gs-remove:focus-visible, [data-neu] .row.neu-gs-all:focus-visible, [data-neu] .row.guest.is-pick:focus-visible{ outline:2px solid var(--neu-c-ink2); outline-offset:2px; }
+
+/* While selecting, the wide plate gives the list the room: the ring and its big number go, the four count keys sit in ONE row (they are still the filter), and the plate's own
+   "Replies by" line goes (NeuGuests GuestCounts). Measured on the mock, the ring header and a bar at the foot left the list about two rows tall at 1440x900. */
+[data-neu] .neu-gp-head.is-selecting .neu-gp-ring{ display:none; }
+[data-neu] .neu-gp-head.is-selecting .neu-gp-stats{ grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); }
+
+/* The wide plate is a fixed-height column; with the bar at its foot the list was left about two rows tall at 1194x834 (measured on the mock). While selecting, the plate scrolls, the list keeps four rows
+   (tap-minimum times four), and the bar sticks to the foot of the plate so it never scrolls away. */
+[data-neu] .neu-gp .neu-bxp[data-gp-pane="replies"]:has(.neu-gp-head.is-selecting){ overflow-y:auto; }
+[data-neu] .neu-gp .neu-bxp[data-gp-pane="replies"]:has(.neu-gp-head.is-selecting) .neu-gp-room{ flex:1 0 auto; min-height:calc(var(--neu-sz-tapMin) * 4); }
+[data-neu] .neu-gp .neu-bxp .neu-gs-bar{ position:sticky; bottom:0; z-index:2; } /* 2 matches .neu-mo-foot, the other sticky foot */
+
+@media (prefers-reduced-motion: reduce){
+  [data-neu] .neu-gs-key{ transition:none; }
+}
