@@ -2,6 +2,15 @@
   {
     "date": "2026-12-16",
     "through": "next",
+    "headline": "An email address never reads as the host, anywhere",
+    "bullets": [
+      "A guest\u2019s invite, a helper\u2019s link, the family link and a vendor page now skip an email address on the host line and show the next name you gave, or nothing.",
+      "A co-host invite does the same: it signs with a name, not your address. If your host line is only an address, the invite offers \u201c+ Hosted by\u201d."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
     "headline": "Make it yours keeps what you already said",
     "bullets": [
       "An answer you saved on the Start to finish card, like the one moment that must happen, is no longer erased when you save the full form after it.",
