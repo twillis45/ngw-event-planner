@@ -773,8 +773,9 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
     setOpen(g.id);
     if (guestReachTag(g)) setTimeout(() => { const f = document.querySelector('input[aria-label="Phone"]'); if (f) f.focus(); }, 0);
   };
+  // 12/17/2026: in the wide pair a row is selected only when its guest is open; the right plate shows Updates until one is, so the first name must not look picked.
   const row = (g) => (
-    <GuestRow key={g.id || g.name} g={g} tags={guestRowTags(g, guests)} reach={guestReachTag(g)} selected={tablet && g.id === selectedId} onOpen={() => openGuest(g)}
+    <GuestRow key={g.id || g.name} g={g} tags={guestRowTags(g, guests)} reach={guestReachTag(g)} selected={pairShows ? g.id === open : tablet && g.id === selectedId} onOpen={() => openGuest(g)}
       open={swiped && swiped.id === g.id ? swiped.side : null} setOpen={(side) => setSwiped(side ? { id: g.id, side } : null)}
       onReply={(v) => save(rsvpEdit(ev, indexOf(g), v))} onRemove={() => save(removeGuestEdit(ev, indexOf(g)))} replies={trackReplies} />
   );
@@ -820,7 +821,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const pairShows = !!(host && host.neuGuestsPair) && layout === 'split' && !qs.length && byName && named > 0 && trackReplies;
   const navInList = pairShows ? null : nav;
   if (pairShows) NeuBody = host.neuGuests;   // the room in the left plate is the depth look's own (tokens, households), as on a phone
-  const neuBundle = NeuBody ? { find, setFind, replyKey: replyOn, setReplyKey,
+  const neuBundle = NeuBody ? { find, setFind, replyKey: replyOn, setReplyKey, row,   // `row` is the list's own row (GuestRow, with its swipe): the depth look draws it under a reply filter, so there is one row
     inPair: pairShows, ev, save, ps, steps: path.steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest,
     text, setText, add: () => { const ed = addNamesEdit(ev, addLines, { splitCouples: true }); if (!ed) return; const split = addLines.some((l) => detectCoupleNames(guestLine(l).name)); if (save(ed)) { setText(''); setContact(''); setCouple(split ? { lines: addLines, before: guests } : null); } },
     couple, coupleName: couple ? ((couple.lines || []).map((l) => guestLine(l).name).find((n) => detectCoupleNames(n)) || '') : '', preview: addPreviewNow, keepAsWritten, hint: couplesHint(ev), answersLine: answersLine(ev), openAnswers: () => setAnswers(true), onUpdates, waiting, onInvite, late: ev.invitesSentAt ? lateInvite(ev) : null, onInviteLate, openLock: () => setSheet('lock'), inviteVal: ((path.steps.find((x) => x.k === 'invite') || {}).val) || '',
@@ -882,7 +883,8 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       {waitLine && tablet && <p className="fine" data-nudge-wait>{waitLine}</p>}
       {!NeuBody && !trackReplies && named > 0 && !qs.length && <p className="sub" data-on-list>{'Planning around ' + planned + ' · ' + named + ' on the list'}{sample ? ' · Sample' : ''}</p>}
       {!NeuBody && planned && !(byName && named > 0 && !qs.length) && <p className="sub">{locked ? 'Locked at ' + locked : 'Planning for ' + planned}{byName && !qs.length ? ' · ' + named + ' named · ' + coming + ' coming' : ''}{sample ? ' · Sample' : ''}</p>}
-      {status}
+      {/* The saved line is drawn once: in the wide pair the pair draws it above the plates (12/17/2026: it was drawn here too, inside the Replies plate). */}
+      {!pairShows && status}
       {NeuBody && <NeuBody p={neuBundle} />}
       {!NeuBody && qs.length > 0 && <div className="gk-card" data-question={qs[0]}><QuestionCard k={qs[0]} ev={ev} count={count} setCount={setCount} save={save} /></div>}
 
