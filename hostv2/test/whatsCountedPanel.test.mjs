@@ -10,14 +10,14 @@ import { PART_GLYPH } from '../../src/lib/planProgress.js';
 import { GLYPH_NAMES } from '../src/glyphs.jsx';
 
 const src = (f) => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
-const SHELL = src('HostShellV2.jsx'), PARTS = src('WhatsCountedParts.jsx');
+const SHELL = src('HostShellV2.jsx'), PARTS = src('WhatsCountedParts.jsx'), NAMES = src('partTitle.js');
 
 describe('every part has a mark, from one table', () => {
   it('each value is a name the glyph family draws', () => {
     for (const [id, name] of Object.entries(PART_GLYPH)) expect([id, GLYPH_NAMES.includes(name)]).toEqual([id, true]);
   });
-  it('every part id the shell can name has an entry (AREA_LABELS is the one list of ids)', () => {
-    const block = SHELL.slice(SHELL.indexOf('const AREA_LABELS = {'), SHELL.indexOf('};', SHELL.indexOf('const AREA_LABELS = {')));
+  it('every part id the shell can name has an entry (AREA_LABELS, in partTitle.js, is the one list of ids)', () => {
+    const block = NAMES.slice(NAMES.indexOf('const AREA_LABELS = {'), NAMES.indexOf('};', NAMES.indexOf('const AREA_LABELS = {')));
     const ids = [...block.matchAll(/\b([a-z]+):\s*'/g)].map((m) => m[1]);
     expect(ids.length).toBeGreaterThan(10);
     for (const id of ids) expect([id, typeof PART_GLYPH[id]]).toEqual([id, 'string']);
@@ -41,9 +41,9 @@ describe('the panel says its words once', () => {
     expect(SHELL).not.toContain('What needs you today is at the top of the board.');
     expect(PARTS).not.toMatch(/planPartsWord\(planParts\)|style=\{\{[^}]*var\(--ok\)/);
   });
-  it('a part is named by areaLabelFor, never by its ask: the open row’s name is nameOf(id)', () => {
+  it('a part is named by partTitle, never by its ask: the open row’s name is nameOf(id)', () => {
     expect(PARTS).toContain('{nameOf(p.id)}');
-    expect(SHELL).toContain('nameOf={(id) => areaLabelFor(id, event)}');
+    expect(SHELL).toContain('nameOf={(id) => partTitle(event, id)}');
   });
   it('one Close: the bar’s, from the one copy table', () => {
     expect(SHELL.match(/PLAN_PANEL_COPY\.close/g)).toHaveLength(1);

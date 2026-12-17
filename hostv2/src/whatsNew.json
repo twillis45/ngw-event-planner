@@ -2,6 +2,15 @@
   {
     "date": "2026-12-17",
     "through": "next",
+    "headline": "Search finds what your plan calls things",
+    "bullets": [
+      "Type venue, food or a part\u2019s name, like Where it happens, and Search takes you to it. It used to read only the small notes under each section.",
+      "The name of the place you saved finds the Venue row too, and the row shows it. Guest names are still not searched."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
     "headline": "What\u2019s counted shows what is open first",
     "bullets": [
       "It opens with a plain line, like \u201c2 parts still open.\u201d Each open part comes first, with why it is open and what to do about it.",
