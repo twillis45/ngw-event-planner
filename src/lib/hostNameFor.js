@@ -12,9 +12,20 @@
 // `event.host` is the sample seeds' spelling of the same line (Wanda's reads
 // "Wanda Mundy"); nothing else wrote or read it, so the host went unknown.
 const clean = (v) => String(v == null ? '' : v).trim();
+// AN ADDRESS IS NOT A NAME (nye25 root H, 12/16/2026; #134, #142, #143). The
+// host's account address stood in for her name on the vendor text ("it's
+// <address>"), the guest page ("Hosted by <address>") and the vendor page
+// ("Send to <address>"). A source that is only an email address is skipped; the
+// next source answers, and with none, '' (never the address, never a guess).
+// The server's copy is outward.host_name_for (same rule, one fixture).
+const IS_ADDRESS = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const nameOnly = (v) => { const s = clean(v); return IS_ADDRESS.test(s) ? '' : s; };
+// A host line kept as a list ("hostNames": [a, b]) is held to the same rule one
+// entry at a time: addresses dropped, the names joined as the host line reads.
+const namesOnly = (v) => (Array.isArray(v) ? v.map(nameOnly).filter(Boolean).join(' & ') : nameOnly(v));
 export function hostNameFor(event, profile) {
-  return clean(event && event.hostName) || clean(event && event.hostNames) || clean(event && event.host)
-    || clean(profile && profile.name);
+  return namesOnly(event && event.hostName) || namesOnly(event && event.hostNames) || namesOnly(event && event.host)
+    || nameOnly(profile && profile.name);
 }
 
 // ─── THE MONOGRAM (owner, 12/6/2026: "Add monogram ring"; the approved

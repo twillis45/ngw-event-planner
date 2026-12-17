@@ -63,7 +63,6 @@
 [data-neu][data-neu] .neu-tok-n{ font-size:var(--t-note, 12px); color:var(--neu-c-ink2); }
 [data-neu][data-neu] .neu-tok{ display:inline-flex; align-items:center; justify-content:center; width:var(--tap-min); height:var(--tap-min); padding:0; border:0; border-radius:var(--neu-r-pill); background:var(--neu-c-page); color:var(--neu-c-ink); font:inherit; font-weight:700; box-shadow:var(--neu-raise-sm); }
 [data-neu][data-neu] .neu-tok-btn{ cursor:pointer; }
-[data-neu][data-neu] .neu-tok-btn[aria-pressed="true"]{ box-shadow:var(--neu-press), var(--neu-ring-pick); }
 [data-neu][data-neu] .neu-tok-i{ font-size:var(--t-meta, 14px); letter-spacing:.02em; }
 [data-neu][data-neu] .neu-tok-add .neu-tok-i{ font-size:var(--t-h2, 24px); font-weight:400; }
 [data-neu][data-neu] .neu-tok-rm{ margin:0 0 var(--sp-3); }

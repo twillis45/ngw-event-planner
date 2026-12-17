@@ -82,7 +82,6 @@
   width:var(--neu-sz-puck); height:var(--neu-sz-puck); transform:translate(-50%, -50%); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; padding:0;
   border:0; border-radius:var(--neu-r-pill); font:inherit; color:var(--neu-c-ink); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); cursor:grab; touch-action:none;
 }
-[data-neu] .neu-bx-puck.is-on{ box-shadow:var(--neu-press), 0 0 0 2px var(--neu-now); }
 [data-neu] .neu-bx-puck.is-over .neu-bx-puck-s{ color:var(--neu-c-ink); font-weight:700; }
 [data-neu] .neu-bx-puck-n{ font-size:var(--neu-ty-label); }
 [data-neu] .neu-bx-puck-s{ font-size:var(--neu-ty-small); color:var(--neu-c-muted); }

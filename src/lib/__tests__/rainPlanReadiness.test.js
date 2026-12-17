@@ -3,7 +3,7 @@
 // guest-facing brief copy and never satisfies planner readiness — the two
 // fields are intentionally separate and NOT synced.
 
-import { rainPlanStatus, rainPlanGap, rainAwareSummary, RAIN_PLAN_TARGET } from '../weather';
+import { rainPlanStatus, rainPlanGap, rainAwareSummary, weatherImpactByEventPhase, RAIN_PLAN_TARGET } from '../weather';
 import { draftGuestBrief } from '../doItForMe';
 
 describe('rainPlanStatus — planner readiness source is event.rainPlan only', () => {
@@ -109,5 +109,20 @@ describe('Guest Brief behavior unchanged — event.guestBrief.rainPlan stays gue
     };
     const { body } = draftGuestBrief(event, null);
     expect(body).not.toContain('Rain plan:');
+  });
+});
+
+// Owner 12/16/2026 ("not very noticeable"): the day-level rain headline leads with the decision, and the pill's line
+// follows the saved plan. Timing is not claimed (no hourly window), and the caveat lives in the open state, not here.
+describe('the day-level rain headline: the decision first, plan-aware', () => {
+  const wx = { risk: 'high', pop: 80, conditions: 'moderate rain', date: '2026-12-23', summary: 'Rain likely' };
+  test('no hourly window: "Rain risk <day>. Pick your rain plan." and no invented time', () => {
+    const h = weatherImpactByEventPhase({ date: '2026-12-23' }, wx).headline;
+    expect(h).toMatch(/^Rain risk \w+day\. Pick your rain plan\.$/);
+    expect(h).not.toMatch(/\d\s?(AM|PM)/i);
+  });
+  test('once a plan is saved the same line says so', () => {
+    const h = weatherImpactByEventPhase({ date: '2026-12-23' }, wx).headline;
+    expect(rainAwareSummary(h, true)).toMatch(/^Rain risk \w+day\. Your rain plan is set\.$/);
   });
 });

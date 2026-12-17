@@ -14,8 +14,9 @@
      (stationery engraving tiers, print sheet, display clamps like .mega/
      .clock, monogram badges) are annotated at their selectors. ── */
   /* The splash wordmark on a wide frame (from 700 wide; the phone keeps its vw clamps). cqw of the splash frame, so it grows to
-     the frame's own 1280 cap and stops. Line two is the same lockup ratio the phone uses (124 / 100). */
-  --t-splash-mark:clamp(96px,12cqw,160px);
+     160px and holds there while the frame is up to ~2190 wide, then keeps growing with the frame (7.3cqw) so the lockup stays at least
+     45% of a full-bleed splash up to 3840 (owner 12/16/2026: scale the mark with the frame). Line two is the same lockup ratio the phone uses (124 / 100). */
+  --t-splash-mark:max(clamp(96px,12cqw,160px),7.3cqw);
   --t-splash-mark-2:calc(var(--t-splash-mark)*1.24);
   --t-display-xl:clamp(36px,11cqw,48px); /* serif display XL — welcome/after heroes */
   --t-display-l:clamp(30px,9.5cqw,40px); /* serif display L — reveal name, empty-state heroes */
@@ -620,6 +621,8 @@ button{font-family:inherit}
    once fitted, --ask-fit is its size (the sidebar and new-shell rules read it too), the column is the whole card, and where even the
    20px floor cannot keep the keys above the bottom bar the headline scrolls inside the room it has. */
 h2.ask{ overflow-wrap:anywhere; }
+/* a hyphenated word in the headline stays whole (askSize.js keepHyphenatedWhole): a browser would break it after the hyphen, and no property stops that */
+h2.ask .ask-keep{ white-space:nowrap; }
 .hero.elegant .ask[data-ask-fit]{ font-size:var(--ask-fit) !important; max-width:none !important; }
 .hero.elegant .ask[data-ask-box]{ max-height:var(--ask-max-h); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
 @keyframes askin{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
@@ -678,7 +681,7 @@ h2.ask{ overflow-wrap:anywhere; }
 /* Prose never orphans */
 .because, .truth{text-wrap:pretty}
 /* Hero receipt — muted sentence, green done-dot; ring pulse = the beat */
-.card.hero-card.receipted{animation:okring 700ms var(--ease-out) both}
+.card.hero-card.receipted{animation:okring var(--ms-fill) var(--ease-out) both}
 @keyframes okring{0%{box-shadow:0 0 0 2px color-mix(in srgb, var(--ok) 55%, transparent)}100%{box-shadow:0 0 0 2px transparent}}
 /* THE RECEIPT UNFOLDS; IT DOES NOT POP (host, 2026-07-30: "moves the whole screen…
    nothing smooth about the transition"). Measured before the fix: height went 0 → 78px
@@ -737,7 +740,7 @@ h2.ask{ overflow-wrap:anywhere; }
   position:relative;
   font-size:11.5px; font-weight:700; letter-spacing:normal; color:var(--muted); line-height:1.4; }
 .eb-menu{ display:inline-flex; flex-direction:column; justify-content:center; gap:3.5px; width:16px; flex:0 0 auto; }
-.eb-menu > span{ display:block; height:1.5px; border-radius:1px; background:var(--muted); transition:background .16s var(--ease-out); }
+.eb-menu > span{ display:block; height:1.5px; border-radius:1px; background:var(--muted); transition:background var(--ms-fast) var(--ease-out); }
 .eb-menu > span:nth-child(2){ width:11px; }
 .eb-caret{ font-size:9px; color:var(--faint); margin-left:-2px; }
 /* "Sample" on a built-in sample event's header (owner, 11/16/2026): a quiet
@@ -826,7 +829,7 @@ h2.ask{ overflow-wrap:anywhere; }
 .efold{ margin-top:4px; display:flex; flex-direction:column; align-items:center; gap:9px; padding:10px 0 12px;
   width:100%; background:none; border:none; font:inherit; cursor:grab; -webkit-tap-highlight-color:transparent; }
 .efold:active{ cursor:grabbing; }
-.efold-grab{ width:40px; height:5px; border-radius:3px; background:var(--faint); opacity:.55; transition:opacity .16s var(--ease-out), width .16s var(--ease-out); }
+.efold-grab{ width:40px; height:5px; border-radius:3px; background:var(--faint); opacity:.55; transition:opacity var(--ms-fast) var(--ease-out), width var(--ms-fast) var(--ease-out); }
 .efold:hover .efold-grab, .efold:active .efold-grab{ opacity:.85; width:52px; }
 .efold-label{ font-size:13px; font-weight:550; color:var(--faint); letter-spacing:.01em; }
 .efold:hover .efold-label{ color:var(--muted); }
@@ -895,7 +898,7 @@ h2.ask{ overflow-wrap:anywhere; }
 .hero.elegant .cta{ background:var(--sheen); color:var(--ink); border-radius:var(--r-row); padding:15px 20px; min-height:54px;
   width:100%; justify-content:center; text-align:center; font-size:var(--t-cta-big);
   box-shadow:0 3px 0 var(--key-edge), 0 9px 22px -9px var(--shadow-60), inset 0 1px 0 var(--hair-07);
-  transition:transform .1s var(--ease-out), box-shadow .1s var(--ease-out); }
+  transition:transform var(--ms-micro) var(--ease-out), box-shadow var(--ms-micro) var(--ease-out); }
 /* THE ARROW IS GONE (host ruling 2026-07-28). It was added claiming Figma
    parity; the frames show none. Note for whoever considers bringing it back:
    the glyph doctrine ("render a → ONLY when the handler routes") constrains
@@ -954,7 +957,7 @@ h2.ask{ overflow-wrap:anywhere; }
 .hero.elegant .conf-sit .because{ flex:1; margin:0; }
 .hero.elegant .conf-fixes{ display:flex; flex-direction:column; gap:8px; margin-top:var(--sp-2); }
 /* Tokenized to the kit's TierRow geometry (padding 13px 16px, --r-md) — was raw hex + 13px 15px, a by-eye parallel of TierRow (parity audit 2026-07-19). */
-.hero.elegant .confrow{ display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; background:var(--card); border:none; border-radius:var(--r-md); padding:13px 16px; cursor:pointer; text-align:left; color:var(--ink); font:inherit; flex-wrap:wrap; transition:background var(--ms-fast) var(--ease-out), transform .1s var(--ease-out); }
+.hero.elegant .confrow{ display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; background:var(--card); border:none; border-radius:var(--r-md); padding:13px 16px; cursor:pointer; text-align:left; color:var(--ink); font:inherit; flex-wrap:wrap; transition:background var(--ms-fast) var(--ease-out), transform var(--ms-micro) var(--ease-out); }
 .hero.elegant .confrow:hover{ background:var(--steel-tint); }
 .hero.elegant .confrow:active{ transform:translateY(1px); }
 .hero.elegant .confrow .t{ font-size:15px; font-weight:600; }
@@ -1042,7 +1045,7 @@ h2.ask{ overflow-wrap:anywhere; }
 .decopt{ display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%;
   background:var(--card); border:none; border-radius:var(--r-row); padding:13px 16px; min-height:46px;
   cursor:pointer; text-align:left; color:var(--ink); font:inherit;
-  transition:background var(--ms-fast) var(--ease-out), transform .1s var(--ease-out); }
+  transition:background var(--ms-fast) var(--ease-out), transform var(--ms-micro) var(--ease-out); }
 .decopt:hover{ background:var(--steel-tint); }
 .decopt:active{ transform:translateY(1px); }
 /* COMBINED DECISION OPTIONS (host 2026-07-18): the pick shown once (emphasized, badged, with
@@ -1167,7 +1170,7 @@ h2.ask{ overflow-wrap:anywhere; }
 .decopt-right{ display:flex; align-items:center; gap:10px; flex:0 0 auto; }
 /* WHY THIS PICK on hover of "our pick" (Figma combined design): a tooltip, not a line. */
 .decopt-badge-wrap{ position:relative; display:inline-flex; outline:none; }
-.decopt-why{ position:absolute; top:calc(100% + 9px); right:0; width:250px; max-width:74vw; background:var(--carbon-panel); border:1px solid var(--carbon-line); border-radius:10px; padding:10px 12px; font-size:12.5px; font-weight:400; color:var(--muted); line-height:1.42; text-align:left; letter-spacing:0; z-index:40; box-shadow:0 10px 26px -6px var(--shadow-60); opacity:0; visibility:hidden; transform:translateY(-3px); transition:opacity .15s var(--ease-out), transform .15s var(--ease-out), visibility .15s; pointer-events:none; }
+.decopt-why{ position:absolute; top:calc(100% + 9px); right:0; width:250px; max-width:74vw; background:var(--carbon-panel); border:1px solid var(--carbon-line); border-radius:10px; padding:10px 12px; font-size:12.5px; font-weight:400; color:var(--muted); line-height:1.42; text-align:left; letter-spacing:0; z-index:40; box-shadow:0 10px 26px -6px var(--shadow-60); opacity:0; visibility:hidden; transform:translateY(-3px); transition:opacity var(--ms-fast) var(--ease-out), transform var(--ms-fast) var(--ease-out), visibility var(--ms-fast); pointer-events:none; }
 .decopt-badge-wrap:hover .decopt-why, .decopt-badge-wrap:focus-visible .decopt-why, .decopt-badge-wrap:focus-within .decopt-why{ opacity:1; visibility:visible; transform:none; }
 .decopt-arrow{ color:var(--faint); font-weight:800; flex:0 0 auto; }
 /* WORDS APART, STILL TWINS (board re-sit, 2026-07-30 — flagged as a CSS-side fix).
@@ -2425,7 +2428,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
   transition:opacity .9s var(--ease-standard), transform .9s var(--ease-standard), filter .9s var(--ease-standard)}
 .title-drop.in{opacity:1; transform:none; filter:blur(0)}
 .pre{opacity:0; transform:translateY(12px);
-  transition:opacity .55s var(--ease-standard), transform .55s var(--ease-standard)}
+  transition:opacity var(--ms-slow) var(--ease-standard), transform var(--ms-slow) var(--ease-standard)}
 .pre.in{opacity:1; transform:none}
 @keyframes glowonce{from{box-shadow:0 0 0 0 color-mix(in srgb, var(--steel) 55%, transparent)} to{box-shadow:0 0 0 20px transparent}}
 .glow-once{animation:glowonce .9s var(--ease-out) 1}
@@ -2483,7 +2486,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .rv-prov{display:block; margin-top:5px; font-size:var(--t-caption); letter-spacing:.03em; opacity:.85}
 /* the name + identity still LAND last (they are the conclusion, not the list) */
 .reveal-stage.rv-rack .rv-lastland{opacity:0; transform:translateY(6px); filter:blur(12px); transition:none;
-  animation:rvrackrow 1.2s cubic-bezier(.22,1,.36,1) both; animation-delay:calc(var(--i, 0)*1.8s)}
+  animation:rvrackrow 1.2s var(--ease-out) both; animation-delay:calc(var(--i, 0)*1.8s)}
 .reveal-stage.rv-rest .rv-lastland{opacity:1; transform:none; filter:none; animation:none}
 @keyframes rvrackrow{from{opacity:0; transform:translateY(6px); filter:blur(12px)} to{opacity:1; transform:none; filter:blur(0)}}
 /* the tick flares exactly as the front crosses its row */
@@ -2506,9 +2509,9 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 /* SETTLE — the baseline listing composes fast (the cards already told the
    story; this is the plan filing itself), then rest is static-full. */
 .reveal-stage.rv-settle .rv-slowrows .rv-line{opacity:0;
-  animation:rvcompose .7s cubic-bezier(.33,0,.2,1) both; animation-delay:calc(var(--i, 0)*.16s)}
+  animation:rvcompose var(--ms-fill) cubic-bezier(.33,0,.2,1) both; animation-delay:calc(var(--i, 0)*.16s)}
 .reveal-stage.rv-settle .rv-lastland{opacity:0; transform:translateY(6px); filter:blur(12px);
-  animation:rvrackrow .9s cubic-bezier(.22,1,.36,1) both; animation-delay:calc(var(--i, 0)*.12s + .35s)}
+  animation:rvrackrow .9s var(--ease-out) both; animation-delay:calc(var(--i, 0)*.12s + .35s)}
 .reveal-stage.rv-settle .rv-slowrows .rv-line::before{animation:rvracktick 1s var(--ease-out) both; animation-delay:calc(var(--i, 0)*.12s)}
 @keyframes rvcompose{from{opacity:0} to{opacity:1}}
 @media(prefers-reduced-motion:reduce){
@@ -2524,12 +2527,12 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .rv-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px}
 .rv-tile{background:color-mix(in srgb, var(--card) 82%, transparent); border:1px solid var(--line);
   border-radius:10px; padding:8px 10px; opacity:0; transform:scale(.965)}
-.rv-tile.in{opacity:1; transform:none; transition:opacity .7s cubic-bezier(.33,0,.2,1), transform .7s cubic-bezier(.33,0,.2,1)}
+.rv-tile.in{opacity:1; transform:none; transition:opacity var(--ms-fill) cubic-bezier(.33,0,.2,1), transform var(--ms-fill) cubic-bezier(.33,0,.2,1)}
 .rv-tile-t{font-size:9.5px; font-weight:650; letter-spacing:normal; color:var(--muted)}
 .rv-tile-v{font-size:11.5px; font-weight:600; color:var(--ink); line-height:1.35; margin-top:3px;
   display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
 .rv-grid-rest .rv-tile{opacity:1; transform:none}
-.rv-tile-compose{opacity:0 !important; animation:rvtilein .7s cubic-bezier(.33,0,.2,1) both !important;
+.rv-tile-compose{opacity:0 !important; animation:rvtilein var(--ms-fill) cubic-bezier(.33,0,.2,1) both !important;
   animation-delay:calc(var(--i, 0)*.16s) !important}
 @keyframes rvtilein{from{opacity:0; transform:scale(.965)} to{opacity:1; transform:none}}
 @media(prefers-reduced-motion:reduce){ .rv-tile,.rv-tile-compose{opacity:1!important; transform:none!important; animation:none!important} }
@@ -2587,13 +2590,13 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 
 .rv-scontent{transform-origin:left center}
 .rv-slabel{display:inline-block; transform-origin:left center; font:600 14px/1.15 var(--sans);
-  color:#5d6772; opacity:.34; transition:color .7s var(--ease-out), opacity .7s, transform .7s cubic-bezier(.33,0,.2,1)}
-.rv-sval{margin-top:3px; font-size:12px; line-height:1.35; color:#5a6570; opacity:.16; transition:color .7s, opacity .7s}
+  color:#5d6772; opacity:.34; transition:color var(--ms-fill) var(--ease-out), opacity var(--ms-fill), transform var(--ms-fill) cubic-bezier(.33,0,.2,1)}
+.rv-sval{margin-top:3px; font-size:12px; line-height:1.35; color:#5a6570; opacity:.16; transition:color var(--ms-fill), opacity var(--ms-fill)}
 /* Was opacity:.82 on top of the line's own fade: 4.32:1 at the reveal glow's
    worst stop (audit 2, lane F, P1-6). The line's own fade is the hierarchy. */
 .rv-swhy{color:inherit}
 .rv-sprov{margin-top:3px; font-size:var(--t-overline); font-weight:600; letter-spacing:.5px;
-  color:var(--carbon-ink-soft); opacity:.05; transition:opacity .7s}
+  color:var(--carbon-ink-soft); opacity:.05; transition:opacity var(--ms-fill)}
 
 /* visited (lit) — quiet, legible, on the record */
 .rv-snode.lit .rv-sdot{opacity:1}
@@ -2646,17 +2649,17 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .reveal-stage.rv-snap .rv-bloom{opacity:.95; transition-duration:.22s}
 .reveal-stage.rv-settle .rv-bloom{opacity:.4; transition-duration:.9s}
 /* camera: dolly out on the held breath, push in on the flash */
-.reveal-stage .reveal-inner{transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.reveal-stage .reveal-inner{transition:transform var(--ms-fill) var(--ease-out)}
 .reveal-stage.rv-gather .reveal-inner,.reveal-stage.rv-windup .reveal-inner{transform:scale(.988)}
 .reveal-stage.rv-snap .reveal-inner{transform:scale(1.016)}
 .rv-think{text-align:center; animation:rvfade .4s var(--ease-out) both}
 .rv-truthwrap{text-align:center; margin:26px auto 0; max-width:30rem}
 .rv-t-title{font-size:var(--t-overline); font-weight:650; letter-spacing:normal;
-  color:var(--carbon-ink-quiet); animation:rvrise .48s cubic-bezier(.22,1,.36,1) both}
+  color:var(--carbon-ink-quiet); animation:rvrise .48s var(--ease-out) both}
 .rv-t-what{font-family:var(--serif-read); font-style:normal; font-weight:500; font-optical-sizing:auto;
   font-size:clamp(22px,6.4cqw,27px); line-height:1.32; color:var(--ink); margin-top:10px;
-  animation:rvrise .48s cubic-bezier(.22,1,.36,1) .05s both}
-.rv-t-why{font-size:var(--t-meta); color:var(--carbon-ink-faint); margin-top:10px; animation:rvrise .48s cubic-bezier(.22,1,.36,1) .12s both}
+  animation:rvrise .48s var(--ease-out) .05s both}
+.rv-t-why{font-size:var(--t-meta); color:var(--carbon-ink-faint); margin-top:10px; animation:rvrise .48s var(--ease-out) .12s both}
 @keyframes rvrise{from{opacity:0; transform:translateY(26px); filter:blur(7px)} to{opacity:1; transform:none; filter:blur(0)}}
 @keyframes rvfade{from{opacity:0} to{opacity:1}}
 /* the traveling bead — breathes through the truths, swells on the gather,
@@ -2670,7 +2673,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
   transition:width .5s var(--ease-out), height .5s var(--ease-out), box-shadow .5s var(--ease-out)}
 .reveal-stage.rv-windup .rv-bead{width:13px; height:13px; margin:-6.5px 0 0 -6.5px;
   transform:translateY(9px) scale(.9); animation:none;
-  transition:transform .15s ease-in; box-shadow:0 0 24px 5px rgba(78,104,119,.8)}
+  transition:transform var(--ms-fast) ease-in; box-shadow:0 0 24px 5px rgba(78,104,119,.8)}
 @keyframes rvbreathe{0%,100%{transform:scale(1)} 50%{transform:scale(1.35)}}
 .rv-namewrap{position:relative; text-align:center; margin-top:36vh}
 /* sparks — arc out of the period under drag + gravity */
@@ -2696,7 +2699,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .rv-idline{text-align:center; margin-top:var(--sp-4); color:var(--carbon-ink-quiet); animation:rvfade .5s var(--ease-out) .3s both}
 /* the assemble — the verbatim listing cascades in, one row per tick, sweep on arrival */
 .rv-cascade .rv-line{opacity:0; transform:translateY(-10px); transition:none;
-  animation:rvrow .46s cubic-bezier(.22,1,.36,1) both; animation-delay:calc(var(--i, 0)*110ms)}
+  animation:rvrow .46s var(--ease-out) both; animation-delay:calc(var(--i, 0)*110ms)}
 @keyframes rvrow{
   0%{opacity:0; transform:translateY(-10px); background:linear-gradient(90deg, rgba(78,104,119,.16), transparent)}
   60%{opacity:1; background:linear-gradient(90deg, rgba(78,104,119,.1), transparent)}
@@ -2707,7 +2710,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 }
 
 /* ── First-run welcome: lines settle in top-to-bottom, ease-out, no bounce ── */
-.welcome section > *{opacity:0; transform:translateY(12px); animation:welcomein .55s var(--ease-standard) both}
+.welcome section > *{opacity:0; transform:translateY(12px); animation:welcomein var(--ms-slow) var(--ease-standard) both}
 .welcome section > *:nth-child(2){animation-delay:.09s}
 .welcome section > *:nth-child(3){animation-delay:.18s}
 .welcome section > *:nth-child(4){animation-delay:.3s}
@@ -2893,6 +2896,20 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .wx-body{padding:0 14px 14px}
 .wx-headline{margin:0; font-size:var(--t-body-s); font-weight:600; color:var(--ink); line-height:1.45}
 @media(prefers-reduced-motion:reduce){.wxpill{animation:none}}
+
+/* ── The weather band: beside the sidebar the pill is IN the plan column, above the board, never over it (owner 12/16/2026,
+   1440 screenshot: the fixed capsule sat on the plan's own text, in the ground's tone, with a gray cloud for a signal).
+   A raised plate; the "needs you" ring while the rain plan is missing (the one status source), plain once it is set. ── */
+.wx-band:empty{display:none}
+.wx-band{padding:var(--sp-4) var(--sp-5) 0}
+.wx-band .wxpill{position:static; animation:none; transition:none; display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2) var(--sp-3);
+  padding:0 var(--sp-3) 0 0; overflow:visible; background:var(--bg); -webkit-backdrop-filter:none; backdrop-filter:none; border:1px solid transparent; box-shadow:var(--neu-raise-sm)}
+.wx-band .wxpill.wx-needs{border-color:var(--neu-c-led-warn-ring)}
+.wx-band .wxpill-head{flex:1 1 280px; width:auto; min-height:var(--tap-min,44px); padding:var(--sp-2) var(--sp-4)}
+.wx-band .wx-line{white-space:normal; overflow:visible; text-overflow:clip}
+.wx-band .wx-open{flex:none; font-size:var(--t-meta); font-weight:700; color:var(--ink-soft)}
+.wx-band .wx-key{flex:none; min-height:var(--tap-min,44px)}
+.wx-band .wx-body{flex:1 0 100%; padding:0 var(--sp-4) var(--sp-4)}
 
 /* ── InviteV2 stationery (the approved motion-demo spec, verbatim recipe):
    linen weave = deterministic 1px threads at 3/4px pitch + stitched noise
@@ -3142,7 +3159,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .lodge-opt{ display:flex; gap:10px; align-items:flex-start; width:100%; text-align:left;
   padding:10px; border-radius:10px; cursor:pointer; white-space:normal;
   background:rgba(255,255,255,.55); border:1.5px solid rgba(196,178,148,.6); color:#1a1a1a;
-  transition:border-color 150ms ease, background-color 150ms ease; }
+  transition:border-color var(--ms-fast) ease, background-color var(--ms-fast) ease; }
 .lodge-opt[aria-checked="true"]{ border-color:#3E7A5A; background:rgba(62,122,90,.10); }
 .lodge-opt:focus-visible{ outline:2px solid #3E7A5A; outline-offset:-2px; }
 /* The invite centres its fine print by default (it is stationery). Inside a card
@@ -3437,7 +3454,8 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 /* OptionList — the calm open-picker radio-list (replaces .chip/.pill-grid clusters).
    Dot fills on the selected row; hairline dividers; no bordered pills. */
 .optlist{display:flex; flex-direction:column}
-/* 44px FLOOR (2026-08-17). Measured at 40-41px, under the tap floor UX_03 rule 8
+/* THE FILE'S TAP MINIMUM, --tap-min (owner 12/17/2026; was the raw 44 literal, under the 46 every other control in this file uses).
+   Gate: e2e/optionRowsClearTheTapMin.spec.mjs. History, 44px FLOOR (2026-08-17). Measured at 40-41px, under the tap floor UX_03 rule 8
    sets and `mobileTapFloor.spec.mjs` enforces. It went unmeasured for as long as
    OptionList only appeared on surfaces that sweep does not visit; putting one in
    the account panel — a surface the sweep DOES measure — turned it red at once
@@ -3445,7 +3463,10 @@ button:disabled, .cta:disabled{ pointer-events:none; }
    Fixed on the class, not the new usage: a 40px control row was under the floor
    on every one of its 11 call sites, and scoping the fix to my own would have
    left the same defect everywhere else while making the gate green. */
-.optrow{display:flex; align-items:center; gap:11px; width:100%; text-align:left; min-height:44px;
+/* A SENTENCE UNDER A CHOICE (couples Your days, 390px: "A table for two each night" wrapped to three lines beside its note). The row wraps: a short
+   note (an amount) still sits right-flush on the label's line; one that does not fit beside the label drops to its own line, indented to the label.
+   Shared by every OptionList; the depth look (neu-sections.css) stacks them itself. */
+.optrow{display:flex; flex-wrap:wrap; align-items:center; gap:11px; row-gap:2px; width:100%; text-align:left; min-height:var(--tap-min);
   background:none; border:none; padding:11px var(--sp-2); font:inherit; cursor:pointer; color:var(--ink)}
 .optrow + .optrow{border-top:1px solid var(--line)}
 .optdot{width:10px; height:10px; border-radius:50%; border:1.5px solid var(--muted); flex:0 0 auto}
@@ -3453,7 +3474,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .optrow.on .optdot{background:var(--sel-line); border-color:var(--sel-line)}
 .optlabel{font-size:var(--t-row); color:var(--ink-soft)}
 .optrow.on .optlabel{color:var(--sel-ink); font-weight:650}
-.optsub{margin-left:auto; font-size:var(--t-meta); color:var(--muted)}
+.optsub{margin-left:auto; padding-left:21px; font-size:var(--t-meta); color:var(--muted)}
 /* A choice's note under its label ("Covers your plan", the budget question, 11/26/2026). */
 .optnote{display:block; font-size:var(--t-row-sub); color:var(--muted); font-weight:500}
 /* THE BUDGET QUESTION (owner, 11/26/2026: "As rendered is fine"). Spacing for the
@@ -3591,6 +3612,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .vcard{background:var(--card); border:1px solid var(--line-soft); border-radius:var(--r-lg);/* card-radius unification (was 18px) — see .card */
   padding:var(--pad-card-compact); margin-bottom:var(--sp-3); cursor:pointer; box-shadow:inset 0 1px 0 var(--sheen);/* audit R2 */
   transition:border-color var(--ms-ambient) var(--ease-standard), box-shadow var(--ms-ambient) var(--ease-standard)}
+.vcard:focus-visible{outline:2px solid var(--steel); outline-offset:3px}
 .vcard.open{border-color:var(--steel-tint); box-shadow:inset 0 1px 0 var(--sheen), 0 10px 30px -18px rgba(0,0,0,.3)}
 .vc-head{display:flex; align-items:center; gap:var(--sp-3)}
 /* 24px, down from 40 (ruling clause 2: "monogram to 20px or gone"). At 40 the
@@ -4266,7 +4288,7 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
    MEASURED at 1440 before this rule: stagewrap 20px, splash 48px, app 0px —
    three different corners stacked on the same rectangle, the same defect the
    sheet carried until the parity pass. The splash now takes the frame's. */
-.stagewrap[data-rail="1"] > .splash{ border-radius:var(--r-xl); }
+.stagewrap[data-rail="1"] > .splash{ border-radius:inherit; } /* the frame's own corner, one source (neu and touch: 0; the plain card: --r-xl) */
 /* KEEP pointer-events during the fade: with `none`, a second impatient tap
    inside the var(--ms-base) fade hit-tests through the still-visible overlay and
    invisibly presses whatever sits beneath — live-verified consuming the
@@ -4787,12 +4809,12 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
 /* — CONFIRMATIONS — */
 /* #1 settle beat / #10 handoff-in: the ask is keyed to queue[0], so React
    remounts it on every roll — the new question rises on a spring. */
-.hero.elegant .ask{ animation: askrise .5s linear(0,.5 40%,1.1 70%,.96 85%,1) both; }
+.hero.elegant .ask{ animation: askrise var(--ms-enter) var(--ease-out) both; }
 @keyframes askrise{ from{ opacity:0; transform:translateY(22px); } to{ opacity:1; transform:none; } }
 /* #11 guide breath: the human voice arrives a beat after the headline,
    letter-spacing relaxing to rest. */
-.hero.elegant .verdict{ animation: guidebreath .8s var(--ease-out) .12s both; }
-@keyframes guidebreath{ from{ opacity:0; letter-spacing:.06em; } to{ opacity:1; letter-spacing:0; } }
+.hero.elegant .verdict{ animation: guidebreath var(--ms-enter) var(--ease-out) var(--ms-press) both; }
+@keyframes guidebreath{ from{ opacity:0; } to{ opacity:1; } }
 /* #2 keycap press: settles physically depress. */
 .hero.elegant .cta:active, .hero.elegant .decopt:active{ transform:translateY(2px); }
 /* #3 toast lands with one soft bounce; ok tone carries a green edge glow. */
@@ -4819,14 +4841,14 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
 .eprog.is-done .eprog-labels span:last-child{ color:var(--ok); }
 /* #6 card exhale: a receipted card compresses, releases, quiets — rides the
    existing okring beat. */
-.card.hero-card.receipted{ animation: okring 700ms var(--ease-out) both, cardexhale .55s var(--ease-out) .1s both; }
+.card.hero-card.receipted{ animation: okring var(--ms-fill) var(--ease-out) both, cardexhale var(--ms-slow) var(--ease-out) .1s both; }
 @keyframes cardexhale{ 35%{ transform:scale(.97); } 100%{ transform:scale(1); } }
 
 /* — ENTRANCES — */
 /* #9 day-of ceremony: eyebrow → "It's today." → the one card, 120ms stagger,
    fires once per mount of the day-of board. */
 .hero.elegant.is-dayof .ev-eyebrow{ animation: dayrise .32s var(--ease-out) .05s both; }
-.hero.elegant.is-dayof .ask{ animation: askrise .5s linear(0,.5 40%,1.1 70%,.96 85%,1) .21s both; }
+.hero.elegant.is-dayof .ask{ animation: askrise var(--ms-enter) var(--ease-out) .21s both; }
 .hero.elegant.is-dayof .hero-card{ animation: dayrise .36s var(--ease-out) .4s both; }
 @keyframes dayrise{ from{ opacity:0; transform:translateY(28px); } to{ opacity:1; transform:none; } }
 /* #12 pull-handle nudge: one wordless double-bob, 3s after the board mounts. */
@@ -5394,7 +5416,7 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
   min-height:var(--tap-min);
   font-family:inherit; font-size:13.5px; font-weight:500; line-height:1.25;
   color:var(--muted);
-  transition:color .14s var(--ease-out), background-color .14s var(--ease-out);
+  transition:color var(--ms-fast) var(--ease-out), background-color var(--ms-fast) var(--ease-out);
 }
 /* The icon inherits the row's colour, so state is expressed once (UX_02: the
    colour budget is spent on state, never on ornament). flex:0 0 auto keeps the
@@ -8829,7 +8851,7 @@ button.vc-pill::after{
 .pv-stage{ position:relative; flex:1; min-height:0; margin:0 8px; user-select:none; -webkit-user-select:none; }
 .pv-img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
 .pv-thumb{ filter:blur(6px); transform:scale(1.01); }
-.pv-full{ opacity:0; transition:opacity .2s ease; }
+.pv-full{ opacity:0; transition:opacity var(--ms-base) ease; }
 .pv-full.is-in{ opacity:1; }
 .pv-missing{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:rgba(244,242,238,.7); }
 .pv-nav{ position:absolute; top:50%; transform:translateY(-50%); font-size:26px; line-height:1; padding:0; width:44px; }
@@ -9117,6 +9139,11 @@ button.vc-pill::after{
 @media (pointer:coarse) and (max-width:1279px){
   .stagewrap[data-rail="0"] > .splash{ border-radius:0; }
 }
+/* THE DEPTH LOOK'S FRAME IS CAPPED AT --neu-sz-stageMax AND CENTERED, so above 1680 the splash that fills it left a page-colored band each side.
+   From 1024 the splash is the viewport (fixed: the frame is not transformed here), square like the frame it sits in. */
+@media (min-width:1024px){
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] > .splash{ position:fixed; border-radius:0; }
+}
 @media (pointer:coarse){
   .stagewrap[data-rail="0"]:has(> .app > .content.welcome) > .splash{ border-radius:0; }
   .stagewrap[data-rail="0"]:has(> .app > .content.welcome) > .app{ border-radius:0; box-shadow:none; }
@@ -9128,6 +9155,21 @@ button.vc-pill::after{
     margin:0; transform:none;
   }
   .stagewrap[data-rail="0"]:has(> .app > .content.welcome) > .app{ height:100%; min-height:0; }
+}
+/* THE SAME FOR A MOUSE, FROM 1024 (owner 12/16/2026: "edges of splash are rounded on desktop"). The welcome gate on a desktop is the command surface
+   (.stagewrap--responsive-command), which the touch rules above never named, so a mouse kept an inset 1280x840 card with the 48px phone bezel on the
+   splash and the app. The localhost ?stage=phone silhouette carries no such class, so it keeps its bezel: only a real phone silhouette has one. */
+@media (min-width:1024px){
+  .stagewrap--responsive-command[data-rail="0"]:has(> .app > .content.welcome) > .splash{ border-radius:0; }
+  .stagewrap--responsive-command[data-rail="0"]:has(> .app > .content.welcome) > .app{ border-radius:0; box-shadow:none; }
+}
+@media (min-width:1280px){
+  .stagewrap--responsive-command[data-rail="0"]:has(> .app > .content.welcome){
+    width:auto; max-width:none;
+    height:100dvh; max-height:none;
+    margin:0; transform:none;
+  }
+  .stagewrap--responsive-command[data-rail="0"]:has(> .app > .content.welcome) > .app{ height:100%; min-height:0; }
 }
 
 /* ── THE DINNER INSIDE THE TRIP (owner decision 11/21/2026, "B with A's money") ──
@@ -9436,7 +9478,7 @@ button.tt-row{ cursor:pointer; }
    pill or anything in it; the current phase is outlined. It tucks away while
    she scrolls down and comes back when she scrolls up. */
 .tt-bar.tt-pill{ left:16px; right:16px; bottom:calc(12px + env(safe-area-inset-bottom,0px)); height:auto; padding:4px; background:none; border:1px solid var(--line); border-radius:999px; box-shadow:none;
-  transition:transform .24s var(--ease-out), opacity .2s var(--ease-out); }
+  transition:transform var(--ms-enter) var(--ease-out), opacity var(--ms-base) var(--ease-out); }
 .tt-bar.tt-pill.is-hidden{ transform:translateY(calc(100% + 24px)); opacity:0; pointer-events:none; }
 .tt-pill .tt-bar-in{ display:flex; align-items:center; gap:0; }
 .tt-pill .tt-seg{ display:flex; flex:1 1 auto; min-width:0; gap:0; padding:0; background:none; border:0; border-radius:0; box-shadow:none; }
@@ -9620,7 +9662,7 @@ button.tt-row{ cursor:pointer; }
   to{ outline-color:color-mix(in srgb, var(--steel-soft) 45%, transparent); }
 }
 [data-cue]{ outline:3px solid color-mix(in srgb, var(--steel-soft) 45%, transparent); outline-offset:0;
-  animation:cue-breathe 1.2s cubic-bezier(.2,0,0,1) 0s 2, cue-settle .6s ease-out 2.4s forwards; }
+  animation:cue-breathe 1.2s var(--ease-standard) 0s 2, cue-settle .6s ease-out 2.4s forwards; }
 /* A field is focused when the hero settles, and its focus ring is the outline,
    so on a field the cue is the render's own ring, a box-shadow (a field casts
    none of its own). */
@@ -9631,7 +9673,7 @@ button.tt-row{ cursor:pointer; }
   to{ box-shadow:0 0 0 3px color-mix(in srgb, var(--steel-soft) 45%, transparent); } }
 input[data-cue], textarea[data-cue]{ outline:revert-layer; border-color:color-mix(in srgb, var(--steel-soft) 42%, transparent);
   box-shadow:0 0 0 3px color-mix(in srgb, var(--steel-soft) 45%, transparent);
-  animation:cue-breathe-ring 1.2s cubic-bezier(.2,0,0,1) 0s 2, cue-settle-ring .6s ease-out 2.4s forwards; }
+  animation:cue-breathe-ring 1.2s var(--ease-standard) 0s 2, cue-settle-ring .6s ease-out 2.4s forwards; }
 @media (prefers-reduced-motion: reduce){ [data-cue], input[data-cue], textarea[data-cue]{ animation:none; } }
 /* The hero card and its editor slot clip their contents (overflow hidden and
    clip); while they hold the cue they clip 16px out, so the ring is not cut. */
@@ -10098,7 +10140,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
   background:var(--bg); border-top:1px solid var(--line-soft); }
 .shell-tab{ flex:1 1 0; min-width:44px; min-height:48px; margin:0; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
   background:none; border:0; border-radius:var(--r-sm); color:var(--muted); font:inherit; font-size:var(--t-tag); font-weight:550; line-height:1.2; cursor:pointer;
-  -webkit-tap-highlight-color:transparent; transition:opacity .12s var(--ease-out); }
+  -webkit-tap-highlight-color:transparent; transition:opacity var(--ms-press) var(--ease-out); }
 .shell-tab svg{ width:24px; height:24px; flex:none; }
 .shell-tab.on{ color:var(--steel-soft); font-weight:650; }
 .shell-tab:active{ opacity:.6; }
@@ -10128,10 +10170,13 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .stagewrap[data-shell="new"] > .shell-cta .mini{ width:100%; min-height:var(--tap-min); margin:0; justify-content:center; }
 .stagewrap[data-shell="new"] > .shell-tabs{ position:relative; order:4; flex:none; }
 /* The privacy note, a row in the page like the other notices. */
-.shell-note{ display:flex; align-items:flex-start; gap:12px; margin:12px 20px 0; padding:12px 12px 12px 16px; background:var(--card); border-radius:var(--r-md); }
-.shell-note-t{ flex:1 1 auto; margin:0; font-size:var(--t-meta); line-height:1.45; color:var(--muted); }
+/* The sentence takes the card's full width, its two actions in a row under it.
+   Beside it, "Turn this off" and the ✕ took 155px of a 295px card and left the
+   sentence a 100px column (live iOS Safari check, 12/16/2026). */
+.shell-note{ display:flex; flex-wrap:wrap; align-items:flex-start; gap:8px 12px; margin:12px 20px 0; padding:12px 12px 12px 16px; background:var(--card); border-radius:var(--r-md); }
+.shell-note-t{ flex:1 1 100%; margin:0; font-size:var(--t-meta); line-height:1.45; color:var(--muted); }
 .shell-note-t b{ color:var(--ink); font-weight:600; }
-.shell-note-acts{ display:flex; align-items:center; gap:4px; flex:none; }
+.shell-note-acts{ display:flex; align-items:center; justify-content:space-between; gap:4px; flex:1 1 100%; }
 /* The lead under the question is detail, one tap down (UX_12 §1.4): the pick
    row says "our pick" and the button says what happens. */
 .board[data-shell-view="next"] .decopts-lead{ display:none; }

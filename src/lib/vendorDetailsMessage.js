@@ -29,6 +29,7 @@ import { fmtLongDate } from './doItForMe';
 import { startTimeIsConfirmed, parseClock } from './startTime';
 import { briefGuestCount, briefDietCounts, briefFeedsGuests } from './vendorBrief';
 import { DIET_TAGS } from './dietRows';
+import { hostNameFor } from './hostNameFor';
 
 const HOMEISH = /^(backyard|back\s?yard|home|house|my place|host'?s home|our (place|home|backyard))$/i;
 const clean = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
@@ -115,11 +116,6 @@ export function vendorGreetingName(vendor) {
   return first || clean(v.name);
 }
 
-export function hostSignName(event, profile) {
-  const e = event || {}, p = profile || {};
-  return clean(e.hostName) || clean(e.hostNames) || clean(p.name);
-}
-
 /**
  * The pre-written "send the details" message.
  * @returns {{ subject: string, body: string }}
@@ -129,7 +125,7 @@ export function buildVendorDetailsMessage({ vendor, event, profile, link } = {})
   const sentences = [];
 
   const greet = vendorGreetingName(v);
-  const host = hostSignName(e, profile);
+  const host = hostNameFor(e, profile);   // the one reader (lib/hostNameFor)
   if (greet && host) sentences.push(`Hi ${greet}, it’s ${host}.`);
   else if (greet) sentences.push(`Hi ${greet}!`);
   else if (host) sentences.push(`Hi, it’s ${host}.`);

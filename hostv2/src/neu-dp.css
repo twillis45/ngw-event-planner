@@ -25,15 +25,19 @@
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"]:has(.neu-dp-plate) .yp-row:not([data-yp-open]):has(.yp-st.is-now){ transform:none; box-shadow:var(--neu-raise-sm), var(--neu-c-rim-raise); }
 
 /* ── inside the plate ── */
-[data-neu] .neu-dp-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:var(--neu-sp-gap); }
-[data-neu] .neu-dp-id{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); flex:1 1 0; min-width:0; }
+/* THE LIT KEY SITS BELOW THE NAME BLOCK, AT FULL WIDTH, FOR EVERY KEY (owner screenshot 12/16/2026). Beside the name it was fine while the key said "Open";
+   once it named the work ("Answer the 3 guest questions", "Draft my checklist from the playbook") it took most of a 444px plate head and squeezed the name block
+   to as little as 29px, so "Guests & invite" wrapped and "Next: Your answers · 3 to answer" left "· 3 to answer" alone. No key length fits beside the name,
+   so one rule: the name block takes the head's whole width and the key drops under it. Measured by e2e/aPlateHeaderNeverOrphansItsNextLine.spec.mjs. */
+[data-neu] .neu-dp-head{ display:flex; flex-direction:column; align-items:stretch; gap:var(--neu-sp-gap); }
+[data-neu] .neu-dp-id{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); min-width:0; }
 [data-neu] .neu-dp-kick{ margin:0; font-size:var(--neu-ty-sub); color:var(--neu-c-muted); }
 [data-neu] .neu-dp-title{ margin:0; font-size:var(--neu-ty-title); font-weight:800; line-height:1.1; letter-spacing:-.02em; color:var(--neu-c-ink); }
-[data-neu] .neu-dp-lede{ margin:0; font-size:var(--neu-ty-body); line-height:1.45; color:var(--neu-c-ink2); }
+[data-neu] .neu-dp-lede{ margin:0; font-size:var(--neu-ty-body); line-height:1.45; color:var(--neu-c-ink2); text-wrap:balance; }
 [data-neu] .neu-dp-body{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); min-width:0; }
 [data-neu] .neu-dp-plain{ margin:0; font-size:var(--neu-ty-body); line-height:1.45; color:var(--neu-c-muted); }
-/* the plate's one lit key sits at the head, beside the name it opens, where the canvas's round control sits */
-[data-neu] .neu-dp-plate .neu-dp-key{ flex:none; width:auto; gap:var(--neu-sp-gapTight); padding-inline:var(--neu-sp-pad); }
+/* the plate's one lit key sits at the head, under the name it opens, the head's full width (see .neu-dp-head) */
+[data-neu] .neu-dp-plate .neu-dp-key{ flex:none; width:100%; gap:var(--neu-sp-gapTight); padding-inline:var(--neu-sp-pad); }
 /* Money's picture lives in the plate without its own plate, and without the switch (the page has "Line by line") */
 [data-neu] .neu-dp-plate .neu-dp-cols{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); }
 [data-neu] .neu-dp-plate .neu-dp-cols .neu-vp-col{ padding:0; background:none; box-shadow:none; gap:var(--neu-sp-gap); }
@@ -44,8 +48,8 @@
 [data-neu] .neu-dp-plate .neu-vp-rail{ align-self:stretch; }
 
 /* ONE PLAN LIST (owner 12/15/2026): the selected tile of Your plan (the open one beside a plate, else the lit one) reads like the selected sidebar rows: icon and label in the accent ink (the same token) and the same 3px bar; the well and weight stay. */
-[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-yp-sel]{ color:var(--neu-c-accent-ink); }
-[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-yp-sel] .neu-yp-key{ color:var(--neu-c-accent-ink); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-yp-sel]{ color:var(--neu-c-selected-ink); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-yp-sel] .neu-yp-key{ color:var(--neu-c-selected-ink); }
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-yp-sel]::before{ content:''; position:absolute; left:0; top:var(--neu-r-keyBig); bottom:var(--neu-r-keyBig); width:var(--neu-sz-railMark); border-radius:0 var(--neu-sz-bandR) var(--neu-sz-bandR) 0; background:var(--neu-c-bar); pointer-events:none; }
 /* the Next tag: what the plan says to do next, quiet, in the ink and line tokens; the legend's swatch is the same tag */
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .yp-nx{ position:absolute; top:var(--neu-sp-gapRow); left:var(--neu-sp-gap); width:auto; height:auto; clip:auto; overflow:visible; padding:0 var(--neu-sp-gapRow); border:1px solid var(--neu-c-line); border-radius:var(--neu-r-row); font-size:var(--neu-ty-small); line-height:1.3; font-weight:500; color:var(--neu-c-ink2); white-space:nowrap; pointer-events:none; }

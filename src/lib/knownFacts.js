@@ -24,7 +24,7 @@
 // PURE: no I/O, no clock, no storage. A LEAF: it imports no playbook module, so
 // playbooks/index.js and choiceProvenance.js can both read it.
 import { guestCountFor, SOURCE_PLAYBOOK_TYPICAL } from './guestCountFor';
-import { venueFor, isHomeVenueName } from './venueFor';
+import { venueFor, isHomeVenueName, placeKindOfName } from './venueFor';
 import { parseStartMinutes, eventClock } from './eventWhen';
 import { dietTagsFor, ALLERGY_TAGS } from './dietRows';
 
@@ -67,44 +67,16 @@ export function bandFor(options, n) {
 }
 
 // ── Where it is, and what kind of place that is ─────────────────────────────
-// Read from the venue name the host gave. Order matters: a "courthouse" is not
-// a hall, a "beer garden" is a bar before it is a garden.
-const KIND_WORDS = [
-  ['courthouse', /\b(courthouse|city hall|registry office|county clerk)\b/i],
-  // "café" ends in a letter that \b does not count as a word letter, so it is
-  // matched on its own: with a trailing \b, "La Plazuela Café" was no kind.
-  ['restaurant', /\b(restaurant|bistro|grill|kitchen|cafe|trattoria|steakhouse|tavern|brasserie|osteria|diner|eatery|cantina|taqueria|pizzeria|chophouse|supper club|ale\s?house)\b|\bcafé(?![\p{L}\p{N}_])/iu],
-  ['bar', /\b(bar|pub|brewery|brewing|taproom|winery|lounge|beer garden)\b/i],
-  ['hotel', /\b(hotel|resort|marriott|hilton|hyatt|westin|sheraton)\b/i],
-  // Not a VFW or Legion post: whether one is a hall, a bar or a restaurant room
-  // is the guess the 11/15/2026 ruling refused, so it is asked.
-  ['hall', /\b(hall|ballroom|banquet|salon|salón|clubhouse|community center|civic center|parish)\b/i],
-  ['park', /\b(park|pavilion)\b/i],
-  ['beach', /\b(beach|coast|shore)\b/i],
-  ['office', /\b(office|headquarters|workplace)\b/i],
-  ['backyard', /\b(back\s?yard|yard|garden|patio|lawn)\b/i],
-];
-const BACKYARD_WORDS = /\b(back\s?yard|yard|garden|patio|deck|lawn|outside|outdoors?)\b/i;
-
-// The kind a place's name or description says ("Coyote Grill" → restaurant,
-// "community hall" → hall), or null when the words say none. The one reader:
-// the venue calls (venueKindOf) and the dinner's money (tripFood) both ask it.
-export function placeKindOfName(name) {
-  const n = String(name || '').trim();
-  if (!n) return null;
-  const hit = KIND_WORDS.find(([, re]) => re.test(n));
-  return hit ? hit[0] : null;
-}
+// The kind is read by venueFor (placeKind), the one reader; this file keeps the
+// shape the venue calls ask for.
+export { placeKindOfName };
 
 export function venueKindOf(event) {
   const vf = (() => { try { return venueFor(event); } catch (_e) { return null; } })();
   if (!vf || !vf.isSet) return null;
   const name = String(vf.name || '').trim();
   if (/^(tbd|tba)$/i.test(name)) return null;
-  if (vf.isHome || isHomeVenueName(name)) {
-    return { name, kind: BACKYARD_WORDS.test(name) ? 'backyard' : 'home', isHome: true, line: vf.displayLine || name };
-  }
-  return { name, kind: placeKindOfName(name), isHome: false, line: vf.displayLine || name };
+  return { name, kind: vf.placeKind, isHome: !!vf.isHome || isHomeVenueName(name), line: vf.displayLine || name };
 }
 
 // The option(s) of a place call that name this kind of place.

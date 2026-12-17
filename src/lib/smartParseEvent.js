@@ -128,7 +128,9 @@ export function parseSmartEventText(text, opts = {}) {
   // alone and marked "Pupusa Gathering", "Ethiopian Coffee Ceremony" and
   // "Repast" as guesses — all three are found by the SECOND step, so comparing
   // against only the first said "guess" about types the host had named exactly.
-  const _resolveType = (text) => {
+  const _resolveType = (rawText) => {
+    // An iPhone types ’ for ' (smart punctuation): "New Year’s Eve" must resolve as "New Year's Eve" (live Safari run 12/16/2026: it was a Birthday).
+    const text = String(rawText || '').replace(/[‘’]/g, "'");
     let out = null;
     try { const c = resolveCanonicalType(text); if (c && HOST_TYPES.includes(c)) out = c; } catch { out = null; }
     if (!out) {
@@ -915,6 +917,11 @@ export function parseSmartEventText(text, opts = {}) {
     // unused, twice; the plan then offered "We'll cook it". Kept verbatim, so
     // the kind reader knows it is a restaurant. A town after it ("at a
     // restaurant in Atlanta") is still reported, as ruled in #228.
+    // A PRIVATE ROOM AT A RESTAURANT (NYE-25 #1, 12/16/2026): "renting a private
+    // room at a restaurant" was listed as not made into the plan and no place
+    // was kept. Kept the same way, verbatim and unnamed, so the one kind reader
+    // reads a restaurant; a restaurant she names ("at Harbor Grill") is named below.
+    || t.match(/\b((?:a|the)\s+private\s+(?:dining\s+)?(?:room|space|area)\s+(?:at|in|of)\s+(?:a|the)\s+restaurant)\b/i)
     || t.match(/\bat\s+(a\s+restaurant\s+(?:downtown|uptown|nearby|close by|in town))\b/i)
     || t.match(new RegExp('\\b(?:in|at)\\s+((?:my|our)\\s+' + REL_ONE + '(?:[\'\u2019]s|s[\'\u2019]))(?=\\s*(?:[,.;!?]|$)|\\s+(?:in|on|for|this|next|with|from|over|during|and)\\b|\\s+\\d)', 'i'));
   const venuePhrase = vm ? vm[1].charAt(0).toUpperCase() + vm[1].slice(1) : '';

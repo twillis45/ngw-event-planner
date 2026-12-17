@@ -1,5 +1,192 @@
 [
   {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "Guests open in place on Seats and Food",
+    "bullets": [
+      "On Seats and on Food, a guest opens in a panel over the page, so you stay where you were.",
+      "A guest with no meal chosen counts as Standard, the same on the food tally, the table breakdown and the guest sheet.",
+      "The + and ... keys on Guests open their sheets."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "Who's helping counts people, not jobs",
+    "bullets": [
+      "One person bringing seven dishes is one helper with seven items, shown once, not seven rows.",
+      "Space, seats & helpers no longer says \u201cAll covered\u201d while a helper is still unconfirmed, and the button says who and how many: \u201cConfirm Vida's 7 items.\u201d"
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "A venue named Blake House no longer plans for rain",
+    "bullets": [
+      "The rain plan used to treat any name that merely contained a word like lake, barn, field or tent as outdoors. Blake House, Barnes Hotel and Springfield Inn did, and so did notes that said tentative.",
+      "Now the word has to stand on its own or end the usual way, as in The Lake House, Lakeside Pavilion, Smith Farm or Old Barn, so those still plan for rain.",
+      "A parking garage no longer counts as a park."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "A New Year's Eve in a restaurant or hotel stops asking you to host",
+    "bullets": [
+      "New Year's Eve now asks whether it is at home, in a restaurant, in a hotel or in a hall. Name a restaurant or a hotel and it already knows.",
+      "In a restaurant's or a hotel's room, the neighbors, the midnight station, the pourers, the bottles, the confetti, the cleanup kit and the morning-after cleaner leave your plan. The toast, the rides home and the headcount stay.",
+      "At home or in a rented hall nothing changes."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "Easier to tap, easier to read",
+    "bullets": [
+      "Choice rows, like the ones in You & settings, are a little taller, so they are easier to tap.",
+      "On the light theme, the icon on an amber \u201cNeeds you\u201d tile is now dark like its words. The amber stays on the dot and the glowing edge."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "A trip's food page stops contradicting itself",
+    "bullets": [
+      "On a cruise or an all-inclusive stay, the Food page no longer says the day needs a caterer or dishes to bring. It says there is nothing to shop for, because the stay serves the meals.",
+      "A trip's Food page says \u201cWhere you eat, and who pays\u201d under its title, not \u201cMenu, shopping list and who brings what.\u201d"
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
+    "headline": "Planned meals now count in your budget",
+    "bullets": [
+      "On a trip where you pay for the group dinners out, your budget now includes them as a planned estimate, marked est., once you have said how many guests are coming.",
+      "Meals with no price are counted (\u201c3 meals not priced\u201d) instead of reading as $0, and a hotel trip no longer shows a grocery estimate as the celebration dinner.",
+      "Who pays for dinners out is only what you pick. A shared pool no longer decides it for you."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
+    "headline": "Dining out is not a reason to hire",
+    "bullets": [
+      "A hotel or a day trip means meals out, so its card offers no \u201cHire a caterer\u201d and no \u201cReady-to-eat dishes.\u201d It points to Food across the trip.",
+      "\u201cEaten out\u201d now reads \u201cDining out\u201d everywhere, and the sentences say \u201cyou will eat out.\u201d",
+      "A row with nothing to show yet, like the shopping list on a mix of places, now reads only its question, with no stray dash in front."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
+    "headline": "Vendor types typed as plurals work again",
+    "bullets": [
+      "Typing Photographers, DJs, Florists or Bartenders as a vendor type gets the right questions and promises again.",
+      "Hairstylist and Makeup artist are recognized too."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
+    "headline": "An email address never reads as the host, anywhere",
+    "bullets": [
+      "A guest\u2019s invite, a helper\u2019s link, the family link and a vendor page now skip an email address on the host line and show the next name you gave, or nothing.",
+      "A co-host invite does the same: it signs with a name, not your address. If your host line is only an address, the invite offers \u201c+ Hosted by\u201d."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
+    "headline": "Make it yours keeps what you already said",
+    "bullets": [
+      "An answer you saved on the Start to finish card, like the one moment that must happen, is no longer erased when you save the full form after it.",
+      "The form saves only the boxes you changed. If you empty a box on purpose, it clears."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
+    "headline": "A trip's food page says the real work",
+    "bullets": [
+      "On a rental, hotel or cabin trip, the Food page's key says \u201cAnswer the 3 stay questions,\u201d not \u201cMake the 3 menu calls.\u201d",
+      "\u201cNothing is priced yet\u201d is gone. The page says \u201cIncluded\u201d for an all-inclusive or a cruise, and nothing until you plan a meal.",
+      "The big dash at the top of the Food page is gone. A dash shows only in the row beside its label."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
+    "headline": "Your email address is never your name",
+    "bullets": [
+      "If your name field holds an email address, guests and vendors no longer see it as “Hosted by,” in a vendor text, or on a vendor page button. They see the next name you gave, or none."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
+    "headline": "Buttons land where they say",
+    "bullets": [
+      "On a party at home, the risk “A guest who toasted drives home” now opens the day plan, where the sober-ride check lives, instead of a Getting around page with nothing on it.",
+      "On Your money, tap the Budget figure to change it. It used to take a trip back to the Next step screen.",
+      "In dietary needs, once you have counted anyone, the bar at the bottom says “That’s everyone — noted,” so the step finishes without scrolling."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
+    "headline": "A car service is no longer treated like a rental",
+    "bullets": [
+      "A ride service on your list now asks about passengers, pickup times and a driver contact, not a delivery window, a pickup window or a final inventory list.",
+      "A vendor named \u201cTables & Chairs\u201d is now a rental, not a hair and makeup artist, and \u201cCatering / F&B (via venue)\u201d is a caterer, not a venue."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
+    "headline": "A couples trip’s food page matches its stay",
+    "bullets": [
+      "An all-inclusive stay no longer asks you to make menu calls or note dietary needs. It asks only what the stay leaves to you, like dinners out and drinks.",
+      "A rental shows a dash, not $0, until you plan a meal cooked in, and the grocery row appears once you do.",
+      "The meal plans on Your days fit a phone screen, and “What should the two of you tag?” replaces the guest wording."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
+    "headline": "A private room at a restaurant is heard",
+    "bullets": [
+      "Say “renting a private room at a restaurant” when you start a plan and it is kept as your place, a restaurant, instead of left out. The Venue page asks which restaurant it is, not “private home, or a venue?”",
+      "A plan with a town and no place no longer says “At home” on the invite. It shows the town until you say where.",
+      "A restaurant now counts as a restaurant for the risks: cleanup no longer falls on you when the room is theirs."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
+    "headline": "Trips for two read like trips for two",
+    "bullets": [
+      "On a couples trip, the meal plans say “A table for two each night” instead of a group dinner, and a hotel no longer shows a grocery row. A hotel stay shows “A hotel or resort” in both places.",
+      "“Food across the trip” says “Not set” until you plan the meals, and “Included” for an all-inclusive or a cruise, instead of a $0 nobody entered.",
+      "Trips no longer show party words: the calendar, risks and who’s-going pages now talk about bookings and travelers."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
+    "headline": "Next step headlines read whole",
+    "bullets": [
+      "The big question on Next step is at most three lines on a phone, and a hyphenated word like “self-led” or “plates-for-sale” stays on one line instead of breaking in the middle."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
+    "headline": "Your plan’s keys say the work",
+    "bullets": [
+      "On Your plan, the lit key for Guests, Food and People you’re hiring now says what to do next, like “Answer the 3 guest questions” or “Go with designated grill master,” instead of a plain “Open.”"
+    ]
+  },
+  {
     "date": "2026-12-12",
     "through": "next",
     "headline": "Brunch is its own occasion",

@@ -14,7 +14,9 @@
 // first lines of the headline were scrolled off the top); and NOTHING IS CLIPPED (the text is unchanged, so the whole label must still be readable: no line clamp).
 // Made-up plan only (@example.com). Mobile excluded in playwright.config.mjs (its own viewports).
 import { test, expect, settled, dateIn } from './fixtures.mjs';
-
+import fs from 'node:fs';
+// HERO_HEAD_MAX is read from its one home (the lib module imports extensionless paths, which a spec cannot load)
+const HERO_HEAD_MAX = +/export const HERO_HEAD_MAX = (\d+)/.exec(fs.readFileSync(new URL('../../src/lib/heroAsk.js', import.meta.url), 'utf8'))[1];
 const LABEL = 'Buy the turkey: about a pound and a quarter per guest, in a size that fits your oven. A frozen bird now; a fresh one reserved now and picked up a day or two before. Over about 20 pounds, roast two smaller birds or a bird and a breast instead';
 // Every Friendsgiving step ahead of the turkey (T-21d to T-14d), done, and every call answered: the turkey (T-7d) is the Next step, and late.
 const DONE = ['t_model', 't_money', 't_invite', 't_assign', 't_assign_main', 't_assign_light', 't_order', 't_order_prepared', 't_kitchen', 't_allergy_route', 't_diet_route'];
@@ -65,7 +67,12 @@ for (const look of ['neu', 'default']) for (const theme of ['dark', 'light']) {
       const ask = await boot(page, vp, look, theme);
       const m = await measure(ask);
       if (process.env.HERO_SHOTS) await page.screenshot({ path: process.env.HERO_SHOTS + `/after-${look}-${theme}-${vp.w}x${vp.h}.png` });
-      expect.soft(m.text.replace(/\.$/, ''), 'the label is word for word').toBe(LABEL);
+      // THE DELIBERATE CUT (owner 12/16/2026, heroHeadline): the headline is the step's first clause that fits HERO_HEAD_MAX, else its words cut at a
+      // word; the whole label lives in the card under it. So the headline is a word-prefix of the label, no longer than the cap, with the label's
+      // next character a space or a clause mark, and never a cut inside a word. Anything looser (a mid-word cut, other words) fails.
+      const head = m.text.replace(/[.…]$/, '');
+      expect.soft(LABEL.startsWith(head) && head.length >= 12 && head.length <= HERO_HEAD_MAX && /^[\s:;,]/.test(LABEL.slice(head.length)),
+        `the headline is a word-prefix of the label (cap ${HERO_HEAD_MAX}), cut at a space or a clause mark: "${m.text}"`).toBe(true);
       expect.soft(m.lines <= BUDGET.lines || m.h <= BUDGET.share * vp.h,
         `headline is ${m.lines} lines, ${Math.round(m.h)}px of ${vp.h}px (${Math.round(100 * m.h / vp.h)}%) at ${m.fs}px; the budget is ${BUDGET.lines} lines or ${BUDGET.share * 100}%`).toBe(true);
       expect.soft(m.clipped, 'no clipped text (scrollH/clientH/scrollW/clientW ' + m.dims + ')').toBe(false);

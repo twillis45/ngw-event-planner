@@ -17,7 +17,7 @@
 //
 // PURE except for the `send` function handed to sendInviteEmails.
 import { isMalformedEmail } from './contactFormat';
-import { isTold } from './guestTold';
+import { isTold, guestToldMap } from './guestTold';
 
 const digitsOf = (p) => String(p || '').replace(/[^+\d]/g, '');
 
@@ -54,6 +54,17 @@ export function inviteRecipients(guests, toldMap) {
     else out.noContact.push(who);
   }
   return out;
+}
+
+/** GI4: how the invite goes out, said once: "To 9 guests · 6 by email, 2 by text, 1 to reach" (empty when nobody is left to invite).
+ *  One home: the Next step card (hostv2 NeuInviteStep) and the Your invite page (guestsKit InvitePage) both read it here. */
+export function routeLine(ev) {
+  const r = inviteRecipients(ev && ev.guests, guestToldMap(ev));
+  const reach = r.unreachable.length + r.noContact.length;
+  const n = r.email.length + r.text.length + reach;
+  if (!n) return '';
+  const bits = [r.email.length && r.email.length + ' by email', r.text.length && r.text.length + ' by text', reach && reach + ' to reach'].filter(Boolean);
+  return 'To ' + n + (n === 1 ? ' guest' : ' guests') + ' · ' + bits.join(', ');
 }
 
 /**

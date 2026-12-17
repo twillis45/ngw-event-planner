@@ -14,6 +14,7 @@ import NeuGuestsBody from './NeuGuests.jsx';
 import NeuGuestsPair from './NeuGuestsPair.jsx';
 import PairTravelers from './PairTravelers.jsx';
 import { isPairEvent } from '@app/lib/playbooks';
+import { rowVoice } from '@app/lib/sectionDirectory';
 import HoldToSend from './HoldToSend.jsx';
 import InviteMessagePage from '@app/guestsKit/InviteMessagePage.jsx';
 import InviteRulesPage from '@app/guestsKit/InviteRulesPage.jsx';
@@ -112,10 +113,12 @@ export default function GuestsKitV2({ event, page, backTo, save, push, onBack, s
     {backRow}
     {acts ? <div className="ltrow"><h1 className="lt">{title}</h1>{acts}</div> : <h1 className="lt">{title}</h1>}
   </>);
+  // The door's own name for this trip ("Who’s going"); a party keeps "Guests".
+  const guestsTitle = (rowVoice(event, 'guests') || {}).label || TITLE.guests;
   const body = (
     <div className="gk-app pushed" key={page}>
       {page === 'guests' && isPairEvent(event) && <PairTravelers key={event.id} ev={event} save={save} nav={navbar('Who’s going')} />}
-      {page === 'guests' && !isPairEvent(event) && <GuestsPage key={event.id} ev={event} save={save} sample={sample} nav={(acts) => navbar(TITLE.guests, acts)} status={line} onInvite={() => push('invite')} onInviteLate={() => push('invite', 'send')} onUpdates={() => push('updates')} layout={layout} openSheet={openSheet} handoff={handoff} />}
+      {page === 'guests' && !isPairEvent(event) && <GuestsPage key={event.id} ev={event} save={save} sample={sample} nav={(acts) => navbar(guestsTitle, acts)} status={line} onInvite={() => push('invite')} onInviteLate={() => push('invite', 'send')} onUpdates={() => push('updates')} layout={layout} openSheet={openSheet} handoff={handoff} />}
       {page === 'invite' && <InvitePage key={event.id} ev={event} save={save} nav={navbar(TITLE.invite)} status={line} onDesign={() => push('invite-design')} onMessage={() => push('invite-message')} onRules={() => push('invite-rules')} openSheet={openSheet} />}
       {page === 'invite-design' && <InviteDesignPage key={event.id} ev={event} save={save} nav={navbar(TITLE['invite-design'])} status={line} backRow={backRow} onBack={onBack} backTo={backTo} />}
       {page === 'invite-message' && <InviteMessagePage key={event.id} ev={event} save={save} nav={navbar(TITLE['invite-message'])} status={line} />}
@@ -131,7 +134,7 @@ export default function GuestsKitV2({ event, page, backTo, save, push, onBack, s
   // `sample` rides in the host context so every send sheet reads it from one place (owner, 12/8/2026).
   return (
     <KitHostContext.Provider value={actions ? { ...actions, sample: !!sample, ...(neu ? { neuInvite: NeuInviteDesign, neuGuests: NeuGuestsBody, neuGuestsPair: NeuGuestsPair, neuHold: HoldToSend } : null) } : null}>
-      <div ref={kitRef} className="gk gk-v2" data-guests-kit={page} role="dialog" aria-modal="true" aria-label={TITLE[page]} tabIndex={-1} data-neu-ax-focus style={box || undefined}>
+      <div ref={kitRef} className="gk gk-v2" data-guests-kit={page} role="dialog" aria-modal="true" aria-label={page === 'guests' ? guestsTitle : TITLE[page]} tabIndex={-1} data-neu-ax-focus style={box || undefined}>
         {/* ONE FRAME AT EVERY LAYOUT (12/4/2026). The phone used to render the
             page bare and a tablet wrapped it, so turning a phone on its side (or
             an iPad across 600) remounted the page and dropped what she had typed.

@@ -6,9 +6,10 @@
 // "undefined", no "TBD", no number the app made up; and the channel links are
 // the existing sms:/mailto: rails, nothing more.
 import {
-  buildVendorDetailsMessage, detailsLinkSentence, dietPhrase, vendorGreetingName, hostSignName,
+  buildVendorDetailsMessage, detailsLinkSentence, dietPhrase, vendorGreetingName,
   detailsSmsHref, detailsMailtoHref, textDigits,
 } from '../vendorDetailsMessage';
+import { hostNameFor } from '../hostNameFor';
 
 const LINK = 'https://example.invalid/hostv2/?vendor=abcdefghij1234567890xy';
 const CATERER = { id: 'v1', name: 'Harbor Rotisserie', contactName: 'Marco Bell', category: 'Catering', phone: '(555) 010-2000', email: 'marco@harbor.example' };
@@ -58,8 +59,8 @@ describe('missing data is omitted cleanly', () => {
   });
 
   test('the profile name signs when the event carries no host name', () => {
-    expect(hostSignName({}, { name: 'Rowan Pike' })).toBe('Rowan Pike');
-    expect(hostSignName({ hostName: 'Juniper Vale' }, { name: 'Rowan Pike' })).toBe('Juniper Vale');
+    expect(hostNameFor({}, { name: 'Rowan Pike' })).toBe('Rowan Pike');
+    expect(hostNameFor({ hostName: 'Juniper Vale' }, { name: 'Rowan Pike' })).toBe('Juniper Vale');
   });
 
   test('our DERIVED start hour never leaves; the host’s part of day stands in', () => {

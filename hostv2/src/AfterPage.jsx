@@ -6,9 +6,11 @@
 // second copy of a fact.
 import { whyOff, WhyOff } from './whyOff.jsx';
 import AfterGuestLines from './AfterGuestLines.jsx';
+import { EAT_OUT } from '@app/lib/stayTypes';
 import { planHeadroomLine, expectedHeadroom, afterSpendVerdict } from '@app/lib/budgetCopy';
 import { moneyFigures, moneyText } from '@app/lib/moneyFigures';
 import { formatMoney } from '@app/lib/currency';
+import { mealsNotPricedLine } from '@app/lib/hostSpending';
 import { applyReconciliation, isReconciled } from '@app/lib/hostIntel';
 import { BRAND } from '@app/lib/brand';
 import { giftCashTotal, isAbsentGiver } from '@app/lib/giftLog';
@@ -114,8 +116,13 @@ function blocks(p, ui) {
                 otherwise just drop Food, drinks & supplies and Supplies silently. */}
             {spend.foodUnpriced ? (
               <p className="grounding" style={{ margin: '6px 0 0' }}>
-                Food is not in this total — with no kitchen the meals are eaten out, and this app
+                Food is not in this total — with no kitchen, {EAT_OUT}, and this app
                 only has grocery prices.
+              </p>
+            ) : null}
+            {spend.mealsUnpriced > 0 ? (
+              <p className="grounding" style={{ margin: '6px 0 0' }}>
+                {mealsNotPricedLine(spend.mealsUnpriced)}: meals cooked in, or a breakfast or lunch out, have no price here.
               </p>
             ) : null}
             <div className="line total">
@@ -487,7 +494,8 @@ function AfterPartPage(p) {
   </>);
   const after = (<>
     {rows.length > 0 && <><h2 className="psh">The money</h2><PartRows data="money" rows={rows} /></>}
-    {spend.foodUnpriced ? <p className="fine">Food is not in this total — with no kitchen the meals are eaten out, and this app only has grocery prices.</p> : null}
+    {spend.foodUnpriced ? <p className="fine">Food is not in this total — with no kitchen, {EAT_OUT}, and this app only has grocery prices.</p> : null}
+    {spend.mealsUnpriced > 0 ? <p className="fine">{mealsNotPricedLine(spend.mealsUnpriced)}: meals cooked in, or a breakfast or lunch out, have no price here.</p> : null}
     {b.lines}
     <div data-after-step="thanks">{b.gifts}</div>
     <div data-after-step="recap">{b.recap}</div>

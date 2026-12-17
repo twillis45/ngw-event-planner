@@ -1,0 +1,36 @@
+{
+ "type": "Bachelor Party",
+ "task": "t_prep_protein",
+ "vp": 1440,
+ "text": "Decide the menu.",
+ "fs": 46,
+ "textWrap": "balance",
+ "lineCount": 1,
+ "lines": [
+  "Decide the menu."
+ ],
+ "lineW": [
+  383
+ ],
+ "split": [],
+ "lastWords": 3,
+ "lastRatio": 1,
+ "hasEllipsis": false,
+ "insidePlate": true,
+ "plate": [
+  412,
+  988
+ ],
+ "head": [
+  508,
+  892
+ ],
+ "clipped": false,
+ "pageScrollW": 1440,
+ "vw": 1440,
+ "askAlign": "center",
+ "leaves": [
+  ":left",
+  "because:left"
+ ]
+}

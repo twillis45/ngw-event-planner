@@ -1,0 +1,29 @@
+{
+ "plateKeys": [
+  "Answer the 2 stay questions"
+ ],
+ "keys": [
+  "Answer the 2 stay questions"
+ ],
+ "heroes": []
+}
+---
+Your plan
+Meals & groceries
+⋯
+
+Meals & groceries · Stay questions
+
+Answer the 2 stay questions
+
+2 to decide
+
+Answer the 2 stay questions
+Start to finish · 0 of 3 done
+Stay questions
+2 to decide
+Dietary needs
+Not noted yet
+The shopping list
+— · Which meals are cooked in?
+Food across the trip

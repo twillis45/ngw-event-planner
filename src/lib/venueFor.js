@@ -22,6 +22,152 @@ const STREET_LINE = /^\d{1,6}[a-z]?\s+(?:[a-z0-9.'-]+\s+){0,4}(st|street|rd|road
 // destination — the city carries the location for those.
 const HOMEISH = /^(backyard|back\s?yard|home|house|my place|host'?s home|our (place|home|backyard))$/i;
 
+// ── THE KIND OF PLACE — ONE READER (NYE-25 triage 12/16/2026, root A1) ──────
+// `kind` below is the HOME CARVE-OUT only: 'home' or 'venue'. What sort of place
+// a named venue is (a restaurant, a bar, a hotel, a hall, a park...) is read
+// from its name, here, once, and published as `placeKind`. It used to live in
+// knownFacts as a second reader, and five comparisons asked `kind` for
+// 'restaurant', 'hotel' or 'outdoor', which it could never return. Order
+// matters: a "courthouse" is not a hall, a "beer garden" is a bar before it is
+// a garden.
+const KIND_WORDS = [
+  ['courthouse', /\b(courthouse|city hall|registry office|county clerk)\b/i],
+  // "café" ends in a letter that \b does not count as a word letter, so it is
+  // matched on its own: with a trailing \b, "La Plazuela Café" was no kind.
+  ['restaurant', /\b(restaurant|bistro|grill|kitchen|cafe|trattoria|steakhouse|tavern|brasserie|osteria|diner|eatery|cantina|taqueria|pizzeria|chophouse|supper club|ale\s?house)\b|\bcafé(?![\p{L}\p{N}_])/iu],
+  ['bar', /\b(bar|pub|brewery|brewing|taproom|winery|lounge|beer garden)\b/i],
+  ['hotel', /\b(hotel|resort|marriott|hilton|hyatt|westin|sheraton)\b/i],
+  // Not a VFW or Legion post: whether one is a hall, a bar or a restaurant room
+  // is the guess the 11/15/2026 ruling refused, so it is asked.
+  ['hall', /\b(hall|ballroom|banquet|salon|salón|clubhouse|community center|civic center|parish)\b/i],
+  ['park', /\b(park|pavilion)\b/i],
+  ['beach', /\b(beach|coast|shore)\b/i],
+  ['office', /\b(office|headquarters|workplace)\b/i],
+  ['backyard', /\b(back\s?yard|yard|garden|patio|lawn)\b/i],
+];
+const BACKYARD_WORDS = /\b(back\s?yard|yard|garden|patio|deck|lawn|outside|outdoors?)\b/i;
+// The kinds that are outdoors by what they are, for the weather and rain checks.
+export const OUTDOOR_PLACE_KINDS = Object.freeze(['park', 'beach', 'backyard']);
+
+// The words that read a venue name or notes as OUTDOOR, for rain planning
+// (isLikelyOutdoor in weather.js). ONE list, one word per line with a comment
+// line above and a blank line below, so a ruling on one word edits only its own
+// lines. This is a different question from KIND_WORDS above (what KIND of place
+// is it, for the venue plan): a winery is a 'bar' there and outdoor here, and
+// both are right about their own question. Matched by matchesOutdoorWord below,
+// not as a substring: "Blake House" is not a lake.
+export const OUTDOOR_WORDS = Object.freeze([
+  // garden: no ruling recorded
+  'garden',
+
+  // park: no ruling recorded
+  'park',
+
+  // outdoor: no ruling recorded
+  'outdoor',
+
+  // outside: no ruling recorded
+  'outside',
+
+  // patio: no ruling recorded
+  'patio',
+
+  // ruling 12/17/2026: outdoor — a terrace is open to the sky unless covered
+  'terrace',
+
+  // ruling 12/17/2026: outdoor — a rooftop is open to the sky; the venue plan may still call it a bar
+  'rooftop',
+
+  // beach: no ruling recorded
+  'beach',
+
+  // lawn: no ruling recorded
+  'lawn',
+
+  // ruling 12/17/2026: outdoor — a field is open ground with no roof
+  'field',
+
+  // ruling 12/17/2026: outdoor — a vineyard event is held among the vines, so rain matters
+  'vineyard',
+
+  // ruling 12/17/2026: outdoor — for RAIN planning a winery is outdoor even though placeKindOfName calls it a bar: the kind answers the venue plan, the outdoor flag answers rain, and both readers are right about different questions
+  'winery',
+
+  // ruling 12/17/2026: outdoor — a barn venue is set up around its doors and grounds; guests, parking and the arrival path are outside, so rain matters
+  'barn',
+
+  // ruling 12/17/2026: outdoor — a farm venue is fields and yard first; the rain plan is the question to ask
+  'farm',
+
+  // ruling 12/17/2026: outdoor — a tent is the rain cover, and also stands on open ground, so the rain plan still has to say what happens if wind or water gets in
+  'tent',
+
+  // pavilion: no ruling recorded
+  'pavilion',
+
+  // amphitheater: no ruling recorded
+  'amphitheater',
+
+  // backyard: no ruling recorded
+  'backyard',
+
+  // ruling 12/17/2026: outdoor — the grounds are the outdoor part of an estate
+  'estate grounds',
+
+  // ruling 12/17/2026: outdoor — lakeside events are open to the weather
+  'lake',
+
+  // riverside: no ruling recorded
+  'riverside',
+]);
+
+// ── HOW A WORD MATCHES (decided 12/17/2026, owner-approved) ────────────────
+// A word matches at a WORD START and may end only in a plural ("s"; "es" for
+// beach; "ies" for winery) or in an ending listed for that word in COMPOUND_ENDINGS,
+// then it must end the word. Not an arbitrary continuation, and not a middle:
+//   lake  → lake, lakes, lakeside, lakefront, lakehouse, lakeview
+//           but not Blake House (starts mid-word), nor Lakewood Hotel
+//   barn  → barn, barns, barnyard                    but not Barnes Hotel
+//   field → field, fields                            but not Springfield Inn,
+//           nor Fieldstone Hotel: "Fieldstone" is a name, not an open field
+//   tent  → tent, tents                              but not tentative, content
+//   park  → park, parks, parkland, parkside, parkview but not Parking Garage,
+//           Parkinson Hall (a parking garage is covered; today it reads outdoor)
+// An ending is listed only where the compound still means the open-air place.
+// An ending list is a ruling like the words: add one per word, with its test.
+// The venue and the notes are matched as separate texts, so a word cannot be
+// made across the join.
+const COMPOUND_ENDINGS = Object.freeze({
+  park: ['land', 'side', 'view'],
+  beach: ['front', 'side'],
+  lake: ['side', 'front', 'house', 'view'],
+  farm: ['house', 'land', 'yard'],
+  barn: ['yard'],
+});
+// Every accepted form of a word, as plain strings: itself, its plurals, and its
+// listed compounds. "winery" pluralizes as "wineries".
+const formsOf = (w) => [
+  w,
+  w.endsWith('y') ? `${w.slice(0, -1)}ies` : w.endsWith('ch') ? `${w}es` : `${w}s`,
+  ...(COMPOUND_ENDINGS[w] || []).map((e) => `${w}${e}`),
+];
+const OUTDOOR_WORD_RE = new RegExp(
+  `\\b(?:${OUTDOOR_WORDS.flatMap(formsOf).map((f) => f.replace(/ /g, '\\s+')).join('|')})\\b`,
+  'i',
+);
+export function matchesOutdoorWord(text) {
+  return OUTDOOR_WORD_RE.test(String(text || ''));
+}
+
+// The kind a place's name or description says ("Coyote Grill" → restaurant,
+// "community hall" → hall), or null when the words say none.
+export function placeKindOfName(name) {
+  const n = String(name || '').trim();
+  if (!n) return null;
+  const hit = KIND_WORDS.find(([, re]) => re.test(n));
+  return hit ? hit[0] : null;
+}
+
 export function venueFor(event) {
   const ev = event || {};
   // ── A VENUE FIELD HOLDING "City, ST" IS A PLACE, NOT A VENUE NAME ────────
@@ -103,6 +249,11 @@ export function venueFor(event) {
     && OLD_HOME_GUESS.test(rawName) && !isHomeVenueName(rawName);
   const kind = staleHomeGuess ? 'venue' : (ev.venueKind || (ev.recordKind === 'host_event' && !name ? 'home' : 'venue'));
   const isHome = kind === 'home';
+  // HOME BY DEFAULT, NOT BY WORD (NYE-25 #2, 12/16/2026): an unnamed host event
+  // with no kind said reads as home so the town can plan weather and shopping,
+  // but nobody said "home". The engines keep the carve-out; the LABEL does not
+  // claim it (displayLine below).
+  const homeAssumed = isHome && !ev.venueKind;
   // CITY-LEAK-1 gate rides INSIDE the accessor: a polluted venueCity ("VFW
   // Post 3150 — Alexandria, VA") never escapes as a city again.
   // An explicit venueCity still wins; the parsed one only fills a gap.
@@ -149,6 +300,11 @@ export function venueFor(event) {
   // without a name is NOT set, even with a city" still holds, and so does the
   // production-layer reading that a town alone does not unblock.
   const isSet = isHome ? !!(city || name || address) : !!(name || address);
+  // The kind of place, from the one vocabulary above. null until a place is
+  // set, and when its name says none ("The Vault"); a "TBD" says nothing.
+  const placeKind = !isSet || /^(tbd|tba)$/i.test(name) ? null
+    : (isHome || isHomeVenueName(name)) ? (BACKYARD_WORDS.test(name) ? 'backyard' : 'home')
+      : placeKindOfName(name);
   // The SECOND venue question, distinct from isSet: an at-home event can be
   // "set" (name or city) yet still need a CITY for weather geocoding and maps.
   // The reveal blocker and the shell's city ask both ask THIS, not isSet —
@@ -181,7 +337,12 @@ export function venueFor(event) {
   //
   // A BARE CITY NEVER COUNTS: `address` is street-gated above and `name` is
   // city-rejected, so neither half can be satisfied by a town.
-  const addressSettled = !!(name || address);
+  // A DESCRIPTION IS NOT A NAME (NYE-25 #1, 12/16/2026): "A private room at a
+  // restaurant" is where she is going, kept as she said it, and a guest cannot
+  // find it. It sets the place (the plan knows what kind of place it is) and
+  // leaves the address open, so the next ask is which one, not a quiet "done".
+  const nameIsDescription = !!name && !address && /^(?:an?|the)\s/i.test(name) && !/[A-Z]/.test(name.slice(1)) && !!placeKindOfName(name);
+  const addressSettled = !!((name && !nameIsDescription) || address);
   // ── A GUEST CAN FIND THE DOOR (six root causes, cause 6, 11/23/2026) ─────
   // The OUTWARD verdict (lib/outwardReady): an invite to "my house in Fort
   // Washington, MD" cannot be found. At home only a street counts; elsewhere
@@ -213,7 +374,7 @@ export function venueFor(event) {
       // says its town and state ("VFW Post 3150 — Alexandria, VA") stands alone.
       ? (!fullAddress && (dashTail || (carries(name, city) && (!state || carries(name, state)))) ? zipTail(name)
         : [name, fullAddress || townLine].filter(Boolean).join(' · '))
-      : (isHome && city && !address && ev.isDestination !== true ? zipTail(`At home in ${joinTown(city, state, '')}`) : (fullAddress || townLine));
+      : (isHome && !homeAssumed && city && !address && ev.isDestination !== true ? zipTail(`At home in ${joinTown(city, state, '')}`) : (fullAddress || townLine));
   // The maps query names the ZIP too, and a ZIP alone is enough to ask with.
   const mapsQuery = fullAddress
     || (dashTail ? zipTail(name)
@@ -244,7 +405,7 @@ export function venueFor(event) {
   // A US state or ZIP on the record is the newer answer: a country left from an earlier place outside the US is not read.
   const usPlace = !!(state && readState(state, { position: 'whole' })) || !!zip;
   const country = usPlace ? '' : String(ev.venueCountry || (placeFromName && placeFromName.country) || '').trim().toUpperCase();
-  return { name, kind, isHome, city, state, zip, address, fullAddress, townLine, isSet, addressSettled, findable, needsCityForWeather, displayLine, mapsQuery, display, confirmed, country: country === 'US' ? '' : country, countryName: country && country !== 'US' ? nameOfCountry(country) : '' };
+  return { name, kind, placeKind, homeAssumed, isDescription: nameIsDescription, isHome, city, state, zip, address, fullAddress, townLine, isSet, addressSettled, findable, needsCityForWeather, displayLine, mapsQuery, display, confirmed, country: country === 'US' ? '' : country, countryName: country && country !== 'US' ? nameOfCountry(country) : '' };
 }
 
 // ─── venueGeoQuery — what the geocoder is asked for this place ───────────────
