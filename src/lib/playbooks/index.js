@@ -3804,7 +3804,7 @@ function safetyFactsFor(event, pb) {
   return {
     alcohol: safe(() => servesAlcohol(event)),
     food: safe(() => { const fp = playbookFoodPlan(event); return fp && Array.isArray(fp.list) && fp.list.some((l) => l && !isAlcoholLine(l)); }),
-    foodHeld: safe(() => venueFor(event).kind === 'restaurant'),
+    foodHeld: safe(() => venueFor(event).placeKind === 'restaurant'),
     grill: safe(() => L && (L.kind === 'grill'
       ? choiceShown(event, { id: L.decision, in: L.hostCooks })
       : choiceShown(event, [{ id: L.decision, in: L.hostCooks }, { id: 'cook_method', in: ['Grill or smoker outside'] }]))),
@@ -3822,7 +3822,7 @@ function commonFactsFor(event, safety) {
     food: !!(safety && safety.food),
     vendorBooked: safe(() => (Array.isArray(event.vendors) ? event.vendors : []).some((v) => isReconfirmable(v))),
     outdoorsNoPlan: safe(() => mayBeOutdoors(event) && !String(event.rainPlan || '').trim()),
-    hostsSpace: !!(safety && safety.food) && safe(() => !['restaurant', 'hotel'].includes(venueFor(event).kind) && !bookedVendorIn(event, 'catering')),
+    hostsSpace: !!(safety && safety.food) && safe(() => !['restaurant', 'hotel'].includes(venueFor(event).placeKind) && !bookedVendorIn(event, 'catering')),
   };
 }
 
