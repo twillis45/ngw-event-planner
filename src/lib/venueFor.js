@@ -74,7 +74,7 @@ export const OUTDOOR_WORDS = Object.freeze([
   // ruling 12/17/2026: outdoor — a terrace is open to the sky unless covered
   'terrace',
 
-  // rooftop: no ruling recorded
+  // ruling 12/17/2026: outdoor — a rooftop is open to the sky; the venue plan may still call it a bar
   'rooftop',
 
   // beach: no ruling recorded
