@@ -16,6 +16,7 @@
 //     source here, so they are counted and named — never priced by invention.
 import { getPlaybook, decisionAnswered, isMenuDecision } from './playbooks';
 import { guestCountFor, guestCountIsConfirmed } from './guestCountFor';
+import { foodSpanNote } from './foodSpan';
 import { accessNeedsFor } from './accessNeeds';
 import { venueFor } from './venueFor';
 import { placeKindOfName, venueKindOf } from './knownFacts';
@@ -75,8 +76,13 @@ export function tripFoodMoney(event, { foodEstimate } = {}) {
       // A restaurant dinner is priced per head: with no confirmed count there is no figure ("needs a guest count"), not the Spread's.
       celebration = guests
         ? { title: celebrationTitle(ev), low: RESTAURANT_DINNER.low * guests, high: RESTAURANT_DINNER.high * guests, basis: 'restaurant', guests }
-        : { title: celebrationTitle(ev), low: null, high: null, basis: 'restaurant', guests: null };
+        : { title: celebrationTitle(ev), low: null, high: null, basis: 'restaurant', guests: null, needs: 'guestCount' };
       if (guests) sources.push(RESTAURANT_DINNER.source);
+    } else if ((() => { try { const f = foodSpanNote(ev); return !!f && f.listApplies === false; } catch { return false; } })()) {
+      // D3 (12/17/2026): the Spread IS a shopping list. On a stay that KNOWS it has no kitchen (a hotel, all-inclusive,
+      // a cruise) hostSpending withholds the list and its Budget terms (foodSpanNote.listApplies === false), so the panel
+      // may not print that grocery estimate as the dinner. No number, and it says why.
+      celebration = { title: celebrationTitle(ev), low: null, high: null, basis: 'spread', guests, needs: 'priceSource' };
     } else {
       const lo = n0(foodEstimate && foodEstimate.low);
       const hi = n0(foodEstimate && foodEstimate.high);

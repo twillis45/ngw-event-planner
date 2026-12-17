@@ -9543,7 +9543,7 @@ export default function HostShellV2() {
           {trip.cel && mo.celebration && (
             <button type="button" className="fstat" data-layer="celebration" onClick={() => setSheet({ kind: 'celebration' })}>
               <span className="fstat-l">The celebration<span className="trip-part-sub">{mo.celebration.title} · {mo.celebration.basis === 'restaurant' ? 'the restaurant’s rate, before drinks, tax and tip' : 'this spread’s estimate · all in'}</span></span>
-              <RowValue status="open" chev>{mo.celebration.low != null ? money(mo.celebration.low, mo.celebration.high) : 'needs a guest count'}</RowValue>
+              <RowValue status="open" chev>{mo.celebration.low != null ? money(mo.celebration.low, mo.celebration.high) : mo.celebration.needs === 'priceSource' ? 'needs a price source' : 'needs a guest count'}</RowValue>
             </button>
           )}
           <button type="button" className="fstat" data-layer="around" onClick={() => goToSection('days')}>
@@ -19877,7 +19877,7 @@ export default function HostShellV2() {
                         <strong>{fmt(cm.low)}–{fmt(cm.high)}</strong>
                       </div>
                     ) : (
-                      <p className="v-meta">No number yet — Food, drinks & supplies prices it once there is a guest count.</p>
+                      <p className="v-meta">{cm && cm.needs === 'priceSource' ? 'No number yet — a stay with no kitchen has no shopping list to price this dinner.' : 'No number yet — Food, drinks & supplies prices it once there is a guest count.'}</p>
                     )}
                     <p className="grounding">{cm && cm.basis === 'restaurant'
                       ? `$${RESTAURANT_DINNER.low}–$${RESTAURANT_DINNER.high} a head before drinks, tax and tip — a mid-range three-course dinner, national figures.`

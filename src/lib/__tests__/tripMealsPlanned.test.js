@@ -49,3 +49,22 @@ describe('tripMealsPlanned', () => {
     expect(tripMealsPlanned(ev).unpricedMeals).toBeGreaterThanOrEqual(1);
   });
 });
+
+// D3 — the Spread is a shopping list. On a stay with no kitchen it is withheld
+// (foodSpanNote.listApplies === false), and Budget withholds it. The trip panel
+// may not print that grocery estimate as the celebration dinner.
+describe('the Spread is not the celebration on a stay with no kitchen (D3)', () => {
+  const est = { low: 304, high: 693 };
+  test.each(['hotel', 'allInclusive', 'cruise'])('%s: no grocery figure, and it says why', (stayType) => {
+    const c = tripFoodMoney(HOTEL({ stayType }), { foodEstimate: est }).celebration;
+    expect(c).toMatchObject({ basis: 'spread', low: null, high: null, needs: 'priceSource' });
+  });
+  test('a rental with a kitchen keeps the Spread figure', () => {
+    const c = tripFoodMoney(HOTEL({ stayType: 'rental' }), { foodEstimate: est }).celebration;
+    expect(c).toMatchObject({ basis: 'spread', low: 304, high: 693 });
+  });
+  test('no confirmed count at a restaurant says "needs a guest count"', () => {
+    const c = tripFoodMoney(HOTEL({ guestCountSource: 'playbook-typical', celebration: { place: 'a restaurant' } })).celebration;
+    expect(c).toMatchObject({ low: null, needs: 'guestCount' });
+  });
+});
