@@ -2,6 +2,15 @@
   {
     "date": "2026-12-17",
     "through": "next",
+    "headline": "Pages fade in and out on a wide screen",
+    "bullets": [
+      "Opening a tile in the sidebar now fades its page in over the sidebar, instead of cutting and sliding up. Guests and Messages fade too, so every tile moves the same way.",
+      "Going back fades the page out. On a phone, the page still rises from the row you tapped."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
     "headline": "The plan strip says how many basics are set and names the open one",
     "bullets": [
       "It now reads \u201c7 of 8 basics set\u201d instead of \u201chandled\u201d, because each basic only needs its date, place or count to be filled in.",

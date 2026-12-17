@@ -22,7 +22,8 @@ for (const [vpName, theme] of [['p390', 'dark'], ['d1440', 'light']]) {
     await boot(page, vp, { event: 'brunch', theme }); await installRecorder(page); await toPlanTab(page, vp);
     const open = await record(page, 'open', () => sectionDoor(page, vp, PART).click());
     for (const a of finite(open)) expect(a.duration, 'open: ' + a.target + ' ' + a.kind).toBeLessThanOrEqual(280);
-    expect(finite(open).filter((a) => a.kind.includes('gk-push')), 'a horizontal push stacked on the vertical rise').toEqual([]);
+    // The rise is the phone's. With the rail up the page's push is a pure fade (no x offset, no rise to stack on), held by deskArrivalIsOneFade.spec.mjs.
+    if (vp.width < 1024) expect(finite(open).filter((a) => a.kind.includes('gk-push')), 'a horizontal push stacked on the vertical rise').toEqual([]);
   });
 }
 
@@ -71,7 +72,7 @@ test('p390 dark: input is accepted during a transition: a second door tapped mid
   expect(title.length).toBeGreaterThan(20);
 });
 
-test.fixme('d1440 dark: a sheet opens and closes on the same tokens (one axis, 280 ms or less, a leaving animation)', async ({ page }) => {
+test('d1440 dark: a sheet opens and closes on the same tokens (one axis, 280 ms or less, a leaving animation)', async ({ page }) => {
   await boot(page, VPS.d1440, { event: 'couples', theme: 'dark' }); await installRecorder(page);
   const open = await record(page, 'sheet open', () => page.getByRole('button', { name: 'Settings', exact: true }).first().click());
   expect(await page.locator('.sheet').count(), 'Settings did not open a sheet').toBeGreaterThan(0);
