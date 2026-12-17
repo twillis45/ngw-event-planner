@@ -6,7 +6,7 @@
 import { routeByWords } from '../__fixtures__/stepByWords';
 import {
   nudgeRecipients, nudgeCount, nudgeBoardItem, chaseAnsweredOrNudged, markNudged,
-  nudgeRowLine, nudgeDeliveryFor, nudgeTextBody, wasInvited,
+  nudgeRowLine, nudgeDeliveryFor, nudgeTextBody, wasInvited, canNudgeGuest,
 } from '../replyNudge';
 import { taskSatisfied, effectiveDone } from '../taskEngine';
 import { raiseAll } from '../surfaceRegistry';
@@ -231,4 +231,38 @@ test('the text drops the draft’s own greeting, because the queue greets each g
   expect(nudgeTextBody('Hi! Just a friendly nudge — we’d love to have you.')).toBe('just a friendly nudge — we’d love to have you.');
   expect(nudgeTextBody('Hi — just a gentle note.')).toBe('just a gentle note.');
   expect(nudgeTextBody('Hey, can you make it?')).toBe('Hey, can you make it?');
+});
+
+// ONE RULE FOR "CAN THIS GUEST BE NUDGED" (audit 12/17/2026, D1): the guest sheet's
+// "Nudge <name>" asked wasInvited (a per-guest record); the bulk nudge also counts
+// a plan the host shared by the link (invitesSentAt, no per-guest invitedAt).
+describe('one guest can be nudged by the same rule the bulk nudge uses', () => {
+  const linked = () => EV({
+    invitesSentAt: SENT,
+    guests: [
+      { id: 'a', name: 'Ava Phone', phone: '(410) 555-0111' },
+      { id: 'b', name: 'Ben Mail', email: 'ben@example.test' },
+      { id: 'c', name: 'Cy Nothing' },
+      { id: 'd', name: 'Di Said', phone: '(410) 555-0144', rsvp: 'Yes' },
+    ],
+  });
+  test('link-shared plan: a guest with a phone can be nudged alone', () => {
+    const ev = linked();
+    expect(wasInvited(ev, ev.guests[0])).toBe(false);
+    expect(canNudgeGuest(ev, ev.guests[0])).toBe(true);
+  });
+  test('link-shared plan: email-only, no contact, and answered are not nudged (as the bulk key says)', () => {
+    const ev = linked();
+    expect(canNudgeGuest(ev, ev.guests[1])).toBe(false);
+    expect(canNudgeGuest(ev, ev.guests[2])).toBe(false);
+    expect(canNudgeGuest(ev, ev.guests[3])).toBe(false);
+  });
+  test('sweep: it agrees with nudgeRecipients({only}) for every guest of every shape', () => {
+    for (const ev of [EV(), linked(), EV({ invitesSentAt: SENT })]) {
+      for (const g of ev.guests) {
+        const r = nudgeRecipients(ev, undefined, { only: g.id });
+        expect(canNudgeGuest(ev, g)).toBe(nudgeCount(r) > 0);
+      }
+    }
+  });
 });
