@@ -83,3 +83,71 @@ export function planPartsOpenName(progress) {
   if (!name) return null;
   return /[?!]$/.test(name) ? name : name + ' open';
 }
+
+// ─── WHAT'S COUNTED, THE PANEL'S WORDS (owner 12/17/2026, "combo of A and B") ───────────────
+// The panel's headline, the line under it, the state words, the cue and the footer are said here,
+// once, from the same ledger the strip reads. Pure: no DOM, no names of its own (the caller passes
+// `nameOf`, the shell's areaLabelFor), so a part is never named by its ask sentence.
+
+/** One part id to one mark of the glyph family (hostv2/src/glyphs.jsx). A test holds every value to GLYPH_NAMES. */
+export const PART_GLYPH = Object.freeze({
+  datetime: 'days', date: 'days', location: 'lodging', venueaddress: 'map', headcount: 'guests',
+  food: 'food', dietary: 'food', diet: 'food', vendors: 'vendors', shopping: 'tasks', budget: 'budget',
+  moment: 'star', rain: 'rain', crabs: 'crabs', lodging: 'lodging',
+  payments: 'budget', thankyous: 'email', rentals: 'gift',
+});
+
+export const PLAN_PANEL_COPY = Object.freeze({
+  title: 'What’s counted',
+  close: 'Close',
+  setLabel: 'Already set',
+  handledLabel: 'Handled',
+  ownLabel: 'Counted on their own',
+  foot: 'Parts are what your plan has to settle. Sections, on Your plan, are the pages you work in, so the two counts differ.',
+  states: Object.freeze({ open: 'Open', needs: 'Needs you', late: 'Late' }),
+});
+
+/** The spelled-out word beside a part's light: Open / Needs you / Late, and Set (before the day) or Handled (after it) for a done part. */
+export function partStateWord(light, word = 'set') {
+  if (light === 'done') return word === 'handled' ? 'Handled' : 'Set';
+  return PLAN_PANEL_COPY.states[light] || PLAN_PANEL_COPY.states.open;
+}
+
+/** The fix said as a cue: the part's own cueLabel, its closing question mark dropped (a cue is a button, not a question). */
+export function partCue(cueLabel) {
+  return String(cueLabel || '').trim().replace(/[?.\s]+$/, '');
+}
+
+/**
+ * planPartsPanelCopy(progress, { nameOf, lateIds }) → { head, sub, word, openIds, setIds } | null.
+ * The headline: "N parts still open." / "Just Food is still open." / "Food is late." / "Everything is set." /
+ * "Nothing is set yet."; after the day the ledger's own word stays ("handled", "Everything is wrapped up.").
+ */
+export function planPartsPanelCopy(progress, { nameOf = (id) => id, lateIds = [] } = {}) {
+  if (!progress || !progress.total) return null;
+  const word = planPartsWord(progress);
+  const post = word === 'handled';
+  const open = progress.parts.filter((p) => p && !p.handled);
+  const set = progress.parts.filter((p) => p && p.handled);
+  const late = open.filter((p) => (lateIds || []).includes(p.id));
+  const n = set.length;
+  const rest = n ? `The other ${n} ${n === 1 ? 'is' : 'are'} ${word}.` : '';
+  let head; let sub;
+  if (!open.length) {
+    head = post ? 'Everything is wrapped up.' : 'Everything is set.';
+    sub = post ? `All ${progress.total} parts are handled.` : `All ${progress.total} parts are set. Set means your plan has an answer there.`;
+  } else if (late.length) {
+    head = late.length === 1 ? `${nameOf(late[0].id)} is late.` : `${late.length} parts are late.`;
+    sub = rest;
+  } else if (!n) {
+    head = `Nothing is ${word} yet.`;
+    sub = `${open.length} part${open.length === 1 ? '' : 's'} to fill in.`;
+  } else if (open.length === 1) {
+    head = post ? `${nameOf(open[0].id)} is the one thing left.` : `Just ${nameOf(open[0].id)} is still open.`;
+    sub = rest;
+  } else {
+    head = `${open.length} parts still open.`;
+    sub = rest;
+  }
+  return { head, sub, word, openIds: open.map((p) => p.id), setIds: set.map((p) => p.id) };
+}

@@ -390,6 +390,7 @@ import { trimGap, trimOrder, trimSkipNote } from '@app/lib/shoppingTrim';
 import { swipeIntent, swipeOutcome, swipeLabel } from './rowSwipe';
 import './shoppingList.css';
 import './neu-pop.css';
+import './neu-wc.css';
 import { isStorePricesConfigured, nearbyStores, parsePlace, storePrices, STORE_FAMILY, STORE_FAMILY_SHORT, STORE_FAMILY_TEACH } from '@app/lib/storePrices';
 import { quickAccountabilityForVendor, inferPromisesFromVendor, promiseNeedsHost } from '@app/lib/vendorAccountability/derive';
 import { deriveVendorPromiseConflicts } from '@app/lib/vendorAccountability/conflicts';
@@ -426,7 +427,6 @@ import { withDemoSeeded, withDemoRemoved, isDemoEvent, listedSamples } from '@ap
 import { recordHandoff, recordEmailSend, sendStateFor, sendStateLine, isVerifiedState } from '@app/lib/sendLedger';
 import { commApi, isCommApiConfigured, listSentMessages } from '@app/lib/commApi';
 import { summarizeHostIntel, clearAllMemory } from '@app/lib/hostIntel';
-import { confidencePersona, confidenceFor } from '@app/lib/confidenceGrammar';
 // The one wording for "our deadline disagrees with its own source" — see
 // knowledge/timingProvenance.js. Two surfaces phrasing it differently is how
 // this product ended up with six readers of "is the budget set".
@@ -489,7 +489,8 @@ import { datePremiumLine } from '@app/lib/estimatorFactors';
 import { listTotal, allInTotal, perHeadLine } from '@app/lib/planCosts';
 import { landingStage } from '@app/lib/landingStage';
 import { checklistPhases, upNextStep, stepWhen, stepDateText, keepDinnerTogether } from '@app/lib/checklistPhases';
-import { planPartsProgress, planPartsLine, planPartsCount, planPartsOpenName, planPartsWord } from '@app/lib/planProgress';
+import { planPartsProgress, planPartsLine, planPartsCount, planPartsOpenName, planPartsWord, PLAN_PANEL_COPY } from '@app/lib/planProgress';
+import WhatsCountedParts, { WhatsCountedOwn } from './WhatsCountedParts.jsx';
 import { planRunway, planRunwayLine } from '@app/lib/planRunway';
 import { calmerOrder, applyOrder, onTrackLine, tightLine } from '@app/lib/calmerOrder';
 import { shopRunFor } from '@app/lib/shopTaskItems';
@@ -6632,7 +6633,6 @@ export default function HostShellV2() {
   // quiet, and on the day of the event always (owner, 12/2/2026).
   const heroEchoes = !!heroAskLabel && ((days === 0 || !!dayHero) || !listIsCalm);
   useEffect(() => () => { const cur = heroIoRef.current; if (cur.io) cur.io.disconnect(); heroIoRef.current = { zone: null, ask: null, io: null }; }, []);
-  const handled = plan.handled || [];
   const rollup = plan.vendorReadinessRollup;
 
   // "Since you were last here" — lib/returnNarration, the original's exact
@@ -13913,11 +13913,12 @@ export default function HostShellV2() {
               (railTiles && gi > 0) ? null : (
               <div className="srail-g" key={g.title}>
               {/* The new shell's first group is the plan's parts, headed by the
-                  one progress line, which opens What's counted (UX_13 §1). */}
+                  one progress line. It goes to Your plan like every other entry
+                  (owner 12/17/2026); What's counted opens from the lines on the board. */}
               {shellOn && gi === 0 && shellRibbon && !dayHero && !isPast ? (
-                <button type="button" className="srail-t srail-prog" data-side-prog aria-expanded={handledOpen} aria-controls="whats-counted"
+                <button type="button" className="srail-t srail-prog" data-side-prog
                   aria-label={deskSide ? 'Your plan · ' + shellHandledLine() : undefined}
-                  onClick={() => { setShellMenu(false); if (shellView !== 'next' && shellView !== 'plan') goShellTab('next'); setHandledOpen((o) => !o); }}>
+                  onClick={() => goShellTab('plan')}>
                   {deskSide ? 'Your plan' : 'Your plan · ' + shellHandledLine()}
                 </button>
               ) : <div className="shelf-label srail-t">{g.title}</div>}
@@ -16026,7 +16027,7 @@ export default function HostShellV2() {
                           // (eventOrientation: level 'critical' or status 'overdue').
                           const neuStrip = (neuMode && isHero && shellRibbon && partsStands) ? (() => {
                             const pl = planLights(shellRibbon, { late: a.level === 'critical' || a.status === 'overdue' });
-                            return <PlanLights {...pl} onOpen={() => goShellTab('plan')} />;
+                            return <PlanLights {...pl} onOpen={() => { goShellTab('plan'); setHandledOpen(true); }} />;
                           })() : null;
                           return isHero ? toShellCta(heroBtn, markDone, neuStrip) : <>{heroBtn}{markDone}</>;
                         })()}
@@ -17298,8 +17299,8 @@ export default function HostShellV2() {
               <div id="whats-counted" className={'slidepanel' + (handledOpen ? ' open' : '')} inert={!handledOpen}>
                 <div className="slidepanel-inner">
                   <button type="button" className="wc-bar" data-wc-bar onClick={() => setHandledOpen(false)}>
-                    <span className="wc-bar-t">What’s counted</span>
-                    <span className="wc-bar-c">Close ▴</span>
+                    <span className="wc-bar-t">{PLAN_PANEL_COPY.title}</span>
+                    <span className="wc-bar-c">{PLAN_PANEL_COPY.close} <Glyph name="close" size={14} /></span>
                   </button>
                   {/* THE DATE THE PLAN NEXT NEEDS HER, BEHIND THE ONE DOOR (owner
                       ruling 3, 11/23/2026). The phone's progress is one line now,
@@ -17309,59 +17310,16 @@ export default function HostShellV2() {
                   {phonePill && horizonPhrase && planHorizon && planHorizon.days > 0 && (
                     <p className="grounding" data-horizon style={{ margin: '0 0 var(--sp-3)' }}>{horizonPhrase.charAt(0).toUpperCase() + horizonPhrase.slice(1)}.</p>
                   )}
-                  {/* WHAT THESE TWO NUMBERS ARE (host, 2026-07-14).
-                      The hero shows "3 of 5" in one tile and "3 things need you" in the other,
-                      and never once says what an AREA is, what a THING is, or why the two
-                      numbers differ. They are not the same count and they never were — one is
-                      a map, the other is a queue — and a host reading them side by side was
-                      left to reconcile that themselves. (They used to genuinely disagree, too:
-                      two engines, two answers. That is fixed — they now read the same list —
-                      but agreeing is not the same as EXPLAINING.) */}
-                  <p className="grounding" style={{ margin: '0 0 10px' }}>
-                    {tripWord(event, 'planParts', 'Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it.')}
-                    What needs you today is at the top of the board.
-                  </p>
-                  {/* POP-1C consumer: the recommendation lifecycle is the one
-                      source that classifies EVERY recommendation (foundation,
-                      vendors, decisions, risks) by a single state vocabulary.
-                      This is the only surface that shows that whole picture —
-                      in host language, non-zero states only, simplicity intact. */}
+                  {/* WHAT'S COUNTED (owner 12/17/2026, "combo of A and B"): the headline from the one count reader, the open
+                      parts first with their reason and fix, the set parts as keys. Each part is a door to its section through
+                      openPart, the chips' and the ribbon's one opener. The lights come from the same ledger as the strip. */}
                   {(() => {
-                    const lc = (plan.planningState && plan.planningState.recommendationLifecycle) || [];
-                    if (!lc.length) return null;
-                    const n = (s) => lc.filter(i => i.state === s).length;
-                    // "N handled" here counted RECOMMENDATIONS (a different unit) and
-                    // printed "4 handled" under a "6 of 7" strip (P1-3). Handled is the
-                    // plan's parts, from the one reader.
-                    // WORDS FOLLOW THE TEST (owner 12/17/2026): before the day a part
-                    // is "set" (it is there), not "handled", and the one open part is
-                    // named. The checklist, the calls and the guests are counted on
-                    // their own, below, and stay outside this count.
-                    const openOne = planParts ? planPartsOpenName(planParts) : null;
-                    const bits = [
-                      planParts ? planPartsLine(planParts) + (openOne ? ' · ' + openOne : '') : null,
-                      n('Working') ? n('Working') + ' in progress' : null,
-                      n('Blocked') ? n('Blocked') + ' need' + (n('Blocked') === 1 ? 's' : '') + ' unblocking' : null,
-                    ].filter(Boolean);
-                    if (!bits.length) return null;
-                    return (
-                      <p className="grounding" style={{ margin: '0 0 10px', color: 'var(--steel-soft)', fontWeight: 550 }}>
-                        {/* "all clear" used to be `n('Blocked') ? '' : ' · all clear'` — and
-                            'Blocked' is only ever set for an OVERDUE DECISION
-                            (CommandCenter deriveRecommendationLifecycle). So the app printed
-                            "3 handled · all clear" over an event with two open areas and a
-                            NEXT tile saying "1 thing needs you", 40px above it. A presence
-                            predicate (nothing is overdue) licensing a completion claim
-                            (all clear) — the exact invariant this codebase spent the day
-                            closing everywhere else. Calm is now earned against the SAME
-                            predicate the NEXT tile reads (listIsCalm) — one strictness of
-                            quiet per screen, calm fillers included. */}
-                        {/* …and not over an open part of the plan (audit 2 lane C P1-9):
-                            the wedding's After read "all clear" above "Settle up with
-                            Bluemont Vineyard" and $12,000 unpaid. */}
-                        {bits.join(' · ')}{(n('Blocked') || !listIsCalm || ((phaseCues && phaseCues.items) || []).some(c => c && !c.handled)) ? '' : ' · all clear'}{planParts ? '. The checklist, calls and guests are counted on their own below.' : ''}
-                      </p>
-                    );
+                    if (!planParts) return null;
+                    const wcHero = askMode ? queue[0] : null;
+                    const wcLate = !!wcHero && (wcHero.level === 'critical' || wcHero.status === 'overdue');
+                    const wcRibbon = planRibbon(phaseCues, wcHero);
+                    const wcLights = wcRibbon ? planLights(wcRibbon, { late: wcLate }).lights : [];
+                    return <WhatsCountedParts progress={planParts} lights={wcLights} nameOf={(id) => areaLabelFor(id, event)} canOpen={partCanOpen} onOpen={openPart} />;
                   })()}
                   {(wins.items || []).length > 0 && (
                     <div className="pills" style={{ marginBottom: 'var(--sp-2)' }}>
@@ -17369,36 +17327,6 @@ export default function HostShellV2() {
                         <span key={w.key} className="pill p-ok" style={{ cursor: 'default' }}>{w.label}<span className="pill-note">{w.note}</span></span>
                       ))}
                     </div>
-                  )}
-                  {phaseCues && Array.isArray(phaseCues.items) && phaseCues.items.length > 0 && (
-                    <>
-                      <div className="shelf-label sect-h" style={{ margin: '6px 0 var(--sp-1)' }}>Your plan, part by part</div>
-                      {/* Every part is a door to its section (owner, 11/24/2026),
-                          through openPart, the chips' and the ribbon's one opener. */}
-                      {phaseCues.items.map((c, i) => c.handled ? (
-                        <button key={c.id || i} type="button" className="line" data-plan-part={c.id}
-                          style={{ padding: '5px 0', width: '100%', minHeight: 44, alignItems: 'center', background: 'none', border: 0, font: 'inherit', textAlign: 'left', cursor: partCanOpen(c) ? 'pointer' : 'default' }}
-                          onClick={() => openPart(c)} disabled={!partCanOpen(c)}>
-                          <span className="of">{areaLabelFor(c.id, event)}</span>
-                          <span className="amt" style={{ color: 'var(--ok)', fontWeight: 600 }}>{planParts ? planPartsWord(planParts) : 'set'}{partCanOpen(c) ? <Glyph name="chevron" size={12} style={{ color: 'var(--faint)', marginLeft: 'var(--sp-2)' }} /> : null}</span>
-                        </button>
-                      ) : (
-                        <button key={c.id || i} className="frow" data-plan-part={c.id} style={{ padding: 'var(--sp-2) 2px', minHeight: 44, alignItems: 'center' }}
-                          onClick={() => { if (partCanOpen(c)) { openPart(c); return; } toast(c.cueLabel || areaLabelFor(c.id, event)); }}>
-                          {/* `cueLabel` is legitimately null on some items in some
-                              states, and this rendered it unconditionally — an
-                              empty 44px button behind a navigation chevron, which
-                              then toasted `undefined`. The area name is the honest
-                              fallback: it says WHICH part is still open even when
-                              the engine has no sentence for it.
-                              And the chevron goes when there is nowhere to go —
-                              the house rule is a glyph only when the handler
-                              routes, and this one is conditional on `c.route`. */}
-                          <span className="f-main"><span className="f-name" style={{ fontSize: 'var(--t-body)' }}>{c.cueLabel || areaLabelFor(c.id, event)}</span></span>
-                          {partCanOpen(c) ? <Glyph name="chevron" size={12} className="chev" style={{ position: 'static', color: 'var(--faint)' }} /> : null}
-                        </button>
-                      ))}
-                    </>
                   )}
                   {/* ── WHAT SHE SAID THAT THE PLAN STILL DOES NOT HOLD ──────────
                       Sprint 0 P1-3. The creation screen has always shown this list
@@ -17569,6 +17497,7 @@ export default function HostShellV2() {
                       ? { ...readiness.timeline, note: cl.done + ' of ' + cl.total + ' steps checked off' }
                       : readiness.timeline;
                     const pillars = [
+                      ['Checklist', checklistPill],
                       // CANONICAL (queue item 10, ruled 2026-07-08): V2's
                       // decision pillar IS the playbook decision board — the
                       // readiness engine's decision axis is intentionally not
@@ -17576,49 +17505,20 @@ export default function HostShellV2() {
                       // per-decision due dates + routes the pillar lacks).
                       ...(callsPill ? [['Calls to make', callsPill]] : []),
                       ['People', readiness.vendor], ['Paperwork', readiness.document],
-                      ['Checklist', checklistPill],
                     ].filter(([, r]) => r && r.status !== 'ON_TRACK'); // action-only: on-track never renders
                     if (!pillars.length) return <p className="grounding" style={{ margin: '2px 0 6px' }}>All quiet — nothing flagged.</p>;
-                    // confidenceGrammar (production, live for hosts too): the pill's
-                    // WORD reflects actual certainty, not just status — "worth a look"
-                    // for a real partial vs. the same red/amber word for a guess.
-                    // getEventReadiness rows use {status:'AT_RISK'|...}; the grammar
-                    // reads {statusLabel:'AT RISK'|...} — translate, don't reimplement.
-                    const grammar = confidencePersona(event);
-                    const STATUS_WORD = { ON_TRACK: 'ON TRACK', ATTENTION: 'ATTENTION', AT_RISK: 'AT RISK' };
-                    return (
-                      <div className="pills">
-                        {pillars.map(([label, r]) => {
-                          const conf = grammar ? confidenceFor({ statusLabel: STATUS_WORD[r.status] || r.status, note: r.note }, grammar) : null;
-                          // Was `conf.tier === 'red' ? 'p-risk' : 'p-warn'` — four tiers collapsed
-                          // into two, so `steel` (the "we don't know yet" tier: UNKNOWN, ESTIMATED,
-                          // NEEDS_VERIFICATION) painted AMBER URGENCY. An empty field looked exactly
-                          // like a slipping deadline, on the app's single most important attention
-                          // surface. Each tier now renders as itself.
-                          return (
-                            <button key={label} className={'pill ' + (conf
-                              ? (conf.tier === 'red' ? 'p-risk'
-                                : conf.tier === 'green' ? 'p-ok'
-                                : conf.tier === 'steel' ? 'p-steel'
-                                : 'p-warn')
-                              : (r.status === 'ATTENTION' ? 'p-warn' : 'p-risk'))}
-                              title={conf ? conf.word : undefined}
-                              onClick={() => {
-                                if (label === 'Checklist') setSheet({ kind: 'tasks', focus: null });
-                                else if (label === 'Calls to make') setSheet({ kind: 'decisions', focus: null });
-                                else toast(label + ' — ' + (r.label || '') + (r.note ? ': ' + r.note : ''));
-                              }}>
-                              {label}<span className="pill-note">{conf ? conf.word + ' — ' : ''}{r.note}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    );
+                    // "COUNTED ON THEIR OWN" (owner 12/17/2026): the checklist, the calls and the people, three rows, each its
+                    // own count and the door to it. The words are the notes the pills printed (the confidence word is not
+                    // repeated); a row opens where its count lives, and one with nowhere to go is not a button.
+                    const OWN = {
+                      'Checklist': { glyph: 'tasks', open: () => setSheet({ kind: 'tasks', focus: null }) },
+                      'Calls to make': { glyph: 'call', open: () => setSheet({ kind: 'decisions', focus: null }) },
+                      'People': { glyph: 'guests', open: () => goToSection('vendors') },
+                      'Paperwork': { glyph: 'sections', open: null },
+                    };
+                    return <WhatsCountedOwn rows={pillars.map(([label, r]) => ({ key: label, glyph: OWN[label].glyph, name: label, value: r.note || r.label || '', onOpen: OWN[label].open }))} />;
                   })()}
-                  {handled.length > 0 && handled.map((h, i) => (
-                    <div className="later-row done" key={i} style={{ marginLeft: 0 }}><span className="t">{h}</span></div>
-                  ))}
-                  <button type="button" className="wc-close" data-wc-close onClick={() => setHandledOpen(false)}>Close what’s counted ▴</button>
+                  <p className="neu-wc-foot" data-wc-foot>{PLAN_PANEL_COPY.foot}</p>
                 </div>
               </div>)}
 

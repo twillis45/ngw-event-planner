@@ -27,9 +27,12 @@ describe('the strip and the line say "set", and name the one open part', () => {
 });
 
 describe('What\u2019s counted', () => {
-  it('says the basics are set and that the checklist, calls and guests are counted on their own', () => {
-    expect(SHELL).toContain("planPartsLine(planParts) + (openOne ? ' \u00b7 ' + openOne : '')");
-    expect(SHELL).toContain('The checklist, calls and guests are counted on their own below.');
+  it('says the parts count in the headline (planPartsPanelCopy) and that the checklist, calls and people are counted on their own', () => {
+    // Rebuilt 12/17/2026 ("combo of A and B"): the headline and the line under it come from planProgress, and the three
+    // counted on their own are their own rows (WhatsCountedOwn), each under "Counted on their own".
+    expect(SHELL).toContain('<WhatsCountedParts progress={planParts}');
+    expect(SHELL).toContain('<WhatsCountedOwn rows=');
+    expect(fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'lib', 'planProgress.js'), 'utf8')).toContain("ownLabel: 'Counted on their own'");
   });
   it('the Checklist chip reads the one checklist reader, worded "steps checked off"', () => {
     expect(SHELL).toContain('const cl = checklistProgress(event);');

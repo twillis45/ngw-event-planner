@@ -42,15 +42,8 @@ test('THE PLAN PARTS READ AS ENGLISH, not as engine keys', async ({ page }) => {
   await expect(page.getByText(/How much do you want to spend\?/i)).toBeVisible({ timeout: 20000 });
 
   await openWhatsCounted(page);
-  const rows = await page.evaluate(() => {
-    const head = [...document.querySelectorAll('*')].find((el) => !el.children.length
-      && /Your plan, part by part/i.test(el.textContent || ''));
-    if (!head) return null;
-    const box = head.parentElement;
-    return [...box.querySelectorAll('.line, .frow')]
-      .map((r) => (r.innerText || '').replace(/\s+/g, ' ').trim())
-      .filter(Boolean);
-  });
+  const rows = await page.evaluate(() => [...document.querySelectorAll('#whats-counted [data-plan-part]')]
+    .map((r) => (r.innerText || '').replace(/\s+/g, ' ').trim()).filter(Boolean));
   expect(rows, 'the plan-parts list is on screen').toBeTruthy();
   expect(rows.length).toBeGreaterThan(0);
 

@@ -55,7 +55,7 @@ const geometry = (page) => page.evaluate(() => {
 });
 
 for (const vp of SIZES) {
-  test(`${vp[0]}x${vp[1]}: What's counted opens directly under its line, nothing scrolls, and it closes from its own bar and its foot`, async ({ browser }) => {
+  test(`${vp[0]}x${vp[1]}: What's counted opens directly under its line, nothing scrolls, and it closes from its own bar (the one Close)`, async ({ browser }) => {
     test.setTimeout(60_000);
     // PINNED TO ?shell=old FROM 1024 (flip triage, bucket (a)). Beside the new
     // shell's sidebar the door is the sidebar's progress line ([data-side-prog])
@@ -106,23 +106,20 @@ for (const vp of SIZES) {
     expect(await panel.getAttribute('inert'), 'the bar closes it').not.toBeNull();
     await expect(door).toHaveAttribute('aria-expanded', 'false');
 
-    // The foot closes it too.
+    // ONE Close (owner 12/17/2026): the bar's. The foot's second Close is gone, and the foot is the one explanatory sentence.
     await door.click();
     await page.waitForTimeout(700);
-    const foot = panel.locator('[data-wc-close]');
-    await expect(foot).toHaveText('Close what’s counted ▴');
-    expect(await foot.evaluate((b) => b === b.closest('.slidepanel-inner').lastElementChild)).toBe(true);
-    await foot.click();
-    await page.waitForTimeout(500);
-    expect(await panel.getAttribute('inert'), 'the foot closes it').not.toBeNull();
+    await expect(panel.locator('[data-wc-close]')).toHaveCount(0);
+    expect(await panel.getByRole('button', { name: /^Close/ }).count(), 'one Close').toBe(1);
+    await expect(panel.locator('[data-wc-foot]')).toBeVisible();
     await ctx.close();
   });
 }
 
 // F2 (UX_11 rules 8 and 11): the food call has one name on every surface that
-// shows it — the hero's record, the part-by-part row in What's counted and the
+// shows it — the hero's record, the open Food row in What's counted and the
 // NEXT pill — "How is the food handled? · 1 open", never "Decide what you're serving".
-test('1440x900: the hero, the part-by-part row and the NEXT pill call the food call by its own question', async ({ browser }) => {
+test('1440x900: the hero, the open Food row and the NEXT pill call the food call by its own question', async ({ browser }) => {
   test.setTimeout(60_000);
   const { ctx, page } = await boot(browser, [1440, 900, false]);
   const NAME = 'How is the food handled? · 1 open';
