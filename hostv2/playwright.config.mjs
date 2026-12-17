@@ -26,6 +26,8 @@ const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewports, 390x844, 820x1180, 1194x834 and 1440x900, dark and light (select several guests: the bar and the check rows measured, and looked at; owner 12/17/2026, slice 3).
+  '**/guestsSelectManyMeasured.spec.mjs',
   // Its own viewports, 390x844 and 1440x900, dark and light (What's counted rebuilt: open parts first, set parts as keys, one Close, the strip and the sidebar header navigate; owner 12/17/2026).
   '**/theWhatsCountedPanel.spec.mjs',
   // Its own viewports, 1440x900 and 390x844, dark (every hero headline fits its plate: at most 3 lines, no word split across lines, no orphan last line, inside the plate; owner 12/16/2026).

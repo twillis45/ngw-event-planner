@@ -18,7 +18,7 @@ describe('the depth look shows the kit’s row, not a second one', () => {
     expect(page).toMatch(/const row = \(g\) => \(\s*<GuestRow /);
   });
   it('the neu room draws that row when a reply filter is on, and tokens otherwise', () => {
-    expect(body).toMatch(/if \(reply && row && !adding\)/);
+    expect(body).toMatch(/if \(\(reply \|\| selecting\) && row && \(selecting \|\| !adding\)\)/); // select mode (12/17/2026) also draws the kit row
     expect(body).toMatch(/shown\.map\(row\)/);
     expect(body).toMatch(/row=\{row\}/);
   });
@@ -31,7 +31,7 @@ describe('the depth look shows the kit’s row, not a second one', () => {
     }
   });
   it('the saved line is drawn once: GuestsPage leaves it to the pair', () => {
-    expect(page).toMatch(/\{!pairShows && status\}/);
+    expect(page).toMatch(/\{!pairShows && !selecting && status\}/); // while selecting the saved line lives in the select bar, still drawn once
     expect((pair.match(/\{status\}/g) || []).length).toBe(1);
   });
   it('the rows’ stylesheet honors reduced motion and uses tokens only', () => {

@@ -2,6 +2,16 @@
   {
     "date": "2026-12-17",
     "through": "next",
+    "headline": "Select several guests at once",
+    "bullets": [
+      "Open the three dots and choose Select, hold a row, or press S. Check as many as you like, then mark them all at once, nudge the ones you can reach, or remove them.",
+      "Each of those is one change with one Undo, and the saved line with Undo sits in the bar. Marking or selecting never sends anything.",
+      "Select all covers only the names you are looking at, so a filter or Find narrows it first."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
     "headline": "Swipe a guest when you filter the list",
     "bullets": [
       "Tap Coming, Maybe, No reply or Can\u2019t and the list shows names as rows. Swipe a row right for Coming or Maybe, left for Can\u2019t make it, No reply or Remove.",

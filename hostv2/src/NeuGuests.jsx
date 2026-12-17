@@ -178,7 +178,7 @@ export function Token({ g, label, ini, state, onOpen, plus, ring }) {
 }
 
 /** The room (GI2/GI3/GI7): one token per guest, households as trays, an empty ring for each seat still open. */
-export function GuestRoom({ guests, planned, showReplies, openGuest, find, adding, reply, row }) {
+export function GuestRoom({ guests, planned, showReplies, openGuest, find, adding, reply, row, selecting, selectAll }) {
   const ringOf = (g) => { if (!showReplies || rsvpState(g) !== 'pending' || !nudgedRecently(g)) return null; return Math.max(0.12, daysSinceNudge(g) / NUDGE_GAP_DAYS); };
   // A reply filter (lib/guestReplyFilter) narrows the room the way Find does: no open seats are drawn under it.
   const shown = findGuests(filterGuestsByReply(guests, reply), find);
@@ -204,10 +204,11 @@ export function GuestRoom({ guests, planned, showReplies, openGuest, find, addin
   }
   // UNDER A REPLY FILTER THE ROOM IS ROWS (owner, 12/17/2026): the list's own row, handed in by GuestsPage (GuestRow, with its swipe), so a guest
   // can be swiped to a reply or Removed here as on the classic list. One row component: this file draws none of its own. Without a filter the tokens stay.
-  if (reply && row && !adding) {
+  // SELECT MODE (slice 3, 12/17/2026) shows the same rows with a check on each and "Select all N" first, with or without a filter; it wins over a name being typed.
+  if ((reply || selecting) && row && (selecting || !adding)) {
     return (
-      <div className="neu-g-room is-rows" data-neu-g-room data-neu-rows>
-        {shown.length ? <div className="grp" data-names>{shown.map(row)}</div> : null}
+      <div className={'neu-g-room is-rows' + (selecting ? ' is-select' : '')} data-neu-g-room data-neu-rows>
+        {shown.length ? <div className="grp" data-names>{selecting ? selectAll : null}{shown.map(row)}</div> : null}
         {find && !shown.length && <p className="neu-g-fine">No one here matches.</p>}
       </div>
     );
@@ -267,7 +268,9 @@ function AddingNotes({ rows }) {
 }
 
 /** The counts header (GI2, GI7): the number that matters left, the rest said short on the right. */
-export function GuestCounts({ ev, ps, planned, named, counts, showReplies, onList, late, inPair }) {
+export function GuestCounts({ ev, ps, planned, named, counts, showReplies, onList, late, inPair, selecting }) {
+  // Select mode (12/17/2026) gives the list the room: the big count header goes while it is on (the four keys under it carry the counts).
+  if (selecting) return null;
   // Beside the reply ring (the wide Guests screen) the number and the three counts are the ring's: only what the ring does not say stays (a late guest, the reply-by day).
   if (inPair) {
     const extra = late && late.count > 0 ? [named + ' on the list', late.count + (late.count === 1 ? ' hasn’t' : ' haven’t') + ' had the invite']
@@ -302,7 +305,7 @@ export function GuestCounts({ ev, ps, planned, named, counts, showReplies, onLis
  * (nothing here reads the plan another way): the plan, its saver, the path, the questions, the add box's state.
  */
 export default function NeuGuestsBody({ p }) {
-  const { ev, save, ps, steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest, replyKey, setReplyKey, row, text, setText, add, couple, coupleName, preview, keepAsWritten, hint, answersLine, openAnswers, onUpdates, waiting, canAdd, onInvite, inviteVal, late, onInviteLate, openLock } = p;
+  const { ev, save, ps, steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest, replyKey, setReplyKey, row, selecting, selectAllEl, text, setText, add, couple, coupleName, preview, keepAsWritten, hint, answersLine, openAnswers, onUpdates, waiting, canAdd, onInvite, inviteVal, late, onInviteLate, openLock } = p;
   // The find query is the kit's own when it hands one over (GuestsPage): the sheet's next/previous walk the list THIS box filters, so there is one query, not two.
   const [ownFind, setOwnFind] = useState('');
   const find = p.find !== undefined ? p.find : ownFind; const setFind = p.setFind || setOwnFind;
@@ -311,7 +314,7 @@ export default function NeuGuestsBody({ p }) {
   const nudgedNote = showReplies ? nudgedWord(guests) : null;
   return (
     <div className="neu-g" data-neu-guests>
-      {!p.inPair && <GuestStepLights steps={steps} />}
+      {!p.inPair && !selecting && <GuestStepLights steps={steps} />}
       {asking && <GuestSentence ev={ev} qs={qs} count={count} setCount={setCount} save={save} />}
       {/* F1 (Guests round 1): the room and the add box stay under a waiting question. */}
       {(!asking || (byName && named > 0)) && (<>
@@ -323,12 +326,12 @@ export default function NeuGuestsBody({ p }) {
         ) : (<>
           {preview && preview.count > 0
             ? <GuestCounts ev={ev} ps={{ ...ps, locked: 0 }} planned={planned} named={named + preview.count} counts={counts} showReplies={false} onList />
-            : <GuestCounts ev={ev} ps={ps} planned={planned} named={named} counts={counts} showReplies={showReplies} late={late} inPair={!!p.inPair && showReplies && !ps.locked} />}
+            : <GuestCounts ev={ev} ps={ps} planned={planned} named={named} counts={counts} showReplies={showReplies} late={late} inPair={!!p.inPair && showReplies && !ps.locked} selecting={!!selecting} />}
           {/* The four reply keys at 390 (the wide pair has them as its tiles). From 8 names, the same floor as Find. */}
           {!p.inPair && showReplies && replyFilterApplies(named) && setReplyKey && <ReplyStrip counts={counts} active={replyKey} onPick={setReplyKey} />}
           {named >= FIND_FROM && <input className="neu-g-find" id="findguest" type="search" placeholder="Find someone on the list" aria-label="Find someone on the list" value={find} onChange={(e) => setFind(e.target.value)} />}
           {showReplies && replyKey && <ReplyLine guests={guests} active={replyKey} onClear={() => setReplyKey(null)} />}
-          <GuestRoom guests={guests} planned={planned} showReplies={showReplies} openGuest={openGuest} find={find.trim()} reply={showReplies ? replyKey : null} row={row} adding={preview && preview.count > 0 ? preview.rows : null} />
+          <GuestRoom guests={guests} planned={planned} showReplies={showReplies} openGuest={openGuest} find={find.trim()} reply={showReplies ? replyKey : null} row={row} selecting={!!selecting} selectAll={selectAllEl} adding={preview && preview.count > 0 ? preview.rows : null} />
           {preview && preview.count > 0 && <AddingNotes rows={preview.rows} />}
           {ps.locked > 0 && openLock && <p className="neu-g-fine" data-locked-note>{'Food and seats size to ' + ps.locked + '. A late reply? '}<button type="button" className="neu-g-link" onClick={openLock}>Reopen it</button></p>}
           {late && onInviteLate && (<div className="neu-g-late" data-neu-late>
@@ -336,15 +339,15 @@ export default function NeuGuestsBody({ p }) {
             <HoldToSend className="neu-ivstep-send neu-g-latesend" onSend={onInviteLate}>{'Hold to ' + late.label.toLowerCase()}</HoldToSend>
           </div>)}
           {nudgedNote}
-          {showReplies && named > 0 && <p className="neu-g-fine" data-neu-g-legend>Raised = coming · Sunken = no reply · Outline = can’t make it · Amber light = maybe</p>}
-          {canAdd && (
+          {showReplies && named > 0 && !selecting && <p className="neu-g-fine" data-neu-g-legend>Raised = coming · Sunken = no reply · Outline = can’t make it · Amber light = maybe</p>}
+          {canAdd && !selecting && (
             <div className="neu-g-add">
               <textarea id="addname" className="neu-g-addin" rows={1} placeholder="Name, then email or phone" aria-label="Add a guest" value={text} onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && text.trim()) { e.preventDefault(); add(); } }} />
               <button type="button" className="neu-g-addgo" aria-label="Add" disabled={!text.trim()} onClick={add}>＋</button>
             </div>
           )}
-          {canAdd && <p className="neu-g-fine">{named ? 'Paste a whole list: one guest per line. A name alone is enough.' : 'Paste a whole list: one guest per line. Email or phone is how the invite reaches them; a name alone is enough.'}</p>}
+          {canAdd && !selecting && <p className="neu-g-fine">{named ? 'Paste a whole list: one guest per line. A name alone is enough.' : 'Paste a whole list: one guest per line. Email or phone is how the invite reaches them; a name alone is enough.'}</p>}
           {hint && <p className="neu-g-fine" data-couples-hint>{hint}</p>}
           {couple && <p className="neu-g-note" data-couple>{coupleName ? '“' + coupleName + '” became two guests.' : 'Couples count as two people.'} <button type="button" className="neu-g-link" onClick={keepAsWritten}>Keep as written</button></p>}
         </>)}

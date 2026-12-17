@@ -22,6 +22,7 @@ import { confirmedRsvpCovers } from '@app/lib/confirmedCovers';
 import { rsvpState } from '@app/lib/rsvp';
 import { guestTally } from '@app/lib/guestTally';
 import { activeReplyKey, shownGuests } from '@app/lib/guestReplyFilter';
+import { trimSelection, toggleId, selectAllIds, bulkMarkEdit, bulkRemoveEdit, bulkNudgeFor, nudgeLine } from '@app/lib/guestBulk';
 import { lateInvite, guestRowTags, guestReachTag, findGuests, households, partyTotals, FIND_FROM, turnoutLine, notToldYet, couplesHint } from '@app/lib/guestRows';
 import { proposeReplyBy } from '@app/lib/replyBy';
 import { ALLERGENS, DIET_RULES } from '@app/lib/dietOptions';
@@ -35,6 +36,7 @@ import ContactLink, { contactHref } from '../../hostv2/src/ContactLink.jsx';
 import useSiblingNav from '../../hostv2/src/useSiblingNav.js';
 import SiblingNav from '../../hostv2/src/SiblingNav.jsx';
 import NudgeSheet from './NudgeSheet.jsx';
+import GuestSelectBar, { SelectAllRow } from './GuestSelectBar.jsx';
 import ImportSheet from './ImportSheet.jsx';
 import LockSheet from './LockSheet.jsx';
 import { replyLinkFor, linkSharedFields } from '@app/lib/inviteSend';
@@ -229,7 +231,9 @@ function AnswersSheet({ ev, save, onDone }) {
 const OPEN_AT = 60; const FULL_AT = 200; const BTN = 84;
 // `replies` false (a headcount host who isn't tracking them, owner 11/29/2026):
 // no reply on the row and no reply swipes; a swipe left offers Remove only.
-function GuestRow({ g, tags, reach, onOpen, onReply, onRemove, selected, open, setOpen, replies = true }) {
+// `pick` ({ on, toggle }): SELECT MODE (owner 12/17/2026, slice 3). The row is a checkbox that toggles the guest; it has no swipe and no
+// action tray, so a drag in select mode only scrolls. Everything else about the row (name, tags, reach, reply word) is the same row.
+function GuestRow({ g, tags, reach, onOpen, onReply, onRemove, selected, open, setOpen, replies = true, pick = null }) {
   const ref = useRef(null); const st = useRef(null); const dragged = useRef(false);
   const name = String(g.name || '').trim();
   const rightW = replies ? BTN * 2 : 0; const leftW = replies ? BTN * 3 : BTN;
@@ -275,17 +279,18 @@ function GuestRow({ g, tags, reach, onOpen, onReply, onRemove, selected, open, s
   const hidden = (side) => open !== side;
   return (
     <div className="swipe">
-      {replies && <div className="acts right" aria-hidden={hidden('right') || undefined}>
+      {!pick && replies && <div className="acts right" aria-hidden={hidden('right') || undefined}>
         <button tabIndex={hidden('right') ? -1 : 0} className="a ok" aria-label={'Mark ' + name + ' coming'} onClick={act(() => onReply('Yes'))}>Coming</button>
         <button tabIndex={hidden('right') ? -1 : 0} className="a maybe" aria-label={'Mark ' + name + ' maybe'} onClick={act(() => onReply('Maybe'))}>Maybe</button>
       </div>}
-      <div className="acts left" aria-hidden={hidden('left') || undefined}>
+      {!pick && <div className="acts left" aria-hidden={hidden('left') || undefined}>
         {replies && <button tabIndex={hidden('left') ? -1 : 0} className="a no" aria-label={'Mark ' + name + ' can’t make it'} onClick={act(() => onReply('No'))}>Can’t make it</button>}
         {replies && <button tabIndex={hidden('left') ? -1 : 0} className="a none" aria-label={'Mark ' + name + ' no reply'} onClick={act(() => onReply(''))}>No reply</button>}
         <button tabIndex={hidden('left') ? -1 : 0} className="a rm" aria-label={'Remove ' + name} onClick={act(onRemove)}>Remove</button>
-      </div>
-      <button ref={ref} className="row guest" data-guest={g.id} aria-selected={selected || undefined} onClick={tap} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { st.current = null; set(rest, true); }}
-        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } }}>
+      </div>}
+      <button ref={ref} className={'row guest' + (pick ? ' is-pick' : '')} data-guest={g.id} {...(pick ? { role: 'checkbox', 'aria-checked': pick.on, onClick: pick.toggle } : { 'aria-selected': selected || undefined, onClick: tap, onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: () => { st.current = null; set(rest, true); },
+        onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } } })}>
+        {pick && <i className="chk" aria-hidden="true">{pick.on ? '✓' : ''}</i>}
         {/* A GUEST IS A TOKEN (canvas GI3/GI8, ?neu=1 only; kit.css keeps it hidden off the flag): her initials on a
             raised round key (drawn from data-ini, so the row's text is still only her name); the reply's own state lights it (coming, maybe) or leaves it dark (no reply). */}
         <i className={'tok r-' + (r || 'none')} data-tok aria-hidden="true" data-ini={String(g.name || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()} />
@@ -591,6 +596,11 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const setGroup = (k) => { setGroupState(k); writeOpenGroup(ev.id, k); };
   const [waiting, setWaiting] = useState(0);
   const [swiped, setSwiped] = useState(null); // the one row swiped open: { id, side }
+  // SELECT MODE (owner 12/17/2026, slice 3): pick several names, then mark, nudge or remove them in one go. The depth look only (the host hands it in).
+  const selectOn = !!(host && host.neuGuests);
+  const [selecting, setSelecting] = useState(false);
+  const [picked, setPicked] = useState([]);       // ids ticked; what counts is `sel` below (ticked AND shown)
+  const [nudgeMany, setNudgeMany] = useState(false);
   useGuestQuestions(getLastSyncTime(ev.id) ? ev.id : null, setWaiting);
   const [shareLine, setShareLine] = useState('');
   // SHARE THE LINK: the checked reply link (lib/inviteSend), through the phone's
@@ -680,6 +690,16 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const shown = neuPlate ? shownGuests(guests, replyOn, finding ? find : '') : finding ? findGuests(guests, find) : openGroup ? guests.filter((g) => rsvpState(g) === openGroup) : guests;
   const opened = open != null ? guests.find((g) => g.id === open) : null;
   const tablet = layout !== 'phone';
+  // WHO IS SHOWN, FOR SELECTING: exactly the rows on screen. The depth look's list is `shown` (reply filter and Find); the classic list shows a Find result,
+  // every name when replies are not tracked, or the one open group, and nothing while every group is closed. A name a filter or a closed group hides is never selected.
+  const selectable = !selectOn ? [] : (neuPlate || finding ? shown : !trackReplies ? guests : openGroup ? shown : []).filter((g) => g && g.id != null);
+  const selectIds = selectable.map((g) => g.id);
+  const sel = selecting ? trimSelection(picked, selectIds) : [];
+  const startSelect = (id) => { setSwiped(null); setOpen(null); setSelecting(true); setPicked(id != null ? [id] : []); };
+  const endSelect = () => { setSelecting(false); setPicked([]); setNudgeMany(false); setTimeout(() => { const m = document.querySelector('.gk .pageacts [aria-label="More"]'); if (m) m.focus({ preventScroll: true }); }, 0); };
+  const markSel = (v) => { const ed = bulkMarkEdit(ev, sel, v); if (ed && save(ed) !== false) setPicked([]); };
+  const removeSel = () => { const ed = bulkRemoveEdit(ev, sel); if (ed && save(ed) !== false) setPicked([]); };
+  const nudgeSel = bulkNudgeFor(ev, sel);
   // THE DEPTH LOOK'S BODY (hostv2 ?neu=1, phone; canvas GI/GA): the shell hands it in through the kit host, so off the flag this is null and nothing below changes.
   // An empty list on a wider screen gets the room too (GI2): the pair and the split detail pane need names to show.
   let NeuBody = host && host.neuGuests && (!tablet || (!guests.length && !qs.length)) ? host.neuGuests : null;
@@ -693,6 +713,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
     const onKey = (e) => {
       if (e.key === 'Escape') { if (typingIn(document.activeElement)) document.activeElement.blur(); else setOpen(null); return; }
       if (typingIn(document.activeElement) || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (selecting) return;   // select mode has its own keys (below); Y, M, X and the arrows must not mark or move a guest it is not showing
       const cur = shown.findIndex((g) => g.id === selectedId);
       const sel = shown[cur] || null;
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -708,6 +729,58 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
+
+  // SELECT MODE'S KEYS (every layout; a keyboard on a phone or an iPad too): S turns it on and off, Escape leaves it. Never while typing, never with a
+  // modifier, and never while a sheet is open over the list (the guest sheet, the nudge, the More sheet): that sheet has the keyboard.
+  useEffect(() => {
+    if (!selectOn) return undefined;
+    const onKey = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || typingIn(document.activeElement)) return;
+      if (sheet || nudgeOnly != null || nudgeMany || answers || (opened && layout === 'phone')) return;
+      if (e.key === 's' || e.key === 'S') {
+        if (!byName || !named || qs.length) return;
+        e.preventDefault(); if (selecting) endSelect(); else startSelect();
+      } else if (e.key === 'Escape' && selecting) { e.preventDefault(); endSelect(); }   // preventDefault: the shell's own Escape (close this page) leaves a handled key alone
+    };
+    // Capture phase, as the vendor sheet's Escape is: this runs before the shell's, which reads defaultPrevented.
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  });
+  // On the way in, bring the list into view when it is below the fold (the upright iPad's page is long: the names sit under the headline and the path).
+  useEffect(() => {
+    if (!selecting) return undefined;
+    const t = setTimeout(() => { const el = document.querySelector('[data-select-all]'); if (el && el.getBoundingClientRect().top > window.innerHeight * 0.5 && el.scrollIntoView) el.scrollIntoView({ block: 'center' }); }, 0);
+    return () => clearTimeout(t);
+  }, [selecting]);
+  // A NAME A FILTER, FIND OR A CLOSED GROUP HIDES IS DESELECTED FOR GOOD, not parked: clearing Find must not bring ticks back that nobody can see.
+  useEffect(() => { if (selecting && sel.length !== picked.length) setPicked(sel); });
+
+  // SHIFT- OR COMMAND-CLICK A NAME, OR HOLD IT ON TOUCH, TURNS SELECT MODE ON WITH THAT GUEST TICKED. One delegated handler on the list's section, so
+  // the tokens, the rows and the wide pair's plate all get it, and the row's own tap and swipe are untouched when none of this happens.
+  // LONG_PRESS_MS is the platform's own press-and-hold time (iOS and Android open a context menu at about half a second); it is not a design token.
+  const LONG_PRESS_MS = 500;
+  const hold = useRef(null);      // { id, x, y, timer }
+  const heldOpen = useRef(false); // a hold just turned select mode on: swallow the click that follows the lift
+  const guestIdIn = (el) => { const t = el && el.closest ? el.closest('[data-tok],[data-guest]') : null; if (!t) return null; const raw = t.getAttribute('data-tok') || t.getAttribute('data-guest'); const g = guests.find((x) => String(x.id) === raw); return g ? g.id : null; };
+  const stopHold = () => { if (hold.current) { clearTimeout(hold.current.timer); hold.current = null; } };
+  useEffect(() => stopHold, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const selectGestures = !selectOn || !byName || qs.length || !named ? {} : {
+    onClickCapture: (e) => {
+      if (heldOpen.current) { heldOpen.current = false; e.preventDefault(); e.stopPropagation(); return; }
+      if (selecting || !(e.shiftKey || e.metaKey || e.ctrlKey)) return;
+      const id = guestIdIn(e.target); if (id == null) return;
+      e.preventDefault(); e.stopPropagation(); startSelect(id);
+    },
+    onPointerDown: (e) => {
+      stopHold(); heldOpen.current = false;
+      if (selecting || e.pointerType !== 'touch') return;
+      const id = guestIdIn(e.target); if (id == null) return;
+      hold.current = { x: e.clientX, y: e.clientY, timer: setTimeout(() => { hold.current = null; heldOpen.current = true; startSelect(id); }, LONG_PRESS_MS) };
+    },
+    onPointerMove: (e) => { const h = hold.current; if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > 8) stopHold(); },   // a drag is a scroll or a swipe, not a hold
+    onPointerUp: stopHold, onPointerCancel: stopHold,
+    onContextMenu: (e) => { if ((e.nativeEvent && e.nativeEvent.pointerType === 'touch') || heldOpen.current) { if (guestIdIn(e.target) != null) e.preventDefault(); } },
+  };
 
   // THE PATH AND THE BOTTOM BUTTON come from one place (guestPath), so the lit
   // step is always the button. LOCK THE COUNT stays the button after the reply-by
@@ -775,7 +848,8 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   };
   // 12/17/2026: in the wide pair a row is selected only when its guest is open; the right plate shows Updates until one is, so the first name must not look picked.
   const row = (g) => (
-    <GuestRow key={g.id || g.name} g={g} tags={guestRowTags(g, guests)} reach={guestReachTag(g)} selected={pairShows ? g.id === open : tablet && g.id === selectedId} onOpen={() => openGuest(g)}
+    <GuestRow key={g.id || g.name} g={g} tags={guestRowTags(g, guests)} reach={guestReachTag(g)} selected={!selecting && (pairShows ? g.id === open : tablet && g.id === selectedId)} onOpen={() => openGuest(g)}
+      pick={selecting ? { on: sel.includes(g.id), toggle: () => setPicked(toggleId(sel, g.id)) } : null}
       open={swiped && swiped.id === g.id ? swiped.side : null} setOpen={(side) => setSwiped(side ? { id: g.id, side } : null)}
       onReply={(v) => save(rsvpEdit(ev, indexOf(g), v))} onRemove={() => save(removeGuestEdit(ev, indexOf(g)))} replies={trackReplies} />
   );
@@ -808,6 +882,13 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
     {couplesHint(ev) && <p className="fine" data-couples-hint>{couplesHint(ev)}</p>}
     {couple && <p className="gk-line" data-couple>Couples count as two people. <button className="link" onClick={keepAsWritten}>Keep as written</button></p>}
   </>);
+  // SELECT ALL N: the list's first row while selecting, scoped to what is shown (a reply filter, Find, the open group).
+  const selectAllEl = selecting ? <SelectAllRow selected={sel} shownIds={selectIds} onToggle={() => setPicked(selectAllIds(sel, selectIds))} /> : null;
+  // THE SELECT BAR. It replaces the page's bottom key while selecting (one bar, one lit key) and carries the saved line with its Undo (the kit's own sits at
+  // the top of the page). On a phone and an upright iPad it docks at the bottom of the page; in the wide pair it docks at the FOOT of the left plate. That
+  // departs from UX_13's "the pane's action lives in its top bar": the top bar leaves the list about one row tall in the mock, so the bar is at the foot.
+  const barEl = selecting ? <GuestSelectBar count={sel.length} nudge={nudgeSel} line={nudgeLine(nudgeSel)} saved={status}
+    onMark={markSel} onNudge={() => setNudgeMany(true)} onRemove={removeSel} onDone={endSelect} /> : null;
   // + and ⋯, beside the title: adding names and everything else, off the page.
   const acts = (!qs.length || (byName && named > 0)) && (
     <span className="pageacts">
@@ -821,7 +902,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const pairShows = !!(host && host.neuGuestsPair) && layout === 'split' && !qs.length && byName && named > 0 && trackReplies;
   const navInList = pairShows ? null : nav;
   if (pairShows) NeuBody = host.neuGuests;   // the room in the left plate is the depth look's own (tokens, households), as on a phone
-  const neuBundle = NeuBody ? { find, setFind, replyKey: replyOn, setReplyKey, row,   // `row` is the list's own row (GuestRow, with its swipe): the depth look draws it under a reply filter, so there is one row
+  const neuBundle = NeuBody ? { find, setFind, replyKey: replyOn, setReplyKey, row, selecting, selectAllEl,   // `row` is the list's own row (GuestRow, with its swipe): the depth look draws it under a reply filter, so there is one row
     inPair: pairShows, ev, save, ps, steps: path.steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest,
     text, setText, add: () => { const ed = addNamesEdit(ev, addLines, { splitCouples: true }); if (!ed) return; const split = addLines.some((l) => detectCoupleNames(guestLine(l).name)); if (save(ed)) { setText(''); setContact(''); setCouple(split ? { lines: addLines, before: guests } : null); } },
     couple, coupleName: couple ? ((couple.lines || []).map((l) => guestLine(l).name).find((n) => detectCoupleNames(n)) || '') : '', preview: addPreviewNow, keepAsWritten, hint: couplesHint(ev), answersLine: answersLine(ev), openAnswers: () => setAnswers(true), onUpdates, waiting, onInvite, late: ev.invitesSentAt ? lateInvite(ev) : null, onInviteLate, openLock: () => setSheet('lock'), inviteVal: ((path.steps.find((x) => x.k === 'invite') || {}).val) || '',
@@ -843,6 +924,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
           <div className="grabber" aria-hidden="true" />
           <div className="sheethead"><h2>Guests</h2><button className="link" onClick={() => setSheet(null)}>Done</button></div>
           {byName && (<div className="grp" data-more>
+            {selectOn && named > 0 && !qs.length && <button className="row gk-go" data-select-guests onClick={() => { setSheet(null); startSelect(); }}><span className="nm">Select guests<small>Mark, nudge or remove several at once</small></span>{chev}</button>}
             <button className="row gk-go" data-share-link onClick={shareLink}><span>Share the link</span>{chev}</button>
             {named > 0 && <button className="row gk-go" data-download onClick={download}><span>Download the list</span>{chev}</button>}
             <button className="row gk-go" role="switch" aria-checked={ev.hostAlerts !== false} data-alerts onClick={() => save(replyAlertsEdit(ev))}>
@@ -861,13 +943,14 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       {sheet === 'nudge' && <NudgeSheet ev={ev} save={save} onDone={() => setSheet(null)} />}
       {sheet === 'import' && <ImportSheet ev={ev} save={save} onDone={() => setSheet(null)} />}
       {nudgeOnly != null && <NudgeSheet ev={ev} save={save} only={nudgeOnly} onDone={() => setNudgeOnly(null)} />}
+      {nudgeMany && <NudgeSheet ev={ev} save={save} only={sel} onDone={() => setNudgeMany(false)} />}
       {sheet === 'lock' && <LockSheet ev={ev} save={save} onDone={() => setSheet(null)} />}
       {opened && layout === 'phone' && <GuestSheet ev={ev} g={opened} i={indexOf(opened)} save={save} onDone={() => setOpen(null)} onNudge={nudgeOne} ids={shown.map((x) => x.id)} onGo={setOpen} />}
   </>);
   const listPane = (<>
     <main className="view" data-view="guests">
     {pairShows ? null : typeof navInList === 'function' ? navInList(acts) : <>{navInList}{acts}</>}
-    <section data-guests>
+    <section data-guests {...selectGestures}>
       {/* THE STRONG HEADLINE (owner, 11/29/2026; UX_12 §4): who's coming of the
           plan, or the number she plans for; while a question is open, the
           question leads instead (lib/sectionHeadlines). */}
@@ -884,7 +967,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       {!NeuBody && !trackReplies && named > 0 && !qs.length && <p className="sub" data-on-list>{'Planning around ' + planned + ' · ' + named + ' on the list'}{sample ? ' · Sample' : ''}</p>}
       {!NeuBody && planned && !(byName && named > 0 && !qs.length) && <p className="sub">{locked ? 'Locked at ' + locked : 'Planning for ' + planned}{byName && !qs.length ? ' · ' + named + ' named · ' + coming + ' coming' : ''}{sample ? ' · Sample' : ''}</p>}
       {/* The saved line is drawn once: in the wide pair the pair draws it above the plates (12/17/2026: it was drawn here too, inside the Replies plate). */}
-      {!pairShows && status}
+      {!pairShows && !selecting && status}
       {NeuBody && <NeuBody p={neuBundle} />}
       {!NeuBody && qs.length > 0 && <div className="gk-card" data-question={qs[0]}><QuestionCard k={qs[0]} ev={ev} count={count} setCount={setCount} save={save} /></div>}
 
@@ -932,9 +1015,9 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
           // THE FIRST LETTER BRINGS THE RESULTS UP (audit 12/17/2026, D8): on a phone the box sat low and the first results were under the bottom key.
           onChange={(e) => { const v = e.target.value; if (!find.trim() && v.trim() && e.currentTarget.scrollIntoView) e.currentTarget.scrollIntoView({ block: 'start' }); setFind(v); }} />}
         {finding ? (
-          shown.length ? <div className="grp" data-names>{shown.map(row)}</div> : <p className="fine">No one here matches.</p>
+          shown.length ? <div className="grp" data-names>{selectAllEl}{shown.map(row)}</div> : <p className="fine">No one here matches.</p>
         ) : !trackReplies ? (
-          <div className="grp" data-names>{guests.map(row)}</div>
+          <div className="grp" data-names>{selectAllEl}{guests.map(row)}</div>
         ) : (
           <div className="grp" data-groups>
             {GROUPS.filter(([k]) => rows[k] > 0).map(([k, l]) => (
@@ -942,7 +1025,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
                 <button className="row gk-go" data-group={k} aria-expanded={openGroup === k} onClick={() => setGroup(openGroup === k ? null : k)}>
                   <span className={'gk-dot ' + k} aria-hidden="true" /><span className="nm">{l}</span><span className="val">{counts[k]}</span>{openGroup === k ? chevDown : chev}
                 </button>
-                {openGroup === k && <div className="inset" data-names>{(() => {
+                {openGroup === k && <div className="inset" data-names>{selectAllEl}{(() => {
                   // Read by group (Family, Friends) once any guest has one; everyone else last.
                   const h = households(shown);
                   return h ? h.map((x) => (
@@ -974,7 +1057,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       {!pairShows && sheetsEl}
     </section>
     </main>
-    {pairShows ? null : actionEl}
+    {pairShows ? null : selecting ? barEl : actionEl}
   </>);
   if (!tablet) return listPane;
   if (pairShows) {
@@ -982,7 +1065,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
     const sat = guests.filter((g) => rsvpState(g) === 'pending').map((g) => String(g.name || '').trim().split(/\s+/)[0]).filter(Boolean);
     return (
       <Pair p={{
-        ev, save, counts, of: locked || planned, named, replyKey: replyOn, setReplyKey, toNudge, noReach, sample, status,
+        ev, save, counts, of: locked || planned, named, replyKey: replyOn, setReplyKey, toNudge, noReach, sample, status: selecting ? null : status, barEl, selecting,
         chrome: typeof nav === 'function' ? nav(acts) : <>{nav}{acts}</>,
         listEl: listPane, onNudge: () => setSheet('nudge'), nudgeLabel: path.action && path.action.kind === 'nudge' ? path.action.label : null,
         // The step the list is on, when it is one a key can do from here (send the invite, lock the count, add how to reach them): the one lit key before there is anyone to nudge.

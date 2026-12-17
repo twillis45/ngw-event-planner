@@ -16,5 +16,6 @@ test('lifting the finger never opens the guest', () => {
 
 test('the row opens on its click, so Enter and Space open it too', () => {
   expect(row).toMatch(/const tap = \(\) =>.*else onOpen\(\)/);
-  expect(row).toMatch(/className="row guest"[^>]*onClick=\{tap\}/);
+  // Select mode (12/17/2026) gave the row a second branch (the check control); the ordinary branch still opens on onClick.
+  expect(row).toMatch(/className=\{'row guest'[^>]*onClick: tap/);
 });
