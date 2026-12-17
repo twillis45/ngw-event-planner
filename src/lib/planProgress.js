@@ -113,9 +113,12 @@ export function partStateWord(light, word = 'set') {
   return PLAN_PANEL_COPY.states[light] || PLAN_PANEL_COPY.states.open;
 }
 
-/** The fix said as a cue: the part's own cueLabel, its closing question mark dropped (a cue is a button, not a question). */
+/**
+ * The fix said as a cue: the part's own cueLabel, its closing question mark dropped (a cue is a button, not a question), and its
+ * "· N open" counter dropped (the reason line above already counts what is open; "· N left" is kept, it is what remains to do).
+ */
 export function partCue(cueLabel) {
-  return String(cueLabel || '').trim().replace(/[?.\s]+$/, '');
+  return String(cueLabel || '').trim().replace(/\s*·\s*\d+\s+open\s*$/i, '').replace(/[?.\s]+$/, '');
 }
 
 /**

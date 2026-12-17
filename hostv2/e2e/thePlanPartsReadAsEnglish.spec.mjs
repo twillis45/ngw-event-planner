@@ -49,8 +49,13 @@ test('THE PLAN PARTS READ AS ENGLISH, not as engine keys', async ({ page }) => {
 
   for (const row of rows) {
     const first = row.split(/\s|·/)[0].toLowerCase();
-    // No row may LEAD with a bare engine key.
-    expect(ENGINE_IDS).not.toContain(first);
+    // No row may LEAD with a bare engine key. A row now leads with the part's
+    // NAME (12/17/2026), so an id that is also a plain English name ("food",
+    // "budget") may lead, but only with its state word and reason after it;
+    // the compound keys may never show.
+    const PLAIN = ['food', 'budget', 'vendors', 'rain', 'location', 'lodging'];
+    if (PLAIN.includes(first)) expect(row.split(/\s+/).length, `"${row}" has more than its name`).toBeGreaterThan(2);
+    else expect(ENGINE_IDS).not.toContain(first);
     // …and no row may be empty, which is what a null cueLabel produced behind
     // a navigation chevron.
     expect(row.replace(/[›\s]/g, '').length).toBeGreaterThan(0);

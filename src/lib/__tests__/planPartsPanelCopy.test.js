@@ -68,6 +68,7 @@ describe('state words and cues', () => {
   test('the cue is the part’s own fix, without a trailing question mark; never run together', () => {
     expect(partCue('Cook it yourself, order trays, cater it, or potluck?')).toBe('Cook it yourself, order trays, cater it, or potluck');
     expect(partCue('Send thank-yous · 6 left')).toBe('Send thank-yous · 6 left');
+    expect(partCue('Cook it yourself, order trays, cater it, or potluck? · 2 open')).toBe('Cook it yourself, order trays, cater it, or potluck');
     expect(partCue(null)).toBe('');
   });
   test('the footer and the labels are said once and carry no developer words', () => {

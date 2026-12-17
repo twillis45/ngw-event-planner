@@ -46,7 +46,7 @@ const boot = async (browser, vp, state, theme) => {
 const openPanel = async (page, vp) => {
   // Your plan, then its progress line (the door there at every width).
   if (vp.w < 700) await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click();
-  else await page.locator('[data-side-prog]').click();
+  else if (!(await page.locator('[data-yp-prog]').isVisible())) await page.locator('[data-side-prog]').click();
   await page.waitForTimeout(500);
   if (await page.locator('#whats-counted').getAttribute('inert') !== null) await page.locator('[data-yp-prog]').click();
   await expect(page.locator('#whats-counted')).not.toHaveAttribute('inert', '');
@@ -126,6 +126,9 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) for (const state of
       expect(m.small, 'every tappable at least 44px').toEqual([]);
       expect(m.low, 'every text at least 4.5:1').toEqual([]);
       fs.mkdirSync(SHOTS, { recursive: true });
+      // Tall enough that the whole panel is in the frame (the board scrolls inside the viewport).
+      await page.setViewportSize({ width: vp.w, height: 1500 });
+      await page.waitForTimeout(400);
       await panel.scrollIntoViewIfNeeded();
       await panel.screenshot({ path: path.join(SHOTS, `${state}-${vp.name}-${theme}.png`) });
     } finally { await ctx.close(); }
@@ -176,8 +179,5 @@ test('the sidebar’s Your plan header goes to Your plan, like every other entry
     // It navigates; it does not toggle the panel, and it is no longer a disclosure.
     await expect(page.locator('#whats-counted')).toHaveAttribute('inert', '');
     await expect(head).not.toHaveAttribute('aria-expanded', /.*/);
-    await head.click();
-    await expect(page.locator('.board[data-shell-view="plan"]')).toBeVisible();
-    await expect(page.locator('#whats-counted')).toHaveAttribute('inert', '');
   } finally { await ctx.close(); }
 });

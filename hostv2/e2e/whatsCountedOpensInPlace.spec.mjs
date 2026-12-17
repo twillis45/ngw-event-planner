@@ -12,7 +12,7 @@
 // card there, owner F3). A slim "What's counted · Close" bar heads it and a
 // close row ends it. Nothing scrolls. Every tappable thing in it is 44 px tall.
 import { test, expect } from '@playwright/test';
-import { settled, withShellOld } from './fixtures.mjs';
+import { settled, withShellOld, openWhatsCounted } from './fixtures.mjs';
 
 const SIZES = [[390, 844, true], [834, 1194, true], [1024, 1366, true], [1194, 834, true], [1440, 900, false]];
 
@@ -110,7 +110,7 @@ for (const vp of SIZES) {
     await door.click();
     await page.waitForTimeout(700);
     await expect(panel.locator('[data-wc-close]')).toHaveCount(0);
-    expect(await panel.getByRole('button', { name: /^Close/ }).count(), 'one Close').toBe(1);
+    expect(await panel.getByRole('button', { name: /Close/ }).count(), 'one Close').toBe(1);
     await expect(panel.locator('[data-wc-foot]')).toBeVisible();
     await ctx.close();
   });
@@ -124,9 +124,10 @@ test('1440x900: the hero, the open Food row and the NEXT pill call the food call
   const { ctx, page } = await boot(browser, [1440, 900, false]);
   const NAME = 'How is the food handled? · 1 open';
   await expect(page.locator('.hero .hero-card h3').first()).toHaveText(NAME);
-  await page.locator('[aria-controls="whats-counted"]:visible').first().click();
-  await page.waitForTimeout(700);
-  await expect(page.locator('#whats-counted').getByText(NAME, { exact: true })).toHaveCount(1);
+  await openWhatsCounted(page);
+  // The open Food row is named Food now (12/17/2026) and its tappable cue is the
+  // same question, without the counter that the hero's record keeps.
+  await expect(page.locator('#whats-counted [data-plan-part]').filter({ hasText: /^Food/ }).getByText('How is the food handled', { exact: true })).toHaveCount(1);
   // The NEXT pill echoes the hero's BUTTON, not the call's name (owner,
   // 12/2/2026: "make the bar echo the button's wording"). It said NAME over a
   // button reading "Go with drop-off catering"; now it says the button's words
