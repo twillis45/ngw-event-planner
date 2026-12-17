@@ -34,8 +34,8 @@ describe('outdoor word "lake": outdoor for rain planning. If the owner REJECTS i
   test('what the venue-kind reader says about this word alone', () => {
     expect(placeKindOfName(NAME)).toBe(null);
   });
-  // Known today, not changed here: the substring match also reads "Blake House" as a lake.
-  test('known false positive of the substring match, pinned so a fix is a deliberate change', () => {
-    expect(isLikelyOutdoor('Blake House', '')).toBe(true);
+  // 12/17/2026: the match is now a whole word (matchesOutdoorWord in venueFor.js), so "Blake House" is no longer read as a lake. This pin was the old substring false positive.
+  test('the word-boundary match does not read "Blake House" as a lake', () => {
+    expect(isLikelyOutdoor('Blake House', '')).toBe(false);
   });
 });
