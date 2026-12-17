@@ -81,6 +81,11 @@ export const stayPatch = (id) => (stayType(id) ? { stayType: id } : null);
  *  hideSourcing is true on EVERY no-kitchen stay: "How it’s sourced · Grocery · one-stop" is a shopping answer, and a hotel has nothing to shop for (12/16/2026, couples food walk gap 1). */
 export function noKitchenWords(event) {
   const s = stayTypeOf(event);
-  if (s && s.meals === 'all') return { figure: 'Meals included', line: 'No shopping list here: the stay serves the meals.', guide: 'The stay serves the meals, so there is nothing to shop for.', hideSourcing: true };
-  return { figure: 'Eaten out', line: 'No shopping list here: no kitchen on this trip, so meals are eaten out.', guide: 'Nothing to shop for, so there is no bought count to keep.', hideSourcing: true };
+  if (s && s.meals === 'all') return { figure: 'Meals included', line: 'No shopping list here: the stay serves the meals.', guide: 'The stay serves the meals, so there is nothing to shop for.', hideSourcing: true,
+    // The card (?neu=1) and the sheet's line say what is true: the meals come with the stay, so no caterer and no dishes to bring (12/17/2026).
+    card: { title: 'Nothing to shop for', line: 'The stay serves the meals, so there is no list to keep.', doors: false },
+    sheet: 'Meals are included: the stay serves them, so there is nothing to shop for.' };
+  return { figure: 'Eaten out', line: 'No shopping list here: no kitchen on this trip, so meals are eaten out.', guide: 'Nothing to shop for, so there is no bought count to keep.', hideSourcing: true,
+    card: { title: 'No shopping list here', line: 'There is no kitchen to cook in. What the day needs is a caterer, or food people bring ready to eat.', doors: true },
+    sheet: 'No shopping list here — there is no kitchen to cook in. What the day needs is a caterer, a restaurant, or a room that feeds people.' };
 }

@@ -19,6 +19,7 @@ import NeuBringTokens from './NeuBringTokens.jsx';
 import NeuBoughtBar from './NeuBoughtBar.jsx';
 import { foodStepWhy, boughtMoney } from '@app/lib/foodStepWhy';
 import { noKitchenWords } from '@app/lib/stayTypes';
+import { foodPageSub } from '@app/lib/sectionDirectory';
 import { groceriesAsked } from '@app/lib/tripFood';
 import NeuNoKitchen from './NeuNoKitchen.jsx';
 import NeuDietReopen from './NeuDietReopen.jsx';
@@ -197,13 +198,13 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine: engineIn
     <EngineBlock engine={engine} path={path} />
     {showSourcing && <PartRows data="sourcing" rows={[{ key: 'sourcing-row', label: 'How it’s sourced', sub: event.sourcing ? tier.note : 'Our pick · ' + tier.note, val: tier.label, go: a.sourcing }]} />}
     {noKitchen && (neuIsOn()
-      ? <NeuNoKitchen onBring={a.bring} onCaterer={a.vendors} />
+      ? <NeuNoKitchen card={noKitchenWords(event).card} onBring={a.bring} onCaterer={a.vendors} />
       : <p className="fine" data-no-kitchen>{noKitchenWords(event).line}</p>)}
     {groupRows.some(Boolean) && <><h2 className="psh">The list</h2><PartRows rows={groupRows} data="groups" /></>}
     {a.trip && <PartRows data="trip" rows={[{ key: 'trip', label: 'Food across the trip', go: a.trip }]} />}
   </>);
   return (
-    <PartPage {...common} pathAside={wide ? false : common.pathAside} actionOff={wide || plate || reopenKeys || common.actionOff} hidePath={wide} part="food" sub={wide ? '' : 'Menu, shopping list and who brings what'} question={wideQ ? null : s.qs[0] || null} questionEl={questionEl} questionAction={questionAction} hero={wide ? null : hero}
+    <PartPage {...common} pathAside={wide ? false : common.pathAside} actionOff={wide || plate || reopenKeys || common.actionOff} hidePath={wide} part="food" sub={wide ? '' : foodPageSub(event)} question={wideQ ? null : s.qs[0] || null} questionEl={questionEl} questionAction={questionAction} hero={wide ? null : hero}
       lead={wide ? null : menuCalls ? <>{reopen && <NeuDietReopen copy={reopen} />}<NeuMenuCalls event={event} calls={menuCalls} save={save} onOpen={a.choices} />{lead}</> : reopen ? <><NeuDietReopen copy={reopen} {...(reopenKeys ? { onNoted: () => save({ patch: notedDietaryPatch(event), msg: dietaryNotedReceipt(event) }), onTell: tellBringers } : {})} />{handoff || lead}{stepWhy && <p className="fine" data-step-why>{stepWhy}</p>}</> : handoff || (plate ? <>{lead}<NeuStepCard phone kicker="Next step" title={path.action.label + '.'} why={stepWhy} keyLabel={path.action.label} partAction={path.action.kind} onKey={stepGo}>{path.current === 'bring' ? <NeuBringTokens rows={bringingRows(fp)} onOpen={a.bringDish || a.bring} /> : (path.current === 'list' || path.current === 'bought') ? <NeuBoughtBar bought={s.bought} total={s.lines} money={boughtCash} /> : null}</NeuStepCard></> : lead)} heading="Your food, start to finish"
       path={pathX}
       tap={tapMap}

@@ -26860,8 +26860,7 @@ export default function HostShellV2() {
                     return (
                       <div style={{ padding: '2px 0 14px' }}>
                         <p className="grounding" style={{ margin: '2px 0 var(--sp-3)' }}>
-                          No shopping list here — there is no kitchen to cook in. What the day needs is a
-                          caterer, a restaurant, or a room that feeds people.
+                          {noKitchenWords(event).sheet}
                         </p>
                       </div>
                     );
