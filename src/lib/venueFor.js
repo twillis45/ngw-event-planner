@@ -89,7 +89,7 @@ export const OUTDOOR_WORDS = Object.freeze([
   // ruling 12/17/2026: outdoor — a vineyard event is held among the vines, so rain matters
   'vineyard',
 
-  // winery: no ruling recorded
+  // ruling 12/17/2026: outdoor — for RAIN planning a winery is outdoor even though placeKindOfName calls it a bar: the kind answers the venue plan, the outdoor flag answers rain, and both readers are right about different questions
   'winery',
 
   // ruling 12/17/2026: outdoor — a barn venue is set up around its doors and grounds; guests, parking and the arrival path are outside, so rain matters
