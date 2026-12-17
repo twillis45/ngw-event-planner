@@ -470,8 +470,8 @@ import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
 import { guestItinerary, dayLabelFor } from '@app/lib/itinerary';
 import { noBoardNote, tripWord, tripKind, mealPlanWords, stayLabelWords } from '@app/lib/tripCopy';
 import { STAY_TYPES, stayTypeOf, stayPatch, mealPlansOffered, noKitchenWords } from '@app/lib/stayTypes';
-import { tripDays, celebrationNight, celebrationTitle, celebrationPlace, aroundMeals, mealsOutPayer, placeWithArticle, MEAL_PLANS, MEAL_MODES, MEAL_PAYERS, MEAL_LABEL, tripIsMultiDay, DINNER_GROUP, groupDinnerSteps } from '@app/lib/tripMeals';
-import { celebrationApplies, tripFoodMoney, tripFoodReading, aroundSummary, dinnerParts, RESTAURANT_DINNER } from '@app/lib/tripFood';
+import { tripDays, celebrationNight, celebrationTitle, celebrationPlace, aroundMeals, mealsOutPayer, placeWithArticle, MEAL_PLANS, MEAL_MODES, MEAL_PAYERS, MEAL_LABEL, restaurantBand, tripIsMultiDay, DINNER_GROUP, groupDinnerSteps } from '@app/lib/tripMeals';
+import { celebrationApplies, tripFoodMoney, tripFoodReading, aroundSummary, dinnerParts, RESTAURANT_DINNER, mealsOutPayerLine } from '@app/lib/tripFood';
 import { spanIntel, shouldAskSpan } from '@app/lib/eventSpan';
 import { mayExhale, calmVetoFor } from '@app/lib/exhaleGate';
 import { checklistRouteFor, actionRoute, upNextRoute } from '@app/lib/taskRoute';
@@ -9554,7 +9554,7 @@ export default function HostShellV2() {
         {mo.around.planned > 0 && (
           <div className="trip-around" data-around-rows>
             {by.out && by.out.count > 0 && (
-              <div className="trip-money-line"><span>{tripWord(event, 'mealsOut', (n) => `${n} group meal${n === 1 ? '' : 's'} out`)(by.out.count)}<span className="trip-part-sub">{by.out.payer === 'host' ? 'You cover them · dinners at $25–$75 a head' : by.out.payer === 'split' ? 'Split evenly at the table' : 'Each pays · about $25–$75 a head a dinner'}</span></span>
+              <div className="trip-money-line"><span>{tripWord(event, 'mealsOut', (n) => `${n} group meal${n === 1 ? '' : 's'} out`)(by.out.count)}<span className="trip-part-sub">{mealsOutPayerLine(by.out.payer)}</span></span>
                 <strong>{by.out.payer === 'host' ? (by.out.low ? `${money(by.out.low, by.out.high)}${by.out.unpriced ? ' + needs a price source' : ''}` : 'needs a price source') : '$0 to you'}</strong></div>
             )}
             {by.house && by.house.count > 0 && (
@@ -9564,7 +9564,7 @@ export default function HostShellV2() {
               <div className="trip-money-line"><span>{by.own.count} on your own<span className="trip-part-sub">Each person buys their own</span></span><strong>$0 to you</strong></div>
             )}
             {(mo.sources.length > 0 || (by.out && by.out.count > 0)) && (
-              <p className="v-meta">Restaurant figures: a three-course mid-range dinner for two is $50–$150 nationally (UC Berkeley Cal Dining and Indiana University Catering menus, Numbeo US restaurant data, fetched 8/18/2026). Not adjusted for {vf.city || 'the destination'}. No registered source prices a group breakfast, lunch, or a grocery run per meal, so those are not priced.</p>
+              <p className="v-meta">Restaurant figures: a three-course mid-range dinner for two is {restaurantBand(2)} nationally (UC Berkeley Cal Dining and Indiana University Catering menus, Numbeo US restaurant data, fetched 8/18/2026). Not adjusted for {vf.city || 'the destination'}. No registered source prices a group breakfast, lunch, or a grocery run per meal, so those are not priced.</p>
             )}
           </div>
         )}

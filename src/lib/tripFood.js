@@ -22,7 +22,7 @@ import { venueFor } from './venueFor';
 import { placeKindOfName, venueKindOf } from './knownFacts';
 import {
   celebrationAppliesWith, celebrationNight, celebrationTitle, celebrationPlace,
-  aroundMeals, mealsOutPayer, placeWithArticle, tripIsMultiDay,
+  aroundMeals, mealsOutPayer, placeWithArticle, tripIsMultiDay, RESTAURANT_DINNER, restaurantBand,
 } from './tripMeals';
 import { stayTypeOf } from './stayTypes';
 import { tripWord } from './tripCopy';
@@ -33,10 +33,8 @@ export function celebrationApplies(event) {
   return celebrationAppliesWith(event, pb);
 }
 
-// boxedlunch-restaurant-2026: "a three-course mid-range meal for two is $80
-// nationally (range $50-150), i.e. about $40 a head before drinks and tip."
-// Dinners only — the source prices a dinner, not a breakfast or a lunch.
-export const RESTAURANT_DINNER = { low: 25, high: 75, source: 'boxedlunch-restaurant-2026' };
+// RESTAURANT_DINNER lives in tripMeals (the leaf the invite loads), with the one sentence that names it; re-exported here for the money.
+export { RESTAURANT_DINNER };
 
 /**
  * The dinner is at a restaurant only when the place's name or kind says so,
@@ -147,6 +145,13 @@ export function tripMealsPlanned(event, { foodEstimate } = {}) {
   const low = (cel ? cel.low : 0) + (outPriced ? out.low : 0);
   const high = (cel ? cel.high : 0) + (outPriced ? out.high : 0);
   return { low, high, unpricedMeals: m.unpricedMeals, basis: high > 0 ? 'restaurant' : 'none' };
+}
+
+/** The trip row's second line for meals out, by who pays: "planned" is the word (a plan, not a price she was quoted). */
+export function mealsOutPayerLine(payer) {
+  if (payer === 'host') return `You cover them · dinners planned at ${restaurantBand()} a head`;
+  if (payer === 'split') return 'Split evenly at the table';
+  return `Each pays · planned at about ${restaurantBand()} a head a dinner`;
 }
 
 /** "1 out together · 4 at the house · 2 on your own" — the around layer in words. A trip for two says "cooked in", never "the house". */

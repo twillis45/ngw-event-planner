@@ -50,9 +50,18 @@ export const MEAL_PLANS = [
   { id: 'house', label: 'We cook together at the house', sub: 'Breakfasts and dinners at the rental · needs the rental’s kitchen' },
 ];
 
+// boxedlunch-restaurant-2026: "a three-course mid-range meal for two is $80
+// nationally (range $50-150), i.e. about $40 a head before drinks and tip."
+// Dinners only: the source prices a dinner, not a breakfast or a lunch.
+// THE ONE HOME of the band (a leaf, so the invite can load it); lib/tripFood re-exports it. Every sentence that
+// names the band reads it through restaurantBand(), never a typed band.
+export const RESTAURANT_DINNER = { low: 25, high: 75, source: 'boxedlunch-restaurant-2026' };
+/** The band as words, per head or for a party of `heads`. */
+export const restaurantBand = (heads = 1) => `$${RESTAURANT_DINNER.low * heads}–$${RESTAURANT_DINNER.high * heads}`;
+
 export const MEAL_PAYERS = [
   { id: 'each', label: 'Everyone pays for their own', sub: 'Costs you nothing' },
-  { id: 'host', label: 'You cover them', sub: '$25–$75 a head a dinner, before drinks and tip' },
+  { id: 'host', label: 'You cover them', sub: `${restaurantBand()} a head a dinner, before drinks and tip` },
   { id: 'split', label: 'Split evenly at the table', sub: 'Logged in Split the costs' },
 ];
 
