@@ -98,17 +98,29 @@ describe('legacyBasis: provable from another fact, else host_claim, never inferr
     expect(legacyBasis('sendLedger:a', ev)).toBe('evidence');
     expect(legacyBasis('sendLedger:b', ev)).toBe('host_claim');
   });
-  it('invitesSentVia delivered is evidence; link and marked are the host\'s word', () => {
-    expect(legacyBasis('invite', { invitesSentAt: AT, invitesSentVia: 'delivered' })).toBe('evidence');
+  it('invitesSentVia delivered is NEVER green: the server took it is not the guest got it (NYE-25 #353, #356)', () => {
+    const b = legacyBasis('invite', { invitesSentAt: AT, invitesSentVia: 'delivered' });
+    expect(countsGreen(b)).toBe(false);
+    expect(b).toBe('inferred');
+    expect(greenFrom([{ done: true, basis: b }])).toBe('confirm');
+  });
+  it('link and marked are the host\'s word', () => {
     expect(legacyBasis('invite', { invitesSentAt: AT, invitesSentVia: 'link' })).toBe('host_claim');
     expect(legacyBasis('invite', { invitesSentAt: AT, invitesSentVia: 'marked' })).toBe('host_claim');
     expect(legacyBasis('invite', {})).toBeNull();
+  });
+  it('a decision reads its choiceSource: host is the host\'s word, an accepted suggestion is inferred, none recorded is the host\'s word', () => {
+    const ev = (src) => ({ foodChoices: { c1: 'A' }, ...(src ? { choiceSource: { c1: src } } : {}) });
+    expect(legacyBasis('decision:c1', ev('host'))).toBe('host_claim');
+    expect(legacyBasis('decision:c1', ev('accepted'))).toBe('inferred');
+    expect(legacyBasis('decision:c1', ev(null))).toBe('host_claim');
+    expect(legacyBasis('decision:c1', { choiceSource: { c1: 'accepted' } })).toBeNull();
   });
   it('a price typed as the real one is evidence; an estimate lock is not', () => {
     expect(legacyBasis('shopLocked:i1', { foodLocked: { i1: 12.5 }, foodReal: { i1: true } })).toBe('evidence');
     expect(legacyBasis('shopLocked:i1', { foodLocked: { i1: 12.5 } })).toBe('host_claim');
   });
-  it('never returns inferred, for any family, over a messy event', () => {
+  it('returns inferred for no family but an accepted decision, over a messy event', () => {
     const ev = { riskStatus: { x: 'dismissed' }, foodGot: { x: true }, rosDone: { x: true }, foodChoices: { x: 'A' }, timeline: [{ id: 'x', done: true }], vendors: [{ id: 'x', status: 'Booked', balancePaid: true }], sendLedger: { x: { attested: true } } };
     for (const fam of Object.keys(STATUS_FACTS)) expect(legacyBasis(fam + ':x', ev)).not.toBe('inferred');
   });

@@ -18,8 +18,7 @@ import { partPath, isContainerLabel } from '@app/lib/partPath';
 import { FOOD_PART, foodPathState, VENUE_PART, venuePathState, MONEY_PART, moneyPathState,
   VENDORS_PART, vendorsPathState, CALLS_PART, callsPathState, engineChoice, goWithLabel, shortPick } from '@app/lib/partPaths';
 import { SPACE_PART, spacePathState, SEATING_PART, seatingPathState, DATE_PART, datePathState } from '@app/lib/partPathsB';
-import { guestPath, guestPathState } from '@app/lib/guestPath';
-import { tripWord } from '@app/lib/tripCopy';
+import { guestPath, guestPathState, guestAskKey } from '@app/lib/guestPath';
 import { heartFieldsFor } from '@app/lib/heartPrompts';
 import { led } from './partsEngine.js';
 import { checklistModel } from './ChecklistPartPage.jsx';
@@ -36,9 +35,8 @@ export function foodAskKey(event, s) {
   try { const c = engineChoice(event, s.approachCall.id); pick = c && c.proposed ? c.proposed.value : null; } catch { pick = null; }
   return pick ? goWithLabel(shortPick(pick)) : null;
 }
-/** Guests' open answers, by the step's own count ("Your answers · 3 to answer"). */
-// A trip has travelers, not guests (tripCopyLeak, 12/16/2026): the one key reads the trip's word through tripWord.
-export const guestAskKey = (n, ev = null) => { const w = tripWord(ev, 'askerWord', 'guest'); return n === 1 ? 'Answer the ' + w + ' question' : 'Answer the ' + n + ' ' + w + ' questions'; };
+// The guests' ask key lives with the guest path (lib/guestPath); re-exported so existing readers keep this import.
+export { guestAskKey };
 
 const EMPTY_SEATING = { tables: [], totals: {}, confirmed: [], unassigned: [], dietChips: [], accessibleSeats: [] };
 

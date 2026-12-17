@@ -22,7 +22,7 @@ import { SURFACES } from './surfaceRegistry';
 import { buildVendorPlan } from './vendorPlan';
 import { budgetFor } from './budgetFor';
 import { formatCurrency, formatMoney } from './currency';
-import { partQuestions, partPath } from './partPath';
+import { partQuestions, partPath, answerLabel } from './partPath';
 import { groupBStepFor } from './partPathsB';
 import { tripWord, tripKind } from './tripCopy';
 import { stayTypeOf } from './stayTypes';
@@ -48,7 +48,7 @@ export const shortPick = (pick) => String(pick || '').split(/\s+—\s+|,\s+|;\s+
 // OWNER 12/16/2026: the words follow the calls, not the stay's meal service. A trip whose open calls are the stay's own (stay_*: a rental's "Who cooks?",
 // a hotel's "Is breakfast included?") has no menu to plan either, so its key names the real work, "Answer the 3 stay questions" (foodPathState.stayCalls).
 export const menuCallsLabel = (n, stayCalls = false) => (stayCalls
-  ? (n === 1 ? 'Answer the stay’s one question' : 'Answer the ' + n + ' stay questions')
+  ? answerLabel(n, 'stay', 'stay’s one question')
   : n === 1 ? 'Make the menu call' : 'Make the ' + n + ' menu calls');
 // "Dietary needs" is the host noting what guests cannot eat for a menu or a list. When the stay cooks, the stay is told by its own call ("Has the stay been
 // told about food needs?"), so the row is kept only when something is on it: a recorded restriction, a reported need, a guest who has not answered.
@@ -405,6 +405,16 @@ export function engineChoice(ev, id) {
 }
 
 const kindOf = (ev, a) => safe(() => resolveRoute(actionRoute(ev, a)), null);
+
+/**
+ * THE ONE LIST of the parts engineStepFor answers (audit 12/17/2026). Callers
+ * that loop over parts (the hero's heroWorkKey) read this, never a hand copy.
+ * Order is the hero's: the first part whose step the action lands on wins.
+ */
+export const ENGINE_STEP_PARTS = ['food', 'venue', 'vendors', 'calls', 'date', 'space', 'seating', 'money'];
+// 'after' answers engineStepFor too (the gift log and album routes), but it has
+// no shell page path (shellPagePath), so a loop that reads a page's lit key skips it.
+export const ENGINE_STEP_PARTS_NO_PAGE = ['after'];
 
 /**
  * Which of a part's steps an engine action (a board queue row) is about, or
