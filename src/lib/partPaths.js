@@ -22,9 +22,12 @@ import { SURFACES } from './surfaceRegistry';
 import { buildVendorPlan } from './vendorPlan';
 import { budgetFor } from './budgetFor';
 import { formatCurrency, formatMoney } from './currency';
-import { partQuestions, partPath } from './partPath';
+import { partQuestions, partPath, answerLabel } from './partPath';
 import { groupBStepFor } from './partPathsB';
 import { tripWord, tripKind } from './tripCopy';
+import { stayTypeOf } from './stayTypes';
+import { STAY_ASK_PREFIX } from './playbooks/stayFood';
+import { groceriesAsked } from './tripFood';
 import { afterStepFor } from './afterPart';
 
 const picksOf = (ev) => ((ev && ev.foodChoices && typeof ev.foodChoices === 'object') ? ev.foodChoices : {});
@@ -39,6 +42,18 @@ const approachIdOf = (ev) => safe(() => whoCooksCallId(ev && ev.type), null);
 /** The approach answer in a few words: "Potluck — host makes the main…" → "Potluck". */
 export const shortPick = (pick) => String(pick || '').split(/\s+—\s+|,\s+|;\s+/)[0].trim();
 
+// The menu step's key, named for the work: one place, so a lit key never says "Open the food plan" while calls are open.
+// A STAY THAT SERVES THE MEALS (all-inclusive, a cruise) has no menu to make: its open calls are the stay's own (dinners out, food needs told, drinks and
+// tips; stayTypes STAY_ASKS), so the key and the step say that, never "menu" beside "Meals included" (12/16/2026, neighbor check of the couples-meals merge).
+// OWNER 12/16/2026: the words follow the calls, not the stay's meal service. A trip whose open calls are the stay's own (stay_*: a rental's "Who cooks?",
+// a hotel's "Is breakfast included?") has no menu to plan either, so its key names the real work, "Answer the 3 stay questions" (foodPathState.stayCalls).
+export const menuCallsLabel = (n, stayCalls = false) => (stayCalls
+  ? answerLabel(n, 'stay', 'stay’s one question')
+  : n === 1 ? 'Make the menu call' : 'Make the ' + n + ' menu calls');
+// "Dietary needs" is the host noting what guests cannot eat for a menu or a list. When the stay cooks, the stay is told by its own call ("Has the stay been
+// told about food needs?"), so the row is kept only when something is on it: a recorded restriction, a reported need, a guest who has not answered.
+const dietStillUseful = (s) => !s.stayServes || s.dietNoted || !!s.dietPicked || !!s.dietLine || (s.dietNew || []).length > 0 || s.dietSilent > 0;
+
 export const FOOD_PART = {
   key: 'food',
   questions: [
@@ -49,7 +64,7 @@ export const FOOD_PART = {
   steps: [
     { k: 'approach', label: 'Cooking or potluck', when: (s) => !!s.approachCall, done: (s) => s.approachPicked,
       value: (s) => shortPick(s.approach.pick) || 'Not decided' },
-    { k: 'menu', label: 'The menu', done: (s) => s.menuOpen.length === 0,
+    { k: 'menu', label: (s) => (s.stayCalls ? 'Stay questions' : 'The menu'), done: (s) => s.menuOpen.length === 0,
       value: (s) => (s.menuOpen.length ? s.menuOpen.length + ' to decide' : 'All set') },
     // SAFETY FACTS SIT ON THE PAGE (flip triage, 12/2/2026): what the host
     // recorded (Vegetarian, Nut allergy) and what guests reported read here,
@@ -63,19 +78,21 @@ export const FOOD_PART = {
     // said there, and the step stays open while any are.
     // A need a guest reported after noting reopens the step and leads its line
     // (owner, 12/6/2026: a guest's shellfish allergy was ignored once Food was done).
-    { k: 'diet', label: 'Dietary needs', done: (s) => (s.dietNoted || (!!s.dietPicked && !(s.dietNew || []).length)) && !s.mealsOpen,
+    { k: 'diet', label: 'Dietary needs', when: dietStillUseful, done: (s) => (s.dietNoted || (!!s.dietPicked && !(s.dietNew || []).length)) && !s.mealsOpen,
       value: (s) => [(s.dietNew || []).length ? 'New from a reply: ' + s.dietNew.map((t) => t.toLowerCase()).join(', ') : null,
         s.dietPicked || s.dietLine || (s.dietNoted ? 'Noted' : 'Not noted yet'),
         mealsOpenLine(s.mealsOpen) || null].filter(Boolean).join(' · ') },
     { k: 'bring', label: 'Who brings what', when: (s) => s.bring.total > 0, done: (s) => s.bring.named >= s.bring.total,
       value: (s) => s.bring.named + ' of ' + s.bring.total + ' named' },
+    // On a trip with no meal cooked in yet there is nothing to count, so it says a dash and asks, not "Nothing to buy yet" (groceriesAsked).
     { k: 'list', label: 'The shopping list', when: (s) => !s.noKitchen, done: (s) => s.lines > 0,
-      value: (s) => (s.lines ? s.lines + plural(s.lines, ' line', ' lines') : 'Nothing to buy yet') },
+      value: (s) => (s.lines ? s.lines + plural(s.lines, ' line', ' lines') : s.groceriesAsked ? 'Nothing to buy yet' : '—'),
+      ask: (s) => (s.groceriesAsked ? '' : 'Which meals are cooked in?') },
     { k: 'bought', label: 'Bought', when: (s) => !s.noKitchen && s.lines > 0, done: (s) => s.bought >= s.lines,
       value: (s) => s.bought + ' of ' + s.lines + ' bought' },
   ],
   action: (s, current) => {
-    if (current === 'menu') return { step: 'menu', kind: 'menu', label: s.menuOpen.length === 1 ? 'Make the menu call' : 'Make the ' + s.menuOpen.length + ' menu calls' };
+    if (current === 'menu') return { step: 'menu', kind: 'menu', label: menuCallsLabel(s.menuOpen.length, s.stayCalls) };
     if (current === 'diet') return { step: 'diet', kind: 'diet', label: 'Note dietary needs' };
     if (current === 'bring') { const left = s.bring.total - s.bring.named; return { step: 'bring', kind: 'bring', label: left === 1 ? 'Name who brings the last dish' : 'Name who brings ' + left + ' dishes' }; }
     if (current === 'list') return { step: 'list', kind: 'add', label: 'Add an item' };
@@ -118,6 +135,10 @@ export function foodPathState(ev, plan, { noKitchen = false } = {}) {
     lines: Number(plan && plan.shoppingCount) || 0,
     bought: Number(plan && plan.shoppingBought) || 0,
     noKitchen: !!noKitchen,
+    // Every open call is the stay's own (stayFood STAY_ASK_PREFIX): no menu to plan, so the step and its key say stay questions.
+    stayCalls: menuOpen.length > 0 && menuOpen.every((id) => String(id).startsWith(STAY_ASK_PREFIX)),
+    stayServes: (() => { const st = safe(() => stayTypeOf(ev), null); return !!st && st.meals === 'all'; })(),
+    groceriesAsked: safe(() => groceriesAsked(ev), true),
   };
 }
 
@@ -149,7 +170,8 @@ export const VENUE_PART = {
   questions: [
     { k: 'where', ask: (ev) => !venueFor(ev).display && !venueParked(ev) },
     // The sheet's own question, under the same conditions (Wanda audit P1-2).
-    { k: 'kind', ask: (ev) => { const vf = venueFor(ev); return !!vf.display && !vf.confirmed && !venueBooked(ev); } },
+    // A described place ("a private room at a restaurant") already says it is a venue: ask which one, not what kind.
+    { k: 'kind', ask: (ev) => { const vf = venueFor(ev); return !!vf.display && !vf.confirmed && !vf.isDescription && !venueBooked(ev); } },
   ],
   steps: [
     { k: 'where', label: 'Where', done: (s) => !!s.vf.display, now: (s) => !s.vf.display && !s.parked,
@@ -285,7 +307,8 @@ export const VENDORS_PART = {
   action: (s, current) => {
     const one = (step, list, label, section) => (list[0] ? { step, kind: step, label: label(vname(list[0])), id: list[0].id, section: section || null } : null);
     if (current === 'who') return { step: 'who', kind: 'who', label: 'Add who you’re hiring' };
-    if (current === 'booked') return one('booked', s.unbooked, (n) => 'Book ' + n);
+    // A key role with no one on the list yet (s.toBook) is booked by adding who: the engine can lead this step with no vendor to name.
+    if (current === 'booked') return one('booked', s.unbooked, (n) => 'Book ' + n) || ((s.toBook || [])[0] ? { step: 'booked', kind: 'who', label: 'Book ' + s.toBook[0] } : null);
     if (current === 'paid') return one('paid', s.owed, (n) => 'Pay ' + possessive(n) + ' deposit', 'payment');
     if (current === 'paperwork') return one('paperwork', s.coi, (n) => 'Get ' + possessive(n) + ' insurance', 'coi');
     if (current === 'details') return one('details', s.unsent, (n) => 'Send ' + n + ' the details');
@@ -382,6 +405,16 @@ export function engineChoice(ev, id) {
 }
 
 const kindOf = (ev, a) => safe(() => resolveRoute(actionRoute(ev, a)), null);
+
+/**
+ * THE ONE LIST of the parts engineStepFor answers (audit 12/17/2026). Callers
+ * that loop over parts (the hero's heroWorkKey) read this, never a hand copy.
+ * Order is the hero's: the first part whose step the action lands on wins.
+ */
+export const ENGINE_STEP_PARTS = ['food', 'venue', 'vendors', 'calls', 'date', 'space', 'seating', 'money'];
+// 'after' answers engineStepFor too (the gift log and album routes), but it has
+// no shell page path (shellPagePath), so a loop that reads a page's lit key skips it.
+export const ENGINE_STEP_PARTS_NO_PAGE = ['after'];
 
 /**
  * Which of a part's steps an engine action (a board queue row) is about, or

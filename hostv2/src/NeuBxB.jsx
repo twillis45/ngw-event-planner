@@ -7,6 +7,7 @@
 // row is the page's own (risksModel, buildSeatingPlan, helperData, borrowedList) and every write is the shell's own (a.* actions
 // and save). Every mark is a <Glyph>; every component is module-level (a component made in a render remounts and drops focus).
 // Hiring has its own two-pane in the shell's docked card (neu-vp-bxb.css), because its detail is the vendor card itself.
+import { rowVoice } from '@app/lib/sectionDirectory';
 import { useEffect, useRef, useState } from 'react';
 import { Glyph } from './glyphs.jsx';
 import { neuIsOn } from './DoneCard.jsx';
@@ -256,6 +257,7 @@ function Face({ name, ok, size }) {
 }
 
 export function NeuBxSpace({ event, s, a, hero, buffetFor, save, spDone }) {
+  const spaceName = (rowVoice(event, 'space') || {}).label || 'Space, seats & helpers';
   const people = s.helpers.people;
   const key = confirmHelpersKey(people);
   const itemsN = s.helpers.total;
@@ -264,8 +266,8 @@ export function NeuBxSpace({ event, s, a, hero, buffetFor, save, spDone }) {
   const okP = (p) => p.status === 'handled' || p.status === 'confirmed';
   return (
     <BxFrame kind="space">
-      <BxPane id="space" label="Space, seats and helpers">
-        <BxHead kick="Space, seats & helpers" figure={buffetFor ? buffetFor + ' ' + plural(buffetFor, 'seat', 'seats') : hero ? hero.figure : 'Space'} />
+      <BxPane id="space" label={spaceName.replace(/&/g, 'and')}>
+        <BxHead kick={spaceName} figure={buffetFor ? buffetFor + ' ' + plural(buffetFor, 'seat', 'seats') : hero ? hero.figure : 'Space'} />
         {buffetFor ? <p className="neu-af-fine" data-seat-check>A buffet needs a seat for each guest, not a place at a table.</p> : null}
         {s.bring.total > 0 ? <BxRow light={s.bring.left ? 'needs' : 'done'} title="What to bring" val={s.bring.left ? s.bring.left + ' still needed' : 'All covered'} onClick={a.space} data={{ 'data-bx-bring': '' }} /> : null}
         <p className="neu-af-label">Who’s helping{people.length ? ' · ' + helperCountWords(people) : ''}</p>

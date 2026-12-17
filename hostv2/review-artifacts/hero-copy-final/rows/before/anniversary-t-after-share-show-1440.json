@@ -1,0 +1,35 @@
+{
+ "type": "Anniversary",
+ "task": "t_after_share_show",
+ "vp": 1440,
+ "text": "Surprise the couple, or co-plan with them?",
+ "fs": 46,
+ "textWrap": "balance",
+ "lineCount": 2,
+ "lines": [
+  "Surprise the couple,",
+  "or co-plan with them?"
+ ],
+ "lineW": [
+  443,
+  478
+ ],
+ "split": [],
+ "lastWords": 4,
+ "lastRatio": 1,
+ "hasEllipsis": false,
+ "insidePlate": true,
+ "plate": [
+  412,
+  988
+ ],
+ "head": [
+  412,
+  988
+ ],
+ "clipped": false,
+ "pageScrollW": 1440,
+ "vw": 1440,
+ "askAlign": "center",
+ "leaves": []
+}

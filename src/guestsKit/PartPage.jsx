@@ -123,7 +123,7 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
   // must not wall the host off from the rest of the part. It is the same quiet
   // header button as on a page without one; the answer stays the lit action.
   const acts = groups.length > 0 && (
-    <span className="pageacts"><button className="ic" aria-label="More" onClick={() => setSheet(true)}>⋯</button></span>
+    <span className="pageacts"><button className="ic" aria-label="More" title="More about this page" onClick={() => setSheet(true)}>⋯</button></span>
   );
   // A question's own button names the engine's pick ("Go with potluck"); the
   // path's button is the lit step's, the engine's when it leads.

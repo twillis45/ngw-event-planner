@@ -1,0 +1,206 @@
+{
+ "vp": "t820",
+ "theme": "light",
+ "event": "brunch",
+ "scenarios": {
+  "tabChange": {
+   "label": "tab Next step -> Your plan",
+   "animations": [
+    {
+     "target": "h2.ask",
+     "kind": "animation:askrise",
+     "props": [
+      "transform",
+      "opacity"
+     ],
+     "duration": 500,
+     "delay": 0,
+     "endDelay": 0,
+     "easing": "linear",
+     "iterations": 1,
+     "firstSeenMs": 3,
+     "layout": false,
+     "infinite": false
+    },
+    {
+     "target": "p.verdict",
+     "kind": "animation:guidebreath",
+     "props": [
+      "letterSpacing",
+      "opacity"
+     ],
+     "duration": 800,
+     "delay": 120,
+     "endDelay": 0,
+     "easing": "linear",
+     "iterations": 1,
+     "firstSeenMs": 3,
+     "layout": false,
+     "infinite": false
+    },
+    {
+     "target": "article#card-bundle:decisions.card.hero-card",
+     "kind": "animation:askin",
+     "props": [
+      "transform",
+      "opacity"
+     ],
+     "duration": 240,
+     "delay": 60,
+     "endDelay": 0,
+     "easing": "linear",
+     "iterations": 1,
+     "firstSeenMs": 3,
+     "layout": false,
+     "infinite": false
+    }
+   ],
+   "frames": 60,
+   "frameMaxMs": 28,
+   "framesOver50": 0,
+   "framesOver20": 1,
+   "longAnimationFrames": [],
+   "cls": 0,
+   "firstMutationMs": 42,
+   "pointerDownMs": 19,
+   "clickMs": 19,
+   "where": {
+    "focus": "button.shell-tab",
+    "inBody": false,
+    "winY": 0,
+    "scrolled": [],
+    "sheets": 0
+   }
+  },
+  "partOpen": {
+   "label": "section door -> part page",
+   "animations": [
+    {
+     "target": "div.gk.gk-v2",
+     "kind": "animation:sheetrise",
+     "props": [
+      "transform",
+      "opacity"
+     ],
+     "duration": 457,
+     "delay": 0,
+     "endDelay": 0,
+     "easing": "linear",
+     "iterations": 1,
+     "firstSeenMs": 61,
+     "layout": false,
+     "infinite": false
+    },
+    {
+     "target": "main.view",
+     "kind": "animation:gk-push",
+     "props": [
+      "transform",
+      "opacity"
+     ],
+     "duration": 350,
+     "delay": 0,
+     "endDelay": 0,
+     "easing": "linear",
+     "iterations": 1,
+     "firstSeenMs": 61,
+     "layout": false,
+     "infinite": false
+    },
+    {
+     "target": "button.primary::before",
+     "kind": "animation:neu-led-breath",
+     "props": [
+      "boxShadow",
+      "opacity"
+     ],
+     "duration": 2400,
+     "delay": 0,
+     "endDelay": 0,
+     "easing": "linear",
+     "iterations": null,
+     "firstSeenMs": 61,
+     "layout": false,
+     "infinite": true
+    },
+    {
+     "target": "button.primary::after",
+     "kind": "animation:neu-lit-glow",
+     "props": [
+      "transform",
+      "opacity"
+     ],
+     "duration": 2400,
+     "delay": 0,
+     "endDelay": 0,
+     "easing": "linear",
+     "iterations": null,
+     "firstSeenMs": 61,
+     "layout": false,
+     "infinite": true
+    }
+   ],
+   "frames": 57,
+   "frameMaxMs": 18,
+   "framesOver50": 0,
+   "framesOver20": 0,
+   "longAnimationFrames": [
+    55
+   ],
+   "cls": 0,
+   "firstMutationMs": 59,
+   "pointerDownMs": 6,
+   "clickMs": 6,
+   "where": {
+    "focus": "div.gk",
+    "inBody": false,
+    "winY": 0,
+    "scrolled": [],
+    "sheets": 0
+   }
+  },
+  "partBack": {
+   "label": "Escape (back)",
+   "animations": [],
+   "frames": 57,
+   "frameMaxMs": 17,
+   "framesOver50": 0,
+   "framesOver20": 0,
+   "longAnimationFrames": [],
+   "cls": 0,
+   "firstMutationMs": 9,
+   "pointerDownMs": null,
+   "clickMs": null,
+   "where": {
+    "focus": "button[tasks].yp-row",
+    "inBody": false,
+    "winY": 0,
+    "scrolled": [],
+    "sheets": 0
+   }
+  }
+ },
+ "press": {
+  "before": {
+   "transform": "none",
+   "boxShadow": "rgb(195, 201, 211) 7px 7px 14px 0px, rgb(255, 255, 255) -7px -7px 14px 0px, rgb(120, 126, 135) -1px 0px 0px 0px inset, rgb(120, 126, 135) -0.866px -0.5px 0px 0p",
+   "opacity": "1",
+   "transition": "all 0s ease"
+  },
+  "during": {
+   "transform": "none",
+   "boxShadow": "rgb(195, 201, 211) 7px 7px 14px 0px, rgb(255, 255, 255) -7px -7px 14px 0px, rgb(120, 126, 135) -1px 0px 0px 0px inset, rgb(120, 126, 135) -0.866px -0.5px 0px 0p",
+   "opacity": "1",
+   "transition": "all 0s ease"
+  },
+  "activeAfterMs": 4,
+  "frames": 1,
+  "active": true,
+  "swap": false,
+  "scaled": false
+ },
+ "vtApi": {
+  "startViewTransition": "function",
+  "vtRules": 4
+ }
+}

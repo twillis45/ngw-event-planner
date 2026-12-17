@@ -1,0 +1,153 @@
+{
+ "vp": "d1440",
+ "theme": "dark",
+ "event": "couples",
+ "scenarios": {
+  "tabChange": {
+   "label": "rail place -> plan",
+   "animations": [
+    {
+     "target": "h2.ask",
+     "kind": "animation:askrise",
+     "props": [
+      "transform",
+      "opacity"
+     ],
+     "duration": 500,
+     "delay": 0,
+     "endDelay": 0,
+     "easing": "linear",
+     "iterations": 1,
+     "firstSeenMs": 16,
+     "layout": false,
+     "infinite": false
+    },
+    {
+     "target": "article#card-food.card.hero-card",
+     "kind": "animation:askin",
+     "props": [
+      "transform",
+      "opacity"
+     ],
+     "duration": 240,
+     "delay": 60,
+     "endDelay": 0,
+     "easing": "linear",
+     "iterations": 1,
+     "firstSeenMs": 16,
+     "layout": false,
+     "infinite": false
+    },
+    {
+     "target": "button.srail-row.srail-place",
+     "kind": "transition:background-color",
+     "props": [
+      "backgroundColor"
+     ],
+     "duration": 140,
+     "delay": 0,
+     "endDelay": 0,
+     "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+     "iterations": 1,
+     "firstSeenMs": 43,
+     "layout": false,
+     "infinite": false
+    },
+    {
+     "target": "button.srail-row.srail-place",
+     "kind": "transition:color",
+     "props": [
+      "color"
+     ],
+     "duration": 140,
+     "delay": 0,
+     "endDelay": 0,
+     "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+     "iterations": 1,
+     "firstSeenMs": 43,
+     "layout": false,
+     "infinite": false
+    }
+   ],
+   "frames": 59,
+   "frameMaxMs": 27,
+   "framesOver50": 0,
+   "framesOver20": 1,
+   "longAnimationFrames": [],
+   "cls": 0,
+   "firstMutationMs": 40,
+   "pointerDownMs": 21,
+   "clickMs": 21,
+   "where": {
+    "focus": "button.srail-row",
+    "inBody": false,
+    "winY": 0,
+    "scrolled": [],
+    "sheets": 0
+   }
+  },
+  "partOpen": {
+   "label": "section door -> part page",
+   "animations": [],
+   "frames": 58,
+   "frameMaxMs": 18,
+   "framesOver50": 0,
+   "framesOver20": 0,
+   "longAnimationFrames": [],
+   "cls": 0,
+   "firstMutationMs": 21,
+   "pointerDownMs": 9,
+   "clickMs": 9,
+   "where": {
+    "focus": "button[tasks].yp-row",
+    "inBody": false,
+    "winY": 0,
+    "scrolled": [],
+    "sheets": 0
+   }
+  },
+  "partBack": {
+   "label": "Escape (back)",
+   "animations": [],
+   "frames": 57,
+   "frameMaxMs": 17,
+   "framesOver50": 0,
+   "framesOver20": 0,
+   "longAnimationFrames": [],
+   "cls": 0,
+   "firstMutationMs": null,
+   "pointerDownMs": null,
+   "clickMs": null,
+   "where": {
+    "focus": "button[tasks].yp-row",
+    "inBody": false,
+    "winY": 0,
+    "scrolled": [],
+    "sheets": 0
+   }
+  }
+ },
+ "press": {
+  "before": {
+   "transform": "none",
+   "boxShadow": "color(srgb 0.0666667 0.0705882 0.0823529 / 0.85) 0px 2px 3px 0px, color(srgb 0.0666667 0.0705882 0.0823529 / 0.85) 4px 9px 14px -4px, rgb(42, 45, 50) -2px -2px ",
+   "opacity": "1",
+   "transition": "all 0s ease"
+  },
+  "during": {
+   "transform": "none",
+   "boxShadow": "color(srgb 0.0666667 0.0705882 0.0823529 / 0.85) 0px 2px 3px 0px, color(srgb 0.0666667 0.0705882 0.0823529 / 0.85) 4px 9px 14px -4px, rgb(42, 45, 50) -2px -2px ",
+   "opacity": "1",
+   "transition": "all 0s ease"
+  },
+  "activeAfterMs": 10,
+  "frames": 1,
+  "active": true,
+  "swap": false,
+  "scaled": false
+ },
+ "vtApi": {
+  "startViewTransition": "function",
+  "vtRules": 4
+ }
+}

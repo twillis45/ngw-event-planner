@@ -121,7 +121,7 @@ const genderReveal = {
     {
       id: 'game',
       label: 'Guessing game / activity',
-      ask: 'A pink-vs-blue guessing board, guess cards, or just mingling?',
+      ask: 'A pink-vs-blue guessing board, guess cards, or mingling?',
       options: ['Team Pink vs Team Blue guessing board', 'Guess-the-date + sex cards', 'Low-key mingling only'],
       default: 'Team Pink vs Team Blue guessing board',
       defaultWhy: 'The guessing board is the default: guests get something to do while they wait, for the cost of a board and markers. Change it to mingling if this crowd knows each other well enough to just talk.',

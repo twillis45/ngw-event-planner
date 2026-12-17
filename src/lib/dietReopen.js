@@ -2,8 +2,8 @@
 // What the food page says when a guest reports a need after Dietary needs was noted: who, what, and that the step is
 // open again, with the needs already noted beside the new one. PURE. The rule for "unnoted" is lib/dietRows
 // unnotedGuestNeeds; this only words it.
-import { unnotedGuestNeeds, personNeeds, ALLERGY_TAGS } from './dietRows';
-import { itemDietaryFlags, DIET_KEYWORD_KEYS } from './playbooks';
+import { unnotedGuestNeeds, personNeeds, ALLERGY_TAGS, anyDietFlagged } from './dietRows';
+import { itemDietaryFlags, DIET_KEYWORD_KEYS, dietaryNoted } from './playbooks';
 import { bringingRows } from './foodBringing';
 
 // "Shellfish" reads "Shellfish allergy"; "Nut allergy" and "Gluten-free" read as they are.
@@ -69,4 +69,15 @@ export function dietReopen(event, fp) {
     rows: reopenRows(fresh, fp),
     ...tellOf(fresh, fp),
   };
+}
+
+/**
+ * What the dietary sheet's pinned exit bar does (NYE-25 #82, #118). The step finishes only when the host says "that's
+ * everyone", which sat below the fold; while counts exist and are not yet noted, the bar that is always on screen is that
+ * note. Otherwise it is a plain Done, and it never claims everyone was noted when nothing was counted.
+ */
+export function dietDrillExit(event) {
+  return anyDietFlagged(event) && !dietaryNoted(event)
+    ? { kind: 'note', label: 'That’s everyone — noted' }
+    : { kind: 'done', label: 'Done' };
 }

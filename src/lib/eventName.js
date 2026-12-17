@@ -23,8 +23,9 @@ const titleCase = (words) => words.map((w, i) => (i > 0 && SMALL.test(w) ? w.toL
 function phraseOf(sentence, occasion) {
   const words = String(sentence || '').replace(/[“”"]/g, '').trim().split(/\s+/).filter(Boolean);
   // It must name the occasion: share a word with it (Thanksgiving, Game, Crab…).
-  const occ = String(occasion || '').toLowerCase().split(/\s+/).filter((x) => x.length > 2);
-  const names = (w) => occ.includes(w.toLowerCase());
+  const straight = (x) => x.toLowerCase().replace(/’/g, "'");
+  const occ = straight(String(occasion || '')).split(/\s+/).filter((x) => x.length > 2);
+  const names = (w) => occ.includes(straight(w));
   let i = 0;
   while (i < words.length && LEAD.test(words[i].replace(/[,.;:!?]+$/, ''))) i += 1;
   const out = [];
@@ -33,7 +34,8 @@ function phraseOf(sentence, occasion) {
     const raw = words[i];
     const w = raw.replace(/[,.;:!?()]+$/, '');
     if (!w || STOP.test(w) || /\d/.test(w)) break;
-    if (/['’]s$/i.test(w)) {
+    // A possessive that is part of the occasion's own name ("New Year's Eve") is not a person: the phrase runs through it.
+    if (/['’]s$/i.test(w) && !names(w)) {
       if (out.some(names)) break;
       whose = true;
     }

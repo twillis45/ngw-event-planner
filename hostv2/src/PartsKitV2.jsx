@@ -13,11 +13,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useKitBox } from './GuestsKitV2.jsx';
 import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { useLayout } from '@app/guestsKit/layout.js';
-import { partPath } from '@app/lib/partPath';
-import { shortPick, engineChoice, goWithLabel } from '@app/lib/partPaths';
+import { partPath, stepReading } from '@app/lib/partPath';
+import { shortPick, engineChoice } from '@app/lib/partPaths';
 import NeuBringTokens from './NeuBringTokens.jsx';
 import NeuBoughtBar from './NeuBoughtBar.jsx';
 import { foodStepWhy, boughtMoney } from '@app/lib/foodStepWhy';
+import { noKitchenWords } from '@app/lib/stayTypes';
+import { foodPageSub } from '@app/lib/sectionDirectory';
+import { groceriesAsked } from '@app/lib/tripFood';
 import NeuNoKitchen from './NeuNoKitchen.jsx';
 import NeuDietReopen from './NeuDietReopen.jsx';
 import { dietReopen } from '@app/lib/dietReopen';
@@ -30,6 +33,7 @@ import { sliceExtents } from '@app/lib/sliceFloor';
 import { sourcingTier } from '@app/lib/sourcing';
 import { settleChoicePatch } from '@app/lib/choiceProvenance';
 import { allInTotal, perHeadLine } from '@app/lib/planCosts';
+import { foodLeadReading } from '@app/lib/tripFood';
 import { formatCurrency, formatMoney } from '@app/lib/currency';
 import { confirmVenue } from '@app/lib/venueFor';
 import { unparkVenuePatch } from '@app/lib/venuePark';
@@ -47,7 +51,7 @@ import ChecklistPartPage, { CHECKLIST_TITLE } from './ChecklistPartPage.jsx';
 import RisksPartPage, { RISKS_TITLE } from './RisksPartPage.jsx';
 import MeaningPartPage, { MEANING_TITLE } from './MeaningPartPage.jsx';
 import { engineGo } from './partsEngine.js';
-import { partPathFor, pathStatus } from './partPathFor.js';
+import { partPathFor, pathStatus, foodAskKey } from './partPathFor.js';
 import DoneCard, { neuIsOn } from './DoneCard.jsx';
 import { neuOn } from './neuMode.js';
 import { useBx } from './NeuBx.jsx';
@@ -61,7 +65,7 @@ import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
 
 // A trip names these pages by its voiced door (sectionDirectory VOICE), not the party's title.
-const VOICED_PAGE = { food: 'food', venue: 'venue', vendors: 'vendors' };
+const VOICED_PAGE = { food: 'food', venue: 'venue', vendors: 'vendors', space: 'space' };
 export const partTitle = (page, ev) => ((VOICED_PAGE[page] && rowVoice(ev, VOICED_PAGE[page])) || {}).label || PART_TITLE[page];
 export const PART_TITLE = { food: 'Food, drinks & supplies', venue: 'Venue', money: 'Your money', vendors: VENDORS_TITLE, calls: CALLS_TITLE, checklist: CHECKLIST_TITLE, date: DATE_TITLE, space: SPACE_TITLE, seating: SEATING_TITLE, risks: RISKS_TITLE, meaning: MEANING_TITLE };
 const back = <Glyph name="chevron" back size={20} />;
@@ -75,8 +79,10 @@ const SOURCE = { vendor: 'Booked price', budget: 'Added by you', estimate: '', p
 // A PART FINISHES, AND HANDS OVER: DoneCard.jsx (shared by every part's page).
 
 // ── FOOD, DRINKS & SUPPLIES ──────────────────────────────────────────────────
-function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, common, hero, onBack = null }) {
+function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine: engineIn, a, common, hero, foodReading = null, onBack = null }) {
   const layout = useLayout();
+  // An open menu call with no pick of ours opens the choices (the style question among them), not the board's food sheet.
+  const engine = engineIn && engineIn.lead && engineIn.lead.step === 'menu' && !engineIn.lead.pick ? { ...engineIn, lead: { ...engineIn.lead, go: a.choices } } : engineIn;
   // The page's path, from the one builder the sidebar's status reads (partPathFor).
   const { s, path } = partPathFor('food', { event, foodPlan, noKitchen, engine });
   const fp = foodPlan || {};
@@ -88,7 +94,8 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   const qOptions = s.qs[0] === 'approach' && call ? ((choice && choice.options) || call.options || []).map((o) => ({ label: shortPick(o), sub: shortPick(o) !== o ? o : '', on: o === proposed, pick: o === proposed, onPick: () => pick(o) })) : null;
   const qWhy = choice && choice.proposed ? choice.proposed.why : null;
   const questionEl = qOptions ? <ChoiceQuestion q="How is the food happening?" fine="You can change this later." why={qWhy} options={qOptions} /> : null;
-  const questionAction = s.qs[0] === 'approach' && proposed ? { label: goWithLabel(shortPick(proposed)), go: () => pick(proposed) } : null;
+  const askKey = foodAskKey(event, s);   // the one reader of the key's words: the row on Your plan lights the same (partPathFor litKeyFor)
+  const questionAction = askKey && proposed ? { label: askKey, go: () => pick(proposed) } : null;
   // The list, by group (the sheet's own count: what she buys, skipped lines aside).
   const items = (fp.list || []).filter((it) => it && !(it.broughtByCommunity && !it.skipped));
   const got = event.foodGot || {};
@@ -112,10 +119,14 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   // W4, W6, W9 (phone boards): the step is the page's Next-step plate, its key inside it (one lit key, so the docked key goes).
   const plate = neuIsOn() && layout === 'phone' && !noKitchen && !s.qs.length && !menuCalls && !reopen && !!path.action && ['diet', 'bring', 'list', 'bought'].includes(path.current) && pathStatus(path) !== 'done';
   const est = fp.hasRealCount ? (() => { try { return allInTotal(fp, capacity); } catch { return null; } })() : null;
-  const lead = !s.qs.length && (
+  // The guess line is for a count that is a guess. A real count with nothing priced yet says that (a couple's 2 is not a "typical guess"), and a stay with no
+  // kitchen has no estimate to explain, so it says nothing (couples-meals neighbor check, 12/16/2026).
+  // ON A TRIP THE LINE IS THE REASON "Food across the trip" READS: foodLeadReading (tripFood), never a line of its own (owner 12/16/2026).
+  const says = foodLeadReading(foodReading, !!(est && (est.low || est.high)));
+  const lead = !s.qs.length && !noKitchen && says !== 'none' && (
     <p className="fine" data-part-lead>
-      {est && (est.low || est.high) ? <>{hero ? 'Estimate' : <><b>{range(est.low, est.high)}</b> estimate</>}, all in · {(() => { try { return perHeadLine(est.low, est.high, event, usd); } catch { return ''; } })()}{est.gearHigh > 0 ? ' · seating & gear included' : ''}. </> : 'Sized to a typical guess until you have a count. '}
-      <button className="link" data-how onClick={a.estimate}>How we got this</button>
+      {says === 'included' ? 'Included in the stay. ' : est && (est.low || est.high) ? <>{hero ? 'Estimate' : <><b>{range(est.low, est.high)}</b> estimate</>}, all in · {(() => { try { return perHeadLine(est.low, est.high, event, usd); } catch { return ''; } })()}{est.gearHigh > 0 ? ' · seating & gear included' : ''}. </> : fp.hasRealCount ? 'Nothing is priced yet. ' : 'Sized to a typical guess until you have a count. '}
+      {says === 'included' ? null : <button className="link" data-how onClick={a.estimate}>How we got this</button>}
     </p>
   );
   // A PART FINISHES, AND HANDS OVER (behind ?neu=1; partDone.js, canvas WM1): every step
@@ -124,7 +135,10 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   const doneCopy = neuIsOn() && !s.qs.length && pathStatus(path) === 'done' ? foodDoneCopy({ s, rows: bringingRows(fp), lead: engine && (engine.lead || engine.planNext) }) : null;
   const handoff = doneCopy ? <DoneCard copy={doneCopy} part="food" onBack={onBack} /> : null;
   const tier = (fp.sourcingTiers || []).length ? (() => { try { return sourcingTier(event.sourcing); } catch { return null; } })() : null;
-  const sourcingEl = tier && <PartRows data="sourcing" rows={[{ key: 'sourcing-row', label: 'How it’s sourced', sub: event.sourcing ? tier.note : 'Our pick · ' + tier.note, val: tier.label, go: a.sourcing }]} />;
+  // ONE GATE for the sourcing row (a grocery tier is a shopping answer): it is withheld whenever the stay has no kitchen (stayTypes.noKitchenWords),
+  // and on a trip until a meal is cooked in (tripFood.groceriesAsked).
+  const showSourcing = !!tier && !(noKitchen && noKitchenWords(event).hideSourcing) && groceriesAsked(event);
+  const sourcingEl = showSourcing && <PartRows data="sourcing" rows={[{ key: 'sourcing-row', label: 'How it’s sourced', sub: event.sourcing ? tier.note : 'Our pick · ' + tier.note, val: tier.label, go: a.sourcing }]} />;
   const tapMap = { approach: a.choices, menu: a.choices, diet: a.diet, bring: a.bring, list: a.list, bought: a.list };
   const goMap = { menu: a.choices, diet: a.diet, bring: a.bring, add: a.add, shop: a.list, ...engineGo(engine) };
   // PAST 600PX (canvas FD-D, FD-IL, FD-IP): the next step as one lit key with the path under it; the list and who is bringing what beside it.
@@ -150,7 +164,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
     const now = path.steps.find((x) => x.state === 'now');
     const eLead = engine && engine.lead && (!engine.lead.step || engine.lead.step === path.current) ? engine.lead : null;
     // W4, W9, W6 (no wide board: ASSUMPTION): the phone sentence leads, the engine's reason follows it, as on W9's board.
-    const why = [stepWhy, (eLead && eLead.reason) || (!stepWhy && now && [now.val, now.sub].filter(Boolean).join(' · ')) || null].filter(Boolean).join(' ') || null;
+    const why = [stepWhy, (eLead && eLead.reason) || (!stepWhy && now && stepReading(now)) || null].filter(Boolean).join(' ') || null;
     const bring = bringingRows(fp);
     const acts = items.filter((it) => !it.skipped);
     const first = (fp.groups || []).find((g) => acts.some((it) => (it.group || 'Other') === g && !got[it.id]));
@@ -182,15 +196,15 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   })() : null;
   const after = (<>
     <EngineBlock engine={engine} path={path} />
-    {tier && <PartRows data="sourcing" rows={[{ key: 'sourcing-row', label: 'How it’s sourced', sub: event.sourcing ? tier.note : 'Our pick · ' + tier.note, val: tier.label, go: a.sourcing }]} />}
+    {showSourcing && <PartRows data="sourcing" rows={[{ key: 'sourcing-row', label: 'How it’s sourced', sub: event.sourcing ? tier.note : 'Our pick · ' + tier.note, val: tier.label, go: a.sourcing }]} />}
     {noKitchen && (neuIsOn()
-      ? <NeuNoKitchen onBring={a.bring} onCaterer={a.vendors} />
-      : <p className="fine" data-no-kitchen>No shopping list here: no kitchen on this trip, so meals are eaten out.</p>)}
+      ? <NeuNoKitchen card={noKitchenWords(event).card} onBring={a.bring} onCaterer={a.vendors} />
+      : <p className="fine" data-no-kitchen>{noKitchenWords(event).line}</p>)}
     {groupRows.some(Boolean) && <><h2 className="psh">The list</h2><PartRows rows={groupRows} data="groups" /></>}
     {a.trip && <PartRows data="trip" rows={[{ key: 'trip', label: 'Food across the trip', go: a.trip }]} />}
   </>);
   return (
-    <PartPage {...common} pathAside={wide ? false : common.pathAside} actionOff={wide || plate || reopenKeys || common.actionOff} hidePath={wide} part="food" sub={wide ? '' : 'Menu, shopping list and who brings what'} question={wideQ ? null : s.qs[0] || null} questionEl={questionEl} questionAction={questionAction} hero={wide ? null : hero}
+    <PartPage {...common} pathAside={wide ? false : common.pathAside} actionOff={wide || plate || reopenKeys || common.actionOff} hidePath={wide} part="food" sub={wide ? '' : foodPageSub(event)} question={wideQ ? null : s.qs[0] || null} questionEl={questionEl} questionAction={questionAction} hero={wide ? null : hero}
       lead={wide ? null : menuCalls ? <>{reopen && <NeuDietReopen copy={reopen} />}<NeuMenuCalls event={event} calls={menuCalls} save={save} onOpen={a.choices} />{lead}</> : reopen ? <><NeuDietReopen copy={reopen} {...(reopenKeys ? { onNoted: () => save({ patch: notedDietaryPatch(event), msg: dietaryNotedReceipt(event) }), onTell: tellBringers } : {})} />{handoff || lead}{stepWhy && <p className="fine" data-step-why>{stepWhy}</p>}</> : handoff || (plate ? <>{lead}<NeuStepCard phone kicker="Next step" title={path.action.label + '.'} why={stepWhy} keyLabel={path.action.label} partAction={path.action.kind} onKey={stepGo}>{path.current === 'bring' ? <NeuBringTokens rows={bringingRows(fp)} onOpen={a.bringDish || a.bring} /> : (path.current === 'list' || path.current === 'bought') ? <NeuBoughtBar bought={s.bought} total={s.lines} money={boughtCash} /> : null}</NeuStepCard></> : lead)} heading="Your food, start to finish"
       path={pathX}
       tap={tapMap}
@@ -205,7 +219,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
         ],
         [
           { key: 'add', label: 'Add an item you’re bringing or buying', go: a.add },
-          (fp.sourcingTiers || []).length ? { key: 'sourcing', label: 'How it’s sourced', go: a.sourcing } : null,
+          showSourcing ? { key: 'sourcing', label: 'How it’s sourced', go: a.sourcing } : null,
           { key: 'everything', label: 'Everything on one page', sub: 'The full list, each item’s amount, price and store', go: a.everything },
         ],
       ]} />
@@ -586,7 +600,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
  * @param {object} p.status    the shell's saved line ({ msg, ok, action, onAction })
  * @param {object} p.actions   the shell's own sheets and closures for each step
  */
-export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, calls = null, heroes = null, engine = null, beside = false, under = false, auto = false, dinnerIds = null, risks = null, cardOwnsAction = false, actions }) {
+export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, calls = null, heroes = null, foodReading = null, engine = null, beside = false, under = false, auto = false, dinnerIds = null, risks = null, cardOwnsAction = false, actions }) {
   const layout = useLayout();
   const box = useKitBox();
   const [wide1440, setWide1440] = useState(() => { try { return window.matchMedia('(min-width: 1440px)').matches; } catch { return false; } });
@@ -623,6 +637,8 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
     if (arrivalRef.current.page !== page) arrivalRef.current = { page, t: now };
     else if (el.hasAttribute('data-risen') || now - arrivalRef.current.t > 600) return;
     el.removeAttribute('data-risen');
+    // The arrival is ONE vertical rise: the kit's own page-to-page push waits it out (src/neu-nav.css).
+    el.setAttribute('data-arrival', ''); window.setTimeout(() => { try { el.removeAttribute('data-arrival'); } catch { /* gone */ } }, 700);
     const tap = tapRef && tapRef.current;
     let fromY = 24;
     el.style.animation = 'none';
@@ -632,7 +648,7 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
       fromY = Math.max(0, Math.min(320, Math.round(tap.y - r.top)));
     }
     el.style.setProperty('--from-y', fromY + 'px');
-    el.style.setProperty('--sheet-ms', Math.round(Math.max(240, Math.min(520, fromY / 0.7))) + 'ms');
+    el.style.setProperty('--sheet-ms', Math.round(Math.max(240, Math.min(260, fromY / 0.7))) + 'ms');
     el.style.animation = '';
   }, [page, box, under]); // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
@@ -684,7 +700,7 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
   const common = { pair, nav, status: line, actionOff: !!(beside && cardOwnsAction), pathAside: wide1440 && layout !== 'phone' && !beside && !under && ['food', 'venue', 'money', 'date', 'space', 'seating', 'meaning'].includes(page) };
   const body = (
     <div className="gk-app pushed" key={page}>
-      {page === 'food' && <FoodPage key={event.id} event={event} save={save} foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} engine={engine} a={a} common={common} hero={heroes && heroes.food} onBack={onBack} />}
+      {page === 'food' && <FoodPage key={event.id} event={event} save={save} foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} engine={engine} a={a} common={common} hero={heroes && heroes.food} foodReading={foodReading} onBack={onBack} />}
       {page === 'venue' && <VenuePage key={event.id} event={event} save={save} engine={engine} a={a} common={common} onBack={onBack} risks={risks} />}
       {page === 'money' && <MoneyPage key={event.id} event={event} spend={spend} costRows={costRows} engine={engine} a={a} common={common} hero={heroes && heroes.money} onBack={onBack} />}
       {page === 'vendors' && neuIsOn() && isTripType(event) && <TripBookings key={event.id} event={event} a={a} common={common} save={save} />}

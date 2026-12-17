@@ -7,15 +7,15 @@
 //   2. the ink is in the dot's and the ring's and the lip's hue family: hue angle difference <= HUE_TOL degrees, each from computed colors
 //      (the dot's fill, the dot's rim ring, and the amber in the tile's own box-shadow = its lip, checked on every tile that has one: a tile that is not lifted wears the dot only).
 //   3. icon contrast against the tile face >= 3:1 (non-text, WCAG 1.4.11).
-//   4. the label wears the ink on BOTH themes (owner 12/15 19:10: ship amber copy on light too). WCAG text contrast of the ink vs the face is reported as it
-//      is (light #B06400 on the plate is 3.69:1, under 4.5). Where it is under 4.5 the label carries the HAIRLINE (neuTokens.status.inkEdge, a 0.5px
-//      text stroke in an existing dark token, applied through html[data-status-ink-edge]); where it is 4.5 or over there is none. An owner-accepted
-//      exception to 4.5:1 with the hairline as its mitigation; the hairline does not change the contrast math, and the spec says so by printing both.
+//   4. the LABEL (owner ruling 12/16 02:41, the light amber hairline "reads as a dirty double-outlined smear"; "copy in bold black should be ok"): where the amber
+//      ink reads as text on the plate (>= 4.5:1: dark, 7.57) the label wears it; where it does not (light #B06400, 3.69) the label is the NORMAL TILE INK, the
+//      same color as a neighboring tile's label, with NO text stroke and NO text shadow (no hairline), and it clears 7:1 on the face. Only the dot, the lip
+//      and (rows 1 to 3) the icon carry amber there. Gate: theme.js lists a state in html[data-status-ink-text] only if its ink clears inkTextMin.
 //   5. every NON-amber tile (done, open, next-up) draws icon and label in the colors recorded before this change (e2e/amberInkBaseline.json): done is green
 //      DOT only, nothing else is colored.
 //   6. a SELECTED amber tile keeps the selected treatment (accent ink), not amber.
 // STATUS TILES in general (owner 19:00): next, open and done have an ink too (neuTokens.status.ink) and ship OFF (inkOn); their contrast is printed (AMBERINK_ALL).
-// Red-proof: set neuTokens.status.ink.needs to "ink2" (neutral) and the hue rows (2) fail; delete the inkEdge rule and the hairline row (4) fails on light; give dark an inkEdge and the "none when it reads" row fails.
+// Red-proof: set neuTokens.status.ink.needs to "ink2" (neutral) and the hue rows (2) fail; set inkTextMin to 0 and the light label is amber again, so the neighbor-color row (4) fails; put a text-stroke back on the copy and the no-hairline row fails.
 // AMBER_RECORD=1 writes the baseline of the non-amber tiles (run it on the build BEFORE the change).
 import { test, expect } from './fixtures.mjs';
 import fs from 'node:fs';
@@ -45,7 +45,7 @@ const readTiles = () => {
     const state = needs ? 'needs' : row.querySelector('.yp-st.is-done') ? 'done' : row.querySelector('.yp-st.is-open') ? 'open' : row.hasAttribute('data-yp-next') ? 'next' : 'other';
     const selected = row.classList.contains('on') || row.hasAttribute('data-yp-sel') || row.hasAttribute('data-yp-open');
     const icon = row.querySelector('.srail-i, svg'); const ics = icon && getComputedStyle(icon);
-    const labs = [...row.querySelectorAll('.neu-yp-key, .neu-yp-why')].filter(vis).map((e) => ({ cls: e.className, color: rgb(getComputedStyle(e).color), strokeW: parseFloat(getComputedStyle(e).webkitTextStrokeWidth) || 0, stroke: rgb(getComputedStyle(e).webkitTextStrokeColor) }));
+    const labs = [...row.querySelectorAll('.neu-yp-key, .neu-yp-why')].filter(vis).map((e) => ({ cls: e.className, color: rgb(getComputedStyle(e).color), strokeW: parseFloat(getComputedStyle(e).webkitTextStrokeWidth) || 0, shadow: getComputedStyle(e).textShadow, stroke: rgb(getComputedStyle(e).webkitTextStrokeColor) }));
     const af = getComputedStyle(row, '::after'); const tile = getComputedStyle(row);
     const colorsIn = (s) => (s.match(/(?:rgba?|color|oklab|oklch|lab|lch)\([^)]*\)/g) || []).map(rgb).filter((c) => c[3] > 40 && sat(c) > 0.35);
     out.push({
@@ -55,7 +55,7 @@ const readTiles = () => {
     });
   }
   const html = document.documentElement;
-  return { tiles: out, ink: probe('--neu-status-needs-ink'), edge: (html.getAttribute('data-status-ink-edge') || '').split(' ').includes('needs'), edgeInk: probe('--neu-status-needs-ink-edge'), accentInk: probe('--neu-c-accent-ink'), inks: Object.fromEntries(['needs', 'next', 'open', 'done'].map((k) => [k, probe('--neu-status-' + k + '-ink')])) };
+  return { tiles: out, iconOn: (html.getAttribute('data-status-ink-icon') || '').split(' ').includes('needs'), ink: probe('--neu-status-needs-ink'), textOn: (html.getAttribute('data-status-ink-text') || '').split(' ').includes('needs'), accentInk: probe('--neu-c-accent-ink'), inks: Object.fromEntries(['needs', 'next', 'open', 'done'].map((k) => [k, probe('--neu-status-' + k + '-ink')])) };
 };
 
 const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
@@ -77,29 +77,40 @@ for (const theme of ['dark', 'light']) for (const vp of VPS) for (const type of 
     const got = await page.evaluate(readTiles);
     const amber = got.tiles.filter((t) => t.state === 'needs' && !t.selected && t.icon);
     const key = `${theme}|${vp.width}|${type}`;
-    found[key] = { edge: got.edge, ink: got.ink, amber: amber.map((t) => ({ kind: t.kind, name: t.name, icon: t.icon, labels: t.labels.map((l) => l.color), face: t.face })) };
+    found[key] = { textOn: got.textOn, ink: got.ink, amber: amber.map((t) => ({ kind: t.kind, name: t.name, icon: t.icon, labels: t.labels.map((l) => l.color), face: t.face })) };
     const rows = [];
     expect(amber.length, `an amber tile is on screen (${key})`).toBeGreaterThan(0);
     for (const t of amber) {
       const w = `${key} ${t.kind} ${t.name}`;
       const inkRatioOnFace = ratio(got.ink, t.face);
-      rows.push({ w, icon: r1(ratio(t.icon, t.face)), label: t.labels.map((l) => r1(ratio(l.color, t.face))), ink: r1(inkRatioOnFace), edge: got.edge });
+      rows.push({ w, icon: r1(ratio(t.icon, t.face)), label: t.labels.map((l) => r1(ratio(l.color, t.face))), ink: r1(inkRatioOnFace), textOn: got.textOn });
       // 1. icon (the glyph's color and its stroke) is the ink token
-      expect.soft(same(t.icon, got.ink), `${w}: icon color ${t.icon} is the ink ${got.ink}`).toBe(true);
-      expect.soft(same(t.iconStroke, got.ink), `${w}: icon stroke ${t.iconStroke} is the ink ${got.ink}`).toBe(true);
+      // (owner 12/17/2026, candidate F: where the ink does not clear inkIconMin (light, 3.69) the icon is the tile's normal ink and only the dot and lip are amber; e2e/anAmberTileIconReadsAsInk.spec.mjs owns that case)
+      expect.soft(got.iconOn, `html[data-status-ink-icon] lists needs exactly where the ink clears 4.5 (${r1(inkRatioOnFace)})`).toBe(inkRatioOnFace >= 4.5);
+      if (!got.iconOn) expect.soft(ratio(t.icon, t.face), `${w}: icon vs face`).toBeGreaterThanOrEqual(4.5);
+      if (got.iconOn) expect.soft(same(t.icon, got.ink), `${w}: icon color ${t.icon} is the ink ${got.ink}`).toBe(true);
+      if (got.iconOn) expect.soft(same(t.iconStroke, got.ink), `${w}: icon stroke ${t.iconStroke} is the ink ${got.ink}`).toBe(true);
       // 2. one hue family with the dot, its ring and the lip
-      expect.soft(dh(t.icon, t.dot), `${w}: icon vs dot hue`).toBeLessThanOrEqual(HUE_TOL);
-      for (const c of t.dotShadow.slice(0, 1)) expect.soft(dh(t.icon, c), `${w}: icon vs the dot's ring hue`).toBeLessThanOrEqual(HUE_TOL);
-      if (t.lip.length) expect.soft(t.lip.some((c) => dh(t.icon, c) <= HUE_TOL), `${w}: some lip color is in the icon's hue family (${JSON.stringify(t.lip)} from ${t.rawShadow})`).toBe(true);
+      if (got.iconOn) expect.soft(dh(t.icon, t.dot), `${w}: icon vs dot hue`).toBeLessThanOrEqual(HUE_TOL);
+      if (got.iconOn) for (const c of t.dotShadow.slice(0, 1)) expect.soft(dh(t.icon, c), `${w}: icon vs the dot's ring hue`).toBeLessThanOrEqual(HUE_TOL);
+      if (got.iconOn && t.lip.length) expect.soft(t.lip.some((c) => dh(t.icon, c) <= HUE_TOL), `${w}: some lip color is in the icon's hue family (${JSON.stringify(t.lip)} from ${t.rawShadow})`).toBe(true);
       // 3. icon is seen
       expect.soft(ratio(t.icon, t.face), `${w}: icon vs face`).toBeGreaterThanOrEqual(3);
-      // 4. the label is the ink on both themes; the hairline is present exactly where the ink is under 4.5:1 (and its color is the edge token)
-      const under = inkRatioOnFace < 4.5;
-      expect.soft(got.edge, `${w}: html[data-status-ink-edge] says the ink is under 4.5 (${r1(inkRatioOnFace)})`).toBe(under);
+      // 4. the label: the ink where it reads as text, else the neighbor tile's label color; never a hairline
+      const reads = inkRatioOnFace >= 4.5;
+      expect.soft(got.textOn, `html[data-status-ink-text] lists needs exactly where the ink reads (${r1(inkRatioOnFace)})`).toBe(reads);
+      // the normal tile ink is the OPEN tile's (a done tile's copy is ink2 by its own older rule, left alone)
+      const nb = got.tiles.find((x) => x.kind === t.kind && x.state === 'open' && !x.selected && x.labels.some((l) => /neu-yp-key/.test(l.cls)));
       for (const l of t.labels) {
-        expect.soft(same(l.color, got.ink), `${w}: ${l.cls} label ${l.color} is the ink ${got.ink}`).toBe(true);
-        if (under) { expect.soft(l.strokeW, `${w}: ${l.cls} hairline present`).toBeGreaterThan(0); expect.soft(same(l.stroke, got.edgeInk), `${w}: ${l.cls} hairline is the edge token`).toBe(true); }
-        else expect.soft(l.strokeW, `${w}: ${l.cls} no hairline when the ink reads`).toBe(0);
+        expect.soft(l.strokeW, `${w}: ${l.cls} no text-stroke hairline`).toBe(0);
+        expect.soft(l.shadow, `${w}: ${l.cls} no text-shadow`).toBe('none');
+        if (reads) expect.soft(same(l.color, got.ink), `${w}: ${l.cls} label ${l.color} is the ink ${got.ink}`).toBe(true);
+        else {
+          // the key word is the neighbor tile's key word color; the "Before the day" note exists only on amber tiles (no neighbor has one), so it must be a neutral ink
+          if (/neu-yp-key/.test(l.cls)) { const nbl = nb && nb.labels.find((x) => /neu-yp-key/.test(x.cls)); expect.soft(nbl, `${w}: a neighbor tile has a key word to compare`).toBeTruthy(); if (nbl) expect.soft(same(l.color, nbl.color), `${w}: ${l.cls} label ${l.color} is the neighbor's ${nbl && nbl.color}`).toBe(true); }
+          else expect.soft(Math.max(...l.color.slice(0, 3)) - Math.min(...l.color.slice(0, 3)), `${w}: ${l.cls} note is a neutral ink, not amber`).toBeLessThanOrEqual(12);
+          expect.soft(ratio(l.color, t.face), `${w}: ${l.cls} label vs face`).toBeGreaterThanOrEqual(7);
+        }
       }
     }
     // 5. nothing else changed
@@ -107,7 +118,7 @@ for (const theme of ['dark', 'light']) for (const vp of VPS) for (const type of 
     if (process.env.AMBER_RECORD) { base[key] = others; fs.writeFileSync(BASE, JSON.stringify(base)); }
     else if (base[key]) expect.soft(others, `${key}: done, open and next-up tiles draw as before`).toEqual(base[key]);
     if (process.env.AMBERINK_ALL) console.log('AMBERINK_ALL', JSON.stringify({ key, ratios: Object.fromEntries(Object.entries(got.inks).map(([k, c]) => [k, r1(ratio(c, amber[0].face))])), inks: got.inks }));
-    console.log('AMBERINK', JSON.stringify({ key, ink: got.ink, edge: got.edge, rows }));
+    console.log('AMBERINK', JSON.stringify({ key, ink: got.ink, textOn: got.textOn, rows }));
     await ctx.close();
   });
 }

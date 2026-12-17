@@ -63,8 +63,8 @@ no sale, sharing or ad targeting?"* If yes, B.
 
 ### First-open notice (option A) — one quiet line, dismissible, never a modal
 
-> We count which parts of the app get used so we can make them better. No ads,
-> nothing sold, and your guests' details never leave your plan.
+> We count which parts of the app get used. No ads, nothing sold, no guest
+> details.
 > **[Turn this off]** · **[Privacy]**
 
 ### First-open prompt (option B, only if chosen)

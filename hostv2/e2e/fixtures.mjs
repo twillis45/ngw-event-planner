@@ -598,7 +598,13 @@ export const openSectionByName = async (page, name, opts = {}) => {
       await page.waitForTimeout(250);
     }
     await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click({ timeout });
-    await page.locator('[data-your-plan] [data-yp-section]', { hasText: name }).first().click({ timeout });
+    // THE PHONE'S LIST FOLDS ITS "MORE" GROUP behind one tile at the end (planDoors.js collapseExtras,
+    // 12/15/2026): Make it yours, Share with family, Co-hosts, Ask, Feeling stuck? and You & settings sit
+    // behind it. A row that is not drawn yet is one More tap away, as she would find it.
+    const yp = page.locator('[data-your-plan] [data-yp-section]', { hasText: name }).first();
+    const more = page.locator('[data-your-plan] [data-yp-more]');
+    if (!(await yp.count()) && (await more.count()) && (await more.getAttribute('aria-expanded')) !== 'true') await more.click({ timeout });
+    await yp.click({ timeout });
   } else if (await page.locator('[data-tt-bar]').count()) {
     // THE TALL IPAD'S DOOR (owner, 11/22/2026): a portrait tablet has no rail
     // and no eyebrow; its bar's "All sections" opens the index. Same sheet

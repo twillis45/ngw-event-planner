@@ -34,7 +34,7 @@ describe('every guest surface prints the ZIP', () => {
     expect(draftInvite(ev, null).body).toContain(`Mom’s house, ${LINE}`);
   });
   test('a town with a ZIP and no street', () => {
-    expect(formatVenueAddress({ recordKind: 'host_event', venueCity: 'Springfield', venueState: 'VA', venueZip: '22150' }))
+    expect(formatVenueAddress({ recordKind: 'host_event', venueKind: 'home', venueCity: 'Springfield', venueState: 'VA', venueZip: '22150' }))
       .toBe('At home in Springfield, VA 22150');
   });
   test('a name that carries its town', () => {

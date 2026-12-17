@@ -12,7 +12,7 @@
 // are written as a CROSS-ENGINE AGREEMENT check rather than a snapshot of
 // either engine's output — a future change to the deferral horizon should keep
 // them passing, and only a genuine disagreement should fail them.
-import { playbookDecisionBoard } from '../playbooks';
+import { playbookDecisionBoard, openFoodChoices } from '../playbooks';
 import { deriveEventPhaseProgress } from '../phaseProgress';
 
 const AS_OF = new Date('2026-08-07T12:00:00Z');
@@ -31,6 +31,8 @@ const boardOf = (ev) => playbookDecisionBoard(ev, AS_OF) || {};
 const progressOf = (ev) => deriveEventPhaseProgress(ev, AS_OF) || {};
 const deferredIds = (ev) => new Set((boardOf(ev).deferred || []).map((r) => r.id));
 
+// A call's follow-ups (service style, a stay's food questions) appear once it is answered: answer to a fixed point.
+const answerFollowUps = (ev) => { let e = ev; for (let i = 0; i < 5; i += 1) { const o = openFoodChoices(e).filter((c) => !/^(diet|allerg)/i.test(c.id)); if (!o.length) break; e = { ...e, foodChoices: { ...e.foodChoices, ...Object.fromEntries(o.map((c) => [c.id, c.options[0]])) } }; } return e; };
 describe('the hero never asks for what the board has parked', () => {
   test('a long runway really does produce a deferred bucket (premise check)', () => {
     // If this stops holding, the tests below would pass vacuously — they would
@@ -90,7 +92,7 @@ describe('the hero never asks for what the board has parked', () => {
   test('the dietary question is still asked even when every menu pick is parked', () => {
     // Allergies do not wait for a window. With the menu decisions answered but
     // dietary outstanding, food must still have an ask.
-    const ev = eventAt(90, { foodChoices: { food_style: 'Catered', alcohol: 'Beer & wine', theme: 'None' } });
+    const ev = answerFollowUps(eventAt(90, { foodChoices: { food_style: 'Catered', alcohol: 'Beer & wine', theme: 'None' } }));
     const items = progressOf(ev).items || [];
     const food = items.find((i) => i.id === 'food');
     if (food && !food.handled) {

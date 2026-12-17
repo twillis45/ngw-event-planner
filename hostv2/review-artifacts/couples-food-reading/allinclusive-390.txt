@@ -1,0 +1,30 @@
+{
+ "plateKeys": [],
+ "keys": [
+  "Answer the 3 stay questions"
+ ],
+ "heroes": [
+  "Food for the trip Meals included"
+ ]
+}
+---
+Your plan
+Meals & groceries
+⋯
+
+Food for the trip
+
+Meals included
+
+No shopping list here
+
+There is no kitchen to cook in. What the day needs is a caterer, or food people bring ready to eat.
+
+Who brings what
+Ready-to-eat dishes from guests
+Hire a caterer
+People you’re hiring
+Food across the trip
+Start to finish
+0 of 1 done
+Answer the 3 stay questions

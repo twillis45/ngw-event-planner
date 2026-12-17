@@ -29,9 +29,29 @@ def _clean(v) -> str:
     return str(v).strip() if v is not None else ""
 
 
+# An address is not a name (nye25 root H, 12/16/2026; #134, #142, #143): the
+# host's account address stood in for her name on the guest page, the emails'
+# signature and the vendor page. Skipped here, as in hostNameFor.js; with no
+# other source, '' (never the address, never a guess).
+_ADDRESS = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+
+
+def _name_only(v) -> str:
+    s = _clean(v)
+    return "" if _ADDRESS.match(s) else s
+
+
+def _names_only(v) -> str:
+    # A host line kept as a list is held to the same rule one entry at a time:
+    # addresses dropped, the names joined as the host line reads (hostNameFor.js).
+    if isinstance(v, (list, tuple)):
+        return " & ".join(n for n in (_name_only(x) for x in v) if n)
+    return _name_only(v)
+
+
 def host_name_for(ev: dict) -> str:
     ev = ev or {}
-    return _clean(ev.get("hostName")) or _clean(ev.get("hostNames")) or _clean(ev.get("host"))
+    return _names_only(ev.get("hostName")) or _names_only(ev.get("hostNames")) or _names_only(ev.get("host"))
 
 
 # A host with no name (owner's invite, 11/24/2026). The app signs "Your host"
@@ -48,7 +68,7 @@ def real_host_name(*candidates) -> str:
     reads "Only Rosa sees your reply.", not "your host" (owner ruling, 11/24/2026)."""
     for v in candidates:
         s = " ".join(str(v or "").split())
-        if s and not _NO_NAME.match(s):
+        if s and not _NO_NAME.match(s) and not _ADDRESS.match(s):
             return s
     return ""
 
@@ -305,6 +325,8 @@ def venue_for(ev: dict) -> dict:
              and bool(_OLD_HOME_GUESS.search(raw)) and not _HOME_NAME.match(" ".join(raw.split())))
     kind = "venue" if stale else (ev.get("venueKind") or ("home" if ev.get("recordKind") == "host_event" and not name else "venue"))
     is_home = kind == "home"
+    # home by default, not by word: the engines keep it, the label does not claim it (NYE-25 #2)
+    home_assumed = is_home and not ev.get("venueKind")
     from_name = name_is_place or tail or dash
     city = next((_clean(x) for x in (ev.get("venueCity"), ev.get("city")) if _plausible_city(x)), "") \
         or (_clean(from_name.get("city")) if from_name else "")
@@ -326,7 +348,7 @@ def venue_for(ev: dict) -> dict:
         alone = not full and (dash or (_carries(name, city) and (not state or _carries(name, state))))
         line = zip_tail(name) if alone else " · ".join(x for x in (name, full or town) if x)
     else:
-        line = zip_tail(f"At home in {_join_town(city, state, '')}") if is_home and city and not address else (full or town)
+        line = zip_tail(f"At home in {_join_town(city, state, '')}") if is_home and not home_assumed and city and not address else (full or town)
     return {"name": name, "isHome": is_home, "address": address, "fullAddress": full, "townLine": town,
             "displayLine": line, "nameIsStreet": name_is_street}
 

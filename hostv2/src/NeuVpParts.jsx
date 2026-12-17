@@ -4,6 +4,7 @@
 // Nothing here owns a fact or a write: every figure and label is handed in from the page's own model (moneyFigures,
 // partPath, the food plan), and every tap is one of the page's own doors. Every mark is a Glyph.
 import { Glyph } from './glyphs.jsx';
+import { stepReading } from '@app/lib/partPath';
 
 const initials = (name) => String(name || '').trim().split(/\s+/).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('');
 
@@ -57,7 +58,7 @@ export function NeuStartToFinish({ steps, tap, heading, title }) {
       <h2 className="neu-vp-psh">{title || 'Start to finish · ' + done + ' of ' + list.length + ' done'}</h2>
       <div className="neu-vp-well" data-path>
         {list.map((st) => {
-          const sub = [st.val, st.sub].filter(Boolean).join(' · ');
+          const sub = stepReading(st);
           const inner = (<>
             {st.state ? markOf(st.state) : null}
             <span className="neu-vp-rt"><span className={'neu-vp-rn' + (st.state === 'now' ? ' is-now' : '')}>{st.label}</span>{sub ? <small>{sub}</small> : null}</span>

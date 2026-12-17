@@ -123,7 +123,7 @@ const theCookout = {
       id: 'shade_seating',
       weight: 'med', reversibility: 'costly', emotionalWeight: 'med', difmCapable: 'needs-host', priorityBasis: { rationale: 'Shade and comfortable seats for the elders are a point of respect, and rentals book ahead; size it to your space.', tier: 'reasoned' },
       label: 'Cover + seating for every age',
-      ask: 'Where do the elders and the babies sit, sheltered and comfortable?',
+      ask: 'Where do the elders and the babies sit, out of the sun?',
       options: ['Existing patio/yard shade', 'Pop-up canopies + chairs', 'Rent tent + tables + chairs', 'Reserve a park shelter'],
       default: 'Pop-up canopies + chairs',
       when: 'T-10d',

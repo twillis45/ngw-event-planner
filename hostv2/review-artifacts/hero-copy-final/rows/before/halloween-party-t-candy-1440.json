@@ -1,0 +1,37 @@
+{
+ "type": "Halloween Party",
+ "task": "t_candy",
+ "vp": 1440,
+ "text": "Who is it for — adults, kids, or the neighborhood?",
+ "fs": 46,
+ "textWrap": "balance",
+ "lineCount": 3,
+ "lines": [
+  "Who is it for —",
+  "adults, kids, or",
+  "the neighborhood?"
+ ],
+ "lineW": [
+  315,
+  321,
+  418
+ ],
+ "split": [],
+ "lastWords": 2,
+ "lastRatio": 1,
+ "hasEllipsis": false,
+ "insidePlate": true,
+ "plate": [
+  412,
+  988
+ ],
+ "head": [
+  412,
+  988
+ ],
+ "clipped": false,
+ "pageScrollW": 1440,
+ "vw": 1440,
+ "askAlign": "center",
+ "leaves": []
+}

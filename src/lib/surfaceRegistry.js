@@ -72,6 +72,7 @@ import { buildVendorPlan } from './vendorPlan';
 import { venueFor } from './venueFor';
 import { isVendorBooked, isReconfirmable } from './workstreams';
 import { buildSeatingPlan } from './seatingPlan';
+import { tripKind } from './tripCopy';
 import { buildTravelPlan } from './travelPlan';
 import { moneyDatesFor } from './moneyDates';
 import { costSharingSummary } from './costSharing';
@@ -668,6 +669,8 @@ export const SURFACES = [
     bundleTitle: (n) => `${n} confirmed guests still need seats`,
     raise(event) {
       if (isPastEvent(event && event.date)) return [];
+      // A trip has no floor plan to seat (its "Who sits where" door is hidden: sectionDirectory VOICE.trip.seating), so it raises no seating job (tripCopyLeak, 12/16/2026; owner (b): what a Group Trip calls it stays open).
+      if (tripKind(event)) return [];
       let plan = null;
       try { plan = buildSeatingPlan(event); } catch (_e) { return []; }
       if (!plan || !plan.hasRoster) return [];             // headcount events never get invented names to seat
