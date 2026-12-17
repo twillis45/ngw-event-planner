@@ -7488,12 +7488,6 @@ export default function HostShellV2() {
     el.style.setProperty('--sheet-ms', Math.round(Math.max(240, Math.min(260, fromY / 0.7))) + 'ms');
     el.style.animation = '';
   }, [sheet && sheet.kind, sheet && sheet.focus]);
-  // The meaning sheet can be opened generically (Sections directory) which
-  // doesn't call openMeaning — seed the draft here so the sheet is never blank
-  // (audit: title over empty body). Only seeds when null, so it never clobbers edits.
-  useEffect(() => {
-    if (sheet && sheet.kind === 'meaning' && !meaningEdits) setMeaningEdits({});
-  }, [sheet, meaningEdits]); // eslint-disable-line react-hooks/exhaustive-deps
   // When the plan's "Confirm [vendor]" routes here (Vendors + a vendorId, no
   // specific section like documents/payment), auto-open that vendor's status
   // picker so the confirm choices are right there — the host asked "where do I
@@ -7601,6 +7595,17 @@ export default function HostShellV2() {
   const partOf = (s) => (!s ? null : s.kind === 'parts-kit' ? s.page
     : (!s.legacy && !s.focus && !s.vendorSection && PART_OF_KIND[s.kind]) || null);
   const partsKitPage = !partsNew || !sheet || guestsKitPage ? null : partOf(sheet);
+  // THE FORM'S EDITS LIVE EXACTLY AS LONG AS THE FORM IS OPEN (#347 P0-1, the jump-menu door).
+  // `meaningEdits` is only what she typed, so it must start empty each time the form opens and
+  // be dropped when it closes (Save, Back, or another door). Doing it here, from the sheet
+  // itself, covers every door (the Start to finish card, Sections, the jump menu, a part page)
+  // instead of one reset per door; a door that forgot left her old words shadowing an answer
+  // another surface saved since, and the next Save wrote them back over it.
+  const meaningFormOpen = !!(sheet && sheet.kind === 'meaning' && !partsKitPage);
+  useEffect(() => {
+    if (meaningFormOpen && !meaningEdits) setMeaningEdits({});
+    else if (!meaningFormOpen && meaningEdits) setMeaningEdits(null);
+  }, [meaningFormOpen, meaningEdits]);
   // THREE COLUMNS (owner, 11/30/2026): from 1194 with the sidebar up, a card
   // that People you're hiring or Calls to make opens one tap down docks beside
   // the page, which stays up as the list. The card is the same old sheet, and
