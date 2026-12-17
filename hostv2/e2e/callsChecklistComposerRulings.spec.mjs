@@ -87,18 +87,16 @@ const bootBoard = async (page, vp, theme, section) => {
 for (const theme of THEMES) for (const vp of VIEWPORTS) {
   const tag = vp.w + '-' + theme;
 
-  test('C1 + C3: Calls draws its row of keys once and has its Start to finish — ' + tag, async ({ page }) => {
+  test('C1 + C3: Calls lists each open call once and has its Start to finish — ' + tag, async ({ page }) => {
     await bootBoard(page, vp, theme, 'Calls to make');
     const main = page.locator('[data-neu-calls]');
     await expect(main).toBeVisible({ timeout: 15_000 });
     await shot(page, 'calls-' + tag);
-    // C1: ONE row of keys on the whole page, and when there are two plates it is on the left one.
-    await expect(page.locator('.neu-calls-chips')).toHaveCount(1);
-    await expect(page.locator('[data-calls-pane="next"] .neu-calls-chip')).toHaveCount(0);
-    if (await page.locator('[data-neu-calls-pair]').count()) await expect(page.locator('[data-calls-pane="now"] .neu-calls-chips')).toHaveCount(1);
-    // The keys keep their one-line ellipsis (the full question is the card under them); what the ruling removes is the SECOND row. The row is
-    // a strip that may scroll sideways on a phone by design, so the check is that the PAGE never does (noSideways below) and each key is a thumb target.
-    for (const h of await page.locator('.neu-calls-chip').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().height)))) expect(h, 'a call key is a thumb target').toBeGreaterThanOrEqual(44);
+    // C1 (option C, 12/17/2026): there is no row of keys any more: each open call is ONE row in the list under the card, never copied.
+    await expect(page.locator('.neu-calls-chip, .neu-calls-chips')).toHaveCount(0);
+    const ids = await page.locator('.neu-calls-row').evaluateAll((els) => els.map((el) => el.dataset.neuCall));
+    expect(new Set(ids).size, 'each open call is one row').toBe(ids.length);
+    for (const h of await page.locator('.neu-calls-row').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().height)))) expect(h, 'a call row is a thumb target').toBeGreaterThanOrEqual(44);
     // C3: Start to finish, the one NeuStartToFinish well, once, with its count in its title and its rows as doors.
     await expect(page.locator('.partpage [data-vp-path]')).toHaveCount(1);
     await expect(page.locator('.partpage [data-vp-path] .neu-vp-psh')).toHaveText(/^Start to finish · \d+ of \d+ done$/);

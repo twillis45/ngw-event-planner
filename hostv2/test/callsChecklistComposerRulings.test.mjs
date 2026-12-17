@@ -11,15 +11,11 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 // code only: a comment that names a thing is not a place that draws it
 const code = (f) => read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
 
-test('C1: the Calls row of keys is drawn in one place per layout, never on both plates', () => {
+test('C1: Calls draws each call once: the card for the one in front of you, one row for every open call, no key strip (option C, 12/17/2026)', () => {
   const k = code('hostv2/src/NeuCalls.jsx');
-  // one for the single-plate layout, one for the left plate: no third copy
-  expect((k.match(/<Chips\b/g) || []).length, 'Chips is drawn on the single page and on the left plate only').toBe(2);
-  const pair = k.slice(k.indexOf('function CallsPair'), k.indexOf('export default function NeuCalls'));
-  expect((pair.match(/<Chips\b/g) || []).length, 'the pair draws the row once').toBe(1);
-  expect(pair.indexOf('data-calls-pane="now"') < pair.indexOf('<Chips'), 'and it is inside the left plate').toBe(true);
-  expect(pair.indexOf('<Chips') < pair.indexOf('data-calls-pane="next"'), 'before the right plate begins').toBe(true);
-  expect(k, 'the right plate has no keys of its own to pick with').not.toMatch(/setRight/);
+  expect(k, 'the old key strip is gone').not.toMatch(/<Chips\b|neu-calls-chip/);
+  expect((k.match(/<OpenCalls\b/g) || []).length, 'the list is drawn once').toBe(1);
+  expect((k.match(/<CallCard\b/g) || []).length, 'the card is drawn once').toBe(1);
 });
 
 test('C3: Calls shows its Start to finish through the same NeuStartToFinish every section uses', () => {
@@ -29,7 +25,7 @@ test('C3: Calls shows its Start to finish through the same NeuStartToFinish ever
   expect((p.match(/<NeuStartToFinish\b/g) || []).length, 'built once').toBe(1);
   // and drawn by the page's own plates, once: the single page and the right plate, never both at once
   const n = code('hostv2/src/NeuCalls.jsx');
-  expect((n.match(/\n\s*\{finish\}/g) || []).length, 'the single page, the right plate with a next call, the right plate with none').toBe(3);
+  expect((n.match(/\n\s*\{finish\}/g) || []).length, 'under the list of open calls, once').toBe(1);
   // no second component of its own for it
   expect(code('hostv2/src/NeuCalls.jsx')).not.toMatch(/start to finish/i);
   // and the row it duplicated stands down in the depth look: "Comes up closer to the date" is a step of the well

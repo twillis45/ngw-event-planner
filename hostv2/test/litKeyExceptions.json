@@ -22,6 +22,11 @@
    "reason": "A step's row label (the calls still open), not a key. The key for that step is its own act (\"Make the call\")."
   },
   {
+   "file": "hostv2/src/NeuCalls.jsx",
+   "literal": "Open calls",
+   "reason": "The heading over the list of every open call (an h2, not a key); the wording is the owner's option C, 12/17/2026. The lit key is \"Go with our pick\"."
+  },
+  {
    "file": "src/lib/playbooks/index.js",
    "literal": "Open the list",
    "reason": "A buy reminder's cta input. It reaches the hero, where heroWorkKey replaces any container cta with the part's own act (\"Shop the list\"); the guard asserts that sink below."

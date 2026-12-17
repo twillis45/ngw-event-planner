@@ -349,6 +349,8 @@
     "rowList": 54,
     "box": 26,
     "bxMin": 1024,
+    "callRow": 52,
+    "callsSide": 360,
     "ring": 136,
     "ringInset": 8,
     "ringStroke": 10,

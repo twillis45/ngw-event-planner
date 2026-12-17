@@ -31,7 +31,6 @@
 [data-neu] .gk.gk-part[data-pair] .tablet .view{ padding-left:var(--neu-sp-pad); padding-right:var(--neu-sp-pad); }
 [data-neu] .gk.gk-part[data-pair] .tablet.compact .view{ padding-left:var(--neu-sp-pad); padding-right:var(--neu-sp-pad); }
 [data-neu] .gk.gk-part[data-pair] .tablet .view > *{ max-width:none; }
-[data-neu] .gk.gk-part[data-pair] .neu-calls-chips{ margin-inline:calc(var(--neu-sp-gap) * -1); padding-inline:var(--neu-sp-gap); }
 
 /* Checklist, left plate (CK1): the step up next on a raised plate with the one lit key, then the three after it as raised rows */
 [data-neu] .neu-bx-hero{
@@ -56,12 +55,6 @@
 [data-neu][data-neu] .neu-bxp .neu-ck-phase{ min-height:var(--neu-sz-phase); padding:var(--neu-sp-gap); }
 [data-neu] .neu-bxp .neu-ck-steps{ padding:var(--neu-sp-gap); }
 [data-neu][data-neu] .neu-bxp .neu-ck-step{ padding:var(--neu-sp-gap); }
-
-/* Calls: on a plate the row of keys wraps instead of scrolling, so every call is a key you can see and reach (the canvas draws them
-   all in one row); the plate's own gap sets the rhythm, so the old foot line's margin steps aside */
-[data-neu] .neu-bxp .neu-calls-chips{ flex-wrap:wrap; overflow:visible; gap:var(--neu-sp-gapTight); margin:0; padding:0; }
-[data-neu] .gk.gk-part[data-pair] .neu-bxp .neu-calls-chips{ margin:0; padding:0; }
-[data-neu] .neu-bxp .neu-calls-foot{ margin:0; }
 
 /* Guests (canvas GI13 beside GA1): the page keeps its Back link, title and keys above two plates that take the whole frame */
 [data-neu] .gk .tablet .view:has(> .neu-gp) > *{ max-width:none; }
