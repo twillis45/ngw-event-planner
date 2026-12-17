@@ -68,7 +68,7 @@ import { onRail } from './deskArrival.js';
 
 // A trip names these pages by its voiced door (sectionDirectory VOICE), not the party's title.
 const VOICED_PAGE = { food: 'food', venue: 'venue', vendors: 'vendors', space: 'space' };
-export const partTitle = (page, ev) => ((VOICED_PAGE[page] && rowVoice(ev, VOICED_PAGE[page])) || {}).label || PART_TITLE[page];
+export const pageTitle = (page, ev) => ((VOICED_PAGE[page] && rowVoice(ev, VOICED_PAGE[page])) || {}).label || PART_TITLE[page];
 export const PART_TITLE = { food: 'Food, drinks & supplies', venue: 'Venue', money: 'Your money', vendors: VENDORS_TITLE, calls: CALLS_TITLE, checklist: CHECKLIST_TITLE, date: DATE_TITLE, space: SPACE_TITLE, seating: SEATING_TITLE, risks: RISKS_TITLE, meaning: MEANING_TITLE };
 const back = <Glyph name="chevron" back size={20} />;
 const usd = (n) => formatCurrency(Math.round(Number(n) || 0));
@@ -177,8 +177,8 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine: engineIn
       <div className="neu-vp-cols" data-vp="food">
         <div className="neu-vp-col neu-vp-a">
           {wideQ
-            ? <NeuQuestionPlate kicker={partTitle('food', event) + (now ? ' · ' + now.label : '')} q="How is the food happening?" options={qOptions} why={qWhy} fine="You can change this later." keyLabel={questionAction ? questionAction.label : null} onKey={questionAction ? questionAction.go : null} />
-            : <NeuStepCard kicker={partTitle('food', event) + (now ? ' · ' + now.label : '')} title={pathX.action.label} why={why} keyLabel={pathX.action.label} onKey={stepGo} />}
+            ? <NeuQuestionPlate kicker={pageTitle('food', event) + (now ? ' · ' + now.label : '')} q="How is the food happening?" options={qOptions} why={qWhy} fine="You can change this later." keyLabel={questionAction ? questionAction.label : null} onKey={questionAction ? questionAction.go : null} />
+            : <NeuStepCard kicker={pageTitle('food', event) + (now ? ' · ' + now.label : '')} title={pathX.action.label} why={why} keyLabel={pathX.action.label} onKey={stepGo} />}
           {menuCalls ? <NeuMenuCalls event={event} calls={menuCalls} save={save} onOpen={a.choices} /> : null}
           <NeuStartToFinish steps={path.steps} tap={tapMap} heading="Your food, start to finish" />
         </div>
@@ -211,7 +211,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine: engineIn
       path={pathX}
       tap={tapMap}
       go={goX}
-      after={wide ? wideAfter : after} moreTitle={partTitle('food', event)}
+      after={wide ? wideAfter : after} moreTitle={pageTitle('food', event)}
       more={[
         noKitchen ? [] : [
           { key: 'copy', label: 'Copy the shopping list', go: a.copyList },
@@ -280,7 +280,7 @@ function VenuePage({ event, save, engine, a, common, onBack = null, risks = null
       heading="Your venue, start to finish" path={path}
       tap={{ where: a.venue, address: a.venue, space: a.space, booked: vf.isHome ? a.venue : a.vendors }}
       go={{ where: a.venue, address: a.venue, space: a.space, book: a.vendors, kind: () => save({ patch: confirmVenue(event, { kind: 'home' }), msg: 'Confirmed: the party is at a private home.' }), unpark, ...engineGo(engine) }}
-      after={after} moreTitle={partTitle('venue', event)}
+      after={after} moreTitle={pageTitle('venue', event)}
       more={[[
         { key: 'change', label: vf.display ? 'Change the place' : 'Add the place', go: a.venue },
         // a plan for two has no space door (lib/sectionDirectory)
@@ -691,7 +691,7 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
   const nav = (acts, kicker) => (<>
     <div className="navbar"><button className="backbtn" data-part-back onClick={inner ? inner.go : onBack} aria-label={'Back to ' + (inner ? inner.label : backTo)}>{back}{inner ? inner.label : backTo}</button></div>
     {kicker || null}
-    <div className="ltrow"><h1 className="lt">{partTitle(page, event)}</h1>{acts}</div>
+    <div className="ltrow"><h1 className="lt">{pageTitle(page, event)}</h1>{acts}</div>
   </>);
   // From 1440 a one-column page (Food, Venue, Money, and group B's Date & time,
   // Space and Who sits where) shows its path as its own
@@ -727,7 +727,7 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
       onAnimationEnd={risen}
       // Under a card opened over it: there, but out of reach until the card closes.
       data-under={under ? '' : undefined} inert={under ? true : undefined} aria-hidden={under ? 'true' : undefined}
-      role="dialog" aria-modal={beside || under ? 'false' : 'true'} aria-label={partTitle(page, event)} tabIndex={-1} data-neu-ax-focus
+      role="dialog" aria-modal={beside || under ? 'false' : 'true'} aria-label={pageTitle(page, event)} tabIndex={-1} data-neu-ax-focus
       style={beside ? { ...(box || {}), right: 'auto', width: 'var(--parts-list-w)' } : (box || undefined)}>
       {layout === 'phone' ? body : <div className={'tablet compact'} data-layout={layout}>{body}</div>}
     </div>

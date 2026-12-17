@@ -2,6 +2,15 @@
   {
     "date": "2026-12-17",
     "through": "next",
+    "headline": "Search finds what your plan calls things",
+    "bullets": [
+      "Type venue, food or a part\u2019s name, like Where it happens, and Search takes you to it. It used to read only the small notes under each section.",
+      "The name of the place you saved finds the Venue row too, and the row shows it. Guest names are still not searched."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
     "headline": "The reply counts now filter your guest list",
     "bullets": [
       "From 8 names, tap Coming, Maybe, No reply or Can\u2019t to see only those guests. Tap it again, or Show everyone, to see them all.",

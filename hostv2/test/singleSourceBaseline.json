@@ -84,7 +84,7 @@
   "src/lib/sendGate.js": 1
  },
  "labelMapsInHostv2": {
-  "hostv2/src/HostShellV2.jsx": 5,
+  "hostv2/src/HostShellV2.jsx": 4,
   "hostv2/src/InviteDesignSheet.jsx": 1,
   "hostv2/src/LodgingCockpit.jsx": 1,
   "hostv2/src/PartsKitV2.jsx": 1,

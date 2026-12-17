@@ -1,26 +1,3 @@
-// ─── ENGINE KEYS ARE NOT HOST COPY ──────────────────────────────────────────
-// `areaLabel` lived inside one render block, and the plan-parts list 300 lines
-// below it printed `{c.id}` raw — so a host read "location  handled" and
-// "headcount  handled" on the surface that is meant to be their plan in their
-// own words. The map was right there and out of scope, which is the whole
-// reason the raw id survived.
-//
-// NOT `cueLabel`, which the audit proposed. Checked against all twelve ids
-// phaseProgress can emit: nine carry an IMPERATIVE in their handled state
-// ("Add the location" -> "Add the location — handled"), and `vendors`,
-// `budget` and `moment` carry NULL, which renders a blank row. The proposed
-// remedy was wrong for twelve of twelve.
-//
-// Unknown ids fall back to a capitalized form rather than to nothing: a
-// thirteenth area added tomorrow reads as "Lodging", not as an empty cell.
-const AREA_LABELS = {
-  datetime: 'Date & time', date: 'Date', location: 'Where it happens',
-  venueaddress: 'Venue address', headcount: 'Guests', food: 'Food',
-  dietary: 'Dietary', diet: 'Dietary', rain: 'Rain plan', crabs: 'Crab order',
-  vendors: 'Vendors', shopping: 'Shopping', lodging: 'Where everyone stays',
-  payments: 'Payments', thankyous: 'Thank-yous', rentals: 'Rentals',
-  budget: 'Budget', moment: 'The moment',
-};
 // THE FOUR PLACES (?shell=new, owner 11/29/2026): id, label, line glyph.
 const SHELL_TABS = [
   ['next', 'Next step', <><circle cx="12" cy="12" r="8.5" /><path d="M10.5 8.5 14 12l-3.5 3.5" /></>],
@@ -33,13 +10,6 @@ const SHELL_TABS = [
 // place the pane shows, from here. It read the question's part ("Vendors") over
 // "Pay your caterer." on 12/4 because the detail bar had its own reader.
 const paneTitle = (view) => (SHELL_TABS.find(([id]) => id === view) || [null, ''])[1];
-const voiceLabel = (ev, k, d) => ((rowVoice(ev, k) || {}).label) || d;
-// A plan for two stays "where you are staying", never "everyone" (owner 12/10; rule r39). Pass the event.
-const STAY_HERE = (ev) => (ev && isPairEvent(ev) ? 'Where you are staying' : 'Where everyone stays');
-// A trip names its plan parts by their door's voiced name (sectionDirectory VOICE): one table, not a second list of labels.
-const TRIP_AREA_DOOR = { location: 'venue', headcount: 'guests', vendors: 'vendors', food: 'food' };
-const areaLabelFor = (id, ev) => (id === 'lodging' && ev && isPairEvent(ev) ? STAY_HERE(ev) : (tripKind(ev) && voiceLabel(ev, TRIP_AREA_DOOR[id], null)) || AREA_LABELS[id])
-  || (id ? String(id).charAt(0).toUpperCase() + String(id).slice(1) : 'Area');
 
 // Host Shell V2 — WIRED PROTOTYPE (separate app, real engines).
 // UI is the expressive-editorial concept; every number and card below comes from
@@ -511,6 +481,8 @@ import { changedFields } from '@app/lib/formPatch';
 // layout is the stylesheet's job, and one attribute lets it do that job.
 import { useBreakpoint, useWideScreen, usePortrait } from '@app/lib/viewport';
 import { sectionGroups, nextOpenSection, ASK_LABEL, lodgingLabelFor, LODGING_LABEL, vendorsLabelFor, rowVoice } from '@app/lib/sectionDirectory';
+import { partTitle, voiceLabel, STAY_HERE } from './partTitle.js';
+import { searchPlaces } from './searchIndex.js';
 import { sectionIcon } from './sectionIcons';
 import { hostPacingLines } from '@app/lib/hostPacing';
 import { Glyph } from './glyphs';
@@ -4706,7 +4678,7 @@ export default function HostShellV2() {
                12/1/2026, bug 5): at 390 nothing else opened the editor. The
                same handler and name as the wide header's "Date & time" chip. */
             <button type="button" className="tt-when-door" data-tt-when-door onClick={() => openPart(dateDoor)}
-              aria-label={areaLabelFor(dateDoor.id, event) + (dateDoor.handled ? ' — handled' : ' — still open') + '. Open it.'}>
+              aria-label={partTitle(event, dateDoor.id) + (dateDoor.handled ? ' — handled' : ' — still open') + '. Open it.'}>
               <span className="tt-when-text">{when}{when && urgency.length ? ' · ' : ''}<span data-tt-urgency>{urgency.join(' · ')}</span></span>
             </button>
           ) : (
@@ -6280,7 +6252,7 @@ export default function HostShellV2() {
   // When the dated work is due now, the phrase NAMES the open steps ("Shopping
   // and Budget need you"), never "dated work needs you now", which named none
   // (owner, 12/4/2026; UX_06). The plan parts are the one progress reader's.
-  const openStepsPhrase = openStepsNeedYou(planParts ? planParts.parts.filter((x) => !x.handled).map((x) => areaLabelFor(x.id, event)) : []);
+  const openStepsPhrase = openStepsNeedYou(planParts ? planParts.parts.filter((x) => !x.handled).map((x) => partTitle(event, x.id)) : []);
   const horizonIsSteps = !!(planHorizonShort && planHorizon.days <= 0 && openStepsPhrase);
   const horizonPhrase = planHorizonShort ? (planHorizon.days <= 0 ? openStepsPhrase : `next dated work: ${planHorizonShort}`) : null;
   const ledgerExpiryShort = ledgerExpiry ? (() => {
@@ -6925,7 +6897,7 @@ export default function HostShellV2() {
       {rib.parts.map((p) => (
         <li key={p.id} className={p.handled ? 'is-done' : p.now ? 'is-now' : 'is-open'} data-reason-part={p.id} data-state={p.handled ? 'done' : 'open'}>
           {p.handled ? <Glyph name="tick" size={12} className="rk-ck" /> : <i aria-hidden="true" />}
-          <span className="rk-nm">{areaLabelFor(p.id, event)}</span>
+          <span className="rk-nm">{partTitle(event, p.id)}</span>
           {!p.handled && p.why ? <span className="rk-why" data-part-why>{p.why}</span> : null}
         </li>
       ))}
@@ -7679,7 +7651,7 @@ export default function HostShellV2() {
   const SECTION_OF_PAGE = Object.fromEntries(Object.entries(SECTION_PAGE).map(([k, p]) => [p, k]));
   // Your plan's rows, in the order it draws them, with the status it shows.
   const planRowsInOrder = () => [
-    ...shellLooseParts().map((p) => ({ k: 'part:' + p.id, status: shellLooseState(p), label: areaLabelFor(p.id, event), part: p })),
+    ...shellLooseParts().map((p) => ({ k: 'part:' + p.id, status: shellLooseState(p), label: partTitle(event, p.id), part: p })),
     ...sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() }).flatMap((g) => g.rows)
       .filter((r) => r.k !== 'pass').map((r) => ({ k: r.k, status: shellRowState(r.k), label: r.label })),
   ];
@@ -13878,7 +13850,7 @@ export default function HostShellV2() {
             // ONE LIST (src/planDoors.js): in the depth look the tiles are the Your plan page's own list, every group, same order, same keys; More opens
             // the page's More. Anywhere else the rail keeps its groups as they were.
             const railTiles = neuMode && shellOn && !!shellRibbon && !dayHero && !isPast;
-            const tileGroups = railTiles ? planDoorGroups({ groups: shellDoors(), loose: shellLooseParts(), labelOf: (id) => areaLabelFor(id, event), keyLabelOf: (id) => areaLabelFor(id) }) : [];
+            const tileGroups = railTiles ? planDoorGroups({ groups: shellDoors(), loose: shellLooseParts(), labelOf: (id) => partTitle(event, id), keyLabelOf: (id) => partTitle(event, id) }) : [];
             const railNextK = railTiles ? heroTileK(tileGroups.flatMap((g) => g.doors.map((d) => d.k))) : null;
             const railRow = (r, key) => {
                 // The spread is one door whichever tab it opened on.
@@ -13911,10 +13883,10 @@ export default function HostShellV2() {
             };
             const railPart = (p, key) => (
               <button key={'part-' + p.id} type="button" className="srail-row" data-yp-part={p.id} data-shell-row
-                aria-labelledby={'side-l-part-' + p.id + (shellLooseState(p) ? ' side-comma side-st-part-' + p.id : '')} title={areaLabelFor(p.id, event)} onClick={() => { setShellMenu(false); openPart(p); }}>
+                aria-labelledby={'side-l-part-' + p.id + (shellLooseState(p) ? ' side-comma side-st-part-' + p.id : '')} title={partTitle(event, p.id)} onClick={() => { setShellMenu(false); openPart(p); }}>
                 {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
-                <span className="srail-l" id={'side-l-part-' + p.id}>{areaLabelFor(p.id, event)}</span>
-                {neuMode && <span className="neu-yp-key" aria-hidden="true">{key || keyWord(areaLabelFor(p.id))}</span>}
+                <span className="srail-l" id={'side-l-part-' + p.id}>{partTitle(event, p.id)}</span>
+                {neuMode && <span className="neu-yp-key" aria-hidden="true">{key || keyWord(partTitle(event, p.id))}</span>}
                 {PLAN_NEXT_MARK && railNextK === 'part:' + p.id && <span className="yp-nx" data-yp-nx>Next</span>}
                 {shellStateTag(shellLooseState(p), 'side-st-part-' + p.id)}
               </button>
@@ -14431,7 +14403,7 @@ export default function HostShellV2() {
                 // The upright iPad shows the lit section's plate under the keys but keeps ONE tap to open any section (a thumb, not a pointer): only the sidebar layouts select first.
                 const deskSel = desk && !ipadP;
                 const deskKeys = neuMode ? [
-                  ...loose.map((p) => ({ k: 'part:' + p.id, label: areaLabelFor(p.id, event), sub: '', state: shellLooseState(p), page: p.id === 'datetime' || p.id === 'date' ? 'date' : null, open: () => openPart(p) })),
+                  ...loose.map((p) => ({ k: 'part:' + p.id, label: partTitle(event, p.id), sub: '', state: shellLooseState(p), page: p.id === 'datetime' || p.id === 'date' ? 'date' : null, open: () => openPart(p) })),
                   ...groups.flatMap((g) => g.rows).flatMap((r) => (r.k === 'ask' ? [r, { k: 'help', label: 'Feeling stuck?', sub: 'Where you stand, and the next move' }] : [r]))
                     .map((r) => ({ k: r.k, label: r.label, sub: r.k === 'pass' ? passNote() : r.sub, state: r.k === 'pass' ? null : shellRowState(r.k), page: SECTION_PAGE[r.k] || null, open: () => goToSection(r.k) })),
                 ] : [];
@@ -14502,7 +14474,7 @@ export default function HostShellV2() {
                     {neuMode && roundTwoNoteOpen(event) && (
                       <NeuRoundTwoNote lesson={roundTwoOf(event).lesson} onPutAway={() => patchEvent({ roundTwo: { ...roundTwoOf(event), lessonSeen: true } })} />
                     )}
-                    {planDoorGroups({ groups, loose, labelOf: (id) => areaLabelFor(id, event), keyLabelOf: (id) => areaLabelFor(id), collapseExtras: !deskSel, extrasOpen: deskMore }).map((dg) => {
+                    {planDoorGroups({ groups, loose, labelOf: (id) => partTitle(event, id), keyLabelOf: (id) => partTitle(event, id), collapseExtras: !deskSel, extrasOpen: deskMore }).map((dg) => {
                       const moreOpen = deskMore;
                       // THE ONE LIST (src/planDoors.js): the order, the headings and the one-word keys are decided there, and the rail's tiles read the same list.
                       // FEELING STUCK? rides right after Ask (12/1/2026): the phone's four tabs had no other way in.
@@ -14520,7 +14492,7 @@ export default function HostShellV2() {
                               if (d.kind === 'part') { const p = d.part; return (
                                 <button key={'part-' + p.id} type="button" className="yp-row" data-yp-part={p.id} data-yp-next={heroK === 'part:' + p.id ? '' : undefined} data-yp-open={deskSel && deskK === 'part:' + p.id ? '' : undefined} data-yp-sel={selK === 'part:' + p.id ? '' : undefined} aria-current={selK === 'part:' + p.id ? 'true' : undefined} aria-pressed={deskSel ? deskK === 'part:' + p.id : undefined} onClick={deskTap('part:' + p.id, () => openPart(p))}>
                                   {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
-                                  <span className="yp-name">{areaLabelFor(p.id)}</span><span className="neu-yp-key" aria-hidden="true">{d.key}</span>
+                                  <span className="yp-name">{partTitle(event, p.id)}</span><span className="neu-yp-key" aria-hidden="true">{d.key}</span>
                                   {PLAN_NEXT_MARK && heroK === 'part:' + p.id && <span className="yp-nx" data-yp-nx>Next</span>}
                                   <span className="yp-name">{d.label}</span>
                                   {st(shellLooseState(p))}
@@ -14595,12 +14567,12 @@ export default function HostShellV2() {
                         return (
                           <button key={p.id} type="button" className={'tt-part is-' + st} data-part={p.id} data-state={st}
                             data-reason-part={p.id}
-                            aria-label={areaLabelFor(p.id, event) + (p.handled ? ' — handled' : p.now ? ' — still open, and the question above is about it' : ' — still open') + '. Open it.'}
+                            aria-label={partTitle(event, p.id) + (p.handled ? ' — handled' : p.now ? ' — still open, and the question above is about it' : ' — still open') + '. Open it.'}
                             onClick={() => openPart(p)}>
                             <i aria-hidden="true" />
                             {/* No NOW tag on any tall iPad (owner ruling 10, 11/23/2026,
                                 every surface): the current part's name is bold instead. */}
-                            <span className="tt-pl">{p.handled ? <span className="rk-ck">✓ </span> : ''}{areaLabelFor(p.id, event)}</span>
+                            <span className="tt-pl">{p.handled ? <span className="rk-ck">✓ </span> : ''}{partTitle(event, p.id)}</span>
                             {!p.handled && p.why ? <span className="rk-why" data-part-why>{p.why}</span> : null}
                           </button>
                         );
@@ -14621,7 +14593,7 @@ export default function HostShellV2() {
                           shopping joining the plan) is named here, so "4 of 7"
                           never silently becomes "4 of 8". */}
                       {ledgerExpiry && ledgerExpiryShort && (
-                        <span data-tt-ledger-change>{` · ${areaLabelFor(ledgerExpiry.id, event).toLowerCase()} starts ${ledgerExpiryShort}`}</span>
+                        <span data-tt-ledger-change>{` · ${partTitle(event, ledgerExpiry.id).toLowerCase()} starts ${ledgerExpiryShort}`}</span>
                       )}
                       </span>
                       {/* One date once: when the next dated work IS the day the
@@ -14719,7 +14691,7 @@ export default function HostShellV2() {
               <div className="ecenter">
               {neuMode && (shellSide || ipadP) && planView === 'next' && !dayHero && !isPast && askMode && (() => {
                 const now = shellRibbon && (shellRibbon.parts || []).find((p) => p.now);
-                return now ? <NeuDnKicker label={areaLabelFor(now.id, event)} why={now.why} /> : null;
+                return now ? <NeuDnKicker label={partTitle(event, now.id)} why={now.why} /> : null;
               })()}
               {/* THE PASS IN THE FIRST SCREEN (owner decisions, 11/9/2026). Placed
                   first above Where you stand, it sat below the whole to-do list on
@@ -16929,7 +16901,7 @@ export default function HostShellV2() {
                                   return (
                                     <button key={c.id || ix} type="button" className="chip"
                                       onClick={e => { e.stopPropagation(); openPart(c); }}
-                                      aria-label={areaLabelFor(c.id, event) + (c.handled ? ' — handled' : ' — still open') + '. Open it.'}
+                                      aria-label={partTitle(event, c.id) + (c.handled ? ' — handled' : ' — still open') + '. Open it.'}
                                       data-chip-state={c.handled ? 'done' : 'open'}
                                       /* DONE AND OPEN READ APART (owner-approved renders, 12/4/2026):
                                          a done step is a green ✓ in muted text; an open step is
@@ -16938,7 +16910,7 @@ export default function HostShellV2() {
                                          name; its aria-label says handled or still open. */
                                       style={{ padding: '5px 11px', fontSize: 'var(--t-pill)', fontWeight: c.handled ? 550 : 700, letterSpacing: '.02em', display: 'inline-flex', alignItems: 'center', gap: 5, color: c.handled ? 'var(--muted)' : isNext ? 'var(--steel-soft)' : 'var(--ink-soft)' }}>
                                       <span className="chip-mark" aria-hidden="true" />
-                                      {areaLabelFor(c.id, event)}
+                                      {partTitle(event, c.id)}
                                     </button>
                                   );
                                 })}
@@ -17336,7 +17308,7 @@ export default function HostShellV2() {
                     const wcLate = !!wcHero && (wcHero.level === 'critical' || wcHero.status === 'overdue');
                     const wcRibbon = planRibbon(phaseCues, wcHero);
                     const wcLights = wcRibbon ? planLights(wcRibbon, { late: wcLate }).lights : [];
-                    return <WhatsCountedParts progress={planParts} lights={wcLights} nameOf={(id) => areaLabelFor(id, event)} canOpen={partCanOpen} onOpen={openPart} />;
+                    return <WhatsCountedParts progress={planParts} lights={wcLights} nameOf={(id) => partTitle(event, id)} canOpen={partCanOpen} onOpen={openPart} />;
                   })()}
                   {(wins.items || []).length > 0 && (
                     <div className="pills" style={{ marginBottom: 'var(--sp-2)' }}>
@@ -18026,7 +17998,7 @@ export default function HostShellV2() {
           // Where the plan stands (canvas QE boards): a bead per plan part and the count in words, from the ribbon's own reader.
           parts={shellRibbon && shellRibbon.parts && shellRibbon.parts.length ? shellRibbon.parts.map((p) => (p.handled ? 'done' : p.now ? 'now' : 'open')) : null}
           partsLine={(() => { try { if (!shellRibbon || !shellRibbon.total) return null; const nx = (shellRibbon.parts || []).find((p) => p.now) || (shellRibbon.parts || []).find((p) => !p.handled);
-            return [planPartsCount(shellRibbon), nx ? areaLabelFor(nx.id, event) + ' is next' : ''].filter(Boolean).join(' · '); } catch { return null; } })()}
+            return [planPartsCount(shellRibbon), nx ? partTitle(event, nx.id) + ' is next' : ''].filter(Boolean).join(' · '); } catch { return null; } })()}
           // Big screens (QE-IL): the engine's lead and the next three, the plan's own order and words.
           lead={queue[0] ? { title: String(queue[0].title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, ''), sub: (() => { try { const r = getActionReason(queue[0], { event }); return r && r.text ? r.text : ''; } catch { return ''; } })(), late: Number(queue[0].dueInDays) < 0 } : null}
           then={queue.slice(1, 4).map((a) => ({ title: String(a.title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, ''),
@@ -22721,7 +22693,7 @@ export default function HostShellV2() {
                 const go = (route) => () => { if (!routeSheet(route)) { setStage('plan'); setSheet(null); } };
                 return (
                   <NeuStuck lead="Take a breath — you don’t have to figure this out alone. Here’s exactly where you stand and the next move."
-                    move={nc ? { kicker: STUCK_LABEL.move + (part && areaLabelFor(part.id, event) ? ' · ' + areaLabelFor(part.id, event) : ''), title: moveTitle, key: nc.actionLabel || ctaLabelFor(null, nc.route, event), onGo: go(nc.route) } : null}
+                    move={nc ? { kicker: STUCK_LABEL.move + (part && partTitle(event, part.id) ? ' · ' + partTitle(event, part.id) : ''), title: moveTitle, key: nc.actionLabel || ctaLabelFor(null, nc.route, event), onGo: go(nc.route) } : null}
                     standing={ready ? ready.replace(/^./, (c) => c.toUpperCase()) + '.' : null}
                     howSub="Plan works backward from your date — one thing at a time"
                     how={['Plan works backward from your date — it only ever asks for the next thing that matters, never the whole mountain at once.',
@@ -32143,33 +32115,20 @@ export default function HostShellV2() {
           sub: [eventTypeLabel(e), venueFor(e).name].filter(Boolean).join(' · '),
           run: () => { switchEvent(e.id); setPaletteOpen(false); },
         }));
-        const dRaw = [
-          { label: ASK_LABEL, sub: 'a question, answered from your plan', go: () => { setAskQ(''); setAskResult(null); setAskLLM(null); setAskThread([]); setAskReply(''); setSheet({ kind: 'ask' }); } },
+        // THE PLACES READ THE TILES (owner 12/17/2026, P4-2): the door rows and the plan's parts, by the names the plan shows (searchIndex.js).
+        // Ask comes first (Enter on an empty field opens it), then the four tabs and a new plan, then every door the plan has.
+        const goFrom = (fn) => () => { fn(); setPaletteOpen(false); };
+        const indexed = searchPlaces({ event, rows: shellDoors().flatMap((g) => g.rows), partIds: ((shellRibbon && shellRibbon.parts) || []).map((p) => p.id), venue: venueFor(event) })
+          .map((it) => ({ kind: 'go', label: it.label, sub: it.sub, words: it.words, k: it.k,
+            run: goFrom(it.partId ? () => openPart(((shellRibbon && shellRibbon.parts) || []).find((p) => p.id === it.partId))
+              : it.k === 'messages' ? () => setSheet({ kind: 'messages', entry: 'jump' }) : () => goToSection(it.k)) }));
+        const tabs = [
           { label: 'Plan', sub: 'the command board', go: () => setStage('plan') },
           { label: 'The Day', sub: THE_SCHEDULE, go: () => setStage('day') },
           { label: 'After', sub: 'wrap-up & thank-yous', go: () => setStage('after') },
           { label: 'New event', sub: 'start another', go: startNewEvent },
-          { label: 'Your money', sub: 'budget', go: () => setSheet({ kind: 'budget' }) },
-          { label: 'Split the costs', sub: 'who paid, who owes whom', go: () => setSheet({ kind: 'split' }) },
-          { label: 'Share with family', sub: 'a view-only link to the plan', go: () => setSheet({ kind: 'family' }) },
-          { label: 'Co-hosts', sub: 'plan this event with someone', go: () => setSheet({ kind: 'cohosts' }) },
-          { label: 'Food, drinks & supplies', sub: 'menu, shopping, supplies, rentals, the spread', go: openSpread },
-          { label: 'People you’re hiring', sub: 'vendors', go: () => setSheet({ kind: 'vendors' }) },
-          { label: 'Who sits where', sub: 'seating', go: () => setSheet({ kind: 'seating' }) },
-          // The menu's own words for this door (sectionDirectory, owner 11/24/2026), so "invite" finds it.
-          { label: 'Guests & invite', sub: 'guests & replies', go: () => setSheet({ kind: 'guests' }) },
-          { label: 'Your checklist', sub: 'tasks', go: () => setSheet({ kind: 'tasks' }) },
-          { label: 'Calendar', sub: 'the plan by week or month', go: () => setSheet({ kind: 'calendar' }) },
-          { label: 'Messages', sub: 'what you’ve sent, and what came of it', go: () => setSheet({ kind: 'messages', entry: 'jump' }) },
-          { label: 'Calls to make', sub: 'decisions', go: () => setSheet({ kind: 'decisions' }) },
-          { label: 'What could go wrong', sub: 'risks', go: () => setSheet({ kind: 'risks' }) },
-          { label: 'Make it yours', sub: 'the meaning', go: () => setSheet({ kind: 'meaning' }) },
-          // One name everywhere — see sectionDirectory.js. `sub` carried
-          // "settings" only to disambiguate the old label; it would now just
-          // repeat it, so it says what is actually inside.
-          { label: 'You & settings', sub: 'your name, your area', go: () => setSheet({ kind: 'settings' }) },
-        ];
-        const dests = dRaw.map(d => ({ kind: 'go', label: d.label, sub: d.sub, run: () => { d.go(); setPaletteOpen(false); } }));
+        ].map((d) => ({ kind: 'go', label: d.label, sub: d.sub, run: goFrom(d.go) }));
+        const dests = [...indexed.filter((it) => it.k === 'ask'), ...tabs, ...indexed.filter((it) => it.k !== 'ask')];
         return <SearchPalette plans={events} places={dests} q={paletteQ} setQ={setPaletteQ} inputRef={paletteInputRef} onClose={() => setPaletteOpen(false)} />;
       })()}
       {/* Demo tools — QA/demo chrome, never product UI. Renders only when the
