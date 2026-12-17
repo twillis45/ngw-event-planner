@@ -1,0 +1,15 @@
+/* A LONG PICK-SEVERAL LIST AS ONE ROW (owner 12/16/2026): "Allergies: None" and one key. The row is as tall as the key (the 44px
+   tap token); the list opens under it and draws every option once. The chip is the page's own chip (pt-chip's recipe); selected is the one recipe
+   (neu-selected.css: --neu-sel, pressed in with the blue bar), by state, so this file draws no selected rule of its own. Tokens only; no new hex. */
+[data-neu] .co{ display:flex; flex-direction:column; gap:10px; }
+[data-neu] .co-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:var(--neu-sz-tap, 46px); }
+[data-neu] .co-sum{ min-width:0; font-size:var(--t-chip); color:var(--neu-c-ink); overflow-wrap:anywhere; }
+[data-neu] .co-l{ font-weight:600; color:var(--neu-c-ink2); }
+[data-neu] .co-l[data-warn]{ color:var(--neu-c-warn); }
+[data-neu] .co-v[data-none]{ color:var(--neu-c-muted); }
+[data-neu] .co-key{ flex:none; min-width:var(--neu-sz-tap, 46px); min-height:var(--neu-sz-tap, 46px); padding:0 16px; }
+[data-neu] .co-note{ margin:0 0 8px; font-size:var(--t-note); color:var(--neu-c-ink); }
+[data-neu] .co-chips{ display:flex; flex-wrap:wrap; gap:8px; }
+[data-neu] .co-chip{ min-height:var(--neu-sz-tap, 46px); padding:0 14px; border:0; border-radius:var(--neu-r-keypad); background:var(--neu-c-page); color:var(--neu-c-ink2); font:inherit; font-size:var(--t-chip); box-shadow:var(--neu-raise-sm); cursor:pointer; }
+[data-neu] .co-chip:active{ box-shadow:var(--neu-press); }
+[data-neu] .co-chip:focus-visible, [data-neu] .co-key:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:3px; }
