@@ -21,6 +21,7 @@ import { guestCountFor } from '@app/lib/guestCountFor';
 import { confirmedRsvpCovers } from '@app/lib/confirmedCovers';
 import { rsvpState } from '@app/lib/rsvp';
 import { guestTally } from '@app/lib/guestTally';
+import { activeReplyKey, shownGuests } from '@app/lib/guestReplyFilter';
 import { lateInvite, guestRowTags, guestReachTag, findGuests, households, partyTotals, FIND_FROM, turnoutLine, notToldYet, couplesHint } from '@app/lib/guestRows';
 import { proposeReplyBy } from '@app/lib/replyBy';
 import { ALLERGENS, DIET_RULES } from '@app/lib/dietOptions';
@@ -575,6 +576,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const [contactLeft, setContactLeft] = useState(false);
   const [couple, setCouple] = useState(null); // { lines, guests } after a couple was split
   const [find, setFind] = useState('');
+  const [replyKey, setReplyKey] = useState(null); // the reply tile in force ('yes' | 'maybe' | 'pending' | 'no'); lib/guestReplyFilter
   const [open, setOpen] = useState(null);
   const [answers, setAnswers] = useState(false);
   // openSheet 'nudge': hostv2's nudge door under ?parts=new (one invite path, 12/2/2026).
@@ -663,8 +665,19 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const seatingRow = !!(host && host.seating) && named >= FIND_FROM;
   const photosRow = !!(host && host.photos) && (() => { const d = String(ev.date || '').slice(0, 10); if (!d) return false; const n = new Date(); const t = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); return d <= t; })();
   // A remembered group with no one left in it falls back to the default.
+  // A HEADCOUNT HOST ISN'T CHASED FOR REPLIES (owner, 11/29/2026, "All
+  // recommendations"): she chose a headcount, so names she lists are just names
+  // until replies are something real: an invite went out, or someone answered.
+  // (Read here, above `shown`, 12/17/2026: the pair look below decides what the plate shows from it.)
+  const trackReplies = ev.guestMode !== 'count' || !!ev.invitesSentAt || guests.some((g) => rsvpState(g) !== 'pending');
+  // THE REPLY FILTER AND WHAT THE PLATE SHOWS (owner, 12/17/2026): on the depth look's lists (the phone, and the wide pair's left plate)
+  // the four reply tiles filter the list, from 8 names. There `shown` is the filter and Find together, because that is what the plate draws;
+  // the sibling walk ("1 of 9", Next, Previous) and the arrow keys read it. They used to read the opened guest's reply group, a fold
+  // those lists do not have, so the walk visited people the plate was not showing. The 820 classic list keeps its group fold.
+  const neuPlate = !!(host && host.neuGuests) && (layout === 'phone' || (!!host.neuGuestsPair && layout === 'split' && !qs.length && byName && named > 0 && trackReplies));
+  const replyOn = neuPlate ? activeReplyKey(replyKey, named) : null;
   const openGroup = group === null || (group && guests.some((g) => rsvpState(g) === group)) ? group : (layout === 'split' && guests.length ? rsvpState((open != null && guests.find((g) => g.id === open)) || guests[0]) : null);
-  const shown = finding ? findGuests(guests, find) : openGroup ? guests.filter((g) => rsvpState(g) === openGroup) : guests;
+  const shown = neuPlate ? shownGuests(guests, replyOn, finding ? find : '') : finding ? findGuests(guests, find) : openGroup ? guests.filter((g) => rsvpState(g) === openGroup) : guests;
   const opened = open != null ? guests.find((g) => g.id === open) : null;
   const tablet = layout !== 'phone';
   // THE DEPTH LOOK'S BODY (hostv2 ?neu=1, phone; canvas GI/GA): the shell hands it in through the kit host, so off the flag this is null and nothing below changes.
@@ -755,10 +768,6 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
     : action && <div className="action">{action.href
       ? <a className="primary" href={action.href}>{action.label}</a>
       : <button className="primary" onClick={action.go}>{action.label}</button>}</div>;
-  // A HEADCOUNT HOST ISN'T CHASED FOR REPLIES (owner, 11/29/2026, "All
-  // recommendations"): she chose a headcount, so names she lists are just names
-  // until replies are something real: an invite went out, or someone answered.
-  const trackReplies = ev.guestMode !== 'count' || !!ev.invitesSentAt || guests.some((g) => rsvpState(g) !== 'pending');
   // A row that says "Add email or phone" opens its guest with the cursor in Phone.
   const openGuest = (g) => {
     setOpen(g.id);
@@ -811,7 +820,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const pairShows = !!(host && host.neuGuestsPair) && layout === 'split' && !qs.length && byName && named > 0 && trackReplies;
   const navInList = pairShows ? null : nav;
   if (pairShows) NeuBody = host.neuGuests;   // the room in the left plate is the depth look's own (tokens, households), as on a phone
-  const neuBundle = NeuBody ? { find, setFind,
+  const neuBundle = NeuBody ? { find, setFind, replyKey: replyOn, setReplyKey,
     inPair: pairShows, ev, save, ps, steps: path.steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest,
     text, setText, add: () => { const ed = addNamesEdit(ev, addLines, { splitCouples: true }); if (!ed) return; const split = addLines.some((l) => detectCoupleNames(guestLine(l).name)); if (save(ed)) { setText(''); setContact(''); setCouple(split ? { lines: addLines, before: guests } : null); } },
     couple, coupleName: couple ? ((couple.lines || []).map((l) => guestLine(l).name).find((n) => detectCoupleNames(n)) || '') : '', preview: addPreviewNow, keepAsWritten, hint: couplesHint(ev), answersLine: answersLine(ev), openAnswers: () => setAnswers(true), onUpdates, waiting, onInvite, late: ev.invitesSentAt ? lateInvite(ev) : null, onInviteLate, openLock: () => setSheet('lock'), inviteVal: ((path.steps.find((x) => x.k === 'invite') || {}).val) || '',
@@ -971,7 +980,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
     const sat = guests.filter((g) => rsvpState(g) === 'pending').map((g) => String(g.name || '').trim().split(/\s+/)[0]).filter(Boolean);
     return (
       <Pair p={{
-        ev, save, counts, of: locked || planned, named, toNudge, noReach, sample, status,
+        ev, save, counts, of: locked || planned, named, replyKey: replyOn, setReplyKey, toNudge, noReach, sample, status,
         chrome: typeof nav === 'function' ? nav(acts) : <>{nav}{acts}</>,
         listEl: listPane, onNudge: () => setSheet('nudge'), nudgeLabel: path.action && path.action.kind === 'nudge' ? path.action.label : null,
         // The step the list is on, when it is one a key can do from here (send the invite, lock the count, add how to reach them): the one lit key before there is anyone to nudge.
