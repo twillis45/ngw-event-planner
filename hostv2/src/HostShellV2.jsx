@@ -335,6 +335,7 @@ import { makeRecord, appendDecision, latestRationaleForSubject } from '@app/lib/
 import { computeDayAlerts, parseMin } from '@app/lib/dayAlerts';
 import { raiseCounts } from '@app/lib/surfaceRegistry';
 import { riskSeverityLabel, riskSeverityTone, normalizeRiskSeverity } from '@app/lib/riskSeverity';
+import { coverRiskPatch } from '@app/lib/riskCover'; // "I’ve covered this": the value and its host_claim basis, one patch — see src/lib/riskCover.js
 // Vendor cockpit port, slice 1 (owner rulings 2026-09-23: the frozen shell is
 // NOT deleted post-Sprint-2, and only the host-important pieces come over).
 // getHostVendorChallenges / getHostVendorReadiness are the SIX-axis pair — the
@@ -18506,7 +18507,7 @@ export default function HostShellV2() {
               protocol: (() => { try { const m = militaryRetirementContext(event); return m && m.authored ? m.label + ' retirement protocol' : null; } catch { return null; } })(),
               toastReady: (() => { try { return hasToastMaterial(event); } catch { return false; } })(),
               draftToast: () => { try { openDraft('Your toast', draftToast(event, profile)); keepHere(); } catch { toast('Couldn’t draft it.'); } },
-              coverRisk: (id) => patchEvent({ riskStatus: { ...(event.riskStatus || {}), [id]: 'dismissed' } }, 'Covered — that one stops surfacing.'),
+              coverRisk: (id) => patchEvent(coverRiskPatch(event, id), 'Covered — that one stops surfacing.'),
             }}
             save={(ed) => {
               if (!ed) return false;
@@ -22340,7 +22341,7 @@ export default function HostShellV2() {
                           {route
                             ? <button className="mini" onClick={() => { if (!routeSheet(route)) setSheet({ kind: 'risks' }); }}>Plan for this ›</button>
                             : <button className="mini" onClick={() => addRiskRow(x)}>Add it to my checklist</button>}
-                          {x.id && <button className="mini" onClick={() => patchEvent({ riskStatus: { ...(event.riskStatus || {}), [x.id]: 'dismissed' } }, 'Covered — that one stops surfacing.')}>I’ve covered this</button>}
+                          {x.id && <button className="mini" onClick={() => patchEvent(coverRiskPatch(event, x.id), 'Covered — that one stops surfacing.')}>I’ve covered this</button>}
                         </div>
                       </div>
                     );
