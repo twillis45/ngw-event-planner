@@ -41,6 +41,12 @@ const CONTAINER_LABEL = /^(?:open|continue|next|go(?!\s+with\b)|view|start)(?=\s
 export const isContainerLabel = (label) => CONTAINER_LABEL.test(String(label || '').trim());
 
 /**
+ * "Answer the 3 guest questions": the one writer of this sentence (audit 12/17/2026).
+ * `one` is the singular's own words when they are not "<noun> question" (the stay's "stay’s one question").
+ */
+export const answerLabel = (n, noun, one) => (n === 1 ? 'Answer the ' + (one || noun + ' question') : 'Answer the ' + n + ' ' + noun + ' questions');
+
+/**
  * THE WORDS OF THE WORK, from a step's or cue's own sentence ("Add the location.", "Send the invite — then pick a card"): the first clause,
  * no closing period. One reader for every key that has no part act to borrow (a cue, an urgent step), so no screen hand-writes a label.
  * Null for an empty sentence or one that only names a place (then the caller keeps the part's own act).
