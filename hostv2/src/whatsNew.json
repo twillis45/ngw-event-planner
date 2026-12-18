@@ -12,6 +12,16 @@
   {
     "date": "2026-12-18",
     "through": "next",
+    "headline": "On a big screen every panel starts level with the sidebar",
+    "bullets": [
+      "Seats, Space, Venue, Your checklist, Your money and Food now start on the same line as the sidebar. Before, each screen began a little higher or a lot lower.",
+      "On a big screen the sidebar is the way back, so the Back link and the title over the panels are gone. Each screen now starts with its name as the first line of its first panel, and the ⋯ menu sits in that panel's top right corner.",
+      "On a short window the whole sidebar now scrolls, so every key down to Settings can be reached. A part's dots and step count sit inside the first panel, under the name."
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "through": "next",
     "headline": "A guest you add contact info for gets the invite too",
     "bullets": [
       "Someone who had no email or phone when you shared the link or marked it sent now counts as new once you add a way to reach them, and the top key offers them the invite alone. It used to stay hidden.",
