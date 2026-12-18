@@ -51,6 +51,11 @@ const assignSomething = async (page) => {
   return who;
 };
 
+// UPDATED 12/18/2026 (Space sheet "People and things"): the sheet's helper chips (".helper-confirm", "Not confirmed" -> "Confirmed") are now a row in
+// Waiting on with one key, "They confirmed", that writes helperConfirmed through the same writer; a confirmed helper moves to Done, where Undo reopens it.
+const waitKey = (page) => page.locator('.sheet').last().locator('[data-wait-row="helper"] button.nsp-key').first();
+const doneRow = (page) => page.locator('.sheet').last().locator('[data-wait-done]');
+
 test('a helper row can be confirmed from the panel that shows it', async ({ page }) => {
   await boot(page);
   const who = await assignSomething(page);
@@ -58,19 +63,19 @@ test('a helper row can be confirmed from the panel that shows it', async ({ page
 
   await openHelpers(page);
 
-  const chip = page.locator('.helper-confirm').first();
-  await expect(chip, 'the helpers panel shows no confirmable row').toBeVisible();
+  const key = waitKey(page);
+  await expect(key, 'the helpers panel shows no confirmable row').toBeVisible();
 
-  // PREMISE: it starts unconfirmed. Without this the toggle assertion could
+  // PREMISE: it starts unconfirmed (it is in Waiting on). Without this the toggle assertion could
   // pass on a row that was already confirmed and never moved.
-  await expect(chip).toHaveText(/not confirmed/i);
-  const name = await chip.getAttribute('aria-label');
+  await expect(key).toHaveText('They confirmed');
+  const name = await key.getAttribute('aria-label');
   expect(name, 'the control does not say what it does or to whom').toMatch(/confirmed/i);
   expect(name).toMatch(new RegExp(who.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
 
-  await chip.click();
+  await key.click();
   await settled(page);
-  await expect(page.locator('.helper-confirm').first()).toHaveText(/covered/i);
+  await expect(doneRow(page)).toContainText('1 confirmed');
 });
 
 test('and unconfirmed again — a promise can be withdrawn', async ({ page }) => {
@@ -81,14 +86,14 @@ test('and unconfirmed again — a promise can be withdrawn', async ({ page }) =>
   if (!who) test.skip(true, 'no assignable people');
   await openHelpers(page);
 
-  const chip = () => page.locator('.helper-confirm').first();
-  await chip().click();
+  await waitKey(page).click();
   await settled(page);
-  await expect(chip()).toHaveText(/covered/i);
+  await expect(doneRow(page)).toContainText('1 confirmed');
 
-  await chip().click();
+  await doneRow(page).click();
+  await page.locator('.sheet').last().getByRole('button', { name: /^Reopen: / }).click();
   await settled(page);
-  await expect(chip()).toHaveText(/not confirmed/i);
+  await expect(waitKey(page)).toHaveText('They confirmed');
 });
 
 test('the confirmation survives a reload — it is event state', async ({ page }) => {
@@ -96,11 +101,11 @@ test('the confirmation survives a reload — it is event state', async ({ page }
   const who = await assignSomething(page);
   if (!who) test.skip(true, 'no assignable people');
   await openHelpers(page);
-  await page.locator('.helper-confirm').first().click();
+  await waitKey(page).click();
   await settled(page);
 
   await page.reload();
   await settled(page);
   await openHelpers(page);
-  await expect(page.locator('.helper-confirm').first()).toHaveText(/covered/i);
+  await expect(doneRow(page)).toContainText('1 confirmed');
 });

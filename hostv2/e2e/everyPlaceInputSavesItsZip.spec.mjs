@@ -118,53 +118,10 @@ test('?shell=old: "Add the address" with a line typed and nothing picked saves i
   expect(e).toMatchObject({ venue: 'Lake House', venueAddress: TYPED, venueZip: '21401', venueState: 'MD', venueCity: 'Annapolis' });
 });
 
-// The Space sheet's place rows (every shell): ⋯ "Everything on one page" on the
-// Space page, as smallLinksAreTappable opens it. A no-op on ?parts=old.
-const spaceSheet = async (page) => {
-  await openSectionByName(page, 'Space, seats');
-  await settled(page);
-  const kit = page.locator('[data-parts-kit="space"]');
-  if (await kit.count()) {
-    await kit.getByRole('button', { name: 'More', exact: true }).first().click();
-    await page.locator('[data-more="space"] [data-row="everything"]').click();
-    await expect(partTitle(page)).toHaveText('Space, seats & helpers');
-    await sheetSettled(page);
-  }
-};
-const typeInRow = async (page, label, text) => {
-  const row = page.getByRole('button', { name: 'Add note for ' + label });
-  await row.scrollIntoViewIfNeeded();
-  await row.click();
-  const box = page.getByRole('textbox', { name: label });
-  await box.click();
-  await page.keyboard.type(text, { delay: 2 });
-  await expect(box).toHaveValue(text);
-  await page.keyboard.press('Enter');
-  await page.waitForTimeout(600);
-};
-
-test('the Space sheet\'s Guest arrival row: a typed address keeps its ZIP, state and town', async ({ page }) => {
-  test.setTimeout(90000);
-  await noSends(page);
-  // At her home with no street yet: a named hall is findable, a home is not.
-  await seed(page, { ...BASE, id: 'e2e-zip-arrival', venue: 'Backyard', venueKind: 'home', venueConfirmed: true, venueCity: 'Annapolis', venueState: 'MD' }, '', []);
-  await spaceSheet(page);
-  await typeInRow(page, 'Guest arrival', TYPED);
-  const e = await stored(page);
-  expect(e).toMatchObject({ venue: 'Backyard', venueAddress: TYPED, venueZip: '21401', venueState: 'MD', venueCity: 'Annapolis' });
-});
-
-test('the Space sheet\'s Venue row: a typed place keeps its ZIP, state and town', async ({ page }) => {
-  test.setTimeout(90000);
-  await noSends(page);
-  await seed(page, { ...BASE, id: 'e2e-zip-venue-row', venue: '' }, '', []);
-  await spaceSheet(page);
-  await typeInRow(page, 'Venue / location', TYPED);
-  const e = await stored(page);
-  // Where the line lands (her home's address or a named place) is typedPlaceEdit's
-  // call, the same as the Venue sheet's; the ZIP, state and town are kept either way.
-  expect(e).toMatchObject({ venueZip: '21401', venueState: 'MD', venueCity: 'Annapolis' });
-});
+// REMOVED 12/18/2026 (Space sheet "People and things", owner-approved): the Space sheet's "Guest arrival" and "Venue / location" rows (address and
+// venue editors) are gone from that sheet; the address is said once, on the Venue page and sheet. Their two tests here asserted those rows keep a typed
+// address's ZIP, state and town. The same keep-the-ZIP behavior is held on the Venue sheet and the Venue page by the cases above and below
+// (typedPlaceEdit / addressPickFields are the one rule, unchanged). The place notes that stayed (parking, load-in, contact, rules) have no address.
 
 // ─── THE NEW VENUE PAGE (owner, 12/17/2026: "those geos should save the zipcode with the address") ────────────────
 // "The address" step on the Venue page (?neu=1) shows the same capture the old sheets do (a.capture, a.captureTown,

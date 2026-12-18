@@ -30,10 +30,9 @@ const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw
 
 test('"Indoors" takes the rain backup off the place checks', async ({ page }) => {
   const sheet = await openSpace(page);
-  await expect(sheet).toContainText('Rain backup');                 // premise: asked before she answers
+  // UPDATED 12/18/2026: the "Rain backup" place row is not on this sheet any more (its home is the Space page's "If it rains" row); the answer and its store are the test.
   await sheet.locator('[data-indoor-outdoor="indoor"]').click();
   await expect.poll(() => saved(page)).toBe('indoor');
-  await expect(sheet).not.toContainText('Rain backup');
   await expect(sheet.locator('[data-indoor-outdoor="indoor"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
@@ -42,7 +41,7 @@ test('"Outside" makes the rain backup a risk, and a second tap clears the answer
   const outside = sheet.locator('[data-indoor-outdoor="outdoor"]');
   await outside.click();
   await expect.poll(() => saved(page)).toBe('outdoor');
-  await expect(sheet).toContainText('Rain backup');
+  await expect(page.locator('.toast').last()).toContainText('a rain backup is on your list');   // was: the "Rain backup" place row
   await page.screenshot({ path: test.info().outputPath('indoor-outdoor.png') });
   await outside.click();
   await expect.poll(() => saved(page)).toBe(null);

@@ -448,7 +448,6 @@ import { noBoardNote, tripWord, tripKind, mealPlanWords, stayLabelWords } from '
 import { STAY_TYPES, stayTypeOf, stayPatch, mealPlansOffered, noKitchenWords, EAT_OUT } from '@app/lib/stayTypes';
 import { tripDays, celebrationNight, celebrationTitle, celebrationPlace, aroundMeals, mealsOutPayer, placeWithArticle, MEAL_PLANS, MEAL_MODES, MEAL_PAYERS, MEAL_LABEL, restaurantBand, tripIsMultiDay, DINNER_GROUP, groupDinnerSteps } from '@app/lib/tripMeals';
 import { celebrationApplies, tripFoodMoney, tripFoodReading, aroundSummary, dinnerParts, RESTAURANT_DINNER, mealsOutPayerLine } from '@app/lib/tripFood';
-import { spanIntel, shouldAskSpan } from '@app/lib/eventSpan';
 import { mayExhale, calmVetoFor } from '@app/lib/exhaleGate';
 import { checklistRouteFor, actionRoute, upNextRoute } from '@app/lib/taskRoute';
 import { editorKindFor, isBalanceDueAction, stepRowIdOf } from '@app/lib/heroEditor';
@@ -847,10 +846,6 @@ const RSVP_VALUES = [['Yes', 'Yes'], ['No', 'No'], ['Maybe', 'Maybe'], ['', 'No 
 // 24h clock (a host-typed "4:00 PM", a worded time) passes through untouched.
 // timePhrase (lib/doItForMe) is NOT this: it answers "when is the event"
 // (startTime / part-of-day), not "format this clock string".
-// Compact field metrics shared by the inline add-forms that sit outside the
-// sheet blocks owning their own local `fld`.
-const HELPER_FLD = { maxWidth: 'none', fontSize: 'var(--t-input)', padding: '9px var(--sp-3)' };
-
 // Who stays where, as the event lists it: `event.lodging` as an array of
 // { address, who, notes } rows (the Wanda sample's shape). The travel engine's
 // object shape ({ hotelName, … }) is not this and yields [].
@@ -19289,8 +19284,7 @@ export default function HostShellV2() {
                 };
               })();
                 const bringNode = capacity && (capacity.items || []).filter(it => it && !it.skipped).length > 0 && (
-                  <section className="panel nsp-group" aria-label="What to bring" data-space-bring>
-                    <h3 className="shelf-label nsp-h">What to bring</h3>
+                  <div aria-label="What to bring" data-space-bring>
                     <div className="fstat-list">
                 {(capacity.items || []).filter(it => it && !it.skipped).map((it, i) => {
                   const links = it.owned ? null : (() => { try { return supplyRetailLinks(it.short || it.item, vf.name); } catch { return null; } })();
@@ -19392,73 +19386,39 @@ export default function HostShellV2() {
                   );
                 })}
                     </div>
-                  </section>
+                  </div>
                 );
-                const borrowedNode = (() => {
-                  const names = Object.fromEntries(((capacity && capacity.items) || []).filter(Boolean).map((it) => [it.key, it.short || it.item]));
-                  const b = borrowedList(event, names);
-                  const asked = sheet.focus === 'borrowed';
-                  if (!b.total && !asked) return null;
-                  const add = () => {
+                // THE SUPPLIES STILL NEEDED, one count for the Waiting on list (lib/bringRows: the same formula the rows above use).
+                const supplyLeft = ((capacity && capacity.items) || []).filter(it => it && !it.skipped)
+                  .map(it => ({ name: it.short || it.item, remaining: bringRowFor(event, it).remaining }));
+                const borrowedNames = Object.fromEntries(((capacity && capacity.items) || []).filter(Boolean).map((it) => [it.key, it.short || it.item]));
+                const borrowedProps = {
+                  list: borrowedList(event, borrowedNames),
+                  // The one returned-writer: Mark returned and its undo, both through patchEvent as before.
+                  onBack: (r, back) => patchEvent({ borrowed: markReturned(event, r, back) }, back ? r.what + ' marked returned.' : null),
+                  form: { what: borrowForm.what, from: borrowForm.from, setWhat: (v) => setBorrowForm((f) => ({ ...f, what: v })), setFrom: (v) => setBorrowForm((f) => ({ ...f, from: v })) },
+                  onAdd: () => {
                     const next = addBorrowed(event, borrowForm.what, borrowForm.from);
                     if (!next) { toast('What was borrowed? Add it first.'); return; }
                     patchEvent({ borrowed: next }, borrowForm.what.trim() + ' is on the borrowed list.');
                     setBorrowForm({ what: '', from: '' });
-                  };
-                  return (
-                    <section className="panel nsp-group" aria-label="Borrowed">
-                      <div id="space-borrowed" data-borrowed ref={scrollIntoViewOnOpen(asked)}>
-                        <h3 className="shelf-label nsp-h">Borrowed · {b.back} of {b.total} back</h3>
-                        {b.rows.map((r) => (
-                          <div key={r.id} data-borrowed-row={r.id} className="actions-row" style={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'nowrap', borderTop: '1px solid var(--line-soft)', padding: 'var(--sp-1) 0' }}>
-                            <span style={{ minWidth: 0 }}><b>{r.what}</b>{r.from ? <span className="of"> from {r.from}</span> : null}</span>
-                            <button className="mini" style={{ minHeight: 'var(--tap-min)', flex: '0 0 auto', ...(r.returned ? { color: 'var(--ok)', background: 'var(--ok-tint)' } : {}) }}
-                              aria-label={(r.returned ? 'Returned: ' : 'Mark returned: ') + r.what}
-                              onClick={() => patchEvent({ borrowed: markReturned(event, r, !r.returned) }, r.returned ? null : r.what + ' marked returned.')}>
-                              {r.returned ? 'returned' : 'Mark returned'}
-                            </button>
-                          </div>
-                        ))}
-                        <div className="lodge-form" style={{ marginTop: 'var(--sp-2)' }}>
-                          <label className="lodge-f"><span className="of">What</span>
-                            <input className="field" style={{ ...HELPER_FLD, minHeight: 'var(--tap-min)' }} placeholder="Coffee urn" value={borrowForm.what} aria-label="What was borrowed"
-                              onChange={(e) => setBorrowForm((f) => ({ ...f, what: e.target.value }))} onKeyDown={(e) => { if (e.key === 'Enter') add(); }} /></label>
-                          <label className="lodge-f"><span className="of">From whom</span>
-                            <input className="field" style={{ ...HELPER_FLD, minHeight: 'var(--tap-min)' }} placeholder="Aunt Rose" value={borrowForm.from} aria-label="Borrowed from whom"
-                              onChange={(e) => setBorrowForm((f) => ({ ...f, from: e.target.value }))} onKeyDown={(e) => { if (e.key === 'Enter') add(); }} /></label>
-                        </div>
-                        <button className="mini" style={{ width: '100%', minHeight: 'var(--tap-min)', marginTop: 'var(--sp-1)' }} onClick={add}>Add it</button>
-                        <p className="grounding" data-borrowed-owed style={{ margin: 'var(--sp-2) 0 0' }}>
-                          {b.total === 0 ? 'Nothing borrowed yet. What a helper brings on What to bring shows up here on its own.'
-                            : b.stillToGo ? 'Still to go back: ' + b.stillToGo : 'Everything borrowed is back.'}
-                        </p>
-                      </div>
-                    </section>
-                  );
-                })();
+                  },
+                };
               return (
                 <NeuSpaceSheet
                   place={{ rows: placeRows }} renderEditor={renderEditor} openKey={placeNoteOpen}
                   onRow={(s) => { const opening = placeNoteOpen !== s.key; setPlaceNoteOpen(opening ? s.key : null); if (opening) setPlaceNoteDraft(event[PLACE_NOTE_FIELD[s.key]] || ''); }}
-                  onRain={() => setSheet({ kind: 'rain' })}
                   indoorOutdoor={event.indoorOutdoor} onIndoorOutdoor={setIO}
                   guess={guess} onGuess={() => patchEvent({ indoorOutdoor: 'outdoor' }, 'Outside — a rain backup is on your list.')}
                   destination={{ on: !!event.isDestination }}
                   // DESTINATION-1: a real toggle so the modifier can be set (or unset) after creation too.
                   onDestination={() => patchEvent({ isDestination: !event.isDestination },
                     !event.isDestination ? 'Marked as a destination event. Lodging, transport, and travel decisions are now in your plan.' : 'Back to a local event — the travel decisions and vendor categories are removed.')}
-                  // THE DATES ARE SHOWN HERE, SET IN DATE & TIME (owner, 11/21/2026): the span is read from the event; "Change" opens the one place that writes it.
-                  dates={{ label: (event.date ? eventSpanLabel(event) : 'Not set yet') + (event.datesToConfirm ? ' · last day not set' : ''), set: !!(event.date && !event.datesToConfirm) }}
-                  onDates={() => setSheet({ kind: 'date' })}
-                  // SPAN RECOGNITION: when the engine thinks the event runs more than a day it asks, with the reason; it never writes an endDate.
-                  spanWhy={shouldAskSpan(event) ? spanIntel(event).why : null}
-                  days={spanNights(event) >= 1 ? { sub: (spanNights(event) + 1) + ' days' } : null} onDays={() => setSheet({ kind: 'days' })}
-                  // DECOR, CLEANUP AND RENTALS STAY ON THE SHOPPING LIST (part-path renders, 11/29/2026): one home, with a link from here.
-                  decor={partsNew && supplGroupName && !noKitchen}
-                  onDecor={() => { setFoodGroupsOpen(m => ({ ...m, [supplGroupName]: true })); setSheet({ kind: 'food', legacy: true, from: sheet }); }}
-                  seat={seat} bring={bringNode} borrowed={borrowedNode}
+                  seat={seat} bring={bringNode} supplies={supplyLeft} borrowed={borrowedProps} askedBorrowed={sheet.focus === 'borrowed'} focus={sheet.focus}
                   helpers={{
-                    rows: helpers, onConfirm: (h) => confirmHelper(h.itemId, h.helperName),
+                    rows: helpers,
+                    // ONE writer for helperConfirmed (setHelpersConfirmed): the host's word that this person told them, on every job still open for them.
+                    onConfirm: (ids, name, on) => setHelpersConfirmed(ids, on, name),
                     form: { name: helperForm.name, job: helperForm.job, setName: (v) => setHelperForm(f => ({ ...f, name: v })), setJob: (v) => setHelperForm(f => ({ ...f, job: v })) },
                     onAdd: addHelper, onDraft: startHelperMessages,
                   }}

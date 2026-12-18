@@ -91,6 +91,8 @@ for (const vp of [[390, 844], [1194, 834]]) {
   test(`${vp[0]}: the Space place check paints open and risky rows amber, never red`, async ({ page }) => {
     await boot(page, vp);
     await openOldSection(page, 'Space');
+    // UPDATED 12/18/2026: the place rows live under About the place now (shut until needed).
+    const about = page.locator('.sheet [data-about-toggle]'); if (await about.count()) await about.first().click();
     const c = await page.evaluate(() => {
       const tok = (n) => { const d = document.createElement('div'); d.style.color = `var(${n})`; document.body.appendChild(d); const v = getComputedStyle(d).color; d.remove(); return v; };
       const rows = [...document.querySelectorAll('.sheet .line strong, .sheet .place-line strong, .sheet .nsp-state')].map((e) => getComputedStyle(e).color);
