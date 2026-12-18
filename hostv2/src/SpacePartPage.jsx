@@ -106,7 +106,8 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
       after={after} moreTitle={spaceTitle}
       more={[
         [
-          { key: 'indoors', label: 'Indoors or outside', sub: 'Sets whether a rain backup is on your list', go: a.space },
+          // 12/18/2026: opens the sheet with About the place already open (Indoors or outside is the first thing in it).
+          { key: 'indoors', label: 'Indoors or outside', sub: 'Sets whether a rain backup is on your list', go: () => a.space('indoors') },
           { key: 'destination', label: 'Destination event', sub: 'Guests traveling to a lodging and venue', go: a.space },
         ],
         [

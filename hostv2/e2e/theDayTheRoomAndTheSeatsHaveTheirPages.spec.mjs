@@ -169,7 +169,7 @@ for (const vp of [[390, 844], [1194, 834], [1440, 900]]) {
     await expect(kit.locator('[data-step="helpers"] .val')).toHaveText('0 of 1');
     await expect(kit.locator('[data-part-rows="helpers"] [data-row^="helper-"] .val')).toHaveText('Not confirmed');
     await kit.locator('[data-part-rows="helpers"] [data-row^="helper-"]').click();
-    await page.locator('.sheet').last().locator('.helper-confirm').first().click();
+    await page.locator('.sheet').last().locator('[data-wait-row="helper"] button.nsp-key').first().click();   // UPDATED 12/18/2026: was the sheet's .helper-confirm chip
     await oldSheetThenBack(page, 'space', 'Space, seats & helpers');
     // The page says "Confirmed" (the opposite of "Not confirmed"); the old "Covered" was the sheet's word. 12/17/2026.
     await expect(kit.locator('[data-part-rows="helpers"] [data-row^="helper-"] .val')).toHaveText('Confirmed');

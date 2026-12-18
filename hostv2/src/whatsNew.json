@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-18",
+    "through": "next",
+    "headline": "Space, seats & helpers leads with who you are waiting on",
+    "bullets": [
+      "The top of the sheet is one list of what is open: helpers who have not told you yes, borrowed things not back yet, and the supplies you still need. Each row has one key: They confirmed, It's back, See list.",
+      "Below it, Set up holds the seating count, the full supplies list, Add a helper and Add something borrowed. On a tablet or a desktop the list sits beside Set up.",
+      "The place checks, address and dates are no longer repeated here. Indoors or outside, travel and the place notes are under About the place."
+    ]
+  },
+  {
     "date": "2026-12-17",
     "through": "next",
     "headline": "The call in front of you leads the list",
