@@ -210,6 +210,7 @@ import { isPastEvent } from '@app/lib/closeoutIntel';
 import { setLesson, getLesson, vendorMemoryFor, summarizeVendorMemory } from '@app/lib/eventMemory';
 import { purgeStaleOutbox, readEventRsvps, isRsvpApiConfigured, checkRsvpCapability } from '@app/lib/api/rsvp';
 import { deleteAccount, isAccountDeletionAvailable } from '@app/lib/api/account';
+import { sendRecipients } from '@app/lib/invitesOut';
 import { invitesOut, timelineStepResolved, checklistProgress, TRIP_DETAILS_DRAFT } from '@app/lib/taskEngine';
 import Papa from 'papaparse';
 import QRCode from 'qrcode';
@@ -9077,7 +9078,7 @@ export default function HostShellV2() {
     // ONE SEND SHEET (owner, 11/24/2026: render s2-4): an invite with a guest
     // list to send to opens as the confirm step, whichever door it came from.
     let o = { ...(opts || {}) };
-    const toInvite = inviteRecipients(event.guests, guestToldMap(event));
+    const toInvite = sendRecipients(event);
     if (isInvite && o.sendsInvite && !o.mode && toInvite.email.length + toInvite.text.length > 0) o.mode = 'confirm';
     if (isInvite) o.editTitle = INVITE_EDIT_TITLE;
     if (o.mode === 'confirm') o.heading = 'Invite your guest list';
@@ -24820,7 +24821,7 @@ export default function HostShellV2() {
                   </div>
                 </div>
               ) : null;
-              const toInvite = isInviteWords ? inviteRecipients(event.guests, guestToldMap(event)) : null;
+              const toInvite = isInviteWords ? sendRecipients(event) : null;
               const goToSend = () => openInviteDraft('Your invite', draftInvite, { sendsInvite: true, mode: 'confirm' });
               const previewTo = (() => {
                 if (!isInviteWords) return {};
@@ -24854,7 +24855,7 @@ export default function HostShellV2() {
                   {draftMsgOpen && <div className="si-full" data-invite-message-full>{shownDraft()}</div>}
                 </div>
                 <button className="si-link" onClick={() => setSheet((sh) => ({ ...sh, mode: 'save', heading: null, title: 'Invite message' }))}>Edit the message</button>
-                <InviteToTheList guests={event.guests} told={guestToldMap(event)}
+                <InviteToTheList guests={event.guests} told={guestToldMap(event)} recipients={sendRecipients(event)}
                   textBody={textMessageBody(shownDraft(), inviteSubject)}
                   canEmail={isCommApiConfigured() && !!session} disabled={noLink}
                   sendOne={sendInviteTo} onReached={reachInvite} onUndo={undoReach} onLead={setDraftListLead} onNotYet={closeSheet} />
@@ -25047,7 +25048,7 @@ export default function HostShellV2() {
                   </div>
                 )}
                 {sheet.sendsInvite && mode !== 'copy' && (
-                  <InviteToTheList guests={event.guests} told={guestToldMap(event)}
+                  <InviteToTheList guests={event.guests} told={guestToldMap(event)} recipients={sendRecipients(event)}
                     textBody={textMessageBody(shownDraft(), inviteSubject)}
                     canEmail={isCommApiConfigured() && !!session} disabled={noLink}
                     sendOne={sendInviteTo} onReached={reachInvite} onUndo={undoReach} onLead={setDraftListLead} />

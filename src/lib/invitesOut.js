@@ -42,3 +42,16 @@ export function lateRecipients(event) {
   if (!baseRecords && !open.some((g) => !wasInvited(event, g))) return null;
   return inviteRecipients(open, told);
 }
+
+/**
+ * WHO THE INVITE GOES TO, ONE CHOICE (12/18/2026). When the page says "Invite N new
+ * guests" (lateInvite, which reads lateRecipients) it is those guests only; the first
+ * send is the whole list, inviteRecipients as ever. The guests kit's send sheet and the
+ * old invite sheet (?guests=old, ?parts=old) both call this, so neither re-invites a
+ * guest who already had the link.
+ */
+export function sendRecipients(event) {
+  const late = lateRecipients(event);
+  if (late && late.email.length + late.text.length > 0) return late;
+  return inviteRecipients(event && event.guests, guestToldMap(event));
+}
