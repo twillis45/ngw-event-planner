@@ -114,15 +114,16 @@ for (const vp of VPS) {
     const a = await box(page, left), b = await box(page, right);
     expect(Math.round(b.left - a.right), 'gap between the plates').toBe(TOK.space.gapWide);
     expect(Math.abs(a.width - b.width), 'equal plates').toBeLessThanOrEqual(1);
-    expect(await inset(page, left + ' .neu-bxp-eyebrow', left), 'eyebrow inset').toBeGreaterThanOrEqual(10);
+    // 12/18/2026: the left plate has no eyebrow (UX_12: no eyebrows); the ring heads it, so the ring is what is inset.
+    expect(await inset(page, '[data-gp-ring]', left), 'ring inset').toBeGreaterThanOrEqual(10);
     expect(await inset(page, right + ' .neu-bx-ask', right), 'headline inset').toBeGreaterThanOrEqual(10);
     expect(await box(page, '[data-gp-ring]')).toMatchObject({ width: TOK.size.ring, height: TOK.size.ring });
     await expect(page.locator(left + ' [data-stat="No reply"] b')).toHaveText('4');
     await expect(page.locator(left + ' [data-stat="Coming"] b')).toHaveText('0');
     // one lit key, inside its plate: the step the list is on (send the invite), not a nudge nobody can act on yet
-    await expect(page.locator('.neu-af-cta:visible')).toHaveCount(1);
-    expect(await inside(page, '[data-gp-key]', left), 'the lit key is inside the left plate').toBe(true);
-    expect(await page.locator('[data-gp-key]').evaluate((el) => getComputedStyle(el).height)).toBe(px(TOK.size.cta));
+    // 12/18/2026: the lit key is the page's action in the top bar (UX_13 §2), not the foot of the left plate: one on screen, outside both plates.
+    await expect(page.locator('.action [data-gp-key]:visible')).toHaveCount(1);
+    expect(await inside(page, '[data-gp-key]', left), 'the lit key is in the top bar, not the left plate').toBe(false);
     await expect(page.locator('[data-gp-nudge]')).toHaveCount(0);
     await noSideScroll(page);
     await reachable(page, '[data-neu-guests-pair]');

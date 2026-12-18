@@ -59,11 +59,13 @@ describe('the bar is the page’s one place for select mode’s actions', () => 
     expect(page).toMatch(/saved=\{status\}/);
     expect(bar).toMatch(/\{saved\}/);
   });
-  it('it replaces the page’s bottom key, and in the wide pair sits at the foot of the left plate (a stated departure from UX_13)', () => {
+  it('it replaces the page’s bottom key on a phone; in the pair it is the right plate’s selection panel, and the top bar carries a plain Done (UX_13 §2)', () => {
     expect(page).toMatch(/pairShows \? null : selecting \? barEl : actionEl/);
-    expect(pair).toMatch(/\{barEl\}/);
-    expect(pair).toMatch(/departs|UX_13/i);
-    expect(page).toMatch(/departs from UX_13/);
+    expect(page).toMatch(/panel=\{pairOk \?/);
+    expect(pair).toMatch(/selecting \? barEl/);
+    expect(pair).toMatch(/data-select-done/);
+    expect(pair).toMatch(/onClick=\{onDone\}/);
+    expect(page).not.toMatch(/departs from UX_13/);
   });
   it('the rows are the kit’s own GuestRow with a check: the neu room draws no row of its own', () => {
     expect(room).toMatch(/\(reply \|\| selecting\) && row && \(selecting \|\| !adding\)/);

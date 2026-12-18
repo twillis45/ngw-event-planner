@@ -84,7 +84,8 @@ const ANSWER = {
   kidsCount: (ev) => (ev.guestMode === 'count' && ev.kidsPolicy === 'kids_welcome' && ev.kidsCount != null ? (Number(ev.kidsCount) ? ev.kidsCount + ' kids' : 'no kids') : ''),
   replyBy: (ev) => (String(ev.rsvpDeadline || '').trim() ? 'replies by ' + new Date(String(ev.rsvpDeadline).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'no reply-by date'),
 };
-export const answersLine = (ev) => Object.keys(ANSWER).map((k) => ANSWER[k](ev)).filter(Boolean).join(' · ');
+/** The answers in one line. `skip` names the ones said somewhere else on the screen (the tablet's head says the reply-by day), so no fact is printed twice. */
+export const answersLine = (ev, skip = []) => Object.keys(ANSWER).filter((k) => !skip.includes(k)).map((k) => ANSWER[k](ev)).filter(Boolean).join(' · ');
 
 /**
  * The plan as the path reads it. `now` is the phone's clock: the reply-by date

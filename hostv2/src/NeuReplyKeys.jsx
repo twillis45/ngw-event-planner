@@ -5,21 +5,21 @@
 // pair's readouts and the strip is not drawn. The filter, the floor and the line are lib/guestReplyFilter's; nothing here counts.
 import { replyFilterLine } from '@app/lib/guestReplyFilter';
 
-/** The tiles in reading order: key, the short word on the tile, the full words for a screen reader, the status light. */
+/** The tiles in reading order: key, the short word on the tile, the full words for a screen reader, the status light, and the word the wide keys print (the tablet pair has the room for it). */
 export const REPLY_TILES = [
-  ['yes', 'Coming', 'Coming', 'is-done'],
-  ['maybe', 'Maybe', 'Maybe', 'is-needs'],
-  ['pending', 'No reply', 'No reply yet', 'is-now'],
-  ['no', 'Can’t', 'Can’t make it', 'is-open'],
+  ['yes', 'Coming', 'Coming', 'is-done', 'Coming'],
+  ['maybe', 'Maybe', 'Maybe', 'is-needs', 'Maybe'],
+  ['pending', 'No reply', 'No reply yet', 'is-now', 'No reply'],
+  ['no', 'Can’t', 'Can’t make it', 'is-open', 'Can’t make it'],
 ];
 
 /** One tile as a key. `n` is people (guestTally), so the line over the list says names too. */
-export function ReplyKey({ k, n, label, full, light, on, onTap, className }) {
+export function ReplyKey({ k, n, label, text, full, light, on, onTap, className }) {
   return (
     <button type="button" className={className + (on ? ' is-on' : '')} data-stat={label} data-reply-key={k} aria-pressed={!!on}
       aria-label={full + ', ' + n + (on ? ', showing only these' : ', show only these')} onClick={onTap}>
       <span className="neu-gp-statn"><i className={'neu-light ' + light} aria-hidden="true" /><b>{n}</b></span>
-      <span className="neu-gp-statl neu-rk-l">{label}</span>
+      <span className="neu-gp-statl neu-rk-l">{text || label}</span>
     </button>
   );
 }

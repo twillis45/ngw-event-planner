@@ -22,8 +22,8 @@ import { confirmedRsvpCovers } from '@app/lib/confirmedCovers';
 import { rsvpState } from '@app/lib/rsvp';
 import { guestTally } from '@app/lib/guestTally';
 import { activeReplyKey, shownGuests } from '@app/lib/guestReplyFilter';
-import { trimSelection, toggleId, selectAllIds, bulkMarkEdit, bulkRemoveEdit, bulkNudgeFor, nudgeLine } from '@app/lib/guestBulk';
-import { lateInvite, guestRowTags, guestReachTag, findGuests, households, partyTotals, FIND_FROM, turnoutLine, notToldYet, couplesHint } from '@app/lib/guestRows';
+import { trimSelection, toggleId, selectAllIds, bulkMarkEdit, bulkRemoveEdit, bulkNudgeFor, nudgeLine, selectedNames, namesLine } from '@app/lib/guestBulk';
+import { lateInvite, guestRowTags, guestReachTag, findGuests, households, partyTotals, FIND_FROM, turnoutLine, notToldYet, couplesHint, replyByShown } from '@app/lib/guestRows';
 import { proposeReplyBy } from '@app/lib/replyBy';
 import { ALLERGENS, DIET_RULES } from '@app/lib/dietOptions';
 import { nudgeRowLine, nudgeDeliveryFor, canNudgeGuest } from '@app/lib/replyNudge';
@@ -684,7 +684,10 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   // the four reply tiles filter the list, from 8 names. There `shown` is the filter and Find together, because that is what the plate draws;
   // the sibling walk ("1 of 9", Next, Previous) and the arrow keys read it. They used to read the opened guest's reply group, a fold
   // those lists do not have, so the walk visited people the plate was not showing. The 820 classic list keeps its group fold.
-  const neuPlate = !!(host && host.neuGuests) && (layout === 'phone' || (!!host.neuGuestsPair && layout === 'split' && !qs.length && byName && named > 0 && trackReplies));
+  // THE PAIR RUNS AT EVERY TABLET WIDTH (owner, 12/18/2026, "go with your recommendations"): from 601 up, once replies matter, two plates (the guests, then Updates and
+  // questions), with or without the sidebar beside them. It used to be 1024 and up only, so 601-1023 fell through to the classic one-plate page.
+  const pairOk = !!(host && host.neuGuestsPair) && layout !== 'phone' && !qs.length && byName && named > 0 && trackReplies;
+  const neuPlate = !!(host && host.neuGuests) && (layout === 'phone' || pairOk);
   const replyOn = neuPlate ? activeReplyKey(replyKey, named) : null;
   const openGroup = group === null || (group && guests.some((g) => rsvpState(g) === group)) ? group : (layout === 'split' && guests.length ? rsvpState((open != null && guests.find((g) => g.id === open)) || guests[0]) : null);
   const shown = neuPlate ? shownGuests(guests, replyOn, finding ? find : '') : finding ? findGuests(guests, find) : openGroup ? guests.filter((g) => rsvpState(g) === openGroup) : guests;
@@ -705,7 +708,8 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   let NeuBody = host && host.neuGuests && (!tablet || (!guests.length && !qs.length)) ? host.neuGuests : null;
   // SPLIT (UX_13): the detail pane always shows someone once there are names.
   const shownGuest = layout === 'split' && !qs.length && byName ? (opened || shown[0] || null) : null;
-  const selectedId = layout === 'split' ? (shownGuest && shownGuest.id) : open;
+  // In the pair nobody is selected until a name is opened (the right plate shows Updates), so the first arrow press opens the FIRST name, not the second.
+  const selectedId = layout === 'split' && !pairOk ? (shownGuest && shownGuest.id) : open;
 
   // KEYBOARD (UX_13 §4, owner: "keep shortcuts"): tablets only, never while typing.
   useEffect(() => {
@@ -848,7 +852,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   };
   // 12/17/2026: in the wide pair a row is selected only when its guest is open; the right plate shows Updates until one is, so the first name must not look picked.
   const row = (g) => (
-    <GuestRow key={g.id || g.name} g={g} tags={guestRowTags(g, guests)} reach={guestReachTag(g)} selected={!selecting && (pairShows ? g.id === open : tablet && g.id === selectedId)} onOpen={() => openGuest(g)}
+    <GuestRow key={g.id || g.name} g={g} tags={guestRowTags(g, guests)} reach={guestReachTag(g)} selected={!selecting && (pairOk ? g.id === open : tablet && g.id === selectedId)} onOpen={() => openGuest(g)}
       pick={selecting ? { on: sel.includes(g.id), toggle: () => setPicked(toggleId(sel, g.id)) } : null}
       open={swiped && swiped.id === g.id ? swiped.side : null} setOpen={(side) => setSwiped(side ? { id: g.id, side } : null)}
       onReply={(v) => save(rsvpEdit(ev, indexOf(g), v))} onRemove={() => save(removeGuestEdit(ev, indexOf(g)))} replies={trackReplies} />
@@ -885,9 +889,12 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   // SELECT ALL N: the list's first row while selecting, scoped to what is shown (a reply filter, Find, the open group).
   const selectAllEl = selecting ? <SelectAllRow selected={sel} shownIds={selectIds} onToggle={() => setPicked(selectAllIds(sel, selectIds))} /> : null;
   // THE SELECT BAR. It replaces the page's bottom key while selecting (one bar, one lit key) and carries the saved line with its Undo (the kit's own sits at
-  // the top of the page). On a phone and an upright iPad it docks at the bottom of the page; in the wide pair it docks at the FOOT of the left plate. That
-  // departs from UX_13's "the pane's action lives in its top bar": the top bar leaves the list about one row tall in the mock, so the bar is at the foot.
+  // the top of the page). On a phone it docks at the bottom of the page. (The wide pair used to dock it at the foot of the left plate, a departure from UX_13;
+  // that departure is gone: see the panel below.)
+  // In the pair (every tablet width) the bar is the right plate's SELECTION PANEL instead (owner 12/18/2026): who is selected, the four mark keys, the lit nudge, Remove.
+  // Done is then the top bar's one plain key (UX_13 §2: a pane's action lives in its top bar, and while selecting "Done" replaces it), so the panel carries none.
   const barEl = selecting ? <GuestSelectBar count={sel.length} nudge={nudgeSel} line={nudgeLine(nudgeSel)} saved={status}
+    panel={pairOk ? { names: namesLine(selectedNames(guests, sel)), marks: sel.map((id) => guests.find((x) => x.id === id)).filter(Boolean).map(rsvpState) } : null}
     onMark={markSel} onNudge={() => setNudgeMany(true)} onRemove={removeSel} onDone={endSelect} /> : null;
   // + and ⋯, beside the title: adding names and everything else, off the page.
   const acts = (!qs.length || (byName && named > 0)) && (
@@ -899,13 +906,16 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   // TWO PLATES (hostv2 ?neu=1, from 1024; canvas BX-guests): once replies matter, the reply ring and its one lit key on the left plate,
   // Updates and questions on the right. The shell hands the pair in through the kit host (off the flag it is null and nothing below
   // changes). The page's own Back, title and Add/More keys stay above the plates; the room (every guest) opens in the left plate.
-  const pairShows = !!(host && host.neuGuestsPair) && layout === 'split' && !qs.length && byName && named > 0 && trackReplies;
+  const pairShows = pairOk;
   const navInList = pairShows ? null : nav;
   if (pairShows) NeuBody = host.neuGuests;   // the room in the left plate is the depth look's own (tokens, households), as on a phone
+  const lateOut = ev.invitesSentAt ? lateInvite(ev) : null;
+  // The head says "Replies by Dec 24" while someone is still out; "Your answers" then leaves the day out (lib/guestRows replyByShown: one reader, said once).
+  const replyByDay = replyByShown(ev, { pending: counts.pending, passed: replyByPassed, late: lateOut });
   const neuBundle = NeuBody ? { find, setFind, replyKey: replyOn, setReplyKey, row, selecting, selectAllEl,   // `row` is the list's own row (GuestRow, with its swipe): the depth look draws it under a reply filter, so there is one row
     inPair: pairShows, ev, save, ps, steps: path.steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest,
     text, setText, add: () => { const ed = addNamesEdit(ev, addLines, { splitCouples: true }); if (!ed) return; const split = addLines.some((l) => detectCoupleNames(guestLine(l).name)); if (save(ed)) { setText(''); setContact(''); setCouple(split ? { lines: addLines, before: guests } : null); } },
-    couple, coupleName: couple ? ((couple.lines || []).map((l) => guestLine(l).name).find((n) => detectCoupleNames(n)) || '') : '', preview: addPreviewNow, keepAsWritten, hint: couplesHint(ev), answersLine: answersLine(ev), openAnswers: () => setAnswers(true), onUpdates, waiting, onInvite, late: ev.invitesSentAt ? lateInvite(ev) : null, onInviteLate, openLock: () => setSheet('lock'), inviteVal: ((path.steps.find((x) => x.k === 'invite') || {}).val) || '',
+    couple, coupleName: couple ? ((couple.lines || []).map((l) => guestLine(l).name).find((n) => detectCoupleNames(n)) || '') : '', preview: addPreviewNow, keepAsWritten, hint: couplesHint(ev), answersLine: answersLine(ev), openAnswers: () => setAnswers(true), onUpdates, waiting, onInvite, late: lateOut, onInviteLate, replyByDay, openLock: () => setSheet('lock'), inviteVal: ((path.steps.find((x) => x.k === 'invite') || {}).val) || '',
     canAdd: byName && !locked,
   } : null;
   // The sheets the + and ⋯ keys open. Their own element, so the pair look (whose Replies plate shows a summary, not the list) still
@@ -1062,7 +1072,6 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   if (!tablet) return listPane;
   if (pairShows) {
     const Pair = host.neuGuestsPair;
-    const sat = guests.filter((g) => rsvpState(g) === 'pending').map((g) => String(g.name || '').trim().split(/\s+/)[0]).filter(Boolean);
     return (
       <Pair p={{
         ev, save, counts, of: locked || planned, named, replyKey: replyOn, setReplyKey, toNudge, noReach, sample, status: selecting ? null : status, barEl, selecting,
@@ -1070,7 +1079,10 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
         listEl: listPane, onNudge: () => setSheet('nudge'), nudgeLabel: path.action && path.action.kind === 'nudge' ? path.action.label : null,
         // The step the list is on, when it is one a key can do from here (send the invite, lock the count, add how to reach them): the one lit key before there is anyone to nudge.
         keyAction: action && ['invite', 'lock', 'reach'].includes(path.action.kind) && action.go ? { label: action.label, go: action.go } : null,
-        pendingNames: sat, opened: opened ? { id: opened.id, name: opened.name } : null,
+        opened: opened ? { id: opened.id, name: opened.name } : null,
+        // The right plate's own rows and its keyboard line (the pair draws them; nothing here is counted twice): Your invite and Your answers, and whether Find exists to be told of.
+        onInvite, inviteVal: ((path.steps.find((x) => x.k === 'invite') || {}).val) || '', openAnswers: () => setAnswers(true), answersLine: answersLine(ev, replyByDay ? ['replyBy'] : []),
+        late: lateOut, replyByDay, hasFind: named >= FIND_FROM, onDone: endSelect,
         detailEl: opened ? <GuestStage ids={shown.map((x) => x.id)} g={opened} onGo={setOpen}><h2 className="dhead" data-sib-heading>{opened.name}</h2><GuestDetail key={opened.id} ev={ev} g={opened} i={indexOf(opened)} save={save} onDone={() => setOpen(null)} keys onNudge={nudgeOne} /></GuestStage> : null,
         closeGuest: () => setOpen(null), sheetsEl,
       }} />

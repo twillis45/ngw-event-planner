@@ -32,9 +32,6 @@
   margin:var(--neu-sp-gapTight) var(--neu-sp-gapTight) 0; padding:var(--neu-sp-gap) var(--neu-sp-gap) calc(var(--neu-sp-gap) + env(safe-area-inset-bottom, 0px));
   border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise); color:var(--neu-c-ink);
 }
-/* In the wide pair the bar is the foot of the left plate: inside the plate's own padding, no safe-area inset. */
-[data-neu] .neu-bxp .neu-gs-bar{ margin:var(--neu-sp-gapTight) 0 0; padding-bottom:var(--neu-sp-gap); }
-
 /* The kit's saved line, moved in here while select mode is on: words left, Undo right. */
 [data-neu][data-neu][data-neu] .neu-gs-bar > p[data-done]{ display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:var(--neu-sp-gap); margin:0; font-size:var(--neu-ty-body); line-height:1.35; color:var(--neu-c-ink); }
 [data-neu] .neu-gs-bar > p[data-done] .link{ flex:none; margin:0; color:var(--neu-c-ink); font-weight:700; text-decoration:underline; text-underline-offset:.2em; }
@@ -63,16 +60,35 @@
 
 [data-neu] .neu-gs-key:focus-visible, [data-neu] .neu-gs-remove:focus-visible, [data-neu] .row.neu-gs-all:focus-visible, [data-neu] .row.guest.is-pick:focus-visible{ outline:2px solid var(--neu-c-ink2); outline-offset:2px; }
 
-/* While selecting, the wide plate gives the list the room: the ring and its big number go, the four count keys sit in ONE row (they are still the filter), and the plate's own
-   "Replies by" line goes (NeuGuests GuestCounts). Measured on the mock, the ring header and a bar at the foot left the list about two rows tall at 1440x900. */
-[data-neu] .neu-gp-head.is-selecting .neu-gp-ring{ display:none; }
-[data-neu] .neu-gp-head.is-selecting .neu-gp-stats{ grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); }
+/* While selecting in a LANDSCAPE window the plate gives the list the room: the ring and its big number go, the reply keys sit in ONE row (they are still the filter), and the
+   plate's own "Replies by" line goes (NeuGuests GuestCounts). Measured on the mock, the ring header left two names at 1024x768. Upright, the plate is about 1000px tall and keeps
+   its ring and its column of keys (12/18/2026; orientation is the test, so no pixel is written here). The bar that used to sit at the plate's foot is now the right plate's panel (below). */
+@media (orientation: landscape){
+  [data-neu] .neu-gp-head.is-selecting .neu-gp-ring{ display:none; }
+  [data-neu] .neu-gp-head.is-selecting .neu-gp-stats{ grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); }
+  /* Back in the one-row form the keys are the old tiles: the number over a word that may wrap. */
+  [data-neu] .neu-gp-head.is-selecting .neu-gp-stats .neu-gp-stat{ flex-direction:column; justify-content:center; gap:0; padding:0 var(--neu-sp-gapRow); }
+  [data-neu] .neu-gp-head.is-selecting .neu-gp-stats .neu-gp-statl{ flex:none; font-size:var(--neu-ty-note); text-align:center; }
+}
 
-/* The wide plate is a fixed-height column; with the bar at its foot the list was left about two rows tall at 1194x834 (measured on the mock). While selecting, the plate scrolls, the list keeps four rows
-   (tap-minimum times four), and the bar sticks to the foot of the plate so it never scrolls away. */
-[data-neu] .neu-gp .neu-bxp[data-gp-pane="replies"]:has(.neu-gp-head.is-selecting){ overflow-y:auto; }
-[data-neu] .neu-gp .neu-bxp[data-gp-pane="replies"]:has(.neu-gp-head.is-selecting) .neu-gp-room{ flex:1 0 auto; min-height:calc(var(--neu-sz-tapMin) * 4); }
-[data-neu] .neu-gp .neu-bxp .neu-gs-bar{ position:sticky; bottom:0; z-index:2; } /* 2 matches .neu-mo-foot, the other sticky foot */
+/* ─── THE SELECTION PANEL (the tablet pair's right plate while selecting; GuestSelectBar `panel`; owner 12/18/2026) ───────────────────────────────────────
+   Who is selected, the four reply keys as the plate's own keys (the carved key with its status light, the one selected recipe when every selected guest has that reply),
+   the page's lit nudge, a plain Remove, and the line that says selecting sends nothing. Done is the top bar's (.neu-gp-done), so the panel draws none. */
+[data-neu] .neu-gs-bar.is-panel{ position:static; margin:0; padding:0; border-radius:0; background:none; box-shadow:none; gap:var(--neu-sp-gap); }
+[data-neu] .neu-gs-title{ margin:0; font-size:var(--neu-ty-ask); font-weight:700; letter-spacing:-.025em; line-height:1.1; }
+[data-neu] .neu-gs-who{ margin:0; font-size:var(--neu-ty-lead); line-height:1.35; overflow-wrap:anywhere; }
+[data-neu] .neu-gs-lab{ margin:0; font-size:var(--neu-ty-note); color:var(--neu-c-ink2); }
+[data-neu] .neu-gs-pkeys{ display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); }
+[data-neu] .neu-gs-pkeys .neu-gs-pkey{ flex-direction:row; justify-content:flex-start; gap:var(--neu-sp-gap); min-height:var(--neu-sz-statKey); padding:0 var(--neu-sp-gap); text-align:left; font-size:var(--neu-ty-body); }
+[data-neu] .neu-gs-pkeys .neu-gs-pkey:disabled{ color:var(--neu-c-faint); cursor:not-allowed; }
+[data-neu] .neu-gs-bar.is-panel .neu-gs-remove{ align-self:flex-start; }
+/* The top bar's Done: a plain raised key, the page's action for as long as it is selecting (UX_13 §2). */
+[data-neu] .neu-gp-done{
+  min-height:var(--neu-sz-statKey); min-width:var(--neu-sz-statKey); padding:0 var(--neu-sp-pad); border:0; border-radius:var(--neu-r-key); background:var(--neu-c-page);
+  box-shadow:var(--neu-raise-sm), var(--neu-c-rim-raise); color:var(--neu-c-ink); font:inherit; font-size:var(--neu-ty-lead); font-weight:700; cursor:pointer;
+}
+[data-neu] .neu-gp-done:active{ box-shadow:var(--neu-press); }
+[data-neu] .neu-gp-done:focus-visible, [data-neu] .neu-gs-pkey:focus-visible{ outline:2px solid var(--neu-c-ink2); outline-offset:2px; }
 
 @media (prefers-reduced-motion: reduce){
   [data-neu] .neu-gs-key{ transition:none; }

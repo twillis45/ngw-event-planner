@@ -65,7 +65,7 @@ for (const theme of ['dark', 'light']) for (const [w, h] of [[390, 844], [820, 1
     const bar = page.locator('[data-select-bar]');
     await expect(bar).toBeVisible();
     // ON THE WAY IN the list is on screen above the bar: the Select all row is in view and ends above the bar's top (the upright iPad's page is long; the page brings the list up).
-    await expect.poll(() => page.evaluate(() => { const a = document.querySelector('[data-select-all]').getBoundingClientRect(); const b = document.querySelector('[data-select-bar]').getBoundingClientRect(); return a.top >= 0 && a.bottom <= b.top; }), { message: 'Select all is in view above the bar on entry' }).toBe(true);
+    await expect.poll(() => page.evaluate(() => { const a = document.querySelector('[data-select-all]').getBoundingClientRect(); const b = document.querySelector('[data-select-bar]').getBoundingClientRect(); return a.top >= 0 && (innerWidth > 600 ? a.right <= b.left + 1 && a.bottom <= innerHeight : a.bottom <= b.top); }), { message: 'Select all is in view above the bar on entry (beside the panel from 601: the two-pane tablet, 12/18/2026)' }).toBe(true);
     const rows = page.locator('[data-guests-kit="guests"] .row.guest');
     for (const n of ['Noah Lund', 'Zoe Tan', 'Gus Webb']) await rows.filter({ hasText: n }).first().click();
     await expect(page.locator('[data-select-count]')).toHaveText('3 selected');
@@ -84,11 +84,11 @@ for (const theme of ['dark', 'light']) for (const [w, h] of [[390, 844], [820, 1
     const room = await page.evaluate(() => { const rs = [...document.querySelectorAll('[data-guests-kit="guests"] .row.guest.is-pick')]; const last = rs[rs.length - 1]; let n = last; while (n && n.parentElement) { n = n.parentElement; const o = getComputedStyle(n).overflowY; if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight) { n.scrollTop = n.scrollHeight; break; } } return null; });
     void room;
     await page.waitForTimeout(150);
-    const gap = await page.evaluate(() => { const rs = [...document.querySelectorAll('[data-guests-kit="guests"] .row.guest.is-pick')]; const last = rs[rs.length - 1].getBoundingClientRect(); const b = document.querySelector('[data-select-bar]').getBoundingClientRect(); return Math.round(b.top - last.bottom); });
-    expect(gap, 'the last row ends above the bar').toBeGreaterThanOrEqual(0);
+    const gap = await page.evaluate(() => { const rs = [...document.querySelectorAll('[data-guests-kit="guests"] .row.guest.is-pick')]; const last = rs[rs.length - 1].getBoundingClientRect(); const b = document.querySelector('[data-select-bar]').getBoundingClientRect(); return innerWidth > 600 ? Math.round(b.left - last.right) : Math.round(b.top - last.bottom); });   // from 601 the panel is BESIDE the list: the rows end left of it
+    expect(gap, 'the last row ends clear of the bar (above it on a phone, left of the panel from 601)').toBeGreaterThanOrEqual(0);
     await page.evaluate(() => { for (const n of document.querySelectorAll('*')) if (n.scrollTop && n.scrollHeight > n.clientHeight) n.scrollTop = 0; document.querySelector('[data-select-all]').scrollIntoView({ block: 'start' }); });
     // FOUR ROWS OF LIST ARE SHOWN (Select all and three names) between the top of the list and the bar: the 1194 plate used to leave two.
-    const shown = await page.evaluate(() => { const a = document.querySelector('[data-select-all]').getBoundingClientRect(); const b = document.querySelector('[data-select-bar]').getBoundingClientRect(); return Math.round(Math.min(b.top, innerHeight) - Math.max(a.top, 0)); });
+    const shown = await page.evaluate(() => { const a = document.querySelector('[data-select-all]').getBoundingClientRect(); const b = document.querySelector('[data-select-bar]').getBoundingClientRect(); return Math.round(Math.min(innerWidth > 600 ? innerHeight : b.top, innerHeight) - Math.max(a.top, 0)); });
     expect(shown, 'room for the list above the bar').toBeGreaterThanOrEqual(44 * 3);
     await shot('select');
 

@@ -1,7 +1,7 @@
 // ─── SELECT MANY GUESTS, THEN MARK, NUDGE OR REMOVE (owner 12/17/2026, slice 3) ───
 // The pure half of bulk: what is selected (always only what is shown), the ONE patch a bulk mark writes (rsvp and nothing
 // else, so one Undo), the one patch a bulk remove writes, and the words. Made-up guests; nothing is sent.
-import { trimSelection, toggleId, selectAllState, selectAllIds, bulkMarkEdit, bulkRemoveEdit, bulkNudgeFor, nudgeLine, markWord } from '../guestBulk';
+import { selectedNames, namesLine, trimSelection, toggleId, selectAllState, selectAllIds, bulkMarkEdit, bulkRemoveEdit, bulkNudgeFor, nudgeLine, markWord } from '../guestBulk';
 import { nudgeRecipients, nudgeCount } from '../replyNudge';
 
 const day = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d.toISOString(); };
@@ -105,5 +105,21 @@ describe('nudge the selected (nudgeRecipients with a list of ids)', () => {
   it('a headcount plan, or nobody selected, reaches no one', () => {
     expect(bulkNudgeFor(EV(), []).reach).toBe(0);
     expect(bulkNudgeFor({ ...EV(), guestMode: 'count', invitesSentAt: undefined, guests: [] }, ['a']).reach).toBe(0);
+  });
+});
+
+// ─── THE TABLET'S SELECTION PANEL SAYS WHO IS SELECTED (owner 12/18/2026) ───
+describe('selectedNames / namesLine', () => {
+  test('names come back in the list order, whatever order they were picked in', () => {
+    expect(selectedNames(EV().guests, ['e', 'c'])).toEqual(['Noah Lund', 'Zoe Tan']);
+  });
+  test('an id that is not on the list is left out, and nothing selected is nobody', () => {
+    expect(selectedNames(EV().guests, ['zz', 'c'])).toEqual(['Noah Lund']);
+    expect(selectedNames(EV().guests, [])).toEqual([]);
+    expect(selectedNames(null, ['c'])).toEqual([]);
+  });
+  test('the line says two names with "and", and shortens a long pick to two names and a count', () => {
+    expect(namesLine(['Noah Lund', 'Zoe Tan'])).toBe('Noah Lund and Zoe Tan');
+    expect(namesLine(['A A', 'B B', 'C C', 'D D', 'E E'])).toBe('A A, B B and 3 more');
   });
 });

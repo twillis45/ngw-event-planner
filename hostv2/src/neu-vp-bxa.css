@@ -93,7 +93,47 @@
 /* the add box's field is a control the host taps: the tap token high, like every key */
 [data-neu][data-neu][data-neu] .neu-gp-room .neu-g-addin{ height:var(--neu-sz-tap); min-height:var(--neu-sz-tap); line-height:var(--neu-sz-tap); }
 /* a row that wraps to two lines keeps the plate's inset (the row's own 8px was set for one line) */
-[data-neu][data-neu] .neu-gp-room .neu-g-row{ padding-top:var(--neu-sp-gap); padding-bottom:var(--neu-sp-gap); }
+[data-neu][data-neu] .neu-gp-room .neu-g-row, [data-neu][data-neu] .neu-gp-up .neu-g-row{ padding-top:var(--neu-sp-gap); padding-bottom:var(--neu-sp-gap); }
 /* the room and a guest sit inside a plate: the kit's own page frame (its top inset, its padding) gives way to the plate's */
 [data-neu][data-neu][data-neu] .neu-gp-room .view, [data-neu] .neu-gp-detail, [data-neu][data-neu][data-neu] .neu-gp-updates .view{ position:static; padding:0; border:0; overflow:visible; }
 [data-neu] .neu-gp-room .view > *, [data-neu] .neu-gp-updates .view > *{ max-width:none; }
+
+/* ─── THE GUESTS PAIR AT EVERY TABLET WIDTH (owner 12/18/2026, "go with your recommendations"; canvas mocks 768 / 820 / 834 / 1024) ───────────────────────────
+   The head: the ring is the Coming key (a button from 8 names) and the other replies are keys in a column beside it, each the plate's one 52px key (--neu-sz-statKey):
+   the word on the left, its light and number on the right. Each count is said once. A long word wraps inside its key and keeps a gap before the number (at 768 "Can't
+   make it" used to touch its dot). The right plate holds Updates, then Your invite and Your answers, then a quiet keyboard line at its foot. */
+[data-neu] button.neu-gp-ring{ appearance:none; border:0; padding:0; background:none; font:inherit; color:var(--neu-c-ink); cursor:pointer; border-radius:var(--neu-r-pill); }
+[data-neu] button.neu-gp-ring:focus-visible{ outline:2px solid var(--neu-c-ink2); outline-offset:2px; }
+/* Pressed, the ring wears THE ONE SELECTED RECIPE on its groove: the button's own shadow sits under the groove, which covers the whole ring. */
+[data-neu] button.neu-gp-ring[aria-pressed="true"] .neu-gp-groove{ box-shadow:var(--neu-sel); }
+[data-neu] .neu-gp-stats{ grid-template-columns:minmax(0, 1fr); }
+[data-neu] .neu-gp-stats .neu-gp-stat{
+  flex-direction:row-reverse; justify-content:space-between; gap:var(--neu-sp-gap); min-height:var(--neu-sz-statKey); padding:0 var(--neu-sp-gap);
+}
+[data-neu] .neu-gp-stats .neu-gp-statl{ flex:1 1 0; min-width:0; font-size:var(--neu-ty-body); line-height:1.15; text-align:left; color:var(--neu-c-ink); }
+/* The keyboard line: real keys only (NeuGuestsPair KeyLine), small, at the foot of the right plate. */
+[data-neu] .neu-gp-up{ flex:1 1 0; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:var(--neu-sp-gap); }
+[data-neu] .neu-gp-kbd{ margin:0; flex:none; padding-top:0; display:flex; flex-wrap:wrap; gap:var(--neu-sp-gapRow) var(--neu-sp-gap); font-size:var(--neu-ty-note); line-height:1.4; color:var(--neu-c-ink2); }
+[data-neu] .neu-gp-kbdi{ display:inline-flex; align-items:center; gap:var(--neu-sp-gapRow); white-space:nowrap; }
+[data-neu] .neu-gp-kbd kbd{
+  display:inline-flex; align-items:center; justify-content:center; min-width:var(--neu-sz-swatch); padding:0 var(--neu-sp-gapRow); border-radius:var(--neu-r-key);
+  background:var(--neu-c-well); box-shadow:var(--neu-carve); font:inherit; font-weight:700; color:var(--neu-c-ink);
+}
+/* The page's one action sits in the top bar, level with the plates' own edge (the kit's tablet bar centers a 680px column; the pair fills the frame). */
+[data-neu] .gk .tablet .view:has(> .neu-gp) ~ .action{ right:var(--neu-sp-pad); }
+
+/* The pair on an iPad: neu-ip.css wraps every Guests page in ONE raised plate (768–1023). The pair is two plates of its own, so that wrapper gives way (and so does the same
+   wrapper on the room and the updates page nested inside them): the page keeps its top inset under the Back key, nothing else. Four or five attributes outrank neu-ip's three plus its :not(:has()) argument. */
+[data-neu][data-neu][data-neu][data-neu] .gk[data-guests-kit] .tablet .view:has(> .neu-gp){
+  margin:0; height:100%; padding-top:0;   /* the kit's own transparent border-top is the Back key's band; the plate wrapper's extra margin is not needed */
+  padding-left:var(--neu-sp-pad); padding-right:var(--neu-sp-pad); border-radius:0; background:none; box-shadow:none;
+}
+[data-neu][data-neu][data-neu][data-neu] .gk[data-guests-kit] .tablet .view:has(> .neu-gp) > h1.lt{ margin-top:0; }
+[data-neu][data-neu][data-neu][data-neu][data-neu] .gk[data-guests-kit] .neu-gp-room .view, [data-neu][data-neu][data-neu][data-neu][data-neu] .gk[data-guests-kit] .neu-gp-updates .view{
+  margin:0; height:auto; padding:0; border-radius:0; background:none; box-shadow:none;
+}
+
+/* A sheet on a tablet or wider (the guest sheet, More, the nudge) floats off the foot of the screen: the scrim seats it with the page's own inset under it, and it is rounded all round
+   (on a phone it stays docked, flush, with its top corners only). */
+[data-neu][data-neu] .gk[data-guests-kit] .tablet .scrim{ padding-bottom:var(--neu-sp-pad); }
+[data-neu][data-neu] .gk[data-guests-kit] .tablet .scrim > .gk-sheet{ border-radius:var(--neu-r-pane); }
