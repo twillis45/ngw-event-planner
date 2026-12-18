@@ -11,6 +11,7 @@ import { kidsCountAfterRoster } from './kidsCountAfterRoster';
 import { confirmedRsvpCovers } from './confirmedCovers';
 import { guestToldMap, isTold, recordTold, clearTold } from './guestTold';
 import { toCSV, COLUMNS, exportFileSlug } from './csvParsers';
+import { stampContactAdded } from './contactAdded';
 import { cleanEmail, phoneForStore, emailProblem, phoneProblem, contactProblem, normalizePhone } from './contactFormat';
 
 /** About how many are coming. A caterer count, once set, follows the host's number. */
@@ -292,9 +293,11 @@ const thanksExclusive = (fields) => {
  * One field (or several) on one guest. The kids count is the engine's portion
  * knob (kids eat lighter), so it follows the roster on every write.
  */
-export function guestFieldEdit(event, i, fields, msg) {
+export function guestFieldEdit(event, i, fields, msg, { now } = {}) {
   const f = thanksExclusive(fields);
-  const gs = ((event && event.guests) || []).map((g, ix) => (ix === i ? { ...g, ...f } : g));
+  const was = (event && event.guests) || [];
+  // A contact added to a guest who had none, once the invite is out, is stamped (lib/contactAdded).
+  const gs = stampContactAdded(event, was, was.map((g, ix) => (ix === i ? { ...g, ...f } : g)), now);
   return { patch: { guests: gs, kidsCount: kidsCountAfterRoster(event, gs) }, msg };
 }
 
@@ -303,10 +306,11 @@ export function guestFieldEdit(event, i, fields, msg) {
  * Calling guestFieldEdit once per guest would each start from the same roster, so the last write would win; this is one pass.
  * An index not on the roster is ignored. One guest through here is guestFieldEdit exactly.
  */
-export function guestsFieldEdit(event, indices, fields, msg) {
+export function guestsFieldEdit(event, indices, fields, msg, { now } = {}) {
   const on = new Set(indices);
   const f = thanksExclusive(fields);
-  const gs = ((event && event.guests) || []).map((g, ix) => (on.has(ix) ? { ...g, ...f } : g));
+  const was = (event && event.guests) || [];
+  const gs = stampContactAdded(event, was, was.map((g, ix) => (on.has(ix) ? { ...g, ...f } : g)), now);
   return { patch: { guests: gs, kidsCount: kidsCountAfterRoster(event, gs) }, msg };
 }
 

@@ -224,6 +224,8 @@ const SELF_PINNED = [
   '**/theGuestsPageKeepsItsOneButton.spec.mjs',
   // Its own viewport, 390 (a shared link has no late guests, R1 12/3/2026).
   '**/aSharedLinkHasNoLateGuests.spec.mjs',
+  // Its own viewport, 390 (a contact added after the invite went out brings the key back, owner 12/18/2026).
+  '**/aContactAddedAfterTheInviteBringsTheKeyBack.spec.mjs',
   // Its own viewport, 390 (a shared-link guest is nudged by text, owner 12/3/2026).
   '**/aSharedLinkGuestIsNudgedByText.spec.mjs',
   // Its own viewports, 390 and 1194, on its own 5277 bundle (a signed-in host is never told to sign in, owner's iPad 12/8/2026).

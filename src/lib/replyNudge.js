@@ -75,20 +75,25 @@ export function nudgeRecipients(event, now, { only } = {}) {
   // own phone. The app's email never goes to them until the attorney answers
   // who the sender is (ATTORNEY_PACKET_2026-12 Q10); one with only an email is
   // listed apart in `linkEmailOnly`, not counted as reached.
-  const byLink = !guests.some((g) => g && wasInvited(event, g))
+  // A guest stamped contactAddedAt (lib/contactAdded) was added after the invite
+  // went out: her record, if any, is the late send, not the base list's, and
+  // until it is sent to her she has not had the invite (invite first, then nudge).
+  const byLink = !guests.some((g) => g && !g.contactAddedAt && wasInvited(event, g))
     && (!!event.invitesSentAt || guests.some((g) => g && rsvpHasResponded(g)));
   for (const g of guests) {
     // `only`: one guest the host chose by name (the guest sheet's "Nudge Ava",
     // 11/28/2026). Same rule for how; the 3-day spacing is the batch's, not hers.
     if (onlyList ? (!g || !onlyList.has(g.id)) : only != null && (!g || g.id !== only)) continue;
-    if (!g || g.id == null || !(byLink || wasInvited(event, g))) continue;
+    if (!g || g.id == null) continue;
+    const recorded = wasInvited(event, g);
+    if (!(recorded || (byLink && !g.contactAddedAt))) continue;
     out.invited += 1;
     if (rsvpHasResponded(g)) { out.answered += 1; continue; }
     if ((only == null || onlyList) && nudgedRecently(g, now)) { out.recentlyNudged += 1; out.recentAt.push(timeOf(g.nudgedAt)); continue; }
     const email = String(g.email || '').trim();
     const phone = digitsOf(g.phone);
     const who = { id: g.id, name: String(g.name || '').trim() };
-    if (byLink) {
+    if (byLink && !recorded) {
       if (phone.replace(/\D/g, '').length >= 7) out.text.push({ ...who, phone });
       else if (email && !isMalformedEmail(email)) out.linkEmailOnly.push(who);
       else out.unreachable.push(who);
