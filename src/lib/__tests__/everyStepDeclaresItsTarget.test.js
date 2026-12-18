@@ -18,7 +18,7 @@ const fs = require('fs');
 const path = require('path');
 const pbm = require('../playbooks');
 const { checklistRouteFor } = require('../taskRoute');
-const { stepTargetKey, targetFor, isKnownTarget, everyDeclaredStep, withHiredRole } = require('../stepTarget');
+const { stepTargetKey, targetFor, isKnownTarget, everyDeclaredStep, withHiredRole, STEP_HIRES } = require('../stepTarget');
 const { editorKindFor } = require('../heroEditor');
 
 const asOf = new Date('2026-11-23T12:00:00');
@@ -853,5 +853,24 @@ describe('"Then, in order" reads declared kinds and never drops a step', () => {
     expect(body).toMatch(/actionRoute\(event, a\)/);
     expect(body).not.toMatch(/\.test\(|\.match\(|a\.title/);
     expect(body).not.toMatch(/name the venue|add the location|pick the place/i);
+  });
+});
+
+// A step that names a hiring role names one its playbook really lists (STEP_HIRES is keyed by step id: a wrong id or role string fails here,
+// where the checklist test above compares the role route with itself).
+describe('a step that is one hire names a role its playbook lists', () => {
+  test('every STEP_HIRES entry is a vendors-target step whose playbook has that hiring role', () => {
+    const { getPlaybook } = require('../playbooks');
+    const seen = new Set();
+    for (const pb of pbm.ALL_PLAYBOOKS) {
+      for (const step of everyDeclaredStep(pb)) {
+        const role = STEP_HIRES[step.id];
+        if (!role || step.target !== 'vendors') continue;
+        seen.add(step.id);
+        const roles = ((getPlaybook(pb.type) || {}).vendors || []).map((c) => c && c.category);
+        expect({ type: pb.type, step: step.id, role, listed: roles.includes(role) }).toEqual({ type: pb.type, step: step.id, role, listed: true });
+      }
+    }
+    expect([...seen].sort()).toEqual(Object.keys(STEP_HIRES).sort());
   });
 });

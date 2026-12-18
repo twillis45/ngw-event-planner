@@ -10,6 +10,7 @@ import { landingSelectors, landingKey } from '../src/landingTargets.js';
 import { calendarItems } from '@app/lib/planCalendar';
 import { STEP_TARGETS, firstUndoneVendorRoute } from '@app/lib/stepTarget';
 import { checklistRouteFor, stepRoute, actionRoute } from '@app/lib/taskRoute';
+import { stepTargetFor } from '@app/lib/stepTarget';
 
 const read = (f) => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
 const NOW = new Date('2026-12-18T10:00:00');
@@ -88,6 +89,11 @@ describe('a step that is one hire opens Hiring on that role (by the step id, nev
     expect(stepRoute(DAYP, 'pbt-cl-dp-t_bookdj')).toEqual(want);
     expect(actionRoute(DAYP, { taskId: 'pbt-cl-dp-t_bookdj' })).toEqual(want);
     expect(checklistRouteFor('x', { taskId: 'pbt-cl-dp-t_bookdj' }, DAYP).route).toEqual(want);
+  });
+  it('the Coming up rows build their route through the same builder (stepTargetFor), so they name the role too', () => {
+    expect(stepTargetFor(COOK, { id: 'pbt-cl-cook-t_music' }).route).toEqual({ tab: 'Vendors', focusField: 'vendor-add', vendorRole: 'DJ' });
+    expect(stepTargetFor(DAYP, { id: 'pbt-cl-dp-t_bookdj' }).route).toEqual({ tab: 'Vendors', focusField: 'vendor-add', vendorRole: 'DJ' });
+    expect(read('HostShellV2.jsx')).toMatch(/const st = u\.taskId \? stepTargetFor\(event, \{ id: u\.taskId \}\)/);
   });
   it('another step that opens Hiring keeps the first-open-role landing, with no role', () => {
     const r = stepRoute(DAYP, 'pbt-cl-dp-t_food');

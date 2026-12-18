@@ -133,7 +133,9 @@ test.describe('review fixes (12/18/2026)', () => {
     await boot(page, FX.money, { calm: true });
     await calmUp(page);
     const lead = 'Send payment to DJ Marlo';
-    await page.locator('.neu-calm-row', { hasText: lead }).click();
+    const tapped = page.locator('.neu-calm-row', { hasText: lead });
+    await expect(tapped, 'the row the test taps is on the calm entry').toHaveCount(1);
+    await tapped.click();
     await calmGone(page);
     await page.waitForTimeout(600);
     const ev = await savedEvent(page, FX.money.id);
@@ -143,6 +145,9 @@ test.describe('review fixes (12/18/2026)', () => {
     await expect(page.locator('body')).not.toContainText(/balance marked paid/i);
     // It opened the vendor's card on the money, where the host records the payment herself.
     await expect(page.locator('#v-cost-v-dj')).toBeAttached({ timeout: 6000 });
+    await expect(page.locator('[data-vtabkey="money"][aria-selected="true"], [data-vtabkey="money"][aria-pressed="true"], [data-vtab-on="money"]').first()).toBeVisible();
+    await expect(page.locator('body')).toContainText('DJ Marlo');
+    await expect(page.getByRole('button', { name: /Mark paid in full/ }).first(), 'the balance is still waiting to be recorded by a hold').toBeVisible();
   });
   test('Enter on a focused calm row opens that row’s item, not the plan', async ({ page }) => {
     await boot(page, FX.dayparty, { calm: true });

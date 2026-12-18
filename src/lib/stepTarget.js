@@ -294,7 +294,7 @@ export function stepIsSetComposite(event, row) {
 
 // The steps that are ONE hire: the Hiring role their step is about, declared here by the step's id (never its words). The step's button
 // opens Hiring on that role's Hire key, not on whichever role is first.
-const STEP_HIRES = Object.freeze({ t_bookdj: 'DJ', t_music: 'DJ' });
+export const STEP_HIRES = Object.freeze({ t_bookdj: 'DJ', t_music: 'DJ' });
 /** withHiredRole(event, row, target) → the target, its route naming the role to land on when the step is one hire. */
 export function withHiredRole(event, row, t) {
   if (!t || !t.route || t.key !== 'vendors') return t;
@@ -305,7 +305,7 @@ export function withHiredRole(event, row, t) {
 
 /** stepTargetFor(event, row) → targetFor(stepTargetKey(event, row), event). */
 export function stepTargetFor(event, row) {
-  return targetFor(stepTargetKey(event, row), event);
+  return withHiredRole(event, row, targetFor(stepTargetKey(event, row), event));
 }
 
 /** Every declared step a playbook can put on a checklist (the census walks it). */
