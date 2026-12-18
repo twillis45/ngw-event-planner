@@ -41,9 +41,9 @@ export function ringGradient(counts, of) {
   return 'conic-gradient(' + stops.join(', ') + ')';
 }
 
-function Readout({ n, label, light }) {
+function Readout({ n, stat, label, light }) {
   return (
-    <div className="neu-gp-stat" data-stat={label}>
+    <div className="neu-gp-stat" data-stat={stat}>
       <span className="neu-gp-statn"><i className={'neu-light ' + light} aria-hidden="true" /><b>{n}</b></span>
       <span className="neu-gp-statl">{label}</span>
     </div>
@@ -68,12 +68,12 @@ function Summary({ counts, of, filterable, replyKey, setReplyKey, selecting }) {
       {filterable
         ? <button type="button" className="neu-gp-ring is-key" data-gp-ring data-stat="Coming" data-reply-key="yes" aria-pressed={replyKey === 'yes'}
           aria-label={'Coming, ' + counts.yes + ' of ' + total + (replyKey === 'yes' ? ', showing only these' : ', show only these')} onClick={() => setReplyKey(replyKey === 'yes' ? null : 'yes')}>{core}</button>
-        : <div className="neu-gp-ring" role="img" data-gp-ring aria-label={said}>{core}</div>}
+        : <div className="neu-gp-ring" role="img" data-gp-ring data-stat="Coming" aria-label={said}>{core}</div>}
       <div className="neu-gp-stats" data-gp-stats>
         {/* From 8 names the keys are the reply filter (NeuReplyKeys); under that they are readouts. */}
         {keys.map(([k, label, full, light, wide]) => (filterable
           ? <ReplyKey key={k} k={k} n={counts[k]} label={label} text={wide} full={full} light={light} on={replyKey === k} className="neu-gp-stat" onTap={() => setReplyKey(replyKey === k ? null : k)} />
-          : <Readout key={k} n={counts[k]} label={wide} light={light} />))}
+          : <Readout key={k} n={counts[k]} stat={label} label={wide} light={light} />))}
       </div>
     </div>
   );

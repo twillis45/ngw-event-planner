@@ -46,7 +46,6 @@
   "hostv2/src/HostShellV2.jsx": "Toast action button (\"Open the contract\"), not a lit key.",
   "hostv2/src/LodgingCockpit.jsx": "Panel heading (START HERE).",
   "hostv2/src/NeuBxB.jsx": "Pane heading (Start to finish).",
-  "hostv2/src/NeuGuestsPair.jsx": "A status readout label (Open), not a key.",
   "hostv2/src/NeuInviteDesign.jsx": "aria-label of a stepper arrow (Next look).",
   "hostv2/src/NeuShellRail.jsx": "aria-label of the rail's calendar button.",
   "hostv2/src/NeuStuck.jsx": "A section heading (Next move); the key beside it is nc.actionLabel, now the cue's own words.",

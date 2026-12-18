@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-18",
+    "through": "next",
+    "headline": "Guests now has two panes on a tablet",
+    "bullets": [
+      "On an iPad, Guests shows your replies on the left and Updates and questions on the right. The ring is your Coming key, and Maybe, No reply and Can't make it sit beside it.",
+      "Choose Select guests and the right pane becomes the list of who you picked, with keys to mark them, nudge the ones you can reach, or remove them. Selecting sends nothing.",
+      "Press the arrow keys to move between names, / to find, N to add a name and S to select."
+    ]
+  },
+  {
     "date": "2026-12-17",
     "through": "next",
     "headline": "The call in front of you leads the list",

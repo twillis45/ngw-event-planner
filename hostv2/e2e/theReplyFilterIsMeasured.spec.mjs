@@ -51,17 +51,14 @@ for (const theme of ['dark', 'light']) for (const [w, h] of [[390, 844], [820, 1
     const bg = await pageBg(page);
     const shot = (n) => page.screenshot({ path: path.join(OUT, `${w}-${theme}-${n}.png`) });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'no sideways scroll').toBe(true);
-    if (w === 820) {   // the classic grouped list keeps its fold: nothing here changed
-      await expect(page.locator('[data-reply-key]')).toHaveCount(0);
-      await shot('everyone'); test.info().annotations.push({ type: 'theme', description: theme + ' bg ' + bg }); return;
-    }
-    const wide = w >= 1024;
+    // 12/18/2026: 601-1023 is the two-pane Guests now (820 was the classic grouped list with no reply keys), so 820 is measured as the wide pair, with the ring as the Coming key.
+    const wide = w >= 601;
     const keys = page.locator(wide ? '[data-gp-pane="replies"] button[data-reply-key]' : '[data-reply-strip] button[data-reply-key]');
     await expect(keys).toHaveCount(4);
     const sizes = await keys.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
     for (const [kw, kh] of sizes) { expect(kw).toBeGreaterThanOrEqual(44); expect(kh).toBeGreaterThanOrEqual(44); }
     const K = wide ? '[data-gp-pane="replies"] button[data-reply-key="yes"]' : '[data-reply-strip] button[data-reply-key="yes"]';
-    const c = { word: await contrastOf(page, K + ' .neu-rk-l'), count: await contrastOf(page, K + ' b') };
+    const c = { word: await contrastOf(page, K + (wide ? ' .neu-gp-core small' : ' .neu-rk-l')), count: await contrastOf(page, K + (wide ? ' .neu-gp-core b' : ' b')) };   // wide: the Coming key is the ring, its word under its number
     expect(c.word, 'tile word contrast').toBeGreaterThanOrEqual(4.5); expect(c.count, 'tile count contrast').toBeGreaterThanOrEqual(4.5);
     await shot('everyone');
     await page.locator(K).click();

@@ -64,13 +64,15 @@ for (const vp of VIEWPORTS) test('Guests, replies beside updates and questions, 
     await expect(left.locator('[data-stat="Coming"] b')).toHaveText('4');
     await expect(left.locator('[data-stat="No reply"] b')).toHaveText('2');
     await expect(left.locator('[data-stat="Can’t"] b')).toHaveText('1');
-    await expect(left.locator('[data-stat="Open"] b')).toHaveText('5');                  // 12 planned, 7 named
-    expect(await css(page, '[data-stat="Coming"]', 'minHeight')).toBe(px(TOK.size.stat));
+    // 12/18/2026 (tablet pair): the "Open" readout is the plate's own "5 seats open" line (12 planned, 7 named), said once; a readout is a key's height (statKey).
+    await expect(left.locator('[data-neu-g-counts], [data-gp-pane="replies"]').first()).toContainText('5 seats open');
+    expect(await css(page, '[data-stat="No reply"]', 'minHeight')).toBe(px(TOK.size.statKey));
     // the arcs paint: the ring's gradient names the status tokens, never a colour of its own
     expect(await left.locator('.neu-gp-arcs').evaluate((el) => el.getAttribute('style'))).toMatch(/var\(--neu-status-done\)[\s\S]*var\(--neu-status-now\)/);
-    await expect(here.locator('.neu-af-cta')).toHaveCount(1);                              // ONE lit key on the screen
-    expect(await css(page, '[data-gp-nudge]', 'height')).toBe(px(TOK.size.cta));
-    await expect(left.locator('[data-gp-nudge]')).toContainText('Sam and Lena');
+    // 12/18/2026: the one lit key is the page's action in the top bar (UX_13 §2), not the foot of the left plate.
+    await expect(here.locator('.action [data-gp-nudge]')).toHaveCount(1);                  // ONE lit key on the screen
+    await expect(here.locator('.action [data-gp-nudge]')).toContainText('Sam and Lena');
+    await expect(left.locator('[data-gp-nudge]')).toHaveCount(0);
     await audit(page, '[data-gp-pane="replies"]', 'the replies plate');
     await shot(page, vp, '1-replies-and-updates');
   });
