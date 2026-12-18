@@ -3908,9 +3908,8 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
    The lines under it span the row so a long note wraps instead of squeezing
    the buttons beside it. */
 .helper-send:disabled{ opacity:.6; cursor:progress; }
-.helper-answer, .helper-handoff, .helper-send-error{ flex:0 0 100%; display:block; white-space:normal; }
+.helper-answer, .helper-send-error{ flex:0 0 100%; display:block; white-space:normal; }
 .helper-answer[data-answer="declined"], .helper-send-error{ color:var(--warn); }
-.helper-handoff .mini{ margin-left:var(--sp-2); }
 /* The host reads the helper's message before it goes (owner markup 12/11/2026). */
 .helper-draft{ margin-top:var(--sp-2); }
 .helper-draft-k{ display:block; font-size:var(--t-body-s); color:var(--muted); margin-bottom:var(--sp-1); }

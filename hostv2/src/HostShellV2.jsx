@@ -90,7 +90,7 @@ import SignInCheck, { signInCheckOn } from '@app/components/SignInCheck';
 import { signInSendDecision, signInErrorText } from '@app/lib/signInCheckGate';
 import { signUpData, MARKETING_OPT_IN_LABEL } from '@app/lib/marketingConsent';
 import { domainMove, moveNotice } from '@app/lib/domainMove';
-import { draftInvite, inviteVoicesFor, eventCulturalMeta, draftShoppingList, draftVendorOutreach, draftRsvpChase, draftHelperBrief, draftHelperConfirm, draftVendorReconfirm, hasToastMaterial, draftToast, draftGuestUpdate, draftParkingInstructions, draftDietaryNote, draftDayBeforeDetails, draftVendorPaymentReminder, draftLodgingNote, draftRidesNote, draftGettingHereNote, draftGuestBrief, timePhrase, decisionApproach, draftVenueInquiry, venueSearchUrl, vendorSearchUrl, draftTripDetails } from '@app/lib/doItForMe';
+import { draftInvite, inviteVoicesFor, eventCulturalMeta, draftShoppingList, draftVendorOutreach, draftRsvpChase, draftHelperBrief, draftVendorReconfirm, hasToastMaterial, draftToast, draftGuestUpdate, draftParkingInstructions, draftDietaryNote, draftDayBeforeDetails, draftVendorPaymentReminder, draftLodgingNote, draftRidesNote, draftGettingHereNote, draftGuestBrief, timePhrase, decisionApproach, draftVenueInquiry, venueSearchUrl, vendorSearchUrl, draftTripDetails } from '@app/lib/doItForMe';
 // A PER-UNIT RATE IS NOT FORMATTED BY `fmt`. See src/lib/perUnitText.js: whole
 // dollars turned $0.20/lb of ice into "$0/lb" on 84 of the corpus's 440
 // per-unit lines. One definition, shared with the CRA food sheet.
@@ -419,7 +419,7 @@ import { summarizeWhoIsConfirmed, whoIsConfirmedLines, whoIsConfirmedGroups } fr
 import { mintVendorBriefLinkResult, mintStatusClass, isVendorBriefApiConfigured, fetchVendorConfirmations } from '@app/lib/api/vendorBrief';
 import { isSendGated } from '@app/lib/sendGated';
 import { mintHelperLinkResult, isHelperLinkApiConfigured, fetchHelperConfirmations, emailHelperJob, helperEmailWords } from '@app/lib/api/helperLink';
-import { helperJobMessage, helperLinkPatch, helperHandoffPatch, helperMintWhy } from '@app/lib/helperJob';
+import { helperMessageFor, helperReach, helperLinkPatch, helperLinkNotice, helperPageUrl } from '@app/lib/helperJob';
 import { appEmailWords, messageEmailResult } from '@app/lib/appEmail';
 import PolicyLinks from './PolicyLinks.jsx';
 import { VersionAndWhatsNew } from './WhatsNew.jsx';
@@ -8843,6 +8843,7 @@ export default function HostShellV2() {
   // The send confirm's folded message: "Show all" (owner, 11/24/2026: render s2-4).
   const [draftMsgOpen, setDraftMsgOpen] = useState(false);
   const [sendingEmail, setSendingEmail] = useState(false); // slice (b): one send at a time
+  const [helperMail, setHelperMail] = useState(null);       // the helper email's wait or answer: { busy } | { ok } | { ok:false, kind }
   // One checkout at a time: a second tap on a slow network opened a second
   // Stripe session (Nielsen re-run N7, 2026-11-02).
   const [openingCheckout, setOpeningCheckout] = useState(false);
@@ -8862,6 +8863,7 @@ export default function HostShellV2() {
     const kept = draftEditsRef.current[draftEditKey((opts && opts.editTitle) || title)];
     setDraftBody(kept != null ? kept : null);
     setDraftMsgOpen(false);
+    setHelperMail(null);
     // Optional queue: remaining {title, body, name} items for "message
     // everyone" flows (one separate draft per person, reviewed/sent one at a
     // time through the SAME real handoffs below — never a silent bulk send).
@@ -8878,6 +8880,11 @@ export default function HostShellV2() {
       // told. Null for every draft that has nothing to declare.
       notice: (d && typeof d === 'object' && d.notice) || null,
       vendorId: (opts && opts.vendorId) || null,
+      // `helperId`: a helper-directed draft (owner, 12/18/2026: ONE helper
+      // message, one sheet). Its Text goes to their number, its Email button
+      // to their address, and a recorded handoff lands under "Helpers" in
+      // Messages (the ledger's `about`).
+      helperId: (opts && opts.helperId) || null,
       // THE INVITE ITSELF (owner, live, 11/18/2026): a send recorded from this
       // draft also credits "Send the invite", which reads invitesSentAt alone.
       sendsInvite: !!(opts && opts.sendsInvite),
@@ -8909,36 +8916,54 @@ export default function HostShellV2() {
     const q = (sheet && sheet.queue) || [];
     if (!q.length) return;
     const [next, ...rest] = q;
+    // A helper's message is written (and its link made) when its turn comes.
+    if (next.helperId) { openHelperDraft(next.helperId, rest.map((x) => x.helperId)); return; }
     const kept = draftEditsRef.current[draftEditKey(next.title)];
     setDraftBody(kept != null ? kept : null);
     setSheet({ kind: 'draft', title: next.title, body: next.body, queue: rest.length ? rest : null, from: (sheet && sheet.from) || null });
   };
-  // "Message all helpers", one click: builds ONE personalized draft per
-  // deduped helper (their own responsibilities only, via draftHelperConfirm),
-  // opens the first, queues the rest. Each still goes through the real
-  // send/text/whatsapp/copy handoffs individually — no silent bulk send.
+  // ── ONE HELPER MESSAGE, ONE SHEET (owner, 12/18/2026) ─────────────────────
+  // "we shouldn't have several paths doing different things." Every door that
+  // writes to a helper ("Draft helper messages", the checklist row's "Send
+  // <name> their job") opens THIS: the comms sheet on the one message
+  // (lib/helperJob helperMessageFor, the one composer), with their confirm link
+  // made first. A link that can't be made opens the draft without it and says
+  // so; it never claims one. The host reads and edits it; Text, Email (when
+  // they have an address), Share, Copy and "Mark it sent" are the sheet's, and
+  // each records under "Helpers" in Messages.
+  const openHelperDraft = async (helperId, queueIds) => {
+    if (helperOpening) return;
+    { const og = outwardGaps(event, 'helper'); if (og.length) { toast(outwardPrompt(og) + ' Nothing was sent.'); return; } }
+    const probe = helperMessageFor({ event, profile, helperId, link: '' });
+    if (!probe) { toast('Nothing to draft for them yet — add a few more details first.'); return; }
+    setHelperOpening({ helperId });
+    let link = ''; let notice = null;
+    try {
+      let appUrl = null;
+      try { appUrl = publicAppUrl(); } catch { appUrl = null; }
+      if (!appUrl) notice = helperLinkNotice('no-address', probe.first);
+      else {
+        const r = await mintHelperLinkResult(event.id, probe.name);
+        if (r.ok) {
+          link = helperPageUrl(appUrl, r.code);
+          // The ledger: which helpers have a link. Silent, deduped, and true whether or not the host sends.
+          try { const lp = helperLinkPatch(event, helperId); if (Object.keys(lp).length) patchEvent(lp); } catch { /* best-effort; the link itself exists */ }
+        } else notice = helperLinkNotice(r.kind, probe.first);
+      }
+    } finally { setHelperOpening(null); }
+    const m = helperMessageFor({ event, profile, helperId, link });
+    if (!m) return;
+    const queue = (queueIds || []).map((id) => helperMessageFor({ event, profile, helperId: id, link: '' })).filter(Boolean)
+      .map((q) => ({ title: q.title, name: q.name, helperId: q.helperId }));
+    openDraft(m.title, { subject: m.subject, body: m.body, notice }, queue.length ? queue : null, { helperId });
+  };
+  // "Draft helper messages", one click: the first helper's message opens, the
+  // rest are queued. Each still goes through the real send/text/email/copy
+  // handoffs individually — no silent bulk send.
   const startHelperMessages = () => {
     const people = helperData.helpers || [];
     if (!people.length) { toast('No helpers to message yet.'); return; }
-    const drafts = people.map(h => {
-      const mine = (helperData.responsibilities || []).filter(r => r.helperId === h.id);
-      // Slice B: their OWN run-of-show rows ride the draft — exact name (or an
-      // unambiguous first name) on a row the host authored, host times only.
-      const hn = String(h.name || '').trim().toLowerCase();
-      const hFirst = hn.split(/\s+/)[0] || '';
-      const dayRows = (() => {
-        try {
-          return (effectiveRos(event) || []).filter(r => {
-            const o = String((r && r.owner) || '').trim().toLowerCase();
-            return o && (o === hn || (hFirst.length >= 4 && o === hFirst));
-          });
-        } catch { return []; }
-      })();
-      const d = draftHelperConfirm(event, profile, h, mine, dayRows);
-      return { title: 'Confirm with ' + h.name, body: [d.subject, d.body].filter(Boolean).join('\n\n'), name: h.name };
-    }).filter(x => x.body.trim());
-    if (!drafts.length) { toast('Nothing to draft yet — add a few more details first.'); return; }
-    openDraft(drafts[0].title, drafts[0].body, drafts.slice(1));
+    openHelperDraft(people[0].id, people.slice(1).map((h) => h.id));
   };
   // Tone variants are DETERMINISTIC rewrites of the same facts — mechanical
   // tightening/warming, never invented content (no fake AI doctrine).
@@ -11513,10 +11538,9 @@ export default function HostShellV2() {
   // helpers have a link, so the read-back only runs for an event that has one
   // (a mint needed the same credential, so it is never a request bound to 401).
   const [helperAnswers, setHelperAnswers] = useState([]);
-  const [helperSend, setHelperSend] = useState(null);   // { taskId, href, first, body, busy, error }
-  const [helperEmail, setHelperEmail] = useState(null); // { taskId, busy } | { taskId, ...emailHelperJob result }
+  const [helperOpening, setHelperOpening] = useState(null);   // { helperId } while their link is being made
   const [nudgeEmail, setNudgeEmail] = useState(null);   // { guestId, busy } | { guestId, ...messageEmailResult }
-  useEffect(() => { setHelperSend(null); setHelperEmail(null); setNudgeEmail(null); }, [eventId]);
+  useEffect(() => { setHelperOpening(null); setNudgeEmail(null); }, [eventId]);
   // THE NUDGE'S DELIVERY, ON ITS GUEST'S ROW (owner ruling, 11/20/2026): the
   // server's own report, read through the Messages view's one read, only while
   // the guest list is open and only when some guest was nudged by email.
@@ -11588,86 +11612,6 @@ export default function HostShellV2() {
   }, [event.id, ownsEvent, photosInPlay]); // eslint-disable-line react-hooks/exhaustive-deps
   // The helper who holds a checklist row, as the helper engine names them.
   const helperForTask =(taskId) => (helperData.responsibilities || []).find(r => r.itemType === 'task' && r.itemId === taskId) || null;
-  const sendHelperJob = async (taskId) => {
-    const resp = helperForTask(taskId);
-    if (!resp) return;
-    // Nothing goes out with a placeholder (lib/outwardReady, cause 6).
-    { const og = outwardGaps(event, 'helper'); if (og.length) { toast(outwardPrompt(og) + ' Nothing was sent.'); return; } }
-    const first = String(resp.helperName || 'them').split(/\s+/)[0];
-    let appUrl;
-    try { appUrl = publicAppUrl(); }
-    catch { toast(`The public link address is missing, so ${first}'s link can't be made. Nothing was sent.`); return; }
-    setHelperSend({ taskId, busy: true });
-    const r = await mintHelperLinkResult(event.id, resp.helperName);
-    if (!r.ok) { setHelperSend({ taskId, error: helperMintWhy(r.kind, first) }); return; }
-    // The message, text-or-share and email are lib/helperJob (B3, 11/26/2026).
-    // EMAIL GOES FROM THE APP
-    // (owner, 11/20/2026): a helper with an email has its own button, "Email
-    // <name> their job" (emailHelperFor); this one is the phone's text, or the
-    // share sheet when there is no number.
-    const m = helperJobMessage({ event, profile, helperId: resp.helperId, code: r.code, appUrl });
-    if (!m) return;
-    const { href, body, hasEmail } = m;
-    setHelperSend({ taskId, href, first, body, hasEmail, channel: m.channel });
-    // THE HANDOFF IS RECORDED (Messages view, owner 11/20/2026): the send
-    // ledger's host-attested `handed_off`, at the moment the host's own phone
-    // takes the message — the composer opened, the share sheet completed, or
-    // the clipboard took it. Never "Sent", and a cancelled share records
-    // nothing. Before this, a helper ask left no record but helperLinkIds.
-    const handoff = (channel) => helperHandoffPatch(event, resp, channel);
-    // The ledger: which helpers have a link. Silent, deduped, and true whether
-    // or not the host goes on to send — a link exists either way.
-    let linkPatch = {};
-    try { linkPatch = helperLinkPatch(event, resp.helperId); } catch { /* best-effort; the link itself already exists */ }
-    // THE HOST READS IT FIRST (owner markup 12/11/2026: "allow host to view
-    // message and edit it before sending"). The message opens here, editable;
-    // nothing leaves until the host taps Text or Share, and the handoff is
-    // recorded at THAT tap (handHelperOff), with the words the host kept.
-    if (Object.keys(linkPatch).length) { try { patchEvent(linkPatch); } catch { /* best-effort */ } }
-    setHelperSend({ taskId, href, smsTo: href ? String(href).split('?')[0] : null, first, body, hasEmail, channel: m.channel });
-  };
-  const editHelperDraft = (taskId, text) => setHelperSend((s) => (s && s.taskId === taskId ? { ...s, body: text } : s));
-  // The tap that hands the edited words to the host's own phone. Text opens
-  // Messages through the link itself (a real <a href>, so iOS honours it);
-  // Share opens the share sheet, and Copy is the last resort. A cancelled
-  // share records nothing; "Sent" is never claimed.
-  const handHelperOff = async (taskId, via) => {
-    const resp = helperForTask(taskId);
-    const cur = helperSend && helperSend.taskId === taskId ? helperSend : null;
-    if (!resp || !cur) return;
-    const body = String(cur.body || '').trim();
-    const rec = (channel) => { if (resp.helperId) { try { patchEvent(helperHandoffPatch(event, resp, channel)); } catch { /* best-effort */ } } };
-    if (via === 'sms') { rec('sms'); setHelperSend((s) => (s && s.taskId === taskId ? { ...s, handed: 'sms' } : s)); return; }
-    try {
-      if (navigator.share) { await navigator.share({ text: body }); rec('share'); setHelperSend((s) => (s && s.taskId === taskId ? { ...s, handed: 'share' } : s)); return; }
-    } catch { /* cancelled or unsupported — fall through to copy */ }
-    try {
-      await navigator.clipboard.writeText(body);
-      rec('copy');
-      setHelperSend((s) => (s && s.taskId === taskId ? { ...s, handed: 'copy' } : s));
-      toast(`Copied. Send it to ${cur.first} your usual way; nothing was sent from here.`);
-    }
-    catch { /* the message is on screen to copy by hand */ }
-  };
-  // THE APP EMAILS THE HELPER (owner, 11/20/2026). The server finds the
-  // helper's saved address, sends the ask in the invite's frame, and records
-  // it for Messages. The button says what it does, shows its wait, and a
-  // refusal or a failure in place; "Emailed" only when the server accepted it.
-  const emailHelperFor = async (taskId) => {
-    const resp = helperForTask(taskId);
-    if (!resp || (helperEmail && helperEmail.busy)) return;
-    setHelperEmail({ taskId, busy: true });
-    const r = await emailHelperJob(event.id, resp.helperName);
-    trackHelperEmail(r);   // ok, or the failure's kind; never who (lib/flowAnalytics)
-    setHelperEmail({ taskId, ...r });
-    if (r.ok && resp.helperId) {
-      try {
-        const cur = Array.isArray(event.helperLinkIds) ? event.helperLinkIds : [];
-        if (!cur.includes(resp.helperId)) patchEvent({ helperLinkIds: [...cur, resp.helperId] });
-      } catch { /* best-effort; the server holds the link and the record */ }
-    }
-  };
-
   // DEFINED HERE, AFTER `confirmationByVendor`, AND THAT PLACEMENT IS THE FIX.
   // It first sat with the other refs near the top and the app would not boot:
   // "Cannot access 'confirmationByVendor' before initialization". A
@@ -24598,7 +24542,7 @@ export default function HostShellV2() {
               const recordSend = (channel) => {
                 // `about`: who the draft was for, as this sheet KNOWS it — the
                 // Messages view groups by it (owner, 11/20/2026). Never inferred.
-                const about = sheet.vendorId ? { kind: 'vendor', id: sheet.vendorId } : (sheet.sendsInvite || sheet.postsToInvite) ? { kind: 'guests' } : null;
+                const about = sheet.vendorId ? { kind: 'vendor', id: sheet.vendorId } : sheet.helperId ? { kind: 'helper', id: sheet.helperId } : (sheet.sendsInvite || sheet.postsToInvite) ? { kind: 'guests' } : null;
                 const led = recordHandoff(event.sendLedger, sheet.title, channel, new Date().toISOString(), about);
                 if (sheet.vendorId) {
                   // Vendor-directed draft: the handoff IS the outreach. The
@@ -24670,7 +24614,37 @@ export default function HostShellV2() {
               // The one lit button, by state: the app's own send first (the post,
               // the vendor email, the list's email or its running text queue),
               // then Share…, then the helper queue's "Next".
-              const appLead = !!(invitePost && invitePost.ok) || !!emailTarget
+              // ── THE HELPER'S EMAIL, FROM THE ONE SHEET (owner, 12/18/2026) ──
+              // A helper-directed draft with an address saved on their guest row
+              // gets the app's own Email button, signed in and with the helper
+              // API on (a control that cannot do what it says does not render).
+              // It sends the words the host READ above (subject and body), inside
+              // the server's frame with the confirm links; the server composes
+              // nothing when it has them. The send is written to the ledger the
+              // same way the vendor's is, with `about` the helper, so Messages
+              // lists it once under Helpers.
+              // ONE writer of an email's ledger line, for the vendor's send and the helper's (a second copy of this
+              // sequence is a second place for the two to drift): who it went to, its state, and what else it changes.
+              const noteEmail = (to, state, extra = {}, patch = {}, say = null) => patchEvent({
+                sendLedger: recordEmailSend(event.sendLedger, sheet.title, state, { at: new Date().toISOString(), to, ...extra }),
+                ...patch,
+              }, say, { noUndo: true });
+              const helperReachNow = sheet.helperId ? helperReach(event, sheet.helperId) : null;
+              const helperMailTarget = helperReachNow && helperReachNow.email && isHelperLinkApiConfigured() && session
+                ? { to: helperReachNow.email, name: helperReachNow.name, first: helperReachNow.first } : null;
+              const sendHelperEmailNow = async () => {
+                if (!helperMailTarget || (helperMail && helperMail.busy)) return;
+                const words = inviteSubjectAndBody(shownDraft(), sheet.subject);
+                setHelperMail({ busy: true });
+                const about = { kind: 'helper', id: sheet.helperId };
+                noteEmail(helperMailTarget.to, 'sending', { about });
+                const r = await emailHelperJob(event.id, helperMailTarget.name, words);
+                trackHelperEmail(r);   // ok, or the failure's kind; never who (lib/flowAnalytics)
+                setHelperMail(r);
+                noteEmail(helperMailTarget.to, r.ok ? 'accepted' : 'failed', { about, ...(r.ok ? {} : { error: r.kind }) },
+                  r.ok ? helperLinkPatch(event, sheet.helperId) : {});
+              };
+              const appLead = !!(invitePost && invitePost.ok) || !!emailTarget || !!helperMailTarget
                 || (!!(sheet.sendsInvite || sheet.sendsNudge) && draftListLead);
               const shareLit = canShareDraft && !appLead;
               const missingVendorEmail = (() => {
@@ -24683,8 +24657,7 @@ export default function HostShellV2() {
               const sendEmailNow = async () => {
                 if (!emailTarget || sendingEmail) return;
                 setSendingEmail(true);
-                const nowIso = new Date().toISOString();
-                patchEvent({ sendLedger: recordEmailSend(event.sendLedger, sheet.title, 'sending', { at: nowIso, to: emailTarget.to }) }, null, { noUndo: true });
+                noteEmail(emailTarget.to, 'sending');
                 let ok = false; let err = null; let gated = false;
                 try {
                   // The backend persists the message, then attempts Resend and
@@ -24721,10 +24694,8 @@ export default function HostShellV2() {
                   ok = !!(d && d.status === 'accepted');
                   if (!ok) err = (d && d.error) || 'no delivery confirmation';
                 } catch (e) { ok = false; err = (e && e.message) || 'request failed'; gated = isSendGated(e); }
-                patchEvent({
-                  sendLedger: recordEmailSend(event.sendLedger, sheet.title, ok ? 'accepted' : 'failed',
-                    { at: new Date().toISOString(), to: emailTarget.to, ...(ok ? {} : { error: err }) }),
-                }, ok ? null : gated ? err : 'The email didn’t go out — nothing was sent. Your other ways still work.', { noUndo: true });
+                noteEmail(emailTarget.to, ok ? 'accepted' : 'failed', ok ? {} : { error: err }, {},
+                  ok ? null : gated ? err : 'The email didn’t go out — nothing was sent. Your other ways still work.');
                 if (ok) { logVendorContact(sheet.vendorId); }
                 setSendingEmail(false);
               };
@@ -25024,7 +24995,7 @@ export default function HostShellV2() {
                     </button>
                   )}
                   {/* Opens the host's own Messages with the draft in it; nothing is sent from here. */}
-                  <ContactLink kind="text" draft disabled={noLink} href={noLink ? undefined : draftSmsHref(sheet.vendorId ? (event.vendors || []).find(v => v && v.id === sheet.vendorId) : null, isInviteWords ? textMessageBody(shownDraft(), inviteSubject) : shownDraft())} onClick={() => recordSend('sms')} />
+                  <ContactLink kind="text" draft disabled={noLink} href={noLink ? undefined : draftSmsHref(sheet.vendorId ? (event.vendors || []).find(v => v && v.id === sheet.vendorId) : helperReachNow ? { phone: helperReachNow.phone } : null, isInviteWords ? textMessageBody(shownDraft(), inviteSubject) : shownDraft())} onClick={() => recordSend('sms')} />
                   {noLink ? <button className="mini" disabled>Open WhatsApp</button>
                     : <a className="mini" style={{ textDecoration: 'none' }} href={'https://wa.me/?text=' + encodeURIComponent(shownDraft())} target="_blank" rel="noreferrer" onClick={() => recordSend('whatsapp')}>Open WhatsApp</a>}
                   <button className={mode === 'copy' && !noLink ? 'cta' : 'mini'} disabled={noLink} onClick={() => { copyDraft(shownDraft()); recordSend('copy'); }}>Copy it</button>
@@ -25046,6 +25017,26 @@ export default function HostShellV2() {
                     </button>
                   </div>
                 )}
+                {/* The helper's email: the words above, from the app, in the frame with
+                    their confirm links. Names who, shows its wait, and says in place
+                    what happened; "Emailed" only when the server reports the mail
+                    service took it (lib/appEmail), never "Sent". */}
+                {helperMailTarget && (() => {
+                  const w = helperEmailWords(helperMailTarget.first, helperMail);
+                  const done = !!(sendEntry && sendEntry.status === 'accepted');
+                  return (
+                    <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
+                      <button className="cta" data-helper-email disabled={!!(helperMail && helperMail.busy) || done}
+                        aria-busy={helperMail && helperMail.busy ? 'true' : undefined} onClick={sendHelperEmailNow}>
+                        {w.button}
+                      </button>
+                      {w.line && (
+                        <span className={'v-meta helper-email-line' + (w.tone === 'danger' ? ' helper-send-error' : '')}
+                          role={w.tone === 'danger' ? 'alert' : 'status'}>{w.line}</span>
+                      )}
+                    </div>
+                  );
+                })()}
                 {sheet.sendsInvite && mode !== 'copy' && (
                   <InviteToTheList guests={event.guests} told={guestToldMap(event)}
                     textBody={textMessageBody(shownDraft(), inviteSubject)}
@@ -25261,11 +25252,9 @@ export default function HostShellV2() {
                         : tAnswer ? (tAnswer.state === 'confirmed' ? 'said yes' : 'can’t do it')
                           : ((event.helperConfirmed || {})[t.id] ? 'confirmed' : 'not told yet'))
                       : null;
-                    const tFirst = owner.split(/\s+/)[0];
-                    const tSend = helperSend && helperSend.taskId === t.id ? helperSend : null;
-                    const tMail = helperEmail && helperEmail.taskId === t.id ? helperEmail : null;
+                    const tFirst = greetingName(owner) || owner.split(/\s+/)[0];
+                    const tOpening = !!(tHelper && helperOpening && helperOpening.helperId === tHelper.helperId);
                     const tHelperGuest = tHelper && tHelper.guestId ? (event.guests || []).find(g => g && g.id === tHelper.guestId) : null;
-                    const tHelperEmail = !!String((tHelperGuest && tHelperGuest.email) || '').trim();
                     // Call the helper from the job row (owner, 11/20/2026: "wire in phone
                     // calls"). The phone's own dialer, the same rail as the guest list.
                     const tHelperDial = String((tHelperGuest && tHelperGuest.phone) || '');
@@ -25304,29 +25293,18 @@ export default function HostShellV2() {
                             ? <span aria-hidden="true">{owner} — {rStatus}</span>
                             : <span aria-hidden="true">Give this to someone</span>}
                         </button>
+                        {/* ONE DOOR, ONE SHEET (owner, 12/18/2026: "we shouldn't have
+                            several paths doing different things"): the job opens the
+                            comms sheet on THIS helper's message, the one every helper
+                            door writes. Text, Email (when they have an address), Share
+                            and Copy are that sheet's. */}
                         {owner && !hostHolds && !t.done && !tAnswer && tHelper && isHelperLinkApiConfigured() && (
-                          <button className="mini rowlink helper-send"
-                            disabled={!!(tSend && tSend.busy)}
-                            onClick={(e) => { e.stopPropagation(); sendHelperJob(t.id); }}>
-                            {tSend && tSend.busy ? 'Making the link…' : `Send ${tFirst} their job`}
+                          <button className="mini rowlink helper-send" data-helper-send
+                            disabled={!!helperOpening}
+                            onClick={(e) => { e.stopPropagation(); openHelperDraft(tHelper.helperId); }}>
+                            {tOpening ? 'Making the link…' : `Send ${tFirst} their job`}
                           </button>
                         )}
-                        {owner && !hostHolds && !t.done && !tAnswer && tHelper && tHelperEmail && isHelperLinkApiConfigured() && (() => {
-                          const w = helperEmailWords(tFirst, tMail);
-                          return (
-                            <>
-                              <button className="mini rowlink helper-email" data-helper-email
-                                disabled={!!(tMail && tMail.busy)} aria-busy={tMail && tMail.busy ? 'true' : undefined}
-                                onClick={(e) => { e.stopPropagation(); emailHelperFor(t.id); }}>
-                                {w.button}
-                              </button>
-                              {w.line && (
-                                <span className={'v-meta helper-email-line' + (w.tone === 'danger' ? ' helper-send-error' : '')}
-                                  role={w.tone === 'danger' ? 'alert' : 'status'}>{w.line}</span>
-                              )}
-                            </>
-                          );
-                        })()}
                         {owner && !hostHolds && (
                           <ContactLink kind="call" value={tHelperDial} name={tFirst} className="rowlink" data-helper-call onClick={(e) => e.stopPropagation()} />
                         )}
@@ -25347,33 +25325,6 @@ export default function HostShellV2() {
                               : `${tFirst} said yes on the job page.`}
                             {helperSaidWhen(tAnswer) && <small className="helper-said-when">{helperSaidWhen(tAnswer)}</small>}
                           </span>
-                        )}
-                        {tSend && tSend.error && (
-                          <span className="v-meta helper-send-error" role="alert">{tSend.error}</span>
-                        )}
-                        {tSend && !tSend.busy && !tSend.error && tSend.body != null && (
-                          // UX_07 deep handoff, read first (owner markup 12/11/2026):
-                          // the words open here to read and change; the host's own
-                          // phone sends them. The line says who sends it: the host.
-                          <div className="helper-handoff helper-draft" data-helper-draft onClick={(e) => e.stopPropagation()}>
-                            <label className="helper-draft-k" htmlFor={'hd-' + t.id}>
-                              {tSend.handed ? `Handed to your ${tSend.handed === 'sms' ? 'Messages app' : tSend.handed === 'share' ? 'share sheet' : 'clipboard'} — edit and send again if you need to.` : `What ${tSend.first} will get — change anything before you send.`}
-                            </label>
-                            <textarea id={'hd-' + t.id} className="field helper-draft-t" rows={6} value={tSend.body}
-                              onChange={(e) => editHelperDraft(t.id, e.target.value)} />
-                            <div className="helper-draft-go">
-                              {tSend.smsTo
-                                ? <a className="cta helper-draft-send" data-helper-text href={tSend.smsTo + '?&body=' + encodeURIComponent(String(tSend.body || '').trim())}
-                                    onClick={() => handHelperOff(t.id, 'sms')}>{`Text ${tSend.first}`}</a>
-                                : <button type="button" className="cta helper-draft-send" onClick={() => handHelperOff(t.id, 'share')}>{`Share with ${tSend.first}`}</button>}
-                              <button type="button" className="mini rowlink" onClick={() => setHelperSend(null)}>Close</button>
-                            </div>
-                            <span className="v-meta helper-draft-fine">
-                              {tSend.smsTo
-                                ? 'Opens your Messages app with these words. Nothing is sent from here.'
-                                : `${tSend.hasEmail ? 'No number' : 'No number or email'} for ${tSend.first} — share or paste it yourself. Nothing is sent from here.`}
-                            </span>
-                          </div>
                         )}
                         {owner && !hostHolds && !t.done && !tAnswer && (
                           // RECORD-ONLY (UX_07 level 4): it stores the host's word

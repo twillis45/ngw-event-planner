@@ -10,11 +10,10 @@
 // its opening line, and the shell shows the two joined (HostShellV2 openDraft /
 // startHelperMessages: [subject, body].filter(Boolean).join('\n\n')). Every
 // composer of a message to a helper is swept here, as the host sees it:
-//   · draftHelperConfirm — "Draft helper messages" (one per helper)
+//   · draftHelperMessage — "Draft helper messages" and "Send Jordan their job" (one per helper; the one composer
+//                          since 12/18/2026, with and without the confirm link)
 //   · draftHelperBrief   — "Draft everyone's part today" (The Day)
-//   · buildHelperAsk     — "Send Jordan their job" (the helper link text)
-import { draftHelperConfirm, draftHelperBrief } from '../doItForMe';
-import { buildHelperAsk } from '../helperAsk';
+import { draftHelperMessage, draftHelperBrief } from '../doItForMe';
 
 const NAME = 'Spring Fling (copy)';
 const EVENT = {
@@ -29,18 +28,16 @@ const EVENT = {
 const PROFILE = { name: 'Maggie Park' };
 const HELPER = { id: 'g-1', guestId: 'g-1', name: 'Jordan Lee', role: 'task' };
 const RESP = [{ helperId: 'g-1', label: 'Set up the tables', itemType: 'task' }];
+const LINK = 'https://example.com/hostv2/?helper=abc';
 
 // The shell's one join for a draft (HostShellV2 openDraft and startHelperMessages).
 const shown = (d) => (typeof d === 'string' ? d : [d.subject, d.body].filter(Boolean).join('\n\n'));
 const count = (text, needle) => text.split(needle).length - 1;
 
 const COMPOSERS = {
-  'draftHelperConfirm (Draft helper messages)': () => draftHelperConfirm(EVENT, PROFILE, HELPER, RESP, []),
+  'draftHelperMessage (Draft helper messages, no link)': () => draftHelperMessage(EVENT, PROFILE, HELPER, { responsibilities: RESP, dayRows: [] }),
+  'draftHelperMessage (Send Jordan their job, with the link)': () => draftHelperMessage(EVENT, PROFILE, HELPER, { responsibilities: RESP, dayRows: [], link: LINK }),
   'draftHelperBrief (Draft everyone’s part today)': () => draftHelperBrief(EVENT, PROFILE),
-  'buildHelperAsk (Send Jordan their job)': () => buildHelperAsk({
-    event: EVENT, hostName: 'Maggie Park', helperName: 'Jordan Lee',
-    jobs: [{ kind: 'task', label: 'Set up the tables' }], url: 'https://example.com/hostv2/?helper=abc',
-  }),
 };
 
 describe.each(Object.entries(COMPOSERS))('%s', (_label, make) => {

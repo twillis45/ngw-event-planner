@@ -43,6 +43,25 @@ describe('emailHelperJob', () => {
     expect(JSON.parse(init.body)).toEqual({ helper_name: 'Jordan Lee' });
   });
 
+  // 12/18/2026 (one helper message): the words the host READ in the comms sheet
+  // ride along, and the address still never does. With no words the body is the
+  // name alone (the server's own fallback), as the test above pins.
+  test('posts the reviewed subject and body with the name, and never an address', async () => {
+    const { emailHelperJob } = load();
+    global.fetch = jest.fn(() => reply(200, { ok: true, status: 'accepted', message_id: '7' }));
+    await emailHelperJob('ev1', 'Jordan Lee', { subject: 'Quick confirm for Pie Night', body: 'Hi Jordan — see you there.' });
+    expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual({
+      helper_name: 'Jordan Lee', subject: 'Quick confirm for Pie Night', body: 'Hi Jordan — see you there.',
+    });
+  });
+
+  test('a blank body is not posted (the server would only fall back)', async () => {
+    const { emailHelperJob } = load();
+    global.fetch = jest.fn(() => reply(200, { ok: true, status: 'accepted' }));
+    await emailHelperJob('ev1', 'Jordan Lee', { subject: 'x', body: '   ' });
+    expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual({ helper_name: 'Jordan Lee' });
+  });
+
   test('a 200 that says failed is a failure, not a send', async () => {
     const { emailHelperJob } = load();
     global.fetch = jest.fn(() => reply(200, { ok: false, status: 'failed', message_id: '7' }));
