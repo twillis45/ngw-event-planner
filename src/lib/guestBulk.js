@@ -92,6 +92,15 @@ export function bulkNudgeFor(event, ids, now) {
 const list = (names) => (names.length <= 3 ? (names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1])
   : names.slice(0, 2).join(', ') + ' and ' + (names.length - 2) + ' more');
 
+/** "Noah Lund and Zoe Tan": who is selected, said as the nudge line says names (three at most, then "and N more"). The tablet's selection panel reads it. */
+export const namesLine = list;
+
+/** The names of the selected guests, in the order the list shows them. */
+export function selectedNames(guests, ids) {
+  const on = idSet(ids);
+  return (Array.isArray(guests) ? guests : []).filter((g) => g && on.has(g.id)).map((g) => String(g.name || '').trim() || 'A guest');
+}
+
 /** The line under the nudge key. Names, never a guessed pronoun; always ends by saying selecting sends nothing. */
 export function nudgeLine(n) {
   const bits = [];

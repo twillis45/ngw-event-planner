@@ -8,7 +8,8 @@ import { selectAllState } from '@app/lib/guestBulk';
 import { nudgeLabel } from '@app/lib/guestTally';
 
 const led = <i className="neu-led" aria-hidden="true" />;
-const KEYS = [['Yes', 'Coming'], ['Maybe', 'Maybe'], ['No', 'Can’t make it'], ['', 'No reply']];
+// value, the words, the status light of the same reply on the reply keys (NeuReplyKeys), and rsvpState's name for it.
+const KEYS = [['Yes', 'Coming', 'is-done', 'yes'], ['Maybe', 'Maybe', 'is-needs', 'maybe'], ['No', 'Can’t make it', 'is-open', 'no'], ['', 'No reply', 'is-now', 'pending']];
 
 /** The list's first row while selecting: check or clear everything that is shown (never what a filter or Find hides). */
 export function SelectAllRow({ selected, shownIds, onToggle }) {
@@ -27,12 +28,43 @@ export function SelectAllRow({ selected, shownIds, onToggle }) {
  * @param {number}   p.count    how many are selected (and shown)
  * @param {object}   p.nudge    lib/guestBulk bulkNudgeFor: { reach }
  * @param {string}   p.line     lib/guestBulk nudgeLine
+ * @param {object}   p.panel    the tablet's form (the pair's right plate): { names, marks }. `names` is who is selected, said once under the count; `marks` is each
+ *                          selected guest's reply (rsvpState), so a key every one of them already has is pressed in (the one selected recipe). Without it, the bar.
  * @param {node}     p.saved    the shell's saved line with its Undo (GuestsKitV2 hands the page the element, not its parts), drawn here while selecting.
  *                          It is the kit's own line, so its words, its Undo and its timer stay the shell's; GuestsPage draws it nowhere else meanwhile.
  */
-export default function GuestSelectBar({ count, nudge, line, saved, onMark, onNudge, onRemove, onDone }) {
+export default function GuestSelectBar({ count, nudge, line, saved, panel, onMark, onNudge, onRemove, onDone }) {
   const none = count === 0;
   const reach = (nudge && nudge.reach) || 0;
+  const nudgeKey = (
+    <button type="button" className="neu-af-cta neu-gs-nudge" data-select-nudge disabled={!reach} onClick={onNudge}>
+      {reach ? led : null}{none ? 'Nudge the ones you can reach' : reach ? nudgeLabel(reach) : 'No one selected can be nudged'}
+    </button>
+  );
+  const removeKey = <button type="button" className="neu-gs-remove" data-select-remove disabled={none} onClick={onRemove}>{none ? 'Remove' : 'Remove ' + count}</button>;
+  // THE PANEL (owner 12/18/2026, the tablet pair): the right plate while selecting. Who is selected, the four keys as raised keys with their status light
+  // (the bar's flat keys read as plain text on a plate), the lit nudge, Remove, and the line. Done is the top bar's, so it is not drawn here.
+  if (panel) {
+    const same = panel.marks && panel.marks.length && panel.marks.every((m) => m === panel.marks[0]) ? panel.marks[0] : null;
+    return (
+      <div className="neu-gs-bar is-panel" data-select-bar role="group" aria-label="Selected guests">
+        {saved}
+        <h2 className="neu-gs-title" data-select-count role="status" aria-live="polite">{none ? 'Tap names to select them' : count + ' selected'}</h2>
+        {!none && panel.names ? <p className="neu-gs-who" data-select-names>{panel.names}</p> : null}
+        <p className="neu-gs-lab" id="neu-gs-mark-lab">Mark them as</p>
+        <div className="neu-gs-pkeys" role="group" aria-labelledby="neu-gs-mark-lab">
+          {KEYS.map(([v, label, light, state]) => (
+            <button key={label} type="button" className="neu-gs-pkey" data-mark={v || 'none'} aria-pressed={same === state} disabled={none} onClick={() => onMark(v)}>
+              <i className={'neu-light ' + light} aria-hidden="true" /><span>{label}</span>
+            </button>
+          ))}
+        </div>
+        {nudgeKey}
+        {removeKey}
+        {!none && <p className="neu-g-fine neu-gs-note" data-select-note>{line}</p>}
+      </div>
+    );
+  }
   return (
     <div className="neu-gs-bar" data-select-bar role="group" aria-label="Selected guests">
       {saved}
@@ -44,10 +76,8 @@ export default function GuestSelectBar({ count, nudge, line, saved, onMark, onNu
         {KEYS.map(([v, label]) => <button key={label} type="button" className="neu-gs-key" data-mark={v || 'none'} disabled={none} onClick={() => onMark(v)}>{label}</button>)}
       </div>
       <div className="neu-gs-acts">
-        <button type="button" className="neu-af-cta neu-gs-nudge" data-select-nudge disabled={!reach} onClick={onNudge}>
-          {reach ? led : null}{none ? 'Nudge the ones you can reach' : reach ? nudgeLabel(reach) : 'No one selected can be nudged'}
-        </button>
-        <button type="button" className="neu-gs-remove" data-select-remove disabled={none} onClick={onRemove}>{none ? 'Remove' : 'Remove ' + count}</button>
+        {nudgeKey}
+        {removeKey}
       </div>
       {!none && <p className="neu-g-fine neu-gs-note" data-select-note>{line}</p>}
     </div>

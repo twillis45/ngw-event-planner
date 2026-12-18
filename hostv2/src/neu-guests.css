@@ -110,3 +110,7 @@
 /* GI3: a name typed with no way to reach it gets an amber dot and one line under the room */
 [data-neu] .neu-g-warnline{ display:flex; align-items:center; gap:10px; margin:0; font-size:14px; color:var(--neu-c-ink); }
 [data-neu] .neu-g-dot{ flex:none; width:var(--neu-led-size, 9px); height:var(--neu-led-size, 9px); border-radius:50%; background:var(--neu-status-needs); box-shadow:var(--neu-led-real-needs, 0 0 6px 1px var(--neu-status-needs)); }
+
+/* 12/18/2026, owner (the 601-1023 build): on a tablet the empty list's "Add a guest" field was 30px tall inside its 52px box, a 30px target. The field is the box's full height. */
+[data-neu][data-neu][data-neu] .gk .tablet .neu-g-add{ padding-top:0; padding-bottom:0; }
+[data-neu][data-neu][data-neu] .gk .tablet .neu-g-addin{ height:var(--neu-sz-statKey); min-height:var(--neu-sz-statKey); line-height:var(--neu-sz-statKey); }

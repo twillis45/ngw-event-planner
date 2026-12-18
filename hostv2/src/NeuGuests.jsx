@@ -16,7 +16,7 @@ import { modeEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, clearRepl
 import { proposeReplyBy } from '@app/lib/replyBy';
 import { guestCountFor } from '@app/lib/guestCountFor';
 import { rsvpState } from '@app/lib/rsvp';
-import { households, findGuests, FIND_FROM } from '@app/lib/guestRows';
+import { households, findGuests, FIND_FROM, replyByShown } from '@app/lib/guestRows';
 import { filterGuestsByReply, replyFilterApplies } from '@app/lib/guestReplyFilter';
 import { ReplyStrip, ReplyLine } from './NeuReplyKeys.jsx';
 import { questionsWaitingLine } from '@app/lib/guestInbox';
@@ -267,14 +267,24 @@ function AddingNotes({ rows }) {
   return <p className="neu-g-fine neu-g-warnline" data-adding-note><i className="neu-g-dot" aria-hidden="true" />{line}</p>;
 }
 
+/** Your invite and Your answers: two rows to the pages behind them. In the body on a phone; in the wide pair they are the right plate's, under Updates and questions (NeuGuestsPair). */
+export function GuestPathRows({ onInvite, inviteVal, openAnswers, answersLine, answersFirst }) {
+  const answers = openAnswers ? <button type="button" className="neu-g-row" data-neu-g-answers onClick={openAnswers}><span className="neu-g-rowl">Your answers<small>{answersLine}</small></span>{chev}</button> : null;
+  const invite = onInvite ? <button type="button" className="neu-g-row" data-step="invite" onClick={onInvite}><span className="neu-g-rowl">Your invite</span>{inviteVal && <span className="neu-g-rowv">{inviteVal}</span>}{chev}</button> : null;
+  return answersFirst ? <>{answers}{invite}</> : <>{invite}{answers}</>;
+}
+
 /** The counts header (GI2, GI7): the number that matters left, the rest said short on the right. */
 export function GuestCounts({ ev, ps, planned, named, counts, showReplies, onList, late, inPair, selecting }) {
   // Select mode (12/17/2026) gives the list the room: the big count header goes while it is on (the four keys under it carry the counts).
   if (selecting) return null;
   // Beside the reply ring (the wide Guests screen) the number and the three counts are the ring's: only what the ring does not say stays (a late guest, the reply-by day).
   if (inPair) {
+    const by = replyByShown(ev, { pending: counts.pending, passed: ps.replyByPassed, late });
+    // Seats not yet named: the plan's number against the people the four replies count (the ring's own number), so it can never disagree with the keys beside it.
+    const seatsOpen = Math.max(0, (planned || 0) - (counts.yes + counts.maybe + counts.pending + counts.no));
     const extra = late && late.count > 0 ? [named + ' on the list', late.count + (late.count === 1 ? ' hasn’t' : ' haven’t') + ' had the invite']
-      : [counts.pending && ev.rsvpDeadline && !ps.replyByPassed ? 'Replies by ' + shortDay(ev.rsvpDeadline) : ''].filter(Boolean);
+      : [by ? 'Replies by ' + shortDay(by) : '', seatsOpen > 0 ? seatsOpen + (seatsOpen === 1 ? ' seat open' : ' seats open') : ''].filter(Boolean);
     return extra.length ? <p className="neu-g-fine" data-neu-g-counts>{extra.join(' · ')}</p> : null;
   }
   const open = Math.max(0, (planned || 0) - named);
@@ -351,9 +361,9 @@ export default function NeuGuestsBody({ p }) {
           {hint && <p className="neu-g-fine" data-couples-hint>{hint}</p>}
           {couple && <p className="neu-g-note" data-couple>{coupleName ? '“' + coupleName + '” became two guests.' : 'Couples count as two people.'} <button type="button" className="neu-g-link" onClick={keepAsWritten}>Keep as written</button></p>}
         </>)}
-        {!asking && <button type="button" className="neu-g-row" data-neu-g-answers onClick={openAnswers}><span className="neu-g-rowl">Your answers<small>{answersLine}</small></span>{chev}</button>}
+        {!asking && !p.inPair && <GuestPathRows answersFirst openAnswers={openAnswers} answersLine={answersLine} />}
       </>)}
-      {!asking && onInvite && <button type="button" className="neu-g-row" data-step="invite" onClick={onInvite}><span className="neu-g-rowl">Your invite</span>{inviteVal && <span className="neu-g-rowv">{inviteVal}</span>}{chev}</button>}
+      {!asking && !p.inPair && onInvite && <GuestPathRows onInvite={onInvite} inviteVal={inviteVal} />}
       {!asking && !p.inPair && <button type="button" className="neu-g-row" data-step="updates" onClick={onUpdates}><span className="neu-g-rowl">Updates and questions</span>{waiting > 0 && <span className="neu-g-rowv" data-questions-waiting>{questionsWaitingLine(waiting)}</span>}{chev}</button>}
     </div>
   );
