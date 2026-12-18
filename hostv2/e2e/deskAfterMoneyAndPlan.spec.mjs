@@ -92,7 +92,7 @@ for (const vp of WIDE) test('After at ' + vp.name + ': one head, the plates fill
     await expect(id).toContainText('Rosa’s Harvest Dinner');
     const lines = await id.evaluate((el) => { const lh = parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.4; return Math.round(el.getBoundingClientRect().height / lh); });
     expect(lines, 'the id line is one line').toBe(1);
-    const h1 = await rect(page.locator('[data-after-steps] h1'));
+    const h1 = await rect(page.locator('[data-after-steps] h1:not([data-screen-name])'));
     const idr = await rect(id);
     expect(h1.y, 'the title is under the id line').toBeGreaterThanOrEqual(idr.bottom - 1);
   });

@@ -44,7 +44,7 @@ const measure = (page) => page.evaluate(() => {
     const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none' || cs.boxShadow === 'none') continue;
     // a plate is RAISED: at least one outer shadow layer (a carved well has only inset ones)
     if (!cs.boxShadow.split(/,\s(?=rgba?\()/).some((l) => !/\binset\b/.test(l))) continue;
-    const hit = document.elementFromPoint(b.left + b.width / 2, b.top + Math.min(b.height / 2, 40)); if (!hit || !el.contains(hit)) continue;
+    const hit = document.elementFromPoint(b.left + b.width / 2, b.top + Math.min(b.height / 2, 90)); if (!hit || !el.contains(hit)) continue;
     if (seen.some((s) => s.contains(el))) continue; seen.push(el);
     plates.push({ id: el.tagName.toLowerCase() + '.' + String(el.className).trim().split(/\s+/).slice(0, 2).join('.'), top: b.top });
   }
@@ -72,7 +72,7 @@ for (const [label, w, h] of SIZES)
       if (s.open || s.place) await page.locator('[data-shell-place]').first().click().then(() => page.waitForTimeout(400));
       if (s.place) await page.locator('[data-shell-place]').filter({ hasText: s.place }).first().click();
       else if (s.open) await openSectionByName(page, s.open, { timeout: 6000 });
-      await page.waitForTimeout(900);
+      await page.waitForTimeout(1800);   // a plate can take ~1.3s to be drawn raised after its page opens
       const m = await measure(page);
       const held = s.held && !(s.notAt && s.notAt[label]);
       const tops = m.plates.map((p) => Math.round(p.top * 10) / 10);

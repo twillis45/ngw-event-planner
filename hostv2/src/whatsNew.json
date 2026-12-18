@@ -5,7 +5,8 @@
     "headline": "On a big screen every panel starts level with the sidebar",
     "bullets": [
       "Seats, Space, Venue, Your checklist, Your money and Food now start on the same line as the sidebar. Before, each screen began a little higher or a lot lower.",
-      "On those pages the sidebar is the way back, so the Back link and the page title are gone from the top. The ⋯ menu stays in the top right corner of the panels."
+      "On a big screen the sidebar is the way back, so the Back link and the title over the panels are gone. Each screen now starts with its name as the first line of its first panel, and the ⋯ menu sits in that panel's top right corner.",
+      "On a short window the whole sidebar now scrolls, so every key down to Settings can be reached. A part's dots and step count sit inside the first panel, under the name."
     ]
   },
   {

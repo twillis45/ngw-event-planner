@@ -28,6 +28,7 @@ window.__BUILD__ = BUILD;
 //   <site>/hostv2/?nosw=1   turns it off on that device and keeps it off.
 import { registerOfflineShell } from './offline/register';
 import { watchLayoutViewport } from './layoutViewport.js';
+import './neuScreenName.js';
 
 // A VENDOR IS NEVER GIVEN A WORKER. That was true by redirect (a synchronous
 // replace() pre-empted the `load` listener below); now that the brief renders
