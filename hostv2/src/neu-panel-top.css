@@ -125,11 +125,16 @@
 @media (min-width:1280px) and (max-width:1439px){
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view.neu-bx > .neu-bx-pane:first-child,
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-neu-cal-cols] > [data-neu-cal-month-plate]{ flex:1 1 0; }
-  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-ck .neu-bx{ grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); }
-  /* the floor plan's four columns of tables are spaced by the floor's width, which an even share leaves a little too narrow for the full-size table: the tables are 85% of their size here
-     so no two touch (a table's own size and its place on the floor both follow the one factor) */
+  /* the Checklist grid's first track is the token or the even share of the row, whichever is less, like the flex screens: its plates stay one gutter apart all through the band */
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-ck .neu-bx{ grid-template-columns:minmax(0, min(var(--neu-mid-plate-max), calc((100% - var(--neu-sp-gapWide)) / 2))) minmax(0, 1fr); }
+  /* the floor plan's four columns of tables are spaced by the floor's width, which an even share leaves a little too narrow for the full-size table: the tables are --neu-floor-fit
+     of their size here so no two touch (their own size and their place on the floor both follow it) */
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"]{ --neu-floor-fit:.85; }
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-bx-floor > .neu-bx-puck{
-    width:calc(var(--neu-sz-puck) * .85); height:calc(var(--neu-sz-puck) * .85);
-    left:calc(var(--neu-sz-puck) * .425 + var(--x) * (100% - var(--neu-sz-puck) * .85)); top:calc(var(--neu-sz-puck) * .425 + var(--y) * (100% - var(--neu-sz-puck) * .85));
+    width:calc(var(--neu-sz-puck) * var(--neu-floor-fit)); height:calc(var(--neu-sz-puck) * var(--neu-floor-fit));
+    left:calc(var(--neu-sz-puck) * var(--neu-floor-fit) / 2 + var(--x) * (100% - var(--neu-sz-puck) * var(--neu-floor-fit))); top:calc(var(--neu-sz-puck) * var(--neu-floor-fit) / 2 + var(--y) * (100% - var(--neu-sz-puck) * var(--neu-floor-fit)));
   }
 }
+
+/* a long unbroken word in a Checklist step wraps inside its plate instead of widening it (the plates' tracks are minmax(0, …) and may not grow) */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-ck .neu-bxp{ overflow-wrap:anywhere; }

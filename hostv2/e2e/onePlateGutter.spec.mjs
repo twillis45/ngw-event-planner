@@ -4,7 +4,7 @@
 // Measured per screen at 1280, 1440, 1920 and 2560. SELF-PINNED (playwright.config.mjs).
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 
-const SIZES = [[1280, 720], [1440, 900], [1920, 1080], [2560, 1440]];
+const SIZES = [[1280, 720], [1373, 800], [1400, 800], [1439, 800], [1440, 900], [1920, 1080], [2560, 1440]];
 const SCREENS = [
   ['Seats', 'Who sits', '.view.neu-bx'], ['Risks', 'Risks', '.view.neu-bx'], ['Space', 'Space, seats', '.view.neu-bx'], ['Venue', 'Venue', '.view.neu-bx'],
   ['Money', 'Your money', '.neu-vp-cols'], ['Food', 'Food, drinks', '.neu-vp-cols'],

@@ -6,7 +6,7 @@
 // so a guest-table bubble is never cut by a hard edge. The phone and the tall iPad have no rail and are not touched. SELF-PINNED (playwright.config.mjs).
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 
-const SIZES = [[1280, 720], [1366, 768], [1440, 900], [1920, 1080], [2560, 1440]];
+const SIZES = [[1280, 720], [1366, 768], [1373, 800], [1400, 800], [1439, 800], [1440, 900], [1920, 1080], [2560, 1440]];
 // first plate = the middle one; [name in the sidebar, selector of the first plate]
 const SCREENS = [
   ['Seats', 'Who sits', '.view.neu-bx > .neu-bx-pane:first-child'], ['Risks', 'Risks', '.view.neu-bx > .neu-bx-pane:first-child'], ['Space', 'Space, seats', '.view.neu-bx > .neu-bx-pane:first-child'], ['Venue', 'Venue', '.view.neu-bx > .neu-bx-pane:first-child'],
@@ -54,10 +54,12 @@ for (const [w, h] of SIZES)
         const tabs = [...document.querySelectorAll('[data-bx-floor] > *')].filter((e) => /^Table \d+/.test(e.textContent.trim())).map((e) => e.getBoundingClientRect());
         let hits = 0, depth = 0; for (let i = 0; i < tabs.length; i++) for (let j = i + 1; j < tabs.length; j++) if (inter(tabs[i], tabs[j])) { hits++; depth = Math.max(depth, Math.min(Math.min(tabs[i].right, tabs[j].right) - Math.max(tabs[i].left, tabs[j].left), Math.min(tabs[i].bottom, tabs[j].bottom) - Math.max(tabs[i].top, tabs[j].top))); }
         const h1 = document.querySelector('[data-bx-pane="floor"] .neu-bx-h1'); const h1Lines = h1 ? Math.round(h1.getBoundingClientRect().height / parseFloat(getComputedStyle(h1).fontSize) * 10) / 10 : 0;
+        const longText = (() => { const pl = document.querySelector('.neu-ck .neu-bx'); if (!pl) return 0; const t = [...pl.querySelectorAll('*')].filter((e) => e.children.length === 0 && e.textContent.trim().length > 12);
+          t.slice(0, 6).forEach((e) => { e.textContent = 'Unbreakable' + 'x'.repeat(90); }); return [...pl.children].reduce((n, c) => n + (c.scrollWidth > c.clientWidth + 1 ? 1 : 0), 0); })();
         const calRail = document.querySelector('.neu-cal-plate.is-rail'); let calHit = 0;
         if (calRail) { const head = [...calRail.querySelectorAll('*')].find((e) => e.children.length === 0 && /^Your plan by date/.test(e.textContent.trim())); const add = calRail.querySelector('.neu-cal-add');
           if (head && add) { const r = document.createRange(); r.selectNodeContents(head); calHit = inter(r.getBoundingClientRect(), add.getBoundingClientRect()) || head.scrollWidth > head.clientWidth + 1 ? 1 : 0; } }
-        return { squeeze: { tables: tabs.length, hits, depth: Math.round(depth), h1Lines, calHit }, token: Math.round(token), w: Math.round(b.width), right, top: Math.round(b.top), rail: Math.round(rail.top), panes: paneRows, avail: Math.round(innerWidth - rail.right) };
+        return { squeeze: { longText, tables: tabs.length, hits, depth: Math.round(depth), h1Lines, calHit }, token: Math.round(token), w: Math.round(b.width), right, top: Math.round(b.top), rail: Math.round(rail.top), panes: paneRows, avail: Math.round(innerWidth - rail.right) };
       }, sel);
       rows.push(`${name.padEnd(9)} ${JSON.stringify(m)}`);
       if (m.none) { bad.push(`${name}: first plate not found`); continue; }
@@ -72,6 +74,7 @@ for (const [w, h] of SIZES)
       if (fixedCol && m.right >= 300 && m.w < m.token - 1) bad.push(`${name}: first plate ${m.w}px is narrower than the token ${m.token}px with ${m.right}px left for the plate beside it`);
       if (m.w < 300) bad.push(`${name}: first plate ${m.w}px is under 300px`);
       // the right plate is never squeezed into a collision: no two floor-plan tables touch, the floor-plan title stays on one line, the Calendar's title clears its Add a date button
+      if (m.squeeze.longText > 0) bad.push(`${name}: a long unbreakable word overflows ${m.squeeze.longText} plate(s)`);
       if (m.squeeze.hits > 0) bad.push(`${name}: ${m.squeeze.hits} floor-plan table pairs overlap`);
       if (m.squeeze.h1Lines > 1.8) bad.push(`${name}: the floor plan title wraps (${m.squeeze.h1Lines} times its type size tall)`);
       if (m.squeeze.calHit) bad.push(`${name}: the Calendar's right-plate title runs into "Add a date"`);
