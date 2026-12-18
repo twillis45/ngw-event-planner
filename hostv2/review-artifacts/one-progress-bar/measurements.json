@@ -1,0 +1,1891 @@
+{
+ "note": "Counts by DOM query on visible, un-occluded elements (survey spec _barsSurvey*.spec.mjs, built app at origin/neu-preview 7305a8621, ?neu=1). planPartsElements = neu-dn-prog + neu-strip + eprog + tt-rib. seeds: ask/step = answer-style hero (no strip); seat/clash = single-button hero; past/day = no Next step card. made-up plans only.",
+ "rows": [
+  {
+   "vp": "1440",
+   "theme": "dark",
+   "seed": "ask",
+   "screen": "next",
+   "planPartsElements": 1,
+   "planPartsSelectors": [
+    "neu-dn-prog"
+   ],
+   "planPartsTexts": [
+    "Plan parts \u00b7 3 of 8 basics set \u00b7 What\u2019s counted \u25be"
+   ],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-dn-count :: Plan parts \u00b7 3 of 8 basics set"
+   ],
+   "png": "1440-dark-ask-next.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "dark",
+   "seed": "ask",
+   "screen": "plan",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-vp-psh :: Start to finish \u00b7 0 of 4 done"
+   ],
+   "png": "1440-dark-ask-plan.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "dark",
+   "seed": "day",
+   "screen": "next",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-mo-lc :: 0 of 9"
+   ],
+   "png": "1440-dark-day-next.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "dark",
+   "seed": "past",
+   "screen": "next",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "neu-dt-kick",
+     "text": "How many came 0 of 4"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-dt-kick-n :: 0 of 4",
+    "neu-af-rowv :: 0 of 7"
+   ],
+   "png": "1440-dark-past-next.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "next",
+   "planPartsElements": 1,
+   "planPartsSelectors": [
+    "neu-dn-prog"
+   ],
+   "planPartsTexts": [
+    "Plan parts \u00b7 4 of 8 basics set \u00b7 What\u2019s counted \u25be"
+   ],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-dn-count :: Plan parts \u00b7 4 of 8 basics set"
+   ],
+   "png": "1440-dark-step-next.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "plan",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-vp-psh :: Start to finish \u00b7 0 of 2 done",
+    " :: 1 of 7"
+   ],
+   "png": "1440-dark-step-plan.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part0-Date-time",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-vp-psh :: Start to finish \u00b7 2 of 2 done"
+   ],
+   "png": "1440-dark-step-part0-Date-time.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part1-Venue",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-vp-psh :: Start to finish \u00b7 2 of 4 done"
+   ],
+   "png": "1440-dark-step-part1-Venue.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part2-Guests-invite",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-vp-psh :: Start to finish \u00b7 0 of 5 done",
+    " :: 7 of 12 replied"
+   ],
+   "png": "1440-dark-step-part2-Guests-invite.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part3-Food-drinks-supplies",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-vp-psh :: Start to finish \u00b7 2 of 6 done",
+    " :: 0 of 5 named",
+    " :: 0 of 42 bought"
+   ],
+   "png": "1440-dark-step-part3-Food-drinks-supplies.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part4-Your-money",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [],
+   "png": "1440-dark-step-part4-Your-money.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part5-People-you-re-hiring",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-vp-psh :: Start to finish \u00b7 0 of 1 done"
+   ],
+   "png": "1440-dark-step-part5-People-you-re-hiring.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part6-Space-seats-helpers",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-vp-psh :: Start to finish \u00b7 0 of 3 done"
+   ],
+   "png": "1440-dark-step-part6-Space-seats-helpers.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part7-Who-sits-where",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-dp-lede :: Next: Seated \u00b7 0 of 7",
+    "neu-vp-psh :: Start to finish \u00b7 0 of 2 done",
+    " :: 0 of 7"
+   ],
+   "png": "1440-dark-step-part7-Who-sits-where.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part8-Your-checklist",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [],
+   "png": "1440-dark-step-part8-Your-checklist.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part9-Calendar",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [],
+   "png": "1440-dark-step-part9-Calendar.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "light",
+   "seed": "ask",
+   "screen": "next",
+   "planPartsElements": 1,
+   "planPartsSelectors": [
+    "neu-dn-prog"
+   ],
+   "planPartsTexts": [
+    "Plan parts \u00b7 3 of 8 basics set \u00b7 What\u2019s counted \u25be"
+   ],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-dn-count :: Plan parts \u00b7 3 of 8 basics set"
+   ],
+   "png": "1440-light-ask-next.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "light",
+   "seed": "ask",
+   "screen": "plan",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-vp-psh :: Start to finish \u00b7 0 of 4 done"
+   ],
+   "png": "1440-light-ask-plan.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "light",
+   "seed": "day",
+   "screen": "next",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-mo-lc :: 0 of 9"
+   ],
+   "png": "1440-light-day-next.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "light",
+   "seed": "past",
+   "screen": "next",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "neu-dt-kick",
+     "text": "How many came 0 of 4"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-dt-kick-n :: 0 of 4",
+    "neu-af-rowv :: 0 of 7"
+   ],
+   "png": "1440-light-past-next.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "light",
+   "seed": "step",
+   "screen": "next",
+   "planPartsElements": 1,
+   "planPartsSelectors": [
+    "neu-dn-prog"
+   ],
+   "planPartsTexts": [
+    "Plan parts \u00b7 4 of 8 basics set \u00b7 What\u2019s counted \u25be"
+   ],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-dn-count :: Plan parts \u00b7 4 of 8 basics set"
+   ],
+   "png": "1440-light-step-next.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "light",
+   "seed": "step",
+   "screen": "plan",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-vp-psh :: Start to finish \u00b7 0 of 2 done",
+    " :: 1 of 7"
+   ],
+   "png": "1440-light-step-plan.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part0-Date-time",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-vp-psh :: Start to finish \u00b7 2 of 2 done"
+   ],
+   "png": "1440-light-step-part0-Date-time.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part1-Venue",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-vp-psh :: Start to finish \u00b7 2 of 4 done"
+   ],
+   "png": "1440-light-step-part1-Venue.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part2-Guests-invite",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-vp-psh :: Start to finish \u00b7 0 of 5 done",
+    " :: 7 of 12 replied"
+   ],
+   "png": "1440-light-step-part2-Guests-invite.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part3-Food-drinks-supplies",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-vp-psh :: Start to finish \u00b7 2 of 6 done",
+    " :: 0 of 5 named",
+    " :: 0 of 42 bought"
+   ],
+   "png": null
+  },
+  {
+   "vp": "1440",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part4-Your-money",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [],
+   "png": null
+  },
+  {
+   "vp": "1440",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part5-People-you-re-hiring",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-vp-psh :: Start to finish \u00b7 0 of 1 done"
+   ],
+   "png": null
+  },
+  {
+   "vp": "1440",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part6-Space-seats-helpers",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-vp-psh :: Start to finish \u00b7 0 of 3 done"
+   ],
+   "png": null
+  },
+  {
+   "vp": "1440",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part7-Who-sits-where",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-dp-lede :: Next: Seated \u00b7 0 of 7",
+    "neu-vp-psh :: Start to finish \u00b7 0 of 2 done",
+    " :: 0 of 7"
+   ],
+   "png": null
+  },
+  {
+   "vp": "1440",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part8-Your-checklist",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [],
+   "png": null
+  },
+  {
+   "vp": "1440",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part9-Calendar",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [],
+   "png": null
+  },
+  {
+   "vp": "390",
+   "theme": "dark",
+   "seed": "ask",
+   "screen": "next",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [],
+   "png": "390-dark-ask-next.png"
+  },
+  {
+   "vp": "390",
+   "theme": "dark",
+   "seed": "ask",
+   "screen": "plan",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [],
+   "png": "390-dark-ask-plan.png"
+  },
+  {
+   "vp": "390",
+   "theme": "dark",
+   "seed": "day",
+   "screen": "next",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-mo-lc :: 0 of 9"
+   ],
+   "png": "390-dark-day-next.png"
+  },
+  {
+   "vp": "390",
+   "theme": "dark",
+   "seed": "past",
+   "screen": "next",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "neu-dt-kick",
+     "text": "How many came 0 of 4"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-dt-kick-n :: 0 of 4"
+   ],
+   "png": "390-dark-past-next.png"
+  },
+  {
+   "vp": "390",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "next",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [],
+   "png": "390-dark-step-next.png"
+  },
+  {
+   "vp": "390",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "plan",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [],
+   "png": "390-dark-step-plan.png"
+  },
+  {
+   "vp": "390",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part0-Date-time",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "neu-dt-kick",
+     "text": "The day and the time 2 of 2"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-dt-kick-n :: 2 of 2"
+   ],
+   "png": "390-dark-step-part0-Date-time.png"
+  },
+  {
+   "vp": "390",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part1-Venue",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "neu-dt-kick",
+     "text": "Where 2 of 4"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-dt-kick-n :: 2 of 4"
+   ],
+   "png": "390-dark-step-part1-Venue.png"
+  },
+  {
+   "vp": "390",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part2-Guests-invite",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-g-stepof :: 0 of 5"
+   ],
+   "png": "390-dark-step-part2-Guests-invite.png"
+  },
+  {
+   "vp": "390",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part3-Food-drinks-supplies",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [],
+   "png": "390-dark-step-part3-Food-drinks-supplies.png"
+  },
+  {
+   "vp": "390",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part4-Your-money",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "val :: 2 of 4 done"
+   ],
+   "png": "390-dark-step-part4-Your-money.png"
+  },
+  {
+   "vp": "390",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part5-People-you-re-hiring",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "neu-hr-dots",
+     "text": ""
+    }
+   ],
+   "nOfMFacts": [
+    "fig :: 0 of 5 covered"
+   ],
+   "png": "390-dark-step-part5-People-you-re-hiring.png"
+  },
+  {
+   "vp": "390",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part6-Space-seats-helpers",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "val :: 0 of 3 done"
+   ],
+   "png": "390-dark-step-part6-Space-seats-helpers.png"
+  },
+  {
+   "vp": "390",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part7-Who-sits-where",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "fig :: 0 of 7",
+    "fine :: 7 confirmed guests still need seats \u00b7 0 of 7 confirmed guests are seat",
+    "val :: 0 of 2 done"
+   ],
+   "png": "390-dark-step-part7-Who-sits-where.png"
+  },
+  {
+   "vp": "390",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part8-Your-checklist",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [],
+   "png": "390-dark-step-part8-Your-checklist.png"
+  },
+  {
+   "vp": "390",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part9-Calendar",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [],
+   "png": "390-dark-step-part9-Calendar.png"
+  },
+  {
+   "vp": "390",
+   "theme": "light",
+   "seed": "ask",
+   "screen": "next",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [],
+   "png": "390-light-ask-next.png"
+  },
+  {
+   "vp": "390",
+   "theme": "light",
+   "seed": "ask",
+   "screen": "plan",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [],
+   "png": "390-light-ask-plan.png"
+  },
+  {
+   "vp": "390",
+   "theme": "light",
+   "seed": "day",
+   "screen": "next",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-mo-lc :: 0 of 9"
+   ],
+   "png": "390-light-day-next.png"
+  },
+  {
+   "vp": "390",
+   "theme": "light",
+   "seed": "past",
+   "screen": "next",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "neu-dt-kick",
+     "text": "How many came 0 of 4"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-dt-kick-n :: 0 of 4"
+   ],
+   "png": "390-light-past-next.png"
+  },
+  {
+   "vp": "390",
+   "theme": "light",
+   "seed": "step",
+   "screen": "next",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [],
+   "png": "390-light-step-next.png"
+  },
+  {
+   "vp": "390",
+   "theme": "light",
+   "seed": "step",
+   "screen": "plan",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [],
+   "png": "390-light-step-plan.png"
+  },
+  {
+   "vp": "390",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part0-Date-time",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "neu-dt-kick",
+     "text": "The day and the time 2 of 2"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-dt-kick-n :: 2 of 2"
+   ],
+   "png": "390-light-step-part0-Date-time.png"
+  },
+  {
+   "vp": "390",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part1-Venue",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "neu-dt-kick",
+     "text": "Where 2 of 4"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-dt-kick-n :: 2 of 4"
+   ],
+   "png": "390-light-step-part1-Venue.png"
+  },
+  {
+   "vp": "390",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part2-Guests-invite",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-g-stepof :: 0 of 5"
+   ],
+   "png": "390-light-step-part2-Guests-invite.png"
+  },
+  {
+   "vp": "390",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part3-Food-drinks-supplies",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [],
+   "png": null
+  },
+  {
+   "vp": "390",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part4-Your-money",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "val :: 2 of 4 done"
+   ],
+   "png": null
+  },
+  {
+   "vp": "390",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part5-People-you-re-hiring",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "neu-hr-dots",
+     "text": ""
+    }
+   ],
+   "nOfMFacts": [
+    "fig :: 0 of 5 covered"
+   ],
+   "png": null
+  },
+  {
+   "vp": "390",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part6-Space-seats-helpers",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "val :: 0 of 3 done"
+   ],
+   "png": null
+  },
+  {
+   "vp": "390",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part7-Who-sits-where",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "fig :: 0 of 7",
+    "fine :: 7 confirmed guests still need seats \u00b7 0 of 7 confirmed guests are seat",
+    "val :: 0 of 2 done"
+   ],
+   "png": null
+  },
+  {
+   "vp": "390",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part8-Your-checklist",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [],
+   "png": null
+  },
+  {
+   "vp": "390",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part9-Calendar",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [],
+   "png": null
+  },
+  {
+   "vp": "820",
+   "theme": "dark",
+   "seed": "ask",
+   "screen": "next",
+   "planPartsElements": 1,
+   "planPartsSelectors": [
+    "neu-dn-prog"
+   ],
+   "planPartsTexts": [
+    "Plan parts \u00b7 3 of 8 basics set \u00b7 What\u2019s counted \u25be"
+   ],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-dn-count :: Plan parts \u00b7 3 of 8 basics set",
+    "ef-why :: 0 of 7 confirmed guests are seated"
+   ],
+   "png": "820-dark-ask-next.png"
+  },
+  {
+   "vp": "820",
+   "theme": "dark",
+   "seed": "ask",
+   "screen": "plan",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-vp-psh :: Start to finish \u00b7 0 of 4 done"
+   ],
+   "png": "820-dark-ask-plan.png"
+  },
+  {
+   "vp": "820",
+   "theme": "dark",
+   "seed": "day",
+   "screen": "next",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-mo-lc :: 0 of 9"
+   ],
+   "png": "820-dark-day-next.png"
+  },
+  {
+   "vp": "820",
+   "theme": "dark",
+   "seed": "past",
+   "screen": "next",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "neu-dt-kick",
+     "text": "How many came 0 of 4"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-dt-kick-n :: 0 of 4",
+    "neu-af-rowv :: 0 of 7"
+   ],
+   "png": "820-dark-past-next.png"
+  },
+  {
+   "vp": "820",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "next",
+   "planPartsElements": 1,
+   "planPartsSelectors": [
+    "neu-dn-prog"
+   ],
+   "planPartsTexts": [
+    "Plan parts \u00b7 4 of 8 basics set \u00b7 What\u2019s counted \u25be"
+   ],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-dn-count :: Plan parts \u00b7 4 of 8 basics set",
+    "ef-why :: 0 of 7 confirmed guests are seated"
+   ],
+   "png": "820-dark-step-next.png"
+  },
+  {
+   "vp": "820",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "plan",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-vp-psh :: Start to finish \u00b7 0 of 2 done",
+    " :: 1 of 7"
+   ],
+   "png": "820-dark-step-plan.png"
+  },
+  {
+   "vp": "820",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part0-Date-time",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "neu-dt-kick",
+     "text": "The day and the time 2 of 2"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-dt-kick-n :: 2 of 2"
+   ],
+   "png": "820-dark-step-part0-Date-time.png"
+  },
+  {
+   "vp": "820",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part1-Venue",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "neu-dt-kick",
+     "text": "Where 2 of 4"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-dt-kick-n :: 2 of 4"
+   ],
+   "png": "820-dark-step-part1-Venue.png"
+  },
+  {
+   "vp": "820",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part2-Guests-invite",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [],
+   "png": "820-dark-step-part2-Guests-invite.png"
+  },
+  {
+   "vp": "820",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part3-Food-drinks-supplies",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-vp-psh :: Start to finish \u00b7 2 of 6 done",
+    " :: 0 of 5 named",
+    " :: 0 of 42 bought",
+    "neu-vp-psh :: The list \u00b7 0 of 42 bought",
+    "neu-vp-val :: 0 of 19",
+    "neu-vp-val :: 0 of 8",
+    "neu-vp-val :: 0 of 15",
+    "neu-vp-psh :: Who\u2019s bringing what \u00b7 0 of 5 named"
+   ],
+   "png": "820-dark-step-part3-Food-drinks-supplies.png"
+  },
+  {
+   "vp": "820",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part4-Your-money",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-vp-psh :: Start to finish \u00b7 2 of 4 done"
+   ],
+   "png": "820-dark-step-part4-Your-money.png"
+  },
+  {
+   "vp": "820",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part5-People-you-re-hiring",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "neu-hr-dots",
+     "text": ""
+    }
+   ],
+   "nOfMFacts": [
+    "fig :: 0 of 5 covered"
+   ],
+   "png": "820-dark-step-part5-People-you-re-hiring.png"
+  },
+  {
+   "vp": "820",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part6-Space-seats-helpers",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "val :: 0 of 3 done"
+   ],
+   "png": "820-dark-step-part6-Space-seats-helpers.png"
+  },
+  {
+   "vp": "820",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part7-Who-sits-where",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "fig :: 0 of 7",
+    "fine :: 7 confirmed guests still need seats \u00b7 0 of 7 confirmed guests are seat",
+    "val :: 0 of 2 done"
+   ],
+   "png": "820-dark-step-part7-Who-sits-where.png"
+  },
+  {
+   "vp": "820",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part8-Your-checklist",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [],
+   "png": "820-dark-step-part8-Your-checklist.png"
+  },
+  {
+   "vp": "820",
+   "theme": "dark",
+   "seed": "step",
+   "screen": "part9-Calendar",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [],
+   "png": "820-dark-step-part9-Calendar.png"
+  },
+  {
+   "vp": "820",
+   "theme": "light",
+   "seed": "ask",
+   "screen": "next",
+   "planPartsElements": 1,
+   "planPartsSelectors": [
+    "neu-dn-prog"
+   ],
+   "planPartsTexts": [
+    "Plan parts \u00b7 3 of 8 basics set \u00b7 What\u2019s counted \u25be"
+   ],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-dn-count :: Plan parts \u00b7 3 of 8 basics set",
+    "ef-why :: 0 of 7 confirmed guests are seated"
+   ],
+   "png": "820-light-ask-next.png"
+  },
+  {
+   "vp": "820",
+   "theme": "light",
+   "seed": "ask",
+   "screen": "plan",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-vp-psh :: Start to finish \u00b7 0 of 4 done"
+   ],
+   "png": "820-light-ask-plan.png"
+  },
+  {
+   "vp": "820",
+   "theme": "light",
+   "seed": "day",
+   "screen": "next",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-mo-lc :: 0 of 9"
+   ],
+   "png": "820-light-day-next.png"
+  },
+  {
+   "vp": "820",
+   "theme": "light",
+   "seed": "past",
+   "screen": "next",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "neu-dt-kick",
+     "text": "How many came 0 of 4"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-dt-kick-n :: 0 of 4",
+    "neu-af-rowv :: 0 of 7"
+   ],
+   "png": "820-light-past-next.png"
+  },
+  {
+   "vp": "820",
+   "theme": "light",
+   "seed": "step",
+   "screen": "next",
+   "planPartsElements": 1,
+   "planPartsSelectors": [
+    "neu-dn-prog"
+   ],
+   "planPartsTexts": [
+    "Plan parts \u00b7 4 of 8 basics set \u00b7 What\u2019s counted \u25be"
+   ],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-dn-count :: Plan parts \u00b7 4 of 8 basics set",
+    "ef-why :: 0 of 7 confirmed guests are seated"
+   ],
+   "png": "820-light-step-next.png"
+  },
+  {
+   "vp": "820",
+   "theme": "light",
+   "seed": "step",
+   "screen": "plan",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "yp-prog",
+     "text": "1 of 12 sections done \u00b7 What\u2019s counted \u25be"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-vp-psh :: Start to finish \u00b7 0 of 2 done",
+    " :: 1 of 7"
+   ],
+   "png": "820-light-step-plan.png"
+  },
+  {
+   "vp": "820",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part0-Date-time",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "neu-dt-kick",
+     "text": "The day and the time 2 of 2"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-dt-kick-n :: 2 of 2"
+   ],
+   "png": "820-light-step-part0-Date-time.png"
+  },
+  {
+   "vp": "820",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part1-Venue",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "neu-dt-kick",
+     "text": "Where 2 of 4"
+    }
+   ],
+   "nOfMFacts": [
+    "neu-dt-kick-n :: 2 of 4"
+   ],
+   "png": "820-light-step-part1-Venue.png"
+  },
+  {
+   "vp": "820",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part2-Guests-invite",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [],
+   "png": "820-light-step-part2-Guests-invite.png"
+  },
+  {
+   "vp": "820",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part3-Food-drinks-supplies",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-vp-psh :: Start to finish \u00b7 2 of 6 done",
+    " :: 0 of 5 named",
+    " :: 0 of 42 bought",
+    "neu-vp-psh :: The list \u00b7 0 of 42 bought",
+    "neu-vp-val :: 0 of 19",
+    "neu-vp-val :: 0 of 8",
+    "neu-vp-val :: 0 of 15",
+    "neu-vp-psh :: Who\u2019s bringing what \u00b7 0 of 5 named"
+   ],
+   "png": null
+  },
+  {
+   "vp": "820",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part4-Your-money",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-vp-psh :: Start to finish \u00b7 2 of 4 done"
+   ],
+   "png": null
+  },
+  {
+   "vp": "820",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part5-People-you-re-hiring",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [
+    {
+     "sel": "neu-hr-dots",
+     "text": ""
+    }
+   ],
+   "nOfMFacts": [
+    "fig :: 0 of 5 covered"
+   ],
+   "png": null
+  },
+  {
+   "vp": "820",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part6-Space-seats-helpers",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "val :: 0 of 3 done"
+   ],
+   "png": null
+  },
+  {
+   "vp": "820",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part7-Who-sits-where",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "fig :: 0 of 7",
+    "fine :: 7 confirmed guests still need seats \u00b7 0 of 7 confirmed guests are seat",
+    "val :: 0 of 2 done"
+   ],
+   "png": null
+  },
+  {
+   "vp": "820",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part8-Your-checklist",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [],
+   "png": null
+  },
+  {
+   "vp": "820",
+   "theme": "light",
+   "seed": "step",
+   "screen": "part9-Calendar",
+   "planPartsElements": 0,
+   "planPartsSelectors": [],
+   "planPartsTexts": [],
+   "otherProgress": [],
+   "nOfMFacts": [],
+   "png": null
+  },
+  {
+   "vp": "1440",
+   "theme": "dark",
+   "seed": "clash",
+   "screen": "next",
+   "planPartsElements": 2,
+   "planPartsSelectors": [
+    "neu-dn-prog",
+    "neu-strip"
+   ],
+   "planPartsTexts": [
+    "Plan parts \u00b7 8 of 9 basics set \u00b7 Confirm early access or adjust arriva",
+    "Plan parts 8 of 9 basics set Confirm early access or adjust arrival ti"
+   ],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-dn-count :: Plan parts \u00b7 8 of 9 basics set",
+    "neu-strip-t :: Plan parts",
+    "neu-strip-n :: 8 of 9 basics set"
+   ],
+   "png": "1440-dark-clash-next.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "dark",
+   "seed": "seat",
+   "screen": "next",
+   "planPartsElements": 2,
+   "planPartsSelectors": [
+    "neu-dn-prog",
+    "neu-strip"
+   ],
+   "planPartsTexts": [
+    "Plan parts \u00b7 7 of 8 basics set \u00b7 Seat your guests open \u00b7 What\u2019s counte",
+    "Plan parts 7 of 8 basics set Seat your guests open"
+   ],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-dn-count :: Plan parts \u00b7 7 of 8 basics set",
+    "because :: 0 of 8 confirmed guests are seated",
+    "neu-strip-t :: Plan parts",
+    "neu-strip-n :: 7 of 8 basics set",
+    "pill-note :: 8 of 8 confirmed"
+   ],
+   "png": "1440-dark-seat-next.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "light",
+   "seed": "clash",
+   "screen": "next",
+   "planPartsElements": 2,
+   "planPartsSelectors": [
+    "neu-dn-prog",
+    "neu-strip"
+   ],
+   "planPartsTexts": [
+    "Plan parts \u00b7 8 of 9 basics set \u00b7 Confirm early access or adjust arriva",
+    "Plan parts 8 of 9 basics set Confirm early access or adjust arrival ti"
+   ],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-dn-count :: Plan parts \u00b7 8 of 9 basics set",
+    "neu-strip-t :: Plan parts",
+    "neu-strip-n :: 8 of 9 basics set"
+   ],
+   "png": "1440-light-clash-next.png"
+  },
+  {
+   "vp": "1440",
+   "theme": "light",
+   "seed": "seat",
+   "screen": "next",
+   "planPartsElements": 2,
+   "planPartsSelectors": [
+    "neu-dn-prog",
+    "neu-strip"
+   ],
+   "planPartsTexts": [
+    "Plan parts \u00b7 7 of 8 basics set \u00b7 Seat your guests open \u00b7 What\u2019s counte",
+    "Plan parts 7 of 8 basics set Seat your guests open"
+   ],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-dn-count :: Plan parts \u00b7 7 of 8 basics set",
+    "because :: 0 of 8 confirmed guests are seated",
+    "neu-strip-t :: Plan parts",
+    "neu-strip-n :: 7 of 8 basics set",
+    "pill-note :: 8 of 8 confirmed"
+   ],
+   "png": "1440-light-seat-next.png"
+  },
+  {
+   "vp": "390",
+   "theme": "dark",
+   "seed": "clash",
+   "screen": "next",
+   "planPartsElements": 1,
+   "planPartsSelectors": [
+    "neu-strip"
+   ],
+   "planPartsTexts": [
+    "Plan parts 8 of 9 basics set Confirm early access or adjust arrival ti"
+   ],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-strip-t :: Plan parts",
+    "neu-strip-n :: 8 of 9 basics set",
+    "pill-note :: 8 of 8 confirmed"
+   ],
+   "png": "390-dark-clash-next.png"
+  },
+  {
+   "vp": "390",
+   "theme": "dark",
+   "seed": "seat",
+   "screen": "next",
+   "planPartsElements": 1,
+   "planPartsSelectors": [
+    "neu-strip"
+   ],
+   "planPartsTexts": [
+    "Plan parts 7 of 8 basics set Seat your guests open"
+   ],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "because :: 0 of 8 confirmed guests are seated",
+    "neu-strip-t :: Plan parts",
+    "neu-strip-n :: 7 of 8 basics set",
+    "pill-note :: 8 of 8 confirmed"
+   ],
+   "png": "390-dark-seat-next.png"
+  },
+  {
+   "vp": "390",
+   "theme": "light",
+   "seed": "clash",
+   "screen": "next",
+   "planPartsElements": 1,
+   "planPartsSelectors": [
+    "neu-strip"
+   ],
+   "planPartsTexts": [
+    "Plan parts 8 of 9 basics set Confirm early access or adjust arrival ti"
+   ],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-strip-t :: Plan parts",
+    "neu-strip-n :: 8 of 9 basics set",
+    "pill-note :: 8 of 8 confirmed"
+   ],
+   "png": "390-light-clash-next.png"
+  },
+  {
+   "vp": "390",
+   "theme": "light",
+   "seed": "seat",
+   "screen": "next",
+   "planPartsElements": 1,
+   "planPartsSelectors": [
+    "neu-strip"
+   ],
+   "planPartsTexts": [
+    "Plan parts 7 of 8 basics set Seat your guests open"
+   ],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "because :: 0 of 8 confirmed guests are seated",
+    "neu-strip-t :: Plan parts",
+    "neu-strip-n :: 7 of 8 basics set",
+    "pill-note :: 8 of 8 confirmed"
+   ],
+   "png": "390-light-seat-next.png"
+  },
+  {
+   "vp": "820",
+   "theme": "dark",
+   "seed": "clash",
+   "screen": "next",
+   "planPartsElements": 2,
+   "planPartsSelectors": [
+    "neu-dn-prog",
+    "neu-strip"
+   ],
+   "planPartsTexts": [
+    "Plan parts \u00b7 8 of 9 basics set \u00b7 Confirm early access or adjust arriva",
+    "Plan parts 8 of 9 basics set Confirm early access or adjust arrival ti"
+   ],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-dn-count :: Plan parts \u00b7 8 of 9 basics set",
+    "neu-strip-t :: Plan parts",
+    "neu-strip-n :: 8 of 9 basics set",
+    "pill-note :: 8 of 8 confirmed"
+   ],
+   "png": "820-dark-clash-next.png"
+  },
+  {
+   "vp": "820",
+   "theme": "dark",
+   "seed": "seat",
+   "screen": "next",
+   "planPartsElements": 2,
+   "planPartsSelectors": [
+    "neu-dn-prog",
+    "neu-strip"
+   ],
+   "planPartsTexts": [
+    "Plan parts \u00b7 7 of 8 basics set \u00b7 Seat your guests open \u00b7 What\u2019s counte",
+    "Plan parts 7 of 8 basics set Seat your guests open"
+   ],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-dn-count :: Plan parts \u00b7 7 of 8 basics set",
+    "because :: 0 of 8 confirmed guests are seated",
+    "neu-strip-t :: Plan parts",
+    "neu-strip-n :: 7 of 8 basics set",
+    "pill-note :: 8 of 8 confirmed"
+   ],
+   "png": "820-dark-seat-next.png"
+  },
+  {
+   "vp": "820",
+   "theme": "light",
+   "seed": "clash",
+   "screen": "next",
+   "planPartsElements": 2,
+   "planPartsSelectors": [
+    "neu-dn-prog",
+    "neu-strip"
+   ],
+   "planPartsTexts": [
+    "Plan parts \u00b7 8 of 9 basics set \u00b7 Confirm early access or adjust arriva",
+    "Plan parts 8 of 9 basics set Confirm early access or adjust arrival ti"
+   ],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-dn-count :: Plan parts \u00b7 8 of 9 basics set",
+    "neu-strip-t :: Plan parts",
+    "neu-strip-n :: 8 of 9 basics set",
+    "pill-note :: 8 of 8 confirmed"
+   ],
+   "png": "820-light-clash-next.png"
+  },
+  {
+   "vp": "820",
+   "theme": "light",
+   "seed": "seat",
+   "screen": "next",
+   "planPartsElements": 2,
+   "planPartsSelectors": [
+    "neu-dn-prog",
+    "neu-strip"
+   ],
+   "planPartsTexts": [
+    "Plan parts \u00b7 7 of 8 basics set \u00b7 Seat your guests open \u00b7 What\u2019s counte",
+    "Plan parts 7 of 8 basics set Seat your guests open"
+   ],
+   "otherProgress": [],
+   "nOfMFacts": [
+    "neu-dn-count :: Plan parts \u00b7 7 of 8 basics set",
+    "because :: 0 of 8 confirmed guests are seated",
+    "neu-strip-t :: Plan parts",
+    "neu-strip-n :: 7 of 8 basics set",
+    "pill-note :: 8 of 8 confirmed"
+   ],
+   "png": "820-light-seat-next.png"
+  }
+ ]
+}
