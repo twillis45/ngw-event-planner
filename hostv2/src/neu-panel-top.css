@@ -69,9 +69,9 @@
 
 /* ─── A SHORT SIDEBAR SCROLLS AS ONE (owner 12/18/2026, Venue at 860x430) ───
    The key grid is the sidebar's scroller (neu-vp-shell.css). On a short window it was squeezed to one line (19px) under the four places, so the
-   keys read as cut off under "After". Under 600px of height the grid stops being its own scroller and the WHOLE sidebar scrolls, so every key
+   keys read as cut off under "After". Under 900px of height (the grid's first five rows, through Calendar and Calls, need about 890px) the grid stops being its own scroller and the WHOLE sidebar scrolls, so every key
    (down to Settings) is reachable by one scroll. Taller windows keep the grid as the scroller. Scoped to the rail stage; pinned by e2e/railKeysReachable.spec.mjs. */
-@media (max-height: 599px){
+@media (max-height: 899px){
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail{ overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:has(.srail-prog){ flex:none; overflow:visible; }
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail > *{ flex-shrink:0; }
@@ -82,3 +82,9 @@
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view > .neu-dt-kick{ position:relative; z-index:30; height:0; min-height:0; margin:0; padding:0; overflow:visible; }
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-sn-host][data-sn-has-prog]{ padding-top:calc(var(--sn-pt, 0px) + var(--neu-sn-h) + 28px) !important; }
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view > .neu-dt-kick[data-sn-kick-off]{ visibility:hidden; }
+/* 900px and taller: the grid keeps its own scroller and shows the keys through Calendar and Calls whole. Its caption and top pad gave up what it needed for that
+   (the 1440x900 sidebar had the last row 12px short, measured on the base build as well as this one). */
+@media (min-height: 900px){
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:has(.srail-prog) > .srail-gt{ margin-top:0; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:has(.srail-prog){ padding-top:0; margin-top:0; }
+}

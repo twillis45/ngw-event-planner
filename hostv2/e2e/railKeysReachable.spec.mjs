@@ -5,7 +5,7 @@
 // container (overflow auto/scroll, inside the sidebar) can bring it fully inside. SELF-PINNED (playwright.config.mjs): it sets its own sizes.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 
-const SIZES = [[860, 430], [1024, 768], [1280, 720], [1440, 900]];
+const SIZES = [[860, 430], [1024, 768], [1180, 820], [1280, 720], [1366, 768], [1440, 900]];
 
 for (const [w, h] of SIZES)
   test(`every sidebar key is seen or scrolled to, Venue open — ${w}x${h}`, async ({ page }) => {
@@ -24,6 +24,19 @@ for (const [w, h] of SIZES)
     await page.waitForTimeout(800);
     await page.locator('[data-shell-place]').first().click(); await page.waitForTimeout(400);
     await openSectionByName(page, 'Venue', { timeout: 6000 }); await page.waitForTimeout(1200);
+    // Tall enough (900 and up): the keys through Calendar and Calls are fully inside the grid's visible box. Shorter: the WHOLE sidebar scrolls
+    // (the grid is not its own small scroller), so no tile is cut mid-row inside a little window.
+    const shape = await page.evaluate(() => {
+      const rail = document.querySelector('.stagewrap[data-rail="1"] .srail'); const grid = rail.querySelector('.srail-g:has(.srail-prog)');
+      const gb = grid.getBoundingClientRect(); const out = [];
+      for (const el of grid.querySelectorAll(':scope > .srail-row')) {
+        const t = (el.textContent || '').trim(); if (!/^(Calendar|Calls)/.test(t)) continue;
+        const r = el.getBoundingClientRect(); if (r.bottom > gb.bottom + 0.5) out.push(t.slice(0, 10) + ' ends at ' + Math.round(r.bottom) + ', the key grid at ' + Math.round(gb.bottom));
+      }
+      return { tall: innerHeight >= 900, cut: out, railScrolls: /auto|scroll/.test(getComputedStyle(rail).overflowY), gridScrolls: /auto|scroll/.test(getComputedStyle(grid).overflowY) };
+    });
+    if (shape.tall) expect(shape.cut, 'tall enough: Calendar and Calls are fully shown').toEqual([]);
+    else { expect(shape.railScrolls, 'short: the whole sidebar scrolls').toBe(true); expect(shape.gridScrolls, 'short: the key grid is not its own small scroller').toBe(false); }
     const bad = await page.evaluate(() => {
       const rail = document.querySelector('.stagewrap[data-rail="1"] .srail'); const rb = rail.getBoundingClientRect(); const out = [];
       const stage = rail.parentElement.getBoundingClientRect();
