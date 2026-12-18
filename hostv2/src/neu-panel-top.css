@@ -1,0 +1,30 @@
+/* ─── ONE TOP FOR EVERY PANEL (owner 12/18/2026: "inconsistent panel edges at the top of screens", desktop, landscape and wide) ───
+   On the side-rail stage the sidebar is a plate that starts at the stage's top padding. Every content plate starts on that same line:
+   --neu-panel-top, the stage's own top padding (stageY on a desktop, stageXIL where the stage is the iPad landscape's). Before, each
+   screen found its own: Seats, Space and Venue started 12px in (the pane's gap, not the stage's), and Your checklist, Your money and
+   Food hung their plates under a Back link and a title (60px and more lower).
+   The sidebar is the way out and names the part, so on this stage a part page does not draw its own Back or its title (hiring and
+   venue already did not): its ⋯ menu stays, riding the first line of the plates' top right. The title stays in the page for a screen
+   reader. Screens that are not on this stage (the phone, the tall iPad) keep their Back and title as they were. */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"]{ --neu-panel-top:var(--neu-sp-stageY); }
+@media (max-width:1279px){ .stagewrap[data-neu][data-shell="side"][data-rail="1"]{ --neu-panel-top:var(--neu-sp-stageXIL); } }
+
+/* the two-pane screens (Seats, Space, Venue, Risks): the panes keep the stage's top and bottom, as the sidebar does */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk.gk-part .tablet .view.neu-bx{ padding-top:var(--neu-panel-top); padding-bottom:var(--neu-panel-top); }
+
+/* the part pages with a header line (Your checklist, Your money, Food): the plates start at the stage's top */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk.gk-part .tablet .view:has(> .partpage){ border-top-width:0; padding-top:var(--neu-panel-top); }
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk.gk-part .tablet .view:has(> .partpage) > .navbar{ display:none; }
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk.gk-part .tablet .view:has(> .partpage) > .ltrow{
+  position:relative; z-index:5; height:0; min-height:0; margin:0; padding:0; overflow:visible; justify-content:flex-end; align-items:flex-start;
+}
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk.gk-part .tablet .view:has(> .partpage) > .ltrow .lt{
+  position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+}
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk.gk-part .tablet .view:has(> .partpage) > .ltrow :is(.ic, button){
+  transform:translate(calc(-1 * var(--neu-sp-gapRow)), var(--neu-sp-gapRow));
+}
+/* Your checklist drew its two plates one step (12px) down inside the page; they start at the page's top */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk.gk-part .tablet .view:has(> .partpage) .neu-ck{ margin-top:0; }
+/* the kit's 60px band behind its Back link (a scrim over the top of the scroll area) is not needed once Back is gone, and it cut the plates' tops */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk.gk-part .tablet .gk-app:has(> .view > .partpage)::before{ display:none; }
