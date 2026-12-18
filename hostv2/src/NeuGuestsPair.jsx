@@ -105,13 +105,16 @@ export default function NeuGuestsPair({ p }) {
           <div className="neu-gp-room" data-gp-list>{listEl}</div>
         </BxPane>
         <BxPane label={selecting ? 'Selected guests' : 'Updates and questions'} data-gp-pane="updates">
-          {selecting ? barEl : detailEl ? <div className="neu-gp-detail" data-gp-detail>{detailEl}</div> : (
-            <>
-              <h2 className="neu-bx-ask">Updates and questions</h2>
-              <div className="neu-gp-updates" data-gp-updates><UpdatesPage key={ev.id} ev={ev} save={save} nav={null} status={null} /></div>
-              <GuestPathRows onInvite={onInvite} inviteVal={inviteVal} openAnswers={openAnswers} answersLine={answersLine} />
-            </>
-          )}
+          {/* The plate's content scrolls in one box and the keyboard line is the foot beneath it, so the plate has two children with one gap (no auto margin to read as a hole). */}
+          <div className="neu-gp-up">
+            {selecting ? barEl : detailEl ? <div className="neu-gp-detail" data-gp-detail>{detailEl}</div> : (
+              <>
+                <h2 className="neu-bx-ask">Updates and questions</h2>
+                <div className="neu-gp-updates" data-gp-updates><UpdatesPage key={ev.id} ev={ev} save={save} nav={null} status={null} /></div>
+                <GuestPathRows onInvite={onInvite} inviteVal={inviteVal} openAnswers={openAnswers} answersLine={answersLine} />
+              </>
+            )}
+          </div>
           <KeyLine hasFind={hasFind} />
         </BxPane>
       </BxPair>

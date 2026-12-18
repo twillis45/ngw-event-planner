@@ -1072,7 +1072,6 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   if (!tablet) return listPane;
   if (pairShows) {
     const Pair = host.neuGuestsPair;
-    const sat = guests.filter((g) => rsvpState(g) === 'pending').map((g) => String(g.name || '').trim().split(/\s+/)[0]).filter(Boolean);
     return (
       <Pair p={{
         ev, save, counts, of: locked || planned, named, replyKey: replyOn, setReplyKey, toNudge, noReach, sample, status: selecting ? null : status, barEl, selecting,
@@ -1080,7 +1079,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
         listEl: listPane, onNudge: () => setSheet('nudge'), nudgeLabel: path.action && path.action.kind === 'nudge' ? path.action.label : null,
         // The step the list is on, when it is one a key can do from here (send the invite, lock the count, add how to reach them): the one lit key before there is anyone to nudge.
         keyAction: action && ['invite', 'lock', 'reach'].includes(path.action.kind) && action.go ? { label: action.label, go: action.go } : null,
-        pendingNames: sat, opened: opened ? { id: opened.id, name: opened.name } : null,
+        opened: opened ? { id: opened.id, name: opened.name } : null,
         // The right plate's own rows and its keyboard line (the pair draws them; nothing here is counted twice): Your invite and Your answers, and whether Find exists to be told of.
         onInvite, inviteVal: ((path.steps.find((x) => x.k === 'invite') || {}).val) || '', openAnswers: () => setAnswers(true), answersLine: answersLine(ev, replyByDay ? ['replyBy'] : []),
         late: lateOut, replyByDay, hasFind: named >= FIND_FROM, onDone: endSelect,

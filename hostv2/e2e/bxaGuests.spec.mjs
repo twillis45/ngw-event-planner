@@ -70,8 +70,8 @@ for (const vp of VIEWPORTS) test('Guests, replies beside updates and questions, 
     // the arcs paint: the ring's gradient names the status tokens, never a colour of its own
     expect(await left.locator('.neu-gp-arcs').evaluate((el) => el.getAttribute('style'))).toMatch(/var\(--neu-status-done\)[\s\S]*var\(--neu-status-now\)/);
     // 12/18/2026: the one lit key is the page's action in the top bar (UX_13 §2), not the foot of the left plate.
-    await expect(here.locator('.action [data-gp-nudge]')).toHaveCount(1);                  // ONE lit key on the screen
-    await expect(here.locator('.action [data-gp-nudge]')).toContainText('Sam and Lena');
+    await expect(page.locator('.action [data-gp-nudge]')).toHaveCount(1);                  // ONE lit key on the screen
+    await expect(page.locator('.action [data-gp-nudge]')).toHaveText('Nudge the 2 you can reach');   // the approved top-bar key: the count, no names (the old plate-foot key added " · Sam and Lena")
     await expect(left.locator('[data-gp-nudge]')).toHaveCount(0);
     await audit(page, '[data-gp-pane="replies"]', 'the replies plate');
     await shot(page, vp, '1-replies-and-updates');

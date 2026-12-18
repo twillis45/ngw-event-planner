@@ -93,7 +93,7 @@
 /* the add box's field is a control the host taps: the tap token high, like every key */
 [data-neu][data-neu][data-neu] .neu-gp-room .neu-g-addin{ height:var(--neu-sz-tap); min-height:var(--neu-sz-tap); line-height:var(--neu-sz-tap); }
 /* a row that wraps to two lines keeps the plate's inset (the row's own 8px was set for one line) */
-[data-neu][data-neu] .neu-gp-room .neu-g-row{ padding-top:var(--neu-sp-gap); padding-bottom:var(--neu-sp-gap); }
+[data-neu][data-neu] .neu-gp-room .neu-g-row, [data-neu][data-neu] .neu-gp-up .neu-g-row{ padding-top:var(--neu-sp-gap); padding-bottom:var(--neu-sp-gap); }
 /* the room and a guest sit inside a plate: the kit's own page frame (its top inset, its padding) gives way to the plate's */
 [data-neu][data-neu][data-neu] .neu-gp-room .view, [data-neu] .neu-gp-detail, [data-neu][data-neu][data-neu] .neu-gp-updates .view{ position:static; padding:0; border:0; overflow:visible; }
 [data-neu] .neu-gp-room .view > *, [data-neu] .neu-gp-updates .view > *{ max-width:none; }
@@ -112,7 +112,8 @@
 }
 [data-neu] .neu-gp-stats .neu-gp-statl{ flex:1 1 0; min-width:0; font-size:var(--neu-ty-body); line-height:1.15; text-align:left; color:var(--neu-c-ink); }
 /* The keyboard line: real keys only (NeuGuestsPair KeyLine), small, at the foot of the right plate. */
-[data-neu] .neu-gp-kbd{ margin:auto 0 0; padding-top:var(--neu-sp-gap); display:flex; flex-wrap:wrap; gap:var(--neu-sp-gapRow) var(--neu-sp-gap); font-size:var(--neu-ty-note); line-height:1.4; color:var(--neu-c-ink2); }
+[data-neu] .neu-gp-up{ flex:1 1 0; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:var(--neu-sp-gap); }
+[data-neu] .neu-gp-kbd{ margin:0; flex:none; padding-top:0; display:flex; flex-wrap:wrap; gap:var(--neu-sp-gapRow) var(--neu-sp-gap); font-size:var(--neu-ty-note); line-height:1.4; color:var(--neu-c-ink2); }
 [data-neu] .neu-gp-kbdi{ display:inline-flex; align-items:center; gap:var(--neu-sp-gapRow); white-space:nowrap; }
 [data-neu] .neu-gp-kbd kbd{
   display:inline-flex; align-items:center; justify-content:center; min-width:var(--neu-sz-swatch); padding:0 var(--neu-sp-gapRow); border-radius:var(--neu-r-key);
