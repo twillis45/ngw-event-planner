@@ -51,7 +51,8 @@ export async function neuAudit(page, scope, { minGap = 6, minInside = 10, rhythm
     }
     // R2: the screen's own blocks stack on one gap
     const body = root.querySelector('.neu-af-body') || root;
-    const blocks = [...body.children].filter(vis);
+    // the screen's name on the rail stage (src/neuScreenName.js, laid over the plate's padding by hand) is not one of the stack; any other block still counts
+    const blocks = [...body.children].filter(vis).filter((k) => !k.hasAttribute('data-screen-name'));
     const gaps = [];
     for (let i = 1; i < blocks.length; i++) gaps.push(Math.round(blocks[i].getBoundingClientRect().top - (blocks[i - 1].getBoundingClientRect().bottom + px(getComputedStyle(blocks[i - 1]).marginBottom))));
     const want = o.rhythm != null ? o.rhythm : gaps[0];
