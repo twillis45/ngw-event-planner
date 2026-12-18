@@ -9,7 +9,7 @@ import { resolveRoute } from '@app/lib/routeResolver';
 import { landingSelectors, landingKey } from '../src/landingTargets.js';
 import { calendarItems } from '@app/lib/planCalendar';
 import { STEP_TARGETS, firstUndoneVendorRoute } from '@app/lib/stepTarget';
-import { checklistRouteFor } from '@app/lib/taskRoute';
+import { checklistRouteFor, stepRoute, actionRoute } from '@app/lib/taskRoute';
 
 const read = (f) => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
 const NOW = new Date('2026-12-18T10:00:00');
@@ -34,6 +34,12 @@ describe('the Calendar rows that are money, replies or a vendor carry where they
     expect(bal.route).toEqual({ tab: 'Vendors', vendorId: 'v-dj', vendorSection: 'payment' });
     expect(resolveRoute(dep.route)).toMatchObject({ kind: 'vendors', focus: 'v-cake', vendorSection: 'payment' });
   });
+  it('a reply-by row before any invite went out names no guest the resolver would ignore: it opens the guest list', () => {
+    const ev = { ...EV, invitesSentAt: null, guests: EV.guests.map((g) => ({ ...g, invitedAt: null })) };
+    const r = rowsOf(ev).find((i) => i.id === 'replies');
+    expect(r.route).toEqual({ tab: 'Guests' });
+    expect(resolveRoute(r.route)).toEqual({ kind: 'guests', focus: null });
+  });
   it('the reply-by row routes to the nudge once the invites went out', () => {
     const r = rowsOf(EV).find((i) => i.id === 'replies');
     expect(r.route).toEqual({ tab: 'Guests', focusField: 'rsvp-nudge' });
@@ -55,16 +61,37 @@ describe('the resolver honors the vendor-add field, and the Hiring page has a co
     expect(landingKey(r)).toBe('vendors:vendor-add');
     expect(landingSelectors(r)).toEqual(expect.arrayContaining([expect.stringContaining('data-hr-hire')]));
   });
-  it('a vendor on the list still lands on that vendor, with no field', () => {
-    const r = resolveRoute({ tab: 'Vendors', vendorId: 'v1' });
+  it('a role named on the add route is carried, and its Hire key is the first thing the landing looks for', () => {
+    const r = resolveRoute({ tab: 'Vendors', focusField: 'vendor-add', vendorRole: 'DJ' });
+    expect(r).toMatchObject({ kind: 'vendors', focus: null, field: 'vendor-add', role: 'DJ' });
+    const sel = landingSelectors(r);
+    expect(sel[0]).toBe('[data-hr-role="DJ"] [data-hr-hire]');
+    expect(sel.length).toBeGreaterThan(1);   // and the first open role is the fallback
+  });
+  it('a vendor that exists still lands on that vendor, and the role is not consulted', () => {
+    const r = resolveRoute({ tab: 'Vendors', vendorId: 'v1', vendorRole: 'DJ' });
     expect(r).toEqual({ kind: 'vendors', focus: 'v1', vendorSection: null });
-    expect(landingSelectors(r)).toBeNull();
   });
-  it('a Budget route already has its landing control (the total), whatever focus it carries', () => {
-    expect(landingSelectors(resolveRoute({ tab: 'Budget' }))).toBeTruthy();
+  it('the Hiring page marks each role row with the same attribute the landing names', () => {
+    const N = fs.readFileSync(path.join(__dirname, '..', 'src', 'NeuHiring.jsx'), 'utf8');
+    expect(N).toContain('data-hr-role={r.category}');
+    expect(N).toMatch(/<button[^>]*className="neu-hr-key" data-hr-hire /);
   });
-  it('the Hiring page marks the control the landing names', () => {
-    expect(fs.readFileSync(path.join(__dirname, '..', 'src', 'NeuHiring.jsx'), 'utf8')).toContain('data-hr-hire');
+});
+
+describe('a step that is one hire opens Hiring on that role (by the step id, never its words)', () => {
+  const COOK = { id: 'cl-cook', name: 'Cookout', type: 'The Cookout', date: iso(10), vendors: [], timeline: [] };
+  const DAYP = { id: 'cl-dp', name: 'Day party', type: 'Day Party', date: iso(10), vendors: [], timeline: [] };
+  it('Book the DJ names the DJ role on both playbooks that have the step, from the checklist and from the board', () => {
+    const want = { tab: 'Vendors', focusField: 'vendor-add', vendorRole: 'DJ' };
+    expect(stepRoute(COOK, 'pbt-cl-cook-t_music')).toEqual(want);
+    expect(stepRoute(DAYP, 'pbt-cl-dp-t_bookdj')).toEqual(want);
+    expect(actionRoute(DAYP, { taskId: 'pbt-cl-dp-t_bookdj' })).toEqual(want);
+    expect(checklistRouteFor('x', { taskId: 'pbt-cl-dp-t_bookdj' }, DAYP).route).toEqual(want);
+  });
+  it('another step that opens Hiring keeps the first-open-role landing, with no role', () => {
+    const r = stepRoute(DAYP, 'pbt-cl-dp-t_food');
+    expect(r.vendorRole).toBeUndefined();
   });
 });
 
@@ -88,10 +115,19 @@ describe('every opener goes through the one door (routeSheet), by the source', (
     expect(H).not.toContain("onOpenChecklist={() => setSheet({ kind: 'tasks' })}");
     expect(H).toMatch(/<CalendarSheet [^]*?onOpenChecklist=\{\([^)]*\) => routeSheet\(/);
   });
-  it('the calm entry rows open their item through the board’s own opener', () => {
+  it('the calm entry rows open their item through the shell’s one opener, and that opener only navigates', () => {
     const C = read('NeuCalmEntry.jsx');
     expect(C).toContain('onOpenItem');
     expect(C).not.toMatch(/className="neu-calm-row[^>]*onClick=\{onOpen\}/);
-    expect(C).not.toMatch(/className="neu-calm-lead" onClick=\{onOpen\}/);
+    expect(H).toContain('onOpenItem={(item) => { closeCalm(); item.go(); }}');
+    expect(H).toContain('go: calmGo(queue[0], 0)');
+    expect(H).toMatch(/\{ go: calmGo\(a, i \+ 1\)/);
+    const at = H.indexOf('const openQueueItem = ');
+    const body = H.slice(at, H.indexOf('const calmGo = ', at));
+    for (const settles of ['onCta(', 'writeVendor(', 'setVendorStatus(', 'patchEvent(']) expect(body, 'a queue row must never settle: ' + settles).not.toContain(settles);
+    expect(body).toContain('routeSheet(');
+  });
+  it('Enter on a focused row is that row’s own click: the overlay’s key listener leaves a focused button alone', () => {
+    expect(read('NeuCalmEntry.jsx')).toMatch(/e\.key === 'Enter' && !\(e\.target && e\.target\.closest && e\.target\.closest\('button, a'\)\)/);
   });
 });

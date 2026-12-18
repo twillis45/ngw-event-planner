@@ -213,8 +213,8 @@ function hostWork(ev, start, today) {
   if (listHost && deadline && guests.length) {
     out.push({ id: 'replies', date: localISO(deadline), kind: 'replies', label: 'Replies due',
       detail: `${waiting.length} of ${guests.length} still out`, done: waiting.length === 0, overdue: false,
-      // Where it is done, as Next step's reply chase: the nudge once the invites went out, else the first guest still owed a reply.
-      ...(waiting.length ? { route: guests.some((g) => wasInvited(ev, g)) ? { tab: 'Guests', focusField: 'rsvp-nudge' } : { tab: 'Guests', guestId: waiting[0].id } } : {}) });
+      // Where it is done, as Next step's reply chase: the nudge once the invites went out, else the guest list (the resolver has no guest row to land on).
+      ...(waiting.length ? { route: guests.some((g) => wasInvited(ev, g)) ? { tab: 'Guests', focusField: 'rsvp-nudge' } : { tab: 'Guests' } } : {}) });
   }
   for (const v of Array.isArray(ev.vendors) ? ev.vendors : []) {
     if (!v) continue;

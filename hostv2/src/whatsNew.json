@@ -4,8 +4,8 @@
     "through": "next",
     "headline": "Tap an item and land on it",
     "bullets": [
-      "Open the plan from the welcome screen and each row opens its own item. Book the DJ opens the first role to hire, ready to press Hire.",
-      "On the Calendar, a deposit, a balance, a reply-by date and a vendor's promise are now buttons. Each opens where you pay or chase it, and a step's sheet opens the checklist at that step.",
+      "On the welcome screen, a row under When you’re ready takes you to its item and marks nothing done for you. Book the DJ opens the DJ’s Hire key.",
+      "A Calendar deposit, balance, reply-by date or vendor promise is now a button: it opens that vendor’s money or paperwork, or your guest list. A step’s sheet opens the checklist at that step.",
       "The Calls to make count on Next step now matches the Calls page, and the checklist link that opened hiring now says Open hiring."
     ]
   },

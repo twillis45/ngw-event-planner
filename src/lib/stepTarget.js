@@ -292,6 +292,17 @@ export function stepIsSetComposite(event, row) {
   return resolveAnsweredCopy(true, st.compositeByAnswer, event) === true;
 }
 
+// The steps that are ONE hire: the Hiring role their step is about, declared here by the step's id (never its words). The step's button
+// opens Hiring on that role's Hire key, not on whichever role is first.
+const STEP_HIRES = Object.freeze({ t_bookdj: 'DJ', t_music: 'DJ' });
+/** withHiredRole(event, row, target) → the target, its route naming the role to land on when the step is one hire. */
+export function withHiredRole(event, row, t) {
+  if (!t || !t.route || t.key !== 'vendors') return t;
+  const st = declaredStepFor(event, row);
+  const role = st && STEP_HIRES[st.id];
+  return role ? { ...t, route: { tab: 'Vendors', focusField: 'vendor-add', vendorRole: role } } : t;
+}
+
 /** stepTargetFor(event, row) → targetFor(stepTargetKey(event, row), event). */
 export function stepTargetFor(event, row) {
   return targetFor(stepTargetKey(event, row), event);

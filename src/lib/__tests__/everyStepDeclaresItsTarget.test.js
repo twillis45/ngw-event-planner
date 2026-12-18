@@ -18,7 +18,7 @@ const fs = require('fs');
 const path = require('path');
 const pbm = require('../playbooks');
 const { checklistRouteFor } = require('../taskRoute');
-const { stepTargetKey, targetFor, isKnownTarget, everyDeclaredStep } = require('../stepTarget');
+const { stepTargetKey, targetFor, isKnownTarget, everyDeclaredStep, withHiredRole } = require('../stepTarget');
 const { editorKindFor } = require('../heroEditor');
 
 const asOf = new Date('2026-11-23T12:00:00');
@@ -72,7 +72,8 @@ describe('every step declares where its work is done', () => {
           rows += 1; playbooks.add(pb.type);
           const key = stepTargetKey(ev, { id: r.id });
           if (!isKnownTarget(key)) { wrong.push(`${pb.type}:${r.id} has no declared target`); continue; }
-          const want = targetFor(key, ev);
+          // A step that is one hire names its role (stepTarget.STEP_HIRES): the declared target, narrowed to that role.
+          const want = withHiredRole(ev, { id: r.id }, targetFor(key, ev));
           const meta = { taskId: r.id, week: r.week, category: r.category };
           for (const words of [r.task, DECOY]) {
             const hit = checklistRouteFor(words, meta, ev);

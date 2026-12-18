@@ -22,6 +22,8 @@ export const landingKey = (r) => (r ? r.kind + (r.field && T[r.kind + ':' + r.fi
 export const landingSelectors = (r) => {
   if (!r) return null;
   if (r.kind === 'stage:after') return r.focus === 'album' ? T['stage:after:album'] : null;
+  // A step that is one hire names its role: that role's Hire key first, then the first open role.
+  if (r.kind === 'vendors' && r.field === 'vendor-add' && r.role) return ['[data-hr-role="' + String(r.role).replace(/["\\]/g, '') + '"] [data-hr-hire]', ...T['vendors:vendor-add']];
   return T[landingKey(r)] || null;
 };
 export const LANDING_KEYS = Object.freeze(Object.keys(T));

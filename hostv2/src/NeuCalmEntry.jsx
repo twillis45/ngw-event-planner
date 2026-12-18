@@ -28,7 +28,8 @@ export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen, onOpe
     return () => cancelAnimationFrame(raf);
   }, [days]);
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape' || e.key === 'Enter') onOpen(); };
+    // Enter on a focused button is that button's own click (a row opens its item); only a bare Enter opens the plan.
+    const onKey = (e) => { if (e.key === 'Escape' || (e.key === 'Enter' && !(e.target && e.target.closest && e.target.closest('button, a')))) onOpen(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onOpen]);
@@ -96,7 +97,7 @@ export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen, onOpe
                 </button>
               ))}
             </div>
-            <p className="neu-calm-note">Each opens where you do it. The lit key opens the plan.</p>
+            <p className="neu-calm-note">Tap a row to go to it. The lit key opens the plan.</p>
           </>)}
         </aside>
       )}

@@ -11785,16 +11785,18 @@ export default function HostShellV2() {
 
   // ONE OPENER FOR A QUEUE ITEM (click audit 12/18/2026): the board's "Then, in order" rows and the calm entry's rows open their item here, so
   // the two can never land differently.
-  const openQueueItem = (a, key) => {
+  const openQueueItem = (a, _key) => {
     if (a.kind === 'bundle') {
       // By the bundle's declared kind, never its title (cause 1, part 2).
       if (a.askKind === 'decisions') { setSheet({ kind: 'decisions' }); return; }
       if (a.askKind === 'conflict') { setSheet({ kind: 'vendors' }); return; }
     }
-    // A Then row renders no editor slot, so it does NOT pass canSettle —
-    // onCta routes it to the surface that owns the field. (Four rows here
-    // were silently dead before settling became opt-in; see onCta.)
-    onCta(a, key);
+    // NAVIGATE ONLY (UX_07 Level 4). A row here renders no hold and no confirm, so it never records: onCta would settle a balance as
+    // paid or lock a vendor in on one tap (elegantMode). It goes to the item and the host acts there.
+    if (a.route && a.route.focusField === 'rsvp-nudge') { openNudge(); return; }
+    if (routeSheet(a.route)) return;
+    const dest = describeRoute(a.route, event);
+    toast(dest ? 'Not wired here yet — in the app this opens: ' + dest : 'Not wired here yet.');
   };
 
   // The calm entry's row for a queue item: its opener when it has one the plan can open (a bundle, or a route the resolver knows, the step's own

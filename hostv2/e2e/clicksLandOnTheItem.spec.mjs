@@ -120,3 +120,69 @@ test('Calls to make is one number: the Next step row, the calm lead and the Call
   // The page's own open calls: the card in front of you and every row beside it (Option C), the same number.
   await expect.poll(() => page.locator('[data-parts-kit]:not([data-under])').first().evaluate((el) => el.querySelectorAll('[data-neu-call]').length), { timeout: 6000 }).toBe(said);
 });
+
+// A cookout whose hiring list has the DJ second (the Pitmaster first), with the DJ step due today: the step must land on the DJ, not on
+// whichever role is first.
+const COOKOUT = { ...FX.dayparty, id: 'cl-cookout', name: 'Backyard cookout', type: 'The Cookout',
+  timeline: [{ id: 'pbt-cl-cookout-t_music', week: '10 days out', leadDays: -10, task: 'Book the DJ or build the playlist (old-school R&B, line dances, grown-folks slow jams); test the speaker', done: false, owner: '', category: 'planning', phase: 'logistics', provenance: { source: 'The Cookout playbook', taskId: 't_music' } }] };
+const DJ_HIRE = '[data-hr-role="DJ"] [data-hr-hire]';
+const savedEvent = (page, id) => page.evaluate((id) => { const l = JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]'); return l.find((e) => e.id === id) || null; }, id);
+
+test.describe('review fixes (12/18/2026)', () => {
+  test('a calm row never records anything: the balance row opens the vendor’s Money with the Mark control unpressed', async ({ page }) => {
+    await boot(page, FX.money, { calm: true });
+    await calmUp(page);
+    const lead = 'Send payment to DJ Marlo';
+    await page.locator('.neu-calm-row', { hasText: lead }).click();
+    await calmGone(page);
+    await page.waitForTimeout(600);
+    const ev = await savedEvent(page, FX.money.id);
+    const dj = (ev.vendors || []).find((v) => v.id === 'v-dj');
+    expect(dj.balancePaid, 'the balance is still unpaid after tapping "' + lead + '"').not.toBe(true);
+    for (const v of ev.vendors || []) expect(v.status, v.id + ' stays as it was').toBe(((FX.money.vendors || []).find((x) => x.id === v.id) || {}).status);
+    await expect(page.locator('body')).not.toContainText(/balance marked paid/i);
+    // It opened the vendor's card on the money, where the host records the payment herself.
+    await expect(page.locator('#v-cost-v-dj')).toBeAttached({ timeout: 6000 });
+  });
+  test('Enter on a focused calm row opens that row’s item, not the plan', async ({ page }) => {
+    await boot(page, FX.dayparty, { calm: true });
+    await calmUp(page);
+    await page.locator('.neu-calm-row', { hasText: 'Book the DJ' }).focus();
+    await page.keyboard.press('Enter');
+    await calmGone(page);
+    await expect(partTitle(page)).toHaveText(/People you.re hiring/);
+  });
+  test('"Book the DJ" on a plan where the DJ is not first lands on the DJ’s Hire key', async ({ page }) => {
+    await boot(page, COOKOUT, { viewport: PHONE });
+    await openSectionByName(page, 'Calendar');
+    const cal = page.locator('[data-calendar]');
+    await expect(cal).toBeVisible();
+    await cal.getByRole('button', { name: /^Book the DJ/ }).first().click();
+    const sheet = page.getByRole('dialog', { name: /^Book the DJ/ });
+    await expect(sheet).toBeVisible();
+    await sheet.locator('[data-cal-step-target]').click();
+    await expect(partTitle(page)).toHaveText(/People you.re hiring/);
+    await landedOn(page, DJ_HIRE);
+  });
+  test('a vendor’s promise row on the Calendar opens that vendor’s card on its paperwork', async ({ page }) => {
+    await boot(page, FX.money, { viewport: PHONE });
+    await openSectionByName(page, 'Calendar');
+    await expect(page.locator('[data-calendar]')).toBeVisible();
+    await page.locator('[data-calendar] button[data-cal-route]', { hasText: 'Sweet Cakes: Arrival time' }).first().click();
+    await expect(page.locator('[data-calendar]')).toHaveCount(0);
+    await expect(page.locator('[data-vtabkey="papers"][aria-selected="true"], [data-vtabkey="papers"][aria-pressed="true"], [data-vtab-on="papers"]').first()).toBeVisible();
+    await expect(page.locator('body')).toContainText('Sweet Cakes');
+  });
+  test('the reply-by row on the Calendar opens the guest list, and says nothing about a guest it does not open', async ({ page }) => {
+    const ev = { ...FX.money, id: 'cl-replies', guestMode: 'list', rsvpDeadline: '2026-12-22', invitesSentAt: null,
+      guests: [{ id: 'g1', name: 'Ana Ruiz', rsvp: '' }, { id: 'g2', name: 'Ben Cole', rsvp: '' }] };
+    await boot(page, ev, { viewport: PHONE, query: '?elegant=1' });
+    await openSectionByName(page, 'Calendar');
+    await expect(page.locator('[data-calendar]')).toBeVisible();
+    const row = page.locator('[data-calendar] button[data-cal-route]', { hasText: 'Replies due' }).first();
+    await expect(row).toBeVisible();
+    await row.click();
+    await expect(page.locator('[data-calendar]')).toHaveCount(0);
+    await expect(partTitle(page)).toHaveText(/Guest|guests|Who/i);
+  });
+});
