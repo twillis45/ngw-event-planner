@@ -92,15 +92,19 @@
 /* ─── ONE MIDDLE-PLATE WIDTH (owner 12/18/2026: "as screens get wider the middle represents differently") ───
    The first plate was as wide as its window allowed (Seats, Space, Venue 424, 504, 624, 624; Your checklist 432, 512, 632, 632; Calendar 454, 552, 792,
    792) while Your money and Food held 470. ONE token is the most any first plate is wide: the colMain column of Your money and Food. A narrower window
-   gives it what it has; the plate beside it takes the rest, and the Calendar's two plates are centered in the stage. Pinned by e2e/oneMiddlePlateWidth.spec.mjs. */
+   gives it what it has; the plate beside it takes the rest, and the plates of the group fill the stage from one gutter to the next. Pinned by e2e/oneMiddlePlateWidth.spec.mjs. */
 .stagewrap[data-neu][data-shell="side"][data-rail="1"]{ --neu-mid-plate-max:var(--neu-sz-colMain); }
 @media (min-width:1280px){
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view.neu-bx > .neu-bx-pane:first-child,
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-ck .neu-bx > .neu-bxp:first-child,
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-neu-cal-cols] > [data-neu-cal-month-plate]{ max-width:var(--neu-mid-plate-max); }
-  .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-neu-cal-cols]{ justify-content:center; }
-  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view.neu-bx,
-  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-ck .neu-bx{ justify-content:center; }
+  /* the right plate takes what the stage has left, so sidebar | middle | right fill the stage: one gutter between the plates (the grid and flex gap, gapWide), one inset
+     at both ends of the group (stageY, as Seats, Space, Venue, Your money and Food already had). Your checklist's grid and the Calendar's two plates followed the old
+     track widths after the cap, which left an empty strip beside them. */
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-ck .neu-bx{ grid-template-columns:minmax(0, var(--neu-mid-plate-max)) minmax(0, 1fr); }
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view:has(> .partpage > .neu-ck){ padding-inline:var(--neu-sp-stageY); }
+  .stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .sheet > .sheet-body:has(> [data-calendar] [data-neu-cal-cols]){ padding-inline:var(--neu-sp-stageY); }
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-neu-cal-cols] > .neu-cal-plate.is-rail{ flex:1 1 0; }
 }
 /* a two-pane plate scrolls under its content: its bottom edge fades into the plate, so a guest-table bubble is not cut by a hard edge (Seats, Space, Venue) */
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view.neu-bx > .neu-bx-pane::after{
