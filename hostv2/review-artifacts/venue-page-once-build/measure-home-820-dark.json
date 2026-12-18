@@ -1,0 +1,23 @@
+{
+ "case": "home",
+ "theme": "dark",
+ "viewport": {
+  "w": 820,
+  "h": 1180
+ },
+ "bodyBgLuminance": 0.0144,
+ "nameOnScreen": 1,
+ "addressOnScreen": 1,
+ "rows": 5,
+ "rowHeightMin": 60,
+ "controls": 9,
+ "controlsUnder44": [],
+ "smallestTextPx": 13,
+ "smallestTextWho": "All set",
+ "lowestContrast": 6.19,
+ "lowestContrastWho": "3 of 3",
+ "paneNoteTextPx": null,
+ "noSidewaysScroll": true,
+ "innerW": 820,
+ "scrollW": 820
+}

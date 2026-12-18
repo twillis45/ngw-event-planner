@@ -30,6 +30,8 @@
 [data-neu] .neu-dt-row:focus-visible{ outline:2px solid var(--steel); outline-offset:-3px; }
 [data-neu] .neu-dt-row .neu-light{ flex:none; }
 [data-neu] .neu-dt-row-w{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+/* A row's state in words (optional, `word` on the row): ink, never a color of its own; the light beside the title carries the color. */
+[data-neu] .neu-dt-row-s{ flex:none; font-size:var(--t-row-sub); line-height:1.35; color:var(--neu-c-ink2); white-space:nowrap; }
 [data-neu] .neu-dt-row-t{ font-size:16px; font-weight:600; color:var(--neu-c-ink); }
 [data-neu] .neu-dt-row-w small{ font-size:13px; line-height:1.35; color:var(--neu-c-ink2); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 [data-neu] .neu-dt-chev{ flex:none; width:14px; height:14px; color:var(--neu-c-muted); }

@@ -469,6 +469,28 @@ export function formatVenueAddress(event, { style = 'line' } = {}) {
   return vf.displayLine;
 }
 
+// ─── venueHeadline — the venue page's hero: the NAME, and the ONE address under it ─────────────────────────
+// A host types one string ("Maple Hall Event Center, 18 Sample Lane, Anytown, MD 21000") and the page used to print all of
+// it as the headline, then the address again as a link, and again in two rows. Split at DISPLAY time, from the line the
+// record already holds; nothing is stored or migrated. The name is what comes before the first comma-separated piece that
+// reads as a street line (STREET_LINE); the address is that piece and what follows, else the record's own full address.
+// No street piece after a name (an address-only venue, or a name with no street) means there is nothing to split: the name
+// stays what the page showed before, and the address is the record's full address only when it is not the same text.
+// Never invents a name: an address-only venue returns the address as `name`, with `address` ''.
+export function venueHeadline(vf) {
+  const shown = String((vf && (vf.name || vf.display)) || '').trim();
+  if (!shown) return { name: '', address: '' };
+  const parts = shown.split(',').map((p) => p.trim()).filter(Boolean);
+  const at = parts.findIndex((p, i) => i > 0 && STREET_LINE.test(p));
+  if (at > 0) {
+    const rest = parts.slice(at).join(', ');
+    const town = vf.townLine || '';
+    return { name: parts.slice(0, at).join(', '), address: vf.fullAddress || (town && !carries(rest, town) ? `${rest}, ${town}` : rest) };
+  }
+  const full = vf.fullAddress || vf.address || '';
+  return { name: shown, address: full && full !== shown ? full : '' };
+}
+
 // ─── venueLineParts — the one place line, split for the invite's bold rule ──
 // (owner, 11/24/2026: the street line bold, "City, ST ZIP" regular). The SAME
 // line formatVenueAddress returns, cut where its town begins, so

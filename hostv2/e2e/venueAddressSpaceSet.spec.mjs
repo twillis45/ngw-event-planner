@@ -50,8 +50,10 @@ test('VN4 all set: the three steps as rows, then the place notes, 3 of 3', async
   await bootNeu(page, { ...BASE, ...SET, id: 'e2e-vn4' }, { section: 'Venue' });
   const kit = page.locator(KIT).first();
   expect(await kicker(page)).toMatch(/all set\s*3 of 3/i);
-  await expect(kit.getByText('A private home · Our place')).toBeVisible();
-  await expect(kit.getByText('Town set — prices, weather and the rain plan read from it')).toBeVisible();
+  // the rows are status only (12/18/2026): the kind, and what reads from the address; the name and the street are said once, in the hero
+  await expect(kit.locator('[data-dt-row="where"] small')).toHaveText('A private home');
+  await expect(kit.getByText('Our place', { exact: true })).toHaveCount(1);
+  await expect(kit.getByText('Weather and prices read from it')).toBeVisible();
   await expect(kit.getByText('Parking, the path to the yard, the step-free way in', { exact: true })).toBeVisible();
   await expect(kit.getByText('The place notes', { exact: true })).toBeVisible();
   const notes = kit.locator('[data-vn-notes]');

@@ -35,12 +35,13 @@ export function foodDoneCopy({ s, rows, lead }) {
 
 const nextOf = (lead) => (lead && lead.title ? { title: String(lead.title), reason: lead.reason ? String(lead.reason) : '' } : null);
 
-/** Venue's done card. Says only what venueFor and the path hold: the place's
- *  name, and whether it is booked or a home (nothing to book). */
+/** Venue's done card. Says only what venueFor and the path hold: whether the place is
+ *  booked or a home (nothing to book). It does NOT say the name: the page's hero is the
+ *  one place the place is named (12/18/2026), and the card sits right under it. */
 export function venueDoneCopy({ s, lead }) {
   const st = s || {}; const vf = st.vf || {};
-  const name = String(vf.name || vf.display || '').trim();
-  const where = name ? (vf.isHome ? name + ' is set, and there’s nothing to book.' : st.booked ? name + ' is set and booked.' : name + ' is set.') : 'Every step is done.';
+  const named = !!String(vf.name || vf.display || '').trim();
+  const where = named ? (vf.isHome ? 'It’s set, and there’s nothing to book.' : st.booked ? 'It’s set and booked.' : 'It’s set.') : 'Every step is done.';
   return { title: 'That’s the place.', line: where + ' Invites, maps and the weather read from it.', bringers: { shown: [], more: 0 }, next: nextOf(lead) };
 }
 

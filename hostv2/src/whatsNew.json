@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-18",
+    "through": "next",
+    "headline": "The Venue page says the place once",
+    "bullets": [
+      "The top of the Venue page is now the venue's name, with its address once underneath as a map link. Before, the whole line you typed was the headline and the address came back in the rows below it.",
+      "Where and The address are now short status rows. Where says the kind of place, and The address says what reads from it, each with its state.",
+      "Nothing you saved changed. If you typed only a street, that street stays the headline and no name is made up."
+    ]
+  },
+  {
     "date": "2026-12-17",
     "through": "next",
     "headline": "The call in front of you leads the list",

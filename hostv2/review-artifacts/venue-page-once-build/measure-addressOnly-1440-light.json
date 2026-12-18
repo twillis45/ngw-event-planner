@@ -1,0 +1,22 @@
+{
+ "case": "addressOnly",
+ "theme": "light",
+ "viewport": {
+  "w": 1440,
+  "h": 900
+ },
+ "bodyBgLuminance": 0.8122,
+ "addressOnScreen": 1,
+ "rows": 4,
+ "rowHeightMin": 60,
+ "controls": 7,
+ "controlsUnder44": [],
+ "smallestTextPx": 12,
+ "smallestTextWho": "12 open",
+ "lowestContrast": 6.28,
+ "lowestContrastWho": "3 of 4",
+ "paneNoteTextPx": 11,
+ "noSidewaysScroll": true,
+ "innerW": 1440,
+ "scrollW": 1440
+}

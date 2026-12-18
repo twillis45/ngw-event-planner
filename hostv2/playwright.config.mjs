@@ -46,6 +46,8 @@ const SELF_PINNED = [
   '**/spaceSheetIsRebuilt.spec.mjs',
   // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (Calls to make, option C: the card, the open-call rows, one lit key, two-step settling; owner 12/17/2026).
   '**/callsOptionC.spec.mjs',
+  // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (the Venue page says the place once: the name, then the one address; the rows are status only; owner 12/18/2026).
+  '**/theVenuePageSaysItOnce.spec.mjs',
   // Its own viewports, 390x844, 820x1180, 1180x820, 1440x900, 1920x1080 and 2560x1440, depth dark, depth light and the default look (the first-run splash fits wide screens and desktops: centered, to the measure, token type, one hero, a way on; owner 12/15/2026).
   '**/theSplashFitsWideScreens.spec.mjs',
   // Its own viewports, 1440x900, 820x1180 and 390x844, dark and light (a long pick-several list is one row and a key: Who's going, allergies and diets; owner 12/16/2026).

@@ -1,0 +1,23 @@
+{
+ "case": "home",
+ "theme": "light",
+ "viewport": {
+  "w": 820,
+  "h": 1180
+ },
+ "bodyBgLuminance": 0.8122,
+ "nameOnScreen": 1,
+ "addressOnScreen": 1,
+ "rows": 5,
+ "rowHeightMin": 60,
+ "controls": 9,
+ "controlsUnder44": [],
+ "smallestTextPx": 13,
+ "smallestTextWho": "All set",
+ "lowestContrast": 4.97,
+ "lowestContrastWho": "12 Elm St, Anytown, MD, ",
+ "paneNoteTextPx": null,
+ "noSidewaysScroll": true,
+ "innerW": 820,
+ "scrollW": 820
+}
