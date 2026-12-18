@@ -42,7 +42,7 @@ export const codeFor = (name) => 'code' + String(name).toLowerCase().replace(/[^
  * Boot the plan signed in. `mint`: 'ok' | status number; `email`: the helper-email route's answer ({status,json}) or a
  * function; `sent`: the Messages read. Returns { calls } — every mint and email request body,
  */
-export async function boot(page, { plan = PLAN, mint = 'ok', email = { status: 200, json: { ok: true, status: 'accepted', message_id: '1' } }, sent = { emails: [], cohosts: null }, query = '', signedIn = true, ledger } = {}) {
+export async function boot(page, { plan = PLAN, mint = 'ok', email = { status: 200, json: { ok: true, status: 'accepted', message_id: '1' } }, sent = { emails: [], cohosts: null }, query = '', signedIn = true, ledger, neu = false } = {}) {
   const calls = { mint: [], email: [] };
   const ev = { ...plan, ...(ledger ? { sendLedger: ledger } : {}) };
   await page.route(`${PROJECT}/**`, async (route) => {
@@ -67,7 +67,7 @@ export async function boot(page, { plan = PLAN, mint = 'ok', email = { status: 2
     calls.email.push(route.request().postDataJSON());
     return route.fulfill(typeof email === 'function' ? await email(calls.email.length) : email);
   });
-  await page.addInitScript(([sess, e, stamp, iso, id]) => {
+  await page.addInitScript(([sess, e, stamp, iso, id, neuCalm]) => {
     // The share sheet is not in headless Chromium; an sms: link would leave the page.
     Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
     window.__smsOpened = [];
@@ -77,6 +77,7 @@ export async function boot(page, { plan = PLAN, mint = 'ok', email = { status: 2
     }, true);
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');
+    if (neuCalm) sessionStorage.setItem('ngw-neu-calm-seen', '1');   // the depth look's first screen is not the thing under test
     if (sess) localStorage.setItem('sb-rsvpsync-auth-token', JSON.stringify(sess));
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([{ ...e, date: iso, ...(sess ? { _cloudUpdatedAt: stamp } : {}) }]));
     // The plan is in the account, so the send gate lets the email through.
@@ -86,8 +87,8 @@ export async function boot(page, { plan = PLAN, mint = 'ok', email = { status: 2
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-profile', JSON.stringify({ name: 'Casey Morgan' }));
-  }, [signedIn ? fakeSession() : null, ev, T_LOADED, dateIn(20), EVENT_ID]);
-  await page.goto(BASE + '?elegant=1' + query);
+  }, [signedIn ? fakeSession() : null, ev, T_LOADED, dateIn(20), EVENT_ID, neu]);
+  await page.goto(BASE + '?elegant=1' + (neu ? '&parts=new&shell=new&neu=1' : '') + query);
   await settled(page);
   return calls;
 }

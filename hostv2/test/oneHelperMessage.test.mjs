@@ -72,3 +72,10 @@ describe('one helper message: a second composer is a failure', () => {
     expect(shell).not.toMatch(/draftHelper(?!Brief|Message)\w*\(/);
   });
 });
+
+describe('a helper sheet re-voices as ONE helper (12/18/2026)', () => {
+  const hsv = fs.readFileSync(path.join(REPO, 'hostv2/src/HostShellV2.jsx'), 'utf8');
+  it('the voices ask for the singular helper audience when the sheet is a helper’s, not the title’s guess', () => {
+    expect(hsv).toMatch(/\(sheet && sheet\.helperId\) \? 'helper' : draftAudience\(/);
+  });
+});

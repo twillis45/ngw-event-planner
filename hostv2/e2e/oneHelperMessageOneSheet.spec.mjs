@@ -188,3 +188,42 @@ test('on a tablet the sheet scrolls and the Email button can be reached and tapp
   await expect(page.locator('.helper-email-line')).toContainText('Emailed');
   expect(calls.email).toHaveLength(1);
 });
+
+// ─── THE HELPER SHEET IN THE DEPTH LOOK (owner, 12/18/2026: "doesn't look like the neumorphic design") ──────
+// Email is the sheet's one primary key and is in view WITHOUT scrolling on a phone and a tablet, in the plain look and
+// behind ?neu=1; Voice is one compact key that opens its list; and re-voicing keeps the helper's name, jobs and link.
+for (const neu of [false, true]) {
+  for (const [w, h] of [[390, 844], [820, 1180]]) {
+    test(`the Email key is in view without scrolling at ${w}x${h}${neu ? ' (depth look)' : ''}, Voice is one key, and re-voicing keeps the facts`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      const calls = await boot(page, { neu });
+      await openChecklist(page, 'Bring folding chairs');
+      await sendDoor(page, 'Jordan').click();
+      await expect(draft(page)).toBeVisible();
+      await sheetSettled(page);
+      const key = emailButton(page);
+      await expect(key).toBeVisible();
+      const box = await key.boundingBox();
+      const sheet = await page.locator('.sheet').last().boundingBox();
+      expect(box.y + box.height, 'Email key bottom vs the viewport').toBeLessThanOrEqual(h);
+      expect(box.y + box.height, 'Email key bottom vs the sheet').toBeLessThanOrEqual(sheet.y + sheet.height);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      // Voice: one compact key, its list shut until asked.
+      const voice = page.locator('[data-helper-voice]');
+      await expect(voice).toHaveAttribute('data-helper-voice', 'shut');
+      await expect(voice.getByRole('radio').first()).toBeHidden();
+      const vkey = voice.locator('.hd-voice-key');
+      expect((await vkey.boundingBox()).height).toBeLessThan(80);
+      await vkey.click();
+      await expect(voice).toHaveAttribute('data-helper-voice', 'open');
+      await voice.getByRole('radio', { name: 'Warmer' }).click();
+      const words = await draft(page).inputValue();
+      expect(words).toContain('Hi Jordan');
+      expect(words).toContain('Bring folding chairs');
+      expect(words).toContain('Unlock the hall — 3:00 PM');
+      expect(words).toContain('?helper=' + codeFor('Jordan Avery'));
+      expect(words).not.toMatch(/\b(friends|guests|everyone)\b/i);
+      expect(calls.email).toEqual([]);
+    });
+  }
+}

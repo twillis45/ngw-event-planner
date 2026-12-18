@@ -8843,6 +8843,7 @@ export default function HostShellV2() {
   // The send confirm's folded message: "Show all" (owner, 11/24/2026: render s2-4).
   const [draftMsgOpen, setDraftMsgOpen] = useState(false);
   const [sendingEmail, setSendingEmail] = useState(false); // slice (b): one send at a time
+  const [helperVoiceOpen, setHelperVoiceOpen] = useState(false);   // the helper sheet's Voice row: one compact key that opens the list
   const [helperMail, setHelperMail] = useState(null);       // the helper email's wait or answer: { busy } | { ok } | { ok:false, kind }
   // One checkout at a time: a second tap on a slow network opened a second
   // Stripe session (Nielsen re-run N7, 2026-11-02).
@@ -8863,7 +8864,7 @@ export default function HostShellV2() {
     const kept = draftEditsRef.current[draftEditKey((opts && opts.editTitle) || title)];
     setDraftBody(kept != null ? kept : null);
     setDraftMsgOpen(false);
-    setHelperMail(null);
+    setHelperMail(null); setHelperVoiceOpen(false);
     // Optional queue: remaining {title, body, name} items for "message
     // everyone" flows (one separate draft per person, reviewed/sent one at a
     // time through the SAME real handoffs below — never a silent bulk send).
@@ -8976,7 +8977,7 @@ export default function HostShellV2() {
   const draftVoiceCtx = () => ({
     title: sheet && sheet.title,
     vendor: (sheet && sheet.vendorId && (event.vendors || []).find(v => v && v.id === sheet.vendorId)) || null,
-    audience: draftAudience(sheet && sheet.title, sheet && sheet.vendorId),
+    audience: (sheet && sheet.helperId) ? 'helper' : draftAudience(sheet && sheet.title, sheet && sheet.vendorId),
     sombre: !!(eventCulturalMeta(event) || {}).sombre,
     host: String((profile && profile.name) || '').trim(),
     subject: (sheet && sheet.subject) || '',
@@ -24872,9 +24873,19 @@ export default function HostShellV2() {
                   </p>
                 )}
                 {/* Voice as a quiet radio-list (was a bordered .chip cluster). When the
-                    host edits the text, none is selected and an "your words" note shows. */}
-                <div style={{ marginBottom: 'var(--sp-3)' }}>
-                  <div className="of" style={{ marginBottom: 4 }}>Voice</div>
+                    host edits the text, none is selected and an "your words" note shows.
+                    A HELPER'S sheet folds it into ONE compact key that opens the list (owner, 12/18/2026:
+                    the message and the Email key come first); the re-voicing behavior is the same. */}
+                <div style={{ marginBottom: 'var(--sp-3)' }} className={sheet.helperId ? 'hd-voice' : undefined} data-helper-voice={sheet.helperId ? (helperVoiceOpen ? 'open' : 'shut') : undefined}>
+                  {sheet.helperId ? (
+                    <button type="button" className="mini hd-voice-key" aria-expanded={helperVoiceOpen ? 'true' : 'false'} aria-controls="hd-voice-list"
+                      onClick={() => setHelperVoiceOpen(o => !o)}>
+                      <span>Voice</span>
+                      <span className="hd-voice-now">{draftBody != null ? 'Your words' : ({ 'as-written': 'As written', tighter: 'Tighter', warmer: 'Warmer', playful: 'Playful', formal: 'Formal' }[draftTone] || 'As written')}</span>
+                      <span className="hd-voice-chev" aria-hidden="true">{helperVoiceOpen ? '▴' : '▾'}</span>
+                    </button>
+                  ) : <div className="of" style={{ marginBottom: 4 }}>Voice</div>}
+                  <div id="hd-voice-list" hidden={sheet.helperId ? !helperVoiceOpen : undefined}>
                   <OptionList ariaLabel="Voice"
                     options={[['as-written', 'As written'], ['tighter', 'Tighter'], ['warmer', 'Warmer'], ['playful', 'Playful'], ['formal', 'Formal']]
                       // The voices this draft offers: no Playful for a solemn gathering,
@@ -24902,6 +24913,7 @@ export default function HostShellV2() {
                       }
                     }} />
                   {draftBody != null && <div className="of" style={{ marginTop: 6, color: 'var(--steel-soft)' }}>Your words — showing your edits</div>}
+                  </div>
                 </div>
                 <textarea className="draft-body draft-edit" value={shownDraft()} aria-label="Edit the draft"
                   onChange={e => { setDraftBody(e.target.value); draftEditsRef.current[draftEditKey(sheet.editTitle || sheet.title)] = e.target.value; }}
@@ -24987,7 +24999,23 @@ export default function HostShellV2() {
                     hand-off waits for the link; the links become plain disabled
                     buttons so no tap can open a composer. Invite text ('copy')
                     makes Copy the lit one. */}
-                <div className={'actions-row' + (noLink ? ' si-dis' : '')} style={{ marginTop: 14 }}>
+                {sheet.helperId && helperMailTarget && (() => {
+                  const w = helperEmailWords(helperMailTarget.first, helperMail);
+                  const done = !!(sendEntry && sendEntry.status === 'accepted');
+                  return (
+                    <div className="actions-row hd-primary-row">
+                      <button className="cta big" data-helper-email disabled={!!(helperMail && helperMail.busy) || done}
+                        aria-busy={helperMail && helperMail.busy ? 'true' : undefined} onClick={sendHelperEmailNow}>
+                        {w.button}
+                      </button>
+                      {w.line && (
+                        <span className={'v-meta helper-email-line' + (w.tone === 'danger' ? ' helper-send-error' : '')}
+                          role={w.tone === 'danger' ? 'alert' : 'status'}>{w.line}</span>
+                      )}
+                    </div>
+                  );
+                })()}
+                <div className={'actions-row' + (noLink ? ' si-dis' : '') + (sheet.helperId ? ' hd-keys' : '')} style={sheet.helperId ? undefined : { marginTop: 14 }}>
                   {canShareDraft && (
                     <button className={shareLit && mode !== 'copy' && !noLink ? 'cta' : 'mini'} disabled={noLink}
                       onClick={() => { navigator.share({ title: sheet.title || 'From your plan', text: shownDraft() }).then(() => { recordSend('share'); }).catch(() => { /* declined — records NOTHING, by ruling */ }); }}>
@@ -25021,22 +25049,6 @@ export default function HostShellV2() {
                     their confirm links. Names who, shows its wait, and says in place
                     what happened; "Emailed" only when the server reports the mail
                     service took it (lib/appEmail), never "Sent". */}
-                {helperMailTarget && (() => {
-                  const w = helperEmailWords(helperMailTarget.first, helperMail);
-                  const done = !!(sendEntry && sendEntry.status === 'accepted');
-                  return (
-                    <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
-                      <button className="cta" data-helper-email disabled={!!(helperMail && helperMail.busy) || done}
-                        aria-busy={helperMail && helperMail.busy ? 'true' : undefined} onClick={sendHelperEmailNow}>
-                        {w.button}
-                      </button>
-                      {w.line && (
-                        <span className={'v-meta helper-email-line' + (w.tone === 'danger' ? ' helper-send-error' : '')}
-                          role={w.tone === 'danger' ? 'alert' : 'status'}>{w.line}</span>
-                      )}
-                    </div>
-                  );
-                })()}
                 {sheet.sendsInvite && mode !== 'copy' && (
                   <InviteToTheList guests={event.guests} told={guestToldMap(event)}
                     textBody={textMessageBody(shownDraft(), inviteSubject)}
