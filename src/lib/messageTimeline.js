@@ -131,8 +131,27 @@ export function buildMessageTimeline({ event, server, helpers, helperAnswers, op
   const emails = ok && Array.isArray(srv.emails) ? srv.emails : [];
   const cohostRows = ok && Array.isArray(srv.cohosts) ? srv.cohosts : null;
   const inviteEmail = new Map();   // lower address → newest co-host invite email
+  // ONE ROW PER HELPER (owner, 12/18/2026: one helper message, one record). An
+  // email the app sent a helper is in the server's log AND on this device's
+  // ledger; it is listed once, on that helper's own row, from the server's
+  // answer, never as a second line beside it.
+  const names = new Map((Array.isArray(helpers) ? helpers : []).filter((h) => h && h.id != null).map((h) => [String(h.id), h.name]));
+  const helperIdByName = new Map([...names].map(([id, name]) => [low(name), id]));
+  const helperMail = new Map();    // helper id → newest server email to them
+  // The helper this device's own record says an address belongs to (about + to).
+  const helperIdByAddress = new Map();
+  for (const entry of Object.values((ev.sendLedger && typeof ev.sendLedger === 'object') ? ev.sendLedger : {})) {
+    if (entry && entry.about && entry.about.kind === 'helper' && entry.about.id && entry.to) helperIdByAddress.set(low(entry.to), String(entry.about.id));
+  }
+  const helperIdOf = (d) => helperIdByName.get(low(d.recipient_name)) || helperIdByAddress.get(low(d.recipient_email)) || null;
   for (const m of emails) {
     const d = (m && m.delivery) || {};
+    if (d.kind === 'helper' && helperIdOf(d)) {
+      const id = helperIdOf(d);
+      const prev = helperMail.get(id);
+      if (!prev || (time(m.created_at) ?? -Infinity) > (time(prev.created_at) ?? -Infinity)) helperMail.set(id, m);
+      continue;
+    }
     if (d.intent === 'cohost_invite' && cohostRows) {
       const k = low(d.recipient_email);
       if (k && !inviteEmail.has(k)) inviteEmail.set(k, m);
@@ -182,7 +201,13 @@ export function buildMessageTimeline({ event, server, helpers, helperAnswers, op
   for (const [title, entry] of Object.entries(ledger)) {
     if (!entry || !entry.status) continue;
     const about = entry.about || null;
-    if (about && about.kind === 'helper') { helperHandoff.set(String(about.id || title), { title, entry }); continue; }
+    if (about && about.kind === 'helper') {
+      // The server answered for this email: its copy is the truth (the same
+      // rule as below), so the device's copy would only repeat it.
+      if (entry.attested === false && ok && helperMail.has(String(about.id || title))) continue;
+      helperHandoff.set(String(about.id || title), { title, entry });
+      continue;
+    }
     // A server-verified email the device also noted: the server is the truth
     // once it answered, so the device's copy would only repeat it.
     if (entry.attested === false && ok) continue;
@@ -199,7 +224,6 @@ export function buildMessageTimeline({ event, server, helpers, helperAnswers, op
   }
 
   // ── 4. Helper asks ────────────────────────────────────────────────────────
-  const names = new Map((Array.isArray(helpers) ? helpers : []).filter((h) => h && h.id != null).map((h) => [String(h.id), h.name]));
   const answers = new Map();
   for (const a of (Array.isArray(helperAnswers) ? helperAnswers : [])) {
     const k = String((a && a.helper_key) || '');
@@ -207,23 +231,28 @@ export function buildMessageTimeline({ event, server, helpers, helperAnswers, op
   }
   const ids = new Set([
     ...(Array.isArray(ev.helperLinkIds) ? ev.helperLinkIds.map(String) : []),
-    ...helperHandoff.keys(), ...answers.keys(),
+    ...helperHandoff.keys(), ...helperMail.keys(), ...answers.keys(),
   ]);
   for (const id of ids) {
-    const h = helperHandoff.get(id);
+    let h = helperHandoff.get(id);
     const a = answers.get(id);
     const name = names.get(id) || null;
     const aAt = a ? (a.updated_at || a.submitted_at) : null;
-    const ats = [h && h.entry.at, aAt].filter((x) => time(x) != null);
+    // The app's own email to them, when it is the latest word on this helper.
+    const mail = helperMail.get(id) || null;
+    const mailIsLatest = !!mail && (!h || (time(mail.created_at) ?? -Infinity) >= (time(h.entry.at) ?? -Infinity));
+    if (mailIsLatest) h = null;
+    const ats = [h && h.entry.at, mailIsLatest && mail.created_at, aAt].filter((x) => time(x) != null);
     const at = ats.sort((x, y) => time(y) - time(x))[0] || null;
+    const mailStatus = mailIsLatest ? emailStatus(mail.delivery || {}) : null;
     const answer = a ? `${first(name)} ${a.state === 'confirmed' ? 'said yes' : 'can’t do it'}${a.state !== 'confirmed' && a.note ? ` — “${a.note}”` : ''}${w(aAt) ? ` · ${w(aAt)}` : ''}` : null;
     entries.push({
       key: `helper-${id}`, source: h ? 'device' : 'server', group: 'helpers',
-      who: name || 'A helper', what: h ? h.title : helperAskTitle(name || 'Your helper'),
-      how: h ? handoffVia(h.entry.channel) : 'by link',
+      who: name || 'A helper', what: h ? h.title : mailIsLatest ? ((mail.delivery || {}).subject || helperAskTitle(name || 'Your helper')) : helperAskTitle(name || 'Your helper'),
+      how: h ? handoffVia(h.entry.channel) : mailIsLatest ? 'by email' : 'by link',
       at, when: w(at),
-      status: h ? (handoffStatus(h.entry) || {}).text : 'Link made — no send recorded',
-      tone: 'attested',
+      status: h ? (handoffStatus(h.entry) || {}).text : mailIsLatest ? mailStatus.text : 'Link made — no send recorded',
+      tone: mailIsLatest ? mailStatus.tone : 'attested',
       detail: answer ? [answer] : [],
       detailTone: a ? (a.state === 'confirmed' ? 'ok' : 'warn') : null,
     });

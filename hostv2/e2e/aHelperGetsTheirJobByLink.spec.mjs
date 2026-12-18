@@ -10,6 +10,7 @@
 //
 // The API is mocked at the e2e bundle's fake host, as the vendor-page spec
 // does. Everything here is synthetic.
+import { boot as helperBoot } from './helperSheetFixture.mjs';
 import { test, expect, settled, openSectionByName, dateIn, pinToday, revealChecklistStep, openAllPhases } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
@@ -64,10 +65,14 @@ const openChecklist = async (page) => {
 };
 
 test.describe('the host sends it', () => {
-  test('"Send Jordan their job" writes who / what / why into the host’s own Messages', async ({ page }) => {
-    await boot(page);
-    const calls = await mockHost(page);
-    await openChecklist(page);
+  // Rewritten 12/18/2026 (owner: "single source"): "Send Jordan their job" opens the ONE comms sheet, the same one
+  // "Draft helper messages" and the Email button use. It runs on the signed-in rsvpsync harness so the confirm link
+  // can be minted; the sheet's every word is pinned in oneHelperMessageOneSheet.spec.mjs and the jest composer tests.
+  test('"Send Jordan their job" opens the host’s own Messages with who / what / why and the link', async ({ page }) => {
+    const calls = await helperBoot(page);
+    await openSectionByName(page, 'Your checklist');
+    await settled(page);
+    await revealChecklistStep(page, 'Bring folding chairs');
 
     // A call goes straight to the helper's number (owner, 11/20/2026).
     await expect(page.getByRole('link', { name: 'Call Jordan', exact: true })).toHaveAttribute('href', 'tel:+15550100101');
@@ -75,36 +80,32 @@ test.describe('the host sends it', () => {
     await expect(send).toBeVisible();
     await send.click();
 
-    const handoff = page.locator('.helper-handoff');
-    await expect(handoff).toBeVisible();
-    // The phone sends it; the app says so and claims nothing else.
-    await expect(handoff).toContainText('Nothing is sent from here');
-    await expect(handoff).not.toContainText(/\bsent\b(?! from here)|delivered/);
+    const draft = page.locator('textarea.draft-body');
+    await expect(draft).toBeVisible();
     expect(calls.mint).toEqual([{ helper_name: 'Jordan Avery' }]);
-
-    const href = await handoff.getByRole('link', { name: 'Text Jordan' }).getAttribute('href');
-    expect(href.startsWith('sms:5550100101?&body=')).toBe(true);
-    const body = decodeURIComponent(href.split('&body=')[1]);
+    const body = await draft.inputValue();
+    // The phone sends it; the app claims nothing was sent.
+    expect(body).not.toMatch(/\bsent\b|delivered/i);
     // WHO
-    expect(body).toMatch(/^Hi Jordan — it's Casey\./);
+    expect(body).toContain('Hi Jordan — you’re helping out on');
+    expect(body).toMatch(/— Casey Morgan$/);
     // WHAT
-    for (const s of ['Friendsgiving at Pine Street', '4:00 PM', 'Pine Street Commons', '12 Pine Street, Springfield', 'Bring folding chairs']) {
+    for (const s of ['Friendsgiving at Pine Street', '4:00 PM', 'Pine Street Commons', '12 Pine Street', 'Bring folding chairs']) {
       expect(body, s).toContain(s);
     }
     // WHY + the link, on this app's own origin
-    expect(body).toMatch(/Tap to say yes, or tell me if you can't: https?:\/\/\S+\?helper=helpercodeabcdef123456$/);
+    expect(body).toMatch(/Can you do it\? Tap “I can do it” or “I can’t” here: https?:\/\/\S+\?helper=\S+/);
     // never another guest
-    expect(body).not.toContain('Riley');
+    expect(body).not.toContain('Sam');
     // a chair job is not food: no allergy note
     expect(body).not.toMatch(/allergic/);
 
-    // THE HOST READS IT FIRST (owner markup 12/11/2026): the words wait here,
-    // editable, and the Text link carries what the host kept.
-    expect(page.url()).not.toMatch(/^sms:/);
-    const draft = handoff.getByRole('textbox');
-    await expect(draft).toHaveValue(body);
+    // THE HOST READS IT FIRST (owner markup 12/11/2026): the words wait here, editable, and the Text link carries what
+    // the host kept, to the helper's own number.
+    const text = page.locator('a[data-contact="text"]');
+    expect((await text.getAttribute('href')).startsWith('sms:5550100101?&body=')).toBe(true);
     await draft.fill('Hi Jordan — chairs by 3? ' + body.split('\n').pop());
-    const edited = decodeURIComponent((await handoff.getByRole('link', { name: 'Text Jordan' }).getAttribute('href')).split('&body=')[1]);
+    const edited = decodeURIComponent((await text.getAttribute('href')).split('&body=')[1]);
     expect(edited.startsWith('Hi Jordan — chairs by 3?')).toBe(true);
   });
 });

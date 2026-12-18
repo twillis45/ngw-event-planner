@@ -22,7 +22,7 @@ const DIRS = ['hostv2/src', 'src/lib'];
 const NAMED = [
   'hostv2/src/InviteV2.jsx', 'hostv2/src/HelperLinkV2.jsx', 'hostv2/src/FamilyViewV2.jsx', 'hostv2/src/VendorBriefV2.jsx',
   'hostv2/src/EventHashtag.jsx', 'hostv2/src/GuestUpdatesV2.jsx', 'hostv2/src/GuestAskV2.jsx', 'hostv2/src/inviteSockets.js',
-  'src/lib/vendorBrief.js', 'src/lib/helperAsk.js', 'src/lib/helperJob.js', 'src/lib/eventHashtag.js', 'src/lib/inviteCard.js',
+  'src/lib/vendorBrief.js', 'src/lib/doItForMe.js', 'src/lib/helperJob.js', 'src/lib/eventHashtag.js', 'src/lib/inviteCard.js',
   'src/lib/inviteSend.js', 'src/lib/vendorDetailsMessage.js',
 ];
 const SWEPT = /(Guest|Invite|Helper|Family|Vendor|Brief|Hashtag|Rsvp|Recap|Notice)/;

@@ -3908,9 +3908,23 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
    The lines under it span the row so a long note wraps instead of squeezing
    the buttons beside it. */
 .helper-send:disabled{ opacity:.6; cursor:progress; }
-.helper-answer, .helper-handoff, .helper-send-error{ flex:0 0 100%; display:block; white-space:normal; }
+/* ── THE HELPER'S SHEET (owner, 12/18/2026: "doesn't look like the neumorphic design") ──────────────────────────────────
+   The one comms sheet, in a helper's arrangement: Voice folded to one compact key, the message, then the ONE primary key
+   (Email, or Text when there is no address), then a quiet row of the rest. Looks come from the keys' own classes
+   (.cta / .mini and the depth look's rules on them); this only sets the order, the widths and the gaps, in tokens. */
+.hd-voice{ margin-bottom:var(--sp-3); }
+.hd-voice-key{ display:flex; align-items:center; gap:var(--sp-2); width:100%; min-height:var(--tap-min); justify-content:flex-start; text-align:left; }
+.hd-voice-now{ flex:1; color:var(--steel-soft); font-weight:400; }
+.hd-voice-chev{ flex:none; color:var(--faint); }
+.hd-voice [hidden]{ display:none; }
+.hd-voice-key[aria-expanded="true"] + div{ margin-top:var(--sp-2); }
+.hd-primary-row{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2) var(--sp-3); margin-top:var(--sp-3); }
+.hd-primary-row .cta{ flex:1 1 100%; min-height:var(--tap-min); justify-content:center; }
+.hd-primary-row .helper-email-line{ flex:1 1 100%; }
+.hd-keys{ display:flex; flex-wrap:wrap; gap:var(--sp-2); margin-top:var(--sp-3); }
+.hd-keys > .mini, .hd-keys > a.mini, .hd-keys > .clink{ flex:1 1 auto; min-height:var(--tap-min); justify-content:center; }
+.helper-answer, .helper-send-error{ flex:0 0 100%; display:block; white-space:normal; }
 .helper-answer[data-answer="declined"], .helper-send-error{ color:var(--warn); }
-.helper-handoff .mini{ margin-left:var(--sp-2); }
 /* The host reads the helper's message before it goes (owner markup 12/11/2026). */
 .helper-draft{ margin-top:var(--sp-2); }
 .helper-draft-k{ display:block; font-size:var(--t-body-s); color:var(--muted); margin-bottom:var(--sp-1); }

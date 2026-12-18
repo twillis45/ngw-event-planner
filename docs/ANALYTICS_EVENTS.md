@@ -23,7 +23,7 @@ cannot see the browser's opt-out switch; the privacy policy says so.
 | `nudge_sent` | Once per email run of "Nudge the N who haven't answered" (`NudgeTheList.jsx`) | `emailed`, `email_failed` (counts), `capped` (bool), `texts_queued` (guests with only a phone), `skipped_recent` (nudged in the last 3 days) |
 | `nudge_text_sent` | Each text the host marks sent from the one-at-a-time queue | none |
 | `messages_view_opened` | The Messages sheet opened, once the server's answer is in (`MessagesSheet.jsx`) | `entry` (`section_list` / `jump` / `route` / `other`), `emails`, `handoffs`, `cohost`, `helper` (counts of rows by kind), `signed_in` (bool) |
-| `helper_email_sent` | The app-sent helper ask returned (HostShellV2 `emailHelperFor`) | `ok` (bool); on failure `reason`: `capped` / `stopped` / `refused` (403, or the mail service refused) / `network` / `other` |
+| `helper_email_sent` | The app-sent helper ask returned (HostShellV2 `sendHelperEmailNow`, on the one helper comms sheet) | `ok` (bool); on failure `reason`: `capped` / `stopped` / `refused` (403, or the mail service refused) / `network` / `other` |
 | `helper_answered` | The helper's answer was taken by the server (`HelperLinkV2.jsx`, on the helper's device; same opt-out rules as the guest invite page) | `answer`: `yes` / `no` |
 | `plan_opened_from_reminder` | The app loaded with `?from=reminder` (the reminder's "Open your plan"); the tag is then removed from the address | none |
 | `plan_drafted` | A signed-out visitor's plan was built and shown (held as a draft); once per draft | `event_type`, `is_destination`, `has_date`, `has_headcount` (bools), `came_from` (only when the visitor arrived from an invite or vendor brief) |

@@ -5,7 +5,7 @@
 // with the date in parentheses after the name's own "(copy)".
 //
 // Read here as the host sees it, in the draft "Draft helper messages" opens,
-// at 390. The composer is lib/doItForMe draftHelperConfirm; its unit sweep is
+// at 390. The composer is lib/doItForMe draftHelperMessage; its unit sweep is
 // src/lib/__tests__/aHelperMessageSaysEachThingOnce.test.js. Nothing is sent.
 import { test, expect, settled, openSectionByName, openPartMore, dateIn } from './fixtures.mjs';
 

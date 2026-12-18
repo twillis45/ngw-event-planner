@@ -191,3 +191,52 @@ describe('the helper email the app sent (owner, 11/20/2026)', () => {
     expect(e.status).toBe('Queued — the mail service took it; no delivery report yet');
   });
 });
+
+// ONE HELPER MESSAGE, ONE RECORD (owner, 12/18/2026). The helper email now writes
+// the device's ledger too (so it is recorded once on this device, not only in the
+// server's log). The server's log and the ledger must not list it twice.
+describe('a helper emailed from the comms sheet is listed once (12/18/2026)', () => {
+  const helpers = [{ id: 'g1', name: 'Maya Chen' }];
+  const mail = (minute, status = 'email-delivered') => email('h1', minute, {
+    intent: 'email', kind: 'helper', recipient_email: 'maya@example.test', recipient_name: 'Maya Chen',
+    subject: 'Quick confirm for My Friendsgiving', status });
+  const ledger = (status = 'accepted') => recordEmailSend({}, helperAskTitle('Maya Chen'), status,
+    { at: '2026-11-20T15:05:00Z', to: 'maya@example.test', about: { kind: 'helper', id: 'g1' } });
+  const rowsFor = (event, server, answers) => buildMessageTimeline({ event, server, helpers, helperAnswers: answers || [], opts }).entries
+    .filter((e) => e.group === 'helpers');
+
+  test('server log + device ledger: ONE row, with the server’s own delivery word', () => {
+    const rows = rowsFor({ ...EVENT, sendLedger: ledger(), helperLinkIds: ['g1'] }, { status: 'ok', cohosts: null, emails: [mail(5)] });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ who: 'Maya Chen', how: 'by email', what: 'Quick confirm for My Friendsgiving', status: 'Delivered', tone: 'ok' });
+  });
+
+  test('the helper’s own answer rides on that one row', () => {
+    const rows = rowsFor({ ...EVENT, sendLedger: ledger(), helperLinkIds: ['g1'] }, { status: 'ok', cohosts: null, emails: [mail(5)] },
+      [{ helper_key: 'g1', state: 'confirmed', note: null, submitted_at: '2026-11-20T16:00:00Z' }]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].detail.join(' ')).toMatch(/said yes/);
+  });
+
+  test('matched by the address when the typed names differ', () => {
+    const odd = email('h1', 5, { intent: 'email', kind: 'helper', recipient_email: 'MAYA@example.test', recipient_name: 'Maya C.', subject: 's', status: 'email-delivered' });
+    expect(rowsFor({ ...EVENT, sendLedger: ledger(), helperLinkIds: ['g1'] }, { status: 'ok', cohosts: null, emails: [odd] })).toHaveLength(1);
+  });
+
+  test('server unavailable: the device’s own record stands alone, in its own words', () => {
+    const rows = rowsFor({ ...EVENT, sendLedger: ledger(), helperLinkIds: ['g1'] }, { status: 'unavailable' });
+    expect(rows).toHaveLength(1);
+    expect(rows[0].status).toMatch(/^Accepted by the mail service/);
+  });
+
+  test('a text handed off later is the latest word; an email sent after a text replaces it', () => {
+    const texted = recordHandoff({}, helperAskTitle('Maya Chen'), 'sms', '2026-11-20T14:00:00Z', { kind: 'helper', id: 'g1' });
+    const rows = rowsFor({ ...EVENT, sendLedger: texted, helperLinkIds: ['g1'] }, { status: 'ok', cohosts: null, emails: [mail(5)] });
+    expect(rows).toHaveLength(1);
+    expect(rows[0].how).toBe('by email');
+    const later = rowsFor({ ...EVENT, sendLedger: recordHandoff({}, helperAskTitle('Maya Chen'), 'sms', '2026-11-20T18:00:00Z', { kind: 'helper', id: 'g1' }), helperLinkIds: ['g1'] },
+      { status: 'ok', cohosts: null, emails: [mail(5)] });
+    expect(later).toHaveLength(1);
+    expect(later[0].how).toBe('by text');
+  });
+});
