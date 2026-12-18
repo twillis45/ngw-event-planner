@@ -48,7 +48,12 @@ const twoPlates = async (page, scope) => {
   const [a, b] = await plates.evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, w: r.width }; }));
   expect(Math.abs(a.t - b.t), 'the plates share a top').toBeLessThanOrEqual(1);
   expect(Math.round(b.l - a.r), 'the gap between the plates is the token').toBe(TOK.space.gapWide);
-  expect(Math.abs(a.w - b.w), 'equal plates').toBeLessThanOrEqual(1);
+  // From 1280 up the first plate is the one middle-plate width (neu-panel-top.css, --neu-mid-plate-max = colMain) and the second takes the rest (12/18 panel-tops slice 2);
+  // below that the two stay equal.
+  if (page.viewportSize().width >= 1280) {
+    expect(a.w, 'the first plate holds the one middle-plate width at most').toBeLessThanOrEqual(TOK.size.colMain + 1);
+    expect(b.w, 'the second plate takes the rest').toBeGreaterThanOrEqual(a.w - 1);
+  } else expect(Math.abs(a.w - b.w), 'equal plates').toBeLessThanOrEqual(1);
   expect(await css(page, scope + ' .neu-bxp', 'borderTopLeftRadius')).toBe(px(TOK.radius.pane));
   expect(await css(page, scope + ' .neu-bxp', 'paddingLeft')).toBe(px(TOK.space.panePad));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
