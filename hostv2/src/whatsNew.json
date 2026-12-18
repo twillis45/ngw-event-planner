@@ -2,6 +2,16 @@
   {
     "date": "2026-12-18",
     "through": "next",
+    "headline": "Tap an item and land on it",
+    "bullets": [
+      "Open the plan from the welcome screen and each row opens its own item. Book the DJ opens the first role to hire, ready to press Hire.",
+      "On the Calendar, a deposit, a balance, a reply-by date and a vendor's promise are now buttons. Each opens where you pay or chase it, and a step's sheet opens the checklist at that step.",
+      "The Calls to make count on Next step now matches the Calls page, and the checklist link that opened hiring now says Open hiring."
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "through": "next",
     "headline": "A guest you add contact info for gets the invite too",
     "bullets": [
       "Someone who had no email or phone when you shared the link or marked it sent now counts as new once you add a way to reach them, and the top key offers them the invite alone. It used to stay hidden.",

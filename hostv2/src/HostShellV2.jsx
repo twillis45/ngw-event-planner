@@ -7524,6 +7524,10 @@ export default function HostShellV2() {
         : sheet.vendorSection === 'promises'
         ? ['v-promises-' + id]
         : [];
+      // The depth look's card shows one of four tabs at a time, and opens on the tab the vendor's next action points at, so a block on another
+      // tab was found and not drawn (the Calendar's "Deposit due" opened Paperwork, click audit 12/18/2026). The section names its tab.
+      const tabOf = { payment: 'money', coi: 'papers', documents: 'papers', promises: 'papers' }[sheet.vendorSection];
+      if (tabOf) setVendorTab((t) => (t[id] === tabOf ? t : { ...t, [id]: tabOf }));
       setTimeout(() => {
         try {
           const el = targets.map(t => document.getElementById(t)).find(Boolean);
@@ -8744,12 +8748,14 @@ export default function HostShellV2() {
   // THE LANDING (owner 12/13/2026: "buttons and links go to where the field or input is with halo ring"): whatever the executor below opens, the
   // control the route is about is then scrolled clear of the fixed chrome, focused and ringed by ONE helper (focusLanding.js), with its target
   // named once in landingTargets.js. A route with no single field (a whole sheet) keeps the screen it opened as the landing.
-  const routeSheet = (route) => {
-    const ok = routeSheetRun(route);
+  // `over` (optional): { legacy, from } for a door opened from a part page, so the card opens OVER that page and Back returns to it
+  // (the part page's engine rows). Only the generic sheet landing below uses it; every other landing keeps its own way in.
+  const routeSheet = (route, over) => {
+    const ok = routeSheetRun(route, over);
     if (ok) { try { const sel = landingSelectors(resolveRoute(route)); if (sel) focusLanding(sel); } catch { /* the screen that opened is still the landing */ } }
     return ok;
   };
-  const routeSheetRun = (route) => {
+  const routeSheetRun = (route, over) => {
     const r = resolveRoute(route);
     if (!r) {
       if (route) reportFailure('route', { where: 'hostv2.route', reason: 'unresolved', eventId });
@@ -8821,7 +8827,7 @@ export default function HostShellV2() {
     if (r.kind === 'food' && r.focus == null) { openSpread(); return true; }
     // Sheet landings: open the named sheet on its row/section. vendorSection is
     // carried through only for vendor routes (money/insurance sub-sections).
-    const s = { kind: r.kind, focus: r.focus != null ? r.focus : null };
+    const s = { kind: r.kind, focus: r.focus != null ? r.focus : null, ...(over || {}) };
     if (r.vendorSection !== undefined) s.vendorSection = r.vendorSection || null;
     if (r.kind === 'messages') s.entry = 'route';   // messages_view_opened's door
     setSheet(s);
@@ -11777,6 +11783,29 @@ export default function HostShellV2() {
     toast(dest ? 'Not wired here yet — in the app this opens: ' + dest : 'Not wired here yet.');
   };
 
+  // ONE OPENER FOR A QUEUE ITEM (click audit 12/18/2026): the board's "Then, in order" rows and the calm entry's rows open their item here, so
+  // the two can never land differently.
+  const openQueueItem = (a, key) => {
+    if (a.kind === 'bundle') {
+      // By the bundle's declared kind, never its title (cause 1, part 2).
+      if (a.askKind === 'decisions') { setSheet({ kind: 'decisions' }); return; }
+      if (a.askKind === 'conflict') { setSheet({ kind: 'vendors' }); return; }
+    }
+    // A Then row renders no editor slot, so it does NOT pass canSettle —
+    // onCta routes it to the surface that owns the field. (Four rows here
+    // were silently dead before settling became opt-in; see onCta.)
+    onCta(a, key);
+  };
+
+  // The calm entry's row for a queue item: its opener when it has one the plan can open (a bundle, or a route the resolver knows, the step's own
+  // when the item carries none: actionRoute, as the board's Then rows do), else null and the row only opens the plan, which says so.
+  const calmGo = (a, i) => {
+    if (!a) return null;
+    const route = (() => { try { return actionRoute(event, a); } catch (_e) { return null; } })();
+    const opens = a.kind === 'bundle' || (() => { try { return !!resolveRoute(route); } catch (_e) { return false; } })();
+    return opens ? () => openQueueItem(route && !a.route ? { ...a, route } : a, String(a.id || (i + 1))) : null;
+  };
+
   // A folded bundle row (the "See all N" children under a conflict/decision hero).
   // If the item can resolve IN PLACE (a proposedFix-derived resolution whose two
   // options each carry an `apply` vendor patch or an `event` patch), render the
@@ -14256,7 +14285,7 @@ export default function HostShellV2() {
                   screen is the detail, "Then, in order" is the list. */}
               {/* THE CALENDAR BESIDE THE QUESTION (canvas NV1-D / NV1-IL / NV1-IP): on an iPad or a desktop, the third column (below the
                   hero on an iPad held upright) is the Calendar's own rail, so what is due and when costs no click. ?neu=1 only. */}
-              {neuMode && planView === 'next' && (shellSide || (shellTabs && bp !== 'mobile')) && <NeuShellRail event={event} onOpen={() => setSheet({ kind: 'calendar' })} lateAlso={queueLate(queue)} />}
+              {neuMode && planView === 'next' && (shellSide || (shellTabs && bp !== 'mobile')) && <NeuShellRail event={event} onOpen={(d) => { const day = typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null; setSheet(day ? { kind: 'calendar', date: day } : { kind: 'calendar' }); if (day) focusLanding(['[data-calendar] [data-cal-picked] button.cal-open']); }} lateAlso={queueLate(queue)} />}
               {/* THE DESKTOP'S NEXT STEP (canvas NV1-D / NV1-IL; NeuDeskNext.jsx): the plan's parts as a bar above the plate, and the tile of
                   what is waiting on others under it. The plan's own ribbon and its who-is-confirmed groups, never a second count. */}
               {dnSpot && (
@@ -14408,7 +14437,7 @@ export default function HostShellV2() {
                   });
                   const body = row.k === 'budget'
                     ? NeuMoneyPlateBody({ event, spend, costRows: hostRowsGo(), a: { pay: payNow, vendors: () => setSheet({ kind: 'vendors', legacy: true }), budget: () => setSheet({ kind: 'budget', legacy: true }), recovery: null } })
-                    : row.k === 'calendar' ? <NeuShellRail event={event} onOpen={() => setSheet({ kind: 'calendar' })} /> : null;
+                    : row.k === 'calendar' ? <NeuShellRail event={event} onOpen={(d) => { const day = typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null; setSheet(day ? { kind: 'calendar', date: day } : { kind: 'calendar' }); if (day) focusLanding(['[data-calendar] [data-cal-picked] button.cal-open']); }} /> : null;
                   return (
                     <NeuDeskPlate key={row.k} openK={row.k} title={row.label} kicker={row.state ? SHELL_STATE[row.state] : null} lede={lede}
                       steps={steps} sections={sections} keyLabel={'Open ' + row.label} litLabel={litKeyFor(pp)} onKey={row.open}>{body}</NeuDeskPlate>
@@ -16211,17 +16240,7 @@ export default function HostShellV2() {
                 // Dated money obligations, read ONCE for the whole list — the reason
                 // service matches a row to an action by key/vendorId. Never an estimate.
                 const moneyRows = (() => { try { return (moneyDatesFor(event) || {}).rows || null; } catch { return null; } })();
-                const openThen = (a, key) => {
-                  if (a.kind === 'bundle') {
-                    // By the bundle's declared kind, never its title (cause 1, part 2).
-                    if (a.askKind === 'decisions') { setSheet({ kind: 'decisions' }); return; }
-                    if (a.askKind === 'conflict') { setSheet({ kind: 'vendors' }); return; }
-                  }
-                  // A Then row renders no editor slot, so it does NOT pass canSettle —
-                  // onCta routes it to the surface that owns the field. (Four rows here
-                  // were silently dead before settling became opt-in; see onCta.)
-                  onCta(a, key);
-                };
+                const openThen = (a, key) => openQueueItem(a, key);
                 // DO zone (host redesign 2026-07-18): the "then" per-row eyebrow was
                 // repetitive with the header, and a bundle read as a lone line. Now: a
                 // single header, hairline-ruled rows (order by position), and a bundle
@@ -16309,11 +16328,13 @@ export default function HostShellV2() {
                         );
                       })}
                     </div>
-                    {/* Option B's panel ends with the other calls (owner, 12/1/2026), the same
-                        count and door as the question's own link, which styles.css hides then. */}
+                    {/* Option B's panel ends with the calls (owner, 12/1/2026), the same door as the question's own link, which styles.css hides then.
+                        ONE NUMBER (click audit 12/18/2026): the count is every open call, the one "Resolve N decisions" and the Calls page say. It was
+                        the bundle less the call on the card ("Calls to make 4" beside "5 open"). */}
                     {shellSide && planView === 'next' && (() => {
                       const q0 = queue[0];
-                      const n = q0 && q0.kind === 'bundle' ? (q0.count != null ? q0.count : (Array.isArray(q0.items) ? q0.items.length : 0)) - 1 : 0;
+                      const all = q0 && q0.kind === 'bundle' ? (q0.count != null ? q0.count : (Array.isArray(q0.items) ? q0.items.length : 0)) : 0;
+                      const n = all >= 2 ? all : 0;   // a lone call is the card itself: no second door to it
                       const goes = n >= 1;   // the decisions sheet lists them
                       return n >= 1 ? <button className="ef-row panel-calls" data-panel-calls onClick={() => setSheet({ kind: 'decisions' })}><span className="t">Calls to make</span><span className="ef-r"><span className="ef-cnt">{n}</span>{goes && <Glyph name="chevron" size={12} className="ef-g" />}</span></button> : null;
                     })()}
@@ -17951,7 +17972,7 @@ export default function HostShellV2() {
       {/* A plan that is over has no "N days to go" to greet: the welcome gate is for the plans ahead (owner 12/12/2026, fewer taps). */}
       {neuMode && !calmOpen && stage === 'plan' && (!shellTabs || shellView === 'next') && neuPhoto.url && neuPhoto.on && <NeuAtmosphere url={neuPhoto.url} />}
       {neuMode && calmOpen && !isPast && stage === 'plan' && event && event.date && (
-        <NeuCalmEntry name={event.name || 'Your event'}
+        <NeuCalmEntry name={event.name || 'Your event'} onOpenItem={(item) => { closeCalm(); item.go(); }}
           dateLabel={(() => { try { return new Date(event.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); } catch { return ''; } })()}
           days={(() => { try { const d = daysUntil(event.date); return Number.isFinite(d) ? d : null; } catch { return null; } })()}
           ask={heroAskText || null} onOpen={closeCalm} photo={neuPhoto}
@@ -17960,8 +17981,8 @@ export default function HostShellV2() {
           partsLine={(() => { try { if (!shellRibbon || !shellRibbon.total) return null; const nx = (shellRibbon.parts || []).find((p) => p.now) || (shellRibbon.parts || []).find((p) => !p.handled);
             return [planPartsCount(shellRibbon), nx ? partTitle(event, nx.id) + ' is next' : ''].filter(Boolean).join(' · '); } catch { return null; } })()}
           // Big screens (QE-IL): the engine's lead and the next three, the plan's own order and words.
-          lead={queue[0] ? { title: String(queue[0].title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, ''), sub: (() => { try { const r = getActionReason(queue[0], { event }); return r && r.text ? r.text : ''; } catch { return ''; } })(), late: Number(queue[0].dueInDays) < 0 } : null}
-          then={queue.slice(1, 4).map((a) => ({ title: String(a.title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, ''),
+          lead={queue[0] ? { go: calmGo(queue[0], 0), title: String(queue[0].title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, ''), sub: (() => { try { const r = getActionReason(queue[0], { event }); return r && r.text ? r.text : ''; } catch { return ''; } })(), late: Number(queue[0].dueInDays) < 0 } : null}
+          then={queue.slice(1, 4).map((a, i) => ({ go: calmGo(a, i + 1), title: String(a.title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, ''),
             sub: Number.isFinite(Number(a.dueInDays)) ? timeStatusLabel(a.dueInDays) : '', late: Number(a.dueInDays) < 0 }))} />
       )}
 
@@ -18069,10 +18090,11 @@ export default function HostShellV2() {
         // first action lights its step and is the button ("Go with …" for a
         // call with our pick), the rest are "Then, in order" with their reasons,
         // and the part's risks are "Worth having a plan for". No second ranker.
+        // Through routeSheet, the one door (click audit 12/18/2026): the landing focus, the food line's opener, the invite door and the lodging
+        // cockpit all apply, and the card still opens over this page with Back returning to it.
         const openAction = (a) => () => {
-          const res = (() => { try { return resolveRoute(actionRoute(event, a)); } catch { return null; } })();
-          if (res && res.kind) setSheet({ ...res, legacy: true, from: here });
-          else onCta(a, String(a.id || ''));
+          const route = (() => { try { return actionRoute(event, a); } catch { return null; } })();
+          if (!(route && routeSheet(route, { legacy: true, from: here }))) onCta(a, String(a.id || ''));
         };
         const reasonOf = (a) => { try { const r = getActionReason(a, { event }); return r && r.text ? r.text : null; } catch { return null; } };
         const titleOf = (a) => String((a && a.title) || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, '');
@@ -19388,7 +19410,7 @@ export default function HostShellV2() {
             )}
             {sheet.kind === 'remind' && <RemindersSheet event={event} showSource={partsNew} />}
             {sheet.kind === 'calendar' && (
-              <CalendarSheet event={event} forecast={dayWx && forecastLine(dayWx) ? { date: dayWx.date, line: forecastLine(dayWx), kind: skyKind(dayWx) } : null} onOpenChecklist={() => setSheet({ kind: 'tasks' })}
+              <CalendarSheet event={event} forecast={dayWx && forecastLine(dayWx) ? { date: dayWx.date, line: forecastLine(dayWx), kind: skyKind(dayWx) } : null} onOpenChecklist={(taskId) => routeSheet(typeof taskId === 'string' && taskId ? { tab: 'Planning', taskId } : { tab: 'Planning' })} onOpenRoute={(route) => routeSheet(route)} startDate={sheet.date || null}
                 onToggleStep={toggleTask}
                 onOpenDate={() => setSheet({ kind: 'date' })}
                 questionsWaiting={guestQuestionsWaiting}
@@ -25279,7 +25301,7 @@ export default function HostShellV2() {
                     const tHelperDial = String((tHelperGuest && tHelperGuest.phone) || '');
                     // Nothing to hand off on a row the plan already handled, unless someone
                     // already holds it (owner, 11/16/2026: every CTA justified).
-                    // THE ROW'S OWN ACTION ("Line them up →") — a real button and a
+                    // THE ROW'S OWN ACTION ("Open hiring →") — a real button and a
                     // SIBLING of the row, beside Assign (axe on live, 11/16/2026:
                     // nested-interactive, serious, 36 rows: it used to be a
                     // role=button span INSIDE the row's <button>, which a screen

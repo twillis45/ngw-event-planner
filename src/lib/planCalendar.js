@@ -28,6 +28,7 @@ import { stepTitle } from './dayOfEdits';
 import { deriveHelperResponsibilities } from './helperResponsibility';
 import { moneyDatesFor } from './moneyDates';
 import { isPairTrip, isHostBookedRental } from './lodgingIntel';
+import { wasInvited } from './replyNudge';
 
 const DAY = (iso) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
@@ -154,7 +155,9 @@ export function calendarItems(event, now) {
     for (const p of open) {
       if (!p || !p.dueDate) continue;
       items.push({ id: 'vendor-' + (v.id || v.name) + '-' + (p.key || p.promiseText), date: String(p.dueDate).slice(0, 10), kind: 'vendor',
-        label: `${v.name || 'Vendor'}: ${p.promiseText || 'follow up'}`, done: false, overdue: String(p.dueDate).slice(0, 10) < today });
+        label: `${v.name || 'Vendor'}: ${p.promiseText || 'follow up'}`, done: false, overdue: String(p.dueDate).slice(0, 10) < today,
+        // Where it is done: the vendor's promises block, the route vendorAccountability's own raises use (click audit 12/18/2026).
+        ...(v.id ? { route: { tab: 'Vendors', vendorId: v.id, vendorSection: 'promises' } } : {}) });
     }
   }
   if (start) items.push(...hostWork(ev, start, today));
@@ -209,7 +212,9 @@ function hostWork(ev, start, today) {
   const deadline = DAY(ev.rsvpDeadline);
   if (listHost && deadline && guests.length) {
     out.push({ id: 'replies', date: localISO(deadline), kind: 'replies', label: 'Replies due',
-      detail: `${waiting.length} of ${guests.length} still out`, done: waiting.length === 0, overdue: false });
+      detail: `${waiting.length} of ${guests.length} still out`, done: waiting.length === 0, overdue: false,
+      // Where it is done, as Next step's reply chase: the nudge once the invites went out, else the first guest still owed a reply.
+      ...(waiting.length ? { route: guests.some((g) => wasInvited(ev, g)) ? { tab: 'Guests', focusField: 'rsvp-nudge' } : { tab: 'Guests', guestId: waiting[0].id } } : {}) });
   }
   for (const v of Array.isArray(ev.vendors) ? ev.vendors : []) {
     if (!v) continue;
@@ -217,13 +222,16 @@ function hostWork(ev, start, today) {
     const dep = DAY(v.depositDueDate);
     if (dep && !v.depositPaid && Number(v.depositAmt) > 0) {
       out.push({ id: 'deposit-' + (v.id || who), date: localISO(dep), kind: 'money', label: 'Deposit due · ' + who,
-        detail: money(v.depositAmt), done: false, overdue: localISO(dep) < today });
+        detail: money(v.depositAmt), done: false, overdue: localISO(dep) < today,
+        // Where it is paid: the vendor's payment section, the route Next step's money card uses.
+        ...(v.id ? { route: { tab: 'Vendors', vendorId: v.id, vendorSection: 'payment' } } : {}) });
     }
     const bal = DAY(v.payDueDate);
     const owed = (Number(v.cost) || 0) - (Number(v.depositAmt) || 0);
     if (bal && !v.balancePaid && owed > 0) {
       out.push({ id: 'balance-' + (v.id || who), date: localISO(bal), kind: 'money', label: 'Balance due · ' + who,
-        detail: money(owed), done: false, overdue: localISO(bal) < today });
+        detail: money(owed), done: false, overdue: localISO(bal) < today,
+        ...(v.id ? { route: { tab: 'Vendors', vendorId: v.id, vendorSection: 'payment' } } : {}) });
     }
   }
   const sentDay = DAY(String(ev.invitesSentAt || '').slice(0, 10));

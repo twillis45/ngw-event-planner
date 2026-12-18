@@ -12,7 +12,7 @@ import { PhotoSwitch } from './NeuHostPhoto.jsx';
 
 export const CALM_SEEN_KEY = 'ngw-neu-calm-seen';
 
-export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen, lead = null, then = [], parts = null, partsLine = null, photo = null }) {
+export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen, onOpenItem = null, lead = null, then = [], parts = null, partsLine = null, photo = null }) {
   const num = useRef(null);
   const key = useRef(null);
   useEffect(() => {
@@ -82,7 +82,7 @@ export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen, lead 
         <aside className="neu-calm-side" data-neu-calm-side aria-label="When you’re ready">
           {lead && (<>
             <p className="neu-calm-sl">When you’re ready</p>
-            <button type="button" className="neu-calm-lead" onClick={onOpen}>
+            <button type="button" className="neu-calm-lead" data-calm-item="0" onClick={() => (lead.go && onOpenItem ? onOpenItem(lead) : onOpen())}>
               <span className="neu-calm-lt">{lead.title}</span>{lead.sub && <small>{lead.sub}</small>}
             </button>
           </>)}
@@ -90,13 +90,13 @@ export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen, lead 
             <p className="neu-calm-sl">Then, in order</p>
             <div className="neu-calm-then">
               {then.slice(0, 3).map((t, i) => (
-                <button key={i} type="button" className={'neu-calm-row' + (t.late ? ' is-late' : '')} onClick={onOpen}>
+                <button key={i} type="button" className={'neu-calm-row' + (t.late ? ' is-late' : '')} data-calm-item={i + 1} onClick={() => (t.go && onOpenItem ? onOpenItem(t) : onOpen())}>
                   <span className="neu-calm-rt">{t.title}{t.sub && <small>{t.sub}</small>}</span>
                   <span className="chev" aria-hidden="true"><Glyph name="chevron" /></span>
                 </button>
               ))}
             </div>
-            <p className="neu-calm-note">Each is one tap from the plan. The lit key opens it.</p>
+            <p className="neu-calm-note">Each opens where you do it. The lit key opens the plan.</p>
           </>)}
         </aside>
       )}

@@ -498,6 +498,8 @@ const SELF_PINNED = [
   // Its own viewports, 1440x900 and 390x844 (next-through: the shopping line at 1440, 820 and 390, a calendar step at 820 and 390, owner 12/15/2026).
   '**/nextThroughShopping.spec.mjs',
   '**/nextThroughCalendarStep.spec.mjs',
+  // Its own viewports, 1440x900 and 390x844, dark (a click on an item lands on the item: the calm entry's rows, the board's Book the DJ, the Calendar's money rows and a step's sheet; owner 12/18/2026).
+  '**/clicksLandOnTheItem.spec.mjs',
 ];
 
 // VIEWPORT-INDEPENDENT specs — deliberately a separate list from SELF_PINNED,

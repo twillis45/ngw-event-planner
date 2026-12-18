@@ -32,7 +32,7 @@ const land = (type, re) => {
 
 test.each([
   ['Book the place', /^Book the place:/, 'Open where everyone stays', { kind: 'lodging', focus: null }],
-  ['Reserve the group dinners', /^Reserve the group dinners/, 'Line them up', { kind: 'vendors', focus: null, vendorSection: null }],
+  ['Reserve the group dinners', /^Reserve the group dinners/, 'Open hiring', { kind: 'vendors', focus: null, vendorSection: null, field: 'vendor-add' }],
   ['Send a short list of house norms', /^Send a short list of house norms/, 'Open updates to everyone', { kind: 'guests', focus: 'updates' }],
   ['Search the listing\'s address', /search the listing's address/, 'Open where everyone stays', { kind: 'lodging', focus: null }],
 ])('Group Trip: %s', (_name, re, label, to) => {
@@ -43,9 +43,9 @@ test.each([
   // A hall reserved "(or restaurant)" is still the venue, not a dinner booking.
   ['Repast', /^Reserve the fellowship hall/, 'Open the details', 'venue'],
   // Bundled bookings that name a dinner stay with the vendors, as before.
-  ['Bachelorette Party', /^Book lodging, dinner reservation/, 'Line them up', 'vendors'],
-  ['Surprise Proposal', /^Book the dinner reservation/, 'Line them up', 'vendors'],
-  ['Client Dinner', /^Book the private dining room/, 'Line them up', 'vendors'],
+  ['Bachelorette Party', /^Book lodging, dinner reservation/, 'Open hiring', 'vendors'],
+  ['Surprise Proposal', /^Book the dinner reservation/, 'Open hiring', 'vendors'],
+  ['Client Dinner', /^Book the private dining room/, 'Open hiring', 'vendors'],
   // "program listings" is not a rental listing (caught by the route-map diff).
   // Since 11/21/2026 the row opens the sponsor list in Your money (owner pick,
   // sponsors), which is where the recognition owed each sponsor is kept.
