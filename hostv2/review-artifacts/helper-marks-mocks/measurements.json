@@ -1,0 +1,58 @@
+{
+  "390-dark": {
+    "smallestText": 12,
+    "smallestTextEl": ":Coming",
+    "marks": [
+      {
+        "size": [
+          20,
+          20
+        ],
+        "color": "rgb(201, 205, 210)"
+      }
+    ],
+    "minControlHeight": 44
+  },
+  "820-dark": {
+    "smallestText": 12,
+    "smallestTextEl": "lab:Jordan",
+    "marks": [
+      {
+        "size": [
+          20,
+          20
+        ],
+        "color": "rgb(201, 205, 210)"
+      }
+    ],
+    "minControlHeight": 44
+  },
+  "390-light": {
+    "smallestText": 12,
+    "smallestTextEl": ":Coming",
+    "marks": [
+      {
+        "size": [
+          20,
+          20
+        ],
+        "color": "rgb(46, 50, 56)"
+      }
+    ],
+    "minControlHeight": 44
+  },
+  "820-light": {
+    "smallestText": 12,
+    "smallestTextEl": "lab:Jordan",
+    "marks": [
+      {
+        "size": [
+          20,
+          20
+        ],
+        "color": "rgb(46, 50, 56)"
+      }
+    ],
+    "minControlHeight": 44
+  }
+}
