@@ -2,6 +2,16 @@
   {
     "date": "2026-12-18",
     "through": "next",
+    "headline": "Dates now agree across your plan",
+    "bullets": [
+      "A call and the checklist step that answers it are now one date. A plan you already have may show some calls on a new day, for example Day Party food moves from 21 days out to 28.",
+      "A step your plan was made too late to reach now says Due now on Next step, the same as on your checklist and Calendar. Late means the same thing on all of them.",
+      "The Calendar now holds a call’s date when no step covers it, and the date guests should reply by. A reply-by that passes with replies still out reads as late."
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "through": "next",
     "headline": "Tap an item and land on it",
     "bullets": [
       "On the welcome screen, a row under When you’re ready takes you to its item and marks nothing done for you. Book the DJ opens the DJ’s Hire key.",

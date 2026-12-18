@@ -120,7 +120,9 @@ for (const theme of ['light', 'dark']) {
 
       // 2. same color and shape: the legend swatch is drawn by the same rule as the mark
       for (const k of ['late', 'due']) {
-        const mark = await page.locator(KINDS[k].mark).first().evaluate((el, f) => f.shape(el), lm);
+        // The widest mark of its kind: in a crowded phone cell a late ring shrinks by design (neu.css .cal-dots .cal-mlate, flex:0 1 auto),
+        // and the Calendar now also places the plan's calls (12/18/2026), so the first one in the month may be a shrunk one.
+        const mark = await page.locator(KINDS[k].mark).evaluateAll((els, f) => els.map((el) => f.shape(el)).sort((a, b) => b.w - a.w)[0], lm);
         const swatch = await legend.locator(KINDS[k].key + ' [data-key-swatch]').evaluate((el, f) => f.shape(el), lm);
         expect(swatch, k + ' swatch matches its mark (color and shape)').toEqual(mark);
       }

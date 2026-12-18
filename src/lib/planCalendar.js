@@ -14,12 +14,12 @@
 // (the dates.js convention), so a calendar never shifts a day across a time
 // zone. PURE except for the optional `now`.
 import { eventClock } from './eventWhen';
-import { localISO, getToday } from './dates';
+import { localISO, getToday, daysUntil, rsvpDeadlineFor } from './dates';
 import { taskLeadDays } from './taskLead';
 import { stepIsLate } from './openSteps';
 import { inferPromisesFromVendor, promiseNeedsHost } from './vendorAccountability/derive';
 import { typicalDurationHours } from './startTime';
-import { effectiveRos } from './playbooks';
+import { effectiveRos, playbookDecisionBoard, stepCalls } from './playbooks';
 import { parseMin } from './dayAlerts';
 import { inviteSentLabel } from './guestPath';
 import { isVendorBooked } from './workstreams';
@@ -160,7 +160,20 @@ export function calendarItems(event, now) {
         ...(v.id ? { route: { tab: 'Vendors', vendorId: v.id, vendorSection: 'promises' } } : {}) });
     }
   }
-  if (start) items.push(...hostWork(ev, start, today));
+  // CALLS (owner 12/18/2026: every date the plan holds is here). A call a checklist step answers has that step's date and
+  // is shown by the step; a call no step answers is its own row, on its date, late by the board's own verdict (the same
+  // reachability rule as taskIsOverdue: a plan made too late to reach it is not behind).
+  if (start) {
+    try {
+      const answered = new Set();
+      for (const t of Array.isArray(ev.timeline) ? ev.timeline : []) { if (t && !t.retired) for (const id of stepCalls(ev, t)) answered.add(id); }
+      for (const d of (playbookDecisionBoard(ev, now) || {}).open || []) {
+        if (!d || /^f-/.test(String(d.id)) || !d.dueDate || answered.has(d.id)) continue;
+        items.push({ id: 'call-' + d.id, date: d.dueDate, kind: 'call', label: String(d.title || d.label || '').replace(/[.?]+$/, ''), done: false, overdue: d.status === 'overdue' });
+      }
+    } catch (_e) { /* no board read, no calls placed */ }
+  }
+  if (start) items.push(...hostWork(ev, start, today, now));
   // THE STAY'S TYPED DATES (lodging audit 2026-12-14, D2): the booked stage says the refund window, the next payment and
   // the rate deadline are "watched", and the Calendar showed none of them. Each is on its own day, from what the host typed.
   try {
@@ -182,7 +195,7 @@ export function calendarItems(event, now) {
     items.push({ id: 'own-' + o.id, date: o.date, kind: 'own', label: o.title, done: false, overdue: false,
       ...(o.time ? { time: clockLabel(minsOf(o.time)), clock: o.time } : {}), ...(o.note ? { detail: o.note } : {}), ...(o.who ? { who: o.who } : {}) });
   }
-  const rank = { event: 0, own: 1, replies: 2, money: 3, vendor: 4, send: 5, task: 6, sent: 7 };
+  const rank = { event: 0, own: 1, replies: 2, money: 3, vendor: 4, send: 5, call: 6, task: 6, sent: 7 };
   items.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : rank[a.kind] - rank[b.kind]));
   // In order (gaps 8 and 11): the earliest lead first, steps with no lead last.
   undatedItems.sort((a, b) => (a.lead == null) - (b.lead == null) || (a.lead ?? 0) - (b.lead ?? 0));
@@ -204,15 +217,17 @@ const guestList = (ev) => (Array.isArray(ev.guests) ? ev.guests.filter((g) => g 
 const answered = (g) => /^(yes|no|maybe)/i.test(String(g.rsvp || '').trim());
 const cameYes = (g) => /^y/i.test(String(g.rsvp || '').trim());
 
-function hostWork(ev, start, today) {
+function hostWork(ev, start, today, now) {
   const out = [];
   const listHost = ev.guestMode !== 'count';
   const guests = guestList(ev);
   const waiting = guests.filter((g) => !answered(g));
-  const deadline = DAY(ev.rsvpDeadline);
+  // The reply-by Next step chases (rsvpDeadlineFor): the host's own date, else the day 7 before. No firm date, none placed.
+  const replyBy = rsvpDeadlineFor(ev);
+  const deadline = replyBy && replyBy.hard && replyBy.iso ? DAY(replyBy.iso) : null;
   if (listHost && deadline && guests.length) {
     out.push({ id: 'replies', date: localISO(deadline), kind: 'replies', label: 'Replies due',
-      detail: `${waiting.length} of ${guests.length} still out`, done: waiting.length === 0, overdue: false,
+      detail: `${waiting.length} of ${guests.length} still out`, done: waiting.length === 0, overdue: waiting.length > 0 && daysUntil(localISO(deadline), now) < 0,
       // Where it is done, as Next step's reply chase: the nudge once the invites went out, else the guest list (the resolver has no guest row to land on).
       ...(waiting.length ? { route: guests.some((g) => wasInvited(ev, g)) ? { tab: 'Guests', focusField: 'rsvp-nudge' } : { tab: 'Guests' } } : {}) });
   }
@@ -426,7 +441,7 @@ export function calendarIcs(event, now) {
     // Non-standard, and apps disagree on unescaping it: drop , and ; instead.
     'X-WR-CALNAME:' + name.replace(/[,;\\]/g, ' ').split(/\s+/).filter(Boolean).join(' ') + ' — plan'];
   for (const it of items) {
-    if (it.done || it.kind === 'sent') continue;   // history stays in the app
+    if (it.done || it.kind === 'sent' || it.kind === 'call') continue;   // history stays in the app; so do calls (the app's own prompts, not dates she asked to carry out)
     const day = DAY(it.date);
     if (!day) continue;
     const next = localISO(plus(day, 1));
@@ -455,7 +470,7 @@ export function calendarFeedItems(event, now) {
   const { items } = calendarItems(event, now);
   const alerts = stepAlerts(items, event, now);
   return items
-    .filter((it) => !it.done && it.kind !== 'sent')
+    .filter((it) => !it.done && it.kind !== 'sent' && it.kind !== 'call')
     .map((it) => {
       const when = timedEntry(event || {}, it);
       const alert = when ? null : alerts.get(it.id);

@@ -16,7 +16,7 @@ import useSiblingNav from './useSiblingNav';
 import SiblingNav from './SiblingNav.jsx';
 import { CALENDAR_KEY } from './statusLegend.js';
 import { calendarItems, calendarToday, monthDayMarks, addOwnDate, removeOwnDate, leadWords, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs } from '@app/lib/planCalendar';
-import { localISO, getToday } from '@app/lib/dates';
+import { localISO, getToday, daysUntil } from '@app/lib/dates';
 import { datePollTally, datePollSettled } from '@app/lib/datePoll';
 import { Glyph, GLYPH_SIZES, weatherGlyph } from './glyphs';
 import { calendarHeadline } from '@app/lib/sectionHeadlines';
@@ -113,7 +113,7 @@ function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpe
   const anyHelper = [...all.late, ...all.today, ...all.week].some((x) => x.who);
   const keep = (xs) => (mine ? xs.filter((x) => !x.who) : xs);
   const t = { ...all, late: keep(all.late), today: keep(all.today), week: keep(all.week) };
-  const toGo = event.date ? Math.round((new Date(event.date + 'T00:00:00') - new Date(t.date + 'T00:00:00')) / 864e5) : null;
+  const toGo = event.date ? daysUntil(event.date, new Date(t.date + 'T00:00:00')) : null;
   const eventDay = t.run.length > 0 || (toGo !== null && toGo <= 0 && (!event.endDate ? toGo === 0 : t.date <= event.endDate));
   const long = (iso) => dayName(iso, { weekday: 'long', month: 'long', day: 'numeric' });
   const short = (iso) => dayName(iso, { weekday: 'long', month: 'short', day: 'numeric' });
@@ -223,7 +223,7 @@ function StepSheet({ it, list, event, eventDate, today, step, onOpenChecklist, o
   const when = !it.date ? ['No date yet', leadWords(it.lead)].filter(Boolean).join(' · ')
     : it.date === today ? 'Due today' : it.date < today ? 'Was due ' + dayName(it.date, { weekday: 'long', month: 'long', day: 'numeric' })
     : 'Due ' + dayName(it.date, { weekday: 'long', month: 'long', day: 'numeric' });
-  const lead = (iso) => Math.round((new Date(iso + 'T00:00:00') - new Date(eventDate + 'T00:00:00')) / 864e5);
+  const lead = (iso) => daysUntil(iso, new Date(eventDate + 'T00:00:00'));
   // The step's own row in the checklist, and the place its work is done: the step's declared target (checklistRouteFor), the one the
   // checklist and Next step read. A step with no declared target offers only the checklist row, never a guess.
   const stepId = (() => { const i = step.of(it); const t = i >= 0 ? (event.timeline || [])[i] : null; return t && t.id != null ? String(t.id) : null; })();
@@ -348,7 +348,7 @@ function OwnSheet({ it, event, onSave, onClose }) {
 const SLOT_WORD = { morning: 'Morning', midday: 'Midday', afternoon: 'Afternoon', evening: 'Evening', night: 'Night' };
 function Program({ program, eventDate, date }) {
   if (!program || !eventDate || !date) return null;
-  const idx = Math.round((new Date(date + 'T00:00:00') - new Date(eventDate + 'T00:00:00')) / 864e5) + 1;
+  const idx = daysUntil(date, new Date(eventDate + 'T00:00:00')) + 1;
   const rows = program.rows.filter((r) => r.day === idx);
   if (!rows.length) return null;
   return (
@@ -629,7 +629,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
       {neuCal && wide && (
         <p className="neu-cal-s neu-cal-today" data-neu-cal-today>
           Today · {dayName(today, { weekday: 'short', month: 'short', day: 'numeric' })}
-          {event.date && event.date > today ? ' · ' + countOf(Math.round((Date.parse(event.date + 'T12:00:00') - Date.parse(today + 'T12:00:00')) / 86400000), 'day') : ''}
+          {event.date && event.date > today ? ' · ' + countOf(daysUntil(event.date, new Date(today + 'T00:00:00')), 'day') : ''}
         </p>
       )}
 
@@ -735,7 +735,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
             ? <button type="button" className="neu-cal-once" data-cal-ics onClick={() => addToCalendar(event)}>Or download a one-time copy</button>
             : <button type="button" className="mini" data-cal-ics onClick={() => addToCalendar(event)}>Add to my calendar</button>
         )}
-        <p className="grounding neu-cal-source" style={{ margin: 0 }}>{tripWord(event, 'calendarSource', 'Every date here comes from your checklist and your vendors. Change it there and it moves here.')}</p>
+        <p className="grounding neu-cal-source" style={{ margin: 0 }}>{tripWord(event, 'calendarSource', 'Every date here comes from your plan, or one you added. Change it there and it moves here.')}</p>
         {/* THE WAY OUT ON A LANDSCAPE IPAD (dead-ends audit F8, 12/14/2026): from 1024 the sheet's handle and Done are hidden (the
             sidebar is the exit), and a touch screen has no Escape. This Done is drawn only there; below 1024 the sheet's own head has one. */}
         {onDone && <button type="button" className="neu-cal-donekey" data-cal-done onClick={onDone}>Done</button>}

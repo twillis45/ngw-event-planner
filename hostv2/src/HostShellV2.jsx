@@ -164,7 +164,7 @@ import { afterOwed } from '@app/lib/afterOwed';
 import { eventDatesPatch, eventSpanLabel, eventStartTimePatch, dateEditorSays } from '@app/lib/eventDates';
 import { duplicateEvent } from '@app/lib/duplicateEvent'; // copies the PLAN, resets the STATE — see that file
 import { proposeReplyBy } from '@app/lib/replyBy';
-import { taskLeadDays, taskDueLabel, taskIsOverdue, taskWindowClosed, planningStepAfterTheDay, taskWasReachable } from '@app/lib/taskLead';
+import { taskLeadDays, taskDueLabel, taskIsOverdue, taskWindowClosed, planningStepAfterTheDay } from '@app/lib/taskLead';
 // playbookDayOfChecklist was a finished engine with ZERO hostv2 imports — the
 // frozen CRA rendered it and the shipping shell never did (audit 2026-08-21).
 import { playbookDayOfChecklist, foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, menuChoicesTally, menuBoardRowSub, ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, supplyRetailLinks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing, injectedDecisionsFor, isPairEvent, dietaryCountsToAsk } from '@app/lib/playbooks';
@@ -195,7 +195,7 @@ import { foodSpanNote } from '@app/lib/foodSpan';
 import { buildBookmarklet, parseBookmarkletPayload, lodgingHashPayload, isAllowedMedia, isListingPhoto } from '@app/lib/lodgingBookmarklet';
 import { track as trackEvent, EVENTS as ANALYTICS, isAnalyticsOptedOut, setAnalyticsOptOut, shouldShowAnalyticsNotice, markAnalyticsNoticeSeen, analyticsNoticeAction, trackAccountSession, resetAnalytics, trackActivation, registerPassPrice } from '@app/lib/analytics';
 // Reasoning Continuity v1 — the ONE place a queue row's "why" is decided.
-import { getActionReason } from '@app/lib/actionReason';
+import { getActionReason, actionIsLate, stepDueWords } from '@app/lib/actionReason';
 import { timeStatusLabel, PAST_WINDOW } from '@app/lib/timeStatusLabel';
 import { analyticsEventContext, runwayBucket } from '@app/lib/analyticsContext';
 import { cvbIntelFor } from '@app/lib/cvbIntel';
@@ -6863,7 +6863,7 @@ export default function HostShellV2() {
   // sidebar and Your plan show each part's state from it.
   const shellRibbon = tallRibbon || (shellOn ? planRibbon(phaseCues, askMode ? queue[0] : null) : null);
   // The late count and the lit ask, read once, for the one parts counter (neuMode.partsStanding) and the aside's "Nothing else is waiting".
-  const partsLate = (() => { try { return calendarLate(calendarItems(event).items, localISO(getToday())) || queueLate(queue); } catch { return 0; } })();
+  const partsLate = (() => { try { return calendarLate(calendarItems(event).items, localISO(getToday())) || queueLate(queue, event); } catch { return 0; } })();
   const partsStands = shellRibbon ? partsStanding(shellRibbon, { late: partsLate, ask: askMode }) : null;
   // The part the hero question is about, as the ribbon marks it (NOW).
   const tallNowPart = (tallRibbon && (tallRibbon.parts.find((p) => p.now) || {}).id) || undefined;
@@ -13703,7 +13703,7 @@ export default function HostShellV2() {
                           nothing dated is pending. */}
                       <span>{hoverSeg
                         ? (hoverSeg.handled ? 'handled' : 'still open')
-                        : (done >= total ? hairlineTail(orient) : ((queue[0] && (queue[0].level === 'critical' || queue[0].status === 'overdue' || queue[0].dueInDays < 0)) ? 'this one first'
+                        : (done >= total ? hairlineTail(orient) : ((queue[0] && (queue[0].level === 'critical' || queue[0].status === 'overdue' || actionIsLate(queue[0], event))) ? 'this one first'
                           : (horizonIsSteps ? <span data-open-steps="">{horizonPhrase}</span> : (horizonPhrase || 'more in your plan'))))}</span>
                     </div>
                     {!ttHead && partReasons(shellRibbon, true)}
@@ -14287,7 +14287,7 @@ export default function HostShellV2() {
                   screen is the detail, "Then, in order" is the list. */}
               {/* THE CALENDAR BESIDE THE QUESTION (canvas NV1-D / NV1-IL / NV1-IP): on an iPad or a desktop, the third column (below the
                   hero on an iPad held upright) is the Calendar's own rail, so what is due and when costs no click. ?neu=1 only. */}
-              {neuMode && planView === 'next' && (shellSide || (shellTabs && bp !== 'mobile')) && <NeuShellRail event={event} onOpen={(d) => { const day = typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null; setSheet(day ? { kind: 'calendar', date: day } : { kind: 'calendar' }); if (day) focusLanding(['[data-calendar] [data-cal-picked] button.cal-open']); }} lateAlso={queueLate(queue)} />}
+              {neuMode && planView === 'next' && (shellSide || (shellTabs && bp !== 'mobile')) && <NeuShellRail event={event} onOpen={(d) => { const day = typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null; setSheet(day ? { kind: 'calendar', date: day } : { kind: 'calendar' }); if (day) focusLanding(['[data-calendar] [data-cal-picked] button.cal-open']); }} lateAlso={queueLate(queue, event)} />}
               {/* THE DESKTOP'S NEXT STEP (canvas NV1-D / NV1-IL; NeuDeskNext.jsx): the plan's parts as a bar above the plate, and the tile of
                   what is waiting on others under it. The plan's own ribbon and its who-is-confirmed groups, never a second count. */}
               {dnSpot && (
@@ -14300,7 +14300,7 @@ export default function HostShellV2() {
                     const today = localISO(getToday());
                     const items = calendarItems(event).items;
                     // late: the rail's own count, else the late rows the plan's order lists (the same number the rail's today bead says)
-                    const late = calendarLate(items, today) || queueLate(queue);
+                    const late = calendarLate(items, today) || queueLate(queue, event);
                     return { n: items.filter((i) => i.date === today && i.kind !== 'event' && !i.done && !i.setAside).length, late };
                   } catch { return null; }
                 })()} waiting={(() => {
@@ -14820,7 +14820,7 @@ export default function HostShellV2() {
                       heroIsLateStep, heroSpeaksThisOverdue,
                       heroIsBudget: !!(q0 && (q0.askKind === 'budget-over' || q0.askKind === 'budget')),
                       assurance: heroSpeaksThisOverdue && heroDecisionRow ? heroDecisionRow.assurance : null,
-                      overdueDecisions: od, heroLate: heroLateSubject(q0), compressed: dateIsClose(compression),
+                      overdueDecisions: od, heroLate: heroLateSubject(q0, event), compressed: dateIsClose(compression),
                       overBy: (room != null && room < 0) ? -room : 0, solemn, fmt,
                     });
                     if (line) {
@@ -15216,7 +15216,7 @@ export default function HostShellV2() {
                         // is folded, and the label says how optional they are.
                         const todayList = queue.filter(show).filter(onTheDayList).length;
                         if (todayList) return <div className="sect" id="actionsAnchor"><h2>Still to do today</h2><div className="rule" /><span className="when">{todayList} left</span></div>;
-                        const late = queue.some((a) => a && a.dueInDays != null && Number(a.dueInDays) < 0);
+                        const late = queue.some((a) => actionIsLate(a, event));
                         return <div className="sect" id="actionsAnchor"><h2>Still open from planning</h2><div className="rule" /><span className="when">{late ? 'if there’s time' : 'not today’s job'}</span></div>;
                       })()
                     : <div className="sect" id="actionsAnchor"><h2>What needs you</h2><div className="rule" /><span className="when">in order</span></div>}
@@ -15398,21 +15398,16 @@ export default function HostShellV2() {
                 const dueChip = (a) => {
                   if (!a || a.dueInDays == null || !Number.isFinite(Number(a.dueInDays))) return null;
                   if (solemn && a.dueInDays < 0) return null;
-                  // ONE "LATE" (owner 12/10, "is this updated for overdue/late?"): the runway strip
-                  // only calls a step late when its window was open after the plan began
-                  // (taskWasReachable: a plan started, or run again, inside the window is not behind).
-                  // The card said "5 days late" over a strip that didn't. Now it says "Due now".
-                  if (a.dueInDays < 0 && a.taskId != null) {
-                    const t = (event.timeline || []).find((x) => x && String(x.id) === String(a.taskId));
-                    let fair = true; try { fair = t ? taskWasReachable(t, event) : true; } catch { fair = true; }
-                    if (!fair) return <span className="of" data-due-now style={{ marginLeft: 'auto', whiteSpace: 'nowrap' }}>Due now</span>;
-                  }
+                  // ONE "LATE" (owner 12/10, then 12/18/2026): a step the plan was made too late to reach is not
+                  // late ("Due now"); a step that is gets the checklist's own words (taskDueLabel). One verdict
+                  // (taskIsOverdue) behind this chip, the hero's reason, the counts, the Checklist and the Calendar.
+                  if (a.dueInDays < 0 && !actionIsLate(a, event)) return <span className="of" data-due-now style={{ marginLeft: 'auto', whiteSpace: 'nowrap' }}>Due now</span>;
                   return (
                     <span className="of" style={{ marginLeft: 'auto', whiteSpace: 'nowrap' }}>
                       {/* Shared with the queue row's time reason — one owner for these
                           four strings (src/lib/timeStatusLabel.js). The guard above
                           already proved dueInDays finite, so this never returns null here. */}
-                      {timeStatusLabel(a.dueInDays)}
+                      {stepDueWords(a, event) || timeStatusLabel(a.dueInDays)}
                     </span>
                   );
                 };
@@ -17983,9 +17978,9 @@ export default function HostShellV2() {
           partsLine={(() => { try { if (!shellRibbon || !shellRibbon.total) return null; const nx = (shellRibbon.parts || []).find((p) => p.now) || (shellRibbon.parts || []).find((p) => !p.handled);
             return [planPartsCount(shellRibbon), nx ? partTitle(event, nx.id) + ' is next' : ''].filter(Boolean).join(' · '); } catch { return null; } })()}
           // Big screens (QE-IL): the engine's lead and the next three, the plan's own order and words.
-          lead={queue[0] ? { go: calmGo(queue[0], 0), title: String(queue[0].title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, ''), sub: (() => { try { const r = getActionReason(queue[0], { event }); return r && r.text ? r.text : ''; } catch { return ''; } })(), late: Number(queue[0].dueInDays) < 0 } : null}
+          lead={queue[0] ? { go: calmGo(queue[0], 0), title: String(queue[0].title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, ''), sub: (() => { try { const r = getActionReason(queue[0], { event }); return r && r.text ? r.text : ''; } catch { return ''; } })(), late: actionIsLate(queue[0], event) } : null}
           then={queue.slice(1, 4).map((a, i) => ({ go: calmGo(a, i + 1), title: String(a.title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, ''),
-            sub: Number.isFinite(Number(a.dueInDays)) ? timeStatusLabel(a.dueInDays) : '', late: Number(a.dueInDays) < 0 }))} />
+            sub: Number.isFinite(Number(a.dueInDays)) ? (stepDueWords(a, event) || timeStatusLabel(a.dueInDays)) : '', late: actionIsLate(a, event) }))} />
       )}
 
       {/* ── THE GUESTS KIT (G2c-1): Guests as the shared kit's screens. Each page is

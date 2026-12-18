@@ -20,6 +20,7 @@
 // PURE: no React, no I/O, no event mutation.
 import { isSolemnEvent } from './solemn';
 import { dueByLabel } from './timeStatusLabel';
+import { taskDueLabel, taskIsOverdue } from './taskLead';
 
 // Ordered by what a host has most at stake. First match wins and the ladder stops —
 // one row never carries two reasons. One exception, ruled by the owner on
@@ -92,6 +93,33 @@ function fit(text) {
 
 const plural = (n, one, many) => `${n} ${Math.abs(n) === 1 ? one : many}`;
 
+// ─── ONE LATENESS VERDICT FOR AN ACTION (owner, 12/18/2026) ──────────────────
+// A queue action that IS a checklist step (it names its row: `stepRowId`, or `taskId`)
+// is late exactly when the checklist says so: taskIsOverdue, worded by taskDueLabel.
+// Reading the action's own `dueInDays < 0` said "18 days late" on a plan made today,
+// over a Checklist and a Calendar that said nothing, because the step's window closed
+// before the plan existed. An action that is not a step has no row to ask and keeps its
+// own date. These are the only two places the hero, its rows and its counts decide it.
+export function stepOfAction(action, event) {
+  const id = action && (action.stepRowId != null ? action.stepRowId : action.taskId);
+  if (id == null || !event || !Array.isArray(event.timeline)) return null;
+  return event.timeline.find((t) => t && String(t.id) === String(id)) || null;
+}
+/** True when this action is past its date AND, if it is a checklist step, the one policy calls it late. */
+export function actionIsLate(action, event, now) {
+  if (!action || !Number.isFinite(Number(action.dueInDays)) || Number(action.dueInDays) >= 0) return false;
+  const step = stepOfAction(action, event);
+  if (!step) return true;
+  try { return taskIsOverdue(step, event, now); } catch { return true; }
+}
+/** The words for a past-date action that is a checklist step ("3 days late", "due now"); null when it is not one. */
+export function stepDueWords(action, event, now) {
+  if (!action || !Number.isFinite(Number(action.dueInDays)) || Number(action.dueInDays) >= 0) return null;
+  const step = stepOfAction(action, event);
+  if (!step) return null;
+  try { return taskDueLabel(step, event, now) || null; } catch { return null; }
+}
+
 /**
  * getActionReason(action, opts) -> { type, text, source, confidence } | null
  *
@@ -125,7 +153,7 @@ export function getActionReason(action, opts = {}) {
   // THE DATE, when the row has one: "by Tue", "by Jan 2", "due today" (the
   // time-status module's words). Not on a solemn event (standing ruling: no
   // time pressure there), where the row keeps its other reasons.
-  const when = !solemn && Number.isFinite(action.dueInDays) ? dueByLabel(action.dueInDays, now) : null;
+  const when = !solemn && Number.isFinite(action.dueInDays) ? (stepDueWords(action, event, now) || dueByLabel(action.dueInDays, now)) : null;
 
   // 1 — BLOCKING. The strongest thing NGW can say: finishing this frees other work.
   // With a date, both halves in one text: "by Tue · others wait on it".

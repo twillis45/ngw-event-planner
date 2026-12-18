@@ -9,13 +9,14 @@
 import { effectiveDone } from './taskEngine';
 import { taskIsOpenPastWindow, taskIsOverdue } from './taskLead';
 
-// One step's verdict on "late": not done, and past its window. The checklist's "N late", the Calendar's Past due, the rail's
-// today bead and the Today's-session tile all take this (hero truth, 12/15/2026: the tile said 11 late over a checklist that
-// said 31, because the Calendar flagged only the steps the host is to blame for).
+// One step's verdict on "late": not done, and the ONE overdue policy (taskIsOverdue) says so. The checklist's "N late", the
+// Calendar's Past due, the rail's today bead, the Today's-session tile and the Next step hero all take this, so a plan made
+// today shows the same verdict on every one (owner 12/18/2026: the hero said "18 days late" over a Calendar that said "5 late"
+// and a Checklist that said nothing). A step whose window closed before the plan existed is "due now", not late.
 export function stepIsLate(event, t, now) {
   const ev = event || {};
   let done; try { done = effectiveDone(ev, t); } catch { done = !!(t && t.done); }
-  return !done && taskIsOpenPastWindow(t, ev, now);
+  return !done && taskIsOverdue(t, ev, now);
 }
 
 export function openSteps(event, now) {

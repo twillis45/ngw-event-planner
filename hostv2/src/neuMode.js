@@ -12,6 +12,7 @@
 
 import { ASK_LABEL } from '@app/lib/sectionDirectory';
 import { planPartsOpenName } from '@app/lib/planProgress';
+import { actionIsLate } from '@app/lib/actionReason';
 
 /** True only when the link asks for the depth look (?neu=1). */
 export function neuOn(search) {
@@ -130,8 +131,8 @@ export function calendarLate(items, today) {
   return lateItems(items, today).length;
 }
 // The asks (decisions, bookings) the plan's order carries as late that the Calendar does not: the one place that counts them.
-export function queueLate(queue) {
-  return (Array.isArray(queue) ? queue : []).filter((a) => a && a.dueInDays != null && Number(a.dueInDays) < 0).length;
+export function queueLate(queue, event) {
+  return (Array.isArray(queue) ? queue : []).filter((a) => a && a.dueInDays != null && actionIsLate(a, event)).length;
 }
 // ONE PARTS COUNTER, one claim (hero r4, item 1; re-score of ebc0ba4d5): the ledger's parts count is what the strip, the bar above the plate and the
 // green "All N done" row print. Whenever an ask leads the hero or the checklist has late rows, "all handled" is not a claim the screen can make, so the
