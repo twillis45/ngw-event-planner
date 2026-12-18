@@ -1,18 +1,18 @@
 // ─── ONE GUTTER, ONE CENTERED GROUP ON THE RAIL STAGE (owner 12/18/2026, review of cc5029ae2) ───
 // After the 470 cap Your checklist left ~190px of nothing between its two plates and the Calendar ~200px between the sidebar and its plate, while Seats had the gutter.
-// ONE rule: on every rail screen the plates of the group (sidebar | middle | right) are one gutter apart, the same on every screen and size, and the group as a whole is centered in the stage.
+// ONE rule: on every rail screen the plates of the group (sidebar | middle | right) are one gutter apart, the same on every screen and size, and the group ends one inset from the window's edge (the left end is the sidebar's own stageX margin, the right end stageY: the existing token relationship).
 // Measured per screen at 1280, 1440, 1920 and 2560. SELF-PINNED (playwright.config.mjs).
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 
 const SIZES = [[1280, 720], [1440, 900], [1920, 1080], [2560, 1440]];
 const SCREENS = [
-  ['Seats', 'Who sits', '.view.neu-bx'], ['Space', 'Space, seats', '.view.neu-bx'], ['Venue', 'Venue', '.view.neu-bx'],
+  ['Seats', 'Who sits', '.view.neu-bx'], ['Risks', 'Risks', '.view.neu-bx'], ['Space', 'Space, seats', '.view.neu-bx'], ['Venue', 'Venue', '.view.neu-bx'],
   ['Money', 'Your money', '.neu-vp-cols'], ['Food', 'Food, drinks', '.neu-vp-cols'],
   ['Checklist', 'Your checklist', '.neu-ck .neu-bx'], ['Calendar', 'Calendar', '[data-neu-cal-cols]'],
 ];
 
 for (const [w, h] of SIZES)
-  test(`the plates are one gutter apart and the group is centered — ${w}x${h}`, async ({ page }) => {
+  test(`the plates are one gutter apart and the group's ends are the same on every screen — ${w}x${h}`, async ({ page }) => {
     test.setTimeout(300_000);
     await page.setViewportSize({ width: w, height: h });
     await page.emulateMedia({ colorScheme: 'dark' });
@@ -51,5 +51,5 @@ for (const [w, h] of SIZES)
       if (Math.abs((m.left - m.right) - m.edge) > 2) bad.push(`${name}: group margin ${m.left}px left, ${m.right}px right (they differ by ${m.edge}px by design)`);
     }
     console.log(`GUT ${w}x${h}\n` + rows.map((r) => '  ' + r).join('\n'));
-    expect(bad, 'one gutter between plates, the group centered').toEqual([]);
+    expect(bad, 'one gutter between plates, the same inset at the ends of the group').toEqual([]);
   });
