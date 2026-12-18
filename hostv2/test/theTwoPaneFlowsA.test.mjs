@@ -65,7 +65,7 @@ describe('the two-pane flows (After, Calls, Checklist, Guests)', () => {
     expect(read('CallsPartPage.jsx')).not.toMatch(/common\.pair|BxPair/);
     expect(read('ChecklistPartPage.jsx')).toMatch(/const pair = !!\(neu && common/);
     expect(read('GuestsKitV2.jsx')).toContain('neuGuestsPair: NeuGuestsPair');         // inside the (neu ? { ... } : null) spread
-    expect(KIT).toMatch(/host && host\.neuGuestsPair\) && layout === 'split'/);
+    expect(KIT).toMatch(/host && host\.neuGuestsPair\) && layout !== 'phone'/);   // 12/18/2026: the pair is every tablet width (601 up), not only the split
     expect(read('NeuAfterPage.jsx')).toMatch(/if \(wide && cur !== 'none'\)/);
     // the old page's docked card is not opened beside a pair (it would sit over the right plate)
     expect(read('PartsKitV2.jsx')).toMatch(/auto=\{auto && !pair\}/);

@@ -54,7 +54,7 @@ export default function GuestSelectBar({ count, nudge, line, saved, panel, onMar
         <p className="neu-gs-lab" id="neu-gs-mark-lab">Mark them as</p>
         <div className="neu-gs-pkeys" role="group" aria-labelledby="neu-gs-mark-lab">
           {KEYS.map(([v, label, light, state]) => (
-            <button key={label} type="button" className="neu-gs-pkey" data-mark={v || 'none'} aria-pressed={same === state} disabled={none} onClick={() => onMark(v)}>
+            <button key={label} type="button" className="neu-gp-stat neu-gs-pkey" data-mark={v || 'none'} aria-pressed={same === state} disabled={none} onClick={() => onMark(v)}>
               <i className={'neu-light ' + light} aria-hidden="true" /><span>{label}</span>
             </button>
           ))}

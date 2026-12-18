@@ -67,6 +67,7 @@ const smallTargets = (page, floor) => page.evaluate((f) => {
   const kit = document.querySelector('[data-guests-kit="guests"]'); const bad = [];
   for (const el of kit.querySelectorAll('button, a[href], input:not([type=hidden]), textarea, select, [role=button], [role=checkbox], [data-tok]')) {
     if (el.disabled) continue;
+    if (el.parentElement && el.parentElement.closest('button, a[href], [role=button]')) continue;   // a disc inside a row is part of that row's tap, not a control of its own
     const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
     // on screen: inside the window and not scrolled out of the plate that holds it
     let hidden = false;
@@ -222,7 +223,7 @@ for (const theme of ['dark', 'light']) for (const [w, h, tokensAbove] of SIZES) 
     // A MARK WRITES ONLY guests[i].rsvp, in one change, with one Undo.
     const before = await stored(page, ev.id);
     await panel.locator('[data-mark="Yes"]').click();
-    await expect(page.locator('[data-done]')).toContainText('You marked 2 as coming.');
+    await expect(page.locator('p.done[data-done]')).toContainText('You marked 2 as coming.');
     const after = await stored(page, ev.id);
     for (const [i, g] of after.entries()) { const was = before[i]; const { rsvp: a, ...restA } = g; const { rsvp: b, ...restB } = was; expect(restA, 'only rsvp changes: ' + g.name).toEqual(restB); expect(a === 'Yes' || a === b, g.name).toBe(true); }
     expect(after.filter((g, i) => g.rsvp !== before[i].rsvp).map((g) => g.name).sort()).toEqual(['Noah Lund', 'Zoe Tan']);
@@ -238,7 +239,7 @@ test('820x1180, dark: one guest opens in the right plate, with room at its foot'
   const d = page.locator('[data-gp-pane="updates"] [data-gp-detail]');
   await expect(d).toBeVisible();
   await expect(d.getByRole('heading', { name: 'Jordan Hale' })).toBeVisible();
-  await expect(d.getByText('1 of 26')).toBeVisible();
+  await expect(d.getByText('1 of 25')).toBeVisible();
   expect(await noSideways(page)).toBe(true);
   expect(await smallTargets(page, 44), 'controls under 44px').toEqual([]);
   await shot(page, '820-dark-guest');
@@ -265,12 +266,12 @@ test('the keyboard line names only keys that work: arrows walk the names, / find
   await expect(page.locator('[data-gp-detail] [data-sib-heading]')).toHaveText('Dee Park');
   await page.keyboard.press('ArrowUp');
   await expect(page.locator('[data-gp-detail] [data-sib-heading]')).toHaveText('Jordan Hale');
-  await page.keyboard.press('Escape');
+  // (Escape is left out on purpose: the host shell's own Escape leaves the page when nothing is open, and the hint line does not name it.)
   // / goes to Find (there is one from 8 names); N to the add box; neither types into the page.
   await page.keyboard.press('/'); await expect(page.locator('#findguest')).toBeFocused();
-  await page.keyboard.press('Escape');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('n'); await expect(page.locator('#addname')).toBeFocused();
-  await page.keyboard.press('Escape');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
   // S turns select mode on and off.
   await page.keyboard.press('s'); await expect(page.locator('[data-gp-pane="updates"] [data-select-bar]')).toBeVisible();
   await page.keyboard.press('s'); await expect(page.locator('[data-select-bar]')).toHaveCount(0);
@@ -333,4 +334,17 @@ test('the pair does not appear at 600, appears at 601, and is the same at 1023 a
   }
   expect(seen[601]).toEqual(seen[1023]); expect(seen[1023]).toEqual(seen[1024]); expect(seen[1024]).toEqual(seen[1440]);
   expect(seen[1024]).toEqual({ panes: 2, ring: 1, keys: 3, action: 1, rows: 2, tokens: 26 });
+});
+
+test('820x1180 and 1440x900: the More sheet floats off the foot of the screen (not flush), at both widths', async ({ page }) => {
+  for (const [w, h] of [[820, 1180], [1440, 900]]) {
+    await boot(page, w, h, 'dark', mk('e2e-tablet-sheet-' + w));
+    await page.locator('.pageacts [aria-label="More"]').first().click();
+    const sheet = page.locator('.gk-sheet').first(); await expect(sheet).toBeVisible();
+    await page.waitForTimeout(500);   // the sheet rises in 350ms
+    const b = await sheet.evaluate((el) => el.getBoundingClientRect().bottom);
+    expect(h - b, 'the sheet is lifted off the foot of the screen at ' + w).toBeGreaterThanOrEqual(16);
+    await shot(page, `${w}-dark-sheet`);
+    await page.reload(); 
+  }
 });

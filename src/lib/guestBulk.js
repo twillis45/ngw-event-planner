@@ -92,7 +92,7 @@ export function bulkNudgeFor(event, ids, now) {
 const list = (names) => (names.length <= 3 ? (names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1])
   : names.slice(0, 2).join(', ') + ' and ' + (names.length - 2) + ' more');
 
-/** "Noah Lund and Zoe Tan": who is selected, said as the nudge line says names (three at most, then "and N more"). The tablet's selection panel reads it. */
+/** "Noah Lund and Zoe Tan": who is selected, said as the nudge line says names (two, then "and N more"). The tablet's selection panel reads it. */
 export const namesLine = list;
 
 /** The names of the selected guests, in the order the list shows them. */

@@ -889,8 +889,8 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   // SELECT ALL N: the list's first row while selecting, scoped to what is shown (a reply filter, Find, the open group).
   const selectAllEl = selecting ? <SelectAllRow selected={sel} shownIds={selectIds} onToggle={() => setPicked(selectAllIds(sel, selectIds))} /> : null;
   // THE SELECT BAR. It replaces the page's bottom key while selecting (one bar, one lit key) and carries the saved line with its Undo (the kit's own sits at
-  // the top of the page). On a phone and an upright iPad it docks at the bottom of the page; in the wide pair it docks at the FOOT of the left plate. That
-  // departs from UX_13's "the pane's action lives in its top bar": the top bar leaves the list about one row tall in the mock, so the bar is at the foot.
+  // the top of the page). On a phone it docks at the bottom of the page. (The wide pair used to dock it at the foot of the left plate, a departure from UX_13;
+  // that departure is gone: see the panel below.)
   // In the pair (every tablet width) the bar is the right plate's SELECTION PANEL instead (owner 12/18/2026): who is selected, the four mark keys, the lit nudge, Remove.
   // Done is then the top bar's one plain key (UX_13 §2: a pane's action lives in its top bar, and while selecting "Done" replaces it), so the panel carries none.
   const barEl = selecting ? <GuestSelectBar count={sel.length} nudge={nudgeSel} line={nudgeLine(nudgeSel)} saved={status}

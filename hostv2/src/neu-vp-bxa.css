@@ -103,7 +103,7 @@
    the word on the left, its light and number on the right. Each count is said once. A long word wraps inside its key and keeps a gap before the number (at 768 "Can't
    make it" used to touch its dot). The right plate holds Updates, then Your invite and Your answers, then a quiet keyboard line at its foot. */
 [data-neu] button.neu-gp-ring{ appearance:none; border:0; padding:0; background:none; font:inherit; color:var(--neu-c-ink); cursor:pointer; border-radius:var(--neu-r-pill); }
-[data-neu] button.neu-gp-ring:focus-visible{ outline:2px solid var(--neu-c-ink2); outline-offset:3px; }
+[data-neu] button.neu-gp-ring:focus-visible{ outline:2px solid var(--neu-c-ink2); outline-offset:2px; }
 /* Pressed, the ring wears THE ONE SELECTED RECIPE on its groove: the button's own shadow sits under the groove, which covers the whole ring. */
 [data-neu] button.neu-gp-ring[aria-pressed="true"] .neu-gp-groove{ box-shadow:var(--neu-sel); }
 [data-neu] .neu-gp-stats{ grid-template-columns:minmax(0, 1fr); }
@@ -124,10 +124,15 @@
 /* The pair on an iPad: neu-ip.css wraps every Guests page in ONE raised plate (768–1023). The pair is two plates of its own, so that wrapper gives way (and so does the same
    wrapper on the room and the updates page nested inside them): the page keeps its top inset under the Back key, nothing else. Four or five attributes outrank neu-ip's three plus its :not(:has()) argument. */
 [data-neu][data-neu][data-neu][data-neu] .gk[data-guests-kit] .tablet .view:has(> .neu-gp){
-  margin:calc(var(--neu-sz-tap) + var(--neu-sp-pad)) 0 0; height:calc(100% - var(--neu-sz-tap) - var(--neu-sp-pad));
+  margin:0; height:100%; padding-top:0;   /* the kit's own transparent border-top is the Back key's band; the plate wrapper's extra margin is not needed */
   padding-left:var(--neu-sp-pad); padding-right:var(--neu-sp-pad); border-radius:0; background:none; box-shadow:none;
 }
 [data-neu][data-neu][data-neu][data-neu] .gk[data-guests-kit] .tablet .view:has(> .neu-gp) > h1.lt{ margin-top:0; }
 [data-neu][data-neu][data-neu][data-neu][data-neu] .gk[data-guests-kit] .neu-gp-room .view, [data-neu][data-neu][data-neu][data-neu][data-neu] .gk[data-guests-kit] .neu-gp-updates .view{
   margin:0; height:auto; padding:0; border-radius:0; background:none; box-shadow:none;
 }
+
+/* A sheet on a tablet or wider (the guest sheet, More, the nudge) floats off the foot of the screen: the scrim seats it with the page's own inset under it, and it is rounded all round
+   (on a phone it stays docked, flush, with its top corners only). */
+[data-neu][data-neu] .gk[data-guests-kit] .tablet .scrim{ padding-bottom:var(--neu-sp-pad); }
+[data-neu][data-neu] .gk[data-guests-kit] .tablet .scrim > .gk-sheet{ border-radius:var(--neu-r-pane); }
