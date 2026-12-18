@@ -31,6 +31,10 @@ const SELF_PINNED = [
   // Its own viewports, eleven sizes from 2560x1440 to 390x844, dark (on the rail: exactly one screen name, no Back link, no page title over the plates, the ⋯ inside its plate; with no rail: Back and title stay; owner 12/18/2026).
   '**/noBackNoTitleOnTheRail.spec.mjs',
   '**/railKeysReachable.spec.mjs',
+  // Its own viewports, 1280x720 to 2560x1440 plus 1180x820 and 1194x834, dark (the first plate is one width on every rail screen, a fade on a scrolling two-pane plate that adds no scroll; owner 12/18/2026, slice 2).
+  '**/oneMiddlePlateWidth.spec.mjs',
+  // Its own viewports, 1280x720 to 2560x1440, dark (the plates of every rail screen: one gutter apart, one inset at the group's ends; owner 12/18/2026, slice 2).
+  '**/onePlateGutter.spec.mjs',
   // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (Everything that went out: each row is a stack, person, what it was, how and when, the status beside it, measured and looked at; owner 12/18/2026).
   '**/wentOutRowsAreStacked.spec.mjs',
   // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (Next step draws the plan's parts once: the bar above the card on an iPad and a desktop, the strip on the phone; owner 12/17/2026).

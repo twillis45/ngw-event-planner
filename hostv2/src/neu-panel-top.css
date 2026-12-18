@@ -88,3 +88,53 @@
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:has(.srail-prog) > .srail-gt{ margin-top:0; }
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:has(.srail-prog){ padding-top:0; margin-top:0; }
 }
+
+/* ─── ONE MIDDLE-PLATE WIDTH (owner 12/18/2026: "as screens get wider the middle represents differently") ───
+   The first plate was as wide as its window allowed (Seats, Space, Venue 424, 504, 624, 624; Your checklist 432, 512, 632, 632; Calendar 454, 552, 792,
+   792) while Your money and Food held 470. ONE token is the most any first plate is wide: the colMain column of Your money and Food. A narrower window
+   gives it what it has; the plate beside it takes the rest, and the plates of the group fill the stage from one gutter to the next (the group starts at the sidebar's own stageX margin and ends stageY from the window's edge, the existing token relationship). Pinned by e2e/oneMiddlePlateWidth.spec.mjs. */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"]{ --neu-mid-plate-max:var(--neu-sz-colMain); }
+@media (min-width:1280px){
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view.neu-bx > .neu-bx-pane:first-child,
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-ck .neu-bx > .neu-bxp:first-child,
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-neu-cal-cols] > [data-neu-cal-month-plate]{ max-width:var(--neu-mid-plate-max); }
+  /* a flex first plate asks for the token (then gives way), as the Checklist grid's first track does, so these screens split their row alike */
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view.neu-bx > .neu-bx-pane:first-child,
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-neu-cal-cols] > [data-neu-cal-month-plate]{ flex:0 1 var(--neu-mid-plate-max); }
+  /* the right plate takes what the stage has left, so sidebar | middle | right fill the stage: one gutter between the plates (the grid and flex gap, gapWide), one inset
+     at both ends of the group (stageY, as Seats, Space, Venue, Your money and Food already had). Your checklist's grid and the Calendar's two plates followed the old
+     track widths after the cap, which left an empty strip beside them. */
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-ck .neu-bx{ grid-template-columns:minmax(0, var(--neu-mid-plate-max)) minmax(0, 1fr); }
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view:has(> .partpage > .neu-ck){ padding-inline:var(--neu-sp-stageY); }
+  .stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .sheet > .sheet-body:has(> [data-calendar] [data-neu-cal-cols]){ padding-inline:var(--neu-sp-stageY); }
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-neu-cal-cols] > .neu-cal-plate.is-rail{ flex:1 1 0; }
+}
+/* a two-pane plate that scrolls fades its bottom edge into the plate, so a guest-table bubble is not cut by a hard edge (Seats, Space, Venue, Risks; from 1280, the rail stage).
+   The fade is one pad tall and its box starts where the content ends (margin-top takes back the pane's row gap, margin-bottom its own height), so it takes no room in the flow, sits in the pane's bottom padding and adds NO scroll: a pane whose content fits
+   does not move. scroll-padding-bottom keeps a row reached with Tab clear of it. */
+@media (min-width:1280px){
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view.neu-bx > .neu-bx-pane{ scroll-padding-bottom:var(--neu-sp-pad); }
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view.neu-bx > .neu-bx-pane::after{
+    content:''; flex:none; position:sticky; bottom:0; height:var(--neu-sp-pad); margin-top:calc(-1 * var(--neu-sp-gap)); margin-bottom:calc(-1 * var(--neu-sp-pad)); margin-inline:calc(-1 * var(--neu-sp-pad));
+    background:linear-gradient(to bottom, transparent, var(--neu-c-page)); pointer-events:none; z-index:4;
+  }
+}
+
+/* 1280 to 1439: the first plate takes no more than an even share of its row, so the plate beside it (the floor plan, the Calendar's list) keeps the same width and is not squeezed
+   into overlapping tables or a title that runs into its button. From 1440 an even share is wider than the token and the token is the width. */
+@media (min-width:1280px) and (max-width:1439px){
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view.neu-bx > .neu-bx-pane:first-child,
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-neu-cal-cols] > [data-neu-cal-month-plate]{ flex:1 1 0; }
+  /* the Checklist grid's first track is the token or the even share of the row, whichever is less, like the flex screens: its plates stay one gutter apart all through the band */
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-ck .neu-bx{ grid-template-columns:minmax(0, min(var(--neu-mid-plate-max), calc((100% - var(--neu-sp-gapWide)) / 2))) minmax(0, 1fr); }
+  /* the floor plan's four columns of tables are spaced by the floor's width, which an even share leaves a little too narrow for the full-size table: the tables are --neu-floor-fit
+     of their size here so no two touch (their own size and their place on the floor both follow it) */
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"]{ --neu-floor-fit:.85; }
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-bx-floor > .neu-bx-puck{
+    width:calc(var(--neu-sz-puck) * var(--neu-floor-fit)); height:calc(var(--neu-sz-puck) * var(--neu-floor-fit));
+    left:calc(var(--neu-sz-puck) * var(--neu-floor-fit) / 2 + var(--x) * (100% - var(--neu-sz-puck) * var(--neu-floor-fit))); top:calc(var(--neu-sz-puck) * var(--neu-floor-fit) / 2 + var(--y) * (100% - var(--neu-sz-puck) * var(--neu-floor-fit)));
+  }
+}
+
+/* a long unbroken word in a Checklist step wraps inside its plate instead of widening it (the plates' tracks are minmax(0, …) and may not grow) */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-ck .neu-bxp{ overflow-wrap:anywhere; }
