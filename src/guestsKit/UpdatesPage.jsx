@@ -306,11 +306,15 @@ function WentOut({ ev, startOn = 'guests' }) {
                     "Joined …" and "Invite email: …"), as the Messages sheet drew
                     it: Messages opens this list on the default path (flip
                     triage, 12/4/2026; theMessagesViewTellsTheTruth). */}
-                <span className="nm">{e.who || e.what}<small>{[e.who ? e.what : null, e.how, e.when].filter(Boolean).join(' · ')}</small>
+                <span className="nm">{e.who || e.what}
+                  {/* Line 2 what it was (one line, the full text in the title), line 3 how and when
+                      (kit.css, [data-went-out] .row; owner 12/18/2026: it was one cramped line). */}
+                  {e.who && e.what && <small data-went-line="what" title={e.what}>{e.what}</small>}
+                  {(e.how || e.when) && <small data-went-line="how">{e.how && <span>{e.how}</span>}{e.how && e.when ? ' · ' : null}{e.when && <span>{e.when}</span>}</small>}
                   {(e.detail || []).map((d) => (
                     <small key={d} data-went-detail>{e.detailTone ? <b className={e.detailTone === 'ok' ? 'ok' : 'warn'}>{d}</b> : d}</small>
                   ))}</span>
-                <span className={'val' + (e.tone === 'ok' ? ' ok' : '')}>{e.status}</span>
+                <span className={'val' + (e.tone === 'ok' ? ' ok' : '')} data-went-long={String(e.status || '').length > 18 ? '' : undefined}>{e.status}</span>
               </div>
             ))}
           </div>
