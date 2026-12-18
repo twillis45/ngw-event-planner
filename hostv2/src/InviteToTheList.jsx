@@ -29,11 +29,12 @@ import { inviteRecipients, inviteContacts, sendInviteEmails, smsHref, sendFailed
 const MAIL = <svg className="si-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2" /><path d="m4 7 8 6 8-6" /></svg>;
 const TEXT = <svg className="si-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H9l-4 4z" /><path d="M8.5 9h7M8.5 12h4.5" /></svg>;
 
-export default function InviteToTheList({ guests, told, textBody, canEmail, sendOne, onReached, onUndo, onLead, disabled, onNotYet }) {
+export default function InviteToTheList({ guests, told, recipients, textBody, canEmail, sendOne, onReached, onUndo, onLead, disabled, onNotYet }) {
   // Who it goes to is fixed when the sheet opens, as the nudge's is: the run
   // and the queue work through that list, and "Then text the other M" does not
   // turn into another label as each guest's invite is recorded.
-  const [r] = useState(() => inviteRecipients(guests, told));
+  // `recipients` is lib/invitesOut sendRecipients(event), the one choice the guests kit's send sheet also reads.
+  const [r] = useState(() => recipients || inviteRecipients(guests, told));
   const [step, setStep] = useState('idle');          // idle | sending | done
   const [progress, setProgress] = useState([0, 0]);
   const [result, setResult] = useState(null);
