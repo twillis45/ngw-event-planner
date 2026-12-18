@@ -13362,6 +13362,12 @@ export default function HostShellV2() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [eventId, elegantMode, askMode, nearDayPlan, queueOpen, queue, actions]);
   const isPast = isPastEvent(event);                      // lib/closeoutIntel — tense authority
+  // THE DESKTOP / IPAD NEXT STEP'S SPOT, ONE NAME (one progress bar, owner 12/17/2026 "keep the bar above the card"): where the parts bar (NeuDnProgress)
+  // and the two tiles are drawn. `dnBarDrawn` is the bar itself, which draws only when the plan's parts stand (NeuDnProgress returns null with no
+  // parts). The strip inside the hero card (PlanLights, neuStrip) is drawn only when this is false: the phone, or no bar, so the screen never says
+  // "Plan parts · N of M" twice.
+  const dnSpot = neuMode && (shellSide || ipadP) && planView === 'next' && !dayHero && !isPast;
+  const dnBarDrawn = !!(dnSpot && partsStands && shellRibbon && shellRibbon.parts && shellRibbon.parts.length);
   // Guests' photos and questions waiting on the host after the day (owner
   // rulings A and B, 11/16/2026). One renderer for the Plan board and After:
   // her own plan lands on After once its day is past (cohesion batch E), so the
@@ -14307,10 +14313,10 @@ export default function HostShellV2() {
               {neuMode && planView === 'next' && (shellSide || (shellTabs && bp !== 'mobile')) && <NeuShellRail event={event} onOpen={() => setSheet({ kind: 'calendar' })} lateAlso={queueLate(queue)} />}
               {/* THE DESKTOP'S NEXT STEP (canvas NV1-D / NV1-IL; NeuDeskNext.jsx): the plan's parts as a bar above the plate, and the tile of
                   what is waiting on others under it. The plan's own ribbon and its who-is-confirmed groups, never a second count. */}
-              {neuMode && (shellSide || ipadP) && planView === 'next' && !dayHero && !isPast && (
+              {dnSpot && (
                 <NeuDnProgress ribbon={partsStands ? shellRibbon : null} open={handledOpen} onToggle={() => setHandledOpen((o) => !o)} />
               )}
-              {neuMode && (shellSide || ipadP) && planView === 'next' && !dayHero && !isPast && (
+              {dnSpot && (
                 <NeuDnTiles session={(() => {
                   // steps due today: the Calendar rail's own reader (planCalendar), dated today and not done; the event's own day is not a step
                   try {
@@ -16022,7 +16028,7 @@ export default function HostShellV2() {
                           // THE DEPTH LOOK (?neu=1, P1): Your plan's lights under the step, read from
                           // the one ledger (shellRibbon). Overdue is the app's own rule
                           // (eventOrientation: level 'critical' or status 'overdue').
-                          const neuStrip = (neuMode && isHero && shellRibbon && partsStands) ? (() => {
+                          const neuStrip = (neuMode && isHero && shellRibbon && partsStands && !dnBarDrawn) ? (() => {
                             const pl = planLights(shellRibbon, { late: a.level === 'critical' || a.status === 'overdue' });
                             return <PlanLights {...pl} onOpen={() => { goShellTab('plan'); setHandledOpen(true); }} />;
                           })() : null;

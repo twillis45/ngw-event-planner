@@ -26,6 +26,8 @@ const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (Next step draws the plan's parts once: the bar above the card on an iPad and a desktop, the strip on the phone; owner 12/17/2026).
+  '**/oneProgressBarOnNextStep.spec.mjs',
   // Its own viewports, 390x844, 820x1180, 1194x834 and 1440x900, dark and light (select several guests: the bar and the check rows measured, and looked at; owner 12/17/2026, slice 3).
   '**/guestsSelectManyMeasured.spec.mjs',
   '**/guestsTablet.spec.mjs',   // its own viewports, 820x1180, 768x1024, 834x1194, 1024x768, 600 to 1440, dark and light (Guests at tablet widths: two plates; owner 12/18/2026).

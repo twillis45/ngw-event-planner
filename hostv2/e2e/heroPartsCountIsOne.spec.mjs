@@ -4,6 +4,8 @@
 // raiser and the same drift rule the hero reads, and every parts figure on the screen reads the one ribbon.
 // Per seed, at 1440 and 1180: every visible "N of M" PARTS figure (the "Plan parts · N of M basics set" line, the strip under the key, its aria-label, "All N set")
 // is read from the page and they must all agree; where the seed leaves an ask open the count must be below the total; where nothing is open it says all.
+// Since 12/18/2026 (one progress bar, e2e/oneProgressBarOnNextStep.spec.mjs) the strip under the key is drawn on the PHONE only: at 1440 and 1180 the bar above the card (the "Plan parts · N of M" line) is the one figure,
+// so the strip's reads below simply find nothing there. They stay so a strip that comes back, or a figure that drifts, is still caught.
 // The "8 of 8 confirmed" pill-note on that screen is the guests pillar (confirmed guests of guests), not a parts figure, and is drawn hidden here: it is not read.
 import { test, expect, settled } from './fixtures.mjs';
 import { newPage } from './focusLandingKit.mjs';
