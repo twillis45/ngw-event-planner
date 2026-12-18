@@ -1,0 +1,1768 @@
+{
+ "mock": {
+  "mock-820-dark-default": {
+   "theme": "dark",
+   "bodyBg": {
+    "r": 30,
+    "g": 32,
+    "b": 36,
+    "a": 1
+   },
+   "bodyLum": 0.014,
+   "scrollW": 820,
+   "innerW": 820,
+   "sideways": false,
+   "tapCount": 39,
+   "tapUnder44": [],
+   "tapUnder52": 7,
+   "tapMin": 44,
+   "textMin": {
+    "t": "coming of 25",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.19
+   },
+   "textUnder12": [],
+   "textCount": 84,
+   "contrastMin": {
+    "t": "coming of 25",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.19
+   },
+   "contrastLow": [],
+   "rowsTotal": 0,
+   "rowsFullyAbove": 0,
+   "rowH": null,
+   "namesTotal": 26,
+   "namesFullyShown": 21,
+   "actionInBar": {
+    "top": 8,
+    "bottom": 60,
+    "h": 52,
+    "label": "Nudge the 10 you can reach"
+   }
+  },
+  "mock-820-dark-filter": {
+   "theme": "dark",
+   "bodyBg": {
+    "r": 30,
+    "g": 32,
+    "b": 36,
+    "a": 1
+   },
+   "bodyLum": 0.014,
+   "scrollW": 820,
+   "innerW": 820,
+   "sideways": false,
+   "tapCount": 25,
+   "tapUnder44": [],
+   "tapUnder52": 8,
+   "tapMin": 44,
+   "textMin": {
+    "t": "coming of 25",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.19
+   },
+   "textUnder12": [],
+   "textCount": 58,
+   "contrastMin": {
+    "t": "coming of 25",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.19
+   },
+   "contrastLow": [],
+   "rowsTotal": 11,
+   "rowsFullyAbove": 10,
+   "rowH": 60,
+   "namesTotal": 11,
+   "namesFullyShown": 9,
+   "actionInBar": {
+    "top": 8,
+    "bottom": 60,
+    "h": 52,
+    "label": "Nudge the 10 you can reach"
+   }
+  },
+  "mock-820-dark-select": {
+   "theme": "dark",
+   "bodyBg": {
+    "r": 30,
+    "g": 32,
+    "b": 36,
+    "a": 1
+   },
+   "bodyLum": 0.014,
+   "scrollW": 820,
+   "innerW": 820,
+   "sideways": false,
+   "tapCount": 27,
+   "tapUnder44": [],
+   "tapUnder52": 5,
+   "tapMin": 44,
+   "textMin": {
+    "t": "coming of 25",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.19
+   },
+   "textUnder12": [],
+   "textCount": 61,
+   "contrastMin": {
+    "t": "Remove 2",
+    "fs": 15,
+    "fw": "700",
+    "cr": 5
+   },
+   "contrastLow": [],
+   "rowsTotal": 11,
+   "rowsFullyAbove": 11,
+   "rowH": 54,
+   "namesTotal": 11,
+   "namesFullyShown": 10,
+   "actionInBar": {
+    "top": 8,
+    "bottom": 60,
+    "h": 52,
+    "label": "Done"
+   }
+  },
+  "mock-820-dark-guest": {
+   "theme": "dark",
+   "bodyBg": {
+    "r": 30,
+    "g": 32,
+    "b": 36,
+    "a": 1
+   },
+   "bodyLum": 0.014,
+   "scrollW": 820,
+   "innerW": 820,
+   "sideways": false,
+   "tapCount": 52,
+   "tapUnder44": [],
+   "tapUnder52": 19,
+   "tapMin": 44,
+   "textMin": {
+    "t": "coming of 25",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.19
+   },
+   "textUnder12": [],
+   "textCount": 80,
+   "contrastMin": {
+    "t": "coming of 25",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.19
+   },
+   "contrastLow": [],
+   "rowsTotal": 0,
+   "rowsFullyAbove": 0,
+   "rowH": null,
+   "namesTotal": 26,
+   "namesFullyShown": 21,
+   "endGap": {
+    "gapToPlate": 60,
+    "plateBottomToViewport": 32
+   },
+   "actionInBar": {
+    "top": 8,
+    "bottom": 60,
+    "h": 52,
+    "label": "Nudge the 10 you can reach"
+   }
+  },
+  "mock-820-light-default": {
+   "theme": "light",
+   "bodyBg": {
+    "r": 230,
+    "g": 233,
+    "b": 237,
+    "a": 1
+   },
+   "bodyLum": 0.812,
+   "scrollW": 820,
+   "innerW": 820,
+   "sideways": false,
+   "tapCount": 39,
+   "tapUnder44": [],
+   "tapUnder52": 7,
+   "tapMin": 44,
+   "textMin": {
+    "t": "coming of 25",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.28
+   },
+   "textUnder12": [],
+   "textCount": 84,
+   "contrastMin": {
+    "t": "coming of 25",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.28
+   },
+   "contrastLow": [],
+   "rowsTotal": 0,
+   "rowsFullyAbove": 0,
+   "rowH": null,
+   "namesTotal": 26,
+   "namesFullyShown": 21,
+   "actionInBar": {
+    "top": 8,
+    "bottom": 60,
+    "h": 52,
+    "label": "Nudge the 10 you can reach"
+   }
+  },
+  "mock-820-light-filter": {
+   "theme": "light",
+   "bodyBg": {
+    "r": 230,
+    "g": 233,
+    "b": 237,
+    "a": 1
+   },
+   "bodyLum": 0.812,
+   "scrollW": 820,
+   "innerW": 820,
+   "sideways": false,
+   "tapCount": 25,
+   "tapUnder44": [],
+   "tapUnder52": 8,
+   "tapMin": 44,
+   "textMin": {
+    "t": "coming of 25",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.28
+   },
+   "textUnder12": [],
+   "textCount": 58,
+   "contrastMin": {
+    "t": "coming of 25",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.28
+   },
+   "contrastLow": [],
+   "rowsTotal": 11,
+   "rowsFullyAbove": 10,
+   "rowH": 60,
+   "namesTotal": 11,
+   "namesFullyShown": 9,
+   "actionInBar": {
+    "top": 8,
+    "bottom": 60,
+    "h": 52,
+    "label": "Nudge the 10 you can reach"
+   }
+  },
+  "mock-820-light-select": {
+   "theme": "light",
+   "bodyBg": {
+    "r": 230,
+    "g": 233,
+    "b": 237,
+    "a": 1
+   },
+   "bodyLum": 0.812,
+   "scrollW": 820,
+   "innerW": 820,
+   "sideways": false,
+   "tapCount": 27,
+   "tapUnder44": [],
+   "tapUnder52": 5,
+   "tapMin": 44,
+   "textMin": {
+    "t": "coming of 25",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.28
+   },
+   "textUnder12": [],
+   "textCount": 61,
+   "contrastMin": {
+    "t": "Remove 2",
+    "fs": 15,
+    "fw": "700",
+    "cr": 5.37
+   },
+   "contrastLow": [],
+   "rowsTotal": 11,
+   "rowsFullyAbove": 11,
+   "rowH": 54,
+   "namesTotal": 11,
+   "namesFullyShown": 10,
+   "actionInBar": {
+    "top": 8,
+    "bottom": 60,
+    "h": 52,
+    "label": "Done"
+   }
+  },
+  "mock-820-light-guest": {
+   "theme": "light",
+   "bodyBg": {
+    "r": 230,
+    "g": 233,
+    "b": 237,
+    "a": 1
+   },
+   "bodyLum": 0.812,
+   "scrollW": 820,
+   "innerW": 820,
+   "sideways": false,
+   "tapCount": 52,
+   "tapUnder44": [],
+   "tapUnder52": 19,
+   "tapMin": 44,
+   "textMin": {
+    "t": "coming of 25",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.28
+   },
+   "textUnder12": [],
+   "textCount": 80,
+   "contrastMin": {
+    "t": "coming of 25",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.28
+   },
+   "contrastLow": [],
+   "rowsTotal": 0,
+   "rowsFullyAbove": 0,
+   "rowH": null,
+   "namesTotal": 26,
+   "namesFullyShown": 21,
+   "endGap": {
+    "gapToPlate": 60,
+    "plateBottomToViewport": 32
+   },
+   "actionInBar": {
+    "top": 8,
+    "bottom": 60,
+    "h": 52,
+    "label": "Nudge the 10 you can reach"
+   }
+  },
+  "mock-768-dark-default": {
+   "theme": "dark",
+   "bodyBg": {
+    "r": 30,
+    "g": 32,
+    "b": 36,
+    "a": 1
+   },
+   "bodyLum": 0.014,
+   "scrollW": 768,
+   "innerW": 768,
+   "sideways": false,
+   "tapCount": 34,
+   "tapUnder44": [],
+   "tapUnder52": 7,
+   "tapMin": 44,
+   "textMin": {
+    "t": "coming of 25",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.19
+   },
+   "textUnder12": [],
+   "textCount": 73,
+   "contrastMin": {
+    "t": "coming of 25",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.19
+   },
+   "contrastLow": [],
+   "rowsTotal": 0,
+   "rowsFullyAbove": 0,
+   "rowH": null,
+   "namesTotal": 26,
+   "namesFullyShown": 18,
+   "actionInBar": {
+    "top": 8,
+    "bottom": 60,
+    "h": 52,
+    "label": "Nudge the 10 you can reach"
+   }
+  },
+  "mock-768-dark-select": {
+   "theme": "dark",
+   "bodyBg": {
+    "r": 30,
+    "g": 32,
+    "b": 36,
+    "a": 1
+   },
+   "bodyLum": 0.014,
+   "scrollW": 768,
+   "innerW": 768,
+   "sideways": false,
+   "tapCount": 25,
+   "tapUnder44": [],
+   "tapUnder52": 5,
+   "tapMin": 44,
+   "textMin": {
+    "t": "coming of 25",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.19
+   },
+   "textUnder12": [],
+   "textCount": 55,
+   "contrastMin": {
+    "t": "Remove 2",
+    "fs": 15,
+    "fw": "700",
+    "cr": 5
+   },
+   "contrastLow": [],
+   "rowsTotal": 11,
+   "rowsFullyAbove": 8,
+   "rowH": 54,
+   "namesTotal": 11,
+   "namesFullyShown": 7,
+   "actionInBar": {
+    "top": 8,
+    "bottom": 60,
+    "h": 52,
+    "label": "Done"
+   }
+  },
+  "mock-834-dark-default": {
+   "theme": "dark",
+   "bodyBg": {
+    "r": 30,
+    "g": 32,
+    "b": 36,
+    "a": 1
+   },
+   "bodyLum": 0.014,
+   "scrollW": 834,
+   "innerW": 834,
+   "sideways": false,
+   "tapCount": 39,
+   "tapUnder44": [],
+   "tapUnder52": 7,
+   "tapMin": 44,
+   "textMin": {
+    "t": "coming of 25",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.19
+   },
+   "textUnder12": [],
+   "textCount": 84,
+   "contrastMin": {
+    "t": "coming of 25",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.19
+   },
+   "contrastLow": [],
+   "rowsTotal": 0,
+   "rowsFullyAbove": 0,
+   "rowH": null,
+   "namesTotal": 26,
+   "namesFullyShown": 21,
+   "actionInBar": {
+    "top": 8,
+    "bottom": 60,
+    "h": 52,
+    "label": "Nudge the 10 you can reach"
+   }
+  },
+  "mock-834-dark-select": {
+   "theme": "dark",
+   "bodyBg": {
+    "r": 30,
+    "g": 32,
+    "b": 36,
+    "a": 1
+   },
+   "bodyLum": 0.014,
+   "scrollW": 834,
+   "innerW": 834,
+   "sideways": false,
+   "tapCount": 27,
+   "tapUnder44": [],
+   "tapUnder52": 5,
+   "tapMin": 44,
+   "textMin": {
+    "t": "coming of 25",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.19
+   },
+   "textUnder12": [],
+   "textCount": 61,
+   "contrastMin": {
+    "t": "Remove 2",
+    "fs": 15,
+    "fw": "700",
+    "cr": 5
+   },
+   "contrastLow": [],
+   "rowsTotal": 11,
+   "rowsFullyAbove": 11,
+   "rowH": 54,
+   "namesTotal": 11,
+   "namesFullyShown": 10,
+   "actionInBar": {
+    "top": 8,
+    "bottom": 60,
+    "h": 52,
+    "label": "Done"
+   }
+  },
+  "mock-1024-dark-default": {
+   "theme": "dark",
+   "bodyBg": {
+    "r": 30,
+    "g": 32,
+    "b": 36,
+    "a": 1
+   },
+   "bodyLum": 0.014,
+   "scrollW": 1024,
+   "innerW": 1024,
+   "sideways": false,
+   "tapCount": 43,
+   "tapUnder44": [],
+   "tapUnder52": 16,
+   "tapMin": 44,
+   "textMin": {
+    "t": "Date",
+    "fs": 11,
+    "fw": "500",
+    "cr": 6.19
+   },
+   "textUnder12": [
+    {
+     "t": "Date",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Venue",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Guests",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.43
+    },
+    {
+     "t": "Food",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Money",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Hiring",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    }
+   ],
+   "textCount": 80,
+   "contrastMin": {
+    "t": "Date",
+    "fs": 11,
+    "fw": "500",
+    "cr": 6.19
+   },
+   "contrastLow": [],
+   "rowsTotal": 0,
+   "rowsFullyAbove": 0,
+   "rowH": null,
+   "namesTotal": 26,
+   "namesFullyShown": 9,
+   "actionInBar": {
+    "top": 78,
+    "bottom": 130,
+    "h": 52,
+    "label": "Nudge the 10 you can reach"
+   }
+  },
+  "mock-1024-dark-select": {
+   "theme": "dark",
+   "bodyBg": {
+    "r": 30,
+    "g": 32,
+    "b": 36,
+    "a": 1
+   },
+   "bodyLum": 0.014,
+   "scrollW": 1024,
+   "innerW": 1024,
+   "sideways": false,
+   "tapCount": 38,
+   "tapUnder44": [],
+   "tapUnder52": 14,
+   "tapMin": 44,
+   "textMin": {
+    "t": "Date",
+    "fs": 11,
+    "fw": "500",
+    "cr": 6.19
+   },
+   "textUnder12": [
+    {
+     "t": "Date",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Venue",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Guests",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.43
+    },
+    {
+     "t": "Food",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Money",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Hiring",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    }
+   ],
+   "textCount": 70,
+   "contrastMin": {
+    "t": "Remove 2",
+    "fs": 15,
+    "fw": "700",
+    "cr": 5
+   },
+   "contrastLow": [],
+   "rowsTotal": 11,
+   "rowsFullyAbove": 3,
+   "rowH": 60,
+   "namesTotal": 11,
+   "namesFullyShown": 2,
+   "actionInBar": {
+    "top": 78,
+    "bottom": 130,
+    "h": 52,
+    "label": "Done"
+   }
+  },
+  "mock-1024-light-default": {
+   "theme": "light",
+   "bodyBg": {
+    "r": 230,
+    "g": 233,
+    "b": 237,
+    "a": 1
+   },
+   "bodyLum": 0.812,
+   "scrollW": 1024,
+   "innerW": 1024,
+   "sideways": false,
+   "tapCount": 43,
+   "tapUnder44": [],
+   "tapUnder52": 16,
+   "tapMin": 44,
+   "textMin": {
+    "t": "Date",
+    "fs": 11,
+    "fw": "500",
+    "cr": 6.28
+   },
+   "textUnder12": [
+    {
+     "t": "Date",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.28
+    },
+    {
+     "t": "Venue",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.28
+    },
+    {
+     "t": "Guests",
+     "fs": 11,
+     "fw": "500",
+     "cr": 4.28
+    },
+    {
+     "t": "Food",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.28
+    },
+    {
+     "t": "Money",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.28
+    },
+    {
+     "t": "Hiring",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.28
+    }
+   ],
+   "textCount": 80,
+   "contrastMin": {
+    "t": "Guests",
+    "fs": 11,
+    "fw": "500",
+    "cr": 4.28
+   },
+   "contrastLow": [
+    {
+     "t": "Guests",
+     "fs": 11,
+     "fw": "500",
+     "cr": 4.28
+    },
+    {
+     "t": "Guests & invite",
+     "fs": 13.5,
+     "fw": "500",
+     "cr": 4.28
+    }
+   ],
+   "rowsTotal": 0,
+   "rowsFullyAbove": 0,
+   "rowH": null,
+   "namesTotal": 26,
+   "namesFullyShown": 9,
+   "actionInBar": {
+    "top": 78,
+    "bottom": 130,
+    "h": 52,
+    "label": "Nudge the 10 you can reach"
+   }
+  },
+  "mock-1024-light-select": {
+   "theme": "light",
+   "bodyBg": {
+    "r": 230,
+    "g": 233,
+    "b": 237,
+    "a": 1
+   },
+   "bodyLum": 0.812,
+   "scrollW": 1024,
+   "innerW": 1024,
+   "sideways": false,
+   "tapCount": 38,
+   "tapUnder44": [],
+   "tapUnder52": 14,
+   "tapMin": 44,
+   "textMin": {
+    "t": "Date",
+    "fs": 11,
+    "fw": "500",
+    "cr": 6.28
+   },
+   "textUnder12": [
+    {
+     "t": "Date",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.28
+    },
+    {
+     "t": "Venue",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.28
+    },
+    {
+     "t": "Guests",
+     "fs": 11,
+     "fw": "500",
+     "cr": 4.28
+    },
+    {
+     "t": "Food",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.28
+    },
+    {
+     "t": "Money",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.28
+    },
+    {
+     "t": "Hiring",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.28
+    }
+   ],
+   "textCount": 70,
+   "contrastMin": {
+    "t": "Guests",
+    "fs": 11,
+    "fw": "500",
+    "cr": 4.28
+   },
+   "contrastLow": [
+    {
+     "t": "Guests",
+     "fs": 11,
+     "fw": "500",
+     "cr": 4.28
+    },
+    {
+     "t": "Guests & invite",
+     "fs": 13.5,
+     "fw": "500",
+     "cr": 4.28
+    }
+   ],
+   "rowsTotal": 11,
+   "rowsFullyAbove": 3,
+   "rowH": 60,
+   "namesTotal": 11,
+   "namesFullyShown": 2,
+   "actionInBar": {
+    "top": 78,
+    "bottom": 130,
+    "h": 52,
+    "label": "Done"
+   }
+  },
+  "mock-1024-light-guest": {
+   "theme": "light",
+   "bodyBg": {
+    "r": 230,
+    "g": 233,
+    "b": 237,
+    "a": 1
+   },
+   "bodyLum": 0.812,
+   "scrollW": 1024,
+   "innerW": 1024,
+   "sideways": false,
+   "tapCount": 49,
+   "tapUnder44": [],
+   "tapUnder52": 19,
+   "tapMin": 44,
+   "textMin": {
+    "t": "Date",
+    "fs": 11,
+    "fw": "500",
+    "cr": 6.28
+   },
+   "textUnder12": [
+    {
+     "t": "Date",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.28
+    },
+    {
+     "t": "Venue",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.28
+    },
+    {
+     "t": "Guests",
+     "fs": 11,
+     "fw": "500",
+     "cr": 4.28
+    },
+    {
+     "t": "Food",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.28
+    },
+    {
+     "t": "Money",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.28
+    },
+    {
+     "t": "Hiring",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.28
+    }
+   ],
+   "textCount": 72,
+   "contrastMin": {
+    "t": "Guests",
+    "fs": 11,
+    "fw": "500",
+    "cr": 4.28
+   },
+   "contrastLow": [
+    {
+     "t": "Guests",
+     "fs": 11,
+     "fw": "500",
+     "cr": 4.28
+    },
+    {
+     "t": "Guests & invite",
+     "fs": 13.5,
+     "fw": "500",
+     "cr": 4.28
+    }
+   ],
+   "rowsTotal": 0,
+   "rowsFullyAbove": 0,
+   "rowH": null,
+   "namesTotal": 26,
+   "namesFullyShown": 9,
+   "endGap": {
+    "gapToPlate": 60,
+    "plateBottomToViewport": 32
+   },
+   "actionInBar": {
+    "top": 78,
+    "bottom": 130,
+    "h": 52,
+    "label": "Nudge the 10 you can reach"
+   }
+  },
+  "mock-1024-dark-guest": {
+   "theme": "dark",
+   "bodyBg": {
+    "r": 30,
+    "g": 32,
+    "b": 36,
+    "a": 1
+   },
+   "bodyLum": 0.014,
+   "scrollW": 1024,
+   "innerW": 1024,
+   "sideways": false,
+   "tapCount": 49,
+   "tapUnder44": [],
+   "tapUnder52": 19,
+   "tapMin": 44,
+   "textMin": {
+    "t": "Date",
+    "fs": 11,
+    "fw": "500",
+    "cr": 6.19
+   },
+   "textUnder12": [
+    {
+     "t": "Date",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Venue",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Guests",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.43
+    },
+    {
+     "t": "Food",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Money",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Hiring",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    }
+   ],
+   "textCount": 72,
+   "contrastMin": {
+    "t": "Date",
+    "fs": 11,
+    "fw": "500",
+    "cr": 6.19
+   },
+   "contrastLow": [],
+   "rowsTotal": 0,
+   "rowsFullyAbove": 0,
+   "rowH": null,
+   "namesTotal": 26,
+   "namesFullyShown": 9,
+   "endGap": {
+    "gapToPlate": 60,
+    "plateBottomToViewport": 32
+   },
+   "actionInBar": {
+    "top": 78,
+    "bottom": 130,
+    "h": 52,
+    "label": "Nudge the 10 you can reach"
+   }
+  }
+ },
+ "current": {
+  "820-dark-empty": {
+   "theme": "dark",
+   "bodyBg": {
+    "r": 30,
+    "g": 32,
+    "b": 36,
+    "a": 1
+   },
+   "bodyLum": 0.014,
+   "scrollW": 820,
+   "innerW": 820,
+   "sideways": false,
+   "tapCount": 7,
+   "tapUnder44": [
+    {
+     "who": "Add a guest",
+     "w": 638,
+     "h": 30,
+     "x": 70,
+     "y": 566,
+     "inView": true,
+     "top": true
+    }
+   ],
+   "tapUnder52": 3,
+   "tapMin": 30,
+   "textMin": {
+    "t": "about 25 \u00b7 by name \u00b7 +1s welco",
+    "fs": 12,
+    "fw": "400",
+    "cr": 10.21
+   },
+   "textUnder12": [],
+   "textCount": 20,
+   "contrastMin": {
+    "t": "\uff0b",
+    "fs": 22,
+    "fw": "400",
+    "cr": 6.41
+   },
+   "contrastLow": [],
+   "rowsTotal": 0,
+   "rowsFullyAbove": 0,
+   "rowH": null,
+   "namesTotal": 0,
+   "namesFullyShown": 0
+  },
+  "820-dark-few": {
+   "theme": "dark",
+   "bodyBg": {
+    "r": 30,
+    "g": 32,
+    "b": 36,
+    "a": 1
+   },
+   "bodyLum": 0.014,
+   "scrollW": 820,
+   "innerW": 820,
+   "sideways": false,
+   "tapCount": 8,
+   "tapUnder44": [],
+   "tapUnder52": 3,
+   "tapMin": 44,
+   "textMin": {
+    "t": "+",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.19
+   },
+   "textUnder12": [],
+   "textCount": 28,
+   "contrastMin": {
+    "t": "+",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.19
+   },
+   "contrastLow": [],
+   "rowsTotal": 0,
+   "rowsFullyAbove": 0,
+   "rowH": null,
+   "namesTotal": 0,
+   "namesFullyShown": 0
+  },
+  "820-dark-many": {
+   "theme": "dark",
+   "bodyBg": {
+    "r": 30,
+    "g": 32,
+    "b": 36,
+    "a": 1
+   },
+   "bodyLum": 0.014,
+   "scrollW": 820,
+   "innerW": 820,
+   "sideways": false,
+   "tapCount": 15,
+   "tapUnder44": [],
+   "tapUnder52": 5,
+   "tapMin": 44,
+   "textMin": {
+    "t": "+",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.19
+   },
+   "textUnder12": [],
+   "textCount": 41,
+   "contrastMin": {
+    "t": "+",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.19
+   },
+   "contrastLow": [],
+   "rowsTotal": 0,
+   "rowsFullyAbove": 0,
+   "rowH": null,
+   "namesTotal": 0,
+   "namesFullyShown": 0
+  },
+  "820-dark-filter": {
+   "theme": "dark",
+   "bodyBg": {
+    "r": 30,
+    "g": 32,
+    "b": 36,
+    "a": 1
+   },
+   "bodyLum": 0.014,
+   "scrollW": 820,
+   "innerW": 820,
+   "sideways": false,
+   "tapCount": 15,
+   "tapUnder44": [],
+   "tapUnder52": 5,
+   "tapMin": 44,
+   "textMin": {
+    "t": "+",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.19
+   },
+   "textUnder12": [],
+   "textCount": 40,
+   "contrastMin": {
+    "t": "11",
+    "fs": 16,
+    "fw": "400",
+    "cr": 5
+   },
+   "contrastLow": [],
+   "rowsTotal": 11,
+   "rowsFullyAbove": 1,
+   "rowH": 60,
+   "namesTotal": 11,
+   "namesFullyShown": 1
+  },
+  "820-dark-select": {
+   "theme": "dark",
+   "bodyBg": {
+    "r": 30,
+    "g": 32,
+    "b": 36,
+    "a": 1
+   },
+   "bodyLum": 0.014,
+   "scrollW": 820,
+   "innerW": 820,
+   "sideways": false,
+   "tapCount": 24,
+   "tapUnder44": [],
+   "tapUnder52": 8,
+   "tapMin": 44,
+   "textMin": {
+    "t": "Selecting sends nothing.",
+    "fs": 12.5,
+    "fw": "400",
+    "cr": 10.21
+   },
+   "textUnder12": [],
+   "textCount": 37,
+   "contrastMin": {
+    "t": "Remove 2",
+    "fs": 15,
+    "fw": "700",
+    "cr": 5
+   },
+   "contrastLow": [],
+   "rowsTotal": 11,
+   "rowsFullyAbove": 11,
+   "rowH": 54,
+   "namesTotal": 11,
+   "namesFullyShown": 6
+  },
+  "820-dark-sheet": {
+   "theme": "dark",
+   "bodyBg": {
+    "r": 30,
+    "g": 32,
+    "b": 36,
+    "a": 1
+   },
+   "bodyLum": 0.014,
+   "scrollW": 820,
+   "innerW": 820,
+   "sideways": false,
+   "tapCount": 19,
+   "tapUnder44": [],
+   "tapUnder52": 14,
+   "tapMin": 44,
+   "textMin": {
+    "t": "1 of 11",
+    "fs": 13,
+    "fw": "400",
+    "cr": 10.21
+   },
+   "textUnder12": [],
+   "textCount": 24,
+   "contrastMin": {
+    "t": "Remove",
+    "fs": 17,
+    "fw": "400",
+    "cr": 5
+   },
+   "contrastLow": [],
+   "rowsTotal": 11,
+   "rowsFullyAbove": 1,
+   "rowH": 60,
+   "namesTotal": 11,
+   "namesFullyShown": 0
+  },
+  "820-light-empty": {
+   "theme": "light",
+   "bodyBg": {
+    "r": 230,
+    "g": 233,
+    "b": 237,
+    "a": 1
+   },
+   "bodyLum": 0.812,
+   "scrollW": 820,
+   "innerW": 820,
+   "sideways": false,
+   "tapCount": 7,
+   "tapUnder44": [
+    {
+     "who": "Add a guest",
+     "w": 638,
+     "h": 30,
+     "x": 70,
+     "y": 566,
+     "inView": true,
+     "top": true
+    }
+   ],
+   "tapUnder52": 3,
+   "tapMin": 30,
+   "textMin": {
+    "t": "about 25 \u00b7 by name \u00b7 +1s welco",
+    "fs": 12,
+    "fw": "400",
+    "cr": 10.58
+   },
+   "textUnder12": [],
+   "textCount": 20,
+   "contrastMin": {
+    "t": "\uff0b",
+    "fs": 22,
+    "fw": "400",
+    "cr": 5.89
+   },
+   "contrastLow": [],
+   "rowsTotal": 0,
+   "rowsFullyAbove": 0,
+   "rowH": null,
+   "namesTotal": 0,
+   "namesFullyShown": 0
+  },
+  "820-light-few": {
+   "theme": "light",
+   "bodyBg": {
+    "r": 230,
+    "g": 233,
+    "b": 237,
+    "a": 1
+   },
+   "bodyLum": 0.812,
+   "scrollW": 820,
+   "innerW": 820,
+   "sideways": false,
+   "tapCount": 8,
+   "tapUnder44": [],
+   "tapUnder52": 3,
+   "tapMin": 44,
+   "textMin": {
+    "t": "+",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.28
+   },
+   "textUnder12": [],
+   "textCount": 28,
+   "contrastMin": {
+    "t": "+",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.28
+   },
+   "contrastLow": [],
+   "rowsTotal": 0,
+   "rowsFullyAbove": 0,
+   "rowH": null,
+   "namesTotal": 0,
+   "namesFullyShown": 0
+  },
+  "820-light-many": {
+   "theme": "light",
+   "bodyBg": {
+    "r": 230,
+    "g": 233,
+    "b": 237,
+    "a": 1
+   },
+   "bodyLum": 0.812,
+   "scrollW": 820,
+   "innerW": 820,
+   "sideways": false,
+   "tapCount": 15,
+   "tapUnder44": [],
+   "tapUnder52": 5,
+   "tapMin": 44,
+   "textMin": {
+    "t": "+",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.28
+   },
+   "textUnder12": [],
+   "textCount": 41,
+   "contrastMin": {
+    "t": "+",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.28
+   },
+   "contrastLow": [],
+   "rowsTotal": 0,
+   "rowsFullyAbove": 0,
+   "rowH": null,
+   "namesTotal": 0,
+   "namesFullyShown": 0
+  },
+  "820-light-filter": {
+   "theme": "light",
+   "bodyBg": {
+    "r": 230,
+    "g": 233,
+    "b": 237,
+    "a": 1
+   },
+   "bodyLum": 0.812,
+   "scrollW": 820,
+   "innerW": 820,
+   "sideways": false,
+   "tapCount": 15,
+   "tapUnder44": [],
+   "tapUnder52": 5,
+   "tapMin": 44,
+   "textMin": {
+    "t": "+",
+    "fs": 12,
+    "fw": "400",
+    "cr": 6.28
+   },
+   "textUnder12": [],
+   "textCount": 40,
+   "contrastMin": {
+    "t": "11",
+    "fs": 16,
+    "fw": "400",
+    "cr": 5.36
+   },
+   "contrastLow": [],
+   "rowsTotal": 11,
+   "rowsFullyAbove": 1,
+   "rowH": 60,
+   "namesTotal": 11,
+   "namesFullyShown": 1
+  },
+  "820-light-select": {
+   "theme": "light",
+   "bodyBg": {
+    "r": 230,
+    "g": 233,
+    "b": 237,
+    "a": 1
+   },
+   "bodyLum": 0.812,
+   "scrollW": 820,
+   "innerW": 820,
+   "sideways": false,
+   "tapCount": 24,
+   "tapUnder44": [],
+   "tapUnder52": 8,
+   "tapMin": 44,
+   "textMin": {
+    "t": "Selecting sends nothing.",
+    "fs": 12.5,
+    "fw": "400",
+    "cr": 10.58
+   },
+   "textUnder12": [],
+   "textCount": 37,
+   "contrastMin": {
+    "t": "Remove 2",
+    "fs": 15,
+    "fw": "700",
+    "cr": 5.37
+   },
+   "contrastLow": [],
+   "rowsTotal": 11,
+   "rowsFullyAbove": 11,
+   "rowH": 54,
+   "namesTotal": 11,
+   "namesFullyShown": 6
+  },
+  "820-light-sheet": {
+   "theme": "light",
+   "bodyBg": {
+    "r": 230,
+    "g": 233,
+    "b": 237,
+    "a": 1
+   },
+   "bodyLum": 0.812,
+   "scrollW": 820,
+   "innerW": 820,
+   "sideways": false,
+   "tapCount": 19,
+   "tapUnder44": [],
+   "tapUnder52": 14,
+   "tapMin": 44,
+   "textMin": {
+    "t": "1 of 11",
+    "fs": 13,
+    "fw": "400",
+    "cr": 10.58
+   },
+   "textUnder12": [],
+   "textCount": 24,
+   "contrastMin": {
+    "t": "Remove",
+    "fs": 17,
+    "fw": "400",
+    "cr": 5.37
+   },
+   "contrastLow": [],
+   "rowsTotal": 11,
+   "rowsFullyAbove": 1,
+   "rowH": 60,
+   "namesTotal": 11,
+   "namesFullyShown": 0
+  },
+  "1024-dark-many": {
+   "theme": "dark",
+   "bodyBg": {
+    "r": 30,
+    "g": 32,
+    "b": 36,
+    "a": 1
+   },
+   "bodyLum": 0.014,
+   "scrollW": 1024,
+   "innerW": 1024,
+   "sideways": false,
+   "tapCount": 39,
+   "tapUnder44": [],
+   "tapUnder52": 16,
+   "tapMin": 44,
+   "textMin": {
+    "t": "Date",
+    "fs": 11,
+    "fw": "500",
+    "cr": 6.19
+   },
+   "textUnder12": [
+    {
+     "t": "Date",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Venue",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Guests",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.43
+    },
+    {
+     "t": "Food",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Money",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Hiring",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Coming",
+     "fs": 11,
+     "fw": "400",
+     "cr": 6.41
+    },
+    {
+     "t": "Maybe",
+     "fs": 11,
+     "fw": "400",
+     "cr": 6.41
+    }
+   ],
+   "textCount": 67,
+   "contrastMin": {
+    "t": "Date",
+    "fs": 11,
+    "fw": "500",
+    "cr": 6.19
+   },
+   "contrastLow": [],
+   "rowsTotal": 0,
+   "rowsFullyAbove": 0,
+   "rowH": null,
+   "namesTotal": 26,
+   "namesFullyShown": 6
+  },
+  "1024-dark-select": {
+   "theme": "dark",
+   "bodyBg": {
+    "r": 30,
+    "g": 32,
+    "b": 36,
+    "a": 1
+   },
+   "bodyLum": 0.014,
+   "scrollW": 1024,
+   "innerW": 1024,
+   "sideways": false,
+   "tapCount": 37,
+   "tapUnder44": [],
+   "tapUnder52": 23,
+   "tapMin": 44,
+   "textMin": {
+    "t": "Date",
+    "fs": 11,
+    "fw": "500",
+    "cr": 6.19
+   },
+   "textUnder12": [
+    {
+     "t": "Date",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Venue",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Guests",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.43
+    },
+    {
+     "t": "Food",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Money",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Hiring",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    }
+   ],
+   "textCount": 62,
+   "contrastMin": {
+    "t": "Remove 2",
+    "fs": 15,
+    "fw": "700",
+    "cr": 5
+   },
+   "contrastLow": [],
+   "rowsTotal": 11,
+   "rowsFullyAbove": 7,
+   "rowH": 60,
+   "namesTotal": 11,
+   "namesFullyShown": 2
+  },
+  "1024-dark-sheet": {
+   "theme": "dark",
+   "bodyBg": {
+    "r": 30,
+    "g": 32,
+    "b": 36,
+    "a": 1
+   },
+   "bodyLum": 0.014,
+   "scrollW": 1024,
+   "innerW": 1024,
+   "sideways": false,
+   "tapCount": 47,
+   "tapUnder44": [],
+   "tapUnder52": 19,
+   "tapMin": 44,
+   "textMin": {
+    "t": "Date",
+    "fs": 11,
+    "fw": "500",
+    "cr": 6.19
+   },
+   "textUnder12": [
+    {
+     "t": "Date",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Venue",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Guests",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.43
+    },
+    {
+     "t": "Food",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Money",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Hiring",
+     "fs": 11,
+     "fw": "500",
+     "cr": 6.19
+    },
+    {
+     "t": "Coming",
+     "fs": 11,
+     "fw": "400",
+     "cr": 6.41
+    },
+    {
+     "t": "Maybe",
+     "fs": 11,
+     "fw": "400",
+     "cr": 6.41
+    }
+   ],
+   "textCount": 72,
+   "contrastMin": {
+    "t": "Date",
+    "fs": 11,
+    "fw": "500",
+    "cr": 6.19
+   },
+   "contrastLow": [],
+   "rowsTotal": 0,
+   "rowsFullyAbove": 0,
+   "rowH": null,
+   "namesTotal": 26,
+   "namesFullyShown": 6
+  }
+ },
+ "note": "Made-up plan, @example.com. Measured by script in the built app: tap size on elements topmost at their center, font size and WCAG contrast of visible text nodes, names = rows or tokens wholly on screen and inside their scroll plate. Contrast ignores shadows and gradients. The 11px and 4.28 values at 1024 belong to the existing sidebar, not Guests."
+}
