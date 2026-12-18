@@ -6,7 +6,7 @@
 // so a guest-table bubble is never cut by a hard edge. The phone and the tall iPad have no rail and are not touched. SELF-PINNED (playwright.config.mjs).
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 
-const SIZES = [[1280, 720], [1440, 900], [1920, 1080], [2560, 1440]];
+const SIZES = [[1280, 720], [1366, 768], [1440, 900], [1920, 1080], [2560, 1440]];
 // first plate = the middle one; [name in the sidebar, selector of the first plate]
 const SCREENS = [
   ['Seats', 'Who sits', '.view.neu-bx > .neu-bx-pane:first-child'], ['Risks', 'Risks', '.view.neu-bx > .neu-bx-pane:first-child'], ['Space', 'Space, seats', '.view.neu-bx > .neu-bx-pane:first-child'], ['Venue', 'Venue', '.view.neu-bx > .neu-bx-pane:first-child'],
@@ -50,16 +50,31 @@ for (const [w, h] of SIZES)
         });
         const sibs = [...el.parentElement.children].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 100 && r.height > 100);
         const right = sibs.length > 1 ? Math.round(sibs[sibs.length - 1].width) : 0;
-        return { token: Math.round(token), w: Math.round(b.width), right, top: Math.round(b.top), rail: Math.round(rail.top), panes: paneRows, avail: Math.round(innerWidth - rail.right) };
+        const inter = (x, y) => x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1;
+        const tabs = [...document.querySelectorAll('[data-bx-floor] > *')].filter((e) => /^Table \d+/.test(e.textContent.trim())).map((e) => e.getBoundingClientRect());
+        let hits = 0, depth = 0; for (let i = 0; i < tabs.length; i++) for (let j = i + 1; j < tabs.length; j++) if (inter(tabs[i], tabs[j])) { hits++; depth = Math.max(depth, Math.min(Math.min(tabs[i].right, tabs[j].right) - Math.max(tabs[i].left, tabs[j].left), Math.min(tabs[i].bottom, tabs[j].bottom) - Math.max(tabs[i].top, tabs[j].top))); }
+        const h1 = document.querySelector('[data-bx-pane="floor"] .neu-bx-h1'); const h1Lines = h1 ? Math.round(h1.getBoundingClientRect().height / parseFloat(getComputedStyle(h1).fontSize) * 10) / 10 : 0;
+        const calRail = document.querySelector('.neu-cal-plate.is-rail'); let calHit = 0;
+        if (calRail) { const head = [...calRail.querySelectorAll('*')].find((e) => e.children.length === 0 && /^Your plan by date/.test(e.textContent.trim())); const add = calRail.querySelector('.neu-cal-add');
+          if (head && add) { const r = document.createRange(); r.selectNodeContents(head); calHit = inter(r.getBoundingClientRect(), add.getBoundingClientRect()) || head.scrollWidth > head.clientWidth + 1 ? 1 : 0; } }
+        return { squeeze: { tables: tabs.length, hits, depth: Math.round(depth), h1Lines, calHit }, token: Math.round(token), w: Math.round(b.width), right, top: Math.round(b.top), rail: Math.round(rail.top), panes: paneRows, avail: Math.round(innerWidth - rail.right) };
       }, sel);
       rows.push(`${name.padEnd(9)} ${JSON.stringify(m)}`);
       if (m.none) { bad.push(`${name}: first plate not found`); continue; }
       if (!(m.token > 0)) bad.push(`${name}: the --neu-mid-plate-max token is not defined`);
       if (m.w > m.token + 1) bad.push(`${name}: first plate ${m.w}px is wider than the token ${m.token}px`);
       if (Math.abs(m.top - m.rail) > 1) bad.push(`${name}: first plate starts at ${m.top}, the sidebar at ${m.rail}`);
-      // a first plate is the token wide whenever the plate beside it keeps at least a readable 300px; below that it gives way, never to less than the share it is left
-      if (m.right >= 300 && m.w < m.token - 1) bad.push(`${name}: first plate ${m.w}px is narrower than the token ${m.token}px with ${m.right}px left for the plate beside it`);
+      // a first plate is min(the token, the even share of its row with the plate beside it): Your money and Food keep their fixed 470 column; the five that split a row
+      // (Seats, Space, Venue, Risks, Checklist, Calendar) give way to an even split below 1440, so the plate beside them (a floor plan, the Calendar's list) is never squeezed narrower than they are
+      const fixedCol = name === 'Money' || name === 'Food';
+      const want = fixedCol ? m.token : Math.min(m.token, Math.round((m.w + m.right) / 2));
+      if (!fixedCol && Math.abs(m.w - want) > 2) bad.push(`${name}: first plate ${m.w}px, expected min(token ${m.token}, even share) = ${want}px`);
+      if (fixedCol && m.right >= 300 && m.w < m.token - 1) bad.push(`${name}: first plate ${m.w}px is narrower than the token ${m.token}px with ${m.right}px left for the plate beside it`);
       if (m.w < 300) bad.push(`${name}: first plate ${m.w}px is under 300px`);
+      // the right plate is never squeezed into a collision: no two floor-plan tables touch, the floor-plan title stays on one line, the Calendar's title clears its Add a date button
+      if (m.squeeze.hits > 0) bad.push(`${name}: ${m.squeeze.hits} floor-plan table pairs overlap`);
+      if (m.squeeze.h1Lines > 1.8) bad.push(`${name}: the floor plan title wraps (${m.squeeze.h1Lines} times its type size tall)`);
+      if (m.squeeze.calHit) bad.push(`${name}: the Calendar's right-plate title runs into "Add a date"`);
       (m.panes || []).forEach((p, i) => {
         if (p.phantom > 2) bad.push(`${name}: pane ${i + 1} scrolls ${p.phantom}px more than its content (the fade must add no scroll)`);
         if (p.scrolls && p.phantom <= 2 && !p.fade) bad.push(`${name}: pane ${i + 1} scrolls and has no fade on its bottom edge`);

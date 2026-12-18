@@ -98,7 +98,7 @@
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view.neu-bx > .neu-bx-pane:first-child,
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-ck .neu-bx > .neu-bxp:first-child,
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-neu-cal-cols] > [data-neu-cal-month-plate]{ max-width:var(--neu-mid-plate-max); }
-  /* a flex first plate asks for the token (then gives way), as the Checklist grid's first track does, so all five screens split their row alike at 1280 */
+  /* a flex first plate asks for the token (then gives way), as the Checklist grid's first track does, so these screens split their row alike */
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view.neu-bx > .neu-bx-pane:first-child,
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-neu-cal-cols] > [data-neu-cal-month-plate]{ flex:0 1 var(--neu-mid-plate-max); }
   /* the right plate takes what the stage has left, so sidebar | middle | right fill the stage: one gutter between the plates (the grid and flex gap, gapWide), one inset
@@ -117,5 +117,19 @@
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view.neu-bx > .neu-bx-pane::after{
     content:''; flex:none; position:sticky; bottom:0; height:var(--neu-sp-pad); margin-top:calc(-1 * var(--neu-sp-gap)); margin-bottom:calc(-1 * var(--neu-sp-pad)); margin-inline:calc(-1 * var(--neu-sp-pad));
     background:linear-gradient(to bottom, transparent, var(--neu-c-page)); pointer-events:none; z-index:4;
+  }
+}
+
+/* 1280 to 1439: the first plate takes no more than an even share of its row, so the plate beside it (the floor plan, the Calendar's list) keeps the same width and is not squeezed
+   into overlapping tables or a title that runs into its button. From 1440 an even share is wider than the token and the token is the width. */
+@media (min-width:1280px) and (max-width:1439px){
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view.neu-bx > .neu-bx-pane:first-child,
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-neu-cal-cols] > [data-neu-cal-month-plate]{ flex:1 1 0; }
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-ck .neu-bx{ grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); }
+  /* the floor plan's four columns of tables are spaced by the floor's width, which an even share leaves a little too narrow for the full-size table: the tables are 85% of their size here
+     so no two touch (a table's own size and its place on the floor both follow the one factor) */
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-bx-floor > .neu-bx-puck{
+    width:calc(var(--neu-sz-puck) * .85); height:calc(var(--neu-sz-puck) * .85);
+    left:calc(var(--neu-sz-puck) * .425 + var(--x) * (100% - var(--neu-sz-puck) * .85)); top:calc(var(--neu-sz-puck) * .425 + var(--y) * (100% - var(--neu-sz-puck) * .85));
   }
 }
