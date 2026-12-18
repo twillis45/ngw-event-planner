@@ -67,7 +67,7 @@ const spaceVenueLine = async (page) => {
   await openPartMore(page, 'space', 'Everything on one page');
   const sheet = page.locator('.sheet').last();
   await expect(sheet.getByText(/^Waiting on$/i).first()).toBeVisible();   // was /^The place$/: the sheet leads with Waiting on now (12/18/2026)
-  return (await sheet.textContent()).replace(/\s+/g, ' ');
+  return (await sheet.textContent()).replace(/\s+/g, ' ').replace(/Address on the plan: [^.]*\./, '');   // UPDATED 12/18/2026: the toast that says the address was saved is not the sheet printing it
 };
 const inviteWhere = async (page) => {
   await page.goto('?rsvp=' + CODE);

@@ -113,7 +113,8 @@ for (const [vpName, vp] of VPS) for (const [lookName, look, theme] of LOOKS) {
     });
     await test.step('tab order is reading order', async () => {
       const o = m.order;
-      for (let i = 1; i < o.length; i++) expect.soft(o[i].top, o[i - 1].who + ' then ' + o[i].who).toBeGreaterThanOrEqual(o[i - 1].top - 2);
+      // UPDATED 12/18/2026: from 700 wide the sheet has two columns (Waiting on, then Set up); reading order is down the left, then down the right, so a step into the right column may start higher.
+      for (let i = 1; i < o.length; i++) if (o[i].left - o[i - 1].left < 100) expect.soft(o[i].top, o[i - 1].who + ' then ' + o[i].who).toBeGreaterThanOrEqual(o[i - 1].top - 2);
       await sheet.evaluate((root) => { const f = root.querySelector('[data-wait-row] button, [data-helper-add]'); if (f) f.focus(); });   // UPDATED: was the Next key
       const first = await page.evaluate(() => (document.activeElement.getAttribute('aria-label') || document.activeElement.textContent || '').trim().slice(0, 24));
       await page.keyboard.press('Tab');
@@ -225,7 +226,7 @@ test.describe('every existing capability', () => {
     await expect(row).toContainText('Aunt Rose');
     await expect(row).toContainText('Runs the welcome table');
     expect((await row.boundingBox()).height).toBeGreaterThanOrEqual(44);
-    await row.getByRole('button', { name: 'They confirmed' }).click();
+    await row.locator('button.nsp-key').click();
     await expect(sheet.locator('[data-wait-row="helper"]')).toHaveCount(0);
     await expect(sheet.locator('[data-wait-done]')).toContainText('1 confirmed');
   });
