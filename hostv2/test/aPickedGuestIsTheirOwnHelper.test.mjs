@@ -5,7 +5,7 @@
 // e2e/theHelperIsPickedFromTheList.spec.mjs.
 import { describe, it, expect } from 'vitest';
 import { deriveHelperResponsibilities, guestHelperRoles } from '../../src/lib/helperResponsibility.js';
-import { bringerGroups } from '../src/BringerPicker.jsx';
+import { bringerGroups, guestOptions } from '../src/BringerPicker.jsx';
 
 const ev = (timeline) => ({ id: 'x', guests: [{ id: 'g1', name: 'Jordan Avery', rsvp: 'Yes' }, { id: 'g2', name: 'Declan Gone', rsvp: 'No' }], timeline });
 const row = (owner) => ({ id: 'h1', task: 'Runs the welcome table', owner, done: false, week: 'Day of', leadDays: 0, category: 'event-day' });
@@ -44,5 +44,31 @@ describe('a full name is matched exactly before the loose first-name rule', () =
     const one = { id: 'x', guests: [{ id: 'g1', name: 'Jordan Avery' }], timeline: [row('Jordan Avery')] };
     expect(deriveHelperResponsibilities(one).helpers[0].guestId).toBe('g1');
     expect(deriveHelperResponsibilities(two('Jordan')).helpers[0].guestId).toBe('g1');
+  });
+});
+
+describe('two guests with the same name are two people (owner, 12/19/2026: "fix properly")', () => {
+  const sams = (tl) => ({ id: 'x', guests: [{ id: 'g1', name: 'Sam Ortiz', rsvp: 'Yes' }, { id: 'g2', name: 'Sam Ortiz', rsvp: 'Yes' }, { id: 'g3', name: 'Priya Nair' }], timeline: tl });
+  const grow = (guestId, owner = 'Sam Ortiz') => ({ ...row(owner), guestId });
+  it('a row carrying the second Sam\u2019s id links the second Sam', () => {
+    const e = sams([grow('g2')]);
+    expect(deriveHelperResponsibilities(e).helpers[0].guestId).toBe('g2');
+    expect(guestHelperRoles(e, 'g2')).toHaveLength(1);
+    expect(guestHelperRoles(e, 'g1')).toHaveLength(0);
+  });
+  it('a guestId wins over a name that would match someone else', () => {
+    expect(deriveHelperResponsibilities(sams([grow('g3', 'Sam Ortiz')])).helpers[0].guestId).toBe('g3');
+  });
+  it('a deleted guest falls back to the name path, without error', () => {
+    const e = sams([grow('g-gone')]);
+    expect(deriveHelperResponsibilities(e).helpers[0].guestId).toBe('g1');
+    const lone = { id: 'x', guests: [], timeline: [grow('g-gone', 'Aunt Rose')] };
+    expect(deriveHelperResponsibilities(lone).helpers[0].guestId).toBeNull();
+  });
+  it('the picker lists both, told apart by the group if it differs, else by order', () => {
+    expect(guestOptions(sams([]).guests).map((o) => o.label)).toEqual(['Sam Ortiz', 'Sam Ortiz (2)', 'Priya Nair']);
+    const g = [{ id: 'a', name: 'Sam Ortiz', group: 'Family' }, { id: 'b', name: 'Sam Ortiz', group: 'Work' }];
+    expect(guestOptions(g).map((o) => o.label)).toEqual(['Sam Ortiz · Family', 'Sam Ortiz · Work']);
+    expect(guestOptions([{ id: 'a', name: 'Dee', rsvp: 'No' }, { id: 'b', name: 'Eve' }]).map((o) => o.id)).toEqual(['b']);
   });
 });

@@ -6,6 +6,8 @@
 // record is created and a new name is a plain helper. Made-up people only (@example.com).
 import { test, expect } from './fixtures.mjs';
 import { bootSpace, openSpaceSheet, stored, PLAN } from './spaceSheetFixture.mjs';
+import { boot as bootSynced, PLAN as SYNC_PLAN } from './helperSheetFixture.mjs';
+import { openSectionByName, openPartMore, sheetSettled } from './fixtures.mjs';
 
 const plan = () => PLAN({
   guestMode: 'list',
@@ -83,4 +85,61 @@ test('nothing picked keeps today’s message, and the drop down is keyboard-oper
   await expect(who).toBeFocused();
   await who.press('ArrowDown');
   await expect(who).not.toHaveValue('');
+});
+
+// ─── two guests with one name are two people; the pick is by id and survives save, reload and the account sync ──────────────────
+const twins = () => PLAN({
+  guestMode: 'list',
+  guests: [{ id: 'g-sam1', name: 'Sam Ortiz', rsvp: 'Yes' }, { id: 'g-sam2', name: 'Sam Ortiz', rsvp: 'Yes' }, { id: 'g-pri', name: 'Priya Nair', rsvp: 'Yes' }],
+});
+const openTwins = async (page) => {
+  await bootSpace(page, { vp: { width: 1440, height: 900 }, plan: twins() });
+  const sheet = await openSpaceSheet(page);
+  await sheet.locator('[data-helper-add]').click();
+  return sheet;
+};
+
+test('two guests with one name are two options, and the second one is the one linked', async ({ page }) => {
+  const sheet = await openTwins(page);
+  const who = sheet.getByRole('combobox', { name: 'Who is helping' });
+  const opts = (await who.locator('option').allTextContents()).map((o) => o.trim());
+  expect(opts.filter((o) => /^Sam Ortiz/.test(o))).toEqual(['Sam Ortiz', 'Sam Ortiz (2)']);
+  await who.selectOption({ label: 'Sam Ortiz (2)' });
+  await sheet.getByLabel('What this helper is covering').fill('Brings the chairs');
+  await sheet.getByRole('button', { name: 'Add this helper' }).click();
+  await expect.poll(async () => ((await stored(page)).timeline || []).some((t) => t.task === 'Brings the chairs')).toBe(true);
+  const row = ((await stored(page)).timeline || []).find((t) => t.task === 'Brings the chairs');
+  expect(row.guestId).toBe('g-sam2');
+  expect(row.owner).toBe('Sam Ortiz');
+  // saved, then reloaded: the id is still on the row
+  await page.reload(); await page.waitForTimeout(800);
+  expect(((await stored(page)).timeline || []).find((t) => t.task === 'Brings the chairs').guestId).toBe('g-sam2');
+});
+
+test('Someone new carries no guest id', async ({ page }) => {
+  const sheet = await openTwins(page);
+  await sheet.getByRole('combobox', { name: 'Who is helping' }).selectOption({ label: 'Someone new' });
+  await sheet.getByLabel('Helper name').fill('Aunt Rose');
+  await sheet.getByLabel('What this helper is covering').fill('Pours the coffee');
+  await sheet.getByRole('button', { name: 'Add this helper' }).click();
+  await expect.poll(async () => ((await stored(page)).timeline || []).some((t) => t.owner === 'Aunt Rose')).toBe(true);
+  expect('guestId' in ((await stored(page)).timeline.find((t) => t.owner === 'Aunt Rose'))).toBe(false);
+});
+
+test('the guest id reaches the account: the synced plan carries it on the row', async ({ page }) => {
+  const sent = [];
+  page.on('request', (r) => { if (/\/rest\/v1\/events/.test(r.url()) && r.method() !== 'GET') sent.push(r.postData() || ''); });
+  await bootSynced(page, { plan: { ...SYNC_PLAN, guests: [...SYNC_PLAN.guests, { id: 'g-jordan2', name: 'Jordan Avery', rsvp: 'Yes' }] }, neu: true });
+  await openSectionByName(page, 'Space, seats');
+  await page.waitForTimeout(600);
+  if (await page.locator('[data-bx-bring]').count()) await page.locator('[data-bx-bring]').first().click();
+  else await openPartMore(page, 'space', 'Everything on one page');
+  await page.locator('.sheet').last().waitFor({ state: 'visible', timeout: 8000 });
+  await sheetSettled(page);
+  const sheet = page.locator('.sheet').last();
+  await sheet.locator('[data-helper-add]').click();
+  await sheet.getByRole('combobox', { name: 'Who is helping' }).selectOption({ label: 'Jordan Avery (2)' });
+  await sheet.getByLabel('What this helper is covering').fill('Carries the cooler');
+  await sheet.getByRole('button', { name: 'Add this helper' }).click();
+  await expect.poll(() => sent.some((b) => b.includes('Carries the cooler') && b.includes('g-jordan2')), { timeout: 15000 }).toBe(true);
 });

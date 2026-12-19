@@ -41,12 +41,35 @@ export function bringerNames(guests, extra) {
 //   textLabel     the typed field's accessible name (the drop down's is `label`)
 //   groups        { guests, extra } headings, so the two lists read as two (omitted: one flat list)
 //   hints         { 'lowercased name': 'Pick up the ice' } shown beside a name that already has a job
+/** Every guest who has not declined, one option EACH (two guests can share a name), for the helper form. Same-named guests are told
+ *  apart by the guest's own `group` when each has a different one, else by list order: "Sam Ortiz", "Sam Ortiz (2)". */
+export function guestOptions(guests) {
+  const list = [];
+  for (const g of Array.isArray(guests) ? guests : []) {
+    const n = String((g && g.name) || '').trim();
+    if (!n || !g.id || g.rsvp === 'No') continue;
+    list.push({ id: g.id, name: n, group: String(g.group || '').trim() });
+  }
+  const by = {};
+  for (const o of list) (by[o.name.toLowerCase()] = by[o.name.toLowerCase()] || []).push(o);
+  for (const same of Object.values(by)) {
+    const groups = same.map((o) => o.group.toLowerCase());
+    const byGroup = same.length > 1 && groups.every(Boolean) && new Set(groups).size === same.length;
+    same.forEach((o, i) => { o.label = same.length === 1 ? o.name : byGroup ? o.name + ' · ' + o.group : i === 0 ? o.name : o.name + ' (' + (i + 1) + ')'; });
+  }
+  return list;
+}
+
 export default function BringerPicker({ guests, extra, value, onChange, onCommit, onCancel, id, label, autoFocus = false, placeholder = 'A name, as you were told it', style,
-  noneLabel = 'Not named yet', otherLabel = 'Someone not on the list…', pickLabel = 'Pick from the guest list', textLabel, groups, hints }) {
+  noneLabel = 'Not named yet', otherLabel = 'Someone not on the list…', pickLabel = 'Pick from the guest list', textLabel, groups, hints, byId = false, guestId, onGuestId }) {
+  // byId (the helper form): each guest is their own option, valued by id, and `onGuestId` reports which guest was picked (null for a
+  // name that is not a guest). Bringing leaves it off and is unchanged.
   const grouped = bringerGroups(guests, extra);
-  const names = [...grouped.guests, ...grouped.extra];
+  const gopts = byId ? guestOptions(guests) : [];
+  const names = byId ? [...gopts.map((o) => o.name), ...grouped.extra] : [...grouped.guests, ...grouped.extra];
   const v = String(value || '');
-  const onList = names.some((n) => n.toLowerCase() === v.trim().toLowerCase());
+  const pickedG = byId && guestId ? gopts.find((o) => o.id === guestId) : null;
+  const onList = byId ? (!!pickedG || grouped.extra.some((n) => n.toLowerCase() === v.trim().toLowerCase())) : names.some((n) => n.toLowerCase() === v.trim().toLowerCase());
   const [typing, setTyping] = useState(() => !!v.trim() && !onList);
   const toOther = useRef(false);   // switching to typing is not a tap-away
   if (!names.length || typing) {
@@ -62,19 +85,23 @@ export default function BringerPicker({ guests, extra, value, onChange, onCommit
           }} />
         {names.length > 0 && (
           <button type="button" className="mini" onMouseDown={(e) => e.preventDefault()}
-            onClick={() => { setTyping(false); onChange(''); }}>{pickLabel}</button>
+            onClick={() => { setTyping(false); onChange(''); if (onGuestId) onGuestId(null); }}>{pickLabel}</button>
         )}
       </span>
     );
   }
   const opt = (n) => { const h = hints && hints[n.toLowerCase()]; return <option key={n} value={n}>{h ? n + ' · ' + h : n}</option>; };
-  const current = onList ? names.find((n) => n.toLowerCase() === v.trim().toLowerCase()) : '';
+  const gopt = (o) => { const h = hints && (hints['g:' + o.id]); return <option key={o.id} value={'g:' + o.id}>{h ? o.label + ' · ' + h : o.label}</option>; };
+  const current = byId ? (pickedG ? 'g:' + pickedG.id : (onList ? grouped.extra.find((n) => n.toLowerCase() === v.trim().toLowerCase()) : ''))
+    : (onList ? names.find((n) => n.toLowerCase() === v.trim().toLowerCase()) : '');
   return (
     <select className="field" id={id} aria-label={label} autoFocus={autoFocus} data-bringer-pick style={style}
       value={current}
       onChange={(e) => {
         const next = e.target.value;
-        if (next === OTHER) { toOther.current = true; setTyping(true); onChange(''); return; }
+        if (next === OTHER) { toOther.current = true; setTyping(true); onChange(''); if (onGuestId) onGuestId(null); return; }
+        if (byId && next.startsWith('g:')) { const o = gopts.find((x) => 'g:' + x.id === next); onChange(o ? o.name : ''); if (onGuestId) onGuestId(o ? o.id : null); return; }
+        if (onGuestId) onGuestId(null);
         onChange(next);
         if (onCommit) onCommit(next);
       }}
@@ -82,8 +109,8 @@ export default function BringerPicker({ guests, extra, value, onChange, onCommit
       onKeyDown={(e) => { if (e.key === 'Escape' && onCancel) onCancel(); }}>
       <option value="">{noneLabel}</option>
       {groups
-        ? [[groups.guests, grouped.guests], [groups.extra, grouped.extra]].filter(([, l]) => l.length).map(([head, l]) => (
-          <optgroup key={head} label={head}>{l.map(opt)}</optgroup>))
+        ? [[groups.guests, byId ? gopts : grouped.guests, byId ? gopt : opt], [groups.extra, grouped.extra, opt]].filter(([, l]) => l.length).map(([head, l, f]) => (
+          <optgroup key={head} label={head}>{l.map(f)}</optgroup>))
         : names.map(opt)}
       <option value={OTHER}>{otherLabel}</option>
     </select>
