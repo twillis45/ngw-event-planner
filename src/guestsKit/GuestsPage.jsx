@@ -28,7 +28,9 @@ import { proposeReplyBy } from '@app/lib/replyBy';
 import { ALLERGENS, DIET_RULES } from '@app/lib/dietOptions';
 import { nudgeRowLine, nudgeDeliveryFor, canNudgeGuest } from '@app/lib/replyNudge';
 import { renamedGuestPatch, repliedAsLine } from '@app/lib/guestMerge';
-import { guestHelperRoles } from '@app/lib/helperResponsibility';
+import { guestHelperRoles, guestHelperRolesMap, helperWord } from '@app/lib/helperResponsibility';
+import { helpingLine, helpingGuests } from '@app/lib/guestHelping';
+import HelpingMark from '../../hostv2/src/HelpingMark.jsx';
 import { isCommApiConfigured, listSentMessages } from '@app/lib/commApi';
 import PickOrNew from '@app/components/PickOrNew';
 import { guestGroupOptions } from '@app/lib/guestGroups';
@@ -233,7 +235,7 @@ const OPEN_AT = 60; const FULL_AT = 200; const BTN = 84;
 // no reply on the row and no reply swipes; a swipe left offers Remove only.
 // `pick` ({ on, toggle }): SELECT MODE (owner 12/17/2026, slice 3). The row is a checkbox that toggles the guest; it has no swipe and no
 // action tray, so a drag in select mode only scrolls. Everything else about the row (name, tags, reach, reply word) is the same row.
-function GuestRow({ g, tags, reach, onOpen, onReply, onRemove, selected, open, setOpen, replies = true, pick = null }) {
+function GuestRow({ g, tags, reach, onOpen, onReply, onRemove, selected, open, setOpen, replies = true, pick = null, roles = null }) {
   const ref = useRef(null); const st = useRef(null); const dragged = useRef(false);
   const name = String(g.name || '').trim();
   const rightW = replies ? BTN * 2 : 0; const leftW = replies ? BTN * 3 : BTN;
@@ -293,8 +295,8 @@ function GuestRow({ g, tags, reach, onOpen, onReply, onRemove, selected, open, s
         {pick && <i className="chk" aria-hidden="true">{pick.on ? '✓' : ''}</i>}
         {/* A GUEST IS A TOKEN (canvas GI3/GI8, ?neu=1 only; kit.css keeps it hidden off the flag): her initials on a
             raised round key (drawn from data-ini, so the row's text is still only her name); the reply's own state lights it (coming, maybe) or leaves it dark (no reply). */}
-        <i className={'tok r-' + (r || 'none')} data-tok aria-hidden="true" data-ini={String(g.name || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()} />
-        <span className="nm"><span>{g.name}</span>{tags && tags.length > 0 && <small data-tags>{tags.join(' · ')}</small>}{g.repliedAs && <small data-replied-as>{repliedAsLine(g.repliedAs)}</small>}{reach && <small data-reach className={'reach ' + reach.kind}>{reach.text}</small>}</span>{replies && <span className={'val' + (r === 'yes' ? ' ok' : '')}>{REPLY[r]}</span>}
+        <i className={'tok r-' + (r || 'none')} data-tok aria-hidden="true" data-ini={String(g.name || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}>{roles && roles.length > 0 && <HelpingMark />}</i>
+        <span className="nm"><span>{g.name}</span>{roles && roles.length > 0 && <small data-helping-line>{helpingLine(roles)}</small>}{tags && tags.length > 0 && <small data-tags>{tags.join(' · ')}</small>}{g.repliedAs && <small data-replied-as>{repliedAsLine(g.repliedAs)}</small>}{reach && <small data-reach className={'reach ' + reach.kind}>{reach.text}</small>}</span>{replies && <span className={'val' + (r === 'yes' ? ' ok' : '')}>{REPLY[r]}</span>}
       </button>
     </div>
   );
@@ -400,6 +402,12 @@ export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge, neu = false
   // place, call / text / email, a group, nudge her alone, "Helping with".
   const email = String(g.email || '').trim();
   const roles = (() => { try { return guestHelperRoles(ev, g.id); } catch { return []; } })();
+  // THE HELPING LIST (owner 12/19/2026, Option 1): in the depth look, on the phone's sheet and the wide pane alike, the jobs as a list with each one's state.
+  const inDepth = !!(useKitHost() || {}).neuGuests;
+  const helpList = roles.length > 0 ? (<div className="neu-g-help" data-helping-list>
+    <p className="neu-g-fine"><HelpingMark /> Helping with</p>
+    <ul>{roles.map((x) => <li key={x.itemType + ':' + x.itemId}><span>{x.label}</span><small>{helperWord(x.status)}</small></li>)}</ul>
+  </div>) : null;
   const canNudge = !!onNudge && canNudgeGuest(ev, g);
   const sentMail = useSentMail(ev, g);
   const nudgeLine = nudgeRowLine(g, nudgeDeliveryFor(g, sentMail));
@@ -473,7 +481,7 @@ export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge, neu = false
       <label className="neu-g-lab">Group<PickOrNew className="gk-field" label="Group" noneLabel="No group" newLabel="New group…" options={guestGroupOptions(ev.guests, g.group)} value={g.group} onPick={(v) => { if (v !== String(g.group || '')) field({ group: v }); }} /></label>
       <label className="neu-g-lab">Name<input key={g.id + '|' + name} className="gk-field" aria-label="Name" defaultValue={name} autoComplete="off"
         onBlur={(e) => rename(e.currentTarget)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }} /></label>
-      {roles.length > 0 && <p className="neu-g-fine" data-helping>Helping with: {roles.map((x) => x.label).join(', ')}</p>}
+      {helpList}
       <div className="neu-g-quiet">
         <button type="button" className="neu-g-plain" data-told aria-pressed={told} onClick={() => save(toldEdit(ev, g.id, name, 'other', new Date().toISOString()))}>I told {first} myself{told ? ' ✓' : ''}</button>
         {canNudge && <button type="button" className="neu-g-plain" data-nudge-one onClick={() => onNudge(g.id)}>Nudge {first}{nudgeLine ? <small>{nudgeLine}</small> : null}</button>}
@@ -490,7 +498,7 @@ export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge, neu = false
         <h3 className="lbl">How to reach them</h3>
         <ContactField kind="phone" label="Phone" value={g.phone} onSave={(v) => field({ phone: v })} />
         <ContactField kind="email" label="Email" value={g.email} onSave={(v) => field({ email: v })} />
-        {roles.length > 0 && <p className="fine" data-helping>Helping with: {roles.map((x) => x.label).join(', ')}</p>}
+        {roles.length > 0 && (inDepth ? helpList : <p className="fine" data-helping>Helping with: {roles.map((x) => x.label).join(', ')}</p>)}
         {(contactHref('call', g.phone) || contactHref('email', g.email)) && (
           <div className="seg reach" role="group" aria-label={'Reach ' + first}>
             {/* A glyph and a word (ContactLink): the row already names the guest, so the word is the act. */}
@@ -581,6 +589,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const [contactLeft, setContactLeft] = useState(false);
   const [couple, setCouple] = useState(null); // { lines, guests } after a couple was split
   const [find, setFind] = useState('');
+  const [helpOn, setHelpOn] = useState(false); // the Helping key (depth look): only guests who have a job on the plan
   const [replyKey, setReplyKey] = useState(null); // the reply tile in force ('yes' | 'maybe' | 'pending' | 'no'); lib/guestReplyFilter
   const [open, setOpen] = useState(null);
   const [answers, setAnswers] = useState(false);
@@ -690,7 +699,10 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const neuPlate = !!(host && host.neuGuests) && (layout === 'phone' || pairOk);
   const replyOn = neuPlate ? activeReplyKey(replyKey, named) : null;
   const openGroup = group === null || (group && guests.some((g) => rsvpState(g) === group)) ? group : (layout === 'split' && guests.length ? rsvpState((open != null && guests.find((g) => g.id === open)) || guests[0]) : null);
-  const shown = neuPlate ? shownGuests(guests, replyOn, finding ? find : '') : finding ? findGuests(guests, find) : openGroup ? guests.filter((g) => rsvpState(g) === openGroup) : guests;
+  // WHO HAS A JOB (owner 12/19/2026): one read, helperResponsibility.guestHelperRolesMap, shared by the token, the row, the Helping key and the sheet. Depth look only.
+  const helpMap = useMemo(() => (selectOn ? guestHelperRolesMap(ev) : null), [selectOn, ev]);
+  const helpShown = neuPlate && helpOn && helpMap && helpingGuests(guests, helpMap).length > 0;
+  const shown = neuPlate ? (helpShown ? helpingGuests : (x) => x)(shownGuests(guests, replyOn, finding ? find : ''), helpMap) : finding ? findGuests(guests, find) : openGroup ? guests.filter((g) => rsvpState(g) === openGroup) : guests;
   const opened = open != null ? guests.find((g) => g.id === open) : null;
   const tablet = layout !== 'phone';
   // WHO IS SHOWN, FOR SELECTING: exactly the rows on screen. The depth look's list is `shown` (reply filter and Find); the classic list shows a Find result,
@@ -855,7 +867,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
     <GuestRow key={g.id || g.name} g={g} tags={guestRowTags(g, guests)} reach={guestReachTag(g)} selected={!selecting && (pairOk ? g.id === open : tablet && g.id === selectedId)} onOpen={() => openGuest(g)}
       pick={selecting ? { on: sel.includes(g.id), toggle: () => setPicked(toggleId(sel, g.id)) } : null}
       open={swiped && swiped.id === g.id ? swiped.side : null} setOpen={(side) => setSwiped(side ? { id: g.id, side } : null)}
-      onReply={(v) => save(rsvpEdit(ev, indexOf(g), v))} onRemove={() => save(removeGuestEdit(ev, indexOf(g)))} replies={trackReplies} />
+      onReply={(v) => save(rsvpEdit(ev, indexOf(g), v))} onRemove={() => save(removeGuestEdit(ev, indexOf(g)))} replies={trackReplies} roles={helpMap ? helpMap.get(g.id) : null} />
   );
   // ONE ADD BOX (owner, 12/5/2026: contact comes with the name). One guest:
   // the name, and "Email or phone (optional)" under it. A pasted list: one
@@ -912,7 +924,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const lateOut = ev.invitesSentAt ? lateInvite(ev) : null;
   // The head says "Replies by Dec 24" while someone is still out; "Your answers" then leaves the day out (lib/guestRows replyByShown: one reader, said once).
   const replyByDay = replyByShown(ev, { pending: counts.pending, passed: replyByPassed, late: lateOut });
-  const neuBundle = NeuBody ? { find, setFind, replyKey: replyOn, setReplyKey, row, selecting, selectAllEl,   // `row` is the list's own row (GuestRow, with its swipe): the depth look draws it under a reply filter, so there is one row
+  const neuBundle = NeuBody ? { find, setFind, replyKey: replyOn, setReplyKey, helpMap, helpOn, setHelpOn, row, selecting, selectAllEl,   // `row` is the list's own row (GuestRow, with its swipe): the depth look draws it under a reply filter, so there is one row
     inPair: pairShows, ev, save, ps, steps: path.steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest,
     text, setText, add: () => { const ed = addNamesEdit(ev, addLines, { splitCouples: true }); if (!ed) return; const split = addLines.some((l) => detectCoupleNames(guestLine(l).name)); if (save(ed)) { setText(''); setContact(''); setCouple(split ? { lines: addLines, before: guests } : null); } },
     couple, coupleName: couple ? ((couple.lines || []).map((l) => guestLine(l).name).find((n) => detectCoupleNames(n)) || '') : '', preview: addPreviewNow, keepAsWritten, hint: couplesHint(ev), answersLine: answersLine(ev), openAnswers: () => setAnswers(true), onUpdates, waiting, onInvite, late: lateOut, onInviteLate, replyByDay, openLock: () => setSheet('lock'), inviteVal: ((path.steps.find((x) => x.k === 'invite') || {}).val) || '',

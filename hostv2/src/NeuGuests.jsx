@@ -18,7 +18,9 @@ import { guestCountFor } from '@app/lib/guestCountFor';
 import { rsvpState } from '@app/lib/rsvp';
 import { households, findGuests, FIND_FROM, replyByShown } from '@app/lib/guestRows';
 import { filterGuestsByReply, replyFilterApplies } from '@app/lib/guestReplyFilter';
-import { ReplyStrip, ReplyLine } from './NeuReplyKeys.jsx';
+import { ReplyStrip, ReplyLine, HelpingKey } from './NeuReplyKeys.jsx';
+import HelpingMark from './HelpingMark.jsx';
+import { helpingAria, helpingGuests } from '@app/lib/guestHelping';
 import { questionsWaitingLine } from '@app/lib/guestInbox';
 import { daysSinceNudge, nudgedRecently, NUDGE_GAP_DAYS } from '@app/lib/replyNudge';
 
@@ -168,25 +170,27 @@ export function GuestSentence({ ev, qs, count, setCount, save }) {
 }
 
 // One round token: her initials on a raised key, her first name under it. `state` is her reply once replies matter.
-export function Token({ g, label, ini, state, onOpen, plus, ring }) {
+export function Token({ g, label, ini, state, onOpen, plus, ring, helping }) {
+  const help = helping ? helpingAria(helping) : '';
   return (
-    <button type="button" className={'neu-g-tok' + (plus ? ' is-plus' : '')} data-tok={g.id} data-state={state || undefined} onClick={onOpen} aria-label={(plus ? 'Plus one of ' : '') + (g.name || 'Guest') + (state ? ', ' + ({ yes: 'coming', maybe: 'maybe', no: 'can’t make it', pending: 'no reply' }[state] || '') : '')}>
-      <span className={'neu-g-disc' + (state ? ' r-' + state : '') + (ring != null ? ' is-nudged' : '')} style={ring != null ? { '--neu-nudge': Math.round(ring * 360) + 'deg' } : undefined} data-nudge-ring={ring != null ? '' : undefined} aria-hidden="true">{ini}</span>
+    <button type="button" className={'neu-g-tok' + (plus ? ' is-plus' : '')} data-tok={g.id} data-state={state || undefined} onClick={onOpen} aria-label={(plus ? 'Plus one of ' : '') + (g.name || 'Guest') + (state ? ', ' + ({ yes: 'coming', maybe: 'maybe', no: 'can’t make it', pending: 'no reply' }[state] || '') : '') + (help ? ', ' + help : '')}>
+      <span className={'neu-g-disc' + (state ? ' r-' + state : '') + (ring != null ? ' is-nudged' : '')} style={ring != null ? { '--neu-nudge': Math.round(ring * 360) + 'deg' } : undefined} data-nudge-ring={ring != null ? '' : undefined} aria-hidden="true">{ini}{help && <HelpingMark />}</span>
       <span className="neu-g-toklab">{label}</span>
     </button>
   );
 }
 
 /** The room (GI2/GI3/GI7): one token per guest, households as trays, an empty ring for each seat still open. */
-export function GuestRoom({ guests, planned, showReplies, openGuest, find, adding, reply, row, selecting, selectAll }) {
+export function GuestRoom({ guests, planned, showReplies, openGuest, find, adding, reply, row, selecting, selectAll, helpMap, helpOn }) {
   const ringOf = (g) => { if (!showReplies || rsvpState(g) !== 'pending' || !nudgedRecently(g)) return null; return Math.max(0.12, daysSinceNudge(g) / NUDGE_GAP_DAYS); };
   // A reply filter (lib/guestReplyFilter) narrows the room the way Find does: no open seats are drawn under it.
-  const shown = findGuests(filterGuestsByReply(guests, reply), find);
+  const found = findGuests(filterGuestsByReply(guests, reply), find);
+  const shown = helpOn ? helpingGuests(found, helpMap) : found;
   const tok = (g) => {
     const st = showReplies ? rsvpState(g) : null;
     const plus = String(g.plusOne || '').trim();
     return [
-      <Token key={g.id || g.name} g={g} ini={initials(g.name)} label={tokLabel(g.name)} state={st} ring={ringOf(g)} onOpen={() => openGuest(g)} />,
+      <Token key={g.id || g.name} g={g} helping={helpMap ? helpMap.get(g.id) : null} ini={initials(g.name)} label={tokLabel(g.name)} state={st} ring={ringOf(g)} onOpen={() => openGuest(g)} />,
       plus ? <Token key={(g.id || g.name) + '+1'} g={g} plus ini="+1" label={firstOf(plus) || 'Their +1'} state={st} onOpen={() => openGuest(g)} /> : null,
     ];
   };
@@ -205,15 +209,15 @@ export function GuestRoom({ guests, planned, showReplies, openGuest, find, addin
   // UNDER A REPLY FILTER THE ROOM IS ROWS (owner, 12/17/2026): the list's own row, handed in by GuestsPage (GuestRow, with its swipe), so a guest
   // can be swiped to a reply or Removed here as on the classic list. One row component: this file draws none of its own. Without a filter the tokens stay.
   // SELECT MODE (slice 3, 12/17/2026) shows the same rows with a check on each and "Select all N" first, with or without a filter; it wins over a name being typed.
-  if ((reply || selecting) && row && (selecting || !adding)) {
+  if ((reply || helpOn || selecting) && row && (selecting || !adding)) {
     return (
       <div className={'neu-g-room is-rows' + (selecting ? ' is-select' : '')} data-neu-g-room data-neu-rows>
         {shown.length ? <div className="grp" data-names>{selecting ? selectAll : null}{shown.map(row)}</div> : null}
-        {find && !shown.length && <p className="neu-g-fine">No one here matches.</p>}
+        {(find || helpOn) && !shown.length && <p className="neu-g-fine">No one here matches.</p>}
       </div>
     );
   }
-  const open = find || reply ? 0 : Math.max(0, (planned || 0) - guests.length - (adding ? adding.length : 0));
+  const open = find || reply || helpOn ? 0 : Math.max(0, (planned || 0) - guests.length - (adding ? adding.length : 0));
   const seats = Math.max(0, Math.min(open, SEATS_SHOWN - Math.min(guests.length, SEATS_SHOWN)));
   const more = open - seats;
   return (
@@ -321,6 +325,7 @@ export default function NeuGuestsBody({ p }) {
   const find = p.find !== undefined ? p.find : ownFind; const setFind = p.setFind || setOwnFind;
   const showReplies = trackReplies && (ps.sent || guests.some((g) => rsvpState(g) !== 'pending'));
   const asking = qs.length > 0;
+  const helpMap = p.helpMap || null; const helpN = helpMap ? helpingGuests(guests, helpMap).length : 0; const helpOn = !!p.helpOn && helpN > 0;
   const nudgedNote = showReplies ? nudgedWord(guests) : null;
   return (
     <div className="neu-g" data-neu-guests>
@@ -340,8 +345,9 @@ export default function NeuGuestsBody({ p }) {
           {/* The four reply keys at 390 (the wide pair has them as its tiles). From 8 names, the same floor as Find. */}
           {!p.inPair && showReplies && replyFilterApplies(named) && setReplyKey && <ReplyStrip counts={counts} active={replyKey} onPick={setReplyKey} />}
           {named >= FIND_FROM && <input className="neu-g-find" id="findguest" type="search" placeholder="Find someone on the list" aria-label="Find someone on the list" value={find} onChange={(e) => setFind(e.target.value)} />}
+          {helpN > 0 && named >= FIND_FROM && p.setHelpOn && <HelpingKey n={helpN} on={helpOn} onTap={() => p.setHelpOn(!helpOn)} />}
           {showReplies && replyKey && <ReplyLine guests={guests} active={replyKey} onClear={() => setReplyKey(null)} />}
-          <GuestRoom guests={guests} planned={planned} showReplies={showReplies} openGuest={openGuest} find={find.trim()} reply={showReplies ? replyKey : null} row={row} selecting={!!selecting} selectAll={selectAllEl} adding={preview && preview.count > 0 ? preview.rows : null} />
+          <GuestRoom guests={guests} planned={planned} showReplies={showReplies} openGuest={openGuest} find={find.trim()} reply={showReplies ? replyKey : null} row={row} selecting={!!selecting} selectAll={selectAllEl} helpMap={helpMap} helpOn={helpOn} adding={preview && preview.count > 0 ? preview.rows : null} />
           {preview && preview.count > 0 && <AddingNotes rows={preview.rows} />}
           {ps.locked > 0 && openLock && <p className="neu-g-fine" data-locked-note>{'Food and seats size to ' + ps.locked + '. A late reply? '}<button type="button" className="neu-g-link" onClick={openLock}>Reopen it</button></p>}
           {late && onInviteLate && (<div className="neu-g-late" data-neu-late>

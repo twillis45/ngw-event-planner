@@ -261,8 +261,20 @@ export function deriveHelperResponsibilities(event) {
 // same aggregation the Helpers panel uses, never a second copy of the data.
 export function guestHelperRoles(event, guestId) {
   if (!guestId) return [];
+  return guestHelperRolesMap(event).get(guestId) || [];
+}
+
+// The same read for every guest at once: Map guestId → their responsibilities, derived ONCE. A list of 80 tokens asks
+// "is this guest helping?" 80 times; guestHelperRoles above answers from this, so the two can never disagree.
+export function guestHelperRolesMap(event) {
   const { responsibilities } = deriveHelperResponsibilities(event);
-  return responsibilities.filter(r => r.guestId === guestId);
+  const by = new Map();
+  for (const r of responsibilities) {
+    if (!r.guestId) continue;
+    if (!by.has(r.guestId)) by.set(r.guestId, []);
+    by.get(r.guestId).push(r);
+  }
+  return by;
 }
 
 // The per-item read the food rows / recovery plan use. `item` may be a plan
