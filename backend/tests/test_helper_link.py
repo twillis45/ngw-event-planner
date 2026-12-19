@@ -243,6 +243,16 @@ def test_resolve_returns_only_this_helpers_jobs_and_the_event_basics(monkeypatch
     assert h["answer"] is None
 
 
+def test_the_helper_page_gets_the_invites_paper_and_nothing_more():
+    # Match note to invite (owner markup 12/11/2026): the host's style key and
+    # the occasion, so her page wears the guests' paper. Absent stays absent.
+    h = hl_mod.build_helper_payload({**EVENT, "type": "Cookout", "inviteStyle": "paper:ivory"}, "g1")
+    assert h["inviteStyle"] == "paper:ivory" and h["type"] == "Cookout"
+    assert "inviteStyle" not in hl_mod.build_helper_payload(dict(EVENT), "g1")
+    for j in h["jobs"]:
+        assert set(j) <= {"kind", "label", "time"}
+
+
 def test_resolve_never_exposes_anything_off_the_whitelist(monkeypatch):
     c = _client(monkeypatch, _resolving())
     body = c.get(f"/api/public/helper/{GOOD_CODE}").text

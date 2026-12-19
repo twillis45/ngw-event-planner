@@ -25,6 +25,7 @@ Security model:
 
 See supabase/migrations/009_rsvp_submissions.sql for the table + RLS.
 """
+import datetime
 import time
 import re
 from typing import Optional, Literal
@@ -92,7 +93,10 @@ PUBLIC_EVENT_FIELDS = (
     # "2:00 PM (dinner at 3:00 PM)". No PII; the same class as startTime.
     "startTimeMeans", "arrivalLeadMin",
     "venue", "venueAddress", "venueCity", "venueState", "address",
-    "inviteStyle", "hostNames", "rsvpCode",
+    # NOT hostNames: the raw host line can be the host's account address. A guest
+    # is sent the computed `hostName` only (host_name_for, below), which skips an
+    # address (nye25 root H, 12/16/2026).
+    "inviteStyle", "rsvpCode",
     # parkingNotes: the field hosts ACTUALLY write (both editors). The bare
     # "parking" alias below was whitelisted first but has no writer — guests
     # never saw parking notes on remote invites until parkingNotes joined
@@ -146,7 +150,11 @@ PUBLIC_EVENT_FIELDS = (
     # hostPhoto (owner, 11/24/2026): the VERSION of the host's photo. Listed so
     # the guest-visible set is written down in one place; _resolve_event drops
     # whatever the event's JSON holds and sets it only from her account.
-    "inviteLayout", "hostPhoto",
+    # inviteMonogram (owner, 12/6/2026): her switch for the paper's monogram,
+    # inviteCrest (12/6/2026): her Artwork choice, "Words only". Choices made
+    # FOR guests, so the guest's invite matches her preview; only 'off' ships
+    # for either (below).
+    "inviteLayout", "hostPhoto", "inviteMonogram", "inviteCrest",
 )
 
 # A photo version is the first 12 hex of the stored file's sha256 (host_photos.py).
@@ -188,20 +196,7 @@ def _rate_check(bucket: str, limit: int):
     return True, 0
 
 
-def _client_ip(request: Request) -> str:
-    # Used only as a rate-limit bucket, never trusted for authz.
-    #
-    # X-Forwarded-For is a client-controllable, comma-separated chain
-    # (client, proxy1, proxy2, ...). The FIRST hop is attacker-supplied and trivially
-    # spoofable/rotatable — using it lets one caller dodge the per-IP limit by sending
-    # a fresh fake IP each request. On Render the trusted client IP is the LAST hop
-    # appended by the platform's own proxy, so we take the rightmost entry.
-    xff = request.headers.get("x-forwarded-for")
-    if xff:
-        hops = [h.strip() for h in xff.split(",") if h.strip()]
-        if hops:
-            return hops[-1]
-    return request.client.host if request.client else "unknown"
+from ..client_ip import client_ip as _client_ip  # the one rightmost-hop reader (moved to app/client_ip.py)
 
 
 def _enforce(request: Request, code: str, *, per_code: bool):
@@ -415,9 +410,24 @@ async def _resolve_event(conn, rsvp_code: str):
     # else (a URL, an image) ever reaches a guest. The page asks for the photo
     # by invite code: GET /api/public/host-photo/{code}?v=<version>.
     public.pop("hostPhoto", None)
+    # THE HOST'S REPLY-BY DAY (invite audit, 12/15/2026): typed for guests, and the invite prints "Kindly reply by <day>" from it,
+    # but it was never whitelisted, so only the host's own device showed it. Only a calendar day ships; the event's JSON cannot
+    # put anything else in this field in front of a guest.
+    rb = data.get("rsvpDeadline")
+    public.pop("rsvpDeadline", None)
+    if isinstance(rb, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", rb):
+        try:
+            datetime.date.fromisoformat(rb)
+            public["rsvpDeadline"] = rb
+        except ValueError:
+            pass
     # The invite's layout (owner, 11/24/2026): only the two the host app writes.
     if public.get("inviteLayout") not in ("classic", "glance"):
         public.pop("inviteLayout", None)
+    # The monogram and artwork switches: only the value the host app writes.
+    for k in ("inviteMonogram", "inviteCrest"):
+        if public.get(k) != "off":
+            public.pop(k, None)
     try:
         hp = row.get("host_photo") if hasattr(row, "get") else None
     except Exception:

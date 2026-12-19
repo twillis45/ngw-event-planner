@@ -16,7 +16,7 @@ import hmac
 from .config import ALLOWED_ORIGINS, ALLOWED_ORIGIN_REGEX
 from . import analytics
 from .db import close_pool
-from .routers import communication, lodging
+from .routers import communication, lodging, venue
 from .routers import docusign
 from .routers import ai
 from .routers import weather
@@ -50,6 +50,9 @@ from .emailer import is_email_configured
 from .config import STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_WEBHOOK_SECRET
 
 logging.basicConfig(level=logging.INFO)
+# httpx logs every request line (URL included) at INFO; the venue read promises its URL and host are never logged.
+for _noisy in ("httpx", "httpcore"):
+    logging.getLogger(_noisy).setLevel(logging.WARNING)
 
 
 def _init_sentry() -> bool:
@@ -407,6 +410,7 @@ app.include_router(cohosts.router)
 app.include_router(announcements.router)
 app.include_router(research.router)
 app.include_router(lodging.router)
+app.include_router(venue.router)       # one venue web page the host pasted, read for its public facts
 
 app.include_router(account.router)
 app.include_router(push.router)                   # device notifications (033)
