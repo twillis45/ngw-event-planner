@@ -79,7 +79,7 @@ import { labelFor, labelsOn } from './lib/presentationLabels'; // Sprint 57C Pha
 // Stage C (single-source task convergence): readiness counts engine-satisfied work
 // even when the host never ticks a box. effectiveDone = task.done || taskSatisfied.
 import { effectiveDone, taskSatisfied } from './lib/taskEngine';
-import { openStepCounts, lateWords } from './lib/openSteps';
+import { openStepCounts, lateAndDueNowWords } from './lib/openSteps';
 // POP-1/WOW-1: read-only Workstream composition — groups existing vendor data
 // by workstream (Venue/Photography/Food/...) instead of eventPlan/Vendors each
 // computing their own flat vendor tally. See src/lib/workstreams.js header +
@@ -1088,7 +1088,7 @@ export function getEventReadiness(event) {
   // counted said "3 late" over a Next step, Checklist, Calendar and rail that said "Due now".
   // "Late" is the verdict (`late`); a step past its window that could never have been reached
   // is "due now", and the note says so in the Checklist's own words.
-  const lateNote = lateWords(overdueCount, pastCount);
+  const lateNote = lateAndDueNowWords(overdueCount, pastCount);
   if      (tasksTotal === 0)                   timelineR = { status: 'UNKNOWN',  label: 'Not started', note: 'No tasks yet' };
   // ONE COUNT (owner, 11/26/2026: "App is lying somewhere"): the color weighs `late`
   // (overdueCount: due after the plan was made). `overdue` and `past` ride as fields so

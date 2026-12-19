@@ -6,7 +6,7 @@
     "bullets": [
       "Under Counted on their own, the Checklist row used to read “3 late” on a plan made today, while Next step, your checklist and the Calendar said Due now. It now counts the steps that are late, the same ones they do.",
       "Steps that closed before you made the plan show as “N due now” on that row. A plan with both reads “2 late · 3 due now”.",
-      "The day before your event, Open plan steps says the same: “5 left · 2 late · 3 due now”."
+      "The day before your event, Open plan steps says the same: “5 plan steps left · 2 late · 3 due now”."
     ]
   },
   {

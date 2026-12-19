@@ -17,7 +17,7 @@ import { linesLeftToBuy } from './itemCounts';
 import { rainPlanStatus, RAIN_PLAN_TARGET, dayWeather, guestTravelMessage } from './weather';
 import { deriveHelperResponsibilities } from './helperResponsibility';
 import { isVendorConfirmed, hiredVendors, isReconfirmable } from './workstreams';
-import { openSteps, lateWords } from './openSteps';
+import { openSteps, lateAndDueNowWords } from './openSteps';
 import { mayBeOutdoors } from './placeIntelligence';
 import { daysUntil } from './dates';
 import { byGuestMode } from './guestMode';
@@ -157,7 +157,7 @@ export function buildDayBeforePlan(event, now = new Date(), forecast = null) {
     {
       key: 'tasks', label: 'Open plan steps', open: openTasks.length, past: pastTasks.length, late: lateTasks.length,
       detail: openTasks.length
-        ? `${openTasks.length} left${pastTasks.length ? `, ${lateWords(lateTasks.length, pastTasks.length, ', ')}` : ''}. Knock out what matters, let the rest go.`
+        ? `${openTasks.length} left${pastTasks.length ? `, ${lateAndDueNowWords(lateTasks.length, pastTasks.length, ', ')}` : ''}. Knock out what matters, let the rest go.`
         : 'Nothing open. Stop worrying about the plan.',
       items: openTasks.slice(0, 4).map(t => t.task),
       route: openTasks.length ? { tab: 'Planning Tasks', taskId: '__compressed__' } : null,
