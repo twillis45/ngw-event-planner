@@ -2,6 +2,23 @@
   {
     "date": "2026-12-19",
     "through": "next",
+    "headline": "The reply nudge has its own key again",
+    "bullets": [
+      "When the Next step says to nudge the guests who haven\u2019t replied, the key under it now says the same thing, \u201cNudge the 8 who haven\u2019t replied\u201d, and opens the nudge. It had turned into a count, \u201c8 haven\u2019t replied\u201d, that read like a label."
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "through": "next",
+    "headline": "A risk button says where it goes",
+    "bullets": [
+      "On a risk, the button that read Open the timeline opened your checklist. It now says Open your checklist.",
+      "A risk about how the day itself runs, such as the wedding hour-by-hour plan or the baby shower games, now opens The Day and says so."
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "through": "next",
     "headline": "Paste a venue's website",
     "bullets": [
       "When a plan's venue has no town yet, the key under the venue field, \u201cPaste the venue\u2019s website\u201d, reads the page you give it and shows the name, address and phone it found, with where each came from. Nothing is saved until you tap Use these.",

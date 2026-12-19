@@ -126,7 +126,10 @@ export const STEP_TARGETS = Object.freeze({
   // Risk targets (a risk's "Plan for this" and the step its mitigation becomes).
   rain: { label: 'Plan for weather', route: { focusField: 'rain-plan' }, editor: 'rain' },
   seating: { label: 'Open seating', route: { tab: 'Seating' } },
-  timeline: { label: 'Open the timeline', route: { tab: 'Timeline' } },
+  // A target's label names the screen its route lands on (resolveRoute: tab 'Timeline' opens the checklist sheet, 'Event Day Schedule' the Day).
+  // 'timeline' is a risk whose fix is a step to do ahead; 'schedule' is a risk about how the day itself runs.
+  timeline: { label: 'Open your checklist', route: { tab: 'Timeline' } },
+  schedule: { label: 'Open The Day', route: { tab: 'Event Day Schedule' } },
   'budget-tab': { label: 'Open your money', route: { tab: 'Budget' } },
   food: { label: 'Open the food plan', route: { tab: 'Planning', focusField: 'food' } },
 });

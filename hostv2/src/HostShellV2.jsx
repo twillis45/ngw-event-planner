@@ -453,7 +453,7 @@ import { tripDays, celebrationNight, celebrationTitle, celebrationPlace, aroundM
 import { celebrationApplies, tripFoodMoney, tripFoodReading, aroundSummary, dinnerParts, RESTAURANT_DINNER, mealsOutPayerLine } from '@app/lib/tripFood';
 import { mayExhale, calmVetoFor } from '@app/lib/exhaleGate';
 import { checklistRouteFor, actionRoute, upNextRoute } from '@app/lib/taskRoute';
-import { editorKindFor, isBalanceDueAction, stepRowIdOf } from '@app/lib/heroEditor';
+import { editorKindFor, isBalanceDueAction, isNudgeAsk, stepRowIdOf } from '@app/lib/heroEditor';
 import { riskTargetFor, stepTargetFor } from '@app/lib/stepTarget';
 import { withSettled, withoutSettled, unsettledActions } from '@app/lib/settledAsks';
 import { urgencyOf } from '@app/lib/urgency';
@@ -7029,6 +7029,9 @@ export default function HostShellV2() {
       if (k) return k;
     }
     // Not a part's step: the action's own sentence is the work (lib/partPath workWords), never the place it opens.
+    // The reply raise's TITLE is a status ("8 haven't replied"), so its key would read as a count, not a key; its ASK is the act
+    // ("Nudge the 8 who haven't replied."), the same words as the heading (dead ends F-R3-1, the key regressed when lit key zero renamed it).
+    if (isContainerLabel(words) && isNudgeAsk(a)) return workWords(a.ask) || workWords(a.title);
     return isContainerLabel(words) ? workWords(a.title) : null;
   };
   const pageStatus = (page, needsYou) => { const r = shellPagePath(page); return r ? pathStatus(r.path, needsYou, r.asking) : null; };
