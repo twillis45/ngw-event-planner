@@ -508,7 +508,7 @@ export function engineStepFor(part, a, ev, plan) {
 // "Go with decide the budget together first". The options a playbook writes are
 // of three shapes, and the ONE builder below (every caller reads it) names each
 // the way it reads:
-//   • a verb phrase is the act itself:        "Decide the budget together first", "Hire a DJ"
+//   • a verb phrase is the act itself:        "Decide the budget together first" (but "Hire a DJ" is the pick: "Go with a DJ")
 //   • a statement is the answer, quoted:      Go with “No, guests self-manage”
 //   • a noun phrase keeps the old form:       "Go with potluck", "Go with Super Bowl"
 // and one that would not fit a phone line (CALL_LABEL_MAX) is "Go with our pick",
@@ -535,6 +535,8 @@ export function goWithLabel(label) {
   const whole = String(label || '').trim();
   let t = whole.replace(/\s+\/\s+.*$/, '').replace(/\s*\([^)]*$/, '').trim();
   if (!t || (!/\s/.test(t) && (CALL_VERBS.has(lead(t)) || CALL_STATEMENT.test(lead(t))))) t = whole.replace(/\s*\([^)]*$/, '').trim();
+  // "Hire a DJ" on this button hired nobody: it records the pick (owner, 12/19/2026). A hire reads as what is picked, "Go with a DJ".
+  t = t.replace(/^hire\s+(?=\S)/i, '');
   if (!t) return 'Go with our pick';
   const say = (x) => {
     const w = x.split(/\s+/);

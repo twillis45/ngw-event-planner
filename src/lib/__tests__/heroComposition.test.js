@@ -230,19 +230,20 @@ describe('re-sit — the repointed door (ruling A, resolved by override)', () =>
     // A ordered this deleted; deleting strips the only first-screen path to the other
     // overdue calls (.efold renders no rows; "Then, in order" maps queue.slice(1) and
     // this bundle IS queue[0]). It changed KIND instead: expander -> door.
-    expect(src).toMatch(/const others = \(a\.count != null \? a\.count : kids\.length\) - 1;/);
-    expect(src).toMatch(/if \(others < 1\) return null;/);
+    expect(src).toMatch(/const callsN = a\.count != null \? a\.count : kids\.length;/);
+    expect(src).toMatch(/if \(callsN < 2\) return null;/);
   });
 
   it('it wears the SHEET\'S OWN NAME — one place, one vocabulary', () => {
-    expect(src).toMatch(/'Calls to make \(' \+ others \+ '/);
+    expect(src).toMatch(/'Calls to make \(' \+ callsN \+ '/);
     expect(src).not.toMatch(/'See all ' \+ \(a\.count != null \? a\.count : kids\.length\)/);
   });
 
-  it('the count EXCLUDES the on-screen call — N new, not N total', () => {
-    // "See all 3" offered 3 where only 2 were new. That inflated count is what made it
-    // indistinguishable from the "Other ways" control beside it.
-    expect(src).toMatch(/kids\.length\) - 1/);
+  it('the count INCLUDES the on-screen call — one number with the Calls page (owner, 12/19/2026)', () => {
+    // "Calls to make (4)" sat over a Calls page of 5: the card's own call was left out. The panel row
+    // already counts every open call; the door under the question says the same number.
+    expect(src).not.toMatch(/kids\.length\) - 1/);
+    expect(src).not.toMatch(/const others = \(a\.count/);
   });
 });
 
