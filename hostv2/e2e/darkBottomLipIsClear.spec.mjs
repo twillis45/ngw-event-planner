@@ -1,9 +1,13 @@
-// ─── THE BOTTOM LIP OF A DARK TILE IS A LINE, AS IN LIGHT (?neu=1; owner 12/15 18:53: "bottom lip of tiles is faded out") ───────────────────────────────
-// Painted pixels (edgeKit.mjs), 1440x900, DPR 1/2/4. Light draws the bottom as a 1px shade line (step -57 to -108 against the face, rise 0.8 device px). Dark drew
-// none: its bottom edge is the soft outer shadow plus an inset shade (step -13 to -16, rise 3.4 at x1, 6.5 to 7.6 at x2, 13 to 15 at x4: a gradient, not a line).
-// This was the same on the pre-fan base bafab878a (measured), so it is not the rim fan; the board YP1-D draws -8 in dark (also weak). Asserted per target:
-//   1. the dark bottom hairline stands at least LIP_FLOOR (25) luminance steps off the face (light / 5 is 12 to 22; pre-fan dark 13 to 16; board 8);
-//   2. its 10 to 90 rise is within RISE_TOL (1.0) device px of light's (a line, not a gradient).
+// ─── THE BOTTOM LIP OF A DARK TILE IS A VISIBLE SHADE LINE (?neu=1) ───────────────────────────────────────────────────────────────────────────────
+// REWRITTEN 12/19/2026: owner 12/19 chose the shade-line lip (candidate six: rim.dark.bottom = shDeep), which REVERSES 12/15 18:53's lit lip
+// ("bottom lip of tiles is faded out" -> a lit `edgeHi` line). The 12/15 gate demanded a lit-style hairline (|step| >= 25, rise within 1.0 device px
+// of light's 0.8). The shade-line lip cannot meet that and was not meant to, so this gate says what the 12/19 look must satisfy instead; it is
+// NOT a loosening to make a red go green. Painted pixels (edgeKit.mjs), 1440x900, DPR 1/2/4, per target (plate, railTile, planTile, key, optionRow):
+//   1. the lip is a SHADE line, and visible: the dark bottom hairline is DARKER than the face by at least LIP_FLOOR (12) luminance steps
+//      (step <= -12). 12/19 build measured -14.9 to -16.9; the pre-change lit lip measured +27.9 to +30.3, so the sign is what tells the looks apart.
+//   2. it stays a line, not a smear: its 10 to 90 rise is at most RISE_CSS_CEIL (3.0) CSS px (x DPR device px), and the hairline must be found
+//      (rise not null). 12/19 build measured 2.1 to 2.85 CSS px (a shade line on the outer shadow is softer than a lit hairline: pre-change 0.6).
+//      The ceiling is a guard against a wide gradient, not a claim that the lip is as sharp as light's (0.8 device px).
 // Numbers: "TL {json}" (whole table); bottom crops go to review-artifacts/dark-topleft/<EDGE_PHASE>/.
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
@@ -13,7 +17,7 @@ import { PNG, profile, edgeStats, halo } from './edgeKit.mjs';
 test.beforeEach(({}, ti) => { test.skip(ti.project.name !== 'desktop'); });
 const PHASE = process.env.EDGE_PHASE || 'after';
 const OUT = new URL(`../review-artifacts/dark-topleft/${PHASE}/`, import.meta.url).pathname; fs.mkdirSync(OUT, { recursive: true });
-const RISE_TOL = 1.0;
+const RISE_CSS_CEIL = 3.0; // CSS px, so the cap scales with DPR
 const EV = { id: 'de-1', name: 'Dana’s send-off', type: 'Birthday Party', createdAt: '2026-11-20', date: dateIn(5), guestCount: 40, guestCountSource: 'host', guestMode: 'list',
   plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', rsvpDeadline: dateIn(2), budget: [], timeline: [],
   guests: [{ id: 'g0', name: 'Rosa Lane', email: 'rosa@example.com', rsvp: 'Yes' }],
@@ -68,16 +72,16 @@ const measureTheme = async (browser, theme, w, h, dpr) => {
   return res;
 };
 
-const LIP_FLOOR = 25;
+const LIP_FLOOR = 12; // luminance steps below the face (12/15 asked +25 of a lit line; the 12/19 shade line measures about -15.5)
 for (const dpr of [1, 2, 4]) {
-  test(`the dark bottom lip is a line, x${dpr}`, async ({ browser }) => {
+  test(`the dark bottom lip is a visible shade line, x${dpr} (owner 12/19)`, async ({ browser }) => {
     test.setTimeout(240_000);
     const light = await measureTheme(browser, 'light', 1440, 900, dpr), dark = await measureTheme(browser, 'dark', 1440, 900, dpr);
     console.log('TL ' + JSON.stringify({ dpr, light, dark }));
     const bad = [];
     for (const name of ['plate', 'railTile', 'planTile', 'key', 'optionRow']) { const d = dark[name]?.bottom, l = light[name]?.bottom; if (!d || !l) continue;
-      if (Math.abs(d.step) < LIP_FLOOR) bad.push(`${name}: dark bottom lip step ${d.step} (< ${LIP_FLOOR} off the face)`);
-      if (d.rise == null || d.rise > l.rise + RISE_TOL) bad.push(`${name}: dark bottom rise ${d.rise} > light ${l.rise} + ${RISE_TOL}`); }
+      if (!(d.step <= -LIP_FLOOR)) bad.push(`${name}: dark bottom lip step ${d.step} (want a shade line, <= -${LIP_FLOOR} off the face; owner 12/19 chose it, reverses 12/15's lit lip)`);
+      if (d.rise == null || d.rise > RISE_CSS_CEIL * dpr) bad.push(`${name}: dark bottom rise ${d.rise} device px > ${RISE_CSS_CEIL} CSS px x${dpr}`); }
     expect(bad, bad.join('\n')).toEqual([]);
   });
 }

@@ -4,7 +4,8 @@
     "through": "next",
     "headline": "Dark mode tiles look molded, like light",
     "bullets": [
-      "In the dark theme, tiles now have a shaded lower lip and a softer edge, and the highlight above them is brighter, so they read as raised the way they do in light. Light is unchanged."
+      "In the dark theme, tiles now have a shaded lower lip and a slightly stronger edge, and the highlight around them is brighter, so they read as raised the way they do in light.",
+      "The welcome screen stays dark in light mode, so it gets the brighter highlight too. The rest of light mode is unchanged."
     ]
   },
   {

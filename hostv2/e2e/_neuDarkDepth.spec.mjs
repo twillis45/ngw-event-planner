@@ -26,17 +26,18 @@ for (const theme of ['dark', 'light']) for (const [w, h, name, open] of SCENES) 
     await page.waitForTimeout(1500); await page.mouse.move(0, 0); await page.waitForTimeout(300);
     await page.screenshot({ path: OUT + `${theme}-${name}.png` });
     const vars = await page.evaluate(() => { const cs = getComputedStyle(document.documentElement); const o = {};
-      for (const v of ['--neu-c-page', '--neu-c-sh-light', '--neu-c-sh-light2', '--neu-c-rim-bottom', '--neu-c-rim-lo-line', '--neu-c-rim-edge', '--neu-c-rim-carve']) o[v] = cs.getPropertyValue(v).trim(); return o; });
-    // a raised tile and a carved well on this screen, by computed box-shadow (outer + inset hairlines both present / inset-only)
-    const boxes = await page.evaluate(() => { const out = { raised: null, well: null };
-      for (const el of document.querySelectorAll('body *')) { const r = el.getBoundingClientRect(); if (r.width < 60 || r.height < 40 || r.width > 700 || r.top < 0 || r.bottom > innerHeight) continue;
+      for (const v of ['--neu-c-page', '--neu-c-sh-light', '--neu-c-sh-light2', '--neu-c-rim-bottom', '--neu-c-rim-lo-line', '--neu-c-rim-edge', '--neu-c-rim-carve', '--neu-d-edge-soft']) o[v] = cs.getPropertyValue(v).trim(); return o; });
+    // the carved well on this screen (computed box-shadow all inset). The raised-tile finder was dropped 12/19: it never matched; the rim/lip values are read from the root variables above.
+    const boxes = await page.evaluate(() => { const out = { well: null };
+      for (const el of document.querySelectorAll('body *')) { const r = el.getBoundingClientRect(); if (r.width < 80 || r.height < 40 || r.width > 700 || r.top < 0 || r.bottom > innerHeight) continue;
         const sh = getComputedStyle(el).boxShadow; if (sh === 'none') continue;
-        const hasOuter = /(^|\), )rgb[^)]*\) -?\d+px -?\d+px \d+px/.test(sh) && !/^inset/.test(sh); const allInset = !sh.split(/\), /).some((p) => !/inset/.test(p));
-        if (!out.raised && hasOuter && /inset 0px -1px 0px/.test(sh) || (!out.raised && hasOuter && /inset 0(px)? -1px/.test(sh))) out.raised = { x: r.x, y: r.y, w: r.width, h: r.height, sh: sh.slice(0, 400) };
-        if (!out.well && allInset && r.width > 80) out.well = { x: r.x, y: r.y, w: r.width, h: r.height, sh: sh.slice(0, 400) }; }
+        if (sh.split(/\), /).every((p) => /inset/.test(p))) { out.well = { x: r.x, y: r.y, w: r.width, h: r.height, sh: sh.slice(0, 400) }; break; } }
       return out; });
+    // .content.welcome is pinned to the dark palette in BOTH themes (neu.css re-points --neu-c-sh-light at --neu-d-sh-light), so it gets the new highlight in light mode. .reveal-stage follows the theme (neu-reveal.css --neu-t-*), so it does NOT.
+    vars.welcome = await page.evaluate(() => { const p = document.createElement('div'); p.className = 'content welcome'; const host = document.querySelector('[data-neu]') || document.body; host.appendChild(p);
+      const cs = getComputedStyle(p); const o = { shLight: cs.getPropertyValue('--neu-c-sh-light').trim(), shLight2: cs.getPropertyValue('--neu-c-sh-light2').trim(), dShLight: getComputedStyle(document.documentElement).getPropertyValue('--neu-d-sh-light').trim() }; p.remove(); return o; });
     fs.writeFileSync(OUT + `${theme}-${name}.json`, JSON.stringify({ vars, boxes }, null, 1));
-    for (const k of ['raised', 'well']) if (boxes[k]) { const b = boxes[k]; await page.screenshot({ path: OUT + `${theme}-${name}-${k}.png`, clip: { x: Math.max(0, b.x - 12), y: Math.max(0, b.y - 12), width: Math.min(b.w + 24, w), height: Math.min(b.h + 24, 300) } }); }
+    for (const k of ['well']) if (boxes[k]) { const b = boxes[k]; await page.screenshot({ path: OUT + `${theme}-${name}-${k}.png`, clip: { x: Math.max(0, b.x - 12), y: Math.max(0, b.y - 12), width: Math.min(b.w + 24, w), height: Math.min(b.h + 24, 300) } }); }
     await ctx.close();
   });
 }

@@ -6,10 +6,15 @@
   "--neu-c-rim-bottom": "inset 0 0 0 0 transparent",
   "--neu-c-rim-lo-line": "inset -1px 0px 0 #787E87, inset -0.866px -0.5px 0 #787E87, inset -0.5px -0.866px 0 #787E87, inset 0px -1px 0 #787E87",
   "--neu-c-rim-edge": "inset 1px 0px 0 #787E87, inset 0.866px 0.5px 0 #787E87, inset 0.5px 0.866px 0 #787E87, inset 0px 1px 0 #787E87",
-  "--neu-c-rim-carve": "inset 1px 0px 0 #787E87, inset 0.866px 0.5px 0 #787E87, inset 0.5px 0.866px 0 #787E87, inset 0px 1px 0 #787E87"
+  "--neu-c-rim-carve": "inset 1px 0px 0 #787E87, inset 0.866px 0.5px 0 #787E87, inset 0.5px 0.866px 0 #787E87, inset 0px 1px 0 #787E87",
+  "--neu-d-edge-soft": "#4D5159",
+  "welcome": {
+   "shLight": "#31353B",
+   "shLight2": "#34383F",
+   "dShLight": "#31353B"
+  }
  },
  "boxes": {
-  "raised": null,
   "well": {
    "x": 40,
    "y": 32,

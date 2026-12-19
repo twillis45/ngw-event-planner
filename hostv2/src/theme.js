@@ -570,7 +570,7 @@ export function applyStudioMatte(override) {
     // the dark bottom lip: a straight inset line at the bottom edge (rim.dark.bottom), NOT in rim-raise (a lit key's accent lip sits there)
     const bottom = (R.bottom || []).map(([d, c]) => `inset 0 ${+(-d).toFixed(3)}px 0 ${NEU[c]}`).join(', ');
     set('--neu-c-rim-bottom', bottom || 'inset 0 0 0 0 transparent');
-    set('--neu-c-rim-lo-line', isLight ? fan(-1, NEU.edge) : (bottom || 'inset 0 0 0 0 transparent')); set('--neu-c-rim-edge', [fan(1, isLight ? NEU.edge : NEU.edgeHi), bottom].filter(Boolean).join(', ')); }
+    set('--neu-c-rim-lo-line', isLight ? fan(-1, NEU.edge) : (bottom || 'inset 0 0 0 0 transparent')); set('--neu-c-rim-edge', [fan(1, isLight ? NEU.edge : NEU.edgeSoft), bottom].filter(Boolean).join(', ')); }
   set('--neu-c-line', NEU.line);
   set('--neu-c-ink', NEU.ink);
   // THE LIT KEY'S FACE (owner 12/11, Light-NV1): a 145deg keyTop→keyBottom gradient, so the one next thing reads as a lifted key, not a flat panel.
@@ -627,6 +627,7 @@ export function applyStudioMatte(override) {
   set('--neu-d-sh-light2', NEU_DARK.shLight2);
   set('--neu-d-edge', NEU_DARK.edge);
   set('--neu-d-edge-hi', NEU_DARK.edgeHi);
+  set('--neu-d-edge-soft', NEU_DARK.edgeSoft);
   set('--neu-d-line', NEU_DARK.line);
   set('--neu-d-ink', NEU_DARK.ink);
   set('--neu-d-ink2', NEU_DARK.ink2);
