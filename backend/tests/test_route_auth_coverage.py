@@ -68,7 +68,6 @@ INTENTIONALLY_PUBLIC = {
     ("GET", "/onecall"): "OpenWeather constant",
     # Guarded by safe_fetch rather than by auth
     ("GET", "/unfurl"): "caller URL, but routed through safe_fetch",
-    ("POST", "/read"): "venue web page read: one caller URL, every SSRF guard in venue_read, returns fixed facts only, per-IP limit",
     ("GET", "/results"): "caller URL, but routed through safe_fetch",
     # /channels, /envelope/{envelope_id} and /verify-session were listed here
     # and have required sign-in since 2026-08-21; the stale check removed them.

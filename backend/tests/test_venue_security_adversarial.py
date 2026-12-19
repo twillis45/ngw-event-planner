@@ -13,6 +13,13 @@ from app.safe_fetch import _ip_is_public
 from app.venue_read import VenueReadError, fetch_public_page, _check_link, _system_resolve
 from app.venue_facts import extract_venue_facts
 
+
+@pytest.fixture(autouse=True)
+def _a_host_is_signed_in(monkeypatch):
+    async def signed_in(*args):
+        return {"id": "host-1", "via": "supabase"}
+    monkeypatch.setattr(venue_router, "require_planner", signed_in)
+
 PUBLIC = "93.184.216.34"
 HTML = {"content-type": "text/html"}
 
