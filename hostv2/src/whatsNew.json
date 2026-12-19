@@ -2,6 +2,15 @@
   {
     "date": "2026-12-19",
     "through": "next",
+    "headline": "Helpers who aren’t guests show on Guests",
+    "bullets": [
+      "A helper you add who isn’t on your guest list now appears at the end of Guests under “Helping, not on the list”, with a dashed circle, what they’re helping with, and “Not counted”.",
+      "They’re never counted as guests: not in the headcount, the replies, the invite or seating. Find and the Helping key include them."
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "through": "next",
     "headline": "Paste a venue's website",
     "bullets": [
       "When a plan's venue has no town yet, the key under the venue field, \u201cPaste the venue\u2019s website\u201d, reads the page you give it and shows the name, address and phone it found, with where each came from. Nothing is saved until you tap Use these.",

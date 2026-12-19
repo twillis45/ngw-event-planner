@@ -133,3 +133,11 @@
 [data-neu] .gk.gk-v2 .row.guest .nm{ min-width:0; }
 [data-neu] .gk.gk-v2 .row.guest .nm small[data-helping-line]{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 [data-neu] .gk.gk-v2 .row.guest .val{ flex:none; white-space:nowrap; }
+
+/* 12/19/2026 (owner, Option 1 with the dashed ring): HELPING, NOT ON THE LIST. A person with a job and no guest record sits under the guests, in the same row,
+   with a DASHED ring that holds the helping mark instead of initials (a decline is a solid ring with initials), and the words "Not counted" where a reply goes. */
+[data-neu] .neu-g-ho{ display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); }
+[data-neu] .neu-g-ho-title{ margin:0; }
+[data-neu] .gk.gk-v2 .row.guest.ho .ho-tok{ display:inline-flex; flex:none; align-items:center; justify-content:center; width:40px; height:40px; margin-right:12px; border-radius:50%; font-style:normal; color:var(--neu-c-ink2); background:transparent; border:1.5px dashed var(--neu-c-ink2); box-sizing:border-box; }
+[data-neu] .gk.gk-v2 .row.guest.ho .val{ color:var(--neu-c-ink2); }
+[data-neu] .neu-g-ho-detail{ padding:var(--neu-sp-gap) var(--neu-sp-gap) 0; }

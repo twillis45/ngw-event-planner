@@ -2,7 +2,7 @@
 // A guest who has a job on the plan (a task owner, a dish's bringer: helperResponsibility.guestHelperRolesMap) wears ONE mark: a 20px
 // neutral badge at the bottom-right of their token (the Maybe light keeps the top-right), the same glyph on their row, in the Helping
 // key under Find, and a "Helping with" list in their sheet. A plain guest wears none. A helper who is not on the guest list is not a
-// guest, so Guests draws nothing for them (no helper-only token exists in the data; none is faked).
+// guest: no token, no guest row. They are listed apart under "Helping, not on the list" (helperOnlyRow.spec.mjs).
 // Measured: badge 20x20, clear of the Maybe light, 3:1 against its chip in dark and light. Made-up plan, @example.com, nothing is sent.
 import fs from 'node:fs';
 import { test, expect, settled, dateIn, openSectionByName, sheetSettled } from './fixtures.mjs';
@@ -50,14 +50,15 @@ test('a helper wears the mark on their token and a plain guest does not', async 
 test('a helper who is not on the guest list is not drawn as a guest', async ({ page }) => {
   await boot(page);
   await expect(page.locator('[data-tok]')).toHaveCount(NAMES.length);
-  await expect(page.locator('[data-neu-guests]').getByText('Sam Whitfield')).toHaveCount(0);
+  await expect(page.locator('[data-guest]', { hasText: 'Sam Whitfield' })).toHaveCount(0);
+  await expect(page.locator('[data-helper-only] [data-helper-only-row]', { hasText: 'Sam Whitfield' })).toHaveCount(1);
 });
 
-test('the Helping key counts the guests with a job and shows only them, with the same mark on each row', async ({ page }) => {
+test('the Helping key counts the people with a job (the helper off the list too) and shows only the guests among them as rows, with the same mark on each row', async ({ page }) => {
   await boot(page);
   const key = page.locator('[data-helping-key]');
   await expect(key).toBeVisible();
-  await expect(key).toContainText('2');
+  await expect(key).toContainText('3'); // Dana, Marcus and Sam (not on the list)
   await expect(key.locator('[data-helping-mark]')).toHaveCount(1);
   const tokenGlyph = await tok(page, 'g1').locator('[data-helping-mark] svg').getAttribute('data-glyph');
   expect(await key.locator('svg').getAttribute('data-glyph')).toBe(tokenGlyph);

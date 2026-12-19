@@ -277,6 +277,23 @@ export function guestHelperRolesMap(event) {
   return by;
 }
 
+// HELPER-ONLY PEOPLE (owner 12/19/2026): someone who has a job on the plan but is not on the guest list (a neighbor, a friend typed on a task).
+// The Guests list shows them under "Helping, not on the list"; they are NOT guests, so nothing that counts guests may read this. The one read:
+// the helpers deriveHelperResponsibilities already found whose name matched no guest (guestId null), grouped by person (same name, any case = one
+// person; the reader's own helperId). Read-only: it never touches event.guests. [{ key, name, roles: responsibility[] }]
+export function helperOnlyPeople(event) {
+  let by;
+  try {
+    by = new Map();
+    for (const r of deriveHelperResponsibilities(event).responsibilities) {
+      if (r.guestId) continue;
+      if (!by.has(r.helperId)) by.set(r.helperId, { key: r.helperId, name: r.helperName, roles: [] });
+      by.get(r.helperId).roles.push(r);
+    }
+  } catch (e) { return []; }
+  return [...by.values()];
+}
+
 // The per-item read the food rows / recovery plan use. `item` may be a plan
 // list item ({id, owner, added}) or a bare id string.
 export function helperResponsibilityForItem(event, item) {

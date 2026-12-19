@@ -20,6 +20,7 @@ import { households, findGuests, FIND_FROM, replyByShown } from '@app/lib/guestR
 import { filterGuestsByReply, replyFilterApplies } from '@app/lib/guestReplyFilter';
 import { ReplyStrip, ReplyLine, HelpingKey } from './NeuReplyKeys.jsx';
 import HelpingMark from './HelpingMark.jsx';
+import HelperOnlyRows, { helperOnlyShown } from './HelperOnlyRows.jsx';
 import { helpingAria, helpingGuests } from '@app/lib/guestHelping';
 import { questionsWaitingLine } from '@app/lib/guestInbox';
 import { daysSinceNudge, nudgedRecently, NUDGE_GAP_DAYS } from '@app/lib/replyNudge';
@@ -181,7 +182,7 @@ export function Token({ g, label, ini, state, onOpen, plus, ring, helping }) {
 }
 
 /** The room (GI2/GI3/GI7): one token per guest, households as trays, an empty ring for each seat still open. */
-export function GuestRoom({ guests, planned, showReplies, openGuest, find, adding, reply, row, selecting, selectAll, helpMap, helpOn }) {
+export function GuestRoom({ guests, planned, showReplies, openGuest, find, adding, reply, row, selecting, selectAll, helpMap, helpOn, others = 0 }) {
   const ringOf = (g) => { if (!showReplies || rsvpState(g) !== 'pending' || !nudgedRecently(g)) return null; return Math.max(0.12, daysSinceNudge(g) / NUDGE_GAP_DAYS); };
   // A reply filter (lib/guestReplyFilter) narrows the room the way Find does: no open seats are drawn under it.
   const found = findGuests(filterGuestsByReply(guests, reply), find);
@@ -213,7 +214,7 @@ export function GuestRoom({ guests, planned, showReplies, openGuest, find, addin
     return (
       <div className={'neu-g-room is-rows' + (selecting ? ' is-select' : '')} data-neu-g-room data-neu-rows>
         {shown.length ? <div className="grp" data-names>{selecting ? selectAll : null}{shown.map(row)}</div> : null}
-        {(find || helpOn) && !shown.length && <p className="neu-g-fine">No one here matches.</p>}
+        {(find || helpOn) && !shown.length && !others && <p className="neu-g-fine">No one here matches.</p>}
       </div>
     );
   }
@@ -240,7 +241,7 @@ export function GuestRoom({ guests, planned, showReplies, openGuest, find, addin
         {Array.from({ length: seats }, (_, k) => <span key={'seat' + k} className="neu-g-seat" aria-hidden="true" />)}
       </div>
       {more > 0 && <p className="neu-g-fine neu-g-more">+{more} more seats open</p>}
-      {find && !shown.length && <p className="neu-g-fine">No one here matches.</p>}
+      {find && !shown.length && !others && <p className="neu-g-fine">No one here matches.</p>}
     </div>
   );
 }
@@ -325,7 +326,10 @@ export default function NeuGuestsBody({ p }) {
   const find = p.find !== undefined ? p.find : ownFind; const setFind = p.setFind || setOwnFind;
   const showReplies = trackReplies && (ps.sent || guests.some((g) => rsvpState(g) !== 'pending'));
   const asking = qs.length > 0;
-  const helpMap = p.helpMap || null; const helpN = helpMap ? helpingGuests(guests, helpMap).length : 0; const helpOn = !!p.helpOn && helpN > 0 && named >= FIND_FROM; // the key lives from FIND_FROM names, so the filter does too (as activeReplyKey does)
+  // HELPING, NOT ON THE LIST: people with a job and no guest record (helperResponsibility.helperOnlyPeople). They are not guests and never counted as one; the Helping key counts every person with a job, so its number includes them and the list says who they are.
+  const helpMap = p.helpMap || null;
+  const onlyAll = helperOnlyShown(ev, '').length; const onlyShown = helperOnlyShown(ev, find.trim());
+  const helpN = (helpMap ? helpingGuests(guests, helpMap).length : 0) + onlyAll; const helpOn = !!p.helpOn && helpN > 0 && named >= FIND_FROM; // the key lives from FIND_FROM names, so the filter does too (as activeReplyKey does)
   const nudgedNote = showReplies ? nudgedWord(guests) : null;
   return (
     <div className="neu-g" data-neu-guests>
@@ -347,7 +351,8 @@ export default function NeuGuestsBody({ p }) {
           {named >= FIND_FROM && <input className="neu-g-find" id="findguest" type="search" placeholder="Find someone on the list" aria-label="Find someone on the list" value={find} onChange={(e) => setFind(e.target.value)} />}
           {helpN > 0 && named >= FIND_FROM && p.setHelpOn && <HelpingKey n={helpN} on={helpOn} onTap={() => p.setHelpOn(!helpOn)} />}
           {showReplies && replyKey && <ReplyLine guests={guests} active={replyKey} onClear={() => setReplyKey(null)} />}
-          <GuestRoom guests={guests} planned={planned} showReplies={showReplies} openGuest={openGuest} find={find.trim()} reply={showReplies ? replyKey : null} row={row} selecting={!!selecting} selectAll={selectAllEl} helpMap={helpMap} helpOn={helpOn} adding={preview && preview.count > 0 ? preview.rows : null} />
+          <GuestRoom guests={guests} planned={planned} showReplies={showReplies} openGuest={openGuest} find={find.trim()} reply={showReplies ? replyKey : null} row={row} selecting={!!selecting} selectAll={selectAllEl} helpMap={helpMap} helpOn={helpOn} others={!selecting && !(showReplies && replyKey) ? onlyShown.length : 0} adding={preview && preview.count > 0 ? preview.rows : null} />
+          {!selecting && !(showReplies && replyKey) && <HelperOnlyRows ev={ev} find={find.trim()} />}
           {preview && preview.count > 0 && <AddingNotes rows={preview.rows} />}
           {ps.locked > 0 && openLock && <p className="neu-g-fine" data-locked-note>{'Food and seats size to ' + ps.locked + '. A late reply? '}<button type="button" className="neu-g-link" onClick={openLock}>Reopen it</button></p>}
           {late && onInviteLate && (<div className="neu-g-late" data-neu-late>
