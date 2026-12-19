@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-19",
+    "through": "next",
+    "headline": "What’s counted says late only when a step is late",
+    "bullets": [
+      "Under Counted on their own, the Checklist row used to read “3 late” on a plan made today, while Next step, your checklist and the Calendar said Due now. It now counts the steps that are late, the same ones they do.",
+      "Steps that closed before you made the plan show as “N due now” on that row. A plan with both reads “2 late · 3 due now”."
+    ]
+  },
+  {
     "date": "2026-12-18",
     "through": "next",
     "headline": "Dates now agree across your plan",
