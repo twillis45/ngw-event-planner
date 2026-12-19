@@ -90,4 +90,18 @@ describe('the reply-by date', () => {
     const ev = make({ date: daysFromNow(5) });
     expect(calendarItems(ev).items.find((i) => i.kind === 'replies')).toBeUndefined();
   });
+
+  test('the reply-by counts from the day it is asked on, not the wall clock', () => {
+    const ev = { date: '2027-01-10', rsvpDeadline: '2026-12-20' };
+    const later = new Date('2026-12-25T10:00:00');
+    expect(rsvpDeadlineFor(ev, later).days).toBe(-5);
+    expect(rsvpDeadlineFor(ev, new Date('2026-12-18T10:00:00')).days).toBe(2);
+  });
+
+  test('a typed reply-by that has passed on that day reads late on that day', () => {
+    const ev = make({ date: '2027-01-10', rsvpDeadline: '2026-12-20' });
+    const asked = (iso) => calendarItems(ev, new Date(iso + 'T10:00:00')).items.find((i) => i.kind === 'replies').overdue;
+    expect(asked('2026-12-18')).toBe(false);
+    expect(asked('2026-12-25')).toBe(true);
+  });
 });

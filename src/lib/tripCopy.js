@@ -25,7 +25,7 @@ const COMMON = {
   askerWord: 'traveler',
   openGuests: 'See who’s going ›',
   calendarSource: 'Every date here comes from your plan, or one you added. Change it there and it moves here.',
-  calendarSourceShort: 'From your checklist and your bookings — change a step there and it moves here.',
+  calendarSourceShort: 'From your plan, and dates you added — change it there and it moves here.',
 };
 const WORDS = {
   pair: {

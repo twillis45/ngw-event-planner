@@ -5,7 +5,7 @@
 // Now every surface reads taskIsOverdue, worded by taskDueLabel.
 import { eventPlan } from '../../CommandCenter';
 import { buildExperienceContext } from '../experienceContext';
-import { playbookChecklist, playbookDecisionBoard } from '../playbooks';
+import { playbookChecklist, playbookDecisionBoard, stepCalls } from '../playbooks';
 import { taskIsOverdue, taskDueLabel } from '../taskLead';
 import { stepIsLate, openSteps } from '../openSteps';
 import { calendarItems, calendarToday } from '../planCalendar';
@@ -88,5 +88,25 @@ describe('a plan made 60 days ago, same date: the verdict flips on every surface
     const r = getActionReason(a, { event: ev });
     expect(r.text).toBe(taskDueLabel(t, ev));
     expect(r.text).toMatch(/late/);
+  });
+  // NON-CIRCULAR (review of 71c9e5bbb): the made-today case above is all zeros, where any two wrong readers agree. Here the count is
+  // not zero, and each surface is held to a hand-built fact, not to another reader.
+  test('the hero calls a past step late exactly when the step is overdue, and some are', () => {
+    const plan = eventPlan(ev, buildExperienceContext(ev, null, 1)) || {};
+    const past = (plan.nextActions || []).filter((a) => stepOfAction(a, ev) && Number(a.dueInDays) < 0);
+    expect(past.length).toBeGreaterThan(0);
+    expect(past.some((a) => actionIsLate(a, ev) === true)).toBe(true);
+    for (const a of past) expect(actionIsLate(a, ev)).toBe(true);
+  });
+  test('Calls: a call is overdue when the step that answers it is late, and not otherwise', () => {
+    const open = playbookDecisionBoard(ev).open.filter((d) => !/^f-/.test(d.id));
+    let lateCalls = 0;
+    for (const d of open) {
+      const step = ev.timeline.find((t) => stepCalls(ev, t).includes(d.id));
+      if (!step) continue;
+      expect(d.status === 'overdue').toBe(stepIsLate(ev, step));
+      if (d.status === 'overdue') lateCalls += 1;
+    }
+    expect(lateCalls).toBeGreaterThan(0);
   });
 });

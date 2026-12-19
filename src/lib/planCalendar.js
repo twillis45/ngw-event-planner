@@ -15,7 +15,7 @@
 // zone. PURE except for the optional `now`.
 import { eventClock } from './eventWhen';
 import { localISO, getToday, daysUntil, rsvpDeadlineFor } from './dates';
-import { taskLeadDays } from './taskLead';
+import { taskLeadDays, taskIsOpenPastWindow } from './taskLead';
 import { stepIsLate } from './openSteps';
 import { inferPromisesFromVendor, promiseNeedsHost } from './vendorAccountability/derive';
 import { typicalDurationHours } from './startTime';
@@ -95,6 +95,12 @@ export function removeOwnDate(event, id) {
   return { ownDates: (Array.isArray((event || {}).ownDates) ? event.ownDates : []).filter((o) => !o || String(o.id) !== String(id)) };
 }
 
+// A call's row in the Calendar names the act, in the planner's voice ("Decide: where"), not the board's bare label ("Where").
+const callLabel = (d) => {
+  const w = String(d.label || d.title || '').replace(/[.?]+$/, '').trim();
+  return 'Decide: ' + (/^[A-Z][a-z]/.test(w) ? w.charAt(0).toLowerCase() + w.slice(1) : w);
+};
+
 /** A step's lead in words: "3 weeks before", "The day before", "On the day", "2 days after". */
 export function leadWords(lead) {
   if (lead == null || !Number.isFinite(Number(lead))) return '';
@@ -144,8 +150,11 @@ export function calendarItems(event, now) {
     // not late until then. Only the step's own snooze counts; a card set down on
     // the home board is not a set-aside step (lib/exhaleGate).
     const until = /^\d{4}-\d{2}-\d{2}$/.test(String(t.snoozedUntil || '')) && t.snoozedUntil > localISO(getToday(now)) ? t.snoozedUntil : null;
+    // DUE NOW: the window closed before the plan was made, so it is not late (the one verdict) but it is still work for today.
+    let dueNow = false;
+    try { dueNow = !overdue && !until && !t.done && taskIsOpenPastWindow(t, ev, now); } catch { dueNow = false; }
     items.push({ id: 'task-' + (t.id || t.task), date: localISO(plus(start, lead)), kind: 'task',
-      label: String(t.task).trim(), done: Boolean(t.done), overdue, ...(until ? { setAside: true, until } : {}),
+      label: String(t.task).trim(), done: Boolean(t.done), overdue, ...(dueNow ? { dueNow: true } : {}), ...(until ? { setAside: true, until } : {}),
       ...(helperOf.get(t.id) ? { who: helperOf.get(t.id) } : {}) });
   }
   const today = localISO(getToday(now));
@@ -169,7 +178,8 @@ export function calendarItems(event, now) {
       for (const t of Array.isArray(ev.timeline) ? ev.timeline : []) { if (t && !t.retired) for (const id of stepCalls(ev, t)) answered.add(id); }
       for (const d of (playbookDecisionBoard(ev, now) || {}).open || []) {
         if (!d || /^f-/.test(String(d.id)) || !d.dueDate || answered.has(d.id)) continue;
-        items.push({ id: 'call-' + d.id, date: d.dueDate, kind: 'call', label: String(d.title || d.label || '').replace(/[.?]+$/, ''), done: false, overdue: d.status === 'overdue' });
+        items.push({ id: 'call-' + d.id, date: d.dueDate, kind: 'call', label: callLabel(d), done: false, overdue: d.status === 'overdue', route: { tab: 'Decisions', decisionId: d.id },
+          ...(d.status !== 'overdue' && d.dueDate < today ? { dueNow: true } : {}) });
       }
     } catch (_e) { /* no board read, no calls placed */ }
   }
@@ -223,7 +233,7 @@ function hostWork(ev, start, today, now) {
   const guests = guestList(ev);
   const waiting = guests.filter((g) => !answered(g));
   // The reply-by Next step chases (rsvpDeadlineFor): the host's own date, else the day 7 before. No firm date, none placed.
-  const replyBy = rsvpDeadlineFor(ev);
+  const replyBy = rsvpDeadlineFor(ev, now);
   const deadline = replyBy && replyBy.hard && replyBy.iso ? DAY(replyBy.iso) : null;
   if (listHost && deadline && guests.length) {
     out.push({ id: 'replies', date: localISO(deadline), kind: 'replies', label: 'Replies due',
@@ -286,7 +296,7 @@ export function calendarToday(event, now) {
   const setAside = all.filter((it) => it.setAside).sort((a, b) => (a.until < b.until ? -1 : a.until > b.until ? 1 : 0));
   const open = all.filter((it) => !it.setAside);
   const late = open.filter((it) => it.overdue && it.date < today);
-  const due = open.filter((it) => it.date === today && it.kind !== 'event');
+  const due = open.filter((it) => (it.date === today || (it.dueNow && it.date < today)) && it.kind !== 'event');
   const week = open.filter((it) => it.date > today && it.date <= weekEnd && it.kind !== 'event');
   let run = [];
   const first = DAY(ev.date);

@@ -560,7 +560,7 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 // The host's word for the day's plan (owner: "Host doesn't use run of show language", 11/24/2026).
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
-import { neuOn, planLights, keyWord, wxShort, calendarLate, lateItems, queueLate, partsStanding } from './neuMode.js';
+import { neuOn, planLights, keyWord, wxShort, calendarLate, lateItems, queueLate, partsStanding, heldToday } from './neuMode.js';
 import { planDoorGroups, planLegendEntries, planLegendFull, planLegendWords, PLAN_STATES, PLAN_NEXT_MARK, heroDoorId } from './planDoors.js';
 import NeuShellRail from './NeuShellRail.jsx';
 import { NeuDnProgress, NeuDnKicker, NeuDnKeys, NeuDnTiles } from './NeuDeskNext.jsx';
@@ -6228,11 +6228,16 @@ export default function HostShellV2() {
     } catch (_e) { return []; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [event]);
+  const dueNowN = useMemo(() => {
+    try { const today = localISO(getToday()); return calendarItems(event).items.filter((i) => i.dueNow && !i.done && heldToday(i, today)).length; } catch (_e) { return 0; }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [event]);
   const calmVeto = calmVetoFor({
     moneyWorry: (worries || []).find(w => w && String(w.category) === 'money') || null,
     overdueCount: lateRows.length,
     openCalls: openCallsN,
-    stepsBeforeDay: runway && runway.days <= 7 ? runway.soon : 0,
+    // Steps due now (their window closed before the plan was made) are open steps too: said as steps, never as late.
+    stepsBeforeDay: Math.max(runway && runway.days <= 7 ? runway.soon : 0, dueNowN),
     daysToGo: runway ? runway.days : null,
   });
   const mayBeCalm = mayExhale(listIsCalm, calmVeto);
@@ -14301,7 +14306,7 @@ export default function HostShellV2() {
                     const items = calendarItems(event).items;
                     // late: the rail's own count, else the late rows the plan's order lists (the same number the rail's today bead says)
                     const late = calendarLate(items, today) || queueLate(queue, event);
-                    return { n: items.filter((i) => i.date === today && i.kind !== 'event' && !i.done && !i.setAside).length, late };
+                    return { n: items.filter((i) => heldToday(i, today) && i.kind !== 'event' && !i.done && !i.setAside).length, late };
                   } catch { return null; }
                 })()} waiting={(() => {
                   // replies still out (the guest count's own reader), vendors and helpers not yet confirmed (whoIsConfirmed's own groups)

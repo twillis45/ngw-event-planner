@@ -338,7 +338,7 @@ const AUTHORED_PLAYBOOKS = [dinnerParty, birthday, babyShower, backyardBbq, grad
 // ago" over a Checklist that said 18 late). The playbooks are served with the
 // step's `when` on the call; a call no step names keeps its own. Guard:
 // __tests__/aCallAndItsStepShareOneDate.test.js.
-function withStepDates(pb) {
+export function withStepDates(pb) {
   const tasks = Array.isArray(pb && pb.tasks) ? pb.tasks : [];
   const whenOf = new Map();
   for (const t of tasks) {

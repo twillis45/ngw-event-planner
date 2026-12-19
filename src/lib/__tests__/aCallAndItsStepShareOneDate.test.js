@@ -41,3 +41,21 @@ describe('a call and the checklist step that answers it are one date', () => {
     expect(offset(p.callWhen)).toBe(offset(p.stepWhen));
   });
 });
+
+describe('two steps naming one call', () => {
+  const { withStepDates } = require('../playbooks');
+  const pb = {
+    type: 'X',
+    tasks: [{ id: 'a', when: 'T-14d', answeredBy: ['c1'] }, { id: 'b', when: 'T-28d', answeredBy: ['c1'] }, { id: 'z', when: 'T-3d' }],
+    decisions: [{ id: 'c1', when: 'T-21d' }, { id: 'c2', when: 'T-9d' }],
+  };
+  test('the earlier step\'s date wins, whichever is listed first', () => {
+    const out = withStepDates(pb);
+    expect(out.decisions.find((d) => d.id === 'c1').when).toBe('T-28d');
+    const flipped = withStepDates({ ...pb, tasks: [...pb.tasks].reverse() });
+    expect(flipped.decisions.find((d) => d.id === 'c1').when).toBe('T-28d');
+  });
+  test('a call no step names keeps its own date', () => {
+    expect(withStepDates(pb).decisions.find((d) => d.id === 'c2').when).toBe('T-9d');
+  });
+});

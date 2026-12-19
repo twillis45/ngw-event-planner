@@ -246,6 +246,13 @@ export function taskIsDueSoon(task, event, within = 3, now) {
  *  the spurious digits. */
 const LATE_BEYOND_COUNTING = 60;
 
+/** How late, in the one wording every screen uses ("3 days late"; "late" once the count stops informing). Calls read it too. */
+export function lateWords(daysLate) {
+  const n = Math.abs(Number(daysLate) || 0);
+  if (n > LATE_BEYOND_COUNTING) return 'late';
+  return `${n} ${n === 1 ? 'day' : 'days'} late`;
+}
+
 export function taskDueLabel(task, event, now) {
   const due = taskDueInDays(task, event, now);
   if (due == null) return '';
@@ -277,8 +284,7 @@ export function taskDueLabel(task, event, now) {
     // Under it, the count is real and stays.
     // Host words (owner OK 12/3/2026, Guests audit F-15): "3 days late", not
     // planner jargon ("past its window").
-    if (late > LATE_BEYOND_COUNTING) return 'late';
-    return `${late} ${late === 1 ? 'day' : 'days'} late`;
+    return lateWords(late);
   }
   if (due === 0) return 'today';
   if (due === 1) return 'tomorrow';

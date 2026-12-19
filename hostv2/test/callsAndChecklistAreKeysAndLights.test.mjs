@@ -31,7 +31,7 @@ test('calls: answers are keys, our pick is chosen, the open calls are rows with 
   assert.match(k, /a\.decide\(nd, v\)/);                    // the page's own settle, from the lit key only
   assert.match(k, /Every call is made\./);
   assert.match(k, /costly to change/);
-  assert.match(k, /Was due/);
+  assert.match(k, /lateWords\(/);
   assert.doesNotMatch(k, /neu-calls-chip/);
   // foundation facts (date, venue, headcount) are not calls
   assert.match(k, /import \{ isCall \} from .@app\/lib\/partPaths.;/);

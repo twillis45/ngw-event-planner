@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { questionFrom } from '@app/lib/askVoice';
 import { isCall } from '@app/lib/partPaths';
+import { lateWords } from '@app/lib/taskLead';
 
 // CALLS TO MAKE IN THE DEPTH LOOK (?neu=1; owner 12/17/2026, "Build option C"). The call in front of you is a card: its question large, its
 // answers as keys with our pick already chosen, and the page's ONE lit key under them. Under it, every open call as a row with its whole
@@ -8,13 +9,12 @@ import { isCall } from '@app/lib/partPaths';
 // in the app: tapping an answer only chooses it (nothing settles), the lit key settles the call (the page's own `a.decide`).
 // Nothing here is its own data: the rows, the answers and our pick are the board's.
 
-// "Was due 10 days ago · costly to change": only what the row itself says.
+// "10 days late · costly to change": only what the row itself says, with lateness in the one wording (taskLead.lateWords) every screen uses.
 export function callDueLine(r) {
   if (!r) return '';
   const parts = [];
   if (r.status === 'overdue' && typeof r.daysOut === 'number' && r.daysOut < 0) {
-    const n = -r.daysOut;
-    parts.push('Was due ' + n + (n === 1 ? ' day' : ' days') + ' ago');
+    parts.push(lateWords(-r.daysOut));
   }
   if (r.reversibility === 'costly' || r.reversibility === 'locked') parts.push('costly to change');
   const line = parts.join(' · ');

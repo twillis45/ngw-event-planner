@@ -11,6 +11,7 @@
 //   · the steps with no date, by name, not just a count.
 // Made-up plan; dates are local, like the rest of planCalendar.
 import { calendarItems, calendarIcs } from '../planCalendar';
+import { rsvpDeadlineFor } from '../dates';
 
 const NOW = new Date(2026, 10, 29, 12);   // Sunday, November 29, local noon
 const EV = {
@@ -25,7 +26,9 @@ const of = (ev, kind) => calendarItems(ev, NOW).items.filter((i) => i.kind === k
 test('the reply-by date is on the calendar, with how many are still out', () => {
   const [r] = of(EV, 'replies');
   expect(r).toMatchObject({ date: '2026-12-07', label: 'Replies due', detail: '2 of 4 still out' });
-  expect(of({ ...EV, rsvpDeadline: '' }, 'replies')).toHaveLength(0);
+  // no date typed: the day Next step chases (the day 7 before), one date for both (12/18/2026), and still none for a headcount host
+  const none = { ...EV, rsvpDeadline: '' };
+  expect(of(none, 'replies').map((x) => x.date)).toEqual([rsvpDeadlineFor(none, NOW).iso]);
   expect(of({ ...EV, guestMode: 'count' }, 'replies')).toHaveLength(0);   // a headcount host isn't chased
 });
 

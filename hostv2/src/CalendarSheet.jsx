@@ -55,7 +55,7 @@ const Route = () => <Glyph name="chevron" tone="muted" />;
 // (glyph audit W1). Each kind of item planCalendar yields names the family mark
 // that already stands for that part of the plan; an unknown kind draws the
 // family's neutral dot. Only the event day takes a tone: the rest are structural.
-const KIND_MARK = { event: 'calendar', task: 'tasks', vendor: 'vendors', own: 'pencil', replies: 'guests', money: 'budget', send: 'messages', sent: 'messages' };
+const KIND_MARK = { event: 'calendar', task: 'tasks', vendor: 'vendors', own: 'pencil', replies: 'guests', money: 'budget', send: 'messages', sent: 'messages', call: 'decisions' };
 const Kind = ({ kind }) => <Glyph name={KIND_MARK[kind]} tone={kind === 'event' ? 'steel' : 'muted'} className="cal-kind" />;
 
 function Item({ it, forecast, step, onRoute }) {
@@ -118,9 +118,9 @@ function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpe
   const long = (iso) => dayName(iso, { weekday: 'long', month: 'long', day: 'numeric' });
   const short = (iso) => dayName(iso, { weekday: 'long', month: 'short', day: 'numeric' });
   // The line under each name says where it comes from or when (the approved render).
-  const SOURCE = { task: 'Your checklist', vendor: 'Your vendor', send: 'Suggested · nothing sends by itself', own: 'Your date' };
+  const SOURCE = { task: 'Your checklist', call: 'Your calls', vendor: 'Your vendor', send: 'Suggested · nothing sends by itself', own: 'Your date' };
   const sub = {
-    today: (it) => [it.time, it.who || it.detail || SOURCE[it.kind]].filter(Boolean).join(' · '),
+    today: (it) => [it.dueNow ? 'Due now' : null, it.time, it.who || it.detail || SOURCE[it.kind]].filter(Boolean).join(' · '),
     week: (it) => [short(it.date), it.time, it.who || it.detail].filter(Boolean).join(' · '),
     late: (it) => ['Was due ' + long(it.date), it.who].filter(Boolean).join(' · '),
     run: (r) => r.detail || '',
@@ -743,7 +743,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
       ) : (
       <div className="cal-foot">
         <p className="grounding" style={{ margin: 0 }}>
-          {tripWord(event, 'calendarSourceShort', 'From your checklist and your vendors — change a step there and it moves here.')}
+          {tripWord(event, 'calendarSourceShort', 'From your plan, and dates you added — change it there and it moves here.')}
         </p>
         {items.length > 0 && (
           <>

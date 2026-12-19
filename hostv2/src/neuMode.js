@@ -13,6 +13,7 @@
 import { ASK_LABEL } from '@app/lib/sectionDirectory';
 import { planPartsOpenName } from '@app/lib/planProgress';
 import { actionIsLate } from '@app/lib/actionReason';
+import { daysUntil } from '@app/lib/dates';
 
 /** True only when the link asks for the depth look (?neu=1). */
 export function neuOn(search) {
@@ -142,16 +143,18 @@ export function partsStanding(ribbon, { late = 0, ask = false } = {}) {
   if (ribbon.done >= ribbon.total && (late > 0 || ask)) return null;
   return { done: ribbon.done, total: ribbon.total };
 }
+// ONE TEST OF "TODAY": dated today, or a step whose window closed before the plan was made (due now, not late). The rail's today bead,
+// the Today's-session tile and the Calendar's Today list all read it, so none says "nothing today" over a step the hero calls due now.
+export const heldToday = (i, today) => !!i && (i.date === today || (!!i.dueNow && i.date < today));
 export function railBeads(items, today, eventDate) {
   const list = Array.isArray(items) ? items.filter((i) => i && i.date) : [];
-  const dayMs = 86400000;
-  const daysFrom = (iso) => Math.round((Date.parse(iso + 'T12:00:00') - Date.parse(today + 'T12:00:00')) / dayMs);
+  const daysFrom = (iso) => daysUntil(iso, new Date(today + 'T00:00:00'));
   const tasks = list.filter((i) => i.kind !== 'event');
   const doneBefore = tasks.filter((i) => i.done && i.date < today).length;
   // Late by the checklist's own rule (planCalendar's overdue, taskIsOverdue), so the rail and Past due never disagree
   // (owner screenshot 12/9 13:10: the headline said 10 late, the rail 11). Items without the flag fall back to the date.
   const late = calendarLate(items, today);
-  const dueToday = tasks.filter((i) => !i.done && i.date === today);
+  const dueToday = tasks.filter((i) => !i.done && heldToday(i, today));
   const end = eventDate && eventDate >= today ? daysFrom(eventDate) : null;
   const byDay = new Map();
   for (const i of tasks) if (!i.done && i.date > today && (!eventDate || i.date < eventDate)) {

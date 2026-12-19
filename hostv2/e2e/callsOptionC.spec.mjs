@@ -88,10 +88,10 @@ for (const theme of THEMES) for (const vp of VIEWPORTS) {
     // The old strip and the old "see the rest" are gone.
     await expect(page.locator('.neu-calls-chip, .neu-calls-chips')).toHaveCount(0);
     await expect(page.getByText(/See every other call/i)).toHaveCount(0);
-    // The card says no lateness of its own: "Was due" is said once, in a row.
-    await expect(card.getByText(/Was due/)).toHaveCount(0);
-    const wasDue = await page.locator('.partpage').evaluate((root) => [...root.querySelectorAll('*')].filter((el) => !el.children.length && /Was due/.test(el.textContent) && el.getClientRects().length).map((el) => !!el.closest('.neu-calls-row')));
-    expect(wasDue.every(Boolean), '"Was due" only inside a row').toBe(true);
+    // The card says no lateness of its own: it is said once, in a row ("N days late", taskLead's wording).
+    await expect(card.locator('[data-call-due]')).toHaveCount(0);
+    const wasDue = await page.locator('.partpage').evaluate((root) => [...root.querySelectorAll('[data-call-due]')].filter((el) => el.getClientRects().length).map((el) => !!el.closest('.neu-calls-row')));
+    expect(wasDue.every(Boolean), 'the late line only inside a row').toBe(true);
 
     // NO NAME IS CUT BY AN ELLIPSIS: every row's name and status wrap (no nowrap, no text-overflow) and nothing is wider than its box.
     const cut = await page.locator('.neu-calls-row b, .neu-calls-row small, .neu-calls-q, .neu-calls-an b').evaluateAll((els) => els.filter((el) => el.getClientRects().length).map((el) => {

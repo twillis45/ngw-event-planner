@@ -16,7 +16,7 @@ const taskName = (t) => String(t.task || t.title || 'A step');
 // moves the next one into place; nothing opens over anything.
 function UpNext({ next, prog, check, open }) {
   const t = next.t;
-  const when = [next.late ? 'Late' : null, next.due ? stepDateText(next.due) : null, t.owner ? t.owner + ' has it' : null].filter(Boolean).join(' · ');
+  const when = [next.late ? 'Late' : next.dueNow ? 'Due now' : null, next.due ? stepDateText(next.due) : null, t.owner ? t.owner + ' has it' : null].filter(Boolean).join(' · ');
   return (
     <BxPane eyebrow="Your checklist · checked off" figure={prog.done + ' of ' + prog.total} data-ck-pane="next">
       <div className="neu-bx-hero" data-up-next={t.id}>
@@ -79,7 +79,7 @@ export default function NeuChecklist({ phases, path, next, isOpen, open, pair = 
                           <i className={'neu-light ' + l} aria-hidden="true" />
                           <span className="neu-ck-nm">
                             <span className="neu-ck-t">{String(t.task || t.title || 'A step')}</span>
-                            <small>{[isNext ? 'Up next' : null, r.late ? 'Late' : null, r.due ? stepDateText(r.due) : null, t.owner ? t.owner + ' has it' : null].filter(Boolean).join(' · ')}</small>
+                            <small>{[isNext ? 'Up next' : null, r.late ? 'Late' : r.dueNow ? 'Due now' : null, r.due ? stepDateText(r.due) : null, t.owner ? t.owner + ' has it' : null].filter(Boolean).join(' · ')}</small>
                           </span>
                         </button>
                         )}
