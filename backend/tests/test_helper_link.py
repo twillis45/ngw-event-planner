@@ -447,10 +447,14 @@ def test_a_deleted_guests_id_with_two_same_named_guests_unlinks_instead_of_guess
 
 
 def test_a_deleted_guests_id_with_one_such_guest_falls_back_to_the_name():
+    # Without the "2+ same-named guests unlink" rule's own guard this would still pass; the guard it adds is that the
+    # fallback must not be taken when the names are shared. Both halves are asserted here.
     ev = _twins([{"id": "t1", "task": "Bring chairs", "owner": "Jordan Avery", "guestId": "gone"}])
     assert list(hl_mod._jobs_by_helper(ev)) == ["helper-jordan-avery"]  # not on the list: a plain helper
     ev["guests"].append({"id": "g1", "name": "Jordan Avery"})
-    assert list(hl_mod._jobs_by_helper(ev)) == ["g1"]
+    assert list(hl_mod._jobs_by_helper(ev)) == ["g1"]                      # one such guest: the name finds them
+    ev["guests"].append({"id": "g9", "name": "Jordan Avery"})
+    assert list(hl_mod._jobs_by_helper(ev)) == ["helper-jordan-avery"]     # two: unlink, never the first
 
 
 def test_mint_for_the_second_same_named_guest_uses_their_id(monkeypatch):
@@ -460,6 +464,8 @@ def test_mint_for_the_second_same_named_guest_uses_their_id(monkeypatch):
     c = _client(monkeypatch, conn)
     r = c.post("/api/events/e1/helper-links", json={"helper_name": "Sam Ortiz", "helper_id": "s2"})
     assert r.status_code == 200 and r.json()["helper_key"] == "s2"
-    # an id that is not a helper on this event is ignored, never trusted
-    r = c.post("/api/events/e1/helper-links", json={"helper_name": "Sam Ortiz", "helper_id": "nope"})
-    assert r.status_code == 200 and r.json()["helper_key"] == "s1"
+    # an id that is not a helper on this event is refused, never guessed onto the name
+    assert c.post("/api/events/e1/helper-links", json={"helper_name": "Sam Ortiz", "helper_id": "nope"}).status_code == 404
+    # no id and two guests with that name: refuse in plain words, never pick the first
+    r = c.post("/api/events/e1/helper-links", json={"helper_name": "Sam Ortiz"})
+    assert r.status_code == 409 and "pick the one you mean" in r.json()["detail"]

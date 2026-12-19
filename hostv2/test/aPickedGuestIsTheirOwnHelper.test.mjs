@@ -84,3 +84,10 @@ describe('a missing guest id with same-named guests unlinks, it does not guess',
     expect(deriveHelperResponsibilities(e).helpers[0].guestId).toBe('g1');
   });
 });
+
+describe('ids compare as text, as the server does', () => {
+  it('a numeric guest id on the guest and a string id on the row still link', () => {
+    const e = { id: 'x', guests: [{ id: 7, name: 'Sam Ortiz' }, { id: 8, name: 'Sam Ortiz' }], timeline: [{ ...row('Sam Ortiz'), guestId: '8' }] };
+    expect(deriveHelperResponsibilities(e).helpers[0].guestId).toBe(8);
+  });
+});

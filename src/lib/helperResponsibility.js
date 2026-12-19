@@ -56,7 +56,7 @@ function resolveHelper(name, guests, guestId) {
   // A guest PICKED in the Who drop down is linked by id (two guests can share a name). The id wins while that guest still exists;
   // a deleted guest, or a row with no id (a typed name), falls through to the name rules below.
   if (guestId) {
-    const g = (guests || []).find((x) => x && x.id === guestId);
+    const g = (guests || []).find((x) => x && x.id != null && String(x.id) === String(guestId));
     if (g) return { guestId: g.id, name: String(g.name || typed).trim() };
     // The picked guest is gone. If 2+ guests share this name we cannot know which was meant: unlink, never guess.
     const same = (guests || []).filter((x) => x && typed && String(x.name || '').trim().toLowerCase() === typed.toLowerCase());

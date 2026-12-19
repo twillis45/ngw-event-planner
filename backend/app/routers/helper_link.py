@@ -165,6 +165,20 @@ def _resolve(name: str, guests: list, guest_id=None):
     return "helper-" + re.sub(r"[^a-z0-9]+", "-", typed.lower()), typed
 
 
+def _helper_key(payload, jobs: dict, guests: list) -> str:
+    """The helper key a request means. A GIVEN helper_id must be a helper on this event (404 otherwise; never
+    guessed onto the name). With no id, a name that 2+ guests share is refused (409), never resolved to the first."""
+    if payload.helper_id:
+        if payload.helper_id not in jobs:
+            raise HTTPException(404, "helper not found on this event")
+        return payload.helper_id
+    typed = str(payload.helper_name or "").strip().lower()
+    same = [g for g in guests if isinstance(g, dict) and str(g.get("name") or "").strip().lower() == typed]
+    if len(same) >= 2:
+        raise HTTPException(409, "Two guests share that name; pick the one you mean.")
+    return _resolve(payload.helper_name, guests)[0]
+
+
 def _clip(v, n: int) -> Optional[str]:
     if v is None:
         return None
@@ -332,7 +346,7 @@ async def mint_helper_link(
         if not _is_helper_name(payload.helper_name):
             raise HTTPException(404, "helper not found on this event")
         jobs = _jobs_by_helper(data)
-        key = payload.helper_id if payload.helper_id and payload.helper_id in jobs else _resolve(payload.helper_name, guests)[0]
+        key = _helper_key(payload, jobs, guests)
         if key not in jobs:
             raise HTTPException(404, "helper not found on this event")
 
@@ -661,7 +675,7 @@ async def email_helper_job(
         guests = data.get("guests") if isinstance(data.get("guests"), list) else []
         if not _is_helper_name(payload.helper_name):
             raise HTTPException(404, "helper not found on this event")
-        key = payload.helper_id if payload.helper_id and payload.helper_id in _jobs_by_helper(data) else _resolve(payload.helper_name, guests)[0]
+        key = _helper_key(payload, _jobs_by_helper(data), guests)
         helper = build_helper_payload(data, key)
         if not helper:
             raise HTTPException(404, "helper not found on this event")
