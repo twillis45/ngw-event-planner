@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-12-19",
+    "through": "next",
+    "headline": "The Date key stays lit while Date & time is open",
+    "bullets": [
+      "In the sidebar, pressing Date & time now leaves its key selected for as long as that page is open, the same as Venue, Guests or Your money. Before, it dropped the selection and no key showed where you were."
+    ]
+  },
+  {
     "date": "2026-12-18",
     "through": "next",
     "headline": "Dates now agree across your plan",

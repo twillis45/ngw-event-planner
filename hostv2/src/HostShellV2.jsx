@@ -13877,8 +13877,13 @@ export default function HostShellV2() {
                   </button>
                 );
             };
-            const railPart = (p, key) => (
-              <button key={'part-' + p.id} type="button" className="srail-row" data-yp-part={p.id} data-shell-row
+            // The Date & time page is open (sheet.kind 'date', or its parts-kit page): its tile wears the selected look, as a section row does (railRow's `here`).
+            const dateHere = !!sheet && (sheet.kind === 'date' || (sheet.kind === 'parts-kit' && sheet.page === 'date'));
+            const railPart = (p, key) => {
+              const here = dateHere && (p.id === 'datetime' || p.id === 'date');
+              return (
+              <button key={'part-' + p.id} type="button" className={'srail-row' + (here ? ' on' : '')} data-yp-part={p.id} data-shell-row
+                aria-current={here ? 'page' : undefined}
                 aria-labelledby={'side-l-part-' + p.id + (shellLooseState(p) ? ' side-comma side-st-part-' + p.id : '')} title={partTitle(event, p.id)} onClick={() => { setShellMenu(false); openPart(p); }}>
                 {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
                 <span className="srail-l" id={'side-l-part-' + p.id}>{partTitle(event, p.id)}</span>
@@ -13886,14 +13891,15 @@ export default function HostShellV2() {
                 {PLAN_NEXT_MARK && railNextK === 'part:' + p.id && <span className="yp-nx" data-yp-nx>Next</span>}
                 {shellStateTag(shellLooseState(p), 'side-st-part-' + p.id)}
               </button>
-            );
+              );
+            };
             const tileDoor = (d) => {
               if (d.kind === 'part') return railPart(d.part, d.key);
               return railRow(d.row, d.key);
             };
             const present = new Set(railTiles ? [...shellLooseParts().map(shellLooseState), ...shellDoors().flatMap((g) => g.rows).map((r) => shellRowState(r.k))].filter(Boolean) : []);
             if (railTiles && PLAN_NEXT_MARK && railNextK) present.add('next');
-            if (railTiles && sheet && shellDoors().some((g) => g.rows.some((r) => (sheet.kind === 'bringing' || sheet.kind === 'foodplan' ? 'food' : sheet.kind) === r.k))) present.add('here');
+            if (railTiles && sheet && (dateHere && shellLooseParts().some((p) => p.id === 'datetime' || p.id === 'date') || shellDoors().some((g) => g.rows.some((r) => (sheet.kind === 'bringing' || sheet.kind === 'foodplan' ? 'food' : sheet.kind) === r.k)))) present.add('here');
             return shellDoors().map((g, gi) => (
               (railTiles && gi > 0) ? null : (
               <div className="srail-g" key={g.title}>
