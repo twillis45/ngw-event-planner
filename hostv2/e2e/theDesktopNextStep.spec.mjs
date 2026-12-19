@@ -39,7 +39,8 @@ const boot = async (page, vp, ev) => {
 const rect = (loc) => loc.evaluate((el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom }; });
 const css = (loc, prop) => loc.evaluate((el, p) => getComputedStyle(el)[p], prop);
 const covered = (page, scope) => page.locator(scope).first().evaluate((root) => [...root.querySelectorAll('button, a[href]')].filter((el) => {
-  const r = el.getBoundingClientRect(); return el.getClientRects().length && r.width > 0 && r.top >= 0 && r.bottom <= window.innerHeight;
+  const r = el.getBoundingClientRect(); const sw = root.closest('.stagewrap'); const fold = sw ? sw.getBoundingClientRect().bottom - parseFloat(getComputedStyle(sw).paddingBottom) : window.innerHeight;   // a key under the stage's foot is scrolled out of view, not covered (the plate is 470 wide on the rail, so its list runs longer; owner 12/19/2026)
+  return el.getClientRects().length && r.width > 0 && r.top >= 0 && r.bottom <= fold;
 }).filter((el) => { const r = el.getBoundingClientRect(); const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !(hit && (el === hit || el.contains(hit))); })
   .map((el) => (el.getAttribute('aria-label') || el.textContent || el.className).toString().trim().slice(0, 30)));
 const small = (page, scope) => page.locator(scope).first().evaluate((root) => [...root.querySelectorAll('button, a[href]')].filter((el) => el.getClientRects().length && !el.closest('[hidden]') && getComputedStyle(el).visibility !== 'hidden')

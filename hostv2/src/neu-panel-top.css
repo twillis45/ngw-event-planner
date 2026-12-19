@@ -127,14 +127,32 @@
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-neu-cal-cols] > [data-neu-cal-month-plate]{ flex:1 1 0; }
   /* the Checklist grid's first track is the token or the even share of the row, whichever is less, like the flex screens: its plates stay one gutter apart all through the band */
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-ck .neu-bx{ grid-template-columns:minmax(0, min(var(--neu-mid-plate-max), calc((100% - var(--neu-sp-gapWide)) / 2))) minmax(0, 1fr); }
-  /* the floor plan's four columns of tables are spaced by the floor's width, which an even share leaves a little too narrow for the full-size table: the tables are --neu-floor-fit
-     of their size here so no two touch (their own size and their place on the floor both follow it) */
-  .stagewrap[data-neu][data-shell="side"][data-rail="1"]{ --neu-floor-fit:.85; }
-  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-bx-floor > .neu-bx-puck{
-    width:calc(var(--neu-sz-puck) * var(--neu-floor-fit)); height:calc(var(--neu-sz-puck) * var(--neu-floor-fit));
-    left:calc(var(--neu-sz-puck) * var(--neu-floor-fit) / 2 + var(--x) * (100% - var(--neu-sz-puck) * var(--neu-floor-fit))); top:calc(var(--neu-sz-puck) * var(--neu-floor-fit) / 2 + var(--y) * (100% - var(--neu-sz-puck) * var(--neu-floor-fit)));
-  }
 }
 
 /* a long unbroken word in a Checklist step wraps inside its plate instead of widening it (the plates' tracks are minmax(0, …) and may not grow) */
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-ck .neu-bxp{ overflow-wrap:anywhere; }
+
+/* ─── NEXT STEP IS ON THE SAME LINE AND THE SAME RULES (owner 12/19/2026: "the top panels did not all land") ───
+   The question's plate starts on the sidebar's top line like every other rail screen's first plate: the board's own top padding and the plate's top margin
+   (the two gaps that put it 8px and then 26px below the line) are gone. The plan-parts bar is the first row of that plate, under the screen's name, as the part
+   progress line is on the part pages (owner 12/19/2026, reversing the 12/17/2026 "the bar sits over the card": it moved into the plate). HostShellV2 draws it as
+   the plate's own child on this stage; the tall iPad, with no rail, keeps it above the card. */
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"]{ padding-top:0; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] > .hero > .escreen{ margin-top:0; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] .escreen > .neu-dn-prog{ order:-1; flex:none; display:flex; flex-direction:column; width:100%; min-width:0; text-align:left; margin:var(--neu-sn-h) 0 var(--neu-sp-gap); }  /* under the screen's name, which is laid over the plate's top padding */
+@media (min-width:1280px){
+  /* the question's plate is one middle-plate width (--neu-mid-plate-max, above) and the Calendar column takes what the stage has left, one gutter (gapWide) away,
+     the way the right plate of every other rail screen does: sidebar | middle | right fill the stage, no empty strip between them */
+  .stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"]{ grid-template-columns:minmax(0, var(--neu-mid-plate-max)) minmax(0, 1fr); column-gap:var(--neu-sp-gapWide); }
+  /* the group's ends are the stage inset (stageY) from the sidebar and from the window's edge, as on Seats, Space and Venue: the board's own margins take back the stage's wider
+     column gap (stageGap) and right margin (stageX) */
+  .stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"]{ margin-left:calc(var(--neu-sp-stageY) - var(--neu-sp-stageGap)); margin-right:calc(var(--neu-sp-stageY) - var(--neu-sp-stageX)); }
+}
+
+/* ─── GUESTS: THE QUESTION'S PLATE IS ON THE LINE TOO (owner 12/19/2026) ───
+   The guests kit draws its page as one flat column: a "Planning for N" line, then the question's plate, the find field, the lists. The line took 39px above the plate,
+   so the first panel started under the sidebar's top line. On the rail stage the column stacks in a flex box and the question's plate comes first; the line (still there,
+   still the same words) follows it, in the column's own gap. The kit's structure and its words are unchanged. */
+.stagewrap[data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .gk[data-guests-kit] .tablet .view[data-view="guests"] > section:has(> .gk-card){ display:flex; flex-direction:column; }
+.stagewrap[data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .gk[data-guests-kit] .tablet .view[data-view="guests"] > section:has(> .gk-card) > .gk-card{ order:-1; }
+.stagewrap[data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .gk[data-guests-kit] .tablet .view[data-view="guests"] > section:has(> .gk-card) > .sub{ margin:var(--neu-sp-gap) 0 0; }

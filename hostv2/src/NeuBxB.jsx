@@ -8,7 +8,8 @@
 // and save). Every mark is a <Glyph>; every component is module-level (a component made in a render remounts and drops focus).
 // Hiring has its own two-pane in the shell's docked card (neu-vp-bxb.css), because its detail is the vendor card itself.
 import { rowVoice } from '@app/lib/sectionDirectory';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import TOK from './neuTokens.json';
 import { Glyph } from './glyphs.jsx';
 import { neuIsOn } from './DoneCard.jsx';
 import NeuSeats from './NeuSeats.jsx';
@@ -133,11 +134,24 @@ export function NeuBxRisks({ rows, a }) {
 
 // ═════════════════════════════ WHO SITS WHERE (BX-seats; SE1, floor plan) ═════════════════════════════
 // The shell's own default spot for a table that has none (its tableGrid), as fractions of the floor.
-const defaultPos = (i, n) => {
-  const cols = Math.min(5, Math.max(1, Math.ceil(Math.sqrt(Math.max(1, n)))));
-  const rows = Math.max(1, Math.ceil(Math.max(1, n) / cols));
+// THE FLOOR'S GRID, ONE RULE: up to 16 tables the grid is the square one it always was. Past 16 it follows the floor's shape (as many columns as its width over its token height
+// asks for), but never so many that a table would be narrower than --neu-sz-puckMin: the floor grows a row taller instead (neu-vp-bxb.css, "THE FLOOR'S FIT", reads
+// --neu-floor-cols and --neu-floor-rows from the floor).
+const floorGrid = (n, width) => {
+  const t = Math.max(1, n);
+  let cols = Math.min(5, Math.max(1, Math.ceil(Math.sqrt(t))));
+  if (t > 16) {
+    cols = Math.ceil(Math.sqrt(t * (width ? width / TOK.size.floor : 1.35)));
+    if (width) cols = Math.min(cols, Math.max(1, Math.floor((width - TOK.size.puckMin) / (TOK.size.puckMin + TOK.space.gapTight))));
+  }
+  return { cols, rows: Math.max(1, Math.ceil(t / cols)) };
+};
+const defaultPos = (i, n, width) => {
+  const { cols, rows } = floorGrid(n, width);
   return { x: ((i % cols) + 0.5) / cols, y: (Math.floor(i / cols) + 0.5) / rows };
 };
+// where the "Mark the door" key puts the door: in the floor's bottom strip, which the tables leave free (neu-vp-bxb.css)
+const DOOR_DEFAULT = { x: 0.06, y: 0.93 };
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const tableVal = (tb) => (tb.over ? 'Over by ' + (tb.count - tb.seats) : tb.seats != null ? (tb.open ? tb.count + ' of ' + tb.seats + ' · ' + tb.open + ' open' : 'Full') : tb.count + ' seated');
 
@@ -156,9 +170,18 @@ function Floor({ sp, event, save, pick, a, sel, setSel, clearPick }) {
   const ref = useRef(null);
   const moved = useRef(false);
   const [drag, setDrag] = useState(null);
+  const [fw, setFw] = useState(0);   // the floor's width, which the grid past 16 tables follows
+  useLayoutEffect(() => {
+    const el = ref.current; if (!el) return undefined;
+    const read = () => setFw(Math.round(el.getBoundingClientRect().width));
+    read();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(read); ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const tables = sp.tables || [];
   const honoree = String(event.honoree || '').trim().toLowerCase();
-  const posOf = (tb, i) => (drag && drag.n === tb.number ? drag : (event.tablePos || {})[tb.number] || defaultPos(i, tables.length));
+  const posOf = (tb, i) => (drag && drag.n === tb.number ? drag : (event.tablePos || {})[tb.number] || defaultPos(i, tables.length, fw));
   const put = (num, p) => save({ patch: { tablePos: { ...(event.tablePos || {}), [num]: p } }, msg: null });
   const down = (tb) => (e) => {
     if (e.button != null && e.button !== 0) return;
@@ -188,12 +211,13 @@ function Floor({ sp, event, save, pick, a, sel, setSel, clearPick }) {
     const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (!d) return;
     e.preventDefault();
-    const p = (event.tablePos || {})[tb.number] || defaultPos(i, tables.length);
+    const p = (event.tablePos || {})[tb.number] || defaultPos(i, tables.length, fw);
     put(tb.number, { x: clamp01(p.x + d[0] * 0.05), y: clamp01(p.y + d[1] * 0.05) });
   };
   const door = event.doorPos;
+  const grid = floorGrid(tables.length, fw);
   return (
-    <div className="neu-bx-floor" ref={ref} data-bx-floor>
+    <div className="neu-bx-floor" ref={ref} data-bx-floor style={{ '--neu-floor-cols': grid.cols, '--neu-floor-rows': grid.rows }}>
       {tables.map((tb, i) => (
         <Puck key={tb.number} tb={tb} pos={posOf(tb, i)} picked={pick} on={sel === tb.number}
           star={!!honoree && tb.guests.some((g) => String(g.name || '').trim().toLowerCase() === honoree)}
@@ -201,7 +225,7 @@ function Floor({ sp, event, save, pick, a, sel, setSel, clearPick }) {
       ))}
       {door
         ? <span className="neu-bx-door" data-bx-door style={{ '--x': door.x, '--y': door.y }}>Door</span>
-        : <button type="button" className="neu-af-key neu-bx-adddoor" data-bx-add-door onClick={() => save({ patch: { doorPos: { x: 0.05, y: 0.5 } }, msg: 'Door placed. Move it in the full floor plan.' })}>Mark the door</button>}
+        : <button type="button" className="neu-af-key neu-bx-adddoor" data-bx-add-door onClick={() => save({ patch: { doorPos: DOOR_DEFAULT }, msg: 'Door placed. Move it in the full floor plan.' })}>Mark the door</button>}
     </div>
   );
 }

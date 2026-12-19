@@ -6852,6 +6852,8 @@ export default function HostShellV2() {
   const [decMore, setDecMore] = useState(null);
   // Where What's counted opens: the slot under its door's line (cohesion F3).
   const [wcSlot, setWcSlot] = useState(null);
+  // The plan-parts bar of Next step, drawn INSIDE the question's plate on the side-rail stage (owner 12/19/2026, reversing 12/17): the plate element it goes into.
+  const [dnPlateSlot, setDnPlateSlot] = useState(null);
   // Who's confirmed: the groups opened past their first three rows on the phone (F6).
   const [whoMore, setWhoMore] = useState({});
   const [ttFoldSlot, setTtFoldSlot] = useState(null);
@@ -13351,6 +13353,7 @@ export default function HostShellV2() {
   // "Plan parts · N of M" twice.
   const dnSpot = neuMode && (shellSide || ipadP) && planView === 'next' && !dayHero && !isPast;
   const dnBarDrawn = !!(dnSpot && partsStands && shellRibbon && shellRibbon.parts && shellRibbon.parts.length);
+  const dnBarInPlate = !!(dnSpot && shellSide && railUp);
   // Guests' photos and questions waiting on the host after the day (owner
   // rulings A and B, 11/16/2026). One renderer for the Plan board and After:
   // her own plan lands on After once its day is past (cohesion batch E), so the
@@ -14302,9 +14305,11 @@ export default function HostShellV2() {
               {neuMode && planView === 'next' && (shellSide || (shellTabs && bp !== 'mobile')) && <NeuShellRail event={event} onOpen={(d) => { const day = typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null; setSheet(day ? { kind: 'calendar', date: day } : { kind: 'calendar' }); if (day) focusLanding(['[data-calendar] [data-cal-picked] button.cal-open']); }} lateAlso={queueLate(queue, event)} />}
               {/* THE DESKTOP'S NEXT STEP (canvas NV1-D / NV1-IL; NeuDeskNext.jsx): the plan's parts as a bar above the plate, and the tile of
                   what is waiting on others under it. The plan's own ribbon and its who-is-confirmed groups, never a second count. */}
-              {dnSpot && (
-                <NeuDnProgress ribbon={partsStands ? shellRibbon : null} open={handledOpen} onToggle={() => setHandledOpen((o) => !o)} />
-              )}
+              {dnSpot && (() => {
+                const bar = <NeuDnProgress ribbon={partsStands ? shellRibbon : null} open={handledOpen} onToggle={() => setHandledOpen((o) => !o)} />;
+                // on the side-rail stage the bar is the first row of the plate (a portal into it, so it is the plate's own child); elsewhere (the tall iPad) it stays above the card
+                return dnBarInPlate ? (dnPlateSlot ? createPortal(bar, dnPlateSlot) : null) : bar;
+              })()}
               {dnSpot && (
                 <NeuDnTiles session={(() => {
                   // steps due today: the Calendar rail's own reader (planCalendar), dated today and not done; the event's own day is not a step
@@ -14544,7 +14549,7 @@ export default function HostShellV2() {
               {/* First-screen bound (F13 foot-pin): a display:contents wrapper — invisible in
                   every mode EXCEPT elegant-ask, where it becomes a 100dvh flex column so the
                   progress hairline pins to the true foot and the see-all sits below it. */}
-              <div className={(elegantMode && (askMode || dayHero || isPast || (listIsCalm && !isPast && days !== null && days > 0))) ? 'escreen on' : 'escreen'}>
+              <div ref={dnBarInPlate ? setDnPlateSlot : undefined} className={(elegantMode && (askMode || dayHero || isPast || (listIsCalm && !isPast && days !== null && days > 0))) ? 'escreen on' : 'escreen'}>
               {/* ELEGANT-MINIMAL PORT (F13 fidelity, host ruling "match Figma exactly"
                   2026-07-17): the ask screen's masthead collapses to ONE tiny eyebrow
                   (countdown · event name, uppercase) — the big serif name + venue + kicker

@@ -1,4 +1,4 @@
-// ─── ONE PROGRESS BAR ON NEXT STEP (owner 12/17/2026: "keep the bar above the card") ───
+// ─── ONE PROGRESS BAR ON NEXT STEP (owner 12/17/2026: "keep the bar above the card"; on the side rail it now sits INSIDE the first plate, owner 12/19/2026 — still one bar) ───
 // On an iPad held upright (820) and a desktop (1440) the Next step screen drew the plan's parts twice when the hero card is one lit button
 // ("Seat your guests.", a vendor clash): the bar above the card (.neu-dn-prog) and the strip inside it (.neu-strip, "Plan parts · 7 of 8").
 // One bar now: the one above the card. The strip stays on the PHONE (390), where it is the only one, and wherever the bar is not drawn.

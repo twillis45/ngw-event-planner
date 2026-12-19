@@ -86,7 +86,7 @@ const dedupe = (host, name, own) => {
 /* the part's progress line ("● ● ● ● The space and access   3 of 4", .neu-dt-kick, ONE class every part page uses for it): the page draws it in a row
    ABOVE its first plate, so the plate did not start on the sidebar's top line. On the rail stage its row is collapsed to nothing (neu-panel-top.css) and
    it is walked, by a transform, into the first plate as the row under the screen's name; the plate gains one row of padding for it. It stays in the page
-   where it is, so nothing is re-parented. The Next step's "Plan parts" bar is not this line and is not moved (owner 12/17/2026). */
+   where it is, so nothing is re-parented. The Next step's "Plan parts" bar is a child of the first plate on the rail (HostShellV2 portals it in; owner 12/19/2026 reversed the 12/17 "bar over the card" note). */
 const KICK = '.gk-part .view > .neu-dt-kick';
 const seatProg = (stage, host, nameEl) => {
   const kicks = [...stage.querySelectorAll(KICK)];

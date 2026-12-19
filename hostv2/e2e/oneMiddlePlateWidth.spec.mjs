@@ -6,33 +6,36 @@
 // so a guest-table bubble is never cut by a hard edge. The phone and the tall iPad have no rail and are not touched. SELF-PINNED (playwright.config.mjs).
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 
-const SIZES = [[1280, 720], [1366, 768], [1373, 800], [1400, 800], [1439, 800], [1440, 900], [1920, 1080], [2560, 1440]];
+// (Next step joined the screens on 12/19/2026: its question's plate is the first plate, the Calendar column the right one. Light joined with it: 1440 and 1920 are measured in both looks.)
+const SIZES = [[1280, 720, 'dark'], [1366, 768, 'dark'], [1373, 800, 'dark'], [1400, 800, 'dark'], [1439, 800, 'dark'], [1440, 900, 'dark'], [1920, 1080, 'dark'], [2560, 1440, 'dark'], [1440, 900, 'light'], [1920, 1080, 'light']];
 // first plate = the middle one; [name in the sidebar, selector of the first plate]
 const SCREENS = [
+  ['Next step', 'NEXT', '.board[data-shell-view="next"] > .hero > .escreen'],
   ['Seats', 'Who sits', '.view.neu-bx > .neu-bx-pane:first-child'], ['Risks', 'Risks', '.view.neu-bx > .neu-bx-pane:first-child'], ['Space', 'Space, seats', '.view.neu-bx > .neu-bx-pane:first-child'], ['Venue', 'Venue', '.view.neu-bx > .neu-bx-pane:first-child'],
   ['Money', 'Your money', '.neu-vp-cols > .neu-vp-a'], ['Food', 'Food, drinks', '.neu-vp-cols > .neu-vp-a'],
   ['Checklist', 'Your checklist', '.neu-ck .neu-bx > .neu-bxp:first-child'], ['Calendar', 'Calendar', '[data-neu-cal-month-plate]'],
 ];
 
-for (const [w, h] of SIZES)
-  test(`the first plate is one width, on the sidebar's line, fades where it scrolls — ${w}x${h}`, async ({ page }) => {
+for (const [w, h, theme] of SIZES)
+  test(`the first plate is one width, on the sidebar's line, fades where it scrolls — ${w}x${h} ${theme}`, async ({ page }) => {
     test.setTimeout(300_000);
     await page.setViewportSize({ width: w, height: h });
-    await page.emulateMedia({ colorScheme: 'dark' });
-    await page.addInitScript(() => {
-      localStorage.setItem('ngw-theme', 'dark');
+    await page.emulateMedia({ colorScheme: theme });
+    await page.addInitScript((th) => {
+      localStorage.setItem('ngw-theme', th);
       if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
       localStorage.setItem('ngw-hostv2-last-event', 'ev-x-wanda'); localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
       localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
-    });
+    }, theme);
     await page.clock.setFixedTime(new Date('2026-11-24T10:00:00'));
-    await page.goto('?elegant=1&neu=1&theme=dark'); await settled(page);
+    await page.goto('?elegant=1&neu=1&theme=' + theme); await settled(page);
     const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();
     await page.waitForTimeout(800);
     const bad = []; const rows = [];
     for (const [name, open, sel] of SCREENS) {
       await page.locator('[data-shell-place]').first().click().then(() => page.waitForTimeout(300));
-      await openSectionByName(page, open, { timeout: 6000 }); await page.waitForTimeout(2000);
+      if (open === 'NEXT') await page.locator('[data-shell-place]').filter({ hasText: 'Next step' }).first().click(); else await openSectionByName(page, open, { timeout: 6000 });
+      await page.waitForTimeout(2000);
       const m = await page.evaluate((s) => {
         const probe = document.createElement('div'); const stage = document.querySelector('.stagewrap[data-rail="1"]');
         probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--neu-mid-plate-max)'; stage.appendChild(probe);
@@ -68,7 +71,7 @@ for (const [w, h] of SIZES)
       if (Math.abs(m.top - m.rail) > 1) bad.push(`${name}: first plate starts at ${m.top}, the sidebar at ${m.rail}`);
       // a first plate is min(the token, the even share of its row with the plate beside it): Your money and Food keep their fixed 470 column; the five that split a row
       // (Seats, Space, Venue, Risks, Checklist, Calendar) give way to an even split below 1440, so the plate beside them (a floor plan, the Calendar's list) is never squeezed narrower than they are
-      const fixedCol = name === 'Money' || name === 'Food';
+      const fixedCol = name === 'Money' || name === 'Food' || name === 'Next step';   // Next step's column is the token wide, the Calendar column takes the rest
       const want = fixedCol ? m.token : Math.min(m.token, Math.round((m.w + m.right) / 2));
       if (!fixedCol && Math.abs(m.w - want) > 2) bad.push(`${name}: first plate ${m.w}px, expected min(token ${m.token}, even share) = ${want}px`);
       if (fixedCol && m.right >= 300 && m.w < m.token - 1) bad.push(`${name}: first plate ${m.w}px is narrower than the token ${m.token}px with ${m.right}px left for the plate beside it`);

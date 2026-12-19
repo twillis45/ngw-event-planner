@@ -76,15 +76,28 @@
 /* ── Seats (BX-seats): the floor, a carved room with raised tables; the one you chose is pressed and ringed ── */
 [data-neu] .neu-bx-seg{ width:auto; flex:none; }
 [data-neu] .neu-bx-seg button{ padding:0 var(--neu-sp-gap); }
-[data-neu] .neu-bx-floor{ position:relative; flex:none; height:var(--neu-sz-floor); border-radius:var(--neu-r-tray); background:var(--neu-c-well); box-shadow:var(--neu-carve); overflow:hidden; touch-action:none; }
+/* THE FLOOR'S FIT, ONE RULE AT EVERY WIDTH (owner 12/19/2026: "Seats with more than 16 tables overlaps at every width", "'Mark the door' overlaps a table chip").
+   The tables sit on a grid of --neu-floor-cols by --neu-floor-rows (NeuBxB.jsx, floorGrid). A table is the token size (--neu-sz-puck) or what the floor leaves for its grid,
+   whichever is less: across, the floor's width less a gap between each of the columns, over columns + 1 (a table's centers run the floor's width less one table, so the table
+   counts once more); down, the same with the floor's height less the door's strip. The floor is the token tall, and one row of tables (--neu-sz-floorRow) taller for each row
+   past what the token holds, so a big plan grows downward instead of shrinking its tables to dots. The bottom strip is the door's: "Mark the door", and the door once the key has
+   placed it, sit in it, and the tables leave it free. A table the host has dragged stays where she put it. The same rule at every width, so the 1280 to 1439 shrink that used to
+   stand in for it (neu-panel-top.css) is gone. */
+[data-neu] .neu-bx-floor{
+  --neu-floor-strip:calc(var(--neu-sz-tap) + var(--neu-sp-gap) + var(--neu-sp-gapTight));
+  --neu-floor-p:min(var(--neu-sz-puck), calc((100cqw - var(--neu-floor-cols, 1) * var(--neu-sp-gapTight)) / (var(--neu-floor-cols, 1) + 1)), calc((100cqh - var(--neu-floor-strip) - var(--neu-floor-rows, 1) * var(--neu-sp-gapTight)) / (var(--neu-floor-rows, 1) + 1)));
+  container-type:size; height:max(var(--neu-sz-floor), calc(var(--neu-floor-rows, 1) * var(--neu-sz-floorRow) + var(--neu-floor-strip)));
+}
+[data-neu] .neu-bx-floor{ position:relative; flex:none; border-radius:var(--neu-r-tray); background:var(--neu-c-well); box-shadow:var(--neu-carve); overflow:hidden; touch-action:none; }
 [data-neu] .neu-bx-puck{
-  position:absolute; left:calc(var(--neu-sz-puck) / 2 + var(--x) * (100% - var(--neu-sz-puck))); top:calc(var(--neu-sz-puck) / 2 + var(--y) * (100% - var(--neu-sz-puck)));
-  width:var(--neu-sz-puck); height:var(--neu-sz-puck); transform:translate(-50%, -50%); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; padding:0;
+  position:absolute; left:calc(var(--neu-floor-p) / 2 + var(--x) * (100% - var(--neu-floor-p))); top:calc(var(--neu-floor-p) / 2 + var(--y) * (100% - var(--neu-floor-strip) - var(--neu-floor-p)));
+  width:var(--neu-floor-p); height:var(--neu-floor-p); transform:translate(-50%, -50%); overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; padding:0;
   border:0; border-radius:var(--neu-r-pill); font:inherit; color:var(--neu-c-ink); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); cursor:grab; touch-action:none;
 }
 [data-neu] .neu-bx-puck.is-over .neu-bx-puck-s{ color:var(--neu-c-ink); font-weight:700; }
-[data-neu] .neu-bx-puck-n{ font-size:var(--neu-ty-label); }
-[data-neu] .neu-bx-puck-s{ font-size:var(--neu-ty-small); color:var(--neu-c-muted); }
+[data-neu] .neu-bx-puck-n{ font-size:min(var(--neu-ty-label), calc(var(--neu-floor-p, var(--neu-sz-puck)) / 4)); }
+[data-neu] .neu-bx-puck-n, [data-neu] .neu-bx-puck-s{ max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+[data-neu] .neu-bx-puck-s{ font-size:min(var(--neu-ty-small), calc(var(--neu-floor-p, var(--neu-sz-puck)) / 5)); color:var(--neu-c-muted); }
 [data-neu] .neu-bx-puck-n{ display:inline-flex; align-items:center; gap:var(--neu-sp-gapRow); }
 [data-neu] .neu-bx-star{ flex:none; color:var(--neu-c-ink2); }
 [data-neu] .neu-bx-door{

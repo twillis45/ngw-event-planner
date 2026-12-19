@@ -26,7 +26,7 @@ const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
-  // Its own viewports, 1440x900, 860x430 and 1920x1080, dark (every content plate starts on the sidebar's top line; owner 12/18/2026).
+  // Its own viewports, 1440x900, 860x430 and 1920x1080, dark, plus 1440 and 1920 light (every content plate, Next step and Guests too, starts on the sidebar's top line; owner 12/18/2026).
   '**/panelTopsAlign.spec.mjs',
   // Its own viewports, eleven sizes from 2560x1440 to 390x844, dark (on the rail: exactly one screen name, no Back link, no page title over the plates, the ⋯ inside its plate; with no rail: Back and title stay; owner 12/18/2026).
   '**/noBackNoTitleOnTheRail.spec.mjs',
@@ -35,6 +35,8 @@ const SELF_PINNED = [
   '**/oneMiddlePlateWidth.spec.mjs',
   // Its own viewports, 1280x720 to 2560x1440, dark (the plates of every rail screen: one gutter apart, one inset at the group's ends; owner 12/18/2026, slice 2).
   '**/onePlateGutter.spec.mjs',
+  // Its own viewports, 1280x720, 1440x900 and 1920x1080, dark and light (Seats: every table fits the floor with 17, 24 and 40 tables, the door has its place; owner 12/19/2026).
+  '**/theSeatsFloorFitsEveryTable.spec.mjs',
   // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (Everything that went out: each row is a stack, person, what it was, how and when, the status beside it, measured and looked at; owner 12/18/2026).
   '**/wentOutRowsAreStacked.spec.mjs',
   // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (Next step draws the plan's parts once: the bar above the card on an iPad and a desktop, the strip on the phone; owner 12/17/2026).

@@ -2,6 +2,16 @@
   {
     "date": "2026-12-19",
     "through": "next",
+    "headline": "Next step, Guests and Seats start on the same line as the rest",
+    "bullets": [
+      "On a desktop or a wide tablet, Next step's plan-parts bar is now the first row inside the question's card, under its name, and the card starts level with the sidebar. The Calendar column beside it sits one gutter away.",
+      "Guests starts its question's card on that same line, with the \u201cPlanning for\u201d line just under it.",
+      "Seats with 17 or more tables now fits every table without overlap, and \u201cMark the door\u201d and the door sit in their own strip under the tables."
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "through": "next",
     "headline": "The Date tile stays lit while its page is open",
     "bullets": [
       "In the sidebar, pressing Date keeps its tile selected for as long as Date & time is open, the same as Venue, Guests or Your money. Before, no tile showed where you were."

@@ -376,6 +376,8 @@
     "dayCell": 56,
     "railKnob": 20,
     "floor": 380,
+    "floorRow": 80,
+    "puckMin": 48,
     "puck": 84,
     "rowTall": 56,
     "dnSegBox": 8,
