@@ -1,6 +1,6 @@
 """POST /api/venue/read — the public facts on ONE venue web page the host pasted.
 
-Host-directed and single-page: it reads the one link it is given, never follows links, never stores a page, and
+Signed-in hosts only. Host-directed and single-page: it reads the one link it is given, never follows links, never stores a page, and
 returns only a fixed set of facts (name, address parts, phone, email, the page's host). It is the venue's own
 public page, read the way a person would read it; the phone and email it returns are offered to the host with
 their source and are never added to any shared directory. Not a search: no query ever goes to a search engine.
@@ -12,11 +12,12 @@ reset on a deploy and are per worker. The extraction runs in a worker thread und
 """
 import asyncio
 import time
-from typing import Dict, List
+from typing import Dict, List, Optional
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Header, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
+from ..auth import require_planner
 from ..venue_facts import extract_venue_facts
 from ..client_ip import client_ip as _client_ip
 from ..venue_read import VenueReadError, fetch_public_page
@@ -79,8 +80,16 @@ def _allowed(ip: str) -> bool:
 
 
 @router.post("/read", response_model=VenueFacts)
-async def read_venue_page(body: VenueReadIn, request: Request):
+async def read_venue_page(
+    body: VenueReadIn,
+    request: Request,
+    authorization: Optional[str] = Header(default=None),
+    x_planner_token: Optional[str] = Header(default=None),
+):
     global _inflight
+    # Signed-in hosts only (owner, 12/19/2026): an anonymous caller could otherwise fill the in-flight slots with slow
+    # pages. Checked before the rate limit so a refused caller uses none of it.
+    await require_planner(authorization, x_planner_token)
     if not _allowed(_client_ip(request)) or _inflight >= MAX_INFLIGHT:
         raise HTTPException(status_code=429, detail=_BUSY)
     _inflight += 1

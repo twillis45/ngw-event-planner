@@ -11,7 +11,7 @@ from the SHA under test.
 - **public** routes take no sign-in on purpose. The reason names what stands in for it,
   usually an unguessable code or token in the path or body.
 
-148 method-and-path pairs: 92 gated, 56 public.
+148 method-and-path pairs: 93 gated, 55 public.
 
 | Method | Path | Access | Source |
 |---|---|---|---|
@@ -156,7 +156,7 @@ from the SHA under test.
 | GET | `/api/stripe/status` | public: config presence only | `app/routers/stripe_payments.py stripe_status()` |
 | GET | `/api/stripe/verify-session` | gate: require_planner | `app/routers/stripe_payments.py verify_session()` |
 | POST | `/api/stripe/webhook` | gate: stripe.Webhook.construct_event | `app/routers/stripe_payments.py stripe_webhook()` |
-| POST | `/api/venue/read` | public: host-pasted venue page read: one https URL, every SSRF guard in app/venue_read.py, fixed facts back, nothing stored or logged, 10 reads a minute per caller address and 8 in flight (app/routers/venue.py) | `app/routers/venue.py read_venue_page()` |
+| POST | `/api/venue/read` | gate: require_planner | `app/routers/venue.py read_venue_page()` |
 | GET | `/api/weather/geocode` | public: public reference data; spends OUR OpenWeather quota | `app/routers/weather.py geocode()` |
 | GET | `/api/weather/onecall` | public: public reference data; spends OUR OpenWeather quota | `app/routers/weather.py onecall()` |
 | GET | `/api/weather/status` | public: config presence only | `app/routers/weather.py weather_status()` |

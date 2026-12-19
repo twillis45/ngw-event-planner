@@ -20,6 +20,14 @@ PUBLIC = "93.184.216.34"
 PAGE = b"<html><head><title>Hall</title></head><body>ok</body></html>"
 
 
+@pytest.fixture(autouse=True)
+def _a_host_is_signed_in(monkeypatch):
+    # The route needs a signed-in host (test_venue_read_needs_sign_in.py tests the refusal); these tests are about the read.
+    async def signed_in(*args):
+        return {"id": "host-1", "via": "supabase"}
+    monkeypatch.setattr(venue_router, "require_planner", signed_in)
+
+
 def resolver_for(table):
     calls = []
 
