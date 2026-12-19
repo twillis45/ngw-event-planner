@@ -581,6 +581,9 @@ export function applyStudioMatte(override) {
   set('--neu-c-accent', NEU.accent);
   // Every selection / current bar (neuTokens.bar.color names the color key; default accent): one variable, so the accent moves every bar.
   set('--neu-c-bar', NEU[NEU_TOKENS.bar.color]);
+  // THE BIG CONTROL'S GLOW (neuTokens.selGlow; owner 12/19/2026): light is stronger than dark, so it reads as clearly on the light plate.
+  { const G = NEU_TOKENS.selGlow, th = isLight ? 'light' : 'dark', bar = NEU[G.color[th]];
+    set('--neu-sel-glow', `inset 0 0 0 ${G.ring}px color-mix(in srgb, ${bar} ${G.ringMix[th]}%, transparent), inset 0 0 ${G.blur[th]}px ${G.spread[th]}px color-mix(in srgb, ${bar} ${G.glowMix[th]}%, transparent)`); }
   // Words on a filled accent pill (owner 12/11 pop-up card): deep ink, 7:1 on the accent.
   set('--neu-c-on-accent', NEU.onAccent);
   // Focus rings draw in the focus token itself: ONE colour, so the ring that renders is the one the 3:1 gate (theDepthLookIsAccessible) measures.

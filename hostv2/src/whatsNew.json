@@ -2,6 +2,16 @@
   {
     "date": "2026-12-19",
     "through": "next",
+    "headline": "Big selected controls glow instead of showing a bar",
+    "bullets": [
+      "A selected sidebar tile or row, Your plan row, or option in a segmented bar now stays pressed in with a blue glow all the way around its edge, so you can spot it at a glance.",
+      "The glow is deeper blue in the light theme than in the dark one, so it reads as clearly on a light page.",
+      "Small controls such as the Guests counts, reply keys and chips still use the short blue bar on the left."
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "through": "next",
     "headline": "The Date tile stays lit while its page is open",
     "bullets": [
       "In the sidebar, pressing Date keeps its tile selected for as long as Date & time is open, the same as Venue, Guests or Your money. Before, no tile showed where you were."

@@ -77,7 +77,7 @@ export function classify(all, exceptions = loadExceptions()) {
     const key = r.file + ' :: ' + r.sel.replace(/(\[data-neu\])+/g, '[data-neu]').replace(/\s+/g, ' ');
     const exc = r.file === RECIPE_FILE ? null : exceptions.find((e) => key === e.rule || (e.selector && r.sel.includes(e.selector) && (!e.file || e.file === r.file)));
     let group;
-    if (r.file === RECIPE_FILE || /var\(--neu-sel\)|--neu-c-bar/.test(r.decls)) group = 1;
+    if (r.file === RECIPE_FILE || /var\(--neu-sel\)|var\(--neu-sel-glow\)|--neu-c-bar/.test(r.decls)) group = 1;
     else if (PRESSED.test(r.decls) && BAR.test(r.decls)) group = 2;
     else if (!r.neuScoped && classesOf(lastCompound(r.sel)).some((c) => neuControls.has(c))) group = 4;
     else group = 3;
