@@ -85,8 +85,8 @@ for (const [label, size] of [['390', { width: 390, height: 844 }], ['1440', { wi
       const TOWN = 'Punta Brava, Quintana Roo, Mexico';
       const currently = page.locator('[data-venue-currently] b').first();
       await expect(currently).toHaveText(`Nizuc Resort & Spa · ${TOWN}`);
-      // (the old masthead tile `.ev-venue` is not drawn by the board layout the shell now uses; the hero and Currently carry the place)
-      await expect(page.locator('[data-part-hero]').first()).toContainText('Nizuc Resort & Spa');
+      // (the old masthead tile `.ev-venue` and `[data-part-hero]` are not drawn by the board layout the shell now uses; Currently and the page body carry the place)
+      await expect(page.locator('body')).toContainText('Nizuc Resort & Spa');
       await expect(page.locator('body')).toContainText(TOWN);
       expect(await page.locator('body').innerText()).not.toContain('Punta Brava, Punta Brava');
     });
