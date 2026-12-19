@@ -895,5 +895,49 @@
    "host": "",
    "diets": {}
   }
+ },
+ {
+  "id": "venue-outside-the-us",
+  "event": {
+   "venue": "Nizuc Resort & Spa",
+   "venueKind": "venue",
+   "venueCity": "Punta Brava",
+   "venueRegion": "Quintana Roo",
+   "venueCountry": "MX",
+   "venueCountryName": "Mexico",
+   "date": "2027-03-20"
+  },
+  "expect": {
+   "line": "Nizuc Resort & Spa · Punta Brava, Quintana Roo, Mexico",
+   "town": "Punta Brava, Quintana Roo, Mexico",
+   "head": "Nizuc Resort & Spa",
+   "tail": "Punta Brava, Quintana Roo, Mexico",
+   "isHome": false,
+   "days": "Saturday, March 20",
+   "host": "",
+   "diets": {}
+  }
+ },
+ {
+  "id": "venue-in-a-country-the-table-lacks",
+  "event": {
+   "venue": "Example Lodge",
+   "venueKind": "venue",
+   "venueCity": "Mahe",
+   "venueRegion": "Mahe Island",
+   "venueCountry": "SC",
+   "venueCountryName": "Seychelles",
+   "date": "2027-03-20"
+  },
+  "expect": {
+   "line": "Example Lodge · Mahe, Mahe Island, Seychelles",
+   "town": "Mahe, Mahe Island, Seychelles",
+   "head": "Example Lodge",
+   "tail": "Mahe, Mahe Island, Seychelles",
+   "isHome": false,
+   "days": "Saturday, March 20",
+   "host": "",
+   "diets": {}
+  }
  }
 ]

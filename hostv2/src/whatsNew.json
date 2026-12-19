@@ -2,6 +2,16 @@
   {
     "date": "2026-12-19",
     "through": "next",
+    "headline": "Paste a venue's website",
+    "bullets": [
+      "When a plan's venue has no town yet, the key under the venue field, \u201cPaste the venue\u2019s website\u201d, reads the page you give it and shows the name, address and phone it found, with where each came from. Nothing is saved until you tap Use these.",
+      "A venue outside the US, found by name, keeps its region and country in the venue line, and the guest invite, vendor brief and helper pages say it the same way.",
+      "You need to be signed in for the page to be read; signed out, no request is made."
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "through": "next",
     "headline": "The Date tile stays lit while its page is open",
     "bullets": [
       "In the sidebar, pressing Date keeps its tile selected for as long as Date & time is open, the same as Venue, Guests or Your money. Before, no tile showed where you were."

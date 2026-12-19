@@ -147,6 +147,7 @@ PUBLIC_EVENT_FIELDS = (
     #                  the values the host app writes (_RULES); public_rsvp
     #                  enforces the first two on every submit.
     "deckLine", "secondaryType", "venueStreet", "venueZip", "venueKind", "venueConfirmed",
+    "venueRegion", "venueCountry", "venueCountryName",
     # hostPhoto (owner, 11/24/2026): the VERSION of the host's photo. Listed so
     # the guest-visible set is written down in one place; _resolve_event drops
     # whatever the event's JSON holds and sets it only from her account.
@@ -196,20 +197,7 @@ def _rate_check(bucket: str, limit: int):
     return True, 0
 
 
-def _client_ip(request: Request) -> str:
-    # Used only as a rate-limit bucket, never trusted for authz.
-    #
-    # X-Forwarded-For is a client-controllable, comma-separated chain
-    # (client, proxy1, proxy2, ...). The FIRST hop is attacker-supplied and trivially
-    # spoofable/rotatable — using it lets one caller dodge the per-IP limit by sending
-    # a fresh fake IP each request. On Render the trusted client IP is the LAST hop
-    # appended by the platform's own proxy, so we take the rightmost entry.
-    xff = request.headers.get("x-forwarded-for")
-    if xff:
-        hops = [h.strip() for h in xff.split(",") if h.strip()]
-        if hops:
-            return hops[-1]
-    return request.client.host if request.client else "unknown"
+from ..client_ip import client_ip as _client_ip  # the one rightmost-hop reader (moved to app/client_ip.py)
 
 
 def _enforce(request: Request, code: str, *, per_code: bool):
