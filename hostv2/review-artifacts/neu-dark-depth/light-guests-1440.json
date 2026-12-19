@@ -1,0 +1,21 @@
+{
+ "vars": {
+  "--neu-c-page": "#E6E9ED",
+  "--neu-c-sh-light": "#FFFFFF",
+  "--neu-c-sh-light2": "#FFFFFF",
+  "--neu-c-rim-bottom": "inset 0 0 0 0 transparent",
+  "--neu-c-rim-lo-line": "inset -1px 0px 0 #787E87, inset -0.866px -0.5px 0 #787E87, inset -0.5px -0.866px 0 #787E87, inset 0px -1px 0 #787E87",
+  "--neu-c-rim-edge": "inset 1px 0px 0 #787E87, inset 0.866px 0.5px 0 #787E87, inset 0.5px 0.866px 0 #787E87, inset 0px 1px 0 #787E87",
+  "--neu-c-rim-carve": "inset 1px 0px 0 #787E87, inset 0.866px 0.5px 0 #787E87, inset 0.5px 0.866px 0 #787E87, inset 0px 1px 0 #787E87"
+ },
+ "boxes": {
+  "raised": null,
+  "well": {
+   "x": 40,
+   "y": 32,
+   "w": 300,
+   "h": 836,
+   "sh": "rgb(195, 201, 211) 7px 7px 14px 0px, rgb(255, 255, 255) -7px -7px 14px 0px, rgb(120, 126, 135) -1px 0px 0px 0px inset, rgb(120, 126, 135) -0.866px -0.5px 0px 0px inset, rgb(120, 126, 135) -0.5px -0.866px 0px 0px inset, rgb(120, 126, 135) 0px -1px 0px 0px inset, rgb(255, 255, 255) 1px 0px 0px 0px inset, rgb(255, 255, 255) 0.866px 0.5px 0px 0px inset, rgb(255, 255, 255) 0.5px 0.866px 0px 0px inset, "
+  }
+ }
+}

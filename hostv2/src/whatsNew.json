@@ -2,6 +2,14 @@
   {
     "date": "2026-12-19",
     "through": "next",
+    "headline": "Dark mode tiles look molded, like light",
+    "bullets": [
+      "In the dark theme, tiles now have a shaded lower lip and a softer edge, and the highlight above them is brighter, so they read as raised the way they do in light. Light is unchanged."
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "through": "next",
     "headline": "The Date tile stays lit while its page is open",
     "bullets": [
       "In the sidebar, pressing Date keeps its tile selected for as long as Date & time is open, the same as Venue, Guests or Your money. Before, no tile showed where you were."

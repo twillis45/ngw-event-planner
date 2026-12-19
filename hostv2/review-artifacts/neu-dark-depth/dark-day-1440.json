@@ -1,0 +1,21 @@
+{
+ "vars": {
+  "--neu-c-page": "#1E2024",
+  "--neu-c-sh-light": "#383C43",
+  "--neu-c-sh-light2": "#3B3F46",
+  "--neu-c-rim-bottom": "inset 0 -1px 0 #0F1012",
+  "--neu-c-rim-lo-line": "inset 0 -1px 0 #0F1012",
+  "--neu-c-rim-edge": "inset 1px 0px 0 #3A3E45, inset 0.866px 0.5px 0 #3A3E45, inset 0.5px 0.866px 0 #3A3E45, inset 0px 1px 0 #3A3E45, inset 0 -1px 0 #0F1012",
+  "--neu-c-rim-carve": "inset -1px 0px 0 #686D75, inset -0.866px -0.5px 0 #686D75, inset -0.5px -0.866px 0 #686D75, inset 0px -1px 0 #686D75"
+ },
+ "boxes": {
+  "raised": null,
+  "well": {
+   "x": 40,
+   "y": 32,
+   "w": 300,
+   "h": 836,
+   "sh": "color(srgb 0.0666667 0.0705882 0.0823529 / 0.8) 4px 5px 10px 0px, color(srgb 0.219608 0.235294 0.262745 / 0.8) -3px -3px 6px 0px, rgb(58, 62, 69) 1px 0px 0px 0px inset, rgb(58, 62, 69) 0.866px 0.5px 0px 0px inset, rgb(58, 62, 69) 0.5px 0.866px 0px 0px inset, rgb(58, 62, 69) 0px 1px 0px 0px inset, rgb(15, 16, 18) 0px -1px 0px 0px inset, color(srgb 0.0666667 0.0705882 0.0823529 / 0.6) 0px 0px 0px 1p"
+  }
+ }
+}
