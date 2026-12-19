@@ -1,6 +1,7 @@
 // The helping mark's words and its one source: guestHelperRolesMap is what guestHelperRoles reads, so "is this guest helping" has one answer.
 import { describe, it, expect } from 'vitest';
 import { guestHelperRoles, guestHelperRolesMap } from '@app/lib/helperResponsibility';
+import { playbookCapacity } from '@app/lib/playbooks';
 import { helpingLine, helpingAria, helpingGuests } from '@app/lib/guestHelping';
 
 const ev = {
@@ -23,5 +24,15 @@ describe('helping words', () => {
   });
   it('keeps only the guests with a job', () => {
     expect(helpingGuests(ev.guests, guestHelperRolesMap(ev)).map((g) => g.id)).toEqual(['a']);
+  });
+  it('a supply someone brings (the What to bring "helper brings?" field) reads Bringing, a real folding-chairs guest', () => {
+    const base = { type: 'Cookout', guests: [{ id: 'a', name: 'Dana Ortiz' }], guestEstimate: 30, guestMode: 'count' };
+    const it = (playbookCapacity(base).items || []).find((x) => x && !x.skipped);
+    expect(it, 'the Cookout playbook has a What to bring item').toBeTruthy();
+    const e = { ...base, capacityHelpers: { [it.key]: 'Dana Ortiz' } };
+    const roles = guestHelperRoles(e, 'a');
+    expect(roles.map((r) => r.itemType)).toEqual(['supply']);
+    expect(helpingLine(roles)).toBe('Bringing · ' + (it.short || it.item));
+    expect(helpingAria(roles)).toMatch(/^bringing /);
   });
 });

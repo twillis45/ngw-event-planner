@@ -325,7 +325,7 @@ export default function NeuGuestsBody({ p }) {
   const find = p.find !== undefined ? p.find : ownFind; const setFind = p.setFind || setOwnFind;
   const showReplies = trackReplies && (ps.sent || guests.some((g) => rsvpState(g) !== 'pending'));
   const asking = qs.length > 0;
-  const helpMap = p.helpMap || null; const helpN = helpMap ? helpingGuests(guests, helpMap).length : 0; const helpOn = !!p.helpOn && helpN > 0;
+  const helpMap = p.helpMap || null; const helpN = helpMap ? helpingGuests(guests, helpMap).length : 0; const helpOn = !!p.helpOn && helpN > 0 && named >= FIND_FROM; // the key lives from FIND_FROM names, so the filter does too (as activeReplyKey does)
   const nudgedNote = showReplies ? nudgedWord(guests) : null;
   return (
     <div className="neu-g" data-neu-guests>

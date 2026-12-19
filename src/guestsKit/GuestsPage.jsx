@@ -701,7 +701,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const openGroup = group === null || (group && guests.some((g) => rsvpState(g) === group)) ? group : (layout === 'split' && guests.length ? rsvpState((open != null && guests.find((g) => g.id === open)) || guests[0]) : null);
   // WHO HAS A JOB (owner 12/19/2026): one read, helperResponsibility.guestHelperRolesMap, shared by the token, the row, the Helping key and the sheet. Depth look only.
   const helpMap = useMemo(() => (selectOn ? guestHelperRolesMap(ev) : null), [selectOn, ev]);
-  const helpShown = neuPlate && helpOn && helpMap && helpingGuests(guests, helpMap).length > 0;
+  const helpShown = neuPlate && helpOn && named >= FIND_FROM && helpMap && helpingGuests(guests, helpMap).length > 0;
   const shown = neuPlate ? (helpShown ? helpingGuests : (x) => x)(shownGuests(guests, replyOn, finding ? find : ''), helpMap) : finding ? findGuests(guests, find) : openGroup ? guests.filter((g) => rsvpState(g) === openGroup) : guests;
   const opened = open != null ? guests.find((g) => g.id === open) : null;
   const tablet = layout !== 'phone';

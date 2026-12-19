@@ -24,12 +24,12 @@ const EV = {
   ],
   guests: NAMES.map((name, i) => ({ id: 'g' + i, name, rsvp: RS[i], email: 'g' + i + '@example.com', phone: '555-01' + String(i).padStart(2, '0') })),
 };
-const boot = async (page, theme = 'dark') => {
+const boot = async (page, theme = 'dark', ev = EV) => {
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
-  }, EV);
+  }, ev);
   await page.goto('?elegant=1&neu=1&theme=' + theme); await settled(page);
   const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click().catch(() => {});
   await openSectionByName(page, 'Guests'); await sheetSettled(page);
@@ -81,6 +81,18 @@ test('the open guest lists what they are helping with and its state', async ({ p
   await expect(list).toContainText('Helping with');
   await expect(list).toContainText('Set up the tables');
   await expect(list).toContainText('Not confirmed');
+});
+
+test('the Helping filter lets go when the list falls under the Find floor (8 names), so it never sticks with no key to clear it', async ({ page }) => {
+  const eight = { ...EV, id: 'e2e-hm-8', guests: EV.guests.slice(0, 8) };
+  await boot(page, 'dark', eight);
+  await page.locator('[data-helping-key]').click();
+  await expect(page.locator('[data-neu-rows] [data-guest]')).toHaveCount(2);
+  await page.locator('[data-neu-rows] [data-guest]', { hasText: 'Dana Ortiz' }).first().click(); await sheetSettled(page);
+  await page.getByRole('button', { name: /^Remove Dana Ortiz/ }).click(); await settled(page);
+  await expect(page.locator('[data-helping-key]')).toHaveCount(0);
+  await expect(page.locator('[data-tok]')).toHaveCount(7);
+  await expect(page.locator('[data-neu-rows]')).toHaveCount(0);
 });
 
 for (const theme of ['dark', 'light']) {

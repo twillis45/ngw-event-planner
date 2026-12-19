@@ -1,9 +1,10 @@
 // THE HELPING MARK'S WORDS (owner 12/19/2026, "Option 1"). Who is helping is NOT decided here: it is helperResponsibility's
 // guestHelperRolesMap (the one read behind guestHelperRoles and the Helpers panel). This file only words what that read returns,
 // so the token, the row, the key and the sheet say the same thing. A guest with no responsibility gets no mark.
-// Bringing = every job is a dish (a food item with a name on it); anything else, or a mix, is Helping.
+// Bringing = every job is something brought: a dish (food) or a supply line (the "helper brings?" field on What to bring). Anything else, or a mix, is Helping.
 const labels = (roles) => (roles || []).map((r) => String(r.label || '').trim()).filter(Boolean);
-const bringing = (roles) => roles.length > 0 && roles.every((r) => r.itemType === 'food');
+const BRINGS = new Set(['food', 'supply']);
+const bringing = (roles) => roles.length > 0 && roles.every((r) => BRINGS.has(r.itemType));
 
 /** "Bringing · Potato salad" / "Helping · Set up the tables, Potato salad"; '' when the guest has no job. */
 export function helpingLine(roles) {
