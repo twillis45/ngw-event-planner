@@ -380,6 +380,7 @@ import { eventContextNudge } from '@app/lib/eventContextNudges';
 import { derivePlaceIntelligence, placeIsOutdoors, outdoorsGuess } from '@app/lib/placeIntelligence';
 import { budgetHeroCopy, estimateShortfallNote, stayOnTopOfTheRangeNote, expectedHeadroom, afterSpendVerdict, budgetAskCopy, notIncludedLine } from '@app/lib/budgetCopy';
 import { budgetOverPanel, openStepsNeedYou, moneyPartLabel } from '@app/lib/budgetOverPanel';
+import { lateAndDueNowWords } from '@app/lib/openSteps';
 import { CRAB_REFERENCE_MARKET } from '@app/lib/crabServing';
 import { priceSourceNote } from '@app/lib/priceBasis';
 import { rosOverlapCount, rosSlotTime } from '@app/lib/rosOverlap';
@@ -13877,8 +13878,8 @@ export default function HostShellV2() {
                   </button>
                 );
             };
-            // The Date & time page is open (sheet.kind 'date', or its parts-kit page): its tile wears the selected look, as a section row does (railRow's `here`).
-            const dateHere = !!sheet && (sheet.kind === 'date' || (sheet.kind === 'parts-kit' && sheet.page === 'date'));
+            // The Date & time page is open (sheet.kind 'date'): its tile wears the selected look, as a section row does (railRow's `here`).
+            const dateHere = !!sheet && sheet.kind === 'date';
             const railPart = (p, key) => {
               const here = dateHere && (p.id === 'datetime' || p.id === 'date');
               return (
@@ -16407,7 +16408,7 @@ export default function HostShellV2() {
                       switch (sec.key) {
                         // One count (lib/openSteps): "left", with the past-window part
                         // named in the same words as the alert and the checklist row.
-                        case 'tasks': { const p = Number(sec.past) || 0; return n ? `${n} plan step${n === 1 ? '' : 's'} left${p ? ` · ${p} late` : ''}` : 'Plan steps — nothing open'; }
+                        case 'tasks': { const w = lateAndDueNowWords(Number(sec.late) || 0, Number(sec.past) || 0); return n ? `${n} plan step${n === 1 ? '' : 's'} left${w ? ` · ${w}` : ''}` : 'Plan steps — nothing open'; }
                         // Rule 12: n is the list's remainder; rentals are their own fact,
                         // so "all in hand" only when none of them is open either.
                         case 'shopping': { const g = Number(sec.openGear) || 0; const l = sec.listLeft != null ? Number(sec.listLeft) || 0 : n; return l ? `${l} item${l === 1 ? '' : 's'} still to get` : g ? `${g} rental${g === 1 ? '' : 's'} still to sort` : 'Shopping — all in hand'; }

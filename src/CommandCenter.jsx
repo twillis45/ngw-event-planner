@@ -79,7 +79,7 @@ import { labelFor, labelsOn } from './lib/presentationLabels'; // Sprint 57C Pha
 // Stage C (single-source task convergence): readiness counts engine-satisfied work
 // even when the host never ticks a box. effectiveDone = task.done || taskSatisfied.
 import { effectiveDone, taskSatisfied } from './lib/taskEngine';
-import { openStepCounts } from './lib/openSteps';
+import { openStepCounts, lateAndDueNowWords } from './lib/openSteps';
 // POP-1/WOW-1: read-only Workstream composition — groups existing vendor data
 // by workstream (Venue/Photography/Food/...) instead of eventPlan/Vendors each
 // computing their own flat vendor tally. See src/lib/workstreams.js header +
@@ -1084,14 +1084,18 @@ export function getEventReadiness(event) {
   // band-aid in confidenceGrammar (a /^No\b/ note-regex downgrading the tier) which in turn
   // let a REAL at-risk row be downgraded whenever its note happened to start with "No".
   // UNKNOWN is the honest status for an empty ledger, and now the whole chain can be honest.
+  // ONE VERDICT ON "LATE" (12/19/2026): the note used to print `past` as "N late", so What's
+  // counted said "3 late" over a Next step, Checklist, Calendar and rail that said "Due now".
+  // "Late" is the verdict (`late`); a step past its window that could never have been reached
+  // is "due now", and the note says so in the Checklist's own words.
+  const lateNote = lateAndDueNowWords(overdueCount, pastCount);
   if      (tasksTotal === 0)                   timelineR = { status: 'UNKNOWN',  label: 'Not started', note: 'No tasks yet' };
-  // ONE COUNT (owner, 11/26/2026: "App is lying somewhere"): the note prints
-  // openSteps' `past`, the number the day-of alert and the run-through card
-  // print; the color still weighs only `late` (overdueCount: due after the plan
-  // was made). `overdue` and `past` ride as fields so readers stop parsing words.
-  else if (overdueCount > 2)                   timelineR = { status: 'AT_RISK',  label: 'At risk', note: `${pastCount} late` };
-  else if (overdueCount > 0)                   timelineR = { status: 'ATTENTION', label: 'Attention', note: `${pastCount} late` };
-  else if (pastCount > 0)                      timelineR = { status: 'ATTENTION', label: 'Attention', note: `${pastCount} late` };
+  // ONE COUNT (owner, 11/26/2026: "App is lying somewhere"): the color weighs `late`
+  // (overdueCount: due after the plan was made). `overdue` and `past` ride as fields so
+  // readers stop parsing words.
+  else if (overdueCount > 2)                   timelineR = { status: 'AT_RISK',  label: 'At risk', note: lateNote };
+  else if (overdueCount > 0)                   timelineR = { status: 'ATTENTION', label: 'Attention', note: lateNote };
+  else if (pastCount > 0)                      timelineR = { status: 'ATTENTION', label: 'Attention', note: lateNote };
   else if (taskPct >= 0.8)                     timelineR = { status: 'ON_TRACK', label: 'On track', note: `${Math.round(taskPct*100)}%` };
   else if (taskPct >= 0.5)                     timelineR = { status: 'ATTENTION', label: 'Attention', note: `${Math.round(taskPct*100)}%` };
   else                                          timelineR = { status: 'ATTENTION', label: 'Attention', note: `${Math.round(taskPct*100)}%` };

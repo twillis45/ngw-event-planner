@@ -25,13 +25,15 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 1180, height: 820 }]) f
     await boot(page, vp);
     const n = await page.locator(RAIL).count();
     console.log('RAILTILES', n, JSON.stringify(await lit(page)));
-    const tile = key === 'date' ? page.locator(RAIL + '[data-yp-part]').first() : page.locator(RAIL + '[data-side-section="venue"]').first();
+    const tile = key === 'date' ? page.locator(RAIL + '[data-yp-part="datetime"]').first() : page.locator(RAIL + '[data-side-section="venue"]').first();
     const want = key === 'date' ? 'part:' + (await tile.getAttribute('data-yp-part')) : 'venue';
     await tile.click(); await page.waitForTimeout(900);
     expect(await lit(page), 'the pressed tile is the one selected tile, right after the press').toEqual([want]);
     await page.waitForTimeout(1500);
     expect(await lit(page), 'and it stays so while its page is open').toEqual([want]);
     expect(await tile.getAttribute('aria-current')).toBe('page');
+    // The legend's "This one" line reads the same state (it was off for Date before the fix).
+    expect(await page.locator('[data-plan-legend-state="here"]').count(), 'the legend counts the open Date page as This one').toBeGreaterThan(0);
     await page.keyboard.press('Escape'); await page.waitForTimeout(600);
     await page.locator(RAIL + '[data-side-section="guests"]').first().click(); await page.waitForTimeout(800);
     expect(await lit(page), 'another tile takes the selection from it').toEqual(['guests']);
