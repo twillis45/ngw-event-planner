@@ -7,6 +7,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { looksLikeWebsite, readVenueSite, siteSummary, venuePatchFromSite } from '@app/lib/venueRead';
 import { venueFor } from '@app/lib/venueFor';
 import { phoneHref, isValidPhone } from '@app/lib/contactFormat';
+import { focusKeepScroll } from './focusKeepScroll';
 
 const TAP = { minHeight: 44 };
 
@@ -22,9 +23,9 @@ export default function VenueSiteRow({ event, draft, onApply }) {
   const useBtn = useRef(null);
   const latest = useRef(0);
 
-  useEffect(() => { if (phase === 'found' && useBtn.current) useBtn.current.focus(); }, [phase]);
+  useEffect(() => { if (phase === 'found' && useBtn.current) focusKeepScroll(useBtn.current); }, [phase]);
 
-  const reset = () => { latest.current += 1; setOpen(false); setPhase('idle'); setFacts(null); setSaid(''); setPhone(''); setAddPhone(false); setLink(''); setTimeout(() => trigger.current && trigger.current.focus(), 0); };
+  const reset = () => { latest.current += 1; setOpen(false); setPhase('idle'); setFacts(null); setSaid(''); setPhone(''); setAddPhone(false); setLink(''); setTimeout(() => focusKeepScroll(trigger.current), 0); };
   const read = async (text) => {
     const id = ++latest.current;
     setPhase('reading'); setSaid('');
