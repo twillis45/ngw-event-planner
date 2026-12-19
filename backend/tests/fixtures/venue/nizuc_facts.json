@@ -1,0 +1,9 @@
+{
+  "_note": "Facts only, as the public home page stated them on 12/15/2026. No page prose, images or markup is kept. The home page publishes no street address, no email and no Hotel structured data; its structured data is a WebPage/WebSite graph.",
+  "name": "Nizuc Resort & Spa",
+  "name_source": "og:site_name (published in capitals: NIZUC Resort & Spa)",
+  "phone": "1-855-696-4982",
+  "phone_source": "tel: link on the home page (a US toll-free line)",
+  "street": "", "city": "", "region": "", "country": "", "email": "",
+  "structured_data_types": ["WebPage", "BreadcrumbList", "WebSite"]
+}

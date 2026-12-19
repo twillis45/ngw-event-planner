@@ -63,11 +63,13 @@ INTENTIONALLY_PUBLIC = {
     # Outbound wrappers — no caller-supplied URL (verified: all build from env base constants)
     ("POST", "/instacart-cart"): "posts to INSTACART_API_BASE constant",
     ("POST", "/kroger/search-list"): "posts to KROGER_API_BASE constant",
+    ("POST", "/search"): "host-started Duffel fare search: spends OUR quota, per-address per-minute cap and FARES_DAILY_CAP (routers/fares.py); argued in test_protected_routes_sweep",
     ("GET", "/kroger/locations"): "reads KROGER_API_BASE constant",
     ("GET", "/geocode"): "OpenWeather constant",
     ("GET", "/onecall"): "OpenWeather constant",
     # Guarded by safe_fetch rather than by auth
     ("GET", "/unfurl"): "caller URL, but routed through safe_fetch",
+    ("POST", "/read"): "venue web page read: one caller URL, every SSRF guard in venue_read, returns fixed facts only, per-IP limit",
     ("GET", "/results"): "caller URL, but routed through safe_fetch",
     # /channels, /envelope/{envelope_id} and /verify-session were listed here
     # and have required sign-in since 2026-08-21; the stale check removed them.

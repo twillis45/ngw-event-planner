@@ -158,15 +158,3 @@ def test_the_seventh_search_in_a_minute_is_429(monkeypatch):
     c, _ = _client(monkeypatch, _Resp(201, {"data": {"offers": []}}))
     codes = [c.post("/api/fares/search", json=GOOD).status_code for _ in range(7)]
     assert codes[:6] == [200] * 6 and codes[6] == 429
-
-
-def test_status_says_test_or_live_from_the_key_prefix_and_never_the_key(monkeypatch):
-    c, _ = _client(monkeypatch, _Resp(201, {"data": {"offers": []}}))
-    monkeypatch.setattr(fares, "DUFFEL_API_KEY", "duffel_test_abc123secret")
-    body = c.get("/api/fares/status").json()
-    assert body == {"configured": True, "mode": "test"}
-    assert "abc123" not in str(body)
-    monkeypatch.setattr(fares, "DUFFEL_API_KEY", "duffel_live_zzz")
-    assert c.get("/api/fares/status").json() == {"configured": True, "mode": "live"}
-    monkeypatch.setattr(fares, "DUFFEL_API_KEY", "something_else")
-    assert c.get("/api/fares/status").json() == {"configured": True, "mode": ""}

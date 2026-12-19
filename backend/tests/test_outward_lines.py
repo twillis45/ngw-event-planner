@@ -37,3 +37,22 @@ def test_a_private_home_shows_family_its_town_only():
     assert O.place_line(home, private_home="town") == "Our place · Bowie, MD 20715"
     hall = next(c["event"] for c in CASES if c["id"] == "venue-full-address")
     assert O.place_line(hall, private_home="town") == O.place_line(hall)
+
+
+# ── A host is never named by an email address (nye25 root H; #134, #142, #143) ──
+# The port of src/lib/__tests__/aHostIsNeverNamedByAnEmailAddress.test.js: the
+# guest page's "Hosted by", the emails' signature and the vendor page's "Send
+# to" all read these two functions.
+_ADDR = "host.person@example.com"
+
+
+def test_host_line_skips_an_address_and_takes_the_next_name():
+    assert O.host_name_for({"hostName": _ADDR, "host": "Wanda Mundy"}) == "Wanda Mundy"
+    assert O.host_name_for({"hostName": _ADDR, "hostNames": _ADDR}) == ""
+    assert O.host_name_for({"hostName": "Dana & Lee"}) == "Dana & Lee"
+
+
+def test_the_sender_is_never_an_address():
+    # the profile's name first, then the host line: an address is neither
+    assert O.real_host_name(_ADDR, "Wanda Mundy") == "Wanda Mundy"
+    assert O.real_host_name(_ADDR, _ADDR) == ""

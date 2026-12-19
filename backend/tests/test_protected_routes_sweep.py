@@ -137,6 +137,7 @@ PUBLIC = {
     "GET /api/weather/onecall": "public reference data; spends OUR OpenWeather quota",
     "GET /api/fares/status": "config presence only",
     "POST /api/fares/search": "host-started fare search; spends OUR Duffel quota, bounded by a per-address per-minute cap and FARES_DAILY_CAP (app/routers/fares.py)",
+    "POST /api/venue/read": "host-pasted venue page read: one https URL, every SSRF guard in app/venue_read.py, fixed facts back, nothing stored or logged, 10 reads a minute per caller address and 8 in flight (app/routers/venue.py)",
     "GET /api/food-prices/status": "config presence only",
     "GET /api/food-prices": "public BLS averages, cached per region+month; spends OUR BLS quota",
     "GET /api/shopping/instacart/status": "config presence only",
