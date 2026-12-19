@@ -108,6 +108,7 @@
   "id": "home-no-name",
   "event": {
    "recordKind": "host_event",
+   "venueKind": "home",
    "venueCity": "Bowie",
    "venueState": "MD",
    "date": "2027-06-12"
@@ -456,6 +457,7 @@
   "id": "home-town-zip-no-street",
   "event": {
    "recordKind": "host_event",
+   "venueKind": "home",
    "venueCity": "Springfield",
    "venueState": "VA",
    "venueZip": "22150",
@@ -534,7 +536,7 @@
    "date": "2027-06-12"
   },
   "expect": {
-   "line": "Example Hall \u00b7 Pittsburgh, PA",
+   "line": "Example Hall · Pittsburgh, PA",
    "town": "Pittsburgh, PA",
    "head": "Example Hall",
    "tail": "Pittsburgh, PA",
@@ -788,6 +790,7 @@
   "id": "lead-in-at-home-in-another-town",
   "event": {
    "recordKind": "host_event",
+   "venueKind": "home",
    "venueCity": "Takoma Park",
    "venueState": "MD",
    "venueZip": "20912",

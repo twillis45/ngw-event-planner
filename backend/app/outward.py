@@ -29,9 +29,29 @@ def _clean(v) -> str:
     return str(v).strip() if v is not None else ""
 
 
+# An address is not a name (nye25 root H, 12/16/2026; #134, #142, #143): the
+# host's account address stood in for her name on the guest page, the emails'
+# signature and the vendor page. Skipped here, as in hostNameFor.js; with no
+# other source, '' (never the address, never a guess).
+_ADDRESS = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+
+
+def _name_only(v) -> str:
+    s = _clean(v)
+    return "" if _ADDRESS.match(s) else s
+
+
+def _names_only(v) -> str:
+    # A host line kept as a list is held to the same rule one entry at a time:
+    # addresses dropped, the names joined as the host line reads (hostNameFor.js).
+    if isinstance(v, (list, tuple)):
+        return " & ".join(n for n in (_name_only(x) for x in v) if n)
+    return _name_only(v)
+
+
 def host_name_for(ev: dict) -> str:
     ev = ev or {}
-    return _clean(ev.get("hostName")) or _clean(ev.get("hostNames")) or _clean(ev.get("host"))
+    return _names_only(ev.get("hostName")) or _names_only(ev.get("hostNames")) or _names_only(ev.get("host"))
 
 
 # A host with no name (owner's invite, 11/24/2026). The app signs "Your host"
@@ -48,7 +68,7 @@ def real_host_name(*candidates) -> str:
     reads "Only Rosa sees your reply.", not "your host" (owner ruling, 11/24/2026)."""
     for v in candidates:
         s = " ".join(str(v or "").split())
-        if s and not _NO_NAME.match(s):
+        if s and not _NO_NAME.match(s) and not _ADDRESS.match(s):
             return s
     return ""
 
