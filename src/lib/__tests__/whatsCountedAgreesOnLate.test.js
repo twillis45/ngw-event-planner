@@ -5,15 +5,16 @@
 import { getEventReadiness } from '../../CommandCenter';
 import { calendarToday } from '../planCalendar';
 import { playbookChecklist } from '../playbooks';
-import { stepIsLate } from '../openSteps';
+import { stepIsLate, openStepCounts } from '../openSteps';
+import { buildDayBeforePlan } from '../dayBefore';
 import { taskIsOpenPastWindow } from '../taskLead';
 import { useFrozenClock, daysFromNow } from '../../testUtils/frozenClock';
 
 useFrozenClock();
 
-const make = (created) => {
+const make = (created, out = 10) => {
   const ev = {
-    id: 'wc-late', name: 'Day Party', type: 'Day Party', date: daysFromNow(10),
+    id: 'wc-late', name: 'Day Party', type: 'Day Party', date: daysFromNow(out),
     guestMode: 'count', guestEstimate: 20, guestCountSource: 'host', guests: [],
     venue: 'Home', venueKind: 'home', venueCity: 'Austin, TX', startTime: '14:00', startTimeSource: 'host',
     totalBudget: 800, budget: [], vendors: [], createdAt: daysFromNow(-created),
@@ -51,5 +52,18 @@ describe("What's counted agrees with the other surfaces on late", () => {
     expect(late).toBeGreaterThan(0); // PREMISE
     expect(dueNow).toBeGreaterThan(0); // PREMISE
     expect(getEventReadiness(ev).timeline.note).toBe(`${late} late · ${dueNow} due now`);
+  });
+
+  test('the Day before says late and due now the way the panel does', () => {
+    for (const created of [0, 3, 60]) { // the plan made today / a few days ago / long ago, the day before the event
+      const ev = make(created, 1);
+      const tasks = buildDayBeforePlan(ev).sections.find((x) => x.key === 'tasks');
+      const { late, past } = openStepCounts(ev);
+      const note = getEventReadiness(ev).timeline.note;
+      expect(tasks.detail).toContain(note.replace(' · ', ', '));
+      if (!late) expect(tasks.detail).not.toMatch(/\d+ late/); // made today: nothing is late
+      expect(tasks.late).toBe(late);
+      expect(tasks.past).toBe(past);
+    }
   });
 });

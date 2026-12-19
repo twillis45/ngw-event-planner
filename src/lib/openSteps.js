@@ -35,3 +35,7 @@ export function openStepCounts(event, now) {
 
 // The one phrase for `past`, on the alert and the checklist row alike.
 export const pastWindowLabel = (n) => `${n} step${n === 1 ? '' : 's'} past ${n === 1 ? 'its' : 'their'} window`;
+
+// The one phrase for late and due now (12/19/2026): "2 late", "3 due now", "2 late · 3 due now", or '' when neither. `late` is
+// the verdict; the rest of `past` closed before the plan existed, so it is due now. What's counted and the Day before use this.
+export const lateWords = (late, past, sep = ' · ') => [late ? `${late} late` : null, past - late > 0 ? `${past - late} due now` : null].filter(Boolean).join(sep);

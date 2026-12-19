@@ -41,7 +41,8 @@ test('the alert, the run-through and the checklist row print the same past count
   const tasks = buildDayBeforePlan(e).sections.find((s) => s.key === 'tasks');
   expect(tasks.open).toBe(left);
   expect(tasks.past).toBe(past);
-  expect(tasks.detail).toBe(`${left} left, ${past} late. Knock out what matters, let the rest go.`);
+  expect(tasks.late).toBe(late);
+  expect(tasks.detail).toBe(`${left} left, ${late} late, ${past - late} due now. Knock out what matters, let the rest go.`);
   const tl = getEventReadiness(e).timeline;
   // What's counted says late the way the Calendar does (12/19/2026): the late verdict, then the rest as due now. Together they are the alert's past count.
   expect(tl.note).toBe(`${late} late · ${past - late} due now`);
