@@ -15630,12 +15630,12 @@ export default function HostShellV2() {
                               (other answers to THIS question, in place) vs `Calls to make (N) ›`
                               (every OTHER question, routes). */}
                           {(() => {
-                            const others = (a.count != null ? a.count : kids.length) - 1;
-                            if (others < 1) return null;
+                            const callsN = a.count != null ? a.count : kids.length;   // every open call, the card's own included: the Calls page's number
+                            if (callsN < 2) return null;   // a lone call is the card itself
                             return (
                               <button className="later-row" data-calls-link style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: '18px 0 2px' }}
                                 onClick={() => setSheet({ kind: 'decisions' })}>
-                                <span className="t" style={{ color: 'var(--faint)', fontWeight: 450, fontSize: '12.5px' }}>{'Calls to make (' + others + ')  ›'}</span>
+                                <span className="t" style={{ color: 'var(--faint)', fontWeight: 450, fontSize: '12.5px' }}>{'Calls to make (' + callsN + ')  ›'}</span>
                               </button>
                             );
                           })()}
