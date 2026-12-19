@@ -1,0 +1,32 @@
+// ─── A HELPER PICKED FROM THE GUEST LIST IS THAT GUEST, A NEW NAME IS A PLAIN HELPER (owner, 12/18/2026) ──────────────────────
+// The add-a-helper form writes ONE shape, a timeline row with `owner` = the picked name, and helperResponsibility links it to the guest
+// by name (guestId comes from the guest record, never from the row). A picked guest therefore carries their guestId and shows on their
+// guest row; a typed new name has no guestId and is not a guest. A contract lock, not a red-proof: the picker's own red-proof is
+// e2e/theHelperIsPickedFromTheList.spec.mjs.
+import { describe, it, expect } from 'vitest';
+import { deriveHelperResponsibilities, guestHelperRoles } from '../../src/lib/helperResponsibility.js';
+import { bringerGroups } from '../src/BringerPicker.jsx';
+
+const ev = (timeline) => ({ id: 'x', guests: [{ id: 'g1', name: 'Jordan Avery', rsvp: 'Yes' }, { id: 'g2', name: 'Declan Gone', rsvp: 'No' }], timeline });
+const row = (owner) => ({ id: 'h1', task: 'Runs the welcome table', owner, done: false, week: 'Day of', leadDays: 0, category: 'event-day' });
+
+describe('the helper the form writes', () => {
+  it('a picked guest resolves to the guest record', () => {
+    const e = ev([row('Jordan Avery')]);
+    expect(deriveHelperResponsibilities(e).helpers[0].guestId).toBe('g1');
+    expect(guestHelperRoles(e, 'g1')).toHaveLength(1);
+  });
+  it('a new name is a helper with no guest', () => {
+    const e = ev([row('Aunt Rose')]);
+    expect(deriveHelperResponsibilities(e).helpers[0].guestId).toBeNull();
+    expect(e.guests).toHaveLength(2);
+  });
+});
+
+describe('the drop down lists', () => {
+  it('guests who have not declined, then people already helping, each once', () => {
+    const g = bringerGroups(ev([]).guests, ['Jordan Avery', 'Neighbor Ned', 'neighbor ned']);
+    expect(g.guests).toEqual(['Jordan Avery']);
+    expect(g.extra).toEqual(['Neighbor Ned']);
+  });
+});

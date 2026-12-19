@@ -19402,7 +19402,13 @@ export default function HostShellV2() {
                     rows: helpers,
                     // ONE writer for helperConfirmed (setHelpersConfirmed): the host's word that this person told them, on every job still open for them.
                     onConfirm: (ids, name, on) => setHelpersConfirmed(ids, on, name),
-                    form: { name: helperForm.name, job: helperForm.job, setName: (v) => setHelperForm(f => ({ ...f, name: v })), setJob: (v) => setHelperForm(f => ({ ...f, job: v })) },
+                    form: {
+                      // The Who drop down (owner, 12/18/2026): the guests, the people already helping (the helper engine's own list, the one Bringing
+                      // reads), and a note of the job a person already has, so a second one is a choice. Names only; nothing here is a guest write.
+                      guests: event.guests, helperNames: bringerNamesExtra,
+                      hints: (() => { const by = {}; for (const r of helpers) { const k = String(r.helperName || '').toLowerCase(); (by[k] = by[k] || []).push(r.label); }
+                        return Object.fromEntries(Object.entries(by).map(([k, l]) => [k, l[0] + (l.length > 1 ? ' +' + (l.length - 1) + ' more' : '')])); })(),
+                      name: helperForm.name, job: helperForm.job, setName: (v) => setHelperForm(f => ({ ...f, name: v })), setJob: (v) => setHelperForm(f => ({ ...f, job: v })) },
                     onAdd: addHelper, onDraft: startHelperMessages,
                   }}
                 />

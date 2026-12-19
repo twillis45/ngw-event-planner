@@ -2,6 +2,15 @@
   {
     "date": "2026-12-19",
     "through": "next",
+    "headline": "Pick who’s helping from your list",
+    "bullets": [
+      "Adding a helper now starts with a drop down of your guests and the people already helping. A person with a job shows it beside their name, so a second job is a choice.",
+      "Someone new at the bottom opens the name field, the way it worked before."
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "through": "next",
     "headline": "The Date tile stays lit while its page is open",
     "bullets": [
       "In the sidebar, pressing Date keeps its tile selected for as long as Date & time is open, the same as Venue, Guests or Your money. Before, no tile showed where you were."
