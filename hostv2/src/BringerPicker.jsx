@@ -52,7 +52,7 @@ export default function BringerPicker({ guests, extra, value, onChange, onCommit
   if (!names.length || typing) {
     return (
       <span style={{ display: 'inline-flex', gap: 'var(--sp-2)', alignItems: 'center', flexWrap: 'wrap', ...style }}>
-        <input className="field" id={id} aria-label={textLabel || label} autoFocus={autoFocus || typing} data-bringer-text
+        <input className="field" style={{ flex: '1 1 auto', minWidth: 0 }} id={id} aria-label={textLabel || label} autoFocus={autoFocus || typing} data-bringer-text
           placeholder={placeholder} value={v}
           onChange={(e) => onChange(e.target.value)}
           onBlur={() => onCommit && onCommit(v)}

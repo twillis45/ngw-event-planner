@@ -30,3 +30,19 @@ describe('the drop down lists', () => {
     expect(g.extra).toEqual(['Neighbor Ned']);
   });
 });
+
+describe('a full name is matched exactly before the loose first-name rule', () => {
+  const two = (owner) => ({ id: 'x', guests: [{ id: 'g1', name: 'Jordan Avery', rsvp: 'Yes' }, { id: 'g2', name: 'Jordan Blake', rsvp: 'Yes' }], timeline: [row(owner)] });
+  it('Jordan Blake is g2, not the earlier Jordan', () => {
+    const h = deriveHelperResponsibilities(two('Jordan Blake')).helpers[0];
+    expect(h.guestId).toBe('g2'); expect(h.name).toBe('Jordan Blake');
+  });
+  it('is case and space tolerant', () => {
+    expect(deriveHelperResponsibilities(two('  jordan   blake ')).helpers[0].guestId).toBe('g2');
+  });
+  it('a single Jordan still resolves, and a loose "Jordan" still behaves as before (first match)', () => {
+    const one = { id: 'x', guests: [{ id: 'g1', name: 'Jordan Avery' }], timeline: [row('Jordan Avery')] };
+    expect(deriveHelperResponsibilities(one).helpers[0].guestId).toBe('g1');
+    expect(deriveHelperResponsibilities(two('Jordan')).helpers[0].guestId).toBe('g1');
+  });
+});

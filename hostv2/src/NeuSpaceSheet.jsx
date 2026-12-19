@@ -167,7 +167,7 @@ export default function NeuSpaceSheet({
                 {/* The Bringing editor's picker, reused: guests, then people already helping, then Someone new (the typed name). */}
                 <BringerPicker id="nsp-helper-who" guests={helpers.form.guests} extra={helpers.form.helperNames} hints={helpers.form.hints}
                   value={helpers.form.name} onChange={helpers.form.setName}
-                  label="Who is helping" textLabel="Helper name" placeholder="Aunt Rose"
+                  label="Who is helping" textLabel="Who: helper name" placeholder="Aunt Rose"
                   noneLabel="Pick who’s helping" otherLabel="Someone new" pickLabel="Pick from the list"
                   groups={{ guests: 'Guests', extra: 'Already helping' }}
                   style={{ display: 'flex', width: '100%' }} /></div>

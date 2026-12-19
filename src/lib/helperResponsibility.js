@@ -53,7 +53,11 @@ const isHelperNameFor = (ev) => (v) => {
 // null, name: typedName } when no guest matches — never invents a guest.
 function resolveHelper(name, guests) {
   const typed = String(name || '').trim();
-  const ix = matchGuestIndexByName(guests || [], typed);
+  // An exact full name wins over the loose first-name rule, across ALL guests: "Jordan Blake" must not land on an
+  // earlier "Jordan Avery" because both start with Jordan.
+  const norm = (v) => String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const exact = typed ? (guests || []).findIndex((g) => g && norm(g.name) === norm(typed)) : -1;
+  const ix = exact >= 0 ? exact : matchGuestIndexByName(guests || [], typed);
   if (ix >= 0) {
     const g = guests[ix];
     return { guestId: g.id, name: String(g.name || typed).trim() };
