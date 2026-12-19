@@ -18,7 +18,7 @@ describe('the depth look shows the kit’s row, not a second one', () => {
     expect(page).toMatch(/const row = \(g\) => \(\s*<GuestRow /);
   });
   it('the neu room draws that row when a reply filter is on, and tokens otherwise', () => {
-    expect(body).toMatch(/if \(\(reply \|\| selecting\) && row && \(selecting \|\| !adding\)\)/); // select mode (12/17/2026) also draws the kit row
+    expect(body).toMatch(/if \(\(reply \|\| helpOn \|\| selecting\) && row && \(selecting \|\| !adding\)\)/); // select mode (12/17/2026) also draws the kit row
     expect(body).toMatch(/shown\.map\(row\)/);
     expect(body).toMatch(/row=\{row\}/);
   });

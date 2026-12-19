@@ -20,6 +20,16 @@
   {
     "date": "2026-12-19",
     "through": "next",
+    "headline": "Guests who are helping wear a small tool mark",
+    "bullets": [
+      "A guest with a job on your plan, such as a task or a dish they are bringing, now has a small tool badge at the bottom-right of their circle. Guests with no job have none.",
+      "Their row says what the job is, like “Bringing · Green beans”, and a Helping key under Find shows only these guests.",
+      "Open a helper to see a Helping with list and whether each job is confirmed."
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "through": "next",
     "headline": "What’s counted says late only when a step is late",
     "bullets": [
       "Under Counted on their own, the Checklist row used to read “3 late” on a plan made today, while Next step, your checklist and the Calendar said Due now. It now counts the steps that are late, the same ones they do.",
