@@ -15,6 +15,7 @@ import { phoneHref } from './contactFormat';
 import { setVenue } from './venueFor';
 import { typedPlaceEdit, typedAddressFields } from './typedPlaceEdit';
 import { zip5 } from './placeZip';
+import { authedFetch, isSignedIn } from './apiAuth';
 
 export const NOTHING_FOUND = 'We couldn’t read that page. Type the venue instead.';
 const SAYS = {
@@ -22,6 +23,7 @@ const SAYS = {
   offline: 'We couldn’t reach the app just now. Type the venue instead.',
   slow: 'That site took too long to answer. Type the venue instead.',
   link: 'That needs to be a full link to the venue’s website. Type the venue instead.',
+  signedOut: 'Sign in to read a venue’s website. Type the venue instead.',
 };
 const TLDS = 'com|net|org|edu|gov|info|biz|co|io|us|mx|ca|uk|es|fr|it|de|pt|gr|travel|events|wedding|hotel|hotels|resort|club|life|online|site|app|me|tv|cr|do|jm|bs|aw|br|ar|au|nz|jp';
 const SITE = new RegExp('^(?:https?://)?(?:[a-z0-9-]+\\.)+(?:' + TLDS + ')(?::\\d+)?(?:[/?#]\\S*)?$', 'i');
@@ -38,8 +40,11 @@ export async function readVenueSite(link, { base = process.env.REACT_APP_API_BAS
   if (!looksLikeWebsite(link)) return { ok: false, reason: SAYS.link };
   if (!base) return { ok: false, reason: SAYS.off };
   const url = /^https?:\/\//i.test(String(link).trim()) ? String(link).trim() : 'https://' + String(link).trim();
-  const f = fetchImpl || (typeof fetch === 'function' ? fetch : null);
+  // The server reads pages for signed-in hosts only (owner, 12/19/2026): signed out, no request is made; signed in, the
+  // ONE account fetch sends the token and renews it once on a 401.
+  const f = fetchImpl || (typeof fetch === 'function' ? authedFetch : null);
   if (!f) return { ok: false, reason: SAYS.offline };
+  if (!(await isSignedIn())) return { ok: false, reason: SAYS.signedOut };
   const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = ctl ? setTimeout(() => ctl.abort(), timeoutMs) : null;
   try {
@@ -47,6 +52,7 @@ export async function readVenueSite(link, { base = process.env.REACT_APP_API_BAS
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }), ...(ctl ? { signal: ctl.signal } : {}),
     });
     const body = await res.json().catch(() => null);
+    if (res.status === 401) return { ok: false, reason: SAYS.signedOut };
     if (!res.ok) {
       const d = body && typeof body.detail === 'string' ? body.detail : '';
       return { ok: false, reason: d ? `${d} Type the venue instead.` : NOTHING_FOUND };
