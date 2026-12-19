@@ -51,7 +51,7 @@ MIN_FAMILY_CODE = 24
 # (outward.host_name_for), never the raw `hostNames`, which can be an address.
 WHEN_WHERE = ("name", "type", "date", "endDate", "startTime", "timeOfDay", "endTime", "venue",
               "venueAddress", "venueStreet", "venueCity", "venueState", "venueZip", "venueKind",
-              "venueConfirmed", "venueRegion", "venueCountry", "venueCountryName", "address", "dressCode",
+              "venueConfirmed", "address", "dressCode",
               "parking", "parkingNotes", "hashtag", "guestEstimate", "guestCount")
 
 

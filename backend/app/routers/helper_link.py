@@ -265,8 +265,7 @@ def build_helper_payload(data: dict, helper_key: str):
     }
 
 
-_VENUE_PARTS = ("venueStreet", "venueCity", "venueState", "venueZip", "venueKind", "venueConfirmed",
-                "venueRegion", "venueCountry", "venueCountryName")
+_VENUE_PARTS = ("venueStreet", "venueCity", "venueState", "venueZip", "venueKind", "venueConfirmed")
 
 
 def helper_event(helper: dict) -> dict:

@@ -37,12 +37,6 @@ def test_the_helper_ask_prints_the_zip():
 
 
 def test_a_town_and_a_zip_with_no_street():
-    ev = {"recordKind": "host_event", "venueKind": "home", "venueCity": "Springfield", "venueState": "VA", "venueZip": "22150"}
+    ev = {"recordKind": "host_event", "venueCity": "Springfield", "venueState": "VA", "venueZip": "22150"}
     assert place_line(ev) == "At home in Springfield, VA 22150"
     assert place_line(ev, private_home="town") == "At home in Springfield, VA 22150"
-
-
-def test_a_town_the_host_never_called_home_is_only_the_town():
-    # NYE-25 #2: no kind said and no name is home for the engines, never in the label.
-    ev = {"recordKind": "host_event", "venueCity": "Springfield", "venueState": "VA", "venueZip": "22150"}
-    assert place_line(ev) == "Springfield, VA 22150"

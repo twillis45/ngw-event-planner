@@ -142,7 +142,12 @@ class FareSearch(BaseModel):
 
 @router.get("/status")
 async def fares_status():
-    return {"configured": _configured()}
+    if not _configured():
+        return {"configured": False}
+    # Which Duffel environment the key is for, from its prefix only. Never the key, never any part of it.
+    key = str(DUFFEL_API_KEY)
+    mode = "test" if key.startswith("duffel_test_") else "live" if key.startswith("duffel_live_") else ""
+    return {"configured": True, "mode": mode}
 
 
 @router.post("/search")

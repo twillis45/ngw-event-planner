@@ -195,8 +195,7 @@ def _brief_diet_counts(data: dict) -> dict:
     return out
 
 
-_VENUE_PARTS = ("venueAddress", "venueStreet", "venueCity", "venueState", "venueZip", "venueKind", "venueConfirmed",
-                "venueRegion", "venueCountry", "venueCountryName")
+_VENUE_PARTS = ("venueAddress", "venueStreet", "venueCity", "venueState", "venueZip", "venueKind", "venueConfirmed")
 
 
 def build_vendor_brief_payload(vendor: dict, event_id: str, data: dict) -> dict:
