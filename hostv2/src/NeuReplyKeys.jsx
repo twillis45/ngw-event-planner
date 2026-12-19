@@ -4,6 +4,7 @@
 // only those guests, pressed in while it is on (the one selected recipe); tap it again, or "Show everyone", to clear. Under 8 the tiles stay the
 // pair's readouts and the strip is not drawn. The filter, the floor and the line are lib/guestReplyFilter's; nothing here counts.
 import { replyFilterLine } from '@app/lib/guestReplyFilter';
+import HelpingMark from './HelpingMark.jsx';
 
 /** The tiles in reading order: key, the short word on the tile, the full words for a screen reader, the status light, and the word the wide keys print (the tablet pair has the room for it). */
 export const REPLY_TILES = [
@@ -43,5 +44,18 @@ export function ReplyLine({ guests, active, onClear }) {
       <span>{replyFilterLine(guests, active)}</span>
       <button type="button" className="neu-g-link" onClick={onClear}>Show everyone</button>
     </p>
+  );
+}
+
+/** The Helping key under Find (Option 1, 12/19/2026): the same mark as the tokens, the number of guests with a job, pressed in while it is the filter. */
+export function HelpingKey({ n, on, onTap }) {
+  return (
+    <div className="neu-g-helpkey" data-helping-key-row>
+      <button type="button" className="neu-g-hkey" data-helping-key aria-pressed={on}
+        aria-label={'Helping or bringing something, ' + n + (on ? ', showing only these' : ', show only these')} onClick={onTap}>
+        <HelpingMark /><b>Helping</b><span>{n}</span>
+      </button>
+      <span className="neu-g-fine">Helping or bringing something</span>
+    </div>
   );
 }

@@ -68,7 +68,7 @@ describe('the bar is the page’s one place for select mode’s actions', () => 
     expect(page).not.toMatch(/departs from UX_13/);
   });
   it('the rows are the kit’s own GuestRow with a check: the neu room draws no row of its own', () => {
-    expect(room).toMatch(/\(reply \|\| selecting\) && row && \(selecting \|\| !adding\)/);
+    expect(room).toMatch(/\(reply \|\| helpOn \|\| selecting\) && row && \(selecting \|\| !adding\)/);
     expect(page).toMatch(/pick=\{selecting \?/);
     expect(room + pair).not.toMatch(/function GuestRow|onPointer(Down|Move|Up)/);
   });
