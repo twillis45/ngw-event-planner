@@ -10,13 +10,18 @@ import { goWithLabel, CALL_LABEL_MAX } from '../partPaths';
 describe('a verb phrase is the act itself', () => {
   test.each([
     ['Decide the budget together first', 'Decide the budget together first'],
-    ['Hire a DJ', 'Hire a DJ'],
-    ['Hire a DJ (two hours)', 'Hire a DJ (two hours)'],
     ['Order a cake', 'Order a cake'],
     ['Have it catered', 'Have it catered'],
     ['Open a new relationship', 'Open a new relationship'],
     ['Skip / candids only', 'Skip / candids only'],
     ['Car service / rideshare', 'Go with car service'],
+  ])('%s', (opt, label) => expect(goWithLabel(opt)).toBe(label));
+});
+// "Hire a DJ" on a call button hired nobody: the button only records the pick (owner, 12/19/2026).
+describe('a hire is a pick, not the act', () => {
+  test.each([
+    ['Hire a DJ', 'Go with a DJ'],
+    ['Hire a DJ (two hours)', 'Go with a DJ (two hours)'],
   ])('%s', (opt, label) => expect(goWithLabel(opt)).toBe(label));
 });
 describe('a statement is the answer, quoted', () => {

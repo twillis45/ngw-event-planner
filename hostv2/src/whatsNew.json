@@ -2,6 +2,15 @@
   {
     "date": "2026-12-19",
     "through": "next",
+    "headline": "A DJ call now says Go with a DJ",
+    "bullets": [
+      "The button on the DJ call used to read Hire a DJ, though it only saved your choice and hired no one. It now says Go with a DJ, like every other call.",
+      "The small link under a question now counts the call on the card too, so it matches the Calls page, for example 5 and 5 where it said 4."
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "through": "next",
     "headline": "The Date tile stays lit while its page is open",
     "bullets": [
       "In the sidebar, pressing Date keeps its tile selected for as long as Date & time is open, the same as Venue, Guests or Your money. Before, no tile showed where you were."
