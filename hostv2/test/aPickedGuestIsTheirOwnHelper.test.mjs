@@ -59,9 +59,9 @@ describe('two guests with the same name are two people (owner, 12/19/2026: "fix 
   it('a guestId wins over a name that would match someone else', () => {
     expect(deriveHelperResponsibilities(sams([grow('g3', 'Sam Ortiz')])).helpers[0].guestId).toBe('g3');
   });
-  it('a deleted guest falls back to the name path, without error', () => {
+  it('a deleted guest falls back to the name path, without error (and, with two of that name, unlinks)', () => {
     const e = sams([grow('g-gone')]);
-    expect(deriveHelperResponsibilities(e).helpers[0].guestId).toBe('g1');
+    expect(deriveHelperResponsibilities(e).helpers[0].guestId).toBeNull();
     const lone = { id: 'x', guests: [], timeline: [grow('g-gone', 'Aunt Rose')] };
     expect(deriveHelperResponsibilities(lone).helpers[0].guestId).toBeNull();
   });
@@ -70,5 +70,17 @@ describe('two guests with the same name are two people (owner, 12/19/2026: "fix 
     const g = [{ id: 'a', name: 'Sam Ortiz', group: 'Family' }, { id: 'b', name: 'Sam Ortiz', group: 'Work' }];
     expect(guestOptions(g).map((o) => o.label)).toEqual(['Sam Ortiz · Family', 'Sam Ortiz · Work']);
     expect(guestOptions([{ id: 'a', name: 'Dee', rsvp: 'No' }, { id: 'b', name: 'Eve' }]).map((o) => o.id)).toEqual(['b']);
+  });
+});
+
+describe('a missing guest id with same-named guests unlinks, it does not guess', () => {
+  const sams = (tl) => ({ id: 'x', guests: [{ id: 'g1', name: 'Sam Ortiz' }, { id: 'g2', name: 'Sam Ortiz' }], timeline: tl });
+  it('two same-named guests and a dangling id: a plain helper, no guest', () => {
+    const h = deriveHelperResponsibilities(sams([{ ...row('Sam Ortiz'), guestId: 'gone' }])).helpers[0];
+    expect(h.guestId).toBeNull(); expect(h.name).toBe('Sam Ortiz');
+  });
+  it('one such guest and a dangling id: the name still finds them', () => {
+    const e = { id: 'x', guests: [{ id: 'g1', name: 'Sam Ortiz' }], timeline: [{ ...row('Sam Ortiz'), guestId: 'gone' }] };
+    expect(deriveHelperResponsibilities(e).helpers[0].guestId).toBe('g1');
   });
 });

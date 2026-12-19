@@ -8961,7 +8961,7 @@ export default function HostShellV2() {
       try { appUrl = publicAppUrl(); } catch { appUrl = null; }
       if (!appUrl) notice = helperLinkNotice('no-address', probe.first);
       else {
-        const r = await mintHelperLinkResult(event.id, probe.name);
+        const r = await mintHelperLinkResult(event.id, probe.name, helperId);
         if (r.ok) {
           link = helperPageUrl(appUrl, r.code);
           // The ledger: which helpers have a link. Silent, deduped, and true whether or not the host sends.
@@ -24687,7 +24687,8 @@ export default function HostShellV2() {
                 setHelperMail({ busy: true });
                 const about = { kind: 'helper', id: sheet.helperId };
                 noteEmail(helperMailTarget.to, 'sending', { about });
-                const r = await emailHelperJob(event.id, helperMailTarget.name, words);
+                const wordsFor = Object.assign({}, words, { helperId: sheet.helperId });   // the guest id rides with the words
+                const r = await emailHelperJob(event.id, helperMailTarget.name, wordsFor);
                 trackHelperEmail(r);   // ok, or the failure's kind; never who (lib/flowAnalytics)
                 setHelperMail(r);
                 noteEmail(helperMailTarget.to, r.ok ? 'accepted' : 'failed', { about, ...(r.ok ? {} : { error: r.kind }) },

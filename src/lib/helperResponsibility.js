@@ -58,6 +58,9 @@ function resolveHelper(name, guests, guestId) {
   if (guestId) {
     const g = (guests || []).find((x) => x && x.id === guestId);
     if (g) return { guestId: g.id, name: String(g.name || typed).trim() };
+    // The picked guest is gone. If 2+ guests share this name we cannot know which was meant: unlink, never guess.
+    const same = (guests || []).filter((x) => x && typed && String(x.name || '').trim().toLowerCase() === typed.toLowerCase());
+    if (same.length >= 2) return { guestId: null, name: typed };
   }
   // An exact full name wins over the loose first-name rule, across ALL guests: "Jordan Blake" must not land on an
   // earlier "Jordan Avery" because both start with Jordan.
