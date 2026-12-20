@@ -51,6 +51,8 @@ test('hover and scroll never vibrate', async ({ page }) => {
   await spy(page); await open(page);
   await page.evaluate(() => { window.__v.length = 0; });
   await page.mouse.move(100, 300);
+  // WEAKER IN MOBILE WEBKIT: no real wheel there; wheelAt sends a wheel event and scrolls by script, so "scroll never vibrates" is
+  // checked against the page's scroll, not the browser's wheel handling.
   await wheelAt(page, 200, 400, 0, 300);
   expect(await page.evaluate(() => window.__v.length)).toBe(0);
 });

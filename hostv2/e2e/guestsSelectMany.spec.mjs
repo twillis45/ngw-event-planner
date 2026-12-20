@@ -202,6 +202,8 @@ test('touch: holding a name turns select mode on with it checked; a drag is stil
   await f.up();
   await expect(bar(page)).toBeVisible();
   await expect(page.locator('[data-select-count]')).toHaveText('1 selected');
+  // WEAKER OFF CHROMIUM: finger() sends pointer events only there, and those never produce a click, so on WebKit this
+  // line cannot fail for the reason it exists (a lift that also opens the guest); Chromium's real touch does click.
   // the lift did not also open the guest
   await expect(page.locator('[role="dialog"][aria-label]:not([data-guests-kit]) .sheethead')).toHaveCount(0);
 });

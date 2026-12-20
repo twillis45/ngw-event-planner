@@ -120,7 +120,7 @@ export const chromiumOnly = (t, reason, browserName) => {
 /** The one console message WebKit logs at `error` that is not one: index.html's viewport carries Chrome's
  *  interactive-widget key (it is the only reason the creation sheet resizes with the keyboard, see index.html), and
  *  WebKit says it does not recognize it. Exactly that message; any other console error still counts. */
-export const isHarmlessConsole = (text) => /Viewport argument key "interactive-widget" not recognized/i.test(String(text));
+export const isHarmlessConsole = (text) => /^Viewport argument key "interactive-widget" not recognized and ignored\.?$/i.test(String(text).trim());
 
 /** page.on('console') that pushes the real errors (not the one above) into `errors`, prefixed. */
 export const collectConsoleErrors = (page, errors, prefix = 'console: ') =>
@@ -132,6 +132,12 @@ export const collectConsoleErrors = (page, errors, prefix = 'console: ') =>
 export const wheelAt = async (page, x, y, dx, dy) => {
   await page.mouse.move(x, y);
   try { await page.mouse.wheel(dx, dy); return; } catch (e) { if (!/not supported in mobile WebKit/.test(String(e && e.message))) throw e; }
+  // No wheel event exists here, and the app reads `wheel` on its scroller as "her own scroll" (userScrollAt, HostShellV2.jsx):
+  // send the event, then scroll.
+  await page.evaluate(([px, py, ddx, ddy]) => {
+    const el = document.elementFromPoint(px, py);
+    if (el) el.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, composed: true, clientX: px, clientY: py, deltaX: ddx, deltaY: ddy }));
+  }, [x, y, dx, dy]);
   await scrollUnder(page, x, y, dx, dy);
 };
 const scrollUnder = (page, x, y, dx, dy) =>

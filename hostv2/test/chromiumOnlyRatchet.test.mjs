@@ -23,7 +23,7 @@ const using = (re) => files.filter((f) => f !== 'fixtures.mjs' && re.test(code(f
 
 // Specs that call chromiumOnly(): each TRULY needs a Chromium-only API (a safe-area inset override; real touch-action arbitration).
 const CHROMIUM_ONLY = [
-  'aPhoneOnItsSideWearsTheShell.spec.mjs',   // Emulation.setSafeAreaInsetsOverride: a notch has no other engine
+  'aPhoneOnItsSideWearsTheShell.spec.mjs',   // the notch tests only: Emulation.setSafeAreaInsetsOverride has no other engine
   'aSheetClosesWithASwipeDown.spec.mjs',     // real touch vs touch-action (pointercancel): only CDP sends it
   'guestPagesClearTheNotch.spec.mjs',        // Emulation.setSafeAreaInsetsOverride
 ];

@@ -316,6 +316,8 @@ test.describe('phone 390x844', () => {
     });
     expect(await pillState()).toEqual({ onScreen: true, hit: true });
     // She scrolls (the wheel here; a finger on a phone): the pill tucks away.
+    // WEAKER IN MOBILE WEBKIT: no real wheel there; wheelAt sends a wheel event, then scrolls the board by script, so this proves the
+    // pill's rule (hers vs. the board's own scroll), not the browser's wheel handling.
     for (let i = 0; i < 3; i++) { await wheelAt(page, 195, 420, 0, 160); await page.waitForTimeout(150); }
     await page.waitForTimeout(400);
     expect(await page.evaluate(() => document.querySelector('.app').scrollTop), 'premise: the board scrolled').toBeGreaterThan(200);
