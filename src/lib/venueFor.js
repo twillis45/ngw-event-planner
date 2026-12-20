@@ -586,6 +586,11 @@ const OLD_HOME_GUESS = /backyard|house|home|yard|place|garden/i;
 //                 lookup did not return is left empty, never filled in.
 //   typed         optional: the line the host saved with a resolved pick. A ZIP
 //                 she typed at its end wins over the lookup's (placeZip).
+// THE ONE RULE for whether naming a place keeps the host's answer to "what kind of place?" (review 12/20/2026): it does
+// while no place is named yet (venueFor's namePending, or no place at all). A change to a place that is already named
+// is a new question: the old answer was about a different address. setVenue and resolvedVenuePatch both ask this.
+const keepsKindAnswer = (cur) => { const v = venueFor(cur); return v.namePending || !v.isSet; };
+
 export function setVenue(current, { name, locationText, resolved, typed } = {}) {
   const cur = current || {};
   if (resolved && String(resolved.street || '').trim()) return resolvedVenuePatch(cur, resolved, typed);
@@ -603,7 +608,7 @@ export function setVenue(current, { name, locationText, resolved, typed } = {}) 
     // place yet" is venueFor's verdict, not a blank name: a place made from an
     // address alone has no name and is a place (issue #100, D-4), so changing
     // it still clears the confirmation.
-    venueConfirmed: !venueFor(cur).isSet && !!cur.venueConfirmed,
+    venueConfirmed: keepsKindAnswer(cur) && !!cur.venueConfirmed,
     // The old place's street, ZIP and coordinates belonged to it (11/21/2026):
     // a place saved as typed must not show the previous one's ZIP.
     ...(cur.venueStreet || cur.venueZip || cur.venueAddress || cur.venueLat != null
@@ -673,7 +678,7 @@ function resolvedVenuePatch(cur, r, typed) {
   return {
     venue: placeName,
     venueKind: isHomeVenueName(placeName) ? 'home' : String(cur.venueKind || ''),
-    venueConfirmed: samePlace ? !!cur.venueConfirmed : false,
+    venueConfirmed: samePlace || keepsKindAnswer(cur) ? !!cur.venueConfirmed : false,
     ...resolvedAddressParts(cur, r, typed),
   };
 }

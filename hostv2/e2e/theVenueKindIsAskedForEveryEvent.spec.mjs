@@ -41,5 +41,13 @@ for (const [kind, pressed] of [['venue', 'venue'], ['home', 'home']]) {
     expect([e.venueKind, e.venueConfirmed, e.venue || '']).toEqual([kind, true, '']);
     await expect(page.locator(`[data-vn-key="${pressed}"]`).first()).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[data-venue-capture]:visible').first()).toBeVisible();
+    // Then the place is typed and saved: the kind she answered stays answered, and the question does not come back.
+    const box = page.locator('[data-venue-capture]:visible input').first();
+    await box.click(); await page.keyboard.type(kind === 'home' ? 'Our place' : 'Maple Hall Event Center', { delay: 5 });
+    await box.locator('xpath=../..').getByRole('button', { name: 'Save' }).click();
+    await page.waitForTimeout(900);
+    const after = await stored(page);
+    expect([after.venueKind, after.venueConfirmed]).toEqual([kind, true]);
+    await expect(page.locator('[data-vn-keys]:visible')).toHaveCount(0);
   });
 }

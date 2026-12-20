@@ -53,3 +53,32 @@ describe('venueFor kindState', () => {
     expect(VENUE_KINDS.map((k) => k.value)).toEqual(['home', 'venue']);
   });
 });
+
+// Naming the place must not erase the kind she already answered (review, 12/20/2026).
+import { setVenue } from '../venueFor';
+import { venuePathState } from '../partPaths';
+
+describe('naming the place keeps the kind she answered', () => {
+  const kindOnly = (kind) => ({ recordKind: 'host_event', venueKind: kind, venueConfirmed: true });
+  const asks = (ev) => venuePathState(ev).qs;
+  test.each(['home', 'venue'])('%s answered, then setVenue(name): still answered, kind not asked again', (kind) => {
+    const ev = kindOnly(kind);
+    const next = { ...ev, ...setVenue(ev, { name: kind === 'home' ? 'Our place' : 'Lakeside Pavilion' }) };
+    expect(venueFor(next).kindState).toBe('answered');
+    expect(asks(next)).not.toContain('kind');
+  });
+  test('a home answered with a town only, then a name: still answered', () => {
+    const ev = { ...kindOnly('home'), venueCity: 'Decatur', venueState: 'GA' };
+    expect(venueFor({ ...ev, ...setVenue(ev, { name: 'Our place' }) }).kindState).toBe('answered');
+  });
+  test('a venue answered, then a resolved street: still answered, kind not asked again', () => {
+    const ev = kindOnly('venue');
+    const next = { ...ev, ...setVenue(ev, { resolved: { street: '12 Elm St', city: 'Bowie', state: 'MD', zip: '20715', name: 'Maple Hall' } }) };
+    expect(venueFor(next).kindState).toBe('answered');
+    expect(asks(next)).not.toContain('kind');
+  });
+  test('a place already named and confirmed is still a new question when it changes', () => {
+    const ev = { ...kindOnly('venue'), venue: 'Maple Hall' };
+    expect(venueFor({ ...ev, ...setVenue(ev, { name: 'Other Hall' }) }).kindState).toBe('inferred');
+  });
+});

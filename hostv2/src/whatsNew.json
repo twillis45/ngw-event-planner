@@ -2,9 +2,9 @@
   {
     "date": "2026-12-20",
     "through": "next",
-    "headline": "The app asks what kind of place, for every event",
+    "headline": "The Venue page asks what kind of place first",
     "bullets": [
-      "Every event now asks where it is, or what kind of place it is: a private home or a venue. Say the kind first if you haven\u2019t picked the place yet, and the app asks which place next.",
+      "For every event, the Venue page now asks what kind of place it is, a private home or a venue, before it asks which place. You can say the kind without picking the place yet.",
       "The app no longer assumes an event is at your home. Until you answer, the page your family sees shows only the town, not a street you typed."
     ]
   },
