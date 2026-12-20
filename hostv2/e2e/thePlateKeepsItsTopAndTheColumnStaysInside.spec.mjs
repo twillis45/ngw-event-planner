@@ -27,7 +27,8 @@ const read = (page, sel, calendar) => page.evaluate(({ sel, calendar }) => {
     const b = n.getBoundingClientRect(); const top = b.top + (parseFloat(c.top) || 0); const h = parseFloat(c.height) || 0;
     if (top <= pb.top + 1 && top + h > pb.top + 4) covers.push(String(n.className).slice(0, 20) + ps + ' ' + Math.round(top) + '-' + Math.round(top + h));
   }
-  const out = { plateTop: pb.top, sideTop: side.top, radii: [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomLeftRadius, cs.borderBottomRightRadius].map(parseFloat), clips, covers };
+  const q = plate.querySelector('.gk-q'); const nm = document.querySelector('.neu-screen-name');
+  const out = { plateW: pb.width, plateL: pb.left, sideRight: side.right, qLeft: q ? q.getBoundingClientRect().left : null, nameLeft: nm ? nm.getBoundingClientRect().left : null, nameBottom: nm ? nm.getBoundingClientRect().bottom : null, qTop: q ? q.getBoundingClientRect().top : null, plateTop: pb.top, sideTop: side.top, radii: [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomLeftRadius, cs.borderBottomRightRadius].map(parseFloat), clips, covers };
   if (calendar) {
     const rail = document.querySelector('#neu-vp-rail'); const rb = rail.getBoundingClientRect(); out.railRight = rb.right; out.vw = innerWidth;
     const add = rail.querySelector('.neu-vp-rail-add'); const ab = add.getBoundingClientRect(); out.addRight = ab.right;
@@ -68,6 +69,13 @@ for (const [w, h] of SIZES) for (const theme of ['dark', 'light'])
       if (m.radii.some((r) => !(r > 0))) bad.push(`${s.name}: a corner is square ${JSON.stringify(m.radii)}`);
       for (const c of m.clips) if (c.y && m.plateTop - c.top < GLOW) bad.push(`${s.name}: ${c.who} clips ${Math.round(m.plateTop - c.top)}px above the plate (needs ${GLOW})`);
       if (m.covers.length) bad.push(`${s.name}: a page-colored band covers the plate's top ${JSON.stringify(m.covers)}`);
+      if (s.name === 'Guests') {   // the one middle-plate rule (from 1280) and the one plate gutter
+        if (Math.abs(m.plateW - TOK.size.colMain) > 1) bad.push(`Guests: the first plate is ${m.plateW} wide, the middle plate is ${TOK.size.colMain}`);
+        if (Math.abs(m.plateL - m.sideRight - TOK.space.stageY) > 1) bad.push(`Guests: the plate is ${m.plateL - m.sideRight}px from the sidebar, the stage inset is ${TOK.space.stageY}`);
+        if (m.qLeft - m.plateL < TOK.space.panePad - 1) bad.push(`Guests: the headline is ${m.qLeft - m.plateL}px inside the plate (plate padding ${TOK.space.panePad})`);
+        if (Math.abs(m.nameLeft - m.qLeft) > 1) bad.push(`Guests: the name starts at ${m.nameLeft}, the headline at ${m.qLeft}`);
+        if (m.qTop - m.nameBottom < TOK.space.gapRow - 1) bad.push(`Guests: the headline is ${m.qTop - m.nameBottom}px under the name (needs ${TOK.space.gapRow})`);
+      }
       if (s.name === 'Next step') {
         const inset = TOK.space ? TOK.space.stageY : 32;
         if (m.vw - m.railRight < inset - 0.5) bad.push(`Calendar column ends ${m.vw - m.railRight}px from the window's edge (needs ${inset})`);

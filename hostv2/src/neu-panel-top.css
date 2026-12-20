@@ -160,3 +160,15 @@
 
 /* the guest list's own 60px cover (kit.css, a page-colored band that hides the list scrolling under a status bar) is off on the rail stage: it sat over the first plate's top corners and shadow now that the plate starts on the sidebar's line */
 .stagewrap[data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .gk[data-guests-kit] .tablet .listpane::before{ display:none; }
+
+/* ─── GUESTS' FIRST PLATE READS THE SAME PLATE RULES AS EVERY OTHER SCREEN (owner 12/19/2026) ───
+   Inner gutter: the plate pads its content by the shared plate padding (--neu-sp-panePad, the .neu-bxp plates' own), so the screen's name (laid over the plate's top padding by
+   neuScreenName.js, which reads this padding) and the headline start one gutter in and a headline never sits flush on the plate's edge. The kit's own headline margin (6px 2px 10px)
+   goes: the row gap is the shared --neu-sp-gap. Width, from 1280 (below it the kit's 400px list pane stays, like every other screen's two-pane band): the list pane is the stage
+   inset from the sidebar (stageY) + one middle plate (--neu-mid-plate-max, the one rule) + one gutter (gapWide) to the detail pane, so the plate is the middle-plate width. */
+.stagewrap[data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .gk[data-guests-kit] .tablet .view[data-view="guests"] > section:has(> .gk-card) > .gk-card{ padding:var(--neu-sp-panePad); }
+.stagewrap[data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .gk[data-guests-kit] .tablet .view[data-view="guests"] > section:has(> .gk-card) > .gk-card > .gk-q{ margin:0 0 var(--neu-sp-gap); }
+@media (min-width:1280px){
+  .stagewrap[data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .gk[data-guests-kit] .tablet .listpane:has(> .view[data-view="guests"]){ width:calc(var(--neu-sp-stageY) + var(--neu-mid-plate-max) + var(--neu-sp-gapWide)); }
+  .stagewrap[data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .gk[data-guests-kit] .tablet .listpane > .view[data-view="guests"]{ padding-left:var(--neu-sp-stageY); padding-right:var(--neu-sp-gapWide); }
+}
