@@ -2,6 +2,15 @@
   {
     "date": "2026-12-20",
     "through": "next",
+    "headline": "The app asks what kind of place, for every event",
+    "bullets": [
+      "Every event now asks where it is, or what kind of place it is: a private home or a venue. Say the kind first if you haven\u2019t picked the place yet, and the app asks which place next.",
+      "The app no longer assumes an event is at your home. Until you answer, the page your family sees shows only the town, not a street you typed."
+    ]
+  },
+  {
+    "date": "2026-12-20",
+    "through": "next",
     "headline": "A trip with only a town now asks where",
     "bullets": [
       "When people are traveling in and you have only named the town, the board now asks \u201cPick the place in\u2026\u201d first. It used to assume you were at home. If it is a private home, say so (on a trip, \u201cStaying with people\u201d)."
