@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STATUS_FACTS, writeScanSources } from '../../src/lib/statusBasis.js';
+import { sectionLabels } from './sectionLabels.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO = path.resolve(HERE, '..', '..');
@@ -102,11 +103,7 @@ export const claimBasisProofIn = (files) => {
 };
 const count = (s, re) => (s.match(re) || []).length;
 
-export function sectionLabels() {
-  const s = fs.readFileSync(path.join(REPO, 'src/lib/sectionDirectory.js'), 'utf8');
-  const labels = [...s.matchAll(/\{ k: '[a-z]+', label: '([^']+)'/g)].map((m) => m[1]);
-  return [...new Set(labels)];
-}
+export { sectionLabels };
 
 export function census() {
   const JS = [...walk(path.join(REPO, 'hostv2/src'), ['.js', '.jsx']), ...walk(path.join(REPO, 'src/lib'), ['.js', '.mjs', '.jsx'])];
