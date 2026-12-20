@@ -31,6 +31,7 @@ import { renamedGuestPatch, repliedAsLine } from '@app/lib/guestMerge';
 import { guestHelperRoles, guestHelperRolesMap, helperWord } from '@app/lib/helperResponsibility';
 import { helpingLine, helpingGuests } from '@app/lib/guestHelping';
 import HelpingMark from '../../hostv2/src/HelpingMark.jsx';
+import HelperOnlyRows, { helperOnlyShown } from '../../hostv2/src/HelperOnlyRows.jsx';
 import { isCommApiConfigured, listSentMessages } from '@app/lib/commApi';
 import PickOrNew from '@app/components/PickOrNew';
 import { guestGroupOptions } from '@app/lib/guestGroups';
@@ -701,7 +702,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const openGroup = group === null || (group && guests.some((g) => rsvpState(g) === group)) ? group : (layout === 'split' && guests.length ? rsvpState((open != null && guests.find((g) => g.id === open)) || guests[0]) : null);
   // WHO HAS A JOB (owner 12/19/2026): one read, helperResponsibility.guestHelperRolesMap, shared by the token, the row, the Helping key and the sheet. Depth look only.
   const helpMap = useMemo(() => (selectOn ? guestHelperRolesMap(ev) : null), [selectOn, ev]);
-  const helpShown = neuPlate && helpOn && named >= FIND_FROM && helpMap && helpingGuests(guests, helpMap).length > 0;
+  const helpShown = neuPlate && helpOn && named >= FIND_FROM && helpMap && (helpingGuests(guests, helpMap).length > 0 || helperOnlyShown(ev, '').length > 0); // the key counts people with a job, the ones off the list too (HelperOnlyRows)
   const shown = neuPlate ? (helpShown ? helpingGuests : (x) => x)(shownGuests(guests, replyOn, finding ? find : ''), helpMap) : finding ? findGuests(guests, find) : openGroup ? guests.filter((g) => rsvpState(g) === openGroup) : guests;
   const opened = open != null ? guests.find((g) => g.id === open) : null;
   const tablet = layout !== 'phone';
@@ -1062,6 +1063,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
             ))}
           </div>
         )}
+        {!selecting && <HelperOnlyRows ev={ev} find={finding ? find : ''} />}
       </>)}
 
       {!qs.length && byName && named > 0 && (seatingRow || photosRow) && (

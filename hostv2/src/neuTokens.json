@@ -291,6 +291,8 @@
     "token": 50,
     "tokenSm": 34,
     "tokenBadge": 20,
+    "rowToken": 40,
+    "ringLine": 1.5,
     "caret": 6,
     "caretEdge": 14,
     "selectEnd": 36,

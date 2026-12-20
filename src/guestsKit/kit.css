@@ -608,3 +608,5 @@
 .gk .gk-upd-or { font-size: .8125rem; color: var(--ink-3); margin-right: auto; }
 .gk .gk-upd-key { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--hair); background: none; color: var(--ink); font: 600 .9375rem var(--sans); text-decoration: none; cursor: pointer; }
 .gk .gk-upd-left { font-size: .75rem; color: var(--ink-3); margin: 12px 0 0; font-variant-numeric: tabular-nums; }
+/* The helper-only row's ring (HelperOnlyRows) is the depth look's too; off the flag the row is its words. */
+.gk .row.guest.ho .ho-tok { display: none; }
