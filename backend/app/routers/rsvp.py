@@ -857,6 +857,9 @@ async def _assert_event_studio_read(conn, event_id: str, principal: dict, *, mes
             allowed = await _cohost_may_message(conn, event_id, uid)
             if allowed is True:
                 return
+            if allowed is None:
+                # Not knowable (before migration 041): refuse, but say nothing about the host's choice.
+                raise HTTPException(status_code=403, detail="You don't have access to this event.")
             raise HTTPException(status_code=403, detail=COHOST_BARRED_DETAIL)
         # The event has a tenant key and the caller is not in it. Do NOT fall
         # through to event_owners: that row could have been created by the

@@ -260,5 +260,6 @@ def test_cohost_check_fails_closed_before_041():
     with pytest.raises(HTTPException) as e:
         _rsvp(db, BOB, message=True)
     assert e.value.status_code == 403
+    assert "keeps messaging" not in e.value.detail   # the host made no choice we can read
     with pytest.raises(HTTPException):
         _comms(db, BOB, message=True)
