@@ -51,7 +51,8 @@ const measure = (page) => page.evaluate(() => {
     const fl = getComputedStyle(el); if (fl.visibility === 'hidden' || fl.display === 'none') continue;
     leaves.push({ t: t.slice(0, 48), align: alignOf(el), tag: el.tagName.toLowerCase() + '.' + String(el.className).trim().split(/\s+/)[0] }); }
   const vis = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
-  const keys = [...zone.querySelectorAll('button, a.cta')].filter((b) => vis(b) && !b.closest('.optlist, .decopt, [role="list"]') && b.getBoundingClientRect().height > 20);
+  // the hero's key group: the selector NeuDeskNext.jsx's LIT_KEY reads (without its :not([disabled])), not every button in the zone (plan-name edit, "Other ways", "Calls to make", "Later" sit on other rows)
+  const keys = [...document.querySelectorAll('.board[data-shell-view="next"] > .hero > .escreen .cta')].filter((b) => vis(b) && !b.closest('.optlist, .decopt, [role="list"]') && b.getBoundingClientRect().height > 20);
   const lit = keys.filter((b) => b.classList.contains('cta') && !b.classList.contains('soft') && !b.disabled);
   const tops2 = []; for (const k of keys) { const t = Math.round(k.getBoundingClientRect().top); if (!tops2.some((x) => Math.abs(x - t) < 4)) tops2.push(t); }
   const cs = getComputedStyle(a);
