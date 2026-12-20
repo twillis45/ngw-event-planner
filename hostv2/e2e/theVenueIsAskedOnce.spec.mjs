@@ -134,19 +134,17 @@ test.describe('the old Venue sheet (?parts=old)', () => {
 });
 
 // ── Calls 1 and 2 and the duplicate row (owner-approved 11/16/2026) ──────────
-test('"in Anaheim" with no state: the board proposes Anaheim, CA for one tap, and then the search appears', async ({ page }) => {
+// "in Anaheim" with no state used to propose "Anaheim, CA?" for one tap (owner 11/16/2026). The proposal had been dead since the
+// town read cityHeard (b9f2a670c, 12/14/2026), and the app now asks the kind of place first (owner 12/20/2026), so it is gone;
+// the town she said still drives the venue search.
+test('"in Anaheim" with no state: the town she said drives the venue search, and nothing proposes a state', async ({ page }) => {
   test.setTimeout(90000);
   await create(page, "Jordan's 50th birthday party in Anaheim on Saturday June 12, 2027 for 60 guests");
   expect((await stored(page)).venueCity || '').toBe('');
   await toBoard(page);
-  const ask = page.locator('[data-town-propose]:visible').first();
-  await expect(ask).toContainText('Town: Anaheim, CA?');
-  await ask.getByRole('button', { name: 'That’s it' }).click();
-  await page.waitForTimeout(600);
-  const e = await stored(page);
-  expect([e.venueCity, e.venueState]).toEqual(['Anaheim', 'CA']);
-  await expect(page.locator('[data-town-propose]:visible')).toHaveCount(0);
+  await expect(page.locator('[data-town-propose]')).toHaveCount(0);
   await expect(page.locator('[data-venue-search]:visible').first()).toHaveText('Find venues near Anaheim · Google Maps');
+  expect((await stored(page)).venueCity || '').toBe('');
 });
 
 test('the board asks for the venue in one place, not a row and a card', async ({ page }) => {

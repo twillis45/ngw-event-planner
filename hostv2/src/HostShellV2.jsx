@@ -323,7 +323,7 @@ import {
 } from '@app/lib/vendorIntelligence';
 import { isVendorBooked, isVendorConfirmed, vendorDepositOwed, isReconfirmable, hiredVendors, vendorCounts } from '@app/lib/workstreams';
 import { EVENT_TAXONOMY, resolveCanonicalType } from '@app/lib/eventTaxonomy.mjs';
-import { isPlausibleCityText, proposeTownFromHeard } from '@app/lib/cityText';
+import { isPlausibleCityText } from '@app/lib/cityText';
 import { foodShopItems } from '@app/lib/foodShopItems';
 import { eventGeoQuery } from '@app/lib/eventGeoQuery';
 // ── SEND THE LIST TO THE STORE (ported to hostv2 2026-09-23) ────────────────
@@ -2244,21 +2244,6 @@ export default function HostShellV2() {
               Google Maps search of the event's own town (said on the label),
               and the inquiry written from facts the host gave. The place she
               picks goes in the box above — the one source every part reads. */}
-          {/* "Anaheim" WITHOUT ITS STATE (owner-approved, 11/16/2026). Heard at
-              creation but never confirmed, so searches and weather had no town.
-              Proposed for one tap only when the app's city list holds exactly one
-              by that name; nothing is saved until she taps. */}
-          {(() => {
-            if (venueFor(event).city) return null;
-            const t = proposeTownFromHeard(event.cityHeard);
-            if (!t) return null;
-            return (
-              <p className="grounding" data-town-propose style={{ margin: '0 0 var(--sp-2)' }}>
-                Town: <b>{t.label}</b>?{' '}
-                <button className="mini" onClick={() => patchEvent({ venueCity: t.city, venueState: t.state }, `Town set — searches and weather now use ${t.label}.`)}>That’s it</button>
-              </p>
-            );
-          })()}
           {(() => {
             // Only while there is no place yet (50-host run, 11/16/2026): the
             // Venue sheet kept offering "Find venues near…" under "Currently:
