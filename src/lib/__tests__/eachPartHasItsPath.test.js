@@ -102,8 +102,10 @@ describe('food, drinks & supplies', () => {
 const PARTY = { id: 'v1', type: 'Birthday Party', name: 'Rosa’s 40th', date: '2099-12-01', guestCount: 14, guestCountSource: 'host', guests: [], vendors: [] };
 
 describe('venue', () => {
-  test('no place yet: asks where it is', () => {
-    expect(venuePathState(PARTY).qs).toEqual(['where']);
+  test('no place and no kind yet: asks the kind first (owner 12/20/2026), then where once the kind is said', () => {
+    expect(venuePathState(PARTY).qs).toEqual(['kind']);
+    expect(venuePathState({ ...PARTY, venueKind: 'venue', venueConfirmed: true }).qs).toEqual(['where']);
+    expect(venuePathState({ ...PARTY, venueKind: 'home', venueConfirmed: true }).qs).toEqual(['where']);
   });
   test('a parked venue is not asked again; "Where" says later', () => {
     const ev = { ...PARTY, decisionBlockerStatus: { 'venue-selection': 'acknowledged' } };
