@@ -1153,12 +1153,19 @@ const COST_CALL_ID = /venue|cater|food|menu|sourc|bar|alcohol|drink|main|style|f
 export function costSettingCallOpen(event, phaseCues) {
   try {
     const items = (phaseCues && Array.isArray(phaseCues.items)) ? phaseCues.items : [];
-    const food = items.find((i) => i && i.id === 'food');
-    if (food && !food.handled && food.cueLabel && !/dietary/i.test(String(food.cueLabel))) return true;
-    // A hired vendor not yet booked: its price is a quote until it is booked.
-    if (hiredVendors(event).some((v) => !isVendorBooked(v))) return true;
     const pb = getPlaybook(event && event.type);
     const byId = new Map(((pb && pb.decisions) || []).map((d) => [d.id, d]));
+    // The food row names the open calls it counts (`records`), so ask each one
+    // whether it sets a cost: the authored `noCostEffect` flag decides, not the
+    // words of the row's label (a diet question is not "dietary" by name).
+    const food = items.find((i) => i && i.id === 'food');
+    if (food && !food.handled && food.cueLabel) {
+      const ids = Array.isArray(food.records) ? food.records : null;
+      if (!ids) { if (!/dietary|allerg/i.test(String(food.cueLabel))) return true; }
+      else if (ids.some((id) => { const d = byId.get(id); return !(d && (d.noCostEffect || isDietaryChoice(d))); })) return true;
+    }
+    // A hired vendor not yet booked: its price is a quote until it is booked.
+    if (hiredVendors(event).some((v) => !isVendorBooked(v))) return true;
     const board = playbookDecisionBoard(event) || {};
     return (board.open || []).some((r) => {
       const d = r && byId.get(r.id);
