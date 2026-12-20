@@ -4,7 +4,9 @@
 // Target. A Harris Teeter picked under Prices adds its link. Links only: every href is read as a string; NOTHING is clicked through
 // to an external site, nothing is submitted. Make-believe plan, a mocked store.
 import { test, expect, settled, openSectionByName, quietDateIn } from './fixtures.mjs';
-import { retailerSearchUrl } from '../../src/lib/retailers.js';
+import { loadRootLib } from './rootLibKit.mjs';
+
+const { retailerSearchUrl } = await loadRootLib('retailers.js');
 
 const STORE = 'Harris Teeter - Old Town Alexandria';
 const PLAN = { id: 'links-table', name: 'Our New Year', type: "New Year's Eve Party", createdAt: '2026-11-20', date: quietDateIn(30),
