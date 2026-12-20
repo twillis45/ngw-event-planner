@@ -51,7 +51,7 @@ const measure = (page) => page.evaluate(() => {
     leaves.push({ t: t.slice(0, 48), align: alignOf(el), tag: el.tagName.toLowerCase() + '.' + String(el.className).trim().split(/\s+/)[0] }); }
   const vis = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
   const keys = [...zone.querySelectorAll('button, a.cta')].filter((b) => vis(b) && !b.closest('.optlist, .decopt, [role="list"]') && b.getBoundingClientRect().height > 20);
-  const lit = keys.filter((b) => b.classList.contains('cta') && !b.classList.contains('soft'));
+  const lit = keys.filter((b) => b.classList.contains('cta') && !b.classList.contains('soft') && !b.disabled);
   const tops2 = []; for (const k of keys) { const t = Math.round(k.getBoundingClientRect().top); if (!tops2.some((x) => Math.abs(x - t) < 4)) tops2.push(t); }
   const cs = getComputedStyle(a);
   return { ask: a.textContent, lines: tops.length, fs: parseFloat(cs.fontSize), askAlign, leaves, off: leaves.filter((l) => l.align !== askAlign), keys: keys.map((k) => k.textContent.trim().slice(0, 24)), lit: lit.length, keyRows: tops2.length };
