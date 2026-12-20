@@ -4,8 +4,8 @@
     "through": "next",
     "headline": "A park or a beach is no longer a venue to book",
     "bullets": [
-      "The Venue page now has a third answer, \u201cA public place\u201d. Name a park or a beach and the host stops asking you to book the venue, call its contact, or confirm its rules.",
-      "The rain note and the parking draft stop sending guests indoors at the park. The permit reminder stays, so check with your city.",
+      "The Venue page now has a third answer, \u201cA public place\u201d. Name a park or a beach and the app stops asking you to book the venue, call its contact, or confirm its rules.",
+      "The rain backup ask no longer says to confirm with the venue, and the permit reminder shows for a public place, so check with your city.",
       "Your own answer still wins: say \u201cA venue\u201d for a rented pavilion and it keeps the booking steps."
     ]
   },

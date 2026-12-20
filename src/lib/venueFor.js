@@ -1,7 +1,7 @@
 // venueFor — the ONE reader for "where is this event, as a place a human sees."
 //
 // Constitution (mirrors eventWhen.js): this module imports NO playbook or engine
-// code, so the invite bundle and both shells can use it without dragging the
+// code (one exception, 12/20/2026: bookedVendorIn from workstreams, the canonical "is the venue booked" reader, so a booked venue is not read as a public place), so the invite bundle and both shells can use it without dragging the
 // planner along. Venue truth lives on the event as scattered raw fields
 // (venue / venueKind / venueCity / venueState / venueAddress / venueStreet /
 // venueZip) written by half a dozen seams; the 2026-07-27 audit counted ~250
@@ -39,6 +39,8 @@ export const VENUE_KINDS = Object.freeze([
 export const isVenueKind = (k) => VENUE_KINDS.some((x) => x.value === k && !x.stores);
 // The place kinds (placeKindOfName) that make a place public: read off the one entry above.
 const PUBLIC_PLACE_KINDS = VENUE_KINDS.find((x) => x.value === 'public').placeKinds;
+// A NAME is a public place only when it ENDS in one of those words ("Griffith Park", "Venice Beach Park"): "Beach Club", "Park Place Event Center" and "Sunset Beach House" are venues.
+const PUBLIC_NAME_END = new RegExp(`\\b(?:${PUBLIC_PLACE_KINDS.join('|')})\\s*$`, 'i');
 // A trip is asked where it is STAYING, not whether "the party" is at a home. Read off the event's own type and country, never guessed.
 export const isTripEvent = (event) => !!event && (/trip/i.test(String(event.type || '')) || !!String(event.venueCountry || '').trim());
 // The answers a picker offers for this event: every kind, and on a trip only those that have a trip wording.
@@ -346,8 +348,10 @@ export function venueFor(event) {
   // THE PLACE TYPE the pickers and every ask read (owner 12/20/2026): the host's own third answer, or a name that says a
   // park or a beach while she has not answered. Her answer of a venue or a home outranks the name, and so does a venue she
   // has BOOKED (a "Lakeside Pavilion" with a deposit paid is a venue; the booking answers it, as it answers the kind).
+  // Her mark counts only while her answer stands (a different place saved later un-confirms it: keepsKindAnswer); a trip has no public place.
   const placeType = isHome ? 'home'
-    : ev.venuePublic === true || (kindState !== 'answered' && PUBLIC_PLACE_KINDS.includes(placeKind) && !bookedVendorIn(ev, 'venue')) ? 'public'
+    : !isTripEvent(ev) && ((ev.venuePublic === true && !!ev.venueConfirmed)
+      || (kindState !== 'answered' && PUBLIC_PLACE_KINDS.includes(placeKind) && PUBLIC_NAME_END.test(name) && !bookedVendorIn(ev, 'venue'))) ? 'public'
       : kind ? 'venue' : null;
   const isPublic = placeType === 'public';
   // The SECOND venue question, distinct from isSet: an at-home event can be

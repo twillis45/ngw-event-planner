@@ -383,8 +383,10 @@ def venue_for(ev: dict) -> dict:
     # A venue she has BOOKED answers it too (workstreams.js bookedVendorIn, category family "venue": the word, here).
     booked_venue = any(isinstance(x, dict) and not x.get("isInformal") and x.get("status") in _BOOKED
                        and "venue" in _clean(x.get("category")).lower() for x in (ev.get("vendors") or []))
-    is_public = not is_home and (ev.get("venuePublic") is True or (
-        kind_state != "answered" and place_kind in PUBLIC_PLACE_KINDS and not booked_venue))
+    is_trip = bool(re.search(r"trip", str(ev.get("type") or ""), re.I)) or bool(_clean(ev.get("venueCountry")))
+    is_public = not is_home and not is_trip and ((ev.get("venuePublic") is True and bool(ev.get("venueConfirmed"))) or (
+        kind_state != "answered" and place_kind in PUBLIC_PLACE_KINDS and bool(re.search(r"\b(?:park|beach)\s*$", name, re.I))
+        and not booked_venue))
     return {"name": name, "isHome": is_home, "isPublic": is_public, "kindState": kind_state, "address": address, "fullAddress": full, "townLine": town,
             "displayLine": line, "nameIsStreet": name_is_street}
 

@@ -1156,5 +1156,25 @@
    "host": "",
    "diets": {}
   }
+ },
+ {
+  "id": "beach-club-is-a-venue",
+  "event": {
+   "venue": "Beach Club",
+   "venueCity": "Santa Monica, CA",
+   "date": "2027-06-12"
+  },
+  "expect": {
+   "line": "Beach Club · Santa Monica, CA",
+   "town": "Santa Monica, CA",
+   "head": "Beach Club",
+   "tail": "Santa Monica, CA",
+   "isHome": false,
+   "kindState": "inferred",
+   "isPublic": false,
+   "days": "Saturday, June 12",
+   "host": "",
+   "diets": {}
+  }
  }
 ]

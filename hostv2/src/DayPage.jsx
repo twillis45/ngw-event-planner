@@ -968,7 +968,7 @@ export default function DayPage(props) {
                     </button>
                     <div className="pill-grid" style={{ marginTop: 'var(--gap-chip)' }}>
                       <button className="mini" onClick={() => window.print()}>Print the day sheet</button>
-                      {(vf.name || vf.city) && <button className="mini" onClick={() => { try { openDraft('Parking instructions', draftParkingInstructions(event), null, neuDay ? { neuDraft: 'parking', heading: 'Parking note' } : undefined); } catch { toast('Couldn’t draft it.'); } }}>Parking note</button>}
+                      {(vf.name || vf.city) && !vf.isPublic && <button className="mini" onClick={() => { try { openDraft('Parking instructions', draftParkingInstructions(event), null, neuDay ? { neuDraft: 'parking', heading: 'Parking note' } : undefined); } catch { toast('Couldn’t draft it.'); } }}>Parking note</button>}
                     </div>
                   </div>
                 </div>
@@ -1620,7 +1620,7 @@ export default function DayPage(props) {
                   <div className="actions-row" style={{ marginTop: 'var(--sp-5)', alignItems: 'center', gap: 'var(--sp-3)' }}>
                     {!neuDay && <span className="of">{ros.filter(r => r && r.done).length} of {ros.length} done</span>}
                     <button className="mini" onClick={() => window.print()}>Print the day sheet</button>
-                    {(vf.name || vf.city) && <button className="mini" onClick={() => { try { openDraft('Parking instructions', draftParkingInstructions(event), null, neuDay ? { neuDraft: 'parking', heading: 'Parking note' } : undefined); } catch { toast('Couldn’t draft it.'); } }}>Parking note</button>}
+                    {(vf.name || vf.city) && !vf.isPublic && <button className="mini" onClick={() => { try { openDraft('Parking instructions', draftParkingInstructions(event), null, neuDay ? { neuDraft: 'parking', heading: 'Parking note' } : undefined); } catch { toast('Couldn’t draft it.'); } }}>Parking note</button>}
                   </div>
                   {neuDay && (
                     <div className="neu-day-screen" data-neu-screen-keys role="group" aria-label="The screen">

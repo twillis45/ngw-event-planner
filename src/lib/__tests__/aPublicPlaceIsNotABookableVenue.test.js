@@ -1,7 +1,7 @@
 // A PUBLIC PLACE (a park, a beach) is a type of place, not a bookable venue (owner ruling 12/20/2026).
 // venueFor derives it ONCE (`placeType` / `isPublic`) from the place kind its name says, or from the host's own
 // third answer on the picker. Stored kinds stay 'home' | 'venue'. Every ask that was venue-only reads that one fact.
-import { venueFor, confirmVenue, VENUE_KINDS } from '../venueFor';
+import { venueFor, confirmVenue, setVenue, VENUE_KINDS } from '../venueFor';
 import { venuePathState, VENUE_PART } from '../partPaths';
 import { partPath } from '../partPath';
 import { derivePlaceIntelligence } from '../placeIntelligence';
@@ -97,7 +97,27 @@ describe('rain text at a public place is not a venue’s', () => {
     expect(guestRainMessage(PARK, null)).not.toMatch(/indoors at Griffith Park/);
   });
   test('the parking draft is not “confirm with the venue”', () => {
-    expect(draftParkingInstructions(PARK)).not.toMatch(/confirm with the venue/);
+    expect(draftParkingInstructions(PARK)).not.toMatch(/confirm with the venue|fill in once the location is set|Parking/);
     expect(draftParkingInstructions(RESTAURANT)).toMatch(/confirm with the venue/);
+  });
+});
+
+describe('only a name that ENDS in park or beach is a public place', () => {
+  const of = (venue, more = {}) => venueFor({ ...base, venue, ...more }).isPublic;
+  test.each(['Griffith Park', 'Santa Monica Beach', 'Venice Beach Park'])('%s is public', (n) => expect(of(n)).toBe(true));
+  test.each(['Beach Club', 'Ocean Shore Inn', 'Sunset Beach House', 'Myrtle Beach Convention Center', 'Park Place Event Center', 'Grand Pavilion', 'Lakeside Pavilion',
+    'Parkside Hall', 'Park Avenue Restaurant', 'Parker’s Steakhouse', 'Park Hyatt', 'Beach Grill'])('%s is not', (n) => expect(of(n)).toBe(false));
+  test('a booked Lakeside Pavilion is a venue', () => {
+    expect(of('Lakeside Pavilion', { vendors: [{ id: 'x', name: 'Lakeside Pavilion', category: 'Venue', status: 'Booked' }] })).toBe(false);
+  });
+  test('her tile still wins on any name', () => {
+    expect(of('Beach Club', confirmVenue({}, { kind: 'public' }))).toBe(true);
+  });
+  test('saving a different name clears the public mark', () => {
+    const ev = { ...base, ...confirmVenue({}, { kind: 'public' }), venue: 'Griffith Park' };
+    expect(venueFor({ ...ev, ...setVenue(ev, { name: 'Maple Hall' }) }).isPublic).toBe(false);
+  });
+  test('a trip’s done label is never undefined with the mark set', () => {
+    expect(venueFor({ ...base, type: 'Trip', venuePublic: true, venue: 'X' }).placeType).not.toBe('public');
   });
 });

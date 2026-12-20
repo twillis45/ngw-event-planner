@@ -99,7 +99,7 @@ export function NeuVenueNotes({ event, go }) {
   );
 }
 
-const KIND_DONE = (vf, trip) => { const k = VENUE_KINDS.find((x) => x.value === vf.placeType) || VENUE_KINDS[1]; return trip ? k.tripLabel : k.label; };
+const KIND_DONE = (vf, trip) => { const k = VENUE_KINDS.find((x) => x.value === vf.placeType) || VENUE_KINDS[1]; return (trip && k.tripLabel) || k.label; };
 
 export default function NeuVenuePage({ event, save, engine, a, common, s, path, onBack, unpark, vDone, more, risks = null }) {
   const bx = useBxWide();

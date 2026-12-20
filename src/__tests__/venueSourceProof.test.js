@@ -547,7 +547,8 @@ describe('PART E2 — the kind is never assumed, in every reader that publishes 
 const PARK_WORD = '(?:(?<![A-Za-z])|(?<=\\\\b))(?:park|beach)(?![A-Za-z])'; // a word, or one after a regex \\b
 const BODY = '(?:[^\\/\\n\\\\]|\\\\.)*';
 const PARK_TEST = new RegExp(`\\/${BODY}${PARK_WORD}${BODY}\\/[dgimsuy]*\\s*\\.\\s*test\\(|\\.(?:match|search)\\(\\s*\\/${BODY}${PARK_WORD}${BODY}\\/`, 'g');
-const OWN_PUBLIC = /\bvenuePublic\b|\bis(?:A)?Public\w*\s*[:=](?!=)(?!\s*\w+\.isPublic\b)/g;
+// ...and a place KIND compared to park or beach (`placeKind === 'park'`, `['park','beach'].includes(vf.placeKind)`).
+const OWN_PUBLIC = /\bvenuePublic\b|\bis(?:A)?Public\w*\s*[:=](?!=)(?!\s*\w+\.isPublic\b)|\bplaceKind\s*[!=]==?\s*'(?:park|beach)'|'(?:park|beach)'\s*[!=]==?\s*[\w.]*placeKind\b|\[[^\]\n]*'(?:park|beach)'[^\]\n]*\]\s*\.includes\(\s*[\w.]*placeKind\b/g;
 const publicGuessesIn = (src) => { const c = stripComments(src); return (c.match(PARK_TEST) || []).length + (c.match(OWN_PUBLIC) || []).length; };
 // Each entry: a read that existed when this part was written, and why it is a different question.
 const PUBLIC_GUESSES_GRANDFATHERED = {
@@ -585,7 +586,10 @@ describe('PART E3 — only venueFor decides a place is public', () => {
     expect(publicGuessesIn("const p = String(n).match(/park/i);")).toBe(1);
     expect(publicGuessesIn("if (ev.venuePublic) {}")).toBe(1);
     expect(publicGuessesIn("const isPublic = /park/.test(x) || vf.kind === 'venue';")).toBe(2);
-    expect(publicGuessesIn("const x = { isPublic: placeKind === 'park' };")).toBe(1);
+    expect(publicGuessesIn("const x = { isPublic: placeKind === 'park' };")).toBe(2);
+    expect(publicGuessesIn("if (vf.placeKind === 'beach') {}")).toBe(1);
+    expect(publicGuessesIn("if (['park', 'beach'].includes(vf.placeKind)) {}")).toBe(1);
+    expect(publicGuessesIn("if (OUTDOOR_PLACE_KINDS.includes(vf.placeKind)) {}")).toBe(0);                // the outdoor list is another question
     expect(publicGuessesIn("const isPublic = vf.isPublic;")).toBe(0);                        // an alias of the one fact
     expect(publicGuessesIn("if (venueFor(ev).isPublic) {}")).toBe(0);                         // the reader
     expect(publicGuessesIn("options: ['National / state park', 'Beach / coast']")).toBe(0);   // data strings

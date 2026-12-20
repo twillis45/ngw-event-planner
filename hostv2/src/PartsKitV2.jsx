@@ -240,7 +240,7 @@ function VenuePage({ event, save, engine, a, common, onBack = null, risks = null
     <div className="partcapture" data-venue-capture>{a.capture}</div>
     <p className="fine">{tripWord(event, 'placeNote', 'A name or a street address. Invites, maps and the weather read from it.')}</p>
   </>);
-  const kindOptions = [...venueKindsFor(event)].reverse().map((x) => ({ label: x.label, sub: x.sub, onPick: () => save({ patch: confirmVenue(event, { kind: x.value }), msg: x.msg }) }));
+  const kindOptions = venueKindsFor(event).map((x) => ({ label: x.label, sub: x.sub, onPick: () => save({ patch: confirmVenue(event, { kind: x.value }), msg: x.msg }) }));
   const questionEl = q === 'where' ? whereBlock : q === 'kind' ? (vf.display
     ? <ChoiceQuestion q={venueKindQuestion(vf.name || vf.display, event)} options={kindOptions} />
     : <>{whereBlock}<ChoiceQuestion q={venueKindQuestion(null, event)} options={kindOptions} /></>

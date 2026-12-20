@@ -1420,7 +1420,10 @@ export function draftParkingInstructions(event) {
   if (atHome) {
     lines.push('Guests can park [street / driveway / nearby lot — pick what fits].');
     lines.push('Come to [front door / side gate / backyard — pick one].');
-  } else if (venueName && !vf.isPublic) {
+  } else if (vf.isPublic) {
+    // A public place: no parking or entrance line. The repo holds no neutral wording for one (the only other fallback says the
+    // location is not set yet), so the draft carries only the host's rain plan, and the Day page does not offer it without one.
+  } else if (venueName) {
     lines.push(`Parking at ${venueName}${city ? ` in ${city}` : ''}: [lot / street / garage — confirm with the venue].`);
     lines.push('Enter through [main entrance / event entrance — confirm with the venue].');
   } else {
