@@ -43,6 +43,6 @@ def test_a_town_and_a_zip_with_no_street():
 
 
 def test_a_town_the_host_never_called_home_is_only_the_town():
-    # NYE-25 #2: no kind said and no name is home for the engines, never in the label.
+    # 12/20/2026: no kind said and no name is UNANSWERED (never assumed home); the label is only the town.
     ev = {"recordKind": "host_event", "venueCity": "Springfield", "venueState": "VA", "venueZip": "22150"}
     assert place_line(ev) == "Springfield, VA 22150"

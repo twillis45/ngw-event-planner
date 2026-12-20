@@ -22,6 +22,7 @@ describe.each(CASES.map((c) => [c.id, c]))('%s', (_id, c) => {
       head: venueLineParts(c.event).head,
       tail: venueLineParts(c.event).tail,
       isHome: venueFor(c.event).isHome,
+      kindState: venueFor(c.event).kindState,
       days: fmtLongSpan(c.event),
       host: hostNameFor(c.event),
       diets: dietCountsFor(c.event),

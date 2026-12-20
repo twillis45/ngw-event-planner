@@ -11,6 +11,7 @@ Fictional sample data only.
 """
 import json
 
+from app import outward
 from app.routers import family_view as fv
 
 from tests._wanda_sample import wanda
@@ -51,3 +52,15 @@ def test_the_checklist_leaves_out_what_the_plan_retired():
                                       {"task": "Order the cake", "done": False},
                                       {"task": "Rent a tent", "done": False, "retired": True}]}
     assert [t["task"] for t in fv.family_projection(data)["checklist"]] == ["Book the DJ", "Order the cake"]
+
+
+def test_a_street_stays_out_of_the_family_view_until_the_kind_is_said():
+    # 12/20/2026: no kind said and no name is UNANSWERED, never assumed home — and a typed street is held back
+    # from relatives on purpose until the host says the place is not a private home.
+    ev = {"recordKind": "host_event", "venueStreet": "12 Elm St", "venueAddress": "12 Elm St, Bowie, MD",
+          "venueCity": "Bowie", "venueState": "MD"}
+    assert outward.venue_for(ev)["kindState"] == "unanswered" and not outward.venue_for(ev)["isHome"]
+    plan = fv.family_projection(ev)
+    assert "venueStreet" not in plan and "venueAddress" not in plan and plan["venueCity"] == "Bowie"
+    said = fv.family_projection({**ev, "venueKind": "venue", "venueConfirmed": True, "venue": "The Hall"})
+    assert said["venueAddress"] == "12 Elm St, Bowie, MD"

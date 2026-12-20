@@ -13,6 +13,7 @@
    "head": "The Loft",
    "tail": "Bowie, MD",
    "isHome": false,
+   "kindState": "inferred",
    "days": "Saturday, March 20",
    "host": "",
    "diets": {}
@@ -32,6 +33,7 @@
    "head": "Freedom Hall at VFW Post 1847",
    "tail": "Upper Marlboro, MD",
    "isHome": false,
+   "kindState": "inferred",
    "days": "Saturday, March 20",
    "host": "Wanda Mundy",
    "diets": {}
@@ -55,6 +57,7 @@
    "head": "The Boathouse · 9 Dock Rd",
    "tail": "Annapolis, MD 21401",
    "isHome": false,
+   "kindState": "inferred",
    "days": "Monday, December 13 – Wednesday, December 15",
    "host": "Dana & Lee",
    "diets": {}
@@ -78,6 +81,7 @@
    "head": "Our place · 12 Elm St",
    "tail": "Bowie, MD 20715",
    "isHome": true,
+   "kindState": "inferred",
    "days": "Friday, December 31 – Sunday, January 2",
    "host": "",
    "diets": {}
@@ -99,6 +103,7 @@
    "head": "Backyard",
    "tail": "Bowie, MD",
    "isHome": true,
+   "kindState": "inferred",
    "days": "Saturday, June 12",
    "host": "",
    "diets": {}
@@ -119,6 +124,7 @@
    "head": "At home",
    "tail": "Bowie, MD",
    "isHome": true,
+   "kindState": "inferred",
    "days": "Saturday, June 12",
    "host": "",
    "diets": {}
@@ -137,6 +143,7 @@
    "head": "271 Whitaker Rd, Pasadena MD",
    "tail": "",
    "isHome": false,
+   "kindState": "inferred",
    "days": "Saturday, June 12",
    "host": "",
    "diets": {}
@@ -154,6 +161,7 @@
    "head": "VFW Post 3150",
    "tail": "Alexandria, VA",
    "isHome": false,
+   "kindState": "inferred",
    "days": "Saturday, June 12",
    "host": "",
    "diets": {}
@@ -171,6 +179,7 @@
    "head": "Santa Fe, NM",
    "tail": "",
    "isHome": false,
+   "kindState": "unanswered",
    "days": "Saturday, June 12",
    "host": "",
    "diets": {}
@@ -188,6 +197,7 @@
    "head": "Casa Alegria",
    "tail": "Santa Fe, NM",
    "isHome": false,
+   "kindState": "inferred",
    "days": "Saturday, June 12",
    "host": "",
    "diets": {}
@@ -205,6 +215,7 @@
    "head": "Bowie, MD",
    "tail": "",
    "isHome": false,
+   "kindState": "unanswered",
    "days": "",
    "host": "",
    "diets": {}
@@ -222,6 +233,7 @@
    "head": "The Loft · 20715",
    "tail": "",
    "isHome": false,
+   "kindState": "inferred",
    "days": "",
    "host": "",
    "diets": {}
@@ -241,6 +253,7 @@
    "head": "The Boathouse",
    "tail": "Annapolis, MD",
    "isHome": false,
+   "kindState": "inferred",
    "days": "",
    "host": "",
    "diets": {}
@@ -260,6 +273,7 @@
    "head": "Marshall Funeral Home",
    "tail": "Petersburg, VA",
    "isHome": false,
+   "kindState": "inferred",
    "days": "",
    "host": "The Marshall family",
    "diets": {}
@@ -277,6 +291,7 @@
    "head": "Annapolis Yacht Club",
    "tail": "Annapolis",
    "isHome": false,
+   "kindState": "inferred",
    "days": "",
    "host": "",
    "diets": {}
@@ -294,6 +309,7 @@
    "head": "8100 Ryan Way",
    "tail": "Greenbelt MD 20770",
    "isHome": false,
+   "kindState": "unanswered",
    "days": "",
    "host": "",
    "diets": {}
@@ -308,6 +324,7 @@
    "head": "",
    "tail": "",
    "isHome": false,
+   "kindState": "unanswered",
    "days": "",
    "host": "",
    "diets": {}
@@ -358,6 +375,7 @@
    "head": "The Loft",
    "tail": "",
    "isHome": false,
+   "kindState": "inferred",
    "days": "",
    "host": "",
    "diets": {
@@ -399,6 +417,7 @@
    "head": "",
    "tail": "",
    "isHome": false,
+   "kindState": "unanswered",
    "days": "",
    "host": "",
    "diets": {
@@ -427,6 +446,7 @@
    "head": "42 Elm Ct",
    "tail": "Springfield, VA 22150",
    "isHome": true,
+   "kindState": "inferred",
    "days": "Saturday, December 4",
    "host": "",
    "diets": {}
@@ -448,6 +468,7 @@
    "head": "Home · 42 Elm Ct",
    "tail": "Springfield, VA 22150",
    "isHome": true,
+   "kindState": "inferred",
    "days": "Saturday, December 4",
    "host": "",
    "diets": {}
@@ -469,6 +490,7 @@
    "head": "At home",
    "tail": "Springfield, VA 22150",
    "isHome": true,
+   "kindState": "inferred",
    "days": "Saturday, December 4",
    "host": "",
    "diets": {}
@@ -489,6 +511,7 @@
    "head": "Home · 22150",
    "tail": "",
    "isHome": true,
+   "kindState": "inferred",
    "days": "Saturday, December 4",
    "host": "",
    "diets": {}
@@ -507,6 +530,7 @@
    "head": "VFW Post 3150",
    "tail": "Alexandria, VA 22314",
    "isHome": false,
+   "kindState": "inferred",
    "days": "Saturday, December 4",
    "host": "",
    "diets": {}
@@ -524,6 +548,7 @@
    "head": "Greenbelt, MD",
    "tail": "",
    "isHome": false,
+   "kindState": "unanswered",
    "days": "Saturday, June 12",
    "host": "",
    "diets": {}
@@ -541,6 +566,7 @@
    "head": "Example Hall",
    "tail": "Pittsburgh, PA",
    "isHome": false,
+   "kindState": "inferred",
    "days": "Saturday, June 12",
    "host": "",
    "diets": {}
@@ -558,6 +584,7 @@
    "head": "Washington, DC",
    "tail": "",
    "isHome": false,
+   "kindState": "unanswered",
    "days": "Saturday, June 12",
    "host": "",
    "diets": {}
@@ -583,6 +610,7 @@
    "head": "The Loft",
    "tail": "",
    "isHome": false,
+   "kindState": "inferred",
    "days": "",
    "host": "",
    "diets": {
@@ -618,6 +646,7 @@
    "head": "The Loft",
    "tail": "",
    "isHome": false,
+   "kindState": "inferred",
    "days": "",
    "host": "",
    "diets": {
@@ -652,6 +681,7 @@
    "head": "The Loft",
    "tail": "",
    "isHome": false,
+   "kindState": "inferred",
    "days": "",
    "host": "",
    "diets": {
@@ -685,6 +715,7 @@
    "head": "The Loft",
    "tail": "",
    "isHome": false,
+   "kindState": "inferred",
    "days": "",
    "host": "",
    "diets": {
@@ -718,6 +749,7 @@
    "head": "The Loft",
    "tail": "",
    "isHome": false,
+   "kindState": "inferred",
    "days": "",
    "host": "",
    "diets": {
@@ -749,6 +781,7 @@
    "head": "The Loft",
    "tail": "",
    "isHome": false,
+   "kindState": "inferred",
    "days": "",
    "host": "",
    "diets": {
@@ -779,6 +812,7 @@
    "head": "The Loft",
    "tail": "",
    "isHome": false,
+   "kindState": "inferred",
    "days": "",
    "host": "",
    "diets": {
@@ -802,6 +836,7 @@
    "head": "At home",
    "tail": "Takoma Park, MD 20912",
    "isHome": true,
+   "kindState": "inferred",
    "days": "Saturday, December 4",
    "host": "",
    "diets": {}
@@ -819,6 +854,7 @@
    "head": "Post 12",
    "tail": "Reston, VA",
    "isHome": false,
+   "kindState": "inferred",
    "days": "Saturday, December 4",
    "host": "",
    "diets": {}
@@ -839,6 +875,7 @@
    "head": "Home · 7 Oak Ln",
    "tail": "Reston, VA 20190",
    "isHome": true,
+   "kindState": "inferred",
    "days": "Saturday, December 4",
    "host": "",
    "diets": {}
@@ -855,6 +892,7 @@
    "head": "8100 Ryan Way, Greenbelt 20770",
    "tail": "",
    "isHome": false,
+   "kindState": "unanswered",
    "days": "",
    "host": "",
    "diets": {}
@@ -872,6 +910,7 @@
    "head": "The Drive In",
    "tail": "Bowie, MD",
    "isHome": false,
+   "kindState": "inferred",
    "days": "",
    "host": "",
    "diets": {}
@@ -890,7 +929,8 @@
    "town": "Alexandria, VA",
    "head": "Alexandria, VA",
    "tail": "",
-   "isHome": true,
+   "isHome": false,
+   "kindState": "unanswered",
    "days": "Saturday, June 12",
    "host": "",
    "diets": {}
@@ -913,6 +953,7 @@
    "head": "Nizuc Resort & Spa",
    "tail": "Punta Brava, Quintana Roo, Mexico",
    "isHome": false,
+   "kindState": "inferred",
    "days": "Saturday, March 20",
    "host": "",
    "diets": {}
@@ -935,6 +976,7 @@
    "head": "Example Lodge",
    "tail": "Mahe, Mahe Island, Seychelles",
    "isHome": false,
+   "kindState": "inferred",
    "days": "Saturday, March 20",
    "host": "",
    "diets": {}

@@ -156,7 +156,7 @@ def family_projection(data: dict) -> dict:
     place = without_home_street(data)
     out = {k: place[k] for k in WHEN_WHERE if place.get(k) not in (None, "")}
     if data.get("recordKind") == "host_event":
-        out["recordKind"] = "host_event"      # an unnamed host event is at home (venueFor)
+        out["recordKind"] = "host_event"      # carried as-is; venueFor no longer reads it (12/20/2026: an unnamed place is unanswered, not home)
     host = host_name_for(data)
     if host:
         out["hostName"] = host[:120]          # hostNameFor's rule, `host` included

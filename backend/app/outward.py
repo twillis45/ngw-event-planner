@@ -301,8 +301,12 @@ def _zip_of(ev, address):
     return m.group(1) if m and re.search(r"[a-z]", a[:m.start()], re.I) else ""
 
 
+# The kinds a host can answer (venueFor.js VENUE_KINDS; stored values only).
+VENUE_KINDS = ("home", "venue")
+
+
 def venue_for(ev: dict) -> dict:
-    """venueFor, the parts the outward lines read: name, isHome, address,
+    """venueFor, the parts the outward lines read: name, isHome, kindState, address,
     fullAddress, townLine, displayLine."""
     ev = ev or {}
     raw = _clean(ev.get("venue"))
@@ -323,10 +327,12 @@ def venue_for(ev: dict) -> dict:
         name = raw
     stale = (ev.get("venueKind") == "home" and not ev.get("venueConfirmed") and bool(raw)
              and bool(_OLD_HOME_GUESS.search(raw)) and not _HOME_NAME.match(" ".join(raw.split())))
-    kind = "venue" if stale else (ev.get("venueKind") or ("home" if ev.get("recordKind") == "host_event" and not name else "venue"))
+    # THE KIND IS ASKED, NEVER ASSUMED (owner ruling 12/20/2026; venueFor.js is the one reader, this is its port):
+    # a host_event with no kind and no name is UNANSWERED, not home. A name with no kind reads as a venue.
+    said = ev.get("venueKind") if ev.get("venueKind") in VENUE_KINDS else None
+    kind = "venue" if stale else (said or ("venue" if name else None))
     is_home = kind == "home"
-    # home by default, not by word: the engines keep it, the label does not claim it (NYE-25 #2)
-    home_assumed = is_home and not ev.get("venueKind")
+    kind_state = "unanswered" if not kind else ("answered" if said and ev.get("venueConfirmed") and not stale else "inferred")
     from_name = name_is_place or tail or dash
     city = next((_clean(x) for x in (ev.get("venueCity"), ev.get("city")) if _plausible_city(x)), "") \
         or (_clean(from_name.get("city")) if from_name else "")
@@ -355,8 +361,8 @@ def venue_for(ev: dict) -> dict:
         alone = not full and (dash or (_carries(name, city) and (not state or _carries(name, state))))
         line = zip_tail(name) if alone else " · ".join(x for x in (name, full or town) if x)
     else:
-        line = zip_tail(f"At home in {_join_town(city, state, '')}") if is_home and not home_assumed and city and not address else (full or town)
-    return {"name": name, "isHome": is_home, "address": address, "fullAddress": full, "townLine": town,
+        line = zip_tail(f"At home in {_join_town(city, state, '')}") if is_home and city and not address else (full or town)
+    return {"name": name, "isHome": is_home, "kindState": kind_state, "address": address, "fullAddress": full, "townLine": town,
             "displayLine": line, "nameIsStreet": name_is_street}
 
 
@@ -374,7 +380,9 @@ def without_home_street(ev: dict) -> dict:
     name (unless the name is the street) and its town, never the street."""
     ev = ev or {}
     vf = venue_for(ev)
-    if not vf["isHome"]:
+    # A street is shown only once the host has said the place is not a private home: while the kind is
+    # unanswered it stays out of a relative's view, on purpose (owner decision 12/20/2026), same as at home.
+    if not (vf["isHome"] or vf["kindState"] == "unanswered"):
         return ev
     out = {k: v for k, v in ev.items() if k not in STREET_FIELDS}
     if vf["nameIsStreet"]:

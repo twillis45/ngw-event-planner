@@ -436,7 +436,7 @@ async def _resolve_event(conn, rsvp_code: str):
     if isinstance(hp, str) and _PHOTO_VERSION.fullmatch(hp):
         public["hostPhoto"] = hp
     if data.get("recordKind") == "host_event":
-        # Only this value: an unnamed host event is at home (venueFor's kind rule).
+        # Only this value, carried as-is: venueFor no longer reads it (12/20/2026: an unnamed place is unanswered, not home).
         public["recordKind"] = "host_event"
     # A start time the APP derived is not the host's hour (run 2, R2-23): a
     # guest is never handed it. The client's gate reads startTimeSource, which
