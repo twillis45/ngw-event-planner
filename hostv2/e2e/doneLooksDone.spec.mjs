@@ -78,8 +78,13 @@ for (const size of [PHONE, IPAD]) {
     // PREMISE: a step is up next. Which one is the checklist's own order, not this test's: since 12/10/2026 the Birthday playbook's early
     // steps (4f0afca69) are due before the fixture's cake pickup, so the old premise named a step that is no longer first.
     expect(first.length, 'a step is up next').toBeGreaterThan(3);
-    const check = page.getByRole('button', { name: 'Check it off', exact: true });
-    await check.first().click();
+    // PROOF: the step we checked is no longer up next (the poll below), and it is not what the card shows now.
+    // The Check it off that belongs to the Up next step: the docked card's key beside the list, the page's one bottom key on a column.
+    // (A row's own data-step-checkoff button would check a different step.)
+    const check = page.getByRole('button', { name: 'Check it off', exact: true }).and(page.locator(':not([data-step-checkoff])'));
+    // Beside the list the Up next card's key is its own action (not always a check-off); then the first row's check-off is the step in play.
+    const own = (await check.count()) ? check : page.getByRole('button', { name: 'Check it off', exact: true });
+    await own.first().click();
     await page.waitForTimeout(900);
     await expect.poll(upNextName, { timeout: 4000 }).not.toBe(first);
     // Nothing is left showing only the done fold where the step was.
