@@ -171,7 +171,7 @@ async function run(browser, id, { plan, state, vp, look = 'neu', theme = 'dark' 
     // owner ruling 12/20/2026: a hero has ONE lit key. Zero is allowed ONLY while the hero waits on typed input (an input/textarea/contenteditable, or the disabled-by-design key beside one: "Add the day.", "Add your address."). A disabled key is not lit (SNAP drops it). Two lit keys fail.
     if (nx.ask || nx.calmHead) {
       const litN = new Set(primary.map((p) => p.t)).size;
-      cell.ck('H1', nx.heroInput ? 'a hero holding typed input has at most one lit key' : 'a hero with no typed input has exactly one lit key', nx.heroInput ? '<= 1' : 1, litN, nx.heroInput ? litN <= 1 : litN === 1);
+      cell.ck('H1', nx.heroInput ? 'a hero holding typed input or a choice list has at most one lit key' : 'a hero with no typed input and no choice list has exactly one lit key', nx.heroInput ? '<= 1' : 1, litN, nx.heroInput ? litN <= 1 : litN === 1);
       // a soft key (SNAP does not count it as lit, runtime LIT_KEY does) never precedes the lit key and is never the hero's only key
       cell.ck('H1s', 'no soft key precedes the lit key in DOM order, and the hero is not soft keys only', { softBeforeLit: false, onlySoft: false }, { softBeforeLit: nx.heroKeys.softBeforeLit, onlySoft: nx.heroKeys.onlySoft });
     }
