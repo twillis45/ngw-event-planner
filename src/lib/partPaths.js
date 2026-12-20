@@ -168,10 +168,12 @@ const venueBooked = (ev) => ((ev && ev.vendors) || []).some((x) => x && !x.isInf
 export const VENUE_PART = {
   key: 'venue',
   questions: [
-    { k: 'where', ask: (ev) => !venueFor(ev).display && !venueParked(ev) },
-    // The sheet's own question, under the same conditions (Wanda audit P1-2).
-    // A described place ("a private room at a restaurant") already says it is a venue: ask which one, not what kind.
-    { k: 'kind', ask: (ev) => { const vf = venueFor(ev); return !!vf.display && !vf.confirmed && !vf.isDescription && !venueBooked(ev); } },
+    // THE KIND IS ASKED FIRST (owner ruling 12/20/2026): every event is asked for the venue OR its type, because a host may
+    // know it is a restaurant, or a private home, without having picked the place. Then WHERE, once the kind is said and the
+    // name is still pending. A described place ("a private room at a restaurant") already says it is a venue, and a booked
+    // venue answers it; a parked venue is asked nothing until it is put back.
+    { k: 'kind', ask: (ev) => { const vf = venueFor(ev); return vf.kindState !== 'answered' && !vf.isDescription && !venueBooked(ev) && (!!vf.display || !venueParked(ev)); } },
+    { k: 'where', ask: (ev) => { const vf = venueFor(ev); return !vf.display && !venueParked(ev) && vf.kindState !== 'unanswered'; } },
   ],
   steps: [
     { k: 'where', label: 'Where', done: (s) => !!s.vf.display, now: (s) => !s.vf.display && !s.parked,

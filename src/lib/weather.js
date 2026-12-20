@@ -460,7 +460,7 @@ export function suggestRainPlan(event) {
   const ev = event || {};
   // venueFor constitution (ratchet shrink 2026-07-27): name + the at-home
   // carve-out come from the one accessor, never raw fields — a host_event
-  // with no named venue now correctly drafts the at-home plan.
+  // with no named venue and no kind said drafts the neutral plan below (12/20/2026: never assumed home).
   const v = venueFor(ev);
   const venue = v.name;
   const atHome = v.isHome;

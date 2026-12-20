@@ -443,7 +443,7 @@ import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
 import { worryLabel } from '@app/lib/worryLabel';
 import { typedPlaceEdit, typedAddressFields, isRealPlace, PLACE_PROBLEM } from '@app/lib/typedPlaceEdit';
 import { retailLinks, retailerById, areaOf, mapsNearUrl } from '@app/lib/retailers';
-import { venueFor, setVenue, confirmVenue, formatVenueAddress, venueGeoQuery, addressPickFields } from '@app/lib/venueFor';
+import { venueFor, setVenue, confirmVenue, VENUE_KINDS, formatVenueAddress, venueGeoQuery, addressPickFields } from '@app/lib/venueFor';
 import { venueHeadline, familyHeadline, helpHeadline, vendorsEmptyHeadline, seatingEmptyHeadline, tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
 import { guestItinerary, dayLabelFor } from '@app/lib/itinerary';
@@ -17634,7 +17634,7 @@ export default function HostShellV2() {
                   takes a street, a city or a ZIP, and with a city or ZIP on
                   record the street is asked when the invite goes out
                   (lib/outwardReady), not here. */}
-              {!isPast && vf.name && !venueBlockerShown && !vf.address && !vf.isHome && (vf.kind === 'home' || /backyard|house|place|yard|home|garden|farm|cabin/i.test(vf.name)) && (
+              {!isPast && vf.name && !venueBlockerShown && !vf.address && !vf.isHome && /backyard|house|place|yard|home|garden|farm|cabin/i.test(vf.name) && (
                 <div className="later-row" style={{ marginTop: 18 }}>
                   <span className="t" style={{ color: 'var(--muted)', fontWeight: 550 }}>
                     {addressOpen ? 'Where exactly?' : 'Guests will ask where — add the address for ' + vf.name.toLowerCase()}
@@ -17642,7 +17642,7 @@ export default function HostShellV2() {
                   {addressOpen ? null : <button className="mini" onClick={() => setAddressOpen(true)}>Add it</button>}
                 </div>
               )}
-              {!isPast && vf.name && !venueBlockerShown && !vf.address && !vf.isHome && (vf.kind === 'home' || /backyard|house|place|yard|home|garden|farm|cabin/i.test(vf.name)) && addressOpen && (
+              {!isPast && vf.name && !venueBlockerShown && !vf.address && !vf.isHome && /backyard|house|place|yard|home|garden|farm|cabin/i.test(vf.name) && addressOpen && (
                 <div className="hc-row" style={{ marginTop: 'var(--sp-2)' }}>
                   <AddressField value={addressDraft} onChange={setAddressDraft} onPick={sg => { setAddressDraft(sg.label); setAddressPick(sg); zipForPick(sg, setAddressPick); }}
                     inputStyle={{ maxWidth: 'none' }} placeholder="Street address — invites and rain notes will carry it" ariaLabel="Venue address" />
@@ -18613,12 +18613,11 @@ export default function HostShellV2() {
                 })()}
                 {/* A BOOKED VENUE ANSWERS IT (Wanda audit P1-2): "private home, or a
                     venue?" was asked under her booked VFW hall. */}
-                {vf.display && !vf.confirmed && !vf.isDescription && !(event.vendors || []).some(x => x && !x.isInformal && /venue/i.test(String(x.category || '')) && isVendorBooked(x)) && (
+                {vf.kindState !== 'answered' && !vf.isDescription && !(event.vendors || []).some(x => x && !x.isInformal && /venue/i.test(String(x.category || '')) && isVendorBooked(x)) && (
                   <div style={{ margin: '0 0 var(--sp-3)' }}>
                     <p className="grounding" style={{ margin: '0 0 var(--sp-2)' }}>Is this a private home, or a venue?</p>
                     <div style={{ display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' }}>
-                      <button className="mini" onClick={() => patchEvent(confirmVenue(event, { kind: 'home' }), 'Confirmed — the party is at a private home.')}>It’s a private home</button>
-                      <button className="mini" onClick={() => patchEvent(confirmVenue(event, { kind: 'venue' }), 'Confirmed — the party is at a venue.')}>It’s a venue</button>
+                      {VENUE_KINDS.map((x) => <button key={x.value} className="mini" onClick={() => patchEvent(confirmVenue(event, { kind: x.value }), x.sheetMsg)}>{x.sheetLabel}</button>)}
                     </div>
                   </div>
                 )}

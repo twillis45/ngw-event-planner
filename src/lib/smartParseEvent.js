@@ -2069,8 +2069,8 @@ export function parseSmartEventText(text, opts = {}) {
   }
 
   // ── Rented roof — Airbnb/VRBO/cabin/lake house is a VENUE, not home ──────────
-  // venueKind '' falls back to 'home' downstream (doItForMe atHome), which is
-  // exactly wrong for a destination rental; 'venue' is the consumed vocabulary.
+  // venueKind '' reads as UNANSWERED downstream (venueFor, 12/20/2026: never
+  // assumed home); a destination rental is a venue, and 'venue' is the consumed vocabulary.
   const lodging = /\b(airbnb|vrbo|lake\s*house|beach\s*house|cabin|rental\s+(?:house|home|condo)|rent(?:ed|ing)?\s+(?:an?\s+)?(?:airbnb|vrbo|house|cabin|condo))\b/i.test(t);
 
   // ── THE HOST ANSWERED A QUESTION THE APP WAS GOING TO ASK ──────────────────

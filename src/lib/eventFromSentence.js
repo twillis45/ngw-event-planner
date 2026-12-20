@@ -154,7 +154,7 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
     // only a start. Not a span and not a guess — the question the reveal and
     // Date & time ask ("Which dates?"), cleared by the first range she gives.
     ...(parsed.datesToConfirm && !effEndDate ? { datesToConfirm: true } : {}),
-    // A host's own event (venueFor: an unnamed place on a host_event is home).
+    // A host's own event. The kind is left '' unless she said it: venueFor reads that as unanswered, never home (12/20/2026).
     recordKind: 'host_event',
     venue: parsed.venue || '', venueKind: parsed.venueKind || '',
     // THE MONTH THE HOST NAMED, when they did not name a day ("in June of 2028",

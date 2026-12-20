@@ -36,7 +36,7 @@ import { settleChoicePatch } from '@app/lib/choiceProvenance';
 import { allInTotal, perHeadLine } from '@app/lib/planCosts';
 import { foodLeadReading } from '@app/lib/tripFood';
 import { formatCurrency, formatMoney } from '@app/lib/currency';
-import { confirmVenue } from '@app/lib/venueFor';
+import { confirmVenue, VENUE_KINDS } from '@app/lib/venueFor';
 import { unparkVenuePatch } from '@app/lib/venuePark';
 import { sponsorsOf, SPONSOR_TYPES } from '@app/lib/sponsors';
 import { sizingRange, isPairEvent } from '@app/lib/playbooks';
@@ -234,16 +234,16 @@ function VenuePage({ event, save, engine, a, common, onBack = null, risks = null
   const vDone = neuIsOn() && !s.qs.length && pathStatus(path) === 'done' ? venueDoneCopy({ s, lead: engine && (engine.lead || engine.planNext) }) : null;
   const vf = s.vf;
   const q = s.qs[0] || null;
-  const questionEl = q === 'where' ? (<>
+  // The kind is asked first and may come before any place is named (owner 12/20/2026): then the capture sits with it.
+  const whereBlock = (<>
     <h2 className="gk-q">Where is it?</h2>
     <div className="partcapture" data-venue-capture>{a.capture}</div>
     <p className="fine">{tripWord(event, 'placeNote', 'A name or a street address. Invites, maps and the weather read from it.')}</p>
-  </>) : q === 'kind' ? (
-    <ChoiceQuestion q={'Is ' + (vf.name || vf.display) + ' a private home, or a venue?'}
-      options={[
-        { label: 'A venue', sub: 'You may book it and pay a deposit', onPick: () => save({ patch: confirmVenue(event, { kind: 'venue' }), msg: 'Confirmed: the party is at a venue.' }) },
-        { label: 'A private home', sub: 'Nothing to book', onPick: () => save({ patch: confirmVenue(event, { kind: 'home' }), msg: 'Confirmed: the party is at a private home.' }) },
-      ]} />
+  </>);
+  const kindOptions = [...VENUE_KINDS].reverse().map((x) => ({ label: x.label, sub: x.sub, onPick: () => save({ patch: confirmVenue(event, { kind: x.value }), msg: x.msg }) }));
+  const questionEl = q === 'where' ? whereBlock : q === 'kind' ? (vf.display
+    ? <ChoiceQuestion q={'Is ' + (vf.name || vf.display) + ' a private home, or a venue?'} options={kindOptions} />
+    : <>{whereBlock}<ChoiceQuestion q="Is this a private home, or a venue?" options={kindOptions} /></>
   ) : null;
   const unpark = () => save({ patch: unparkVenuePatch(event), msg: 'The venue is back on your list.' });
   const venueMore = [[

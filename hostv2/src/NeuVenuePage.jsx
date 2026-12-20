@@ -6,7 +6,7 @@
 import { tripWord } from '@app/lib/tripCopy';
 import { stepReading } from '@app/lib/partPath';
 import PartPage from '@app/guestsKit/PartPage.jsx';
-import { confirmVenue, venueHeadline } from '@app/lib/venueFor';
+import { confirmVenue, venueHeadline, VENUE_KINDS } from '@app/lib/venueFor';
 import { STATUS } from './statusLegend.js';
 import DoneCard from './DoneCard.jsx';
 import { NeuDateRows } from './NeuDatePage.jsx';
@@ -41,7 +41,7 @@ export function NeuVenueKick({ steps, label }) {
 // 'home' | 'venue'), said the way a trip says them. Read off the event's own type and country, never guessed.
 export const isTripEvent = (event) => !!event && (/trip/i.test(String(event.type || '')) || !!String(event.venueCountry || '').trim());
 export function NeuVenueKeys({ on, onPick, trip }) {
-  const keys = trip ? [{ k: 'home', t: 'Staying with people' }, { k: 'venue', t: 'A hotel or rental' }] : [{ k: 'home', t: 'A private home' }, { k: 'venue', t: 'A venue' }];
+  const keys = VENUE_KINDS.map((x) => ({ k: x.value, t: trip ? x.tripLabel : x.label }));
   return (
     <div className="neu-vn-keys" role="group" aria-label={trip ? 'Where are you staying?' : 'Where is it?'} data-vn-keys>
       {keys.map((x) => (
@@ -97,7 +97,7 @@ export function NeuVenueNotes({ event, go }) {
   );
 }
 
-const KIND_DONE = (vf, trip) => (trip ? (vf.isHome ? 'Staying with people' : 'A hotel or rental') : (vf.isHome ? 'A private home' : 'A venue'));
+const KIND_DONE = (vf, trip) => { const k = VENUE_KINDS.find((x) => x.value === (vf.isHome ? 'home' : 'venue')); return trip ? k.tripLabel : k.label; };
 
 export default function NeuVenuePage({ event, save, engine, a, common, s, path, onBack, unpark, vDone, more, risks = null }) {
   const bx = useBxWide();
@@ -106,13 +106,16 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
   const q = s.qs[0] || null;
   const cur = path.current;
   const steps = path.steps || [];
-  const pickKind = (k) => save({ patch: confirmVenue(event, { kind: k }), msg: trip ? (k === 'home' ? 'Confirmed: you are staying with people.' : 'Confirmed: you are staying at a hotel or rental.') : (k === 'home' ? 'Confirmed: the party is at a private home.' : 'Confirmed: the party is at a venue.') });
-  const answered = vf.confirmed ? (vf.isHome ? 'home' : 'venue') : null;
+  const pickKind = (k) => { const x = VENUE_KINDS.find((y) => y.value === k); return save({ patch: confirmVenue(event, { kind: k }), msg: trip ? x.tripMsg : x.msg }); };
+  // Lit only for the host's OWN answer: an inferred kind (a named place) is not an answer, and an unanswered one is none.
+  const answered = vf.kindState === 'answered' ? vf.kind : null;
   // ONE PLACE FOR THE ADDRESS (owner, 12/18/2026): the hero is the venue's NAME and the one address link under it; no row restates either.
   const head = venueHeadline(vf);
   const name = head.name;
   const parkedView = s.parked && !vf.display && !q;
   let hero = null; let guide = null; let ask = null; let body = null; let kickLabel = null; let rows = true;
+  // The kind may be asked before any place is named (owner 12/20/2026): the host answers with the type, the place, or both.
+  const capturing = q === 'where' || (q === 'kind' && !vf.display);
   if (q === 'where' || q === 'kind') {
     hero = { figure: trip ? 'Where are you staying?' : 'Where is it?' };
     kickLabel = 'Where';
@@ -120,10 +123,10 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
     body = (
       <div className="neu-vn-where" data-kind={answered || undefined} data-vn-where>
         <NeuVenueKeys on={answered} onPick={pickKind} trip={trip} />
-        {q === 'where'
+        {capturing
           ? <div className="partcapture neu-vn-cap" data-venue-capture>{a.capture}</div>
           : <><p className="neu-vn-name" data-vn-name>{name}</p><p className="neu-vn-note" data-vn-note>{trip ? 'Staying with people has nothing to book. A hotel or rental you may book and pay a deposit.' : 'A private home has nothing to book. A venue you may book and pay a deposit.'}</p></>}
-        {q === 'where' ? <p className="neu-vn-note">{tripWord(event, 'placeNote', 'A name or a street address. Invites, maps and the weather read from it.')}</p> : null}
+        {capturing ? <p className="neu-vn-note">{tripWord(event, 'placeNote', 'A name or a street address. Invites, maps and the weather read from it.')}</p> : null}
       </div>
     );
   } else if (s.parked && !vf.display) {

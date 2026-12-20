@@ -288,7 +288,7 @@ export function decisionFactsFor(event, playbook, asOf, profile) {
     guestsKnown: !!(gcr && gcr.resolved) || !!(band && band.applicable && band.planning > 0),
     budget: ev.totalBudget,
     daysOut: daysToEvent(ev.date, asOf),
-    venueKind: vf ? (vf.isHome ? 'home' : 'venue') : null,
+    venueKind: vf ? vf.kind : null, // null while unanswered: the kind is asked, never assumed (12/20/2026)
     venueKnown: !!(vf && vf.isSet),
     isDestination: ev.isDestination,
     overnight: ev.overnight,

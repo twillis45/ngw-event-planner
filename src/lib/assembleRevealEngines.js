@@ -227,6 +227,11 @@ function deriveDecisionBlockers(event, eventIdentity) {
       // A home with no town: the PLACE is settled, the town is what is missing
       // (gold run GOLD-05, 11/5/2026). Carried so the stage asks that question.
       homeNeedsTown: !!(vf.isHome && vf.needsCityForWeather && !vf.address),
+      // The host said what KIND of place (a restaurant, a private home) and has not picked it yet: the question is which
+      // one, not a failure to have answered (12/20/2026). Carried so a stage can ask it that way; the ladder still applies.
+      namePending: !!vf.namePending,
+      // Nothing said about the place or its kind: the stage asks the kind first, then where.
+      kindUnanswered: vf.kindState === 'unanswered',
       // Carried so a consumer can say WHY it escalated rather than re-deriving
       // the ladder and drifting from it.
       daysToEvent: _dte,
