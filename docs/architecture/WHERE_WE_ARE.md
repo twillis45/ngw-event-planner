@@ -1,5 +1,13 @@
 # Where We Are -- live status board
 
+## December 20, 2026 (afternoon) — every event asks what kind of place it is, and parks are covered
+
+Still frozen: no new features go onto the preview until the complete browser test is sorted. Four checked fixes went in since Saturday night: an over-budget hero is no longer hidden by a diet question; a destination event with only a town is no longer treated as home; every event now asks what kind of place it is before anything assumes the answer (an unanswered kind is never guessed, which reverses the old rule that assumed home); and a public place such as a park or beach is its own answer, with no booking, contact, rules or parking asks and no venue search. A town with no place named now counts as a venue not yet set, so the invite, the checklist and the lodging screen ask for it. Still waiting on your wording for a few lines that mention "the venue" on a public place.
+
+The complete test finished on phone, tablet, tablet-landscape and desktop here, and on Safari (WebKit) in the cloud. On the phone, the comparison against an unchanged copy found no new damage (the 33 specs that failed only on ours all passed when run alone). The Safari run had 1,082 failures; about 169 look like real Safari problems (a headline not centered, keyboard focus rings, contrast in light mode), about 253 are tests written for Chrome only or stale, and the rest are timeouts or unclear. That sorting came from reading logs, nothing was re-run. The tablet and desktop comparisons, solo reruns, a stale-test cleanup, and a confirmed Safari list are still to do before unfreezing, plus your decision on whether GitHub's own checks should use the known-failures list.
+
+What is not done: none of this is on the live site, and it needs your walk through the app and a pass on a real iPhone and iPad. Detail is in HANDOFF and the tracker (https://claude.ai/artifact/Rf9S8h6M8AF4M4nbaxQgcv).
+
 ## December 19, 2026 (night) — we stopped adding features to run the full test
 
 New work stopped reaching the preview at about 8:55 PM Eastern. More than seventy changes had gone onto it without the complete browser test suite ever running, and one real problem (on a risk, "I've covered this" does not bring the next risk up, and a second report that choosing to plan for a risk does not take you to the place to make the change) had been sitting among failures we called already-known.
