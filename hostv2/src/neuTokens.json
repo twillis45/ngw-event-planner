@@ -22,6 +22,7 @@
       "ok": "#5DBE8A",
       "warn": "#E3A54A",
       "warnLight": "#E3A54A",
+      "warnRing": "#E3A54A",
       "danger": "#E5675E",
       "dotWell": "#16181B",
       "dotEdge": "#0B0C0D",
@@ -62,6 +63,7 @@
       "ok": "#1B7047",
       "warn": "#2E3238",
       "warnLight": "#F0A12E",
+      "warnRing": "#B06400",
       "danger": "#B3261E",
       "dotWell": "#C6CBD2",
       "dotEdge": "#A9AFB8",
@@ -112,7 +114,7 @@
     "padWide": 44
   },
   "$contrast": "Every text token (ink, ink2, muted, faint, dim, hint, accentInk, ok, warn, danger) clears 4.6:1 on page AND well, both themes (owner 12/9 9:21 AM, 'copy contrast good for both light and dark'). accent and warnLight are LIGHTS, never text. Checked by theDepthLookCopyReads.test.mjs.",
-  "$light": "LIGHT IS NEVER BROWN (owner 12/9 9:44 AM; again 12:49–13:35 for every amber word, and 13:37 \"check all colors of light theme\"). In light there are no amber WORDS: warn text is ink2 (#2E3238), and amber lives only in lights (warnLight #F0A12E, the LED beside a word that needs you). #8A4F06 and #AD3F00 both read brown on the plate. Every warm linen token the app sets in light (cream panels, honey and mint chips, warm lines, brown scrims) is re-pointed at the canvas under [data-neu] (neu.css). No light token sits in the brown range (warm hue, low lightness, low chroma).",
+  "$light": "AMBER READS AMBER IN LIGHT (owner 12/9 8:29 PM, picked B and C). Light is never brown, so amber is never the colour of WORDS in light: warn text stays ink2 (#2E3238), because any amber dark enough for 4.5:1 on the plate (#9E4F00, #8A4F06, #AD3F00) reads brown. Amber comes back two ways. (B) A light beside ink words: full warnLight #F0A12E, ringed in warnRing #B06400 so it holds on the pale plate. (C) A fill under ink words (chips, bars): warnLight as the surface, ink on top, about 9:1. Every warm linen token the app sets in light is still re-pointed at the canvas under [data-neu] (neu.css).",
   "glyph": {
     "$comment": "Glyph weights and sizes (owner 12/9 10:31: keep glyph weight, color, fonts tracked with the standards). 16-unit grid, round caps and joins, one stroke colour (ink on keys, accentInk only when lit text needs it).",
     "grid": 16,
@@ -159,7 +161,7 @@
       "settle": 240,
       "bloom": 360,
       "countdown": "900 + min(500, days*6)",
-      "litBreath": 2800
+      "litBreath": 2400
     },
     "press": {
       "translateY": "1px",
@@ -254,5 +256,36 @@
     },
     "behind": "none",
     "tap": "none"
+  },
+  "status": {
+    "$comment": "STATUS IS COLOUR AGAIN, FROM ONE PLACE (owner 12/9 8:24 PM: \"go with the before in app\"; 9:52 PM: \"make sure we tokenized status, I don't see done and amber updates everywhere\"). Three states, one token each, read by theme.js into --neu-status-*; every done, needs-you and now mark in neu.css reads these, never a colour of its own. Light theme: amber stays a light or a fill, never words ($light).",
+    "done": "ok",
+    "needs": "warnLight",
+    "now": "accent",
+    "tintPct": 16
+  },
+  "lit": {
+    "$comment": "THE ONE LIT KEY (owner 12/9 7:51–7:59 PM: \"not bright enough · no pulse\"; \"needs tokenized changes\"). Read by theme.js into --neu-lit-*/--neu-led-* and by neu.css; the canvas reads the same values.",
+    "led": {
+      "size": 8,
+      "glowMin": 4,
+      "glowMax": 14,
+      "opacityMin": 0.55
+    },
+    "glow": {
+      "$why": "inset 25% (owner 12/9 9:28 PM: 15 too wide, from 10%). Height 8, drop 14, blur 6 (9:33 PM: spread too much under the key and bleeds onto it): the glow now sits wholly below the key's edge, a thin line of light, not a cloud. Inset 6% (9:35 PM: the pulse spans the length of the key), and it breathes in brightness, barely in width.",
+      "opacityMin": 0.5,
+      "opacityMax": 1,
+      "blur": 6,
+      "height": 8,
+      "inset": "6%",
+      "drop": 14
+    },
+    "reducedMotion": {
+      "opacityMin": 0.35,
+      "opacityMax": 1,
+      "$why": "Samsung's Remove animations turns on reduced motion: the light still breathes, opacity only"
+    },
+    "breath": "motion.dur.litBreath"
   }
 }
