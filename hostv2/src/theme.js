@@ -532,6 +532,21 @@ export function applyStudioMatte(override) {
   set('--neu-c-accent-80', `rgba(${NEU.accentRgb},.8)`);
   set('--neu-c-accent-30', `rgba(${NEU.accentRgb},.3)`);
   set('--neu-c-accent-70', `rgba(${NEU.accentRgb},.7)`);
+  // THE ONE LIT KEY, from the tokens (neuTokens.json lit + motion.dur.litBreath; owner 12/9 7:59 PM "needs tokenized").
+  const LIT = NEU_TOKENS.lit;
+  set('--neu-lit-breath', NEU_TOKENS.motion.dur.litBreath + 'ms');
+  set('--neu-led-size', LIT.led.size + 'px');
+  set('--neu-led-glow-min', LIT.led.glowMin + 'px');
+  set('--neu-led-glow-max', LIT.led.glowMax + 'px');
+  set('--neu-led-op-min', String(LIT.led.opacityMin));
+  set('--neu-glow-op-min', String(LIT.glow.opacityMin));
+  set('--neu-glow-op-max', String(LIT.glow.opacityMax));
+  set('--neu-glow-blur', LIT.glow.blur + 'px');
+  set('--neu-glow-h', LIT.glow.height + 'px');
+  set('--neu-glow-inset', LIT.glow.inset);
+  set('--neu-glow-drop', '-' + LIT.glow.drop + 'px');
+  set('--neu-rm-op-min', String(LIT.reducedMotion.opacityMin));
+  set('--neu-rm-op-max', String(LIT.reducedMotion.opacityMax));
   set('--neu-c-ok', NEU.ok);
   set('--neu-c-warn', NEU.warn);
   set('--neu-c-warn-light', NEU.warnLight);
