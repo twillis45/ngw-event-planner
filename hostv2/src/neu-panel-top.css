@@ -144,9 +144,10 @@
   /* the question's plate is one middle-plate width (--neu-mid-plate-max, above) and the Calendar column takes what the stage has left, one gutter (gapWide) away,
      the way the right plate of every other rail screen does: sidebar | middle | right fill the stage, no empty strip between them */
   .stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"]{ grid-template-columns:minmax(0, var(--neu-mid-plate-max)) minmax(0, 1fr); column-gap:var(--neu-sp-gapWide); }
-  /* the group's ends are the stage inset (stageY) from the sidebar and from the window's edge, as on Seats, Space and Venue: the board's own margins take back the stage's wider
-     column gap (stageGap) and right margin (stageX) */
-  .stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"]{ margin-left:calc(var(--neu-sp-stageY) - var(--neu-sp-stageGap)); margin-right:calc(var(--neu-sp-stageY) - var(--neu-sp-stageX)); }
+  /* the group's ends are the stage inset (stageY) from the sidebar and from the window's edge, as on Seats, Space and Venue. The column that scrolls the board (.app) is
+     the stage's own box, so the plate's shadow and rounded corners are never cut by it: the column reaches the sidebar and the window's edge and pads the group in by stageY
+     on every side (its top and foot too, where the plate's glow is, so a plate that runs past the column is cut by the window's edge and not by a line across the stage), and the board keeps no margin of its own */
+  .stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"]:has(.board[data-shell-view="next"]) > .app{ margin-top:calc(-1 * var(--neu-sp-stageY)); margin-left:calc(-1 * var(--neu-sp-stageGap)); margin-right:calc(-1 * var(--neu-sp-stageX)); padding:var(--neu-sp-stageY); height:calc(100% + 2 * var(--neu-sp-stageY)); box-sizing:border-box; }
 }
 
 /* ─── GUESTS: THE QUESTION'S PLATE IS ON THE LINE TOO (owner 12/19/2026) ───
@@ -156,3 +157,6 @@
 .stagewrap[data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .gk[data-guests-kit] .tablet .view[data-view="guests"] > section:has(> .gk-card){ display:flex; flex-direction:column; }
 .stagewrap[data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .gk[data-guests-kit] .tablet .view[data-view="guests"] > section:has(> .gk-card) > .gk-card{ order:-1; }
 .stagewrap[data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .gk[data-guests-kit] .tablet .view[data-view="guests"] > section:has(> .gk-card) > .sub{ margin:var(--neu-sp-gap) 0 0; }
+
+/* the guest list's own 60px cover (kit.css, a page-colored band that hides the list scrolling under a status bar) is off on the rail stage: it sat over the first plate's top corners and shadow now that the plate starts on the sidebar's line */
+.stagewrap[data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .gk[data-guests-kit] .tablet .listpane::before{ display:none; }

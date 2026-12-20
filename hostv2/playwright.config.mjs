@@ -37,6 +37,8 @@ const SELF_PINNED = [
   '**/onePlateGutter.spec.mjs',
   // Its own viewports, 1280x720, 1440x900 and 1920x1080, dark and light (Seats: every table fits the floor with 17, 24 and 40 tables, the door has its place; owner 12/19/2026).
   '**/theSeatsFloorFitsEveryTable.spec.mjs',
+  // Its own viewports, 1280x720, 1440x900 and 1920x1080, dark and light (Next step's and Guests' first plate keep their rounded top, and Next step's Calendar column stays on the screen; owner 12/19/2026).
+  '**/thePlateKeepsItsTopAndTheColumnStaysInside.spec.mjs',
   // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (Everything that went out: each row is a stack, person, what it was, how and when, the status beside it, measured and looked at; owner 12/18/2026).
   '**/wentOutRowsAreStacked.spec.mjs',
   // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (Next step draws the plan's parts once: the bar above the card on an iPad and a desktop, the strip on the phone; owner 12/17/2026).
