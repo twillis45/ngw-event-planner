@@ -2,6 +2,10 @@
 // the booked stage; the address is the hero's "Where it happens" and is in the guest note. Clearing it takes it back.
 import { test, expect, settled } from './fixtures.mjs';
 import { groupBooked, bootCockpit } from './lodgingFixesSeed.mjs';
+import { loadRootLib } from './rootLibKit.mjs';
+// The word beside a done part comes from the one copy table (planProgress.partStateWord): "Set" before the day, "Handled" after it (54f56a194, 12/17/2026).
+const { partStateWord } = await loadRootLib('planProgress.js', { bundle: true });
+const SET = partStateWord('done');
 
 const ADDR = '412 Lakeshore Dr';
 
@@ -27,7 +31,7 @@ test('L11 typed details show on the stage, in the note, and the address is where
   await page.locator('.hero.elegant, [data-neu-calm-go], .srail-row, [data-vp]').first().waitFor({ timeout: 20000 });
   await page.waitForTimeout(800);
   const text = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
-  expect(text).toMatch(/Where you.re going\s*handled/i);   // the plan's place is settled by the typed address
+  expect(text).toMatch(new RegExp('Where you.re going\\s*' + SET + '\\b', 'i'));   // the plan's place is settled by the typed address
 });
 
 test('L11 red-proof twin: clearing the address removes it from the stage and the note', async ({ page }) => {

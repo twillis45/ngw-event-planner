@@ -102,6 +102,10 @@ const statusOf = async (page, k) => {
   return (await st.count()) ? st.first().getAttribute('data-yp-state') : null;
 };
 const allStatuses = async (page) => {
+  // The phone's Your plan folds its extras behind one "More" tile at the end of the list (planDoors.js collapseExtras, 12/15/2026), but the
+  // line above it counts every section, so the rows are counted with More open.
+  const more = page.locator('[data-your-plan] [data-yp-more]');
+  if (!(await hasSidebar(page)) && (await more.count()) && (await more.first().getAttribute('aria-expanded')) !== 'true') await more.first().click();
   const sel = (await hasSidebar(page)) ? '[data-shell-row]' : '[data-your-plan] .yp-row';
   return page.locator(sel).evaluateAll((els) => els.map((el) => { const t = el.querySelector('[data-yp-state]'); return t ? t.getAttribute('data-yp-state') : null; }));
 };
@@ -215,7 +219,10 @@ test.describe('the iPad review tells the truth', () => {
     await openJumpTo(page);
     // The sideways phone's rail is drawn but hidden; its rows are under Menu.
     const menuOpen = async () => ((await page.locator('#sheet-title').count()) && (await page.locator('#sheet-title').textContent()) === 'Menu');
-    if (!(await passRow(page).filter({ visible: true }).count()) && !(await menuOpen())) {
+    // The phone's Your plan keeps the Pass (and the other extras) behind its one "More" tile (planDoors.js collapseExtras, 12/15/2026): open it first.
+    const more = page.locator('[data-your-plan] [data-yp-more]');
+    if (!(await passRow(page).filter({ visible: true }).count()) && (await more.count()) && (await more.first().getAttribute('aria-expanded')) !== 'true') await more.first().click();
+    if (!(await passRow(page).filter({ visible: true }).count()) && !(await menuOpen()) && (await page.locator('[aria-label="Menu"]').count())) {
       await page.locator('[aria-label="Menu"]').first().click();
       await expect(page.locator('#sheet-title')).toHaveText('Menu');
     }

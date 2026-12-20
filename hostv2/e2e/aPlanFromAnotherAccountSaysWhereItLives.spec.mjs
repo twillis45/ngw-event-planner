@@ -117,7 +117,8 @@ for (const vp of [[390, 844], [1194, 834]]) {
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events')).length)).toBe(1);
     await box.locator('[data-remove-here]').click();
     await box.locator('[data-remove-here-yes]').click();
-    await expect(page.getByText('Removed “Ryan’s Watch Party” from this device. Its account keeps it.')).toBeVisible({ timeout: 8000 });
+    // The toast and the screen-reader live region (#neu-ax-live, 1a6d40a81, 12/12/2026) both carry the sentence; the line the host sees is the one that is not the live region.
+    await expect(page.getByText('Removed “Ryan’s Watch Party” from this device. Its account keeps it.').and(page.locator(':not(.neu-ax-live)'))).toBeVisible({ timeout: 8000 });
     const left = await page.evaluate(() => ({
       customs: JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').map(e => e.id),
       queue: JSON.parse(localStorage.getItem('ngw-cache-pending') || '[]').map(o => o.id),
@@ -134,7 +135,8 @@ for (const vp of [[390, 844], [1194, 834]]) {
     const writes = await boot(page, vp, crossAccount(vp));
     const box = page.locator('.sheet').last().locator('[data-not-in-account]');
     await box.locator('[data-save-copy]').click();
-    await expect(page.getByText('Saved a copy to this account. The original stays with its account.')).toBeVisible({ timeout: 8000 });
+    // The toast and the screen-reader live region (#neu-ax-live, 1a6d40a81, 12/12/2026) both carry the sentence; the line the host sees is the one that is not the live region.
+    await expect(page.getByText('Saved a copy to this account. The original stays with its account.').and(page.locator(':not(.neu-ax-live)'))).toBeVisible({ timeout: 8000 });
     // Owner, 12/3/2026: the copy is named as one; a pass bought there stays there.
     await expect.poll(() => writes.filter(w => /\/rest\/v1\/events/.test(w.url)).length, { timeout: 10_000 }).toBeGreaterThan(0);
     const sent = writes.filter(w => /\/rest\/v1\/events/.test(w.url));

@@ -2,6 +2,10 @@
 // finder's exits stay in the session. Real one-sentence creation, then the hero and the cockpit.
 import { test, expect, settled } from './fixtures.mjs';
 import { groupBooked, bootCockpit } from './lodgingFixesSeed.mjs';
+import { loadRootLib } from './rootLibKit.mjs';
+// The word beside a done part comes from the one copy table (planProgress.partStateWord): "Set" before the day, "Handled" after it (54f56a194, 12/17/2026).
+const { partStateWord } = await loadRootLib('planProgress.js', { bundle: true });
+const SET = partStateWord('done');
 
 const create = async (page, text) => {
   await page.goto('./?elegant=1&neu=1');
@@ -22,7 +26,7 @@ test('L6 "to Charleston" is heard once: the hero shows it and nothing asks for t
   await page.waitForTimeout(600);
   const hero = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
   expect(hero).not.toMatch(/No town yet/);
-  expect(hero).toMatch(/Where you.re going\s*handled/i);   // the place is settled, not asked for
+  expect(hero).toMatch(new RegExp('Where you.re going\\s*' + SET + '\\b', 'i'));   // the place is settled, not asked for
   await page.goto('./?demo=lodging&neu=1');
   await page.locator('.lc-wrap').waitFor({ state: 'visible', timeout: 20000 });
   const cockpit = await page.locator('.lc-wrap').innerText();

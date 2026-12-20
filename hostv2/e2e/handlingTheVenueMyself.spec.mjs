@@ -74,21 +74,33 @@ test('PARKING IS NOT ANSWERING — the plan still shows the venue unknown', asyn
   // The dangerous version of this feature is one that quietly marks the venue
   // handled. The parts meter must be unmoved, and the card must say so.
   await openBoard(page);
-  // The meter says "N of M parts of your plan handled" since the flip (#417).
-  // It must be found first, or the comparison below holds for two nulls.
-  const before = (await bodyText(page)).match(/(\d+) of (\d+)\s+(?:basics set|parts of your plan handled)/i);
-  expect(before, 'the plan meter is not on the board').not.toBeNull();
-  await tapText(page, 'I.ll sort this');
-  await page.waitForTimeout(1600);
-  await settled(page);
+  // Two meters now, each read before and after, each found first so the comparison cannot hold for two nulls.
+  // Next step carries "N of M basics set"; Your plan carries "N of M sections done" (the count beside "Your plan"
+  // says "sections done" since 1f611b4a7, 12/6/2026: a different count, so it is its own reader, not a stand-in).
+  const BASICS = /(\d+) of (\d+)\s+(?:basics set|parts of your plan handled)/i;
+  const SECTIONS = /(\d+) of (\d+)\s+sections done/i;
+  const before = (await bodyText(page)).match(BASICS);
+  expect(before, 'the basics meter is not on the board').not.toBeNull();
   // The venue card and the plan meter are on Your plan since the flip (#417);
   // Next step holds the one question (C1).
   await goToStage(page, 'Your plan');
   await settled(page);
+  const sectionsBefore = (await bodyText(page)).match(SECTIONS);
+  expect(sectionsBefore, 'the sections meter is not on Your plan').not.toBeNull();
+  await goToStage(page, 'Next step');
+  await settled(page);
+  await tapText(page, 'I.ll sort this');
+  await page.waitForTimeout(1600);
+  await settled(page);
+  const basicsAfter = (await bodyText(page)).match(BASICS);
+  expect(basicsAfter, 'the basics meter is not on the board after parking').not.toBeNull();
+  expect(basicsAfter[0]).toBe(before[0]);
+  await goToStage(page, 'Your plan');
+  await settled(page);
   const t = await bodyText(page);
-  const after = t.match(/(\d+) of (\d+)\s+(?:basics set|parts of your plan handled)/i);
-  expect(after, 'the plan meter is not on Your plan').not.toBeNull();
-  expect(after[0]).toBe(before[0]);
+  const after = t.match(SECTIONS);
+  expect(after, 'the sections meter is not on Your plan after parking').not.toBeNull();
+  expect(after[0]).toBe(sectionsBefore[0]);
   expect(t).toMatch(/we don.t know the place yet/i);
 });
 

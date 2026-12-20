@@ -44,7 +44,10 @@ for (const size of [PHONE, IPAD]) {
   test(`D1 at ${at}: a complete Start to finish fold reads done like a done step`, async ({ page }) => {
     // Every call settled: the host picked each one (the board's own lock, foodChoices).
     await boot(page, size, { ...EV, id: 'dl-d1-' + at, dietaryNoted: true,
-      foodChoices: { headcount: 'Confirmed', cake: 'Bakery cake', theme: 'Garden party', food_style: 'Buffet', alcohol: 'Beer and wine' } });
+      // The Birthday playbook asks two more calls since 12/10/2026 (4f0afca69: "Who is the party for?" and, for an adult, "Surprise or announced?"),
+      // so a plan with every call settled answers them too.
+      foodChoices: { headcount: 'Confirmed', cake: 'Bakery cake', theme: 'Garden party', food_style: 'Buffet', alcohol: 'Beer and wine',
+        age_band: 'An adult milestone (30, 40, 50, 60)', surprise: 'Not a surprise' } });
     await openSectionByName(page, 'Calls to make', { settle: 700 });
     const k = kit(page, 'calls');
     // PREMISE: the reported state, "All settled" over "2 of 2 done".
@@ -72,10 +75,16 @@ for (const size of [PHONE, IPAD]) {
       return (await kit(page, 'checklist').locator('[data-up-next] .gk-q').innerText()).trim();
     };
     const first = await upNextName();
-    // PREMISE: the step up next is the week's (Confirm the cake pickup time).
-    expect(first).toBe('Confirm the cake pickup time');
-    const check = page.getByRole('button', { name: 'Check it off', exact: true });
-    await check.first().click();
+    // PREMISE: a step is up next. Which one is the checklist's own order, not this test's: since 12/10/2026 the Birthday playbook's early
+    // steps (4f0afca69) are due before the fixture's cake pickup, so the old premise named a step that is no longer first.
+    expect(first.length, 'a step is up next').toBeGreaterThan(3);
+    // PROOF: the step we checked is no longer up next (the poll below), and it is not what the card shows now.
+    // The Check it off that belongs to the Up next step: the docked card's key beside the list, the page's one bottom key on a column.
+    // (A row's own data-step-checkoff button would check a different step.)
+    const check = page.getByRole('button', { name: 'Check it off', exact: true }).and(page.locator(':not([data-step-checkoff])'));
+    // Beside the list the Up next card's key is its own action (not always a check-off); then the first row's check-off is the step in play.
+    const own = (await check.count()) ? check : page.getByRole('button', { name: 'Check it off', exact: true });
+    await own.first().click();
     await page.waitForTimeout(900);
     await expect.poll(upNextName, { timeout: 4000 }).not.toBe(first);
     // Nothing is left showing only the done fold where the step was.

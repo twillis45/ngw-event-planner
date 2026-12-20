@@ -17,7 +17,10 @@ const EV = {
   venue: 'Home', venueAddress: '12 Oak St, Austin, TX', venueCity: 'Austin, TX',
   startTime: '18:00', startTimeSource: 'host', totalBudget: 5000,
   budget: [], timeline: [], guests: [],
-  vendors: [{ id: 'v1', name: 'Night Shift DJ', category: 'DJ', status: 'Confirmed', cost: 600, depositAmt: 200, depositPaid: false, contractSigned: true }],
+  vendors: [{ id: 'v1', name: 'Night Shift DJ', category: 'DJ', status: 'Confirmed', cost: 600, depositAmt: 200, depositPaid: false, contractSigned: true,
+    // A signed contract with no file on record is its own open ask on the Vendors part (conflicts.js
+    // item 9; the part reads it since 5ab95e000, 12/15/2026). The file keeps the deposit the ONLY thing open here.
+    contractFileName: 'night-shift-dj-contract.pdf' }],
 };
 
 const boot = async (page) => {

@@ -36,7 +36,9 @@ test('a price typed per pound counts price x pounds, in whole dollars', async ({
   const expected = Math.round(4.5 * qty);
   const saved = () => page.evaluate(() => { const e = JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1); return Object.values(e.foodLocked || {}); });
   await expect.poll(saved).toContain(expected);
-  await expect(page.getByText('counted at $' + expected)).toBeVisible();
+  // The toast and the screen-reader live region (#neu-ax-live, 1a6d40a81, 12/12/2026) both carry the
+  // sentence, so the sentence alone matches twice (and on the desktop the part page prints it too, not as a toast). The line the host sees is the one that is not the live region.
+  await expect(page.getByText('counted at $' + expected).and(page.locator(':not(.neu-ax-live)'))).toBeVisible();
 });
 
 test('a price that is not a number changes nothing', async ({ page }) => {

@@ -876,7 +876,15 @@ export const openMenuDoor = async (page, label, opts = {}) => {
   if (await tabs.count()) {
     await closeOpenSheets(page);
     await tabs.getByRole('button', { name: 'Your plan', exact: true }).click({ timeout });
-    await page.locator('[data-your-plan] [data-yp-section]', { hasText: label }).first().click({ timeout });
+    // On the phone and the upright iPad the extras (You & settings, Ask, Feeling stuck?, the Pass) sit behind the one
+    // "More" tile at the end of Your plan (planDoors.js collapseExtras; dfe6d6953, 12/15/2026). Open it when the row is not out.
+    await page.locator('[data-your-plan]').first().waitFor({ timeout });
+    const row = page.locator('[data-your-plan] [data-yp-section]', { hasText: label }).first();
+    const more = page.locator('[data-your-plan] [data-yp-more]');
+    if (!(await row.count()) && (await more.count())) {
+      if ((await more.first().getAttribute('aria-expanded')) !== 'true') await more.first().click({ timeout });
+    }
+    await row.click({ timeout });
     return;
   }
   const bar = page.locator('[data-tt-bar]');
