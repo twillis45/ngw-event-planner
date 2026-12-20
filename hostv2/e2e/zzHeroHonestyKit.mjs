@@ -115,7 +115,7 @@ export const SNAP = () => {
     const hero = q('.hero', board) || board;
     const cm = q('[data-neu-cm]', board);
     const wr = q('[data-wrapped]', board);
-    const lit = [...document.querySelectorAll('.board[data-shell-view="next"] .cta, [data-shell-cta] .cta, [data-shell-cta] button, .board[data-shell-view="next"] .neu-af-cta, .board[data-shell-view="next"] [data-wrapped-lit], .board[data-shell-view="next"] .cp-look')].filter((e) => vis(e) && !e.disabled);
+    const lit = [...document.querySelectorAll('.board[data-shell-view="next"] .cta, [data-shell-cta] .cta, [data-shell-cta] button, .board[data-shell-view="next"] .neu-af-cta, .board[data-shell-view="next"] [data-wrapped-lit], .board[data-shell-view="next"] .cp-look')].filter((e) => vis(e) && !e.disabled && !e.classList.contains('soft'));   // lit = enabled and not .soft (the headline spec's own definition)
     const primary = [...new Set(lit)];
     out.next = {
       text: T(board).slice(0, 7000), heroText: T(hero).slice(0, 2500),
