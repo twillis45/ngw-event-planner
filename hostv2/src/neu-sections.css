@@ -2,3 +2,47 @@
    Guests & invite, Food, the trip. Its own file so phases 3 and 4 are built
    side by side without colliding. Same rule as neu.css: every selector starts
    with .neu- or [data-neu]. */
+
+/* ── YOUR PLAN IS A BOARD OF KEYS (canvas YP1 / Light-YP1; owner screenshot 12/10 3:31 AM "Get parity of Your plan").
+   The event and date, then "Your plan", then "N of M sections done · pressed in means done". Every section is a square
+   key, four across: its icon and one word; done is pressed in, the one that needs you is raised and lit, the rest are
+   raised. The groups after the first keep their small titles ("Keep it on track", "More"). The keys come straight
+   after the heading; the budget card follows them, and "Then, in order" (the Next step list, said twice) steps aside.
+   The full label and state stay each key's accessible name. ── */
+[data-neu] .board[data-shell-view="plan"] .yp-head{ display:flex; flex-direction:column; }
+[data-neu] .board[data-shell-view="plan"] .yp-sub{ order:-1; margin:0 0 4px; color:var(--neu-c-ink2); }
+[data-neu] .board[data-shell-view="plan"] .yp-title{ color:var(--neu-c-ink); }
+[data-neu] .board[data-shell-view="plan"] .yp-prog{ color:var(--neu-c-ink2); }
+[data-neu][data-neu] .board[data-shell-view="plan"] .neu-yp-hint{ display:inline; }
+[data-neu][data-neu] .board[data-shell-view="plan"] .yp-g{ order:2; margin-top:16px; }
+[data-neu][data-neu] .board[data-shell-view="plan"] > .hero > .bento{ order:5; }
+[data-neu][data-neu] .board[data-shell-view="plan"] > .hero > .then-fold{ display:none; }
+[data-neu][data-neu] .board[data-shell-view="plan"] .yp-g:first-of-type .yp-gt{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+[data-neu][data-neu] .board[data-shell-view="plan"] .yp-gt{ margin:0 0 12px; font-size:15px; font-weight:500; color:var(--neu-c-ink2); }
+[data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-panel{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; padding:0; border-radius:0; background:none; box-shadow:none; }
+[data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row{ flex-direction:column; justify-content:center; gap:8px; aspect-ratio:1; min-height:0; margin:0; padding:8px 4px; border-radius:18px; text-align:center; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); }
+[data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-done){ box-shadow:var(--neu-press); color:var(--neu-c-ink2); }
+[data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-now){ box-shadow:var(--neu-raise), 0 8px 16px -10px color-mix(in srgb, var(--neu-status-now) 70%, transparent); font-weight:700; }
+[data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .srail-i{ width:22px; height:22px; color:currentColor; }
+[data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .yp-name, [data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .yp-st, [data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .chev{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+[data-neu][data-neu] .board[data-shell-view="plan"] .yp-row{ position:relative; }
+[data-neu][data-neu] .board[data-shell-view="plan"] .neu-yp-key{ display:block; max-width:100%; font-size:12px; line-height:1.2; overflow-wrap:anywhere; }
+
+/* the next key, when nothing is asking: lifted, bold, the blue light along its bottom edge (canvas YP1's lit Food) */
+[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-yp-next]{ transform:translateY(var(--neu-lift-y, -3px)); font-weight:700; box-shadow:var(--neu-lift, var(--neu-raise)), var(--neu-lip-now, 0 0 0 0 transparent); }   /* tokens: neu-states.css (#609) */
+
+/* Before the day (owner 12/10): a key whose section still has something before the
+   day wears the amber light in its corner; the day-before rows under the keys step
+   aside, since the keys now say it. The headline and the moment stay. */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-before-day]::after{ content:''; position:absolute; top:10px; right:10px; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
+[data-neu][data-neu] .board[data-shell-view="plan"] .day-node[data-day-before] .db-rows{ display:none; }
+/* A light always says why (owner 12/10): a day-before key names what's left, small, under its word. */
+.neu-yp-why{ display:none; }
+[data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .neu-yp-why{ display:block; max-width:100%; margin-top:2px; padding:0 6px; box-sizing:border-box; font-size:12px; line-height:1.2; font-weight:500; color:var(--neu-c-ink2); text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* A key that says why packs tighter so the line fits inside the square at 390 (owner 12/10). */
+[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.neu-yp-why){ gap:3px; padding-block:6px; }
+[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .neu-yp-why{ margin-top:0; font-size:11px; }
+
+/* ONE KEY, ONE COLOUR (owner 12/11, "Did plan lit regress"): when the next key also wears the amber "before the
+   day" light in its corner, its bottom light is amber too, so the lit key never shows blue beside its own amber. */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-yp-next][data-before-day]{ box-shadow:var(--neu-lift, var(--neu-raise)), var(--neu-lip-needs, 0 0 0 0 transparent); }
