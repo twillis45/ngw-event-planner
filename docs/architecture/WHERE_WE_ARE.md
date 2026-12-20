@@ -1,5 +1,13 @@
 # Where We Are -- live status board
 
+## December 19, 2026 (night) — we stopped adding features to run the full test
+
+New work stopped reaching the preview at about 8:55 PM Eastern. More than seventy changes had gone onto it without the complete browser test suite ever running, and one real problem (on a risk, "I've covered this" does not bring the next risk up, and a second report that choosing to plan for a risk does not take you to the place to make the change) had been sitting among failures we called already-known.
+
+The complete test started at 8:58 PM on every screen size. Every failure gets sorted: something new, something already known, or a real break. Real breaks are fixed and checked before anything new goes in. Only fixes for confirmed breaks are allowed in the meantime.
+
+What is not done: nothing is ready for the live site. It needs the complete test sorted, your walk through the app, and a pass on a real iPhone and iPad.
+
 ## December 19, 2026 (evening) — more landed, and one rule for how we build
 
 Since the morning: helper marks in Guests, "Go with a DJ" and "Calls to make", looking a venue up by name or website, a risk button that names the screen it opens, and a guard that stops a co-host the host barred from messaging guests all reached the preview. A new check now fails the build when someone hard-codes a size, color or timing that should come from the shared tokens; the existing 3,136 hard-coded values are listed as debt and can only shrink.

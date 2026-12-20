@@ -1,5 +1,17 @@
 # HANDOFF — NGW Event Planner
 
+## 2026-12-19 (09:15 PM EST) — LANDING FREEZE, the full browser pass is running
+
+**Read this first: it supersedes the 07:50 PM entry where they differ.** The owner froze feature landings on `neu-preview` at about 08:55 PM EST because verification debt had grown faster than the product: 70+ landings with the full Playwright suite never run, a "known-failures" bucket that hid a real risks break, and a process slip or two (`neu-two-fixes` landed on the mobile result only; a gate worktree removed mid-run invalidated its tablet result).
+
+- **Preview** is `3f632a1c9` (helper-only landed 08:08 PM). Do not add features to it.
+- **The full pass** started 08:58 PM EST on that SHA: every spec file (858) on `tablet-land`, then `desktop`, `mobile`, `tablet`, one log per project at `scratchpad/full-<project>.log`, driver `scratchpad/gate-full.sh`. Every failure is sorted into new, known-red or product break. A product break gets a fix and a gate before any feature lands.
+- **Allowed during the freeze:** confirmed-break fixes, each Opus-reviewed. First: `neu-risks-plan-fix` (owner report: the plan option on a risk does not reach the action; `riskBoards` RK1/RK2, "I've covered this" does not bring the next risk up, already fails on clean preview).
+- **Held, not landed:** `neu-panel-tops-rest` (gate stopped; needs a re-merge onto preview), `neu-helpers-screen`, `neu-selected-glow`, `neu-helper-picker`, `neu-dark-depth`, `neu-plate-width-options`, `neu-width-census` (measurement only).
+- **Release candidate for `main` needs:** the full matrix with every failure named and accepted by the owner, the A to J walkthrough, and a real iPhone and iPad pass. Preview is not a release candidate.
+- **Rule for landing reports from now on:** name exactly which checks ran and which did not. "Compared by name with clean" proves no new damage, not that anything works.
+- 🔴 **Trap: do not remove a gate worktree while a run uses it.** The tablet result for `neu-two-fixes` was lost that way (`getcwd() failed` in the log).
+
 ## 2026-12-19 (07:50 PM EST) — landings since 10:20 AM, gate policy, audits, the one-source rule
 
 **Read this first: it supersedes the 10:20 AM entry below where they differ.** Live view: tracker artifact `https://claude.ai/artifact/Rf9S8h6M8AF4M4nbaxQgcv` (version 55) and `docs/tracking/2026-12-16-nye25.md` on `docs-nye25-tracker`.
