@@ -18,7 +18,9 @@ import { Glyph } from './glyphs';
 
 const initials = (who) => String(who || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
-export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsOf, live, fmt12h }) {
+// `still` (the live day, canvas TD5): the dial sits on the moment that is on; it does not turn, and the Earlier /
+// Later row is not drawn. Done under it is what moves the day.
+export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsOf, live, fmt12h, still = false }) {
   const list = (Array.isArray(ros) ? ros : []).filter(Boolean);
   const dial = useRef(null);
   const drag = useRef(null);
@@ -40,6 +42,7 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
   };
   const notchOf = (deg) => Math.max(0, Math.min(n - 1, Math.round(-deg / step)));
   const onDown = (e) => {
+    if (still) return;
     if (e.target.closest && e.target.closest('.neu-dial-well')) return;
     drag.current = { a0: angleAt(e), base: -active * step, last: active, moved: false };
   };
@@ -69,7 +72,7 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
             style={{ left: d.x + '%', top: d.y + '%' }}
             aria-label={(list[d.i].time ? fmt12h(list[d.i].time) + ' · ' : '') + String(list[d.i].segment || 'Moment ' + (d.i + 1))}
             aria-current={d.state === 'active' ? 'step' : undefined}
-            onClick={() => go(d.i)} />
+            onClick={still ? undefined : () => go(d.i)} tabIndex={still ? -1 : undefined} />
         ))}
         </div>
         <div className="neu-dial-well">
@@ -78,11 +81,11 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
           <span className="neu-dial-who"><i className="neu-dial-av" aria-hidden="true">{initials(owner)}</i>{owner === 'You' ? 'You run this' : owner + ' runs this'}</span>
         </div>
       </div>
-      <div className="neu-dial-turn">
+      {!still && <div className="neu-dial-turn">
         <button type="button" className="neu-key" aria-label="Earlier" disabled={active === 0} onClick={() => go(active - 1)}><Glyph name="chevron" back /></button>
         <span className="neu-dial-hint">Turn to walk the day</span>
         <button type="button" className="neu-key" aria-label="Later" disabled={active === list.length - 1} onClick={() => go(active + 1)}><Glyph name="chevron" /></button>
-      </div>
+      </div>}
     </div>
   );
 }
