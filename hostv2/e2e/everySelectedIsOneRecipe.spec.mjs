@@ -29,7 +29,8 @@ const PHASE = process.env.OS_PHASE || 'after';
 const PARTS = ['venue', 'guests', 'food', 'budget', 'vendors', 'space', 'seating', 'decisions', 'tasks', 'calendar', 'risks', 'messages', 'split', 'meaning', 'family', 'cohosts', 'ask', 'help', 'settings', 'pass'];
 const VPS = [{ w: 1440, h: 900 }, { w: 390, h: 844 }];
 
-const BIG = '.srail-place, .srail-row, .yp-row, [class*="seg"] > button, button[class*="seg"], [data-sel-big], [data-neu-day-preview] > .picker > button';
+// ONE SOURCE: the BIG list is read from the rule in src/neu-selected.css that gives a control --neu-sel-big (a second copy here would drift).
+const BIG = fs.readFileSync(new URL('../src/neu-selected.css', import.meta.url), 'utf8').match(/\[data-neu\] :is\((.*?)\)\{ --neu-sel: var\(--neu-sel-big\); \}/)[1];
 const collect = ({ exc, redproof, big }) => {
   const SEL = '[aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"]), .on, .is-on, .sel, .selected, .chosen, .is-selected, .is-active, .picked, [data-selected], [data-picked], [data-yp-sel]';
   const INTERACTIVE = 'button, a, label, summary, [role="button"], [role="radio"], [role="tab"], [role="option"], [role="switch"], [role="checkbox"], [role="menuitemradio"]';
@@ -96,6 +97,8 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) {
       localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); localStorage.setItem('ngw-theme', th);
     }, [AHEAD(), theme]);
     await page.goto('./?elegant=1&neu=1&noanalytics=1&theme=' + theme); await settled(page); await page.waitForTimeout(500);
+    // RED-PROOF of the glow (OS_REDPROOF_GLOW=1): strip the ::before glow from the rail and Your plan; the spec must fail naming the rail rows and plan rows.
+    if (process.env.OS_REDPROOF_GLOW) await page.evaluate(() => { const sh = new CSSStyleSheet(); sh.replaceSync('[data-neu] .srail-place::before, [data-neu] .srail-row::before, [data-neu] .yp-row::before{ box-shadow:none !important; }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sh]; });
     const all = []; let floor = null; let red = !!process.env.OS_REDPROOF;
     const here = async (id) => {
       await page.waitForTimeout(600);
