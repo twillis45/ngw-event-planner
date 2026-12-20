@@ -4,7 +4,7 @@
 // placeholder word, no two sibling rows share a second line, an unanswered row reads its question, an answered
 // row its answer, the lede carries no "· Not yet", every row is 44px tall and a keyboard door.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
-import { sectionLabels } from '../scripts/singleSourceCensus.mjs';
+import { sectionLabels } from '../scripts/sectionLabels.mjs';
 
 const PLACEHOLDER = /^(not yet|not set( yet)?|none yet|nothing yet|to do|tbd|pending|unknown|—)$/i;
 const FRESH = {

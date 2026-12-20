@@ -8,6 +8,7 @@
 // card. (4) The headline is at least 1.3x the right rail's text and no lighter. (5) "Mark done" is 44px tall. Made-up plan only.
 import fs from 'node:fs';
 import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { loadRootLib } from './rootLibKit.mjs';
 // heroHeadline (../../src/lib/heroAsk.js, the one producer of a hero headline) is imported inside the test: a top-level import loads a module cycle that Playwright's loader cannot link, and that aborted `playwright test --list` for the WHOLE suite.
 import { ASK_MAX_LINES } from '../src/askLimits.js';   // the headline's line cap has one home; the budget below reads it
 
@@ -78,7 +79,7 @@ for (const [look, w, h] of CELLS) {
         keysBottom: kb || null, lateBottom: lateEl ? lateEl.getBoundingClientRect().bottom : null, stripBottom: stripEl.length ? Math.max(...stripEl) : null, foot, doneH: done ? done.height : null, openH: open ? open.height : null,
         natFs: nat.fs, natH: nat.h, natPushes: nat.pushes, natOver: nat.over, foot0: foot, fit: el.hasAttribute('data-ask-fit'), railFs, railW };
     }, label);
-    const { heroHeadline } = await import('../../src/lib/heroAsk.js');
+    const { heroHeadline } = await loadRootLib('heroAsk.js', { bundle: true });
     const bad = []; const sizes = []; const boxed = []; const floored = [];
     for (const s of SEL) {
       // what the page draws for this step, not its raw words (a 442-character label never reaches the headline)
