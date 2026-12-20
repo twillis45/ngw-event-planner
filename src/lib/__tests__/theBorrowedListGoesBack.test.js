@@ -1,5 +1,5 @@
 // ─── THE BORROWED LIST GOES BACK (owner pick B, 11/21/2026) ──────────────────
-// Eight return rows open "Borrowed · N of M back" on Space, seats & helpers.
+// Eight return rows open "Borrowed · N of M back" on Space & seats.
 // Helper-supplied items appear on their own; Add it (What + From whom); Mark
 // returned; "Still to go back: …". A row is done when everything is back.
 // e2e twin: hostv2/e2e/theBorrowedListGoesBack.spec.mjs.
@@ -30,7 +30,7 @@ const ROWS = [
 describe.each(ROWS)('%s: %s', (type, re) => {
   const r = (playbookChecklist(ev(type), '2026-10-01') || []).find((x) => re.test(x.task));
   test('premise: the row is in the playbook', () => { expect(r).toBeTruthy(); });
-  test('it opens the borrowed list on Space, seats & helpers', () => {
+  test('it opens the borrowed list on Space & seats', () => {
     const hit = routeByWords(r.task, { taskId: r.id, week: r.week, category: r.category }, ev(type));
     expect(hit && hit.label).toBe('Open the borrowed list');
     expect(resolveRoute(hit.route)).toEqual({ kind: 'space', focus: 'borrowed' });

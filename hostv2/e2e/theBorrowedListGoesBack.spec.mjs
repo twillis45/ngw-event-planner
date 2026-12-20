@@ -1,7 +1,7 @@
 // ─── THE BORROWED LIST GOES BACK (owner pick B, 11/21/2026) ──────────────────
 //
 // Retirement's "Return every borrowed platter, urn, and folding chair…" opens
-// "Borrowed · N of M back" on Space, seats & helpers. What a helper brings on
+// "Borrowed · N of M back" on Space & seats. What a helper brings on
 // What to bring is on it already; Add it (What + From whom) adds the rest;
 // Mark returned records each; "Still to go back" names who is owed what; the
 // row checks off once everything is back.

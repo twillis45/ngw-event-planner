@@ -139,7 +139,7 @@ test('the space sheet: a covered piece of gear is settled and green, one still n
   await boot(page, seed('e2e-settled-space', {
     capacityHave: { [CHAIRS]: 99 }, capacityQty: { [CHAIRS]: 0 }, capacityOwned: { [CHAIRS]: true },
   }));
-  await openSectionByName(page, /Space, seats/i);
+  await openSectionByName(page, /Space & seats/i);
   // Space is a part page; its sheet is ⋯ "Everything on one page" (flip triage C3).
   await openPartMore(page, 'space', 'Everything on one page');
   await sheetSettled(page);

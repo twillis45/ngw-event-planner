@@ -66,9 +66,9 @@ const openPlanTab = async (page) => {
   await wholeSheet(page, 'food', 'Food, drinks & supplies');
 };
 const openSpaceSheet = async (page) => {
-  await openSectionByName(page, 'Space, seats');
+  await openSectionByName(page, 'Space & seats');
   await settled(page);
-  await wholeSheet(page, 'space', 'Space, seats & helpers');
+  await wholeSheet(page, 'space', 'Space & seats');
 };
 const planMeals = async (page) => {
   await openSectionByName(page, 'Your days');

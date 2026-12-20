@@ -1,5 +1,5 @@
 // ─── THE HELPERS PAGE MAKES SENSE TO HOST (owner 12/16/2026 02:53: "does this make sense to host?"; 02:56: one person can carry many items) ───
-// Space, seats & helpers, measured in a real browser at 1440, 820 and 390, dark and light, on made-up plans:
+// Space & seats, measured in a real browser at 1440, 820 and 390, dark and light, on made-up plans:
 //   ONE   one person carrying seven items (the owner's screenshot)       MANY  three people, one item each, none confirmed
 //   MIXED two people, one with two items confirmed, one not              SPLIT one person whose two items stand differently
 //   ALLOK everyone confirmed and what to bring covered
@@ -31,7 +31,7 @@ const VPS = [{ name: '1440', width: 1440, height: 900 }, { name: '820', width: 8
 
 const open = async (page, vp, seed, theme) => {
   await bootSpace(page, { vp, theme, plan: SEEDS[seed] });
-  await openSectionByName(page, 'Space, seats');
+  await openSectionByName(page, 'Space & seats');
   await page.waitForTimeout(1200);
 };
 // everything measured, read in one pass from the page the host sees

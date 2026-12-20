@@ -71,7 +71,7 @@ export const DATA_SHEETS = Object.freeze([
   // "it shifts as we go down the list of sections". The sheets added here are
   // the rest of the rail's doors; they are sections like any other and there
   // was never a reason for them to be narrower, only an omission.
-  'space', 'meaning', 'ask', 'pass', 'settings', 'lodging', 'air', 'ground',
+  'space', 'helpers', 'meaning', 'ask', 'pass', 'settings', 'lodging', 'air', 'ground',
   'costshare', 'rain', 'crabs', 'thanks', 'sweep',
 ]);
 

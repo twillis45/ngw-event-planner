@@ -108,6 +108,8 @@ const SECTION = {
   food:      <><path d="M3 1.5v5.2a1.8 1.8 0 0 0 3.6 0V1.5" /><path d="M4.8 6.7V14.5" /><path d="M12 1.5c-1.4 1-2 2.6-2 4.4 0 1.3.7 2.1 2 2.3v6.3" /></>,
   budget:    <><path d="M8 1.6v12.8" /><path d="M10.9 4H6.6a2.1 2.1 0 0 0 0 4.2h2.8a2.1 2.1 0 0 1 0 4.2H4.8" /></>,
   vendors:   <><rect x="1.8" y="4.8" width="12.4" height="8.6" rx="1.4" /><path d="M5.6 4.8V3.4A1.4 1.4 0 0 1 7 2h2a1.4 1.4 0 0 1 1.4 1.4v1.4" /><path d="M1.8 8.6h12.4" /></>,
+  // Helpers (owner 12/19/2026): the same wrench the helping badge draws, at door size.
+  helpers:   <path d="M10.4 2a3.4 3.4 0 0 0-3.1 4.6L2.7 11.2a1.5 1.5 0 0 0 2.1 2.1l4.6-4.6A3.4 3.4 0 0 0 14 5.6l-2.1 2.1-1.8-.4-.4-1.8 2.1-2.1A3.4 3.4 0 0 0 10.4 2z" />,
   space:     <><rect x="1.8" y="2.4" width="12.4" height="11.2" rx="1.3" /><path d="M1.8 6.4h12.4" /><path d="M6.2 6.4v7.2" /></>,
   // The three non-section doors folded into the rail (2026-08-21): switching
   // events, search, help. Marks, not the dot fallback — ICON_KINDS pins that.

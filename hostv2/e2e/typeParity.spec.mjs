@@ -38,7 +38,7 @@ const EVENT = {
 // Date & time joined the list with the new shell's sidebar (theShellHasFourTabs
 // "Your plan has Date & time, and it opens").
 const SECTIONS = ['Date & time', 'Venue', 'Guests & invite', 'Food, drinks & supplies', 'Your money', 'People you’re hiring',
-  'Space, seats & helpers', 'Who sits where', 'Your checklist', 'Calendar', 'Calls to make', 'What could go wrong',
+  'Space & seats', 'Who sits where', 'Your checklist', 'Calendar', 'Calls to make', 'What could go wrong',
   'Messages', 'Split the costs', 'Make it yours', 'Share with family', 'Co-hosts', 'Ask No Guesswork',
   'The One-Event Pass', 'You & settings', 'Feeling stuck?'];
 

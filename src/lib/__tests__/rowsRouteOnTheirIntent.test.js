@@ -52,8 +52,8 @@ describe('P1-6: the row’s act wins over an incidental noun', () => {
     // A firm yes is the guest list.
     ['Group Trip', 't_commit', 'guests:entry'],
     // A committee is people with jobs: the helpers.
-    ['Fundraiser / Gala', 't_committee', 'space'],
-    ['PTA / Booster Fundraiser', 't_committee', 'space'],
+    ['Fundraiser / Gala', 't_committee', 'helpers'],
+    ['PTA / Booster Fundraiser', 't_committee', 'helpers'],
     // The school's facility-use request is a place rule, like a permit.
     ['PTA / Booster Fundraiser', 't_facility', 'space:rules'],
     // Toasts: the call where the playbook has one; Holiday Party has none, and

@@ -40,7 +40,7 @@ const boot = async (page) => {
   await page.goto('?elegant=1');
   await settled(page);
   // The SPREAD sheet, not the seating one. The first cut of this opened
-  // 'Space, seats' — copied from a sibling spec — and every assertion below
+  // 'Space & seats' — copied from a sibling spec — and every assertion below
   // then searched a screen that never contained a shopping list.
   await openSectionByName(page, 'Food, drinks & supplies');
   await settled(page);

@@ -48,7 +48,7 @@ describe('date & time', () => {
   });
 });
 
-describe('space, seats & helpers', () => {
+describe('space & seats', () => {
   const CAP = { items: [{ key: 'chairs', short: 'chairs', verb: 'Rent', qty: 8, costLow: 16, costHigh: 32 }, { key: 'urn', short: 'coffee urn', qty: 1 }] };
   test('what to bring has one formula with the sheet (the true need after an override)', () => {
     expect(bringRowFor({ capacityHave: { chairs: 3 }, capacityQty: { chairs: 5 } }, CAP.items[0])).toMatchObject({ need: 8, have: 3, remaining: 5 });
@@ -68,12 +68,11 @@ describe('space, seats & helpers', () => {
     const p = partPath(SPACE_PART, spacePathState(BASE, { capacity: CAP, seating: { tableCount: 2 }, guests: 8, style: 'buffet' }));
     expect(p.steps.map((x) => x.k)).not.toContain('tables');
   });
-  test('borrowed and helpers count only what was recorded', () => {
+  test('borrowed counts only what was recorded; who is helping is not on this path any more', () => {
     const ev = { ...BASE, borrowed: [{ id: 'b1', what: 'Coffee urn', from: 'Aunt Rose' }, { id: 'b2', what: 'Card table', from: 'Cal', returned: true }] };
-    const helpers = [{ helperName: 'Aunt Rose', label: 'Chairs', status: 'assigned', itemId: 't1' }, { helperName: 'Ben', label: 'Welcome', status: 'confirmed', itemId: 't2' }];
-    const p = partPath(SPACE_PART, spacePathState(ev, { capacity: { items: [] }, helpers }));
+    const p = partPath(SPACE_PART, spacePathState(ev, { capacity: { items: [] } }));
     expect(vals(p).borrowed).toBe('1 of 2 back');
-    expect(vals(p).helpers).toBe('1 of 2');
+    expect(vals(p).helpers).toBeUndefined();
     expect(p.current).toBe('borrowed');
   });
 });

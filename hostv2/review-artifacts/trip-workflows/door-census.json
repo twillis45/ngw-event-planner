@@ -6,32 +6,32 @@
    "reskin": 1
   },
   "Group Trip": {
-   "shared": 17,
+   "shared": 18,
    "reskin": 2,
    "own": 3
   },
   "Wellness Retreat": {
-   "shared": 18,
+   "shared": 19,
    "reskin": 2,
    "own": 3
   },
   "Team Retreat": {
-   "shared": 18,
+   "shared": 19,
    "reskin": 2,
    "own": 3
   },
   "Bachelorette Party": {
-   "shared": 18,
+   "shared": 19,
    "reskin": 2,
    "own": 3
   },
   "Bachelor Party": {
-   "shared": 18,
+   "shared": 19,
    "reskin": 2,
    "own": 3
   },
   "Elopement": {
-   "shared": 18,
+   "shared": 19,
    "reskin": 2,
    "own": 3
   }
@@ -189,6 +189,12 @@
     "note": "RSVP, invite design and guest list under the label “Who’s going”"
    },
    {
+    "k": "helpers",
+    "label": "Helpers",
+    "screen": "HelpersPartPage.jsx",
+    "kind": "shared"
+   },
+   {
     "k": "food",
     "label": "Meals & groceries",
     "screen": "Food page (PartsKitV2) with tripMeals / tripFood",
@@ -210,7 +216,7 @@
    },
    {
     "k": "space",
-    "label": "Space, seats & helpers",
+    "label": "Gear",
     "screen": "SpacePartPage.jsx",
     "kind": "shared"
    },
@@ -332,6 +338,12 @@
     "note": "RSVP, invite design and guest list under the label “Who’s going”"
    },
    {
+    "k": "helpers",
+    "label": "Helpers",
+    "screen": "HelpersPartPage.jsx",
+    "kind": "shared"
+   },
+   {
     "k": "food",
     "label": "Food, drinks & supplies",
     "screen": "Food page (PartsKitV2) with tripMeals / tripFood",
@@ -353,7 +365,7 @@
    },
    {
     "k": "space",
-    "label": "Space, seats & helpers",
+    "label": "Space & seats",
     "screen": "SpacePartPage.jsx",
     "kind": "shared"
    },
@@ -481,6 +493,12 @@
     "note": "RSVP, invite design and guest list under the label “Who’s going”"
    },
    {
+    "k": "helpers",
+    "label": "Helpers",
+    "screen": "HelpersPartPage.jsx",
+    "kind": "shared"
+   },
+   {
     "k": "food",
     "label": "Food, drinks & supplies",
     "screen": "Food page (PartsKitV2) with tripMeals / tripFood",
@@ -502,7 +520,7 @@
    },
    {
     "k": "space",
-    "label": "Space, seats & helpers",
+    "label": "Space & seats",
     "screen": "SpacePartPage.jsx",
     "kind": "shared"
    },
@@ -630,6 +648,12 @@
     "note": "RSVP, invite design and guest list under the label “Who’s going”"
    },
    {
+    "k": "helpers",
+    "label": "Helpers",
+    "screen": "HelpersPartPage.jsx",
+    "kind": "shared"
+   },
+   {
     "k": "food",
     "label": "Food, drinks & supplies",
     "screen": "Food page (PartsKitV2) with tripMeals / tripFood",
@@ -651,7 +675,7 @@
    },
    {
     "k": "space",
-    "label": "Space, seats & helpers",
+    "label": "Space & seats",
     "screen": "SpacePartPage.jsx",
     "kind": "shared"
    },
@@ -779,6 +803,12 @@
     "note": "RSVP, invite design and guest list under the label “Who’s going”"
    },
    {
+    "k": "helpers",
+    "label": "Helpers",
+    "screen": "HelpersPartPage.jsx",
+    "kind": "shared"
+   },
+   {
     "k": "food",
     "label": "Food, drinks & supplies",
     "screen": "Food page (PartsKitV2) with tripMeals / tripFood",
@@ -800,7 +830,7 @@
    },
    {
     "k": "space",
-    "label": "Space, seats & helpers",
+    "label": "Space & seats",
     "screen": "SpacePartPage.jsx",
     "kind": "shared"
    },
@@ -928,6 +958,12 @@
     "note": "RSVP, invite design and guest list under the label “Who’s going”"
    },
    {
+    "k": "helpers",
+    "label": "Helpers",
+    "screen": "HelpersPartPage.jsx",
+    "kind": "shared"
+   },
+   {
     "k": "food",
     "label": "Food, drinks & supplies",
     "screen": "Food page (PartsKitV2) with tripMeals / tripFood",
@@ -949,7 +985,7 @@
    },
    {
     "k": "space",
-    "label": "Space, seats & helpers",
+    "label": "Space & seats",
     "screen": "SpacePartPage.jsx",
     "kind": "shared"
    },

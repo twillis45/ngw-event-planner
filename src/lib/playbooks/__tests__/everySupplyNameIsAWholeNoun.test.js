@@ -1,6 +1,6 @@
 // EVERY SUPPLY NAME IS A WHOLE NOUN (owner's iPad review, 12/4/2026).
 //
-// "Space, seats & helpers" read "Rent folding", "Have these second screen" and
+// "Space & seats" read "Rent folding", "Have these second screen" and
 // "Still to get: coolers, folding and folding table." The playbook data was
 // fine ("Folding / extra chairs"); the name builder (playbookCapacity's
 // shortRental) cut every item at its first "/", so a modifier shared across the

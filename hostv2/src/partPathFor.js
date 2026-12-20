@@ -17,7 +17,7 @@
 import { partPath, isContainerLabel } from '@app/lib/partPath';
 import { FOOD_PART, foodPathState, VENUE_PART, venuePathState, MONEY_PART, moneyPathState,
   VENDORS_PART, vendorsPathState, CALLS_PART, callsPathState, engineChoice, goWithLabel, shortPick } from '@app/lib/partPaths';
-import { SPACE_PART, spacePathState, SEATING_PART, seatingPathState, DATE_PART, datePathState } from '@app/lib/partPathsB';
+import { SPACE_PART, spacePathState, HELPERS_PART, helpersPathState, SEATING_PART, seatingPathState, DATE_PART, datePathState } from '@app/lib/partPathsB';
 import { guestPath, guestPathState, guestAskKey } from '@app/lib/guestPath';
 import { heartFieldsFor } from '@app/lib/heartPrompts';
 import { led } from './partsEngine.js';
@@ -69,8 +69,13 @@ export function partPathFor(page, x) {
       return { s, eng, path: partPath(VENDORS_PART, s, named && named.label ? { engine: { ...eng.engine, label: named.label } } : eng) };
     }
     case 'space': {
-      const s = spacePathState(event, { capacity: x.capacity, helpers: a.helpers, seating: a.seatingPlan, guests: a.guestCount, style: a.serviceStyle });
+      const s = spacePathState(event, { capacity: x.capacity, seating: a.seatingPlan, guests: a.guestCount, style: a.serviceStyle });
       return { s, path: partPath(SPACE_PART, s, led(engine)) };
+    }
+    // HELPERS (its own screen, owner 12/19/2026): the people and each one's standing, from the one reader; `a.helperAnswers` is the shell's map of a helper id → their link answer.
+    case 'helpers': {
+      const s = helpersPathState(event, { helpers: a.helpers, answers: a.helperAnswers });
+      return { s, path: partPath(HELPERS_PART, s, led(engine)) };
     }
     case 'seating': {
       const sp = a.seatingPlan || EMPTY_SEATING;
@@ -163,7 +168,7 @@ export const sectionOfPart = (id) => (id === 'location' ? 'venue' : Object.keys(
 // Sections with a Start to finish page of their own, which measures more than
 // their parts (owner's iPad review, 12/4/2026: Venue also asks whether the
 // space works and is booked). These keep their page's rule.
-export const SECTION_PAGE = { venue: 'venue', guests: 'guests', food: 'food', budget: 'money', vendors: 'vendors', space: 'space',
+export const SECTION_PAGE = { venue: 'venue', guests: 'guests', food: 'food', budget: 'money', vendors: 'vendors', space: 'space', helpers: 'helpers',
   seating: 'seating', tasks: 'checklist', decisions: 'calls', risks: 'risks', meaning: 'meaning' };
 /** The parts' own verdict: Needs you, Open, Said or Done (planRibbon's now and handled). 'said' (statusLegend STATUS.said) is every part handled but one resting only on the host's word (part.said, planProgress); no ledger part carries it yet. */
 export const partsStatus = (ps) => (!ps || !ps.length ? null : ps.some((p) => p.now) ? 'now' : ps.some((p) => !p.handled) ? 'open' : ps.some((p) => p.said) ? 'said' : 'done');

@@ -354,6 +354,7 @@
     "ring": 136,
     "ringInset": 8,
     "ringStroke": 10,
+    "ringDash": 2,
     "ringCore": 20,
     "stat": 58,
     "statKey": 52,

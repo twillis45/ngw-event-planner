@@ -179,6 +179,8 @@ export function deriveHelperResponsibilities(event) {
       route: { tab: 'Event Day Schedule', focusField: 'ros-now' },
       anchor: 'ros-now',
       source: 'ros.owner',
+      // The cue's own hour, as the run of show wrote it; the only job that has one (a dish or a supply has no time, only "brought to the party").
+      when: String(r.time || '').trim() || null,
     });
   }
 
@@ -326,7 +328,8 @@ export function helperPeople(jobs) {
   const by = new Map();
   for (const j of (jobs || []).filter(Boolean)) {
     const id = j.helperId || String(j.helperName || '').trim().toLowerCase();
-    if (!by.has(id)) by.set(id, { id, name: j.helperName, items: [] });
+    // guestId rides on the person (the jobs' own link to the guest list; null for a helper who is not a guest), so a screen never re-derives "is a guest".
+    if (!by.has(id)) by.set(id, { id, name: j.helperName, guestId: j.guestId || null, items: [] });
     by.get(id).items.push(j);
   }
   return [...by.values()].map((p) => {
@@ -364,3 +367,58 @@ export function helperRowWords(people) {
 
 /** A person's items on one line; a person whose items stand differently says each one's word. */
 export const helperItemsLine = (p) => p.items.map((i) => i.label + (p.status === 'mixed' ? ' · ' + helperWord(i.status) : '')).join(', ');
+
+// ── ONE WORD PER PERSON, ONE PRECEDENCE RULE (Helpers screen, owner 12/19/2026) ─────────────────────────────────────────────
+// The Helpers list says one word for each person. Where that word comes from is decided HERE and nowhere else (never in a screen):
+//   1. every job handled (brought, done)        → Brought it   (the thing happened; nothing she says changes it)
+//   2. her own answer through her link: declined → Can't do it  (back on the host to cover; open work)
+//   3. her own answer through her link: confirmed → Said yes    (her answer outranks the host's tap, as a vendor's does: whoIsConfirmed)
+//   4. every job confirmed by the host's word    → Confirmed    (the host recorded it; she was not contacted by this)
+//   5. some jobs confirmed, some not             → "N of M confirmed"
+//   6. otherwise                                 → Not confirmed
+// `answer` is the server's helper-confirmation row for this person ({ state: 'confirmed' | 'declined' }); any other state is ignored, never guessed at.
+// tone: 'done' (green), 'needs' (amber, back on the host), 'open' (no light).
+export function helperStanding(person, answer) {
+  const items = (person && person.items) || [];
+  const total = items.length;
+  const state = answer && (answer.state === 'confirmed' || answer.state === 'declined') ? answer.state : null;
+  if (total && items.every((i) => i.status === 'handled')) return { id: 'brought', word: 'Brought it', tone: 'done', ok: true };
+  if (state === 'declined') return { id: 'cant', word: 'Can\u2019t do it', tone: 'needs', ok: false };
+  if (state === 'confirmed') return { id: 'said-yes', word: 'Said yes', tone: 'done', ok: true };
+  const okN = items.filter((i) => isOk(i.status)).length;
+  if (total && okN === total) return { id: 'confirmed', word: 'Confirmed', tone: 'done', ok: true };
+  if (okN > 0) return { id: 'partial', word: okN + ' of ' + total + ' confirmed', tone: 'open', ok: false };
+  return { id: 'not-confirmed', word: 'Not confirmed', tone: 'open', ok: false };
+}
+/** The people with their standing: helperPeople's rows, each with `standing`. `answers` is the shell's map of a helper id → their answer row. */
+export function helperStandings(people, answers) {
+  const by = (answers && typeof answers === 'object') ? answers : {};
+  return (people || []).map((p) => ({ ...p, standing: helperStanding(p, by[String(p.id)] || null) }));
+}
+
+// ── A JOB, IN WORDS (Helpers screen): where it lives, and when only if that is stored ───────────────────────────────────────────
+const WHERE = { foodOwner: 'Food plan', 'timeline.owner': 'On your checklist', 'ros.owner': 'The day\u2019s schedule', capacityHelpers: 'What to bring', 'vendors.isInformal': 'Hiring' };
+/** "Food plan · Brought to the party", "The day's schedule · 3:00 PM". A time appears only on a job that stores one (a run-of-show cue); a dish or supply has none, so it says brought. */
+export function helperJobLine(job) {
+  const j = job || {};
+  const bits = [WHERE[j.source] || null];
+  if (j.itemType === 'food' || j.itemType === 'supply') bits.push('Brought to the party');
+  else if (j.when) bits.push(j.when);
+  return bits.filter(Boolean).join(' \u00b7 ');
+}
+/**
+ * Whether this person has a job page to send. The server's helper page cannot see a supply (the playbook's label is client-only), so a person whose only jobs
+ * are supplies has no page: "Send their job" would make a link to nothing, and the screen must not offer it.
+ */
+export const helperHasJobPage = (person) => !!person && (person.items || []).some((i) => i.itemType !== 'supply');
+
+/**
+ * WHERE THE STANDING WORD GOES (owner 12/16/2026: seven rows ending in the same "Not confirmed"): when several people stand the same, it is said ONCE for the list;
+ * otherwise each person says theirs. A person whose jobs differ ("1 of 3 confirmed") always says their own. `people` come from helperStandings.
+ * { list: word | null, row(person): word | null }
+ */
+export function helperStandingWords(people) {
+  const ps = people || [];
+  const same = ps.length > 1 && ps.every((p) => p.standing.id === ps[0].standing.id && p.standing.id !== 'partial');
+  return { list: same ? ps[0].standing.word : null, row: (p) => (same ? null : p.standing.word) };
+}

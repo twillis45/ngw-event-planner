@@ -1,4 +1,4 @@
-// ─── SEATS AND SPACE, THE BOARDS: SE5 Who sits where, SS1 Space, seats & helpers (?neu=1) ───────────────────────
+// ─── SEATS AND SPACE, THE BOARDS: SE5 Who sits where, SS1 Space & seats (?neu=1) ───────────────────────
 // The two part pages as the depth look draws them, measured: their own title, controls 44px, text 4.5:1, one lit key,
 // nothing covered, no sideways scroll. Made-up friendsgiving with 12 guests. Phone project (past 1100px the two-pane
 // boards have their own specs). NOT red-proofed yet. SE2, SE3, SE4 (spread behavior, a table, the floor plan) and SS2,
@@ -9,7 +9,7 @@ import { bootNeu, tapTargets, noSideScroll, inkAndLight } from './neuBoardMeasur
 const PLAN = { id: 'e2e-seat', name: 'Test Friendsgiving', type: 'Friendsgiving', date: quietDateIn(24), startTime: '4:00 PM', venue: 'Elm Court Hall', venueKind: 'venue', guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', totalBudget: 800,
   budget: [], vendors: [], guests: [], timeline: [], createdAt: '2026-11-20', hostName: 'Pat Example' };
 
-for (const [id, section, kit, title] of [['SE5', /Who sits where/, 'seating', /Who sits where/], ['SS1', /Space, seats|Space & helpers/, 'space', /Space/]]) {
+for (const [id, section, kit, title] of [['SE5', /Who sits where/, 'seating', /Who sits where/], ['SS1', /Space & seats|Space & helpers/, 'space', /Space/]]) {
   test(id + ' ' + kit + ' page: its title, controls 44px, text 4.5:1, nothing covered', async ({ page }) => {
     test.skip(page.viewportSize().width >= 1100, 'the two-pane board has its own spec');
     await bootNeu(page, PLAN, { section });

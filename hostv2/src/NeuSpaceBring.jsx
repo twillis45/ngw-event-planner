@@ -62,7 +62,7 @@ export function BringItem({ r, onHave, onHelper, onRentals, onList }) {
   </>);
 }
 
-/** The shell's own Back reads "Space, seats & helpers" while a view is up. */
+/** The shell's own Back reads "Space & seats" while a view is up. */
 export function useBringBack(setInnerBack, view, title, back) {
   useEffect(() => {
     if (!setInnerBack) return undefined;

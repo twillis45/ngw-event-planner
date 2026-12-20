@@ -161,3 +161,11 @@
 [data-neu][data-neu][data-parts-beside="vendors"] .gk.gk-v2[data-beside]:not([data-inner]) .ltrow{ margin:0; }
 
 @media (prefers-reduced-motion:reduce){ [data-neu] .neu-bx-tier, [data-neu] .neu-bx-puck{ transition:none; } }
+
+/* ─── HELPERS SCREEN (owner 12/19/2026; HelpersPartPage.jsx): the same plate, row, carved line, key and light as every two-plate screen; these are the only three additions.
+   Tokens only (pinned by test/theHelpersScreenIsTokensOnly.test.mjs, which scans between the markers). */
+/* helpers:begin */
+[data-neu] .neu-bx-face.is-ring{ background:none; box-shadow:none; color:var(--neu-c-ink2); border:var(--neu-sz-ringDash) dashed var(--neu-c-ink2); box-sizing:border-box; }
+[data-neu] .neu-bx-row .neu-bx-state{ display:inline-flex; align-items:center; gap:var(--neu-sp-gapRow); text-align:right; }
+[data-neu] .neu-bx-pair2{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--neu-sp-gap); }
+/* helpers:end */

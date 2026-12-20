@@ -193,14 +193,14 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
     await expect(kit.locator('[data-step="booked"] .val')).toHaveText('Not booked yet');
     await kit.locator('[data-step="space"]').click();
     // UPDATED 12/18/2026: the Space sheet no longer links to Decor, cleanup and rentals (it stays on the shopping list, its one home); the step still opens the sheet.
-    await expect(page.locator('#sheet-title')).toHaveText('Space, seats & helpers');
-    await oldSheetThenBack(page, 'venue', 'Space, seats & helpers');
+    await expect(page.locator('#sheet-title')).toHaveText('Space & seats');
+    await oldSheetThenBack(page, 'venue', 'Space & seats');
     await kit.locator('[data-step="booked"]').click();
     await oldSheetThenBack(page, 'venue', 'People you’re hiring');
     await kit.locator('[data-step="where"]').click();
     await oldSheetThenBack(page, 'venue', 'Venue');
     await kit.locator('[data-part-rows="space"] [data-row]').first().click();
-    await oldSheetThenBack(page, 'venue', 'Space, seats & helpers');
+    await oldSheetThenBack(page, 'venue', 'Space & seats');
     await more(page, kit, 'everything');
     await oldSheetThenBack(page, 'venue', 'Venue');
   });

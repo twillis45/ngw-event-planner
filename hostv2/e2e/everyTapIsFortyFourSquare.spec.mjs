@@ -62,7 +62,7 @@ const boot = async (page, url = '?elegant=1', event = EVENT) => {
 // under the floor on either axis, minus the one exemption) lives in
 // floorProbes.mjs now, shared with the every-sheet sweep (cohesion batch B).
 
-const SECTIONS = ['Calls to make', 'Space, seats & helpers', 'Who sits where'];
+const SECTIONS = ['Calls to make', 'Space & seats', 'Who sits where'];
 
 test('the board, and the sections the audit measured, have no tap under 44x44', async ({ page }, info) => {
   test.skip(!TOUCH.test(info.project.name), 'the 44x44 floor is a touch rule (UX_03 rule 2)');

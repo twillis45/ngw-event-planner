@@ -139,7 +139,7 @@ for (const vp of SIZES) {
     });
 
     // VENUE FINISHES ON ANOTHER SECTION'S SHEET (owner, 12/7/2026: "Option A").
-    // Venue's last step, the space and access, is answered on Space, seats &
+    // Venue's last step, the space and access, is answered on Space & seats &
     // helpers ("Check the space"). That sheet belongs to another section, so a
     // record on it keeps the sheet (the Your money ruling) and Venue never moved
     // on. Now closing that sheet, once it finished the page under it, moves her

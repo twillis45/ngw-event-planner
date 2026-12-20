@@ -20,7 +20,7 @@ const openSpace = async (page) => {
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Space, seats');
+  await openSectionByName(page, 'Space & seats');
   // Space is a part page (the default since 12/1/2026); the indoor/outdoor
   // answer and the place checks are on its sheet, ⋯ "Indoors or outside".
   await openPartMore(page, 'space', 'Indoors or outside');
@@ -64,7 +64,7 @@ test('a park venue: the app proposes "outside" with its reason, and one tap take
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Space, seats');
+  await openSectionByName(page, 'Space & seats');
   await openPartMore(page, 'space', 'Indoors or outside');
   const offer = page.locator('[data-outdoors-guess]');
   await expect(offer).toContainText('Druid Hill Park pavilion');

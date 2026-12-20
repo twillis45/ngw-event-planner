@@ -9,7 +9,7 @@
 //    whether it is booked. The sidebar was wrong. Now every row with a page
 //    reads that page's own path (partPathFor), and "Your plan · N of M handled"
 //    counts the rows that show a status.
-// 2. People you're hiring, Space, seats & helpers and Who sits where showed no
+// 2. People you're hiring, Space & seats and Who sits where showed no
 //    status at all. The rule now: a row has a status exactly when its page has a
 //    Start to finish (or it is a plan part with no page yet); a tool or a place
 //    (Calendar, Messages, Co-hosts, the pass, settings) has none.
@@ -62,7 +62,7 @@ const PAGES = [
   { k: 'food', name: 'Food, drinks & supplies', part: 'food' },
   { k: 'budget', name: 'Your money', part: 'money' },
   { k: 'vendors', name: 'People you’re hiring', part: 'vendors' },
-  { k: 'space', name: 'Space, seats & helpers', part: 'space' },
+  { k: 'space', name: 'Space & seats', part: 'space' },
   { k: 'seating', name: 'Who sits where', part: 'seating' },
 ];
 // Rows that are tools or places: no status.
@@ -179,7 +179,7 @@ test.describe('the iPad review tells the truth', () => {
   });
 
   test('3 and 4. Space names whole things and says What to bring once', async ({ page }) => {
-    const kit = await openPage(page, 'Space, seats & helpers', 'space');
+    const kit = await openPage(page, 'Space & seats', 'space');
     const rows = await kit.locator('[data-part-rows="bring"] .nm').evaluateAll((els) => els.map((el) => (el.firstChild && el.firstChild.textContent) || ''));
     // PREMISE: the watch party's list is on the page.
     expect(rows.length).toBeGreaterThan(2);

@@ -7,12 +7,12 @@ import { spaceDoneCopy, seatingDoneCopy } from '../src/partDone.js';
 const read = (f) => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
 
 describe("Space's and Seats' done cards", () => {
-  it('Space names helpers and what still goes back, from the page’s own state', () => {
-    const c = spaceDoneCopy({ helpers: [{ helperName: 'Jordan', label: 'The grill' }, { helperName: 'Rae', label: 'Drinks and ice' }], borrowed: { total: 2, stillToGo: 'Aunt Dee (canopies) · Marcus (chairs)' }, lead: { title: 'Walk the day', reason: '' } });
+  it('Space says what still goes back from the page’s own state, and names no helper (Helpers is its own screen)', () => {
+    const c = spaceDoneCopy({ borrowed: { total: 2, stillToGo: 'Aunt Dee (canopies) · Marcus (chairs)' }, lead: { title: 'Walk the day', reason: '' } });
     expect(c.title).toBe('That’s the space.');
-    expect(c.line).toBe('Your helpers know their part. Still to go back after: Aunt Dee (canopies) · Marcus (chairs).');
-    expect(c.bringers.shown).toEqual([{ who: 'Jordan', what: 'the grill' }, { who: 'Rae', what: 'drinks and ice' }]);
-    expect(spaceDoneCopy({ helpers: [], borrowed: { total: 0 }, lead: null }).line).toBe('Everything is covered.');
+    expect(c.line).toBe('Everything is covered. Still to go back after: Aunt Dee (canopies) · Marcus (chairs).');
+    expect(c.bringers.shown).toEqual([]);
+    expect(spaceDoneCopy({ borrowed: { total: 0 }, lead: null }).line).toBe('Everything is covered.');
   });
   it('Seats names each table and who sits there', () => {
     const g = (n) => ({ name: n });

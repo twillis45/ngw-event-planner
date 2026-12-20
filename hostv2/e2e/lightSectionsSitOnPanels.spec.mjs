@@ -118,13 +118,13 @@ const openSheet = async (page, name, opts) => {
   await openSectionByName(page, name, opts);
   if (name === 'Food, drinks & supplies') await toFoodSheet(page);
   else if (name === 'Your checklist') await openPartMore(page, 'checklist', 'Every step on one page');
-  else if (name === 'Space, seats') await openPartMore(page, 'space', 'Everything on one page');
+  else if (name === 'Space & seats') await openPartMore(page, 'space', 'Everything on one page');
   else return;
   await sheetSettled(page);
   await page.waitForTimeout(opts.settle);
 };
 
-const SHEETS = ['Your money', 'Food, drinks & supplies', 'Your checklist', 'People you’re hiring', 'Space, seats', 'Guests'];
+const SHEETS = ['Your money', 'Food, drinks & supplies', 'Your checklist', 'People you’re hiring', 'Space & seats', 'Guests'];
 
 test('light: the board\'s below-fold blocks and the pick sit on white panels', async ({ page }) => {
   await boot(page, 'light');
@@ -226,7 +226,7 @@ const raised = (scopeSel) => {
   return n;
 };
 
-const PARITY = ['Your money', 'Food, drinks & supplies', 'Your checklist', 'People you’re hiring', 'Space, seats', 'Guests'];
+const PARITY = ['Your money', 'Food, drinks & supplies', 'Your checklist', 'People you’re hiring', 'Space & seats', 'Guests'];
 
 test('dark sits its sections on the same panels as light, and The Day too', async ({ browser }, info) => {
   test.skip(info.project.name !== 'mobile', 'pins its own 390 contexts; one run is the whole check');

@@ -15,7 +15,7 @@ const KIT = '[data-parts-kit="space"]';
 
 test('SS2 the list and SS4 an item: the board\'s copy, the four ways, one tap covers it', async ({ page }) => {
   test.skip(page.viewportSize().width >= 1100, 'the two-pane board has its own spec');
-  await bootNeu(page, PLAN, { section: /Space, seats|Space & helpers/ });
+  await bootNeu(page, PLAN, { section: /Space & seats|Space & helpers/ });
   const kit = page.locator(KIT).first();
   const door = kit.locator('[data-sp-bring-door]');
   await expect(door.getByText('What to bring', { exact: true })).toBeVisible();

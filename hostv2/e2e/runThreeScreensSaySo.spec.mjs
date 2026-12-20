@@ -14,7 +14,7 @@ test('R3-3: a last day before the first day is refused, and says why', async ({ 
   });
   await page.goto('./');
   await settled(page);
-  await openSectionByName(page, 'Space, seats', { settle: 0 });
+  await openSectionByName(page, 'Space & seats', { settle: 0 });
   // The range is set in Date & time now (owner, 11/21/2026); Space links to it.
   // On the Space part page (the default since 12/1/2026) that link is its
   // "Dates" row (flip triage); on ?parts=old it is the sheet's button.

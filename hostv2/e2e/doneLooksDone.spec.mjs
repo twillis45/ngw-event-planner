@@ -100,7 +100,7 @@ for (const size of [PHONE, IPAD]) {
     // The Tables step is done on both pages that show it.
     if (!(await k.locator('[data-path]').count())) await k.locator('[data-path-fold] > button').click();
     await expect(k.locator('[data-step="tables"]')).toHaveAttribute('data-state', 'done');
-    await openSectionByName(page, 'Space, seats', { settle: 700 });
+    await openSectionByName(page, 'Space & seats', { settle: 700 });
     const sp = kit(page, 'space');
     if (!(await sp.locator('[data-path]').count())) await sp.locator('[data-path-fold] > button').click();
     await expect(sp.locator('[data-step="tables"]')).toHaveAttribute('data-state', 'done');

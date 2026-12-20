@@ -47,6 +47,7 @@ import { tripWord } from '@app/lib/tripCopy';
 import CallsPartPage, { CALLS_TITLE } from './CallsPartPage.jsx';
 import DatePartPage, { DATE_TITLE } from './DatePartPage.jsx';
 import SpacePartPage, { SPACE_TITLE } from './SpacePartPage.jsx';
+import HelpersPartPage, { HELPERS_TITLE } from './HelpersPartPage.jsx';
 import SeatingPartPage, { SEATING_TITLE } from './SeatingPartPage.jsx';
 import ChecklistPartPage, { CHECKLIST_TITLE } from './ChecklistPartPage.jsx';
 import RisksPartPage, { RISKS_TITLE } from './RisksPartPage.jsx';
@@ -69,7 +70,7 @@ import { onRail } from './deskArrival.js';
 // A trip names these pages by its voiced door (sectionDirectory VOICE), not the party's title.
 const VOICED_PAGE = { food: 'food', venue: 'venue', vendors: 'vendors', space: 'space' };
 export const pageTitle = (page, ev) => ((VOICED_PAGE[page] && rowVoice(ev, VOICED_PAGE[page])) || {}).label || PART_TITLE[page];
-export const PART_TITLE = { food: 'Food, drinks & supplies', venue: 'Venue', money: 'Your money', vendors: VENDORS_TITLE, calls: CALLS_TITLE, checklist: CHECKLIST_TITLE, date: DATE_TITLE, space: SPACE_TITLE, seating: SEATING_TITLE, risks: RISKS_TITLE, meaning: MEANING_TITLE };
+export const PART_TITLE = { food: 'Food, drinks & supplies', venue: 'Venue', money: 'Your money', vendors: VENDORS_TITLE, calls: CALLS_TITLE, checklist: CHECKLIST_TITLE, date: DATE_TITLE, space: SPACE_TITLE, helpers: HELPERS_TITLE, seating: SEATING_TITLE, risks: RISKS_TITLE, meaning: MEANING_TITLE };
 const back = <Glyph name="chevron" back size={20} />;
 const usd = (n) => formatCurrency(Math.round(Number(n) || 0));
 const range = (lo, hi) => (Math.round(lo) === Math.round(hi) ? usd(lo) : usd(lo) + '–' + usd(hi));
@@ -249,7 +250,7 @@ function VenuePage({ event, save, engine, a, common, onBack = null, risks = null
   const venueMore = [[
     { key: 'change', label: vf.display ? 'Change the place' : 'Add the place', go: a.venue },
     // a plan for two has no space door (lib/sectionDirectory)
-    ...(isPairEvent(event) ? [] : [{ key: 'space-sheet', label: 'Space, seats & helpers', go: a.space }]),
+    ...(isPairEvent(event) ? [] : [{ key: 'space-sheet', label: 'Space & seats', go: a.space }]),
     { key: 'everything', label: 'Everything on one page', go: a.venue },
   ]];
   // THE DEPTH LOOK (?neu=1, canvas VN1-VN7, HO1): its own page; the path, the writes and the sheets are this page's.
@@ -284,7 +285,7 @@ function VenuePage({ event, save, engine, a, common, onBack = null, risks = null
       more={[[
         { key: 'change', label: vf.display ? 'Change the place' : 'Add the place', go: a.venue },
         // a plan for two has no space door (lib/sectionDirectory)
-        ...(isPairEvent(event) ? [] : [{ key: 'space-sheet', label: 'Space, seats & helpers', go: a.space }]),
+        ...(isPairEvent(event) ? [] : [{ key: 'space-sheet', label: 'Space & seats', go: a.space }]),
         { key: 'everything', label: 'Everything on one page', go: a.venue },
       ]]} />
   );
@@ -712,6 +713,7 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
       {page === 'vendors' && !(neuIsOn() && isTripType(event)) && <VendorsPartPage key={event.id} event={event} engine={engine} a={a} common={common} auto={auto} onBack={onBack} setInnerBack={setInner} />}
       {page === 'date' && <DatePartPage key={event.id} event={event} engine={engine} a={a} common={common} onBack={onBack} />}
       {page === 'space' && <SpacePartPage key={event.id} event={event} capacity={capacity} engine={engine} a={a} common={common} onBack={onBack} save={save} setInnerBack={setInner} />}
+      {page === 'helpers' && <HelpersPartPage key={event.id} event={event} engine={engine} a={a} common={common} />}
       {page === 'seating' && <SeatingPartPage key={event.id} event={event} engine={engine} a={a} common={common} onBack={onBack} save={save} />}
       {page === 'checklist' && <ChecklistPartPage key={event.id} event={event} dinnerIds={dinnerIds} a={a} common={common} auto={auto && !pair} split={!!((auto && !pair) || beside)} />}
       {page === 'meaning' && <MeaningPartPage key={event.id} event={event} a={a} common={common} save={save} />}

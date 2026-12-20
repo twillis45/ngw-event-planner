@@ -273,3 +273,16 @@ export function groupsPresent(entries) {
 }
 
 export const filterTimeline = (entries, group) => (!group || group === 'all' ? (entries || []) : (entries || []).filter((e) => e.group === group));
+
+/**
+ * THE ONE QUIET LINE ON A HELPER'S DETAIL (Helpers screen, owner 12/19/2026): what the app knows about the message to this helper, from the timeline's own
+ * `helper-<id>` entry, in its words. It never says "Asked", and never "Sent" or "Delivered" on its own: a link made is not a send, and a handoff is the host's
+ * word. With no entry it says nothing was recorded, which is what is true, not that she was not told. { text, tone }.
+ */
+export function helperMessageLine({ event, helperId, helpers, helperAnswers, server } = {}) {
+  const { entries } = buildMessageTimeline({ event, server: server || { status: 'not-configured' }, helpers, helperAnswers });
+  const e = entries.find((x) => x.key === 'helper-' + String(helperId));
+  if (!e) return { text: 'Nothing recorded yet', tone: 'muted' };
+  const text = String(e.status || 'Nothing recorded yet').replace(' \u2014 ', ' \u00b7 ');
+  return { text, tone: e.tone || 'muted' };
+}

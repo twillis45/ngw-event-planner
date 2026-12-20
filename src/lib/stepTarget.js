@@ -101,7 +101,8 @@ export const STEP_TARGETS = Object.freeze({
   sponsors: { label: 'Open your sponsors', route: { focusField: 'budget-sponsors' } },
   'sponsor-ask': { label: 'Draft the sponsor ask', route: { focusField: 'draft-sponsor-ask' } },
   'cost-split': { label: 'Split the costs', route: { focusField: 'cost-split' } },
-  assign: { label: 'Assign it', route: SPACE },
+  // "Assign it" opens Helpers, the one place a person is given a job and says yes (owner 12/19/2026); the label names the screen it lands on.
+  assign: { label: 'Open Helpers', route: { focusField: 'helpers' } },
   space: { label: 'Open the space list', route: SPACE },
   'place-notes': { label: 'Open the place notes', route: SPACE },
   'place-rules': { label: 'Open the place rules', route: { focusField: 'house-rules' } },

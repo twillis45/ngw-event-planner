@@ -73,14 +73,11 @@ export function hiringDoneCopy({ hired, said, owed, lead }) {
   return { title: 'Everyone you’re hiring is set.', line, bringers: { shown, more: Math.max(0, n - shown.length) }, next: nextOf(lead) };
 }
 
-/** Space's done card (canvas HO4): who is helping by name with their part, and
- *  borrowed things only when there are any still to go back. */
-export function spaceDoneCopy({ helpers, borrowed, lead }) {
-  const hs = (helpers || []).filter((h) => h && String(h.helperName || '').trim());
-  const shown = hs.slice(0, 3).map((h) => ({ who: String(h.helperName).trim(), what: String(h.label || '').trim().toLowerCase() }));
+/** Space's done card (canvas HO4): borrowed things only when there are any still to go back. Who is helping is the Helpers screen's, not this card's. */
+export function spaceDoneCopy({ borrowed, lead }) {
   const b = borrowed || {};
-  const line = (hs.length ? 'Your helpers know their part.' : 'Everything is covered.') + (b.total ? (b.stillToGo ? ' Still to go back after: ' + b.stillToGo + '.' : ' Everything borrowed is back.') : '');
-  return { title: 'That’s the space.', line, bringers: { shown, more: Math.max(0, hs.length - shown.length) }, next: nextOf(lead) };
+  const line = 'Everything is covered.' + (b.total ? (b.stillToGo ? ' Still to go back after: ' + b.stillToGo + '.' : ' Everything borrowed is back.') : '');
+  return { title: 'That’s the space.', line, bringers: { shown: [], more: 0 }, next: nextOf(lead) };
 }
 
 /** Seating's done card (canvas HO5): every confirmed guest has a seat; each

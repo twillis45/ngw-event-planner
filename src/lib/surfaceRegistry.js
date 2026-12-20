@@ -927,10 +927,10 @@ export const SURFACES = [
     id: 'helpers',
     label: 'People bringing things',
     domain: 'day',
-    // focusField:'space' is load-bearing — bare {tab:'Planning'} resolves to the
-    // TASKS checklist (resolver's Planning catch). Helpers live on the "Space,
-    // seats & helpers" sheet, so the space discriminator lands the bundle there.
-    route: { tab: 'Planning', focusField: 'space' },
+    // focusField:'helpers' is load-bearing — bare {tab:'Planning'} resolves to the
+    // TASKS checklist (resolver's Planning catch). Who is helping is the Helpers
+    // screen (its own door since 12/19/2026), so the helpers discriminator lands the bundle there.
+    route: { focusField: 'helpers' },
     bundleTitle: (n) => `Confirm ${n} helpers are still bringing what they offered`,
     raise(event) {
       if (isPastEvent(event && event.date)) return [];

@@ -1,6 +1,6 @@
 // ─── THE SPACE SHEET LEADS WITH THE PLACE, AND ASKS FOR THE STREET ONCE ──────
 //
-// Owner report, 11/18/2026, on "Space, seats & helpers":
+// Owner report, 11/18/2026, on "Space & seats":
 //   · the hero read "No helpers yet" while the helpers list sat at the bottom,
 //     under the place checks and What to bring (ruling: the hero follows the
 //     order, so it speaks to the place);
@@ -28,7 +28,7 @@ const openSpace = async (page) => {
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Space, seats');
+  await openSectionByName(page, 'Space & seats');
   // Space is a part page (the default since 12/1/2026); the sheet with its place
   // check is ⋯ "Everything on one page". No-op on ?parts=old.
   await openPartMore(page, 'space', 'Everything on one page');
@@ -72,7 +72,7 @@ test('a place named for a person is not named here, so it never reads "The Vida\
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Space, seats');
+  await openSectionByName(page, 'Space & seats');
   await openPartMore(page, 'space', 'Everything on one page');
   const text = (await partSurface(page).textContent()).replace(/\s+/g, ' ');
   expect(text, 'the place is not named on this sheet: its home is the Venue page').not.toMatch(/Vida/);   // was /Set: Vida's/ on the place row, removed 12/18

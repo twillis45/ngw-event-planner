@@ -1,7 +1,7 @@
 // ─── ONE DOOR TO THE TABLES; ONE WIDTH FOR YOUR MONEY (cohesion batch C) ─────
 //
 // Owner approved both renders on 11/24/2026 (renders/cohesion-c):
-//   #18 Space, seats & helpers kept its own table ± beside Who sits where's.
+//   #18 Space & seats kept its own table ± beside Who sits where's.
 //       Once Who sits where is open (a guest has said yes) it owns the count,
 //       so Space says the count and routes there: one door. Before anyone says
 //       yes, Who sits where has nothing to show and Space's ± is the only way
@@ -43,7 +43,7 @@ const boot = async (page, q = '?elegant=1') => {
 // tables" drives the ± there).
 test('#18, ?parts=old: once a guest has said yes, Space routes to Who sits where for the tables', async ({ page }) => {
   await boot(page, '?elegant=1&parts=old');
-  await openSectionByName(page, 'Space, seats & helpers');
+  await openSectionByName(page, 'Space & seats');
   await sheetSettled(page);
   const seat = page.locator('.sheet [data-seat-check]');
   await expect(seat).toContainText('60 guests · tables of 8 · 8 tables')   // the rebuilt sheet's result line (12/15/2026);
@@ -57,7 +57,7 @@ test('#18, ?parts=old: once a guest has said yes, Space routes to Who sits where
 
 test('#18, part pages: Space says the tables and routes to Who sits where; the ± is only there', async ({ page }) => {
   await boot(page);
-  await openSectionByName(page, 'Space, seats & helpers');
+  await openSectionByName(page, 'Space & seats');
   await sheetSettled(page);
   const space = page.locator('[data-parts-kit="space"]');
   const row = space.locator('[data-part-rows="links"] [data-row="tables"]');

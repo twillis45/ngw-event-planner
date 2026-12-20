@@ -28,7 +28,7 @@
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk.gk-part .tablet .view:has(> .partpage) .neu-ck{ margin-top:0; }
 /* the kit's 60px band behind its Back link (a scrim over the top of the scroll area) is not needed once Back is gone, and it cut the plates' tops */
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk.gk-part .tablet .gk-app:has(> .view > .partpage)::before{ display:none; }
-/* the page's one lit key rides the top right of a single-column page as a pill (Your checklist, Space, seats & helpers at 1024 and below); it keeps to the plate's first line, left of the ⋯ menu, instead of the header band that is gone */
+/* the page's one lit key rides the top right of a single-column page as a pill (Your checklist, Space & seats at 1024 and below); it keeps to the plate's first line, left of the ⋯ menu, instead of the header band that is gone */
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk.gk-part .tablet .gk-app:has(> .view > .partpage) > .action{
   top:calc(var(--neu-panel-top) + 6px); right:calc(var(--neu-panel-x) + 10px);
 }
@@ -97,6 +97,7 @@
 @media (min-width:1280px){
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view.neu-bx > .neu-bx-pane:first-child,
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-ck .neu-bx > .neu-bxp:first-child,
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-hp .neu-bx > .neu-bxp:first-child,
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-neu-cal-cols] > [data-neu-cal-month-plate]{ max-width:var(--neu-mid-plate-max); }
   /* a flex first plate asks for the token (then gives way), as the Checklist grid's first track does, so these screens split their row alike */
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view.neu-bx > .neu-bx-pane:first-child,
@@ -104,7 +105,7 @@
   /* the right plate takes what the stage has left, so sidebar | middle | right fill the stage: one gutter between the plates (the grid and flex gap, gapWide), one inset
      at both ends of the group (stageY, as Seats, Space, Venue, Your money and Food already had). Your checklist's grid and the Calendar's two plates followed the old
      track widths after the cap, which left an empty strip beside them. */
-  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-ck .neu-bx{ grid-template-columns:minmax(0, var(--neu-mid-plate-max)) minmax(0, 1fr); }
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-ck .neu-bx, .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-hp .neu-bx{ grid-template-columns:minmax(0, var(--neu-mid-plate-max)) minmax(0, 1fr); }
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view:has(> .partpage > .neu-ck){ padding-inline:var(--neu-sp-stageY); }
   .stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .sheet > .sheet-body:has(> [data-calendar] [data-neu-cal-cols]){ padding-inline:var(--neu-sp-stageY); }
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-neu-cal-cols] > .neu-cal-plate.is-rail{ flex:1 1 0; }
@@ -126,7 +127,7 @@
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view.neu-bx > .neu-bx-pane:first-child,
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-neu-cal-cols] > [data-neu-cal-month-plate]{ flex:1 1 0; }
   /* the Checklist grid's first track is the token or the even share of the row, whichever is less, like the flex screens: its plates stay one gutter apart all through the band */
-  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-ck .neu-bx{ grid-template-columns:minmax(0, min(var(--neu-mid-plate-max), calc((100% - var(--neu-sp-gapWide)) / 2))) minmax(0, 1fr); }
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-ck .neu-bx, .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-hp .neu-bx{ grid-template-columns:minmax(0, min(var(--neu-mid-plate-max), calc((100% - var(--neu-sp-gapWide)) / 2))) minmax(0, 1fr); }
   /* the floor plan's four columns of tables are spaced by the floor's width, which an even share leaves a little too narrow for the full-size table: the tables are --neu-floor-fit
      of their size here so no two touch (their own size and their place on the floor both follow it) */
   .stagewrap[data-neu][data-shell="side"][data-rail="1"]{ --neu-floor-fit:.85; }

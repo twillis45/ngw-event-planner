@@ -64,7 +64,7 @@ export function planDoorGroups({ groups, loose = [], labelOf, keyLabelOf, collap
 // page says so, rather than pointing at an unrelated part.
 const LANDING_DOOR = { seating: 'seating', budget: 'budget', guests: 'guests', vendors: 'vendors', food: 'food', bringing: 'food', rain: 'rain', crabs: 'crabs',
   ground: 'ground', air: 'air', costshare: 'costshare', split: 'split', lodging: 'lodging', days: 'days', decisions: 'decisions', risks: 'risks', messages: 'messages',
-  meaning: 'meaning', tasks: 'tasks', space: 'space', venue: 'venue' };
+  meaning: 'meaning', tasks: 'tasks', space: 'space', helpers: 'helpers', venue: 'venue' };
 export function heroDoorId(res, doorIds) {
   if (!res) return null;
   let id = LANDING_DOOR[res.kind] || null;

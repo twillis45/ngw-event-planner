@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-20",
+    "through": "next",
+    "headline": "Helpers has its own screen",
+    "bullets": [
+      "Helpers is now a screen under Your plan, right after Guests: everyone who is helping, one word for where each stands, and for each person their jobs, what they said, and the one line about their message.",
+      "Send a helper their job opens the message for you to edit; nothing is sent until you send it. Mark their jobs confirmed only records what they told you.",
+      "Who is helping left Space, which is now called Space & seats and keeps one row that opens Helpers."
+    ]
+  },
+  {
     "date": "2026-12-19",
     "through": "next",
     "headline": "Helpers who aren’t guests show on Guests",

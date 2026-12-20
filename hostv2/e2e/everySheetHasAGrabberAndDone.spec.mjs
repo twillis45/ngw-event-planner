@@ -26,7 +26,7 @@ const boot = async (page, [w, h], { old = false } = {}) => {
   await page.goto(old ? withPartsOld('?elegant=1') : '?elegant=1');
   await settled(page);
 };
-const SECTIONS = [['Space', 'Space, seats & helpers'], ['People you', 'People you’re hiring'], ['Your checklist', 'Your checklist'], ['Your money', 'Your money']];
+const SECTIONS = [['Space', 'Space & seats'], ['People you', 'People you’re hiring'], ['Your checklist', 'Your checklist'], ['Your money', 'Your money']];
 // Each old section is a part page now (the default since 12/1/2026); its sheet,
 // the frame this spec is about, is one tap down on the page's ⋯. No-op on
 // ?parts=old.

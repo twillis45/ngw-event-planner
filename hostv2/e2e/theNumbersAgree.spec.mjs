@@ -36,7 +36,7 @@
 // lists all of them.
 import { test, expect, settled, sheetSettled, openSectionByName, openPartMore, closeKitLayer, goToStage, openWhatsCounted, dateIn, partSurface } from './fixtures.mjs';
 
-const SECTIONS = ['Food, drinks & supplies', 'Your money', 'Who sits where', 'Space, seats & helpers', 'Your checklist', 'People you’re hiring'];
+const SECTIONS = ['Food, drinks & supplies', 'Your money', 'Who sits where', 'Space & seats', 'Your checklist', 'People you’re hiring'];
 
 const bootSample = async (page) => {
   await page.addInitScript(() => {
@@ -176,7 +176,7 @@ const PART_SHEET = {
   'Food, drinks & supplies': ['food', 'Everything on one page'],
   'Your money': ['money', 'Everything on one page'],
   'Who sits where': ['seating', 'Seat people, table by table'],
-  'Space, seats & helpers': ['space', 'Everything on one page'],
+  'Space & seats': ['space', 'Everything on one page'],
   'Your checklist': ['checklist', 'Every step on one page'],
   'People you’re hiring': ['vendors', 'Everyone, card by card'],
 };
@@ -339,7 +339,7 @@ test(`every screen tells Wanda's plan the same numbers, ${moment}`, async ({ pag
   expect(read.screens['Your money'], 'premise: Your money was read').toMatch(/\$[\d,]+(?:\.\d\d)? expected: /);
   expect(read.screens['Food, drinks & supplies'], 'premise: the spread was read').toMatch(/of \d+ bought/);
   expect(read.screens['Who sits where'], 'premise: Who sits where was read').toMatch(/\d+ of \d+/);
-  expect(read.screens['Space, seats & helpers'], 'premise: Space was read').toMatch(/helping/i);
+  expect(read.screens['Space & seats'], 'premise: Space was read').toMatch(/helping/i);
   expect(violationsOf(read, `Wanda, ${moment}`)).toEqual([]);
 });
 

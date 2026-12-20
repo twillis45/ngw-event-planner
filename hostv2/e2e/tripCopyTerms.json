@@ -8,7 +8,7 @@
     { "id": "guests-pair", "re": "\\bguests?\\b", "kinds": ["pair"], "why": "a trip for two has travelers, no guests" },
     { "id": "invite-pair", "re": "(?<!delete it or )\\binvit(?:e|es|ed|ation|ations)\\b", "kinds": ["pair"], "why": "a trip for two invites no one" },
     { "id": "replies-pair", "re": "\\breplies\\b|\\breply-by\\b|\\bNo reply\\b", "kinds": ["pair"], "why": "a trip for two counts no replies" },
-    { "id": "seating", "re": "\\bseating\\b|Who sits where|Space, seats", "kinds": ["pair", "group"], "why": "a trip has no floor plan" },
+    { "id": "seating", "re": "\\bseating\\b|Who sits where|Space, seats|Space & seats", "kinds": ["pair", "group"], "why": "a trip has no floor plan" },
     { "id": "hiring", "re": "People you.re hiring|Who you need|Owed to vendors|Send every vendor|Reconfirm your vendors|Confirmed for the day", "kinds": ["pair", "group"], "why": "a trip books, it does not hire" },
     { "id": "venue-title", "re": "(?:^|\\n)Venue(?:\\n|$)", "kinds": ["pair", "group"], "why": "the page is Where you’re going" },
     { "id": "food-title", "re": "Food, drinks & supplies", "kinds": ["pair", "group"], "why": "the page is Meals & groceries" },

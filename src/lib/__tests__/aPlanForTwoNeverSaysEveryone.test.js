@@ -2,7 +2,7 @@
 // The Lisbon Couples Trip still carried five group wordings after the destination
 // steps and the estimate were fixed: "Sort where everyone stays" (Then, in order),
 // a created-timeline row "Where Everyone Stays", the sections "Who sits where" and
-// "Space, seats & helpers", and the risk "Final headcount still not locked 3 days
+// "Space & seats", and the risk "Final headcount still not locked 3 days
 // out". One declaration (`meta.audience: 'pair'`) already says the plan is for two;
 // the shared readers below now read it (isPairEvent) and name no event type.
 //   • sections:  no seating or space door for two (the checklist, calls and the

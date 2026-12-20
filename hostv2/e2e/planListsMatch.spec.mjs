@@ -373,7 +373,7 @@ test('every event type: the sidebar tiles and the Your plan page list the same d
       if (/trip/i.test(type) && /couple/i.test(type)) {
         const l = table[type];
         expect(l, 'a couples trip has its own doors').toEqual(expect.arrayContaining(['Where you\u2019re going', 'Who\u2019s going', 'Meals & groceries', 'Bookings', 'Your days']));
-        expect(l.some((x) => /Who sits where|Space, seats|People you/.test(x)), 'and none of the party doors').toBe(false);
+        expect(l.some((x) => /Who sits where|Space & seats|People you/.test(x)), 'and none of the party doors').toBe(false);
       }
     } catch (e) { failures.push(type + ': ' + String(e.message).split('\n').slice(0, 6).join(' | ')); }
     await ctx.close();

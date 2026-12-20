@@ -1,4 +1,4 @@
-// Shared by the Space, seats & helpers sheet specs: a made-up Brunch (the owner's plan: 25 guests, a home address, Sat Dec 26),
+// Shared by the Space & seats sheet specs: a made-up Brunch (the owner's plan: 25 guests, a home address, Sat Dec 26),
 // booted in the depth look at a chosen viewport and theme, and the sheet opened the way a host reaches it (the part page's
 // More > Everything on one page). Made-up plan only.
 import { settled, sheetSettled, openSectionByName, openPartMore } from './fixtures.mjs';
@@ -23,7 +23,7 @@ export const bootSpace = async (page, { vp = { width: 390, height: 844 }, theme 
 
 // Opens Space, then its sheet. Returns the opener (the button that opened it) so Done can be checked against it.
 export const openSpaceSheet = async (page) => {
-  await openSectionByName(page, 'Space, seats');
+  await openSectionByName(page, 'Space & seats');
   await page.waitForTimeout(600);
   // Below 1100px the part page has a More with "Everything on one page"; from 1100px the two-pane board has the What to bring door,
   // which opens the same sheet (a.space).

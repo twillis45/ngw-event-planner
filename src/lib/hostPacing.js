@@ -18,7 +18,7 @@ export function hostPacingLines(profile, helperCount) {
     : p.hostCapacity === 'has_help'
       ? (n > 0
         ? plural(n, 'helper') + ' on this plan. On some events I word the big decisions around them.'
-        : 'No helpers named on this plan yet. Add them under Space, seats and helpers and I’ll plan around them.')
+        : 'No helpers named on this plan yet. Add them under Helpers and I’ll plan around them.')
       : null;
   return { experience, capacity };
 }

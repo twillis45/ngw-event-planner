@@ -127,7 +127,7 @@ test('signed out: the draft still opens, says it can’t make the link, and offe
 
 test('"Draft helper messages" is the same sheet: the first helper opens, the next one waits its turn with its own link', async ({ page }) => {
   const calls = await boot(page);
-  await openSectionByName(page, /Space, seats/);
+  await openSectionByName(page, /Space & seats/);
   await sheetSettled(page);
   await openPartMore(page, 'space', 'Draft helper messages');
   await expect(draft(page)).toBeVisible();

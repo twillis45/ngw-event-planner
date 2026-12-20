@@ -23,7 +23,7 @@ import { dateOptionsOf, datePollTally, datePollSettled } from './datePoll';
 import { tableCountBasis, guestNeedsAccessibleSeat, guestHasDietNeed } from './seatingPlan';
 import { borrowedList } from './borrowedList';
 import { bringRows } from './bringRows';
-import { helperPeople, confirmHelpersKey } from './helperResponsibility';
+import { helperPeople, helperStandings } from './helperResponsibility';
 
 const plural = (n, one, many) => (n === 1 ? one : many);
 const safe = (fn, dflt) => { try { const v = fn(); return v == null ? dflt : v; } catch { return dflt; } };
@@ -104,7 +104,7 @@ export function datePathState(ev, { proposal = null } = {}) {
 
 // ── SPACE, SEATS & HELPERS (B2) ──────────────────────────────────────────────
 // The place (Venue's) → tables (Who sits where's) → what to bring → borrowed
-// back → helpers confirmed. No questions: the place questions are Venue's.
+// back. (Who is helping left for its own screen, HELPERS_PART below, 12/19/2026.) No questions: the place questions are Venue's.
 export const SPACE_PART = {
   key: 'space',
   questions: [],
@@ -117,12 +117,10 @@ export const SPACE_PART = {
       value: (s) => (s.bring.left ? s.bring.left + ' still needed' : 'All covered') },
     { k: 'borrowed', label: 'Borrowed back', when: (s) => s.borrowed.total > 0, done: (s) => s.borrowed.back >= s.borrowed.total,
       value: (s) => s.borrowed.back + ' of ' + s.borrowed.total + ' back' },
-    { k: 'helpers', label: 'Helpers confirmed', when: (s) => s.helpers.total > 0, done: (s) => s.helpers.confirmed >= s.helpers.total,
-      value: (s) => s.helpers.confirmed + ' of ' + s.helpers.total },
   ],
   // What to bring first: the place is Venue's and the tables are Who sits
   // where's, so this page leads with what only it holds.
-  order: ['bring', 'borrowed', 'helpers', 'place', 'tables'],
+  order: ['bring', 'borrowed', 'place', 'tables'],
   action: (s, current) => {
     if (current === 'place') return { step: 'place', kind: 'place', label: 'Check the place' };
     if (current === 'tables') return { step: 'tables', kind: 'tables', label: 'Set the tables' };
@@ -131,27 +129,20 @@ export const SPACE_PART = {
       return it ? { step: 'bring', kind: 'bring', label: 'Get the ' + it.label.toLowerCase(), key: it.key } : null;
     }
     if (current === 'borrowed') return { step: 'borrowed', kind: 'borrowed', label: 'Mark what’s back' };
-    if (current === 'helpers') {
-      const k = confirmHelpersKey(s.helpers.people);
-      return k ? { step: 'helpers', kind: 'helper', label: k.label, itemIds: k.ids, name: k.name || null } : null;
-    }
     return null;
   },
 };
 
 /**
- * `capacity` is playbookCapacity(event); `helpers` the helper jobs
- * (deriveHelperResponsibilities' responsibilities); `seating` the shell's
+ * `capacity` is playbookCapacity(event); `seating` the shell's
  * buildSeatingPlan memo; `guests` the count (guestCountFor); `style` the
  * service style (a buffet has no tables to set).
  */
-export function spacePathState(ev, { capacity = null, helpers = [], seating = null, guests = null, style = null } = {}) {
+export function spacePathState(ev, { capacity = null, seating = null, guests = null, style = null } = {}) {
   const e = ev || {};
   const rows = safe(() => bringRows(e, capacity), []);
   const names = Object.fromEntries(((capacity && capacity.items) || []).filter(Boolean).map((it) => [it.key, it.short || it.item]));
   const b = safe(() => borrowedList(e, names), { rows: [], back: 0, total: 0, stillToGo: '' });
-  const jobs = (helpers || []).filter(Boolean);
-  const isConfirmed = (h) => h.status === 'confirmed' || h.status === 'handled';
   const basis = safe(() => tableCountBasis(e), 'default');
   const n = seating && seating.tableCount ? seating.tableCount : 0;
   return {
@@ -166,7 +157,6 @@ export function spacePathState(ev, { capacity = null, helpers = [], seating = nu
     } : null,
     bring: { rows, total: rows.length, left: rows.filter((r) => r.remaining > 0).length },
     borrowed: b,
-    helpers: { total: jobs.length, confirmed: jobs.filter(isConfirmed).length, open: jobs.filter((h) => !isConfirmed(h)), people: helperPeople(jobs) },
   };
 }
 
@@ -177,11 +167,53 @@ export function spacePathState(ev, { capacity = null, helpers = [], seating = nu
  */
 export function spaceHeadline(s) {
   const left = s.bring.left, loans = s.borrowed.total - s.borrowed.back;
-  const open = s.helpers.people.filter((p) => p.open.length).length;
   if (left) return { text: left + ' still to get', done: false };
-  if (open) return { text: open + (open === 1 ? ' helper' : ' helpers') + ' to confirm', done: false };
   if (loans > 0) return { text: loans + ' still to go back', done: false };
-  return { text: s.bring.total || s.helpers.total || s.borrowed.total ? 'All covered' : null, done: true };
+  return { text: s.bring.total || s.borrowed.total ? 'All covered' : null, done: true };
+}
+
+// ── HELPERS (its own screen under Your plan, owner 12/19/2026) ───────────────────────────────────────────────────────────────
+// Who is helping, what each has, whether each has said yes. One reader (helperResponsibility): the people, and each person's ONE standing word with its
+// ONE precedence rule. Told → confirmed. A person is told when the app can show it: the host's word that they confirmed, their own answer through the link,
+// or a handoff the host recorded on the message sheet; a link that was only made is not a telling, and is not counted.
+const toldIds = (ev) => new Set(Object.values((ev && ev.sendLedger && typeof ev.sendLedger === 'object') ? ev.sendLedger : {})
+  .filter((x) => x && x.about && x.about.kind === 'helper' && x.about.id && (x.status === 'handed_off' || x.status === 'accepted')).map((x) => String(x.about.id)));
+const isTold = (s, p) => p.standing.ok || s.toldIds.has(String(p.id));
+
+export const HELPERS_PART = {
+  key: 'helpers',
+  questions: [],
+  steps: [
+    { k: 'told', label: 'Told their job', when: (s) => s.total > 0, done: (s) => s.people.every((p) => isTold(s, p)),
+      value: (s) => s.people.filter((p) => isTold(s, p)).length + ' of ' + s.total },
+    { k: 'confirmed', label: 'Helpers confirmed', when: (s) => s.total > 0, done: (s) => s.people.every((p) => p.standing.ok),
+      value: (s) => s.people.filter((p) => p.standing.ok).length + ' of ' + s.total },
+  ],
+  order: ['confirmed', 'told'],
+  // The list has no lit key of its own: each person's detail holds "Send <name> their job" (it opens a message for the host to edit and sends nothing).
+  action: () => null,
+};
+
+/**
+ * `helpers` the helper jobs (deriveHelperResponsibilities' responsibilities); `answers` the shell's map of a helper id → their link answer.
+ * { qs, total, items, people (each with `standing`), open }. A plan with nobody helping has total 0, so its path has no steps and the door carries no status.
+ */
+export function helpersPathState(ev, { helpers = [], answers = {} } = {}) {
+  const jobs = (helpers || []).filter(Boolean);
+  const people = safe(() => helperStandings(helperPeople(jobs), answers), []);
+  return { qs: [], total: people.length, items: jobs.length, people, open: people.filter((p) => !p.standing.ok), toldIds: safe(() => toldIds(ev), new Set()) };
+}
+
+/**
+ * THE HELPERS HEADLINE, from the people's own standing (the one reader). A person who said they can't do it is open work, not covered.
+ * { text, done }; text is null when nobody is helping. The tile's status, the Your plan row's sub and this headline all read `open`.
+ */
+export function helpersHeadline(people) {
+  const ps = (people || []).filter(Boolean);
+  if (!ps.length) return { text: null, done: false };
+  const open = ps.filter((p) => !(p.standing && p.standing.ok)).length;
+  if (open) return { text: open + (open === 1 ? ' helper' : ' helpers') + ' to confirm', done: false };
+  return { text: 'All confirmed', done: true };
 }
 
 // ── WHO SITS WHERE (B3) ──────────────────────────────────────────────────────
@@ -254,13 +286,12 @@ export function groupBStepFor(part, { r, ff, idn }) {
       if (r.focus === 'borrowed') return 'borrowed';
       if (PLACE_NOTE_FOCI.includes(r.focus)) return 'place';
       if (/^(caprow-|cap-hero)/.test(ff)) return 'bring';
-      // No helper route exists today (spec §4 B2: "to confirm"); one named
-      // for helpers lights the helpers step, anything else on Space is unnamed.
-      if (/helper/i.test(ff)) return 'helpers';
       return null;
     }
     return kind === 'rain' ? 'place' : null;
   }
+  // Helpers is its own part now: a route that lands on it lights its confirm step.
+  if (part === 'helpers') return kind === 'helpers' ? 'confirmed' : null;
   if (part === 'seating') return kind === 'seating' ? 'seated' : null;
   return null;
 }

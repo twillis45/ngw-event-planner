@@ -21,7 +21,7 @@ const EV = {
 // its section row carries.
 const PARTS = [
   ['food', /Food, drinks & supplies/], ['venue', /^Venue/], ['money', /Your money/], ['vendors', /People you.re hiring/],
-  ['calls', /Calls to make/], ['checklist', /Your checklist/], ['date', /Date & time/], ['space', /Space, seats & helpers/],
+  ['calls', /Calls to make/], ['checklist', /Your checklist/], ['date', /Date & time/], ['space', /Space & seats/],
   ['seating', /Who sits where/], ['risks', /What could go wrong/], ['meaning', /Make it yours/],
 ];
 

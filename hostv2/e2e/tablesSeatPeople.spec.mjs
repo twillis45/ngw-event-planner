@@ -2,7 +2,7 @@
 //
 // Owner approved 11/18/2026. "Who sits where" opens only once guests say yes,
 // so a Friendsgiving planned by headcount never learned whether 15 people fit,
-// and its table count was the buffet table (1). Space, seats & helpers now says
+// and its table count was the buffet table (1). Space & seats now says
 // how many tables of 8 the headcount needs, and the ± sets the host's number.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
 

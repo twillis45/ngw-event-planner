@@ -79,7 +79,7 @@ const VOICE = {
     vendors: { label: 'Bookings', sub: 'Stay, tables and tours: booked, and what is owed' },
     calendar:{ sub: 'Your steps and booking dates, by week or month' },
     seating: { hide: true }, // a trip has no floor plan
-    space:   { label: 'Helpers & gear', sub: 'What to bring, and who’s helping' },
+    space:   { label: 'Gear', sub: 'What to bring, and what’s borrowed' },
   }),
 };
 export function workflowOf(ev) { return isTripType(ev) ? 'trip' : null; }
@@ -114,10 +114,12 @@ export function sectionGroups(state) {
       // A trip for two has travelers, not guests (owner 12/13/2026): no invite, and the page holds what each of the two needs.
       pair ? { k: 'guests', label: 'Who’s going', sub: 'The two of you, and what each needs' } : { k: 'guests', label: 'Guests & invite', sub: 'Who’s coming, and what they need' },
       // "Food, drinks & supplies" (owner, 11/29/2026): a host on live found "spread" confusing.
+      // HELPERS, ITS OWN DOOR (owner 12/19/2026): who is helping and what each has leave Space. Right after Guests; a plan for two has none, as it has no Space.
+      ...(pair ? [] : [{ k: 'helpers', label: 'Helpers', sub: 'Who’s helping, and what they’ve got' }]),
       { k: 'food', label: 'Food, drinks & supplies', sub: FOOD_SUB },
       { k: 'budget', label: 'Your money', sub: 'Budget, expected, and spent' },
       { k: 'vendors', label: 'People you’re hiring', sub: 'Bookings, deposits, day-of arrival' },
-      ...(pair ? [] : [{ k: 'space', label: 'Space, seats & helpers', sub: 'Tables, chairs, rentals, who’s helping' }]),
+      ...(pair ? [] : [{ k: 'space', label: 'Space & seats', sub: 'Tables, chairs, rentals, what to borrow' }]),
       // THE FURNITURE-LABEL DEFECT (2026-08-08 drive, fixed 2026-08-21): a
       // five-day trip's day-by-day program rendered inside "Space, seats &
       // helpers / Tables, chairs, rentals" — a full drive missed it entirely.

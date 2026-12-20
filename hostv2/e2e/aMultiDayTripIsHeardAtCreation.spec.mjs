@@ -42,13 +42,13 @@ const openPlan = async (page) => {
 // sheet first). Its dates line and the "Change" link to Date & time are on the
 // sheet, which the page's ⋯ opens as "Everything on one page", one tap down.
 const spaceDates = async (page) => {
-  await openSectionByName(page, 'Space, seats');
+  await openSectionByName(page, 'Space & seats');
   await settled(page);
   const kit = page.locator('[data-parts-kit="space"]');
   if (await kit.count()) {
     await kit.getByRole('button', { name: 'More', exact: true }).first().click();
     await page.locator('[data-more="space"] [data-row="everything"]').click();
-    await expect(page.locator('#sheet-title')).toHaveText('Space, seats & helpers');
+    await expect(page.locator('#sheet-title')).toHaveText('Space & seats');
     await sheetSettled(page);
   }
   const sheet = page.locator('.sheet').last();

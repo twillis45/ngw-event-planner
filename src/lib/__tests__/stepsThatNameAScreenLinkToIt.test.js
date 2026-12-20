@@ -12,8 +12,8 @@ const CASES = [
   ['Add up the shared receipts and send one request to each friend, with the receipts attached', 'budget'],
   ['Settle up within the week — the treasurer reimburses everyone who fronted receipts', 'budget'],
   ['Pick the date and time to fit the audience — kids parties run early afternoon into dusk', 'date'],
-  ['Build the schedule in 90-minute shifts — nobody signs up for six hours', 'space'],
-  ['Chase the empty shifts by name — a personal ask fills what a reminder email never does', 'space'],
+  ['Build the schedule in 90-minute shifts — nobody signs up for six hours', 'helpers'],
+  ['Chase the empty shifts by name — a personal ask fills what a reminder email never does', 'helpers'],
   ['Ask one friend to own the main, and agree on its size and when it arrives', 'food'],
 ];
 

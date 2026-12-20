@@ -3,7 +3,7 @@
 // "Return the borrowed projector…", "Return every borrowed platter, urn, and
 // folding chair…", "Wash and return every borrowed pan…" had no button, and
 // five more return rows opened Space and found nothing there to return.
-// They open "Borrowed · N of M back" on Space, seats & helpers:
+// They open "Borrowed · N of M back" on Space & seats:
 //   · what a helper brings on What to bring (capacityHelpers) appears on its own;
 //   · anything else is added by hand: What + From whom (event.borrowed[]);
 //   · "Mark returned" records it; "Still to go back: Aunt Rose (…)" says who

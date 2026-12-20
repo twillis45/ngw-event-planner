@@ -75,7 +75,7 @@ describe('formatVenueAddress', () => {
 });
 
 describe('every reader shows the state', () => {
-  test('Space, seats & helpers', () => {
+  test('Space & seats', () => {
     expect(spaceLine(LEGACY)).toBe('Set: 100 Example Ln, Ft Washington, MD');
     expect(spaceLine(RESOLVED)).toBe('Set: 100 Example Ln, Annapolis, MD 21401');
   });

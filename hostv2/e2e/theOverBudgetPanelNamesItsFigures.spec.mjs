@@ -100,7 +100,7 @@ for (const shell of ['new', 'old']) {
         await rentals.click();
         // Its own place: the Space part page (part pages are the default
         // since #417), or the Space sheet under ?parts=old.
-        await expect(page.locator('[data-parts-kit="space"]:visible, .sheet[role="dialog"]:has(#sheet-title:text-is("Space, seats & helpers"))').first()).toBeVisible();
+        await expect(page.locator('[data-parts-kit="space"]:visible, .sheet[role="dialog"]:has(#sheet-title:text-is("Space & seats"))').first()).toBeVisible();
       }
     });
   });

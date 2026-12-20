@@ -108,7 +108,7 @@ test('P0-5: Travel & where everyone stays opens her stays', async ({ page }) => 
 
 test('P0-14: Space does not ask for an address the board calls handled', async ({ page }) => {
   await openWanda(page);
-  await openSectionByName(page, 'Space, seats');
+  await openSectionByName(page, 'Space & seats');
   // A part page (the default since 12/1/2026); the whole sheet is its ⋯.
   await openPartMore(page, 'space', 'Everything on one page');
   await settled(page);
