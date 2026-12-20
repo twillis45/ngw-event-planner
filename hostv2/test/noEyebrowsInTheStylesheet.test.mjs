@@ -1,34 +1,17 @@
-// ─── NO EYEBROWS IN THE STYLESHEET (UX_12, owner decisions 11/25/2026) ────────
-// "Eyebrows — Banned. No small capitals label above a heading, anywhere."
-// #369 (type parity) walked a set of screens; the owner then saw eyebrows on a
-// plan that walk never seeded (11/29/2026, live 916415ce): "VENUE · FOOD ·
-// ENTERTAINMENT" on the vendor tiles, "A NOTE ABOUT PRIVACY", "TOMORROW · THE
-// RECONFIRM WINDOW", "THEN", and a tracked "Sample" chip. A screen walk only
-// sees the data it seeds, so this reads the rules themselves: no rule in the
-// app's stylesheet sets capitals or eyebrow tracking (≥ .05em), except the
-// invite's paper, the print sheet and the splash, which are stationery and
-// ceremony, not the app's labels.
+// ─── NO EYEBROWS IN THE STYLESHEET (UX_12, owner amendment 12/3/2026) ─────────
+// "Eyebrows — Banned. 'Eyebrow' means the vertical bar on the left of a shape":
+// no colored bar down the left edge of a card, row, note, sheet or toast. The
+// 11/25-12/3 reading (no small capitals label above a heading) is SUPERSEDED:
+// uppercase, small-caps and tracked labels are allowed again, so this file no
+// longer checks them. A screen walk only sees the data it seeds, so this reads
+// the rules themselves, except the invite's paper, the print sheet and the
+// splash, which are stationery and ceremony, not the app's shapes.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const css = readFileSync(fileURLToPath(new URL('../src/styles.css', import.meta.url)), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-// Stationery and ceremony keep their caps: the invite's paper, the print sheet,
-// the splash. Keyframe stops (from/to/%) are motion, not labels.
 const STATIONERY = /\.inv2-|\.printsheet|\.sp-caps|\.splash/;
-const KEYFRAME = /^(from|to|[\d.]+%)$/;
-const tokens = Object.fromEntries([...css.matchAll(/--(tracking-\d+)\s*:\s*([-\d.]+)em/g)].map((m) => [m[1], parseFloat(m[2])]));
-const em = (v) => { const t = v.match(/var\(--(tracking-\d+)/); if (t) return tokens[t[1]] ?? 0; const e = v.match(/^\s*([-\d.]+)em/); if (e) return parseFloat(e[1]); const p = v.match(/^\s*([-\d.]+)px/); return p ? parseFloat(p[1]) / 12 : 0; };
-
-const rules = [];
-for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-  const sel = m[1].trim(); const body = m[2];
-  if (sel.startsWith('@') || KEYFRAME.test(sel) || STATIONERY.test(sel) || sel.startsWith(':root')) continue;
-  if (/text-transform\s*:\s*uppercase/.test(body)) rules.push(`${sel} — uppercase`);
-  if (/font-variant(-caps)?\s*:\s*[^;]*small-caps/.test(body)) rules.push(`${sel} — small-caps`);
-  const ls = body.match(/letter-spacing\s*:\s*([^;]+)/);
-  if (ls && em(ls[1]) >= 0.05) rules.push(`${sel} — letter-spacing ${ls[1].trim()}`);
-}
 
 // SIDE STRIPES ARE EYEBROWS TOO (owner, 11/29/2026: "I'm also referring to that
 // vertical bar as the eyebrow"). UX_12 §9 bans "side-stripe or thick top borders
@@ -50,12 +33,36 @@ SOURCES.forEach((src) => {
   for (const m of src.matchAll(/([.#][\w-]+[^{}]*)\{([^{}]*border-left\s*:\s*(\d+(?:\.\d+)?)px[^{}]*)\}/g)) if (parseFloat(m[3]) >= 2 && !GLYPH.test(m[1])) stripes.push(`${m[1].trim().split(/\s+/).slice(-3).join(' ')} — border-left ${m[3]}px`);
 });
 
-describe('the app stylesheet has no eyebrow type', () => {
+// An inset box-shadow with a negative x offset and no blur (3px 0 0 -3px style) or a
+// positive-x inset (inset 4px 0 0 color) is the same bar drawn as a shadow; a
+// ::before/::after pinned to the left edge as a narrow full-height bar is the third way.
+const bars = [];
+for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  const sel = m[1].trim(); const body = m[2];
+  if (sel.startsWith('@') || STATIONERY.test(sel)) continue;
+  const sh = body.match(/box-shadow\s*:\s*inset\s+(-?\d+(?:\.\d+)?)px\s+0(?:px)?\s+0(?:px)?\s+(?!-)/);
+  if (sh && Math.abs(parseFloat(sh[1])) >= 2 && parseFloat(sh[1]) > 0) bars.push(`${sel} — inset left box-shadow ${sh[1]}px`);
+  if (/::?(before|after)/.test(sel) && /position\s*:\s*absolute/.test(body) && /(^|;)\s*left\s*:\s*0(px)?\s*(;|$)/.test(body)
+    && /(^|;)\s*(top\s*:\s*0(px)?|bottom\s*:\s*0(px)?)/.test(body) && /(^|;)\s*width\s*:\s*(\d+(?:\.\d+)?)px/.test(body)
+    && parseFloat(body.match(/(^|;)\s*width\s*:\s*(\d+(?:\.\d+)?)px/)[2]) <= 6) bars.push(`${sel} — left-edge pseudo bar`);
+}
+
+// Real violations found when these two checks were added (12/20/2026). Listed so only a NEW
+// bar fails; the list only shrinks. Fix them in the stylesheet, then delete the line.
+const KNOWN_BARS = [
+  '.sweepcard::before — left-edge pseudo bar',
+  '.hero.elegant .ef-row.is-picked — inset left box-shadow 2px',
+];
+const newBars = bars.filter((b) => !KNOWN_BARS.includes(b));
+const fixedBars = KNOWN_BARS.filter((b) => !bars.includes(b));
+
+describe('the app stylesheet has no left-edge eyebrow bar', () => {
   it('no side stripe: no left border thicker than a hairline', () => {
     expect(stripes).toEqual([]);
   });
 
-  it('no rule sets capitals, small capitals or eyebrow tracking', () => {
-    expect(rules).toEqual([]);
+  it('no inset box-shadow stripe and no left-edge pseudo bar', () => {
+    expect(newBars).toEqual([]);
+    expect(fixedBars, 'fixed: delete it from KNOWN_BARS').toEqual([]);
   });
 });

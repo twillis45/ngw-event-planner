@@ -3336,21 +3336,6 @@
    "evidence": "12/16 vitest run on origin/neu-preview 07f3c7adc, red in two of two runs"
   },
   {
-   "id": "vitest:hostv2/test/noEyebrowsInTheStylesheet.test.mjs > the app stylesheet has no eyebrow type no rule sets capitals, small capitals or eyebrow tracking",
-   "kind": "vitest",
-   "file": "test/noEyebrowsInTheStylesheet.test.mjs",
-   "title": "the app stylesheet has no eyebrow type no rule sets capitals, small capitals or eyebrow tracking",
-   "project": null,
-   "area": "Stylesheet doctrine",
-   "causeId": "V02",
-   "track": "a",
-   "firstSeen": "2026-12-12",
-   "firstSeenSource": "earliest scratchpad report where this id failed: base-vitest.json",
-   "cause": "A neu stylesheet rule is unscoped (not under [data-neu]), uses a colour literal or gradient, or an unlisted raw size or token; the doctrine test names it.",
-   "status": "reproduced",
-   "evidence": "12/16 vitest run on origin/neu-preview 07f3c7adc, red in two of two runs"
-  },
-  {
    "id": "vitest:hostv2/test/partEveryFeatureHasAHome.test.mjs > every plan part feature has a home every feature still exists in today’s sheet",
    "kind": "vitest",
    "file": "test/partEveryFeatureHasAHome.test.mjs",
