@@ -159,7 +159,7 @@
       "settle": 240,
       "bloom": 360,
       "countdown": "900 + min(500, days*6)",
-      "litBreath": 2800
+      "litBreath": 2400
     },
     "press": {
       "translateY": "1px",
@@ -254,5 +254,39 @@
     },
     "behind": "none",
     "tap": "none"
+  },
+  "status": {
+    "$comment": "STATUS IS COLOUR AGAIN, FROM ONE PLACE (owner 12/9 8:24 PM: \"go with the before in app\"; 9:52 PM: \"make sure we tokenized status, I don't see done and amber updates everywhere\"). Three states, one token each, read by theme.js into --neu-status-*; every done, needs-you and now mark in neu.css reads these, never a colour of its own. Light theme: amber stays a light or a fill, never words ($light).",
+    "done": "ok",
+    "needs": "warnLight",
+    "now": "accent",
+    "tintPct": 30,
+    "$tint": "30 (owner 12/10 5:37 AM, \"1 day late\": is this the correct colour?): at 16 the amber fill under ink read beige; 30 reads amber and ink still reads on it.",
+    "lip": { "$why": "The status light along a key's bottom edge (canvas C1 \"Money, needs you\"; owner 12/10 5:35 AM: saturate it a bit more, tokenize everything).", "width": 3, "mix": 90, "glowMix": 70, "glowY": 10, "glowBlur": 16, "lift": 3 },
+    "led": { "$why": "A status dot and its glow, everywhere a state shows as a light.", "size": 7, "glowMix": 55, "glowBlur": 7 }
+  },
+  "lit": {
+    "$comment": "THE ONE LIT KEY (owner 12/9 7:51–7:59 PM: \"not bright enough · no pulse\"; \"needs tokenized changes\"). Read by theme.js into --neu-lit-*/--neu-led-* and by neu.css; the canvas reads the same values.",
+    "led": {
+      "size": 8,
+      "glowMin": 4,
+      "glowMax": 14,
+      "opacityMin": 0.55
+    },
+    "glow": {
+      "$why": "inset 25% (owner 12/9 9:28 PM: 15 too wide, from 10%). Height 8, drop 14, blur 6 (9:33 PM: spread too much under the key and bleeds onto it): the glow now sits wholly below the key's edge, a thin line of light, not a cloud. Inset 6% (9:35 PM: the pulse spans the length of the key), and it breathes in brightness, barely in width.",
+      "opacityMin": 0.5,
+      "opacityMax": 1,
+      "blur": 6,
+      "height": 8,
+      "inset": "6%",
+      "drop": 14
+    },
+    "reducedMotion": {
+      "opacityMin": 0.35,
+      "opacityMax": 1,
+      "$why": "Samsung's Remove animations turns on reduced motion: the light still breathes, opacity only"
+    },
+    "breath": "motion.dur.litBreath"
   }
 }
