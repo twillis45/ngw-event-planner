@@ -2,6 +2,15 @@
   {
     "date": "2026-12-20",
     "through": "next",
+    "headline": "Next step asks what kind of place first",
+    "bullets": [
+      "When you have named only the town, Next step now asks \u201cWhere is it?\u201d with the same three choices as the Venue page: a private home, a venue, or a public place.",
+      "Pick one and it asks for the place next. Nothing is assumed until you answer."
+    ]
+  },
+  {
+    "date": "2026-12-20",
+    "through": "next",
     "headline": "A park or a beach is no longer a venue to book",
     "bullets": [
       "The Venue page now has a third answer, \u201cA public place\u201d. Name a park or a beach and the app stops asking you to book the venue, call its contact, or confirm its rules.",

@@ -3449,11 +3449,14 @@ export function _selectEventNextActionInner(event, prices = null) {
     // this very item's "Your town — The place is set."). The blocker says so
     // itself (`homeNeedsTown`); the words live once, in heroAsk's ASK_KINDS.
     const _homeNeedsTown = b.type === 'venue-selection' && !!b.homeNeedsTown;
-    const _venueAsk = (b.type !== 'venue-selection' || _homeNeedsTown) ? null
+    // NOTHING SAID ABOUT THE KIND: the kind is asked before the place (owner 12/20/2026), by the declared kind; the town does not change it.
+    const _kindFirst = b.type === 'venue-selection' && !_homeNeedsTown && !!b.kindUnanswered;
+    const _venueAsk = (b.type !== 'venue-selection' || _homeNeedsTown || _kindFirst) ? null
       : (_town ? `Pick the place in ${_town}.` : 'Add the location.');
     return {
       ...(_venueAsk ? { ask: _venueAsk } : null),
       ...(_homeNeedsTown ? { askKind: 'town' } : null),
+      ...(_kindFirst ? { askKind: 'venue-kind' } : null),
       // THE LADDER RIDES THROUGH. Stamping a flat 'critical' here would put the
       // constant back one layer down and re-spend the alarm the countdown was
       // built to save — the hero would read as an emergency ten months out

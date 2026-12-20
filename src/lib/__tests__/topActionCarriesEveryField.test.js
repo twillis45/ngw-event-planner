@@ -128,8 +128,10 @@ describe('every field the selector stamps survives into nextActions[0]', () => {
     expect(head.level).toBe(top.level);
     expect(head.level).toBeTruthy();
     expect(head.blockerType).toBe('venue-selection');
-    expect(head.ask).toBeTruthy();
-    expect(head.ask).toBe(top.ask);
+    // The venue gate authors its ask (a town) or DECLARES its kind (`askKind`, when nothing is said about the place: the kind is asked first,
+    // owner 12/20/2026). Either survives the rebuild, as the same value.
+    expect(head.ask || head.askKind).toBeTruthy();
+    expect([head.ask || null, head.askKind || null]).toEqual([top.ask || null, top.askKind || null]);
     // leadDays/sourceCategory are null on this tier — assert the CHANNEL exists
     // rather than inventing a value, which is the honest form of this check.
     expect('leadDays' in head).toBe(true);

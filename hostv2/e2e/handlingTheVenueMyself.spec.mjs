@@ -35,6 +35,8 @@ const openBoard = async (page, days = 240) => {
       id: 'e2e-venue', name: 'Mom’s 80th', type: 'Birthday',
       date: start, endDate: end,
       isDestination: true, venueCity: 'Santa Fe', state: 'NM',
+      // The kind is asked before the place (owner 12/20/2026); this file is about the PLACE question, so the kind is said and the name is pending.
+      venueKind: 'venue', venueConfirmed: true,
       guestMode: 'count', guestCount: 10, totalBudget: 4000,
       budget: [], vendors: [], guests: [],
     };

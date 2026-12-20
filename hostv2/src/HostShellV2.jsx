@@ -137,6 +137,7 @@ import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
 import GuestPanelHost, { GuestsKey } from './GuestPanel.jsx';
 import { linkNotReady } from '@app/guestsKit/linkNotReady.js';
 import PartsKitV2, { PART_TITLE, NeuMoneyPlateBody } from './PartsKitV2.jsx';
+import { NeuVenueKeys } from './NeuVenuePage.jsx';
 import NeuDeskPlate from './NeuDeskPlan.jsx';
 import NeuSpaceSheet from './NeuSpaceSheet.jsx';
 import DoneCard from './DoneCard.jsx';
@@ -443,7 +444,7 @@ import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
 import { worryLabel } from '@app/lib/worryLabel';
 import { typedPlaceEdit, typedAddressFields, isRealPlace, PLACE_PROBLEM } from '@app/lib/typedPlaceEdit';
 import { retailLinks, retailerById, areaOf, mapsNearUrl } from '@app/lib/retailers';
-import { venueFor, setVenue, confirmVenue, venueKindsFor, venueKindQuestion, formatVenueAddress, venueGeoQuery, addressPickFields } from '@app/lib/venueFor';
+import { venueFor, setVenue, confirmVenue, venueKindsFor, venueKindQuestion, isTripEvent, formatVenueAddress, venueGeoQuery, addressPickFields } from '@app/lib/venueFor';
 import { venueHeadline, familyHeadline, helpHeadline, vendorsEmptyHeadline, seatingEmptyHeadline, tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
 import { guestItinerary, dayLabelFor } from '@app/lib/itinerary';
@@ -12098,6 +12099,10 @@ export default function HostShellV2() {
     return true;
   };
 
+  // The kind of place, answered by a tap (VENUE_KINDS through venueKindsFor): the Venue page's keys on the new look, the sheet's keys elsewhere.
+  const renderVenueKinds = () => (neuOn(window.location.search)
+    ? <NeuVenueKeys on={null} trip={isTripEvent(event)} kinds={venueKindsFor(event)} onPick={(k) => { const x = venueKindsFor(event).find((y) => y.value === k); patchEvent(confirmVenue(event, { kind: k }), isTripEvent(event) ? x.tripMsg : x.msg); }} />
+    : <div style={{ display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' }}>{venueKindsFor(event).map((x) => <button key={x.value} className="mini" onClick={() => patchEvent(confirmVenue(event, { kind: x.value }), x.sheetMsg)}>{x.sheetLabel}</button>)}</div>);
   const renderEditor = (a) => {
     const kind = wiredKind(a);
     if (kind === 'venue') {
@@ -12108,7 +12113,10 @@ export default function HostShellV2() {
               the suggestions, and an error in .because/--warn where the others
               use .grounding/--danger — two colours for one meaning. Both are
               resolved by there being a single control. */}
-          {renderVenueCapture({ ctaClass: 'mini', wrapClass: 'actions-row', wrapStyle: { alignItems: 'flex-end', marginTop: 'var(--sp-2)' }, autoFocus: true })}
+          {/* THE KIND BEFORE THE PLACE (owner 12/20/2026): nothing said about it, so the hero asks the kind (the Venue page's own keys, one list) and the name field comes after. */}
+          {venueFor(event).kindState === 'unanswered'
+            ? <>{renderVenueKinds()}<div style={{ marginTop: 'var(--sp-2)' }}>{sortVenueBtn}</div></>
+            : renderVenueCapture({ ctaClass: 'mini', wrapClass: 'actions-row', wrapStyle: { alignItems: 'flex-end', marginTop: 'var(--sp-2)' }, autoFocus: true })}
         </>
       );
     }
@@ -18601,9 +18609,7 @@ export default function HostShellV2() {
                 {vf.kindState !== 'answered' && !vf.isDescription && !(event.vendors || []).some(x => x && !x.isInformal && /venue/i.test(String(x.category || '')) && isVendorBooked(x)) && (
                   <div style={{ margin: '0 0 var(--sp-3)' }}>
                     <p className="grounding" style={{ margin: '0 0 var(--sp-2)' }}>{venueKindQuestion(null, event)}</p>
-                    <div style={{ display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' }}>
-                      {venueKindsFor(event).map((x) => <button key={x.value} className="mini" onClick={() => patchEvent(confirmVenue(event, { kind: x.value }), x.sheetMsg)}>{x.sheetLabel}</button>)}
-                    </div>
+                    {renderVenueKinds()}
                   </div>
                 )}
                 {renderVenueCapture({ wrapStyle: { display: 'flex', gap: 'var(--sp-2)', alignItems: 'flex-end' } })}
