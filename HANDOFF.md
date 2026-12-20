@@ -1,5 +1,21 @@
 # HANDOFF — NGW Event Planner
 
+## 2026-12-19 (07:50 PM EST) — landings since 10:20 AM, gate policy, audits, the one-source rule
+
+**Read this first: it supersedes the 10:20 AM entry below where they differ.** Live view: tracker artifact `https://claude.ai/artifact/Rf9S8h6M8AF4M4nbaxQgcv` (version 55) and `docs/tracking/2026-12-16-nye25.md` on `docs-nye25-tracker`.
+
+- **Preview.** `origin/neu-preview` is at `75e4a29a4`. Landed since 10:20 AM: helper marks `0745f69bc`, small builds `6336b2868` ("Go with a DJ", "Calls to make"), venue find `f3b445d2a`, two fixes `3fd282ba8` (a risk button names the screen it opens; the nudge ask's key), co-host messaging guard `696dd19e5` (backend), literal ratchet `75e4a29a4`. Not on `main`.
+- **Gate policy changed (owner, 12/19).** Fast tier = build + ratchets + `knownRedGate` + the feature's own specs and neighbors on `mobile` and `tablet` first, failures compared BY NAME against a clean preview build; desktop, `tablet-land` and the full suite run once, after landing ("Hold the runs for the full pass"). Every landing report says build + ratchets is NOT the full browser suite. The full Playwright pass on preview has still not run (70+ landings).
+- **Model rule (owner).** Sonnet builds, fixes and audits; Opus reviews and verifies. A builder never scores its own work.
+- **One-source rule (owner, 12/19).** Tokens not literals, one reader per fact, one recipe per look. Written in `docs/claude-skills/09_CLAUDE_CODE_EXECUTION_DISCIPLINE.md` (workspace repo) and as coding rule 11 in `ngw-os/CLAUDE.md`. Enforced in the app by `hostv2/test/neuLiteralRatchet.test.mjs` (known list `neuLiteralKnown.json`, baseline `neuLiteralBaseline.json` = 3136, lowered only). Existing literals are debt on the list, not clean.
+- **Co-host guard.** A co-host the host barred (`can_message=false`) can no longer reply, block, post announcements or email a helper; the other comms routes are host-only. Opus review: ship. Owner's production count of accepted co-hosts: 0. Open: the client shows a 403 on reply as a connection error (separate PR); merging to `main` is the owner's.
+- **Audits.** Static only, nothing rendered: 1,058 claims, 35 BLOCKER / 283 FIX / 500 NIT after Opus verification; report `https://claude.ai/artifact/6tXyknFG8D2pnaJDNP8jGn`; batches B01-B17 and 23 owner decisions inside it.
+- **In flight, not landed.** `neu-helper-only` (helper-only people on Guests; being tokenized), `neu-panel-tops-rest` (Guests plate gutter), `neu-helpers-screen` (Helpers Slice 1), `neu-width-census`, `neu-selected-glow` (glow B, needs a rebuild and gate), `neu-helper-picker`, `neu-dark-depth`.
+- 🔴 **Trap: disk fills at ~99%.** The container writes review-artifact PNGs into every worktree; builds fail with "No space left on device". Remove only your own finished, pushed worktrees (`git worktree remove`). A backend-only gate can use `git sparse-checkout set backend src lib scripts supabase docs hostv2/src` and still misses `hostv2/e2e/*.json` (one test, `test_family_view_privacy`, fails for that reason only).
+- 🔴 **Trap: backend suite has 6 known failures on clean preview** (`test_dependencies_pinned`, three in `test_protected_routes_sweep`, `test_route_auth_coverage`, `test_helper_link::test_the_helper_page_gets_the_invites_paper_and_nothing_more`). Compare by name.
+- 🔴 **Trap: `knownRedGate.sh` run with `WHATS_NEW_PLACEHOLDER_OK=1` exits 1** (two listed whatsNew reds go green). Run it without the variable.
+- **Owner-only.** Merging to `main`; the 28-row delete SQL; required checks; VAPID keys; security tester; Instacart key; stewards; the source-check cron stays OFF.
+
 ## 2026-12-19 (10:20 AM EST) — preview state, the gate procedure, and the backend branch
 
 **Read this first: everything below this entry predates it.** The live view is the tracker artifact (`https://claude.ai/artifact/Rf9S8h6M8AF4M4nbaxQgcv`, version 49) and its file `docs/tracking/2026-12-16-nye25.md` on branch `docs-nye25-tracker`. The numbers here were measured, not estimated.

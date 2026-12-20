@@ -1,5 +1,13 @@
 # Where We Are -- live status board
 
+## December 19, 2026 (evening) — more landed, and one rule for how we build
+
+Since the morning: helper marks in Guests, "Go with a DJ" and "Calls to make", looking a venue up by name or website, a risk button that names the screen it opens, and a guard that stops a co-host the host barred from messaging guests all reached the preview. A new check now fails the build when someone hard-codes a size, color or timing that should come from the shared tokens; the existing 3,136 hard-coded values are listed as debt and can only shrink.
+
+The standing rule, written into the build guide: define a value once and read it everywhere (tokens, one reader per fact, one recipe per look).
+
+What is not done: none of this is on the live site (`main`). The full browser test suite has not run on the preview, so tablet-landscape, desktop and Safari are unverified for most of it. A read-only audit found about 35 serious issues in the code; none are fixed yet beyond the co-host guard. Still being built: helper-only people on the Guests list, a Helpers screen, the panel-top gaps, and a width census.
+
 ## December 19, 2026 — dates agree everywhere, and the backend waits for its deploy
 
 Dates now come from one place. A call takes the date of the checklist step that names it (14 of 31 pairs disagreed before), one rule decides what is late across Next step, Calls, Checklist, Calendar and the side rail, and steps that are only past their window read "Due now" instead of "18 days late". The "What's counted" panel now says the same thing: "N late, N due now". Clicks land on the item they name, and the panels' tops line up from phone to wide desktop.
