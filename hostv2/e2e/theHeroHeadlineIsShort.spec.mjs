@@ -53,10 +53,13 @@ const measure = (page) => page.evaluate(() => {
   const vis = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
   // the hero's key group: the selector NeuDeskNext.jsx's LIT_KEY reads (without its :not([disabled])), not every button in the zone (plan-name edit, "Other ways", "Calls to make", "Later" sit on other rows)
   const keys = [...document.querySelectorAll('.board[data-shell-view="next"] > .hero > .escreen .cta')].filter((b) => vis(b) && !b.closest('.optlist, .decopt, [role="list"]') && b.getBoundingClientRect().height > 20);
+  const heroInput = [...zone.querySelectorAll('input:not([type="hidden"]), textarea, [contenteditable]:not([contenteditable="false"]), [disabled][aria-describedby]')].some(vis);
+  const kl = [...document.querySelectorAll('.board[data-shell-view="next"] > .hero > .escreen .cta')].filter(vis); const li = kl.findIndex((k) => !k.disabled && !k.classList.contains('soft'));
+  const softBeforeLit = li >= 0 && kl.slice(0, li).some((k) => k.classList.contains('soft')); const onlySoft = kl.length > 0 && kl.every((k) => k.classList.contains('soft'));
   const lit = keys.filter((b) => b.classList.contains('cta') && !b.classList.contains('soft') && !b.disabled);
   const tops2 = []; for (const k of keys) { const t = Math.round(k.getBoundingClientRect().top); if (!tops2.some((x) => Math.abs(x - t) < 4)) tops2.push(t); }
   const cs = getComputedStyle(a);
-  return { ask: a.textContent, lines: tops.length, fs: parseFloat(cs.fontSize), askAlign, leaves, off: leaves.filter((l) => l.align !== askAlign), keys: keys.map((k) => k.textContent.trim().slice(0, 24)), lit: lit.length, keyRows: tops2.length };
+  return { ask: a.textContent, lines: tops.length, fs: parseFloat(cs.fontSize), askAlign, leaves, off: leaves.filter((l) => l.align !== askAlign), heroInput, softBeforeLit, onlySoft, keys: keys.map((k) => k.textContent.trim().slice(0, 24)), lit: lit.length, keyRows: tops2.length };
 });
 
 for (const [name, ev] of Object.entries(SEEDS)) for (const theme of ['dark', 'light']) for (const vp of VPS) {
@@ -66,8 +69,11 @@ for (const [name, ev] of Object.entries(SEEDS)) for (const theme of ['dark', 'li
     if (process.env.HERO_SHOTS) await page.screenshot({ path: process.env.HERO_SHOTS + `/${PHASE || 'run'}-${name}-${theme}-${vp.w}.png` });
     expect.soft(m.lines, `headline "${m.ask}" wraps to ${m.lines} lines at ${m.fs}px`).toBeLessThanOrEqual(3);
     expect.soft(m.off.map((l) => `${l.t} [${l.tag}] is ${l.align}`), `the headline is ${m.askAlign}; every line under it is too`).toEqual([]);
-    // owner ruling 12/20/2026: at most one lit key; a disabled key is not lit (LIT_KEY skips it); a hero waiting on typed input has none.
-    expect.soft(m.lit, `at most one lit key (keys: ${m.keys.join(' | ')})`).toBeLessThanOrEqual(1);
+    // owner ruling 12/20/2026: ONE lit key; zero only while the hero waits on typed input. A disabled key is not lit.
+    if (!m.heroInput) expect.soft(m.keys.length, `the hero's key group is found (a selector that reads nothing must not pass)`).toBeGreaterThan(0);
+    if (m.heroInput) expect.soft(m.lit, `a hero holding typed input has at most one lit key (keys: ${m.keys.join(' | ')})`).toBeLessThanOrEqual(1);
+    else expect.soft(m.lit, `exactly one lit key (keys: ${m.keys.join(' | ')})`).toBe(1);
+    expect.soft({ softBeforeLit: m.softBeforeLit, onlySoft: m.onlySoft }, `a soft key never precedes the lit key and is never the only key (keys: ${m.keys.join(' | ')})`).toEqual({ softBeforeLit: false, onlySoft: false });
     if (vp.w > 390) expect.soft(m.keyRows, `the keys sit in one row (${m.keys.join(' | ')})`).toBeLessThanOrEqual(1);
   });
 }
