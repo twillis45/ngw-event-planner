@@ -8,7 +8,7 @@
 //
 // Chrome's window minimum bottoms out around 500 CSS px, so a resized desktop
 // window CANNOT reach 390. These run under real device geometry instead.
-import { test, expect } from './fixtures.mjs';
+import { test, expect, collectConsoleErrors } from './fixtures.mjs';
 
 // The host's own Game Night, exactly as it sits in storage — a real created
 // event in 'ngw-events' plus its shell patch. sourcing:'host cooks' is the
@@ -120,7 +120,7 @@ for (const { name, viewport } of VIEWPORTS) {
 
     test('the ask, the record and the panel are about ONE thing', async ({ page }) => {
       const errors = [];
-      page.on('console', m => { if (m.type() === 'error' && !/interactive-widget/.test(m.text())) errors.push(m.text()); }); // WebKit notes the Chrome-only viewport key; not an error
+      collectConsoleErrors(page, errors, ''); // WebKit logs Chrome's viewport key at error; the shared collector drops that one message
       page.on('pageerror', e => errors.push(String(e)));
 
       await bootGameNight(page);
@@ -165,7 +165,7 @@ for (const { name, viewport } of VIEWPORTS) {
 
     test('a real open decision still renders, aligned with its ask', async ({ page }) => {
       const errors = [];
-      page.on('console', m => { if (m.type() === 'error' && !/interactive-widget/.test(m.text())) errors.push(m.text()); }); // WebKit notes the Chrome-only viewport key; not an error
+      collectConsoleErrors(page, errors, ''); // WebKit logs Chrome's viewport key at error; the shared collector drops that one message
       page.on('pageerror', e => errors.push(String(e)));
 
       await bootRepast(page);

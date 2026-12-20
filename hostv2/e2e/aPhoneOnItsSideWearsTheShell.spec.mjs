@@ -27,7 +27,8 @@
 // wherever the iPad has one. (Whether those statuses match their pages is
 // theIPadReviewTellsTheTruth's rule; holding the two equal carries it here.)
 // Made-up plans; no real names or numbers.
-import { test, expect, settled, dateIn, turnTo, layoutSettled } from './fixtures.mjs';
+import { test, expect, settled, dateIn, turnTo, layoutSettled, chromiumOnly } from './fixtures.mjs';
+chromiumOnly(test, 'Emulation.setSafeAreaInsetsOverride (a notch) is a CDP command; no other engine can be given a safe-area inset');
 
 // A phone, not a short desktop window: touch, and a coarse pointer, as the
 // mobile project is (playwright.config.mjs). Its targets are sized for a finger.

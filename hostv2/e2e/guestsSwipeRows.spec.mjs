@@ -3,7 +3,7 @@
 // so the swipe is the same one: open at 60px, commit at 200px, same rsvpEdit / removeGuestEdit, same Undo. With no filter the tokens stay.
 // Mouse and a real touch (CDP touch events, which Chromium turns into pointer events) both drive it. Made-up plan; nothing is sent.
 import path from 'node:path';
-import { test, expect, settled, dateIn, openSectionByName, sheetSettled } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, sheetSettled, finger } from './fixtures.mjs';
 
 const OUT = path.join(process.cwd(), 'review-artifacts', 'guests-swipe-rows');
 const NAMES = ['Jordan Hale', 'Dee Park', 'Ana Ruiz', 'Rob Wu', 'Sam Ortiz', 'Lena Cho', 'Kim Nash', 'Priya Shah', 'Marcus Bell', 'Tess Moon', 'Omar Haddad', 'Ivy Reed', 'Noah Lund', 'Zoe Tan', 'Leo Cruz', 'Mia Fox', 'Eli Gray', 'Ruth Katz', 'Hank Ross', 'Nora Stone', 'Gus Webb', 'Ada Yang', 'Finn Zhu', 'Jade Diaz', 'Cole Pike'];
@@ -33,7 +33,7 @@ const boot = async (page, w, h, theme = 'dark') => {
 const savedOf = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').find((e) => e.id === 'e2e-swipe-rows'));
 const rsvpOf = async (page, id) => ((await savedOf(page)).guests.find((g) => g.id === id) || {}).rsvp;
 
-// A real drag: a mouse (pointer events from a mouse) or a finger (CDP touch events, which Chromium turns into pointer events).
+// A real drag: a mouse (pointer events from a mouse) or a finger (CDP touch events in Chromium, which turns them into pointer events; touch pointer events elsewhere).
 const drag = async (page, box, dx, kind) => {
   // Start on the side the drag leaves from (a mouse that leaves the row stops sending it moves; a finger is captured).
   const x = dx > 0 ? box.x + 24 : box.x + box.width - 24, y = box.y + box.height / 2;
@@ -42,11 +42,11 @@ const drag = async (page, box, dx, kind) => {
     for (let s = 1; s <= 12; s++) await page.mouse.move(x + (dx * s) / 12, y);
     await page.mouse.up(); return;
   }
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-  for (let s = 1; s <= 12; s++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (dx * s) / 12, y }] });
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await cdp.detach();
+  const f = await finger(page);
+  await f.down(x, y);
+  for (let s = 1; s <= 12; s++) await f.move(x + (dx * s) / 12, y);
+  await f.up();
+  await f.detach();
 };
 
 for (const [w, h] of [[390, 844], [1194, 834], [1440, 900]]) {

@@ -13,7 +13,8 @@
 // insets exist only with the phone on its side, so a project that starts in
 // portrait is turned to landscape first (portrait -> landscape, as a guest
 // turns the phone), and every project measures the sideways case.
-import { test, expect, dateIn } from './fixtures.mjs';
+import { test, expect, dateIn, chromiumOnly } from './fixtures.mjs';
+chromiumOnly(test, 'Emulation.setSafeAreaInsetsOverride (a notch) is a CDP command; no other engine can be given a safe-area inset');
 
 const API = 'https://e2e-mock.invalid';
 const INSETS = { top: 0, left: 47, right: 47, bottom: 21 };

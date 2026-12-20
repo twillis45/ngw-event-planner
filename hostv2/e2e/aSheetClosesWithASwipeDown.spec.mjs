@@ -4,7 +4,7 @@
 // starts on the grabber or the sheet's head closes it; a short one springs
 // back. Every kit sheet (and the calendar's) gets it from the one Sheet.
 // Made-up plan.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, chromiumOnly } from './fixtures.mjs';
 
 const EV = { id: 'gk-swipe', name: 'Pie night', type: 'Dinner Party', createdAt: '2026-11-20', date: dateIn(18),
   guestMode: 'list', guestEstimate: 10, guestCountSource: 'host', plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', rsvpDeadline: dateIn(10), vendors: [], budget: [], timeline: [],
@@ -55,6 +55,7 @@ test('a short one springs back', async ({ page }) => {
 // touch events (CDP), as a phone sends them.
 test.describe('on a touch screen', () => {
 test.use({ hasTouch: true, isMobile: true });
+chromiumOnly(test, 'about touch-action: real touch input is what the browser arbitrates between a scroll and a drag (pointercancel); only CDP sends it, and synthetic pointer events would pass without testing it');
 test('a finger swiping down from the head closes the sheet', async ({ page }) => {
   const sheet = await openMore(page);
   await sheet.evaluate((n) => Promise.all(n.getAnimations().map((a) => a.finished)));

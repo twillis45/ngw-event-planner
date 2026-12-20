@@ -95,8 +95,9 @@ test('everything that went out lists what the app sent to guests, with its statu
   await expect(out.locator('[data-went="email-m1"]')).toContainText('by email');
 });
 
-test('copying the update is recorded for her guests, like the old sheet, and listed as went out', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('copying the update is recorded for her guests, like the old sheet, and listed as went out', async ({ page, context, browserName }) => {
+  // Clipboard permissions are a Chromium name (WebKit: "Unknown permission: clipboard-write"); other engines copy on the click's own gesture.
+  if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const { view } = await boot(page);
   await view.getByRole('textbox', { name: 'The news for every guest' }).fill('Parking is on Elm St after 2.');
   await view.locator('[data-update-copy]').click();

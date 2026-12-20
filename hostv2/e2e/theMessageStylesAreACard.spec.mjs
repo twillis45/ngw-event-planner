@@ -11,7 +11,7 @@
 // @example.test addresses and 555-01XX numbers.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { dateIn, layoutSettled } from './fixtures.mjs';
+import { dateIn, layoutSettled, finger } from './fixtures.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_GOLD07_PORT || 5255));
 const API = 'https://gold07-mock.invalid';
@@ -53,9 +53,8 @@ const styleMenu = async (page, msg) => {
   return page.getByRole('menu', { name: 'Style' });
 };
 const swipe = async (page, msg, from, to) => {
-  // A real touch through the browser's own input (CDP), as on a phone.
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+  // A real touch through the browser's own input (CDP in Chromium, touch pointer events elsewhere), as on a phone.
+  const f = await finger(page, { emulateTouch: true });
   // Aim at a card at rest. Probed 12/5/2026: every first swipe started 17-50ms
   // into the page's push-in (gk-push, a translate), and later ones while the
   // last swipe's row was still sliding (lk-row transform), so the touch points
@@ -63,9 +62,9 @@ const swipe = async (page, msg, from, to) => {
   await layoutSettled(page, { timeout: 10_000 });
   const b = await msg.locator('[data-message]').boundingBox();
   const y = b.y + Math.min(b.height / 2, 60);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b.x + b.width * from, y }] });
-  for (let i = 1; i <= 8; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: b.x + b.width * (from + ((to - from) * i) / 8), y }] });
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await f.down(b.x + b.width * from, y);
+  for (let i = 1; i <= 8; i++) await f.move(b.x + b.width * (from + ((to - from) * i) / 8), y);
+  await f.up();
 };
 const editWords = async (page, msg) => {
   await msg.locator('[data-edit-words]').click();
