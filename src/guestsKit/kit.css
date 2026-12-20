@@ -536,3 +536,6 @@
 .gk .tq-sent { flex: 0 0 auto; color: var(--ok); font-weight: 600; }
 .gk .tq-pick { display: flex; gap: 20px; padding: 0 14px 6px; background: var(--raised); }
 .gk .swipe.tq[data-mark] .tq-name > span:first-child { color: var(--ink-2); }
+
+/* The guest token (GuestsPage .tok) is the depth look's (hostv2 neu.css); off the flag it is not drawn. */
+.gk .row.guest .tok { display: none; }
