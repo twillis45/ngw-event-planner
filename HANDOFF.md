@@ -1,11 +1,11 @@
 # HANDOFF — NGW Event Planner
 
-## 2026-12-19 (09:15 PM EST) — LANDING FREEZE, the full browser pass is running
+## 2026-12-19 (09:10 PM EST) — LANDING FREEZE, the full browser pass is running
 
 **Read this first: it supersedes the 07:50 PM entry where they differ.** The owner froze feature landings on `neu-preview` at about 08:55 PM EST because verification debt had grown faster than the product: 70+ landings with the full Playwright suite never run, a "known-failures" bucket that hid a real risks break, and a process slip or two (`neu-two-fixes` landed on the mobile result only; a gate worktree removed mid-run invalidated its tablet result).
 
 - **Preview** is `3f632a1c9` (helper-only landed 08:08 PM). Do not add features to it.
-- **The full pass** started 08:58 PM EST on that SHA: every spec file (858) on `tablet-land`, then `desktop`, `mobile`, `tablet`, one log per project at `scratchpad/full-<project>.log`, driver `scratchpad/gate-full.sh`. Every failure is sorted into new, known-red or product break. A product break gets a fix and a gate before any feature lands.
+- **The full pass.** The first start (about 08:58 PM EST) did NOT run: `playwright test` with no file list aborts at load because `hostv2/e2e/topLeftBoard.spec.mjs` imports `./boardKit.mjs`, which does not exist on preview (the helper was added in `73a597565` and removed by the revert `4bdb8015f`; the spec stayed). Nobody saw it because everyone ran named specs. It restarted at about 09:06 PM EST on preview `3f632a1c9` with that one file excluded: 857 spec files, 3,604 tests per project, on `tablet-land`, then `desktop`, `mobile`, `tablet`; one log per project at `scratchpad/full-<project>.log`, driver `scratchpad/gate-full.sh`. **Open finding:** `topLeftBoard.spec.mjs` is broken on preview since 12/15 and has to be repaired or removed. Every failure is sorted into new, known-red or product break. A product break gets a fix and a gate before any feature lands.
 - **Allowed during the freeze:** confirmed-break fixes, each Opus-reviewed. First: `neu-risks-plan-fix` (owner report: the plan option on a risk does not reach the action; `riskBoards` RK1/RK2, "I've covered this" does not bring the next risk up, already fails on clean preview).
 - **Held, not landed:** `neu-panel-tops-rest` (gate stopped; needs a re-merge onto preview), `neu-helpers-screen`, `neu-selected-glow`, `neu-helper-picker`, `neu-dark-depth`, `neu-plate-width-options`, `neu-width-census` (measurement only).
 - **Release candidate for `main` needs:** the full matrix with every failure named and accepted by the owner, the A to J walkthrough, and a real iPhone and iPad pass. Preview is not a release candidate.

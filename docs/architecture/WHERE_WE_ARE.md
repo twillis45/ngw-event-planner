@@ -4,7 +4,7 @@
 
 New work stopped reaching the preview at about 8:55 PM Eastern. More than seventy changes had gone onto it without the complete browser test suite ever running, and one real problem (on a risk, "I've covered this" does not bring the next risk up, and a second report that choosing to plan for a risk does not take you to the place to make the change) had been sitting among failures we called already-known.
 
-The complete test started at 8:58 PM on every screen size. Every failure gets sorted: something new, something already known, or a real break. Real breaks are fixed and checked before anything new goes in. Only fixes for confirmed breaks are allowed in the meantime.
+The complete test could not start at first (one test file pointed at a helper that was deleted on 12/15, which stops the whole suite from loading, and nobody had noticed because we always ran tests by name). It started again at about 9:06 PM on every screen size with that one file left out. Every failure gets sorted: something new, something already known, or a real break. Real breaks are fixed and checked before anything new goes in. Only fixes for confirmed breaks are allowed in the meantime.
 
 What is not done: nothing is ready for the live site. It needs the complete test sorted, your walk through the app, and a pass on a real iPhone and iPad.
 
