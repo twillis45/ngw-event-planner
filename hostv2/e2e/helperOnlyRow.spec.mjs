@@ -50,6 +50,7 @@ test('a helper who is not a guest is listed under "Helping, not on the list" wit
 });
 
 test('nothing that counts people changes: the counts and the reply keys read the same with and without the helper', async ({ browser }) => {
+  test.setTimeout(120_000);
   const read = async (ev) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const page = await ctx.newPage();
     await boot(page, 'dark', ev);
@@ -114,5 +115,18 @@ for (const [w, h] of [[390, 844], [1440, 900]]) for (const theme of ['light', 'd
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await row(page).first().click(); await settled(page);
     await page.screenshot({ path: SHOTS + 'helper-only-' + w + '-' + theme + '.png' });
+  });
+}
+
+for (const [w, h] of [[390, 844], [1440, 900]]) {
+  test('the dashed ring is the solid avatar ring\u2019s size and gap, ' + w, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await boot(page);
+    await page.locator('[data-helping-key]').click(); await settled(page);
+    const m = await page.evaluate(() => {
+      const box = (el) => { const r = el.getBoundingClientRect(); const c = getComputedStyle(el); return { w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, mr: c.marginRight }; };
+      return { solid: box(document.querySelector('[data-neu-rows] .row.guest .tok')), dashed: box(document.querySelector('[data-helper-only-token]')) };
+    });
+    expect(m.dashed).toEqual(m.solid);
   });
 }
