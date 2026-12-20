@@ -132,7 +132,9 @@ export const SNAP = () => {
       heroRect: rect(hero),
     };
   } else out.next = null;
-  { const wc = document.getElementById('whats-counted'); out.counted = wc ? wc.innerText.split('\n').map((x) => x.trim()).filter(Boolean) : null; }
+  { const wc = document.getElementById('whats-counted'); out.counted = wc ? wc.innerText.split('\n').map((x) => x.trim()).filter(Boolean) : null;
+    // the part rows, read by WhatsCountedParts' own marker (data-plan-part inside [data-wc-parts]), never scraped from the panel's text: the panel also holds the "You said this" block, the wins pills and more
+    out.countedRows = wc ? [...wc.querySelectorAll('[data-wc-parts] [data-plan-part]')].map((e) => { const n = e.querySelector('.neu-wc-n, .neu-wc-k-n'); const c = n && n.cloneNode(true); if (c) c.querySelectorAll('em').forEach((x) => x.remove()); return { id: e.getAttribute('data-plan-part'), name: c ? c.textContent.replace(/\s+/g, ' ').trim() : '', handled: e.getAttribute('data-l') === 'done' }; }) : null; }
   const app = q('.app');
   out.scroll = app ? { sh: app.scrollHeight, ch: app.clientHeight, st: app.scrollTop } : null;
   out.doc = { sh: document.documentElement.scrollHeight, ch: document.documentElement.clientHeight };
@@ -148,14 +150,15 @@ export const snap = (page) => page.evaluate(SNAP);
 // "What's counted" is the panel behind the strip's door (rebuilt 12/17/2026): a headline ("2 parts still open."), the line under it
 // ("The other 6 are set."), the OPEN parts (name, then Open / Needs you / Late, then the reason and the fix), then the SET parts (name,
 // then Set / Handled). The parts come back in that order; `said` is what the headline and its line claim, [done, total].
-export const countedParts = (lines) => {
+export const countedParts = (lines, rows) => {
   if (!lines) return null;
   const hi = lines.findIndex((l) => /^(\d+ parts? (?:are late|still open)\.|Just .+ is still open\.|.+ is late\.|Everything is (?:set|wrapped up)\.|Nothing is (?:set|handled) yet\.|.+ is the one thing left\.)$/.test(l));
   if (hi < 0) return null;
   const parts = []; let said = null; let inSet = false;
   const other = /^The other (\d+) (?:is|are) (?:set|handled)\.$/.exec(lines[hi + 1] || '');
   const all = /^All (\d+) parts are (?:set|handled)\./.exec(lines[hi + 1] || '');
-  for (let j = hi + 1; j < lines.length; j++) {
+  if (rows) for (const r of rows) parts.push({ name: r.name, handled: r.handled });
+  else for (let j = hi + 1; j < lines.length; j++) {
     const l = lines[j];
     if (/^(Already set|Handled)$/.test(l)) { inSet = true; continue; }
     if (/^(Counted on their own|Protect the moment|Worth a look|Parts are what your plan)/i.test(l)) break;

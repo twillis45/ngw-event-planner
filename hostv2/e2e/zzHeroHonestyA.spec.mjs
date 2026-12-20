@@ -114,7 +114,7 @@ async function run(browser, id, { plan, state, vp, look = 'neu', theme = 'dark' 
       const parts = pl.rows.filter((r) => r.state);
       if (parts.length) add('Your plan rows', parts.filter((r) => r.state === 'done').length, parts.length);
     }
-    { const cp = countedParts(n0.counted); cell.note('counted', cp);
+    { const cp = countedParts(n0.counted, n0.countedRows); cell.note('counted', cp);
       if (cp && cp.parts.length) { add('What’s counted list (rows)', cp.parts.filter((x) => x.handled).length, cp.parts.length); if (cp.said) add('What’s counted headline', cp.said[0], cp.said[1]); } }
     cell.note('progSources', sources);
     if (sources.length > 1) {
