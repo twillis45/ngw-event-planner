@@ -4,7 +4,8 @@
     "through": "next",
     "headline": "A trip with only a town now asks where",
     "bullets": [
-      "When you plan a trip and have only named the town, the board now asks \u201cPick the place in\u2026\u201d first. It used to assume you were staying at a private home and moved on to where everyone stays. If it is a private home, choose \u201cA private home\u201d."
+      "When people are traveling in and you have only named the town, the board now asks \u201cPick the place in\u2026\u201d first. It used to assume you were at home. If it is a private home, say so (on a trip, \u201cStaying with people\u201d)."
+
     ]
   },
   {
