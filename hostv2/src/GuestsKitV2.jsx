@@ -68,7 +68,7 @@ export function useKitBox() {
  * @param {string} p.openSheet   a sheet the page opens on, from a hostv2 door (?parts=new): 'sent' (What went out), 'send', 'words', 'copy' (Your invite), 'nudge' (Guests), 'photos', 'everyone' (Updates and questions)
  * @param {object} p.qr          the guest QR over this page ({ dataUrl, onShare, onDone }), ?parts=new
  */
-export default function GuestsKitV2({ event, page, backTo, save, push, onBack, sample, actions, status = null, openSheet = null, qr = null }) {
+export default function GuestsKitV2({ event, page, backTo, save, push, onBack, sample, actions, status = null, openSheet = null, qr = null, handoff = null }) {
   const layout = useLayout();
   const box = useKitBox();
   // The saved line with its Undo, in the kit's own markup.
@@ -83,7 +83,7 @@ export default function GuestsKitV2({ event, page, backTo, save, push, onBack, s
   </>);
   const body = (
     <div className="gk-app pushed" key={page}>
-      {page === 'guests' && <GuestsPage key={event.id} ev={event} save={save} sample={sample} nav={(acts) => navbar(TITLE.guests, acts)} status={line} onInvite={() => push('invite')} onUpdates={() => push('updates')} layout={layout} openSheet={openSheet} />}
+      {page === 'guests' && <GuestsPage key={event.id} ev={event} save={save} sample={sample} nav={(acts) => navbar(TITLE.guests, acts)} status={line} onInvite={() => push('invite')} onUpdates={() => push('updates')} layout={layout} openSheet={openSheet} handoff={handoff} />}
       {page === 'invite' && <InvitePage key={event.id} ev={event} save={save} nav={navbar(TITLE.invite)} status={line} onDesign={() => push('invite-design')} onMessage={() => push('invite-message')} onRules={() => push('invite-rules')} openSheet={openSheet} />}
       {page === 'invite-design' && <InviteDesignPage key={event.id} ev={event} save={save} nav={navbar(TITLE['invite-design'])} status={line} />}
       {page === 'invite-message' && <InviteMessagePage key={event.id} ev={event} save={save} nav={navbar(TITLE['invite-message'])} status={line} />}
