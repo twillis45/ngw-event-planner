@@ -30,7 +30,9 @@
 // first, so a spec-specific mock (see mockUnfurl/mockResults in
 // lodgingCockpit.spec.mjs) still wins over this fallback.
 import { test as base, expect } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 // THE SITE-ROOT MANIFEST (WebKit full run, 11/17/2026). index.html links
 // /ngw-event-planner/hostv2-manifest.json, which the deploy serves from the
@@ -98,6 +100,109 @@ export const test = base.extend({
 });
 
 export { expect };
+
+// ─── ONE PLACE FOR WHAT ONLY CHROMIUM CAN DO, AND FOR THE WEBKIT DIFFERENCES THAT ARE NOT THE APP (12/20/2026) ───
+// The 16-shard WebKit run (workflow webkit-full.yml) failed ~250 cells in 50 specs for the harness, not the product:
+// Chromium-only APIs (CDP), a wheel that mobile WebKit lacks, a console warning WebKit logs at `error`. Each is answered
+// ONCE here; a spec calls the helper and never reaches for the API itself (test/chromiumOnlyRatchet.test.mjs holds it).
+
+/** Skip on every engine but Chromium, with the reason on the report. For a spec that TRULY needs a Chromium-only API
+ *  (CDP safe-area override, a real touch scroll gesture, touch-action arbitration). Never to hide a product failure: a
+ *  touch the page reads as pointer events goes through finger() below and runs everywhere.
+ *  File or describe level:  chromiumOnly(test, 'why')
+ *  Inside a test body:      chromiumOnly(test, 'why', browserName)                                                       */
+export const chromiumOnly = (t, reason, browserName) => {
+  if (!reason) throw new Error('chromiumOnly needs the reason it is Chromium-only');
+  if (browserName === undefined) t.skip(({ browserName: b }) => b !== 'chromium', reason);
+  else t.skip(browserName !== 'chromium', reason);
+};
+
+/** The one console message WebKit logs at `error` that is not one: index.html's viewport carries Chrome's
+ *  interactive-widget key (it is the only reason the creation sheet resizes with the keyboard, see index.html), and
+ *  WebKit says it does not recognize it. Exactly that message; any other console error still counts. */
+export const isHarmlessConsole = (text) => /^Viewport argument key "interactive-widget" not recognized and ignored\.?$/i.test(String(text).trim());
+
+/** page.on('console') that pushes the real errors (not the one above) into `errors`, prefixed. */
+export const collectConsoleErrors = (page, errors, prefix = 'console: ') =>
+  page.on('console', (m) => { if (m.type() === 'error' && !isHarmlessConsole(m.text())) errors.push(prefix + m.text()); });
+
+/** A wheel at (x, y). Chromium and desktop WebKit send a real wheel event. Mobile WebKit has no mouse.wheel
+ *  (Playwright: "Mouse wheel is not supported in mobile WebKit"), so the scroller under the point is scrolled the same
+ *  distance instead: the page scrolls and fires its scroll events either way. */
+export const wheelAt = async (page, x, y, dx, dy) => {
+  await page.mouse.move(x, y);
+  try { await page.mouse.wheel(dx, dy); return; } catch (e) { if (!/not supported in mobile WebKit/.test(String(e && e.message))) throw e; }
+  // No wheel event exists here, and the app reads `wheel` on its scroller as "her own scroll" (userScrollAt, HostShellV2.jsx):
+  // send the event, then scroll.
+  await page.evaluate(([px, py, ddx, ddy]) => {
+    const el = document.elementFromPoint(px, py);
+    if (el) el.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, composed: true, clientX: px, clientY: py, deltaX: ddx, deltaY: ddy }));
+  }, [x, y, dx, dy]);
+  await scrollUnder(page, x, y, dx, dy);
+};
+const scrollUnder = (page, x, y, dx, dy) =>
+  page.evaluate(([px, py, ddx, ddy]) => {
+    let el = document.elementFromPoint(px, py);
+    for (; el && el !== document.documentElement; el = el.parentElement) {
+      const cs = getComputedStyle(el);
+      if ((ddy && /(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight) || (ddx && /(auto|scroll)/.test(cs.overflowX) && el.scrollWidth > el.clientWidth)) { el.scrollBy(ddx, ddy); return; }
+    }
+    window.scrollBy(ddx, ddy);
+  }, [x, y, dx, dy]);
+
+/** A touch scroll of `dy` px (positive = the page moves down) at (x, y), as a thumb sends it. Chromium: the browser's own
+ *  touch scroll gesture (CDP). Other engines have none: the scroller under the point is scrolled the same distance. */
+export async function touchScroll(page, x, y, dy) {
+  if (page.context().browser().browserType().name() !== 'chromium') return scrollUnder(page, x, y, 0, dy);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.synthesizeScrollGesture', { x, y, yDistance: -dy, gestureSourceType: 'touch', speed: 3000 });
+  await cdp.detach();
+}
+
+/** A finger on the screen, in every engine. down/move/up take page coordinates.
+ *  Chromium: real touch input through CDP (touch-action and the browser's own scrolling are in play, as on a phone).
+ *  Other engines have no CDP: the same finger is sent as pointer events of pointerType "touch" to the element the finger
+ *  went down on (a touch pointer is captured by it), which is what the page's pointer handlers read. That checks the
+ *  page's gesture logic there; touch-action arbitration is Chromium's (a spec that is about THAT is chromiumOnly).
+ *  `emulateTouch` also switches on Chromium's touch emulation, for a spec whose context has no hasTouch. */
+export async function finger(page, { emulateTouch = false } = {}) {
+  const engine = page.context().browser().browserType().name();
+  if (engine === 'chromium') {
+    const cdp = await page.context().newCDPSession(page);
+    if (emulateTouch) await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+    const send = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
+    return {
+      down: (x, y) => send('touchStart', [{ x, y, id: 1 }]),
+      move: (x, y) => send('touchMove', [{ x, y, id: 1 }]),
+      up: () => send('touchEnd', []),
+      detach: () => cdp.detach(),
+    };
+  }
+  let at = [0, 0];
+  const fire = (type, x, y) => {
+    at = [x, y];
+    return page.evaluate(([t, px, py]) => {
+      if (t === 'pointerdown') window.__fingerTarget = document.elementFromPoint(px, py);
+      const el = window.__fingerTarget; if (!el) return;
+      el.dispatchEvent(new PointerEvent(t, { pointerId: 7, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, composed: true,
+        clientX: px, clientY: py, button: t === 'pointermove' ? -1 : 0, buttons: t === 'pointerup' ? 0 : 1, width: 1, height: 1, pressure: t === 'pointerup' ? 0 : 0.5 }));
+      if (t === 'pointerup') window.__fingerTarget = null;
+    }, [type, x, y]);
+  };
+  return {
+    down: (x, y) => fire('pointerdown', x, y),
+    move: (x, y) => fire('pointermove', x, y),
+    up: () => fire('pointerup', at[0], at[1]),
+    detach: async () => {},
+  };
+}
+
+/** Scratch files a spec writes (screenshots, a plan cache): the OS temp dir, never a path of one person's machine. */
+export const scratchDir = (...parts) => {
+  const dir = join(tmpdir(), 'ngw-e2e', ...parts);
+  mkdirSync(dir, { recursive: true });
+  return dir;
+};
 
 // ── AN ASYNC CHECK IN THE PAGE, WAITED ON FOR REAL (12/4/2026) ─────────────
 // page.waitForFunction does NOT await a predicate that returns a Promise: the

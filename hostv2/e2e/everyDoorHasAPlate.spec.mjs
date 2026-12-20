@@ -9,7 +9,7 @@
 // that opens the full page (Back returns), the tile selection follows the plate, no dead end and no console errors.
 // DOORS_TABLE=1 prints one DOORTABLE line per door (what it did before/after) for docs/audits/2026-12-15_DOOR_PLATES.md.
 import { test, expect } from '@playwright/test';
-import { settled, dateIn } from './fixtures.mjs';
+import { settled, dateIn, collectConsoleErrors } from './fixtures.mjs';
 
 const g = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email: 'g' + n + '@example.com' });
 const BRUNCH = { id: 'e2e-door-brunch', name: 'Sunday Brunch', type: 'Brunch', createdAt: '2026-10-01', date: dateIn(20), startTime: '11:00', startTimeSource: 'host',
@@ -25,7 +25,7 @@ const boot = async (browser, ev, vp, theme, errors) => {
   const ctx = await browser.newContext({ viewport: vp });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  collectConsoleErrors(page, errors);
   await page.route('https://e2e-mock.invalid/**', (r) => r.fulfill({ status: 200, json: { ok: true } }));
   await page.addInitScript((e) => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);

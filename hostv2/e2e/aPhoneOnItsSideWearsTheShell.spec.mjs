@@ -27,7 +27,7 @@
 // wherever the iPad has one. (Whether those statuses match their pages is
 // theIPadReviewTellsTheTruth's rule; holding the two equal carries it here.)
 // Made-up plans; no real names or numbers.
-import { test, expect, settled, dateIn, turnTo, layoutSettled } from './fixtures.mjs';
+import { test, expect, settled, dateIn, turnTo, layoutSettled, chromiumOnly } from './fixtures.mjs';
 
 // A phone, not a short desktop window: touch, and a coarse pointer, as the
 // mobile project is (playwright.config.mjs). Its targets are sized for a finger.
@@ -172,6 +172,9 @@ for (const [w, h] of SIDEWAYS) {
 }
 
 for (const [w, h] of SIDEWAYS) {
+  test.describe(`${w}x${h} with a notch`, () => {
+  // Only the notch tests need CDP; the side-list tests around them run on every engine.
+  chromiumOnly(test, 'Emulation.setSafeAreaInsetsOverride (a notch) is a CDP command; no other engine can be given a safe-area inset');
   for (const edge of ['left', 'right']) {
     test(`${w}x${h}, notch on the ${edge}: the side list and the page clear it, on Next step and on a part`, async ({ page }) => {
       await notch(page, edge);
@@ -187,6 +190,7 @@ for (const [w, h] of SIDEWAYS) {
       expect(await underTheNotch(page, L, R), 'with Guests open, nothing sits under the notch').toEqual([]);
     });
   }
+  });
 
   test(`${w}x${h}: each side-list row says what the iPad sidebar says, and the pass row is reachable`, async ({ page }) => {
     // The iPad first: the 11" held sideways, the sidebar the owner reviewed.

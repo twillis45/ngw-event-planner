@@ -31,7 +31,7 @@
 // The plan is the owner's own sentence, typed into creation, with the page
 // clock pinned to Monday 11/23/2026 (Thursday 11/26 is three days out).
 import { test, expect } from '@playwright/test';
-import { settled, sheetSettled, partTitle, withShellOld } from './fixtures.mjs';
+import { settled, sheetSettled, partTitle, withShellOld, wheelAt } from './fixtures.mjs';
 
 // THE OLD SHELL'S NAVIGATION, ONE RELEASE MORE (owner, 12/1/2026). Every ruling
 // here (the phone pill, its hide-on-scroll, the 768 bar, the 13" rail and its
@@ -316,12 +316,13 @@ test.describe('phone 390x844', () => {
     });
     expect(await pillState()).toEqual({ onScreen: true, hit: true });
     // She scrolls (the wheel here; a finger on a phone): the pill tucks away.
-    await page.mouse.move(195, 420);
-    for (let i = 0; i < 3; i++) { await page.mouse.wheel(0, 160); await page.waitForTimeout(150); }
+    // WEAKER IN MOBILE WEBKIT: no real wheel there; wheelAt sends a wheel event, then scrolls the board by script, so this proves the
+    // pill's rule (hers vs. the board's own scroll), not the browser's wheel handling.
+    for (let i = 0; i < 3; i++) { await wheelAt(page, 195, 420, 0, 160); await page.waitForTimeout(150); }
     await page.waitForTimeout(400);
     expect(await page.evaluate(() => document.querySelector('.app').scrollTop), 'premise: the board scrolled').toBeGreaterThan(200);
     expect(await pillState(), 'hidden while scrolling down').toEqual({ onScreen: false, hit: false });
-    await page.mouse.wheel(0, -120); await page.waitForTimeout(500);
+    await wheelAt(page, 195, 420, 0, -120); await page.waitForTimeout(500);
     expect(await pillState(), 'back on scroll up').toEqual({ onScreen: true, hit: true });
     await ctx.close();
   });

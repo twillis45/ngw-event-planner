@@ -8,7 +8,7 @@
 // For each: the name lands under the table, the unseated count drops by one, the hero count and the stored plan agree (one source: the
 // shell's seatGuestAt), it survives a reload, a full table is over, not refused, and tap-then-table works from the keyboard.
 // Made-up plans (@example.com); nothing is sent, bought or deleted.
-import { test, expect, settled, openSectionByName, quietDateIn } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, quietDateIn, finger } from './fixtures.mjs';
 import { newPage } from './focusLandingKit.mjs';
 
 const g = (id, name, over = {}) => ({ id, name, rsvp: 'Yes', table: null, email: id + '@example.com', ...over });
@@ -56,12 +56,11 @@ async function drag(page, ctx, input, from, to) {
     for (let k = 1; k <= 8; k++) { const [x, y] = at(k); await page.mouse.move(x, y); await page.waitForTimeout(16); }
     await page.mouse.up();
   } else {
-    const cdp = await ctx.newCDPSession(page);
-    const send = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
-    await send('touchStart', p[0], p[1]);
-    for (let k = 1; k <= 8; k++) { const [x, y] = at(k); await send('touchMove', x, y); await page.waitForTimeout(16); }
-    await send('touchEnd', q[0], q[1]);
-    await cdp.detach();
+    const f = await finger(page);
+    await f.down(p[0], p[1]);
+    for (let k = 1; k <= 8; k++) { const [x, y] = at(k); await f.move(x, y); await page.waitForTimeout(16); }
+    await f.up();
+    await f.detach();
   }
   await page.waitForTimeout(250);
 }

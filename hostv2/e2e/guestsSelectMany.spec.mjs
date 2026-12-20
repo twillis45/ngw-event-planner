@@ -7,7 +7,7 @@
 //   * A bulk mark writes ONLY guests[i].rsvp, in ONE change, with ONE Undo, and says "Nothing was sent".
 //   * A bulk remove is one change with one Undo and no confirm.
 //   * Nudge-selected names who cannot be reached, keeps the 3-day rule, and sends nothing. Made-up plan (@example.com), every API mocked.
-import { test, expect, settled, dateIn, openSectionByName, sheetSettled } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, sheetSettled, finger } from './fixtures.mjs';
 
 const NAMES = ['Jordan Hale', 'Dee Park', 'Ana Ruiz', 'Rob Wu', 'Sam Ortiz', 'Lena Cho', 'Kim Nash', 'Priya Shah', 'Marcus Bell', 'Tess Moon', 'Omar Haddad', 'Ivy Reed', 'Noah Lund', 'Zoe Tan', 'Leo Cruz', 'Mia Fox', 'Eli Gray', 'Ruth Katz', 'Hank Ross', 'Nora Stone', 'Gus Webb', 'Ada Yang', 'Finn Zhu', 'Jade Diaz', 'Cole Pike'];
 // 9 coming, 3 maybe, 11 no reply (Gus Webb has no phone or email; Noah Lund was nudged yesterday), 2 can't make it.
@@ -188,20 +188,22 @@ test('touch: holding a name turns select mode on with it checked; a drag is stil
   const row = rowsOf(page).filter({ hasText: 'Zoe Tan' }).first();
   await row.scrollIntoViewIfNeeded();
   const b = await row.boundingBox();
-  const cdp = await page.context().newCDPSession(page);
+  const f = await finger(page);
   const x = Math.round(b.x + b.width / 2), y = Math.round(b.y + b.height / 2);
   // A drag past the slop cancels the hold (it is a scroll or a swipe).
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + 30 }] });
+  await f.down(x, y);
+  await f.move(x, y + 30);
   await page.waitForTimeout(800);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await f.up();
   await expect(bar(page)).toHaveCount(0);
   // A hold on the spot turns it on.
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  await f.down(x, y);
   await page.waitForTimeout(800);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await f.up();
   await expect(bar(page)).toBeVisible();
   await expect(page.locator('[data-select-count]')).toHaveText('1 selected');
+  // WEAKER OFF CHROMIUM: finger() sends pointer events only there, and those never produce a click, so on WebKit this
+  // line cannot fail for the reason it exists (a lift that also opens the guest); Chromium's real touch does click.
   // the lift did not also open the guest
   await expect(page.locator('[role="dialog"][aria-label]:not([data-guests-kit]) .sheethead')).toHaveCount(0);
 });

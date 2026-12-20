@@ -1,6 +1,6 @@
 // SD5 · Scan to RSVP (?neu=1): the code sits on a raised plate but stays dark-on-white (a phone must read it), the hashtag is under it,
 // Save image and Share the link instead are side by side keys 44px+ tall, Save image carries the one light. Mobile and desktop. Not red-proofed.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, scratchDir } from './fixtures.mjs';
 const CODE = 'w2dqrcode00000002';
 const EV = { id: 'e2e-sd5', name: 'Todd’s Winter Cookout', type: 'Cookout', createdAt: '2026-10-01', rsvpCode: CODE, hashtag: '#ToddsWinterCookout', date: dateIn(9), startTime: '14:00', startTimeSource: 'host', venue: 'Home', venueKind: 'home', venueCity: 'Austin', venueState: 'TX',
   guestMode: 'list', guestEstimate: 12, guestCountSource: 'host', plusOnePolicy: 'plus_one_ok', kidsPolicy: 'adults_only', vendors: [], budget: [], timeline: [],
@@ -22,7 +22,7 @@ test('SD5 the QR sheet in the depth look', async ({ page }) => {
   await expect(qr.locator('[data-qr-card] img')).toHaveAttribute('src', /^data:image\/png;base64,/);
   await expect(qr.locator('[data-qr-hashtag]')).toHaveText('#ToddsWinterCookout');
   await page.waitForTimeout(900);
-  await page.screenshot({ path: '/private/tmp/claude-501/s/510490168880/scratchpad/grp-notes/shots/A-SD5-' + page.viewportSize().width + '.png' });
+  await page.screenshot({ path: scratchDir('shots') + '/A-SD5-' + page.viewportSize().width + '.png' });
   const card = qr.locator('[data-qr-card]');
   expect(await card.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(255, 255, 255)');
   expect(await card.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe('none');

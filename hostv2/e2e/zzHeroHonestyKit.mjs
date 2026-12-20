@@ -1,13 +1,13 @@
 // Shared by zzHeroHonesty*.spec.mjs (the hero-honesty audit, 12/14/2026). Not a spec.
 // Every expected value is computed HERE from the seeded plan and the pinned clock, never read from the page.
 import fs from 'node:fs';
-import { expect, settled } from './fixtures.mjs';
+import { expect, settled, scratchDir } from './fixtures.mjs';
 import { newPage } from './focusLandingKit.mjs';
 
 export const SHOTS = new URL('../review-artifacts/hero-honesty-audit/', import.meta.url).pathname;
 export const RES = SHOTS + 'results/';
 fs.mkdirSync(RES, { recursive: true });
-export const CACHE = process.env.HHA_CACHE || '/private/tmp/claude-501/s/510490168880/scratchpad/';
+export const CACHE = process.env.HHA_CACHE || scratchDir('hero-honesty-cache') + '/';
 
 export const VP = {
   D: { name: '1440x900', w: 1440, h: 900, touch: false },
