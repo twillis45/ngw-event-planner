@@ -43,7 +43,8 @@ const measure = (page) => page.evaluate(() => {
   const tops = []; for (const r of rects) if (!tops.some((t) => Math.abs(t - r.top) < 3)) tops.push(r.top);
   const alignOf = (el) => getComputedStyle(el).textAlign.replace('start', 'left').replace('-webkit-', '');
   const askAlign = alignOf(a);
-  const skip = (el) => el.closest('button, a, .optlist, [role="list"], .neu-dn-line, .plan-lights, [data-plan-lights], .eyebrow-row, svg');
+  // h1.neu-screen-name ("Next step") is deliberately left-aligned, top-left (9c7074df7, neu-panel-top.css:57-64), so it is not part of the centered plate
+  const skip = (el) => el.closest('button, a, .optlist, [role="list"], .neu-dn-line, .plan-lights, [data-plan-lights], .eyebrow-row, svg, h1.neu-screen-name');
   const leaves = []; const w = document.createTreeWalker(zone, NodeFilter.SHOW_TEXT); let n;
   while ((n = w.nextNode())) { const t = n.textContent.trim(); const el = n.parentElement; if (!t || el === a || a.contains(el) || skip(el) || !el.getClientRects().length) continue;
     const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); if (b.width < 2 || b.top > innerHeight * 1.5) continue;
