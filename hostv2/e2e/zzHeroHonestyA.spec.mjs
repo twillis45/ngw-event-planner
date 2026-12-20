@@ -53,8 +53,8 @@ async function run(browser, id, { plan, state, vp, look = 'neu', theme = 'dark' 
     cell.note('expDays', expDays); cell.note('kind', kind);
     // ── the calm entry (once per visit; ?neu=1 only; not for a plan that is over) ──
     const c0 = await snap(page);
-    const calmExpected = look === 'neu' && ev.date && expDays >= 0;
-    cell.ck('K0', 'the calm entry shows exactly when the plan has a date that is not past', !!calmExpected, !!c0.calm);
+    const calmExpected = look === 'neu' && ev.date && expDays > 0;   // landingStage.js: the app opens on The Day on the day, After once past; the calm entry is for stage 'plan' && !isPast
+    cell.ck('K0', 'the calm entry shows exactly when the plan has a date still ahead (on the day it opens on The Day, once past on After)', !!calmExpected, !!c0.calm);
     if (c0.calm) {
       const c = c0.calm;
       cell.ck('K1', 'calm name is the plan name', ev.name, c.name);
@@ -69,6 +69,8 @@ async function run(browser, id, { plan, state, vp, look = 'neu', theme = 'dark' 
       await closeCalm(page);
     }
     // ── Next step ──
+    // on the day and once past the app lands on The Day / After, not Next step: go to Next step before reading it
+    if (kind === 'today' || kind === 'past') await goPlace(page, 'next');
     const n0 = await snap(page);
     const nx = n0.next;
     cell.note('next', nx);
