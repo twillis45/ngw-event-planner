@@ -38,7 +38,7 @@ describe('the reader is the one place-kind reader', () => {
     expect(venueFor(ROOM).placeKind).toBe('restaurant');
     expect(venueFor(HOME).placeKind).toBe('home');
     expect(venueFor(UNSAID).placeKind).toBeNull();
-    expect(venueFor(UNSAID).homeAssumed).toBe(true);
+    expect(venueFor(UNSAID).kindState).toBe('unanswered'); // 12/20/2026: never assumed home
   });
 });
 

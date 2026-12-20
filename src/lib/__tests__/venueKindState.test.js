@@ -18,7 +18,6 @@ describe('venueFor kindState', () => {
     expect(v.kindState).toBe('unanswered');
     expect(v.kind).toBeNull();
     expect(v.isHome).toBe(false);
-    expect(v.homeAssumed).toBe(false);
   });
 
   test('a town alone does not answer it, on a trip or at home', () => {

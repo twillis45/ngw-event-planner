@@ -1,9 +1,9 @@
 // ─── AN UNNAMED PLACE IS NOT LABELED "AT HOME" ───────────────────────────────
 // NYE-25 walkthrough (12/16/2026), finding #2: the invite WHERE read "At home /
 // Alexandria, VA" for a restaurant event, because a host event with no venue
-// and no kind said defaulted to home and was LABELED home. The default still
-// carries the engines (a town is enough to plan weather and shopping); the
-// label says only what the host said: the town, and nothing about a home.
+// and no kind said defaulted to home and was LABELED home. 12/20/2026: the
+// default is gone altogether — the kind is UNANSWERED, asked of the host, and
+// never assumed — so the label says only what she said: the town.
 import { venueFor, formatVenueAddress } from '../venueFor';
 import { inviteCardModel } from '../inviteCard';
 
@@ -19,14 +19,16 @@ describe('what the host did not say is not said for her', () => {
     expect(JSON.stringify(w)).not.toMatch(/at home/i);
     expect(JSON.stringify(w)).toMatch(/Alexandria/);
   });
-  test('the town still unblocks the plan, as before', () => {
+  test('the town is kept for the weather, but a town alone is not a place and not a home', () => {
     const v = venueFor(UNSAID);
-    expect(v.isSet).toBe(true);
-    expect(v.homeAssumed).toBe(true);
+    expect(v.city).toBe('Alexandria');
+    expect(v.kindState).toBe('unanswered');
+    expect(v.isHome).toBe(false);
+    expect(v.isSet).toBe(false);
   });
   test('a home she said is still "At home in"', () => {
     expect(venueFor({ ...UNSAID, venueKind: 'home' }).displayLine).toBe('At home in Alexandria, VA');
-    expect(venueFor({ ...UNSAID, venueKind: 'home' }).homeAssumed).toBe(false);
+    expect(venueFor({ ...UNSAID, venueKind: 'home' }).kind).toBe('home');
   });
   test('a ZIP is kept on the town line', () => {
     expect(formatVenueAddress({ recordKind: 'host_event', venueCity: 'Springfield', venueState: 'VA', venueZip: '22150' })).toBe('Springfield, VA 22150');

@@ -43,8 +43,9 @@ describe('venueFor', () => {
     expect(v.address).toBe('12 Elm St, Decatur, GA 30030');
   });
 
-  test('host_event records default to home', () => {
-    expect(venueFor({ recordKind: 'host_event' }).isHome).toBe(true);
+  test('host_event records no longer default to home — the kind is asked (12/20/2026)', () => {
+    expect(venueFor({ recordKind: 'host_event' }).isHome).toBe(false);
+    expect(venueFor({ recordKind: 'host_event' }).kindState).toBe('unanswered');
     expect(venueFor({}).isHome).toBe(false);
   });
 

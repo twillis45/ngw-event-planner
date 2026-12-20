@@ -18,6 +18,16 @@ import { placeZip } from './placeZip';
 
 const STREET_LINE = /^\d{1,6}[a-z]?\s+(?:[a-z0-9.'-]+\s+){0,4}(st|street|rd|road|ave|avenue|blvd|boulevard|ln|lane|dr|drive|way|ct|court|pl|place|pkwy|parkway|hwy|highway|cir|circle|ter|terrace|trl|trail|pike|sq|square)\b\.?/i;
 
+// THE KINDS A HOST CAN ANSWER (owner 12/20/2026: one list, one reader). Stored
+// values are only 'home' | 'venue'. Every picker — the venue page, the parts
+// kit, the host-shell sheet, confirmVenue's own guard — reads this, so a kind
+// added or reworded here reaches all of them.
+export const VENUE_KINDS = Object.freeze([
+  Object.freeze({ value: 'home', label: 'A private home', sub: 'Nothing to book', tripLabel: 'Staying with people', sheetLabel: 'It’s a private home', msg: 'Confirmed: the party is at a private home.', tripMsg: 'Confirmed: you are staying with people.', sheetMsg: 'Confirmed — the party is at a private home.' }),
+  Object.freeze({ value: 'venue', label: 'A venue', sub: 'You may book it and pay a deposit', tripLabel: 'A hotel or rental', sheetLabel: 'It’s a venue', msg: 'Confirmed: the party is at a venue.', tripMsg: 'Confirmed: you are staying at a hotel or rental.', sheetMsg: 'Confirmed — the party is at a venue.' }),
+]);
+export const isVenueKind = (k) => VENUE_KINDS.some((x) => x.value === k);
+
 // Home-ish venue labels: real to the host ("Backyard") but useless as a maps
 // destination — the city carries the location for those.
 const HOMEISH = /^(backyard|back\s?yard|home|house|my place|host'?s home|our (place|home|backyard))$/i;
@@ -237,26 +247,6 @@ export function venueFor(event) {
   const name = nameIsPlace ? ''
     : tailIsPlace ? rawName.split(',').map((p) => p.trim()).filter(Boolean).slice(0, -2).join(', ')
       : rawName;
-  // Kind rule: explicit venueKind wins; a host_event record defaults to home
-  // ONLY while no venue is named — naming "VFW Post 3150" makes it a venue,
-  // and demanding a city on top of a named venue was the exact false blocker
-  // ctaStateTransitions locks against.
-  // A 'home' the old substring guess wrote for a named venue ("The Boathouse")
-  // reads as a venue again. Only an unconfirmed guess on a name that guess
-  // matched and a home phrase does not: a host's own confirmation, and a home
-  // set at creation for an address, are never second-guessed.
-  const staleHomeGuess = ev.venueKind === 'home' && !ev.venueConfirmed && !!rawName
-    && OLD_HOME_GUESS.test(rawName) && !isHomeVenueName(rawName);
-  // A DESTINATION WITH ONLY A TOWN IS NOT HOME (owner ruling 12/20/2026): the
-  // host answers "A private home" on the venue page; the app never assumes it
-  // for a trip, so the venue question is raised until they do.
-  const kind = staleHomeGuess ? 'venue' : (ev.venueKind || (ev.recordKind === 'host_event' && !name && ev.isDestination !== true ? 'home' : 'venue'));
-  const isHome = kind === 'home';
-  // HOME BY DEFAULT, NOT BY WORD (NYE-25 #2, 12/16/2026): an unnamed host event
-  // with no kind said reads as home so the town can plan weather and shopping,
-  // but nobody said "home". The engines keep the carve-out; the LABEL does not
-  // claim it (displayLine below).
-  const homeAssumed = isHome && !ev.venueKind;
   // CITY-LEAK-1 gate rides INSIDE the accessor: a polluted venueCity ("VFW
   // Post 3150 — Alexandria, VA") never escapes as a city again.
   // An explicit venueCity still wins; the parsed one only fills a gap.
@@ -302,6 +292,30 @@ export function venueFor(event) {
   // bare city/state can never produce one — so the test "a named-venue event
   // without a name is NOT set, even with a city" still holds, and so does the
   // production-layer reading that a town alone does not unblock.
+  // ── THE KIND OF PLACE IS ASKED, NEVER ASSUMED (owner ruling 12/20/2026) ──
+  // The app asks for the venue OR its type for every event: a host may know the
+  // town and that it is a restaurant, or that it is a private home, without
+  // having picked the place. So no record kind implies one. This reverses the
+  // 12/11 rule that a host_event with no venue reads as home.
+  //   answered    the host said the kind (venueKind + venueConfirmed)
+  //   inferred    a kind is on the record the host never confirmed — set at
+  //               creation, or implied by a NAME (a named place is a venue)
+  //   unanswered  nothing names the place or its kind: kind is null, isHome is
+  //               false, and a typed street stays hidden from guests until she
+  //               answers (outward.py mirrors this in lockstep).
+  // A 'home' the old substring guess wrote for a named venue ("The Boathouse")
+  // reads as a venue again. Only an unconfirmed guess on a name that guess
+  // matched and a home phrase does not: a host's own confirmation, and a home
+  // set at creation for an address, are never second-guessed.
+  const staleHomeGuess = ev.venueKind === 'home' && !ev.venueConfirmed && !!rawName
+    && OLD_HOME_GUESS.test(rawName) && !isHomeVenueName(rawName);
+  const saidKind = isVenueKind(ev.venueKind) ? ev.venueKind : null;
+  const kind = staleHomeGuess ? 'venue' : (saidKind || (name ? 'venue' : null));
+  const kindState = !kind ? 'unanswered' : (saidKind && ev.venueConfirmed && !staleHomeGuess ? 'answered' : 'inferred');
+  const isHome = kind === 'home';
+  // The kind is known and the place itself is not: she said "a restaurant" and
+  // has not picked one. Not a failure — the venue question's own next step.
+  const namePending = !!kind && !name && !address;
   const isSet = isHome ? !!(city || name || address) : !!(name || address);
   // The kind of place, from the one vocabulary above. null until a place is
   // set, and when its name says none ("The Vault"); a "TBD" says nothing.
@@ -388,7 +402,7 @@ export function venueFor(event) {
       // says its town and state ("VFW Post 3150 — Alexandria, VA") stands alone.
       ? (!fullAddress && (dashTail || (carries(name, city) && (!state || carries(name, state)))) ? zipTail(name)
         : [name, fullAddress || townLine].filter(Boolean).join(' · '))
-      : (isHome && !homeAssumed && city && !address && ev.isDestination !== true ? zipTail(`At home in ${joinTown(city, state, '')}`) : (fullAddress || townLine));
+      : (isHome && city && !address && ev.isDestination !== true ? zipTail(`At home in ${joinTown(city, state, '')}`) : (fullAddress || townLine));
   // The maps query names the ZIP too, and a ZIP alone is enough to ask with.
   const mapsQuery = fullAddress
     || (dashTail ? zipTail(name)
@@ -415,7 +429,7 @@ export function venueFor(event) {
   // `confirmed`: the host said so, as opposed to the plan having been told.
   const display = name || address;
   const confirmed = !!ev.venueConfirmed;
-  return { name, kind, placeKind, homeAssumed, isDescription: nameIsDescription, isHome, city, state, zip, address, fullAddress, townLine, isSet, addressSettled, findable, needsCityForWeather, displayLine, mapsQuery, display, confirmed, country, countryName: countryNameOf, region, postcode, phone: String(ev.venuePhone || '').trim(), email: String(ev.venueEmail || '').trim(), contactFrom: String(ev.venueContactFrom || '').trim() };
+  return { name, kind, kindState, namePending, placeKind, isDescription: nameIsDescription, isHome, city, state, zip, address, fullAddress, townLine, isSet, addressSettled, findable, needsCityForWeather, displayLine, mapsQuery, display, confirmed, country, countryName: countryNameOf, region, postcode, phone: String(ev.venuePhone || '').trim(), email: String(ev.venueEmail || '').trim(), contactFrom: String(ev.venueContactFrom || '').trim() };
 }
 
 // ─── venueGeoQuery — what the geocoder is asked for this place ───────────────
@@ -689,6 +703,6 @@ export function addressPickFields(current, pick, typed) {
 // answer, so it also records `confirmed`. Nothing here can mark a place booked:
 // a residence is a location, not a vendor.
 export function confirmVenue(current, { kind } = {}) {
-  if (kind !== 'home' && kind !== 'venue') throw new Error('confirmVenue: kind must be "home" or "venue"');
+  if (!isVenueKind(kind)) throw new Error(`confirmVenue: kind must be one of ${VENUE_KINDS.map((k) => `"${k.value}"`).join(', ')}`);
   return { venueKind: kind, venueConfirmed: true };
 }

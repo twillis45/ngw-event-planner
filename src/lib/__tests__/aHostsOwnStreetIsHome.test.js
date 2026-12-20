@@ -1,7 +1,9 @@
-// A HOST'S OWN STREET IS HOME (owner, 12/11/2026). The cookout's Venue read
-// Open on 6211 Dimrill Court and asked a hall's questions — venue contact,
-// venue rules, "Book the venue" — because venueFor makes an unnamed place a
-// home only on a host_event record and no host event was ever stamped one.
+// A HOST'S OWN STREET IS HOME ONLY WHEN SHE SAYS SO (owner, 12/11/2026,
+// reversed 12/20/2026). The cookout's Venue read Open on 6211 Dimrill Court and
+// asked a hall's questions — venue contact, venue rules, "Book the venue". The
+// 12/11 fix made an unnamed host event home; the owner then ruled the kind is
+// ASKED for every event and never assumed, so a street alone is an unanswered
+// kind. Her answer ('home') is what asks no hall's questions.
 import { eventFromSentence } from '../eventFromSentence';
 import { venueFor } from '../venueFor';
 import { derivePlaceIntelligence } from '../placeIntelligence';
@@ -14,13 +16,16 @@ describe("a host's own street is home", () => {
     expect(ev.recordKind).toBe('host_event');
   });
 
-  test('an unnamed street on a host event is home; on a bare record it is still not', () => {
-    expect(venueFor({ ...dimrill, recordKind: 'host_event' }).isHome).toBe(true);
+  test('an unnamed street on a host event is unanswered, not home; she says home and it is', () => {
+    const unsaid = venueFor({ ...dimrill, recordKind: 'host_event' });
+    expect(unsaid.isHome).toBe(false);
+    expect(unsaid.kindState).toBe('unanswered');
+    expect(venueFor({ ...dimrill, recordKind: 'host_event', venueKind: 'home', venueConfirmed: true }).isHome).toBe(true);
     expect(venueFor({}).isHome).toBe(false);
   });
 
-  test("home asks no hall's questions", () => {
-    const pi = derivePlaceIntelligence({ ...dimrill, recordKind: 'host_event', type: 'The Cookout' });
+  test("home, once she says it, asks no hall's questions", () => {
+    const pi = derivePlaceIntelligence({ ...dimrill, recordKind: 'host_event', venueKind: 'home', venueConfirmed: true, type: 'The Cookout' });
     expect(pi.missingItems).not.toContain('Venue contact');
     expect(pi.missingItems).not.toContain('Venue rules');
   });

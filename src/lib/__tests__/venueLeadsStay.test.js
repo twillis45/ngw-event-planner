@@ -137,8 +137,9 @@ describe('a host_event destination with only a town asks for the venue', () => {
     expect(venueLeadsStayApplies(ev)).toBe(false);
     expect(ranked(ev).some(isVenue)).toBe(false);
   });
-  test('a plain host event (not a destination) still reads an unnamed place as home', () => {
+  test('a plain host event (not a destination) no longer reads an unnamed place as home — the kind is asked (12/20/2026)', () => {
     const ev = santaFe(120, { recordKind: 'host_event', isDestination: false, endDate: undefined });
-    expect(venueFor(ev).kind).toBe('home');
+    expect(venueFor(ev).kind).toBeNull();
+    expect(venueFor(ev).kindState).toBe('unanswered');
   });
 });
