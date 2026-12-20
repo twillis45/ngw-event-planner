@@ -1,0 +1,4 @@
+ok   boots @390 {"build":"e3d98fb3160f4414b4b039bd9b967ad5f1499f01 2026-12-20T02:30:51Z","failed":0,"name":true,"shell":true}
+ok   boots @1194 {"build":"e3d98fb3160f4414b4b039bd9b967ad5f1499f01 2026-12-20T02:30:51Z","failed":0,"name":true,"shell":true}
+ok   E errors + sends {"errs":[],"sends":0,"abortedWrites":{"POST o4511174955565056.ingest.us.sentry.io":2}}
+PASS

@@ -1,0 +1,14 @@
+ok   K Cooking or potluck @390 {"label":"Cooking or potluck","found":true,"value":"✓ | Host cooks the turkey and core dishes","labelLines":2,"overlap":false,"valueRight":326,"innerWidth":390,"past":false}
+ok   K The menu @390 {"label":"The menu","found":true,"value":"1 to decide","labelLines":1,"overlap":false,"valueRight":326,"innerWidth":390,"past":false}
+ok   K Dietary needs @390 {"label":"Dietary needs","found":true,"value":"New from a reply: gluten-free, shellfish · 1 shellfish · 1 gluten-free","labelLines":2,"overlap":false,"valueRight":326,"innerWidth":390,"past":false}
+ok   K Who brings what @390 {"label":"Who brings what","found":true,"value":"0 of 8 named","labelLines":1,"overlap":false,"valueRight":326,"innerWidth":390,"past":false}
+ok   K The shopping list @390 {"label":"The shopping list","found":true,"value":"✓ | 30 lines","labelLines":1,"overlap":false,"valueRight":326,"innerWidth":390,"past":false}
+ok   K Bought @390 {"label":"Bought","found":true,"value":"0 of 30 bought","labelLines":1,"overlap":false,"valueRight":326,"innerWidth":390,"past":false}
+ok   K Cooking or potluck @1194 {"label":"Cooking or potluck","found":true,"value":"✓ | Host cooks the turkey and core dishes","labelLines":1,"overlap":false,"valueRight":1025,"innerWidth":1194,"past":false}
+ok   K The menu @1194 {"label":"The menu","found":true,"value":"1 to decide","labelLines":1,"overlap":false,"valueRight":1025,"innerWidth":1194,"past":false}
+ok   K Dietary needs @1194 {"label":"Dietary needs","found":true,"value":"New from a reply: gluten-free, shellfish · 1 shellfish · 1 gluten-free","labelLines":1,"overlap":false,"valueRight":1025,"innerWidth":1194,"past":false}
+ok   K Who brings what @1194 {"label":"Who brings what","found":true,"value":"0 of 8 named","labelLines":1,"overlap":false,"valueRight":1025,"innerWidth":1194,"past":false}
+ok   K The shopping list @1194 {"label":"The shopping list","found":true,"value":"✓ | 30 lines","labelLines":1,"overlap":false,"valueRight":1025,"innerWidth":1194,"past":false}
+ok   K Bought @1194 {"label":"Bought","found":true,"value":"0 of 30 bought","labelLines":1,"overlap":false,"valueRight":1025,"innerWidth":1194,"past":false}
+ok   E errors + sends {"errs":[],"sends":0}
+PASS

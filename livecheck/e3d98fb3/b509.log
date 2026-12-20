@@ -1,0 +1,14 @@
+ok   B1 food sheet names 7 replied @390 {"err":null,"food":"7"}
+ok   B2 budget per-heads = amount ÷ 7 replied @390 {"tiers":["100/14 (÷7=14; ÷each=7.1)","200/29 (÷7=29; ÷each=6.9)"]}
+ok   B3 "How we got these" names 7 replied @390 {"whyCount":"7","why":"How we got these · 5 things not includedFor 7 at a Friendsgiving. An estimate, not a quote.Not included: Serveware, linens, or furniture you keep afterward · Al"}
+ok   B1 food sheet names 5–7 partial @390 {"err":null,"food":"5–7"}
+ok   B2 budget per-heads = amount ÷ 5–7 partial @390 {"tiers":["100/14 (÷7=14; ÷each=7.1)","200/29 (÷7=29; ÷each=6.9)"]}
+ok   B3 "How we got these" names 5–7 partial @390 {"whyCount":"5–7","why":"How we got these · 5 things not includedFor 5–7 at a Friendsgiving. An estimate, not a quote.Not included: Serveware, linens, or furniture you keep afterward · "}
+ok   B1 food sheet names 7 replied @1194 {"err":null,"food":"7"}
+ok   B2 budget per-heads = amount ÷ 7 replied @1194 {"tiers":["100/14 (÷7=14; ÷each=7.1)","200/29 (÷7=29; ÷each=6.9)"]}
+ok   B3 "How we got these" names 7 replied @1194 {"whyCount":"7","why":"How we got these · 5 things not includedFor 7 at a Friendsgiving. An estimate, not a quote.Not included: Serveware, linens, or furniture you keep afterward · Al"}
+ok   B1 food sheet names 5–7 partial @1194 {"err":null,"food":"5–7"}
+ok   B2 budget per-heads = amount ÷ 5–7 partial @1194 {"tiers":["100/14 (÷7=14; ÷each=7.1)","200/29 (÷7=29; ÷each=6.9)"]}
+ok   B3 "How we got these" names 5–7 partial @1194 {"whyCount":"5–7","why":"How we got these · 5 things not includedFor 5–7 at a Friendsgiving. An estimate, not a quote.Not included: Serveware, linens, or furniture you keep afterward · "}
+ok   E errors + sends {"errs":[],"sends":0,"abortedWrites":{"POST o4511174955565056.ingest.us.sentry.io":10}}
+PASS

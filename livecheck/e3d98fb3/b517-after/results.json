@@ -1,0 +1,77 @@
+[
+ {
+  "k": "V1 closing the sheet leaves Venue @390",
+  "ok": true,
+  "err": null,
+  "start": {
+   "kit": "venue",
+   "dialog": null
+  },
+  "sheetOpen": {
+   "kit": null,
+   "dialog": "Space, seats & helpers"
+  },
+  "sheetKeptOnSave": true,
+  "landed": {
+   "kit": "guests",
+   "dialog": null
+  }
+ },
+ {
+  "k": "V2 \"✓ Venue is done.\" with Undo @390",
+  "ok": true,
+  "line": "✓ Venue is done. Undo",
+  "undo": 1
+ },
+ {
+  "k": "V3 Undo returns to Venue @390 (vacuous before the fix: only undoes the save)",
+  "ok": true,
+  "afterUndo": {
+   "kit": "venue",
+   "dialog": null
+  },
+  "venueRowBeforeUndo": null
+ },
+ {
+  "k": "V1 closing the sheet leaves Venue @1194",
+  "ok": true,
+  "err": null,
+  "start": {
+   "kit": "venue",
+   "dialog": null
+  },
+  "sheetOpen": {
+   "kit": null,
+   "dialog": "Space, seats & helpers"
+  },
+  "sheetKeptOnSave": true,
+  "landed": {
+   "kit": "guests",
+   "dialog": null
+  }
+ },
+ {
+  "k": "V2 \"✓ Venue is done.\" with Undo @1194",
+  "ok": true,
+  "line": "✓ Venue is done. Undo",
+  "undo": 1
+ },
+ {
+  "k": "V3 Undo returns to Venue @1194 (vacuous before the fix: only undoes the save)",
+  "ok": true,
+  "afterUndo": {
+   "kit": "venue",
+   "dialog": null
+  },
+  "venueRowBeforeUndo": "done"
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 3
+  }
+ }
+]

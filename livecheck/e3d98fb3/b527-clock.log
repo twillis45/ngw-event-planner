@@ -1,0 +1,12 @@
+ok   T1 To only reads and saves as one day @390 {"err":null,"line":"One day · Dec 13. Set “From” if it starts earlier.","button":"Move everything to this date","contrast":9.98,"before":"","after":["2026-12-13",""]}
+ok   T2 From + To @390 {"t2":{"line":"Dates · Dec 12–13 (1 night)","button":"Move everything to these dates"}}
+ok   T3 From only @390 {"t3":{"line":"One day. Set “To” if it runs longer.","button":"Move everything to this date"}}
+ok   T4 To not after From: says why, never silent @390 {"t4":{"line":"The last day has to come after the first day (Dec 12).","button":"Move everything to this date","toast":"The last day has to come after the first day (Dec 12)."}}
+ok   T5 the good path still saves @390 {"t5":["2026-12-12","2026-12-13"]}
+ok   T1 To only reads and saves as one day @1194 {"err":null,"line":"One day · Dec 13. Set “From” if it starts earlier.","button":"Move everything to this date","contrast":9.98,"before":"","after":["2026-12-13",""]}
+ok   T2 From + To @1194 {"t2":{"line":"Dates · Dec 12–13 (1 night)","button":"Move everything to these dates"}}
+ok   T3 From only @1194 {"t3":{"line":"One day. Set “To” if it runs longer.","button":"Move everything to this date"}}
+ok   T4 To not after From: says why, never silent @1194 {"t4":{"line":"The last day has to come after the first day (Dec 12).","button":"Move everything to this date","toast":"The last day has to come after the first day (Dec 12)."}}
+ok   T5 the good path still saves @1194 {"t5":["2026-12-12","2026-12-13"]}
+ok   E errors + sends {"errs":[],"sends":0,"abortedWrites":{"POST o4511174955565056.ingest.us.sentry.io":3}}
+PASS
