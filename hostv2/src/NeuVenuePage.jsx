@@ -6,7 +6,7 @@
 import { tripWord } from '@app/lib/tripCopy';
 import { stepReading } from '@app/lib/partPath';
 import PartPage from '@app/guestsKit/PartPage.jsx';
-import { confirmVenue, venueHeadline, VENUE_KINDS } from '@app/lib/venueFor';
+import { confirmVenue, venueHeadline, venueKindsFor, VENUE_KINDS, isTripEvent } from '@app/lib/venueFor';
 import { STATUS } from './statusLegend.js';
 import DoneCard from './DoneCard.jsx';
 import { NeuDateRows } from './NeuDatePage.jsx';
@@ -35,21 +35,23 @@ export function NeuVenueKick({ steps, label }) {
   );
 }
 
-/** Where is it? Two keys. `on` is the kind the host has answered ('home' | 'venue' | null); a tap is the host's own
- *  answer (confirmVenue), so it writes at once and says so. */
-// A trip is asked where it is STAYING, not whether "the party" is at a home. Same two answers underneath (confirmVenue kinds
-// 'home' | 'venue'), said the way a trip says them. Read off the event's own type and country, never guessed.
-export const isTripEvent = (event) => !!event && (/trip/i.test(String(event.type || '')) || !!String(event.venueCountry || '').trim());
-export function NeuVenueKeys({ on, onPick, trip }) {
-  const keys = VENUE_KINDS.map((x) => ({ k: x.value, t: trip ? x.tripLabel : x.label }));
+/** Where is it? One key per kind (venueFor VENUE_KINDS). `on` is the type the host has answered ('home' | 'venue' | 'public' | null); a tap
+ *  is the host's own answer (confirmVenue), so it writes at once and says so. Under the keys, one line for the SELECTED key only, read
+ *  from the same kind's `sub`; nothing until one is selected. */
+export function NeuVenueKeys({ on, onPick, trip, kinds = VENUE_KINDS }) {
+  const keys = kinds.map((x) => ({ k: x.value, t: trip ? x.tripLabel : x.label, sub: x.sub }));
+  const picked = keys.find((x) => x.k === on);
   return (
-    <div className="neu-vn-keys" role="group" aria-label={trip ? 'Where are you staying?' : 'Where is it?'} data-vn-keys>
-      {keys.map((x) => (
-        <button key={x.k} type="button" className="neu-key neu-vn-key" aria-pressed={on === x.k} data-vn-key={x.k} onClick={() => onPick(x.k)}>
-          {light(on === x.k ? 'now' : 'open')}<span>{x.t}</span>
-        </button>
-      ))}
-    </div>
+    <>
+      <div className="neu-vn-keys" role="group" aria-label={trip ? 'Where are you staying?' : 'Where is it?'} data-vn-keys>
+        {keys.map((x) => (
+          <button key={x.k} type="button" className="neu-key neu-vn-key" aria-pressed={on === x.k} data-vn-key={x.k} onClick={() => onPick(x.k)}>
+            {light(on === x.k ? 'now' : 'open')}<span>{x.t}</span>
+          </button>
+        ))}
+      </div>
+      {picked ? <p className="neu-vn-note" data-vn-caption>{picked.sub}</p> : null}
+    </>
   );
 }
 
@@ -97,7 +99,7 @@ export function NeuVenueNotes({ event, go }) {
   );
 }
 
-const KIND_DONE = (vf, trip) => { const k = VENUE_KINDS.find((x) => x.value === (vf.isHome ? 'home' : 'venue')); return trip ? k.tripLabel : k.label; };
+const KIND_DONE = (vf, trip) => { const k = VENUE_KINDS.find((x) => x.value === vf.placeType) || VENUE_KINDS[1]; return trip ? k.tripLabel : k.label; };
 
 export default function NeuVenuePage({ event, save, engine, a, common, s, path, onBack, unpark, vDone, more, risks = null }) {
   const bx = useBxWide();
@@ -108,7 +110,7 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
   const steps = path.steps || [];
   const pickKind = (k) => { const x = VENUE_KINDS.find((y) => y.value === k); return save({ patch: confirmVenue(event, { kind: k }), msg: trip ? x.tripMsg : x.msg }); };
   // Lit only for the host's OWN answer: an inferred kind (a named place) is not an answer, and an unanswered one is none.
-  const answered = vf.kindState === 'answered' ? vf.kind : null;
+  const answered = vf.kindState === 'answered' ? vf.placeType : null;
   // ONE PLACE FOR THE ADDRESS (owner, 12/18/2026): the hero is the venue's NAME and the one address link under it; no row restates either.
   const head = venueHeadline(vf);
   const name = head.name;
@@ -122,7 +124,7 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
     rows = false;
     body = (
       <div className="neu-vn-where" data-kind={answered || undefined} data-vn-where>
-        <NeuVenueKeys on={answered} onPick={pickKind} trip={trip} />
+        <NeuVenueKeys on={answered} onPick={pickKind} trip={trip} kinds={venueKindsFor(event)} />
         {capturing
           ? <div className="partcapture neu-vn-cap" data-venue-capture>{a.capture}</div>
           : <><p className="neu-vn-name" data-vn-name>{name}</p><p className="neu-vn-note" data-vn-note>{trip ? 'Staying with people has nothing to book. A hotel or rental you may book and pay a deposit.' : 'A private home has nothing to book. A venue you may book and pay a deposit.'}</p></>}

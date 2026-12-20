@@ -74,7 +74,7 @@ describe('nothing asks venueFor().kind for a kind it never returns', () => {
     return out;
   };
   const files = [...walk(path.join(root, 'src')), ...walk(path.join(root, 'hostv2', 'src'))];
-  const ALLOWED = new Set(VENUE_KINDS.map((k) => k.value)); // the one list; `null` (unanswered) is no string literal
+  const ALLOWED = new Set(VENUE_KINDS.filter((k) => !k.stores).map((k) => k.value)); // the stored kinds of the one list ('public' is a type, read as placeType); `null` (unanswered) is no string literal
   // Names bound to a venueFor() result in a file, and the places they are read.
   const offenders = (src) => {
     const bound = new Set(['venueFor\\([^)]*\\)']);

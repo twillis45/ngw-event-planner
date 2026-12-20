@@ -443,7 +443,7 @@ import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
 import { worryLabel } from '@app/lib/worryLabel';
 import { typedPlaceEdit, typedAddressFields, isRealPlace, PLACE_PROBLEM } from '@app/lib/typedPlaceEdit';
 import { retailLinks, retailerById, areaOf, mapsNearUrl } from '@app/lib/retailers';
-import { venueFor, setVenue, confirmVenue, VENUE_KINDS, formatVenueAddress, venueGeoQuery, addressPickFields } from '@app/lib/venueFor';
+import { venueFor, setVenue, confirmVenue, venueKindsFor, venueKindQuestion, formatVenueAddress, venueGeoQuery, addressPickFields } from '@app/lib/venueFor';
 import { venueHeadline, familyHeadline, helpHeadline, vendorsEmptyHeadline, seatingEmptyHeadline, tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
 import { guestItinerary, dayLabelFor } from '@app/lib/itinerary';
@@ -18615,9 +18615,9 @@ export default function HostShellV2() {
                     venue?" was asked under her booked VFW hall. */}
                 {vf.kindState !== 'answered' && !vf.isDescription && !(event.vendors || []).some(x => x && !x.isInformal && /venue/i.test(String(x.category || '')) && isVendorBooked(x)) && (
                   <div style={{ margin: '0 0 var(--sp-3)' }}>
-                    <p className="grounding" style={{ margin: '0 0 var(--sp-2)' }}>Is this a private home, or a venue?</p>
+                    <p className="grounding" style={{ margin: '0 0 var(--sp-2)' }}>{venueKindQuestion(null, event)}</p>
                     <div style={{ display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' }}>
-                      {VENUE_KINDS.map((x) => <button key={x.value} className="mini" onClick={() => patchEvent(confirmVenue(event, { kind: x.value }), x.sheetMsg)}>{x.sheetLabel}</button>)}
+                      {venueKindsFor(event).map((x) => <button key={x.value} className="mini" onClick={() => patchEvent(confirmVenue(event, { kind: x.value }), x.sheetMsg)}>{x.sheetLabel}</button>)}
                     </div>
                   </div>
                 )}

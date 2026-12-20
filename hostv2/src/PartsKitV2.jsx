@@ -36,7 +36,7 @@ import { settleChoicePatch } from '@app/lib/choiceProvenance';
 import { allInTotal, perHeadLine } from '@app/lib/planCosts';
 import { foodLeadReading } from '@app/lib/tripFood';
 import { formatCurrency, formatMoney } from '@app/lib/currency';
-import { confirmVenue, VENUE_KINDS } from '@app/lib/venueFor';
+import { confirmVenue, venueKindsFor, venueKindQuestion } from '@app/lib/venueFor';
 import { unparkVenuePatch } from '@app/lib/venuePark';
 import { sponsorsOf, SPONSOR_TYPES } from '@app/lib/sponsors';
 import { sizingRange, isPairEvent } from '@app/lib/playbooks';
@@ -240,10 +240,10 @@ function VenuePage({ event, save, engine, a, common, onBack = null, risks = null
     <div className="partcapture" data-venue-capture>{a.capture}</div>
     <p className="fine">{tripWord(event, 'placeNote', 'A name or a street address. Invites, maps and the weather read from it.')}</p>
   </>);
-  const kindOptions = [...VENUE_KINDS].reverse().map((x) => ({ label: x.label, sub: x.sub, onPick: () => save({ patch: confirmVenue(event, { kind: x.value }), msg: x.msg }) }));
+  const kindOptions = [...venueKindsFor(event)].reverse().map((x) => ({ label: x.label, sub: x.sub, onPick: () => save({ patch: confirmVenue(event, { kind: x.value }), msg: x.msg }) }));
   const questionEl = q === 'where' ? whereBlock : q === 'kind' ? (vf.display
-    ? <ChoiceQuestion q={'Is ' + (vf.name || vf.display) + ' a private home, or a venue?'} options={kindOptions} />
-    : <>{whereBlock}<ChoiceQuestion q="Is this a private home, or a venue?" options={kindOptions} /></>
+    ? <ChoiceQuestion q={venueKindQuestion(vf.name || vf.display, event)} options={kindOptions} />
+    : <>{whereBlock}<ChoiceQuestion q={venueKindQuestion(null, event)} options={kindOptions} /></>
   ) : null;
   const unpark = () => save({ patch: unparkVenuePatch(event), msg: 'The venue is back on your list.' });
   const venueMore = [[

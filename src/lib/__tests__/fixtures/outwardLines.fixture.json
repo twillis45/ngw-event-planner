@@ -14,6 +14,7 @@
    "tail": "Bowie, MD",
    "isHome": false,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "Saturday, March 20",
    "host": "",
    "diets": {}
@@ -34,6 +35,7 @@
    "tail": "Upper Marlboro, MD",
    "isHome": false,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "Saturday, March 20",
    "host": "Wanda Mundy",
    "diets": {}
@@ -58,6 +60,7 @@
    "tail": "Annapolis, MD 21401",
    "isHome": false,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "Monday, December 13 – Wednesday, December 15",
    "host": "Dana & Lee",
    "diets": {}
@@ -82,6 +85,7 @@
    "tail": "Bowie, MD 20715",
    "isHome": true,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "Friday, December 31 – Sunday, January 2",
    "host": "",
    "diets": {}
@@ -104,6 +108,7 @@
    "tail": "Bowie, MD",
    "isHome": true,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "Saturday, June 12",
    "host": "",
    "diets": {}
@@ -125,6 +130,7 @@
    "tail": "Bowie, MD",
    "isHome": true,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "Saturday, June 12",
    "host": "",
    "diets": {}
@@ -144,6 +150,7 @@
    "tail": "",
    "isHome": false,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "Saturday, June 12",
    "host": "",
    "diets": {}
@@ -162,6 +169,7 @@
    "tail": "Alexandria, VA",
    "isHome": false,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "Saturday, June 12",
    "host": "",
    "diets": {}
@@ -180,6 +188,7 @@
    "tail": "",
    "isHome": false,
    "kindState": "unanswered",
+   "isPublic": false,
    "days": "Saturday, June 12",
    "host": "",
    "diets": {}
@@ -198,6 +207,7 @@
    "tail": "Santa Fe, NM",
    "isHome": false,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "Saturday, June 12",
    "host": "",
    "diets": {}
@@ -216,6 +226,7 @@
    "tail": "",
    "isHome": false,
    "kindState": "unanswered",
+   "isPublic": false,
    "days": "",
    "host": "",
    "diets": {}
@@ -234,6 +245,7 @@
    "tail": "",
    "isHome": false,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "",
    "host": "",
    "diets": {}
@@ -254,6 +266,7 @@
    "tail": "Annapolis, MD",
    "isHome": false,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "",
    "host": "",
    "diets": {}
@@ -274,6 +287,7 @@
    "tail": "Petersburg, VA",
    "isHome": false,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "",
    "host": "The Marshall family",
    "diets": {}
@@ -292,6 +306,7 @@
    "tail": "Annapolis",
    "isHome": false,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "",
    "host": "",
    "diets": {}
@@ -310,6 +325,7 @@
    "tail": "Greenbelt MD 20770",
    "isHome": false,
    "kindState": "unanswered",
+   "isPublic": false,
    "days": "",
    "host": "",
    "diets": {}
@@ -325,6 +341,7 @@
    "tail": "",
    "isHome": false,
    "kindState": "unanswered",
+   "isPublic": false,
    "days": "",
    "host": "",
    "diets": {}
@@ -376,6 +393,7 @@
    "tail": "",
    "isHome": false,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "",
    "host": "",
    "diets": {
@@ -418,6 +436,7 @@
    "tail": "",
    "isHome": false,
    "kindState": "unanswered",
+   "isPublic": false,
    "days": "",
    "host": "",
    "diets": {
@@ -447,6 +466,7 @@
    "tail": "Springfield, VA 22150",
    "isHome": true,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "Saturday, December 4",
    "host": "",
    "diets": {}
@@ -469,6 +489,7 @@
    "tail": "Springfield, VA 22150",
    "isHome": true,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "Saturday, December 4",
    "host": "",
    "diets": {}
@@ -491,6 +512,7 @@
    "tail": "Springfield, VA 22150",
    "isHome": true,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "Saturday, December 4",
    "host": "",
    "diets": {}
@@ -512,6 +534,7 @@
    "tail": "",
    "isHome": true,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "Saturday, December 4",
    "host": "",
    "diets": {}
@@ -531,6 +554,7 @@
    "tail": "Alexandria, VA 22314",
    "isHome": false,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "Saturday, December 4",
    "host": "",
    "diets": {}
@@ -549,6 +573,7 @@
    "tail": "",
    "isHome": false,
    "kindState": "unanswered",
+   "isPublic": false,
    "days": "Saturday, June 12",
    "host": "",
    "diets": {}
@@ -567,6 +592,7 @@
    "tail": "Pittsburgh, PA",
    "isHome": false,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "Saturday, June 12",
    "host": "",
    "diets": {}
@@ -585,6 +611,7 @@
    "tail": "",
    "isHome": false,
    "kindState": "unanswered",
+   "isPublic": false,
    "days": "Saturday, June 12",
    "host": "",
    "diets": {}
@@ -611,6 +638,7 @@
    "tail": "",
    "isHome": false,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "",
    "host": "",
    "diets": {
@@ -647,6 +675,7 @@
    "tail": "",
    "isHome": false,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "",
    "host": "",
    "diets": {
@@ -682,6 +711,7 @@
    "tail": "",
    "isHome": false,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "",
    "host": "",
    "diets": {
@@ -716,6 +746,7 @@
    "tail": "",
    "isHome": false,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "",
    "host": "",
    "diets": {
@@ -750,6 +781,7 @@
    "tail": "",
    "isHome": false,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "",
    "host": "",
    "diets": {
@@ -782,6 +814,7 @@
    "tail": "",
    "isHome": false,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "",
    "host": "",
    "diets": {
@@ -813,6 +846,7 @@
    "tail": "",
    "isHome": false,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "",
    "host": "",
    "diets": {
@@ -837,6 +871,7 @@
    "tail": "Takoma Park, MD 20912",
    "isHome": true,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "Saturday, December 4",
    "host": "",
    "diets": {}
@@ -855,6 +890,7 @@
    "tail": "Reston, VA",
    "isHome": false,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "Saturday, December 4",
    "host": "",
    "diets": {}
@@ -876,6 +912,7 @@
    "tail": "Reston, VA 20190",
    "isHome": true,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "Saturday, December 4",
    "host": "",
    "diets": {}
@@ -893,6 +930,7 @@
    "tail": "",
    "isHome": false,
    "kindState": "unanswered",
+   "isPublic": false,
    "days": "",
    "host": "",
    "diets": {}
@@ -911,6 +949,7 @@
    "tail": "Bowie, MD",
    "isHome": false,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "",
    "host": "",
    "diets": {}
@@ -931,6 +970,7 @@
    "tail": "",
    "isHome": false,
    "kindState": "unanswered",
+   "isPublic": false,
    "days": "Saturday, June 12",
    "host": "",
    "diets": {}
@@ -954,6 +994,7 @@
    "tail": "Punta Brava, Quintana Roo, Mexico",
    "isHome": false,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "Saturday, March 20",
    "host": "",
    "diets": {}
@@ -977,7 +1018,141 @@
    "tail": "Mahe, Mahe Island, Seychelles",
    "isHome": false,
    "kindState": "inferred",
+   "isPublic": false,
    "days": "Saturday, March 20",
+   "host": "",
+   "diets": {}
+  }
+ },
+  {
+  "id": "public-park-by-name",
+  "event": {
+   "venue": "Griffith Park",
+   "venueCity": "Los Angeles, CA",
+   "date": "2027-06-12"
+  },
+  "expect": {
+   "line": "Griffith Park · Los Angeles, CA",
+   "town": "Los Angeles, CA",
+   "head": "Griffith Park",
+   "tail": "Los Angeles, CA",
+   "isHome": false,
+   "kindState": "inferred",
+   "isPublic": true,
+   "days": "Saturday, June 12",
+   "host": "",
+   "diets": {}
+  }
+ },
+ {
+  "id": "public-beach-by-name",
+  "event": {
+   "venue": "Santa Monica Beach",
+   "venueCity": "Santa Monica, CA",
+   "date": "2027-06-12"
+  },
+  "expect": {
+   "line": "Santa Monica Beach · Santa Monica, CA",
+   "town": "Santa Monica, CA",
+   "head": "Santa Monica Beach",
+   "tail": "Santa Monica, CA",
+   "isHome": false,
+   "kindState": "inferred",
+   "isPublic": true,
+   "days": "Saturday, June 12",
+   "host": "",
+   "diets": {}
+  }
+ },
+ {
+  "id": "public-chosen-no-name",
+  "event": {
+   "venueKind": "venue",
+   "venueConfirmed": true,
+   "venuePublic": true,
+   "venueCity": "Anaheim",
+   "venueState": "CA",
+   "date": "2027-06-12"
+  },
+  "expect": {
+   "line": "Anaheim, CA",
+   "town": "Anaheim, CA",
+   "head": "Anaheim, CA",
+   "tail": "",
+   "isHome": false,
+   "kindState": "answered",
+   "isPublic": true,
+   "days": "Saturday, June 12",
+   "host": "",
+   "diets": {}
+  }
+ },
+ {
+  "id": "park-she-called-a-venue",
+  "event": {
+   "venue": "Griffith Park",
+   "venueKind": "venue",
+   "venueConfirmed": true,
+   "venueCity": "Los Angeles, CA",
+   "date": "2027-06-12"
+  },
+  "expect": {
+   "line": "Griffith Park · Los Angeles, CA",
+   "town": "Los Angeles, CA",
+   "head": "Griffith Park",
+   "tail": "Los Angeles, CA",
+   "isHome": false,
+   "kindState": "answered",
+   "isPublic": false,
+   "days": "Saturday, June 12",
+   "host": "",
+   "diets": {}
+  }
+ },
+ {
+  "id": "park-hotel-is-a-hotel",
+  "event": {
+   "venue": "Park Hyatt",
+   "venueCity": "Chicago, IL",
+   "date": "2027-06-12"
+  },
+  "expect": {
+   "line": "Park Hyatt · Chicago, IL",
+   "town": "Chicago, IL",
+   "head": "Park Hyatt",
+   "tail": "Chicago, IL",
+   "isHome": false,
+   "kindState": "inferred",
+   "isPublic": false,
+   "days": "Saturday, June 12",
+   "host": "",
+   "diets": {}
+  }
+ },
+ {
+  "id": "pavilion-she-booked",
+  "event": {
+   "venue": "Lakeside Pavilion",
+   "venueCity": "Annapolis, MD",
+   "date": "2027-06-12",
+   "vendors": [
+    {
+     "id": "x",
+     "name": "Lakeside Pavilion",
+     "category": "Venue",
+     "status": "Booked"
+    }
+   ]
+  },
+  "expect": {
+   "line": "Lakeside Pavilion · Annapolis, MD",
+   "town": "Annapolis, MD",
+   "head": "Lakeside Pavilion",
+   "tail": "Annapolis, MD",
+   "isHome": false,
+   "kindState": "inferred",
+   "isPublic": false,
+   "days": "Saturday, June 12",
    "host": "",
    "diets": {}
   }

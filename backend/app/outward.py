@@ -301,8 +301,22 @@ def _zip_of(ev, address):
     return m.group(1) if m and re.search(r"[a-z]", a[:m.start()], re.I) else ""
 
 
-# The kinds a host can answer (venueFor.js VENUE_KINDS; stored values only).
+# The kinds a host can answer (venueFor.js VENUE_KINDS; stored values only). A public place is the host's third
+# answer on the picker, stored as a venue she confirmed plus `venuePublic` (venueFor.js VENUE_KINDS 'public').
 VENUE_KINDS = ("home", "venue")
+# venueFor.js KIND_WORDS, the entries that decide whether a NAME is a park or a beach: the earlier kinds win
+# ("Park Hyatt" is a hotel, "Beach Grill" a restaurant), and PUBLIC_PLACE_KINDS is the 'public' entry's placeKinds.
+_KIND_WORDS = (
+    ("courthouse", re.compile(r"\b(courthouse|city hall|registry office|county clerk)\b", re.I)),
+    ("restaurant", re.compile(r"\b(restaurant|bistro|grill|kitchen|cafe|trattoria|steakhouse|tavern|brasserie|osteria|diner|eatery|cantina|taqueria|pizzeria|chophouse|supper club|ale\s?house)\b|\bcafé(?![\w])", re.I)),
+    ("bar", re.compile(r"\b(bar|pub|brewery|brewing|taproom|winery|lounge|beer garden)\b", re.I)),
+    ("hotel", re.compile(r"\b(hotel|resort|marriott|hilton|hyatt|westin|sheraton)\b", re.I)),
+    ("hall", re.compile(r"\b(hall|ballroom|banquet|salon|salón|clubhouse|community center|civic center|parish)\b", re.I)),
+    ("park", re.compile(r"\b(park|pavilion)\b", re.I)),
+    ("beach", re.compile(r"\b(beach|coast|shore)\b", re.I)),
+)
+PUBLIC_PLACE_KINDS = ("park", "beach")
+_BOOKED = ("Confirmed", "Booked", "Paid", "Deposit Paid", "Contracted")   # workstreams.js BOOKED_STATUSES
 
 
 def venue_for(ev: dict) -> dict:
@@ -362,7 +376,16 @@ def venue_for(ev: dict) -> dict:
         line = zip_tail(name) if alone else " · ".join(x for x in (name, full or town) if x)
     else:
         line = zip_tail(f"At home in {_join_town(city, state, '')}") if is_home and city and not address else (full or town)
-    return {"name": name, "isHome": is_home, "kindState": kind_state, "address": address, "fullAddress": full, "townLine": town,
+    # The place type (venueFor.js placeType / isPublic): her own third answer, or a name that says a park or a beach
+    # while she has not answered. Her answer of a venue or a home outranks the name.
+    place_kind = None if (is_home or _HOME_NAME.match(" ".join(name.split())) or not name or re.match(r"^(tbd|tba)$", name, re.I)) \
+        else next((k for k, rx in _KIND_WORDS if rx.search(name)), None)
+    # A venue she has BOOKED answers it too (workstreams.js bookedVendorIn, category family "venue": the word, here).
+    booked_venue = any(isinstance(x, dict) and not x.get("isInformal") and x.get("status") in _BOOKED
+                       and "venue" in _clean(x.get("category")).lower() for x in (ev.get("vendors") or []))
+    is_public = not is_home and (ev.get("venuePublic") is True or (
+        kind_state != "answered" and place_kind in PUBLIC_PLACE_KINDS and not booked_venue))
+    return {"name": name, "isHome": is_home, "isPublic": is_public, "kindState": kind_state, "address": address, "fullAddress": full, "townLine": town,
             "displayLine": line, "nameIsStreet": name_is_street}
 
 

@@ -538,3 +538,57 @@ describe('PART E2 — the kind is never assumed, in every reader that publishes 
     expect([b.namePending, b.kindUnanswered]).toEqual([true, false]);
   });
 });
+
+// ── PART E3 — A PUBLIC PLACE IS DERIVED ONCE (owner ruling 12/20/2026) ──────────
+// A park or a beach is not a venue to book. venueFor publishes the ONE fact (`placeType` / `isPublic`), from the place kind the
+// name says (VENUE_KINDS 'public' placeKinds) or from the host's own third answer (`venuePublic`, written by confirmVenue). A caller
+// that tests a name for park|beach, reads the stored mark, or assigns its own isPublic is the second guess PART E exists to stop.
+// Reading `vf.isPublic` is the point and is allowed; an alias of it is allowed.
+const PARK_WORD = '(?:(?<![A-Za-z])|(?<=\\\\b))(?:park|beach)(?![A-Za-z])'; // a word, or one after a regex \\b
+const BODY = '(?:[^\\/\\n\\\\]|\\\\.)*';
+const PARK_TEST = new RegExp(`\\/${BODY}${PARK_WORD}${BODY}\\/[dgimsuy]*\\s*\\.\\s*test\\(|\\.(?:match|search)\\(\\s*\\/${BODY}${PARK_WORD}${BODY}\\/`, 'g');
+const OWN_PUBLIC = /\bvenuePublic\b|\bis(?:A)?Public\w*\s*[:=](?!=)(?!\s*\w+\.isPublic\b)/g;
+const publicGuessesIn = (src) => { const c = stripComments(src); return (c.match(PARK_TEST) || []).length + (c.match(OWN_PUBLIC) || []).length; };
+// Each entry: a read that existed when this part was written, and why it is a different question.
+const PUBLIC_GUESSES_GRANDFATHERED = {
+  // Reads free TEXT, not a saved place: a "state park" typed where a city goes is not a city.
+  'src/lib/cityText.js': 1,
+  // The water-risk question (pool, lake, beach), not what kind of place the event is at.
+  'src/lib/knowledge/incidentContext.js': 1,
+  // Matches the words of a plan OPTION ("a park shelter", "outdoor") to settle a question; the option is not the venue.
+  'src/lib/knownFacts.js': 3,
+  // The sentence parser reading what a host TYPED ("at the park", "state park, MD", a beach house) before any place is saved.
+  'src/lib/smartParseEvent.js': 3,
+};
+
+describe('PART E3 — only venueFor decides a place is public', () => {
+  test('no file tests a name for park or beach, reads the stored mark, or makes its own isPublic', () => {
+    const files = [...walk(path.join(DEMO, 'src')), ...walk(path.join(DEMO, 'hostv2', 'src'))];
+    const violations = [];
+    for (const f of files) {
+      const rel = path.relative(DEMO, f).split(path.sep).join('/');
+      if (rel === 'src/lib/venueFor.js' || rel === 'src/App.js') continue; // the accessor; the frozen CRA shell
+      const n = publicGuessesIn(fs.readFileSync(f, 'utf8'));
+      const cap = PUBLIC_GUESSES_GRANDFATHERED[rel] || 0;
+      if (n > cap) violations.push(`${rel}: ${n} public-place guesses (allowed ${cap}) — read venueFor(event).isPublic instead`);
+    }
+    expect(violations).toEqual([]);
+  });
+  test('every grandfathered file still holds its guesses (a stale entry is a hole)', () => {
+    for (const [rel, cap] of Object.entries(PUBLIC_GUESSES_GRANDFATHERED)) {
+      expect({ rel, n: publicGuessesIn(fs.readFileSync(path.join(DEMO, rel), 'utf8')) }).toEqual({ rel, n: cap });
+    }
+  });
+  test('canary: bites a name test, the stored mark and a made-up isPublic; spares the reader, an alias, prose and data strings', () => {
+    expect(publicGuessesIn("const p = /\\b(park|beach)\\b/i.test(name);")).toBe(1);
+    expect(publicGuessesIn("const p = /beach|coast/i.test(o);")).toBe(1);
+    expect(publicGuessesIn("const p = String(n).match(/park/i);")).toBe(1);
+    expect(publicGuessesIn("if (ev.venuePublic) {}")).toBe(1);
+    expect(publicGuessesIn("const isPublic = /park/.test(x) || vf.kind === 'venue';")).toBe(2);
+    expect(publicGuessesIn("const x = { isPublic: placeKind === 'park' };")).toBe(1);
+    expect(publicGuessesIn("const isPublic = vf.isPublic;")).toBe(0);                        // an alias of the one fact
+    expect(publicGuessesIn("if (venueFor(ev).isPublic) {}")).toBe(0);                         // the reader
+    expect(publicGuessesIn("options: ['National / state park', 'Beach / coast']")).toBe(0);   // data strings
+    expect(publicGuessesIn("// a /park/.test(name) guess, and ev.venuePublic")).toBe(0);      // prose
+  });
+});

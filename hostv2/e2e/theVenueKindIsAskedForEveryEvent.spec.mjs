@@ -25,29 +25,33 @@ test('nothing said about the place: the page asks the type, lights neither, and 
   test.setTimeout(60000);
   await boot(page);
   const keys = page.locator('[data-vn-key]:visible');
-  await expect(keys).toHaveCount(2);
-  for (const k of ['home', 'venue']) await expect(page.locator(`[data-vn-key="${k}"]`).first()).toHaveAttribute('aria-pressed', 'false');
+  await expect(keys).toHaveCount(3);
+  for (const k of ['home', 'venue', 'public']) await expect(page.locator(`[data-vn-key="${k}"]`).first()).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('[data-venue-capture]:visible').first()).toBeVisible();
+  await expect(page.locator('[data-vn-caption]')).toHaveCount(0);   // nothing selected: nothing under the keys
   expect((await stored(page)).venueKind || '').toBe('');
 });
 
-for (const [kind, pressed] of [['venue', 'venue'], ['home', 'home']]) {
+// A public place is stored as a venue she confirmed, marked public: the stored kinds stay home | venue.
+for (const [kind, pressed] of [['venue', 'venue'], ['home', 'home'], ['public', 'public']]) {
   test(`a ${kind} said with the name still pending is kept, lit, and the place is asked next`, async ({ page }) => {
     test.setTimeout(60000);
     await boot(page);
     await page.locator(`[data-vn-key="${kind}"]:visible`).first().click();
     await page.waitForTimeout(800);
     const e = await stored(page);
-    expect([e.venueKind, e.venueConfirmed, e.venue || '']).toEqual([kind, true, '']);
+    expect([e.venueKind, e.venueConfirmed, e.venue || '']).toEqual([kind === 'public' ? 'venue' : kind, true, '']);
+    if (kind === 'public') expect(e.venuePublic).toBe(true);
+    await expect(page.locator('[data-vn-caption]')).toHaveCount(1);   // the selected key's own line, from the same kind entry
     await expect(page.locator(`[data-vn-key="${pressed}"]`).first()).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[data-venue-capture]:visible').first()).toBeVisible();
     // Then the place is typed and saved: the kind she answered stays answered, and the question does not come back.
     const box = page.locator('[data-venue-capture]:visible input').first();
-    await box.click(); await page.keyboard.type(kind === 'home' ? 'Our place' : 'Maple Hall Event Center', { delay: 5 });
+    await box.click(); await page.keyboard.type(kind === 'home' ? 'Our place' : kind === 'public' ? 'Griffith Park' : 'Maple Hall Event Center', { delay: 5 });
     await box.locator('xpath=../..').getByRole('button', { name: 'Save' }).click();
     await page.waitForTimeout(900);
     const after = await stored(page);
-    expect([after.venueKind, after.venueConfirmed]).toEqual([kind, true]);
+    expect([after.venueKind, after.venueConfirmed]).toEqual([kind === 'public' ? 'venue' : kind, true]);
     await expect(page.locator('[data-vn-keys]:visible')).toHaveCount(0);
   });
 }
