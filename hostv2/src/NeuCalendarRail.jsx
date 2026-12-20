@@ -13,10 +13,24 @@
 // "4 steps done" printed over "Today"). Reduced motion: the knob jumps.
 import { useRef, useState } from 'react';
 import './neu.css';
-import { railBeads, railLayout } from './neuMode.js';
+import { railBeads, railLayout, railMonths } from './neuMode.js';
 
-export default function NeuCalendarRail({ items, today, eventDate, dayName, onOpen }) {
+export default function NeuCalendarRail({ items, today, eventDate, dayName, onOpen, startLabel = null }) {
   const beads = railBeads(items, today, eventDate);
+  // PINCH TO MONTHS (canvas CA3; owner's list 12/9 "pinch to months"): two fingers pinching in fold the rail to weeks
+  // under their months; spreading goes back to days. The Months / Days key does the same for one finger and keyboards.
+  const [months, setMonths] = useState(false);
+  const pinch = useRef(null);
+  const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const onTouchStart = (e) => { if (e.touches.length === 2) pinch.current = dist(e.touches); };
+  const onTouchMove = (e) => {
+    if (!pinch.current || e.touches.length !== 2) return;
+    const r = dist(e.touches) / pinch.current;
+    if (r < 0.8 && !months) { setMonths(true); pinch.current = null; try { if (navigator.vibrate) navigator.vibrate(8); } catch { /* fine */ } }
+    else if (r > 1.25 && months) { setMonths(false); pinch.current = null; try { if (navigator.vibrate) navigator.vibrate(8); } catch { /* fine */ } }
+  };
+  const onTouchEnd = () => { pinch.current = null; };
+  const toggle = <button type="button" className="neu-key neu-rail-zoom" data-neu-rail-zoom aria-pressed={months} onClick={() => setMonths((v) => !v)}>{months ? 'Days' : 'Months'}</button>;
   const box = useRef(null);
   const drag = useRef(null);
   const [knob, setKnob] = useState(null);   // { y, k } while a finger rides the track, else null
@@ -44,22 +58,63 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
   };
   const focusK = knob ? knob.k : todayK;
   const knobY = knob ? knob.y : ys[todayK];
+  const nextOpen = beads.find((x) => x.kind === 'open');
+  const nothingToday = () => {
+    if (!nextOpen) return 'Nothing due today';
+    const d = Math.round((Date.parse(nextOpen.date + 'T12:00:00') - Date.parse(today + 'T12:00:00')) / 86400000);
+    return 'Nothing due today — next is ' + (d === 1 ? 'tomorrow' : dayName(nextOpen.date, { weekday: 'long' }));
+  };
   const word = (b) => {
     if (b.kind === 'done') return [`${b.count} step${b.count === 1 ? '' : 's'} done`, ''];
+    // CA1's words (owner 12/9 1:10 PM "does this match the canvas"): a quiet today names when the next thing is; the
+    // day says how many steps fall on it and when it starts, only from what the plan holds.
     if (b.kind === 'today') return ['Today · ' + dayName(b.date, { weekday: 'short', month: 'short', day: 'numeric' }),
-      b.count ? b.first + (b.count > 1 ? ` + ${b.count - 1} more` : '') : (b.late ? '' : 'Nothing due today')];
-    if (b.kind === 'day') return [dayName(b.date, { weekday: 'short', month: 'short', day: 'numeric' }), 'The day'];
+      b.count ? b.first + (b.count > 1 ? ` + ${b.count - 1} more` : '') : (b.late ? '' : nothingToday())];
+    if (b.kind === 'day') return [dayName(b.date, { weekday: 'short', month: 'short', day: 'numeric' }), 'The day',
+      [b.count ? `${b.count} step${b.count === 1 ? '' : 's'} on the day` : '', startLabel ? 'starts ' + startLabel : ''].filter(Boolean).join(' · ')];
     return [dayName(b.date, { weekday: 'short', month: 'short', day: 'numeric' }), b.first + (b.count > 1 ? ` + ${b.count - 1} more` : '')];
   };
+  const monthsEl = !months ? null : (() => {
+    const groups = railMonths(items, today, eventDate);
+    const fmt = (d) => dayName(d, { weekday: 'short', month: 'short', day: 'numeric' });
+    return (
+      <div className="neu-rail-wrap" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
+        {toggle}
+        <p className="neu-rail-hint">Months · a deeper well means more is due</p>
+        <div className="neu-months" data-neu-months>
+          {groups.map((g) => (
+            <div className="neu-month" key={g.month}>
+              <p className="neu-month-t">{g.month}</p>
+              {g.weeks.map((w) => (
+                <button key={w.from + w.to} type="button" className={'neu-week' + (w.isDay ? ' is-day' : '') + (w.isNow ? ' is-now' : '') + (w.done ? ' is-done' : '')}
+                  disabled={!w.from} onClick={() => w.from && onOpen(w.isDay ? eventDate : w.from)}>
+                  <span className="neu-week-well" aria-hidden="true" style={{ '--neu-well': Math.min(5, Math.max(1, w.count)) }} />
+                  <span className="neu-rail-txt">
+                    <span className="neu-rail-sub">{w.from === w.to ? fmt(w.from) : fmt(w.from) + ' – ' + fmt(w.to)}</span>
+                    <span className="neu-rail-t">{w.isDay ? 'The day' + (w.count ? ' · ' + w.count + (w.count === 1 ? ' step' : ' steps') : '')
+                      : w.count === 1 ? w.first + (w.done ? ' · done' : '') : w.count + ' steps' + (w.done ? ' · done' : w.isNow ? ' · this week' : '')}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+        <p className="neu-rail-hint">Spread your fingers to go back to days</p>
+      </div>
+    );
+  })();
+  if (monthsEl) return monthsEl;
   return (
     // The rail's height follows what it holds (owner screenshot 12/9 13:10, "does this match the canvas": a fixed
     // 440px left three beads stranded in empty space; canvas CA1 spaces five in about that).
+    <div className="neu-rail-wrap" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
+    {toggle}
     <div className="neu-rail" data-neu="1" data-neu-rail aria-label="Your plan by date" ref={box} style={{ height: H }}>
       <span className="neu-rail-track" aria-hidden="true" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
       <span className={'neu-rail-knob' + (knob ? ' is-held' : '')} aria-hidden="true" style={{ top: knobY }}
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}><i className="neu-led" /></span>
       {beads.map((b, k) => {
-        const [t, sub] = word(b);
+        const [t, sub, more] = word(b);
         return (
           <button key={b.kind + (b.date || '')} type="button" className={'neu-rail-b is-' + b.kind + (k === focusK ? ' is-focus' : '')}
             style={{ top: ys[k] }} disabled={!b.date}
@@ -68,11 +123,13 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
             <span className="neu-rail-txt">
               <span className="neu-rail-t">{t}</span>
               {sub && <span className="neu-rail-sub">{sub}</span>}
+              {more && <span className="neu-rail-more">{more}</span>}
               {b.kind === 'today' && b.late > 0 && <span className="neu-rail-late">{b.late} late</span>}
             </span>
           </button>
         );
       })}
+    </div>
     </div>
   );
 }
