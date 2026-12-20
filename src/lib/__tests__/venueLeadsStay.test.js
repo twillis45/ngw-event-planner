@@ -11,6 +11,7 @@
 import { eventPlan } from '../../CommandCenter';
 import { buildExperienceContext } from '../experienceContext';
 import { venueLeadsStay, venueLeadsStayApplies } from '../venueLeadsStay';
+import { venueFor } from '../venueFor';
 import { parkVenuePatch, VENUE_BLOCKER } from '../venuePark';
 
 // The LOCAL calendar date n days on. toISOString() is the UTC date, a day off
@@ -117,5 +118,27 @@ describe('the venue passes decisions only', () => {
     const decisions = before.filter((a) => !isVenue(a));
     const q = [...decisions, pay, venue];
     expect(ids(venueLeadsStay(q, ev))).toEqual(ids(q));
+  });
+});
+
+// ─── A DESTINATION WITH ONLY A TOWN IS NOT HOME (owner ruling 12/20/2026) ────
+// Real events carry recordKind:'host_event' (eventFromSentence stamps it). That
+// stamp read an unnamed place as home, so a Santa Fe trip with no venue raised no
+// blocker and "Sort where everyone stays" led. The host answers "A private home"
+// on the venue page; the app never assumes it for a destination.
+describe('a host_event destination with only a town asks for the venue', () => {
+  test.each([120, 240])('%i days out', (days) => {
+    const ev = santaFe(days, { recordKind: 'host_event' });
+    expect(venueLeadsStayApplies(ev)).toBe(true);
+    expect(isVenue(ranked(ev)[0])).toBe(true);
+  });
+  test('"A private home" is the host\'s answer: home, set, no blocker', () => {
+    const ev = santaFe(240, { recordKind: 'host_event', venueKind: 'home' });
+    expect(venueLeadsStayApplies(ev)).toBe(false);
+    expect(ranked(ev).some(isVenue)).toBe(false);
+  });
+  test('a plain host event (not a destination) still reads an unnamed place as home', () => {
+    const ev = santaFe(120, { recordKind: 'host_event', isDestination: false, endDate: undefined });
+    expect(venueFor(ev).kind).toBe('home');
   });
 });

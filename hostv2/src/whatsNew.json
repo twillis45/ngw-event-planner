@@ -2,6 +2,15 @@
   {
     "date": "2026-12-20",
     "through": "next",
+    "headline": "A trip with only a town now asks where",
+    "bullets": [
+      "When people are traveling in and you have only named the town, the board now asks \u201cPick the place in\u2026\u201d first. It used to assume you were at home. If it is a private home, say so (on a trip, \u201cStaying with people\u201d)."
+
+    ]
+  },
+  {
+    "date": "2026-12-20",
+    "through": "next",
     "headline": "A diet question no longer hides the over-budget Next step",
     "bullets": [
       "When the only open question was who follows a diet, the plan stayed quiet about being over budget. It now says \u201cBring the plan inside your budget.\u201d A diet question doesn\u2019t change the cost."

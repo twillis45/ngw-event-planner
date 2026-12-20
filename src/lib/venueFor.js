@@ -247,7 +247,10 @@ export function venueFor(event) {
   // set at creation for an address, are never second-guessed.
   const staleHomeGuess = ev.venueKind === 'home' && !ev.venueConfirmed && !!rawName
     && OLD_HOME_GUESS.test(rawName) && !isHomeVenueName(rawName);
-  const kind = staleHomeGuess ? 'venue' : (ev.venueKind || (ev.recordKind === 'host_event' && !name ? 'home' : 'venue'));
+  // A DESTINATION WITH ONLY A TOWN IS NOT HOME (owner ruling 12/20/2026): the
+  // host answers "A private home" on the venue page; the app never assumes it
+  // for a trip, so the venue question is raised until they do.
+  const kind = staleHomeGuess ? 'venue' : (ev.venueKind || (ev.recordKind === 'host_event' && !name && ev.isDestination !== true ? 'home' : 'venue'));
   const isHome = kind === 'home';
   // HOME BY DEFAULT, NOT BY WORD (NYE-25 #2, 12/16/2026): an unnamed host event
   // with no kind said reads as home so the town can plan weather and shopping,
