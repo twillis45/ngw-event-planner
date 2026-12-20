@@ -59,32 +59,41 @@ export const nudgedRecently = (guest, now) => {
  * reach (a good address gets the email; only a phone goes in the text queue);
  * `recentlyNudged` were skipped by the 3-day rule; `invited` / `answered` are
  * the evidence the board shows. Empty for a headcount-only event. With
- * `only` (a guest id), that guest alone, whenever she was last nudged.
+ * `only` (a guest id), that guest alone, whenever she was last nudged. With
+ * `only` a LIST of ids (the Guests list's multi-select, 12/17/2026), those
+ * guests, and the 3-day rule still applies to each: choosing a crowd is not
+ * choosing a person.
  */
 export function nudgeRecipients(event, now, { only } = {}) {
   const out = { email: [], text: [], unreachable: [], linkEmailOnly: [], recentlyNudged: 0, recentAt: [], invited: 0, answered: 0 };
   if (!event || !showsReplyTracking(event)) return out;
   const guests = Array.isArray(event.guests) ? event.guests : [];
+  const onlyList = Array.isArray(only) ? new Set(only) : null;
   // THE SHARED LINK (owner, 12/3/2026: "Texts now, email later"). Out with no
   // per-guest record (a send stamp, or a reply, which proves it went out): the
   // whole list had the host's link. Those guests are nudged by text from her
   // own phone. The app's email never goes to them until the attorney answers
   // who the sender is (ATTORNEY_PACKET_2026-12 Q10); one with only an email is
   // listed apart in `linkEmailOnly`, not counted as reached.
-  const byLink = !guests.some((g) => g && wasInvited(event, g))
+  // A guest stamped contactAddedAt (lib/contactAdded) was added after the invite
+  // went out: her record, if any, is the late send, not the base list's, and
+  // until it is sent to her she has not had the invite (invite first, then nudge).
+  const byLink = !guests.some((g) => g && !g.contactAddedAt && wasInvited(event, g))
     && (!!event.invitesSentAt || guests.some((g) => g && rsvpHasResponded(g)));
   for (const g of guests) {
     // `only`: one guest the host chose by name (the guest sheet's "Nudge Ava",
     // 11/28/2026). Same rule for how; the 3-day spacing is the batch's, not hers.
-    if (only != null && (!g || g.id !== only)) continue;
-    if (!g || g.id == null || !(byLink || wasInvited(event, g))) continue;
+    if (onlyList ? (!g || !onlyList.has(g.id)) : only != null && (!g || g.id !== only)) continue;
+    if (!g || g.id == null) continue;
+    const recorded = wasInvited(event, g);
+    if (!(recorded || (byLink && !g.contactAddedAt))) continue;
     out.invited += 1;
     if (rsvpHasResponded(g)) { out.answered += 1; continue; }
-    if (only == null && nudgedRecently(g, now)) { out.recentlyNudged += 1; out.recentAt.push(timeOf(g.nudgedAt)); continue; }
+    if ((only == null || onlyList) && nudgedRecently(g, now)) { out.recentlyNudged += 1; out.recentAt.push(timeOf(g.nudgedAt)); continue; }
     const email = String(g.email || '').trim();
     const phone = digitsOf(g.phone);
     const who = { id: g.id, name: String(g.name || '').trim() };
-    if (byLink) {
+    if (byLink && !recorded) {
       if (phone.replace(/\D/g, '').length >= 7) out.text.push({ ...who, phone });
       else if (email && !isMalformedEmail(email)) out.linkEmailOnly.push(who);
       else out.unreachable.push(who);
@@ -95,6 +104,17 @@ export function nudgeRecipients(event, now, { only } = {}) {
     else out.unreachable.push(who);
   }
   return out;
+}
+
+/**
+ * Can THIS guest be nudged on her own? The bulk nudge's rule, asked for one
+ * guest (`only`), so the guest sheet's "Nudge <name>" and the bulk key never
+ * disagree: a plan shared by the link counts, a per-guest record is not needed.
+ * (Audit 12/17/2026, D1.)
+ */
+export function canNudgeGuest(event, guest, now) {
+  if (!guest || guest.id == null) return false;
+  return nudgeCount(nudgeRecipients(event, now, { only: guest.id })) > 0;
 }
 
 /** How many the one action reaches: "Nudge the N who haven't answered". */

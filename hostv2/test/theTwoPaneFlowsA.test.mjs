@@ -49,23 +49,23 @@ describe('the two-pane flows (After, Calls, Checklist, Guests)', () => {
       expect(src, f).not.toMatch(/[✓✔×✕⌫✎›‹▾▸]/u);
       expect(src, f).not.toMatch(/\p{Extended_Pictographic}/u);
     }
-    expect(read('NeuGuestsPair.jsx')).toContain('<Glyph name="chevron"');
     for (const f of ['NeuCalls.jsx', 'NeuChecklist.jsx']) {
       const src = read(f);
-      const added = src.slice(src.indexOf(f === 'NeuCalls.jsx' ? 'function CallsPair' : 'function UpNext'));
+      const added = src.slice(src.indexOf(f === 'NeuCalls.jsx' ? 'function OpenCalls' : 'function UpNext'));
       expect(added, f).not.toMatch(/<svg\b/);
     }
   });
   it('every piece is a module-level component, so a save never remounts a field being typed in', () => {
-    const want = { 'NeuBx.jsx': ['BxPair', 'BxPane'], 'NeuGuestsPair.jsx': ['Readout', 'Summary', 'NeuGuestsPair'], 'NeuCalls.jsx': ['Chips', 'CallCard', 'CallsPair'], 'NeuChecklist.jsx': ['UpNext'], 'NeuAfterPage.jsx': ['DonePlate', 'StepRows', 'TakeDown', 'DoneStep'] };
+    const want = { 'NeuBx.jsx': ['BxPair', 'BxPane'], 'NeuGuestsPair.jsx': ['Readout', 'Summary', 'NeuGuestsPair'], 'NeuCalls.jsx': ['CallCard', 'OpenCalls'], 'NeuChecklist.jsx': ['UpNext'], 'NeuAfterPage.jsx': ['DonePlate', 'StepRows', 'TakeDown', 'DoneStep'] };
     for (const [f, names] of Object.entries(want)) for (const n of names) expect(read(f), f + ' ' + n).toMatch(new RegExp('^(?:export default )?(?:export )?function ' + n + '\\(', 'm'));
   });
   it('each flow reaches its plates only behind ?neu=1, from the one hook', () => {
     expect(read('PartsKitV2.jsx')).toMatch(/const pair = neuIsOn\(\) && wideBx/);
-    expect(read('CallsPartPage.jsx')).toMatch(/const pair = !!\(neu && common/);
+    // Calls left the two plates for option C (12/17/2026): a card and a list of rows, from the one stylesheet, not from the pair
+    expect(read('CallsPartPage.jsx')).not.toMatch(/common\.pair|BxPair/);
     expect(read('ChecklistPartPage.jsx')).toMatch(/const pair = !!\(neu && common/);
     expect(read('GuestsKitV2.jsx')).toContain('neuGuestsPair: NeuGuestsPair');         // inside the (neu ? { ... } : null) spread
-    expect(KIT).toMatch(/host && host\.neuGuestsPair\) && layout === 'split'/);
+    expect(KIT).toMatch(/host && host\.neuGuestsPair\) && layout !== 'phone'/);   // 12/18/2026: the pair is every tablet width (601 up), not only the split
     expect(read('NeuAfterPage.jsx')).toMatch(/if \(wide && cur !== 'none'\)/);
     // the old page's docked card is not opened beside a pair (it would sit over the right plate)
     expect(read('PartsKitV2.jsx')).toMatch(/auto=\{auto && !pair\}/);

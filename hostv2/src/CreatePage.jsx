@@ -15,6 +15,7 @@
 // only draws it. Every rule carried over keeps the dated reason it was made.
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import CityField from './CityField.jsx';
+import { landOn } from './focusLanding.js';
 import { TierRow } from './parity/askKit';
 import { estimateTotalRange } from '@app/lib/budgetEstimator';
 import { spanNights, localISO } from '@app/lib/dates';
@@ -60,6 +61,7 @@ export default function CreatePage({ c }) {
   // THE FIELD SHOWS ALL OF HER SENTENCE (owner, 12/1/2026). A one-line input cut
   // an 80th-birthday sentence off at "Santa Fe, N"; the textarea grows instead.
   const fieldRef = useRef(null);
+  const [moreKinds, setMoreKinds] = useState(false);   // 'Something else': the rest of the catalog in place of the six chips
   useLayoutEffect(() => {
     const el = fieldRef.current;
     if (!el) return;
@@ -255,19 +257,46 @@ export default function CreatePage({ c }) {
       setSmartText(out);
       setFType(null); setCreateEdit(null);
     };
+    // THE REST OF THE CATALOG. Every HOST_TYPE's lowercase name parses back to itself (test/everyKindInTheListIsHeard), so a pick
+    // composes the same sentence the six chips do and the three questions go on.
+    if (moreKinds) {
+      return (
+        <div className="create-intake" data-more-kinds>
+          <div className="create-q">Pick the closest kind of event</div>
+          {TYPE_GROUPS.map(([group, list]) => (
+            <div key={group}>
+              <div className="shelf-label">{group}</div>
+              <div className="chips">
+                {list.map(t => (
+                  <button key={t} className="chip" aria-pressed={pick.occ === t}
+                    onClick={() => { setIntakePick(prev => ({ ...prev, occ: t })); setMoreKinds(false); }}>{t}</button>
+                ))}
+              </div>
+            </div>
+          ))}
+          <button className="create-more" data-own-words onClick={() => {
+            // The text-field escape: the cursor goes in INSIDE the tap (a phone keyboard opens only for a focus() made in the tap
+            // itself, not from a timer after it) through the one landing.
+            landOn(document.getElementById('smart-text-input'));
+            setMoreKinds(false); setIntakeOpen(false);
+          }}>Describe it in my own words</button>
+          <button className="create-more" data-short-list onClick={() => setMoreKinds(false)}><Glyph name="chevron" back size={12} /> Back to the short list</button>
+        </div>
+      );
+    }
     return (
       <div className="create-intake">
         <div className="create-q">What’s the occasion?</div>
         <div className="chips">
+          {pick.occ && !OCCS.includes(pick.occ) && (
+            <button className="chip" aria-pressed="true" data-picked-kind onClick={() => setP('occ', pick.occ)}>{pick.occ}</button>
+          )}
           {OCCS.map(o => (
             <button key={o} className="chip" aria-pressed={pick.occ === o}
               onClick={() => {
-                // 'Something else' has no honest sentence — back to the field (2026-09-13).
-                if (o === 'Something else') {
-                  setIntakeOpen(false);
-                  setTimeout(() => document.getElementById('smart-text-input')?.focus(), 0);
-                  return;
-                }
+                // 'Something else' opens the REST of the catalog (TYPE_GROUPS, the one list the type browser also reads) in
+                // place of these six (owner 12/17/2026: it used to just close the questions and look like nothing happened).
+                if (o === 'Something else') { setMoreKinds(true); return; }
                 setP('occ', o);
               }}>{o}</button>
           ))}

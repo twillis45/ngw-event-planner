@@ -20,8 +20,11 @@ const clean = (v) => String(v == null ? '' : v).trim();
 // The server's copy is outward.host_name_for (same rule, one fixture).
 const IS_ADDRESS = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const nameOnly = (v) => { const s = clean(v); return IS_ADDRESS.test(s) ? '' : s; };
+// A host line kept as a list ("hostNames": [a, b]) is held to the same rule one
+// entry at a time: addresses dropped, the names joined as the host line reads.
+const namesOnly = (v) => (Array.isArray(v) ? v.map(nameOnly).filter(Boolean).join(' & ') : nameOnly(v));
 export function hostNameFor(event, profile) {
-  return nameOnly(event && event.hostName) || nameOnly(event && event.hostNames) || nameOnly(event && event.host)
+  return namesOnly(event && event.hostName) || namesOnly(event && event.hostNames) || namesOnly(event && event.host)
     || nameOnly(profile && profile.name);
 }
 

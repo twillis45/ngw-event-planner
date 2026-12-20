@@ -1,0 +1,45 @@
+/* WHAT'S COUNTED, THE PANEL (owner 12/17/2026, "combo of A and B"; WhatsCountedParts.jsx).
+   Open parts first, as rows (glyph, name, a light with its word, the reason, the fix as the accent cue);
+   set parts as raised keys, three across, four from 1000px; "counted on their own" as three 44px rows.
+   Keys are the neu key (raised; pressed in = set), the glyph sits in a carved mark, the light is .neu-light.
+   Tokens only (neuTokens.json through theme.js); no colour or size literals. */
+
+/* The bar's Close is the panel's one Close: the word and a close mark, on one 44px row. */
+#whats-counted .wc-bar-c{ display:inline-flex; align-items:center; gap:var(--neu-sp-gapRow); }
+
+.neu-wc-parts{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); margin:0 0 var(--neu-sp-gap); }
+.neu-wc-h{ margin:0; font-size:var(--neu-ty-ask); line-height:1.15; font-weight:800; letter-spacing:-0.01em; color:var(--ink); }
+.neu-wc-sub{ margin:0; font-size:var(--neu-ty-lead); color:var(--muted); }
+.neu-wc-lab{ margin:var(--neu-sp-gapTight) 0 0; font-size:var(--neu-ty-label); font-weight:600; color:var(--muted); }
+.neu-wc-chev{ flex:none; color:var(--faint); }
+
+.neu-wc-rows{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); }
+.neu-wc-row{ display:flex; width:100%; justify-content:flex-start; align-items:center; gap:var(--neu-sp-gap); padding:var(--neu-sp-gap);
+  border-radius:var(--neu-r-row); min-height:var(--neu-sz-rowBig); text-align:left; font:inherit; color:inherit; box-sizing:border-box; }
+.neu-wc-mark{ display:grid; place-items:center; width:var(--neu-sz-tapMin); height:var(--neu-sz-tapMin); flex:none; border-radius:var(--neu-r-mark);
+  background:var(--neu-c-page); box-shadow:var(--neu-carve); color:var(--muted); }
+.neu-wc-m{ display:flex; flex-direction:column; min-width:0; flex:1; }
+.neu-wc-n{ display:flex; align-items:center; gap:var(--neu-sp-gapRow); font-size:var(--neu-ty-lead); font-weight:700; color:var(--ink); }
+.neu-wc-n em{ font-style:normal; font-weight:500; font-size:var(--neu-ty-label); color:var(--muted); }
+.neu-wc-n .neu-light{ flex:none; }
+.neu-wc-w{ font-size:var(--neu-ty-body); color:var(--ink2, var(--muted)); }
+.neu-wc-a{ font-size:var(--neu-ty-body); font-weight:600; color:var(--steel); }
+
+.neu-wc-keys{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--neu-sp-gap); }
+.neu-wc-k{ position:relative; display:flex; flex-direction:column; justify-content:flex-start; align-items:center; gap:var(--neu-sp-gapRow);
+  padding:var(--neu-sp-dnTight) var(--neu-sp-gapTight); min-height:var(--neu-sz-keyTile); border-radius:var(--neu-r-key);
+  text-align:center; font:inherit; color:inherit; box-sizing:border-box; }
+.neu-wc-k .neu-light{ position:absolute; top:var(--neu-sp-gapTight); right:var(--neu-sp-gapTight); }
+.neu-wc-k-i{ color:var(--ink); }
+.neu-wc-k-n{ font-size:var(--neu-ty-label); font-weight:550; line-height:1.2; color:var(--ink); }
+.neu-wc-k-s{ font-size:var(--neu-ty-label); color:var(--muted); }
+@media (min-width:1000px){ .neu-wc-keys{ grid-template-columns:repeat(4, minmax(0, 1fr)); } }
+
+.neu-wc-own{ display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); margin:var(--neu-sp-gap) 0; }
+.neu-wc-own .neu-wc-lab{ margin:0; }
+.neu-wc-own-row{ display:flex; width:100%; align-items:center; justify-content:flex-start; gap:var(--neu-sp-gap); min-height:var(--neu-sz-tapMin);
+  padding:0 var(--neu-sp-gap); border-radius:var(--neu-r-row); font:inherit; font-size:var(--neu-ty-body); color:var(--ink); text-align:left; box-sizing:border-box; }
+.neu-wc-own-i{ flex:none; color:var(--muted); }
+.neu-wc-own-n{ font-weight:600; }
+.neu-wc-own-v{ margin-left:auto; color:var(--muted); text-align:right; }
+.neu-wc-foot{ margin:0 0 var(--neu-sp-gap); font-size:var(--neu-ty-sub); line-height:1.4; color:var(--muted); }

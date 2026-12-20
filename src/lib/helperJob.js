@@ -1,59 +1,78 @@
-// ─── SENDING A HELPER THEIR JOB ─────────────────────────────────────────────
-// hostv2's sendHelperJob, minus the button (B3 day crew, 11/26/2026), so
-// hostv4's "Your day crew" sends exactly the same job:
-//   · helperJobMessage: the ask (lib/helperAsk) with every job the helper holds
-//     and their link; a text to their phone when there is one, else the share
-//     sheet; and whether they have an email for the app to send it to.
+// ─── SENDING A HELPER THEIR JOB — ONE MESSAGE, ONE SHEET (owner, 12/18/2026) ──
+// "Draft helper messages" and "Send <name> their job" open the shell's one comms
+// sheet on the message helperMessageFor writes:
+//   · helperMessageFor: the one composer (doItForMe.draftHelperMessage) fed by
+//     the one reader (helperResponsibility), the run-of-show's own rows for that
+//     person, and their link when there is one; plus how to reach them (a phone
+//     for Text, an email for the app's Email button), both from their guest row.
 //   · helperLinkPatch: which helpers have a link (silent, deduped; a link exists
 //     whether or not the host goes on to send).
-//   · helperHandoffPatch: the send ledger's host-attested handoff, at the moment
-//     her own phone takes the message. Never "Sent".
-//   · helperMintWhy: a failed link in plain words, and that nothing was sent.
+//   · helperLinkNotice: a failed link in plain words, and that the draft goes without it.
 //   · crewRows: one row per helper (lib/helperResponsibility), with their own
 //     answer when they gave one, for the crew page.
+// The handoff record (the ledger's `about`) is the sheet's recordSend.
 import { deriveHelperResponsibilities } from './helperResponsibility';
-import { buildHelperAsk } from './helperAsk';
-import { recordHandoff } from './sendLedger';
+import { draftHelperMessage, helperDayRows } from './doItForMe';
+import { effectiveRos } from './playbooks';
 import { helperAskTitle } from './messageTimeline';
-import { hostNameFor } from './hostNameFor';
+import { greetingName } from './inviteBatch';
 
-const firstOf = (name) => String(name || 'them').split(/\s+/)[0];
+// The name a text calls them (inviteBatch.greetingName): "Aunt Rose", never "Aunt".
+const firstOf = (name) => greetingName(name) || 'them';
 const guestOf = (event, guestId) => (guestId ? ((event && event.guests) || []).find((g) => g && g.id === guestId) : null) || null;
 
-export function helperJobMessage({ event, profile, helperId, code, appUrl }) {
-  const { responsibilities } = deriveHelperResponsibilities(event) || { responsibilities: [] };
-  const mine = (responsibilities || []).filter((x) => x.helperId === helperId);
-  const resp = mine[0];
-  if (!resp) return null;
-  const url = appUrl + '?helper=' + encodeURIComponent(code);
-  const body = buildHelperAsk({
-    event, hostName: hostNameFor(event, profile), helperName: resp.helperName,
-    jobs: mine.map((x) => ({ kind: x.itemType, label: x.label })), url,
-  });
-  const guest = guestOf(event, resp.guestId);
-  const digits = String((guest && guest.phone) || '').replace(/[^+\d]/g, '');
-  const hasEmail = !!String((guest && guest.email) || '').trim();
-  const href = digits ? 'sms:' + digits + '?&body=' + encodeURIComponent(body) : null;
-  return { first: firstOf(resp.helperName), helperName: resp.helperName, body, href, hasEmail, channel: digits ? 'text' : 'share' };
+/**
+ * How to reach one helper, from their guest row (the one place contact lives):
+ * { name, first, phone, email } — digits for a text, a valid address for the
+ * app's Email button; '' for what is not there. null when nobody holds a job
+ * under that id.
+ */
+export function helperReach(event, helperId) {
+  const { helpers } = deriveHelperResponsibilities(event) || { helpers: [] };
+  const h = (helpers || []).find((x) => x.id === helperId);
+  if (!h) return null;
+  const guest = guestOf(event, h.guestId);
+  const email = String((guest && guest.email) || '').trim();
+  return {
+    name: h.name, first: firstOf(h.name),
+    phone: String((guest && guest.phone) || '').replace(/[^+\d]/g, ''),
+    email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : '',
+  };
 }
+
+/**
+ * The one message to one helper: { helperId, name, first, phone, email, title,
+ * subject, body } or null when nobody holds a job under that id. `link` is
+ * their ?helper= page, or '' when none was made.
+ */
+export function helperMessageFor({ event, profile, helperId, link }) {
+  const reach = helperReach(event, helperId);
+  if (!reach) return null;
+  const { helpers, responsibilities } = deriveHelperResponsibilities(event);
+  const h = helpers.find((x) => x.id === helperId);
+  const mine = (responsibilities || []).filter((r) => r.helperId === helperId);
+  let rows = [];
+  try { rows = helperDayRows(effectiveRos(event), h); } catch { rows = []; }
+  const d = draftHelperMessage(event, profile, h, { responsibilities: mine, dayRows: rows, link });
+  return { helperId, ...reach, title: helperAskTitle(h.name), subject: d.subject, body: d.body };
+}
+
+/** The helper's own page, from the code the server minted. */
+export const helperPageUrl = (appUrl, code) => appUrl + '?helper=' + encodeURIComponent(code);
 
 export function helperLinkPatch(event, helperId) {
   const cur = Array.isArray(event && event.helperLinkIds) ? event.helperLinkIds : [];
   return helperId && !cur.includes(helperId) ? { helperLinkIds: [...cur, helperId] } : {};
 }
 
-export function helperHandoffPatch(event, resp, channel, nowIso) {
-  return {
-    sendLedger: recordHandoff(event && event.sendLedger, helperAskTitle(resp.helperName), channel,
-      nowIso || new Date().toISOString(), { kind: 'helper', id: resp.helperId }),
-  };
-}
-
-export function helperMintWhy(kind, first) {
+/** Why there is no link on this draft, in plain words, and that the message goes without it. `kind` is the mint's. */
+export function helperLinkNotice(kind, first) {
   const why = kind === 'signed-out' ? `Sign in to make ${first}’s link.`
     : kind === 'not-found' ? `${first}’s job hasn’t saved to your plan yet. Give it a moment, then try again.`
-      : `Couldn’t make ${first}’s link just now.`;
-  return `${why} Nothing was sent.`;
+      : kind === 'not-configured' ? 'Helper links aren’t switched on here.'
+        : kind === 'no-address' ? `The public link address is missing, so ${first}’s link can’t be made.`
+          : `Couldn’t make ${first}’s link just now.`;
+  return `${why} This message goes without it.`;
 }
 
 // `answers` is the latest answer per helper through their link, keyed by

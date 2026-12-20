@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { changedFields } from '@app/lib/formPatch';
 
@@ -25,5 +26,18 @@ describe('a form save writes only the fields she changed', () => {
   });
   it('only the named keys are written', () => {
     expect(changedFields({}, { hashtag: 'x', honoree: 'Dana' }, KEYS)).toEqual({ honoree: 'Dana' });
+  });
+});
+
+// THE JUMP-MENU DOOR (P0-1 neighbor check): the edits are derived from whether the form is open,
+// in ONE place, so no door can leave a stale edit behind. A reset per door is what let the jump
+// menu (and Sections) shadow a newer answer with the words she typed last time.
+describe('the form edits live exactly as long as the form is open', () => {
+  const src = readFileSync(new URL('../src/HostShellV2.jsx', import.meta.url), 'utf8');
+  it('one effect seeds on open and drops on close, from the sheet itself', () => {
+    expect(src).toMatch(/if \(meaningFormOpen && !meaningEdits\) setMeaningEdits\(\{\}\);\s*else if \(!meaningFormOpen && meaningEdits\) setMeaningEdits\(null\);/);
+  });
+  it('no door resets the edits on its own', () => {
+    expect(src.match(/setMeaningEdits\(null\)/g) || []).toHaveLength(1);
   });
 });

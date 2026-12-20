@@ -1,0 +1,140 @@
+/* ─── ONE TOP FOR EVERY PANEL (owner 12/18/2026: "inconsistent panel edges at the top of screens", desktop, landscape and wide) ───
+   On the side-rail stage the sidebar is a plate that starts at the stage's top padding. Every content plate starts on that same line:
+   --neu-panel-top, the stage's own top padding (stageY on a desktop, stageXIL where the stage is the iPad landscape's). Before, each
+   screen found its own: Seats, Space and Venue started 12px in (the pane's gap, not the stage's), and Your checklist, Your money and
+   Food hung their plates under a Back link and a title (60px and more lower).
+   The sidebar is the way out and names the part, so on this stage a part page does not draw its own Back or its title (hiring and
+   venue already did not): its ⋯ menu stays, riding the first line of the plates' top right. The title stays in the page for a screen
+   reader. Screens that are not on this stage (the phone, the tall iPad) keep their Back and title as they were. */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"]{ --neu-panel-top:var(--neu-sp-stageY); --neu-panel-x:var(--neu-sp-stageX); }
+@media (max-width:1279px){ .stagewrap[data-neu][data-shell="side"][data-rail="1"]{ --neu-panel-top:var(--neu-sp-stageXIL); --neu-panel-x:var(--neu-sp-stageXIL); } }
+
+/* the two-pane screens (Seats, Space, Venue, Risks): the panes keep the stage's top and bottom, as the sidebar does */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk.gk-part .tablet .view.neu-bx{ padding-top:var(--neu-panel-top); padding-bottom:var(--neu-panel-top); }
+
+/* the part pages with a header line (Your checklist, Your money, Food): the plates start at the stage's top */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk.gk-part .tablet .view:has(> .partpage){ border-top-width:0; padding-top:var(--neu-panel-top); }
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk.gk-part .tablet .view:has(> .partpage) > .navbar{ display:none; }
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk.gk-part .tablet .view:has(> .partpage) > .ltrow{
+  position:relative; z-index:5; height:0; min-height:0; margin:0; padding:0; overflow:visible; justify-content:flex-end; align-items:flex-start;
+}
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk.gk-part .tablet .view:has(> .partpage) > .ltrow .lt{
+  position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+}
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk.gk-part .tablet .view:has(> .partpage) > .ltrow :is(.ic, button){
+  transform:translate(calc(-1 * var(--neu-sp-gapRow)), calc(-1 * var(--neu-sp-gapRow)));
+}
+/* Your checklist drew its two plates one step (12px) down inside the page; they start at the page's top */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk.gk-part .tablet .view:has(> .partpage) .neu-ck{ margin-top:0; }
+/* the kit's 60px band behind its Back link (a scrim over the top of the scroll area) is not needed once Back is gone, and it cut the plates' tops */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk.gk-part .tablet .gk-app:has(> .view > .partpage)::before{ display:none; }
+/* the page's one lit key rides the top right of a single-column page as a pill (Your checklist, Space, seats & helpers at 1024 and below); it keeps to the plate's first line, left of the ⋯ menu, instead of the header band that is gone */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk.gk-part .tablet .gk-app:has(> .view > .partpage) > .action{
+  top:calc(var(--neu-panel-top) + 6px); right:calc(var(--neu-panel-x) + 10px);
+}
+
+/* the guests kit's two top views (Guests, and Updates and questions under Messages) are the same page: no Back, no title over the plates, the menu and the add key on the first line */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk[data-guests-kit] .tablet .gk-app:has(> .view[data-view="guests"], > .view[data-view="updates"])::before{ display:none; }
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk[data-guests-kit] .tablet .view:is([data-view="guests"], [data-view="updates"]){ border-top-width:0; padding-top:var(--neu-panel-top); }
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk[data-guests-kit] .tablet .view:is([data-view="guests"], [data-view="updates"]) > .navbar{ display:none; }
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk[data-guests-kit] .tablet .view:is([data-view="guests"], [data-view="updates"]) > .ltrow{
+  position:relative; z-index:5; height:0; min-height:0; margin:0; padding:0; overflow:visible; justify-content:flex-end; align-items:flex-start;
+}
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk[data-guests-kit] .tablet .view:is([data-view="guests"], [data-view="updates"]) > :is(h1.lt, .lt){
+  position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+}
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk[data-guests-kit] .tablet .view:is([data-view="guests"], [data-view="updates"]) > .ltrow :is(.ic, button){
+  transform:translate(calc(-1 * var(--neu-sp-gapRow)), calc(-1 * var(--neu-sp-gapRow)));
+}
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk[data-guests-kit] .tablet .view:is([data-view="guests"], [data-view="updates"]) > .ltrow .lt{
+  position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+}
+
+/* ─── THE SCREEN'S NAME: ONE STYLE (src/neuScreenName.js adds it as the first line of the first plate; a sheet's #sheet-title wears the same type) ───
+   The name is laid over the plate's own top padding and the plate's content is moved down by one line (--sn-h), so nothing in the plate's own
+   layout (grid rows, flex columns, fixed heights) gains a child or changes. The script reads the plate's padding into --sn-pt/--sn-top/--sn-left. */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"]{ --neu-sn-h:calc(24px + var(--neu-sp-gapRow)); }
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] :is(.neu-screen-name, #sheet-title){
+  box-sizing:border-box; margin:0; padding:0; text-align:left; text-transform:none;
+  font:600 20px/24px var(--font-display, inherit); letter-spacing:-.01em; color:var(--ink, inherit);
+}
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .neu-screen-name{
+  position:absolute; z-index:6; top:var(--sn-top, 14px); left:var(--sn-left, 16px); max-width:calc(100% - var(--sn-left, 16px) - 64px);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none;
+}
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-sn-host]{ padding-top:calc(var(--sn-pt, 0px) + var(--neu-sn-h)) !important; }
+
+/* an eyebrow that was only the screen's name (src/neuScreenName.js hides it: the name is already the plate's first line) */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-sn-dup]{ display:none !important; }
+
+/* ─── A SHORT SIDEBAR SCROLLS AS ONE (owner 12/18/2026, Venue at 860x430) ───
+   The key grid is the sidebar's scroller (neu-vp-shell.css). On a short window it was squeezed to one line (19px) under the four places, so the
+   keys read as cut off under "After". Under 900px of height (the grid's first five rows, through Calendar and Calls, need about 890px) the grid stops being its own scroller and the WHOLE sidebar scrolls, so every key
+   (down to Settings) is reachable by one scroll. Taller windows keep the grid as the scroller. Scoped to the rail stage; pinned by e2e/railKeysReachable.spec.mjs. */
+@media (max-height: 899px){
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail{ overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:has(.srail-prog){ flex:none; overflow:visible; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail > *{ flex-shrink:0; }
+}
+
+/* the part's progress line (.neu-dt-kick), inside the first plate as the row under the name (src/neuScreenName.js, one class for every part page).
+   Its own row above the plate collapses to nothing so the plate starts on the sidebar's top line; the script walks the line into the plate. */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view > .neu-dt-kick{ position:relative; z-index:30; height:0; min-height:0; margin:0; padding:0; overflow:visible; }
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-sn-host][data-sn-has-prog]{ padding-top:calc(var(--sn-pt, 0px) + var(--neu-sn-h) + 28px) !important; }
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view > .neu-dt-kick[data-sn-kick-off]{ visibility:hidden; }
+/* 900px and taller: the grid keeps its own scroller and shows the keys through Calendar and Calls whole. Its caption and top pad gave up what it needed for that
+   (the 1440x900 sidebar had the last row 12px short, measured on the base build as well as this one). */
+@media (min-height: 900px){
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:has(.srail-prog) > .srail-gt{ margin-top:0; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:has(.srail-prog){ padding-top:0; margin-top:0; }
+}
+
+/* ─── ONE MIDDLE-PLATE WIDTH (owner 12/18/2026: "as screens get wider the middle represents differently") ───
+   The first plate was as wide as its window allowed (Seats, Space, Venue 424, 504, 624, 624; Your checklist 432, 512, 632, 632; Calendar 454, 552, 792,
+   792) while Your money and Food held 470. ONE token is the most any first plate is wide: the colMain column of Your money and Food. A narrower window
+   gives it what it has; the plate beside it takes the rest, and the plates of the group fill the stage from one gutter to the next (the group starts at the sidebar's own stageX margin and ends stageY from the window's edge, the existing token relationship). Pinned by e2e/oneMiddlePlateWidth.spec.mjs. */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"]{ --neu-mid-plate-max:var(--neu-sz-colMain); }
+@media (min-width:1280px){
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view.neu-bx > .neu-bx-pane:first-child,
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-ck .neu-bx > .neu-bxp:first-child,
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-neu-cal-cols] > [data-neu-cal-month-plate]{ max-width:var(--neu-mid-plate-max); }
+  /* a flex first plate asks for the token (then gives way), as the Checklist grid's first track does, so these screens split their row alike */
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view.neu-bx > .neu-bx-pane:first-child,
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-neu-cal-cols] > [data-neu-cal-month-plate]{ flex:0 1 var(--neu-mid-plate-max); }
+  /* the right plate takes what the stage has left, so sidebar | middle | right fill the stage: one gutter between the plates (the grid and flex gap, gapWide), one inset
+     at both ends of the group (stageY, as Seats, Space, Venue, Your money and Food already had). Your checklist's grid and the Calendar's two plates followed the old
+     track widths after the cap, which left an empty strip beside them. */
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-ck .neu-bx{ grid-template-columns:minmax(0, var(--neu-mid-plate-max)) minmax(0, 1fr); }
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view:has(> .partpage > .neu-ck){ padding-inline:var(--neu-sp-stageY); }
+  .stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .sheet > .sheet-body:has(> [data-calendar] [data-neu-cal-cols]){ padding-inline:var(--neu-sp-stageY); }
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-neu-cal-cols] > .neu-cal-plate.is-rail{ flex:1 1 0; }
+}
+/* a two-pane plate that scrolls fades its bottom edge into the plate, so a guest-table bubble is not cut by a hard edge (Seats, Space, Venue, Risks; from 1280, the rail stage).
+   The fade is one pad tall and its box starts where the content ends (margin-top takes back the pane's row gap, margin-bottom its own height), so it takes no room in the flow, sits in the pane's bottom padding and adds NO scroll: a pane whose content fits
+   does not move. scroll-padding-bottom keeps a row reached with Tab clear of it. */
+@media (min-width:1280px){
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view.neu-bx > .neu-bx-pane{ scroll-padding-bottom:var(--neu-sp-pad); }
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view.neu-bx > .neu-bx-pane::after{
+    content:''; flex:none; position:sticky; bottom:0; height:var(--neu-sp-pad); margin-top:calc(-1 * var(--neu-sp-gap)); margin-bottom:calc(-1 * var(--neu-sp-pad)); margin-inline:calc(-1 * var(--neu-sp-pad));
+    background:linear-gradient(to bottom, transparent, var(--neu-c-page)); pointer-events:none; z-index:4;
+  }
+}
+
+/* 1280 to 1439: the first plate takes no more than an even share of its row, so the plate beside it (the floor plan, the Calendar's list) keeps the same width and is not squeezed
+   into overlapping tables or a title that runs into its button. From 1440 an even share is wider than the token and the token is the width. */
+@media (min-width:1280px) and (max-width:1439px){
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view.neu-bx > .neu-bx-pane:first-child,
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-neu-cal-cols] > [data-neu-cal-month-plate]{ flex:1 1 0; }
+  /* the Checklist grid's first track is the token or the even share of the row, whichever is less, like the flex screens: its plates stay one gutter apart all through the band */
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-ck .neu-bx{ grid-template-columns:minmax(0, min(var(--neu-mid-plate-max), calc((100% - var(--neu-sp-gapWide)) / 2))) minmax(0, 1fr); }
+  /* the floor plan's four columns of tables are spaced by the floor's width, which an even share leaves a little too narrow for the full-size table: the tables are --neu-floor-fit
+     of their size here so no two touch (their own size and their place on the floor both follow it) */
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"]{ --neu-floor-fit:.85; }
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-bx-floor > .neu-bx-puck{
+    width:calc(var(--neu-sz-puck) * var(--neu-floor-fit)); height:calc(var(--neu-sz-puck) * var(--neu-floor-fit));
+    left:calc(var(--neu-sz-puck) * var(--neu-floor-fit) / 2 + var(--x) * (100% - var(--neu-sz-puck) * var(--neu-floor-fit))); top:calc(var(--neu-sz-puck) * var(--neu-floor-fit) / 2 + var(--y) * (100% - var(--neu-sz-puck) * var(--neu-floor-fit)));
+  }
+}
+
+/* a long unbroken word in a Checklist step wraps inside its plate instead of widening it (the plates' tracks are minmax(0, …) and may not grow) */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-ck .neu-bxp{ overflow-wrap:anywhere; }

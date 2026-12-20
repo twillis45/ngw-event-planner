@@ -64,7 +64,8 @@ export const STEP_TARGETS = Object.freeze({
   list: { label: 'Open the list', route: FOOD },
   bringing: { label: 'Name who’s bringing what', route: { tab: 'Planning', focusField: 'bringing' } },
   diet: { label: 'Open the allergy counts', route: { tab: 'Planning', focusField: 'fp-diet' }, editor: 'diet' },
-  vendors: { label: 'Line them up', route: firstUndoneVendorRoute },
+  // Names the page it opens (People you're hiring), as 'Open guests' and 'Open the day plan' do (UX_06; click audit 12/18/2026).
+  vendors: { label: 'Open hiring', route: firstUndoneVendorRoute },
   'vendor-docs': { label: 'Open the paperwork', route: (e) => ({ ...firstUndoneVendorRoute(e), vendorSection: 'documents' }) },
   'vendor-deliveries': { label: 'Check the delivery times', route: deliveryVendorRoute },
   'vendors-tab': { label: 'Open your vendors', route: { tab: 'Vendors' } },
@@ -125,7 +126,10 @@ export const STEP_TARGETS = Object.freeze({
   // Risk targets (a risk's "Plan for this" and the step its mitigation becomes).
   rain: { label: 'Plan for weather', route: { focusField: 'rain-plan' }, editor: 'rain' },
   seating: { label: 'Open seating', route: { tab: 'Seating' } },
-  timeline: { label: 'Open the timeline', route: { tab: 'Timeline' } },
+  // A target's label names the screen its route lands on (resolveRoute: tab 'Timeline' opens the checklist sheet, 'Event Day Schedule' the Day).
+  // 'timeline' is a risk whose fix is a step to do ahead; 'schedule' is a risk about how the day itself runs.
+  timeline: { label: 'Open your checklist', route: { tab: 'Timeline' } },
+  schedule: { label: 'Open The Day', route: { tab: 'Event Day Schedule' } },
   'budget-tab': { label: 'Open your money', route: { tab: 'Budget' } },
   food: { label: 'Open the food plan', route: { tab: 'Planning', focusField: 'food' } },
 });
@@ -291,9 +295,20 @@ export function stepIsSetComposite(event, row) {
   return resolveAnsweredCopy(true, st.compositeByAnswer, event) === true;
 }
 
+// The steps that are ONE hire: the Hiring role their step is about, declared here by the step's id (never its words). The step's button
+// opens Hiring on that role's Hire key, not on whichever role is first.
+export const STEP_HIRES = Object.freeze({ t_bookdj: 'DJ', t_music: 'DJ' });
+/** withHiredRole(event, row, target) → the target, its route naming the role to land on when the step is one hire. */
+export function withHiredRole(event, row, t) {
+  if (!t || !t.route || t.key !== 'vendors') return t;
+  const st = declaredStepFor(event, row);
+  const role = st && STEP_HIRES[st.id];
+  return role ? { ...t, route: { tab: 'Vendors', focusField: 'vendor-add', vendorRole: role } } : t;
+}
+
 /** stepTargetFor(event, row) → targetFor(stepTargetKey(event, row), event). */
 export function stepTargetFor(event, row) {
-  return targetFor(stepTargetKey(event, row), event);
+  return withHiredRole(event, row, targetFor(stepTargetKey(event, row), event));
 }
 
 /** Every declared step a playbook can put on a checklist (the census walks it). */

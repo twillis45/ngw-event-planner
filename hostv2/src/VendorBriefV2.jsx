@@ -31,6 +31,7 @@ import { buildConfirmationPayload } from '@app/lib/vendorBriefConfirm';
 import { snapshotStillLive } from '@app/lib/vendorBriefSunset';
 import { briefShowsHeadcount, briefFeedsGuests, briefDietLine } from '@app/lib/vendorBrief';
 import { formatPhoneUS } from '@app/lib/contactFormat';
+import { hostNameFor } from '@app/lib/hostNameFor';
 import ContactInput from './ContactInput.jsx';
 import ContactLink, { contactHref } from './ContactLink.jsx';
 import { toneVarsFor } from './inviteShared.js';
@@ -67,7 +68,8 @@ const safeLogo = (src) => (/^(data:image\/|https:\/\/)/i.test(String(src || ''))
 // Who the brief is FROM. A planner's business name, else the host's own name,
 // else the person in the profile — and with none, a neutral "the host", never
 // "your event planner" (finding 2): most people sending a brief are hosting.
-const senderOf = (b) => String(b.plannerBusiness || b.hostName || b.plannerName || '').trim();
+// hostNameFor reads the brief's host line, then the profile name (plannerName): an address is neither.
+const senderOf = (b) => String(b.plannerBusiness || '').trim() || hostNameFor(b, { name: b.plannerName });
 
 // Who the vendor calls on the day: the contact the host named for this event
 // (finding 3), else the host.
@@ -76,7 +78,7 @@ function dayOfContact(b) {
   const phone = String(b.briefContactPhone || '').trim();
   if (name || phone) return { name, phone, email: '', website: '', ig: '', named: true };
   return {
-    name: String(b.plannerName || b.hostName || '').trim(),
+    name: hostNameFor({ hostName: b.plannerName }) || hostNameFor(b),   // her name, else the host line; never an address
     phone: String(b.plannerPhone || '').trim(),
     email: String(b.plannerEmail || '').trim(),
     website: String(b.plannerWebsite || '').trim(),

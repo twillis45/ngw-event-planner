@@ -5,24 +5,23 @@
 // food plan's own answers, so the menu sees it. Saves go through the kit's one write path, so Undo is the page's own.
 import { useState } from 'react';
 import { travelersOf, setTraveler, toggleIn, travelerFoodPatch, travelerGaps, TRAVELER_ALLERGIES, TRAVELER_DIETS } from '@app/lib/travelers';
+import CompactOptions from './CompactOptions.jsx';
 import './neu-travelers.css';
 
 export default function PairTravelers({ ev, save, nav }) {
   const [ts, setTs] = useState(() => travelersOf(ev));
   const commit = (next, msg) => { setTs(next); save({ patch: { travelers: next, ...travelerFoodPatch(ev, next) }, msg: msg || 'Saved.' }); };
   const gaps = travelerGaps(ev, ts);
-  const field = (i, key, label, props = {}) => (
-    <label className="pt-f"><span className="pt-l">{label}</span>
+  const field = (i, key, label, props = {}, span = 'half') => (
+    <label className={'pt-f pt-' + span}><span className="pt-l">{label}</span>
       <input className="field" value={ts[i][key]} aria-label={label + ', traveler ' + (i + 1)} {...props}
         onChange={(e) => setTs(setTraveler(ts, i, { [key]: e.target.value }))}
         onBlur={() => commit(ts)} /></label>
   );
-  const chips = (i, key, options, label) => (
-    <div className="pt-chips" role="group" aria-label={label + ', traveler ' + (i + 1)}>
-      {options.map((o) => (
-        <button key={o} type="button" className="pt-chip" data-on={ts[i][key].includes(o) ? '' : undefined} aria-pressed={ts[i][key].includes(o)}
-          onClick={() => commit(setTraveler(ts, i, { [key]: toggleIn(ts[i][key], o) }))}>{o}</button>))}
-    </div>
+  // A long pick-several list is one row and a key (CompactOptions); the options stay lib/travelers' own.
+  const group = (i, key, options, label, extra = {}) => (
+    <CompactOptions group={key} label={label} who={'traveler ' + (i + 1)} options={options} value={ts[i][key]}
+      onToggle={(o) => commit(setTraveler(ts, i, { [key]: toggleIn(ts[i][key], o) }))} {...extra} />
   );
   return (
     <main className="view" data-view="pair-travelers">
@@ -36,14 +35,12 @@ export default function PairTravelers({ ev, save, nav }) {
       {ts.map((t, i) => (
         <section key={i} className="pt-plate" data-traveler={i}>
           <h2 className="pt-h">{t.name || 'Traveler ' + (i + 1)}</h2>
-          {field(i, 'name', 'Name as it is on their ID', { autoComplete: 'off' })}
-          {field(i, 'birthday', 'Birthday', { type: 'date' })}
-          {field(i, 'passportExpiry', 'Passport expires', { type: 'date' })}
-          <h3 className="pt-g pt-allergy">Allergies</h3>
-          <p className="pt-note">Pick every one that applies. Ask about ingredients at every meal and read the labels.</p>
-          {chips(i, 'allergies', TRAVELER_ALLERGIES, 'Allergies')}
-          <h3 className="pt-g">Diets</h3>
-          {chips(i, 'diets', TRAVELER_DIETS, 'Diets')}
+          {field(i, 'name', 'Name as it is on their ID', { autoComplete: 'off' }, 'third')}
+          {field(i, 'birthday', 'Birthday', { type: 'date' }, 'third')}
+          {field(i, 'passportExpiry', 'Passport expires', { type: 'date' }, 'third')}
+          {group(i, 'allergies', TRAVELER_ALLERGIES, 'Allergies', { warn: true, summarize: (o) => o.replace(/ allergy$/, ''),
+            note: 'Pick every one that applies. Ask about ingredients at every meal and read the labels.' })}
+          {group(i, 'diets', TRAVELER_DIETS, 'Diets')}
           {field(i, 'access', 'Anything that needs planning around (mobility, a seat, medicine)')}
           {field(i, 'emergency', 'Emergency contact, a name and a phone')}
         </section>))}

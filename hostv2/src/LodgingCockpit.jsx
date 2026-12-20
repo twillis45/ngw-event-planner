@@ -56,6 +56,7 @@ import ContactLink, { contactHref } from './ContactLink.jsx';
 import { draftLodgingNote } from '@app/lib/doItForMe';
 import { saveCustomEvents } from '@app/lib/customEventStore';
 import { venueFor, formatVenueAddress } from '@app/lib/venueFor';
+import { typedPlaceEdit } from '@app/lib/typedPlaceEdit';
 import { proposeTownFromHeard } from '@app/lib/cityText';
 import { settleChoicePatch } from '@app/lib/choiceProvenance';
 import { spanNights } from '@app/lib/dates';
@@ -624,7 +625,8 @@ function VenueInPlace({ event, patch, onClose }) {
   const [v, setV] = useState(() => { try { return String(venueFor(event).display || '').trim(); } catch { return ''; } });
   const ref = useRef(null);
   useEffect(() => { const t = setTimeout(() => { if (ref.current) landOn(ref.current); }, 30); return () => clearTimeout(t); }, []);
-  const save = () => { const t = v.trim(); if (!t) { if (ref.current) landOn(ref.current); return; } patch({ venue: t }); onClose(); };
+  // A typed place saves through typedPlaceEdit, the one rule every typed place uses: an address keeps its ZIP, state and town.
+  const save = () => { const t = v.trim(); const ed = t ? typedPlaceEdit(event, t) : { error: true }; if (ed.error) { if (ref.current) landOn(ref.current); return; } patch(ed.patch); onClose(); };
   return (
     <Panel label="THE VENUE">
       <p className="lc-note">Where the event happens. Rooms are chosen near it.</p>

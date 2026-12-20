@@ -1,0 +1,23 @@
+{
+ "plateKeys": [],
+ "keys": [
+  "Answer the 2 meal questions"
+ ]
+}
+---
+Your plan
+Meals & groceries
+⋯
+
+Food for the trip
+
+Dining out
+
+Nothing to shop for
+
+No kitchen on this trip, so you will eat out. What you plan for meals is under Food across the trip.
+
+Food across the trip
+Start to finish
+0 of 2 done
+Answer the 2 meal questions

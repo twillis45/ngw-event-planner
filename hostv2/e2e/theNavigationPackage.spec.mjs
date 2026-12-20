@@ -205,7 +205,7 @@ test.describe('phone 390x844', () => {
     for (const s of segs.filter((x) => x.state !== 'now')) expect(lit[0].h, 'the lit segment is thicker').toBeGreaterThan(s.h);
     // It opens What's counted in place (cohesion F3, 11/24/2026), so its glyph
     // is the disclosure ▾, not the navigation ›.
-    await expect(page.locator('[data-pp-line]')).toHaveText('3 of 6 handled · What’s counted ▾');
+    await expect(page.locator('[data-pp-line]')).toHaveText('3 of 6 basics set · What’s counted ▾');
     const txt = await boardText(page);
     expect(txt).not.toMatch(/\bNOW\b/);
     expect(txt).not.toMatch(/this one first/i);
@@ -217,7 +217,7 @@ test.describe('phone 390x844', () => {
     await expect(page.locator('#whats-counted')).toHaveAttribute('inert', '');
     await page.locator('[data-pp-line]').click();
     await expect(page.locator('#whats-counted')).not.toHaveAttribute('inert', '');
-    await expect(page.locator('#whats-counted')).toContainText('Your plan, part by part', { ignoreCase: true });
+    await expect(page.locator('#whats-counted [data-wc-head]')).toBeVisible();
     expect(await page.locator('#whats-counted').count()).toBe(1);
     // ...and so do the bars. (Opening scrolls smoothly to the panel; let it land.)
     await page.waitForTimeout(800);

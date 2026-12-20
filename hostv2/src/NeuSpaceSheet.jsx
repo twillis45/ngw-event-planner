@@ -1,19 +1,25 @@
-// ─── SPACE, SEATS & HELPERS: THE SHEET, REBUILT (owner, 12/15/2026: "i believe this is a reskin") ─────────────────────────────
-// The old sheet was a stack of the app's loose lines with depth painted on: a hero, a bold sentence that repeated the rows under
-// it, prose used as row labels, pills that decorated, a seating sentence with two bare keys. This is the canvas's structure
-// (SS1 / BX-space-D, docs/audits/2026-12-15_SPACE_REBUILD.md) in the app's grammar. Four properties, from the leaders:
-//   1. ONE status is the hero and it names the one next action (the place checks: "2 of 4 set", "Next: Parking & access").
-//   2. Every open item is one row: the WHOLE row is the door, with its state (Set / Open) and a short name, never a sentence.
-//   3. Seating is a result with a stepper: "25 guests · tables of 8 · 4 tables", the math visible, not a paragraph.
-//   4. Helpers are people with a job each and the confirm is on the row; the empty state says what to do.
-// It renders and calls back: every write (patchEvent, the place editors, the helper add, confirm) is the shell's own and is
-// passed in. No data logic lives here. It serves both looks (tokens only; the depth look draws the plates over the same markup).
-import { useState } from 'react';
+// ─── SPACE, SEATS & HELPERS: PEOPLE AND THINGS (owner, 12/18/2026: "go with your recommendations", Option 2) ──────────────────
+// The first rebuild (12/15) sorted the sheet by topic and left the chasing at the bottom, 1.75 screens down at 390. The host's job here is
+// to decide the room, line up what is needed and who does it, then CHASE: who has not said yes, what has not come back, what is still to get.
+// So the top is that one list, and each row's one quiet key does the job where it stands:
+//   Waiting on   N open       a helper who has not confirmed ("They confirmed"), a borrowed item not back ("It's back"), and ONE row for
+//                             the supplies still needed ("See list"). "Draft helper messages" closes the list. Counted by lib/spaceWaiting.
+//   Set up       seating (guests, tables of N, a stepper), the full supplies list, Add a helper, Add something borrowed, and "About the
+//                the place": the few editors that have no other home (indoors or outside, destination, the place notes).
+// "They confirmed" is the HOST recording what the helper told them: it writes through the shell's one helperConfirmed writer, the same
+// word and path as the old "Confirmed" row, and never claims the helper answered in the app. No new data, no new writers: it renders
+// and calls back. Two columns from 700 wide (Waiting on left, Set up right) by a CSS media query; one column on a phone.
+// No lit key: UX_11 allows one lit key per screen and none of these is the screen's one real next step.
+import { useState, useEffect, useRef } from 'react';
 import { Glyph } from './glyphs';
-import { Eyebrow, BigValue, GuideLine } from './parity/askKit';
+import { helperWord } from '@app/lib/helperResponsibility';
+import { spaceWaiting } from '@app/lib/spaceWaiting';
+import { Eyebrow, BigValue } from './parity/askKit';
 import './space-sheet.css';
 
 const Chev = () => <Glyph name="chevron" size={12} className="fstat-chev" />;
+// The place notes that have no other editor anywhere in the app (loadIn, contact, rules) and parking's row door: the only place keys kept here.
+const NOTE_KEYS = ['parking', 'loadIn', 'contact', 'rules'];
 
 /** A row that is one door: a short name, one line under it, its state, a chevron. Whole row is the control. */
 function Row({ name, sub, state, stateLabel, onClick, expanded, children, ...rest }) {
@@ -30,146 +36,194 @@ function Row({ name, sub, state, stateLabel, onClick, expanded, children, ...res
   );
 }
 
+/** A waiting row: who or what, one line under it, and the one quiet key that does the job. */
+function WaitRow({ kind, id, name, sub, keyLabel, keyAria, onKey }) {
+  return (
+    <div className="nsp-row nsp-row-plain nsp-wait" data-wait-row={kind} data-wait-id={id}>
+      <span className="nsp-rowtxt"><span className="nsp-name">{name}</span><span className="nsp-sub">{sub}</span></span>
+      <button type="button" className="nsp-mini nsp-key" aria-label={keyAria} onClick={onKey}>{keyLabel}</button>
+    </div>
+  );
+}
+
 export default function NeuSpaceSheet({
-  place, renderEditor, openKey, onRow, onRain,
+  place, renderEditor, openKey, onRow,
   indoorOutdoor, onIndoorOutdoor, guess, onGuess,
   destination, onDestination,
-  dates, onDates, spanWhy, days, onDays, decor, onDecor,
-  seat, bring, borrowed, helpers,
+  seat, bring, supplies, borrowed, helpers, askedBorrowed, focus,
 }) {
-  const [addOpen, setAddOpen] = useState(null); // null = follows "no helpers yet"; a click decides it
-  const rows = place.rows;
-  const done = rows.filter((r) => r.state === 'handled').length;
-  const open = rows.filter((r) => r.state !== 'handled');
-  const next = open[0] || null;
-  const doorOf = (r) => (r.key === 'rain' ? onRain : () => onRow(r));
+  const [addHelper, setAddHelper] = useState(false);
+  const [addBorrowed, setAddBorrowed] = useState(!!askedBorrowed && borrowed.list.total === 0);
+  const [suppliesOpen, setSuppliesOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(!!openKey || focus === 'indoors');   // a deep link to a place note, or the part page's "Indoors or outside" door, lands in it
+  const [doneOpen, setDoneOpen] = useState(false);
+  const suppliesRef = useRef(null);
+  const waitRef = useRef(null);
+  useEffect(() => { if (openKey) setAboutOpen(true); }, [openKey]);
+  // "Return the borrowed projector" opens the sheet on the borrowed rows: bring the first one into view.
+  useEffect(() => {
+    if (!askedBorrowed || !waitRef.current) return;
+    const el = waitRef.current.querySelector('[data-wait-row="borrowed"]');
+    if (el && el.scrollIntoView) { try { el.scrollIntoView({ block: 'nearest' }); } catch { /* the sheet top is still the landing */ } }
+  }, [askedBorrowed]);
+
+  const w = spaceWaiting({ jobs: helpers.rows, borrowed: borrowed.list, supplies });
   const hasHelpers = helpers.rows.length > 0;
-  const formOpen = addOpen === null ? !hasHelpers : addOpen;
+  const noteRows = (place.rows || []).filter((r) => NOTE_KEYS.includes(r.key));
+  const doneCount = w.done.helpers.length + w.done.borrowed.length;
+  const seeList = () => {
+    setSuppliesOpen(true);
+    setTimeout(() => { try { suppliesRef.current && suppliesRef.current.scrollIntoView({ block: 'nearest' }); } catch { /* the list is open either way */ } }, 0);
+  };
+  const addBorrowedHere = () => { borrowed.onAdd(); };
+
   return (
-    <>
-      <div className="panel nsp-hero" data-space-hero data-space-sheet>
-        <Eyebrow>The place</Eyebrow>
-        <BigValue style={{ fontVariantNumeric: 'tabular-nums' }}>{rows.length ? `${done} of ${rows.length} set` : 'Not started'}</BigValue>
-        {!rows.length ? <GuideLine>Name the place and the arrival, parking, and rain checks follow.</GuideLine>
-          : next ? <GuideLine>Still open: {open.map((r) => r.label.toLowerCase()).join(', ')}.</GuideLine>
-            : <GuideLine>Every place check is settled.</GuideLine>}
-        {next ? (
-          <button type="button" className="nsp-next" data-space-next onClick={doorOf(next)}>
-            <span className="nsp-next-t">Next: {next.label}</span>
-            <Chev />
-          </button>
-        ) : null}
+    <div className="nsp-cols" data-space-cols>
+      <div className="nsp-col nsp-col-wait">
+        <div className="panel nsp-hero" data-space-hero data-space-sheet>
+          <Eyebrow>Waiting on</Eyebrow>
+          <BigValue valueProps={{ 'data-space-open': w.open }}>{w.open ? `${w.open} open` : 'Nothing waiting'}</BigValue>
+        </div>
+
+        <section className="panel nsp-group" aria-label="Waiting on" data-space-waiting ref={waitRef}>
+          {w.helpers.map((h) => (
+            <WaitRow key={'h-' + h.id} kind="helper" id={h.id} name={h.name} sub={h.sub} keyLabel="They confirmed"
+              keyAria={`Mark that ${h.name} confirmed ${h.sub}`} onKey={() => helpers.onConfirm(h.ids, h.name, true)} />
+          ))}
+          {w.borrowed.map((r) => (
+            <WaitRow key={'b-' + r.id} kind="borrowed" id={r.id} name={r.what}
+              sub={<><span className="nsp-state" data-state="neutral">Not back</span>{' · ' + (r.from ? 'from ' + r.from : 'not sure who')}</>}
+              keyLabel="It’s back" keyAria={'Mark returned: ' + r.what} onKey={() => borrowed.onBack(r, true)} />
+          ))}
+          {w.supplies ? (
+            <WaitRow kind="supplies" id="supplies" name={w.supplies.count + (w.supplies.count === 1 ? ' supply still needed' : ' supplies still needed')}
+              sub={w.supplies.sub} keyLabel="See list" keyAria="See the supplies list" onKey={seeList} />
+          ) : null}
+          {w.open === 0 ? (
+            <p className="nsp-empty" data-waiting-empty>{w.tracked === 0
+              ? 'Nothing is waiting on you yet. A helper or something borrowed you add below shows up here.'
+              : 'Nothing is waiting on you.'}</p>
+          ) : null}
+          {hasHelpers ? <Row name="Draft helper messages" sub="Each one their part, in your words" onClick={helpers.onDraft} data-helper-draft /> : null}
+          {doneCount ? (
+            <>
+              <Row name="Done" sub={[w.done.helpers.length ? w.done.helpers.length + ' confirmed' : null, w.done.borrowed.length ? w.done.borrowed.length + ' back' : null].filter(Boolean).join(' · ')}
+                expanded={doneOpen} onClick={() => setDoneOpen(!doneOpen)} data-wait-done />
+              {doneOpen ? (
+                <div data-wait-done-list>
+                  {w.done.helpers.map((h) => (
+                    <WaitRow key={'dh-' + h.id} kind="helper-done" id={h.id} name={h.name} sub={helperWord('confirmed')} keyLabel="Undo"
+                      keyAria={`Reopen: ${h.name} has not confirmed`} onKey={() => helpers.onConfirm(h.ids, h.name, false)} />
+                  ))}
+                  {w.done.borrowed.map((r) => (
+                    <WaitRow key={'db-' + r.id} kind="borrowed-done" id={r.id} name={r.what} sub={'Back' + (r.from ? ' · from ' + r.from : '')} keyLabel="Undo"
+                      keyAria={'Mark not returned: ' + r.what} onKey={() => borrowed.onBack(r, false)} />
+                  ))}
+                </div>
+              ) : null}
+            </>
+          ) : null}
+        </section>
       </div>
 
-      {rows.length ? (
-        <section className="panel nsp-group" aria-label="The place" data-space-place>
-          {rows.map((r) => {
-            const isOpenRow = r.state !== 'handled';
-            return (
-              <div key={r.key} className="nsp-item" data-place-row={r.key}>
-                {r.door ? (
-                  <Row name={r.label} sub={r.detail} state={isOpenRow ? 'open' : 'set'} stateLabel={isOpenRow ? 'Open' : 'Set'}
-                    onClick={doorOf(r)} expanded={r.key === 'rain' ? undefined : openKey === r.key} aria-label={r.key === 'rain' ? 'Open ' + r.label : 'Add note for ' + r.label} />
-                ) : (
-                  <div className="nsp-row nsp-row-plain">
-                    <span className="nsp-rowtxt"><span className="nsp-name">{r.label}</span>{r.detail ? <span className="nsp-sub">{r.detail}</span> : null}</span>
-                    <span className="nsp-state" data-state={isOpenRow ? 'open' : 'set'}>{isOpenRow ? 'Open' : 'Set'}</span>
-                  </div>
-                )}
-                {openKey === r.key ? renderEditor(r) : null}
-              </div>
-            );
-          })}
-        </section>
-      ) : null}
+      <section className="panel nsp-group nsp-col nsp-col-set" aria-label="Set up" data-space-setup>
+        <h3 className="shelf-label nsp-h">Set up</h3>
 
-      <section className="panel nsp-group" aria-label="The setup">
-        <div className="nsp-item">
-          <div className="nsp-row nsp-row-plain nsp-seg-row">
-            <span className="nsp-rowtxt"><span className="nsp-name">Indoors or outside</span><span className="nsp-sub">Sets whether a rain backup is on your list</span></span>
-            <div className="nsp-seg" role="group" aria-label="Indoors or outside">
-              {[['indoor', 'Indoors'], ['outdoor', 'Outside'], ['both', 'Both']].map(([v, label]) => (
-                <button key={v} type="button" className="nsp-segkey" data-indoor-outdoor={v} aria-pressed={indoorOutdoor === v} onClick={() => onIndoorOutdoor(v)}>{label}</button>
-              ))}
-            </div>
+        {seat ? (
+          <div className="nsp-item" data-seat-check data-service-style={seat.buffet ? 'buffet' : undefined}>
+            {seat.buffet ? (
+              <p className="nsp-result" data-seat-result>{seat.guests} guests · a seat each, no tables</p>
+            ) : seat.door ? (
+              <>
+                <p className="nsp-result" data-seat-result>{seat.result}</p>
+                <Row name="Change the tables" sub="Who sits where" onClick={seat.door} data-seat-door />
+              </>
+            ) : (
+              <div className="nsp-stepper">
+                <button type="button" className="nsp-step" aria-label="One fewer table" aria-disabled={seat.tables <= 1} onClick={seat.onMinus}>−</button>
+                <p className="nsp-result" data-seat-result aria-live="polite">{seat.result}</p>
+                <button type="button" className="nsp-step" aria-label="One more table" onClick={seat.onPlus}>+</button>
+              </div>
+            )}
+            <p className="nsp-sub nsp-note">{seat.note}</p>
           </div>
-          {guess ? (
-            <div className="nsp-guess" data-outdoors-guess>
-              <span className="nsp-sub">Looks like it’s outside — {guess.because}.</span>
-              <button type="button" className="nsp-mini" onClick={onGuess}>Yes, outside</button>
+        ) : null}
+
+        {bring ? (
+          <div className="nsp-item nsp-bring" data-space-supplies ref={suppliesRef}>
+            {/* Narrow: a door that opens the list. 700 wide and up: the list is already open under its own heading. */}
+            <Row name="All supplies" sub="Prices are our estimates" expanded={suppliesOpen} onClick={() => setSuppliesOpen(!suppliesOpen)} data-supplies-toggle className="nsp-row nsp-narrow" />
+            <h4 className="nsp-subh nsp-wide">What to bring</h4>
+            <div className="nsp-bring-list" data-open={suppliesOpen ? 'true' : 'false'}>{bring}</div>
+          </div>
+        ) : null}
+
+        <div className="nsp-item">
+          <Row name={hasHelpers ? 'Add a helper' : 'Add who’s helping'} sub="A name and the job" expanded={addHelper} onClick={() => setAddHelper(!addHelper)} data-helper-add />
+          {addHelper ? (
+            <div className="nsp-form" data-helper-form>
+              <label className="nsp-field"><span className="nsp-sub">Who</span>
+                <input className="field" placeholder="Aunt Rose" value={helpers.form.name} aria-label="Helper name" onChange={(e) => helpers.form.setName(e.target.value)} /></label>
+              <label className="nsp-field"><span className="nsp-sub">What they’ve got</span>
+                <input className="field" placeholder="Runs the welcome table" value={helpers.form.job} aria-label="What this helper is covering" onChange={(e) => helpers.form.setJob(e.target.value)} /></label>
+              <button type="button" className="nsp-mini nsp-add" onClick={helpers.onAdd}>Add this helper</button>
             </div>
           ) : null}
         </div>
-        <button type="button" className="nsp-row" role="switch" aria-checked={destination.on} data-space-destination onClick={onDestination}>
-          <span className="nsp-rowtxt"><span className="nsp-name">Destination event</span><span className="nsp-sub">Guests traveling to a lodging and venue</span></span>
-          <span className="nsp-state" data-state={destination.on ? 'set' : 'off'}>{destination.on ? 'Yes' : 'No'}</span>
-        </button>
-        <div className="nsp-item">
-          <Row name="Dates" sub={dates.label} state={dates.set ? 'set' : 'open'} stateLabel={dates.set ? 'Set' : 'Open'} onClick={onDates}
-            data-space-dates aria-label={dates.set ? 'Change the dates in Date & time' : 'Set the dates in Date & time'} />
-          {spanWhy ? <p className="nsp-sub nsp-why">{spanWhy}</p> : null}
+
+        <div className="nsp-item" data-borrowed>
+          <Row name="Add something borrowed" sub="What, and from whom" expanded={addBorrowed} onClick={() => setAddBorrowed(!addBorrowed)} data-borrowed-add />
+          {addBorrowed ? (
+            <div className="nsp-form" data-borrowed-form>
+              <label className="nsp-field"><span className="nsp-sub">What</span>
+                <input className="field" placeholder="Coffee urn" value={borrowed.form.what} aria-label="What was borrowed" onChange={(e) => borrowed.form.setWhat(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') addBorrowedHere(); }} /></label>
+              <label className="nsp-field"><span className="nsp-sub">From whom</span>
+                <input className="field" placeholder="Aunt Rose" value={borrowed.form.from} aria-label="Borrowed from whom" onChange={(e) => borrowed.form.setFrom(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') addBorrowedHere(); }} /></label>
+              <button type="button" className="nsp-mini nsp-add" onClick={addBorrowedHere}>Add it</button>
+            </div>
+          ) : null}
         </div>
-        {days ? <Row name="Your days" sub={days.sub} state="open" stateLabel="Open" onClick={onDays} data-space-days /> : null}
-        {decor ? <Row name="Decor, cleanup and rentals" sub="On your shopping list" onClick={onDecor} data-decor-link /> : null}
-      </section>
 
-      {seat ? (
-        <section className="panel nsp-group" data-seat-check data-service-style={seat.buffet ? 'buffet' : undefined} aria-label="Seating">
-          <h3 className="shelf-label nsp-h">Seating</h3>
-          {seat.buffet ? (
-            <p className="nsp-result" data-seat-result>{seat.guests} guests · a seat each, no tables</p>
-          ) : seat.door ? (
-            <>
-              <p className="nsp-result" data-seat-result>{seat.result}</p>
-              <Row name="Change the tables" sub="Who sits where" onClick={seat.door} data-seat-door />
-            </>
-          ) : (
-            <div className="nsp-stepper">
-              <button type="button" className="nsp-step" aria-label="One fewer table" aria-disabled={seat.tables <= 1} onClick={seat.onMinus}>−</button>
-              <p className="nsp-result" data-seat-result aria-live="polite">{seat.result}</p>
-              <button type="button" className="nsp-step" aria-label="One more table" onClick={seat.onPlus}>+</button>
+        {/* The editors with no other home: indoors or outside, the destination switch and the place notes. Each was on the sheet's old place block;
+            the address, dates, your days and decor each have their own page and are not here. One door, shut until it is needed. */}
+        <div className="nsp-item" data-space-about>
+          <Row name="About the place" sub="Indoors or outside, parking, load-in, travel" expanded={aboutOpen} onClick={() => setAboutOpen(!aboutOpen)} data-about-toggle />
+          {aboutOpen ? (
+            <div className="nsp-about">
+              <div className="nsp-item">
+                <div className="nsp-row nsp-row-plain nsp-seg-row">
+                  <span className="nsp-rowtxt"><span className="nsp-name">Indoors or outside</span><span className="nsp-sub">Sets whether a rain backup is on your list</span></span>
+                  <div className="nsp-seg" role="group" aria-label="Indoors or outside">
+                    {[['indoor', 'Indoors'], ['outdoor', 'Outside'], ['both', 'Both']].map(([v, label]) => (
+                      <button key={v} type="button" className="nsp-segkey" data-indoor-outdoor={v} aria-pressed={indoorOutdoor === v} onClick={() => onIndoorOutdoor(v)}>{label}</button>
+                    ))}
+                  </div>
+                </div>
+                {guess ? (
+                  <div className="nsp-guess" data-outdoors-guess>
+                    <span className="nsp-sub">Looks like it’s outside — {guess.because}.</span>
+                    <button type="button" className="nsp-mini" onClick={onGuess}>Yes, outside</button>
+                  </div>
+                ) : null}
+              </div>
+              <button type="button" className="nsp-row" role="switch" aria-checked={destination.on} data-space-destination onClick={onDestination}>
+                <span className="nsp-rowtxt"><span className="nsp-name">Destination event</span><span className="nsp-sub">Guests traveling to a lodging and venue</span></span>
+                <span className="nsp-state" data-state={destination.on ? 'set' : 'off'}>{destination.on ? 'Yes' : 'No'}</span>
+              </button>
+              {noteRows.map((r) => {
+                const isOpenRow = r.state !== 'handled';
+                return (
+                  <div key={r.key} className="nsp-item" data-place-row={r.key}>
+                    <Row name={r.label} sub={r.detail} state={isOpenRow ? 'open' : 'set'} stateLabel={isOpenRow ? 'Open' : 'Set'}
+                      onClick={() => onRow(r)} expanded={openKey === r.key} aria-label={'Add note for ' + r.label} />
+                    {openKey === r.key ? renderEditor(r) : null}
+                  </div>
+                );
+              })}
             </div>
-          )}
-          <p className="nsp-sub nsp-note">{seat.note}</p>
-        </section>
-      ) : null}
-
-      {bring}
-      {borrowed}
-
-      <section className="panel nsp-group" aria-label="Who’s helping" data-space-helpers>
-        <h3 className="shelf-label nsp-h">Who’s helping{hasHelpers ? ` · ${helpers.rows.length}` : ''}</h3>
-        {hasHelpers ? helpers.rows.map((h, i) => {
-          const st = h.status;
-          const short = st === 'handled' ? 'Brought it' : st === 'confirmed' ? 'Covered' : 'Not confirmed';
-          const ok = st === 'handled' || st === 'confirmed';
-          return st === 'handled' ? (
-            <div key={i} className="nsp-row nsp-row-plain" data-helper-row>
-              <span className="nsp-rowtxt"><span className="nsp-name">{h.helperName}</span><span className="nsp-sub">{h.label}</span></span>
-              <span className="nsp-state" data-state="set">{short}</span>
-            </div>
-          ) : (
-            <button key={i} type="button" className="nsp-row helper-confirm" data-helper-row onClick={() => helpers.onConfirm(h)}
-              aria-label={st === 'confirmed' ? `${h.helperName} confirmed ${h.label}. Mark not confirmed.` : `Mark that ${h.helperName} confirmed ${h.label}`}>
-              <span className="nsp-rowtxt"><span className="nsp-name">{h.helperName}</span><span className="nsp-sub">{h.label}</span></span>
-              <span className="nsp-state" data-state={ok ? 'set' : 'open'}>{short}</span>
-            </button>
-          );
-        }) : (
-          <p className="nsp-empty" data-helpers-empty>No one’s helping yet. Add a name and the job; it lands on your checklist with their name.</p>
-        )}
-        <Row name={hasHelpers ? 'Add a helper' : 'Add who’s helping'} sub="A name and the job" expanded={formOpen} onClick={() => setAddOpen(!formOpen)} data-helper-add />
-        {formOpen ? (
-          <div className="nsp-form" data-helper-form>
-            <label className="nsp-field"><span className="nsp-sub">Who</span>
-              <input className="field" placeholder="Aunt Rose" value={helpers.form.name} aria-label="Helper name" onChange={(e) => helpers.form.setName(e.target.value)} /></label>
-            <label className="nsp-field"><span className="nsp-sub">What they’ve got</span>
-              <input className="field" placeholder="Runs the welcome table" value={helpers.form.job} aria-label="What this helper is covering" onChange={(e) => helpers.form.setJob(e.target.value)} /></label>
-            <button type="button" className="nsp-mini nsp-add" onClick={helpers.onAdd}>Add this helper</button>
-          </div>
-        ) : null}
-        {hasHelpers ? <Row name="Draft helper messages" sub="Each one their part, in your words" onClick={helpers.onDraft} /> : null}
+          ) : null}
+        </div>
       </section>
-    </>
+    </div>
   );
 }

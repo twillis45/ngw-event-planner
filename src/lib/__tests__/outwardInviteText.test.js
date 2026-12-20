@@ -4,9 +4,8 @@
 // decided "is this her home?" with its own regex, so a funeral home read as
 // "our place". D-13 / D-14: "Hosted by" and the signature skipped the host
 // line every other screen reads (hostNameFor). Fictional sample data only.
-import { draftInvite, fmtLongSpan, placePhrase, placeLine } from '../doItForMe';
+import { draftInvite, fmtLongSpan, placePhrase, placeLine, draftHelperMessage } from '../doItForMe';
 import { inviteCardModel } from '../inviteCard';
-import { buildHelperAsk } from '../helperAsk';
 
 const BASE = {
   id: 'ev-t', name: 'Sample Weekend', type: 'Family Reunion', date: '2027-12-13', endDate: '2027-12-15',
@@ -28,7 +27,8 @@ describe('one date range', () => {
     }
     const when = inviteCardModel(BASE).facts.find((f) => f.label === 'When');
     expect(when.value).toBe(fmtLongSpan(BASE));
-    const ask = buildHelperAsk({ event: BASE, hostName: 'Dana Reed', helperName: 'Sam', jobs: [{ kind: 'task', label: 'Ice' }], url: '' });
+    // The helper message is draftHelperMessage (was buildHelperAsk, 12/18/2026: one composer).
+    const ask = draftHelperMessage(BASE, { name: 'Dana Reed' }, { name: 'Sam' }, { responsibilities: [{ itemType: 'task', label: 'Ice' }] }).body;
     expect(ask).toContain('Wednesday, December 15');
   });
 });

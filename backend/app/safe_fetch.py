@@ -79,22 +79,35 @@ class SafeFetchError(Exception):
         self.upstream_status = upstream_status
 
 
-def _ip_is_public(ip: ipaddress._BaseAddress) -> bool:
-    """True only for globally routable unicast addresses."""
-    # IPv4-mapped / 6to4 / teredo IPv6 forms can smuggle a private IPv4 through
-    # an IPv6 check, so unwrap to the embedded v4 address first.
+_DENIED_V4 = tuple(ipaddress.ip_network(n) for n in (
+    "100.64.0.0/10",      # carrier-grade NAT (and Alibaba's metadata address 100.100.100.200)
+    "192.0.0.0/24",       # IETF protocol assignments
+    "192.88.99.0/24",     # 6to4 relay anycast
+    "198.18.0.0/15",      # benchmarking
+))
+_DENIED_V6 = (ipaddress.ip_network("::/8"), ipaddress.ip_network("fec0::/10"), ipaddress.ip_network("100::/64"), ipaddress.ip_network("2001:db8::/32"))
+
+
+def _unwrap(ip):
+    """The IPv4 address an IPv6 form carries (mapped, 6to4, Teredo, NAT64 64:ff9b::/96), else the address itself."""
     if isinstance(ip, ipaddress.IPv6Address):
         mapped = ip.ipv4_mapped or getattr(ip, "sixtofour", None) or getattr(ip, "teredo", None)
         if mapped is not None:
-            ip = mapped[0] if isinstance(mapped, tuple) else mapped
-    return not (
-        ip.is_private
-        or ip.is_loopback
-        or ip.is_link_local        # 169.254.0.0/16 — cloud instance metadata
-        or ip.is_multicast
-        or ip.is_reserved
-        or ip.is_unspecified
-    )
+            return mapped[0] if isinstance(mapped, tuple) else mapped
+        if ip in ipaddress.ip_network("64:ff9b::/96"):
+            return ipaddress.IPv4Address(ip.packed[-4:])
+    return ip
+
+
+def _ip_is_public(ip: ipaddress._BaseAddress) -> bool:
+    """True only for globally routable unicast addresses: is_global, minus multicast and the ranges the standard library
+    still calls global or leaves out (CGNAT, protocol assignments, 6to4 relay, site-local, NAT64 and 6to4 forms of a private v4)."""
+    ip = _unwrap(ip)
+    if ip.is_multicast or not ip.is_global:
+        return False
+    if isinstance(ip, ipaddress.IPv4Address):
+        return not any(ip in n for n in _DENIED_V4)
+    return not any(ip in n for n in _DENIED_V6)
 
 
 async def _resolve_all(host: str) -> Sequence[ipaddress._BaseAddress]:

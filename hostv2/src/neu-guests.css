@@ -110,3 +110,26 @@
 /* GI3: a name typed with no way to reach it gets an amber dot and one line under the room */
 [data-neu] .neu-g-warnline{ display:flex; align-items:center; gap:10px; margin:0; font-size:14px; color:var(--neu-c-ink); }
 [data-neu] .neu-g-dot{ flex:none; width:var(--neu-led-size, 9px); height:var(--neu-led-size, 9px); border-radius:50%; background:var(--neu-status-needs); box-shadow:var(--neu-led-real-needs, 0 0 6px 1px var(--neu-status-needs)); }
+
+/* 12/18/2026, owner (the 601-1023 build): on a tablet the empty list's "Add a guest" field was 30px tall inside its 52px box, a 30px target. The field is the box's full height. */
+[data-neu][data-neu][data-neu] .gk .tablet .neu-g-add{ padding-top:0; padding-bottom:0; }
+[data-neu][data-neu][data-neu] .gk .tablet .neu-g-addin{ height:var(--neu-sz-statKey); min-height:var(--neu-sz-statKey); line-height:var(--neu-sz-statKey); }
+
+/* 12/19/2026 (owner, Option 1): the helping mark. One 20px badge (--neu-sz-tokenBadge, the size the After gift badge uses) at the bottom-right of a token, so the
+   Maybe light keeps the top-right. Neutral, never a status color; it is the token's job in a picture and the token's aria-label says it in words. */
+[data-neu] .neu-g-mark{ position:absolute; right:calc(var(--neu-sz-tokenBadge) / -5); bottom:calc(var(--neu-sz-tokenBadge) / -5); display:flex; align-items:center; justify-content:center; width:var(--neu-sz-tokenBadge); height:var(--neu-sz-tokenBadge); border-radius:var(--neu-r-pill); background:var(--neu-c-page); box-shadow:0 0 0 1px var(--neu-c-line); color:var(--neu-c-ink2); }
+[data-neu] .neu-g-hkey .neu-g-mark, [data-neu] .neu-g-help .neu-g-mark{ position:static; flex:none; }
+[data-neu] .neu-g-helpkey{ display:flex; align-items:center; gap:var(--neu-sp-gap); }
+[data-neu] .neu-g-hkey{ display:inline-flex; align-items:center; gap:var(--neu-sp-gapRow); min-height:var(--neu-sz-tapMin); padding:0 var(--neu-sp-gap); border:0; border-radius:var(--neu-r-field); background:var(--neu-c-page); box-shadow:var(--neu-key-raised, var(--neu-raise-sm)); font:inherit; font-size:var(--neu-ty-small); color:var(--neu-c-ink); cursor:pointer; }
+[data-neu] .neu-g-hkey b{ font-weight:600; }
+[data-neu] .neu-g-hkey span{ font-variant-numeric:tabular-nums; color:var(--neu-c-ink2); }
+[data-neu] .neu-g-hkey:focus-visible{ outline:2px solid var(--neu-c-ink2); outline-offset:3px; }
+[data-neu] .neu-g-help .neu-g-fine{ display:flex; align-items:center; gap:var(--neu-sp-gapRow); }
+[data-neu] .neu-g-help ul{ margin:var(--neu-sp-gapTight) 0 0; padding:var(--neu-sp-gap); list-style:none; display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); border-radius:var(--neu-r-card); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-g-help li{ display:flex; justify-content:space-between; gap:var(--neu-sp-gap); font-size:var(--neu-ty-body); color:var(--neu-c-ink); }
+[data-neu] .neu-g-help li small{ font-size:var(--neu-ty-small); color:var(--neu-c-ink2); white-space:nowrap; }
+[data-neu] .gk.gk-v2 .row.guest .nm small[data-helping-line]{ color:var(--neu-c-ink2); }
+/* the row's job line stays on one line (the reply word keeps its room); the full words are in the guest's sheet */
+[data-neu] .gk.gk-v2 .row.guest .nm{ min-width:0; }
+[data-neu] .gk.gk-v2 .row.guest .nm small[data-helping-line]{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+[data-neu] .gk.gk-v2 .row.guest .val{ flex:none; white-space:nowrap; }

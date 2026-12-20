@@ -66,6 +66,9 @@ export function resolveRoute(route) {
     // (not `vendorSection`) — honor both spellings so "review open promises"
     // lands on the promises block, not the card top (Up-Next #5, route audit).
     const vs = route.vendorSection || (route.section === 'promises' ? 'promises' : null);
+    // No vendor yet: the add-a-vendor ask (firstUndoneVendorRoute) opens Hiring and names its field, so the landing finds the first role
+    // to hire. `field` rides beside `focus`, never in it: a focus turns the part page into the old vendor sheet.
+    if (!route.vendorId && ff === 'vendor-add') return { kind: 'vendors', focus: null, vendorSection: vs, field: 'vendor-add', ...(route.vendorRole ? { role: String(route.vendorRole) } : {}) };
     return { kind: 'vendors', focus: route.vendorId || null, vendorSection: vs };
   }
   // Seating — the exact guest row when the route names one.

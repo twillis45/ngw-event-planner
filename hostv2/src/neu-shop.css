@@ -102,7 +102,6 @@
 [data-neu] .run-receipt{ min-height:48px; margin-top:8px; padding:0 16px; border-radius:14px; background:var(--neu-c-page);
   box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); justify-content:space-between; }
 [data-neu] .run-receipt::after{ content:'\203A'; margin-left:12px; color:var(--neu-c-ink2); font-size:20px; line-height:1; }
-[data-neu] .run-receipt[aria-current="true"]{ box-shadow:var(--neu-carve); }
 [data-neu] .rc-card{ border-top:0; margin-bottom:8px; padding:var(--sp-3) 16px; border-radius:18px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
 
 /* ═══ SH7 / SH11 SHARING AND THE RUN ═══ The rows are the shared sheet rows (neu.css .sl-row);
@@ -110,7 +109,6 @@
 [data-neu] .neu-run .sl-panel + .sl-panel, [data-neu] .neu-run .grounding + .sl-panel{ margin-top:var(--sp-3); }
 [data-neu] .neu-run .grounding{ color:var(--neu-c-muted); }
 [data-neu] .neu-run [data-run-summary]{ color:var(--neu-c-ink); font-variant-numeric:tabular-nums; margin-top:var(--sp-3); }
-[data-neu] .neu-run .sl-row[role="radio"][aria-checked="true"]{ box-shadow:var(--neu-press); }
 
 /* ═══ SH2 PRICES ═══ The ZIP and the store list use the shared keys; the typed field is carved. */
 [data-neu] [data-shop-prices-sheet] input[type="text"], [data-neu] [data-shop-prices-sheet] input:not([type]){ border:0; border-radius:16px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); }
@@ -207,7 +205,10 @@
 [data-neu] .ni-found-stores{ display:flex; flex-wrap:wrap; gap:8px; }
 [data-neu] .ni-found-stores a{ text-decoration:none; }
 /* tap targets: the cost keys and the store chips were 33 and 32px past the phone (checker 2) */
-[data-neu] .ni [data-cost-ends] > .mini, [data-neu] .ni-found-stores a.mini{ min-height:44px; display:inline-flex; align-items:center; justify-content:center; }
+/* The note under the links: their site picks its own store; the map link carries the place (P4-1, 12/17/2026). */
+[data-neu] .ni-found [data-store-near-note]{ display:flex; flex-direction:column; align-items:flex-start; gap:8px; margin:0; font-size:var(--t-note); color:var(--neu-c-muted); }
+[data-neu] .ni-found [data-near-me]{ text-decoration:none; }
+[data-neu] .ni [data-cost-ends] > .mini, [data-neu] .ni-found-stores a.mini, [data-neu] .ni-found [data-near-me]{ min-height:44px; display:inline-flex; align-items:center; justify-content:center; }
 /* The opened item steps to its neighbours (owner 12/10): ‹ n of m › beside Done; a sideways swipe does the same (SiblingNav: the keys and the count come from neu-sibnav.css). */
 [data-neu] .ni-step{ display:inline-flex; align-items:center; gap:4px; margin-left:auto; margin-right:8px; }
 /* A skipped line is folded small at the foot of the list (owner 12/10): its name, struck,
@@ -221,7 +222,6 @@
    is the price in use. The ✓ column goes: the light already says which. */
 [data-neu] [data-shop-prices-sheet] > .navrows[role="radiogroup"]{ display:grid; grid-template-columns:1fr 1fr; gap:12px; background:none; box-shadow:none; padding:0; }
 [data-neu] [data-shop-prices-sheet] > .navrows[role="radiogroup"] > .sl-row{ min-height:64px; justify-content:center; text-align:center; border-radius:var(--neu-r-card, 20px); box-shadow:var(--neu-raise-sm); }
-[data-neu] [data-shop-prices-sheet] > .navrows[role="radiogroup"] > .sl-row[aria-checked="true"]{ box-shadow:var(--neu-press); }
 [data-neu] [data-shop-prices-sheet] > .navrows[role="radiogroup"] .nr-r{ display:none; }
 [data-neu] .f-buynow{ font-weight:650; color:var(--neu-c-ink); }
 [data-neu] .ni-kind{ margin:0 0 var(--sp-2); color:var(--neu-c-ink2); font-size:var(--t-body,16px); }

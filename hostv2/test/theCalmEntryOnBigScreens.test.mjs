@@ -10,7 +10,7 @@ describe('on a big screen the calm entry shows when you are ready, from the plan
     const C = read('NeuCalmEntry.jsx');
     expect(C).toContain('<aside className="neu-calm-side" data-neu-calm-side aria-label="When you’re ready">');
     expect(C).toContain('{then.slice(0, 3).map((t, i) => (');
-    expect(read('HostShellV2.jsx')).toContain('then={queue.slice(1, 4).map((a) => ({');
+    expect(read('HostShellV2.jsx')).toContain('then={queue.slice(1, 4).map((a, i) => ({ go: calmGo(a, i + 1),');
   });
   it('drawn only from 1024px; the phone is unchanged', () => {
     const N = read('neu.css');

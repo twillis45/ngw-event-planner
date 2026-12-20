@@ -21,14 +21,37 @@ export function invitesOut(event) {
  * The guests added after the invite went out, as inviteRecipients lists them
  * ({ email, text, ... }), or null when there are none to find (R1, 12/3/2026):
  *   - a guest who has replied (Yes, Maybe or No) has had the invite;
- *   - after a link share with no per-guest record, the whole list had it, and
- *     no guest carries the time they were added, so nobody is late;
- *   - with per-guest records, late is a guest with no record and no reply.
+ *   - with per-guest records for the base list, late is a guest with no record
+ *     and no reply;
+ *   - after a link share or a marked send there is no such record, the whole
+ *     list had it, and nobody is late EXCEPT a guest who had no email or phone
+ *     then and has one now: the guest carries `contactAddedAt` (lib/contactAdded,
+ *     stamped when the contact was added, never backfilled), no reply, no record.
  * The Guests path (lateCount) and the invite page (lateInvite) read this one list.
  */
 export function lateRecipients(event) {
   if (!invitesOut(event)) return null;
   const guests = Array.isArray(event.guests) ? event.guests : [];
-  if (!guests.some((g) => g && wasInvited(event, g))) return null;
-  return inviteRecipients(guests.filter((g) => g && !rsvpHasResponded(g)), guestToldMap(event));
+  const told = guestToldMap(event);
+  // A record on a guest who was not stamped is the base list's delivery record.
+  // A record only on stamped guests is the late send itself; it must not make
+  // the rest of a shared-link list late.
+  const baseRecords = guests.some((g) => g && !g.contactAddedAt && wasInvited(event, g));
+  const pool = baseRecords ? guests : guests.filter((g) => g && g.contactAddedAt);
+  const open = pool.filter((g) => g && !rsvpHasResponded(g));
+  if (!baseRecords && !open.some((g) => !wasInvited(event, g))) return null;
+  return inviteRecipients(open, told);
+}
+
+/**
+ * WHO THE INVITE GOES TO, ONE CHOICE (12/18/2026). When the page says "Invite N new
+ * guests" (lateInvite, which reads lateRecipients) it is those guests only; the first
+ * send is the whole list, inviteRecipients as ever. The guests kit's send sheet and the
+ * old invite sheet (?guests=old, ?parts=old) both call this, so neither re-invites a
+ * guest who already had the link.
+ */
+export function sendRecipients(event) {
+  const late = lateRecipients(event);
+  if (late && late.email.length + late.text.length > 0) return late;
+  return inviteRecipients(event && event.guests, guestToldMap(event));
 }

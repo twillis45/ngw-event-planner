@@ -24,8 +24,8 @@ const COMMON = {
   waitingBookings: 'bookings',
   askerWord: 'traveler',
   openGuests: 'See who’s going ›',
-  calendarSource: 'Every date here comes from your checklist and your bookings. Change it there and it moves here.',
-  calendarSourceShort: 'From your checklist and your bookings — change a step there and it moves here.',
+  calendarSource: 'Every date here comes from your plan, or one you added. Change it there and it moves here.',
+  calendarSourceShort: 'From your plan, and dates you added — change it there and it moves here.',
 };
 const WORDS = {
   pair: {
@@ -40,7 +40,6 @@ const WORDS = {
     mealsOut: (n) => `${n} meal${n === 1 ? '' : 's'} out together`,
     mealsIn: (n) => `${n} meal${n === 1 ? '' : 's'} cooked in`,
     mealsInSub: 'Groceries for the two of you',
-    mealsOutPayerHost: 'You cover them · dinners at $25–$75 a head',
     mealsOutSummary: (n) => `${n} out together`,
     mealsInSummary: (n) => `${n} cooked in`,
   },

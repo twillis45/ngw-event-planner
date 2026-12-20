@@ -23,8 +23,8 @@
 //     "Lot 12345" and "Studio 54" keep no ZIP;
 //   - naming the place ends "I'll sort this" (50-host run, 11/16/2026).
 // Returns { patch, msg } for the caller's save, or { error } in plain words.
-import { venueFor, setVenue } from './venueFor';
-import { placeZip } from './placeZip';
+import { venueFor, setVenue, abroadPickFields } from './venueFor';
+import { placeZip, addressLineZip } from './placeZip';
 import { townFieldsToPersist, bareTownFields, bareTownNote } from './townFieldsToPersist';
 import { venueParked, unparkVenuePatch } from './venuePark';
 import { readState, parseVenueLocation, parseAnyLocation } from './cityText';
@@ -33,6 +33,10 @@ import { readState, parseVenueLocation, parseAnyLocation } from './cityText';
 function addressTail(v) {
   const hit = readState(v);
   if (!hit || !hit.zip) {
+    // A street line whose town ends in a ZIP with no state ("100 Example Ln, Annapolis 21401"): the line
+    // itself says it is an address, so the ZIP is kept (placeZip's addressLineZip, the one reader).
+    const zip = addressLineZip(v);
+    if (zip) return { venueZip: zip };
     // No ZIP: "8100 Example Way, Greenbelt, Md" still says its town and state
     // (parseVenueLocation's strict gate; "Md" reads as MD). A street with no
     // "City, ST" at its end says nothing, and nothing is guessed.
@@ -88,8 +92,12 @@ export function typedPlaceEdit(event, typed, { city = '', pick = null } = {}) {
   const homeFields = now.isHome && now.needsCityForWeather ? townFieldsToPersist(v) : null;
   const homeRead = homeFields && (homeFields.venueAddress || homeFields.venueCity || homeFields.venueZip) ? homeFields : null;
   const townOnly = !homeRead ? bareTownFields(v) : null;
-  const named = !homeRead && !townOnly ? setVenue(ev, { name: v, locationText: city }) : null;
-  const patch = homeRead || townOnly || { ...named, ...streetlessPickFields(pick, v), ...addressTail(v) };
+  // A pick from outside the US, saved as picked (its line unedited): the place's name and where it is as fields, never a
+  // state code. A line she retyped is hers, saved as typed below.
+  const abroad = !homeRead && !townOnly && pick && !String(pick.street || '').trim() && pick.countryCode && v === String(pick.line || '').trim()
+    ? abroadPickFields(pick) : null;
+  const named = !homeRead && !townOnly ? setVenue(ev, { name: abroad ? String(pick.name || '') : v, locationText: abroad ? '' : city }) : null;
+  const patch = homeRead || townOnly || (abroad ? { ...named, ...abroad } : { ...named, ...streetlessPickFields(pick, v), ...addressTail(v) });
   const after = venueFor({ ...ev, ...patch });
   const msg = townOnly ? bareTownNote(townOnly)
     : (after.address && !after.zip ? 'Saved as typed — we couldn’t find the ZIP.' : 'Venue on the plan — invites, maps, and the rain note now carry it.');

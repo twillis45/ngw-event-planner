@@ -120,6 +120,12 @@ export function isReconfirmable(vendor) {
 export function isHiredVendor(vendor) {
   return !!vendor && !vendor.isInformal;
 }
+// A ROW WITH NO NAME IS A SLOT, NOT A HIRE (NYE-25 #360, P1-3). "Add" on a job writes `{ id, category, name: '' }`: the
+// host has not said who. Nobody is hired and nothing is unbooked, so the plan ledger (phaseProgress) never counted it;
+// the part's path did, and one tap on Add reopened a finished section. One predicate, read by both.
+export function isVendorNamed(vendor) {
+  return !!vendor && !!String(vendor.name || '').trim();
+}
 /** The hired vendors of an event (or of a vendor list). */
 export function hiredVendors(eventOrList) {
   const list = Array.isArray(eventOrList) ? eventOrList : ((eventOrList && eventOrList.vendors) || []);

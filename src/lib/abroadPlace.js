@@ -42,3 +42,12 @@ export function countryName(code) {
   const row = COUNTRIES.find(([k]) => k === c);
   return row ? row[1] : '';
 }
+
+/** The ISO code for a country the page or host wrote ("Mexico", "MX", "United States" -> "US"), or '' when it is not one we know. */
+export function countryCodeOf(text) {
+  const c = norm(text);
+  if (!c) return '';
+  if (c === 'us' || c === 'usa' || c === 'united states' || c === 'united states of america') return 'US';
+  const hit = BY.get(c) || (c.length === 2 ? CODE_ONLY.get(c) : null);
+  return hit ? hit.code : '';
+}

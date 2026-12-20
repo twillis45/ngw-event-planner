@@ -233,8 +233,8 @@ test('5, ?parts=old: the Dietary needs row says how many guests haven’t picked
   await page.waitForTimeout(500);
   const row = page.locator('.sheet [data-food-section="choices"] .fstat', { hasText: 'Dietary needs' });
   await expect(row).toBeVisible();
-  await expect(row).toContainText('8 guests haven’t picked a meal');
-  expect(await row.locator('[data-status]').first().getAttribute('data-status'), 'open, not settled').not.toBe('settled');
+  // SUPERSEDED 12/15/2026 (owner: "default guests to standard meal"): a guest with no pick eats Standard, so no meal is open.
+  await expect(row).not.toContainText(/haven.t picked a meal/);
   await ctx.close();
 });
 
@@ -249,7 +249,7 @@ test('5, part pages: the food page\'s Dietary needs step says how many guests ha
   const pick = page.locator('[data-parts-kit="food"] [data-question] [data-our-pick]').first();
   if (await pick.count()) { await pick.click(); await settled(page); }
   const step = await partStep(page, 'food', 'diet');
-  await expect(step).toContainText('8 guests haven’t picked a meal');
-  expect(await step.getAttribute('data-state'), 'open, not done').not.toBe('done');
+  // SUPERSEDED 12/15/2026 (owner: "default guests to standard meal"): a guest with no pick eats Standard, so no meal is open.
+  await expect(step).not.toContainText(/haven.t picked a meal/);
   await ctx.close();
 });

@@ -11,7 +11,7 @@
 
 import { daysUntil, spanEnd } from './dates';
 import { guestSafeText } from './guestFacing';
-import { venueFor } from './venueFor';
+import { venueFor, matchesOutdoorWord } from './venueFor';
 import { parseClock } from './clock';
 
 const API_KEY = process.env.REACT_APP_OPENWEATHER_KEY;
@@ -22,16 +22,9 @@ const PROXY = process.env.REACT_APP_API_BASE_URL;
 
 export const isWeatherConfigured = () => Boolean(API_KEY || PROXY);
 
-/** Outdoor venue keywords — used to determine if weather check applies */
-const OUTDOOR_KEYWORDS = [
-  'garden', 'park', 'outdoor', 'outside', 'patio', 'terrace', 'rooftop',
-  'beach', 'lawn', 'field', 'vineyard', 'winery', 'barn', 'farm', 'tent',
-  'pavilion', 'amphitheater', 'backyard', 'estate grounds', 'lake', 'riverside',
-];
-
+/** Does the venue name or notes read outdoor? The words and the matching rule live in venueFor.js (OUTDOOR_WORDS, matchesOutdoorWord). */
 export function isLikelyOutdoor(venue = '', notes = '') {
-  const text = `${venue} ${notes}`.toLowerCase();
-  return OUTDOOR_KEYWORDS.some(kw => text.includes(kw));
+  return matchesOutdoorWord(venue) || matchesOutdoorWord(notes);
 }
 
 /**

@@ -46,7 +46,7 @@ const CASES0 = [
   { k: 'seat', kind: 'goto', cta: /open seating/i, ask: /^Seat your guests\.$/, ev: () => quiet({ guests: guests(8, 'Yes') }), lead: 60, seatsUnseated: 8, fault: 'F-R3-0', job: SEAT },
   { k: 'seat-one', kind: 'goto', cta: /open seating/i, ask: /^Seat your guests\.$/, ev: () => quiet({ guests: [...guests(7, 'Yes', { table: 1 }), { ...guests(8, 'Yes')[7] }] }), lead: 60, seatsUnseated: 1, fault: 'F-R3-0', job: SEAT },
   // F-R3-1 (found by this audit's seed matrix): the RSVP nudge ask is drawn with the same headcount stepper.
-  { k: 'rsvp-nudge', kind: 'goto', cta: /open the nudge/i, ask: /^Nudge the 8 who haven’t replied\.$/, ev: () => quiet({ guests: guests(8, 'Pending', { invitedAt: '2026-12-01T10:00:00Z' }), rsvpDeadline: addDays(TODAY, -2) }), lead: 20, fault: 'F-R3-1', job: /\b(nudge|remind|guests?|invite|repl)/i },
+  { k: 'rsvp-nudge', kind: 'goto', cta: /^nudge the 8 who haven/i, ask: /^Nudge the 8 who haven’t replied\.$/, ev: () => quiet({ guests: guests(8, 'Pending', { invitedAt: '2026-12-01T10:00:00Z' }), rsvpDeadline: addDays(TODAY, -2) }), lead: 20, fault: 'F-R3-1', job: /\b(nudge|remind|guests?|invite|repl)/i },
   { k: 'confirm-final-count', answer: 'count', ask: /^Confirm final guest count\.$/, ev: () => quiet({ guests: guests(8, 'Maybe') }), lead: 3 },
   { k: 'budget', answer: 'option', ask: /^How much do you want to spend\?$/, ev: () => quiet({ totalBudget: '' }), lead: 20 },
   { k: 'date', answer: 'field', ask: /^Add the day\.$/, ev: () => quiet({ date: '' }), lead: 0 },
@@ -200,7 +200,7 @@ for (const c of CASES.filter((x) => x.fault)) {
     try {
       const h = await readHero(page);
       expect(h.ask).toMatch(c.ask);
-      const m = /Plan parts\s*·\s*(\d+) of (\d+)/.exec(h.board) || /All (\d+) parts of your plan handled/.exec(h.board);
+      const m = /Plan parts\s*·\s*(\d+) of (\d+)/.exec(h.board) || /All (\d+) (?:set|parts of your plan handled)/.exec(h.board);
       expect(m, 'the plan-parts strip is on the screen').not.toBeNull();
       const all = m.length === 3 ? m[1] === m[2] : true;
       expect(all, `the screen says "${m[0]}" over the ask "${h.ask}": either the job belongs to a part (then the part is not handled) or the strip should not claim everything is`).toBe(false);

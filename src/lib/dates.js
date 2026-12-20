@@ -185,16 +185,16 @@ export const eventDateStatus = (d, opts = {}) => {
 // local-midnight model as daysUntil). An explicit event.rsvpDeadline override wins. Returns
 // { iso, days, hard, source } — hard=false when the event is <7 days out (no firm date to give;
 // the ask becomes "as soon as you can"). null when there's no usable event date.
-export const rsvpDeadlineFor = (event) => {
+export const rsvpDeadlineFor = (event, now) => {
   if (!event || !event.date) return null;
-  if (event.rsvpDeadline) return { iso: event.rsvpDeadline, days: daysUntil(event.rsvpDeadline), hard: true, source: 'override' };
-  const dte = daysUntil(event.date);
+  if (event.rsvpDeadline) return { iso: event.rsvpDeadline, days: daysUntil(event.rsvpDeadline, now), hard: true, source: 'override' };
+  const dte = daysUntil(event.date, now);
   if (dte === null) return null;
   if (dte < 7) return { iso: null, days: dte, hard: false, source: 'soon' };
   const base = new Date(String(event.date).slice(0, 10) + 'T00:00:00');
   base.setDate(base.getDate() - 7);
   const iso = localISO(base);
-  return { iso, days: daysUntil(iso), hard: true, source: 'derived' };
+  return { iso, days: daysUntil(iso, now), hard: true, source: 'derived' };
 };
 
 // A single plan task's temporal standing, given its IDEAL lead (days-before-event, e.g. 7

@@ -17,6 +17,7 @@ import { fetchPublicHelperLink, isHelperLinkApiConfigured, submitHelperAnswer, h
 import { fmtLongSpan } from '@app/lib/doItForMe';
 import { formatVenueAddress } from '@app/lib/venueFor';
 import { toneVarsFor } from './inviteShared.js';
+import { hostNameFor } from '@app/lib/hostNameFor';
 import { clock12 } from '@app/lib/clock';
 import { eventTimeLine } from '@app/lib/eventWhen';
 import { trackHelperAnswered } from '@app/lib/flowAnalytics';
@@ -54,7 +55,7 @@ export default function HelperLinkV2({ code }) {
 }
 
 function HelperPage({ h, code }) {
-  const host = String(h.hostName || '').trim();
+  const host = hostNameFor(h);   // never an address (hostNameFor)
   const to = host ? host.split(/\s+/)[0] : 'the host';
   const first = String(h.helperName || '').trim().split(/\s+/)[0];
   // The payload as the event shape the outward readers take (helper_link.py

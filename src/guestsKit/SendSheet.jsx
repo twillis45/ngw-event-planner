@@ -22,6 +22,7 @@
 // or the plain card the server builds as its fallback. Never a silent plain card.
 import { useEffect, useRef, useState } from 'react';
 import { guestContactEdit } from '@app/lib/guestEdits';
+import { sendRecipients } from '@app/lib/invitesOut';
 import { isCommApiConfigured } from '@app/lib/commApi';
 import { PICTURE_WORDS, pictureFailureLine } from '@app/lib/invitePicture';
 import { emailInviteTo, invitesReachedEdit, inviteSentFields, isRetryable } from '@app/lib/inviteSend';
@@ -81,7 +82,9 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
     return !!(out && (out.ok || out.skip));
   };
   // Who it goes to is fixed when the sheet opens, so the labels hold still as each send is recorded.
-  const [base] = useState(() => inviteRecipients(ev.guests, guestToldMap(ev)));
+  // When the page said "Invite N new guests" (lateInvite), it goes to those guests only: the one list lateRecipients reads
+  // (a link-shared plan has no records, so the whole list would otherwise be "not invited yet").
+  const [base] = useState(() => sendRecipients(ev));
   // CONTACT COMES WITH THE NAME (owner, 12/5/2026): a guest she can't reach yet
   // takes an email or phone right here. Those she fills are read again from the
   // plan, so each joins the email or text list without leaving the sheet.

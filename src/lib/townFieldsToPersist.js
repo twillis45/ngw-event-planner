@@ -22,7 +22,7 @@
 // cannot place is kept: the street it read, and the rest as `cityHeard`.
 import { parseVenueLocation, parseAnyLocation } from './cityText';
 import { readPlace } from './readPlace';
-import { zip5 } from './placeZip';
+import { zip5, addressLineZip } from './placeZip';
 
 function typedFields(typed) {
   const place = readPlace(typed);
@@ -36,9 +36,12 @@ function typedFields(typed) {
     ? typed.split(place.venueAddress).join(' ').replace(/^[\s,]+|[\s,]+$/g, '').replace(/\s+/g, ' ')
     : typed;
   const heard = place.venueCity || rest;
+  // A street line with a ZIP and no state ("100 Example Ln, Annapolis 21401") is not placed as a town, but its ZIP is kept.
+  const lineZip = addressLineZip(typed);
   return {
     ...street,
     venueCity: '',
+    ...(lineZip ? { venueZip: lineZip } : {}),
     ...(place.venueState ? { venueState: place.venueState } : {}),
     ...(heard ? { cityHeard: heard } : {}),
   };

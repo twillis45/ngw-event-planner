@@ -105,7 +105,8 @@ const onAPanel = (rows, where, { flatPanels = false } = {}) => {
 
 // Everything under a sheet's head is a panel, or a vendor card (its own object).
 // The grabber above the head is the sheet's frame, like the head (wave 1).
-const SHEET_BLOCKS = '.sheet-body > :not(.sheet-head):not(.sheet-grabber):not(datalist)';
+// UPDATED 12/18/2026: the Space sheet's two columns sit in one layout wrapper (.nsp-cols, no fill, only a grid); the blocks measured are its panels.
+const SHEET_BLOCKS = '.sheet-body > :not(.sheet-head):not(.sheet-grabber):not(datalist):not(.nsp-cols), .sheet-body > .nsp-cols .panel';
 
 // THE SHEET BEHIND EACH SECTION (flip triage C2/C3). Under the new default
 // these sections open a part page; the sheets measured here are one tap down,

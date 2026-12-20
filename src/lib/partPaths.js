@@ -16,13 +16,13 @@ import { dietCountsFor, guestsSilentOnDiet, mealTally, mealsOpenLine, unnotedGue
 import { venueFor } from './venueFor';
 import { venueParked } from './venuePark';
 import { derivePlaceIntelligence } from './placeIntelligence';
-import { isVendorBooked, isVendorConfirmed, hiredVendors, vendorCounts, vendorDepositOwed } from './workstreams';
+import { isVendorBooked, isVendorConfirmed, hiredVendors, vendorCounts, vendorDepositOwed, isVendorNamed } from './workstreams';
 import { coiNextAction } from './vendorIntelligence';
 import { SURFACES } from './surfaceRegistry';
 import { buildVendorPlan } from './vendorPlan';
 import { budgetFor } from './budgetFor';
 import { formatCurrency, formatMoney } from './currency';
-import { partQuestions, partPath } from './partPath';
+import { partQuestions, partPath, answerLabel } from './partPath';
 import { groupBStepFor } from './partPathsB';
 import { tripWord, tripKind } from './tripCopy';
 import { stayTypeOf } from './stayTypes';
@@ -46,9 +46,9 @@ export const shortPick = (pick) => String(pick || '').split(/\s+—\s+|,\s+|;\s+
 // A STAY THAT SERVES THE MEALS (all-inclusive, a cruise) has no menu to make: its open calls are the stay's own (dinners out, food needs told, drinks and
 // tips; stayTypes STAY_ASKS), so the key and the step say that, never "menu" beside "Meals included" (12/16/2026, neighbor check of the couples-meals merge).
 // OWNER 12/16/2026: the words follow the calls, not the stay's meal service. A trip whose open calls are the stay's own (stay_*: a rental's "Who cooks?",
-// a hotel's "Is breakfast included?") has no menu to plan either, so its key names the real work, "Answer the 3 stay questions" (foodPathState.stayCalls).
+// a hotel's "Is breakfast included?") has no menu to plan either, so its key names the real work, "Answer the 3 meal questions" (foodPathState.stayCalls).
 export const menuCallsLabel = (n, stayCalls = false) => (stayCalls
-  ? (n === 1 ? 'Answer the stay’s one question' : 'Answer the ' + n + ' stay questions')
+  ? answerLabel(n, 'meal')
   : n === 1 ? 'Make the menu call' : 'Make the ' + n + ' menu calls');
 // "Dietary needs" is the host noting what guests cannot eat for a menu or a list. When the stay cooks, the stay is told by its own call ("Has the stay been
 // told about food needs?"), so the row is kept only when something is on it: a recorded restriction, a reported need, a guest who has not answered.
@@ -64,7 +64,7 @@ export const FOOD_PART = {
   steps: [
     { k: 'approach', label: 'Cooking or potluck', when: (s) => !!s.approachCall, done: (s) => s.approachPicked,
       value: (s) => shortPick(s.approach.pick) || 'Not decided' },
-    { k: 'menu', label: (s) => (s.stayCalls ? 'Stay questions' : 'The menu'), done: (s) => s.menuOpen.length === 0,
+    { k: 'menu', label: (s) => (s.stayCalls ? 'Meal questions' : 'The menu'), done: (s) => s.menuOpen.length === 0,
       value: (s) => (s.menuOpen.length ? s.menuOpen.length + ' to decide' : 'All set') },
     // SAFETY FACTS SIT ON THE PAGE (flip triage, 12/2/2026): what the host
     // recorded (Vegetarian, Nut allergy) and what guests reported read here,
@@ -135,7 +135,7 @@ export function foodPathState(ev, plan, { noKitchen = false } = {}) {
     lines: Number(plan && plan.shoppingCount) || 0,
     bought: Number(plan && plan.shoppingBought) || 0,
     noKitchen: !!noKitchen,
-    // Every open call is the stay's own (stayFood STAY_ASK_PREFIX): no menu to plan, so the step and its key say stay questions.
+    // Every open call is the stay's own (stayFood STAY_ASK_PREFIX): no menu to plan, so the step and its key say meal questions.
     stayCalls: menuOpen.length > 0 && menuOpen.every((id) => String(id).startsWith(STAY_ASK_PREFIX)),
     stayServes: (() => { const st = safe(() => stayTypeOf(ev), null); return !!st && st.meals === 'all'; })(),
     groceriesAsked: safe(() => groceriesAsked(ev), true),
@@ -319,8 +319,10 @@ export const VENDORS_PART = {
 
 export function vendorsPathState(ev) {
   const all = Array.isArray(ev && ev.vendors) ? ev.vendors.filter(Boolean) : [];
-  const hired = hiredVendors(all);
-  const c = vendorCounts(all);
+  // A row with no name is a slot the host has not filled, not a hire (isVendorNamed; NYE-25 #360): adding one keeps a finished section finished.
+  const hiredAll = hiredVendors(all);
+  const hired = hiredAll.filter(isVendorNamed);
+  const c = vendorCounts(hired);
   const shared = new Set(Array.isArray(ev && ev.briefSharedVendorIds) ? ev.briefSharedVendorIds : []);
   const bookedList = hired.filter(isVendorBooked);
   const coiAll = bookedList.map((v) => ({ v, act: safe(() => coiNextAction(v, ev, vname(v)), null) }));
@@ -350,7 +352,7 @@ export function vendorsPathState(ev) {
     total: c.total,
     booked: c.booked,
     confirmed: c.confirmed,
-    helping: all.length - hired.length,
+    helping: all.length - hiredAll.length,
     unbooked: hired.filter((v) => !isVendorBooked(v)),
     bookedList,
     unconfirmed: hired.filter((v) => !isVendorConfirmed(v)),
@@ -383,10 +385,14 @@ export const CALLS_PART = {
     : null),
 };
 
-/** `board` is playbookDecisionBoard(ev, …), the shell's memo; `lead` = { pick } for the call shown first. */
+/** A row of the decision board that is a CALL. The board also carries the plan's foundation facts (date, venue, headcount: ids starting `f-`),
+ *  which are not calls and which the Calls page does not show; the page and its counts both read this. */
+export const isCall = (r) => !!r && !/^f-/.test(String(r.id || ''));
+
+/** `board` is playbookDecisionBoard(ev, …), the shell's memo; `lead` = { pick } for the call shown first. Only calls are counted (isCall). */
 export function callsPathState(board, lead) {
   const b = board || {};
-  const n = (k) => (Array.isArray(b[k]) ? b[k].length : 0);
+  const n = (k) => (Array.isArray(b[k]) ? b[k].filter(isCall).length : 0);
   const open = n('open'), deferred = n('deferred'), locked = n('locked');
   return { qs: [], open, deferred, locked, total: open + deferred + locked, pick: (lead && lead.pick) || null };
 }
@@ -405,6 +411,16 @@ export function engineChoice(ev, id) {
 }
 
 const kindOf = (ev, a) => safe(() => resolveRoute(actionRoute(ev, a)), null);
+
+/**
+ * THE ONE LIST of the parts engineStepFor answers (audit 12/17/2026). Callers
+ * that loop over parts (the hero's heroWorkKey) read this, never a hand copy.
+ * Order is the hero's: the first part whose step the action lands on wins.
+ */
+export const ENGINE_STEP_PARTS = ['food', 'venue', 'vendors', 'calls', 'date', 'space', 'seating', 'money'];
+// 'after' answers engineStepFor too (the gift log and album routes), but it has
+// no shell page path (shellPagePath), so a loop that reads a page's lit key skips it.
+export const ENGINE_STEP_PARTS_NO_PAGE = ['after'];
 
 /**
  * Which of a part's steps an engine action (a board queue row) is about, or
@@ -492,7 +508,7 @@ export function engineStepFor(part, a, ev, plan) {
 // "Go with decide the budget together first". The options a playbook writes are
 // of three shapes, and the ONE builder below (every caller reads it) names each
 // the way it reads:
-//   • a verb phrase is the act itself:        "Decide the budget together first", "Hire a DJ"
+//   • a verb phrase is the act itself:        "Decide the budget together first" (but "Hire a DJ" is the pick: "Go with a DJ")
 //   • a statement is the answer, quoted:      Go with “No, guests self-manage”
 //   • a noun phrase keeps the old form:       "Go with potluck", "Go with Super Bowl"
 // and one that would not fit a phone line (CALL_LABEL_MAX) is "Go with our pick",
@@ -519,6 +535,8 @@ export function goWithLabel(label) {
   const whole = String(label || '').trim();
   let t = whole.replace(/\s+\/\s+.*$/, '').replace(/\s*\([^)]*$/, '').trim();
   if (!t || (!/\s/.test(t) && (CALL_VERBS.has(lead(t)) || CALL_STATEMENT.test(lead(t))))) t = whole.replace(/\s*\([^)]*$/, '').trim();
+  // "Hire a DJ" on this button hired nobody: it records the pick (owner, 12/19/2026). A hire reads as what is picked, "Go with a DJ".
+  t = t.replace(/^hire\s+(?=\S)/i, '');
   if (!t) return 'Go with our pick';
   const say = (x) => {
     const w = x.split(/\s+/);

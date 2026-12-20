@@ -681,13 +681,13 @@ export function applyStudioMatte(override) {
   set('--neu-status-needs', NEU[ST.needs]);
   set('--neu-status-now', NEU[ST.now]);
   // The status INK (neuTokens.status.ink / inkOn): the color of a status tile's icon and copy, one per STATUS word. A state's icon wears it only if it
-  // clears 3:1 on the page plate and its copy only if it clears inkTextMin (owner 12/16 02:41: light amber copy is the normal tile ink, no hairline); the lists go on <html> and neu-dot.css reads them.
+  // clears inkIconMin (4.5:1; owner 12/17/2026 chose candidate F: light amber icon is the normal tile ink, amber stays on the dot and lip) on the page plate and its copy only if it clears inkTextMin (owner 12/16 02:41: light amber copy is the normal tile ink, no hairline); the lists go on <html> and neu-dot.css reads them.
   { const lumOf = (h) => { const f = (i) => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(1) + 0.7152 * f(3) + 0.0722 * f(5); };
     const ratioOn = (h) => { const a = lumOf(h), b = lumOf(NEU.page); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
     const icon = [], text = [];
     for (const st of Object.values(STATUS)) {
       const hex = NEU[ST.ink[st.key]]; set(st.ink, hex);
-      if (ST.inkOn[st.key] && ratioOn(hex) >= 3) icon.push(st.key);
+      if (ST.inkOn[st.key] && ratioOn(hex) >= ST.inkIconMin) icon.push(st.key);
       if (ST.inkOn[st.key] && ratioOn(hex) >= ST.inkTextMin) text.push(st.key);
     }
     const root = document.documentElement; root.setAttribute('data-status-ink-icon', icon.join(' ')); root.setAttribute('data-status-ink-text', text.join(' '));

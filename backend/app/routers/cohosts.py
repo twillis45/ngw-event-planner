@@ -25,7 +25,7 @@ from ..db import get_pool
 from ..email_frame import frame, hue_for
 from ..email_pictures import with_picture
 from ..emailer import _send_via_resend, failure_reason, is_email_configured
-from ..outward import real_host_name
+from ..outward import host_name_for, real_host_name
 from ..rate_counter import bump
 from ..sample_events import refuse_sample_event_id
 
@@ -67,6 +67,19 @@ async def _table_ready(conn) -> bool:
     return bool(await conn.fetchval("select to_regclass('public.event_cohosts') is not null"))
 
 
+def _host_line(ev) -> str:
+    """The event's host line by host_name_for's rule (an address is skipped, the
+    next source answers). It was coalesce(hostName, hostNames) in SQL, which lost
+    the second source when the first was an address (nye25 root H)."""
+    data = ev.get("data") if ev else None
+    if isinstance(data, str):
+        try:
+            data = json.loads(data)
+        except ValueError:
+            data = None
+    return host_name_for(data if isinstance(data, dict) else {})
+
+
 async def _assert_host(conn, event_id: str, principal: dict) -> dict:
     """The event's own studio, and the caller in it. Co-hosts are not hosts here."""
     # A sample plan is never saved or sent (app/sample_events.py): refuse first.
@@ -74,7 +87,7 @@ async def _assert_host(conn, event_id: str, principal: dict) -> dict:
     if not principal or principal.get("via") == "dev_token":
         raise HTTPException(403, "Sign in as the host to manage co-hosts.")
     ev = await conn.fetchrow(
-        "select studio_id, data->>'name' as name, coalesce(data->>'hostName', data->>'hostNames') as host "
+        "select studio_id, data->>'name' as name, data "
         "from public.events where id=$1", event_id)
     if not ev:
         raise HTTPException(404, "Save this plan first — co-hosts can only join a saved plan.")
@@ -191,7 +204,7 @@ async def invite_cohost(event_id: str, payload: CohostInvite, authorization: Opt
         subject = f"You're invited to co-host {name[:80]}"
         result = None
         try:
-            body, text = await with_picture(*compose_cohost_invite(name, email, ev.get("host")))
+            body, text = await with_picture(*compose_cohost_invite(name, email, _host_line(ev)))
             result = await _send_via_resend(to=email, subject=subject, html=body, text=text)
             emailed = True
         except Exception as e:  # noqa: BLE001 — the invite stands; the host can tell them directly

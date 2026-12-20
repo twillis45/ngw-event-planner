@@ -1,4 +1,4 @@
-/* WHO'S GOING on a trip for two (owner 12/13/2026): two raised plates, each with its facts; allergies get their own warning heading, apart from diets. Tokens only. */
+/* WHO'S GOING on a trip for two (owner 12/13/2026): two raised plates, each with its facts; allergies and diets are each one row and a key (CompactOptions), apart from each other. Tokens only. */
 [data-neu] .pt{ display:flex; flex-direction:column; gap:var(--neu-sp-gap, 14px); padding:0 18px 24px; }
 /* Inside the kit's .view (which scrolls and pads the page), the plates take its inset, as the nav does. */
 [data-neu] .view > .pt{ padding:0; }
@@ -9,14 +9,6 @@
 [data-neu] .pt-h{ margin:0; font-size:20px; font-weight:700; letter-spacing:-.01em; color:var(--neu-c-ink); }
 [data-neu] .pt-f{ display:flex; flex-direction:column; gap:4px; }
 [data-neu] .pt-l{ font-size:12.5px; color:var(--neu-c-muted); }
-[data-neu] .pt-g{ margin:6px 0 0; font-size:14px; font-weight:600; color:var(--neu-c-ink2); }
-[data-neu] .pt-allergy{ color:var(--neu-c-warn); }
-[data-neu] .pt-note{ margin:-6px 0 0; font-size:12.5px; color:var(--neu-c-ink); }
-[data-neu] .pt-chips{ display:flex; flex-wrap:wrap; gap:8px; }
-[data-neu] .pt-chip{ min-height:var(--neu-sz-tap, 46px); padding:0 14px; border:0; border-radius:16px; background:var(--neu-c-page); color:var(--neu-c-ink2); font:inherit; font-size:14px; box-shadow:var(--neu-raise-sm); cursor:pointer; }
-[data-neu] .pt-chip:active{ box-shadow:var(--neu-press); }
-[data-neu] .pt-chip[data-on]{ box-shadow:var(--neu-carve); color:var(--neu-c-ink); font-weight:600; }
-[data-neu] .pt-chip:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:3px; }
 
 /* HOW TO REACH THEM on a trip's Bookings (owner 12/13/2026): each named business with the contact the host saved, one link per line, 44px tall. */
 [data-neu] .tb-contacts{ margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px; }
@@ -34,3 +26,11 @@
 [data-neu] .cc-form{ gap:12px; }
 [data-neu] select.cc-in{ appearance:auto; }
 [data-neu] .cc-adds .mini, [data-neu] .cc-adder .mini{ min-height:var(--neu-sz-tap, 46px); }
+/* The plate uses the page's width from a tablet up (768; owner 12/16/2026, 12/17 the 820 tablet missed the 35% guard at 561 vs 494 in one column: the fields sat in half the card, the other half empty): a six-column grid where the three short
+   facts share a row and the two long-list rows, the two free-text fields share a row each; one column below 768 (a phone), as before. */
+@media (min-width:768px){
+  [data-neu] .pt-plate{ display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); column-gap:var(--neu-sp-gap, 14px); row-gap:12px; align-items:start; }
+  [data-neu] .pt-plate > .pt-h{ grid-column:1 / -1; }
+  [data-neu] .pt-plate > .pt-third{ grid-column:span 2; }
+  [data-neu] .pt-plate > .pt-half, [data-neu] .pt-plate > .co{ grid-column:span 3; }
+}

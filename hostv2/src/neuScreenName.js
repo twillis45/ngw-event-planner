@@ -1,0 +1,161 @@
+/* ─── THE SCREEN'S NAME, ON THE FIRST PLATE (owner 12/18/2026, "option B") ─────────────────────────────────────────────
+   On the side-rail stage a screen draws no "< Your plan" Back and no title over its plates (neu-panel-top.css). The screen's name moves into
+   its FIRST plate, as that plate's first line, in ONE style (.neu-screen-name in neu-panel-top.css). One reader, no per-page styling:
+     name  = the lit key's own label in the sidebar (the same words she just tapped), else the page's own title (.lt);
+     plate = the first raised plate on the stage, topmost then leftmost (carved wells and the sidebar are not plates);
+     a screen that is one sheet (Split the costs, Share with family, Co-hosts, Ask, Feeling stuck?, You & settings) already names itself in
+     its #sheet-title, which wears the same style from CSS, so nothing is added there.
+   Off the rail stage (the phone, the tall iPad) nothing is added and anything added is removed: those screens keep their Back and title. */
+const STAGE = '.stagewrap[data-neu][data-shell="side"][data-rail="1"]';
+const MARK = 'data-screen-name';
+
+const shown = (el) => {
+  const r = el.getBoundingClientRect();
+  if (r.width < 4 || r.height < 4) return false;
+  const cs = getComputedStyle(el);
+  return cs.visibility !== 'hidden' && cs.display !== 'none';
+};
+
+const nameOf = (stage) => {
+  const lit = stage.querySelector('.srail [aria-current] .srail-l');
+  const t = lit && (lit.textContent || '').trim();
+  if (t) return t;
+  const lt = stage.querySelector('.view .lt');
+  return lt ? (lt.textContent || '').trim() : '';
+};
+
+const firstPlate = (stage) => {
+  const found = [];
+  for (const el of stage.querySelectorAll('*')) {
+    if (el.closest('.srail') || el.hasAttribute(MARK)) continue;
+    const b = el.getBoundingClientRect();
+    if (b.width < 240 || b.height < 100) continue;
+    if (b.width >= innerWidth * 0.95 && b.height >= innerHeight * 0.95) continue;
+    const cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || cs.display === 'none' || cs.boxShadow === 'none') continue;
+    if (!cs.boxShadow.split(/,\s(?=rgba?\()/).some((l) => !/\binset\b/.test(l))) continue;
+    const hit = document.elementFromPoint(b.left + b.width / 2, b.top + Math.min(b.height / 2, 90));
+    if (!hit || !el.contains(hit)) continue;
+    if (found.some((f) => f.el.contains(el))) continue;
+    found.push({ el, top: b.top, left: b.left });
+  }
+  found.sort((a, c) => (Math.abs(a.top - c.top) > 2 ? a.top - c.top : a.left - c.left));
+  return found.length ? found[0].el : null;
+};
+
+/* the ⋯ menu: ONE place on every rail screen, on the name's line, right after the name, inside the first plate. Right after the name (not at the
+   plate's right edge) because a plate's right end is where its own controls live (Your money's The well / Line by line, the lit key); the name's line is
+   ours. It stays in the page where it is; a transform walks it there, so nothing is re-parented. */
+const DOT = '.view > .ltrow :is(.ic, button)';
+const seatDots = (stage, host, nameEl) => {
+  for (const d of stage.querySelectorAll(DOT)) {
+    if (!host || !nameEl) { d.style.removeProperty('transform'); continue; }
+    d.style.transform = 'none';
+    const r = d.getBoundingClientRect(); if (r.width < 4) continue;
+    const hr = host.getBoundingClientRect(); const nr = nameEl.getBoundingClientRect();
+    const mid = nr.top + nr.height / 2;
+    const top = Math.max(hr.top + 6, mid - r.height / 2);
+    const left = Math.min(nr.right + 4, hr.right - 6 - r.width);
+    d.style.transform = `translate(${Math.round(left - r.left)}px, ${Math.round(top - r.top)}px)`;
+  }
+};
+
+const clearHost = (h) => { h.removeAttribute('data-sn-host'); h.style.removeProperty('--sn-pt'); h.style.removeProperty('--sn-top'); h.style.removeProperty('--sn-left'); if (h.hasAttribute('data-sn-pos')) { h.style.removeProperty('position'); h.removeAttribute('data-sn-pos'); } };
+
+/* one name, once: a plate that already opens with an eyebrow saying the same words ("Your checklist · checked off", "Who sits where · seated so far")
+   keeps only what the eyebrow adds ("Checked off", "Seated so far"); an eyebrow that is only the name is hidden. Same rule on every screen. */
+const lc = (t) => t.replace(/\s+/g, ' ').trim().toLowerCase();
+const dedupe = (host, name, own) => {
+  const want = lc(name); if (!want) return;
+  const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
+  let seen = 0;
+  for (let n = walker.nextNode(); n && seen < 8; n = walker.nextNode()) {
+    const el = n.parentElement; const t = lc(n.nodeValue || '');
+    if (!el || el === own || !t || el.closest('[' + MARK + ']') || el.closest('[data-sn-dup]')) continue;
+    if (!shown(el)) continue;
+    seen += 1;
+    if (t === want) { el.setAttribute('data-sn-dup', ''); return; }
+    if (t.startsWith(want + ' · ')) {
+      const rest = (n.nodeValue || '').replace(/\s+/g, ' ').trim().slice(want.length).replace(/^\s*·\s*/, '');
+      n.nodeValue = rest.charAt(0).toUpperCase() + rest.slice(1);
+      return;
+    }
+  }
+};
+
+/* the part's progress line ("● ● ● ● The space and access   3 of 4", .neu-dt-kick, ONE class every part page uses for it): the page draws it in a row
+   ABOVE its first plate, so the plate did not start on the sidebar's top line. On the rail stage its row is collapsed to nothing (neu-panel-top.css) and
+   it is walked, by a transform, into the first plate as the row under the screen's name; the plate gains one row of padding for it. It stays in the page
+   where it is, so nothing is re-parented. The Next step's "Plan parts" bar is not this line and is not moved (owner 12/17/2026). */
+const KICK = '.gk-part .view > .neu-dt-kick';
+const seatProg = (stage, host, nameEl) => {
+  const kicks = [...stage.querySelectorAll(KICK)];
+  for (const k of kicks) { k.style.removeProperty('transform'); k.style.removeProperty('width'); k.removeAttribute('data-sn-kick-off'); }
+  const kick = kicks.find((k) => k.scrollHeight > 4 || k.getBoundingClientRect().width > 4);
+  if (!kick || !nameEl || !host.closest('.gk-part')) { host.removeAttribute('data-sn-has-prog'); return; }
+  host.setAttribute('data-sn-has-prog', '');
+  const hr = host.getBoundingClientRect(); const nr = nameEl.getBoundingClientRect(); const kr = kick.getBoundingClientRect();
+  const pad = parseFloat(host.style.getPropertyValue('--sn-left')) || 16;
+  kick.style.width = Math.max(120, Math.min(380, Math.round(hr.width - 2 * pad))) + "px";
+  kick.style.transform = `translate(${Math.round(hr.left + pad - kr.left)}px, ${Math.round(nr.bottom + 8 - kr.top)}px)`;
+  // where the page's two panes cover the line (the wide two-pane Venue), it was never visible there: leave it off and give its row back
+  const kk = kick.getBoundingClientRect(); const hit = document.elementFromPoint(kk.left + 12, kk.top + 6);
+  const off = !hit || !kick.contains(hit);
+  kick.toggleAttribute('data-sn-kick-off', off);
+  if (off) { kick.style.removeProperty('transform'); host.removeAttribute('data-sn-has-prog'); }
+};
+
+let queued = 0;
+let last = null; let settling = 0; let tries = 0;
+const run = () => {
+  queued = 0;
+  const stage = document.querySelector(STAGE);
+  const olds = [...document.querySelectorAll('[' + MARK + ']')];
+  const rail = stage && stage.querySelector('.srail');
+  const sheetOwn = stage && [...stage.querySelectorAll('#sheet-title')].some(shown);
+  if (!stage || !rail || !shown(rail) || sheetOwn) { olds.forEach((o) => o.remove()); document.querySelectorAll('[data-sn-host]').forEach(clearHost); last = null; if (stage) seatDots(stage, null); return; }
+  const name = nameOf(stage);
+  const plate = name ? (stage.querySelector('.gk[data-guests-kit] .view[data-view="updates"]') || firstPlate(stage)) : null;
+  const host = name ? (plate || [...stage.querySelectorAll('.view > .partpage .neu-vp-step')].find(shown) || stage.querySelector('.view > .partpage') || stage.querySelector('section.neu-af') || stage.querySelector('.app .content > section') || null) : null;
+  if (!host) { olds.forEach((o) => o.remove()); document.querySelectorAll('[data-sn-host]').forEach(clearHost); last = null; return; }
+  let mine = null;
+  for (const o of olds) { if (!mine && o.parentElement === host) mine = o; else o.remove(); }
+  for (const h of document.querySelectorAll('[data-sn-host]')) if (h !== host) clearHost(h);
+  // read the plate's own padding with our shift off, then shift its content down one line
+  host.removeAttribute('data-sn-host');
+  const cs = getComputedStyle(host);
+  const pt = parseFloat(cs.paddingTop) || 0; const pl = parseFloat(cs.paddingLeft) || 0;
+  host.style.setProperty('--sn-pt', pt + 'px');
+  host.style.setProperty('--sn-top', Math.max(pt, 14) + 'px');
+  host.style.setProperty('--sn-left', Math.max(pl, 16) + 'px');
+  if (cs.position === 'static') { host.style.position = 'relative'; host.setAttribute('data-sn-pos', ''); }
+  host.setAttribute('data-sn-host', '');
+  if (!mine) {
+    mine = document.createElement('h1');
+    mine.setAttribute(MARK, '');
+    mine.className = 'neu-screen-name';
+    host.appendChild(mine);
+  }
+  if (mine.textContent !== name) mine.textContent = name;
+  seatDots(stage, host, mine);
+  dedupe(host, name, mine);
+  seatProg(stage, host, mine);
+  // the page is still animating in when the first pass runs (a plate can fail the hit test then): look once more after it settles
+  // (and while the page is still moving and no real plate is found yet, keep looking, a few times)
+  if (host !== last || (!plate && !host.matches('.neu-vp-step') && tries < 24)) { if (host !== last) tries = 0; else tries += 1; last = host; if (!settling) settling = setTimeout(() => { settling = 0; run(); }, plate ? 500 : 150); }
+};
+
+export const queueScreenName = () => { if (!queued) queued = setTimeout(run, 120); };
+
+if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') {
+  const start = () => {
+    new MutationObserver((muts) => {
+      // our own insert/remove must not wake us again
+      if (muts.every((m) => m.type !== 'characterData' && [...m.addedNodes, ...m.removedNodes].every((n) => n.nodeType === 1 && n.hasAttribute && n.hasAttribute(MARK)) && !(m.type === 'attributes'))) return;
+      queueScreenName();
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true, attributeFilter: ['class', 'aria-current', 'data-rail', 'data-shell'] });
+    addEventListener('resize', queueScreenName);
+    queueScreenName();
+  };
+  if (document.body) start(); else addEventListener('DOMContentLoaded', start);
+}

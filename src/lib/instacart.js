@@ -4,6 +4,7 @@
 // or { url:null }, and the caller falls back to the plain Instacart search link.
 
 import { BRAND } from './brand';
+import { retailerSearchUrl } from './retailers';
 const BASE = process.env.REACT_APP_API_BASE_URL;
 
 /**
@@ -57,7 +58,7 @@ export async function instacartCart(title, items) {
 }
 
 // The honest fallback when there's no API/cart — opens Instacart search.
-export const INSTACART_FALLBACK = 'https://www.instacart.com/store/s?k=' + encodeURIComponent('grocery');
+export const INSTACART_FALLBACK = retailerSearchUrl('instacart', 'grocery');
 
 /**
  * instacartSearchUrl('Bone-in spiral ham')
@@ -92,5 +93,5 @@ export const INSTACART_FALLBACK = 'https://www.instacart.com/store/s?k=' + encod
 export function instacartSearchUrl(term) {
   const q = String(term == null ? '' : term).trim();
   if (!q) return INSTACART_FALLBACK;
-  return 'https://www.instacart.com/store/s?k=' + encodeURIComponent(q);
+  return retailerSearchUrl('instacart', q);   // the URL form lives in the retailer table (P4-1, 12/17/2026)
 }

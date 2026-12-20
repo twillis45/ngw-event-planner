@@ -33,6 +33,7 @@
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-open):not([data-before-day])::after,
 [data-neu][data-neu][data-neu][data-neu] .srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st.is-open):not([data-before-day])::after,
 [data-neu][data-neu][data-neu][data-neu] .neu-light.is-open,
+[data-neu][data-neu][data-neu][data-neu] .nsp-state[data-state="neutral"]::before,
 [data-neu][data-neu][data-neu][data-neu] .srail-lg.is-open .srail-lgdot{ background-color:var(--neu-dot-open) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-open-shadow) !important; }
 
 /* THE DONE CHECK, THE SAME DOME (owner 12/15/2026 19:28, a light screenshot: the done mark was a flat green sticker disc beside the blue dome in its well; "green check mark is fine doesn't look like same family as blue").

@@ -57,6 +57,10 @@
   align-self:flex-start; min-height:var(--neu-sz-tap); padding:0; border:0; background:none; font:inherit; font-size:var(--neu-ty-body); color:var(--neu-c-muted); text-align:left; cursor:pointer;
   display:inline-flex; align-items:center; gap:0; border-radius:var(--neu-r-field);
 }
+[data-neu] .neu-dn-line{ max-width:100%; min-width:0; }
+[data-neu] .neu-dn-count, [data-neu] .neu-dn-line b{ flex-shrink:0; white-space:nowrap; }
+/* the one open part, named beside the count; long names end in an ellipsis, never wrap the line */
+[data-neu] .neu-dn-open{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 [data-neu] .neu-dn-line b{ font-weight:600; color:var(--neu-c-muted); }
 [data-neu] .neu-dn-dot{ color:var(--neu-c-dim); white-space:pre; }
 [data-neu] .neu-dn-line:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }

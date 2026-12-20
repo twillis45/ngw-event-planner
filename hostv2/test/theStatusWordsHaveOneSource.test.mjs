@@ -38,3 +38,19 @@ describe('status words: one table, two screens', () => {
     expect(code('statusLegend.js').match(/needs you/gi)).toHaveLength(1);
   });
 });
+
+// ─── THE HELPER WORD, ONE SOURCE (owner ruling 12/17/2026: "Confirmed" for helpers everywhere; "Covered" only for what-to-bring) ──
+// helperWord() in lib/helperResponsibility.js owns the helper status words. The Space sheet read its own 'Covered' for a confirmed
+// helper while the helpers page said "Confirmed". Red-proof: put 'Covered' back in NeuSpaceSheet's helper row and this fails.
+import { helperWord } from '../../src/lib/helperResponsibility.js';
+describe('helper status words: one table, two screens', () => {
+  it('a confirmed helper reads Confirmed', () => {
+    expect(helperWord('confirmed')).toBe('Confirmed');
+  });
+  it('the Space sheet\'s helper row takes its word from helperWord, with no literal of its own', () => {
+    const src = code('NeuSpaceSheet.jsx');
+    expect(src.includes('helperWord(')).toBe(true);
+    const row = src.slice(src.indexOf('data-space-helpers'), src.indexOf('data-helper-add'));
+    for (const w of ['Covered', 'Confirmed', 'Not confirmed', 'Brought it']) expect(row.includes("'" + w + "'"), 'helper row hard-codes ' + w).toBe(false);
+  });
+});

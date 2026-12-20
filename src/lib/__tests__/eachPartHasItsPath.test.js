@@ -92,7 +92,7 @@ describe('food, drinks & supplies', () => {
     expect(p.steps.find((x) => x.k === 'bought').val).toBe('5 of 23 bought');
     expect(p.action).toMatchObject({ kind: 'shop', label: 'Shop the list' });
   });
-  test('no kitchen (a trip eaten out): no list steps', () => {
+  test('no kitchen (a trip dining out): no list steps', () => {
     const s = foodPathState({ ...FRIENDS, foodChoices: { hosting_model: 'Hire a caterer' } }, playbookFoodPlan(FRIENDS), { noKitchen: true });
     expect(partPath(FOOD_PART, s).steps.map((x) => x.k)).not.toEqual(expect.arrayContaining(['list', 'bought']));
   });

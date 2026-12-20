@@ -29,7 +29,7 @@ test('no date: the hero card is the date, under "Add the day."', async ({ page }
   const hero = await page.evaluate(() => {
     const t = (document.querySelector('.app') || document.body).innerText.replace(/\s+/g, ' ');
     const a = t.indexOf('Add the day.');
-    const b = t.indexOf('plan parts handled', a);
+    const b = t.indexOf('basics set', a);
     return a >= 0 && b > a ? t.slice(a, b) : t.slice(a, a + 400);
   });
   expect(hero).not.toMatch(/Name or address/i);

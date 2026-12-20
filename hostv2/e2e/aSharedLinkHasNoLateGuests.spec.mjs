@@ -1,7 +1,7 @@
 // ─── A SHARED LINK HAS NO LATE GUESTS (live regression R1, 12/3/2026) ───────
 // livecheck/25a93656: shared by link (a send stamp, no per-guest record), three
 // guests with email or phone, one Yes. The Guests path lit "Your invite · Link
-// shared" with "Open your invite" while 1 of 3 was already coming. The whole
+// shared" with "Send your invite" while 1 of 3 was already coming. The whole
 // list had the link, so the invite is done ("✓ Your invite") and Replies is
 // current. Made-up names; nothing is sent.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
@@ -18,7 +18,7 @@ const EV = {
   ],
 };
 
-test('shared by link, one Yes of three: ✓ Your invite, Replies current, no "Open your invite"', async ({ page }) => {
+test('shared by link, one Yes of three: ✓ Your invite, Replies current, no "Send your invite"', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route('**/*', (r) => (r.request().method() === 'GET' ? r.fallback() : r.abort()));
   await page.addInitScript((e) => {
@@ -36,5 +36,5 @@ test('shared by link, one Yes of three: ✓ Your invite, Replies current, no "Op
   await expect(invite).toHaveAttribute('data-state', 'done');
   await expect(invite.locator('.mark')).toHaveText('✓');
   await expect(kit.locator('[data-step][aria-current="step"]')).toHaveAttribute('data-step', 'replies');
-  await expect(kit.locator('.action .primary', { hasText: 'Open your invite' })).toHaveCount(0);
+  await expect(kit.locator('.action .primary', { hasText: 'Send your invite' })).toHaveCount(0);
 });

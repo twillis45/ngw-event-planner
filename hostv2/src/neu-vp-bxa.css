@@ -31,7 +31,6 @@
 [data-neu] .gk.gk-part[data-pair] .tablet .view{ padding-left:var(--neu-sp-pad); padding-right:var(--neu-sp-pad); }
 [data-neu] .gk.gk-part[data-pair] .tablet.compact .view{ padding-left:var(--neu-sp-pad); padding-right:var(--neu-sp-pad); }
 [data-neu] .gk.gk-part[data-pair] .tablet .view > *{ max-width:none; }
-[data-neu] .gk.gk-part[data-pair] .neu-calls-chips{ margin-inline:calc(var(--neu-sp-gap) * -1); padding-inline:var(--neu-sp-gap); }
 
 /* Checklist, left plate (CK1): the step up next on a raised plate with the one lit key, then the three after it as raised rows */
 [data-neu] .neu-bx-hero{
@@ -57,17 +56,12 @@
 [data-neu] .neu-bxp .neu-ck-steps{ padding:var(--neu-sp-gap); }
 [data-neu][data-neu] .neu-bxp .neu-ck-step{ padding:var(--neu-sp-gap); }
 
-/* Calls: on a plate the row of keys wraps instead of scrolling, so every call is a key you can see and reach (the canvas draws them
-   all in one row); the plate's own gap sets the rhythm, so the old foot line's margin steps aside */
-[data-neu] .neu-bxp .neu-calls-chips{ flex-wrap:wrap; overflow:visible; gap:var(--neu-sp-gapTight); margin:0; padding:0; }
-[data-neu] .gk.gk-part[data-pair] .neu-bxp .neu-calls-chips{ margin:0; padding:0; }
-[data-neu] .neu-bxp .neu-calls-foot{ margin:0; }
-
 /* Guests (canvas GI13 beside GA1): the page keeps its Back link, title and keys above two plates that take the whole frame */
 [data-neu] .gk .tablet .view:has(> .neu-gp) > *{ max-width:none; }
 [data-neu] .gk .tablet .view:has(> .neu-gp){ padding-left:var(--neu-sp-pad); padding-right:var(--neu-sp-pad); }
 [data-neu] .neu-gp{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); }
 /* the ring: a carved groove, the arcs on it (a conic gradient on the status tokens, set from the list's counts), a raised core with the number */
+[data-neu] .neu-gp-head{ display:flex; align-items:center; gap:var(--neu-sp-gap); }
 [data-neu] .neu-gp-ring{ position:relative; align-self:center; width:var(--neu-sz-ring); height:var(--neu-sz-ring); flex:none; }
 [data-neu] .neu-gp-groove{ position:absolute; inset:0; border-radius:var(--neu-r-pill); background:var(--neu-c-well); box-shadow:var(--neu-carve), var(--neu-c-rim-carve); }
 [data-neu] .neu-gp-arcs{ position:absolute; inset:var(--neu-sz-ringInset); border-radius:var(--neu-r-pill); background:var(--neu-ring); }
@@ -75,12 +69,12 @@
 [data-neu] .neu-gp-hole{ position:absolute; inset:calc(var(--neu-sz-ringInset) + var(--neu-sz-ringStroke)); border-radius:var(--neu-r-pill); background:var(--neu-c-well); }
 [data-neu] .neu-gp-core{
   position:absolute; inset:var(--neu-sz-ringCore); display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:var(--neu-r-pill);
-  background:var(--neu-c-page); box-shadow:var(--neu-raise), var(--neu-c-rim-raise);
+  background:var(--neu-c-page); box-shadow:var(--neu-raise-sm), var(--neu-c-rim-raise);   /* the small raise: the big one's blur spills over a band this thin and washes the arcs out */
 }
 [data-neu] .neu-gp-core b{ font-size:var(--neu-ty-heroPhone); font-weight:800; letter-spacing:-.025em; line-height:1; font-variant-numeric:tabular-nums; }
 [data-neu] .neu-gp-core small{ font-size:var(--neu-ty-note); color:var(--neu-c-muted); }
-/* the four readouts: carved, a light and a number over the word; the one that needs you is raised */
-[data-neu] .neu-gp-stats{ display:flex; gap:var(--neu-sp-gapTight); }
+/* the readouts sit beside the ring, two across: carved, a light and a number over the word; the one that needs you is raised */
+[data-neu] .neu-gp-stats{ flex:1 1 0; min-width:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--neu-sp-gapTight); }
 [data-neu] .neu-gp-stat{
   flex:1 1 0; min-width:0; min-height:var(--neu-sz-stat); box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
   border-radius:var(--neu-r-key); background:var(--neu-c-well); box-shadow:var(--neu-carve), var(--neu-c-rim-carve);
@@ -89,7 +83,57 @@
 [data-neu] .neu-gp-statn{ display:flex; align-items:center; gap:var(--neu-sp-gapTight); }
 [data-neu] .neu-gp-statn b{ font-size:var(--neu-ty-stat); font-weight:700; font-variant-numeric:tabular-nums; }
 [data-neu] .neu-gp-statl{ font-size:var(--neu-ty-small); color:var(--neu-c-muted); }
-[data-neu] .neu-gp-back{ align-self:flex-start; }
+/* the list is the left plate (the ring is its header): it takes what is under the header and scrolls inside the plate, so 25 guests or 250 never lengthen the page */
+[data-neu][data-neu] .gk .tablet .view:has(> .neu-gp){ display:flex; flex-direction:column; height:100%; box-sizing:border-box; overflow:hidden; padding-bottom:var(--neu-sp-stageY); }
+[data-neu] .neu-gp{ flex:1 1 0; min-height:0; }
+[data-neu] .neu-gp > .neu-bx{ flex:1 1 0; min-height:0; grid-template-rows:minmax(0, 1fr); }
+[data-neu] .neu-gp .neu-bxp{ min-height:0; overflow-y:auto; }
+[data-neu] .neu-gp .neu-bxp[data-gp-pane="replies"]{ overflow:hidden; }
+[data-neu] .neu-gp-room{ flex:1 1 0; min-height:0; overflow-y:auto; }
+/* the add box's field is a control the host taps: the tap token high, like every key */
+[data-neu][data-neu][data-neu] .neu-gp-room .neu-g-addin{ height:var(--neu-sz-tap); min-height:var(--neu-sz-tap); line-height:var(--neu-sz-tap); }
+/* a row that wraps to two lines keeps the plate's inset (the row's own 8px was set for one line) */
+[data-neu][data-neu] .neu-gp-room .neu-g-row, [data-neu][data-neu] .neu-gp-up .neu-g-row{ padding-top:var(--neu-sp-gap); padding-bottom:var(--neu-sp-gap); }
 /* the room and a guest sit inside a plate: the kit's own page frame (its top inset, its padding) gives way to the plate's */
 [data-neu][data-neu][data-neu] .neu-gp-room .view, [data-neu] .neu-gp-detail, [data-neu][data-neu][data-neu] .neu-gp-updates .view{ position:static; padding:0; border:0; overflow:visible; }
 [data-neu] .neu-gp-room .view > *, [data-neu] .neu-gp-updates .view > *{ max-width:none; }
+
+/* ─── THE GUESTS PAIR AT EVERY TABLET WIDTH (owner 12/18/2026, "go with your recommendations"; canvas mocks 768 / 820 / 834 / 1024) ───────────────────────────
+   The head: the ring is the Coming key (a button from 8 names) and the other replies are keys in a column beside it, each the plate's one 52px key (--neu-sz-statKey):
+   the word on the left, its light and number on the right. Each count is said once. A long word wraps inside its key and keeps a gap before the number (at 768 "Can't
+   make it" used to touch its dot). The right plate holds Updates, then Your invite and Your answers, then a quiet keyboard line at its foot. */
+[data-neu] button.neu-gp-ring{ appearance:none; border:0; padding:0; background:none; font:inherit; color:var(--neu-c-ink); cursor:pointer; border-radius:var(--neu-r-pill); }
+[data-neu] button.neu-gp-ring:focus-visible{ outline:2px solid var(--neu-c-ink2); outline-offset:2px; }
+/* Pressed, the ring wears THE ONE SELECTED RECIPE on its groove: the button's own shadow sits under the groove, which covers the whole ring. */
+[data-neu] button.neu-gp-ring[aria-pressed="true"] .neu-gp-groove{ box-shadow:var(--neu-sel); }
+[data-neu] .neu-gp-stats{ grid-template-columns:minmax(0, 1fr); }
+[data-neu] .neu-gp-stats .neu-gp-stat{
+  flex-direction:row-reverse; justify-content:space-between; gap:var(--neu-sp-gap); min-height:var(--neu-sz-statKey); padding:0 var(--neu-sp-gap);
+}
+[data-neu] .neu-gp-stats .neu-gp-statl{ flex:1 1 0; min-width:0; font-size:var(--neu-ty-body); line-height:1.15; text-align:left; color:var(--neu-c-ink); }
+/* The keyboard line: real keys only (NeuGuestsPair KeyLine), small, at the foot of the right plate. */
+[data-neu] .neu-gp-up{ flex:1 1 0; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:var(--neu-sp-gap); }
+[data-neu] .neu-gp-kbd{ margin:0; flex:none; padding-top:0; display:flex; flex-wrap:wrap; gap:var(--neu-sp-gapRow) var(--neu-sp-gap); font-size:var(--neu-ty-note); line-height:1.4; color:var(--neu-c-ink2); }
+[data-neu] .neu-gp-kbdi{ display:inline-flex; align-items:center; gap:var(--neu-sp-gapRow); white-space:nowrap; }
+[data-neu] .neu-gp-kbd kbd{
+  display:inline-flex; align-items:center; justify-content:center; min-width:var(--neu-sz-swatch); padding:0 var(--neu-sp-gapRow); border-radius:var(--neu-r-key);
+  background:var(--neu-c-well); box-shadow:var(--neu-carve); font:inherit; font-weight:700; color:var(--neu-c-ink);
+}
+/* The page's one action sits in the top bar, level with the plates' own edge (the kit's tablet bar centers a 680px column; the pair fills the frame). */
+[data-neu] .gk .tablet .view:has(> .neu-gp) ~ .action{ right:var(--neu-sp-pad); }
+
+/* The pair on an iPad: neu-ip.css wraps every Guests page in ONE raised plate (768–1023). The pair is two plates of its own, so that wrapper gives way (and so does the same
+   wrapper on the room and the updates page nested inside them): the page keeps its top inset under the Back key, nothing else. Four or five attributes outrank neu-ip's three plus its :not(:has()) argument. */
+[data-neu][data-neu][data-neu][data-neu] .gk[data-guests-kit] .tablet .view:has(> .neu-gp){
+  margin:0; height:100%; padding-top:0;   /* the kit's own transparent border-top is the Back key's band; the plate wrapper's extra margin is not needed */
+  padding-left:var(--neu-sp-pad); padding-right:var(--neu-sp-pad); border-radius:0; background:none; box-shadow:none;
+}
+[data-neu][data-neu][data-neu][data-neu] .gk[data-guests-kit] .tablet .view:has(> .neu-gp) > h1.lt{ margin-top:0; }
+[data-neu][data-neu][data-neu][data-neu][data-neu] .gk[data-guests-kit] .neu-gp-room .view, [data-neu][data-neu][data-neu][data-neu][data-neu] .gk[data-guests-kit] .neu-gp-updates .view{
+  margin:0; height:auto; padding:0; border-radius:0; background:none; box-shadow:none;
+}
+
+/* A sheet on a tablet or wider (the guest sheet, More, the nudge) floats off the foot of the screen: the scrim seats it with the page's own inset under it, and it is rounded all round
+   (on a phone it stays docked, flush, with its top corners only). */
+[data-neu][data-neu] .gk[data-guests-kit] .tablet .scrim{ padding-bottom:var(--neu-sp-pad); }
+[data-neu][data-neu] .gk[data-guests-kit] .tablet .scrim > .gk-sheet{ border-radius:var(--neu-r-pane); }

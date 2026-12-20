@@ -41,5 +41,5 @@ test('replies came in by the link, and those still out can be reached: Replies i
 
 test('NEGATIVE CONTROL: nothing sent and no replies: the invite step, as before', () => {
   const ev = plan([{ id: 'g1', name: 'Ada Pine', rsvp: '' }, { id: 'g2', name: 'Bo Reed', rsvp: '' }]);
-  expect(action(ev)).toEqual({ step: 'invite', label: 'Open your invite' });
+  expect(action(ev)).toEqual({ step: 'invite', label: 'Send your invite' });
 });

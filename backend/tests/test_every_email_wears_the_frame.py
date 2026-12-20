@@ -155,6 +155,7 @@ class DB:
         self.links = {}
         self.stops = {}
         self.prior = 0      # sends earlier today, before this test's own
+        self.cohost_can_message = True   # 041: whether the host lets the co-host message guests
 
 
 class Conn:
@@ -171,6 +172,8 @@ class Conn:
             return {"id": a[0], "data": json.dumps(self.db.event)}
         if q.startswith("select * from event_channels"):
             return {"id": "ch1"}
+        if q.startswith("select can_message from public.event_cohosts"):
+            return {"can_message": self.db.cohost_can_message} if a[1] == COHOST else None
         if q.startswith("select token, stopped_at from public.email_stops"):
             return self.db.stops.get(a[1])
         if q.startswith("insert into public.email_stops"):
@@ -190,7 +193,7 @@ class Conn:
         q = " ".join(q.split())
         if q.startswith("select 1 from studio_members"):
             return 1 if a[1] == STUDIO_MEMBER else None
-        if "to_regclass('public.event_cohosts')" in q:
+        if "to_regclass('public.event_cohosts')" in q or "information_schema.columns" in q:
             return True
         if q.startswith("select 1 from public.event_cohosts"):
             return 1 if a[1] == COHOST else None
@@ -231,7 +234,7 @@ def env(monkeypatch):
     async def send(**k):
         sent.append(k)
         return {"ok": True, "resend_id": f"re_{len(sent)}", "provider": "resend"}
-    async def access(conn, event_id, principal, claim=True): return None
+    async def access(conn, event_id, principal, claim=True, message=False): return None
     for mod in (hl, cm):
         monkeypatch.setattr(mod, "get_pool", gp)
         monkeypatch.setattr(mod, "require_planner", planner)
@@ -264,6 +267,14 @@ def test_the_studio_sends_it_and_it_is_recorded(env):
 def test_a_claimed_cohost_may_send(env):
     env.who["id"] = COHOST
     assert ask(env).status_code == 200 and len(env.sent) == 1
+
+
+def test_a_cohost_the_host_barred_cannot_email_a_helper(env):
+    env.who["id"] = COHOST
+    env.db.cohost_can_message = False
+    r = ask(env)
+    assert r.status_code == 403 and "keeps messaging guests" in r.json()["detail"]
+    assert env.sent == [] and env.db.msgs == [] and env.db.links == {}
 
 
 def test_a_stranger_is_refused_and_nothing_is_sent_or_written(env):
@@ -301,6 +312,139 @@ def test_the_cap_is_shared_with_the_message_route(env):
     env.db.prior = cm.EMAIL_SENDS_PER_EVENT_PER_DAY
     env.sent.clear()
     assert ask(env).status_code == 429 and env.sent == []   # and the message route's sends spend the helper's
+
+
+# ── the helper email carries the words the host READ (owner, 12/18/2026) ─────
+# One helper message, one composer: the app's comms sheet writes it, the host
+# reads and edits it, and the client sends exactly those words. The server frames
+# them (card, "I can do it" / "I can't", stop link) and checks them; it does not
+# write its own.
+REVIEWED_SUBJECT = "Quick confirm for Reyes Friendsgiving"
+REVIEWED_BODY = ("Hi Jordan — you’re helping out on Saturday, November 21 at 4:00 PM, at Vida's, 271 Whitaker Rd.\n\n"
+                 "You’re on for:\n  • The stuffing — keep it nut-free, a guest is allergic\n  • Unlock the hall — 3:00 PM\n\n"
+                 "Can you do it? Tap “I can do it” or “I can’t” here: https://app.example.test/hostv2/?helper=LINKCODE\n\n"
+                 "Thanks so much for helping out!\n\n— Casey Rivera")
+
+
+def ask_with(env, body=REVIEWED_BODY, subject=REVIEWED_SUBJECT, name="Jordan Lee", **more):
+    payload = {"helper_name": name, **({"body": body} if body is not None else {}),
+               **({"subject": subject} if subject is not None else {}), **more}
+    return env.c.post("/api/events/ev1/helper-links/email", json=payload)
+
+
+def test_the_reviewed_words_go_out_as_written_inside_the_frame(env):
+    r = ask_with(env)
+    assert r.status_code == 200 and r.json()["status"] == "accepted"
+    (m,) = env.sent
+    assert m["subject"] == REVIEWED_SUBJECT
+    # the host's own lines, word for word, in both parts: nothing re-composed
+    for line in ("Hi Jordan — you’re helping out on Saturday, November 21 at 4:00 PM, at Vida&#x27;s, 271 Whitaker Rd.",
+                 "• Unlock the hall — 3:00 PM"):
+        assert line in m["body_html"] or line.replace("&#x27;", "'") in m["body_text"]
+    assert "• The stuffing — keep it nut-free, a guest is allergic" in m["body_text"]
+    assert "Unlock the hall — 3:00 PM" in m["body_text"] and "Thanks so much for helping out!" in m["body_text"]
+    # the server did NOT write its own list of jobs
+    assert "You’ve got:" not in m["body_text"] and "Set up chairs" not in m["body_text"]
+    # the message's own greeting is the only greeting
+    assert m["body_html"].count("Hi Jordan") == 1
+    # the frame still adds the card, both confirm buttons, the sender and the stop link
+    assert framed(m["body_html"]) and "Sent by Casey Rivera with No Guesswork Events." in m["body_html"]
+    code = env.db.links["g1"]
+    assert m["body_html"].count(f'href="https://app.example.test/hostv2/?helper={code}"') == 1
+    assert m["body_html"].count(f'href="https://app.example.test/hostv2/?helper={code}&amp;answer=declined"') == 1
+    assert "I can do it" in m["body_html"] and "I can’t" in m["body_html"]
+    assert cm.email_stop_url("tok-jordan.helper") in m["body_html"]
+    # the bare link line is not repeated beside the buttons
+    assert "LINKCODE" not in m["body_html"] and "LINKCODE" not in m["body_text"]
+    # the record the Messages view reads carries the reviewed subject and the reviewed words
+    (row,) = env.db.msgs
+    assert row["metadata"]["delivery"]["subject"] == REVIEWED_SUBJECT and row["metadata"]["delivery"]["status"] == "accepted"
+
+
+def test_only_the_helper_page_link_line_is_dropped_other_links_are_the_hosts_own_words(env):
+    env.db.links["g1"] = "mintedcode1234567890"
+    body = ("Hi Jordan,\nParking map: https://example.test/parking\n"
+            "Tap here: https://app.example.test/hostv2/?helper=mintedcode1234567890\nSee you there.")
+    assert ask_with(env, body=body).status_code == 200
+    (m,) = env.sent
+    assert "https://example.test/parking" in m["body_text"] and "See you there." in m["body_text"]
+    assert "?helper=mintedcode1234567890" in m["body_html"]            # the buttons
+    assert "Tap here" not in m["body_text"]
+
+
+def test_no_reviewed_words_is_the_server_composed_fallback(env):
+    # kept as the fallback ONLY when no body is sent; the app no longer sends without one
+    for body in (None, "", "   \n "):
+        env.sent.clear(); env.db.msgs.clear()
+        assert ask_with(env, body=body, subject="ignored without a body").status_code == 200
+        (m,) = env.sent
+        assert m["subject"] == "Your job for Reyes Friendsgiving" and "You’ve got:" in m["body_text"]
+
+
+@pytest.mark.parametrize("body", [
+    "Hi Jordan <b>bold</b>", "<script>alert(1)</script>", "<!-- x -->", "a </p> b", "bell \x07 char", "nul \x00 byte",
+])
+def test_markup_and_control_characters_are_refused_and_nothing_is_sent(env, body):
+    r = ask_with(env, body=body)
+    assert r.status_code == 422 and env.sent == [] and env.db.msgs == []
+
+
+def test_a_smaller_than_sign_in_plain_words_is_plain_text(env):
+    assert ask_with(env, body="Hi Jordan — bring 2 < 3 dishes, thanks <3").status_code == 200
+    assert "2 &lt; 3 dishes" in env.sent[0]["body_html"]       # escaped, never markup
+
+
+@pytest.mark.parametrize("subject", ["Two\nlines", "Bad\rsubject", "<b>x</b>", "ctl\x07"])
+def test_a_subject_is_one_line_of_plain_text(env, subject):
+    r = ask_with(env, subject=subject)
+    assert r.status_code == 422 and env.sent == []
+
+
+def test_the_lengths_are_capped(env):
+    assert ask_with(env, body="x" * 4001).status_code == 422
+    assert ask_with(env, subject="s" * 201).status_code == 422
+    assert ask_with(env, body="x" * 4000, subject="s" * 200).status_code == 200
+
+
+def test_a_body_that_is_only_the_link_line_has_no_words_to_send(env):
+    env.db.links["g1"] = "onlylinkcode123456789"
+    r = ask_with(env, body="https://app.example.test/hostv2/?helper=onlylinkcode123456789")
+    assert r.status_code == 422 and env.sent == []
+
+
+def test_a_blank_subject_falls_back_to_the_events_own(env):
+    assert ask_with(env, subject="  ").status_code == 200
+    assert env.sent[0]["subject"] == "Your job for Reyes Friendsgiving"
+
+
+def test_reviewed_words_do_not_skip_the_rules(env):
+    # a stranger, an unsaved address, a stopped address and the daily cap all still refuse
+    env.who["id"] = STRANGER
+    assert ask_with(env).status_code == 403
+    env.who["id"] = STUDIO_MEMBER
+    env.db.event["guests"][0]["email"] = ""
+    assert ask_with(env).status_code == 422
+    env.db.event["guests"][0]["email"] = "jordan.helper@example.test"
+    env.db.stops["jordan.helper@example.test"] = {"token": "t", "stopped_at": "2026-11-20"}
+    assert ask_with(env).status_code == 410
+    env.db.stops.clear()
+    env.db.prior = cm.EMAIL_SENDS_PER_EVENT_PER_DAY
+    assert ask_with(env).status_code == 429
+    assert env.sent == [] and env.db.msgs == []
+
+
+def test_reviewed_words_still_pass_the_outward_refusal(env):
+    env.db.event["name"] = ""            # no name: nothing goes out with a placeholder, whatever the host wrote
+    r = ask_with(env)
+    assert r.status_code == 422 and "Nothing was sent." in r.json()["detail"] and env.sent == []
+
+
+def test_a_failed_send_of_reviewed_words_is_recorded_as_failed(env, monkeypatch):
+    async def refuse(**k): return {"ok": False, "error": "422 validation_error", "provider": "resend"}
+    monkeypatch.setattr(hl, "send_thread_email", refuse)
+    r = ask_with(env)
+    assert r.status_code == 200 and r.json()["status"] == "failed"
+    assert env.db.msgs[0]["metadata"]["delivery"]["status"] == "failed"
 
 
 def test_a_draft_that_greets_is_not_greeted_twice():

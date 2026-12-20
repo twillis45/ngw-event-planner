@@ -1,5 +1,453 @@
 [
   {
+    "date": "2026-12-19",
+    "through": "next",
+    "headline": "The reply nudge has its own key again",
+    "bullets": [
+      "When the Next step says to nudge the guests who haven\u2019t replied, the key under it now says the same thing, \u201cNudge the 8 who haven\u2019t replied\u201d, and opens the nudge. It had turned into a count, \u201c8 haven\u2019t replied\u201d, that read like a label."
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "through": "next",
+    "headline": "A risk button says where it goes",
+    "bullets": [
+      "On a risk, the button that read Open the timeline opened your checklist. It now says Open your checklist.",
+      "A risk about how the day itself runs, such as the wedding hour-by-hour plan or the baby shower games, now opens The Day and says so."
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "through": "next",
+    "headline": "Paste a venue's website",
+    "bullets": [
+      "When a plan's venue has no town yet, the key under the venue field, \u201cPaste the venue\u2019s website\u201d, reads the page you give it and shows the name, address and phone it found, with where each came from. Nothing is saved until you tap Use these.",
+      "A venue outside the US, found by name, keeps its region and country in the venue line, and the guest invite, vendor brief and helper pages say it the same way.",
+      "You need to be signed in for the page to be read; signed out, no request is made."
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "through": "next",
+    "headline": "A DJ call now says Go with a DJ",
+    "bullets": [
+      "The button on the DJ call used to read Hire a DJ, though it only saved your choice and hired no one. It now says Go with a DJ, like every other call.",
+      "The small link under a question now counts the call on the card too, so it matches the Calls page, for example 5 and 5 where it said 4."
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "through": "next",
+    "headline": "The Date tile stays lit while its page is open",
+    "bullets": [
+      "In the sidebar, pressing Date keeps its tile selected for as long as Date & time is open, the same as Venue, Guests or Your money. Before, no tile showed where you were."
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "through": "next",
+    "headline": "Guests who are helping wear a small tool mark",
+    "bullets": [
+      "A guest with a job on your plan, such as a task or a dish they are bringing, now has a small tool badge at the bottom-right of their circle. Guests with no job have none.",
+      "Their row says what the job is, like “Bringing · Green beans”, and a Helping key under Find shows only these guests.",
+      "Open a helper to see a Helping with list and whether each job is confirmed."
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "through": "next",
+    "headline": "What’s counted says late only when a step is late",
+    "bullets": [
+      "Under Counted on their own, the Checklist row used to read “3 late” on a plan made today, while Next step, your checklist and the Calendar said Due now. It now counts the steps that are late, the same ones they do.",
+      "Steps that closed before you made the plan show as “N due now” on that row. A plan with both reads “2 late · 3 due now”.",
+      "The day before your event, Open plan steps says the same: “5 plan steps left · 2 late · 3 due now”."
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "through": "next",
+    "headline": "Dates now agree across your plan",
+    "bullets": [
+      "A call and the checklist step that answers it are now one date. A plan you already have may show some calls on a new day, for example Day Party food moves from 21 days out to 28.",
+      "A step your plan was made too late to reach now says Due now on Next step, your checklist, Today and the Calendar rail. Late means the same thing on all of them, and a call reads “N days late” the way its step does.",
+      "The Calendar now holds a call’s date when no step covers it, and the date guests should reply by. A reply-by you set that passes with replies still out reads as late."
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "through": "next",
+    "headline": "Tap an item and land on it",
+    "bullets": [
+      "On the welcome screen, a row under When you’re ready takes you to its item and marks nothing done for you. Book the DJ opens the DJ’s Hire key.",
+      "A Calendar deposit, balance, reply-by date or vendor promise is now a button: it opens that vendor’s money or paperwork, or your guest list. A step’s sheet opens the checklist at that step.",
+      "The Calls to make count on Next step now matches the Calls page, and the checklist link that opened hiring now says Open hiring."
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "through": "next",
+    "headline": "On a big screen every panel starts level with the sidebar",
+    "bullets": [
+      "Seats, Space, Venue, Your checklist, Your money and Food now start on the same line as the sidebar. Before, each screen began a little higher or a lot lower.",
+      "On a big screen the sidebar is the way back, so the Back link and the title over the panels are gone. Each screen now starts with its name as the first line of its first panel, and the ⋯ menu sits in that panel's top right corner.",
+      "On a short window the whole sidebar now scrolls, so every key down to Settings can be reached. A part's dots and step count sit inside the first panel, under the name. On wider screens the first panel stops at one comfortable width, and a long list fades out at the bottom instead of being cut."
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "through": "next",
+    "headline": "A guest you add contact info for gets the invite too",
+    "bullets": [
+      "Someone who had no email or phone when you shared the link or marked it sent now counts as new once you add a way to reach them, and the top key offers them the invite alone. It used to stay hidden.",
+      "Guests who already had it are left out, so nobody gets two. Nudge waits until it has reached them.",
+      "Contact info you added before today does not make anyone new."
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "through": "next",
+    "headline": "Each sent message reads in three lines",
+    "bullets": [
+      "In Everything that went out, each message now shows who it went to, then what it was, then how and when. A long subject stays on one line. Before, it all ran together beside the status.",
+      "Delivered and the other statuses stay at the top right and no longer break into pieces."
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "through": "next",
+    "headline": "Next step counts your plan parts once",
+    "bullets": [
+      "On an iPad held upright and on a desktop, the Plan parts count now shows once, in the bar above the question. The same count no longer repeats on a strip inside the card.",
+      "On the phone the strip stays, because it is the only count there. Nothing about your plan changed."
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "through": "next",
+    "headline": "Every helper message is written one way",
+    "bullets": [
+      "Send Jordan their job, Draft helper messages and the Email button all open the same message. It names only that person's jobs and their times from the run of the day, with the address once.",
+      "Text goes to the helper's own number. Email shows up when you have their address, and it sends the words you read. Mark it sent files it under Helpers in Messages.",
+      "If a helper's link can't be made, the message opens without it and says so."
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "through": "next",
+    "headline": "The Venue page says the place once",
+    "bullets": [
+      "The top of the Venue page is now the venue's name, with its address once underneath as a map link. Before, the whole line you typed was the headline and the address came back in the rows below it.",
+      "Where and The address are now short status rows. Where says the kind of place, and The address says what reads from it, each with its state.",
+      "Nothing you saved changed. If you typed only a street, that street stays the headline and no name is made up."
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "through": "next",
+    "headline": "Space, seats & helpers leads with who you are waiting on",
+    "bullets": [
+      "Up front, the sheet lists what is still open: helpers who have not told you yes, borrowed things not back yet, and the supplies you still need. Each row has one key: They confirmed, It's back, See list.",
+      "Below it, Set up holds the seating count, the full supplies list, Add a helper and Add something borrowed. On a tablet or a desktop the list sits beside Set up.",
+      "The place checks, address and dates are no longer repeated here. Indoors or outside, travel and the place notes are under About the place."
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "through": "next",
+    "headline": "Guests now has two panes on a tablet",
+    "bullets": [
+      "On an iPad, Guests shows your replies on the left and Updates and questions on the right. The ring is your Coming key, and Maybe, No reply and Can't make it sit beside it.",
+      "Choose Select guests and the right pane becomes the list of who you picked, with keys to mark them, nudge the ones you can reach, or remove them. Selecting sends nothing.",
+      "Press the arrow keys to move between names, / to find, N to add a name and S to select."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "The call in front of you leads the list",
+    "bullets": [
+      "On Calls to make, the call shown in the card is now the first row under Open calls. The rest follow in their usual order.",
+      "Tap another row and the card switches to it. The list stays where it is.",
+      "Settle a call and its row goes away."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "Calls to make, one at a time",
+    "bullets": [
+      "The call in front of you is a card with its answers as keys. Our pick is already chosen. Tap another answer to choose it, then tap the lit key to settle it. Nothing settles until you do.",
+      "Every open call is a row under the card, with its whole name and when it was due. Tap a row to bring that call into the card. The list keeps its order.",
+      "With room to spare, the list sits beside the card. The old strip of cut-off call names is gone."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "A picked address now finds its ZIP",
+    "bullets": [
+      "Pick an address from the search and, when it came back with no ZIP, we look the spot up once and save the ZIP it has.",
+      "If that lookup fails or has no ZIP, your address saves just as before, with the ZIP left empty and nothing to fix.",
+      "An address you type yourself is never looked up, and a ZIP is never guessed."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "Your address now keeps its ZIP",
+    "bullets": [
+      "Type a street with its town and ZIP, like 100 Example Ln, Annapolis 21401, and the ZIP is saved with the address, even with no state. Prices, weather and the map read from it.",
+      "The venue box on the lodging page saves a typed address the same way, with its town and state.",
+      "A ZIP is only saved when you type it or the lookup finds it. If the lookup has none, the ZIP stays empty."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "Select several guests at once",
+    "bullets": [
+      "Open the three dots and choose Select, hold a row, or press S. Check as many as you like, then mark them all at once, nudge the ones you can reach, or remove them.",
+      "Each of those is one change with one Undo, and the saved line with Undo sits in the bar. Marking or selecting never sends anything.",
+      "Select all covers only the names you are looking at, so a filter or Find narrows it first."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "Swipe a guest when you filter the list",
+    "bullets": [
+      "Tap Coming, Maybe, No reply or Can\u2019t and the list shows names as rows. Swipe a row right for Coming or Maybe, left for Can\u2019t make it, No reply or Remove.",
+      "A short swipe opens the keys. A long one sets the reply. The saved line with Undo stays in view.",
+      "Tap a name to open the guest, where the same replies are keys. With no filter on, the list stays the round name buttons."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "Search finds what your plan calls things",
+    "bullets": [
+      "Type venue, food or a part\u2019s name, like Where it happens, and Search takes you to it. It used to read only the small notes under each section.",
+      "The name of the place you saved finds the Venue row too, and the row shows it. Guest names are still not searched."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "The reply counts now filter your guest list",
+    "bullets": [
+      "From 8 names, tap Coming, Maybe, No reply or Can\u2019t to see only those guests. Tap it again, or Show everyone, to see them all.",
+      "A line says how many names you are looking at. Coming counts plus-ones and kids, so it can say 10 people for 9 names.",
+      "Next and Previous on a guest now step through the guests you filtered to."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "Calls, the checklist and updates say things once",
+    "bullets": [
+      "Calls shows its keys once, on the left plate, and has its Start to finish like every other part.",
+      "Your checklist shows its count once, and each step is listed in one place.",
+      "Updates to everyone starts closed. Tap Write an update to open it; posting works the same."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "Every shopping item shows the price links that fit it",
+    "bullets": [
+      "Wine and bar items show Total Wine. Food and drinks without alcohol show Walmart and Target. Party supplies show Amazon, Walmart and Target.",
+      "If you picked a Harris Teeter under Prices, its link shows on food items too.",
+      "These links open each store\u2019s own site, which picks its own store. Where your plan has a ZIP or town, a map link finds the store near you."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "What\u2019s counted shows what is open first",
+    "bullets": [
+      "It opens with a plain line, like \u201c2 parts still open.\u201d Each open part comes first, with why it is open and what to do about it.",
+      "Parts that are set sit below as keys. Tap one to open its section. The Checklist, Calls and People rows follow, and there is one Close.",
+      "Tapping the plan strip on your phone now opens Your plan with this open, and the Your plan heading in the sidebar takes you to Your plan."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "Something else now shows more kinds of events",
+    "bullets": [
+      "Tapping Something else under What\u2019s the occasion shows every kind of event, grouped. Pick one and the questions go on, or tap Back to the short list.",
+      "Describe it in my own words is the last choice. It puts your cursor in the box."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "Pages fade in and out on a wide screen",
+    "bullets": [
+      "Opening a tile in the sidebar now fades its page in over the sidebar, instead of cutting and sliding up. Guests and Messages fade too, so every tile moves the same way.",
+      "Going back fades the page out. On a phone, the page still rises from the row you tapped."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "Nudge one guest on any plan, and an Undo you can see",
+    "bullets": [
+      "Nudge one guest now shows for a plan you shared by link, the same as Nudge everyone.",
+      "Remove a guest far down a long list and the Undo stays on screen.",
+      "Add how to reach them now shows beside your guest list when no one waiting has a phone or email."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "The plan strip says how many basics are set and names the open one",
+    "bullets": [
+      "It now reads \u201c7 of 8 basics set\u201d instead of \u201chandled\u201d, because each basic only needs its date, place or count to be filled in.",
+      "When one basic is still open, the strip and What\u2019s counted name it. What\u2019s counted says the checklist, calls and guests are counted on their own.",
+      "The Checklist note in What\u2019s counted now reads \u201cN of M steps checked off\u201d, the same count as the checklist."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "Your guests are the first thing on Guests",
+    "bullets": [
+      "On a wide screen, Guests opens on your guest list, with the reply ring and counts above it.",
+      "The list scrolls inside its panel, and tapping a guest opens them beside it.",
+      "The Open the room step and the note under the ring are gone."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "Meal questions on a stay",
+    "bullets": [
+      "On a trip with a stay, the first button on Food now reads \u201cAnswer the 3 meal questions.\u201d"
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "Tapping Add on a job no longer reopens People you're hiring",
+    "bullets": [
+      "If you had set every job to do it yourself, tapping Add made People you're hiring read \u201cnot done\u201d and dropped Your plan by one, before you had said who you were hiring.",
+      "An Add with no name yet now waits. Once you name someone and they are not booked, the section opens and asks you to book them."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "Who's going is shorter on a tablet",
+    "bullets": [
+      "Allergies and diets are each one row with an Add key, and name, birthday and passport share a row from a tablet up."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "Helpers read Confirmed everywhere",
+    "bullets": [
+      "A helper you marked as done reads Confirmed on the sheet, the same word the page uses.",
+      "The invite key says Send your invite."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "Guests open in place on Seats and Food",
+    "bullets": [
+      "On Seats and on Food, a guest opens in a panel over the page, so you stay where you were.",
+      "A guest with no meal chosen counts as Standard, the same on the food tally, the table breakdown and the guest sheet.",
+      "The + and ... keys on Guests open their sheets."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "Who's helping counts people, not jobs",
+    "bullets": [
+      "One person bringing seven dishes is one helper with seven items, shown once, not seven rows.",
+      "Space, seats & helpers no longer says \u201cAll covered\u201d while a helper is still unconfirmed, and the button says who and how many: \u201cConfirm Vida's 7 items.\u201d"
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "A venue named Blake House no longer plans for rain",
+    "bullets": [
+      "The rain plan used to treat any name that merely contained a word like lake, barn, field or tent as outdoors. Blake House, Barnes Hotel and Springfield Inn did, and so did notes that said tentative.",
+      "Now the word has to stand on its own or end the usual way, as in The Lake House, Lakeside Pavilion, Smith Farm or Old Barn, so those still plan for rain.",
+      "A parking garage no longer counts as a park."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "A New Year's Eve in a restaurant or hotel stops asking you to host",
+    "bullets": [
+      "New Year's Eve now asks whether it is at home, in a restaurant, in a hotel or in a hall. Name a restaurant or a hotel and it already knows.",
+      "In a restaurant's or a hotel's room, the neighbors, the midnight station, the pourers, the bottles, the confetti, the cleanup kit and the morning-after cleaner leave your plan. The toast, the rides home and the headcount stay.",
+      "At home or in a rented hall nothing changes."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "Easier to tap, easier to read",
+    "bullets": [
+      "Choice rows, like the ones in You & settings, are a little taller, so they are easier to tap.",
+      "On the light theme, the icon on an amber \u201cNeeds you\u201d tile is now dark like its words. The amber stays on the dot and the glowing edge."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "through": "next",
+    "headline": "A trip's food page stops contradicting itself",
+    "bullets": [
+      "On a cruise or an all-inclusive stay, the Food page no longer says the day needs a caterer or dishes to bring. It says there is nothing to shop for, because the stay serves the meals.",
+      "A trip's Food page says \u201cWhere you eat, and who pays\u201d under its title, not \u201cMenu, shopping list and who brings what.\u201d"
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
+    "headline": "Planned meals now count in your budget",
+    "bullets": [
+      "On a trip where you pay for the group dinners out, your budget now includes them as a planned estimate, marked est., once you have said how many guests are coming.",
+      "Meals with no price are counted (\u201c3 meals not priced\u201d) instead of reading as $0, and a hotel trip no longer shows a grocery estimate as the celebration dinner.",
+      "Who pays for dinners out is only what you pick. A shared pool no longer decides it for you."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
+    "headline": "Dining out is not a reason to hire",
+    "bullets": [
+      "A hotel or a day trip means meals out, so its card offers no \u201cHire a caterer\u201d and no \u201cReady-to-eat dishes.\u201d It points to Food across the trip.",
+      "\u201cEaten out\u201d now reads \u201cDining out\u201d everywhere, and the sentences say \u201cyou will eat out.\u201d",
+      "A row with nothing to show yet, like the shopping list on a mix of places, now reads only its question, with no stray dash in front."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
+    "headline": "Vendor types typed as plurals work again",
+    "bullets": [
+      "Typing Photographers, DJs, Florists or Bartenders as a vendor type gets the right questions and promises again.",
+      "Hairstylist and Makeup artist are recognized too."
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "through": "next",
+    "headline": "An email address never reads as the host, anywhere",
+    "bullets": [
+      "A guest\u2019s invite, a helper\u2019s link, the family link and a vendor page now skip an email address on the host line and show the next name you gave, or nothing.",
+      "A co-host invite does the same: it signs with a name, not your address. If your host line is only an address, the invite offers \u201c+ Hosted by\u201d."
+    ]
+  },
+  {
     "date": "2026-12-16",
     "through": "next",
     "headline": "Make it yours keeps what you already said",

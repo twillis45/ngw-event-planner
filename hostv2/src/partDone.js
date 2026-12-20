@@ -13,6 +13,7 @@
 // say, not the plan's).
 import { rsvpState } from '@app/lib/rsvp';
 import { moneyText } from '@app/lib/moneyFigures';
+import { EAT_OUT } from '@app/lib/stayTypes';
 
 /** The names and dishes friends are bringing, at most `max`, and how many more. */
 export function bringersLine(rows, max = 3) {
@@ -25,7 +26,7 @@ export function bringersLine(rows, max = 3) {
 export function foodDoneCopy({ s, rows, lead }) {
   const st = s || {};
   const allBought = st.lines > 0 && st.bought >= st.lines;
-  const line = st.noKitchen ? 'Every step is done. Meals are eaten out on this trip.'
+  const line = st.noKitchen ? `Every step is done. On this trip ${EAT_OUT}.`
     : allBought ? 'Every step is done, and everything on the list is bought.'
     : 'Every step is done.';
   const next = lead && lead.title ? { title: String(lead.title), reason: lead.reason ? String(lead.reason) : '' } : null;
@@ -34,12 +35,13 @@ export function foodDoneCopy({ s, rows, lead }) {
 
 const nextOf = (lead) => (lead && lead.title ? { title: String(lead.title), reason: lead.reason ? String(lead.reason) : '' } : null);
 
-/** Venue's done card. Says only what venueFor and the path hold: the place's
- *  name, and whether it is booked or a home (nothing to book). */
+/** Venue's done card. Says only what venueFor and the path hold: whether the place is
+ *  booked or a home (nothing to book). It does NOT say the name: the page's hero is the
+ *  one place the place is named (12/18/2026), and the card sits right under it. */
 export function venueDoneCopy({ s, lead }) {
   const st = s || {}; const vf = st.vf || {};
-  const name = String(vf.name || vf.display || '').trim();
-  const where = name ? (vf.isHome ? name + ' is set, and there’s nothing to book.' : st.booked ? name + ' is set and booked.' : name + ' is set.') : 'Every step is done.';
+  const named = !!String(vf.name || vf.display || '').trim();
+  const where = named ? (vf.isHome ? 'It’s set, and there’s nothing to book.' : st.booked ? 'It’s set and booked.' : 'It’s set.') : 'Every step is done.';
   return { title: 'That’s the place.', line: where + ' Invites, maps and the weather read from it.', bringers: { shown: [], more: 0 }, next: nextOf(lead) };
 }
 

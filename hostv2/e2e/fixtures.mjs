@@ -121,6 +121,11 @@ export const openWhatsCounted = async (page) => {
   const panel = page.locator('#whats-counted');
   if (!(await panel.count())) return;
   if ((await panel.getAttribute('inert')) !== null) {
+    // Beside the sidebar the "Your plan" header is a plain entry (12/17/2026): it goes to Your plan, whose progress line is the door.
+    if (!(await page.locator('[aria-controls="whats-counted"]:visible').count())) {
+      const side = page.locator('[data-side-prog]:visible');
+      if (await side.count()) { await side.first().click(); await page.waitForTimeout(500); }
+    }
     await page.locator('[aria-controls="whats-counted"]:visible').first().click();
   }
   await page.waitForFunction(() => {
@@ -580,6 +585,13 @@ export const closeKitLayer = async (page) => {
 //
 // So the door lives here now, once. A spec that wants a section asks for the
 // section; which door this viewport has is not a spec's business.
+// THE UPDATES COMPOSER STARTS CLOSED (owner ruling 12/17/2026, G3): a spec that writes an update taps "Write an update" first, as she does.
+// When the composer is already open (or the day's limit hides it) there is no key and nothing happens.
+export const openTheUpdateComposer = async (scope) => {
+  const key = scope.locator('[data-update-open]');
+  if (await key.count()) await key.click();
+};
+
 export const openSectionByName = async (page, name, opts = {}) => {
   const timeout = opts.timeout || 8000;
   await anyDoor(page);

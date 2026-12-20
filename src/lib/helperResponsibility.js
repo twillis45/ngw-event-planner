@@ -261,8 +261,20 @@ export function deriveHelperResponsibilities(event) {
 // same aggregation the Helpers panel uses, never a second copy of the data.
 export function guestHelperRoles(event, guestId) {
   if (!guestId) return [];
+  return guestHelperRolesMap(event).get(guestId) || [];
+}
+
+// The same read for every guest at once: Map guestId → their responsibilities, derived ONCE. A list of 80 tokens asks
+// "is this guest helping?" 80 times; guestHelperRoles above answers from this, so the two can never disagree.
+export function guestHelperRolesMap(event) {
   const { responsibilities } = deriveHelperResponsibilities(event);
-  return responsibilities.filter(r => r.guestId === guestId);
+  const by = new Map();
+  for (const r of responsibilities) {
+    if (!r.guestId) continue;
+    if (!by.has(r.guestId)) by.set(r.guestId, []);
+    by.get(r.guestId).push(r);
+  }
+  return by;
 }
 
 // The per-item read the food rows / recovery plan use. `item` may be a plan
@@ -282,3 +294,56 @@ export function helperStatusLine(resp) {
   if (resp.status === 'confirmed') return `Covered by ${resp.helperName}`; // confirmed only — never for bare assignment
   return `Assigned to ${resp.helperName}, but not confirmed`;
 }
+
+// ── PEOPLE, NOT JOBS (owner 12/16/2026: "all the helpers can be same for a different item") ────────────────────
+// One person can carry several jobs: seven dishes by one cook is ONE helper with seven items. This is the ONE place
+// the jobs are grouped by person, for the Space page's strip, its list, its count, its headline and its confirm key.
+// The person is the responsibility's helperId: the guest id when the typed name matched a guest, else the typed name
+// trimmed and lower-cased. Two people who share a name and are not on the guest list are therefore ONE person here.
+const WORD = { handled: 'Brought it', confirmed: 'Confirmed', assigned: 'Not confirmed' };
+/** The one word for a helper job's status. */
+export const helperWord = (status) => WORD[status] || WORD.assigned;
+const isOk = (st) => st === 'handled' || st === 'confirmed';
+/** The jobs grouped by person: [{ id, name, items: [job], status, open: [job] }], status 'mixed' when the jobs differ. */
+export function helperPeople(jobs) {
+  const by = new Map();
+  for (const j of (jobs || []).filter(Boolean)) {
+    const id = j.helperId || String(j.helperName || '').trim().toLowerCase();
+    if (!by.has(id)) by.set(id, { id, name: j.helperName, items: [] });
+    by.get(id).items.push(j);
+  }
+  return [...by.values()].map((p) => {
+    const sts = new Set(p.items.map((i) => i.status));
+    return { ...p, status: sts.size === 1 ? p.items[0].status : 'mixed', open: p.items.filter((i) => !isOk(i.status)) };
+  });
+}
+
+const n = (k, one, many) => k + ' ' + (k === 1 ? one : many);
+/** How many, in words, with both units: "1 helper, 7 items". */
+export const helperCountWords = (people) => {
+  const items = (people || []).reduce((t, p) => t + p.items.length, 0);
+  return n((people || []).length, 'helper', 'helpers') + ', ' + n(items, 'item', 'items');
+};
+/** The confirm key's words and what it confirms: one person by name (with their item count when more than one), several by count. */
+export function confirmHelpersKey(people) {
+  const open = (people || []).filter((p) => p.open.length);
+  if (!open.length) return null;
+  const ids = open.flatMap((p) => p.open.map((j) => j.itemId));
+  if (open.length > 1) return { label: 'Confirm ' + open.length + ' helpers', ids };
+  const p = open[0];
+  return { label: 'Confirm ' + p.name + (p.open.length > 1 ? '\u2019s ' + p.open.length + ' items' : ''), ids, name: p.name };
+}
+
+/**
+ * WHERE THE STATUS WORD GOES (owner 12/16/2026: seven rows ending in the same "Not confirmed"): when several people stand
+ * the same, it is said ONCE for the list; otherwise each person says theirs (a person with mixed items names each item's).
+ * { list: word | null, row(person): word | null }
+ */
+export function helperRowWords(people) {
+  const ps = people || [];
+  const same = ps.length > 1 && ps.every((p) => p.status !== 'mixed' && p.status === ps[0].status);
+  return { list: same ? helperWord(ps[0].status) : null, row: (p) => (same || p.status === 'mixed' ? null : helperWord(p.status)) };
+}
+
+/** A person's items on one line; a person whose items stand differently says each one's word. */
+export const helperItemsLine = (p) => p.items.map((i) => i.label + (p.status === 'mixed' ? ' · ' + helperWord(i.status) : '')).join(', ');

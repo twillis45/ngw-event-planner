@@ -2054,7 +2054,7 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
    Registered non-inheriting, so a surface inside a panel that rises with this
    keyframe (a part page) never picks up the panel's centring. */
 @property --sheet-at{ syntax:'*'; inherits:false; }
-@keyframes sheetrise{from{transform:var(--sheet-at, translate(0,0)) translateY(var(--from-y,24px)); opacity:.4} to{transform:var(--sheet-at, translate(0,0)); opacity:1}}
+@keyframes sheetrise{from{transform:var(--sheet-at, translate(0,0)) translateY(var(--from-y,24px)); opacity:var(--from-o,.4)} to{transform:var(--sheet-at, translate(0,0)); opacity:1}}
 /* A part page rises like the sheet it replaces (coordinator ruling 12/2/2026):
    the same keyframe, duration and curve, from the row that opened it
    (PartsKitV2 writes --from-y and --sheet-ms). Under a card it holds still,
@@ -3454,7 +3454,8 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 /* OptionList — the calm open-picker radio-list (replaces .chip/.pill-grid clusters).
    Dot fills on the selected row; hairline dividers; no bordered pills. */
 .optlist{display:flex; flex-direction:column}
-/* 44px FLOOR (2026-08-17). Measured at 40-41px, under the tap floor UX_03 rule 8
+/* THE FILE'S TAP MINIMUM, --tap-min (owner 12/17/2026; was the raw 44 literal, under the 46 every other control in this file uses).
+   Gate: e2e/optionRowsClearTheTapMin.spec.mjs. History, 44px FLOOR (2026-08-17). Measured at 40-41px, under the tap floor UX_03 rule 8
    sets and `mobileTapFloor.spec.mjs` enforces. It went unmeasured for as long as
    OptionList only appeared on surfaces that sweep does not visit; putting one in
    the account panel — a surface the sweep DOES measure — turned it red at once
@@ -3465,7 +3466,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 /* A SENTENCE UNDER A CHOICE (couples Your days, 390px: "A table for two each night" wrapped to three lines beside its note). The row wraps: a short
    note (an amount) still sits right-flush on the label's line; one that does not fit beside the label drops to its own line, indented to the label.
    Shared by every OptionList; the depth look (neu-sections.css) stacks them itself. */
-.optrow{display:flex; flex-wrap:wrap; align-items:center; gap:11px; row-gap:2px; width:100%; text-align:left; min-height:44px;
+.optrow{display:flex; flex-wrap:wrap; align-items:center; gap:11px; row-gap:2px; width:100%; text-align:left; min-height:var(--tap-min);
   background:none; border:none; padding:11px var(--sp-2); font:inherit; cursor:pointer; color:var(--ink)}
 .optrow + .optrow{border-top:1px solid var(--line)}
 .optdot{width:10px; height:10px; border-radius:50%; border:1.5px solid var(--muted); flex:0 0 auto}
@@ -3907,9 +3908,23 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
    The lines under it span the row so a long note wraps instead of squeezing
    the buttons beside it. */
 .helper-send:disabled{ opacity:.6; cursor:progress; }
-.helper-answer, .helper-handoff, .helper-send-error{ flex:0 0 100%; display:block; white-space:normal; }
+/* ── THE HELPER'S SHEET (owner, 12/18/2026: "doesn't look like the neumorphic design") ──────────────────────────────────
+   The one comms sheet, in a helper's arrangement: Voice folded to one compact key, the message, then the ONE primary key
+   (Email, or Text when there is no address), then a quiet row of the rest. Looks come from the keys' own classes
+   (.cta / .mini and the depth look's rules on them); this only sets the order, the widths and the gaps, in tokens. */
+.hd-voice{ margin-bottom:var(--sp-3); }
+.hd-voice-key{ display:flex; align-items:center; gap:var(--sp-2); width:100%; min-height:var(--tap-min); justify-content:flex-start; text-align:left; }
+.hd-voice-now{ flex:1; color:var(--steel-soft); font-weight:400; }
+.hd-voice-chev{ flex:none; color:var(--faint); }
+.hd-voice [hidden]{ display:none; }
+.hd-voice-key[aria-expanded="true"] + div{ margin-top:var(--sp-2); }
+.hd-primary-row{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2) var(--sp-3); margin-top:var(--sp-3); }
+.hd-primary-row .cta{ flex:1 1 100%; min-height:var(--tap-min); justify-content:center; }
+.hd-primary-row .helper-email-line{ flex:1 1 100%; }
+.hd-keys{ display:flex; flex-wrap:wrap; gap:var(--sp-2); margin-top:var(--sp-3); }
+.hd-keys > .mini, .hd-keys > a.mini, .hd-keys > .clink{ flex:1 1 auto; min-height:var(--tap-min); justify-content:center; }
+.helper-answer, .helper-send-error{ flex:0 0 100%; display:block; white-space:normal; }
 .helper-answer[data-answer="declined"], .helper-send-error{ color:var(--warn); }
-.helper-handoff .mini{ margin-left:var(--sp-2); }
 /* The host reads the helper's message before it goes (owner markup 12/11/2026). */
 .helper-draft{ margin-top:var(--sp-2); }
 .helper-draft-k{ display:block; font-size:var(--t-body-s); color:var(--muted); margin-bottom:var(--sp-1); }
@@ -8743,6 +8758,9 @@ button.vc-pill::after{
 .cal-notice strong{ color:var(--ink); font-weight:600; }
 .cal-own-note{ margin:8px 0 0; font-size:15px; color:var(--ink); }
 /* The step's sheet: the kit's one Sheet, in the calendar's skin. */
+/* THE IN-PLACE GUEST PANEL (Guests round 1, 12/15/2026) opens over a hostv2 sheet (Seats, Food): above its .sheet-scrim (z 40), like the calendar step sheet. */
+.gk-panelhost{ position:relative; z-index:2000; }
+.gk-panelhost .scrim{ z-index:60; }
 .cal-stepsheet .scrim{ position:fixed; inset:0; z-index:60; display:flex; align-items:flex-end; justify-content:center; background:var(--scrim); }
 .cal-stepsheet .gk-sheet{ width:100%; max-width:430px; max-height:88vh; overflow-y:auto; padding:12px 16px max(20px, env(safe-area-inset-bottom, 0px)); border-radius:14px 14px 0 0; background:color-mix(in srgb, var(--card) 92%, var(--ink)); color:var(--ink); outline:none; }
 .cal-stepsheet .cal-rows{ background:var(--card); }

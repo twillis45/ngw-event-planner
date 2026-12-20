@@ -147,14 +147,17 @@ test('every feature of today\'s rail stays: Icons only, Feeling stuck? and the p
   await expect(page.locator('.sheet')).toBeVisible();
 });
 
-test('What\'s counted opens from the progress line on Next step and on Your plan', async ({ page }) => {
+test('The sidebar\'s Your plan header goes to Your plan, and What\'s counted opens from the progress line there', async ({ page }) => {
   await boot(page);
+  // The header navigates like every other sidebar entry (owner 12/17/2026); it no longer toggles the panel.
   await side(page).locator('[data-side-prog]').click();
+  await expect(page.locator('.board[data-shell-view="plan"]')).toBeVisible();
+  await expect(page.locator('#whats-counted')).not.toHaveClass(/open/);
+  await page.locator('[data-yp-prog]').click();
   await expect(page.locator('#whats-counted')).toHaveClass(/open/);
   await expect(page.locator('#whats-counted')).toBeInViewport();
   await page.locator('[data-wc-bar]').click();
   await expect(page.locator('#whats-counted')).not.toHaveClass(/open/);
-  await place(page, 'plan').click();
   await page.locator('[data-yp-prog]').click();
   await expect(page.locator('[data-your-plan] #whats-counted')).toBeVisible();
 });

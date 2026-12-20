@@ -10,6 +10,7 @@ import { personNeeds } from './dietRows';
 import { isVendorBooked } from './workstreams';
 import { transportDecision } from './travelPlan';
 import { venueFor } from './venueFor';
+import { retailerById, retailerSearchUrl } from './retailers';
 import { clock12 } from './clock';
 import { guestSafeText } from './guestFacing';
 import { guestCountIsConfirmed, guestCountNotice } from './guestCountFor';
@@ -21,6 +22,7 @@ import { incidentPlanFor } from './knowledge/incidentContext';
 // vendorDetailsMessage imports fmtLongDate from here; both sides only call the
 // other at run time, so the cycle resolves (ES live bindings).
 import { vendorGreetingName } from './vendorDetailsMessage';
+import { greetingName } from './inviteBatch';
 import { vendorDisplayName } from './vendorDisplayName';
 import { hashtagLine } from './eventHashtag';
 import { hostNameFor } from './hostNameFor';
@@ -707,43 +709,135 @@ export function draftHelperBrief(event, profile, opts = {}) {
   return { subject: `The plan for ${name}`, body: lines.join('\n').replace(/\n{3,}/g, '\n\n').trim() };
 }
 
-// Per-helper confirm ask — ONE person's own message, not the whole-group brief
-// draftHelperBrief writes. `helper` is one deduped entry from
-// deriveHelperResponsibilities(event).helpers ({name, role}); `responsibilities`
-// is that SAME person's rows from .responsibilities (explicit param, not
-// re-derived here, so this stays a pure formatter like every other draft).
-// Never invents what they're covering — lists only what's actually assigned.
-export function draftHelperConfirm(event, profile, helper, responsibilities, dayRows) {
+// ─── THE ONE HELPER MESSAGE (owner, 12/18/2026: "we shouldn't have several
+// paths doing different things") ──────────────────────────────────────────────
+// ONE person's own message: who they are, what the day is and where, what they
+// are helping with AND what they bring, their own times, and (when there is
+// one) their confirm link. Every door that writes to a helper — "Draft helper
+// messages", "Send <name> their job", "Email <name> their job" — reads this and
+// nothing else. It replaces three composers (draftHelperConfirm, buildHelperAsk,
+// the checklist row's server-composed email).
+//
+// `helper` is one deduped entry from deriveHelperResponsibilities(event).helpers.
+// `responsibilities` is that SAME person's rows from .responsibilities (the one
+// reader; explicit param so this stays a pure formatter). `dayRows` are the
+// run-of-show rows that carry their name (helperDayRows). `link` is the helper's
+// own confirm page (?helper=CODE), or '' when none was made.
+// Never invents what they are covering, nor an hour the host did not give.
+
+// The invite's allergen chips (InviteV2 ALLERGENS) and the host's own diet
+// counts (dietRows DIET_TAGS), each to the word a cook uses. Diets that are
+// preferences, not allergies (Gluten-free, Dairy-free, Vegan…), are left out:
+// "a guest is allergic" must be true when it is said.
+const GUEST_ALLERGEN = {
+  peanut: 'nut', 'tree nuts': 'nut', milk: 'dairy', egg: 'egg', fish: 'fish',
+  shellfish: 'shellfish', soy: 'soy', 'wheat / gluten': 'gluten', sesame: 'sesame',
+};
+const DIET_ALLERGEN = { 'Nut allergy': 'nut', Shellfish: 'shellfish', 'Egg allergy': 'egg', 'Soy allergy': 'soy' };
+const joinAnd = (xs) => (xs.length <= 1 ? xs.join('')
+  : xs.length === 2 ? `${xs[0]} and ${xs[1]}`
+    : `${xs.slice(0, -1).join(', ')}, and ${xs[xs.length - 1]}`);
+
+/** "keep it nut-free, a guest is allergic" — or '' when the plan knows of none. Names the allergen, never the guest. */
+export function helperAllergyNote(event) {
+  const ev = event || {};
+  const words = new Set();
+  let guestsWith = 0;
+  for (const g of (Array.isArray(ev.guests) ? ev.guests : [])) {
+    const mine = (Array.isArray(g && g.allergens) ? g.allergens : [])
+      .map((a) => GUEST_ALLERGEN[String(a || '').trim().toLowerCase()]).filter(Boolean);
+    if (mine.length) guestsWith += 1;
+    mine.forEach((w) => words.add(w));
+  }
+  let counted = 0;
+  const dc = (ev.dietCounts && typeof ev.dietCounts === 'object') ? ev.dietCounts : {};
+  for (const [tag, word] of Object.entries(DIET_ALLERGEN)) {
+    const n = Number(dc[tag]) || 0;
+    if (n > 0) { counted += n; words.add(word); }
+  }
+  if (!words.size) return '';
+  const people = Math.max(guestsWith, counted);
+  const free = joinAnd([...words].sort().map((w) => `${w}-free`));
+  return `keep it ${free}, ${people > 1 ? 'guests are' : 'a guest is'} allergic`;
+}
+const CARRY = { hot: 'bring it hot, wrapped in towels', cold: 'bring it cold, in a cooler' };
+
+const rowText = (r) => String((r && (r.segment || r.label || r.title)) || '').trim();
+
+/**
+ * The run-of-show rows with THIS helper's name on them: the exact name, or an
+ * unambiguous first name (4+ letters) on a row the host authored. Host times
+ * only. `rows` is effectiveRos(event).
+ */
+export function helperDayRows(rows, helper) {
+  const hn = String((helper && helper.name) || '').trim().toLowerCase();
+  const first = hn.split(/\s+/)[0] || '';
+  return (Array.isArray(rows) ? rows : []).filter((r) => {
+    const o = String((r && r.owner) || '').trim().toLowerCase();
+    return !!o && !!rowText(r) && (o === hn || (first.length >= 4 && o === first));
+  });
+}
+
+export function draftHelperMessage(event, profile, helper, { responsibilities, dayRows, link } = {}) {
   if (!event || !helper) return { subject: '', body: '' };
-  const date = fmtLongDate(event.date);
   const host = hostName(profile);
   const name = (event.name ? String(event.name) : '').trim() || subjectThing(event);
-  const first = String(helper.name || 'there').trim().split(/\s+/)[0] || 'there';
-  const items = (Array.isArray(responsibilities) ? responsibilities : []).map(r => r.label).filter(Boolean);
-  // The subject names the event and the shell shows it as the first line
-  // (openDraft), so the opener says only the date, once and outside
-  // parentheses. It named the event again with the date in parentheses: on a
-  // copied plan, "Spring Fling (copy) (Sunday, December 20)" under "Quick
-  // confirm for Spring Fling (copy)" (owner live check 12/5/2026, D9).
-  const lines = [`Hi ${first} — checking in${date ? ` before ${date}` : ''}.`];
-  if (items.length) {
-    lines.push('', `You're on for:`);
-    items.forEach(i => lines.push(`  • ${i}`));
+  // The one first-name reader (inviteBatch.greetingName): "Aunt Rose" is
+  // "Aunt Rose", never "Aunt".
+  const who = greetingName(helper.name) || 'there';
+
+  // WHEN and WHERE, once. The place is placeLine (the guest-facing line: the
+  // venue with its address once, never "Hall, 12 Elm St (12 Elm St)").
+  const date = fmtLongSpan(event);
+  const tp = timePhrase(event);
+  const when = [date ? `on ${date}` : '', clock12(tp) ? `at ${clock12(tp)}` : tp].filter(Boolean).join(' ');
+  const place = placeLine(event);
+  const opener = `Hi ${who} — you’re helping out${when ? ` ${when}` : ''}${place ? `${when ? ',' : ''} at ${place}` : ''}.`;
+
+  // THEIR TIMES: a job that is a run-of-show row carries its hour on its own
+  // line; a row with their name that is not already one of their jobs goes
+  // under "Your times on the day". The row's text is `segment`.
+  const rows = (Array.isArray(dayRows) ? dayRows : []).filter((r) => rowText(r));
+  const usedRow = new Set();
+  const timeFor = (r) => {
+    const i = rows.findIndex((d, ix) => !usedRow.has(ix) && ((r.itemId != null && d.id != null && String(d.id) === String(r.itemId)) || rowText(d).toLowerCase() === String(r.label || '').trim().toLowerCase()));
+    if (i < 0) return '';
+    usedRow.add(i);
+    return clock12(rows[i].time || rows[i].when);
+  };
+  const allergy = helperAllergyNote(event);
+  const seen = new Set();
+  const items = [];
+  for (const r of (Array.isArray(responsibilities) ? responsibilities : [])) {
+    const label = String((r && r.label) || '').trim();
+    if (!label || seen.has(label.toLowerCase())) continue;
+    seen.add(label.toLowerCase());
+    const notes = [];
+    if (r.itemType === 'food' || r.kind === 'food') {
+      if (allergy) notes.push(allergy);
+      if (CARRY[r.carry]) notes.push(CARRY[r.carry]);
+    }
+    const t = timeFor(r);
+    items.push(`  • ${label}${t ? ` — ${t}` : ''}${notes.length ? ` — ${notes.join('; ')}` : ''}`);
   }
-  // Itinerary Slice B (2026-07-27): the helper's OWN times on the day — rows the
-  // host put their name on, with the host's own times (never an invented clock).
-  const times = (Array.isArray(dayRows) ? dayRows : [])
-    .map(r => r && String(r.what || r.label || '').trim() ? `  • ${String(r.time || r.when || '').trim() ? String(r.time || r.when).trim() + ' — ' : ''}${String(r.what || r.label).trim()}` : null)
-    .filter(Boolean);
-  if (times.length) {
-    lines.push('', 'Your times on the day:');
-    times.forEach(t => lines.push(t));
-  }
-  if (items.length || times.length) {
-    lines.push('', `Can you confirm you're still good for ${items.length + times.length === 1 ? 'this' : 'these'}? Thanks so much for helping out!`);
+  const times = rows.filter((_r, ix) => !usedRow.has(ix))
+    .map((r) => { const t = clock12(r.time || r.when); return `  • ${t ? `${t} — ` : ''}${rowText(r)}`; })
+    .filter((line, ix, all) => all.indexOf(line) === ix);
+
+  const lines = [opener];
+  if (items.length) { lines.push('', 'You’re on for:'); items.forEach((i) => lines.push(i)); }
+  if (times.length) { lines.push('', 'Your times on the day:'); times.forEach((t) => lines.push(t)); }
+  const url = String(link || '').trim();
+  if (items.length + times.length) {
+    lines.push('', url
+      ? 'Can you do it? Tap “I can do it” or “I can’t” here: ' + url
+      : `Can you confirm you’re still good for ${items.length + times.length === 1 ? 'this' : 'these'}?`);
   } else {
-    lines.push('', 'Just confirming you\'re still able to help out — thanks so much!');
+    lines.push('', url
+      ? 'Can you do it? Tap “I can do it” or “I can’t” here: ' + url
+      : 'Just confirming you’re still able to help out.');
   }
+  lines.push('', 'Thanks so much for helping out!');
   if (host) lines.push('', `— ${host}`);
   return { subject: `Quick confirm for ${name}`, body: lines.join('\n').replace(/\n{3,}/g, '\n\n').trim() };
 }
@@ -817,11 +911,8 @@ const WAREHOUSE_RE = /costco|sam'?s|warehouse|bj'?s/i;
 // list off for pickup/delivery. NOTE: these order links open each retailer's storefront;
 // they do NOT pre-fill a cart — a true one-tap pre-filled cart requires each retailer's
 // own API (Instacart/Walmart/Amazon), which is future work.
-const ORDER_LINKS = [
-  { label: 'Instacart', url: 'https://www.instacart.com/store/s?k=' + encodeURIComponent('grocery') },
-  { label: 'Walmart', url: 'https://www.walmart.com/search?q=' + encodeURIComponent('grocery') },
-  { label: 'Amazon Fresh', url: 'https://www.amazon.com/alm/storefront' },
-];
+// The retailers and URLs are the ONE table's (lib/retailers.js, P4-1 12/17/2026); only the choice of three lives here.
+const ORDER_LINKS = ['instacart', 'walmart', 'amazon-fresh'].map((id) => ({ label: retailerById(id).label, url: retailerSearchUrl(id, 'grocery') }));
 
 function catRank(c) {
   const i = CATEGORY_ORDER.indexOf((c ? String(c) : 'other').toLowerCase());

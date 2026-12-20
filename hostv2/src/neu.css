@@ -22,6 +22,9 @@
 @import './neu-plan-foot.css';
 @import './neu-whatsnew.css';
 @import './neu-seats.css';
+@import './neu-reply-filter.css';
+@import './neu-guest-rows.css';
+@import './neu-guest-select.css';
 @import './neu-polish.css';
 @import './neu-ask.css';
 @import './neu-select.css';
@@ -64,6 +67,10 @@
 /* The status dot, one recipe (owner 12/15/2026): last of the dot-drawing sheets, in the top import block (an @import after a rule is dropped). */
 @import './neu-dot.css';
 @import './neu-nav.css';
+/* One top for every panel (owner 12/18/2026): the sidebar's own line. */
+@import './neu-panel-top.css';
+/* The one selected recipe (owner 12/16/2026): pressed in + the 3px bar, applied by state; last sheet, in the top import block. */
+@import './neu-selected.css';
 /* ─── THE DEPTH LOOK (?neu=1 only; owner 12/8/2026) ────────────────────────────
    Every rule here is scoped to a neu-* class that only renders behind the flag,
    so the app without ?neu=1 is untouched. Depth is built from the theme's own
@@ -127,6 +134,10 @@
     var(--neu-carve, inset 4px 4px 9px var(--neu-c-sh-dark));
 }
 .neu-strip:focus-visible{ outline:2px solid var(--steel); outline-offset:3px; }
+/* the row holds the title, the lights and the count; the one open part, when there is one, is named under it and ends in an ellipsis */
+.neu-strip{ flex-direction:column; align-items:stretch; justify-content:center; gap:4px; }
+.neu-strip-row{ display:flex; align-items:center; gap:14px; min-width:0; }
+.neu-strip-open{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--t-meta, 14px); color:var(--muted); }
 .neu-strip-t{ font-size:var(--t-meta, 14px); flex-shrink:0; }
 .neu-strip-lights{ flex:1; display:flex; align-items:center; justify-content:space-between; max-width:180px; }
 .neu-strip-n{ margin-left:auto; font-size:var(--t-btn, 13.5px); color:var(--muted); font-variant-numeric:tabular-nums; }
@@ -580,7 +591,6 @@
 [data-neu] .cta:disabled{ background:var(--neu-c-page) !important; color:var(--neu-c-ink2); box-shadow:none !important; opacity:.6; }
 [data-neu] .cta:disabled::after{ display:none; }
 [data-neu] .tier-row{ border-color:transparent !important; background:var(--neu-c-page) !important; border-radius:18px !important; box-shadow:var(--neu-raise-sm); }
-[data-neu] .tier-row[aria-pressed="true"]{ box-shadow:var(--neu-press); }
 [data-neu] .tier-row:active{ box-shadow:var(--neu-press); }
 [data-neu] .tier-pick-dot{ background:var(--neu-c-ink) !important; }
 
@@ -732,7 +742,7 @@
 /* CA1's rail words and its round + (owner 12/9 1:10 PM: "does this match the canvas"; 2:24 PM "the next in order"):
    the day's own line ("5 steps on the day · starts 3 PM") sits small under it; "+ Add a date" is a round + key. */
 [data-neu] .neu-rail-more{ font-size:var(--t-note, 12px); color:var(--neu-c-ink2); }
-[data-neu][data-neu][data-neu] .neu-cal-add{ min-width:44px; height:44px; min-height:44px; padding:0 14px; border-radius:22px; font-size:var(--t-meta, 14px); line-height:1; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; }   /* a word beside the plus: an icon alone does not say what it adds (owner 12/15 19:38) */
+[data-neu][data-neu][data-neu] .neu-cal-add{ min-width:var(--neu-sz-tapMin); height:var(--neu-sz-tapMin); min-height:var(--neu-sz-tapMin); padding:0 14px; border-radius:22px; font-size:var(--t-meta, 14px); line-height:1; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; }   /* a word beside the plus: an icon alone does not say what it adds (owner 12/15 19:38) */
 
 /* ── PINCH TO MONTHS (canvas CA3): weeks under their months; a deeper, wider well means more is due; the day is lit;
    this week is raised. Months / Days is a quiet key above the rail. ── */
@@ -764,7 +774,6 @@
 [data-neu][data-neu] .frow.food-row:hover, [data-neu][data-neu] .food-row .f-body:hover{ background:var(--neu-c-page); }
 [data-neu][data-neu] .frow.food-row.got{ box-shadow:var(--neu-press); }
 [data-neu][data-neu] .frow.food-row.got .f-name{ color:var(--neu-c-ink2); }
-[data-neu][data-neu] .frow.food-row.selected{ box-shadow:var(--neu-press); }
 [data-neu][data-neu] .frow.food-row.got .f-price .amt{ color:var(--neu-c-ink2); }
 [data-neu][data-neu] .food-row .fcheck{ display:flex; align-items:center; justify-content:center; width:26px; height:26px; border:0; border-radius:50%; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
 [data-neu][data-neu] .frow.food-row.got .fcheck{ background:var(--neu-c-page); border-color:transparent; }
@@ -960,7 +969,6 @@
    it (CA2). Months zooms the rail (CA3); + adds a date (CA4). */
 [data-neu] [data-calendar]:not([data-month-grid]) .cal-nav,
 [data-neu] [data-calendar]:not([data-month-grid]) .cal-month{ display:none; }
-[data-neu] .neu-cal-grid[aria-pressed="true"]{ box-shadow:var(--neu-press); }
 [data-neu] [data-calendar] .cal-picked{ margin-top:var(--sp-2); }
 /* THE RAIL'S KNOB ON A PHONE (owner 12/10 8:41, "improve slider function for
    mobile"): a fingertip, not a cursor. The knob and the track take a 48px
@@ -1063,6 +1071,8 @@
 [data-neu] .gk.gk-v2 .gk-upd-plan{ color:var(--neu-c-ink2); }
 [data-neu] .gk.gk-v2 .gk-upd-key{ border:0; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); }
 [data-neu] .gk.gk-v2 .gk-upd-key:active{ box-shadow:var(--neu-press); }
+/* Write an update (12/17/2026, G3): the closed composer's one key is the page's one lit key (the generic .primary draws it); it sits one gap under the reach line and one above the room left, so the card stacks on one rhythm. */
+[data-neu] .gk.gk-v2 .gk-upd-open{ margin:0 0 var(--neu-sp-gap); }
 [data-neu][data-neu][data-neu] .gk.gk-v2 .gk-upd-post:disabled{ opacity:1; color:var(--neu-c-muted); box-shadow:var(--neu-carve); }
 /* the news field is a carved well; focus is the blue light, not a bright outline (owner 12/11 review) */
 [data-neu][data-neu] .gk.gk-v2 .gk-upd-news{ border:0; border-radius:var(--neu-r-field, 12px); background:var(--neu-c-well); box-shadow:var(--neu-carve); outline:0; }

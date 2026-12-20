@@ -5,9 +5,9 @@
   color:var(--neu-c-accent-ink, currentColor); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; cursor:pointer; position:relative; display:inline; }
 .neu-ref::after{ content:''; position:absolute; left:-3px; right:-3px; top:50%; height:max(100%, 28px); transform:translateY(-50%); }
 .neu-ref:focus-visible{ outline:2px solid var(--neu-c-accent, currentColor); outline-offset:2px; border-radius:3px; }
-.neu-ref-block{ display:flex; align-items:center; min-height:44px; width:100%; }
+.neu-ref-block{ display:flex; align-items:center; min-height:var(--neu-sz-tapMin); width:100%; }
 .neu-ref-block::after{ display:none; }
 /* an address on its own line: a 44px-tall target (the app's floor), still inline-sized */
-.neu-ref-fit{ display:inline-flex; align-items:center; min-height:44px; }
+.neu-ref-fit{ display:inline-flex; align-items:center; min-height:var(--neu-sz-tapMin); }
 .neu-ref-fit::after{ display:none; }
 @media (forced-colors:active){ .neu-ref{ color:LinkText; } }

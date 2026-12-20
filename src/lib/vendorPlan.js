@@ -16,7 +16,7 @@
 //   - every multiplier applied is named in `factorsApplied` so the UI can
 //     always answer "why is this more/less expensive than the base range"
 
-import { getPlaybook, resolveAnsweredCopy, DESTINATION_VENDOR_CATEGORIES, foodApproach, vendorRateFor, isPairEvent } from './playbooks';
+import { getPlaybook, choiceShown, resolveAnsweredCopy, DESTINATION_VENDOR_CATEGORIES, foodApproach, vendorRateFor, isPairEvent } from './playbooks';
 import { normalizeCategory } from './vendorAccountability/playbooks';
 import { isVendorBooked } from './workstreams';
 
@@ -63,7 +63,9 @@ export function chosenCatererUnbooked(event) {
 export function buildVendorPlan(event, opts = {}) {
   const ev = event || {};
   const playbook = getPlaybook(ev.type);
-  const base = (playbook && Array.isArray(playbook.vendors)) ? playbook.vendors.filter(Boolean) : [];
+  // A hiring row carries the same `whenChoice` gate a task or a purchase does: a
+  // restaurant's room needs no morning-after cleaner (NYE-25 triage 12/16/2026, WP-3).
+  const base = (playbook && Array.isArray(playbook.vendors)) ? playbook.vendors.filter((c) => c && choiceShown(ev, c.whenChoice)) : [];
   const approach = foodApproach(ev);
   const picks = ev.foodChoices || {};
   // HIRING ONE, NOT ORDERING ONE (50-host sweep, 11/20/2026). usesCaterer is

@@ -346,7 +346,7 @@ async function checkHeroes(page, p, step, fails, opts = {}) {
         cls: 'board-hero-asks-a-finished-part', said: b.ask, card: b.card.slice(0, 200) });
     }
   }
-  if (open.length === 0 && b.parts.length && b.ask && /nothing is waiting on you|every part of the plan is handled/i.test(b.status)) {
+  if (open.length === 0 && b.parts.length && b.ask && /nothing is waiting on you|every part of the plan is handled|every basic is set/i.test(b.status)) {
     fails.push({ host: p.id, profile: `${p.type} · ${p.days}d · ${p.mode} · ${p.start}`, step, section: '(all parts)',
       cls: 'board-calm-claim-under-a-live-ask', said: b.ask, card: b.card.slice(0, 200) });
   }

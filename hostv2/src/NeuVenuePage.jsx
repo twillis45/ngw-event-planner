@@ -4,8 +4,10 @@
 // confirmVenue (lib/venueFor), the name and address go through the shell's own capture (a.capture), the space opens
 // the space sheet (a.space), booking opens Hiring (a.vendors), parking and un-parking are the shell's own writes.
 import { tripWord } from '@app/lib/tripCopy';
+import { stepReading } from '@app/lib/partPath';
 import PartPage from '@app/guestsKit/PartPage.jsx';
-import { confirmVenue } from '@app/lib/venueFor';
+import { confirmVenue, venueHeadline } from '@app/lib/venueFor';
+import { STATUS } from './statusLegend.js';
 import DoneCard from './DoneCard.jsx';
 import { NeuDateRows } from './NeuDatePage.jsx';
 import { engineGo } from './partsEngine.js';
@@ -16,6 +18,8 @@ import { contactHref } from './ContactLink.jsx';
 
 const light = (st) => <i className={'neu-light ' + (st === 'done' ? 'is-done' : st === 'needs' ? 'is-needs' : st === 'now' ? 'is-now' : 'is-open')} aria-hidden="true" />;
 const lightOf = (st) => (st === 'done' ? 'done' : st === 'now' ? 'now' : 'open');
+// A row's state word is the status vocabulary's own (statusLegend STATUS): the light's state, said in words, so color is never the only signal.
+const wordOf = (st) => STATUS[st === 'done' ? 'done' : st === 'now' ? 'next' : 'open'].word;
 
 /** The lights under the Back link: one per step of the venue path, the step it is on, and how many are done. */
 export function NeuVenueKick({ steps, label }) {
@@ -104,7 +108,9 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
   const steps = path.steps || [];
   const pickKind = (k) => save({ patch: confirmVenue(event, { kind: k }), msg: trip ? (k === 'home' ? 'Confirmed: you are staying with people.' : 'Confirmed: you are staying at a hotel or rental.') : (k === 'home' ? 'Confirmed: the party is at a private home.' : 'Confirmed: the party is at a venue.') });
   const answered = vf.confirmed ? (vf.isHome ? 'home' : 'venue') : null;
-  const name = vf.name || vf.display || '';
+  // ONE PLACE FOR THE ADDRESS (owner, 12/18/2026): the hero is the venue's NAME and the one address link under it; no row restates either.
+  const head = venueHeadline(vf);
+  const name = head.name;
   const parkedView = s.parked && !vf.display && !q;
   let hero = null; let guide = null; let ask = null; let body = null; let kickLabel = null; let rows = true;
   if (q === 'where' || q === 'kind') {
@@ -131,8 +137,10 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
       </div>
     );
   } else {
-    hero = { figure: name || vf.display || 'Venue' };
-    guide = vDone ? <DoneCard copy={vDone} part="venue" onBack={onBack} /> : vf.display ? (vf.address && vf.address !== name ? <RefOut href={contactHref('map', vf.address)} outside fit>{vf.address}</RefOut> : vf.townLine) || null : null;
+    hero = { figure: name || 'Venue' };
+    const addressLine = vf.display ? (head.address ? <RefOut href={contactHref('map', head.address)} outside fit>{head.address}</RefOut> : vf.townLine && !name.includes(vf.townLine) ? vf.townLine : null) || null : null;
+    // The finished page keeps the one address under the hero; its done card (partDone.js) no longer names the place a second time.
+    guide = vDone ? <>{addressLine}<DoneCard copy={vDone} part="venue" onBack={onBack} /></> : addressLine;
     if (!vDone && cur === 'address') {
       ask = (
         <NeuVenueAsk kicker="The address" q={vf.needsCityForWeather ? 'Which town?' : vf.isDescription && vf.placeKind && !['home', 'backyard'].includes(vf.placeKind) ? 'Which ' + vf.placeKind + '?' : 'What’s the address?'} why="Prices, weather and the rain plan read from it.">
@@ -151,14 +159,18 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
   const stepRows = kickSteps.map((st) => {
     // VN4: a finished home's rows say what each one settled, in the board's words.
     const homeDone = vf.isHome && !trip && st.state === 'done';
-    const sub = st.k === 'where' ? [vf.display ? KIND_DONE(vf, trip) : null, st.val].filter(Boolean).join(' · ')
-      : homeDone && st.k === 'address' ? 'Town set — prices, weather and the rain plan read from it'
+    // The rows are status only: the name and the address are said once, in the hero above, so no sub restates them.
+    const done = st.state === 'done';
+    const sub = st.k === 'where' ? (vf.display ? KIND_DONE(vf, trip) : stepReading(st))
+      : st.k === 'address' ? (done ? 'Weather and prices read from it' : vf.needsCityForWeather ? 'Add the town' : 'Add the street address')
       : homeDone && st.k === 'space' ? 'Parking, the path to the yard, the step-free way in'
-      : [st.val, st.sub].filter(Boolean).join(' · ');
+      : done && st.k === 'space' ? 'Parking, rain, contact and rules'
+      : done && st.k === 'booked' && !vf.isHome ? ''
+      : stepReading(st);
     const go = st.k === 'booked' ? (vf.isHome ? a.venue : a.vendors) : st.k === 'space' ? () => a.space() : a.venue;
-    return { key: st.k, st: lightOf(st.state), t: st.label, sub, go };
+    return { key: st.k, st: lightOf(st.state), word: wordOf(st.state), t: st.label, sub, go };
   });
-  const stayRow = a.stay ? { key: 'stay', st: a.stayName ? 'done' : 'open', t: a.stayLocked ? (trip ? 'Where you are staying — with the Pass' : 'Where everyone stays — with the Pass') : (trip ? 'Where you are staying' : 'Where everyone stays'), sub: a.stayLocked ? undefined : a.stayName || a.stayDoor || undefined, go: a.stay } : null;
+  const stayRow = a.stay ? { key: 'stay', st: a.stayName ? 'done' : 'open', word: wordOf(a.stayName ? 'done' : 'open'), t: a.stayLocked ? (trip ? 'Where you are staying — with the Pass' : 'Where everyone stays — with the Pass') : (trip ? 'Where you are staying' : 'Where everyone stays'), sub: a.stayLocked ? undefined : a.stayName || a.stayDoor || undefined, go: a.stay } : null;
   const after = (<>
     {body}
     {ask}

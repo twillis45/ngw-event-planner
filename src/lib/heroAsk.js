@@ -8,6 +8,7 @@
 //
 // PURE display mappers: no React, no component state, no event mutation.
 import { normalizeAsk } from './askVoice';
+import { stepOfAction, actionIsLate } from './actionReason';
 
 // REBALANCE 2026-07-17 — the ASK vocabulary. The display slot speaks the next
 // action in plain hand-holder words (2–4 words, ≤2 lines at display size); the
@@ -63,7 +64,15 @@ export const ASK_KINDS = Object.freeze({
   'get-food-drinks': 'Get the food and drinks.',
   'do-shopping': 'Do the shopping.',
   'catch-up': 'Catch up on this step.',
+  // A step whose window closed before the plan was made: due now, not behind, so no "catch up".
+  'due-now': 'Do this step now.',
 });
+// "Catch up" blames; it is said only when the one verdict (taskIsOverdue, through actionIsLate) calls the step late. A step past its
+// window that the plan was made too late to reach is due now.
+const catchUpFor = (a, event) => {
+  const past = Number.isFinite(Number(a && a.dueInDays)) && Number(a.dueInDays) < 0;
+  return past && stepOfAction(a, event) && !actionIsLate(a, event) ? ASK_KINDS['due-now'] : ASK_KINDS['catch-up'];
+};
 // IS THIS THE VENUE ASK? (cohesion F, 11/24/2026). By what the item DECLARES:
 // the venue blocker's type, or the location kind its producer stamps (the
 // ledger's location and venue-address cues). Never by its words — "Then, in
@@ -130,9 +139,9 @@ export function heroAskFor(a, event) {
       // `stepTitle` first when a producer carries it.
       const words = a.stepTitle || a.title;
       const own = words ? heroHeadline(words) : null;
-      return own || ASK_KINDS['catch-up'];
+      return own || catchUpFor(a, event);
     }
-    if (a && a.category === 'compression' && a.leadIsStep) return ASK_KINDS['catch-up'];
+    if (a && a.category === 'compression' && a.leadIsStep) return catchUpFor(a, event);
     // THE DECLARED KIND (cause 1, part 2): the producer says what its item asks.
     if (a && a.askKind) { const k = askForKind(a.askKind, a, event); if (k) return k; }
     // ── A BUY LINE IS NOT A DECISION (PR #70, driven 2026-07-31) ──────────────

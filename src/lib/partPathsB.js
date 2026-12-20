@@ -23,6 +23,7 @@ import { dateOptionsOf, datePollTally, datePollSettled } from './datePoll';
 import { tableCountBasis, guestNeedsAccessibleSeat, guestHasDietNeed } from './seatingPlan';
 import { borrowedList } from './borrowedList';
 import { bringRows } from './bringRows';
+import { helperPeople, confirmHelpersKey } from './helperResponsibility';
 
 const plural = (n, one, many) => (n === 1 ? one : many);
 const safe = (fn, dflt) => { try { const v = fn(); return v == null ? dflt : v; } catch { return dflt; } };
@@ -131,8 +132,8 @@ export const SPACE_PART = {
     }
     if (current === 'borrowed') return { step: 'borrowed', kind: 'borrowed', label: 'Mark what’s back' };
     if (current === 'helpers') {
-      const h = s.helpers.open[0];
-      return h ? { step: 'helpers', kind: 'helper', label: 'Mark ' + h.helperName + ' confirmed', itemId: h.itemId, name: h.helperName } : null;
+      const k = confirmHelpersKey(s.helpers.people);
+      return k ? { step: 'helpers', kind: 'helper', label: k.label, itemIds: k.ids, name: k.name || null } : null;
     }
     return null;
   },
@@ -165,8 +166,22 @@ export function spacePathState(ev, { capacity = null, helpers = [], seating = nu
     } : null,
     bring: { rows, total: rows.length, left: rows.filter((r) => r.remaining > 0).length },
     borrowed: b,
-    helpers: { total: jobs.length, confirmed: jobs.filter(isConfirmed).length, open: jobs.filter((h) => !isConfirmed(h)) },
+    helpers: { total: jobs.length, confirmed: jobs.filter(isConfirmed).length, open: jobs.filter((h) => !isConfirmed(h)), people: helperPeople(jobs) },
   };
+}
+
+/**
+ * THE PAGE'S HEADLINE, from the facts of the rows beneath it (owner 12/16/2026: "All covered" over seven unconfirmed helpers).
+ * "All covered" only when what to bring is covered, what is borrowed is back and every helper is confirmed; else it names what is open.
+ * { text, done }; text is null when the plan has nothing here. The one reader for the part page and the two-pane page.
+ */
+export function spaceHeadline(s) {
+  const left = s.bring.left, loans = s.borrowed.total - s.borrowed.back;
+  const open = s.helpers.people.filter((p) => p.open.length).length;
+  if (left) return { text: left + ' still to get', done: false };
+  if (open) return { text: open + (open === 1 ? ' helper' : ' helpers') + ' to confirm', done: false };
+  if (loans > 0) return { text: loans + ' still to go back', done: false };
+  return { text: s.bring.total || s.helpers.total || s.borrowed.total ? 'All covered' : null, done: true };
 }
 
 // ── WHO SITS WHERE (B3) ──────────────────────────────────────────────────────

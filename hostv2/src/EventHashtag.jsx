@@ -8,6 +8,7 @@
 // here can know that, so nothing here says it — and no call for guests to post.
 import { useState } from 'react';
 import { suggestHashtags, normalizeHashtag, hashtagLine } from '@app/lib/eventHashtag';
+import { hostNameFor } from '@app/lib/hostNameFor';
 import { neuIsOn } from './DoneCard.jsx';
 import './neu-tag.css';
 import { instagramTagUrl } from '@app/lib/photoShare';
@@ -18,7 +19,7 @@ export default function EventHashtag({ event, onSet }) {
   const suggestions = (() => {
     try {
       return suggestHashtags({
-        type: event.type, honoree: event.honoree, hostName: event.hostName, name: event.name, date: event.date,
+        type: event.type, honoree: event.honoree, hostName: hostNameFor(event), name: event.name, date: event.date,
       }).filter((t) => t !== current);
     } catch { return []; }
   })();
@@ -28,7 +29,7 @@ export default function EventHashtag({ event, onSet }) {
   // THE DEPTH LOOK (canvas SO8): the tag is offered, never pushed. One key per suggestion saying where it came from, "Type my own",
   // "No tag" once one is on, and the line that rides on the invite and the recap. Nothing says a tag is unused.
   if (neuIsOn()) {
-    const who = String((event && (event.honoree || event.hostName)) || '').trim();
+    const who = String((event && (event.honoree || hostNameFor(event))) || '').trim();
     const why = (t, i) => (i === 0 && who && event.type ? 'from the honoree, the type and the year' : 'built from your event’s name and date');
     const list = current ? [current, ...suggestions] : suggestions;
     const shown = current || suggestions[0] || '';

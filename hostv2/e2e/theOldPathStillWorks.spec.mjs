@@ -101,7 +101,7 @@ const PARTS = {
   },
   space: {
     open: door('Space, seats & helpers'), title: 'Space, seats & helpers',
-    save: async (page) => { await sheet(page).getByRole('button', { name: 'Indoors', exact: true }).click(); },
+    save: async (page) => { await sheet(page).locator('[data-about-toggle]').click(); await sheet(page).getByRole('button', { name: 'Indoors', exact: true }).click(); },   // 12/18/2026: Indoors or outside is under About the place
     saved: (e) => e.indoorOutdoor === 'indoor',
   },
   seating: {

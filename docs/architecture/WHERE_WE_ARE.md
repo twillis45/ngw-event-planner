@@ -1,5 +1,11 @@
 # Where We Are -- live status board
 
+## December 19, 2026 — dates agree everywhere, and the backend waits for its deploy
+
+Dates now come from one place. A call takes the date of the checklist step that names it (14 of 31 pairs disagreed before), one rule decides what is late across Next step, Calls, Checklist, Calendar and the side rail, and steps that are only past their window read "Due now" instead of "18 days late". The "What's counted" panel now says the same thing: "N late, N due now". Clicks land on the item they name, and the panels' tops line up from phone to wide desktop.
+
+What is not done: the helper email, RSVP and venue-page backend changes are not live. They sit on a backend-only branch built from the live code and tested; merging it deploys the API and is the owner's decision. The full browser test suite has not been run on the new work, only the specs each change touched, on desktop, phone, tablet and tablet-landscape. The date tile that does not stay pressed after a click is being fixed now.
+
 ## December 2, 2026 (day) — eight more releases, and the app moves to its own address
 
 Eight more releases went out one at a time through the day, from the full bar buying its liquor at 6:38 AM to batch 7 at 2:13 PM Eastern, and each was checked on the live site afterwards: every check passed, apart from a few misses that were the probes' own. Among them: safety risks lead What could go wrong, the invitation prints in one solid ink, what you've spent is counted from the shopping list and what you paid can be entered right on the row, and on the day of the event the Next bar says what the hero's button says.

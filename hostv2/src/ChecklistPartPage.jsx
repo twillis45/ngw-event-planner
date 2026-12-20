@@ -63,7 +63,8 @@ export function checklistModel(event, dinnerIds = null, now = new Date()) {
     .map((p) => {
       // Late by the runway's own rule (taskWasReachable), so the list and the runway agree.
       const isLate = (r) => isOpen(r.t) && typeof r.dueIn === 'number' && r.dueIn < 0 && taskWasReachable(r.t, event) && !planningStepAfterTheDay(r.t, event, now);
-      const rows = p.rows.map((r) => ({ ...r, late: isLate(r) }));
+      // DUE NOW: past its window but never reachable (the plan was made too late), so not late, and still said (the Next step hero's word).
+      const rows = p.rows.map((r) => { const late = isLate(r); return { ...r, late, dueNow: !late && isOpen(r.t) && typeof r.dueIn === 'number' && r.dueIn < 0 && !planningStepAfterTheDay(r.t, event, now) }; });
       return { ...p, rows, left: rows.filter((r) => isOpen(r.t)).length, late: rows.filter((r) => r.late).length };
     });
   // The step up next is the old sheet's (upNextStep): never one the plan already

@@ -61,10 +61,16 @@ export const formalText = (s) => String(s)
 function greetingFor(voice, audience, name, sombre) {
   const who = name && !/^(there|everyone|all|friends)$/i.test(name) ? name : '';
   if (audience === 'toast' || audience === 'self') return '';
-  if (voice === 'tighter') return audience === 'vendor' ? (who ? `Hi ${who},` : 'Hi,') : '';
+  if (voice === 'tighter') return (audience === 'vendor' || audience === 'helper') ? (who ? `Hi ${who},` : 'Hi,') : '';
   if (audience === 'vendor') {
     if (voice === 'warmer') return who ? `Hi ${who}, I hope your week is going well.` : 'Hi there, I hope your week is going well.';
     if (voice === 'playful') return who ? `Hi ${who}!` : 'Hi there!';
+    return who ? `Dear ${who},` : 'Hello,';
+  }
+  // ONE helper (12/18/2026): the message names them. The group's "all" and "Team!" would be wrong to one person.
+  if (audience === 'helper') {
+    if (voice === 'warmer') return who ? `Hi ${who}, thank you for pitching in.` : 'Hi, and thank you for pitching in.';
+    if (voice === 'playful') return who ? `Hey ${who}!` : 'Hey!';
     return who ? `Dear ${who},` : 'Hello,';
   }
   if (audience === 'helpers') {
@@ -99,7 +105,7 @@ function closingFor(voice, audience, host, sombre, ctx) {
     if (voice === 'playful') return 'Already missing you all!' + sign;
     return 'With gratitude,' + sign;
   }
-  if (audience === 'helpers') {
+  if (audience === 'helpers' || audience === 'helper') {
     if (voice === 'warmer') return 'We couldn’t do this without you.' + sign;
     if (voice === 'playful') return 'You’re the best!' + sign;
     return 'With thanks,' + sign;
@@ -150,6 +156,11 @@ export function voiceDraft(text, voice, ctx = {}) {
   }
   let body = middle.join('\n').replace(/\n{3,}/g, '\n\n').trim();
   if (voice === 'formal') body = formalText(body);
+  if (audience === 'helper') {
+    // The greeting took "Hi Jordan —" and left the sentence it introduced, which begins in lower case; and the quoted
+    // answers are the words on the helper's buttons, which Formal must not rewrite.
+    body = body.replace(/^[a-z]/, (c) => c.toUpperCase()).replace(/“I cannot”/g, '“I can’t”');
+  }
 
   const greet = greetingFor(voice, audience, name, sombre);
   const close = closingFor(voice, audience, host, sombre, ctx);

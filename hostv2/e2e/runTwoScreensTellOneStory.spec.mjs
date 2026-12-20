@@ -37,7 +37,7 @@ test('R2-10: an address is a place — no "No venue named yet" under it', async 
   await sheetSettled(page);
   const t = await sheetText(page);
   expect(t).not.toMatch(/No venue named yet/);
-  expect(t).toMatch(/Set: 12 Sample Rd/);   // the rebuilt sheet's venue row, was the "... is set" sentence
+  expect(t).not.toMatch(/12 Sample Rd/);   // UPDATED 12/18/2026: the Space sheet no longer prints the place (its home is the Venue page); was /Set: 12 Sample Rd/
 });
 
 test('R2-11: a vendor deadline on an event planned today is not "overdue", and never ISO', async ({ page }, testInfo) => {

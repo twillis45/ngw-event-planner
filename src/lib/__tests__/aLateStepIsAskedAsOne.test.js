@@ -60,7 +60,8 @@ test('the bunch of late steps reaches the board still saying it is led by a step
   const late = (eventPlan(FG).nextActions || []).find((a) => a && a.category === 'compression');
   expect(late).toBeTruthy();
   expect(late.leadIsStep).toBe(true);
-  expect(heroAskFor(late, FG)).toBe('Catch up on this step.');
+  // FG was made today, so its steps closed before the plan existed: due now, not behind (owner 12/18/2026, review F3).
+  expect(heroAskFor(late, FG)).toBe('Do this step now.');
 });
 
 // Same screenshot: the card read '…for example: "no nuts in the stuffing,
@@ -73,4 +74,31 @@ test('a quote that closes an example stays; a wholly quoted name loses its quote
   const step = 'Tell each cook what to keep out of their dish, for example: "no nuts in the stuffing, please — someone at the table is allergic".';
   expect(heroRecord({ title: step }, 'Catch up on this step.')).toBe('Tell each cook what to keep out of their dish, for example: "no nuts in the stuffing, please — someone at the table is allergic"');
   expect(heroRecord({ title: 'Resolve "Sit-down or buffet".' }, 'Choose how the food is served.')).toBe('Sit-down or buffet');
+});
+
+// A PLAN MADE TODAY IS NOT BEHIND (review of 71c9e5bbb, F3): a step whose window closed before the plan existed is due now, not late.
+// The hero's headline must not say "Catch up" (a blame) over it; a step the one verdict calls late still does.
+describe('the headline over a step nothing has made late', () => {
+  const { playbookChecklist } = require('../playbooks');
+  const { eventPlan } = require('../../CommandCenter');
+  const { useFrozenClock, daysFromNow } = require('../../testUtils/frozenClock');
+  useFrozenClock();
+  const plan = (createdAgo) => {
+    const ev = { id: 'hx', name: 'Day Party', type: 'Day Party', date: daysFromNow(10), guestMode: 'count', guestEstimate: 20, guestCountSource: 'host', guests: [],
+      venue: 'Home', venueKind: 'home', venueCity: 'Austin, TX', startTime: '14:00', startTimeSource: 'host', totalBudget: 800, budget: [], vendors: [], createdAt: daysFromNow(-createdAgo) };
+    const rows = playbookChecklist(ev) || [];
+    return { ...ev, timeline: rows.map((r) => ({ id: r.id, task: r.task, leadDays: r.leadDays, week: r.week, category: r.category, done: false })) };
+  };
+  const lead = (ev) => (eventPlan(ev).nextActions || []).find((a) => a && a.category === 'compression' && a.leadIsStep);
+  test('made today: it does not say catch up', () => {
+    const ev = plan(0);
+    const a = lead(ev);
+    expect(a).toBeTruthy();
+    expect(heroAskFor(a, ev)).toBe('Do this step now.');
+  });
+  test('made long ago: the late step still says catch up', () => {
+    const ev = plan(60);
+    const a = { category: 'compression', leadIsStep: true, title: 'Book the DJ.', dueInDays: -18, stepRowId: 'pbt-hx-t_bookdj' };
+    expect(heroAskFor(a, ev)).toBe('Catch up on this step.');
+  });
 });

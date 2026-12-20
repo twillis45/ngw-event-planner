@@ -49,6 +49,116 @@ const BACKYARD_WORDS = /\b(back\s?yard|yard|garden|patio|deck|lawn|outside|outdo
 // The kinds that are outdoors by what they are, for the weather and rain checks.
 export const OUTDOOR_PLACE_KINDS = Object.freeze(['park', 'beach', 'backyard']);
 
+// The words that read a venue name or notes as OUTDOOR, for rain planning
+// (isLikelyOutdoor in weather.js). ONE list, one word per line with a comment
+// line above and a blank line below, so a ruling on one word edits only its own
+// lines. This is a different question from KIND_WORDS above (what KIND of place
+// is it, for the venue plan): a winery is a 'bar' there and outdoor here, and
+// both are right about their own question. Matched by matchesOutdoorWord below,
+// not as a substring: "Blake House" is not a lake.
+export const OUTDOOR_WORDS = Object.freeze([
+  // garden: no ruling recorded
+  'garden',
+
+  // park: no ruling recorded
+  'park',
+
+  // outdoor: no ruling recorded
+  'outdoor',
+
+  // outside: no ruling recorded
+  'outside',
+
+  // patio: no ruling recorded
+  'patio',
+
+  // ruling 12/17/2026: outdoor — a terrace is open to the sky unless covered
+  'terrace',
+
+  // ruling 12/17/2026: outdoor — a rooftop is open to the sky; the venue plan may still call it a bar
+  'rooftop',
+
+  // beach: no ruling recorded
+  'beach',
+
+  // lawn: no ruling recorded
+  'lawn',
+
+  // ruling 12/17/2026: outdoor — a field is open ground with no roof
+  'field',
+
+  // ruling 12/17/2026: outdoor — a vineyard event is held among the vines, so rain matters
+  'vineyard',
+
+  // ruling 12/17/2026: outdoor — for RAIN planning a winery is outdoor even though placeKindOfName calls it a bar: the kind answers the venue plan, the outdoor flag answers rain, and both readers are right about different questions
+  'winery',
+
+  // ruling 12/17/2026: outdoor — a barn venue is set up around its doors and grounds; guests, parking and the arrival path are outside, so rain matters
+  'barn',
+
+  // ruling 12/17/2026: outdoor — a farm venue is fields and yard first; the rain plan is the question to ask
+  'farm',
+
+  // ruling 12/17/2026: outdoor — a tent is the rain cover, and also stands on open ground, so the rain plan still has to say what happens if wind or water gets in
+  'tent',
+
+  // pavilion: no ruling recorded
+  'pavilion',
+
+  // amphitheater: no ruling recorded
+  'amphitheater',
+
+  // backyard: no ruling recorded
+  'backyard',
+
+  // ruling 12/17/2026: outdoor — the grounds are the outdoor part of an estate
+  'estate grounds',
+
+  // ruling 12/17/2026: outdoor — lakeside events are open to the weather
+  'lake',
+
+  // riverside: no ruling recorded
+  'riverside',
+]);
+
+// ── HOW A WORD MATCHES (decided 12/17/2026, owner-approved) ────────────────
+// A word matches at a WORD START and may end only in a plural ("s"; "es" for
+// beach; "ies" for winery) or in an ending listed for that word in COMPOUND_ENDINGS,
+// then it must end the word. Not an arbitrary continuation, and not a middle:
+//   lake  → lake, lakes, lakeside, lakefront, lakehouse, lakeview
+//           but not Blake House (starts mid-word), nor Lakewood Hotel
+//   barn  → barn, barns, barnyard                    but not Barnes Hotel
+//   field → field, fields                            but not Springfield Inn,
+//           nor Fieldstone Hotel: "Fieldstone" is a name, not an open field
+//   tent  → tent, tents                              but not tentative, content
+//   park  → park, parks, parkland, parkside, parkview but not Parking Garage,
+//           Parkinson Hall (a parking garage is covered; today it reads outdoor)
+// An ending is listed only where the compound still means the open-air place.
+// An ending list is a ruling like the words: add one per word, with its test.
+// The venue and the notes are matched as separate texts, so a word cannot be
+// made across the join.
+const COMPOUND_ENDINGS = Object.freeze({
+  park: ['land', 'side', 'view'],
+  beach: ['front', 'side'],
+  lake: ['side', 'front', 'house', 'view'],
+  farm: ['house', 'land', 'yard'],
+  barn: ['yard'],
+});
+// Every accepted form of a word, as plain strings: itself, its plurals, and its
+// listed compounds. "winery" pluralizes as "wineries".
+const formsOf = (w) => [
+  w,
+  w.endsWith('y') ? `${w.slice(0, -1)}ies` : w.endsWith('ch') ? `${w}es` : `${w}s`,
+  ...(COMPOUND_ENDINGS[w] || []).map((e) => `${w}${e}`),
+];
+const OUTDOOR_WORD_RE = new RegExp(
+  `\\b(?:${OUTDOOR_WORDS.flatMap(formsOf).map((f) => f.replace(/ /g, '\\s+')).join('|')})\\b`,
+  'i',
+);
+export function matchesOutdoorWord(text) {
+  return OUTDOOR_WORD_RE.test(String(text || ''));
+}
+
 // The kind a place's name or description says ("Coyote Grill" → restaurant,
 // "community hall" → hall), or null when the words say none.
 export function placeKindOfName(name) {
@@ -250,7 +360,18 @@ export function venueFor(event) {
   // street, City, ST ZIP when known. A part the line already carries is not
   // repeated, and a part the record does not hold is never supplied.
   const zipKnown = zipOf(ev, address);
-  const townLine = joinTown(city, state, zipKnown);
+  // Outside the US (lib/abroadPlace via parseAnyLocation): the ISO code saved or read off the venue line, and its name.
+  // A US state or ZIP on the record is the newer answer: a country left from an earlier place outside the US is not read.
+  const usPlace = !!(state && readState(state, { position: 'whole' })) || !!zipKnown;
+  const countryRaw = usPlace ? '' : String(ev.venueCountry || (placeFromName && placeFromName.country) || '').trim().toUpperCase();
+  const country = countryRaw === 'US' ? '' : countryRaw;
+  // The country's name: the table's, else the one the lookup or the page gave when it was saved (a country the table lacks).
+  const countryNameOf = country ? (nameOfCountry(country) || String(ev.venueCountryName || '').trim()) : '';
+  // THE REGION AND POSTCODE OUTSIDE THE US (owner 12/15/2026, "Nizuc", Punta Brava, Quintana Roo, Mexico): a province,
+  // department or state that is not one of ours is a region, never a state code; it is read only beside a country.
+  const region = country ? String(ev.venueRegion || '').trim() : '';
+  const postcode = country ? String(ev.venuePostcode || '').trim() : '';
+  const townLine = country ? [city, region, countryNameOf].filter(Boolean).join(', ') : joinTown(city, state, zipKnown);
   const fullAddress = address ? withMissingParts(address, city, state, zipKnown) : '';
   // THE ZIP WHEREVER IT IS KNOWN (owner's invite, 11/24/2026: WHERE read
   // street, City, ST with no ZIP). A name that says its town gets the ZIP after
@@ -268,7 +389,7 @@ export function venueFor(event) {
   // The maps query names the ZIP too, and a ZIP alone is enough to ask with.
   const mapsQuery = fullAddress
     || (dashTail ? zipTail(name)
-      : [name && !HOMEISH.test(name) ? name : '', joinTown(city, state, zipKnown)].filter(Boolean).join(', '));
+      : [name && !HOMEISH.test(name) ? name : '', townLine].filter(Boolean).join(', '));
   // ── THE ZIP, PUBLISHED (2026-09-23) ──────────────────────────────────────
   // `setVenue` below stores a bare ZIP in **venueCity**, because the city gate
   // rejects digits by design. So the ZIP a host typed sits on the record under
@@ -291,11 +412,7 @@ export function venueFor(event) {
   // `confirmed`: the host said so, as opposed to the plan having been told.
   const display = name || address;
   const confirmed = !!ev.venueConfirmed;
-  // Outside the US (lib/abroadPlace via parseAnyLocation): the ISO code saved or read off the venue line, and its name.
-  // A US state or ZIP on the record is the newer answer: a country left from an earlier place outside the US is not read.
-  const usPlace = !!(state && readState(state, { position: 'whole' })) || !!zip;
-  const country = usPlace ? '' : String(ev.venueCountry || (placeFromName && placeFromName.country) || '').trim().toUpperCase();
-  return { name, kind, placeKind, homeAssumed, isDescription: nameIsDescription, isHome, city, state, zip, address, fullAddress, townLine, isSet, addressSettled, findable, needsCityForWeather, displayLine, mapsQuery, display, confirmed, country: country === 'US' ? '' : country, countryName: country && country !== 'US' ? nameOfCountry(country) : '' };
+  return { name, kind, placeKind, homeAssumed, isDescription: nameIsDescription, isHome, city, state, zip, address, fullAddress, townLine, isSet, addressSettled, findable, needsCityForWeather, displayLine, mapsQuery, display, confirmed, country, countryName: countryNameOf, region, postcode, phone: String(ev.venuePhone || '').trim(), email: String(ev.venueEmail || '').trim(), contactFrom: String(ev.venueContactFrom || '').trim() };
 }
 
 // ─── venueGeoQuery — what the geocoder is asked for this place ───────────────
@@ -357,6 +474,28 @@ export function formatVenueAddress(event, { style = 'line' } = {}) {
   if (style === 'address') return vf.fullAddress;
   if (style === 'town') return vf.townLine;
   return vf.displayLine;
+}
+
+// ─── venueHeadline — the venue page's hero: the NAME, and the ONE address under it ─────────────────────────
+// A host types one string ("Maple Hall Event Center, 18 Sample Lane, Anytown, MD 21000") and the page used to print all of
+// it as the headline, then the address again as a link, and again in two rows. Split at DISPLAY time, from the line the
+// record already holds; nothing is stored or migrated. The name is what comes before the first comma-separated piece that
+// reads as a street line (STREET_LINE); the address is that piece and what follows, else the record's own full address.
+// No street piece after a name (an address-only venue, or a name with no street) means there is nothing to split: the name
+// stays what the page showed before, and the address is the record's full address only when it is not the same text.
+// Never invents a name: an address-only venue returns the address as `name`, with `address` ''.
+export function venueHeadline(vf) {
+  const shown = String((vf && (vf.name || vf.display)) || '').trim();
+  if (!shown) return { name: '', address: '' };
+  const parts = shown.split(',').map((p) => p.trim()).filter(Boolean);
+  const at = parts.findIndex((p, i) => i > 0 && STREET_LINE.test(p));
+  if (at > 0) {
+    const rest = parts.slice(at).join(', ');
+    const town = vf.townLine || '';
+    return { name: parts.slice(0, at).join(', '), address: vf.fullAddress || (town && !carries(rest, town) ? `${rest}, ${town}` : rest) };
+  }
+  const full = vf.fullAddress || vf.address || '';
+  return { name: shown, address: full && full !== shown ? full : '' };
 }
 
 // ─── venueLineParts — the one place line, split for the invite's bold rule ──
@@ -463,6 +602,15 @@ const streetKey = (x) => String(x || '').toLowerCase().split(',')[0]
   .replace(/\b(avenue|ave)\b/g, 'ave').replace(/\b(drive|dr)\b/g, 'dr').replace(/\b(court|ct)\b/g, 'ct')
   .replace(/\b(boulevard|blvd)\b/g, 'blvd').replace(/\b(place|pl)\b/g, 'pl').replace(/[^a-z0-9]+/g, ' ').trim();
 
+// A lookup result from outside the US (addressSuggest carries its country): its town, region, country and postcode, as the
+// lookup gave them. A part it did not return is left out, never filled in; nothing here is a US state or ZIP.
+const abroadPick = (r) => !!(r && r.countryCode && String(r.countryCode).toUpperCase() !== 'US');
+export function abroadPickFields(r) {
+  if (!abroadPick(r)) return {};
+  const put = (k, v) => (String(v || '').trim() ? { [k]: String(v).trim() } : {});
+  return { ...put('venueCity', r.cityName), ...put('venueRegion', r.region), venueCountry: String(r.countryCode).toUpperCase(), ...put('venueCountryName', r.countryName), ...put('venuePostcode', r.postcode) };
+}
+
 // The address parts of a picked lookup result: street, town, state, ZIP and
 // coordinates, each as the lookup gave it (a part it did not return is left
 // empty, never filled in). The ZIP comes from placeZip: one she typed at the
@@ -476,6 +624,13 @@ function resolvedAddressParts(cur, r, typed) {
   // is in the same state: the host's own answer, not a guess.
   const city = String(r.cityName || '').trim() || (state && before.state === state ? before.city : '');
   const zip = placeZip({ typed, geo: r });
+  if (abroadPick(r)) {
+    const f = abroadPickFields(r);
+    const line = [street, f.venueCity, f.venueRegion, nameOfCountry(f.venueCountry) || f.venueCountryName].filter((x, i, a) => x && !carries(a.slice(0, i).join(', '), x)).join(', ');
+    const n = (v) => (v == null || v === '' ? NaN : Number(v));
+    return { venueStreet: street, ...f, venueState: '', venueZip: '', venueAddress: line,
+      venueLat: Number.isFinite(n(r.lat)) ? n(r.lat) : null, venueLon: Number.isFinite(n(r.lon)) ? n(r.lon) : null };
+  }
   // Number(null) is 0: a pick with no coordinates (its street was edited) must
   // not be saved at 0,0.
   const num = (v) => (v == null || v === '' ? NaN : Number(v));

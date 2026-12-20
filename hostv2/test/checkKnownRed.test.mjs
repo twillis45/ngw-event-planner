@@ -1,0 +1,97 @@
+// ─── THE KNOWN-RED CHECKER, PROVED ON FIXTURE REPORTS (owner 12/16/2026) ───
+// scripts/checkKnownRed.mjs must fail on (a) a failing test that is not listed, (b) a listed test that now passes,
+// (c) a list longer than the committed baseline. Each case below is a tiny report built in memory; the red-proof for
+// each is in docs/audits/2026-12-16_KNOWN_RED.md (the check disabled, this file watched failing).
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { evaluate, results, detectKind } from '../scripts/checkKnownRed.mjs';
+
+const pw = (cells) => ({
+  config: {},
+  suites: [{
+    title: 'x.spec.mjs', file: 'x.spec.mjs',
+    specs: cells.map(([title, project, status]) => ({ title, file: 'x.spec.mjs', tests: [{ projectName: project, status }] })),
+    suites: [{ title: 'a group', specs: [{ title: 'nested', file: 'x.spec.mjs', tests: [{ projectName: 'desktop', status: 'expected' }] }] }],
+  }],
+});
+const vt = (name, ...a) => ({ testResults: [{ name, status: a.some(([, s]) => s === 'failed') ? 'failed' : 'passed', assertionResults: a.map(([fullName, status]) => ({ fullName, status })) }] });
+const entry = (id) => ({ id, area: 'a', cause: 'c' });
+const list = (...ids) => ({ entries: ids.map(entry) });
+const RED = 'e2e/x.spec.mjs > red one [desktop]';
+
+describe('checkKnownRed: ids and outcomes', () => {
+  it('reads a Playwright report: nested describes join the id, the project is in brackets, skipped is left out', () => {
+    const r = results(pw([['red one', 'desktop', 'unexpected'], ['skip', 'desktop', 'skipped']]));
+    expect(r.get(RED)).toBe('failed');
+    expect(r.get('e2e/x.spec.mjs > a group > nested [desktop]')).toBe('passed');
+    expect([...r.keys()].some((k) => k.includes('skip'))).toBe(false);
+  });
+  it('reads vitest and jest reports, and a file that did not load', () => {
+    const v = results({ testResults: [...vt('/m/k/hostv2/test/t.test.mjs', ['a b', 'failed']).testResults, { name: '/m/k/hostv2/test/n.test.mjs', status: 'failed', assertionResults: [] }] });
+    expect(v.get('vitest:hostv2/test/t.test.mjs > a b')).toBe('failed');
+    expect(v.get('vitest:hostv2/test/n.test.mjs > (file did not load)')).toBe('failed');
+    expect(results(vt('/m/k/src/lib/z.test.js', ['q', 'failed'])).get('jest:src/lib/z.test.js > q')).toBe('failed');
+    expect(() => detectKind({})).toThrow();
+  });
+});
+
+describe('checkKnownRed: the three failures, and the clean case', () => {
+  const baseline = { entries: 1 };
+  it('(clean) a listed red that is still red, and nothing else failing, is exit-clean', () => {
+    const r = evaluate([pw([['red one', 'desktop', 'unexpected']])], list(RED), baseline);
+    expect(r.newFailures).toEqual([]); expect(r.stale).toEqual([]); expect(r.rose).toBe(false); expect(r.stillRed).toEqual([RED]);
+  });
+  it('(a) a failing test that is not listed is a NEW failure', () => {
+    const r = evaluate([pw([['red one', 'desktop', 'unexpected'], ['brand new', 'desktop', 'unexpected']])], list(RED), baseline);
+    expect(r.newFailures).toEqual(['e2e/x.spec.mjs > brand new [desktop]']);
+  });
+  it('(a) the same title in another project is a different test, so a new cell is new', () => {
+    const r = evaluate([pw([['red one', 'desktop', 'unexpected'], ['red one', 'mobile', 'unexpected']])], list(RED), baseline);
+    expect(r.newFailures).toEqual(['e2e/x.spec.mjs > red one [mobile]']);
+  });
+  it('(b) a listed test that now passes is STALE', () => {
+    const r = evaluate([pw([['red one', 'desktop', 'expected']])], list(RED), baseline);
+    expect(r.stale).toEqual([RED]);
+  });
+  it('(b) a listed test the report never ran is NOT stale (a neighbor run covers a few specs)', () => {
+    const r = evaluate([pw([['something else', 'desktop', 'expected']])], list(RED), baseline);
+    expect(r.stale).toEqual([]); expect(r.notInReport).toEqual([RED]);
+  });
+  it('(c) a list longer than the committed baseline is flagged', () => {
+    const r = evaluate([pw([['red one', 'desktop', 'unexpected']])], list(RED, 'e2e/x.spec.mjs > second [desktop]'), baseline);
+    expect(r.rose).toBe(true);
+  });
+  it('a duplicate id in the list is counted', () => {
+    expect(evaluate([pw([])], list(RED, RED), { entries: 2 }).duplicates).toBe(1);
+  });
+});
+
+describe('checkKnownRed: the command line exits non-zero on each, zero on clean', () => {
+  const CLI = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'scripts', 'checkKnownRed.mjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kr-'));
+  const write = (n, o) => { const p = path.join(dir, n); fs.writeFileSync(p, JSON.stringify(o)); return p; };
+  const run = (...files) => spawnSync('node', [CLI, ...files], { encoding: 'utf8' });
+  // the real list is used by the CLI; one real id is enough to prove the exit codes without hard-coding the whole pile
+  const real = JSON.parse(fs.readFileSync(path.join(path.dirname(CLI), '..', 'test', 'knownRed.json'), 'utf8')).entries;
+  const pwId = real.find((e) => e.kind === 'playwright');
+  const cell = (e, status) => {
+    const m = /^e2e\/(.+?) > (.+) \[(.+)\]$/.exec(e.id);
+    return { title: m[2], file: m[1], tests: [{ projectName: m[3], status }] };
+  };
+  const report = (specs) => ({ config: {}, suites: [{ title: 'f', file: 'f', specs }] });
+  it('exit 1 with (a) on a failure that is not listed', () => {
+    const r = run(write('a.json', report([{ title: 'invented failure', file: 'zzNotListed.spec.mjs', tests: [{ projectName: 'desktop', status: 'unexpected' }] }])));
+    expect(r.status).toBe(1); expect(r.stdout).toContain('(a) NEW FAILURES');
+  });
+  it('exit 1 with (b) when a listed test passes', () => {
+    const r = run(write('b.json', report([cell(pwId, 'expected')])));
+    expect(r.status).toBe(1); expect(r.stdout).toContain('(b) STALE ENTRIES');
+  });
+  it('exit 0 when only listed tests fail', () => {
+    const r = run(write('ok.json', report([cell(pwId, 'unexpected')])));
+    expect(r.status, r.stdout).toBe(0);
+  });
+});

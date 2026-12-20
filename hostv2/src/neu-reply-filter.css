@@ -1,0 +1,18 @@
+/* ─── THE REPLY FILTER (?neu=1 Guests; NeuReplyKeys.jsx; owner 12/17/2026) ───
+   The four count tiles are keys from 8 names. They keep the tile's carved look (neu-vp-bxa.css .neu-gp-stat); what is new is the key
+   reset and the one-row strip at 390. Under 8 names none of
+   this applies: the tiles are plain readouts. */
+
+[data-neu] button.neu-gp-stat{ appearance:none; border:0; padding:0; font:inherit; color:var(--neu-c-ink); cursor:pointer; }
+[data-neu] button.neu-gp-stat:active{ box-shadow:var(--neu-press); }
+[data-neu] button.neu-gp-stat:focus-visible{ outline:2px solid var(--neu-c-ink2); outline-offset:3px; }
+/* ON is not drawn here: a key that says aria-pressed="true" takes THE ONE SELECTED RECIPE (neu-selected.css, owner 12/16/2026: pressed in + the 3px bar).
+   12/17/2026: the brief asked for the seats' "picked" ring; a ring would be a second way to say selected, so the recipe wins. */
+
+/* the strip: one row, the keys share it equally; a key is the tile's height (>= 44) and its word stays on one line */
+[data-neu] .neu-rk-strip{ display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:var(--neu-sp-gapTight); }
+[data-neu] .neu-rk-strip .neu-rk{ min-height:var(--neu-sz-stat); }
+[data-neu] .neu-rk .neu-rk-l{ max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* the line over a filtered list */
+[data-neu] .neu-rf-line{ display:flex; flex-wrap:wrap; align-items:center; gap:0 var(--neu-sp-gapTight); }

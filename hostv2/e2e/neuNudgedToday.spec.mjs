@@ -20,6 +20,7 @@ test('GI8 waiting: nudged today note and rings', async ({ page }) => {
   await expect(page.locator('[data-nudge-ring]')).toHaveCount(3);
   const ring = await page.locator('[data-nudge-ring]').first().evaluate((el) => { const c = getComputedStyle(el, '::before'); return { content: c.content, w: el.getBoundingClientRect().width }; });
   expect(ring.content).toBe('""');
-  await expect(page.locator('[data-nudge-one], .neu-af-cta')).toHaveCount(0);
+  // scoped to the Guests page: at 768 the plan's own lit key ("Make the call") stays in the DOM behind the pushed page
+  await expect(page.locator('[data-guests-kit] [data-nudge-one], [data-guests-kit] .neu-af-cta')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

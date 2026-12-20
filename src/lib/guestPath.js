@@ -10,10 +10,10 @@ import { proposeReplyBy } from './replyBy';
 import { nudgeRecipients, nudgeCount, wasInvited, nudgeWaitLine } from './replyNudge';
 import { rsvpState } from './rsvp';
 import { guestCountFor } from './guestCountFor';
-import { partPath, partQuestions } from './partPath';
+import { partPath, partQuestions, answerLabel } from './partPath';
 import { invitesOut, lateRecipients } from './invitesOut';
 import { nudgeLabel } from './guestTally';
-import { tripKind } from './tripCopy';
+import { tripKind, tripWord } from './tripCopy';
 
 const day = (iso) => { try { return new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch { return ''; } };
 
@@ -35,7 +35,7 @@ export const GUESTS_PART = {
   order: ['answers', 'names', 'invite', 'count', 'replies'],
   action: (s, current, planLabel) => (current === 'answers' ? (s.qs[0] === 'count' ? { step: 'answers', kind: 'plan', label: planLabel } : null)
     : current === 'names' ? { step: 'names', kind: 'add', label: 'Add names' }
-      : current === 'invite' ? { step: 'invite', kind: 'invite', label: 'Open your invite' }
+      : current === 'invite' ? { step: 'invite', kind: 'invite', label: 'Send your invite' }
         : current === 'count' ? { step: 'count', kind: 'lock', label: 'Lock the count' }
           : current === 'replies' && s.toNudge ? { step: 'replies', kind: 'nudge', label: nudgeLabel(s.toNudge) }
             // No one to nudge because no phone or email is on file (owner, 11/26/2026: "Yes add button").
@@ -44,6 +44,9 @@ export const GUESTS_PART = {
               : current === 'replies' && s.nudgeWait ? { step: 'replies', kind: 'wait', label: s.nudgeWait }
               : null),
 };
+
+/** Guests' open answers, by the step's own count ("Your answers · 3 to answer"). A trip has travelers, not guests (tripCopyLeak, 12/16/2026): the trip's word comes from tripWord. */
+export const guestAskKey = (n, ev = null) => answerLabel(n, tripWord(ev, 'askerWord', 'guest'));
 
 export function guestPath(s, planLabel = '') {
   return partPath(GUESTS_PART, s, planLabel);
@@ -81,7 +84,8 @@ const ANSWER = {
   kidsCount: (ev) => (ev.guestMode === 'count' && ev.kidsPolicy === 'kids_welcome' && ev.kidsCount != null ? (Number(ev.kidsCount) ? ev.kidsCount + ' kids' : 'no kids') : ''),
   replyBy: (ev) => (String(ev.rsvpDeadline || '').trim() ? 'replies by ' + new Date(String(ev.rsvpDeadline).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'no reply-by date'),
 };
-export const answersLine = (ev) => Object.keys(ANSWER).map((k) => ANSWER[k](ev)).filter(Boolean).join(' · ');
+/** The answers in one line. `skip` names the ones said somewhere else on the screen (the tablet's head says the reply-by day), so no fact is printed twice. */
+export const answersLine = (ev, skip = []) => Object.keys(ANSWER).filter((k) => !skip.includes(k)).map((k) => ANSWER[k](ev)).filter(Boolean).join(' · ');
 
 /**
  * The plan as the path reads it. `now` is the phone's clock: the reply-by date

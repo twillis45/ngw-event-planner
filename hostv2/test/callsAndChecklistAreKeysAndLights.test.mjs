@@ -22,20 +22,19 @@ test('calls: behind the flag only, the radio list steps aside for keys', () => {
   assert.match(page, /action: leadRow \|\| selRow \? null : path\.action/);
 });
 
-test('calls: answers are keys, our pick is lit, calls are a chip row with lights', () => {
+test('calls: answers are keys, our pick is chosen, the open calls are rows with lights', () => {
   const k = read('NeuCalls.jsx');
-  assert.match(k, /neu-key neu-calls-chip/);
   assert.match(k, /neu-key neu-calls-ans/);
+  assert.match(k, /neu-key neu-calls-row/);
   assert.match(k, /data-our-pick/);
-  assert.match(k, /d \? 'is-done'/);                      // decided = green light
   assert.match(k, /r\.status === 'overdue' \? 'is-needs'/); // overdue = amber light
-  assert.match(k, /a\.decide\(nd, o\.value\)/);            // the page's own settle
+  assert.match(k, /a\.decide\(nd, v\)/);                    // the page's own settle, from the lit key only
   assert.match(k, /Every call is made\./);
   assert.match(k, /costly to change/);
-  assert.match(k, /Was due/);
-  assert.doesNotMatch(k, /role="radio"/);
+  assert.match(k, /lateWords\(/);
+  assert.doesNotMatch(k, /neu-calls-chip/);
   // foundation facts (date, venue, headcount) are not calls
-  assert.match(k, /\^f-/);
+  assert.match(k, /import \{ isCall \} from .@app\/lib\/partPaths.;/);
 });
 
 test('checklist: phases are keys with their light and count, steps carry data-late', () => {

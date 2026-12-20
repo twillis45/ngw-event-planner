@@ -21,19 +21,21 @@ const fs = require('fs');
 const path = require('path');
 
 const SHELL = fs.readFileSync(path.join(__dirname, '../../../hostv2/src/HostShellV2.jsx'), 'utf8');
+// The map moved out of the shell on 12/17/2026 (P2-3): partTitle(event, key) in hostv2/src/partTitle.js is its one home.
+const NAMES = fs.readFileSync(path.join(__dirname, '../../../hostv2/src/partTitle.js'), 'utf8');
 const ENGINE = fs.readFileSync(path.join(__dirname, '../phaseProgress.js'), 'utf8');
 
 const areaLabelKeys = () => {
-  const m = /const AREA_LABELS\s*=\s*/.exec(SHELL);
+  const m = /const AREA_LABELS\s*=\s*/.exec(NAMES);
   if (!m) return null;
-  const start = SHELL.indexOf('{', m.index + m[0].length);
+  const start = NAMES.indexOf('{', m.index + m[0].length);
   let depth = 0;
-  for (let i = start; i < SHELL.length; i += 1) {
-    if (SHELL[i] === '{') depth += 1;
-    else if (SHELL[i] === '}') {
+  for (let i = start; i < NAMES.length; i += 1) {
+    if (NAMES[i] === '{') depth += 1;
+    else if (NAMES[i] === '}') {
       depth -= 1;
       if (depth === 0) {
-        return [...SHELL.slice(start, i).matchAll(/([a-zA-Z_][\w]*)\s*:/g)].map((k) => k[1]);
+        return [...NAMES.slice(start, i).matchAll(/([a-zA-Z_][\w]*)\s*:/g)].map((k) => k[1]);
       }
     }
   }
@@ -77,13 +79,13 @@ describe('one map turns engine ids into host copy', () => {
     // form — the deleted copy used the first and the survivor uses the second,
     // and a regex that only knew one of them read 0 and failed for the wrong
     // reason the first time this gate ran.
-    const fallbacks = SHELL.match(/(?:String\()?id\)?\.charAt\(0\)\.toUpperCase\(\)/g) || [];
-    expect(fallbacks.length).toBe(1);
+    const fb = /(?:String\()?(?:id|key)\)?\.charAt\(0\)\.toUpperCase\(\)/g;
+    expect((NAMES.match(fb) || []).length + (SHELL.match(fb) || []).length).toBe(1);
 
     // And named from the other direction, so a copy written WITHOUT the
     // fallback still fails: `venueaddress` is a key no other kind of object in
     // this shell carries.
-    const maps = SHELL.match(/venueaddress\s*:/g) || [];
+    const maps = (SHELL + NAMES).match(/venueaddress\s*:/g) || [];
     expect(maps.length).toBe(1);
   });
 });

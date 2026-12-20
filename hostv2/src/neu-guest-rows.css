@@ -1,0 +1,22 @@
+/* ─── THE REPLY FILTER'S ROWS (?neu=1 Guests; NeuGuests.jsx GuestRoom; owner 12/17/2026) ───
+   Under a reply filter the room is the list's own rows (GuestRow, with its swipe), not tokens. The row, its actions and their colors are the kit's
+   (kit.css .swipe, .acts; neu.css .row.guest); this file adds only what the depth look needs around them. */
+
+/* The group the rows sit in keeps the plate's own scroll and width: nothing sideways (a swiped row is clipped by .swipe, never the page). */
+[data-neu] .neu-g-room.is-rows .grp{ max-width:100%; }
+/* A row is a tap target of at least 44px (the kit's row is 52px; this holds the floor if its padding ever changes). */
+[data-neu] .neu-g-room.is-rows .row.guest{ min-height:var(--neu-sz-tap); }
+
+/* 12/17/2026, reduced motion: GuestRow sets its slide as an inline transition (it animates the row to rest and back). A stylesheet rule with
+   !important beats an inline one, so with the preference on the row jumps and does not slide. */
+@media (prefers-reduced-motion: reduce){
+  [data-neu] .gk .swipe .row.guest{ transition:none !important; }
+}
+
+/* 12/17/2026, the action tray fits the slide. GuestRow slides a row by BTN (84px, GuestsPage) per action: 168px for Coming and Maybe, 252px for the left three.
+   The depth look's tray (neu.css .acts) adds 6px of padding and 6px gaps around 84px keys, so it was 24px wider than the slide and the row's edge sat
+   over the first key ("an't make it"). Here the tray is exactly the slide wide and its keys share it. If BTN in GuestsPage changes, this changes with it. */
+[data-neu] .gk.gk-v2 .neu-g-room.is-rows .acts{ --neu-gr-btn:84px; box-sizing:border-box; }
+[data-neu] .gk.gk-v2 .neu-g-room.is-rows .acts.right{ width:calc(var(--neu-gr-btn) * 2); }
+[data-neu] .gk.gk-v2 .neu-g-room.is-rows .acts.left{ width:calc(var(--neu-gr-btn) * 3); }
+[data-neu] .gk.gk-v2 .neu-g-room.is-rows .acts .a{ flex:1 1 0; width:auto; min-width:0; }

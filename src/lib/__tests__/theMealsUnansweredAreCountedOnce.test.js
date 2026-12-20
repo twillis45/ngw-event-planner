@@ -9,15 +9,17 @@ const { mealTally } = require('../dietRows');
 
 const g = (meal) => ({ name: 'Guest', rsvp: 'Yes', ...(meal === undefined ? null : { meal }) });
 
-test('counts each meal, and the guests who have not picked one', () => {
+// SUPERSEDED 12/15/2026 (owner: "default guests to standard meal"): a guest with no pick eats Standard, so
+// nobody is unanswered and the meals add up to the guests. Old expectation: Standard 2, unanswered 3.
+test('counts each meal; a guest with no pick is Standard, so nobody is unanswered', () => {
   const t = mealTally({ guests: [g('Standard'), g('Vegetarian'), g('Standard'), g(), g(''), g('—')] });
-  expect(t.counts).toEqual({ Standard: 2, Vegetarian: 1 });
-  expect(t.answered).toBe(3);
-  expect(t.unanswered).toBe(3);
+  expect(t.counts).toEqual({ Standard: 5, Vegetarian: 1 });
+  expect(t.answered).toBe(6);
+  expect(t.unanswered).toBe(0);
 });
 
-test('with no answers at all there is nothing to count against (no invented gap)', () => {
-  expect(mealTally({ guests: [g(), g(), g()] })).toEqual({ counts: {}, answered: 0, unanswered: 0 });
+test('with no answers at all every guest is Standard (no invented gap)', () => {
+  expect(mealTally({ guests: [g(), g(), g()] })).toEqual({ counts: { Standard: 3 }, answered: 3, unanswered: 0 });
   expect(mealTally({})).toEqual({ counts: {}, answered: 0, unanswered: 0 });
   expect(mealTally(null)).toEqual({ counts: {}, answered: 0, unanswered: 0 });
 });

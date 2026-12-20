@@ -1,16 +1,18 @@
 // ─── ON A TRIP WITH NO MENU TO PLAN, THE FOOD PAGE READS ONE WAY (owner rulings 12/16/2026) ───
 // A couple's trip in ?neu=1, per stay, at 390 and 1440. The Food page (reached the way a host does: "Open the plan", then the
 // "Meals & groceries" row on Your plan) must show:
-//   A. a lit key that names the real work ("Answer the 3 stay questions"), never "Make the 3 menu calls";
+//   A. a lit key that names the real work ("Answer the 3 meal questions"), never "Make the 3 menu calls";
 //   B. no "Nothing is priced yet" (nothing is said until a meal is planned; "Included" when the stay serves the meals);
-//   C. no hero figure that is only a dash (a large "—" reads like a divider rule).
-// A normal-home event (a cookout) is the control: it keeps its menu words. Captures: review-artifacts/couples-food-reading/<tag>.png|txt.
+//   C. no hero figure that is only a dash (a large "—" reads like a divider rule);
+//   D. (12/17/2026) a stay that serves the meals (all-inclusive, a cruise) offers no caterer and no dishes to bring: the meals come with the stay;
+//      and no stay's page says "Menu, shopping list and who brings what" under a key that names meal questions.
+// A normal-home event (a cookout) is the control: it keeps its menu words. Captures: review-artifacts/couples-food-copy/<tag>.png|txt.
 // Unit twin: test/couplesFoodReading.test.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect, settled, dateIn } from './fixtures.mjs';
 
-const OUT = path.join(process.cwd(), 'review-artifacts', 'couples-food-reading');
+const OUT = path.join(process.cwd(), 'review-artifacts', 'couples-eatenout');
 const couple = (stay) => ({ id: 'cfr1', type: 'Couples Trip', name: 'Charleston for two', isDestination: true, date: dateIn(60), endDate: dateIn(63), guestCount: 2, guestMode: 'count', venueCity: 'Charleston', state: 'SC', startTime: '18:00', venue: 'TBD', totalBudget: 3000, vendors: [], guests: [], budget: [], timeline: [], foodChoices: {}, createdAt: '2026-11-01', guestCountSource: 'host', ...stay });
 const cookout = { id: 'cfr2', name: 'Lee’s cookout', type: 'Backyard BBQ', date: dateIn(12), startTime: '15:00', venueKind: 'home', venue: 'Home', venueAddress: '12 Elm St, Springfield, VA 22150', venueCity: 'Springfield', venueState: 'VA', guestMode: 'count', guestCount: 20, vendors: [], guests: [], timeline: [], budget: [], totalBudget: 500, createdAt: '2026-11-01', guestCountSource: 'host', foodChoices: {} };
 const CASES = [
@@ -18,6 +20,11 @@ const CASES = [
   ['hotel', couple({ stayType: 'hotel' }), 'stay'],
   ['allinclusive', couple({ stayType: 'allInclusive' }), 'stay'],
   ['cruise', couple({ stayType: 'cruise' }), 'stay'],
+  ['cabin', couple({ stayType: 'cabin' }), 'stay'],
+  ['family', couple({ stayType: 'family' }), 'stay'],
+  ['hostel', couple({ stayType: 'hostel' }), 'stay'],
+  ['mix', couple({ stayType: 'mix' }), 'stay'],
+  ['daytrip', couple({ stayType: 'dayTrip' }), 'stay'],
   ['cookout', cookout, 'control'],
 ];
 const boot = async (page, w, h, ev) => {
@@ -71,9 +78,21 @@ for (const [tag, ev, kind] of CASES) for (const [w, h] of [[390, 844], [1440, 90
     if (kind === 'stay') {
       expect(r.keys.join(' | '), 'no menu calls on a trip with no menu to plan').not.toMatch(/menu call/i);
       expect(r.text, 'no menu calls on a trip with no menu to plan').not.toMatch(/menu call/i);
-      if (/rental|hotel|allinclusive|cruise/.test(tag)) expect(r.text, 'the stay’s calls say stay questions').toMatch(/stay question/i);
+      expect(r.text, 'a trip’s Food page never says Menu in its subtitle').not.toMatch(/Menu, shopping list and who brings what/);
+      if (/allinclusive|cruise/.test(tag)) {
+        expect(r.text, 'meals come with the stay: no caterer, no dishes to bring').not.toMatch(/caterer|ready to eat|ready-to-eat|Who brings what/i);
+        expect(await page.locator('[data-parts-kit="food"] [data-nk-door]').count(), 'no doors on the card').toBe(0);
+      }
+      if (/hotel|daytrip/.test(tag) && r.text.includes('Nothing to shop for')) {
+        // 12/17/2026: eating out is no reason to hire a caterer or bring dishes.
+        expect(r.text, 'a trip eating out offers no caterer and no dishes to bring').not.toMatch(/Hire a caterer|Ready-to-eat dishes/i);
+        expect(await page.locator('[data-parts-kit="food"] [data-nk-door]').count(), 'no doors on the card').toBe(0);
+      }
+      if (/hotel|daytrip/.test(tag)) expect(r.text, 'the no-kitchen card shows on this page').toMatch(/Nothing to shop for|eat out/i);
+      expect(r.text, 'no row leads with a dash and a dot').not.toMatch(/(^|\n)\s*[—–-]\s*·/);
+      if (/rental|hotel|allinclusive|cruise/.test(tag)) expect(r.text, 'the stay’s calls say meal questions').toMatch(/meal question/i);
     } else {
-      expect(r.text, 'the control keeps its words').not.toMatch(/stay question/i);
+      expect(r.text, 'the control keeps its words').not.toMatch(/(stay|meal) question/i);
     }
   });
 }

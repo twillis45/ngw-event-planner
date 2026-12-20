@@ -145,20 +145,31 @@ export const SNAP = () => {
   return out;
 };
 export const snap = (page) => page.evaluate(SNAP);
-// "What's counted" is the list under the hero on Next step: "N of M parts of your plan handled", then each part, handled or not
+// "What's counted" is the panel behind the strip's door (rebuilt 12/17/2026): a headline ("2 parts still open."), the line under it
+// ("The other 6 are set."), the OPEN parts (name, then Open / Needs you / Late, then the reason and the fix), then the SET parts (name,
+// then Set / Handled). The parts come back in that order; `said` is what the headline and its line claim, [done, total].
 export const countedParts = (lines) => {
   if (!lines) return null;
-  const i = lines.findIndex((l) => /^Your plan, part by part/i.test(l)); if (i < 0) return null;
-  const parts = []; let j = i + 1;
-  for (; j < lines.length; j++) {
+  const hi = lines.findIndex((l) => /^(\d+ parts? (?:are late|still open)\.|Just .+ is still open\.|.+ is late\.|Everything is (?:set|wrapped up)\.|Nothing is (?:set|handled) yet\.|.+ is the one thing left\.)$/.test(l));
+  if (hi < 0) return null;
+  const parts = []; let said = null; let inSet = false;
+  const other = /^The other (\d+) (?:is|are) (?:set|handled)\.$/.exec(lines[hi + 1] || '');
+  const all = /^All (\d+) parts are (?:set|handled)\./.exec(lines[hi + 1] || '');
+  for (let j = hi + 1; j < lines.length; j++) {
     const l = lines[j];
-    if (/^(Protect the moment|Calls to make|Worth a look|Checklist|Close what)/i.test(l)) break;
-    if (/^handled$/i.test(l)) { if (parts.length) parts[parts.length - 1].handled = true; continue; }
-    if (/^\+ \d+ more/.test(l)) continue;
-    parts.push({ name: l, handled: false });
+    if (/^(Already set|Handled)$/.test(l)) { inSet = true; continue; }
+    if (/^(Counted on their own|Protect the moment|Worth a look|Parts are what your plan)/i.test(l)) break;
+    if (/^(Open|Needs you|Late)$/.test(l) && parts.length && !inSet) continue;
+    if (/^(Set|Handled)$/.test(l) && parts.length) { continue; }
+    if (inSet) { parts.push({ name: l, handled: true }); continue; }
+    // an open row: its name is the line right before its state word
+    if (/^(Open|Needs you|Late)$/.test(lines[j + 1] || '')) parts.push({ name: l, handled: false });
   }
-  const m = lines.map((l) => /^(\d+) of (\d+) parts? of your plan handled/.exec(l)).find(Boolean);
-  return { said: m ? [Number(m[1]), Number(m[2])] : null, parts };
+  const done = parts.filter((p) => p.handled).length;
+  if (all) said = [Number(all[1]), Number(all[1])];
+  else if (other) said = [Number(other[1]), Number(other[1]) + parts.filter((p) => !p.handled).length];
+  else if (/^Nothing is/.test(lines[hi])) said = [0, parts.length];
+  return { said, parts, done };
 };
 
 // ── checks: one list per cell, written to results/<cell>.json, soft-asserted so a whole matrix finishes ──

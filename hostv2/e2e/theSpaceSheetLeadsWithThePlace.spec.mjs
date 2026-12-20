@@ -7,6 +7,9 @@
 //   · "Venue / location — Set: 271 Whitaker Rd, Pasadena MD, Pasadena" sat
 //     directly above "Guest arrival — Add your street address so guests know
 //     exactly where to go." The street she typed is the address.
+// UPDATED 12/18/2026 (Space sheet "People and things", Option 2): the sheet now leads with what the host is WAITING ON, and the place and
+// its address are said once, on the Venue page. So these three keep their intent and flip their subject: the hero does not speak to
+// helpers listed at the bottom or to the place, the street is not asked for (or printed) again, and a possessive place name is not here.
 import { test, expect, settled, dateIn, openSectionByName, openPartMore, partSurface } from './fixtures.mjs';
 
 const openSpace = async (page) => {
@@ -29,15 +32,16 @@ const openSpace = async (page) => {
   // Space is a part page (the default since 12/1/2026); the sheet with its place
   // check is ⋯ "Everything on one page". No-op on ?parts=old.
   await openPartMore(page, 'space', 'Everything on one page');
-  await expect(page.locator('.sheet').getByText(/^The place$/i).first()).toBeVisible();
+  await expect(page.locator('.sheet').getByText(/^Waiting on$/i).first()).toBeVisible();
   await settled(page);
   return partSurface(page);
 };
 
-test('the hero speaks to the place, not to helpers listed at the bottom', async ({ page }) => {
+test('the hero speaks to what is waiting, and does not repeat the place', async ({ page }) => {
   const sheet = await openSpace(page);
   const text = (await sheet.textContent()).replace(/\s+/g, ' ');
-  expect(text).toMatch(/\d of \d set/);
+  expect(text).toMatch(/Waiting on/);
+  expect(text).not.toMatch(/\d of \d set/);   // the place block ("6 of 6 set") is not on this sheet any more
   expect(text).not.toMatch(/No helpers yet/i);
   expect(text).not.toMatch(/The 271 Whitaker/);
   await page.screenshot({ path: test.info().outputPath('space-sheet.png') });
@@ -48,12 +52,12 @@ test('the street typed as the venue is not asked for again', async ({ page }) =>
   const text = (await sheet.textContent()).replace(/\s+/g, ' ');
   expect(text).not.toMatch(/Add your street address/i);
   expect(text).not.toMatch(/Pasadena MD, Pasadena/);
-  expect(text).toMatch(/Address entered/i);
+  expect(text).not.toMatch(/Whitaker/);   // the address is said once, on the Venue page
 });
 
 // "The Vida's is set" (screenshot check at three sizes, 11/18/2026): a
 // possessive place name takes no "The".
-test('a place named for a person reads "Vida\'s is set", not "The Vida\'s"', async ({ page }) => {
+test('a place named for a person is not named here, so it never reads "The Vida\'s"', async ({ page }) => {
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');
@@ -71,6 +75,5 @@ test('a place named for a person reads "Vida\'s is set", not "The Vida\'s"', asy
   await openSectionByName(page, 'Space, seats');
   await openPartMore(page, 'space', 'Everything on one page');
   const text = (await partSurface(page).textContent()).replace(/\s+/g, ' ');
-  expect(text, 'the venue row says the place, named for the person').toMatch(/Set: Vida['’]s/);   // the rebuilt sheet's row, was the "... is set" sentence
-  expect(text).not.toMatch(/The Vida/);
+  expect(text, 'the place is not named on this sheet: its home is the Venue page').not.toMatch(/Vida/);   // was /Set: Vida's/ on the place row, removed 12/18
 });

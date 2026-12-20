@@ -3,7 +3,8 @@
 // handoff in the send ledger and which helpers have a link, and named a failed
 // link in plain words. hostv4's "Your day crew" sends the same job, so the parts
 // that are not the button live in lib/helperJob and both shells call them.
-import { helperJobMessage, helperLinkPatch, helperHandoffPatch, helperMintWhy, crewRows, helperPageBase } from '../helperJob';
+import { helperMessageFor, helperReach, helperLinkPatch, helperLinkNotice, helperPageUrl, crewRows, helperPageBase } from '../helperJob';
+import { recordHandoff } from '../sendLedger';
 
 const EV = {
   id: 'e-crew', name: 'Thanksgiving', type: 'Thanksgiving', date: '2026-11-26', startTime: '15:00',
@@ -20,21 +21,34 @@ const EV = {
   ],
 };
 
+// 12/18/2026 (ONE HELPER MESSAGE, ONE SHEET): helperJobMessage built a text for its
+// own textarea and picked "text or share" itself; the checklist row, "Draft helper
+// messages" and the email all open the comms sheet now, on helperMessageFor. This
+// suite pinned the old shape (a text href, a channel, a hasEmail flag, a ledger
+// patch built here); it pins the same FACTS on the new one: the helper's jobs and
+// link in the message, how to reach them from their guest row, which helpers have
+// a link, what a failed link says, and that a handoff is recorded under the helper.
 describe('the message', () => {
-  test('a helper with a phone: a text to that number, with their jobs and link', () => {
-    const m = helperJobMessage({ event: EV, profile: { name: 'Todd' }, helperId: 'g-maya', code: 'abc', appUrl: 'https://x.test/hostv2/' });
+  test('a helper with a phone: their jobs and link, and a number to text', () => {
+    const link = helperPageUrl('https://x.test/hostv2/', 'abc');
+    const m = helperMessageFor({ event: EV, profile: { name: 'Todd' }, helperId: 'g-maya', link });
     expect(m.first).toBe('Maya');
-    expect(m.channel).toBe('text');
-    expect(m.href).toBe('sms:2405550101?&body=' + encodeURIComponent(m.body));
+    expect(m.phone).toBe('2405550101');
+    expect(m.email).toBe('');
     expect(m.body).toMatch(/Drinks and ice/);
     expect(m.body).toContain('https://x.test/hostv2/?helper=abc');
-    expect(m.hasEmail).toBe(false);
+    expect(m.title).toBe('Maya Fenn’s job');
   });
-  test('a helper with only an email: no text; share, and the email button', () => {
-    const m = helperJobMessage({ event: EV, profile: {}, helperId: 'g-sam', code: 'def', appUrl: 'https://x.test/hostv2/' });
-    expect(m.channel).toBe('share');
-    expect(m.href).toBe(null);
-    expect(m.hasEmail).toBe(true);
+  test('a helper with only an email: no number; an address for the app’s Email button', () => {
+    const m = helperMessageFor({ event: EV, profile: {}, helperId: 'g-sam', link: '' });
+    expect([m.phone, m.email]).toEqual(['', 'sam@example.com']);
+    expect(m.body).not.toMatch(/helper=/);
+  });
+  test('how to reach a helper is read from their guest row, and a malformed address is no address', () => {
+    expect(helperReach(EV, 'g-maya')).toMatchObject({ phone: '2405550101', email: '' });
+    const bad = { ...EV, guests: [{ ...EV.guests[1], email: 'not an address' }, EV.guests[0]] };
+    expect(helperReach(bad, 'g-sam').email).toBe('');
+    expect(helperReach(EV, 'nobody')).toBe(null);
   });
 });
 
@@ -43,17 +57,19 @@ describe('what a send records', () => {
     expect(helperLinkPatch(EV, 'g-maya')).toEqual({ helperLinkIds: ['g-maya'] });
     expect(helperLinkPatch({ ...EV, helperLinkIds: ['g-maya'] }, 'g-maya')).toEqual({});
   });
-  test('the handoff: host-attested, by channel, never "sent"', () => {
-    const p = helperHandoffPatch(EV, { helperId: 'g-maya', helperName: 'Maya Fenn' }, 'sms', '2026-11-26T13:00:00.000Z');
-    // The ledger keys a send by its title (lib/sendLedger sendKey).
-    const [[key, row]] = Object.entries(p.sendLedger);
+  test('the handoff: host-attested, by channel, under the helper, never "sent"', () => {
+    // The sheet's recordSend: the helper's own title, `about` the helper.
+    const m = helperMessageFor({ event: EV, profile: {}, helperId: 'g-maya', link: '' });
+    const led = recordHandoff(EV.sendLedger, m.title, 'sms', '2026-11-26T13:00:00.000Z', { kind: 'helper', id: 'g-maya' });
+    const [[key, row]] = Object.entries(led);
     expect(key).toMatch(/maya fenn/i);
     expect(row).toMatchObject({ status: 'handed_off', attested: true, channel: 'sms', about: { kind: 'helper', id: 'g-maya' } });
   });
-  test('a failed link says why, and that nothing was sent', () => {
-    expect(helperMintWhy('signed-out', 'Maya')).toBe('Sign in to make Maya’s link. Nothing was sent.');
-    expect(helperMintWhy('not-found', 'Maya')).toMatch(/^Maya’s job hasn’t saved to your plan yet/);
-    expect(helperMintWhy('network', 'Maya')).toBe('Couldn’t make Maya’s link just now. Nothing was sent.');
+  test('a failed link says why, and that the draft goes without it', () => {
+    expect(helperLinkNotice('signed-out', 'Maya')).toBe('Sign in to make Maya’s link. This message goes without it.');
+    expect(helperLinkNotice('not-found', 'Maya')).toMatch(/^Maya’s job hasn’t saved to your plan yet/);
+    expect(helperLinkNotice('network', 'Maya')).toBe('Couldn’t make Maya’s link just now. This message goes without it.');
+    expect(helperLinkNotice('not-configured', 'Maya')).toBe('Helper links aren’t switched on here. This message goes without it.');
   });
 });
 

@@ -1,0 +1,22 @@
+{
+ "case": "empty",
+ "theme": "light",
+ "viewport": {
+  "w": 390,
+  "h": 844
+ },
+ "bodyBgLuminance": 0.8122,
+ "note": "the shell's own capture field text (\"Type the place first.\") is 11.5px; it predates this change",
+ "rows": 0,
+ "rowHeightMin": null,
+ "controls": 8,
+ "controlsUnder44": [],
+ "smallestTextPx": 11.5,
+ "smallestTextWho": "Type the place first.",
+ "lowestContrast": 6.28,
+ "lowestContrastWho": "0 of 4",
+ "paneNoteTextPx": null,
+ "noSidewaysScroll": true,
+ "innerW": 390,
+ "scrollW": 390
+}

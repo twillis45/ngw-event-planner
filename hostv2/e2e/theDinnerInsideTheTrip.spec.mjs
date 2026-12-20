@@ -177,7 +177,8 @@ test('the Spread shows "The celebration" and "Around it" with one calculation', 
   await expect(layers.locator('[data-trip-total]')).toHaveText(m[0]);
   const around = layers.locator('[data-layer="around"]');
   await expect(around).toContainText('7 meals · 1 out together · 4 at the house · 2 on your own');
-  await expect(around).toContainText('$0 to you');
+  // No payer picked yet: the app asks ("who pays?"), it no longer reads "$0 to you" (12/17/2026, D6: a pool funds the trip, it does not say who pays a restaurant bill).
+  await expect(around).toContainText('who pays?');
   await expect(layers.locator('[data-around-rows]')).toContainText('needs a price source');
 
   // You cover the meals out: one dinner for 30 at $25–$75 a head joins the total.

@@ -76,7 +76,9 @@ export function venueKindOf(event) {
   if (!vf || !vf.isSet) return null;
   const name = String(vf.name || '').trim();
   if (/^(tbd|tba)$/i.test(name)) return null;
-  return { name, kind: vf.placeKind, isHome: !!vf.isHome || isHomeVenueName(name), line: vf.displayLine || name };
+  const line = vf.displayLine || name;
+  // ONE place word for every question that names it: the name, else the address line, else "it" (never "What kind of place is ?").
+  return { name, kind: vf.placeKind, isHome: !!vf.isHome || isHomeVenueName(name), line, word: name || line || 'it' };
 }
 
 // The option(s) of a place call that name this kind of place.
@@ -148,7 +150,7 @@ function placeCall(event, d) {
   const seats = options.filter((o) => /dining room|section of|chef.s table|main dining/i.test(o) && !/company|office/i.test(o));
   if (seats.length >= 3) {
     if (!place || place.isHome || (place.kind && place.kind !== 'restaurant')) return null;
-    return { partial: { pick: null, known: place.name, metDependents: true, ask: `Where do you sit at ${place.name}?`, options: seats } };
+    return { partial: { pick: null, known: place.name, metDependents: true, ask: `Where do you sit at ${place.word}?`, options: seats } };
   }
   // Her indoors/outside answer is the one that call asks first.
   const io = event.indoorOutdoor;
@@ -163,7 +165,7 @@ function placeCall(event, d) {
     const kindIo = ['backyard', 'park', 'beach'].includes(place.kind) ? 'outdoor' : 'indoor';
     const pick = optionForInOut(options, kindIo, place);
     // Not a restatement of the venue row: this call's answer is in or out.
-    if (pick) return { settled: { pick, because: fromPlan(`${place.isHome ? 'your place' : place.name} · ${kindIo === 'outdoor' ? 'outside' : 'indoors'}`) } };
+    if (pick) return { settled: { pick, because: fromPlan(`${place.isHome ? 'your place' : place.word} · ${kindIo === 'outdoor' ? 'outside' : 'indoors'}`) } };
   }
   // A wedding's venue call is about how much the place provides, not its kind.
   if (options.some((o) => /full-service/i.test(o))) {
@@ -173,7 +175,7 @@ function placeCall(event, d) {
     if (pick) return { settled: { pick, because: fromPlan(place.line) } };
     return { partial: {
       pick: null, known: place.name, metDependents: false,
-      ask: `Is ${place.name} full-service?`,
+      ask: `Is ${place.word} full-service?`,
       options: options.filter((o) => /full-service|blank-canvas/i.test(o)),
     } };
   }
@@ -185,7 +187,7 @@ function placeCall(event, d) {
   if (rest.length < 2) return null;
   return { partial: {
     pick: null, known: place.name, metDependents: false,
-    ask: asksInOrOut(d) ? `Is ${place.name} indoors or outside?` : `What kind of place is ${place.name}?`, options: rest,
+    ask: asksInOrOut(d) ? `Is ${place.word} indoors or outside?` : `What kind of place is ${place.word}?`, options: rest,
   } };
 }
 

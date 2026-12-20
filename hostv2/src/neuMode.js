@@ -11,6 +11,9 @@
 // one tap.
 
 import { ASK_LABEL } from '@app/lib/sectionDirectory';
+import { planPartsOpenName } from '@app/lib/planProgress';
+import { actionIsLate } from '@app/lib/actionReason';
+import { daysUntil } from '@app/lib/dates';
 
 /** True only when the link asks for the depth look (?neu=1). */
 export function neuOn(search) {
@@ -54,7 +57,10 @@ export function planLights(ribbon, { late = false } = {}) {
     light: p.handled ? 'done' : p.now ? (late ? 'late' : 'needs') : 'open',
   }));
   const done = lights.filter((l) => l.light === 'done').length;
-  return { lights, done, total: lights.length };
+  // The count's wording and the one open part's name come from the one reader (lib/planProgress), never rebuilt here.
+  const phase = (ribbon && ribbon.phase) || null;
+  const openName = planPartsOpenName({ parts });
+  return { lights, done, total: lights.length, ...(phase ? { phase } : {}), ...(openName ? { openName } : {}) };
 }
 
 // ─── THE SURFACE SYSTEM (owner 12/8/2026, step 1 of the depth-look build) ───
@@ -126,8 +132,8 @@ export function calendarLate(items, today) {
   return lateItems(items, today).length;
 }
 // The asks (decisions, bookings) the plan's order carries as late that the Calendar does not: the one place that counts them.
-export function queueLate(queue) {
-  return (Array.isArray(queue) ? queue : []).filter((a) => a && a.dueInDays != null && Number(a.dueInDays) < 0).length;
+export function queueLate(queue, event) {
+  return (Array.isArray(queue) ? queue : []).filter((a) => a && a.dueInDays != null && actionIsLate(a, event)).length;
 }
 // ONE PARTS COUNTER, one claim (hero r4, item 1; re-score of ebc0ba4d5): the ledger's parts count is what the strip, the bar above the plate and the
 // green "All N done" row print. Whenever an ask leads the hero or the checklist has late rows, "all handled" is not a claim the screen can make, so the
@@ -137,16 +143,18 @@ export function partsStanding(ribbon, { late = 0, ask = false } = {}) {
   if (ribbon.done >= ribbon.total && (late > 0 || ask)) return null;
   return { done: ribbon.done, total: ribbon.total };
 }
+// ONE TEST OF "TODAY": dated today, or a step whose window closed before the plan was made (due now, not late). The rail's today bead,
+// the Today's-session tile and the Calendar's Today list all read it, so none says "nothing today" over a step the hero calls due now.
+export const heldToday = (i, today) => !!i && (i.date === today || (!!i.dueNow && i.date < today));
 export function railBeads(items, today, eventDate) {
   const list = Array.isArray(items) ? items.filter((i) => i && i.date) : [];
-  const dayMs = 86400000;
-  const daysFrom = (iso) => Math.round((Date.parse(iso + 'T12:00:00') - Date.parse(today + 'T12:00:00')) / dayMs);
+  const daysFrom = (iso) => daysUntil(iso, new Date(today + 'T00:00:00'));
   const tasks = list.filter((i) => i.kind !== 'event');
   const doneBefore = tasks.filter((i) => i.done && i.date < today).length;
   // Late by the checklist's own rule (planCalendar's overdue, taskIsOverdue), so the rail and Past due never disagree
   // (owner screenshot 12/9 13:10: the headline said 10 late, the rail 11). Items without the flag fall back to the date.
   const late = calendarLate(items, today);
-  const dueToday = tasks.filter((i) => !i.done && i.date === today);
+  const dueToday = tasks.filter((i) => !i.done && heldToday(i, today));
   const end = eventDate && eventDate >= today ? daysFrom(eventDate) : null;
   const byDay = new Map();
   for (const i of tasks) if (!i.done && i.date > today && (!eventDate || i.date < eventDate)) {

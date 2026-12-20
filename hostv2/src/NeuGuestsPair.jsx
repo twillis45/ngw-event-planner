@@ -1,17 +1,23 @@
-// ─── GUESTS ON A WIDE SCREEN: REPLIES BESIDE UPDATES AND QUESTIONS (?neu=1; canvas BX-guests, GI13 beside GA1; owner 12/12/2026) ──────
-// The left plate is the whole list in one ring: each arc is a reply, the gap is seats not filled, the four readouts say the same in
-// numbers, and the ONE lit key is the one that needs the host (nudge the ones who have not answered). The right plate is Updates and
-// questions: the kit's own page, so what is posted, answered or sent here is the same as on the phone, and nothing is opened over anything.
-// "Open the room" shows every guest as a token in the left plate (the phone's GI7); a guest tapped there opens on the right (GA1).
+// ─── GUESTS ON A WIDE SCREEN: THE GUESTS BESIDE UPDATES AND QUESTIONS (?neu=1; canvas BX-guests, GI13 beside GA1; owner 12/12/2026, changed 12/17/2026) ──────
+// The left plate is the guests themselves: a compact header (the ring, the four readouts and the ONE lit key, which is the one that
+// needs the host: nudge the ones who have not answered) over the whole list, which scrolls inside the plate. The right plate is Updates
+// and questions: the kit's own page, so what is posted, answered or sent here is the same as on the phone, and nothing is opened over
+// anything. A guest tapped in the list opens on the right (GA1).
+// 12/17/2026, owner: "the guests themselves must be visible by default." The 12/12/2026 ruling put only the ring and four counts here and
+// kept the list behind an "Open the room" key; on a wide screen the person came to Guests for the guests and found none, so the list is
+// the plate and the ring is its header. "Open the room" and its Replies way back are gone with the state that held them.
 // Nothing here owns a fact or a write: the counts, the pending names and the nudge are GuestsPage's (it hands them in through the kit
 // host), the updates are UpdatesPage's. The ring is CSS only (a conic gradient on tokens), so no mark is drawn by hand.
-import { useState } from 'react';
+// 12/18/2026, owner ("go with your recommendations", the 601-1023 build): the same two plates at EVERY tablet width, with or without the sidebar. The head is the ring as the
+// Coming key and three 52px keys beside it (each count said once); the page's lit key is in the TOP BAR (UX_13 §2) and a plain Done replaces it while selecting; Your invite and
+// Your answers are in the right plate under Updates; selecting turns the right plate into the selection panel; a keyboard line sits at its foot.
 import UpdatesPage from '@app/guestsKit/UpdatesPage.jsx';
 import { BxPair, BxPane } from './NeuBx.jsx';
-import { Glyph } from './glyphs';
 import { sliceExtents } from '@app/lib/sliceFloor';
+import { replyFilterApplies } from '@app/lib/guestReplyFilter';
+import { ReplyKey, REPLY_TILES } from './NeuReplyKeys.jsx';
+import { GuestPathRows } from './NeuGuests.jsx';
 
-const led = <i className="neu-led" aria-hidden="true" />;
 const GAP = 2;   // degrees of empty ring between two arcs
 
 // The arcs as one conic-gradient on the status tokens: coming (done), maybe (needs), no reply (now), can't (faint); the rest stays empty.
@@ -35,71 +41,88 @@ export function ringGradient(counts, of) {
   return 'conic-gradient(' + stops.join(', ') + ')';
 }
 
-function Readout({ n, label, light }) {
+function Readout({ n, stat, label, light }) {
   return (
-    <div className={'neu-gp-stat' + (light === 'is-now' ? ' is-needs-you' : '')} data-stat={label}>
+    <div className="neu-gp-stat" data-stat={stat}>
       <span className="neu-gp-statn"><i className={'neu-light ' + light} aria-hidden="true" /><b>{n}</b></span>
       <span className="neu-gp-statl">{label}</span>
     </div>
   );
 }
 
-function Summary({ counts, of, onNudge, nudgeLabel, keyAction, pendingNames, openRoom }) {
-  const open = Math.max(0, (of || 0) - (counts.yes + counts.maybe + counts.pending + counts.no));
-  const names = pendingNames.length && pendingNames.length <= 3 ? pendingNames.join(pendingNames.length === 2 ? ' and ' : ', ') : '';
+/** The head: the ring (the Coming key from 8 names) and the other replies as keys beside it. Each count is said once: the ring says Coming, the keys say the rest. */
+function Summary({ counts, of, filterable, replyKey, setReplyKey, selecting }) {
+  const named = counts.yes + counts.maybe + counts.pending + counts.no;
+  const total = of || named;   // a plan with no planned number reads its named guests, never "of null"
+  const core = (<>
+    <span className="neu-gp-groove" aria-hidden="true" />
+    <span className="neu-gp-arcs" aria-hidden="true" style={{ '--neu-ring': ringGradient(counts, total) }} />
+    <span className="neu-gp-hole" aria-hidden="true" />
+    <span className="neu-gp-core"><b>{counts.yes}</b><small>{'coming of ' + total}</small></span>
+  </>);
+  const said = counts.yes + ' coming of ' + total + ', ' + counts.pending + ' no reply, ' + counts.no + ' can’t make it';
+  const keys = REPLY_TILES.filter(([k]) => k !== 'yes' && (k !== 'maybe' || counts.maybe > 0 || replyKey === 'maybe'));
   return (
-    <>
-      <div className="neu-gp-ring" role="img" data-gp-ring
-        aria-label={counts.yes + ' coming of ' + of + ', ' + counts.pending + ' no reply, ' + counts.no + ' can’t make it'}>
-        <span className="neu-gp-groove" aria-hidden="true" />
-        <span className="neu-gp-arcs" aria-hidden="true" style={{ '--neu-ring': ringGradient(counts, of) }} />
-        <span className="neu-gp-hole" aria-hidden="true" />
-        <span className="neu-gp-core"><b>{counts.yes}</b><small>{'coming of ' + of}</small></span>
-      </div>
+    <div className={'neu-gp-head' + (selecting ? ' is-selecting' : '')} data-gp-head>
+      {/* From 8 names the ring IS the Coming key (pressed in while it is the filter); under that it is a picture, as before. */}
+      {filterable
+        ? <button type="button" className="neu-gp-ring is-key" data-gp-ring data-stat="Coming" data-reply-key="yes" aria-pressed={replyKey === 'yes'}
+          aria-label={'Coming, ' + counts.yes + ' of ' + total + (replyKey === 'yes' ? ', showing only these' : ', show only these')} onClick={() => setReplyKey(replyKey === 'yes' ? null : 'yes')}>{core}</button>
+        : <div className="neu-gp-ring" role="img" data-gp-ring data-stat="Coming" aria-label={said}>{core}</div>}
       <div className="neu-gp-stats" data-gp-stats>
-        <Readout n={counts.yes} label="Coming" light="is-done" />
-        {counts.maybe > 0 ? <Readout n={counts.maybe} label="Maybe" light="is-needs" /> : null}
-        <Readout n={counts.pending} label="No reply" light="is-now" />
-        <Readout n={counts.no} label="Can’t" light="is-open" />
-        {open > 0 ? <Readout n={open} label="Open" light="is-open" /> : null}
+        {/* From 8 names the keys are the reply filter (NeuReplyKeys); under that they are readouts. */}
+        {keys.map(([k, label, full, light, wide]) => (filterable
+          ? <ReplyKey key={k} k={k} n={counts[k]} label={label} text={wide} full={full} light={light} on={replyKey === k} className="neu-gp-stat" onTap={() => setReplyKey(replyKey === k ? null : k)} />
+          : <Readout key={k} n={counts[k]} stat={label} label={wide} light={light} />))}
       </div>
-      {nudgeLabel ? <button type="button" className="neu-af-cta" data-gp-nudge onClick={onNudge}>{led}{nudgeLabel + (names ? ' · ' + names : '')}</button> : null}
-      {!nudgeLabel && keyAction ? <button type="button" className="neu-af-cta" data-gp-key onClick={keyAction.go}>{led}{keyAction.label}</button> : null}
-      <button type="button" className="neu-af-plain" data-gp-room onClick={openRoom}>Open the room<Glyph name="chevron" size={12} /></button>
-      <p className="neu-af-fine">One ring, the whole list: each arc is a reply, the gap is seats not filled. The lit key is the one that needs you.</p>
-    </>
+    </div>
+  );
+}
+
+/** The keyboard line at the foot of the right plate (UX_13 §4): only keys that do something on this screen. Find is told of only when there is a Find box (8 names). */
+function KeyLine({ hasFind }) {
+  const keys = [[['↑', '↓'], 'next name'], hasFind ? [['/'], 'find'] : null, [['N'], 'add a name'], [['S'], 'select']].filter(Boolean);
+  return (
+    <p className="neu-gp-kbd" data-gp-keys aria-label="Keyboard shortcuts">
+      {keys.map(([ks, w]) => <span key={w} className="neu-gp-kbdi">{ks.map((k) => <kbd key={k}>{k}</kbd>)} {w}</span>)}
+    </p>
   );
 }
 
 export default function NeuGuestsPair({ p }) {
-  const { ev, save, counts, of, toNudge, listEl, detailEl, onNudge, nudgeLabel, keyAction, pendingNames, chrome, status } = p;
-  const [room, setRoom] = useState(false);
-  return (
+  const { ev, save, counts, of, named, replyKey, setReplyKey, toNudge, listEl, detailEl, onNudge, nudgeLabel, keyAction, chrome, status, sheetsEl, barEl, selecting, onDone,
+    onInvite, inviteVal, openAnswers, answersLine, hasFind } = p;
+  // THE PAGE'S ONE ACTION IS IN THE TOP BAR (UX_13 §2), where the iPad puts it; selecting, a plain Done takes its place. The same `.action` the kit's tablet bar uses, so it sits where it did.
+  const act = selecting ? null : toNudge && nudgeLabel ? { label: nudgeLabel, go: onNudge, attr: 'data-gp-nudge' } : keyAction ? { label: keyAction.label, go: keyAction.go, attr: 'data-gp-key' } : null;
+  return (<>
     <main className="view" data-view="guests">
       {chrome}
       {status}
       <div className="neu-gp" data-neu-guests-pair>
       <BxPair>
-        <BxPane label="Replies" eyebrow="Guests & invite · replies" data-gp-pane="replies">
-          {room ? (
-            <>
-              <button type="button" className="neu-af-plain neu-gp-back" data-gp-summary onClick={() => setRoom(false)}><Glyph name="chevron" back size={12} />Replies</button>
-              <div className="neu-gp-room">{listEl}</div>
-            </>
-          ) : (
-            <Summary counts={counts} of={of} onNudge={() => { setRoom(true); onNudge(); }} nudgeLabel={toNudge ? nudgeLabel : null} keyAction={keyAction} pendingNames={pendingNames} openRoom={() => setRoom(true)} />
-          )}
+        <BxPane label="Replies" data-gp-pane="replies">
+          <Summary selecting={!!selecting} filterable={!!setReplyKey && replyFilterApplies(named)} replyKey={replyKey} setReplyKey={setReplyKey} counts={counts} of={of} />
+          <div className="neu-gp-room" data-gp-list>{listEl}</div>
         </BxPane>
-        <BxPane label="Updates and questions" data-gp-pane="updates">
-          {room && detailEl ? <div className="neu-gp-detail" data-gp-detail>{detailEl}</div> : (
-            <>
-              <h2 className="neu-bx-ask">Updates and questions</h2>
-              <div className="neu-gp-updates" data-gp-updates><UpdatesPage key={ev.id} ev={ev} save={save} nav={null} status={null} /></div>
-            </>
-          )}
+        <BxPane label={selecting ? 'Selected guests' : 'Updates and questions'} data-gp-pane="updates">
+          {/* The plate's content scrolls in one box and the keyboard line is the foot beneath it, so the plate has two children with one gap (no auto margin to read as a hole). */}
+          <div className="neu-gp-up">
+            {selecting ? barEl : detailEl ? <div className="neu-gp-detail" data-gp-detail>{detailEl}</div> : (
+              <>
+                <h2 className="neu-bx-ask">Updates and questions</h2>
+                <div className="neu-gp-updates" data-gp-updates><UpdatesPage key={ev.id} ev={ev} save={save} nav={null} status={null} /></div>
+                <GuestPathRows onInvite={onInvite} inviteVal={inviteVal} openAnswers={openAnswers} answersLine={answersLine} />
+              </>
+            )}
+          </div>
+          <KeyLine hasFind={hasFind} />
         </BxPane>
       </BxPair>
       </div>
+      {sheetsEl}
     </main>
-  );
+    {selecting
+      ? <div className="action"><button type="button" className="neu-gp-done" data-select-done onClick={onDone}>Done</button></div>
+      : act ? <div className="action"><button type="button" className="primary" {...{ [act.attr]: '' }} onClick={act.go}>{act.label}</button></div> : null}
+  </>);
 }

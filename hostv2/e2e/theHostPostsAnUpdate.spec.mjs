@@ -10,7 +10,7 @@
 // when there are none.
 //
 // The API is mocked at the e2e bundle's fake host. Everything is synthetic.
-import { test, expect, settled, sheetSettled, dateIn, goToStage } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, dateIn, goToStage, openTheUpdateComposer } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const EVENT_ID = 'upd-e2e';
@@ -200,6 +200,7 @@ const openKitUpdates = async (page) => {
   await openGuestList(page, '');
   const box = page.locator('[data-guests-kit="updates"]');
   await expect(box).toBeVisible();
+  await openTheUpdateComposer(box);   // closed until she taps Write an update (12/17/2026)
   return box;
 };
 

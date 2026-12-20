@@ -84,7 +84,7 @@
   "src/lib/sendGate.js": 1
  },
  "labelMapsInHostv2": {
-  "hostv2/src/HostShellV2.jsx": 5,
+  "hostv2/src/HostShellV2.jsx": 4,
   "hostv2/src/InviteDesignSheet.jsx": 1,
   "hostv2/src/LodgingCockpit.jsx": 1,
   "hostv2/src/PartsKitV2.jsx": 1,
@@ -132,6 +132,9 @@
   "hostv2/src/HostShellV2.jsx": 7,
   "hostv2/src/LodgingCockpit.jsx": 2
  },
+ "retailerSearchUrls": {
+  "src/App.js": 6
+ },
  "placeholderWords": {
   "hostv2/src/FamilyViewV2.jsx": 1,
   "hostv2/src/FlightsCockpit.jsx": 2,
@@ -156,7 +159,6 @@
  },
  "claimBasisProof": {
   "rosDone @ hostv2/src/DayPage.jsx": 6,
-  "risk @ hostv2/src/HostShellV2.jsx": 2,
   "shopGot @ hostv2/src/HostShellV2.jsx": 5,
   "shopSkip @ hostv2/src/HostShellV2.jsx": 4,
   "shopLocked @ hostv2/src/HostShellV2.jsx": 28,
@@ -237,7 +239,7 @@
   "hostv2/src/neu-states.css": 3,
   "hostv2/src/neu-stuck.css": 10,
   "hostv2/src/neu-tag.css": 13,
-  "hostv2/src/neu-travelers.css": 9,
+  "hostv2/src/neu-travelers.css": 6,
   "hostv2/src/neu-updates.css": 5,
   "hostv2/src/neu-vendorcard.css": 9,
   "hostv2/src/neu-venue.css": 16,

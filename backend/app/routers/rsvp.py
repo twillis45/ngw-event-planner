@@ -93,7 +93,10 @@ PUBLIC_EVENT_FIELDS = (
     # "2:00 PM (dinner at 3:00 PM)". No PII; the same class as startTime.
     "startTimeMeans", "arrivalLeadMin",
     "venue", "venueAddress", "venueCity", "venueState", "address",
-    "inviteStyle", "hostNames", "rsvpCode",
+    # NOT hostNames: the raw host line can be the host's account address. A guest
+    # is sent the computed `hostName` only (host_name_for, below), which skips an
+    # address (nye25 root H, 12/16/2026).
+    "inviteStyle", "rsvpCode",
     # parkingNotes: the field hosts ACTUALLY write (both editors). The bare
     # "parking" alias below was whitelisted first but has no writer — guests
     # never saw parking notes on remote invites until parkingNotes joined
@@ -144,6 +147,7 @@ PUBLIC_EVENT_FIELDS = (
     #                  the values the host app writes (_RULES); public_rsvp
     #                  enforces the first two on every submit.
     "deckLine", "secondaryType", "venueStreet", "venueZip", "venueKind", "venueConfirmed",
+    "venueRegion", "venueCountry", "venueCountryName",
     # hostPhoto (owner, 11/24/2026): the VERSION of the host's photo. Listed so
     # the guest-visible set is written down in one place; _resolve_event drops
     # whatever the event's JSON holds and sets it only from her account.
@@ -193,20 +197,7 @@ def _rate_check(bucket: str, limit: int):
     return True, 0
 
 
-def _client_ip(request: Request) -> str:
-    # Used only as a rate-limit bucket, never trusted for authz.
-    #
-    # X-Forwarded-For is a client-controllable, comma-separated chain
-    # (client, proxy1, proxy2, ...). The FIRST hop is attacker-supplied and trivially
-    # spoofable/rotatable — using it lets one caller dodge the per-IP limit by sending
-    # a fresh fake IP each request. On Render the trusted client IP is the LAST hop
-    # appended by the platform's own proxy, so we take the rightmost entry.
-    xff = request.headers.get("x-forwarded-for")
-    if xff:
-        hops = [h.strip() for h in xff.split(",") if h.strip()]
-        if hops:
-            return hops[-1]
-    return request.client.host if request.client else "unknown"
+from ..client_ip import client_ip as _client_ip  # the one rightmost-hop reader (moved to app/client_ip.py)
 
 
 def _enforce(request: Request, code: str, *, per_code: bool):
@@ -764,7 +755,37 @@ async def public_rsvp_withdraw(rsvp_code: str, payload: RsvpOwnKey, request: Req
 
 
 # ── Planner read authz — event_owners + studio_members ───────────────────────
-async def _assert_event_studio_read(conn, event_id: str, principal: dict) -> None:
+# ── The one rule for "may this co-host speak for the host" (041 can_message) ──
+# Lives here, beside the read guard, because communication imports from this
+# module and never the other way. Both guards ask it; no route carries a copy.
+async def _cohost_may_message(conn, event_id: str, uid) -> Optional[bool]:
+    """True/False for a claimed co-host of this event (041's can_message);
+    None when the caller is not its co-host, or 041 is not applied yet.
+    Fails closed: any error reads as "not a co-host", and the caller is refused."""
+    try:
+        return await _cohost_may_message_q(conn, event_id, uid)
+    except Exception:  # noqa: BLE001 — an auth question never fails open
+        return None
+
+
+async def _cohost_may_message_q(conn, event_id: str, uid) -> Optional[bool]:
+    ready = await conn.fetchval(
+        "select count(*) = 1 from information_schema.columns where table_schema='public' "
+        "and table_name='event_cohosts' and column_name='can_message'")
+    if not ready:
+        return None
+    row = await conn.fetchrow(
+        "select can_message from public.event_cohosts where event_id=$1 and user_id=$2::uuid and accepted_at is not null",
+        event_id, str(uid))
+    if not row:
+        return None
+    return bool(row["can_message"])
+
+
+COHOST_BARRED_DETAIL = "The host keeps messaging guests for themselves on this plan."
+
+
+async def _assert_event_studio_read(conn, event_id: str, principal: dict, *, message: bool = False) -> None:
     """Authorize a planner to read an event's RSVPs.
 
     Order of checks (first grant wins):
@@ -783,6 +804,12 @@ async def _assert_event_studio_read(conn, event_id: str, principal: dict) -> Non
     owner (the reported bug). The earlier docstring claimed events.studio_id "does
     not exist on public.events" — that was stale; the column is present and correct,
     so it's now the primary scope and event_owners is only a fallback.
+
+    message (default False): the caller is about to SPEAK FOR THE HOST (reply to
+    a guest, block one, post an update, email a helper). A claimed co-host then
+    needs the host's allowance (041 can_message); one the host barred, or any
+    co-host before 041 is applied, is refused. Studio members are never asked.
+    Reads leave it False: a claimed co-host reads like the host (026).
 
     Still safe: require_planner gates upstream.
     """
@@ -816,7 +843,15 @@ async def _assert_event_studio_read(conn, event_id: str, principal: dict) -> Non
             "select 1 from public.event_cohosts where event_id=$1 and user_id=$2::uuid and accepted_at is not null",
             event_id, uid,
         ):
-            return
+            if not message:
+                return
+            allowed = await _cohost_may_message(conn, event_id, uid)
+            if allowed is True:
+                return
+            if allowed is None:
+                # Not knowable (before migration 041): refuse, but say nothing about the host's choice.
+                raise HTTPException(status_code=403, detail="You don't have access to this event.")
+            raise HTTPException(status_code=403, detail=COHOST_BARRED_DETAIL)
         # The event has a tenant key and the caller is not in it. Do NOT fall
         # through to event_owners: that row could have been created by the
         # caller's own first touch in comms (the cross-studio claim, closed in

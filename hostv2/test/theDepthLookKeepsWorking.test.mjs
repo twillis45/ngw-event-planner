@@ -1,31 +1,36 @@
-// ─── THE LIT KEY AND THE WORKING DOT BREATHE ON SAMSUNG (owner screenshots 12/9/2026 10:58, 13:13) ──
-// Samsung's "Remove animations" and power saving turn on reduced motion. Behind ?neu=1 the lit key's glow and a working
-// line's dot keep breathing there, as an opacity fade only: nothing moves, grows or flashes.
+// ─── THE LIT KEY AND THE WORKING DOT UNDER REDUCED MOTION (owner screenshots 12/9/2026 10:58, 13:13; RULING 12/16/2026 03:57) ──
+// 12/9: on Samsung, "Remove animations" turns reduced motion on, and the lit key's glow and a working line's dot kept breathing
+// there as an opacity fade. 12/16 03:57-03:59 (owner, "follow the canvas on reduced motion"; the canvas says animation:none) REVERSED
+// that: under reduced motion both are STILL, same colors (commit 60f79ae52). These pins followed the old fade (neu-lit-fade and
+// neu-work-fade keyframes, `animation:... !important` fades) and were red since. They now pin the ruling: still, and nothing but
+// opacity ever animates in the one fade that remains (neu-led-fade, the date and venue sheets' LED).
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const NEU = fs.readFileSync(path.join(__dirname, '..', 'src', 'neu.css'), 'utf8');
 
-describe('the depth look keeps breathing under reduced motion, by fading only', () => {
-  it('the lit key fades under reduced motion', () => {
-    expect(NEU).toContain('[data-neu] .hero.elegant .card.hero-card .cta:not(.soft):not(:disabled)::after, [data-neu] .shell-cta .cta:first-of-type:not(.soft):not(:disabled)::after, [data-neu] .gk.gk-v2 .primary:not(.soft):not(:disabled)::after, [data-neu] .cta.big:not(.soft):not(:disabled)::after, [data-neu] .neu-handoff-go:not(.soft):not(:disabled)::after, [data-neu] .neu-live-done:not(.soft):not(:disabled)::after{ animation:neu-lit-fade var(--neu-lit-breath, 2400ms) ease-in-out infinite !important; transform:none; }');
-    expect(NEU).toContain('@keyframes neu-lit-fade{ 0%,100%{ opacity:var(--neu-rm-op-min, .35); } 50%{ opacity:var(--neu-rm-op-max, 1); } }');
-    expect(NEU).toContain('[data-neu] .hero.elegant .card.hero-card .cta:not(.soft):not(:disabled)::before, [data-neu] .shell-cta .cta:first-of-type:not(.soft):not(:disabled)::before, [data-neu] .gk.gk-v2 .primary:not(.soft):not(:disabled)::before, [data-neu] .cta.big:not(.soft):not(:disabled)::before, [data-neu] .neu-handoff-go:not(.soft):not(:disabled)::before, [data-neu] .neu-live-done:not(.soft):not(:disabled)::before{ animation:neu-led-fade var(--neu-lit-breath, 2400ms) ease-in-out infinite !important; }');
-    // styles.css stops every animation under reduced motion with !important; only !important wins back (owner 12/9 9:21 PM).
+describe('the depth look under reduced motion: the lit key and the working dot are still', () => {
+  const KEYS = ['.hero.elegant .card.hero-card .cta', '.shell-cta .cta:first-of-type', '.gk.gk-v2 .primary', '.cta.big', '.neu-handoff-go', '.neu-live-done'];
+  const list = (suffix) => KEYS.map((k) => '[data-neu] ' + k + ':not(.soft):not(:disabled)' + suffix).join(', ');
+  it('the lit key is still under reduced motion: glow and LED have no animation, in the one list', () => {
+    expect(NEU).toContain('@media (prefers-reduced-motion:reduce){\n  ' + list('::after') + '{ animation:none !important; transform:none; }');
+    expect(NEU).toContain('\n  ' + list('::before') + '{ animation:none !important; }');
+    // the 12/9 fade is gone: no key frames and no !important fade for the lit key to win back over styles.css
+    expect(NEU).not.toContain('neu-lit-fade');
+    // styles.css stops every animation under reduced motion with !important; the lit key now simply agrees with it.
     expect(fs.readFileSync(path.join(__dirname, '..', 'src', 'styles.css'), 'utf8')).toContain('*,*::before,*::after{transition:none!important; animation:none!important}');
   });
-  it('a working line is a well, its dot breathes, and under reduced motion fades only', () => {
+  it('a working line is a well, its dot breathes, and under reduced motion is still', () => {
     expect(NEU).toContain('[data-neu] .store-busy{ border:0; background:var(--neu-c-page); border-radius:18px; box-shadow:var(--neu-carve); animation:none; }');
-    expect(NEU).toContain('@keyframes neu-work-fade{ 0%,100%{ opacity:.35; } 50%{ opacity:1; } }');
-    expect(NEU).toContain('@media (prefers-reduced-motion:reduce){ [data-neu] .store-busy-dot, [data-neu] .busy-dot{ animation:neu-work-fade 2s ease-in-out infinite !important; transform:none; } }');
+    expect(NEU).toContain('@keyframes neu-work{ 0%,100%{ opacity:.35; transform:scale(.8); } 50%{ opacity:1; transform:none; } }');
+    expect(NEU).toContain('@media (prefers-reduced-motion:reduce){ [data-neu] .store-busy-dot, [data-neu] .busy-dot{ animation:none !important; transform:none; } }');
+    expect(NEU).not.toContain('neu-work-fade');
   });
-  it('the reduced-motion keyframes change opacity only', () => {
-    for (const k of ['neu-lit-fade', 'neu-work-fade', 'neu-led-fade']) {
-      const m = NEU.match(new RegExp('@keyframes ' + k + '\\{(.*?)\\} \\}'));
-      expect(m).toBeTruthy();
-      expect(m[1]).not.toMatch(/transform|scale|translate/);
-    }
+  it('the one reduced-motion fade left changes opacity only', () => {
+    const m = NEU.match(/@keyframes neu-led-fade\{(.*?)\} \}/);
+    expect(m).toBeTruthy();
+    expect(m[1]).not.toMatch(/transform|scale|translate/);
   });
   it('the lit key reads its numbers from the tokens', () => {
     const TOK = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'neuTokens.json'), 'utf8'));

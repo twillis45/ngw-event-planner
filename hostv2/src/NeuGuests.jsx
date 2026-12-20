@@ -16,7 +16,11 @@ import { modeEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, clearRepl
 import { proposeReplyBy } from '@app/lib/replyBy';
 import { guestCountFor } from '@app/lib/guestCountFor';
 import { rsvpState } from '@app/lib/rsvp';
-import { households, findGuests, FIND_FROM } from '@app/lib/guestRows';
+import { households, findGuests, FIND_FROM, replyByShown } from '@app/lib/guestRows';
+import { filterGuestsByReply, replyFilterApplies } from '@app/lib/guestReplyFilter';
+import { ReplyStrip, ReplyLine, HelpingKey } from './NeuReplyKeys.jsx';
+import HelpingMark from './HelpingMark.jsx';
+import { helpingAria, helpingGuests } from '@app/lib/guestHelping';
 import { questionsWaitingLine } from '@app/lib/guestInbox';
 import { daysSinceNudge, nudgedRecently, NUDGE_GAP_DAYS } from '@app/lib/replyNudge';
 
@@ -25,7 +29,7 @@ const shortDay = (iso) => { try { return new Date(String(iso).slice(0, 10) + 'T1
 const dayWords = (iso) => { try { return new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); } catch { return ''; } };
 export const firstOf = (n) => String(n || '').trim().split(/\s+/)[0] || '';
 export const tokLabel = (n) => { const t = String(n || '').trim(); return t.length <= 9 ? t : firstOf(t); };
-export const initials = (n) => String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+export const initials = (n) => String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => [...w][0]).join('').toUpperCase(); // [...w][0]: a whole character, so an emoji name is not cut in half
 const chev = <svg className="neu-g-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
 /** Five round lights, one per step of the part (done, now, open), the step's name and how many are done. */
@@ -166,24 +170,27 @@ export function GuestSentence({ ev, qs, count, setCount, save }) {
 }
 
 // One round token: her initials on a raised key, her first name under it. `state` is her reply once replies matter.
-export function Token({ g, label, ini, state, onOpen, plus, ring }) {
+export function Token({ g, label, ini, state, onOpen, plus, ring, helping }) {
+  const help = helping ? helpingAria(helping) : '';
   return (
-    <button type="button" className={'neu-g-tok' + (plus ? ' is-plus' : '')} data-tok={g.id} data-state={state || undefined} onClick={onOpen} aria-label={(plus ? 'Plus one of ' : '') + (g.name || 'Guest') + (state ? ', ' + ({ yes: 'coming', maybe: 'maybe', no: 'can’t make it', pending: 'no reply' }[state] || '') : '')}>
-      <span className={'neu-g-disc' + (state ? ' r-' + state : '') + (ring != null ? ' is-nudged' : '')} style={ring != null ? { '--neu-nudge': Math.round(ring * 360) + 'deg' } : undefined} data-nudge-ring={ring != null ? '' : undefined} aria-hidden="true">{ini}</span>
+    <button type="button" className={'neu-g-tok' + (plus ? ' is-plus' : '')} data-tok={g.id} data-state={state || undefined} onClick={onOpen} aria-label={(plus ? 'Plus one of ' : '') + (g.name || 'Guest') + (state ? ', ' + ({ yes: 'coming', maybe: 'maybe', no: 'can’t make it', pending: 'no reply' }[state] || '') : '') + (help ? ', ' + help : '')}>
+      <span className={'neu-g-disc' + (state ? ' r-' + state : '') + (ring != null ? ' is-nudged' : '')} style={ring != null ? { '--neu-nudge': Math.round(ring * 360) + 'deg' } : undefined} data-nudge-ring={ring != null ? '' : undefined} aria-hidden="true">{ini}{help && <HelpingMark />}</span>
       <span className="neu-g-toklab">{label}</span>
     </button>
   );
 }
 
 /** The room (GI2/GI3/GI7): one token per guest, households as trays, an empty ring for each seat still open. */
-export function GuestRoom({ guests, planned, showReplies, openGuest, find, adding }) {
+export function GuestRoom({ guests, planned, showReplies, openGuest, find, adding, reply, row, selecting, selectAll, helpMap, helpOn }) {
   const ringOf = (g) => { if (!showReplies || rsvpState(g) !== 'pending' || !nudgedRecently(g)) return null; return Math.max(0.12, daysSinceNudge(g) / NUDGE_GAP_DAYS); };
-  const shown = find ? findGuests(guests, find) : guests;
+  // A reply filter (lib/guestReplyFilter) narrows the room the way Find does: no open seats are drawn under it.
+  const found = findGuests(filterGuestsByReply(guests, reply), find);
+  const shown = helpOn ? helpingGuests(found, helpMap) : found;
   const tok = (g) => {
     const st = showReplies ? rsvpState(g) : null;
     const plus = String(g.plusOne || '').trim();
     return [
-      <Token key={g.id || g.name} g={g} ini={initials(g.name)} label={tokLabel(g.name)} state={st} ring={ringOf(g)} onOpen={() => openGuest(g)} />,
+      <Token key={g.id || g.name} g={g} helping={helpMap ? helpMap.get(g.id) : null} ini={initials(g.name)} label={tokLabel(g.name)} state={st} ring={ringOf(g)} onOpen={() => openGuest(g)} />,
       plus ? <Token key={(g.id || g.name) + '+1'} g={g} plus ini="+1" label={firstOf(plus) || 'Their +1'} state={st} onOpen={() => openGuest(g)} /> : null,
     ];
   };
@@ -199,7 +206,18 @@ export function GuestRoom({ guests, planned, showReplies, openGuest, find, addin
       trays.push({ label: last + ' household · a couple counts as two', rows: [r, nx] }); i += 1;
     } else loose.push(r);
   }
-  const open = find ? 0 : Math.max(0, (planned || 0) - guests.length - (adding ? adding.length : 0));
+  // UNDER A REPLY FILTER THE ROOM IS ROWS (owner, 12/17/2026): the list's own row, handed in by GuestsPage (GuestRow, with its swipe), so a guest
+  // can be swiped to a reply or Removed here as on the classic list. One row component: this file draws none of its own. Without a filter the tokens stay.
+  // SELECT MODE (slice 3, 12/17/2026) shows the same rows with a check on each and "Select all N" first, with or without a filter; it wins over a name being typed.
+  if ((reply || helpOn || selecting) && row && (selecting || !adding)) {
+    return (
+      <div className={'neu-g-room is-rows' + (selecting ? ' is-select' : '')} data-neu-g-room data-neu-rows>
+        {shown.length ? <div className="grp" data-names>{selecting ? selectAll : null}{shown.map(row)}</div> : null}
+        {(find || helpOn) && !shown.length && <p className="neu-g-fine">No one here matches.</p>}
+      </div>
+    );
+  }
+  const open = find || reply || helpOn ? 0 : Math.max(0, (planned || 0) - guests.length - (adding ? adding.length : 0));
   const seats = Math.max(0, Math.min(open, SEATS_SHOWN - Math.min(guests.length, SEATS_SHOWN)));
   const more = open - seats;
   return (
@@ -253,8 +271,26 @@ function AddingNotes({ rows }) {
   return <p className="neu-g-fine neu-g-warnline" data-adding-note><i className="neu-g-dot" aria-hidden="true" />{line}</p>;
 }
 
+/** Your invite and Your answers: two rows to the pages behind them. In the body on a phone; in the wide pair they are the right plate's, under Updates and questions (NeuGuestsPair). */
+export function GuestPathRows({ onInvite, inviteVal, openAnswers, answersLine, answersFirst }) {
+  const answers = openAnswers ? <button type="button" className="neu-g-row" data-neu-g-answers onClick={openAnswers}><span className="neu-g-rowl">Your answers<small>{answersLine}</small></span>{chev}</button> : null;
+  const invite = onInvite ? <button type="button" className="neu-g-row" data-step="invite" onClick={onInvite}><span className="neu-g-rowl">Your invite</span>{inviteVal && <span className="neu-g-rowv">{inviteVal}</span>}{chev}</button> : null;
+  return answersFirst ? <>{answers}{invite}</> : <>{invite}{answers}</>;
+}
+
 /** The counts header (GI2, GI7): the number that matters left, the rest said short on the right. */
-export function GuestCounts({ ev, ps, planned, named, counts, showReplies, onList, late }) {
+export function GuestCounts({ ev, ps, planned, named, counts, showReplies, onList, late, inPair, selecting }) {
+  // Select mode (12/17/2026) gives the list the room: the big count header goes while it is on (the four keys under it carry the counts).
+  if (selecting) return null;
+  // Beside the reply ring (the wide Guests screen) the number and the three counts are the ring's: only what the ring does not say stays (a late guest, the reply-by day).
+  if (inPair) {
+    const by = replyByShown(ev, { pending: counts.pending, passed: ps.replyByPassed, late });
+    // Seats not yet named: the plan's number against the people the four replies count (the ring's own number), so it can never disagree with the keys beside it.
+    const seatsOpen = Math.max(0, (planned || 0) - (counts.yes + counts.maybe + counts.pending + counts.no));
+    const extra = late && late.count > 0 ? [named + ' on the list', late.count + (late.count === 1 ? ' hasn’t' : ' haven’t') + ' had the invite']
+      : [by ? 'Replies by ' + shortDay(by) : '', seatsOpen > 0 ? seatsOpen + (seatsOpen === 1 ? ' seat open' : ' seats open') : ''].filter(Boolean);
+    return extra.length ? <p className="neu-g-fine" data-neu-g-counts>{extra.join(' · ')}</p> : null;
+  }
   const open = Math.max(0, (planned || 0) - named);
   let left; let right;
   if (onList) { left = ['On the list', named]; right = planned ? ['of ' + planned + ' planned', open > 0 ? open + ' open ' + (open === 1 ? 'seat' : 'seats') : ''].filter(Boolean) : []; }
@@ -283,15 +319,20 @@ export function GuestCounts({ ev, ps, planned, named, counts, showReplies, onLis
  * (nothing here reads the plan another way): the plan, its saver, the path, the questions, the add box's state.
  */
 export default function NeuGuestsBody({ p }) {
-  const { ev, save, ps, steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest, text, setText, add, couple, coupleName, preview, keepAsWritten, hint, answersLine, openAnswers, onUpdates, waiting, canAdd, onInvite, inviteVal, late, onInviteLate, openLock } = p;
-  const [find, setFind] = useState('');
+  const { ev, save, ps, steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest, replyKey, setReplyKey, row, selecting, selectAllEl, text, setText, add, couple, coupleName, preview, keepAsWritten, hint, answersLine, openAnswers, onUpdates, waiting, canAdd, onInvite, inviteVal, late, onInviteLate, openLock } = p;
+  // The find query is the kit's own when it hands one over (GuestsPage): the sheet's next/previous walk the list THIS box filters, so there is one query, not two.
+  const [ownFind, setOwnFind] = useState('');
+  const find = p.find !== undefined ? p.find : ownFind; const setFind = p.setFind || setOwnFind;
   const showReplies = trackReplies && (ps.sent || guests.some((g) => rsvpState(g) !== 'pending'));
   const asking = qs.length > 0;
+  const helpMap = p.helpMap || null; const helpN = helpMap ? helpingGuests(guests, helpMap).length : 0; const helpOn = !!p.helpOn && helpN > 0 && named >= FIND_FROM; // the key lives from FIND_FROM names, so the filter does too (as activeReplyKey does)
   const nudgedNote = showReplies ? nudgedWord(guests) : null;
   return (
     <div className="neu-g" data-neu-guests>
-      <GuestStepLights steps={steps} />
-      {asking ? <GuestSentence ev={ev} qs={qs} count={count} setCount={setCount} save={save} /> : (<>
+      {!p.inPair && !selecting && <GuestStepLights steps={steps} />}
+      {asking && <GuestSentence ev={ev} qs={qs} count={count} setCount={setCount} save={save} />}
+      {/* F1 (Guests round 1): the room and the add box stay under a waiting question. */}
+      {(!asking || (byName && named > 0)) && (<>
         {!byName ? (
           <div className="neu-g-counts" data-neu-g-counts>
             <div><p className="neu-g-cl">Planning around</p><p className="neu-g-cn">{planned}</p></div>
@@ -300,9 +341,13 @@ export default function NeuGuestsBody({ p }) {
         ) : (<>
           {preview && preview.count > 0
             ? <GuestCounts ev={ev} ps={{ ...ps, locked: 0 }} planned={planned} named={named + preview.count} counts={counts} showReplies={false} onList />
-            : <GuestCounts ev={ev} ps={ps} planned={planned} named={named} counts={counts} showReplies={showReplies} late={late} />}
-          {named >= FIND_FROM && <input className="neu-g-find" type="search" placeholder="Find someone on the list" aria-label="Find someone on the list" value={find} onChange={(e) => setFind(e.target.value)} />}
-          <GuestRoom guests={guests} planned={planned} showReplies={showReplies} openGuest={openGuest} find={find.trim()} adding={preview && preview.count > 0 ? preview.rows : null} />
+            : <GuestCounts ev={ev} ps={ps} planned={planned} named={named} counts={counts} showReplies={showReplies} late={late} inPair={!!p.inPair && showReplies && !ps.locked} selecting={!!selecting} />}
+          {/* The four reply keys at 390 (the wide pair has them as its tiles). From 8 names, the same floor as Find. */}
+          {!p.inPair && showReplies && replyFilterApplies(named) && setReplyKey && <ReplyStrip counts={counts} active={replyKey} onPick={setReplyKey} />}
+          {named >= FIND_FROM && <input className="neu-g-find" id="findguest" type="search" placeholder="Find someone on the list" aria-label="Find someone on the list" value={find} onChange={(e) => setFind(e.target.value)} />}
+          {helpN > 0 && named >= FIND_FROM && p.setHelpOn && <HelpingKey n={helpN} on={helpOn} onTap={() => p.setHelpOn(!helpOn)} />}
+          {showReplies && replyKey && <ReplyLine guests={guests} active={replyKey} onClear={() => setReplyKey(null)} />}
+          <GuestRoom guests={guests} planned={planned} showReplies={showReplies} openGuest={openGuest} find={find.trim()} reply={showReplies ? replyKey : null} row={row} selecting={!!selecting} selectAll={selectAllEl} helpMap={helpMap} helpOn={helpOn} adding={preview && preview.count > 0 ? preview.rows : null} />
           {preview && preview.count > 0 && <AddingNotes rows={preview.rows} />}
           {ps.locked > 0 && openLock && <p className="neu-g-fine" data-locked-note>{'Food and seats size to ' + ps.locked + '. A late reply? '}<button type="button" className="neu-g-link" onClick={openLock}>Reopen it</button></p>}
           {late && onInviteLate && (<div className="neu-g-late" data-neu-late>
@@ -310,22 +355,22 @@ export default function NeuGuestsBody({ p }) {
             <HoldToSend className="neu-ivstep-send neu-g-latesend" onSend={onInviteLate}>{'Hold to ' + late.label.toLowerCase()}</HoldToSend>
           </div>)}
           {nudgedNote}
-          {showReplies && named > 0 && <p className="neu-g-fine" data-neu-g-legend>Raised = coming · Sunken = no reply · Outline = can’t make it · Amber light = maybe</p>}
-          {canAdd && (
+          {showReplies && named > 0 && !selecting && <p className="neu-g-fine" data-neu-g-legend>Raised = coming · Sunken = no reply · Outline = can’t make it · Amber light = maybe</p>}
+          {canAdd && !selecting && (
             <div className="neu-g-add">
               <textarea id="addname" className="neu-g-addin" rows={1} placeholder="Name, then email or phone" aria-label="Add a guest" value={text} onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && text.trim()) { e.preventDefault(); add(); } }} />
               <button type="button" className="neu-g-addgo" aria-label="Add" disabled={!text.trim()} onClick={add}>＋</button>
             </div>
           )}
-          {canAdd && <p className="neu-g-fine">{named ? 'Paste a whole list: one guest per line. A name alone is enough.' : 'Paste a whole list: one guest per line. Email or phone is how the invite reaches them; a name alone is enough.'}</p>}
+          {canAdd && !selecting && <p className="neu-g-fine">{named ? 'Paste a whole list: one guest per line. A name alone is enough.' : 'Paste a whole list: one guest per line. Email or phone is how the invite reaches them; a name alone is enough.'}</p>}
           {hint && <p className="neu-g-fine" data-couples-hint>{hint}</p>}
           {couple && <p className="neu-g-note" data-couple>{coupleName ? '“' + coupleName + '” became two guests.' : 'Couples count as two people.'} <button type="button" className="neu-g-link" onClick={keepAsWritten}>Keep as written</button></p>}
         </>)}
-        <button type="button" className="neu-g-row" data-neu-g-answers onClick={openAnswers}><span className="neu-g-rowl">Your answers<small>{answersLine}</small></span>{chev}</button>
+        {!asking && !p.inPair && <GuestPathRows answersFirst openAnswers={openAnswers} answersLine={answersLine} />}
       </>)}
-      {!asking && onInvite && <button type="button" className="neu-g-row" data-step="invite" onClick={onInvite}><span className="neu-g-rowl">Your invite</span>{inviteVal && <span className="neu-g-rowv">{inviteVal}</span>}{chev}</button>}
-      {!asking && <button type="button" className="neu-g-row" data-step="updates" onClick={onUpdates}><span className="neu-g-rowl">Updates and questions</span>{waiting > 0 && <span className="neu-g-rowv" data-questions-waiting>{questionsWaitingLine(waiting)}</span>}{chev}</button>}
+      {!asking && !p.inPair && onInvite && <GuestPathRows onInvite={onInvite} inviteVal={inviteVal} />}
+      {!asking && !p.inPair && <button type="button" className="neu-g-row" data-step="updates" onClick={onUpdates}><span className="neu-g-rowl">Updates and questions</span>{waiting > 0 && <span className="neu-g-rowv" data-questions-waiting>{questionsWaitingLine(waiting)}</span>}{chev}</button>}
     </div>
   );
 }

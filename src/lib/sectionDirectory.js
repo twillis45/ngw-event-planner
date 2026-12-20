@@ -88,6 +88,9 @@ export function rowVoice(ev, k) {
   const w = workflowOf(ev);
   return (w && VOICE[w](ev)[k]) || null;
 }
+/** The Food page's subtitle: the plan row's own note for this event (a trip's "Where you eat, and who pays"), else the base row's. One owner, so a trip never says Menu under a key that names meal questions. */
+export const FOOD_SUB = 'Menu, shopping list and who brings what';
+export const foodPageSub = (ev) => (rowVoice(ev, 'food') || {}).sub || FOOD_SUB;
 export const vendorsLabelFor = (ev) => (rowVoice(ev, 'vendors') || {}).label || 'People you’re hiring';
 
 export function sectionGroups(state) {
@@ -111,7 +114,7 @@ export function sectionGroups(state) {
       // A trip for two has travelers, not guests (owner 12/13/2026): no invite, and the page holds what each of the two needs.
       pair ? { k: 'guests', label: 'Who’s going', sub: 'The two of you, and what each needs' } : { k: 'guests', label: 'Guests & invite', sub: 'Who’s coming, and what they need' },
       // "Food, drinks & supplies" (owner, 11/29/2026): a host on live found "spread" confusing.
-      { k: 'food', label: 'Food, drinks & supplies', sub: 'Menu, shopping list and who brings what' },
+      { k: 'food', label: 'Food, drinks & supplies', sub: FOOD_SUB },
       { k: 'budget', label: 'Your money', sub: 'Budget, expected, and spent' },
       { k: 'vendors', label: 'People you’re hiring', sub: 'Bookings, deposits, day-of arrival' },
       ...(pair ? [] : [{ k: 'space', label: 'Space, seats & helpers', sub: 'Tables, chairs, rentals, who’s helping' }]),

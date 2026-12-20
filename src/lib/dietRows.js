@@ -1,3 +1,4 @@
+import { guestMeal, plusOneMeal } from './guestMeal';
 import { answerList } from './decisionType';
 import { ALLERGY_OPTIONS } from './dietOptions';
 // ─── THIRTEEN STEPPERS, OR TWO AND A DOOR ────────────────────────────────────
@@ -289,12 +290,12 @@ export function mealTally(event) {
   // A guest who said no isn't coming and has no meal to pick (12/4/2026).
   const gs = ((event && event.guests) || []).filter((g) => !(g && /^n/i.test(String(g.rsvp || ''))));
   const counts = {};
-  gs.forEach((g) => {
-    const m = String((g && g.meal) || '').trim();
-    if (m && m !== '—') counts[m] = (counts[m] || 0) + 1;
-  });
+  const add = (m) => { counts[m] = (counts[m] || 0) + 1; };
+  // A guest with no pick eats the standard meal (lib/guestMeal, owner 12/15/2026), so the meals add up to the
+  // people: each guest, and each named plus-one. Nobody is "unanswered".
+  gs.forEach((g) => { if (!g) return; add(guestMeal(g)); if (String(g.plusOne || '').trim()) add(plusOneMeal(g)); });
   const answered = Object.values(counts).reduce((a, b) => a + b, 0);
-  return { counts, answered, unanswered: answered ? Math.max(0, gs.length - answered) : 0 };
+  return { counts, answered, unanswered: 0 };
 }
 
 /** The open meals, said of the guests (owner's iPad review, 12/4/2026): "3

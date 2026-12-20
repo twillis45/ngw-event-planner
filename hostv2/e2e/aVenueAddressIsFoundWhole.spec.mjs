@@ -66,8 +66,8 @@ const spaceVenueLine = async (page) => {
   // Space is a part page (#417); its sheet is ⋯ "Everything on one page". No-op on ?parts=old.
   await openPartMore(page, 'space', 'Everything on one page');
   const sheet = page.locator('.sheet').last();
-  await expect(sheet.getByText(/^The place$/i).first()).toBeVisible();
-  return (await sheet.textContent()).replace(/\s+/g, ' ');
+  await expect(sheet.getByText(/^Waiting on$/i).first()).toBeVisible();   // was /^The place$/: the sheet leads with Waiting on now (12/18/2026)
+  return (await sheet.textContent()).replace(/\s+/g, ' ').replace(/Address on the plan: [^.]*\./, '');   // UPDATED 12/18/2026: the toast that says the address was saved is not the sheet printing it
 };
 const inviteWhere = async (page) => {
   await page.goto('?rsvp=' + CODE);
@@ -99,13 +99,14 @@ test('a picked address shows street, city, ST and ZIP on the Venue sheet, Space 
   // The same home, now with its ZIP: her confirmation stands.
   await expect(currently).toContainText('your home, confirmed');
 
-  expect(await spaceVenueLine(page)).toContain(`Set: ${WHOLE}`);
+  // UPDATED 12/18/2026: Space, seats & helpers no longer prints the address (its home is the Venue sheet and the invite); it must not repeat it.
+  expect(await spaceVenueLine(page)).not.toContain('Example Lane');
   expect(await inviteWhere(page)).toBe('100 Example Lane\nAnnapolis, MD 21401');
 });
 
 test('an existing street with a town and no ZIP keeps its state everywhere', async ({ page }) => {
   await seed(page, (route) => route.fulfill({ status: 200, json: [] }));
-  expect(await spaceVenueLine(page)).toContain('Set: 100 Example Ln, Annapolis, MD');
+  expect(await spaceVenueLine(page)).not.toContain('100 Example Ln');   // UPDATED 12/18/2026: said once, on the Venue sheet and the invite
   expect(await inviteWhere(page)).toBe('100 Example Ln\nAnnapolis, MD');
 });
 
@@ -126,7 +127,7 @@ for (const [label, lookup] of [
     expect(e.venueZip || '').toBe('');
     await expect(page.locator('.sheet [data-venue-currently]').last()).toContainText('Currently: 200 Example Ln, Annapolis, MD.');
     const space = await spaceVenueLine(page);
-    expect(space).toContain('Set: 200 Example Ln, Annapolis, MD');
+    expect(space).not.toContain('200 Example Ln');   // UPDATED 12/18/2026: the address is not on this sheet
     expect(space).not.toContain('21401');
   });
 }

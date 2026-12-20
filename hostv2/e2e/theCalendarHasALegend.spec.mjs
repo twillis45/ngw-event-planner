@@ -120,9 +120,15 @@ for (const theme of ['light', 'dark']) {
 
       // 2. same color and shape: the legend swatch is drawn by the same rule as the mark
       for (const k of ['late', 'due']) {
-        const mark = await page.locator(KINDS[k].mark).first().evaluate((el, f) => f.shape(el), lm);
+        // The widest mark of its kind: in a crowded phone cell a late ring shrinks by design (neu.css .cal-dots .cal-mlate, flex:0 1 auto),
+        // and the Calendar now also places the plan's calls (12/18/2026), so the first one in the month may be a shrunk one.
+        const all = await page.locator(KINDS[k].mark).evaluateAll((els, f) => els.map((el) => f.shape(el)).sort((a, b) => b.w - a.w), lm);
+        const mark = all[0];
         const swatch = await legend.locator(KINDS[k].key + ' [data-key-swatch]').evaluate((el, f) => f.shape(el), lm);
         expect(swatch, k + ' swatch matches its mark (color and shape)').toEqual(mark);
+        // A FLOOR: the widest mark is the one compared, so a mark that shrank by mistake must still fail. A crowded cell may squeeze one
+        // by design, but never below nine tenths of the swatch.
+        expect(all[all.length - 1].w, k + ' no mark is squeezed under 90% of its swatch').toBeGreaterThanOrEqual(swatch.w * 0.9);
       }
       const moreMark = await page.locator(KINDS.more.mark).first().evaluate((el) => { const s = getComputedStyle(el); return { c: s.color, w: s.fontWeight }; });
       const moreKey = await legend.locator(KINDS.more.key + ' [data-key-swatch]').evaluate((el) => { const s = getComputedStyle(el); return { c: s.color, w: s.fontWeight }; });

@@ -3,7 +3,16 @@
 // The text a host's own phone sends a helper (owner-approved 11/15/2026). The
 // app never sends it and never says it was sent; this only writes it.
 // All names are synthetic.
-import { buildHelperAsk, helperAllergyNote } from '../helperAsk';
+//
+// 12/18/2026 (ONE HELPER MESSAGE): this suite tested buildHelperAsk, which is gone;
+// the message is now doItForMe.draftHelperMessage, the one composer for every
+// helper door. Every fact below is still pinned, on the new composer. What
+// changed, deliberately: the opener reads "you're helping out on <day> at <hour>,
+// at <place>" and the event is named once, in the subject (the shell shows
+// subject + body); the ask line is the email buttons' own words ("I can do it" /
+// "I can't") instead of "tap to say yes"; the place is the venue's one line, so
+// the street is said once.
+import { draftHelperMessage, helperAllergyNote } from '../doItForMe';
 
 const URL = 'https://example.test/hostv2/?helper=abcdefghij1234567890xy';
 
@@ -22,9 +31,12 @@ const JOBS = [
   { kind: 'task', label: 'Bring folding chairs' },
 ];
 
-const ask = (over = {}) => buildHelperAsk({
-  event: EVENT, hostName: 'Casey Morgan', helperName: 'Jordan Avery', jobs: JOBS, url: URL, ...over,
-});
+// The message as the host sees it: the subject line, then the words.
+const ask = ({ event = EVENT, hostName = 'Casey Morgan', helperName = 'Jordan Avery', jobs = JOBS, url = URL } = {}) => {
+  const d = draftHelperMessage(event, { name: hostName }, { name: helperName },
+    { responsibilities: jobs.map((j) => ({ itemType: j.kind, label: j.label, carry: j.carry })), dayRows: [], link: url });
+  return [d.subject, d.body].filter(Boolean).join('\n\n');
+};
 
 describe('who, what, why', () => {
   // Found live 11/19: a plan made from a sentence keeps "4:00 PM"; the ask read "4:00 AM".
@@ -40,7 +52,7 @@ describe('who, what, why', () => {
 
   test('WHO: the host by name, and the helper by first name', () => {
     const t = ask();
-    expect(t).toMatch(/^Hi Jordan/);
+    expect(t).toContain('Hi Jordan');
     expect(t).toContain('Casey');
   });
 
@@ -51,15 +63,17 @@ describe('who, what, why', () => {
     expect(t).toContain('4:00 PM');
     expect(t).toContain('Pine Street Commons');
     expect(t).toContain('12 Pine Street, Springfield');
+    expect((t.match(/12 Pine Street/g) || []).length).toBe(1);
     expect(t).toContain('Cornbread stuffing');
     expect(t).toContain('Bring folding chairs');
   });
 
   test('WHY: what to do with it, and the link', () => {
     const t = ask();
-    expect(t).toMatch(/tap to say yes, or tell me if you can.t/i);
+    // The email's own button words (backend email_frame: "I can do it" / "I can’t").
+    expect(t).toContain('“I can do it”');
+    expect(t).toContain('“I can’t”');
     expect(t).toContain(URL);
-    expect(t.trim().endsWith(URL)).toBe(true);
   });
 
   test('it never claims to have been sent, and never says "sent"', () => {
@@ -111,11 +125,11 @@ describe('it says nothing it does not know', () => {
   });
 
   test('no host name, no place, no date: it still reads, without blanks', () => {
-    const t = buildHelperAsk({ event: { name: 'Game Night' }, hostName: '', helperName: 'Sam', jobs: [{ kind: 'task', label: 'Ice' }], url: URL });
-    expect(t).toMatch(/^Hi Sam/);
+    const t = ask({ event: { name: 'Game Night' }, hostName: '', helperName: 'Sam', jobs: [{ kind: 'task', label: 'Ice' }] });
+    expect(t).toContain('Hi Sam');
     expect(t).toContain('Game Night');
     expect(t).toContain('Ice');
-    expect(t).not.toMatch(/undefined|null|\(\)| ,|  /);
+    expect(t).not.toMatch(/undefined|null|\(\)| ,|\S {2,}\S/);   // bullets are indented by design; a double space inside a line is the blank bug
   });
 
   test('another helper’s job never appears — it lists only what it is given', () => {

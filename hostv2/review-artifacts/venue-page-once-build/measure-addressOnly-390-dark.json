@@ -1,0 +1,22 @@
+{
+ "case": "addressOnly",
+ "theme": "dark",
+ "viewport": {
+  "w": 390,
+  "h": 844
+ },
+ "bodyBgLuminance": 0.0144,
+ "addressOnScreen": 1,
+ "rows": 4,
+ "rowHeightMin": 60,
+ "controls": 7,
+ "controlsUnder44": [],
+ "smallestTextPx": 13,
+ "smallestTextWho": "Booked",
+ "lowestContrast": 6.19,
+ "lowestContrastWho": "3 of 4",
+ "paneNoteTextPx": null,
+ "noSidewaysScroll": true,
+ "innerW": 390,
+ "scrollW": 390
+}

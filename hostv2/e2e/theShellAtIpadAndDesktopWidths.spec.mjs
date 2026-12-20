@@ -64,7 +64,7 @@ for (const vp of [IP, IL, D, W]) {
     expect(await dots.count()).toBeGreaterThan(2);
     expect(await page.locator('[data-neu-calm-parts] .is-now').count(), 'one part is lit').toBe(1);
     expect(Math.round((await rect(dots.first())).w)).toBe(TOK.size['calmDot' + k]);
-    await expect(page.locator('.neu-calm-line')).toContainText(/\d+ of \d+ parts handled/);
+    await expect(page.locator('.neu-calm-line')).toContainText(/\d+ of \d+ basics set/);
     // ONE lit key, centred under the stack, and it hits (a welcome gate over a blank page would not)
     const key = page.locator('[data-neu-calm-go]');
     const kr = await rect(key);

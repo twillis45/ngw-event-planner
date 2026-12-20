@@ -39,6 +39,19 @@ function typedZip(typed) {
   return m && /[a-z]/i.test(t.slice(0, m.index)) ? m[1] : '';
 }
 
+/**
+ * The ZIP at the end of a typed ADDRESS LINE that names no state ("100 Example Ln, Annapolis 21401",
+ * "100 Example Ln, Annapolis, 21401"), or ''. The line says it is an address by a part that opens with a house
+ * number and a street word, then a last part that is the town and its ZIP, or the ZIP alone. Without that
+ * street part five trailing digits could be a venue's name or a lot number ("Hangar Annapolis 21401",
+ * "Lot 12345", "12345 Elm St" read none). A line with a state before its ZIP is cityText's readState.
+ */
+export function addressLineZip(typed) {
+  const parts = String(typed == null ? '' : typed).split(',').map((p) => p.trim());
+  if (parts.length < 2 || !parts.slice(0, -1).some((p) => /^\d+[a-z]?\s+[a-z]/i.test(p))) return '';
+  return typedZip(parts[parts.length - 1]);
+}
+
 // A postcode field may hold several ("21401;21403", OpenStreetMap's own way of
 // saying one place spans two): the first valid ZIP is the one kept.
 const firstZip5 = (v) => String(v == null ? '' : v).split(/[;,/]/).map(zip5).find(Boolean) || '';

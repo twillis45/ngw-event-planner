@@ -137,6 +137,15 @@ export function lateInvite(event) {
 }
 
 /**
+ * THE REPLY-BY DAY THE GUESTS HEAD SAYS (owner 12/18/2026, "each count said once"): the plan's reply-by date, as an ISO day, while someone is still out and the day has
+ * not passed, and nobody late is the news instead. '' otherwise. The head ("Replies by Dec 24") and "Your answers" both read it, so the date is printed once, never twice.
+ */
+export function replyByShown(event, { pending, passed, late } = {}) {
+  const day = String((event && event.rsvpDeadline) || '').slice(0, 10);
+  return day && pending > 0 && !passed && !(late && late.count > 0) ? day : '';
+}
+
+/**
  * THE COUPLES SHE SAID, WHERE SHE TYPES NAMES (host 2026-10-03; found missing
  * from the kit 11/28/2026). "8 couples" at the start is kept (guestPairs), and
  * a pair typed on one line ("Denise & Ray") becomes two rows sharing a coupleId.

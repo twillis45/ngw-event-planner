@@ -18,7 +18,7 @@ import { isHostName, hostIsHonoree } from '../hostNameFor';
 import { cookDecisionFor, cookTasksFor, cookRisksFor, cookLeverOf } from './cookLever';
 import { aOccasion } from '../occasionWords';
 import { sharedSafetyRisksFor, inWarmMonths } from './sharedSafety';
-import { sharedCommonRisksFor } from './sharedCommon';
+import { sharedCommonRisksFor, VENUE_RUNS_THE_ROOM } from './sharedCommon';
 import { tripKind } from '../tripCopy';
 import { cashBarDecisionsFor, cashBarKeeps, aliasedChoices } from './cashBarCover';
 import { cateredCourseDecisionsFor, cateredCourseCovers, cateredCoursePendingWhy } from './cateredCourse';
@@ -139,6 +139,7 @@ import { byGuestMode } from '../guestMode';
 // looked green.
 import { DEST_LODGING_OPTIONS } from '../destLodgingOptions';
 import { SCHEDULE_WORD } from '../scheduleWords';
+import { KIND_DEFAULTS, retailerById, retailerSearchUrl } from '../retailers';
 import { assessFreshness, DATA_FRESHNESS } from '../knowledge/dataQuality';
 
 // One list, so every reader takes the same shape as destinationDecisionsFor and
@@ -329,7 +330,29 @@ export function injectedDecisionsFor(event, pb) {
 // playbooks. backyardBbq is registered under the canonical 'Get-Together' type
 // (BBQ / cookout / backyard all resolve there via the taxonomy).
 const norm = (s) => String(s || '').trim().toLowerCase();
-export const ALL_PLAYBOOKS = [dinnerParty, birthday, babyShower, backyardBbq, graduation, watchParty, gameNight, housewarming, bridalShower, genderReveal, engagementParty, anniversary, holidayParty, sweet16, retirementParty, reunion, bacheloretteParty, bachelorParty, vowRenewal, theCookout, fishFry, cardParty, sundayDinner, dayParty, juneteenthCookout, crabFeast, crawfishBoil, lowCountryBoil, pupusaGathering, ethiopianCoffeeCeremony, wedding, elopement, quinceanera, surpriseProposal, repast, kwanzaaGathering, boardMeeting, conference, teamRetreat, clientDinner, fundraiserGala, thanksgivingHosting, friendsgiving, brunch, halloweenParty, newYearsEveParty, ptaBoosterFundraiser, groupTrip, couplesTrip];
+const AUTHORED_PLAYBOOKS = [dinnerParty, birthday, babyShower, backyardBbq, graduation, watchParty, gameNight, housewarming, bridalShower, genderReveal, engagementParty, anniversary, holidayParty, sweet16, retirementParty, reunion, bacheloretteParty, bachelorParty, vowRenewal, theCookout, fishFry, cardParty, sundayDinner, dayParty, juneteenthCookout, crabFeast, crawfishBoil, lowCountryBoil, pupusaGathering, ethiopianCoffeeCeremony, wedding, elopement, quinceanera, surpriseProposal, repast, kwanzaaGathering, boardMeeting, conference, teamRetreat, clientDinner, fundraiserGala, thanksgivingHosting, friendsgiving, brunch, halloweenParty, newYearsEveParty, ptaBoosterFundraiser, groupTrip, couplesTrip];
+// ── ONE `when` PER CALL AND STEP (owner, 12/18/2026) ─────────────────────────
+// A checklist step that names a call in `answeredBy` IS that call, so it has one
+// date: the step's. Calls and steps used to carry their own offsets and 14 of 31
+// pairs disagreed (Day Party food: call T-21, step T-28, so Calls said "11 days
+// ago" over a Checklist that said 18 late). The playbooks are served with the
+// step's `when` on the call; a call no step names keeps its own. Guard:
+// __tests__/aCallAndItsStepShareOneDate.test.js.
+export function withStepDates(pb) {
+  const tasks = Array.isArray(pb && pb.tasks) ? pb.tasks : [];
+  const whenOf = new Map();
+  for (const t of tasks) {
+    if (!t || taskOffsetDays(t.when) == null) continue;
+    for (const id of Array.isArray(t.answeredBy) ? t.answeredBy : []) {
+      // Two steps naming one call: the earlier date, the one that opens the window.
+      const had = whenOf.get(id);
+      if (had == null || taskOffsetDays(t.when) < taskOffsetDays(had)) whenOf.set(id, t.when);
+    }
+  }
+  if (!whenOf.size || !Array.isArray(pb.decisions)) return pb;
+  return { ...pb, decisions: pb.decisions.map((d) => (d && whenOf.has(d.id) && whenOf.get(d.id) !== d.when ? { ...d, when: whenOf.get(d.id) } : d)) };
+}
+export const ALL_PLAYBOOKS = AUTHORED_PLAYBOOKS.map(withStepDates);
 const REGISTRY = {};
 for (const pb of ALL_PLAYBOOKS) REGISTRY[norm(pb.type)] = pb;
 
@@ -615,8 +638,9 @@ function daysToEvent(eventDate, asOf) {
   } else {
     base = new Date();
   }
-  base.setHours(0, 0, 0, 0);
-  return Math.ceil((new Date(eventDate + 'T00:00:00') - base) / 86400000);
+  // ONE day counter: dates.daysUntil (whole calendar days, DST-safe). This used
+  // Math.ceil and disagreed with every other surface across a clock change.
+  return daysUntil(eventDate, base);
 }
 
 // ── Decision-first gating (NGW Product Pattern 001) ───────────────────────────
@@ -3438,13 +3462,10 @@ export function supplyIntel(name) {
 // Retail deep links for a supply item — honest product SEARCHES (never a specific
 // listing or endorsement). Rent-type items also get a local-rental map search.
 export function supplyRetailLinks(name, anchor) {
-  const q = encodeURIComponent(String(name || '').replace(/\s*[(/—].*$/, '').trim());
   const intel = supplyIntel(name);
-  const links = [
-    { label: 'Amazon',  url: `https://www.amazon.com/s?k=${q}` },
-    { label: 'Walmart', url: `https://www.walmart.com/search?q=${q}` },
-    { label: 'Target',  url: `https://www.target.com/s?searchTerm=${q}` },
-  ];
+  // The retailers and their URLs come from the ONE table (lib/retailers.js, P4-1 12/17/2026), by the 'supplies' rule.
+  const term = String(name || '').replace(/\s*[(/—].*$/, '').trim();
+  const links = KIND_DEFAULTS.supplies.map((id) => ({ label: retailerById(id).label, url: retailerSearchUrl(id, term) }));
   if (intel && intel.kind === 'rent') {
     const rq = encodeURIComponent(anchor ? `party rental ${intel.label} near ${anchor}` : `party rental ${intel.label}`);
     return { kind: 'rent', rentUrl: `https://www.google.com/maps/search/${rq}`, buy: links };
@@ -3818,11 +3839,19 @@ function safetyFactsFor(event, pb) {
 // hall was told cleanup falls on her).
 function commonFactsFor(event, safety) {
   const safe = (fn) => { try { return !!fn(); } catch (_e) { return false; } };
+  // A restaurant's or a hotel's room is stocked, set and cleared by the house
+  // (NYE-25 triage 12/16/2026, WP-3): read once, from the one place-kind reader.
+  // Or the host ANSWERED the plan's venue call that way with no place named
+  // (answered only, never the authored default: a retirement plan defaults to a
+  // restaurant room and must not lose its cleanup risk for it).
+  const venueRunsTheRoom = safe(() => ['restaurant', 'hotel'].includes(venueFor(event).placeKind)
+    || standsDown(event, { id: 'venue', in: VENUE_RUNS_THE_ROOM }));
   return {
+    venueRunsTheRoom,
     food: !!(safety && safety.food),
     vendorBooked: safe(() => (Array.isArray(event.vendors) ? event.vendors : []).some((v) => isReconfirmable(v))),
     outdoorsNoPlan: safe(() => mayBeOutdoors(event) && !String(event.rainPlan || '').trim()),
-    hostsSpace: !!(safety && safety.food) && safe(() => !['restaurant', 'hotel'].includes(venueFor(event).placeKind) && !bookedVendorIn(event, 'catering')),
+    hostsSpace: !!(safety && safety.food) && !venueRunsTheRoom && safe(() => !bookedVendorIn(event, 'catering')),
   };
 }
 

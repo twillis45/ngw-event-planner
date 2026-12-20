@@ -51,14 +51,12 @@
 [data-neu][data-neu] .optrow.on .optdot{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
 [data-neu][data-neu] .optrow.on .optlabel{ color:var(--neu-c-ink); }
 /* an on/off key that is on: pressed in, with the blue light beside its word */
-[data-neu][data-neu][data-neu] .mini[aria-pressed="true"]{ box-shadow:var(--neu-press); }
 [data-neu][data-neu][data-neu] .mini[aria-pressed="true"]::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:6px; vertical-align:middle; border-radius:50%; background:var(--neu-now); box-shadow:var(--neu-glow-now); }
 /* the place you are (bottom tabs, segments): pressed in, ink words, its blue light */
 [data-neu][data-neu] .shell-tab.on{ color:var(--neu-c-ink); font-weight:700; }
 [data-neu][data-neu] .shell-tab.on svg{ color:var(--neu-now); }
 [data-neu][data-neu] [role="tab"][aria-selected="true"]{ color:var(--neu-c-ink); box-shadow:var(--neu-press); }
 /* a picked key (a square key, a seat, a token) wears the blue ring */
-[data-neu][data-neu] .neu-key[aria-pressed="true"], [data-neu][data-neu] .lc-room-name.is-on{ box-shadow:var(--neu-press), var(--neu-ring-pick); }
 
 /* ── now: the step you are on is the blue light; a part that needs you is the amber one ── */
 [data-neu][data-neu] .gk.gk-v2 .step .mark.s-now::before{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
@@ -485,7 +483,6 @@
    picked one is pressed in and its light is blue. The ✓ glyph-in-text steps aside under the flag; the light says it. ── */
 [data-neu][data-neu] .sl-panel[role="radiogroup"]{ background:none; box-shadow:none; padding:0; display:flex; flex-direction:column; gap:12px; }
 [data-neu][data-neu][data-neu] .sl-row[role="radio"]{ min-height:64px; border:0; border-radius:var(--neu-r-row); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
-[data-neu][data-neu][data-neu] .sl-row[role="radio"][aria-checked="true"]{ box-shadow:var(--neu-press); }
 [data-neu][data-neu] .sl-row[role="radio"] .nr-l::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:12px; vertical-align:middle; border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
 [data-neu][data-neu] .sl-row[role="radio"][aria-checked="true"] .nr-l::before{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
 [data-neu][data-neu] .sl-row[role="radio"][aria-checked="true"] .nr-l{ font-weight:650; }
@@ -524,6 +521,9 @@
 [data-neu][data-neu] .gk .val.ok::before{ background:var(--neu-done); box-shadow:var(--neu-glow-done); }
 [data-neu][data-neu] .gk .val.next::before{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
 [data-neu][data-neu] .gk .step .val.next::before{ display:none; }   /* a step's own mark already carries the now light */
+/* Who's helping rows: the status word keeps its own width and the jobs line gives way (seven dishes under one name squeezed "Not confirmed" to three broken lines at 390; the kit's .val shrinks first). */
+[data-neu][data-neu] [data-part-rows="helpers"] .row .val{ flex:0 0 auto; }
+[data-neu][data-neu] [data-part-rows="helpers"] .row .nm{ min-width:0; }
 [data-neu][data-neu] .gk .val.warn::before, [data-neu][data-neu] .gk .val.warnv::before{ background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 var(--neu-led-glow-blur) 1px color-mix(in srgb, var(--neu-status-needs) var(--neu-led-glow-mix), transparent); }
 /* a risk pill's "Needs you — N pending" note: the amber light, ink words */
 [data-neu][data-neu] .pill-note{ color:var(--neu-c-ink2); }

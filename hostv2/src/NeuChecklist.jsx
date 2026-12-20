@@ -10,11 +10,13 @@ import { BxPair, BxPane } from './NeuBx.jsx';
 const led = <i className="neu-led" aria-hidden="true" />;
 const taskName = (t) => String(t.task || t.title || 'A step');
 
-// THE LEFT PLATE (canvas BX-checklist, CK1): the one step up next with its lit key, then the three after it, each one tap from its own
-// step. The right plate is the whole checklist (the phases). Checking a step off moves the next one into place; nothing opens over anything.
-function UpNext({ next, rows, prog, check, open }) {
+// THE LEFT PLATE (canvas BX-checklist, CK1): the one step up next with its lit key. The right plate is the whole checklist (the phases), so
+// the steps after this one are read there, once. ONE LIST, ONE COUNT (owner ruling 12/17/2026, "go with your recommendations", audit K1; the
+// 12/1/2026 "one list" ruling): the left plate used to repeat the next three steps and the right plate repeated the count. Checking a step off
+// moves the next one into place; nothing opens over anything.
+function UpNext({ next, prog, check, open }) {
   const t = next.t;
-  const when = [next.late ? 'Late' : null, next.due ? stepDateText(next.due) : null, t.owner ? t.owner + ' has it' : null].filter(Boolean).join(' · ');
+  const when = [next.late ? 'Late' : next.dueNow ? 'Due now' : null, next.due ? stepDateText(next.due) : null, t.owner ? t.owner + ' has it' : null].filter(Boolean).join(' · ');
   return (
     <BxPane eyebrow="Your checklist · checked off" figure={prog.done + ' of ' + prog.total} data-ck-pane="next">
       <div className="neu-bx-hero" data-up-next={t.id}>
@@ -23,17 +25,6 @@ function UpNext({ next, rows, prog, check, open }) {
         <button type="button" className="neu-af-cta" data-ck-check onClick={check}>{led}Check it off</button>
         <button type="button" className="neu-af-plain" data-ck-open onClick={open(t.id)}>Open the step</button>
       </div>
-      {rows.length > 0 ? (
-        <div className="neu-bx-rows" data-ck-then>
-          {rows.map((r) => (
-            <button key={r.t.id} type="button" className="neu-bx-row" data-step-row={r.t.id} onClick={open(r.t.id)}>
-              <i className={'neu-light ' + (r.late ? 'is-needs' : 'is-open')} aria-hidden="true" />
-              <span className="neu-bx-rown">{taskName(r.t)}</span>
-              {r.due ? <span className="neu-bx-rowv">{stepDateText(r.due)}</span> : null}
-            </button>
-          ))}
-        </div>
-      ) : null}
     </BxPane>
   );
 }
@@ -88,7 +79,7 @@ export default function NeuChecklist({ phases, path, next, isOpen, open, pair = 
                           <i className={'neu-light ' + l} aria-hidden="true" />
                           <span className="neu-ck-nm">
                             <span className="neu-ck-t">{String(t.task || t.title || 'A step')}</span>
-                            <small>{[isNext ? 'Up next' : null, r.late ? 'Late' : null, r.due ? stepDateText(r.due) : null, t.owner ? t.owner + ' has it' : null].filter(Boolean).join(' · ')}</small>
+                            <small>{[isNext ? 'Up next' : null, r.late ? 'Late' : r.dueNow ? 'Due now' : null, r.due ? stepDateText(r.due) : null, t.owner ? t.owner + ' has it' : null].filter(Boolean).join(' · ')}</small>
                           </span>
                         </button>
                         )}
@@ -103,12 +94,11 @@ export default function NeuChecklist({ phases, path, next, isOpen, open, pair = 
       </div>
   );
   if (pair && next && prog) {
-    const after = phases.flatMap((p) => p.rows).filter((r) => isOpen(r.t) && r.t.id !== nextId).slice(0, 3);
     return (
       <div className="neu-ck" data-neu-ck data-neu-ck-pair>
         <BxPair>
-          <UpNext next={next} rows={after} prog={prog} check={check} open={open} />
-          <BxPane eyebrow="Start to finish · checked off" figure={prog.done + ' of ' + prog.total} data-ck-pane="phases">{list}</BxPane>
+          <UpNext next={next} prog={prog} check={check} open={open} />
+          <BxPane eyebrow="Start to finish · checked off" data-ck-pane="phases">{list}</BxPane>
         </BxPair>
       </div>
     );

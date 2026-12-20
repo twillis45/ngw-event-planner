@@ -1,0 +1,22 @@
+{
+ "rows": 10,
+ "rowsUnder52": 0,
+ "controls": 13,
+ "controlsUnder44": [],
+ "smallestTextPx": 13.5,
+ "smallestTextWho": "Waiting on",
+ "lowestContrast": 6.19,
+ "lowestContrastWho": "Waiting on",
+ "contrastApprox": false,
+ "screens": 1.42,
+ "scrollH": 1195,
+ "viewportH": 844,
+ "noSidewaysScroll": true,
+ "theme": "dark",
+ "bodyBg": "rgb(30, 32, 36)",
+ "tops": {
+  "Mark that Jordan Example confirmed Runs the welcome table": 258,
+  "Mark returned: 2 pop-up canopies": 407,
+  "One more table": 784
+ }
+}

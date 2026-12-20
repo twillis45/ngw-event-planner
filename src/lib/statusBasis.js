@@ -95,7 +95,13 @@ export const STATUS_FACTS = Object.freeze({
   },
   checklist:     { fields: ['done'], top: ['timeline'], writes: ['(?<![.\\w])\\{\\s*\\.\\.\\.[\\w.]+\\s*,\\s*done\\s*:', '\\btask\\s*:[^{}]*\\bdone\\s*:'], bases: ALL, ...onRow('timeline', 'done'), rule: 'a ticked step is the host\'s word' },
   // settleChoicePatch owns the value, the choiceSource map and indoorOutdoor.
-  decision:      { fields: ['foodChoices', 'choiceSource', 'indoorOutdoor'], bases: ALL, read: (ev, id) => mapOf(ev, 'foodChoices')[id], rule: 'a settled decision is the host\'s word (choiceSource host | accepted); never inferred' },
+  // choiceSource (choiceProvenance) says who settled it: 'host' chose, 'accepted' took the app's suggestion. A suggestion the host took is not
+  // the host's own evidence, so it reads inferred (confirm), never green. No source recorded is the host's word.
+  decision:      {
+    fields: ['foodChoices', 'choiceSource', 'indoorOutdoor'], bases: ALL, read: (ev, id) => mapOf(ev, 'foodChoices')[id],
+    legacy: (ev, id) => { const src = mapOf(ev, 'choiceSource')[id]; return src === 'accepted' ? 'inferred' : src === 'host' ? 'host_claim' : null; },
+    rule: 'choiceSource host is the host\'s word; accepted (an app suggestion taken) is inferred; none recorded is the host\'s word',
+  },
   helperConfirmed: { fields: ['helperConfirmed'], bases: ALL, ...byId('helperConfirmed'), rule: 'the host marking a helper confirmed is the host\'s word' },
   guestTold:     { fields: ['guestTold'], bases: HOST_ONLY, read: (ev, id) => mapOf(ev, 'guestTold')[id], rule: 'a told record is attested:true, the host\'s word, never a delivery claim' },
   vendorStatus:  { fields: ['status'], top: ['vendors'], writes: ['(?<![.\\w])status\\s*:\\s*[\'"](?:Considering|Quoted|Contracted|Deposit Paid|Confirmed|Booked)[\'"]'], bases: ALL, ...onRow('vendors', 'status'), rule: 'a vendor status the host picked is the host\'s word' },
@@ -116,8 +122,9 @@ export const STATUS_FACTS = Object.freeze({
   },
   invite:        {
     fields: ['invitesSentAt', 'invitesSentVia', 'invitesSentMessage'], bases: ALL, ...scalar('invitesSentAt'),
-    legacy: (ev) => (ev && ev.invitesSentVia === 'delivered' ? 'evidence' : null),
-    rule: 'invitesSentVia "delivered" (the server took it) is evidence; "link" and "marked" are the host\'s word',
+    // NEVER evidence: "delivered" means the server took the message, not that a guest got it (NYE-25 #353, #356, #358). Inferred at most.
+    legacy: (ev) => (ev && ev.invitesSentVia === 'delivered' ? 'inferred' : null),
+    rule: 'invitesSentVia "delivered" (the server took it, not the guest got it) is inferred, never green; "link" and "marked" are the host\'s word',
   },
   sendLedger:    {
     fields: ['sendLedger'], bases: ALL, read: (ev, id) => mapOf(ev, 'sendLedger')[id],
@@ -191,15 +198,16 @@ export function settleClaim(event, fact, value, basis, witness, opts) {
 /**
  * What a value written BEFORE the sidecar existed can honestly be said to rest
  * on. Pure, read-time. A basis provable from another recorded fact comes back as
- * act/evidence; otherwise host_claim; null when nothing is recorded at all (no
- * claim to grade). NEVER 'inferred', NEVER upgraded by a guess.
+ * act/evidence, or inferred where that fact says the app only suggested it (an accepted
+ * decision, a server-accepted send); otherwise host_claim; null when nothing is recorded
+ * at all (no claim to grade). NEVER upgraded by a guess.
  */
 export function legacyBasis(fact, event) {
   const { def, id } = parseFact(fact);
   const v = def.read ? def.read(event, id) : undefined;
   if (!present(v)) return null;
   const proved = def.legacy ? def.legacy(event, id) : null;
-  return proved === 'act' || proved === 'evidence' ? proved : 'host_claim';
+  return STATUS_BASIS.includes(proved) ? proved : 'host_claim';
 }
 
 /** The basis a reader should use: the recorded sidecar entry if there is one, else the legacy rule. */

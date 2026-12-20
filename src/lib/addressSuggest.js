@@ -7,6 +7,7 @@
 import { venueFor } from './venueFor';
 import { placeZip } from './placeZip';
 import { readState } from './cityText';
+import { countryName as nameOfCountry } from './abroadPlace';
 
 /** Two-letter state the event already holds, or '' when it holds none.
  *  Read through venueFor, the one venue reader (venueSourceProof). */
@@ -39,20 +40,30 @@ const STATE_ISO = /^US-([A-Z]{2})$/;
 const TOWN_KEYS = ['city', 'town', 'village', 'hamlet', 'municipality', 'borough', 'suburb'];
 // A "Town ST ZIP" tail, the one shape the suggestion's line and an edited line are compared in.
 const townTail = (cityName, stateCode, zip) => [cityName && stateCode ? `${cityName}, ${stateCode}` : (cityName || stateCode), zip].filter(Boolean).join(' ');
+// The one line a suggestion reads as: its name, street and "Town, ST ZIP".
+const suggestionLine = ({ name, street, cityName, stateCode, zip }) =>
+  [name, street, townTail(cityName, stateCode, zip)].filter(Boolean).join(', ');
+/** The same suggestion with a ZIP it was found to have (addressLookup.pickWithZip): its line follows. */
+export const withZip = (sug, zip) => ({ ...sug, zip, line: suggestionLine({ ...sug, zip }) });
 export function nominatimToSuggestion(x) {
   const a = (x && x.address) || {};
   const cityName = String(TOWN_KEYS.map((k) => a[k]).find(Boolean) || '').trim();
   const iso = String(a['ISO3166-2-lvl4'] || '');
   // A row without the ISO code still names its state: read the code from the name.
-  const stateCode = STATE_ISO.test(iso) ? iso.slice(3)
+  // OUTSIDE THE US (owner 12/15/2026, "Nizuc", Punta Brava, Quintana Roo, Mexico): the row's region is not a US state, so it
+  // carries no state code, and its country, region and postcode are kept as the lookup returned them.
+  const cc = String(a.country_code || '').toUpperCase();
+  const abroad = !!cc && cc !== 'US';
+  const stateCode = abroad ? '' : STATE_ISO.test(iso) ? iso.slice(3)
     : ((readState(a.state, { position: 'whole' }) || {}).code || '');
   const street = [a.house_number, a.road].map((p) => String(p || '').trim()).filter(Boolean).join(' ');
   const zip = placeZip({ geo: x });
   // A named place (a hall, a park) keeps its name; an address has none.
   const rawName = String((x && x.name) || '').trim();
   const name = rawName && rawName !== a.road && rawName !== a.house_number && rawName !== cityName ? rawName : '';
-  const town = townTail(cityName, stateCode, zip);
-  const line = [name, street, town].filter(Boolean).join(', ');
+  const countryName = abroad ? (nameOfCountry(cc) || String(a.country || '').trim()) : '';
+  const region = abroad ? String(a.state || a.region || '').trim() : '';
+  const line = abroad ? [name, street, cityName, region, countryName].filter(Boolean).join(', ') : suggestionLine({ name, street, cityName, stateCode, zip });
   const short = String((x && x.display_name) || '').split(',').slice(0, 3).join(',');
   const lat = Number(x && x.lat), lon = Number(x && x.lon);
   return {
@@ -62,6 +73,11 @@ export function nominatimToSuggestion(x) {
     stateCode, street, cityName, zip, name, line,
     lat: Number.isFinite(lat) ? lat : null,
     lon: Number.isFinite(lon) ? lon : null,
+    ...(abroad ? {
+      countryCode: cc, countryName, region,
+      regionCode: (/^[A-Z]{2}-(.+)$/.exec(iso) || [])[1] || '',
+      postcode: String(a.postcode || '').split(';')[0].trim(),
+    } : {}),
   };
 }
 

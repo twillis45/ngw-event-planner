@@ -55,7 +55,7 @@ const readTiles = () => {
     });
   }
   const html = document.documentElement;
-  return { tiles: out, ink: probe('--neu-status-needs-ink'), textOn: (html.getAttribute('data-status-ink-text') || '').split(' ').includes('needs'), accentInk: probe('--neu-c-accent-ink'), inks: Object.fromEntries(['needs', 'next', 'open', 'done'].map((k) => [k, probe('--neu-status-' + k + '-ink')])) };
+  return { tiles: out, iconOn: (html.getAttribute('data-status-ink-icon') || '').split(' ').includes('needs'), ink: probe('--neu-status-needs-ink'), textOn: (html.getAttribute('data-status-ink-text') || '').split(' ').includes('needs'), accentInk: probe('--neu-c-accent-ink'), inks: Object.fromEntries(['needs', 'next', 'open', 'done'].map((k) => [k, probe('--neu-status-' + k + '-ink')])) };
 };
 
 const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
@@ -85,12 +85,15 @@ for (const theme of ['dark', 'light']) for (const vp of VPS) for (const type of 
       const inkRatioOnFace = ratio(got.ink, t.face);
       rows.push({ w, icon: r1(ratio(t.icon, t.face)), label: t.labels.map((l) => r1(ratio(l.color, t.face))), ink: r1(inkRatioOnFace), textOn: got.textOn });
       // 1. icon (the glyph's color and its stroke) is the ink token
-      expect.soft(same(t.icon, got.ink), `${w}: icon color ${t.icon} is the ink ${got.ink}`).toBe(true);
-      expect.soft(same(t.iconStroke, got.ink), `${w}: icon stroke ${t.iconStroke} is the ink ${got.ink}`).toBe(true);
+      // (owner 12/17/2026, candidate F: where the ink does not clear inkIconMin (light, 3.69) the icon is the tile's normal ink and only the dot and lip are amber; e2e/anAmberTileIconReadsAsInk.spec.mjs owns that case)
+      expect.soft(got.iconOn, `html[data-status-ink-icon] lists needs exactly where the ink clears 4.5 (${r1(inkRatioOnFace)})`).toBe(inkRatioOnFace >= 4.5);
+      if (!got.iconOn) expect.soft(ratio(t.icon, t.face), `${w}: icon vs face`).toBeGreaterThanOrEqual(4.5);
+      if (got.iconOn) expect.soft(same(t.icon, got.ink), `${w}: icon color ${t.icon} is the ink ${got.ink}`).toBe(true);
+      if (got.iconOn) expect.soft(same(t.iconStroke, got.ink), `${w}: icon stroke ${t.iconStroke} is the ink ${got.ink}`).toBe(true);
       // 2. one hue family with the dot, its ring and the lip
-      expect.soft(dh(t.icon, t.dot), `${w}: icon vs dot hue`).toBeLessThanOrEqual(HUE_TOL);
-      for (const c of t.dotShadow.slice(0, 1)) expect.soft(dh(t.icon, c), `${w}: icon vs the dot's ring hue`).toBeLessThanOrEqual(HUE_TOL);
-      if (t.lip.length) expect.soft(t.lip.some((c) => dh(t.icon, c) <= HUE_TOL), `${w}: some lip color is in the icon's hue family (${JSON.stringify(t.lip)} from ${t.rawShadow})`).toBe(true);
+      if (got.iconOn) expect.soft(dh(t.icon, t.dot), `${w}: icon vs dot hue`).toBeLessThanOrEqual(HUE_TOL);
+      if (got.iconOn) for (const c of t.dotShadow.slice(0, 1)) expect.soft(dh(t.icon, c), `${w}: icon vs the dot's ring hue`).toBeLessThanOrEqual(HUE_TOL);
+      if (got.iconOn && t.lip.length) expect.soft(t.lip.some((c) => dh(t.icon, c) <= HUE_TOL), `${w}: some lip color is in the icon's hue family (${JSON.stringify(t.lip)} from ${t.rawShadow})`).toBe(true);
       // 3. icon is seen
       expect.soft(ratio(t.icon, t.face), `${w}: icon vs face`).toBeGreaterThanOrEqual(3);
       // 4. the label: the ink where it reads as text, else the neighbor tile's label color; never a hairline

@@ -40,7 +40,7 @@ describe('one number, one reader, on every playbook', () => {
       if (rib.done !== pp.done || rib.total !== pp.total) bad.push(`${ev.id}: ribbon ${rib.done}/${rib.total} vs ${pp.done}/${pp.total}`);
       if (cues.completedCount !== pp.done || cues.totalCount !== pp.total) bad.push(`${ev.id}: ledger ${cues.completedCount}/${cues.totalCount} vs ${pp.done}/${pp.total}`);
       if (pp.parts.filter((p) => p.handled).length !== pp.done) bad.push(`${ev.id}: listed handled ≠ count`);
-      if (cues.summary && /parts? of your plan handled/.test(cues.summary) && cues.summary !== planPartsLine(pp)) bad.push(`${ev.id}: "${cues.summary}" vs "${planPartsLine(pp)}"`);
+      if (cues.summary && /basics are set/.test(cues.summary) && cues.summary !== planPartsLine(pp)) bad.push(`${ev.id}: "${cues.summary}" vs "${planPartsLine(pp)}"`);
     }
     expect(bad).toEqual([]);
   });

@@ -243,7 +243,7 @@
 [data-neu] .neu-wq-open{ display:flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:0 10px; border:0; border-radius:16px; background:var(--neu-c-page); box-shadow:var(--neu-key-raised, var(--neu-raise-sm)); font:inherit; font-size:14px; font-weight:700; color:var(--neu-c-ink); cursor:pointer; }
 /* THE SMALL SLICE RULE: the lines folded into one band are listed one by one, each its real amount, each a 44px row (lib/sliceFloor) */
 [data-neu] .neu-wq-members{ grid-column:1 / -1; list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
-[data-neu] .neu-wq-member{ display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:44px; padding:0 12px; border:0; border-radius:16px; font:inherit; font-size:var(--neu-ty-body); color:var(--neu-c-ink); background:var(--neu-c-page); box-shadow:var(--neu-carve); text-align:start; }
+[data-neu] .neu-wq-member{ display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:var(--neu-sz-tapMin); padding:0 12px; border:0; border-radius:var(--neu-r-key); font:inherit; font-size:var(--neu-ty-body); color:var(--neu-c-ink); background:var(--neu-c-page); box-shadow:var(--neu-carve); text-align:start; }
 [data-neu] button.neu-wq-member{ cursor:pointer; box-shadow:var(--neu-key-raised, var(--neu-raise-sm)); }
 [data-neu] .neu-wq-member b{ margin-inline-start:auto; font-variant-numeric:tabular-nums; }
 [data-neu][data-neu] .neu-wq-ways{ margin-top:var(--sp-5, 24px); }

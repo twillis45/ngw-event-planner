@@ -13,11 +13,12 @@ export function whenLabel(days) {
   return days > 0 ? `in ${days} days` : `${-days} days ago`;
 }
 
-/** Search's results: places first, then plans, on name and sub-line, up to 40.
+/** Search's results: places first, then plans, on name, sub-line and the words a place is also known by (`words`, from
+ *  searchIndex.js: the part names that live under a door, its old names), up to 40.
  *  Enter on an empty field opens the first place (owner, 12/1/2026). */
 export function searchResults({ plans = [], places = [], q = '' }) {
   const needle = String(q || '').trim().toLowerCase();
-  const match = (it) => !needle || `${it.label} ${it.sub || ''}`.toLowerCase().includes(needle);
+  const match = (it) => !needle || `${it.label} ${it.sub || ''} ${it.words || ''}`.toLowerCase().includes(needle);
   const all = [...places.filter(match), ...plans.filter(match)].slice(0, 40);
   return { all, places: all.filter((it) => it.kind !== 'event'), plans: all.filter((it) => it.kind === 'event') };
 }

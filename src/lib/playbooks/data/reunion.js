@@ -528,7 +528,7 @@ const reunion = {
     { id: 'r-rental-cancel', target: 'rain', trigger: 'The rental house falls through before the reunion', severity: 'high', mitigation: 'Book and pay through the platform with a credit card, never off-platform. Report any problem within 72 hours of arriving.' },
     // MSU Extension guidance (INCIDENT_SOURCES 'msu-family-gatherings', fetched 2026-07-28) — the family-dynamics risk every reunion carries.
     { id: 'r-family-tension', target: 'seating', trigger: 'Old family tension flares mid-gathering', severity: 'medium', mitigation: 'Michigan State Extension’s advice: expect people not to change — make distance, not arguments; move rooms or seats instead of engaging, deliberately ignore baiting remarks, and watch the alcohol. A walk beats a showdown.' },
-    { id: 'r-no-photo', target: 'timeline', trigger: 'Group photo never happens — people drift off', severity: 'medium', mitigation: 'Named shooter + a fixed early-to-mid-afternoon photo time announced at arrival.' },
+    { id: 'r-no-photo', target: 'schedule', trigger: 'Group photo never happens — people drift off', severity: 'medium', mitigation: 'Named shooter + a fixed early-to-mid-afternoon photo time announced at arrival.' },
     { id: 'r-trash', target: 'none', trigger: 'Park bins overflow under a big crowd', severity: 'low', mitigation: 'Bring heavy-duty bags, stage multiple labeled stations, and assign a cleanup crew.' },
     { id: 'r-restroom', target: 'none', trigger: 'No usable restrooms at a remote site', severity: 'medium', mitigation: 'Confirm park facilities at booking or order a portable unit by 36 days out.' },
   ],

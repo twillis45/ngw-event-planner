@@ -78,7 +78,10 @@ export async function mintHelperLinkResult(eventId, helperName) {
 //   { ok: false, kind: 'network' | 'not-configured', status: null }
 // No retry: a second POST could send a second email.
 const EMAIL_KINDS = { 401: 'signed-out', 403: 'refused', 404: 'not-found', 409: 'unsaved', 410: 'stopped', 422: 'no-email', 429: 'capped' };
-export async function emailHelperJob(eventId, helperName) {
+// `words` = { subject, body }: the message the host READ in the comms sheet. The
+// server sends exactly those words (inside its frame, with the confirm links);
+// it composes nothing of its own when they are given (owner, 12/18/2026).
+export async function emailHelperJob(eventId, helperName, words) {
   if (!BASE || !eventId || !helperName) return { ok: false, kind: 'not-configured', status: null };
   // The server reads the helper's address from the saved plan: the send gate first.
   try { await gateSend(eventId); } catch (e) {
@@ -90,7 +93,10 @@ export async function emailHelperJob(eventId, helperName) {
     res = await authedFetch(`${BASE}/api/events/${encodeURIComponent(eventId)}/helper-links/email`, {
       method:  'POST',
       headers: await authHeaders(),
-      body:    JSON.stringify({ helper_name: helperName }),
+      body:    JSON.stringify({
+        helper_name: helperName,
+        ...(words && String(words.body || '').trim() ? { body: String(words.body), ...(String(words.subject || '').trim() ? { subject: String(words.subject) } : {}) } : {}),
+      }),
     });
   } catch {
     return { ok: false, kind: 'network', status: null };

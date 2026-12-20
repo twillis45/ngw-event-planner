@@ -33,7 +33,7 @@ import { ASK_KINDS } from './heroAsk';
 import { foodCallQuestion } from './decisionND';
 import { linesLeftToBuy } from './itemCounts';
 import { buildCrabPlan } from './crabPlan';
-import { isVendorSettled } from './workstreams';
+import { isVendorSettled, isVendorNamed } from './workstreams';
 import { cateringDriftVendor } from './confirmedCovers';
 import { chosenCatererUnbooked } from './vendorPlan';
 import { vendorIsCommitted, vendorBalance } from './vendorMoney';
@@ -47,6 +47,7 @@ import { suggestedBudget } from './budgetChoices';
 import { startTimeIsConfirmed } from './startTime';
 import { lodgingIsHeld, lodgingAsk } from './lodgingIntel';
 import { SURFACES } from './surfaceRegistry';
+import { planPartsLine } from './planProgress';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const daysTo = (dateStr, now) => {
@@ -427,7 +428,7 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
     { records: ['dest_lodging'], ask: (lodgingAsk(ev, { pair: isPairEvent(ev) }) || stayWords(isPairEvent(ev)).ask) + '.', why: 'Rooms not held yet' });
 
   // Vendors — only when the host uses vendors; first-undone routing.
-  const vendors = (Array.isArray(ev.vendors) ? ev.vendors : []).filter(v => v && String(v.name || '').trim());
+  const vendors = (Array.isArray(ev.vendors) ? ev.vendors : []).filter(isVendorNamed);
   // A caterer the host chose to hire and has not booked is open here too, with
   // or without vendor rows — the same row the hero asks about (design batch 4).
   let caterer = null;
@@ -595,7 +596,7 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
   // (see lib/exhaleGate) — not to a checklist that cannot.
   const summary = noDate && !String(ev.date || '').trim()
     ? 'Add the event date to time the plan'
-    : left === 0 ? `All ${total} part${total === 1 ? '' : 's'} of your plan handled` : `${done} of ${total} parts of your plan handled`;
+    : (planPartsLine({ total, done, allHandled: left === 0 }) || '');
   return {
     phase, label, completedCount: done, totalCount: total,
     progress: total ? done / total : 0,
@@ -616,9 +617,8 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
 // written once beside its count by the axis that raises it, so the key reads that one source (lib/partPath workWords) and no
 // per-axis button literal exists to drift. The hero swaps in the part page's own act when the cue lands on a part step
 // (HostShellV2 heroWorkKey), so the hero and the page say one thing.
-// Every axis phaseProgress can raise is listed so the coverage gate (cueActionCoverage) can assert each has a cue label.
-export const CUE_ACTION_IDS = ['datetime', 'location', 'venueaddress', 'headcount', 'food', 'shopping', 'vendors', 'rain', 'budget', 'payments',
-  'thankyous', 'rentals', 'ros-next', 'lodging', 'crabs', 'moment'];
+// The coverage gate (cueActionCoverage) scans the axes straight from the add('<id>', …) calls, so no second list of axes exists to drift.
+// An unknown cue gets NO label here (null), never a generic one: the hero then falls back to ctaLabelFor (HostShellV2 `nc.actionLabel || ctaLabelFor(null, …)`).
 export const cueActionLabel = (cue) => workWords(cue && (cue.label || cue.cueLabel)) || null;
 
 // One cue: nearest meaningful finishable step, spec priority order.
@@ -682,7 +682,7 @@ function liveProgress(ev, now) {
 // ── Post-event — closeout only; stale planning is retired ─────────────────────
 function postProgress(ev) {
   const items = [];
-  const vendors = (Array.isArray(ev.vendors) ? ev.vendors : []).filter(v => v && String(v.name || '').trim());
+  const vendors = (Array.isArray(ev.vendors) ? ev.vendors : []).filter(isVendorNamed);
   // ── A STATUS WORD IS NOT A RECEIPT (2026-09-18) ─────────────────────────────
   // This line used to decide whether the host still owes a vendor with a private
   // regex, /confirmed|booked|contracted/i, over vendor.status. Two things were

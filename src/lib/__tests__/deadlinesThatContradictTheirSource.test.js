@@ -105,15 +105,18 @@ describe('a deadline that contradicts its source is now visible', () => {
     expect(c.sourceWindowDays[0]).toBeGreaterThan(3);
   });
 
-  test('the four venue decisions vetoed are SETTING choices, named', () => {
+  test('the five venue decisions vetoed are SETTING choices, named', () => {
     // Pinned so the veto cannot quietly widen. Each offers somewhere the host
-    // already has, and none of their labels claims to be a booking.
+    // already has, and none of their labels claims to be a booking. New Year's
+    // Eve joined on 12/17/2026 (NYE-25 WP-3): "At home, or in a restaurant,
+    // hotel, or hall?" offers the host's own home first and books nothing.
     const vetoed = allDecisions()
       .filter(({ d }) => !detectTimingCategory(d) && detectTimingCategory({ ...d, options: [] }))
       .map(({ pb, d }) => `${pb}/${d.id}`).sort();
     expect(vetoed).toEqual([
       'Day Party/venue',
       'Holiday Party/venue',
+      'New Year\'s Eve Party/venue',
       'Retirement Party/venue',
       'Vow Renewal/venue',
     ]);

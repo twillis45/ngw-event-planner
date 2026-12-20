@@ -65,9 +65,16 @@ function Updates({ ev, save }) {
   const [news, setNews] = useState('');
   const [draft, setDraft] = useState(fromPlan);
   const [copied, setCopied] = useState('');
+  // THE COMPOSER IS CLOSED UNTIL SHE TAPS (owner ruling 12/17/2026, "go with your recommendations", Calls/Checklist/Guests audit G3): it was a
+  // raised card of kinds, a field, Post, Copy and Text it on every visit, so the page never read as "what went out". One key opens it. Words she
+  // has already typed keep it open (a draft is never hidden), and a posted update closes it again. Nothing about posting changes.
+  const [open, setOpen] = useState(false);
+  const composeRef = useRef(null);
+  useEffect(() => { if (open && composeRef.current) { const f = composeRef.current.querySelector('textarea'); if (f) f.focus(); } }, [open]);
   const text = whole ? draft : (news.trim() ? joinNews(parts, news) : '');
   const blanks = whole ? unfilledBlanks(draft) : [];
   const ready = !!text.trim() && !blanks.length;
+  const shown = open || !!news.trim() || (!!draft.trim() && draft !== fromPlan);
   // A hand-off she makes herself is recorded on the plan, as the old draft sheet
   // did (lib/sendLedger), so "Everything that went out" lists it: "copied to
   // send" or "by text", never "sent". For guests, so it files under them.
@@ -91,11 +98,13 @@ function Updates({ ev, save }) {
   const { limits, announcements } = u.st;
   const { dayLeft, eventLeft, canPost } = updatesRoom(limits);
   const live = announcements.filter((a) => !a.removed);
-  const post = async (held) => { if (await u.post(text, { held: held === true })) { setNews(''); setDraft(parts ? fromPlan : ''); setWhole(!parts); setCopied(''); } };
+  const post = async (held) => { if (await u.post(text, { held: held === true })) { setNews(''); setDraft(parts ? fromPlan : ''); setWhole(!parts); setCopied(''); setOpen(false); } };
   return (<>
-    <div className="gk-upd" data-update-compose data-ready={ready ? 'true' : 'false'}>
+    <div className="gk-upd" ref={composeRef} data-update-compose data-open={canPost ? (shown ? 'true' : 'false') : undefined} data-ready={ready ? 'true' : 'false'}>
       <p className="gk-upd-to" data-updates-reach>{updatesReachLine(u.emailN)}</p>
-      {canPost ? (<>
+      {canPost && !shown ? (
+        <button type="button" className="primary gk-upd-post gk-upd-open" data-update-open aria-expanded="false" onClick={() => setOpen(true)}>Write an update</button>
+      ) : canPost ? (<>
         {Hold && (
           <div className="gk-upd-kinds" role="group" aria-label="What kind of update" data-update-kinds>
             {[['general', 'General', 'general'], ['time', 'Time', 'time'], ['place', 'Place', 'location'], ['parking', 'Parking', 'parking'], ['rain', 'Rain', 'rain']].map(([k, label, type]) => (
@@ -297,11 +306,15 @@ function WentOut({ ev, startOn = 'guests' }) {
                     "Joined …" and "Invite email: …"), as the Messages sheet drew
                     it: Messages opens this list on the default path (flip
                     triage, 12/4/2026; theMessagesViewTellsTheTruth). */}
-                <span className="nm">{e.who || e.what}<small>{[e.who ? e.what : null, e.how, e.when].filter(Boolean).join(' · ')}</small>
+                <span className="nm">{e.who || e.what}
+                  {/* Line 2 what it was (one line, the full text in the title), line 3 how and when
+                      (kit.css, [data-went-out] .row; owner 12/18/2026: it was one cramped line). */}
+                  {e.who && e.what && <small data-went-line="what" title={e.what}>{e.what}</small>}
+                  {(e.how || e.when) && <small data-went-line="how">{e.how && <span>{e.how}</span>}{e.how && e.when ? ' · ' : null}{e.when && <span>{e.when}</span>}</small>}
                   {(e.detail || []).map((d) => (
                     <small key={d} data-went-detail>{e.detailTone ? <b className={e.detailTone === 'ok' ? 'ok' : 'warn'}>{d}</b> : d}</small>
                   ))}</span>
-                <span className={'val' + (e.tone === 'ok' ? ' ok' : '')}>{e.status}</span>
+                <span className={'val' + (e.tone === 'ok' ? ' ok' : '')} data-went-long={String(e.status || '').length > 18 ? '' : undefined}>{e.status}</span>
               </div>
             ))}
           </div>

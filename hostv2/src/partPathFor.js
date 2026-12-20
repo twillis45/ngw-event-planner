@@ -18,8 +18,7 @@ import { partPath, isContainerLabel } from '@app/lib/partPath';
 import { FOOD_PART, foodPathState, VENUE_PART, venuePathState, MONEY_PART, moneyPathState,
   VENDORS_PART, vendorsPathState, CALLS_PART, callsPathState, engineChoice, goWithLabel, shortPick } from '@app/lib/partPaths';
 import { SPACE_PART, spacePathState, SEATING_PART, seatingPathState, DATE_PART, datePathState } from '@app/lib/partPathsB';
-import { guestPath, guestPathState } from '@app/lib/guestPath';
-import { tripWord } from '@app/lib/tripCopy';
+import { guestPath, guestPathState, guestAskKey } from '@app/lib/guestPath';
 import { heartFieldsFor } from '@app/lib/heartPrompts';
 import { led } from './partsEngine.js';
 import { checklistModel } from './ChecklistPartPage.jsx';
@@ -36,9 +35,8 @@ export function foodAskKey(event, s) {
   try { const c = engineChoice(event, s.approachCall.id); pick = c && c.proposed ? c.proposed.value : null; } catch { pick = null; }
   return pick ? goWithLabel(shortPick(pick)) : null;
 }
-/** Guests' open answers, by the step's own count ("Your answers · 3 to answer"). */
-// A trip has travelers, not guests (tripCopyLeak, 12/16/2026): the one key reads the trip's word through tripWord.
-export const guestAskKey = (n, ev = null) => { const w = tripWord(ev, 'askerWord', 'guest'); return n === 1 ? 'Answer the ' + w + ' question' : 'Answer the ' + n + ' ' + w + ' questions'; };
+// The guests' ask key lives with the guest path (lib/guestPath); re-exported so existing readers keep this import.
+export { guestAskKey };
 
 const EMPTY_SEATING = { tables: [], totals: {}, confirmed: [], unassigned: [], dietChips: [], accessibleSeats: [] };
 
@@ -167,8 +165,8 @@ export const sectionOfPart = (id) => (id === 'location' ? 'venue' : Object.keys(
 // space works and is booked). These keep their page's rule.
 export const SECTION_PAGE = { venue: 'venue', guests: 'guests', food: 'food', budget: 'money', vendors: 'vendors', space: 'space',
   seating: 'seating', tasks: 'checklist', decisions: 'calls', risks: 'risks', meaning: 'meaning' };
-/** The parts' own verdict: Needs you, Open or Done (planRibbon's now and handled). */
-export const partsStatus = (ps) => (!ps || !ps.length ? null : ps.some((p) => p.now) ? 'now' : ps.some((p) => !p.handled) ? 'open' : 'done');
+/** The parts' own verdict: Needs you, Open, Said or Done (planRibbon's now and handled). 'said' (statusLegend STATUS.said) is every part handled but one resting only on the host's word (part.said, planProgress); no ledger part carries it yet. */
+export const partsStatus = (ps) => (!ps || !ps.length ? null : ps.some((p) => p.now) ? 'now' : ps.some((p) => !p.handled) ? 'open' : ps.some((p) => p.said) ? 'said' : 'done');
 /**
  * A sidebar or Your plan row's status. `k` is its section (null for a part
  * that is its own row), `parts` the ledger parts it holds, `pageStatusOf(page,

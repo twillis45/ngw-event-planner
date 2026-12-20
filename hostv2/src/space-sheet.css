@@ -1,10 +1,21 @@
-/* ═══ SPACE, SEATS & HELPERS, REBUILT (NeuSpaceSheet.jsx; canvas SS1 / BX-space-D; owner 12/15/2026). Both looks: tokens only.
+/* ═══ SPACE, SEATS & HELPERS: PEOPLE AND THINGS (NeuSpaceSheet.jsx; owner 12/18/2026, Option 2; first rebuilt 12/15/2026). Both looks: tokens only.
+   Waiting on (hero + one list, a quiet key per row) and Set up. One column on a phone; two columns (Waiting on left, Set up right) from 700 wide.
    THE LADDER, three sizes and two weights under the hero (measured by e2e/spaceSheetIsRebuilt.spec.mjs):
      section  --t-section 20px · 600     a group's heading ("Seating", "What to bring")
      row      --t-row 16px · 600         a row's name, the seating result, a field's text
      detail   --t-row-sub 13.5px · 400   the line under a name, a state word, the small keys
    A state is a word plus a light, never a weight. The whole row is the door and is at least --tap-min tall. ── */
-.sheet-body > .nsp-hero, .sheet-body > .nsp-group{ margin-bottom:var(--sp-4); }
+.nsp-cols{ display:block; }
+.nsp-col > .nsp-hero, .nsp-col > .nsp-group, .nsp-cols > .nsp-group{ margin-bottom:var(--sp-4); }
+/* SPECIAL CASE: a media query cannot read a token, so the 700px two-column switch is a literal (owner, 12/18/2026: "from 700 wide use two columns"). */
+@media (min-width:700px){
+  .nsp-cols{ display:grid; grid-template-columns:minmax(0, 1.2fr) minmax(0, 1fr); column-gap:var(--sp-5); align-items:start; }
+  .nsp-row.nsp-narrow{ display:none; }
+}
+@media (max-width:699px){
+  .nsp-wide{ display:none; }
+  .nsp-bring-list[data-open="false"]{ display:none; }
+}
 .nsp-hero{ padding:var(--sp-3) var(--sp-4); }
 .nsp-group{ display:flex; flex-direction:column; }
 .nsp-h{ margin:0 0 var(--sp-2); font-size:var(--t-section); font-weight:600; line-height:1.25; color:var(--ink); }
@@ -22,6 +33,17 @@
 .nsp-state[data-state="open"]{ color:var(--warn); }
 .nsp-state[data-state="open"]::before{ background:var(--warn); }
 .nsp-state[data-state="off"]::before{ background:var(--faint); }
+/* A borrowed item not back is not late and not wrong: the neutral open dot, never amber (owner, 12/18/2026). The dome and its fill come from neu-dot.css. */
+.nsp-state[data-state="neutral"]{ color:var(--steel-soft); }
+.nsp-state[data-state="neutral"]::before{ background:var(--faint); }
+/* Waiting on: a row is text and one quiet key. The key is the sheet's small key at the tap floor, never lit (UX_11: one lit key per screen). */
+.nsp-wait{ align-items:center; }
+.nsp-key{ flex:none; }
+/* In the narrower second column a supply's price or count must stay on one line; the name gives way and wraps (sheetSectionsStandOut: every total on one line). */
+.nsp-bring-list .fstat-v{ flex:none; white-space:nowrap; }
+.nsp-bring-list .fstat-l{ min-width:0; }
+.nsp-subh{ margin:var(--sp-3) 0 var(--sp-1); font-size:var(--t-row); font-weight:600; line-height:1.3; color:var(--ink); }
+.nsp-about{ display:flex; flex-direction:column; border-top:1px solid var(--line); }
 :is(.nsp-hero, .nsp-group) .fstat-chev{ flex:none; color:var(--faint); }
 .nsp-why, .nsp-note{ margin:0; padding:0 0 var(--sp-3); }
 .nsp-note{ padding-top:var(--sp-2); }
@@ -40,7 +62,7 @@
 .nsp-step{ flex:none; width:var(--tap-min); height:var(--tap-min); border:1px solid var(--line); border-radius:50%; background:none; color:var(--ink); font:inherit; font-size:var(--t-row); font-weight:600; cursor:pointer; }
 .nsp-step[aria-disabled="true"]{ opacity:.5; }
 .nsp-result{ flex:1; margin:0; font-size:var(--t-row); font-weight:600; line-height:1.3; color:var(--ink); font-variant-numeric:tabular-nums; }
-.nsp-group > .nsp-result{ padding:0 0 var(--sp-2); }
+.nsp-item > .nsp-result{ padding:0 0 var(--sp-2); }
 /* helpers */
 .nsp-empty{ margin:0; padding:var(--sp-2) 0 var(--sp-3); font-size:var(--t-row-sub); font-weight:400; line-height:1.45; color:var(--steel-soft); }
 .nsp-form{ display:flex; flex-direction:column; gap:var(--sp-3); padding:var(--sp-2) 0 var(--sp-3); }

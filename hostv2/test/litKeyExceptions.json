@@ -2,11 +2,6 @@
  "_readme": "Container-verb labels (Open X, Continue, Next, Go, View, Start) that exist in the source but are not the words of a lit key. exceptions: a literal that may stay, with the reason (name the owner of the decision). notKeys: a file whose container literals are read only by non-lit elements (mini buttons, links, headings, aria-labels), with the evidence. Anything else is zero: test/theLitKeyNeverNamesTheContainer.test.mjs.",
  "exceptions": [
   {
-   "file": "src/lib/guestPath.js",
-   "literal": "Open your invite",
-   "reason": "Guests page lit key (PartsKit path.action). The guests/invite files belong to another builder, and 6 unit and e2e specs pin this label. Owner decision: rename to the work (\"Send your invite\")."
-  },
-  {
    "file": "src/lib/phaseProgress.js",
    "literal": "Open the day plan",
    "reason": "Live-day nextCue (event day): the Day page and its hero belong to the Day builder."
@@ -25,6 +20,11 @@
    "file": "src/lib/partPaths.js",
    "literal": "Open now",
    "reason": "A step's row label (the calls still open), not a key. The key for that step is its own act (\"Make the call\")."
+  },
+  {
+   "file": "hostv2/src/NeuCalls.jsx",
+   "literal": "Open calls",
+   "reason": "The heading over the list of every open call (an h2, not a key); the wording is the owner's option C, 12/17/2026. The lit key is \"Go with our pick\"."
   },
   {
    "file": "src/lib/playbooks/index.js",
@@ -46,7 +46,6 @@
   "hostv2/src/HostShellV2.jsx": "Toast action button (\"Open the contract\"), not a lit key.",
   "hostv2/src/LodgingCockpit.jsx": "Panel heading (START HERE).",
   "hostv2/src/NeuBxB.jsx": "Pane heading (Start to finish).",
-  "hostv2/src/NeuGuestsPair.jsx": "A status readout label (Open), not a key.",
   "hostv2/src/NeuInviteDesign.jsx": "aria-label of a stepper arrow (Next look).",
   "hostv2/src/NeuShellRail.jsx": "aria-label of the rail's calendar button.",
   "hostv2/src/NeuStuck.jsx": "A section heading (Next move); the key beside it is nc.actionLabel, now the cue's own words.",

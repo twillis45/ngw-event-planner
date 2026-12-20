@@ -10,7 +10,7 @@
 //   headcount        Worth planning now   always (retires on a locked count)
 //   vendor-no-show   Worth planning now   a hired vendor is booked
 //   weather          Worth planning now   any part may be outside, no rain plan yet
-//   ice              Keep an eye on it    food on the plan
+//   ice              Keep an eye on it    food on the plan (not in a restaurant's or hotel's room)
 //   running-late     Keep an eye on it    the host sets up the space (no booked caterer)
 //   cleanup          Minor                the host has the space afterward (no booked caterer)
 //
@@ -22,6 +22,12 @@
 // A host who covered the old row has covered this one: `replaces` names the
 // ids the shared copy took over, and a dismissal of any of them still holds.
 // PURE: no I/O, no clock, no storage.
+
+// The answers to a plan's `venue` call that put the room in a restaurant's or a
+// hotel's hands (the call the anniversary, engagement, holiday, retirement and
+// New Year's Eve plans ask). One list, read by the plans' own row gates and by
+// the shared risks, so they cannot drift (NYE-25 triage 12/16/2026, WP-3).
+export const VENUE_RUNS_THE_ROOM = Object.freeze(['Restaurant private room', 'Hotel event room']);
 
 const days = (n) => (Number(n) > 0 ? Number(n) : 3);
 
@@ -92,7 +98,7 @@ const BY_TOPIC = Object.freeze(Object.fromEntries(SHARED_COMMON_RISKS.map((r) =>
 
 /**
  * The shared common risks this event takes, as plain risk rows.
- *   facts: { food, outdoorsNoPlan, vendorBooked, hostsSpace }
+ *   facts: { food, outdoorsNoPlan, vendorBooked, hostsSpace, venueRunsTheRoom }
  *   covered: the topics the plan's shown risks already carry
  *   lockDays: the playbook's headcountLockDays (3 when it says nothing)
  *   dismissed: (id) => true when the host has covered that risk id
@@ -104,7 +110,8 @@ export function sharedCommonRisksFor(facts, covered, lockDays, dismissed = () =>
     'headcount',
     f.vendorBooked && 'vendor-no-show',
     f.outdoorsNoPlan && 'weather',
-    f.food && 'ice',
+    // The house stocks a restaurant's or a hotel's bar (venueRunsTheRoom): no ice for the host to run out of.
+    f.food && !f.venueRunsTheRoom && 'ice',
     f.hostsSpace && 'running-late',
     f.hostsSpace && 'cleanup',
   ].filter(Boolean);

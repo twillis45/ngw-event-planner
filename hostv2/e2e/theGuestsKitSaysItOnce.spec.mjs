@@ -6,7 +6,7 @@
 //   F-17  the guest sheet's Reply control said "No" where the list and groups
 //         say "Can't make it"; "Remove from the list" didn't say whom.
 //   F-23  the bottom button said "Review your invite" where the path row says
-//         "Your invite": one name, "Open your invite".
+//         "Your invite": one name, "Send your invite".
 // The wording is the proposal in the renders (12/3/2026). Read from this browser
 // only; nothing is sent.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
@@ -37,7 +37,7 @@ test('F-09: the Coming group counts the people coming, as the headline does', as
 test('F-23: the bottom button and the path row name the invite one way', async ({ page }) => {
   await openGuests(page);
   await expect(page.locator('[data-guests-kit] [data-step="invite"] .nm')).toHaveText('Your invite');
-  await expect(page.locator('[data-guests-kit] .action .primary')).toHaveText('Open your invite');
+  await expect(page.locator('[data-guests-kit] .action .primary')).toHaveText('Send your invite');
 });
 
 test('F-17: the guest sheet says "Can’t make it" and names whom Remove removes', async ({ page }) => {

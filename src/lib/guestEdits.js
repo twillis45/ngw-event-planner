@@ -11,6 +11,7 @@ import { kidsCountAfterRoster } from './kidsCountAfterRoster';
 import { confirmedRsvpCovers } from './confirmedCovers';
 import { guestToldMap, isTold, recordTold, clearTold } from './guestTold';
 import { toCSV, COLUMNS, exportFileSlug } from './csvParsers';
+import { stampContactAdded } from './contactAdded';
 import { cleanEmail, phoneForStore, emailProblem, phoneProblem, contactProblem, normalizePhone } from './contactFormat';
 
 /** About how many are coming. A caterer count, once set, follows the host's number. */
@@ -276,6 +277,8 @@ export function reopenCountEdit() {
 // Every meal a guest can pick (lib/dietOptions MEALS), plus 'Gluten-Free', which
 // older plans, CSV imports and the seating tally still hold as a meal.
 export const MEAL_CHOICES = ['—', ...MEALS, 'Gluten-Free'];
+/** What a picker offers: no "not answered" entry, because a guest with no pick eats Standard (lib/guestMeal). */
+export const MEAL_PICKS = MEAL_CHOICES.filter((m) => m !== '—');
 
 // Thanked and skipped are one state, never two (reviewer 12/12/2026: Enter on a skipped token left both true): a write that
 // thanks a guest clears skipped, and one that skips clears thanked, unless the write already says both.
@@ -290,9 +293,11 @@ const thanksExclusive = (fields) => {
  * One field (or several) on one guest. The kids count is the engine's portion
  * knob (kids eat lighter), so it follows the roster on every write.
  */
-export function guestFieldEdit(event, i, fields, msg) {
+export function guestFieldEdit(event, i, fields, msg, { now } = {}) {
   const f = thanksExclusive(fields);
-  const gs = ((event && event.guests) || []).map((g, ix) => (ix === i ? { ...g, ...f } : g));
+  const was = (event && event.guests) || [];
+  // A contact added to a guest who had none, once the invite is out, is stamped (lib/contactAdded).
+  const gs = stampContactAdded(event, was, was.map((g, ix) => (ix === i ? { ...g, ...f } : g)), now);
   return { patch: { guests: gs, kidsCount: kidsCountAfterRoster(event, gs) }, msg };
 }
 
@@ -301,10 +306,11 @@ export function guestFieldEdit(event, i, fields, msg) {
  * Calling guestFieldEdit once per guest would each start from the same roster, so the last write would win; this is one pass.
  * An index not on the roster is ignored. One guest through here is guestFieldEdit exactly.
  */
-export function guestsFieldEdit(event, indices, fields, msg) {
+export function guestsFieldEdit(event, indices, fields, msg, { now } = {}) {
   const on = new Set(indices);
   const f = thanksExclusive(fields);
-  const gs = ((event && event.guests) || []).map((g, ix) => (on.has(ix) ? { ...g, ...f } : g));
+  const was = (event && event.guests) || [];
+  const gs = stampContactAdded(event, was, was.map((g, ix) => (on.has(ix) ? { ...g, ...f } : g)), now);
   return { patch: { guests: gs, kidsCount: kidsCountAfterRoster(event, gs) }, msg };
 }
 
@@ -334,7 +340,7 @@ export function listToggleEdit(event, i, field, item, who) {
 /** A meal for the guest ('meal') or their +1 ('plusOneMeal'); `who` is the name said back. */
 export function mealEdit(event, i, field, m, who) {
   const name = who || 'Guest';
-  return guestFieldEdit(event, i, { [field]: m }, m === '—' ? name + '’s meal cleared — counts as unanswered.' : name + ' → ' + m + ' — the meal tally keeps count.');
+  return guestFieldEdit(event, i, { [field]: m }, m === '—' ? name + '’s meal cleared — back to Standard.' : name + ' → ' + m + ' — the meal tally keeps count.');
 }
 
 /** The line when a child is added to a guest's party. */

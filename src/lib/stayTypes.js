@@ -1,3 +1,4 @@
+import { tripKind } from './tripCopy';  // itself import-free, so this stays a leaf the guest invite can load
 // ─── THE STAY TYPES, ONE TABLE (owner 12/15/2026: "for trips food seems incomplete for types of stays") ─────────────
 // A trip's food is not one shape. An all-inclusive resort covers the meals; a hotel covers a room and maybe breakfast; a rental
 // house has a kitchen and someone cooking; a cruise has dining and a specialty request. Before this table the app could record
@@ -6,7 +7,7 @@
 // ONE TABLE, ONE READER. Every stay type is a row below. The stay is ONE field on the event (`event.stayType`, an id from this
 // table); an old event with none reads as before: `stayTypeOf` falls back to the "How are guests staying?" answer, and with
 // neither it is null, which is today's behavior (nothing here changes). The food page, the food asks, the kitchen and the
-// meal plans offered all read this table; nothing else lists a stay type. A LEAF: no imports, so the guest invite can load it.
+// meal plans offered all read this table; nothing else lists a stay type. A LEAF: no imports but tripCopy's one trip test, so the guest invite can load it.
 //
 // Fields, per stay:
 //   kitchen   true | false | null   a kitchen the host cooks in (null: unknown, the host is asked)
@@ -77,10 +78,27 @@ export function mealPlansOffered(event, allIds) {
 /** The event patch that records a stay: the one field. "How are guests staying?" stays its own question (how guests book). */
 export const stayPatch = (id) => (stayType(id) ? { stayType: id } : null);
 
-/** What the Food page says when there is no kitchen: "Eaten out" unless the stay itself serves the meals (all-inclusive, a cruise).
+/** The trip's word for meals with no kitchen, ONCE (owner 12/17/2026: "Eaten out" reads as British, and in America can mean something else).
+ *  DINING_OUT is the hero figure; EAT_OUT finishes a sentence ("with no kitchen, you will eat out"). Every reader takes them from here. */
+export const DINING_OUT = 'Dining out';
+export const EAT_OUT = 'you will eat out';
+
+/** What the Food page says when there is no kitchen: "Dining out" unless the stay itself serves the meals (all-inclusive, a cruise).
  *  hideSourcing is true on EVERY no-kitchen stay: "How it’s sourced · Grocery · one-stop" is a shopping answer, and a hotel has nothing to shop for (12/16/2026, couples food walk gap 1). */
 export function noKitchenWords(event) {
   const s = stayTypeOf(event);
-  if (s && s.meals === 'all') return { figure: 'Meals included', line: 'No shopping list here: the stay serves the meals.', guide: 'The stay serves the meals, so there is nothing to shop for.', hideSourcing: true };
-  return { figure: 'Eaten out', line: 'No shopping list here: no kitchen on this trip, so meals are eaten out.', guide: 'Nothing to shop for, so there is no bought count to keep.', hideSourcing: true };
+  if (s && s.meals === 'all') return { figure: 'Meals included', line: 'No shopping list here: the stay serves the meals.', guide: 'The stay serves the meals, so there is nothing to shop for.', hideSourcing: true,
+    // The card (?neu=1) and the sheet's line say what is true: the meals come with the stay, so no caterer and no dishes to bring (12/17/2026).
+    card: { title: 'Nothing to shop for', line: 'The stay serves the meals, so there is no list to keep.', doors: false },
+    sheet: 'Meals are included: the stay serves them, so there is nothing to shop for.' };
+  // A TRIP with no kitchen and no meals served eats out: no caterer to hire and no dishes to bring (owner 12/17/2026). A party that is not a trip
+  // (a wedding weekend with a room block) keeps the card and its doors: its day may still need a caterer.
+  const trip = !!tripKind(event);
+  return { figure: DINING_OUT, line: `No shopping list here: no kitchen on this trip, so ${EAT_OUT}.`, guide: 'Nothing to shop for, so there is no bought count to keep.', hideSourcing: true,
+    card: trip
+      ? { title: 'Nothing to shop for', line: `No kitchen on this trip, so ${EAT_OUT}. What you plan for meals is under Food across the trip.`, doors: false }
+      : { title: 'No shopping list here', line: 'There is no kitchen to cook in. What the day needs is a caterer, or food people bring ready to eat.', doors: true },
+    sheet: trip
+      ? `Nothing to shop for: there is no kitchen on this trip, so ${EAT_OUT}.`
+      : 'No shopping list here — there is no kitchen to cook in. What the day needs is a caterer, a restaurant, or a room that feeds people.' };
 }

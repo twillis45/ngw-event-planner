@@ -76,7 +76,8 @@ describe('the sheets are tokens only, scoped, with no gradient', () => {
     expect(read('neu.css')).toContain("@import './neu-money-sheets.css';");
   });
   it('uses the state tokens, not colours of its own', () => {
-    for (const t of ['--neu-raise-sm', '--neu-press', '--neu-now', '--neu-glow-now', '--neu-led-size', '--neu-r-key', '--neu-r-card', '--neu-ring-pick', '--neu-lit-hi'])
+    // --neu-ring-pick left this list 12/17/2026: the selected look is ONE recipe now (neu-selected.css, owner 12/16), so the sheets no longer hand-roll a selected shadow.
+    for (const t of ['--neu-raise-sm', '--neu-press', '--neu-now', '--neu-glow-now', '--neu-led-size', '--neu-r-key', '--neu-r-card', '--neu-lit-hi'])
       expect(CSS).toContain(t);
     expect(body).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|gradient\(/);
   });

@@ -28,8 +28,11 @@ for (const [tag, w, h] of [['phone', 390, 844], ['desktop', 1440, 900]]) {
     // fill the first traveler: a name, two allergies, a diet
     const first = pt.locator('[data-traveler="0"]');
     await first.getByLabel(/Name as it is on their ID/).fill('Sam Lee'); await first.getByLabel(/Name as it is on their ID/).blur();
+    // allergies and diets are one row and a key each (CompactOptions); the key opens the list
+    await first.getByRole('button', { name: /^Add allergies/ }).click();
     await first.getByRole('button', { name: 'Nut allergy', pressed: false }).click();
     await first.getByRole('button', { name: 'Shellfish' }).click();
+    await first.getByRole('button', { name: /^Add diets/ }).click();
     await first.getByRole('button', { name: 'Vegetarian' }).click();
     await expect(first.getByRole('button', { name: 'Nut allergy' })).toHaveAttribute('aria-pressed', 'true');
     await expect(first.getByRole('button', { name: 'Shellfish' })).toHaveAttribute('aria-pressed', 'true');

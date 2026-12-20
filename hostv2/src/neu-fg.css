@@ -12,6 +12,5 @@
 }
 [data-neu] .neu-fg-answer:active{ box-shadow:var(--neu-press); }
 [data-neu] .neu-fg-answer:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
-[data-neu] .neu-fg-answer.is-on{ box-shadow:var(--neu-press), var(--neu-c-rim-carve); }
 [data-neu] .neu-fg-answer.is-on .neu-vp-rn{ font-weight:600; color:var(--neu-c-ink); }
 [data-neu] .neu-fg-pick{ flex:none; font-size:var(--neu-ty-small); font-weight:700; color:var(--neu-c-ink); }

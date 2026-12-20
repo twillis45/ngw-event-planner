@@ -162,6 +162,8 @@
 .gk .sendbody > .link { display: block; min-height: 44px; }
 .gk .sendbody .row.one .link { margin-left: 16px; }
 .gk .done.warnline { color: var(--warn); }
+/* THE SAVED LINE STAYS WHERE SHE IS LOOKING (audit 12/17/2026, D5): after a swipe-Remove far down a long list, its Undo sat off screen at the top of the page. Pinned to the top of the scrolling page while it shows. */
+.gk [data-guests] > [data-done] { position: sticky; top: 0; z-index: 3; margin: 0 0 12px; padding: 12px 0; background: var(--neu-c-page, var(--bg)); }
 .gk [data-copy-invite] .link { margin-left: auto; min-height: 44px; padding: 0 4px; }
 /* Updates and questions. */
 .gk .row.update { align-items: flex-start; }
@@ -358,6 +360,19 @@
 .gk .gap { margin-top: 12px; }
 .gk .sub2 { color: var(--ink-2); }
 .gk .row .nm small { display: block; color: var(--ink-3); font-size: .875rem; margin-top: 2px; line-height: 1.35; }
+/* EVERYTHING THAT WENT OUT: EACH ROW IS A STACK (owner 12/18/2026: "Demo Guest copy is cramped here"). The person on
+   line 1, what it was on line 2 (one line, an ellipsis, the full text in its title), how and when on line 3 in the
+   smaller ink; the status top right on one line. A status over 18 characters ("Invited — not signed in yet") may
+   wrap inside its own column, as every long value does (.gk .row .val). Scoped here so no other list changes.
+   Guard: e2e/wentOutRowsAreStacked. */
+.gk [data-went-out] .row { align-items: flex-start; }
+.gk [data-went-out] .row .nm { flex: 1 1 0; overflow-wrap: anywhere; }   /* a long address wraps inside its column instead of running under the status */
+.gk [data-went-out] .row .nm small[data-went-line="what"] { font-size: .875rem; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gk [data-went-out] .row .nm small[data-went-line="how"] { font-size: .8125rem; margin-top: 0; }
+.gk [data-went-out] .row .nm small[data-went-line="how"]::first-letter { text-transform: uppercase; }
+.gk [data-went-out] .row .nm small[data-went-line="how"] > span { white-space: nowrap; }
+.gk [data-went-out] .row .val { flex: none; align-self: baseline; max-width: none; white-space: nowrap; font-size: .9375rem; }
+.gk [data-went-out] .row .val[data-went-long] { flex: 0 1 auto; max-width: 45%; white-space: normal; }
 /* Contact comes with the name (owner, 12/5/2026): the row's reach line and the paste preview's plain line. */
 .gk .row .nm small.reach.add { color: var(--accent); font-weight: 500; }
 .gk .row .nm small.reach.check, .gk .row .nm small.warn { color: var(--warn); }

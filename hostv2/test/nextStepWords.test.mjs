@@ -12,7 +12,7 @@ const LIB = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'lib', 'next
 
 describe('Next step card wording', () => {
   it('the line under the headline is given the hero\'s own subject', () => {
-    expect(SHELL).toMatch(/heroLate: heroLateSubject\(q0\)/);
+    expect(SHELL).toMatch(/heroLate: heroLateSubject\(q0, event\)/);
   });
   it('a payments bundle names its vendors before "See all"', () => {
     const a = SHELL.indexOf('heroOwedRows(a, event)');

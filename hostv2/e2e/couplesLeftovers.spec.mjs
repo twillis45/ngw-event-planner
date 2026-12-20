@@ -39,8 +39,8 @@ for (const [w, h] of VPS) {
     expect(food, 'no menu call when the stay serves the meals').not.toMatch(/menu call|The menu\b/i);
     expect(food, 'no Dietary needs row: the stay is told by its own question').not.toMatch(/Dietary needs/);
     expect(food, 'no "typical guess" sizing beside a figure that is not a size').not.toMatch(/Sized to a typical guess/);
-    expect(food, 'the stay’s questions are still the host’s').toMatch(/Answer the 3 stay questions/);
-    if (w === 1440) expect(food).toMatch(/Stay questions/);   // at 390 the path is folded under "0 of 1 done"
+    expect(food, 'the stay’s questions are still the host’s').toMatch(/Answer the 3 meal questions/);
+    if (w === 1440) expect(food).toMatch(/Meal questions/);   // at 390 the path is folded under "0 of 1 done"
   });
 
   test(`3. rental couples at ${w}: one reading of the food, sourcing only once a meal is cooked in`, async ({ page }) => {

@@ -101,9 +101,9 @@ describe('the meals around the dinner', () => {
     const b = aroundMeals(SF({ ...RENTAL, tripMeals: { plan: 'dinners', meals: { '2027-06-16:lunch': 'out' } } }), { celebration: true });
     expect(b.counts).toEqual({ house: 4, out: 2, own: 1 });
   });
-  test('who pays defaults from "Who pays for what"', () => {
-    expect(mealsOutPayer(SF())).toBe('each');
-    expect(mealsOutPayer(SF({ costSharing: { mode: 'pooled-dues' } }))).toBe('host');
+  test('who pays is the host\'s pick only: never derived from a shared pool (D6, 12/17/2026)', () => {
+    expect(mealsOutPayer(SF())).toBe(null);
+    expect(mealsOutPayer(SF({ costSharing: { mode: 'pooled-dues' } }))).toBe(null);
     expect(mealsOutPayer(SF({ tripMeals: { payer: 'split' } }))).toBe('split');
   });
 });
@@ -111,7 +111,7 @@ describe('the meals around the dinner', () => {
 describe('the two-layer money, one calculation', () => {
   const est = { low: 670, high: 1585 };
   test('each pays: out is $0 to the host, house meals need a price source, own is $0', () => {
-    const m = tripFoodMoney(SF({ ...RENTAL, tripMeals: { plan: 'dinners' } }), { foodEstimate: est });
+    const m = tripFoodMoney(SF({ ...RENTAL, tripMeals: { plan: 'dinners', payer: 'each' } }), { foodEstimate: est });
     expect(m.celebration).toMatchObject({ low: 670, high: 1585, basis: 'spread', title: 'Mom’s 80th dinner' });
     const by = Object.fromEntries(m.around.rows.map((r) => [r.mode, r]));
     expect(by.out).toMatchObject({ count: 1, low: 0, high: 0, payer: 'each' });
@@ -119,6 +119,12 @@ describe('the two-layer money, one calculation', () => {
     expect(by.own).toMatchObject({ count: 2, low: 0, high: 0 });
     expect([m.totalLow, m.totalHigh]).toEqual([670, 1585]);
     expect(m.unpricedMeals).toBe(4);
+  });
+  test('nobody said who pays: the meal out is unpriced and asks, never $0 or the host\'s (D6)', () => {
+    const m = tripFoodMoney(SF({ ...RENTAL, costSharing: { mode: 'pooled-dues' }, tripMeals: { plan: 'dinners' } }), { foodEstimate: est });
+    const out = m.around.rows.find((r) => r.mode === 'out');
+    expect(out).toMatchObject({ count: 1, payer: null, low: 0, high: 0, needsPriceSource: true, unpriced: 1 });
+    expect(m.unpricedMeals).toBe(4 + 1);
   });
   test('you cover them: a dinner out is the restaurant rate per head; a lunch out has no source', () => {
     const m = tripFoodMoney(SF({ ...RENTAL, tripMeals: { plan: 'dinners', payer: 'host', meals: { '2027-06-16:lunch': 'out' } } }), { foodEstimate: est });

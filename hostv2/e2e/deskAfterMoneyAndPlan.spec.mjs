@@ -92,7 +92,7 @@ for (const vp of WIDE) test('After at ' + vp.name + ': one head, the plates fill
     await expect(id).toContainText('Rosa’s Harvest Dinner');
     const lines = await id.evaluate((el) => { const lh = parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.4; return Math.round(el.getBoundingClientRect().height / lh); });
     expect(lines, 'the id line is one line').toBe(1);
-    const h1 = await rect(page.locator('[data-after-steps] h1'));
+    const h1 = await rect(page.locator('[data-after-steps] h1:not([data-screen-name])'));
     const idr = await rect(id);
     expect(h1.y, 'the title is under the id line').toBeGreaterThanOrEqual(idr.bottom - 1);
   });
@@ -150,13 +150,14 @@ for (const vp of WIDE) for (const [what, ev] of [['on budget', MONEY], ['over bu
     await boot(page, vp, ev); await leaveCalm(page);
     await openSectionByName(page, 'Your money'); await page.waitForTimeout(900);
     const cols = page.locator('[data-vp="money"]'); await expect(cols).toBeVisible();
-    await test.step('one head: Back and the title on ONE line, nothing else stacked over the plates', async () => {
-      const back = await rectOf(page, '.gk-part .view > .navbar'); const title = await rectOf(page, '.gk-part .view .ltrow .lt');
-      expect(Math.abs((back.y + back.h / 2) - (title.y + title.h / 2)), 'Back and the title share a line').toBeLessThanOrEqual(4);
+    await test.step('no head over the plates (12/18/2026, panelTopsAlign): the sidebar is the way back, so Back and the title are not drawn; the plates start on the stage’s top; the menu stays', async () => {
       const a = await rectOf(page, '[data-vp="money"] > .neu-vp-a');
-      const heads = await page.locator('.gk-part .view :is(h1,h2,h3):visible').evaluateAll((els) => els.filter((e) => !e.closest('[data-vp]')).map((e) => ({ t: e.textContent.trim(), b: e.getBoundingClientRect().bottom })));
-      expect(heads.length, 'headings outside the plates: ' + JSON.stringify(heads)).toBe(1);
-      expect(heads[0].b, 'the one head is above the plates').toBeLessThanOrEqual(a.y);
+      expect(a.y, 'the plates start on the stage’s top padding, level with the sidebar').toBe(vp.padY);
+      expect(await page.locator('.gk-part .view > .navbar').isVisible(), 'Back is not drawn on this stage').toBe(false);
+      const heads = await page.locator('.gk-part .view :is(h1,h2,h3):visible').evaluateAll((els) => els.filter((e) => !e.closest('[data-vp]') && !e.closest('.ltrow')).map((e) => e.textContent.trim()));
+      expect(heads, 'no heading over the plates').toEqual([]);
+      await expect(page.locator('.gk-part .view .ltrow .lt'), 'the title stays in the page for a screen reader').toHaveText('Your money');
+      await expect(page.locator('.gk-part .view .ltrow .ic'), 'the ⋯ menu stays').toBeVisible();
     });
     await test.step('the one lit key is inside the left plate', async () => {
       const lit = page.locator('.gk-part .neu-af-cta:visible'); expect(await lit.count(), 'one lit key').toBe(1);

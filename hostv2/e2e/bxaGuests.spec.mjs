@@ -1,7 +1,7 @@
 // ─── GUESTS ON A WIDE SCREEN: REPLIES BESIDE UPDATES AND QUESTIONS (?neu=1; canvas BX-guests-D 1440x900 and BX-guests-IL 1180x820) ──────
 // The canvas puts the reply ring (GI13) beside Updates and questions (GA1). The ring, its four readouts and the one lit key are measured
-// against neuTokens.json and against the plan's own guests (nothing is invented: the numbers are the list's); "Open the room" shows every
-// guest as a token on the same plate and a guest tapped there opens on the right. Each screen is saved to review-shots/bxa-guests/ and the
+// against neuTokens.json and against the plan's own guests (nothing is invented: the numbers are the list's); the guests themselves are the left plate
+// (12/17/2026: no "Open the room" key), each a token, and a guest tapped there opens on the right. Each screen is saved to review-shots/bxa-guests/ and the
 // neumorphism audit (R7: nothing covers a control) runs on both plates. Made-up plan only (@example.com).
 import fs from 'node:fs';
 import { test, expect, settled, dateIn, openSectionByName, sheetSettled } from './fixtures.mjs';
@@ -64,13 +64,15 @@ for (const vp of VIEWPORTS) test('Guests, replies beside updates and questions, 
     await expect(left.locator('[data-stat="Coming"] b')).toHaveText('4');
     await expect(left.locator('[data-stat="No reply"] b')).toHaveText('2');
     await expect(left.locator('[data-stat="Can’t"] b')).toHaveText('1');
-    await expect(left.locator('[data-stat="Open"] b')).toHaveText('5');                  // 12 planned, 7 named
-    expect(await css(page, '[data-stat="Coming"]', 'minHeight')).toBe(px(TOK.size.stat));
+    // 12/18/2026 (tablet pair): the "Open" readout is the plate's own "5 seats open" line (12 planned, 7 named), said once; a readout is a key's height (statKey).
+    await expect(left.locator('[data-neu-g-counts], [data-gp-pane="replies"]').first()).toContainText('5 seats open');
+    expect(await css(page, '[data-stat="No reply"]', 'minHeight')).toBe(px(TOK.size.statKey));
     // the arcs paint: the ring's gradient names the status tokens, never a colour of its own
     expect(await left.locator('.neu-gp-arcs').evaluate((el) => el.getAttribute('style'))).toMatch(/var\(--neu-status-done\)[\s\S]*var\(--neu-status-now\)/);
-    await expect(here.locator('.neu-af-cta')).toHaveCount(1);                              // ONE lit key on the screen
-    expect(await css(page, '[data-gp-nudge]', 'height')).toBe(px(TOK.size.cta));
-    await expect(left.locator('[data-gp-nudge]')).toContainText('Sam and Lena');
+    // 12/18/2026: the one lit key is the page's action in the top bar (UX_13 §2), not the foot of the left plate.
+    await expect(page.locator('.action [data-gp-nudge]')).toHaveCount(1);                  // ONE lit key on the screen
+    await expect(page.locator('.action [data-gp-nudge]')).toHaveText('Nudge the 2 you can reach');   // the approved top-bar key: the count, no names (the old plate-foot key added " · Sam and Lena")
+    await expect(left.locator('[data-gp-nudge]')).toHaveCount(0);
     await audit(page, '[data-gp-pane="replies"]', 'the replies plate');
     await shot(page, vp, '1-replies-and-updates');
   });
@@ -81,13 +83,12 @@ for (const vp of VIEWPORTS) test('Guests, replies beside updates and questions, 
     expect.soft(await neuAudit(page, '[data-gp-pane="updates"]'), 'the updates plate').toEqual([]);
   });
 
-  await test.step('Open the room: every guest is a token on the left plate; one tap on a guest opens them on the right', async () => {
-    await left.locator('[data-gp-room]').click();
-    await expect(left.locator('[data-neu-g-room] .neu-g-tok')).toHaveCount(7);
+  await test.step('the guests are on the left plate without a tap: every guest is a token, and one tap on a guest opens them on the right', async () => {
+    await expect(left.locator('[data-gp-list] [data-neu-g-room] .neu-g-tok')).toHaveCount(7);
+    await expect(left.getByText('Open the room')).toHaveCount(0);
     await left.locator('.neu-g-tok', { hasText: 'Ana' }).first().click();
     await expect(right.locator('[data-gp-detail]')).toContainText('Ana Ruiz');
-    await shot(page, vp, '2-the-room');
-    await left.locator('[data-gp-summary]').click();
     await expect(left.locator('[data-gp-ring]')).toBeVisible();
+    await shot(page, vp, '2-a-guest-opened');
   });
 });

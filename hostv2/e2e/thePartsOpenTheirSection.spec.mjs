@@ -39,7 +39,7 @@ test('a handled part opens its section: Date & time, Where it happens, Guests', 
   for (const [name, sheetText] of [['Date & time', /date/i], ['Where it happens', /venue|where/i], ['Guests', /guests/i]]) {
     await openPanel(page);
     const row = part(page, name);
-    await expect(row, name).toContainText('handled');
+    await expect(row, name).toContainText(/set/i);
     expect(await row.evaluate((e) => e.tagName), `${name} is a button`).toBe('BUTTON');
     await row.click();
     const sh = partSurface(page);
@@ -58,6 +58,8 @@ test('the panel speaks to hosts: no word about how the app counts', async ({ bro
   for (const dev of [/this count reads/i, /read from the same list/i, /won.t match/i, /counts once here/i, /keep their own counts/i, /one job can close two parts/i]) {
     expect(t, String(dev)).not.toMatch(dev);
   }
-  await expect(page.locator('#whats-counted')).toContainText(/Your plan, part by part/i);
+  // The headline reads the one count; the old "Your plan, part by part" heading is gone (owner 12/17/2026).
+  await expect(page.locator('#whats-counted [data-wc-head]')).toHaveText(/still open|is still open|is set|is late|Nothing is set yet/);
+  await expect(page.locator('#whats-counted')).not.toContainText(/part by part/i);
   await ctx.close();
 });

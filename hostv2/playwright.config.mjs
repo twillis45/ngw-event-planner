@@ -26,6 +26,24 @@ const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewports, 1440x900, 860x430 and 1920x1080, dark (every content plate starts on the sidebar's top line; owner 12/18/2026).
+  '**/panelTopsAlign.spec.mjs',
+  // Its own viewports, eleven sizes from 2560x1440 to 390x844, dark (on the rail: exactly one screen name, no Back link, no page title over the plates, the ⋯ inside its plate; with no rail: Back and title stay; owner 12/18/2026).
+  '**/noBackNoTitleOnTheRail.spec.mjs',
+  '**/railKeysReachable.spec.mjs',
+  // Its own viewports, 1280x720 to 2560x1440 plus 1180x820 and 1194x834, dark (the first plate is one width on every rail screen, a fade on a scrolling two-pane plate that adds no scroll; owner 12/18/2026, slice 2).
+  '**/oneMiddlePlateWidth.spec.mjs',
+  // Its own viewports, 1280x720 to 2560x1440, dark (the plates of every rail screen: one gutter apart, one inset at the group's ends; owner 12/18/2026, slice 2).
+  '**/onePlateGutter.spec.mjs',
+  // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (Everything that went out: each row is a stack, person, what it was, how and when, the status beside it, measured and looked at; owner 12/18/2026).
+  '**/wentOutRowsAreStacked.spec.mjs',
+  // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (Next step draws the plan's parts once: the bar above the card on an iPad and a desktop, the strip on the phone; owner 12/17/2026).
+  '**/oneProgressBarOnNextStep.spec.mjs',
+  // Its own viewports, 390x844, 820x1180, 1194x834 and 1440x900, dark and light (select several guests: the bar and the check rows measured, and looked at; owner 12/17/2026, slice 3).
+  '**/guestsSelectManyMeasured.spec.mjs',
+  '**/guestsTablet.spec.mjs',   // its own viewports, 820x1180, 768x1024, 834x1194, 1024x768, 600 to 1440, dark and light (Guests at tablet widths: two plates; owner 12/18/2026).
+  // Its own viewports, 390x844 and 1440x900, dark and light (What's counted rebuilt: open parts first, set parts as keys, one Close, the strip and the sidebar header navigate; owner 12/17/2026).
+  '**/theWhatsCountedPanel.spec.mjs',
   // Its own viewports, 1440x900 and 390x844, dark (every hero headline fits its plate: at most 3 lines, no word split across lines, no orphan last line, inside the plate; owner 12/16/2026).
   '**/everyHeroHeadlineFitsItsPlate.spec.mjs',
   // Its own viewports, 390x844 and 1440x900 (the one lit key names the next work on every Your plan page; owner 12/16/2026).
@@ -34,14 +52,26 @@ const SELF_PINNED = [
   '**/aPlateHeaderNeverOrphansItsNextLine.spec.mjs',
   // Its own viewports, 390x844 and 1440x900 (the lit key's before/after crops; skipped unless KN_SHOTS is set).
   '**/theLitKeyCrops.spec.mjs',
+  // Its own viewports, 390x844 and 1440x900 (a venue outside the US found by name, and a venue's website read and confirmed; the geocoder and the read endpoint are mocked; owner 12/15/2026).
+  '**/aVenueFoundByNameOrSite.spec.mjs',
+  '**/_venueFindCapture.spec.mjs',
   // Its own viewports, 1440x900, 820x1180 and 390x844, dark and light (the small slice rule: a line that is 0.2% of the plan is still drawn, listed and named; owner 12/15/2026).
   '**/smallSlices.spec.mjs',
   // Its own viewports, 1440x900 and 390x844 (the small slice rule's side-by-side; skipped unless SS_TAG is set).
   '**/smallSlicesComposite.spec.mjs',
   // Its own viewports, 320x568, 390x844, 820x1180, 1180x820 and 1440x900, depth dark and light and the default look (the Space, seats & helpers sheet rebuilt: one hero, one row per place item, seating as a result, helpers as people, a measured hierarchy; owner 12/15/2026).
   '**/spaceSheetIsRebuilt.spec.mjs',
+  // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (the Space sheet's Waiting on list and Set up area, Option 2 "People and things": measured rows, screens, taps, targets, text, contrast, theme; owner 12/18/2026).
+  '**/spacePeopleAndThings.spec.mjs',
+  // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (Calls to make, option C: the card, the open-call rows, one lit key, two-step settling; owner 12/17/2026).
+  '**/callsOptionC.spec.mjs',
+  // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (the Venue page says the place once: the name, then the one address; the rows are status only; owner 12/18/2026).
+  '**/theVenuePageSaysItOnce.spec.mjs',
   // Its own viewports, 390x844, 820x1180, 1180x820, 1440x900, 1920x1080 and 2560x1440, depth dark, depth light and the default look (the first-run splash fits wide screens and desktops: centered, to the measure, token type, one hero, a way on; owner 12/15/2026).
   '**/theSplashFitsWideScreens.spec.mjs',
+  // Its own viewports, 1440x900, 820x1180 and 390x844, dark and light (a long pick-several list is one row and a key: Who's going, allergies and diets; owner 12/16/2026).
+  '**/compactOptions.spec.mjs',
+  '**/compactOptionsMeasure.spec.mjs',
   // Its own viewports, 390x844 and 820x1180 to 2560x1440, depth dark and light (the splash's period still drops: sampled every frame, motion on and off; owner 12/15/2026).
   '**/theSplashPeriodDrops.spec.mjs',
   // Its own viewports, 390x844 and 1024x900 to 3840x1440, depth dark and light (the splash is a square full-bleed surface on a desktop: radius 0, the viewport's four edges, no seam; owner 12/16/2026).
@@ -58,6 +88,8 @@ const SELF_PINNED = [
   '**/thePhoneFixes.spec.mjs',
   // Its own phone viewports (the measured phone survey of every screen; skipped unless PHONE_SWEEP_REPORT=1 or PHONE_SWEEP_STRICT=1).
   '**/thePhoneSweep.spec.mjs',
+  // Its own viewports, 1440x900 and 390x844, dark and light (every selected control is pressed in with the 3px bar; the crawl over the app's own screens; ?neu=1, owner 12/16/2026).
+  '**/everySelectedIsOneRecipe.spec.mjs',
   // Its own viewports, 820x1180, 1180x820, 1440x900 and 1920x1080 (the shell, Next step, Your plan and the calm entry at iPad and desktop widths, ?neu=1, owner 12/12/2026).
   '**/theShellAtIpadAndDesktopWidths.spec.mjs',
   // Its own viewports, 1440x900, 1180x820 and the phone for contrast (Your plan as master and detail: the keys and the open section's plate, ?neu=1, canvas YP1-D / YP1-IL, owner 12/12/2026).
@@ -68,6 +100,12 @@ const SELF_PINNED = [
   '**/heroTellsTheTruth.spec.mjs',
   // Its own viewports, 1440x900, 1180x820, 820x1180 and 390x844, dark and light (the seating ask has a door: the Next step hero over a confirmed guest with no seat opens Seats; the sweep over every other ask that no hero is a dead end; ?neu=1, owner 12/15/2026).
   '**/theSeatAskHasADoor.spec.mjs',
+  // Its own viewports, 1440x900, 1180x820 and 390x844, dark and light (the Guests header + and ⋯ open their sheets on the pair look; owner 12/15/2026).
+  '**/theGuestsHeaderKeysOpen.spec.mjs',
+  // Its own viewports, 1440x900 and 390x844, dark and light (the in-place guest panel on Seats and Food; owner 12/15/2026).
+  '**/theGuestPanelIsInPlace.spec.mjs',
+  // Its own viewports, 390x844 and 1440x900, dark and light (the roster stays under a waiting Guests question; owner 12/15/2026).
+  '**/theRosterStaysUnderAQuestion.spec.mjs',
   // Its own viewports, 1440x900, 1180x820, 820x1180 and 390x844, mouse and touch (a name dragged onto a table, owner 12/15/2026).
   '**/draggingANameToATable.spec.mjs',
   // Its own viewports, 1440x900, 1180x820, 820x1180 and the phone (money and food on a tablet and a laptop, ?neu=1, canvas MN-D, MN-IL, FD-D, FD-IL, FD-IP, owner 12/12/2026).
@@ -202,6 +240,10 @@ const SELF_PINNED = [
   '**/theGuestsPageKeepsItsOneButton.spec.mjs',
   // Its own viewport, 390 (a shared link has no late guests, R1 12/3/2026).
   '**/aSharedLinkHasNoLateGuests.spec.mjs',
+  // Its own viewport, 390 (a contact added after the invite went out brings the key back, owner 12/18/2026).
+  '**/aContactAddedAfterTheInviteBringsTheKeyBack.spec.mjs',
+  // Its own viewport, 390 (the old invite sheet sends to the late guest only, 12/18/2026).
+  '**/theOldInviteSheetSendsToTheLateGuestOnly.spec.mjs',
   // Its own viewport, 390 (a shared-link guest is nudged by text, owner 12/3/2026).
   '**/aSharedLinkGuestIsNudgedByText.spec.mjs',
   // Its own viewports, 390 and 1194, on its own 5277 bundle (a signed-in host is never told to sign in, owner's iPad 12/8/2026).
@@ -468,6 +510,8 @@ const SELF_PINNED = [
   // Its own viewports, 1440x900 and 390x844 (next-through: the shopping line at 1440, 820 and 390, a calendar step at 820 and 390, owner 12/15/2026).
   '**/nextThroughShopping.spec.mjs',
   '**/nextThroughCalendarStep.spec.mjs',
+  // Its own viewports, 1440x900 and 390x844, dark (a click on an item lands on the item: the calm entry's rows, the board's Book the DJ, the Calendar's money rows and a step's sheet; owner 12/18/2026).
+  '**/clicksLandOnTheItem.spec.mjs',
 ];
 
 // VIEWPORT-INDEPENDENT specs — deliberately a separate list from SELF_PINNED,

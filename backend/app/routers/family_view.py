@@ -47,9 +47,11 @@ MIN_FAMILY_CODE = 24
 # The place line's parts are those venueFor reads, so the page prints the line
 # the host's app prints (audit 2, lane E P0-4). A private home's street parts
 # are taken out first (outward.without_home_street): family reads its town.
+# Who hosts is NOT listed here: family_projection sends the computed `hostName`
+# (outward.host_name_for), never the raw `hostNames`, which can be an address.
 WHEN_WHERE = ("name", "type", "date", "endDate", "startTime", "timeOfDay", "endTime", "venue",
               "venueAddress", "venueStreet", "venueCity", "venueState", "venueZip", "venueKind",
-              "venueConfirmed", "address", "hostNames", "dressCode",
+              "venueConfirmed", "venueRegion", "venueCountry", "venueCountryName", "address", "dressCode",
               "parking", "parkingNotes", "hashtag", "guestEstimate", "guestCount")
 
 

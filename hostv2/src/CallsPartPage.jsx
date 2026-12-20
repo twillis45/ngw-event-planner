@@ -15,6 +15,7 @@ import { questionFrom } from '@app/lib/askVoice';
 import { engineGo } from './partsEngine.js';
 import NeuCalls from './NeuCalls.jsx';
 import { neuIsOn } from './DoneCard.jsx';
+import { NeuStartToFinish } from './NeuVpParts.jsx';
 import { partPathFor } from './partPathFor.js';
 
 export const CALLS_TITLE = 'Calls to make';
@@ -63,16 +64,20 @@ export default function CallsPartPage({ event, board, ordered, ndFor, engine, a,
   const neu = neuIsOn();
   // A call picked from the row of keys leads the page in its place: its answers are the page's one action.
   const selRow = neu && sel ? list.find((r) => r.id === sel) || null : null;
-  // TWO PLATES (canvas BX-calls): from 1024 with nothing docked beside the page, the call in front of you and the next one sit side by
-  // side, each with its answers (PartsKitV2 sets common.pair); the figure moves onto the plates, so the page's own hero steps aside.
-  const pair = !!(neu && common && common.pair && (leadRow || selRow));
-  const neuCard = neu ? <NeuCalls pair={pair} list={list} settled={locked} leadRow={leadRow} selRow={selRow} onSel={setSel} engineLead={engine && !leadRow && !selRow && engine.lead && (engine.lead.pick || engine.lead.reason) ? engine.lead : null} ndFor={ndFor} a={a} openCall={openCall} /> : null;
+  // OPTION C (owner 12/17/2026): the old two plates are gone. The call in front of you is a card and every open call a row beside it from 1280
+  // (stacked under), so the page's own hero and its guide sentence step aside: the count is said once, by Start to finish below.
+  // The page's Start to finish, one list, each row a door (a step with nothing to open is not a row that routes: UX_11 rule 6).
+  const tap = { now: leadRow ? openCall(leadRow.id) : a.calls, soon: a.calls, settled: a.calls };
+  // START TO FINISH IN THE DEPTH LOOK (owner ruling 12/17/2026, "go with your recommendations", audit C3): every other section shows its path as
+  // this one well (NeuStartToFinish: Money, Food, the desk plates); Calls hid it, so the page was the only one with no way to read its whole
+  // path. Same component, same words, the same counts partPathFor gives the sidebar. It stands under the list of open calls (option C).
+  const finish = neu ? <NeuStartToFinish steps={path.steps} tap={tap} heading="Your calls, start to finish" /> : null;
+  const neuCard = neu ? <NeuCalls list={list} settled={locked} leadRow={leadRow} selRow={selRow} onSel={setSel} finish={finish} engineLead={engine && !leadRow && !selRow && engine.lead && (engine.lead.pick || engine.lead.reason) ? engine.lead : null} ndFor={ndFor} a={a} openCall={openCall}
+    then={<EngineBlock engine={engine ? { ...engine, lead: null } : engine} />} /> : null;
   const after = neu ? (<>
     {neuCard}
-    <EngineBlock engine={engine ? { ...engine, lead: null } : engine} />
-    <PartRows data="later" rows={[
-      deferred.length ? { key: 'soon', label: 'Comes up closer to the date', val: String(deferred.length), go: a.calls } : null,
-    ]} />
+    {/* "Comes up closer to the date" and its count are a step of the well above (same words, same count, same door), so the old row for it
+        stands down here: one list (12/17/2026). The plain look still draws it. */}
   </>) : (<>
     {card}
     <EngineBlock engine={engineRest} path={path} />
@@ -88,9 +93,9 @@ export default function CallsPartPage({ event, board, ordered, ndFor, engine, a,
     ...engineGo(engine),
   };
   return (
-    <PartPage {...common} part="calls" sub={pair ? null : 'Open choices the plan is waiting on'} question={null}
+    <PartPage {...common} part="calls" sub={neu ? null : 'Open choices the plan is waiting on'} question={null}
       // The old sheet's own guide sentence (HostShellV2, the Calls hero sub line).
-      guide={pair ? null : (() => {
+      guide={neu ? null : (() => {
         const open = (board && board.open) || [];
         const od = open.filter((r) => r && r.status === 'overdue');
         const blocked = od.filter((r) => !r.assurance).length;
@@ -99,9 +104,9 @@ export default function CallsPartPage({ event, board, ordered, ndFor, engine, a,
         if (!n) return 'Each one settles in a tap below and reshapes the plan.';
         return n + (n === 1 ? ' is past its easy window' : ' are past their easy window') + (blocked ? ' — start there.' : ', so the plan is using our pick for now.');
       })()}
-      hero={pair ? null : { label: 'Open now', figure: neu ? (s.open ? s.open + ' open' : 'None open') : s.open ? s.open + ' to settle' : s.deferred ? 'Nothing needs you yet' : 'All settled' }}
+      hero={neu ? null : { label: 'Open now', figure: s.open ? s.open + ' to settle' : s.deferred ? 'Nothing needs you yet' : 'All settled' }}
       heading="Your calls, start to finish" hideEmptyPath={neu} path={neu ? { ...path, steps: [], action: leadRow || selRow ? null : path.action } : path}
-      tap={{ now: leadRow ? openCall(leadRow.id) : a.calls, soon: a.calls, settled: a.calls }}
+      tap={tap}
       go={go} after={after} moreTitle={CALLS_TITLE}
       // canvas CL5 (?neu=1): the board's order, each row with what it does
       more={[neu ? [

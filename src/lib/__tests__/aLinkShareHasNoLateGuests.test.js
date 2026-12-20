@@ -35,7 +35,7 @@ test('R1: shared by link, one Yes of three: the invite is done and Replies is cu
   expect(guestPathState(R1, { now }).lateCount).toBe(0);
   expect(p.current).toBe('replies');
   expect(p.steps.find((x) => x.k === 'invite')).toMatchObject({ state: 'done', val: 'Link shared' });
-  expect(p.action && p.action.label).not.toBe('Open your invite');
+  expect(p.action && p.action.label).not.toBe('Send your invite');
   expect(lateInvite(R1)).toBe(null);
 });
 

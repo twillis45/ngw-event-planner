@@ -170,7 +170,7 @@ describe('it never disagrees with the engine it reads', () => {
 
   test('countText is categorical — no percentage anywhere in the output', () => {
     const o = orientation(cuesFor(DATED));
-    expect(o.countText).toMatch(/^\d+ of \d+ handled$/);
+    expect(o.countText).toMatch(/^\d+ of \d+ basics set$/);
     expect(JSON.stringify(o)).not.toMatch(/\d+%/);
   });
 });
@@ -179,7 +179,7 @@ describe('the visual has a text equivalent (accessibility)', () => {
   test('it names the phase, the count and what is open', () => {
     const t = segmentsText(orientation(cuesFor(DATED)));
     expect(t).toMatch(/Active planning/);
-    expect(t).toMatch(/\d+ of \d+ handled/);
+    expect(t).toMatch(/\d+ of \d+ basics set/);
     expect(t).toMatch(/Still open:/);
   });
 
@@ -263,23 +263,23 @@ describe('hairlineLabel — names when they help, the specified count when they 
     expect(hairlineLabel(o([seg('Date & time', false), seg('Food', false), seg('Place', true)]), { calm: true }))
       .toBe('1 of 3 · Date & time and Food open, nothing due yet');
     expect(hairlineLabel(o([seg('Date & time', false), seg('Food', false), seg('Budget', false)]), { calm: true }))
-      .toBe('0 of 3 plan parts handled');
+      .toBe('0 of 3 basics set');
   });
 
   test('THREE open falls back to the count — names stop being a list', () => {
     expect(hairlineLabel(o([seg('Date & time', false), seg('Food', false), seg('Budget', false)])))
-      .toBe('0 of 3 plan parts handled');
+      .toBe('0 of 3 basics set');
   });
 
   test('the honest floor matches the Figma frame verbatim', () => {
     const five = ['Date & time', 'Place', 'Guests', 'Food', 'Budget'].map((l) => seg(l, false));
-    expect(hairlineLabel(o(five))).toBe('0 of 5 plan parts handled');
+    expect(hairlineLabel(o(five))).toBe('0 of 5 basics set');
   });
 
   // D11 (owner notes 12/5/2026): complete reads "All N", the ribbon's own form.
   test('ALL handled uses the count, never "nothing open"', () => {
     expect(hairlineLabel(o([seg('Food', true), seg('Place', true)])))
-      .toBe('All 2 plan parts handled');
+      .toBe('All 2 set');
   });
 
   test('it degrades safely', () => {
@@ -318,11 +318,11 @@ describe('statusLine — the count, then what still needs her', () => {
     ],
   });
   test('Wanda: three open parts', () => {
-    expect(orient(cues(['food', 'vendors', 'budget'])).statusLine).toBe('4 of 7 handled. Food, vendors and 1 more still need you.');
+    expect(orient(cues(['food', 'vendors', 'budget'])).statusLine).toBe('4 of 7 basics set. Food, vendors and 1 more still need you.');
   });
   test('two and one open parts', () => {
-    expect(orient(cues(['food', 'vendors'])).statusLine).toBe('4 of 6 handled. Food and vendors still need you.');
-    expect(orient(cues(['food'])).statusLine).toBe('4 of 5 handled. Food still needs you.');
+    expect(orient(cues(['food', 'vendors'])).statusLine).toBe('4 of 6 basics set. Food and vendors still need you.');
+    expect(orient(cues(['food'])).statusLine).toBe('4 of 5 basics set. Food still needs you.');
   });
   test('never the engine’s lifecycle words', () => {
     expect(orient(cues(['food', 'vendors', 'budget'])).statusLine).not.toMatch(/Active planning|Your plan is moving/);

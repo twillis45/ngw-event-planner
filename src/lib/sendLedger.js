@@ -79,6 +79,9 @@ export function recordEmailSend(ledger, title, status, extra) {
       at: (extra && extra.at) || null,
       ...(extra && extra.to ? { to: extra.to } : {}),
       ...(extra && extra.error ? { error: extra.error } : {}),
+      // Who the email was for, as the sender KNOWS it (a helper's, so Messages
+      // files it under Helpers); never inferred.
+      ...(extra && extra.about && extra.about.kind ? { about: { kind: extra.about.kind, ...(extra.about.id != null ? { id: String(extra.about.id) } : {}) } } : {}),
     },
   };
 }

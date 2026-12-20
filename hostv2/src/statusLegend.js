@@ -4,6 +4,7 @@
 //   needs  amber  the word "Needs you": something is waiting on you; a step whose day has passed is late, and late needs you
 //   next   blue   what the plan does next
 //   open   grey   still to do
+//   said   grey   its word below: you told the app it is handled and nothing in the app checks it (P0-2 S2). Never green, never counted done; the engine's greenFrom (src/lib/statusBasis.js) returns this key
 //   done   green  finished (a green dot on a tile that is raised like the rest: owner 12/15 10:27; only the SELECTED tile is carved)
 // `token` is the fill; `ring` is the edge that keeps a light visible on the pale plate (light: warnRing #B06400; in dark it
 // is the light itself). `ink` is the color of a status tile's ICON and COPY (neuTokens.status.ink; on only where neuTokens.status.inkOn says so). Both are CSS custom properties set by theme.js from neuTokens.status, so no hex lives here.
@@ -11,6 +12,7 @@ export const STATUS = Object.freeze({
   needs: Object.freeze({ key: 'needs', word: 'Needs you', color: 'amber', token: '--neu-status-needs', ring: '--neu-c-led-warn-ring', ink: '--neu-status-needs-ink' }),
   next: Object.freeze({ key: 'next', word: 'Next', color: 'blue', note: 'what the plan does next', token: '--neu-c-accent-ink', ring: '--neu-c-accent-ink', ink: '--neu-status-next-ink' }),
   open: Object.freeze({ key: 'open', word: 'Open', color: 'grey', note: 'still to do', token: null, ring: null, ink: '--neu-status-open-ink' }),
+  said: Object.freeze({ key: 'said', word: 'Marked by you', color: 'grey', note: 'the app can\'t check it', token: null, ring: null, ink: '--neu-status-said-ink' }),
   done: Object.freeze({ key: 'done', word: 'Done', color: 'green', token: '--neu-status-done', ring: '--neu-status-done', ink: '--neu-status-done-ink' }),
 });
 

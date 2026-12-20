@@ -67,7 +67,7 @@ import { isGuestPhotosApiConfigured } from '@app/lib/api/guestPhotos';
 import { MEALS, ALLERGENS, DIET_RULES } from '@app/lib/dietOptions';
 import { STANDARD_MEAL } from '@app/lib/guestMeal';
 import { rsvpContactLine, rsvpReplyNote, rsvpOpenedLine } from '@app/lib/rsvpContactLine';
-import { monogramFor, inviteMonogramOn } from '@app/lib/hostNameFor';
+import { hostNameFor, monogramFor, inviteMonogramOn } from '@app/lib/hostNameFor';
 import { inviteSockets } from './inviteSockets.js';
 
 // Identity crest — the SAME registry the app's glyph system reads (real PD
@@ -926,7 +926,8 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
     ? (days === 1 ? 'Tomorrow' : `In ${days} days`)
     : (event.date ? dfmt(event.date, { month: 'short', year: 'numeric' }) : '');
   // The facts, each read once, for both layouts.
-  const hostLine = String(event.hostName || event.hostNames || '').trim();
+  // Who hosts: the one reader, so an address (hostName or hostNames) is never printed as her name.
+  const hostLine = hostNameFor(event);
   const hostFirst = hostLine.split(/\s*(?:&|\+|\/|,|\band\b)\s*/)[0].split(/\s+/)[0] || '';
   const hostContact = hostContactOf(event);
   const hostLink = hostContact ? <ContactLink kind={hostContact.kind} value={hostContact.value} data-invite-host-message /> : null;
@@ -1701,9 +1702,9 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
             <GuestPhotosV2 code={code} event={event} eventKey={event.id + ':' + code} guestName={guestName.trim()}
               anchorId="invite-photos" onOpenChange={setPhotosOpen} />
           )}
-          {code && !preview && <GuestUpdatesV2 code={code} hostName={event.hostName || event.hostNames} />}
+          {code && !preview && <GuestUpdatesV2 code={code} hostName={hostLine} />}
           {asksOffered && (
-            <GuestAskV2 code={code} eventKey={event.id + ':' + code} hostName={event.hostName || event.hostNames} guestName={guestName.trim()} />
+            <GuestAskV2 code={code} eventKey={event.id + ':' + code} hostName={hostLine} guestName={guestName.trim()} />
           )}
 
           {/* ── Getting there — event day only; unchanged mechanics. ── */}

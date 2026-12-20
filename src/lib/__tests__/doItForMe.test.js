@@ -1,6 +1,6 @@
 // "Do it for me" draft engine — proves the app WRITES a ready-to-send message from
 // the event facts it already has, never inventing what the host didn't give.
-import { draftInvite, draftVendorOutreach, draftThankYou, draftRecap, draftRsvpChase, draftHelperBrief, draftHelperConfirm, draftDietaryNote, draftShoppingList, buildShoppingPlan, localityAnchor, draftDayBeforeDetails, draftVendorReconfirm, draftToast, hasToastMaterial, eventCulturalMeta, isAtHome, fmtLongDate, placePhrase, timePhrase, draftLodgingNote, draftRidesNote, draftGettingHereNote } from '../doItForMe';
+import { draftInvite, draftVendorOutreach, draftThankYou, draftRecap, draftRsvpChase, draftHelperBrief, draftHelperMessage, draftDietaryNote, draftShoppingList, buildShoppingPlan, localityAnchor, draftDayBeforeDetails, draftVendorReconfirm, draftToast, hasToastMaterial, eventCulturalMeta, isAtHome, fmtLongDate, placePhrase, timePhrase, draftLodgingNote, draftRidesNote, draftGettingHereNote } from '../doItForMe';
 
 // venueKind 'home' is what the write path (setVenue) stores for "Host's home";
 // the invite reads venueFor's kind, not its own regex (audit 2, D-08).
@@ -157,16 +157,23 @@ describe('draftHelperBrief', () => {
   });
 });
 
-describe('draftHelperConfirm', () => {
+// draftHelperConfirm became draftHelperMessage (12/18/2026, one helper message):
+// the same per-person message, now the ONE composer every helper door reads. Its
+// own suite is draftHelperMessage.test.js; these are the original three cases.
+describe('draftHelperMessage', () => {
   test('personalizes to the one helper, lists only their own assignments', () => {
     const helper = { id: 'g-1', guestId: 'g-1', name: 'Uncle Ray', role: 'food · task' };
     const resp = [
       { helperId: 'g-1', label: 'Pitmaster', itemType: 'task' },
       { helperId: 'g-1', label: 'Protein pickup', itemType: 'food' },
     ];
-    const { subject, body } = draftHelperConfirm(maya, profile, helper, resp);
+    const { subject, body } = draftHelperMessage(maya, profile, helper, { responsibilities: resp });
     expect(subject).toContain("Maya's Graduation");
-    expect(body).toContain('Hi Uncle');
+    // Was 'Hi Uncle': the greeting read the first WORD, so "Uncle Ray" was "Uncle".
+    // It now reads the one first-name rule the invite uses (inviteBatch.greetingName),
+    // which keeps a family title with its name ("Aunt Rosa", never "Hi Aunt,").
+    expect(body).toContain('Hi Uncle Ray');
+    expect(body).not.toMatch(/Hi Uncle[ ,—]+(?!Ray)/);
     expect(body).toContain('Pitmaster');
     expect(body).toContain('Protein pickup');
     expect(body).toContain('Todd');
@@ -175,13 +182,15 @@ describe('draftHelperConfirm', () => {
   });
   test('no responsibilities passed → honest generic confirm, never invented duties', () => {
     const helper = { id: 'g-2', guestId: 'g-2', name: 'Cindy' };
-    const { body } = draftHelperConfirm(maya, profile, helper, []);
+    const { body } = draftHelperMessage(maya, profile, helper, { responsibilities: [] });
     expect(body).toMatch(/still able to help out/);
-    expect(body).not.toMatch(/You're on for/);
+    // The apostrophe is the curly one the other outward copy uses (was straight: this
+    // assertion could not fail either way, so it now names the real string).
+    expect(body).not.toMatch(/You’re on for/);
   });
   test('no event or helper → empty draft, never throws', () => {
-    expect(draftHelperConfirm(null, profile, { name: 'X' }, [])).toEqual({ subject: '', body: '' });
-    expect(draftHelperConfirm(maya, profile, null, [])).toEqual({ subject: '', body: '' });
+    expect(draftHelperMessage(null, profile, { name: 'X' }, {})).toEqual({ subject: '', body: '' });
+    expect(draftHelperMessage(maya, profile, null, {})).toEqual({ subject: '', body: '' });
   });
 });
 

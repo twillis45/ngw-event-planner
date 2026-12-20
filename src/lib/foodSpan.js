@@ -19,6 +19,7 @@
 // this is the seam it lands in.
 import { spanNights } from './dates';
 import { lodgingKitchen } from './lodgingIntel';
+import { EAT_OUT } from './stayTypes';
 
 /**
  * The scope disclosure for a food plan, or null when the plan genuinely covers
@@ -42,7 +43,7 @@ export function foodSpanNote(event) {
   if (kitchen === false) {
     return {
       days, nights, kitchen, listApplies: false,
-      text: `Sized for the main gathering. Across ${days} days most meals are eaten out — a shopping list is not the plan for a hotel stay.`,
+      text: `Sized for the main gathering. Across ${days} days ${EAT_OUT} for most meals, since there is no kitchen — a shopping list is not the plan for a hotel stay.`,
     };
   }
 

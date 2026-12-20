@@ -13,6 +13,7 @@ import { Glyph } from './glyphs.jsx';
 import { neuIsOn } from './DoneCard.jsx';
 import NeuSeats from './NeuSeats.jsx';
 import { markReturned } from '@app/lib/borrowedList';
+import { helperCountWords, helperRowWords, helperItemsLine, confirmHelpersKey } from '@app/lib/helperResponsibility';
 import { initials } from './NeuGuests.jsx';
 
 /** A wide screen: the sidebar and two panes fit (iPad landscape 1180 and up). Below it every page keeps its own layout. */
@@ -257,21 +258,23 @@ function Face({ name, ok, size }) {
 
 export function NeuBxSpace({ event, s, a, hero, buffetFor, save, spDone }) {
   const spaceName = (rowVoice(event, 'space') || {}).label || 'Space, seats & helpers';
-  const helpers = a.helpers || [];
-  const isOk = (h) => h.status === 'handled' || h.status === 'confirmed';
-  const next = helpers.find((h) => !isOk(h));
+  const people = s.helpers.people;
+  const key = confirmHelpersKey(people);
+  const itemsN = s.helpers.total;
+  const words = helperRowWords(people);
   const borrowed = s.borrowed;
+  const okP = (p) => p.status === 'handled' || p.status === 'confirmed';
   return (
     <BxFrame kind="space">
       <BxPane id="space" label={spaceName.replace(/&/g, 'and')}>
         <BxHead kick={spaceName} figure={buffetFor ? buffetFor + ' ' + plural(buffetFor, 'seat', 'seats') : hero ? hero.figure : 'Space'} />
         {buffetFor ? <p className="neu-af-fine" data-seat-check>A buffet needs a seat for each guest, not a place at a table.</p> : null}
         {s.bring.total > 0 ? <BxRow light={s.bring.left ? 'needs' : 'done'} title="What to bring" val={s.bring.left ? s.bring.left + ' still needed' : 'All covered'} onClick={a.space} data={{ 'data-bx-bring': '' }} /> : null}
-        <p className="neu-af-label">Who’s helping{helpers.length ? ' · ' + helpers.length : ''}</p>
+        <p className="neu-af-label">Who’s helping{people.length ? ' · ' + helperCountWords(people) : ''}</p>
         <div className="neu-bx-faces" data-bx-faces>
-          {helpers.map((h, i) => (
-            <button key={h.itemId || i} type="button" className="neu-bx-facebtn" aria-label={(h.helperName || h.label) + (h.label && h.helperName ? ' · ' + h.label : '')} onClick={a.helpersSheet}>
-              <Face name={h.helperName || h.label} ok={isOk(h)} /><span className="neu-bx-facel">{(h.helperName || h.label)}</span>
+          {people.map((p) => (
+            <button key={p.id} type="button" className="neu-bx-facebtn" aria-label={p.name + ' · ' + plural(p.items.length, '1 item', p.items.length + ' items')} onClick={a.helpersSheet}>
+              <Face name={p.name} ok={okP(p)} /><span className="neu-bx-facel">{p.name}</span>
             </button>
           ))}
           <button type="button" className="neu-bx-facebtn" aria-label="Add a helper" data-bx-add onClick={a.helpersSheet}>
@@ -293,21 +296,22 @@ export function NeuBxSpace({ event, s, a, hero, buffetFor, save, spDone }) {
         {spDone}
       </BxPane>
       <BxPane id="helpers" label="Who’s helping">
-        <BxHead kick="Who’s helping" figure={String(helpers.length)} />
-        {helpers.length ? (
+        <BxHead kick="Who’s helping" figure={people.length ? plural(people.length, '1 helper', people.length + ' helpers') : '0 helpers'} />
+        {people.length ? (<>
+          <p className="neu-af-fine" data-bx-itemcount>{plural(itemsN, '1 item', itemsN + ' items')}{words.list ? ' · ' + words.list : ''}</p>
           <div className="neu-bx-plate" data-bx-helpers>
-            {helpers.map((h, i) => (
-              <div key={h.itemId || i} className="neu-bx-person">
-                <Face name={h.helperName || h.label} ok={isOk(h)} size="sm" />
-                <span className="neu-bx-rowt"><span>{h.helperName || h.label}</span>{h.helperName && h.label ? <small>{h.label}</small> : null}</span>
-                <span className={'neu-bx-state' + (isOk(h) ? ' is-ok' : '')}>{h.status === 'handled' ? 'Brought it' : isOk(h) ? 'Confirmed' : 'Not confirmed'}</span>
+            {people.map((p) => (
+              <div key={p.id} className="neu-bx-person" data-bx-person={p.id}>
+                <Face name={p.name} ok={okP(p)} size="sm" />
+                <span className="neu-bx-rowt"><span>{p.name}</span><small>{helperItemsLine(p)}</small></span>
+                {words.row(p) ? <span className={'neu-bx-state' + (okP(p) ? ' is-ok' : '')}>{words.row(p)}</span> : null}
               </div>
             ))}
           </div>
-        ) : <p className="neu-af-fine" data-bx-nohelpers>Nobody is helping yet. Add a name and the job; it lands on your checklist with their name.</p>}
-        {next ? <BxLit label={'Confirm ' + (next.helperName || next.label)} onClick={() => a.confirmHelper(next.itemId, next.helperName)} data={{ 'data-bx-confirm': '' }} /> : null}
+        </>) : <p className="neu-af-fine" data-bx-nohelpers>Nobody is helping yet. Add a name and the job; it lands on your checklist with their name.</p>}
+        {key ? <BxLit label={key.label} onClick={() => a.confirmHelpers(key.ids, key.name)} data={{ 'data-bx-confirm': '' }} /> : null}
         <div className="neu-bx-plate">
-          <BxRow title={helpers.length ? 'Add a helper' : 'Add who’s helping'} sub="A name and the job; it lands on your checklist with their name" onClick={a.helpersSheet} />
+          <BxRow title={people.length ? 'Add a helper' : 'Add who’s helping'} sub="A name and the job; it lands on your checklist with their name" onClick={a.helpersSheet} />
           {a.hasHelpers ? <BxRow title="Draft helper messages" sub="Each one their part, in your words" onClick={a.helperMessages} /> : null}
         </div>
       </BxPane>

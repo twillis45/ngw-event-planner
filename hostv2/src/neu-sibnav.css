@@ -1,11 +1,13 @@
 /* Next-through (nextThrough.js / SiblingNav.jsx). Raised keys = tappable; the lit key stays the screen's one action.
    No literal durations (the slide runs from --ms-enter in the hook), no new colors. */
 [data-neu] .sib-nav{ position:relative; display:inline-flex; align-items:center; gap:4px; }
-[data-neu] .sib-k{ width:44px; height:44px; display:inline-grid; place-items:center; border:0; border-radius:50%; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); cursor:pointer; }
+[data-neu] .sib-k{ width:var(--neu-sz-tapMin); height:var(--neu-sz-tapMin); display:inline-grid; place-items:center; border:0; border-radius:50%; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); cursor:pointer; }
 [data-neu] .sib-k:active{ box-shadow:var(--neu-press); }
 [data-neu] .sib-k:disabled{ box-shadow:none; color:var(--neu-c-muted); cursor:default; }
 [data-neu] .sib-k:focus-visible{ outline:2px solid var(--neu-c-accent); outline-offset:2px; }
-[data-neu] .sib-pos{ font-size:var(--neu-ty-sub); color:var(--neu-c-ink2); font-variant-numeric:tabular-nums; min-width:44px; text-align:center; white-space:nowrap; }
+[data-neu] .sib-pos{ font-size:var(--neu-ty-sub); color:var(--neu-c-ink2); font-variant-numeric:tabular-nums; min-width:var(--neu-sz-tapMin); text-align:center; white-space:nowrap; }
 .sib-live{ position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+/* THE DEFAULT LOOK (audit 12/17/2026, D6): the arrows were the browser's 32x25 outside [data-neu]. The same floor, from the shared token. */
+.sib-k{ min-width:var(--tap-min); min-height:var(--tap-min); display:inline-grid; place-items:center; }
 /* A sideways drag is ours; vertical scroll stays the browser's. */
 [data-sib-stage]{ touch-action:pan-y; }

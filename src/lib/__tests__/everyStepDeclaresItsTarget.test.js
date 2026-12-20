@@ -18,7 +18,7 @@ const fs = require('fs');
 const path = require('path');
 const pbm = require('../playbooks');
 const { checklistRouteFor } = require('../taskRoute');
-const { stepTargetKey, targetFor, isKnownTarget, everyDeclaredStep } = require('../stepTarget');
+const { stepTargetKey, targetFor, isKnownTarget, everyDeclaredStep, withHiredRole, STEP_HIRES } = require('../stepTarget');
 const { editorKindFor } = require('../heroEditor');
 
 const asOf = new Date('2026-11-23T12:00:00');
@@ -72,7 +72,8 @@ describe('every step declares where its work is done', () => {
           rows += 1; playbooks.add(pb.type);
           const key = stepTargetKey(ev, { id: r.id });
           if (!isKnownTarget(key)) { wrong.push(`${pb.type}:${r.id} has no declared target`); continue; }
-          const want = targetFor(key, ev);
+          // A step that is one hire names its role (stepTarget.STEP_HIRES): the declared target, narrowed to that role.
+          const want = withHiredRole(ev, { id: r.id }, targetFor(key, ev));
           const meta = { taskId: r.id, week: r.week, category: r.category };
           for (const words of [r.task, DECOY]) {
             const hit = checklistRouteFor(words, meta, ev);
@@ -852,5 +853,24 @@ describe('"Then, in order" reads declared kinds and never drops a step', () => {
     expect(body).toMatch(/actionRoute\(event, a\)/);
     expect(body).not.toMatch(/\.test\(|\.match\(|a\.title/);
     expect(body).not.toMatch(/name the venue|add the location|pick the place/i);
+  });
+});
+
+// A step that names a hiring role names one its playbook really lists (STEP_HIRES is keyed by step id: a wrong id or role string fails here,
+// where the checklist test above compares the role route with itself).
+describe('a step that is one hire names a role its playbook lists', () => {
+  test('every STEP_HIRES entry is a vendors-target step whose playbook has that hiring role', () => {
+    const { getPlaybook } = require('../playbooks');
+    const seen = new Set();
+    for (const pb of pbm.ALL_PLAYBOOKS) {
+      for (const step of everyDeclaredStep(pb)) {
+        const role = STEP_HIRES[step.id];
+        if (!role || step.target !== 'vendors') continue;
+        seen.add(step.id);
+        const roles = ((getPlaybook(pb.type) || {}).vendors || []).map((c) => c && c.category);
+        expect({ type: pb.type, step: step.id, role, listed: roles.includes(role) }).toEqual({ type: pb.type, step: step.id, role, listed: true });
+      }
+    }
+    expect([...seen].sort()).toEqual(Object.keys(STEP_HIRES).sort());
   });
 });

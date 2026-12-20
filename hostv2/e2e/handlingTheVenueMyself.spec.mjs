@@ -76,7 +76,7 @@ test('PARKING IS NOT ANSWERING — the plan still shows the venue unknown', asyn
   await openBoard(page);
   // The meter says "N of M parts of your plan handled" since the flip (#417).
   // It must be found first, or the comparison below holds for two nulls.
-  const before = (await bodyText(page)).match(/(\d+) of (\d+) parts of your plan handled/i);
+  const before = (await bodyText(page)).match(/(\d+) of (\d+)\s+(?:basics set|parts of your plan handled)/i);
   expect(before, 'the plan meter is not on the board').not.toBeNull();
   await tapText(page, 'I.ll sort this');
   await page.waitForTimeout(1600);
@@ -86,7 +86,7 @@ test('PARKING IS NOT ANSWERING — the plan still shows the venue unknown', asyn
   await goToStage(page, 'Your plan');
   await settled(page);
   const t = await bodyText(page);
-  const after = t.match(/(\d+) of (\d+) parts of your plan handled/i);
+  const after = t.match(/(\d+) of (\d+)\s+(?:basics set|parts of your plan handled)/i);
   expect(after, 'the plan meter is not on Your plan').not.toBeNull();
   expect(after[0]).toBe(before[0]);
   expect(t).toMatch(/we don.t know the place yet/i);

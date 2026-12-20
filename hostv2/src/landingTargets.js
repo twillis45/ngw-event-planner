@@ -8,6 +8,8 @@ const T = {
   'date:options': ['[data-dt-row]'],
   'venue': ['input[data-venue-field]', '[data-vn-key]'],
   'guests:entry': ['input[aria-label="Number of guests"]', '#guests-entry-anchor input', '#guests-counting-anchor input'],
+  // Hiring with nobody hired: the first role still open, on its Hire key (NeuHiring marks the lit role; the keys follow it in order).
+  'vendors:vendor-add': ['[data-hr-role].is-lit [data-hr-hire]', '[data-hr-role]:not(.is-booked):not(.is-diy) [data-hr-hire]'],
   'budget': ['button[aria-label^="Budget $"]', 'input[aria-label*="budget" i]'],
   'stage:after:album': ['[aria-label="Photo album link"]'],
   'meaning:hashtag': ['[data-event-hashtag] input'],
@@ -16,10 +18,12 @@ const T = {
   'space:contact': ['[data-place-note-edit] input'],
   'space:rules': ['[data-place-note-edit] input'],
 };
-export const landingKey = (r) => (r ? r.kind + (r.focus != null && typeof r.focus === 'string' && T[r.kind + ':' + r.focus] ? ':' + r.focus : '') : '');
+export const landingKey = (r) => (r ? r.kind + (r.field && T[r.kind + ':' + r.field] ? ':' + r.field : '') + (r.focus != null && typeof r.focus === 'string' && T[r.kind + ':' + r.focus] ? ':' + r.focus : '') : '');
 export const landingSelectors = (r) => {
   if (!r) return null;
   if (r.kind === 'stage:after') return r.focus === 'album' ? T['stage:after:album'] : null;
+  // A step that is one hire names its role: that role's Hire key first, then the first open role.
+  if (r.kind === 'vendors' && r.field === 'vendor-add' && r.role) return ['[data-hr-role="' + String(r.role).replace(/["\\]/g, '') + '"] [data-hr-hire]', ...T['vendors:vendor-add']];
   return T[landingKey(r)] || null;
 };
 export const LANDING_KEYS = Object.freeze(Object.keys(T));

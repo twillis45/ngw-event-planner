@@ -90,6 +90,7 @@ test('the "Mid-range $…" tier and the Space rows are big enough to tap', async
   await openSectionByName(page, 'Space, seats');
   await settled(page);
   await wholeSheet(page, 'space', 'Space, seats & helpers');
+  await page.locator('.sheet [data-about-toggle]').first().click();   // UPDATED 12/18/2026: the place-note rows are under About the place
   const row = page.getByRole('button', { name: /^Add note for / }).first();
   await row.scrollIntoViewIfNeeded();
   // A one-line row is only as tall as its text plus the BUTTON's own padding

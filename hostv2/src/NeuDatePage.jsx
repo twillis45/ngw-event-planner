@@ -46,6 +46,7 @@ export function NeuDateRows({ rows }) {
         <button key={r.key} type="button" className="neu-dt-row" data-dt-row={r.key} onClick={r.go}>
           {light(r.st)}
           <span className="neu-dt-row-w"><span className="neu-dt-row-t">{r.t}</span>{r.sub ? <small>{r.sub}</small> : null}</span>
+          {r.word ? <span className="neu-dt-row-s" data-dt-row-state={r.st}>{r.word}</span> : null}
           {chevron}
         </button>
       ))}

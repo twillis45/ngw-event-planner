@@ -47,6 +47,7 @@
 import { plusOneCount } from './plusOneCount';
 import { playbookCapacity, eventSizing } from './playbooks';
 import { seatsForTable, tableTypeOf } from './tableTypes';
+import { guestMeal, plusOneMeal } from './guestMeal';
 import { guestNeedsStepFree } from './accessNeeds';
 import { personNeeds } from './dietRows';import { guestCountFor } from './guestCountFor';
 
@@ -316,14 +317,12 @@ export function buildSeatingPlan(event) {
     // under the key `undefined` and the table row rendered the literal string
     // "undefined 2" (host report 2026-07-28). Unknown is unknown — it is left out
     // of the breakdown rather than invented or printed raw.
-    const realMeal = (m) => { const s = String(m == null ? '' : m).trim(); return s && s !== '—' ? s : null; };
+    // (owner 12/15/2026) A guest with no pick eats the standard meal: one reader, lib/guestMeal.
     const meals = guests.reduce((acc, g) => {
-      const m = realMeal(g.meal);
-      if (m) acc[m] = (acc[m] || 0) + 1;
-      // The plus-one's plate counts at this table too (their own meal when
-      // recorded; never invented).
-      const pm = realMeal(g.plusOneMeal);
-      if (String(g.plusOne || '').trim() && pm) acc[pm] = (acc[pm] || 0) + 1;
+      const m = guestMeal(g);
+      acc[m] = (acc[m] || 0) + 1;
+      // The plus-one's plate counts at this table too (their own meal, else Standard).
+      if (String(g.plusOne || '').trim()) { const pm = plusOneMeal(g); acc[pm] = (acc[pm] || 0) + 1; }
       return acc;
     }, {});
     const kids = guests.reduce((sum, g) => sum + (g.kids || 0), 0);

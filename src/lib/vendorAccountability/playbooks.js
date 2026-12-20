@@ -891,7 +891,7 @@ const CATEGORY_REGISTRY = [
   ['rentals',          'draping',      ['draping', 'drape', 'pipe and drape']],
   ['rentals',          'power',        ['generator', 'generators', 'genset', 'power']],
   ['transportation',   'transportation', ['transportation', 'transport', 'shuttle', 'limo', 'limousine', 'rideshare', 'ride share', 'car service', 'ride service', 'taxi']],
-  ['hair_makeup',      'hairMakeup',   ['hair_makeup', 'hair / makeup', 'hair/makeup', 'hair', 'makeup', 'beauty', 'hmu']],
+  ['hair_makeup',      'hairMakeup',   ['hair_makeup', 'hair / makeup', 'hair/makeup', 'hair', 'hairstylist', 'stylist', 'makeup', 'makeup artist', 'beauty', 'hmu']],
   ['officiant',        'officiant',    ['officiant', 'celebrant', 'minister', 'pastor']],
   ['av_production',    'av',           ['av', 'av production', 'av/production', 'av / tech', 'audio visual', 'audiovisual', 'production', 'sound', 'lighting', 'av_production']],
   ['security',         'security',     ['security', 'guard', 'guards']],
@@ -913,7 +913,23 @@ const ALIAS_INDEX = [];
 const DEFAULT_QUESTIONS = {};
 CATEGORY_REGISTRY.forEach(([family, questions, aliases]) => {
   if (!(family in DEFAULT_QUESTIONS)) DEFAULT_QUESTIONS[family] = family === 'other' ? null : questions;
-  aliases.forEach((a) => ALIAS_INDEX.push({ family, questions, alias: squash(a) }));
+  aliases.forEach((a) => {
+    const alias = squash(a);
+    ALIAS_INDEX.push({ family, questions, alias });
+    // A host types "Photographers", "DJs", "Cakes". Every alias also matches its plural and its trailing-"s" stripped
+    // form, derived here so no row needs hand-added plurals. Only the LAST word changes ("makeup artist" ->
+    // "makeup artists"). Guards: no "-ss" stripping (bass, glass, class), nothing under 4 letters stripped (bus, gas),
+    // and whole-word matching still applies, so "Glassware" or "Stagecoach" never hit.
+    const sp = alias.lastIndexOf(' ') + 1;
+    const head = alias.slice(0, sp);
+    const word = alias.slice(sp);
+    const forms = new Set();
+    if (/^[a-z]+$/.test(word)) {
+      if (!word.endsWith('s')) forms.add(word + (/(x|z|ch|sh)$/.test(word) ? 'es' : 's'));
+      else if (word.length >= 4 && !word.endsWith('ss')) forms.add(word.slice(0, -1));
+    }
+    forms.forEach((f) => ALIAS_INDEX.push({ family, questions, alias: head + f }));
+  });
 });
 
 // The best alias in one piece of text: the whole string, or a whole-word phrase inside it. The one that starts FIRST

@@ -19,6 +19,7 @@
 // such fact the readers return null and the card says nothing extra.
 
 import { vendorBalance } from './vendorMoney';
+import { actionIsLate } from './actionReason';
 
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 export const numberWord = (n) => (Number.isInteger(n) && n >= 0 && n <= 10 ? WORDS[n] : String(n));
@@ -41,13 +42,13 @@ function nounFor(item) {
  * The hero's own subject and how many of it are late (a negative dueInDays).
  * A bundle counts its late children; a single item counts itself.
  */
-export function heroLateSubject(hero) {
+export function heroLateSubject(hero, event) {
   if (!hero) return null;
   const isBundle = hero.kind === 'bundle' && Array.isArray(hero.items);
   const items = isBundle ? hero.items : [hero];
   const names = nounFor(hero) || nounFor(items[0]);
   if (!names) return null;
-  const count = items.filter((i) => i && Number.isFinite(Number(i.dueInDays)) && Number(i.dueInDays) < 0).length;
+  const count = items.filter((i) => actionIsLate(i, event)).length;
   if (!count) return null;
   return { noun: names[0], nouns: names[1], count };
 }

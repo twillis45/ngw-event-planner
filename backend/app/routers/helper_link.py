@@ -265,7 +265,8 @@ def build_helper_payload(data: dict, helper_key: str):
     }
 
 
-_VENUE_PARTS = ("venueStreet", "venueCity", "venueState", "venueZip", "venueKind", "venueConfirmed")
+_VENUE_PARTS = ("venueStreet", "venueCity", "venueState", "venueZip", "venueKind", "venueConfirmed",
+                "venueRegion", "venueCountry", "venueCountryName")
 
 
 def helper_event(helper: dict) -> dict:
@@ -526,8 +527,47 @@ def helper_page_url(code: str) -> str:
     return f"{APP_BASE_URL.rstrip('/')}/hostv2/?helper={code}"
 
 
-def compose_helper_email(data: dict, helper: dict, page_url: str, stop_url):
-    """(subject, html, text). PURE. `helper` is build_helper_payload's whitelist."""
+MAX_REVIEWED_BODY = 4000
+MAX_REVIEWED_SUBJECT = 200
+_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+_MARKUP = re.compile(r"<\s*[A-Za-z/!?]")
+_GREETING_WORDS = re.compile(r"^\s*(hi|hello|hey|dear|good (morning|afternoon|evening))\b", re.I)
+
+
+def reviewed_words(subject, body):
+    """The words the host READ and approved in the app's comms sheet, checked:
+    (subject, body), or None when the client sent none (the server-composed
+    email is the fallback). Plain text only: control characters and anything
+    that reads as markup are refused (422), never quietly rewritten."""
+    if body is None or not str(body).strip():
+        return None
+    text = str(body).replace("\r\n", "\n").replace("\r", "\n")
+    if len(text) > MAX_REVIEWED_BODY:
+        raise HTTPException(422, "That message is too long to send.")
+    if _CONTROL.search(text) or _MARKUP.search(text):
+        raise HTTPException(422, "The message has to be plain text.")
+    subj = str(subject or "")
+    if _CONTROL.search(subj) or _MARKUP.search(subj) or "\n" in subj or "\r" in subj:
+        raise HTTPException(422, "The subject has to be one line of plain text.")
+    return " ".join(subj.split())[:MAX_REVIEWED_SUBJECT], re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
+_HELPER_LINK = re.compile(r"[?&]helper=[A-Za-z0-9_-]{6,}")
+
+
+def without_page_link(text: str) -> str:
+    """The reviewed words minus any line that carries a helper page link
+    (?helper=CODE): the frame's two buttons ARE the helper's own link, and a
+    bare second copy beside them would be the same ask twice (a stale or
+    another helper's code must never ride along). Every other link stays."""
+    kept = [ln.rstrip() for ln in text.split("\n") if not _HELPER_LINK.search(ln)]
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(kept)).strip()
+
+
+def compose_helper_email(data: dict, helper: dict, page_url: str, stop_url, words=None):
+    """(subject, html, text). PURE. `helper` is build_helper_payload's whitelist.
+    `words` is reviewed_words()'s (subject, body): the host's own reviewed
+    message, framed and given its confirm links, never re-composed here."""
     e = _html.escape
     host = real_host_name(helper.get("hostName"))[:80]     # "Your host" is no name
     host_first = host.split(" ")[0] if host else ""
@@ -547,8 +587,19 @@ def compose_helper_email(data: dict, helper: dict, page_url: str, stop_url):
     jobs_text = "You’ve got:\n" + "\n".join(lines)
     asks = f"{host_first} asked you to help" if host_first else "You’re asked to help"
     subject = f"Your job for {name}"
+    greeting = f"Hi {first},"
+    if words:
+        # The reviewed words ARE the message: its own greeting, its jobs, its
+        # times. The frame adds only the card (day and place), the buttons and
+        # the footer.
+        jobs_text = without_page_link(words[1])
+        if not jobs_text:
+            raise HTTPException(422, "The message has no words to send.")
+        subject = words[0] or subject
+        if _GREETING_WORDS.match(jobs_text):
+            greeting = None
     html, text = frame(
-        kind="helper_ask", hue=hue_for(name), greeting=f"Hi {first},", eyebrow=asks, title=name, facts=facts,
+        kind="helper_ask", hue=hue_for(name), greeting=greeting, eyebrow=asks, title=name, facts=facts,
         fixed=[(paragraphs_html(jobs_text), jobs_text)],     # the jobs are in the card's picture
         # "I can't" opens her page on that answer (E P2-4); she still taps Send,
         # so a mail scanner opening the link records nothing.
@@ -560,6 +611,11 @@ def compose_helper_email(data: dict, helper: dict, page_url: str, stop_url):
 
 class HelperEmailRequest(BaseModel):
     helper_name: str = Field(..., min_length=1, max_length=120)
+    # The words the host read in the app's comms sheet (owner, 12/18/2026: one
+    # helper message, one composer). Both optional: with no body the server
+    # composes its own (the old path, kept as the fallback only).
+    subject: Optional[str] = Field(default=None, max_length=MAX_REVIEWED_SUBJECT)
+    body: Optional[str] = Field(default=None, max_length=MAX_REVIEWED_BODY)
 
 
 @router.post("/api/events/{event_id}/helper-links/email")
@@ -575,7 +631,7 @@ async def email_helper_job(
     principal = await require_planner(authorization, x_planner_token)
     pool = await get_pool()
     async with pool.acquire() as conn:
-        await _assert_event_studio_read(conn, event_id, principal)
+        await _assert_event_studio_read(conn, event_id, principal, message=True)
         row = await conn.fetchrow("select id, data from public.events where id=$1", event_id)
         if not row:
             raise HTTPException(409, "Save this event to your account before emailing from it.")
@@ -584,6 +640,7 @@ async def email_helper_job(
         refusal = outward_refusal(data, "helper")
         if refusal:
             raise HTTPException(422, refusal)
+        words = reviewed_words(payload.subject, payload.body)
         guests = data.get("guests") if isinstance(data.get("guests"), list) else []
         if not _is_helper_name(payload.helper_name):
             raise HTTPException(404, "helper not found on this event")
@@ -599,7 +656,7 @@ async def email_helper_job(
         stop_token = await _email_stop_token(conn, event_id, to)
         code = await _mint_or_reuse(conn, event_id, key)
         subject, body_html, body_text = compose_helper_email(
-            data, helper, helper_page_url(code), email_stop_url(stop_token) if stop_token else None)
+            data, helper, helper_page_url(code), email_stop_url(stop_token) if stop_token else None, words)
         ch = await _channel(conn, event_id, "CLIENT")
         delivery = {"intent": "email", "kind": "helper", "recipient_email": to,
                     "recipient_name": helper["helperName"], "subject": subject, "status": "pending"}

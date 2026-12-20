@@ -6,7 +6,7 @@
 // exact defect, alongside its keyword-missed rows getting nothing at all).
 
 // The row-level vendor rule lives with the step targets (one copy).
-import { stepTargetKey, targetFor, firstUndoneVendorRoute } from './stepTarget';
+import { stepTargetKey, targetFor, firstUndoneVendorRoute, withHiredRole } from './stepTarget';
 
 /**
  * Canonical milestone/task route producer (moved from CommandCenter.jsx so the
@@ -64,7 +64,7 @@ export function milestoneActionRoute(label, event, timelineId) {
 export function checklistRouteFor(task, meta = {}, event = null) {
   const m = meta || {};
   const key = stepTargetKey(event, { id: m.taskId || m.id || null, target: m.target || null, provenance: m.provenance || null });
-  const t = targetFor(key, event);
+  const t = withHiredRole(event, { id: m.taskId || m.id || null, provenance: m.provenance || null }, targetFor(key, event));
   if (!t) return null;
   return t.href ? { label: t.label, href: t.href } : { label: t.label, route: t.route };
 }
@@ -77,7 +77,7 @@ export function checklistRouteFor(task, meta = {}, event = null) {
  * scheduled deletion.
  */
 export function stepRoute(event, rowId) {
-  const t = targetFor(stepTargetKey(event, { id: rowId }), event);
+  const t = withHiredRole(event, { id: rowId }, targetFor(stepTargetKey(event, { id: rowId }), event));
   return t && t.route ? t.route : { tab: 'Timeline', taskId: rowId, timelineId: rowId };
 }
 

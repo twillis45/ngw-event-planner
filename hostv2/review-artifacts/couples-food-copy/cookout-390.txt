@@ -1,0 +1,20 @@
+{
+ "plateKeys": [],
+ "keys": [
+  "Go with designated grill master"
+ ],
+ "heroes": []
+}
+---
+Your plan
+Food, drinks & supplies
+⋯
+How is the food happening?
+Host grills
+Designated grill master (uncle / family pitmaster)
+Our pick
+Hire a pitmaster / caterer
+
+You can change this later.
+
+Go with designated grill master

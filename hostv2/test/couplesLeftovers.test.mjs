@@ -20,18 +20,18 @@ describe('2. a stay that serves the meals asks no menu question', () => {
     const { s, p } = pathOf(couple({ stayType: 'allInclusive' }), true);
     expect(s.menuOpen.length, 'the stay’s own calls are open').toBeGreaterThan(0);
     expect(text(p)).not.toMatch(/\bmenu\b|Dietary needs/i);
-    expect(p.steps.map((x) => x.label)).toContain('Stay questions');
-    expect(p.action.label).toMatch(/stay/);
+    expect(p.steps.map((x) => x.label)).toContain('Meal questions');
+    expect(p.action.label).toMatch(/meal/);
   });
   it('a cruise reads the same table', () => expect(text(pathOf(couple({ stayType: 'cruise' }), true).p)).not.toMatch(/\bmenu\b|Dietary needs/i));
   it('a hotel and a rental keep Dietary needs but name their calls the stay’s; a party keeps its menu (owner 12/16/2026: no menu to plan, no "menu calls")', () => {
     for (const ev of [couple({ stayType: 'hotel' }), couple({ stayType: 'rental' })]) {
       const labels = pathOf(ev, false).p.steps.map((x) => x.label);
-      expect(labels, ev.type + ' ' + (ev.stayType || '')).toEqual(expect.arrayContaining(['Stay questions', 'Dietary needs']));
+      expect(labels, ev.type + ' ' + (ev.stayType || '')).toEqual(expect.arrayContaining(['Meal questions', 'Dietary needs']));
     }
     expect(pathOf({ id: 'p1', type: 'Birthday Party', guestCount: 20, foodChoices: {}, guests: [] }, false).p.steps.map((x) => x.label)).toEqual(expect.arrayContaining(['The menu', 'Dietary needs']));
     expect(menuCallsLabel(3)).toBe('Make the 3 menu calls');
-    expect(menuCallsLabel(1, true)).toBe('Answer the stay’s one question');
+    expect(menuCallsLabel(1, true)).toBe('Answer the meal question');
   });
 });
 

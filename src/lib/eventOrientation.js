@@ -109,6 +109,8 @@ export function orientation(phaseCues, queue = [], opts = {}) {
   const segments = readinessSegments(phaseCues, opts);
   const blocker = severeBlocker(queue);
   const openNames = segments.filter((s) => !s.handled).map((s) => s.label.toLowerCase());
+  // Before the day a part's verdict is presence, so the words say "set"; after it the parts are facts (planProgress).
+  const isFact = phase === 'live_event' || phase === 'post_event';
 
   // ── The plain-language summary, composed from real state only ──────────────
   let summary;
@@ -119,12 +121,12 @@ export function orientation(phaseCues, queue = [], opts = {}) {
   } else if (blocker) {
     // Rule 2. The blocker leads, whatever the count says.
     summary = total && done >= total
-      ? 'Everything is handled, but one thing has gone past its date and needs you now.'
+      ? `Everything is ${isFact ? 'handled' : 'set'}, but one thing has gone past its date and needs you now.`
       : `One thing has gone past its date and needs you now — the other ${Math.max(0, total - done)} open ${total - done === 1 ? 'part' : 'parts'} can follow.`;
   } else if (total && done >= total) {
     summary = phase === 'live_event'
       ? 'Everything is handled. Today is about running it, not planning it.'
-      : 'Every part of the plan is handled. Nothing is waiting on you.';
+      : isFact ? 'Every part of the plan is handled. Nothing is waiting on you.' : 'Every basic is set. Nothing is waiting on you.';
   } else if (openNames.length) {
     const named = openNames.slice(0, 2).join(' and ');
     const rest = openNames.length > 2 ? `, plus ${openNames.length - 2} more` : '';
@@ -139,7 +141,7 @@ export function orientation(phaseCues, queue = [], opts = {}) {
   // "4 of 7 handled. Food, vendors and 1 more still need you." Where the
   // summary says something else first (no date, a blocker, all handled) it is
   // the summary, after the count.
-  const countLead = total ? `${done} of ${total} handled.` : null;
+  const countLead = total ? `${planPartsCount({ done, total, phase })}.` : null;
   let needs = null;
   if (phase !== 'unknown' && !blocker && openNames.length && !(total && done >= total)) {
     const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -168,7 +170,7 @@ export function orientation(phaseCues, queue = [], opts = {}) {
     primaryAction: phaseCues.nextCue || null,
     assumption,
     // Explicitly NOT a percentage. Categorical only — see rule 1.
-    countText: total ? `${done} of ${total} handled` : null,
+    countText: total ? planPartsCount({ done, total, phase }) : null,
   };
 }
 
@@ -222,7 +224,7 @@ export function hairlineLabel(orientationResult, opts = {}) {
   // Vendors open" sat under "All quiet": the parts are open and nothing in them
   // is due, which is the board's own reason for being quiet. Said, not dropped.
   if (openCount > 0 && openCount <= 2) return `${done} of ${total} · ${openPartsLabel(o)}${opts.calm ? ', nothing due yet' : ''}`;
-  return planPartsCount({ done, total }, 'plan parts');
+  return planPartsCount({ done, total, phase: o.phase });
 }
 
 /**
@@ -297,7 +299,7 @@ export function heroPartId(action, items) {
 
 /**
  * planRibbon(phaseCues, heroAction) -> { parts:[{id, handled, now, route,
- * cueLabel, why}], done, total, allHandled } or null when there is no ledger.
+ * cueLabel, why}], done, total, allHandled, phase } or null when there is no ledger.
  */
 export function planRibbon(phaseCues, heroAction) {
   // The one progress reader (lib/planProgress, cause 3): the ribbon, the strip
@@ -309,5 +311,5 @@ export function planRibbon(phaseCues, heroAction) {
     id: p.id, handled: p.handled, now: !p.handled && p.id === nowId,
     route: p.route, cueLabel: p.cueLabel, why: p.why,
   }));
-  return { parts, done: pp.done, total: pp.total, allHandled: pp.allHandled };
+  return { parts, done: pp.done, total: pp.total, allHandled: pp.allHandled, phase: pp.phase };
 }
