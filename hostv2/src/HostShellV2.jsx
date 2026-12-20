@@ -18363,7 +18363,6 @@ export default function HostShellV2() {
               borrowed: legacy('space', { focus: 'borrowed' }),
               helpersSheet: over({ kind: 'helpers' }),
               // The Helpers screen's own hands (Slice 1): its answers, the person a route named, the composer door (opens, sends nothing), the job's own row, the add form.
-              helperPeople,
               helperAnswers: helperAnswerByKey,
               helperAnswerList: helperAnswers,
               helperFocus: sheet && sheet.kind === 'helpers' && typeof sheet.focus === 'string' ? sheet.focus.replace(/^helper-/, '') : null,

@@ -13,7 +13,7 @@
 import { rowVoice } from '@app/lib/sectionDirectory';
 import PartPage, { PartRows, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { SPACE_PART, spaceHeadline } from '@app/lib/partPathsB';
-import { helperCountWords } from '@app/lib/helperResponsibility';
+import { helperPeople as peopleOf, helperCountWords } from '@app/lib/helperResponsibility';
 import { formatCurrency } from '@app/lib/currency';
 import { moneyRange } from '@app/lib/moneyRange';
 import { engineGo } from './partsEngine.js';
@@ -41,7 +41,7 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
   const bringVal = (r) => (r.remaining === 0 ? (r.helper ? r.helper + ' brings ' + r.need : 'Covered')
     : (r.costLow || r.costHigh) ? moneyRange(r.costLow, r.costHigh, usd) + ' est.' : 'Still need ' + r.remaining);
   const priced = s.bring.rows.some((r) => r.remaining > 0 && (r.costLow || r.costHigh));
-  const helperPeople = a.helperPeople || [];
+  const helperPeople = peopleOf(a.helpers || []);
   const after = (<>
     <EngineBlock engine={engine} path={path} />
     {s.bring.total > 0 && neuBring && <BringDoor left={s.bring.left} onOpen={() => setBringView({ list: true })} />}

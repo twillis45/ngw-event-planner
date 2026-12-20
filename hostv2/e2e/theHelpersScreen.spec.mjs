@@ -98,15 +98,19 @@ for (const vp of VPS) {
       const ev = await stored(page);
       expect(Object.keys(ev.helperConfirmed || {}).sort()).toEqual(['t2', 't3', 't4']);
       expect(reqs.filter((u) => /send|sms|email|message/i.test(u))).toEqual([]);
+      if (vp.width <= 600) { await page.locator('[data-part-back]').first().click(); await page.waitForTimeout(500); }
       await pick(page, await idOf(page, 'Sam Okafor'));
       await expect(page.locator('[data-hp-no-contact]')).toContainText('No contact saved');
       await expect(page.locator('[data-hp-text], [data-hp-call]')).toHaveCount(0);
     });
 
     test('Space & seats has no helper rows any more, and one row that opens Helpers', async ({ page }) => {
+      const errs = []; page.on('pageerror', (e) => errs.push(String(e && e.stack || e).slice(0, 600))); page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 900)); });
       await bootSpace(page, { vp, theme: 'dark', plan: EV });
       await openSectionByName(page, 'Space & seats');
       await page.waitForTimeout(900);
+      await expect(page.getByText('This screen stopped working')).toHaveCount(0);
+      expect(errs, 'no script error on Space & seats').toEqual([]);
       await expect(page.locator('[data-row^="helper-"], [data-bx-person], [data-bx-faces]')).toHaveCount(0);
       await expect(page.locator('[data-row="helpers"], [data-bx-helpers-door]').first()).toBeVisible();
     });

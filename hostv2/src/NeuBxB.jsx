@@ -13,7 +13,7 @@ import { Glyph } from './glyphs.jsx';
 import { neuIsOn } from './DoneCard.jsx';
 import NeuSeats from './NeuSeats.jsx';
 import { markReturned } from '@app/lib/borrowedList';
-import { helperCountWords } from '@app/lib/helperResponsibility';
+import { helperPeople as peopleOf, helperCountWords } from '@app/lib/helperResponsibility';
 
 /** A wide screen: the sidebar and two panes fit (iPad landscape 1180 and up). Below it every page keeps its own layout. */
 export const BX_QUERY = '(min-width: 1100px)';
@@ -255,7 +255,7 @@ export function NeuBxSeats({ event, sp, s, n, a, countWhy, basis, save, empty, d
 // the right plate is what is borrowed and the place and the tables, each a link to the screen that owns it.
 export function NeuBxSpace({ event, s, a, hero, buffetFor, save, spDone }) {
   const spaceName = (rowVoice(event, 'space') || {}).label || 'Space & seats';
-  const people = a.helperPeople || [];
+  const people = peopleOf(a.helpers || []);
   const borrowed = s.borrowed;
   return (
     <BxFrame kind="space">
