@@ -67,11 +67,12 @@ class _Tx:
 class _Conn:
     """In-memory stand-in for the two tables. Dispatches on query text."""
 
-    def __init__(self, events=None, studio_of=None, members=None):
+    def __init__(self, events=None, studio_of=None, members=None, cohosts=None):
         # rsvp code -> (event id, data)
         self.events = events if events is not None else {GOOD_CODE: ("e1", dict(EVENT))}
         self.studio_of = studio_of or {}      # event id -> studio id
         self.members = members or set()       # {(studio id, user id)}
+        self.cohosts = cohosts or {}          # {(event id, user id): can_message}, claimed rows only
         self.threads = {}                     # id -> dict
         self.messages = []                    # list of dicts
         self.rsvps = {}                       # (code, key) -> {"id", "guest_name", "rsvp"}
@@ -126,6 +127,9 @@ class _Conn:
             return {"studio_id": sid} if sid else None
         if "from event_owners" in q:
             return None
+        if "select can_message from public.event_cohosts" in q:
+            v = self.cohosts.get((a[0], a[1]))
+            return None if v is None else {"can_message": v}
         if "insert into public.guest_threads" in q:
             code, key = a[1], a[2]
             t = self._thread_by_cred(code, key)
@@ -174,6 +178,11 @@ class _Conn:
         return None
 
     async def fetchval(self, q, *a):
+        # Co-host lookups (026 table, 041 can_message column): both are present here.
+        if "to_regclass('public.event_cohosts')" in q or "information_schema.columns" in q:
+            return True
+        if "select 1 from public.event_cohosts" in q:
+            return 1 if (a[0], a[1]) in self.cohosts else None
         if "from public.rsvp_submissions" in q and "exists" in q:
             r = self.rsvps.get((a[0], a[1]))
             return bool(r and r["rsvp"] is not None) or self._thread_by_cred(a[0], a[1]) is not None
@@ -726,3 +735,62 @@ def test_a_question_tells_the_host_by_name_only(monkeypatch):
     c = _client(monkeypatch, _Conn())
     assert _ask(c, body="Secret question text").status_code == 200
     assert calls == [("e1", "question", "Jordan Avery")]
+
+
+# ── A co-host the host barred from messaging cannot speak for the host ─────────
+# F4-1 (audit 2): reply and block admitted every claimed co-host, can_message or
+# not. Reading stays open to every co-host (026 ruling 11/16/2026); talking to
+# guests needs the host's allowance (041 can_message).
+COHOST = {"id": "cohost-1", "via": "jwt"}
+STRANGER = {"id": "planner-9", "via": "jwt"}
+
+
+def _cohost_world(monkeypatch, cohosts, principal):
+    conn = _Conn(studio_of={"e1": "studio-a"}, members={("studio-a", "host-1")}, cohosts=cohosts)
+    notified = []
+    monkeypatch.setattr(gm_mod, "notify_guest_of_reply", lambda tid, body: notified.append((tid, body)))
+    c = _client(monkeypatch, conn, principal=principal)
+    _ask(c)
+    return conn, c, _only_thread_id(conn), notified
+
+
+def test_a_cohost_the_host_barred_cannot_reply_to_a_guest(monkeypatch):
+    conn, c, tid, notified = _cohost_world(monkeypatch, {("e1", "cohost-1"): False}, COHOST)
+    r = c.post(f"/api/events/e1/guest-threads/{tid}/reply", json={"body": "Yes, park out back."})
+    assert r.status_code == 403 and "keeps messaging guests" in r.json()["detail"]
+    assert [m["author"] for m in conn.messages] == ["guest"]
+    assert notified == []
+
+
+def test_a_cohost_the_host_barred_cannot_block_a_guest(monkeypatch):
+    conn, c, tid, _n = _cohost_world(monkeypatch, {("e1", "cohost-1"): False}, COHOST)
+    r = c.post(f"/api/events/e1/guest-threads/{tid}/block", json={"blocked": True})
+    assert r.status_code == 403
+    assert conn.threads[uuid.UUID(tid)]["blocked_at"] is None
+
+
+def test_a_barred_cohost_still_reads_threads_and_opens(monkeypatch):
+    _conn, c, tid, _n = _cohost_world(monkeypatch, {("e1", "cohost-1"): False}, COHOST)
+    assert c.get("/api/events/e1/guest-threads").status_code == 200
+    assert c.get(f"/api/events/e1/guest-threads/{tid}").status_code == 200
+    assert c.get("/api/events/e1/invite-opens").status_code == 200
+
+
+def test_the_host_and_an_allowed_cohost_still_reply_and_block(monkeypatch):
+    host = {"id": "host-1", "via": "jwt"}
+    for who in (host, COHOST):
+        conn, c, tid, notified = _cohost_world(monkeypatch, {("e1", "cohost-1"): True}, who)
+        assert c.post(f"/api/events/e1/guest-threads/{tid}/block", json={"blocked": True}).status_code == 200
+        assert c.post(f"/api/events/e1/guest-threads/{tid}/block", json={"blocked": False}).status_code == 200
+        assert c.post(f"/api/events/e1/guest-threads/{tid}/reply", json={"body": "See you there."}).status_code == 200
+        assert [m["author"] for m in conn.messages] == ["guest", "host"]
+        assert len(notified) == 1
+
+
+def test_an_unclaimed_cohost_and_a_stranger_are_still_403_on_reply(monkeypatch):
+    # An invited-but-unclaimed co-host has no claimed row (accepted_at null), so the lookup finds nothing.
+    for who in (COHOST, STRANGER):
+        conn, c, tid, notified = _cohost_world(monkeypatch, {}, who)
+        assert c.post(f"/api/events/e1/guest-threads/{tid}/reply", json={"body": "x"}).status_code == 403
+        assert c.post(f"/api/events/e1/guest-threads/{tid}/block", json={"blocked": True}).status_code == 403
+        assert [m["author"] for m in conn.messages] == ["guest"] and notified == []

@@ -64,7 +64,7 @@ def env(monkeypatch):
     sent = []
     async def gp(): return Pool(Conn(db))
     async def planner(*a, **k): return {"id": "u1", "email": HOST_EMAIL, "via": "supabase"}
-    async def access(conn, event_id, principal, claim=True): return None
+    async def access(conn, event_id, principal, claim=True, message=False): return None
     async def channel(conn, event_id, t): return {"id": "ch1"}
     async def thread(**k): sent.append(("thread", k)); return {"ok": True, "resend_id": "r1", "provider": "resend"}
     async def approval(to, event_name, context, link): sent.append(("approval", dict(to=to, event_name=event_name, context=context, link=link))); return {"ok": True, "resend_id": "r2"}
