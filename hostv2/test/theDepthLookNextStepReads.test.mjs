@@ -33,7 +33,7 @@ describe("Next step's runway end and money panel in the depth look", () => {
   });
   it('status is plain words, and a banner that needs you carries one LED, not amber', () => {
     const ALL = sect(NEU, '── STATUS IS WORDS');
-    expect(ALL).toContain('[data-neu][data-neu] .yp-st.is-done{ color:var(--neu-c-ink2); }');
+    expect(ALL).toContain('[data-neu][data-neu] .yp-st.is-done{ color:var(--neu-c-ink2); display:inline-flex; align-items:center; gap:6px; }');
     expect(ALL).toContain('[data-neu] .sweepcard::before{ display:none; }');
     expect(ALL).toContain('[data-neu] .sweepcard .sc-eyebrow::before{');
     expect(ALL).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(|gradient\(|accent/);
