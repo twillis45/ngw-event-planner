@@ -80,7 +80,7 @@ def test_an_unsaved_event_has_no_tokens(texted, monkeypatch):
 
 def test_a_stranger_is_refused_and_nothing_is_made(texted, monkeypatch):
     seen = {}
-    async def refuse(conn, event_id, principal, claim=True):
+    async def refuse(conn, event_id, principal, claim=True, message=False):
         seen["claim"] = claim
         raise HTTPException(403, "You don't have access to this event.")
     monkeypatch.setattr(cm, "_assert_event_access", refuse)

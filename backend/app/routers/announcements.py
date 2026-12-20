@@ -97,7 +97,7 @@ async def post_announcement(event_id: str, payload: AnnouncementIn, background: 
     async with pool.acquire() as conn:
         if not await _ready(conn):
             raise HTTPException(503, "Updates aren't switched on yet.")
-        await _assert_event_studio_read(conn, event_id, principal)
+        await _assert_event_studio_read(conn, event_id, principal, message=True)
         async with conn.transaction():
             # One post at a time per event, so two quick taps cannot both pass the count.
             await conn.execute("select pg_advisory_xact_lock(hashtext($1))", "ann:" + event_id)
@@ -130,7 +130,7 @@ async def remove_announcement(event_id: str, announcement_id: str,
     async with pool.acquire() as conn:
         if not await _ready(conn):
             raise HTTPException(503, "Updates aren't switched on yet.")
-        await _assert_event_studio_read(conn, event_id, principal)
+        await _assert_event_studio_read(conn, event_id, principal, message=True)
         done = await conn.fetchval(
             """update public.event_announcements set removed_at = coalesce(removed_at, now())
                 where id = $1 and event_id = $2 returning id""", aid, event_id)

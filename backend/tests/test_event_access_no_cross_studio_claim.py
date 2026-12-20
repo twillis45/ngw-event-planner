@@ -63,7 +63,7 @@ class FakeDB:
         if "to_regclass('public.event_cohosts')" in sql:
             return True
         if "from public.event_cohosts" in sql:
-            return None
+            return 1 if (args[0], args[1]) in (getattr(self, "msg_cohosts", None) or {}) else None
         raise AssertionError(f"unexpected fetchval: {sql}")
 
     async def fetchrow(self, sql, *args):
@@ -91,12 +91,12 @@ class FakeDB:
                 self.owners[event_id]["studio_id"] = studio_id
 
 
-def _comms(db, who, claim=True):
-    return asyncio.run(C._assert_event_access(db, "ev-1", who, claim=claim))
+def _comms(db, who, claim=True, **kw):
+    return asyncio.run(C._assert_event_access(db, "ev-1", who, claim=claim, **kw))
 
 
-def _rsvp(db, who):
-    return asyncio.run(R._assert_event_studio_read(db, "ev-1", who))
+def _rsvp(db, who, **kw):
+    return asyncio.run(R._assert_event_studio_read(db, "ev-1", who, **kw))
 
 
 # ── comms ─────────────────────────────────────────────────────────────────────
@@ -162,7 +162,7 @@ def test_rsvp_fallback_still_serves_events_with_no_public_row():
 def test_a_cohost_with_messaging_passes_and_claims_nothing():
     db = FakeDB(events={"ev-1": STUDIO_A})
     db.msg_cohosts = {("ev-1", BOB["id"]): True}
-    _comms(db, BOB)
+    _comms(db, BOB, message=True)
     assert "ev-1" not in db.owners and db.writes == []
 
 
@@ -170,5 +170,56 @@ def test_a_cohost_without_messaging_is_told_the_host_keeps_it():
     db = FakeDB(events={"ev-1": STUDIO_A})
     db.msg_cohosts = {("ev-1", BOB["id"]): False}
     with pytest.raises(HTTPException) as e:
-        _comms(db, BOB)
+        _comms(db, BOB, message=True)
     assert e.value.status_code == 403 and "keeps messaging guests" in e.value.detail
+
+
+# ── F4-3: a co-host reaches the comms routes only where a route asks for messaging ──
+def test_a_cohost_with_messaging_cannot_read_or_change_the_hosts_channels():
+    # The default is strict: list/edit/delete/pin/read-state, the INTERNAL_TEAM
+    # channel and approval rows are the studio's. Only a route that passes
+    # message=True lets a messaging co-host in.
+    db = FakeDB(events={"ev-1": STUDIO_A})
+    db.msg_cohosts = {("ev-1", BOB["id"]): True}
+    with pytest.raises(HTTPException) as e:
+        _comms(db, BOB)
+    assert e.value.status_code == 403
+    _comms(db, BOB, message=True)
+    assert db.writes == []
+
+
+def test_the_messaging_flag_never_widens_what_a_studio_member_or_stranger_gets():
+    db = FakeDB(events={"ev-1": STUDIO_A})
+    _comms(db, ALICE); _comms(db, ALICE, message=True)
+    with pytest.raises(HTTPException):
+        _comms(db, BOB, message=True)
+
+
+# ── the shared read check: a message-asking route refuses a barred co-host ──
+def test_the_read_check_lets_every_claimed_cohost_read_but_only_an_allowed_one_message():
+    db = FakeDB(events={"ev-1": STUDIO_A})
+    db.msg_cohosts = {("ev-1", BOB["id"]): False}
+    _rsvp(db, BOB)                                   # reads stay open (026)
+    with pytest.raises(HTTPException) as e:
+        _rsvp(db, BOB, message=True)
+    assert e.value.status_code == 403 and "keeps messaging guests" in e.value.detail
+    db.msg_cohosts = {("ev-1", BOB["id"]): True}
+    _rsvp(db, BOB); _rsvp(db, BOB, message=True)
+    _rsvp(FakeDB(events={"ev-1": STUDIO_A}), ALICE, message=True)   # a studio member is not asked
+
+
+def test_cohost_check_fails_closed_before_041():
+    # 041 not applied: no can_message column, so the answer is None, never "allowed".
+    class Pre041(FakeDB):
+        async def fetchval(self, sql, *args):
+            if "information_schema.columns" in " ".join(sql.split()).lower():
+                return False
+            return await super().fetchval(sql, *args)
+    db = Pre041(events={"ev-1": STUDIO_A})
+    db.msg_cohosts = {("ev-1", BOB["id"]): True}
+    _rsvp(db, BOB)                                   # the read grant needs only 026
+    with pytest.raises(HTTPException) as e:
+        _rsvp(db, BOB, message=True)
+    assert e.value.status_code == 403
+    with pytest.raises(HTTPException):
+        _comms(db, BOB, message=True)
