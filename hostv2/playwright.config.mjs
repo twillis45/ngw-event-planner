@@ -445,6 +445,8 @@ const SELF_PINNED = [
   // surface and that is the geometry its behaviour was driven at.
   '**/dietaryHoldsTwo.spec.mjs',
   '**/_boardCapture.spec.mjs',
+  // Its own viewports (measurement-only width census of every screen's first plate; skipped unless WC_CENSUS=1).
+  '**/_middlePlateWidthCensus.spec.mjs',
   '**/_calendarEventDaySideBySide.spec.mjs',
   '**/_riskLaneCapture.spec.mjs',
   '**/_venueReaderCapture.spec.mjs',

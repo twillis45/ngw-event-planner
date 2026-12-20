@@ -1,0 +1,1082 @@
+{
+ "w": 1024,
+ "h": 768,
+ "theme": "dark",
+ "doors": {
+  "places": [
+   {
+    "kind": "place",
+    "key": "next",
+    "name": "Next step"
+   },
+   {
+    "kind": "place",
+    "key": "plan",
+    "name": "Your plan"
+   },
+   {
+    "kind": "place",
+    "key": "day",
+    "name": "The Day"
+   },
+   {
+    "kind": "place",
+    "key": "after",
+    "name": "After"
+   }
+  ],
+  "rows": [
+   "Next step",
+   "Your plan",
+   "The Day",
+   "After",
+   "Date & time",
+   "Venue",
+   "Guests & invite",
+   "Food, drinks & supplies",
+   "Your money",
+   "People you’re hiring",
+   "Space, seats & helpers",
+   "Who sits where",
+   "Your checklist",
+   "Calendar",
+   "Calls to make",
+   "What could go wrong",
+   "Messages",
+   "Travel & where everyone stays",
+   "Split the costs",
+   "Make it yours",
+   "Share with family",
+   "Co-hosts",
+   "Ask No Guesswork",
+   "Feeling stuck?",
+   "You & settings",
+   "Feeling stuck?"
+  ],
+  "tabs": []
+ },
+ "screens": [
+  {
+   "screen": "Next step",
+   "kind": "place",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": {
+    "sel": "div.escreen.on",
+    "left": 346,
+    "top": 110,
+    "width": 342,
+    "right": 688
+   },
+   "gapSidebar": 28,
+   "railTop": 28,
+   "nextGap": null,
+   "second": false,
+   "plateCount": 1,
+   "plates": [
+    {
+     "sel": "div.escreen.on",
+     "left": 346,
+     "top": 110,
+     "width": 342
+    }
+   ]
+  },
+  {
+   "screen": "Your plan",
+   "kind": "place",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": {
+    "sel": "aside.neu-dp-plate",
+    "left": 712,
+    "top": 28,
+    "width": 284,
+    "right": 996
+   },
+   "gapSidebar": 394,
+   "railTop": 28,
+   "nextGap": null,
+   "second": false,
+   "plateCount": 1,
+   "plates": [
+    {
+     "sel": "aside.neu-dp-plate",
+     "left": 712,
+     "top": 28,
+     "width": 284
+    }
+   ]
+  },
+  {
+   "screen": "The Day",
+   "kind": "place",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": {
+    "sel": "div.neu-dial",
+    "left": 521,
+    "top": 179,
+    "width": 300,
+    "right": 821
+   },
+   "gapSidebar": 203,
+   "railTop": 28,
+   "nextGap": null,
+   "second": false,
+   "plateCount": 1,
+   "plates": [
+    {
+     "sel": "div.neu-dial",
+     "left": 521,
+     "top": 179,
+     "width": 300
+    }
+   ]
+  },
+  {
+   "screen": "After",
+   "kind": "place",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": null,
+   "gapSidebar": null,
+   "railTop": 28,
+   "nextGap": null,
+   "second": false,
+   "plateCount": 0,
+   "plates": []
+  },
+  {
+   "screen": "Next step",
+   "kind": "row",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": {
+    "sel": "div.escreen.on",
+    "left": 346,
+    "top": 110,
+    "width": 342,
+    "right": 688
+   },
+   "gapSidebar": 28,
+   "railTop": 28,
+   "nextGap": null,
+   "second": false,
+   "plateCount": 1,
+   "plates": [
+    {
+     "sel": "div.escreen.on",
+     "left": 346,
+     "top": 110,
+     "width": 342
+    }
+   ]
+  },
+  {
+   "screen": "Your plan",
+   "kind": "row",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": {
+    "sel": "aside.neu-dp-plate",
+    "left": 712,
+    "top": 28,
+    "width": 284,
+    "right": 996
+   },
+   "gapSidebar": 394,
+   "railTop": 28,
+   "nextGap": null,
+   "second": false,
+   "plateCount": 1,
+   "plates": [
+    {
+     "sel": "aside.neu-dp-plate",
+     "left": 712,
+     "top": 28,
+     "width": 284
+    }
+   ]
+  },
+  {
+   "screen": "The Day",
+   "kind": "row",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": {
+    "sel": "div.neu-dial",
+    "left": 521,
+    "top": 179,
+    "width": 300,
+    "right": 821
+   },
+   "gapSidebar": 203,
+   "railTop": 28,
+   "nextGap": null,
+   "second": false,
+   "plateCount": 1,
+   "plates": [
+    {
+     "sel": "div.neu-dial",
+     "left": 521,
+     "top": 179,
+     "width": 300
+    }
+   ]
+  },
+  {
+   "screen": "After",
+   "kind": "row",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": null,
+   "gapSidebar": null,
+   "railTop": 28,
+   "nextGap": null,
+   "second": false,
+   "plateCount": 0,
+   "plates": []
+  },
+  {
+   "screen": "Date & time",
+   "kind": "row",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": {
+    "sel": "div.neu-dt-rows",
+    "left": 350,
+    "top": 398.5,
+    "width": 642,
+    "right": 992
+   },
+   "gapSidebar": 32,
+   "railTop": 28,
+   "nextGap": null,
+   "second": false,
+   "plateCount": 2,
+   "plates": [
+    {
+     "sel": "div.neu-dt-rows",
+     "left": 350,
+     "top": 398.5,
+     "width": 642
+    },
+    {
+     "sel": "div.gk-card.neu-handoff",
+     "left": 352,
+     "top": 98.9,
+     "width": 493
+    }
+   ]
+  },
+  {
+   "screen": "Venue",
+   "kind": "row",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": {
+    "sel": "div.neu-day-ask.neu-vn-ask",
+    "left": 350,
+    "top": 112,
+    "width": 642,
+    "right": 992
+   },
+   "gapSidebar": 32,
+   "railTop": 28,
+   "nextGap": null,
+   "second": false,
+   "plateCount": 2,
+   "plates": [
+    {
+     "sel": "div.neu-day-ask.neu-vn-ask",
+     "left": 350,
+     "top": 112,
+     "width": 642
+    },
+    {
+     "sel": "div.neu-dt-rows",
+     "left": 350,
+     "top": 407.7,
+     "width": 642
+    }
+   ]
+  },
+  {
+   "screen": "Guests & invite",
+   "kind": "row",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": {
+    "sel": "div.gk-card",
+    "left": 334,
+    "top": 67,
+    "width": 367,
+    "right": 701
+   },
+   "gapSidebar": 16,
+   "railTop": 28,
+   "nextGap": null,
+   "second": false,
+   "plateCount": 1,
+   "plates": [
+    {
+     "sel": "div.gk-card",
+     "left": 334,
+     "top": 67,
+     "width": 367
+    }
+   ]
+  },
+  {
+   "screen": "Food, drinks & supplies",
+   "kind": "row",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": {
+    "sel": "section.neu-vp-step",
+    "left": 350,
+    "top": 28,
+    "width": 400,
+    "right": 750
+   },
+   "gapSidebar": 32,
+   "railTop": 28,
+   "nextGap": null,
+   "second": false,
+   "plateCount": 1,
+   "plates": [
+    {
+     "sel": "section.neu-vp-step",
+     "left": 350,
+     "top": 28,
+     "width": 400
+    }
+   ]
+  },
+  {
+   "screen": "Your money",
+   "kind": "row",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": {
+    "sel": "div.neu-vp-col.neu-vp-a",
+    "left": 350,
+    "top": 28,
+    "width": 400,
+    "right": 750
+   },
+   "gapSidebar": 32,
+   "railTop": 28,
+   "nextGap": null,
+   "second": false,
+   "plateCount": 1,
+   "plates": [
+    {
+     "sel": "div.neu-vp-col.neu-vp-a",
+     "left": 350,
+     "top": 28,
+     "width": 400
+    }
+   ]
+  },
+  {
+   "screen": "People you’re hiring",
+   "kind": "row",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": {
+    "sel": "div.tablet.compact",
+    "left": 346,
+    "top": 28,
+    "width": 311,
+    "right": 657
+   },
+   "gapSidebar": 28,
+   "railTop": 28,
+   "nextGap": 28,
+   "second": true,
+   "plateCount": 2,
+   "plates": [
+    {
+     "sel": "div.tablet.compact",
+     "left": 346,
+     "top": 28,
+     "width": 311
+    },
+    {
+     "sel": "div.sheet-body",
+     "left": 685,
+     "top": 28,
+     "width": 311
+    }
+   ]
+  },
+  {
+   "screen": "Space, seats & helpers",
+   "kind": "row",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": null,
+   "gapSidebar": null,
+   "railTop": 28,
+   "nextGap": null,
+   "second": false,
+   "plateCount": 0,
+   "plates": []
+  },
+  {
+   "screen": "Who sits where",
+   "kind": "row",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": {
+    "sel": "div.gk-card.neu-handoff",
+    "left": 352,
+    "top": 115.6,
+    "width": 527,
+    "right": 879
+   },
+   "gapSidebar": 34,
+   "railTop": 28,
+   "nextGap": null,
+   "second": false,
+   "plateCount": 1,
+   "plates": [
+    {
+     "sel": "div.gk-card.neu-handoff",
+     "left": 352,
+     "top": 115.6,
+     "width": 527
+    }
+   ]
+  },
+  {
+   "screen": "Your checklist",
+   "kind": "row",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": {
+    "sel": "section.neu-bxp",
+    "left": 342,
+    "top": 28,
+    "width": 315,
+    "right": 657
+   },
+   "gapSidebar": 24,
+   "railTop": 28,
+   "nextGap": 28,
+   "second": true,
+   "plateCount": 2,
+   "plates": [
+    {
+     "sel": "section.neu-bxp",
+     "left": 342,
+     "top": 28,
+     "width": 315
+    },
+    {
+     "sel": "section.neu-bxp",
+     "left": 685,
+     "top": 28,
+     "width": 315
+    }
+   ]
+  },
+  {
+   "screen": "Calendar",
+   "kind": "row",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": {
+    "sel": "div.neu-cal-plate.is-month",
+    "left": 346,
+    "top": 28,
+    "width": 336,
+    "right": 682
+   },
+   "gapSidebar": 28,
+   "railTop": 28,
+   "nextGap": 28,
+   "second": true,
+   "plateCount": 2,
+   "plates": [
+    {
+     "sel": "div.neu-cal-plate.is-month",
+     "left": 346,
+     "top": 28,
+     "width": 336
+    },
+    {
+     "sel": "div.neu-cal-plate.is-rail",
+     "left": 710,
+     "top": 28,
+     "width": 286
+    }
+   ]
+  },
+  {
+   "screen": "Calls to make",
+   "kind": "row",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": {
+    "sel": "div.neu-calls-card",
+    "left": 342,
+    "top": 40,
+    "width": 658,
+    "right": 1000
+   },
+   "gapSidebar": 24,
+   "railTop": 28,
+   "nextGap": null,
+   "second": false,
+   "plateCount": 1,
+   "plates": [
+    {
+     "sel": "div.neu-calls-card",
+     "left": 342,
+     "top": 40,
+     "width": 658
+    }
+   ]
+  },
+  {
+   "screen": "What could go wrong",
+   "kind": "row",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": {
+    "sel": "div.tablet.compact",
+    "left": 346,
+    "top": 12,
+    "width": 311,
+    "right": 657
+   },
+   "gapSidebar": 28,
+   "railTop": 28,
+   "nextGap": 28,
+   "second": true,
+   "plateCount": 2,
+   "plates": [
+    {
+     "sel": "div.tablet.compact",
+     "left": 346,
+     "top": 12,
+     "width": 311
+    },
+    {
+     "sel": "div.sheet-body",
+     "left": 685,
+     "top": 12,
+     "width": 311
+    }
+   ]
+  },
+  {
+   "screen": "Messages",
+   "kind": "row",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": null,
+   "gapSidebar": null,
+   "railTop": 28,
+   "nextGap": null,
+   "second": false,
+   "plateCount": 0,
+   "plates": []
+  },
+  {
+   "screen": "Travel & where everyone stays",
+   "kind": "row",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": null,
+   "gapSidebar": null,
+   "railTop": 28,
+   "nextGap": null,
+   "second": false,
+   "plateCount": 0,
+   "plates": []
+  },
+  {
+   "screen": "Split the costs",
+   "kind": "row",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": null,
+   "gapSidebar": null,
+   "railTop": 28,
+   "nextGap": null,
+   "second": false,
+   "plateCount": 0,
+   "plates": []
+  },
+  {
+   "screen": "Make it yours",
+   "kind": "row",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": {
+    "sel": "div.grp.gk-card",
+    "left": 350,
+    "top": 225.9,
+    "width": 642,
+    "right": 992
+   },
+   "gapSidebar": 32,
+   "railTop": 28,
+   "nextGap": null,
+   "second": false,
+   "plateCount": 1,
+   "plates": [
+    {
+     "sel": "div.grp.gk-card",
+     "left": 350,
+     "top": 225.9,
+     "width": 642
+    }
+   ]
+  },
+  {
+   "screen": "Share with family",
+   "kind": "row",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": null,
+   "gapSidebar": null,
+   "railTop": 28,
+   "nextGap": null,
+   "second": false,
+   "plateCount": 0,
+   "plates": []
+  },
+  {
+   "screen": "Co-hosts",
+   "kind": "row",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": null,
+   "gapSidebar": null,
+   "railTop": 28,
+   "nextGap": null,
+   "second": false,
+   "plateCount": 0,
+   "plates": []
+  },
+  {
+   "screen": "Ask No Guesswork",
+   "kind": "row",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": null,
+   "gapSidebar": null,
+   "railTop": 28,
+   "nextGap": null,
+   "second": false,
+   "plateCount": 0,
+   "plates": []
+  },
+  {
+   "screen": "Feeling stuck?",
+   "kind": "row",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": {
+    "sel": "section.neu-stuck-plate",
+    "left": 366,
+    "top": 146.5,
+    "width": 638,
+    "right": 1004
+   },
+   "gapSidebar": 48,
+   "railTop": 28,
+   "nextGap": null,
+   "second": false,
+   "plateCount": 1,
+   "plates": [
+    {
+     "sel": "section.neu-stuck-plate",
+     "left": 366,
+     "top": 146.5,
+     "width": 638
+    }
+   ]
+  },
+  {
+   "screen": "You & settings",
+   "kind": "row",
+   "opened": true,
+   "attrs": {
+    "shell": "side",
+    "rail": "1",
+    "bp": "tablet-land",
+    "wide": "0",
+    "tall": "0",
+    "pill": "0"
+   },
+   "tabs": false,
+   "railShown": true,
+   "token": 470,
+   "stageW": 734,
+   "first": {
+    "sel": "button.neu-set-key",
+    "left": 366,
+    "top": 122.1,
+    "width": 313,
+    "right": 679
+   },
+   "gapSidebar": 48,
+   "railTop": 28,
+   "nextGap": 12,
+   "second": true,
+   "plateCount": 8,
+   "plates": [
+    {
+     "sel": "button.neu-set-key",
+     "left": 366,
+     "top": 122.1,
+     "width": 313
+    },
+    {
+     "sel": "button.neu-set-key",
+     "left": 366,
+     "top": 238.1,
+     "width": 313
+    },
+    {
+     "sel": "button.neu-set-key",
+     "left": 366,
+     "top": 354.1,
+     "width": 313
+    },
+    {
+     "sel": "button.neu-set-key",
+     "left": 366,
+     "top": 470.1,
+     "width": 313
+    },
+    {
+     "sel": "button.neu-set-key",
+     "left": 691,
+     "top": 122.1,
+     "width": 313
+    },
+    {
+     "sel": "button.neu-set-key",
+     "left": 691,
+     "top": 238.1,
+     "width": 313
+    }
+   ]
+  }
+ ]
+}
