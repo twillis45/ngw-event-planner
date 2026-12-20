@@ -1161,8 +1161,8 @@ export function costSettingCallOpen(event, phaseCues) {
     const food = items.find((i) => i && i.id === 'food');
     if (food && !food.handled && food.cueLabel) {
       const ids = Array.isArray(food.records) ? food.records : null;
-      if (!ids) { if (!/dietary|allerg/i.test(String(food.cueLabel))) return true; }
-      else if (ids.some((id) => { const d = byId.get(id); return !(d && (d.noCostEffect || isDietaryChoice(d))); })) return true;
+      if (!ids) { if (!/dietary/i.test(String(food.cueLabel))) return true; }
+      else if (ids.some((id) => { const d = byId.get(id); /* a missing playbook id counts as cost-setting on purpose (injected decisions: who cooks, cash bar, catered course, service style, stay's food) */ return !(d && (d.noCostEffect || isDietaryChoice(d))); })) return true;
     }
     // A hired vendor not yet booked: its price is a quote until it is booked.
     if (hiredVendors(event).some((v) => !isVendorBooked(v))) return true;
