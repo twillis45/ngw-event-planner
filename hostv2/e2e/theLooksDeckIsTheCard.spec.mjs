@@ -15,6 +15,11 @@
 //     moves the deck there and closes it.
 // Made-up names only; nothing leaves the browser (every non-GET is aborted).
 import { test, expect, settled, dateIn, pinToday, contrastOf, openInviteDesign, layoutSettled } from './fixtures.mjs';
+import { loadRootLib } from './rootLibKit.mjs';
+
+// How many looks the deck deals is the app's own list (lib/inviteLooks), read here rather than counted by hand again: it moved 15 -> 21 (the
+// stocks, 12/10/2026) -> 31 (the Deep and bright colors, NEW_INVITE_COLORS on, owner 12/12/2026), and the textures are a switch (inviteNewLooks).
+const { inviteLooks } = await loadRootLib('inviteLooks.js', { bundle: true });
 
 // The month's palette is part of this spec's premise ("A December Thanksgiving"),
 // and the event's month moved with the real clock: on 12/12/2026 dateIn(20) was
@@ -171,8 +176,10 @@ test('the page dots stop at 7, and the current one is always among them', async 
   await open(page);
   const dots = page.locator('[data-look-dots] .lk-dot');
   // MIGRATED (round 2b, 12/4/2026): 15 looks now (the three papers), so 14 steps.
-  // MIGRATED (invite stocks, 12/10/2026): 21 looks now (the six stocks), so 20 steps.
-  for (let i = 0; i < 20; i++) {
+  // MIGRATED (invite stocks, 12/10/2026): 21 looks, so 20 steps; (Deep and bright, 12/12/2026) the app's list says how many now.
+  const steps = inviteLooks(EVENT()).length - 1;
+  expect(steps, 'the deck has looks to step through').toBeGreaterThan(6);
+  for (let i = 0; i < steps; i++) {
     await expect(dots).toHaveCount(7);
     await expect(page.locator('[data-look-dots] .lk-dot.on')).toHaveCount(1);
     await page.getByRole('button', { name: 'Next look' }).click();
@@ -189,7 +196,7 @@ test('"See them all" is a grid of three columns with her look marked and nothing
   expect(cols).toBe(3);
   // MIGRATED (round 2b, 12/4/2026): "Match my event", 11 palettes, 3 papers.
   // MIGRATED (invite stocks, 12/10/2026): and the six stocks, 21.
-  await expect(sheet.locator('[data-look-tile]')).toHaveCount(21);
+  await expect(sheet.locator('[data-look-tile]')).toHaveCount(inviteLooks(EVENT({ inviteStyle: 'sage-mauve' })).length);
   await expect(sheet.locator('[aria-current="true"]')).toHaveAccessibleName('Sage & Mauve, on your invite');
   await expect(sheet.locator('.primary:visible')).toHaveCount(0);
   await sheet.getByRole('button', { name: 'Teal & Burnt Orange' }).click();

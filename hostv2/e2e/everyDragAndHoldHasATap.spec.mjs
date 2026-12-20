@@ -21,7 +21,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.join(HERE, '..', 'src');
 // What counts as binding a gesture. A hold component or the long-press hook, a pointer or touch MOVE, a native drag.
 export const GESTURE = /\bonPointerMove\b|\bonTouchMove\b|\bonTouchEnd\b|\bonDragStart\b|draggable="true"|\buseHold\(|<HoldTo(?:Confirm|Send)\b/;
-export const gestureFiles = (dir = SRC) => fs.readdirSync(dir).filter((f) => /\.jsx$/.test(f) && GESTURE.test(fs.readFileSync(path.join(dir, f), 'utf8'))).sort();
+export const gestureFiles = (dir = SRC) => fs.readdirSync(dir).filter((f) => /\.jsx?$/.test(f) && GESTURE.test(fs.readFileSync(path.join(dir, f), 'utf8'))).sort();
 
 // file -> { gesture, alt, tag }. 'ok': the alternative exists and part 2 or part 3 asserts it. 'b': owner call (no alternative today).
 export const INVENTORY = {
@@ -39,7 +39,9 @@ export const INVENTORY = {
   'NeuHiring.jsx': { gesture: 'Hold to mark the deposit paid; Hold to text them', alt: 'keyboard: Enter or Space held 1.2 s', tag: 'ok' },
   'NeuInviteDesign.jsx': { gesture: 'swipe the card for another look; hold to turn it over; hold again to turn back', alt: 'the look picker rows and the Back of the card key; keyboard click turns it back (detail 0)', tag: 'ok' },
   'NeuInviteStep.jsx': { gesture: 'Hold to send the invite', alt: 'keyboard activation sends (HoldToSend)', tag: 'ok' },
-  'NeuItemSheet.jsx': { gesture: 'swipe the body for the next or previous line', alt: 'the sheet\'s previous and next controls', tag: 'ok' },
+  // The swipe left NeuItemSheet.jsx for the one shared recipe (3449f395b / 8d52f365a, 12/15/2026: the sheet reads useSiblingNav), so the
+  // gesture is bound in the hook; the scanner below now reads .js as well as .jsx so the hook is held to the same rule.
+  'useSiblingNav.js': { gesture: 'swipe the body for the next or previous line (the item sheet, the shopping line, the calendar step)', alt: 'the Previous and Next controls (SiblingNav) and the arrow keys (keyDirection)', tag: 'ok' },
   'PhotoViewer.jsx': { gesture: 'swipe for the next or previous photo', alt: 'Previous photo and Next photo buttons', tag: 'ok' },
 };
 

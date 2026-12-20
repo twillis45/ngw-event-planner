@@ -8,6 +8,7 @@
 // Jest twin (with the neighbors that must not move):
 // src/lib/__tests__/groupTripRowsLandRight.test.js.
 import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistActionByTitle, partSurface, partTitle } from './fixtures.mjs';
+import { loadRootLib } from './rootLibKit.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const ID = 'e2e-trip-routes';
@@ -64,10 +65,13 @@ test('"search the listing\'s address" opens Where everyone stays', async ({ page
   await atTheStay(page);
 });
 
-test('"Reserve the group dinners" opens People you’re hiring, not the Space list', async ({ page }) => {
+// A trip names that section "Bookings", not "People you’re hiring" (sectionDirectory VOICE.trip.vendors, 2d7882050, 12/12/2026: Plan rows speak the
+// workflow), so the title is read from the one table the shell reads.
+test('"Reserve the group dinners" opens the vendors section (a trip\u2019s Bookings), not the Space list', async ({ page }) => {
+  const { rowVoice } = await loadRootLib('sectionDirectory.js', { bundle: true });
   await tapRow(page, ROWS.dinners, 'Open hiring');
   await sheetSettled(page);
-  await expect(partTitle(page)).toHaveText('People you’re hiring');
+  await expect(partTitle(page)).toHaveText(rowVoice(EVENT, 'vendors').label);
 });
 
 // ?parts=old: the old Guest list's updates panel. On the default path the row

@@ -25,7 +25,8 @@ test('HP1: a breath, one plate with the one move and one lit key, where you stan
   await expect(plate).toContainText(/^Next move/);
   expect((await plate.locator('h2').innerText()).length).toBeGreaterThan(3);
   expect((await s.locator('[data-stuck-go]').boundingBox()).height).toBeGreaterThanOrEqual(44);
-  await expect(s.locator('[data-stuck-standing]')).toContainText(/handled/);
+  // Before the day the count reads "N of M basics are set" (planProgress.planPartsLine; c7d088c11, 12/17/2026); "handled" is the after-the-day word.
+  await expect(s.locator('[data-stuck-standing]')).toContainText(/\b(?:\d+ of \d+|All \d+) basics are set\b/);
   const how = s.locator('[data-stuck-how]');
   expect(await how.evaluate((e) => e.open)).toBe(false);
   expect((await how.locator('summary').boundingBox()).height).toBeGreaterThanOrEqual(44);

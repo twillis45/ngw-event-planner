@@ -137,6 +137,9 @@ test('THERE IS A WAY BACK — the cockpit is not a dead end', async ({ page }) =
   // It actually leaves: the demo param is what put us in the cockpit.
   await page.waitForFunction(() => !/demo=lodging/.test(location.search), null, { timeout: 15000 });
   // …and lands in the host shell with the event intact, not on a blank route.
+  // The shell takes the cockpit's place in the same session, with no reload (LodgingCockpit goBackToPlan, audit 12/14/2026 dead-ends F4), so the
+  // URL clears before the cockpit does: wait for the cockpit to be gone, then read the shell.
+  await expect(page.locator('.lc-wrap')).toHaveCount(0, { timeout: 20000 });
   await expect(page.locator('.app, .sheet').first()).toBeVisible({ timeout: 20000 });
   const body = await page.evaluate(() => document.body.innerText || '');
   expect(body).toMatch(/LA 80th|Birthday/i);

@@ -66,7 +66,9 @@ test('roster, 40 planned, 6 named: Board, Money, Guests, and Ask all size for 40
   expect(guests).not.toMatch(/likely 2–5 on the day/);
 
   await openSection(page, 'Ask No Guesswork');
-  expect(await ask(page, 'How much food do I need?')).toMatch(/Sized for 40 guests/);
+  // The answer now names the line it reads and says it mid-sentence ("For catering, your plan calls for 40 guests — sized for 40 guests.",
+  // 8f4c6a51a, 12/11/2026: Ask reads a named list line), so the phrase is lower-case.
+  expect(await ask(page, 'How much food do I need?')).toMatch(/sized for 40 guests/);
   const howMany = await ask(page, 'How many guests are coming?');
   expect(howMany).toMatch(/planning around 40/);
   expect(howMany).not.toMatch(/2–5/);

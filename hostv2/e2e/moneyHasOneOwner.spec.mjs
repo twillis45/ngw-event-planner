@@ -121,7 +121,9 @@ test('the audited default sample keeps its contract total when the caterer is pa
   // The app's own receipt before moving on (CI #150, 11/16/2026: switching
   // sheets the instant the tap landed read the old total twice on one shard).
   // A tap that misses still fails here, at the step that missed.
-  await expect(page.getByText('Hearthstone Catering Co. marked paid in full')).toBeVisible();
+  // The toast and the screen-reader live region (#neu-ax-live, 1a6d40a81, 12/12/2026) both carry the
+  // sentence, so the sentence alone matches twice (and on the desktop the part page prints it too, not as a toast). The line the host sees is the one that is not the live region.
+  await expect(page.getByText('Hearthstone Catering Co. marked paid in full').and(page.locator(':not(.neu-ax-live)'))).toBeVisible();
   await openMoneySheet(page);
   const after = await sentence(page);
   expect(Math.abs(c2(after.spent + after.booked + after.estimated - after.expected)), `the parts add up (${after.text})`).toBeLessThanOrEqual(after.estimated > 0 ? 1 : 0);

@@ -73,7 +73,9 @@ test('one Yes produces one confirmed, while the planning headcount remains 40', 
   await openSectionByName(page, 'Guests');
   await page.locator('.grow > button[aria-expanded]').first().click();
   await page.getByRole('radio', { name: 'Yes', exact: true }).click();
-  await expect(page.getByText(/Aunt Carol → Yes — 1 confirmed/)).toBeVisible();
+  // The toast and the screen-reader live region (#neu-ax-live, 1a6d40a81, 12/12/2026) both carry the
+  // sentence, so the sentence alone matches twice (and on the desktop the part page prints it too, not as a toast). The line the host sees is the one that is not the live region.
+  await expect(page.getByText(/Aunt Carol → Yes — 1 confirmed/).and(page.locator(':not(.neu-ax-live)'))).toBeVisible();
   expect((await saved(page)).guestCount).toBe(40);
 });
 

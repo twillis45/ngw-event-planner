@@ -10,6 +10,11 @@
 // Made-up names and places only; every API request is answered here.
 import { test, expect, partTitle, withPartsOld, openInviteDesign } from './fixtures.mjs';
 import { dateIn, sheetSettled } from './fixtures.mjs';
+import { loadRootLib } from './rootLibKit.mjs';
+
+// The tiles in "See them all" are the app's own list of looks (lib/inviteLooks), not a count kept here by hand: 22 with the stocks (12/10/2026),
+// 32 once the Deep and bright colors were dealt (NEW_INVITE_COLORS on, owner 12/12/2026).
+const { inviteLooks } = await loadRootLib('inviteLooks.js', { bundle: true });
 
 const API = 'https://e2e-mock.invalid';
 const CODE = 'invite-colors-code-0000001';
@@ -149,7 +154,7 @@ test('on Design your invite, a look tried on recolors the card, Use saves it, an
   await page.locator('[data-see-all]').click();
   const grid = page.locator('[data-looks-grid]');
   // MIGRATED (invite stocks, 12/10/2026): and the six stocks, 22.
-  await expect(grid.locator('[data-look-tile]')).toHaveCount(22);
+  await expect(grid.locator('[data-look-tile]')).toHaveCount(inviteLooks(EVENT({ inviteStyle: '' })).length);
   await grid.getByRole('button', { name: 'Forest & Oxblood' }).click();
   await expect(grid).toHaveCount(0);
   await expect(page.locator('[data-look-name]')).toHaveText('Forest & Oxblood');
