@@ -14,14 +14,16 @@ import { SEATING_PART } from '@app/lib/partPathsB';
 import { tableCountBasis } from '@app/lib/seatingPlan';
 import { seatingEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { engineGo } from './partsEngine.js';
-import { partPathFor } from './partPathFor.js';
+import { partPathFor, pathStatus } from './partPathFor.js';
+import DoneCard, { neuIsOn } from './DoneCard.jsx';
+import { seatingDoneCopy } from './partDone.js';
 import { serviceStyle } from '@app/lib/serviceStyle';
 import { guestCountFor } from '@app/lib/guestCountFor';
 
 export const SEATING_TITLE = 'Who sits where';
 const plural = (n, one, many) => (n === 1 ? one : many);
 
-export default function SeatingPartPage({ event, engine, a, common }) {
+export default function SeatingPartPage({ event, engine, a, common, onBack = null }) {
   // The page's path, from the one builder the sidebar's status reads (partPathFor).
   const { s, sp, path } = partPathFor('seating', { event, engine, a });
   // Before anyone says yes, the sheet's own empty headline (lib/sectionHeadlines, one source).
@@ -71,10 +73,13 @@ export default function SeatingPartPage({ event, engine, a, common }) {
     </>}
     {!s.confirmed && <p className="fine" data-seat-empty>{empty.sub}</p>}
   </>);
+  // SEATING HANDS OVER (?neu=1; canvas HO5; partDone.seatingDoneCopy): only when
+  // every confirmed guest is seated.
+  const seDone = neuIsOn() && s.confirmed > 0 && s.unseated === 0 && pathStatus(path) === 'done' ? seatingDoneCopy({ tables: sp.tables, seated: s.seated, lead: engine && (engine.lead || engine.planNext) }) : null;
   return (
     <PartPage {...common} part="seating" sub="" question={null}
       hero={s.confirmed ? { label: 'Seated so far', figure: s.seated + ' of ' + s.confirmed } : { label: empty.label, figure: empty.figure }}
-      guide={tableBits + '.'}
+      guide={seDone ? <DoneCard copy={seDone} part="seating" onBack={onBack} /> : tableBits + '.'}
       heading="Your seating, start to finish" path={path}
       tap={{ tables: a.seating, seated: a.seating, needs: a.seating }}
       go={{ spread: a.spread, seat: a.seating, tables: () => { const el = document.querySelector('[data-parts-kit="seating"] [data-seat-tables] button[aria-label="One table more"]'); if (el) el.focus(); }, ...engineGo(engine) }}

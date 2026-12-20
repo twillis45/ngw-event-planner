@@ -14,7 +14,9 @@ import { DATE_PART } from '@app/lib/partPathsB';
 import { startTimeFieldWords } from '@app/lib/eventWhen';
 import { daysUntil } from '@app/lib/dates';
 import { engineGo } from './partsEngine.js';
-import { partPathFor } from './partPathFor.js';
+import { partPathFor, pathStatus } from './partPathFor.js';
+import DoneCard, { neuIsOn } from './DoneCard.jsx';
+import { dateDoneCopy } from './partDone.js';
 
 export const DATE_TITLE = 'Date & time';
 
@@ -26,7 +28,7 @@ const countdown = (date) => {
 };
 const longDate = (iso) => { try { return new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); } catch { return String(iso || ''); } };
 
-export default function DatePartPage({ event, engine, a, common }) {
+export default function DatePartPage({ event, engine, a, common, onBack = null }) {
   // The page's path, from the one builder the sidebar's status reads (partPathFor).
   const { s, path } = partPathFor('date', { event, engine, a });
   const q = s.qs[0] || null;
@@ -59,6 +61,10 @@ export default function DatePartPage({ event, engine, a, common }) {
   const hero = s.dayDone
     ? { label: countdown(event.date), figure: s.nights > 0 ? s.span : longDate(event.date) }
     : null;
+  // DATE HANDS OVER (?neu=1, owner 12/10): finished, the page says so and
+  // points at the engine's next step, with one lit key back to it.
+  const twelve = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); if (!m) return null; const h = +m[1]; return (h % 12 || 12) + (m[2] !== '00' ? ':' + m[2] : '') + (h < 12 ? ' AM' : ' PM'); };
+  const dDone = neuIsOn() && pathStatus(path) === 'done' ? dateDoneCopy({ dateWords: s.nights > 0 ? s.span : longDate(event.date), timeWords: twelve(event.startTime) ? words.label.replace(/:?\s*$/, '') + ' ' + twelve(event.startTime) : null, lead: engine && (engine.lead || engine.planNext) }) : null;
   const after = (<>
     <EngineBlock engine={engine} />
     <h2 className="psh">The day and the time</h2>
@@ -69,7 +75,7 @@ export default function DatePartPage({ event, engine, a, common }) {
     <PartPage {...common} part="date" sub="Every countdown, deadline and shopping window counts back from it." question={q} questionEl={questionEl} questionAction={questionAction}
       hero={hero}
       // The one sentence: the forecast, with the source forecastLine names, or what the date drives.
-      guide={a.forecast ? 'Forecast: ' + a.forecast + '.' : 'Every countdown, deadline and shopping window counts back from it.'}
+      guide={dDone ? <DoneCard copy={dDone} part="date" onBack={onBack} /> : a.forecast ? 'Forecast: ' + a.forecast + '.' : 'Every countdown, deadline and shopping window counts back from it.'}
       heading="Your date, start to finish" path={path}
       tap={{ day: toDay, time: toTime, poll: toPoll }}
       go={{ day: toDay, time: toTime, 'use-time': () => s.proposal && a.useTime(s.proposal.hhmm), 'confirm-time': a.confirmTime,
