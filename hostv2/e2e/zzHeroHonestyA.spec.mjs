@@ -117,6 +117,7 @@ async function run(browser, id, { plan, state, vp, look = 'neu', theme = 'dark' 
       if (parts.length) add('Your plan rows', parts.filter((r) => r.state === 'done').length, parts.length);
     }
     { const cp = countedParts(n0.counted, n0.countedRows); cell.note('counted', cp);
+      if (cp && cp.noRows) cell.ck('P0', 'What’s counted shows its headline, so [data-plan-part] rows must be found', '> 0 rows', 0, false);
       if (cp && cp.parts.length) { add('What’s counted list (rows)', cp.parts.filter((x) => x.handled).length, cp.parts.length); if (cp.said) add('What’s counted headline', cp.said[0], cp.said[1]); } }
     cell.note('progSources', sources);
     if (sources.length > 1) {
@@ -167,13 +168,18 @@ async function run(browser, id, { plan, state, vp, look = 'neu', theme = 'dark' 
     const hero = nx.heroRect;
     const primary = (nx.primary || []).filter((p) => p.t && !/^later$/i.test(p.t));
     cell.note('primary', primary);
-    // owner ruling 12/20/2026: AT MOST one lit key; a disabled key is not lit (SNAP already drops disabled ones); a hero waiting on typed input ("Add the day.") has zero. Two lit keys still fail.
-    if (nx.ask || nx.calmHead) { const litN = new Set(primary.map((p) => p.t)).size; cell.ck('H1', 'at most one primary hero action is lit on Next step', '<= 1', litN, litN <= 1); }
-    // reachability
+    // owner ruling 12/20/2026: a hero has ONE lit key. Zero is allowed ONLY while the hero waits on typed input (an input/textarea/contenteditable, or the disabled-by-design key beside one: "Add the day.", "Add your address."). A disabled key is not lit (SNAP drops it). Two lit keys fail.
+    if (nx.ask || nx.calmHead) {
+      const litN = new Set(primary.map((p) => p.t)).size;
+      cell.ck('H1', nx.heroInput ? 'a hero holding typed input has at most one lit key' : 'a hero with no typed input has exactly one lit key', nx.heroInput ? '<= 1' : 1, litN, nx.heroInput ? litN <= 1 : litN === 1);
+      // a soft key (SNAP does not count it as lit, runtime LIT_KEY does) never precedes the lit key and is never the hero's only key
+      cell.ck('H1s', 'no soft key precedes the lit key in DOM order, and the hero is not soft keys only', { softBeforeLit: false, onlySoft: false }, { softBeforeLit: nx.heroKeys.softBeforeLit, onlySoft: nx.heroKeys.onlySoft });
+    }
+    // reachability: a hero that should have a lit key and has none is a failure above, never a silent skip here
     if (primary[0] && primary[0].r) {
       const below = Math.max(0, primary[0].r.bottom - p0.vh);
       cell.note('ctaBelowFold', below); cell.note('canScroll', n0.scroll ? n0.scroll.sh > n0.scroll.ch + 1 : null);
-    }
+    } else if ((nx.ask || nx.calmHead) && !nx.heroInput) cell.ck('R1', 'a hero with no typed input has a lit key to reach', 'a lit key', 'none found');
     cell.ck('V1', 'no sideways scroll', true, n0.sw <= n0.vw + 1);
     cell.ck('V2', 'no uncaught page errors', [], errors);
     await goPlace(page, 'next');
