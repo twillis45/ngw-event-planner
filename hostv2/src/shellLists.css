@@ -110,3 +110,4 @@
 .tt-owner { font-style: normal; font-size: var(--t-caption-min); font-weight: 700; margin-left: auto; padding: var(--sp-1) var(--sp-2); border-radius: var(--r-pill); background: var(--bg-band); }
 [data-dim] { opacity: .35; }
 .sl-handoff-t { margin: 0 0 var(--sp-1); }
+.neu-plan-dial { display: none; }   /* the depth look's plan dial (neu-states.css) */
