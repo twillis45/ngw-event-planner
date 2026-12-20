@@ -21,6 +21,8 @@ const phoneLine = (p) => {
   return ten.length === 10 ? `(${ten.slice(0, 3)}) ${ten.slice(3, 6)}-${ten.slice(6)}` : String(p || '');
 };
 
+const iniOf = (n) => String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+
 function TextRow({ g, mark, lit, body, own, pending, onSent, onSkip }) {
   const [open, setOpen] = useState(false);
   const name = g.name || 'This guest';
@@ -34,6 +36,8 @@ function TextRow({ g, mark, lit, body, own, pending, onSent, onSkip }) {
       <div className="acts right" aria-hidden="true"><span className="a ok">Sent</span></div>
       <div className="acts left" aria-hidden="true"><span className="a no">Skip</span></div>
       <div className="row tq-row" {...(live ? handlers : {})} style={x ? { transform: `translateX(${x}px)`, transition: 'none' } : undefined}>
+        {/* TEXT THE REST (canvas GI6, ?neu=1 only; kit.css keeps it hidden off the flag): her token, lit green once sent. */}
+        <i className={'tok tq-tok' + (mark === 'sent' ? ' sent' : '')} aria-hidden="true" data-ini={iniOf(name)} />
         <button className="tq-name nm" aria-expanded={live ? open : undefined} disabled={!live}
           aria-label={live ? `${name}: mark sent or skip` : undefined} onClick={() => setOpen((o) => !o)}>
           <span>{name}</span><small>{phoneLine(g.phone)} · {status}</small>
