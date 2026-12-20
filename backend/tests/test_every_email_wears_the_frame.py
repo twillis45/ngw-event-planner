@@ -155,6 +155,7 @@ class DB:
         self.links = {}
         self.stops = {}
         self.prior = 0      # sends earlier today, before this test's own
+        self.cohost_can_message = True   # 041: whether the host lets the co-host message guests
 
 
 class Conn:
@@ -171,6 +172,8 @@ class Conn:
             return {"id": a[0], "data": json.dumps(self.db.event)}
         if q.startswith("select * from event_channels"):
             return {"id": "ch1"}
+        if q.startswith("select can_message from public.event_cohosts"):
+            return {"can_message": self.db.cohost_can_message} if a[1] == COHOST else None
         if q.startswith("select token, stopped_at from public.email_stops"):
             return self.db.stops.get(a[1])
         if q.startswith("insert into public.email_stops"):
@@ -190,7 +193,7 @@ class Conn:
         q = " ".join(q.split())
         if q.startswith("select 1 from studio_members"):
             return 1 if a[1] == STUDIO_MEMBER else None
-        if "to_regclass('public.event_cohosts')" in q:
+        if "to_regclass('public.event_cohosts')" in q or "information_schema.columns" in q:
             return True
         if q.startswith("select 1 from public.event_cohosts"):
             return 1 if a[1] == COHOST else None
@@ -231,7 +234,7 @@ def env(monkeypatch):
     async def send(**k):
         sent.append(k)
         return {"ok": True, "resend_id": f"re_{len(sent)}", "provider": "resend"}
-    async def access(conn, event_id, principal, claim=True): return None
+    async def access(conn, event_id, principal, claim=True, message=False): return None
     for mod in (hl, cm):
         monkeypatch.setattr(mod, "get_pool", gp)
         monkeypatch.setattr(mod, "require_planner", planner)
@@ -264,6 +267,14 @@ def test_the_studio_sends_it_and_it_is_recorded(env):
 def test_a_claimed_cohost_may_send(env):
     env.who["id"] = COHOST
     assert ask(env).status_code == 200 and len(env.sent) == 1
+
+
+def test_a_cohost_the_host_barred_cannot_email_a_helper(env):
+    env.who["id"] = COHOST
+    env.db.cohost_can_message = False
+    r = ask(env)
+    assert r.status_code == 403 and "keeps messaging guests" in r.json()["detail"]
+    assert env.sent == [] and env.db.msgs == [] and env.db.links == {}
 
 
 def test_a_stranger_is_refused_and_nothing_is_sent_or_written(env):

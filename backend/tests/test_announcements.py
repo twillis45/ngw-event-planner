@@ -118,14 +118,19 @@ class _Pool:
     def acquire(self): return _Acq(self.c)
 
 
+asked = []   # the `message=` each guard call carried, newest last (F4-1: posting speaks for the host)
+
+
 def _client(monkeypatch, conn, allowed=True, sent=None, fail_for=()):
+    asked.clear()
     async def fake_planner(*a, **k):
         return {"id": "11111111-1111-4111-8111-111111111111", "via": "supabase"}
 
     async def fake_pool():
         return _Pool(conn)
 
-    async def fake_read(c, event_id, principal):
+    async def fake_read(c, event_id, principal, message=False):
+        asked.append(message)
         if not allowed or event_id != "e1":
             raise HTTPException(403, "no")
 
@@ -239,3 +244,27 @@ def test_one_failed_send_never_stops_the_rest(monkeypatch):
     c = _client(monkeypatch, conn, sent=sent, fail_for=("bad.guest@example.test",))
     assert _post(c).status_code == 200
     assert [m["to"] for m in sent] == ["good.guest@example.test"]
+
+
+def test_posting_and_removing_need_the_messaging_allowance_and_reading_does_not(monkeypatch):
+    conn = _Conn()
+    c = _client(monkeypatch, conn)
+    assert c.get("/api/events/e1/announcements").status_code == 200
+    aid = _post(c).json()["announcement"]["id"]
+    assert c.delete(f"/api/events/e1/announcements/{aid}").status_code == 200
+    assert asked == [False, True, True]
+
+
+def test_a_barred_cohost_posts_nothing_and_nobody_is_emailed(monkeypatch):
+    conn = _Conn()
+    sent = []
+    c = _client(monkeypatch, conn, sent=sent)
+    _thread(conn, "jordan.guest@example.test")
+
+    async def barred(cn, event_id, principal, message=False):
+        if message:
+            raise HTTPException(403, "The host keeps messaging guests for themselves on this plan.")
+    monkeypatch.setattr(an, "_assert_event_studio_read", barred)
+    assert _post(c).status_code == 403
+    assert conn.rows == [] and sent == []
+    assert c.get("/api/events/e1/announcements").status_code == 200
