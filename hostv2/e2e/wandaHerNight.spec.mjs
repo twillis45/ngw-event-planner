@@ -125,7 +125,7 @@ test('P1-2: the Venue sheet does not re-ask about a booked hall, and Save is not
   await settled(page);
   const sheet = partSurface(page);
   await expect(sheet).toContainText('Freedom Hall at VFW Post 1847 · Upper Marlboro, MD');
-  await expect(sheet).not.toContainText('Is this a private home, or a venue?');
+  await expect(sheet).not.toContainText('Is this a private home, a venue, or a public place?');
   await expect(sheet.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
 });
 

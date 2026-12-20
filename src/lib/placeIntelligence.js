@@ -103,6 +103,7 @@ export function derivePlaceIntelligence(event = {}) {
   const vf = venueFor(event);
   const kind = vf.kind;
   const atHome = vf.isHome;
+  const isPublic = vf.isPublic;
   const venueResolved = vf.isSet;
   // ONE "ADDRESS SETTLED" RULE (Wanda audit P0-14, 11/22/2026): the board read
   // venueFor's addressSettled ("handled") while this asked "Add the address…"
@@ -172,6 +173,9 @@ export function derivePlaceIntelligence(event = {}) {
     // being told nothing happened would be its own small lie.
     add('parking', 'Parking & access', PLACE_STATES.NEEDS,
       'A parking note is drafted, but it still has blanks we left for you — guests are not shown it until they are filled in.');
+  } else if (isPublic) {
+    // No one to confirm parking with at a public place, and no neutral wording on file: no ask (owner wording needed).
+    add('parking', 'Parking & access', PLACE_STATES.NA, '');
   } else {
     add('parking', 'Parking & access',
       outdoors ? PLACE_STATES.RISK : PLACE_STATES.NEEDS,
@@ -194,7 +198,9 @@ export function derivePlaceIntelligence(event = {}) {
     add('rain', 'Rain backup', PLACE_STATES.RISK,
       atHome
         ? 'Pick the indoor or covered spot everything moves to if weather turns.'
-        : 'Confirm the venue’s indoor backup space before weather becomes a problem.',
+        : isPublic
+          ? 'If any part of the day is outside, note the backup spot.'
+          : 'Confirm the venue’s indoor backup space before weather becomes a problem.',
       'Add rain backup');
   } else {
     add('rain', 'Rain backup', PLACE_STATES.NEEDS,
@@ -222,6 +228,9 @@ export function derivePlaceIntelligence(event = {}) {
   })();
   if (atHome) {
     add('contact', 'Venue contact', PLACE_STATES.NA, 'You’re the point of contact at home.');
+  } else if (isPublic) {
+    // A public place has no venue to ask, and no neutral wording on file: no ask (owner wording needed).
+    add('contact', 'Venue contact', PLACE_STATES.NA, '');
   } else if (has(event.venueContact) || has(event.venuePhone)) {
     add('contact', 'Venue contact', PLACE_STATES.HANDLED, 'Day-of contact entered.');
   } else if (bookedVenueContact) {
@@ -235,6 +244,9 @@ export function derivePlaceIntelligence(event = {}) {
   // to confirm (house notes stay optional, never a gap).
   if (atHome) {
     add('rules', 'Venue rules', PLACE_STATES.NA, 'Your house, your rules.');
+  } else if (isPublic) {
+    // No venue to ask about its rules, and no neutral wording on file: no ask (owner wording needed).
+    add('rules', 'Venue rules', PLACE_STATES.NA, '');
   } else if (has(event.houseRules)) {
     add('rules', 'Venue rules', PLACE_STATES.HANDLED, 'Rules noted.');
   } else {
@@ -265,7 +277,7 @@ export function derivePlaceIntelligence(event = {}) {
   // check, never asserted facts).
   const notes = [];
   const bigGuests = Number(event.guestCount) >= 50 || Number(event.guestEstimate) >= 50;
-  if (outdoors && (bigGuests || kindIsOutdoor(vf))) {
+  if ((outdoors && (bigGuests || kindIsOutdoor(vf))) || isPublic) {
     notes.push('Public or large outdoor events often need a city or park permit — check with your city.');
   }
   if (event.coiNeeded === 'required' && hasVendors) {
@@ -280,8 +292,8 @@ export function derivePlaceIntelligence(event = {}) {
   } else if (open.length > 0) {
     status = 'attention';
     const list = missingItems.slice(0, 3).map((l) => l.toLowerCase());
-    const lead = atHome ? 'You’re hosting at home.' : 'Your venue is set.';
-    headline = `${lead} Confirm ${list.join(', ')}${missingItems.length > 3 ? ', and more' : ''}.`;
+    const lead = atHome ? 'You’re hosting at home.' : isPublic ? '' : 'Your venue is set.';
+    headline = `${lead ? lead + ' ' : ''}Confirm ${list.join(', ')}${missingItems.length > 3 ? ', and more' : ''}.`;
   } else {
     status = 'handled';
     headline = tripPlace ? 'The stay is set.' : (atHome ? 'Home logistics look handled.' : 'Venue details look handled.');

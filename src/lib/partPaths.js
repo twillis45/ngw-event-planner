@@ -184,7 +184,8 @@ export const VENUE_PART = {
       sub: (s) => s.vf.address || '' },
     { k: 'space', label: 'The space and access', done: (s) => s.place.status === 'handled', now: (s) => !!s.vf.display && s.place.status !== 'handled',
       value: (s) => (s.place.missing ? s.place.missing + ' to check' : 'All set') },
-    { k: 'booked', label: (s) => (s.vf.isHome ? 'Confirmed' : 'Booked'), done: (s) => (s.vf.isHome ? !!s.vf.confirmed : s.booked),
+    // A public place has no one to book (venueFor.isPublic): the step is not on its path.
+    { k: 'booked', when: (s) => !s.vf.isPublic, label: (s) => (s.vf.isHome ? 'Confirmed' : 'Booked'), done: (s) => (s.vf.isHome ? !!s.vf.confirmed : s.booked),
       now: (s) => !!s.vf.display && !(s.vf.isHome ? s.vf.confirmed : s.booked),
       value: (s) => (s.vf.isHome ? (s.vf.confirmed ? 'Your home, confirmed' : 'Not confirmed') : s.booked ? 'Booked' : 'Not booked yet') },
   ],

@@ -27,6 +27,7 @@ def test_the_server_gives_the_apps_lines(case):
     assert O.place_parts(ev) == (want["head"], want["tail"])     # the port of venueLineParts
     assert O.is_home(ev) == want["isHome"]
     assert O.venue_for(ev)["kindState"] == want["kindState"]
+    assert O.venue_for(ev)["isPublic"] == want["isPublic"]     # a park, a beach, or her own "A public place"
     assert O.event_days(ev) == want["days"]
     assert O.host_name_for(ev) == want["host"]
     assert O.diet_counts_for(ev) == want["diets"]

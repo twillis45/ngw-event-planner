@@ -569,7 +569,7 @@ export function vendorSearchUrl(category, anchor) {
 export function venueSearchUrl(event) {
   const vf = venueFor(event || {});
   const town = vf.city && !/^\d{5}$/.test(vf.city) ? (vf.state ? `${vf.city}, ${vf.state}` : vf.city) : (vf.zip || '');
-  if (!town) return null;
+  if (!town || vf.isPublic) return null; // no venues to search for at a park or a beach
   return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('event venues near ' + town);
 }
 
@@ -577,7 +577,7 @@ export function venueSearchUrl(event) {
 export function draftVenueInquiry(event, profile) {
   if (!event) return null;
   const vf = venueFor(event);
-  if (vf.isHome) return null;
+  if (vf.isHome || vf.isPublic) return null;
   const type = (event.type ? String(event.type) : 'event').toLowerCase();
   const date = fmtLongDate(event.date);
   const count = outwardHeadCount(event);
@@ -1420,6 +1420,9 @@ export function draftParkingInstructions(event) {
   if (atHome) {
     lines.push('Guests can park [street / driveway / nearby lot — pick what fits].');
     lines.push('Come to [front door / side gate / backyard — pick one].');
+  } else if (vf.isPublic) {
+    // A public place: no parking or entrance line. The repo holds no neutral wording for one (the only other fallback says the
+    // location is not set yet), so the draft carries only the host's rain plan, and the Day page does not offer it without one.
   } else if (venueName) {
     lines.push(`Parking at ${venueName}${city ? ` in ${city}` : ''}: [lot / street / garage — confirm with the venue].`);
     lines.push('Enter through [main entrance / event entrance — confirm with the venue].');

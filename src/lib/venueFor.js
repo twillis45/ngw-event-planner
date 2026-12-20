@@ -1,7 +1,7 @@
 // venueFor — the ONE reader for "where is this event, as a place a human sees."
 //
 // Constitution (mirrors eventWhen.js): this module imports NO playbook or engine
-// code, so the invite bundle and both shells can use it without dragging the
+// code (one exception, 12/20/2026: bookedVendorIn from workstreams, the canonical "is the venue booked" reader, so a booked venue is not read as a public place), so the invite bundle and both shells can use it without dragging the
 // planner along. Venue truth lives on the event as scattered raw fields
 // (venue / venueKind / venueCity / venueState / venueAddress / venueStreet /
 // venueZip) written by half a dozen seams; the 2026-07-27 audit counted ~250
@@ -15,6 +15,7 @@
 import { isPlausibleCityText, parseAnyLocation, readState, splitTrailingPlace } from './cityText';
 import { countryName as nameOfCountry } from './abroadPlace';
 import { placeZip } from './placeZip';
+import { bookedVendorIn } from './workstreams';
 
 const STREET_LINE = /^\d{1,6}[a-z]?\s+(?:[a-z0-9.'-]+\s+){0,4}(st|street|rd|road|ave|avenue|blvd|boulevard|ln|lane|dr|drive|way|ct|court|pl|place|pkwy|parkway|hwy|highway|cir|circle|ter|terrace|trl|trail|pike|sq|square)\b\.?/i;
 
@@ -22,11 +23,33 @@ const STREET_LINE = /^\d{1,6}[a-z]?\s+(?:[a-z0-9.'-]+\s+){0,4}(st|street|rd|road
 // values are only 'home' | 'venue'. Every picker — the venue page, the parts
 // kit, the host-shell sheet, confirmVenue's own guard — reads this, so a kind
 // added or reworded here reaches all of them.
+//
+// A PUBLIC PLACE (a park, a beach) is the third answer, and a TYPE, not a third
+// stored kind: it is stored as a venue the host confirmed, plus `venuePublic`,
+// and venueFor publishes it as `placeType` / `isPublic` — also for a place whose
+// NAME says a park or a beach (`placeKinds`). `stores` names the stored kind an
+// answer is written as; `sub` is the one line the picker says under the selected
+// tile; a kind with no `tripLabel` is not offered on a trip.
 export const VENUE_KINDS = Object.freeze([
   Object.freeze({ value: 'home', label: 'A private home', sub: 'Nothing to book', tripLabel: 'Staying with people', sheetLabel: 'It’s a private home', msg: 'Confirmed: the party is at a private home.', tripMsg: 'Confirmed: you are staying with people.', sheetMsg: 'Confirmed — the party is at a private home.' }),
   Object.freeze({ value: 'venue', label: 'A venue', sub: 'You may book it and pay a deposit', tripLabel: 'A hotel or rental', sheetLabel: 'It’s a venue', msg: 'Confirmed: the party is at a venue.', tripMsg: 'Confirmed: you are staying at a hotel or rental.', sheetMsg: 'Confirmed — the party is at a venue.' }),
+  Object.freeze({ value: 'public', stores: 'venue', placeKinds: Object.freeze(['park', 'beach']), label: 'A public place', sub: 'A park or a beach. There may be no one to book; check whether a permit is needed.', sheetLabel: 'It’s a public place', msg: 'Confirmed: the party is at a public place.', sheetMsg: 'Confirmed — the party is at a public place.' }),
 ]);
-export const isVenueKind = (k) => VENUE_KINDS.some((x) => x.value === k);
+// The STORED kinds (venueKind on the record): every answer that is not a type of venue.
+export const isVenueKind = (k) => VENUE_KINDS.some((x) => x.value === k && !x.stores);
+// The place kinds (placeKindOfName) that make a place public: read off the one entry above.
+const PUBLIC_PLACE_KINDS = VENUE_KINDS.find((x) => x.value === 'public').placeKinds;
+// A NAME is a public place only when it ENDS in one of those words ("Griffith Park", "Venice Beach Park"): "Beach Club", "Park Place Event Center" and "Sunset Beach House" are venues.
+const PUBLIC_NAME_END = new RegExp(`\\b(?:${PUBLIC_PLACE_KINDS.join('|')})\\s*$`, 'i');
+// A trip is asked where it is STAYING, not whether "the party" is at a home. Read off the event's own type and country, never guessed.
+export const isTripEvent = (event) => !!event && (/trip/i.test(String(event.type || '')) || !!String(event.venueCountry || '').trim());
+// The answers a picker offers for this event: every kind, and on a trip only those that have a trip wording.
+export const venueKindsFor = (event) => (isTripEvent(event) ? VENUE_KINDS.filter((x) => x.tripLabel) : VENUE_KINDS);
+// The one question every picker asks, said from the same list: "Is this a private home, a venue, or a public place?" (two kinds on a trip)
+export const venueKindQuestion = (subject, event) => {
+  const w = venueKindsFor(event).map((x) => x.label.charAt(0).toLowerCase() + x.label.slice(1));
+  return `Is ${subject || 'this'} ${w.slice(0, -1).join(', ')}, or ${w[w.length - 1]}?`;
+};
 
 // Home-ish venue labels: real to the host ("Backyard") but useless as a maps
 // destination — the city carries the location for those.
@@ -322,6 +345,15 @@ export function venueFor(event) {
   const placeKind = !isSet || /^(tbd|tba)$/i.test(name) ? null
     : (isHome || isHomeVenueName(name)) ? (BACKYARD_WORDS.test(name) ? 'backyard' : 'home')
       : placeKindOfName(name);
+  // THE PLACE TYPE the pickers and every ask read (owner 12/20/2026): the host's own third answer, or a name that says a
+  // park or a beach while she has not answered. Her answer of a venue or a home outranks the name, and so does a venue she
+  // has BOOKED (a "Lakeside Pavilion" with a deposit paid is a venue; the booking answers it, as it answers the kind).
+  // Her mark counts only while her answer stands (a different place saved later un-confirms it: keepsKindAnswer); a trip has no public place.
+  const placeType = isHome ? 'home'
+    : !isTripEvent(ev) && ((ev.venuePublic === true && !!ev.venueConfirmed)
+      || (kindState !== 'answered' && PUBLIC_PLACE_KINDS.includes(placeKind) && PUBLIC_NAME_END.test(name) && !bookedVendorIn(ev, 'venue'))) ? 'public'
+      : kind ? 'venue' : null;
+  const isPublic = placeType === 'public';
   // The SECOND venue question, distinct from isSet: an at-home event can be
   // "set" (name or city) yet still need a CITY for weather geocoding and maps.
   // The reveal blocker and the shell's city ask both ask THIS, not isSet —
@@ -429,7 +461,7 @@ export function venueFor(event) {
   // `confirmed`: the host said so, as opposed to the plan having been told.
   const display = name || address;
   const confirmed = !!ev.venueConfirmed;
-  return { name, kind, kindState, namePending, placeKind, isDescription: nameIsDescription, isHome, city, state, zip, address, fullAddress, townLine, isSet, addressSettled, findable, needsCityForWeather, displayLine, mapsQuery, display, confirmed, country, countryName: countryNameOf, region, postcode, phone: String(ev.venuePhone || '').trim(), email: String(ev.venueEmail || '').trim(), contactFrom: String(ev.venueContactFrom || '').trim() };
+  return { name, kind, kindState, placeType, isPublic, namePending, placeKind, isDescription: nameIsDescription, isHome, city, state, zip, address, fullAddress, townLine, isSet, addressSettled, findable, needsCityForWeather, displayLine, mapsQuery, display, confirmed, country, countryName: countryNameOf, region, postcode, phone: String(ev.venuePhone || '').trim(), email: String(ev.venueEmail || '').trim(), contactFrom: String(ev.venueContactFrom || '').trim() };
 }
 
 // ─── venueGeoQuery — what the geocoder is asked for this place ───────────────
@@ -708,6 +740,9 @@ export function addressPickFields(current, pick, typed) {
 // answer, so it also records `confirmed`. Nothing here can mark a place booked:
 // a residence is a location, not a vendor.
 export function confirmVenue(current, { kind } = {}) {
-  if (!isVenueKind(kind)) throw new Error(`confirmVenue: kind must be one of ${VENUE_KINDS.map((k) => `"${k.value}"`).join(', ')}`);
-  return { venueKind: kind, venueConfirmed: true };
+  const x = VENUE_KINDS.find((k) => k.value === kind);
+  if (!x) throw new Error(`confirmVenue: kind must be one of ${VENUE_KINDS.map((k) => `"${k.value}"`).join(', ')}`);
+  // A public place is a venue she confirmed, marked public; any other answer clears the mark.
+  const marked = x.value === 'public' ? { venuePublic: true } : current && current.venuePublic ? { venuePublic: false } : {};
+  return { venueKind: x.stores || x.value, venueConfirmed: true, ...marked };
 }

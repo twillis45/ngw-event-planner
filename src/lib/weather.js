@@ -467,7 +467,7 @@ export function suggestRainPlan(event) {
   if (atHome) {
     return 'If weather turns, move food, seating, and the key moments to your covered or indoor backup spot. Keep power, sound, and setup protected, and send guests an updated entrance and parking note before they arrive.';
   }
-  if (venue) {
+  if (venue && !v.isPublic) {
     return `If weather turns, move guests and the key activities indoors at ${venue}. Confirm the venue's indoor backup space and vendor load-in path, and send guests the final arrival instructions before the event.`;
   }
   return 'If weather turns, move guests and the key activities under cover. Confirm your indoor or covered backup, keep vendor setup protected, and send guests the final arrival instructions before the event.';
@@ -491,7 +491,7 @@ export function guestRainMessage(event, wx) {
 
   const where = atHome
     ? 'Head inside when you arrive'
-    : venue
+    : venue && !v.isPublic
       ? `Head indoors at ${venue}`
       : 'Head to the covered area when you arrive';
   const parking = parkingNote
