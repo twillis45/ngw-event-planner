@@ -4,10 +4,10 @@
 # Chromium and WebKit on the release commit". Every change is gated on the full
 # Chromium matrix (checks.yml) plus 8 critical journeys in WebKit; nothing had
 # ever run every spec in WebKit, so the criterion was unmeasured. This measures
-# it: every spec, phone and desktop, WebKit, eight shards.
+# it: every spec, phone and desktop, WebKit, sixteen shards.
 #
 # It gates nothing and runs on nothing automatically (workflow_dispatch only):
-# a full WebKit pass costs eight runners for about 20 minutes, and its result
+# a full WebKit pass costs sixteen runners (one 8-shard run was cancelled at 45 min with ~40% done, 12/20/2026), and its result
 # is a record for the release, not a merge check. Run it on the release commit.
 #
 # Least privilege: reads the repo, runs tests. No secrets, no writes.
@@ -25,13 +25,13 @@ concurrency:
 
 jobs:
   webkit-full-shard:
-    name: WebKit full (${{ matrix.shard }}/8)
+    name: WebKit full (${{ matrix.shard }}/16)
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -52,7 +52,7 @@ jobs:
         working-directory: hostv2
       - run: npm run e2e:build
         working-directory: hostv2
-      - run: npx playwright test --config=playwright.webkit-full.config.mjs --shard=${{ matrix.shard }}/8 --trace off --reporter=list
+      - run: npx playwright test --config=playwright.webkit-full.config.mjs --shard=${{ matrix.shard }}/16 --trace off --reporter=list
         working-directory: hostv2
       - uses: actions/upload-artifact@v4
         if: failure()
