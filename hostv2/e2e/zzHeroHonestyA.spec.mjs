@@ -70,7 +70,7 @@ async function run(browser, id, { plan, state, vp, look = 'neu', theme = 'dark' 
     }
     // ── Next step ──
     // on the day and once past the app lands on The Day / After, not Next step: go to Next step before reading it
-    if (kind === 'today' || kind === 'past') await goPlace(page, 'next');
+    if (kind === 'today' || kind === 'past') { await goPlace(page, 'next'); await closeCalm(page); }   // choosing Next step is a stage 'plan' visit: on the day (not past) the once-per-visit calm entry opens over it
     const n0 = await snap(page);
     const nx = n0.next;
     cell.note('next', nx);
