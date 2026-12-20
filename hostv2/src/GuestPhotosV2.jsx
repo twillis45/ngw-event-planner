@@ -215,7 +215,7 @@ export default function GuestPhotosV2({ code, event, eventKey, guestName, anchor
           actions={(p, i) => (view.list === 'mine' ? (
             <>
               <span className="pv-note">{photoStatusLabel(p.status)}</span>
-              <button className="mini" onClick={async () => { await removeMine(p.id); setView(null); }} disabled={busy === p.id}>
+              <button className="mini neu-danger" onClick={async () => { await removeMine(p.id); setView(null); }} disabled={busy === p.id}>
                 {busy === p.id ? 'Deleting…' : 'Delete this photo'}
               </button>
             </>

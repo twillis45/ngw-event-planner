@@ -22,7 +22,8 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(HERE, '../src');
-const TOKENS = ['--canvas-glow', '--cta-grad', '--carbon-panel-grad'];
+// --neu-hold-grad: owner ruling 12/10/2026 ("on hold should be gradient"), the depth look's hold fill.
+const TOKENS = ['--canvas-glow', '--cta-grad', '--carbon-panel-grad', '--neu-hold-grad'];
 
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
   const p = path.join(dir, d.name);
