@@ -16,13 +16,15 @@ import { vendorDepositOwed } from '@app/lib/workstreams';
 import { vendorsEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { raiseCounts } from '@app/lib/surfaceRegistry';
 import { engineGo } from './partsEngine.js';
-import { partPathFor } from './partPathFor.js';
+import { partPathFor, pathStatus } from './partPathFor.js';
+import DoneCard, { neuIsOn } from './DoneCard.jsx';
+import { hiringDoneCopy } from './partDone.js';
 
 export const VENDORS_TITLE = 'People you’re hiring';
 // "A, B and C" — the roles as the playbook names them.
 const listed = (xs) => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
 
-export default function VendorsPartPage({ event, engine, a, common, auto = false }) {
+export default function VendorsPartPage({ event, engine, a, common, auto = false, onBack = null }) {
   // The page's path, from the one builder the sidebar's status reads (partPathFor).
   const { s, path } = partPathFor('vendors', { event, engine });
   // Everyone she needs: her list plus the key roles with no one on it yet.
@@ -74,13 +76,17 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
     {helping.length > 0 && <><h2 className="psh">Helping, not hired</h2><PartRows data="helping" rows={helping.map(row)} /></>}
     <PartRows data="suggest" rows={[{ key: 'suggest', label: 'People this kind of event usually needs', go: a.vendors }]} />
   </>);
+  // HIRING HANDS OVER (?neu=1; canvas HO3; partDone.hiringDoneCopy): every step
+  // done, the page names who is locked in and hands over to the plan's next step.
+  const hDone = neuIsOn() && hired.length > 0 && pathStatus(path) === 'done'
+    ? hiringDoneCopy({ hired, said, owed: s.owed.length, lead: engine && (engine.lead || engine.planNext) }) : null;
   return (
     <PartPage {...common} part="vendors" sub="Bookings, deposits, day-of arrival" question={null}
       // The old sheet's own guide sentence (HostShellV2, the vendors hero), one per state.
       // The key roles the engine says are still open come first, named, so the
       // sentence never says "all booked" over its "not booked yet" (one source:
       // vendorsPathState's toBook, from the engine's own vendor-unbooked list).
-      guide={s.toBook.length ? 'Still to book: ' + listed(s.toBook) + '.'
+      guide={hDone ? <DoneCard copy={hDone} part="vendors" onBack={onBack} /> : s.toBook.length ? 'Still to book: ' + listed(s.toBook) + '.'
         : s.booked < s.total ? (s.total - s.booked) + ' not booked yet — their rows below say which.'
         : s.booked - s.confirmed > 0 ? 'All booked — ' + (s.booked - s.confirmed) + ' still to confirm before the day.'
         : s.owed.length ? 'All locked in — ' + (s.owed.length === 1 ? 'one deposit' : s.owed.length + ' deposits') + ' still to pay.'
