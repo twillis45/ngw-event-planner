@@ -53,7 +53,7 @@ const measure = (page) => page.evaluate(() => {
   const vis = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
   // the hero's key group: the selector NeuDeskNext.jsx's LIT_KEY reads (without its :not([disabled])), not every button in the zone (plan-name edit, "Other ways", "Calls to make", "Later" sit on other rows)
   const keys = [...document.querySelectorAll('.board[data-shell-view="next"] > .hero > .escreen .cta')].filter((b) => vis(b) && !b.closest('.optlist, .decopt, [role="list"]') && b.getBoundingClientRect().height > 20);
-  const heroInput = [...zone.querySelectorAll('input:not([type="hidden"]), textarea, [contenteditable]:not([contenteditable="false"]), [disabled][aria-describedby], .optlist, .decopt, [role="list"]')].some(vis);   // typed input, or a choice list inside the hero (owner 12/20/2026: zero lit keys is legitimate for both)
+  const heroInput = [...zone.querySelectorAll('input:not([type="hidden"]), textarea, [contenteditable]:not([contenteditable="false"]), [disabled][aria-describedby]')].some(vis);
   const kl = [...document.querySelectorAll('.board[data-shell-view="next"] > .hero > .escreen .cta')].filter(vis); const li = kl.findIndex((k) => !k.disabled && !k.classList.contains('soft'));
   const softBeforeLit = li >= 0 && kl.slice(0, li).some((k) => k.classList.contains('soft')); const onlySoft = kl.length > 0 && kl.every((k) => k.classList.contains('soft'));
   const lit = keys.filter((b) => b.classList.contains('cta') && !b.classList.contains('soft') && !b.disabled);

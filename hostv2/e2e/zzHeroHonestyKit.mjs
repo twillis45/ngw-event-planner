@@ -128,8 +128,8 @@ export const SNAP = () => {
       then: T(q('.then-fold', board)), thenRows: all('.then-fold [data-then-step], .then-fold .row, .then-fold button', board).map(T).slice(0, 8),
       look: T(q('[data-neu-cm-look], .cp-look', board)),
       card: (() => { const a = q('article.hero-card', board); return a ? { h3: T(q('h3', a)), because: T(q('.because', a)), of: T(q('.of', a)), cta: T(q('.cta', a)), mark: T(q('[data-mark-step-done]', a)), text: T(a).slice(0, 600) } : null; })(),
-      // what the lit-key rule needs to know about this hero (owner ruling 12/20/2026): does it hold typed input or a choice list (owner 12/20/2026: an option-list hero is a legitimate zero-key hero), and how do soft keys sit among its keys
-      heroInput: (() => { const z = q('.escreen', board) || hero; return all('input:not([type="hidden"]), textarea, [contenteditable]:not([contenteditable="false"])', z).length > 0 || all('[disabled][aria-describedby]', z).length > 0 || all('.optlist, .decopt, [role="list"]', z).length > 0; })(),
+      // what the lit-key rule needs to know about this hero (owner ruling 12/20/2026): does it hold typed input, and how do soft keys sit among its keys
+      heroInput: (() => { const z = q('.escreen', board) || hero; return all('input:not([type="hidden"]), textarea, [contenteditable]:not([contenteditable="false"])', z).length > 0 || all('[disabled][aria-describedby]', z).length > 0; })(),
       heroKeys: (() => { const ks = all('.escreen .cta', board); const li = ks.findIndex((k) => !k.disabled && !k.classList.contains('soft')); return { n: ks.length, soft: ks.filter((k) => k.classList.contains('soft')).length, softBeforeLit: li >= 0 && ks.slice(0, li).some((k) => k.classList.contains('soft')), onlySoft: ks.length > 0 && ks.every((k) => k.classList.contains('soft')) }; })(),
       primary: primary.map((e) => ({ t: T(e), cls: String(e.className).split(/\s+/).slice(0, 3).join('.'), r: rect(e) })),
       heroRect: rect(hero),
