@@ -7,7 +7,7 @@
 //
 // "Lit" is the measure the board and sheet specs use: a rendered control whose
 // computed background-image IS the resolved --cta-grad.
-import { test, expect, settled, dateIn, goToStage } from './fixtures.mjs';
+import { test, expect, settled, dateIn, goToStage, wheelAt } from './fixtures.mjs';
 
 const UNTIMED = [
   { id: 'day-lit-trip', name: 'Lake weekend', type: 'Group Trip', createdAt: '2026-11-01', date: dateIn(10), endDate: dateIn(13),
@@ -55,7 +55,7 @@ for (const ev of UNTIMED) {
       for (let i = 0; i < 6; i++) {
         const lit = await page.evaluate(litOnScreen);
         expect(lit.length, `lit at once: ${lit.join(' | ')}`).toBeLessThanOrEqual(1);
-        await page.mouse.wheel(0, 500); await page.waitForTimeout(250);
+        const v = page.viewportSize(); await wheelAt(page, v.width / 2, v.height / 2, 0, 500); await page.waitForTimeout(250);
       }
     });
   }

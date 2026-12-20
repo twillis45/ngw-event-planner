@@ -15,7 +15,7 @@
 // Signed in through the rsvpsync harness (a fake session; every request is
 // answered here). Any message POST is aborted: nothing can go out. Made-up
 // names, @example.com addresses and 555-01XX numbers.
-import { test, expect, settled, dateIn, standInForMessages, smsOpened, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, standInForMessages, smsOpened, openSectionByName, finger } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_RSVPSYNC_PORT || 5277));
@@ -96,15 +96,14 @@ const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw
 const guest = async (page, id) => (await saved(page)).guests.find((g) => g.id === id);
 const row = (send, id) => send.locator(`[data-text-guest="${id}"]`);
 const lit = (send) => send.locator('.primary:visible');
-// A real finger drag through the browser's own input (CDP), as on a phone.
+// A real finger drag through the browser's own input (CDP in Chromium, touch pointer events elsewhere), as on a phone.
 const swipe = async (page, el, from, to) => {
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+  const f = await finger(page, { emulateTouch: true });
   const b = await el.locator('.tq-row').boundingBox();
   const y = b.y + b.height / 2;
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b.x + b.width * from, y }] });
-  for (let i = 1; i <= 8; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: b.x + b.width * (from + ((to - from) * i) / 8), y }] });
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await f.down(b.x + b.width * from, y);
+  for (let i = 1; i <= 8; i++) await f.move(b.x + b.width * (from + ((to - from) * i) / 8), y);
+  await f.up();
 };
 // The dev tap (lib/analytics, local preview): the invite and nudge counters.
 const counted = (page) => page.evaluate(() => (window.__NGW_TRACK__ || []).filter((t) => /^(invite_sent|nudge_text)/.test(t.event)));

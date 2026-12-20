@@ -14,7 +14,7 @@
 //   - "See them all" is a 3-column grid, her look marked, no lit button; a tap
 //     moves the deck there and closes it.
 // Made-up names only; nothing leaves the browser (every non-GET is aborted).
-import { test, expect, settled, dateIn, pinToday, contrastOf, openInviteDesign, layoutSettled } from './fixtures.mjs';
+import { test, expect, settled, dateIn, pinToday, contrastOf, openInviteDesign, layoutSettled, finger } from './fixtures.mjs';
 
 // The month's palette is part of this spec's premise ("A December Thanksgiving"),
 // and the event's month moved with the real clock: on 12/12/2026 dateIn(20) was
@@ -129,16 +129,15 @@ test('the card is 85% of its column or the room\'s full height, its neighbors pe
 
 test('a finger swipe steps one look either way; a short drag springs back', async ({ page }) => {
   await open(page);
-  // A real touch, through the browser's own input (CDP), so touch-action and
+  // A real touch, through the browser's own input (CDP in Chromium, touch pointer events elsewhere), so touch-action and
   // the page's scrolling are in play as on a phone.
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+  const f = await finger(page, { emulateTouch: true });
   const swipe = async (from, to) => {
     const b = await page.locator('[data-looks-deck] .lk-grip').boundingBox();
     const y = b.y + b.height / 2;
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b.x + b.width * from, y }] });
-    for (let i = 1; i <= 8; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: b.x + b.width * (from + ((to - from) * i) / 8), y }] });
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await f.down(b.x + b.width * from, y);
+    for (let i = 1; i <= 8; i++) await f.move(b.x + b.width * (from + ((to - from) * i) / 8), y);
+    await f.up();
   };
   await swipe(0.8, 0.2);
   await expect(name(page)).toHaveText('Cloud & Clay');

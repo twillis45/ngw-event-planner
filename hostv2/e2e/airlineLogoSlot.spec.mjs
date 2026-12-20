@@ -6,6 +6,8 @@ import { test, expect } from '@playwright/test';
 import { settled, openSectionByName } from './fixtures.mjs';
 
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' });
+// A tile's width is a layout value, not an integer: WebKit lays the 64px wide tile out at 64.0000076. One named tolerance, in px.
+const WIDE_TILE_MAX = 64, SUBPIXEL = 0.01;
 const OPTIONS = [
   { airline: 'American', total: 400 }, { airline: 'Spirit', total: 300 }, { airline: 'JetBlue', total: 420 }, { airline: 'Alaska', total: 450 },
 ];
@@ -55,7 +57,7 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
       await expect(t).toHaveAttribute('data-logo-variant', 'logo');
       const m = await t.evaluate((e) => { const i = e.querySelector('img'), r = e.getBoundingClientRect(), ir = i.getBoundingClientRect();
         const ar = i.naturalWidth / i.naturalHeight; return { w: r.width, h: r.height, drawnH: Math.min(ir.height, ir.width / ar), drawnW: Math.min(ir.width, ir.height * ar), ok: i.complete && i.naturalWidth > 0 }; });
-      expect(m.ok).toBe(true); expect(m.w).toBeGreaterThan(32); expect(m.w).toBeLessThanOrEqual(64); expect(m.h).toBe(32);
+      expect(m.ok).toBe(true); expect(m.w).toBeGreaterThan(32); expect(m.w).toBeLessThanOrEqual(WIDE_TILE_MAX + SUBPIXEL); expect(m.h).toBe(32);
       expect(m.drawnH).toBeGreaterThanOrEqual(12);    // ASSUMPTION: 12px of drawn height is the floor for a wordmark to be legible beside 15px text
     }
     expect(outside).toEqual([]);                      // zero third-party requests, with or without a logo

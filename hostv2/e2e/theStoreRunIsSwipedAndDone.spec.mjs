@@ -73,7 +73,9 @@ for (const vp of [[390, 844], [1194, 834]]) {
       await expect.poll(async () => !!((await stored(page)).foodGot || {}).p_chips).toBe(false);
     });
 
-    test('a mouse drag or a trackpad’s sideways scroll never swipes', async ({ page }) => {
+    test('a mouse drag or a trackpad’s sideways scroll never swipes', async ({ page, browserName, isMobile }) => {
+      // The test is about the wheel event itself, so it runs where the wheel exists: Playwright has no mouse.wheel in mobile WebKit.
+      test.skip(browserName === 'webkit' && isMobile, 'mobile WebKit has no mouse.wheel (Playwright); the sideways wheel is not a swipe, checked on every other engine');
       const sheet = await boot(page, vp);
       await atStore(sheet, 'Grocery');
       const chips = rowOf(page, sheet, 'Chips');

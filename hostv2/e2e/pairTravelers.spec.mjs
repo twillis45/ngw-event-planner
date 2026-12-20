@@ -1,7 +1,7 @@
 // ─── WHO'S GOING ON A TRIP FOR TWO (owner 12/13/2026) ───
 // Two travelers with what each needs; no guest list, invite or headcount; allergies and diets are two lists that reach the food plan.
 import { test, expect } from '@playwright/test';
-import { settled, dateIn, openSectionByName, turnTo } from './fixtures.mjs';
+import { settled, dateIn, openSectionByName, turnTo, touchScroll, wheelAt } from './fixtures.mjs';
 
 const TRIP = { id: 'c-pair', name: 'Anniversary in Cancún', type: 'Couples Trip', date: dateIn(90), endDate: dateIn(95),
   createdAt: new Date(Date.now() - 30 * 864e5).toISOString(), venueCity: 'Cancún', venueState: '', venueCountry: 'MX',
@@ -76,15 +76,14 @@ async function openPair(browser, w, h, touch, query) {
   return { ctx, page };
 }
 
-// Scroll the way the device does: a wheel on a desktop, a touch swipe (CDP) on a phone or iPad; until the page stops moving.
+// Scroll the way the device does: a wheel on a desktop, a touch swipe on a phone or iPad; until the page stops moving.
 async function scrollDown(page, ctx, touch, w, h) {
   const x = Math.round(w / 2), y = Math.round(h / 2);
-  const cdp = touch ? await ctx.newCDPSession(page) : null;
   const at = () => page.evaluate(() => [...document.querySelectorAll('*')].reduce((n, e) => n + e.scrollTop, 0));
   let last = -1;
   for (let i = 0; i < 6; i++) {
-    if (touch) await cdp.send('Input.synthesizeScrollGesture', { x, y, yDistance: -1500, gestureSourceType: 'touch', speed: 3000 });
-    else { await page.mouse.move(x, y); await page.mouse.wheel(0, 1500); }
+    if (touch) await touchScroll(page, x, y, 1500);
+    else await wheelAt(page, x, y, 0, 1500);
     await page.waitForTimeout(350);
     const now = await at(); if (now === last) break; last = now;
   }

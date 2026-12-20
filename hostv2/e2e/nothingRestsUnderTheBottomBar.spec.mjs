@@ -12,7 +12,7 @@
 // last control clears the bar. A list's rows (the parts of the overrun, the
 // answers to a question, a door like "Calls to make") may run on past the
 // first screen; the page scrolls them clear. Made-up plans only, no sends.
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, wheelAt } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
 import { OVER_PLAN } from './overBudgetPlan.mjs';
 
@@ -284,8 +284,7 @@ test.describe('a touch screen: long names and the small phone', () => {
 
         // Her own scroll, a real wheel, to the end: the last answer clears the
         // bar, and with the large name under the top the small title shows.
-        await page.mouse.move(vp.width / 2, vp.height / 3);
-        for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 150);
+        for (let i = 0; i < 12; i++) await wheelAt(page, vp.width / 2, vp.height / 3, 0, 150);
         await atRest(page);
         const e = await page.evaluate(FIT, TITLE_H);
         expect(e.low.bottom, `at the page's end, "${e.low.text}" vs the bar's top ${e.barTop}`).toBeLessThanOrEqual(e.barTop);

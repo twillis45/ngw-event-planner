@@ -21,7 +21,7 @@
 // deterministically — the same discipline the backend suite already uses
 // ("stubs every outbound client and asserts the real ones are never called")
 // — rather than depending on a live external service being up during CI.
-import { test, expect } from './fixtures.mjs';
+import { test, expect, collectConsoleErrors } from './fixtures.mjs';
 
 const DEMO = './?demo=lodging';
 const LISTING = 'https://www.airbnb.com/rooms/20421338';
@@ -646,7 +646,7 @@ test.describe('Where everyone stays — the Santa Fe birthday', () => {
 
   test('nothing overflows the phone, and no console errors', async ({ page }) => {
     const errors = [];
-    page.on('console', m => { if (m.type() === 'error' && !/interactive-widget/.test(m.text())) errors.push(m.text()); }); // WebKit notes the Chrome-only viewport key; not an error
+    collectConsoleErrors(page, errors, ''); // WebKit logs Chrome's viewport key at error; the shared collector drops that one message
     page.on('pageerror', e => errors.push(String(e)));
 
     await mockUnfurl(page);

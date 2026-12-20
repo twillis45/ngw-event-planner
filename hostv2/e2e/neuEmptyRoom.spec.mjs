@@ -1,6 +1,6 @@
 // GI2 · The room, empty (?neu=1): a plan for 12 with nobody named shows "Planning for 12", "0 named / 12 open seats", twelve empty wells,
 // the add field with its one-line hint, and "Add names" as the lit key. Checked at the project's own viewport (mobile and desktop). Not red-proofed.
-import { test, expect, settled, dateIn, openSectionByName, sheetSettled } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, sheetSettled, scratchDir } from './fixtures.mjs';
 const EV = { id: 'e2e-gi2', name: 'Todd’s Winter Cookout', type: 'Cookout', createdAt: '2026-10-01', date: dateIn(9), startTime: '14:00', startTimeSource: 'host', venue: 'Home', venueKind: 'home', venueCity: 'Austin', venueState: 'TX',
   guestMode: 'list', guestEstimate: 12, guestCountSource: 'host', plusOnePolicy: 'plus_one_ok', kidsPolicy: 'adults_only', vendors: [], totalBudget: 600, budget: [], foodChoices: {}, timeline: [], guests: [] };
 test('GI2 the empty room', async ({ page }) => {
@@ -10,7 +10,7 @@ test('GI2 the empty room', async ({ page }) => {
   await page.goto('?elegant=1&neu=1'); await settled(page);
   const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click().catch(() => {});
   await openSectionByName(page, 'Guests'); await sheetSettled(page); await page.waitForTimeout(500);
-  await page.screenshot({ path: '/private/tmp/claude-501/s/510490168880/scratchpad/grp-notes/shots/A-GI2-' + page.viewportSize().width + '.png' });
+  await page.screenshot({ path: scratchDir('shots') + '/A-GI2-' + page.viewportSize().width + '.png' });
   const counts = page.locator('[data-neu-g-counts]');
   await expect(counts).toContainText('Planning for');
   await expect(counts).toContainText('12');

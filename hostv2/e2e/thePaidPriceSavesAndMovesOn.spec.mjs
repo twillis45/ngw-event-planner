@@ -69,9 +69,16 @@ for (const vp of [[390, 844], [1194, 834]]) {
       const first = await which(page);
       await box(item).fill('6');
       await box(item).evaluate((el) => {
-        const t = (x) => new Touch({ identifier: 1, target: el, clientX: x, clientY: 300 });
-        el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [t(220)], changedTouches: [t(220)] }));
-        el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [], changedTouches: [t(100)] }));
+        // A plain Event carrying the touch lists: WebKit on a desktop has no Touch/TouchEvent constructor ("Illegal constructor"), and the page only reads
+        // touches[0] / changedTouches[0] clientX/clientY off the event React hands it.
+        const t = (x) => ({ identifier: 1, target: el, clientX: x, clientY: 300 });
+        const fire = (type, touches, changedTouches) => {
+          const ev = new Event(type, { bubbles: true, cancelable: true });
+          Object.defineProperties(ev, { touches: { value: touches }, changedTouches: { value: changedTouches } });
+          el.dispatchEvent(ev);
+        };
+        fire('touchstart', [t(220)], [t(220)]);
+        fire('touchend', [], [t(100)]);
       });
       await expect.poll(() => which(page)).not.toBe(first);
       expect(Object.values(await stored(page))).toEqual([6]);

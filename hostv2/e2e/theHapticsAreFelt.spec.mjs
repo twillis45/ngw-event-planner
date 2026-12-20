@@ -1,7 +1,7 @@
 // ─── EVERY BUZZ IS LONG ENOUGH TO FEEL, AND OFF MEANS OFF (owner 12/15/2026: "I don't feel any feedback on samsung for haptic") ───
 // navigator.vibrate is spied in Chromium. Calls verified here; felt-on-device NOT verified (no Samsung in this harness).
 import { test, expect } from '@playwright/test';
-import { settled } from './fixtures.mjs';
+import { settled, wheelAt } from './fixtures.mjs';
 
 const FLOOR = 25;
 const spy = (page) => page.addInitScript(() => {
@@ -50,7 +50,7 @@ test('reduced motion means no vibration', async ({ page }) => {
 test('hover and scroll never vibrate', async ({ page }) => {
   await spy(page); await open(page);
   await page.evaluate(() => { window.__v.length = 0; });
-  await page.mouse.move(100, 300); await page.mouse.move(200, 400);
-  await page.mouse.wheel(0, 300);
+  await page.mouse.move(100, 300);
+  await wheelAt(page, 200, 400, 0, 300);
   expect(await page.evaluate(() => window.__v.length)).toBe(0);
 });
