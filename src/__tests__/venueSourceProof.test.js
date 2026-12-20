@@ -465,3 +465,76 @@ describe('PART D — the venue VERDICT has one source too', () => {
     expect(strip('/* a\nb */').split('\n').length).toBe(2);               // line numbers survive
   });
 });
+
+// ── PART E — THE KIND OF PLACE HAS ONE READER (owner ruling 12/20/2026) ─────
+// The kind of place is ASKED for every event and never assumed. venueFor is the
+// only module that reads `venueKind` or `recordKind === 'host_event'`: it
+// publishes `kind`, `kindState`, `isHome` and `namePending`, and a caller that
+// reads the raw field to answer "is it home?" is a second guess waiting to
+// come back (the 12/11 default was three of them). PART A catches `event.`,
+// `ev.` and `e.` reads of the field; this catches ANY object, and the record
+// kind that used to imply home.
+//
+// A RATCHET: the named list below is every read that existed when this part was
+// written, each with its reason. A file may only shrink here; a new read fails.
+// `// venue-exempt:` does NOT excuse a read in this part — only the list does.
+const KIND_READ = /\.venueKind\b|\brecordKind\s*[!=]==?\s*'host_event'|'host_event'\s*[!=]==?\s*[\w.]*recordKind\b|\|\|\s*'host_event'\s*\)\s*[!=]==?\s*'host_event'/g;
+const KIND_READS_GRANDFATHERED = {
+  // The host's EXPLICIT kind, asked on purpose ("did she say home?"), not the resolved one (see the note on the lines).
+  'src/lib/startTime.js': 2,
+  // The one-time healer: a venue string moved into the name with the kind still unset becomes a venue.
+  'src/lib/legacyCopy.js': 3,
+  // A value the sentence parser just produced, not an event record.
+  'src/lib/eventFromSentence.js': 1,
+  // A value the sentence parser just produced, not an event record.
+  'src/lib/smartParseEvent.js': 1,
+  // Pass-through of the helper / vendor-brief payload's own field into the venue accessor's input.
+  'hostv2/src/HelperLinkV2.jsx': 1,
+  'hostv2/src/VendorBriefV2.jsx': 1,
+  // A host's own record is a host_event unless it says otherwise: a record filter, not a venue answer.
+  'src/lib/welcomeGate.js': 1,
+};
+const kindReadsIn = (src) => (stripComments(src).match(KIND_READ) || []).length;
+
+describe('PART E — only venueFor reads the kind of place', () => {
+  test('no file reads venueKind or the host_event record kind beyond the named list', () => {
+    const files = [...walk(path.join(DEMO, 'src')), ...walk(path.join(DEMO, 'hostv2', 'src'))];
+    const violations = [];
+    for (const f of files) {
+      const rel = path.relative(DEMO, f).split(path.sep).join('/');
+      if (rel === 'src/lib/venueFor.js' || rel === 'src/App.js') continue; // the accessor; the frozen CRA shell
+      const n = kindReadsIn(fs.readFileSync(f, 'utf8'));
+      const cap = KIND_READS_GRANDFATHERED[rel] || 0;
+      if (n > cap) violations.push(`${rel}: ${n} reads of the venue kind (allowed ${cap}) — read venueFor(event).kind / .kindState / .isHome instead`);
+    }
+    expect(violations).toEqual([]);
+  });
+  test('every grandfathered file still holds its reads (a stale entry is a hole)', () => {
+    for (const [rel, cap] of Object.entries(KIND_READS_GRANDFATHERED)) {
+      expect({ rel, n: kindReadsIn(fs.readFileSync(path.join(DEMO, rel), 'utf8')) }).toEqual({ rel, n: cap });
+    }
+  });
+  test('canary: bites any object, the record kind and a home default; spares writes and prose', () => {
+    expect(kindReadsIn("const k = data.venueKind;")).toBe(1);
+    expect(kindReadsIn("const k = (next.venueKind || 'home') === 'home';")).toBe(1);
+    expect(kindReadsIn("if (e.recordKind === 'host_event' && !name) {}")).toBe(1);
+    expect(kindReadsIn("if (x.recordKind !== 'host_event') {}")).toBe(1);
+    expect(kindReadsIn("venueKind: 'home', venueConfirmed: true")).toBe(0);                 // a write
+    expect(kindReadsIn("const k = venueFor(ev).kind;")).toBe(0);                             // the accessor
+    expect(kindReadsIn("// reads ev.venueKind and recordKind === 'host_event'")).toBe(0);    // prose
+  });
+});
+
+describe('PART E2 — the kind is never assumed, in every reader that publishes a verdict', () => {
+  const UNSAID = { recordKind: 'host_event' };
+  test('nothing said: no kind, not home, and the venue question is raised', () => {
+    const v = venueFor(UNSAID);
+    expect([v.kind, v.kindState, v.isHome]).toEqual([null, 'unanswered', false]);
+    expect(deriveDecisionBlockers(UNSAID).some((b) => b.type === 'venue-selection' && b.kindUnanswered === true)).toBe(true);
+  });
+  test('a kind with the name still pending is carried on the blocker, not hidden', () => {
+    const b = deriveDecisionBlockers({ ...UNSAID, venueKind: 'venue', venueConfirmed: true }).find((x) => x.type === 'venue-selection');
+    expect(b).toBeTruthy();
+    expect([b.namePending, b.kindUnanswered]).toEqual([true, false]);
+  });
+});

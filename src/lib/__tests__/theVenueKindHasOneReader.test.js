@@ -6,7 +6,7 @@
 // knownFacts.venueKindOf reads it instead of keeping a copy.
 import fs from 'fs';
 import path from 'path';
-import { venueFor } from '../venueFor';
+import { venueFor, VENUE_KINDS } from '../venueFor';
 import { venueKindOf, placeKindOfName } from '../knownFacts';
 import { playbookRisks } from '../playbooks';
 import { placeIsOutdoors, outdoorsGuess, derivePlaceIntelligence } from '../placeIntelligence';
@@ -31,8 +31,9 @@ describe('venueFor and venueKindOf agree', () => {
     expect(venueFor({}).placeKind).toBeNull();
     expect(venueFor({ venue: 'TBD', venueKind: 'venue' }).placeKind).toBeNull();
   });
-  test('kind stays the home carve-out: home or venue', () => {
+  test('kind stays the home carve-out: home or venue — or null while unanswered', () => {
     expect(venueFor(HARBOR).kind).toBe('venue');
+    expect(venueFor({ recordKind: 'host_event' }).kind).toBeNull();
     expect(venueFor({ venue: 'Home', venueKind: 'home' }).kind).toBe('home');
   });
 });
@@ -73,7 +74,7 @@ describe('nothing asks venueFor().kind for a kind it never returns', () => {
     return out;
   };
   const files = [...walk(path.join(root, 'src')), ...walk(path.join(root, 'hostv2', 'src'))];
-  const ALLOWED = new Set(['home', 'venue']);
+  const ALLOWED = new Set(VENUE_KINDS.map((k) => k.value)); // the one list; `null` (unanswered) is no string literal
   // Names bound to a venueFor() result in a file, and the places they are read.
   const offenders = (src) => {
     const bound = new Set(['venueFor\\([^)]*\\)']);
