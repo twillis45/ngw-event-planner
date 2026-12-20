@@ -28,7 +28,8 @@ from ..invite_email import compose_invite_email, invite_gaps
 from ..guest_links import guest_in, her_link_in, link_token
 from .invite_cards import card_url, stored_card_version
 from ..sample_events import refuse_sample_event_id
-from .rsvp import _assert_event_studio_read, refuse_retired_event_id
+from .rsvp import (COHOST_BARRED_DETAIL, _assert_event_studio_read, _cohost_may_message,
+                   refuse_retired_event_id)
 from .. import host_email
 
 router = APIRouter(prefix="/api/events/{event_id}/communication", tags=["communication"])
@@ -223,31 +224,7 @@ async def _channel(conn, event_id: str, channel_type: str):
     return row
 
 
-async def _cohost_may_message(conn, event_id: str, uid) -> Optional[bool]:
-    """True/False for a claimed co-host of this event (041's can_message);
-    None when the caller is not its co-host, or 041 is not applied yet.
-    Fails closed: any error reads as "not a co-host", and the caller is refused."""
-    try:
-        return await _cohost_may_message_q(conn, event_id, uid)
-    except Exception:  # noqa: BLE001 — an auth question never fails open
-        return None
-
-
-async def _cohost_may_message_q(conn, event_id: str, uid) -> Optional[bool]:
-    ready = await conn.fetchval(
-        "select count(*) = 1 from information_schema.columns where table_schema='public' "
-        "and table_name='event_cohosts' and column_name='can_message'")
-    if not ready:
-        return None
-    row = await conn.fetchrow(
-        "select can_message from public.event_cohosts where event_id=$1 and user_id=$2::uuid and accepted_at is not null",
-        event_id, str(uid))
-    if not row:
-        return None
-    return bool(row["can_message"])
-
-
-async def _assert_event_access(conn, event_id: str, principal: dict, *, claim: bool = True) -> None:
+async def _assert_event_access(conn, event_id: str, principal: dict, *, claim: bool = True, message: bool = False) -> None:
     """Authorize an authenticated planner for an event — studio-scoped access only.
 
     An event belongs to a *studio*; any member of that studio may access it. When
@@ -264,6 +241,13 @@ async def _assert_event_access(conn, event_id: str, principal: dict, *, claim: b
     NEVER mutate ownership (e.g. the RSVP host read-back, where a stranger with
     an invite link could otherwise auto-claim someone else's event and read all
     guest PII) MUST pass claim=False — see _assert_event_read_access below.
+
+    message (default False): a claimed co-host the host lets message guests (041
+    can_message) is admitted ONLY when the route passes message=True. The default
+    refuses every co-host, so list/edit/delete/pin/read-state, the INTERNAL_TEAM
+    channel and approval rows stay the studio's, and a new route is safe until it
+    asks. Only the routes that send as the host ask (create_message for a CLIENT
+    `standard` message, and the text-invite links).
     """
     # A sample plan is never saved or sent: refuse BEFORE the dev-token skip,
     # any public.events read and any event_owners insert (app/sample_events.py).
@@ -289,11 +273,12 @@ async def _assert_event_access(conn, event_id: str, principal: dict, *, claim: b
             # A CO-HOST THE HOST LETS MESSAGE GUESTS (concept C14, migration 041):
             # their own claimed row on THIS event with can_message. Nothing is
             # claimed for them; the event stays the host's.
-            allowed = await _cohost_may_message(conn, event_id, uid)
-            if allowed is True:
-                return
-            if allowed is False:
-                raise HTTPException(status_code=403, detail="The host keeps messaging guests for themselves on this plan.")
+            if message:
+                allowed = await _cohost_may_message(conn, event_id, uid)
+                if allowed is True:
+                    return
+                if allowed is False:
+                    raise HTTPException(status_code=403, detail=COHOST_BARRED_DETAIL)
             raise HTTPException(status_code=403, detail="You don't have access to this event.")
         if claim:
             # Record the event's OWN studio, never the caller's.
@@ -390,7 +375,7 @@ async def guest_links_for_texts(
     principal = await require_planner(authorization, x_planner_token)
     pool = await get_pool()
     async with pool.acquire() as conn:
-        await _assert_event_access(conn, event_id, principal, claim=False)
+        await _assert_event_access(conn, event_id, principal, claim=False, message=True)
         row = await conn.fetchrow("select data from public.events where id=$1", event_id)
         if row is None:
             return {"links": {}}
@@ -498,9 +483,10 @@ async def list_messages(
 #
 # Why not list_messages above: it is one channel at a time, it CLAIMS an
 # unowned event on a read (_assert_event_access, claim=True), it admits no
-# co-host, and it returns the whole row (portal_token, resend_id). This uses
-# the shared non-claiming read check (_assert_event_studio_read): the event's
-# own studio, or a claimed co-host of this one event, and nobody else.
+# co-host (a co-host reaches _assert_event_access only on the send routes that
+# pass message=True), and it returns the whole row (portal_token, resend_id).
+# This uses the shared non-claiming read check (_assert_event_studio_read): the
+# event's own studio, or a claimed co-host of this one event, and nobody else.
 _SENT_DELIVERY_KEYS = ("intent", "status", "recipient_name", "recipient_email", "subject", "kind", "provider_event")
 
 
@@ -596,7 +582,12 @@ async def create_message(
     pool = await get_pool()
     async with pool.acquire() as conn:
         if principal:
-            await _assert_event_access(conn, event_id, principal)
+            # A co-host the host lets message guests may send a plain CLIENT
+            # message (what the host app sends); approval requests, updates,
+            # impact summaries and the INTERNAL_TEAM channel are the studio's.
+            await _assert_event_access(
+                conn, event_id, principal,
+                message=(channel_type == "CLIENT" and payload.message_type == "standard"))
         event_data = {}
         if standard_email or approval_email_to:
             event_data = await _assert_email_send_allowed(conn, event_id, payload.recipient_email if standard_email else approval_email_to)

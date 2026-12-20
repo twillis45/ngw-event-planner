@@ -630,7 +630,7 @@ async def email_helper_job(
     principal = await require_planner(authorization, x_planner_token)
     pool = await get_pool()
     async with pool.acquire() as conn:
-        await _assert_event_studio_read(conn, event_id, principal)
+        await _assert_event_studio_read(conn, event_id, principal, message=True)
         row = await conn.fetchrow("select id, data from public.events where id=$1", event_id)
         if not row:
             raise HTTPException(409, "Save this event to your account before emailing from it.")

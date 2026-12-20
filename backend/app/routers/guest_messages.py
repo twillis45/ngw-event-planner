@@ -434,7 +434,7 @@ async def host_reply(
     principal = await require_planner(authorization, x_planner_token)
     pool = await get_pool()
     async with pool.acquire() as conn:
-        await _assert_event_studio_read(conn, event_id, principal)
+        await _assert_event_studio_read(conn, event_id, principal, message=True)
         t = await _host_thread(conn, event_id, thread_id)
         if t["blocked_at"] is not None:
             raise HTTPException(409, "This thread is blocked. Unblock it to reply.")
@@ -456,7 +456,7 @@ async def host_block(
     principal = await require_planner(authorization, x_planner_token)
     pool = await get_pool()
     async with pool.acquire() as conn:
-        await _assert_event_studio_read(conn, event_id, principal)
+        await _assert_event_studio_read(conn, event_id, principal, message=True)
         t = await conn.fetchrow(
             f"""update public.guest_threads
                    set blocked_at = case when $3 then coalesce(blocked_at, now()) else null end
