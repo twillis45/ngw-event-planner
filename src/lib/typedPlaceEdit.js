@@ -27,7 +27,7 @@ import { venueFor, setVenue } from './venueFor';
 import { placeZip } from './placeZip';
 import { townFieldsToPersist, bareTownFields, bareTownNote } from './townFieldsToPersist';
 import { venueParked, unparkVenuePatch } from './venuePark';
-import { readState, parseVenueLocation } from './cityText';
+import { readState, parseVenueLocation, parseAnyLocation } from './cityText';
 
 /** The town, state and ZIP at the end of a typed address (cityText's readState, the one reader), or {}. */
 function addressTail(v) {
@@ -37,7 +37,8 @@ function addressTail(v) {
     // (parseVenueLocation's strict gate; "Md" reads as MD). A street with no
     // "City, ST" at its end says nothing, and nothing is guessed.
     const parts = v.split(',').map((p) => p.trim());
-    const town = parts.length >= 3 ? parseVenueLocation(parts.slice(-2).join(', ')) : null;
+    const town = parts.length >= 3 ? parseAnyLocation(parts.slice(-2).join(', ')) : null;
+    if (town && town.country) return { venueState: '', venueCity: town.city, venueCountry: town.country };
     return town && town.city ? { venueState: town.state, venueCity: town.city } : {};
   }
   const head = v.slice(0, hit.index).replace(/[\s,]+$/, '');

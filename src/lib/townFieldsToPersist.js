@@ -20,7 +20,7 @@
 // readPlace (parseSmartEventText's own place fields): the street, the town and
 // the state land exactly where the same words in the sentence put them. What it
 // cannot place is kept: the street it read, and the rest as `cityHeard`.
-import { parseVenueLocation } from './cityText';
+import { parseVenueLocation, parseAnyLocation } from './cityText';
 import { readPlace } from './readPlace';
 import { zip5 } from './placeZip';
 
@@ -28,6 +28,7 @@ function typedFields(typed) {
   const place = readPlace(typed);
   const street = place.venueAddress ? { venueAddress: place.venueAddress } : {};
   const zip = place.venueZip ? { venueZip: place.venueZip } : {};
+  if (place.abroad) return { venueCity: place.venueCity, venueState: '', venueCountry: place.venueCountry };
   if (place.located) {
     return { ...street, ...(place.venueState ? { venueCity: place.venueCity, venueState: place.venueState } : { venueCity: place.venueCity }), ...zip };
   }
@@ -66,9 +67,10 @@ export function townFieldsToPersist(typedCity, parsed) {
 export function bareTownFields(text) {
   const t = String(text || '').trim();
   if (!t) return null;
-  const loc = parseVenueLocation(t);
+  const loc = parseAnyLocation(t);
   if (!loc) return null;
   if (loc.zip) return zip5(t) ? { venueCity: loc.zip, venueZip: loc.zip } : null;
+  if (loc.country) return { venueCity: loc.city, venueState: '', venueCountry: loc.country };
   if (!loc.city || !loc.state) return null;
   // The whole text is the town and nothing else ("Elm Court Hall, Springfield,
   // VA" names a place in it).
@@ -91,8 +93,9 @@ export function bareTownNote(f) {
 // the old ZIP belonged to the old one and is cleared, never kept or guessed.
 // null when the text is not a town (the chip asks for the state or ZIP).
 export function townChipFields(text) {
-  const loc = parseVenueLocation(String(text || '').trim());
+  const loc = parseAnyLocation(String(text || '').trim());
   if (!loc) return null;
   if (loc.zip) return { venueCity: loc.zip, venueZip: loc.zip };
+  if (loc.country) return { venueCity: loc.city, venueState: '', venueZip: '', venueCountry: loc.country };
   return { venueCity: loc.city, venueState: loc.state, venueZip: '' };
 }

@@ -1,5 +1,6 @@
 import US_CITIES from './usCities';
 import { zip5, placeZip } from './placeZip';
+import { parseAbroadLocation } from './abroadPlace';
 
 // CITY-LEAK-1 — shared gate for "is this a city name, or a whole venue/address
 // string?" Guards every seam where a remembered city crosses events (the
@@ -196,6 +197,17 @@ export function parseVenueLocation(v) {
   return hit && hit.index === s.length - stateRaw.length && hit.end === s.length ? { city, state: hit.code } : null;
 }
 
+// ─── parseAnyLocation — THE ONE PLACE READER (owner 12/9/2026 10:36 PM: "make sure the geo reader is systematic") ──
+// Every town field, venue line and place edit reads a place through here: a US ZIP, a US "City, ST" (parseVenueLocation,
+// unchanged and strict), or outside the US "City, Country" (lib/abroadPlace). A US reading always wins.
+// → { zip } | { city, state } | { city, state: '', country, countryName } | null
+export function parseAnyLocation(v) {
+  const us = parseVenueLocation(v);
+  if (us) return us;
+  const a = parseAbroadLocation(v);
+  return a ? { city: a.city, state: '', country: a.country, countryName: a.countryName } : null;
+}
+
 // ─── splitTrailingPlace — "Name — City, ST" / "Name, City, ST" (11/16/2026) ──
 // Vendor and venue names arrive carrying their town: "VFW Post 3150 —
 // Alexandria, VA", "Capital Rotisserie Catering — Silver Spring, MD". The owner's
@@ -209,13 +221,13 @@ export function splitTrailingPlace(v) {
   if (!s) return null;
   const dash = s.match(/^(.*\S)\s+[—–-]\s+([^—–]+)$/);
   if (dash) {
-    const place = parseVenueLocation(dash[2]);
-    if (place && place.state) return { name: dash[1].trim(), city: place.city, state: place.state };
+    const place = parseAnyLocation(dash[2]);
+    if (place && (place.state || place.country)) return { name: dash[1].trim(), city: place.city, state: place.state, ...(place.country ? { country: place.country } : {}) };
   }
   const parts = s.split(',').map((p) => p.trim()).filter(Boolean);
   if (parts.length >= 3) {
-    const place = parseVenueLocation(parts.slice(-2).join(', '));
-    if (place && place.state) return { name: parts.slice(0, -2).join(', '), city: place.city, state: place.state };
+    const place = parseAnyLocation(parts.slice(-2).join(', '));
+    if (place && (place.state || place.country)) return { name: parts.slice(0, -2).join(', '), city: place.city, state: place.state, ...(place.country ? { country: place.country } : {}) };
   }
   return null;
 }
