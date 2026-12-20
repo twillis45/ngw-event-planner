@@ -5,7 +5,7 @@
 // on a couples trip, a cookout and a wedding (made-up plans, ?neu=1), and on the three longest steps in the playbooks:
 //   1. the headline wraps to at most 3 lines (Range rects: the real line boxes, not height / line-height);
 //   2. the headline, the lines under it and the figure all share the headline's alignment (the board centers the plate);
-//   3. exactly one lit key (a .cta that is not soft), and the keys sit in one row (stacked only where the width forces it at 390).
+//   3. at most one lit key (a .cta that is not soft and not disabled; owner 12/20/2026), and the keys sit in one row (stacked only where the width forces it at 390).
 // HERO_PHASE=before|after writes the numbers to review-artifacts/hero-copy/data/<phase>.json; HERO_SHOTS=<dir> writes the hero crops.
 import fs from 'node:fs';
 import { test, expect, settled, dateIn } from './fixtures.mjs';
@@ -64,7 +64,8 @@ for (const [name, ev] of Object.entries(SEEDS)) for (const theme of ['dark', 'li
     if (process.env.HERO_SHOTS) await page.screenshot({ path: process.env.HERO_SHOTS + `/${PHASE || 'run'}-${name}-${theme}-${vp.w}.png` });
     expect.soft(m.lines, `headline "${m.ask}" wraps to ${m.lines} lines at ${m.fs}px`).toBeLessThanOrEqual(3);
     expect.soft(m.off.map((l) => `${l.t} [${l.tag}] is ${l.align}`), `the headline is ${m.askAlign}; every line under it is too`).toEqual([]);
-    expect.soft(m.lit, `exactly one lit key (keys: ${m.keys.join(' | ')})`).toBe(1);
+    // owner ruling 12/20/2026: at most one lit key; a disabled key is not lit (LIT_KEY skips it); a hero waiting on typed input has none.
+    expect.soft(m.lit, `at most one lit key (keys: ${m.keys.join(' | ')})`).toBeLessThanOrEqual(1);
     if (vp.w > 390) expect.soft(m.keyRows, `the keys sit in one row (${m.keys.join(' | ')})`).toBeLessThanOrEqual(1);
   });
 }

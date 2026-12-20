@@ -167,7 +167,8 @@ async function run(browser, id, { plan, state, vp, look = 'neu', theme = 'dark' 
     const hero = nx.heroRect;
     const primary = (nx.primary || []).filter((p) => p.t && !/^later$/i.test(p.t));
     cell.note('primary', primary);
-    if (nx.ask || nx.calmHead) cell.ck('H1', 'exactly one primary hero action is emphasized on Next step', 1, new Set(primary.map((p) => p.t)).size);
+    // owner ruling 12/20/2026: AT MOST one lit key; a disabled key is not lit (SNAP already drops disabled ones); a hero waiting on typed input ("Add the day.") has zero. Two lit keys still fail.
+    if (nx.ask || nx.calmHead) { const litN = new Set(primary.map((p) => p.t)).size; cell.ck('H1', 'at most one primary hero action is lit on Next step', '<= 1', litN, litN <= 1); }
     // reachability
     if (primary[0] && primary[0].r) {
       const below = Math.max(0, primary[0].r.bottom - p0.vh);
