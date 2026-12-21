@@ -3858,6 +3858,7 @@
    "firstSeenSource": "earliest scratchpad report where this id failed: base-vitest.json",
    "cause": "The What is new entry carries the placeholder \"next\" through; newest entry is older than the last release; the audits INDEX and the field-jump inventory doc are out of step.",
    "status": "reproduced",
+   "staleWhere": "passes where no v* tags are fetched (GitHub's checkout), red where they are: the guard compares the list with the real tags",
    "evidence": "12/16 vitest run on origin/neu-preview 07f3c7adc, red in two of two runs"
   },
   {

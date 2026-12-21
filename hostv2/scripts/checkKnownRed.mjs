@@ -79,7 +79,8 @@ export function evaluate(reports, list, baseline, aloneReports = []) {
   for (const r of aloneReports) for (const [id, st] of results(r)) alone.set(id, st);
   const newFailures = unlisted.filter((id) => alone.get(id) !== 'passed');
   const flaky = unlisted.filter((id) => alone.get(id) === 'passed');
-  const stale = [...listed.keys()].filter((id) => seen.get(id) === 'passed');
+  // An entry marked `staleWhere` is red in one environment and green in another by design (e.g. only where the v* tags are fetched), so passing is not stale.
+  const stale = [...listed.keys()].filter((id) => seen.get(id) === 'passed' && !listed.get(id).staleWhere);
   const stillRed = [...listed.keys()].filter((id) => seen.get(id) === 'failed');
   const notInReport = [...listed.keys()].filter((id) => !seen.has(id));
   const duplicates = (list.entries || []).length - listed.size;

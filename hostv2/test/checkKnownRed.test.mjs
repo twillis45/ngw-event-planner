@@ -56,6 +56,11 @@ describe('checkKnownRed: the three failures, and the clean case', () => {
     const r = evaluate([pw([['red one', 'desktop', 'expected']])], list(RED), baseline);
     expect(r.stale).toEqual([RED]);
   });
+  it('(b2) a listed test marked staleWhere is not stale when it passes (it is red only where the v* tags are fetched)', () => {
+    const l = { entries: [{ id: RED, area: 'a', cause: 'c', staleWhere: 'passes where no v* tags are fetched (GitHub checkout)' }] };
+    const r = evaluate([pw([['red one', 'desktop', 'expected']])], l, { entries: 1 });
+    expect(r.stale).toEqual([]);
+  });
   it('(b) a listed test the report never ran is NOT stale (a neighbor run covers a few specs)', () => {
     const r = evaluate([pw([['something else', 'desktop', 'expected']])], list(RED), baseline);
     expect(r.stale).toEqual([]); expect(r.notInReport).toEqual([RED]);
