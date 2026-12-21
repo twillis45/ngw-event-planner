@@ -157,7 +157,10 @@ jobs:
       # sendLedger, which both READ that exact file, stayed green across 73
       # assertions. It also holds the What's new guards (whatsNewIsCurrent and
       # whatsNewHoldsTogether), which is what failed 16 shards at minute 1.
-      - run: npm run test:unit
+      # THE KNOWN-RED GATE (owner decision 12/21/2026): plain vitest counted the 65 listed known reds as failures, so this job could never be
+      # green. knownRedGate.sh runs the same vitest suite and fails on a red that is NOT in test/knownRed.json (rerun alone first), on a
+      # listed test that now passes, and prints every known red it ignored. The step name keeps `npm run test:unit` for the guards that read it.
+      - run: npm run test:unit:gated
         working-directory: hostv2
       # The spacing ladder and the outward-lines contract, the two jest suites
       # whose failure used to surface only after the whole matrix had run.
