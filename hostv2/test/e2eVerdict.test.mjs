@@ -9,9 +9,10 @@ import { spawnSync } from 'node:child_process';
 import { verdict, countBlobs } from '../scripts/e2eVerdict.mjs';
 import { LIST, BASELINE } from '../scripts/checkKnownRed.mjs';
 
+const T = (projectName, status) => ({ projectName, status, expectedStatus: 'passed', results: [{ status: status === 'unexpected' ? 'failed' : 'passed' }] });
 const merged = (cells) => ({
   stats: { expected: cells.filter((c) => c[2] === 'expected').length, skipped: 0, unexpected: cells.filter((c) => c[2] === 'unexpected').length, flaky: 0 },
-  suites: [{ title: 'v.spec.mjs', file: 'v.spec.mjs', specs: cells.map(([title, project, status]) => ({ title, file: 'v.spec.mjs', tests: [{ projectName: project, status }] })) }],
+  suites: [{ title: 'v.spec.mjs', file: 'v.spec.mjs', specs: cells.map(([title, project, status]) => ({ title, file: 'v.spec.mjs', tests: [T(project, status)] })) }],
 });
 const id = (t) => `e2e/v.spec.mjs > ${t} [desktop]`;
 const list = (...ids) => ({ entries: ids.map((i) => ({ id: i, area: 'a', cause: 'c' })) });
@@ -43,6 +44,23 @@ describe('e2eVerdict: known red can turn the e2e check green, nothing else can',
     expect(v.ok).toBe(false);
     expect(v.problems.join('\n')).toContain('35 of 36');
   });
+  it('BLOCKER: a run-level error (global setup / web server) fails even with 36 blobs and only a listed red', () => {
+    const rep = { ...merged([['ok', 'desktop', 'expected'], ['old red', 'desktop', 'unexpected']]), errors: [{ message: 'globalSetup failed: boom' }] };
+    const v = run({ report: rep, list: list(id('old red')) });
+    expect(v.ok).toBe(false);
+    expect(v.problems.join('\n')).toContain('globalSetup failed');
+  });
+  it('BLOCKER: a test expected to run with no result, or only skipped, fails; a test the author skipped does not', () => {
+    const rep = merged([['ok', 'desktop', 'expected']]);
+    rep.suites[0].specs.push({ title: 'bailed', file: 'v.spec.mjs', tests: [{ projectName: 'desktop', status: 'skipped', expectedStatus: 'passed', results: [] }] });
+    const v = run({ report: rep, list: list() });
+    expect(v.ok).toBe(false);
+    expect(v.problems.join('\n')).toContain('bailed');
+    rep.suites[0].specs[1].tests[0].results = [{ status: 'skipped' }];
+    expect(run({ report: rep, list: list() }).ok).toBe(false);
+    rep.suites[0].specs[1].tests[0].expectedStatus = 'skipped';
+    expect(run({ report: rep, list: list() }).ok).toBe(true);
+  });
   it('an empty merge fails', () => {
     expect(run({ report: merged([]), list: list() }).ok).toBe(false);
   });
@@ -69,8 +87,8 @@ describe('e2eVerdict: the command line, real exit codes', () => {
   };
   const report = (cells) => ({
     stats: { expected: 1, skipped: 0, unexpected: cells.length, flaky: 0 },
-    suites: [{ title: 'ok.spec.mjs', file: 'ok.spec.mjs', specs: [{ title: 'fine', file: 'ok.spec.mjs', tests: [{ projectName: 'desktop', status: 'expected' }] }] },
-      ...cells.map(([title, project, status, file]) => ({ title: file, file, specs: [{ title, file, tests: [{ projectName: project, status }] }] }))],
+    suites: [{ title: 'ok.spec.mjs', file: 'ok.spec.mjs', specs: [{ title: 'fine', file: 'ok.spec.mjs', tests: [T('desktop', 'expected')] }] },
+      ...cells.map(([title, project, status, file]) => ({ title: file, file, specs: [{ title, file, tests: [T(project, status)] }] }))],
   });
   it('the listed red from the REAL knownRed.json exits 0 with 36 blobs; baseline file is readable', () => {
     expect(fs.existsSync(BASELINE)).toBe(true);

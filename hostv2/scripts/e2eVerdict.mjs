@@ -7,6 +7,8 @@
 //   (b) a cancelled shard (the job result is "cancelled": no verdict exists for that slice)
 //   (c) missing blobs (fewer blob zips than shards ran, so part of the suite was never measured)
 //   (d) an empty merge (no passing test at all: the blobs did not merge)
+//   (e) report.errors (a globalSetup or webServer failure still writes a blob and a few cells; it must not read as "just the listed red")
+//   (f) a test that was expected to run and has no result, or only skipped/interrupted ones (it never ran, e.g. a bail-out)
 // and passes when every red cell is listed. It prints each unlisted failure. Listed-and-still-red cells are counted, not hidden.
 // Stale entries (listed but now passing) are printed as a notice only here: the shrink rules (stale, baseline, duplicates) stay
 // where they were, in checkKnownRed.mjs and the vitest gate.
@@ -21,12 +23,31 @@ export const countBlobs = (dir) => {
   try { return fs.readdirSync(dir, { recursive: true }).filter((f) => String(f).endsWith('.zip')).length; } catch { return 0; }
 };
 
+// Tests that were meant to run but have no result, or only skipped/interrupted ones. A test the author skipped has expectedStatus 'skipped'.
+export function neverRan(report) {
+  const out = [];
+  const walk = (suite, titles) => {
+    const here = suite.title && suite.title !== suite.file ? [...titles, suite.title] : titles;
+    for (const sp of suite.specs || []) for (const t of sp.tests || []) {
+      if (t.expectedStatus === 'skipped') continue;
+      const res = t.results || [];
+      if (!res.length || res.every((r) => r.status === 'skipped' || r.status === 'interrupted')) out.push(`${sp.file} > ${[...here, sp.title].join(' > ')} [${t.projectName || t.projectId || ''}]`);
+    }
+    for (const c of suite.suites || []) walk(c, here);
+  };
+  for (const s of report.suites || []) walk(s, []);
+  return out;
+}
+
 // -> { ok, problems: string[], lines: string[] }
 export function verdict({ report, list, baseline, blobCount, expectBlobs, shardResult }) {
   const problems = []; const lines = [];
   if (shardResult === 'cancelled') problems.push('an e2e shard was CANCELLED: no verdict exists for its slice (timeout or superseded run)');
   if (blobCount < expectBlobs) problems.push(`missing blobs: ${blobCount} of ${expectBlobs} shard reports arrived, so part of the suite was never measured`);
   if (report) {
+    if (Array.isArray(report.errors) && report.errors.length) problems.push(`the merged report carries ${report.errors.length} run-level error(s) (global setup / web server / worker):\n${report.errors.slice(0, 5).map((e) => '  ' + String(e.message || e).split('\n')[0]).join('\n')}`);
+    const unran = neverRan(report);
+    if (unran.length) problems.push(`${unran.length} test(s) expected to run never produced a result:\n${unran.slice(0, 20).map((x) => '  ' + x).join('\n')}`);
     const s = report.stats || {};
     const n = (k) => (Number.isFinite(s[k]) ? s[k] : -1);
     lines.push(`e2e MERGED TOTAL — ${n('expected')} passed · ${n('skipped')} skipped · ${n('unexpected')} failed · ${n('flaky')} flaky`);

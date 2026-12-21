@@ -76,7 +76,7 @@ concurrency:
   # ITS OWN GROUP: on main it would otherwise share `checks-main` with a merge's
   # push run, and cancel-in-progress would let either cancel the other, and a
   # cancelled push run is a release that never deploys.
-  group: checks-${{ github.head_ref || github.ref_name }}${{ github.event_name == 'schedule' && '-nightly' || '' }}
+  group: checks-${{ github.head_ref || github.ref_name }}${{ github.event_name == 'schedule' && '-nightly' || '' }}${{ github.event_name == 'workflow_dispatch' && inputs.specs != '' && '-partial' || '' }}
   cancel-in-progress: true
 
 # Least privilege: every job here only reads the repo, runs tests and builds.
@@ -127,18 +127,10 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             hostv2/package-lock.json
-      # THE SHARD PLAN (12/21/2026). The ONE place the shard list lives: 36 slices, or [1] when a manual run names `specs`.
-      # The spec list is checked against a plain path alphabet here, because the shard step expands it unquoted.
+      # THE SHARD PLAN (12/21/2026): hostv2/scripts/e2ePlan.mjs holds the shard list (36, or one for a targeted manual run) and
+      # accepts only `e2e/<name>.spec.mjs` tokens in `specs`, because the shard step expands them unquoted.
       - id: plan
-        run: |
-          node -e '
-            const specs = (process.env.SPECS || "").trim().replace(/\s+/g, " ");
-            if (specs && !/^[A-Za-z0-9_.\/ -]+$/.test(specs)) { console.error("::error::specs may hold only letters, digits, _ . / - and spaces"); process.exit(1); }
-            const n = specs ? 1 : 36;
-            const out = `shards=${JSON.stringify(Array.from({ length: n }, (_, i) => i + 1))}\nshard_count=${n}\nspecs=${specs}\n`;
-            require("fs").appendFileSync(process.env.GITHUB_OUTPUT, out);
-            console.log(out);
-          '
+        run: node hostv2/scripts/e2ePlan.mjs
         env:
           SPECS: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.specs || '' }}
       # Whether this push only stamped the release note (the one commit that
@@ -475,14 +467,13 @@ jobs:
       # PW_BLOB switches the reporter to `blob` (playwright.config.mjs), which is
       # the only format `merge-reports` can recombine. Local runs keep `list`.
       # THE DENOMINATOR IS DERIVED, NOT RESTATED. `strategy.job-total` is the
-      # matrix length, so the shard count lives in exactly one place — the
-      # `shard:` list above — and adding a fourth shard is a one-line change.
+      # matrix length, and the matrix comes from the `plan` step of `fast`, so the shard count lives in exactly one place — the
+      # list in hostv2/scripts/e2ePlan.mjs — and adding a fourth shard is a one-line change.
       #
       # This matters more than it looks. A hand-written denominator that falls
       # out of step with the matrix DOES NOT FAIL: `--shard=3/2` runs NOTHING,
       # every job goes green, and the merged total quietly drops a third of the
-      # suite. `e2eTotal.mjs` only catches a total of ZERO, so a partial merge
-      # would sail through as "0 failures". Deriving it removes the second
+      # suite. e2eVerdict.mjs catches an EMPTY merge and a short blob count, but not a skewed denominator by itself. Deriving it removes the second
       # number instead of asking the next person to remember it.
       # SPECS is empty on every run but a targeted manual one, where the plan made job-total 1; it is path-alphabet-checked in `plan`.
       - run: npm run test:e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }} $SPECS
@@ -500,20 +491,24 @@ jobs:
           if-no-files-found: error
 
   # ── ONE VERDICT, ONE TOTAL ─────────────────────────────────────────────────
-  # Keeps the job name `e2e` so anything pinned to it still resolves, and prints
+  # Keeps the job name `e2e` (a targeted run is named `e2e (partial)`) so anything pinned to it still resolves, and prints
   # a single combined summary instead of two half-counts.
   #
   # THE EXPLICIT FAILURE STEP IS LOAD-BEARING, NOT BELT-AND-BRACES. MEASURED
   # locally against a deliberately failing spec: `playwright test` exits 1, and
   # `playwright merge-reports` on a blob CONTAINING that failure exits **0**. So
-  # the merge step alone would paint a red matrix green. The verdict comes from
-  # `needs.e2e-shard.result`, never from the merge's exit code.
+  # the merge step alone would paint a red matrix green. Since 12/21 the verdict comes from hostv2/scripts/e2eVerdict.mjs reading
+  # the MERGED report against test/knownRed.json (plus the shard result and the blob count), never from merge-reports' exit code.
   #
   # `if: always()` pairs with it: a job SKIPPED because its `needs` failed
   # reports as neutral rather than red, which is exactly how a required check
   # stops being one. This runs either way, merges whatever arrived so the log
   # still shows what happened, and THEN fails.
   e2e:
+    # A targeted run (`specs` set) is NOT the full e2e: it carries another check name, so ci-stamp-only.mjs (which accepts a previous
+    # head only if a check named exactly `e2e` succeeded) and any required check can never count it. Its concurrency group is
+    # separate too (top of file), so dispatching it does not cancel a full run on the same ref.
+    name: ${{ needs.fast.outputs.specs == '' && 'e2e' || 'e2e (partial)' }}
     # `fast` is a need only to read `stamp_only` and to name the cause below.
     # A stamp-only push skips this job (reports as passing) along with the shards.
     needs: [fast, e2e-shard]
@@ -529,8 +524,7 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             hostv2/package-lock.json
-      # hostv2 only — `merge-reports` is the Playwright CLI and nothing here
-      # touches the app tree.
+      # hostv2 only — `merge-reports` and e2eVerdict.mjs need nothing from the app tree.
       - run: npm ci
         working-directory: hostv2
       # ── WHY THE DOWNLOAD TOLERATES NOTHING ARRIVING ──────────────────────────
@@ -579,10 +573,9 @@ jobs:
       - run: node hostv2/scripts/e2eVerdict.mjs merged.json --blobs-dir=all-blob-reports --expect=${{ needs.fast.outputs.shard_count }} --shard-result=${{ needs.e2e-shard.result }}
         if: steps.blobs.outputs.count != '0'
       # ── THE VERDICT ──────────────────────────────────────────────────────────
-      # Reachable in every case now, and it fails in exactly the cases it failed
-      # in before. NOTE the second clause: shards reporting success with ZERO
-      # blobs is still a failure — that is the empty-merge verdict the step above
-      # used to carry, and skipping that step must not become a way to pass.
+      # The cases where there is NOTHING to hand e2eVerdict.mjs: a cancelled or skipped shard matrix, or zero blobs (shards that
+      # report success with ZERO blobs are still a failure). Every case with blobs is judged by the step above, which also fails
+      # a cancelled shard, a short blob count, a report with errors, and any unlisted red.
       - name: Verdict
         # `failure` WITH blobs is no longer enough to land here: a red listed cell makes a shard fail and the step above judges it.
         # A shard that failed with no blob at all is caught by the zero count (all) or the blob count (some).

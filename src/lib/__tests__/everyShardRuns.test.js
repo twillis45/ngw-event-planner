@@ -38,6 +38,19 @@ import yaml from 'js-yaml';
 const ROOT = path.join(__dirname, '..', '..', '..');
 const WF = path.join(ROOT, '.github', 'workflows', 'checks.yml');
 
+// The shard list is no longer written in the matrix: the matrix reads `fast`'s plan step (hostv2/scripts/e2ePlan.mjs, 36 shards or one
+// for a targeted run). Resolve it the way the workflow does, by running that step's script.
+const planOf = (wf, specs = '') => {
+  const step = wf.jobs.fast.steps.find((s) => s.id === 'plan');
+  expect(step && step.run).toMatch(/hostv2\/scripts\/e2ePlan\.mjs/);
+  const out = path.join(require('os').tmpdir(), `plan-${process.pid}-${Math.random().toString(36).slice(2)}`);
+  fs.writeFileSync(out, '');
+  require('child_process').execFileSync('node', [path.join(ROOT, 'hostv2', 'scripts', 'e2ePlan.mjs')], { env: { ...process.env, SPECS: specs, GITHUB_OUTPUT: out }, stdio: 'pipe' });
+  const o = Object.fromEntries(fs.readFileSync(out, 'utf8').split('\n').filter(Boolean).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
+  return { shards: JSON.parse(o.shards), count: Number(o.shard_count) };
+};
+const MATRIX = "${{ fromJSON(needs.fast.outputs.shards) }}";
+
 describe('every shard of the e2e matrix actually runs', () => {
   const text = fs.readFileSync(WF, 'utf8');
   const wf = yaml.load(text);
@@ -48,7 +61,11 @@ describe('every shard of the e2e matrix actually runs', () => {
   });
 
   test('THE GUARD: the shard list and the denominator agree', () => {
-    const shards = wf.jobs['e2e-shard'].strategy.matrix.shard;
+    // The matrix must read the plan, nothing else, and the plan must be the full 36 when no specs are given.
+    expect(wf.jobs['e2e-shard'].strategy.matrix.shard).toBe(MATRIX);
+    expect(wf.jobs['e2e-shard'].needs).toBe('fast');
+    const shards = planOf(wf).shards;
+    expect(planOf(wf).count).toBe(shards.length);
     const step = (wf.jobs['e2e-shard'].steps || [])
       .map((s) => s.run || '').find((r) => r.includes('--shard='));
     expect(step).toBeTruthy();
@@ -90,8 +107,15 @@ describe('every shard of the e2e matrix actually runs', () => {
     expect(String(merge.if)).toMatch(/always\(\)/);
     // The verdict comes from the shard result, never from merge-reports, which
     // exits 0 on a blob full of failures (measured — see this file's header).
+    // 12/21/2026: a shard whose only red cells are LISTED in knownRed.json is a failed job but not a failed verdict, so the merge step reads
+    // the merged report (e2eVerdict.mjs) and the Verdict step covers what it cannot: cancelled, skipped, zero blobs.
     const guard = (merge.steps || []).map((s) => s.if || '').join(' ');
-    expect(guard).toMatch(/needs\.e2e-shard\.result\s*!=\s*'success'/);
+    expect(guard).toMatch(/needs\.e2e-shard\.result\s*==\s*'cancelled'/);
+    expect(guard).toMatch(/needs\.e2e-shard\.result\s*==\s*'skipped'/);
+    expect(guard).toMatch(/steps\.blobs\.outputs\.count\s*==\s*'0'/);
+    const verdictRun = (merge.steps || []).map((s) => s.run || '').find((r) => r.includes('e2eVerdict.mjs'));
+    expect(verdictRun).toMatch(/--expect=\$\{\{\s*needs\.fast\.outputs\.shard_count\s*\}\}/);
+    expect(verdictRun).toMatch(/--shard-result=\$\{\{\s*needs\.e2e-shard\.result\s*\}\}/);
   });
 
   test('a failing shard does not cancel its sibling', () => {
@@ -128,7 +152,7 @@ describe('every shard of the e2e matrix actually runs', () => {
     expect(merge).not.toMatch(/--reporter=list/);
     // And something must actually READ that json — a merge written to a file
     // nobody opens is the silent half of this defect all over again.
-    expect(steps.some((r) => r.includes('e2eTotal.mjs'))).toBe(true);
+    expect(steps.some((r) => r.includes('e2eVerdict.mjs'))).toBe(true);
   });
 
   test('NEGATIVE CONTROL: the timeout still exceeds the measured shard time', () => {
