@@ -238,6 +238,9 @@ def test_resolve_returns_only_this_helpers_jobs_and_the_event_basics(monkeypatch
     assert labels == ["Cornbread stuffing", "Bring folding chairs", "Set the table"]
     assert [j["kind"] for j in h["jobs"]] == ["food", "task", "setup"]
     assert h["jobs"][2]["time"] == "15:30"
+    for j in h["jobs"]:
+        assert set(j) <= {"kind", "label", "time"}
+    assert h["answer"] is None
 
 
 def test_the_helper_page_gets_the_invites_paper_and_nothing_more():
@@ -246,9 +249,6 @@ def test_the_helper_page_gets_the_invites_paper_and_nothing_more():
     h = hl_mod.build_helper_payload({**EVENT, "type": "Cookout", "inviteStyle": "paper:ivory"}, "g1")
     assert h["inviteStyle"] == "paper:ivory" and h["type"] == "Cookout"
     assert "inviteStyle" not in hl_mod.build_helper_payload(dict(EVENT), "g1")
-    for j in h["jobs"]:
-        assert set(j) <= {"kind", "label", "time"}
-    assert h["answer"] is None
 
 
 def test_resolve_never_exposes_anything_off_the_whitelist(monkeypatch):
