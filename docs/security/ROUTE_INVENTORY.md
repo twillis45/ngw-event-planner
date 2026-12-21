@@ -11,7 +11,7 @@ from the SHA under test.
 - **public** routes take no sign-in on purpose. The reason names what stands in for it,
   usually an unguessable code or token in the path or body.
 
-145 method-and-path pairs: 92 gated, 53 public.
+148 method-and-path pairs: 93 gated, 55 public.
 
 | Method | Path | Access | Source |
 |---|---|---|---|
@@ -102,6 +102,8 @@ from the SHA under test.
 | GET | `/api/events/{event_id}/rsvps` | gate: require_planner | `app/routers/rsvp.py list_rsvps()` |
 | POST | `/api/events/{event_id}/vendor-brief-links` | gate: require_planner | `app/routers/vendor_brief.py mint_vendor_brief_link()` |
 | GET | `/api/events/{event_id}/vendor-confirmations` | gate: require_planner | `app/routers/vendor_brief.py list_vendor_confirmations()` |
+| POST | `/api/fares/search` | public: host-started fare search; spends OUR Duffel quota, bounded by a per-address per-minute cap and FARES_DAILY_CAP (app/routers/fares.py) | `app/routers/fares.py fares_search()` |
+| GET | `/api/fares/status` | public: config presence only | `app/routers/fares.py fares_status()` |
 | GET | `/api/food-prices` | public: public BLS averages, cached per region+month; spends OUR BLS quota | `app/routers/food_prices.py food_price_factor()` |
 | GET | `/api/food-prices/status` | public: config presence only | `app/routers/food_prices.py food_prices_status()` |
 | DELETE | `/api/host-photo` | gate: require_planner | `app/routers/host_photos.py remove_host_photo()` |
@@ -154,6 +156,7 @@ from the SHA under test.
 | GET | `/api/stripe/status` | public: config presence only | `app/routers/stripe_payments.py stripe_status()` |
 | GET | `/api/stripe/verify-session` | gate: require_planner | `app/routers/stripe_payments.py verify_session()` |
 | POST | `/api/stripe/webhook` | gate: stripe.Webhook.construct_event | `app/routers/stripe_payments.py stripe_webhook()` |
+| POST | `/api/venue/read` | gate: require_planner | `app/routers/venue.py read_venue_page()` |
 | GET | `/api/weather/geocode` | public: public reference data; spends OUR OpenWeather quota | `app/routers/weather.py geocode()` |
 | GET | `/api/weather/onecall` | public: public reference data; spends OUR OpenWeather quota | `app/routers/weather.py onecall()` |
 | GET | `/api/weather/status` | public: config presence only | `app/routers/weather.py weather_status()` |
