@@ -321,7 +321,8 @@ jobs:
     # noticed. A hang is not a verdict — kill it and let the next dispatch (or a
     # manual re-run) try a fresh runner.
     # 12/21: raised 40 -> 60. The first 36-shard run on preview (50799242952) still cancelled 12 of 36 at 40 min while the others finished in 17-38; shard cost is uneven (Playwright --shard cuts by count, not duration). 60 gives the slow shards room without more jobs.
-    timeout-minutes: 60
+    # 12/21 (later): 7 of 36 shards (5, 9, 18, 23, 24, 32, 36) still hit 60 in run 50812031111 while 29 finished: the slow slices are red-heavy (each failing test spends its full timeout), so the wall drops as reds are fixed or listed. 90 keeps a verdict from every slice meanwhile.
+    timeout-minutes: 90
     strategy:
       # A failing shard must not cancel its sibling. Half a verdict is how you
       # re-run twice to learn what one run already knew.
