@@ -1,0 +1,63 @@
+#!/usr/bin/env node
+// ─── THE E2E MERGE VERDICT, WITH THE KNOWN-RED LIST IN IT (12/21/2026) ───
+// Before this, only the vitest step read test/knownRed.json. The e2e shards run plain Playwright and e2eTotal.mjs fails on ANY
+// red, so listing a Playwright cell never changed the e2e verdict and the check could not turn green. This is the verdict the
+// merge job now uses. It fails on:
+//   (a) a Playwright failure NOT listed in knownRed.json (matched by id, exactly as checkKnownRed.mjs does)
+//   (b) a cancelled shard (the job result is "cancelled": no verdict exists for that slice)
+//   (c) missing blobs (fewer blob zips than shards ran, so part of the suite was never measured)
+//   (d) an empty merge (no passing test at all: the blobs did not merge)
+// and passes when every red cell is listed. It prints each unlisted failure. Listed-and-still-red cells are counted, not hidden.
+// Stale entries (listed but now passing) are printed as a notice only here: the shrink rules (stale, baseline, duplicates) stay
+// where they were, in checkKnownRed.mjs and the vitest gate.
+// usage: node scripts/e2eVerdict.mjs <merged.json> --blobs-dir=<dir> --expect=<n> [--shard-result=<success|failure|cancelled|skipped>]
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { evaluate, results, LIST, BASELINE } from './checkKnownRed.mjs';
+
+// Playwright's blob reporter writes one report-*.zip per shard.
+export const countBlobs = (dir) => {
+  try { return fs.readdirSync(dir, { recursive: true }).filter((f) => String(f).endsWith('.zip')).length; } catch { return 0; }
+};
+
+// -> { ok, problems: string[], lines: string[] }
+export function verdict({ report, list, baseline, blobCount, expectBlobs, shardResult }) {
+  const problems = []; const lines = [];
+  if (shardResult === 'cancelled') problems.push('an e2e shard was CANCELLED: no verdict exists for its slice (timeout or superseded run)');
+  if (blobCount < expectBlobs) problems.push(`missing blobs: ${blobCount} of ${expectBlobs} shard reports arrived, so part of the suite was never measured`);
+  if (report) {
+    const s = report.stats || {};
+    const n = (k) => (Number.isFinite(s[k]) ? s[k] : -1);
+    lines.push(`e2e MERGED TOTAL — ${n('expected')} passed · ${n('skipped')} skipped · ${n('unexpected')} failed · ${n('flaky')} flaky`);
+    if (n('expected') <= 0) problems.push('the merged report contains no passing tests: the blobs are empty or did not merge');
+    const r = evaluate([report], list, baseline);
+    const failed = [...results(report)].filter(([, st]) => st === 'failed').length;
+    if (r.newFailures.length) problems.push(`${r.newFailures.length} UNLISTED failure(s), not in knownRed.json:\n${r.newFailures.map((x) => '  ' + x).join('\n')}`);
+    lines.push(`known red: ${r.stillRed.length} of ${failed} failing cell(s) are listed and ignored; ${r.stale.length} listed entr${r.stale.length === 1 ? 'y' : 'ies'} now pass (notice only; the vitest gate owns staleness)`);
+    if (r.stale.length) lines.push('stale (now passing):\n' + r.stale.map((x) => '  ' + x).join('\n'));
+  } else problems.push('no merged report to read');
+  return { ok: problems.length === 0, problems, lines };
+}
+
+function main(argv) {
+  const arg = (k) => (argv.find((a) => a.startsWith(`--${k}=`)) || '').slice(k.length + 3);
+  const file = argv.find((a) => !a.startsWith('--'));
+  if (!file || !arg('expect')) { console.error('usage: e2eVerdict.mjs <merged.json> --blobs-dir=<dir> --expect=<n> [--shard-result=<r>]'); return 2; }
+  let report = null;
+  try { report = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { console.error(`could not read the merged report at ${file}: ${e.message}`); }
+  const v = verdict({
+    report,
+    list: JSON.parse(fs.readFileSync(LIST, 'utf8')),
+    baseline: JSON.parse(fs.readFileSync(BASELINE, 'utf8')),
+    blobCount: countBlobs(arg('blobs-dir')),
+    expectBlobs: Number(arg('expect')),
+    shardResult: arg('shard-result'),
+  });
+  for (const l of v.lines) console.log(l);
+  if (process.env.GITHUB_STEP_SUMMARY && v.lines[0]) { try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### ${v.lines[0]}\n`); } catch { /* not fatal */ } }
+  for (const p of v.problems) console.error(`::error::${p}`);
+  return v.ok ? 0 : 1;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exit(main(process.argv.slice(2)));

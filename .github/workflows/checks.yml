@@ -48,6 +48,15 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      # TARGETED RUN (12/21/2026): space-separated Playwright spec paths, e.g. `e2e/a11yFix2Ink.spec.mjs e2e/other.spec.mjs`.
+      # EMPTY (the default, and every PR, push and nightly) = the full 36-shard matrix, unchanged. SET = one shard that runs only
+      # these files, so a check of one slice takes minutes. The verdict is the same: unlisted red fails, listed red passes.
+      specs:
+        description: 'Optional: space-separated spec paths (empty = full matrix, all shards)'
+        required: false
+        default: ''
+        type: string
   # NIGHTLY ON MAIN (owner, 12/7/2026): the SAME workflow, not a copy, so the
   # nightly can never test less than a PR does. It exists so a date rollover
   # (the 3-zone jest and the What's new guard both read the calendar) shows up
@@ -100,6 +109,9 @@ jobs:
     outputs:
       stamp_only: ${{ steps.stamp.outputs.stamp_only }}
       flag_only: ${{ steps.flag.outputs.flag_only }}
+      shards: ${{ steps.plan.outputs.shards }}
+      shard_count: ${{ steps.plan.outputs.shard_count }}
+      specs: ${{ steps.plan.outputs.specs }}
     env:
       # SPECIAL CASE, on a PR only: a What's new entry may say `through: next`
       # until the merge stamps the real release in. It cannot be the general
@@ -115,6 +127,20 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             hostv2/package-lock.json
+      # THE SHARD PLAN (12/21/2026). The ONE place the shard list lives: 36 slices, or [1] when a manual run names `specs`.
+      # The spec list is checked against a plain path alphabet here, because the shard step expands it unquoted.
+      - id: plan
+        run: |
+          node -e '
+            const specs = (process.env.SPECS || "").trim().replace(/\s+/g, " ");
+            if (specs && !/^[A-Za-z0-9_.\/ -]+$/.test(specs)) { console.error("::error::specs may hold only letters, digits, _ . / - and spaces"); process.exit(1); }
+            const n = specs ? 1 : 36;
+            const out = `shards=${JSON.stringify(Array.from({ length: n }, (_, i) => i + 1))}\nshard_count=${n}\nspecs=${specs}\n`;
+            require("fs").appendFileSync(process.env.GITHUB_OUTPUT, out);
+            console.log(out);
+          '
+        env:
+          SPECS: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.specs || '' }}
       # Whether this push only stamped the release note (the one commit that
       # does not need a second full run). Needs no install: node and gh only.
       # Any doubt or error answers "no", and every heavy job runs.
@@ -373,7 +399,8 @@ jobs:
         # failing (run 50753965160). Preview carries the preview-only neu specs on every
         # project: ~2.3x the work. 16 x 2.3 = 36 keeps a shard near main's 25 min.
         # Same mechanism as 2 -> 3 -> 4 -> 8 -> 16; `workers: 2` per shard unchanged.
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36]
+        # From the `plan` step of `fast` (all 36, or [1] for a targeted manual run).
+        shard: ${{ fromJSON(needs.fast.outputs.shards) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -457,10 +484,12 @@ jobs:
       # suite. `e2eTotal.mjs` only catches a total of ZERO, so a partial merge
       # would sail through as "0 failures". Deriving it removes the second
       # number instead of asking the next person to remember it.
-      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      # SPECS is empty on every run but a targeted manual one, where the plan made job-total 1; it is path-alphabet-checked in `plan`.
+      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }} $SPECS
         working-directory: hostv2
         env:
           PW_BLOB: '1'
+          SPECS: ${{ needs.fast.outputs.specs }}
       # `always()`: a FAILED shard's blob is the one worth keeping.
       - uses: actions/upload-artifact@v4
         if: always()
@@ -543,9 +572,11 @@ jobs:
       - run: npx playwright merge-reports --reporter=json ../all-blob-reports > ../merged.json
         if: steps.blobs.outputs.count != '0'
         working-directory: hostv2
-      # Prints the combined total and fails on an empty or failure-carrying
-      # merge — a SECOND verdict, independent of the shard results below.
-      - run: node hostv2/scripts/e2eTotal.mjs merged.json
+      # THE KNOWN-RED VERDICT (owner decision 12/21/2026). It was e2eTotal.mjs, which failed on ANY red, so listing a Playwright cell in
+      # test/knownRed.json never changed this check. Now: fails on a failure NOT listed (named in the log), a cancelled shard, or fewer
+      # blobs than shards ran (36 on a full run); passes when every red cell is listed. A shard job that "failed" only because a listed
+      # cell is red is therefore not a failure of this job. Staleness and the shrink rules stay with checkKnownRed.mjs and the vitest gate.
+      - run: node hostv2/scripts/e2eVerdict.mjs merged.json --blobs-dir=all-blob-reports --expect=${{ needs.fast.outputs.shard_count }} --shard-result=${{ needs.e2e-shard.result }}
         if: steps.blobs.outputs.count != '0'
       # ── THE VERDICT ──────────────────────────────────────────────────────────
       # Reachable in every case now, and it fails in exactly the cases it failed
@@ -553,7 +584,9 @@ jobs:
       # blobs is still a failure — that is the empty-merge verdict the step above
       # used to carry, and skipping that step must not become a way to pass.
       - name: Verdict
-        if: needs.e2e-shard.result != 'success' || steps.blobs.outputs.count == '0'
+        # `failure` WITH blobs is no longer enough to land here: a red listed cell makes a shard fail and the step above judges it.
+        # A shard that failed with no blob at all is caught by the zero count (all) or the blob count (some).
+        if: needs.e2e-shard.result == 'cancelled' || needs.e2e-shard.result == 'skipped' || steps.blobs.outputs.count == '0'
         run: |
           echo "e2e-shard result:   ${{ needs.e2e-shard.result }}"
           echo "blob report files:  ${{ steps.blobs.outputs.count }}"

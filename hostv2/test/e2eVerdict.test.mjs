@@ -1,0 +1,93 @@
+// ─── THE E2E MERGE VERDICT, RED-PROOFED WITHOUT A BROWSER (12/21/2026) ───
+// scripts/e2eVerdict.mjs decides the `e2e` merge job. Synthetic merged.json files, a temp blob dir, the real command line.
+// Red-proof: an unlisted failure, a cancelled shard and a missing blob must each exit non-zero; a fully listed red must exit zero.
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { verdict, countBlobs } from '../scripts/e2eVerdict.mjs';
+import { LIST, BASELINE } from '../scripts/checkKnownRed.mjs';
+
+const merged = (cells) => ({
+  stats: { expected: cells.filter((c) => c[2] === 'expected').length, skipped: 0, unexpected: cells.filter((c) => c[2] === 'unexpected').length, flaky: 0 },
+  suites: [{ title: 'v.spec.mjs', file: 'v.spec.mjs', specs: cells.map(([title, project, status]) => ({ title, file: 'v.spec.mjs', tests: [{ projectName: project, status }] })) }],
+});
+const id = (t) => `e2e/v.spec.mjs > ${t} [desktop]`;
+const list = (...ids) => ({ entries: ids.map((i) => ({ id: i, area: 'a', cause: 'c' })) });
+const base = { entries: 99 };
+const run = (o) => verdict({ baseline: base, blobCount: 36, expectBlobs: 36, shardResult: 'failure', ...o });
+
+describe('e2eVerdict: known red can turn the e2e check green, nothing else can', () => {
+  it('an UNLISTED failure fails and is named', () => {
+    const v = run({ report: merged([['ok', 'desktop', 'expected'], ['new red', 'desktop', 'unexpected']]), list: list() });
+    expect(v.ok).toBe(false);
+    expect(v.problems.join('\n')).toContain(id('new red'));
+  });
+  it('a failure that is LISTED passes (shard result "failure" is expected when a listed cell is red)', () => {
+    const v = run({ report: merged([['ok', 'desktop', 'expected'], ['old red', 'desktop', 'unexpected']]), list: list(id('old red')) });
+    expect(v.problems).toEqual([]);
+    expect(v.ok).toBe(true);
+  });
+  it('a mix fails on the unlisted one only', () => {
+    const v = run({ report: merged([['ok', 'desktop', 'expected'], ['old red', 'desktop', 'unexpected'], ['new red', 'desktop', 'unexpected']]), list: list(id('old red')) });
+    expect(v.ok).toBe(false);
+    expect(v.problems.join('\n')).toContain(id('new red'));
+    expect(v.problems.join('\n')).not.toContain(id('old red'));
+  });
+  it('a CANCELLED shard fails even when every reported cell is green or listed', () => {
+    expect(run({ report: merged([['ok', 'desktop', 'expected']]), list: list(), shardResult: 'cancelled' }).ok).toBe(false);
+  });
+  it('MISSING blobs fail (35 of 36)', () => {
+    const v = run({ report: merged([['ok', 'desktop', 'expected']]), list: list(), blobCount: 35 });
+    expect(v.ok).toBe(false);
+    expect(v.problems.join('\n')).toContain('35 of 36');
+  });
+  it('an empty merge fails', () => {
+    expect(run({ report: merged([]), list: list() }).ok).toBe(false);
+  });
+  it('a listed cell that now passes is a notice, not a failure here (the vitest gate owns staleness)', () => {
+    const v = run({ report: merged([['ok', 'desktop', 'expected']]), list: list(id('ok')) });
+    expect(v.ok).toBe(true);
+    expect(v.lines.join('\n')).toContain('now pass');
+  });
+});
+
+describe('e2eVerdict: the command line, real exit codes', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'e2ev-'));
+  const blobs = (n) => { const d = fs.mkdtempSync(path.join(dir, 'b-')); for (let i = 0; i < n; i++) fs.writeFileSync(path.join(d, `report-${i}.zip`), 'x'); return d; };
+  const cli = (report, blobDir, extra = []) => {
+    const f = path.join(dir, `m-${Math.random().toString(36).slice(2)}.json`);
+    fs.writeFileSync(f, JSON.stringify(report));
+    return spawnSync('node', [new URL('../scripts/e2eVerdict.mjs', import.meta.url).pathname, f, `--blobs-dir=${blobDir}`, '--expect=36', ...extra], { encoding: 'utf8' });
+  };
+  const realList = JSON.parse(fs.readFileSync(LIST, 'utf8'));
+  const pwEntry = realList.entries.find((e) => e.kind === 'playwright');
+  const listedCell = () => {
+    // rebuild a Playwright cell whose id equals a real listed id: "e2e/<file> > <title> [<project>]"
+    return [pwEntry.title, pwEntry.project, 'unexpected', pwEntry.file.replace(/^e2e\//, '')];
+  };
+  const report = (cells) => ({
+    stats: { expected: 1, skipped: 0, unexpected: cells.length, flaky: 0 },
+    suites: [{ title: 'ok.spec.mjs', file: 'ok.spec.mjs', specs: [{ title: 'fine', file: 'ok.spec.mjs', tests: [{ projectName: 'desktop', status: 'expected' }] }] },
+      ...cells.map(([title, project, status, file]) => ({ title: file, file, specs: [{ title, file, tests: [{ projectName: project, status }] }] }))],
+  });
+  it('the listed red from the REAL knownRed.json exits 0 with 36 blobs; baseline file is readable', () => {
+    expect(fs.existsSync(BASELINE)).toBe(true);
+    expect(pwEntry.id).toBe(`${pwEntry.file} > ${pwEntry.title} [${pwEntry.project}]`);
+    const r = cli(report([listedCell()]), blobs(36), ['--shard-result=failure']);
+    expect(r.status, r.stderr + r.stdout).toBe(0);
+  });
+  it('an unlisted red exits 1 and the log prints it', () => {
+    const r = cli(report([['brand new red', 'desktop', 'unexpected', 'zzz.spec.mjs']]), blobs(36), ['--shard-result=failure']);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('e2e/zzz.spec.mjs > brand new red [desktop]');
+  });
+  it('a missing blob exits 1', () => {
+    expect(cli(report([listedCell()]), blobs(35)).status).toBe(1);
+    expect(countBlobs(blobs(3))).toBe(3);
+  });
+  it('a cancelled shard exits 1', () => {
+    expect(cli(report([listedCell()]), blobs(36), ['--shard-result=cancelled']).status).toBe(1);
+  });
+});
