@@ -1,0 +1,13 @@
+## 2026-12-21 (09:45 AM EST) — the first full 36-shard read: 796 unlisted red cells, mostly old; baseline CI is a dead end
+
+**Read this first; it adds to the 07:30 AM entry.** Live view: tracker `https://claude.ai/artifact/Rf9S8h6M8AF4M4nbaxQgcv` (v65).
+
+- **Landed since 07:30 AM (fast tier only, not the full browser suite):** the signed-contract Remove button names the file and sits on its own line (`fe08bc062`); e2e shards get 60 minutes, not 40 (`0e266e473`; 12 of 36 still hit 40 on run 50799242952); backend `test_helper_link` lines put back on the resolve test (`cf8a382ea`).
+- **Run 50799242952 (36 shards, preview `16319250c`):** 24 shards failed, 12 cancelled at 40 min, 823 failing cells (27 known, 796 not listed, 78 spec files). **252 are one spec, `theHeroHeadlineIsShort`** (the "Next step" screen title reads left while the headline is centered): it came in unreviewed on 12/16 (`ece3b6e81`), is not on main, and fails 35 of 35 desktop cells on the clean baseline — OLD, and a design call for the owner (which of the two is wrong).
+- **Possible new, desktop, unconfirmed:** `oneUndoAndAnHonestQuiet` (baseline 5 pass; preview 2 fail) and `theHiringPageCountsConflicts` (baseline 2 pass; preview 1 fail). A local sorter compares each failing spec on the baseline and preview trees; results in the session scratchpad `sort-results.tsv`.
+- **Jest (42 red suites):** 0 new. 9 unlisted suites fail identically on both trees; 10 fail only because CRA jest cannot resolve the vite-only `@app` alias; 23 are on the known-red list. Three known-red entries now read green (`aHandoffEntryIsItsOwnFile`, `venueSourceProof`, `spacingLadder`) and look stale.
+- 🔴 **Trap: a baseline run in CI cannot work on old commits.** `f3b445d2a`'s specs fail to load under Node 20 in CI ("Named export … not found" for `src/lib/*.js`, a missing `boardKit.mjs`); the local box runs Node 22 and loads them. Compare baseline against preview locally, per spec.
+- 🔴 **Trap: Fast checks gate the shards.** A red Fast job skips every shard, so a "failed" run can have run no e2e at all. Read the job list, not the run color.
+- 🔴 **Trap: a vitest ratchet run rewrites `hostv2/review-artifacts/trip-workflows/door-census.json`.** Revert it before staging.
+- **Open, owner:** `POST /api/fares/search` public or gated; the 252-cell hero-headline design call; how old red e2e cells are listed so Checks can go green; delete the throwaway branch `ci-baseline-f3b445d2a`; the A–J walkthrough and real iPhone and iPad pass.
+- **Open, mine:** confirm the two possible regressions; `whereThisVendorStands` fold cap (2702 vs 2470, likely `d820a0c20`); the stale WebKit step-free assertion (fixed locally, not landed); the named zero-regressions statement.

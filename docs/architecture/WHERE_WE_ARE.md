@@ -1,5 +1,9 @@
 # Where We Are -- live status board
 
+## December 21, 2026 (9:45 AM EST) — the first full 36-shard read
+
+The first 36-shard Checks run finished red: 823 failing cells across 24 shards, and 12 shards cancelled at 40 minutes (the limit is now 60). 252 cells are one unreviewed spec (`theHeroHeadlineIsShort`) that fails the same way on the clean baseline, so it is old, and it is a design call for the owner. Two desktop specs may be new regressions and are being confirmed. No jest suite is new. A baseline run in CI is not possible on old commits (their specs cannot load under Node 20), so the comparison is local, per spec. Landed since 7:30 AM: the contract Remove button, the 60-minute shard limit, and a backend test fix. Details and traps: `handoff/2026-12-21-neu-full-suite-read.md`.
+
 ## December 21, 2026 (7:30 AM EST) — the full GitHub matrix, sorted
 
 Checks (the whole suite on GitHub's machines) had been red for old reasons. Sorted: the CRA production build, red since 12/11 (`8a06fbee2`), compiles again; the venue read route is gated to signed-in hosts (owner ruling 12/19); one jest test my hero-ask change left stale is updated, one date-relative test is frozen. The e2e shards were all cancelled at 40 minutes because preview runs about 2.3 times the tests main does (1,760–1,847 per shard against 798), so shards went from 16 to 36. Local runs cannot finish a long suite: the container restarts while idle. Still open: the `/api/fares/search` public-or-gated call (owner), nine jest suites that cannot resolve the vite alias, one stale WebKit spec, the full-suite verdict, a named zero-regressions statement, and the owner's A–J walkthrough with a real iPhone and iPad. Freeze is on. Details: `handoff/2026-12-21-neu-ci-red-sorted.md`.
