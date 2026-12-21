@@ -1,5 +1,9 @@
 # Where We Are -- live status board
 
+## December 21, 2026 (2:30 PM EST) — the sort so far, and the wide-window Hiring fix
+
+Preview is at `f027b48dc` or later; fast tier only, not the full browser suite. Landed: `cdbce1700` (two stale specs given the venue the app now asks for) and `b55948d86` (Hiring above the 1680 px stage cap: the vendor card was placed in window coordinates inside the centered stage, 40 to 574 px wide against a 622 px list plate; one `--bx-off` value fixes it; three new cells at 1728, 2000 and 2560). Checks run 50849232308 finished with all 36 shards failed (1,622 failing cells, 1,539 unlisted, 112 files). Every regression found so far is a stale spec from the 12/19 to 12/20 venue commits, not a product bug. Open: `planListsMatch` (6 stale cells; 5 light-only ink cells unexplained) and `whereThisVendorStands`. The desktop-only chunked sort is on its baseline side; 12 files fail in CI only in non-desktop projects, so a non-desktop pass follows. Hiring after Done and the Risks headline repeat are design items with builders; the freeze is still on. Detail: `handoff/2026-12-21-neu-sort-and-hiring-wide.md`.
+
 ## December 21, 2026 (9:45 AM EST) — the first full 36-shard read
 
 The first 36-shard Checks run finished red: 823 failing cells across 24 shards, and 12 shards cancelled at 40 minutes (the limit is now 60). 252 cells are one unreviewed spec (`theHeroHeadlineIsShort`) that fails the same way on the clean baseline, so it is old, and it is a design call for the owner. Two desktop specs may be new regressions and are being confirmed. No jest suite is new. A baseline run in CI is not possible on old commits (their specs cannot load under Node 20), so the comparison is local, per spec. Landed since 7:30 AM: the contract Remove button, the 60-minute shard limit, and a backend test fix. Details and traps: `handoff/2026-12-21-neu-full-suite-read.md`.
