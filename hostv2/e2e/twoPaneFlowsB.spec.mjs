@@ -5,7 +5,7 @@
 // one lit key, nothing covered), that every control is 44px, and that a tap in one pane answers in the other and writes the plan.
 // Every screen is saved to review-shots/desk-bxb/ to be read. Made-up plan only (@example.com, 555 numbers).
 import fs from 'node:fs';
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openPartMore } from './fixtures.mjs';
 import { neuAudit } from './neumorphismStandards.mjs';
 
 const TOK = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8'));
@@ -239,5 +239,46 @@ for (const vp of WIDE) {
     }, { x0: p.right, x1: c.right, y0: c.top, y1: c.bottom });
     expect(hits, 'points between the list and the card’s right edge that land on the board').toEqual([]);
     await noSideScroll(page);
+  });
+}
+
+// ─── HIRING AFTER A CARD IS CLOSED (owner's Mac, window 1512; 12/21/2026) ───────────────────────────────────────────────────────────────────
+// Done used to close the lead vendor's card, so nothing was docked beside the list, the shell stopped marking the page `beside`, and the plate rules (which key
+// on that mark) left the list unframed with its header card floating across the whole stage. Wherever the two panes apply in the depth look the list stays the
+// framed plate and the lead vendor stays open in the detail plate, as Risks keeps its first risk open: the lead card draws no Done (the sidebar is the way out,
+// as on the Calendar), and a card the host opened by hand closes back to the lead.
+for (const vp of [{ name: '1512x900', width: 1512, height: 900 }, { name: '1440x900', width: 1440, height: 900 }, { name: '1180x820', width: 1180, height: 820 }, { name: '1024x768', width: 1024, height: 768 }]) {
+  test('People you’re hiring after a vendor card is closed: the list stays a framed raised plate and the lead stays open beside it, ' + vp.name, async ({ page }) => {
+    await boot(page, vp);
+    await open(page, /People you’re hiring/);
+    const card = page.locator('.sheet > .sheet-body').first();
+    const list = page.locator('.gk-part > .tablet');
+    await expect(card).toBeVisible({ timeout: 10_000 });
+    const [list0, card0] = [await rect(list), await rect(card)];
+    const same = (a, b) => ['left', 'right', 'top', 'bottom'].map((k) => Math.round(a[k]) - Math.round(b[k]));
+    // the lead card is the detail plate and has no Done to close it
+    await expect(card.getByRole('button', { name: /^Done$/ })).toHaveCount(0);
+    // a card opened by hand: its Done closes back to the lead, which is open again at once
+    await openPartMore(page, 'vendors', 'Everyone, card by card');
+    await page.waitForTimeout(900);
+    const done = page.locator('.sheet').getByRole('button', { name: /^Done$/ });
+    await expect(done, 'a card opened by hand keeps its Done').toHaveCount(1);
+    await done.click();
+    await page.waitForTimeout(1200);
+    await expect(page.locator('.gk-part[data-beside]'), 'the list is still marked beside a card').toBeVisible();
+    await expect(card, 'the detail plate with the vendor’s page is still there').toBeVisible();
+    await expect(card.locator('.vcard')).toBeVisible();
+    expect(same(await rect(list), list0), 'the list plate is where it was beside the card').toEqual([0, 0, 0, 0]);
+    expect(same(await rect(card), card0), 'the detail plate is where it was').toEqual([0, 0, 0, 0]);
+    for (const loc of [list, card]) {
+      expect(await loc.evaluate((el) => getComputedStyle(el).boxShadow), 'a raised plate').not.toBe('none');
+      expect(await loc.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe(px(TOK.radius.hero));
+    }
+    await noSideScroll(page);
+    // Escape goes inward: from the lead card it closes the page (the sidebar is the way on), it does not leave an unframed page
+    await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(600);
+    await expect(page.locator('.gk-part')).toHaveCount(0);
   });
 }

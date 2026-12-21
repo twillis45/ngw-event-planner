@@ -7855,6 +7855,8 @@ export default function HostShellV2() {
   // (React may call an updater twice).
   const sheetNowRef = useRef(sheet);
   sheetNowRef.current = sheet;
+  // THE ONE RULE for keeping the hiring lead open (closeSheet and the lead card's missing Done both read it).
+  const keepsVendorLead = (s) => !!(neuMode && leadWide && s && s.from && partOf(s.from) === 'vendors');
   const closeSheet = () => {
     const cur = sheetNowRef.current;
     // A VENDOR'S CARD CLOSED WITH DONE STAYS CLOSED (dead-ends audit F2, 12/14/2026): a card the host opened on a vendor (Hire, a row)
@@ -7862,7 +7864,10 @@ export default function HostShellV2() {
     // THE SAME FOR A CARD THE HOST OPENED BY HAND ON ANY PART PAGE (dead-ends round 2, 12/15/2026): from 1180 the page opens its lead on its own
     // (`leadWide`), so a card opened on Your checklist, What could go wrong or Calls to make went back to a page that opened its lead again:
     // the first Done looked dead and the second closed it. One rule: a card closed back to a part page, where that page would reopen its lead.
-    if (cur && cur.from && (cur.lead || (cur.kind === 'vendors' && cur.focus != null) || (leadWide && partOf(cur.from)))) setLeadShut(partOf(cur.from));
+    // PEOPLE YOU'RE HIRING IN THE TWO PANES KEEPS ITS LEAD OPEN (owner, 12/21/2026): shutting the lead left the list unframed (the plate rules key on a card
+    // docked beside it). So a card closed back to this page opens the lead again, and Escape from the lead card closes the page.
+    const keepLead = keepsVendorLead(cur);
+    if (!keepLead && cur && cur.from && (cur.lead || (cur.kind === 'vendors' && cur.focus != null) || (leadWide && partOf(cur.from)))) setLeadShut(partOf(cur.from));
     setSheet(s => {
       if (s && s.from) {
         if (!overlayPushedRef.current) {
@@ -7875,7 +7880,7 @@ export default function HostShellV2() {
         // card returns to its page, which then stays on its own for the visit
         // (`leadShut`, set above); a second Escape closes the page. It used
         // to close both.
-        return s.from;
+        return keepLead && s.lead ? (s.from.from || null) : s.from;
       }
       return null;
     });
@@ -18483,7 +18488,8 @@ export default function HostShellV2() {
                 // Done is its exit (oneWayOutOfASection). A second Done up here
                 // would close the whole sheet instead: one name, two meanings.
                 // The grabber, a swipe down, Escape and the scrim still close it.
-                if (barIsExit || neuPlateHead) return null;
+                // THE LEAD VENDOR'S CARD IS THE DETAIL PLATE, not a layer to dismiss: no Done there (the sidebar is the way out, as on the Calendar).
+                if (barIsExit || neuPlateHead || (keepsVendorLead(sheet) && sheet.lead)) return null;
                 return <button className="sheet-done" style={tone} onClick={closeSheet}>Done</button>;
               })()}
             </div>

@@ -2,6 +2,14 @@
   {
     "date": "2026-12-21",
     "through": "next",
+    "headline": "People you\u2019re hiring keeps its first vendor open",
+    "bullets": [
+      "On a wide window, closing a vendor\u2019s card no longer leaves the list loose across the screen. The list stays in its frame and the first vendor stays open beside it, as What could go wrong does."
+    ]
+  },
+  {
+    "date": "2026-12-21",
+    "through": "next",
     "headline": "The vendor card lines up with the list on a very wide window",
     "bullets": [
       "On People you\u2019re hiring in a window wider than the app, the vendor card is now as wide as the list beside it, and the Next step board no longer shows through next to it."
