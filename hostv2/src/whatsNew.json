@@ -2,6 +2,14 @@
   {
     "date": "2026-12-21",
     "through": "next",
+    "headline": "The vendor card lines up with the list on a very wide window",
+    "bullets": [
+      "On People you\u2019re hiring in a window wider than the app, the vendor card is now as wide as the list beside it, and the Next step board no longer shows through next to it."
+    ]
+  },
+  {
+    "date": "2026-12-21",
+    "through": "next",
     "headline": "A signed contract's Remove button says what it removes",
     "bullets": [
       "On a vendor with a contract file on record, the button now reads \u201cRemove the contract file\u201d and sits on its own line at the end of the contract row."

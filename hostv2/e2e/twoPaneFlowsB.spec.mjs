@@ -210,3 +210,34 @@ for (const vp of VIEWPORTS) {
     });
   });
 }
+
+// ─── HIRING ON A WINDOW WIDER THAN THE STAGE (owner's Mac, window ≈ 2560; 12/21/2026) ──────────────────────────────────────────────────────
+// The stage is capped at stageMax and centered; the list pane is fixed to the window, the vendor card is absolute inside the stage. Above stageMax the card
+// used window coordinates inside the stage, so it was narrower than the list (250px at 2560), and the Next step board showed through beside it.
+// Opened from the sidebar after booting into Next step, as a host does: the card's width is the list's, it ends at the stage's right side less the stage's side gap, and nothing
+// between the list and the card's right edge is the board.
+const WIDE = [{ name: '1728x1000', width: 1728, height: 1000 }, { name: '2000x1125', width: 2000, height: 1125 }, { name: '2560x1440', width: 2560, height: 1440 }];
+for (const vp of WIDE) {
+  test('People you’re hiring above the stage cap: the card is the list’s width, ends at the stage’s side, and nothing shows through, ' + vp.name, async ({ page }) => {
+    await boot(page, vp);
+    await expect(page.locator('.sheet')).toHaveCount(0);                                             // opened FROM Next step, not booted into Hiring
+    await open(page, /People you’re hiring/);
+    const card = page.locator('.sheet > .sheet-body').first();
+    await expect(card).toBeVisible({ timeout: 10_000 });
+    const part = page.locator('.gk-part[data-beside]');
+    const [c, l, p, s, stage] = [await rect(card), await rect(part.locator('> .tablet')), await rect(part), await rect(page.locator('.sheet').first()), await rect(page.locator('.stagewrap').first())];
+    expect(Math.abs(c.width - l.width), 'the card is as wide as the list plate (' + Math.round(c.width) + ' vs ' + Math.round(l.width) + ')').toBeLessThanOrEqual(3);
+    expect(Math.abs((stage.right - TOK.space.stageX) - c.right), 'the card ends at the stage’s right side less the stage’s side gap').toBeLessThanOrEqual(1);
+    const hits = await page.evaluate(({ x0, x1, y0, y1 }) => {
+      const bad = [];
+      for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) {
+        const x = x0 + (x1 - x0) * i / 8, y = y0 + (y1 - y0) * j / 8;
+        const el = document.elementFromPoint(Math.min(x, innerWidth - 1), Math.min(y, innerHeight - 1));
+        if (!el || !el.closest('.gk-part, .sheet')) bad.push([Math.round(x), Math.round(y), el ? (el.className || el.tagName).toString().slice(0, 40) : 'none']);
+      }
+      return bad;
+    }, { x0: p.right, x1: c.right, y0: c.top, y1: c.bottom });
+    expect(hits, 'points between the list and the card’s right edge that land on the board').toEqual([]);
+    await noSideScroll(page);
+  });
+}
