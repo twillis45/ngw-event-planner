@@ -1,4 +1,4 @@
-# Money and food on a tablet and a laptop (?neu=1), branch neu-vp-money
+## Money and food on a tablet and a laptop (?neu=1), branch neu-vp-money
 
 Boards: MN-D (1440x900), MN-IL (1180x820), FD-D, FD-IL, FD-IP (820x1180). Past 600px the Your money and Food part pages are laid
 out as the boards draw them (NeuVpParts.jsx, neu-vp-money.css); the phone keeps its own screens.
