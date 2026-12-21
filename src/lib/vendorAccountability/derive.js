@@ -4,7 +4,7 @@
 // follow-up questions, brief readiness, conflicts, next action.
 
 // An order (restaurant, chain, takeout) has no promises to chase either (owner 12/11/2026).
-import { isOrderVendor } from '../orderVendor';
+import { isOrderVendor } from '../orderVendor.js';
 import { getVendorPlaybook, normalizeCategory, UNIVERSAL_VENDOR_QUESTIONS } from './playbooks.js';
 import { makePromise, PROMISE_STATUS_SEVERITY } from './promiseModel.js';
 import { daysUntil, localISO, usShortDate } from '../dates.js';

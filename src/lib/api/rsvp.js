@@ -101,7 +101,7 @@ export async function checkRsvpCapability(event) {
 // down), 5xx and a network error stay "saved here, sent when the connection returns".
 const REFUSED = [400, 404, 410, 413, 422];
 export const isRefusedReply = (e) => !!e && REFUSED.includes(Number(e.status));
-export const refusedReplyLine = (e) => (e && Number(e.status) === 404 || e && Number(e.status) === 410
+export const refusedReplyLine = (e) => ((e && Number(e.status) === 404) || (e && Number(e.status) === 410)
   ? 'This invite isn’t live anymore, so your reply was not sent. Ask your host for a fresh link.'
   : 'Your reply wasn’t accepted, so it was not sent. Check it and try again, or contact your host.');
 

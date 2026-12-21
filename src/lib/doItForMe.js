@@ -15,7 +15,7 @@ import { clock12 } from './clock';
 import { guestSafeText } from './guestFacing';
 import { guestCountIsConfirmed, guestCountNotice } from './guestCountFor';
 import { arrivalLines } from './lodgingArrival';
-import { STAY_FROM_PICK, STAY_FROM_PLAN, lodgingIsHeld, isHostBookedRental, guestsBookTheBlock, stayTotals, dollarsText } from './lodgingIntel';
+import { STAY_FROM_PICK, STAY_FROM_PLAN, lodgingIsHeld, guestsBookTheBlock, stayTotals, dollarsText } from './lodgingIntel';
 import { readSplit, settle, formatCents } from './costSplit';
 import { normalizeCvbContact } from './cvbIntel';
 import { incidentPlanFor } from './knowledge/incidentContext';

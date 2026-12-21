@@ -235,7 +235,7 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
   for (const id of ['seating', 'rsvpchase']) {
     if (guestsOpen) break;
     const sf = SURFACES.find((x) => x && x.id === id);
-    try { guestsOpen = (sf && sf.raise(ev) || [])[0] || null; } catch { guestsOpen = null; }
+    try { guestsOpen = ((sf && sf.raise(ev)) || [])[0] || null; } catch { guestsOpen = null; }
   }
   if (hasCount && guestsOpen) add('headcount', true, false, String(guestsOpen.ask || guestsOpen.title || 'Open guests').replace(/\.$/, ''), guestsOpen.route, 8, { raisedBy: guestsOpen.key || 'surface', why: guestsOpen.title || guestsOpen.ask });  // raisedBy: the surface already raises this ask, so eventPlan adds no second row for it
   else add('headcount', true, hasCount, 'Set the guest count', { tab: 'Guests', focusField: 'guests-entry' }, 8, { askKind: 'guests', why: 'No count yet' });
@@ -453,7 +453,7 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
     // conflict and over "Fix the catering count." The ledger reads the same raiser and the same drift rule the hero reads; no second rule.
     let vOpen = null;
     if (!gap) {
-      try { const sf = SURFACES.find((x) => x && x.id === 'vendor-conflicts'); const c = (sf && sf.raise(ev) || [])[0]; if (c) vOpen = { label: String(c.ask || c.title).replace(/\.$/, ''), route: c.route, why: c.title || 'Vendors need untangling' }; } catch (_e) { vOpen = null; }
+      try { const sf = SURFACES.find((x) => x && x.id === 'vendor-conflicts'); const c = ((sf && sf.raise(ev)) || [])[0]; if (c) vOpen = { label: String(c.ask || c.title).replace(/\.$/, ''), route: c.route, why: c.title || 'Vendors need untangling' }; } catch (_e) { vOpen = null; }
       if (!vOpen) { const cv = cateringDriftVendor(ev); if (cv) vOpen = { label: 'Fix the catering count', route: { tab: 'Vendors', vendorId: cv.id }, why: 'Catering count off' }; }
     }
     add('vendors', true, !gap && !vOpen, gap ? `Follow up with ${gap.name}` : vOpen ? vOpen.label : null, gap ? { tab: 'Vendors', vendorId: gap.id } : vOpen ? vOpen.route : { tab: 'Vendors' }, 7,

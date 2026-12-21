@@ -9,7 +9,6 @@
 // ESM-only (per the prod-bundle lesson — no CJS module.exports in src/).
 
 import { seasonShown } from '../season';
-export { seasonShown };
 import { rsvpState, rsvpIsSettled, notRepliedYet } from '../rsvp';
 import { guestCountFor, guestCountIsConfirmed } from '../guestCountFor';
 import { plusOneCount } from '../plusOneCount';
@@ -141,6 +140,7 @@ import { DEST_LODGING_OPTIONS } from '../destLodgingOptions';
 import { SCHEDULE_WORD } from '../scheduleWords';
 import { KIND_DEFAULTS, retailerById, retailerSearchUrl } from '../retailers';
 import { assessFreshness, DATA_FRESHNESS } from '../knowledge/dataQuality';
+export { seasonShown };
 
 // One list, so every reader takes the same shape as destinationDecisionsFor and
 // nobody re-derives "is there a cook lever" locally. Declared BELOW the imports:

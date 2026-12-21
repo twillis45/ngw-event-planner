@@ -45,9 +45,9 @@ describe('the venue gate eventPlan promotes', () => {
     expect(heroAskFor(a)).toBe(ASK_KINDS.town);
   });
 
-  test('away from home with no town, it still asks for the location', () => {
+  test('away from home with no town, it asks what kind of place first', () => {
     const a = head({ ...base, totalBudget: 400, budget: [], guests: [], vendors: [], timeline: [] });
     expect(a.blockerType).toBe('venue-selection');
-    expect(heroAskFor(a)).toBe('Add the location.');
+    expect(heroAskFor(a)).toBe(ASK_KINDS['venue-kind']);
   });
 });
