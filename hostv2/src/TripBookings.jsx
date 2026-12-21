@@ -10,6 +10,7 @@ import { formatCurrency } from '@app/lib/currency';
 import CompanyContacts from './CompanyContacts.jsx';
 import TripArrangements from './TripArrangements.jsx';
 import { lodgingIsHeld } from '@app/lib/lodgingIntel';
+import { venueFor } from '@app/lib/venueFor';
 import './neu-travelers.css';
 
 const BOOKED = ['Confirmed', 'Booked', 'Paid', 'Deposit Paid'];
@@ -25,7 +26,7 @@ export function tripBookingLines(event) {
   const lodging = Array.isArray(event.lodging) ? event.lodging.filter(Boolean) : [];
   // The stay the stay screen saves is an OBJECT (event.lodging: hotelName, code...), not a list; it is booked once it is held.
   const saved = (event.lodging && !Array.isArray(event.lodging) && typeof event.lodging === 'object') ? String(event.lodging.hotelName || '').trim() : '';
-  const stayName = String(saved || (lodging[0] && (lodging[0].name || lodging[0].title)) || event.venue || '').trim();
+  const stayName = String(saved || (lodging[0] && (lodging[0].name || lodging[0].title)) || venueFor(event).name || '').trim();
   const stay = { done: !!stayName && (!saved || lodgingIsHeld(event)), val: stayName || 'Where you’re staying' };
   const rest = (Array.isArray(event.vendors) ? event.vendors : []).filter((v) => v && !v.isInformal)
     .map((v) => ({ id: v.id, label: String(v.name || v.category || 'Booking').trim(), done: BOOKED.includes(v.status), val: v.status || 'Not booked yet' }));
