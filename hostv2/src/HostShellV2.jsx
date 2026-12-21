@@ -12101,7 +12101,7 @@ export default function HostShellV2() {
 
   // The kind of place, answered by a tap (VENUE_KINDS through venueKindsFor): the Venue page's keys on the new look, the sheet's keys elsewhere.
   const renderVenueKinds = () => (neuOn(window.location.search)
-    ? <NeuVenueKeys on={null} trip={isTripEvent(event)} kinds={venueKindsFor(event)} onPick={(k) => { const x = venueKindsFor(event).find((y) => y.value === k); patchEvent(confirmVenue(event, { kind: k }), isTripEvent(event) ? x.tripMsg : x.msg); }} />
+    ? <div style={{ marginTop: 'var(--sp-3)' }}><NeuVenueKeys on={null} trip={isTripEvent(event)} kinds={venueKindsFor(event)} onPick={(k) => { const x = venueKindsFor(event).find((y) => y.value === k); patchEvent(confirmVenue(event, { kind: k }), isTripEvent(event) ? x.tripMsg : x.msg); }} /></div>
     : <div style={{ display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' }}>{venueKindsFor(event).map((x) => <button key={x.value} className="mini" onClick={() => patchEvent(confirmVenue(event, { kind: x.value }), x.sheetMsg)}>{x.sheetLabel}</button>)}</div>);
   const renderEditor = (a) => {
     const kind = wiredKind(a);
