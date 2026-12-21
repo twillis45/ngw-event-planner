@@ -54,6 +54,7 @@ export function verdict({ report, list, baseline, blobCount, expectBlobs, shardR
     if (n('expected') <= 0) problems.push('the merged report contains no passing tests: the blobs are empty or did not merge');
     const r = evaluate([report], list, baseline);
     const failed = [...results(report)].filter(([, st]) => st === 'failed').length;
+    if (shardResult === 'failure' && failed === 0) problems.push('a shard FAILED but the merged report has no failing cell: nothing listed explains it (setup, build or runner failure)');
     if (r.newFailures.length) problems.push(`${r.newFailures.length} UNLISTED failure(s), not in knownRed.json:\n${r.newFailures.map((x) => '  ' + x).join('\n')}`);
     lines.push(`known red: ${r.stillRed.length} of ${failed} failing cell(s) are listed and ignored; ${r.stale.length} listed entr${r.stale.length === 1 ? 'y' : 'ies'} now pass (notice only; the vitest gate owns staleness)`);
     if (r.stale.length) lines.push('stale (now passing):\n' + r.stale.map((x) => '  ' + x).join('\n'));

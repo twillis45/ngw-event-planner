@@ -59,13 +59,18 @@ describe('e2eVerdict: known red can turn the e2e check green, nothing else can',
     rep.suites[0].specs[1].tests[0].results = [{ status: 'skipped' }];
     expect(run({ report: rep, list: list() }).ok).toBe(false);
     rep.suites[0].specs[1].tests[0].expectedStatus = 'skipped';
-    expect(run({ report: rep, list: list() }).ok).toBe(true);
+    expect(run({ report: rep, list: list(), shardResult: 'success' }).ok).toBe(true);
+  });
+  it('a shard that FAILED with zero failing cells fails (no listed red explains it)', () => {
+    const v = run({ report: merged([['ok', 'desktop', 'expected']]), list: list(), shardResult: 'failure' });
+    expect(v.ok).toBe(false);
+    expect(v.problems.join('\n')).toContain('no failing cell');
   });
   it('an empty merge fails', () => {
     expect(run({ report: merged([]), list: list() }).ok).toBe(false);
   });
   it('a listed cell that now passes is a notice, not a failure here (the vitest gate owns staleness)', () => {
-    const v = run({ report: merged([['ok', 'desktop', 'expected']]), list: list(id('ok')) });
+    const v = run({ report: merged([['ok', 'desktop', 'expected']]), list: list(id('ok')), shardResult: 'success' });
     expect(v.ok).toBe(true);
     expect(v.lines.join('\n')).toContain('now pass');
   });

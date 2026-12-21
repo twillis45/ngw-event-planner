@@ -14,14 +14,14 @@ const ROOT = path.join(__dirname, '..', '..', '..');
 const text = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'checks.yml'), 'utf8');
 const wf = yaml.load(text);
 
-// The shard list is no longer written in the matrix: the matrix reads `fast`'s plan step (hostv2/scripts/e2ePlan.mjs, 36 shards or one
+// The shard list is no longer written in the matrix: the matrix reads `fast`'s plan step (scripts/e2ePlan.mjs, 36 shards or one
 // for a targeted run). Resolve it the way the workflow does, by running that step's script.
 const planOf = (wf, specs = '') => {
   const step = wf.jobs.fast.steps.find((s) => s.id === 'plan');
-  expect(step && step.run).toMatch(/hostv2\/scripts\/e2ePlan\.mjs/);
+  expect(step && step.run).toMatch(/scripts\/e2ePlan\.mjs/);
   const out = path.join(require('os').tmpdir(), `plan-${process.pid}-${Math.random().toString(36).slice(2)}`);
   fs.writeFileSync(out, '');
-  require('child_process').execFileSync('node', [path.join(ROOT, 'hostv2', 'scripts', 'e2ePlan.mjs')], { env: { ...process.env, SPECS: specs, GITHUB_OUTPUT: out }, stdio: 'pipe' });
+  require('child_process').execFileSync('node', [step.run.replace(/^node\s+/, '').trim()], { cwd: ROOT, env: { ...process.env, SPECS: specs, GITHUB_OUTPUT: out }, stdio: 'pipe' });
   const o = Object.fromEntries(fs.readFileSync(out, 'utf8').split('\n').filter(Boolean).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
   return { shards: JSON.parse(o.shards), count: Number(o.shard_count) };
 };
