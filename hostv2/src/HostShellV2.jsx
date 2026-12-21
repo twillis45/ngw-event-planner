@@ -29345,7 +29345,7 @@ export default function HostShellV2() {
                                         }
                                       }}>{contractExtracting[v.id] ? 'Analyzing…' : 'Analyze with AI'}</button>
                                   )}
-                                  <button className="vd-link vd-link-own-line" onClick={() => writeVendor(v.id, { contractStoragePath: null, contractFileName: null, contractUrl: null }, 'Contract file removed.')}>Remove the contract file</button>
+                                  <span className="vd-line-break" aria-hidden="true" /><button className="vd-link" onClick={() => writeVendor(v.id, { contractStoragePath: null, contractFileName: null, contractUrl: null }, 'Contract file removed.')}>Remove the contract file</button>
                                 </>
                               ) : isStorageConfigured() ? (
                                 // Real upload — same storage.js the app uses (Supabase). Stores the
