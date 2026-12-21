@@ -33,4 +33,12 @@ describe('a town and no kind: the kind is asked, not the place', () => {
     expect(top.askKind).toBeUndefined();
     expect(heroAskFor(top, e)).toBe('Pick the place in Anaheim.');
   });
+  test('a trip asks where they are staying, not where it is', () => {
+    const e = ev({ type: 'Trip', name: 'Test Trip', venueCity: '', venueState: '', venueCountry: 'Portugal' });
+    const top = selectEventNextAction(e);
+    expect(top.blockerType).toBe('venue-selection');
+    expect(top.askKind).toBe('venue-kind-trip');
+    expect(heroAskFor(top, e)).toBe(ASK_KINDS['venue-kind-trip']);
+    expect(heroAskFor(top, e)).toBe('Where are you staying?');
+  });
 });

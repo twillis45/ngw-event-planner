@@ -91,7 +91,7 @@ import { buildExperienceContext } from './lib/experienceContext';
 // said, and resolves through the same route (board 1c).
 import { deriveDecisionBlockers, buildBlockerStage } from './lib/assembleRevealEngines';
 // The ONE place reader — used here only to name the town in the venue ask.
-import { venueFor as venueForEvent } from './lib/venueFor';
+import { venueFor as venueForEvent, isTripEvent as isTripEventForAsk } from './lib/venueFor';
 import { lodgingIsHeld, lodgingAsk } from './lib/lodgingIntel';
 import { stayWords } from './lib/stayWords';
 import { daysUntil } from './lib/dates';
@@ -3456,7 +3456,7 @@ export function _selectEventNextActionInner(event, prices = null) {
     return {
       ...(_venueAsk ? { ask: _venueAsk } : null),
       ...(_homeNeedsTown ? { askKind: 'town' } : null),
-      ...(_kindFirst ? { askKind: 'venue-kind' } : null),
+      ...(_kindFirst ? { askKind: isTripEventForAsk(event) ? 'venue-kind-trip' : 'venue-kind' } : null),
       // THE LADDER RIDES THROUGH. Stamping a flat 'critical' here would put the
       // constant back one layer down and re-spend the alarm the countdown was
       // built to save — the hero would read as an emergency ten months out

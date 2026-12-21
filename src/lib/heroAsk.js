@@ -49,6 +49,7 @@ export const ASK_KINDS = Object.freeze({
   // THE KIND OF PLACE IS ASKED BEFORE THE PLACE (owner 12/20/2026): nothing said about it, not even its kind. The hero shows the Venue
   // page's own keys (venueFor VENUE_KINDS) under this question.
   'venue-kind': 'Where is it?',
+  'venue-kind-trip': 'Where are you staying?',
   conflict: 'Untangle your vendors.',
   decisions: 'Settle your decisions.',
   'catering-count': 'Fix the catering count.',
