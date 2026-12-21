@@ -450,6 +450,9 @@ for (const [w, h] of [[820, 1180], [768, 1024], [834, 1194], [1024, 1366], [390,
     await page.setViewportSize({ width: w, height: h });
     const sheet = await boot(page);
     const item = await openRow(sheet, 'Chicken wings');
+    // Measured: the sheet rises 24px (sheetrise's --from-y) for --sheet-ms, so a flush-bottom sheet (390, 1024+) reads 24px below the screen
+    // for that moment (bottom 1390 at 1366, 868 at 844) and 1366 / 844 once it rests. The claim is where it rests, so wait for its animations.
+    await item.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
     const box = await item.evaluate((el) => { const b = el.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom), left: Math.round(b.left), right: Math.round(b.right), vh: innerHeight, vw: innerWidth }; });
     expect(box.top, 'sheet top is on the screen').toBeGreaterThanOrEqual(0);
     expect(box.bottom, 'sheet bottom is on the screen').toBeLessThanOrEqual(box.vh);
