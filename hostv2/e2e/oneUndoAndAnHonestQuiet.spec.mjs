@@ -40,6 +40,9 @@ const visibleUndos = (page) => page.evaluate(() => [...document.querySelectorAll
   .map((b) => (b.closest('.toast') ? 'toast: ' + b.closest('.toast').innerText.replace(/\s+/g, ' ') : 'hero')));
 const budgetThenVenue = async (page) => {
   await heroButtons(page, '.cta').first().click(); await page.waitForTimeout(1200);
+  // The venue ask now asks the kind first (owner 12/20/2026, 716494803): answer it, then the name field follows.
+  const kind = hero(page).getByRole('button', { name: /^(It’s a venue|A venue)$/ });
+  if (await kind.count()) { await kind.first().click(); await page.waitForTimeout(1200); }
   const inp = hero(page).locator('input:visible');
   if (await inp.count()) {
     await inp.first().fill('Our place, Annapolis, MD');

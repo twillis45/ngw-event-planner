@@ -65,17 +65,18 @@ const boot = async (page, ev) => {
   return page.evaluate(() => (document.body.innerText || '').replace(/\s+/g, ' '));
 };
 
+const selectedStepFree = (page) => page.locator('.req-row[aria-pressed="true"]', { hasText: /Step-free access/ });
+
 test('an access need stated at intake becomes a house requirement on screen', async ({ page }) => {
   const body = await boot(page, SANTA_FE({ accessNeeds: WALKER }));
 
   expect(body, 'the requirements block is on screen at all').toMatch(/WHAT THE HOUSE NEEDS/i);
-  // The ✓ is the discriminator, not the label. Every must-have in the
-  // vocabulary is RENDERED as a choosable option whether or not it applies —
+  // The selected state is the discriminator, not the label. Every must-have in
+  // the vocabulary is RENDERED as a choosable option whether or not it applies —
   // found by this file's own negative control, which failed on a bare
-  // /Step-free access/ and was right to.
-  // WebKit reads the check mark and its label with no space between ("✓Step-free
-  // access"), Chromium with one; \s* matches both, so neither engine passes vacuously.
-  expect(body, 'and step-free is one the plan actually asked for').toMatch(/✓\s*Step-free access/);
+  // /Step-free access/ and was right to. The tick is an SVG glyph now (5ac371b58),
+  // so the page text carries no ✓: read the row's own aria-pressed instead.
+  await expect(selectedStepFree(page), 'and step-free is one the plan actually asked for').toHaveCount(1);
   // The reason is given in the host's terms, and attributed to a person we were
   // never told the name of — "Someone", not a guest invented off the roster.
   expect(body).toMatch(/Someone asked about stairs/i);
@@ -87,6 +88,6 @@ test('NEGATIVE CONTROL — the same event without the clause does not ask for on
   // house for a ground floor, which would make the whole feature meaningless.
   const body = await boot(page, SANTA_FE());
   expect(body, 'the requirements block still renders').toMatch(/WHAT THE HOUSE NEEDS/i);
-  expect(body, 'but nothing SELECTS a step-free need nobody stated').not.toMatch(/✓\s*Step-free access/);
+  await expect(selectedStepFree(page), 'but nothing SELECTS a step-free need nobody stated').toHaveCount(0);
   expect(body, 'and no reason is given for one').not.toMatch(/asked about stairs/i);
 });
