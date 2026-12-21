@@ -317,7 +317,8 @@ jobs:
     # (60-90+ min, runner-side), squatting the concurrency slot until someone
     # noticed. A hang is not a verdict — kill it and let the next dispatch (or a
     # manual re-run) try a fresh runner.
-    timeout-minutes: 40
+    # 12/21: raised 40 -> 60. The first 36-shard run on preview (50799242952) still cancelled 12 of 36 at 40 min while the others finished in 17-38; shard cost is uneven (Playwright --shard cuts by count, not duration). 60 gives the slow shards room without more jobs.
+    timeout-minutes: 60
     strategy:
       # A failing shard must not cancel its sibling. Half a verdict is how you
       # re-run twice to learn what one run already knew.
