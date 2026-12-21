@@ -104,7 +104,7 @@ for (const [name, patch, expected] of CASES) {
       const ask = ((await page.locator('.hero h2.ask').first().textContent()) || '').trim();
       expect(ask.length, 'the hero has a question line').toBeGreaterThan(0);
       expect(ask, 'a whole sentence that asks or tells the step').toMatch(/^[A-Z].*[?.]$/);
-      expect(ask, 'about the open venue call').toMatch(/\b(place|venue|restaurant|workplace|at home)\b/i);
+      expect(ask, 'about the open venue call (the kind is asked first: "Where is it?")').toMatch(/\b(place|venue|restaurant|workplace|at home)\b|^where is it\?$/i);
       expect(ask, 'an ask, not a status').not.toMatch(/^(your next step|mostly on course|on course|all set|handled|done)\b/i);
     }
     expect(hero).not.toMatch(/your next step/i);
