@@ -362,7 +362,13 @@ jobs:
         # per shard unchanged, every spec on every project still runs —
         # only the cut points move. 21 jobs per run; 28 ran at once on
         # 11/24 (a PR run and a main run together) with no queueing.
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+        # ── THIRTY-SIX, 2026-12-21 (owner: "go with your recommendation after the measure") ──
+        # The same 16 shards on neu-preview ran 1760-1847 tests EACH (main: 798, 25.3 min,
+        # run 50584798617) and every one was CANCELLED at the 40 min ceiling with no test
+        # failing (run 50753965160). Preview carries the preview-only neu specs on every
+        # project: ~2.3x the work. 16 x 2.3 = 36 keeps a shard near main's 25 min.
+        # Same mechanism as 2 -> 3 -> 4 -> 8 -> 16; `workers: 2` per shard unchanged.
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
