@@ -2,6 +2,15 @@
   {
     "date": "2026-12-21",
     "through": "next",
+    "headline": "Find a fare and the menu no longer sit on each other",
+    "bullets": [
+      "On Compare and Drafts, the Find a fare button and the \u22ef menu now sit side by side at the top of the page, so you can see both and tap either one.",
+      "On Compare, they are no longer hidden under the fare panel."
+    ]
+  },
+  {
+    "date": "2026-12-21",
+    "through": "next",
     "headline": "People you\u2019re hiring keeps its first vendor open",
     "bullets": [
       "On a wide window, closing a vendor\u2019s card no longer leaves the list loose across the screen. The list stays in its frame and the first vendor stays open beside it, as What could go wrong does."

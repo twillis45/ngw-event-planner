@@ -47,9 +47,11 @@ const firstPlate = (stage) => {
    plate's right edge) because a plate's right end is where its own controls live (Your money's The well / Line by line, the lit key); the name's line is
    ours. It stays in the page where it is; a transform walks it there, so nothing is re-parented. */
 const DOT = '.view > .ltrow :is(.ic, button)';
+/* A header row a page lays out itself (data-sn-skip on its .ltrow: the flights step row, then the menu at its right end) keeps its own order and places; walking
+   its controls to the name's line stacked the step pill and the menu on one spot and put both under Compare's side panel. */
 const seatDots = (stage, host, nameEl) => {
   for (const d of stage.querySelectorAll(DOT)) {
-    if (!host || !nameEl) { d.style.removeProperty('transform'); continue; }
+    if (!host || !nameEl || d.closest('[data-sn-skip]')) { d.style.removeProperty('transform'); continue; }
     d.style.transform = 'none';
     const r = d.getBoundingClientRect(); if (r.width < 4) continue;
     const hr = host.getBoundingClientRect(); const nr = nameEl.getBoundingClientRect();

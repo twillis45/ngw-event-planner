@@ -202,8 +202,8 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
     if (!fold) return undefined;
     const row = secRef.current && secRef.current.closest('.view') && secRef.current.closest('.view').querySelector(':scope > .ltrow');
     if (!row) return undefined;
-    const el = document.createElement('div'); el.className = 'neu-fl-stepslot'; row.insertBefore(el, row.firstChild); setSlot(el);
-    return () => { el.remove(); setSlot(null); };
+    const el = document.createElement('div'); el.className = 'neu-fl-stepslot'; row.insertBefore(el, row.firstChild); row.setAttribute('data-sn-skip', ''); setSlot(el);
+    return () => { el.remove(); row.removeAttribute('data-sn-skip'); setSlot(null); };
   }, [fold]);
   // the pill moves between the page and the slot when the stage changes; a pill that had focus keeps it
   useLayoutEffect(() => {
