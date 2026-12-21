@@ -3925,6 +3925,8 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
 .hd-primary-row .helper-email-line{ flex:1 1 100%; }
 .hd-keys{ display:flex; flex-wrap:wrap; gap:var(--sp-2); margin-top:var(--sp-3); }
 .hd-keys > .mini, .hd-keys > a.mini, .hd-keys > .clink{ flex:1 1 auto; min-height:var(--tap-min); justify-content:center; }
+/* THE VENUE KIND KEYS ("It's a private home / a venue / a public place"): the .mini floor above is gated on a phone or a coarse pointer, so a tablet window drew them 32 tall. They hold the floor at every width, on the one token. */
+.kind-keys > .mini{ min-height:var(--tap-min); }
 .helper-answer, .helper-send-error{ flex:0 0 100%; display:block; white-space:normal; }
 .helper-answer[data-answer="declined"], .helper-send-error{ color:var(--warn); }
 /* The host reads the helper's message before it goes (owner markup 12/11/2026). */
