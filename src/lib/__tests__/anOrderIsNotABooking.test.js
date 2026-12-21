@@ -3,6 +3,10 @@ import { vendorObligations } from '../vendorObligations';
 import { getVendorNextAction, vendorCoiRequirement, getVendorChallengeSummary } from '../vendorIntelligence';
 import { getVendorRequiredQuestions } from '../vendorQuestions';
 import { silentVendors } from '../vendorContact';
+import { useFrozenClock } from '../../testUtils/frozenClock';
+
+// Frozen on the day it was written: the fixture event is dated 12/20, and on 12/21 it was in the past (CI red).
+useFrozenClock('2026-12-11T12:00:00.000Z');
 
 // Owner 12/11/2026 6:15: a Pizza Hut or Chipotle order needs no deposit, contract or chase.
 const ev = { id: 'e', date: '2026-12-20', guests: [], vendors: [] };
