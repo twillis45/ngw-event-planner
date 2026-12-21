@@ -101,6 +101,8 @@ test.fixme('p390 dark: closing a part leaves on one axis, 280 ms or less', async
 const g = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email: 'g' + n + '@example.com' });
 const TRIP = { id: 'c-rm', name: 'Cancun Couples Trip', type: 'Couples Trip', date: dateIn(40), endDate: dateIn(45),
   createdAt: new Date(Date.now() - 30 * 864e5).toISOString(), venueCity: 'Cancún', venueState: '', venueCountry: 'MX',
+  // The kind of place is asked first (716494803): a trip that has not answered it shows the Venue page's keys, not a lit key. This one has.
+  venue: 'Hotel Riu Cancún', venueKind: 'venue', venueConfirmed: true,
   isDestination: true, passRequired: true, passReasons: ['destination'], guestMode: 'list', guestEstimate: 6, guestCountSource: 'host', guests: Array.from({ length: 6 }, (_, i) => g(i, i < 3 ? 'Yes' : 'Pending')), vendors: [],
   budget: [{ id: 'food', category: 'Food', budgeted: 600, actual: 150 }], timeline: [] };
 const KEYS = '.hero.elegant .card.hero-card .cta, .shell-cta .cta:first-of-type, .gk.gk-v2 .primary, .cta.big, .neu-handoff-go, .neu-live-done';

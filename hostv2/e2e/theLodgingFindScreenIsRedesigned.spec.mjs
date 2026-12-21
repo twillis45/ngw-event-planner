@@ -167,7 +167,9 @@ for (const theme of ['dark', 'light']) {
       });
 
       test('8 no party words in the stay flow', async ({ page }) => {
-        await boot(page, w, h, theme);
+        // The venue line shows once a venue is set. Since 493cb0c10 a town alone is not a venue, so this
+        // plan names one; the unset-venue notice is what the other tests here measure.
+        await boot(page, w, h, theme, { ...BASE, venue: 'La Fonda on the Plaza', venueKind: 'venue', venueConfirmed: true });
         const text = await page.locator('.lc-wrap').innerText();
         expect(text).not.toMatch(/\bthe party\b/i);
         expect(text).toMatch(/The venue: /);
