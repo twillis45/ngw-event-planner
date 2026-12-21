@@ -13,6 +13,19 @@ import yaml from 'js-yaml';
 const ROOT = path.join(__dirname, '..', '..', '..');
 const text = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'checks.yml'), 'utf8');
 const wf = yaml.load(text);
+
+// The shard list is no longer written in the matrix: the matrix reads `fast`'s plan step (scripts/e2ePlan.mjs, 36 shards or one
+// for a targeted run). Resolve it the way the workflow does, by running that step's script.
+const planOf = (wf, specs = '') => {
+  const step = wf.jobs.fast.steps.find((s) => s.id === 'plan');
+  expect(step && step.run).toMatch(/scripts\/e2ePlan\.mjs/);
+  const out = path.join(require('os').tmpdir(), `plan-${process.pid}-${Math.random().toString(36).slice(2)}`);
+  fs.writeFileSync(out, '');
+  require('child_process').execFileSync('node', [step.run.replace(/^node\s+/, '').trim()], { cwd: ROOT, env: { ...process.env, SPECS: specs, GITHUB_OUTPUT: out }, stdio: 'pipe' });
+  const o = Object.fromEntries(fs.readFileSync(out, 'utf8').split('\n').filter(Boolean).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
+  return { shards: JSON.parse(o.shards), count: Number(o.shard_count) };
+};
+const MATRIX = "${{ fromJSON(needs.fast.outputs.shards) }}";
 const on = wf.on || wf[true];
 const needs = (j) => [].concat(wf.jobs[j].needs || []);
 // Every job but the gate itself is heavy, read from the workflow rather than
@@ -45,7 +58,8 @@ describe('the fast gate', () => {
   test('the 36 shards and the 3-zone jest wait for it', () => {
     expect(needs('e2e-shard')).toContain('fast');
     expect(needs('jest')).toContain('fast');
-    expect(wf.jobs['e2e-shard'].strategy.matrix.shard).toHaveLength(36);
+    expect(wf.jobs['e2e-shard'].strategy.matrix.shard).toBe(MATRIX);
+    expect(planOf(wf).shards).toHaveLength(36);
   });
 
   test('every heavy job reads stamp_only, and none can start before the gate', () => {
@@ -64,7 +78,9 @@ describe('the fast gate', () => {
     // e2e: runs on a failed gate (always) and its verdict step fails.
     expect(String(wf.jobs.e2e.if)).toMatch(/always\(\)/);
     const verdict = wf.jobs.e2e.steps.find((s) => s.name === 'Verdict');
-    expect(String(verdict.if)).toContain("needs.e2e-shard.result != 'success'");
+    // A skipped matrix (failed gate) lands here and fails; so do cancelled and zero blobs.
+    expect(String(verdict.if)).toContain("needs.e2e-shard.result == 'skipped'");
+    expect(String(verdict.if)).toContain("needs.e2e-shard.result == 'cancelled'");
   });
 
   test('the vitest seam runs once, in the gate, and not in every shard', () => {
@@ -84,7 +100,11 @@ describe('the fast gate', () => {
     const src = fs.readFileSync(path.join(ROOT, 'scripts', 'ci-stamp-only.mjs'), 'utf8');
     const listed = JSON.parse(/export const REQUIRED = (\[.*?\]);/.exec(src)[1].replace(/'/g, '"'));
     // e2e-shard is a matrix of the e2e check, not a required check of its own.
-    const names = HEAVY.filter((j) => j !== 'e2e-shard').map((j) => wf.jobs[j].name || j);
+    // `e2e` is named by an expression (12/21/2026): `e2e` on a full run, `e2e (partial)` on a targeted manual run, which therefore never
+    // satisfies the stamp-only list. Resolve it to its full-run name, and require the partial name to differ.
+    const E2E_NAME = "${{ needs.fast.outputs.specs == '' && 'e2e' || 'e2e (partial)' }}";
+    expect(wf.jobs.e2e.name).toBe(E2E_NAME);
+    const names = HEAVY.filter((j) => j !== 'e2e-shard').map((j) => (j === 'e2e' ? 'e2e' : wf.jobs[j].name || j));
     expect(listed.sort()).toEqual(names.sort());
   });
 });
