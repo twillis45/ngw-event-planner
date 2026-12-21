@@ -249,6 +249,7 @@
   [data-neu] .neu-fl-stepslot .neu-fl-steps{ flex-wrap:nowrap; }
   /* the pill keeps its words on one line at any width, and the row gives up its five lights before it gives up the pill, the step or the menu */
   [data-neu][data-neu] .neu-fl-stepslot .neu-fl-back{ flex:none; white-space:nowrap; }
+  [data-neu] .neu-fl-stepslot .neu-fl-step-n{ white-space:nowrap; }
 }
 @media (min-width:720px) and (max-width:1023px){
   [data-neu] .neu-fl-stepslot .neu-lc-dots{ display:none; }
