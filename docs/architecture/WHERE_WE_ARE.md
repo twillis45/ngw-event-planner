@@ -1,5 +1,9 @@
 # Where We Are -- live status board
 
+## December 21, 2026 (7:30 AM EST) — the full GitHub matrix, sorted
+
+Checks (the whole suite on GitHub's machines) had been red for old reasons. Sorted: the CRA production build, red since 12/11 (`8a06fbee2`), compiles again; the venue read route is gated to signed-in hosts (owner ruling 12/19); one jest test my hero-ask change left stale is updated, one date-relative test is frozen. The e2e shards were all cancelled at 40 minutes because preview runs about 2.3 times the tests main does (1,760–1,847 per shard against 798), so shards went from 16 to 36. Local runs cannot finish a long suite: the container restarts while idle. Still open: the `/api/fares/search` public-or-gated call (owner), nine jest suites that cannot resolve the vite alias, one stale WebKit spec, the full-suite verdict, a named zero-regressions statement, and the owner's A–J walkthrough with a real iPhone and iPad. Freeze is on. Details: `handoff/2026-12-21-neu-ci-red-sorted.md`.
+
 ## December 21, 2026 — the venue kind is asked first, and the stale tests are sorted
 
 The Next step card asks the kind of place before the place (a trip asks where you are staying), the Venue page and the card read one list, and a dead town proposal was deleted. The stale-spec batch and the WebKit harness landed; the clean-baseline comparison on mobile, tablet and desktop found one tablet failure, which was a spec measuring a sheet mid-rise. The worker count was measured: 3 workers is the pick. The freeze is still on; everything landed is fast tier only. Detail and traps are in the top entry of `HANDOFF.md`.
