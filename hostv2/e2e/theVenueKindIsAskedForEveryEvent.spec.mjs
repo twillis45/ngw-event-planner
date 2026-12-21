@@ -18,7 +18,7 @@ const boot = async (page) => {
   await seed(page, EV);
   await page.goto('?elegant=1&parts=new&shell=new&neu=1'); await settled(page);
   await openSectionByName(page, 'Venue'); await page.waitForTimeout(800);
-  await expect(page.locator('[data-vn-keys]').first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('[data-vn-keys]:visible').first()).toBeVisible({ timeout: 15_000 });
 };
 
 test('nothing said about the place: the page asks the type, lights neither, and the place can be typed too', async ({ page }) => {
@@ -26,7 +26,7 @@ test('nothing said about the place: the page asks the type, lights neither, and 
   await boot(page);
   const keys = page.locator('[data-vn-key]:visible');
   await expect(keys).toHaveCount(3);
-  for (const k of ['home', 'venue', 'public']) await expect(page.locator(`[data-vn-key="${k}"]`).first()).toHaveAttribute('aria-pressed', 'false');
+  for (const k of ['home', 'venue', 'public']) await expect(page.locator(`[data-vn-key="${k}"]:visible`).first()).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('[data-venue-capture]:visible').first()).toBeVisible();
   await expect(page.locator('[data-vn-caption]')).toHaveCount(0);   // nothing selected: nothing under the keys
   expect((await stored(page)).venueKind || '').toBe('');
@@ -43,7 +43,7 @@ for (const [kind, pressed] of [['venue', 'venue'], ['home', 'home'], ['public', 
     expect([e.venueKind, e.venueConfirmed, e.venue || '']).toEqual([kind === 'public' ? 'venue' : kind, true, '']);
     if (kind === 'public') expect(e.venuePublic).toBe(true);
     await expect(page.locator('[data-vn-caption]')).toHaveCount(1);   // the selected key's own line, from the same kind entry
-    await expect(page.locator(`[data-vn-key="${pressed}"]`).first()).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator(`[data-vn-key="${pressed}"]:visible`).first()).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[data-venue-capture]:visible').first()).toBeVisible();
     // Then the place is typed and saved: the kind she answered stays answered, and the question does not come back.
     const box = page.locator('[data-venue-capture]:visible input').first();
