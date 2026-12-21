@@ -29283,7 +29283,7 @@ export default function HostShellV2() {
                               (cost > 0), which keeps it off helpers — they have no contract to
                               file, per the 2026-08-07 standing rule. */}
                           {(v.contractSigned === true || v.contract_signed === true || v.contractUrl || v.contractFileName || v.contractStoragePath || (!v.isInformal && !isOrderVendor(v) && Number(v.cost) > 0)) && (
-                            <div data-vaction="contract" id={'v-contract-' + v.id} className="line" style={{ alignItems: 'center', padding: 'var(--sp-1) 0', flexWrap: 'wrap', gap: 6 }}>
+                            <div data-vaction="contract" data-item id={'v-contract-' + v.id} className="line" style={{ alignItems: 'center', padding: 'var(--sp-1) 0', flexWrap: 'wrap', gap: 6 }}>
                               <span className="of" style={{ flexShrink: 0 }}>signed contract</span>
                               {(v.contractStoragePath || v.contractFileName || v.contractUrl) ? (
                                 // Already on file — the real stored file (or a link), with View / Remove.
@@ -29345,7 +29345,7 @@ export default function HostShellV2() {
                                         }
                                       }}>{contractExtracting[v.id] ? 'Analyzing…' : 'Analyze with AI'}</button>
                                   )}
-                                  <button className="vd-link" onClick={() => writeVendor(v.id, { contractStoragePath: null, contractFileName: null, contractUrl: null }, 'Contract file removed.')}>Remove</button>
+                                  <button className="vd-link vd-link-own-line" onClick={() => writeVendor(v.id, { contractStoragePath: null, contractFileName: null, contractUrl: null }, 'Contract file removed.')}>Remove the contract file</button>
                                 </>
                               ) : isStorageConfigured() ? (
                                 // Real upload — same storage.js the app uses (Supabase). Stores the
