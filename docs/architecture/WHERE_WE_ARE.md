@@ -1,5 +1,9 @@
 # Where We Are -- live status board
 
+## December 21, 2026 — the venue kind is asked first, and the stale tests are sorted
+
+The Next step card asks the kind of place before the place (a trip asks where you are staying), the Venue page and the card read one list, and a dead town proposal was deleted. The stale-spec batch and the WebKit harness landed; the clean-baseline comparison on mobile, tablet and desktop found one tablet failure, which was a spec measuring a sheet mid-rise. The worker count was measured: 3 workers is the pick. The freeze is still on; everything landed is fast tier only. Detail and traps are in the top entry of `HANDOFF.md`.
+
 ## December 19, 2026 — dates agree everywhere, and the backend waits for its deploy
 
 Dates now come from one place. A call takes the date of the checklist step that names it (14 of 31 pairs disagreed before), one rule decides what is late across Next step, Calls, Checklist, Calendar and the side rail, and steps that are only past their window read "Due now" instead of "18 days late". The "What's counted" panel now says the same thing: "N late, N due now". Clicks land on the item they name, and the panels' tops line up from phone to wide desktop.
