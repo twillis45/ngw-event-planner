@@ -184,6 +184,14 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
     await expect(kit.locator('[data-venue-capture] input').first()).toBeVisible();
   });
 
+  // The kind of place is asked first (owner 12/20/2026): a plan with nothing said about the venue opens on the kind, not on "where".
+  test(`${at}: venue with nothing set asks the kind of place first`, async ({ page }) => {
+    await boot(page, vp, PLANS.venueNone);
+    const kit = await open(page, 'Venue', 'venue');
+    await expect(kit.locator('[data-question="kind"]')).toBeVisible();
+    await expect(kit.locator('[data-question="where"]')).toHaveCount(0);
+  });
+
   test(`${at}: venue, home or venue, then the path; the space and booking open their sheets`, async ({ page }) => {
     await boot(page, vp, PLANS.venueAsk);
     const kit = await open(page, 'Venue', 'venue');
