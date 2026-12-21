@@ -1,6 +1,6 @@
 // ─── THE FAST GATE, THE NIGHTLY, AND THE STAMP SKIP (owner, 12/7/2026) ───────
 //
-// checks.yml job `fast` runs the cheap checks once, and the 16 e2e shards and
+// checks.yml job `fast` runs the cheap checks once, and the 36 e2e shards and
 // the 3-zone jest wait for it. A SKIPPED job reports as passing to branch
 // protection, so what must hold is not only "they wait" but "a failed gate
 // still turns something required red" and "only a verified stamp-only push may
@@ -42,10 +42,10 @@ describe('the fast gate', () => {
     for (const c of ['npm run gate:knowledge', 'npm run test:unit', 'spacingLadder', 'outwardLinesFixture', 'npm run parity']) expect(runs).toContain(c);
   });
 
-  test('the 16 shards and the 3-zone jest wait for it', () => {
+  test('the 36 shards and the 3-zone jest wait for it', () => {
     expect(needs('e2e-shard')).toContain('fast');
     expect(needs('jest')).toContain('fast');
-    expect(wf.jobs['e2e-shard'].strategy.matrix.shard).toHaveLength(16);
+    expect(wf.jobs['e2e-shard'].strategy.matrix.shard).toHaveLength(36);
   });
 
   test('every heavy job reads stamp_only, and none can start before the gate', () => {
