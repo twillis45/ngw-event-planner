@@ -318,7 +318,8 @@ jobs:
     # (60-90+ min, runner-side), squatting the concurrency slot until someone
     # noticed. A hang is not a verdict — kill it and let the next dispatch (or a
     # manual re-run) try a fresh runner.
-    timeout-minutes: 40
+    # BASELINE-ONLY: 40 -> 90, as neu-preview (slow slices need room for a verdict).
+    timeout-minutes: 90
     strategy:
       # A failing shard must not cancel its sibling. Half a verdict is how you
       # re-run twice to learn what one run already knew.
@@ -363,7 +364,7 @@ jobs:
         # per shard unchanged, every spec on every project still runs —
         # only the cut points move. 21 jobs per run; 28 ran at once on
         # 11/24 (a PR run and a main run together) with no queueing.
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
