@@ -310,8 +310,9 @@ jobs:
     # After the fast gate (12/7/2026), so a failure there costs one runner, not
     # 16. Skipped (not failed) when `fast` fails: the red is on `fast`, `jest`
     # and `e2e`. Also skipped, on purpose, for a stamp-only push (see `fast`).
+    # BASELINE-ONLY: shards decoupled from fast checks; never merge this branch
     needs: fast
-    if: needs.fast.outputs.stamp_only != 'true' && needs.fast.outputs.flag_only != 'true'
+    if: ${{ !cancelled() && needs.fast.outputs.stamp_only != 'true' && needs.fast.outputs.flag_only != 'true' }}
     runs-on: ubuntu-latest
     # Three times on 2026-08-19 the `playwright install` step hung indefinitely
     # (60-90+ min, runner-side), squatting the concurrency slot until someone
