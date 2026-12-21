@@ -21,6 +21,8 @@ const PLANS = {
   foodNew: { ...BASE, id: 'pp-food-new', name: 'Friendsgiving at ours', type: 'Friendsgiving', vendors: [] },
   food: { ...BASE, id: 'pp-food', name: 'Friendsgiving at ours', type: 'Friendsgiving', vendors: [], foodChoices: { hosting_model: POTLUCK } },
   venueNone: { ...BASE, id: 'pp-venue-none', name: 'Rosa’s 40th', type: 'Birthday Party', vendors: [] },
+  // The kind of place is asked first (owner 12/20/2026; 716494803): a plan with no venue asks the kind, so the "where" tests use a plan that has answered it.
+  venueNoneKind: { ...BASE, id: 'pp-venue-none-kind', name: 'Rosa’s 40th', type: 'Birthday Party', vendors: [], venueKind: 'venue', venueConfirmed: true },
   venueAsk: { ...BASE, id: 'pp-venue-ask', name: 'Rosa’s 40th', type: 'Birthday Party', vendors: [], venue: 'Lakeside Pavilion', venueCity: 'Annapolis', venueState: 'MD' },
   venue: { ...BASE, id: 'pp-venue', name: 'Rosa’s 40th', type: 'Birthday Party', vendors: [], venue: 'Lakeside Pavilion', venueCity: 'Annapolis', venueState: 'MD', venueKind: 'venue', venueConfirmed: true },
   // The live check's plan (a dinner with nothing decided yet).
@@ -176,7 +178,7 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
   });
 
   test(`${at}: venue asks where it is, then home or venue, then shows the path`, async ({ page }) => {
-    await boot(page, vp, PLANS.venueNone);
+    await boot(page, vp, PLANS.venueNoneKind);
     let kit = await open(page, 'Venue', 'venue');
     await expect(kit.locator('[data-question="where"]')).toBeVisible();
     await expect(kit.locator('[data-venue-capture] input').first()).toBeVisible();
@@ -260,7 +262,7 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
     }
     // A page that opens on a question: "Where is it?" is the headline.
     const page = await context.newPage();
-    await boot(page, vp, PLANS.venueNone);
+    await boot(page, vp, PLANS.venueNoneKind);
     const kit = await open(page, 'Venue', 'venue');
     await expect(kit.locator('[data-question] .gk-q')).toHaveText('Where is it?');
     const m = await measure(kit, '[data-question] .gk-q');

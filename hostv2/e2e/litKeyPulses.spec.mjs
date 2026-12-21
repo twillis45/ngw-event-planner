@@ -25,6 +25,8 @@ const MIN_LIP = 1.8;
 const g = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email: 'g' + n + '@example.com' });
 const TRIP = { id: 'c-ll', name: 'Cancun Couples Trip', type: 'Couples Trip', date: dateIn(40), endDate: dateIn(45),
   createdAt: new Date(Date.now() - 30 * 864e5).toISOString(), venueCity: 'Cancún', venueState: '', venueCountry: 'MX',
+  // The kind of place is asked first (716494803): a trip that has not answered it shows the Venue keys. This one has.
+  venue: 'Hotel Riu Cancún', venueKind: 'venue', venueConfirmed: true,
   isDestination: true, passRequired: true, passReasons: ['destination'], guestMode: 'list', guestEstimate: 6, guestCountSource: 'host', guests: Array.from({ length: 6 }, (_, i) => g(i, i < 3 ? 'Yes' : 'Pending')), vendors: [],
   budget: [{ id: 'food', category: 'Food', budgeted: 600, actual: 150 }, { id: 'stay', category: 'Lodging', budgeted: 900, actual: 300 }], timeline: [],
   flights: { from: 'BWI', airports: [{ code: 'CUN', name: 'Cancún Intl' }], options: [

@@ -162,7 +162,9 @@ const seededPhone = async (browser, ev) => {
   return { ctx, page };
 };
 const GET_TOGETHER = { id: 'ev-decided-advances', name: 'Saturday Get-Together', type: 'Get-Together', date: dateIn(86), guestMode: 'count', guestCount: 16,
-  totalBudget: 0, budget: [], vendors: [], guests: [], timeline: [] };
+  totalBudget: 0, budget: [], vendors: [], guests: [], timeline: [],
+  // The kind of place is asked first (716494803); this host has answered it, so the hero reaches the call.
+  venue: 'Our place', venueKind: 'home', venueConfirmed: true, venueAddress: '12 Oak St, Annapolis, MD 21401' };
 const hero = (page) => page.locator('.escreen.on');
 const askText = async (page) => ((await page.locator('.escreen.on h2.ask').count()) ? (await page.locator('.escreen.on h2.ask').first().innerText()).trim() : '');
 const storedChoices = (page) => page.evaluate(() => JSON.stringify((JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0] || {}).foodChoices || {}));
