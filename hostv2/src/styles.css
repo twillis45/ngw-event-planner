@@ -343,12 +343,15 @@ button{font-family:inherit}
   .stagewrap--responsive-command .hero.elegant .ask{ max-width:18ch; }
   .stagewrap--responsive-command .hero.elegant .voice,
   .stagewrap--responsive-command .hero.elegant .eanswer .truth{ max-width:52ch; }
+  /* THE CAP IS A WIDTH, NOT A COUNT OF "0"s (12/22/2026): it read 62ch, which is 624.84px on the Mac system font and 551.7px under Arial/Segoe UI/Roboto, so the card
+     shrank on Windows and Linux. It now reads the plate's own measure token (--neu-sz-mainMax, neuTokens.json), the same cap .escreen takes in neu-vp-shell.css.
+  */
   /* Rows, cards and the reference lane share the main column's measure. Without
      this a one-line row spans the whole canvas and its chevron detaches from its
      label — the single most obvious "stretched phone" tell. */
   .stagewrap--responsive-command .hero.elegant .escreen.on > .ecenter .hero-card,
   .stagewrap--responsive-command .hero.elegant .escreen.on > .ecenter .cta,
-  .stagewrap--responsive-command .hero.elegant .escreen.on > .ecenter .hc-row{ max-width:62ch; }
+  .stagewrap--responsive-command .hero.elegant .escreen.on > .ecenter .hc-row{ max-width:var(--neu-sz-mainMax); }
 
   /* BELOW THE FOLD — the reference lane is a sibling of .escreen, so it is not
      in the grid. Indent it to the main column so the page reads as one column of
@@ -6953,7 +6956,7 @@ button.vc-pill::after{
      "glyph detached from its label" defect :201 and :4432 each already name. */
   .stagewrap--responsive-command .hero.elegant .escreen.on > .ecenter .hero-card,
   .stagewrap--responsive-command .hero.elegant .escreen.on > .ecenter .hc-row{
-    max-width:62ch;
+    max-width:var(--neu-sz-mainMax);
   }
 }
 

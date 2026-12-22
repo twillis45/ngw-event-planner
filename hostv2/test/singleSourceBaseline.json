@@ -256,5 +256,8 @@
   "hostv2/src/neu-states.css": 1,
   "hostv2/src/neu.css": 1,
   "hostv2/src/styles.css": 2
+ },
+ "chWidthCss": {
+  "hostv2/src/styles.css": 20
  }
 }

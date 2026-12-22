@@ -64,6 +64,7 @@ const measure = (page) => page.evaluate(() => {
     chip: chip ? box(chip.getBoundingClientRect()) : null,
     rows: rows.map((r) => ({ t: r.textContent.trim().slice(0, 30), align: align(r) })),
     cardAlign: card ? align(card) : null,
+    card: card ? box(card.getBoundingClientRect()) : null,
   };
 });
 
@@ -85,6 +86,24 @@ for (const [name, ev] of Object.entries(SEEDS)) for (const theme of ['dark', 'li
     if (m.chip) expect.soft(Math.abs(m.chip.cx - c), `the status chip is centered (${m.chip.cx} vs ${c})`).toBeLessThanOrEqual(TOL);
     if (m.key) expect.soft(Math.abs(m.key.cx - c), `the lit key is centered (${m.key.cx} vs ${c})`).toBeLessThanOrEqual(TOL);
     expect.soft(m.rows.filter((r) => r.align !== 'left').map((r) => `${r.t} is ${r.align}`), 'the answer rows stay left-justified').toEqual([]);
+  });
+}
+
+// ─── THE CARD'S WIDTH DOES NOT DEPEND ON THE FONT (12/22/2026) ───
+// styles.css capped the card at `62ch`. `ch` is the width of "0" in the resolved font: 624.84px on the Mac system font (wider than the 576px column,
+// so it never bit) but 551.7px under Arial/Liberation (Linux CI) and Segoe UI/Roboto (Windows). The card then shrank and sat at the START edge of the column
+// (center 687.85 vs the plate's 700, sub-line gaps 199.97 left vs 224.28 right). Forcing a narrow-`0` font on any machine reproduces it.
+for (const name of ['cookout', 'couples']) for (const theme of ['dark', 'light']) {
+  test(`hero card stays centered under a narrow-ch font: ${name}, ${theme}, 1440x900`, async ({ page }) => {
+    await boot(page, SEEDS[name], { w: 1440, h: 900 }, theme);
+    // a constructed sheet, not addStyleTag: the page's CSP refuses an inline <style>
+    await page.evaluate(() => { const sh = new CSSStyleSheet(); sh.replaceSync('*{font-family:Arial,Helvetica,sans-serif !important}'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sh]; });
+    await still(page);
+    const m = await measure(page);
+    const c = (m.frame.l + m.frame.r) / 2;
+    expect(m.card, 'the hero card is drawn').not.toBeNull();
+    expect.soft(Math.abs(m.card.cx - c), `the card is centered in the plate (${m.card.cx} vs ${c}; width ${m.card.r - m.card.l})`).toBeLessThanOrEqual(TOL);
+    for (const s of m.subs) expect.soft(Math.abs((s.text.l - m.frame.l) - (m.frame.r - s.text.r)), `the sub line (${s.tag}) leaves the same gap left (${s.text.l - m.frame.l}) and right (${m.frame.r - s.text.r})`).toBeLessThanOrEqual(2 * TOL);
   });
 }
 

@@ -28,6 +28,7 @@ export const HOMES = {
   dotColorDeclarations: 'hostv2/src/neu-dot.css: --neu-dot-<state> / --neu-dot-bead / --neu-dot-<state>-shadow (neuTokens.dot via theme.js). CENSUS SCOPE EXTENDED 12/15/2026 19:37 (owner: "some amber dots don\'t match across app"): a status dot is painted there and nowhere else',
   claimBasisProof: 'src/lib/statusBasis.js (settleClaim): a status value is written WITH its basis (act | evidence | host_claim | inferred) in the same patch. Counts direct writes to the registered status fields (STATUS_FACTS) anywhere else, per "family @ file"; today\'s writers are the grandfather list P0-2 S1-S9 retire. Never --force this one',
   retailerSearchUrls: 'src/lib/retailers.js (RETAILERS, KIND_DEFAULTS, retailLinks): a retailer\'s search-URL template, and which retailers serve which kind of item, are written there and nowhere else (P4-1, 12/17/2026, findings #312-#314). Counts a template for a known retailer outside it; frozen src/App.js is the grandfather list. Cited product pages in src/lib/knowledge are sources, not link builders, and are not counted',
+  chWidthCss: 'the --neu-sz-* width tokens (neuTokens.json via theme.js): `ch` is the width of "0" in whatever font resolves, so a width or max-width written in ch is 624.84px on the Mac system font and 551.7px under Arial/Segoe UI/Roboto (the Next step card shrank and left the center at 1280+, 12/22/2026). A new ch width is a second, font-dependent answer to "how wide"',
   placeholderWords: 'src/lib/partPath.js (emptyLine): an unanswered row says its own question (step.ask) or nothing; no page writes "Not yet" / "Not set" itself. State words live in statusLegend',
 };
 // The words an unanswered row used to say in place of a question (owner, 12/16/2026). Whole string literals only: '—' (a numeric
@@ -126,6 +127,7 @@ export function census() {
     retailerSearchUrls: tally([...JS.filter((f) => rel(f) !== 'src/lib/retailers.js' && !rel(f).startsWith('src/lib/knowledge/')), path.join(REPO, 'src/lib/playbooks/index.js'), path.join(REPO, 'src/App.js')], (s) => count(s, RETAILER_SEARCH_RE)),
     placeholderWords: tally(JS, (s) => count(s, new RegExp('[\'"`](?:' + PLACEHOLDER_WORDS.join('|') + ')[\'"`]', 'g'))),
     claimBasisProof: claimBasisProofIn(JS),
+    chWidthCss: tally(CSS, (s) => count(s, /(?<![\w-])(?:max-|min-)?width\s*:[^;{}]*?[0-9.]+ch(?![\w-])/g), { comments: true }),
     pxFontSizeCss: tally(CSS, (s) => count(s, /font-size:\s*[0-9.]+px/g), { comments: false }),
     dotColorDeclarations: tally(CSS.filter((f) => !/neu-dot\.css$/.test(f)), dotDecls, { comments: false }),
   };
