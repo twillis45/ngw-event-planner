@@ -143,3 +143,28 @@ describe('checkKnownRed: fingerprints (red-proof)', () => {
     expect(evaluate([rep], withFp(fp1), { entries: 1 }).stale).toEqual([RED]);
   });
 });
+
+// ─── FAIL CLOSED (Opus finding 4/5): no recorded attempt, interrupted-only, or an errorless attempt can no longer pass a fingerprinted entry ───
+describe('checkKnownRed: fingerprinted entries fail closed', () => {
+  const fp1 = errorFingerprint(E1);
+  const mm = (...a) => evaluate([fpReport(...a)], withFp(fp1), { entries: 1 });
+  it('a blank error message has NO fingerprint (null), not the hash of nothing', () => {
+    expect(errorFingerprint({ message: '' })).toBeNull();
+    expect(errorFingerprint({ message: '  \n ', snippet: '> 3 |  x' })).toBeNull();
+    expect(errorFingerprint(undefined)).toBeNull();
+  });
+  it('a failed cell with NO attempts recorded is a mismatch (it used to pass)', () => {
+    expect(mm().mismatch).toEqual([RED]); expect(mm().newFailures).toEqual([RED]);
+  });
+  it('a cell whose only attempts are interrupted/skipped is a mismatch', () => {
+    expect(mm({ status: 'interrupted' }, { status: 'skipped' }).newFailures).toEqual([RED]);
+  });
+  it('an ERRORLESS failed attempt is a mismatch, alone or beside a matching one', () => {
+    expect(mm({ status: 'failed' }).newFailures).toEqual([RED]);
+    expect(mm(att(E1), { status: 'failed' }).newFailures).toEqual([RED]);
+  });
+  it('control: the matching attempt still passes, and an id-only entry still ignores attempts', () => {
+    expect(mm(att(E1)).newFailures).toEqual([]);
+    expect(evaluate([fpReport()], { entries: [{ id: RED, kind: 'playwright', area: 'a', cause: 'c' }] }, { entries: 1 }).newFailures).toEqual([]);
+  });
+});

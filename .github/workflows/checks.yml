@@ -569,8 +569,10 @@ jobs:
       # THE KNOWN-RED VERDICT (owner decision 12/21/2026). It was e2eTotal.mjs, which failed on ANY red, so listing a Playwright cell in
       # test/knownRed.json never changed this check. Now: fails on a failure NOT listed (named in the log), a cancelled shard, or fewer
       # blobs than shards ran (36 on a full run); passes when every red cell is listed. A shard job that "failed" only because a listed
-      # cell is red is therefore not a failure of this job. Staleness and the shrink rules stay with checkKnownRed.mjs and the vitest gate.
-      - run: node hostv2/scripts/e2eVerdict.mjs merged.json --blobs-dir=all-blob-reports --expect=${{ needs.fast.outputs.shard_count }} --shard-result=${{ needs.e2e-shard.result }}
+      # cell is red is therefore not a failure of this job. Staleness of the MAIN list and the shrink rules stay with checkKnownRed.mjs and the vitest gate.
+      # --release (12/22/2026): when the ref or the PR's base is main, ANY knownRedOldBaseline.json entry or confirmed defect fails this step, so
+      # nothing waived against the old baseline ships (pages-from-source.yml deploys main after Checks). An expired or stale old entry fails everywhere.
+      - run: node hostv2/scripts/e2eVerdict.mjs merged.json --blobs-dir=all-blob-reports --expect=${{ needs.fast.outputs.shard_count }} --shard-result=${{ needs.e2e-shard.result }} ${{ (github.ref == 'refs/heads/main' || github.base_ref == 'main') && '--release' || '' }}
         if: steps.blobs.outputs.count != '0'
       # ── THE VERDICT ──────────────────────────────────────────────────────────
       # The cases where there is NOTHING to hand e2eVerdict.mjs: a cancelled or skipped shard matrix, or zero blobs (shards that

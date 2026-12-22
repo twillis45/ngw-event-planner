@@ -87,6 +87,7 @@ const normMsg = (s) => s
 const FRAME = /^\s*>?\s*\d+ \|/; // a code-frame row: "  12 |  code" or "> 13 |  code"
 export function errorFingerprint(err) {
   const msg = stripAnsi(err && err.message);
+  if (!msg.trim()) return null; // an errorless attempt has nothing to fingerprint (they all hashed to a9d40c4dcad3 before); null never matches an entry
   const snippet = stripAnsi(err && err.snippet) || msg;
   const lines = snippet.split('\n');
   const marked = lines.find((l) => /^>\s*\d+ \|/.test(l));
@@ -94,7 +95,7 @@ export function errorFingerprint(err) {
   const head = msg.split(/\n\s*Call log:/)[0].split('\n').filter((l) => !FRAME.test(l) && !/^\s*\|/.test(l) && !/^\s+at /.test(l)).join('\n');
   return crypto.createHash('sha1').update(normMsg(head) + '\n--\n' + normMsg(src)).digest('hex').slice(0, 12);
 }
-// -> Map id -> [fingerprint of every FAILED attempt]   (Playwright only; same ids as results())
+// -> Map id -> [fingerprint of every FAILED attempt, null for an attempt with no error message]   (Playwright only; same ids as results())
 export function fingerprints(report) {
   const out = new Map();
   if (!report || !Array.isArray(report.suites)) return out;
@@ -114,19 +115,34 @@ export function fingerprints(report) {
 const entryFps = (e) => (Array.isArray(e.fingerprints) ? e.fingerprints : e.fingerprint ? [e.fingerprint] : []);
 
 // The old-baseline ratchet, as a pure function so the test can feed it broken files. -> string[] of problems (empty = ok).
+// The ceiling is an EXACT count: the file must hold precisely that many entries, so a shrink forces the constant down in the same edit
+// and a raise is a separate reviewed edit to the constant.
+export const DISPOSITIONS = ['defect', 'stale'];
 export function oldBaselineProblems(old, mainEntries, ceiling) {
   const O = old.entries || []; const bad = [];
   if (old.count !== O.length) bad.push(`count field ${old.count} != ${O.length} entries`);
-  if (O.length > ceiling) bad.push(`${O.length} entries exceed the hard-coded ceiling ${ceiling} (raising it is a separate reviewed edit)`);
+  if (O.length !== ceiling) bad.push(`${O.length} entries differ from the hard-coded ceiling ${ceiling} (an exact count: shrinking lowers it, raising it is a separate reviewed edit)`);
   for (const e of O) {
     if (!entryFps(e).length) bad.push(`no fingerprint: ${e.id}`);
     if (e.causeId !== 'C24') bad.push(`causeId is not C24: ${e.id}`);
+    if (!DISPOSITIONS.includes(e.disposition)) bad.push(`disposition is not one of ${DISPOSITIONS.join('|')}: ${e.id}`);
   }
   const ids = O.map((e) => e.id);
   if (ids.length !== new Set(ids).size) bad.push('duplicate id(s) inside the old-baseline file');
   const main = new Set(mainEntries.map((e) => e.id));
   for (const i of ids) if (main.has(i)) bad.push(`overlaps knownRed.json: ${i}`);
   return bad;
+}
+
+// The old-baseline list EXPIRES. A non-empty list needs a valid YYYY-MM-DD `expires`, and once the UTC date of `now` is later than it the
+// list fails (it must be emptied or re-reviewed). An empty list never expires. `now` is injected so the test pins the date.
+export function expiryProblems(old, now = new Date()) {
+  if (!(old.entries || []).length) return [];
+  const exp = old.expires;
+  const valid = typeof exp === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(exp) && !Number.isNaN(Date.parse(exp + 'T00:00:00Z')) && new Date(exp + 'T00:00:00Z').toISOString().slice(0, 10) === exp;
+  if (!valid) return [`knownRedOldBaseline.json has entries but no valid "expires" (YYYY-MM-DD): ${JSON.stringify(exp)}`];
+  const today = new Date(now).toISOString().slice(0, 10);
+  return today > exp ? [`knownRedOldBaseline.json EXPIRED on ${exp} (today, UTC, is ${today}): empty it or re-review it`] : [];
 }
 
 // oldList (optional): knownRedOldBaseline.json. Its cells are matched exactly like the main list; ids must not overlap.
@@ -136,8 +152,13 @@ export function evaluate(reports, list, baseline, aloneReports = [], oldList = {
   const mainEntries = list.entries || []; const oldEntries = oldList.entries || [];
   const listed = new Map([...oldEntries, ...mainEntries].map((e) => [e.id, e]));
   const overlap = oldEntries.filter((e) => mainEntries.some((m) => m.id === e.id)).map((e) => e.id);
-  // EVERY failed attempt of a fingerprinted cell must match the entry; a mismatch makes the cell UNLISTED. No fingerprint: id-only.
-  const mismatch = [...listed].filter(([id, e]) => seen.get(id) === 'failed' && entryFps(e).length && fps.has(id) && fps.get(id).some((f) => !entryFps(e).includes(f))).map(([id]) => id);
+  // EVERY failed attempt of a fingerprinted e2e cell must match the entry, FAIL-CLOSED: no recorded attempt, or an errorless (null) one, is a
+  // mismatch, and a mismatch makes the cell UNLISTED. No fingerprint on the entry: id-only.
+  const mismatch = [...listed].filter(([id, e]) => {
+    if (seen.get(id) !== 'failed' || !id.startsWith('e2e/') || !entryFps(e).length) return false;
+    const got = fps.get(id); const allowed = entryFps(e);
+    return !got?.length || got.some((f) => !f || !allowed.includes(f));
+  }).map(([id]) => id);
   const unlisted = [...seen].filter(([id, st]) => st === 'failed' && (!listed.has(id) || mismatch.includes(id))).map(([id]) => id);
   const noFingerprint = [...listed.values()].filter((e) => e.kind === 'playwright' && !entryFps(e).length).length;
   // A solo rerun is the tiebreaker: red in the full run but green alone is load (a 5000 ms timeout) or a flake, not a regression.
@@ -149,10 +170,13 @@ export function evaluate(reports, list, baseline, aloneReports = [], oldList = {
   // An entry marked `staleWhere` is red in one environment and green in another by design (e.g. only where the v* tags are fetched), so passing is not stale.
   const stale = [...listed.keys()].filter((id) => seen.get(id) === 'passed' && !listed.get(id).staleWhere);
   const stillRed = [...listed.keys()].filter((id) => seen.get(id) === 'failed' && !mismatch.includes(id));
+  const oldIds = new Set(oldEntries.map((e) => e.id));
+  const staleOld = stale.filter((id) => oldIds.has(id));
+  const defects = stillRed.filter((id) => listed.get(id).disposition === 'defect');
   const notInReport = [...listed.keys()].filter((id) => !seen.has(id));
   const duplicates = mainEntries.length + oldEntries.length - listed.size - overlap.length;
   const rose = (list.entries || []).length > baseline.entries;
-  return { newFailures, flaky, stale, stillRed, notInReport, rose, count: (list.entries || []).length, baselineCount: baseline.entries, duplicates, mismatch, overlap, noFingerprint, oldCount: oldEntries.length };
+  return { newFailures, flaky, stale, stillRed, notInReport, rose, count: (list.entries || []).length, baselineCount: baseline.entries, duplicates, mismatch, overlap, noFingerprint, oldCount: oldEntries.length, staleOld, defects };
 }
 
 function main(argv) {

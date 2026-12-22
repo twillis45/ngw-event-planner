@@ -5,7 +5,7 @@
 // (a new failure, a stale entry) is scripts/checkKnownRed.mjs, proved in checkKnownRed.test.mjs.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { LIST, BASELINE, OLD_LIST, oldBaselineProblems } from '../scripts/checkKnownRed.mjs';
+import { LIST, BASELINE, OLD_LIST, oldBaselineProblems, expiryProblems } from '../scripts/checkKnownRed.mjs';
 
 const list = JSON.parse(fs.readFileSync(LIST, 'utf8'));
 const base = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
@@ -15,6 +15,8 @@ const O = old.entries;
 // HARD-CODED CEILING for knownRedOldBaseline.json. Editing the file's count and its list together cannot pass; raising this number
 // is a separate, reviewed edit (the old-baseline file may only shrink once populated).
 const OLD_BASELINE_CEILING = 0;
+// The expiry date is pinned here too: pushing "expires" out in knownRedOldBaseline.json fails this test until the reviewed edit changes both.
+const OLD_BASELINE_EXPIRES = '2027-01-15';
 const KINDS = ['playwright', 'vitest', 'jest'];
 
 describe('known red: one owned list that can only shrink', () => {
@@ -48,11 +50,21 @@ describe('known red, old baseline: own file, own ceiling, every entry fingerprin
   it('the committed file passes: count = length, within the hard-coded ceiling, fingerprints, C24, no overlap', () => {
     expect(oldBaselineProblems(old, E, OLD_BASELINE_CEILING)).toEqual([]);
   });
+  it('the expiry date is the pinned one (it cannot be pushed out silently), and the committed list is not expired', () => {
+    expect(old.expires).toBe(OLD_BASELINE_EXPIRES);
+    expect(expiryProblems(old, new Date())).toEqual([]);
+  });
   // red-proof of each rule on a synthetic file (the same function the committed-file test above runs)
-  const fp = (id, o = {}) => ({ id, causeId: 'C24', fingerprint: 'abc', ...o });
-  it('editing the count and the list together cannot pass: over the ceiling fails', () => {
-    expect(oldBaselineProblems({ count: 1, entries: [fp('e2e/a > b [d]')] }, [], 0).join()).toContain('exceed the hard-coded ceiling 0');
+  const fp = (id, o = {}) => ({ id, causeId: 'C24', fingerprint: 'abc', disposition: 'defect', ...o });
+  it('the ceiling is an EXACT count: over fails, and so does under (a shrink lowers the constant in the same edit)', () => {
+    expect(oldBaselineProblems({ count: 1, entries: [fp('e2e/a > b [d]')] }, [], 0).join()).toContain('differ from the hard-coded ceiling 0');
     expect(oldBaselineProblems({ count: 1, entries: [fp('e2e/a > b [d]')] }, [], 1)).toEqual([]);
+    expect(oldBaselineProblems({ count: 1, entries: [fp('e2e/a > b [d]')] }, [], 2).join()).toContain('differ from the hard-coded ceiling 2');
+    expect(oldBaselineProblems({ count: 0, entries: [] }, [], 1).join()).toContain('differ from the hard-coded ceiling 1');
+  });
+  it('an entry needs disposition defect|stale', () => {
+    for (const d of [undefined, null, '', 'kind', 'DEFECT']) expect(oldBaselineProblems({ count: 1, entries: [fp('e2e/a > b [d]', { disposition: d })] }, [], 1).join()).toContain('disposition');
+    expect(oldBaselineProblems({ count: 1, entries: [fp('e2e/a > b [d]', { disposition: 'stale' })] }, [], 1)).toEqual([]);
   });
   it('a count field that disagrees with the list fails', () => {
     expect(oldBaselineProblems({ count: 0, entries: [fp('e2e/a > b [d]')] }, [], 5).join()).toContain('count field');
@@ -66,5 +78,21 @@ describe('known red, old baseline: own file, own ceiling, every entry fingerprin
   it('an id that is also in knownRed.json fails, and so does a duplicate inside the file', () => {
     expect(oldBaselineProblems({ count: 1, entries: [fp('e2e/a > b [d]')] }, [{ id: 'e2e/a > b [d]' }], 5).join()).toContain('overlaps knownRed.json');
     expect(oldBaselineProblems({ count: 2, entries: [fp('x'), fp('x')] }, [], 5).join()).toContain('duplicate');
+  });
+});
+
+describe('known red, old baseline: it expires (injected clock)', () => {
+  const live = { count: 1, entries: [{ id: 'e2e/a > b [d]' }], expires: '2027-01-15' };
+  const at = (d) => expiryProblems(live, new Date(d));
+  it('2027-01-15 passes (the whole UTC day), 2027-01-16 fails', () => {
+    expect(at('2027-01-15T23:59:59Z')).toEqual([]);
+    expect(at('2027-01-16T00:00:00Z').join()).toContain('EXPIRED on 2027-01-15');
+  });
+  it('a non-empty list with a missing or invalid date fails', () => {
+    for (const x of [undefined, null, '', 'soon', '2027-1-5', '2027-02-30', 20270115]) expect(expiryProblems({ ...live, expires: x }, new Date('2026-12-22')).join(), String(x)).toContain('no valid "expires"');
+  });
+  it('an EMPTY list passes with any date, past or missing', () => {
+    expect(expiryProblems({ count: 0, entries: [] }, new Date('2030-01-01'))).toEqual([]);
+    expect(expiryProblems({ count: 0, entries: [], expires: 'junk' }, new Date('2030-01-01'))).toEqual([]);
   });
 });
