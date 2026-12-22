@@ -119,7 +119,7 @@ for (const type of TYPES) for (const theme of THEMES) for (const vp of VIEWPORTS
   });
 
   test('an allergy a host counted hides "Nobody" and offers "Those are all of them" — ' + tag, async ({ page }) => {
-    await boot(page, { type, vp, theme, extra: { dietCounts: { 'Nut allergy': 2 } } });
+    await boot(page, { type, vp, theme, extra: { dietCounts: { 'Peanut allergy': 1 } } });
     await row(page, 'Allergies').first().click();
     await sheetSettled(page);
     await expect(sheet(page).getByRole('button', { name: 'Nobody has an allergy — noted' }), 'Nobody is false where an allergy is counted').toHaveCount(0);
