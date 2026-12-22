@@ -2,9 +2,10 @@
   {
     "date": "2026-12-22",
     "through": "next",
-    "headline": "Find fares asks you to sign in",
+    "headline": "Find fares tells you when it needs a sign-in",
     "bullets": [
-      "Find fares now needs you to be signed in. Signed out, it says \"Sign in to find fares\".",
+      "If Find fares needs you to be signed in, it now says \"Sign in to find fares\" instead of a vague \"Couldn\u2019t reach the fare service\", with no Try again button.",
+      "When you are signed in, Find fares now sends your sign-in with the lookup.",
       "Planning, Flights, pasting a fare and typing a total all still work signed out."
     ]
   },
