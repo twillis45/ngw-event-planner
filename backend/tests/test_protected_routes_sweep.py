@@ -136,7 +136,6 @@ PUBLIC = {
     "GET /api/weather/geocode": "public reference data; spends OUR OpenWeather quota",
     "GET /api/weather/onecall": "public reference data; spends OUR OpenWeather quota",
     "GET /api/fares/status": "config presence only",
-    "POST /api/fares/search": "host-started fare search; spends OUR Duffel quota, bounded by a per-address per-minute cap and FARES_DAILY_CAP (app/routers/fares.py)",
     "GET /api/food-prices/status": "config presence only",
     "GET /api/food-prices": "public BLS averages, cached per region+month; spends OUR BLS quota",
     "GET /api/shopping/instacart/status": "config presence only",

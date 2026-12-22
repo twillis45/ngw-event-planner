@@ -2,6 +2,15 @@
   {
     "date": "2026-12-22",
     "through": "next",
+    "headline": "Find fares asks you to sign in",
+    "bullets": [
+      "Find fares now needs you to be signed in. Signed out, it says \"Sign in to find fares\".",
+      "Planning, Flights, pasting a fare and typing a total all still work signed out."
+    ]
+  },
+  {
+    "date": "2026-12-22",
+    "through": "next",
     "headline": "Add the location puts the cursor where you can see it",
     "bullets": [
       "Tapping \"Add the location\" now puts the cursor in the box on the Venue screen you are looking at, whether it opens as a page or over one, not in a hidden one behind it."

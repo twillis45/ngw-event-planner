@@ -6,19 +6,25 @@ The key lives in Render's env (DUFFEL_API_KEY), never in the repo or the browser
 dates given, so every total is per person and the app multiplies by travelers. It returns only what Duffel returned:
 nothing is estimated, and an offer that cannot be read as a fare is dropped, not guessed.
 
+Signed-in hosts only (owner, 12/22/2026): every search spends our Duffel quota, and the old per-address cap trusted a
+spoofable X-Forwarded-For. The per-minute cap is now per signed-in host.
+
 Cost is bounded because Duffel bills past its free tier and we have not confirmed that search-only use is free:
-a per-address per-minute cap and a daily cap on searches (FARES_DAILY_CAP, default 200).
+a per-host per-minute cap and a daily cap on searches (FARES_DAILY_CAP, default 200).
 """
 
 import logging
 import os
 import re
 import time
+from typing import Optional
 from datetime import datetime, timezone
 
 import httpx
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel
+
+from ..auth import require_planner
 
 log = logging.getLogger("ngw.fares")
 router = APIRouter(prefix="/api/fares", tags=["fares"])
@@ -146,16 +152,20 @@ async def fares_status():
 
 
 @router.post("/search")
-async def fares_search(req: FareSearch, request: Request):
+async def fares_search(
+    req: FareSearch,
+    authorization: Optional[str] = Header(default=None),
+    x_planner_token: Optional[str] = Header(default=None),
+):
+    # First, before the 503 check and any cap: a refused caller learns nothing and uses none of the quota.
+    principal = await require_planner(authorization, x_planner_token)
     if not _configured():
         raise HTTPException(status_code=503, detail="Fare lookup is not set up")
     try:
         body = _body(req.origin, req.destination, req.depart, req.back)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
-    fwd = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
-    ip = fwd or (request.client.host if request.client else "")
-    if not _allow(ip):
+    if not _allow(str(principal["id"])):
         raise HTTPException(status_code=429, detail="Too many searches; try again in a minute")
     searched_at = datetime.now(timezone.utc).isoformat()
     try:
