@@ -571,7 +571,8 @@ jobs:
       # blobs than shards ran (36 on a full run); passes when every red cell is listed. A shard job that "failed" only because a listed
       # cell is red is therefore not a failure of this job. Staleness of the MAIN list and the shrink rules stay with checkKnownRed.mjs and the vitest gate.
       # --release (12/22/2026): when the ref or the PR's base is main, ANY knownRedOldBaseline.json entry or confirmed defect fails this step, so
-      # nothing waived against the old baseline ships (pages-from-source.yml deploys main after Checks). An expired or stale old entry fails everywhere.
+      # an old-baseline waiver does not pass a main-bound Checks run. NOT covered: a manual Pages dispatch and flag-only pushes skip this step.
+      # An expired, stale or unfingerprinted old entry fails everywhere.
       - run: node hostv2/scripts/e2eVerdict.mjs merged.json --blobs-dir=all-blob-reports --expect=${{ needs.fast.outputs.shard_count }} --shard-result=${{ needs.e2e-shard.result }} ${{ (github.ref == 'refs/heads/main' || github.base_ref == 'main') && '--release' || '' }}
         if: steps.blobs.outputs.count != '0'
       # ── THE VERDICT ──────────────────────────────────────────────────────────

@@ -19,7 +19,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { evaluate, results, expiryProblems, LIST, BASELINE, OLD_LIST } from './checkKnownRed.mjs';
+import { evaluate, results, expiryProblems, entryFps, LIST, BASELINE, OLD_LIST } from './checkKnownRed.mjs';
 
 // Playwright's blob reporter writes one report-*.zip per shard.
 export const countBlobs = (dir) => {
@@ -46,6 +46,8 @@ export function neverRan(report) {
 export function verdict({ report, list, baseline, oldList, blobCount, expectBlobs, shardResult, now = new Date(), release = false }) {
   const problems = []; const lines = []; let summary = '';
   problems.push(...expiryProblems(oldList || { entries: [] }, now));
+  const unfp = ((oldList && oldList.entries) || []).filter((e) => !entryFps(e).length);
+  if (unfp.length) problems.push(`${unfp.length} old-baseline entr${unfp.length === 1 ? 'y has' : 'ies have'} no fingerprint (an old-baseline entry never matches by id alone):\n${unfp.slice(0, 20).map((e) => '  ' + e.id).join('\n')}`);
   if (release) {
     const blocked = [...((oldList && oldList.entries) || []).map((e) => `old baseline: ${e.id}`), ...[...((list && list.entries) || [])].filter((e) => e.disposition === 'defect').map((e) => `defect: ${e.id}`)];
     if (blocked.length) problems.push(`RELEASE BLOCKED (ref or base_ref is main): ${blocked.length} old-baseline entr${blocked.length === 1 ? 'y' : 'ies'} or confirmed defect(s) may not ship:\n${blocked.slice(0, 20).map((x) => '  ' + x).join('\n')}`);
@@ -68,7 +70,8 @@ export function verdict({ report, list, baseline, oldList, blobCount, expectBlob
     if (r.newFailures.length) problems.push(`${r.newFailures.length} UNLISTED failure(s), not in knownRed.json / knownRedOldBaseline.json (or listed with a different fingerprint):\n${r.newFailures.map((x) => '  ' + x).join('\n')}`);
     lines.push(`known red: ${r.noFingerprint} listed Playwright entr${r.noFingerprint === 1 ? 'y has' : 'ies have'} no fingerprint (id-only matching)`);
     if (r.staleOld.length) problems.push(`${r.staleOld.length} STALE old-baseline entr${r.staleOld.length === 1 ? 'y' : 'ies'} (the cell now passes; the vitest gate never sees Playwright cells, so this is the only place it is caught): delete from knownRedOldBaseline.json and lower its ceiling:\n${r.staleOld.map((x) => '  ' + x).join('\n')}`);
-    summary = `${r.stillRed.length} known failures, ${r.defects.length} confirmed defects`;
+    const oldIds = new Set(((oldList && oldList.entries) || []).map((e) => e.id));
+    summary = oldIds.size ? `${r.stillRed.length} known failures, ${r.defects.filter((i) => oldIds.has(i)).length} confirmed defects` : `${r.stillRed.length} known failures, confirmed defects n/a (no old-baseline entries)`;
     lines.push(summary);
     lines.push(`known red: ${r.stillRed.length} of ${failed} failing cell(s) are listed and ignored; ${r.stale.length} listed entr${r.stale.length === 1 ? 'y' : 'ies'} now pass (main list: notice only, the vitest gate owns it; old baseline: failed above)`);
     if (r.stale.length) lines.push('stale (now passing):\n' + r.stale.map((x) => '  ' + x).join('\n'));
@@ -86,7 +89,7 @@ function main(argv) {
     report,
     list: JSON.parse(fs.readFileSync(LIST, 'utf8')),
     baseline: JSON.parse(fs.readFileSync(BASELINE, 'utf8')),
-    oldList: JSON.parse(fs.readFileSync(OLD_LIST, 'utf8')),
+    oldList: JSON.parse(fs.readFileSync(arg('old-list') || OLD_LIST, 'utf8')), // --old-list: a test hook for a populated file
     blobCount: countBlobs(arg('blobs-dir')),
     expectBlobs: Number(arg('expect')),
     shardResult: arg('shard-result'),

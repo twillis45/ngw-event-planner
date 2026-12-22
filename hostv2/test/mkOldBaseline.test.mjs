@@ -1,6 +1,7 @@
 // scripts/mkOldBaseline.mjs emits candidate old-baseline entries WITH fingerprints, only for cells measured red on the baseline report
 // with EVERY current attempt's fingerprint in the baseline cell's set. It never emits an unfingerprinted or blank-fingerprint one.
 import { describe, it, expect } from 'vitest';
+import { spawnSync } from 'node:child_process';
 import { candidates } from '../scripts/mkOldBaseline.mjs';
 import { errorFingerprint } from '../scripts/checkKnownRed.mjs';
 
@@ -37,5 +38,9 @@ describe('mkOldBaseline', () => {
     const blank = rep(cell('red', 'unexpected', att(undefined)));
     expect(candidates(blank, { baseline: blank })).toEqual([]);
     expect(candidates(rep(cell('red', 'unexpected', att(E), att(undefined))), { baseline: rep(cell('red', 'unexpected', att(E), att(undefined))) })).toEqual([]);
+  });
+  it('the command line refuses to run without --baseline (exit 2)', () => {
+    const r = spawnSync('node', [new URL('../scripts/mkOldBaseline.mjs', import.meta.url).pathname, 'x.json'], { encoding: 'utf8' });
+    expect(r.status).toBe(2); expect(r.stderr).toContain('--baseline');
   });
 });

@@ -95,7 +95,7 @@ export function errorFingerprint(err) {
   const head = msg.split(/\n\s*Call log:/)[0].split('\n').filter((l) => !FRAME.test(l) && !/^\s*\|/.test(l) && !/^\s+at /.test(l)).join('\n');
   return crypto.createHash('sha1').update(normMsg(head) + '\n--\n' + normMsg(src)).digest('hex').slice(0, 12);
 }
-// -> Map id -> [fingerprint of every FAILED attempt, null for an attempt with no error message]   (Playwright only; same ids as results())
+// -> Map id -> [fingerprint of every error of every FAILED attempt, null for one with no message]   (Playwright only; same ids as results())
 export function fingerprints(report) {
   const out = new Map();
   if (!report || !Array.isArray(report.suites)) return out;
@@ -105,14 +105,19 @@ export function fingerprints(report) {
       if (t.status !== 'unexpected') continue;
       const id = `e2e/${sp.file} > ${[...here, sp.title].join(' > ')} [${t.projectName || t.projectId || ''}]`;
       const fails = (t.results || []).filter((r) => r.status && r.status !== 'passed' && r.status !== 'skipped' && r.status !== 'interrupted');
-      out.set(id, fails.map((r) => errorFingerprint({ message: ((r.errors && r.errors.length ? r.errors : [r.error || {}]).map((e) => stripAnsi(e.message)).join('\n')), snippet: (r.errors && r.errors[0] && r.errors[0].snippet) || (r.error && r.error.snippet) })));
+      // ONE fingerprint PER ERROR of every failed attempt (expect.soft and teardown add errors): a new second error can no longer hide behind the first.
+      // An attempt with no error message at all contributes a single null.
+      out.set(id, fails.flatMap((r) => {
+        const errs = (r.errors && r.errors.length ? r.errors : [r.error || {}]);
+        return errs.map((e) => errorFingerprint({ message: stripAnsi(e.message), snippet: e.snippet }));
+      }));
     }
     for (const c of s.suites || []) walk(c, here);
   };
   for (const s of report.suites) walk(s, []);
   return out;
 }
-const entryFps = (e) => (Array.isArray(e.fingerprints) ? e.fingerprints : e.fingerprint ? [e.fingerprint] : []);
+export const entryFps = (e) => (Array.isArray(e.fingerprints) ? e.fingerprints : e.fingerprint ? [e.fingerprint] : []);
 
 // The old-baseline ratchet, as a pure function so the test can feed it broken files. -> string[] of problems (empty = ok).
 // The ceiling is an EXACT count: the file must hold precisely that many entries, so a shrink forces the constant down in the same edit
