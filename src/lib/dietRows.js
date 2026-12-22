@@ -1,3 +1,4 @@
+import { heardAccessNeeds } from './accessNeeds';
 import { guestMeal, plusOneMeal } from './guestMeal';
 import { answerList } from './decisionType';
 import { ALLERGY_OPTIONS } from './dietOptions';
@@ -139,13 +140,26 @@ export const needLabel = (t) => {
 export const needLabelLower = (t) => needLabel(t).replace(/^./u, (c) => c.toLowerCase());
 const namesAllergy = (text) => tagsOfPart(text).some((t) => ALLERGY_TAGS.includes(t));
 const exactAllergyTag = (text) => { const d = directTagFor(text); return !!d && ALLERGY_TAGS.includes(d); };
-/** The tag a reply gets, or null. Allergy words and not wholly a denial → known. A reply that names a vocabulary allergen among 3+ words keeps its whole text too. */
+// A bare "none" is a denial too. (A denial that says allergy is DENIAL's.)
+const NO_NEED = /^[\s\p{P}]*(none|n\/a|na|nope|no|nil|nothing|no thanks|no restrictions|no dietary (restrictions|needs)|nothing special|all good|fine|ok|okay)[\s\p{P}]*$/iu;
+/** A part of a reply the app already understands: a denial, a diet or allergen it knows by name, or a need that is not about food. Anything else is not understood. */
+const understood = (part) => {
+  if (isDenial(part) || NO_NEED.test(part)) return true;
+  // Saying allergy (or intolerance) about a thing that is only a diet word ("alcohol allergy", "vegan allergy") is an allergy: only an ALLERGY tag understands it.
+  if (ALLERGY_WORDS.test(part)) return exactAllergyTag(part) || (part.trim().split(/\s+/).length <= 2 && namesAllergy(part));
+  return !!directTagFor(part) || (part.trim().split(/\s+/).length <= 2 && tagsOfPart(part).length > 0) || heardAccessNeeds(part).length > 0;
+};
+/**
+ * FAIL CLOSED (Opus round 8): the question is not "does this look like an allergy?" (every new language and spelling slips past) but
+ * "is every part of it something we understood?". If not, the whole reply is an allergy that is known and un-noted, in any language.
+ * A reply that names no vocabulary allergen is its guest's own.
+ */
 const replyAllergyKey = (text, gid) => {
-  const t = String(text || '');
-  if (!normFull(t) || isDenial(t) || exactAllergyTag(t)) return null;
-  const long = /\S+\s+\S+\s+\S+/.test(t.trim());
-  if (!ALLERGY_WORDS.test(t) && !(long && namesAllergy(t))) return null;
-  return otherAllergyTag(normFull(t) + (!namesAllergy(t) && gid != null ? ' @@' + gid : ''));
+  const n = normFull(text);
+  if (!n) return null;
+  const parts = String(text).normalize('NFKC').split(/[,;/\n]/).map((x) => x.trim()).filter(Boolean);
+  if (!parts.length || parts.every(understood)) return null;
+  return otherAllergyTag(n + (!namesAllergy(text) && gid != null ? ' @@' + gid : ''));
 };
 const personOf = (who, name, noteParts, structured, meal, text, allergenParts = [], gid = null) => {
   const tags = new Set();
@@ -161,7 +175,7 @@ const personOf = (who, name, noteParts, structured, meal, text, allergenParts = 
       if (normFull(p) && !(ts.length && directTagFor(p))) otherAllergies.add(otherAllergyTag(normFull(p)));
     } else {
       tagsOfPart(p).forEach((t) => tags.add(t));
-      if (!noteParts.includes(p)) { const k = replyAllergyKey(p, gid); if (k) otherAllergies.add(k); }
+      if (!noteParts.includes(p) && ALLERGY_WORDS.test(p)) { const k = replyAllergyKey(p, gid); if (k) otherAllergies.add(k); }
     }
   }
   { const k = replyAllergyKey(text, gid); if (k) otherAllergies.add(k); }

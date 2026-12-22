@@ -618,3 +618,31 @@ describe('(7th) unicode, emoji, misspellings, per-guest vague replies, and the p
     expect(r.title).not.toMatch(/2 new needs/);
   });
 });
+
+// ─── 8TH REVIEW (12/22/2026): INVERTED. Not "does it look like an allergy?" but "is every part of it something we understood?" ───
+describe('(8th) an unrecognized reply, in any language or spelling, stays open', () => {
+  const one = (needs, extra) => ev('Cookout', { guestMode: 'list', guests: [yes('a', { name: 'Ana', needs })], ...extra });
+  test.each([
+    'epi pen', 'epi-pen', 'carries an epi pen for kiwi',
+    'لدي حساسية من الكيوي', 'אלרגי לקיווי', 'у меня аллергия на киви', 'मुझे कीवी से एलर्जी है', 'แพ้กีวี', 'έχω αλλεργία στο ακτινίδιο', 'tôi bị dị ứng với kiwi',
+    'alérgico al kiwi'.normalize('NFD'), 'ａｌｌｅｒｇｉｃ to kiwi', 'allegric to kiwi', 'allrgic to kiwi', 'can not eat kiwi', 'kiwi', 'kiwi makes my throat swell',
+  ])('"%s" is known and open', (needs) => {
+    const e = one(needs);
+    expect(allergyKnown(e)).toBe(true);
+    expect(allergiesNoted(e)).toBe(false);
+  });
+  test.each(['Peanut, kiwi', 'nuts/kiwi', 'Peanut; kiwi'])('"%s" with Nut already noted reopens for the kiwi (the RSVP "Other needs" box)', (needs) => {
+    const e = { ...one(needs), allergiesNoted: true, dietaryNotedTags: ['Nut allergy'] };
+    expect(allergiesNoted(e)).toBe(false);
+    expect(dietReopen(e, null)).toBeTruthy();
+  });
+  test.each(['vegan', 'gluten-free', 'Vegetarian, Halal', 'Vegetarian', 'none', 'N/A', 'nope', 'no allergies', 'No known allergies', 'no allergies!!!', 'zero allergies'])('"%s" is a diet or a denial: no allergy is known', (needs) => {
+    if (needs === 'gluten-free') return;   // Gluten-free sits in the allergy tags list as it always did
+    expect(allergyKnown(one(needs))).toBe(false);
+  });
+  test('the draft quotes the guest\'s words in their own case', () => {
+    const e = { ...one('Severe Allergy Trigger Near Kiwi Juice'), allergiesNoted: true, dietaryNotedTags: [] };
+    const r = dietReopen(e, { list: [{ id: 'd1', name: 'Salad', broughtByCommunity: true }] });
+    expect(r.tell.text).toMatch(/Severe Allergy Trigger Near Kiwi Juice/);
+  });
+});

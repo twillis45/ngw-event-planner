@@ -37,12 +37,12 @@ function reopenRows(fresh, fp) {
 }
 
 /** The board's footnote and "Tell the N bringers" key: only when guests bring dishes. The draft names the need, never the guest; a reply the list cannot name is quoted in full. */
-function tellOf(fresh, fp) {
+function tellOf(fresh, fp, said_) {
   const n = bringingRows(fp).length;
   if (!n) return { tell: null, foot: null };
   // The draft carries the guest's FULL words for a reply the list cannot name (never the trimmed label, which can cut the allergen off); a footnote that says so.
   const said = fresh.some(isOther);
-  const needs = fresh.map((t) => (isOther(t) ? '“' + otherAllergyName(t) + '”' : lower(t))).join(' and ');
+  const needs = fresh.map((t) => (isOther(t) ? '“' + ((said_ && said_[t]) || otherAllergyName(t)) + '”' : lower(t))).join(' and ');
   return {
     tell: { count: n, text: 'Heads up for the food: a guest coming ' + (said ? 'wrote ' : 'needs ') + needs + '. Please check what you’re bringing and let me know if anything has it.' },
     foot: said ? 'Their words are included. Bringers aren’t told unless you send it.' : 'Their words, as they wrote them, stay on this page. Bringers aren’t told unless you send it.',
@@ -57,9 +57,10 @@ export function dietReopen(event, fp) {
   const fresh = unnotedGuestNeeds(ev);
   if (!fresh.length) return null;
   const who = {};
+  const said = {};   // each reply as the guest typed it (the tag is lowercased)
   for (const g of (Array.isArray(ev.guests) ? ev.guests : [])) {
     if (!g || /^n/i.test(String(g.rsvp || ''))) continue;
-    for (const p of personNeeds(g)) for (const t of [...p.tags, ...p.otherAllergies]) if (fresh.includes(t)) (who[t] = who[t] || []).push(p.name);
+    for (const p of personNeeds(g)) for (const t of [...p.tags, ...p.otherAllergies]) if (fresh.includes(t)) { (who[t] = who[t] || []).push(p.name); if (isOther(t) && !said[t] && String(p.text || '').trim()) said[t] = String(p.text).trim().replace(/\s+/g, ' '); }
   }
   const names = [...new Set(fresh.flatMap((t) => who[t] || []))];
   // One need per guest-reply: a full reply that only repeats a named need the same guest also has is not a second need.
@@ -74,7 +75,7 @@ export function dietReopen(event, fp) {
     chips: [...noted.map((t) => ({ label: label(t), isNew: false, allergy: isAllergyTag(t) })), ...fresh.map((t) => ({ label: label(t), isNew: true, allergy: isAllergyTag(t) }))]
       .sort((a, b) => b.allergy - a.allergy),
     rows: reopenRows(fresh, fp),
-    ...tellOf(fresh, fp),
+    ...tellOf(fresh, fp, said),
   };
 }
 
