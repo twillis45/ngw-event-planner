@@ -6949,7 +6949,7 @@ button.vc-pill::after{
                0 42px 90px -28px var(--shadow-50);
   }
   /* THE MEASURE CAP .cta GOT AND .hero-card DID NOT. :272 caps all three at
-     62ch, height-gated. `.cta` was later given a rail-scoped, height-independent
+     62ch (now var(--neu-sz-mainMax) on the Next step card), height-gated. `.cta` was later given a rail-scoped, height-independent
      cap at :4449; `.hero-card` was left behind. Measured: the recommendation
      card runs 709px at 1280x654 against 624px at 1440x900, which puts the
      `our pick` chip ~400px from the label it modifies — the same

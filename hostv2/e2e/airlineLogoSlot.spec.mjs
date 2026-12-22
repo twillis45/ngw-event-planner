@@ -3,11 +3,11 @@
 // origin, in full color, inside the 32px-tall tile. A code with none (Spirit NK) keeps the neutral two-letter tile.
 // A wide wordmark (JetBlue B6, Alaska AS) gets a wider tile and must stay legible: measured, not looked at.
 import { test, expect } from '@playwright/test';
-import { settled, openSectionByName } from './fixtures.mjs';
+import { settled, openSectionByName, SUBPIXEL } from './fixtures.mjs';
 
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' });
 // A tile's width is a layout value, not an integer: WebKit lays the 64px wide tile out at 64.0000076. One named tolerance, in px.
-const WIDE_TILE_MAX = 64, SUBPIXEL = 0.01;
+const WIDE_TILE_MAX = 64;
 const OPTIONS = [
   { airline: 'American', total: 400 }, { airline: 'Spirit', total: 300 }, { airline: 'JetBlue', total: 420 }, { airline: 'Alaska', total: 450 },
 ];

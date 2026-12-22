@@ -2,9 +2,9 @@
   {
     "date": "2026-12-22",
     "through": "next",
-    "headline": "The Next step card keeps its width on every computer",
+    "headline": "The Next step card no longer shrinks with some fonts",
     "bullets": [
-      "The Next step card stays centered on every computer."
+      "The card stays centered on a wide window, whichever font your computer uses."
     ]
   },
   {

@@ -398,26 +398,27 @@ const whatItSaw = async (page) => {
 /** Pin the browser's clock to `iso` (YYYY-MM-DD, 9am local). Timers still run. */
 export const pinToday = (page, iso) => page.clock.setFixedTime(new Date(iso + 'T09:00:00'));
 
-// AN EVENT WHOSE ALLERGIES ARE ANSWERED (12/22/2026). Diets never settle allergies (owner decision), so the Calls
-// decision board leads with the allergy ask until the event says `allergiesNoted`; a spec that walks the board to a
-// different call seeds this answer first, or that call sits under "Also open". Merged into the event's stored patch,
-// the layer a real answer lands in, so it composes with any other patch the spec writes.
 // ONE SUB-PIXEL TOLERANCE (12/22/2026). A 44px tap target lays out as 43.999996 on some cells; a size floor compares
 // against `floor - SUBPIXEL`, so rounding of a box that is 44px by design is not a failure and a 43px one still is.
 export const SUBPIXEL = 0.01;
 
 // A HIT AREA READ WHERE THE THUMB IS (12/22/2026). The control is scrolled to the middle and the layout is let to
 // stop moving before it is measured: probed at once, a tile 1px under the .app clip answered for what sat over it
-// (.stagewrap) and a reflow ~250ms later brought it into view. True when `height`px under its centre belong to it.
-export const hitAreaTall = async (page, sel, { height = 24 } = {}) => {
+// (.stagewrap) and a reflow ~250ms later brought it into view. True when 24px under its centre (11px either side) belong to it.
+export const hitAreaTall = async (page, sel) => {
   await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), sel);
   await layoutSettled(page);
-  return page.evaluate(([s, h]) => {
+  return page.evaluate(([s]) => {
     const el = document.querySelector(s); const r = el.getBoundingClientRect(); const cx = r.left + r.width / 2; const cy = r.top + r.height / 2;
-    return [-h / 2 + 1, 0, h / 2 - 1].every((d) => { const t = document.elementFromPoint(cx, cy + d); return t === el || el.contains(t); });
-  }, [sel, height]);
+    return [-11, 0, 11].every((d) => { const t = document.elementFromPoint(cx, cy + d); return t === el || el.contains(t); });
+  }, [sel]);
 };
 
+// AN EVENT WHOSE ALLERGIES ARE ANSWERED (12/22/2026). Diets never settle allergies (owner decision), so the Calls
+// decision board leads with the allergy ask until the event says `allergiesNoted`; a spec that walks the board to a
+// different call seeds this answer first, or that call sits under "Also open". Merged into the event's stored patch,
+// the layer a real answer lands in, so it composes with any other patch the spec writes.
+// seedAllergiesAnswered also sets dietaryNoted: the allergy answer carries the diet answer with it.
 export const allergiesAnswered = { dietaryNoted: true, allergiesNoted: true };
 export const seedAllergiesAnswered = (page, eventId) => page.addInitScript(([id, answered]) => {
   const k = `ngw-hostv2-patch-${id}`;
