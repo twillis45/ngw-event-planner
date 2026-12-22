@@ -2,14 +2,15 @@
 // What the food page says when a guest reports a need after Dietary needs was noted: who, what, and that the step is
 // open again, with the needs already noted beside the new one. PURE. The rule for "unnoted" is lib/dietRows
 // unnotedGuestNeeds; this only words it.
-import { unnotedGuestNeeds, personNeeds, isAllergyTag, OTHER_ALLERGY, anyDietFlagged, allergyChoicesOf } from './dietRows';
+import { unnotedGuestNeeds, personNeeds, isAllergyTag, OTHER_ALLERGY, otherAllergyName, anyDietFlagged, allergyChoicesOf } from './dietRows';
 import { itemDietaryFlags, DIET_KEYWORD_KEYS, dietaryNoted } from './playbooks';
 import { bringingRows } from './foodBringing';
 
 // "Shellfish" reads "Shellfish allergy"; "Nut allergy" and "Gluten-free" read as they are.
-const label = (t) => (t === OTHER_ALLERGY ? 'An allergy' : isAllergyTag(t) && !/allergy$|free$/i.test(t) ? t + ' allergy' : t);
+const isOther = (t) => String(t).startsWith(OTHER_ALLERGY + ': ');
+const label = (t) => (isOther(t) ? (n => n.replace(/^./, (c) => c.toUpperCase()) + (/allerg/i.test(n) ? '' : ' allergy'))(otherAllergyName(t)) : isAllergyTag(t) && !/allergy$|free$/i.test(t) ? t + ' allergy' : t);
 const lower = (t) => label(t).replace(/^./, (c) => c.toLowerCase());
-const verb = (t) => (t === OTHER_ALLERGY ? 'reported an allergy' : /allergy$/i.test(label(t)) ? 'has a ' + lower(t) : 'needs ' + lower(t));
+const verb = (t) => (isOther(t) ? 'reported ' + lower(t) : /allergy$/i.test(label(t)) ? 'has a ' + lower(t) : 'needs ' + lower(t));
 
 // What each need is called in "nothing with ...". A need not named here makes no claim about the menu.
 const THING = { 'Nut allergy': 'nuts', Shellfish: 'shellfish', 'Gluten-free': 'gluten', 'Egg allergy': 'egg', 'Soy allergy': 'soy', 'Sesame allergy': 'sesame', 'Fish allergy': 'fish', 'Dairy-free': 'dairy', 'Milk allergy': 'dairy' };
@@ -56,7 +57,7 @@ export function dietReopen(event, fp) {
   const who = {};
   for (const g of (Array.isArray(ev.guests) ? ev.guests : [])) {
     if (!g || /^n/i.test(String(g.rsvp || ''))) continue;
-    for (const p of personNeeds(g)) for (const t of [...p.tags, ...(p.otherAllergy ? [OTHER_ALLERGY] : [])]) if (fresh.includes(t)) (who[t] = who[t] || []).push(p.name);
+    for (const p of personNeeds(g)) for (const t of [...p.tags, ...p.otherAllergies]) if (fresh.includes(t)) (who[t] = who[t] || []).push(p.name);
   }
   const names = [...new Set(fresh.flatMap((t) => who[t] || []))];
   const one = fresh.length === 1 && names.length === 1 && names[0];

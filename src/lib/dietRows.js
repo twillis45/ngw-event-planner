@@ -116,19 +116,46 @@ const allergenTag = (t) => (t === 'Dairy-free' ? 'Milk allergy' : t);
 // that is known and not yet noted. "No allergies" says the opposite and counts for nothing.
 export const OTHER_ALLERGY = 'Other allergy';
 export const ALLERGY_WORDS = /allerg|epipen|anaphyl/i;
-const NO_ALLERGY_WORDS = /\b(no|none|nil|not|without|zero|non)\b[^,;.]{0,30}allerg|\bnon-?allergic|\bnot allergic/i;
-export const allergyWordsIn = (text) => ALLERGY_WORDS.test(String(text || '')) && !NO_ALLERGY_WORDS.test(String(text || ''));
-/** Every tag counted as an allergy: the named ones, and the pseudo-tag for one the list cannot name. */
-export const isAllergyTag = (k) => ALLERGY_TAGS.includes(k) || k === OTHER_ALLERGY;
+// A DENIAL IS A WHOLE REPLY, never a word near "allergy": "no allergies except kiwi" and "strawberry allergy. No other allergies" name one.
+const DENIAL = /^\W*(i have |we have |has |have )?(no|none|nil|zero|without|not|non)[\s-]*((any|known|food|other|to report)[\s-]+)*(allerg(y|ies|ic|ens?))(\s+to\s+(anything|any\s+foods?|report))?\W*$/i;
+const isDenial = (t) => DENIAL.test(String(t || '').trim());
+export const allergyWordsIn = (text) => ALLERGY_WORDS.test(String(text || '')) && !isDenial(text);
+const FILLER = /\b(allergic|allergy|allergies|allergen|allergens|epipen|anaphylaxis|anaphylactic|severe|food|foods|to|a|an|the|i|we|has|have|carries|carry|and|with|my|is|are|also|reaction|reactions|from|of)\b/gi;
+const normAllergy = (t) => String(t || '').toLowerCase().replace(FILLER, ' ').replace(/[^a-z0-9' -]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+/** One tag per allergy the list cannot name, keyed by its normalized words, so noting one never covers the next. */
+export const otherAllergyTag = (norm) => OTHER_ALLERGY + ': ' + norm;
+export const otherAllergyName = (tag) => String(tag).slice(OTHER_ALLERGY.length + 2);
+/** Every tag counted as an allergy: the named ones, and one per allergy the list cannot name. */
+export const isAllergyTag = (k) => ALLERGY_TAGS.includes(k) || String(k).startsWith(OTHER_ALLERGY + ': ');
+/** The unnamed allergies one reply part states, as normalized words ("allergic to peanuts and kiwi" -> kiwi; "severe food allergy" -> itself). */
+const otherAllergiesOf = (part, tagsOf) => {
+  const text = String(part || '');
+  if (!ALLERGY_WORDS.test(text) || isDenial(text)) return [];
+  const out = [];
+  let listing = false;
+  for (const item of text.split(/[,;.&/]|\band\b/i)) {
+    if (!item.trim() || isDenial(item)) continue;
+    const words = ALLERGY_WORDS.test(item);
+    if (!words && !listing) continue;
+    if (words) listing = true;
+    const r = normAllergy(item);
+    if (!r) continue;
+    const ts = tagsOf(r);
+    if (ts.some((t) => ALLERGY_TAGS.includes(t))) continue;     // a named allergy: counted as its tag
+    if (!words && ts.length) continue;                          // a diet in the list ("and vegetarian")
+    out.push(r);
+  }
+  return out.length ? out : (normAllergy(text) ? [] : [text.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 40)]);
+};
 const personOf = (who, name, noteParts, structured, meal, text, allergenParts = []) => {
   const tags = new Set();
   const asAllergy = new Set();
   const items = [];
-  let otherAllergy = false;
+  const otherAllergies = new Set();
   for (const p of [...noteParts, ...structured, ...allergenParts].map((x) => String(x || '').trim()).filter(Boolean)) {
     if (!items.some((i) => i.toLowerCase() === p.toLowerCase())) items.push(p);
-    if (allergenParts.includes(p)) { const ts = tagsOfPart(p).map(allergenTag); ts.forEach((t) => { tags.add(t); asAllergy.add(t); }); if (!ts.length) otherAllergy = true; }
-    else { const ts = tagsOfPart(p); ts.forEach((t) => tags.add(t)); if (allergyWordsIn(p) && !ts.some((t) => ALLERGY_TAGS.includes(t))) otherAllergy = true; }
+    if (allergenParts.includes(p)) { const ts = tagsOfPart(p).map(allergenTag); ts.forEach((t) => { tags.add(t); asAllergy.add(t); }); if (!ts.length) { const n = normAllergy(p) || String(p).toLowerCase().trim(); if (n) otherAllergies.add(n); } }
+    else { const ts = tagsOfPart(p); ts.forEach((t) => tags.add(t)); otherAllergiesOf(p, tagsOfPart).forEach((n) => otherAllergies.add(n)); }
   }
   const m = String(meal || '').trim();
   // A meal is a dish she chose, not a need: only a diet name tags it
@@ -137,7 +164,7 @@ const personOf = (who, name, noteParts, structured, meal, text, allergenParts = 
   const mealTags = mealTag ? [mealTag] : [];
   mealTags.forEach((t) => tags.add(t));
   const all = [...tags].sort((a, b) => DIET_TAGS.indexOf(a) - DIET_TAGS.indexOf(b));
-  return { who, name, tags: all, allergies: all.filter((t) => ALLERGY_TAGS.includes(t) || asAllergy.has(t)), otherAllergy, text, items, meal: m };
+  return { who, name, tags: all, allergies: all.filter((t) => ALLERGY_TAGS.includes(t) || asAllergy.has(t)), otherAllergies: [...otherAllergies].map(otherAllergyTag), text, items, meal: m };
 };
 /**
  * The people a guest row stands for, each with the DIET_TAGS they need
@@ -176,12 +203,10 @@ export function guestDietCounts(event) {
 /** guestDietCounts plus the pseudo-tag for an allergy the list cannot name. For the allergy readers only: the diet rows never see it. */
 export function guestNeedCounts(event) {
   const out = { ...guestDietCounts(event) };
-  let other = 0;
   for (const g of (Array.isArray(event && event.guests) ? event.guests : [])) {
     if (!g || /^n/i.test(String(g.rsvp || ''))) continue;
-    for (const p of personNeeds(g)) if (p.otherAllergy) other += 1;
+    for (const p of personNeeds(g)) for (const t of p.otherAllergies) out[t] = (out[t] || 0) + 1;
   }
-  if (other) out[OTHER_ALLERGY] = other;
   return out;
 }
 
@@ -267,7 +292,7 @@ export function unnotedGuestNeeds(event, kind) {
   const inKind = (k) => (kind === 'diets' ? !isAllergyTag(k) : kind === 'allergies' ? isAllergyTag(k) : true);
   const named = allergiesNamedBy(event);
   // A host's count covers the guest's reply of the same name, except Gluten-free: a diet count never says the guest is celiac.
-  const counted = (k) => k !== 'Gluten-free' && k !== OTHER_ALLERGY && (Number(host[k]) || 0) > 0;
+  const counted = (k) => k !== 'Gluten-free' && !String(k).startsWith(OTHER_ALLERGY) && (Number(host[k]) || 0) > 0;
   const rank = (k) => (DIET_TAGS.indexOf(k) < 0 ? 999 : DIET_TAGS.indexOf(k));
   return Object.keys(guest).filter((k) => guest[k] > 0 && inKind(k) && !noted.has(k) && !named.includes(k) && !counted(k)
     && (recorded || !(event && event.dietaryNoted) || isAllergyTag(k)))

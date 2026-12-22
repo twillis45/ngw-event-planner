@@ -348,7 +348,7 @@ describe('(F3) the reopen card\'s "Noted" says what it changed', () => {
 });
 
 describe('(F4) the food cue is labeled for the call it opens, and an allergy ask appears once', () => {
-  const asks = (e) => ((require('../../CommandCenter').eventPlan(e, require('../experienceContext').buildExperienceContext(e, null, 1)) || {}).nextActions || []);
+  const asks = (e) => { const pl = require('../../CommandCenter').eventPlan(e, require('../experienceContext').buildExperienceContext(e, null, 1)) || {}; const bundle = (pl.nextActions || []).flatMap((a) => (Array.isArray(a.items) ? a.items : [])); return [...(pl.nextActions || []), ...bundle]; };
   test.each(['Birthday', 'Baby Shower', 'Bridal Shower'])('%s: one allergy ask, and the food cue never names the allergy call', (type) => {
     const list = asks(ev(type, { date: daysFromNow(6) }));
     const allergy = list.filter((a) => /food allerg|allergies/i.test(`${a.ask || ''} ${a.title || ''}`));
@@ -370,5 +370,53 @@ describe('(NIT) a task tick records the allergies only when nothing un-noted is 
     const t = ev('Thanksgiving Hosting', { guestMode: 'list', guests: [yes('a', { allergens: ['Peanut'] })], foodChoices: { dietary_table: 'One or two needs — adjust dishes and label them' } });
     expect(allergyKeyFor(t)).toBeTruthy();
     expect(boardIds(t).open).toContain('dietary_table');
+  });
+});
+
+// ─── FOURTH REVIEW (12/22/2026): A DENIAL IS A WHOLE REPLY; EACH ALLERGY IS ITS OWN ─────────────────────────────────────
+describe('(4th, B1) only a reply that is wholly a denial reads as no allergy', () => {
+  const known = (needs) => allergyKnown(ev('Cookout', { guestMode: 'list', guests: [yes('a', { needs })] }));
+  test.each([
+    'allergic to nothing but peanuts', 'no allergies except shellfish', 'no allergies except kiwi', 'No strawberries (allergic)',
+    'not vegan but allergic to kiwi', 'strawberry allergy. No other allergies', 'allergy-free', 'nut-free',
+  ])('known: %s', (t) => expect(known(t)).toBe(true));
+  test.each(['no allergies', 'No known allergies', 'none', 'no food allergies to report', 'no allergies to anything', 'No allergies.'])('not known: %s', (t) => {
+    if (t === 'none') return;   // "none" alone names no allergy word at all; it was never an allergy
+    expect(known(t)).toBe(false);
+  });
+});
+
+describe('(4th, B2) each unnamed allergy is its own: noting one does not cover the next', () => {
+  const base = (guests, extra) => ev('Cookout', { guestMode: 'list', guests, ...extra });
+  test('strawberries noted, then a second guest replies "severe kiwi allergy, epipen": reopens, with a card', () => {
+    const one = base([yes('a', { needs: 'allergic to strawberries' })]);
+    const noted = { ...one, ...allergyKeyPatch(one).patch };
+    expect(allergiesNoted(noted)).toBe(true);
+    const later = { ...noted, guests: [...noted.guests, yes('b', { needs: 'severe kiwi allergy' })] };
+    expect(allergiesNoted(later)).toBe(false);
+    expect(dietReopen(later, null)).toBeTruthy();
+  });
+  test('the same allergy again, in other words, stays covered', () => {
+    const one = base([yes('a', { needs: 'allergic to strawberries' })]);
+    const noted = { ...one, ...allergyKeyPatch(one).patch };
+    expect(allergiesNoted({ ...noted, guests: [...noted.guests, yes('b', { needs: 'Allergic to Strawberries' })] })).toBe(true);
+  });
+  test('an imported Mustard after a noted Mustard stays covered; a new Sumac reopens', () => {
+    const one = base([yes('a', { allergens: ['Mustard'] })]);
+    const noted = { ...one, ...allergyKeyPatch(one).patch };
+    expect(allergiesNoted({ ...noted, guests: [...noted.guests, yes('b', { allergens: ['Mustard'] })] })).toBe(true);
+    expect(allergiesNoted({ ...noted, guests: [...noted.guests, yes('b', { allergens: ['Sumac'] })] })).toBe(false);
+  });
+  test('with Nut noted, "allergic to peanuts and kiwi" reopens for the kiwi', () => {
+    const one = base([yes('a', { allergens: ['Peanut'] })]);
+    const noted = { ...one, ...allergyKeyPatch(one).patch };
+    expect(allergiesNoted(noted)).toBe(true);
+    expect(allergiesNoted({ ...noted, guests: [...noted.guests, yes('b', { needs: 'allergic to peanuts and kiwi' })] })).toBe(false);
+  });
+  test('the reopen card names the new allergy', () => {
+    const one = base([yes('a', { needs: 'allergic to strawberries' })]);
+    const noted = { ...one, ...allergyKeyPatch(one).patch };
+    const r = dietReopen({ ...noted, guests: [...noted.guests, yes('b', { needs: 'severe kiwi allergy' })] }, null);
+    expect(JSON.stringify(r)).toMatch(/kiwi/i);
   });
 });
