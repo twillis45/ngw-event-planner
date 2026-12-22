@@ -4,8 +4,18 @@
     "through": "next",
     "headline": "Next step is one centered card on a wide window",
     "bullets": [
-      "On a laptop, desktop or iPad held upright, the Next step card now centers the name of the screen, the headline, the line under it, the status and the main button. The answers stay left-aligned.",
-      "The \u201cNext step\u201d label now sits on its own line above the card's first words, so it no longer prints over the headline."
+      "On a laptop, a desktop or an iPad, the Next step card now centers its headline, the line under it, the status and the main button. The answers stay left-aligned.",
+      "With the sidebar showing, the \u201cNext step\u201d label now sits on its own line above the card's first words, so it no longer prints over the headline."
+    ]
+  },
+  {
+    "date": "2026-12-22",
+    "through": "next",
+    "headline": "Find fares tells you when it needs a sign-in",
+    "bullets": [
+      "If Find fares needs you to be signed in, it now says \"Sign in to find fares\" instead of a vague \"Couldn\u2019t reach the fare service\", with no Try again button.",
+      "When you are signed in, Find fares now sends your sign-in with the lookup.",
+      "Planning, Flights, pasting a fare and typing a total all still work signed out."
     ]
   },
   {

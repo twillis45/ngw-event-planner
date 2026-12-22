@@ -24,19 +24,6 @@
 //   2. every declared kind is a known kind;
 //   3. every producer the part-2 inventory named declares its ask or kind.
 // heroAskReadsNoTitleWords.test.js holds the reader's source to the same rule.
-jest.mock('@app/lib/failureTelemetry', () => require('../failureTelemetry'), { virtual: true });
-jest.mock('@app/lib/playbooks', () => require('../playbooks'), { virtual: true });
-jest.mock('@app/lib/artworkMarks', () => require('../artworkMarks'), { virtual: true });
-jest.mock('@app/lib/welcomeGate', () => require('../welcomeGate'), { virtual: true });
-jest.mock('@app/lib/eventDates', () => require('../eventDates'), { virtual: true });
-jest.mock('@app/lib/customEventStore', () => require('../customEventStore'), { virtual: true });
-jest.mock('@app/lib/eventIds', () => require('../eventIds'), { virtual: true });
-jest.mock('@app/lib/inviteTone', () => require('../inviteTone'), { virtual: true });
-jest.mock('@app/theme/palette', () => require('../../theme/palette'), { virtual: true });
-jest.mock('@app/data/sampleEventsExtra', () => require('../../data/sampleEventsExtra'), { virtual: true });
-jest.mock('@app/data/sampleEventsDMV', () => require('../../data/sampleEventsDMV'), { virtual: true });
-jest.mock('@app/data/wandaGoldEvent', () => require('../../data/wandaGoldEvent'), { virtual: true });
-jest.mock('@app/data/repastSampleEvent', () => require('../../data/repastSampleEvent'), { virtual: true });
 const { ALL_SAMPLES } = require('../../../hostv2/src/eventPool.js');
 const { eventPlan } = require('../../CommandCenter');
 const { buildExperienceContext } = require('../experienceContext');

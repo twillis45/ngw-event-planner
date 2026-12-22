@@ -677,12 +677,14 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
       <Head kicker="Fares" title="Not reached" />
       <div className="neu-fl-panel" data-flights-unreachable role="alert">
         {typeof navigator !== 'undefined' && navigator.onLine === false && <span className="neu-fl-tag">Offline</span>}
-        <p className="neu-fl-lead">Couldn’t reach the fare service</p>
+        {answer && answer.reason === 'signed_out'
+          ? <p className="neu-fl-lead" data-fare-why>{whyNotReached('signed_out')}</p>
+          : (<><p className="neu-fl-lead">Couldn’t reach the fare service</p>
         <p className="neu-fl-sub">No fares were looked up.</p>
-        <p className="neu-fl-note" data-fare-why>{whyNotReached(answer && answer.reason)}</p>
+        <p className="neu-fl-note" data-fare-why>{whyNotReached(answer && answer.reason)}</p></>)}
         <p className="neu-fl-note">Nothing was saved and nothing changed.</p>
         <button type="button" className="neu-fl-key" onClick={() => { setLinkSaid(null); go('link'); }}>Type a total instead</button>
-        <button type="button" className="neu-fl-key is-lit" onClick={runSearch}>Try again<small>asks again</small></button>
+        {!(answer && answer.reason === 'signed_out') && <button type="button" className="neu-fl-key is-lit" onClick={runSearch}>Try again<small>asks again</small></button>}
         {choices[0] && <a className="neu-fl-key" href={choices[0].href} target="_blank" rel="noopener noreferrer">Google<small>Search on</small></a>}
         <p className="neu-fl-note">Fares you already added stay as they were. A found fare keeps the time it was searched.</p>
       </div>

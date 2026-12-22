@@ -130,6 +130,7 @@ export const fareRequestBody = (s) => ({ origin: s.from, destination: s.to, depa
 export function whyNotReached(reason) {
   const r = String(reason || '');
   if (!r) return 'The service didn’t say why.';
+  if (r === 'signed_out') return 'Sign in to find fares';   // OUR gate said 401; a relayed Duffel 401 is http_401:… and is not this
   if (/^http_40[13]/.test(r)) return 'The fare service refused the request. Its access may be set up wrongly.';
   if (/^http_429/.test(r)) return 'Too many searches too quickly. Wait a minute and try again.';
   if (/^http_503/.test(r)) return 'The fare service isn’t set up yet.';
