@@ -189,6 +189,9 @@ jobs:
       # Handoff entries (handoff/, one file per branch, owner 12/9/2026): named and
       # headed so `npm run handoff:fold` can place them.
       - run: npm run handoff:entries
+      # THE CRA WARNING GATE, in the fast tier (12/22/2026): the same script `verify:push` and the cra-build job run (scripts/cra-build-gate.mjs,
+      # one source), so a change that introduces an ESLint warning fails with that change, not after it lands.
+      - run: npm run gate:cra
 
   jest:
     # `!cancelled()`, not the default: a failed `fast` must turn THIS job red
