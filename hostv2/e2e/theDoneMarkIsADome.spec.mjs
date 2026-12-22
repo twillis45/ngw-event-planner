@@ -12,9 +12,12 @@
 //   6. the row's words are not printed green (DONE = the dot only);  7. no inline color.
 import fs from 'node:fs';
 import { test, expect } from './fixtures.mjs';
-import { VPS, open, toPlan } from './dotDomeFixture.mjs';
+import { VPS, EVENT, open, toPlan } from './dotDomeFixture.mjs';
 import { DONE_SEL, collectMarks } from './doneMarkFixture.mjs';
 import { visitDoors } from './dotSurfaces.mjs';
+
+// Every call the Cookout asks, answered: Calls to make is the one page a phone draws the part list on (Start to finish), and its done marks show when nothing is open.
+const CALLS_SETTLED = { grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', music: 'Curated playlist + good speaker', game_day: 'No — cookout only', shade_seating: 'Existing patio/yard shade', fire_type: 'Charcoal' };
 
 const TOK = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8')).dot;
 const STRIP = (s) => s.replace(/color\([^)]*\)|rgba?\([^)]*\)|oklab\([^)]*\)|oklch\([^)]*\)|hsla?\([^)]*\)|#[0-9a-fA-F]{3,8}\b/g, 'C').replace(/\s+/g, ' ').trim();
@@ -46,10 +49,16 @@ for (const dpr of [1, 4]) for (const theme of ['light', 'dark']) for (const vp o
   test.describe(`${dpr}x`, () => { test.use({ deviceScaleFactor: dpr });
   test(`${theme} ${vp.name} ${dpr}x: every done check is the done dome`, async ({ page }) => {
     test.setTimeout(540000);
-    await open(page, vp, theme); await toPlan(page, vp);
+    // The part list is what carries the done check. A phone draws it only on Calls to make, and only done once every call is answered (CALLS_SETTLED);
+    // a phone's open page (a part page, the guests page, a sheet) is closed (Escape) before the next row.
+    await open(page, vp, theme, { ...EVENT, foodChoices: CALLS_SETTLED }); await toPlan(page, vp);
+    const toPlanClosing = async (p, v) => {
+      for (let i = 0; i < 3 && v.width < 1024 && !(await p.evaluate(() => { const r = document.querySelector('[data-your-plan] [data-yp-section]'); if (!r) return false; const b = r.getBoundingClientRect(); const t = document.elementFromPoint(b.x + b.width / 2, Math.min(b.y + b.height / 2, innerHeight - 1)); return !!t && r.contains(t); })); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(400); }
+      await toPlan(p, v);
+    };
     const lab = page.context().pages().find((p) => p.url() === 'about:blank') || await page.context().newPage();
     const all = []; let seenPartList = false;
-    await visitDoors(page, vp, toPlan, async (sc) => {
+    await visitDoors(page, vp, toPlanClosing, async (sc) => {
       const { ref, marks } = await page.evaluate(collectMarks, DONE_SEL);
       const fill = await lab.evaluate(rgbaFn, ref.fill);
       const done = new Set();

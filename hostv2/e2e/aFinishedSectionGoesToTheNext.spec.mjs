@@ -20,6 +20,8 @@ const ALL_SET = {
   hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
   turkey_method: 'Roasted in the oven',
   dietary_table: 'Nobody — the traditional menu works for everyone',
+  diets_table: 'Nobody — the traditional menu works for everyone', // Thanksgiving asks since 12/13/2026: settled here too
+  // Not set: `drinks` (Thanksgiving asks since 11/26/2026) is the one open call, the last call these tests settle.
   service_style: 'Sit-down — everyone at the table',
   serve_time: 'Late afternoon, around 4 or 5',
   overnight_guests: 'No — everyone is local',
@@ -67,7 +69,10 @@ const openSection = async (page, vp, k) => {
   if (wide(vp)) { await page.locator(`[data-side-section="${k}"]`).click(); }
   else {
     await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click();
-    await page.locator(`[data-your-plan] [data-yp-section="${k}"]`).click();
+    // The sections under "More" sit behind its row on a phone (the rest of the plan).
+    const row = page.locator(`[data-your-plan] [data-yp-section="${k}"]`);
+    if (!(await row.count())) await page.locator('[data-your-plan] [data-yp-more]').click();
+    await row.click();
   }
 };
 const openDate = async (page, vp) => {
@@ -151,6 +156,7 @@ for (const vp of SIZES) {
       await page.locator('[data-part-action]').click();
       const sheet = page.locator('.sheet[role="dialog"]').last();
       await expect(sheet).toBeVisible();
+      await sheet.getByRole('button', { name: /^About the place/ }).click();   // Parking & access sits inside this fold now
       await sheet.getByRole('button', { name: 'Add note for Parking & access' }).click();
       await sheet.getByRole('textbox', { name: 'Parking & access' }).fill('Street parking on Oak St; the driveway is for loading.');
       await sheet.getByRole('button', { name: 'Save', exact: true }).click();
