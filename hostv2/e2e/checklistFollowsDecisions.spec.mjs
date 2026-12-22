@@ -12,7 +12,7 @@
 // were not idempotent, each write would re-render, reconcile, and write again,
 // forever. A render loop does not look like a crash — it looks like a warm
 // laptop and a battery going flat.
-import { test, expect, settled, RAIL_MIN_WIDTH, openSectionByName, openPartMore, checklistText } from './fixtures.mjs';
+import { test, expect, settled, RAIL_MIN_WIDTH, openSectionByName, openPartMore, checklistText, seedAllergiesAnswered } from './fixtures.mjs';
 
 // The app's own crab feast, not a hand-seeded one. The first version invented
 // an event id and localStorage shape; the shell ignored both and booted the
@@ -176,6 +176,7 @@ test('the crab swap, driven through the decision board itself', async ({ page })
     localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-hostv2-last-event', 'my-crab-feast');
   });
+  await seedAllergiesAnswered(page, 'my-crab-feast');
   await page.goto('?elegant=1');
   await settled(page);
 

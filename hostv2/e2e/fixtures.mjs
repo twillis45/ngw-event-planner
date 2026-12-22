@@ -398,6 +398,18 @@ const whatItSaw = async (page) => {
 /** Pin the browser's clock to `iso` (YYYY-MM-DD, 9am local). Timers still run. */
 export const pinToday = (page, iso) => page.clock.setFixedTime(new Date(iso + 'T09:00:00'));
 
+// AN EVENT WHOSE ALLERGIES ARE ANSWERED (12/22/2026). Diets never settle allergies (owner decision), so the Calls
+// decision board leads with the allergy ask until the event says `allergiesNoted`; a spec that walks the board to a
+// different call seeds this answer first, or that call sits under "Also open". Merged into the event's stored patch,
+// the layer a real answer lands in, so it composes with any other patch the spec writes.
+export const allergiesAnswered = { dietaryNoted: true, allergiesNoted: true };
+export const seedAllergiesAnswered = (page, eventId) => page.addInitScript(([id, answered]) => {
+  const k = `ngw-hostv2-patch-${id}`;
+  let had = {};
+  try { had = JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (_) { had = {}; }
+  localStorage.setItem(k, JSON.stringify({ ...had, ...answered }));
+}, [eventId, allergiesAnswered]);
+
 // AT REST, NOT MID-TRANSITION (12/7/2026). A layout spec measures boxes and what
 // sits under what, and the small-title bar fades in over .18s: mid-fade it is not
 // opaque, so the large title scrolled under it counted as under the Search button

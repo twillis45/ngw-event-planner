@@ -10,7 +10,7 @@
 // Asserting a transform exists at a moment of your choosing races the
 // animation. So this pins the mechanism at the only place it is unambiguous:
 // a row that moved carries a transform TRANSITION it did not have at rest.
-import { test, expect, settled, RAIL_MIN_WIDTH, openSectionByName, partSurface, openPartMore } from './fixtures.mjs';
+import { test, expect, settled, RAIL_MIN_WIDTH, openSectionByName, partSurface, openPartMore, seedAllergiesAnswered } from './fixtures.mjs';
 
 test('a row that changes rank travels to its new place', async ({ page }) => {
   test.skip(!page.viewportSize() || page.viewportSize().width < RAIL_MIN_WIDTH, 'uses the rail to change state');
@@ -20,6 +20,7 @@ test('a row that changes rank travels to its new place', async ({ page }) => {
     localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-hostv2-last-event', 'my-crab-feast');
   });
+  await seedAllergiesAnswered(page, 'my-crab-feast');
   await page.goto('?elegant=1');
   await settled(page);
 
