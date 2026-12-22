@@ -142,7 +142,7 @@ const PART_ASK = {
   // "You chose “Order pizza/trays” for the food; a caterer is not booked yet"
   // is the Food part asking again (a pick that hires nobody). A host who chose
   // drop-off catering is asked to book it, rightly — that is a vendor, not Food.
-  Food: /what you're serving|dietary needs|decide the menu|you chose “[^”]*(pizza|tray|takeout|take-out|restaurant|order)[^”]*” for the food/i,
+  Food: /what you're serving|who’s making the food|dietary needs|decide the menu|you chose “[^”]*(pizza|tray|takeout|take-out|restaurant|order)[^”]*” for the food/i,
   Budget: /set your budget|over your budget/i,
   Vendors: /follow up with/i,
   'Where everyone stays': /sort where everyone stays/i,
