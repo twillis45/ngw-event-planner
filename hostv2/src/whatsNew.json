@@ -12,6 +12,16 @@
   {
     "date": "2026-12-22",
     "through": "next",
+    "headline": "Find fares tells you when it needs a sign-in",
+    "bullets": [
+      "If Find fares needs you to be signed in, it now says \"Sign in to find fares\" instead of a vague \"Couldn\u2019t reach the fare service\", with no Try again button.",
+      "When you are signed in, Find fares now sends your sign-in with the lookup.",
+      "Planning, Flights, pasting a fare and typing a total all still work signed out."
+    ]
+  },
+  {
+    "date": "2026-12-22",
+    "through": "next",
     "headline": "Add the location puts the cursor where you can see it",
     "bullets": [
       "Tapping \"Add the location\" now puts the cursor in the box on the Venue screen you are looking at, whether it opens as a page or over one, not in a hidden one behind it."

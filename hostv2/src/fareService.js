@@ -3,6 +3,7 @@
 // backend itself says it is configured (GET /api/fares/status), so "Find fares" is never drawn over a service that is not set up.
 // Any failure is "service not reached". The e2e build may inject a fake, never a production build.
 import { useEffect, useState } from 'react';
+import { authedFetch } from '@app/lib/apiAuth';
 import { fareEndpoints, fareRequestBody, normalizeFareResponse } from '@app/lib/fareLookup';
 
 const endpoints = () => fareEndpoints(import.meta.env.VITE_FARES_URL, process.env.REACT_APP_API_BASE_URL);
@@ -44,7 +45,8 @@ export async function findFares(search) {
   const ep = endpoints();
   if (!ep) return { status: 'unreachable', searchedAt: null, offers: [], reason: '' };
   try {
-    const res = await fetch(ep.search, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fareRequestBody(search)) });
-    return res.ok ? normalizeFareResponse(await res.json()) : { status: 'unreachable', searchedAt: null, offers: [], reason: 'http_' + res.status };
+    // Signed-in hosts only (owner 12/22/2026): authedFetch carries the token. The status check above stays open.
+    const res = await authedFetch(ep.search, { method: 'POST', body: JSON.stringify(fareRequestBody(search)) });
+    return res.ok ? normalizeFareResponse(await res.json()) : { status: 'unreachable', searchedAt: null, offers: [], reason: res.status === 401 ? 'signed_out' : 'http_' + res.status };
   } catch (e) { return { status: 'unreachable', searchedAt: null, offers: [], reason: 'network' }; }
 }
