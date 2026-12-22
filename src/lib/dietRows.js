@@ -109,7 +109,7 @@ export const mealTagFor = (meal) => {
 // A short answer ("Peanut", "Veg") is one tag; a phrase may name several.
 const tagsOfPart = (p) => [...new Set([directTagFor(p), ...phraseTags(p)].filter(Boolean))];
 // A part that lists several things ("eggs and milk", "milk/eggs") names each: its tags are the tags of every piece, so nothing a list names is lost.
-const tagsOfList = (p) => { const subs = String(p || '').split(/[;\/\n]|\band\b|&|\+/i).map((x) => x.trim()).filter(Boolean); return [...new Set([...tagsOfPart(p), ...(subs.length > 1 ? subs.flatMap(tagsOfPart) : [])])]; };
+const tagsOfList = (p) => { const subs = String(p || '').split(/[;/\n]|\band\b|&|\+/i).map((x) => x.trim()).filter(Boolean); return [...new Set([...tagsOfPart(p), ...(subs.length > 1 ? subs.flatMap(tagsOfPart) : [])])]; };
 // What a word means when the guest gave it AS an allergen: "Dairy" and "Milk" are the Milk allergy there,
 // never the diet Dairy-free (owner, 12/13/2026).
 const allergenTag = (t) => (t === 'Dairy-free' ? 'Milk allergy' : t);
@@ -120,7 +120,7 @@ export const OTHER_ALLERGY = 'Other allergy';
 // Misspellings, other languages, and "can't eat" / "intolerant" count too: over-asking is safe, losing an allergy is not (Opus round 7).
 export const ALLERGY_WORDS = /all?[eé]rg|過敏|过敏|알레르기|알러지|アレルギー|epipen|anaphyl|intoleran|\bcan[’']?t eat\b|\bcannot eat\b/iu;
 // A DENIAL IS A WHOLE REPLY, never a word near "allergy": "no allergies except kiwi" and "strawberry allergy. No other allergies" name one.
-const DENIAL = /^[\s\p{P}]*(i have |we have |has |have )?(no|none|nil|zero|without|not|non)[\s\-]*((any|known|food|other|to report)[\s\-]+)*(allerg(y|ies|ic|ens?))(\s+to\s+(anything|any\s+foods?|report))?[\s\p{P}]*$/iu;
+const DENIAL = /^[\s\p{P}]*(i have |we have |has |have )?(no|none|nil|zero|without|not|non)[\s-]*((any|known|food|other|to report)[\s-]+)*(allerg(y|ies|ic|ens?))(\s+to\s+(anything|any\s+foods?|report))?[\s\p{P}]*$/iu;
 const isDenial = (t) => DENIAL.test(String(t || '').trim());
 export const allergyWordsIn = (text) => ALLERGY_WORDS.test(String(text || '')) && !isDenial(text);
 // NO EXTRACTION FROM FREE TEXT (Opus round 6, 12/22/2026: "over-asking is fine; losing an allergy is not"). A reply is a denial only when the WHOLE of
@@ -150,13 +150,13 @@ const dairyCtx = (text) => {
   const t = normReply(text);
   if (!DAIRY_BARE.test(t)) return false;
   if (ALLERGY_WORDS.test(t) || SEVERITY.test(t)) return true;
-  return t.split(/[,;\/\n]/).some((p) => tagsOfList(p).some((tag) => tag !== 'Milk allergy' && ALLERGY_TAGS.includes(tag)));
+  return t.split(/[,;/\n]/).some((p) => tagsOfList(p).some((tag) => tag !== 'Milk allergy' && ALLERGY_TAGS.includes(tag)));
 };
 // A bare "none" is a denial too. (A denial that says allergy is DENIAL's.)
 const NO_NEED = /^[\s\p{P}]*(none|n\/a|na|nope|no|nil|nothing|no thanks|no restrictions|no dietary (restrictions|needs)|nothing special|all good|fine|ok|okay)[\s\p{P}]*$/iu;
 // CONSUME, never search (Opus round 9): a part is understood only when NOTHING is left after the vocabulary it names, the access words it
 // says (whole words: "elderberry" and "cane sugar" are not access) and a tiny list of filler words are taken out of it.
-const esc = (x) => x.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&');
+const esc = (x) => x.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 const phraseRes = (pred) => [
   ...PHRASE_TAGS.filter(([t]) => pred(t)).map(([t, re]) => [new RegExp(re.source, 'gi'), t]),
   ...[...DIET_TAGS, ...Object.keys(ANSWER_TAGS)].filter((t) => pred(ANSWER_TAGS[t.toLowerCase()] || t)).sort((p, q) => q.length - p.length)
@@ -183,7 +183,7 @@ const understoodPart = (part, ctx = false) => {
   if (!hasAllergyWord) for (const [re, tag] of resOf().diet) take(re, tag);
   take(ACCESS_RE);
   if (broken) return false;
-  const tokens = s.replace(/[&+\/\-,;:.!?()"“”]/g, ' ').split(/\s+/).filter(Boolean);
+  const tokens = s.replace(/[&+/\-,;:.!?()"“”]/g, ' ').split(/\s+/).filter(Boolean);
   const rest = tokens.filter((tk) => !FILLER_TOKENS.has(tk));
   // A prefix ("sesam") is understood only as a whole standalone part, and only when it really tags.
   if (rest.length === 1 && !matched && !hasAllergyWord && rest[0].length >= 3 && tokens.length === 1 && named.size > 0 && VOCAB_STEMS.some((v) => v.startsWith(rest[0]))) return true;
