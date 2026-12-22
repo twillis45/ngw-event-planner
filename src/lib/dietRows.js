@@ -115,45 +115,24 @@ const allergenTag = (t) => (t === 'Dairy-free' ? 'Milk allergy' : t);
 // name ("Mustard"), or a note that says it in words ("allergic to strawberries", "carries an epipen", "severe food allergy"), is an allergy
 // that is known and not yet noted. "No allergies" says the opposite and counts for nothing.
 export const OTHER_ALLERGY = 'Other allergy';
-export const ALLERGY_WORDS = /allerg|epipen|anaphyl/i;
+export const ALLERGY_WORDS = /allerg|epipen|anaphyl|过敏|アレルギー/i;
 // A DENIAL IS A WHOLE REPLY, never a word near "allergy": "no allergies except kiwi" and "strawberry allergy. No other allergies" name one.
 const DENIAL = /^\W*(i have |we have |has |have )?(no|none|nil|zero|without|not|non)[\s-]*((any|known|food|other|to report)[\s-]+)*(allerg(y|ies|ic|ens?))(\s+to\s+(anything|any\s+foods?|report))?\W*$/i;
 const isDenial = (t) => DENIAL.test(String(t || '').trim());
 export const allergyWordsIn = (text) => ALLERGY_WORDS.test(String(text || '')) && !isDenial(text);
-const FILLER = /\b(allergic|allergy|allergies|allergen|allergens|epipen|anaphylaxis|anaphylactic|severe|food|foods|to|a|an|the|i|we|has|have|carries|carry|and|with|my|is|are|also|reaction|reactions|from|of)\b/gi;
-const normAllergy = (t) => String(t || '').toLowerCase().replace(FILLER, ' ').replace(/[^a-z0-9' -]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
-/** One tag per allergy the list cannot name, keyed by its normalized words, so noting one never covers the next. */
+// NO EXTRACTION FROM FREE TEXT (Opus round 6, 12/22/2026: "over-asking is fine; losing an allergy is not"). A reply is a denial only when the WHOLE of
+// it is one; any other reply that says allergy is known and un-noted, and its tag is the full normalized reply, so two different replies never share one.
+const normFull = (t) => String(t || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}']+/gu, ' ').trim();
+const hash8 = (t) => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
+/** The key of a reply: its whole text (up to 200 characters), or its first 80 plus a hash of ALL of it. */
+const allergyKey = (t) => { const n = normFull(t); return n.length <= 200 ? n : n.slice(0, 80) + ' #' + hash8(n); };
+/** One tag per reply the list cannot name, so noting one never covers the next. */
 export const otherAllergyTag = (norm) => OTHER_ALLERGY + ': ' + norm;
-export const otherAllergyName = (tag) => String(tag).slice(OTHER_ALLERGY.length + 2);
-/** Every tag counted as an allergy: the named ones, and one per allergy the list cannot name. */
+export const otherAllergyName = (tag) => String(tag).slice(OTHER_ALLERGY.length + 2).replace(/ #[0-9a-f]{8}$/, '');
+/** Every tag counted as an allergy: the named ones, and one per reply the list cannot name. */
 export const isAllergyTag = (k) => ALLERGY_TAGS.includes(k) || String(k).startsWith(OTHER_ALLERGY + ': ');
-/** The unnamed allergies a reply states, as normalized words, read from the WHOLE text (not comma parts): "no allergies, except kiwi" names kiwi;
- *  "kiwi, shellfish allergy" and "allergic to kiwi, mango" name kiwi and mango; "severe food allergy" is itself. */
-const PART_SPLIT = /[,;.&/+\n()]|\b(?:and|or|plus)\b/i;
-const CONNECTOR = /^\W*(but|except|excluding|besides|other than|apart from|aside from|just|only)\b\W*/i;
-const REACTION = /^\W*((?:\S+\s+){0,2}\S+)\s+(?:makes?|gives?|causes?)\b.*$/i;   // "kiwi makes her sick" -> kiwi
-const NEGATORY = /^\W*(no|none|nil|nope|not|nothing|n\/a|na|thanks?|thank you|all good|fine|ok|okay)\b/i;
-const otherAllergiesOf = (whole, tagsOf) => {
-  const text = String(whole || '');
-  if (!ALLERGY_WORDS.test(text) || isDenial(text)) return [];
-  const parts = text.split(PART_SPLIT).filter((x) => x && x.trim());
-  const denied = parts.some(isDenial);
-  // After a denial, anything else the reply says is an exception ("no allergies; kiwi"), unless it is one more denial ("none", "no restrictions").
-  const listing = parts.some((x) => !isDenial(x) && (ALLERGY_WORDS.test(x) || CONNECTOR.test(x) || (denied && !NEGATORY.test(x))));
-  if (!listing) return [];
-  const out = [];
-  for (const part of parts) {
-    if (isDenial(part) || (denied && NEGATORY.test(part) && !CONNECTOR.test(part))) continue;
-    const words = ALLERGY_WORDS.test(part);
-    const r = normAllergy(part.replace(CONNECTOR, ' ').replace(REACTION, '$1'));
-    if (!r) continue;
-    const ts = tagsOf(r);
-    if (ts.some((t) => ALLERGY_TAGS.includes(t))) continue;     // a named allergy: counted as its tag
-    if (!words && ts.length) continue;                          // a diet in the list ("and vegetarian")
-    out.push(r);
-  }
-  return out.length ? out : (normAllergy(text) ? [] : [text.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 120)]);
-};
+/** The key a reply gets when it says allergy and is not wholly a denial; null otherwise. */
+const replyAllergyKey = (text) => { const t = String(text || ''); return ALLERGY_WORDS.test(t) && !isDenial(t) && normFull(t) ? allergyKey(t) : null; };
 const personOf = (who, name, noteParts, structured, meal, text, allergenParts = []) => {
   const tags = new Set();
   const asAllergy = new Set();
@@ -162,15 +141,16 @@ const personOf = (who, name, noteParts, structured, meal, text, allergenParts = 
   for (const p of [...noteParts, ...structured, ...allergenParts].map((x) => String(x || '').trim()).filter(Boolean)) {
     if (!items.some((i) => i.toLowerCase() === p.toLowerCase())) items.push(p);
     if (allergenParts.includes(p)) {
-      // Each item of a list is its own allergen ("shellfish or kiwi"): the one the tags name never hides the one they do not.
-      const addIt = (ts, raw) => { ts.forEach((t) => { tags.add(t); asAllergy.add(t); }); if (!ts.length) { const n = normAllergy(raw) || String(raw).toLowerCase().trim(); if (n) otherAllergies.add(n); } };
-      const its = p.split(PART_SPLIT).map((x) => x.trim()).filter(Boolean);
-      if (its.length < 2) addIt(tagsOfPart(p).map(allergenTag), p);
-      else { tagsOfPart(p).map(allergenTag).forEach((t) => { tags.add(t); asAllergy.add(t); }); its.forEach((x) => addIt(tagsOfPart(x).map(allergenTag), x)); }
+      const ts = tagsOfPart(p).map(allergenTag);
+      ts.forEach((t) => { tags.add(t); asAllergy.add(t); });
+      // A bare vocabulary word is its tag; anything longer ("shellfish or kiwi") also keeps its whole text.
+      if ((!ts.length || !directTagFor(p)) && normFull(p)) otherAllergies.add(allergyKey(p));
+    } else {
+      tagsOfPart(p).forEach((t) => tags.add(t));
+      if (!noteParts.includes(p)) { const k = replyAllergyKey(p); if (k) otherAllergies.add(k); }
     }
-    else { const ts = tagsOfPart(p); ts.forEach((t) => tags.add(t)); if (!noteParts.includes(p)) otherAllergiesOf(p, tagsOfPart).forEach((n) => otherAllergies.add(n)); }
   }
-  otherAllergiesOf(text, tagsOfPart).forEach((n) => otherAllergies.add(n));
+  { const k = replyAllergyKey(text); if (k && !directTagFor(text)) otherAllergies.add(k); }
   const m = String(meal || '').trim();
   // A meal is a dish she chose, not a need: only a diet name tags it
   // ("Vegetarian"); "Shrimp pasta" is not a shellfish allergy.

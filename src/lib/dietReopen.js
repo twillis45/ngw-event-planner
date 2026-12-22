@@ -8,7 +8,7 @@ import { bringingRows } from './foodBringing';
 
 // "Shellfish" reads "Shellfish allergy"; "Nut allergy" and "Gluten-free" read as they are.
 const isOther = (t) => String(t).startsWith(OTHER_ALLERGY + ': ');
-const label = (t) => (isOther(t) ? (n => n.replace(/^./, (c) => c.toUpperCase()) + (/allerg/i.test(n) ? '' : ' allergy'))(otherAllergyName(t)) : isAllergyTag(t) && !/allergy$|free$/i.test(t) ? t + ' allergy' : t);
+const label = (t) => (isOther(t) ? (n => n.replace(/^./, (c) => c.toUpperCase()) + (/allerg|过敏/i.test(n) ? '' : ' allergy'))((x => (x.length > 40 ? x.slice(0, 39).trimEnd() + '…' : x))(otherAllergyName(t))) : isAllergyTag(t) && !/allergy$|free$/i.test(t) ? t + ' allergy' : t);
 const lower = (t) => label(t).replace(/^./, (c) => c.toLowerCase());
 const verb = (t) => (isOther(t) ? 'reported ' + lower(t) : /allergy$/i.test(label(t)) ? 'has a ' + lower(t) : 'needs ' + lower(t));
 
