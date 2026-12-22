@@ -21,7 +21,7 @@ export const measureLanding = (page, sel) => page.evaluate((sel) => {
   const host = document.querySelector('[data-neu]') || document.body;
   const tokenColor = (name) => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:-99px;top:0;color:var(' + name + ')'; host.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; };
   const accent = tokenColor('--neu-c-accent');
-  const el = [...document.querySelectorAll(sel)].find((e) => e.getClientRects().length) || null;
+  const el = [...document.querySelectorAll(sel)].find((e) => e.getClientRects().length && !e.closest('[inert]')) || null;
   const out = { sel, exists: !!el, visible: false, inViewport: false, uncovered: false, focused: false, focusIn: '', halo: null, hit: '', rect: null, active: '' };
   const a = document.activeElement;
   out.active = a && a !== document.body ? (a.tagName.toLowerCase() + (a.id ? '#' + a.id : '') + (a.getAttribute('aria-label') ? '[' + a.getAttribute('aria-label') + ']' : '') + '.' + String(a.className || '').split(/\s+/).slice(0, 2).join('.')) : 'body';
