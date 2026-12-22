@@ -103,6 +103,8 @@ for (const name of ['cookout', 'couples']) for (const theme of ['dark', 'light']
     const c = (m.frame.l + m.frame.r) / 2;
     expect(m.card, 'the hero card is drawn').not.toBeNull();
     expect.soft(Math.abs(m.card.cx - c), `the card is centered in the plate (${m.card.cx} vs ${c}; width ${m.card.r - m.card.l})`).toBeLessThanOrEqual(TOL);
+    // the width, not only the center: a cap that follows the font (62ch) shrinks the card below the column, whatever aligns it
+    expect.soft(Math.abs((m.card.r - m.card.l) - (m.frame.r - m.frame.l)), `the card fills the column (width ${m.card.r - m.card.l} vs ${m.frame.r - m.frame.l})`).toBeLessThanOrEqual(1);
     for (const s of m.subs) expect.soft(Math.abs((s.text.l - m.frame.l) - (m.frame.r - s.text.r)), `the sub line (${s.tag}) leaves the same gap left (${s.text.l - m.frame.l}) and right (${m.frame.r - s.text.r})`).toBeLessThanOrEqual(2 * TOL);
   });
 }
