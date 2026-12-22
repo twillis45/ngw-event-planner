@@ -230,6 +230,8 @@ describe('e2eVerdict: every error of an attempt counts, old entries need a finge
     const yml = fs.readFileSync(new URL('../../.github/workflows/checks.yml', import.meta.url), 'utf8');
     const step = yml.split('\n').find((l) => l.includes('node hostv2/scripts/e2eVerdict.mjs'));
     expect(step).toContain("${{ (github.ref == 'refs/heads/main' || github.base_ref == 'main') && '--release' || '' }}");
+    expect(step.trim().startsWith('- run:')).toBe(true); // a commented-out step is not a step
+    expect(step).not.toContain('old-list'); // CI runs the committed (empty) old list, never a passed-in one
   });
   describe('the command line with a POPULATED old list', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'e2eo-'));
