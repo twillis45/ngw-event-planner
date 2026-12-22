@@ -83,16 +83,17 @@ test('THE FIX: Calls to make no longer dumps every tag', async ({ page }) => {
 
 test('the door is there, and it says what is behind it', async ({ page }) => {
   await openCalls(page, null);
-  expect(await bodyText(page)).toMatch(/\+ 14 more — Pescatarian/i);
+  // Diets only (12/22/2026): the seven allergens are the Allergies call's, never in this door. 16 tags less 7 allergens, less two shown.
+  expect(await bodyText(page)).toMatch(/\+ 7 more — Pescatarian/i);
 });
 
 test('opening the door brings the rest back', async ({ page }) => {
   // A fold that cannot be opened is a deletion.
   await openCalls(page, null);
-  await tapText(page, '\\+ 14 more');
+  await tapText(page, '\\+ 7 more');
   await sheetSettled(page);
   const rows = await steppers(page);
-  expect(rows).toHaveLength(16);
+  expect(rows).toHaveLength(9);   // the nine diets; the allergens are the Allergies call's (theDietsRowHoldsNoAllergens.spec.mjs)
   expect(rows).toEqual(expect.arrayContaining(['Kosher', 'Diabetic-friendly']));
   expect(await bodyText(page)).toMatch(/Kosher\s*−\s*0\s*\+/);
 });
@@ -104,7 +105,7 @@ test('A COUNT IS AN ANSWER: an answered tag leads, however far down the list', a
   expect(await steppers(page)).toEqual(['Kosher', 'Vegetarian', 'Vegan']);
   const t = await bodyText(page);
   expect(t).toMatch(/Kosher\s*−\s*3\s*\+/);
-  expect(t).toMatch(/\+ 13 more/i);
+  expect(t).toMatch(/\+ 6 more/i);
 });
 
 // The food sheet's copy, the other half of "one rule, both surfaces". It has
@@ -128,16 +129,19 @@ test('NEGATIVE CONTROL: the food sheet still folds exactly as it did', async ({ 
   const t = await bodyText(page);
   // Vegetarian, Vegan and Pescatarian are their own group, always shown.
   expect(t).toMatch(/Meal types\s*Vegetarian\s*−\s*0\s*\+\s*Vegan\s*−\s*0\s*\+\s*Pescatarian/);
-  // The diets keep two and a door: the five that are not a meal type or an
-  // allergy (Dairy-free, Halal, Kosher, Alcohol-free, Diabetic-friendly), less two.
+  // The diets keep two and a door: the six that are not a meal type or an
+  // allergy (Gluten-free, Dairy-free, Halal, Kosher, Alcohol-free, Diabetic-friendly), less two.
+  // Gluten-free moved here from the Allergies group on 12/22/2026 (the 12/13 ruling: Gluten-free and Dairy-free are
+  // DIETS; a celiac guest is the Allergies call's Celiac chip): the group is seven allergens now, was eight.
   const diets = page.locator('[data-diet-group="Diets and preferences"]');
   await expect(diets.locator('button[aria-label^="More "]')).toHaveCount(2);
-  await expect(diets).toContainText('+ 3 more — Kosher');
+  await expect(diets).toContainText('+ 4 more — Halal');
+  await expect(page.locator('[data-diet-group="Allergies"] button[aria-label^="More "]')).toHaveCount(7);
 });
 
 test('ONE SOURCE: a count set on Calls is the same count on the food sheet', async ({ page }) => {
   await openCalls(page, null);
-  await tapText(page, '\\+ 14 more');
+  await tapText(page, '\\+ 7 more');
   await sheetSettled(page);
   const more = page.locator('.sheet').last().locator('button[aria-label="More Kosher"]');
   for (let i = 0; i < 3; i++) await more.click();
@@ -158,7 +162,7 @@ test('ONE SOURCE: a count set on Calls is the same count on the food sheet', asy
 // card grew past the screen and every + button, the "noted" button and the
 // note under them were cut off at the right. Measured at 390 and 412 wide.
 for (const width of [390, 412]) test(`at ${width}px nothing in the dietary card runs off the screen`, async ({ page }) => {
-  await openCalls(page, { Pescatarian: 1, Shellfish: 1 });
+  await openCalls(page, { Pescatarian: 1, Kosher: 1 });
   await turnTo(page, { width, height: 900 });
   const over = await page.evaluate(() => {
     const noted = [...document.querySelectorAll('button')].find((b) => /That’s everyone — noted/.test(b.innerText || ''));

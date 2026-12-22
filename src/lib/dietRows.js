@@ -223,10 +223,18 @@ export function unnotedGuestNeeds(event) {
     && (recorded || !(event && event.dietaryNoted) || ALLERGY_TAGS.includes(k)))
     .sort((a, b) => DIET_TAGS.indexOf(a) - DIET_TAGS.indexOf(b));
 }
-/** The patch that notes dietary needs: noted, and which guest-reported needs that covered. */
-export function notedDietaryPatch(event) {
+// TWO WORDS, NEVER ONE (owner, 12/13/2026 "Allergies are dangerous"; 12/22/2026). `dietaryNoted` is the DIETS' word
+// (every plan stored with it before 12/22 keeps that meaning, so its diets stay settled and its allergies ask again,
+// never the reverse); `allergiesNoted` is the allergies' own. A surface that shows only the diets writes the first; one
+// that shows both groups (the food sheet's note) writes both.
+/** The patch the Calls diets row writes: the diets are noted, the allergies are not. Which guest-reported needs it covered is recorded. */
+export function notedDietsPatch(event) {
   const guest = guestDietCounts(event);
   return { dietaryNoted: true, dietaryNotedTags: Object.keys(guest).filter((k) => guest[k] > 0) };
+}
+/** The patch the food sheet's note writes (it shows the allergies, the meal types and the diets): both are noted. */
+export function notedDietaryPatch(event) {
+  return { ...notedDietsPatch(event), allergiesNoted: true };
 }
 
 /**
@@ -269,6 +277,40 @@ export function dietRowsFor(event, opts = {}) {
     customs,
     totalActive: active.reduce((s, d) => s + countOf(dc, d), 0),
     flaggedCount: DIET_TAGS.filter((d) => countOf(dc, d) > 0).length,
+  };
+}
+
+// ─── ONE GROUPING, BOTH SCREENS (owner, 12/13/2026 "two things everywhere"; 12/22/2026) ──────────────────────────
+// The Calls "Diets and preferences" row and the food sheet's dietary needs both show the same vocabulary. Each used to
+// partition it its own way, and the Calls row folded the ALLERGENS (Nut, Shellfish, Egg, Soy, Fish, Sesame, Milk) behind
+// its "+ N more" door with the diets, so an allergy sat in the diets' fold. This is the one partition both read:
+//   allergies  every allergen row (the Allergies call's own chips: ALLERGY_OPTIONS), answered first, NEVER folded;
+//   apart      the rows a surface shows as their own group (the food sheet's meal types), always listed;
+//   diets      everything else, which keeps the two-and-a-door fold: the answered ones, then `quickCount` of the rest,
+//              the remainder behind the door (empty when `expanded`).
+// Gluten-free and Dairy-free are DIETS here (DIET_RULES; the 12/13 map): a celiac guest is the Allergies call's `Celiac`
+// chip, not the Gluten-free stepper. ALLERGY_TAGS (the count rule: a host's lower number cannot erase a guest's report)
+// is a different question and is not touched.
+export const isAllergenRow = (k) => ALLERGY_OPTIONS.includes(String(k));
+export function dietGroupsFor(event, opts = {}) {
+  const expanded = opts.expanded === true;
+  const quickCount = Number.isFinite(opts.quickCount) ? Math.max(0, opts.quickCount) : 2;
+  const apart = Array.isArray(opts.apart) ? opts.apart : [];
+  const r = dietRowsFor(event, { expanded: true });
+  const all = [...r.active, ...r.quick];
+  const diets = (xs) => xs.filter((k) => !isAllergenRow(k) && !apart.includes(k));
+  const dietActive = diets(r.active);
+  const dietInactive = diets(r.quick);
+  return {
+    allergies: all.filter(isAllergenRow),
+    allergiesAnswered: r.active.filter(isAllergenRow),
+    apart,
+    diets: {
+      active: dietActive,
+      quick: expanded ? dietInactive : dietInactive.slice(0, quickCount),
+      rest: expanded ? [] : dietInactive.slice(quickCount),
+    },
+    totalActive: r.totalActive,
   };
 }
 

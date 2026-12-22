@@ -2,6 +2,16 @@
   {
     "date": "2026-12-22",
     "through": "next",
+    "headline": "Allergies and diets stay two separate answers",
+    "bullets": [
+      "On Calls to make, the Diets and preferences list no longer includes allergies. They are asked in the Allergies call, with every allergy listed.",
+      "\"That’s everyone \u2014 noted\" on the diets now settles only the diets. The Allergies call stays open until you answer it, and a plan saved before this change asks about allergies again.",
+      "On the food sheet, Gluten-free now sits with the diets. Celiac is its own choice in the Allergies call."
+    ]
+  },
+  {
+    "date": "2026-12-22",
+    "through": "next",
     "headline": "Add the location puts the cursor where you can see it",
     "bullets": [
       "Tapping \"Add the location\" now puts the cursor in the box on the Venue screen you are looking at, whether it opens as a page or over one, not in a hidden one behind it."

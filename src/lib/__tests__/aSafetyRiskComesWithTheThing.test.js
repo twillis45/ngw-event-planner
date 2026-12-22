@@ -58,7 +58,8 @@ describe('food brings allergies and the wrong temperature', () => {
     expect(got).toContain(shared('food-poisoning'));
   });
   test('allergies retire once she has noted them, the same rule as an authored allergy risk', () => {
-    expect(ids(ev('Reunion', { dietaryNoted: true }))).not.toContain(shared('allergy'));
+    expect(ids(ev('Reunion', { dietaryNoted: true }))).toContain(shared('allergy'));   // the diets' word is not the allergies' (12/22/2026)
+    expect(ids(ev('Reunion', { dietaryNoted: true, allergiesNoted: true }))).not.toContain(shared('allergy'));
   });
   test('a playbook with its own allergy or food-safety risk keeps its own', () => {
     expect(ids(ev('Dinner Party'))).not.toContain(shared('allergy'));

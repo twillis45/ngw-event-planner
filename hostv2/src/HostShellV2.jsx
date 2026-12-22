@@ -266,7 +266,7 @@ import { notIncludedFor } from '@app/lib/budgetEstimator';
 import { venueParked, parkVenuePatch, unparkVenuePatch } from '@app/lib/venuePark';
 import { venueLeadsStay } from '@app/lib/venueLeadsStay'; // owner ruling 11/20/2026: the venue leads the stay
 import { dietDrillExit } from '@app/lib/dietReopen';
-import { isAllergyChoice, dietRowsFor, anyDietFlagged, dietCountsFor, guestDietCounts, mealTally, mealsOpenLine, notedDietaryPatch } from '@app/lib/dietRows';
+import { dietRowsFor, dietGroupsFor, anyDietFlagged, dietCountsFor, guestDietCounts, mealTally, mealsOpenLine, notedDietaryPatch, notedDietsPatch } from '@app/lib/dietRows';
 import { rosBasisNote } from '@app/lib/rosBasis';
 import { parseStartMinutes, startTimeFieldWords } from '@app/lib/eventWhen';
 import { BRAND } from '@app/lib/brand';
@@ -12243,7 +12243,11 @@ export default function HostShellV2() {
       //
       // A COUNT IS AN ANSWER and is never folded away, however many there are —
       // the same rule playbookDecisionOptions applies to the host's own pick.
-      const _dr = dietRowsFor(event, { expanded: showMoreDiets });
+      //
+      // NO ALLERGEN IS IN THIS ROW (owner, 12/13 and 12/22/2026): the allergies are the Allergies call's, whose chips
+      // are never behind a fold, so the door lists diets only. One grouping (lib/dietRows dietGroupsFor) feeds this
+      // row and the food sheet's diets.
+      const _dr = dietGroupsFor(event, { expanded: showMoreDiets }).diets;
       const shown = [..._dr.active, ..._dr.quick];
       return (
         // minWidth/maxWidth: the column never grows past its card (owner's phone,
@@ -12266,7 +12270,7 @@ export default function HostShellV2() {
             </button>
           )}
           <div className="actions-row" style={{ marginTop: 6 }}>
-            <button className="cta" onClick={() => patchEvent(notedDietaryPatch(event), dietaryNotedReceipt(event))}>That’s everyone — noted</button>
+            <button className="cta" onClick={() => patchEvent(notedDietsPatch(event), dietaryNotedReceipt(event))}>That’s everyone — noted</button>
           </div>
           <p className="grounding" style={{ margin: 0 }}>
             Vegetarian and vegan counts add a real, priced main to the menu; the others flag which lines to double-check. Counts live on the plan — change them anytime.
@@ -26159,21 +26163,19 @@ export default function HostShellV2() {
                   // live here alone, which is why the Calls editor — a second
                   // hand-rolled copy of the same control — rendered all thirteen
                   // steppers expanded.
-                  const _dr = dietRowsFor(event, { expanded: showMoreDiets });
+                  const _dg = dietGroupsFor(event, { expanded: showMoreDiets, apart: MEAL_TYPE_OPTIONS });
                   // MEAL TYPES APART FROM ALLERGIES (owner, 12/12/2026: "Allergy separate
                   // from meal etc in food"). The meal types are their own group, always
                   // shown; the allergies and restrictions keep the two-and-a-door fold.
-                  const isMealType = (k) => MEAL_TYPE_OPTIONS.includes(k);
                   // ALLERGIES ARE THEIR OWN GROUP (owner, 12/13/2026: "Allergies are dangerous"):
                   // every allergy is always listed, first, never behind a fold; the diets
                   // below keep the two-and-a-door fold.
-                  const allergyKeys = [...new Set([..._dr.active, ..._dr.quick, ..._dr.rest].filter(isAllergyChoice))];
-                  const activeAllergies = allergyKeys.filter(k => _dr.active.includes(k));
-                  const active = _dr.active.filter(k => !isMealType(k) && !isAllergyChoice(k));
-                  const inactiveA = [..._dr.quick, ..._dr.rest].filter(k => !isMealType(k) && !isAllergyChoice(k));
-                  const otherQuick = showMoreDiets ? inactiveA : inactiveA.slice(0, 2);
-                  const rest = showMoreDiets ? [] : inactiveA.slice(2);
-                  const totalActive = _dr.totalActive;
+                  const allergyKeys = _dg.allergies;
+                  const activeAllergies = _dg.allergiesAnswered;
+                  const active = _dg.diets.active;
+                  const otherQuick = _dg.diets.quick;
+                  const rest = _dg.diets.rest;
+                  const totalActive = _dg.totalActive;
                   const addCustomDiet = () => {
                     const name = dietOtherName.trim();
                     if (!name) { setDietOtherOpen(false); return; }

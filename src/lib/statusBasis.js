@@ -132,7 +132,7 @@ export const STATUS_FACTS = Object.freeze({
     rule: 'an entry with attested:false is system-verified (evidence); attested:true is a host handoff',
   },
   rosDone:       { fields: ['rosDone'], bases: ALL, ...byId('rosDone'), rule: 'a run-of-show tick is the host\'s word' },
-  dietaryNoted:  { fields: ['dietaryNoted', 'dietaryNotedTags'], bases: ALL, ...scalar('dietaryNoted'), rule: 'the host noting dietary needs is the host\'s word' },
+  dietaryNoted:  { fields: ['dietaryNoted', 'dietaryNotedTags'], bases: ALL, ...scalar('dietaryNoted'), rule: 'the host noting the DIETS is the host\'s word (a plan stored before 12/22/2026 with it set settles the diets only)' },
 });
 
 /** Source patterns the claimBasisProof scan counts for one family (strings; the scan builds the RegExp). */

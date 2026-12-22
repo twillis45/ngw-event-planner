@@ -211,7 +211,9 @@ describe('9 — a known allergy is not asked again', () => {
   test('"allergies not collected" clears once she noted them', () => {
     const allergyRisk = (ev) => ((playbookRisks(ev) || {}).items || []).filter((r) => /allergies not collected/i.test(r.trigger));
     expect(allergyRisk(bday).length).toBe(1);
-    expect(allergyRisk({ ...bday, dietaryNoted: true })).toEqual([]);
+    // Noting the diets is not the allergies' word (12/22/2026): the risk stays until the allergies are noted.
+    expect(allergyRisk({ ...bday, dietaryNoted: true }).length).toBe(1);
+    expect(allergyRisk({ ...bday, dietaryNoted: true, allergiesNoted: true })).toEqual([]);
   });
 });
 

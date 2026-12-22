@@ -944,9 +944,30 @@ export function dietaryNoted(event) {
     && NOBODY_HAS_ONE.test(String(picks[d.id] || '')));
 }
 
+// ─── THE ALLERGIES HAVE THEIR OWN WORD (owner, 12/13/2026 "Allergies are dangerous"; 12/22/2026) ──────────────────
+// `dietaryNoted` above is the DIETS' word: the diets row's "That's everyone — noted" wrote it, and the one predicate
+// `isDietaryChoice` (dietary, allergy, allergies) read it for the Allergies call too, so noting the diets settled the
+// allergies. Every plan stored with `dietaryNoted: true` keeps the meaning it was written with, the diets', so it settles
+// the diets and the Allergies call asks again. The allergies are noted by `allergiesNoted` (the food sheet's note, which
+// shows both groups, writes both), or by the host's own pick on the Allergies call (foodChoices.allergies, read by the board).
+// A need a guest reports after the note reopens it, as it does for the diets (unnotedGuestNeeds).
+export function allergiesNoted(event) {
+  if (!event) return false;
+  if (unnotedGuestNeeds(event).length) return false;
+  return event.allergiesNoted === true;
+}
+// The Allergies call is settled by its own word, or by what the guest rows already say (as before); never by the diets' note.
+const allergiesSettled = (event) => allergiesNoted(event) || !!dietaryRecorded(event).resolved;
+const isAllergyDecision = (c) => /^(allergy|allergies)(_|$)/.test(String((c && c.id) || ''));
+
 function dietaryResolved(event) {
   // Host noted allergies (the headcount-mode workflow), or said nobody has one → done.
   if (dietaryNoted(event)) return { resolved: true, reason: 'noted' };
+  return dietaryRecorded(event);
+}
+// What the guest rows already say, apart from anyone's note (the half of dietaryResolved the allergies keep: the one
+// thing that settled the Allergies call besides its own word before 12/22/2026 and still does; the diets' NOTE no longer does).
+function dietaryRecorded(event) {
   // THE ROWS ARE READ IN EITHER MODE (Wanda audit P0-13, 11/22/2026).
   // Headcount mode used to return before reading anything, so a count event
   // whose rows said "Vegetarian" and "Gluten-free" was asked "Who has a food
@@ -1109,7 +1130,8 @@ export function openFoodChoices(event, plan) {
   if (!p) return null;
   const picks = (event && event.foodChoices && typeof event.foodChoices === 'object') ? event.foodChoices : {};
   const dietaryDone = !!p.dietaryResolved;
-  return (p.choices || []).filter((c) => c && !(dietaryDone && isDietaryChoice(c))
+  const allergiesDone = !!p.allergiesResolved;
+  return (p.choices || []).filter((c) => c && !(isAllergyDecision(c) ? allergiesDone : (dietaryDone && isDietaryChoice(c)))
     && picks[c.id] == null && !decisionSettledByData(event, c));
 }
 export { isDietaryChoice };
@@ -1192,7 +1214,7 @@ export function menuBoardRowSub(event, plan, asOf) {
 // while three menu calls were still open. It names what is left, from the same
 // list the menu hero counts (openFoodChoices), read as if the note had landed.
 export function dietaryNotedReceipt(event) {
-  const open = (() => { try { return openFoodChoices({ ...(event || {}), dietaryNoted: true }) || []; } catch (_e) { return []; } })();
+  const open = (() => { try { return openFoodChoices({ ...(event || {}), dietaryNoted: true, allergiesNoted: true }) || []; } catch (_e) { return []; } })();
   if (!open.length) return 'Dietary needs noted — the menu is good to go.';
   return `Dietary needs noted. ${open.length} menu ${open.length === 1 ? 'call is' : 'calls are'} still open.`;
 }
@@ -3777,9 +3799,8 @@ export function playbookRisks(event, domain) {
     // announced?" was still open. A risk that only exists for one answer waits
     // for the host to give it. Same read as standsDown.
     .filter((r) => !r.whenAnswered || standsDown(event, r.whenAnswered))
-    // "Allergies not collected" is not a risk once she has noted them
-    // (dietaryNoted, the one rule the checklist and the food sheet read).
-    .filter((r) => !(/allergies (?:not )?collected|before allergies collected/i.test(String(r.trigger || '')) && dietaryNoted(event)))
+    // "Allergies not collected" is not a risk once she has noted THEM (allergiesNoted: noting the diets is not the allergies' word).
+    .filter((r) => !(/allergies (?:not )?collected|before allergies collected/i.test(String(r.trigger || '')) && allergiesNoted(event)))
     // A HEADCOUNT RISK RETIRES ON A SETTLED COUNT (batch 11; audit 2 lane C
     // P1-11), the same rule as the allergy row above: "Final headcount still
     // not locked 3 days out" stayed up the day before and the day itself over
@@ -4662,7 +4683,9 @@ export function playbookDecisionBoard(event, asOf, profile) {
   // A decision is locked when the host picked it (foodChoices[id]) OR the underlying
   // fact is settled — dietary uses the SAME predicate the food gate / next-step use.
   // …OR a booked vendor already answers it (decisionSettledByData, 11/16/2026).
-  const isLocked = (d) => !!picks[d.id] || (isDietaryDecision(d) && di.resolved) || !!decisionSettledByData(event, d);
+  // The Allergies call settles on its own word (allergiesNoted), never on the diets' (12/22/2026): di.resolved is the diets' and the roster's.
+  const settledByNote = (d) => (isAllergyDecision(d) ? allergiesSettled(event) : (isDietaryDecision(d) && di.resolved));
+  const isLocked = (d) => !!picks[d.id] || settledByNote(d) || !!decisionSettledByData(event, d);
   const lockedIds = new Set(decisions.filter(isLocked).map((d) => d.id));
   // A HALF-KNOWN CALL (lib/knownFacts.js) is still open, asking only its missing
   // part — and when the known part is what its dependents wait on (the budget's
@@ -4675,7 +4698,8 @@ export function playbookDecisionBoard(event, asOf, profile) {
   const depMet = (depId) => {
     if (lockedIds.has(depId)) return true;
     if (knownParts.has(depId) && knownParts.get(depId).metDependents) return true;
-    if ((depId === 'dietary' || depId === 'allergies') && di.resolved) return true;
+    if (depId === 'dietary' && di.resolved) return true;
+    if (depId === 'allergies' && allergiesSettled(event)) return true;
     if (depId === 'headcount' || depId === 'count') return gc.resolved;
     return false;
   };
@@ -4885,7 +4909,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
     const childcareGrounded = isGroundedChildcare(childcareContext);
     const derived = { importanceBasis, _derivedWeight, _derivedReason, timingProvenance, timingGrounded, timingDisagreement, _dependedOnCount, culturalContext, culturalGrounded, militaryContext, militaryGrounded, destinationContext, destinationGrounded, accessibilityContext, accessibilityGrounded, costGrounded, legalContext, legalGrounded, venueContext, venueGrounded, weatherContext, weatherGrounded, humanContext, humanGrounded, dietaryContext, dietaryGrounded, budgetContext, budgetGrounded, childcareContext, childcareGrounded, ...(_affects ? { affects: _affects } : {}) };
     if (isLocked(d)) {
-      const settled = !picks[d.id] && !(isDietaryDecision(d) && di.resolved) ? decisionSettledByData(event, d) : null;
+      const settled = !picks[d.id] && !settledByNote(d) ? decisionSettledByData(event, d) : null;
       // The venue's settled row would only restate the f-venue foundation fact
       // above it, so it locks (nothing waits on it) without a second row.
       if (settled && !settled.pick && d.id === 'venue' && hasVenue) continue;
@@ -7316,6 +7340,7 @@ export function playbookFoodPlan(event, opts = {}) {
     lockedCount,
     realCount,
     dietaryResolved: di.resolved,
+    allergiesResolved: allergiesSettled(event),
     specialDiets, // [{diet, count}] — drives the plant-based line + the host-facing note
     priceFactor: pf,
     priceContext: pf !== 1 ? (opts.priceContext || null) : null,
