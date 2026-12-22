@@ -11,8 +11,9 @@ test('the allergies answer is the allergy list, the dietary answer is the diet l
 
 test('an allergy stored on the old combined answer still lands in the allergy list', () => {
   const e = ev({ dietary: ['Nut allergy', 'Vegetarian', 'Shellfish', 'Gluten-free'] });
-  expect(allergyChoicesOf(e)).toEqual(['Nut allergy', 'Shellfish', 'Gluten-free']);
-  expect(dietChoicesOf(e)).toEqual(['Vegetarian']);
+  // 12/22/2026: Gluten-free in the old combined answer is a DIET (Celiac is the allergy chip), so it never settles the Allergies.
+  expect(allergyChoicesOf(e)).toEqual(['Nut allergy', 'Shellfish']);
+  expect(dietChoicesOf(e)).toEqual(['Vegetarian', 'Gluten-free']);
 });
 
 test('one guest, several allergies and several diets, kept as two lists', () => {
@@ -23,10 +24,10 @@ test('one guest, several allergies and several diets, kept as two lists', () => 
   expect(allergyChoicesOf(null)).toEqual([]);
 });
 
-test('celiac and milk allergy are allergies; Gluten-free by name is the allergy class too, Dairy-free is a diet', () => {
+test('celiac and milk allergy are allergies; Gluten-free by name is a diet (12/22/2026), Dairy-free is a diet', () => {
   expect(isAllergyChoice('Celiac')).toBe(true);
   expect(isAllergyChoice('Milk allergy')).toBe(true);
-  expect(isAllergyChoice('Gluten-free')).toBe(true);
+  expect(isAllergyChoice('Gluten-free')).toBe(false);   // 12/22/2026: a diet; only Celiac is the allergy chip
   expect(isAllergyChoice('Dairy-free')).toBe(false);
   expect(isAllergyChoice('Vegan')).toBe(false);
 });

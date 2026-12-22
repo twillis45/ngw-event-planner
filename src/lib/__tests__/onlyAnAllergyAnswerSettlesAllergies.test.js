@@ -4,8 +4,9 @@
 // first and is RED on that commit (the diets' flag settled the buy gate, the hero's allergy cue, Thanksgiving's table
 // question, an empty or half-silent roster, the receipt, the risk), then GREEN once everything reads the one predicate,
 // `allergiesNoted` (lib/playbooks).
-import { playbookDecisionBoard, topPlaybookDecision, playbookRisks, allergiesNoted, dietaryNoted, dietaryNotedReceipt, openFoodChoices, getPlaybook, allergyKnown, allergyKeyFor, allergyKeyPatch } from '../playbooks';
+import { repliesNotedReceipt, playbookDecisionBoard, topPlaybookDecision, playbookRisks, allergiesNoted, dietaryNoted, dietaryNotedReceipt, openFoodChoices, getPlaybook, allergyKnown, allergyKeyFor, allergyKeyPatch } from '../playbooks';
 import { notedDietsPatch, notedAllergiesPatch, notedRepliesPatch, unnotedGuestNeeds, NOBODY_ALLERGY_LABEL, ALL_ALLERGIES_LABEL } from '../dietRows';
+import { factsATickRecords } from '../taskEngine';
 import { draftDietaryNote } from '../doItForMe';
 import { saveCustomEvents, readCustomEvents } from '../customEventStore';
 import { dietReopen } from '../dietReopen';
@@ -280,5 +281,94 @@ describe('the cook\'s note says the host\'s allergies, never "none" over a picke
   });
   test('nothing known still says none', () => {
     expect(draftDietaryNote(ev('Birthday'), {}).body).toMatch(/No special dietary needs/);
+  });
+});
+
+// ─── THIRD REVIEW (12/22/2026): AN ALLERGY OUTSIDE THE LIST IS STILL AN ALLERGY ──────────────────────────────────────────
+describe('(B1) allergies the fixed list cannot name are known, and un-noted', () => {
+  const key = (e) => { const k = allergyKeyFor(e); return k && k.label; };
+  test.each([
+    ['a custom allergy the host typed on the food sheet', { dietCounts: { 'Peanut allergy': 1 } }],
+    ['a free-text reply, "allergic to strawberries"', { guestMode: 'list', guests: [yes('a', { needs: 'allergic to strawberries' })] }],
+    ['a free-text reply, "severe food allergy"', { guestMode: 'list', guests: [yes('a', { needs: 'severe food allergy' })] }],
+    ['an imported allergen the list does not name', { guestMode: 'list', guests: [yes('a', { allergens: ['Mustard'] })] }],
+  ])('%s: known, never Nobody', (_n, extra) => {
+    const e = ev('Cookout', extra);
+    expect(allergyKnown(e)).toBe(true);
+    expect(key(e)).toBe(ALL_ALLERGIES_LABEL);
+  });
+  test('"no allergies" in words is not an allergy', () => {
+    expect(allergyKnown(ev('Cookout', { guestMode: 'list', guests: [yes('a', { needs: 'no allergies' }), yes('b', { needs: 'not allergic to anything' })] }))).toBe(false);
+  });
+  test('after the allergies are noted, a later "allergic to strawberries, epipen" reply reopens the board and the notice (kiwi included)', () => {
+    const noted = ev('Birthday', { guestMode: 'list', guests: [yes('a')], foodChoices: { allergies: ['Shellfish'] }, allergiesNoted: true });
+    expect(allergiesNoted(noted)).toBe(true);
+    for (const text of ['allergic to strawberries, epipen', 'kiwi allergy']) {
+      const later = { ...noted, guests: [yes('a'), yes('b', { needs: text })] };
+      expect(allergiesNoted(later)).toBe(false);
+      expect(boardIds(later).open).toContain('allergies');
+      expect(dietReopen(later, null)).toBeTruthy();
+      expect(unnotedGuestNeeds({ ...later, ...allergyKeyPatch(later).patch }, 'allergies')).toEqual([]);
+    }
+  });
+  test('the cook\'s note names the host\'s custom allergy', () => {
+    expect(draftDietaryNote(ev('Cookout', { dietCounts: { 'Peanut allergy': 1 } }), {}).body).toMatch(/Peanut allergy/);
+  });
+});
+
+describe('(F1) a diet never settles the Allergies', () => {
+  test('Gluten-free ticked in the Dietary answer is not an allergy answer', () => {
+    const e = ev('Birthday', { foodChoices: { dietary: ['Gluten-free'] } });
+    expect(allergiesNoted(e)).toBe(false);
+    expect(boardIds(e).open).toContain('allergies');
+  });
+  test('the Celiac chip is', () => {
+    expect(allergiesNoted(ev('Birthday', { foodChoices: { allergies: ['Celiac'] } }))).toBe(true);
+  });
+});
+
+describe('(F2) a Gluten-free diet count does not hide a celiac reply', () => {
+  test('the reply is un-noted until the host answers', () => {
+    const e = ev('Birthday', { guestMode: 'list', guests: [yes('a', { diets: ['Gluten-free'] })], dietCounts: { 'Gluten-free': 1 }, foodChoices: { allergies: ['Shellfish'] }, allergiesNoted: true });
+    expect(unnotedGuestNeeds(e, 'allergies')).toEqual(['Gluten-free']);
+    expect(allergiesNoted(e)).toBe(false);
+  });
+});
+
+describe('(F3) the reopen card\'s "Noted" says what it changed', () => {
+  test('a Shellfish pick and a Peanut reply: allergies noted, diets not claimed', () => {
+    const e = ev('Birthday', { guestMode: 'list', guests: [yes('a', { allergens: ['Peanut'] })], foodChoices: { allergies: ['Shellfish'] } });
+    const r = repliesNotedReceipt(e);
+    expect(r).toMatch(/^Allergies noted/);
+    expect(r).not.toMatch(/Diets noted/);
+  });
+  test('nothing settles: it says only that', () => {
+    expect(repliesNotedReceipt(ev('Birthday'))).toBe('Noted.');
+  });
+});
+
+describe('(F4) the food cue is labeled for the call it opens, and an allergy ask appears once', () => {
+  const asks = (e) => ((require('../../CommandCenter').eventPlan(e, require('../experienceContext').buildExperienceContext(e, null, 1)) || {}).nextActions || []);
+  test.each(['Birthday', 'Baby Shower', 'Bridal Shower'])('%s: one allergy ask, and the food cue never names the allergy call', (type) => {
+    const list = asks(ev(type, { date: daysFromNow(6) }));
+    const allergy = list.filter((a) => /food allerg|allergies/i.test(`${a.ask || ''} ${a.title || ''}`));
+    expect(allergy.length).toBeLessThanOrEqual(1);
+    const food = list.find((a) => a.id === 'phase:food');
+    if (food) expect(`${food.ask || ''} ${food.title || ''}`).not.toMatch(/food allerg/i);
+  });
+});
+
+describe('(NIT) a task tick records the allergies only when nothing un-noted is waiting', () => {
+  test('a tick on the allergy step with a guest\'s Peanut un-noted does not settle', () => {
+    const e = ev('Thanksgiving Hosting', { guestMode: 'list', guests: [yes('a', { allergens: ['Peanut'] })] });
+    const step = (require('../playbooks').playbookChecklist(e) || []).find((r) => /^collect food allergies/i.test(r.task || ''));
+    expect(step).toBeTruthy();
+    const facts = factsATickRecords(e, { id: step.id, task: step.task, done: false });
+    expect(allergiesNoted({ ...e, ...facts })).toBe(false);
+  });
+  test('Thanksgiving "One or two needs" plus a Peanut reply keeps the question open, like its key', () => {
+    const t = ev('Thanksgiving Hosting', { guestMode: 'list', guests: [yes('a', { allergens: ['Peanut'] })], foodChoices: { dietary_table: 'One or two needs — adjust dishes and label them' } });
+    expect(allergyKeyFor(t)).toBeTruthy();
+    expect(boardIds(t).open).toContain('dietary_table');
   });
 });

@@ -111,14 +111,24 @@ const tagsOfPart = (p) => [...new Set([directTagFor(p), ...phraseTags(p)].filter
 // What a word means when the guest gave it AS an allergen: "Dairy" and "Milk" are the Milk allergy there,
 // never the diet Dairy-free (owner, 12/13/2026).
 const allergenTag = (t) => (t === 'Dairy-free' ? 'Milk allergy' : t);
+// AN ALLERGY OUTSIDE THE FIXED LIST IS STILL AN ALLERGY (owner, 12/22/2026: "Allergies are dangerous"). A structured allergen the tags do not
+// name ("Mustard"), or a note that says it in words ("allergic to strawberries", "carries an epipen", "severe food allergy"), is an allergy
+// that is known and not yet noted. "No allergies" says the opposite and counts for nothing.
+export const OTHER_ALLERGY = 'Other allergy';
+export const ALLERGY_WORDS = /allerg|epipen|anaphyl/i;
+const NO_ALLERGY_WORDS = /\b(no|none|nil|not|without|zero|non)\b[^,;.]{0,30}allerg|\bnon-?allergic|\bnot allergic/i;
+export const allergyWordsIn = (text) => ALLERGY_WORDS.test(String(text || '')) && !NO_ALLERGY_WORDS.test(String(text || ''));
+/** Every tag counted as an allergy: the named ones, and the pseudo-tag for one the list cannot name. */
+export const isAllergyTag = (k) => ALLERGY_TAGS.includes(k) || k === OTHER_ALLERGY;
 const personOf = (who, name, noteParts, structured, meal, text, allergenParts = []) => {
   const tags = new Set();
   const asAllergy = new Set();
   const items = [];
+  let otherAllergy = false;
   for (const p of [...noteParts, ...structured, ...allergenParts].map((x) => String(x || '').trim()).filter(Boolean)) {
     if (!items.some((i) => i.toLowerCase() === p.toLowerCase())) items.push(p);
-    if (allergenParts.includes(p)) tagsOfPart(p).map(allergenTag).forEach((t) => { tags.add(t); asAllergy.add(t); });
-    else tagsOfPart(p).forEach((t) => tags.add(t));
+    if (allergenParts.includes(p)) { const ts = tagsOfPart(p).map(allergenTag); ts.forEach((t) => { tags.add(t); asAllergy.add(t); }); if (!ts.length) otherAllergy = true; }
+    else { const ts = tagsOfPart(p); ts.forEach((t) => tags.add(t)); if (allergyWordsIn(p) && !ts.some((t) => ALLERGY_TAGS.includes(t))) otherAllergy = true; }
   }
   const m = String(meal || '').trim();
   // A meal is a dish she chose, not a need: only a diet name tags it
@@ -127,7 +137,7 @@ const personOf = (who, name, noteParts, structured, meal, text, allergenParts = 
   const mealTags = mealTag ? [mealTag] : [];
   mealTags.forEach((t) => tags.add(t));
   const all = [...tags].sort((a, b) => DIET_TAGS.indexOf(a) - DIET_TAGS.indexOf(b));
-  return { who, name, tags: all, allergies: all.filter((t) => ALLERGY_TAGS.includes(t) || asAllergy.has(t)), text, items, meal: m };
+  return { who, name, tags: all, allergies: all.filter((t) => ALLERGY_TAGS.includes(t) || asAllergy.has(t)), otherAllergy, text, items, meal: m };
 };
 /**
  * The people a guest row stands for, each with the DIET_TAGS they need
@@ -163,6 +173,18 @@ export function guestDietCounts(event) {
   return out;
 }
 
+/** guestDietCounts plus the pseudo-tag for an allergy the list cannot name. For the allergy readers only: the diet rows never see it. */
+export function guestNeedCounts(event) {
+  const out = { ...guestDietCounts(event) };
+  let other = 0;
+  for (const g of (Array.isArray(event && event.guests) ? event.guests : [])) {
+    if (!g || /^n/i.test(String(g.rsvp || ''))) continue;
+    for (const p of personNeeds(g)) if (p.otherAllergy) other += 1;
+  }
+  if (other) out[OTHER_ALLERGY] = other;
+  return out;
+}
+
 /** Guests who are coming (or have not answered) and have given no dietary word at all: no notes, no chips, no meal (the diet step's "3 haven't said"). */
 export function guestsSilentOnDiet(event) {
   let n = 0;
@@ -182,7 +204,8 @@ export const ALLERGY_TAGS = Object.freeze(['Nut allergy', 'Shellfish', 'Egg alle
 // The food step's answers: the Allergies decision's list, and the Diets list.
 // An allergy an older event stored on the combined `dietary` answer is still an
 // allergy by its name (ALLERGY_TAGS, the Allergies decision's own chips).
-export const isAllergyChoice = (o) => ALLERGY_TAGS.includes(String(o)) || ALLERGY_OPTIONS.includes(String(o));
+// Gluten-free ticked in the Dietary answer is a DIET (older playbooks and the trip's travelers write it): only the Celiac chip is the allergy (owner, 12/22/2026).
+export const isAllergyChoice = (o) => ALLERGY_OPTIONS.includes(String(o)) || (ALLERGY_TAGS.includes(String(o)) && String(o) !== 'Gluten-free');
 const _fc = (event) => ((event && event.foodChoices && typeof event.foodChoices === 'object') ? event.foodChoices : {});
 /** Every allergy the host ticked, in order, from the Allergies answer and any allergy kept on the old combined answer. */
 // The two keys that settle the allergies (owner, 12/22/2026), one word table. Where no allergy is known "Nobody" is true; where one is
@@ -192,7 +215,8 @@ export const ALL_ALLERGIES_LABEL = 'Those are all of them — noted';
 /** The allergies the HOST has named: chips picked on the Allergies call, plus any allergy row she gave a count. The one reader (the cook's note, allergyKnown). */
 export const hostAllergyNames = (event) => {
   const host = (event && event.dietCounts && typeof event.dietCounts === 'object') ? event.dietCounts : {};
-  return [...new Set([...allergyChoicesOf(event), ...Object.keys(host).filter((k) => ALLERGY_OPTIONS.includes(k) && Number(host[k]) > 0)])];
+  // A custom entry the host typed on the food sheet ("Peanut allergy") is an allergy by its own words, whatever the list names.
+  return [...new Set([...allergyChoicesOf(event), ...Object.keys(host).filter((k) => Number(host[k]) > 0 && (ALLERGY_OPTIONS.includes(k) || (!DIET_TAGS.includes(k) && allergyWordsIn(k))))])];
 };
 // A chip the host picked covers the reply that names the same thing; "Celiac" also covers a reply that asks for Gluten-free (the stricter care
 // covers the looser ask, never the reverse).
@@ -236,15 +260,18 @@ export function dietCountsFor(event) {
  * facts (ALLERGY_TAGS); omitted, both. Noting the diets never covers a guest's allergy, and the reverse.
  */
 export function unnotedGuestNeeds(event, kind) {
-  const guest = guestDietCounts(event);
+  const guest = guestNeedCounts(event);
   const host = (event && event.dietCounts && typeof event.dietCounts === 'object') ? event.dietCounts : {};
   const recorded = Array.isArray(event && event.dietaryNotedTags);
   const noted = new Set(recorded ? event.dietaryNotedTags : []);
-  const inKind = (k) => (kind === 'diets' ? !ALLERGY_TAGS.includes(k) : kind === 'allergies' ? ALLERGY_TAGS.includes(k) : true);
+  const inKind = (k) => (kind === 'diets' ? !isAllergyTag(k) : kind === 'allergies' ? isAllergyTag(k) : true);
   const named = allergiesNamedBy(event);
-  return Object.keys(guest).filter((k) => guest[k] > 0 && inKind(k) && !noted.has(k) && !named.includes(k) && !((Number(host[k]) || 0) > 0)
-    && (recorded || !(event && event.dietaryNoted) || ALLERGY_TAGS.includes(k)))
-    .sort((a, b) => DIET_TAGS.indexOf(a) - DIET_TAGS.indexOf(b));
+  // A host's count covers the guest's reply of the same name, except Gluten-free: a diet count never says the guest is celiac.
+  const counted = (k) => k !== 'Gluten-free' && k !== OTHER_ALLERGY && (Number(host[k]) || 0) > 0;
+  const rank = (k) => (DIET_TAGS.indexOf(k) < 0 ? 999 : DIET_TAGS.indexOf(k));
+  return Object.keys(guest).filter((k) => guest[k] > 0 && inKind(k) && !noted.has(k) && !named.includes(k) && !counted(k)
+    && (recorded || !(event && event.dietaryNoted) || isAllergyTag(k)))
+    .sort((a, b) => rank(a) - rank(b));
 }
 // TWO WORDS, NEVER ONE (owner, 12/13/2026 "Allergies are dangerous"; 12/22/2026). `dietaryNoted` is the DIETS' word
 // (every plan stored with it before 12/22 keeps that meaning, so its diets stay settled and its allergies ask again,
@@ -253,8 +280,8 @@ export function unnotedGuestNeeds(event, kind) {
 // One writer of the list (kind: 'diets' | 'allergies' | undefined = every kind guests reported), so the three patches below
 // state the flag they set and nothing else.
 const _noted = (event, kind, flag) => {
-  const guest = guestDietCounts(event);
-  const mine = Object.keys(guest).filter((k) => guest[k] > 0 && (!kind || (kind === 'diets' ? !ALLERGY_TAGS.includes(k) : ALLERGY_TAGS.includes(k))));
+  const guest = guestNeedCounts(event);
+  const mine = Object.keys(guest).filter((k) => guest[k] > 0 && (!kind || (kind === 'diets' ? !isAllergyTag(k) : isAllergyTag(k))));
   const kept = (Array.isArray(event && event.dietaryNotedTags) ? event.dietaryNotedTags : []);
   return { ...flag, dietaryNotedTags: [...new Set([...kept, ...mine])] };
 };

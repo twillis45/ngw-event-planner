@@ -2,14 +2,14 @@
 // What the food page says when a guest reports a need after Dietary needs was noted: who, what, and that the step is
 // open again, with the needs already noted beside the new one. PURE. The rule for "unnoted" is lib/dietRows
 // unnotedGuestNeeds; this only words it.
-import { unnotedGuestNeeds, personNeeds, ALLERGY_TAGS, anyDietFlagged, allergyChoicesOf } from './dietRows';
+import { unnotedGuestNeeds, personNeeds, isAllergyTag, OTHER_ALLERGY, anyDietFlagged, allergyChoicesOf } from './dietRows';
 import { itemDietaryFlags, DIET_KEYWORD_KEYS, dietaryNoted } from './playbooks';
 import { bringingRows } from './foodBringing';
 
 // "Shellfish" reads "Shellfish allergy"; "Nut allergy" and "Gluten-free" read as they are.
-const label = (t) => (ALLERGY_TAGS.includes(t) && !/allergy$|free$/i.test(t) ? t + ' allergy' : t);
+const label = (t) => (t === OTHER_ALLERGY ? 'An allergy' : isAllergyTag(t) && !/allergy$|free$/i.test(t) ? t + ' allergy' : t);
 const lower = (t) => label(t).replace(/^./, (c) => c.toLowerCase());
-const verb = (t) => (/allergy$/i.test(label(t)) ? 'has a ' + lower(t) : 'needs ' + lower(t));
+const verb = (t) => (t === OTHER_ALLERGY ? 'reported an allergy' : /allergy$/i.test(label(t)) ? 'has a ' + lower(t) : 'needs ' + lower(t));
 
 // What each need is called in "nothing with ...". A need not named here makes no claim about the menu.
 const THING = { 'Nut allergy': 'nuts', Shellfish: 'shellfish', 'Gluten-free': 'gluten', 'Egg allergy': 'egg', 'Soy allergy': 'soy', 'Sesame allergy': 'sesame', 'Fish allergy': 'fish', 'Dairy-free': 'dairy', 'Milk allergy': 'dairy' };
@@ -26,7 +26,7 @@ function reopenRows(fresh, fp) {
   if (checkable) {
     const hit = mine.filter((i) => fresh.some((t) => itemDietaryFlags(i.item, [t]).length)).map((i) => i.short || i.item);
     // An ALLERGY is never given an all-clear: matching dish NAMES cannot see a sauce, a hidden ingredient or cross-contact (owner 12/13).
-  const allergic = fresh.some((t) => ALLERGY_TAGS.includes(t));
+  const allergic = fresh.some((t) => isAllergyTag(t));
   const things = fresh.map((t) => THING[t]).join(' or ');
   rows.push({ label: 'On your menu', value: hit.length ? 'check ' + joinNames(hit) : allergic ? 'no dish name says ' + things + ' · read the labels' : 'nothing with ' + things });
   }
@@ -56,7 +56,7 @@ export function dietReopen(event, fp) {
   const who = {};
   for (const g of (Array.isArray(ev.guests) ? ev.guests : [])) {
     if (!g || /^n/i.test(String(g.rsvp || ''))) continue;
-    for (const p of personNeeds(g)) for (const t of p.tags) if (fresh.includes(t)) (who[t] = who[t] || []).push(p.name);
+    for (const p of personNeeds(g)) for (const t of [...p.tags, ...(p.otherAllergy ? [OTHER_ALLERGY] : [])]) if (fresh.includes(t)) (who[t] = who[t] || []).push(p.name);
   }
   const names = [...new Set(fresh.flatMap((t) => who[t] || []))];
   const one = fresh.length === 1 && names.length === 1 && names[0];
@@ -64,8 +64,8 @@ export function dietReopen(event, fp) {
   return {
     title: one ? names[0] + ' ' + verb(fresh[0]) + '.' : (fresh.length > 1 ? fresh.length : names.length || 1) + ' new needs from replies.',
     // An allergy is named an allergy and listed first (owner 12/13/2026); a diet is only a diet.
-    line: (fresh.some((t) => ALLERGY_TAGS.includes(t)) ? (ev.allergiesNoted ? 'Allergies were noted.' : 'A guest reported an allergy.') : 'Diets were noted.') + ' It’s open again until you note ' + (fresh.length > 1 || !one ? 'these' : 'this one') + '.',
-    chips: [...noted.map((t) => ({ label: label(t), isNew: false, allergy: ALLERGY_TAGS.includes(t) })), ...fresh.map((t) => ({ label: label(t), isNew: true, allergy: ALLERGY_TAGS.includes(t) }))]
+    line: (fresh.some((t) => isAllergyTag(t)) ? (ev.allergiesNoted ? 'Allergies were noted.' : 'A guest reported an allergy.') : 'Diets were noted.') + ' It’s open again until you note ' + (fresh.length > 1 || !one ? 'these' : 'this one') + '.',
+    chips: [...noted.map((t) => ({ label: label(t), isNew: false, allergy: isAllergyTag(t) })), ...fresh.map((t) => ({ label: label(t), isNew: true, allergy: isAllergyTag(t) }))]
       .sort((a, b) => b.allergy - a.allergy),
     rows: reopenRows(fresh, fp),
     ...tellOf(fresh, fp),

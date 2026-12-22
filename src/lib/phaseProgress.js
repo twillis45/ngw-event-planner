@@ -301,7 +301,9 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
       ? {
         // The call's own question is its one name (cohesion F2): the hero
         // asks the same reader, so this row and the NEXT pill cannot drift.
-        label: `${(() => { const q = foodCallQuestion(ev, activeChoices.map((c) => c.id), now); return q ? q.replace(/\.+$/, '') : "Decide what you're serving"; })()} · ${activeChoices.length} open`,
+        // The question names a call that is NOT the allergy step while any other call is open: the allergy gate raises its own ask, and the
+        // summary keeps the rest (CommandCenter's record-level dedup), so the words must be the rest's (12/22/2026).
+        label: `${(() => { const q = foodCallQuestion(ev, (activeChoices.some((c) => !isAllergyDecision(c)) ? activeChoices.filter((c) => !isAllergyDecision(c)) : activeChoices).map((c) => c.id), now); return q ? q.replace(/\.+$/, '') : "Decide what you're serving"; })()} · ${activeChoices.length} open`,
         route: { tab: 'Planning', focusField: 'food-plan' },
         // WAVE-6: the exact choice records the "N open" count claims — the same
         // ids playbookDecisionBoard rows carry, so record-level dedup can
