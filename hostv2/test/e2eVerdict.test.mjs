@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { verdict, countBlobs } from '../scripts/e2eVerdict.mjs';
-import { LIST, BASELINE } from '../scripts/checkKnownRed.mjs';
+import { LIST, BASELINE, errorFingerprint } from '../scripts/checkKnownRed.mjs';
 
 const T = (projectName, status) => ({ projectName, status, expectedStatus: 'passed', results: [{ status: status === 'unexpected' ? 'failed' : 'passed' }] });
 const merged = (cells) => ({
@@ -112,5 +112,138 @@ describe('e2eVerdict: the command line, real exit codes', () => {
   });
   it('a cancelled shard exits 1', () => {
     expect(cli(report([listedCell()]), blobs(36), ['--shard-result=cancelled']).status).toBe(1);
+  });
+});
+
+describe('e2eVerdict: failure fingerprints (Opus audit 12/22/2026)', () => {
+  const E1 = { message: 'Error: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 2', snippet: '> 10 |  await expect(a).toBe(1);' };
+  const E2 = { message: 'Error: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 3', snippet: '> 10 |  await expect(a).toBe(1);' };
+  const rep = (...errs) => {
+    const r = merged([['ok', 'desktop', 'expected'], ['old red', 'desktop', 'unexpected']]);
+    r.suites[0].specs[1].tests[0].results = errs.map((e) => ({ status: 'failed', error: e, errors: [e] }));
+    return r;
+  };
+  const entry = (...f) => ({ entries: [{ id: id('old red'), kind: 'playwright', area: 'a', cause: 'c', fingerprints: f }] });
+  it('same fingerprint passes; a listed cell failing for a NEW reason is UNLISTED and the verdict fails', () => {
+    expect(run({ report: rep(E1), list: entry(errorFingerprint(E1)) }).ok).toBe(true);
+    const v = run({ report: rep(E2), list: entry(errorFingerprint(E1)) });
+    expect(v.ok).toBe(false);
+    expect(v.problems.join('\n')).toContain('NEW reason');
+    expect(v.problems.join('\n')).toContain(id('old red'));
+  });
+  it('a second attempt with a new reason fails', () => {
+    expect(run({ report: rep(E1, E2), list: entry(errorFingerprint(E1)) }).ok).toBe(false);
+  });
+  it('the old-baseline list is read too, and an id in both lists fails', () => {
+    const oldL = { ...entry(errorFingerprint(E1)), expires: '2027-01-15' };
+    const now = new Date('2026-12-22');
+    expect(run({ report: rep(E1), list: list(), oldList: oldL, now }).ok).toBe(true);
+    expect(run({ report: rep(E2), list: list(), oldList: oldL, now }).ok).toBe(false);
+    expect(run({ report: rep(E1), list: list(id('old red')), oldList: oldL, now }).ok).toBe(false);
+  });
+  it('an unfingerprinted entry stays id-only and is counted in the output', () => {
+    const v = run({ report: rep(E2), list: list(id('old red')) });
+    expect(v.ok).toBe(true);
+    expect(v.lines.join('\n')).toContain('no fingerprint');
+  });
+});
+
+describe('e2eVerdict: old-baseline expiry, staleness, defects, release (Opus audit 12/22/2026)', () => {
+  const E1 = { message: 'Error: boom\n\nExpected: 1', snippet: '> 10 |  await expect(a).toBe(1);' };
+  const redRep = () => {
+    const r = merged([['ok', 'desktop', 'expected'], ['old red', 'desktop', 'unexpected']]);
+    r.suites[0].specs[1].tests[0].results = [{ status: 'failed', error: E1, errors: [E1] }];
+    return r;
+  };
+  const oldL = (o = {}) => ({ expires: '2027-01-15', entries: [{ id: id('old red'), kind: 'playwright', causeId: 'C24', disposition: 'defect', fingerprints: [errorFingerprint(E1)] }], ...o });
+  const at = (d, extra = {}) => run({ report: redRep(), list: list(), oldList: oldL(), now: new Date(d), ...extra });
+  it('expiry: 2027-01-15 passes, 2027-01-16 fails, a missing date fails, an empty list never expires', () => {
+    expect(at('2027-01-15T23:00:00Z').ok).toBe(true);
+    const v = at('2027-01-16T00:00:00Z');
+    expect(v.ok).toBe(false); expect(v.problems.join('\n')).toContain('EXPIRED');
+    expect(run({ report: redRep(), list: list(), oldList: oldL({ expires: undefined }), now: new Date('2026-12-22') }).problems.join('\n')).toContain('"expires"');
+    expect(run({ report: merged([['ok', 'desktop', 'expected']]), list: list(), oldList: { entries: [] }, now: new Date('2031-01-01'), shardResult: 'success' }).ok).toBe(true);
+  });
+  it('a STALE old-baseline entry (its cell passes) FAILS here, while a stale MAIN-list entry stays a notice', () => {
+    const green = merged([['ok', 'desktop', 'expected'], ['old red', 'desktop', 'expected']]);
+    const v = run({ report: green, list: list(), oldList: oldL(), now: new Date('2026-12-22'), shardResult: 'success' });
+    expect(v.ok).toBe(false); expect(v.problems.join('\n')).toContain('STALE old-baseline');
+    expect(run({ report: green, list: list(id('old red')), shardResult: 'success' }).ok).toBe(true);
+  });
+  it('the summary line counts known failures and confirmed defects within them', () => {
+    const two = merged([['ok', 'desktop', 'expected'], ['old red', 'desktop', 'unexpected'], ['main red', 'desktop', 'unexpected']]);
+    two.suites[0].specs[1].tests[0].results = [{ status: 'failed', error: E1, errors: [E1] }];
+    const v = run({ report: two, list: list(id('main red')), oldList: oldL(), now: new Date('2026-12-22') });
+    expect(v.summary).toBe('2 known failures, 1 confirmed defects');
+    expect(v.lines).toContain(v.summary);
+    const stale = run({ report: two, list: list(id('main red')), oldList: oldL({ entries: [{ ...oldL().entries[0], disposition: 'stale' }] }), now: new Date('2026-12-22') });
+    expect(stale.summary).toBe('2 known failures, 0 confirmed defects');
+  });
+  it('--release: ANY old-baseline entry blocks on main, an empty list and a non-release run do not', () => {
+    const v = at('2026-12-22', { release: true });
+    expect(v.ok).toBe(false); expect(v.problems.join('\n')).toContain('RELEASE BLOCKED');
+    expect(at('2026-12-22').ok).toBe(true);
+    expect(run({ report: merged([['ok', 'desktop', 'expected']]), list: list(), oldList: { entries: [] }, release: true, shardResult: 'success' }).ok).toBe(true);
+  });
+  it('--release: a "defect" disposition in the main list blocks too', () => {
+    const l = { entries: [{ id: id('main red'), area: 'a', cause: 'c', disposition: 'defect' }] };
+    const rep = merged([['ok', 'desktop', 'expected'], ['main red', 'desktop', 'unexpected']]);
+    expect(run({ report: rep, list: l, release: true }).ok).toBe(false);
+    expect(run({ report: rep, list: l }).ok).toBe(true);
+  });
+  it('the command line: --release exits 1 against the real (empty) lists only if they hold entries; it exits 0 now', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'e2er-'));
+    const bd = fs.mkdtempSync(path.join(dir, 'b-')); for (let i = 0; i < 36; i++) fs.writeFileSync(path.join(bd, `r-${i}.zip`), 'x');
+    const f = path.join(dir, 'm.json'); fs.writeFileSync(f, JSON.stringify(merged([['ok', 'desktop', 'expected']])));
+    const go = (...x) => spawnSync('node', [new URL('../scripts/e2eVerdict.mjs', import.meta.url).pathname, f, `--blobs-dir=${bd}`, '--expect=36', '--shard-result=success', ...x], { encoding: 'utf8' });
+    expect(go().status).toBe(0);
+    expect(go('--release').status).toBe(0);
+    expect(go().stdout).toContain('known failures');
+  });
+});
+
+describe('e2eVerdict: every error of an attempt counts, old entries need a fingerprint, release is pinned (Opus review 12/22/2026)', () => {
+  const E1 = { message: 'Error: boom\n\nExpected: 1', snippet: '> 10 |  await expect(a).toBe(1);' };
+  const E3 = { message: 'Error: soft one\n\nExpected: 9', snippet: '> 20 |  await expect.soft(b).toBe(9);' };
+  const withErrors = (...errs) => {
+    const r = merged([['ok', 'desktop', 'expected'], ['old red', 'desktop', 'unexpected']]);
+    r.suites[0].specs[1].tests[0].results = [{ status: 'failed', error: errs[0], errors: errs }];
+    return r;
+  };
+  const entry = (...f) => ({ entries: [{ id: id('old red'), kind: 'playwright', area: 'a', cause: 'c', fingerprints: f }] });
+  it('a known first error PLUS a brand-new second error (expect.soft, teardown) is UNLISTED; the same errors pass', () => {
+    const l = entry(errorFingerprint(E1));
+    expect(run({ report: withErrors(E1), list: l }).ok).toBe(true);
+    const v = run({ report: withErrors(E1, E3), list: l });
+    expect(v.ok).toBe(false); expect(v.problems.join('\n')).toContain('NEW reason');
+    expect(run({ report: withErrors(E1, E3), list: entry(errorFingerprint(E1), errorFingerprint(E3)) }).ok).toBe(true);
+  });
+  it('an old-baseline entry WITHOUT a fingerprint fails the verdict', () => {
+    const v = run({ report: withErrors(E1), list: list(), oldList: { expires: '2027-01-15', entries: [{ id: id('old red'), causeId: 'C24', disposition: 'defect' }] }, now: new Date('2026-12-22') });
+    expect(v.ok).toBe(false); expect(v.problems.join('\n')).toContain('no fingerprint');
+  });
+  it('the summary does not claim "0 confirmed defects" when there are no old-baseline entries', () => {
+    const v = run({ report: withErrors(E1), list: list(id('old red')) });
+    expect(v.summary).toContain('n/a'); expect(v.summary).not.toContain('0 confirmed');
+  });
+  it('checks.yml passes --release exactly when ref or base_ref is main (pinned text)', () => {
+    const yml = fs.readFileSync(new URL('../../.github/workflows/checks.yml', import.meta.url), 'utf8');
+    const step = yml.split('\n').find((l) => l.includes('node hostv2/scripts/e2eVerdict.mjs'));
+    expect(step).toContain("${{ (github.ref == 'refs/heads/main' || github.base_ref == 'main') && '--release' || '' }}");
+    expect(step.trim().startsWith('- run:')).toBe(true); // a commented-out step is not a step
+    expect(step).not.toContain('old-list'); // CI runs the committed (empty) old list, never a passed-in one
+  });
+  describe('the command line with a POPULATED old list', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'e2eo-'));
+    const bd = fs.mkdtempSync(path.join(dir, 'b-')); for (let i = 0; i < 36; i++) fs.writeFileSync(path.join(bd, `r-${i}.zip`), 'x');
+    const f = path.join(dir, 'm.json'); fs.writeFileSync(f, JSON.stringify(withErrors(E1)));
+    const ol = path.join(dir, 'old.json');
+    fs.writeFileSync(ol, JSON.stringify({ count: 1, expires: '2999-01-01', entries: [{ id: id('old red'), kind: 'playwright', causeId: 'C24', disposition: 'defect', fingerprints: [errorFingerprint(E1)] }] }));
+    const go = (...x) => spawnSync('node', [new URL('../scripts/e2eVerdict.mjs', import.meta.url).pathname, f, `--blobs-dir=${bd}`, '--expect=36', '--shard-result=failure', `--old-list=${ol}`, ...x], { encoding: 'utf8' });
+    it('without --release exits 0; with --release exits 1 and says RELEASE BLOCKED', () => {
+      expect(go().status, go().stderr).toBe(0);
+      const r = go('--release');
+      expect(r.status).toBe(1); expect(r.stderr).toContain('RELEASE BLOCKED');
+    });
   });
 });

@@ -10,13 +10,16 @@
 //   (e) report.errors (a globalSetup or webServer failure still writes a blob and a few cells; it must not read as "just the listed red")
 //   (f) a test that was expected to run and has no result, or only skipped/interrupted ones (it never ran, e.g. a bail-out)
 // and passes when every red cell is listed. It prints each unlisted failure. Listed-and-still-red cells are counted, not hidden.
-// Stale entries (listed but now passing) are printed as a notice only here: the shrink rules (stale, baseline, duplicates) stay
-// where they were, in checkKnownRed.mjs and the vitest gate.
-// usage: node scripts/e2eVerdict.mjs <merged.json> --blobs-dir=<dir> --expect=<n> [--shard-result=<success|failure|cancelled|skipped>]
+// Stale entries of the MAIN list (listed but now passing) are a notice only here: the vitest gate owns that list's shrink rules. The
+// vitest gate never sees a Playwright cell, so a stale OLD-baseline entry (its cell passes) FAILS here instead.
+//   (g) knownRedOldBaseline.json expired (expiryProblems; `now` is injected for the test)
+//   (h) a stale old-baseline entry
+//   (i) --release (ref or base_ref is main): ANY old-baseline entry, or any entry with disposition "defect", fails: it must not ship
+// usage: node scripts/e2eVerdict.mjs <merged.json> --blobs-dir=<dir> --expect=<n> [--shard-result=<success|failure|cancelled|skipped>] [--release]
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { evaluate, results, LIST, BASELINE } from './checkKnownRed.mjs';
+import { evaluate, results, expiryProblems, entryFps, LIST, BASELINE, OLD_LIST } from './checkKnownRed.mjs';
 
 // Playwright's blob reporter writes one report-*.zip per shard.
 export const countBlobs = (dir) => {
@@ -40,8 +43,15 @@ export function neverRan(report) {
 }
 
 // -> { ok, problems: string[], lines: string[] }
-export function verdict({ report, list, baseline, blobCount, expectBlobs, shardResult }) {
-  const problems = []; const lines = [];
+export function verdict({ report, list, baseline, oldList, blobCount, expectBlobs, shardResult, now = new Date(), release = false }) {
+  const problems = []; const lines = []; let summary = '';
+  problems.push(...expiryProblems(oldList || { entries: [] }, now));
+  const unfp = ((oldList && oldList.entries) || []).filter((e) => !entryFps(e).length);
+  if (unfp.length) problems.push(`${unfp.length} old-baseline entr${unfp.length === 1 ? 'y has' : 'ies have'} no fingerprint (an old-baseline entry never matches by id alone):\n${unfp.slice(0, 20).map((e) => '  ' + e.id).join('\n')}`);
+  if (release) {
+    const blocked = [...((oldList && oldList.entries) || []).map((e) => `old baseline: ${e.id}`), ...[...((list && list.entries) || [])].filter((e) => e.disposition === 'defect').map((e) => `defect: ${e.id}`)];
+    if (blocked.length) problems.push(`RELEASE BLOCKED (ref or base_ref is main): ${blocked.length} old-baseline entr${blocked.length === 1 ? 'y' : 'ies'} or confirmed defect(s) may not ship:\n${blocked.slice(0, 20).map((x) => '  ' + x).join('\n')}`);
+  }
   if (shardResult === 'cancelled') problems.push('an e2e shard was CANCELLED: no verdict exists for its slice (timeout or superseded run)');
   if (blobCount < expectBlobs) problems.push(`missing blobs: ${blobCount} of ${expectBlobs} shard reports arrived, so part of the suite was never measured`);
   if (report) {
@@ -52,14 +62,21 @@ export function verdict({ report, list, baseline, blobCount, expectBlobs, shardR
     const n = (k) => (Number.isFinite(s[k]) ? s[k] : -1);
     lines.push(`e2e MERGED TOTAL — ${n('expected')} passed · ${n('skipped')} skipped · ${n('unexpected')} failed · ${n('flaky')} flaky`);
     if (n('expected') <= 0) problems.push('the merged report contains no passing tests: the blobs are empty or did not merge');
-    const r = evaluate([report], list, baseline);
+    const r = evaluate([report], list, baseline, [], oldList);
+    if (r.overlap.length) problems.push(`${r.overlap.length} id(s) are in both knownRed.json and knownRedOldBaseline.json:\n${r.overlap.slice(0, 20).map((x) => '  ' + x).join('\n')}`);
     const failed = [...results(report)].filter(([, st]) => st === 'failed').length;
     if (shardResult === 'failure' && failed === 0) problems.push('a shard FAILED but the merged report has no failing cell: nothing listed explains it (setup, build or runner failure)');
-    if (r.newFailures.length) problems.push(`${r.newFailures.length} UNLISTED failure(s), not in knownRed.json:\n${r.newFailures.map((x) => '  ' + x).join('\n')}`);
-    lines.push(`known red: ${r.stillRed.length} of ${failed} failing cell(s) are listed and ignored; ${r.stale.length} listed entr${r.stale.length === 1 ? 'y' : 'ies'} now pass (notice only; the vitest gate owns staleness)`);
+    if (r.mismatch.length) problems.push(`${r.mismatch.length} LISTED cell(s) fail for a NEW reason (the failure fingerprint differs from the entry's, so the cell is treated as unlisted):\n${r.mismatch.slice(0, 20).map((x) => '  ' + x).join('\n')}`);
+    if (r.newFailures.length) problems.push(`${r.newFailures.length} UNLISTED failure(s), not in knownRed.json / knownRedOldBaseline.json (or listed with a different fingerprint):\n${r.newFailures.map((x) => '  ' + x).join('\n')}`);
+    lines.push(`known red: ${r.noFingerprint} listed Playwright entr${r.noFingerprint === 1 ? 'y has' : 'ies have'} no fingerprint (id-only matching)`);
+    if (r.staleOld.length) problems.push(`${r.staleOld.length} STALE old-baseline entr${r.staleOld.length === 1 ? 'y' : 'ies'} (the cell now passes; the vitest gate never sees Playwright cells, so this is the only place it is caught): delete from knownRedOldBaseline.json and lower its ceiling:\n${r.staleOld.map((x) => '  ' + x).join('\n')}`);
+    const oldIds = new Set(((oldList && oldList.entries) || []).map((e) => e.id));
+    summary = oldIds.size ? `${r.stillRed.length} known failures, ${r.defects.filter((i) => oldIds.has(i)).length} confirmed defects` : `${r.stillRed.length} known failures, confirmed defects n/a (no old-baseline entries)`;
+    lines.push(summary);
+    lines.push(`known red: ${r.stillRed.length} of ${failed} failing cell(s) are listed and ignored; ${r.stale.length} listed entr${r.stale.length === 1 ? 'y' : 'ies'} now pass (main list: notice only, the vitest gate owns it; old baseline: failed above)`);
     if (r.stale.length) lines.push('stale (now passing):\n' + r.stale.map((x) => '  ' + x).join('\n'));
   } else problems.push('no merged report to read');
-  return { ok: problems.length === 0, problems, lines };
+  return { ok: problems.length === 0, problems, lines, summary };
 }
 
 function main(argv) {
@@ -72,12 +89,14 @@ function main(argv) {
     report,
     list: JSON.parse(fs.readFileSync(LIST, 'utf8')),
     baseline: JSON.parse(fs.readFileSync(BASELINE, 'utf8')),
+    oldList: JSON.parse(fs.readFileSync(arg('old-list') || OLD_LIST, 'utf8')), // --old-list: a test hook for a populated file
     blobCount: countBlobs(arg('blobs-dir')),
     expectBlobs: Number(arg('expect')),
     shardResult: arg('shard-result'),
+    release: argv.includes('--release'),
   });
   for (const l of v.lines) console.log(l);
-  if (process.env.GITHUB_STEP_SUMMARY && v.lines[0]) { try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### ${v.lines[0]}\n`); } catch { /* not fatal */ } }
+  if (process.env.GITHUB_STEP_SUMMARY && v.lines[0]) { try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### ${v.lines[0]}\n${v.summary ? `${v.summary}\n` : ''}`); } catch { /* not fatal */ } }
   for (const p of v.problems) console.error(`::error::${p}`);
   return v.ok ? 0 : 1;
 }
