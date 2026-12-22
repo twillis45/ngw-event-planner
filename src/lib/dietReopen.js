@@ -42,7 +42,7 @@ function tellOf(fresh, fp, said_) {
   if (!n) return { tell: null, foot: null };
   // The draft carries the guest's FULL words for a reply the list cannot name (never the trimmed label, which can cut the allergen off); a footnote that says so.
   const said = fresh.some(isOther);
-  const needs = fresh.map((t) => (isOther(t) ? '“' + ((said_ && said_[t]) || otherAllergyName(t)) + '”' : lower(t))).join(' and ');
+  const needs = fresh.map((t) => (isOther(t) && said_ && said_[t] ? '“' + said_[t] + '”' : lower(t))).join(' and ');
   return {
     tell: { count: n, text: 'Heads up for the food: a guest coming ' + (said ? 'wrote ' : 'needs ') + needs + '. Please check what you’re bringing and let me know if anything has it.' },
     foot: said ? 'Their words are included. Bringers aren’t told unless you send it.' : 'Their words, as they wrote them, stay on this page. Bringers aren’t told unless you send it.',

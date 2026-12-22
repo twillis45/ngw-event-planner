@@ -4,6 +4,7 @@
 import { allergiesNoted, allergyKnown } from '../playbooks';
 import { dietTagsFor, ALLERGY_TAGS, guestNeedCounts, personNeeds } from '../dietRows';
 import { allergyKeyPatch } from '../playbooks';
+import { dietReopen } from '../dietReopen';
 import { useFrozenClock, daysFromNow } from '../../testUtils/frozenClock';
 
 useFrozenClock();
@@ -154,5 +155,39 @@ describe('(r12) a gluten or wheat allergy is its own need, never covered by the 
   });
   test('"gluten-free" alone stays a diet and "wheat" alone is not a gluten allergy reply', () => {
     expect(Object.keys(guestNeedCounts(ev('gluten-free'))).filter((k) => /^Other allergy/.test(k))).toEqual([]);
+  });
+});
+
+// ─── ROUND 13: a gluten or wheat allergy, said any way, is never hidden by a noted gluten-free diet ───
+describe('(r13) a gluten allergy after a noted gluten-free guest asks again', () => {
+  const noted0 = () => { const a = ev('gluten free'); return { ...a, ...allergyKeyPatch(a).patch }; };
+  const withGuest = (g) => { const n = noted0(); return { ...n, guests: [...n.guests, { id: 'b', name: 'Ben', rsvp: 'yes', ...g }] }; };
+  test('the RSVP chip "Wheat / gluten" reopens', () => {
+    const e = withGuest({ allergens: ['Wheat / gluten'] });
+    expect(allergiesNoted(e)).toBe(false);
+  });
+  test.each(['severe gluten', 'no wheat (severe)', 'allergies: gluten', 'gluten allergic', 'gluten-free (severe)', 'allergic to nuts and gluten', 'wheat allergy', 'celiac'])('"%s" reopens', (needs) => {
+    expect(allergiesNoted(withGuest({ needs }))).toBe(false);
+  });
+  test('a plus-one\'s "severe gluten" reopens', () => {
+    expect(allergiesNoted(withGuest({ needs: 'vegan', plusOneNeeds: 'severe gluten' }))).toBe(false);
+  });
+  test('"allergic to nuts and gluten" reopens even when the nuts are also noted', () => {
+    const n = noted0();
+    const e = { ...n, dietaryNotedTags: [...(n.dietaryNotedTags || []), 'Nut allergy'], guests: [...n.guests, { id: 'b', name: 'Ben', rsvp: 'yes', needs: 'allergic to nuts and gluten' }] };
+    expect(allergiesNoted(e)).toBe(false);
+  });
+  test.each([['gluten free'], ['no gluten'], ['wheat'], ['nut allergy, gluten free']])('"%s" adds no extra ask once noted', (needs) => {
+    const a = ev(needs);
+    expect(allergiesNoted({ ...a, ...allergyKeyPatch(a).patch })).toBe(true);
+  });
+  test('Gluten-free beside a Peanut chip adds no extra ask once noted', () => {
+    const a = dg({ diets: ['Gluten-free'], allergens: ['Peanut'] });
+    expect(allergiesNoted({ ...a, ...allergyKeyPatch(a).patch })).toBe(true);
+  });
+  test('the bringers\' draft does not put a chip label in quotation marks', () => {
+    const e = { ...ev(''), guests: [{ id: 'b', name: 'Ben', rsvp: 'yes', allergens: ['Wheat / gluten'] }], allergiesNoted: true, dietaryNotedTags: [] };
+    const r = dietReopen(e, { list: [{ id: 'd1', name: 'Salad', broughtByCommunity: true }] });
+    expect(r.tell.text).not.toMatch(/[“"]/);
   });
 });

@@ -207,7 +207,13 @@ const replyAllergyKey = (text, gid) => {
   return otherAllergyTag(n + (!namesAllergy(text) && gid != null ? ' @@' + gid : ''));
 };
 const CELIAC_KEY = 'celiac, gluten or wheat allergy';
-const GLUTEN_ALLERGY = /\b(gluten|wheat)\s+(allergy|allergies|intolerance)\b|\ballerg\w*\s+(to\s+)?(gluten|wheat)\b/i;
+const saysAllergy = (t) => ALLERGY_WORDS.test(t) || SEVERITY.test(t);
+/** Does anything this person wrote say gluten or wheat AND allergy/severity, in any phrasing? ("gluten-free" alone is the diet.) */
+const glutenAllergy = (parts) => {
+  const all = normReply(parts.join(', '));
+  if (/\b(gluten|wheat)\b(?![- ]?free)/i.test(all) && saysAllergy(all)) return true;
+  return all.split(/[,;\n]/).some((p) => /\b(gluten|wheat)\b/i.test(p) && saysAllergy(p));
+};
 const personOf = (who, name, noteParts, structured, meal, text, allergenParts = [], gid = null) => {
   const tags = new Set();
   const asAllergy = new Set();
@@ -229,7 +235,7 @@ const personOf = (who, name, noteParts, structured, meal, text, allergenParts = 
   // The dairy context is the WHOLE person: needs, Diets entries and allergen chips together (a ListField splits "nuts and dairy" into two entries).
   if (dairyCtx([text, ...structured, ...allergenParts].join(', '))) { tags.add('Milk allergy'); asAllergy.add('Milk allergy'); }
   // Celiac, and a gluten or wheat ALLERGY, are their own need, not the gluten-free diet: a noted "gluten free" never covers a later one. (The Celiac chip covers both.)
-  if (/\b(celiac|coeliac)\b/i.test([text, ...structured, ...allergenParts].join(' ')) || GLUTEN_ALLERGY.test([text, ...structured].join(' '))) otherAllergies.add(otherAllergyTag(CELIAC_KEY));
+  if (/\b(celiac|coeliac)\b/i.test([text, ...structured, ...allergenParts].join(' ')) || glutenAllergy([text, ...structured, ...allergenParts]) || allergenParts.some((p) => tagsOfList(p).includes('Gluten-free'))) otherAllergies.add(otherAllergyTag(CELIAC_KEY));
   const m = String(meal || '').trim();
   // A meal is a dish she chose, not a need: only a diet name tags it
   // ("Vegetarian"); "Shrimp pasta" is not a shellfish allergy.
@@ -319,7 +325,7 @@ export const hostAllergyNames = (event) => {
 };
 // A chip the host picked covers the reply that names the same thing; "Celiac" also covers a reply that asks for Gluten-free (the stricter care
 // covers the looser ask, never the reverse).
-const CHIP_COVERS = Object.freeze({ Celiac: ['Gluten-free', OTHER_ALLERGY + ': celiac, gluten or wheat allergy'] });
+const CHIP_COVERS = Object.freeze({ Celiac: ['Gluten-free', otherAllergyTag(CELIAC_KEY)] });
 export const allergiesNamedBy = (event) => {
   if (event && event.allergiesAskAgain) return [];   // a copy's picks are last time's: visible, but they answer nothing until she confirms
   const named = allergyChoicesOf(event);
