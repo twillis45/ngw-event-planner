@@ -6350,7 +6350,7 @@ export default function HostShellV2() {
       // title ladder — "Decide the menu." — over the grill master, the bartender
       // or the Super Bowl. When the panel it opens (wiredKind 'food' →
       // foodND(records), the same builder) shows a playbook call, the headline is
-      // that call's question. The generic trio has none and keeps the ladder.
+      // that call's question; the generic trio declares its own (FOOD_SOURCING_ASK).
       // phase:food with records is not this path: there the record line names
       // the question beside its count (owner's iPad ruling, 11/21/2026).
       actionAsk: (a) => {

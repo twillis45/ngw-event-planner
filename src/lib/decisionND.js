@@ -48,10 +48,11 @@ export function boardDecisionND(event, dec) {
 // THE QUESTION A FOOD PANEL ASKS, or null (audit 2 lane A P2-1). "Decide the
 // menu." headlined the grill master, the bartender and the Super Bowl: the food
 // cue's editor shows a playbook call, but its headline came from the title
-// ladder. A call's own ask, else its label as a question; the generic trio
-// (phase:food) and a call already answered have none.
+// ladder. A call's own ask, else its label as a question; a call already
+// answered has none. The generic trio declares its own ask (FOOD_SOURCING_ASK,
+// owner 12/22/2026); the restaurant variant of phase:food declares none.
 export function foodPanelQuestion(nd) {
-  if (!nd || nd.id === 'phase:food' || nd.selected != null) return null;
+  if (!nd || nd.selected != null) return null;
   return normalizeAsk(nd.ask) || (nd.label ? questionFrom(nd.label) : null);
 }
 
@@ -60,7 +61,7 @@ export function foodPanelQuestion(nd) {
 // renders (foodDecisionND over the board's open and locked rows), read through
 // foodPanelQuestion. The ledger's cue ("<question> · N open") and the hero
 // record both read this, so the part-by-part row, the NEXT pill, the hero and
-// Calls to make say one name. Null for the generic trio or an answered call.
+// Calls to make say one name. Null for the restaurant variant or an answered call.
 export function foodCallQuestion(event, claimed, asOf) {
   try {
     const board = playbookDecisionBoard(event, asOf) || {};
@@ -74,6 +75,8 @@ export function foodCallQuestion(event, claimed, asOf) {
 // cooking for that many is a lot to own on the day, so most hosts hand it to a
 // caterer. Below that, honest ask-mode.
 export const FOOD_SOURCING_OPTIONS = [['We’ll cook it', 'host cooks'], ['A caterer handles it', 'caterer'], ['Potluck', 'potluck']];
+// The trio's own question, authored here beside its options like the playbook's food asks.
+export const FOOD_SOURCING_ASK = 'Who’s making the food?';
 const FOOD_SOURCING_NOTES = {
   'host cooks': 'Most control, most work on the day — best when the count is small.',
   'caterer': 'Hands-off on the day; the biggest line in the food budget.',
@@ -156,6 +159,7 @@ export function foodDecisionND(event, guests, boardRows, claimed) {
     id: 'phase:food',
     options: FOOD_SOURCING_OPTIONS.map(([label, value]) => ({ value, label, note: FOOD_SOURCING_NOTES[value] || null })),
     proposed,
+    ask: FOOD_SOURCING_ASK,
     selected: ((event && event.foodChoices) || {}).sourcing || null,
     why: proposed ? null : 'How you handle the food shapes both the budget and your day-of workload.',
   };

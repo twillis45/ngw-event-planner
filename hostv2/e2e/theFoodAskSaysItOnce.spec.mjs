@@ -72,10 +72,12 @@ test('the ruled food card names its call once, under a food-calls headline', asy
 });
 
 test('a cook, cater or potluck call is not headlined "Decide the menu."', async ({ page }) => {
-  await boot(page, seed('Dinner Party', 'ev-food-trio'));
+  // The allergy ask comes first and is its own answer (owner, 12/22/2026: diets never settle allergies), so the seed carries it and the food ask is the one on the hero.
+  await boot(page, seed('Dinner Party', 'ev-food-trio', { allergiesNoted: true }));
   const hero = page.locator('.escreen.on').first();
   await expect(hero.locator('.decopt').filter({ hasText: /We’ll cook it/ })).toBeVisible();
   await expect(hero.locator('h2.ask')).not.toHaveText(/Decide the menu/);
+  await expect(hero.locator('h2.ask')).toHaveText('Who’s making the food?');
 });
 
 // ONE ITEM IS ONE ITEM (audit 2 lane A P2-3, 11/22/2026): Client Dinner read
