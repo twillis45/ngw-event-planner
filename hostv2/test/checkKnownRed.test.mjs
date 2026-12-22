@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { evaluate, results, detectKind } from '../scripts/checkKnownRed.mjs';
+import { evaluate, results, detectKind, errorFingerprint } from '../scripts/checkKnownRed.mjs';
 
 const pw = (cells) => ({
   config: {},
@@ -98,5 +98,73 @@ describe('checkKnownRed: the command line exits non-zero on each, zero on clean'
   it('exit 0 when only listed tests fail', () => {
     const r = run(write('ok.json', report([cell(pwId, 'unexpected')])));
     expect(r.status, r.stdout).toBe(0);
+  });
+});
+
+// ─── FINGERPRINTS (Opus audit 12/22/2026): a listed cell that fails for a NEW reason is no longer "still the known red" ───
+const ERR = (msg, src = 'await expect(a).toBe(1);') => ({ message: msg, snippet: `   9 |  x\n> 10 |  ${src}\n     |  ^` });
+const att = (e, status = 'failed') => ({ status, error: e, errors: [e] });
+const fpReport = (...attempts) => ({ suites: [{ title: 'x.spec.mjs', file: 'x.spec.mjs', specs: [{ title: 'red one', file: 'x.spec.mjs', tests: [{ projectName: 'desktop', status: 'unexpected', results: attempts }] }] }] });
+const E1 = ERR('Error: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 2\n\nCall log:\n  - waiting 5000ms');
+const E2 = ERR('Error: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 3');
+const withFp = (...f) => ({ entries: [{ id: RED, area: 'a', cause: 'c', kind: 'playwright', fingerprints: f }] });
+describe('checkKnownRed: fingerprints (red-proof)', () => {
+  const fp1 = errorFingerprint(E1);
+  it('the same failure matches: still listed, not new', () => {
+    const r = evaluate([fpReport(att(E1))], withFp(fp1), { entries: 1 });
+    expect(r.newFailures).toEqual([]); expect(r.stillRed).toEqual([RED]); expect(r.mismatch).toEqual([]);
+  });
+  it('a DIFFERENT failure on a listed cell makes it unlisted (a new failure)', () => {
+    const r = evaluate([fpReport(att(E2))], withFp(fp1), { entries: 1 });
+    expect(r.newFailures).toEqual([RED]); expect(r.mismatch).toEqual([RED]); expect(r.stillRed).toEqual([]);
+  });
+  it('EVERY attempt must match: a second attempt with a new reason fails the cell', () => {
+    expect(evaluate([fpReport(att(E1), att(E2))], withFp(fp1), { entries: 1 }).newFailures).toEqual([RED]);
+    expect(evaluate([fpReport(att(E1), att(E1))], withFp(fp1), { entries: 1 }).newFailures).toEqual([]);
+  });
+  it('the spec line SOURCE TEXT is in the fingerprint; its line number and timings, paths and ports are not', () => {
+    expect(errorFingerprint(ERR(E1.message, 'await expect(b).toBe(2);'))).not.toBe(fp1);
+    const moved = { message: E1.message.replace('5000ms', '4999ms'), snippet: E1.snippet.replace('> 10 |', '> 99 |') };
+    expect(errorFingerprint(moved)).toBe(fp1);
+    expect(errorFingerprint({ message: '\x1b[31mError: boom at /home/runner/work/x/hostv2/e2e/a.mjs on localhost:4173\x1b[39m' })).toBe(errorFingerprint({ message: 'Error: boom at /Users/t/Code/y/hostv2/e2e/a.mjs on localhost:5555' }));
+  });
+  it('an entry WITHOUT a fingerprint keeps id-only matching, and is counted', () => {
+    const r = evaluate([fpReport(att(E2))], { entries: [{ id: RED, kind: 'playwright', area: 'a', cause: 'c' }] }, { entries: 1 });
+    expect(r.newFailures).toEqual([]); expect(r.noFingerprint).toBe(1);
+  });
+  it('the old-baseline list is matched the same way, and an id in both files is reported', () => {
+    const oldL = { entries: [{ id: RED, kind: 'playwright', causeId: 'C24', fingerprint: fp1 }] };
+    expect(evaluate([fpReport(att(E1))], { entries: [] }, { entries: 0 }, [], oldL).newFailures).toEqual([]);
+    expect(evaluate([fpReport(att(E2))], { entries: [] }, { entries: 0 }, [], oldL).newFailures).toEqual([RED]);
+    expect(evaluate([fpReport(att(E1))], withFp(fp1), { entries: 1 }, [], oldL).overlap).toEqual([RED]);
+  });
+  it('a listed cell that PASSES is still a stale notice', () => {
+    const rep = { suites: [{ title: 'x.spec.mjs', file: 'x.spec.mjs', specs: [{ title: 'red one', file: 'x.spec.mjs', tests: [{ projectName: 'desktop', status: 'expected' }] }] }] };
+    expect(evaluate([rep], withFp(fp1), { entries: 1 }).stale).toEqual([RED]);
+  });
+});
+
+// ─── FAIL CLOSED (Opus finding 4/5): no recorded attempt, interrupted-only, or an errorless attempt can no longer pass a fingerprinted entry ───
+describe('checkKnownRed: fingerprinted entries fail closed', () => {
+  const fp1 = errorFingerprint(E1);
+  const mm = (...a) => evaluate([fpReport(...a)], withFp(fp1), { entries: 1 });
+  it('a blank error message has NO fingerprint (null), not the hash of nothing', () => {
+    expect(errorFingerprint({ message: '' })).toBeNull();
+    expect(errorFingerprint({ message: '  \n ', snippet: '> 3 |  x' })).toBeNull();
+    expect(errorFingerprint(undefined)).toBeNull();
+  });
+  it('a failed cell with NO attempts recorded is a mismatch (it used to pass)', () => {
+    expect(mm().mismatch).toEqual([RED]); expect(mm().newFailures).toEqual([RED]);
+  });
+  it('a cell whose only attempts are interrupted/skipped is a mismatch', () => {
+    expect(mm({ status: 'interrupted' }, { status: 'skipped' }).newFailures).toEqual([RED]);
+  });
+  it('an ERRORLESS failed attempt is a mismatch, alone or beside a matching one', () => {
+    expect(mm({ status: 'failed' }).newFailures).toEqual([RED]);
+    expect(mm(att(E1), { status: 'failed' }).newFailures).toEqual([RED]);
+  });
+  it('control: the matching attempt still passes, and an id-only entry still ignores attempts', () => {
+    expect(mm(att(E1)).newFailures).toEqual([]);
+    expect(evaluate([fpReport()], { entries: [{ id: RED, kind: 'playwright', area: 'a', cause: 'c' }] }, { entries: 1 }).newFailures).toEqual([]);
   });
 });
