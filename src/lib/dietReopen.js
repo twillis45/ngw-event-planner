@@ -2,14 +2,14 @@
 // What the food page says when a guest reports a need after Dietary needs was noted: who, what, and that the step is
 // open again, with the needs already noted beside the new one. PURE. The rule for "unnoted" is lib/dietRows
 // unnotedGuestNeeds; this only words it.
-import { unnotedGuestNeeds, personNeeds, isAllergyTag, OTHER_ALLERGY, otherAllergyName, anyDietFlagged, allergyChoicesOf } from './dietRows';
+import { unnotedGuestNeeds, personNeeds, isAllergyTag, OTHER_ALLERGY, otherAllergyName, needLabel, needLabelLower, anyDietFlagged, allergyChoicesOf } from './dietRows';
 import { itemDietaryFlags, DIET_KEYWORD_KEYS, dietaryNoted } from './playbooks';
 import { bringingRows } from './foodBringing';
 
 // "Shellfish" reads "Shellfish allergy"; "Nut allergy" and "Gluten-free" read as they are.
 const isOther = (t) => String(t).startsWith(OTHER_ALLERGY + ': ');
-const label = (t) => (isOther(t) ? (n => n.replace(/^./, (c) => c.toUpperCase()) + (/allerg|过敏/i.test(n) ? '' : ' allergy'))((x => (x.length > 40 ? x.slice(0, 39).trimEnd() + '…' : x))(otherAllergyName(t))) : isAllergyTag(t) && !/allergy$|free$/i.test(t) ? t + ' allergy' : t);
-const lower = (t) => label(t).replace(/^./, (c) => c.toLowerCase());
+const label = needLabel;
+const lower = needLabelLower;
 const verb = (t) => (isOther(t) ? 'reported ' + lower(t) : /allergy$/i.test(label(t)) ? 'has a ' + lower(t) : 'needs ' + lower(t));
 
 // What each need is called in "nothing with ...". A need not named here makes no claim about the menu.
@@ -36,14 +36,16 @@ function reopenRows(fresh, fp) {
   return rows;
 }
 
-/** The board's footnote and "Tell the N bringers" key: only when guests bring dishes. The draft names the need, never the guest (their words stay on the page). */
+/** The board's footnote and "Tell the N bringers" key: only when guests bring dishes. The draft names the need, never the guest; a reply the list cannot name is quoted in full. */
 function tellOf(fresh, fp) {
   const n = bringingRows(fp).length;
   if (!n) return { tell: null, foot: null };
-  const needs = fresh.map(lower).join(' and ');
+  // The draft carries the guest's FULL words for a reply the list cannot name (never the trimmed label, which can cut the allergen off); a footnote that says so.
+  const said = fresh.some(isOther);
+  const needs = fresh.map((t) => (isOther(t) ? '“' + otherAllergyName(t) + '”' : lower(t))).join(' and ');
   return {
-    tell: { count: n, text: 'Heads up for the food: a guest coming needs ' + needs + '. Please check what you’re bringing and let me know if anything has it.' },
-    foot: 'Their words, as they wrote them, stay on this page. Bringers aren’t told unless you send it.',
+    tell: { count: n, text: 'Heads up for the food: a guest coming ' + (said ? 'wrote ' : 'needs ') + needs + '. Please check what you’re bringing and let me know if anything has it.' },
+    foot: said ? 'Their words are included. Bringers aren’t told unless you send it.' : 'Their words, as they wrote them, stay on this page. Bringers aren’t told unless you send it.',
   };
 }
 
@@ -60,10 +62,13 @@ export function dietReopen(event, fp) {
     for (const p of personNeeds(g)) for (const t of [...p.tags, ...p.otherAllergies]) if (fresh.includes(t)) (who[t] = who[t] || []).push(p.name);
   }
   const names = [...new Set(fresh.flatMap((t) => who[t] || []))];
-  const one = fresh.length === 1 && names.length === 1 && names[0];
+  // One need per guest-reply: a full reply that only repeats a named need the same guest also has is not a second need.
+  const named = fresh.filter((t) => !isOther(t));
+  const needs = fresh.filter((t) => !isOther(t) || (who[t] || []).some((w) => !named.some((n) => (who[n] || []).includes(w))));
+  const one = needs.length === 1 && names.length === 1 && names[0];
   const noted = (Array.isArray(ev.dietaryNotedTags) ? ev.dietaryNotedTags : []).filter((t) => !fresh.includes(t));
   return {
-    title: one ? names[0] + ' ' + verb(fresh[0]) + '.' : (fresh.length > 1 ? fresh.length : names.length || 1) + ' new needs from replies.',
+    title: one ? names[0] + ' ' + verb(needs[0]) + '.' : (needs.length > 1 ? needs.length : names.length || 1) + ' new needs from replies.',
     // An allergy is named an allergy and listed first (owner 12/13/2026); a diet is only a diet.
     line: (fresh.some((t) => isAllergyTag(t)) ? (ev.allergiesNoted ? 'Allergies were noted.' : 'A guest reported an allergy.') : 'Diets were noted.') + ' It’s open again until you note ' + (fresh.length > 1 || !one ? 'these' : 'this one') + '.',
     chips: [...noted.map((t) => ({ label: label(t), isNew: false, allergy: isAllergyTag(t) })), ...fresh.map((t) => ({ label: label(t), isNew: true, allergy: isAllergyTag(t) }))]

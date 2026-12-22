@@ -12,7 +12,7 @@ import { decisionIdentityFor } from './selectedAction';
 import { actionRoute } from './taskRoute';
 import { resolveRoute } from './routeResolver';
 import { bringingTally } from './foodBringing';
-import { dietCountsFor, guestsSilentOnDiet, mealTally, mealsOpenLine, unnotedGuestNeeds } from './dietRows';
+import { dietCountsFor, guestsSilentOnDiet, mealTally, mealsOpenLine, unnotedGuestNeeds, needLabelLower } from './dietRows';
 import { venueFor } from './venueFor';
 import { venueParked } from './venuePark';
 import { derivePlaceIntelligence } from './placeIntelligence';
@@ -79,7 +79,7 @@ export const FOOD_PART = {
     // A need a guest reported after noting reopens the step and leads its line
     // (owner, 12/6/2026: a guest's shellfish allergy was ignored once Food was done).
     { k: 'diet', label: 'Dietary needs', when: dietStillUseful, done: (s) => (s.dietNoted || (!!s.dietPicked && !(s.dietNew || []).length)) && !s.mealsOpen && !s.allergiesOpen,
-      value: (s) => [(s.dietNew || []).length ? 'New from a reply: ' + s.dietNew.map((t) => t.toLowerCase()).join(', ') : null,
+      value: (s) => [(s.dietNew || []).length ? 'New from a reply: ' + s.dietNew.map(needLabelLower).join(', ') : null,
         s.dietPicked || s.dietLine || (s.dietNoted ? 'Diets noted' : 'Not noted yet'),
         mealsOpenLine(s.mealsOpen) || null,
         // Diets noted is not Allergies noted: the step is not done while the Allergies call is open, and says so (12/22/2026).

@@ -5,7 +5,7 @@
 // question, an empty or half-silent roster, the receipt, the risk), then GREEN once everything reads the one predicate,
 // `allergiesNoted` (lib/playbooks).
 import { repliesNotedReceipt, playbookDecisionBoard, topPlaybookDecision, playbookRisks, allergiesNoted, dietaryNoted, dietaryNotedReceipt, openFoodChoices, getPlaybook, allergyKnown, allergyKeyFor, allergyKeyPatch } from '../playbooks';
-import { guestNeedCounts as guestNeedCountsOf, notedDietsPatch, notedAllergiesPatch, notedRepliesPatch, unnotedGuestNeeds, NOBODY_ALLERGY_LABEL, ALL_ALLERGIES_LABEL } from '../dietRows';
+import { needLabel as needLabelOf, needLabelLower as needLabelLowerOf, guestNeedCounts as guestNeedCountsOf, notedDietsPatch, notedAllergiesPatch, notedRepliesPatch, unnotedGuestNeeds, NOBODY_ALLERGY_LABEL, ALL_ALLERGIES_LABEL } from '../dietRows';
 import { factsATickRecords } from '../taskEngine';
 import { draftDietaryNote } from '../doItForMe';
 import { saveCustomEvents, readCustomEvents } from '../customEventStore';
@@ -396,10 +396,11 @@ describe('(4th, B2) each unnamed allergy is its own: noting one does not cover t
     expect(allergiesNoted(later)).toBe(false);
     expect(dietReopen(later, null)).toBeTruthy();
   });
-  test('the same allergy again, in other words, stays covered', () => {
+  test('(round 7) a vague or free-text reply is its guest\'s own: the same words from another guest reopen, and the same guest\'s stay covered', () => {
     const one = base([yes('a', { needs: 'allergic to strawberries' })]);
     const noted = { ...one, ...allergyKeyPatch(one).patch };
-    expect(allergiesNoted({ ...noted, guests: [...noted.guests, yes('b', { needs: 'Allergic to Strawberries' })] })).toBe(true);
+    expect(allergiesNoted(noted)).toBe(true);
+    expect(allergiesNoted({ ...noted, guests: [...noted.guests, yes('b', { needs: 'Allergic to Strawberries' })] })).toBe(false);
   });
   test('an imported Mustard after a noted Mustard stays covered; a new Sumac reopens', () => {
     const one = base([yes('a', { allergens: ['Mustard'] })]);
@@ -522,11 +523,11 @@ describe('(6th) a reply is a denial only when the whole of it is one; every othe
   test.each(['no allergies', 'No known allergies', 'no food allergies to report', 'no allergies!!!', 'zero allergies', 'none', 'N/A', 'nope', 'No allergies.'])('"%s" stays a denial', (needs) => {
     expect(allergyKnown(one(needs))).toBe(false);
   });
-  test('a different allergy after a noted one reopens, in any script: 芒果 then 榴莲; the same one again stays covered', () => {
+  test('a different allergy after a noted one reopens, in any script: 芒果 then 榴莲; a second guest\'s same words reopen too', () => {
     const o = base([yes('a', { needs: '芒果 allergy' })]);
     const noted = { ...o, ...allergyKeyPatch(o).patch };
     expect(allergiesNoted(noted)).toBe(true);
-    expect(allergiesNoted({ ...noted, guests: [...noted.guests, yes('b', { needs: '芒果 Allergy' })] })).toBe(true);
+    expect(allergiesNoted({ ...noted, guests: [...noted.guests, yes('b', { needs: '芒果 Allergy' })] })).toBe(false);   // round 7: Ben's own reply is his own allergy
     expect(allergiesNoted({ ...noted, guests: [...noted.guests, yes('b', { needs: '榴莲 allergy' })] })).toBe(false);
   });
   test('two replies that share their first 120 characters are two allergies (kiwi then mango)', () => {
@@ -535,12 +536,85 @@ describe('(6th) a reply is a denial only when the whole of it is one; every othe
     const o = base([yes('a', { needs: lead + 'kiwi' })]);
     const noted = { ...o, ...allergyKeyPatch(o).patch };
     expect(allergiesNoted(noted)).toBe(true);
-    expect(allergiesNoted({ ...noted, guests: [...noted.guests, yes('b', { needs: lead + 'kiwi' })] })).toBe(true);
+    expect(allergiesNoted({ ...noted, guests: [...noted.guests, yes('b', { needs: lead + 'kiwi' })] })).toBe(false);   // round 7: another guest's reply is his own
     expect(allergiesNoted({ ...noted, guests: [...noted.guests, yes('b', { needs: lead + 'mango' })] })).toBe(false);
   });
   test('the label of a long reply is trimmed, and is the reply\'s own words', () => {
     const r = dietReopen({ ...one('severe allergy trigger when somebody cooks near her in the same kitchen with kiwi'), allergiesNoted: true }, null);
     expect(JSON.stringify(r)).toMatch(/Severe allergy trigger/);
     expect(JSON.stringify(r)).not.toMatch(/kitchen with kiwi/);
+  });
+});
+
+// ─── 7TH REVIEW (12/22/2026): a denial is ASCII-and-punctuation only; nothing is stripped from a reply; vague replies are per guest ───
+describe('(7th) unicode, emoji, misspellings, per-guest vague replies, and the pages that show a reply', () => {
+  const one = (needs, extra) => ev('Cookout', { guestMode: 'list', guests: [yes('a', { name: 'Ana', needs })], ...extra });
+  const base = (guests) => ev('Cookout', { guestMode: 'list', guests });
+  const otherTags = (needs) => Object.keys(guestNeedCountsOf(one(needs))).filter((k) => /^Other allergy: /.test(k));
+  test.each([
+    'no allergies 除了芒果', 'no allergies, 芒果', 'no allergies кроме киви', 'no allergies 🥝',
+    'alergic to kiwi', 'alérgico al kiwi', '芒果過敏', '알레르기', "can't eat kiwi", 'kiwi intolerant', 'lactose intolerance',
+    'alcohol allergy', 'vegan allergy', 'アレルギー',
+  ])('"%s" is known and open', (needs) => {
+    const e = one(needs);
+    expect(allergyKnown(e)).toBe(true);
+    expect(allergiesNoted(e)).toBe(false);
+    expect(allergyKeyFor(e).label).not.toBe(NOBODY_ALLERGY_LABEL);
+  });
+  test.each(['no allergies', 'No known allergies', 'no food allergies to report', 'no allergies!!!', 'zero allergies', 'none', 'N/A', 'nope', '“No allergies.”', 'No allergies…'])('"%s" is still a denial', (needs) => {
+    expect(allergyKnown(one(needs))).toBe(false);
+  });
+  test.each([['allergic to 🥜', 'allergic to 🦐'], ['🥝 allergy', '🥭 allergy'], ['तिल allergy', 'तेल allergy'], ['กุ้ง allergy', 'กั้ง allergy']])('"%s" and "%s" are two allergies, never one tag', (a, b) => {
+    expect(otherTags(a)).toHaveLength(1);
+    expect(otherTags(b)).toHaveLength(1);
+    expect(otherTags(a)[0]).not.toBe(otherTags(b)[0]);
+    const o = one(a);
+    const noted = { ...o, ...allergyKeyPatch(o).patch };
+    expect(allergiesNoted(noted)).toBe(true);
+    expect(allergiesNoted({ ...noted, guests: [{ ...noted.guests[0], needs: b }] })).toBe(false);
+  });
+  test('the reopen title keeps the emoji', () => {
+    const z = base([yes('z', { needs: 'allergic to kiwi' })]);
+    const noted = { ...z, ...allergyKeyPatch(z).patch };
+    const r = dietReopen({ ...noted, guests: [...noted.guests, yes('a', { name: 'Ana', needs: 'allergic to 🥜' })] }, null);
+    expect(r.title).toMatch(/🥜/);
+  });
+  test.each(['EpiPen', 'I have an allergy'])('Ana\'s vague "%s" noted does not cover Ben\'s identical reply', (needs) => {
+    const o = base([yes('a', { needs })]);
+    const noted = { ...o, ...allergyKeyPatch(o).patch };
+    expect(allergiesNoted(noted)).toBe(true);
+    expect(allergiesNoted({ ...noted, guests: [...noted.guests, yes('b', { needs })] })).toBe(false);
+  });
+  test('a typed note "shellfish as well as kiwi" with Shellfish noted stays open (note path, and the chip path)', () => {
+    const e = one('shellfish as well as kiwi');
+    expect(allergiesNoted({ ...e, dietaryNotedTags: ['Shellfish'], allergiesNoted: true })).toBe(false);
+    expect(allergiesNoted({ ...e, allergyChoices: ['Shellfish'], allergiesNoted: true })).toBe(false);
+  });
+  test('the label is cut by code point and never carries a hash or a guest key; a Japanese reply does not gain "allergy"', () => {
+    const t = Object.keys(guestNeedCountsOf(one('a'.repeat(38) + '🥝🥝🥝 allergy'))).find((k) => /^Other allergy/.test(k));
+    const l = needLabelOf(t);
+    expect(l).not.toMatch(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/);
+    expect(l + needLabelOf(otherTags('アレルギー')[0])).not.toMatch(/@@|#[0-9a-f]{8}/);
+    expect(needLabelOf(otherTags('アレルギー')[0])).toBe('アレルギー');
+  });
+  test('the bringers\' draft carries the guest\'s FULL words, and the footnote says so', () => {
+    const words = 'severe allergy trigger when somebody cooks near her in the same kitchen with kiwi';
+    const e = { ...one(words), allergiesNoted: true, dietaryNotedTags: [], foodPlan: undefined };
+    const fp = { list: [{ id: 'd1', name: 'Salad', broughtByCommunity: true }] };
+    const r = dietReopen(e, fp);
+    expect(r.tell.text).toMatch(/with kiwi/);
+    expect(r.foot).toMatch(/words are included/i);
+  });
+  test('the food step names a reply by the one label, with no hash or guest key', () => {
+    const e = { ...one('severe allergy trigger when somebody cooks near her in the same kitchen with kiwi'), allergiesNoted: true };
+    const v = JSON.stringify(foodPathState(e, null).dietNew.map(needLabelLowerOf));
+    expect(v).toMatch(/severe allergy trigger/);
+    expect(v).not.toMatch(/@@|#[0-9a-f]{8}/);
+  });
+  test('one reply that names Nut and says more is ONE need, not "2 new needs"', () => {
+    const o = { ...base([yes('z', { needs: 'allergic to kiwi' })]), allergiesNoted: true };
+    const noted = { ...o, ...allergyKeyPatch(o).patch };
+    const r = dietReopen({ ...noted, guests: [...noted.guests, yes('b', { name: 'Ben', needs: 'no peanut allergy but kiwi allergy' })] }, null);
+    expect(r.title).not.toMatch(/2 new needs/);
   });
 });
