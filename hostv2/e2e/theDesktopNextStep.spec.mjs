@@ -77,12 +77,12 @@ for (const vp of [D, IL]) {
     const plate = page.locator(board + ' > .hero > .escreen');
     const pr = await rect(plate);
     expect(await css(plate, 'borderTopLeftRadius')).toBe(px(TOK.radius.hero));
-    // the plate's top is the board's top token (dnTop) plus the one line the screen's name takes; with no name line it stays dnPlateTop (--neu-sn-h, read where neu-panel-top.css defines it, resolved by a probe)
+    // the plate's top is the name's own top token (dnPlateNameTop) plus the one line the screen's name takes; with no name line it stays dnPlateTop (--neu-sn-h, read where neu-panel-top.css defines it, resolved by a probe)
     const snH = await plate.evaluate((el) => { if (!el.hasAttribute('data-sn-host')) return 0; const p = document.createElement('div'); p.style.cssText = 'position:absolute;visibility:hidden;height:var(--neu-sn-h)'; el.appendChild(p); const h = p.getBoundingClientRect().height; p.remove(); return h; });
-    expect(await css(plate, 'paddingTop')).toBe(px(snH ? TOK.space['dnTop' + k] + snH : TOK.space['dnPlateTop' + k]));
+    expect(await css(plate, 'paddingTop')).toBe(px(snH ? TOK.space['dnPlateNameTop' + k] + snH : TOK.space['dnPlateTop' + k]));
     expect(await css(plate, 'paddingLeft')).toBe(px(TOK.space['dnPlateX' + k]));
-    // with the name line the plate gives its foot up the same room (neu-dn.css: stack on the desktop, dnTight on the iPad held sideways), so the lit key stays inside the column
-    expect(await css(plate, 'paddingBottom')).toBe(px(snH ? TOK.space[k === 'D' ? 'stack' : 'dnTight'] : TOK.space['dnPlateBot' + k]));
+    // with the name line the plate gives its foot up the same room (neu-dn.css: dnPlateFoot), so the lit key stays inside the column
+    expect(await css(plate, 'paddingBottom')).toBe(px(snH ? TOK.space['dnPlateFoot' + k] : TOK.space['dnPlateBot' + k]));
     expect(await css(plate, 'textAlign')).toBe('center');
     expect(await css(plate, 'boxShadow')).not.toBe('none');
     const kick = page.locator('[data-dn-kicker]');
