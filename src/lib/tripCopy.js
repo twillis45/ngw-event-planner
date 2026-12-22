@@ -7,8 +7,13 @@ const type = (ev) => String((ev && ev.type) || '');
 /** 'pair' (a trip for two), 'group' (a trip with friends or couples), or null (not a trip). Same test as sectionDirectory.isTripType, kept import-free. */
 export const tripKind = (ev) => (/couple/i.test(type(ev)) ? 'pair' : /trip/i.test(type(ev)) ? 'group' : null);
 
+/** A trip proper ("Couples Trip", "Group Trip"), not any type that merely says "couple" (a "Couples Shower" is a party). */
+export const isTripAsk = (ev) => !!tripKind(ev) && /trip/i.test(type(ev));
+
 const COMMON = {
   placeNote: 'A name or a street address. Maps and the weather read from it.',
+  // The first ask shows two choice keys and no field, so its why names no field (owner 12/22/2026).
+  stayWhy: 'Maps and the weather use where you’re staying.',
   wentEmpty: 'Nothing has gone out yet. Updates and what you send your bookings, co-hosts and helpers show here.',
   wentEmptyTo: 'Nothing has gone to travelers yet. Updates show here: to whom, how and when.',
   updatesNotReadySignIn: 'Sign in to post updates. Your plan comes with you.',

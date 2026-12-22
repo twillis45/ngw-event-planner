@@ -448,6 +448,7 @@ import { venueFor, setVenue, confirmVenue, venueKindsFor, venueKindQuestion, isT
 import { venueHeadline, familyHeadline, helpHeadline, vendorsEmptyHeadline, seatingEmptyHeadline, tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
 import { guestItinerary, dayLabelFor } from '@app/lib/itinerary';
+import { isVenueBlocker } from '@app/lib/venueBlocker';
 import { noBoardNote, tripWord, tripKind, mealPlanWords, stayLabelWords } from '@app/lib/tripCopy';
 import { STAY_TYPES, stayTypeOf, stayPatch, mealPlansOffered, noKitchenWords, EAT_OUT } from '@app/lib/stayTypes';
 import { tripDays, celebrationNight, celebrationTitle, celebrationPlace, aroundMeals, mealsOutPayer, placeWithArticle, MEAL_PLANS, MEAL_MODES, MEAL_PAYERS, MEAL_LABEL, restaurantBand, tripIsMultiDay, DINNER_GROUP, groupDinnerSteps } from '@app/lib/tripMeals';
@@ -3045,14 +3046,14 @@ export default function HostShellV2() {
   // with no city its title is "Your city", and the title test missed it, so
   // the board asked for the city three times (owner ruling 11/23/2026: the
   // hero card asks once; the street ask waits until the city is in).
-  const venueBlockerShown = blockers.some(b => b && (b.blockerType === 'venue-selection' || /venue/i.test(String(b.title || ''))));
+  const venueBlockerShown = blockers.some(isVenueBlocker);
   // A foundational blocker that is a real PICK (fieldKey + options, e.g. Ceremony Timing) is a
   // decision — it belongs in the grounded loop as a hero DESTINATION, not stranded as a trailing
   // below-fold card that leaves the hero falsely claiming "nothing needs you". Surface each as a
   // pseudo-action so it flows through the queue → hero decopt → roll-to-next. Venue-type blockers
   // (free-entry inputs, no options) stay in the below-fold blockers.map. Elegant loop reads these.
   const blockerDecisions = useMemo(() => (blockers || [])
-    .filter(b => b && b.fieldKey && Array.isArray(b.options) && b.options.length && !/venue/i.test(String(b.title || '')))
+    .filter(b => b && b.fieldKey && Array.isArray(b.options) && b.options.length && !isVenueBlocker(b))
     .map(b => ({ id: 'blocker:' + b.fieldKey, title: b.title, ask: b.nextDecision || ('Decide the ' + String(b.title || '').toLowerCase() + '.'), consequence: b.what || null, kind: 'decision', domain: 'decision', level: 'attention' })),
     [blockers]);
   useEffect(() => {
@@ -17525,7 +17526,7 @@ export default function HostShellV2() {
                 /* The hero's inline editor IS this blocker's resolution when the
                    venue action is first; a second copy below the fold is the
                    duplicate surface the board ruled against. */
-                .filter(b => !(heroCarriesVenue && /venue/i.test(String(b.title || ''))))
+                .filter(b => !(heroCarriesVenue && isVenueBlocker(b)))
                 /* A foundation ask has no job once the day has come (audit 2
                    lane C P0-6): the trip asked for its venue on day 3. */
                 .filter(() => !(days !== null && days <= 0))
@@ -17533,8 +17534,8 @@ export default function HostShellV2() {
                    promotes into the hero — matched on `blockerType`, which both
                    sides carry, rather than on the rendered title. */
                 .filter(b => !(heroBlockerType && b && b.blockerType === heroBlockerType))
-                .filter(b => !(elegantMode && b && b.fieldKey && Array.isArray(b.options) && b.options.length && !/venue/i.test(String(b.title || '')))).map((b, i) => {
-                const isVenueBlock = /venue/i.test(String(b.title || ''));
+                .filter(b => !(elegantMode && b && b.fieldKey && Array.isArray(b.options) && b.options.length && !isVenueBlocker(b))).map((b, i) => {
+                const isVenueBlock = isVenueBlocker(b);
                 // vf.isSet, not vf.name — the fifth copy of the verdict (2026-09-18).
                 const venueSet = vf.isSet;
                 return (

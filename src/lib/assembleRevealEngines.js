@@ -20,7 +20,7 @@ import { foodSpanText } from './foodSpan';
 import { eventSpanLabel } from './eventDates';
 import { isMilitaryRetirement, militaryRetirementContext, officialCeremonyAnswer } from './knowledge/militaryRetirement';
 import { SCHEDULE_WORD } from './scheduleWords';
-import { tripKind } from './tripCopy';
+import { tripKind, isTripAsk, tripWord } from './tripCopy';
 
 // ─── ONE HEADCOUNT (host ruling "single points of truth", 2026-07-29) ───────
 // This file resolved the guest count in three places: once for the blockers
@@ -230,12 +230,14 @@ function deriveDecisionBlockers(event, eventIdentity) {
       // The host said what KIND of place (a restaurant, a private home) and has not picked it yet: the question is which
       // one, not a failure to have answered (12/20/2026). Carried so a stage can ask it that way; the ladder still applies.
       namePending: !!vf.namePending,
+      // A trip asks where you are staying, in the trip's own words (lib/stayWords, tripCopy), never "Venue" or the party's reasons.
+      tripVoice: isTripAsk(event) ? { title: stayWords(isPairEvent(event)).tripTitle, why: tripWord(event, 'stayWhy', ''), what: ASK_KINDS['venue-kind-trip'], nextDecision: ASK_KINDS['venue-kind-trip'] } : null,
       // Nothing said about the place or its kind: the stage asks the kind first, then where.
       kindUnanswered: vf.kindState === 'unanswered',
       // Carried so a consumer can say WHY it escalated rather than re-deriving
       // the ladder and drifting from it.
       daysToEvent: _dte,
-      reasoning: (_dte !== null && _dte <= 120)
+      reasoning: isTripAsk(event) ? tripWord(event, 'stayWhy', '') : (_dte !== null && _dte <= 120)
         ? 'Insurance certificates, rentals, and the load-in schedule need about 90 days, and none of them can start on a town'
         : 'Venue unlocks vendors, timeline, logistics',
       // WHAT IT BLOCKS, AS DATA (board ruling 2026-08-17, second sitting).
@@ -358,9 +360,13 @@ function buildBlockerStage(blocker) {
       // "Your home is set — weather and shopping need the city.".
       title: 'Your address',
       what: 'Where is your place?',
-      why: 'Guests, weather and shopping all use it — a city or ZIP works too.',
+      why: blocker.tripVoice ? blocker.tripVoice.why : 'Guests, weather and shopping all use it — a city or ZIP works too.',
       nextDecision: ASK_KINDS.town,
     };
+  }
+  // A home with no town keeps its own ask ("Your address"), because the hero asks for the address and the title must match it.
+  if (blocker.type === 'venue-selection' && blocker.tripVoice && !blocker.homeNeedsTown) {
+    blockerCopy['venue-selection'] = { ...blockerCopy['venue-selection'], ...blocker.tripVoice };
   }
   const copy = blockerCopy[blocker.type] || {
     title: 'Decision Needed',
