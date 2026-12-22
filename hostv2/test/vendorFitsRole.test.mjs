@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest';
-import { vendorFitsRole, buildVendorPlan } from '../vendorPlan';
-import { vendorsPathState } from '../partPaths';
+import { vendorFitsRole, buildVendorPlan } from '@app/lib/vendorPlan';
+import { vendorsPathState } from '@app/lib/partPaths';
 
 describe('vendorFitsRole: the one role mapping (owner 12/10, HR workflow; Buttercream)', () => {
   test('keyword families still match; different families still do not', () => {

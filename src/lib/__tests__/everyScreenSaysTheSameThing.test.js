@@ -32,21 +32,7 @@
 //   TZ=UTC / TZ=Pacific/Kiritimati (+14) / TZ=Pacific/Midway (−11)
 
 // ── The host shell's event pool, loaded the way the shell loads it ──────────
-// eventPool.js imports through the hostv2 `@app` alias; root jest has no such
-// mapping, so each alias is mapped to the same file it resolves to in vite.
-jest.mock('@app/lib/failureTelemetry', () => require('../failureTelemetry'), { virtual: true });
-jest.mock('@app/lib/playbooks', () => require('../playbooks'), { virtual: true });
-jest.mock('@app/lib/artworkMarks', () => require('../artworkMarks'), { virtual: true });
-jest.mock('@app/lib/welcomeGate', () => require('../welcomeGate'), { virtual: true });
-jest.mock('@app/lib/eventDates', () => require('../eventDates'), { virtual: true });
-jest.mock('@app/lib/customEventStore', () => require('../customEventStore'), { virtual: true });
-jest.mock('@app/lib/eventIds', () => require('../eventIds'), { virtual: true });
-jest.mock('@app/lib/inviteTone', () => require('../inviteTone'), { virtual: true });
-jest.mock('@app/theme/palette', () => require('../../theme/palette'), { virtual: true });
-jest.mock('@app/data/sampleEventsExtra', () => require('../../data/sampleEventsExtra'), { virtual: true });
-jest.mock('@app/data/sampleEventsDMV', () => require('../../data/sampleEventsDMV'), { virtual: true });
-jest.mock('@app/data/wandaGoldEvent', () => require('../../data/wandaGoldEvent'), { virtual: true });
-jest.mock('@app/data/repastSampleEvent', () => require('../../data/repastSampleEvent'), { virtual: true });
+// eventPool.js imports through the hostv2 `@app` alias; package.json jest.moduleNameMapper resolves it to src/, as vite does.
 
 const { ALL_SAMPLES } = require('../../../hostv2/src/eventPool.js');
 
