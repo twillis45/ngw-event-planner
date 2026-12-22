@@ -3,7 +3,7 @@
 // scroll it clear of the fixed chrome, move the keyboard focus to it, and mark it [data-landed] so the halo draws even when the browser
 // would not (programmatic focus after a mouse or touch tap does not match :focus-visible on a button, a row or a well; see the rule in
 // neu-fields.css). Ring colour, width and offset live in CSS; nothing here sets a style.
-const VISIBLE = (el) => !!el && el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+const VISIBLE = (el) => !!el && el.isConnected && !el.closest('[inert]') && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
 const clearMark = () => { try { document.querySelectorAll('[data-landed]').forEach((e) => e.removeAttribute('data-landed')); } catch { /* no DOM */ } };
 
 /** Land on one element now: scroll (smooth, centered, margin set by CSS), focus without a second scroll, mark it. */
@@ -32,7 +32,7 @@ export function focusLanding(selectors, { timeout = 2200, root = document } = {}
   const tick = () => {
     if (stop) return;
     const el = find();
-    if (el && !landed && landOn(el)) { landed = el; setTimeout(() => { if (!stop && landed && landed.isConnected && document.activeElement !== landed && (document.activeElement === document.body || !document.activeElement || document.activeElement.matches('[role=dialog], .gk, .partpage, .sheet'))) landOn(landed); }, 450); return; }
+    if (el && !landed && landOn(el)) { landed = el; setTimeout(() => { if (!stop && landed && landed.isConnected && VISIBLE(landed) && document.activeElement !== landed && (document.activeElement === document.body || !document.activeElement || document.activeElement.matches('[role=dialog], .gk, .partpage, .sheet'))) landOn(landed); }, 450); return; }
     if (Date.now() - t0 < timeout) setTimeout(tick, 60);
   };
   setTimeout(tick, 0);

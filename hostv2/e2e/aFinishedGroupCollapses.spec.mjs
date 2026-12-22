@@ -74,7 +74,7 @@ test('a finished shopping group shrinks to one green row, and reopens for the se
   await checkOffGroup(page, 'Food');
   const row = sheet(page).locator('[data-done-fold]', { hasText: /Food · all \d+ bought/ });
   await expect(row).toBeVisible();
-  await expect(row).toContainText('✓');
+  await expect(row.locator('svg[data-glyph="tick"]')).toBeVisible();   // the check is the tick glyph, not a character
   expect(await groupCount(page, 'Food')).toBe(0);
   // No progress bar on the compact row, and it is green.
   expect(await row.locator('.fg-track').count()).toBe(0);
@@ -113,7 +113,8 @@ test('every group bought: the whole list shrinks to "All N bought" with a quiet 
   for (const g of labels) await checkOffGroup(page, g);
   const all = sheet(page).locator('[data-done-all]');
   await expect(all).toBeVisible();
-  await expect(all).toContainText(/✓\s*All \d+ bought/);
+  await expect(all.locator('svg[data-glyph="tick"]')).toBeVisible();
+  await expect(all).toContainText(/All \d+ bought/);
   const total = Number((await all.innerText()).match(/All (\d+) bought/)[1]);
   await expect(page.locator('.ftotal')).toContainText(`${total} of ${total} bought`);
   expect(await sheet(page).locator('.fgroup:not([data-brought-group])').count()).toBe(0);
@@ -140,17 +141,19 @@ test('the Bringing list: everyone named shrinks it to one green row', async ({ p
 const TASKS = (doneN, n = 4) => Array.from({ length: n }, (_, i) => ({ id: 't' + i, task: 'Step ' + (i + 1), week: '', done: i < doneN, owner: '' }));
 
 test('the checklist: done steps fold to one green row; all done, the list shrinks to "All N done"', async ({ page }) => {
+  test.setTimeout(180000);   // the plan adds about 30 steps to these four, and each is checked off one at a time
   await boot(page, seed('e2e-fold-tasks', { timeline: TASKS(2) }));
   await openSectionByName(page, /checklist/i);
   await openPartMore(page, 'checklist', 'Every step on one page');   // the list is the checklist page's ⋯ since the flip (#417)
   await sheetSettled(page);
   const fold = sheet(page).locator('[data-done-fold]', { hasText: /2 done/ });
   await expect(fold).toBeVisible();
-  await expect(fold).toContainText('✓');
+  await expect(fold.locator('svg[data-glyph="tick"]')).toBeVisible();
   // Check the rest off (the plan adds its own steps to these four): the whole
   // list shrinks.
   const all = sheet(page).locator('[data-done-all]');
-  const listOpen = async () => (await page.locator('.sheet').count()) > 0;
+  // The loop ends when the list closes or when she is moved on (finishing the checklist goes to the next open section): the checklist page is gone.
+  const listOpen = async () => (await page.locator('.sheet').count()) > 0 && (await page.locator('[data-parts-kit="checklist"]').count()) > 0;
   for (let k = 0; k < 80 && !(await all.count()) && (await listOpen()); k++) {
     const live = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].timeline.filter((t) => t && !t.retired && !t.done).length);
     if (!live) break;
@@ -171,7 +174,8 @@ test('the checklist: done steps fold to one green row; all done, the list shrink
   await sheetSettled(page);
   await expect(all).toBeVisible();
   const n = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].timeline.filter((t) => t && !t.retired).length);
-  await expect(all).toContainText(new RegExp(`✓\\s*All ${n} done`));
+  await expect(all.locator('svg[data-glyph="tick"]')).toBeVisible();
+  await expect(all).toContainText(new RegExp(`All ${n} done`));
   await all.getByRole('button', { name: 'Show the list' }).click();
   await expect(sheet(page).locator('.frow', { hasText: 'Step 1' })).toBeVisible();
 });

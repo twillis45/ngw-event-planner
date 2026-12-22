@@ -1,4 +1,4 @@
-// ─── THIRTEEN STEPPERS, OR TWO AND A DOOR ────────────────────────────────────
+// ─── SIXTEEN STEPPERS, OR TWO AND A DOOR ────────────────────────────────────
 //
 // The same dietary control renders on two surfaces and they disagreed.
 // Measured on the Santa Fe 80th: the food sheet showed "Vegetarian · Vegan ·
@@ -7,7 +7,7 @@
 //
 // Engine proof: src/lib/__tests__/thirteenSteppersOrTwoAndADoor.test.js. What
 // is driven HERE is the thing jest cannot see — that both SCREENS now read it.
-import { test, expect, settled, sheetSettled, openSectionByName, openPartMore, turnTo } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, openPartMore, turnTo, dateIn, toFoodSheet } from './fixtures.mjs';
 
 const tapText = (page, src) => page.evaluate((s) => {
   const rx = new RegExp(s, 'i');
@@ -22,17 +22,18 @@ const tapText = (page, src) => page.evaluate((s) => {
 }, src);
 const bodyText = (page) => page.evaluate(() => (document.body.innerText || '').replace(/\s+/g, ' '));
 
-// The tags that must NOT be on screen until the door is opened: everything past
-// the first two unanswered ones.
-const FOLDED = ['Pescatarian', 'Gluten-free', 'Dairy-free', 'Nut allergy', 'Shellfish',
-  'Halal', 'Kosher', 'Alcohol-free', 'Egg allergy', 'Soy allergy', 'Diabetic-friendly'];
-
 const seed = async (page, dietCounts) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript((d) => {
+  // THIRTY DAYS OUT, NOT A FIXED DATE (12/22/2026). The dietary call is "Diets and
+  // preferences" now (the 12/13 allergy split) and the Calls board only OPENS a
+  // call inside its window: open at 3-45 days out, deferred at 60+, and a
+  // deferred row is plain text with no steppers. The seed's 2027-06-17 was 177
+  // days out on 12/22, so the premise went quietly while the fold rule it
+  // guards was fine. dateIn(30) keeps the call open on any day this runs.
+  await page.addInitScript(({ d, date, endDate }) => {
     const ev = {
       id: 'e2e-diet', name: 'Mom’s 80th', type: 'Birthday',
-      date: '2027-06-17', endDate: '2027-06-21',
+      date, endDate,
       isDestination: true, venueCity: 'Santa Fe', state: 'NM',
       guestMode: 'count', guestCount: 10, totalBudget: 4000,
       budget: [], vendors: [], guests: [],
@@ -43,7 +44,7 @@ const seed = async (page, dietCounts) => {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
-  }, dietCounts);
+  }, { d: dietCounts, date: dateIn(30), endDate: dateIn(34) });
   await page.goto('?elegant=1');
   await settled(page);
 };
@@ -58,75 +59,97 @@ const openCalls = async (page, dietCounts) => {
   await sheetSettled(page);
 };
 
+// Steppers are the −/+ pair; the "More <tag>" button is the stepper's own, so
+// counting those counts rows, and it does not depend on how a row is worded.
+const steppers = (page) => page.evaluate(() => [...document.querySelectorAll('button[aria-label^="More "]')]
+  .map((b) => b.getAttribute('aria-label').slice(5))
+  .filter((k) => k !== 'for this call' && k !== 'guests'));
+
 test('(premise) the Calls screen really does carry the dietary steppers', async ({ page }) => {
   await openCalls(page, null);
-  const t = await bodyText(page);
-  expect(t).toMatch(/Allergies and dietary needs/i);
-  expect(t).toMatch(/Vegetarian/);
+  expect(await bodyText(page)).toMatch(/Diets and preferences/);
+  // Birthday has no authored options, so its dietary call is the stepper editor.
+  expect(await steppers(page)).toContain('Vegetarian');
 });
 
-test('THE FIX: Calls to make no longer dumps all thirteen', async ({ page }) => {
+test('THE FIX: Calls to make no longer dumps every tag', async ({ page }) => {
   await openCalls(page, null);
+  // Two rows, and nothing else as a row of its own.
+  expect(await steppers(page)).toEqual(['Vegetarian', 'Vegan']);
   const t = await bodyText(page);
-  for (const tag of FOLDED) {
-    // Each folded tag may still appear inside the "+ 13 more — ..." preview
-    // line, so the check is that it is not a row of its own: a stepper row
-    // renders the tag with its own −/+ controls and a count.
-    expect(t).not.toMatch(new RegExp(tag + '\\s*−\\s*\\d+\\s*\\+'));
-  }
-  // The two that ARE offered still are.
   expect(t).toMatch(/Vegetarian\s*−\s*0\s*\+/);
   expect(t).toMatch(/Vegan\s*−\s*0\s*\+/);
 });
 
 test('the door is there, and it says what is behind it', async ({ page }) => {
   await openCalls(page, null);
-  expect(await bodyText(page)).toMatch(/\+ 13 more/i);
+  expect(await bodyText(page)).toMatch(/\+ 14 more — Pescatarian/i);
 });
 
 test('opening the door brings the rest back', async ({ page }) => {
   // A fold that cannot be opened is a deletion.
   await openCalls(page, null);
-  await tapText(page, '\\+ 13 more');
+  await tapText(page, '\\+ 14 more');
   await sheetSettled(page);
-  const t = await bodyText(page);
-  expect(t).toMatch(/Kosher\s*−\s*0\s*\+/);
-  expect(t).toMatch(/Diabetic-friendly\s*−\s*0\s*\+/);
+  const rows = await steppers(page);
+  expect(rows).toHaveLength(16);
+  expect(rows).toEqual(expect.arrayContaining(['Kosher', 'Diabetic-friendly']));
+  expect(await bodyText(page)).toMatch(/Kosher\s*−\s*0\s*\+/);
 });
 
 test('A COUNT IS AN ANSWER: an answered tag leads, however far down the list', async ({ page }) => {
   // Kosher sits 9th and would vanish behind a plain slice(0, 2). It is the
   // host's own input, so it must be on screen without opening anything.
   await openCalls(page, { Kosher: 3 });
+  expect(await steppers(page)).toEqual(['Kosher', 'Vegetarian', 'Vegan']);
   const t = await bodyText(page);
   expect(t).toMatch(/Kosher\s*−\s*3\s*\+/);
-  expect(t).toMatch(/\+ 12 more/i);
+  expect(t).toMatch(/\+ 13 more/i);
 });
 
+// The food sheet's copy, the other half of "one rule, both surfaces". It has
+// no tabs now (one scroll, 12/2/2026): Food, drinks & supplies > one page >
+// Your choices > Dietary needs, and the editor has had three groups since
+// 12/12 and 12/13: Allergies, Meal types, Diets and preferences.
+const toDietaryNeeds = async (page) => {
+  await openSectionByName(page, /Food, drinks & supplies/);
+  await toFoodSheet(page);
+  await sheetSettled(page);
+  await page.waitForTimeout(500);
+  await page.locator('.sheet').last().locator('[data-food-section="choices"]').getByText('Dietary needs').first().click();
+  await page.locator('[data-diet-group="Diets and preferences"]').waitFor({ state: 'visible' });
+};
+
 test('NEGATIVE CONTROL: the food sheet still folds exactly as it did', async ({ page }) => {
-  // The other half of "one rule, both surfaces" — the screen that was already
-  // right must not have changed.
   await seed(page, null);
-  await tapText(page, "what you.?re serving|dietary needs on the food plan");
-  await sheetSettled(page);
-  // DIETARY NEEDS MOVED TO THE PLAN TAB (2026-09-24). The spread sheet split
-  // into Plan / Bringing / Shop, and the planning rows — Your choices, Dietary
-  // needs, How it's sourced — left the shopping tab, which is what stopped it
-  // being seven stacked blocks deep before the first grocery. The sheet opens
-  // on Shop, so the door is one tap further in. The fold behavior this test
-  // guards is unchanged; only the route to it moved.
-  await tapText(page, '^Plan$');
-  await page.waitForTimeout(600);
-  await settled(page);
-  await tapText(page, 'Dietary needs');
-  await sheetSettled(page);
+  await toDietaryNeeds(page);
+  const groups = await page.evaluate(() => [...document.querySelectorAll('[data-diet-group]')].map((g) => g.getAttribute('data-diet-group')));
+  expect(groups).toEqual(['Allergies', 'Meal types', 'Diets and preferences']);
   const t = await bodyText(page);
-  expect(t).toMatch(/Vegetarian/);
-  // MEAL TYPES APART (owner, 12/12/2026): Vegetarian, Vegan and Pescatarian are
-  // their own group, always shown; the allergies keep two and a door, so the
-  // door counts the 12 allergy tags less the two shown.
+  // Vegetarian, Vegan and Pescatarian are their own group, always shown.
   expect(t).toMatch(/Meal types\s*Vegetarian\s*−\s*0\s*\+\s*Vegan\s*−\s*0\s*\+\s*Pescatarian/);
-  expect(t).toMatch(/\+ 10 more/i);
+  // The diets keep two and a door: the five that are not a meal type or an
+  // allergy (Dairy-free, Halal, Kosher, Alcohol-free, Diabetic-friendly), less two.
+  const diets = page.locator('[data-diet-group="Diets and preferences"]');
+  await expect(diets.locator('button[aria-label^="More "]')).toHaveCount(2);
+  await expect(diets).toContainText('+ 3 more — Kosher');
+});
+
+test('ONE SOURCE: a count set on Calls is the same count on the food sheet', async ({ page }) => {
+  await openCalls(page, null);
+  await tapText(page, '\\+ 14 more');
+  await sheetSettled(page);
+  const more = page.locator('.sheet').last().locator('button[aria-label="More Kosher"]');
+  for (let i = 0; i < 3; i++) await more.click();
+  expect(await bodyText(page)).toMatch(/Kosher\s*−\s*3\s*\+/);
+  await tapText(page, '^Done$');
+  await sheetSettled(page);
+  await toDietaryNeeds(page);
+  // Read the food sheet's own group, not the page: a Calls page still mounted
+  // underneath would satisfy a body-wide match with the very value being checked.
+  const group = page.locator('[data-diet-group="Diets and preferences"]');
+  await expect(group).toHaveCount(1);
+  expect((await group.innerText()).replace(/\s+/g, ' ')).toMatch(/Kosher\s*−\s*3\s*\+/);
 });
 
 // Owner's phone, 11/19/2026 (9:09 PM): "Copy and counters clipped." With two

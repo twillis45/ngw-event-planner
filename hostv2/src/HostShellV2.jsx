@@ -14027,7 +14027,7 @@ export default function HostShellV2() {
       {/* has-nextbar: the .next-bar is absolutely positioned over the scroll area,
           so the container reserves room for it exactly while it shows — same
           condition as its render below. See the note at .next-bar in styles.css. */}
-      <div className={'app' + (stage === 'day' ? ' dark-stage' : '') + (elegantMode ? ' app-elegant' : '') + ((wxImpact || travelWx) && stage === 'plan' && ttHead ? ' has-wxpill' : '') + (stage === 'plan' && !heroInView && !ttHead && !shellOn ? ' has-nextbar' : '') + (shellTabs ? ' has-phone-search' : '')} id="app" ref={appRef} inert={splash !== 'gone'}
+      <div className={'app' + (stage === 'day' ? ' dark-stage' : '') + (elegantMode ? ' app-elegant' : '') + ((wxImpact || travelWx) && stage === 'plan' && ttHead ? ' has-wxpill' : '') + (stage === 'plan' && !heroInView && !ttHead && !shellOn ? ' has-nextbar' : '') + (shellTabs ? ' has-phone-search' : '')} id="app" ref={appRef} inert={splash !== 'gone' || !!(partsKitPage || partsUnder)}
         data-bp={bp} data-wide={isWideScreen ? '1' : '0'} data-rail={railUp ? '1' : '0'} data-tall={tallTablet ? '1' : '0'} data-pill={phonePill ? '1' : '0'}>
         {/* dash-hold: same mechanism as .welcome.splash-hold — any one-shot
             entrance animation in here (sweepcard's cardin, etc.) pauses at

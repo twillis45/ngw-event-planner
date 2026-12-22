@@ -252,3 +252,23 @@ for (const [from, to] of [[IPAD_P, IPAD_L], [IPAD_L, IPAD_P]])
     }
     await ctx.close();
   });
+
+// A part page pushed over the board makes the board inert: the cursor lands in the box on the page, Tab never reaches the covered board, Back hands focus back.
+for (const vp of VIEWPORTS.slice(1, 3))
+  test(`a pushed Venue page: focus is on its box, Tab stays off the board, Back returns focus, ${vp.name}`, async ({ browser }) => {
+    test.setTimeout(90_000);
+    const { ctx, page } = await boot(browser, vp, BARE, '2026-12-13T10:00:00', 'dark');
+    await openSectionByName(page, /Feeling stuck/);
+    await press(page.locator('[data-neu-stuck]').getByRole('button', { name: 'Add the location' }).first(), vp);
+    await page.waitForTimeout(1500);
+    expect(await page.evaluate(() => { const a = document.activeElement; return !!a && a.matches('input[data-venue-field]') && !a.closest('[inert]') && !!a.closest('[data-parts-kit="venue"]'); })).toBe(true);
+    expect(await page.evaluate(() => document.getElementById('app').hasAttribute('inert'))).toBe(true);
+    const strays = [];
+    for (let i = 0; i < 12; i++) { await page.keyboard.press('Tab'); strays.push(await page.evaluate(() => !!document.activeElement.closest('#app'))); }
+    expect(strays.filter(Boolean), 'Tab reached the covered board').toEqual([]);
+    await page.locator('[data-part-back]').first().click();
+    await page.waitForTimeout(800);
+    expect(await page.evaluate(() => document.getElementById('app').hasAttribute('inert'))).toBe(false);
+    expect(await page.evaluate(() => { const a = document.activeElement; return !!a && a !== document.body && !!a.closest('#app'); }), 'focus returns to the board on Back').toBe(true);
+    await ctx.close();
+  });
