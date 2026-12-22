@@ -1,0 +1,7 @@
+{
+ "schema": 1,
+ "doc": "docs/audits/2026-12-16_KNOWN_RED.md",
+ "rule": "Cells that are red on the OLD CI baseline with the SAME failure fingerprint as in CI (C24). Not a regression waiver; may only shrink. Every entry carries a fingerprint and causeId C24. The ceiling is a constant in test/knownRedRatchets.test.mjs, raised only by a separate reviewed edit.",
+ "count": 0,
+ "entries": []
+}

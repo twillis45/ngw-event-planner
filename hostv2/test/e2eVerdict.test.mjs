@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { verdict, countBlobs } from '../scripts/e2eVerdict.mjs';
-import { LIST, BASELINE } from '../scripts/checkKnownRed.mjs';
+import { LIST, BASELINE, errorFingerprint } from '../scripts/checkKnownRed.mjs';
 
 const T = (projectName, status) => ({ projectName, status, expectedStatus: 'passed', results: [{ status: status === 'unexpected' ? 'failed' : 'passed' }] });
 const merged = (cells) => ({
@@ -112,5 +112,37 @@ describe('e2eVerdict: the command line, real exit codes', () => {
   });
   it('a cancelled shard exits 1', () => {
     expect(cli(report([listedCell()]), blobs(36), ['--shard-result=cancelled']).status).toBe(1);
+  });
+});
+
+describe('e2eVerdict: failure fingerprints (Opus audit 12/22/2026)', () => {
+  const E1 = { message: 'Error: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 2', snippet: '> 10 |  await expect(a).toBe(1);' };
+  const E2 = { message: 'Error: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 3', snippet: '> 10 |  await expect(a).toBe(1);' };
+  const rep = (...errs) => {
+    const r = merged([['ok', 'desktop', 'expected'], ['old red', 'desktop', 'unexpected']]);
+    r.suites[0].specs[1].tests[0].results = errs.map((e) => ({ status: 'failed', error: e, errors: [e] }));
+    return r;
+  };
+  const entry = (...f) => ({ entries: [{ id: id('old red'), kind: 'playwright', area: 'a', cause: 'c', fingerprints: f }] });
+  it('same fingerprint passes; a listed cell failing for a NEW reason is UNLISTED and the verdict fails', () => {
+    expect(run({ report: rep(E1), list: entry(errorFingerprint(E1)) }).ok).toBe(true);
+    const v = run({ report: rep(E2), list: entry(errorFingerprint(E1)) });
+    expect(v.ok).toBe(false);
+    expect(v.problems.join('\n')).toContain('NEW reason');
+    expect(v.problems.join('\n')).toContain(id('old red'));
+  });
+  it('a second attempt with a new reason fails', () => {
+    expect(run({ report: rep(E1, E2), list: entry(errorFingerprint(E1)) }).ok).toBe(false);
+  });
+  it('the old-baseline list is read too, and an id in both lists fails', () => {
+    const oldL = entry(errorFingerprint(E1));
+    expect(run({ report: rep(E1), list: list(), oldList: oldL }).ok).toBe(true);
+    expect(run({ report: rep(E2), list: list(), oldList: oldL }).ok).toBe(false);
+    expect(run({ report: rep(E1), list: list(id('old red')), oldList: oldL }).ok).toBe(false);
+  });
+  it('an unfingerprinted entry stays id-only and is counted in the output', () => {
+    const v = run({ report: rep(E2), list: list(id('old red')) });
+    expect(v.ok).toBe(true);
+    expect(v.lines.join('\n')).toContain('no fingerprint');
   });
 });

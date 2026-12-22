@@ -5,11 +5,16 @@
 // (a new failure, a stale entry) is scripts/checkKnownRed.mjs, proved in checkKnownRed.test.mjs.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { LIST, BASELINE } from '../scripts/checkKnownRed.mjs';
+import { LIST, BASELINE, OLD_LIST, oldBaselineProblems } from '../scripts/checkKnownRed.mjs';
 
 const list = JSON.parse(fs.readFileSync(LIST, 'utf8'));
 const base = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
 const E = list.entries;
+const old = JSON.parse(fs.readFileSync(OLD_LIST, 'utf8'));
+const O = old.entries;
+// HARD-CODED CEILING for knownRedOldBaseline.json. Editing the file's count and its list together cannot pass; raising this number
+// is a separate, reviewed edit (the old-baseline file may only shrink once populated).
+const OLD_BASELINE_CEILING = 0;
 const KINDS = ['playwright', 'vitest', 'jest'];
 
 describe('known red: one owned list that can only shrink', () => {
@@ -36,5 +41,30 @@ describe('known red: one owned list that can only shrink', () => {
   it('every playwright entry points at a spec file that still exists (a deleted spec is a deleted entry)', () => {
     const missing = [...new Set(E.filter((e) => e.kind === 'playwright').map((e) => e.file))].filter((f) => !fs.existsSync(new URL('../' + f, import.meta.url)));
     expect(missing).toEqual([]);
+  });
+});
+
+describe('known red, old baseline: own file, own ceiling, every entry fingerprinted', () => {
+  it('the committed file passes: count = length, within the hard-coded ceiling, fingerprints, C24, no overlap', () => {
+    expect(oldBaselineProblems(old, E, OLD_BASELINE_CEILING)).toEqual([]);
+  });
+  // red-proof of each rule on a synthetic file (the same function the committed-file test above runs)
+  const fp = (id, o = {}) => ({ id, causeId: 'C24', fingerprint: 'abc', ...o });
+  it('editing the count and the list together cannot pass: over the ceiling fails', () => {
+    expect(oldBaselineProblems({ count: 1, entries: [fp('e2e/a > b [d]')] }, [], 0).join()).toContain('exceed the hard-coded ceiling 0');
+    expect(oldBaselineProblems({ count: 1, entries: [fp('e2e/a > b [d]')] }, [], 1)).toEqual([]);
+  });
+  it('a count field that disagrees with the list fails', () => {
+    expect(oldBaselineProblems({ count: 0, entries: [fp('e2e/a > b [d]')] }, [], 5).join()).toContain('count field');
+  });
+  it('an entry with no fingerprint fails', () => {
+    expect(oldBaselineProblems({ count: 1, entries: [fp('e2e/a > b [d]', { fingerprint: undefined })] }, [], 5).join()).toContain('no fingerprint');
+  });
+  it('an entry whose causeId is not C24 fails', () => {
+    expect(oldBaselineProblems({ count: 1, entries: [fp('e2e/a > b [d]', { causeId: 'C23' })] }, [], 5).join()).toContain('not C24');
+  });
+  it('an id that is also in knownRed.json fails, and so does a duplicate inside the file', () => {
+    expect(oldBaselineProblems({ count: 1, entries: [fp('e2e/a > b [d]')] }, [{ id: 'e2e/a > b [d]' }], 5).join()).toContain('overlaps knownRed.json');
+    expect(oldBaselineProblems({ count: 2, entries: [fp('x'), fp('x')] }, [], 5).join()).toContain('duplicate');
   });
 });
