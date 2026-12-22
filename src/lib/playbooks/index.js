@@ -933,6 +933,10 @@ export function playbookContingencyForWeather(event, wx) {
 // Only the host's own pick counts, never the authored default or a proposal.
 // ONE rule: dietaryResolved, the checklist (taskEngine) and the food sheet read it.
 const NOBODY_HAS_ONE = /^\s*(nobody|no one|none)\b/i;
+// The table pick on a `dietary_table` decision (Thanksgiving, Friendsgiving): "nobody" says no allergy, any other pick says there are needs.
+// The ONE place the Nobody regex meets a pick; dietaryNoted, allergiesNoted, allergyKnown and the board's lock all read these two.
+const tableSaysNobody = (picks, d) => NOBODY_HAS_ONE.test(String(picks[d.id] || ''));
+const tableSaysNeeds = (picks, d) => !!d && d.id === 'dietary_table' && !!picks[d.id] && !tableSaysNobody(picks, d);
 export function dietaryNoted(event) {
   if (!event) return false;
   // A need a guest reported after noting reopens it (owner, 12/6/2026). The diets' word covers diets only.
@@ -940,8 +944,7 @@ export function dietaryNoted(event) {
   if (event.dietaryNoted) return true;
   const picks = (event.foodChoices && typeof event.foodChoices === 'object') ? event.foodChoices : {};
   const pb = getPlaybook(event.type);
-  return ((pb && pb.decisions) || []).some((d) => d && isDietaryChoice(d)
-    && NOBODY_HAS_ONE.test(String(picks[d.id] || '')));
+  return ((pb && pb.decisions) || []).some((d) => d && isDietaryChoice(d) && tableSaysNobody(picks, d));
 }
 
 // ─── THE ALLERGIES HAVE THEIR OWN WORD (owner, 12/13/2026 "Allergies are dangerous"; 12/22/2026) ──────────────────
@@ -967,7 +970,7 @@ export function allergiesNoted(event) {
   const pb = getPlaybook(event.type);
   // A chip on the Allergies call, or an allergy ticked in the legacy Dietary answer, is an allergy answer (allergyChoicesOf is the one reader).
   const answered = !event.allergiesAskAgain && (allergyChoicesOf(event).length > 0 || ((pb && pb.decisions) || []).filter((d) => d && isAllergyDecision(d)).some((d) => (d.id === 'dietary_table'
-    ? NOBODY_HAS_ONE.test(String(picks[d.id] || ''))
+    ? tableSaysNobody(picks, d)
     : answerList(picks[d.id]).length > 0)));
   if (answered) { const named = allergyChoicesOf(event); return unnoted.every((t) => named.includes(t)); }
   if (unnoted.length) return false;
@@ -987,7 +990,7 @@ export function allergyKnown(event) {
   if (Object.keys(guest).some((k) => isAllergyTag(k) && guest[k] > 0)) return true;
   const pb = getPlaybook(event.type);
   const picks = (event.foodChoices && typeof event.foodChoices === 'object') ? event.foodChoices : {};
-  return ((pb && pb.decisions) || []).some((d) => d && d.id === 'dietary_table' && !!picks[d.id] && !NOBODY_HAS_ONE.test(String(picks[d.id])));
+  return ((pb && pb.decisions) || []).some((d) => tableSaysNeeds(picks, d));
 }
 /** The key that settles the allergies on this plan, or null when they are already settled: { label, known }. The one reader for every surface. */
 export function allergyKeyFor(event) {
@@ -4743,7 +4746,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
   const settledByNote = (d) => (isAllergyDecision(d) ? allergiesSettled(event) : (isDietaryDecision(d) && di.resolved));
   // A pick on the Allergies call locks it only while it still answers (allergiesNoted): a guest who later names an allergy the picks do not
   // name reopens it. Thanksgiving's table pick other than "Nobody" is an answer that there ARE needs, and stays locked.
-  const pickLocks = (d) => (isAllergyDecision(d) ? (d.id === 'dietary_table' && !!picks[d.id] && !NOBODY_HAS_ONE.test(String(picks[d.id])) && !event.allergiesAskAgain && !unnotedGuestNeeds(event, 'allergies').length) : !!picks[d.id]);
+  const pickLocks = (d) => (isAllergyDecision(d) ? (tableSaysNeeds(picks, d) && !event.allergiesAskAgain && !unnotedGuestNeeds(event, 'allergies').length) : !!picks[d.id]);
   const isLocked = (d) => pickLocks(d) || settledByNote(d) || !!decisionSettledByData(event, d);
   const lockedIds = new Set(decisions.filter(isLocked).map((d) => d.id));
   // A HALF-KNOWN CALL (lib/knownFacts.js) is still open, asking only its missing

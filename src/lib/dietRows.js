@@ -449,21 +449,21 @@ export function dietRowsFor(event, opts = {}) {
 //   diets      everything else, which keeps the two-and-a-door fold: the answered ones, then `quickCount` of the rest,
 //              the remainder behind the door (empty when `expanded`).
 // Gluten-free and Dairy-free are DIETS here (DIET_RULES; the 12/13 map): a celiac guest is the Allergies call's `Celiac`
-// chip, not the Gluten-free stepper. ALLERGY_TAGS (the count rule: a host's lower number cannot erase a guest's report)
-// is a different question and is not touched.
-export const isAllergenRow = (k) => ALLERGY_OPTIONS.includes(String(k));
+// chip, not the Gluten-free stepper. The one predicate is isAllergyChoice (the former isAllergenRow said the same over every
+// known tag: ALLERGY_TAGS without Gluten-free sits inside ALLERGY_OPTIONS; oneAllergyPredicate.test.js proves it). ALLERGY_TAGS
+// itself (the count rule: a host's lower number cannot erase a guest's report) is a different question and is not touched.
 export function dietGroupsFor(event, opts = {}) {
   const expanded = opts.expanded === true;
   const quickCount = Number.isFinite(opts.quickCount) ? Math.max(0, opts.quickCount) : 2;
   const apart = Array.isArray(opts.apart) ? opts.apart : [];
   const r = dietRowsFor(event, { expanded: true });
   const all = [...r.active, ...r.quick];
-  const diets = (xs) => xs.filter((k) => !isAllergenRow(k) && !apart.includes(k));
+  const diets = (xs) => xs.filter((k) => !isAllergyChoice(k) && !apart.includes(k));
   const dietActive = diets(r.active);
   const dietInactive = diets(r.quick);
   return {
-    allergies: all.filter(isAllergenRow),
-    allergiesAnswered: r.active.filter(isAllergenRow),
+    allergies: all.filter(isAllergyChoice),
+    allergiesAnswered: r.active.filter(isAllergyChoice),
     apart,
     diets: {
       active: dietActive,

@@ -316,6 +316,7 @@ _KIND_WORDS = (
     ("beach", re.compile(r"\b(beach|coast|shore)\b", re.I)),
 )
 PUBLIC_PLACE_KINDS = ("park", "beach")
+PUBLIC_PLACE_ENDING = r"\b(?:" + "|".join(PUBLIC_PLACE_KINDS) + r")\s*$"   # a name that ENDS in one of the kinds; built from them, never typed again
 _BOOKED = ("Confirmed", "Booked", "Paid", "Deposit Paid", "Contracted")   # workstreams.js BOOKED_STATUSES
 
 
@@ -385,7 +386,7 @@ def venue_for(ev: dict) -> dict:
                        and "venue" in _clean(x.get("category")).lower() for x in (ev.get("vendors") or []))
     is_trip = bool(re.search(r"trip", str(ev.get("type") or ""), re.I)) or bool(_clean(ev.get("venueCountry")))
     is_public = not is_home and not is_trip and ((ev.get("venuePublic") is True and bool(ev.get("venueConfirmed"))) or (
-        kind_state != "answered" and place_kind in PUBLIC_PLACE_KINDS and bool(re.search(r"\b(?:park|beach)\s*$", name, re.I))
+        kind_state != "answered" and place_kind in PUBLIC_PLACE_KINDS and bool(re.search(PUBLIC_PLACE_ENDING, name, re.I))
         and not booked_venue))
     return {"name": name, "isHome": is_home, "isPublic": is_public, "kindState": kind_state, "address": address, "fullAddress": full, "townLine": town,
             "displayLine": line, "nameIsStreet": name_is_street}

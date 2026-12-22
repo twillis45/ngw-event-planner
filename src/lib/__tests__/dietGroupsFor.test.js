@@ -1,7 +1,7 @@
 // ─── ONE GROUPING, BOTH SCREENS: THE DIETS HOLD NO ALLERGEN (owner, 12/13 and 12/22/2026) ───────────────
 // The Calls "Diets and preferences" row used to fold the allergens behind its "+ N more" door with the diets. The one
 // grouping both screens read (dietRows dietGroupsFor) keeps every allergen row out of the diets, whatever the counts.
-import { DIET_TAGS, dietGroupsFor, isAllergenRow } from '../dietRows';
+import { DIET_TAGS, dietGroupsFor, isAllergyChoice } from '../dietRows';
 import { ALLERGY_OPTIONS } from '../dietOptions';
 
 const ev = (dietCounts) => ({ id: 'g', type: 'Birthday', dietCounts });
@@ -9,9 +9,9 @@ const ALLERGENS = DIET_TAGS.filter((t) => ALLERGY_OPTIONS.includes(t));
 
 test('(premise) seven vocabulary tags are allergens; Gluten-free and Dairy-free are diets', () => {
   expect(ALLERGENS).toEqual(['Nut allergy', 'Shellfish', 'Egg allergy', 'Soy allergy', 'Fish allergy', 'Sesame allergy', 'Milk allergy']);
-  expect(isAllergenRow('Gluten-free')).toBe(false);
-  expect(isAllergenRow('Dairy-free')).toBe(false);
-  expect(isAllergenRow('Celiac')).toBe(true);
+  expect(isAllergyChoice('Gluten-free')).toBe(false);
+  expect(isAllergyChoice('Dairy-free')).toBe(false);
+  expect(isAllergyChoice('Celiac')).toBe(true);
 });
 
 test('THE FIX: an untouched event offers two diets and a door of seven diets, and no allergen anywhere in them', () => {
