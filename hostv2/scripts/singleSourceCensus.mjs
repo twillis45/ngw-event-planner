@@ -28,6 +28,9 @@ export const HOMES = {
   dotColorDeclarations: 'hostv2/src/neu-dot.css: --neu-dot-<state> / --neu-dot-bead / --neu-dot-<state>-shadow (neuTokens.dot via theme.js). CENSUS SCOPE EXTENDED 12/15/2026 19:37 (owner: "some amber dots don\'t match across app"): a status dot is painted there and nowhere else',
   claimBasisProof: 'src/lib/statusBasis.js (settleClaim): a status value is written WITH its basis (act | evidence | host_claim | inferred) in the same patch. Counts direct writes to the registered status fields (STATUS_FACTS) anywhere else, per "family @ file"; today\'s writers are the grandfather list P0-2 S1-S9 retire. Never --force this one',
   retailerSearchUrls: 'src/lib/retailers.js (RETAILERS, KIND_DEFAULTS, retailLinks): a retailer\'s search-URL template, and which retailers serve which kind of item, are written there and nowhere else (P4-1, 12/17/2026, findings #312-#314). Counts a template for a known retailer outside it; frozen src/App.js is the grandfather list. Cited product pages in src/lib/knowledge are sources, not link builders, and are not counted',
+  importantInCss: 'the cascade: one rule per look, ordered by specificity and @layer, never by !important. Counts `!important` in hostv2/src/*.css per file; a fix that wins by !important is a second answer to "which rule paints this". Today\'s count is the grandfather list: it only falls (12/22/2026)',
+  e2eNotedFlagLiterals: 'src/lib/dietRows.js (NOTED_BOTH / NOTED_NONE / NOTED_ALLERGIES, reached through e2e/rootLibKit.mjs): a spec seeds the noted flags by importing them, not by typing `dietaryNoted: true, allergiesNoted: true` again. Counts the typed `allergiesNoted:` in hostv2/e2e per file; today\'s files are the grandfather list (12/22/2026)',
+  handBuiltAnswerRows: 'the shared answer renderers (HostShellV2.jsx decision options, parity/askKit.jsx): an answer row is a .decopt / .confrow / .optrow drawn there once. Counts className="...decopt|confrow|optrow" elements per file; the hand-built ones (the COI, conflict and caterer-mismatch rows, TripFlights) are the grandfather list. A new one fails (12/22/2026)',
   placeholderWords: 'src/lib/partPath.js (emptyLine): an unanswered row says its own question (step.ask) or nothing; no page writes "Not yet" / "Not set" itself. State words live in statusLegend',
 };
 // The words an unanswered row used to say in place of a question (owner, 12/16/2026). Whole string literals only: '—' (a numeric
@@ -102,6 +105,9 @@ export const claimBasisProofIn = (files) => {
   return out;
 };
 const count = (s, re) => (s.match(re) || []).length;
+// An answer row typed by hand: a className naming .decopt / .confrow / .optrow (not .decopt-main and the like), once per element.
+export const ANSWER_ROW_RE = /className=(?:"[^"]*|\{'[^']*|\{"[^"]*)(?<![\w-])(?:decopt|confrow|optrow)(?![\w-])/g;
+export const NOTED_FLAG_RE = /\ballergiesNoted\s*:/g;
 
 export { sectionLabels };
 
@@ -125,6 +131,9 @@ export function census() {
     // Walks past 'playbooks' (data), so the playbooks engine file and frozen App.js are added by name.
     retailerSearchUrls: tally([...JS.filter((f) => rel(f) !== 'src/lib/retailers.js' && !rel(f).startsWith('src/lib/knowledge/')), path.join(REPO, 'src/lib/playbooks/index.js'), path.join(REPO, 'src/App.js')], (s) => count(s, RETAILER_SEARCH_RE)),
     placeholderWords: tally(JS, (s) => count(s, new RegExp('[\'"`](?:' + PLACEHOLDER_WORDS.join('|') + ')[\'"`]', 'g'))),
+    importantInCss: tally(CSS, (s) => count(s, /!important/g)),
+    e2eNotedFlagLiterals: tally(walk(path.join(REPO, 'hostv2/e2e'), ['.mjs']), (s) => count(s, NOTED_FLAG_RE), { comments: true }),
+    handBuiltAnswerRows: tally(HOSTV2_JS.filter((f) => f.endsWith('.jsx')), (s) => count(s, ANSWER_ROW_RE)),
     claimBasisProof: claimBasisProofIn(JS),
     pxFontSizeCss: tally(CSS, (s) => count(s, /font-size:\s*[0-9.]+px/g), { comments: false }),
     dotColorDeclarations: tally(CSS.filter((f) => !/neu-dot\.css$/.test(f)), dotDecls, { comments: false }),
