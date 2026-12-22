@@ -12105,10 +12105,14 @@ export default function HostShellV2() {
     return true;
   };
 
+  // The mini keys for the kind of place: the ONE drawing of them (the hero's editor above and the Venue sheet below both call it).
+  const renderVenueKindMinis = () => (
+    <div className="kind-keys" style={{ display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' }}>{venueKindsFor(event).map((x) => <button key={x.value} className="mini" onClick={() => patchEvent(confirmVenue(event, { kind: x.value }), x.sheetMsg)}>{x.sheetLabel}</button>)}</div>
+  );
   // The kind of place, answered by a tap (VENUE_KINDS through venueKindsFor): the Venue page's keys on the new look, the mini keys elsewhere. The Venue sheet keeps its own buttons.
   const renderVenueKinds = () => (neuOn(window.location.search)
     ? <div style={{ marginTop: 'var(--sp-3)' }}><NeuVenueKeys on={null} trip={isTripEvent(event)} kinds={venueKindsFor(event)} onPick={(k) => { const x = venueKindsFor(event).find((y) => y.value === k); patchEvent(confirmVenue(event, { kind: k }), isTripEvent(event) ? x.tripMsg : x.msg); }} /></div>
-    : <div className="kind-keys" style={{ display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' }}>{venueKindsFor(event).map((x) => <button key={x.value} className="mini" onClick={() => patchEvent(confirmVenue(event, { kind: x.value }), x.sheetMsg)}>{x.sheetLabel}</button>)}</div>);
+    : renderVenueKindMinis());
   const renderEditor = (a) => {
     const kind = wiredKind(a);
     if (kind === 'venue') {
@@ -18645,9 +18649,7 @@ export default function HostShellV2() {
                 {vf.kindState !== 'answered' && !vf.isDescription && !(event.vendors || []).some(x => x && !x.isInformal && /venue/i.test(String(x.category || '')) && isVendorBooked(x)) && (
                   <div style={{ margin: '0 0 var(--sp-3)' }}>
                     <p className="grounding" style={{ margin: '0 0 var(--sp-2)' }}>{venueKindQuestion(null, event)}</p>
-                    <div className="kind-keys" style={{ display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' }}>
-                      {venueKindsFor(event).map((x) => <button key={x.value} className="mini" onClick={() => patchEvent(confirmVenue(event, { kind: x.value }), x.sheetMsg)}>{x.sheetLabel}</button>)}
-                    </div>
+                    {renderVenueKindMinis()}
                   </div>
                 )}
                 {renderVenueCapture({ wrapStyle: { display: 'flex', gap: 'var(--sp-2)', alignItems: 'flex-end' } })}

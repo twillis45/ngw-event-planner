@@ -331,5 +331,8 @@
   "hostv2/src/HostShellV2.jsx": 8,
   "hostv2/src/TripFlights.jsx": 1,
   "hostv2/src/parity/askKit.jsx": 1
+ },
+ "venueKindKeys": {
+  "hostv2/src/HostShellV2.jsx": 1
  }
 }

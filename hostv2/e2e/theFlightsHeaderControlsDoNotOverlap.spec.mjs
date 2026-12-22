@@ -28,12 +28,15 @@ const measure = (page) => page.evaluate(() => {
   };
   const pill = document.querySelector('main.view .ltrow .neu-fl-back');
   const more = [...document.querySelectorAll('main.view .ltrow button')].find((b) => (b.getAttribute('aria-label') || b.textContent || '').trim() === 'More');
+  // the step count ("3 of 5"): it keeps its words on one line (neu-flights.css, 770f45b55), so it is one line tall and its white-space is nowrap
+  const sn = document.querySelector('main.view .neu-fl-step-n');
+  const stepN = sn && { ws: getComputedStyle(sn).whiteSpace, h: sn.getBoundingClientRect().height, lineH: parseFloat(getComputedStyle(sn).lineHeight) || parseFloat(getComputedStyle(sn).fontSize) * 1.2 };
   const panel = document.querySelector('.neu-fl-panelx');
   const pr = panel && panel.getBoundingClientRect();
   // the counter's own words (the label and the figure), not its full-width box
   const words = [...document.querySelectorAll('main.view .parthero > *')].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0);
   const hr = words.length ? { left: Math.min(...words.map((r) => r.left)), top: Math.min(...words.map((r) => r.top)), right: Math.max(...words.map((r) => r.right)), bottom: Math.max(...words.map((r) => r.bottom)) } : null;
-  return { pill: one(pill), more: one(more), panel: pr ? { x: pr.left, y: pr.top, r: pr.right, b: pr.bottom } : null, hero: hr ? { x: hr.left, y: hr.top, r: hr.right, b: hr.bottom } : null, innerW: innerWidth };
+  return { stepN, pill: one(pill), more: one(more), panel: pr ? { x: pr.left, y: pr.top, r: pr.right, b: pr.bottom } : null, hero: hr ? { x: hr.left, y: hr.top, r: hr.right, b: hr.bottom } : null, innerW: innerWidth };
 });
 
 const intersects = (a, b) => a.x < b.r && b.x < a.r && a.y < b.b && b.y < a.b;
@@ -46,6 +49,9 @@ for (const [tag, v] of SIZES) {
           await open(page, v);
           const m = await measure(page);
           expect(m.pill, 'the Find a fare pill is on the page').not.toBeNull();
+          expect(m.stepN, 'the step count ("3 of 5") is on the page').not.toBeNull();
+          expect(m.stepN.ws, 'the step count never wraps its words (770f45b55)').toBe('nowrap');
+          expect(m.stepN.h, 'and it draws one line, not two').toBeLessThanOrEqual(m.stepN.lineH * 1.5);
           expect(m.more, 'the More button is on the page').not.toBeNull();
           expect(intersects(m.pill, m.more), 'the two rects share no pixel: pill ' + JSON.stringify([m.pill.x, m.pill.y, m.pill.w, m.pill.h].map(Math.round)) + ' More ' + JSON.stringify([m.more.x, m.more.y, m.more.w, m.more.h].map(Math.round))).toBe(false);
           expect(m.pill.hits, 'elementFromPoint at the pill\'s left, middle and right is the pill').toEqual([true, true, true]);

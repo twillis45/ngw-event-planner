@@ -31,6 +31,7 @@ export const HOMES = {
   importantInCss: 'the cascade: one rule per look, ordered by specificity and @layer, never by !important. Counts `!important` in hostv2/src/*.css per file; a fix that wins by !important is a second answer to "which rule paints this". Today\'s count is the grandfather list: it only falls (12/22/2026)',
   e2eNotedFlagLiterals: 'src/lib/dietRows.js (NOTED_BOTH / NOTED_NONE / NOTED_ALLERGIES, reached through e2e/rootLibKit.mjs): a spec seeds the noted flags by importing them, not by typing `dietaryNoted: true, allergiesNoted: true` again. Counts the typed `allergiesNoted:` in hostv2/e2e per file; today\'s files are the grandfather list (12/22/2026)',
   handBuiltAnswerRows: 'the shared answer renderers (HostShellV2.jsx decision options, parity/askKit.jsx): an answer row is a .decopt / .confrow / .optrow drawn there once. Counts className="...decopt|confrow|optrow" elements per file; the hand-built ones (the COI, conflict and caterer-mismatch rows, TripFlights) are the grandfather list. A new one fails (12/22/2026)',
+  venueKindKeys: 'HostShellV2.jsx renderVenueKindMinis: the venue-kind mini keys (private home / venue / ...) are drawn by that one function; the two sites that drew them by hand (the hero\'s editor, the Venue sheet) call it (12/22/2026). Counts className="kind-keys" per file',
   placeholderWords: 'src/lib/partPath.js (emptyLine): an unanswered row says its own question (step.ask) or nothing; no page writes "Not yet" / "Not set" itself. State words live in statusLegend',
 };
 // The words an unanswered row used to say in place of a question (owner, 12/16/2026). Whole string literals only: '—' (a numeric
@@ -131,6 +132,7 @@ export function census() {
     // Walks past 'playbooks' (data), so the playbooks engine file and frozen App.js are added by name.
     retailerSearchUrls: tally([...JS.filter((f) => rel(f) !== 'src/lib/retailers.js' && !rel(f).startsWith('src/lib/knowledge/')), path.join(REPO, 'src/lib/playbooks/index.js'), path.join(REPO, 'src/App.js')], (s) => count(s, RETAILER_SEARCH_RE)),
     placeholderWords: tally(JS, (s) => count(s, new RegExp('[\'"`](?:' + PLACEHOLDER_WORDS.join('|') + ')[\'"`]', 'g'))),
+    venueKindKeys: tally(HOSTV2_JS.filter((f) => f.endsWith('.jsx')), (s) => count(s, /className="kind-keys"/g)),
     importantInCss: tally(CSS, (s) => count(s, /!important/g)),
     e2eNotedFlagLiterals: tally(walk(path.join(REPO, 'hostv2/e2e'), ['.mjs']), (s) => count(s, NOTED_FLAG_RE), { comments: true }),
     handBuiltAnswerRows: tally(HOSTV2_JS.filter((f) => f.endsWith('.jsx')), (s) => count(s, ANSWER_ROW_RE)),
