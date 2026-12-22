@@ -1,0 +1,73 @@
+// ─── PROPERTY (Opus round 10, 12/22/2026): no allergen word, in any template, ever reads as "no unnoted allergy" ──────────
+// Generated, so no other word can slip the way "milk" did: every allergen word the vocabulary knows (and its plural or alias) x every template
+// must be known and open when nothing is noted, and a noted allergy must never cover a DIFFERENT allergen named beside it.
+import { allergiesNoted, allergyKnown } from '../playbooks';
+import { dietTagsFor, ALLERGY_TAGS, guestNeedCounts } from '../dietRows';
+import { useFrozenClock, daysFromNow } from '../../testUtils/frozenClock';
+
+useFrozenClock();
+
+const WORDS = ['peanut', 'peanuts', 'nut', 'nuts', 'tree nuts', 'almond', 'almonds', 'cashews', 'walnuts', 'pecans', 'pistachios', 'hazelnuts',
+  'shellfish', 'shell fish', 'shell-fish', 'shrimp', 'crab', 'lobster', 'clams', 'oysters', 'mussels', 'scallops', 'prawns', 'fish',
+  'egg', 'eggs', 'soy', 'soya', 'tofu', 'edamame', 'sesame', 'tahini', 'milk', 'milk allergy', 'dairy allergy', 'gluten', 'wheat', 'celiac', 'coeliac'];
+const ONE = ['no X', 'X allergy', 'allergic to X', 'X allergies', 'allergies: X', 'vegan, no X', 'X only', 'severe X', 'X-free', 'X', 'X.', 'allergy to X', 'no X please', '(X)', 'X!'];
+const TWO = ['X and Y', 'X/Y', 'X, Y', 'X & Y', 'X + Y', 'X or Y', 'X plus Y', 'no X, no Y', 'vegetarian, X, Y', 'allergic to X and Y', 'X; Y', 'no X or Y'];
+const ev = (needs, extra = {}) => ({ id: 'p', name: 'p', type: 'Cookout', date: daysFromNow(6), guestMode: 'list', guestCount: 12, guestCountSource: 'host', venue: 'Home', venueKind: 'home',
+  guests: [{ id: 'a', name: 'Ana', rsvp: 'yes', needs }], vendors: [], budget: [], timeline: [], totalBudget: 60000, createdAt: new Date().toISOString(), ...extra });
+const allergyTagsOf = (w) => dietTagsFor(w).filter((t) => ALLERGY_TAGS.includes(t));
+
+describe('every allergen word is tagged or open, in every template', () => {
+  test('(premise) every word names an allergy tag on its own', () => {
+    expect(WORDS.filter((w) => !allergyTagsOf(w).length)).toEqual([]);
+  });
+  test('one word, any template: known and open when nothing is noted', () => {
+    const bad = [];
+    for (const w of WORDS) for (const t of ONE) {
+      const text = t.replace('X', w);
+      const e = ev(text);
+      if (!allergyKnown(e) || allergiesNoted({ ...e, allergiesNoted: true, dietaryNotedTags: [] })) bad.push(text);
+    }
+    expect(bad).toEqual([]);
+  });
+  test('two words, any template: known and open when nothing is noted', () => {
+    const bad = [];
+    for (const x of WORDS) for (const y of ['kiwi', 'milk', 'eggs', 'shrimp', 'peanut', 'sesame']) for (const t of TWO) {
+      const text = t.replace('X', x).replace('Y', y);
+      if (!allergyKnown(ev(text))) bad.push(text);
+    }
+    expect(bad).toEqual([]);
+  });
+  test('two words: noting only the first allergy never covers a different second one', () => {
+    const bad = [];
+    for (const x of WORDS) for (const y of WORDS) {
+      const tx = allergyTagsOf(x); const ty = allergyTagsOf(y);
+      if (ty.every((t) => tx.includes(t))) continue;   // the same allergy, said twice
+      for (const t of TWO) {
+        const text = t.replace('X', x).replace('Y', y);
+        if (allergiesNoted(ev(text, { allergiesNoted: true, dietaryNotedTags: tx }))) bad.push(text);
+      }
+    }
+    expect(bad.slice(0, 15)).toEqual([]);
+  });
+  test.each(['no shell', 'no sesam', 'no glut', 'eggs and milk', 'milk/eggs'])('"%s" is never "no unnoted allergy"', (text) => {
+    const e = ev(text);
+    expect(allergyKnown(e)).toBe(true);
+    expect(allergiesNoted({ ...e, allergiesNoted: true, dietaryNotedTags: ['Egg allergy'] })).toBe(false);
+  });
+  test('"shell fish" is Shellfish and not also Fish', () => {
+    expect(dietTagsFor('shell fish')).toEqual(['Shellfish']);
+    expect(dietTagsFor('shell-fish')).toEqual(['Shellfish']);
+  });
+  test('a host custom entry that names an allergen is an allergy: never "Nobody has an allergy"', () => {
+    const bad = [];
+    for (const k of ['Peanut', 'Peanuts', 'Nuts', 'Shrimp', 'Eggs', 'Milk', 'Soy', 'Fish', 'Sesame', 'Wheat', 'Almonds']) {
+      const e = ev('', { guests: [], guestMode: 'count', dietCounts: { [k]: 1 } });
+      if (!allergyKnown(e)) bad.push(k);
+    }
+    expect(bad).toEqual([]);
+  });
+  test('Dairy-free stays a diet', () => {
+    expect(allergyKnown(ev('', { guests: [], guestMode: 'count', dietCounts: { 'Dairy-free': 2 } }))).toBe(false);
+    expect(Object.keys(guestNeedCounts(ev('dairy-free')))).not.toContain('Milk allergy');
+  });
+});

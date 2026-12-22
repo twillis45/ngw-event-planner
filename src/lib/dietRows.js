@@ -54,10 +54,10 @@ const countOf = (map, k) => Number((map || {})[k]) || 0;
 // and `\bfish\b` cannot match inside "shellfish".
 const PHRASE_TAGS = Object.freeze([
   ['Nut allergy', /\b(peanuts?|tree ?nuts?|nuts?|almonds?|cashews?|walnuts?|pecans?|pistachios?|hazelnuts?)\b/i],
-  ['Shellfish', /\b(shellfish|shrimps?|crabs?|lobsters?|clams?|oysters?|mussels?|scallops?|prawns?)\b/i],
-  ['Fish allergy', /\bfish\b/i],
+  ['Shellfish', /\b(shell[- ]?fish|shrimps?|crabs?|lobsters?|clams?|oysters?|mussels?|scallops?|prawns?)\b/i],
+  ['Fish allergy', /(?<!shell[- ])\bfish\b/i],
   ['Gluten-free', /\b(gluten|celiac|coeliac|wheat)\b/i],
-  ['Milk allergy', /\b(milk allergy|dairy allergy|allergic to (milk|dairy))\b/i],
+  ['Milk allergy', /\b(milk|milk allergy|dairy allergy|allergic to (milk|dairy))\b/i],
   ['Dairy-free', /\b(dairy|lactose)\b/i],
   ['Egg allergy', /\beggs?\b/i],
   ['Soy allergy', /\b(soya?|tofu|edamame)\b/i],
@@ -108,6 +108,8 @@ export const mealTagFor = (meal) => {
 // anyone who said no: whether that matters is each reader's call.
 // A short answer ("Peanut", "Veg") is one tag; a phrase may name several.
 const tagsOfPart = (p) => [...new Set([directTagFor(p), ...phraseTags(p)].filter(Boolean))];
+// A part that lists several things ("eggs and milk", "milk/eggs") names each: its tags are the tags of every piece, so nothing a list names is lost.
+const tagsOfList = (p) => { const subs = String(p || '').split(/[;\/\n]|\band\b|&|\+/i).map((x) => x.trim()).filter(Boolean); return [...new Set([...tagsOfPart(p), ...(subs.length > 1 ? subs.flatMap(tagsOfPart) : [])])]; };
 // What a word means when the guest gave it AS an allergen: "Dairy" and "Milk" are the Milk allergy there,
 // never the diet Dairy-free (owner, 12/13/2026).
 const allergenTag = (t) => (t === 'Dairy-free' ? 'Milk allergy' : t);
@@ -144,8 +146,9 @@ const NO_NEED = /^[\s\p{P}]*(none|n\/a|na|nope|no|nil|nothing|no thanks|no restr
 // says (whole words: "elderberry" and "cane sugar" are not access) and a tiny list of filler words are taken out of it.
 const esc = (x) => x.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&');
 const phraseRes = (pred) => [
-  ...PHRASE_TAGS.filter(([t]) => pred(t)).map(([, re]) => new RegExp(re.source, 'gi')),
-  ...[...DIET_TAGS, ...Object.keys(ANSWER_TAGS)].filter((t) => pred(ANSWER_TAGS[t.toLowerCase()] || t)).sort((p, q) => q.length - p.length).map((t) => new RegExp('(?<![\\p{L}\\p{N}])' + esc(t.toLowerCase()) + '(?![\\p{L}\\p{N}])', 'giu')),
+  ...PHRASE_TAGS.filter(([t]) => pred(t)).map(([t, re]) => [new RegExp(re.source, 'gi'), t]),
+  ...[...DIET_TAGS, ...Object.keys(ANSWER_TAGS)].filter((t) => pred(ANSWER_TAGS[t.toLowerCase()] || t)).sort((p, q) => q.length - p.length)
+    .map((t) => [new RegExp('(?<![\\p{L}\\p{N}])' + esc(t.toLowerCase()) + '(?![\\p{L}\\p{N}])', 'giu'), ANSWER_TAGS[t.toLowerCase()] || t]),
 ];
 let _res = null;   // built on first use: ALLERGY_TAGS is declared further down this module
 const resOf = () => _res || (_res = { allergy: phraseRes((t) => ALLERGY_TAGS.includes(t)), diet: phraseRes((t) => !ALLERGY_TAGS.includes(t)) });
@@ -156,21 +159,22 @@ const understoodPart = (part) => {
   let s = String(part).normalize('NFKC').toLowerCase().trim();
   if (!s) return true;
   if (isDenial(s) || NO_NEED.test(s)) return true;
+  const named = new Set(tagsOfList(part));   // THE INVARIANT: whatever is consumed as a tag must be a tag tagsOfPart really names, or the part is open
   const hasAllergyWord = ALLERGY_WORDS.test(s);
   let matched = false;
-  const take = (re) => { const r = s.replace(re, () => { matched = true; return ' '; }); s = r; };
+  let broken = false;
+  const take = (re, tag) => { s = s.replace(re, () => { matched = true; if (tag && !named.has(tag)) broken = true; return ' '; }); };
   let tookAllergyTag = false;
-  for (const re of resOf().allergy) { const before = s; take(re); if (s !== before) tookAllergyTag = true; }
+  for (const [re, tag] of resOf().allergy) { const before = s; take(re, tag); if (s !== before) tookAllergyTag = true; }
   if (hasAllergyWord && !tookAllergyTag) return false;   // allergy said about a thing the vocabulary does not name as an allergy ("alcohol allergy")
-  if (!hasAllergyWord) for (const re of resOf().diet) take(re);
+  if (!hasAllergyWord) for (const [re, tag] of resOf().diet) take(re, tag);
   take(ACCESS_RE);
+  if (broken) return false;
   const tokens = s.replace(/[&+\/\-,;:.!?()"“”]/g, ' ').split(/\s+/).filter(Boolean);
-  for (const tk of tokens) {
-    if (FILLER_TOKENS.has(tk)) continue;
-    if (!hasAllergyWord && tk.length >= 4 && VOCAB_STEMS.some((v) => v.startsWith(tk))) { matched = true; continue; }
-    return false;
-  }
-  return matched;
+  const rest = tokens.filter((tk) => !FILLER_TOKENS.has(tk));
+  // A prefix ("sesam") is understood only as a whole standalone part, and only when it really tags.
+  if (rest.length === 1 && !matched && !hasAllergyWord && rest[0].length >= 3 && tokens.length === 1 && named.size > 0 && VOCAB_STEMS.some((v) => v.startsWith(rest[0]))) return true;
+  return rest.length === 0 && matched;
 };
 /** Is the WHOLE text understood: a denial, or every comma/semicolon/slash part of it consumed by what the app already knows? */
 const wholeUnderstood = (text) => {
@@ -196,12 +200,12 @@ const personOf = (who, name, noteParts, structured, meal, text, allergenParts = 
   for (const p of [...noteParts, ...structured, ...allergenParts].map((x) => String(x || '').trim()).filter(Boolean)) {
     if (!items.some((i) => i.toLowerCase() === p.toLowerCase())) items.push(p);
     if (allergenParts.includes(p)) {
-      const ts = tagsOfPart(p).map(allergenTag);
+      const ts = tagsOfList(p).map(allergenTag);
       ts.forEach((t) => { tags.add(t); asAllergy.add(t); });
       // A bare vocabulary word is its tag; anything longer ("shellfish or kiwi") also keeps its whole text.
       if (normFull(p) && !(ts.length && directTagFor(p))) otherAllergies.add(otherAllergyTag(normFull(p)));
     } else {
-      tagsOfPart(p).forEach((t) => tags.add(t));
+      tagsOfList(p).forEach((t) => tags.add(t));
       if (!noteParts.includes(p)) { const k = replyAllergyKey(p, gid); if (k) otherAllergies.add(k); }
     }
   }
@@ -290,7 +294,7 @@ export const ALL_ALLERGIES_LABEL = 'Those are all of them — noted';
 export const hostAllergyNames = (event) => {
   const host = (event && event.dietCounts && typeof event.dietCounts === 'object') ? event.dietCounts : {};
   // A custom entry the host typed on the food sheet ("Peanut allergy") is an allergy by its own words, whatever the list names.
-  return [...new Set([...allergyChoicesOf(event), ...Object.keys(host).filter((k) => Number(host[k]) > 0 && (ALLERGY_OPTIONS.includes(k) || (!DIET_TAGS.includes(k) && (allergyWordsIn(k) || !wholeUnderstood(k)))))])];
+  return [...new Set([...allergyChoicesOf(event), ...Object.keys(host).filter((k) => Number(host[k]) > 0 && (ALLERGY_OPTIONS.includes(k) || (!DIET_TAGS.includes(k) && (allergyWordsIn(k) || namesAllergy(k) || !wholeUnderstood(k)))))])];
 };
 // A chip the host picked covers the reply that names the same thing; "Celiac" also covers a reply that asks for Gluten-free (the stricter care
 // covers the looser ask, never the reverse).
