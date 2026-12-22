@@ -191,3 +191,25 @@ describe('(r13) a gluten allergy after a noted gluten-free guest asks again', ()
     expect(r.tell.text).not.toMatch(/[“"]/);
   });
 });
+
+// ─── FINAL RECHECK: the bringers' draft says the allergy, and an alcohol allergen is an allergy ───
+describe('(final) the draft names each allergy, and a diet-word allergen chip is open', () => {
+  const fp = { list: [{ id: 'd1', name: 'Salad', broughtByCommunity: true }] };
+  const draft = (g) => dietReopen({ ...ev(''), guests: [{ id: 'b', name: 'Ben', rsvp: 'yes', ...g }], allergiesNoted: true, dietaryNotedTags: [] }, fp).tell.text;
+  test('needs "vegan" + allergen Kiwi: the draft says kiwi, and does not repeat "vegan" as the allergy', () => {
+    const t = draft({ needs: 'vegan', allergens: ['Kiwi'] });
+    expect(t).toMatch(/kiwi/i);
+    expect(t).not.toMatch(/“vegan”/);
+  });
+  test('needs "vegan" + the Wheat / gluten chip: the draft keeps the wheat allergy', () => {
+    expect(draft({ needs: 'vegan', allergens: ['Wheat / gluten'] })).toMatch(/wheat|celiac/i);
+  });
+  test('typed words are still quoted in their own case', () => {
+    expect(draft({ needs: 'Severe Kiwi Trouble' })).toMatch(/“Severe Kiwi Trouble”/);
+  });
+  test.each([['alcohol'], ['alcohol allergy']])('allergen %s is known and open', (a) => {
+    const e = dg({ allergens: [a] });
+    expect(allergyKnown(e)).toBe(true);
+    expect(allergiesNoted({ ...e, allergiesNoted: true, dietaryNotedTags: [] })).toBe(false);
+  });
+});

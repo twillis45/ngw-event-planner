@@ -60,7 +60,7 @@ export function dietReopen(event, fp) {
   const said = {};   // each reply as the guest typed it (the tag is lowercased)
   for (const g of (Array.isArray(ev.guests) ? ev.guests : [])) {
     if (!g || /^n/i.test(String(g.rsvp || ''))) continue;
-    for (const p of personNeeds(g)) for (const t of [...p.tags, ...p.otherAllergies]) if (fresh.includes(t)) { (who[t] = who[t] || []).push(p.name); if (isOther(t) && !said[t] && String(p.text || '').trim()) said[t] = String(p.text).trim().replace(/\s+/g, ' '); }
+    for (const p of personNeeds(g)) for (const t of [...p.tags, ...p.otherAllergies]) if (fresh.includes(t)) { (who[t] = who[t] || []).push(p.name); if (isOther(t) && !said[t] && otherAllergyName(t) === String(p.text || '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim()) said[t] = String(p.text).trim().replace(/\s+/g, ' '); }
   }
   const names = [...new Set(fresh.flatMap((t) => who[t] || []))];
   // One need per guest-reply: a full reply that only repeats a named need the same guest also has is not a second need.

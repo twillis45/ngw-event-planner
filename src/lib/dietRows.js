@@ -225,7 +225,7 @@ const personOf = (who, name, noteParts, structured, meal, text, allergenParts = 
       const ts = tagsOfList(p).map(allergenTag);
       ts.forEach((t) => { tags.add(t); asAllergy.add(t); });
       // A bare vocabulary word is its tag; anything longer ("shellfish or kiwi") also keeps its whole text.
-      if (normFull(p) && !(ts.length && directTagFor(p))) otherAllergies.add(otherAllergyTag(normFull(p)));
+      if (normFull(p) && !(ts.some((t) => ALLERGY_TAGS.includes(t)) && directTagFor(p))) otherAllergies.add(otherAllergyTag(normFull(p)));
     } else {
       tagsOfList(p).forEach((t) => tags.add(t));
       if (!noteParts.includes(p)) { const k = replyAllergyKey(p, gid); if (k) otherAllergies.add(k); }
