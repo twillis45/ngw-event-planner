@@ -213,29 +213,39 @@ export function dietCountsFor(event) {
 // until she notes again. An event noted before this record existed can't say
 // what she saw, so there only an ALLERGY she never counted reopens it: a
 // preference she has likely seen stays noted rather than reopen every old plan.
-/** The guest-reported needs the host has not noted or counted, in DIET_TAGS order. */
-export function unnotedGuestNeeds(event) {
+/**
+ * The guest-reported needs the host has not noted or counted, in DIET_TAGS order.
+ * `kind` splits the two words (12/22/2026): 'diets' is every need that is not an allergy, 'allergies' only the safety
+ * facts (ALLERGY_TAGS); omitted, both. Noting the diets never covers a guest's allergy, and the reverse.
+ */
+export function unnotedGuestNeeds(event, kind) {
   const guest = guestDietCounts(event);
   const host = (event && event.dietCounts && typeof event.dietCounts === 'object') ? event.dietCounts : {};
   const recorded = Array.isArray(event && event.dietaryNotedTags);
   const noted = new Set(recorded ? event.dietaryNotedTags : []);
-  return Object.keys(guest).filter((k) => guest[k] > 0 && !noted.has(k) && !((Number(host[k]) || 0) > 0)
+  const inKind = (k) => (kind === 'diets' ? !ALLERGY_TAGS.includes(k) : kind === 'allergies' ? ALLERGY_TAGS.includes(k) : true);
+  return Object.keys(guest).filter((k) => guest[k] > 0 && inKind(k) && !noted.has(k) && !((Number(host[k]) || 0) > 0)
     && (recorded || !(event && event.dietaryNoted) || ALLERGY_TAGS.includes(k)))
     .sort((a, b) => DIET_TAGS.indexOf(a) - DIET_TAGS.indexOf(b));
 }
 // TWO WORDS, NEVER ONE (owner, 12/13/2026 "Allergies are dangerous"; 12/22/2026). `dietaryNoted` is the DIETS' word
 // (every plan stored with it before 12/22 keeps that meaning, so its diets stay settled and its allergies ask again,
-// never the reverse); `allergiesNoted` is the allergies' own. A surface that shows only the diets writes the first; one
-// that shows both groups (the food sheet's note) writes both.
-/** The patch the Calls diets row writes: the diets are noted, the allergies are not. Which guest-reported needs it covered is recorded. */
-export function notedDietsPatch(event) {
+// never the reverse); `allergiesNoted` is the allergies' own. Each patch records, in the one `dietaryNotedTags` list, the
+// guest-reported needs of ITS kind it covered and keeps what the other word recorded; neither covers the other's.
+// One writer of the list (kind: 'diets' | 'allergies' | undefined = every kind guests reported), so the three patches below
+// state the flag they set and nothing else.
+const _noted = (event, kind, flag) => {
   const guest = guestDietCounts(event);
-  return { dietaryNoted: true, dietaryNotedTags: Object.keys(guest).filter((k) => guest[k] > 0) };
-}
-/** The patch the food sheet's note writes (it shows the allergies, the meal types and the diets): both are noted. */
-export function notedDietaryPatch(event) {
-  return { ...notedDietsPatch(event), allergiesNoted: true };
-}
+  const mine = Object.keys(guest).filter((k) => guest[k] > 0 && (!kind || (kind === 'diets' ? !ALLERGY_TAGS.includes(k) : ALLERGY_TAGS.includes(k))));
+  const kept = (Array.isArray(event && event.dietaryNotedTags) ? event.dietaryNotedTags : []);
+  return { ...flag, dietaryNotedTags: [...new Set([...kept, ...mine])] };
+};
+/** The patch the diets' "That's everyone — noted" writes: the diets are noted, the allergies are not, and a guest's allergy is not recorded as seen. */
+export const notedDietsPatch = (event) => _noted(event, 'diets', { dietaryNoted: true });
+/** The patch the reopen card's "Noted" writes: the needs guests reported are seen. It records them and sets neither word. */
+export const notedRepliesPatch = (event) => _noted(event, undefined, null);
+/** The patch the Allergies' own explicit answer writes ("Nobody has an allergy"): the allergies are noted, the diets are not. */
+export const notedAllergiesPatch = (event) => _noted(event, 'allergies', { allergiesNoted: true });
 
 /**
  * How the dietary steppers should be laid out for THIS event.

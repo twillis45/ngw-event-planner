@@ -4,9 +4,9 @@
     "through": "next",
     "headline": "Allergies and diets stay two separate answers",
     "bullets": [
-      "On Calls to make, the Diets and preferences list no longer includes allergies. They are asked in the Allergies call, with every allergy listed.",
-      "\"That’s everyone \u2014 noted\" on the diets now settles only the diets. The Allergies call stays open until you answer it, and a plan saved before this change asks about allergies again.",
-      "On the food sheet, Gluten-free now sits with the diets. Celiac is its own choice in the Allergies call."
+      "Allergies are no longer mixed into the Diets and preferences list. They have their own question, Allergies, with every choice showing.",
+      "Tapping \"That\u2019s everyone \u2014 noted\" under diets settles diets only. If you tapped it on an earlier plan, Allergies may ask you again.",
+      "Gluten-free now sits with the diets on the food page. For a guest with celiac disease, pick Celiac under Allergies."
     ]
   },
   {

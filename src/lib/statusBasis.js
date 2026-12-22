@@ -133,6 +133,7 @@ export const STATUS_FACTS = Object.freeze({
   },
   rosDone:       { fields: ['rosDone'], bases: ALL, ...byId('rosDone'), rule: 'a run-of-show tick is the host\'s word' },
   dietaryNoted:  { fields: ['dietaryNoted', 'dietaryNotedTags'], bases: ALL, ...scalar('dietaryNoted'), rule: 'the host noting the DIETS is the host\'s word (a plan stored before 12/22/2026 with it set settles the diets only)' },
+  allergiesNoted: { fields: ['allergiesNoted'], bases: ALL, ...scalar('allergiesNoted'), rule: 'the host noting the ALLERGIES ("Nobody has an allergy") is the host\'s word; noting the diets never is it' },
 });
 
 /** Source patterns the claimBasisProof scan counts for one family (strings; the scan builds the RegExp). */

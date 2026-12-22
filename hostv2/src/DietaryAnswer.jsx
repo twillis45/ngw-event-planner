@@ -39,6 +39,9 @@ export function allergiesFirst(calls) {
   return list;
 }
 
+/** The Allergies' own explicit answer: the one key that says nobody has one (owner, 12/22/2026). Settles the allergies and never the diets. */
+export const NOBODY_ALLERGY_LABEL = 'Nobody has an allergy — noted';
+
 /** Said under every allergy group: a tick is a flag to check, never an all-clear. */
 export const ALLERGY_CHECK_LINE = 'Check the label on every dish and ask the guest. A tick here flags lines to check; it never makes one safe.';
 export function AllergyCheckLine() {

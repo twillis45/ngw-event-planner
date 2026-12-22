@@ -8,6 +8,7 @@ const guests = [
   { id: 'a', name: 'Sam', rsvp: 'yes', diets: ['Vegetarian'] },
   { id: 'b', name: 'Kim', rsvp: 'yes', needs: 'shellfish allergy' },
 ];
+// The diets were noted; the allergies were not (a guest's allergy reopens it, and it says the guest reported one, not that allergies were noted).
 const noted = { dietaryNoted: true, dietaryNotedTags: ['Vegetarian'] };
 
 describe('dietReopen', () => {
@@ -15,13 +16,13 @@ describe('dietReopen', () => {
     const r = dietReopen({ guests, ...noted });
     expect(r).not.toBeNull();
     expect(r.title).toBe('Kim has a shellfish allergy.');
-    expect(r.line).toBe('Allergies were noted. It’s open again until you note this one.');
+    expect(r.line).toBe('A guest reported an allergy. It’s open again until you note this one.');
     expect(r.chips).toEqual([{ label: 'Shellfish allergy', isNew: true, allergy: true }, { label: 'Vegetarian', isNew: false, allergy: false }]);
   });
   it('says how many when two guests or two needs arrive', () => {
     const r = dietReopen({ guests: [...guests, { id: 'c', name: 'Lee', rsvp: 'yes', needs: 'nut allergy' }], ...noted });
     expect(r.title).toBe('2 new needs from replies.');
-    expect(r.line).toBe('Allergies were noted. It’s open again until you note these.');
+    expect(r.line).toBe('A guest reported an allergy. It’s open again until you note these.');
   });
   it('says nothing when every reported need is noted, or when nothing was ever noted', () => {
     expect(dietReopen({ guests, dietaryNoted: true, dietaryNotedTags: ['Vegetarian', 'Shellfish'] })).toBeNull();

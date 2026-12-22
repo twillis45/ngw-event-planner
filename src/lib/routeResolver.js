@@ -122,7 +122,7 @@ export function resolveRoute(route) {
   if (route.tab === 'Travel' || /^lodging/.test(ff)) {
     return { kind: 'lodging', focus: gid != null ? gid : (ff === 'lodging-deadline' ? 'deadline' : ff === 'lodging-rooms' ? 'rooms' : null) };
   }
-  if (/^fp-diet/.test(ff)) return { kind: 'food', focus: 'diet' };
+  if (/^fp-(diet|allergy)/.test(ff)) return { kind: 'food', focus: 'diet' };
   // Capacity / helper-supply rows both render on the space sheet. /^space MUST
   // branch before tab:'Planning' below (the wave-6 helpers 'space' bug: it fell
   // through to the Planning checklist catch-all — the wrong sheet entirely).

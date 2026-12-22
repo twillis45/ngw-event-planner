@@ -37,7 +37,7 @@ const EVENT = {
   venue: 'Example Hall', venueKind: 'venue', guestMode: 'count', guestEstimate: 15, guestCountSource: 'host',
   budget: [], vendors: [{ id: 'v1', name: 'Sam Example Photo', category: 'Photographer', status: 'Booked', cost: 250, depositPaid: true, depositAmt: 100 }],
   guests: ['Ana', 'Ben', 'Cara', 'Dev', 'Eli', 'Fay'].map((n, i) => ({ id: 'g' + i, name: n + ' Example', email: n.toLowerCase() + '@example.com', rsvp: i < 3 ? 'yes' : 'pending', party: 1 })),
-  timeline: [], createdAt: '2026-11-20', dietaryNoted: true, hostName: 'Pat Example', totalBudget: 300,
+  timeline: [], createdAt: '2026-11-20', dietaryNoted: true, allergiesNoted: true, hostName: 'Pat Example', totalBudget: 300,
   foodChoices: { hosting_model: 'Potluck — host makes the main, friends each bring an assigned dish', main_dish: 'Roast turkey', drinks: 'Friends bring a bottle; host covers ice, water, and something alcohol-free' },
 };
 

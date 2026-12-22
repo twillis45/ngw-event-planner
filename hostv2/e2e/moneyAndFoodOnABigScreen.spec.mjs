@@ -12,7 +12,7 @@ const SHOTS = new URL('../review-shots/money-food/', import.meta.url).pathname;
 fs.mkdirSync(SHOTS, { recursive: true });
 const FC = { hosting_model: 'Potluck — host makes the main, friends each bring an assigned dish', main_dish: 'Roast turkey', drinks: 'Friends bring a bottle; host covers ice, water, and something alcohol-free' };
 const PLAN = { id: 'e2e-vp-money', name: 'Test Friendsgiving', type: 'Friendsgiving', date: quietDateIn(24), startTime: '4:00 PM', venue: 'Elm Court Hall', venueKind: 'venue', guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', totalBudget: 800,
-  budget: [], vendors: [{ id: 'v1', name: 'Sam Example Photo', category: 'Photographer', status: 'Booked', cost: 250, depositPaid: true, depositAmt: 100 }], guests: [], timeline: [], createdAt: '2026-11-20', dietaryNoted: true, foodChoices: FC, hostName: 'Pat Example' };
+  budget: [], vendors: [{ id: 'v1', name: 'Sam Example Photo', category: 'Photographer', status: 'Booked', cost: 250, depositPaid: true, depositAmt: 100 }], guests: [], timeline: [], createdAt: '2026-11-20', dietaryNoted: true, allergiesNoted: true, foodChoices: FC, hostName: 'Pat Example' };
 const BIG = [{ name: '1440x900', width: 1440, height: 900, col: TOK.size.colMain, two: true }, { name: '1180x820', width: 1180, height: 820, col: TOK.size.colMainIl, two: true }, { name: '820x1180', width: 820, height: 1180, two: false }];
 
 const boot = async (page, vp, area) => {

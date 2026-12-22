@@ -105,7 +105,7 @@ for (const [k, v] of R2_CELLS) {
 test('R2 nothing late: the tile still says "nothing due today"', async ({ browser }) => {
   test.setTimeout(120_000);
   const ev = { ...COOKOUT, id: 'ht-quiet', date: '2027-01-18', totalBudget: 1200, guestEstimate: 8, guests: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => g(n, 'Maybe')),
-    dietaryNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast', venueConfirmed: true,
+    dietaryNoted: true, allergiesNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast', venueConfirmed: true,
     foodChoices: { grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', music: 'Curated playlist + good speaker', game_day: 'No — cookout only', shade_seating: 'Existing patio/yard shade' } };
   const { ctx, page } = await boot(browser, { vp: VP.D, ev, today: '2026-12-14', skipCalm: true });
   try {
@@ -158,7 +158,7 @@ for (const [k, v] of R1_CELLS) {
 // as the lead, nothing late after it, drops the line (independent score 12/15: 8 cells; the first build kept it).
 test('R1 a late LEAD with nothing late after it drops "Everything else can wait." too', async ({ browser }) => {
   test.setTimeout(120_000);
-  const ev = { ...COOKOUT, id: 'ht-leadlate', totalBudget: 1200, dietaryNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast', venueConfirmed: true,
+  const ev = { ...COOKOUT, id: 'ht-leadlate', totalBudget: 1200, dietaryNoted: true, allergiesNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast', venueConfirmed: true,
     foodChoices: { grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', music: 'Curated playlist + good speaker', game_day: 'No — cookout only', shade_seating: 'Existing patio/yard shade' },
     guests: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => g(n, 'Maybe')), guestEstimate: 8, date: '2026-12-24',
     timeline: [{ id: 'late1', week: '2 weeks out', leadDays: -20, task: 'Book the tent rental', done: false, owner: '', category: 'planning' }] };
@@ -248,7 +248,7 @@ for (const k of R3_TYPES) for (const v of ['PL', 'PL2', 'PL3']) {
 // The others are NOT claimed (see the record): conflict, catering-count, rsvp, vendor-confirm/book/call/chase/pay/reconfirm, coi, decisions, food-provider/service/dietary,
 // menu, get-food/supplies/drinks/food-drinks, do-shopping, catch-up. The seeds below put a "See what's below" calm hero there instead of an ask.
 const Q0 = { ...COOKOUT, id: 'hts-quiet', date: '2027-01-18', totalBudget: 1200, guestEstimate: 8, guests: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => g(n, 'Maybe')),
-  dietaryNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast', venueConfirmed: true,
+  dietaryNoted: true, allergiesNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast', venueConfirmed: true,
   foodChoices: { grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', music: 'Curated playlist + good speaker', game_day: 'No — cookout only', shade_seating: 'Existing patio/yard shade' } };
 const Qv = (id, o) => ({ ...Q0, id: 'ht-ask-' + id, ...o });
 const ASKS = {

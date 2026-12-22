@@ -37,7 +37,7 @@ const openBoard = async (page) => {
     createdAt: new Date(Date.now() - 6 * 864e5).toISOString(),
     venue: 'Home', venueKind: 'home', venueConfirmed: true, venueCity: 'Baltimore', venueState: 'MD', startTime: '19:00',
     guestMode: 'count', guestEstimate: 8, guestCountSource: 'host', vendors: [], guests: [],
-    dietaryNoted: true, foodChoices: ALL_FOOD, foodGot: GOT, totalBudget: 400, budget: [], rainPlan: 'Indoors',
+    dietaryNoted: true, allergiesNoted: true, foodChoices: ALL_FOOD, foodGot: GOT, totalBudget: 400, budget: [], rainPlan: 'Indoors',
     timeline: [{ id: STEP_ID, task: INVITE, leadDays: -7, week: '1 week out', done: false, owner: '', category: 'planning', phase: 'guest' }],
   });
   await page.goto('?elegant=1');

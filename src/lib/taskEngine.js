@@ -5,7 +5,7 @@ import { budgetIsSet } from './budgetFor';
 import { rsvpHasResponded } from './rsvp';
 import { chaseAnsweredOrNudged } from './replyNudge';
 // Live binding, read only at call time: playbooks imports this module too.
-import { openFoodChoices, isDietaryChoice, playbookFoodPlan, hostBuysLine, dietaryNoted, stepCallsAnswered, stepBooks } from './playbooks';
+import { openFoodChoices, isDietaryChoice, playbookFoodPlan, hostBuysLine, dietaryNoted, allergiesNoted, stepCallsAnswered, stepBooks } from './playbooks';
 import { buildTravelPlan } from './travelPlan';
 import { sendStateFor } from './sendLedger';
 import { datePollSettled } from './datePoll';
@@ -120,6 +120,8 @@ export const STEP_FACTS = Object.freeze({
   'date-set': (e) => _dateSet(e),
   // The food sheet's "Dietary needs noted".
   'dietary-noted': (e) => !!dietaryNoted(e),
+  // The ALLERGIES' own word (12/22/2026): a step that says allergies is done by an allergy answer, never by noting the diets.
+  'allergies-noted': (e) => !!allergiesNoted(e),
   // Recorded as sent, or any guest has answered.
   'invites-out': (e) => invitesOut(e),
   // A saved album link, the full-link test the invite applies.
@@ -318,6 +320,7 @@ export function checklistProgress(event) {
 // out when nothing was sent. A send is recorded by the send.
 const TICK_FACTS = [
   ['dietaryNoted', () => true],
+  ['allergiesNoted', () => true],
 ];
 export function factsATickRecords(event, task) {
   if (!event || !task) return {};

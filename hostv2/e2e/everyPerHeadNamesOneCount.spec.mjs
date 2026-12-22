@@ -16,7 +16,7 @@ import { test, expect, settled, quietDateIn, openSectionByName, openMoneySheet, 
 
 const FC = { hosting_model: 'Potluck — host makes the main, friends each bring an assigned dish', main_dish: 'Roast turkey', drinks: 'Friends bring a bottle; host covers ice, water, and something alcohol-free' };
 const base = (id, extra) => ({ id, name: 'Test Friendsgiving', type: 'Friendsgiving', date: quietDateIn(24), startTime: '4:00 PM',
-  venue: "Vida's", venueKind: 'venue', budget: [], vendors: [], timeline: [], createdAt: '2026-11-20', dietaryNoted: true,
+  venue: "Vida's", venueKind: 'venue', budget: [], vendors: [], timeline: [], createdAt: '2026-11-20', dietaryNoted: true, allergiesNoted: true,
   foodChoices: FC, hostName: 'Pat Example', totalBudget: 600, ...extra });
 const NAMES = ['Ann Example', 'Ben Example', 'Cara Example', 'Dev Example', 'Eve Example', 'Fay Example'];
 const roster = (id, rsvp, kids = {}) => base(id, { guestMode: 'list',

@@ -28,7 +28,7 @@ const guest = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email
 const SEAT = { id: 'sd-seat', name: 'Todd’s Winter Cookout', type: 'Cookout', createdAt: '2026-10-01', date: '2027-01-18', startTime: '15:00', startTimeSource: 'host',
   venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', guestMode: 'list', guestEstimate: 8, guestCountSource: 'host', totalBudget: 1200,
   guests: [1, 2, 3].map((n) => guest(n, 'Yes')).concat([4, 5, 6, 7, 8].map((n) => guest(n, 'Maybe'))), vendors: [], budget: [], timeline: [],
-  dietaryNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast', venueConfirmed: true,
+  dietaryNoted: true, allergiesNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast', venueConfirmed: true,
   foodChoices: { grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', music: 'Curated playlist + good speaker', game_day: 'No — cookout only', shade_seating: 'Existing patio/yard shade' } };
 
 async function boot(browser, { vp, ev, today = TODAY, theme = 'dark' }) {
@@ -106,7 +106,7 @@ const ASKS = {
   'budget (cookout, nothing set)': { ev: cookout({}), today: TODAY },
   'headcount (count mode, no count)': { ev: cookout({ guestMode: 'count', guests: [], guestEstimate: 0, guestCount: undefined }), today: TODAY },
   'venue (retirement party, no place)': { ev: { ...cookout({}), id: 'sd-ven', type: 'Retirement Party', date: addDays(TODAY, 30), vendors: [], venue: '', venueKind: '', venueAddress: '', totalBudget: 2000 }, today: TODAY },
-  'a decision (dinner party, food)': { ev: { ...cookout({}), id: 'sd-dec', type: 'Dinner Party', date: addDays(TODAY, 20), totalBudget: 900, dietaryNoted: true }, today: TODAY },
+  'a decision (dinner party, food)': { ev: { ...cookout({}), id: 'sd-dec', type: 'Dinner Party', date: addDays(TODAY, 20), totalBudget: 900, dietaryNoted: true, allergiesNoted: true }, today: TODAY },
   'seating (a confirmed guest, no seat)': { ev: SEAT, today: TODAY },
 };
 for (const k of Object.keys(PLANS)) ASKS['typed plan: ' + k] = { ev: PLANS[k], today: addDays(PLANS[k].date, -4) };

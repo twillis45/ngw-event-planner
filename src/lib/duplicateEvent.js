@@ -47,6 +47,9 @@ const EVENT_STATE = ['id', 'createdAt', 'updatedAt', 'date', 'endDate',
   'sponsors',
   // Shopping receipts (12/5/2026): the store runs of the occurrence being copied.
   'foodReceipts',
+  // The host's word that THIS occurrence's allergies are noted, and which guest needs it covered: last time's guests are not
+  // this time's, so a copy asks about allergies again (12/22/2026). dietaryNoted keeps its existing rule (it carries, with the picks).
+  'allergiesNoted', 'dietaryNotedTags',
   'snoozed', 'snoozeUntil', 'deferred', 'satisfied', 'handled',
   'startTime', 'startTimeSource', 'startTimeWhy',
   // sendLedger records THIS event's handoffs (board ruling 2026-08-21). A copy

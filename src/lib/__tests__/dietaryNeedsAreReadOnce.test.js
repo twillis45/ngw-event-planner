@@ -19,7 +19,7 @@
 // the one dietary rule, `isDietaryChoice`.
 import WANDA from '../../data/wandaGoldEvent';
 import { playbookFoodPlan, playbookDecisionBoard, dietaryNotedReceipt, openFoodChoices } from '../playbooks';
-import { dietCountsFor, dietRowsFor, anyDietFlagged } from '../dietRows';
+import { dietCountsFor, dietRowsFor, anyDietFlagged, notedAllergiesPatch } from '../dietRows';
 import { useFrozenClock } from '../../testUtils/frozenClock';
 
 useFrozenClock();
@@ -86,8 +86,12 @@ describe('noting the needs says only what is true (P1-14)', () => {
       dietaryNoted: true,
       foodChoices: { food_style: 'Drop-off catering / buffet', format: 'Buffet (mains + sides)', bar: 'Beer + wine only' },
     }));
-    expect(openFoodChoices(ev)).toEqual([]);
-    expect(dietaryNotedReceipt(ev)).toBe('Dietary needs noted — the menu is good to go.');
+    // 12/22/2026: noting the diets claims the diets only. With the allergies open it says so; with both answered it may say good to go.
+    expect(dietaryNotedReceipt(ev)).toBe('Diets noted. Allergies are still open.');
+    expect(dietaryNotedReceipt(ev)).not.toMatch(/good to go/i);
+    const both = { ...ev, ...notedAllergiesPatch(ev) };
+    expect(openFoodChoices(both)).toEqual([]);
+    expect(dietaryNotedReceipt(both)).toBe('Diets noted — the menu is good to go.');
   });
 });
 

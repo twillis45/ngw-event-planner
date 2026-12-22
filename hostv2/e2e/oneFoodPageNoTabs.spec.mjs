@@ -103,7 +103,7 @@ test('no tabs: one scroll, estimate → Your choices → Bringing → the list, 
 });
 
 test('all choices settled: "Your choices" shrinks to the two-line green "Choices set", and reopens', async ({ page }) => {
-  await boot(page, seed('e2e-onepage-set', { foodChoices: ALL_SET, dietaryNoted: true, sourcing: 'grocery' }));
+  await boot(page, seed('e2e-onepage-set', { foodChoices: ALL_SET, dietaryNoted: true, allergiesNoted: true, sourcing: 'grocery' }));
   await openSpread(page);
   const set = sheet(page).locator('[data-food-section="choices"] [data-done-fold]');
   await expect(set).toBeVisible();

@@ -18,7 +18,7 @@ const DONE = ['t_model', 't_money', 't_invite', 't_assign', 't_assign_main', 't_
 const ID = 'e2e-hero-size';
 const EVENT = {
   id: ID, name: 'Vida’s Friendsgiving', type: 'Friendsgiving', createdAt: '2026-10-01', date: dateIn(3), startTime: '16:00', startTimeSource: 'host',
-  venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', guestMode: 'list', guestEstimate: 12, guestCountSource: 'host', totalBudget: 700, dietaryNoted: true,
+  venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', guestMode: 'list', guestEstimate: 12, guestCountSource: 'host', totalBudget: 700, dietaryNoted: true, allergiesNoted: true,
   guests: Array.from({ length: 12 }, (_, i) => ({ id: 'g' + i, name: 'Guest Number' + i, rsvp: i < 7 ? 'Yes' : 'Pending', email: 'g' + i + '@example.com' })), vendors: [], budget: [],
   foodChoices: {
     hosting_model: 'Potluck — host makes the main, friends each bring an assigned dish', main_dish: 'Roast turkey',

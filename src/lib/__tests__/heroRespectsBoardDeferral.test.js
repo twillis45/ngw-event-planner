@@ -23,7 +23,8 @@ const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
 const eventAt = (days, extra) => ({
   id: 'ev-defer', type: 'Birthday', name: 'Deferral probe',
   date: iso(AS_OF.getTime() + days * 864e5),
-  venue: 'The Hall', guestCount: 30, foodChoices: {},
+  // allergiesNoted: this file is about the menu's deferral, and the allergies are never deferred (12/22/2026: an empty list no longer settles them).
+  venue: 'The Hall', guestCount: 30, foodChoices: {}, allergiesNoted: true,
   ...(extra || null),
 });
 

@@ -20,7 +20,7 @@ const BASE = { id: 'e2e-desk-next', name: 'Todd’s Winter Cookout', type: 'Cook
 // the plan asks "How much do you want to spend?" (a question with answers) ...
 const ASK = BASE;
 // ... or, with the budget set, asks the next decision ("Who is running the grill?")
-const STEP = { ...BASE, totalBudget: 700, dietaryNoted: true, foodChoices: { hosting_model: 'Potluck — host makes the main, friends each bring an assigned dish', main_dish: 'Roast turkey', drinks: 'Friends bring a bottle' } };
+const STEP = { ...BASE, totalBudget: 700, dietaryNoted: true, allergiesNoted: true, foodChoices: { hosting_model: 'Potluck — host makes the main, friends each bring an assigned dish', main_dish: 'Roast turkey', drinks: 'Friends bring a bottle' } };
 const D = { name: '1440x900', width: 1440, height: 900, k: 'D' }, IL = { name: '1180x820', width: 1180, height: 820, k: 'IL' };
 
 const boot = async (page, vp, ev) => {

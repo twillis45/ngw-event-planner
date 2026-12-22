@@ -102,7 +102,8 @@ describe('hero / board agreement, swept', () => {
         if (c.id === 'dietary' || /dietary|allerg/i.test(c.label || '')) continue;
         picks[c.id] = 'answered';
       }
-      const items = (deriveEventPhaseProgress(eventFor(type, 30, { foodChoices: picks }), AS_OF) || {}).items || [];
+      // 12/22/2026: the food axis also needs the ALLERGIES answered (their own word; an empty list no longer settles them).
+      const items = (deriveEventPhaseProgress(eventFor(type, 30, { foodChoices: picks, allergiesNoted: true }), AS_OF) || {}).items || [];
       const food = items.find(i => i.id === 'food');
       expect({ type, handled: food && food.handled }).toEqual({ type, handled: true });
     }

@@ -25,7 +25,7 @@ import { test, expect, settled, quietDateIn, openSectionByName, openMoneySheet }
 const FC = { hosting_model: 'Potluck — host makes the main, friends each bring an assigned dish', main_dish: 'Roast turkey', drinks: 'Friends bring a bottle; host covers ice, water, and something alcohol-free' };
 const base = (id, extra) => ({ id, name: 'Test Friendsgiving', type: 'Friendsgiving', date: quietDateIn(24), startTime: '4:00 PM',
   venue: "Vida's", venueKind: 'venue', guestMode: 'count', guestEstimate: 15, guestCountSource: 'host',
-  budget: [], vendors: [], guests: [], timeline: [], createdAt: '2026-11-20', dietaryNoted: true, foodChoices: FC, hostName: 'Pat Example', ...extra });
+  budget: [], vendors: [], guests: [], timeline: [], createdAt: '2026-11-20', dietaryNoted: true, allergiesNoted: true, foodChoices: FC, hostName: 'Pat Example', ...extra });
 const PLANS = {
   // $600, a photographer booked at $250 with $100 paid, the turkey bought on a $41.50 receipt.
   mid: base('tbna-mid', { totalBudget: 600,

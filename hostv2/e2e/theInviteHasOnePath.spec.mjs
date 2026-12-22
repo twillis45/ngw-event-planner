@@ -42,7 +42,7 @@ const INVITED = () => {
 const STEP = 'pbt-one-path-t_invite';
 const LATE = () => EV(GUESTS, {
   type: 'Watch Party', name: 'Finals watch', date: dateIn(4), createdAt: new Date(Date.now() - 6 * 864e5).toISOString(),
-  venue: 'Home', venueConfirmed: true, dietaryNoted: true, totalBudget: 400, rainPlan: 'Indoors',
+  venue: 'Home', venueConfirmed: true, dietaryNoted: true, allergiesNoted: true, totalBudget: 400, rainPlan: 'Indoors',
   foodChoices: { major_event: 'NBA Finals', tourney_span: 'Just this game/match', reg_sport: 'Basketball (NBA)', menu: 'Wings and dip', ppv_cost: 'Subscription I have', potluck: 'Host feeds, guests bring drinks', alcohol: 'Beer and sodas', screen: 'One TV' },
   timeline: [{ id: STEP, task: 'Group text invite; assign snacks/drinks if potluck', leadDays: -7, week: '1 week out', done: false, owner: '', category: 'planning', phase: 'guest' }],
 });

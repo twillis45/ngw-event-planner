@@ -36,7 +36,7 @@ import { answerText, answerList } from '../decisionType';
 import { marketFor } from '../marketFor';
 // A real price keeps its cents ($42.50, not $43): round to the cent, not the dollar.
 import { roundCurrency } from '../currency';
-import { guestDietCounts, dietCountsFor, unnotedGuestNeeds, personNeeds, mealTagFor } from '../dietRows';
+import { guestDietCounts, dietCountsFor, unnotedGuestNeeds, personNeeds, mealTagFor, allergyChoicesOf } from '../dietRows';
 import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, fishMainNote, forGuestsLabel, dietAlternatives, isProteinLine } from '../dietAlternatives';
 // No cycle: lodgingIntel reads destLodgingOptions, never this module — that
 // split exists precisely so the two can refer to one option list safely.
@@ -935,8 +935,8 @@ export function playbookContingencyForWeather(event, wx) {
 const NOBODY_HAS_ONE = /^\s*(nobody|no one|none)\b/i;
 export function dietaryNoted(event) {
   if (!event) return false;
-  // A need a guest reported after noting reopens it (owner, 12/6/2026).
-  if (unnotedGuestNeeds(event).length) return false;
+  // A need a guest reported after noting reopens it (owner, 12/6/2026). The diets' word covers diets only.
+  if (unnotedGuestNeeds(event, 'diets').length) return false;
   if (event.dietaryNoted) return true;
   const picks = (event.foodChoices && typeof event.foodChoices === 'object') ? event.foodChoices : {};
   const pb = getPlaybook(event.type);
@@ -948,17 +948,33 @@ export function dietaryNoted(event) {
 // `dietaryNoted` above is the DIETS' word: the diets row's "That's everyone — noted" wrote it, and the one predicate
 // `isDietaryChoice` (dietary, allergy, allergies) read it for the Allergies call too, so noting the diets settled the
 // allergies. Every plan stored with `dietaryNoted: true` keeps the meaning it was written with, the diets', so it settles
-// the diets and the Allergies call asks again. The allergies are noted by `allergiesNoted` (the food sheet's note, which
-// shows both groups, writes both), or by the host's own pick on the Allergies call (foodChoices.allergies, read by the board).
-// A need a guest reports after the note reopens it, as it does for the diets (unnotedGuestNeeds).
+// the diets and the Allergies call asks again. NOTHING settles the allergies but an allergy answer, and there are three:
+//   1. the host's own explicit word, `allergiesNoted` ("Nobody has an allergy — noted", lib/dietRows notedAllergiesPatch);
+//   2. the host's own pick on an allergy call: chips on the Allergies call, or "Nobody…" on Thanksgiving's and
+//      Friendsgiving's table question (their one allergy question, `dietary_table`);
+//   The host's own counts on the food sheet settle nothing either: a count says who HAS an allergy, never that nobody else does.
+//   The guest rows settle NOTHING: a reply can say a guest has an allergy, never that the others have none, and the
+//   RSVP has no "none" to read. A list with a silent guest, an empty list, or a roster of diets asks the allergies still;
+//   a reported allergy reopens it until the host has seen it (unnotedGuestNeeds).
+// A need a guest reports after it reopens it, as it does for the diets (unnotedGuestNeeds), unless the host's own pick
+// already names it. This is the ONE reader: the board, the buy gate, the cue, the risk and the receipt all read it.
+const isAllergyDecision = (c) => /^(allergy|allergies)(_|$)/.test(String((c && c.id) || '')) || String((c && c.id) || '') === 'dietary_table';
+export { isAllergyDecision };
 export function allergiesNoted(event) {
   if (!event) return false;
-  if (unnotedGuestNeeds(event).length) return false;
-  return event.allergiesNoted === true;
+  const unnoted = unnotedGuestNeeds(event, 'allergies');
+  const picks = (event.foodChoices && typeof event.foodChoices === 'object') ? event.foodChoices : {};
+  const pb = getPlaybook(event.type);
+  const answered = ((pb && pb.decisions) || []).filter((d) => d && isAllergyDecision(d)).some((d) => (d.id === 'dietary_table'
+    ? NOBODY_HAS_ONE.test(String(picks[d.id] || ''))
+    : answerList(picks[d.id]).length > 0));
+  if (answered) { const named = allergyChoicesOf(event); return unnoted.every((t) => named.includes(t)); }
+  if (unnoted.length) return false;
+  if (event.allergiesNoted === true) return true;
+  return false;
 }
-// The Allergies call is settled by its own word, or by what the guest rows already say (as before); never by the diets' note.
-const allergiesSettled = (event) => allergiesNoted(event) || !!dietaryRecorded(event).resolved;
-const isAllergyDecision = (c) => /^(allergy|allergies)(_|$)/.test(String((c && c.id) || ''));
+const allergiesSettled = allergiesNoted;
+const allergyResolved = (event) => ({ resolved: allergiesNoted(event) });
 
 function dietaryResolved(event) {
   // Host noted allergies (the headcount-mode workflow), or said nobody has one → done.
@@ -997,10 +1013,10 @@ function playbookHasDietaryDecision(playbook) {
 }
 
 // Which prerequisite decision (if any) blocks this purchase. null = not blocked.
-function purchaseGate(p, playbook, gc, di) {
+function purchaseGate(p, playbook, gc, al) {
   const perGuest = typeof p.qtyPerGuest === 'number' || typeof p.qtyPer === 'number';
   if (perGuest && !gc.resolved) return 'guestCount';
-  if (p.category === 'food' && playbookHasDietaryDecision(playbook) && !di.resolved) return 'dietary';
+  if (p.category === 'food' && playbookHasDietaryDecision(playbook) && !al.resolved) return 'dietary';
   return null;
 }
 
@@ -1214,9 +1230,19 @@ export function menuBoardRowSub(event, plan, asOf) {
 // while three menu calls were still open. It names what is left, from the same
 // list the menu hero counts (openFoodChoices), read as if the note had landed.
 export function dietaryNotedReceipt(event) {
-  const open = (() => { try { return openFoodChoices({ ...(event || {}), dietaryNoted: true, allergiesNoted: true }) || []; } catch (_e) { return []; } })();
-  if (!open.length) return 'Dietary needs noted — the menu is good to go.';
-  return `Dietary needs noted. ${open.length} menu ${open.length === 1 ? 'call is' : 'calls are'} still open.`;
+  // Read as if the DIETS' note had landed and nothing else: it never claims the allergies (12/22/2026).
+  const after = { ...(event || {}), dietaryNoted: true };
+  const allergiesOpen = (() => { try { return !allergiesNoted(after); } catch (_e) { return false; } })();
+  const open = (() => { try { return (openFoodChoices(after) || []).filter((c) => !isAllergyDecision(c)); } catch (_e) { return []; } })();
+  if (!open.length && !allergiesOpen) return 'Diets noted — the menu is good to go.';
+  const calls = open.length ? ` ${open.length} menu ${open.length === 1 ? 'call is' : 'calls are'} still open.` : '';
+  return `Diets noted.${allergiesOpen ? ' Allergies are still open.' : ''}${calls}`;
+}
+/** The receipt for the Allergies' own explicit answer: it names the allergies and what is still open, and claims nothing about the diets. */
+export function allergiesNotedReceipt(event) {
+  const after = { ...(event || {}), allergiesNoted: true };
+  const dietsOpen = (() => { try { return !dietaryNoted(after) && playbookHasDietaryDecision(getPlaybook(after.type) || {}); } catch (_e) { return false; } })();
+  return dietsOpen ? 'Allergies noted. Diets are still open.' : 'Allergies noted.';
 }
 
 // ─── A CHOSEN CALL IS NOT A CATCH-UP (owner's iPad, 11/21/2026) ──────────────
@@ -2481,7 +2507,6 @@ export function playbookTasks(event, asOf) {
   // (audit 2026-07-22).
   const guests = sizingGuests(event, playbook);
   const gc = guestCountResolved(event);
-  const di = dietaryResolved(event);
   // Already bought (checked off) or swapped out → no longer a task, so clearing the
   // CTA (buying the item) advances the next-step to the next thing.
   const got  = (event.foodGot  && typeof event.foodGot  === 'object') ? event.foodGot  : {};
@@ -2537,7 +2562,7 @@ export function playbookTasks(event, asOf) {
     // Decision-first gate — suppress a purchase whose prerequisite decision
     // (final count / dietary) is unresolved. The decision surfaces instead
     // via topPlaybookDecision().
-    if (purchaseGate(p, playbook, gc, di)) continue;
+    if (purchaseGate(p, playbook, gc, allergyResolved(event))) continue;
 
     const qty = resolveQuantity(p, guests);
     const name = shortItem(p.item);
@@ -2615,7 +2640,6 @@ export function nextUpcomingTask(event, asOf) {
   // (audit 2026-07-22).
   const guests = sizingGuests(event, playbook);
   const gc = guestCountResolved(event);
-  const di = dietaryResolved(event);
   const got  = (event.foodGot  && typeof event.foodGot  === 'object') ? event.foodGot  : {};
   const skip = (event.foodSkip && typeof event.foodSkip === 'object') ? event.foodSkip : {};
   // Dead-CTA doctrine (2026-07-07): a route must target an item its DESTINATION
@@ -2635,7 +2659,7 @@ export function nextUpcomingTask(event, asOf) {
     if (offset === null) continue;
     const dueInDays = dte + offset;
     if (dueInDays <= WINDOW_LEAD) continue;          // due now/soon → not a "coming up" preview
-    if (purchaseGate(p, playbook, gc, di)) continue; // blocked on a prerequisite decision
+    if (purchaseGate(p, playbook, gc, allergyResolved(event))) continue; // blocked on a prerequisite decision
     if (!best || dueInDays < best.dueInDays) {
       const name = shortItem(p.item);
       const qty = resolveQuantity(p, guests);
@@ -2660,8 +2684,8 @@ export function topPlaybookDecision(event, asOf) {
   if (dte === null) return null;
 
   const gc = guestCountResolved(event);
-  const di = dietaryResolved(event);
-  if (gc.resolved && di.resolved) return null;
+  const al = allergyResolved(event);
+  if (gc.resolved && al.resolved) return null;
 
   // Only surface a decision that blocks something in the current buy window.
   let blocksCount = false;
@@ -2671,7 +2695,7 @@ export function topPlaybookDecision(event, asOf) {
     if (offset === null) continue;
     const dueInDays = dte + offset;
     if (dueInDays < 0 || dueInDays > WINDOW_LEAD) continue;
-    const g = purchaseGate(p, playbook, gc, di);
+    const g = purchaseGate(p, playbook, gc, al);
     if (g === 'guestCount') blocksCount = true;
     if (g === 'dietary') blocksDietary = true;
   }

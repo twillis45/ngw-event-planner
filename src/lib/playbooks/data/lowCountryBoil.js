@@ -128,7 +128,7 @@ const lowCountryBoil = {
   ],
 
   risks: [
-    { id: 'r_allergy', hazard: 'allergy', target: 'diet', trigger: 'A guest with a shellfish allergy (shrimp + any clams/crab/crawfish add-ins)', severity: 'critical', mitigation: 'Ask about shellfish allergies before the day, and pull a separate portion of sausage, corn and potatoes before the shrimp go in. Keep any guest’s epinephrine pen close by.' },
+    { id: 'r_allergy', hazard: 'allergy', target: 'allergy', trigger: 'A guest with a shellfish allergy (shrimp + any clams/crab/crawfish add-ins)', severity: 'critical', mitigation: 'Ask about shellfish allergies before the day, and pull a separate portion of sausage, corn and potatoes before the shrimp go in. Keep any guest’s epinephrine pen close by.' },
     { id: 'r_burner', hazard: 'fire', target: 'crab', trigger: 'Propane burner tips, flares, or runs out / boiling-water scald or burn', severity: 'critical', mitigation: 'Set the burner on level ground well away from the house, fill the pot no more than two-thirds and never leave it alone. Keep kids and pets back, and start with a full propane tank plus a spare.' },
     { id: 'r_overcook', target: 'none', trigger: 'Shrimp overcook and go rubbery (wrong drop order/timing)', severity: 'med', mitigation: 'Drop in order: potatoes, then sausage, then corn, then shrimp for just 2 to 3 minutes. Pull the basket the moment the shrimp turn pink.' },
     { id: 'r_shrimpqty', target: 'list', trigger: 'Run out of shrimp (or buy way too much)', severity: 'med', mitigation: 'Lock the count at 3 days out; plan ~0.5 lb shrimp/adult; buy fresh the day before so it isn\'t sitting, and call ahead so the market doesn\'t sell out.' },

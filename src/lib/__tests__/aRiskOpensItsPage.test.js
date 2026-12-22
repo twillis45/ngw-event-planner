@@ -20,8 +20,8 @@ const wrong = (pick, page) => ALL.filter(pick).filter((r) => r.target !== page).
 test('every target is one the app can open', () => {
   expect(ALL.filter((r) => r.target && r.target !== 'none' && !isKnownTarget(r.target)).map(where)).toEqual([]);
 });
-test('a food allergy opens the allergy counts', () => {
-  expect(wrong((r) => r.hazard === 'allergy' && /allerg(?:y|ies|en)|dietary/i.test(r.trigger), 'diet')).toEqual([]);
+test('a food allergy opens the allergies', () => {
+  expect(wrong((r) => r.hazard === 'allergy' && /allerg(?:y|ies|en)|dietary/i.test(r.trigger), 'allergy')).toEqual([]);
 });
 test('a way home opens rides', () => {
   expect(wrong((r) => r.hazard === 'impaired-driving' && /\b(home|ride|rides|drives?)\b/i.test(r.trigger), 'rides')).toEqual([]);

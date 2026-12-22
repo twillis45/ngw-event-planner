@@ -257,7 +257,7 @@ const LATE_STEP = {
   id: 'tap-44-late', name: 'My Game Night', type: 'Game Night', date: dateIn(4),
   createdAt: new Date(Date.now() - 6 * 864e5).toISOString(),
   venue: 'Home', venueKind: 'home', venueConfirmed: true, venueCity: 'Baltimore', venueState: 'MD', startTime: '19:00',
-  guestMode: 'count', guestEstimate: 8, guestCountSource: 'host', vendors: [], guests: [], dietaryNoted: true,
+  guestMode: 'count', guestEstimate: 8, guestCountSource: 'host', vendors: [], guests: [], dietaryNoted: true, allergiesNoted: true,
   foodChoices: { game_type: 'Board games', food_model: 'Host provides snacks', drinks: 'Beer/wine/soda only', sourcing: 'cook' },
   totalBudget: 400, budget: [], rainPlan: 'Indoors',
   timeline: [{ id: 'tap-44-late-t_invite', task: 'Send the invite with date, time, and a one-line "what we are playing"', leadDays: -7, week: '1 week out', done: false, owner: '', category: 'planning', phase: 'guest' }],

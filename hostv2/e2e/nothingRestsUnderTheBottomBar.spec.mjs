@@ -57,7 +57,7 @@ const LATE_STEP = {
   createdAt: new Date(Date.now() - 6 * 864e5).toISOString(),
   venue: 'Home', venueKind: 'home', venueConfirmed: true, venueCity: 'Baltimore', venueState: 'MD', startTime: '19:00',
   guestMode: 'count', guestEstimate: 8, guestCountSource: 'host', vendors: [], guests: [],
-  dietaryNoted: true, totalBudget: 400, budget: [], rainPlan: 'Indoors',
+  dietaryNoted: true, allergiesNoted: true, totalBudget: 400, budget: [], rainPlan: 'Indoors',
   foodChoices: { game_type: 'Board games', food_model: 'Host provides snacks', drinks: 'Beer/wine/soda only', sourcing: 'cook' },
   foodGot: Object.fromEntries(['p_batch', 'p_beer_wine', 'p_board', 'p_cups_plates', 'p_dessert', 'p_dips', 'p_ice',
     'p_napkins', 'p_salsa', 'p_scorepad', 'p_snacks', 'p_soda', 'p_trash'].map((k) => [k, true])),
@@ -187,7 +187,7 @@ const TITLE_H = 44;
 const FOOD_ASK = {
   id: 'E2E_TEST_bar-food', name: 'Game Night at Lee’s', type: 'Game Night', createdAt: '2026-11-01',
   date: dateIn(20), startTime: '19:00', venue: 'Home', venueKind: 'home', venueConfirmed: true, venueCity: 'Baltimore', venueState: 'MD',
-  guestMode: 'count', guestEstimate: 10, guestCountSource: 'host', totalBudget: 400, dietaryNoted: true, rainPlan: 'Indoors',
+  guestMode: 'count', guestEstimate: 10, guestCountSource: 'host', totalBudget: 400, dietaryNoted: true, allergiesNoted: true, rainPlan: 'Indoors',
   budget: [], vendors: [], guests: [], timeline: [],
 };
 const GUESTS_ASK = {

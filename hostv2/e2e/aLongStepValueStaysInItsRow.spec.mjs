@@ -21,7 +21,7 @@ const EV = {
   id: 'e2e-long-val', name: 'Our Thanksgiving', type: 'Thanksgiving Hosting', date: dateIn(20), startTime: '16:00', startTimeSource: 'host',
   venue: 'Home', venueKind: 'home', venueAddress: '12 Oak St, Austin, TX 78701', venueCity: 'Austin, TX',
   guestMode: 'list', guestEstimate: 12, guestCountSource: 'host', totalBudget: 60000,
-  dietaryNoted: true, dietCounts: { Shellfish: 0 },
+  dietaryNoted: true, allergiesNoted: true, dietCounts: { Shellfish: 0 },
   guests: [
     ...Array.from({ length: 10 }, (_, i) => ({ id: 'g' + i, name: 'Guest ' + (i + 1), rsvp: 'Yes', email: 'guest' + (i + 1) + '@example.com' })),
     { id: 'g10', name: 'Robin Ellis', rsvp: 'Yes', email: 'robin@example.com', allergens: ['Shellfish'] },

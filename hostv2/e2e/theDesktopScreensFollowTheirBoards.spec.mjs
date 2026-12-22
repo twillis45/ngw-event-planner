@@ -98,7 +98,7 @@ const g = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email: 'g
 const STEP = { id: 'e2e-ch-next', name: 'Todd’s Winter Cookout', type: 'Cookout', createdAt: '2026-10-01', date: dateIn(4), startTime: '15:00', startTimeSource: 'host',
   venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', guestMode: 'list', guestEstimate: 12, guestCountSource: 'host',
   guests: Array.from({ length: 12 }, (_, i) => g(i, i < 7 ? 'Yes' : 'Pending')), vendors: [], budget: [], timeline: [],
-  totalBudget: 700, dietaryNoted: true, foodChoices: { hosting_model: 'Potluck — host makes the main, friends each bring an assigned dish', main_dish: 'Roast turkey', drinks: 'Friends bring a bottle' } };
+  totalBudget: 700, dietaryNoted: true, allergiesNoted: true, foodChoices: { hosting_model: 'Potluck — host makes the main, friends each bring an assigned dish', main_dish: 'Roast turkey', drinks: 'Friends bring a bottle' } };
 const ASK = { ...STEP, id: 'e2e-ch-ask', totalBudget: undefined, dietaryNoted: undefined, foodChoices: undefined };
 const bootNext = async (page, vp, ev) => {
   await page.setViewportSize({ width: vp.width, height: vp.height });

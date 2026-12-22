@@ -21,7 +21,7 @@ const NYE = (state = 'some') => ({
   ...(state === 'all' ? { guestMode: 'count', guestCount: 24, guestEstimate: 24, guestCountSource: 'host', guests: [] }
     : { guestMode: 'list', guestEstimate: 24, guestCountSource: 'host', guests: [...g(14, 'Yes'), ...g(6, 'Maybe', 14), ...g(4, 'Pending', 20)] }),
   vendors: [{ id: 'v1', name: 'Test DJ', category: 'DJ', status: 'Booked', email: 'dj@example.com', coiStatus: 'n/a' }],
-  budget: [], timeline: [], totalBudget: 2500, dietaryNoted: true, must_have_moment: 'Midnight toast',
+  budget: [], timeline: [], totalBudget: 2500, dietaryNoted: true, allergiesNoted: true, must_have_moment: 'Midnight toast',
   foodChoices: { cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', ...(state === 'some' ? {} : { food_style: 'x', alcohol: 'x' }) },
 });
 const HEAD = { some: '2 parts still open.', one: 'Just Guests is still open.', all: 'Everything is set.' };
@@ -32,7 +32,7 @@ const CLOCK = '2026-12-17T10:00:00';
 const SEAT = () => ({
   id: 'seat-wc', name: 'Todd’s Winter Cookout', type: 'Cookout', createdAt: '2026-10-01', date: '2027-02-12', startTime: '15:00', startTimeSource: 'host',
   venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', venueConfirmed: true, guestMode: 'list', guestEstimate: 8, guestCountSource: 'host',
-  guests: g(8, 'Yes'), vendors: [], budget: [], timeline: [], totalBudget: 1200, dietaryNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast',
+  guests: g(8, 'Yes'), vendors: [], budget: [], timeline: [], totalBudget: 1200, dietaryNoted: true, allergiesNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast',
   foodChoices: { fire_type: 'Charcoal grill', grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', music: 'Curated playlist + good speaker', game_day: 'No — cookout only', shade_seating: 'Existing patio/yard shade' },
 });
 const boot = async (browser, vp, state, theme) => {

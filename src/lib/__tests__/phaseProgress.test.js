@@ -220,7 +220,7 @@ test('shopping becomes an essential only inside the final week', () => {
 // ROW-LEVEL CTA RULE (Todd, 2026-07-07): no cue lands on a tab, screen, or
 // plan-section top — the route names the exact row/field of the next action.
 test('shopping cue routes to the FIRST unbought line, never the food-plan section top', () => {
-  const p = deriveEventPhaseProgress(withMenuPicked(base({ type: 'bbq', date: '2026-07-14', rainPlan: 'Carport', dietaryNoted: true })), NOW);
+  const p = deriveEventPhaseProgress(withMenuPicked(base({ type: 'bbq', date: '2026-07-14', rainPlan: 'Carport', dietaryNoted: true, allergiesNoted: true })), NOW);
   expect(p.nextCue).toBeTruthy();
   expect(p.nextCue.label).toMatch(/Buy the remaining items/);
   expect(p.nextCue.route.tab).toBe('Planning');
@@ -232,7 +232,7 @@ test('dietary cue routes to the allergies & diets gate, not the food plan top', 
   const p = deriveEventPhaseProgress(withMenuPicked(base({ type: 'bbq', date: '2026-08-20', rainPlan: 'Carport' })), NOW);
   expect(p.nextCue).toBeTruthy();
   expect(p.nextCue.label).toMatch(/allerg/i);
-  expect(p.nextCue.route).toEqual({ tab: 'Planning', focusField: 'fp-diet-e-pp' });
+  expect(p.nextCue.route).toEqual({ tab: 'Planning', focusField: 'fp-allergy-e-pp' });
 });
 
 test('headcount essential: a real named guest list counts as "set", even with replies pending', () => {

@@ -64,9 +64,9 @@ const SELF_PINNED = [
   // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (the Space sheet's Waiting on list and Set up area, Option 2 "People and things": measured rows, screens, taps, targets, text, contrast, theme; owner 12/18/2026).
   '**/spacePeopleAndThings.spec.mjs',
   // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (Calls to make, option C: the card, the open-call rows, one lit key, two-step settling; owner 12/17/2026).
+  '**/callsOptionC.spec.mjs',
   // Its own viewports, 390x844 and 1440x900, dark and light (the Calls diets row holds no allergen and noting the diets never settles the Allergies call; owner 12/22/2026).
   '**/theDietsRowHoldsNoAllergens.spec.mjs',
-  '**/callsOptionC.spec.mjs',
   // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (the Venue page says the place once: the name, then the one address; the rows are status only; owner 12/18/2026).
   '**/theVenuePageSaysItOnce.spec.mjs',
   // Its own viewports, 390x844, 820x1180, 1180x820, 1440x900, 1920x1080 and 2560x1440, depth dark, depth light and the default look (the first-run splash fits wide screens and desktops: centered, to the measure, token type, one hero, a way on; owner 12/15/2026).

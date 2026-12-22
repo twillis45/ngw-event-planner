@@ -125,7 +125,7 @@ const crawfishBoil = {
   ],
 
   risks: [
-    { id: 'r_allergy', hazard: 'allergy', target: 'diet', trigger: 'A guest with a shellfish allergy at a crawfish boil', severity: 'critical', mitigation: 'Ask about shellfish allergies before the day, and cook a separate pot of potatoes, corn and sausage before the crawfish go in. Keep any guest’s epinephrine pen close by.' },
+    { id: 'r_allergy', hazard: 'allergy', target: 'allergy', trigger: 'A guest with a shellfish allergy at a crawfish boil', severity: 'critical', mitigation: 'Ask about shellfish allergies before the day, and cook a separate pot of potatoes, corn and sausage before the crawfish go in. Keep any guest’s epinephrine pen close by.' },
     { id: 'r_burner', hazard: 'fire', target: 'crab', trigger: 'Burn, scald, or boil-over from the propane burner and big pot of boiling water', severity: 'critical', mitigation: 'Set the burner on level ground well away from the house, and don’t overfill the pot. Never leave it alone, and keep kids and pets well back.' },
     { id: 'r_fuel', target: 'crab', trigger: 'Propane runs out / jet burner won\'t light mid-boil', severity: 'high', mitigation: 'Test-fire the burner at a week out; start with a full tank and keep a backup on hand — a high-BTU burner empties a tank fast.' },
     { id: 'r_deadcrawfish', hazard: 'food-poisoning', target: 'crab', trigger: 'Live crawfish die or arrive weak before the boil', severity: 'critical', mitigation: 'Buy as close to boil day as you can and keep the sack cool, damp and shaded, never sealed or in standing water. Throw out any that are dead before they go in.' },

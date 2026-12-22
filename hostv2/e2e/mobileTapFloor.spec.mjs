@@ -177,7 +177,7 @@ test('the home surface with the food decision UNSETTLED clears it too', async ({
     // allergy counts, which carries no spread link — the food decision never
     // reaches the hero and the premise below fails for the same reason as above.
   }, { ...EV, id: 'E2E_unsettled', name: 'Unsettled', venue: 'The Lodge',
-       isDestination: false, endDate: undefined, dietaryNoted: true });
+       isDestination: false, endDate: undefined, dietaryNoted: true, allergiesNoted: true });
   await page.setViewportSize({ width: 393, height: 852 });
   await page.goto('./', { waitUntil: 'domcontentloaded' });
   await settled(page);

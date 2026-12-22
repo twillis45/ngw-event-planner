@@ -7,7 +7,7 @@ import { expect, settled, quietDateIn } from './fixtures.mjs';
 export const OVER_PLAN = {
   id: 'bop-fg', name: 'My Friendsgiving', type: 'Friendsgiving', date: quietDateIn(24), startTime: '4:00 PM',
   venue: "Vida's", venueKind: 'venue', guestMode: 'count', guestEstimate: 15, guestCountSource: 'host',
-  budget: [], vendors: [], guests: [], timeline: [], createdAt: '2026-11-20', totalBudget: 200, dietaryNoted: true,
+  budget: [], vendors: [], guests: [], timeline: [], createdAt: '2026-11-20', totalBudget: 200, dietaryNoted: true, allergiesNoted: true,
   foodChoices: {
     hosting_model: 'Potluck — host makes the main, friends each bring an assigned dish',
     main_dish: 'Roast turkey',

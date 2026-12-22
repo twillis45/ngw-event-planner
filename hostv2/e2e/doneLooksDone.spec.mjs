@@ -43,7 +43,7 @@ for (const size of [PHONE, IPAD]) {
 
   test(`D1 at ${at}: a complete Start to finish fold reads done like a done step`, async ({ page }) => {
     // Every call settled: the host picked each one (the board's own lock, foodChoices).
-    await boot(page, size, { ...EV, id: 'dl-d1-' + at, dietaryNoted: true,
+    await boot(page, size, { ...EV, id: 'dl-d1-' + at, dietaryNoted: true, allergiesNoted: true,
       // The Birthday playbook asks two more calls since 12/10/2026 (4f0afca69: "Who is the party for?" and, for an adult, "Surprise or announced?"),
       // so a plan with every call settled answers them too.
       foodChoices: { headcount: 'Confirmed', cake: 'Bakery cake', theme: 'Garden party', food_style: 'Buffet', alcohol: 'Beer and wine',

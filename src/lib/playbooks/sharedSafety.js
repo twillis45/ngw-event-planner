@@ -31,7 +31,7 @@ export const SHARED_SAFETY_RISKS = Object.freeze([
     mitigation: 'Line up the way home before the first drink: a sober driver, a rideshare, or the couch, and take the keys if it comes to that. Stop pouring an hour before the end and put out water and food.',
   },
   {
-    id: 'r_shared_allergy', hazard: 'allergy', target: 'diet', severity: 'critical',
+    id: 'r_shared_allergy', hazard: 'allergy', target: 'allergy', severity: 'critical',
     trigger: 'Food allergies not collected before the menu is set',
     mitigation: 'Ask every guest about food allergies when they reply, and tell whoever cooks before the menu is final. Label each dish so nobody has to guess.',
   },

@@ -102,7 +102,7 @@ test('F11 (?neu=1): a pick between two entered prices is saved as what she paid 
 // F47 (?neu=1, phone): a need reported after Dietary needs was noted leaves the step open, and the path row says what is new.
 test('F47 (?neu=1, phone): a new need from a reply keeps the diet step open and the path says what is new', async ({ page }) => {
   test.skip((page.viewportSize() || {}).width > 600, 'phone page');
-  const plan = { ...PLAN, id: 'f47', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true, dietaryNotedTags: ['Vegetarian'],
+  const plan = { ...PLAN, id: 'f47', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true, allergiesNoted: true, dietaryNotedTags: ['Vegetarian'],
     guests: [{ id: 'a', name: 'Sam', rsvp: 'yes', diets: ['Vegetarian'] }, { id: 'b', name: 'Kim', rsvp: 'yes', needs: 'shellfish allergy' }] };
   await bootFood(page, '&neu=1', plan);
   await openFold(page);
@@ -114,7 +114,7 @@ test('F47 (?neu=1, phone): a new need from a reply keeps the diet step open and 
 // F33 (?neu=1, phone): the bring step's row opens Bringing, where a dish is named.
 test('F33 (?neu=1, phone): the Who brings what step opens Bringing', async ({ page }) => {
   test.skip((page.viewportSize() || {}).width > 600, 'phone page');
-  const plan = { ...PLAN, id: 'f33', name: 'Cookout', type: 'The Cookout', foodChoices: { ...ALL_CALLS, cooking_model: 'Potluck — assign dishes' }, dietaryNoted: true };
+  const plan = { ...PLAN, id: 'f33', name: 'Cookout', type: 'The Cookout', foodChoices: { ...ALL_CALLS, cooking_model: 'Potluck — assign dishes' }, dietaryNoted: true, allergiesNoted: true };
   await bootFood(page, '&neu=1', plan);
   await openFold(page);
   await page.locator('[data-parts-kit="food"] [data-step="bring"]').click();

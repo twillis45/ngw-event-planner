@@ -14,7 +14,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
 const VPS = [{ name: '1440x900', width: 1440, height: 900, col: TOK.size.colMain }, { name: '1180x820', width: 1180, height: 820, col: TOK.size.colMainIl }];
 const FC = { hosting_model: 'Potluck — host makes the main, friends each bring an assigned dish', main_dish: 'Roast turkey', drinks: 'Friends bring a bottle; host covers ice, water, and something alcohol-free' };
 const FOOD = { id: 'e2e-fg-food', name: 'Test Friendsgiving', type: 'Friendsgiving', date: quietDateIn(24), startTime: '4:00 PM', venue: 'Elm Court Hall', venueKind: 'venue', guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', totalBudget: 800,
-  budget: [], vendors: [], guests: [], timeline: [], createdAt: '2026-11-20', dietaryNoted: true, hostName: 'Pat Example' };
+  budget: [], vendors: [], guests: [], timeline: [], createdAt: '2026-11-20', dietaryNoted: true, allergiesNoted: true, hostName: 'Pat Example' };
 const g = (n, name, rsvp) => ({ id: 'g' + n, name, rsvp, email: 'g' + n + '@example.com' });
 const GUESTS = { id: 'e2e-fg-guests', name: 'Todd’s Winter Cookout', type: 'Cookout', createdAt: '2026-10-01', date: dateIn(9), startTime: '14:00', startTimeSource: 'host', venue: 'Home', venueKind: 'home', venueCity: 'Austin', venueState: 'TX',
   guestMode: 'list', guestEstimate: 12, guestCountSource: 'host', plusOnePolicy: 'plus_one_ok', kidsPolicy: 'adults_only', rsvpDeadline: dateIn(5), vendors: [], totalBudget: 600, budget: [], foodChoices: {}, timeline: [],

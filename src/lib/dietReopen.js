@@ -49,7 +49,7 @@ function tellOf(fresh, fp) {
 /** { title, line, chips: [{ label, isNew }], rows: [{ label, value }] } or null when no reported need is waiting to be noted. */
 export function dietReopen(event, fp) {
   const ev = event || {};
-  if (!ev.dietaryNoted && !Array.isArray(ev.dietaryNotedTags)) return null;
+  if (!ev.dietaryNoted && !ev.allergiesNoted && !Array.isArray(ev.dietaryNotedTags)) return null;
   const fresh = unnotedGuestNeeds(ev);
   if (!fresh.length) return null;
   const who = {};
@@ -63,7 +63,7 @@ export function dietReopen(event, fp) {
   return {
     title: one ? names[0] + ' ' + verb(fresh[0]) + '.' : (fresh.length > 1 ? fresh.length : names.length || 1) + ' new needs from replies.',
     // An allergy is named an allergy and listed first (owner 12/13/2026); a diet is only a diet.
-    line: (fresh.some((t) => ALLERGY_TAGS.includes(t)) ? 'Allergies were noted.' : 'Diets were noted.') + ' It’s open again until you note ' + (fresh.length > 1 || !one ? 'these' : 'this one') + '.',
+    line: (fresh.some((t) => ALLERGY_TAGS.includes(t)) ? (ev.allergiesNoted ? 'Allergies were noted.' : 'A guest reported an allergy.') : 'Diets were noted.') + ' It’s open again until you note ' + (fresh.length > 1 || !one ? 'these' : 'this one') + '.',
     chips: [...noted.map((t) => ({ label: label(t), isNew: false, allergy: ALLERGY_TAGS.includes(t) })), ...fresh.map((t) => ({ label: label(t), isNew: true, allergy: ALLERGY_TAGS.includes(t) }))]
       .sort((a, b) => b.allergy - a.allergy),
     rows: reopenRows(fresh, fp),

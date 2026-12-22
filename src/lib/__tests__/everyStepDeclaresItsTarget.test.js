@@ -93,7 +93,7 @@ describe('every step declares where its work is done', () => {
     expect(rows).toBeGreaterThan(5000);
   });
 
-  test('Thanksgiving: the invite opens the invite, the turkey opens the list, and only the dietary step gets the allergy counter', () => {
+  test('Thanksgiving: the invite opens the invite, the turkey opens the list, and only the allergy step gets the allergies editor', () => {
     const ev = { id: 'ev-tg', type: 'Thanksgiving Hosting', date: DATE, guests: [], vendors: [], guestMode: 'count', guestCount: 14 };
     const row = (sid) => ({ id: `pbt-ev-tg-${sid}` });
     expect(stepTargetKey(ev, row('t_invite'))).toBe('invite');
@@ -101,7 +101,7 @@ describe('every step declares where its work is done', () => {
     expect(checklistRouteFor('anything', { taskId: row('t_invite').id }, ev).label).toBe('Open the invite');
     expect(editorKindFor({ taskId: row('t_order_bird').id, title: 'Order the turkey', route: { tab: 'Planning', focusField: 'food-plan' } }, ev)).toBe(null);
     expect(checklistRouteFor('x', { taskId: row('t_order_bird').id }, ev).label).toBe('Open the list');
-    expect(editorKindFor({ taskId: row('t_dietary').id, title: 'Collect dietary needs' }, ev)).toBe('diet');
+    expect(editorKindFor({ taskId: row('t_dietary').id, title: 'Collect dietary needs' }, ev)).toBe('allergy');
   });
 
   test('a row carried over from another event id (a duplicated plan) still finds its step by id', () => {
@@ -281,7 +281,7 @@ describe('every step declares the facts that prove it done', () => {
       .map((c, i) => ({ id: 'b' + i, name: c + ' Co', category: c, status: 'Booked', cost: 500, depositAmt: 100, depositPaid: true, balancePaid: true }));
     for (const pb of pbm.ALL_PLAYBOOKS) {
       for (const ev0 of eventsFor(pb)) {
-        for (const ev of [ev0, { ...ev0, vendors: BOOKED, totalBudget: 2000, venue: 'The Hall', venueCity: 'Austin, TX', invitesSentAt: '2026-11-01', dietaryNoted: true,
+        for (const ev of [ev0, { ...ev0, vendors: BOOKED, totalBudget: 2000, venue: 'The Hall', venueCity: 'Austin, TX', invitesSentAt: '2026-11-01', dietaryNoted: true, allergiesNoted: true,
           guestMode: 'roster', guests: [{ id: 'g1', name: 'Ada Lee', rsvp: 'Yes', giftReceived: true, giftCash: 20 }] }]) {
           let list = [];
           try { list = pbm.playbookChecklist(ev, asOf) || []; } catch (_e) { list = []; }

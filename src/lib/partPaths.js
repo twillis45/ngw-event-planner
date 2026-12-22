@@ -80,7 +80,7 @@ export const FOOD_PART = {
     // (owner, 12/6/2026: a guest's shellfish allergy was ignored once Food was done).
     { k: 'diet', label: 'Dietary needs', when: dietStillUseful, done: (s) => (s.dietNoted || (!!s.dietPicked && !(s.dietNew || []).length)) && !s.mealsOpen,
       value: (s) => [(s.dietNew || []).length ? 'New from a reply: ' + s.dietNew.map((t) => t.toLowerCase()).join(', ') : null,
-        s.dietPicked || s.dietLine || (s.dietNoted ? 'Noted' : 'Not noted yet'),
+        s.dietPicked || s.dietLine || (s.dietNoted ? 'Diets noted' : 'Not noted yet'),
         mealsOpenLine(s.mealsOpen) || null].filter(Boolean).join(' · ') },
     { k: 'bring', label: 'Who brings what', when: (s) => s.bring.total > 0, done: (s) => s.bring.named >= s.bring.total,
       value: (s) => s.bring.named + ' of ' + s.bring.total + ' named' },
@@ -120,7 +120,8 @@ export function foodPathState(ev, plan, { noKitchen = false } = {}) {
     approachId, approachCall, approach,
     approachPicked: !!approachId && picks[approachId] != null,
     menuOpen,
-    dietNoted: safe(() => dietaryNoted(ev), false),
+    // A need a guest reported and the host has not seen reopens the step, as it always did (an allergy too: the step asks to see it).
+    dietNoted: safe(() => dietaryNoted(ev) && !unnotedGuestNeeds(ev).length, false),
     dietNew: safe(() => unnotedGuestNeeds(ev), []),
     dietLine,
     // The restrictions the host recorded on the dietary question's chips, as

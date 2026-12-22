@@ -32,7 +32,7 @@ export const COOKOUT = (over = {}) => ({ id: 'hha-cookout', name: 'Todd’s Wint
   guests: Array.from({ length: 12 }, (_, i) => g(i, i < 7 ? 'Yes' : 'Pending')), vendors: [], budget: [], timeline: [], ...over });
 // every cookout question answered, nothing to seat: the board has nothing due and goes calm (theCalmTopInTheDepthLook.spec.mjs)
 export const COOKOUT_CALM = (over = {}) => COOKOUT({ totalBudget: 1200, guestEstimate: 8, guests: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => g(n, 'Maybe')), date: '2027-01-18',
-  dietaryNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast', venueConfirmed: true,
+  dietaryNoted: true, allergiesNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast', venueConfirmed: true,
   foodChoices: { grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', music: 'Curated playlist + good speaker', game_day: 'No — cookout only', shade_seating: 'Existing patio/yard shade' }, ...over });
 export const created = (k) => JSON.parse(fs.readFileSync(CACHE + 'ev-' + k + '.json', 'utf8'));
 // A plan typed the way a host types it. Team retreat: the first sentence that the app really files as a Team Retreat is kept (the cache says which).

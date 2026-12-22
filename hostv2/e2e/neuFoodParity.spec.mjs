@@ -217,7 +217,7 @@ test('W3: the call with no pick of ours can be answered from the plate, and it w
 // C24 · A new allergy reopens it: a reply that adds a need after Dietary needs was noted says who, what, and that it is open again.
 const ALL_CALLS = { grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Full bar + punch', game_day: 'No — cookout only', fire_type: 'Charcoal' };
 test('C24: a reply that adds an allergy after Dietary needs was noted says so on the food page, with the new need marked', async ({ page }) => {
-  const plan = { ...PLAN, id: 'diet-reopen', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true, dietaryNotedTags: ['Vegetarian'],
+  const plan = { ...PLAN, id: 'diet-reopen', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true, allergiesNoted: true, dietaryNotedTags: ['Vegetarian'],
     guests: [{ id: 'a', name: 'Sam', rsvp: 'yes', diets: ['Vegetarian'] }, { id: 'b', name: 'Kim', rsvp: 'yes', needs: 'shellfish allergy' }] };
   await boot(page, '&neu=1', plan, false);
   const card = page.locator('[data-parts-kit="food"] [data-diet-reopen]');
@@ -231,7 +231,7 @@ test('C24: a reply that adds an allergy after Dietary needs was noted says so on
   await expect(rows).toHaveText(['On your menuno dish name says shellfish · read the labels']);
 });
 test('C24: the rows under the card say what the menu holds for the new need and how many dishes guests bring', async ({ page }) => {
-  const plan = { ...PLAN, id: 'diet-reopen-bring', name: 'Cookout', type: 'The Cookout', foodChoices: { ...ALL_CALLS, cooking_model: 'Potluck — assign dishes' }, dietaryNoted: true, dietaryNotedTags: ['Vegetarian'],
+  const plan = { ...PLAN, id: 'diet-reopen-bring', name: 'Cookout', type: 'The Cookout', foodChoices: { ...ALL_CALLS, cooking_model: 'Potluck — assign dishes' }, dietaryNoted: true, allergiesNoted: true, dietaryNotedTags: ['Vegetarian'],
     guests: [{ id: 'a', name: 'Sam', rsvp: 'yes', diets: ['Vegetarian'] }, { id: 'b', name: 'Kim', rsvp: 'yes', needs: 'shellfish allergy' }] };
   await boot(page, '&neu=1', plan, false);
   const rows = page.locator('[data-parts-kit="food"] [data-reopen-rows] [data-reopen-row]');
@@ -240,7 +240,7 @@ test('C24: the rows under the card say what the menu holds for the new need and 
   await expect(rows.nth(1)).toHaveText(/^Dishes guests bring\d+ · ask them$/);
 });
 test('C24 control: with every reported need noted there is no reopen card', async ({ page }) => {
-  const plan = { ...PLAN, id: 'diet-noted', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true, dietaryNotedTags: ['Vegetarian', 'Shellfish'],
+  const plan = { ...PLAN, id: 'diet-noted', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true, allergiesNoted: true, dietaryNotedTags: ['Vegetarian', 'Shellfish'],
     guests: [{ id: 'a', name: 'Sam', rsvp: 'yes', diets: ['Vegetarian'] }, { id: 'b', name: 'Kim', rsvp: 'yes', needs: 'shellfish allergy' }] };
   await boot(page, '&neu=1', plan, false);
   await expect(page.locator('[data-parts-kit="food"]')).toBeVisible();
@@ -256,7 +256,7 @@ test('W4: with the menu settled and nothing noted, the diet step says what is no
   await expect(page.locator('[data-parts-kit="food"] [data-step-why]')).toHaveText('1 nut allergy so far; 3 haven’t said.');
 });
 test('W9: with the menu and diet done, the list step says how much is bought and what is biggest to buy', async ({ page }) => {
-  const plan = { ...PLAN, id: 'why-list', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true };
+  const plan = { ...PLAN, id: 'why-list', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true, allergiesNoted: true };
   await boot(page, '&neu=1', plan, false);
   await expect(page.locator('[data-parts-kit="food"] [data-step-why]')).toHaveText(/^0 of \d+ bought\. Biggest to buy: [^.]+\./);
 });
@@ -300,7 +300,7 @@ test('SH8: "Counting now" says the estimate and the SAME range the list row show
 
 // W6 · who brings what lit: at the bring step each dish is a token, raised when someone is bringing it and sunken when no one is, under a one-line key.
 test('W6: at the bring step the phone page shows each dish as a token (raised if named, sunken if not) and the key to read them', async ({ page }) => {
-  const plan = { ...PLAN, id: 'bring-tokens', name: 'Cookout', type: 'The Cookout', foodChoices: { ...ALL_CALLS, cooking_model: 'Potluck — assign dishes' }, dietaryNoted: true };
+  const plan = { ...PLAN, id: 'bring-tokens', name: 'Cookout', type: 'The Cookout', foodChoices: { ...ALL_CALLS, cooking_model: 'Potluck — assign dishes' }, dietaryNoted: true, allergiesNoted: true };
   await boot(page, '&neu=1', plan, false);
   const w = page.locator('[data-parts-kit="food"] [data-bring-tokens]');
   await expect(w).toBeVisible();
@@ -403,7 +403,7 @@ test('W4 plate: at 390 the step is a Next-step plate holding its title, its sent
 });
 test('W9 plate: at 390 the list step is a plate with the bought bar inside it', async ({ page }) => {
   test.skip((page.viewportSize() || {}).width > 600, 'phone composition (390 board W9)');
-  const list = { ...PLAN, id: 'plate-list', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true };
+  const list = { ...PLAN, id: 'plate-list', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true, allergiesNoted: true };
   await boot(page, '&neu=1', list, false);
   const plate = page.locator(PLATE);
   await expect(plate.locator('.neu-vp-title')).toHaveText('Shop the list.');
@@ -412,7 +412,7 @@ test('W9 plate: at 390 the list step is a plate with the bought bar inside it', 
   await expect(plate.locator('[data-bought-bar]')).toContainText(/about \$[\d,]+ still estimated/);
 });
 test('W9: the sentence counts the REAL lines (its total is the number of rows in the list), and the bar says what was paid and what is still estimated', async ({ page }) => {
-  const plan = { ...PLAN, id: 'why-list-paid', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true, foodGot: { p_ribs: true }, foodLocked: { p_ribs: 64.65 } };
+  const plan = { ...PLAN, id: 'why-list-paid', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true, allergiesNoted: true, foodGot: { p_ribs: true }, foodLocked: { p_ribs: 64.65 } };
   const sheet = await boot(page, '&neu=1', plan, false);
   const why = page.locator('[data-parts-kit="food"] [data-step-why]');
   await expect(why).toHaveText(/^1 of \d+ bought\./);
@@ -433,7 +433,7 @@ test('W9: the sentence counts the REAL lines (its total is the number of rows in
   expect(rows, 'the sentence total is the list row count (shopping rows the host buys)').toBe(total);
 });
 test('W9: a line ticked and then skipped is not bought: the count, the bar and the paid figure leave it out', async ({ page }) => {
-  const plan = { ...PLAN, id: 'why-list-skipped', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true, foodGot: { p_ribs: true, p_chicken: true }, foodSkip: { p_chicken: true }, foodLocked: { p_chicken: 25 } };
+  const plan = { ...PLAN, id: 'why-list-skipped', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true, allergiesNoted: true, foodGot: { p_ribs: true, p_chicken: true }, foodSkip: { p_chicken: true }, foodLocked: { p_chicken: 25 } };
   await boot(page, '&neu=1', plan, false);
   const why = page.locator('[data-parts-kit="food"] [data-step-why]');
   await expect(why).toHaveText(/^1 of \d+ bought\./);
@@ -466,7 +466,7 @@ for (const [w, h] of [[820, 1180], [768, 1024], [834, 1194], [1024, 1366], [390,
     await expect(item.locator('.ni-qty-edit input')).toBeVisible();
   });
 }
-const W6_PLAN = { ...PLAN, id: 'bring-named', name: 'Cookout', type: 'The Cookout', foodChoices: { ...ALL_CALLS, cooking_model: 'Potluck — assign dishes' }, dietaryNoted: true, foodOwner: { p_mac: 'Aunt May', p_greens: 'Ray Walker' } };
+const W6_PLAN = { ...PLAN, id: 'bring-named', name: 'Cookout', type: 'The Cookout', foodChoices: { ...ALL_CALLS, cooking_model: 'Potluck — assign dishes' }, dietaryNoted: true, allergiesNoted: true, foodOwner: { p_mac: 'Aunt May', p_greens: 'Ray Walker' } };
 test('W6 plate: at 390 the dish tokens sit inside the plate: raised with initials when named, sunken when not, clear of the sentence', async ({ page }) => {
   test.skip((page.viewportSize() || {}).width > 600, 'phone composition (390 board W6)');
   await boot(page, '&neu=1', W6_PLAN, false);
@@ -505,7 +505,7 @@ test('W6: a token opens THAT dish in Bringing, its bringer field ready, not the 
 });
 
 // C24 · the board's footnote and its two keys: "Tell the N bringers" (a draft handed over, nothing sent) and the one lit "Noted".
-const C24_BRING = () => ({ ...PLAN, id: 'diet-reopen-keys', name: 'Cookout', type: 'The Cookout', foodChoices: { ...ALL_CALLS, cooking_model: 'Potluck — assign dishes' }, dietaryNoted: true, dietaryNotedTags: ['Vegetarian'],
+const C24_BRING = () => ({ ...PLAN, id: 'diet-reopen-keys', name: 'Cookout', type: 'The Cookout', foodChoices: { ...ALL_CALLS, cooking_model: 'Potluck — assign dishes' }, dietaryNoted: true, allergiesNoted: true, dietaryNotedTags: ['Vegetarian'],
   guests: [{ id: 'a', name: 'Sam', rsvp: 'yes', diets: ['Vegetarian'] }, { id: 'b', name: 'Kim', rsvp: 'yes', needs: 'shellfish allergy' }] });
 test('C24: the footnote and the two keys show under the rows, "Noted" is the one lit key, and both reach 44px', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile', 'the two keys are the phone page; past 600px the step card keeps its own key');

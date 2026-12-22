@@ -256,7 +256,8 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
   // open" for menu picks the host hasn't made (a choice falls back to a DEFAULT for
   // rendering, but `event.foodChoices[id]` is what the host actually chose). Food is
   // handled when the menu decisions are made AND the dietary question is answered.
-  const dietaryDone = !!(plan && plan.dietaryResolved);
+  // The cue below asks the ALLERGIES; the diets are a menu call of their own (openChoices), so only the allergies' own word closes it (12/22/2026).
+  const dietaryDone = !!(plan && plan.allergiesResolved);
   // THE DIETARY QUESTION IS ANSWERED SOMEWHERE ELSE (2026-08-07).
   // Found by sweeping 12 event types x 12 horizons and comparing the hero's cue
   // against the decision board: on babyShower, bridalShower and dinnerParty, at
@@ -311,7 +312,7 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
       : !dietaryDone
         ? {
           label: 'Note food allergies on the plan',
-          route: { tab: 'Planning', focusField: `fp-diet-${ev.id}` },
+          route: { tab: 'Planning', focusField: `fp-allergy-${ev.id}` },
           // Its own question, the one the allergy step asks (owner's iPad,
           // 11/21/2026): under the food domain the hero otherwise read
           // "Decide the menu." over a menu that was already decided.
@@ -319,7 +320,7 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
           // gate's debt ("Collect dietary restrictions & allergies"), so it
           // declares that record and every tier keys it 'decision:dietary' —
           // set aside here or there, it is set aside in both.
-          extra: { ask: allergyAsk(ev), decision: 'allergies' },
+          extra: { ask: allergyAsk(ev), decision: 'allergies', editor: 'allergy' },
         }
         : { label: null, route: null, extra: null };
   // THE SHOP CLOCK, read once for both rows below (issue #100 D-11): the

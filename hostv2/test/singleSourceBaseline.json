@@ -186,6 +186,7 @@
   "rosDone @ src/lib/dayOfEdits.js": 1,
   "vendorStatus @ src/lib/demoSeed.js": 8,
   "vendorCoi @ src/lib/demoSeed.js": 1,
+  "allergiesNoted @ src/lib/dietRows.js": 1,
   "dietaryNoted @ src/lib/dietRows.js": 2,
   "checklist @ src/lib/duplicateEvent.js": 1,
   "checklist @ src/lib/eventFromSentence.js": 1,

@@ -33,11 +33,11 @@ const openItem = async (page, name) => {
 const people = [{ id: 'a', name: 'Sam', rsvp: 'yes', diets: ['Vegetarian'] }, { id: 'b', name: 'Kim', rsvp: 'yes', needs: 'shellfish allergy' }];
 
 const SCENES = {
-  C24: { roots: ['[data-diet-reopen]'], run: async (p) => boot(p, { ...PLAN, foodChoices: ALL, dietaryNoted: true, dietaryNotedTags: ['Vegetarian'], guests: people }) },
+  C24: { roots: ['[data-diet-reopen]'], run: async (p) => boot(p, { ...PLAN, foodChoices: ALL, dietaryNoted: true, allergiesNoted: true, dietaryNotedTags: ['Vegetarian'], guests: people }) },
   W3: { roots: ['[data-menu-calls]', KEY], run: async (p) => boot(p, { ...PLAN, foodChoices: { grill_master: 'Host grills', cooking_model: 'Host cooks everything' } }) },
   W4: { roots: ['[data-vp-step]', KEY], run: async (p) => boot(p, { ...PLAN, foodChoices: ALL, guests: [{ id: 'a', name: 'Sam', rsvp: 'yes', needs: 'nut allergy' }, { id: 'b', name: 'Kim', rsvp: 'yes' }] }) },
-  W9: { roots: ['[data-vp-step]', KEY], run: async (p) => boot(p, { ...PLAN, foodChoices: ALL, dietaryNoted: true }) },
-  W6: { roots: ['[data-vp-step]', KEY], run: async (p) => boot(p, { ...PLAN, foodChoices: { ...ALL, cooking_model: 'Potluck — assign dishes' }, dietaryNoted: true }) },
+  W9: { roots: ['[data-vp-step]', KEY], run: async (p) => boot(p, { ...PLAN, foodChoices: ALL, dietaryNoted: true, allergiesNoted: true }) },
+  W6: { roots: ['[data-vp-step]', KEY], run: async (p) => boot(p, { ...PLAN, foodChoices: { ...ALL, cooking_model: 'Potluck — assign dishes' }, dietaryNoted: true, allergiesNoted: true }) },
   F8: { roots: ['[data-no-kitchen]'], run: async (p) => boot(p, { ...PLAN, name: 'Mom’s 80th', type: 'Birthday', date: '2027-06-17', endDate: '2027-06-21', isDestination: true, venueCity: 'Santa Fe', state: 'NM', guestCount: 10, totalBudget: 4000, foodChoices: { food_style: 'Drop-off catering', alcohol: 'Beer + wine', dest_lodging: 'A room block I guarantee fills' } }) },
   SH8: { roots: ['[data-paid-conflict]'], run: async (p) => { await boot(p, { ...PLAN, foodChoices: ALL, paidConflicts: { p_ribs: { amounts: [64.65, 68] } } }); await openItem(p, 'Ribs'); } },
   SH9: { roots: ['[data-swaps]'], run: async (p) => { await boot(p, { ...PLAN, name: 'Game night', type: 'Watch Party' }); await openItem(p, 'Chicken wings'); await p.locator('[data-shop-item-sheet] [data-swaps] summary').click(); await p.locator('[data-shop-item-sheet] [data-swaps] .chips .chip').first().click(); } },

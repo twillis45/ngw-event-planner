@@ -36,7 +36,8 @@ const seed = (type, picks, extra) => ({
 const owed = (type, extra) => {
   let ev = seed(type, { dietary_table: 'One or two needs — adjust dishes and label them' }, extra);
   for (let k = 0; k < 12; k++) {
-    const open = (openFoodChoices(ev) || []).filter((c) => (c.options || []).length);
+    // The allergy call is the one thing this fixture must leave unanswered: a chip picked on it is an allergy answer (12/22/2026).
+    const open = (openFoodChoices(ev) || []).filter((c) => (c.options || []).length && !/^(allergy|allergies)(_|$)/.test(c.id));
     if (!open.length) break;
     ev = { ...ev, foodChoices: { ...ev.foodChoices, [open[0].id]: open[0].options[0] } };
   }
@@ -49,7 +50,9 @@ const setAsideAsks = (ev) => (plan(ev).setAside || []).filter(isAllergyAsk);
 const snooze = (ev, id) => ({ ...ev, snoozed: { ...(ev.snoozed || {}), [id]: daysFromNow(3) } });
 const foodArea = (ev) => ((deriveEventPhaseProgress(ev) || {}).items || []).find((i) => i && i.id === 'food');
 
-describe.each([['Thanksgiving Hosting'], ['Birthday']])('%s', (type) => {
+// Birthday left out (12/22/2026): its allergy question is the authored Allergies call, whose own chips answer it, so there is no
+// state where every menu call is answered and the allergy is still owed. Thanksgiving's allergy question is the table pick.
+describe.each([['Thanksgiving Hosting']])('%s', (type) => {
   test('PREMISE: the allergy is owed, and asked', () => {
     expect(allergyAsks(owed(type)).length).toBeGreaterThan(0);
   });
@@ -84,7 +87,8 @@ describe.each([['Thanksgiving Hosting'], ['Birthday']])('%s', (type) => {
   });
 
   test('answering in either place clears both, and the checklist step with them', () => {
-    const noted = { ...owed(type), dietaryNoted: true };
+    // 12/22/2026: only an allergy answer clears the allergy step (it used to be the diets' flag, `dietaryNoted`, which now settles the diets only).
+    const noted = { ...owed(type), allergiesNoted: true };
     expect(allergyAsks(noted)).toEqual([]);
     expect(foodArea(noted).handled).toBe(true);
     for (const r of (playbookChecklist(noted) || []).filter((x) => /\b(collect|note)\b[^;]*\bdietary/i.test(x.task || ''))) {
@@ -98,6 +102,7 @@ test('ticking the checklist step records the answer the food-plan cue reads', ()
   const step = (playbookChecklist(ev) || []).find((r) => /^collect (dietary needs|food allergies)/i.test(r.task || ''));
   expect(step).toBeTruthy();
   const facts = factsATickRecords(ev, { id: step.id, task: step.task, done: false });
-  expect(facts).toEqual({ dietaryNoted: true });
+  // 12/22/2026 (was `{ dietaryNoted: true }`): Thanksgiving's step is "Collect food allergies", so ticking it records the ALLERGIES' word.
+  expect(facts).toEqual({ allergiesNoted: true });
   expect(allergyAsks({ ...ev, ...facts })).toEqual([]);
 });

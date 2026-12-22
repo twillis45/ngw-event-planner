@@ -208,7 +208,7 @@ const holidayParty = {
     { id: 'r_coldfood', target: 'food', trigger: 'Hot apps go cold / stations run empty', severity: 'med', mitigation: 'Use chafers/warmers + sterno; stagger replenishment from the kitchen instead of putting everything out at once; assign a food-watch helper.' },
     { id: 'r_venue_late', target: 'vendors-tab', trigger: 'Venue or caterer booked too late for December', severity: 'high', mitigation: 'Lock venue + caterer at 5 weeks to 4 weeks out; December is peak — confirm in writing with deposits and a final-count date.' },
     { id: 'r_coats', target: 'space', trigger: 'No coat plan → pile of coats on a bed, lost/mixed up', severity: 'low', mitigation: 'Set a labeled coat rack with hangers near the entry; for corporate, a coat-check helper for the first hour.' },
-    { id: 'r_dietary', hazard: 'allergy', target: 'diet', trigger: 'No labeled vegetarian or gluten-free option, or allergies not collected', severity: 'critical', mitigation: 'Collect allergies and diets at RSVP; clearly label a vegetarian and a gluten-free option at every station, and tell guests with an allergy to ask before they eat.' },
+    { id: 'r_dietary', hazard: 'allergy', target: 'allergy', trigger: 'No labeled vegetarian or gluten-free option, or allergies not collected', severity: 'critical', mitigation: 'Collect allergies and diets at RSVP; clearly label a vegetarian and a gluten-free option at every station, and tell guests with an allergy to ask before they eat.' },
   ],
 
   contingencies: [

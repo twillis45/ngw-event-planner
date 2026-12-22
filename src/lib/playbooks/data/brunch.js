@@ -279,7 +279,7 @@ const brunch = {
   ],
 
   risks: [
-    { id: 'r_dietary', hazard: 'allergy', target: 'diet', trigger: 'Menu locked before allergies collected', severity: 'critical', mitigation: 'Eggs, milk and wheat are in most brunch dishes. Ask with the invite, plan one vegetarian main, and put a card on every dish that names what is in it.' },
+    { id: 'r_dietary', hazard: 'allergy', target: 'allergy', trigger: 'Menu locked before allergies collected', severity: 'critical', mitigation: 'Eggs, milk and wheat are in most brunch dishes. Ask with the invite, plan one vegetarian main, and put a card on every dish that names what is in it.' },
     { id: 'r_eggs_timing', target: 'food', trigger: 'Scrambled eggs cooked to order for a crowd', severity: 'high', mitigation: 'Bake the eggs (strata, frittata or quiche) unless someone can run the stove the whole time.' },
     { id: 'r_buffet_time', hazard: 'food-poisoning', target: 'food', trigger: 'Egg dishes and fruit sitting out past two hours', severity: 'critical', mitigation: 'Nothing perishable out more than two hours (one above 90°F); hot food at 140°F or above, cold food on ice; refill with small platters (USDA FSIS).' },
   ],

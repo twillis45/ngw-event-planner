@@ -64,6 +64,7 @@ export function editorKindFor(a, event) {
   if (rid && String(rid).startsWith('pbt-')) return null;
   const f = String((a.route && a.route.focusField) || '');
   if (f.startsWith('fp-diet')) return 'diet';
+  if (f.startsWith('fp-allergy')) return 'allergy';
   if (DOMAIN_EDITORS[a.domain]) return DOMAIN_EDITORS[a.domain];
   return FIELD_EDITORS[f] || null;
 }

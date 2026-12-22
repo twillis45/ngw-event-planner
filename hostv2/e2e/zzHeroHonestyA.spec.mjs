@@ -23,7 +23,7 @@ const build = (plan, state) => {
   const allDone = (e) => ({ ...e, timeline: (e.timeline || []).map((t) => ({ ...t, done: true })) });
   switch (state) {
     case 'ask': return { ev: base, today: plan === 'cookout' ? '2026-12-14' : T(-4) };
-    case 'budget': return { ev: { ...base, totalBudget: 700, dietaryNoted: true }, today: plan === 'cookout' ? '2026-12-14' : T(-4) };
+    case 'budget': return { ev: { ...base, totalBudget: 700, dietaryNoted: true, allergiesNoted: true }, today: plan === 'cookout' ? '2026-12-14' : T(-4) };
     case 'far': return { ev: base, today: T(-60) };
     case 'today': return { ev: base, today: date };
     case 'past': return { ev: base, today: T(10) };

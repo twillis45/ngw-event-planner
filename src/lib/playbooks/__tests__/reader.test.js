@@ -1,6 +1,9 @@
 import { getPlaybook, playbookTasks, topPlaybookTask, playbookBudgetCategories, topPlaybookDecision, playbookRunOfShow, playbookCapacity, playbookInfraPrompts, effectiveRos, playbookFoodPlan, ALL_PLAYBOOKS } from '../index';
 
+// allergiesNoted: this file is about the windows and the gates, not the allergies; an empty or half-silent list no longer settles them
+// (12/22/2026), so the fixture answers them and the allergies' own tests (onlyAnAllergyAnswerSettlesAllergies) leave them open.
 const DP = (over) => ({
+  allergiesNoted: true,
   id: 'e1',
   name: 'Test Dinner',
   type: 'Dinner Party',
@@ -222,7 +225,7 @@ describe('55D per-playbook engine behavior', () => {
 describe('55G decision-first gate', () => {
   const guests = (over) => Array.from({ length: 12 }, (_, i) => ({ id: 'g' + i, name: 'G' + i, rsvp: 'Yes', meal: 'Standard', needs: '', ...(over ? over(i) : {}) }));
   // 1 day out → T-1d per-guest purchases (protein etc.) are in-window today.
-  const dp = (over) => ({ id: 'e1', type: 'Dinner Party', date: '2026-06-20', guestCount: 12, ...over });
+  const dp = (over) => ({ id: 'e1', type: 'Dinner Party', date: '2026-06-20', guestCount: 12, allergiesNoted: true, ...over });
   const ASOF = '2026-06-19';
 
   test('unresolved headcount (a pending Maybe) → surface "Confirm final guest count", block per-guest buys', () => {
@@ -245,13 +248,13 @@ describe('55G decision-first gate', () => {
   });
 
   test('resolved headcount (all Yes, dietary recorded) → no decision, buy surfaces', () => {
-    const ev = dp({ guests: guests((i) => (i === 3 ? { needs: 'Nut allergy' } : {})) });
+    const ev = dp({ guests: guests((i) => (i === 3 ? { needs: 'Nut allergy' } : {})), foodChoices: { allergies: ['Nut allergy'] } });
     expect(topPlaybookDecision(ev, ASOF)).toBeNull();
     expect(topPlaybookTask(ev, ASOF)).toBeTruthy();
   });
 
   test('dietary unresolved (count locked, no meal/needs) → surface "Collect dietary", block food', () => {
-    const ev = dp({ guests: guests((i) => ({ meal: 'Standard', needs: '' })) }); // all Yes, nothing recorded
+    const ev = dp({ guests: guests((i) => ({ meal: 'Standard', needs: '' })), allergiesNoted: false }); // all Yes, nothing recorded
     const d = topPlaybookDecision(ev, ASOF);
     expect(d && d.decision).toBe('allergies');
     expect(d.title).toMatch(/allerg/i);
@@ -259,13 +262,19 @@ describe('55G decision-first gate', () => {
     expect(tasks.some((t) => t.phase === 'food')).toBe(false);
   });
 
-  test('dietary resolved (a guest has a recorded need) → no dietary decision', () => {
+  test('only the diets noted (or a guest on a diet) leaves the allergies the top decision', () => {
+    const ev = dp({ guests: guests((i) => (i === 0 ? { needs: 'Vegan' } : {})), allergiesNoted: false, dietaryNoted: true });
+    const d = topPlaybookDecision(ev, ASOF);
+    expect(d && d.decision).toBe('allergies');
+  });
+
+  test('allergies answered (a guest has a recorded need) → no dietary decision', () => {
     const ev = dp({ guests: guests((i) => (i === 0 ? { needs: 'Vegan' } : {})) });
     expect(topPlaybookDecision(ev, ASOF)).toBeNull();
   });
 
   test('estimate-only event (no guest list) is NOT falsely blocked', () => {
-    const ev = { id: 'e1', type: 'Dinner Party', date: '2026-06-20', guestEstimate: '12', guests: [] };
+    const ev = { id: 'e1', type: 'Dinner Party', date: '2026-06-20', guestEstimate: '12', guests: [], allergiesNoted: true };
     expect(topPlaybookDecision(ev, ASOF)).toBeNull();
     expect(topPlaybookTask(ev, ASOF)).toBeTruthy();
   });

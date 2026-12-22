@@ -10,7 +10,7 @@
 // food sheet's note button shows both groups, so it writes both; the Calls diets row shows diets only, so it
 // writes the diets' flag only.
 import { playbookDecisionBoard, getPlaybook, allergiesNoted, dietaryNoted } from '../playbooks';
-import { notedDietsPatch, notedDietaryPatch, unnotedGuestNeeds } from '../dietRows';
+import { notedDietsPatch, notedAllergiesPatch, unnotedGuestNeeds } from '../dietRows';
 import { useFrozenClock, daysFromNow } from '../../testUtils/frozenClock';
 
 useFrozenClock();
@@ -49,9 +49,9 @@ describe.each(TYPES)('%s', (type) => {
     expect(allergiesNoted(ev(type, { dietaryNoted: true }))).toBe(false);
   });
 
-  test('the food sheet\'s note (it shows both groups) settles both', () => {
+  test('each word settles its own and the two together settle both', () => {
     const e = ev(type);
-    const noted = ev(type, notedDietaryPatch(e));
+    const noted = ev(type, { ...notedDietsPatch(e), ...notedAllergiesPatch(e) });
     const { open } = ids(noted);
     expect(open).not.toContain('allergies');
     expect(open).not.toContain('dietary');
@@ -70,14 +70,6 @@ describe.each(TYPES)('%s', (type) => {
     expect(open).not.toContain('allergies');
   });
 
-  test('a stored plan round-trips: the JSON it is saved as reads back the same', () => {
-    const e = ev(type, { ...notedDietsPatch(ev(type)), allergiesNoted: false });
-    const back = JSON.parse(JSON.stringify(e));
-    expect(ids(back)).toEqual(ids(e));
-    const legacy = JSON.parse(JSON.stringify(ev(type, { dietaryNoted: true })));
-    expect(allergiesNoted(legacy)).toBe(false);
-    expect(dietaryNoted(legacy)).toBe(true);
-  });
 });
 
 describe('a guest\'s allergy does not make the diets note loop, and does not count as the allergies\' word', () => {
@@ -92,16 +84,19 @@ describe('a guest\'s allergy does not make the diets note loop, and does not cou
     expect(allergiesNoted(noted)).toBe(false);
   });
   test('noting both covers both', () => {
-    const noted = { ...base(), ...notedDietaryPatch(base()) };
+    const d = notedDietsPatch(base());
+    const noted = { ...base(), ...d, ...notedAllergiesPatch({ ...base(), ...d }) };
     expect(unnotedGuestNeeds(noted)).toEqual([]);
     expect(allergiesNoted(noted)).toBe(true);
     expect(dietaryNoted(noted)).toBe(true);
   });
   test('an allergy reported AFTER both were noted reopens both, as it always did', () => {
-    const noted = { ...ev('Birthday', { guestMode: 'list', guests: [guests[1]] }), ...notedDietaryPatch(ev('Birthday', { guestMode: 'list', guests: [guests[1]] })) };
+    const b0 = ev('Birthday', { guestMode: 'list', guests: [guests[1]] });
+    const d0 = notedDietsPatch(b0);
+    const noted = { ...b0, ...d0, ...notedAllergiesPatch({ ...b0, ...d0 }) };
     expect(allergiesNoted(noted)).toBe(true);
     const later = { ...noted, guests };
     expect(allergiesNoted(later)).toBe(false);
-    expect(dietaryNoted(later)).toBe(false);
+    expect(dietaryNoted(later)).toBe(true);   // a diets note is not reopened by an allergy: the allergy reopens the allergies
   });
 });

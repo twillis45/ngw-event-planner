@@ -14,7 +14,7 @@ const guest = (n) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp: 'Maybe', em
 const EV = { id: 'e2e-calm-top', name: 'Todd’s Winter Cookout', type: 'Cookout', createdAt: '2026-10-01', date: dateIn(35), startTime: '14:00', startTimeSource: 'host',
   venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', guestMode: 'list', guestEstimate: 8, guestCountSource: 'host', totalBudget: 1200, budget: [],
   // every cookout question answered and nothing to seat, so the board has nothing due and goes calm
-  dietaryNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast', venueConfirmed: true,
+  dietaryNoted: true, allergiesNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast', venueConfirmed: true,
   foodChoices: { grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', music: 'Curated playlist + good speaker', game_day: 'No — cookout only', shade_seating: 'Existing patio/yard shade' },
   guests: [1, 2, 3, 4, 5, 6, 7, 8].map(guest), vendors: [], timeline: [] };
 

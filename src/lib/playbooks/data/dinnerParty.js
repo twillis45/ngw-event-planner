@@ -186,7 +186,7 @@ const dinnerParty = {
 
   // Risks (canonical dinner-party.playbook.json — Sprint 55K parity backfill).
   risks: [
-    { id: 'r_dietary', hazard: 'allergy', target: 'diet', trigger: 'Menu locked before allergies collected', severity: 'critical', mitigation: 'Collect allergies and diets with the invite, as two separate asks; confirm again at RSVP close; always plate one vegetarian main.' },
+    { id: 'r_dietary', hazard: 'allergy', target: 'allergy', trigger: 'Menu locked before allergies collected', severity: 'critical', mitigation: 'Collect allergies and diets with the invite, as two separate asks; confirm again at RSVP close; always plate one vegetarian main.' },
     { id: 'r_overcook', target: 'food', trigger: 'Too many à-la-minute dishes', severity: 'high', mitigation: 'Design the menu so ≥2 of 3 courses are make-ahead; the host should plate, not cook, once guests arrive.' },
     { id: 'r_capacity', target: 'seating', trigger: 'More RSVPs than chairs/place settings', severity: 'med', mitigation: 'Confirm seating + serveware capacity at a week out; secure a borrow/rent source before invites over-fill.' },
   ],

@@ -36,7 +36,7 @@ const EV = {
   id: 'E2E_spreadlink', type: 'Birthday', name: 'Spread Link',
   venueCity: 'Santa Fe', venueState: 'NM', venue: 'The Lodge',
   date: '2027-06-20', guestMode: 'count', guestEstimate: 20, guestCount: 20,
-  totalBudget: 3000, budget: [], guests: [], vendors: [], timeline: [], dietaryNoted: true,
+  totalBudget: 3000, budget: [], guests: [], vendors: [], timeline: [], dietaryNoted: true, allergiesNoted: true,
 };
 
 const boot = async (page) => {

@@ -28,6 +28,7 @@ const WRITES = {
   sendLedger: 'patchEvent({ sendLedger: recordHandoff(l, t, c) });',
   rosDone: 'patchEvent({ rosDone: { ...done, [id]: true } });',
   dietaryNoted: 'return { dietaryNoted: true };',
+  allergiesNoted: 'return { allergiesNoted: true };',
 };
 const READS = [
   'const got = (event.foodGot && typeof event.foodGot === "object") ? event.foodGot : {};',

@@ -76,7 +76,7 @@ const quietRetirement = ({ settled = false } = {}) => {
     date: iso(40), startTime: '14:00',
     venueKind: 'venue', venue: 'The Ironwood Room', venueCity: 'Annapolis', venueState: 'MD',
     rainPlan: 'Indoors — the Ironwood Room is covered.',
-    guestMode: 'count', guestCount: 40, totalBudget: 8000, dietaryNoted: true,
+    guestMode: 'count', guestCount: 40, totalBudget: 8000, dietaryNoted: true, allergiesNoted: true,
     must_have_moment: 'The toast from her old unit.',
     budget: [{ id: 'b1', category: 'Venue', budgeted: 3000, actual: 3000 }],
     timeline: [], guests: [],
