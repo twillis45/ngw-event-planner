@@ -12236,12 +12236,13 @@ export default function HostShellV2() {
               ))}
             </div>
           )}
-          <AllergyCheckLine />
+          {/* The key sits ABOVE the label line so it stays inside the fold on a short landscape phone; the line still follows it. */}
           {!allergiesNoted(event) && (
             <div className="actions-row">
               <AllergyKey event={event} patchEvent={patchEvent} className="cta" />
             </div>
           )}
+          <AllergyCheckLine />
         </div>
       );
     }

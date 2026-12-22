@@ -258,7 +258,8 @@ const ASKS = {
   location: { ev: Qv('town', { venue: '', venueAddress: '', venueConfirmed: false }), want: 'Add your address.', keys: ['input.field', 'button.mini'] },
   date: { ev: Qv('date', { date: '' }), want: 'Add the day.', keys: ['input.field'] },
   'start-time': { ev: Qv('start', { startTime: '', startTimeSource: '' }), want: 'Confirm the start time.', keys: ['input[type="time"]', 'button.mini'] },
-  'food-allergy': { ev: Qv('allergy', { dietaryNoted: false }), want: 'Who has a food allergy?', keys: ['.cta'] },
+  // The seed clears the allergies' OWN flag too: the diets' flag no longer opens the allergy ask (owner, 12/22/2026: allergies and diets are two answers).
+  'food-allergy': { ev: Qv('allergy', { dietaryNoted: false, allergiesNoted: false }), want: 'Who has a food allergy?', keys: ['.cta'] },
   'food-calls': { ev: Qv('foodcalls', { foodChoices: {} }), want: 'Make the food calls.', keys: ['.decopt'] },
 };
 const askToday = '2026-12-14';
