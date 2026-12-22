@@ -46,7 +46,7 @@ for (const id of SAMPLES) {
       if (!(await card.locator('button:visible').count()) && !(await page.locator('[data-shell-cta] button:visible').count())) misses.push(`step ${step}: no action — ${ask}`);
       // Walk on the way a host would: the hero's own pick, else note dietary needs.
       const pick = card.locator('.decopt.pick, .decopt').first();
-      const noted = page.locator('.hero button').filter({ hasText: 'That’s everyone — noted' }).first();
+      const noted = page.locator('.hero button').filter({ hasText: /(That’s everyone|Those are all of them) — noted|Nobody has an allergy — noted/ /* the diets' key and the allergies' own key (12/22/2026) */ }).first();
       const next = (await pick.count()) ? pick : ((await noted.count()) ? noted : null);
       if (!next) break;
       await next.scrollIntoViewIfNeeded();

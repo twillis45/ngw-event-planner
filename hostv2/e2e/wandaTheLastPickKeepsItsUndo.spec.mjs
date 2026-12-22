@@ -16,12 +16,14 @@ const ID = 'ev-x-wanda';
 const PATCH = 'ngw-hostv2-patch-' + ID;
 
 const boot = async (page) => {
-  await page.addInitScript(([id]) => {
+  await page.addInitScript(([id, key]) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    // Diets never settle allergies (owner, 12/22/2026): carry what "Those are all of them — noted" writes, so the allergy ask is not between the two picks.
+    localStorage.setItem(key, JSON.stringify({ allergiesNoted: true, dietaryNotedTags: ['Gluten-free'] }));
     localStorage.setItem('ngw-hostv2-last-event', id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
-  }, [ID]);
+  }, [ID, PATCH]);
   await page.goto('?elegant=1');
   await settled(page);
   await page.waitForTimeout(400);
