@@ -71,7 +71,8 @@ const openSection = async (page, vp, k) => {
     await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click();
     // The sections under "More" sit behind its row on a phone (the rest of the plan).
     const row = page.locator(`[data-your-plan] [data-yp-section="${k}"]`);
-    if (!(await row.count())) await page.locator('[data-your-plan] [data-yp-more]').click();
+    const more = page.locator('[data-your-plan] [data-yp-more]');
+    if (!(await row.count()) && (await more.count()) && (await more.getAttribute('aria-expanded')) !== 'true') await more.click();
     await row.click();
   }
 };

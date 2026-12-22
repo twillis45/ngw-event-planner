@@ -17,7 +17,7 @@ import { DONE_SEL, collectMarks } from './doneMarkFixture.mjs';
 import { visitDoors } from './dotSurfaces.mjs';
 
 // Every call the Cookout asks, answered: Calls to make is the one page a phone draws the part list on (Start to finish), and its done marks show when nothing is open.
-const CALLS_SETTLED = { grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', music: 'Curated playlist + good speaker', game_day: 'No — cookout only', shade_seating: 'Existing patio/yard shade', fire_type: 'Charcoal' };
+const CALLS_SETTLED = { grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', music: 'Curated playlist + good speaker', game_day: 'No — cookout only', shade_seating: 'Existing patio/yard shade', fire_type: 'Charcoal grill' };
 
 const TOK = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8')).dot;
 const STRIP = (s) => s.replace(/color\([^)]*\)|rgba?\([^)]*\)|oklab\([^)]*\)|oklch\([^)]*\)|hsla?\([^)]*\)|#[0-9a-fA-F]{3,8}\b/g, 'C').replace(/\s+/g, ' ').trim();
