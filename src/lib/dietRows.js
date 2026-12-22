@@ -140,6 +140,18 @@ export const needLabel = (t) => {
 };
 export const needLabelLower = (t) => needLabel(t).replace(/^./u, (c) => c.toLowerCase());
 const namesAllergy = (text) => tagsOfPart(text).some((t) => ALLERGY_TAGS.includes(t));
+/** THE ONE NORMALIZER (Opus round 11): every reply, chip and host key is NFKC'd and its whitespace (nbsp included) collapsed ONCE, at the entry (personNeeds,
+ *  hostAllergyNames), before the matcher (understoodPart) and the tagger (tagsOfList) ever see it, so they cannot receive different strings. */
+export const normReply = (v) => String(v == null ? '' : v).normalize('NFKC').replace(/\s+/g, ' ').trim();
+// Bare dairy / lactose / milk beside an allergy word, a severity word or any other allergen is the Milk ALLERGY; "dairy-free" and "dairy" alone stay a diet.
+const DAIRY_BARE = /\b(dairy|lactose|milk)\b(?![- ]?free)/i;
+const SEVERITY = /\b(severe|deadly|serious|life[- ]?threatening|epipen|anaphyla\w*|allerg\w*)\b/i;
+const dairyCtx = (text) => {
+  const t = normReply(text);
+  if (!DAIRY_BARE.test(t)) return false;
+  if (ALLERGY_WORDS.test(t) || SEVERITY.test(t)) return true;
+  return t.split(/[,;\/\n]/).some((p) => tagsOfList(p).some((tag) => tag !== 'Milk allergy' && ALLERGY_TAGS.includes(tag)));
+};
 // A bare "none" is a denial too. (A denial that says allergy is DENIAL's.)
 const NO_NEED = /^[\s\p{P}]*(none|n\/a|na|nope|no|nil|nothing|no thanks|no restrictions|no dietary (restrictions|needs)|nothing special|all good|fine|ok|okay)[\s\p{P}]*$/iu;
 // CONSUME, never search (Opus round 9): a part is understood only when NOTHING is left after the vocabulary it names, the access words it
@@ -155,16 +167,17 @@ const resOf = () => _res || (_res = { allergy: phraseRes((t) => ALLERGY_TAGS.inc
 const ACCESS_RE = /\b(wheelchairs?|wheel chairs?|accessible|accessibility|ada|step[- ]?free|mobility|walkers?|canes?|stairs|elderly|handicap(ped)?|disabled|disability)\b/gi;
 const FILLER_TOKENS = new Set(['and', 'or', 'plus', 'the', 'a', 'an', 'of', 'with', 'no', 'not', 'only', 'also', 'my', 'is', 'are', 'has', 'have', 'i', 'we', 'she', 'he', 'they', 'please', 'thanks', 'thank', 'you', 'guest', 'free', 'to', 'for', 'all', 'any', 'access', 'food', 'foods', 'severe', 'serious', 'mild', 'allergy', 'allergies', 'allergic', 'allergen', 'allergens']);
 const VOCAB_STEMS = [...DIET_TAGS.map((t) => t.toLowerCase().split(/[\s-]/)[0]), 'veggie'];
-const understoodPart = (part) => {
-  let s = String(part).normalize('NFKC').toLowerCase().trim();
+const understoodPart = (part, ctx = false) => {
+  let s = normReply(part).toLowerCase();
   if (!s) return true;
   if (isDenial(s) || NO_NEED.test(s)) return true;
-  const named = new Set(tagsOfList(part));   // THE INVARIANT: whatever is consumed as a tag must be a tag tagsOfPart really names, or the part is open
+  const named = new Set(tagsOfList(s));   // THE INVARIANT: whatever is consumed as a tag must be a tag tagsOfPart really names, or the part is open
   const hasAllergyWord = ALLERGY_WORDS.test(s);
   let matched = false;
   let broken = false;
   const take = (re, tag) => { s = s.replace(re, () => { matched = true; if (tag && !named.has(tag)) broken = true; return ' '; }); };
   let tookAllergyTag = false;
+  if (ctx && DAIRY_BARE.test(s)) { named.add('Milk allergy'); take(new RegExp(DAIRY_BARE.source, 'gi'), 'Milk allergy'); tookAllergyTag = true; }
   for (const [re, tag] of resOf().allergy) { const before = s; take(re, tag); if (s !== before) tookAllergyTag = true; }
   if (hasAllergyWord && !tookAllergyTag) return false;   // allergy said about a thing the vocabulary does not name as an allergy ("alcohol allergy")
   if (!hasAllergyWord) for (const [re, tag] of resOf().diet) take(re, tag);
@@ -178,9 +191,10 @@ const understoodPart = (part) => {
 };
 /** Is the WHOLE text understood: a denial, or every comma/semicolon/slash part of it consumed by what the app already knows? */
 const wholeUnderstood = (text) => {
-  const t = String(text || '').normalize('NFKC');
-  if (!t.trim() || isDenial(t) || NO_NEED.test(t)) return true;
-  return t.split(/[,;/\n]/).map((x) => x.trim()).filter(Boolean).every(understoodPart);
+  const t = normReply(text);
+  if (!t || isDenial(t) || NO_NEED.test(t)) return true;
+  const ctx = dairyCtx(t);
+  return t.split(/[,;/\n]/).map((x) => x.trim()).filter(Boolean).every((p) => understoodPart(p, ctx));
 };
 /**
  * FAIL CLOSED (Opus rounds 8 and 9): the question is not "does this look like an allergy?" (every new language and spelling slips past) but
@@ -210,6 +224,9 @@ const personOf = (who, name, noteParts, structured, meal, text, allergenParts = 
     }
   }
   { const k = replyAllergyKey(text, gid); if (k) otherAllergies.add(k); }
+  if (dairyCtx(text)) { tags.add('Milk allergy'); asAllergy.add('Milk allergy'); }
+  // Celiac is its own need, not the gluten-free diet: a noted "gluten free" never covers a later "celiac".
+  if (/\b(celiac|coeliac)\b/i.test([text, ...structured, ...allergenParts].join(' '))) otherAllergies.add(otherAllergyTag('celiac'));
   const m = String(meal || '').trim();
   // A meal is a dish she chose, not a need: only a diet name tags it
   // ("Vegetarian"); "Shrimp pasta" is not a shellfish allergy.
@@ -228,10 +245,11 @@ const personOf = (who, name, noteParts, structured, meal, text, allergenParts = 
 export function personNeeds(guest) {
   const g = guest || {};
   const name = String(g.name || '').trim();
-  const list = (a) => (Array.isArray(a) ? a : []);
-  const out = [personOf('guest', name, String(g.needs || '').split(','), list(g.diets), g.meal, String(g.needs || '').trim(), list(g.allergens), g.id != null ? g.id : name)];
-  const po = String(g.plusOneNeeds || '').trim();
-  const poMeal = String(g.plusOneMeal || '').trim();
+  const list = (a) => (Array.isArray(a) ? a : []).map(normReply);
+  const needs = normReply(g.needs);
+  const out = [personOf('guest', name, needs.split(','), list(g.diets), normReply(g.meal), needs, list(g.allergens), g.id != null ? g.id : name)];
+  const po = normReply(g.plusOneNeeds);
+  const poMeal = normReply(g.plusOneMeal);
   if (po || (poMeal && poMeal !== '—')) {
     out.push(personOf('plusOne', (name || 'A guest') + ' +1', po.split(','), [], poMeal, po, [], (g.id != null ? g.id : name) + '+1'));
   }
@@ -294,11 +312,11 @@ export const ALL_ALLERGIES_LABEL = 'Those are all of them — noted';
 export const hostAllergyNames = (event) => {
   const host = (event && event.dietCounts && typeof event.dietCounts === 'object') ? event.dietCounts : {};
   // A custom entry the host typed on the food sheet ("Peanut allergy") is an allergy by its own words, whatever the list names.
-  return [...new Set([...allergyChoicesOf(event), ...Object.keys(host).filter((k) => Number(host[k]) > 0 && (ALLERGY_OPTIONS.includes(k) || (!DIET_TAGS.includes(k) && (allergyWordsIn(k) || namesAllergy(k) || !wholeUnderstood(k)))))])];
+  return [...new Set([...allergyChoicesOf(event), ...Object.keys(host).filter((k) => Number(host[k]) > 0 && (ALLERGY_OPTIONS.includes(k) || (!DIET_TAGS.includes(k) && (allergyWordsIn(normReply(k)) || namesAllergy(normReply(k)) || !wholeUnderstood(k)))))])];
 };
 // A chip the host picked covers the reply that names the same thing; "Celiac" also covers a reply that asks for Gluten-free (the stricter care
 // covers the looser ask, never the reverse).
-const CHIP_COVERS = Object.freeze({ Celiac: ['Gluten-free'] });
+const CHIP_COVERS = Object.freeze({ Celiac: ['Gluten-free', OTHER_ALLERGY + ': celiac'] });
 export const allergiesNamedBy = (event) => {
   if (event && event.allergiesAskAgain) return [];   // a copy's picks are last time's: visible, but they answer nothing until she confirms
   const named = allergyChoicesOf(event);

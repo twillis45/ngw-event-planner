@@ -2,7 +2,8 @@
 // Generated, so no other word can slip the way "milk" did: every allergen word the vocabulary knows (and its plural or alias) x every template
 // must be known and open when nothing is noted, and a noted allergy must never cover a DIFFERENT allergen named beside it.
 import { allergiesNoted, allergyKnown } from '../playbooks';
-import { dietTagsFor, ALLERGY_TAGS, guestNeedCounts } from '../dietRows';
+import { dietTagsFor, ALLERGY_TAGS, guestNeedCounts, personNeeds } from '../dietRows';
+import { allergyKeyPatch } from '../playbooks';
 import { useFrozenClock, daysFromNow } from '../../testUtils/frozenClock';
 
 useFrozenClock();
@@ -69,5 +70,51 @@ describe('every allergen word is tagged or open, in every template', () => {
   test('Dairy-free stays a diet', () => {
     expect(allergyKnown(ev('', { guests: [], guestMode: 'count', dietCounts: { 'Dairy-free': 2 } }))).toBe(false);
     expect(Object.keys(guestNeedCounts(ev('dairy-free')))).not.toContain('Milk allergy');
+  });
+});
+
+// ─── ROUND 11: dairy inside an allergy reply is the Milk allergy; one normalizer feeds both readers; celiac is not the gluten-free diet ───
+const person = (needs, extra = {}) => personNeeds({ id: 'a', name: 'Ana', rsvp: 'yes', needs, ...extra })[0];
+describe('(r11) bare dairy beside an allergy is the Milk allergy', () => {
+  test.each(['allergic to nuts, dairy', 'Allergies: eggs, dairy, soy', 'severe dairy', 'no dairy (severe)', 'epipen, lactose', 'nut allergy and dairy'])('"%s" tags Milk allergy and is known', (text) => {
+    expect(person(text).tags).toContain('Milk allergy');
+    expect(allergyKnown(ev(text))).toBe(true);
+  });
+  test('noting the nuts does not settle "allergic to nuts, dairy"', () => {
+    expect(allergiesNoted(ev('allergic to nuts, dairy', { allergiesNoted: true, dietaryNotedTags: ['Nut allergy'] }))).toBe(false);
+  });
+  test.each(['dairy-free', 'nut allergy, dairy-free', 'no dairy', 'lactose free'])('"%s" keeps its dairy a DIET', (text) => {
+    expect(person(text).tags).not.toContain('Milk allergy');
+  });
+});
+describe('(r11) one normalizer: the same string reaches the matcher and the tagger', () => {
+  const V = (s) => [s, s.replace(/ /g, '\u00a0'), s.replace(/fi/g, '\ufb01'), s.replace(/milk/g, '\uff4d\uff49\uff4c\uff4b'), '  ' + s + '  '];
+  test.each(['dairy allergy', 'allergic to dairy', 'fish allergy', 'shellfish', 'shell fish', 'milk', 'allergic to milk'])('"%s": every spelling of it gives the same tags and the same open allergies', (plain) => {
+    const want = person(plain);
+    for (const v of V(plain)) {
+      const got = person(v);
+      expect(got.tags).toEqual(want.tags);
+      expect(got.otherAllergies.length).toBe(want.otherAllergies.length);
+      expect(allergyKnown(ev(v))).toBe(true);
+    }
+  });
+  test('a chip with stray spaces ("Dairy ") is the Milk allergy', () => {
+    expect(person('', { allergens: ['Dairy '] }).tags).toContain('Milk allergy');
+  });
+  test('a host custom entry in another spelling is still an allergy', () => {
+    expect(allergyKnown(ev('', { guests: [], guestMode: 'count', dietCounts: { 'ｍｉｌｋ': 1 } }))).toBe(true);
+    expect(allergyKnown(ev('', { guests: [], guestMode: 'count', dietCounts: { 'shell\u00a0fish': 1 } }))).toBe(true);
+  });
+});
+describe('(r11) celiac is not the gluten-free diet', () => {
+  test("guest A's 'gluten free' noted does not cover guest B's 'celiac'", () => {
+    const a = ev('gluten free');
+    const noted = { ...a, ...allergyKeyPatch(a).patch };
+    expect(allergiesNoted(noted)).toBe(true);
+    const both = { ...noted, guests: [...noted.guests, { id: 'b', name: 'Ben', rsvp: 'yes', needs: 'celiac' }] };
+    expect(allergiesNoted(both)).toBe(false);
+  });
+  test('the Celiac chip covers a celiac reply', () => {
+    expect(allergiesNoted(ev('celiac', { foodChoices: { allergies: 'Celiac' }, allergiesNoted: true }))).toBe(true);
   });
 });
