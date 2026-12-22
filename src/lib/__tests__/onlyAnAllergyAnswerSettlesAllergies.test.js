@@ -5,7 +5,7 @@
 // question, an empty or half-silent roster, the receipt, the risk), then GREEN once everything reads the one predicate,
 // `allergiesNoted` (lib/playbooks).
 import { repliesNotedReceipt, playbookDecisionBoard, topPlaybookDecision, playbookRisks, allergiesNoted, dietaryNoted, dietaryNotedReceipt, openFoodChoices, getPlaybook, allergyKnown, allergyKeyFor, allergyKeyPatch } from '../playbooks';
-import { notedDietsPatch, notedAllergiesPatch, notedRepliesPatch, unnotedGuestNeeds, NOBODY_ALLERGY_LABEL, ALL_ALLERGIES_LABEL } from '../dietRows';
+import { guestNeedCounts as guestNeedCountsOf, notedDietsPatch, notedAllergiesPatch, notedRepliesPatch, unnotedGuestNeeds, NOBODY_ALLERGY_LABEL, ALL_ALLERGIES_LABEL } from '../dietRows';
 import { factsATickRecords } from '../taskEngine';
 import { draftDietaryNote } from '../doItForMe';
 import { saveCustomEvents, readCustomEvents } from '../customEventStore';
@@ -418,5 +418,80 @@ describe('(4th, B2) each unnamed allergy is its own: noting one does not cover t
     const noted = { ...one, ...allergyKeyPatch(one).patch };
     const r = dietReopen({ ...noted, guests: [...noted.guests, yes('b', { needs: 'severe kiwi allergy' })] }, null);
     expect(JSON.stringify(r)).toMatch(/kiwi/i);
+  });
+});
+
+// ─── 5TH REVIEW (12/22/2026): an allergy is read from the WHOLE reply, never from comma parts, and two allergies never merge ───
+describe('(5th, 1) a denial followed by an exception still names the allergy', () => {
+  const one = (needs) => ev('Cookout', { guestMode: 'list', guests: [yes('a', { needs })] });
+  test.each([
+    'allergy-free', 'nut-free', 'no allergies, except kiwi', 'no allergies; kiwi', 'No allergies. Kiwi makes her sick', 'no allergies only mango', 'No allergies, but kiwi makes her sick',
+  ])('"%s" is known and open, never "Nobody has an allergy"', (needs) => {
+    const e = one(needs);
+    expect(allergyKnown(e)).toBe(true);
+    expect(allergiesNoted(e)).toBe(false);
+    expect(allergyKeyFor(e)).toMatchObject({ known: true });
+    expect(allergyKeyFor(e).label).not.toBe(NOBODY_ALLERGY_LABEL);
+  });
+  test.each(['no allergies', 'No known allergies', 'no food allergies to report', 'no allergies to anything', 'No allergies.'])('"%s" still names no allergy', (needs) => {
+    expect(allergyKnown(one(needs))).toBe(false);
+  });
+  test('the label uses the allergen, not the denial words ("No except kiwi allergy")', () => {
+    const r = dietReopen({ ...one('no allergies, except kiwi'), ...{ allergiesNoted: true, dietaryNotedTags: [] } }, null);
+    const s = JSON.stringify(r);
+    expect(s).toMatch(/kiwi/i);
+    expect(s).not.toMatch(/no except|no allerg/i);
+  });
+});
+
+describe('(5th, 2) no item of a list is dropped', () => {
+  const one = (needs, extra) => ev('Cookout', { guestMode: 'list', guests: [yes('a', { needs })], ...extra });
+  const names = (e) => Object.keys(guestNeedCountsOf(e));
+  test.each([
+    ['kiwi, shellfish allergy', ['kiwi']], ['allergic to kiwi, mango', ['kiwi', 'mango']],
+  ])('"%s" keeps %j', (needs, want) => {
+    const n = names(one(needs)).join('|');
+    for (const w of want) expect(n).toMatch(new RegExp('Other allergy: ' + w));
+  });
+  test.each(['shellfish or kiwi', 'shellfish + kiwi', 'shellfish plus kiwi'])('the allergen "%s" keeps its kiwi', (a) => {
+    const e = ev('Cookout', { guestMode: 'list', guests: [yes('a', { allergens: [a] })] });
+    expect(names(e).join('|')).toMatch(/Other allergy: kiwi/);
+    expect(allergiesNoted({ ...e, dietaryNotedTags: ['Shellfish allergy'], allergiesNoted: true })).toBe(false);
+  });
+  test.each(['kiwi, shellfish allergy', 'allergic to kiwi, mango'])('with Shellfish noted "%s" stays open', (needs) => {
+    const e = one(needs);
+    const noted = { ...e, dietaryNotedTags: ['Shellfish allergy'], allergiesNoted: true };
+    expect(allergiesNoted(noted)).toBe(false);
+  });
+  test('with the Shellfish chip picked, "kiwi, shellfish allergy" stays open', () => {
+    const e = one('kiwi, shellfish allergy', { allergyChoices: ['Shellfish'] });
+    expect(allergyKnown(e)).toBe(true);
+    expect(allergiesNoted({ ...e, allergiesNoted: true })).toBe(false);
+  });
+});
+
+describe('(5th, 3) different allergies never merge', () => {
+  const base = (guests, extra) => ev('Cookout', { guestMode: 'list', guests, ...extra });
+  test('Ana\'s "strawberries, severe allergy" noted, then Ben\'s "mango, severe allergy" reopens', () => {
+    const one = base([yes('a', { needs: 'strawberries, severe allergy' })]);
+    const noted = { ...one, ...allergyKeyPatch(one).patch };
+    expect(allergiesNoted(noted)).toBe(true);
+    expect(allergiesNoted({ ...noted, guests: [...noted.guests, yes('b', { needs: 'mango, severe allergy' })] })).toBe(false);
+  });
+  test('"kiwi, epipen" noted, then "mango, epipen" reopens', () => {
+    const one = base([yes('a', { needs: 'kiwi, epipen' })]);
+    const noted = { ...one, ...allergyKeyPatch(one).patch };
+    expect(allergiesNoted(noted)).toBe(true);
+    expect(allergiesNoted({ ...noted, guests: [...noted.guests, yes('b', { needs: 'mango, epipen' })] })).toBe(false);
+  });
+  test('two long replies that share their first 40 characters are two allergies', () => {
+    const lead = 'extremely sensitive allergy trigger whenever someone cooks with ';
+    const a = lead + 'saffron near her';
+    const b = lead + 'cardamom near her';
+    expect(a.slice(0, 60)).toBe(b.slice(0, 60));
+    const one = base([yes('a', { needs: a })]);
+    const noted = { ...one, ...allergyKeyPatch(one).patch };
+    expect(allergiesNoted(noted)).toBe(true);
+    expect(allergiesNoted({ ...noted, guests: [...noted.guests, yes('b', { needs: b })] })).toBe(false);
   });
 });
