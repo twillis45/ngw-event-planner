@@ -118,3 +118,41 @@ describe('(r11) celiac is not the gluten-free diet', () => {
     expect(allergiesNoted(ev('celiac', { foodChoices: { allergies: 'Celiac' }, allergiesNoted: true }))).toBe(true);
   });
 });
+
+// ─── ROUND 12: dairy context is the WHOLE person; severity words are not filler; gluten/wheat allergy is its own need ───
+const dg = (extra) => ev('', { guests: [{ id: 'a', name: 'Ana', rsvp: 'yes', ...extra }] });
+describe('(r12) the dairy rule reads the whole person: needs, Diets entries, allergen chips, and split entries', () => {
+  test.each([
+    ['Diets entry "severe dairy"', { diets: ['severe dairy'] }],
+    ['Diets entry "nuts/dairy"', { diets: ['nuts/dairy'] }],
+    ['Diets entry "allergic to nuts or dairy"', { diets: ['allergic to nuts or dairy'] }],
+    ['split entries ["allergic to nuts", "dairy"]', { diets: ['allergic to nuts', 'dairy'] }],
+    ['needs "dairy" beside a Peanut chip', { needs: 'dairy', allergens: ['Peanut'] }],
+    ['a "dairy" Diets entry beside a Peanut chip', { diets: ['dairy'], allergens: ['Peanut'] }],
+  ])('%s is the Milk allergy, and noting the nuts does not settle it', (_n, g) => {
+    const e = dg(g);
+    expect(personNeeds(e.guests[0])[0].tags).toContain('Milk allergy');
+    expect(allergyKnown(e)).toBe(true);
+    expect(allergiesNoted({ ...e, allergiesNoted: true, dietaryNotedTags: ['Nut allergy'] })).toBe(false);
+  });
+  test('a host custom "Severe dairy" is an allergy candidate', () => {
+    expect(allergyKnown(ev('', { guests: [], guestMode: 'count', dietCounts: { 'Severe dairy': 1 } }))).toBe(true);
+  });
+  test.each(['dairy-free (severe)', 'severe dairy-free', 'dairy-free & severe'])('"%s" is open, not a plain diet', (text) => {
+    expect(allergyKnown(ev(text))).toBe(true);
+  });
+  test.each([['Diets chip Dairy-free', { diets: ['Dairy-free'] }], ['Dairy-free beside a Peanut chip', { diets: ['Dairy-free'], allergens: ['Peanut'] }]])('%s stays a DIET', (_n, g) => {
+    expect(personNeeds(dg(g).guests[0])[0].tags).not.toContain('Milk allergy');
+  });
+});
+describe('(r12) a gluten or wheat allergy is its own need, never covered by the noted gluten-free diet', () => {
+  test.each(['gluten allergy', 'wheat allergy', 'allergic to gluten', 'allergic to wheat', 'celiac'])('after "gluten free" is noted, a later "%s" asks again', (text) => {
+    const a = ev('gluten free');
+    const noted = { ...a, ...allergyKeyPatch(a).patch };
+    expect(allergiesNoted(noted)).toBe(true);
+    expect(allergiesNoted({ ...noted, guests: [...noted.guests, { id: 'b', name: 'Ben', rsvp: 'yes', needs: text }] })).toBe(false);
+  });
+  test('"gluten-free" alone stays a diet and "wheat" alone is not a gluten allergy reply', () => {
+    expect(Object.keys(guestNeedCounts(ev('gluten-free'))).filter((k) => /^Other allergy/.test(k))).toEqual([]);
+  });
+});

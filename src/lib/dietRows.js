@@ -179,7 +179,7 @@ const understoodPart = (part, ctx = false) => {
   let tookAllergyTag = false;
   if (ctx && DAIRY_BARE.test(s)) { named.add('Milk allergy'); take(new RegExp(DAIRY_BARE.source, 'gi'), 'Milk allergy'); tookAllergyTag = true; }
   for (const [re, tag] of resOf().allergy) { const before = s; take(re, tag); if (s !== before) tookAllergyTag = true; }
-  if (hasAllergyWord && !tookAllergyTag) return false;   // allergy said about a thing the vocabulary does not name as an allergy ("alcohol allergy")
+  if ((hasAllergyWord || SEVERITY.test(normReply(part))) && !tookAllergyTag) return false;   // allergy said about a thing the vocabulary does not name as an allergy ("alcohol allergy")
   if (!hasAllergyWord) for (const [re, tag] of resOf().diet) take(re, tag);
   take(ACCESS_RE);
   if (broken) return false;
@@ -206,6 +206,8 @@ const replyAllergyKey = (text, gid) => {
   if (!n || wholeUnderstood(text)) return null;
   return otherAllergyTag(n + (!namesAllergy(text) && gid != null ? ' @@' + gid : ''));
 };
+const CELIAC_KEY = 'celiac, gluten or wheat allergy';
+const GLUTEN_ALLERGY = /\b(gluten|wheat)\s+(allergy|allergies|intolerance)\b|\ballerg\w*\s+(to\s+)?(gluten|wheat)\b/i;
 const personOf = (who, name, noteParts, structured, meal, text, allergenParts = [], gid = null) => {
   const tags = new Set();
   const asAllergy = new Set();
@@ -224,9 +226,10 @@ const personOf = (who, name, noteParts, structured, meal, text, allergenParts = 
     }
   }
   { const k = replyAllergyKey(text, gid); if (k) otherAllergies.add(k); }
-  if (dairyCtx(text)) { tags.add('Milk allergy'); asAllergy.add('Milk allergy'); }
-  // Celiac is its own need, not the gluten-free diet: a noted "gluten free" never covers a later "celiac".
-  if (/\b(celiac|coeliac)\b/i.test([text, ...structured, ...allergenParts].join(' '))) otherAllergies.add(otherAllergyTag('celiac'));
+  // The dairy context is the WHOLE person: needs, Diets entries and allergen chips together (a ListField splits "nuts and dairy" into two entries).
+  if (dairyCtx([text, ...structured, ...allergenParts].join(', '))) { tags.add('Milk allergy'); asAllergy.add('Milk allergy'); }
+  // Celiac, and a gluten or wheat ALLERGY, are their own need, not the gluten-free diet: a noted "gluten free" never covers a later one. (The Celiac chip covers both.)
+  if (/\b(celiac|coeliac)\b/i.test([text, ...structured, ...allergenParts].join(' ')) || GLUTEN_ALLERGY.test([text, ...structured].join(' '))) otherAllergies.add(otherAllergyTag(CELIAC_KEY));
   const m = String(meal || '').trim();
   // A meal is a dish she chose, not a need: only a diet name tags it
   // ("Vegetarian"); "Shrimp pasta" is not a shellfish allergy.
@@ -312,11 +315,11 @@ export const ALL_ALLERGIES_LABEL = 'Those are all of them — noted';
 export const hostAllergyNames = (event) => {
   const host = (event && event.dietCounts && typeof event.dietCounts === 'object') ? event.dietCounts : {};
   // A custom entry the host typed on the food sheet ("Peanut allergy") is an allergy by its own words, whatever the list names.
-  return [...new Set([...allergyChoicesOf(event), ...Object.keys(host).filter((k) => Number(host[k]) > 0 && (ALLERGY_OPTIONS.includes(k) || (!DIET_TAGS.includes(k) && (allergyWordsIn(normReply(k)) || namesAllergy(normReply(k)) || !wholeUnderstood(k)))))])];
+  return [...new Set([...allergyChoicesOf(event), ...Object.keys(host).filter((k) => Number(host[k]) > 0 && (ALLERGY_OPTIONS.includes(k) || (!DIET_TAGS.includes(k) && (allergyWordsIn(normReply(k)) || namesAllergy(normReply(k)) || dairyCtx(k) || !wholeUnderstood(k)))))])];
 };
 // A chip the host picked covers the reply that names the same thing; "Celiac" also covers a reply that asks for Gluten-free (the stricter care
 // covers the looser ask, never the reverse).
-const CHIP_COVERS = Object.freeze({ Celiac: ['Gluten-free', OTHER_ALLERGY + ': celiac'] });
+const CHIP_COVERS = Object.freeze({ Celiac: ['Gluten-free', OTHER_ALLERGY + ': celiac, gluten or wheat allergy'] });
 export const allergiesNamedBy = (event) => {
   if (event && event.allergiesAskAgain) return [];   // a copy's picks are last time's: visible, but they answer nothing until she confirms
   const named = allergyChoicesOf(event);
