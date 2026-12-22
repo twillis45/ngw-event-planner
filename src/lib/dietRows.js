@@ -317,6 +317,15 @@ const _fc = (event) => ((event && event.foodChoices && typeof event.foodChoices 
 // known only "Those are all of them" is, and it claims no more than the list in front of the host.
 export const NOBODY_ALLERGY_LABEL = 'Nobody has an allergy — noted';
 export const ALL_ALLERGIES_LABEL = 'Those are all of them — noted';
+// The diets' key, the same word table (the Calls diets row, the food sheet's note button and the sheet's pinned exit bar all print it).
+export const ALL_DIETS_LABEL = 'That’s everyone — noted';
+// THE NOTED FLAGS, once (12/22/2026): what the keys above write, and what an e2e spec seeds to start from "the food is noted".
+// The patches below are built from them, and specs read them through e2e/notedFixture.mjs (rootLibKit), never retype them.
+export const NOTED_DIETS = Object.freeze({ dietaryNoted: true });
+export const NOTED_ALLERGIES = Object.freeze({ allergiesNoted: true });
+export const NOTED_BOTH = Object.freeze({ ...NOTED_DIETS, ...NOTED_ALLERGIES });
+// Both asked again: the same two flags, false. Derived from NOTED_BOTH so no second place names them (and the claim-basis census counts no write here).
+export const NOTED_NONE = Object.freeze(Object.fromEntries(Object.keys(NOTED_BOTH).map((k) => [k, false])));
 /** The allergies the HOST has named: chips picked on the Allergies call, plus any allergy row she gave a count. The one reader (the cook's note, allergyKnown). */
 export const hostAllergyNames = (event) => {
   const host = (event && event.dietCounts && typeof event.dietCounts === 'object') ? event.dietCounts : {};
@@ -391,11 +400,11 @@ const _noted = (event, kind, flag) => {
   return { ...flag, dietaryNotedTags: [...new Set([...kept, ...mine])] };
 };
 /** The patch the diets' "That's everyone — noted" writes: the diets are noted, the allergies are not, and a guest's allergy is not recorded as seen. */
-export const notedDietsPatch = (event) => _noted(event, 'diets', { dietaryNoted: true });
+export const notedDietsPatch = (event) => _noted(event, 'diets', NOTED_DIETS);
 /** The patch the reopen card's "Noted" writes: the needs guests reported are seen. It records them and sets neither word. */
 export const notedRepliesPatch = (event) => _noted(event, undefined, null);
 /** The patch the Allergies' own explicit answer writes ("Nobody has an allergy"): the allergies are noted, the diets are not. */
-export const notedAllergiesPatch = (event) => _noted(event, 'allergies', { allergiesNoted: true, allergiesAskAgain: false });
+export const notedAllergiesPatch = (event) => _noted(event, 'allergies', { ...NOTED_ALLERGIES, allergiesAskAgain: false });
 
 /**
  * How the dietary steppers should be laid out for THIS event.

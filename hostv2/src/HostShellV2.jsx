@@ -266,7 +266,7 @@ import { notIncludedFor } from '@app/lib/budgetEstimator';
 import { venueParked, parkVenuePatch, unparkVenuePatch } from '@app/lib/venuePark';
 import { venueLeadsStay } from '@app/lib/venueLeadsStay'; // owner ruling 11/20/2026: the venue leads the stay
 import { dietDrillExit } from '@app/lib/dietReopen';
-import { dietRowsFor, dietGroupsFor, anyDietFlagged, dietCountsFor, guestDietCounts, mealTally, mealsOpenLine, notedDietsPatch } from '@app/lib/dietRows';
+import { dietRowsFor, dietGroupsFor, anyDietFlagged, dietCountsFor, guestDietCounts, mealTally, mealsOpenLine, notedDietsPatch, ALL_DIETS_LABEL } from '@app/lib/dietRows';
 import { rosBasisNote } from '@app/lib/rosBasis';
 import { parseStartMinutes, startTimeFieldWords } from '@app/lib/eventWhen';
 import { BRAND } from '@app/lib/brand';
@@ -12295,7 +12295,7 @@ export default function HostShellV2() {
             </button>
           )}
           <div className="actions-row" style={{ marginTop: 6 }}>
-            <button className="cta" onClick={() => patchEvent(notedDietsPatch(event), dietaryNotedReceipt(event))}>That’s everyone — noted</button>
+            <button className="cta" onClick={() => patchEvent(notedDietsPatch(event), dietaryNotedReceipt(event))}>{ALL_DIETS_LABEL}</button>
           </div>
           <p className="grounding" style={{ margin: 0 }}>
             Vegetarian and vegan counts add a real, priced main to the menu; the others flag which lines to double-check. Counts live on the plan — change them anytime.
@@ -26305,7 +26305,7 @@ export default function HostShellV2() {
                           their own answer, never by this. */}
                       {!dietaryNoted(event) && (
                         <button className="mini" style={{ marginTop: 'var(--sp-2)' }}
-                          onClick={() => { patchEvent(notedDietsPatch(event), dietaryNotedReceipt(event)); closeDiet(); }}>That’s everyone — noted</button>
+                          onClick={() => { patchEvent(notedDietsPatch(event), dietaryNotedReceipt(event)); closeDiet(); }}>{ALL_DIETS_LABEL}</button>
                       )}
                       <AllergyKey event={event} patchEvent={patchEvent} style={{ marginTop: 'var(--sp-2)' }} onDone={closeDiet} />
                       {/* The dietary-note drafter lives here now (port of 391:60 —

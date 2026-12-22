@@ -11,6 +11,7 @@
 //   P1-15 no risk asks for the dress code she set
 //   Ceremony: asked once (owner, "Ask once"); Surprise: marked rows (owner)
 import { test, expect, settled, openSectionByName, partSurface, openPartMore } from './fixtures.mjs';
+import { ALLERGY_KEYS_RE, DIETS_KEY_RE } from './notedFixture.mjs';
 
 const bodyText = (page) => page.evaluate(() => (document.body.innerText || '').replace(/\s+/g, ' '));
 const tapText = (page, src) => page.evaluate((s) => {
@@ -83,7 +84,7 @@ test('Ceremony: one question, in her event’s words; no generic timing ask', as
   // ask was "Ceremony Timing". Rendering a blocker's options on the hero is
   // the hero lane's fix (wt-w1); this holds the question itself.
   await openWanda(page);
-  for (const label of [/^Drop-off catering/, /Those are all of them — noted|Nobody has an allergy — noted/, /That’s everyone — noted/]) {  // the allergy answer is its own key now (owner, 12/22/2026); the diets' key follows
+  for (const label of [/^Drop-off catering/, ALLERGY_KEYS_RE, DIETS_KEY_RE]) {  // the allergy answer is its own key now (owner, 12/22/2026); the diets' key follows
     const b = page.locator('button').filter({ hasText: label }).first();
     if (await b.count()) { await b.click(); await settled(page); await page.waitForTimeout(600); }
   }

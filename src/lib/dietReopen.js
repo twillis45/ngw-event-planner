@@ -2,7 +2,7 @@
 // What the food page says when a guest reports a need after Dietary needs was noted: who, what, and that the step is
 // open again, with the needs already noted beside the new one. PURE. The rule for "unnoted" is lib/dietRows
 // unnotedGuestNeeds; this only words it.
-import { unnotedGuestNeeds, personNeeds, isAllergyTag, OTHER_ALLERGY, otherAllergyName, needLabel, needLabelLower, anyDietFlagged, allergyChoicesOf } from './dietRows';
+import { unnotedGuestNeeds, personNeeds, isAllergyTag, OTHER_ALLERGY, otherAllergyName, needLabel, needLabelLower, anyDietFlagged, allergyChoicesOf, ALL_DIETS_LABEL } from './dietRows';
 import { itemDietaryFlags, DIET_KEYWORD_KEYS, dietaryNoted } from './playbooks';
 import { bringingRows } from './foodBringing';
 
@@ -86,6 +86,6 @@ export function dietReopen(event, fp) {
  */
 export function dietDrillExit(event) {
   return anyDietFlagged(event) && !dietaryNoted(event)
-    ? { kind: 'note', label: 'That’s everyone — noted' }
+    ? { kind: 'note', label: ALL_DIETS_LABEL }
     : { kind: 'done', label: 'Done' };
 }

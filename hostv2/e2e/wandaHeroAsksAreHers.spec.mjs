@@ -16,18 +16,19 @@
 //         Host cooks: the engine's lead reason under the shell's other item.
 //   P0-3  Undo after "Host cooks" restored the checklist and kept the pick.
 import { test, expect, settled } from './fixtures.mjs';
+import { NOTED_ALLERGIES } from './notedFixture.mjs';
 
 const ID = 'ev-x-wanda';
 const PATCH = 'ngw-hostv2-patch-' + ID;
 
 const boot = async (page, patch) => {
-  await page.addInitScript(([id, key, p]) => {
+  await page.addInitScript(([id, key, p, noted]) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
     localStorage.setItem('ngw-hostv2-last-event', id);
-    localStorage.setItem(key, JSON.stringify({ allergiesNoted: true, dietaryNotedTags: ['Gluten-free'], ...(p || {}) }));
+    localStorage.setItem(key, JSON.stringify({ ...noted, dietaryNotedTags: ['Gluten-free'], ...(p || {}) }));
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
-  }, [ID, PATCH, patch || null]);
+  }, [ID, PATCH, patch || null, NOTED_ALLERGIES]);
   await page.goto('?elegant=1');
   await settled(page);
   await page.waitForTimeout(400);

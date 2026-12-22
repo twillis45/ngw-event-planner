@@ -22,6 +22,7 @@
 import { test, expect, settled } from './fixtures.mjs';
 import { newPage } from './focusLandingKit.mjs';
 import { underFloor } from './floorProbes.mjs';
+import { NOTED_BOTH, NOTED_NONE } from './notedFixture.mjs';
 
 const pad = (n) => String(n).padStart(2, '0');
 const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
@@ -31,7 +32,7 @@ const guests = (n, rsvp, extra = {}) => Array.from({ length: n }, (_, i) => ({ i
 const quiet = (over = {}) => ({
   id: 'ask-door', name: 'Todd’s Winter Cookout', type: 'Cookout', createdAt: '2026-10-01', date: addDays(TODAY, 60), startTime: '15:00', startTimeSource: 'host',
   venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', venueConfirmed: true, guestMode: 'list', guestEstimate: 8, guestCountSource: 'host',
-  guests: guests(8, 'Yes', { table: 1 }), vendors: [], budget: [], timeline: [], totalBudget: 1200, dietaryNoted: true, allergiesNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast',
+  guests: guests(8, 'Yes', { table: 1 }), vendors: [], budget: [], timeline: [], totalBudget: 1200, ...NOTED_BOTH, rainPlan: 'Move it indoors', must_have_moment: 'The toast',
   foodChoices: { fire_type: 'Charcoal grill', grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', music: 'Curated playlist + good speaker', game_day: 'No — cookout only', shade_seating: 'Existing patio/yard shade' },
   ...over,
 });
@@ -54,7 +55,7 @@ const CASES0 = [
   { k: 'address', answer: 'field', ask: /^Add your address\.$/, ev: () => quiet({ venue: 'Home', venueKind: 'home', venueAddress: '', venueConfirmed: false }), lead: 20 },
   { k: 'guest-count', answer: 'count', ask: /^Add who’s coming\.$/, ev: () => quiet({ guests: [], guestEstimate: 0, guestMode: 'count' }), lead: 20 },
   { k: 'food-call', answer: 'option', ask: /^Who is running the grill\?$/, ev: () => quiet({ foodChoices: {} }), lead: 10 },
-  { k: 'allergy', answer: 'option', ask: /^Who has a food allergy\?$/, ev: () => quiet({ dietaryNoted: false, allergiesNoted: false }), lead: 20 },
+  { k: 'allergy', answer: 'option', ask: /^Who has a food allergy\?$/, ev: () => quiet({ ...NOTED_NONE }), lead: 20 },
   { k: 'budget-over', kind: 'goto', ask: /^Bring the plan inside your budget\.$/, ev: () => quiet({ totalBudget: 300, budget: [{ id: 'b1', item: 'Food', amount: 900, paid: false }, { id: 'b2', item: 'Rentals', amount: 400, paid: false }] }), lead: 60 },
   { k: 'vendor-pay', kind: 'goto', cta: /mark as paid/i, ask: /^Pay your caterer\.$/, ev: () => quiet({ vendors: [vend('v1', 'Caterer', 'Booked', { cost: 2000, payDueDate: addDays(TODAY, -3), balancePaid: false })] }), lead: 20 },
   { k: 'vendor-coi', kind: 'goto', ask: /^Get proof Test Venue is insured\.$/, ev: () => quiet({ vendors: [vend('v1', 'Venue', 'Booked', { coiStatus: 'requested' })] }), lead: 20 },
