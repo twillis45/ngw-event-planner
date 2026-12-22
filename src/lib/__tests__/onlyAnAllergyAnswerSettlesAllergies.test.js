@@ -646,3 +646,42 @@ describe('(8th) an unrecognized reply, in any language or spelling, stays open',
     expect(r.tell.text).toMatch(/Severe Allergy Trigger Near Kiwi Juice/);
   });
 });
+
+// ─── 9TH REVIEW (12/22/2026): CONSUME, never search. A part is understood only when nothing is left of it. ───
+describe('(9th) a part is understood only when nothing is left after the vocabulary, whole-word access words and filler are taken out', () => {
+  const one = (needs, extra) => ev('Cookout', { guestMode: 'list', guests: [yes('a', { name: 'Ana', needs })], ...extra });
+  const unnamed = (e) => Object.keys(guestNeedCountsOf(e)).filter((k) => /^Other allergy: /.test(k));
+  test.each(['peanut kiwi', 'nuts&kiwi', 'nut-kiwi allergy', 'vegan kiwi', 'elderberry', 'cane sugar', 'wheelchair and kiwi', 'e'])('"%s" is an unnamed, open allergy', (needs) => {
+    const e = one(needs);
+    expect(unnamed(e)).toHaveLength(1);
+    expect(allergiesNoted(e)).toBe(false);
+  });
+  test('"e" is not the Egg allergy', () => {
+    expect(Object.keys(guestNeedCountsOf(one('e')))).not.toContain('Egg allergy');
+  });
+  test('with Nut noted, "peanut kiwi" reopens', () => {
+    expect(allergiesNoted({ ...one('peanut kiwi'), allergiesNoted: true, dietaryNotedTags: ['Nut allergy'] })).toBe(false);
+  });
+  test.each(['wheelchair and nut allergy', 'wheelchair', 'peanuts', 'nut allergy', 'Vegetarian, Halal', 'vegan', 'step-free access', 'dairy-free and gluten-free', 'no alcohol'])('"%s" leaves nothing unnamed', (needs) => {
+    expect(unnamed(one(needs))).toHaveLength(0);
+  });
+  test.each(['N/A', 'none', 'nope', 'no allergies', 'No known allergies'])('"%s" is a denial before it is split', (needs) => {
+    expect(unnamed(one(needs))).toHaveLength(0);
+    expect(allergyKnown(one(needs))).toBe(false);
+  });
+  test.each([['diets', ['kiwi']], ['diets', ['Mango']], ['diets', ['strawberries']]])('a guest\'s custom %s %j is an allergy candidate, never "Nobody has an allergy"', (field, v) => {
+    const e = ev('Cookout', { guestMode: 'list', guests: [yes('a', { [field]: v })] });
+    expect(allergyKnown(e)).toBe(true);
+    expect(allergiesNoted(e)).toBe(false);
+    expect(allergyKeyFor(e).label).not.toBe(NOBODY_ALLERGY_LABEL);
+  });
+  test.each(['Kiwi', 'Mango', 'strawberries'])('a food-sheet custom "%s: 1" is an allergy candidate', (k) => {
+    const e = ev('Cookout', { guestMode: 'count', dietCounts: { [k]: 1 } });
+    expect(allergyKnown(e)).toBe(true);
+    expect(allergyKeyFor(e).label).not.toBe(NOBODY_ALLERGY_LABEL);
+  });
+  test.each(['Vegan', 'Halal', 'Vegetarian', 'Kosher', 'Dairy-free'])('the named diet "%s" never reopens Allergies, as a guest chip or a host count', (d) => {
+    expect(allergyKnown(ev('Cookout', { guestMode: 'list', guests: [yes('a', { diets: [d] })] }))).toBe(false);
+    expect(allergyKnown(ev('Cookout', { guestMode: 'count', dietCounts: { [d]: 2 } }))).toBe(false);
+  });
+});
