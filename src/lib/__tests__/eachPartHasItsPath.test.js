@@ -71,7 +71,7 @@ describe('food, drinks & supplies', () => {
     const open = food(base).menuOpen;
     const picks = { ...base.foodChoices };
     for (const id of open) picks[id] = 'x';
-    const ev = { ...base, foodChoices: picks, dietaryNoted: true };
+    const ev = { ...base, foodChoices: picks, dietaryNoted: true, allergiesNoted: true };
     const s = food(ev);
     expect(s.menuOpen).toEqual([]);
     const p = partPath(FOOD_PART, s);
@@ -86,7 +86,7 @@ describe('food, drinks & supplies', () => {
   });
   test('the last step is buying: n of N bought, and the button opens the list', () => {
     const plan = { shoppingCount: 23, shoppingBought: 5, choices: [], list: [] };
-    const s = foodPathState({ ...FRIENDS, foodChoices: { hosting_model: 'Hire a caterer' }, dietaryNoted: true }, plan);
+    const s = foodPathState({ ...FRIENDS, foodChoices: { hosting_model: 'Hire a caterer' }, dietaryNoted: true, allergiesNoted: true }, plan);
     const p = partPath(FOOD_PART, s);
     expect(p.current).toBe('bought');
     expect(p.steps.find((x) => x.k === 'bought').val).toBe('5 of 23 bought');

@@ -2,7 +2,7 @@
 // What the food page says when a guest reports a need after Dietary needs was noted: who, what, and that the step is
 // open again, with the needs already noted beside the new one. PURE. The rule for "unnoted" is lib/dietRows
 // unnotedGuestNeeds; this only words it.
-import { unnotedGuestNeeds, personNeeds, ALLERGY_TAGS, anyDietFlagged } from './dietRows';
+import { unnotedGuestNeeds, personNeeds, ALLERGY_TAGS, anyDietFlagged, allergyChoicesOf } from './dietRows';
 import { itemDietaryFlags, DIET_KEYWORD_KEYS, dietaryNoted } from './playbooks';
 import { bringingRows } from './foodBringing';
 
@@ -49,7 +49,8 @@ function tellOf(fresh, fp) {
 /** { title, line, chips: [{ label, isNew }], rows: [{ label, value }] } or null when no reported need is waiting to be noted. */
 export function dietReopen(event, fp) {
   const ev = event || {};
-  if (!ev.dietaryNoted && !ev.allergiesNoted && !Array.isArray(ev.dietaryNotedTags)) return null;
+  // A pick on the Allergies call is a record of what she saw too: a guest who names an allergy it does not name reopens it.
+  if (!ev.dietaryNoted && !ev.allergiesNoted && !Array.isArray(ev.dietaryNotedTags) && !allergyChoicesOf(ev).length) return null;
   const fresh = unnotedGuestNeeds(ev);
   if (!fresh.length) return null;
   const who = {};

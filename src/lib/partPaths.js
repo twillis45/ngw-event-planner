@@ -6,7 +6,7 @@
 // now. Every value is read from the lib the old sheet already reads, so the
 // page and the sheet never disagree (UX_11 rule 12).
 import { moneyFigures, moneyText } from './moneyFigures';
-import { foodApproach, whoCooksCallId, openFoodChoices, dietaryNoted, isDietaryChoice, getPlaybook, playbookFoodPlan } from './playbooks';
+import { foodApproach, whoCooksCallId, openFoodChoices, dietaryNoted, allergiesNoted, isDietaryChoice, getPlaybook, playbookFoodPlan } from './playbooks';
 import { boardDecisionND } from './decisionND';
 import { decisionIdentityFor } from './selectedAction';
 import { actionRoute } from './taskRoute';
@@ -78,10 +78,12 @@ export const FOOD_PART = {
     // said there, and the step stays open while any are.
     // A need a guest reported after noting reopens the step and leads its line
     // (owner, 12/6/2026: a guest's shellfish allergy was ignored once Food was done).
-    { k: 'diet', label: 'Dietary needs', when: dietStillUseful, done: (s) => (s.dietNoted || (!!s.dietPicked && !(s.dietNew || []).length)) && !s.mealsOpen,
+    { k: 'diet', label: 'Dietary needs', when: dietStillUseful, done: (s) => (s.dietNoted || (!!s.dietPicked && !(s.dietNew || []).length)) && !s.mealsOpen && !s.allergiesOpen,
       value: (s) => [(s.dietNew || []).length ? 'New from a reply: ' + s.dietNew.map((t) => t.toLowerCase()).join(', ') : null,
         s.dietPicked || s.dietLine || (s.dietNoted ? 'Diets noted' : 'Not noted yet'),
-        mealsOpenLine(s.mealsOpen) || null].filter(Boolean).join(' · ') },
+        mealsOpenLine(s.mealsOpen) || null,
+        // Diets noted is not Allergies noted: the step is not done while the Allergies call is open, and says so (12/22/2026).
+        s.allergiesOpen ? 'Allergies still open' : null].filter(Boolean).join(' · ') },
     { k: 'bring', label: 'Who brings what', when: (s) => s.bring.total > 0, done: (s) => s.bring.named >= s.bring.total,
       value: (s) => s.bring.named + ' of ' + s.bring.total + ' named' },
     // On a trip with no meal cooked in yet there is nothing to count, so it says a dash and asks, not "Nothing to buy yet" (groceriesAsked).
@@ -123,6 +125,7 @@ export function foodPathState(ev, plan, { noKitchen = false } = {}) {
     // A need a guest reported and the host has not seen reopens the step, as it always did (an allergy too: the step asks to see it).
     dietNoted: safe(() => dietaryNoted(ev) && !unnotedGuestNeeds(ev).length, false),
     dietNew: safe(() => unnotedGuestNeeds(ev), []),
+    allergiesOpen: safe(() => !allergiesNoted(ev), false),
     dietLine,
     // The restrictions the host recorded on the dietary question's chips, as
     // picked; "Nobody has one" says nothing to show, and a single "how many"

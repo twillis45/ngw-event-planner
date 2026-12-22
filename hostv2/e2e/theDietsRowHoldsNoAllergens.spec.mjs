@@ -91,17 +91,40 @@ for (const type of TYPES) for (const theme of THEMES) for (const vp of VIEWPORTS
   });
 
   test('"That\u2019s everyone \u2014 noted" on the diets leaves the Allergies call open — ' + tag, async ({ page }) => {
-    // A plan stored with the old single flag (dietaryNoted) is the diets' word only: the diets are settled, the allergies ask again.
-    await boot(page, { type, vp, theme, extra: type === 'Birthday' ? {} : { dietaryNoted: true } });
+    // TAPPED, never seeded: Birthday taps "That's everyone — noted" on the diets row; Dinner Party answers its diets call by tapping a diets chip.
+    await boot(page, { type, vp, theme });
     if (type === 'Birthday') {
       await sheet(page).getByRole('button', { name: /^That’s everyone — noted/ }).click();
-      await page.waitForTimeout(700);
+    } else {
+      await row(page, 'Diets and preferences').first().click();
+      await sheetSettled(page);
+      await sheet(page).getByRole('button', { name: 'Vegetarian', exact: true }).click();
     }
-    await expect(row(page, 'Diets and preferences'), 'the diets call is settled').toHaveCount(0);
+    await page.waitForTimeout(700);
     await expect(row(page, 'Allergies'), 'the Allergies call is still an open call').toHaveCount(1);
     expect(await sheet(page).innerText()).not.toMatch(/Allergies: .* settled/);
     await row(page, 'Allergies').first().click();
     await sheetSettled(page);
     for (const a of ALLERGY_OPTIONS) await expect(sheet(page).getByRole('button', { name: a, exact: true })).toBeVisible();
+  });
+
+  test('"Nobody has an allergy \u2014 noted" on the Allergies call settles it; where one is known the key says so — ' + tag, async ({ page }) => {
+    await boot(page, { type, vp, theme });
+    await row(page, 'Allergies').first().click();
+    await sheetSettled(page);
+    await expect(sheet(page).getByRole('button', { name: 'Those are all of them — noted' }), 'nothing known: no "all of them"').toHaveCount(0);
+    await sheet(page).getByRole('button', { name: 'Nobody has an allergy — noted' }).click();
+    await page.waitForTimeout(700);
+    await expect(row(page, 'Allergies'), 'the Allergies call is settled by its own answer').toHaveCount(0);
+  });
+
+  test('an allergy a host counted hides "Nobody" and offers "Those are all of them" — ' + tag, async ({ page }) => {
+    await boot(page, { type, vp, theme, extra: { dietCounts: { 'Nut allergy': 2 } } });
+    await row(page, 'Allergies').first().click();
+    await sheetSettled(page);
+    await expect(sheet(page).getByRole('button', { name: 'Nobody has an allergy — noted' }), 'Nobody is false where an allergy is counted').toHaveCount(0);
+    await sheet(page).getByRole('button', { name: 'Those are all of them — noted' }).click();
+    await page.waitForTimeout(700);
+    await expect(row(page, 'Allergies'), 'settled by its own answer').toHaveCount(0);
   });
 }

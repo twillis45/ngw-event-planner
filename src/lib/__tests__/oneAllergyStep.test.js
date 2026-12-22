@@ -50,9 +50,7 @@ const setAsideAsks = (ev) => (plan(ev).setAside || []).filter(isAllergyAsk);
 const snooze = (ev, id) => ({ ...ev, snoozed: { ...(ev.snoozed || {}), [id]: daysFromNow(3) } });
 const foodArea = (ev) => ((deriveEventPhaseProgress(ev) || {}).items || []).find((i) => i && i.id === 'food');
 
-// Birthday left out (12/22/2026): its allergy question is the authored Allergies call, whose own chips answer it, so there is no
-// state where every menu call is answered and the allergy is still owed. Thanksgiving's allergy question is the table pick.
-describe.each([['Thanksgiving Hosting']])('%s', (type) => {
+describe.each([['Thanksgiving Hosting'], ['Birthday']])('%s', (type) => {
   test('PREMISE: the allergy is owed, and asked', () => {
     expect(allergyAsks(owed(type)).length).toBeGreaterThan(0);
   });
@@ -75,7 +73,8 @@ describe.each([['Thanksgiving Hosting']])('%s', (type) => {
     // carries — exactly what the shell writes — then let the buy window open.
     const far = owed(type, { date: daysFromNow(30) });
     const cue = (plan(far).nextActions || []).find(isAllergyAsk);
-    expect(cue && cue.title).toMatch(/^Note food allergies on the plan/);
+    // Thanksgiving's cue is "Note food allergies on the plan"; Birthday's is its open Allergies call, asked in its own words (12/22/2026).
+    expect(cue && cue.title).toMatch(/^Note food allergies on the plan|food allergy/);
     const near = { ...snooze(far, cue.id), date: daysFromNow(6) };
     expect(allergyAsks(near)).toEqual([]);
     // Setting the allergy aside does not set aside the rest of the food area.

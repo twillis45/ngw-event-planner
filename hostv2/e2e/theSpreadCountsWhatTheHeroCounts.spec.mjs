@@ -73,20 +73,21 @@ test('noting the needs does not call the menu good to go while calls are open', 
   await expect(toast).toContainText('still open');
 });
 
+// (Wanda's guests name a Gluten-free need, so an allergy is known and the key reads "Those are all of them", never "Nobody".)
 // TWO KEYS, TWO ANSWERS (owner, 12/22/2026): on the food sheet's dietary panel the diets' note settles the diets only, and
-// the allergies have their own explicit key, "Nobody has an allergy — noted". Tapped, never seeded.
+// the allergies have their own explicit key, "Those are all of them — noted". Tapped, never seeded.
 test('the diets key never says the allergies are noted; the allergies have their own key', async ({ page }) => {
   await boot(page);
   const sheet = await openPlan(page);
   await sheet.locator('.fstat', { hasText: 'Dietary needs' }).first().click();
-  await expect(sheet.getByRole('button', { name: 'Nobody has an allergy — noted' })).toBeVisible();
+  await expect(sheet.getByRole('button', { name: 'Those are all of them — noted' })).toBeVisible();
   // The panel's own key and the sheet's pinned exit bar carry the same label; either one is the diets' note.
   await sheet.getByRole('button', { name: 'That’s everyone — noted' }).first().click();
   const toast = page.locator('.toast').first();
   await expect(toast).toContainText('Allergies are still open');
   await expect(toast).not.toContainText('good to go');
   await sheet.locator('.fstat', { hasText: 'Dietary needs' }).first().click();
-  await expect(sheet.getByRole('button', { name: 'Nobody has an allergy — noted' })).toBeVisible();
-  await sheet.getByRole('button', { name: 'Nobody has an allergy — noted' }).click();
+  await expect(sheet.getByRole('button', { name: 'Those are all of them — noted' })).toBeVisible();
+  await sheet.getByRole('button', { name: 'Those are all of them — noted' }).click();
   await expect(page.locator('.toast').first()).toContainText('Allergies noted');
 });

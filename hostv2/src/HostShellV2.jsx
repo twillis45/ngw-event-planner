@@ -169,7 +169,7 @@ import { proposeReplyBy } from '@app/lib/replyBy';
 import { taskLeadDays, taskDueLabel, taskIsOverdue, taskWindowClosed, planningStepAfterTheDay } from '@app/lib/taskLead';
 // playbookDayOfChecklist was a finished engine with ZERO hostv2 imports — the
 // frozen CRA rendered it and the shipping shell never did (audit 2026-08-21).
-import { playbookDayOfChecklist, foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, allergiesNotedReceipt, allergiesNoted, menuChoicesTally, menuBoardRowSub, ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, supplyRetailLinks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing, injectedDecisionsFor, isPairEvent, dietaryCountsToAsk } from '@app/lib/playbooks';
+import { playbookDayOfChecklist, foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, isAllergyDecision, allergiesNoted, menuChoicesTally, menuBoardRowSub, ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, supplyRetailLinks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing, injectedDecisionsFor, isPairEvent, dietaryCountsToAsk } from '@app/lib/playbooks';
 import { settleChoicePatch, choiceStateFor, choiceAttribution } from '@app/lib/choiceProvenance';
 import { reconcileChecklist, reconcileSummary } from '@app/lib/checklistReconcile';
 import { measureRows, playReorder } from '@app/lib/flipReorder';
@@ -266,7 +266,7 @@ import { notIncludedFor } from '@app/lib/budgetEstimator';
 import { venueParked, parkVenuePatch, unparkVenuePatch } from '@app/lib/venuePark';
 import { venueLeadsStay } from '@app/lib/venueLeadsStay'; // owner ruling 11/20/2026: the venue leads the stay
 import { dietDrillExit } from '@app/lib/dietReopen';
-import { dietRowsFor, dietGroupsFor, anyDietFlagged, dietCountsFor, guestDietCounts, mealTally, mealsOpenLine, notedDietsPatch, notedAllergiesPatch } from '@app/lib/dietRows';
+import { dietRowsFor, dietGroupsFor, anyDietFlagged, dietCountsFor, guestDietCounts, mealTally, mealsOpenLine, notedDietsPatch } from '@app/lib/dietRows';
 import { rosBasisNote } from '@app/lib/rosBasis';
 import { parseStartMinutes, startTimeFieldWords } from '@app/lib/eventWhen';
 import { BRAND } from '@app/lib/brand';
@@ -359,7 +359,7 @@ import { layerForLine, storePriceIndex, layerCoverage, coverageNote, storeSellsN
 import { storeTotalsOf, lineFigure, lineFigureText, lineFigureParts, walkInRange, shoppingBar, splitBundles, shareBundles, storeMathLine } from '@app/lib/shoppingPriceRule';
 import { rowWords, amountLine } from './shoppingRowWords';
 import { shopCategories, shopCategoryOf } from './shopCategories';
-import { MealTypeCounts, AllergyLines, DietLines, AllergyCheckLine, splitDietaryOptions, allergiesFirst, GuestNeedLists, ListField, guestNeedsLine, MEAL_TYPE_OPTIONS, NOBODY_ALLERGY_LABEL } from './DietaryAnswer';
+import { MealTypeCounts, AllergyLines, DietLines, AllergyCheckLine, splitDietaryOptions, allergiesFirst, GuestNeedLists, ListField, guestNeedsLine, MEAL_TYPE_OPTIONS, AllergyKey } from './DietaryAnswer';
 import { shoppingLight } from './shoppingLight';
 import { trimGap, trimOrder, trimSkipNote } from '@app/lib/shoppingTrim';
 import { swipeIntent, swipeOutcome, swipeLabel } from './rowSwipe';
@@ -12239,7 +12239,7 @@ export default function HostShellV2() {
           <AllergyCheckLine />
           {!allergiesNoted(event) && (
             <div className="actions-row">
-              <button className="cta" data-allergies-nobody onClick={() => patchEvent(notedAllergiesPatch(event), allergiesNotedReceipt(event))}>{NOBODY_ALLERGY_LABEL}</button>
+              <AllergyKey event={event} patchEvent={patchEvent} className="cta" />
             </div>
           )}
         </div>
@@ -18975,6 +18975,9 @@ export default function HostShellV2() {
                               value={opts.chosen}
                               onPick={(val) => settleDecision(r, val)} />
                           )}
+                          {/* THE ALLERGIES' OWN KEY, on the main call too (owner, 12/22/2026): "Nobody has an allergy" where none is known, "Those are
+                              all of them" where one is; the same key as the hero and the food sheet (DietaryAnswer AllergyKey). */}
+                          {isAllergyDecision(r) && <AllergyKey event={event} patchEvent={patchEvent} style={{ marginTop: 'var(--sp-2)' }} />}
                         </div>
                         {/* The explanation stack collapses by default (see decExplain above).
                             A focused card (row-level CTA landing) arrives expanded. The toggle
@@ -26303,10 +26306,7 @@ export default function HostShellV2() {
                         <button className="mini" style={{ marginTop: 'var(--sp-2)' }}
                           onClick={() => { patchEvent(notedDietsPatch(event), dietaryNotedReceipt(event)); closeDiet(); }}>That’s everyone — noted</button>
                       )}
-                      {!allergiesNoted(event) && (
-                        <button className="mini" data-allergies-nobody style={{ marginTop: 'var(--sp-2)' }}
-                          onClick={() => { patchEvent(notedAllergiesPatch(event), allergiesNotedReceipt(event)); closeDiet(); }}>{NOBODY_ALLERGY_LABEL}</button>
-                      )}
+                      <AllergyKey event={event} patchEvent={patchEvent} style={{ marginTop: 'var(--sp-2)' }} onDone={closeDiet} />
                       {/* The dietary-note drafter lives here now (port of 391:60 —
                           it belongs with dietary needs, not on the calm summary). */}
                       <button className="mini" style={{ marginTop: 'var(--sp-2)' }} onClick={() => { try { openDraft('Dietary note', draftDietaryNote(event, profile)); } catch { toast('Couldn’t draft it.'); } }}>Draft a dietary note</button>
@@ -26452,6 +26452,7 @@ export default function HostShellV2() {
                             <AllergyLines event={event} list={foodPlan.list} />
                             <AllergyCheckLine />
                           </>}
+                          {isAllergyDecision(d) && <AllergyKey event={event} patchEvent={patchEvent} style={{ marginTop: 'var(--sp-2)' }} />}
                           {d.why && <p className="grounding" style={{ marginTop: 5 }}>{d.why}</p>}
                         </div>
                       );

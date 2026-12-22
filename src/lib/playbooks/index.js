@@ -36,7 +36,7 @@ import { answerText, answerList } from '../decisionType';
 import { marketFor } from '../marketFor';
 // A real price keeps its cents ($42.50, not $43): round to the cent, not the dollar.
 import { roundCurrency } from '../currency';
-import { guestDietCounts, dietCountsFor, unnotedGuestNeeds, personNeeds, mealTagFor, allergyChoicesOf } from '../dietRows';
+import { guestDietCounts, dietCountsFor, unnotedGuestNeeds, personNeeds, mealTagFor, allergyChoicesOf, hostAllergyNames, ALLERGY_TAGS, NOBODY_ALLERGY_LABEL, ALL_ALLERGIES_LABEL, notedAllergiesPatch } from '../dietRows';
 import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, fishMainNote, forGuestsLabel, dietAlternatives, isProteinLine } from '../dietAlternatives';
 // No cycle: lodgingIntel reads destLodgingOptions, never this module — that
 // split exists precisely so the two can refer to one option list safely.
@@ -965,15 +965,40 @@ export function allergiesNoted(event) {
   const unnoted = unnotedGuestNeeds(event, 'allergies');
   const picks = (event.foodChoices && typeof event.foodChoices === 'object') ? event.foodChoices : {};
   const pb = getPlaybook(event.type);
-  const answered = ((pb && pb.decisions) || []).filter((d) => d && isAllergyDecision(d)).some((d) => (d.id === 'dietary_table'
+  // A chip on the Allergies call, or an allergy ticked in the legacy Dietary answer, is an allergy answer (allergyChoicesOf is the one reader).
+  const answered = !event.allergiesAskAgain && (allergyChoicesOf(event).length > 0 || ((pb && pb.decisions) || []).filter((d) => d && isAllergyDecision(d)).some((d) => (d.id === 'dietary_table'
     ? NOBODY_HAS_ONE.test(String(picks[d.id] || ''))
-    : answerList(picks[d.id]).length > 0));
+    : answerList(picks[d.id]).length > 0)));
   if (answered) { const named = allergyChoicesOf(event); return unnoted.every((t) => named.includes(t)); }
   if (unnoted.length) return false;
   if (event.allergiesNoted === true) return true;
   return false;
 }
 const allergiesSettled = allergiesNoted;
+/**
+ * ONE predicate: is any allergy known on this plan? A count the host gave an allergy row, a guest reply that names one, a pick on the
+ * Allergies call (or Thanksgiving's "there are needs" answer). Where it is true "Nobody has an allergy" is a false statement, so no
+ * surface shows it (owner, 12/22/2026); the key becomes "Those are all of them".
+ */
+export function allergyKnown(event) {
+  if (!event) return false;
+  if (hostAllergyNames(event).length) return true;
+  const guest = guestDietCounts(event);
+  if (Object.keys(guest).some((k) => ALLERGY_TAGS.includes(k) && guest[k] > 0)) return true;
+  const pb = getPlaybook(event.type);
+  const picks = (event.foodChoices && typeof event.foodChoices === 'object') ? event.foodChoices : {};
+  return ((pb && pb.decisions) || []).some((d) => d && d.id === 'dietary_table' && !!picks[d.id] && !NOBODY_HAS_ONE.test(String(picks[d.id])));
+}
+/** The key that settles the allergies on this plan, or null when they are already settled: { label, known }. The one reader for every surface. */
+export function allergyKeyFor(event) {
+  if (!event || allergiesNoted(event)) return null;
+  return allergyKnown(event) ? { label: ALL_ALLERGIES_LABEL, known: true } : { label: NOBODY_ALLERGY_LABEL, known: false };
+}
+/** What tapping that key writes ({ patch, receipt }), or null where there is nothing to settle. "Nobody" never acts where an allergy is known. */
+export function allergyKeyPatch(event) {
+  const key = allergyKeyFor(event);
+  return key ? { patch: notedAllergiesPatch(event), receipt: allergiesNotedReceipt(event) } : null;
+}
 const allergyResolved = (event) => ({ resolved: allergiesNoted(event) });
 
 function dietaryResolved(event) {
@@ -4709,7 +4734,10 @@ export function playbookDecisionBoard(event, asOf, profile) {
   // …OR a booked vendor already answers it (decisionSettledByData, 11/16/2026).
   // The Allergies call settles on its own word (allergiesNoted), never on the diets' (12/22/2026): di.resolved is the diets' and the roster's.
   const settledByNote = (d) => (isAllergyDecision(d) ? allergiesSettled(event) : (isDietaryDecision(d) && di.resolved));
-  const isLocked = (d) => !!picks[d.id] || settledByNote(d) || !!decisionSettledByData(event, d);
+  // A pick on the Allergies call locks it only while it still answers (allergiesNoted): a guest who later names an allergy the picks do not
+  // name reopens it. Thanksgiving's table pick other than "Nobody" is an answer that there ARE needs, and stays locked.
+  const pickLocks = (d) => (isAllergyDecision(d) ? (d.id === 'dietary_table' && !!picks[d.id] && !NOBODY_HAS_ONE.test(String(picks[d.id])) && !event.allergiesAskAgain) : !!picks[d.id]);
+  const isLocked = (d) => pickLocks(d) || settledByNote(d) || !!decisionSettledByData(event, d);
   const lockedIds = new Set(decisions.filter(isLocked).map((d) => d.id));
   // A HALF-KNOWN CALL (lib/knownFacts.js) is still open, asking only its missing
   // part — and when the known part is what its dependents wait on (the budget's

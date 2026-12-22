@@ -20,7 +20,7 @@
 // Thin composition over existing single sources (guestCountResolved, weather
 // readers, dayBefore-style vendor gaps, playbook plans) — not a new engine.
 
-import { playbookFoodPlan, playbookCapacity, guestCountResolved, effectiveRos, openFoodChoices, menuChoicesTally, getPlaybook, isPairEvent } from './playbooks';
+import { playbookFoodPlan, playbookCapacity, guestCountResolved, effectiveRos, openFoodChoices, menuChoicesTally, getPlaybook, isPairEvent, isAllergyDecision } from './playbooks';
 import { stayWords } from './stayWords';
 import { workWords } from './partPath';
 import { rainPlanStatus } from './weather';
@@ -307,7 +307,10 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
         // ids playbookDecisionBoard rows carry, so record-level dedup can
         // subtract the ones the decisions surface raises individually instead
         // of double-counting. Only the ACTIVE ids, matching the number shown.
-        extra: { records: activeChoices.map((c) => c.id), askKind: 'menu' },
+        extra: { records: activeChoices.map((c) => c.id), askKind: 'menu',
+          // When the Allergies call is the ONLY open call, this cue IS the allergy step and is keyed as it (ONE ALLERGY STEP): set aside here or
+          // there, it is set aside in both.
+          ...(activeChoices.length === 1 && isAllergyDecision(activeChoices[0]) ? { decision: 'allergies', editor: 'allergy' } : null) },
       }
       : !dietaryDone
         ? {

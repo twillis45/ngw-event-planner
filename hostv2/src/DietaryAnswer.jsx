@@ -10,6 +10,7 @@
 //   - an allergy names the lines on the list it affects, so they get checked.
 // Ticking one never changes the other: the answer list keeps both
 // (settleChoicePatch accumulates a multi answer) and the counts are separate keys.
+import { allergyKeyFor, allergyKeyPatch } from '@app/lib/playbooks';
 import { MEALS } from '@app/lib/dietOptions';
 import { dietaryCountsToAsk, itemDietaryFlags } from '@app/lib/playbooks';
 import { dietCountsFor, allergyChoicesOf, dietChoicesOf, isAllergyChoice, guestNeedLists } from '@app/lib/dietRows';
@@ -40,7 +41,21 @@ export function allergiesFirst(calls) {
 }
 
 /** The Allergies' own explicit answer: the one key that says nobody has one (owner, 12/22/2026). Settles the allergies and never the diets. */
-export const NOBODY_ALLERGY_LABEL = 'Nobody has an allergy — noted';
+export { NOBODY_ALLERGY_LABEL, ALL_ALLERGIES_LABEL } from '@app/lib/dietRows';
+
+/**
+ * THE ONE KEY THAT SETTLES THE ALLERGIES, on every surface (hero editor, food sheet, the Allergies call). Where no allergy is known it says
+ * "Nobody has an allergy"; where one is known it says "Those are all of them" and never claims none (allergyKeyFor, lib/playbooks).
+ * Renders nothing once the allergies are answered. `onDone` runs after the tap.
+ */
+export function AllergyKey({ event, patchEvent, className = 'mini', style, onDone }) {
+  const key = allergyKeyFor(event);
+  if (!key) return null;
+  return (
+    <button type="button" className={className} style={style} data-allergies-nobody={key.known ? undefined : true} data-allergies-all={key.known ? true : undefined}
+      onClick={() => { const w = allergyKeyPatch(event); if (!w) return; patchEvent(w.patch, w.receipt); if (onDone) onDone(); }}>{key.label}</button>
+  );
+}
 
 /** Said under every allergy group: a tick is a flag to check, never an all-clear. */
 export const ALLERGY_CHECK_LINE = 'Check the label on every dish and ask the guest. A tick here flags lines to check; it never makes one safe.';

@@ -185,6 +185,23 @@ export const ALLERGY_TAGS = Object.freeze(['Nut allergy', 'Shellfish', 'Egg alle
 export const isAllergyChoice = (o) => ALLERGY_TAGS.includes(String(o)) || ALLERGY_OPTIONS.includes(String(o));
 const _fc = (event) => ((event && event.foodChoices && typeof event.foodChoices === 'object') ? event.foodChoices : {});
 /** Every allergy the host ticked, in order, from the Allergies answer and any allergy kept on the old combined answer. */
+// The two keys that settle the allergies (owner, 12/22/2026), one word table. Where no allergy is known "Nobody" is true; where one is
+// known only "Those are all of them" is, and it claims no more than the list in front of the host.
+export const NOBODY_ALLERGY_LABEL = 'Nobody has an allergy — noted';
+export const ALL_ALLERGIES_LABEL = 'Those are all of them — noted';
+/** The allergies the HOST has named: chips picked on the Allergies call, plus any allergy row she gave a count. The one reader (the cook's note, allergyKnown). */
+export const hostAllergyNames = (event) => {
+  const host = (event && event.dietCounts && typeof event.dietCounts === 'object') ? event.dietCounts : {};
+  return [...new Set([...allergyChoicesOf(event), ...Object.keys(host).filter((k) => ALLERGY_OPTIONS.includes(k) && Number(host[k]) > 0)])];
+};
+// A chip the host picked covers the reply that names the same thing; "Celiac" also covers a reply that asks for Gluten-free (the stricter care
+// covers the looser ask, never the reverse).
+const CHIP_COVERS = Object.freeze({ Celiac: ['Gluten-free'] });
+export const allergiesNamedBy = (event) => {
+  if (event && event.allergiesAskAgain) return [];   // a copy's picks are last time's: visible, but they answer nothing until she confirms
+  const named = allergyChoicesOf(event);
+  return [...new Set([...named, ...named.flatMap((c) => CHIP_COVERS[c] || [])])];
+};
 export const allergyChoicesOf = (event) => [...answerList(_fc(event).allergies), ...answerList(_fc(event).dietary).filter(isAllergyChoice)];
 /** Every diet or meal type the host ticked: the Dietary answer without its allergies. */
 export const dietChoicesOf = (event) => answerList(_fc(event).dietary).filter((o) => !isAllergyChoice(o));
@@ -224,7 +241,8 @@ export function unnotedGuestNeeds(event, kind) {
   const recorded = Array.isArray(event && event.dietaryNotedTags);
   const noted = new Set(recorded ? event.dietaryNotedTags : []);
   const inKind = (k) => (kind === 'diets' ? !ALLERGY_TAGS.includes(k) : kind === 'allergies' ? ALLERGY_TAGS.includes(k) : true);
-  return Object.keys(guest).filter((k) => guest[k] > 0 && inKind(k) && !noted.has(k) && !((Number(host[k]) || 0) > 0)
+  const named = allergiesNamedBy(event);
+  return Object.keys(guest).filter((k) => guest[k] > 0 && inKind(k) && !noted.has(k) && !named.includes(k) && !((Number(host[k]) || 0) > 0)
     && (recorded || !(event && event.dietaryNoted) || ALLERGY_TAGS.includes(k)))
     .sort((a, b) => DIET_TAGS.indexOf(a) - DIET_TAGS.indexOf(b));
 }
@@ -245,7 +263,7 @@ export const notedDietsPatch = (event) => _noted(event, 'diets', { dietaryNoted:
 /** The patch the reopen card's "Noted" writes: the needs guests reported are seen. It records them and sets neither word. */
 export const notedRepliesPatch = (event) => _noted(event, undefined, null);
 /** The patch the Allergies' own explicit answer writes ("Nobody has an allergy"): the allergies are noted, the diets are not. */
-export const notedAllergiesPatch = (event) => _noted(event, 'allergies', { allergiesNoted: true });
+export const notedAllergiesPatch = (event) => _noted(event, 'allergies', { allergiesNoted: true, allergiesAskAgain: false });
 
 /**
  * How the dietary steppers should be laid out for THIS event.

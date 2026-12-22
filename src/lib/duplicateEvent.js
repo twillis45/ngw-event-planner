@@ -25,6 +25,8 @@
 //
 // PURE: no React, no storage, no clock. The caller supplies the new id and the
 // timestamp, so this is testable and so the shell keeps owning persistence.
+import { allergyChoicesOf } from './dietRows';
+
 
 /** Fields that record what HAPPENED on the occurrence being copied. */
 const GUEST_STATE = ['rsvp', 'rsvpAt', 'checkedIn', 'seat', 'seatId', 'tableId', 'plusOneRsvp',
@@ -131,6 +133,11 @@ export function duplicateEvent(source, opts = {}) {
   // state in the model: "we do potluck, assigned by category" is precisely the
   // knowledge a repeat host wants back, and re-answering it every year is the
   // friction this feature exists to remove. They stay editable like any other pick.
+
+  // A COPY ASKS ABOUT THE ALLERGIES AGAIN (owner, 12/22/2026). The picks on the Allergies call (and Thanksgiving's "Nobody") carry and stay
+  // visible, as every pick does, but they are last time's guests: allergiesAskAgain makes them answer nothing until she confirms them.
+  const _fc = src.foodChoices || {};
+  if ((_fc.allergies && (!Array.isArray(_fc.allergies) || _fc.allergies.length)) || _fc.dietary_table || allergyChoicesOf(src).length) out.allergiesAskAgain = true;
 
   out.duplicatedFrom = src.id || null;   // provenance, so the copy can say where it came from
   return out;

@@ -4,8 +4,10 @@
 // first and is RED on that commit (the diets' flag settled the buy gate, the hero's allergy cue, Thanksgiving's table
 // question, an empty or half-silent roster, the receipt, the risk), then GREEN once everything reads the one predicate,
 // `allergiesNoted` (lib/playbooks).
-import { playbookDecisionBoard, topPlaybookDecision, playbookRisks, allergiesNoted, dietaryNoted, dietaryNotedReceipt, openFoodChoices, getPlaybook } from '../playbooks';
-import { notedDietsPatch, notedAllergiesPatch, notedRepliesPatch, unnotedGuestNeeds } from '../dietRows';
+import { playbookDecisionBoard, topPlaybookDecision, playbookRisks, allergiesNoted, dietaryNoted, dietaryNotedReceipt, openFoodChoices, getPlaybook, allergyKnown, allergyKeyFor, allergyKeyPatch } from '../playbooks';
+import { notedDietsPatch, notedAllergiesPatch, notedRepliesPatch, unnotedGuestNeeds, NOBODY_ALLERGY_LABEL, ALL_ALLERGIES_LABEL } from '../dietRows';
+import { draftDietaryNote } from '../doItForMe';
+import { saveCustomEvents, readCustomEvents } from '../customEventStore';
 import { dietReopen } from '../dietReopen';
 import { deriveEventPhaseProgress } from '../phaseProgress';
 import { editorKindFor } from '../heroEditor';
@@ -159,5 +161,124 @@ describe('(11) a copy asks about the allergies again', () => {
     expect(copy.dietaryNotedTags).toBeUndefined();
     expect(copy.dietaryNoted).toBe(true);
     expect(allergiesNoted(copy)).toBe(false);
+  });
+});
+
+// ─── SECOND REVIEW (12/22/2026): THE KEY NEVER TELLS A FALSE STORY ───────────────────────────────────────────────────────
+describe('(B1, B2) "Nobody has an allergy" is shown only where no allergy is known; otherwise "Those are all of them"', () => {
+  const key = (e) => { const k = allergyKeyFor(e); return k && k.label; };
+  test('nothing known: Nobody', () => {
+    expect(allergyKnown(ev('Cookout'))).toBe(false);
+    expect(key(ev('Cookout'))).toBe(NOBODY_ALLERGY_LABEL);
+  });
+  test.each([
+    ['a host count on an allergy row', { dietCounts: { 'Nut allergy': 2 } }],
+    ['a guest reply naming one', { guestMode: 'list', guests: [yes('a', { allergens: ['Peanut'] })] }],
+    ['a chip picked', { foodChoices: { allergies: ['Shellfish'] } }],
+  ])('%s: never Nobody; the truthful key instead', (_n, extra) => {
+    const e = ev('Birthday', extra);
+    expect(allergyKnown(e)).toBe(true);
+    expect(key(e)).not.toBe(NOBODY_ALLERGY_LABEL);
+  });
+  test('a playbook with no chips and a host count: "Those are all of them", and it records allergiesNoted without claiming none', () => {
+    const e = ev('Cookout', { dietCounts: { 'Nut allergy': 2 } });
+    expect(key(e)).toBe(ALL_ALLERGIES_LABEL);
+    const w = allergyKeyPatch(e);
+    expect(w.patch.allergiesNoted).toBe(true);
+    expect(allergiesNoted({ ...e, ...w.patch })).toBe(true);
+    expect(allergyKeyFor({ ...e, ...w.patch })).toBeNull();
+  });
+  test('a guest\'s Peanut and nothing else: the key is not Nobody, and tapping it records the allergy as seen', () => {
+    const e = ev('Cookout', { guestMode: 'list', guests: [yes('a', { allergens: ['Peanut'] })] });
+    expect(key(e)).toBe(ALL_ALLERGIES_LABEL);
+    expect(unnotedGuestNeeds({ ...e, ...allergyKeyPatch(e).patch }, 'allergies')).toEqual([]);
+  });
+  test('Thanksgiving: "One or two needs" is known, "Nobody" is not', () => {
+    expect(key(ev('Thanksgiving Hosting', { foodChoices: { dietary_table: 'One or two needs — adjust dishes and label them' } }))).toBe(ALL_ALLERGIES_LABEL);
+    expect(key(ev('Thanksgiving Hosting'))).toBe(NOBODY_ALLERGY_LABEL);
+  });
+});
+
+describe('(b) a guest naming an allergy the host\'s picks do not name reopens the board and the notice', () => {
+  const e = ev('Birthday', { guestMode: 'list', guests: [yes('a', { allergens: ['Peanut'] })], foodChoices: { allergies: ['Shellfish'] } });
+  test('the board reopens, with the existing reopen notice', () => {
+    expect(boardIds(e).open).toContain('allergies');
+    expect(dietReopen(e, null)).toBeTruthy();
+  });
+  test('Thanksgiving: a "Nobody" pick and then a guest\'s Peanut reopens the question', () => {
+    const t = ev('Thanksgiving Hosting', { guestMode: 'list', guests: [yes('a', { allergens: ['Peanut'] })], foodChoices: { dietary_table: 'Nobody — no allergies or restrictions' } });
+    expect(allergiesNoted(t)).toBe(false);
+    expect(boardIds(t).open).toContain('dietary_table');
+  });
+  test('a pick that names it stays settled', () => {
+    expect(boardIds({ ...e, foodChoices: { allergies: ['Nut allergy'] } }).locked).toContain('allergies');
+  });
+});
+
+describe('(c) the Celiac chip covers a gluten-free reply; no other chip does', () => {
+  const g = [yes('a', { diets: ['Gluten-free'] })];
+  test('Celiac chip + a gluten-free reply is settled', () => {
+    expect(unnotedGuestNeeds(ev('Birthday', { guestMode: 'list', guests: g, foodChoices: { allergies: ['Celiac'] } }), 'allergies')).toEqual([]);
+  });
+  test('a Shellfish chip does not cover it', () => {
+    expect(unnotedGuestNeeds(ev('Birthday', { guestMode: 'list', guests: g, foodChoices: { allergies: ['Shellfish'] } }), 'allergies')).toEqual(['Gluten-free']);
+  });
+});
+
+describe('(d) a copy keeps the picks visible and asks about the allergies again', () => {
+  test('chips stay, the answer does not', () => {
+    const src = ev('Birthday', { foodChoices: { allergies: ['Shellfish'] }, allergiesNoted: true });
+    expect(allergiesNoted(src)).toBe(true);
+    const copy = duplicateEvent(src, { id: 'c2' });
+    expect(copy.foodChoices.allergies).toEqual(['Shellfish']);
+    expect(allergiesNoted(copy)).toBe(false);
+    expect(boardIds(copy).open).toContain('allergies');
+    expect(allergyKeyFor(copy).label).toBe(ALL_ALLERGIES_LABEL);
+    expect(allergiesNoted({ ...copy, ...notedAllergiesPatch(copy) })).toBe(true);
+  });
+  test('Thanksgiving\'s "Nobody" does not carry as an answer', () => {
+    const src = ev('Thanksgiving Hosting', { foodChoices: { dietary_table: 'Nobody — no allergies or restrictions' } });
+    expect(allergiesNoted(src)).toBe(true);
+    expect(allergiesNoted(duplicateEvent(src, { id: 'c3' }))).toBe(false);
+  });
+});
+
+describe('(e) "Diets noted" never reads done while the Allergies call is open', () => {
+  test('foodPathState reads allergies open', () => {
+    const s = foodPathState(ev('Dinner Party', { dietaryNoted: true }), null);
+    expect(s.allergiesOpen).toBe(true);
+    expect(foodPathState(ev('Dinner Party', { dietaryNoted: true, allergiesNoted: true }), null).allergiesOpen).toBe(false);
+  });
+});
+
+describe('(f) the answer survives the real save and load', () => {
+  test('allergiesNoted, the asked-again mark and the recorded tags come back from the store, and still read settled', () => {
+    try { window.localStorage.clear(); } catch (_e) { /* no storage */ }
+    const e = ev('Birthday', { allergiesNoted: true, dietaryNotedTags: ['Nut allergy'], allergiesAskAgain: false });
+    saveCustomEvents([e]);
+    const back = readCustomEvents().find((x) => x.id === e.id);
+    expect(back).toBeTruthy();
+    expect(back.allergiesNoted).toBe(true);
+    expect(back.dietaryNotedTags).toEqual(['Nut allergy']);
+    expect(allergiesNoted(back)).toBe(true);
+  });
+});
+
+describe('(NIT) noting the allergies on a legacy plan reopens its diets (the safe direction)', () => {
+  test('a plan saved with only dietaryNoted and a vegan guest asks the diets again', () => {
+    const legacy = ev('Birthday', { guestMode: 'list', guests: [yes('a', { diets: ['Vegan'] })], dietaryNoted: true });
+    expect(dietaryNoted(legacy)).toBe(true);
+    expect(dietaryNoted({ ...legacy, ...notedAllergiesPatch(legacy) })).toBe(false);
+  });
+});
+
+describe('the cook\'s note says the host\'s allergies, never "none" over a picked allergy', () => {
+  test('a Nut allergy chip is in the note', () => {
+    const b = draftDietaryNote(ev('Birthday', { foodChoices: { allergies: ['Nut allergy'] } }), {}).body;
+    expect(b).toMatch(/Nut allergy/);
+    expect(b).not.toMatch(/No special dietary needs/);
+  });
+  test('nothing known still says none', () => {
+    expect(draftDietaryNote(ev('Birthday'), {}).body).toMatch(/No special dietary needs/);
   });
 });

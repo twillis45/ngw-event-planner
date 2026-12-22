@@ -11,6 +11,7 @@
 import { playbookDecisionBoard, playbookDecisionOptions } from '../lib/playbooks';
 import { deriveVendorPromiseConflicts } from '../lib/vendorAccountability/conflicts';
 import { conflictsToActionItems } from '../lib/vendorAccountability/actionItems';
+import { allergyKeyPatch } from '../lib/playbooks';
 import { SAMPLE_EVENTS_EXTRA } from '../data/sampleEventsExtra';
 import { SAMPLE_EVENTS_DMV } from '../data/sampleEventsDMV';
 import WANDA_GOLD_EVENT from '../data/wandaGoldEvent';
@@ -71,6 +72,9 @@ function runJourney(baseEvent, strategy) {
       const pick = settle(ev, d.id, strategy, round);
       if (pick != null && pick !== before) settledThisRound++;
     }
+    // A chip that does not name a guest's reported allergy leaves the Allergies call open (12/22/2026); the host then taps its key
+    // ("Those are all of them", the real patch), which is how a real journey concludes.
+    { const w = allergyKeyPatch(ev); if (w) { Object.assign(ev, w.patch); settledThisRound++; } }
     trace.push({ round: round + 1, open: board.open.length, settled: settledThisRound });
     if (settledThisRound === 0) { stalled = true; break; } // no progress = dead journey
   }

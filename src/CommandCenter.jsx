@@ -2472,8 +2472,10 @@ export function eventPlan(event, ctx = null) {
       // list must never bill one record twice across a summary and its own row.
       let cueLabel = i.cueLabel;
       let claimed = Array.isArray(i.records) ? i.records : null;
-      if (Array.isArray(i.records) && i.records.length && raisedDecisionKeys.size) {
-        const remaining = i.records.filter((id) => !raisedDecisionKeys.has(String(id)));
+      if (Array.isArray(i.records) && i.records.length && (raisedDecisionKeys.size || seen.size)) {
+        // A record the allergy gate already raised as 'decision:<id>' is billed there once too (12/22/2026: a Birthday whose only open call is
+        // Allergies was asked as the gate AND as the food cue "· 1 open").
+        const remaining = i.records.filter((id) => !raisedDecisionKeys.has(String(id)) && !seen.has('decision:' + id));
         if (remaining.length === 0) continue;              // every record is individually raised
         if (remaining.length < i.records.length) {
           // The summary keeps only the records nobody else raises — recount honestly.
