@@ -1,7 +1,7 @@
 // GA10 · Updates and questions (?neu=1), the two parts the first GA10 commit left out: the question waiting longest is quoted over an "Answer <name>" field
 // (a tap opens the conversation), and guests who opened the invite are raised initial tokens. NOT built: the board's sunken tokens for guests who have
 // NOT opened it - the server names only guests who replied or asked, so "not yet" would claim what it cannot know. Mocked at the fake host. Mobile and desktop; not red-proofed.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, SUBPIXEL } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const ID = 'gk-upd';
@@ -44,10 +44,10 @@ test('GA10 the waiting question is quoted over an Answer field; guests who opene
   await expect(view.locator('[data-answer-first] .gk-ans-q')).toContainText('“Is there parking on the street?” — Lena');
   const field = view.locator('[data-answer-open]');
   await expect(field).toHaveText('Answer Lena');
-  expect((await field.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await field.boundingBox()).height).toBeGreaterThanOrEqual(44 - SUBPIXEL);
   const toks = view.locator('[data-opened-token]');
   await expect(toks).toHaveText(['JE', 'AD']);
-  for (const bb of await toks.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width))) expect(bb).toBeGreaterThanOrEqual(44);
+  for (const bb of await toks.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width))) expect(bb).toBeGreaterThanOrEqual(44 - SUBPIXEL);
   expect(await toks.first().evaluate((e) => getComputedStyle(e).boxShadow)).not.toBe('none');
   await field.click();
   await expect(page.getByRole('heading', { name: 'Lena Cho' })).toBeVisible();

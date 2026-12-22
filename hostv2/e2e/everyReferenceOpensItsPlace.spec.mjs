@@ -3,7 +3,7 @@
 // a real <button> through the shell's own door (goToSection / routeSheet), or <RefOut> (an <a>) for an address, with the accent ink and an underline.
 // Each case: the reference is a control, it is named for where it goes, a tap opens that place, and (inline) its target is at least 24px tall.
 // Plus the owner's 19:38 note: the Calendar's add key says what it adds in words. Made-up plan; nothing is sent, bought or deleted.
-import { test, expect, settled } from './fixtures.mjs';
+import { test, expect, settled, hitAreaTall } from './fixtures.mjs';
 import { newPage } from './focusLandingKit.mjs';
 import { BRUNCH, TODAY } from './shouldClickKit.mjs';
 
@@ -23,10 +23,7 @@ async function boot(browser, vp, theme = 'dark') {
 }
 const layer = (page) => page.locator('[role="dialog"][aria-modal="true"], .sheet, [data-part-surface]').last();
 // inline target size: the button's own box plus its ::after must put a 24px-tall hit area under the thumb (WCAG 2.2 SC 2.5.8)
-const hitTall = (page, sel) => page.evaluate((sel) => {
-  const el = document.querySelector(sel); const r = el.getBoundingClientRect(); const cx = r.left + r.width / 2; const cy = r.top + r.height / 2;
-  return [-11, 0, 11].every((d) => { const t = document.elementFromPoint(cx, cy + d); return t === el || el.contains(t); });
-}, sel);
+const hitTall = (page, sel) => hitAreaTall(page, sel);
 
 for (const theme of ['dark', 'light']) {
   test(`the desk Next step's tiles open what they count, ${theme}, 1440`, async ({ browser }) => {

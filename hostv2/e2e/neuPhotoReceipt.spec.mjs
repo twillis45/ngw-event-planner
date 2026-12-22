@@ -524,10 +524,12 @@ test('F-5: the sheet as it was (no ?neu=1) says the photo is sent, beside the bu
   const btn = rs.locator('[data-rs-read]');
   const note = rs.locator('[data-rs-sends]');
   await expect(note).toHaveText('Sends the photo to Anthropic’s AI');
-  const b = await btn.boundingBox(); const n = await note.boundingBox();
+  await layoutSettled(page);   // the sheet is still sliding up when it opens: two boundingBox() calls straddling a frame saw the note 1.4px inside the button (12/22/2026)
+  const [b, n] = await page.evaluate(() => ['[data-rs-read]', '[data-rs-sends]'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }));
   expect(n.width).toBeGreaterThan(0);
   expect(n.x + n.width, 'inside the screen').toBeLessThanOrEqual(390);
-  expect(Math.abs(n.y - b.y) < b.height ? n.x >= b.x + b.width - 1 : n.y >= b.y + b.height - 1 && Math.abs(n.x - b.x) <= 4, 'beside or directly under the button: ' + JSON.stringify({ b, n })).toBe(true);
+  const under = n.y >= b.y + b.height - 1;   // the spec's own 1px: the note starts 0.6px above the button's bottom edge at 390 (CI, 12/22/2026)
+  expect(under ? Math.abs(n.x - b.x) <= 4 : n.x >= b.x + b.width - 1, 'beside or directly under the button: ' + JSON.stringify({ b, n })).toBe(true);
   expect(n.y - (b.y + b.height), 'close to the button').toBeLessThanOrEqual(24);
 });
 
