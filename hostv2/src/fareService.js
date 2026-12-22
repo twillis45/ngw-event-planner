@@ -47,6 +47,6 @@ export async function findFares(search) {
   try {
     // Signed-in hosts only (owner 12/22/2026): authedFetch carries the token. The status check above stays open.
     const res = await authedFetch(ep.search, { method: 'POST', body: JSON.stringify(fareRequestBody(search)) });
-    return res.ok ? normalizeFareResponse(await res.json()) : { status: 'unreachable', searchedAt: null, offers: [], reason: 'http_' + res.status };
+    return res.ok ? normalizeFareResponse(await res.json()) : { status: 'unreachable', searchedAt: null, offers: [], reason: res.status === 401 ? 'signed_out' : 'http_' + res.status };
   } catch (e) { return { status: 'unreachable', searchedAt: null, offers: [], reason: 'network' }; }
 }

@@ -20,9 +20,14 @@ it('the search goes through authedFetch, once, to the search address', async () 
   expect(JSON.parse(init.body)).toEqual({ origin: 'IAD', destination: 'CUN', depart: '2027-03-13', back: '2027-03-18' });
 });
 
-it('a signed-out 401 comes back as http_401 so the app can say "Sign in to find fares"', async () => {
+it('OUR 401 (the sign-in gate) comes back as signed_out so the app can say "Sign in to find fares"', async () => {
   authedFetch.mockResolvedValue({ ok: false, status: 401, json: async () => ({}) });
-  expect(await findFares(SEARCH)).toMatchObject({ status: 'unreachable', reason: 'http_401', offers: [] });
+  expect(await findFares(SEARCH)).toMatchObject({ status: 'unreachable', reason: 'signed_out', offers: [] });
+});
+
+it('Duffel\'s own 401, relayed inside a 200 answer, keeps its code and is not "signed out"', async () => {
+  authedFetch.mockResolvedValue({ ok: true, status: 200, json: async () => ({ status: 'unreachable', reason: 'http_401:authentication_error:access_token_not_found', offers: [] }) });
+  expect(await findFares(SEARCH)).toMatchObject({ reason: 'http_401:authentication_error:access_token_not_found' });
 });
 
 it('a dropped connection is still "network"', async () => {

@@ -19,7 +19,9 @@ test('each known reason is said in plain words and none leaks a code or a key', 
   for (const r of ['http_403:x:y', 'http_500', 'network', 'Whatever']) expect(whyNotReached(r)).not.toMatch(/http_|duffel_|_test_|_live_/i);
 });
 test('a signed-out search says to sign in, not that access is set up wrongly', () => {
-  expect(whyNotReached('http_401')).toBe('Sign in to find fares');
+  expect(whyNotReached('signed_out')).toBe('Sign in to find fares');        // OUR gate said 401
+  expect(whyNotReached('http_401:authentication_error:access_token_not_found')).toMatch(/set up wrongly/i);   // Duffel's 401, relayed: our key, not the host
+  expect(whyNotReached('http_401:authentication_error:access_token_not_found')).not.toMatch(/sign in/i);
   expect(whyNotReached('http_403')).not.toMatch(/sign in/i);
 });
 test('test mode is said; live and unknown say nothing', () => {
