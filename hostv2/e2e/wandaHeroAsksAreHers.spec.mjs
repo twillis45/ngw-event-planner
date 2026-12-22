@@ -24,7 +24,7 @@ const boot = async (page, patch) => {
   await page.addInitScript(([id, key, p]) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
     localStorage.setItem('ngw-hostv2-last-event', id);
-    if (p) localStorage.setItem(key, JSON.stringify(p));
+    localStorage.setItem(key, JSON.stringify({ allergiesNoted: true, dietaryNotedTags: ['Gluten-free'], ...(p || {}) }));
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, [ID, PATCH, patch || null]);
@@ -39,8 +39,9 @@ const stored = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)
 const tap = async (page, loc) => { await loc.scrollIntoViewIfNeeded(); await loc.click(); await page.waitForTimeout(700); };
 
 // The path the audit took: settle the food. Her guest rows already carry their
-// dietary needs (one reader, dietCountsFor, Wanda audit P0-13), so the allergy
-// ask the audit met next is settled by her data and not asked again (#222).
+// dietary needs (one reader, dietCountsFor, Wanda audit P0-13). Diets never settle allergies
+// (owner, 12/22/2026: two answers), so the seed carries her own allergy answer (what "Those are all of them — noted" writes: allergiesNoted plus Chaplain Ellis's Gluten-free in dietaryNotedTags)
+// and the allergy ask the audit met next is not asked again (#222).
 const dropOffThenNoted = async (page) => {
   await tap(page, card(page).locator('.decopt').filter({ hasText: 'Drop-off catering' }).first());
   await expect(page.locator('.hero')).not.toContainText('How is the food handled?');
