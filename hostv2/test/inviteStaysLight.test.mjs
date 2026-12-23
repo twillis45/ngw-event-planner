@@ -15,8 +15,8 @@ const EXT = ['', '.js', '.jsx', '.mjs', '/index.js'];
 const RE = /^[ \t]*(?:import|export)\b[^'";]*?\bfrom\s*['"]([^'"]+)['"]|^[ \t]*import\s*['"]([^'"]+)['"]/gm;
 
 // a comment can hold an apostrophe or a quote ("// the host's total") and would end the import match early, hiding the edge: strip comments first.
-// A `//` after a colon is a URL inside a string and stays.
-export const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
+// One pass: a string is kept whole, so a `//` or `/*` inside a string or inside a line comment cannot start the wrong comment.
+export const stripComments = (src) => src.replace(/('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*")|\/\*[\s\S]*?\*\/|\/\/.*$/gm, (m, str) => str || '');
 
 const resolveSpec = (from, spec) => {
   let base;
@@ -65,6 +65,16 @@ describe('the guest invite loads no corpus, no playbooks, no lodging engine', ()
     const c = staticClosure(fake, (f) => (f === fake ? body : fs.readFileSync(f, 'utf8')));
     expect(c.has(path.join(SRC, 'src/lib/lodgingIntel.js'))).toBe(true);
     expect(stripComments("const u = 'https://x.y/z'; // c's")).toBe("const u = 'https://x.y/z'; ");
+  });
+  it('a line comment holding a block-comment opener cannot eat the import after it (variant: // see src/lib/*.js)', () => {
+    const fake = path.join(SRC, 'hostv2', 'src', '__fake.jsx');
+    const body = "// see src/lib/*.js\nimport '@app/lib/playbooks/index.js';\n/* later */\n";
+    const c = staticClosure(fake, (f) => (f === fake ? body : fs.readFileSync(f, 'utf8')));
+    expect(c.has(path.join(SRC, 'src/lib/playbooks/index.js'))).toBe(true);
+    const real = fs.readFileSync(ENTRY, 'utf8');
+    const c2 = staticClosure(ENTRY, (f) => (f === ENTRY ? body + real : fs.readFileSync(f, 'utf8')));
+    expect(c2.has(path.join(SRC, 'src/lib/playbooks/index.js'))).toBe(true);
+    expect(stripComments("const a = 'x // y'; // z")).toBe("const a = 'x // y'; ");
   });
   it('the walker follows the edge it guards: a file that imports the playbooks DOES reach them', () => {
     const fake = path.join(SRC, 'hostv2', 'src', '__fake.jsx');
