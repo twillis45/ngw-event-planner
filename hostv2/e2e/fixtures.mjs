@@ -1245,3 +1245,45 @@ export const budgetChoiceNote = (amount, planX, lit) => {
   if (amount < planX) return `Less than your plan’s ${x}`;
   return lit ? `Covers your plan’s ${x}` : '';
 };
+
+// ─── WHERE A TRIP'S DATES AND DAYS LIVE NOW (owner, 12/18/2026, Space Option 2) ──
+// Space, seats & helpers keeps no dates row and no days row ("the address, dates,
+// your days and decor each have their own page and are not here",
+// NeuSpaceSheet.jsx). The dates are read and set in Date & time; the day count is
+// read in Your days. A spec that wants a date, a span or a day count asks here, so
+// the door, the label and the words are written once.
+//
+// The seed sentence and the date arithmetic every span and day count is derived from live in ./tripDatesKit.mjs
+// (no browser import, so vitest guards them: test/tripDatesKit.test.mjs).
+/** One tap down from a part page: its ⋯ > "Everything on one page", the sheet it had before it had a page. A no-op where there is no part page (?parts=old). */
+export const openWholeSheet = async (page, part, title) => {
+  const kit = page.locator(`[data-parts-kit="${part}"]`);
+  if (!(await kit.count())) return;
+  await openPartMore(page, part, 'Everything on one page');
+  await expect(partTitle(page)).toHaveText(title);
+  await sheetSettled(page);
+};
+/** Date & time's From / To editor, reached as a host reaches it: the section's own door, then ⋯ > "Everything on one page". Returns that surface. */
+export const openDateEditor = async (page, opts = {}) => {
+  // Date & time is a PART row (data-yp-part="datetime"), not a section row: openSectionByName does not find it.
+  const timeout = opts.timeout || 8000;
+  await closeOpenSheets(page);
+  await closeKitLayer(page);
+  const tabs = page.locator('[data-shell-tabs]');
+  if (await tabs.count()) await tabs.getByRole('button', { name: 'Your plan', exact: true }).click({ timeout });
+  else await openShellMenu(page, timeout);
+  await page.locator('[data-shell-side] [data-yp-part="datetime"], [data-your-plan] [data-yp-part="datetime"]').filter({ visible: true }).first().click({ timeout });
+  await openPartMore(page, 'date', 'Everything on one page', opts);
+  await sheetSettled(page);
+  return partSurface(page);
+};
+/** Space, seats & helpers' whole sheet, and what it must NOT hold: no date row, no date input, no days row, no day editor. Returns the sheet. */
+export const openSpaceSheet = async (page) => {
+  await openSectionByName(page, 'Space, seats');
+  await settled(page);
+  await openWholeSheet(page, 'space', 'Space, seats & helpers');
+  const sheet = partSurface(page);
+  await expect(sheet.locator('[data-space-dates], [data-space-days], input[type="date"], .day-crud')).toHaveCount(0);
+  await expect(sheet.getByLabel('Last day of the event')).toHaveCount(0);
+  return sheet;
+};
