@@ -5,7 +5,7 @@
 // results/<cell>.json keeps every check. Local e2e build only; made-up plans (@example.com); nothing is bought, sent or deleted.
 import { test, expect } from './fixtures.mjs';
 import fs from 'node:fs';
-import { VP, SHOTS, Cell, ensurePlan, open, snap, litKeys, primaryHeroActions, countedParts, goPlace, closeCalm, landedOn, markersMissingFromSource, RETREAT_SEED, RETREAT_DAYS, SEEDS, LANDS, STAGE_PAGE, saved, COOKOUT, COOKOUT_CALM, created, SENTENCES, CREATED_CLOCK, addDays, daysBetween, shortDate, longDate, usd, num } from './zzHeroHonestyKit.mjs';
+import { VP, SHOTS, Cell, ensurePlan, open, snap, litKeys, primaryHeroActions, countedParts, goPlace, closeCalm, landedOn, markersMissingFromSource, withMarkerRenamed, readAppJsx, landsDisagree, retreatSeedFaults, SEEDS, LANDS, STAGE_PAGE, saved, COOKOUT, COOKOUT_CALM, created, SENTENCES, CREATED_CLOCK, addDays, daysBetween, shortDate, longDate, usd, num } from './zzHeroHonestyKit.mjs';
 
 const TYPES = ['couples', 'wedding', 'birthday', 'elopement', 'group', 'retreat'];
 const RETREAT = process.env.HHA_RETREAT || 'retreat';
@@ -230,19 +230,18 @@ test('countedParts: Timeline and noted clauses are not parts', () => {
   expect([cp.done, cp.parts.length, cp.said]).toEqual([3, 6, [3, 6]]);
 });
 
-// RED-PROOF OF THE LANDING TABLE (pure, any branch): each kind of day lands where landingStage.js lands it (rulings (b) 11/23/2026 and (c)
-// 11/24/2026), and every page marker the table reads is still drawn by the app's own source.
-test('landing table: past After, today The Day, otherwise Next step, and each page marker exists in the source', () => {
-  expect(LANDS).toEqual({ future: 'plan', nodate: 'plan', today: 'day', past: 'after' });
-  expect(markersMissingFromSource(), 'stages whose page marker is no longer in src/*.jsx').toEqual([]);
+// RED-PROOF OF THE LANDING TABLE (pure, any branch): LANDS is what the app's landingStage() answers for each kind of day (rulings (b) 11/23/2026,
+// (c) 11/24/2026), every page marker is drawn by the app's own JSX, and renaming ONE marker at a time makes exactly that stage go missing.
+test('landing table: LANDS equals landingStage(), each page marker is drawn in the source, and renaming one is caught', () => {
+  expect(landsDisagree(), 'kinds whose landing differs from landingStage()').toEqual([]);
+  expect(markersMissingFromSource(), 'stages whose page marker is no longer drawn in src/*.jsx').toEqual([]);
+  const src = readAppJsx();
+  for (const stage of Object.keys(STAGE_PAGE)) expect(markersMissingFromSource(withMarkerRenamed(src, stage)), 'renaming the ' + stage + ' marker').toEqual([stage]);
 });
 
-// RED-PROOF OF THE RETREAT SEED (pure, any branch): the seed is filed under the playbook's own type name, runs RETREAT_DAYS days, and every
-// type in the matrix comes from the sentence box or a seed (no type waits on a sentence the parser cannot file, measured 12/23/2026).
-test('retreat seed: the playbook type, a two-day span, and no sentence the parser cannot file', () => {
-  const ev = RETREAT_SEED();
-  expect(ev.type).toBe('Team Retreat');
-  expect(daysBetween(ev.date, ev.endDate) + 1).toBe(RETREAT_DAYS);
-  expect(RETREAT_DAYS).toBe(2);
+// RED-PROOF OF THE RETREAT SEED (pure, any branch): the seed is filed under the playbook's own type name, spans the days the playbook says, and
+// every type in the matrix comes from the sentence box or a seed (no type waits on a sentence the parser cannot file, measured 12/23/2026).
+test('retreat seed: the playbook type, the playbook span, and no sentence the parser cannot file', () => {
+  expect(retreatSeedFaults()).toEqual([]);
   expect(TYPES.filter((k) => !SEEDS[k] && !SENTENCES[k])).toEqual([]);
 });

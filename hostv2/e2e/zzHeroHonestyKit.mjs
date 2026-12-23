@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { expect, settled, scratchDir } from './fixtures.mjs';
 import { newPage } from './focusLandingKit.mjs';
 import { loadRootLib } from './rootLibKit.mjs';
+import { TRIP_SEEDS } from './tripWorkflowsSeeds.mjs';
 
 export const SHOTS = new URL('../review-artifacts/hero-honesty-audit/', import.meta.url).pathname;
 export const RES = SHOTS + 'results/';
@@ -35,17 +36,19 @@ export const COOKOUT = (over = {}) => ({ id: 'hha-cookout', name: 'Todd’s Wint
 export const COOKOUT_CALM = (over = {}) => COOKOUT({ totalBudget: 1200, guestEstimate: 8, guests: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => g(n, 'Maybe')), date: '2027-01-18',
   dietaryNoted: true, allergiesNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast', venueConfirmed: true,
   foodChoices: { grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', music: 'Curated playlist + good speaker', game_day: 'No — cookout only', shade_seating: 'Existing patio/yard shade' }, ...over });
-// HAND SEEDS: a plan type the app's own sentence box cannot file. HOST_TYPES (src/lib/smartParseEvent.js) leaves out "the business types a host never
+// SEEDS: a plan type the app's own sentence box cannot file. HOST_TYPES (src/lib/smartParseEvent.js) leaves out "the business types a host never
 // plans" (board meeting, conference, team retreat), so no sentence yields a Team Retreat: the parser returns type null or Day Party (measured
-// 12/23/2026), and ensurePlan used to try four sentences until the 120 s limit. A seed is written here like the cookout's, from the playbook's own
-// type name and the sentence's own span (two days), and read by `created` before the cache.
+// 12/23/2026), and ensurePlan used to try four sentences until the 120 s limit. The seed is the trip crawl's own Team Retreat (tripWorkflowsSeeds.mjs:
+// one seed per travel type, already made-up and multi-day), read by `created` before the cache. Its dates are relative to the real day, which the
+// matrix allows: every state shifts the pinned clock from the seed's own date (build() in the spec).
 const { default: TEAM_RETREAT } = await loadRootLib('playbooks/data/teamRetreat.js', { bundle: true });
-export const RETREAT_DAYS = 2;
-export const RETREAT_FIRST_DAY = '2027-06-25';   // the cache's other plans were typed under CREATED_CLOCK (2027-04-20); this is the span the old sentences named
-export const RETREAT_SEED = (over = {}) => ({ id: 'hha-retreat', name: 'Team Retreat', type: TEAM_RETREAT.type, recordKind: TEAM_RETREAT.recordKind, createdAt: CREATED_CLOCK,
-  date: RETREAT_FIRST_DAY, endDate: addDays(RETREAT_FIRST_DAY, RETREAT_DAYS - 1), startTime: '15:00', startTimeSource: 'host', cityHeard: 'Asheville',
-  guestMode: 'count', guestEstimate: 20, guestCountSource: 'host', guests: [], vendors: [], budget: [], timeline: [], ...over });
-export const SEEDS = Object.freeze({ retreat: RETREAT_SEED });
+export const SEEDS = Object.freeze({ retreat: () => JSON.parse(JSON.stringify(TRIP_SEEDS[TEAM_RETREAT.type])) });
+// RULE GUARD (pure): the seed is filed under the playbook's own type name and spans the days the playbook says a retreat takes
+// (typicalDurationHours, whole days); returns what is wrong, [] when nothing is.
+export const retreatSeedFaults = () => {
+  const ev = SEEDS.retreat(); const need = Math.floor(TEAM_RETREAT.meta.typicalDurationHours / 24); const days = ev.date && ev.endDate ? daysBetween(ev.date, ev.endDate) + 1 : 0;
+  return [ev.type === TEAM_RETREAT.type ? null : 'type ' + ev.type, days >= need ? null : days + ' days, the playbook says ' + need].filter(Boolean);
+};
 export const created = (k) => (SEEDS[k] ? SEEDS[k]() : JSON.parse(fs.readFileSync(CACHE + 'ev-' + k + '.json', 'utf8')));
 // A plan typed the way a host types it (the six types the sentence box files; a Team Retreat is a hand seed, see SEEDS).
 export const SENTENCES = {
@@ -83,13 +86,22 @@ export const LANDS = Object.freeze({ future: 'plan', nodate: 'plan', today: 'day
 // morning and the preview both draw .day-sec), After is [data-after-page] (AfterPage / NeuAfterPage)
 export const STAGE_PAGE = Object.freeze({ plan: { name: 'Next step', mark: '.board[data-shell-view="next"]' }, day: { name: 'The Day', mark: '.day-sec[role="main"]' }, after: { name: 'After', mark: '[data-after-page]' } });
 for (const st of Object.values(LANDS)) if (!STAGES.includes(st) || !STAGE_PAGE[st]) throw new Error('zzHeroHonestyKit: landing stage ' + st + ' is not one of the app\'s STAGES (' + STAGES + ') with a page marker');
-// RULE GUARD (pure): every marker above is still drawn by the app's own source, so a renamed attribute or class fails here, by name, instead of
-// reading as "did not land". The needle is the marker's own attribute or class, taken from the marker string.
-export const markersMissingFromSource = () => {
-  const dir = new URL('../src/', import.meta.url);
-  const src = fs.readdirSync(dir).filter((f) => /\.jsx$/.test(f)).map((f) => fs.readFileSync(new URL(f, dir), 'utf8')).join('\n');
-  return Object.entries(STAGE_PAGE).filter(([, { mark }]) => { const m = /\[(data-[\w-]+)|\.([\w-]+)/.exec(mark); return !src.includes(m[1] || m[2]); }).map(([st]) => st);
-};
+// RULE GUARD (pure): every page marker above is still DRAWN by the app's own JSX: its class(es) and attribute(s) sit on one rendered tag, outside
+// comments and strings of querySelector. Matching a bare word passed on a comment and a querySelector (Opus review 12/23/2026), so the marker's own
+// parts are read from the selector and looked for as JSX attributes (` name` before = / space / > / slash, or className="... name ...").
+const stripComments = (src) => src.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
+export const markerParts = (mark) => ({ classes: [...mark.matchAll(/\.([\w-]+)/g)].map((m) => m[1]), attrs: [...mark.matchAll(/\[([\w-]+)/g)].map((m) => m[1]) });
+export const drawsMarker = (src, mark) => { const { classes, attrs } = markerParts(mark);
+  return stripComments(src).split('\n').some((l) => /<[A-Za-z]/.test(l) && classes.every((c) => new RegExp('className=(?:"[^"]*|\\{\'[^\']*)(?<![\\w-])' + c + '(?![\\w-])').test(l)) && attrs.every((a) => new RegExp('\\s' + a + '(?=[\\s=>/}])').test(l))); };
+export const readAppJsx = () => { const dir = new URL('../src/', import.meta.url); return fs.readdirSync(dir).filter((f) => /\.jsx$/.test(f)).map((f) => fs.readFileSync(new URL(f, dir), 'utf8')).join('\n'); };
+export const markersMissingFromSource = (src = readAppJsx()) => Object.entries(STAGE_PAGE).filter(([, { mark }]) => !drawsMarker(src, mark)).map(([st]) => st);
+// the same source with one stage's marker renamed where it is drawn (its first class, else its first attribute): the red-proof of the guard, for each stage
+export const withMarkerRenamed = (src, stage) => { const { classes, attrs } = markerParts(STAGE_PAGE[stage].mark);
+  return classes.length ? src.replace(new RegExp('(className=(?:"[^"]*|\\{\'[^\']*)(?<![\\w-]))' + classes[0] + '(?![\\w-])', 'g'), '$1' + classes[0] + '-gone') : src.replace(new RegExp('(\\s)' + attrs[0] + '(?=[\\s=>/}])', 'g'), '$1' + attrs[0] + '-gone'); };
+// RULE GUARD (pure): LANDS is what the app's own landingStage() answers for each kind of day, called, not retyped
+const { landingStage } = await loadRootLib('landingStage.js', { bundle: true });
+export const landsDisagree = () => { const now = '2026-12-10'; const ev = { future: { date: addDays(now, 5) }, today: { date: now }, past: { date: addDays(now, -5) }, nodate: {} };
+  return Object.keys(LANDS).filter((k) => landingStage({ event: ev[k], ownPlan: true, now: new Date(now + 'T10:00:00') }) !== LANDS[k]); };
 export const landedOn = (page, kind) => page.locator(STAGE_PAGE[LANDS[kind]].mark).first().isVisible();
 
 // ── seeding and opening ──
