@@ -166,7 +166,8 @@ test('the opened line has ONE source of per-guest figures (the meter sentence) a
 test('an amount of 0 is refused with a reason, and the amount stays', async ({ page }) => {
   const { item, qty } = await open(page);
   await changeAmount(item, 0);
-  await expect(page.getByText('An amount of 0 isn’t kept. To drop this line, use Skip.')).toBeVisible();
+  // the toast AND the live region (announce() fills it 60 ms after the toast) both carry these words: scope to the toast
+  await expect(page.locator('.toast', { hasText: 'An amount of 0 isn’t kept. To drop this line, use Skip.' })).toBeVisible();
   await expect(item.locator('[data-qty-edit]')).toContainText(String(qty));
   expect(((await stored(page)).foodQty || {})).toEqual({});
 });
