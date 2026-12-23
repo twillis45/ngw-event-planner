@@ -54,9 +54,12 @@ describe('Space keeps no dates row and no days row on its whole sheet', () => {
     expect(files.length).toBeGreaterThan(100);
     expect(files).toContain('spaceSheetFixture.mjs');
   });
-  it('only the one openSpaceSheet names either marker (outside comments), and fixtures.mjs defines no second openSpaceSheet', () => {
+  it('only the one openSpaceSheet names either marker (outside comments), and no other e2e file declares an openSpaceSheet', () => {
     expect(files.filter((f) => MARKER.test(stripComments(read(f))))).toEqual(['spaceSheetFixture.mjs']);
-    expect(files.filter((f) => /export const openSpaceSheet\b/.test(stripComments(read(f))))).toEqual(['spaceSheetFixture.mjs']);
+    // MATCHED: `const|let|var|function|async function openSpaceSheet` (exported or local) and a bare `openSpaceSheet =` assignment.
+    // NOT COVERED: `export { x as openSpaceSheet }`, a string-built declaration, destructuring (plain or renamed), `function*`, `import { x as openSpaceSheet }`.
+    const DECL = /\b(?:const|let|var|function)\s+openSpaceSheet\b|\bopenSpaceSheet\s*=(?!=)/;
+    expect(files.filter((f) => DECL.test(stripComments(read(f))))).toEqual(['spaceSheetFixture.mjs']);
   });
   it('the kit names them to assert they are gone: toHaveCount(0), on a sheet it has shown drew', () => {
     const kit = stripComments(read('spaceSheetFixture.mjs'));
