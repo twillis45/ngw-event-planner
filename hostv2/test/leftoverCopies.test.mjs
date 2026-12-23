@@ -78,3 +78,31 @@ describe('leftoverCopies: files that still hold code the diff removed elsewhere'
     expect(r.status).toBe(0);
   });
 });
+
+describe('leftoverCopies: code moved into TWO homes is reported for both, and the summary states what it cannot see', () => {
+  let r2; let b2; let h2;
+  const g = (...a) => { const r = spawnSync('git', ['-C', r2, ...a], { encoding: 'utf8' }); if (r.status !== 0) throw new Error(r.stderr); return r.stdout.trim(); };
+  const w = (f, t) => { fs.mkdirSync(path.dirname(path.join(r2, f)), { recursive: true }); fs.writeFileSync(path.join(r2, f), t); };
+  const c = (m) => { g('add', '-A'); g('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', m); return g('rev-parse', 'HEAD'); };
+  beforeAll(() => {
+    r2 = fs.mkdtempSync(path.join(os.tmpdir(), 'leftover2-'));
+    g('init', '-q');
+    w('e2e/a.spec.mjs', withSeed('a'));
+    b2 = c('base');
+    w('e2e/a.spec.mjs', `import { thanksgiving } from './home1.mjs';\nexport const a = thanksgiving.name;\n`);
+    w('e2e/home1.mjs', SEED);
+    w('e2e/home2.mjs', SEED);
+    h2 = c('the seed moved into two homes');
+  });
+  afterAll(() => { fs.rmSync(r2, { recursive: true, force: true }); });
+  it('both new homes are listed: a second home is a copy, so neither is excused as "the" new home', () => {
+    expect(leftoverCopies(r2, b2, h2).map((h) => h.file).sort()).toEqual(['e2e/home1.mjs', 'e2e/home2.mjs']);
+  });
+  it('the summary says copies the diff itself adds are only found when added twice, and that backtick strings are not matched', () => {
+    const r = spawnSync('node', [SCRIPT, b2, h2, `--repo=${r2}`], { encoding: 'utf8' });
+    expect(r.status).toBe(1);
+    expect(r.stdout).toMatch(/^limits: /m);
+    expect(r.stdout).toMatch(/one new home is not reported/);
+    expect(r.stdout).toMatch(/backticks/);
+  });
+});
