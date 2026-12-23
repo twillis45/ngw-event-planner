@@ -256,7 +256,8 @@ const ASKS = {
   'budget-over': { ev: Qv('over', { totalBudget: 100, budget: [{ id: 'b1', category: 'Food', label: 'Food', estimated: 900, actual: 900, amount: 900, paid: true }] }), want: 'Bring the plan inside your budget.', keys: ['.cta'] },
   guests: { ev: Qv('guests', { guests: [], guestEstimate: 0 }), want: 'Add who’s coming.', keys: ['input.bigval-input'] },
   location: { ev: Qv('town', { venue: '', venueAddress: '', venueConfirmed: false }), want: 'Add your address.', keys: ['input.field', 'button.mini'] },
-  date: { ev: Qv('date', { date: '' }), want: 'Add the day.', keys: ['input.field'] },
+  // Owner ruling 12/22-23/2026: a plan with no day lights ONE key and the hero holds no date input, so the ask's key is the lit .cta ("Pick the day", opens the day sheet), not input.field.
+  date: { ev: Qv('date', { date: '' }), want: 'Add the day.', keys: ['.cta'] },
   'start-time': { ev: Qv('start', { startTime: '', startTimeSource: '' }), want: 'Confirm the start time.', keys: ['input[type="time"]', 'button.mini'] },
   // The seed clears the allergies' OWN flag too: the diets' flag no longer opens the allergy ask (owner, 12/22/2026: allergies and diets are two answers).
   'food-allergy': { ev: Qv('allergy', { dietaryNoted: false, allergiesNoted: false }), want: 'Who has a food allergy?', keys: ['.cta'] },

@@ -16,6 +16,7 @@ import { startTimeFieldWords } from '@app/lib/eventWhen';
 import { tripWord } from '@app/lib/tripCopy';
 import { arrivalWords } from '@app/lib/arrivalWords';
 import { daysUntil, localISO } from '@app/lib/dates';
+import { PICK_THE_DAY } from '@app/lib/eventDates';
 import { engineGo } from './partsEngine.js';
 import { partPathFor, pathStatus } from './partPathFor.js';
 import DoneCard, { neuIsOn } from './DoneCard.jsx';
@@ -35,7 +36,7 @@ const longDate = (iso) => { try { return new Date(String(iso).slice(0, 10) + 'T1
 export default function DatePartPage({ event, engine, a, common, onBack = null }) {
   const neu = neuIsOn();
   const [view, setView] = useState('main');
-  const [sheet, setSheet] = useState(null);   // 'day' | 'range' | 'time' | { poll: option | 'new' }
+  const [sheet, setSheet] = useState(a && a.dayFirst ? 'day' : null);   // 'day' | 'range' | 'time' | { poll: option | 'new' }; the no-day hero's key opens it on 'day'
   // The page's path, from the one builder the sidebar's status reads (partPathFor).
   const { s, path } = partPathFor('date', { event, engine, a });
   const q = s.qs[0] || null;
@@ -90,7 +91,7 @@ export default function DatePartPage({ event, engine, a, common, onBack = null }
     const why = (reason ? reason + '. ' : '') + 'Your invite and the details you send vendors won’t name an hour until you say it’s right.';
     const closeSheet = () => setSheet(null);
     const sheets = (<>
-      {(sheet === 'day' || sheet === 'range') && <NeuDaySheet key={sheet} event={event} a={a} isPlan title={hasDay ? 'Move everything' : 'Pick the day'} from0={event.date || ''} to0={committedEnd} onCommit={(f, t) => a.commitDates(f, t)} onClose={closeSheet} />}
+      {(sheet === 'day' || sheet === 'range') && <NeuDaySheet key={sheet} event={event} a={a} isPlan title={hasDay ? 'Move everything' : PICK_THE_DAY} from0={event.date || ''} to0={committedEnd} onCommit={(f, t) => a.commitDates(f, t)} onClose={closeSheet} />}
       {sheet === 'time' && <NeuTimeSheet title={timeAsk} why={s.proposal && !hasTime ? s.proposal.why : ''} start={event.startTime || ''} proposal={s.proposal && s.proposal.hhmm} onSet={(hhmm) => a.useTime(hhmm)} onClose={closeSheet} />}
       {sheet && typeof sheet === 'object' && sheet.poll && (() => {
         const o = sheet.poll === 'new' ? null : sheet.poll;
@@ -124,7 +125,7 @@ export default function DatePartPage({ event, engine, a, common, onBack = null }
     if (!hasDay) {
       ask = sats.length
         ? <NeuDateAsk kicker="Ask · the day" q={'Which Saturday in ' + a.monthLabel + '?'} why={'You said ' + a.monthLabel + '. Every countdown, deadline and shopping window counts back from it.'} tiles={sats} onTile={(x) => a.commitDates(x, '')} more="Another day" onMore={() => setSheet('day')} />
-        : <NeuDateAsk kicker="Ask · the day" q="Which day is it?" why="Every countdown, deadline and shopping window counts back from it." keyLabel="Pick the day" onKey={() => setSheet('day')} />;
+        : <NeuDateAsk kicker="Ask · the day" q="Which day is it?" why="Every countdown, deadline and shopping window counts back from it." keyLabel={PICK_THE_DAY} onKey={() => setSheet('day')} />;
     } else if (!s.timeDone) {
       const unsure = hasTime;
       ask = <NeuDateAsk kicker={unsure ? 'We set this one, not you' : 'Ask · the time'} q={unsure ? (timeWord === 'Dinner' ? 'Is dinner at ' + t12 + ' right?' : 'Is ' + t12 + ' right?') : timeAsk}

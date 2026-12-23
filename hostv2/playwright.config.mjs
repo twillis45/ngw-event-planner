@@ -100,6 +100,8 @@ const SELF_PINNED = [
   '**/theDesktopNextStep.spec.mjs',
   // Its own viewports, 1440x900, 1180x820, 820x1180, 390x844 and three sideways phones (the hero tells the truth: late rows, the calm entry's wait line, the budget key sideways; ?neu=1, audit 12/14/2026).
   '**/heroTellsTheTruth.spec.mjs',
+  // Its own viewports, 1440x900 and 390x844, dark and light (a plan with no day lights one key, "Pick the day", that opens the day sheet; no date inputs on the hero; owner 12/22-23/2026).
+  '**/theNoDateHeroHasOneKey.spec.mjs',
   // Its own viewports, 1440x900, 1180x820, 820x1180 and 390x844, dark and light (the seating ask has a door: the Next step hero over a confirmed guest with no seat opens Seats; the sweep over every other ask that no hero is a dead end; ?neu=1, owner 12/15/2026).
   '**/theSeatAskHasADoor.spec.mjs',
   // Its own viewports, 1440x900, 1180x820 and 390x844, dark and light (the Guests header + and ⋯ open their sheets on the pair look; owner 12/15/2026).

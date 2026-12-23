@@ -6,7 +6,7 @@
 // the poll through patchEvent (a.poll.write, a.usePoll). The native date and time inputs are not on this page.
 import { useState } from 'react';
 import Sheet from '@app/guestsKit/Sheet.jsx';
-import { dateEditorSays } from '@app/lib/eventDates';
+import { dateEditorSays, PICK_THE_DAY } from '@app/lib/eventDates';
 import { localISO, spanNights } from '@app/lib/dates';
 
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -100,7 +100,7 @@ export function NeuDaySheet({ event, a, title, from0, to0, isPlan, commitLabel, 
   const nights = from && to ? spanNights({ date: from, endDate: to }) : 0;
   const label = commitLabel
     ? commitLabel(from, to)
-    : !from ? 'Pick the day' : (event.date ? (to && nights > 0 ? says.button || 'Move everything to these dates' : 'Move everything to ' + shortDay(from)) : (to && nights > 0 ? 'Set ' + shortDay(from) + ' to ' + shortDay(to) : 'Set it for ' + shortDay(from)));
+    : !from ? PICK_THE_DAY : (event.date ? (to && nights > 0 ? says.button || 'Move everything to these dates' : 'Move everything to ' + shortDay(from)) : (to && nights > 0 ? 'Set ' + shortDay(from) + ' to ' + shortDay(to) : 'Set it for ' + shortDay(from)));
   return (
     <Sheet label={title} onDone={onClose}>
       <div className="grabber" aria-hidden="true" />

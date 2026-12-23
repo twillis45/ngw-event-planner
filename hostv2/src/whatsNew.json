@@ -2,6 +2,15 @@
   {
     "date": "2026-12-23",
     "through": "next",
+    "headline": "A plan with no day has one key: Pick the day",
+    "bullets": [
+      "When a plan has no date yet, the Next step card now has one key, \u201cPick the day\u201d, in place of the two date boxes. It opens the same day picker the Date & time page uses.",
+      "Pick one day or a first and last day, then save. Cancel saves nothing."
+    ]
+  },
+  {
+    "date": "2026-12-23",
+    "through": "next",
     "headline": "Late calls open Calls to make",
     "bullets": [
       "On a desktop, when every late item in Today\u2019s session is a call, tapping \u201cN late\u201d opens Calls to make, where each late call is marked and can be answered.",

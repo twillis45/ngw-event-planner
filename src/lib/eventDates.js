@@ -119,6 +119,13 @@ export function eventSpanLabel(event) {
 }
 
 /**
+ * The label of the one key a plan with no day lights (owner 12/22-23/2026): the Next-step hero's key and the Date & time page's ask both
+ * open the day sheet under it, and the sheet's own key says it too until a day is picked. ONE source: nothing types these words
+ * (test/theDayKeyHasOneLabel.test.mjs).
+ */
+export const PICK_THE_DAY = 'Pick the day';
+
+/**
  * dateEditorSays({ dateShown, endShown, datesToConfirm, dirty })
  *   -> { line, button, guard, date, endDate }
  *
