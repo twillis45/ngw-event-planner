@@ -1,0 +1,47 @@
+// ─── A SHORT TABLET'S RAIL KEEPS SEARCH AND THE FOOT IN VIEW (owner 12/4/2026 UX_12 "the iPad keeps its sidebar Search row"; UX_13 lists 1180x820) ───
+// Commit 3e5b1c5fe (12/18) made the whole rail scroll under 900px of height, so at 1180x820 Search sat at 1158, below the fold (scrollHeight 1256 vs clientHeight 764).
+// The fix lives in the same media band: from 600px to 899px of height Search and the foot are pinned to the rail's bottom (sticky, opaque, token offsets), and the
+// keys scroll under them. Below 600px the pinned pair would leave too little room for the keys, so the rail scrolls as one there. The cutoff itself stays at 899
+// (e2e/railKeysReachable.spec.mjs requires the whole rail to scroll under 900). This test reads the stylesheet; the pixels are measured by e2e/planListsMatch.spec.mjs
+// (Search and the foot in view) and e2e/railKeysReachable.spec.mjs (no key stays behind the pinned pair).
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { declarations, literals } from '../scripts/neuLiteralCensus.mjs';
+
+const CSS = fs.readFileSync(path.join(__dirname, '..', 'src', 'neu-panel-top.css'), 'utf8');
+const decls = declarations(CSS);
+const BAND = /^@media \(min-height:\s*600px\) and \(max-height:\s*899px\)$/;
+const inBand = decls.filter((d) => BAND.test(d.ctx.split(' >> ')[0]));
+const val = (sel, prop) => { const d = inBand.find((x) => x.prop === prop && x.ctx.split(' >> ').pop().replace(/^(\[data-neu\])+/, '').endsWith(sel)); return d && d.value; };
+const PREFIX = '[data-shell="side"][data-rail="1"] > .srail';
+
+describe('from 600 to 899px tall the rail pins Search and the foot at its bottom', () => {
+  it('(premise) the band exists, and the whole-rail scroll under 900 is still there', () => {
+    expect(inBand.length, 'a media band min-height 600 and max-height 899 in neu-panel-top.css').toBeGreaterThan(0);
+    const whole = decls.find((d) => /^@media \(max-height:\s*899px\)$/.test(d.ctx.split(' >> ')[0]) && d.prop === 'overflow-y' && /\[data-shell="side"\]\[data-rail="1"\] > \.srail$/.test(d.ctx.split(' >> ').pop()));
+    expect(whole && whole.value, 'the cutoff stays: the whole rail scrolls under 900px (railKeysReachable)').toMatch(/auto/);
+  });
+  it('Search and the foot are sticky, opaque with the rail\'s surface token', () => {
+    for (const sel of [`${PREFIX} .srail-find`, `${PREFIX} .srail-g:last-child`]) {
+      expect(val(sel, 'position'), sel + ' is pinned').toBe('sticky');
+      expect(val(sel, 'background'), sel + ' is opaque, the rail\'s own surface').toBe('var(--neu-c-page)');
+    }
+  });
+  it('the foot sits at the rail\'s own bottom inset; Search sits above the foot by tokens', () => {
+    expect(val(`${PREFIX} .srail-g:last-child`, 'bottom')).toBe('var(--neu-sp-sideInY)');
+    const find = val(`${PREFIX} .srail-find`, 'bottom');
+    expect(find, 'Search clears the foot: inset + the foot\'s height + the gap').toMatch(/var\(--neu-sp-sideInY\)/);
+    expect(find).toMatch(/var\(--neu-rail-foot\)/);
+    expect(find).toMatch(/var\(--neu-sp-sideGap\)/);
+    expect(val(PREFIX, '--neu-rail-foot'), 'the foot\'s height is two tap rows and one gap, from tokens').toMatch(/var\(--neu-sz-tap\).*var\(--neu-sp-sideGap\)/);
+  });
+  it('a key scrolled into view (focus, scrollIntoView) clears the pinned pair', () => {
+    const sp = val(PREFIX, 'scroll-padding-bottom');
+    expect(sp, 'scroll-padding-bottom on the rail').toBeTruthy();
+    for (const t of ['--neu-sp-sideInY', '--neu-rail-foot', '--neu-sp-sideGap', '--neu-sz-tap']) expect(sp + ' ' + (val(PREFIX, '--neu-rail-pin') || '')).toContain(t);
+  });
+  it('no bare px / rem / ms / hex / z-index in the band: tokens only', () => {
+    expect(inBand.flatMap(literals), 'a literal in the pinned band').toEqual([]);
+  });
+});

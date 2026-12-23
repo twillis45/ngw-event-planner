@@ -5,9 +5,11 @@
 // container (overflow auto/scroll, inside the sidebar) can bring it fully inside. SELF-PINNED (playwright.config.mjs): it sets its own sizes.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 
-const SIZES = [[860, 430], [1024, 768], [1180, 820], [1280, 720], [1366, 768], [1440, 900]];
+// The third number is how many of the rail's doors are pinned to its bottom (Search and the foot) at that height: two from 600 to 899 tall (neu-panel-top.css,
+// pinned by test/theShortRailPinsSearchAndTheFoot.test.mjs), none above and below. A key may never stay behind a pinned door.
+const SIZES = [[860, 430, 0], [1024, 768, 2], [1180, 820, 2], [1280, 720, 2], [1366, 768, 2], [1440, 900, 0]];
 
-for (const [w, h] of SIZES)
+for (const [w, h, pinned] of SIZES)
   test(`every sidebar key is seen or scrolled to, Venue open — ${w}x${h}`, async ({ page }) => {
     test.setTimeout(120_000);
     await page.setViewportSize({ width: w, height: h });
@@ -37,8 +39,11 @@ for (const [w, h] of SIZES)
     });
     if (shape.tall) expect(shape.cut, 'tall enough: Calendar and Calls are fully shown').toEqual([]);
     else { expect(shape.railScrolls, 'short: the whole sidebar scrolls').toBe(true); expect(shape.gridScrolls, 'short: the key grid is not its own small scroller').toBe(false); }
-    const bad = await page.evaluate(() => {
+    const bad = await page.evaluate((pinnedCount) => {
       const rail = document.querySelector('.stagewrap[data-rail="1"] .srail'); const rb = rail.getBoundingClientRect(); const out = [];
+      const pins = [...rail.querySelectorAll('.srail-find, .srail-g:last-child')].filter((e) => getComputedStyle(e).position === 'sticky');
+      if (pins.length !== pinnedCount) out.push(`${pins.length} doors are pinned to the sidebar's bottom, expected ${pinnedCount}`);
+      const hidden = (r, el) => pins.some((p) => { if (p.contains(el)) return false; const b = p.getBoundingClientRect(); return r.top < b.bottom - 0.5 && r.bottom > b.top + 0.5; });
       const stage = rail.parentElement.getBoundingClientRect();
       if (rb.bottom > stage.bottom + 1) out.push(`the sidebar ends at ${Math.round(rb.bottom)}, below the stage's ${Math.round(stage.bottom)}`);
       const inside = (r, box) => r.top >= box.top - 0.5 && r.bottom <= box.bottom + 0.5;
@@ -46,14 +51,15 @@ for (const [w, h] of SIZES)
       for (const el of rail.querySelectorAll('button, a, [role="button"]')) {
         const r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4) continue;
         const nm = (el.textContent || el.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 24);
-        if (inside(r, rb)) { const sc = scroller(el); if (!sc || inside(r, sc.getBoundingClientRect())) continue; }
+        if (inside(r, rb) && !hidden(r, el)) { const sc = scroller(el); if (!sc || inside(r, sc.getBoundingClientRect())) continue; }
         const sc = scroller(el);
         if (!sc) { out.push(`"${nm}" is cut off by the sidebar's edge and nothing scrolls to it`); continue; }
         el.scrollIntoView({ block: 'nearest' });
         const r2 = el.getBoundingClientRect();
         if (!inside(r2, sc.getBoundingClientRect()) || !inside(r2, rb)) out.push(`"${nm}" still cut off after scrolling the key area`);
+        else if (hidden(r2, el)) out.push(`"${nm}" stays behind a pinned door after scrolling the key area`);
       }
       return out;
-    });
+    }, pinned);
     expect(bad, 'each sidebar key is inside the sidebar, or the key area scrolls it into view').toEqual([]);
   });
