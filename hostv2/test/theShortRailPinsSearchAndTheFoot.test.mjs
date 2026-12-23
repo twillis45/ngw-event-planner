@@ -28,13 +28,13 @@ describe('from 600 to 899px tall the rail pins Search and the foot at its bottom
       expect(val(sel, 'background'), sel + ' is opaque, the rail\'s own surface').toBe('var(--neu-c-page)');
     }
   });
-  it('the foot sits at the rail\'s own bottom inset; Search sits above the foot by tokens', () => {
-    expect(val(`${PREFIX} .srail-g:last-child`, 'bottom')).toBe('var(--neu-sp-sideInY)');
+  it('the foot sits at the rail\'s content edge (sticky offsets already stop at the rail\'s padding); Search sits above the foot by tokens, and neither adds the inset a second time', () => {
+    // MEASURED 12/23 (logs-R/mine-legend-cb20ec26b50c.log, 1180x820): rail bottom 792, padding 22, foot bottom 748 = 792 - 22 - 22 with `bottom:var(--neu-sp-sideInY)`: Chrome measures a sticky
+    // offset from the scroll container's content edge, so the inset was counted twice and the pinned pair stood 22px taller than scroll-padding-bottom cleared.
+    expect(val(`${PREFIX} .srail-g:last-child`, 'bottom')).toBe('0');
     const find = val(`${PREFIX} .srail-find`, 'bottom');
-    expect(find, 'Search clears the foot: inset + the foot\'s height + the gap').toMatch(/var\(--neu-sp-sideInY\)/);
-    expect(find).toMatch(/var\(--neu-rail-foot\)/);
-    expect(find).toMatch(/var\(--neu-sp-sideGap\)/);
-    expect(val(PREFIX, '--neu-rail-foot'), 'the foot\'s height is two tap rows and one gap, from tokens').toMatch(/var\(--neu-sz-tap\).*var\(--neu-sp-sideGap\)/);
+    expect(find, 'Search clears the foot: the foot\'s height + the gap').toBe('calc(var(--neu-rail-foot) + var(--neu-sp-sideGap))');
+    expect(val(PREFIX, '--neu-rail-foot'), 'the foot\'s height is two tap rows and one gap, from tokens (measured 98 = 2 x 46 + 6 at base)').toMatch(/var\(--neu-sz-tap\).*var\(--neu-sp-sideGap\)/);
   });
   it('a key scrolled into view (focus, scrollIntoView) clears the pinned pair', () => {
     const sp = val(PREFIX, 'scroll-padding-bottom');

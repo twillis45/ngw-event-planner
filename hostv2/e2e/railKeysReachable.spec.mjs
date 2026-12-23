@@ -43,7 +43,9 @@ for (const [w, h, pinned] of SIZES)
       const rail = document.querySelector('.stagewrap[data-rail="1"] .srail'); const rb = rail.getBoundingClientRect(); const out = [];
       const pins = [...rail.querySelectorAll('.srail-find, .srail-g:last-child')].filter((e) => getComputedStyle(e).position === 'sticky');
       if (pins.length !== pinnedCount) out.push(`${pins.length} doors are pinned to the sidebar's bottom, expected ${pinnedCount}`);
-      const hidden = (r, el) => pins.some((p) => { if (p.contains(el)) return false; const b = p.getBoundingClientRect(); return r.top < b.bottom - 0.5 && r.bottom > b.top + 0.5; });
+      const behind = (r, el) => pins.find((p) => { if (p.contains(el)) return false; const b = p.getBoundingClientRect(); return r.top < b.bottom - 0.5 && r.bottom > b.top + 0.5; });
+      const hidden = (r, el) => !!behind(r, el);
+      const span = (b) => Math.round(b.top) + '-' + Math.round(b.bottom);
       const stage = rail.parentElement.getBoundingClientRect();
       if (rb.bottom > stage.bottom + 1) out.push(`the sidebar ends at ${Math.round(rb.bottom)}, below the stage's ${Math.round(stage.bottom)}`);
       const inside = (r, box) => r.top >= box.top - 0.5 && r.bottom <= box.bottom + 0.5;
@@ -57,7 +59,7 @@ for (const [w, h, pinned] of SIZES)
         el.scrollIntoView({ block: 'nearest' });
         const r2 = el.getBoundingClientRect();
         if (!inside(r2, sc.getBoundingClientRect()) || !inside(r2, rb)) out.push(`"${nm}" still cut off after scrolling the key area`);
-        else if (hidden(r2, el)) out.push(`"${nm}" stays behind a pinned door after scrolling the key area`);
+        else if (hidden(r2, el)) { const p = behind(r2, el); out.push(`"${nm}" (${span(r2)}) stays behind a pinned door (${p.className.split(' ')[0]} ${span(p.getBoundingClientRect())}) after scrolling the key area`); }
       }
       return out;
     }, pinned);
