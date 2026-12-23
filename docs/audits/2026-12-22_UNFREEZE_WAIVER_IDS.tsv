@@ -1,0 +1,91 @@
+id	group	current_error
+everyTapIsFortyFourSquare.spec.mjs::the controls audit 2 measured under 44 (390, touch) > Wanda: the Guests chips and field, the vendors bar, The Day's Menu, After's money rows::mobile	NEWFAIL	Error: premise: .conflictbar is on screen
+zzHeroHonestyA.spec.mjs::state couples budget 1440x900::mobile	NEWFAIL	Error: couples-budget-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state couples budget 390x844 touch::mobile	NEWFAIL	Error: couples-budget-390x844 touch H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state elopement budget 1440x900::mobile	NEWFAIL	Error: elopement-budget-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state elopement budget 390x844 touch::mobile	NEWFAIL	Error: elopement-budget-390x844 touch H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state group budget 1440x900::mobile	NEWFAIL	Error: group-budget-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state group budget 390x844 touch::mobile	NEWFAIL	Error: group-budget-390x844 touch H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state couples over D::mobile	NEWFAIL	Error: couples-over-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state couples budget 1440x900::landscape	NEWFAIL	Error: couples-budget-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state couples budget 390x844 touch::landscape	NEWFAIL	Error: couples-budget-390x844 touch H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state elopement budget 1440x900::landscape	NEWFAIL	Error: elopement-budget-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state elopement budget 390x844 touch::landscape	NEWFAIL	Error: elopement-budget-390x844 touch H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state group budget 1440x900::landscape	NEWFAIL	Error: group-budget-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state group budget 390x844 touch::landscape	NEWFAIL	Error: group-budget-390x844 touch H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state couples over D::landscape	NEWFAIL	Error: couples-over-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state couples budget 1440x900::tablet	NEWFAIL	Error: couples-budget-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state couples budget 390x844 touch::tablet	NEWFAIL	Error: couples-budget-390x844 touch H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state elopement budget 1440x900::tablet	NEWFAIL	Error: elopement-budget-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state elopement budget 390x844 touch::tablet	NEWFAIL	Error: elopement-budget-390x844 touch H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state group budget 1440x900::tablet	NEWFAIL	Error: group-budget-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state group budget 390x844 touch::tablet	NEWFAIL	Error: group-budget-390x844 touch H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state couples over D::tablet	NEWFAIL	Error: couples-over-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state couples budget 1440x900::tablet-land	NEWFAIL	Error: couples-budget-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state couples budget 390x844 touch::tablet-land	NEWFAIL	Error: couples-budget-390x844 touch H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state elopement budget 1440x900::tablet-land	NEWFAIL	Error: elopement-budget-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state elopement budget 390x844 touch::tablet-land	NEWFAIL	Error: elopement-budget-390x844 touch H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state group budget 1440x900::tablet-land	NEWFAIL	Error: group-budget-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state group budget 390x844 touch::tablet-land	NEWFAIL	Error: group-budget-390x844 touch H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state couples over D::tablet-land	NEWFAIL	Error: couples-over-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state couples budget 1440x900::tablet-tall	NEWFAIL	Error: couples-budget-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state couples budget 390x844 touch::tablet-tall	NEWFAIL	Error: couples-budget-390x844 touch H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state elopement budget 1440x900::tablet-tall	NEWFAIL	Error: elopement-budget-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state elopement budget 390x844 touch::tablet-tall	NEWFAIL	Error: elopement-budget-390x844 touch H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state group budget 1440x900::tablet-tall	NEWFAIL	Error: group-budget-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state group budget 390x844 touch::tablet-tall	NEWFAIL	Error: group-budget-390x844 touch H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state couples over D::tablet-tall	NEWFAIL	Error: couples-over-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+eachPartHasItsPage.spec.mjs::1440: from 1440 Start to finish is its own open column beside the page::desktop	NEWFAIL	Error: locator.evaluate: TypeError: Cannot read properties of null (reading 'getBoundingClientRect')
+eachPartHasItsPage.spec.mjs::1920: from 1440 Start to finish is its own open column beside the page::desktop	NEWFAIL	Error: locator.evaluate: TypeError: Cannot read properties of null (reading 'getBoundingClientRect')
+heroTellsTheTruth.spec.mjs::R3b keyboard address 844x390: the field and its key stay in view at 60 percent height::desktop	NEWFAIL	Error: the field is there
+heroTellsTheTruth.spec.mjs::R3b keyboard address 740x360: the field and its key stay in view at 60 percent height::desktop	NEWFAIL	Error: the field is there
+heroTellsTheTruth.spec.mjs::R3b keyboard address 667x375: the field and its key stay in view at 60 percent height::desktop	NEWFAIL	Error: the field is there
+lightLipIsClear.spec.mjs::the lip in light and dark at 1440::desktop	NEWFAIL	Error: the same dark keys are reached as in the baseline
+lightLipIsClear.spec.mjs::the lip in light and dark at 820::desktop	NEWFAIL	Error: the same dark keys are reached as in the baseline
+lightLipIsClear.spec.mjs::the lip in light and dark at 1180::desktop	NEWFAIL	Error: the same dark keys are reached as in the baseline
+neuFoodPriceChain.spec.mjs::an amount of 0 is refused with a reason, and the amount stays::desktop	NEWFAIL	Error: expect(locator).toBeVisible() failed
+planListsMatch.spec.mjs::Food selected, Venue next: the bar is on Food and Venue keeps its next look, 1440x900, dark::desktop	NEWFAIL	Error: the Next step asks for the venue
+planListsMatch.spec.mjs::Food selected, Venue next: the bar is on Food and Venue keeps its next look, 1180x820, dark::desktop	NEWFAIL	Error: the Next step asks for the venue
+theDinnerInsideTheTrip.spec.mjs::the dinner sheet only links out, and shows the step-free check::desktop	NEWFAIL	Test timeout of 30000ms exceeded.
+theSplashPeriodDrops.spec.mjs::the period drops at 1920x1080, depth dark::desktop	NEWFAIL	Error: by the end of the entrance
+theSplashPeriodDrops.spec.mjs::the period drops at 2560x1440, depth dark::desktop	NEWFAIL	Error: by the end of the entrance
+theSplashPeriodDrops.spec.mjs::the period drops at 1920x1080, depth light::desktop	NEWFAIL	Error: by the end of the entrance
+theSplashPeriodDrops.spec.mjs::the period drops at 2560x1440, depth light::desktop	NEWFAIL	Error: by the end of the entrance
+zzHeroHonestyA.spec.mjs::state couples budget 1440x900::desktop	NEWFAIL	Error: couples-budget-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state couples budget 390x844 touch::desktop	NEWFAIL	Error: couples-budget-390x844 touch H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state elopement budget 1440x900::desktop	NEWFAIL	Error: elopement-budget-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state elopement budget 390x844 touch::desktop	NEWFAIL	Error: elopement-budget-390x844 touch H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state group budget 1440x900::desktop	NEWFAIL	Error: group-budget-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state group budget 390x844 touch::desktop	NEWFAIL	Error: group-budget-390x844 touch H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state couples over D::desktop	NEWFAIL	Error: couples-over-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state couples budget 1440x900::wide	NEWFAIL	Error: couples-budget-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state couples budget 390x844 touch::wide	NEWFAIL	Error: couples-budget-390x844 touch H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state elopement budget 1440x900::wide	NEWFAIL	Error: elopement-budget-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state elopement budget 390x844 touch::wide	NEWFAIL	Error: elopement-budget-390x844 touch H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state group budget 1440x900::wide	NEWFAIL	Error: group-budget-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state group budget 390x844 touch::wide	NEWFAIL	Error: group-budget-390x844 touch H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+zzHeroHonestyA.spec.mjs::state couples over D::wide	NEWFAIL	Error: couples-over-1440x900 H1 exactly one primary hero action is emphasized on Next step: expected 1, got 0
+lightLipIsClear.spec.mjs::the lip in light and dark at 390::mobile	DIFFERENT	Error: the same dark keys are reached as in the baseline
+zzHeroHonestyA.spec.mjs::state couples allDone D::mobile	DIFFERENT	Error: couples-allDone-1440x900 P1 "calm line" (3 of 6) equals the list beneath (What’s counted list (rows): 5 of 8): ex
+zzHeroHonestyA.spec.mjs::state couples allDone D::landscape	DIFFERENT	Error: couples-allDone-1440x900 P1 "calm line" (3 of 6) equals the list beneath (What’s counted list (rows): 5 of 8): ex
+zzHeroHonestyA.spec.mjs::state couples allDone D::tablet	DIFFERENT	Error: couples-allDone-1440x900 P1 "calm line" (3 of 6) equals the list beneath (What’s counted list (rows): 5 of 8): ex
+zzHeroHonestyA.spec.mjs::state couples allDone D::tablet-land	DIFFERENT	Error: couples-allDone-1440x900 P1 "calm line" (3 of 6) equals the list beneath (What’s counted list (rows): 5 of 8): ex
+zzHeroHonestyA.spec.mjs::state couples allDone D::tablet-tall	DIFFERENT	Error: couples-allDone-1440x900 P1 "calm line" (3 of 6) equals the list beneath (What’s counted list (rows): 5 of 8): ex
+everyCtaLandsOnItsFieldWithTheHalo.spec.mjs::the Next-step hero's title is the step, its button opens that step's screen, 1440x900 mouse::desktop	DIFFERENT	Error: the headline lost the step's verb: Your stay
+everyCtaLandsOnItsFieldWithTheHalo.spec.mjs::the Next-step hero's title is the step, its button opens that step's screen, 390x844 touch::desktop	DIFFERENT	Error: the headline lost the step's verb: Your stay
+everyCtaLandsOnItsFieldWithTheHalo.spec.mjs::the Next-step hero's title is the step, its button opens that step's screen, 820x1180 iPad portrait touch::desktop	DIFFERENT	Error: the headline lost the step's verb: Your stay
+everyCtaLandsOnItsFieldWithTheHalo.spec.mjs::the Next-step hero's title is the step, its button opens that step's screen, 1180x820 iPad landscape touch::desktop	DIFFERENT	Error: the headline lost the step's verb: Your stay
+heroTellsTheTruth.spec.mjs::R3b ask location 844x390: its key and field are inside the fold, uncovered::desktop	DIFFERENT	Error: the seed draws the ask it names
+heroTellsTheTruth.spec.mjs::R3b ask location 740x360: its key and field are inside the fold, uncovered::desktop	DIFFERENT	Error: the seed draws the ask it names
+heroTellsTheTruth.spec.mjs::R3b ask location 667x375: its key and field are inside the fold, uncovered::desktop	DIFFERENT	Error: the seed draws the ask it names
+planListsMatch.spec.mjs::Food selected, Venue next: the bar is on Food and Venue keeps its next look, 1440x900, light::desktop	DIFFERENT	Error: the Next step asks for the venue
+planListsMatch.spec.mjs::Food selected, Venue next: the bar is on Food and Venue keeps its next look, 1180x820, light::desktop	DIFFERENT	Error: the Next step asks for the venue
+theDesktopNextStep.spec.mjs::Next step at 1440x900 is the parts bar, one plate with its question, the waiting tile and a carved "Then" list::desktop	DIFFERENT	Error: expect(locator).toHaveText(expected) failed
+theDesktopNextStep.spec.mjs::Next step at 1180x820 is the parts bar, one plate with its question, the waiting tile and a carved "Then" list::desktop	DIFFERENT	Error: expect(locator).toHaveText(expected) failed
+theNextStepKeepsItsWordBudget.spec.mjs::Next step, the budget question: measured against the 40-word budget (ratchet)::desktop	DIFFERENT	Error: Tuesday, January 26 34 days Sam turns 40 Birthday 3 of 5 basics set What’s counted How much do you want to spend?
+zzHeroHonestyA.spec.mjs::state couples allDone D::desktop	DIFFERENT	Error: couples-allDone-1440x900 P1 "calm line" (3 of 6) equals the list beneath (What’s counted list (rows): 5 of 8): ex
+zzHeroHonestyA.spec.mjs::state couples allDone D::wide	DIFFERENT	Error: couples-allDone-1440x900 P1 "calm line" (3 of 6) equals the list beneath (What’s counted list (rows): 5 of 8): ex
+nothingIsUnreadableInLight.spec.mjs::every word on the plan clears AA — dark::tablet-land	CONTRAST	Error: # text nodes below AA in dark
+nothingIsUnreadableInLight.spec.mjs::every word on the plan clears AA — dark::tablet-tall	CONTRAST	Error: # text nodes below AA in dark
+nothingIsUnreadableInLight.spec.mjs::every word on the plan clears AA — dark::desktop	CONTRAST	Error: # text nodes below AA in dark
+nothingIsUnreadableInLight.spec.mjs::every word on the plan clears AA — dark::wide	CONTRAST	Error: # text nodes below AA in dark
