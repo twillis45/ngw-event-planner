@@ -16,8 +16,8 @@
 // so timers still run.
 // Case-insensitive on the date line: the phone writes it in plain words
 // (T2, owner 11/27/2026), wider screens in capitals; the words are the check.
-import { test, expect, settled, openSectionByName, openAllPhases, identityLine, partTitle, partSurface, openDateEditor, openSpaceSheet } from './fixtures.mjs';
-import { SANTA_FE, SANTA_FE_DATES, spanWords, daysIn, eachDay } from './tripDatesKit.mjs';
+import { test, expect, settled, openSectionByName, openAllPhases, identityLine, partTitle, partSurface, openDateEditor, openSpacePage, openSpaceSheet } from './fixtures.mjs';
+import { SANTA_FE, SANTA_FE_DATES, spanWords, nightsOf, daysIn, eachDay, identityRange } from './tripDatesKit.mjs';
 
 // The dates each sentence must produce, once. Every span, day count and calendar
 // day below is derived from these, never typed again (fixtures: spanWords, daysIn, eachDay).
@@ -44,9 +44,9 @@ const openPlan = async (page) => {
   await page.getByRole('button', { name: /^Open your plan$/ }).click();
   await settled(page);
 };
-// Space keeps no dates row any more (owner, 12/18/2026, Space Option 2): the dates are
-// read and set in Date & time, the day count is read in Your days. Both go through the
-// kit's own door walk (fixtures: openDateEditor, openSectionByName).
+// Space's whole sheet keeps no dates row any more (owner, 12/18/2026, Space Option 2): the dates are read and set in Date & time,
+// the day count is read in Your days (kit: openDateEditor, openSectionByName). Space's PART PAGE still lists both as link rows.
+const spaceRow = async (page, row) => (await openSpacePage(page)).locator(`[data-row="${row}"]`);
 const readYourDays = async (page) => {
   await openSectionByName(page, 'Your days');
   await expect(partTitle(page)).toHaveText('Your days');
@@ -66,7 +66,7 @@ test('a trip with two dates is a group trip, and every screen says Dec 3–6', a
   await expect(revealCard(page, 'Your Event')).toContainText(spanWords(NASHVILLE.date, NASHVILLE.endDate));
 
   await openPlan(page);
-  await expect(identityLine(page)).toContainText(/DEC 3–DEC 6/i, { useInnerText: true });
+  await expect(identityLine(page)).toContainText(identityRange(NASHVILLE.date, NASHVILLE.endDate), { useInnerText: true });
   // The dates are read in Date & time, the days in Your days; a Group Trip's Space door is its own page ("Helpers & gear", sectionDirectory VOICE.trip).
   await expect(await openDateEditor(page)).toContainText(spanWords(NASHVILLE.date, NASHVILLE.endDate));
   await closeSheet(page);
@@ -109,10 +109,10 @@ test('the Santa Fe 80th: the dates are set once at creation and nothing asks for
 
   // The reveal names the span and the stay counts its nights.
   await expect(revealCard(page, 'Your Event')).toContainText(spanWords(SF.date, SF.endDate));
-  await expect(revealCard(page, 'Where Everyone Stays')).toContainText(spanWords(SF.date, SF.endDate).match(/\d+ nights?/)[0] + ' to cover');
+  await expect(revealCard(page, 'Where Everyone Stays')).toContainText(nightsOf(SF.date, SF.endDate) + ' nights to cover');
 
   await openPlan(page);
-  await expect(identityLine(page)).toContainText(new RegExp(spanWords(SF.date, SF.endDate).replace(/ \(.*$/, '').replace('–', '–JUN '), 'i'), { useInnerText: true });
+  await expect(identityLine(page)).toContainText(identityRange(SF.date, SF.endDate), { useInnerText: true });
 
   // The board: no hero, chip or card asks for the date again.
   await expect(page.locator('body')).not.toContainText(DATE_ASKS);
@@ -134,7 +134,13 @@ test('the Santa Fe 80th: the dates are set once at creation and nothing asks for
   await settled(page);
   await expect(partTitle(page)).toHaveText('Date & time');
   await closeSheet(page);
-  // Space holds neither: no dates row, no date input, no days row.
+  // Space's page shows the same range and its row is the door to the one place that sets it; its whole sheet keeps no date or days row.
+  const dates = await spaceRow(page, 'dates');
+  await expect(dates).toContainText(spanWords(SF.date, SF.endDate));
+  await dates.click();
+  await settled(page);
+  await expect(partTitle(page)).toHaveText('Date & time');
+  await closeSheet(page);
   await openSpaceSheet(page);
   await closeSheet(page);
 
@@ -166,9 +172,10 @@ test('the range is set in Date & time, From – To, and Space follows it', async
   await settled(page);
   expect((await savedEvent(page)).endDate).toBe(SF_LATER_END);
   await closeSheet(page);
-  // Your days follows the saved end date; Space still holds no date of its own.
+  // Your days and Space's page follow the saved end date; Space's whole sheet still holds no date of its own.
   await expect(await readYourDays(page)).toContainText(daysIn(SF.date, SF_LATER_END) + ' days');
   await closeSheet(page);
+  await expect(await spaceRow(page, 'dates')).toContainText(spanWords(SF.date, SF_LATER_END));
   await openSpaceSheet(page);
 });
 
@@ -193,5 +200,5 @@ test('a weekend with no stated days asks for the range, never guesses the last d
   expect([ev.date, ev.endDate, ev.datesToConfirm]).toEqual([REUNION.moved, REUNION.movedEnd, null]);
   await expect(sheet.locator('[data-dates-owed]')).toHaveCount(0);
   await closeSheet(page);
-  await expect(await openDateEditor(page)).toContainText(spanWords(REUNION.moved, REUNION.movedEnd));
+  await expect(await spaceRow(page, 'dates')).toContainText(spanWords(REUNION.moved, REUNION.movedEnd));
 });

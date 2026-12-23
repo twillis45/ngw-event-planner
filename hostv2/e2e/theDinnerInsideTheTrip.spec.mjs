@@ -6,7 +6,7 @@
 // suggested), a dinner sheet that only links out, the meals around it day by
 // day in Your days, and the Spread's money in two layers. The night pick is the
 // one source for which day the dinner is: Your days and the invite read it.
-import { test, expect, settled, goToStage, openSectionByName, partSurface, partTitle, openWholeSheet, openSpaceSheet } from './fixtures.mjs';
+import { test, expect, settled, goToStage, openSectionByName, partSurface, partTitle, openWholeSheet, openSpacePage, openSpaceSheet } from './fixtures.mjs';
 import { SANTA_FE, SANTA_FE_DATES, daysIn } from './tripDatesKit.mjs';
 
 const GROUP_TRIP = 'Girls trip to Nashville for 8 people flying in June 4 2027 for 3 nights';
@@ -251,14 +251,17 @@ test('a Group Trip has no single celebration: it shows only the trip meals', asy
 
 // Moved from dayCrud.spec.mjs when the dates branch removed Space's day controls
 // (and that spec with them). Space Option 2 (owner, 12/18/2026) then took the days
-// row out of Space too: the days have one door, Your days, which reads the count and
-// has no day controls; a single-day event has no such door.
+// and dates rows out of Space's whole sheet; its part page keeps one link row for
+// each (data-row="days", "dates"). Your days is the days' one home: it reads the
+// count and has no day controls; a single-day event has no such row or door.
 test('Space\'s "Your days" row opens the sheet, with no day controls; a single-day event has no row', async ({ page }) => {
   await create(page, SANTA_FE);
-  await openSpaceSheet(page);   // holds no days row, no date row, no day editor
+  await openSpaceSheet(page);   // the whole sheet holds no days row, no date row, no day editor
   await page.keyboard.press('Escape');
   await settled(page);
-  await openSectionByName(page, 'Your days');
+  const row = (await openSpacePage(page)).locator('[data-row="days"]');
+  await expect(row).toContainText('Your days');
+  await row.click();
   await expect(partTitle(page)).toHaveText('Your days');
   await expect(sheet(page).locator('[data-days-sheet]')).toContainText(daysIn(SANTA_FE_DATES.date, SANTA_FE_DATES.endDate) + ' days');
   await expect(sheet(page).locator('.day-crud')).toHaveCount(0);
@@ -273,12 +276,13 @@ test('a single-day event has no "Your days" row in Space', async ({ page }) => {
   });
   await page.goto('?elegant=1');
   await settled(page);
-  // The page is not empty: Space opens (the kit also checks it holds no dates or days row)...
+  // The whole sheet holds neither row (the kit checks that); Space's part page, where the rows live, has its Dates row and no Your days row.
   await openSpaceSheet(page);
   await page.keyboard.press('Escape');
   await settled(page);
-  // ...and Your days, the days' one door, is not offered for a one-day event.
-  await expect(openSectionByName(page, 'Your days')).rejects.toThrow();
+  const kit = await openSpacePage(page);
+  await expect(kit.locator('[data-row="dates"]'), 'the page drew its Dates row').toHaveCount(1);
+  await expect(kit.locator('[data-row="days"]')).toHaveCount(0);
 });
 
 for (const theme of ['light', 'dark']) {
