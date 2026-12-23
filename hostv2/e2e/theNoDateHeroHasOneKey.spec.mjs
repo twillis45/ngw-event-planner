@@ -143,10 +143,12 @@ for (const k of ['wedding', 'cookout', 'a named month']) for (const vp of [VP.P,
   });
 }
 
-// the sheet does not come back: after a save, Date -> Calendar -> Back must not raise the day sheet again
+// the sheet does not come back: hero key, save a day, Calendar, the invite step, Back, Done. The route goes through a page that REPLACES the Date page,
+// so the Date page remounts on the way back; without the day flag stripped from `from` (HostShellV2, `here`) it raises the day sheet again. (Repro by the Opus review, round 2.)
 test('no day: the day sheet is not raised again when you come back to the Date page', async ({ browser }) => {
   test.setTimeout(120_000);
-  const { ctx, page } = await boot(browser, 'cookout, time owed', VP.P);
+  const P = PLANS['cookout, time owed'];
+  const { ctx, page } = await open(browser, { vp: VP.P, ev: { ...P.ev(), type: 'Backyard BBQ', timeline: [{ id: 't_invite', task: 'Send the invite', label: 'Send the invite', title: 'Send the invite', leadDays: 2, when: 'T-2d', done: false }] }, today: P.today, theme: 'dark', skipCalm: true });
   try {
     await openSheet(page);
     await page.locator(`[data-dt-day="${addDays(COOKOUT_TODAY, 4)}"]`).click();
@@ -154,11 +156,20 @@ test('no day: the day sheet is not raised again when you come back to the Date p
     await expect(sheet(page)).toHaveCount(0);
     await page.locator('[data-dt-row="calendar"]').first().click();
     await page.waitForTimeout(700);
-    await page.getByRole('button', { name: 'Done', exact: true }).first().click();   // the Calendar sheet's Done returns to the Date page (its `from`)
+    await page.getByText(/^Agenda$|^List$/).first().click({ timeout: 1500 }).catch(() => {});
+    await page.locator('.cal-open', { hasText: 'Send the invite' }).first().click({ timeout: 8000 });
+    await page.waitForTimeout(400);
+    await page.locator('[data-cal-step-target]').click({ timeout: 8000 });
     await page.waitForTimeout(900);
-    await expect(onDatePage(page), 'back on the Date page').toBeVisible();
-    await expect(page.locator('[data-dt-row="change-day"]'), 'the Date page itself, not the hero').toBeVisible();
-    await expect(sheet(page), 'the sheet stays down').toHaveCount(0);
+    await expect(page.locator('[data-guests-kit]'), 'the route reached the invite page, which replaces the Date page').toHaveCount(1);
+    await page.getByRole('button', { name: /^Back/ }).first().click();
+    await page.waitForTimeout(900);
+    await page.evaluate(() => { window.__sheetRaised = 0; new MutationObserver(() => { if (document.querySelector('[data-dt-daysheet]')) window.__sheetRaised++; }).observe(document, { subtree: true, childList: true }); });
+    await page.getByRole('button', { name: 'Done', exact: true }).first().click();
+    await page.waitForTimeout(1200);
+    expect(await page.evaluate(() => window.__sheetRaised), 'the day sheet was never raised on the way back').toBe(0);
+    await expect(page.locator('[data-dt-row="change-day"]'), 'back on the Date page, not the hero').toHaveCount(1);
+    await expect(sheet(page), 'and its day sheet is down').toHaveCount(0);
   } finally { await ctx.close(); }
 });
 // a sheet opened from the Date page itself cancels to the page, not to the hero
@@ -200,3 +211,29 @@ test('a named month with the days owed: the key opens the sheet on that month an
     await expect(page.locator('[data-dt-owed]'), 'the owed line sits in the sheet before any day is picked').toHaveText(DATES_OWED);
   } finally { await ctx.close(); }
 });
+
+// the day sheet is the hero's ONLY date entry, so on a phone turned sideways (the side shell is up) the sidebar must not cover any of it: no title, First day, Sunday column or day key sits under the sidebar
+for (const vp of [VP.PL, { name: '667x375 touch', w: 667, h: 375, touch: true, mobile: true }, VP.D]) {
+  test(`no day, ${vp.name}: the sidebar covers nothing of the day sheet`, async ({ browser }) => {
+    test.setTimeout(120_000);
+    const { ctx, page } = await boot(browser, 'cookout', vp);
+    try {
+      await openSheet(page);
+      await page.waitForTimeout(600);
+      const m = await page.evaluate(() => {
+        const rail = document.querySelector('.srail'); const rr = rail ? rail.getBoundingClientRect() : null;
+        const vw = window.innerWidth, vh = window.innerHeight;
+        const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+        const ctl = [...document.querySelectorAll('.sheethead h2, .sheethead .link, [data-dt-daysheet] [data-dt-field], [data-dt-daysheet] [data-dt-day], [data-dt-commit]')].filter(vis);
+        const under = ctl.filter((e) => { const r = e.getBoundingClientRect(); return rr && rr.width > 0 && r.left < rr.right && r.right > rr.left && r.top < rr.bottom && r.bottom > rr.top; }).map((e) => (e.getAttribute('data-dt-day') || e.getAttribute('data-dt-field') || e.textContent).slice(0, 14));
+        const offLeft = ctl.filter((e) => e.getBoundingClientRect().left < 0).length;
+        const covered = ctl.filter((e) => { const r = e.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; if (x < 0 || x > vw || y < 0 || y > vh) return false; const h = document.elementFromPoint(x, y); return !(h && (e === h || e.contains(h) || h.contains(e) && !h.closest('.srail'))); }).map((e) => (e.getAttribute('data-dt-day') || e.getAttribute('data-dt-field') || e.textContent).slice(0, 14));
+        return { rail: !!rr && rr.width > 0, railRight: rr ? Math.round(rr.right) : 0, n: ctl.length, under, offLeft, covered };
+      });
+      expect(m.n, 'the sheet has controls').toBeGreaterThan(10);
+      expect(m.under, `controls under the sidebar (it ends at x=${m.railRight})`).toEqual([]);
+      expect(m.covered, 'controls whose centre hits something else').toEqual([]);
+      expect(m.offLeft, 'controls off the left edge').toBe(0);
+    } finally { await ctx.close(); }
+  });
+}

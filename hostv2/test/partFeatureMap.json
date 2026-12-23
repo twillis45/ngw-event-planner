@@ -1614,7 +1614,7 @@
    "where": "'Which dates?', From / To and the span line: the day question, then the page's own editor",
    "anchor": {
     "file": "src/HostShellV2.jsx",
-    "contains": "Which dates? Set the first and last day."
+    "contains": "{DATES_OWED}"
    },
    "reach": {
     "file": "src/DatePartPage.jsx",

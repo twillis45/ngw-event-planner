@@ -17,7 +17,7 @@ import { ASK_KINDS } from './heroAsk';
 import { budgetFor } from './budgetFor';
 import { lodgingIntel, lodgingKitchen } from './lodgingIntel';
 import { foodSpanText } from './foodSpan';
-import { eventSpanLabel } from './eventDates';
+import { eventSpanLabel, DATES_OWED } from './eventDates';
 import { isMilitaryRetirement, militaryRetirementContext, officialCeremonyAnswer } from './knowledge/militaryRetirement';
 import { SCHEDULE_WORD } from './scheduleWords';
 import { tripKind, isTripAsk, tripWord } from './tripCopy';
@@ -104,7 +104,8 @@ function buildIdentityStage(event, eventIdentity, persona) {
   const spanNote = (() => {
     const ev = event || {};
     if (spanNights(ev) > 0) return ' ' + eventSpanLabel(ev) + '.';
-    if (ev.datesToConfirm) return ev.date ? ` Starts ${eventSpanLabel(ev)} — which dates? Set the first and last day.` : ' Which dates? Set the first and last day.';
+    // DATES_OWED (lib/eventDates) is the one sentence; after a start it follows the dash in lower case.
+    if (ev.datesToConfirm) return ev.date ? ` Starts ${eventSpanLabel(ev)} — ${DATES_OWED.charAt(0).toLowerCase()}${DATES_OWED.slice(1)}` : ` ${DATES_OWED}`;
     return '';
   })();
 
