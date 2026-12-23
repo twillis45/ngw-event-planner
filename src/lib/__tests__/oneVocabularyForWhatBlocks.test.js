@@ -14,6 +14,7 @@
 // The vocabulary is TOKENS now (BLOCK), imported by both consumers, so the same
 // name cannot be spelled two ways in two files again.
 import { ALL_PLAYBOOKS } from '../playbooks';
+import { N, VENDOR_ROW_LIFT } from '../__fixtures__/corpusCensus';
 import { normalizeBlock, normalizeBlocks, keyedBlockNames, BLOCK, CANONICAL_BLOCKS } from '../blockVocabulary';
 import { BLOCK_ROLE_KEYS, scoreDecision } from '../experience/decisionIntelligence';
 import { ROLES } from '../experience/experienceContext';
@@ -32,7 +33,7 @@ const uses = () => {
 describe('(premise) the mismatch was real and this is its size', () => {
   test('the corpus says `vendors` and no consumer does', () => {
     const all = uses();
-    expect(all.filter((b) => b === 'vendors').length).toBe(28);
+    expect(all.filter((b) => b === 'vendors').length).toBe(N.vendorUses); // pinned once in __fixtures__/corpusCensus.js
     expect(all.filter((b) => b === 'vendor').length).toBe(0);
     expect(keyed()).toContain(BLOCK.VENDOR);
   });
@@ -44,8 +45,8 @@ describe('(premise) the mismatch was real and this is its size', () => {
     // 11/15/2026: the Friendsgiving playbook joined the corpus (46 types, 6 decisions); this count moved with it.
     // +2 on 11/18/2026: Friendsgiving and Thanksgiving Hosting gained `service_style` (sit-down or buffet).
     // 11/19/2026 (G61): the Group Trip playbook joined the corpus (47 types, 4 decisions); this count moved with it.
-    expect(all.length).toBe(503); // 503 on 12/13/2026 (+6, the split). Was 497 // 12/12/2026: Brunch joined (49 types, 5 decisions). // +3 on 12/10/2026: Couples Trip; +2: Birthday's age_band and surprise block logistics. // +1: Thanksgiving's drinks question (owner, 11/26/2026)
-    expect(raw).toBe(104); // 104 on 12/13/2026 (+2: the split). Was 102 // +1 on 12/12/2026: Brunch // 99 -> 101 on 12/10/2026 (measured after merging Birthday age bands): Birthday's two logistics blocks are keyed; +3 on 12/10/2026: Couples Trip budget blocks are keyed;   // +2 on 11/19/2026: Group Trip's two `budget` blocks are keyed;                       // 19%
+    expect(all.length).toBe(N.blockUses);
+    expect(raw).toBe(N.rawKeyedUses);
   });
 });
 
@@ -57,8 +58,8 @@ describe('THE FIX: one spelling, reached through one accessor', () => {
     const norm = ALL_PLAYBOOKS.flatMap((pb) => (pb.decisions || [])
       .flatMap((d) => normalizeBlocks(d.blocks))).filter((b) => k.includes(b)).length;
     expect(norm).toBeGreaterThan(raw);
-    // 28 vendors + 2 headcount + 1 guestcount = 31 rows that were invisible.
-    expect(norm - raw).toBe(31);
+    // vendors + headcount + guestcount rows (corpusCensus: VENDOR_ROW_LIFT) that were invisible.
+    expect(norm - raw).toBe(VENDOR_ROW_LIFT);
   });
 
   test('the folds go the direction the RULE says, not by coin flip', () => {

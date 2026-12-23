@@ -42,6 +42,7 @@
 // So the loop was closed: the 51 could be sharpened forever and the 101 could
 // never be started. That is a pipeline defect, not an authoring backlog.
 import { ALL_PLAYBOOKS } from '../playbooks';
+import { N } from '../__fixtures__/corpusCensus';
 import { getFieldPaths, costFactorCandidate } from '../knowledge/campaign';
 import { proposePlaybookUpdate } from '../knowledge/playbookMerge';
 
@@ -54,7 +55,7 @@ const EV = (option, value) => ([{
 }]);
 
 describe('(premise) the gap is real and has a real denominator', () => {
-  test('102 of 153 cost-affecting decisions carry no cost factors', () => {
+  test(`${N.withoutCostFactors} of ${N.costTargets} cost-affecting decisions carry no cost factors`, () => {
     let candidates = 0; let without = 0;
     for (const pb of ALL_PLAYBOOKS) for (const d of (pb.decisions || [])) {
       if (!costFactorCandidate(d)) continue;
@@ -63,22 +64,22 @@ describe('(premise) the gap is real and has a real denominator', () => {
     }
     // 11/15/2026: the Friendsgiving playbook joined the corpus (46 types, 6 decisions); this count moved with it.
     // 11/19/2026 (G61): the Group Trip playbook joined the corpus (47 types, 4 decisions); this count moved with it.
-    expect(candidates).toBe(175); // 175 on 12/13/2026 (+6, the split). Was 169 // 12/12/2026: Brunch joined (49 types, 5 decisions). // 12/10/2026: Couples Trip joined (48 types); 3 of its decisions touch the budget and are noCostEffect by design.
+    expect(candidates).toBe(N.costTargets); // pinned once in __fixtures__/corpusCensus.js
     // // +1: Thanksgiving's drinks question (owner, 11/26/2026)
     // 108 -> 155 on 11/21/2026 (owner ruling "Apply all but leave crab"): 47
     // decisions' factors became line rules (costViaLines) or were removed as
     // dead or unsourced; only Crab Feast's four and NYE's cited toast remain.
     // The research path this file proves still adds a factor to any of them.
-    expect(without).toBe(170); // 170 on 12/13/2026 (+6: the split). Was 164 // +5 on 12/12/2026: Brunch // +3 on 12/10/2026: Couples Trip (budget-touching, noCostEffect by design)   // +1 on 11/26/2026: Thanksgiving's drinks question   // +2 on 11/19/2026: Group Trip's money_plan and split_rule touch the budget and are noCostEffect by design (no sourced multiplier);
+    expect(without).toBe(N.withoutCostFactors);
   });
 });
 
 describe('the picker can now aim at them', () => {
-  test('it offers 153 targets where it offered 51', () => {
+  test(`it offers ${N.costTargets} targets where it offered 51`, () => {
     let offered = 0;
     for (const pb of ALL_PLAYBOOKS) offered += getFieldPaths(pb).filter((p) => p.kind === 'cost-factor').length;
     // 11/19/2026 (G61): the Group Trip playbook joined the corpus (47 types, 4 decisions); this count moved with it.
-    expect(offered).toBe(175); // 175 on 12/13/2026 (+6, the split). Was 169 // 12/12/2026: Brunch joined (49 types, 5 decisions). // +1: Thanksgiving's drinks question (owner, 11/26/2026)
+    expect(offered).toBe(N.costTargets);
   });
 
   test('and a target with nothing yet says so in its label', () => {
