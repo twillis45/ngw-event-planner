@@ -3,13 +3,11 @@
 // owner's 12/16 rule), a borrowed item not back, and ONE row for the supplies still needed. "Confirmed" is the host's own word
 // (event.helperConfirmed, written by the shell's one writer), so a confirmed helper is "done" here, never "they confirmed in-app".
 // PURE. jobs = deriveHelperResponsibilities().responsibilities; borrowed = borrowedList(); supplies = [{ name, remaining }].
-import { helperPeople } from './helperResponsibility';
+import { helperPeople, andMore } from './helperResponsibility';
 
 const cap = (t) => { const x = String(t || ''); return x ? x[0].toUpperCase() + x.slice(1) : x; };
 // "Plates", "Plates and forks", "Plates, coffee mugs and 3 more": the first two by name, the rest as a count.
-const suppliesLine = (names) => (names.length <= 1 ? cap(names[0] || '')
-  : names.length === 2 ? cap(names[0]) + ' and ' + names[1]
-    : cap(names[0]) + ', ' + names[1] + ' and ' + (names.length - 2) + ' more');
+const suppliesLine = (names) => andMore(names.length ? [cap(names[0]), ...names.slice(1)] : [''], 2);
 
 export function spaceWaiting({ jobs, borrowed, supplies } = {}) {
   const people = helperPeople(jobs);

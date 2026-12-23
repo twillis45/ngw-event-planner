@@ -125,7 +125,7 @@ test('Who’s confirmed: one block on the event home, right counts, names still 
   await goToStage(page, 'Your plan');
   const block = page.locator('[data-who-confirmed]');
   await expect(block).toBeVisible();
-  await expect(block.locator('[data-who-part]')).toHaveText(['Vendors 0 of 2 confirmed', 'Helpers 1 of 2 confirmed', 'Guests 2 coming, 1 maybe']);
+  await expect(block.locator('[data-who-part]')).toHaveText(['Vendors 0 of 2 confirmed', 'Helpers 1 of 2', 'Guests 2 coming, 1 maybe']);
   // The waiting names are rows now, at every width (cohesion #40, 11/24/2026).
   await expect(block.locator('[data-who-waiting]')).toHaveCount(0);
   await expect(block.locator('[data-who-group="vendors"] [data-who-row] .tt-row-t')).toHaveText(['Harbor Rotisserie', 'Bakery']);
@@ -152,7 +152,7 @@ test('Who’s confirmed reads the host’s confirm: with Jordan confirmed, the c
   await page.goto('?elegant=1');
   await settled(page);
   const block = page.locator('[data-who-confirmed]');
-  await expect(block.locator('[data-who-part="helpers"]')).toHaveText('Helpers 2 of 2 confirmed');
+  await expect(block.locator('[data-who-part="helpers"]')).toHaveText('Helpers 2 of 2');
   await expect(block.locator('[data-who-group="vendors"] [data-who-row] .tt-row-t')).toHaveText(['Harbor Rotisserie', 'Bakery']);
   await expect(block.locator('[data-who-group="helpers"]')).toHaveCount(0);
 });

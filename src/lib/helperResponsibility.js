@@ -340,6 +340,11 @@ const n = (k, one, many) => k + ' ' + (k === 1 ? one : many);
 export const helperNoun = (k) => (k === 1 ? 'helper' : 'helpers');
 /** How many helpers, in words: "3 helpers". Counts people, never jobs (owner 12/16/2026; the board 12/23/2026). */
 export const helperCountWord = (people) => (people || []).length + ' ' + helperNoun((people || []).length);
+/** A list said short: the first `shown` by name, the rest as a count. "Chairs", "Chairs and 1 more", "Plates, forks and 2 more"; at or under `shown` names, all of them ("Plates and forks"). */
+export const andMore = (names, shown) => {
+  const l = (names || []).map((x) => String(x == null ? '' : x));
+  return l.length > shown ? l.slice(0, shown).join(', ') + ' and ' + (l.length - shown) + ' more' : l.length === 2 ? l[0] + ' and ' + l[1] : l.join(', ');
+};
 /** How many items, in words: "3 items". The one place the word is made plural. */
 export const helperItemCount = (k) => n(k, 'item', 'items');
 /** How many, in words, with both units: "1 helper, 7 items". */

@@ -11,7 +11,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import W from '@app/data/wandaGoldEvent';
 import { ALL_SAMPLES } from '../src/eventPool.js';
-import { deriveHelperResponsibilities, helperPeople, confirmHelpersKey, helperCountWord } from '@app/lib/helperResponsibility';
+import { deriveHelperResponsibilities, helperPeople, confirmHelpersKey, helperCountWord, andMore } from '@app/lib/helperResponsibility';
 import { summarizeWhoIsConfirmed, whoIsConfirmedLines, whoIsConfirmedGroups } from '@app/lib/whoIsConfirmed';
 import { spaceWaiting } from '@app/lib/spaceWaiting';
 import { spacePathState, spaceHeadline, SPACE_PART } from '@app/lib/partPathsB';
@@ -52,7 +52,7 @@ describe('every reader counts the people helperPeople finds', () => {
       const s = summarizeWhoIsConfirmed(ev, {}, {}).helpers;
       expect(s.total).toBe(people.length);
       expect(s.confirmed).toBe(people.length - open.length);
-      expect(whoIsConfirmedLines(summarizeWhoIsConfirmed(ev, {}, {})).parts.find((p) => p.key === 'helpers').text).toBe(`Helpers ${s.confirmed} of ${s.total} confirmed`);
+      expect(whoIsConfirmedLines(summarizeWhoIsConfirmed(ev, {}, {})).parts.find((p) => p.key === 'helpers').text).toBe(`Helpers ${s.confirmed} of ${s.total}`);
       const g = whoIsConfirmedGroups(ev, {}, {}).helpers;
       expect(g.count).toBe(open.length);
       expect(g.rows).toHaveLength(open.length);
@@ -82,7 +82,7 @@ describe('every reader counts the people helperPeople finds', () => {
 describe('Wanda, measured: three helpers on the board as on Space', () => {
   const ev = { ...W, date: iso(1), endDate: undefined };
   it('the words', () => {
-    expect(whoIsConfirmedLines(summarizeWhoIsConfirmed(ev, {}, {})).parts.find((p) => p.key === 'helpers').text).toBe('Helpers 0 of 3 confirmed');
+    expect(whoIsConfirmedLines(summarizeWhoIsConfirmed(ev, {}, {})).parts.find((p) => p.key === 'helpers').text).toBe('Helpers 0 of 3');
     expect(whoIsConfirmedGroups(ev, {}, {}).helpers.count).toBe(3);
     expect(surfaceMeta('helpers').bundleTitle(3)).toBe('Confirm 3 helpers');
     expect(buildDayBeforePlan(ev).sections.find((s) => s.key === 'helpers').detail).toMatch(/ — and 2 more helpers to confirm\.$/);
@@ -104,7 +104,7 @@ describe('a person is confirmed only when all their jobs are', () => {
     const vida = g.rows.find((r) => r.name === 'Vida Hanyes');
     expect(vida.label).toBe('Salad');
     expect(vida.route).toEqual({ tab: 'Planning Tasks', taskId: 'b' });
-    expect(g.rows.find((r) => r.name === 'Rae Whitfield')).toMatchObject({ label: '3 items', route: null });
+    expect(g.rows.find((r) => r.name === 'Rae Whitfield')).toMatchObject({ label: 'Chairs and 2 more', route: null });
   });
   it('all of Vida’s jobs confirmed: she counts, and drops off the board', () => {
     const ev = { ...SPLIT, helperConfirmed: { a: true, b: true } };
@@ -119,7 +119,7 @@ describe('a person is confirmed only when all their jobs are', () => {
     expect(s).toMatchObject({ total: 3, confirmed: 1 });
     const g = whoIsConfirmedGroups(SPLIT, {}, said).helpers;
     expect(g.count).toBe(2);
-    expect(g.rows.find((r) => r.name === 'Rae Whitfield')).toMatchObject({ note: 'can’t', label: '3 items' });
+    expect(g.rows.find((r) => r.name === 'Rae Whitfield')).toMatchObject({ note: 'can’t', label: 'Chairs and 2 more' });
     expect(whoIsConfirmedLines(summarizeWhoIsConfirmed(SPLIT, {}, said)).cantDo).toMatch(/Rae Whitfield can’t/);
   });
 });
@@ -146,6 +146,25 @@ describe('the asks are per person, so a bundle never reads "Confirm 1 helpers"',
 });
 
 describe('the words are said once, in one place', () => {
+  it('several open jobs read as the first job and a count, by the one "and N more" helper (Space\u2019s supplies line says it the same way)', () => {
+    expect(andMore(['Chairs'], 1)).toBe('Chairs');
+    expect(andMore(['Chairs', 'Tables'], 1)).toBe('Chairs and 1 more');
+    expect(andMore(['Chairs', 'Tables', 'Lights'], 1)).toBe('Chairs and 2 more');
+    expect(andMore(['Plates', 'forks'], 2)).toBe('Plates and forks');
+    expect(andMore(['Plates', 'coffee mugs', 'forks', 'ice'], 2)).toBe('Plates, coffee mugs and 2 more');
+    const two = { ...SPLIT, timeline: SPLIT.timeline.filter((t) => t.id !== 'f') };
+    expect(whoIsConfirmedGroups(two, {}, {}).helpers.rows.find((r) => r.name === 'Rae Whitfield')).toMatchObject({ label: 'Chairs and 1 more', route: null });
+    // Wanda: Vida holds three jobs, so her row is her first job and "and 2 more"; Cory two, "and 1 more"; the singer one, as named.
+    const rows = whoIsConfirmedGroups(W, {}, {}).helpers.rows;
+    expect(rows.find((r) => r.name === 'Vida Haynes').label).toMatch(/ and 2 more$/);
+    expect(rows.find((r) => r.name === 'Cory Mundy').label).toMatch(/ and 1 more$/);
+    expect(rows.find((r) => r.name === 'Vida Haynes').route).toBeNull();
+  });
+  it('the board and Space share the one "and N more" helper', () => {
+    for (const f of ['lib/whoIsConfirmed.js', 'lib/spaceWaiting.js']) expect(src(f), f).toMatch(/andMore/);
+    // no second copy of the phrase, in any quotes ('...more', "...more", `...more`)
+    for (const f of ['lib/spaceWaiting.js', 'lib/whoIsConfirmed.js']) expect(src(f).split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n'), f).not.toMatch(/more['"`]/);
+  });
   it('the Your plan row reads the people from the one grouping, in the one count word', () => {
     expect(shell).toContain('helperCountWord(');
     expect(shell).not.toMatch(/' (people|person) helping'/);

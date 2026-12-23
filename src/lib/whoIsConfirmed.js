@@ -15,7 +15,7 @@
 // Three truthful states only: confirmed, hasn't answered, flagged a problem.
 // Nothing is shown as confirmed without one of the sources above saying so.
 // PURE: no I/O, no clock, no storage.
-import { deriveHelperResponsibilities, helperPeople, helperItemCount } from './helperResponsibility';
+import { deriveHelperResponsibilities, helperPeople, andMore } from './helperResponsibility';
 import { isVendorConfirmed, isVendorBooked, hiredVendors } from './workstreams';
 import { vendorDisplayName } from './vendorDisplayName';
 import { guestTally } from './guestTally';
@@ -77,10 +77,9 @@ function classifyWhoIsConfirmed(event, confirmationByVendor, helperAnswerByKey) 
       return a && a.state === 'declined' ? { ...r, status: 'declined' } : a && a.state === 'confirmed' ? { ...r, status: 'confirmed' } : r;
     });
     // A row is the person with only the jobs still open, never the ones already answered: the job's own words when one is open (and its
-    // own landing as `route`), else how many items ("3 items", as Space says them) and no route, so the row opens Space. The sentence reads only label and name.
-    const row = (p) => (p.open.length === 1
-      ? { label: clean(p.open[0].label), name: clean(p.name), route: p.open[0].route || null }
-      : { label: helperItemCount(p.open.length), name: clean(p.name), route: null });
+    // own landing as `route`), else the first job and a count ("Chairs and 2 more", the one andMore Space's supplies line uses) and no
+    // route, so the row opens Space. The sentence reads only label and name.
+    const row = (p) => ({ label: andMore(p.open.map((j) => clean(j.label)), 1), name: clean(p.name), route: p.open.length === 1 ? (p.open[0].route || null) : null });
     const waiting = []; const cantDo = []; let confirmed = 0;
     const people = helperPeople(jobs);
     for (const p of people) {
@@ -130,7 +129,7 @@ export function whoIsConfirmedLines(summary) {
   const s = summary || {};
   const parts = [];
   if (s.vendors) parts.push({ key: 'vendors', text: `Vendors ${s.vendors.confirmed} of ${s.vendors.total} confirmed` + (s.vendors.booked > s.vendors.confirmed ? ` · ${s.vendors.booked} booked` : '') });
-  if (s.helpers) parts.push({ key: 'helpers', text: `Helpers ${s.helpers.confirmed} of ${s.helpers.total} confirmed` });
+  if (s.helpers) parts.push({ key: 'helpers', text: `Helpers ${s.helpers.confirmed} of ${s.helpers.total}` });
   if (s.guests) parts.push({ key: 'guests', text: `Guests ${s.guests.coming} coming${s.guests.maybePeople ? `, ${s.guests.maybePeople} maybe` : ''}` });
 
   const waitingNames = [
