@@ -165,6 +165,32 @@ describe('the words are said once, in one place', () => {
     // no second copy of the phrase, in any quotes ('...more', "...more", `...more`)
     for (const f of ['lib/spaceWaiting.js', 'lib/whoIsConfirmed.js']) expect(src(f).split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n'), f).not.toMatch(/more['"`]/);
   });
+  it('the shell prints the people, by the FULL expressions (a job list in the same call would still contain "helperCountWord(")', () => {
+    // Your plan row: the count word over the people the one grouping finds, never over the job list.
+    expect(shell).toContain("sub: helpers.length ? helperCountWord(helpersByPerson(helpers)) : 'sized to your count'");
+    expect(shell).toMatch(/helperPeople as helpersByPerson, helperCountWord/);
+    expect(shell).not.toMatch(/helperCountWord\((?!helpersByPerson\()/);
+    // The board's group head and the Next step tile read the group count whoIsConfirmedGroups makes, not the length of a job list.
+    expect(shell).toContain('<span data-who-count>{g.helpers.count} not confirmed</span>');
+    expect(shell).toContain("['helpers', grp.helpers ? grp.helpers.count : 0, 'space']");
+    expect(shell).toContain('g = whoIsConfirmedGroups(event, confirmationByVendor, helperAnswerByKey)');
+    expect(shell).toContain('const grp = whoIsConfirmedGroups(event, confirmationByVendor, helperAnswerByKey)');
+    // ...and that group's count is the open PEOPLE (lib, relationship on every sample: see the first describe), from the summary's people total.
+    expect(src('lib/whoIsConfirmed.js')).toContain('count: s.helpers.total - s.helpers.confirmed');
+  });
+  it('the one noun and the one items word: the day-before row, Space\u2019s headline, the Neu helpers pane and the confirm key read them (same facts, no second plural)', () => {
+    expect(shell).toContain("`${n} ${helperNoun(n)} to confirm`");
+    expect(src('lib/partPathsB.js')).toContain("open + ' ' + helperNoun(open) + ' to confirm'");
+    const neu = fs.readFileSync(new URL('../src/NeuBxB.jsx', import.meta.url), 'utf8');
+    expect(neu).toContain('figure={helperCountWord(people)}');
+    expect(neu).toContain('{helperItemCount(itemsN)}');
+    expect(neu).not.toMatch(/'1 helper'|'1 item'/);
+    const lib = src('lib/helperResponsibility.js');
+    expect(lib).toContain("label: 'Confirm ' + helperCountWord(open), ids");
+    expect(lib).toContain("helperItemCount(p.open.length)");
+    // the plural of "helper" is made once, in helperNoun
+    expect(lib.match(/'helpers'/g)).toHaveLength(1);
+  });
   it('the Your plan row reads the people from the one grouping, in the one count word', () => {
     expect(shell).toContain('helperCountWord(');
     expect(shell).not.toMatch(/' (people|person) helping'/);

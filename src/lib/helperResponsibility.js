@@ -336,7 +336,7 @@ export function helperPeople(jobs) {
 }
 
 const n = (k, one, many) => k + ' ' + (k === 1 ? one : many);
-/** The noun for k helpers: "helper" or "helpers". The one place the word is made plural. */
+/** The noun for k helpers: "helper" or "helpers". The one plural of the word "helper" (the places that say a count of helpers read it: helperCountWord, the day-before row, Space's headline, the confirm key). */
 export const helperNoun = (k) => (k === 1 ? 'helper' : 'helpers');
 /** How many helpers, in words: "3 helpers". Counts people, never jobs (owner 12/16/2026; the board 12/23/2026). */
 export const helperCountWord = (people) => (people || []).length + ' ' + helperNoun((people || []).length);
@@ -345,7 +345,7 @@ export const andMore = (names, shown) => {
   const l = (names || []).map((x) => String(x == null ? '' : x));
   return l.length > shown ? l.slice(0, shown).join(', ') + ' and ' + (l.length - shown) + ' more' : l.length === 2 ? l[0] + ' and ' + l[1] : l.join(', ');
 };
-/** How many items, in words: "3 items". The one place the word is made plural. */
+/** How many items, in words: "3 items". The one plural of "item" for a helper's jobs (the confirm key and the Space count read it). */
 export const helperItemCount = (k) => n(k, 'item', 'items');
 /** How many, in words, with both units: "1 helper, 7 items". */
 export const helperCountWords = (people) => {
@@ -359,9 +359,9 @@ export function confirmHelpersKey(people) {
   const open = (people || []).filter((p) => p.open.length);
   if (!open.length) return null;
   const ids = open.flatMap((p) => p.open.map((j) => j.itemId));
-  if (open.length > 1) return { label: 'Confirm ' + open.length + ' helpers', ids };
+  if (open.length > 1) return { label: 'Confirm ' + helperCountWord(open), ids };
   const p = open[0];
-  return { label: 'Confirm ' + p.name + (p.open.length > 1 ? '\u2019s ' + p.open.length + ' items' : ''), ids, name: p.name };
+  return { label: 'Confirm ' + p.name + (p.open.length > 1 ? '\u2019s ' + helperItemCount(p.open.length) : ''), ids, name: p.name };
 }
 
 /** One person's confirm ask: "Confirm Vida is still bringing the pie" with one job open, else the confirm key's own words ("Confirm Vida’s 3 items"). */

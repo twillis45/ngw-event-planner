@@ -23,7 +23,7 @@ import { dateOptionsOf, datePollTally, datePollSettled } from './datePoll';
 import { tableCountBasis, guestNeedsAccessibleSeat, guestHasDietNeed } from './seatingPlan';
 import { borrowedList } from './borrowedList';
 import { bringRows } from './bringRows';
-import { helperPeople, confirmHelpersKey } from './helperResponsibility';
+import { helperPeople, confirmHelpersKey, helperNoun } from './helperResponsibility';
 
 const plural = (n, one, many) => (n === 1 ? one : many);
 const safe = (fn, dflt) => { try { const v = fn(); return v == null ? dflt : v; } catch { return dflt; } };
@@ -180,7 +180,7 @@ export function spaceHeadline(s) {
   const left = s.bring.left, loans = s.borrowed.total - s.borrowed.back;
   const open = s.helpers.people.filter((p) => p.open.length).length;
   if (left) return { text: left + ' still to get', done: false };
-  if (open) return { text: open + (open === 1 ? ' helper' : ' helpers') + ' to confirm', done: false };
+  if (open) return { text: open + ' ' + helperNoun(open) + ' to confirm', done: false };
   if (loans > 0) return { text: loans + ' still to go back', done: false };
   return { text: s.bring.total || s.helpers.total || s.borrowed.total ? 'All covered' : null, done: true };
 }

@@ -13,7 +13,7 @@ import { Glyph } from './glyphs.jsx';
 import { neuIsOn } from './DoneCard.jsx';
 import NeuSeats from './NeuSeats.jsx';
 import { markReturned } from '@app/lib/borrowedList';
-import { helperCountWords, helperRowWords, helperItemsLine, confirmHelpersKey } from '@app/lib/helperResponsibility';
+import { helperCountWord, helperItemCount, helperCountWords, helperRowWords, helperItemsLine, confirmHelpersKey } from '@app/lib/helperResponsibility';
 import { initials } from './NeuGuests.jsx';
 
 /** A wide screen: the sidebar and two panes fit (iPad landscape 1180 and up). Below it every page keeps its own layout. */
@@ -273,7 +273,7 @@ export function NeuBxSpace({ event, s, a, hero, buffetFor, save, spDone }) {
         <p className="neu-af-label">Who’s helping{people.length ? ' · ' + helperCountWords(people) : ''}</p>
         <div className="neu-bx-faces" data-bx-faces>
           {people.map((p) => (
-            <button key={p.id} type="button" className="neu-bx-facebtn" aria-label={p.name + ' · ' + plural(p.items.length, '1 item', p.items.length + ' items')} onClick={a.helpersSheet}>
+            <button key={p.id} type="button" className="neu-bx-facebtn" aria-label={p.name + ' · ' + helperItemCount(p.items.length)} onClick={a.helpersSheet}>
               <Face name={p.name} ok={okP(p)} /><span className="neu-bx-facel">{p.name}</span>
             </button>
           ))}
@@ -296,9 +296,9 @@ export function NeuBxSpace({ event, s, a, hero, buffetFor, save, spDone }) {
         {spDone}
       </BxPane>
       <BxPane id="helpers" label="Who’s helping">
-        <BxHead kick="Who’s helping" figure={people.length ? plural(people.length, '1 helper', people.length + ' helpers') : '0 helpers'} />
+        <BxHead kick="Who’s helping" figure={helperCountWord(people)} />
         {people.length ? (<>
-          <p className="neu-af-fine" data-bx-itemcount>{plural(itemsN, '1 item', itemsN + ' items')}{words.list ? ' · ' + words.list : ''}</p>
+          <p className="neu-af-fine" data-bx-itemcount>{helperItemCount(itemsN)}{words.list ? ' · ' + words.list : ''}</p>
           <div className="neu-bx-plate" data-bx-helpers>
             {people.map((p) => (
               <div key={p.id} className="neu-bx-person" data-bx-person={p.id}>
