@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import { expect, settled, scratchDir } from './fixtures.mjs';
 import { newPage } from './focusLandingKit.mjs';
+import { loadRootLib } from './rootLibKit.mjs';
 
 export const SHOTS = new URL('../review-artifacts/hero-honesty-audit/', import.meta.url).pathname;
 export const RES = SHOTS + 'results/';
@@ -63,6 +64,24 @@ export const ensurePlan = async (browser, k) => {
   return last;
 };
 export const CREATED_CLOCK = '2027-04-20';   // the clock the plans were typed under
+
+// ── where a plan LANDS, by the kind of day it is (one table; read by every zzHeroHonesty spec) ──
+// The stages are the app's own (src/lib/landingStage.js STAGES), so a renamed stage fails here at load instead of silently matching nothing.
+// Owner rulings: (b) 11/23/2026, a live day opens on The Day; (c) 11/24/2026, a finished event opens on After; before it, the plan (Next step).
+const { STAGES } = await loadRootLib('landingStage.js', { bundle: true });
+export const LANDS = Object.freeze({ future: 'plan', nodate: 'plan', today: 'day', past: 'after' });
+// each stage's page, by the marker the page draws itself: Next step is the shell's board (HostShellV2), The Day is DayPage's section (the live
+// morning and the preview both draw .day-sec), After is [data-after-page] (AfterPage / NeuAfterPage)
+export const STAGE_PAGE = Object.freeze({ plan: { name: 'Next step', mark: '.board[data-shell-view="next"]' }, day: { name: 'The Day', mark: '.day-sec[role="main"]' }, after: { name: 'After', mark: '[data-after-page]' } });
+for (const st of Object.values(LANDS)) if (!STAGES.includes(st) || !STAGE_PAGE[st]) throw new Error('zzHeroHonestyKit: landing stage ' + st + ' is not one of the app\'s STAGES (' + STAGES + ') with a page marker');
+// RULE GUARD (pure): every marker above is still drawn by the app's own source, so a renamed attribute or class fails here, by name, instead of
+// reading as "did not land". The needle is the marker's own attribute or class, taken from the marker string.
+export const markersMissingFromSource = () => {
+  const dir = new URL('../src/', import.meta.url);
+  const src = fs.readdirSync(dir).filter((f) => /\.jsx$/.test(f)).map((f) => fs.readFileSync(new URL(f, dir), 'utf8')).join('\n');
+  return Object.entries(STAGE_PAGE).filter(([, { mark }]) => { const m = /\[(data-[\w-]+)|\.([\w-]+)/.exec(mark); return !src.includes(m[1] || m[2]); }).map(([st]) => st);
+};
+export const landedOn = (page, kind) => page.locator(STAGE_PAGE[LANDS[kind]].mark).first().isVisible();
 
 // ── seeding and opening ──
 export async function open(browser, { vp, ev, today, look = 'neu', theme = 'dark', skipCalm = false }) {

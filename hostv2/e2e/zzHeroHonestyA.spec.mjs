@@ -5,7 +5,7 @@
 // results/<cell>.json keeps every check. Local e2e build only; made-up plans (@example.com); nothing is bought, sent or deleted.
 import { test, expect } from './fixtures.mjs';
 import fs from 'node:fs';
-import { VP, SHOTS, Cell, ensurePlan, open, snap, litKeys, primaryHeroActions, countedParts, goPlace, closeCalm, saved, COOKOUT, COOKOUT_CALM, created, CREATED_CLOCK, addDays, daysBetween, shortDate, longDate, usd, num } from './zzHeroHonestyKit.mjs';
+import { VP, SHOTS, Cell, ensurePlan, open, snap, litKeys, primaryHeroActions, countedParts, goPlace, closeCalm, landedOn, markersMissingFromSource, LANDS, STAGE_PAGE, saved, COOKOUT, COOKOUT_CALM, created, CREATED_CLOCK, addDays, daysBetween, shortDate, longDate, usd, num } from './zzHeroHonestyKit.mjs';
 
 const TYPES = ['couples', 'wedding', 'birthday', 'elopement', 'group', 'retreat'];
 const RETREAT = process.env.HHA_RETREAT || 'retreat';
@@ -51,10 +51,14 @@ async function run(browser, id, { plan, state, vp, look = 'neu', theme = 'dark' 
     const expDays = ev.date ? daysBetween(today, ev.date) : null;
     const kind = expDays === null ? 'nodate' : expDays < 0 ? 'past' : expDays === 0 ? 'today' : 'future';
     cell.note('expDays', expDays); cell.note('kind', kind);
-    // ── the calm entry (once per visit; ?neu=1 only; not for a plan that is over) ──
+    // ── where the plan LANDS (src/lib/landingStage.js): a finished event opens on After (owner ruling (c), 11/24/2026), a live day on The
+    // Day (owner ruling (b), 11/23/2026), anything else on Next step. Each page is read by its own marker. ──
+    const landed = await landedOn(page, kind);
+    cell.ck('S0', `a ${kind} plan lands on ${STAGE_PAGE[LANDS[kind]].name} (${STAGE_PAGE[LANDS[kind]].mark})`, true, landed);
+    // ── the calm entry (once per visit; ?neu=1 only; HostShellV2 draws it on the plan stage only, so never on the day (b) or after it (c)) ──
     const c0 = await snap(page);
-    const calmExpected = look === 'neu' && ev.date && expDays >= 0;
-    cell.ck('K0', 'the calm entry shows exactly when the plan has a date that is not past', !!calmExpected, !!c0.calm);
+    const calmExpected = look === 'neu' && ev.date && expDays > 0;
+    cell.ck('K0', 'the calm entry shows exactly when the plan has a date that is still ahead (not the day itself, not past)', !!calmExpected, !!c0.calm);
     if (c0.calm) {
       const c = c0.calm;
       cell.ck('K1', 'calm name is the plan name', ev.name, c.name);
@@ -68,7 +72,9 @@ async function run(browser, id, { plan, state, vp, look = 'neu', theme = 'dark' 
       await page.screenshot({ path: testInfo.outputPath('calm.png') });
       await closeCalm(page);
     }
-    // ── Next step ──
+    // ── Next step: a plan that landed on After or The Day is taken there with the place's own door, then read exactly as before ──
+    // (the calm entry is drawn once per visit when the plan stage is first entered, so a tap there can raise it over the hero: it is closed the way the boot one is)
+    if (LANDS[kind] !== 'plan') { await goPlace(page, 'next'); cell.note('calmOnArrival', !!(await snap(page)).calm); await closeCalm(page); }
     const n0 = await snap(page);
     const nx = n0.next;
     cell.note('next', nx);
@@ -222,4 +228,11 @@ test('countedParts: Timeline and noted clauses are not parts', () => {
   const cp = countedParts(lines);
   expect(cp.parts.map((x) => x.name)).toEqual(['Date & time', 'Venue address', 'Where you are staying', 'Where you’re going', 'Who’s going', 'Budget']);
   expect([cp.done, cp.parts.length, cp.said]).toEqual([3, 6, [3, 6]]);
+});
+
+// RED-PROOF OF THE LANDING TABLE (pure, any branch): each kind of day lands where landingStage.js lands it (rulings (b) 11/23/2026 and (c)
+// 11/24/2026), and every page marker the table reads is still drawn by the app's own source.
+test('landing table: past After, today The Day, otherwise Next step, and each page marker exists in the source', () => {
+  expect(LANDS).toEqual({ future: 'plan', nodate: 'plan', today: 'day', past: 'after' });
+  expect(markersMissingFromSource(), 'stages whose page marker is no longer in src/*.jsx').toEqual([]);
 });
