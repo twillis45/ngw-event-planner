@@ -9,6 +9,7 @@
 // No network: the plan is local only.
 
 import { test, expect, settled, dateIn, openSectionByName, sheetSettled, partSurface, toFoodSheet } from './fixtures.mjs';
+import { thanksgivingSettled } from './thanksgivingSettled.mjs';
 
 const seed = {
   id: 'e2e-two-prices', name: 'Our Thanksgiving', type: 'Thanksgiving Hosting', date: dateIn(20), startTime: '16:00', startTimeSource: 'host',
@@ -16,14 +17,7 @@ const seed = {
   guestMode: 'list', guestEstimate: 12, guestCountSource: 'host', totalBudget: 60000,
   guests: Array.from({ length: 12 }, (_, i) => ({ id: 'g' + i, name: 'Guest ' + (i + 1), rsvp: 'Yes' })),
   budget: [], vendors: [], timeline: [], createdAt: new Date().toISOString(),
-  foodChoices: {
-    hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
-    turkey_method: 'Roasted in the oven',
-    dietary_table: 'Nobody — the traditional menu works for everyone',
-    service_style: 'Sit-down — everyone at the table',
-    serve_time: 'Late afternoon, around 4 or 5',
-    overnight_guests: 'No — everyone is local',
-  },
+  foodChoices: thanksgivingSettled(['drinks', 'diets_table']),
   paidConflicts: { p_turkey: { amounts: [42.5, 39] } },
 };
 

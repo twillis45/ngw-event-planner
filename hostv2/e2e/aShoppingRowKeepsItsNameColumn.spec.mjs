@@ -14,6 +14,7 @@
 //      itself, so the line never wraps word by word.
 // Self-pinned. Local plan; anything but a GET is aborted.
 import { test, expect, settled, dateIn, openSectionByName, sheetSettled, partSurface, toFoodSheet } from './fixtures.mjs';
+import { thanksgivingSettled } from './thanksgivingSettled.mjs';
 
 const seed = {
   id: 'e2e-name-column', name: 'Our Thanksgiving', type: 'Thanksgiving Hosting', date: dateIn(20), startTime: '16:00', startTimeSource: 'host',
@@ -21,12 +22,7 @@ const seed = {
   guests: Array.from({ length: 12 }, (_, i) => ({ id: 'g' + i, name: 'Guest ' + (i + 1), email: `guest${i}@example.com`, rsvp: 'Yes' })),
   budget: [], vendors: [], timeline: [], createdAt: new Date().toISOString(),
   foodChoices: {
-    hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
-    turkey_method: 'Roasted in the oven',
-    dietary_table: 'Nobody — the traditional menu works for everyone',
-    service_style: 'Sit-down — everyone at the table',
-    serve_time: 'Late afternoon, around 4 or 5',
-    overnight_guests: 'No — everyone is local',
+    ...thanksgivingSettled(['drinks', 'diets_table']),
     dietary: ['Pescatarian', 'Dairy-free'],
   },
 };

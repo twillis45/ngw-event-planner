@@ -2,13 +2,13 @@
 // Off by default (it makes pictures, it asserts nothing); HM_SHOTS=1 turns it on. Output: review-artifacts/helper-marks/.
 import fs from 'node:fs';
 import { test, settled, dateIn, openSectionByName, sheetSettled } from './fixtures.mjs';
+import { thanksgivingSettled } from './thanksgivingSettled.mjs';
 
 const OUT = new URL('../review-artifacts/helper-marks/', import.meta.url).pathname;
 fs.mkdirSync(OUT, { recursive: true });
 const NAMES = ['Jordan Hale', 'Dana Ortiz', 'Priya Nair', 'Ana Ruiz', 'Marcus Bell', 'Noah Lund', 'Zoe Tan', 'Leo Cruz', 'Amy Yoon', 'Finn Zhou', 'Gus Webb', 'Nora Silva'];
 const RS = ['Yes', 'Yes', 'Yes', 'Maybe', 'Maybe', 'Pending', 'Pending', 'No', 'Pending', 'Pending', 'Yes', 'Pending'];
-const ANSWERS = { hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts', turkey_method: 'Roasted in the oven', dietary_table: 'Nobody — the traditional menu works for everyone',
-  drinks: 'Wine with dinner, sparkling cider for everyone', service_style: 'Sit-down — everyone at the table', serve_time: 'Late afternoon, around 4 or 5', overnight_guests: 'No — everyone is local' };
+const ANSWERS = thanksgivingSettled(['diets_table']);
 const EV = {
   id: 'e2e-hmr', name: 'Our Thanksgiving', type: 'Thanksgiving Hosting', createdAt: new Date().toISOString(), date: dateIn(14), startTime: '16:00', startTimeSource: 'host',
   venue: 'Home', venueKind: 'home', venueAddress: '12 Oak St, Austin, TX', venueCity: 'Austin, TX', rsvpDeadline: dateIn(7), guestMode: 'list', guestEstimate: 25, guestCountSource: 'host',
