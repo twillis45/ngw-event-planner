@@ -1,6 +1,7 @@
 // Shared by the Space, seats & helpers sheet specs: a made-up Brunch (the owner's plan: 25 guests, a home address, Sat Dec 26),
 // booted in the depth look at a chosen viewport and theme, and the sheet opened the way a host reaches it (the part page's
 // More > Everything on one page). Made-up plan only.
+import { expect } from '@playwright/test';
 import { settled, sheetSettled, openSectionByName, openPartMore } from './fixtures.mjs';
 
 export const PLAN = (over = {}) => ({
@@ -21,17 +22,26 @@ export const bootSpace = async (page, { vp = { width: 390, height: 844 }, theme 
   await settled(page);
 };
 
-// Opens Space, then its sheet. Returns the opener (the button that opened it) so Done can be checked against it.
+// Opens Space, then its sheet. Returns the sheet. Where the sheet comes by the part page's More, the part page must be up (it throws, not passes
+// quietly, without it). The sheet is then checked to have drawn (its "About the place" door) and to hold no dates row, date input, days row or
+// day editor: Space Option 2 (owner 12/18/2026, 1b1b36fc3) moved those to Date & time and Your days; the part page keeps their link rows.
 export const openSpaceSheet = async (page) => {
   await openSectionByName(page, 'Space, seats');
   await page.waitForTimeout(600);
   // Below 1100px the part page has a More with "Everything on one page"; from 1100px the two-pane board has the What to bring door,
   // which opens the same sheet (a.space).
   if (await page.locator('[data-bx-bring]').count()) await page.locator('[data-bx-bring]').first().click();
-  else await openPartMore(page, 'space', 'Everything on one page');
+  else {
+    await expect(page.locator('[data-parts-kit="space"]'), 'the Space part page is up').toHaveCount(1);
+    await openPartMore(page, 'space', 'Everything on one page');
+  }
   await page.locator('.sheet').last().waitFor({ state: 'visible', timeout: 8000 });
   await sheetSettled(page);
   await page.waitForTimeout(400);
-  return page.locator('.sheet').last();
+  const sheet = page.locator('.sheet').last();
+  await expect(sheet.locator('[data-space-about]'), 'the Space sheet drew').toHaveCount(1);
+  await expect(sheet.locator('[data-space-dates], [data-space-days], input[type="date"], .day-crud')).toHaveCount(0);
+  await expect(sheet.getByLabel('Last day of the event')).toHaveCount(0);
+  return sheet;
 };
 export const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);

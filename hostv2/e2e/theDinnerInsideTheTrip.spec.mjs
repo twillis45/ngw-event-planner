@@ -6,8 +6,9 @@
 // suggested), a dinner sheet that only links out, the meals around it day by
 // day in Your days, and the Spread's money in two layers. The night pick is the
 // one source for which day the dinner is: Your days and the invite read it.
-import { test, expect, settled, goToStage, openSectionByName, partSurface, partTitle, openWholeSheet, openSpacePage, openSpaceSheet } from './fixtures.mjs';
+import { test, expect, settled, goToStage, openSectionByName, partSurface, partTitle, openWholeSheet, openSpacePage } from './fixtures.mjs';
 import { SANTA_FE, SANTA_FE_DATES, daysIn } from './tripDatesKit.mjs';
+import { openSpaceSheet } from './spaceSheetFixture.mjs';
 
 const GROUP_TRIP = 'Girls trip to Nashville for 8 people flying in June 4 2027 for 3 nights';
 const API = 'https://e2e-mock.invalid';

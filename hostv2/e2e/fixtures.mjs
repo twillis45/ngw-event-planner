@@ -1281,13 +1281,3 @@ export const openSpacePage = async (page) => {
   await expect(kit, 'the Space part page is up').toHaveCount(1);
   return kit;
 };
-/** Space's whole sheet (⋯ > "Everything on one page") holds no dates row, date input, days row or day editor: the kit asserts that, and that the real sheet drew (its title and its "About the place" door), so the absence is not a blank page. Returns the sheet. */
-export const openSpaceSheet = async (page) => {
-  await openSpacePage(page);
-  await openWholeSheet(page, 'space', 'Space, seats & helpers');
-  const sheet = partSurface(page);
-  await expect(sheet.locator('[data-space-about]'), 'the Space sheet drew').toHaveCount(1);
-  await expect(sheet.locator('[data-space-dates], [data-space-days], input[type="date"], .day-crud')).toHaveCount(0);
-  await expect(sheet.getByLabel('Last day of the event')).toHaveCount(0);
-  return sheet;
-};

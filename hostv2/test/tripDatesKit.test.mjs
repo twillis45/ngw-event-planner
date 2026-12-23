@@ -2,7 +2,7 @@
 // 1. e2e/tripDatesKit.mjs types no date words of its own: span words, nights and the short day come from the engine the screens read
 //    (src/lib/eventDates.js, src/lib/dates.js, through loadRootLib). Pinned here against the engine itself, across a month end too.
 // 2. Space's WHOLE SHEET dropped its dates row and days row (commit 1b1b36fc3, NeuSpaceSheet.jsx; the part page keeps link rows). The
-//    retired markers may be named in e2e/ ONLY by the kit's openSpaceSheet, and only as `toHaveCount(0)`. A spec that waits for either
+//    retired markers may be named in e2e/ ONLY by openSpaceSheet (e2e/spaceSheetFixture.mjs, the one path), and only as `toHaveCount(0)`. A spec that waits for either
 //    again would sit red for a reason that is not a fault; a deleted or flipped absence check would let the sheet regain the rows unseen.
 // Comments are stripped before scanning, so a marker left in a comment counts as absent.
 import { describe, it, expect } from 'vitest';
@@ -27,6 +27,7 @@ describe('the trip dates kit reads the engine', async () => {
   });
   it('counts nights from the engine, and the day list agrees with the day count', () => {
     for (const [date, endDate] of PAIRS) {
+      expect(eachDay(date, endDate).length, 'the engine tripDays and the engine nights agree').toBe(spanNights({ date, endDate }) + 1);
       expect(nightsOf(date, endDate)).toBe(spanNights({ date, endDate }));
       expect(eachDay(date, endDate).length).toBe(daysIn(date, endDate));
       expect(eachDay(date, endDate)[0]).toBe(date);
@@ -51,17 +52,19 @@ describe('Space keeps no dates row and no days row on its whole sheet', () => {
   const files = fs.readdirSync(E2E).filter((f) => /\.mjs$/.test(f));
   it('(premise) it scans the e2e files and finds the kit', () => {
     expect(files.length).toBeGreaterThan(100);
-    expect(files).toContain('fixtures.mjs');
+    expect(files).toContain('spaceSheetFixture.mjs');
   });
-  it('only the kit names either marker (outside comments)', () => {
-    expect(files.filter((f) => MARKER.test(stripComments(read(f))))).toEqual(['fixtures.mjs']);
+  it('only the one openSpaceSheet names either marker (outside comments), and fixtures.mjs defines no second openSpaceSheet', () => {
+    expect(files.filter((f) => MARKER.test(stripComments(read(f))))).toEqual(['spaceSheetFixture.mjs']);
+    expect(files.filter((f) => /export const openSpaceSheet\b/.test(stripComments(read(f))))).toEqual(['spaceSheetFixture.mjs']);
   });
   it('the kit names them to assert they are gone: toHaveCount(0), on a sheet it has shown drew', () => {
-    const kit = stripComments(read('fixtures.mjs'));
+    const kit = stripComments(read('spaceSheetFixture.mjs'));
     const stmt = kit.split(';').find((s) => MARKER.test(s)) || '';
     expect(stmt, 'the absence check').toMatch(/expect\([\s\S]*data-space-dates[\s\S]*data-space-days[\s\S]*\)\)\.toHaveCount\(0\)\s*$/);
     expect(kit).toMatch(/data-space-about[^;]*\)\.toHaveCount\(1\)/);   // non-vacuous: the real sheet drew first
-    expect(kit).toMatch(/\[data-parts-kit="\$\{part\}"\][^;]*\)\.toHaveCount\(1\)/);   // a missing part page throws, it does not pass quietly
+    expect(kit).toMatch(/data-parts-kit="space"[^;]*\)\.toHaveCount\(1\)/);   // a missing part page throws, it does not pass quietly
+    expect(stripComments(read('fixtures.mjs'))).toMatch(/data-parts-kit="\$\{part\}"[^;]*\)\.toHaveCount\(1\)/);   // openWholeSheet too
   });
   it('no spec for these two files restates a month-day range as a literal', () => {
     const MONTH = '(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*';

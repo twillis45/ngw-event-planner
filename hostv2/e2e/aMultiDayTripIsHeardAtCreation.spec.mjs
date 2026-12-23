@@ -16,8 +16,9 @@
 // so timers still run.
 // Case-insensitive on the date line: the phone writes it in plain words
 // (T2, owner 11/27/2026), wider screens in capitals; the words are the check.
-import { test, expect, settled, openSectionByName, openAllPhases, identityLine, partTitle, partSurface, openDateEditor, openSpacePage, openSpaceSheet } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, openAllPhases, identityLine, partTitle, partSurface, openDateEditor, openSpacePage } from './fixtures.mjs';
 import { SANTA_FE, SANTA_FE_DATES, spanWords, nightsOf, daysIn, eachDay, identityRange } from './tripDatesKit.mjs';
+import { openSpaceSheet } from './spaceSheetFixture.mjs';
 
 // The dates each sentence must produce, once. Every span, day count and calendar
 // day below is derived from these, never typed again (fixtures: spanWords, daysIn, eachDay).
