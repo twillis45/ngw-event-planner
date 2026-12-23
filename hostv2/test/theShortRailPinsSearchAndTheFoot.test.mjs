@@ -8,12 +8,14 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { declarations, literals } from '../scripts/neuLiteralCensus.mjs';
+import TOKENS from '../src/neuTokens.json';
 
 const CSS = fs.readFileSync(path.join(__dirname, '..', 'src', 'neu-panel-top.css'), 'utf8');
 const decls = declarations(CSS);
 const BAND = /^@media \(min-height:\s*600px\) and \(max-height:\s*899px\)$/;
 const inBand = decls.filter((d) => BAND.test(d.ctx.split(' >> ')[0]));
 const val = (sel, prop) => { const d = inBand.find((x) => x.prop === prop && x.ctx.split(' >> ').pop().replace(/^(\[data-neu\])+/, '').endsWith(sel)); return d && d.value; };
+const THEME = fs.readFileSync(path.join(__dirname, '..', 'src', 'theme.js'), 'utf8');
 const PREFIX = '[data-shell="side"][data-rail="1"] > .srail';
 
 describe('from 600 to 899px tall the rail pins Search and the foot at its bottom', () => {
@@ -40,6 +42,12 @@ describe('from 600 to 899px tall the rail pins Search and the foot at its bottom
     const sp = val(PREFIX, 'scroll-padding-bottom');
     expect(sp, 'scroll-padding-bottom on the rail').toBeTruthy();
     for (const t of ['--neu-sp-sideInY', '--neu-rail-foot', '--neu-sp-sideGap', '--neu-sz-tap']) expect(sp + ' ' + (val(PREFIX, '--neu-rail-pin') || '')).toContain(t);
+  });
+  it('the pinned pair paints above the key rows: one layer token, read by both doors, written by theme.js', () => {
+    // MEASURED 12/23 (logs-R/after-probe, 1180x820 and four more): without a layer the Calendar and Calls tiles painted over Search (elementFromPoint at its centre was not Search). Nothing in the tree had a z-index token.
+    expect(Number.isInteger(TOKENS.layer && TOKENS.layer.railPin) && TOKENS.layer.railPin > 0, 'neuTokens.json layer.railPin is a positive integer').toBe(true);
+    expect(THEME, 'theme.js writes --neu-z-<key> from neuTokens.layer').toMatch(/NEU_TOKENS\.layer/);
+    for (const sel of [`${PREFIX} .srail-find`, `${PREFIX} .srail-g:last-child`]) expect(val(sel, 'z-index'), sel).toBe('var(--neu-z-railPin)');
   });
   it('no bare px / rem / ms / hex / z-index in the band: tokens only', () => {
     expect(inBand.flatMap(literals), 'a literal in the pinned band').toEqual([]);

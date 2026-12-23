@@ -659,6 +659,8 @@ export function applyStudioMatte(override) {
   for (const [group, prefix] of [['radius', 'r'], ['type', 'ty'], ['space', 'sp'], ['size', 'sz']]) {
     for (const [k, v] of Object.entries(NEU_TOKENS[group] || {})) if (typeof v === 'number') set(`--neu-${prefix}-${k}`, v + 'px');
   }
+  // STACKING ORDER (neuTokens.layer): --neu-z-railPin and any later layer, unitless, one source for every z-index in the neu-*.css files that has to beat its siblings.
+  for (const [k, v] of Object.entries(NEU_TOKENS.layer || {})) if (typeof v === 'number') set(`--neu-z-${k}`, String(v));
   // The dock's frosted glass (neuTokens.glass): the plate's alpha, the blur behind it and how vivid it keeps what it frosts.
   { const G = NEU_TOKENS.glass; set('--neu-glass-alpha', G.alpha + '%'); set('--neu-glass-blur', G.blur + 'px'); set('--neu-glass-sat', G.saturate + '%'); }
   // THE LIGHTS ARE LIGHTS, NOT TEXT (owner screenshot, 12/9 7:41 AM, light):

@@ -226,6 +226,10 @@
     "dnTileN": 15,
     "dnHint": 11.5
   },
+  "layer": {
+    "$comment": "Stacking order, one source (12/23/2026: Search painted under the key tiles it pins below). Read by theme.js into --neu-z-<key>. railPin: the rail's pinned Search and foot, above the key rows that scroll under them.",
+    "railPin": 1
+  },
   "space": {
     "gap": 12,
     "gapWide": 28,
