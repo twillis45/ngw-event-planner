@@ -21,6 +21,7 @@
 // and NOTHING counts that. It is also the only half that can be transitive: a
 // surface does not unblock a surface, but a decision unblocks a decision.
 import { ALL_PLAYBOOKS } from '../playbooks';
+import { N, VENDOR_ROW_LIFT, DIST_AT_ZERO } from '../__fixtures__/corpusCensus';
 import { decisionBlastRadius, unblockGraph, downstreamDecisions } from '../decisionBlastRadius';
 
 const pbOf = (type) => ALL_PLAYBOOKS.find((p) => p.type === type);
@@ -134,7 +135,7 @@ describe('THE POPULATION — small, and that is the finding', () => {
     }
     // +2 on 11/18/2026: Friendsgiving and Thanksgiving Hosting gained `service_style` (sit-down or buffet).
     // 11/19/2026 (G61): the Group Trip playbook joined the corpus (47 types, 4 decisions); this count moved with it.
-    expect(total).toBe(299); // 299 on 12/23/2026 (+3): diets_table on Thanksgiving Hosting and Friendsgiving (c2407271b, fb7316eaf, 12/13/2026), venue on New Year's Eve (623496a33, 12/17/2026). Was 296 on 12/13/2026: six dietary decisions split into allergies + diets. Was 290 // 12/12/2026: Brunch joined (49 types, 5 decisions). // +9 on 12/10/2026: Couples Trip (48 types, 9 decisions); +2: Birthday's age_band and surprise // +1: Thanksgiving's drinks question (owner, 11/26/2026)
+    expect(total).toBe(N.decisions); // pinned once, with provenance, in __fixtures__/corpusCensus.js
     expect(withDownstream).toBe(43); // +1 on 12/10/2026: Birthday's age_band (measured)
   });
 });
@@ -213,7 +214,7 @@ describe('the inversion that is already shipping', () => {
     expect(asBlocker(3)).toBeGreaterThan(MAX_LATE);
   });
 
-  test('…on 64 of 260 decisions, and 76 if the new term were wired raw', () => {
+  test(`…on ${N.overCeiling} of ${N.decisions} decisions, and ${N.wiredOverCeiling} if the new term were wired raw`, () => {
     let already = 0; let wired = 0; let total = 0;
     for (const pb of ALL_PLAYBOOKS) {
       const g = unblockGraph(pb);
@@ -226,9 +227,9 @@ describe('the inversion that is already shipping', () => {
     }
     // +2 on 11/18/2026: Friendsgiving and Thanksgiving Hosting gained `service_style` (sit-down or buffet).
     // 11/19/2026 (G61): the Group Trip playbook joined the corpus (47 types, 4 decisions); this count moved with it.
-    expect(total).toBe(299); // 299 on 12/23/2026 (+3): diets_table on Thanksgiving Hosting and Friendsgiving (c2407271b, fb7316eaf, 12/13/2026), venue on New Year's Eve (623496a33, 12/17/2026). Was 296 on 12/13/2026: six dietary decisions split into allergies + diets. Was 290 // 12/12/2026: Brunch joined (49 types, 5 decisions). // +9 on 12/10/2026: Couples Trip (48 types, 9 decisions); +2: Birthday's age_band and surprise // +1: Thanksgiving's drinks question (owner, 11/26/2026)
-    expect(already).toBe(65); // 65 on 12/23/2026 (+1: NYE venue names 3 surfaces, 623496a33; the two diets_table decisions name 1 each). Was 64
-    expect(wired).toBe(79); // 79 on 12/23/2026 (+1: NYE venue, already over the ceiling on its 3 surfaces alone). Was 78: +1 on 12/10/2026 (Birthday's age_band)
+    expect(total).toBe(N.decisions); // pinned once, with provenance, in __fixtures__/corpusCensus.js
+    expect(already).toBe(N.overCeiling);
+    expect(wired).toBe(N.wiredOverCeiling);
   });
 
   test('the packet’s distribution table is the real distribution', () => {
@@ -244,7 +245,6 @@ describe('the inversion that is already shipping', () => {
     // 0: 225 -> 227 on 11/18/2026: the two new service_style decisions open nothing up.
     // 0: 227 -> 231 on 11/19/2026: the four Group Trip decisions open nothing up.
     // 0: 242 -> 247 on 12/12/2026: Brunch's five decisions open nothing up.
-    // 0: 253 -> 256 on 12/23/2026: the three added decisions (diets_table x2, NYE venue) open nothing up.
-    expect(dist).toEqual({ 0: 256, 1: 28, 2: 6, 3: 4, 5: 4, 6: 1 }); // +1 at 0: Thanksgiving's drinks question (11/26/2026); 12/10/2026: Couples Trip +9 at 0, Birthday +1 at 0 and +1 at 2
+    expect(dist).toEqual({ 0: DIST_AT_ZERO([28, 6, 4, 4, 1]), 1: 28, 2: 6, 3: 4, 5: 4, 6: 1 }); // the zero bucket is the rest of the census, never a second pin
   });
 });

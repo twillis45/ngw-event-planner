@@ -17,6 +17,7 @@
 // state. Coverage is a measured outcome, not a number to hit: a map that
 // reached 100% would be a map that had started guessing.
 import { ALL_PLAYBOOKS } from '../playbooks';
+import { N, VENDOR_ROW_LIFT, DIST_AT_ZERO } from '../__fixtures__/corpusCensus';
 import { decisionImpacts, unmappedBlocks, MAPPED_BLOCKS, IMPACT, IMPACT_VALUES } from '../decisionImpacts';
 import { normalizeBlocks, BLOCK } from '../blockVocabulary';
 
@@ -99,7 +100,7 @@ describe('IT REFUSES RATHER THAN GUESSING', () => {
 });
 
 describe('COVERAGE — measured, not targeted', () => {
-  test('87% of decisions get at least one impact', () => {
+  test(`${Math.round((100 * N.withImpacts) / N.decisions)}% of decisions get at least one impact`, () => {
     let withImpacts = 0; let total = 0;
     for (const pb of ALL_PLAYBOOKS) for (const d of (pb.decisions || [])) {
       total++;
@@ -108,11 +109,11 @@ describe('COVERAGE — measured, not targeted', () => {
     // 11/15/2026: the Friendsgiving playbook joined the corpus (46 types, 6 decisions); this count moved with it.
     // +2 on 11/18/2026: Friendsgiving and Thanksgiving Hosting gained `service_style` (sit-down or buffet).
     // 11/19/2026 (G61): the Group Trip playbook joined the corpus (47 types, 4 decisions); this count moved with it.
-    expect(total).toBe(299); // 299 on 12/23/2026 (+3): diets_table on Thanksgiving Hosting and Friendsgiving (c2407271b, fb7316eaf, 12/13/2026), venue on New Year's Eve (623496a33, 12/17/2026). Was 296 on 12/13/2026: six dietary decisions split into allergies + diets. Was 290 // 12/12/2026: Brunch joined (49 types, 5 decisions). // +9 on 12/10/2026: Couples Trip (9 decisions); +2: Birthday's age_band and surprise // +1: Thanksgiving's drinks question (owner, 11/26/2026)
-    expect(withImpacts).toBe(258) // 258 on 12/23/2026 (+3: the three added decisions each get an impact). Was 255 on 12/13/2026 (+6: the split). Was 249 // +5 on 12/12/2026: Brunch // +3 on 12/10/2026: Couples Trip budget blocks have an impact; +2: Birthday's age_band and surprise block logistics;   // +1 on 11/26/2026: Thanksgiving's drinks question;   // +2 on 11/19/2026: Group Trip's money_plan and split_rule block the budget
+    expect(total).toBe(N.decisions);
+    expect(withImpacts).toBe(N.withImpacts);
   });
 
-  test('81% of block uses are placed, and 77 targets are deliberately not', () => {
+  test(`${Math.round((100 * N.placedUses) / N.blockUses)}% of block uses are placed, and ${N.unmappedTargets} targets are deliberately not`, () => {
     let placed = 0; let uses = 0; const unmapped = new Set();
     for (const pb of ALL_PLAYBOOKS) for (const d of (pb.decisions || [])) {
       for (const b of normalizeBlocks(d.blocks)) {
@@ -122,8 +123,8 @@ describe('COVERAGE — measured, not targeted', () => {
     }
     // +2 on 11/18/2026: Friendsgiving and Thanksgiving Hosting gained `service_style` (sit-down or buffet).
     // 11/19/2026 (G61): the Group Trip playbook joined the corpus (47 types, 4 decisions); this count moved with it.
-    expect(uses).toBe(508); // 508 on 12/23/2026 (+5): diets_table menu x2 (c2407271b, fb7316eaf, 12/13/2026); NYE venue logistics, vendors, run_of_show (623496a33, 12/17/2026). Was 503 on 12/13/2026 (+6, the split). Was 497 // 12/12/2026: Brunch joined (49 types, 5 decisions). // +3 on 12/10/2026: Couples Trip; +2: Birthday's age_band and surprise each block logistics // +1: Thanksgiving's drinks question (owner, 11/26/2026)
-    expect(placed).toBe(415) // 415 on 12/23/2026 (+5: all five added block uses are placed). Was 410 on 12/13/2026 (+6: the split). Was 404 // +7 on 12/12/2026: Brunch // +3 on 12/10/2026: Couples Trip; +2: Birthday's two logistics blocks;   // +1 on 11/26/2026: Thanksgiving's drinks question;   // +2 on 11/19/2026: those two budget blocks are placed
-    expect(unmapped.size).toBe(77);
+    expect(uses).toBe(N.blockUses);
+    expect(placed).toBe(N.placedUses);
+    expect(unmapped.size).toBe(N.unmappedTargets);
   });
 });
