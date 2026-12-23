@@ -112,7 +112,7 @@ describe('evidenceStamp: what an earlier run left behind never becomes this stam
     fs.writeFileSync(path.join(out, 'base-vitest.json'), passing);
     fs.writeFileSync(path.join(out, 'STAMP.md'), 'stale');
     const given = path.join(tmp(), 'given.json');
-    fs.writeFileSync(given, JSON.stringify({ testResults: [] }));
+    fs.writeFileSync(given, JSON.stringify(report(file('a.test.mjs', ['one', 'passed']))));
     try {
       const r = go(CRASH, head(), head(), out, `--base-report=${given}`);
       expect(r.stderr).toMatch(/gate wrote no/);
@@ -121,14 +121,14 @@ describe('evidenceStamp: what an earlier run left behind never becomes this stam
     } finally { fs.rmSync(out, { recursive: true, force: true }); fs.rmSync(path.dirname(given), { recursive: true, force: true }); }
   });
   it('a gate whose report holds no test file ran nothing: exit 2, not a stamp that reads as a pass', () => {
-    const out = tmp(); const given = path.join(out, 'given.json');
-    fs.writeFileSync(given, JSON.stringify({ testResults: [] }));
+    const out = tmp(); const given = path.join(tmp(), 'given.json');
+    fs.writeFileSync(given, JSON.stringify(report(file('a.test.mjs', ['one', 'passed']))));
     try {
       const r = go(NOTHING, head(), head(), out, `--base-report=${given}`);
       expect(r.stderr).toMatch(/holds no test file/);
       expect(r.status).toBe(2);
       expect(fs.existsSync(path.join(out, 'STAMP.md'))).toBe(false);
-    } finally { fs.rmSync(out, { recursive: true, force: true }); }
+    } finally { fs.rmSync(out, { recursive: true, force: true }); fs.rmSync(path.dirname(given), { recursive: true, force: true }); }
   });
   it('any other error (an outdir that is a file) is "could not stamp", exit 2: the uncaught-error exit code is 1, which is the gate\'s', () => {
     const dir = tmp(); const notADir = path.join(dir, 'file');
@@ -138,6 +138,37 @@ describe('evidenceStamp: what an earlier run left behind never becomes this stam
       expect(r.stderr).toMatch(/could not stamp/);
       expect(r.status).toBe(2);
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  });
+  // A tiny real head: one small test file, so the gate really passes and the stamp reaches the comparison.
+  const SMALL = 'test/leftoverCopies.test.mjs';
+  it.each([['{"testResults":[]}', 'an empty vitest base report'], ['{"suites":[]}', 'an empty Playwright base report']])('%s (%s) cannot be a base: exit 2, never "vanished 0"', (body) => {
+    const out = tmp(); const given = path.join(tmp(), 'given.json');
+    fs.writeFileSync(given, body);
+    try {
+      const r = go(SMALL, head(), head(), out, `--base-report=${given}`);
+      expect(r.stderr).toMatch(/base report holds no test/);
+      expect(r.status).toBe(2);
+      expect(fs.existsSync(path.join(out, 'STAMP.md'))).toBe(false);
+    } finally { fs.rmSync(out, { recursive: true, force: true }); fs.rmSync(path.dirname(given), { recursive: true, force: true }); }
+  });
+  it('a --base-report that reads as null is refused, not silently replaced by a fresh run of the base', () => {
+    const out = tmp(); const given = path.join(tmp(), 'given.json');
+    fs.writeFileSync(given, 'null');
+    try {
+      const r = go(NOTHING, head(), head(), out, `--base-report=${given}`);
+      expect(r.stderr).toMatch(/base report holds no test/);
+      expect(r.status).toBe(2);
+    } finally { fs.rmSync(out, { recursive: true, force: true }); fs.rmSync(path.dirname(given), { recursive: true, force: true }); }
+  });
+  it('a --base-report inside the outdir is refused (the cleanup would delete it) and left where it is', () => {
+    const out = tmp(); const given = path.join(out, 'base-vitest.json');
+    fs.writeFileSync(given, JSON.stringify(report(file('a.test.mjs', ['one', 'passed']))));
+    try {
+      const r = go(NOTHING, head(), head(), out, `--base-report=${given}`);
+      expect(r.stderr).toMatch(/inside the outdir/);
+      expect(r.status).toBe(2);
+      expect(fs.existsSync(given)).toBe(true);
+    } finally { fs.rmSync(out, { recursive: true, force: true }); }
   });
   it('an unreadable --base-report is "could not stamp", exit 2, before the gate runs (not an uncaught error, exit 1)', () => {
     const out = tmp(); const bad = path.join(out, 'bad.json');

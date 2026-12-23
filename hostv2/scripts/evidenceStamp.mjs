@@ -41,6 +41,12 @@ export function compareReports(baseReport, headReport) {
     newSkipped: [...h].filter(([id, s]) => s === 'notrun' && !b.has(id)).map(([id]) => id).sort(),
   };
 }
+// A base report with no test in it makes every head test look new and "vanished 0" look true. -> a message, or '' when the report can be a base.
+export function baseReportProblem(report) {
+  let n = 0;
+  try { n = statuses(report).size; } catch (e) { return `the base report holds no test (not a report: ${e.message})`; } // null, a number, a string
+  return n ? '' : 'the base report holds no test';
+}
 // -> [{ name, status, passed, failed, skipped }] for each named file; status is the report's own file status, 'not in report' if absent
 export function ratchetRows(report, names) {
   const all = statuses(report);
@@ -108,7 +114,12 @@ function main(argv) {
   // A --base-report that cannot be read is refused now, not after the gate's two minutes.
   let givenBase = null;
   if (opt('base-report')) {
-    try { givenBase = JSON.parse(fs.readFileSync(opt('base-report'), 'utf8')); } catch (e) { console.error(`could not stamp: --base-report ${opt('base-report')}: ${e.message}`); return 2; }
+    const given = path.resolve(opt('base-report'));
+    // The cleanup below clears outdir; a base report kept there would be deleted before it is used.
+    if (given === outdir || given.startsWith(outdir + path.sep)) { console.error(`could not stamp: --base-report ${given} is inside the outdir ${outdir}, which this run clears; keep it elsewhere`); return 2; }
+    try { givenBase = JSON.parse(fs.readFileSync(given, 'utf8')); } catch (e) { console.error(`could not stamp: --base-report ${opt('base-report')}: ${e.message}`); return 2; }
+    const bad = baseReportProblem(givenBase);
+    if (bad) { console.error(`could not stamp: --base-report ${opt('base-report')}: ${bad}`); return 2; }
   }
   // An earlier run's gate/, base-vitest.json, log and STAMP.md must never stand in for this run's: delete them before anything runs.
   for (const stale of ['gate', 'base-vitest.json', 'knownRedGate.log', 'STAMP.md']) fs.rmSync(path.join(outdir, stale), { recursive: true, force: true });
@@ -129,7 +140,7 @@ function main(argv) {
 
   // 2. the base report: given, or one more vitest run in a temporary worktree at the base
   let baseReport; let baseSource;
-  if (givenBase) { baseReport = givenBase; baseSource = `report given: ${path.resolve(opt('base-report'))}`; }
+  if (opt('base-report')) { baseReport = givenBase; baseSource = `report given: ${path.resolve(opt('base-report'))}`; }
   else {
     const wt = fs.mkdtempSync(path.join(os.tmpdir(), 'stamp-base-'));
     try {
@@ -138,7 +149,10 @@ function main(argv) {
       const out = path.join(outdir, 'base-vitest.json');
       run('npx', ['vitest', 'run', ...target.split(/\s+/), '--reporter=json', `--outputFile=${out}`], { cwd: path.join(wt, subdir) });
       if (!fs.existsSync(out) || !fs.statSync(out).size) { console.error(`could not stamp: the base run wrote no report at ${out}`); return 2; }
-      baseReport = JSON.parse(fs.readFileSync(out, 'utf8')); baseSource = `vitest run ${target} at ${baseSha}, report ${out}`;
+      baseReport = JSON.parse(fs.readFileSync(out, 'utf8'));
+      const bad = baseReportProblem(baseReport);
+      if (bad) { console.error(`could not stamp: ${bad} (${out})`); return 2; }
+      baseSource = `vitest run ${target} at ${baseSha}, report ${out}`;
     } finally { run('git', ['-C', top, 'worktree', 'remove', '--force', wt]); }
   }
 
