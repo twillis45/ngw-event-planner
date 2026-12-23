@@ -3,7 +3,7 @@
 // #40 (UX_11 rules 2 and 5): on the phone and the desktop, "Who's confirmed"
 // printed "Still waiting: Semper Catering Co., Gold Standard …", 12 names in one
 // paragraph, none of them tappable. The tall iPad already had the list: two
-// groups (Vendors · N not confirmed, Helpers & tasks · N not confirmed), each
+// groups (Vendors · N not confirmed, Helpers · N not confirmed), each
 // row routing (›). That list is used at every width now, and every row routes.
 // F6: on the phone each group shows 3 rows, then "+N more", which opens the
 // rest in place.

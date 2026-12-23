@@ -15,7 +15,7 @@
 // Three truthful states only: confirmed, hasn't answered, flagged a problem.
 // Nothing is shown as confirmed without one of the sources above saying so.
 // PURE: no I/O, no clock, no storage.
-import { deriveHelperResponsibilities } from './helperResponsibility';
+import { deriveHelperResponsibilities, helperPeople, helperItemCount } from './helperResponsibility';
 import { isVendorConfirmed, isVendorBooked, hiredVendors } from './workstreams';
 import { vendorDisplayName } from './vendorDisplayName';
 import { guestTally } from './guestTally';
@@ -60,7 +60,8 @@ function classifyWhoIsConfirmed(event, confirmationByVendor, helperAnswerByKey) 
     vendors = { total: paid.length, confirmed: confirmed.length, booked, flagged, waiting, flaggedRows, waitingRows };
   }
 
-  // Helpers — one row per responsibility ("stuffing (Jordan)"), the Helpers panel's own rows.
+  // Helpers — one per PERSON, as Space counts them (owner 12/16/2026; the board 12/23/2026): the jobs are grouped by helperPeople
+  // after a helper's own answer is applied, and a person is confirmed only when ALL their jobs are.
   let helpers = null;
   let resp = [];
   try { resp = (deriveHelperResponsibilities(ev) || {}).responsibilities || []; } catch { resp = []; }
@@ -68,19 +69,26 @@ function classifyWhoIsConfirmed(event, confirmationByVendor, helperAnswerByKey) 
     // A helper's own answer through their link (11/15/2026) outranks the
     // hand-tapped state, as a vendor's does: "confirmed" counts, "declined"
     // means the job needs someone else. No answer → the engine's own status.
+    // The answer is the person's (keyed by helperId), so it settles every job they hold.
     const answers = (helperAnswerByKey && typeof helperAnswerByKey === 'object') ? helperAnswerByKey : {};
     const answerOf = (r) => (r.status === 'handled' ? null : answers[String(r.helperId)] || null);
-    // `route` is the job's own landing (helperResponsibility), carried so a row
-    // can open that job; the sentence below reads only label and name.
-    const row = (r) => ({ label: clean(r.label), name: clean(r.helperName), route: r.route || null });
-    const waiting = []; const cantDo = []; let confirmed = 0;
-    for (const r of resp) {
+    const jobs = resp.map((r) => {
       const a = answerOf(r);
-      if (a && a.state === 'declined') cantDo.push(row(r));
-      else if ((a && a.state === 'confirmed') || r.status !== 'assigned') confirmed += 1;
-      else waiting.push(row(r));
+      return a && a.state === 'declined' ? { ...r, status: 'declined' } : a && a.state === 'confirmed' ? { ...r, status: 'confirmed' } : r;
+    });
+    // A row is the person with only the jobs still open, never the ones already answered: the job's own words when one is open (and its
+    // own landing as `route`), else how many items ("3 items", as Space says them) and no route, so the row opens Space. The sentence reads only label and name.
+    const row = (p) => (p.open.length === 1
+      ? { label: clean(p.open[0].label), name: clean(p.name), route: p.open[0].route || null }
+      : { label: helperItemCount(p.open.length), name: clean(p.name), route: null });
+    const waiting = []; const cantDo = []; let confirmed = 0;
+    const people = helperPeople(jobs);
+    for (const p of people) {
+      if (!p.open.length) confirmed += 1;
+      else if (p.open.every((j) => j.status === 'declined')) cantDo.push(row(p));
+      else waiting.push(row(p));
     }
-    helpers = { total: resp.length, confirmed, waiting, ...(cantDo.length ? { cantDo } : {}) };
+    helpers = { total: people.length, confirmed, waiting, ...(cantDo.length ? { cantDo } : {}) };
   }
 
   // Guests — the replies on the roster.
@@ -117,12 +125,12 @@ export function summarizeWhoIsConfirmed(event, confirmationByVendor, helperAnswe
   return { vendors, helpers, guests: c.guests };
 }
 
-/** The words, one part per source: "Vendors 2 of 3 confirmed", "Helpers 5 of 7", "Guests 12 coming, 2 maybe". */
+/** The words, one part per source: "Vendors 2 of 3 confirmed", "Helpers 2 of 3 confirmed", "Guests 12 coming, 2 maybe". */
 export function whoIsConfirmedLines(summary) {
   const s = summary || {};
   const parts = [];
   if (s.vendors) parts.push({ key: 'vendors', text: `Vendors ${s.vendors.confirmed} of ${s.vendors.total} confirmed` + (s.vendors.booked > s.vendors.confirmed ? ` · ${s.vendors.booked} booked` : '') });
-  if (s.helpers) parts.push({ key: 'helpers', text: `Helpers ${s.helpers.confirmed} of ${s.helpers.total}` });
+  if (s.helpers) parts.push({ key: 'helpers', text: `Helpers ${s.helpers.confirmed} of ${s.helpers.total} confirmed` });
   if (s.guests) parts.push({ key: 'guests', text: `Guests ${s.guests.coming} coming${s.guests.maybePeople ? `, ${s.guests.maybePeople} maybe` : ''}` });
 
   const waitingNames = [

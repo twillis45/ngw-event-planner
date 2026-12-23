@@ -40,7 +40,7 @@ import { saveCustomEvents, patchSavedEvent, exportCustomEvents, listBackups, res
 import { buildCrabProcurement } from '@app/lib/procurement';
 import { buildAssembleRevealStages, unresolvedBlockerStages } from '@app/lib/assembleRevealEngines';
 import { buildExperienceContext } from '@app/lib/experienceContext';
-import { deriveHelperResponsibilities, helperStatusLine, guestHelperRoles } from '@app/lib/helperResponsibility';
+import { deriveHelperResponsibilities, helperStatusLine, guestHelperRoles, helperPeople as helpersByPerson, helperCountWord } from '@app/lib/helperResponsibility';
 import { buildCrabPlan, crabSex, defaultCountPerUnit, lineCrabCount, recommendCrabOrder } from '@app/lib/crabPlan';
 import { buildVendorPlan, vendorFitsRole } from '@app/lib/vendorPlan';
 // A VISIBLE freshness tag on the food estimates (per-screen audit: "add a
@@ -3140,7 +3140,6 @@ export default function HostShellV2() {
     catch { return { helpers: [], responsibilities: [] }; }
   }, [event]);
   const helpers = helperData.responsibilities || [];
-  const helperPeople = helperData.helpers || [];
   const risks = useMemo(() => { try { return playbookRisks(event); } catch { return null; } }, [event]);
   // Static playbook risks the host hasn't dismissed. PARITY (re-audit P1):
   // ctx.activeRisks is already riskStatus-filtered and dismissible; the authored
@@ -17266,7 +17265,7 @@ export default function HostShellV2() {
                           )}
                           {g.helpers && g.helpers.count > 0 && (
                             <div className="tt-who-g" data-who-group="helpers">
-                              <h3 className="tt-who-h"><span>Helpers &amp; tasks</span><span data-who-count>{g.helpers.count} not confirmed</span></h3>
+                              <h3 className="tt-who-h"><span>Helpers</span><span data-who-count>{g.helpers.count} not confirmed</span></h3>
                               {cap('helpers', g.helpers.rows).map((r, i) => (
                                 /* Every row routes (#40): its job's own route, else the
                                    helpers' section, where every job is assigned. */
@@ -17801,7 +17800,7 @@ export default function HostShellV2() {
                   crab.relevant
                     ? { key: 'crab', label: 'The crab order', sub: crab.lines && crab.lines.length ? (crab.mixedSummary || ('about ' + crab.totalEstimatedCrabs + ' crabs')) : 'not started', go: () => setSheet({ kind: 'crabs' }) } : null,
                   ((capacity && (capacity.items || []).length > 0) || helpers.length > 0)
-                    ? { key: 'space', label: 'Space, seats & helpers', sub: helperPeople.length ? helperPeople.length + (helperPeople.length === 1 ? ' person helping' : ' people helping') : 'sized to your count', go: () => setSheet({ kind: 'space' }) } : null,
+                    ? { key: 'space', label: 'Space, seats & helpers', sub: helpers.length ? helperCountWord(helpersByPerson(helpers)) : 'sized to your count', go: () => setSheet({ kind: 'space' }) } : null,
                   // Sprint 1 seating: only once a real roster has confirmed
                   // guests — headcount events never get invented names to seat.
                   seating.hasRoster && seating.totals.confirmed > 0

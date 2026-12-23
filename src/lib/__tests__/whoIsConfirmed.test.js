@@ -66,7 +66,7 @@ describe('summarizeWhoIsConfirmed', () => {
 describe('whoIsConfirmedLines', () => {
   test('the compact line, the names still waiting, and who flagged a problem', () => {
     const l = whoIsConfirmedLines(summarizeWhoIsConfirmed(EV, CONFIRMS));
-    expect(l.parts.map((p) => p.text)).toEqual(['Vendors 1 of 3 confirmed', 'Helpers 2 of 4', 'Guests 2 coming, 1 maybe']);
+    expect(l.parts.map((p) => p.text)).toEqual(['Vendors 1 of 3 confirmed', 'Helpers 2 of 4 confirmed', 'Guests 2 coming, 1 maybe']);
     expect(l.parts.map((p) => p.key)).toEqual(['vendors', 'helpers', 'guests']);
     expect(l.waiting).toBe('Still waiting: Bakery, Stuffing (Jordan), Photography (Cousin Remy)');
     expect(l.flagged).toBe('Flagged a problem: Petal Row');

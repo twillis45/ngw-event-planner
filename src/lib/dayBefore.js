@@ -15,7 +15,7 @@ import { notRepliedYet } from './rsvp';
 import { playbookFoodPlan, playbookCapacity, effectiveRos, guestCountResolved } from './playbooks';
 import { linesLeftToBuy } from './itemCounts';
 import { rainPlanStatus, RAIN_PLAN_TARGET, dayWeather, guestTravelMessage } from './weather';
-import { deriveHelperResponsibilities } from './helperResponsibility';
+import { deriveHelperResponsibilities, helpersToConfirm, helperAskLine, helperNoun } from './helperResponsibility';
 import { isVendorConfirmed, hiredVendors, isReconfirmable } from './workstreams';
 import { openSteps, lateAndDueNowWords } from './openSteps';
 import { mayBeOutdoors } from './placeIntelligence';
@@ -247,17 +247,19 @@ export function buildDayBeforePlan(event, now = new Date(), forecast = null) {
       let resp = [];
       try { resp = deriveHelperResponsibilities(ev).responsibilities; } catch (e) { resp = []; }
       if (!resp.length) return [];
-      const unconfirmed = resp.filter(r => r.status === 'assigned');
+      // PEOPLE, NOT JOBS (owner 12/16/2026; the board 12/23/2026): "and 2 more helpers", one per person.
+      const unconfirmed = helpersToConfirm(resp);
       const first = unconfirmed[0];
+      const rest = unconfirmed.length - 1;
       return [{
         key: 'helpers', label: 'People bringing things', open: unconfirmed.length,
         detail: first
-          ? `Confirm ${first.helperName} is still bringing ${first.label}${unconfirmed.length > 1 ? ` — and ${unconfirmed.length - 1} more to confirm` : ''}.`
+          ? `${helperAskLine(first)}${rest > 0 ? ` — and ${rest} more ${helperNoun(rest)} to confirm` : ''}.`
           : 'Everyone who’s bringing something has confirmed — mark items brought as they land.',
         // ROW-LEVEL CTA RULE: all-confirmed still lands on the first helper's
         // own row (mark-it-brought lives there), never the food-plan section top.
-        route: first ? first.route : ((resp[0] && resp[0].route) || { tab: 'Planning', focusField: 'food-plan' }),
-        cta: first ? `Confirm with ${first.helperName}` : 'See the list',
+        route: first ? first.open[0].route : ((resp[0] && resp[0].route) || { tab: 'Planning', focusField: 'food-plan' }),
+        cta: first ? `Confirm with ${first.name}` : 'See the list',
       }];
     })()),
     {

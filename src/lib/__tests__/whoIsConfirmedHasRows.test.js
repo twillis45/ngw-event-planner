@@ -19,7 +19,8 @@ describe('whoIsConfirmedGroups', () => {
     expect(g.vendors.rows).toHaveLength(g.vendors.count);
     expect(g.helpers.rows).toHaveLength(g.helpers.count);
     expect(g.vendors.count).toBe(6);
-    expect(g.helpers.count).toBe(6);
+    // Three people hold Wanda's six jobs; a row is a person (owner ruling 12/16/2026, commit 0b17a9b21; the board 12/23/2026).
+    expect(g.helpers.count).toBe(3);
   });
   test('every vendor row carries the vendor id it opens', () => {
     const g = groups();

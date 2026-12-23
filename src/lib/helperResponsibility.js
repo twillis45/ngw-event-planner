@@ -336,11 +336,19 @@ export function helperPeople(jobs) {
 }
 
 const n = (k, one, many) => k + ' ' + (k === 1 ? one : many);
+/** The noun for k helpers: "helper" or "helpers". The one place the word is made plural. */
+export const helperNoun = (k) => (k === 1 ? 'helper' : 'helpers');
+/** How many helpers, in words: "3 helpers". Counts people, never jobs (owner 12/16/2026; the board 12/23/2026). */
+export const helperCountWord = (people) => (people || []).length + ' ' + helperNoun((people || []).length);
+/** How many items, in words: "3 items". The one place the word is made plural. */
+export const helperItemCount = (k) => n(k, 'item', 'items');
 /** How many, in words, with both units: "1 helper, 7 items". */
 export const helperCountWords = (people) => {
   const items = (people || []).reduce((t, p) => t + p.items.length, 0);
-  return n((people || []).length, 'helper', 'helpers') + ', ' + n(items, 'item', 'items');
+  return helperCountWord(people) + ', ' + helperItemCount(items);
 };
+/** The people with at least one job still to confirm, the jobs grouped by person (helperPeople). Every "N not confirmed" counts these. */
+export const helpersToConfirm = (jobs) => helperPeople(jobs).filter((p) => p.open.length);
 /** The confirm key's words and what it confirms: one person by name (with their item count when more than one), several by count. */
 export function confirmHelpersKey(people) {
   const open = (people || []).filter((p) => p.open.length);
@@ -350,6 +358,9 @@ export function confirmHelpersKey(people) {
   const p = open[0];
   return { label: 'Confirm ' + p.name + (p.open.length > 1 ? '\u2019s ' + p.open.length + ' items' : ''), ids, name: p.name };
 }
+
+/** One person's confirm ask: "Confirm Vida is still bringing the pie" with one job open, else the confirm key's own words ("Confirm Vida’s 3 items"). */
+export const helperAskLine = (p) => (p.open.length === 1 ? 'Confirm ' + p.name + ' is still bringing ' + p.open[0].label : confirmHelpersKey([p]).label);
 
 /**
  * WHERE THE STATUS WORD GOES (owner 12/16/2026: seven rows ending in the same "Not confirmed"): when several people stand

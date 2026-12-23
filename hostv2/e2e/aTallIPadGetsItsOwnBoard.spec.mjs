@@ -223,7 +223,8 @@ for (const theme of ['dark', 'light']) {
         expect(m.sentence, 'the sentence became rows').toBe(false);
         expect(m.vg.rows).toBe(of(m.v)); expect(m.vg.head).toContain(`${of(m.v)} not confirmed`);
         expect(m.hg.rows).toBe(of(m.h)); expect(m.hg.head).toContain(`${of(m.h)} not confirmed`);
-        expect(m.vg.rows).toBe(6); expect(m.hg.rows).toBe(6);
+        // Wanda: six vendors still to confirm, and three helpers (six jobs held by three people; owner ruling 12/16/2026, 0b17a9b21; the board 12/23/2026).
+        expect(m.vg.rows).toBe(6); expect(m.hg.rows).toBe(3);
         await ctx.close();
       });
     });

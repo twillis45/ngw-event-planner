@@ -117,8 +117,9 @@ export const SPACE_PART = {
       value: (s) => (s.bring.left ? s.bring.left + ' still needed' : 'All covered') },
     { k: 'borrowed', label: 'Borrowed back', when: (s) => s.borrowed.total > 0, done: (s) => s.borrowed.back >= s.borrowed.total,
       value: (s) => s.borrowed.back + ' of ' + s.borrowed.total + ' back' },
+    // "of N" counts PEOPLE, as the board's chip does (owner 12/16/2026; 12/23/2026). `total` and `confirmed` stay the jobs.
     { k: 'helpers', label: 'Helpers confirmed', when: (s) => s.helpers.total > 0, done: (s) => s.helpers.confirmed >= s.helpers.total,
-      value: (s) => s.helpers.confirmed + ' of ' + s.helpers.total },
+      value: (s) => (s.helpers.people.length - s.helpers.people.filter((p) => p.open.length).length) + ' of ' + s.helpers.people.length },
   ],
   // What to bring first: the place is Venue's and the tables are Who sits
   // where's, so this page leads with what only it holds.

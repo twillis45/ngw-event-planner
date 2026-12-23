@@ -44,8 +44,11 @@ describe('Wanda has helpers, and she is not one of them', () => {
     expect(names).toContain('Cory Mundy');
   });
 
-  test('the board counts the other six', () => {
-    expect(summarizeWhoIsConfirmed(W, {}, {}).helpers.total).toBe(6);
+  // Six jobs held by three people. The board counts PEOPLE, as Space does: owner ruling 12/16/2026 (commit 0b17a9b21), applied to the
+  // board by the owner's decision of 12/23/2026 ("Go with recommendations"). It read 6 until then.
+  test('the board counts the other three, one per person', () => {
+    expect(deriveHelperResponsibilities(W).responsibilities).toHaveLength(6);
+    expect(summarizeWhoIsConfirmed(W, {}, {}).helpers.total).toBe(3);
   });
 
   test('the plan’s helper count agrees on who is a helper', () => {

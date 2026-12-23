@@ -76,7 +76,7 @@ import { tripKind } from './tripCopy';
 import { buildTravelPlan } from './travelPlan';
 import { moneyDatesFor } from './moneyDates';
 import { costSharingSummary } from './costSharing';
-import { deriveHelperResponsibilities, helperStatusLine } from './helperResponsibility';
+import { deriveHelperResponsibilities, helperStatusLine, helpersToConfirm, helperAskLine } from './helperResponsibility';
 import { DAY_BEFORE_WINDOW } from './dayBefore';
 import { getVendorCOIState, coiNextAction } from './vendorIntelligence';
 import { silentVendors } from './vendorContact';
@@ -85,6 +85,11 @@ const notDismissed = (event, map, id) => {
   const st = (event && event[map] && typeof event[map] === 'object') ? event[map] : {};
   return st[id] !== 'dismissed';
 };
+
+// Where the helpers' asks land together: Space, seats & helpers. focusField:'space' is load-bearing — bare {tab:'Planning'} resolves to the
+// TASKS checklist (resolver's Planning catch), so the space discriminator lands the bundle there. The surface's own route, and the
+// ask of a person with several jobs open.
+const HELPERS_ROUTE = { tab: 'Planning', focusField: 'space' };
 
 // A vendor-conflict's STABLE, record-derived identity (never its ephemeral c.id —
 // see the vendor-conflicts raiser). `kind` + the sorted sourceRef record ids uniquely
@@ -920,18 +925,16 @@ export const SURFACES = [
   // deriveHelperResponsibilities and asks "Confirm X is still bringing Y" — but
   // only ever rendered them inside the day-before plan, so they never raised
   // (dayBefore.js ~155-171). Same engine, same T-window (DAY_BEFORE_WINDOW,
-  // days 0..2 — the plan's own applicability gate), same ask copy. Each raise
-  // routes to the responsibility's OWN row route (the lib authors it per item:
-  // food line, task row, ROS cue, supplies card, informal-vendor row).
+  // days 0..2 — the plan's own applicability gate), same ask copy. One raise per
+  // PERSON; with one job open it routes to that job's OWN row route (the lib authors
+  // it per item: food line, task row, ROS cue, supplies card, informal-vendor row).
   {
     id: 'helpers',
     label: 'People bringing things',
     domain: 'day',
-    // focusField:'space' is load-bearing — bare {tab:'Planning'} resolves to the
-    // TASKS checklist (resolver's Planning catch). Helpers live on the "Space,
-    // seats & helpers" sheet, so the space discriminator lands the bundle there.
-    route: { tab: 'Planning', focusField: 'space' },
-    bundleTitle: (n) => `Confirm ${n} helpers are still bringing what they offered`,
+    // Helpers live on the "Space, seats & helpers" sheet; HELPERS_ROUTE lands the bundle there.
+    route: HELPERS_ROUTE,
+    bundleTitle: (n) => `Confirm ${n} helpers`,
     raise(event) {
       if (isPastEvent(event && event.date)) return [];
       let days = null;
@@ -939,18 +942,17 @@ export const SURFACES = [
       if (days == null || days < DAY_BEFORE_WINDOW.from || days > DAY_BEFORE_WINDOW.to) return [];
       let resp = [];
       try { resp = (deriveHelperResponsibilities(event) || {}).responsibilities || []; } catch (_e) { return []; }
-      return resp
-        // 'assigned' is the only asking state — confirmed/handled need nothing.
-        // Row-level or not at all: the lib's own per-item route is the row.
-        .filter((r) => r && r.status === 'assigned' && r.route && r.route.tab)
-        .map((r) => ({
+      // ONE ASK PER PERSON (owner 12/16/2026; the board 12/23/2026), so a bundle of three counts three helpers, never one cook's three dishes.
+      // 'assigned' is the only asking state — confirmed/handled need nothing. A person with one job open is asked at that job's own row
+      // (the lib authors it per item: food line, task row, ROS cue, supplies card, informal-vendor row); with several, at Space.
+      return helpersToConfirm(resp.filter((r) => r && r.route && r.route.tab))
+        .map((p) => ({
           severity: 'attention',
-          title: `Confirm ${r.helperName} is still bringing ${r.label}`,
-          why: helperStatusLine(r),
-          route: r.route,
-          // WAVE-6: the responsibility's own record — the lib keys each item as
-          // itemType + itemId (food line / task row / ROS cue / supplies / vendor).
-          key: (r.itemType != null && r.itemId != null) ? `${r.itemType}:${r.itemId}` : null,
+          title: helperAskLine(p),
+          why: p.open.length === 1 ? helperStatusLine(p.open[0]) : `${p.open.length} of ${p.name}’s jobs are assigned, but not confirmed`,
+          route: p.open.length === 1 ? p.open[0].route : HELPERS_ROUTE,
+          // WAVE-6: the person's own record — the helper id (guest id, else the typed name), the same one Space groups by.
+          key: `helper:${p.id}`,
         }));
     },
   },
