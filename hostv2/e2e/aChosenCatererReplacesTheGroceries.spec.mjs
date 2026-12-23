@@ -1,4 +1,4 @@
-import { test, expect, settled, dateIn, openSectionByName, toFoodSheet, openVendorCards, goToStage } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, toFoodSheet, openVendorCards, goToStage, heroButtons } from './fixtures.mjs';
 
 const boot = async (page, type = 'Dinner Party', days = 5) => {
   await page.addInitScript(({ date, type }) => {
@@ -44,7 +44,7 @@ test('a chosen caterer without an authored role is actionable without a fictiona
   await boot(page, 'Crab Feast', 45);
   await expect(page.getByRole('main')).toContainText('No catering booked yet');
   await expect(page.getByRole('main')).toContainText('You chose “caterer” for the food');
-  await page.getByRole('button', { name: 'Open vendors', exact: true }).click();
+  await heroButtons(page, '.cta:not(.soft)').first().click();   // the lit key of the Vendors step; it opens the vendors part page
   await openVendorCards(page);   // the role rows are one tap down from the vendors page (#417)
   const sheet = page.locator('.sheet').last();
   const role = sheet.getByText('Catering', { exact: true });

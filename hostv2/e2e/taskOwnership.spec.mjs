@@ -10,6 +10,18 @@
 // nothing by an ancestor and the rule still looks correct.
 import { test, expect, settled, openSectionByName, openPartMore } from './fixtures.mjs';
 
+// The checklist, as a host walks to it: its door, then (a part page since 12/1/2026) ⋯ "Every step on one page", which holds
+// every step and its Assign control (a no-op on ?parts=old). Every viewport walks the door; only the rail band shows a rail row.
+const openChecklist = async (page) => {
+  await openSectionByName(page, 'Your checklist');
+  await settled(page);
+  await openPartMore(page, 'checklist', 'Every step on one page');
+  await settled(page);
+  // The part page and the hero each draw the button (one act); either one drafts it.
+  const draft = page.getByRole('button', { name: /Draft my checklist/i }).first();
+  if (await draft.count()) { await draft.click(); await settled(page); }
+};
+
 const boot = async (page) => {
   await page.addInitScript(() => {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
@@ -23,17 +35,7 @@ const boot = async (page) => {
   });
   await page.goto('?elegant=1');
   await settled(page);
-  const rail = page.locator('.srail-row', { hasText: 'Your checklist' });
-  if (await rail.count()) { await openSectionByName(page, 'Your checklist'); } else {
-    await openSectionByName(page, 'Your checklist');
-  }
-  await settled(page);
-  // The checklist is a part page (the default since 12/1/2026); every step, and
-  // its Assign control, is on ⋯ "Every step on one page". No-op on ?parts=old.
-  await openPartMore(page, 'checklist', 'Every step on one page');
-  await settled(page);
-  const draft = page.getByRole('button', { name: /Draft my checklist/i });
-  if (await draft.count()) { await draft.click(); await settled(page); }
+  await openChecklist(page);
   // A step's controls live inside the step, opened in place (cohesion batch D,
   // 11/24/2026): open the first step of the current phase, as a host would.
   const body = page.locator('.sheet').last().locator('[data-phase][data-open="true"] [data-step-body]').first();
@@ -137,11 +139,7 @@ test('with nobody to assign to, the control does not render at all', async ({ pa
   });
   await page.goto('?elegant=1');
   await settled(page);
-  const rail = page.locator('.srail-row', { hasText: 'Your checklist' });
-  if (await rail.count()) await openSectionByName(page, 'Your checklist');
-  await settled(page);
-  const draft = page.getByRole('button', { name: /Draft my checklist/i });
-  if (await draft.count()) { await draft.click(); await settled(page); }
+  await openChecklist(page);
   // PREMISE: rows exist, so "zero assign buttons" is a real absence rather than
   // an empty sheet. The threshold was `> 4`, an arbitrary number taken from a
   // desktop run -- mobile, landscape and tablet render exactly 4 here and went

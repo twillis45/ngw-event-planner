@@ -33,11 +33,9 @@ const openShop = async (page) => {
   });
   await page.goto('?elegant=1');
   await settled(page);
-  // By accessible name, not innerText: WebKit's innerText joins this button's
-  // pieces without spaces, so a text match found nothing there (full WebKit
-  // run 11/19; probe 11/20). The name is what VoiceOver reads. Clicked in the
-  // page, as before, so the sticky next-bar over a scrolled row does not catch it.
-  await page.getByRole('button', { name: /what you.?re serving|\? · \d+ open/i }).first().evaluate((el) => el.click());
+  // The Food door, as she would walk it: the Next step board no longer carries a "what you're serving" button
+  // (that hero now asks the next open call, here the venue), so the door is the section row.
+  await openSectionByName(page, 'Food, drinks & supplies');
   await sheetSettled(page);
   // One food page (owner, 11/24/2026): no Plan/Shop tabs, and the list is always open.
   await openAdd(page);
