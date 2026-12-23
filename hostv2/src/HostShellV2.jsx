@@ -163,7 +163,7 @@ import { dayOfHero, dayRunAfter } from '@app/lib/dayOfHero';
 import { dayState } from '@app/lib/dayState';
 import { todaysRos, dayOfList, dayOfTickEdit, addMomentEdit, vendorArrivalEdit } from '@app/lib/dayOfEdits';
 import { afterOwed } from '@app/lib/afterOwed';
-import { eventDatesPatch, eventSpanLabel, eventStartTimePatch, dateEditorSays, PICK_THE_DAY } from '@app/lib/eventDates';
+import { eventDatesPatch, eventSpanLabel, eventStartTimePatch, dateEditorSays, PICK_THE_DAY, DATES_OWED } from '@app/lib/eventDates';
 import { duplicateEvent } from '@app/lib/duplicateEvent'; // copies the PLAN, resets the STATE — see that file
 import { proposeReplyBy } from '@app/lib/replyBy';
 import { taskLeadDays, taskDueLabel, taskIsOverdue, taskWindowClosed, planningStepAfterTheDay } from '@app/lib/taskLead';
@@ -12388,7 +12388,7 @@ export default function HostShellV2() {
         {a.only !== 'time' && event.datesToConfirm && (
           <p className="grounding" data-dates-owed style={{ width: '100%', margin: '0 0 var(--sp-1)' }}>
             {/* A known start is asked as the range too (owner 11/22/2026): never the last day alone. */}
-            Which dates? Set the first and last day.
+            {DATES_OWED}
           </p>
         )}
         {a.only !== 'time' && (<>
@@ -15750,8 +15750,10 @@ export default function HostShellV2() {
                 }
                 const wired = wiredKind(a);
                 // A PLAN WITH NO DAY LIGHTS ONE KEY (owner 12/22-23/2026): on the depth look the hero's From / To inputs give way to one key (PICK_THE_DAY), which opens the
-                // day sheet the Date & time page uses (the page opens with it up: a.dayFirst). The inputs stay in the full editor (renderEditor), not on the hero; the key takes the answer slot, so the short-screen ask recipe pins it like every other ask.
+                // day sheet the Date & time page uses (the page opens with it up: a.dayFirst). The inputs stay in the full editor (renderEditor), not on the hero; the key takes the answer slot, in an .actions-row (the gap and the short-screen sticky rule every other key gets).
                 const dayKey = neuMode && askMode && i === 0 && wired === 'date' && days === null && !event.date;
+                // A named month with Saturdays still ahead opens the page WITHOUT the sheet (its tiles are the quick answer); days owed open the sheet (a tile would clear the owed days).
+                const dayKeyTiles = dayKey && !!targetMonthLabel(event) && !event.datesToConfirm && !!event.targetMonth && saturdaysOfMonth(event.targetMonth.year, event.targetMonth.month).some((x) => x >= localISO(new Date()));
                 // SNOOZE — set it down without losing it. The grounded proposal
                 // (lib/snooze.js: half the remaining runway, never past the item's
                 // own lead window) stays the one-tap DEFAULT. "pick a day" is the
@@ -15937,7 +15939,7 @@ export default function HostShellV2() {
                           : null;
                         return why ? <p className="grounding" style={{ margin: 'var(--sp-1) 0 0' }}>{why}</p> : null;
                       })()}
-                      {(editor === key || (isHero && !!wired && !decHeroActions)) && <div className="editor-slot">{dayKey ? toShellCta(<button className="cta" onClick={() => setSheet({ kind: 'date', day: true })}>{PICK_THE_DAY}</button>) : renderEditor(a)}</div>}
+                      {(editor === key || (isHero && !!wired && !decHeroActions)) && <div className="editor-slot">{dayKey ? toShellCta(<div className="actions-row"><button className="cta" onClick={() => setSheet(dayKeyTiles ? { kind: 'date' } : { kind: 'date', day: true })}>{PICK_THE_DAY}</button></div>) : renderEditor(a)}</div>}
                       {decHeroActions}
                       <div className="actions-row" style={{ alignItems: 'center' }}>
                         {/* COI: the hero IS the action — RESOLVE IN PLACE, no "Take me to" (host
@@ -16017,7 +16019,6 @@ export default function HostShellV2() {
                             if (ti < 0) return null;
                             return <button className="mini" data-mark-step-done onClick={() => toggleTask(ti)}>Mark done</button>;
                           })();
-                          if (dayKey) return markDone;   // the key itself sits in the answer slot above
                           if (!(a.cta && !(isHero && wired) && !decHeroActions && !coiHero && !coiTaskDone)) return markDone;
                           // In-place settles wear `.stay` (glyph doctrine: no arrow on a
                           // non-navigating CTA) — which also makes them visible to the
@@ -18121,7 +18122,9 @@ export default function HostShellV2() {
           (`legacy`), and that sheet's Back returns here (`from`). ── */}
       {(partsKitPage || partsBeside || partsUnder) && (() => {
         // Beside a card (three columns) or under it, the page is the sheet the card came from.
-        const here = partsBeside || partsUnder ? sheet.from : sheet;
+        const here0 = partsBeside || partsUnder ? sheet.from : sheet;
+        // The hero's day key opens this page with the day sheet up ONCE (a.dayFirst); the flag is not carried into `from`, so Back from another page never raises it again.
+        const here = here0 && here0.day ? { ...here0, day: undefined } : here0;
         const partPage = partsKitPage || partsBeside || partsUnder;
         const legacy = (kind, extra) => () => setSheet({ kind, legacy: true, ...(extra || {}), from: here });
         const over = (s) => () => setSheet({ ...s, from: here });
@@ -18388,7 +18391,7 @@ export default function HostShellV2() {
               dateLine: event.date ? eventSpanLabel(event) + (event.datesToConfirm ? ' · last day not set' : '') : null,
               datePage: over({ kind: 'date' }),
               // The no-day hero's key opens the Date & time page with its day sheet already up (DatePartPage).
-              dayFirst: !!(here && here.kind === 'date' && here.day),
+              dayFirst: !!(here0 && here0.kind === 'date' && here0.day),
               // Space, seats & helpers: links to the owners, the sheet one tap down.
               helpers,
               hasHelpers: (helperData.helpers || []).length > 0,

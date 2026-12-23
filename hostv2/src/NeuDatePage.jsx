@@ -6,7 +6,7 @@
 // the poll through patchEvent (a.poll.write, a.usePoll). The native date and time inputs are not on this page.
 import { useState } from 'react';
 import Sheet from '@app/guestsKit/Sheet.jsx';
-import { dateEditorSays, PICK_THE_DAY } from '@app/lib/eventDates';
+import { dateEditorSays, PICK_THE_DAY, DATES_OWED } from '@app/lib/eventDates';
 import { localISO, spanNights } from '@app/lib/dates';
 
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -80,7 +80,10 @@ export function NeuDateAsk({ kicker, q, why, tiles, onTile, keyLabel, onKey, mor
 // `commit(from, to)` is the caller's write: the shell's one date write for the plan, or the poll's range write.
 export function NeuDaySheet({ event, a, title, from0, to0, isPlan, commitLabel, onCommit, onClose, onRemove }) {
   const today = localISO(new Date());
-  const start = parse(from0) || parse(today);
+  // No day yet: open on the month the host named (event.targetMonth, month 0-11), else today.
+  const tm = event.targetMonth;
+  const named = !from0 && !event.date && tm && tm.year != null && tm.month != null && Number.isInteger(+tm.year) && Number.isInteger(+tm.month) ? { y: +tm.year, m: +tm.month } : null;
+  const start = parse(from0) || named || parse(today);
   const [view, setView] = useState({ y: start.y, m: start.m });
   const [from, setFrom] = useState(from0 || '');
   const [to, setTo] = useState(to0 || '');
@@ -106,6 +109,7 @@ export function NeuDaySheet({ event, a, title, from0, to0, isPlan, commitLabel, 
       <div className="grabber" aria-hidden="true" />
       <div className="sheethead"><h2>{title}</h2><button className="link" onClick={onClose}>Cancel</button></div>
       <div className="neu-dt-sheet" data-dt-daysheet>
+        {event.datesToConfirm ? <p className="neu-dt-note" data-dt-owed>{DATES_OWED}</p> : null}
         <div className="neu-dt-fields" role="group" aria-label="Which days">
           <button type="button" className="neu-key neu-dt-field" aria-pressed={field === 'from'} data-dt-field="from" onClick={() => setField('from')}><small>First day</small><b>{from ? shortDay(from) : 'Pick it'}</b></button>
           <button type="button" className="neu-key neu-dt-field" aria-pressed={field === 'to'} data-dt-field="to" onClick={() => setField('to')} disabled={!from}><small>Last day</small><b>{to ? shortDay(to) : 'Same day'}</b></button>

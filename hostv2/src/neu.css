@@ -292,6 +292,8 @@
   background:var(--bg); border-radius:24px; padding:18px 18px 16px;
   box-shadow:var(--neu-raise);
 }
+/* The no-day hero's key lives in the answer slot; the slot clips (styles.css .editor-slot), which cut the key's raised shadow. */
+[data-neu] .hero.elegant .card.hero-card .editor-slot{ overflow:visible; }
 /* Its button is the one lit key. */
 [data-neu] .hero.elegant .card.hero-card .cta,
 [data-neu] .shell-cta .cta{ background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-lit-hi); border-radius:20px; position:relative; z-index:0; }

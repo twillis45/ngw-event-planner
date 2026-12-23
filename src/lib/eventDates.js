@@ -126,6 +126,12 @@ export function eventSpanLabel(event) {
 export const PICK_THE_DAY = 'Pick the day';
 
 /**
+ * What a plan owes when the host's sentence meant more than one day and did not say which (datesToConfirm). The full editor's line, the Date &
+ * time page's "Change the day" row and the day sheet's top line all say it; nothing types these words (test/theDayKeyHasOneLabel.test.mjs).
+ */
+export const DATES_OWED = 'Which dates? Set the first and last day.';
+
+/**
  * dateEditorSays({ dateShown, endShown, datesToConfirm, dirty })
  *   -> { line, button, guard, date, endDate }
  *

@@ -9,14 +9,14 @@
 // this date" with its stranded-rows note and Undo, the start time with "use
 // {proposal}" / "that's right" and "We set this one, not you", and the poll.
 // test/partFeatureMap.json maps each of them.
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import PartPage, { EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { DATE_PART } from '@app/lib/partPathsB';
 import { startTimeFieldWords } from '@app/lib/eventWhen';
 import { tripWord } from '@app/lib/tripCopy';
 import { arrivalWords } from '@app/lib/arrivalWords';
 import { daysUntil, localISO } from '@app/lib/dates';
-import { PICK_THE_DAY } from '@app/lib/eventDates';
+import { PICK_THE_DAY, DATES_OWED } from '@app/lib/eventDates';
 import { engineGo } from './partsEngine.js';
 import { partPathFor, pathStatus } from './partPathFor.js';
 import DoneCard, { neuIsOn } from './DoneCard.jsx';
@@ -36,6 +36,9 @@ const longDate = (iso) => { try { return new Date(String(iso).slice(0, 10) + 'T1
 export default function DatePartPage({ event, engine, a, common, onBack = null }) {
   const neu = neuIsOn();
   const [view, setView] = useState('main');
+  // The hero's day key opens the sheet on arrival. Cancelling that first sheet goes back to the hero; a saved day stays here (the page asks the time next).
+  const arrival = useRef(!!(a && a.dayFirst));
+  const saved = useRef(false);
   const [sheet, setSheet] = useState(a && a.dayFirst ? 'day' : null);   // 'day' | 'range' | 'time' | { poll: option | 'new' }; the no-day hero's key opens it on 'day'
   // The page's path, from the one builder the sidebar's status reads (partPathFor).
   const { s, path } = partPathFor('date', { event, engine, a });
@@ -90,8 +93,9 @@ export default function DatePartPage({ event, engine, a, common, onBack = null }
     const reason = String(event.startTimeWhy || '').split(/\s[—–]\s/)[0].trim().replace(/[.:;,]*$/, '');
     const why = (reason ? reason + '. ' : '') + 'Your invite and the details you send vendors won’t name an hour until you say it’s right.';
     const closeSheet = () => setSheet(null);
+    const closeDay = () => { const back = arrival.current && !saved.current; arrival.current = false; setSheet(null); if (back && onBack) onBack(); };
     const sheets = (<>
-      {(sheet === 'day' || sheet === 'range') && <NeuDaySheet key={sheet} event={event} a={a} isPlan title={hasDay ? 'Move everything' : PICK_THE_DAY} from0={event.date || ''} to0={committedEnd} onCommit={(f, t) => a.commitDates(f, t)} onClose={closeSheet} />}
+      {(sheet === 'day' || sheet === 'range') && <NeuDaySheet key={sheet} event={event} a={a} isPlan title={hasDay ? 'Move everything' : PICK_THE_DAY} from0={event.date || ''} to0={committedEnd} onCommit={(f, t) => { const ok = a.commitDates(f, t); if (ok) saved.current = true; return ok; }} onClose={closeDay} />}
       {sheet === 'time' && <NeuTimeSheet title={timeAsk} why={s.proposal && !hasTime ? s.proposal.why : ''} start={event.startTime || ''} proposal={s.proposal && s.proposal.hhmm} onSet={(hhmm) => a.useTime(hhmm)} onClose={closeSheet} />}
       {sheet && typeof sheet === 'object' && sheet.poll && (() => {
         const o = sheet.poll === 'new' ? null : sheet.poll;
@@ -135,7 +139,7 @@ export default function DatePartPage({ event, engine, a, common, onBack = null }
     }
     const doorsRow = hasDay && s.timeDone && hasTime ? { key: 'doors', st: 'done', t: timeWord + ' at ' + t12, sub: (reason ? reason + '. ' : '') + 'You said it’s right.', go: () => setSheet('time') } : null;
     const dayRow = hasDay
-      ? { key: 'change-day', st: 'open', t: 'Change the day', sub: event.datesToConfirm ? 'Which dates? Set the first and last day' : 'Move everything to this date — with Undo', go: () => setSheet('day') }
+      ? { key: 'change-day', st: 'open', t: 'Change the day', sub: event.datesToConfirm ? DATES_OWED : 'Move everything to this date — with Undo', go: () => setSheet('day') }
       : { key: 'more-days', st: 'open', t: 'More than one day?', sub: 'Which dates? From and To — the span line shows the nights', go: () => setSheet('range') };
     const rows = hasDay ? [doorsRow, dayRow, pollRow, calendarRow, daysRow] : [dayRow, { ...(pollRow || { key: 'poll', st: 'open', t: 'Not sure yet', go: () => setView('poll') }), t: 'Not sure yet', sub: 'Offer guests dates to choose from', go: () => setView('poll') }];
     const neuHero = hasDay ? { label: countdown(event.date), figure: s.span || shortDay(event.date) } : { label: null, figure: 'When is it?' };
