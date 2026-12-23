@@ -43,6 +43,9 @@ for (const [w, h, pinned] of SIZES)
       const rail = document.querySelector('.stagewrap[data-rail="1"] .srail'); const rb = rail.getBoundingClientRect(); const out = [];
       const pins = [...rail.querySelectorAll('.srail-find, .srail-g:last-child')].filter((e) => getComputedStyle(e).position === 'sticky');
       if (pins.length !== pinnedCount) out.push(`${pins.length} doors are pinned to the sidebar's bottom, expected ${pinnedCount}`);
+      // PAINT ORDER (Opus 12/23): a key tile that scrolls under a pinned door must not paint over it. The paint at each door's centre is the door, at rest and with the rail scrolled to its middle.
+      const paintsOver = (when) => pins.forEach((p) => { const b = p.getBoundingClientRect(); const top = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (!top || !p.contains(top)) out.push(`${when}: the paint at the centre of ${p.className.split(' ')[0]} (${Math.round(b.top)}-${Math.round(b.bottom)}) is ${top ? (top.className || top.tagName) : 'nothing'}, not the door`); });
+      paintsOver('at rest'); rail.scrollTop = Math.round((rail.scrollHeight - rail.clientHeight) / 2); paintsOver('mid-scroll'); rail.scrollTop = 0;
       const behind = (r, el) => pins.find((p) => { if (p.contains(el)) return false; const b = p.getBoundingClientRect(); return r.top < b.bottom - 0.5 && r.bottom > b.top + 0.5; });
       const hidden = (r, el) => !!behind(r, el);
       const span = (b) => Math.round(b.top) + '-' + Math.round(b.bottom);

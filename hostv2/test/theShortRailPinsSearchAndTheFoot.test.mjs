@@ -49,6 +49,38 @@ describe('from 600 to 899px tall the rail pins Search and the foot at its bottom
     expect(THEME, 'theme.js writes --neu-z-<key> from neuTokens.layer').toMatch(/NEU_TOKENS\.layer/);
     for (const sel of [`${PREFIX} .srail-find`, `${PREFIX} .srail-g:last-child`]) expect(val(sel, 'z-index'), sel).toBe('var(--neu-z-railPin)');
   });
+  it('every layer the band reads is a name theme.js really writes (both sides of the token, run, not read)', async () => {
+    // Opus 12/23: renaming the variable theme.js writes left the CSS reading a name nothing set, and the string checks above stayed green. This runs applyStudioMatte against a stub document and looks the CSS's names up in what it set.
+    const props = {};
+    globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {}, key: () => null, length: 0 };
+    globalThis.window = { location: { search: '', href: 'http://x/' }, history: { replaceState: () => {} } };
+    globalThis.document = { documentElement: { setAttribute: () => {}, style: { setProperty: (k, v) => { props[k] = v; } } } };
+    const { applyStudioMatte } = await import('../src/theme.js');
+    const used = [...new Set(inBand.flatMap((d) => [...d.value.matchAll(/var\((--neu-z-[\w-]+)\)/g)].map((m) => m[1])))];
+    expect(used, 'the band reads at least one layer').toContain('--neu-z-railPin');
+    for (const theme of ['light', 'dark']) {
+      for (const k of Object.keys(props)) delete props[k];
+      applyStudioMatte(theme);
+      for (const name of used) expect(/^[1-9]\d*$/.test(String(props[name])), `${theme}: theme.js sets ${name} to a positive integer (got ${props[name]})`).toBe(true);
+    }
+  });
+  it('the doors have square corners and a page-colored skirt wider than the tile halos, so no seam or notch shows beside them (Opus 12/23)', () => {
+    // Tile halos (raiseSm: 4px offset, 9px blur) spill about 7px past the doors into the rail's side padding, and Search's rounded corners left notches. Tokens only.
+    const side = (down) => [`0 ${down} 0 0 var(--neu-c-page)`, `var(--neu-sp-gapTight) 0 0 0 var(--neu-c-page)`, `calc(-1 * var(--neu-sp-gapTight)) 0 0 0 var(--neu-c-page)`,
+      `var(--neu-sp-gapTight) ${down} 0 0 var(--neu-c-page)`, `calc(-1 * var(--neu-sp-gapTight)) ${down} 0 0 var(--neu-c-page)`];
+    for (const [sel, down] of [[`${PREFIX} .srail-find`, 'var(--neu-sp-sideGap)'], [`${PREFIX} .srail-g:last-child`, 'var(--neu-sp-sideInY)']]) {
+      expect(val(sel, 'border-radius'), sel + ' square').toBe('0');
+      expect(val(sel, 'box-shadow'), sel + ' skirt').toBe(side(down).join(', '));
+    }
+  });
+  it('the cut tile row above Search fades into the rail instead of ending on a hard edge (the fade the plates use)', () => {
+    const f = `${PREFIX} .srail-find::before`;
+    expect(val(f, 'content')).toBe("''");
+    expect(val(f, 'pointer-events')).toBe('none');
+    expect(val(f, 'position')).toBe('absolute');
+    expect(val(f, 'background')).toBe('linear-gradient(to bottom, transparent, var(--neu-c-page))');
+    expect(val(f, 'height')).toBe('var(--neu-sp-pad)');
+  });
   it('no bare px / rem / ms / hex / z-index in the band: tokens only', () => {
     expect(inBand.flatMap(literals), 'a literal in the pinned band').toEqual([]);
   });
