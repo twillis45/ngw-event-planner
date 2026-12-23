@@ -8,6 +8,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement as h } from 'react';
+// Static imports: these modules are heavy (lodgingIntel, playbooks), and loading them inside a test body spent the test's 5 s on a loaded run.
+import * as L from '../../src/lib/lodgingIntel.js';
+import * as S from '../../src/lib/inviteStay.js';
+import * as P from '../../src/lib/vendorAccountability/playbooks.js';
+import * as C from '../../src/lib/vendorAccountability/categoryMatch.js';
+import * as W from '../../src/lib/workstreams.js';
+import * as B from '../../src/lib/bookedVendor.js';
 
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');   // the app repo root: src/ and hostv2/
 const ROOTS = { '@app/': path.join(SRC, 'src') + path.sep };
@@ -87,17 +94,13 @@ describe('the leaves stay leaves', () => {
   it('categoryMatch.js imports nothing', () => {
     expect([...stripComments(fs.readFileSync(path.join(SRC, 'src/lib/vendorAccountability/categoryMatch.js'), 'utf8')).matchAll(RE)]).toEqual([]);
   });
-  it('categoryMatch families are exactly the playbook keys (one table, one corpus)', async () => {
-    const { CATEGORY_REGISTRY } = await import('../../src/lib/vendorAccountability/categoryMatch.js');
-    const { PLAYBOOK_KEYS } = await import('../../src/lib/vendorAccountability/playbooks.js');
+  it('categoryMatch families are exactly the playbook keys (one table, one corpus)', () => {
+    const { CATEGORY_REGISTRY } = C, { PLAYBOOK_KEYS } = P;
     expect([...new Set(CATEGORY_REGISTRY.map((r) => r[0]))].sort()).toEqual([...PLAYBOOK_KEYS].sort());
   });
-  it('every name moved out of lodgingIntel / playbooks / workstreams is still exported from the old door, the same function', async () => {
-    const L = await import('../../src/lib/lodgingIntel.js'); const S = await import('../../src/lib/inviteStay.js');
+  it('every name moved out of lodgingIntel / playbooks / workstreams is still exported from the old door, the same function', () => {
     for (const n of ['photoList', 'inviteStayLine', 'guestsBookTheBlock', 'isHostBookedRental', 'isPairTrip', 'lodgingPlatformFor', 'STAY_FROM_PICK', 'STAY_FROM_PLAN']) expect(L[n], n).toBe(S[n]);
-    const P = await import('../../src/lib/vendorAccountability/playbooks.js'); const C = await import('../../src/lib/vendorAccountability/categoryMatch.js');
     expect(P.normalizeCategory).toBe(C.normalizeCategory); expect(P.questionSetFor).toBe(C.questionSetFor);
-    const W = await import('../../src/lib/workstreams.js'); const B = await import('../../src/lib/bookedVendor.js');
     for (const n of ['BOOKED_STATUSES', 'isVendorBooked', 'isHiredVendor', 'bookedVendorIn']) expect(W[n], n).toBe(B[n]);
   });
 });
