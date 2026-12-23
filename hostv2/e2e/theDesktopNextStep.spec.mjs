@@ -128,7 +128,7 @@ for (const vp of [D, IL]) {
     await expect(sess).toContainText('Today’s session');
     await expect(sess.locator('[data-dn-tile-n]')).toHaveText('0');
     // this seed has LATE late calls, so the tile says it ("nothing due today" over a late row was the hero-honesty audit's R2), and the rail's today bead says the same number
-    await expect(sess).toHaveText(new RegExp('^Today’s session\\s*0\\s*' + LATE + ' late(, opens Your checklist)?\\s*$')); // exact: toContainText('1 late') also passed '11 late'
+    await expect(sess).toHaveText(new RegExp('^Today’s session\\s*0\\s*' + LATE + ' late(, opens Calls to make)?\\s*$')); // exact: toContainText('1 late') also passed '11 late'
     await expect(page.locator('.neu-rail-b.is-today .neu-rail-late'), 'the rail’s today bead says the tile’s count').toHaveText(LATE + ' late');
     await expect(sess).not.toContainText('nothing due today');
     const sr = await rect(sess);
@@ -177,6 +177,40 @@ for (const vp of [D, IL]) {
     await page.screenshot({ path: SHOTS + 'next-ask-' + vp.name + '-counted.png' });
   });
 }
+
+// THE LATE TILE OPENS WHERE THE LATE CALLS ARE RESOLVED (owner 12/22/2026 10:45 PM, "Yes, retarget it"). The tile's late number is the Calendar's
+// (neuMode.lateItems); when every one of those rows is a call (the cookout's six unanswered calls since 71c9e5bbb) "Your checklist" shows none of
+// them, so the tile opens Calls to make, where each is a row marked late and one tap on "Go with our pick" resolves the lead. Mixed with a step
+// it still opens the checklist, which holds the step.
+test('the late tile opens Calls to make: the same number of late rows, the lead is late, one tap resolves one (1440x900)', async ({ page }) => {
+  test.setTimeout(90_000);
+  await boot(page, D, ASK);
+  const late = page.locator('[data-dn-tile="session"] button.neu-ref');
+  await expect(late).toHaveAttribute('data-ref', 'decisions');
+  await expect(late).toHaveText(new RegExp('^' + LATE + ' late, opens Calls to make$'));
+  await late.click();
+  await expect(page.locator('[data-neu-calls]')).toBeVisible({ timeout: 8000 });
+  const lateRows = page.locator('[data-neu-call][data-state="late"]');
+  await expect(lateRows, 'the board lists as many late calls as the tile counted').toHaveCount(LATE);
+  const first = page.locator('[data-neu-call]').first();
+  await expect(first, 'the lead call is a late one').toHaveAttribute('data-state', 'late');
+  await expect(page.locator('[data-next-call]'), 'and it is the one in the card').toHaveAttribute('data-next-call', (await first.getAttribute('data-neu-call')) || '');
+  await page.screenshot({ path: SHOTS + 'late-tile-calls-board.png' });
+  await page.locator('[data-calls-go]').click();
+  await expect(lateRows, 'one tap on "Go with our pick" leaves one fewer late call').toHaveCount(LATE - 1);
+});
+test('the late tile still opens the checklist when a late STEP is among the late rows (1440x900)', async ({ page }) => {
+  test.setTimeout(90_000);
+  await boot(page, D, { ...ASK, id: 'e2e-desk-next-mixed', timeline: [{ id: 't-late', week: 'Late', task: 'Order the flowers', done: false, due: dateIn(-5, TODAY) }] });
+  const late = page.locator('[data-dn-tile="session"] button.neu-ref');
+  await expect(late).toHaveAttribute('data-ref', 'tasks');
+  await expect(late).toContainText('opens Your checklist');
+  const n = Number((await late.innerText()).match(/^(\d+) late/)[1]);
+  expect(n, 'the late rows now hold steps as well as the six calls').toBeGreaterThan(LATE);
+  await late.click();
+  await expect(page.getByRole('dialog', { name: 'Your checklist' })).toBeVisible({ timeout: 8000 });
+  await expect(page.locator('[data-neu-calls]')).toHaveCount(0);
+});
 
 test('the plate holds a decision too, with one lit key (1440x900)', async ({ page }) => {
   await boot(page, D, STEP);

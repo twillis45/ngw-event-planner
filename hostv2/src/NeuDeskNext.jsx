@@ -96,8 +96,8 @@ export function NeuDnTiles({ session, waiting }) {
   return (
     <div className="neu-dn-tiles" data-dn-tiles>
       {session && tile('session', 'Today’s session', session.n,
-        session.n > 0 ? <>due today{session.late > 0 ? <> · <Ref to="tasks">{session.late} late</Ref></> : null}</>
-          : session.late > 0 ? <Ref to="tasks">{session.late} late</Ref> : 'nothing due today')}
+        session.n > 0 ? <>due today{session.late > 0 ? <> · <Ref to={session.lateTo || 'tasks'}>{session.late} late</Ref></> : null}</>
+          : session.late > 0 ? <Ref to={session.lateTo || 'tasks'}>{session.late} late</Ref> : 'nothing due today')}
       {waiting && tile('waiting', 'Waiting on others', waiting.n,
         waiting.n > 0 ? (waiting.pieces ? waiting.pieces.map((p, i) => <Fragment key={p.to}>{i ? ', ' : ''}<Ref to={p.to}>{p.word}</Ref></Fragment>) : waiting.words) : 'no one to wait on')}
     </div>

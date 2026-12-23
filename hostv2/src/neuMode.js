@@ -131,6 +131,13 @@ export function lateItems(items, today) {
 export function calendarLate(items, today) {
   return lateItems(items, today).length;
 }
+// Where the tile's late number opens. A call the checklist has no step for is a Calendar row of kind 'call' (planCalendar), and "Your checklist"
+// lists none of them (owner 12/22/2026: "Yes, retarget it"), so when EVERY late row is such a call the number opens Calls to make ('decisions',
+// sectionDirectory), where each is a row marked late and the lead resolves in two taps. Any step among them (a mixed list) keeps the checklist, which holds the step.
+export function lateOpens(items, today) {
+  const late = lateItems(items, today);
+  return late.length > 0 && late.every((i) => i.kind === 'call') ? 'decisions' : 'tasks';
+}
 // The asks (decisions, bookings) the plan's order carries as late that the Calendar does not: the one place that counts them.
 export function queueLate(queue, event) {
   return (Array.isArray(queue) ? queue : []).filter((a) => a && a.dueInDays != null && actionIsLate(a, event)).length;

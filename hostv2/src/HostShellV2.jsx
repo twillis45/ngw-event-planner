@@ -564,7 +564,7 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 // The host's word for the day's plan (owner: "Host doesn't use run of show language", 11/24/2026).
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
-import { neuOn, planLights, keyWord, wxShort, calendarLate, lateItems, queueLate, partsStanding, heldToday } from './neuMode.js';
+import { neuOn, planLights, keyWord, wxShort, calendarLate, lateItems, lateOpens, queueLate, partsStanding, heldToday } from './neuMode.js';
 import { planDoorGroups, planLegendEntries, planLegendFull, planLegendWords, PLAN_STATES, PLAN_NEXT_MARK, heroDoorId } from './planDoors.js';
 import NeuShellRail from './NeuShellRail.jsx';
 import { NeuDnProgress, NeuDnKicker, NeuDnKeys, NeuDnTiles } from './NeuDeskNext.jsx';
@@ -6860,6 +6860,8 @@ export default function HostShellV2() {
   const shellRibbon = tallRibbon || (shellOn ? planRibbon(phaseCues, askMode ? queue[0] : null) : null);
   // The late count and the lit ask, read once, for the one parts counter (neuMode.partsStanding) and the aside's "Nothing else is waiting".
   const partsLate = (() => { try { return calendarLate(calendarItems(event).items, localISO(getToday())) || queueLate(queue, event); } catch { return 0; } })();
+  // Where that late count lives, from the same Calendar list (neuMode.lateOpens): the aside names it in its words, the tile opens it.
+  const partsLateTo = (() => { try { return lateOpens(calendarItems(event).items, localISO(getToday())); } catch { return 'tasks'; } })();
   const partsStands = shellRibbon ? partsStanding(shellRibbon, { late: partsLate, ask: askMode }) : null;
   // The part the hero question is about, as the ribbon marks it (NOW).
   const tallNowPart = (tallRibbon && (tallRibbon.parts.find((p) => p.now) || {}).id) || undefined;
@@ -14347,7 +14349,8 @@ export default function HostShellV2() {
                     const items = calendarItems(event).items;
                     // late: the rail's own count, else the late rows the plan's order lists (the same number the rail's today bead says)
                     const late = calendarLate(items, today) || queueLate(queue, event);
-                    return { n: items.filter((i) => heldToday(i, today) && i.kind !== 'event' && !i.done && !i.setAside).length, late };
+                    // lateTo: where `late` opens. 'decisions' (Calls to make) only when the Calendar's late rows are all calls (neuMode.lateOpens reads lateItems, the list calendarLate counts); otherwise 'tasks'. NOT the same list when `late` falls back to queueLate (calendarLate is 0): that count is the plan's late asks (e.g. unbooked key vendors), lateTo is 'tasks' and the checklist does not hold them. Pre-existing gap, not changed here.
+                    return { n: items.filter((i) => heldToday(i, today) && i.kind !== 'event' && !i.done && !i.setAside).length, late, lateTo: lateOpens(items, today) };
                   } catch { return null; }
                 })()} waiting={(() => {
                   // replies still out (the guest count's own reader), vendors and helpers not yet confirmed (whoIsConfirmed's own groups)
@@ -14390,7 +14393,7 @@ export default function HostShellV2() {
                       })}
                     </div>
                   );
-                  return <p className="shell-pane-empty" data-shell-empty>{dayHero ? 'Nothing else on today’s schedule.' : (partsLate > 0 ? `${partsLate} late, in your checklist.` : 'Nothing else is waiting.')}</p>;
+                  return <p className="shell-pane-empty" data-shell-empty>{dayHero ? 'Nothing else on today’s schedule.' : (partsLate > 0 ? `${partsLate} late, in ${partsLateTo === 'decisions' ? 'Calls to make' : 'your checklist'}.` : 'Nothing else is waiting.')}</p>;
                 })()}
               </>)}
               {/* Event switching lives in the app-bar switcher (events sheet) —
