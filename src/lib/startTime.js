@@ -153,12 +153,9 @@ export function defaultStartTime(event, weather) {
   return { startTime: p.hhmm, startTimeSource: 'derived', startTimeWhy: p.why, startTimeBasis: p.basis };
 }
 
-/** Has the host actually chosen this hour, or is it still our default? */
-export function startTimeIsConfirmed(event) {
-  const ev = event || {};
-  if (!String(ev.startTime || '').trim()) return false;
-  return ev.startTimeSource !== 'derived';
-}
+// Has the host actually chosen this hour, or is it still our default? Defined in the leaf
+// startTimeConfirmed.js (a guest's invitation reads it and must not pull the playbook corpus).
+export { startTimeIsConfirmed } from './startTimeConfirmed';
 
 export function proposeStartTime(event, weather) {
   const ev = event || {};

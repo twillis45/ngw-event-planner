@@ -1,7 +1,7 @@
 // venueFor — the ONE reader for "where is this event, as a place a human sees."
 //
 // Constitution (mirrors eventWhen.js): this module imports NO playbook or engine
-// code (one exception, 12/20/2026: bookedVendorIn from workstreams, the canonical "is the venue booked" reader, so a booked venue is not read as a public place), so the invite bundle and both shells can use it without dragging the
+// code (one exception, 12/20/2026: bookedVendorIn from the leaf bookedVendor.js (workstreams re-exports it), the canonical "is the venue booked" reader, so a booked venue is not read as a public place), so the invite bundle and both shells can use it without dragging the
 // planner along. Venue truth lives on the event as scattered raw fields
 // (venue / venueKind / venueCity / venueState / venueAddress / venueStreet /
 // venueZip) written by half a dozen seams; the 2026-07-27 audit counted ~250
@@ -15,7 +15,7 @@
 import { isPlausibleCityText, parseAnyLocation, readState, splitTrailingPlace } from './cityText';
 import { countryName as nameOfCountry } from './abroadPlace';
 import { placeZip } from './placeZip';
-import { bookedVendorIn } from './workstreams';
+import { bookedVendorIn } from './bookedVendor';
 
 const STREET_LINE = /^\d{1,6}[a-z]?\s+(?:[a-z0-9.'-]+\s+){0,4}(st|street|rd|road|ave|avenue|blvd|boulevard|ln|lane|dr|drive|way|ct|court|pl|place|pkwy|parkway|hwy|highway|cir|circle|ter|terrace|trl|trail|pike|sq|square)\b\.?/i;
 

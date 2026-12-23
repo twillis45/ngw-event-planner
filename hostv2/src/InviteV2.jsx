@@ -9,7 +9,7 @@
 //     backend when REACT_APP_API_BASE_URL is configured
 // Honest states: delivered ("Thanks!") vs queued-offline ("Saved — we'll send
 // it"). No fake AI, no invented data: everything shown comes off the event.
-import { useMemo, useState, useEffect, useRef } from 'react';
+import { useMemo, useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { BRAND } from '@app/lib/brand';
 import { haptic } from '@app/lib/feedback';
 import { recruitHref } from '@app/lib/acquisition';
@@ -68,7 +68,8 @@ import { MEALS, ALLERGENS, DIET_RULES } from '@app/lib/dietOptions';
 import { STANDARD_MEAL } from '@app/lib/guestMeal';
 import { rsvpContactLine, rsvpReplyNote, rsvpOpenedLine } from '@app/lib/rsvpContactLine';
 import { hostNameFor, monogramFor, inviteMonogramOn } from '@app/lib/hostNameFor';
-import { inviteSockets } from './inviteSockets.js';
+// The host's sockets load on demand: they read the playbook corpus, which a guest must not download.
+const InviteSockets = lazy(() => import('./InviteSockets.jsx'));
 
 // Identity crest — the SAME registry the app's glyph system reads (real PD
 // artwork; artwork doctrine), and the HOST'S call whether it appears:
@@ -1041,18 +1042,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
                 (display:contents) and the column reads exactly as before; at 1024
                 and up it is the left column, beside the reply. */}
             <div className="inv2-face">
-            {previewEdit && previewEdit !== 'card' && (() => {
-              const socks = inviteSockets(event);
-              return socks.length ? (
-                <div className="neu-inv-socks" data-edit-sockets>
-                  {socks.map((k) => (
-                    <span key={k.k} className={'neu-inv-sock' + (k.lit ? ' is-lit' : '') + (k.need ? ' is-need' : '')} data-edit={k.k} data-socket={k.k}>
-                      {(k.lit || k.need) && <i className="neu-inv-led" aria-hidden="true" />}{k.label}
-                    </span>
-                  ))}
-                </div>
-              ) : null;
-            })()}
+            {previewEdit && previewEdit !== 'card' && <Suspense fallback={null}><InviteSockets event={event} /></Suspense>}
             <div {...rv()}>
               <div className="inv2-mast lp"><span>An invitation</span><span className="mr" aria-hidden /><span>{mastRight}</span></div>
             </div>

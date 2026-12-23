@@ -188,8 +188,8 @@ for (const vp of [{ width: 390, height: 844 }, { width: 820, height: 1180 }]) {
 
 // ─── THE SELECTED TILE: icon and label in the accent ink, and the 3px bar (owner 12/15/2026) ──────────────────────────────────
 // On Your plan the OPEN tile had a well and no bar (the lit key's bottom lip is removed under an open key); the sidebar's selected tile
-// had the bar. Both now wear the one cue: a >= 3px bar in --neu-c-bar, and icon + label in --neu-c-accent-ink.
-import { ratio, rgbOf } from './a11yKit.mjs';
+// had the bar. Both now wear the one cue: a >= 3px bar in --neu-c-bar, and icon + label in --neu-c-selected-ink (the accent ink, ticked lighter: owner 12/15/2026 19:24).
+import { ratio, rgbOf, SELECTED_INK_FLOOR } from './a11yKit.mjs';
 const tokenColor = (page, token) => page.evaluate((t) => { const p = document.createElement('i'); p.style.color = 'var(' + t + ')'; document.body.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return c; }, token);
 const tileFacts = (page, sel) => page.locator(sel).evaluate((e) => {
   const k = e.querySelector('.neu-yp-key'), i = e.querySelector('svg'), b = getComputedStyle(e, '::before'), cs = getComputedStyle(e);
@@ -206,7 +206,7 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) {
     await expect(page.locator(open), 'exactly one tile is selected the moment Your plan opens').toHaveCount(1);
     await expect(page.locator(open)).toHaveAttribute('aria-current', 'true');
     const other = '.board[data-shell-view="plan"] .yp-row:not([data-yp-sel]):not([data-yp-more])';
-    const ink = await tokenColor(page, '--neu-c-accent-ink'), bar = await tokenColor(page, '--neu-c-bar');
+    const ink = await tokenColor(page, '--neu-c-selected-ink'), bar = await tokenColor(page, '--neu-c-bar');
     const sel = await tileFacts(page, open);
     expect(sel.bar.content, 'a bar is drawn').not.toBe('none');
     expect(sel.bar.w, 'the bar is 3px or more').toBeGreaterThanOrEqual(3);
@@ -215,7 +215,7 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) {
     expect(sel.bar.top, 'inset from the top, not the full edge').toBeGreaterThan(0);
     expect(sel.key, 'label in the accent ink').toBe(ink);
     expect(sel.icon, 'icon in the accent ink').toBe(ink);
-    expect(ratio(rgbOf(sel.key), rgbOf(sel.fill)), 'label on its own fill >= 4.5').toBeGreaterThanOrEqual(4.5);
+    expect(ratio(rgbOf(sel.key), rgbOf(sel.fill)), 'label on its own fill, the selected-ink floor').toBeGreaterThanOrEqual(SELECTED_INK_FLOOR[theme]);
     await page.locator(other).nth(3).hover();            // a hovered, unselected tile: no bar, ink stays ink
     const un = await tileFacts(page, other + ' >> nth=3');
     expect(un.bar.content === 'none' || un.bar.w === 0 || un.bar.content === 'normal', 'a hovered tile has no bar').toBe(true);
@@ -235,11 +235,11 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) {
     await page.locator(RAIL_BTN + '[data-side-section="budget"]').click();
     await expect(page.locator(RAIL_BTN + '.on')).toHaveCount(1, { timeout: 10_000 });
     await page.waitForTimeout(500);
-    const ink = await tokenColor(page, '--neu-c-accent-ink');
+    const ink = await tokenColor(page, '--neu-c-selected-ink');
     const sel = await tileFacts(page, RAIL_BTN + '.on');
     expect(sel.key).toBe(ink); expect(sel.icon).toBe(ink);
     expect(sel.bar.w).toBeGreaterThanOrEqual(3);
-    expect(ratio(rgbOf(sel.key), rgbOf(sel.fill))).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(rgbOf(sel.key), rgbOf(sel.fill))).toBeGreaterThanOrEqual(SELECTED_INK_FLOOR[theme]);
     const un = await tileFacts(page, RAIL_BTN + ':not(.on) >> nth=0');
     expect(un.key).not.toBe(ink); expect(un.icon).not.toBe(ink);
     await ctx.close();
@@ -254,10 +254,10 @@ for (const theme of ['dark', 'light']) test(`the phone plan tab opens with exact
   const sel = '.board[data-shell-view="plan"] .yp-row[data-yp-sel]';
   await expect(page.locator(sel)).toHaveCount(1);
   await expect(page.locator(sel)).toHaveAttribute('aria-current', 'true');
-  const ink = await tokenColor(page, '--neu-c-accent-ink');
+  const ink = await tokenColor(page, '--neu-c-selected-ink');
   const f = await tileFacts(page, sel);
   expect(f.key).toBe(ink); expect(f.icon).toBe(ink); expect(f.bar.w).toBeGreaterThanOrEqual(3);
-  expect(ratio(rgbOf(f.key), rgbOf(f.fill))).toBeGreaterThanOrEqual(4.5);
+  expect(ratio(rgbOf(f.key), rgbOf(f.fill))).toBeGreaterThanOrEqual(SELECTED_INK_FLOOR[theme]);
   expect(await page.locator('.board[data-shell-view="plan"] .yp-row[data-yp-open]').count(), 'selecting opened no part').toBe(0);
   await ctx.close();
 });
@@ -309,7 +309,9 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) {
 // ONE source: the Next step's ask decides; Your plan marks the tile that ask lands on. Seed A is the owner's event (date set, no venue, one
 // confirmed guest with no seat): the hero says what it says, and the one selected tile is that ask's tile. Seed B has no guests to seat, so
 // the hero asks for the venue, and the selected tile moves to Venue. The table below is the ask-to-tile mapping under test.
-const ASK_TILE = { 'Seat your guests.': 'seating', 'Add the location.': 'venue', 'Add your address.': 'venue', 'Add who’s coming.': 'guests', 'How much do you want to spend?': 'budget', 'Settle your decisions.': 'decisions', 'Confirm the start time.': 'part:datetime', 'Nudge your RSVPs.': 'guests' };
+// The kind of place is asked first (owner 12/20/2026, 716494803): nothing said about the venue asks "Where is it?", and that is the Venue tile.
+const VENUE_KIND_ASK = 'Where is it?';
+const ASK_TILE = { [VENUE_KIND_ASK]: 'venue', 'Seat your guests.': 'seating', 'Add the location.': 'venue', 'Add your address.': 'venue', 'Add who’s coming.': 'guests', 'How much do you want to spend?': 'budget', 'Settle your decisions.': 'decisions', 'Confirm the start time.': 'part:datetime', 'Nudge your RSVPs.': 'guests' };
 const heroOf = async (page) => (await page.locator('.board[data-shell-view="next"] h1, .board[data-shell-view="next"] [data-hero-ask], .board[data-shell-view="next"] .hero-ask').first().innerText().catch(() => '')).trim();
 const SEATED = { ...COOKOUT, id: 'e2e-plan-next-a', venue: '', venueAddress: '', guestMode: 'list', guestEstimate: 1, guests: [{ id: 'g0', name: 'Guest Number0', rsvp: 'Yes', email: 'g0@example.com' }] };
 const UNSEATED_NONE = { ...COOKOUT, id: 'e2e-plan-next-b', venue: '', venueAddress: '', guests: [], guestMode: 'count', guestEstimate: 0 };
@@ -391,8 +393,8 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) test(`Food selected
   const { ctx, page } = await boot(browser, SEATED, vp, theme);
   await expect(page.locator(RAIL_BTN).first()).toBeVisible({ timeout: 15_000 });
   const asks = await page.locator('body').innerText();
-  expect(asks, 'the Next step asks for the venue').toContain('Add your address.');
-  const bar = await tokenColor(page, '--neu-c-bar'), ink = await tokenColor(page, '--neu-c-accent-ink');
+  expect(asks, 'the Next step asks for the venue').toContain(VENUE_KIND_ASK);
+  const bar = await tokenColor(page, '--neu-c-bar'), ink = await tokenColor(page, '--neu-c-selected-ink');
   await page.locator(RAIL_BTN + '[data-side-section="food"]').click();
   await expect(page.locator(RAIL_BTN + '.on')).toHaveCount(1, { timeout: 10_000 });
   await page.waitForTimeout(500);

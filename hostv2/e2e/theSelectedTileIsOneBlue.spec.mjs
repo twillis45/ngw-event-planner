@@ -10,7 +10,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import { settled, dateIn, openSectionByName } from './fixtures.mjs';
-import { PNG, ratio, rgbOf } from './a11yKit.mjs';
+import { PNG, ratio, rgbOf, SELECTED_INK_FLOOR } from './a11yKit.mjs';
 import { deltaE2000 } from '../review-artifacts/accent-ink/colorMath.mjs';
 
 test.beforeEach(({}, ti) => { test.skip(ti.project.name !== 'desktop'); });
@@ -19,7 +19,7 @@ const PHASE = process.env.ACCENT_PHASE || 'after';
 const OUT = new URL('../review-artifacts/accent-ink/', import.meta.url).pathname;
 fs.mkdirSync(OUT, { recursive: true });
 // THE STATED TARGETS. Light: ink vs face >= 4.2 (accepted sub-4.5), ink <-> bar dE <= 21.5 (today 23.8, the 4.2:1 ink 20.7). Dark: the ink IS the bar color, dE <= 1.5.
-const FLOOR = { light: 4.2, dark: 4.5 }, MAX_DE = { light: 21.5, dark: 1.5 };
+const FLOOR = SELECTED_INK_FLOOR, MAX_DE = { light: 21.5, dark: 1.5 };
 // the bar is the accent, pinned to its value before this change (neuTokens color.*.accent): it must not move
 const BAR = { light: [77, 163, 255], dark: [77, 163, 255] };
 

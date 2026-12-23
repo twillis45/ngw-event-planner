@@ -2,6 +2,14 @@
   {
     "date": "2026-12-23",
     "through": "next",
+    "headline": "An opened vendor shows \u201cReach them\u201d once",
+    "bullets": [
+      "Opening a vendor no longer shows the \u201cReach them\u201d heading and its note twice. A vendor you order from still reads \u201cHow to order\u201d."
+    ]
+  },
+  {
+    "date": "2026-12-23",
+    "through": "next",
     "headline": "Late calls open Calls to make",
     "bullets": [
       "On a desktop, when every late item in Today\u2019s session is a call, tapping \u201cN late\u201d opens Calls to make, where each late call is marked and can be answered.",

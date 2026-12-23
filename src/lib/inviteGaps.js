@@ -12,7 +12,7 @@
 // PURE. Reads the same helpers every surface uses: venueFor (is the place
 // set?) and startTimeIsConfirmed (did the host choose this hour?).
 import { venueFor } from './venueFor';
-import { startTimeIsConfirmed } from './startTime';
+import { startTimeIsConfirmed } from './startTimeConfirmed';
 import { outwardGaps } from './outwardReady';
 
 /** The facts still missing, in the order a guest reads them. Empty when ready. */
