@@ -5,7 +5,7 @@
 // results/<cell>.json keeps every check. Local e2e build only; made-up plans (@example.com); nothing is bought, sent or deleted.
 import { test, expect } from './fixtures.mjs';
 import fs from 'node:fs';
-import { VP, SHOTS, Cell, ensurePlan, open, snap, countedParts, goPlace, closeCalm, saved, COOKOUT, COOKOUT_CALM, created, CREATED_CLOCK, addDays, daysBetween, shortDate, longDate, usd, num } from './zzHeroHonestyKit.mjs';
+import { VP, SHOTS, Cell, ensurePlan, open, snap, primaryHeroActions, countedParts, goPlace, closeCalm, saved, COOKOUT, COOKOUT_CALM, created, CREATED_CLOCK, addDays, daysBetween, shortDate, longDate, usd, num } from './zzHeroHonestyKit.mjs';
 
 const TYPES = ['couples', 'wedding', 'birthday', 'elopement', 'group', 'retreat'];
 const RETREAT = process.env.HHA_RETREAT || 'retreat';
@@ -165,7 +165,7 @@ async function run(browser, id, { plan, state, vp, look = 'neu', theme = 'dark' 
     const hero = nx.heroRect;
     const primary = (nx.primary || []).filter((p) => p.t && !/^later$/i.test(p.t));
     cell.note('primary', primary);
-    if (nx.ask || nx.calmHead) cell.ck('H1', 'exactly one primary hero action is emphasized on Next step', 1, new Set(primary.map((p) => p.t)).size);
+    if (nx.ask || nx.calmHead) cell.ck('H1', 'exactly one primary hero action is emphasized on Next step (a lit key, or the kind-of-place keys as one choice)', 1, primaryHeroActions(nx).length);
     // reachability
     if (primary[0] && primary[0].r) {
       const below = Math.max(0, primary[0].r.bottom - p0.vh);
@@ -199,4 +199,14 @@ test('C3 detector: flags the wait line over a late row, passes the honest entry'
   expect(waitOverLate(withLine, ['Resolve 6 decisions 10 days late']), 'wait line over a late row is flagged').toBe(true);
   expect(waitOverLate(without, ['Resolve 6 decisions 10 days late']), 'a late row with no wait line is honest').toBe(false);
   expect(waitOverLate(withLine, []), 'the wait line with nothing late is honest').toBe(false);
+});
+
+// RED-PROOF OF H1 (pure, any branch): the kind-of-place keys count as ONE action; a lit key beside them makes two; nothing is zero.
+test('H1 detector: the kind keys are one action, a lit key beside them is two, an empty hero is zero', () => {
+  const keys = { label: 'Where is it?', n: 3, pressed: 0 }; const cta = { t: 'Plan with $3,200', cls: 'cta.big', r: null };
+  expect(primaryHeroActions({ primary: [], kindKeys: keys }), 'three unlit keys are one choice').toHaveLength(1);
+  expect(primaryHeroActions({ primary: [cta], kindKeys: null }), 'one lit key is one action').toHaveLength(1);
+  expect(primaryHeroActions({ primary: [cta], kindKeys: keys }), 'a lit key beside the kind keys is two').toHaveLength(2);
+  expect(primaryHeroActions({ primary: [{ t: 'Later' }], kindKeys: null }), 'Later is not an action').toHaveLength(0);
+  expect(primaryHeroActions({ primary: [], kindKeys: null }), 'no key and no kind keys is zero').toHaveLength(0);
 });

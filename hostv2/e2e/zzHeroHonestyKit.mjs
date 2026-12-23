@@ -129,6 +129,9 @@ export const SNAP = () => {
       look: T(q('[data-neu-cm-look], .cp-look', board)),
       card: (() => { const a = q('article.hero-card', board); return a ? { h3: T(q('h3', a)), because: T(q('.because', a)), of: T(q('.of', a)), cta: T(q('.cta', a)), mark: T(q('[data-mark-step-done]', a)), text: T(a).slice(0, 600) } : null; })(),
       primary: primary.map((e) => ({ t: T(e), cls: String(e.className).split(/\s+/).slice(0, 3).join('.'), r: rect(e) })),
+      // The kind-of-place ask (owner 12/20/2026, D1 12/22): 2-3 unlit keys, no .cta, in the hero's own group. Its marker is the Venue page's
+      // own (NeuVenueKeys): [data-vn-keys] holding [data-vn-key]. Read here, judged in primaryHeroActions.
+      kindKeys: (() => { const g = q('[data-vn-keys]', board); return g && vis(g) ? { label: g.getAttribute('aria-label'), n: all('[data-vn-key]', g).length, pressed: all('[data-vn-key][aria-pressed="true"]', g).length } : null; })(),
       heroRect: rect(hero),
     };
   } else out.next = null;
@@ -145,6 +148,13 @@ export const SNAP = () => {
   return out;
 };
 export const snap = (page) => page.evaluate(SNAP);
+// The hero's primary actions: each distinct lit key, plus the kind-of-place group as ONE action (a choice among its keys, never one
+// action per key). A hero that offers a lit key AND the kind keys has two, and H1 says so.
+export const primaryHeroActions = (nx) => [
+  ...new Set(((nx && nx.primary) || []).filter((p) => p.t && !/^later$/i.test(p.t)).map((p) => p.t)),
+  ...(nx && nx.kindKeys && nx.kindKeys.n > 0 ? ['kind of place: ' + nx.kindKeys.label] : []),
+];
+export const isPrimaryHero = (nx) => primaryHeroActions(nx).length > 0;
 // "What's counted" is the panel behind the strip's door (rebuilt 12/17/2026): a headline ("2 parts still open."), the line under it
 // ("The other 6 are set."), the OPEN parts (name, then Open / Needs you / Late, then the reason and the fix), then the SET parts (name,
 // then Set / Handled). The parts come back in that order; `said` is what the headline and its line claim, [done, total].

@@ -427,6 +427,13 @@ export const seedAllergiesAnswered = (page, eventId) => page.addInitScript(([id,
   localStorage.setItem(k, JSON.stringify({ ...had, ...answered }));
 }, [eventId, allergiesAnswered]);
 
+// AN EVENT WHOSE KIND OF PLACE IS ANSWERED (12/22/2026). The Next step asks the kind of place first (owner 12/20, D1 12/22) on a trip,
+// group or party with no venue kind: 2-3 unlit keys, no CTA. A spec that wants the hero past that ask spreads this pair into the event it
+// seeds, the way an answer lands (venueFor.confirmVenue writes both fields; eachPartHasItsPage venueNoneKind is the same pair).
+// Spread into the event, not seeded through the patch overlay above: that overlay reaches built-in events only, and measured 12/22 on a
+// created group trip it left the "Where are you staying?" keys up.
+export const venueKindAnswered = (kind) => ({ venueKind: kind, venueConfirmed: true });
+
 // AT REST, NOT MID-TRANSITION (12/7/2026). A layout spec measures boxes and what
 // sits under what, and the small-title bar fades in over .18s: mid-fade it is not
 // opaque, so the large title scrolled under it counted as under the Search button
