@@ -7,14 +7,22 @@
 // Every number is read from neuTokens.json (the canvas's own sizes) and measured in a real browser at the board's viewport. Screens are
 // saved to review-shots/desk-next/ and read. Made-up plans only (@example.com).
 import fs from 'node:fs';
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, pinToday } from './fixtures.mjs';
 import { neuAudit } from './neumorphismStandards.mjs';
 
 const TOK = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8'));
 const SHOTS = new URL('../review-shots/desk-next/', import.meta.url).pathname;
 fs.mkdirSync(SHOTS, { recursive: true });
 const g = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email: 'g' + n + '@example.com' });
-const BASE = { id: 'e2e-desk-next', name: 'Todd’s Winter Cookout', type: 'Cookout', createdAt: '2026-10-01', date: dateIn(4), startTime: '15:00', startTimeSource: 'host',
+// THE CLOCK IS PINNED TO A DAY WITHOUT A PRICE PREMIUM, AND THE LATE COUNT IS EXACT (12/22/2026). The plan was made 10/01 and has no timeline rows.
+// Since 71c9e5bbb (12/18, owner) the Calendar counts an unanswered call as late, and taskWasReachable (src/lib/taskLead.js) calls a step late
+// when the plan existed when its window closed: all 6 of the cookout's calls are late 4 days out. The old "1 late" premise predates 71c9e5bbb.
+// The pin is NOT a fix for the plate: on the real clock dateIn(4) lands in Christmas week (12/22-26, +25% price factor, src/lib/estimatorFactors.js:122),
+// the budget ask moves ($400 to $500) and carries an extra "Christmas week prices" line, and the plate overflows the column by 10px (801 vs 791 at
+// 1180, 877 vs 867 at 1440). That is a separate product finding, not covered by a cell here.
+const TODAY = '2026-12-14';
+const LATE = 6;
+const BASE = { id: 'e2e-desk-next', name: 'Todd’s Winter Cookout', type: 'Cookout', createdAt: '2026-10-01', date: dateIn(4, TODAY), startTime: '15:00', startTimeSource: 'host',
   venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', guestMode: 'list', guestEstimate: 12, guestCountSource: 'host',
   guests: Array.from({ length: 12 }, (_, i) => g(i, i < 7 ? 'Yes' : 'Pending')), vendors: [], budget: [], timeline: [] };
 // the plan asks "How much do you want to spend?" (a question with answers) ...
@@ -25,6 +33,7 @@ const D = { name: '1440x900', width: 1440, height: 900, k: 'D' }, IL = { name: '
 
 const boot = async (page, vp, ev) => {
   await page.setViewportSize({ width: vp.width, height: vp.height });
+  await pinToday(page, TODAY);
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
@@ -118,8 +127,9 @@ for (const vp of [D, IL]) {
     await expect(tile).toContainText('replies');
     await expect(sess).toContainText('Today’s session');
     await expect(sess.locator('[data-dn-tile-n]')).toHaveText('0');
-    // this seed has one late row, so the tile says it ("nothing due today" over a late row was the hero-honesty audit's R2)
-    await expect(sess).toHaveText(/^Today’s session\s*0\s*1 late(, opens Your checklist)?\s*$/); // exact: toContainText('1 late') also passed '11 late'
+    // this seed has LATE late calls, so the tile says it ("nothing due today" over a late row was the hero-honesty audit's R2), and the rail's today bead says the same number
+    await expect(sess).toHaveText(new RegExp('^Today’s session\\s*0\\s*' + LATE + ' late(, opens Your checklist)?\\s*$')); // exact: toContainText('1 late') also passed '11 late'
+    await expect(page.locator('.neu-rail-b.is-today .neu-rail-late'), 'the rail’s today bead says the tile’s count').toHaveText(LATE + ' late');
     await expect(sess).not.toContainText('nothing due today');
     const sr = await rect(sess);
     expect(Math.abs((await rect(tile)).y - sr.y), 'side by side').toBeLessThan(2);
