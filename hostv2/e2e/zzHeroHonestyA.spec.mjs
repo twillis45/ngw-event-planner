@@ -5,7 +5,7 @@
 // results/<cell>.json keeps every check. Local e2e build only; made-up plans (@example.com); nothing is bought, sent or deleted.
 import { test, expect } from './fixtures.mjs';
 import fs from 'node:fs';
-import { VP, SHOTS, Cell, ensurePlan, open, snap, litKeys, primaryHeroActions, countedParts, goPlace, closeCalm, landedOn, markersMissingFromSource, LANDS, STAGE_PAGE, saved, COOKOUT, COOKOUT_CALM, created, CREATED_CLOCK, addDays, daysBetween, shortDate, longDate, usd, num } from './zzHeroHonestyKit.mjs';
+import { VP, SHOTS, Cell, ensurePlan, open, snap, litKeys, primaryHeroActions, countedParts, goPlace, closeCalm, landedOn, markersMissingFromSource, RETREAT_SEED, RETREAT_DAYS, SEEDS, LANDS, STAGE_PAGE, saved, COOKOUT, COOKOUT_CALM, created, SENTENCES, CREATED_CLOCK, addDays, daysBetween, shortDate, longDate, usd, num } from './zzHeroHonestyKit.mjs';
 
 const TYPES = ['couples', 'wedding', 'birthday', 'elopement', 'group', 'retreat'];
 const RETREAT = process.env.HHA_RETREAT || 'retreat';
@@ -235,4 +235,14 @@ test('countedParts: Timeline and noted clauses are not parts', () => {
 test('landing table: past After, today The Day, otherwise Next step, and each page marker exists in the source', () => {
   expect(LANDS).toEqual({ future: 'plan', nodate: 'plan', today: 'day', past: 'after' });
   expect(markersMissingFromSource(), 'stages whose page marker is no longer in src/*.jsx').toEqual([]);
+});
+
+// RED-PROOF OF THE RETREAT SEED (pure, any branch): the seed is filed under the playbook's own type name, runs RETREAT_DAYS days, and every
+// type in the matrix comes from the sentence box or a seed (no type waits on a sentence the parser cannot file, measured 12/23/2026).
+test('retreat seed: the playbook type, a two-day span, and no sentence the parser cannot file', () => {
+  const ev = RETREAT_SEED();
+  expect(ev.type).toBe('Team Retreat');
+  expect(daysBetween(ev.date, ev.endDate) + 1).toBe(RETREAT_DAYS);
+  expect(RETREAT_DAYS).toBe(2);
+  expect(TYPES.filter((k) => !SEEDS[k] && !SENTENCES[k])).toEqual([]);
 });

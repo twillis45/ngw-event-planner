@@ -35,33 +35,42 @@ export const COOKOUT = (over = {}) => ({ id: 'hha-cookout', name: 'Todd’s Wint
 export const COOKOUT_CALM = (over = {}) => COOKOUT({ totalBudget: 1200, guestEstimate: 8, guests: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => g(n, 'Maybe')), date: '2027-01-18',
   dietaryNoted: true, allergiesNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast', venueConfirmed: true,
   foodChoices: { grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', music: 'Curated playlist + good speaker', game_day: 'No — cookout only', shade_seating: 'Existing patio/yard shade' }, ...over });
-export const created = (k) => JSON.parse(fs.readFileSync(CACHE + 'ev-' + k + '.json', 'utf8'));
-// A plan typed the way a host types it. Team retreat: the first sentence that the app really files as a Team Retreat is kept (the cache says which).
+// HAND SEEDS: a plan type the app's own sentence box cannot file. HOST_TYPES (src/lib/smartParseEvent.js) leaves out "the business types a host never
+// plans" (board meeting, conference, team retreat), so no sentence yields a Team Retreat: the parser returns type null or Day Party (measured
+// 12/23/2026), and ensurePlan used to try four sentences until the 120 s limit. A seed is written here like the cookout's, from the playbook's own
+// type name and the sentence's own span (two days), and read by `created` before the cache.
+const { default: TEAM_RETREAT } = await loadRootLib('playbooks/data/teamRetreat.js', { bundle: true });
+export const RETREAT_DAYS = 2;
+export const RETREAT_FIRST_DAY = '2027-06-25';   // the cache's other plans were typed under CREATED_CLOCK (2027-04-20); this is the span the old sentences named
+export const RETREAT_SEED = (over = {}) => ({ id: 'hha-retreat', name: 'Team Retreat', type: TEAM_RETREAT.type, recordKind: TEAM_RETREAT.recordKind, createdAt: CREATED_CLOCK,
+  date: RETREAT_FIRST_DAY, endDate: addDays(RETREAT_FIRST_DAY, RETREAT_DAYS - 1), startTime: '15:00', startTimeSource: 'host', cityHeard: 'Asheville',
+  guestMode: 'count', guestEstimate: 20, guestCountSource: 'host', guests: [], vendors: [], budget: [], timeline: [], ...over });
+export const SEEDS = Object.freeze({ retreat: RETREAT_SEED });
+export const created = (k) => (SEEDS[k] ? SEEDS[k]() : JSON.parse(fs.readFileSync(CACHE + 'ev-' + k + '.json', 'utf8')));
+// A plan typed the way a host types it (the six types the sentence box files; a Team Retreat is a hand seed, see SEEDS).
 export const SENTENCES = {
   couples: ['Couples trip to Cancun, Mexico for 2, June 10-14, we are flying'], wedding: ['Wedding for 80 guests on September 18 at a vineyard in Virginia'],
   birthday: ['Birthday party for my daughter turning 8, 15 kids, May 15 at our house'], elopement: ['Elopement for two in Sedona, Arizona on June 6'], group: ['Group trip to Nashville for 8 friends, June 18-21'],
-  retreat: ['Corporate team retreat for 20 coworkers, June 25-26, in Asheville', 'Company offsite for my team of 12, two days, June 24-25', 'Team building retreat for 15 employees, June 22-23', 'Team retreat for 20 people, 2 days, in Asheville, June 25-26'],
 };
 export const ensurePlan = async (browser, k) => {
+  if (SEEDS[k]) return created(k);
   const f = CACHE + 'ev-' + k + '.json';
-  if (fs.existsSync(f) && (k !== 'retreat' || /retreat/i.test(JSON.parse(fs.readFileSync(f, 'utf8')).type))) return created(k);
-  let last = null;
-  for (const sentence of SENTENCES[k]) {
-    const { ctx, page } = await newPage(browser, { w: 1440, h: 900, touch: false });
-    try {
-      await page.clock.setFixedTime(new Date(CREATED_CLOCK + 'T10:00:00'));
-      await page.goto('./?elegant=1&neu=1');
-      await page.getByRole('button', { name: 'Start my event' }).first().click();
-      await page.getByPlaceholder(/crab feast/i).first().fill(sentence);
-      await page.getByRole('button', { name: /^Put my plan together$/ }).click();
-      await expect(page.getByRole('button', { name: /^Open your plan$/ })).toBeVisible({ timeout: 40_000 });
-      last = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1));
-    } finally { await ctx.close(); }
-    last.createdFromSentence = sentence;
-    if (k !== 'retreat' || /retreat/i.test(last.type)) break;
-  }
-  fs.writeFileSync(f, JSON.stringify(last, null, 1));
-  return last;
+  if (fs.existsSync(f)) return created(k);
+  const sentence = SENTENCES[k][0];
+  const { ctx, page } = await newPage(browser, { w: 1440, h: 900, touch: false });
+  let made = null;
+  try {
+    await page.clock.setFixedTime(new Date(CREATED_CLOCK + 'T10:00:00'));
+    await page.goto('./?elegant=1&neu=1');
+    await page.getByRole('button', { name: 'Start my event' }).first().click();
+    await page.getByPlaceholder(/crab feast/i).first().fill(sentence);
+    await page.getByRole('button', { name: /^Put my plan together$/ }).click();
+    await expect(page.getByRole('button', { name: /^Open your plan$/ })).toBeVisible({ timeout: 40_000 });
+    made = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1));
+  } finally { await ctx.close(); }
+  made.createdFromSentence = sentence;
+  fs.writeFileSync(f, JSON.stringify(made, null, 1));
+  return made;
 };
 export const CREATED_CLOCK = '2027-04-20';   // the clock the plans were typed under
 
