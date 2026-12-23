@@ -14,6 +14,10 @@ const ROOTS = { '@app/': path.join(SRC, 'src') + path.sep };
 const EXT = ['', '.js', '.jsx', '.mjs', '/index.js'];
 const RE = /^[ \t]*(?:import|export)\b[^'";]*?\bfrom\s*['"]([^'"]+)['"]|^[ \t]*import\s*['"]([^'"]+)['"]/gm;
 
+// a comment can hold an apostrophe or a quote ("// the host's total") and would end the import match early, hiding the edge: strip comments first.
+// A `//` after a colon is a URL inside a string and stays.
+export const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
+
 const resolveSpec = (from, spec) => {
   let base;
   const alias = Object.keys(ROOTS).find((a) => spec.startsWith(a));
@@ -31,7 +35,7 @@ export const staticClosure = (entry, read = (f) => fs.readFileSync(f, 'utf8')) =
   while (queue.length) {
     const f = queue.shift(); let src;
     try { src = read(f); } catch { continue; }
-    for (const m of src.matchAll(RE)) {
+    for (const m of stripComments(src).matchAll(RE)) {
       const t = resolveSpec(f, m[1] || m[2]);
       if (t && !seen.has(t)) { seen.set(t, [...seen.get(f), t]); queue.push(t); }
     }
@@ -55,6 +59,13 @@ describe('the guest invite loads no corpus, no playbooks, no lodging engine', ()
     expect(closure.has(path.join(SRC, 'src/lib/venueFor.js'))).toBe(true);
     expect(closure.has(path.join(SRC, 'src/lib/vendorAccountability/categoryMatch.js'))).toBe(true);
   });
+  it('a multi-line import with an apostrophe comment is still seen (variant: // the host\'s total)', () => {
+    const fake = path.join(SRC, 'hostv2', 'src', '__fake.jsx');
+    const body = "import {\n  photoList, // the host's total\n  inviteStayLine, /* it's \"quoted\" */\n} from '@app/lib/lodgingIntel';";
+    const c = staticClosure(fake, (f) => (f === fake ? body : fs.readFileSync(f, 'utf8')));
+    expect(c.has(path.join(SRC, 'src/lib/lodgingIntel.js'))).toBe(true);
+    expect(stripComments("const u = 'https://x.y/z'; // c's")).toBe("const u = 'https://x.y/z'; ");
+  });
   it('the walker follows the edge it guards: a file that imports the playbooks DOES reach them', () => {
     const fake = path.join(SRC, 'hostv2', 'src', '__fake.jsx');
     const c = staticClosure(fake, (f) => (f === fake ? "import { x } from '@app/lib/vendorAccountability/playbooks.js';" : fs.readFileSync(f, 'utf8')));
@@ -64,7 +75,7 @@ describe('the guest invite loads no corpus, no playbooks, no lodging engine', ()
 
 describe('the leaves stay leaves', () => {
   it('categoryMatch.js imports nothing', () => {
-    expect([...fs.readFileSync(path.join(SRC, 'src/lib/vendorAccountability/categoryMatch.js'), 'utf8').matchAll(RE)]).toEqual([]);
+    expect([...stripComments(fs.readFileSync(path.join(SRC, 'src/lib/vendorAccountability/categoryMatch.js'), 'utf8')).matchAll(RE)]).toEqual([]);
   });
   it('categoryMatch families are exactly the playbook keys (one table, one corpus)', async () => {
     const { CATEGORY_REGISTRY } = await import('../../src/lib/vendorAccountability/categoryMatch.js');
