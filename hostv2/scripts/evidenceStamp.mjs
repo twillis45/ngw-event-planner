@@ -17,8 +17,8 @@ import { fileURLToPath } from 'node:url';
 import { results } from './checkKnownRed.mjs';
 
 const HOSTV2 = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-// The ratchet files are the vitest files named for a baseline that only falls. Override with --ratchets=.
-export const RATCHET_FILE = /(?:Ratchets?|Census)\.test\.mjs$/;
+// The ratchet files are ONE checked-in list, test/ratchetFiles.json (the nine the landing scripts run). Override with --ratchets=.
+export const RATCHETS = JSON.parse(fs.readFileSync(path.join(HOSTV2, 'test', 'ratchetFiles.json'), 'utf8')).files;
 const NOT_RUN = new Set(['skipped', 'pending', 'todo', 'disabled']);
 
 // -> Map id -> 'failed' | 'passed' | 'notrun'. results() leaves skipped tests out; reading the same report with skipped counted
@@ -105,6 +105,13 @@ function main(argv) {
     top = git('rev-parse', '--show-toplevel'); subdir = path.relative(top, HOSTV2); baseSha = git('rev-parse', '--verify', `${base}^{commit}`); headSha = git('rev-parse', '--verify', `${head}^{commit}`);
     if (headSha !== git('rev-parse', 'HEAD')) throw new Error(`head ${headSha} is not the checked-out commit ${git('rev-parse', 'HEAD')}`);
   } catch (e) { console.error(`could not stamp: ${e.message}`); return 2; }
+  // A --base-report that cannot be read is refused now, not after the gate's two minutes.
+  let givenBase = null;
+  if (opt('base-report')) {
+    try { givenBase = JSON.parse(fs.readFileSync(opt('base-report'), 'utf8')); } catch (e) { console.error(`could not stamp: --base-report ${opt('base-report')}: ${e.message}`); return 2; }
+  }
+  // An earlier run's gate/, base-vitest.json, log and STAMP.md must never stand in for this run's: delete them before anything runs.
+  for (const stale of ['gate', 'base-vitest.json', 'knownRedGate.log', 'STAMP.md']) fs.rmSync(path.join(outdir, stale), { recursive: true, force: true });
   fs.mkdirSync(outdir, { recursive: true });
   const target = process.env.KNOWN_RED_TARGET || 'test';
   const statusBefore = git('status', '--porcelain');
@@ -117,10 +124,12 @@ function main(argv) {
   const reportFile = path.join(gateOut, 'vitest.json');
   if (!fs.existsSync(reportFile) || !fs.statSync(reportFile).size) { console.error(`could not stamp: the gate wrote no ${reportFile} (see ${gateLog})`); return 2; }
   const headReport = JSON.parse(fs.readFileSync(reportFile, 'utf8'));
+  // vitest writes an EMPTY report for a target that names no file, and the gate then says "ok": a report with no test file proves nothing.
+  if (!(headReport.testResults || []).length) { console.error(`could not stamp: the gate's report ${reportFile} holds no test file (target: ${target})`); return 2; }
 
   // 2. the base report: given, or one more vitest run in a temporary worktree at the base
   let baseReport; let baseSource;
-  if (opt('base-report')) { baseReport = JSON.parse(fs.readFileSync(opt('base-report'), 'utf8')); baseSource = `report given: ${path.resolve(opt('base-report'))}`; }
+  if (givenBase) { baseReport = givenBase; baseSource = `report given: ${path.resolve(opt('base-report'))}`; }
   else {
     const wt = fs.mkdtempSync(path.join(os.tmpdir(), 'stamp-base-'));
     try {
@@ -135,7 +144,7 @@ function main(argv) {
 
   // 3. the facts
   const named = opt('ratchets') ? opt('ratchets').split(',').filter(Boolean)
-    : git('ls-files', '--', 'test').split('\n').map((p) => path.basename(p)).filter((n) => RATCHET_FILE.test(n)).sort();
+    : RATCHETS;
   const gateLines = (gate.stdout + gate.stderr).trim().split('\n');
   const facts = {
     base: baseSha, head: headSha, tree: git('rev-parse', 'HEAD^{tree}'),
@@ -144,7 +153,7 @@ function main(argv) {
     tags: git('tag').split('\n').filter(Boolean).length,
     time: run('date', [], { env: { ...process.env, TZ: 'America/New_York' } }).stdout.trim(),
     gateExit: gate.status, gateLast: gateLines[gateLines.length - 1], gateLog,
-    ratchets: ratchetRows(headReport, named), ratchetRule: opt('ratchets') ? `--ratchets=${opt('ratchets')}` : String(RATCHET_FILE),
+    ratchets: ratchetRows(headReport, named), ratchetRule: opt('ratchets') ? `--ratchets=${opt('ratchets')}` : 'test/ratchetFiles.json',
     diffStat: git('diff', '--stat', baseSha, headSha), baseSource, cmp: compareReports(baseReport, headReport),
   };
   fs.writeFileSync(path.join(outdir, 'STAMP.md'), renderStamp(facts));
@@ -152,4 +161,8 @@ function main(argv) {
   return gate.status === 0 ? 0 : 1;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exit(main(process.argv.slice(2)));
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  let code;
+  try { code = main(process.argv.slice(2)); } catch (e) { console.error(`could not stamp: ${e.message}`); code = 2; } // an error is a refusal (2), never the gate's 1
+  process.exit(code);
+}

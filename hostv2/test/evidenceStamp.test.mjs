@@ -2,11 +2,12 @@
 // scripts/evidenceStamp.mjs writes the facts a review needs. What the known-red gate cannot say it adds: a test that ran at the
 // base and is gone, and a test that ran at the base and is now skipped. Each case is a tiny vitest report built in memory.
 import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { statuses, compareReports, ratchetRows, renderStamp, RATCHET_FILE } from '../scripts/evidenceStamp.mjs';
+import { statuses, compareReports, ratchetRows, renderStamp, RATCHETS } from '../scripts/evidenceStamp.mjs';
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'evidenceStamp.mjs');
 const file = (name, ...a) => ({ name: `/x/hostv2/test/${name}`, status: a.some(([, s]) => s === 'failed') ? 'failed' : 'passed', assertionResults: a.map(([fullName, status]) => ({ fullName, status })) });
@@ -43,10 +44,15 @@ describe('evidenceStamp: what the gate cannot say about a head against its base'
   });
 });
 
+describe('evidenceStamp: every status that is not a run counts as not run', () => {
+  it('pending, todo, skipped and disabled are all notrun (removing one from NOT_RUN must fail here)', () => {
+    const s = statuses(report(file('a.test.mjs', ['a', 'pending'], ['b', 'todo'], ['c', 'skipped'], ['d', 'disabled'], ['e', 'passed'])));
+    expect([...s.values()]).toEqual(['notrun', 'notrun', 'notrun', 'notrun', 'passed']);
+  });
+});
+
 describe('evidenceStamp: ratchet files and the stamp text', () => {
-  it('names a ratchet file by its suffix, and counts passed, failed and skipped per file', () => {
-    expect(['singleSourceRatchets.test.mjs', 'tripScreenCensus.test.mjs'].every((n) => RATCHET_FILE.test(n))).toBe(true);
-    expect(RATCHET_FILE.test('aSettleIsSavedWithTheEvent.test.mjs')).toBe(false);
+  it('counts passed, failed and skipped per named ratchet file', () => {
     const rows = ratchetRows(report(file('xRatchet.test.mjs', ['a', 'passed'], ['b', 'failed'], ['c', 'skipped'])), ['xRatchet.test.mjs', 'missingRatchet.test.mjs']);
     expect(rows).toEqual([
       { name: 'xRatchet.test.mjs', status: 'failed', passed: 1, failed: 1, skipped: 1 },
@@ -64,6 +70,20 @@ describe('evidenceStamp: ratchet files and the stamp text', () => {
   });
 });
 
+describe('evidenceStamp: the ratchet files are one checked-in list (owner 12/23/2026, rule 2)', () => {
+  const dir = path.join(path.dirname(SCRIPT), '..', 'test');
+  it('the list is read from test/ratchetFiles.json, names its source, and holds the 9 files the landing scripts run', () => {
+    const j = JSON.parse(fs.readFileSync(path.join(dir, 'ratchetFiles.json'), 'utf8'));
+    expect(j.source).toMatch(/g2\.sh/);
+    expect(RATCHETS).toEqual(j.files);
+    expect(j.files).toHaveLength(9);
+    expect(new Set(j.files).size).toBe(j.files.length);
+  });
+  it('every listed file exists, so a renamed ratchet fails here instead of vanishing from the stamp', () => {
+    expect(RATCHETS.filter((n) => !fs.existsSync(path.join(dir, n)))).toEqual([]);
+  });
+});
+
 describe('evidenceStamp: it refuses to stamp what it cannot describe', () => {
   // KNOWN_RED_TARGET names no file: if the guard under test were broken, the script would run the gate on nothing, never on the whole suite.
   const run = (...a) => spawnSync('node', [SCRIPT, ...a], { encoding: 'utf8', env: { ...process.env, KNOWN_RED_TARGET: 'test/no-such-file-for-the-stamp-test.mjs' } });
@@ -75,5 +95,57 @@ describe('evidenceStamp: it refuses to stamp what it cannot describe', () => {
   it('exits 2 on an unknown revision, and on a wrong argument count', () => {
     expect(run('nosuchrev', 'HEAD', '/nonexistent-outdir-for-test').status).toBe(2);
     expect(run('HEAD').status).toBe(2);
+  });
+});
+
+describe('evidenceStamp: what an earlier run left behind never becomes this stamp, and an error is a refusal', () => {
+  // An unknown vitest option makes vitest crash before it writes a report. A target naming no file makes it write an EMPTY report (measured 12/23/2026).
+  const go = (target, ...a) => spawnSync('node', [SCRIPT, ...a], { encoding: 'utf8', env: { ...process.env, KNOWN_RED_TARGET: target } });
+  const CRASH = '--no-such-option-for-the-stamp-test=1'; const NOTHING = 'test/no-such-file-for-the-stamp-test.mjs';
+  const head = () => spawnSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', cwd: path.dirname(SCRIPT) }).stdout.trim();
+  const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'stamp-stale-'));
+  it('a stale passing report and stale STAMP.md in the outdir are deleted first: a crashed gate gives exit 2 and no stamp', () => {
+    const out = tmp();
+    fs.mkdirSync(path.join(out, 'gate'));
+    const passing = JSON.stringify(report(file('a.test.mjs', ['one', 'passed'])));
+    fs.writeFileSync(path.join(out, 'gate', 'vitest.json'), passing);
+    fs.writeFileSync(path.join(out, 'base-vitest.json'), passing);
+    fs.writeFileSync(path.join(out, 'STAMP.md'), 'stale');
+    const given = path.join(tmp(), 'given.json');
+    fs.writeFileSync(given, JSON.stringify({ testResults: [] }));
+    try {
+      const r = go(CRASH, head(), head(), out, `--base-report=${given}`);
+      expect(r.stderr).toMatch(/gate wrote no/);
+      expect(r.status).toBe(2);
+      expect(fs.existsSync(path.join(out, 'STAMP.md'))).toBe(false);
+    } finally { fs.rmSync(out, { recursive: true, force: true }); fs.rmSync(path.dirname(given), { recursive: true, force: true }); }
+  });
+  it('a gate whose report holds no test file ran nothing: exit 2, not a stamp that reads as a pass', () => {
+    const out = tmp(); const given = path.join(out, 'given.json');
+    fs.writeFileSync(given, JSON.stringify({ testResults: [] }));
+    try {
+      const r = go(NOTHING, head(), head(), out, `--base-report=${given}`);
+      expect(r.stderr).toMatch(/holds no test file/);
+      expect(r.status).toBe(2);
+      expect(fs.existsSync(path.join(out, 'STAMP.md'))).toBe(false);
+    } finally { fs.rmSync(out, { recursive: true, force: true }); }
+  });
+  it('any other error (an outdir that is a file) is "could not stamp", exit 2: the uncaught-error exit code is 1, which is the gate\'s', () => {
+    const dir = tmp(); const notADir = path.join(dir, 'file');
+    fs.writeFileSync(notADir, 'x');
+    try {
+      const r = go(NOTHING, head(), head(), notADir);
+      expect(r.stderr).toMatch(/could not stamp/);
+      expect(r.status).toBe(2);
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  });
+  it('an unreadable --base-report is "could not stamp", exit 2, before the gate runs (not an uncaught error, exit 1)', () => {
+    const out = tmp(); const bad = path.join(out, 'bad.json');
+    fs.writeFileSync(bad, '{not json');
+    try {
+      const r = go(NOTHING, head(), head(), out, `--base-report=${bad}`);
+      expect(r.stderr).toMatch(/could not stamp: .*base-report/);
+      expect(r.status).toBe(2);
+    } finally { fs.rmSync(out, { recursive: true, force: true }); }
   });
 });

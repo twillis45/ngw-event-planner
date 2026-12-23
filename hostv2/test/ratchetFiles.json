@@ -1,0 +1,14 @@
+{
+ "source": "The nine vitest files the landing scripts actually run as 'the ratchets': MEASURED 12/23/2026 from the `npx vitest run test/...` line in g2.sh and in gate-ho-run.sh (same nine, same order, both). STANDARDS.md says '8 ratchet files' and has no list; this list is the one source. Add or remove a file here in the same reviewed commit as the landing scripts change.",
+ "files": [
+  "claimBasisProof.test.mjs",
+  "selectedStateCensus.test.mjs",
+  "singleSourceRatchets.test.mjs",
+  "theStatusWordsHaveOneSource.test.mjs",
+  "whatsNewHoldsTogether.test.mjs",
+  "whatsNewIsCurrent.test.mjs",
+  "whatsNewStamp.test.mjs",
+  "colorMathMatchesTheAudit.test.mjs",
+  "knownRedRatchets.test.mjs"
+ ]
+}
