@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-12-23",
+    "through": "next",
+    "headline": "What\u2019s counted: the line under each open part is easier to read",
+    "bullets": [
+      "The blue line under each open part (like \u201cName the venue\u201d) is now easier to read in dark mode, and a little deeper in light mode. The depth look is unchanged."
+    ]
+  },
+  {
     "date": "2026-12-22",
     "through": "next",
     "headline": "The Next step card no longer shrinks with some fonts",

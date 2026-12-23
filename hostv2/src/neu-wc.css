@@ -23,7 +23,9 @@
 .neu-wc-n em{ font-style:normal; font-weight:500; font-size:var(--neu-ty-label); color:var(--muted); }
 .neu-wc-n .neu-light{ flex:none; }
 .neu-wc-w{ font-size:var(--neu-ty-body); color:var(--ink2, var(--muted)); }
-.neu-wc-a{ font-size:var(--neu-ty-body); font-weight:600; color:var(--steel); }
+.neu-wc-a{ font-size:var(--neu-ty-body); font-weight:600; color:var(--steel-soft); }
+/* Under ?neu=1 --steel-soft is re-pointed to plain ink (neu-states.css), which would flatten this accent cue; the depth look keeps it the accent blue. */
+[data-neu][data-neu] .neu-wc-a{ color:var(--neu-c-accent-ink, var(--neu-c-ink)); }
 
 .neu-wc-keys{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--neu-sp-gap); }
 .neu-wc-k{ position:relative; display:flex; flex-direction:column; justify-content:flex-start; align-items:center; gap:var(--neu-sp-gapRow);
