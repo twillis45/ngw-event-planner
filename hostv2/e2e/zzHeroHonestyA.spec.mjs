@@ -5,7 +5,7 @@
 // results/<cell>.json keeps every check. Local e2e build only; made-up plans (@example.com); nothing is bought, sent or deleted.
 import { test, expect } from './fixtures.mjs';
 import fs from 'node:fs';
-import { VP, SHOTS, Cell, ensurePlan, open, snap, primaryHeroActions, countedParts, goPlace, closeCalm, saved, COOKOUT, COOKOUT_CALM, created, CREATED_CLOCK, addDays, daysBetween, shortDate, longDate, usd, num } from './zzHeroHonestyKit.mjs';
+import { VP, SHOTS, Cell, ensurePlan, open, snap, litKeys, primaryHeroActions, countedParts, goPlace, closeCalm, saved, COOKOUT, COOKOUT_CALM, created, CREATED_CLOCK, addDays, daysBetween, shortDate, longDate, usd, num } from './zzHeroHonestyKit.mjs';
 
 const TYPES = ['couples', 'wedding', 'birthday', 'elopement', 'group', 'retreat'];
 const RETREAT = process.env.HHA_RETREAT || 'retreat';
@@ -163,8 +163,8 @@ async function run(browser, id, { plan, state, vp, look = 'neu', theme = 'dark' 
     for (const h of heads) if (guestCount(ev)) cell.ck('G2', `"${usd(h.amount)} ... $${h.perHead} a head" is amount / ${guestCount(ev)} guests`, Math.round(h.amount / guestCount(ev)), h.perHead);
     // one hero action
     const hero = nx.heroRect;
-    const primary = (nx.primary || []).filter((p) => p.t && !/^later$/i.test(p.t));
-    cell.note('primary', primary);
+    const primary = litKeys(nx);
+    cell.note('primary', primary); cell.note('heroActions', primaryHeroActions(nx));
     if (nx.ask || nx.calmHead) cell.ck('H1', 'exactly one primary hero action is emphasized on Next step (a lit key, or the kind-of-place keys as one choice)', 1, primaryHeroActions(nx).length);
     // reachability
     if (primary[0] && primary[0].r) {
@@ -201,14 +201,15 @@ test('C3 detector: flags the wait line over a late row, passes the honest entry'
   expect(waitOverLate(withLine, []), 'the wait line with nothing late is honest').toBe(false);
 });
 
-// RED-PROOF OF H1 (pure, any branch): the kind-of-place keys count as ONE action; a lit key beside them makes two; nothing is zero.
-test('H1 detector: the kind keys are one action, a lit key beside them is two, an empty hero is zero', () => {
-  const keys = { label: 'Where is it?', n: 3, pressed: 0 }; const cta = { t: 'Plan with $3,200', cls: 'cta.big', r: null };
-  expect(primaryHeroActions({ primary: [], kindKeys: keys }), 'three unlit keys are one choice').toHaveLength(1);
-  expect(primaryHeroActions({ primary: [cta], kindKeys: null }), 'one lit key is one action').toHaveLength(1);
-  expect(primaryHeroActions({ primary: [cta], kindKeys: keys }), 'a lit key beside the kind keys is two').toHaveLength(2);
-  expect(primaryHeroActions({ primary: [{ t: 'Later' }], kindKeys: null }), 'Later is not an action').toHaveLength(0);
-  expect(primaryHeroActions({ primary: [], kindKeys: null }), 'no key and no kind keys is zero').toHaveLength(0);
+// RED-PROOF OF H1 (pure, any branch): the kind-of-place keys count as ONE action; a lit key beside them makes two; two groups make two; a lone key is none.
+test('H1 detector: one group of keys is one action; a lit key beside it, a second group, or a lone key are not', () => {
+  const grp = { label: 'Where is it?', n: 3 }; const cta = { t: 'Plan with $3,200', cls: 'cta.big', r: null };
+  expect(primaryHeroActions({ primary: [], kindGroups: [grp] }), 'three unlit keys are one choice').toHaveLength(1);
+  expect(primaryHeroActions({ primary: [cta], kindGroups: [] }), 'one lit key is one action').toHaveLength(1);
+  expect(primaryHeroActions({ primary: [cta], kindGroups: [grp] }), 'a lit key beside the kind keys is two').toHaveLength(2);
+  expect(primaryHeroActions({ primary: [], kindGroups: [grp, { ...grp, label: 'Where are you staying?' }] }), 'two groups are two').toHaveLength(2);
+  expect(primaryHeroActions({ primary: [], kindGroups: [{ label: 'x', n: 1 }] }), 'a lone key is no choice').toHaveLength(0);
+  expect(primaryHeroActions({ primary: [{ t: 'Later' }], kindGroups: [] }), 'Later is not an action').toHaveLength(0);
 });
 
 // RED-PROOF OF P1's list (pure, any branch): the panel's own text, as read 12/22/2026 from a couples trip with every step done. Three
