@@ -2,8 +2,8 @@
 // venueFor.js reads bookedVendorIn and promises the invite bundle no engine code; workstreams.js
 // imports the vendor-intelligence graph, which reaches the playbook corpus. These readers live here
 // so venueFor stays light (guestPayloadGate.spec.mjs). workstreams.js re-exports every name, so
-// there is still one definition. Import only light modules here.
-import { normalizeCategory } from './vendorAccountability/playbooks.js';
+// there is still one definition. Its one import, categoryMatch.js, is an import-free leaf (playbooks.js, the corpus, is not).
+import { normalizeCategory } from './vendorAccountability/categoryMatch.js';
 
 // Same "Booked" vocabulary as CommandCenter.jsx's vendorReadinessRollup /
 // VendorPlanningWorkspace.jsx's hostStatusWord — kept in sync deliberately;

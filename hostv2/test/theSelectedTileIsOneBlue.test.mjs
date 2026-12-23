@@ -3,13 +3,14 @@
 // so the shipped ink is the 4.2:1 candidate, an OWNER-ACCEPTED sub-4.5 exception (docs/audits/2026-12-15_ACCENT_INK.md).
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
+import { SELECTED_INK_FLOOR } from '../e2e/selectedInkFloor.mjs';
 import { hex2rgb, contrast, deltaE2000 } from '../review-artifacts/accent-ink/colorMath.mjs';
 
 const tk = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8'));
 const css = (f) => fs.readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
 const L = tk.color.light, D = tk.color.dark;
 const ink = { light: L.selectedInk || L.accentInk, dark: D.selectedInk || D.accentInk };
-const FLOOR = 4.2, MAX_DE = 21.5, MAX_DE_DARK = 1.5;
+const FLOOR = SELECTED_INK_FLOOR.light, MAX_DE = 21.5, MAX_DE_DARK = 1.5;
 
 describe('the selected tile ink', () => {
   it('light: >= 4.2:1 on the pressed face (well) and on the page, and as near the bar as that allows', () => {

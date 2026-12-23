@@ -1,8 +1,8 @@
 // ─── THE INVITE CARD IS THE EDITOR (depth look, ?neu=1; canvas IV0 to IV7) ───
-// node:test, reads source (vitest cannot run offline). Pins: the look count is
+// vitest (was node:test, which the known-red gate reported as "did not load"; the gate now sees every test), reads source. Pins: the look count is
 // whatever inviteLooks supplies, missing optional fields are sockets on the card,
 // one lit "Looks right" key, the Next step's two states, and the plain path kept.
-import test from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -14,6 +14,7 @@ const rd = (...p) => fs.readFileSync(path.join(here, '..', '..', ...p), 'utf8');
 const NEU = rd('hostv2', 'src', 'NeuInviteDesign.jsx');
 const SOCK = rd('hostv2', 'src', 'inviteSockets.js');
 const INV = rd('hostv2', 'src', 'InviteV2.jsx');
+const SOCKS = rd('hostv2', 'src', 'InviteSockets.jsx');   // the sockets render in their own module, loaded on demand (the invite path stays light)
 const STEP = rd('hostv2', 'src', 'NeuInviteStep.jsx');
 const SHELL = rd('hostv2', 'src', 'HostShellV2.jsx');
 const PAGE = rd('src', 'guestsKit', 'InviteDesignPage.jsx');
@@ -33,7 +34,10 @@ test('a missing optional field is a dashed socket on the card, and a set one is 
   assert.match(SOCK, /\+ How guests reach you/);
   assert.match(SOCK, /\+ Hosted by/);
   assert.match(SOCK, /!event\.rsvpDeadline|!ev\.rsvpDeadline|rsvpDeadline/);
-  assert.match(INV, /inviteSockets\(/);
+  assert.match(SOCKS, /inviteSockets\(/);
+  assert.match(SOCKS, /data-edit-sockets/);
+  assert.match(INV, /lazy\(\(\) => import\('\.\/InviteSockets\.jsx'\)\)/);
+  assert.match(INV, /<InviteSockets event=\{event\} \/>/);
   assert.match(CSS, /\.neu-inv-sock\{[^}]*dashed/);
 });
 

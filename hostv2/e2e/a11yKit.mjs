@@ -73,6 +73,5 @@ export const ringContrast = async (page, loc, name) => {
   return { name, min: Math.min(...vals.map((v) => v.c)), vals, ring: p.color, kind: p.kind, painted };
 };
 
-// THE SELECTED TILE'S INK FLOOR, ONCE (owner ruling 12/15/2026 19:24, commit a88635a40): the selected tile's label and icon read
-// --neu-c-selected-ink; in light it is an owner-accepted 4.2:1 on the pressed face (not 4.5), in dark 4.5. Every spec that measures it reads this.
-export const SELECTED_INK_FLOOR = { light: 4.2, dark: 4.5 };
+// The selected tile's ink floor is ONE value, in a file with no imports so vitest can read it too (a11yKit pulls in playwright).
+export { SELECTED_INK_FLOOR } from './selectedInkFloor.mjs';

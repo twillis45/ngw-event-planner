@@ -15,7 +15,7 @@ import { haptic } from '@app/lib/feedback';
 import { recruitHref } from '@app/lib/acquisition';
 import PhotoStrip from './PhotoStrip.jsx';
 import PolicyLinks from './PolicyLinks.jsx';
-import { photoList, STAY_FROM_PICK, STAY_FROM_PLAN, inviteStayLine } from '@app/lib/lodgingIntel';
+import { photoList, STAY_FROM_PICK, STAY_FROM_PLAN, inviteStayLine } from '@app/lib/inviteStay';
 import { dateOptionsOf, rangeLabel } from '@app/lib/datePoll';
 import { guestSafeText } from '@app/lib/guestFacing';
 import { GUEST_DATA_NOTICE } from '@app/lib/guestDataNotice';
