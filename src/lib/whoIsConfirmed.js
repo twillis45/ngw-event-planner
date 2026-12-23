@@ -124,7 +124,7 @@ export function summarizeWhoIsConfirmed(event, confirmationByVendor, helperAnswe
   return { vendors, helpers, guests: c.guests };
 }
 
-/** The words, one part per source: "Vendors 2 of 3 confirmed", "Helpers 2 of 3 confirmed", "Guests 12 coming, 2 maybe". */
+/** The words, one part per source: "Vendors 2 of 3 confirmed", "Helpers 5 of 7", "Guests 12 coming, 2 maybe". */
 export function whoIsConfirmedLines(summary) {
   const s = summary || {};
   const parts = [];

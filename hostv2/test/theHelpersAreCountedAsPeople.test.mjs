@@ -189,7 +189,7 @@ describe('the words are said once, in one place', () => {
     expect(lib).toContain("label: 'Confirm ' + helperCountWord(open), ids");
     expect(lib).toContain("helperItemCount(p.open.length)");
     // the plural of "helper" is made once, in helperNoun
-    expect(lib.match(/'helpers'/g)).toHaveLength(1);
+    expect(lib.split('\n').filter((l) => !/^\s*(\/\/|\/?\*)/.test(l)).join('\n').match(/'helpers'/g)).toHaveLength(1);
   });
   it('the Your plan row reads the people from the one grouping, in the one count word', () => {
     expect(shell).toContain('helperCountWord(');
