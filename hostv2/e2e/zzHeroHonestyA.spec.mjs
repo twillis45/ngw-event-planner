@@ -210,3 +210,15 @@ test('H1 detector: the kind keys are one action, a lit key beside them is two, a
   expect(primaryHeroActions({ primary: [{ t: 'Later' }], kindKeys: null }), 'Later is not an action').toHaveLength(0);
   expect(primaryHeroActions({ primary: [], kindKeys: null }), 'no key and no kind keys is zero').toHaveLength(0);
 });
+
+// RED-PROOF OF P1's list (pure, any branch): the panel's own text, as read 12/22/2026 from a couples trip with every step done. Three
+// parts open, three set; the Timeline row ("On track") sits between the set parts and "Counted on their own" and is not a part.
+test('countedParts: Timeline and noted clauses are not parts', () => {
+  const lines = ['What’s counted', 'Close', '3 parts still open.', 'The other 3 are set.', 'Date & time', 'Open', 'Start time not confirmed', 'Confirm the first day’s start time',
+    'Venue address', 'Open', 'Venue not named yet', 'Name the venue', 'Where you are staying', 'Open', 'Rooms not held yet', 'Sort where you are staying',
+    'Already set', 'Where you’re going', 'Set', 'Who’s going', 'Set', 'Budget', 'Set', 'Timeline', 'On track', '“at a vineyard”', 'Noted',
+    'Protect the moment: A place or an experience that says something true about the two of you.', 'Counted on their own', 'Calls to make', '8 open'];
+  const cp = countedParts(lines);
+  expect(cp.parts.map((x) => x.name)).toEqual(['Date & time', 'Venue address', 'Where you are staying', 'Where you’re going', 'Who’s going', 'Budget']);
+  expect([cp.done, cp.parts.length, cp.said]).toEqual([3, 6, [3, 6]]);
+});

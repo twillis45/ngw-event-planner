@@ -157,7 +157,7 @@ export const primaryHeroActions = (nx) => [
 export const isPrimaryHero = (nx) => primaryHeroActions(nx).length > 0;
 // "What's counted" is the panel behind the strip's door (rebuilt 12/17/2026): a headline ("2 parts still open."), the line under it
 // ("The other 6 are set."), the OPEN parts (name, then Open / Needs you / Late, then the reason and the fix), then the SET parts (name,
-// then Set / Handled). The parts come back in that order; `said` is what the headline and its line claim, [done, total].
+// then Set / Handled; rows with no state word, like Timeline or a noted clause, are not parts). The parts come back in that order; `said` is what the headline and its line claim, [done, total].
 export const countedParts = (lines) => {
   if (!lines) return null;
   const hi = lines.findIndex((l) => /^(\d+ parts? (?:are late|still open)\.|Just .+ is still open\.|.+ is late\.|Everything is (?:set|wrapped up)\.|Nothing is (?:set|handled) yet\.|.+ is the one thing left\.)$/.test(l));
@@ -171,7 +171,10 @@ export const countedParts = (lines) => {
     if (/^(Counted on their own|Protect the moment|Worth a look|Parts are what your plan)/i.test(l)) break;
     if (/^(Open|Needs you|Late)$/.test(l) && parts.length && !inSet) continue;
     if (/^(Set|Handled)$/.test(l) && parts.length) { continue; }
-    if (inSet) { parts.push({ name: l, handled: true }); continue; }
+    // a set part is its name and then its state word (Set / Handled). The lines between "Already set" and "Counted on their own" that
+    // carry no such word are not parts: the Timeline row ("On track"), the noted clauses ("“at a vineyard” Noted"). Counting them gave
+    // the list 2 to 4 more set rows than the strip, measured 12/22/2026 (couples allDone, strip 3 of 6 against list 5 of 8).
+    if (inSet) { if (/^(Set|Handled)$/.test(lines[j + 1] || '')) parts.push({ name: l, handled: true }); continue; }
     // an open row: its name is the line right before its state word
     if (/^(Open|Needs you|Late)$/.test(lines[j + 1] || '')) parts.push({ name: l, handled: false });
   }
