@@ -14,16 +14,9 @@
 // dish in it, the Supplies money row that opens its shelf) stay direct and are
 // not walked here.
 import { test, expect, settled, dateIn, openSectionByName, partSurface, partStep } from './fixtures.mjs';
+import { thanksgivingSettled } from './thanksgivingSettled.mjs';
 
-const ALL_SET = {
-  hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
-  turkey_method: 'Roasted in the oven',
-  dietary_table: 'Nobody — the traditional menu works for everyone',
-  drinks: 'Wine with dinner, sparkling cider for everyone', // Thanksgiving asks since 11/26/2026
-  service_style: 'Sit-down — everyone at the table',
-  serve_time: 'Late afternoon, around 4 or 5',
-  overnight_guests: 'No — everyone is local',
-};
+const ALL_SET = thanksgivingSettled();
 const { turkey_method: _open, ...MENU_OPEN } = ALL_SET;
 const seed = (id, extra) => ({
   id, name: 'Our Thanksgiving', type: 'Thanksgiving Hosting', date: dateIn(10), startTime: '16:00', startTimeSource: 'host',

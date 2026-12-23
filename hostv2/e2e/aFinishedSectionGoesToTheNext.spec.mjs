@@ -15,17 +15,9 @@
 // Its own viewports, 390x844 and 1194x834, dark and light. Requests that are not
 // GETs are aborted: nothing is sent. Contacts are @example.com only.
 import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { thanksgivingSettled } from './thanksgivingSettled.mjs';
 
-const ALL_SET = {
-  hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
-  turkey_method: 'Roasted in the oven',
-  dietary_table: 'Nobody — the traditional menu works for everyone',
-  diets_table: 'Nobody — the traditional menu works for everyone', // Thanksgiving asks since 12/13/2026: settled here too
-  // Not set: `drinks` (Thanksgiving asks since 11/26/2026) is the one open call, the last call these tests settle.
-  service_style: 'Sit-down — everyone at the table',
-  serve_time: 'Late afternoon, around 4 or 5',
-  overnight_guests: 'No — everyone is local',
-};
+const ALL_SET = thanksgivingSettled(['drinks']);
 const seed = (id, extra) => ({
   id, name: 'Our Thanksgiving', type: 'Thanksgiving Hosting', date: dateIn(20), startTime: '16:00', startTimeSource: 'host',
   venue: 'Home', venueKind: 'home', venueAddress: '12 Oak St, Austin, TX 78701', venueCity: 'Austin, TX',

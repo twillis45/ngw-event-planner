@@ -13,14 +13,10 @@
 //
 // No real store is called: the Kroger routes are stubbed, with a made-up store.
 import { test, expect, settled, dateIn, openSectionByName, sheetSettled, partSurface, toFoodSheet } from './fixtures.mjs';
+import { thanksgivingSettled } from './thanksgivingSettled.mjs';
 
 const ALL_SET = {
-  hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
-  turkey_method: 'Roasted in the oven',
-  dietary_table: 'Nobody — the traditional menu works for everyone',
-  service_style: 'Sit-down — everyone at the table',
-  serve_time: 'Late afternoon, around 4 or 5',
-  overnight_guests: 'No — everyone is local',
+  ...thanksgivingSettled(['drinks', 'diets_table']),
   // Chip diets flag lines without counting anyone (playbooks chipDiets).
   dietary: ['Pescatarian', 'Dairy-free'],
 };

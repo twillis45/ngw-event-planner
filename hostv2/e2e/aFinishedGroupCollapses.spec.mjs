@@ -8,15 +8,9 @@
 // shopping groups, the Bringing list, the checklist and the decided calls.
 // Reopening holds for the browser session only, and writes nothing to the plan.
 import { test, expect, settled, dateIn, openSectionByName, openPartMore, sheetSettled, openAllPhases, partSurface } from './fixtures.mjs';
+import { thanksgivingSettled } from './thanksgivingSettled.mjs';
 
-const ALL_SET = {
-  hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
-  turkey_method: 'Roasted in the oven',
-  dietary_table: 'Nobody — the traditional menu works for everyone',
-  service_style: 'Sit-down — everyone at the table',
-  serve_time: 'Late afternoon, around 4 or 5',
-  overnight_guests: 'No — everyone is local',
-};
+const ALL_SET = thanksgivingSettled(['drinks', 'diets_table']);
 const NAMED = Object.fromEntries(['p_potatoes', 'p_cranberry', 'p_green_beans', 'p_sweet_potatoes', 'p_mac', 'p_corn',
   'p_roast_veg', 'p_pies'].map((k, i) => [k, 'Guest ' + (i + 1)]));
 const seed = (id, extra) => ({

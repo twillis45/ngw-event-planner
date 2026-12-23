@@ -8,15 +8,9 @@
 //
 // Made-up guests, @example.com only. Requests that are not GETs are aborted.
 import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { thanksgivingSettled } from './thanksgivingSettled.mjs';
 
-const ALL_SET = {
-  hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
-  turkey_method: 'Roasted in the oven',
-  dietary_table: 'Nobody — the traditional menu works for everyone',
-  service_style: 'Sit-down — everyone at the table',
-  serve_time: 'Late afternoon, around 4 or 5',
-  overnight_guests: 'No — everyone is local',
-};
+const ALL_SET = thanksgivingSettled(['drinks', 'diets_table']);
 const EV = {
   id: 'e2e-long-val', name: 'Our Thanksgiving', type: 'Thanksgiving Hosting', date: dateIn(20), startTime: '16:00', startTimeSource: 'host',
   venue: 'Home', venueKind: 'home', venueAddress: '12 Oak St, Austin, TX 78701', venueCity: 'Austin, TX',
