@@ -497,7 +497,22 @@ const ROOT = path.join(__dirname, '..', '..', '..');
 // foil's gradient carries a solid-color fallback with no blend modes or
 // filters. The rendered behavior is covered by the hostv2 e2e specs
 // (aStockIsDrawnFromItsTile, theInviteCopyIsSolidInk).
-const MAX_HOSTV2_TEXT_GATES = 79;
+// 79 → 92 (12/24/2026, measured 92 by this test's own count; 13 files added since 1475b1bc3). Each was
+// reviewed and kept (Opus); one line per file, why a source read is the evidence:
+//  · aCoveredRiskSaysWhatItRestsOn: every writer of a covered risk goes through riskCover.coverRiskPatch; "every call site" is a source claim.
+//  · aTripVenueAskIsYourStay: pins the trip ask's heading and why-line words in the shell source; the render is in the venue e2e.
+//  · answerLabelOneSource: no rendered key spells the "Answer the N questions" shape itself; a one-writer claim about source.
+//  · corpusTotalsLiveInOnePlace: no suite carries a bare corpus total; counts files for a pattern.
+//  · engineStepPartsOneList: the engine's parts list and the hero's list agree; reads both sources (drift check).
+//  · retailers: the link lists and the shell read the one retailer table; a one-reader claim about source.
+//  · theMealsOutReachTheBudget: Budget reads tripMealsPlanned rather than its own copy; wiring, with the behavior half in jest.
+//  · theRestaurantBandHasOneHome: the restaurant band is written once (RESTAURANT_DINNER) and every sentence reads it.
+//  · theVenueKindHasOneReader: no second reader of the venue kind; counts comparisons in source.
+//  · cueActionCoverage: WEAK. One line pins a shell fallback that belongs in an e2e; kept until that e2e exists.
+//  · thePassCopyIsHonest: P4 and P9 are file content; P6 is also covered by hostv2/e2e/thePassCopyIsHonest.spec.mjs:110 (both kept).
+//  · jestAliasMatchesVite: the "@app" alias in vite.config.js and package.json agree; two config files, no behavior to run.
+//  · airlineLogos: every file the hostv2/public/airline-logos manifest lists exists; file existence, no behavior.
+const MAX_HOSTV2_TEXT_GATES = 92;
 
 const walk = (d, out = []) => {
   if (!fs.existsSync(d)) return out;
