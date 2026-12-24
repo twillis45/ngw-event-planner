@@ -107,7 +107,7 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
         // A booked role names its vendor and where it stands; a DIY role says the alternative it chose.
         sub: v ? [String(v.name || '').trim(), said(v.status)].filter(Boolean).join(' · ')
           : isDiy ? (c.altToDIY ? c.altToDIY : 'You’re doing it yourself')
-          : alt ? 'or ' + alt : (c.estimateCopy || ''),
+          : c.checkFirst ? c.checkFirst : alt ? 'or ' + alt : (c.estimateCopy || ''),
         tone: v ? (['Confirmed', 'Booked', 'Paid', 'Deposit Paid'].includes(v.status) ? 'ok' : v.status === 'Contracted' ? 'next' : '') : isDiy ? 'ok' : '',
       };
     });
@@ -117,7 +117,7 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
     const suggestRows = plan.map((c) => {
       const v = c.vendorId ? byId(c.vendorId) : null;
       const filled = !!v || !!diy[c.category];
-      return { category: c.category, filled, line: v ? (String(v.name || '').trim() || c.category) + ' is on it' : diy[c.category] ? 'You’re doing it yourself' : c.altToDIY ? 'Or ' + orWords(c.altToDIY) : (c.estimateCopy || '') };
+      return { category: c.category, filled, line: v ? (String(v.name || '').trim() || c.category) + ' is on it' : diy[c.category] ? 'You’re doing it yourself' : c.checkFirst ? c.checkFirst : c.altToDIY ? 'Or ' + orWords(c.altToDIY) : (c.estimateCopy || '') };
     }).map((r, i) => ({ ...r, i })).sort((x, y) => (x.filled - y.filled) || (x.i - y.i));
     // The card the lit step is about; a details send in progress keeps its vendor up after the step turns done.
     let target = null;

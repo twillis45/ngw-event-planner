@@ -5518,7 +5518,7 @@ export function playbookDecisionOptions(event, id) {
     return {
       id: d.id, label: _known.ask, options: _known.options, why: '', copyBasis: 'authored', copyRead: [],
       chosen: _known.options.includes(p) ? p : null, optionNotes: null, default: null, defaultWhy: '',
-      known: _known.known, meanwhile: _known.meanwhile || null,
+      known: _known.known, meanwhile: _known.meanwhile || null, optionLabels: _known.labels || null,
     };
   }
   // optionGates (audit 2026-07-27, F8/C): per-option pruning a prior answer makes

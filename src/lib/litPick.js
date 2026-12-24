@@ -1,3 +1,5 @@
+import { daysUntil, getToday, localISO } from './dates';
+import { proposedSnoozeUntil } from './snooze';
 // ─── THE LIT KEY OF A CHOICES HERO, AND THE HOLD A TAP ON IT WRITES ──────────
 //
 // Owner rulings 12/24/2026: "App is supposed to make a pick, so next should
@@ -15,14 +17,14 @@
 // assumption (choicePickFor), the call leaves Next step, and it stays on the
 // board: Your plan still lists it as not answered.
 //
-// PURE: no I/O, no clock, no storage.
+// Reads the clock only through lib/dates and lib/snooze, like every other comeback.
 
-// WORDING — OPUS-REVIEW (STANDARDS 12): host-visible, drafted 12/24/2026.
+// WORDING — Opus final, 12/24/2026 (STANDARDS 12).
 export const NOT_SURE_YET = 'Not sure yet';
 // The receipt of a "Not sure yet" tap (a plan-for-now says its own: meanwhile.done).
-export const HELD_RECEIPT = 'Held for now';
+export const HELD_RECEIPT = 'Still open in Calls to make';
 // Your plan's line under a call on hold, and the caterer step's reminder that the question is still open.
-export const NOT_ANSWERED_YET = 'Not answered yet.';
+export const NOT_ANSWERED_YET = 'You weren\u2019t sure yet.';
 export const checkBeforeBooking = (name) => `Check with ${name} before you book.`;
 
 /** The lit key of a NormalizedDecision, or null when it has none (answered, or no options). */
@@ -37,16 +39,36 @@ export function litPickFor(nd) {
 
 const holdsOf = (event) => ((event && event.callHolds && typeof event.callHolds === 'object') ? event.callHolds : {});
 
-/** Is this call on hold? An answer outranks a hold (foodChoices is where answers live). */
-export function isHeld(event, id) {
-  if (!event || !id || !holdsOf(event)[id]) return false;
+// A HOLD COMES BACK (Opus review 12/24/2026; lib/snooze.js exists for the same reason): it stores the
+// day the call returns to Next step, never a bare flag. The day is snooze's own proposal (half the
+// runway); a call whose window already closed, or an event with no date, comes back tomorrow.
+function comebackFor(event) {
+  const proposed = proposedSnoozeUntil(event);
+  if (proposed) return proposed;
+  const t = getToday(); t.setDate(t.getDate() + 1);
+  return localISO(t);
+}
+
+/** Is this call on hold today? An answer outranks a hold, and a hold lapses on its comeback day. */
+export function isHeld(event, id, now) {
+  if (!event || !id) return false;
+  const until = holdsOf(event)[id];
+  if (typeof until !== 'string' || !until) return false; // an older bare `true` carries no day: it does not hide a call
   const a = (event.foodChoices && typeof event.foodChoices === 'object') ? event.foodChoices[id] : null;
-  return a == null || a === '';
+  if (a != null && a !== '') return false;
+  const d = daysUntil(until, now);
+  return d != null && d > 0;
+}
+
+/** The day a held call comes back, or null. */
+export function heldUntil(event, id) {
+  const until = holdsOf(event)[id];
+  return typeof until === 'string' && until ? until : null;
 }
 
 /** The event patch that puts a call on hold (on) or takes it off (Undo). Never touches foodChoices. */
 export function holdPatch(event, id, on) {
   const next = { ...holdsOf(event) };
-  if (on) next[id] = true; else delete next[id];
+  if (on) next[id] = comebackFor(event); else delete next[id];
   return { callHolds: next };
 }

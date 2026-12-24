@@ -18,6 +18,7 @@ import { playbookDecisionOptions, foodApproach, openFoodChoices, getPlaybook, de
 import { venueKindOf } from './knownFacts';
 import { normalizeAsk, questionFrom } from './askVoice';
 import { decisionApproach } from './doItForMe';
+import { isHeld } from './litPick';
 
 // A playbook `decision:*` board row → its authored options, notes and grounded
 // default. Propose-don't-ask: prefer the DIFM-derived pick, but when a decision
@@ -35,7 +36,7 @@ export function boardDecisionND(event, dec) {
     : (dopts.default || null);
   return {
     id: dec.id,
-    options: dopts.options.map(o => ({ value: o, label: o, note: notes[o] || null })),
+    options: dopts.options.map(o => ({ value: o, label: (dopts.optionLabels && dopts.optionLabels[o]) || o, note: notes[o] || null })),
     // Same removal as playbooks/index.js:3531 — the SECOND reader carried its own
     // copy of the fallback, so fixing one would have left this one lying.
     // `why` here stays available on the row below; it is only barred from
@@ -127,7 +128,7 @@ const SERVED_AT = { restaurant: 'The restaurant serves it', bar: 'The restaurant
 export function foodDecisionND(event, guests, boardRows, claimed) {
   const picks = (event && event.foodChoices) || {};
   const call = foodCallOf(event);
-  const approachSettled = (id) => (id ? picks[id] != null || !!(call && call.id === id && decisionSettledByData(event, call)) : picks.sourcing != null);
+  const approachSettled = (id) => (id ? picks[id] != null || isHeld(event, id) || !!(call && call.id === id && decisionSettledByData(event, call)) : picks.sourcing != null);
   try {
     const fa = foodApproach(event);
     const leverId = (fa && fa.decisionId) || (call && call.id) || null;
@@ -165,6 +166,17 @@ export function foodDecisionND(event, guests, boardRows, claimed) {
     selected: ((event && event.foodChoices) || {}).sourcing || null,
     why: proposed ? null : 'How you handle the food shapes both the budget and your day-of workload.',
   };
+}
+
+// THE CALL A FOOD ITEM'S PANEL ASKS, by id (Opus review M1, 12/24/2026): the food cue's panel is
+// foodDecisionND over the cue's records, so the call a hold must name is that panel's own id, not
+// the action's ('top:readiness:…', 'food'). The one builder the hero and the editor render.
+export function foodPanelCallId(event, action) {
+  try {
+    const board = playbookDecisionBoard(event) || {};
+    const nd = foodDecisionND(event, (event && event.guests) || [], [...(board.open || []), ...(board.locked || [])], action && action.records);
+    return nd ? nd.id : null;
+  } catch { return null; }
 }
 
 // A foundational blocker that is a real PICK (fieldKey + options) → its ND.

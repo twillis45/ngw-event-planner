@@ -17,7 +17,8 @@
 // in foodChoices as answered — red-proof: store it there and these fail).
 import { ALL_PLAYBOOKS, playbookDecisionBoard, choicePickFor, decisionAnswered, getPlaybook } from '../playbooks';
 import { boardDecisionND, foodDecisionND, blockerDecisionND } from '../decisionND';
-import { litPickFor, holdPatch, isHeld, NOT_SURE_YET } from '../litPick';
+import { litPickFor, holdPatch, isHeld, heldUntil, NOT_SURE_YET, HELD_RECEIPT, NOT_ANSWERED_YET } from '../litPick';
+import { localISO, getToday } from '../dates';
 import { buildVendorPlan } from '../vendorPlan';
 import { normalizeCategory } from '../vendorAccountability/playbooks';
 import { isMultiDecision } from '../decisionType';
@@ -143,6 +144,32 @@ describe('after the tap: held is not answered', () => {
     const near = { ...wedding, createdAt: '2026-11-01', date: '2027-07-12', startTime: '16:00', guestEstimate: 150, guestCountSource: 'host', timeline: [] };
     expect(eventPlan(near).nextActions[0].id).toBe('decision:venue');
     expect(nextIds({ ...near, ...holdPatch(near, 'venue', true) })).not.toContain('decision:venue');
+  });
+  test('a hold COMES BACK: it stores a comeback day in the future and lapses on it (not a bare flag)', () => {
+    const until = heldUntil(held, 'venue');
+    expect(until).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(until > localISO(getToday())).toBe(true);
+    expect(until < wedding.date).toBe(true);
+    expect(isHeld(held, 'venue', new Date(until + 'T12:00:00'))).toBe(false);
+  });
+  test('an event with no date, or one a day away, still comes back (tomorrow), never never', () => {
+    for (const ev of [{ ...wedding, date: '' }, { ...wedding, date: localISO(getToday(Date.now() + 86400000)) }]) {
+      const u = heldUntil({ ...ev, ...holdPatch(ev, 'venue', true) }, 'venue');
+      expect(u > localISO(getToday())).toBe(true);
+    }
+  });
+  test('an older bare `true` carries no day and hides nothing', () => {
+    expect(isHeld({ ...wedding, callHolds: { venue: true } }, 'venue')).toBe(false);
+  });
+  test('the hall answers are said in short words; the stored values keep their authored names', () => {
+    const nd = ndOf(wedding, 'venue');
+    expect(nd.options.map((o) => o.label)).toEqual(['Yes, they cater', 'No, we bring everything']);
+    expect(nd.options.map((o) => o.value).join(' ')).toMatch(/in-house catering.*blank-canvas/);
+  });
+  test('Opus final wording', () => {
+    expect(litPickFor(ndOf(wedding, 'venue')).done).toBe('Planning on a caterer for now');
+    expect(HELD_RECEIPT).toBe('Still open in Calls to make');
+    expect(NOT_ANSWERED_YET).toBe('You weren\u2019t sure yet.');
   });
   test('Undo restores it', () => {
     const undone = { ...held, ...holdPatch(held, 'venue', false) };

@@ -68,6 +68,7 @@ import { timeSensitiveCallToRaise } from './lib/urgency';
 import { isSnoozed, snoozedUntil } from './lib/snooze';
 import { isHeld } from './lib/litPick';
 import { decisionIdentityFor } from './lib/selectedAction';
+import { foodPanelCallId } from './lib/decisionND';
 import { readinessScore } from './lib/readinessHistory';
 import { renderAction, personaFor, audiencePersona } from './lib/nextActionRenderer';
 // Sprint UX-4 — Disclosure architecture: ONE resolver decides section visibility; dormant
@@ -2163,7 +2164,10 @@ export function _datedRiskNotYetInReach(action, daysToEvent) {
 const isHeldCall = (event, a) => {
   if (!a || a.kind === 'bundle') return false;
   const idn = decisionIdentityFor(a);
-  return !!idn && isHeld(event, idn.decisionId);
+  if (idn && isHeld(event, idn.decisionId)) return true;
+  // A food item (the cue with its records, or the editor's 'food'): held when the call ITS PANEL asks is held.
+  if (a.id === 'food' || a.id === 'phase:food' || Array.isArray(a.records)) return isHeld(event, foodPanelCallId(event, a));
+  return false;
 };
 export function eventPlan(event, ctx = null) {
   if (!event) return {

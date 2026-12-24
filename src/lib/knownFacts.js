@@ -181,8 +181,10 @@ function placeCall(event, d) {
       pick: null, known: place.name, metDependents: false,
       ask: `Is ${place.word} full-service?`,
       options: rest,
-      // WORDING — OPUS-REVIEW (STANDARDS 12), drafted 12/24/2026.
-      meanwhile: runsOn ? { label: 'Plan on a caterer', why: 'Not sure? Caterers book early.', done: 'Planning on a caterer', runsOn } : null,
+      // The answers' short words (the stored values keep their authored names: vendorPlan reads "in-house catering"). Opus final 12/24/2026.
+      labels: Object.fromEntries(rest.map((o) => [o, /blank-canvas/i.test(o) ? 'No, we bring everything' : 'Yes, they cater'])),
+      // WORDING — Opus final 12/24/2026 (STANDARDS 12).
+      meanwhile: runsOn ? { label: 'Plan on a caterer', why: 'Not sure? Caterers book early.', done: 'Planning on a caterer for now', runsOn } : null,
     } };
   }
   const pick = place.kind ? optionForKind(options, place.kind) : null;

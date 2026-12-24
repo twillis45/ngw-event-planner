@@ -18380,6 +18380,9 @@ export default function HostShellV2() {
               openCall: (id, extra) => legacy('decisions', { focus: id, ...(extra || {}) })(),
               calls: legacy('decisions'),
               decide: (nd, v) => decide(nd, v),
+              // The lit key of a call with no pick (lib/litPick): the plan for now, or Not sure yet. A hold, never an answer.
+              hold: (nd, lit) => patchEvent(holdPatch(event, nd.id, true), lit.done),
+              isHeld: (id) => isHeld(event, id),
               // ── Wave 2 group B ──
               // Date & time: the sheet's own editor and poll, held by the page.
               dateEditor: (only) => renderEditor({ domain: 'date', only }),

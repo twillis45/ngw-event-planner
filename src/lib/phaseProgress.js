@@ -31,6 +31,7 @@ import { eventLocationStatus } from './locationAssist';
 import { venueFor } from './venueFor';
 import { ASK_KINDS } from './heroAsk';
 import { foodCallQuestion } from './decisionND';
+import { isHeld } from './litPick';
 import { linesLeftToBuy } from './itemCounts';
 import { buildCrabPlan } from './crabPlan';
 import { isVendorSettled, isVendorNamed } from './workstreams';
@@ -286,7 +287,8 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
   const openChoices = plan
     ? (menuTally ? menuTally.open : (openFoodChoices(ev, plan) || []))
     : [];
-  const activeChoices = menuTally ? menuTally.openNow : openChoices;
+  // A call the host put on hold (lib/litPick) is not asked now; it stays in `openChoices`, so food is still not claimed handled.
+  const activeChoices = (menuTally ? menuTally.openNow : openChoices).filter((c) => !isHeld(ev, c.id));
   // `handled` deliberately still counts EVERY open choice. A parked decision is
   // not a made decision, and flipping food to ✓ at 90 days out because nothing
   // is due yet would be the opposite dishonesty — a green dot over an undecided

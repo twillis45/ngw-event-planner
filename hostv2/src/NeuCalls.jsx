@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { questionFrom } from '@app/lib/askVoice';
 import { isCall } from '@app/lib/partPaths';
 import { lateWords } from '@app/lib/taskLead';
+import { litPickFor, NOT_ANSWERED_YET } from '@app/lib/litPick';
 
 // CALLS TO MAKE IN THE DEPTH LOOK (?neu=1; owner 12/17/2026, "Build option C"). The call in front of you is a card: its question large, its
 // answers as keys with our pick already chosen, and the page's ONE lit key under them. Under it, every open call as a row with its whole
@@ -39,6 +40,8 @@ function CallCard({ row, ndFor, a, openCall, mark, chosen, onChoose, onGo }) {
   const ask = String(row.ask || questionFrom(row.label) || row.label);
   const has = chosen !== null && options.some((o) => o.value === chosen);
   const ours = !!(pick && has && chosen === pick.value);
+  // A call with no pick still has ONE lit key (lib/litPick): the plan for now, or "Not sure yet", until an answer is chosen.
+  const lit = !pick && !has ? litPickFor(nd) : null;
   return (
     <div className="neu-calls-card" {...mark}>
       <h2 className="neu-calls-q">{ask}</h2>
@@ -59,9 +62,16 @@ function CallCard({ row, ndFor, a, openCall, mark, chosen, onChoose, onGo }) {
             })}
           </div>
           {nd && nd.proposed && nd.proposed.why && <p className="neu-calls-why" data-engine-why>{nd.proposed.why}</p>}
+          {lit && lit.why && <p className="neu-calls-why" data-engine-why>{lit.why}</p>}
+          {lit ? (
+            <button type="button" className="neu-af-cta neu-calls-go" data-calls-go data-pick-kind={lit.kind} onClick={() => a.hold(nd, lit)}>
+              <i className="neu-light is-now" aria-hidden="true" />{lit.label}
+            </button>
+          ) : (
           <button type="button" className="neu-af-cta neu-calls-go" data-calls-go disabled={!has} onClick={() => onGo(nd, chosen)}>
             <i className="neu-light is-now" aria-hidden="true" />{ours ? 'Go with our pick' : 'Go with this one'}
           </button>
+          )}
         </>
       ) : (
         <button type="button" className="neu-af-cta neu-calls-go" data-calls-go onClick={openCall(row.id)}>
@@ -74,7 +84,7 @@ function CallCard({ row, ndFor, a, openCall, mark, chosen, onChoose, onGo }) {
 
 // Every open call, the card's call at load first and then the board's order, each row with its whole name (it wraps, never an ellipsis) and one status line. The row of the call
 // in the card wears the one selected recipe (aria-current). The order never moves when a row is tapped.
-function OpenCalls({ open, rowId, onSel }) {
+function OpenCalls({ open, rowId, onSel, held }) {
   if (!open.length) return null;
   return (
     <section className="neu-calls-open" aria-label="Open calls" data-calls-open>
@@ -82,7 +92,7 @@ function OpenCalls({ open, rowId, onSel }) {
       <ul className="neu-calls-rows">
         {open.map((r) => {
           const on = r.id === rowId;
-          const line = callStatusLine(r);
+          const line = [callStatusLine(r), held && held(r.id) ? NOT_ANSWERED_YET : ''].filter(Boolean).join(' · ');
           return (
             <li key={r.id}>
               <button type="button" className="neu-key neu-calls-row" data-neu-call={r.id} data-state={r.status === 'overdue' ? 'late' : 'open'}
@@ -140,7 +150,7 @@ export default function NeuCalls({ list, settled, leadRow, selRow, onSel, engine
         <div className="neu-calls-then">{then}</div>
       </div>
       <div className="neu-calls-side">
-        <OpenCalls open={open} rowId={row ? row.id : null} onSel={onSel} />
+        <OpenCalls open={open} rowId={row ? row.id : null} onSel={onSel} held={a.isHeld} />
         {finish}
       </div>
     </div>

@@ -144,3 +144,10 @@ describe('identity and provenance', () => {
     expect(d.date).toBe('');
   });
 });
+
+describe('a call put on hold belongs to the occurrence that held it (12/24/2026)', () => {
+  it('a copy does not inherit the holds: its comeback day is last time\u2019s', () => {
+    const d = duplicateEvent({ ...source, callHolds: { venue: '2026-01-01' } }, { id: 'ev-hold-copy', now: '2026-07-30T00:00:00.000Z' });
+    expect(d.callHolds).toBeUndefined();
+  });
+});
