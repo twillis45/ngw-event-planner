@@ -14,7 +14,7 @@
     "bullets": [
       "The board counts helpers as people, so a plan with three helpers reads \u201cHelpers 0 of 3\u201d, however many jobs they hold.",
       "A helper with several open jobs reads like \u201cChairs and 2 more\u201d, and tapping the row opens Space.",
-      "Space heads its list with the number of helpers and items, and the day-before line names the helpers still to confirm."
+      "The day-before plan names the first helper still to confirm and counts the others as people, not jobs."
     ]
   },
   {
@@ -22,7 +22,7 @@
     "through": "next",
     "headline": "A plan with no day yet lights one key: Pick the day",
     "bullets": [
-      "When a plan has no date, the one lit key on the first screen is \u201cPick the day\u201d, and it opens the day sheet.",
+      "When a plan has no date, the one lit key on the first screen is \u201cPick the day\u201d. It opens the day sheet, or that month\u2019s Saturdays if you named only a month.",
       "Cancel returns you to where you started, and the day sheet no longer slides under the sidebar on a phone held sideways."
     ]
   },
