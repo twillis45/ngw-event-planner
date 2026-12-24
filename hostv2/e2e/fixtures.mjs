@@ -987,7 +987,8 @@ export const heroButtons = (page, sel = '') => page.locator(heroButtonsSelector(
 //   (B) "Next step can be an input": a hero whose next step is a typed ask (the budget dial's Save it, the address field's Save)
 //       counts its one primary as the lit key while it is disabled until she types, PROVIDED the reason is printed: the product's
 //       own pattern (whyOff.jsx) is a disabled button whose aria-describedby points at a visible [data-why-off] line. A disabled
-//       key with no printed reason is a dead end, never a lit key. "Paste the venue's website" is not the primary (no reason line).
+//       key with no printed reason is a dead end, never a lit key. Only a lit-key class can be waiting: a disabled `.mini` Save, or the
+//       dial's disabled Under/Over, is not the primary even with its reason printed. "Paste the venue's website" has no reason line.
 //   Never a lit key: Later (the set-aside), the keyboard legend ([data-dn-keys], .neu-dn-hint; a quiet foot note, UX_13 section 4),
 //   anything `.soft` or `.ghost`, anything not drawn, anything outside the Next-step board and the shell's action slot.
 // SELF-CONTAINED ON PURPOSE: it runs inside the page, so it reads nothing from this module. Use it there with litKeyInPage().
@@ -997,11 +998,12 @@ export const isLitKey = (el) => {
   if (!(r.width > 0 && r.height > 0) || cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity <= 0.01 || el.closest('[inert]')) return false;
   if (!el.closest('.board[data-shell-view="next"], [data-shell-cta]')) return false;
   if (el.closest('[data-dn-keys], .neu-dn-hint') || el.matches('.soft, .ghost') || /^later$/i.test((el.innerText || '').replace(/\s+/g, ' ').trim())) return false;
+  if (!el.matches('.cta, .neu-af-cta, [data-wrapped-lit]')) return false;   // the product's lit-key classes (neu.css THE LIT KEY, ONCE; neu-after.css .neu-af-cta; NeuWrapped's data-wrapped-lit): only these can be lit, enabled or waiting
   if (el.disabled) {
     const why = (el.getAttribute('aria-describedby') || '').split(/\s+/).map((id) => document.getElementById(id)).find((n) => n && n.matches('[data-why-off]'));
     return !!why && !why.classList.contains('sr-only') && why.getClientRects().length > 0;
   }
-  return el.matches('.cta, .neu-af-cta, [data-wrapped-lit], .cp-look, [data-shell-cta] button');
+  return true;
 };
 // Run a function in the page with isLitKey handed in as its argument: `await litKeyInPage(page, (isLitKey) => ...)`.
 export const litKeyInPage = (page, fn) => page.evaluate(`(${fn})(${isLitKey})`);
