@@ -6,7 +6,7 @@
 // Every size is read from neuTokens.json and measured in a real browser; each screen is saved to review-shots/desk-plan/ and read by eye too.
 // Made-up plan only (@example.com).
 import fs from 'node:fs';
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, covered } from './fixtures.mjs';
 import { neuAudit } from './neumorphismStandards.mjs';
 
 const TOK = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8'));
@@ -41,10 +41,6 @@ const toPlan = async (page, vp) => {
 };
 const rect = (loc) => loc.evaluate((el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom }; });
 const css = (loc, prop) => loc.evaluate((el, p) => getComputedStyle(el)[p], prop);
-const covered = (page, scope) => page.locator(scope).first().evaluate((root) => [...root.querySelectorAll('button, a[href]')].filter((el) => {
-  const r = el.getBoundingClientRect(); return el.getClientRects().length && r.width > 0 && r.top >= 0 && r.bottom <= window.innerHeight;
-}).filter((el) => { const r = el.getBoundingClientRect(); const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !(hit && (el === hit || el.contains(hit))); })
-  .map((el) => (el.getAttribute('aria-label') || el.textContent || el.className).toString().trim().slice(0, 30)));
 const small = (page, scope) => page.locator(scope).first().evaluate((root, tap) => [...root.querySelectorAll('button, a[href]')].filter((el) => el.getClientRects().length && !el.closest('[hidden]'))
   .map((el) => { const r = el.getBoundingClientRect(); return { who: (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 24), w: Math.round(r.width), h: Math.round(r.height) }; })
   .filter((c) => c.w > 1 && c.h > 1 && c.h < tap - 1), TOK.size.tap);

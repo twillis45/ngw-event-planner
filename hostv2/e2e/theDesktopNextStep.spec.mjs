@@ -7,7 +7,7 @@
 // Every number is read from neuTokens.json (the canvas's own sizes) and measured in a real browser at the board's viewport. Screens are
 // saved to review-shots/desk-next/ and read. Made-up plans only (@example.com).
 import fs from 'node:fs';
-import { test, expect, settled, dateIn, pinToday } from './fixtures.mjs';
+import { test, expect, settled, dateIn, pinToday, covered, layoutSettled } from './fixtures.mjs';
 import { neuAudit } from './neumorphismStandards.mjs';
 
 const TOK = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8'));
@@ -47,10 +47,6 @@ const boot = async (page, vp, ev) => {
 };
 const rect = (loc) => loc.evaluate((el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom }; });
 const css = (loc, prop) => loc.evaluate((el, p) => getComputedStyle(el)[p], prop);
-const covered = (page, scope) => page.locator(scope).first().evaluate((root) => [...root.querySelectorAll('button, a[href]')].filter((el) => {
-  const r = el.getBoundingClientRect(); return el.getClientRects().length && r.width > 0 && r.top >= 0 && r.bottom <= window.innerHeight;
-}).filter((el) => { const r = el.getBoundingClientRect(); const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !(hit && (el === hit || el.contains(hit))); })
-  .map((el) => (el.getAttribute('aria-label') || el.textContent || el.className).toString().trim().slice(0, 30)));
 const small = (page, scope) => page.locator(scope).first().evaluate((root) => [...root.querySelectorAll('button, a[href]')].filter((el) => el.getClientRects().length && !el.closest('[hidden]') && getComputedStyle(el).visibility !== 'hidden')
   .map((el) => { const r = el.getBoundingClientRect(); return { who: (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 24), w: Math.round(r.width), h: Math.round(r.height) }; })
   .filter((c) => c.w > 1 && c.h > 1 && (c.h < 44 || c.w < 44)));
@@ -399,9 +395,9 @@ for (const vp of [D, IL]) {
     await stuck.click();
     await expect(page.locator('.sheet, [data-sheet], [role="dialog"]').first()).toBeVisible({ timeout: 8000 });
     await page.keyboard.press('Escape');
-    await page.waitForTimeout(300);
+    await layoutSettled(page);   // measured 12/24/2026: for ~250 to 500ms after Escape the sheet is still closing and every control reads as covered (hit: html); a sleep of 300 raced it
     expect(await small(page, '.srail[data-shell-side]'), 'controls under 44px in the sidebar').toEqual([]);
-    expect(await covered(page, '.srail[data-shell-side]'), 'nothing covers the sidebar').toEqual([]);
+    expect(await covered(page, '.srail[data-shell-side]', { reach: true }), 'nothing covers the sidebar, scrolled to each key, and the pinned doors show at rest').toEqual([]);
     await page.screenshot({ path: SHOTS + 'sidebar-' + vp.name + '.png' });
   });
 }

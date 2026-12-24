@@ -11,9 +11,12 @@
 //   R7  NOTHING IS COVERED: the centre of every control on screen hits that control, not a welcome gate, a sheet or any other overlay
 //       (the floating dock may glide over a control mid-scroll; the board clears it at rest; a toast is a receipt that leaves on its own). A DOM that merely contains a button passes on a
 //       blank page; this is the check that reads what a thumb would touch.
+//       { reach: true } is for a scope that scrolls (the sidebar's key grid, owner 12/24/2026): R7 is then the shared `covered`
+//       of fixtures.mjs with { reach: true }, which scrolls each control into view before it reads what a thumb would touch.
 // Returns the violations as short strings; an empty list is a pass.
-export async function neuAudit(page, scope, { minGap = 6, minInside = 10, rhythm = null } = {}) {
-  return page.locator(scope).first().evaluate((root, o) => {
+import { covered } from './fixtures.mjs';
+export async function neuAudit(page, scope, { minGap = 6, minInside = 10, rhythm = null, reach = false } = {}) {
+  const found = await page.locator(scope).first().evaluate((root, o) => {
     const out = [];
     const px = (v) => parseFloat(v) || 0;
     const vis = (el) => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' && el.getBoundingClientRect().width > 0;
@@ -99,7 +102,7 @@ export async function neuAudit(page, scope, { minGap = 6, minInside = 10, rhythm
     const lit = [...root.querySelectorAll('.neu-af-cta')].filter(vis);
     if (lit.length > 1) out.push('R6 ' + lit.length + ' lit keys on one screen');
     // R7: nothing is covered
-    for (const el of root.querySelectorAll('button, a[href], input, textarea, select')) {
+    for (const el of o.reach ? [] : root.querySelectorAll('button, a[href], input, textarea, select')) {
       if (!vis(el)) continue;
       const r = el.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       if (cx < 0 || cy < 0 || cx > innerWidth || cy > innerHeight) continue;            // off screen: scrolled away, not covered
@@ -108,5 +111,6 @@ export async function neuAudit(page, scope, { minGap = 6, minInside = 10, rhythm
       out.push('R7 covered by ' + name(top) + ': ' + name(el));
     }
     return out;
-  }, { minGap, minInside, rhythm });
+  }, { minGap, minInside, rhythm, reach });
+  return reach ? [...found, ...(await covered(page, scope, { reach: true })).map((who) => 'R7 covered: ' + who)] : found;
 }

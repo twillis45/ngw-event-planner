@@ -6,7 +6,7 @@
 // the board's own viewport. Every screen is saved to review-shots/vp-shell/ so it can be compared with its board by eye as well.
 // Made-up plan only (@example.com).
 import fs from 'node:fs';
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, covered } from './fixtures.mjs';
 import { neuAudit } from './neumorphismStandards.mjs';
 
 const TOK = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8'));
@@ -37,11 +37,6 @@ const boot = async (page, vp, { calm = false } = {}) => {
 };
 const rect = (loc) => loc.evaluate((el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom }; });
 const css = (loc, prop) => loc.evaluate((el, p) => getComputedStyle(el)[p], prop);
-// what a thumb would touch: the centre of every visible control hits that control, not an overlay or another surface
-const covered = (page, scope) => page.locator(scope).first().evaluate((root) => [...root.querySelectorAll('button, a[href]')].filter((el) => {
-  const r = el.getBoundingClientRect(); return el.getClientRects().length && r.width > 0 && r.top >= 0 && r.bottom <= window.innerHeight;
-}).filter((el) => { const r = el.getBoundingClientRect(); const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !(hit && (el === hit || el.contains(hit))); })
-  .map((el) => (el.getAttribute('aria-label') || el.textContent || el.className).toString().trim().slice(0, 30)));
 const small = (page, scope) => page.locator(scope).first().evaluate((root) => [...root.querySelectorAll('button, a[href]')].filter((el) => el.getClientRects().length && !el.closest('[hidden]'))
   .map((el) => { const r = el.getBoundingClientRect(); return { who: (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 24), w: Math.round(r.width), h: Math.round(r.height) }; })
   .filter((c) => c.w > 1 && c.h > 1 && (c.h < 44 || c.w < 44)));
@@ -129,10 +124,10 @@ for (const vp of [D, IL]) {
     expect(await noSideScroll(page)).toBe(true);
     expect(await small(page, '.srail[data-shell-side]'), 'controls under 44px in the sidebar').toEqual([]);
     expect(await small(page, '#neu-vp-rail'), 'controls under 44px in the rail').toEqual([]);
-    expect(await covered(page, '.srail[data-shell-side]'), 'nothing covers the sidebar').toEqual([]);
+    expect(await covered(page, '.srail[data-shell-side]', { reach: true }), 'nothing covers the sidebar, scrolled to each key, and the pinned doors show at rest').toEqual([]);
     expect(await covered(page, '#neu-vp-rail'), 'nothing covers the rail').toEqual([]);
     // R2 (rhythm) is for blocks stacked down a screen; these keys sit in a grid, and R1 already reads the gap between neighbours
-    expect.soft((await neuAudit(page, '.srail[data-shell-side] .srail-g:has(.srail-prog)')).filter((v) => !v.startsWith('R2')), 'neumorphism standards on the sidebar’s keys').toEqual([]);
+    expect.soft((await neuAudit(page, '.srail[data-shell-side] .srail-g:has(.srail-prog)', { reach: true })).filter((v) => !v.startsWith('R2')), 'neumorphism standards on the sidebar’s keys').toEqual([]);
     await page.screenshot({ path: SHOTS + 'next-' + vp.name + '.png' });
     // one tap from anywhere: a key opens its part, the rail's plus opens the Calendar
     await page.locator('[data-vp-rail-open]').click();
