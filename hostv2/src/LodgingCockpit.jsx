@@ -1683,7 +1683,7 @@ function Looking({ event, patch }) {
             onChange={(ids) => patch({ lodgingMustHaves: ids }, { keepPeek: true })} />
         </Panel>
       )}
-      <Panel label={neu ? 'Open a search site' : 'THREE DOORS'}>
+      <Panel label={neu ? 'Open a search site' : 'Three doors'}>
         <div className="lc-ctas lc-doors">
           {/* THREE ON ONE LINE. "Search Airbnb / Open Vrbo / Search hotels" cannot
               fit 361pt at a legible size — the third fell past the mask. The
