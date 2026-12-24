@@ -611,7 +611,9 @@
    the tab tray, the dial and keys had a rim too faint to see. Dark only (light keeps its own rim): the rim is
    the canvas edge (12/11 06:46, "Brighter": the in-between grey of 12/10 was not enough) so it cuts against the
    page, drawn as a crisp top and left line, with a hairline of the plate's own dark just outside it. Tokens
-   only; the soft shadow spread is unchanged. */
+   only; the soft shadow spread is unchanged.
+   12/19 (owner, "a bit more edge", after 12/11's "edgeHi grey not enough"): --neu-rim-lit now draws --neu-c-rim-edge, whose rim is
+   edgeSoft (between edgeHi and edge), and whose lower lip is a shade line (shDeep), not a lit one (reverses 12/15). */
 [data-neu][data-neu][data-neu][data-neu][data-neu]:not([data-neu-light]){
   --neu-rim-hi: var(--neu-c-edge);
   --neu-rim-lit: var(--neu-c-rim-edge), 0 0 0 1px color-mix(in srgb, var(--neu-c-sh-dark) 60%, transparent);

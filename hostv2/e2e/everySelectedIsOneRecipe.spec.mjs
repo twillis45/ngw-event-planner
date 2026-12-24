@@ -10,6 +10,9 @@
 // THE FLOOR IS DERIVED FROM THE SHARED TOKENS, NOT TYPED HERE: a probe element inside [data-neu] resolves var(--neu-press),
 // var(--neu-carve), var(--neu-c-bar) and var(--neu-sz-railMark) per theme, so the floor moves when a token does (width 3px, the bar's color
 // in each theme, the press token's inset layers). A control passes when it is pressed in AND has the bar AND its sibling has neither.
+// BIG CONTROLS (owner 12/19/2026, "Glow B on big controls"): a rail tile or row, a Your plan row, a segmented bar's key (BIG below, the same rule as
+// neu-selected.css) must be pressed in AND wear the all-around glow (--neu-sel-glow, on the control or its ::before) and NOT the 3px bar; SMALL controls keep the bar and
+// must NOT wear the glow. The glow floor is read from the token, per theme, like the rest.
 // A control that legitimately differs (a tab's underline, a toggle switch) is named in test/selectedExceptions.json with a reason.
 // A control with no unselected sibling ("lone") is judged on pressed-in + bar alone. A "dead" selection (selected paints the same as its
 // sibling) fails first. RED-PROOF: OS_REDPROOF=1 strips the selected look from the first control found; the spec must fail naming it.
@@ -26,7 +29,9 @@ const PHASE = process.env.OS_PHASE || 'after';
 const PARTS = ['venue', 'guests', 'food', 'budget', 'vendors', 'space', 'seating', 'decisions', 'tasks', 'calendar', 'risks', 'messages', 'split', 'meaning', 'family', 'cohosts', 'ask', 'help', 'settings', 'pass'];
 const VPS = [{ w: 1440, h: 900 }, { w: 390, h: 844 }];
 
-const collect = ({ exc, redproof }) => {
+// ONE SOURCE: the BIG list is read from the rule in src/neu-selected.css that gives a control --neu-sel-big (a second copy here would drift).
+const BIG = fs.readFileSync(new URL('../src/neu-selected.css', import.meta.url), 'utf8').match(/\[data-neu\] :is\((.*?)\)\{ --neu-sel: var\(--neu-sel-big\); \}/)[1];
+const collect = ({ exc, redproof, big }) => {
   const SEL = '[aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"]), .on, .is-on, .sel, .selected, .chosen, .is-selected, .is-active, .picked, [data-selected], [data-picked], [data-yp-sel]';
   const INTERACTIVE = 'button, a, label, summary, [role="button"], [role="radio"], [role="tab"], [role="option"], [role="switch"], [role="checkbox"], [role="menuitemradio"]';
   const root = document.querySelector('[data-neu]') || document.body;
@@ -35,6 +40,7 @@ const collect = ({ exc, redproof }) => {
   const parse = (l) => { const inset = /\binset\b/.test(l); const col = (l.match(/(rgba?\([^)]*\)|color\([^)]*\)|hsla?\([^)]*\))/) || [''])[0]; const n = (l.replace(col, '').match(/-?\d*\.?\d+px/g) || []).map(parseFloat); return { l, inset, col, x: n[0] || 0, y: n[1] || 0, blur: n[2] || 0, spread: n[3] || 0 }; };
   const insetOf = (bs) => layers(bs).map(parse).filter((s) => s.inset && s.blur > 0).map((s) => s.l);
   const press = insetOf(probe('box-shadow:var(--neu-press)').bs), carve = insetOf(probe('box-shadow:var(--neu-carve)').bs);
+  const glow = layers(probe('box-shadow:var(--neu-sel-glow)').bs).filter((l) => /\binset\b/.test(l));
   const barColor = probe('color:var(--neu-c-bar)').c; const mark = probe('width:var(--neu-sz-railMark)').w || 3;
   const sameColor = (a, b) => { const f = (c) => (c.match(/[\d.]+/g) || []).slice(0, 3).map((v) => Math.round(+v)).join(','); return f(a) === f(b); };
   const pseudoBar = (el, which) => { const p = getComputedStyle(el, which); if (p.content === 'none' || p.content === 'normal') return null; const w = parseFloat(p.width) || 0, h = parseFloat(p.height) || 0; const filled = p.backgroundColor && !/rgba\(0, 0, 0, 0\)|transparent/.test(p.backgroundColor); return filled && sameColor(p.backgroundColor, barColor) && ((w >= mark && w <= mark * 2 && h > w) ) ? { w, h } : null; };
@@ -45,9 +51,11 @@ const collect = ({ exc, redproof }) => {
     const shBar = layers(cs.boxShadow).map(parse).some((s) => s.inset && s.blur === 0 && Math.abs(s.x) >= mark && s.y === 0 && sameColor(s.col, barColor));
     const pb = pseudoBar(el, '::before') || pseudoBar(el, '::after');
     const bl = parseFloat(cs.borderLeftWidth) >= mark && sameColor(cs.borderLeftColor, barColor) && cs.borderLeftStyle !== 'none';
+    const glows = (bs) => glow.length === 2 && glow.every((l) => layers(bs).includes(l));
+    const hasGlow = glows(cs.boxShadow) || glows(getComputedStyle(el, '::before').boxShadow);
     const bar = shBar ? 'shadow' : pb ? 'pseudo' : bl ? 'border' : null;
     const pseudo = (w) => { const p = getComputedStyle(el, w); return p.content + p.width + p.backgroundColor; };
-    return { pressed, bar, sig: [cs.boxShadow, cs.backgroundColor, cs.backgroundImage, cs.color, cs.borderLeftWidth, cs.borderLeftColor, cs.fontWeight, pseudo('::before'), pseudo('::after')].join('|'), shadowLayers: have.length };
+    return { pressed, bar, glow: hasGlow, sig: [cs.boxShadow, cs.backgroundColor, cs.backgroundImage, cs.color, cs.borderLeftWidth, cs.borderLeftColor, cs.fontWeight, pseudo('::before'), pseudo('::after')].join('|'), shadowLayers: have.length };
   };
   const vis = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
   const isSel = (e) => { try { return e.matches(SEL); } catch (_) { return false; } };
@@ -63,19 +71,23 @@ const collect = ({ exc, redproof }) => {
     if (seen.has(k)) continue; seen.add(k);
     if (redproof && !out.length && !excepted) { el.style.setProperty('box-shadow', 'none', 'important'); el.style.setProperty('background', 'transparent', 'important'); el.setAttribute('data-os-redproof', '1'); }
     const a = look(el), b = sib ? look(sib) : null;
+    const isBig = el.matches(big);
     let verdict;
     if (excepted) verdict = 'excepted';
     else if (b && a.sig === b.sig) verdict = 'dead';
+    else if (isBig && !(a.pressed && a.glow && !a.bar && !(b && (b.pressed || b.glow || b.bar)))) verdict = b ? 'differs' : 'lone';
+    else if (isBig) verdict = 'recipe';
+    else if (a.glow) verdict = 'differs';
     else if (a.pressed && a.bar && !(b && (b.pressed || b.bar))) verdict = 'recipe';
     else verdict = b ? 'differs' : (a.pressed && a.bar ? 'recipe' : 'lone');
     const r = el.getBoundingClientRect();
-    out.push({ sig, lab, verdict, pressed: a.pressed, bar: a.bar, sibPressed: b ? b.pressed : null, sibBar: b ? b.bar : null, hasSibling: !!b, excepted, box: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] });
+    out.push({ sig, lab, bs: verdict === 'differs' || verdict === 'lone' ? getComputedStyle(el).boxShadow.slice(0, 300) : undefined, verdict, big: isBig, glow: a.glow, pressed: a.pressed, bar: a.bar, sibPressed: b ? b.pressed : null, sibBar: b ? b.bar : null, hasSibling: !!b, excepted, box: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] });
   }
   return { out, floor: { press: press.length, carve: carve.length, barColor, mark } };
 };
 
 for (const vp of VPS) for (const theme of ['dark', 'light']) {
-  test('every selected control is pressed in with the bar, ' + vp.w + ' ' + theme, async ({ page }, ti) => {
+  test('every selected control is pressed in with the bar (small) or the glow (big), ' + vp.w + ' ' + theme, async ({ page }, ti) => {
     test.skip(ti.project.name !== 'desktop');
     test.setTimeout(300_000);
     await page.setViewportSize({ width: vp.w, height: vp.h });
@@ -85,10 +97,12 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) {
       localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); localStorage.setItem('ngw-theme', th);
     }, [AHEAD(), theme]);
     await page.goto('./?elegant=1&neu=1&noanalytics=1&theme=' + theme); await settled(page); await page.waitForTimeout(500);
+    // RED-PROOF of the glow (OS_REDPROOF_GLOW=1): strip the ::before glow from the rail and Your plan; the spec must fail naming the rail rows and plan rows.
+    if (process.env.OS_REDPROOF_GLOW) await page.evaluate(() => { const sh = new CSSStyleSheet(); sh.replaceSync('[data-neu] .srail-place::before, [data-neu] .srail-row::before, [data-neu] .yp-row::before{ box-shadow:none !important; }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sh]; });
     const all = []; let floor = null; let red = !!process.env.OS_REDPROOF;
     const here = async (id) => {
       await page.waitForTimeout(600);
-      const r = await page.evaluate(collect, { exc: EXC, redproof: red });
+      const r = await page.evaluate(collect, { exc: EXC, redproof: red, big: BIG });
       floor = r.floor; if (red && r.out.length) red = false;
       for (const o of r.out) all.push({ screen: id, ...o });
     };
@@ -121,9 +135,11 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) {
     const tag = vp.w + '-' + theme;
     fs.writeFileSync(OUT + 'measure-' + PHASE + '-' + tag + '.json', JSON.stringify({ floor, count: all.length, recipe: by('recipe').length, dead: by('dead').length, differs: by('differs').length, lone: by('lone').length, excepted: by('excepted').length, all }, null, 1));
     console.log('SELECTED ' + tag + ' ' + JSON.stringify({ n: all.length, recipe: by('recipe').length, dead: by('dead').length, differs: by('differs').length, lone: by('lone').length, excepted: by('excepted').length }));
+    expect(all.filter((r) => r.big && r.verdict === 'recipe').length, 'the crawl finds big controls wearing the glow').toBeGreaterThan(0);
+    expect(all.filter((r) => !r.big && r.verdict === 'recipe').length, 'the crawl finds small controls wearing the bar').toBeGreaterThan(0);
     expect(all.length, 'the crawl found selected controls (a crawl that finds none proves nothing)').toBeGreaterThan(15);
     if (!REPORT) {
-      const bad = all.filter((r) => ['dead', 'differs', 'lone'].includes(r.verdict)).map((r) => r.verdict + ' ' + r.sig + ' "' + r.lab + '" on ' + r.screen + (r.pressed ? '' : ' [not pressed in]') + (r.bar ? '' : ' [no bar]'));
+      const bad = all.filter((r) => ['dead', 'differs', 'lone'].includes(r.verdict)).map((r) => r.verdict + ' ' + r.sig + ' "' + r.lab + '" on ' + r.screen + (r.pressed ? '' : ' [not pressed in]') + (r.big ? (r.glow ? '' : ' [no glow]') + (r.bar ? ' [has the bar]' : '') : (r.bar ? '' : ' [no bar]') + (r.glow ? ' [has the glow]' : '')));
       expect([...new Set(bad)], 'selected controls that are not the one recipe (pressed in + the 3px bar, unlike the sibling)').toEqual([]);
     }
   });
