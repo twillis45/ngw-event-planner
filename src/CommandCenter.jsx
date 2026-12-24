@@ -3058,8 +3058,8 @@ export function eventPlan(event, ctx = null) {
       try { board = playbookDecisionBoard(event); } catch (_e) { board = null; }
       const claims = (a, id) => !!a && (a.id === 'decision:' + id
         || (Array.isArray(a.records) && a.records.some((x) => String(x && (x.id || x)) === String(id))));
-      // After the snooze: the head she sees, and never a call she set down.
-      const open = ((board && board.open) || []).filter((r) => !isSnoozed(event, 'decision:' + r.id));
+      // After the snooze: the head she sees, and never a call she set down or put on hold.
+      const open = ((board && board.open) || []).filter((r) => !isSnoozed(event, 'decision:' + r.id) && !isHeld(event, r.id));
       const row = timeSensitiveCallToRaise(open, head, dOut, (id) => claims(head, id));
       if (row) {
         const at = nextActions.findIndex((a) => claims(a, row.id));

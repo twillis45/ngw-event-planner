@@ -139,6 +139,11 @@ describe('after the tap: held is not answered', () => {
     expect(nextIds(ev)).toContain('phase:food');
     expect(nextIds({ ...ev, ...holdPatch(ev, 'phase:food', true) })).not.toContain('phase:food');
   });
+  test('…also where the call is time-sensitive and would be raised to the head (the date 200 days out, as the render seed)', () => {
+    const near = { ...wedding, createdAt: '2026-11-01', date: '2027-07-12', startTime: '16:00', guestEstimate: 150, guestCountSource: 'host', timeline: [] };
+    expect(eventPlan(near).nextActions[0].id).toBe('decision:venue');
+    expect(nextIds({ ...near, ...holdPatch(near, 'venue', true) })).not.toContain('decision:venue');
+  });
   test('Undo restores it', () => {
     const undone = { ...held, ...holdPatch(held, 'venue', false) };
     expect(isHeld(undone, 'venue')).toBe(false);
