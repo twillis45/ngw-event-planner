@@ -66,7 +66,7 @@ test('a missing place and an unconfirmed time are asked for before the invite is
   // Only a place will do: parking the venue or writing an inquiry gives guests none.
   await expect(check.getByRole('button', { name: /I’ll sort this|Write my venue inquiry/ })).toHaveCount(0);
 
-  await check.getByRole('button', { name: 'that’s right' }).click();
+  await check.getByRole('button', { name: /^Yes, / }).click();
   await expect(check.locator('[data-invite-check-item="time"]')).toHaveAttribute('data-ok', '1');
   await expect(go).toBeDisabled();                                       // the place is still missing
 

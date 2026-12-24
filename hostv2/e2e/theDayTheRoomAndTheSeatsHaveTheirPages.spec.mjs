@@ -125,7 +125,7 @@ for (const vp of [[390, 844], [1194, 834], [1440, 900]]) {
     await expect(kit.locator('[data-step="time"] .val')).toHaveText('6:00 PM · our pick');
     await expect(kit.getByText('We set this one, not you.')).toBeVisible();
     // The sheet's own "that's right", held by the page.
-    await kit.locator('[data-date-editor="all"]').getByRole('button', { name: 'that’s right' }).click();
+    await kit.locator('[data-date-editor="all"]').getByRole('button', { name: /^Yes, / }).click();
     // That finished Date & time, so she goes on to the next open section with
     // one line (a finished section goes to the next, owner 12/5/2026); back on
     // the page, the time reads done.
