@@ -11065,9 +11065,9 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
    the page color and the tab bar's hairline. Its right 64px clear the Search
    row's slot (UX_12, the 44px round button at the top right of every phone
    tab): the name is centered between equal insets and never runs under it. */
-.stagewrap[data-shell="new"]{ --ctitle-h:44px; }
+.stagewrap[data-shell="new"]{ --ctitle-h:44px; --ctitle-edge:20px; --ctitle-keys:calc(var(--ctitle-edge) + 2 * var(--ctitle-h) + var(--sp-2)); }
 .stagewrap[data-shell="new"] > .shell-ctitle{ position:absolute; top:0; left:0; right:0; z-index:31; box-sizing:border-box;
-  height:calc(var(--ctitle-h) + env(safe-area-inset-top,0px)); padding:env(safe-area-inset-top,0px) 64px 0;
+  height:calc(var(--ctitle-h) + env(safe-area-inset-top,0px)); padding:env(safe-area-inset-top,0px) var(--ctitle-keys) 0;
   display:flex; align-items:center; justify-content:center; background:var(--bg); border-bottom:1px solid var(--line-soft);
   opacity:0; transform:translateY(-6px); pointer-events:none; transition:opacity .18s var(--ease-out), transform .18s var(--ease-out); }
 .stagewrap[data-shell="new"] > .shell-ctitle.on{ opacity:1; transform:none; pointer-events:auto; }
@@ -11078,8 +11078,10 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
    moved into the right slot while the title shows, at the x it has in its row.
    Glyph only: the bar is its surface, so no round fill sits on the hairline.
    Its row holds a hidden placeholder of the same size. */
-.stagewrap[data-shell="new"] > .shell-ctitle > .phone-search{ position:absolute; right:20px; top:env(safe-area-inset-top,0px);
+.stagewrap[data-shell="new"] > .shell-ctitle > .phone-search{ position:absolute; right:var(--ctitle-edge); top:env(safe-area-inset-top,0px);
   height:var(--ctitle-h); background:none; border-radius:0; }
+/* Settings sits beside Search in the bar as it does in the row (left of it), not on top of it; the title's insets (--ctitle-keys) clear both. */
+.stagewrap[data-shell="new"] > .shell-ctitle > .phone-search[data-settings-key]{ right:calc(var(--ctitle-edge) + var(--ctitle-h) + var(--sp-2)); }
 .phone-search-ph{ visibility:hidden; }
 /* A jump on the page (a link, a focus move) lands below the small title. */
 .stagewrap[data-shell="new"]:has(> .shell-ctitle) > .app{ scroll-padding-top:calc(var(--ctitle-h) + env(safe-area-inset-top,0px)); }
