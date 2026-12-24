@@ -98,5 +98,6 @@ test('paused after the sheet loaded: a 503 from checkout gets the paused toast',
   await boot(page, { stripe_configured: true, stripe_can_honour_purchases: true, pass_sales_paused: false });
   await page.route(API + '/api/stripe/create-pass-session', (route) => route.fulfill({ status: 503, json: { detail: 'Pass sales are paused.' } }));
   await page.getByRole('button', { name: 'Get the pass — $39', exact: true }).click();
-  await expect(page.getByText(/Pass sales are paused right now\. Nothing was charged\./)).toBeVisible();
+  // the visible toast only: the same words also go to the hidden live region (#neu-ax-live, filled 60 ms later), which made a bare getByText match two elements
+  await expect(page.locator('.toast[role="status"]').getByText(/Pass sales are paused right now\. Nothing was charged\./)).toBeVisible();
 });
