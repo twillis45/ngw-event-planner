@@ -131,6 +131,13 @@ const moved = (a, b) => a.url !== b.url || a.layers !== b.layers || a.title !== 
 // matched). EVERY bar key is PRESSED, a "send" or "pay" one too (boot() aborts every request that leaves 127.0.0.1, so nothing real is sent; the keys open a
 // sheet), and where it lands must be the place the case names (`lands`, matched on the sheet's title, else the view, else the ask): a key that opens the wrong
 // sheet is not a door for this ask.
+// Where a pressed key landed: a sheet's TITLE, else "in place", which means the ask advanced where it stood and NOTHING else moved: no untitled dialog, no view
+// change, no URL change (an untitled dialog or a different view is a landing nobody named, so it is no door). Null when it is neither.
+export const landingOf = (before, after) => {
+  if (after.title) return after.title;
+  if (after.layers !== before.layers || after.view !== before.view || after.url !== before.url) return null;
+  return 'in place: ' + (after.ask !== before.ask ? after.ask : 'the card changed');
+};
 async function barDoor(page, lands = null) {
   const k = page.locator('.shell-cta button.cta').first();
   if (!(await k.isVisible().catch(() => false)) || !(await k.isEnabled().catch(() => false))) return null;
@@ -139,8 +146,9 @@ async function barDoor(page, lands = null) {
   await k.click({ timeout: 4000 }).catch(() => {});
   await page.waitForTimeout(650);
   const after = await stateOf(page);
-  const landed = after.title || ('in place: ' + (after.ask !== before.ask ? after.ask : 'the card changed'));   // a sheet's title, else the ask advanced where it stood
   if (!moved(before, after)) return null;
+  const landed = landingOf(before, after);
+  if (!landed) return null;
   if (lands && !lands.test(landed)) return null;
   return { name, how: 'primary action in the top bar (pressed)', landed };
 }
@@ -272,6 +280,16 @@ test('the detector flags a hero whose doors were removed, and one that only offe
     expect(dead.all, 'the inert button is a candidate').toBeGreaterThan(0);
     expect(dead.door, 'a button that does nothing is not a door').toBeNull();
   } finally { await b.ctx.close(); }
+});
+
+// L3 RED-PROOF OF "IN PLACE": a key that opened an untitled dialog, changed the view or changed the URL did not advance the ask where it stood.
+test('in place means nothing else moved: an untitled dialog, a view change or a URL change is not a landing', () => {
+  const b = { title: '', layers: 0, view: 'next', url: '/x', ask: 'Seat your guests.' };
+  expect(landingOf(b, { ...b, ask: 'Next ask.' }), 'the ask advanced alone').toMatch(/^in place/);
+  expect(landingOf(b, { ...b, layers: 1 }), 'an untitled dialog opened').toBeNull();
+  expect(landingOf(b, { ...b, view: 'plan' }), 'the view changed').toBeNull();
+  expect(landingOf(b, { ...b, url: '/y' }), 'the URL changed').toBeNull();
+  expect(landingOf(b, { ...b, title: 'Who sits where', layers: 1 }), 'a titled sheet is its title').toBe('Who sits where');
 });
 
 // L3 RED-PROOF OF THE TOP BAR'S KEY, on any branch: the seat ask's door at the default look is the key in the pane bar. With that key removed from the page
