@@ -23,6 +23,7 @@ const VP = {
   PL: { name: '844x390', w: 844, h: 390, touch: true, mobile: true },
   PL2: { name: '740x360', w: 740, h: 360, touch: true, mobile: true },
   PL3: { name: '667x375', w: 667, h: 375, touch: true, mobile: true },
+  W: { name: '1280x654', w: 1280, h: 654, touch: false },
 };
 const pad = (n) => String(n).padStart(2, '0');
 const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
@@ -255,7 +256,7 @@ const ASKS = {
   budget: { ev: Qv('budget', { totalBudget: undefined }), want: 'How much do you want to spend?', keys: ['[data-budget-plan]'] },
   'budget-over': { ev: Qv('over', { totalBudget: 100, budget: [{ id: 'b1', category: 'Food', label: 'Food', estimated: 900, actual: 900, amount: 900, paid: true }] }), want: 'Bring the plan inside your budget.', keys: ['.cta'] },
   guests: { ev: Qv('guests', { guests: [], guestEstimate: 0 }), want: 'Add who’s coming.', keys: ['input.bigval-input'] },
-  location: { ev: Qv('town', { venue: '', venueAddress: '', venueConfirmed: false }), want: 'Add your address.', keys: ['input.field', 'button.cta'] },
+  location: { ev: Qv('town', { venue: '', venueAddress: '', venueConfirmed: false, venueKind: 'home' }), want: 'Add your address.', keys: ['input.field', 'button.cta'] },
   // Owner ruling 12/22-23/2026: a plan with no day lights ONE key and the hero holds no date input, so the ask's key is the lit .cta ("Pick the day", opens the day sheet), not input.field.
   date: { ev: Qv('date', { date: '' }), want: 'Add the day.', keys: ['.cta'] },
   'start-time': { ev: Qv('start', { startTime: '', startTimeSource: '' }), want: 'Confirm the start time.', keys: ['input[type="time"]', 'button.mini'] },
@@ -268,12 +269,21 @@ const measureAsk = (page, keys) => page.evaluate((keys) => {
   const vis = (e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
   const es = document.querySelector('.board[data-shell-view="next"] .escreen.on'); if (!es) return { none: true };
   const ask = es.querySelector('.ask');
+  // the share of the key's box that is on screen after every clipping ancestor and the viewport cut it (a scroll box that hides the key is not "inside the fold")
+  const seenPct = (k) => {
+    const r = k.getBoundingClientRect(); let l = Math.max(r.left, 0), t = Math.max(r.top, 0), rt = Math.min(r.right, innerWidth), b = Math.min(r.bottom, innerHeight);
+    for (let a = k.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+      const cs = getComputedStyle(a); if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+      const c = a.getBoundingClientRect(); l = Math.max(l, c.left); t = Math.max(t, c.top); rt = Math.min(rt, c.right); b = Math.min(b, c.bottom);
+    }
+    return Math.round(100 * Math.max(0, rt - l) * Math.max(0, b - t) / (r.width * r.height));
+  };
   const per = keys.map((sel) => {
     const els = [...es.querySelectorAll(sel)].filter(vis);
     return els.map((k) => {
       const r = k.getBoundingClientRect(); const pe = k.style.pointerEvents; k.style.pointerEvents = 'auto';
       const hit = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2))); k.style.pointerEvents = pe;
-      return { sel, t: (k.innerText || k.getAttribute('aria-label') || k.placeholder || '').replace(/\s+/g, ' ').trim().slice(0, 24), top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), below: Math.max(0, Math.round(r.bottom - innerHeight)), covered: !(hit && (k === hit || k.contains(hit))), hit: hit ? String(hit.className).slice(0, 30) : null };
+      return { sel, t: (k.innerText || k.getAttribute('aria-label') || k.placeholder || '').replace(/\s+/g, ' ').trim().slice(0, 24), top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), seen: seenPct(k), below: Math.max(0, Math.round(r.bottom - innerHeight)), covered: !(hit && (k === hit || k.contains(hit))), hit: hit ? String(hit.className).slice(0, 30) : null };
     });
   });
   return { ask: ask ? ask.innerText.trim() : null, vh: innerHeight, sw: document.documentElement.scrollWidth, vw: innerWidth, per };
@@ -290,12 +300,27 @@ for (const [name, A] of Object.entries(ASKS)) for (const v of ['PL', 'PL2', 'PL3
       m.per.forEach((els, i) => expect(els.length, `${A.keys[i]} is on the ${name} ask`).toBeGreaterThan(0));
       for (const k of m.per.flat()) {
         expect(k.below, `${name}: ${k.sel} "${k.t}" bottom ${k.bottom} against a ${m.vh}px fold`).toBe(0);
+        expect(k.seen, `${name}: ${k.sel} "${k.t}" is ${k.seen} percent seen after its clipping ancestors`).toBe(100);
         expect(k.covered, `${name}: ${k.sel} "${k.t}" is covered by ${k.hit}`).toBe(false);
       }
       expect(m.sw, 'no sideways scroll').toBeLessThanOrEqual(m.vw + 1);
     } finally { await ctx.close(); }
   });
 }
+// the address row on a wide screen: the field and its Save sit on one line, level, the field the wider (Save beside the field, never squeezing it)
+for (const v of ['D', 'W']) test(`R3b address row ${VP[v].name}: the field and Save are level, the field wider`, async ({ browser }) => {
+  test.setTimeout(120_000);
+  const { ctx, page } = await boot(browser, { vp: VP[v], ev: ASKS.location.ev, today: askToday, skipCalm: true });
+  try {
+    const r = await page.evaluate(() => {
+      const es = document.querySelector('.board[data-shell-view="next"] .escreen.on'); const R = (e) => { const b = e.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, w: b.width }; };
+      return { field: R(es.querySelector('input.field')), save: R(es.querySelector('button.cta')) };
+    });
+    expect(Math.abs(r.field.top - r.save.top), `field top ${r.field.top} against Save top ${r.save.top}`).toBeLessThanOrEqual(1);
+    expect(Math.abs(r.field.bottom - r.save.bottom), `field bottom ${r.field.bottom} against Save bottom ${r.save.bottom}`).toBeLessThanOrEqual(1);
+    expect(r.field.w, `field ${r.field.w}px against Save ${r.save.w}px`).toBeGreaterThan(r.save.w);
+  } finally { await ctx.close(); }
+});
 // the soft keyboard: a text field takes focus and the viewport loses 40 percent of its height. The field AND its key stay in view.
 const KBD = [
   ['budget dial (couples)', 'couples', null, '.neu-bd-in', '.neu-bd-save', true],
