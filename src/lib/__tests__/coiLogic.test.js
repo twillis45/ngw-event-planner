@@ -11,7 +11,8 @@ const v = (over = {}) => ({ id: 'v-coi', name: 'Vendor', category: '', ...over }
 test('1 · restaurant pickup: not needed, never "missing"', () => {
   const r = vendorCoiRequirement(v({ category: 'Restaurant', notes: 'Pickup Friday 2pm' }), ev());
   expect(r.level).toBe('not_needed');
-  expect(r.hostCopy).toMatch(/probably not needed/i);
+  // 8a06fbee2 (12/11, "an order is not a booking"): the copy says it plainly, with no "probably".
+  expect(r.hostCopy).toBe('No insurance needed for an order.');
   const coi = getVendorCOIState(v({ category: 'Restaurant', notes: 'Pickup Friday 2pm' }), ev());
   expect(coi.required).toBe(false);
   expect(coi.level).toBe('safe');

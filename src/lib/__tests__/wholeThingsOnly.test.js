@@ -77,7 +77,8 @@ describe('a meal nobody named never prints as a meal', () => {
   // under the key `undefined` and the label printed it raw.
   const plan = (guests) => buildSeatingPlan({ id: 'm', type: 'Reunion', tables: 1, guests });
 
-  test('guests with no meal are simply absent from the breakdown', () => {
+  test('guests with no meal read as Standard, never as undefined or null', () => {
+    // d09670bc0 (12/15): the default meal is Standard (one reader, guestMeal), so no-meal, blank and "—" guests count as Standard.
     const sp = plan([
       { id: 'a', name: 'A', rsvp: 'Yes', table: 1 },                       // no meal at all
       { id: 'b', name: 'B', rsvp: 'Yes', table: 1, meal: '' },             // blank
@@ -85,7 +86,8 @@ describe('a meal nobody named never prints as a meal', () => {
       { id: 'd', name: 'D', rsvp: 'Yes', table: 1, meal: 'Vegetarian' },   // a real answer
     ]);
     const meals = sp.tables[0].meals;
-    expect(Object.keys(meals)).toEqual(['Vegetarian']);
+    expect(Object.keys(meals).sort()).toEqual(['Standard', 'Vegetarian']);
+    expect(meals.Standard).toBe(3);
     expect(meals.Vegetarian).toBe(1);
     expect(JSON.stringify(meals)).not.toMatch(/undefined|null/);
   });

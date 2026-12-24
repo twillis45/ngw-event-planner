@@ -98,7 +98,10 @@ describe('one guest’s details', () => {
   const e = { id: 'e1', kidsCount: 0, guests: [{ id: 'g1', name: 'Ada Pine', rsvp: 'Yes' }, { id: 'g2', name: 'Bo Lee', rsvp: '' }] };
   test('a field on one guest, with the kids count following the roster', () => {
     const r = guestFieldEdit(e, 0, { email: 'ada@example.test' }, null);
-    expect(r.patch.guests[0]).toEqual({ id: 'g1', name: 'Ada Pine', rsvp: 'Yes', email: 'ada@example.test' });
+    // cfc1e8338: a contact added after the invite went out is stamped `contactAddedAt` (an ISO time).
+    const { contactAddedAt, ...rest } = r.patch.guests[0];
+    expect(rest).toEqual({ id: 'g1', name: 'Ada Pine', rsvp: 'Yes', email: 'ada@example.test' });
+    expect(contactAddedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
     expect(r.patch.guests[1]).toEqual(e.guests[1]);
     expect('kidsCount' in r.patch).toBe(true);
     expect(r.msg).toBe(null);
@@ -109,7 +112,8 @@ describe('one guest’s details', () => {
     // legacy 'Gluten-Free' that older plans and CSV imports hold as a meal.
     expect(MEAL_CHOICES).toEqual(['—', 'Standard', 'Vegetarian', 'Vegan', 'Pescatarian', 'Gluten-Free']);
     expect(mealEdit(e, 0, 'meal', 'Vegan', 'Ada Pine').msg).toBe('Ada Pine → Vegan — the meal tally keeps count.');
-    expect(mealEdit(e, 0, 'plusOneMeal', '—', 'Sam').msg).toBe('Sam’s meal cleared — counts as unanswered.');
+    // d09670bc0 (12/15): the default meal is Standard, so a cleared meal is Standard, not unanswered.
+    expect(mealEdit(e, 0, 'plusOneMeal', '—', 'Sam').msg).toBe('Sam’s meal cleared — back to Standard.');
     expect(mealEdit(e, 0, 'plusOneMeal', 'Vegan', 'Sam').patch.guests[0].plusOneMeal).toBe('Vegan');
   });
   test('I told them myself, and undoing it', () => {

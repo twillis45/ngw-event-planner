@@ -32,7 +32,8 @@ const kindOf = (task, meta = {}, ev = EV) => {
 };
 
 // Destination-only surfaces (Getting around) are measured on a destination event.
-const DESTINATION_ROWS = new Set(['Write the safe-rides plan: rideshare codes, designated-driver asks']);
+const SAFE_RIDES = 'Write the safe-rides plan: rideshare codes, designated-driver asks';
+const DESTINATION_ROWS = new Set([SAFE_RIDES]);
 
 describe('each routing family lands on its own surface', () => {
   test.each([
@@ -45,7 +46,7 @@ describe('each routing family lands on its own surface', () => {
     // 12/16/2026 (a9318ff5a): Getting around (`ground`) is a destination surface; on a local event the
     // same row opens the day plan. The row is measured against a destination event, and the local
     // event's own answer is pinned in the test just below.
-    ['Write the safe-rides plan: rideshare codes, designated-driver asks', 'ground'],
+    [SAFE_RIDES, 'ground'],
     ['Agree the per-person number and the \'we cover the bride\' rule', 'budget'],
     ['Confirm chaperones, assign door + bar + floor watchers, set house rules', 'space'],
     ['Decor, favors, mocktail mixers, games, paper goods', 'food'],
@@ -60,7 +61,7 @@ describe('each routing family lands on its own surface', () => {
   });
 
   test('the safe-rides row on a LOCAL event opens the day plan, not an empty Getting around (a9318ff5a)', () => {
-    expect(kindOf('Write the safe-rides plan: rideshare codes, designated-driver asks', {}, { ...EV, isDestination: false })).toBe('stage:day');
+    expect(kindOf(SAFE_RIDES, {}, { ...EV, isDestination: false })).toBe('stage:day');
   });
 
   test('the visitors-bureau row keeps its EXTERNAL destination, city-scoped', () => {
