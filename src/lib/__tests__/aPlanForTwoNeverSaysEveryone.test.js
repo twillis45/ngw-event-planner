@@ -44,7 +44,8 @@ describe('the sections', () => {
     for (const pb of ALL_PLAYBOOKS) {
       if (pb.type === 'Couples Trip') continue;
       const ks = doors(ev(pb.type)).map((r) => r.k);
-      expect([pb.type, ks.includes('seating'), ks.includes('space')]).toEqual([pb.type, true, true]);
+      // 2d7882050 (12/12): a Group Trip is a trip, and its plan hides the seating door (who sits where is not its question).
+      expect([pb.type, ks.includes('seating'), ks.includes('space')]).toEqual([pb.type, pb.type !== 'Group Trip', true]);
     }
   });
   test('the stay door says where you are staying for two, and keeps its group name for everyone else', () => {
@@ -102,7 +103,7 @@ describe('the headcount risk', () => {
   });
   test('a Group Trip still has it', () => {
     const items = (playbookRisks(ev('Group Trip', { guestEstimate: 8 })) || {}).items || [];
-    expect(JSON.stringify(items)).toMatch(/headcount still not locked/i);
+    expect(JSON.stringify(items)).toMatch(/who.s going is still not locked/i); // 9d011c5f5 (12/16): trips stop leaking party words, so "headcount" became "who’s going"
   });
 });
 

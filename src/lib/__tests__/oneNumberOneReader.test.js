@@ -89,6 +89,9 @@ describe('one number, one reader, on every playbook', () => {
         const part = (deriveEventPhaseProgress(ev).items || []).find((i) => i.id === 'venueaddress');
         if (!part) continue;
         const arrival = derivePlaceIntelligence(ev).sections.find((x) => x.key === 'arrival');
+        // 5ba29888e (12/11): a trip is not a party at a venue; its Guest arrival is exactly 'na' (the stay is asked
+        // elsewhere), so there is no second reader to agree with. Every other type keeps the equality.
+        if (/trip/i.test(String(ev.type || ''))) { if (arrival.state !== 'na') bad.push(`${ev.id} ${place.venue}: a trip's arrival is ${arrival.state}, not na`); continue; }
         if ((arrival.state === 'handled') !== part.handled) bad.push(`${ev.id} ${place.venue}${place.venueAddress ? ' + street' : ''}: ledger ${part.handled}, arrival ${arrival.state}`);
       }
     }
