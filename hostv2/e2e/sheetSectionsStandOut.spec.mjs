@@ -79,7 +79,8 @@ test('What to bring: every total stays on one line', async ({ page }) => {
   await open(page, 'Space, seats');
   const broken = await page.evaluate(() => [...document.querySelectorAll('.sheet .fstat-v')]
     .filter((v) => v.getBoundingClientRect().height)
-    .filter((v) => { const r = document.createRange(); r.selectNodeContents(v); return r.getClientRects().length > 1 && new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size > 1; })
+    // two lines never overlap vertically; the value's chevron icon sits a few px off the text's top, in the same line, so a different top is not a second line
+    .filter((v) => { const r = document.createRange(); r.selectNodeContents(v); const rs = [...r.getClientRects()]; return rs.some((x) => rs.some((y) => x.top >= y.bottom - 1)); })
     .map((v) => v.textContent.trim()));
   expect(broken).toEqual([]);
 });
