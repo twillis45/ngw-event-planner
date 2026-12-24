@@ -6,6 +6,15 @@ import {
 
 const AT = '2026-12-16T12:00:00.000Z';
 
+// A LEAF ON PURPOSE (statusBasis.js header): hostv2/scripts/singleSourceCensus.mjs loads it under plain node,
+// where an extensionless import dies with ERR_MODULE_NOT_FOUND (jest and vitest resolve it, so no other gate sees it).
+describe('the leaf stays a leaf', () => {
+  it('has no import lines', () => {
+    const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'statusBasis.js'), 'utf8');
+    expect(src.split('\n').filter((l) => /^\s*import\s/.test(l))).toEqual([]);
+  });
+});
+
 describe('vocabulary', () => {
   it('has the four bases and only act/evidence count green', () => {
     expect(STATUS_BASIS).toEqual(['act', 'evidence', 'host_claim', 'inferred']);
