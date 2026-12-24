@@ -163,7 +163,8 @@ describe('ruling C — the ask has ONE derivation (structural: the shell itself)
   });
 
   it('the rendered <h2 className="ask"> IS heroAskText, not an inline IIFE', () => {
-    expect(src).toMatch(/<h2\s+className="ask"[^>]*>\{heroAskText\}<\/h2>/);
+    // 4c31dfda5: the ask is wrapped in keepHyphenatedWhole (a hyphenated word never breaks); still one derivation, heroAskText.
+    expect(src).toMatch(/<h2\s+className="ask"[^>]*>\{keepHyphenatedWhole\(heroAskText\)\}<\/h2>/);
   });
 
   it('the card-title dedup is fed heroAskText', () => {

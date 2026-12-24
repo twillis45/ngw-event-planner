@@ -302,8 +302,11 @@ describe('the then-in-order rows only promise what they deliver', () => {
     path.resolve(__dirname, '../../..', 'hostv2/src/HostShellV2.jsx'), 'utf8');
 
   test('the row arrow is conditional, not hard-coded', () => {
-    expect(shell).toMatch(/\{goes && <span className="ef-g" aria-hidden="true">→<\/span>\}/);
+    // bf6f66a8f (12/11): the typed → became <Glyph name="chevron">; the arrow stays conditional on `goes`.
+    expect(shell).toMatch(/\{goes && <Glyph name="chevron" size=\{12\} className="ef-g" \/>\}/);
+    // …and none of the row's arrows (typed or Glyph) is hard-coded at the end of a row button.
     expect(shell).not.toMatch(/<span className="ef-g" aria-hidden="true">→<\/span><\/span>\s*\n\s*<\/button>/);
+    expect(shell).not.toMatch(/(?<!&& )<Glyph name="chevron" size=\{12\} className="ef-g" \/><\/span>\s*\n\s*<\/button>/);
   });
 
   test('settling in place is opt-in, and only where a slot exists', () => {
