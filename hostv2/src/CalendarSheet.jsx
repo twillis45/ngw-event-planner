@@ -8,6 +8,7 @@
 // (on the event day, the day's run by time); Week is a day-by-day list (made
 // for a phone); Month is a grid whose days open their list below it.
 import { tripWord } from '@app/lib/tripCopy';
+import { clock12 } from '@app/lib/clock';   // the one clock reader: the local split(':') copy turned "5:30 PM" into 5:00 AM
 import { clockShort } from '@app/lib/clock';
 import NeuCalendarRail from './NeuCalendarRail.jsx';
 import { neuOn } from './neuMode.js';
@@ -31,11 +32,6 @@ import { focusLanding } from './focusLanding.js';
 const VIEW_KEY = 'ngw-calendar-view';
 const VIEWS = ['today', 'week', 'month'];
 const readView = () => { try { const v = localStorage.getItem(VIEW_KEY); return VIEWS.includes(v) ? v : 'today'; } catch { return 'today'; } };
-const clock12 = (hm) => {
-  const [h, m] = String(hm || '').split(':').map(Number);
-  if (!Number.isFinite(h)) return '';
-  return `${(h % 12) || 12}:${String(m || 0).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
-};
 const dayName = (iso, opts) => new Date(iso + 'T00:00:00').toLocaleDateString('en-US', opts);
 
 // A step's check circle (calendar gap 2): done, with the shell's Undo. The

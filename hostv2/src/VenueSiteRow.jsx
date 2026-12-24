@@ -3,7 +3,7 @@
 // and nothing is written until she taps Use these (the one lit key, only while facts are ready). Not this one puts
 // everything away. Applying goes through venuePatchFromSite, the one venue writer, so the status, the location
 // essential, the hero and the brief all read what the typed venue would have written.
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { looksLikeWebsite, readVenueSite, siteSummary, venuePatchFromSite } from '@app/lib/venueRead';
 import { venueFor } from '@app/lib/venueFor';
 import { phoneHref, isValidPhone } from '@app/lib/contactFormat';
@@ -25,7 +25,8 @@ export default function VenueSiteRow({ event, draft, onApply, onFound }) {
 
   useEffect(() => { if (phase === 'found' && useBtn.current) focusKeepScroll(useBtn.current); }, [phase]);
   // The caller's own key steps back while this card's "Use these" is the one lit key on screen (owner 12/24/2026, one lit key).
-  useEffect(() => { if (onFound) onFound(phase === 'found'); }, [phase, onFound]);
+  // A layout effect, so the caller's key steps back in the same paint the card appears (a passive one let both keys be lit for a frame).
+  useLayoutEffect(() => { if (onFound) onFound(phase === 'found'); }, [phase, onFound]);
 
   const reset = () => { latest.current += 1; setOpen(false); setPhase('idle'); setFacts(null); setSaid(''); setPhone(''); setAddPhone(false); setLink(''); setTimeout(() => focusKeepScroll(trigger.current), 0); };
   const read = async (text) => {

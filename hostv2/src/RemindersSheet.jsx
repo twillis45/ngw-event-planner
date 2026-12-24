@@ -6,12 +6,8 @@
 // guests' arrival. Nothing is saved to the plan. The rule lives once, in lib/planCalendar.
 import { useState } from 'react';
 import { dayReminders, dayRemindersIcs, dayRemindersSource } from '@app/lib/planCalendar';
+import { clock12 } from '@app/lib/clock';   // the one clock reader: the local split(':') copy turned "5:30 PM" into 5:00 AM
 
-const clock12 = (hm) => {
-  const [h, m] = String(hm || '').split(':').map(Number);
-  if (!Number.isFinite(h)) return '';
-  return `${(h % 12) || 12}:${String(m || 0).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
-};
 
 /** Whether The Day has anything to remind her of. What has passed is left out. */
 export const hasDayReminders = (event, now = new Date()) => {

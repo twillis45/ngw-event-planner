@@ -229,9 +229,9 @@ test('venue website found: "Use these" is the one lit key and the hero\u2019s ad
     await es.locator('[data-venue-site-input]').fill('nizuc.com');
     await es.locator('[data-venue-site-read]').click();
     await expect(es.locator('[data-venue-site-card]')).toBeVisible();
-    expect(litKeys((await snap(page)).next).map((k) => k.t), 'with the card up, "Use these" alone is lit').toEqual(['Use these']);
+    await expect.poll(async () => litKeys((await snap(page)).next).map((k) => k.t), { message: 'with the card up, "Use these" alone is lit' }).toEqual(['Use these']);
     await es.locator('[data-venue-site-no]').click();
-    expect(litKeys((await snap(page)).next).map((k) => k.t), 'dismissed, the Save is the one lit key again').toEqual(['Save']);
+    await expect.poll(async () => litKeys((await snap(page)).next).map((k) => k.t), { message: 'dismissed, the Save is the one lit key again' }).toEqual(['Save']);
   } finally { await ctx.close(); }
 });
 

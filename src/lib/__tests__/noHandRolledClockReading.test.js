@@ -3,7 +3,7 @@
 // clock time goes through lib/clock.js (parseClock, clock12, clock24, clockShort). This ratchet finds the hand-rolled copies:
 //   (1) a regex literal with the hour:minute digit pair and no meridiem group and no end anchor (an anchored "$" one reads only "17:00" and shows blank, not wrong), and
 //   (2) split(':') followed by a Number conversion on a time.
-// SHRINK-ONLY: the exceptions below are the reviewed ones that cannot show a WRONG time (they read only HH:MM and are blank for anything else) or are frozen legacy.
+// SHRINK-ONLY: the exceptions below are the reviewed ones that are not converted yet, each with its reason.
 // Adding an entry needs the owner. Removing one when the file is converted is the point.
 import fs from 'fs';
 import path from 'path';
@@ -11,12 +11,10 @@ import path from 'path';
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const SCAN = ['hostv2/src', 'src/lib'];
 const SKIP = (rel) => /__tests__|\.test\.|^src\/lib\/clock\.js$/.test(rel);
-// file -> why it cannot show a wrong time
+// file -> why it is still here (four entries; none is claimed to be harmless, two are named as not measured)
 const EXCEPTIONS = {
-  'src/lib/rosOverlap.js': 'minutes for an overlap check; an unreadable time is null, never shown',
-  'src/lib/phaseProgress.js': 'minutes for an ordering check; null on anything else, never shown',
-  'hostv2/src/CalendarSheet.jsx': 'split(":") on a time-field value: "5:00 PM" is NaN, so blank, not wrong',
-  'hostv2/src/RemindersSheet.jsx': 'split(":") on a time-field value: "5:00 PM" is NaN, so blank, not wrong',
+  'src/lib/rosOverlap.js': 'parseRosMin reads the digits as 24-hour for the overlap count; run-of-show times come from the time field (HH:MM), but a stored 12-hour row time reaching it is NOT MEASURED, and rosSlotTime copies a time into a row, so this one can matter: convert when next touched',
+  'src/lib/phaseProgress.js': 'liveProgress picks the next cue by digits-as-24-hour minutes (run-of-show times); a 12-hour row time reaching it is NOT MEASURED: convert when next touched',
   'src/lib/dayAlerts.js': 'strips a meridiem itself, then reads the digits; ordering only',
   'src/lib/planCalendar.js': 'reads an optional meridiem in the same regex (a time-of-day parser, not a display)',
 };
