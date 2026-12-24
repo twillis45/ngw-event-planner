@@ -55,7 +55,9 @@ describe('a late step leads as itself', () => {
   });
 
   test('the action keeps the invite routing', () => {
-    expect(card.primaryCta || card.ctaLabel).toBe('Open the invite');
+    // 4119f705f (owner 12/16): the button names the act, "Send the invite"; it still lands on the invite.
+    expect(card.primaryCta || card.ctaLabel).toBe('Send the invite');
+    expect(card.primaryRoute).toEqual({ focusField: 'guests-invites' });
   });
 });
 
