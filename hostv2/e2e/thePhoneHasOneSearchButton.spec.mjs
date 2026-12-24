@@ -451,7 +451,9 @@ for (const w of [390, 360, 320]) {
         const b = document.querySelector('[data-phone-search]').getBoundingClientRect();
         const t = document.querySelector('[data-shell-ctitle] .shell-ctitle-t').getBoundingClientRect();
         const st = document.querySelector('[data-shell-ctitle] [data-settings-key]').getBoundingClientRect();
-        return { w: b.width, h: b.height, left: b.left, textRight: t.right, setLeft: st.left, setRight: st.right, setW: st.width };
+        const rg = document.createRange(); rg.selectNodeContents(document.querySelector('[data-shell-ctitle] .shell-ctitle-t'));
+        const ask = document.querySelector('h2.ask');
+        return { w: b.width, h: b.height, left: b.left, textRight: t.right, setLeft: st.left, setRight: st.right, setW: st.width, nameLeft: rg.getBoundingClientRect().left, askLeft: ask ? ask.getBoundingClientRect().left : null };
       });
       expect(Math.round(g.w)).toBe(44);
       expect(Math.round(g.h)).toBe(44);
@@ -460,6 +462,9 @@ for (const w of [390, 360, 320]) {
       expect(Math.round(g.setW), 'Settings keeps its 44px').toBe(44);
       expect(g.setRight, 'Settings ends before Search starts').toBeLessThanOrEqual(g.left + 0.5);
       expect(g.textRight, 'the name stops short of Settings').toBeLessThanOrEqual(g.setLeft + 0.5);
+      // The name starts flush with the page's text, not 4px in (Opus round 2): the same left as the question's headline.
+      expect(g.askLeft, 'premise: the question is on the page').not.toBeNull();
+      expect(Math.abs(g.nameLeft - g.askLeft), `the name starts at ${g.nameLeft}, the page text at ${g.askLeft}`).toBeLessThanOrEqual(1);
     });
   }
 }

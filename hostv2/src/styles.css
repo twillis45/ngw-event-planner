@@ -11062,17 +11062,17 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 /* THE SMALL TITLE (UX_12 §2, render 12/5/2026): the phone's Next step names
    its event on one line once the large title has scrolled away. Over the top
    of the page, not in the flow, so nothing moves when it shows; 44px tall,
-   the page color and the tab bar's hairline. Its insets (--ctitle-keys, 116px)
-   clear the two 44px round keys at the top right of every phone tab (Settings,
-   then Search, UX_12): the name is centered between equal insets and never runs
-   under either. */
+   the page color and the tab bar's hairline. The name is left-aligned, flush
+   with the page's text (left inset --ctitle-edge); its right inset
+   (--ctitle-keys, 116px) clears the two 44px round keys at the top right of
+   every phone tab (Settings, then Search, UX_12), so it never runs under either. */
 .stagewrap[data-shell="new"]{ --ctitle-h:44px; --ctitle-edge:20px; --ctitle-keys:calc(var(--ctitle-edge) + 2 * var(--ctitle-h) + var(--sp-2)); }
 .stagewrap[data-shell="new"] > .shell-ctitle{ position:absolute; top:0; left:0; right:0; z-index:31; box-sizing:border-box;
-  height:calc(var(--ctitle-h) + env(safe-area-inset-top,0px)); padding:env(safe-area-inset-top,0px) var(--ctitle-keys) 0;
-  display:flex; align-items:center; justify-content:center; background:var(--bg); border-bottom:1px solid var(--line-soft);
+  height:calc(var(--ctitle-h) + env(safe-area-inset-top,0px)); padding:env(safe-area-inset-top,0px) var(--ctitle-keys) 0 var(--ctitle-edge);
+  display:flex; align-items:center; justify-content:flex-start; background:var(--bg); border-bottom:1px solid var(--line-soft);
   opacity:0; transform:translateY(-6px); pointer-events:none; transition:opacity .18s var(--ease-out), transform .18s var(--ease-out); }
 .stagewrap[data-shell="new"] > .shell-ctitle.on{ opacity:1; transform:none; pointer-events:auto; }
-.shell-ctitle-b{ max-width:100%; min-height:44px; margin:0; padding:0 4px; background:none; border:0; color:var(--ink); font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.shell-ctitle-b{ max-width:100%; min-height:44px; margin:0; padding:0 4px 0 0; text-align:left; background:none; border:0; color:var(--ink); font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .shell-ctitle-t{ display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:17px; font-weight:800; letter-spacing:-.01em; line-height:1.2; }
 @media (prefers-reduced-motion: reduce){ .stagewrap[data-shell="new"] > .shell-ctitle{ transition:none; transform:none; } }
 /* Search in the small title (owner-approved option 1, PR #495): the one button,
