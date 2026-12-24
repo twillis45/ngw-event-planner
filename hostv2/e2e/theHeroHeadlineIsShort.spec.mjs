@@ -8,21 +8,10 @@
 //   3. exactly one lit key (isLitKey in fixtures.mjs: one definition, owner rulings 12/24/2026), and the keys sit in one row (stacked only where the width forces it at 390).
 // HERO_PHASE=before|after writes the numbers to review-artifacts/hero-copy/data/<phase>.json; HERO_SHOTS=<dir> writes the hero crops.
 import fs from 'node:fs';
-import { test, expect, settled, dateIn, litKeyInPage } from './fixtures.mjs';
+import { test, expect, settled, litKeyInPage, HERO_SEEDS as SEEDS } from './fixtures.mjs';
 
 const OUT = new URL('../review-artifacts/hero-copy/data/', import.meta.url).pathname; fs.mkdirSync(OUT, { recursive: true });
 const PHASE = process.env.HERO_PHASE || '';
-const g = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email: 'g' + n + '@example.com' });
-const base = (o) => ({ createdAt: new Date(Date.now() - 30 * 864e5).toISOString(), guestMode: 'list', guestEstimate: 6, guestCountSource: 'host', guests: Array.from({ length: 6 }, (_, i) => g(i, i < 3 ? 'Yes' : 'Pending')), vendors: [], budget: [], timeline: [], venue: 'The Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', venueCity: 'Springfield, VA', ...o });
-const only = (id, task) => [{ id: `pbt-${id}-${task}`, task, leadDays: 30, week: '4 weeks out', done: false, owner: '', category: 'planning', phase: 'planning' }];
-const SEEDS = {
-  trip: base({ id: 'p-trip', name: 'Cancun Couples Trip', type: 'Couples Trip', date: dateIn(120), endDate: dateIn(125), venueCity: 'Cancún', venueState: '', venueCountry: 'MX', isDestination: true, foodChoices: { budget: 'Decide the budget together first' }, totalBudget: 6500 }),
-  cookout: base({ id: 'p-cook', name: 'Winter Cookout', type: 'The Cookout', date: dateIn(4), totalBudget: 600 }),
-  wedding: base({ id: 'p-wed', name: 'The Wedding', type: 'Wedding', date: dateIn(150), guestEstimate: 80, totalBudget: 30000 }),
-  longJuneteenth: base({ id: 'p-jt', name: 'Juneteenth Cookout', type: 'Juneteenth Cookout', date: dateIn(3), totalBudget: 600, timeline: only('p-jt', 't_moment') }),
-  longPassport: base({ id: 'p-pp', name: 'Passport Trip', type: 'Couples Trip', date: dateIn(40), endDate: dateIn(45), venueCity: 'Paris', venueCountry: 'FR', isDestination: true, totalBudget: 6500, timeline: only('p-pp', 't_passport_valid') }),
-  longEurope: base({ id: 'p-eu', name: 'Europe Trip', type: 'Couples Trip', date: dateIn(40), endDate: dateIn(45), venueCity: 'Rome', venueCountry: 'IT', isDestination: true, totalBudget: 6500, timeline: only('p-eu', 't_europe_entry') }),
-};
 const VPS = [{ w: 1440, h: 900 }, { w: 1180, h: 820 }, { w: 820, h: 1180 }, { w: 390, h: 844 }];
 const results = [];
 

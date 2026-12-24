@@ -1359,3 +1359,19 @@ export const openSpacePage = async (page) => {
   await expect(kit, 'the Space part page is up').toHaveCount(1);
   return kit;
 };
+
+// THE MADE-UP PLANS THE HERO SPECS SHARE (moved here from theHeroHeadlineIsShort.spec.mjs, production fix L1, 12/24/2026, so a second spec reads them instead of copying them): a couples trip, a cookout, a wedding and the three longest playbook steps.
+export const HERO_SEEDS = (() => {
+const g = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email: 'g' + n + '@example.com' });
+const base = (o) => ({ createdAt: new Date(Date.now() - 30 * 864e5).toISOString(), guestMode: 'list', guestEstimate: 6, guestCountSource: 'host', guests: Array.from({ length: 6 }, (_, i) => g(i, i < 3 ? 'Yes' : 'Pending')), vendors: [], budget: [], timeline: [], venue: 'The Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', venueCity: 'Springfield, VA', ...o });
+const only = (id, task) => [{ id: `pbt-${id}-${task}`, task, leadDays: 30, week: '4 weeks out', done: false, owner: '', category: 'planning', phase: 'planning' }];
+const SEEDS = {
+  trip: base({ id: 'p-trip', name: 'Cancun Couples Trip', type: 'Couples Trip', date: dateIn(120), endDate: dateIn(125), venueCity: 'Cancún', venueState: '', venueCountry: 'MX', isDestination: true, foodChoices: { budget: 'Decide the budget together first' }, totalBudget: 6500 }),
+  cookout: base({ id: 'p-cook', name: 'Winter Cookout', type: 'The Cookout', date: dateIn(4), totalBudget: 600 }),
+  wedding: base({ id: 'p-wed', name: 'The Wedding', type: 'Wedding', date: dateIn(150), guestEstimate: 80, totalBudget: 30000 }),
+  longJuneteenth: base({ id: 'p-jt', name: 'Juneteenth Cookout', type: 'Juneteenth Cookout', date: dateIn(3), totalBudget: 600, timeline: only('p-jt', 't_moment') }),
+  longPassport: base({ id: 'p-pp', name: 'Passport Trip', type: 'Couples Trip', date: dateIn(40), endDate: dateIn(45), venueCity: 'Paris', venueCountry: 'FR', isDestination: true, totalBudget: 6500, timeline: only('p-pp', 't_passport_valid') }),
+  longEurope: base({ id: 'p-eu', name: 'Europe Trip', type: 'Couples Trip', date: dateIn(40), endDate: dateIn(45), venueCity: 'Rome', venueCountry: 'IT', isDestination: true, totalBudget: 6500, timeline: only('p-eu', 't_europe_entry') }),
+};
+  return SEEDS;
+})();

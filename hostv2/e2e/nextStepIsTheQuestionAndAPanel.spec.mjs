@@ -10,7 +10,7 @@
 //   under 1280      the same, stacked under the question.
 // The default shell and the phone do not change (the negative controls below).
 // Made-up plans; the sample plan is the shipped test-day-before-vendors.
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, HERO_SEEDS } from './fixtures.mjs';
 
 const NEW_PLAN = { id: 'b-new', name: 'Thanksgiving at the Lanes', type: 'Thanksgiving Hosting', date: dateIn(18),
   startTime: '16:00', startTimeSource: 'host', venue: 'Home', venueKind: 'home', venueAddress: '12 Oak St, Austin, TX', venueCity: 'Austin, TX',
@@ -23,7 +23,7 @@ const DAY_OF = { id: 'b-dayof', name: 'Maya’s 40th Birthday', type: 'Birthday'
     { id: 'r3', time: '19:00', segment: 'Dinner' }, { id: 'r4', time: '20:00', segment: 'Cake and toasts' }, { id: 'r5', time: '21:30', segment: 'Wrap up' }],
   createdAt: '2027-01-10T12:00:00.000Z' };
 
-const boot = async (page, { w, h, ev = null, shell = true, clock = null, neu = false }) => {
+const boot = async (page, { w, h, ev = null, shell = true, clock = null }) => {
   if (clock) await page.clock.install({ time: clock });
   await page.setViewportSize({ width: w, height: h });
   await page.addInitScript(([e]) => {
@@ -35,7 +35,7 @@ const boot = async (page, { w, h, ev = null, shell = true, clock = null, neu = f
   }, [ev]);
   // shell: false is the old shell, ?shell=old, kept one release more (the new
   // shell is the default since 12/1/2026).
-  await page.goto(shell ? '?elegant=1&shell=new' + (neu ? '&neu=1&noanalytics=1' : '') : '?elegant=1&shell=old');
+  await page.goto(shell ? '?elegant=1&shell=new' : '?elegant=1&shell=old');
   await settled(page);
 };
 
@@ -97,14 +97,33 @@ test('1194: under 1280 the panel’s contents stack under the question', async (
 
 // ONE DOOR TO THE OTHER CALLS (production fix L1, 12/24/2026; owner 12/1/2026: the panel's Calls row is "the same door as the question's own link").
 // Where the panel is drawn beside or under the question, its Calls row is the door and the card's link is not drawn; where no panel is
-// drawn (the phone), the card's link is the door. A second door was a second row of keys under the headline (theHeroHeadlineIsShort).
-for (const [w, h, neu] of [[390, 844, true], [820, 1180, true], [1180, 820, true], [1194, 834, false], [1440, 900, false], [1920, 1080, false]]) {
-  test(`${w}x${h}${neu ? ' (depth look)' : ''}: the other calls have one door, never two`, async ({ page }) => {
-    await boot(page, { w, h, neu });
-    if (neu) { await page.waitForTimeout(1200); if (await page.locator('[data-neu-calm-go]').count()) await page.locator('[data-neu-calm-go]').click(); }
-    const doors = [];
-    for (const sel of ['[data-calls-link]', '[data-panel-calls]']) if (await shown(page, sel)) doors.push(sel);
-    expect(doors, 'the visible doors to Calls to make, in the question and in the panel').toHaveLength(1);
+// drawn (the phone), the card's link is the door. MEASURED, not looked at: exactly one door is visible, it is named "Calls to make", it lies
+// inside the viewport at rest, and nothing (the bottom dock, a plate) is on top of it: elementFromPoint at its center and four corners.
+const doorAtRest = (page) => page.evaluate(() => {
+  const vis = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && e.checkVisibility();
+  const doors = [...document.querySelectorAll('[data-calls-link], [data-panel-calls]')].filter(vis);
+  const d = doors[0]; if (!d) return { n: doors.length };
+  const r = d.getBoundingClientRect(); const pts = [[.5, .5], [.02, .1], [.98, .1], [.02, .9], [.98, .9]].map(([x, y]) => [r.left + r.width * x, r.top + r.height * y]);
+  return { n: doors.length, name: d.textContent.replace(/\s+/g, ' ').trim(), inView: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth,
+    covered: pts.filter(([x, y]) => { const t = document.elementFromPoint(x, y); return !t || !(d === t || d.contains(t)); }).length };
+});
+const DOOR_CASES = [[390, 844, 'trip'], [1194, 834, 'trip'], [1440, 900, 'trip'], [1920, 1080, 'trip'],
+  ...['cookout', 'longJuneteenth'].flatMap((seed) => ['dark', 'light'].flatMap((th) => [[820, 1180, seed, th], [1180, 820, seed, th]]))];
+for (const [w, h, seed, th] of DOOR_CASES) {
+  test(`${w}x${h}${th ? ` ${seed} ${th} (depth look)` : ''}: the other calls have one door, named, in view and uncovered`, async ({ page }) => {
+    if (th) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.addInitScript(([e, t]) => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
+        localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id); localStorage.setItem('ngw-theme', t);
+        localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); }, [HERO_SEEDS[seed], th]);
+      await page.goto('./?neu=1&noanalytics=1&theme=' + th); await settled(page); await page.waitForTimeout(1900);
+      if (await page.locator('[data-neu-calm-go]').count()) await page.locator('[data-neu-calm-go]').click();
+      await expect(page.locator('h2.ask').first()).toBeVisible({ timeout: 15000 }); await page.waitForTimeout(700);
+    } else await boot(page, { w, h });
+    const d = await doorAtRest(page);
+    expect(d.n, 'the visible doors to Calls to make, in the question and in the panel').toBe(1);
+    expect(d.name).toMatch(/^Calls to make/);
+    if (th) { expect(d.inView, 'the door is inside the viewport at rest').toBe(true); expect(d.covered, 'points of the door with something on top of them').toBe(0); }
   });
 }
 
