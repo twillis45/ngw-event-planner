@@ -4,6 +4,7 @@
 // insurer and the policy number. All typed by the host, saved on the plan; nothing is looked up or sent. Pure parts: lib/tripArrangements.
 import { useState } from 'react';
 import { PartRows } from '@app/guestsKit/PartPage.jsx';
+import { whyOff, WhyOff } from './whyOff.jsx';
 import { GROUND_KINDS, groundKindLabel, groundBookings, addGround, removeGround, insuranceOf, insurancePatch, arrangementLines } from '@app/lib/tripArrangements';
 
 const usWhen = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
@@ -30,15 +31,17 @@ export default function TripArrangements({ event, patch }) {
           <label className="pt-f"><span className="pt-l">Company</span><input className="cc-in" value={f.name} onChange={set('name')} aria-label="Company" /></label>
           <label className="pt-f"><span className="pt-l">Confirmation number</span><input className="cc-in" value={f.confirmation} onChange={set('confirmation')} aria-label="Confirmation number" /></label>
           <label className="pt-f"><span className="pt-l">Pickup, day and time</span><input className="cc-in" type="datetime-local" value={f.when} onChange={set('when')} aria-label="Pickup day and time" /></label>
-          <span className="cc-adds"><button type="button" className="mini" data-arr-save="ground" onClick={saveGround} disabled={!f.name.trim()}>Save this booking</button>
+          <span className="cc-adds"><button type="button" className="mini" data-arr-save="ground" onClick={saveGround} {...whyOff('why-save-ground', !f.name.trim(), 'Type the company first.')}>Save this booking</button>
             <button type="button" className="mini" onClick={() => setAdding(false)}>Cancel</button></span>
+          <WhyOff id="why-save-ground" off={!f.name.trim()}>Type the company first.</WhyOff>
         </div>
       ) : <button type="button" className="tb-link tb-add" data-arr-add="ground" onClick={() => setAdding(true)}>{rows.length ? 'Add another ride or rental' : 'Add a rental car, a shuttle, a train or parking'}</button>}
       <h2 className="psh">Travel insurance</h2>
       <div className="pt-plate cc-form" data-arr-form="cover">
         <label className="pt-f"><span className="pt-l">Insurer</span><input className="cc-in" value={cover.name} onChange={(e) => setCover({ ...cover, name: e.target.value })} aria-label="Insurer" /></label>
         <label className="pt-f"><span className="pt-l">Policy number</span><input className="cc-in" value={cover.policy} onChange={(e) => setCover({ ...cover, policy: e.target.value })} aria-label="Policy number" /></label>
-        <span className="cc-adds"><button type="button" className="mini" data-arr-save="cover" disabled={!cover.name.trim()} onClick={() => patch(insurancePatch(event, cover), 'Saved')}>Save the cover</button></span>
+        <span className="cc-adds"><button type="button" className="mini" data-arr-save="cover" {...whyOff('why-save-cover', !cover.name.trim(), 'Type the insurer first.')} onClick={() => patch(insurancePatch(event, cover), 'Saved')}>Save the cover</button></span>
+        <WhyOff id="why-save-cover" off={!cover.name.trim()}>Type the insurer first.</WhyOff>
       </div>
     </div>
   );
