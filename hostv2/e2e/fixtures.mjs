@@ -976,7 +976,8 @@ export const passRow = (page) => page.locator('.nav-pass, .tt-index-pass, .srail
 // in the shell's action slot, [data-shell-cta], beside or under the question
 // (oneLitButtonOnTheBoard counts the slot as the hero). `sel` narrows both,
 // e.g. heroButtons(page, '.cta:not(.soft)').
-export const heroButtons = (page, sel = '') => page.locator(`.escreen.on button${sel}, [data-shell-cta] button${sel}`);
+export const heroButtonsSelector = (sel = '') => `.escreen.on button${sel}, [data-shell-cta] button${sel}`;
+export const heroButtons = (page, sel = '') => page.locator(heroButtonsSelector(sel));
 // THE VENDOR CARDS ARE ONE TAP DOWN (the part page is the default since
 // 12/1/2026; ?parts=old keeps the sheet as the door). "People you're hiring"
 // opens its part page; every card, the workstream chips, search, lenses and the

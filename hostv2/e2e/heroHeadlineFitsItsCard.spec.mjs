@@ -13,7 +13,7 @@
 // is visible at scrollTop 0 and the headline and the keys are on screen together without scrolling (owner 12/15, desktop Chrome: the
 // first lines of the headline were scrolled off the top); and NOTHING IS CLIPPED (the text is unchanged, so the whole label must still be readable: no line clamp).
 // Made-up plan only (@example.com). Mobile excluded in playwright.config.mjs (its own viewports).
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, heroButtons, heroButtonsSelector } from './fixtures.mjs';
 import fs from 'node:fs';
 // HERO_HEAD_MAX is read from its one home (the lib module imports extensionless paths, which a spec cannot load)
 const HERO_HEAD_MAX = +/export const HERO_HEAD_MAX = (\d+)/.exec(fs.readFileSync(new URL('../../src/lib/heroAsk.js', import.meta.url), 'utf8'))[1];
@@ -82,7 +82,7 @@ for (const look of ['neu', 'default']) for (const theme of ['dark', 'light']) {
       expect.soft(m.right, 'inside the viewport on the right').toBeLessThanOrEqual(vp.w);
       if (look !== 'neu') return;
       // THE WHOLE HERO, at scrollTop 0 on the real scroll container (an inner element or the window): headline top, keys bottom, card top to hint bottom.
-      const fit = await page.evaluate(() => {
+      const fit = await page.evaluate((litSel) => {
         const askEl = [...document.querySelectorAll('h2.ask')].find((e) => /^Buy the turkey/.test(e.textContent));
         const scrollers = []; for (let n = askEl; n; n = n.parentElement) { const o = getComputedStyle(n).overflowY; if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight + 1) scrollers.push(n); }
         const root = document.scrollingElement; if (root.scrollHeight > root.clientHeight + 1) scrollers.push(root);
@@ -91,7 +91,9 @@ for (const look of ['neu', 'default']) for (const theme of ['dark', 'light']) {
         const card = askEl.closest('.hero') || askEl.closest('.escreen');
         const own = (e) => [...e.childNodes].filter((c) => c.nodeType === 3).map((c) => c.textContent).join('').trim();
         const hint = [...document.querySelectorAll('body *')].find((e) => /^does it$/i.test(own(e)) && e.getClientRects().length);
-        const keys = ['Open the list', 'Mark done'].map((t) => [...card.querySelectorAll('button')].find((b) => (b.textContent || '').trim() === t));
+        // THE LIT KEY IS FOUND BY WHAT IT IS, NOT BY ITS WORDS (owner 12/16/2026: the one lit key names the next work, so its label is the step's own, here "Buy the turkey"): the hero's one .cta that is not soft, wherever the shell draws it (fixtures heroButtonsSelector).
+        const lit = document.querySelector(litSel);
+        const keys = [lit, ...['Mark done'].map((t) => [...card.querySelectorAll('button')].find((b) => (b.textContent || '').trim() === t))];
         const a = askEl.getBoundingClientRect(), c = card.getBoundingClientRect();
         // fixed chrome that sits over the bottom of the screen (the phone's tab bar): the card must clear it
         let chrome = innerHeight; for (const e of document.querySelectorAll('.shell-tabs, body *')) { const cs = getComputedStyle(e); if (cs.position !== 'fixed' && !e.matches('.shell-tabs')) continue; const r = e.getBoundingClientRect(); if (r.width > innerWidth * 0.5 && r.height > 20 && r.top > innerHeight * 0.5 && (e.matches('.shell-tabs') || r.bottom >= innerHeight - 1)) chrome = Math.min(chrome, r.top); }
@@ -99,23 +101,23 @@ for (const look of ['neu', 'default']) for (const theme of ['dark', 'light']) {
         const strip = [...document.querySelectorAll('body *')].filter((e) => /^Plan parts/.test(own(e)) && e.getClientRects().length && e.getBoundingClientRect().top > kb - 1).map((e) => (e.closest('button, [class*="prog"], li, div') || e).getBoundingClientRect().bottom);
         const heroBottom = Math.max(kb, hint ? hint.getBoundingClientRect().bottom : 0, ...strip);
         return { scrollers: info, heroBottom, askTop: a.top, askBottom: a.bottom, keysBottom: Math.max(...keys.map((k) => (k ? k.getBoundingClientRect().bottom : 0))), cardTop: c.top, cardBottom: c.bottom, hintBottom: hint ? hint.getBoundingClientRect().bottom : null, cardCls: card.className, what: [...document.querySelectorAll('[data-dn-prog-line], .hero.elegant ~ *')].slice(0, 3).map((e) => e.className + ':' + Math.round(e.getBoundingClientRect().top) + '-' + Math.round(e.getBoundingClientRect().bottom)), chrome };
-      });
+      }, heroButtonsSelector('.cta:not(.soft)'));
       console.log('HEROFIT ' + look + ' ' + theme + ' ' + vp.w + 'x' + vp.h + ' ' + JSON.stringify(fit));
       expect.soft(fit.askTop, 'the headline starts on screen at scrollTop 0').toBeGreaterThanOrEqual(0);
       expect.soft(fit.keysBottom, 'the keys are on screen with the headline, nothing scrolled (chrome starts at ' + fit.chrome + ')').toBeLessThanOrEqual(fit.chrome);
       expect.soft(fit.heroBottom, 'the whole hero (headline, late line, keys, the Plan parts strip, the "does it" hint where there is one) ends above the chrome at ' + fit.chrome).toBeLessThanOrEqual(fit.chrome);
       // The late line and the keys: on the first screen where the screen is tall enough to hold a card (820x1180, 1440x900), 44px keys everywhere.
       const late = page.locator('.hero.elegant').getByText(/^\d+ days? late$/).first();
-      const open = page.getByRole('button', { name: 'Open the list', exact: true }).first();
+      const open = heroButtons(page, '.cta:not(.soft)').first();
       const done = page.getByRole('button', { name: 'Mark done', exact: true }).first();
       await expect(late, '"N days late" is on the card').toBeVisible();
-      for (const [name, loc] of [['late line', late], ['Open the list', open], ['Mark done', done]]) {
+      for (const [name, loc] of [['late line', late], ['the lit key', open], ['Mark done', done]]) {
         await expect(loc, name).toBeVisible();
         const r = await loc.evaluate((el) => { const b = el.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, h: b.height }; });
         if (vp.w === 820 || vp.w === 1440) { expect.soft(r.top, name + ' top is on the first screen').toBeGreaterThanOrEqual(0); expect.soft(r.bottom, name + ' bottom is on the first screen').toBeLessThanOrEqual(vp.h); }
         console.log('KEY ' + vp.w + 'x' + vp.h + ' ' + name + ' ' + Math.round(r.h) + 'px');
         // "Mark done" is a quiet .mini key, 32px tall by its own rule: a separate defect from the size (reported, not part of this fix).
-        if (name === 'Open the list') expect(r.h, name + ' is at least 44px tall').toBeGreaterThanOrEqual(44);
+        if (name === 'the lit key') expect(r.h, name + ' is at least 44px tall').toBeGreaterThanOrEqual(44);
       }
     });
   }
