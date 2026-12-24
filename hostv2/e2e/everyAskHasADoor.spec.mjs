@@ -83,7 +83,8 @@ const STEPPER = /^([−+\-]|\d+|fewer guests|more guests)$/i;
 // 'option' ask (they are its option rows); a 'field' ask is answered by a field or a picker button, never by a stepper or a chip.
 export const answersAsk = (c, answer) => {
   if (NOT_AN_ANSWER.test(c.name)) return false;
-  if (answer === 'count') return c.field || c.chip || STEPPER.test(c.name) || /^lock \d+ in\b/i.test(c.name);
+  // "Set it at N — …" is the final and the catering count's own answer (the lit key commits a number; owner 12/24/2026, one lit key), as "Lock N in" is the headcount's.
+  if (answer === 'count') return c.field || c.chip || STEPPER.test(c.name) || /^lock \d+ in\b/i.test(c.name) || /^set it at \d+ — /i.test(c.name);
   if (answer === 'option') return !c.field && !STEPPER.test(c.name);
   if (answer === 'field') return c.field || (!c.chip && !STEPPER.test(c.name));
   return false;
