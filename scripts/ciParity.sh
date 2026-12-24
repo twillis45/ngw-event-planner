@@ -31,7 +31,7 @@ TREE=$(git rev-parse 'HEAD^{tree}'); HEADSHA=$(git rev-parse HEAD)
 TMP=$(mktemp -d)
 trap '[ -n "${CI_PARITY_LOGS:-}" ] && mkdir -p "$CI_PARITY_LOGS" && cp "$TMP"/log-* "$CI_PARITY_LOGS"/ 2>/dev/null; rm -rf "$TMP"' EXIT INT TERM
 # actions/checkout@v4 defaults: one commit deep, no tags.
-git clone -q --no-local --no-tags --depth 1 "file://$SRC" "$TMP/c" || exit 2
+git -c advice.detachedHead=false clone -q --no-local --no-tags --depth 1 "file://$SRC" "$TMP/c" || exit 2
 C=$TMP/c
 [ "$(git -C "$C" rev-parse HEAD)" = "$HEADSHA" ] || { echo "REFUSED: clone is not at HEAD"; exit 2; }
 ln -s "$SRC/node_modules" "$C/node_modules"; ln -s "$SRC/hostv2/node_modules" "$C/hostv2/node_modules"
