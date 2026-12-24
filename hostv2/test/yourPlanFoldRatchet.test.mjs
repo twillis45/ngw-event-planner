@@ -19,9 +19,8 @@ const lacksHelper = (f) => FOLDED.test(code(f)) && !/\bunfoldYourPlanMore\b/.tes
 const namesMore = (f) => /data-yp-more/.test(code(f));
 
 // Rule 1: reads a folded row without the helper.
-const UNFOLDED_ROW = [
-  'deskAfterMoneyAndPlan.spec.mjs',     // asserts desktop does/does not draw the folded rows (owner spec ruling pending, review 12/24); not a navigation
-];
+// Empty (12/24/2026): deskAfterMoneyAndPlan was the last entry; its approved rewrite ("every door, no More") no longer reads a folded row, so it left the list.
+const UNFOLDED_ROW = [];
 // Rule 2: names the More tile itself (a hand-rolled unfold, or an assertion about the tile). Today's files, pre-helper.
 const NAMES_MORE = [
   '_shouldClickScan.spec.mjs',                     // opens More to scan the rows: hand-rolled unfold
