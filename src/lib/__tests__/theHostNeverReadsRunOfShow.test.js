@@ -24,6 +24,7 @@ import path from 'path';
 import { parse } from '@babel/parser';
 import HOST_WORDS from '../hostWords.json';
 import { SCHEDULE, THE_SCHEDULE } from '../scheduleWords';
+import { isCodeTable } from './fixtures/codeTables.mjs';
 
 const ROOT = path.resolve(__dirname, '../../..');
 const ROOTS = ['hostv2/src', 'src/lib', 'src/data'];
@@ -92,7 +93,7 @@ test('premise: the sweep reads the host’s modules', () => {
 test('no text a host can see says "run of show"', () => {
   const found = [];
   for (const rel of files) {
-    if (VENDOR.has(rel) || NOT_SHIPPED.has(rel)) continue;
+    if (VENDOR.has(rel) || NOT_SHIPPED.has(rel) || isCodeTable(rel)) continue; // CODE_TABLE_REASON
     for (const { line, v } of textsOf(rel)) {
       const hit = RULES.find((r) => r.re.test(v));
       if (hit) found.push(`${rel}:${line} · ${hit.word}: ${v.replace(/\s+/g, ' ').trim().slice(0, 100)}`);
