@@ -12126,7 +12126,8 @@ export default function HostShellV2() {
   const renderVenueKinds = () => (neuOn(window.location.search)
     ? <div style={{ marginTop: 'var(--sp-3)' }}><NeuVenueKeys on={null} trip={isTripEvent(event)} kinds={venueKindsFor(event)} onPick={(k) => { const x = venueKindsFor(event).find((y) => y.value === k); patchEvent(confirmVenue(event, { kind: k }), isTripEvent(event) ? x.tripMsg : x.msg); }} /></div>
     : <div className="kind-keys" style={{ display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' }}>{venueKindsFor(event).map((x) => <button key={x.value} className="mini" onClick={() => patchEvent(confirmVenue(event, { kind: x.value }), x.sheetMsg)}>{x.sheetLabel}</button>)}</div>);
-  const renderEditor = (a) => {
+  // `lit`: only the hero's own ask asks for the lit key (owner 12/24/2026, "Next step can be an input": an input ask's one primary is the lit key while Save waits, the reason printed). Expanded non-hero rows keep the mini key.
+  const renderEditor = (a, { lit = false } = {}) => {
     const kind = wiredKind(a);
     if (kind === 'venue') {
       return (
@@ -12139,7 +12140,7 @@ export default function HostShellV2() {
           {/* THE KIND BEFORE THE PLACE (owner 12/20/2026): nothing said about it, so the hero asks the kind (the Venue page's own keys, one list) and the name field comes after. */}
           {venueFor(event).kindState === 'unanswered'
             ? <>{renderVenueKinds()}<div style={{ marginTop: 'var(--sp-2)' }}>{sortVenueBtn}</div></>
-            : renderVenueCapture({ ctaClass: 'mini', wrapClass: 'actions-row', wrapStyle: { alignItems: 'flex-end', marginTop: 'var(--sp-2)' }, autoFocus: true })}
+            : renderVenueCapture({ ctaClass: lit ? 'cta' : 'mini', wrapClass: 'actions-row', wrapStyle: { alignItems: 'flex-end', marginTop: 'var(--sp-2)' }, autoFocus: true })}
         </>
       );
     }
@@ -15954,7 +15955,7 @@ export default function HostShellV2() {
                           : null;
                         return why ? <p className="grounding" style={{ margin: 'var(--sp-1) 0 0' }}>{why}</p> : null;
                       })()}
-                      {(editor === key || (isHero && !!wired && !decHeroActions)) && <div className="editor-slot">{dayKey ? toShellCta(<div className="actions-row"><button className="cta" onClick={() => setSheet(dayKeyTiles ? { kind: 'date' } : { kind: 'date', day: true })}>{PICK_THE_DAY}</button></div>) : renderEditor(a)}</div>}
+                      {(editor === key || (isHero && !!wired && !decHeroActions)) && <div className="editor-slot">{dayKey ? toShellCta(<div className="actions-row"><button className="cta" onClick={() => setSheet(dayKeyTiles ? { kind: 'date' } : { kind: 'date', day: true })}>{PICK_THE_DAY}</button></div>) : renderEditor(a, { lit: isHero })}</div>}
                       {decHeroActions}
                       <div className="actions-row" style={{ alignItems: 'center' }}>
                         {/* COI: the hero IS the action — RESOLVE IN PLACE, no "Take me to" (host

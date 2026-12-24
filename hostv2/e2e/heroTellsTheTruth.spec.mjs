@@ -255,7 +255,7 @@ const ASKS = {
   budget: { ev: Qv('budget', { totalBudget: undefined }), want: 'How much do you want to spend?', keys: ['[data-budget-plan]'] },
   'budget-over': { ev: Qv('over', { totalBudget: 100, budget: [{ id: 'b1', category: 'Food', label: 'Food', estimated: 900, actual: 900, amount: 900, paid: true }] }), want: 'Bring the plan inside your budget.', keys: ['.cta'] },
   guests: { ev: Qv('guests', { guests: [], guestEstimate: 0 }), want: 'Add who’s coming.', keys: ['input.bigval-input'] },
-  location: { ev: Qv('town', { venue: '', venueAddress: '', venueConfirmed: false }), want: 'Add your address.', keys: ['input.field', 'button.mini'] },
+  location: { ev: Qv('town', { venue: '', venueAddress: '', venueConfirmed: false }), want: 'Add your address.', keys: ['input.field', 'button.cta'] },
   // Owner ruling 12/22-23/2026: a plan with no day lights ONE key and the hero holds no date input, so the ask's key is the lit .cta ("Pick the day", opens the day sheet), not input.field.
   date: { ev: Qv('date', { date: '' }), want: 'Add the day.', keys: ['.cta'] },
   'start-time': { ev: Qv('start', { startTime: '', startTimeSource: '' }), want: 'Confirm the start time.', keys: ['input[type="time"]', 'button.mini'] },
@@ -300,7 +300,7 @@ for (const [name, A] of Object.entries(ASKS)) for (const v of ['PL', 'PL2', 'PL3
 const KBD = [
   ['budget dial (couples)', 'couples', null, '.neu-bd-in', '.neu-bd-save', true],
   ['guest count', null, 'guests', 'input.bigval-input', null, false],
-  ['address', null, 'location', 'input.field', 'button.mini', false],
+  ['address', null, 'location', 'input.field', 'button.cta', false],
 ];
 for (const [label, plan, ask, fieldSel, keySel, needsTap] of KBD) for (const v of ['PL', 'PL2', 'PL3']) {
   test(`R3b keyboard ${label} ${VP[v].name}: the field and its key stay in view at 60 percent height`, async ({ browser }) => {
