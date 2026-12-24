@@ -74,7 +74,7 @@ const READERS = Object.freeze({
 
   // ── Planning. Sizing before RSVPs land is the product, not a leak. ───────
   'src/lib/lodgingIntel.js': { need: NEED.PLANNING, why: 'sizes the house search; the access count is separately provenance-gated via accessNeedsFor' },
-  'src/lib/inviteStay.js': { need: NEED.PLANNING, why: 'isPairTrip: is this a plan for two, to pick the stay wording; the number is never printed. Moved here from lodgingIntel.js unchanged' },
+  'src/lib/inviteStay.js': { need: NEED.PLANNING, why: 'isPairTrip: is this a plan for two, to pick the stay wording and withhold room-block terms from guests; the number is never printed. Moved here from lodgingIntel.js unchanged' },
   'src/lib/knowledge/lodgingBasisLadder.js': { need: NEED.PLANNING, why: 'which basis the lodging number rests on' },
   'src/lib/crabPlan.js': { need: NEED.PLANNING, why: 'coverage advice only — cost is qty × host-entered pricePerUnit, never count-derived' },
   'src/lib/cvbIntel.js': { need: NEED.PLANNING, why: 'gates whether the room-block ask appears; the number is never printed into it' },
