@@ -589,8 +589,6 @@ export function applyStudioMatte(override) {
     const layers = [`inset ${G.ring}px ${G.ring}px 0 0 ${cm(G.ringMix[th].weak)}`, `inset -${G.ring}px -${G.ring}px 0 0 ${cm(G.ringMix[th].strong)}`, `inset 0 0 ${G.blur[th]}px ${G.spread[th]}px ${cm(G.glowMix[th])}`];
     if (G.spill.blur > 0) layers.push(`0 0 ${G.spill.blur}px ${G.spill.spread}px ${cm(G.spill.mix)}`);
     set('--neu-sel-glow', layers.join(', ')); }
-  // THE MONEY WELL'S BAND TONE (neuTokens.band; owner 12/24/2026): a percent multiplier on each band's own --tone, so the dark gauge is not the brightest slab.
-  set('--neu-band-scale', String(NEU_TOKENS.band.scale[isLight ? 'light' : 'dark'] / 100));
   // Words on a filled accent pill (owner 12/11 pop-up card): deep ink, 7:1 on the accent.
   set('--neu-c-on-accent', NEU.onAccent);
   // Focus rings draw in the focus token itself: ONE colour, so the ring that renders is the one the 3:1 gate (theDepthLookIsAccessible) measures.
