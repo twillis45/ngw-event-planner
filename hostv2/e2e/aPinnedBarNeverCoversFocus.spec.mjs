@@ -8,12 +8,20 @@ import { boot as bootFlights, pasteDrafts, withOptions, KEPT4 } from './flightsB
 
 test.beforeEach(({}, ti) => { test.skip(ti.project.name !== 'desktop'); });
 
-// focus the control like a keyboard (the page scrolls to it), then say how far it overlaps each pinned bar on screen: [] when none
+// reach the control with a real Tab (the page scrolls to it the way a keyboard user's does), then say how far it overlaps each pinned bar on screen: [] when none.
+// The key before it in tab order is focused first, then Tab is pressed; if Tab does not land on the control the cell fails rather than falling back to .focus().
 const overlaps = async (page, control) => {
-  await control.scrollIntoViewIfNeeded();
-  await page.keyboard.press('Shift');
-  await control.focus();
+  const before = await control.evaluate((el) => {
+    const tabbable = [...document.querySelectorAll('button, a[href], input, select, textarea, [tabindex]')].filter((e) => !e.disabled && e.tabIndex >= 0 && e.getClientRects().length && !e.closest('[inert]'));
+    const i = tabbable.indexOf(el);
+    if (i < 1) return false;
+    tabbable[i - 1].focus({ preventScroll: true });
+    return true;
+  });
+  expect(before, 'premise: a key comes before the control in tab order').toBe(true);
+  await page.keyboard.press('Tab');
   await page.waitForTimeout(400);
+  expect(await control.evaluate((el) => document.activeElement === el), 'Tab lands on the control').toBe(true);
   return control.evaluate((el) => {
     const a = el.getBoundingClientRect();
     return [...document.querySelectorAll('[data-covers-bar]')].filter((b) => b.getClientRects().length && !b.contains(el)).map((b) => b.getBoundingClientRect())
@@ -36,27 +44,27 @@ const underBar = async (page) => {
 };
 const pinned = (page) => page.evaluate(() => [...document.querySelectorAll('[data-covers-bar]')].filter((b) => b.getClientRects().length).map((b) => getComputedStyle(b).position).join());
 
-test('the morning: the row under the key, reached with Tab, is clear of the lit key at 390', async ({ page }) => {
+test('the morning: the row under the key, reached with a real Tab, is clear of the lit key at 390', async ({ page }) => {
   await bootMorning(page, { width: 390, height: 560 }, { theme: 'dark' }); await goToStage(page, 'The Day'); await settled(page); await page.waitForTimeout(500);
   expect(await pinned(page), 'premise: the lit key registered as a pinned bar').toBe('sticky');
   const rowsLoc = page.locator('[data-neu-day-morning] [data-dayof-item]');
   expect(await overlaps(page, await underBar(page)), 'the row under the key').toEqual([]);
 });
 
-test('Flights drafts: the fare under the Keep bar, reached with Tab, is clear of the Keep bar on an iPad held upright', async ({ page }) => {
+test('Flights drafts: the fare under the Keep bar, reached with a real Tab, is clear of the Keep bar on an iPad held upright', async ({ page }) => {
   const fl = await bootFlights(page, { w: 820, h: 560 }); await pasteDrafts(page, fl);
   expect(await pinned(page), 'premise: the Keep bar registered as a pinned bar').toContain('sticky');
   expect(await overlaps(page, await underBar(page)), 'the fare under the Keep bar').toEqual([]);
 });
 
-test('Flights compare: the fare under the panel sheet, reached with Tab, is clear of the panel sheet along the bottom (720 to 1023)', async ({ page }) => {
+test('Flights compare: the fare under the panel sheet, reached with a real Tab, is clear of the panel sheet along the bottom (720 to 1023)', async ({ page }) => {
   const fl = await bootFlights(page, { w: 820, h: 520, trip: withOptions(KEPT4) });
   await expect(fl).toHaveAttribute('data-flights-stage', 'compare');
   expect(await pinned(page), 'premise: the panel registered as a pinned bar').toContain('sticky');
   expect(await overlaps(page, await underBar(page)), 'the fare under the panel sheet').toEqual([]);
 });
 
-test('After: the control under its one button, reached with Tab, is clear of it', async ({ page }) => {
+test('After: the control under its one button, reached with a real Tab, is clear of it', async ({ page }) => {
   const ev = { id: 'e2e-after-cover', name: 'Rosa’s Harvest Dinner', type: 'Dinner Party', createdAt: '2026-10-01', date: dateIn(-2), startTime: '18:00', startTimeSource: 'host', venue: 'Elm Court Hall',
     venueAddress: '42 Elm Ct, Springfield, VA 22150', guestMode: 'list', guestEstimate: 3, guestCountSource: 'host', totalBudget: 1200,
     guests: [{ id: 'g1', name: 'Jordan Hale', rsvp: 'Yes', email: 'jordan@example.com' }, { id: 'g2', name: 'Dee Park', rsvp: 'Yes', email: 'dee@example.com' }, { id: 'g3', name: 'Sam Ortiz', rsvp: 'No', email: 'sam@example.com' }],
