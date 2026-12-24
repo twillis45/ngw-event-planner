@@ -15,6 +15,7 @@ test('December drops the bug-spray and sunscreen kit; July keeps it', () => {
   // intent is kept through the optional lines the plan carries: July keeps the warm-weather kit, December drops it.
   expect(hasKit('2026-07-12', '2026-07-08')).toBe(false);
   const optional = (date) => playbookFoodPlan(cookout(date)).optionalLines;
+  // The kit is the cookout's `p_comfort` line (bug spray, citronella, sunscreen, paper towels, whenChoice season warm).
   expect(optional('2026-07-12')).toBe(2);
   expect(optional('2026-12-12')).toBe(1);
   expect(optional('2026-07-12')).toBeGreaterThan(optional('2026-12-12'));
