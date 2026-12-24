@@ -123,3 +123,25 @@ describe('the headline over a step nothing has made late', () => {
     expect(heroAskFor(a, ev)).toBe('Catch up on this step.');
   });
 });
+
+// A condition that fits WITH its act stays on the headline; only a condition that would be cut at a word gives way to the act.
+// And five steps authored act-first speak their act in the headline (Opus review 12/24/2026).
+describe('a leading condition and the authored act-first steps', () => {
+  const { ALL_PLAYBOOKS } = require('../playbooks');
+  const headline = (type, id) => {
+    const t = ALL_PLAYBOOKS.find((p) => p.type === type).tasks.find((x) => x.id === id);
+    const label = String(t.label || t.task || t.title);
+    return heroAskFor({ taskId: t.id, category: 'decision', title: label + '.', stepTitle: label }, {});
+  };
+  test.each([
+    ['Quinceañera', 't_church', 'If holding a Mass, book the parish and priest.'],
+    ['Couples Trip', 't_cruise_extras', 'Before you book, ask what is not in the fare.'],
+  ])('%s %s keeps its condition when condition and act fit together', (type, id, ask) => { expect(headline(type, id)).toBe(ask); });
+  test.each([
+    ['Couples Trip', 't_insure_cfar', 'Check what Cancel For Any Reason pays before you add it.'],
+    ['Couples Trip', 't_surprise_confirm', 'Confirm your partner is free and wants to go before you pay.'],
+    ['Couples Trip', 't_cancel_policy', 'Check a rental’s cancellation policy before you pay.'],
+    ['Repast', 't_dishes_word', 'Thank each cook when you hand a dish back.'],
+    ['Retirement Party', 't_surprise_guest', 'Book travel and a quiet hold spot for any surprise guest.'],
+  ])('%s %s names its act', (type, id, ask) => { expect(headline(type, id)).toBe(ask); });
+});

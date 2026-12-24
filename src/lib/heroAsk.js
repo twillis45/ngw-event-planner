@@ -215,7 +215,7 @@ export function heroHeadline(words) {
   // A HEADLINE NAMES THE ACT, NEVER ONLY ITS CONDITION (owner screenshot 11/18/2026 class; "If it is not at your place." named no act). When the clause that
   // fits is just a leading If/When/Before/After clause, the headline is the act after its comma, cut at that act's first clause break; heroRecord keeps the condition.
   const sp = splitLeadingCondition(text);
-  if (sp && (lead === sp.condition || sp.condition.length < CLAUSE_MIN)) { const act = shortLead(sp.act, max, max, true); lead = act.charAt(0).toUpperCase() + act.slice(1); }
+  if (sp && (lead === sp.condition || /…$/.test(lead))) { const act = shortLead(sp.act, max, max, true); lead = act.charAt(0).toUpperCase() + act.slice(1); }
   return lead ? normalizeAsk(/…$/.test(lead) ? lead : lead + '.') : null;
 }
 // "If it is not at your place, walk the kitchen: …" -> { condition: 'If it is not at your place', act: 'walk the kitchen: …' }. A condition has no colon (a
