@@ -41,10 +41,10 @@ import { googleTravelTs } from './googleTravelTs';
 import { DEST_LODGING_OPTIONS, kitchenFromLodgingPick } from './destLodgingOptions';
 import { stayType } from './stayTypes';
 import { HTTPS, lodgingPlatformFor, photoList, STAY_FROM_PICK, STAY_FROM_PLAN, isHostBookedRental, isPairTrip, inviteStayLine, guestsBookTheBlock } from './inviteStay';
-// Defined in the leaf inviteStay.js (a guest's invitation reads them and must not pull this engine); re-exported so every importer is unchanged.
-export { lodgingPlatformFor, photoList, STAY_FROM_PICK, STAY_FROM_PLAN, isHostBookedRental, isPairTrip, inviteStayLine, guestsBookTheBlock };
 import { buildTravelPlan } from './travelPlan';
 import { stayWords } from './stayWords';
+// Defined in the leaf inviteStay.js (a guest's invitation reads them and must not pull this engine); re-exported so every importer is unchanged.
+export { lodgingPlatformFor, photoList, STAY_FROM_PICK, STAY_FROM_PLAN, isHostBookedRental, isPairTrip, inviteStayLine, guestsBookTheBlock };
 // LOCAL calendar date, from the canonical formatter in ./dates. `toISOString()`
 // is UTC and slides a day whenever the two calendars disagree — measured at
 // TZ=Pacific/Kiritimati (UTC+14) on 2026-09-26.
