@@ -59,7 +59,14 @@ const CSS = path.join(HOSTV2, 'styles.css');
 // The depth look's own sheets (?neu=1, 12/8/2026): neu.css and neu-money.css hold the rules for the class names the
 // shell writes only behind the flag (meta-dot on The Day's walk, 12/9). Their rules count here too.
 // neu-shop.css holds the depth look's shopping rules (the ni-/nsh-/ns- classes behind ?neu=1).
-const EXTRA_CSS = ['shoppingList.css', 'shellLists.css', 'neu.css', 'neu-money.css', 'neu-shop.css'].map((f) => path.join(HOSTV2, f));
+// Every other stylesheet in hostv2/src counts too (12/24/2026): the list above had
+// grown stale (the depth look split into ~70 neu-*.css files), so 163 classes with
+// real rules read as phantoms. Reading the directory means a new sheet is seen the
+// day it lands, with no list to forget.
+const EXTRA_CSS = fs.readdirSync(HOSTV2)
+  .filter((f) => f.endsWith('.css') && f !== 'styles.css')
+  .sort()
+  .map((f) => path.join(HOSTV2, f));
 
 // ── Classes that are styled somewhere this test cannot see, or are not style
 //    hooks at all. Grown ONLY with a reason — an entry here is a promise that
@@ -85,7 +92,6 @@ const NOT_STYLE_HOOKS = new Set([
 //    braced expression and therefore inside this file's deliberate harvesting gap.
 //    All four now render a plain `.cta`, which is what they already looked like.
 const KNOWN_PHANTOMS = new Set([
-  'agenda',        // 1 use
   'cvb-brief',     // 1 use
   'draft-body',    // 1 use
   'latercard',     // 1 use
