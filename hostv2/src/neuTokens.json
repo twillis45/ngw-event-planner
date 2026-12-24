@@ -29,6 +29,10 @@
       ],
       "bottom": [
         [
+          1,
+          "well"
+        ],
+        [
           2,
           "shDeep"
         ]
@@ -402,6 +406,10 @@
     "keyMin": 64,
     "countMin": 72,
     "$ring": "A focus ring on a page-coloured halo (reviewer 12/12/2026): the halo reaches the ring's 2px offset, its 2px width and 3px beyond, so the ring is measured against the page and not against a neighbour, a progress segment or a key's own glow.",
+    "$raiseReach": "How far a raised plate's shadow reaches past its box: the raise offset 7 plus its blur 14 (shadow.raise), 21. A scroller that clips at its box (.app in the side-rail stage) is padded by this and pulled back by the same margin, so the shadow of a plate flush with its edge (Your plan's right panel) is not cut (Opus review 12/24/2026: clipped halo).",
+    "raiseReach": 21,
+    "$raiseSmReach": "The same for a small raised key (shadow.raiseSm): offset 4 plus blur 9, 13. A clip that must stay (a guest row's .swipe hides the action tray) is widened by this so the row's own shadow is drawn.",
+    "raiseSmReach": 13,
     "focusHalo": 7, "railMark": 3
   },
   "glass": {

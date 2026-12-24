@@ -31,7 +31,8 @@ const VPS = [{ w: 1440, h: 900 }, { w: 390, h: 844 }];
 
 // ONE SOURCE: the BIG list is read from the rule in src/neu-selected.css that gives a control --neu-sel-big (a second copy here would drift).
 const BIG = fs.readFileSync(new URL('../src/neu-selected.css', import.meta.url), 'utf8').match(/\[data-neu\] :is\((.*?)\)\{ --neu-sel: var\(--neu-sel-big\); \}/)[1];
-const collect = ({ exc, redproof, big }) => {
+const TRACK = fs.readFileSync(new URL('../src/neu-selected.css', import.meta.url), 'utf8').match(/\[data-neu\] :is\((.*?)\)\{ --neu-sel: var\(--neu-sel-track\); \}/)[1];   // BIG keys in a carved track: the ring on a flat face (no press)
+const collect = ({ exc, redproof, big, track }) => {
   const SEL = '[aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"]), .on, .is-on, .sel, .selected, .chosen, .is-selected, .is-active, .picked, [data-selected], [data-picked], [data-yp-sel]';
   const INTERACTIVE = 'button, a, label, summary, [role="button"], [role="radio"], [role="tab"], [role="option"], [role="switch"], [role="checkbox"], [role="menuitemradio"]';
   const root = document.querySelector('[data-neu]') || document.body;
@@ -71,17 +72,18 @@ const collect = ({ exc, redproof, big }) => {
     if (seen.has(k)) continue; seen.add(k);
     if (redproof && !out.length && !excepted) { el.style.setProperty('box-shadow', 'none', 'important'); el.style.setProperty('background', 'transparent', 'important'); el.setAttribute('data-os-redproof', '1'); }
     const a = look(el), b = sib ? look(sib) : null;
-    const isBig = el.matches(big);
+    const isBig = el.matches(big), isTrack = el.matches(track);
     let verdict;
     if (excepted) verdict = 'excepted';
     else if (b && a.sig === b.sig) verdict = 'dead';
-    else if (isBig && !(a.pressed && a.glow && !a.bar && !(b && (b.pressed || b.glow || b.bar)))) verdict = b ? 'differs' : 'lone';
+    else if (isTrack && !(a.glow && !a.pressed && !a.bar && !(b && (b.pressed || b.glow || b.bar)))) verdict = b ? 'differs' : 'lone';   // a key in a carved track: the ring on a flat face, not a well in a well
+    else if (isBig && !isTrack && !(a.pressed && a.glow && !a.bar && !(b && (b.pressed || b.glow || b.bar)))) verdict = b ? 'differs' : 'lone';
     else if (isBig) verdict = 'recipe';
     else if (a.glow) verdict = 'differs';
     else if (a.pressed && a.bar && !(b && (b.pressed || b.bar))) verdict = 'recipe';
     else verdict = b ? 'differs' : (a.pressed && a.bar ? 'recipe' : 'lone');
     const r = el.getBoundingClientRect();
-    out.push({ sig, lab, bs: verdict === 'differs' || verdict === 'lone' ? getComputedStyle(el).boxShadow.slice(0, 300) : undefined, verdict, big: isBig, glow: a.glow, pressed: a.pressed, bar: a.bar, sibPressed: b ? b.pressed : null, sibBar: b ? b.bar : null, hasSibling: !!b, excepted, box: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] });
+    out.push({ sig, lab, bs: verdict === 'differs' || verdict === 'lone' ? getComputedStyle(el).boxShadow.slice(0, 300) : undefined, verdict, big: isBig, track: isTrack, glow: a.glow, pressed: a.pressed, bar: a.bar, sibPressed: b ? b.pressed : null, sibBar: b ? b.bar : null, hasSibling: !!b, excepted, box: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] });
   }
   return { out, floor: { press: press.length, carve: carve.length, barColor, mark } };
 };
@@ -102,7 +104,7 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) {
     const all = []; let floor = null; let red = !!process.env.OS_REDPROOF;
     const here = async (id) => {
       await page.waitForTimeout(600);
-      const r = await page.evaluate(collect, { exc: EXC, redproof: red, big: BIG });
+      const r = await page.evaluate(collect, { exc: EXC, redproof: red, big: BIG, track: TRACK });
       floor = r.floor; if (red && r.out.length) red = false;
       for (const o of r.out) all.push({ screen: id, ...o });
     };
@@ -139,7 +141,7 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) {
     expect(all.filter((r) => !r.big && r.verdict === 'recipe').length, 'the crawl finds small controls wearing the bar').toBeGreaterThan(0);
     expect(all.length, 'the crawl found selected controls (a crawl that finds none proves nothing)').toBeGreaterThan(15);
     if (!REPORT) {
-      const bad = all.filter((r) => ['dead', 'differs', 'lone'].includes(r.verdict)).map((r) => r.verdict + ' ' + r.sig + ' "' + r.lab + '" on ' + r.screen + (r.pressed ? '' : ' [not pressed in]') + (r.big ? (r.glow ? '' : ' [no glow]') + (r.bar ? ' [has the bar]' : '') : (r.bar ? '' : ' [no bar]') + (r.glow ? ' [has the glow]' : '')));
+      const bad = all.filter((r) => ['dead', 'differs', 'lone'].includes(r.verdict)).map((r) => r.verdict + ' ' + r.sig + ' "' + r.lab + '" on ' + r.screen + (r.track ? (r.pressed ? ' [pressed in a track]' : '') : (r.pressed ? '' : ' [not pressed in]')) + (r.big ? (r.glow ? '' : ' [no glow]') + (r.bar ? ' [has the bar]' : '') : (r.bar ? '' : ' [no bar]') + (r.glow ? ' [has the glow]' : '')));
       expect([...new Set(bad)], 'selected controls that are not the one recipe (pressed in + the 3px bar, unlike the sibling)').toEqual([]);
     }
   });

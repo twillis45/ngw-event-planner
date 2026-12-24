@@ -176,5 +176,5 @@
 /* The one switch that decides what a tap on a token marks: a carved well, the chosen side raised */
 [data-neu] .neu-af-seg{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--neu-sp-gapRow); padding:var(--neu-sp-gapRow); border-radius:var(--neu-r-well); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
 [data-neu] .neu-af-seg button{ min-height:var(--neu-sz-keyRow); border:0; border-radius:var(--neu-r-key); font:inherit; font-size:var(--neu-ty-body); color:var(--neu-c-muted); background:transparent; cursor:pointer; }
-[data-neu] .neu-af-seg button[aria-pressed="true"]{ color:var(--neu-c-ink); font-weight:600; background:var(--neu-c-page); box-shadow:var(--neu-press); }
+[data-neu] .neu-af-seg button[aria-pressed="true"]{ color:var(--neu-c-ink); font-weight:600; background:var(--neu-c-page); }
 [data-neu] .neu-af-seg button:focus-visible{ outline:2px solid var(--neu-c-focus, var(--neu-now)); outline-offset:2px; }

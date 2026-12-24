@@ -269,7 +269,7 @@
 .neu-bd-seg{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--sp-1); padding:var(--sp-1); border-radius:var(--neu-r-key); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
 .neu-bd-segb{ height:var(--neu-sz-tap, 46px); border:0; border-radius:var(--neu-r-field); background:none; font:inherit; font-size:13px; color:var(--neu-c-ink2); cursor:pointer; }
 .neu-bd-segb:disabled{ cursor:default; opacity:.5; }
-.neu-bd-segb[aria-current="true"]{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font-weight:600; }
+.neu-bd-segb[aria-current="true"]{ background:var(--neu-c-page); color:var(--neu-c-ink); font-weight:600; }
 .neu-bd-segb:focus-visible{ outline:2px solid var(--neu-now); outline-offset:2px; }
 .neu-bd-line{ display:flex; justify-content:space-between; gap:var(--sp-3); font-size:14px; color:var(--neu-c-ink2); }
 .neu-bd-fig{ color:var(--neu-c-ink); font-variant-numeric:tabular-nums; text-align:right; }

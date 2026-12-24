@@ -29,7 +29,7 @@ describe("a part's rows and steps in the depth look", () => {
   it("the kit's chips, fields and segmented keys are keys and wells, not tints", () => {
     expect(part).toContain('.gk-chips button[aria-pressed="true"]{ background:var(--neu-c-page); box-shadow:var(--neu-press); font-weight:700; }');
     expect(part).toContain('.gk-field{ background:var(--neu-c-page); border-color:transparent; border-radius:16px; box-shadow:var(--neu-carve); }');
-    expect(part).toContain('.seg button[aria-pressed="true"]{ background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); font-weight:700; }');
+    expect(part).toContain('.seg button[aria-pressed="true"]{ background:var(--neu-c-page); color:var(--neu-c-ink); font-weight:700; }');
   });
   it("a guest's swipe actions are raised ink keys, Remove with a red LED, not an amber slab", () => {
     expect(part).toContain('[data-neu] .gk.gk-v2 .acts .a{ border-radius:14px; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm);');

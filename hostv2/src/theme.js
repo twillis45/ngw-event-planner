@@ -571,7 +571,7 @@ export function applyStudioMatte(override) {
     const bottom = (R.bottom || []).map(([d, c]) => `inset 0 ${+(-d).toFixed(3)}px 0 ${NEU[c]}`).join(', ');
     set('--neu-c-rim-bottom', bottom || 'inset 0 0 0 0 transparent');
     // the neutral lip's band is as wide as the dark shade line (rim.dark.bottom); light keeps the status lip width (--neu-lip-w)
-    set('--neu-lip-neutral-w', R.bottom ? `${R.bottom[0][0]}px` : 'var(--neu-lip-w, 3px)');
+    set('--neu-lip-neutral-w', R.bottom ? `${Math.max(...R.bottom.map(([d]) => d))}px` : 'var(--neu-lip-w, 3px)');   // the band is as wide as the widest line (the 1px catch line paints over the band's last row)
     set('--neu-c-rim-lo-line', isLight ? fan(-1, NEU.edge) : (bottom || 'inset 0 0 0 0 transparent')); set('--neu-c-rim-edge', [fan(1, isLight ? NEU.edge : NEU.edgeSoft), bottom].filter(Boolean).join(', ')); }
   set('--neu-c-line', NEU.line);
   set('--neu-c-ink', NEU.ink);

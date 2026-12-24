@@ -31,8 +31,8 @@ describe('light slices wear the canvas surface', () => {
 
 describe('the Day dial and the Money well wear the rims too (owner 12/11 05:36)', () => {
   const css = fs.readFileSync(path.join(__dirname, '../src/neu.css'), 'utf8');
-  it('dial ring, dial avatar and money well each carry a rim token in light only', () => {
-    for (const sel of ['.neu-dial-well{', '.neu-dial-well .neu-dial-av{', '.neu-well{']) {
+  it('the money well carries a rim token in light only (the dial inlay is black glass in both themes: no light-only rim, owner 12/24/2026, test/glowFixesF4F5.test.mjs)', () => {
+    for (const sel of ['.neu-well{']) {
       const i = css.indexOf('[data-neu-light] ' + sel);
       expect(i > -1).toBe(true);
       expect(/var\(--neu-c-rim-(raise|carve)\)/.test(css.slice(i, css.indexOf('}', i)))).toBe(true);

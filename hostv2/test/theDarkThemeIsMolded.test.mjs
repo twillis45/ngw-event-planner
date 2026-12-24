@@ -12,7 +12,7 @@ const THEME = fs.readFileSync(path.join(__dirname, '..', 'src', 'theme.js'), 'ut
 const CSSROOT = (f) => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
 describe('12/24/2026 dark depth rework (Opus + Fable neumorphism reviews)', () => {
   it('the neutral lip band is as wide as the dark shade line, read from the one token (light keeps the status lip width)', () => {
-    expect(THEME).toContain("set('--neu-lip-neutral-w'"); expect(THEME).toContain('R.bottom[0][0]');
+    expect(THEME).toContain("set('--neu-lip-neutral-w'"); expect(THEME).toContain('R.bottom.map(([d]) => d)');
     expect(CSSROOT('neu-states.css')).toContain('inset 0 calc(-1 * var(--neu-lip-neutral-w, var(--neu-lip-w, 3px)))');
     expect(TOK.rim.light.bottom, 'light has no bottom entry, so it keeps --neu-lip-w').toBeUndefined();
   });
@@ -30,7 +30,7 @@ describe('12/24/2026 dark depth rework (Opus + Fable neumorphism reviews)', () =
 
 describe('the dark theme is molded like light', () => {
   it('the dark bottom lip is a shade line, not a lit one', () => {
-    expect(TOK.rim.dark.bottom).toEqual([[2, 'shDeep']]);   // 1 -> 2 px: owner 12/24/2026 (Fable review: a 2px dark bottom lip on dark tiles; Opus: the 1px lip merged into the cast shadow)
+    expect(TOK.rim.dark.bottom).toEqual([[1, 'well'], [2, 'shDeep']]);   // + the 1px catch line listed first (on top) so the lip is not one dark run with the cast shadow: owner 12/24/2026 'do the fixes' (F5), test/glowFixesF4F5.test.mjs   // 1 -> 2 px: owner 12/24/2026 (Fable review: a 2px dark bottom lip on dark tiles; Opus: the 1px lip merged into the cast shadow)
     expect(TOK.color.dark.shDeep).toBe('#0F1012');
     expect(TOK.rim.$comment).not.toMatch(/in `edgeHi`/);
     expect(TOK.rim.$comment).toContain('shDeep');

@@ -4,6 +4,11 @@
 
 /* The group the rows sit in keeps the plate's own scroll and width: nothing sideways (a swiped row is clipped by .swipe, never the page). */
 [data-neu] .neu-g-room.is-rows .grp{ max-width:100%; }
+/* A GUEST'S ROW IS RAISED, IN ONE WELL (owner 12/24/2026, Opus + Fable: the legend says "Raised = coming" but the row was drawn flat in a well in a well). The room is the one carved well; the group
+   inside it is flat (it was a second carve, the neu.css .grp recipe), and the row is a raised plate by the same token the Guests rows and keys use. */
+[data-neu][data-neu] .neu-g-room.is-rows .grp{ background:none; box-shadow:none; }
+[data-neu][data-neu] .neu-g-room.is-rows .swipe{ overflow:clip; overflow-clip-margin:var(--neu-sz-raiseSmReach); }   /* the swipe clips the action tray; its clip edge moves out by the row's shadow reach so the raised row is not cut square */
+[data-neu][data-neu] .neu-g-room.is-rows .row.guest{ box-shadow:var(--neu-key-raised, var(--neu-raise-sm)); }
 /* A row is a tap target of at least 44px (the kit's row is 52px; this holds the floor if its padding ever changes). */
 [data-neu] .neu-g-room.is-rows .row.guest{ min-height:var(--neu-sz-tap); }
 
