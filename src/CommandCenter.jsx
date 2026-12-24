@@ -68,6 +68,7 @@ import { timeSensitiveCallToRaise } from './lib/urgency';
 import { isSnoozed, snoozedUntil } from './lib/snooze';
 import { isHeld } from './lib/litPick';
 import { decisionIdentityFor } from './lib/selectedAction';
+import { VENUE_BLOCKER, VENUE_HOLD_ID } from './lib/venuePark';
 import { foodPanelCallId } from './lib/decisionND';
 import { readinessScore } from './lib/readinessHistory';
 import { renderAction, personaFor, audiencePersona } from './lib/nextActionRenderer';
@@ -3032,8 +3033,11 @@ export function eventPlan(event, ctx = null) {
   // (bundle id covers all children — lib/snooze.js documents the semantics).
   for (let i = nextActions.length - 1; i >= 0; i--) {
     const a = nextActions[i];
-    if (!a || !a.id || a.level === 'critical') continue;
-    if (isHeldCall(event, a)) { held.unshift(a); nextActions.splice(i, 1); continue; }
+    if (!a || !a.id) continue;
+    // A critical call ignores its own stale snooze (the standing rule), but the venue's own dated hold ("Not sure yet", owner 12/24/2026) is the host's word that she does not know yet:
+    // it sets that call down until its comeback day.
+    if (isHeldCall(event, a) && (a.level !== 'critical' || a.blockerType === VENUE_BLOCKER)) { held.unshift(a); nextActions.splice(i, 1); continue; }
+    if (a.level === 'critical') continue;
     if (isSnoozed(event, a.id)) {
       setAside.unshift({ ...a, snoozedUntil: snoozedUntil(event, a.id) });
       nextActions.splice(i, 1);
@@ -3498,6 +3502,7 @@ export function _selectEventNextActionInner(event, prices = null) {
       // The identity the shell's card stand-down matches on, so the promoted
       // ask and the below-fold card can never both render.
       blockerType: b.type,
+      ...(b.type === VENUE_BLOCKER ? { decisionId: VENUE_HOLD_ID } : null),
       title: stage.title,
       consequence: stage.why || b.reasoning || null,
       // The blocker copy's own decision line names the act (CTA doctrine) —

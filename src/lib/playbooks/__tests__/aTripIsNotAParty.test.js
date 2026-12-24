@@ -63,6 +63,7 @@ describe('the proposed start time of a trip is an arrival, not a gathering', () 
     expect(p.why).toMatch(/arriv/i);
   });
   test('a party keeps its sentence', () => {
-    expect(proposeStartTime({ ...party, startTime: '' }).why).toMatch(/gatherings/);
+    // round 2 wording (owner 12/24/2026): the sentence names the kind of event, never the word "gatherings" (was /gatherings/)
+    expect(proposeStartTime({ ...party, startTime: '' }).why).toMatch(/^Most .+ are in the (morning|afternoon|evening), so .+ is our suggestion\./);
   });
 });

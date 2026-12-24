@@ -12,8 +12,10 @@ import { eventPlan } from '../../CommandCenter';
 import { editorKindFor } from '../heroEditor';
 import { heroAskFor, asksForTheStartTime } from '../heroAsk';
 import { decisionIdentityFor } from '../selectedAction';
-import { holdPatch, heldUntil, isHeld, litCountFor, heldReceiptFor, HELD_RECEIPT, HELD_IN_FOOD, HELD_LATER } from '../litPick';
+import { holdPatch, heldUntil, isHeld, litCountFor, heldReceiptFor, holdComesBack, HELD_RECEIPT, HELD_IN_FOOD, HELD_LATER } from '../litPick';
 import { GUEST_COUNT_DECISION, ALL_PLAYBOOKS } from '../playbooks';
+import { VENUE_HOLD_ID, venueParked } from '../venuePark';
+import { asksForTheVenue } from '../heroAsk';
 
 const g = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email: 'g' + n + '@example.com' });
 const ROSTER = (yes, maybe) => [...Array(yes)].map((_, i) => g(i + 1, 'Yes')).concat([...Array(maybe)].map((_, i) => g(yes + i + 1, 'Maybe')));
@@ -44,6 +46,10 @@ describe('the count a count ask lights is one reader: the confirmed yeses, else 
     expect(litCountFor(5, 5)).toBe('yes');
     expect(litCountFor(0, 8)).toBe('planned');
     expect(litCountFor(0, 0)).toBeNull();
+    // the planned number lights only when it is HERS; the app's own typical lights the safe key
+    expect(litCountFor(0, 8, false)).toBe('list');
+    expect(litCountFor(5, 8, false)).toBe('yes');
+    expect(litCountFor(0, 0, false)).toBeNull();
     expect(litCountFor(undefined, undefined)).toBeNull();
   });
 });
@@ -156,4 +162,36 @@ describe('every plan type whose hero is the allergy editor can hold it', () => {
     }
   });
   test('the census reached the allergy hero at least once', () => { expect(seen.length).toBeGreaterThan(0); });
+});
+
+describe('the kind of place: "Not sure yet" is a DATED hold on the venue\u2019s declared identity, never a park (Opus review 12/24/2026)', () => {
+  const venueAsk = (ev) => (eventPlan(ev).nextActions || []).some((x) => asksForTheVenue(x));
+  const KINDS = { 'the kind is unanswered': SEED.kind, 'the kind is answered, the place is not (the location rung)': { ...SEED.kind, venueKind: 'venue' } };
+  test.each(Object.keys(KINDS))('%s: both venue asks carry the one declared identity', (k) => {
+    const a = (eventPlan(KINDS[k]).nextActions || []).find((x) => asksForTheVenue(x));
+    expect(a).toBeTruthy();
+    expect(decisionIdentityFor(a).decisionId).toBe(VENUE_HOLD_ID);
+  });
+  test.each(Object.keys(KINDS))('%s: the hold takes the ask away until its comeback day, writes no park, and the ask is back on that day', (k) => {
+    const ev = KINDS[k];
+    const held = { ...ev, ...holdPatch(ev, VENUE_HOLD_ID, true) };
+    const until = heldUntil(held, VENUE_HOLD_ID);
+    expect(until).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(venueAsk(held)).toBe(false);
+    expect(venueParked(held)).toBe(false);
+    expect(held.decisionBlockerStatus).toBeUndefined();
+    at(new Date(new Date(until + 'T12:00:00').getTime() - 864e5).toISOString());
+    expect(venueAsk(held)).toBe(false);
+    at(until + 'T12:00:00');
+    expect(venueAsk(held)).toBe(true);
+  });
+  test('its receipt says it will be asked again', () => { expect(heldReceiptFor(VENUE_HOLD_ID)).toBe(HELD_LATER); });
+});
+
+describe('a hold that would come back on or after the event day is not offered (it would hide the call for good)', () => {
+  const dayOut = (n) => { const d = new Date('2026-12-14T12:00:00'); d.setDate(d.getDate() + n); return { ...SEED.allergy, date: d.toISOString().slice(0, 10) }; };
+  test.each([[1, false], [2, true], [3, true], [12, true]])('%i days out: a hold comes back in time = %s', (n, ok) => {
+    expect(holdComesBack(dayOut(n))).toBe(ok);
+  });
+  test('an event with no date has no such limit', () => { expect(holdComesBack({ ...SEED.allergy, date: '' })).toBe(true); });
 });

@@ -68,7 +68,7 @@ describe('we do not invent', () => {
     expect(p.basis).toBe('rule-of-thumb');
     expect(p.grounded).toBe(false);                 // never dressed as a derivation
     expect(p.hhmm).toBe('15:00');                    // afternoon anchor for a crab feast
-    expect(p.why).toMatch(/starting point/i);        // the sentence admits what it is
+    expect(p.why).toMatch(/is our suggestion\. Change it if yours is different/i);        // the sentence admits what it is (round 2 wording, 12/24/2026; was /starting point/)
   });
 
   test('a host who already chose a time is left alone', () => {

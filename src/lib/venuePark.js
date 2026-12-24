@@ -34,6 +34,9 @@
 // decisions — "a parked decision is not a made decision" — and this is the
 // same line.
 export const VENUE_BLOCKER = 'venue-selection';
+// The DECLARED decision identity of the venue's two asks (the blocker and the location rung): a dated hold on it (lib/litPick holdPatch, the hero's "Not sure yet")
+// takes both off Next step until its comeback day. selectedAction.decisionIdentityFor reads it from the action's `decisionId`, never from words.
+export const VENUE_HOLD_ID = 'blocker:' + VENUE_BLOCKER;
 
 const statusMap = (event) => {
   const m = event && event.decisionBlockerStatus;

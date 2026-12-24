@@ -42,7 +42,16 @@ export function litPickFor(nd) {
 }
 
 /** What a "Not sure yet" tap says, by the call it holds (one place, so every hold key says where the question went). */
-export const heldReceiptFor = (id) => (id === 'phase:food' ? HELD_IN_FOOD : /^blocker:/.test(String(id)) ? HELD_LATER : HELD_RECEIPT);
+export const heldReceiptFor = (id, { callsRow } = {}) => (id === 'phase:food' ? HELD_IN_FOOD : (/^blocker:/.test(String(id)) || callsRow === false) ? HELD_LATER : HELD_RECEIPT);
+
+/** Would a hold on this call come back while the call can still be asked? A hold that returns on or after the event day hides the call for good
+ *  (Opus review 12/24/2026): the comeback must fall BEFORE the event day. An event with no date has no such limit. */
+export function holdComesBack(event, leadDays) {
+  const toEvent = daysUntil(event && event.date);
+  if (toEvent == null) return true;
+  const toBack = daysUntil(comebackFor(event, leadDays));
+  return toBack != null && toBack < toEvent;
+}
 
 const holdsOf = (event) => ((event && event.callHolds && typeof event.callHolds === 'object') ? event.callHolds : {});
 
@@ -92,5 +101,10 @@ export const unheldActions = (actions, event) => (actions || []).filter((a) => !
 // WORDING — proposed 12/24/2026 for the Opus wording review (STANDARDS 12); not final until it signs off.
 export const LOCK_COUNT_WAITING = 'Lock the count';
 export const LOCK_COUNT_WHY = 'Pick or type a number first.';
-/** Which count a count ask lights: 'yes' (the confirmed yeses), else 'planned', else null (no number to commit). */
-export const litCountFor = (yes, planned) => ((Number(yes) || 0) > 0 ? 'yes' : (Number(planned) || 0) > 0 ? 'planned' : null);
+// WORDING — proposed 12/24/2026 (coordinator, Opus review round 2): the start-time key waits while the only proposal is the rule of thumb.
+export const CATERING_COUNT_SET = (n) => 'Catering count set at ' + n + '. Let your caterer know.';
+export const START_TIME_WAITING = 'Set the start time';
+export const START_TIME_WHY = 'Pick a time first.';
+/** Which count a count ask lights: 'yes' (the confirmed yeses, or her own number in headcount mode), else 'planned' when the planned number is HERS (a locked count or a count she
+ *  typed), else 'list' (the planned number is the app's own typical, so the safe key is "Check the list first"), else null (no number at all). */
+export const litCountFor = (yes, planned, plannedIsHers = true) => ((Number(yes) || 0) > 0 ? 'yes' : (Number(planned) || 0) > 0 ? (plannedIsHers ? 'planned' : 'list') : null);

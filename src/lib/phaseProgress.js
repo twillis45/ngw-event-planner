@@ -29,6 +29,7 @@ import { spanNights, daysUntil, spanEnd, getToday, localISO } from './dates';
 import { allergyAsk } from './knownFacts';
 import { eventLocationStatus } from './locationAssist';
 import { venueFor } from './venueFor';
+import { VENUE_HOLD_ID } from './venuePark';
 import { ASK_KINDS } from './heroAsk';
 import { foodCallQuestion } from './decisionND';
 import { isHeld } from './litPick';
@@ -218,7 +219,7 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
     { tab: 'Event Details', focusField: 'event-venue' }, 3,
     // Away from home the place is asked for as the location; at home the cue's
     // own words ("Add your street address") are the ask.
-    _vf.isHome ? { why: 'No street yet' } : { askKind: 'location', why: 'Venue not named yet' });
+    _vf.isHome ? { why: 'No street yet' } : { askKind: 'location', decisionId: VENUE_HOLD_ID, why: 'Venue not named yet' });
   const gc = (() => { try { return guestCountResolved(ev); } catch { return { resolved: false }; } })();
   // A real named guest list — even with replies still pending — IS the host
   // having set a count: it's a real floor number, informative on its own.

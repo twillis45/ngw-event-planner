@@ -234,6 +234,6 @@ export function proposeStartTime(event, weather) {
   return {
     hhmm: hhmm(rotMin), minutes: rotMin, label: pretty(rotMin),
     basis: 'rule-of-thumb', grounded: false, drivers: [`most ${typesWord} are ${rotBucket}`],
-    why: `Most ${typesWord} are ${rotBucket} gatherings, so we set a ${pretty(rotMin)} start to plan around — this is a starting point, not your plan. Change it to whatever is true.`,
+    why: `Most ${typesWord} are in the ${rotBucket}, so ${pretty(rotMin)} is our suggestion. Change it if yours is different.`,
   };
 }
