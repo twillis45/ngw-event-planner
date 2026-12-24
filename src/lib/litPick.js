@@ -23,6 +23,7 @@ import { proposedSnoozeUntil } from './snooze';
 export const NOT_SURE_YET = 'Not sure yet';
 // The receipt of a "Not sure yet" tap (a plan-for-now says its own: meanwhile.done).
 export const HELD_RECEIPT = 'Still open in Calls to make';
+export const HELD_IN_FOOD = 'Still open in Food';
 // Your plan's line under a call on hold, and the caterer step's reminder that the question is still open.
 export const NOT_ANSWERED_YET = 'You weren\u2019t sure yet.';
 export const checkBeforeBooking = (name) => `Check with ${name} before you book.`;
@@ -34,7 +35,8 @@ export function litPickFor(nd) {
   if (proposed) return { kind: 'pick', value: proposed.value, label: proposed.label, why: nd.proposed.why || null };
   const m = nd.meanwhile;
   if (m && m.label) return { kind: 'meanwhile', label: m.label, why: m.why || null, done: m.done || m.label, runsOn: m.runsOn || null };
-  return { kind: 'hold', label: NOT_SURE_YET, why: null, done: HELD_RECEIPT };
+  // The generic food question has no row in Calls to make: its receipt says where it IS (Opus round 2, F2).
+  return { kind: 'hold', label: NOT_SURE_YET, why: null, done: nd.id === 'phase:food' ? HELD_IN_FOOD : HELD_RECEIPT };
 }
 
 const holdsOf = (event) => ((event && event.callHolds && typeof event.callHolds === 'object') ? event.callHolds : {});
@@ -42,8 +44,10 @@ const holdsOf = (event) => ((event && event.callHolds && typeof event.callHolds 
 // A HOLD COMES BACK (Opus review 12/24/2026; lib/snooze.js exists for the same reason): it stores the
 // day the call returns to Next step, never a bare flag. The day is snooze's own proposal (half the
 // runway); a call whose window already closed, or an event with no date, comes back tomorrow.
-function comebackFor(event) {
-  const proposed = proposedSnoozeUntil(event);
+function comebackFor(event, leadDays) {
+  // The call's own window (leadDays, T-N): a call already late has no day left in it, so snooze
+  // refuses (null) and the hold comes back tomorrow, never months out (Opus round 2, F1).
+  const proposed = proposedSnoozeUntil(event, Number.isFinite(leadDays) ? { leadDays } : {});
   if (proposed) return proposed;
   const t = getToday(); t.setDate(t.getDate() + 1);
   return localISO(t);
@@ -67,8 +71,8 @@ export function heldUntil(event, id) {
 }
 
 /** The event patch that puts a call on hold (on) or takes it off (Undo). Never touches foodChoices. */
-export function holdPatch(event, id, on) {
+export function holdPatch(event, id, on, leadDays) {
   const next = { ...holdsOf(event) };
-  if (on) next[id] = comebackFor(event); else delete next[id];
+  if (on) next[id] = comebackFor(event, leadDays); else delete next[id];
   return { callHolds: next };
 }

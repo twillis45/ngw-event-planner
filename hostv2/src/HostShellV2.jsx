@@ -3637,7 +3637,7 @@ export default function HostShellV2() {
                 <div className="decopt-acts">
                   {toShellCta(
                   <button type="button" className="cta decopt-go" data-pick-go data-pick-kind={heldLit.kind}
-                    onClick={() => patchEvent(holdPatch(event, nd.id, true), heldLit.done)}>
+                    onClick={() => patchEvent(holdPatch(event, nd.id, true, nd.leadDays), heldLit.done)}>
                     {heldLit.label}
                   </button>)}
                 </div>
@@ -18381,7 +18381,7 @@ export default function HostShellV2() {
               calls: legacy('decisions'),
               decide: (nd, v) => decide(nd, v),
               // The lit key of a call with no pick (lib/litPick): the plan for now, or Not sure yet. A hold, never an answer.
-              hold: (nd, lit) => patchEvent(holdPatch(event, nd.id, true), lit.done),
+              hold: (nd, lit) => patchEvent(holdPatch(event, nd.id, true, nd.leadDays), lit.done),
               isHeld: (id) => isHeld(event, id),
               // ── Wave 2 group B ──
               // Date & time: the sheet's own editor and poll, held by the page.

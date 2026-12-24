@@ -14,6 +14,7 @@
 //
 //   NormalizedDecision = { id, options:[{value,label,note?}], proposed:{value,why}|null,
 //                          selected?:string|null, why?:string }
+import { daysUntil } from './dates';
 import { playbookDecisionOptions, foodApproach, openFoodChoices, getPlaybook, decisionSettledByData, playbookDecisionBoard } from './playbooks';
 import { venueKindOf } from './knownFacts';
 import { normalizeAsk, questionFrom } from './askVoice';
@@ -34,8 +35,13 @@ export function boardDecisionND(event, dec) {
   const proposed = (dapproach && dapproach.mode === 'propose' && dapproach.proposed)
     ? dapproach.proposed
     : (dopts.default || null);
+  // The call's own lead, as snooze reads it (T-N, negative): its due day less the event day. A hold
+  // must not come back after the window closes (lib/litPick.holdPatch). Null when either is unknown.
+  const evDays = daysUntil(event && event.date);
+  const leadDays = (Number.isFinite(dec.daysOut) && evDays != null) ? dec.daysOut - evDays : null;
   return {
     id: dec.id,
+    leadDays,
     options: dopts.options.map(o => ({ value: o, label: (dopts.optionLabels && dopts.optionLabels[o]) || o, note: notes[o] || null })),
     // Same removal as playbooks/index.js:3531 — the SECOND reader carried its own
     // copy of the fallback, so fixing one would have left this one lying.
@@ -171,10 +177,12 @@ export function foodDecisionND(event, guests, boardRows, claimed) {
 // THE CALL A FOOD ITEM'S PANEL ASKS, by id (Opus review M1, 12/24/2026): the food cue's panel is
 // foodDecisionND over the cue's records, so the call a hold must name is that panel's own id, not
 // the action's ('top:readiness:…', 'food'). The one builder the hero and the editor render.
+// The shell's own headcount (HostShellV2 guestNumber): the panel is built from a NUMBER, not the guest list.
+const guestNumberOf = (e) => Number(e && e.guestCount) || Number(e && e.guestEstimate) || ((e && e.guests) || []).length || 0;
 export function foodPanelCallId(event, action) {
   try {
     const board = playbookDecisionBoard(event) || {};
-    const nd = foodDecisionND(event, (event && event.guests) || [], [...(board.open || []), ...(board.locked || [])], action && action.records);
+    const nd = foodDecisionND(event, guestNumberOf(event), [...(board.open || []), ...(board.locked || [])], action && action.records);
     return nd ? nd.id : null;
   } catch { return null; }
 }

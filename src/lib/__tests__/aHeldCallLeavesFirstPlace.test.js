@@ -14,9 +14,12 @@ import { decisionIdentityFor } from '../selectedAction';
 import { unsettledActions } from '../settledAsks';
 import { litPickFor, holdPatch } from '../litPick';
 import { eventPlan } from '../../CommandCenter';
+import { deriveEventPhaseProgress } from '../phaseProgress';
 
 const AS_OF = new Date('2026-12-24T12:00:00');
 const VENUES = [{ venue: 'Magnolia' }, { venue: 'Our place', venueKind: 'home', venueCity: 'Annapolis, MD' }];
+// The shell's own headcount (HostShellV2 guestNumber): it passes a NUMBER to foodDecisionND.
+const guestNumber = (e) => Number(e.guestCount) || Number(e.guestEstimate) || (e.guests || []).length || 0;
 const first = (ev) => unsettledActions(eventPlan(ev).nextActions || [], ev)[0] || null;
 const panelOf = (ev, a) => {
   if (!a) return null;
@@ -24,9 +27,9 @@ const panelOf = (ev, a) => {
   const rows = [...(b.open || []), ...(b.locked || [])];
   const idn = decisionIdentityFor(a);
   if (idn && idn.source === 'board') { const r = (b.open || []).find((x) => x && String(x.id) === String(idn.decisionId)); return r ? boardDecisionND(ev, r) : null; }
-  if (idn && idn.decisionId === 'phase:food') return foodDecisionND(ev, ev.guests, rows, a.records);
+  if (idn && idn.decisionId === 'phase:food') return foodDecisionND(ev, guestNumber(ev), rows, a.records);
   if (idn) return null; // a blocker: its panel is the blocker stage, not built here
-  if (a.domain === 'food' || Array.isArray(a.records)) { try { return foodDecisionND(ev, ev.guests, rows, a.records); } catch (_e) { return null; } }
+  if (a.domain === 'food' || Array.isArray(a.records)) { try { return foodDecisionND(ev, guestNumber(ev), rows, a.records); } catch (_e) { return null; } }
   return null;
 };
 
@@ -44,4 +47,15 @@ test('tapping the lit key moves a DIFFERENT question into first place, on every 
   }
   expect(taps).toBeGreaterThan(50);
   expect(stuck).toEqual([]);
+});
+
+test('the food cue does not count or list a held call in its records', () => {
+  const ev = { id: 'ev-held', type: 'Engagement Party', date: '2027-09-18', createdAt: '2026-11-01', guestMode: 'count', guestCount: 40, guestEstimate: 40, guestCountSource: 'host', totalBudget: 3000, venue: 'Magnolia', vendors: [], guests: [], timeline: [], budget: [], foodChoices: { food_style: 'Host makes heavy apps' } };
+  const cue = (e) => (deriveEventPhaseProgress(e, AS_OF).items || []).find((i) => Array.isArray(i.records) && i.records.length) || null;
+  const before = cue(ev);
+  expect(before && before.records.length).toBeGreaterThan(0);
+  const id = before.records[0];
+  const after = cue({ ...ev, ...holdPatch(ev, id, true) });
+  expect(after ? after.records : []).not.toContain(id);
+  expect(after ? after.records.length : 0).toBe(before.records.length - 1);
 });

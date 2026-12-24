@@ -17,7 +17,7 @@
 // in foodChoices as answered — red-proof: store it there and these fail).
 import { ALL_PLAYBOOKS, playbookDecisionBoard, choicePickFor, decisionAnswered, getPlaybook } from '../playbooks';
 import { boardDecisionND, foodDecisionND, blockerDecisionND } from '../decisionND';
-import { litPickFor, holdPatch, isHeld, heldUntil, NOT_SURE_YET, HELD_RECEIPT, NOT_ANSWERED_YET } from '../litPick';
+import { litPickFor, holdPatch, isHeld, heldUntil, NOT_SURE_YET, HELD_RECEIPT, HELD_IN_FOOD, NOT_ANSWERED_YET } from '../litPick';
 import { localISO, getToday } from '../dates';
 import { buildVendorPlan } from '../vendorPlan';
 import { normalizeCategory } from '../vendorAccountability/playbooks';
@@ -170,6 +170,32 @@ describe('after the tap: held is not answered', () => {
     expect(litPickFor(ndOf(wedding, 'venue')).done).toBe('Planning on a caterer for now');
     expect(HELD_RECEIPT).toBe('Still open in Calls to make');
     expect(NOT_ANSWERED_YET).toBe('You weren\u2019t sure yet.');
+  });
+  test('F1: a call already late comes back tomorrow; an open one comes back before its window closes', () => {
+    const board = playbookDecisionBoard(wedding) || {};
+    const rows = (board.open || []).filter((r) => r && Number.isFinite(r.daysOut));
+    const late = rows.filter((r) => r.daysOut < 0); const open = rows.filter((r) => r.daysOut > 2);
+    expect(late.length).toBeGreaterThan(0); expect(open.length).toBeGreaterThan(0);
+    const tomorrow = localISO(getToday(Date.now() + 86400000));
+    for (const r of late) {
+      const nd = boardDecisionND(wedding, r);
+      if (!nd) continue;
+      expect(Number.isFinite(nd.leadDays)).toBe(true);
+      expect(heldUntil({ ...wedding, ...holdPatch(wedding, nd.id, true, nd.leadDays) }, nd.id)).toBe(tomorrow);
+    }
+    for (const r of open) {
+      const nd = boardDecisionND(wedding, r);
+      if (!nd) continue;
+      const until = heldUntil({ ...wedding, ...holdPatch(wedding, nd.id, true, nd.leadDays) }, nd.id);
+      const dueDay = localISO(getToday(Date.now() + r.daysOut * 86400000));
+      expect(until < dueDay).toBe(true);
+      expect(until > localISO(getToday())).toBe(true);
+    }
+  });
+  test('F2: the generic food question says where it is kept (it has no row in Calls to make)', () => {
+    expect(litPickFor({ id: 'phase:food', options: [{ value: 'a', label: 'a' }, { value: 'b', label: 'b' }] }).done).toBe(HELD_IN_FOOD);
+    expect(HELD_IN_FOOD).toBe('Still open in Food');
+    expect(litPickFor({ id: 'who_pays', options: [{ value: 'a', label: 'a' }, { value: 'b', label: 'b' }] }).done).toBe(HELD_RECEIPT);
   });
   test('Undo restores it', () => {
     const undone = { ...held, ...holdPatch(held, 'venue', false) };
