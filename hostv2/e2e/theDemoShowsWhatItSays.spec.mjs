@@ -13,7 +13,7 @@
 //   · the demo bar covered the "Next" bar and real buttons.
 // The pure rules are pinned in src/lib/__tests__/theDemoReadsTrue.test.js;
 // this proves the shell. Synthetic data only (the demo seed).
-import { test, expect, settled, openSectionByName, openVendorCards, revealChecklistStep } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, openVendorCards, revealChecklistStep, landOnTheRetirementParty } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const CODE = 'abcdefghij1234567890xy';
@@ -31,12 +31,7 @@ const seeded = async (page) => {
   await settled(page);
   // Seed now makes the Retirement Party AND two trips and lands on the Couples Trip (12/15/2026). These tests are about
   // the Retirement Party, so open it the way the app remembers an open event.
-  await page.evaluate(() => {
-    const ev = JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').find((e) => e && e.type === 'Retirement Party' && String(e.id).startsWith('demoqa-'));
-    if (ev) localStorage.setItem('ngw-hostv2-last-event', ev.id);
-  });
-  await page.reload();
-  await settled(page);
+  await landOnTheRetirementParty(page);
 };
 
 const card = (page, name) => page.locator('.vcard', { hasText: name }).first();

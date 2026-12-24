@@ -1011,6 +1011,16 @@ export const openJumpTo = async (page) => {
 // sidebar's from 768.
 export const passRow = (page) => page.locator('.nav-pass, .tt-index-pass, .srail:has([data-rail-stage]) .srail-pass, [data-your-plan] [data-yp-section="pass"], [data-shell-side] .srail-pass');
 
+// SEED / RESET MAKES THREE PLANS AND LANDS ON THE COUPLES TRIP (3046a9c56, 12/15/2026): a spec about the Retirement Party opens it the way the app remembers
+// an open event, then reloads. The one home of that step (theDemoShowsWhatItSays and readingAReplySaysSignInFirst both walked it, one by copy, one not at all).
+export const landOnTheRetirementParty = async (page) => {
+  await page.evaluate(() => {
+    const ev = JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').find((e) => e && e.type === 'Retirement Party' && String(e.id).startsWith('demoqa-'));
+    if (ev) localStorage.setItem('ngw-hostv2-last-event', ev.id);
+  });
+  await page.reload();
+  await settled(page);
+};
 // ─── THE CHECKLIST'S STEPS OPEN IN PLACE (cohesion batch D, 11/24/2026) ──────
 // Owner D1–D5: the first open step is "Up next" (its route is the sheet's one
 // lit button), the rest sit in phases by when with only the current phase
