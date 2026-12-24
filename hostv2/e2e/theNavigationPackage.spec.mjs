@@ -165,7 +165,9 @@ test.describe('phone 390x844', () => {
     // (theHeaderWearsT2 pins its sizes).
     await expect(page.locator('[data-tt-head] .tt-r1')).toHaveText('Thursday, November 26 · 3 days', { useInnerText: true });
     await expect(page.locator('[data-tt-title] .tt-name')).toHaveText('Thanksgiving Dinner');
-    await expect(page.locator('[data-tt-title] .tt-caret')).toHaveText('▾');
+    // The ▾ is the shared caret glyph (an svg, glyphs.jsx: a caret points down and opens a fold in place), drawn and not turned up.
+    await expect(page.locator('[data-tt-title] .tt-caret[data-glyph="caret"]')).toBeVisible();
+    await expect(page.locator('[data-tt-title] .tt-caret')).not.toHaveAttribute('data-open', 'true');
     // The date line sits under the title, and the ask under both.
     const r1 = await rect(page, '[data-tt-head] .tt-r1'); const t = await rect(page, '[data-tt-title]'); const ask = await rect(page, 'h2.ask');
     expect(r1.top).toBeGreaterThanOrEqual(t.bottom - 1);

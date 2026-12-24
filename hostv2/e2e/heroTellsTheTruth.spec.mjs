@@ -8,7 +8,7 @@
 // (timeline lead days against the pinned date; the cookout's seed carries a decision the engine reads as 10 days late). Local e2e build only;
 // made-up plans (@example.com); nothing is bought, sent or deleted. HT_SHOTS=<dir> also writes the screens for a before/after pixel compare.
 import fs from 'node:fs';
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, litKeyInPage } from './fixtures.mjs';
 import { newPage } from './focusLandingKit.mjs';
 
 const PLANS = JSON.parse(fs.readFileSync(new URL('./heroTruthPlans.json', import.meta.url), 'utf8'));
@@ -319,6 +319,31 @@ for (const v of ['D', 'W']) test(`R3b address row ${VP[v].name}: the field and S
     expect(Math.abs(r.field.top - r.save.top), `field top ${r.field.top} against Save top ${r.save.top}`).toBeLessThanOrEqual(1);
     expect(Math.abs(r.field.bottom - r.save.bottom), `field bottom ${r.field.bottom} against Save bottom ${r.save.bottom}`).toBeLessThanOrEqual(1);
     expect(r.field.w, `field ${r.field.w}px against Save ${r.save.w}px`).toBeGreaterThan(r.save.w);
+  } finally { await ctx.close(); }
+});
+// the address ask on the default shell's portrait phone and portrait tablet: ONE lit key (Save, waiting, its reason printed), whole on screen, the field not squeezed. Nothing guarded 820x1180 before the lit Save (a Save forced beside the field there sits misaligned under neu-ip.css's centered key width).
+for (const v of ['P', 'IP']) test(`R3b address ask ${VP[v].name} (default shell): one lit key, Save and field fully seen`, async ({ browser }) => {
+  test.setTimeout(120_000);
+  const { ctx, page } = await boot(browser, { vp: VP[v], ev: ASKS.location.ev, today: askToday, skipCalm: true });
+  try {
+    const m = await measureAsk(page, ['input.field', 'button.cta']);
+    expect(m.none, 'the Next-step ask is on screen').toBeFalsy();
+    expect(m.ask).toBe('Add your address.');
+    for (const k of m.per.flat()) {
+      expect(k.below, `${k.sel} "${k.t}" bottom ${k.bottom} against a ${m.vh}px fold`).toBe(0);
+      expect(k.seen, `${k.sel} "${k.t}" is ${k.seen} percent seen`).toBe(100);
+      expect(k.covered, `${k.sel} "${k.t}" is covered by ${k.hit}`).toBe(false);
+    }
+    expect(m.per[1].length, 'one Save').toBe(1);
+    expect(m.per[1][0].h, 'Save is a real tap target').toBeGreaterThanOrEqual(44);
+    const lit = await litKeyInPage(page, (isLitKey) => [...document.querySelectorAll('.board[data-shell-view="next"] button, .board[data-shell-view="next"] a.cta, [data-shell-cta] button')].filter(isLitKey).map((e) => (e.innerText || '').trim()));
+    expect(lit, 'exactly one lit key, Save').toEqual(['Save']);
+    // Save is a row of its own under the field, or level with it and the field the wider: never half-beside it (rejected CSS put a 360px Save 15px above the field's line at 820x1180)
+    const g = await page.evaluate(() => { const es = document.querySelector('.board[data-shell-view="next"] .escreen.on'); const R = (e) => { const b = e.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, w: b.width }; }; return { f: R(es.querySelector('input.field')), s: R(es.querySelector('button.cta')) }; });
+    const under = g.s.top >= g.f.bottom - 1; const level = Math.abs(g.s.bottom - g.f.bottom) <= 1 && Math.abs(g.s.top - g.f.top) <= 1 && g.f.w > g.s.w;
+    expect(under || level, `Save top ${g.s.top} bottom ${g.s.bottom} width ${g.s.w} against the field top ${g.f.top} bottom ${g.f.bottom} width ${g.f.w}`).toBe(true);
+    expect(m.sw, 'no sideways scroll').toBeLessThanOrEqual(m.vw + 1);
+    await shot(page, `r3b-address-default-${VP[v].name}`);
   } finally { await ctx.close(); }
 });
 // the soft keyboard: a text field takes focus and the viewport loses 40 percent of its height. The field AND its key stay in view.
