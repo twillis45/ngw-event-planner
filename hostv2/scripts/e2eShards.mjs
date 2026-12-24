@@ -17,6 +17,7 @@
 //
 //   node scripts/e2eShards.mjs write <current> <total> <out.txt>   the test-list for one shard (what CI runs)
 //   node scripts/e2eShards.mjs check [<total>]                     enumerate every shard; assert every test once; print minutes
+//   node scripts/e2eShards.mjs count                               how many tests the suite enumerates (the verdict's --tests=N)
 //   node scripts/e2eShards.mjs refresh <blobs-dir | merged.json>   regenerate test/e2eDurations.json from a run
 import fs from 'node:fs';
 import os from 'node:os';
@@ -42,7 +43,11 @@ export const REFINE_MOVES = 300;
 export const REFINE_CAP = 0.05;
 const SEP = '›';
 // Files whose tests share state across the file; never cut. (A text scan, at plan time, so it is never stale.)
-const COUPLED = /describe\.serial|mode:\s*['"]serial['"]|describe\.configure|test\.(beforeAll|afterAll)\b/;
+// Any mention of beforeAll/afterAll (destructured, aliased, `it.beforeAll`), serial/configure, or a TOP-LEVEL (column 0) let/var: state a
+// later test may read. KNOWN LIMIT: a `let` indented inside a describe callback is not seen (indented lets inside test bodies are
+// everywhere, so scanning them would keep nearly every file whole); such a file would be cut across shards if it is over SPLIT_MIN_MS.
+const COUPLED = /describe\.serial|mode:\s*['"]serial['"]|describe\.configure|\b(beforeAll|afterAll)\b|^(let|var)\s/m;
+export const isCoupledText = (txt) => COUPLED.test(txt);
 
 export const readTable = (file = TABLE) => JSON.parse(fs.readFileSync(file, 'utf8'));
 
@@ -79,7 +84,7 @@ export function buildPlan({ tests, table, total = FULL, readFile = (f) => fs.rea
   const groups = new Map();
   for (const t of tests) { const k = groupKey(t); if (!groups.has(k)) groups.set(k, { k, file: t.file, project: t.project, order: t.order, tests: [] }); groups.get(k).tests.push(t); }
   const coupled = new Map();
-  const isCoupled = (file) => { if (!coupled.has(file)) { let txt = ''; try { txt = readFile(file); } catch { /* unreadable: never cut it */ txt = 'beforeAll'; } coupled.set(file, COUPLED.test(txt)); } return coupled.get(file); };
+  const isCoupled = (file) => { if (!coupled.has(file)) { let txt = ''; try { txt = readFile(file); } catch { /* unreadable: never cut it */ txt = 'beforeAll'; } coupled.set(file, isCoupledText(txt)); } return coupled.get(file); };
   const units = [];
   for (const g of groups.values()) {
     const rec = table.groups?.[g.file]?.[g.project];
@@ -163,18 +168,32 @@ export function legacyPartition(tests, total = FULL) {
 }
 
 // ── the checks the ratchet and `check` share ─────────────────────────────────────────────────────────────────────────────────
-// `lists[i]` = the set of `file|project|title` keys shard i+1 would run. Returns problems; [] means sound.
-export function problems({ tests, lists, shardMs, maxOver = MAX_OVER_MEAN }) {
+// `lists[i]` = the set of `file|project|title` keys shard i+1 would run. HARD problems only (a test in no shard, in two, or planned but
+// not enumerated); [] means sound. Balance is a WARNING (balanceWarnings), so a table refresh or fixed reds can never red the Fast checks.
+export function problems({ tests, lists }) {
   const out = [];
   const seen = new Map();
   lists.forEach((l, i) => { for (const k of l) { if (seen.has(k)) out.push(`duplicate: ${k} is in shard ${seen.get(k)} and shard ${i + 1}`); else seen.set(k, i + 1); } });
   const all = new Set(tests.map(testKey));
   for (const k of all) if (!seen.has(k)) out.push(`missing: ${k} is in no shard`);
   for (const k of seen.keys()) if (!all.has(k)) out.push(`phantom: ${k} is planned but not enumerated`);
+  lists.forEach((l, i) => { if (!l.length) out.push(`empty: shard ${i + 1} has no tests (it would pass green and upload a blob)`); });
+  return out;
+}
+export function balanceWarnings({ shardMs, maxOver = MAX_OVER_MEAN }) {
+  const out = [];
   const mean = shardMs.reduce((a, b) => a + b, 0) / shardMs.length;
   shardMs.forEach((m, i) => { if (m > mean * (1 + maxOver)) out.push(`skew: shard ${i + 1} plans ${(m / 60000).toFixed(1)} min, ${(((m / mean) - 1) * 100).toFixed(0)}% over the mean ${(mean / 60000).toFixed(1)}`); });
   return out;
 }
+// Emit each balance warning (console.warn; a GitHub annotation when it runs in CI). Returns them.
+export function warnBalance(args, warn = console.warn) {
+  const w = balanceWarnings(args);
+  for (const m of w) warn(`${process.env.GITHUB_ACTIONS ? '::warning::' : 'warning: '}e2e shard plan ${m}; refresh test/e2eDurations.json (hostv2/e2e/README-shards.md)`);
+  return w;
+}
+// How many tests the merged report holds (each test once, however many attempts it had).
+export const countTests = (tests) => tests.length;
 
 // ── refresh: merged JSON report -> test/e2eDurations.json ───────────────────────────────────────────────────────────────────
 export function tableFromReport(report, source) {
@@ -201,6 +220,8 @@ function main(argv) {
     const plan = buildPlan({ tests: enumerate(), table: readTable(), total });
     fs.writeFileSync(out, listFor(plan, current));
     const s = plan.shards[current - 1];
+    if (!s.units.length) throw new Error(`shard ${current}/${total} has zero units: under --test-list an empty list is NOT "no tests found", it would run nothing and pass`);
+    warnBalance({ shardMs: plan.shards.map((x) => x.ms) });
     console.log(`shard ${current}/${total}: ${s.units.length} units, planned ${(s.ms / 60000).toFixed(1)} test-min, est. wall ${(wallMs(s.units) / 60000).toFixed(1)} min -> ${out}`);
   } else if (cmd === 'check') {
     // GROUND TRUTH, not the planner's own bookkeeping: write each shard's list, hand it to Playwright's own `--test-list` filter with
@@ -215,11 +236,14 @@ function main(argv) {
       if (r.status !== 0) throw new Error(`--list --test-list failed for shard ${i + 1}: ${String(r.stderr).slice(0, 1000)}`);
       return testsFromReport(JSON.parse(r.stdout)).map(testKey);
     });
-    const bad = problems({ tests, lists, shardMs: plan.shards.map((s) => s.ms) });
+    const bad = problems({ tests, lists });
+    warnBalance({ shardMs: plan.shards.map((s) => s.ms) });
     plan.shards.forEach((s, i) => console.log(`shard ${i + 1}: ${lists[i].length} tests, planned ${(s.ms / 60000).toFixed(1)} test-min, est. wall ${(wallMs(s.units) / 60000).toFixed(1)} min`));
     console.log(`${tests.length} tests enumerated, ${lists.reduce((x, l) => x + l.length, 0)} planned by Playwright's own filter across ${total} shards`);
     if (bad.length) { console.error(bad.slice(0, 40).join('\n')); process.exit(1); }
     console.log('OK: every test is in exactly one shard');
+  } else if (cmd === 'count') {
+    console.log(String(enumerate().length)); // the number the verdict job holds the merged report to (e2eVerdict.mjs --tests=N)
   } else if (cmd === 'refresh') {
     const [src, label] = a; if (!src) throw new Error('usage: refresh <blobs-dir | merged.json> [label, e.g. the CI run id]');
     let text;

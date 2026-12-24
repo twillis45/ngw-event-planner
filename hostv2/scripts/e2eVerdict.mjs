@@ -42,8 +42,16 @@ export function neverRan(report) {
   return out;
 }
 
+// Every test entry in a merged JSON report (a test once, however many attempts it had).
+export function countReportTests(report) {
+  let n = 0;
+  const walk = (s) => { for (const sp of s.specs || []) n += (sp.tests || []).length; for (const c of s.suites || []) walk(c); };
+  for (const s of report.suites || []) walk(s);
+  return n;
+}
+
 // -> { ok, problems: string[], lines: string[] }
-export function verdict({ report, list, baseline, oldList, blobCount, expectBlobs, shardResult, now = new Date(), release = false }) {
+export function verdict({ report, list, baseline, oldList, blobCount, expectBlobs, expectTests, shardResult, now = new Date(), release = false }) {
   const problems = []; const lines = []; let summary = '';
   problems.push(...expiryProblems(oldList || { entries: [] }, now));
   const unfp = ((oldList && oldList.entries) || []).filter((e) => !entryFps(e).length);
@@ -55,6 +63,12 @@ export function verdict({ report, list, baseline, oldList, blobCount, expectBlob
   if (shardResult === 'cancelled') problems.push('an e2e shard was CANCELLED: no verdict exists for its slice (timeout or superseded run)');
   if (blobCount < expectBlobs) problems.push(`missing blobs: ${blobCount} of ${expectBlobs} shard reports arrived, so part of the suite was never measured`);
   if (report) {
+    // THE TOTAL GUARD (12/24/2026): under `--test-list` Playwright does not fail a shard whose list matched nothing, so an empty or short
+    // shard is GREEN and still uploads a blob. The blob count cannot see it; the number of tests in the merged report can.
+    if (Number.isFinite(expectTests)) {
+      const got = countReportTests(report);
+      if (got !== expectTests) problems.push(`the merged report holds ${got} test(s) but the suite enumerates ${expectTests}: a shard ran short, empty, or twice (--tests=${expectTests})`);
+    }
     if (Array.isArray(report.errors) && report.errors.length) problems.push(`the merged report carries ${report.errors.length} run-level error(s) (global setup / web server / worker):\n${report.errors.slice(0, 5).map((e) => '  ' + String(e.message || e).split('\n')[0]).join('\n')}`);
     const unran = neverRan(report);
     if (unran.length) problems.push(`${unran.length} test(s) expected to run never produced a result:\n${unran.slice(0, 20).map((x) => '  ' + x).join('\n')}`);
@@ -82,7 +96,7 @@ export function verdict({ report, list, baseline, oldList, blobCount, expectBlob
 function main(argv) {
   const arg = (k) => (argv.find((a) => a.startsWith(`--${k}=`)) || '').slice(k.length + 3);
   const file = argv.find((a) => !a.startsWith('--'));
-  if (!file || !arg('expect')) { console.error('usage: e2eVerdict.mjs <merged.json> --blobs-dir=<dir> --expect=<n> [--shard-result=<r>]'); return 2; }
+  if (!file || !arg('expect')) { console.error('usage: e2eVerdict.mjs <merged.json> --blobs-dir=<dir> --expect=<n> [--tests=<n>] [--shard-result=<r>]'); return 2; }
   let report = null;
   try { report = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { console.error(`could not read the merged report at ${file}: ${e.message}`); }
   const v = verdict({
@@ -92,6 +106,7 @@ function main(argv) {
     oldList: JSON.parse(fs.readFileSync(arg('old-list') || OLD_LIST, 'utf8')), // --old-list: a test hook for a populated file
     blobCount: countBlobs(arg('blobs-dir')),
     expectBlobs: Number(arg('expect')),
+    expectTests: arg('tests') === '' ? undefined : Number(arg('tests')),
     shardResult: arg('shard-result'),
     release: argv.includes('--release'),
   });

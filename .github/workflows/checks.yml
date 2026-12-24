@@ -586,7 +586,14 @@ jobs:
       # --release (12/22/2026): when the ref or the PR's base is main, ANY knownRedOldBaseline.json entry or confirmed defect fails this step, so
       # an old-baseline waiver does not pass a main-bound Checks run. NOT covered: a manual Pages dispatch and flag-only pushes skip this step.
       # An expired, stale or unfingerprinted old entry fails everywhere.
-      - run: node hostv2/scripts/e2eVerdict.mjs merged.json --blobs-dir=all-blob-reports --expect=${{ needs.fast.outputs.shard_count }} --shard-result=${{ needs.e2e-shard.result }} ${{ (github.ref == 'refs/heads/main' || github.base_ref == 'main') && '--release' || '' }}
+      # THE TOTAL GUARD (12/24/2026): `--test-list` is exempt from "no tests found", so an empty or short shard is green and still uploads a
+      # blob. On a full run the suite is enumerated here (`--list`, no browser, no build) and the verdict fails unless the merged report
+      # holds exactly that many tests. A targeted run (specs set) has no total to hold.
+      - id: enumerated
+        if: needs.fast.outputs.specs == '' && steps.blobs.outputs.count != '0'
+        run: echo "n=$(node scripts/e2eShards.mjs count)" >> "$GITHUB_OUTPUT"
+        working-directory: hostv2
+      - run: node hostv2/scripts/e2eVerdict.mjs merged.json --blobs-dir=all-blob-reports --expect=${{ needs.fast.outputs.shard_count }} ${{ steps.enumerated.outputs.n && format('--tests={0}', steps.enumerated.outputs.n) || '' }} --shard-result=${{ needs.e2e-shard.result }} ${{ (github.ref == 'refs/heads/main' || github.base_ref == 'main') && '--release' || '' }}
         if: steps.blobs.outputs.count != '0'
       # ── THE VERDICT ──────────────────────────────────────────────────────────
       # The cases where there is NOTHING to hand e2eVerdict.mjs: a cancelled or skipped shard matrix, or zero blobs (shards that
