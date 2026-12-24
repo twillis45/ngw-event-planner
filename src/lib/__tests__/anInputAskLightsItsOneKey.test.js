@@ -1,0 +1,159 @@
+// ─── AN INPUT ASK LIGHTS ITS ONE KEY, AND EACH KEY IS DECLARED, NEVER GUESSED FROM WORDS (owner rulings 12/24/2026) ───
+//
+// The rule (Opus, owner-approved 12/24/2026): "Every Next step has one lit key, and it commits the answer: it names our pick or her entry, waits
+// with its reason printed when it has neither, and is never a guess about a fact only she knows." Rulings: (b) an input ask's one primary is the
+// lit key even while disabled until she types, the reason printed; (d) the host does not know a fact -> the lit key is "Not sure yet" with the
+// question kept open.
+//
+// This file pins the PURE half: which count the lit key commits, which action each editor/key is declared by, and that the hold behind the
+// allergies' "Not sure yet" leaves Next step and comes back on its comeback day. The drawn half (exactly ONE lit key per ask, at 390 and 1440)
+// is e2e/anInputAskLightsItsOneKey.spec.mjs.
+import { eventPlan } from '../../CommandCenter';
+import { editorKindFor } from '../heroEditor';
+import { heroAskFor, asksForTheStartTime } from '../heroAsk';
+import { decisionIdentityFor } from '../selectedAction';
+import { holdPatch, heldUntil, isHeld, litCountFor, heldReceiptFor, HELD_RECEIPT, HELD_IN_FOOD, HELD_LATER } from '../litPick';
+import { GUEST_COUNT_DECISION, ALL_PLAYBOOKS } from '../playbooks';
+
+const g = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email: 'g' + n + '@example.com' });
+const ROSTER = (yes, maybe) => [...Array(yes)].map((_, i) => g(i + 1, 'Yes')).concat([...Array(maybe)].map((_, i) => g(yes + i + 1, 'Maybe')));
+// The plan the hero-honesty kit calls COOKOUT_CALM, every question answered: each seed opens exactly ONE ask.
+const QUIET = { id: 'in-quiet', name: 'Winter Cookout', type: 'Cookout', createdAt: '2026-10-01', date: '2027-01-18', startTime: '15:00', startTimeSource: 'host',
+  venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', guestMode: 'list', guestEstimate: 8, guestCountSource: 'host', guests: ROSTER(0, 8),
+  vendors: [], budget: [], timeline: [], totalBudget: 1200, dietaryNoted: true, allergiesNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast', venueConfirmed: true,
+  foodChoices: { fire_type: 'Charcoal grill', grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', music: 'Curated playlist + good speaker', game_day: 'No — cookout only', shade_seating: 'Existing patio/yard shade' } };
+const SEED = {
+  start: { ...QUIET, startTime: '', startTimeSource: '' },
+  headcount: { ...QUIET, guests: [], guestEstimate: 0, guestMode: 'count' },
+  final: { ...QUIET, date: '2026-12-17' },
+  finalYes: { ...QUIET, date: '2026-12-17', guests: ROSTER(5, 3) },
+  catering: { ...QUIET, date: '2027-01-03', catererCount: 30, guests: ROSTER(8, 0), vendors: [{ id: 'v1', name: 'Test Caterer', category: 'Catering', status: 'Booked', email: 'v1@example.com', coiStatus: 'n/a' }] },
+  allergy: { ...QUIET, dietaryNoted: false, allergiesNoted: false },
+  allergyCount: { ...QUIET, dietaryNoted: false, allergiesNoted: false, guestMode: 'count', guestCount: 8, guests: [] },
+  kind: { ...QUIET, venue: '', venueAddress: '', venueConfirmed: false, venueKind: undefined },
+};
+const TODAY = '2026-12-14T12:00:00';
+const at = (iso) => jest.setSystemTime(new Date(iso));
+const heroOf = (ev) => (eventPlan(ev).nextActions || [])[0] || null;
+beforeEach(() => { jest.useFakeTimers('modern'); at(TODAY); });
+afterEach(() => { jest.useRealTimers(); });
+
+describe('the count a count ask lights is one reader: the confirmed yeses, else the number planned around', () => {
+  test('yeses win, planned is the fallback, nothing is none', () => {
+    expect(litCountFor(5, 8)).toBe('yes');
+    expect(litCountFor(5, 5)).toBe('yes');
+    expect(litCountFor(0, 8)).toBe('planned');
+    expect(litCountFor(0, 0)).toBeNull();
+    expect(litCountFor(undefined, undefined)).toBeNull();
+  });
+});
+
+describe('"Confirm final guest count" on a roster is locked, declared by its decision record; no other guests ask moves', () => {
+  test('the record is declared by the producer, not read off the title', () => {
+    const a = heroOf(SEED.final);
+    expect(decisionIdentityFor(a).decisionId).toBe(GUEST_COUNT_DECISION);
+    expect(a.id).toBe('decision:' + GUEST_COUNT_DECISION);
+  });
+  test('a roster locks it (yeses, planned); a headcount event keeps the stepper', () => {
+    expect(editorKindFor(heroOf(SEED.final), SEED.final)).toBe('lockcount');
+    expect(editorKindFor(heroOf(SEED.finalYes), SEED.finalYes)).toBe('lockcount');
+    const countMode = { ...SEED.final, guestMode: 'count', guestCount: undefined };
+    expect(decisionIdentityFor(heroOf(countMode)).decisionId).toBe(GUEST_COUNT_DECISION);
+    expect(editorKindFor(heroOf(countMode), countMode)).toBe('guests');
+  });
+  test('the other guests asks are unchanged: the headcount stepper, the seating and nudge raises have none', () => {
+    const roster0 = { ...SEED.headcount, guestMode: 'list' };
+    for (const ev of [SEED.headcount, roster0]) {
+      const a = heroOf(ev);
+      expect(a.askKind).toBe('guests');
+      expect(editorKindFor(a, ev)).toBe('guests');
+    }
+    // the same list-mode event, any guests ask that is not the final count: the editor is what it was
+    const seats = { id: 'x', domain: 'guests', surface: 'seating' };
+    const nudge = { id: 'y', domain: 'guests', route: { focusField: 'rsvp-nudge' } };
+    const entry = { id: 'z', domain: 'guests', route: { focusField: 'guests-entry' } };
+    expect(editorKindFor(seats, SEED.final)).toBeNull();
+    expect(editorKindFor(nudge, SEED.final)).toBeNull();
+    expect(editorKindFor(entry, SEED.final)).toBe('guests');
+  });
+  test('the catering-count raise keeps its own editor', () => {
+    expect(editorKindFor(heroOf(SEED.catering), SEED.catering)).toBe('count');
+  });
+});
+
+describe('the start-time ask is declared, so the hero shows only the hour', () => {
+  test('only the item that declares start-time asks for it', () => {
+    expect(asksForTheStartTime(heroOf(SEED.start))).toBe(true);
+    for (const k of ['headcount', 'final', 'catering', 'allergy', 'kind']) expect(asksForTheStartTime(heroOf(SEED[k]))).toBe(false);
+    expect(asksForTheStartTime(null)).toBe(false);
+    expect(heroAskFor(heroOf(SEED.start), SEED.start)).toBe('Confirm the start time.');
+  });
+  test('it reads the declaration, never the words: the same words with no declaration are not the ask, a declaration with other words is', () => {
+    const a = heroOf(SEED.start);
+    expect(asksForTheStartTime({ ...a, askKind: undefined })).toBe(false);
+    expect(asksForTheStartTime({ ...a, title: 'Something else entirely.' })).toBe(true);
+  });
+});
+
+describe('the allergies hold: a "Not sure yet" on the call\u2019s own identity leaves Next step and comes back on its day', () => {
+  const ASK = /food allergy/i;
+  test.each(['allergy', 'allergyCount'])('%s: the hero ask is the allergies, edited by the allergy editor, with a declared identity', (k) => {
+    const a = heroOf(SEED[k]);
+    expect(heroAskFor(a, SEED[k])).toMatch(ASK);
+    expect(editorKindFor(a, SEED[k])).toBe('allergy');
+    expect(decisionIdentityFor(a)).toMatchObject({ decisionId: expect.any(String) });
+  });
+  test.each(['allergy', 'allergyCount'])('%s: the hold leaves Next step, is not an answer, and returns on its comeback day', (k) => {
+    const ev = SEED[k];
+    const id = decisionIdentityFor(heroOf(ev)).decisionId;
+    const held = { ...ev, ...holdPatch(ev, id, true) };
+    const until = heldUntil(held, id);
+    expect(until).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    // leaves
+    expect(isHeld(held, id)).toBe(true);
+    const away = eventPlan(held).nextActions || [];
+    expect(away.some((x) => ASK.test(heroAskFor(x, held)))).toBe(false);
+    expect(eventPlan(held).held.map((x) => x.id)).toContain('decision:' + id);
+    // not an answer: nothing was written where an answer lives, and the plan still counts the allergies open
+    expect(held.foodChoices).toEqual(ev.foodChoices);
+    expect(held.allergiesNoted).toBe(false);
+    // the day before it is still away; on the day it is back
+    at(until + 'T12:00:00'); at(new Date(new Date(until + 'T12:00:00').getTime() - 864e5).toISOString());
+    expect((eventPlan(held).nextActions || []).some((x) => ASK.test(heroAskFor(x, held)))).toBe(false);
+    at(until + 'T12:00:00');
+    expect(isHeld(held, id)).toBe(false);
+    expect((eventPlan(held).nextActions || []).some((x) => ASK.test(heroAskFor(x, held)))).toBe(true);
+  });
+  test('an answer outranks the hold (the nobody key after a hold answers it)', () => {
+    const ev = SEED.allergy; const id = decisionIdentityFor(heroOf(ev)).decisionId;
+    const both = { ...ev, ...holdPatch(ev, id, true), allergiesNoted: true, dietaryNoted: true };
+    expect((eventPlan(both).nextActions || []).some((x) => ASK.test(heroAskFor(x, both)))).toBe(false);
+  });
+  test('the receipt says where the held question went, by the one reader', () => {
+    expect(heldReceiptFor('allergies')).toBe(HELD_RECEIPT);
+    expect(heldReceiptFor('phase:food')).toBe(HELD_IN_FOOD);
+    expect(heldReceiptFor('blocker:venue')).toBe(HELD_LATER);
+  });
+});
+
+// THE CLASS: every plan type, near and far, whose hero is the allergies' editor. Each one has a declared identity, and its hold takes THAT ask
+// off Next step (never another, never none): a hold that left the ask standing, or took a different one with it, would show as a lit key that does nothing.
+describe('every plan type whose hero is the allergy editor can hold it', () => {
+  const types = Object.keys(ALL_PLAYBOOKS || {}).length ? Object.values(ALL_PLAYBOOKS).map((p) => p.type) : [];
+  const seen = [];
+  test.each([3, 12, 40])('T-%i', (days) => {
+    for (const type of types) {
+      const date = new Date(new Date(TODAY).getTime() + days * 864e5).toISOString().slice(0, 10);
+      const ev = { ...QUIET, id: 'cls-' + type, type, date, dietaryNoted: false, allergiesNoted: false, foodChoices: {}, guests: ROSTER(4, 4), guestEstimate: 8 };
+      let a; try { a = heroOf(ev); } catch (e) { throw new Error(type + ': ' + e.message); }
+      if (!a || editorKindFor(a, ev) !== 'allergy') continue;
+      seen.push(type + '@' + days);
+      const idn = decisionIdentityFor(a);
+      expect({ type, identity: !!idn }).toEqual({ type, identity: true });
+      const held = { ...ev, ...holdPatch(ev, idn.decisionId, true) };
+      const next = eventPlan(held).nextActions || [];
+      expect({ type, stillThere: next.some((x) => x && x.id === a.id) }).toEqual({ type, stillThere: false });
+    }
+  });
+  test('the census reached the allergy hero at least once', () => { expect(seen.length).toBeGreaterThan(0); });
+});

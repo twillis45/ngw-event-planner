@@ -171,7 +171,7 @@ async function run(browser, id, { plan, state, vp, look = 'neu', theme = 'dark' 
     const hero = nx.heroRect;
     const primary = litKeys(nx);
     cell.note('primary', primary); cell.note('heroActions', primaryHeroActions(nx));
-    if (nx.ask || nx.calmHead) cell.ck('H1', 'exactly one primary hero action is emphasized on Next step (a lit key, or the kind-of-place keys as one choice)', 1, primaryHeroActions(nx).length);
+    if (nx.ask || nx.calmHead) cell.ck('H1', 'exactly one primary hero action is emphasized on Next step (one lit key)', 1, primaryHeroActions(nx).length);
     // reachability
     if (primary[0] && primary[0].r) {
       const below = Math.max(0, primary[0].r.bottom - p0.vh);
@@ -207,15 +207,14 @@ test('C3 detector: flags the wait line over a late row, passes the honest entry'
   expect(waitOverLate(withLine, []), 'the wait line with nothing late is honest').toBe(false);
 });
 
-// RED-PROOF OF H1 (pure, any branch): the kind-of-place keys count as ONE action; a lit key beside them makes two; two groups make two; a lone key is none.
-test('H1 detector: one group of keys is one action; a lit key beside it, a second group, or a lone key are not', () => {
-  const grp = { label: 'Where is it?', n: 3 }; const cta = { t: 'Plan with $3,200', cls: 'cta.big', r: null };
-  expect(primaryHeroActions({ primary: [], kindGroups: [grp] }), 'three unlit keys are one choice').toHaveLength(1);
-  expect(primaryHeroActions({ primary: [cta], kindGroups: [] }), 'one lit key is one action').toHaveLength(1);
-  expect(primaryHeroActions({ primary: [cta], kindGroups: [grp] }), 'a lit key beside the kind keys is two').toHaveLength(2);
-  expect(primaryHeroActions({ primary: [], kindGroups: [grp, { ...grp, label: 'Where are you staying?' }] }), 'two groups are two').toHaveLength(2);
-  expect(primaryHeroActions({ primary: [], kindGroups: [{ label: 'x', n: 1 }] }), 'a lone key is no choice').toHaveLength(0);
-  expect(primaryHeroActions({ primary: [{ t: 'Later' }], kindGroups: [] }), 'Later is not an action').toHaveLength(0);
+// RED-PROOF OF H1 (pure, any branch): the lit keys are the actions, counted once by their words; the kind-of-place keys beside "Not sure yet" are quiet and count for nothing; Later is none.
+test('H1 detector: one lit key is one action; two lit keys are two; the same key twice is one; Later is none', () => {
+  const cta = { t: 'Plan with $3,200', cls: 'cta.big', r: null }; const nsy = { t: 'Not sure yet', cls: 'cta', r: null };
+  expect(primaryHeroActions({ primary: [cta] }), 'one lit key is one action').toHaveLength(1);
+  expect(primaryHeroActions({ primary: [cta, nsy] }), 'two lit keys are two').toHaveLength(2);
+  expect(primaryHeroActions({ primary: [nsy, { ...nsy }] }), 'the same key drawn twice is one').toHaveLength(1);
+  expect(primaryHeroActions({ primary: [], kindGroups: [{ label: 'Where is it?', n: 3 }] }), 'unlit kind keys are not an action').toHaveLength(0);
+  expect(primaryHeroActions({ primary: [{ t: 'Later' }] }), 'Later is not an action').toHaveLength(0);
 });
 
 // RED-PROOF OF isLitKey (fixtures.mjs, the one definition; owner rulings 12/24/2026): a small drawn board, every case a key with a data-k name.
