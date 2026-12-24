@@ -1653,10 +1653,10 @@
    "id": "date-use-proposal",
    "part": "date",
    "home": "path",
-   "where": "'use {proposal}': the time question's button and the time step's 'Use {time}'",
+   "where": "'Start at {proposal}' (was 'use {proposal}', owner 12/24/2026): the time question's button and the time step's 'Use {time}'",
    "anchor": {
     "file": "src/HostShellV2.jsx",
-    "contains": "use {prop.label}"
+    "contains": "Start at {prop.label}"
    },
    "reach": {
     "file": "src/DatePartPage.jsx",
@@ -1667,10 +1667,10 @@
    "id": "date-thats-right",
    "part": "date",
    "home": "path",
-   "where": "'that's right': the time step's button 'Yes, {time} is right'; done only when she says",
+   "where": "'Yes, {time}': the time step's confirm button (was 'that’s right', owner 12/24/2026); done only when she says",
    "anchor": {
     "file": "src/HostShellV2.jsx",
-    "contains": "that’s right"
+    "contains": "Yes, {clock12(event.startTime)"
    },
    "reach": {
     "file": "../src/lib/partPathsB.js",

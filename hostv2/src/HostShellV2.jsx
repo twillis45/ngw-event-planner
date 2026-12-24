@@ -73,7 +73,7 @@ import { explainEvidence } from '@app/lib/decisionEvidence'; // "why this?" — 
 import { moneyRange } from '@app/lib/moneyRange';
 import { isOrderVendor, orderWay } from '@app/lib/orderVendor'; // a range whose ends match is one figure — see src/lib/moneyRange.js
 import { boardDecisionND, foodDecisionND, blockerDecisionND, foodPanelQuestion, FOOD_SOURCING_OPTIONS } from '@app/lib/decisionND';
-import { litPickFor, holdPatch, isHeld, unheldActions, NOT_ANSWERED_YET, LOCK_COUNT_WAITING, LOCK_COUNT_WHY, litCountFor, NOT_SURE_YET, heldReceiptFor } from '@app/lib/litPick';
+import { litPickFor, holdPatch, isHeld, unheldActions, NOT_ANSWERED_YET, LOCK_COUNT_WAITING, LOCK_COUNT_WHY, litCountFor, START_TIME_WAITING, START_TIME_WHY, CATERING_COUNT_SET, NOT_SURE_YET, heldReceiptFor, holdComesBack } from '@app/lib/litPick';
 import { questionFrom, normalizeAsk } from '@app/lib/askVoice'; // the final ask boundary — one terminal mark, never '??'
 import { askFitProps, keepHyphenatedWhole } from './askSize.js'; // the headline's size fits its column and the screen, one place (owner 12/15/2026)
 import { showsReplyTracking } from '@app/lib/guestMode';
@@ -178,7 +178,7 @@ import { tweenNumber } from '@app/lib/tweenNumber';
 import { isTold, guestToldMap, toldRollup } from '@app/lib/guestTold';
 import { lateInvite, couplesHint } from '@app/lib/guestRows';
 import { rowsOn } from '@app/lib/spanEdit';
-import { proposeStartTime, defaultStartTime, startTimeIsConfirmed } from '@app/lib/startTime';
+import { proposeStartTime, defaultStartTime, startTimeIsConfirmed, clock12 } from '@app/lib/startTime';
 import { startTimeReading } from '@app/lib/startTimeFieldsToPersist';
 import { arrivalAsk } from '@app/lib/vendorAsks';
 import { canSnooze, proposedSnoozeUntil, clampSnoozeUntil, snoozedUntil } from '@app/lib/snooze';
@@ -264,7 +264,7 @@ import { isMultiDecision, answerList, answerText } from '@app/lib/decisionType';
 import { unfilledBlanks } from '@app/lib/guestFacing';
 import { expectedFromPlanned } from '@app/lib/attendanceModel';
 import { notIncludedFor } from '@app/lib/budgetEstimator';
-import { venueParked, parkVenuePatch, unparkVenuePatch } from '@app/lib/venuePark';
+import { venueParked, parkVenuePatch, unparkVenuePatch, VENUE_HOLD_ID } from '@app/lib/venuePark';
 import { venueLeadsStay } from '@app/lib/venueLeadsStay'; // owner ruling 11/20/2026: the venue leads the stay
 import { dietDrillExit } from '@app/lib/dietReopen';
 import { dietRowsFor, dietGroupsFor, anyDietFlagged, dietCountsFor, guestDietCounts, mealTally, mealsOpenLine, notedDietsPatch } from '@app/lib/dietRows';
@@ -2080,6 +2080,7 @@ export default function HostShellV2() {
   const [addressDraft, setAddressDraft] = useState('');
   const [addressPick, setAddressPick] = useState(null); // the lookup result picked for it: its ZIP is saved (placeZip, 12/3/2026)
   const [venueDraft, setVenueDraft] = useState('');
+  const [venueSiteFound, setVenueSiteFound] = useState(false);
   const [venueErr, setVenueErr] = useState(null);
   // Venue validation: a real place has letters and substance — not "", "1",
   // or stray digits. Same gate the address row uses.
@@ -2180,11 +2181,12 @@ export default function HostShellV2() {
   // would describe our behavior back to the host instead of naming
   // theirs.
   // `lit` (the hero's kind-of-place ask only; owner 12/24/2026, "Next step can be an input"): not knowing the kind is the host's answer, so the park is
-  // the lit key and says "Not sure yet" (lib/litPick NOT_SURE_YET); the write stays parkVenuePatch. Elsewhere the quiet "I’ll sort this".
+  // the lit key and says "Not sure yet" (lib/litPick NOT_SURE_YET), a dated hold. Elsewhere the quiet "I’ll sort this" (she says she is handling it: parkVenuePatch).
   const sortVenueBtn = (lit = false) => (
-    <button className={lit ? 'cta' : 'mini'} onClick={() => patchEvent(
-      parkVenuePatch(event),
-      'Parked — the plan will stop leading with the venue.')}
+    <button className={lit ? 'cta' : 'mini'} onClick={() => (lit
+      // Not knowing the kind is NOT "I'll handle the venue" (Opus review 12/24/2026): a dated hold on the venue's declared identity takes both venue asks off Next step and returns them on its comeback day.
+      ? patchEvent(holdPatch(event, VENUE_HOLD_ID, true), heldReceiptFor(VENUE_HOLD_ID))
+      : patchEvent(parkVenuePatch(event), 'Parked — the plan will stop leading with the venue.'))}
     >{lit ? NOT_SURE_YET : 'I’ll sort this'}</button>
   );
   const renderVenueCapture = ({ ctaClass = 'cta', wrapStyle = { display: 'flex', gap: 'var(--sp-2)', marginTop: 10, alignItems: 'flex-end' }, wrapClass, autoFocus = false, placeOnly = false, town = false } = {}) => (
@@ -2197,7 +2199,7 @@ export default function HostShellV2() {
             value={venueDraft} onChange={e => { setVenueDraft(e.target.value); setVenueErr(null); setPendingCity(''); setPendingPick(p => keepPickAfterEdit(p, e.target.value)); fetchAddrSugs(e.target.value); }} autoFocus={autoFocus} />
         </label>
         {/* Not lit while there is nothing to save (Wanda audit P1-2). */}
-        <button className={ctaClass} onClick={saveVenue} {...whyOff('why-save-venue', !String(venueDraft || '').trim(), town ? 'Type the town first.' : 'Type the place first.')}>{town ? 'Add the town' : 'Save'}</button>
+        <button className={venueSiteFound && ctaClass === 'cta' ? 'mini' : ctaClass} onClick={saveVenue} {...whyOff('why-save-venue', !String(venueDraft || '').trim(), town ? 'Type the town first.' : 'Type the place first.')}>{town ? 'Add the town' : 'Save'}</button>
       </div>
       {/* The reason sits UNDER the row, not in it: as a flex sibling of the field it took the field's width, the label wrapped to two lines, and on a phone turned sideways (740x360, 667x375) the "I'll sort this" key under the row was pushed out of the answer slot's scroll box (merge of dead-controls r2 into preview, 12/15/2026). */}
       <WhyOff id="why-save-venue" off={!String(venueDraft || '').trim()}>{town ? 'Type the town first.' : 'Type the place first.'}</WhyOff>
@@ -2218,7 +2220,7 @@ export default function HostShellV2() {
       )}
       {venueErr && <p className="grounding" style={{ marginTop: 6, color: 'var(--danger)' }}>{venueErr}</p>}
       {/* The venue's own website, read on a tap and confirmed (owner 12/15/2026, "nizuc.com"): never auto-applied. */}
-      {placeOnly || town ? null : <VenueSiteRow event={event} draft={venueDraft} onApply={patchEvent} />}
+      {placeOnly || town ? null : <VenueSiteRow event={event} draft={venueDraft} onApply={patchEvent} onFound={setVenueSiteFound} />}
       {/* ── "AM I EVEN PICKING THE VENUE HERE?" (host ruling 2026-09-22) ──────
           The venue blocker is the most privileged item on the board: it reaches
           the hero at EVERY urgency where every other blocker needs `critical`,
@@ -11923,13 +11925,16 @@ export default function HostShellV2() {
     const yes = confirmedHeads;   // COVERS, not rows — see confirmedHeads
     // The write runs THROUGH onSettled, so the ask it sets down rides on its
     // own Undo (batch 11; settleCountRow in ./setDown.js says why).
-    const matchYes = () => settleCountRow({ write: () => patchEvent({ catererCount: yes }, 'Caterer set to the ' + yes + ' confirmed yeses — the mismatch is closed.'), close: () => setChoiceOpen(null), onSettled });
-    const holdGuests = () => settleCountRow({ write: () => patchEvent({ catererCount: guests }, 'Caterer told ' + guests + ' — noted as your call; it won’t re-ask today.'), close: () => setChoiceOpen(null), onSettled });
+    const matchYes = () => settleCountRow({ write: () => patchEvent({ catererCount: yes }, CATERING_COUNT_SET(yes)), close: () => setChoiceOpen(null), onSettled });
+    const holdGuests = () => settleCountRow({ write: () => patchEvent({ catererCount: guests }, CATERING_COUNT_SET(guests)), close: () => setChoiceOpen(null), onSettled });
     // `lit` (the hero's own ask): the confirmed yeses, else the number planned around (lib/litPick litCountFor, the one reader).
-    const litRow = lit ? { yes: 0, planned: 1 }[litCountFor(yes, guests)] : undefined;
+    const litRow = lit ? { yes: 0, planned: yes > 0 ? 1 : 0 }[litCountFor(yes, guests, guestCountFor(event).fromHost)] : undefined;
+    // In headcount mode the number covered is HER OWN, with no replies behind it: it is never called "confirmed yeses".
+    const yesWords = event.guestMode === 'list' ? 'confirmed yeses' : 'your count';
+    // Both rows are shown only while the two numbers differ: "as planned" at the same number is the same tap.
     return (
-      <div className="decopts">
-        {[['Match confirmed yeses (' + yes + ')', matchYes], ['Hold ' + guests + ' plates anyway', holdGuests]].map(([label, fn], i) => (
+      <div className="decopts" data-key-column={lit ? '' : undefined}>
+        {[...(yes > 0 ? [['Set it at ' + yes + ' — ' + yesWords, matchYes]] : []), ...(guests > 0 && guests !== yes ? [['Set it at ' + guests + ' — as planned', holdGuests]] : [])].map(([label, fn], i) => (
           <button key={i} className={i === litRow ? 'cta' : 'decopt'} onClick={fn}>
             <span className="decopt-main"><span className="decopt-name">{label}</span></span>
             {/* No "→": both rows settle the count in place, they don't navigate. */}
@@ -12231,7 +12236,7 @@ export default function HostShellV2() {
               next thing rises (the F27 loop). Count-mode only — a roster's final
               number comes from replies, not a typed lock. */}
           {event.guestMode !== 'list' && (
-            <CtaRow>
+            <CtaRow keyColumn={!!lit}>
               <button className="cta" {...whyOff('why-lock-count', guestN <= 0, LOCK_COUNT_WHY)} onClick={() => {
                 // Answering the ask advances the loop (W14b): the engine stops
                 // generating this action once guestCount is set, but the session
@@ -12288,10 +12293,14 @@ export default function HostShellV2() {
             // THE HOST DOES NOT KNOW A FACT (owner 12/24/2026): where no allergy is known, "Nobody has an allergy" is a guess about safety, so the hero lights
             // "Not sure yet", a hold on the call's own declared identity (lib/litPick; it leaves Next step and comes back on its day), and the guess keeps the quiet key.
             const holdId = lit && !(allergyKeyFor(event) || {}).known ? (decisionIdentityFor(a) || {}).decisionId || null : null;
+            // A hold that would come back on or after the event day hides the call for good, so none is offered there (lib/litPick holdComesBack): the key stays the one the call had.
+            const canHold = !!holdId && holdComesBack(event, a.leadDays);
+            // The receipt promises "Still open in Calls to make" only when the Calls board really has an allergy row (Cookout and Conference boards have none): else it is "We’ll ask again later".
+            const callsRow = [...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].some(isAllergyDecision);
             return (
-              <div className="actions-row">
-                {holdId && <button className="cta" data-pick-kind="hold" onClick={() => patchEvent(holdPatch(event, holdId, true), heldReceiptFor(holdId))}>{NOT_SURE_YET}</button>}
-                <AllergyKey event={event} patchEvent={patchEvent} className={holdId ? 'mini' : 'cta'} />
+              <div className="actions-row" data-key-column={lit ? '' : undefined}>
+                {canHold && <button className="cta" data-pick-kind="hold" onClick={() => patchEvent(holdPatch(event, holdId, true, a.leadDays), heldReceiptFor(holdId, { callsRow }))}>{NOT_SURE_YET}</button>}
+                <AllergyKey event={event} patchEvent={patchEvent} className={canHold ? 'mini' : 'cta'} />
               </div>
             );
           })()}
@@ -12370,20 +12379,16 @@ export default function HostShellV2() {
         );
       }
       // The lit key (the hero's own ask): the confirmed yeses, else the number planned around (lib/litPick litCountFor).
-      const litCount = lit ? litCountFor(yes, planned) : null;
+      const litCount = lit ? litCountFor(yes, planned, guestCountFor(event).fromHost) : null;
+      // The keys, in the order they read; the lit one stands FIRST in the column (UX_12 §1.2), the quiet ones under it.
+      const keys = [
+        ...(yes > 0 ? [['yes', 'Set it at ' + yes + ' — confirmed yeses', () => { const ed = lockCountEdit(yes, 'yes'); patchEvent(ed.patch, ed.msg); }]] : []),
+        ...(planned > 0 && planned !== yes ? [['planned', 'Set it at ' + planned + ' — as planned', () => { const ed = lockCountEdit(planned, 'planned'); patchEvent(ed.patch, ed.msg); }]] : []),
+        ['list', 'Check the list first', () => setSheet({ kind: 'guests' })],
+      ].sort((x, y) => (y[0] === litCount) - (x[0] === litCount));
       return (
-        <div className="chips hc-row">
-          {yes > 0 && (
-            <button className={litCount === 'yes' ? 'cta' : 'chip'} onClick={() => { const ed = lockCountEdit(yes, 'yes'); patchEvent(ed.patch, ed.msg); }}>
-              Set it at {yes} — confirmed yeses
-            </button>
-          )}
-          {planned > 0 && planned !== yes && (
-            <button className={litCount === 'planned' ? 'cta' : 'chip'} onClick={() => { const ed = lockCountEdit(planned, 'planned'); patchEvent(ed.patch, ed.msg); }}>
-              Set it at {planned} — as planned
-            </button>
-          )}
-          <button className="chip" onClick={() => setSheet({ kind: 'guests' })}>Check the list first</button>
+        <div className="chips hc-row" data-key-column={lit ? '' : undefined}>
+          {keys.map(([id, label, fn]) => <button key={id} className={id === litCount ? 'cta' : 'chip'} onClick={fn}>{label}</button>)}
         </div>
       );
     }
@@ -12491,10 +12496,19 @@ export default function HostShellV2() {
                   value={event.startTime || ''}
                   onChange={e => writeStartTime({ startTime: e.target.value }, 'Start time set — the day now runs on a real clock.')}
                   aria-label={startTimeFieldWords(event).aria} />
+                {/* WHEN ONLY THE EVENT TYPE IS KNOWN the proposal is a guess about a fact only she knows (owner 12/24/2026, Q1): the lit key WAITS for her time, and "Start at 3:00 PM" is the quiet key.
+                    Where the time is grounded (a real sunset, or her own word) the proposal is the lit key. */}
+                <div data-key-column={lit ? '' : undefined}>
+                {lit && prop && !prop.grounded && !String(event.startTime || '').trim() && (
+                  <>
+                    <button className="cta" {...whyOff('why-start-time', true, START_TIME_WHY)}>{START_TIME_WAITING}</button>
+                    <WhyOff id="why-start-time" off>{START_TIME_WHY}</WhyOff>
+                  </>
+                )}
                 {prop && (
-                  <button className={lit ? 'cta' : 'mini'} onClick={() => writeStartTime({ startTime: prop.hhmm },
+                  <button className={lit && prop.grounded ? 'cta' : 'mini'} onClick={() => writeStartTime({ startTime: prop.hhmm },
                     'Start time set — the day now runs on a real clock.')}>
-                    use {prop.label}
+                    Start at {prop.label}
                   </button>
                 )}
                 {/* Confirm the proposed time INLINE next to it (host request 2026-07-16) — one tap
@@ -12502,9 +12516,10 @@ export default function HostShellV2() {
                 {!startTimeIsConfirmed(event) && String(event.startTime || '').trim() && (
                   <button className={lit ? 'cta' : 'mini'} onClick={() => writeStartTime({ confirm: true },
                     'Start time confirmed — your invite and the details you send vendors can name it now.')}>
-                    that’s right
+                    Yes, {clock12(event.startTime) || 'that time'}
                   </button>
                 )}
+                </div>
               </div>
               {/* The event ARRIVES with a grounded time, so the usual state here is not an empty
                   field — it is OUR time, awaiting the host's yes. Say so plainly, give the
@@ -12513,7 +12528,7 @@ export default function HostShellV2() {
               {!startTimeIsConfirmed(event) && String(event.startTime || '').trim() && (
                 <>
                   <p className="grounding" style={{ width: '100%', margin: '6px 0 0' }}>
-                    <b>We set this one, not you.</b> {event.startTimeWhy || ''} Your invite and the details you send vendors won’t name an hour until you say it’s right (tap “that’s right” by the time above).
+                    <b>We set this one, not you.</b> {event.startTimeWhy || ''} Your invite and the details you send vendors won’t name an hour until you say it’s right (tap “Yes” by the time above).
                   </p>
                 </>
               )}
@@ -12557,7 +12572,7 @@ export default function HostShellV2() {
           {foodGuide && <GuideLine gap={0}>{foodGuide}</GuideLine>}
           {/* The guide line above already says the ask-mode why; the panel
               does not print it a second time (audit 2 lane A P2-2). */}
-          {renderDecision(foodGuide ? { ...fnd, why: null } : fnd, { lit: true })}
+          {renderDecision(foodGuide ? { ...fnd, why: null } : fnd, { lit })}
           {spreadLink()}
         </div>
       );

@@ -241,7 +241,7 @@ const DRIVE = {
   async 'Date & time'(page) {
     if (!(await openPart(page, 'Date & time'))) return 'n/a';
     const sh = sheet(page);
-    if (await tryClick(sh.getByRole('button', { name: /^use \d/i }))) return 'sheet';
+    if (await tryClick(sh.getByRole('button', { name: /^Start at \d/i }))) return 'sheet';
     const t = sh.locator('input[type="time"]');
     if (await t.count()) { await t.first().fill('18:00'); await t.first().press('Enter').catch(() => {}); return 'sheet'; }
     return 'missed';

@@ -34,7 +34,7 @@ const toFoodAsk = async (page, re) => {
     if (await hero.locator('.decopt').filter({ hasText: re }).count()) return hero;
     const pick = hero.locator('.decopt.pick');
     if (await pick.count()) { await pick.first().click(); await page.waitForTimeout(600); continue; }
-    const mini = hero.locator('button.mini').filter({ hasText: /^use /i });
+    const mini = hero.locator('button.mini').filter({ hasText: /^Start at /i });
     if (await mini.count()) { await mini.first().click(); await page.waitForTimeout(600); continue; }
     const opt = hero.locator('.decopt');
     if (await opt.count()) { await opt.first().click(); await page.waitForTimeout(600); continue; }

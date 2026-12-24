@@ -34,4 +34,10 @@
      largest objects on the screen). */
   [data-neu] .toast.on:has(.toast-undo), [data-neu][data-shell] > .shell-line .toast.on:has(.toast-undo){ flex-direction:row; align-items:center; justify-content:space-between; gap:var(--neu-sp-gap); }
   [data-neu] .toast.on:has(.toast-undo) .toast-undo{ align-self:center; flex:none; }
+
+  /* ONE KEY COLUMN on the phone (owner 12/24/2026, UX_12 §1.2): the hero's keys stand in one column, the lit key first, every key the plate's width, labels centered; the number chips and the venue-kind tiles are answers and keep their grid. */
+  [data-neu][data-shell="new"] .board[data-shell-view="next"] .escreen .eanswer [data-key-column]{ display:flex; flex-direction:column; flex-wrap:nowrap; align-items:center; gap:var(--neu-sp-gap); width:100%; }
+  [data-neu][data-shell="new"] .board[data-shell-view="next"] .escreen .eanswer [data-key-column] > :is(.cta, .mini, .chip, .decopt){ flex:0 0 auto; width:100%; max-width:100%; margin:0; justify-content:center; text-align:center; }
+  [data-neu][data-shell="new"] .board[data-shell-view="next"] .escreen .eanswer [data-key-column] > :is(.mini, .chip, .decopt){ min-height:var(--tap-min); }
+  [data-neu][data-shell="new"] .board[data-shell-view="next"] .escreen .eanswer [data-key-column] > [data-why-off]{ align-self:stretch; margin:0; text-align:center; }
 }

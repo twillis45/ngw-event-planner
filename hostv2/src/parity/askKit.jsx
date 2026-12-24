@@ -148,8 +148,9 @@ export function Grounding({ children, gap = ASK_RHYTHM.valueToWhy, style }) {
 }
 
 // The accept/change row — primary CTA + optional secondary. `gap` = distance above.
-export function CtaRow({ children, gap = ASK_RHYTHM.whyToCta, style }) {
-  return <div style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', marginTop: gap, ...style }}>{children}</div>;
+// `keyColumn` (owner 12/24/2026, one lit key): the hero's keys stand in ONE column, the lit key first and the quiet keys under it (the CSS reads [data-key-column]).
+export function CtaRow({ children, gap = ASK_RHYTHM.whyToCta, style, keyColumn = false }) {
+  return <div {...(keyColumn ? { 'data-key-column': '' } : null)} style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', ...(keyColumn ? { flexDirection: 'column' } : null), marginTop: gap, ...style }}>{children}</div>;
 }
 
 // SettledRow — the fold-behind-Change atom. A single SETTLED choice (one value,

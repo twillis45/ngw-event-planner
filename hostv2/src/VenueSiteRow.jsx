@@ -11,7 +11,7 @@ import { focusKeepScroll } from './focusKeepScroll';
 
 const TAP = { minHeight: 44 };
 
-export default function VenueSiteRow({ event, draft, onApply }) {
+export default function VenueSiteRow({ event, draft, onApply, onFound }) {
   const [open, setOpen] = useState(false);
   const [link, setLink] = useState('');
   const [phase, setPhase] = useState('idle');   // idle | reading | found | said
@@ -24,6 +24,8 @@ export default function VenueSiteRow({ event, draft, onApply }) {
   const latest = useRef(0);
 
   useEffect(() => { if (phase === 'found' && useBtn.current) focusKeepScroll(useBtn.current); }, [phase]);
+  // The caller's own key steps back while this card's "Use these" is the one lit key on screen (owner 12/24/2026, one lit key).
+  useEffect(() => { if (onFound) onFound(phase === 'found'); }, [phase, onFound]);
 
   const reset = () => { latest.current += 1; setOpen(false); setPhase('idle'); setFacts(null); setSaid(''); setPhone(''); setAddPhone(false); setLink(''); setTimeout(() => focusKeepScroll(trigger.current), 0); };
   const read = async (text) => {

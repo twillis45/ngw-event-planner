@@ -22,13 +22,17 @@ const Qv = (id, o) => ({ ...Q0, id: 'inp-' + id, ...o });
 const CATERER = { id: 'v1', name: 'Test Caterer', category: 'Catering', status: 'Booked', email: 'v1@example.com', coiStatus: 'n/a' };
 // ask: the headline the seed must draw; lit: the ONE lit key's words (a RegExp), so a seed that drew some other ask fails by name.
 const ASKS = {
-  'start-time': { ev: Qv('start', { startTime: '', startTimeSource: '' }), ask: /confirm the start time/i, lit: /^use \d{1,2}:\d{2} [AP]M$/ },
+  // only the event type is known (the rule of thumb): the lit key WAITS for her time; her own word ("afternoon") grounds the proposal, which is then the lit key
+  'start-time': { ev: Qv('start', { startTime: '', startTimeSource: '' }), ask: /confirm the start time/i, lit: new RegExp('^' + LP.START_TIME_WAITING + '$') },
+  'start-time-grounded': { ev: Qv('startg', { startTime: '', startTimeSource: '', timeOfDay: 'afternoon' }), ask: /confirm the start time/i, lit: /^Start at \d{1,2}:\d{2} [AP]M$/ },
   'headcount-by-number': { ev: Qv('count', { guests: [], guestEstimate: 0, guestMode: 'count' }), ask: /who.s coming/i, lit: new RegExp('^' + LP.LOCK_COUNT_WAITING + '$') },
   'headcount-nothing-chosen': { ev: Qv('unknown', { guests: [], guestEstimate: 0, guestMode: undefined }), ask: /who.s coming/i, lit: new RegExp('^' + LP.LOCK_COUNT_WAITING + '$') },
   'final-count-planned': { ev: Qv('final', { date: addDays(TODAY, 3) }), ask: /final guest count/i, lit: /^Set it at 8 — as planned$/ },
   'final-count-yeses': { ev: Qv('finaly', { date: addDays(TODAY, 3), guests: ROSTER(5, 3) }), ask: /final guest count/i, lit: /^Set it at 5 — confirmed yeses$/ },
-  'catering-count-yeses': { ev: Qv('cater', { date: addDays(TODAY, 20), catererCount: 30, guests: ROSTER(8, 0), vendors: [CATERER] }), ask: /catering count/i, lit: /^Match confirmed yeses \(8\)$/ },
-  'catering-count-no-yeses': { ev: Qv('cater0', { date: addDays(TODAY, 20), catererCount: 30, guests: ROSTER(0, 8), vendors: [CATERER] }), ask: /catering count/i, lit: /^Hold 8 plates anyway$/ },
+  'catering-count-yeses': { ev: Qv('cater', { date: addDays(TODAY, 20), catererCount: 30, guests: ROSTER(5, 3), vendors: [CATERER] }), ask: /catering count/i, lit: /^Set it at 5 — confirmed yeses$/ },
+  'catering-count-no-yeses': { ev: Qv('cater0', { date: addDays(TODAY, 20), catererCount: 30, guests: ROSTER(0, 8), vendors: [CATERER] }), ask: /catering count/i, lit: /^Set it at 8 — as planned$/ },
+  // the planned number is the app's own typical, not hers: the lit key is the safe one
+  'final-count-typical': { ev: Qv('finalt', { date: addDays(TODAY, 3), guestCountSource: 'playbook-typical' }), ask: /final guest count/i, lit: /^Check the list first$/ },
   allergies: { ev: Qv('allergy', { dietaryNoted: false, allergiesNoted: false }), ask: /food allergy/i, lit: new RegExp('^' + LP.NOT_SURE_YET + '$') },
   'kind-of-place': { ev: Qv('kind', { venue: '', venueAddress: '', venueConfirmed: false, venueKind: undefined }), ask: /where is it|staying/i, lit: new RegExp('^' + LP.NOT_SURE_YET + '$') },
 };
@@ -51,16 +55,30 @@ for (const [name, A] of Object.entries(ASKS)) for (const vp of VPS) {
   });
 }
 
-test('start-time: the hero asks only the hour (no day field), and the proposal is the lit key', async ({ browser }) => {
+test('start-time (type only): the lit key waits with its reason printed; the quiet "Start at" key writes the suggestion', async ({ browser }) => {
   const { ctx, page } = await open(browser, { vp: VP.P, ev: ASKS['start-time'].ev, today: TODAY, theme: 'dark', skipCalm: true });
   try {
     const es = page.locator('.board[data-shell-view="next"] .escreen.on');
     await expect(es.locator('input[type="time"]')).toHaveCount(1);
     await expect(es.locator('input[type="date"]')).toHaveCount(0);
-    await es.locator('.cta', { hasText: /^use / }).click();
+    const key = es.locator('.cta', { hasText: new RegExp('^' + LP.START_TIME_WAITING + '$') });
+    await expect(key).toBeDisabled();
+    await expect(es.locator('[data-why-off]')).toHaveText(LP.START_TIME_WHY);
+    const quiet = es.locator('button.mini', { hasText: /^Start at / });
+    await expect(quiet, 'the suggestion is a quiet key, never lit').toHaveCount(1);
+    await quiet.click();
     await page.waitForTimeout(800);
-    const ev = await saved(page);
-    expect(ev.startTime, 'the proposed hour is written').toMatch(/^\d{2}:\d{2}$/);
+    expect((await saved(page)).startTime, 'the suggested hour is written').toMatch(/^\d{2}:\d{2}$/);
+  } finally { await ctx.close(); }
+});
+test('start-time (her own word grounds it): "Start at" is the one lit key and writes the hour', async ({ browser }) => {
+  const { ctx, page } = await open(browser, { vp: VP.P, ev: ASKS['start-time-grounded'].ev, today: TODAY, theme: 'dark', skipCalm: true });
+  try {
+    const es = page.locator('.board[data-shell-view="next"] .escreen.on');
+    await expect(es.locator('input[type="date"]')).toHaveCount(0);
+    await es.locator('.cta', { hasText: /^Start at / }).click();
+    await page.waitForTimeout(800);
+    expect((await saved(page)).startTime).toMatch(/^\d{2}:\d{2}$/);
     expect(((await snap(page)).next || {}).ask || '', 'the ask moves on once the hour is the host\u2019s').not.toMatch(/start time/i);
   } finally { await ctx.close(); }
 });
@@ -100,10 +118,10 @@ test('catering count: the lit row commits the confirmed yeses; the other row sta
   const { ctx, page } = await open(browser, { vp: VP.P, ev: ASKS['catering-count-yeses'].ev, today: TODAY, theme: 'dark', skipCalm: true });
   try {
     const es = page.locator('.board[data-shell-view="next"] .escreen.on');
-    await expect(es.locator('.decopt', { hasText: /^Hold 8 plates anyway$/ })).toHaveCount(1);
-    await es.locator('.cta', { hasText: /^Match confirmed yeses \(8\)$/ }).click();
+    await expect(es.locator('.decopt', { hasText: /^Set it at 8 — as planned$/ })).toHaveCount(1);
+    await es.locator('.cta', { hasText: /^Set it at 5 — confirmed yeses$/ }).click();
     await page.waitForTimeout(800);
-    expect((await saved(page)).catererCount).toBe(8);
+    expect((await saved(page)).catererCount).toBe(5);
   } finally { await ctx.close(); }
 });
 
@@ -166,7 +184,7 @@ test('allergies: "Not sure yet" holds the call (it leaves Next step, is no answe
 });
 
 // ── the kind of place ──
-test('kind of place: "Not sure yet" is the one lit key, the kinds stay quiet keys, and the tap parks the venue', async ({ browser }) => {
+test('kind of place: "Not sure yet" is the one lit key, the kinds stay quiet keys, and the tap is a dated hold (not a park)', async ({ browser }) => {
   const { ctx, page } = await open(browser, { vp: VP.P, ev: ASKS['kind-of-place'].ev, today: TODAY, theme: 'dark', skipCalm: true });
   try {
     const es = page.locator('.board[data-shell-view="next"] .escreen.on');
@@ -175,7 +193,92 @@ test('kind of place: "Not sure yet" is the one lit key, the kinds stay quiet key
     await es.locator('.cta', { hasText: new RegExp('^' + LP.NOT_SURE_YET + '$') }).click();
     await page.waitForTimeout(1000);
     const s = await saved(page);
-    expect(Object.values(s.decisionBlockerStatus || {})).toContain('acknowledged');
+    expect(Object.values(s.decisionBlockerStatus || {}), 'not "you are handling it"').not.toContain('acknowledged');
+    expect(s.callHolds && s.callHolds['blocker:venue-selection'], 'a comeback day is written').toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    await expect(page.getByText(LP.HELD_LATER).first(), 'the receipt says it will be asked again').toBeVisible();
     expect(((await snap(page)).next || {}).ask || '', 'the ask moved on').not.toMatch(/where is it|staying/i);
   } finally { await ctx.close(); }
+});
+
+// ── the venue's website, read on the hero: "Use these" is the one lit key while its card shows (round 2, Opus P2-2) ──
+test('venue website found: "Use these" is the one lit key and the hero\u2019s address Save steps back, then returns when the card is dismissed', async ({ browser }) => {
+  const ev = Qv('site', { venue: '', venueAddress: '', venueConfirmed: false, venueKind: 'venue' });
+  const { ctx, page } = await open(browser, { vp: VP.D, ev, today: TODAY, theme: 'dark', skipCalm: true });
+  try {
+    await page.route('https://e2e-mock.invalid/api/venue/read', (route) => route.fulfill({ status: 200, json: { name: 'Nizuc Resort & Spa', kind: '', street: '', city: '', region: '', postcode: '', country: '', addressText: '', phone: '1-855-696-4982', email: '', sourceHost: 'www.nizuc.com', found: ['name', 'phone'] } }));
+    const es = page.locator('.board[data-shell-view="next"] .escreen.on');
+    expect(litKeys((await snap(page)).next).map((k) => k.t), 'before a site is read the address Save is the one lit key').toEqual(['Save']);
+    await es.locator('[data-venue-site-open]').click();
+    await es.locator('[data-venue-site-input]').fill('nizuc.com');
+    await es.locator('[data-venue-site-read]').click();
+    await expect(es.locator('[data-venue-site-card]')).toBeVisible();
+    expect(litKeys((await snap(page)).next).map((k) => k.t), 'with the card up, "Use these" alone is lit').toEqual(['Use these']);
+    await es.locator('[data-venue-site-no]').click();
+    expect(litKeys((await snap(page)).next).map((k) => k.t), 'dismissed, the Save is the one lit key again').toEqual(['Save']);
+  } finally { await ctx.close(); }
+});
+
+// ── round 2: the renders' two layout defects, measured (owner 12/24/2026, one lit key) ──
+const box = (loc) => loc.evaluate((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, w: r.width, cx: (r.left + r.right) / 2, t: r.top, b: r.bottom }; });
+test('catering count 1440x900: the lit row is as wide as the quiet row under it', async ({ browser }) => {
+  const { ctx, page } = await open(browser, { vp: VP.D, ev: ASKS['catering-count-yeses'].ev, today: TODAY, theme: 'dark', skipCalm: true });
+  try {
+    const es = page.locator('.board[data-shell-view="next"] .escreen.on .decopts');
+    const lit = await box(es.locator('.cta').first());
+    const quiet = await box(es.locator('.decopt').first());
+    expect(Math.abs(lit.w - quiet.w), `lit ${lit.w}px, quiet ${quiet.w}px`).toBeLessThanOrEqual(1);
+    expect(Math.abs(lit.cx - quiet.cx), 'and on the same centre line').toBeLessThanOrEqual(1);
+  } finally { await ctx.close(); }
+});
+test('allergies 1440x900: the quiet key sits on the lit key\u2019s centre line, a gap apart', async ({ browser }) => {
+  const { ctx, page } = await open(browser, { vp: VP.D, ev: ASKS.allergies.ev, today: TODAY, theme: 'dark', skipCalm: true });
+  try {
+    const es = page.locator('.board[data-shell-view="next"] .escreen.on');
+    const lit = await box(es.locator('.cta', { hasText: new RegExp('^' + LP.NOT_SURE_YET + '$') }));
+    const quiet = await box(es.locator('button', { hasText: DR.NOBODY_ALLERGY_LABEL }));
+    expect(Math.abs(lit.cx - quiet.cx), `lit centre ${lit.cx}, quiet centre ${quiet.cx}`).toBeLessThanOrEqual(1);
+    expect(quiet.t - lit.b, 'a real gap under the lit key').toBeGreaterThanOrEqual(8);
+  } finally { await ctx.close(); }
+});
+
+// ── ONE KEY COLUMN, measured (round 2, owner 12/24/2026, UX_12 §1.2): in every ask that stands more than one key, the lit key and the quiet keys are one width, on one centre line, a token gap apart, and a quiet key is at least the tap minimum tall ──
+for (const name of ['start-time', 'start-time-grounded', 'final-count-planned', 'final-count-yeses', 'final-count-typical', 'catering-count-yeses', 'catering-count-no-yeses', 'allergies']) for (const vp of VPS) {
+  test(`key column ${name} ${vp.name}: the keys are one width, centered, a gap apart`, async ({ browser }) => {
+    const { ctx, page } = await open(browser, { vp, ev: ASKS[name].ev, today: TODAY, theme: 'dark', skipCalm: true });
+    try {
+      const m = await page.evaluate(() => {
+        const es = document.querySelector('.board[data-shell-view="next"] .escreen.on');
+        const col = es.querySelector('[data-key-column]');
+        const keys = col ? [...col.children].filter((e) => e.matches('.cta, .mini, .chip, .decopt')).filter((e) => e.getBoundingClientRect().height > 0) : [];
+        const tapMin = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tap-min'));
+        return { n: keys.length, tapMin, boxes: keys.map((k) => { const r = k.getBoundingClientRect(); return { lit: k.matches('.cta'), w: r.width, h: r.height, cx: (r.left + r.right) / 2, t: r.top, b: r.bottom, text: k.innerText.trim(), tc: getComputedStyle(k).textAlign }; }) };
+      });
+      expect(m.n, 'the ask stands its keys in a key column').toBeGreaterThanOrEqual(1);
+      expect(m.boxes.filter((b) => b.lit).length, 'exactly one lit key leads the column').toBe(1);
+      expect(m.boxes[0].lit, 'the lit key is first').toBe(true);
+      for (const b of m.boxes) {
+        expect(Math.abs(b.w - m.boxes[0].w), `"${b.text}" ${b.w}px against the lit key ${m.boxes[0].w}px`).toBeLessThanOrEqual(1);
+        expect(Math.abs(b.cx - m.boxes[0].cx), `"${b.text}" centre ${b.cx} against ${m.boxes[0].cx}`).toBeLessThanOrEqual(1);
+        expect(b.tc, `"${b.text}" label is centered`).toBe('center');
+        if (!b.lit) expect(b.h, `quiet key "${b.text}" is ${b.h}px tall, the tap minimum is ${m.tapMin}px`).toBeGreaterThanOrEqual(m.tapMin - 1);
+      }
+      for (let i = 1; i < m.boxes.length; i++) expect(m.boxes[i].t - m.boxes[i - 1].b, `a gap under "${m.boxes[i - 1].text}"`).toBeGreaterThanOrEqual(4);
+    } finally { await ctx.close(); }
+  });
+}
+test('headcount: the waiting key stands in a column and its reason sits under it, centered', async ({ browser }) => {
+  for (const vp of VPS) {
+    const { ctx, page } = await open(browser, { vp, ev: ASKS['headcount-by-number'].ev, today: TODAY, theme: 'dark', skipCalm: true });
+    try {
+      const m = await page.evaluate(() => {
+        const es = document.querySelector('.board[data-shell-view="next"] .escreen.on');
+        const key = [...es.querySelectorAll('.cta')].find((k) => k.getBoundingClientRect().height > 0);
+        const why = es.querySelector('[data-why-off]');
+        const kr = key.getBoundingClientRect(); const rg = document.createRange(); rg.selectNodeContents(why); const wr = rg.getBoundingClientRect();
+        return { kcx: (kr.left + kr.right) / 2, kb: kr.bottom, wcx: (wr.left + wr.right) / 2, wt: wr.top, ta: getComputedStyle(why).textAlign };
+      });
+      expect(m.wt, `${vp.name}: the reason is under the key`).toBeGreaterThanOrEqual(m.kb - 1);
+      expect(Math.abs(m.wcx - m.kcx), `${vp.name}: reason centre ${m.wcx}, key centre ${m.kcx}`).toBeLessThanOrEqual(2);
+    } finally { await ctx.close(); }
+  }
 });

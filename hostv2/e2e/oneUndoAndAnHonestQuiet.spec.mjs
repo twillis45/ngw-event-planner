@@ -114,7 +114,7 @@ for (const [type, name, n] of [['New Year’s Eve', 'NYE at ours', 30], ['Reunio
       if (seen.filter((a) => a === ask).length > 2) break;
       const pick = hero(page).locator('.decopt.pick');
       const cta = heroButtons(page, '.cta:not(.soft)');
-      const use = hero(page).locator('button').filter({ hasText: /^use /i });
+      const use = hero(page).locator('button').filter({ hasText: /^Start at /i });
       const opt = hero(page).locator('.decopt');
       const inp = hero(page).locator('input:visible:not([type=date]):not([type=checkbox]):not([type=radio]), textarea:visible');
       if (await pick.count()) await pick.first().click();
