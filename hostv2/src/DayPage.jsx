@@ -645,7 +645,7 @@ export default function DayPage(props) {
             )}
             {src && (
               <div className="neu-ran-block" data-neu-ran-source>
-                <p className="neu-ran-h">Where the run of show came from</p>
+                <p className="neu-ran-h">Where {THE_SCHEDULE} came from</p>
                 <p className="neu-ran-what">{src.text}</p>
               </div>
             )}
