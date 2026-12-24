@@ -61,12 +61,15 @@ describe('the census — before 1 of 17 records cited anything, and none was gro
     expect(MONEY_PROVENANCE_META.researchedAt).toBe('2026-09-18');
   });
 
-  test('AFTER: ten records cite a real source — citing is not grounding', () => {
+  test('AFTER: eleven records cite a real source — citing is not grounding', () => {
     const citing = citingKeys().sort();
     expect(citing).toEqual([
       'budget.categoryShares',
       'budget.perHeadByFamily',
       'budget.perHeadByType',
+      // 12/11/2026 (05af61fe3, "sourced trip insurance in the stay panel"): cites
+      // squaremouth-insurance-cost-2026; two marketplaces, tier 'estimate', not grounded.
+      'budget.tripInsurancePct',
       'factors.dowPremium',
       'factors.peakWeddingSeason',
       'factors.serviceCharge',
@@ -78,10 +81,10 @@ describe('the census — before 1 of 17 records cited anything, and none was gro
       'vendor.metroMarkets',
       'vendor.rushFactor',
     ]);
-    // Nine of those ten cite something and are STILL not grounded. That gap
+    // Ten of those eleven cite something and are STILL not grounded. That gap
     // is the reason the predicate reads the tier AND the registry.
     const citingButUngrounded = citing.filter((k) => !isGroundedMoneyFactor(MONEY_PROVENANCE[k]));
-    expect(citingButUngrounded.length).toBe(9);
+    expect(citingButUngrounded.length).toBe(10);
   });
 
   test('the RESEARCH PASS added no entries — research adds evidence, not entries', () => {
@@ -97,7 +100,9 @@ describe('the census — before 1 of 17 records cited anything, and none was gro
     expect(groundedKeys()).toEqual(['factors.serviceCharge']);
     // 9 -> 10 on 12/5/2026: sourcing.tiers gained citations (no new entry; the
     // registry still holds 18 records and one grounded).
-    expect(citingKeys().length).toBe(10);
+    // 10 -> 11 on 12/11/2026 (05af61fe3): budget.tripInsurancePct cites a source; the
+    // registry count above (19) did not move, so it is a citation, not a new entry.
+    expect(citingKeys().length).toBe(11);
     // …and the entry that moved the count contributes NO evidence, which is the
     // whole reason it does not count as research.
     expect(MONEY_PROVENANCE['vendor.playbookCostRange'].sources).toEqual([]);
