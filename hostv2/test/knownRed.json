@@ -3126,21 +3126,6 @@
    "evidence": "12/16 jest run (react-scripts test, CI=true) on origin/neu-preview 07f3c7adc, one run"
   },
   {
-   "id": "jest:src/lib/__tests__/heroComposition.test.js > re-sit follow-ups — verified live, then fixed the conflict hero's inline time picker wears ▸, not ›",
-   "kind": "jest",
-   "file": "src/lib/__tests__/heroComposition.test.js",
-   "title": "re-sit follow-ups — verified live, then fixed the conflict hero's inline time picker wears ▸, not ›",
-   "project": null,
-   "area": "Jest assertions",
-   "causeId": "J99",
-   "track": "a",
-   "firstSeen": "2026-12-12",
-   "firstSeenSource": "earliest scratchpad report where this id failed: jest.json",
-   "cause": "Assertion failures in the root jest suite; root cause uninvestigated per suite.",
-   "status": "reproduced",
-   "evidence": "12/16 jest run (react-scripts test, CI=true) on origin/neu-preview 07f3c7adc, one run"
-  },
-  {
    "id": "jest:src/lib/__tests__/howMuchOpensUp.test.js > THE POPULATION — small, and that is the finding only a sixth of decisions have anything waiting on them",
    "kind": "jest",
    "file": "src/lib/__tests__/howMuchOpensUp.test.js",
@@ -3376,21 +3361,6 @@
    "track": "a",
    "firstSeen": "unknown",
    "firstSeenSource": "no log names it",
-   "cause": "Assertion failures in the root jest suite; root cause uninvestigated per suite.",
-   "status": "reproduced",
-   "evidence": "12/16 jest run (react-scripts test, CI=true) on origin/neu-preview 07f3c7adc, one run"
-  },
-  {
-   "id": "jest:src/lib/__tests__/theHostNeverReadsRunOfShow.test.js > no text a host can see says \"run of show\"",
-   "kind": "jest",
-   "file": "src/lib/__tests__/theHostNeverReadsRunOfShow.test.js",
-   "title": "no text a host can see says \"run of show\"",
-   "project": null,
-   "area": "Jest assertions",
-   "causeId": "J99",
-   "track": "a",
-   "firstSeen": "2026-12-13",
-   "firstSeenSource": "earliest scratchpad report where this id failed: jest-base.json",
    "cause": "Assertion failures in the root jest suite; root cause uninvestigated per suite.",
    "status": "reproduced",
    "evidence": "12/16 jest run (react-scripts test, CI=true) on origin/neu-preview 07f3c7adc, one run"
