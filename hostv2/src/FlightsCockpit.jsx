@@ -26,6 +26,7 @@ import { useFareServiceOn, useFareMode, findFares as defaultFindFares } from './
 import useWorldAirports from './useWorldAirports.js';
 import './neu-flights.css';
 import { whyOff, WhyOff } from './whyOff.jsx';
+import { coveredByBar } from './coveredByBar.js';
 
 const AIRLINES = ['American', 'Delta', 'United', 'Southwest', 'JetBlue', 'Spirit', 'Frontier', 'Alaska'];
 const STEPS = ['Find a fare', 'Bring it back', 'Compare', 'Choose', 'Booked'];
@@ -623,7 +624,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
         </ul>
         {!wide && ranked.length === 0 && <p className="neu-fl-note">Every pasted option was kept.</p>}
         {wide && <div className="neu-fl-notes" data-paste-source>{countNote}{basisNote}</div>}
-        {wide && <div className="neu-fl-keepbar" data-keep-bar role="region" aria-label="Keep fares" inert={inertNow}>
+        {wide && <div className="neu-fl-keepbar" ref={coveredByBar} data-keep-bar role="region" aria-label="Keep fares" inert={inertNow}>
           <div className="neu-fl-keepsay"><b>{tickedNow.length ? tickedNow.length + ' checked' : 'Nothing checked'}</b>
             <span className="neu-fl-note">{blocked > 0 ? (blocked === 1 ? '1 fare is blocked: pick travelers first.' : blocked + ' fares are blocked: pick travelers first.') : 'You stay on these drafts.'}</span></div>
           {opts.length > 0 && <button type="button" className="neu-fl-link" data-see-kept onClick={() => go('compare')}>See kept fares ({opts.length})</button>}
@@ -779,7 +780,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
             {remainingDrafts > 0 && <button type="button" className={'neu-fl-key' + (wide ? ' neu-fl-rm' : '')} data-back-to-drafts onClick={() => go('pasted')}>{remainingDrafts === 1 ? 'See the other pasted option' : 'See the other ' + remainingDrafts + ' pasted options'}</button>}
             {serviceOn && search && <button type="button" className={'neu-fl-key' + (wide ? ' neu-fl-rm' : '')} onClick={runSearch}>Find fares</button>}</div>
         </div>
-        {wide && <aside className="neu-fl-panelx" data-flights-panel aria-label="Flights in Your money">
+        {wide && <aside className="neu-fl-panelx" ref={coveredByBar} data-flights-panel aria-label="Flights in Your money">
           <span className="neu-fl-lab neu-fl-p-lab">Flights in Your money</span>
           {pf && <span className="neu-fl-airline"><AirlineMarks airline={pf.airline} /><span className="neu-fl-air" data-panel-airline>{pf.airline}</span></span>}
           {pf && !expiredNow(pf) && <>

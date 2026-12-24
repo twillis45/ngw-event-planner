@@ -4,6 +4,7 @@
 // recap for guests and the lesson for next time. Everything it reads or writes
 // is the shell's own (state, writers, sheets), passed in; nothing here keeps a
 // second copy of a fact.
+import { useLayoutEffect, useRef } from 'react';
 import { whyOff, WhyOff } from './whyOff.jsx';
 import AfterGuestLines from './AfterGuestLines.jsx';
 import { EAT_OUT } from '@app/lib/stayTypes';
@@ -25,6 +26,7 @@ import './guestsKitSkin.css';
 import { Glyph } from './glyphs';
 import { neuOn } from './neuMode.js';
 import NeuAfterPage from './NeuAfterPage.jsx';
+import { coveredByBar } from './coveredByBar.js';
 
 // A money row is an estimate when the plan priced it (not a vendor, her own
 // line, a priced crab order or a chosen stay).
@@ -502,8 +504,11 @@ function AfterPartPage(p) {
     <div data-after-step="turnout">{b.turnout}</div>
     <div data-after-step="lesson">{b.lesson}</div>
   </>);
+  // the step's one button is pinned over the rows (guestsKitSkin .gk-stage .action): register it so a row reached with Tab scrolls clear (coveredByBar.js)
+  const stage = useRef(null);
+  useLayoutEffect(() => coveredByBar(stage.current && stage.current.querySelector('.action')));
   return (
-    <div className="gk gk-v2 gk-part gk-stage" data-after-page>
+    <div className="gk gk-v2 gk-part gk-stage" data-after-page ref={stage}>
       <PartPage part="after" nav={nav} sub="" status={null} question={null}
         hero={{ label: isPast ? 'Afterward' : 'Preview', figure: isPast ? 'How it landed.' : 'How it’ll land.' }}
         guide={headroomLine(money, spend, isPast)}

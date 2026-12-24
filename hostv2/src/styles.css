@@ -11163,3 +11163,6 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 
 /* A DISABLED CONTROL SAYS WHY (whyOff.jsx): the reason is a muted caption beside the button, drawn only while the button is off. */
 .why-off:not(.sr-only){ display:block; margin-top:4px; font-size:var(--t-caption, 12px); color:var(--carbon-muted, var(--muted)); }
+
+/* A BAR PINNED OVER A PAGE'S ROWS NEVER COVERS THE ROW THE KEYBOARD IS ON (coveredByBar.js publishes --covered-by-bar on the page; WCAG 2.4.11) */
+[data-covered] :is(button, a[href], input, select, textarea, summary, [tabindex]):not([data-covers-bar] *){ scroll-margin-bottom:var(--covered-by-bar, 0px); }
