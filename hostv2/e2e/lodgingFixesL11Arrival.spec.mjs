@@ -28,7 +28,7 @@ test('L11 typed details show on the stage, in the note, and the address is where
   expect(note).toMatch(/Gate code 4411/);
   // the hero
   await page.getByRole('button', { name: /The rest of the plan/ }).first().click();
-  await page.locator('.hero.elegant, [data-neu-calm-go], .srail-row, [data-vp]').first().waitFor({ timeout: 20000 });
+  await page.locator('.hero.elegant, [data-neu-calm-go], .srail-row, [data-vp]').filter({ visible: true }).first().waitFor({ timeout: 20000 });
   await page.waitForTimeout(800);
   const text = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
   expect(text).toMatch(new RegExp('Where you.re going\\s*' + SET + '\\b', 'i'));   // the plan's place is settled by the typed address

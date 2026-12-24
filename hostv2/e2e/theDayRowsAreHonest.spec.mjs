@@ -3,7 +3,7 @@
 // "Before guests arrive" opens anything. The rule measured here: on The Day, a path row that shows a pointer is a real control
 // (a button), and a row that is not a button shows no pointer and is not a tab stop. Click and Enter then agree: a button row
 // opens the same thing either way, a plain row changes nothing and does not pretend to. Made-up plan, 4/20/2027 pinned.
-import { test, expect, settled } from './fixtures.mjs';
+import { test, expect, settled, openShellMenu } from './fixtures.mjs';
 import { readFileSync } from 'node:fs';
 
 const EV = JSON.parse(readFileSync(new URL('./deadControlsCouples.json', import.meta.url), 'utf8'));
@@ -17,6 +17,7 @@ const boot = async (page, look) => {
   }, EV);
   await page.goto('?elegant=1&theme=dark' + look);
   await settled(page);
+  await openShellMenu(page);   // below 1024 the sidebar is a closed drawer: open it as she does (a no-op where the places are always drawn)
   await page.locator('[data-shell-place="day"], [data-shell-tab="day"]').first().click({ timeout: 8000 });
   await page.waitForTimeout(1200);
 };
