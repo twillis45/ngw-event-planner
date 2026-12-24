@@ -124,6 +124,22 @@ const stateOf = (page) => page.evaluate(() => {
 });
 const moved = (a, b) => a.url !== b.url || a.layers !== b.layers || a.title !== b.title || a.view !== b.view || a.ask !== b.ask || a.card !== b.card;
 
+// THE TOP BAR'S KEY (L3, 12/24/2026). The default look puts the ask's one primary key in the pane bar (.shell-cta), outside the hero card. It used to be found by
+// its WORDS (a `cta` regex: /open seating/, /open vendors/, /open travel/); the engine words that key itself ("Seat 8 more", "Send Test Venue the details", the
+// ask's own line) and the regex went stale. It is found by where it sits now, and a case's `cta` only says "this ask's key lives in the bar" (its words are not
+// matched). A safe key is PRESSED and must move the screen (a sheet, a view, the URL, the ask), like any other door; an UNSAFE-named one is counted by label.
+async function barDoor(page) {
+  const k = page.locator('.shell-cta button.cta').first();
+  if (!(await k.isVisible().catch(() => false)) || !(await k.isEnabled().catch(() => false))) return null;
+  const name = ((await k.innerText().catch(() => '')) || '').replace(/\s+/g, ' ').trim();
+  if (UNSAFE.test(name)) return { name, how: 'primary action in the top bar (label, not pressed)' };
+  const before = await stateOf(page);
+  await k.click({ timeout: 4000 }).catch(() => {});
+  await page.waitForTimeout(650);
+  const after = await stateOf(page);
+  return moved(before, after) ? { name, how: 'primary action in the top bar (pressed)', landed: after.title || after.view || after.url } : null;
+}
+
 // DEFINITION 5. Press the candidates in order; the first that goes somewhere or advances the job is the door.
 export async function findDoor(page, job = null, kind = 'goto', cta = null, answer = null) {
   const h = await readHero(page);
@@ -142,11 +158,11 @@ export async function findDoor(page, job = null, kind = 'goto', cta = null, answ
     const a = pool.find((c) => c.w >= 44 && c.h >= 20);
     if (a) result.door = { name: a.name || '(field)', how: 'in-place answer (' + answer + ')', small: a.h < 44 };
     // The default look moves the ask's primary action into the top bar (outside the hero card); a case that names it (cta) gets it counted by label.
-    else if (cta && await page.getByRole('button', { name: cta }).first().isVisible().catch(() => false)) result.door = { name: String(cta), how: 'primary action in the top bar (label, not pressed)' };
+    else if (cta) { const bar = await barDoor(page); if (bar) result.door = bar; }
     return result;
   }
   // The default look moves the ask's primary action into the top bar (outside the hero card). A case that names it (cta) gets it counted, by label.
-  if (cta && !doors.length && await page.getByRole('button', { name: cta }).first().isVisible().catch(() => false)) { result.door = { name: String(cta), how: 'primary action in the top bar (label, not pressed)' }; return result; }
+  if (cta && !doors.length) { const bar = await barDoor(page); if (bar) { result.door = bar; return result; } }
   for (const c of doors.slice(0, 12)) {
     if (UNSAFE.test(c.name)) { result.unsafe.push(c.name); if (!result.door) result.door = { name: c.name, how: 'label (not pressed)' }; continue; }
     const before = await stateOf(page);
@@ -249,6 +265,26 @@ test('the detector flags a hero whose doors were removed, and one that only offe
     const dead = await findDoor(b.page);
     expect(dead.all, 'the inert button is a candidate').toBeGreaterThan(0);
     expect(dead.door, 'a button that does nothing is not a door').toBeNull();
+  } finally { await b.ctx.close(); }
+});
+
+// L3 RED-PROOF OF THE TOP BAR'S KEY, on any branch: the seat ask's door at the default look is the key in the pane bar. With that key removed from the page
+// the detector must say "no door"; with it there it is a door that was pressed and moved the screen.
+test('the top bar key is the door of a default-look ask, and with it removed the ask has none', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const c = CASES.find((x) => x.k === 'seat');
+  const a = await boot(browser, { vp: VP.D, ev: c.ev(), lead: c.lead, look: LOOKS[2] });
+  try {
+    const d = await findDoor(a.page, c.job, c.kind, c.cta, null);
+    expect(d.door, 'the bar key is a door').not.toBeNull();
+    expect(d.door.how, 'it was pressed, not read by its label').toMatch(/pressed/);
+  } finally { await a.ctx.close(); }
+  const b = await boot(browser, { vp: VP.D, ev: c.ev(), lead: c.lead, look: LOOKS[2] });
+  try {
+    await b.page.evaluate(() => document.querySelectorAll('.shell-cta').forEach((e) => e.remove()));
+    const d = await findDoor(b.page, c.job, c.kind, c.cta, null);
+    expect(d.applicable).toBe(true);
+    expect(d.door, 'with the bar key removed the detector must say "no door"').toBeNull();
   } finally { await b.ctx.close(); }
 });
 
