@@ -570,6 +570,8 @@ export function applyStudioMatte(override) {
     // the dark bottom lip: a straight inset line at the bottom edge (rim.dark.bottom), NOT in rim-raise (a lit key's accent lip sits there)
     const bottom = (R.bottom || []).map(([d, c]) => `inset 0 ${+(-d).toFixed(3)}px 0 ${NEU[c]}`).join(', ');
     set('--neu-c-rim-bottom', bottom || 'inset 0 0 0 0 transparent');
+    // the neutral lip's band is as wide as the dark shade line (rim.dark.bottom); light keeps the status lip width (--neu-lip-w)
+    set('--neu-lip-neutral-w', R.bottom ? `${R.bottom[0][0]}px` : 'var(--neu-lip-w, 3px)');
     set('--neu-c-rim-lo-line', isLight ? fan(-1, NEU.edge) : (bottom || 'inset 0 0 0 0 transparent')); set('--neu-c-rim-edge', [fan(1, isLight ? NEU.edge : NEU.edgeSoft), bottom].filter(Boolean).join(', ')); }
   set('--neu-c-line', NEU.line);
   set('--neu-c-ink', NEU.ink);
@@ -582,8 +584,13 @@ export function applyStudioMatte(override) {
   // Every selection / current bar (neuTokens.bar.color names the color key; default accent): one variable, so the accent moves every bar.
   set('--neu-c-bar', NEU[NEU_TOKENS.bar.color]);
   // THE BIG CONTROL'S GLOW (neuTokens.selGlow; owner 12/19/2026): light is stronger than dark, so it reads as clearly on the light plate.
-  { const G = NEU_TOKENS.selGlow, th = isLight ? 'light' : 'dark', bar = NEU[G.color[th]];
-    set('--neu-sel-glow', `inset 0 0 0 ${G.ring}px color-mix(in srgb, ${bar} ${G.ringMix[th]}%, transparent), inset 0 0 ${G.blur[th]}px ${G.spread[th]}px color-mix(in srgb, ${bar} ${G.glowMix[th]}%, transparent)`); }
+  // DIRECTIONAL RING (owner 12/24/2026): positive offsets draw the top and left lines at the weak mix, negative offsets the bottom and right lines at the strong mix; an outer spill layer only when selGlow.spill.blur > 0 (variant B).
+  { const G = NEU_TOKENS.selGlow, th = isLight ? 'light' : 'dark', bar = NEU[G.color[th]], cm = (pct) => `color-mix(in srgb, ${bar} ${pct}%, transparent)`;
+    const layers = [`inset ${G.ring}px ${G.ring}px 0 0 ${cm(G.ringMix[th].weak)}`, `inset -${G.ring}px -${G.ring}px 0 0 ${cm(G.ringMix[th].strong)}`, `inset 0 0 ${G.blur[th]}px ${G.spread[th]}px ${cm(G.glowMix[th])}`];
+    if (G.spill.blur > 0) layers.push(`0 0 ${G.spill.blur}px ${G.spill.spread}px ${cm(G.spill.mix)}`);
+    set('--neu-sel-glow', layers.join(', ')); }
+  // THE MONEY WELL'S BAND TONE (neuTokens.band; owner 12/24/2026): a percent multiplier on each band's own --tone, so the dark gauge is not the brightest slab.
+  set('--neu-band-scale', String(NEU_TOKENS.band.scale[isLight ? 'light' : 'dark'] / 100));
   // Words on a filled accent pill (owner 12/11 pop-up card): deep ink, 7:1 on the accent.
   set('--neu-c-on-accent', NEU.onAccent);
   // Focus rings draw in the focus token itself: ONE colour, so the ring that renders is the one the 3:1 gate (theDepthLookIsAccessible) measures.

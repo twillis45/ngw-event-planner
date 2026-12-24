@@ -51,7 +51,7 @@ const collect = ({ exc, redproof, big }) => {
     const shBar = layers(cs.boxShadow).map(parse).some((s) => s.inset && s.blur === 0 && Math.abs(s.x) >= mark && s.y === 0 && sameColor(s.col, barColor));
     const pb = pseudoBar(el, '::before') || pseudoBar(el, '::after');
     const bl = parseFloat(cs.borderLeftWidth) >= mark && sameColor(cs.borderLeftColor, barColor) && cs.borderLeftStyle !== 'none';
-    const glows = (bs) => glow.length === 2 && glow.every((l) => layers(bs).includes(l));
+    const glows = (bs) => glow.length >= 2 && glow.every((l) => layers(bs).includes(l));
     const hasGlow = glows(cs.boxShadow) || glows(getComputedStyle(el, '::before').boxShadow);
     const bar = shBar ? 'shadow' : pb ? 'pseudo' : bl ? 'border' : null;
     const pseudo = (w) => { const p = getComputedStyle(el, w); return p.content + p.width + p.backgroundColor; };
