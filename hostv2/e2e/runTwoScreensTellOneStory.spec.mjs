@@ -62,7 +62,7 @@ test('R2-17/18: Ask speaks the expected total and never says "crab" on a game ni
 test('R2-20: "$650" is a price; $1,000,000 is asked about once, then kept', async ({ page }, testInfo) => {
   test.skip(!RAIL.test(testInfo.project.name), 'rail viewports');
   await open(page, 'People you');
-  await page.getByText('Unnamed').first().click();
+  await page.getByText('Catering', { exact: true }).filter({ visible: true }).first().click();   // the v1 vendor row: an unnamed vendor reads by its category (VendorsPartPage, d87c0d8ab 12/3/2026)
   const pay = page.getByLabel('What you agreed to pay').first();
   const cost = () => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].vendors[0].cost);
   await pay.fill('$650'); await pay.press('Enter');
