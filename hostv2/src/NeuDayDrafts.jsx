@@ -7,6 +7,7 @@
 import { useState } from 'react';
 import HoldToConfirm from './HoldToConfirm.jsx';
 import { unfilledBlanks } from '@app/lib/guestFacing';
+import { THE_SCHEDULE } from '@app/lib/scheduleWords';
 import './neu-day.css';
 
 // "[street / driveway / nearby lot — pick what fits]" -> ["street", "driveway", "nearby lot"]
@@ -38,7 +39,7 @@ export function NeuHelperPart({ body, owners, sample, onText, onChange }) {
   const who = owners.length > 1 ? owners.slice(0, -1).join(', ') + ' and ' + owners[owners.length - 1] : owners[0] || 'your helpers';
   return (
     <div className="neu-day-note" data-neu-helper-part>
-      <p className="neu-day-note-w" data-helper-source>The app’s own draft, from your run of show{sample ? ' · owners are samples' : ''}</p>
+      <p className="neu-day-note-w" data-helper-source>The app’s own draft, from {THE_SCHEDULE}{sample ? ' · owners are samples' : ''}</p>
       <textarea className="neu-day-note-text" data-helper-text rows={12} aria-label="Everyone’s part today" value={body} onChange={(e) => onChange(e.target.value)} />
       <HoldToConfirm label={'Hold to text ' + who} hint="Opens your Messages with this in it · let go to cancel" onConfirm={onText} />
     </div>

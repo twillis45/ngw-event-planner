@@ -3,6 +3,10 @@
 import { test, expect, quietDateIn, goToStage, pinToday } from './fixtures.mjs';
 import { dateAfter } from './lodgingFixesSeed.mjs';
 import { bootNeu, phone, tapTargets, noSideScroll, inkAndLight } from './neuBoardMeasure.mjs';
+import { loadRootLib } from './rootLibKit.mjs';
+
+// What the host calls the day's plan is one line in src/lib/scheduleWords.js; the specs read it from there.
+const { THE_SCHEDULE } = await loadRootLib('scheduleWords.js');
 
 const BASE = { id: 'e2e-ga', name: 'Test Cookout', type: 'Cookout', venue: 'Elm Court Hall', venueKind: 'venue', guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', totalBudget: 800,
   budget: [], vendors: [], guests: [], timeline: [], createdAt: '2026-11-20', hostName: 'Pat Example', foodChoices: { hosting_model: 'Host provides everything', main_dish: 'Ribs and chicken' } };
@@ -73,7 +77,7 @@ test('TD8 everyone\'s part: the source line, the brief by owner, one hold that t
   await open.scrollIntoViewIfNeeded(); await open.click(); await page.waitForTimeout(600);
   const sheet = page.locator('[data-neu-helper-part]');
   await expect(sheet).toBeVisible();
-  await expect(sheet.locator('[data-helper-source]')).toHaveText('The app’s own draft, from your run of show');
+  await expect(sheet.locator('[data-helper-source]')).toHaveText(`The app’s own draft, from ${THE_SCHEDULE}`);
   await expect(sheet.locator('[data-helper-text]')).toHaveValue(/here’s everyone’s part:[\s\S]*Rae:[\s\S]*Jordan:/);
   await expect(sheet.getByRole('button', { name: 'Hold to text Rae and Jordan' })).toBeVisible();
   await tapTargets(page, '[data-neu-helper-part]');
@@ -95,7 +99,7 @@ test('TD11 as it ran: what ran all through the day with its tick count, and wher
   const through = past.locator('[data-neu-ran-through]');
   await expect(through.getByText('All through the day')).toBeVisible();
   await expect(through.locator('[data-ran-ticks]').first()).toHaveText('ticked 3 times');
-  await expect(past.locator('[data-neu-ran-source]')).toContainText('Where the run of show came from');
+  await expect(past.locator('[data-neu-ran-source]')).toContainText(`Where ${THE_SCHEDULE} came from`);
   await expect(past.locator('[data-neu-ran-source]')).toContainText('The cookout playbook, timed back from doors at 3:00 PM');
   await tapTargets(page, '[data-neu-as-it-ran]');
   await inkAndLight(page, '[data-neu-as-it-ran]');
