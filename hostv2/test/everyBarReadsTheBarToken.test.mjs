@@ -14,8 +14,7 @@ const CSS_FILES = fs.readdirSync(SRC).filter((f) => f.endsWith('.css'));
 
 // Every bar the depth look draws: [file, selector fragment that must appear in the rule, the property that carries the bar's color].
 export const BARS = [
-  ['neu-vp-shell.css', '.srail-place.on::before', 'background'],
-  ['neu-vp-shell.css', '.srail-row.on::before', 'background'],
+  // the rail's tiles and rows are BIG controls now: they wear the glow (--neu-sel-glow, which reads --neu-c-bar), not a bar (test/selectedGlowIsToken.test.mjs)
   ['neu-vp-shell.css', '.neu-calm-dot.is-now', 'background'],
   ['neu-dn.css', '.neu-dn-seg[data-state="now"]', 'background'],
   ['neu-invite.css', '.neu-iv-dot.is-on', 'background'],

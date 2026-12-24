@@ -11,6 +11,13 @@
    Last of the sheets (neu.css @import). test/selectedStateCensus.test.mjs counts hand-rolled selected rules and only lets it fall;
    e2e/everySelectedIsOneRecipe.spec.mjs measures every selected control on the app's own screens against these tokens. ── */
 [data-neu]{ --neu-sel: var(--neu-press), inset var(--neu-sz-railMark) 0 0 0 var(--neu-c-bar); }
+[data-neu]{ --neu-sel-big: var(--neu-sel-glow), var(--neu-press); }
+/* BIG CONTROLS WEAR THE GLOW, NOT THE BAR (owner 12/19/2026, "Glow B on big controls"; "and more saturated for light"). One rule, one place: a control is
+   BIG when it is named in the list below (an EXPLICIT list, no wildcard: the Guests seg, the After/Tables seg, the invite seg keys, the budget lean seg, the space indoor/outdoor keys, The Day's Walk it / Full agenda, which is a .picker drawn as one) or carries data-sel-big. Left SMALL on purpose: .ged-seg-b (a one-guest reply radio) and .neu-fl-segbtn (the traveler count). A new big control opts in with data-sel-big. It takes --neu-sel-big (neuTokens.selGlow: pressed in +
+   an all-around inner glow of the bar color, stronger in light) in place of --neu-sel (--neu-sel-big is declared beside --neu-sel on [data-neu], where --neu-press resolves; theme.js sets only --neu-sel-glow), so the recipe below, and any rule that reads var(--neu-sel), follow.
+   The rail's tiles and rows and Your plan's rows are BIG too (named in the same list; the recipe below skips them, they draw it on their ::before (neu-vp-shell.css, neu-dp.css) from --neu-sel-glow). e2e/everySelectedIsOneRecipe.spec.mjs reads this list, so there is one source. The glow layers come first so the glow paints over the press shadows, the same on a seg key as on a rail row.
+   Everything else (count tiles, reply keys, the Helping key, chips, small keys) is SMALL and keeps the 3px bar. */
+[data-neu] :is(.srail-place, .srail-row, .yp-row, .neu-g-seg > button, .neu-af-seg > button, .neu-iv-segkey, .neu-bd-segb, .nsp-segkey, [data-neu-day-preview] > .picker > button, [data-sel-big]){ --neu-sel: var(--neu-sel-big); }
 [data-neu][data-neu][data-neu][data-neu] :is(button, a, label, summary, [role="button"], [role="radio"], [role="option"], [role="menuitemradio"]):is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"]), .on, .is-on, .sel, .selected, .chosen, .is-selected, .is-active, .picked, .is-picked, [data-selected], [data-picked], [data-on]):not(.srail-place, .srail-row, .yp-row, [data-sel-own]){
   box-shadow:var(--neu-sel) !important;
 }

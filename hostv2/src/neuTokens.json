@@ -1,7 +1,7 @@
 {
   "$comment": "THE DEPTH LOOK'S TOKENS, ONE SOURCE (owner, 12/9/2026 9:09 AM: 'make sure we're tokenizing as we build'). The app (theme.js sets --neu-c-* from this file under ?neu=1) and the design canvas (gen/ reads this file and writes :root vars into every board) use the same values. Change a value here and both move. Dark and light from the approved canvas (gen/build.py .rz/.in/.pulse; gen/light.py).",
   "rim": {
-    "$comment": "THE 1PX RIMS (owner 12/11 04:57, light surfaces to the canvas). Each entry is [offset px, colour token]: an inset hairline drawn at that offset. Light canvas Light-YP1: raised plates have a shade line bottom-right and a white line top-left; carved wells have the shade line top-left. Dark keeps its lit top-left edge and gains a `bottom` lip (owner 12/15 18:53, 'bottom lip of tiles is faded out'): a straight 1px inset line at the bottom edge in `edgeHi`, so the lower edge reads as a line as it does in light (measured: dark bottom step -13 to -16 and a 3 to 15 device px gradient; light -57 to -108, 0.8 px). It is drawn only by the lit-edge variables of plain raised tiles (rim-edge, rim-lo-line), never by the lit key's rim-raise, so the 12/14 lip rows do not move. THE FAN (owner 12/15 13:00, 'raised tiles have a sharp corner highlight everywhere'): a rim is drawn as one inset shadow per unit vector in fan, scaled by the offset, instead of one diagonal (d, d) offset; a diagonal offset is d thick on a straight edge but d*1.41 thick at the 45 degree point of a rounded corner. The fan keeps the hairline within 3.5% of d at every angle.",
+    "$comment": "THE 1PX RIMS (owner 12/11 04:57, light surfaces to the canvas). Each entry is [offset px, colour token]: an inset hairline drawn at that offset. Light canvas Light-YP1: raised plates have a shade line bottom-right and a white line top-left; carved wells have the shade line top-left. Dark keeps its lit top-left edge and gains a `bottom` lip (owner 12/15 18:53, 'bottom lip of tiles is faded out'): a straight 1px inset line at the bottom edge. It was lit (`edgeHi`); owner-approved 12/19 (candidate six, 'molded like light'; reverses 12/15's lit lip) it is a shade line in `shDeep`, as light's lower rim is a shade line, so the lower edge reads as a molded lip rather than a glow (earlier measure: dark bottom step -13 to -16 and a 3 to 15 device px gradient; light -57 to -108, 0.8 px). It is drawn only by the lit-edge variables of plain raised tiles (rim-edge, rim-lo-line), never by the lit key's rim-raise, so the 12/14 lip rows do not move. DARK RAISED RIM (owner 12/19, 'a bit more edge'): the raised tile's plain rim (--neu-c-rim-edge) draws in `edgeSoft` #4D5159, between `edgeHi` #3A3E45 and `edge` #686D75; a carved well keeps `edge`. `edgeSoft` is a dark-only token (light's rim-edge reads `edge`). THE FAN (owner 12/15 13:00, 'raised tiles have a sharp corner highlight everywhere'): a rim is drawn as one inset shadow per unit vector in fan, scaled by the offset, instead of one diagonal (d, d) offset; a diagonal offset is d thick on a straight edge but d*1.41 thick at the 45 degree point of a rounded corner. The fan keeps the hairline within 3.5% of d at every angle.",
     "fan": [
       [
         1,
@@ -30,7 +30,7 @@
       "bottom": [
         [
           1,
-          "edgeHi"
+          "shDeep"
         ]
       ],
       "carve": [
@@ -65,11 +65,12 @@
       "well": "#1B1D20",
       "night": "#0C0C0C",
       "shDark": "#111215",
-      "shLight": "#2A2D32",
+      "shLight": "#31353B",
       "shDeep": "#0F1012",
-      "shLight2": "#2C2F35",
+      "shLight2": "#34383F",
       "edge": "#686D75",
       "edgeHi": "#3A3E45",
+      "edgeSoft": "#4D5159",
       "spec": "#FFFFFF",
       "line": "#25282D",
       "ink": "#E8EAED",
@@ -560,6 +561,16 @@
   "bar": {
     "$why": "THE BAR (owner 12/15/2026: the rail's selected bar was dark blue, the progress strip's current segment light blue; \"same color as the accent, tokenized, quick and easy to update\"). One token, both themes: the NAME of the color key every selection or current bar paints (the rail's 3px bar, the progress strip's current segment, the pager pill, the selected tab's underline, a selected row's left line). It points at accent, so editing color.*.accent moves every bar; point it at another key (or edit this one) to split them. theme.js reads it into --neu-c-bar; a bar reads var(--neu-c-bar) and nothing else (test/everyBarReadsTheBarToken.test.mjs). Text that must clear 4.5:1 on the light plate is accentInk, not a bar.",
     "color": "accent"
+  },
+  "selGlow": {
+    "$why": "THE BIG CONTROL'S SELECTED GLOW (owner 12/19/2026, \"Glow B on big controls\", then \"and more saturated for light\"). A BIG selected control (a rail tile or row, a Your plan row, a segmented bar's key) stays pressed in (--neu-press) and wears an all-around inner glow of the bar color instead of the 3px left bar: a hairline ring (ring px, ringMix % of --neu-c-bar) and a soft inner glow (blur px, spread px, glowMix %). Light is at least as strong as dark on every number (ring mix, glow mix, blur, and the contrast of both layers against the plate) and more saturated (a light plate drowns a pale blue). Both themes clear 3:1 against the plate on the ring and on the glow layer (the non-text floor; the old 3px bar was 6.21:1 in dark). test/selectedGlowIsToken.test.mjs pins all of it. Dark is held at 70/85 so its contrast (3.74 ring, 4.87 glow) stays under light's (4.97, 4.97): accentInk is the deepest blue in the palette, so light tops out at 4.97:1 and dark must stay below it. theme.js builds --neu-sel-glow (the two glow layers) from this block; src/neu-selected.css builds --neu-sel-big (press + glow) and picks which controls are BIG, in one place. Small controls keep the bar (--neu-sel).",
+    "color": { "dark": "accent", "light": "accentInk" },
+    "$color": "The NAME of the palette key the glow paints, per theme. Dark paints the bar color (accent). Light paints accentInk (#1762B7, saturation .87 against the accent #4DA3FF at .70): the accent is a pale light on the light plate and a glow of it reads washed out, so light takes the deeper blue already in the palette (owner 12/19, \"more saturated for light\"). Measured by test/selectedGlowIsToken.test.mjs.",
+    "ring": 1,
+    "ringMix": { "dark": 70, "light": 100 },
+    "blur": { "dark": 14, "light": 16 },
+    "spread": { "dark": -4, "light": -3 },
+    "glowMix": { "dark": 85, "light": 100 }
   },
   "dot": {
     "$why": "THE STATUS DOT, ONE RECIPE (owner 12/15/2026 12:46, \"dots dont have the dome shape. tokenize single sources.\"; 12:47, amber and blue too). Every status dot is one convex bead: a specular highlight up and left (hlX/hlY, hlSpec % of the spec white, fading out by hlReach %), a darker rim (the rim ring of the gradient: from rimFrom % out, rimMix % of the deep shadow), a hairline edge of the status ring color (edge px), a small cast shadow (castY, castBlur px, castMix %) and a glow (glowBlur, glowSpread px; glowMix % per status, none on the open grey). The recipe takes ONLY a status color: done, needs, now, open (statusLegend.js STATUS names the token and its ring). theme.js builds --neu-dot-bead and --neu-dot-<state> / --neu-dot-<state>-shadow from this block; src/neu-dot.css paints every dot from those and from nothing else. test: e2e/everyStatusDotIsADome.spec.mjs.",

@@ -570,7 +570,7 @@ export function applyStudioMatte(override) {
     // the dark bottom lip: a straight inset line at the bottom edge (rim.dark.bottom), NOT in rim-raise (a lit key's accent lip sits there)
     const bottom = (R.bottom || []).map(([d, c]) => `inset 0 ${+(-d).toFixed(3)}px 0 ${NEU[c]}`).join(', ');
     set('--neu-c-rim-bottom', bottom || 'inset 0 0 0 0 transparent');
-    set('--neu-c-rim-lo-line', isLight ? fan(-1, NEU.edge) : (bottom || 'inset 0 0 0 0 transparent')); set('--neu-c-rim-edge', [fan(1, NEU.edge), bottom].filter(Boolean).join(', ')); }
+    set('--neu-c-rim-lo-line', isLight ? fan(-1, NEU.edge) : (bottom || 'inset 0 0 0 0 transparent')); set('--neu-c-rim-edge', [fan(1, isLight ? NEU.edge : NEU.edgeSoft), bottom].filter(Boolean).join(', ')); }
   set('--neu-c-line', NEU.line);
   set('--neu-c-ink', NEU.ink);
   // THE LIT KEY'S FACE (owner 12/11, Light-NV1): a 145deg keyTop→keyBottom gradient, so the one next thing reads as a lifted key, not a flat panel.
@@ -581,6 +581,9 @@ export function applyStudioMatte(override) {
   set('--neu-c-accent', NEU.accent);
   // Every selection / current bar (neuTokens.bar.color names the color key; default accent): one variable, so the accent moves every bar.
   set('--neu-c-bar', NEU[NEU_TOKENS.bar.color]);
+  // THE BIG CONTROL'S GLOW (neuTokens.selGlow; owner 12/19/2026): light is stronger than dark, so it reads as clearly on the light plate.
+  { const G = NEU_TOKENS.selGlow, th = isLight ? 'light' : 'dark', bar = NEU[G.color[th]];
+    set('--neu-sel-glow', `inset 0 0 0 ${G.ring}px color-mix(in srgb, ${bar} ${G.ringMix[th]}%, transparent), inset 0 0 ${G.blur[th]}px ${G.spread[th]}px color-mix(in srgb, ${bar} ${G.glowMix[th]}%, transparent)`); }
   // Words on a filled accent pill (owner 12/11 pop-up card): deep ink, 7:1 on the accent.
   set('--neu-c-on-accent', NEU.onAccent);
   // Focus rings draw in the focus token itself: ONE colour, so the ring that renders is the one the 3:1 gate (theDepthLookIsAccessible) measures.
@@ -627,6 +630,7 @@ export function applyStudioMatte(override) {
   set('--neu-d-sh-light2', NEU_DARK.shLight2);
   set('--neu-d-edge', NEU_DARK.edge);
   set('--neu-d-edge-hi', NEU_DARK.edgeHi);
+  set('--neu-d-edge-soft', NEU_DARK.edgeSoft);
   set('--neu-d-line', NEU_DARK.line);
   set('--neu-d-ink', NEU_DARK.ink);
   set('--neu-d-ink2', NEU_DARK.ink2);
