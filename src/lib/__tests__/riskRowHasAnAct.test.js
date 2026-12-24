@@ -24,7 +24,9 @@ const { checklistRouteFor } = require('../taskRoute');
 
 const SHELL = fs.readFileSync(
   path.join(__dirname, '../../../hostv2/src/HostShellV2.jsx'), 'utf8');
-const CODE = SHELL.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+const CODE = SHELL.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+  // A trailing comment is not on screen either (HostShellV2.jsx:313 names "I’ve covered this" in one).
+  .replace(/(\s)\/\/\s.*$/gm, '$1');
 const DATA = path.join(__dirname, '../playbooks/data');
 
 describe('the risk row contract', () => {
