@@ -3,7 +3,7 @@
 // top, the seat ask and the Seats page. The element: `.neu-rail-txt` of the focused rail key. `.neu-rail-b.is-focus .neu-rail-txt` nudges the text 4px right
 // (a transform does not take space), and the span fills the key to the app's right edge, so its last 4px sat outside. Fixed in the one rule (neu-money.css),
 // not per screen. This spec reads scrollWidth - clientWidth of `.app`, the document and the body on those four screens, and names the element if it is not 0.
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled } from './fixtures.mjs';
 import { newPage } from './focusLandingKit.mjs';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -44,7 +44,11 @@ async function boot(browser, vp, c) {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); localStorage.setItem('ngw-theme', 'dark');
   }, [e, c.seen]);
   await page.goto('?elegant=1&neu=1&theme=dark&noanalytics=1'); await settled(page); await page.waitForTimeout(800);
-  if (c.nav) { await openSectionByName(page, /Who sits where/); await page.waitForTimeout(900); }   // the hero's key reads "Seat 8 more" now: the Seats page is reached by its own door, not by the key's words
+  if (c.nav) {   // the hero's key reads "Seat 8 more" (979394635, the key names the work): it is the host's way to the Seats page
+    await page.getByRole('button', { name: /^Seat \d+ more$/ }).first().click();
+    await expect(page.getByText('Who sits where', { exact: true }).first()).toBeVisible();
+    await page.waitForTimeout(900);
+  }
   return { ctx, page };
 }
 

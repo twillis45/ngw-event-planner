@@ -1014,10 +1014,12 @@ export const passRow = (page) => page.locator('.nav-pass, .tt-index-pass, .srail
 // SEED / RESET MAKES THREE PLANS AND LANDS ON THE COUPLES TRIP (3046a9c56, 12/15/2026): a spec about the Retirement Party opens it the way the app remembers
 // an open event, then reloads. The one home of that step (theDemoShowsWhatItSays and readingAReplySaysSignInFirst both walked it, one by copy, one not at all).
 export const landOnTheRetirementParty = async (page) => {
-  await page.evaluate(() => {
+  const found = await page.evaluate(() => {
     const ev = JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').find((e) => e && e.type === 'Retirement Party' && String(e.id).startsWith('demoqa-'));
     if (ev) localStorage.setItem('ngw-hostv2-last-event', ev.id);
+    return !!ev;
   });
+  expect(found, 'Seed made the Retirement Party (a missing one would leave the spec on the Couples Trip)').toBe(true);
   await page.reload();
   await settled(page);
 };
