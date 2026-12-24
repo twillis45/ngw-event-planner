@@ -497,7 +497,8 @@ const ROOT = path.join(__dirname, '..', '..', '..');
 // foil's gradient carries a solid-color fallback with no blend modes or
 // filters. The rendered behavior is covered by the hostv2 e2e specs
 // (aStockIsDrawnFromItsTile, theInviteCopyIsSolidInk).
-// 79 → 92 (12/24/2026, measured 92 by this test's own count; 13 files added since 1475b1bc3). Each was
+// 79 → 92 (12/24/2026, measured 92 by this test's own count; 12 files added since 1475b1bc3, and 1 (cueActionCoverage,
+// which already existed then) became a gate later). Each was
 // reviewed and kept (Opus); one line per file, why a source read is the evidence:
 //  · aCoveredRiskSaysWhatItRestsOn: every writer of a covered risk goes through riskCover.coverRiskPatch; "every call site" is a source claim.
 //  · aTripVenueAskIsYourStay: pins the trip ask's heading and why-line words in the shell source; the render is in the venue e2e.

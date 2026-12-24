@@ -60,8 +60,10 @@ const count = (src) => {
 // 12/24/2026: 1088 -> 1087 after the sweep below came back to its 12/2 number: the airport and place tables
 // are code tables (fixtures/codeTables.mjs); the real shouting in statusBasis.js (DIETS, ALLERGIES) and
 // moneyProvenance.js (HOST) was lowercased (-3); SIM, STEP, FMM and CBP are acronyms, kept (STEP also
-// appears in costProvenance.js). Net 1087 measured, not 1088.
-const BASELINE = 1087;
+// appeared in costProvenance.js). Net 1087 measured, not 1088.
+// 1087 -> 1083 (12/24/2026): 'DELIVERY IS THE STEP CHANGE' (costProvenance.js:764) was lowercased so the STEP
+// acronym entry does not mask a real shout; the count is measured, never slack.
+const BASELINE = 1083;
 
 describe('the lib’s copy does not shout', () => {
   const perFile = files(LIB).map((f) => [path.relative(LIB, f), count(fs.readFileSync(f, 'utf8'))]).filter(([, n]) => n);
@@ -84,7 +86,8 @@ describe('the lib’s copy does not shout', () => {
     expect(count("// SHOUTED COMMENT\nconst a = 'fine';")).toBe(0);
     expect(count("const a = { NOT_A_STRING: 'calm words' };")).toBe(0);
     expect(count("const a = \"USDA's outlook, S'mores, I've eaten\";")).toBe(0);
-    expect(count("const a = \"you DON'T need it\";")).toBe(1);  });
+    expect(count("const a = \"you DON'T need it\";")).toBe(1);
+  });
 
   test('only the code tables are skipped; any other shouted file is still read', () => {
     const read = files(LIB).map((f) => path.relative(LIB, f));
