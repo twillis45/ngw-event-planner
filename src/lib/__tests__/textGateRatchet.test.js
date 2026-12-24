@@ -513,7 +513,8 @@ const ROOT = path.join(__dirname, '..', '..', '..');
 //  · thePassCopyIsHonest: P4 and P9 are file content; P6 is also covered by hostv2/e2e/thePassCopyIsHonest.spec.mjs:110 (both kept).
 //  · jestAliasMatchesVite: the "@app" alias in vite.config.js and package.json agree; two config files, no behavior to run.
 //  · airlineLogos: every file the hostv2/public/airline-logos manifest lists exists; file existence, no behavior.
-const MAX_HOSTV2_TEXT_GATES = 92;
+//  · noHandRolledClockReading: scans hostv2/src and src/lib for a hand-rolled stored-time reader (a digits-only regex, or split(':') then Number) so every stored time goes through lib/clock.js; a one-reader claim about source, shrink-only exceptions (owner raised 92 -> 93 on 12/24/2026).
+const MAX_HOSTV2_TEXT_GATES = 93;
 
 const walk = (d, out = []) => {
   if (!fs.existsSync(d)) return out;
