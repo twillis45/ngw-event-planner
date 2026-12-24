@@ -11,7 +11,28 @@ test('the kitchen walk-through is not "Decide the menu."', () => {
   const step = 'If it is not at your place, walk the kitchen with whoever lives there: oven size, refrigerator space, serving dishes, and parking';
   const ask = heroAskFor(late(step), {});
   expect(ask).not.toBe('Decide the menu.');
-  expect(ask).toBe(`${step}.`);
+  // The headline names the ACT, kept to HERO_HEAD_MAX (owner 12/16/2026); the condition is not the act. The line under it carries the condition.
+  expect(ask).toBe('Walk the kitchen with whoever lives there.');
+  expect(heroRecord(late(step), ask)).toContain('If it is not at your place');
+  expect(heroRecord(late(step), ask)).not.toMatch(/walk the kitchen/i);
+});
+
+// No step of any playbook is headlined by only its leading condition ("If it is not at your place.", "If any child under 4 is coming.").
+test('no late step of any playbook is headlined by only its leading condition', () => {
+  const { ALL_PLAYBOOKS } = require('../playbooks');
+  const COND = /^((?:if|when|before|after|unless|once|while|until|whether)\b[^:,.]*),\s/i;
+  const only = [];
+  let seen = 0;
+  for (const pb of ALL_PLAYBOOKS) for (const t of (pb.tasks || [])) {
+    const label = String(t.label || t.task || t.title || '');
+    const m = COND.exec(label);
+    if (!m) continue;
+    seen++;
+    const ask = heroAskFor({ taskId: t.id, category: 'decision', title: label + '.', stepTitle: label }, {});
+    if (ask.replace(/\.$/, '').toLowerCase() === m[1].toLowerCase()) only.push(`${pb.type}/${t.id}: ${ask}`);
+  }
+  expect(seen).toBeGreaterThan(5);   // premise: the sweep reaches steps that open with a condition
+  expect(only).toEqual([]);
 });
 
 test('nor is any other late step read for a topic in its prose', () => {

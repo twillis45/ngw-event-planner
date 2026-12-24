@@ -206,13 +206,29 @@ export function heroAskFor(a, event) {
 // words are not lost: the card under the headline (heroRecord) and the checklist carry them. Every producer of a headline goes through here
 // (heroAskFor's step branch) and the census test calls the builder itself, so a longer string cannot reach the hero.
 export const HERO_HEAD_MAX = 60;
+// A clause break is a place to cut only past this many characters (a shorter lead is too little to be a headline).
+const CLAUSE_MIN = 24;
 export function heroHeadline(words) {
-  const lead = shortLead(String(words == null ? '' : words).replace(/\.+$/, '').trim(), HERO_HEAD_MAX - 1, HERO_HEAD_MAX - 1);  // minus the closing mark
+  const text = String(words == null ? '' : words).replace(/\.+$/, '').trim();
+  const max = HERO_HEAD_MAX - 1;  // minus the closing mark
+  let lead = shortLead(text, max, max);
+  // A HEADLINE NAMES THE ACT, NEVER ONLY ITS CONDITION (owner screenshot 11/18/2026 class; "If it is not at your place." named no act). When the clause that
+  // fits is just a leading If/When/Before/After clause, the headline is the act after its comma, cut at that act's first clause break; heroRecord keeps the condition.
+  const sp = splitLeadingCondition(text);
+  if (sp && (lead === sp.condition || sp.condition.length < CLAUSE_MIN)) { const act = shortLead(sp.act, max, max, true); lead = act.charAt(0).toUpperCase() + act.slice(1); }
   return lead ? normalizeAsk(/…$/.test(lead) ? lead : lead + '.') : null;
+}
+// "If it is not at your place, walk the kitchen: …" -> { condition: 'If it is not at your place', act: 'walk the kitchen: …' }. A condition has no colon (a
+// lead like "Before the meal: gather everyone" is already its act) and stays inside its sentence.
+const LEADING_CONDITION = /^((?:if|when|before|after|unless|once|while|until|whether)\b[^:,.]*),\s+(?=\S)/i;
+export function splitLeadingCondition(text) {
+  const t = String(text || '').trim();
+  const m = LEADING_CONDITION.exec(t);
+  return m ? { condition: m[1], act: t.slice(m[0].length) } : null;
 }
 // The first sentence of a step's words, kept to a title: cut at a clause, else at a word, past `max` (90). A step whose words are one short line is
 // returned whole. A cut never lands inside an open quotation (an example in quotes keeps its close), so that case may run to `hard` (140).
-export function shortLead(text, max = 90, hard = 140) {
+export function shortLead(text, max = 90, hard = 140, first = false) {
   let words = String(text || '').trim();
   const m = /^(.+?[a-z0-9)”"'])\.\s+(?=[A-Z“"(])/.exec(words);
   if (m) words = m[1];
@@ -221,7 +237,7 @@ export function shortLead(text, max = 90, hard = 140) {
   const inQuote = (s) => ((s.match(/["“”]/g) || []).length % 2) === 1;
   const head = words.slice(0, max + 20);
   let best = null;
-  for (const mm of head.matchAll(/(?:: | — |; |, | \()/g)) if (mm.index >= 24 && mm.index <= max && !inQuote(words.slice(0, mm.index)) && !/^[“"]/.test(words.slice(mm.index + mm[0].length))) best = mm.index;
+  for (const mm of head.matchAll(/(?:: | — |; |, | \()/g)) if (mm.index >= CLAUSE_MIN && mm.index <= max && !inQuote(words.slice(0, mm.index)) && !/^[“"]/.test(words.slice(mm.index + mm[0].length)) && (!first || best == null)) best = mm.index;
   if (best != null) return words.slice(0, best);
   let cut = words.slice(0, max).replace(/\s+\S*$/, '').replace(/[,;:\s]+$/, '');
   if (inQuote(cut)) return words.length <= hard ? words : words.slice(0, hard).replace(/\s+\S*$/, '') + '…';
@@ -241,8 +257,11 @@ export function heroRecord(a, ask) {
     // only when what follows is a noun phrase ("Book the flights" -> "The flights"), never a preposition ("Book with the airline" lost its verb).
     // The headline already spoke the step's first clause (heroHeadline): the line under it carries only what the headline left out ("Decide
     // the budget together first." over "A number you both agree to and will stick to, before you pick the destination"), never the same words twice.
-    const whole = shortLead(t);
     const stem = String(ask || '').replace(/[.?!]+$/, '').trim();
+    // The headline spoke the ACT after a leading condition (heroHeadline), so the line under it is the condition and nothing the headline said twice.
+    const full = shortLead(t);
+    const sp = splitLeadingCondition(full);
+    const whole = sp && stem.length >= 12 && sp.act.toLowerCase().startsWith(stem.toLowerCase()) ? sp.condition : full;
     const spent = stem.length >= 12 && !/…$/.test(stem) && whole.toLowerCase().startsWith(stem.toLowerCase());
     const rest = spent ? whole.slice(stem.length).replace(/^[\s:;,—–-]+/, '') : '';
     if (spent && !rest) return null;
