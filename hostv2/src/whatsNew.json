@@ -1,5 +1,29 @@
 [
   {
+    "date": "2026-12-24",
+    "through": "next",
+    "headline": "A time like 5:30 PM stays 5:30 PM",
+    "bullets": [
+      "A plan made from a sentence such as “dinner at 5:30 PM” now shows that time, and saves it, in the calendar and reminder sheets. Before, those sheets could read it as the morning."
+    ]
+  },
+  {
+    "date": "2026-12-24",
+    "through": "next",
+    "headline": "Every Next step has one lit key",
+    "bullets": [
+      "The lit key saves the answer: it names our pick or your entry. When it has neither, it waits and says why. It never guesses a fact only you know."
+    ]
+  },
+  {
+    "date": "2026-12-24",
+    "through": "next",
+    "headline": "Calls to make shows once, and its count is readable in dark",
+    "bullets": [
+      "On the iPad and the desktop plan, Calls to make no longer appears twice. In the dark theme its count is now readable."
+    ]
+  },
+  {
     "date": "2026-12-23",
     "through": "next",
     "headline": "The iPad sidebar keeps Search and Settings in view",
