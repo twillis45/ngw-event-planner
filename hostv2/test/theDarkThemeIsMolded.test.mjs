@@ -20,12 +20,11 @@ describe('12/24/2026 dark depth rework (Opus + Fable neumorphism reviews)', () =
     for (const [ux, uy] of TOK.rim.fan) { expect(ux).toBeGreaterThanOrEqual(0); expect(uy).toBeGreaterThanOrEqual(0); }
     expect(THEME).toContain('fan(1, isLight ? NEU.edge : NEU.edgeSoft)');
   });
-  it('the Money well bands are dimmer in dark (scale < 100), light unchanged, and the band and its legend swatch both read the scale', () => {
-    expect(TOK.band.scale.dark).toBeLessThan(100); expect(TOK.band.scale.light).toBe(100);
-    expect(THEME).toContain("set('--neu-band-scale'");
-    const m = CSSROOT('neu-money.css');
-    expect((m.match(/calc\(var\(--tone\) \* var\(--neu-band-scale, 1\)\)/g) || []).length, 'band + legend swatch').toBe(2);
-    expect(m, 'no unscaled band left').not.toMatch(/muted\) var\(--tone\)/);
+  it('the dark Money well is dimmer than before (72/52 -> 40/24) and no brighter than light\'s own ink share; light unchanged (88/62)', () => {
+    expect(TOK.well.dark.inkFrom).toBeLessThan(72); expect(TOK.well.dark.inkTo).toBeLessThan(52);
+    expect(TOK.well.dark.inkFrom).toBeGreaterThan(TOK.well.dark.inkTo);
+    expect(TOK.well.light).toMatchObject({ inkFrom: 88, inkTo: 62 });
+    expect(TOK.band, 'no second band token: the well tokens are the one source').toBeUndefined();
   });
 });
 

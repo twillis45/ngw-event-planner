@@ -562,10 +562,6 @@
     "$why": "THE BAR (owner 12/15/2026: the rail's selected bar was dark blue, the progress strip's current segment light blue; \"same color as the accent, tokenized, quick and easy to update\"). One token, both themes: the NAME of the color key every selection or current bar paints (the rail's 3px bar, the progress strip's current segment, the pager pill, the selected tab's underline, a selected row's left line). It points at accent, so editing color.*.accent moves every bar; point it at another key (or edit this one) to split them. theme.js reads it into --neu-c-bar; a bar reads var(--neu-c-bar) and nothing else (test/everyBarReadsTheBarToken.test.mjs). Text that must clear 4.5:1 on the light plate is accentInk, not a bar.",
     "color": "accent"
   },
-  "band": {
-    "$why": "THE MONEY WELL'S BAND TONE, PER THEME (owner 12/24/2026, Fable: the dark Money gauge fill is the brightest slab on screen). A band paints the muted ink at its own --tone percent over the well; scale multiplies that tone, as a percent. Dark 55 puts the tallest band near the tile rim instead of above every face; light stays 100 (it reads fine on the light plate). theme.js sets --neu-band-scale; src/neu-money.css reads it for the band and its legend swatch.",
-    "scale": { "dark": 55, "light": 100 }
-  },
   "selGlow": {
     "$why": "THE BIG CONTROL'S SELECTED GLOW (owner 12/19/2026, \"Glow B on big controls\", then \"and more saturated for light\"). A BIG selected control (a rail tile or row, a Your plan row, a segmented bar's key) stays pressed in (--neu-press) and wears an all-around inner glow of the bar color instead of the 3px left bar: a hairline ring (ring px, ringMix % of --neu-c-bar) and a soft inner glow (blur px, spread px, glowMix %). Light is at least as strong as dark on every number (ring mix, glow mix, blur, and the contrast of both layers against the plate) and more saturated (a light plate drowns a pale blue). Both themes clear 3:1 against the plate on the ring and on the glow layer (the non-text floor; the old 3px bar was 6.21:1 in dark). test/selectedGlowIsToken.test.mjs pins all of it. Dark is held at 70/85 so its contrast (3.74 ring, 4.87 glow) stays under light's (4.97, 4.97): accentInk is the deepest blue in the palette, so light tops out at 4.97:1 and dark must stay below it. theme.js builds --neu-sel-glow (the two glow layers) from this block; src/neu-selected.css builds --neu-sel-big (press + glow) and picks which controls are BIG, in one place. Small controls keep the bar (--neu-sel).",
     "color": { "dark": "accent", "light": "accentInk" },
@@ -666,8 +662,9 @@
       "deepLabel": "page"
     },
     "dark": {
-      "inkFrom": 72,
-      "inkTo": 52,
+      "inkFrom": 40,
+      "inkTo": 24,
+      "$dimmed": "72/52 -> 40/24 (owner 12/24/2026, Fable review: the dark Money gauge fill was the brightest slab on screen, bottom band about rgb(175,177,181)). Dark only; light is unchanged.",
       "deepLabel": "ink"
     },
     "height": 190,
