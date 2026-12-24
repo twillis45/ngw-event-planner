@@ -49,6 +49,15 @@ describe('P6: the line under the buy button', () => {
 });
 
 // ── P4: the held state names the purchase ───────────────────────────────────
+// The receipt names the day in the host's own calendar (passGate.usDate is
+// local), so the expected day is built from the same instant's LOCAL parts, by
+// hand, not from a date typed as if every host lived in UTC. A purchase at
+// 15:00Z is December 2 in Kiritimati (UTC+14); a literal "December 1" is only
+// true in some zones, and the TZ matrix in checks.yml runs the other ends.
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const localDay = (ms) => { const d = new Date(ms); return MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); };
+const DAY = 86400000;
+
 describe('P4: a held pass shows when it was bought and for how much', () => {
   test('the entitlement keeps purchased_at and amount_cents from the server answer', async () => {
     fetchEventPass.mockResolvedValue({ event_id: 'cust-abc123', held: true, amount_cents: 3900, purchased_at: '2026-12-01T15:00:00+00:00' });
@@ -67,20 +76,22 @@ describe('P4: a held pass shows when it was bought and for how much', () => {
 
   test('the receipt says the date and the amount, and when the refund window ends', () => {
     const now = Date.parse('2026-12-05T12:00:00Z');
+    const bought = Date.parse('2026-12-01T15:00:00+00:00');
     const r = passReceipt({ purchasedAt: '2026-12-01T15:00:00+00:00', amountCents: 3900 }, now);
-    expect(r.bought).toBe('Bought December 1, 2026 for $39.');
-    expect(r.refund).toBe('Refund window ends December ' + (1 + REFUND_WINDOW_DAYS) + ', 2026.');
+    expect(r.bought).toBe('Bought ' + localDay(bought) + ' for $39.');
+    expect(r.refund).toBe('Refund window ends ' + localDay(bought + REFUND_WINDOW_DAYS * DAY) + '.');
   });
 
   test('after the window, it says so and does not offer a date in the future', () => {
+    const bought = Date.parse('2026-11-01T15:00:00+00:00');
     const r = passReceipt({ purchasedAt: '2026-11-01T15:00:00+00:00', amountCents: 3900 }, Date.parse('2026-12-14T12:00:00Z'));
-    expect(r.refund).toBe('The ' + REFUND_WINDOW_DAYS + '-day refund window ended November ' + (1 + REFUND_WINDOW_DAYS) + ', 2026.');
+    expect(r.refund).toBe('The ' + REFUND_WINDOW_DAYS + '-day refund window ended ' + localDay(bought + REFUND_WINDOW_DAYS * DAY) + '.');
   });
 
   test('no details, no receipt: the caller falls back to the plain held line', () => {
     expect(passReceipt(null)).toBe(null);
     expect(passReceipt({ purchasedAt: 'not a date', amountCents: 3900 })).toBe(null);
-    expect(passReceipt({ purchasedAt: '2026-12-01T15:00:00+00:00', amountCents: null }).bought).toBe('Bought December 1, 2026.');
+    expect(passReceipt({ purchasedAt: '2026-12-01T15:00:00+00:00', amountCents: null }).bought).toBe('Bought ' + localDay(Date.parse('2026-12-01T15:00:00+00:00')) + '.');
   });
 });
 
