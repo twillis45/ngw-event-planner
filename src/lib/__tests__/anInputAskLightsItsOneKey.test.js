@@ -191,7 +191,7 @@ describe('the kind of place: "Not sure yet" is a DATED hold on the venue\u2019s 
 });
 
 describe('a hold that would come back on or after the event day is not offered (it would hide the call for good)', () => {
-  const dayOut = (n) => { const d = new Date('2026-12-14T12:00:00'); d.setDate(d.getDate() + n); return { ...SEED.allergy, date: d.toISOString().slice(0, 10) }; };
+  const dayOut = (n) => { const d = new Date('2026-12-14T12:00:00'); d.setDate(d.getDate() + n); const two = (x) => String(x).padStart(2, '0'); return { ...SEED.allergy, date: `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}` }; }; // the LOCAL date: toISOString is UTC and slips a day east of UTC+12 (Pacific/Kiritimati), turning "2 days out" into 1
   test.each([[1, false], [2, true], [3, true], [12, true]])('%i days out: a hold comes back in time = %s', (n, ok) => {
     expect(holdComesBack(dayOut(n))).toBe(ok);
   });
