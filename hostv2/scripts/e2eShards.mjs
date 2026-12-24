@@ -192,9 +192,6 @@ export function warnBalance(args, warn = console.warn) {
   for (const m of w) warn(`${process.env.GITHUB_ACTIONS ? '::warning::' : 'warning: '}e2e shard plan ${m}; refresh test/e2eDurations.json (hostv2/e2e/README-shards.md)`);
   return w;
 }
-// How many tests the merged report holds (each test once, however many attempts it had).
-export const countTests = (tests) => tests.length;
-
 // ── refresh: merged JSON report -> test/e2eDurations.json ───────────────────────────────────────────────────────────────────
 export function tableFromReport(report, source) {
   const ts = testsFromReport(report);
@@ -255,7 +252,7 @@ function main(argv) {
     const table = tableFromReport(JSON.parse(text), label || path.basename(src));
     fs.writeFileSync(TABLE, JSON.stringify(table) + '\n');
     console.log(`wrote ${TABLE}: ${Object.keys(table.groups).length} files, ${Object.keys(table.tests).length} per-test rows, defaultTestMs ${table.defaultTestMs}`);
-  } else throw new Error('usage: e2eShards.mjs write|check|refresh');
+  } else throw new Error('usage: e2eShards.mjs write|check|count|refresh');
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

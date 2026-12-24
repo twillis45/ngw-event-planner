@@ -8,6 +8,7 @@
 import { describe, it, expect, beforeAll, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { enumerate, buildPlan, keysOf, listFor, problems, balanceWarnings, warnBalance, isCoupledText, legacyPartition, readTable, wallMs, FULL, MAX_OVER_MEAN, SPLIT_MIN_MS } from '../scripts/e2eShards.mjs';
 import { verdict, countReportTests } from '../scripts/e2eVerdict.mjs';
 
@@ -112,6 +113,20 @@ describe('RED-PROOF: the total guard in the verdict', () => {
     expect(r.problems.join('\n')).toMatch(/holds 9 test\(s\) but the suite enumerates 10/);
   });
   it('FAILS one over (a test run twice)', () => { expect(v(11, 10).ok).toBe(false); });
+  it('FAILS CLOSED on a --tests that is not a positive integer (NaN, 0, -1, 1.5)', () => {
+    for (const bad of [NaN, 0, -1, 1.5]) {
+      const r = v(10, bad);
+      expect(r.ok, String(bad)).toBe(false);
+      expect(r.problems.join('\n')).toMatch(/--tests must be a positive integer/);
+    }
+  });
+  it('the CLI treats `--tests=` (empty) as present and fails, not as absent', async () => {
+    const { spawnSync } = await import('node:child_process');
+    const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'v-')), 'm.json'); fs.writeFileSync(f, JSON.stringify(report(3)));
+    const r = spawnSync('node', [new URL('../scripts/e2eVerdict.mjs', import.meta.url).pathname, f, '--blobs-dir=/nonexistent', '--expect=0', '--tests='], { encoding: 'utf8' });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/--tests must be a positive integer/);
+  });
   it('with no --tests (a targeted run) the guard is off', () => { expect(v(9, undefined).problems.filter((p) => /enumerates/.test(p))).toEqual([]); });
 });
 
@@ -149,6 +164,19 @@ describe('the workflow hands each shard its list, and nothing else about the run
     expect(wf).toContain('--expect=${{ needs.fast.outputs.shard_count }}');
     expect(wf, 'the total guard is wired').toContain("format('--tests={0}', steps.enumerated.outputs.n)");
     expect(wf).toContain('node scripts/e2eShards.mjs count');
+  });
+  it('the `enumerated` step cannot swallow a failed count (full runs only; fails closed under bash -e)', async () => {
+    const m = wf.match(/- id: enumerated\n\s+if: ([^\n]+)\n(?:\s+#[^\n]*\n)*\s+run: ([^\n]+)\n/);
+    expect(m, 'the step is there').toBeTruthy();
+    expect(m[1]).toContain("needs.fast.outputs.specs == ''");
+    const run = m[2];
+    expect(run, 'a command substitution inside echo exits 0 when it fails').not.toMatch(/echo "n=\$\(/);
+    const { spawnSync } = await import('node:child_process');
+    const go = (count) => spawnSync('bash', ['-e', '-c', run.replace('node scripts/e2eShards.mjs count', count)], { encoding: 'utf8', env: { ...process.env, GITHUB_OUTPUT: path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'o-')), 'out') } });
+    expect(go('false').status, 'count fails -> step fails').not.toBe(0);
+    expect(go('echo').status, 'count prints nothing -> step fails').not.toBe(0);
+    expect(go('echo 0').status, 'count prints 0 -> step fails').not.toBe(0);
+    expect(go('echo 29607').status).toBe(0);
     expect(wf).toContain('run: node hostv2/scripts/e2ePlan.mjs');
     expect(wf).toContain('PW_BLOB: \'1\'');
   });

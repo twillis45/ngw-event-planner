@@ -65,7 +65,8 @@ export function verdict({ report, list, baseline, oldList, blobCount, expectBlob
   if (report) {
     // THE TOTAL GUARD (12/24/2026): under `--test-list` Playwright does not fail a shard whose list matched nothing, so an empty or short
     // shard is GREEN and still uploads a blob. The blob count cannot see it; the number of tests in the merged report can.
-    if (Number.isFinite(expectTests)) {
+    if (expectTests !== undefined && !(Number.isInteger(expectTests) && expectTests > 0)) problems.push(`--tests must be a positive integer, got ${expectTests}: the total guard cannot be silently skipped`);
+    else if (expectTests !== undefined) {
       const got = countReportTests(report);
       if (got !== expectTests) problems.push(`the merged report holds ${got} test(s) but the suite enumerates ${expectTests}: a shard ran short, empty, or twice (--tests=${expectTests})`);
     }
@@ -106,7 +107,7 @@ function main(argv) {
     oldList: JSON.parse(fs.readFileSync(arg('old-list') || OLD_LIST, 'utf8')), // --old-list: a test hook for a populated file
     blobCount: countBlobs(arg('blobs-dir')),
     expectBlobs: Number(arg('expect')),
-    expectTests: arg('tests') === '' ? undefined : Number(arg('tests')),
+    expectTests: argv.some((a) => a === '--tests' || a.startsWith('--tests=')) ? Number(arg('tests')) : undefined, // present but empty/garbled -> NaN -> a hard problem, never a dropped guard
     shardResult: arg('shard-result'),
     release: argv.includes('--release'),
   });

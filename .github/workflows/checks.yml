@@ -591,7 +591,8 @@ jobs:
       # holds exactly that many tests. A targeted run (specs set) has no total to hold.
       - id: enumerated
         if: needs.fast.outputs.specs == '' && steps.blobs.outputs.count != '0'
-        run: echo "n=$(node scripts/e2eShards.mjs count)" >> "$GITHUB_OUTPUT"
+        # A FAILED count must fail this step (bash -e): `echo "n=$(failing)"` exits 0 with n empty, the flag is dropped, and the guard is gone.
+        run: n=$(node scripts/e2eShards.mjs count) && [ "$n" -gt 0 ] && echo "n=$n" >> "$GITHUB_OUTPUT"
         working-directory: hostv2
       - run: node hostv2/scripts/e2eVerdict.mjs merged.json --blobs-dir=all-blob-reports --expect=${{ needs.fast.outputs.shard_count }} ${{ steps.enumerated.outputs.n && format('--tests={0}', steps.enumerated.outputs.n) || '' }} --shard-result=${{ needs.e2e-shard.result }} ${{ (github.ref == 'refs/heads/main' || github.base_ref == 'main') && '--release' || '' }}
         if: steps.blobs.outputs.count != '0'
