@@ -979,6 +979,13 @@ export const openMenuDoor = async (page, label, opts = {}) => {
 // "Jump to", wherever it is: the ☰ menu sheet, or on a tall iPad the index the
 // bar's "All sections" opens (which carries the same pass row). `passRow`
 // finds that row in either.
+// THE PHONE'S YOUR PLAN FOLDS ITS "MORE" GROUP behind one tile (planDoors.js collapseExtras, 12/15/2026): the Pass, You & settings and
+// Feeling stuck? rows are drawn only once More is open. A spec that reaches one of them taps More first, as she does; where there is
+// no More tile (the sidebar layouts draw every door) or it is already open, nothing happens.
+export const unfoldYourPlanMore = async (page) => {
+  const more = page.locator('[data-your-plan] [data-yp-more][aria-expanded="false"]');
+  if (await more.count()) await more.first().click();
+};
 export const openJumpTo = async (page) => {
   // The 13" iPad upright: the rail is the menu, always open (owner ruling 8).
   if (await page.locator('.srail [data-rail-stage]').count()) return;
@@ -989,6 +996,7 @@ export const openJumpTo = async (page) => {
     await closeOpenSheets(page);
     await tabs.getByRole('button', { name: 'Your plan', exact: true }).click();
     await expect(page.locator('[data-your-plan]')).toBeVisible();
+    await unfoldYourPlanMore(page);   // the Pass row is in the phone's folded More group
     return;
   }
   if (await page.locator('[data-shell-side]').count()) {

@@ -4,15 +4,15 @@
 // They now wear the part's chrome: one back key, no grabber, no Done, no "‹ Sections"; the back key closes the sheet. And Split said its
 // instruction twice ("Add who’s in and what each person paid." then "Add who’s splitting and what each person paid."): once now.
 // Counts and hit tests, never a look. Made-up plans only (@example.com, 555 numbers).
-import { test, expect } from './fixtures.mjs';
+import { test, expect, unfoldYourPlanMore } from './fixtures.mjs';
 import { boot } from './a11yKit.mjs';
 import { AHEAD } from './phoneSweepKit.mjs';
 
 const PHONE = { width: 390, height: 844 };
 const OPEN = {
   split: async (page) => { await page.locator('[data-shell-tab="plan"]').click(); await page.locator('[data-yp-section="split"]').first().click(); },
-  settings: async (page) => { await page.locator('[data-shell-tab="plan"]').click(); await page.locator('[data-yp-section="settings"]').first().click(); },
-  help: async (page) => { await page.locator('[data-shell-tab="plan"]').click(); await page.locator('[data-yp-section="help"]').first().click(); },
+  settings: async (page) => { await page.locator('[data-shell-tab="plan"]').click(); await unfoldYourPlanMore(page); await page.locator('[data-yp-section="settings"]').first().click(); },
+  help: async (page) => { await page.locator('[data-shell-tab="plan"]').click(); await unfoldYourPlanMore(page); await page.locator('[data-yp-section="help"]').first().click(); },
 };
 const chrome = (page) => page.evaluate(() => {
   const s = [...document.querySelectorAll('.sheet')].find((x) => x.getClientRects().length);
