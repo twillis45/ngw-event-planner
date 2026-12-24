@@ -12,7 +12,7 @@ import { eventPlan } from '../../CommandCenter';
 import { editorKindFor } from '../heroEditor';
 import { heroAskFor, asksForTheStartTime } from '../heroAsk';
 import { decisionIdentityFor } from '../selectedAction';
-import { holdPatch, heldUntil, isHeld, litCountFor, heldReceiptFor, holdComesBack, HELD_RECEIPT, HELD_IN_FOOD, HELD_LATER } from '../litPick';
+import { holdPatch, heldUntil, isHeld, litCountFor, litCountPick, countYesWords, startTimeIsGrounded, heldReceiptFor, holdComesBack, HELD_RECEIPT, HELD_IN_FOOD, HELD_LATER } from '../litPick';
 import { GUEST_COUNT_DECISION, ALL_PLAYBOOKS } from '../playbooks';
 import { VENUE_HOLD_ID, venueParked } from '../venuePark';
 import { asksForTheVenue } from '../heroAsk';
@@ -194,4 +194,39 @@ describe('a hold that would come back on or after the event day is not offered (
     expect(holdComesBack(dayOut(n))).toBe(ok);
   });
   test('an event with no date has no such limit', () => { expect(holdComesBack({ ...SEED.allergy, date: '' })).toBe(true); });
+});
+
+describe('round 3 (Opus review 12/24/2026): a number or time the app wrote itself is never the lit guess', () => {
+  test('litCountPick: the covered number lights only when guests replied or it is hers; else the planned number if hers, else the list', () => {
+    expect(litCountPick(5, 8, { replied: true, hers: false })).toBe('yes');
+    expect(litCountPick(5, 8, { replied: false, hers: true })).toBe('yes');
+    expect(litCountPick(8, 8, { replied: false, hers: false })).toBe('list');   // headcount mode on our own typical: not "your count"
+    expect(litCountPick(0, 8, { replied: false, hers: false })).toBe('list');   // list mode, no yeses, typical count: the old reader lit nothing here
+    expect(litCountPick(0, 8, { replied: false, hers: true })).toBe('planned');
+    expect(litCountPick(0, 0, { replied: false, hers: true })).toBe(null);
+  });
+  test('countYesWords says what the covered number is', () => {
+    expect(countYesWords({ replied: true, hers: false })).toBe('confirmed yeses');
+    expect(countYesWords({ replied: false, hers: true })).toBe('your count');
+    expect(countYesWords({ replied: false, hers: false })).toBe('as planned');
+  });
+  test('startTimeIsGrounded: a real sunset or her own bucket is grounded; the rule of thumb (and nothing) is not', () => {
+    for (const b of ['daylight', 'daylight-in-bucket', 'bucket']) expect(startTimeIsGrounded({ startTimeBasis: b })).toBe(true);
+    for (const b of ['rule-of-thumb', undefined, null, '']) expect(startTimeIsGrounded({ startTimeBasis: b })).toBe(false);
+    expect(startTimeIsGrounded(undefined)).toBe(false);
+  });
+  // The allergy ask's "no guess lit within a day" path (shell: holdId && !canHold) is defensive: no plan type's hero is the allergy editor at T-1 or T-0 on a quiet plan
+  // (measured here). If this ever fails, that path becomes reachable: add an e2e cell for it before changing this number.
+  test.each([0, 1])('T-%i: no plan type has the allergy editor as its hero (the waiting allergy key is not reachable today)', (days) => {
+    const types = Object.keys(ALL_PLAYBOOKS || {}).length ? Object.values(ALL_PLAYBOOKS).map((p) => p.type) : [];
+    const reached = [];
+    for (const type of types) {
+      const date = new Date(new Date(TODAY).getTime() + days * 864e5).toISOString().slice(0, 10);
+      const ev = { ...QUIET, id: 'r3-' + type, type, date, dietaryNoted: false, allergiesNoted: false, foodChoices: {}, guests: ROSTER(4, 4), guestEstimate: 8 };
+      const a = heroOf(ev);
+      if (a && editorKindFor(a, ev) === 'allergy') reached.push(type);
+    }
+    expect(types.length).toBeGreaterThan(0);
+    expect(reached).toEqual([]);
+  });
 });

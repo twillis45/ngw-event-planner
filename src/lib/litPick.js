@@ -105,6 +105,21 @@ export const LOCK_COUNT_WHY = 'Pick or type a number first.';
 export const CATERING_COUNT_SET = (n) => 'Catering count set at ' + n + '. Let your caterer know.';
 export const START_TIME_WAITING = 'Set the start time';
 export const START_TIME_WHY = 'Pick a time first.';
+// WORDING — proposed 12/24/2026 (coordinator, Opus review round 3). A time the app wrote itself (not her word, not a sunset) is a guess about a fact only she knows.
+export const START_TIME_GUESS_WHY = (time) => time + ' is our guess. Pick yours, or tap Yes.';
+// Within a day of the event no hold can come back, so the kind of place and the allergies cannot be put off: the lit key waits for her answer.
+export const SET_THE_PLACE = 'Set the place';
+export const SET_THE_PLACE_WHY = 'Pick one above.';
+export const NOTE_THE_ALLERGIES = 'Note the allergies';
+export const NOTE_THE_ALLERGIES_WHY = 'Ask your guests first. If nobody has one, tap below.';
+/** Whether the start time on the event is grounded (a real sunset or her own bucket) or only our rule of thumb. */
+export const START_TIME_GROUNDED_BASES = ['daylight', 'daylight-in-bucket', 'bucket'];
+export const startTimeIsGrounded = (event) => START_TIME_GROUNDED_BASES.includes((event || {}).startTimeBasis);
 /** Which count a count ask lights: 'yes' (the confirmed yeses, or her own number in headcount mode), else 'planned' when the planned number is HERS (a locked count or a count she
  *  typed), else 'list' (the planned number is the app's own typical, so the safe key is "Check the list first"), else null (no number at all). */
 export const litCountFor = (yes, planned, plannedIsHers = true) => ((Number(yes) || 0) > 0 ? 'yes' : (Number(planned) || 0) > 0 ? (plannedIsHers ? 'planned' : 'list') : null);
+/** The ONE pick for a count ask that has replies to read (Opus review round 3, 12/24/2026): the covered number lights as 'yes' only when it is a fact she gave us (guests replied "confirmed", or the number is
+ *  her own); otherwise it is our own number and the lit key is the safe one ('planned' if the planned number is hers, else 'list'). */
+export const litCountPick = (yes, planned, { replied = false, hers = true } = {}) => (((Number(yes) || 0) > 0 && (replied || hers)) ? 'yes' : litCountFor(0, planned, hers));
+/** What the covered number is called on its key: "confirmed yeses" only when guests replied, "your count" when it is hers, else "as planned". */
+export const countYesWords = ({ replied = false, hers = true } = {}) => (replied ? 'confirmed yeses' : hers ? 'your count' : 'as planned');
