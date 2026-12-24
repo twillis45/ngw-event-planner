@@ -3,14 +3,17 @@
 // "$580 over your budget". The expected cost is the one stay, $3,200. (?neu=1, made-up plan.)
 import { test, expect, quietDateIn } from './fixtures.mjs';
 import { bootNeu } from './neuBoardMeasure.mjs';
+import { dateAfter } from './lodgingFixesSeed.mjs';
 
+const START = quietDateIn(90);
 const GROUP = { id: 'e2e-lf1', name: 'Girls Trip', type: 'Group Trip', isDestination: true, venueCity: 'Nashville', venueState: 'TN',
-  date: quietDateIn(90), endDate: quietDateIn(93), guestMode: 'count', guestEstimate: 8, guestCount: 8, guestCountSource: 'host',
+  date: START, endDate: dateAfter(START, 3), guestMode: 'count', guestEstimate: 8, guestCount: 8, guestCountSource: 'host',
   totalBudget: 4800, vendors: [], guests: [], timeline: [], createdAt: '2026-11-20', hostName: 'Pat Example',
   budget: [{ id: 'trip-stay', category: 'The stay', budgeted: 3200, actual: 0 }],
   lodgingOptions: [{ id: 'o1', label: 'House in Nashville', url: 'https://www.airbnb.com/rooms/1', sleeps: 10, totalPrice: 2180, fees: 0, status: 'chosen' }] };
 
 test('L1 typed $3,200 + chosen $2,180: money counts the stay once, and nothing is "over your budget"', async ({ page }) => {
+  expect(GROUP.endDate > GROUP.date, 'premise: the trip spans more than one day').toBe(true);
   await bootNeu(page, GROUP, { section: 'Your money' });
   await page.locator('[data-money-card]').first().waitFor();
   const legend = await page.evaluate(() => (document.querySelector('[data-money-leg]') || {}).innerText || '');

@@ -1,6 +1,7 @@
 // ─── MONEY / THE DAY / RISKS boards, group A (?neu=1): TD1 source line, TD8, TD10, TD11, TA3, MN8, RK1/RK2, RK4 ───
 // Made-up plans. Each test opens the screen and checks the board's distinctive copy and structure.
 import { test, expect, quietDateIn, goToStage, pinToday } from './fixtures.mjs';
+import { dateAfter } from './lodgingFixesSeed.mjs';
 import { bootNeu, phone, tapTargets, noSideScroll, inkAndLight } from './neuBoardMeasure.mjs';
 
 const BASE = { id: 'e2e-ga', name: 'Test Cookout', type: 'Cookout', venue: 'Elm Court Hall', venueKind: 'venue', guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', totalBudget: 800,
@@ -17,7 +18,10 @@ test('TD1 the pencil prompt names its source: "Doors at 3 PM, from the cookout p
 });
 
 test('TD1 a group trip never says doors in the pencil prompt', async ({ page }) => {
-  await bootNeu(page, { ...BASE, type: 'Group Trip', name: 'Lake weekend', date: quietDateIn(30), endDate: quietDateIn(32), startTime: '' });
+  // a trip of two nights: quietDateIn(30) and quietDateIn(32) are the same day (Jan 26 2027 on 12/23 to 12/25/2026), so the end counts from the real start
+  const start = quietDateIn(30), end = dateAfter(start, 2);
+  expect(end > start, 'premise: the trip spans more than one day').toBe(true);
+  await bootNeu(page, { ...BASE, type: 'Group Trip', name: 'Lake weekend', date: start, endDate: end, startTime: '' });
   await goToStage(page, 'The Day'); await page.waitForTimeout(900);
   const ask = page.locator('[data-day-question="start-time"]').first();
   await ask.scrollIntoViewIfNeeded();
