@@ -918,6 +918,8 @@ h2.ask .ask-keep{ white-space:nowrap; }
    wrapped the row in two. */
 .hero.elegant .hero-card .actions-row{ flex-wrap:wrap; row-gap:var(--sp-4); }
 .hero.elegant .hero-card .actions-row > .cta{ flex:1 1 100%; }
+/* An ask that holds a field (the address ask) keeps its one lit Save BESIDE the field, level with it: full width it drops under the field and pushes the first screen past the fold above the pill (theNavigationPackage 4/7, 390x844). The side shell's twin of this rule is in neu-dn.css. */
+.hero.elegant .hero-card .actions-row:has(> .field-wrap) > .cta{ flex:0 0 auto; width:auto; min-width:0; min-height:var(--tap-min); padding-block:0; align-self:flex-end; }
 /* MINI MOTION (host 2026-07-18): HOVER lifts the raised key a hair toward the finger —
    taller bottom edge, deeper cast, and the arrow leans in; PRESS collapses it into the
    surface (the depress). Two clear states, both subtle. */
