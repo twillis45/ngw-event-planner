@@ -796,8 +796,8 @@ export const openSectionByName = async (page, name, opts = {}) => {
     // 12/15/2026): Make it yours, Share with family, Co-hosts, Ask, Feeling stuck? and You & settings sit
     // behind it. A row that is not drawn yet is one More tap away, as she would find it.
     const yp = page.locator('[data-your-plan] [data-yp-section]', { hasText: name }).first();
-    const more = page.locator('[data-your-plan] [data-yp-more]');
-    if (!(await yp.count()) && (await more.count()) && (await more.getAttribute('aria-expanded')) !== 'true') await more.click({ timeout });
+    await page.locator('[data-your-plan]').first().waitFor({ timeout });
+    if (!(await yp.count())) await unfoldYourPlanMore(page, timeout);
     await yp.click({ timeout });
   } else if (await page.locator('[data-tt-bar]').count()) {
     // THE TALL IPAD'S DOOR (owner, 11/22/2026): a portrait tablet has no rail
@@ -957,10 +957,7 @@ export const openMenuDoor = async (page, label, opts = {}) => {
     // "More" tile at the end of Your plan (planDoors.js collapseExtras; dfe6d6953, 12/15/2026). Open it when the row is not out.
     await page.locator('[data-your-plan]').first().waitFor({ timeout });
     const row = page.locator('[data-your-plan] [data-yp-section]', { hasText: label }).first();
-    const more = page.locator('[data-your-plan] [data-yp-more]');
-    if (!(await row.count()) && (await more.count())) {
-      if ((await more.first().getAttribute('aria-expanded')) !== 'true') await more.first().click({ timeout });
-    }
+    if (!(await row.count())) await unfoldYourPlanMore(page, timeout);
     await row.click({ timeout });
     return;
   }
@@ -982,9 +979,10 @@ export const openMenuDoor = async (page, label, opts = {}) => {
 // THE PHONE'S YOUR PLAN FOLDS ITS "MORE" GROUP behind one tile (planDoors.js collapseExtras, 12/15/2026): the Pass, You & settings and
 // Feeling stuck? rows are drawn only once More is open. A spec that reaches one of them taps More first, as she does; where there is
 // no More tile (the sidebar layouts draw every door) or it is already open, nothing happens.
-export const unfoldYourPlanMore = async (page) => {
+export const unfoldYourPlanMore = async (page, timeout) => {
+  await page.locator('[data-your-plan]').first().waitFor({ timeout });   // the page is drawn before its More tile is counted
   const more = page.locator('[data-your-plan] [data-yp-more][aria-expanded="false"]');
-  if (await more.count()) await more.first().click();
+  if (await more.count()) await more.first().click({ timeout });
 };
 export const openJumpTo = async (page) => {
   // The 13" iPad upright: the rail is the menu, always open (owner ruling 8).
