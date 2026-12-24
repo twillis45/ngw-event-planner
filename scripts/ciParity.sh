@@ -44,7 +44,10 @@ while IFS='	' read -r G D CMD; do
   N=$((N+1)); T0=$(date +%s)
   (cd "$C/$D" && sh -c "$CMD") < /dev/null > "$TMP/log-$N-$G.txt" 2>&1; RC=$?
   S=$(( $(date +%s) - T0 ))
-  [ $RC -eq 0 ] && R=pass || { R=FAIL; FAIL=1; echo "--- $G: $CMD (exit $RC), last 25 lines:"; tail -25 "$TMP/log-$N-$G.txt"; }
+  [ $RC -eq 0 ] && R=pass || { R=FAIL; FAIL=1; echo "--- $G: $CMD (exit $RC), last 25 lines:"; tail -25 "$TMP/log-$N-$G.txt"
+    # jest is red on the base itself (29 suites at 99fb6b360, as in CI): name the suites so a NEW one can be told from the old ones
+    grep -h '^FAIL ' "$TMP/log-$N-$G.txt" | sed 's/^FAIL //; s/ (.*//' | sort -u > "$TMP/failing-$N-$G.txt"
+    [ ! -s "$TMP/failing-$N-$G.txt" ] || { echo "failing suites ($(wc -l < "$TMP/failing-$N-$G.txt")):"; cat "$TMP/failing-$N-$G.txt"; }; }
   printf '%s\t%s\t%s\t%ss\t%s\n' "$G" "$R" "$D" "$S" "$CMD" >> "$TMP/rows"
 done < "$TMP/plan"
 [ "$N" -gt 0 ] || { echo "REFUSED: --only=$ONLY selected no rows"; exit 2; }
