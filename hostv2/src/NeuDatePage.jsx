@@ -5,7 +5,7 @@
 // (a.commitDates, the From / To editor's confirm), the hour through writeStartTime (a.useTime, a.confirmTime),
 // the poll through patchEvent (a.poll.write, a.usePoll). The native date and time inputs are not on this page.
 import { useState } from 'react';
-import { clockShort } from '@app/lib/clock';
+import { clockShort, parseClock } from '@app/lib/clock';
 import Sheet from '@app/guestsKit/Sheet.jsx';
 import { dateEditorSays, PICK_THE_DAY, DATES_OWED } from '@app/lib/eventDates';
 import { localISO, spanNights } from '@app/lib/dates';
@@ -149,11 +149,12 @@ export function NeuDaySheet({ event, a, title, from0, to0, isPlan, commitLabel, 
 
 // ── THE TIME SHEET: the hour and the minute as keys, the arrival time's setter ─────────────────────────────────
 export function NeuTimeSheet({ title, why, start, proposal, onSet, onClose }) {
-  const m0 = /^(\d{1,2}):(\d{2})/.exec(String(start || proposal || '15:00'));
-  const h24 = m0 ? +m0[1] : 15;
+  // The sheet opens on the stored time through the one clock reader: "5:30 PM" and "17:30" both open on 5:30 PM (the digits alone opened "5:30 PM" on AM and saved 05:30).
+  const t0 = [parseClock(start), parseClock(proposal), 900].find((x) => x != null);
+  const h24 = Math.floor(t0 / 60);
   const [pm, setPm] = useState(h24 >= 12);
   const [h, setH] = useState(h24 % 12 || 12);
-  const [min, setMin] = useState(m0 ? m0[2] : '00');
+  const [min, setMin] = useState(String(t0 % 60).padStart(2, '0'));
   const hhmm = String(((h % 12) + (pm ? 12 : 0))).padStart(2, '0') + ':' + min;
   const mins = ['00', '15', '30', '45'];
   if (!mins.includes(min)) mins.push(min);

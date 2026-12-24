@@ -8,6 +8,7 @@
 // Nothing here is new data. Roles are the shell's own buildVendorPlan (`a.vendorPlan`); steps are VENDORS_PART via
 // partPathFor; money is the vendor's own fields. The DIY choice is `event.vendorDiy`, written by the shell (`a.setDiy`).
 import { useState } from 'react';
+import { clock12 } from '@app/lib/clock';
 import HoldToConfirm from './HoldToConfirm.jsx';
 import NeuItemSheet from './NeuItemSheet.jsx';
 import { parseVendorReply, isAiProxyConfigured } from '@app/lib/aiProxy';
@@ -19,10 +20,7 @@ const initials = (s) => String(s || '').trim().split(/\s+/).filter(Boolean).slic
 const chev = <svg className="neu-hr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 // "or <alt>": the playbook's own words, first letter down unless it is an acronym ("DJ").
 export const orWords = (alt) => { const t = String(alt || '').trim(); if (!t) return ''; return /^(?:[A-Z][a-z]|[AI]\s)/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; };
-const clock = (t) => {
-  const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); if (!m) return String(t || '').trim();
-  const h = Number(m[1]); return (h % 12 === 0 ? 12 : h % 12) + ':' + m[2] + ' ' + (h >= 12 ? 'PM' : 'AM');
-};
+const clock = (t) => clock12(t) || String(t || '').trim();   // the one clock reader (lib/clock): the digits alone read an arrival of "3:00 PM" as 3:00 AM
 const dayWords = (iso) => { try { return new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', ''); } catch { return ''; } };
 
 /** HR1–HR4's strip: one light per step (done green, the lit one blue, the rest carved), the lit step's name, "N of M". */

@@ -180,7 +180,7 @@ import { lateInvite, couplesHint } from '@app/lib/guestRows';
 import { rowsOn } from '@app/lib/spanEdit';
 import { proposeStartTime, defaultStartTime, startTimeIsConfirmed, clock12 } from '@app/lib/startTime';
 import { startTimeReading } from '@app/lib/startTimeFieldsToPersist';
-import { clock24 } from '@app/lib/clock';
+import { clock24, clockShort } from '@app/lib/clock';
 import { arrivalAsk } from '@app/lib/vendorAsks';
 import { canSnooze, proposedSnoozeUntil, clampSnoozeUntil, snoozedUntil } from '@app/lib/snooze';
 import { vendorPricingHint } from '@app/lib/knowledge/vendorPricing';
@@ -21687,12 +21687,8 @@ export default function HostShellV2() {
               const startDay = /^\d{4}-\d{2}-\d{2}/.test(String(event.date || '')) ? String(event.date).slice(0, 10) : null;
               const endDay = (/^\d{4}-\d{2}-\d{2}/.test(String(event.endDate || '')) ? String(event.endDate).slice(0, 10) : null) || startDay;
               const fmtDay = (d) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-              const fmtTime = (t) => {
-                const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '').trim());
-                if (!m) return String(t || '').trim();
-                const h = Number(m[1]);
-                return (h % 12 || 12) + (m[2] === '00' ? '' : ':' + m[2]) + (h >= 12 ? 'pm' : 'am');
-              };
+              // The one clock reader (lib/clock): a stored "3:00 PM" is 3pm, not 3am.
+              const fmtTime = (t) => { const w = clockShort(t); return w ? w.replace(' ', '').toLowerCase() : String(t || '').trim(); };
               const haveCount = ar.roster.filter(r => r.hasFlightInfo).length;
               const editingRow = (r) => !!(flightEdit && ((flightEdit.guestId != null && r.guestId != null && flightEdit.guestId === r.guestId)
                 || (flightEdit.guestId == null && r.guestId == null && flightEdit.name === r.name)));

@@ -102,7 +102,8 @@ describe('the half of the day was ours, and the event now says so', () => {
   });
   test('"Cookout at 5:30" through the parser says 5:30, not 5', () => {
     const ev = persisted('Cookout at 5:30 on Saturday');
-    if (ev.startTimeBasis === READING_BASIS) expect(startTimeReading(ev).line).toMatch(/^You said 5:30 — /);
+    expect(ev.startTimeBasis).toBe(READING_BASIS);   // the parser grades an hour with minutes and no meridiem as a reading
+    expect(startTimeReading(ev).line).toMatch(/^You said 5:30 — /);
   });
 
   test('NEGATIVE CONTROL: the sentence stays away from every other time', () => {

@@ -8,6 +8,7 @@
 // the weather card the day-before plan shares).
 
 import NeuDayDial from './NeuDayDial.jsx';
+import { clock12 } from '@app/lib/clock';
 import { announce } from './neuAnnounce.js';
 import NeuScreenOff from './NeuScreenOff.jsx';
 import NeuDayMorning from './NeuDayMorning.jsx';
@@ -1213,7 +1214,7 @@ export default function DayPage(props) {
                           {derived && reading
                             ? <><b>{reading.line}</b> Every line below reads from it.</>
                             : derived
-                            ? <><b>We pencilled in {(() => { const [h, m] = String(event.startTime).split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${ap}`; })()} — not you.</b> Confirm it and every line below becomes a real clock time.</>
+                            ? <><b>We pencilled in {(clock12(event.startTime) || String(event.startTime))} — not you.</b> Confirm it and every line below becomes a real clock time.</>
                             : startTimeIsConfirmed(event)
                             ? <>Every line below reads from this start time.</>
                             : <>These moments are in order but not on a clock — set a start time and every line below becomes a real one.</>}

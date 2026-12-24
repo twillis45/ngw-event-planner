@@ -75,8 +75,7 @@ export default function DatePartPage({ event, engine, a, common, onBack = null }
     : null;
   // DATE HANDS OVER (?neu=1, owner 12/10): finished, the page says so and
   // points at the engine's next step, with one lit key back to it.
-  const twelve = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); if (!m) return null; const h = +m[1]; return (h % 12 || 12) + (m[2] !== '00' ? ':' + m[2] : '') + (h < 12 ? ' AM' : ' PM'); };
-  const dDone = neuIsOn() && pathStatus(path) === 'done' ? dateDoneCopy({ dateWords: s.nights > 0 ? s.span : longDate(event.date), timeWords: twelve(event.startTime) ? words.label.replace(/:?\s*$/, '') + ' ' + twelve(event.startTime) : null, lead: engine && (engine.lead || engine.planNext) }) : null;
+  const dDone = neuIsOn() && pathStatus(path) === 'done' ? dateDoneCopy({ dateWords: s.nights > 0 ? s.span : longDate(event.date), timeWords: twelveOf(event.startTime) ? words.label.replace(/:?\s*$/, '') + ' ' + twelveOf(event.startTime) : null, lead: engine && (engine.lead || engine.planNext) }) : null;
   const after = (<>
     <EngineBlock engine={engine} path={path} />
     <h2 className="psh">The day and the time</h2>

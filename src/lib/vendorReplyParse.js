@@ -1,4 +1,5 @@
 // Vendor-reply parser — pure core (Agent Opportunity Audit, P0 flagship).
+
 //
 // A vendor replies "we'll arrive at 2pm, deposit received, final count 85" and
 // today a human reads that and hand-types every field. This module owns the
@@ -33,6 +34,8 @@
 //   'money' — number of dollars; "$2,400" → 2400
 //   'int'   — whole count; "85 guests" → 85
 //   'bool'  — a yes/received/paid flag; only ever proposed as `true`
+import { clock12 } from './clock';
+
 export const FIELDS = [
   { key: 'arrival_time',        field: 'arrivalTime',       label: 'Arrival time',      type: 'time' },
   { key: 'coverage_start',      field: 'coverageStart',     label: 'Coverage start',    type: 'time' },
@@ -233,7 +236,7 @@ export function buildReplyDiff(extracted, vendor, replyText = '') {
 // (nothing to apply); the paste sheet wants to SAY it ("matches your card"), so this keeps it. state: 'match' (the card
 // holds it), 'differs' (the card holds another, `was`), 'new' (the card has none), 'note' (a line for the card's note).
 // The confirmation is not a row: pressing "They confirmed the details" is the host's own act.
-const CLOCK = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); if (!m) return String(t || ''); const h = Number(m[1]); return (h % 12 === 0 ? 12 : h % 12) + ':' + m[2] + ' ' + (h >= 12 ? 'PM' : 'AM'); };
+const CLOCK = (t) => clock12(t) || String(t || '');   // the one clock reader (lib/clock): the digits alone read "3:00 PM" as 3:00 AM
 const SAY = {
   arrival_time: (v) => 'Arrives ' + CLOCK(v), coverage_start: (v) => 'Starts ' + CLOCK(v), coverage_end: (v) => 'Ends ' + CLOCK(v),
   delivery_time: (v) => 'Delivers ' + CLOCK(v), setup_start: (v) => 'Sets up from ' + CLOCK(v), setup_end: (v) => 'Sets up until ' + CLOCK(v),
