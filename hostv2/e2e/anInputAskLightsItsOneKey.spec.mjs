@@ -23,17 +23,27 @@ const CATERER = { id: 'v1', name: 'Test Caterer', category: 'Catering', status: 
 // ask: the headline the seed must draw; lit: the ONE lit key's words (a RegExp), so a seed that drew some other ask fails by name.
 const ASKS = {
   // only the event type is known (the rule of thumb): the lit key WAITS for her time; her own word ("afternoon") grounds the proposal, which is then the lit key
-  'start-time': { ev: Qv('start', { startTime: '', startTimeSource: '' }), ask: /confirm the start time/i, lit: new RegExp('^' + LP.START_TIME_WAITING + '$') },
-  'start-time-grounded': { ev: Qv('startg', { startTime: '', startTimeSource: '', timeOfDay: 'afternoon' }), ask: /confirm the start time/i, lit: /^Start at \d{1,2}:\d{2} [AP]M$/ },
+  'start-time': { ev: Qv('start', { startTime: '', startTimeSource: '' }), ask: /confirm the start time/i, keys: 2, lit: new RegExp('^' + LP.START_TIME_WAITING + '$') },
+  'start-time-grounded': { ev: Qv('startg', { startTime: '', startTimeSource: '', timeOfDay: 'afternoon' }), ask: /confirm the start time/i, keys: 1, lit: /^Start at \d{1,2}:\d{2} [AP]M$/ },
   'headcount-by-number': { ev: Qv('count', { guests: [], guestEstimate: 0, guestMode: 'count' }), ask: /who.s coming/i, lit: new RegExp('^' + LP.LOCK_COUNT_WAITING + '$') },
   'headcount-nothing-chosen': { ev: Qv('unknown', { guests: [], guestEstimate: 0, guestMode: undefined }), ask: /who.s coming/i, lit: new RegExp('^' + LP.LOCK_COUNT_WAITING + '$') },
-  'final-count-planned': { ev: Qv('final', { date: addDays(TODAY, 3) }), ask: /final guest count/i, lit: /^Set it at 8 — as planned$/ },
-  'final-count-yeses': { ev: Qv('finaly', { date: addDays(TODAY, 3), guests: ROSTER(5, 3) }), ask: /final guest count/i, lit: /^Set it at 5 — confirmed yeses$/ },
-  'catering-count-yeses': { ev: Qv('cater', { date: addDays(TODAY, 20), catererCount: 30, guests: ROSTER(5, 3), vendors: [CATERER] }), ask: /catering count/i, lit: /^Set it at 5 — confirmed yeses$/ },
-  'catering-count-no-yeses': { ev: Qv('cater0', { date: addDays(TODAY, 20), catererCount: 30, guests: ROSTER(0, 8), vendors: [CATERER] }), ask: /catering count/i, lit: /^Set it at 8 — as planned$/ },
+  'final-count-planned': { ev: Qv('final', { date: addDays(TODAY, 3) }), ask: /final guest count/i, keys: 2, lit: /^Set it at 8 — as planned$/ },
+  'final-count-yeses': { ev: Qv('finaly', { date: addDays(TODAY, 3), guests: ROSTER(5, 3) }), ask: /final guest count/i, keys: 3, lit: /^Set it at 5 — confirmed yeses$/ },
+  'catering-count-yeses': { ev: Qv('cater', { date: addDays(TODAY, 20), catererCount: 30, guests: ROSTER(5, 3), vendors: [CATERER] }), ask: /catering count/i, keys: 2, lit: /^Set it at 5 — confirmed yeses$/ },
+  'catering-count-no-yeses': { ev: Qv('cater0', { date: addDays(TODAY, 20), catererCount: 30, guests: ROSTER(0, 8), vendors: [CATERER] }), ask: /catering count/i, keys: 1, lit: /^Set it at 8 — as planned$/ },
   // the planned number is the app's own typical, not hers: the lit key is the safe one
-  'final-count-typical': { ev: Qv('finalt', { date: addDays(TODAY, 3), guestCountSource: 'playbook-typical' }), ask: /final guest count/i, lit: /^Check the list first$/ },
-  allergies: { ev: Qv('allergy', { dietaryNoted: false, allergiesNoted: false }), ask: /food allergy/i, lit: new RegExp('^' + LP.NOT_SURE_YET + '$') },
+  'final-count-typical': { ev: Qv('finalt', { date: addDays(TODAY, 3), guestCountSource: 'playbook-typical' }), ask: /final guest count/i, keys: 2, lit: /^Check the list first$/ },
+  allergies: { ev: Qv('allergy', { dietaryNoted: false, allergiesNoted: false }), ask: /food allergy/i, keys: 2, lit: new RegExp('^' + LP.NOT_SURE_YET + '$') },
+  // ROUND 3 (Opus review of 62d9444ba, 12/24/2026). The usual new event: eventFromSentence writes 15:00 'derived' (rule of thumb), and that event's hero is the start-time ask: the guess is NOT lit, the lit key waits, "Yes" is quiet.
+  'start-time-derived': { ev: Qv('startd', { startTime: '15:00', startTimeSource: 'derived', startTimeBasis: 'rule-of-thumb' }), ask: /confirm the start time/i, keys: 2, lit: new RegExp('^' + LP.START_TIME_WAITING + '$') },
+  'start-time-derived-grounded': { ev: Qv('startdg', { startTime: '15:00', startTimeSource: 'derived', startTimeBasis: 'daylight' }), ask: /confirm the start time/i, keys: 1, lit: /^Yes, 3:00 PM$/ },
+  // 8 yeses of 8 planned: the two numbers match, so there is ONE key
+  'catering-count-matching': { ev: Qv('caterm', { date: addDays(TODAY, 20), catererCount: 30, guests: ROSTER(8, 0), vendors: [CATERER] }), ask: /catering count/i, keys: 1, lit: /^Set it at 8 — confirmed yeses$/ },
+  // the planned number is the app's own typical: the safe key lights, in list mode with no yeses AND in count mode (where the covered number is our own, not "your count")
+  'catering-count-typical-list': { ev: Qv('caterl', { date: addDays(TODAY, 20), catererCount: 30, guests: ROSTER(0, 8), guestCountSource: 'playbook-typical', vendors: [CATERER] }), ask: /catering count/i, keys: 2, lit: /^Check the list first$/ },
+  'catering-count-typical-count-mode': { ev: Qv('caterc', { date: addDays(TODAY, 20), catererCount: 30, guests: [], guestMode: 'count', guestEstimate: 8, guestCountSource: 'playbook-typical', vendors: [CATERER] }), ask: /catering count/i, keys: 2, lit: /^Check the list first$/ },
+  // within a day of the event a hold would hide the ask until the event is over: no "Not sure yet", the lit key waits for her pick
+  'kind-of-place-t1': { ev: Qv('kindt1', { date: addDays(TODAY, 1), venue: '', venueAddress: '', venueConfirmed: false, venueKind: undefined }), ask: /where is it|staying/i, lit: new RegExp('^' + LP.SET_THE_PLACE + '$') },
   'kind-of-place': { ev: Qv('kind', { venue: '', venueAddress: '', venueConfirmed: false, venueKind: undefined }), ask: /where is it|staying/i, lit: new RegExp('^' + LP.NOT_SURE_YET + '$') },
 };
 const VPS = [VP.P, VP.D];
@@ -242,7 +252,8 @@ test('allergies 1440x900: the quiet key sits on the lit key\u2019s centre line, 
 });
 
 // ── ONE KEY COLUMN, measured (round 2, owner 12/24/2026, UX_12 §1.2): in every ask that stands more than one key, the lit key and the quiet keys are one width, on one centre line, a token gap apart, and a quiet key is at least the tap minimum tall ──
-for (const name of ['start-time', 'start-time-grounded', 'final-count-planned', 'final-count-yeses', 'final-count-typical', 'catering-count-yeses', 'catering-count-no-yeses', 'allergies']) for (const vp of VPS) {
+const VP700 = { name: '700x1000 touch', w: 700, h: 1000, touch: true, mobile: true };
+for (const name of ['start-time', 'start-time-grounded', 'start-time-derived', 'start-time-derived-grounded', 'final-count-planned', 'final-count-yeses', 'final-count-typical', 'catering-count-yeses', 'catering-count-no-yeses', 'catering-count-matching', 'catering-count-typical-list', 'catering-count-typical-count-mode', 'allergies']) for (const vp of [...VPS, ...(['final-count-yeses', 'allergies'].includes(name) ? [VP700] : [])]) {
   test(`key column ${name} ${vp.name}: the keys are one width, centered, a gap apart`, async ({ browser }) => {
     const { ctx, page } = await open(browser, { vp, ev: ASKS[name].ev, today: TODAY, theme: 'dark', skipCalm: true });
     try {
@@ -253,7 +264,7 @@ for (const name of ['start-time', 'start-time-grounded', 'final-count-planned', 
         const tapMin = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tap-min'));
         return { n: keys.length, tapMin, boxes: keys.map((k) => { const r = k.getBoundingClientRect(); return { lit: k.matches('.cta'), w: r.width, h: r.height, cx: (r.left + r.right) / 2, t: r.top, b: r.bottom, text: k.innerText.trim(), tc: getComputedStyle(k).textAlign }; }) };
       });
-      expect(m.n, 'the ask stands its keys in a key column').toBeGreaterThanOrEqual(1);
+      expect(m.n, `the ask stands exactly ${ASKS[name].keys} keys in its key column`).toBe(ASKS[name].keys);
       expect(m.boxes.filter((b) => b.lit).length, 'exactly one lit key leads the column').toBe(1);
       expect(m.boxes[0].lit, 'the lit key is first').toBe(true);
       for (const b of m.boxes) {
@@ -279,6 +290,19 @@ test('headcount: the waiting key stands in a column and its reason sits under it
       });
       expect(m.wt, `${vp.name}: the reason is under the key`).toBeGreaterThanOrEqual(m.kb - 1);
       expect(Math.abs(m.wcx - m.kcx), `${vp.name}: reason centre ${m.wcx}, key centre ${m.kcx}`).toBeLessThanOrEqual(2);
+    } finally { await ctx.close(); }
+  }
+});
+
+test('start-time (derived guess): the lit key waits, its reason names the guess, and "Yes" stays a quiet key that survives a short landscape', async ({ browser }) => {
+  for (const vp of [VP.P, VP.D, VP.PL]) {
+    const { ctx, page } = await open(browser, { vp, ev: ASKS['start-time-derived'].ev, today: TODAY, theme: 'dark', skipCalm: true });
+    try {
+      const es = page.locator('.board[data-shell-view="next"] .escreen.on');
+      await expect(es.locator('[data-why-off]').first(), vp.name).toHaveText(LP.START_TIME_GUESS_WHY('3:00 PM'));
+      const yes = es.locator('button', { hasText: /^Yes, 3:00 PM$/ });
+      await expect(yes, `${vp.name}: "Yes" is visible`).toBeVisible();
+      expect(await yes.evaluate((e) => e.classList.contains('mini')), `${vp.name}: "Yes" is quiet`).toBe(true);
     } finally { await ctx.close(); }
   }
 });
