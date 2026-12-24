@@ -1671,36 +1671,6 @@
    "evidence": "12/21 desktop sort on f3b445d2a: Error: ring contrast |  | expect(received).toBeGreaterThanOrEqual(expected) |  | Expected: >= 3 | Received:    1.093249311696225"
   },
   {
-   "id": "e2e/theDesktopNextStep.spec.mjs > the sidebar at 1180x820 is the board’s: a caption, four places, a rule, \"Your plan\" over the keys, and every door kept [desktop]",
-   "kind": "playwright",
-   "file": "e2e/theDesktopNextStep.spec.mjs",
-   "title": "the sidebar at 1180x820 is the board’s: a caption, four places, a rule, \"Your plan\" over the keys, and every door kept",
-   "project": "desktop",
-   "area": "Single specs",
-   "causeId": "C21",
-   "track": "a",
-   "firstSeen": "2026-12-15",
-   "firstSeenSource": "earliest scratchpad report where this id failed: bar-reg.json",
-   "cause": "One or two cells each on the old list; symptoms in the evidence field. Root cause uninvestigated.",
-   "status": "reproduced",
-   "evidence": "12/16 run on origin/neu-preview 07f3c7adc, retries 0: Error: at the foot of the card | expect(received).toBeLessThan(expected)"
-  },
-  {
-   "id": "e2e/theDesktopNextStep.spec.mjs > the sidebar at 1440x900 is the board’s: a caption, four places, a rule, \"Your plan\" over the keys, and every door kept [desktop]",
-   "kind": "playwright",
-   "file": "e2e/theDesktopNextStep.spec.mjs",
-   "title": "the sidebar at 1440x900 is the board’s: a caption, four places, a rule, \"Your plan\" over the keys, and every door kept",
-   "project": "desktop",
-   "area": "Single specs",
-   "causeId": "C21",
-   "track": "a",
-   "firstSeen": "2026-12-14",
-   "firstSeenSource": "earliest scratchpad report where this id failed: hha-existing.json",
-   "cause": "One or two cells each on the old list; symptoms in the evidence field. Root cause uninvestigated.",
-   "status": "reproduced",
-   "evidence": "12/16 run on origin/neu-preview 07f3c7adc, retries 0: Error: at the foot of the card | expect(received).toBeLessThan(expected)"
-  },
-  {
    "id": "e2e/theDesktopScreensFollowTheirBoards.spec.mjs > Calendar at D: a screen on the stage, not a sheet, and the banner whole inside the window [desktop]",
    "kind": "playwright",
    "file": "e2e/theDesktopScreensFollowTheirBoards.spec.mjs",
@@ -2344,21 +2314,6 @@
    "cause": "Same failing cell on baseline f3b445d2a (12/21 desktop sort) and in CI run ci10, with the same first error line, so it predates the preview. Root cause uninvestigated.",
    "status": "reproduced",
    "evidence": "12/21 desktop sort on f3b445d2a: Test timeout of 30000ms exceeded."
-  },
-  {
-   "id": "e2e/theShellAtIpadAndDesktopWidths.spec.mjs > Next step at 1440x900 is the sidebar card, the question and the Calendar’s rail [desktop]",
-   "kind": "playwright",
-   "file": "e2e/theShellAtIpadAndDesktopWidths.spec.mjs",
-   "title": "Next step at 1440x900 is the sidebar card, the question and the Calendar’s rail",
-   "project": "desktop",
-   "area": "Old on baseline, same cell red in CI",
-   "causeId": "C23",
-   "track": "a",
-   "firstSeen": "2026-12-21",
-   "firstSeenSource": "baseline desktop sort, 12/21/2026, clean f3b445d2a (sr-base chunks)",
-   "cause": "Same failing cell on baseline f3b445d2a (12/21 desktop sort) and in CI run ci10, with the same first error line, so it predates the preview. Root cause uninvestigated.",
-   "status": "reproduced",
-   "evidence": "12/21 desktop sort on f3b445d2a: Error: nothing covers the sidebar |  | expect(received).toEqual(expected) // deep equality |  | - Expected  - 1 | + Received  + 6 |  | - Array [] | + Array [ | +   \"What could go wrongRisksOpen\", | + "
   },
   {
    "id": "e2e/theShellHasFourTabs.spec.mjs > Your plan has Feeling stuck?, right after Ask, and it opens [desktop]",
