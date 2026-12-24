@@ -4,12 +4,31 @@
 // and the ONE lit key at the foot. Everything here is drawn from what DayPage hands in: the rows, their count and
 // the key's words come from the same lists the rest of the day reads (lib/dayOfEdits dayOfList, the now cue), so the
 // count is the rows' own and nothing is derived twice. The weather card is the weather's one home on this page.
+import { useLayoutEffect, useRef } from 'react';
 import { Glyph } from './glyphs';
 
 export default function NeuDayMorning({ eyebrow, clock, doors, chips, weather, label, rows, onRow, firstWords, firstSub, onFirst, moreOpen, onMore }) {
   const done = rows.filter((r) => r.done).length;
+  // THE LIT KEY IS PINNED OVER THE ROWS, SO A ROW REACHED WITH TAB MUST SCROLL CLEAR OF IT (WCAG 2.4.11; theMorningIsRebuilt, 14 cells: at 390 the third row's
+  // ring sat under the key). What the key covers is its height, its gap above the edge and the page's own bottom padding (a sticky edge is measured from
+  // inside it): CSS cannot know the height (the words wrap), so the foot publishes the sum as --neu-mo-covered on the page and the rows' scroll-margin-bottom
+  // reads it (neu-day-morning.css).
+  const root = useRef(null), foot = useRef(null);
+  useLayoutEffect(() => {
+    const f = foot.current, r = root.current;
+    if (!f || !r) return undefined;
+    let sc = f.parentElement;
+    while (sc && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
+    const put = () => r.style.setProperty('--neu-mo-covered', (f.offsetHeight + parseFloat(getComputedStyle(f).bottom || 0) + (sc ? parseFloat(getComputedStyle(sc).paddingBottom || 0) : 0)) + 'px');
+    put();
+    if (typeof ResizeObserver === 'undefined') return () => r.style.removeProperty('--neu-mo-covered');
+    const ro = new ResizeObserver(put);
+    ro.observe(f);
+    if (sc) ro.observe(sc);
+    return () => { ro.disconnect(); r.style.removeProperty('--neu-mo-covered'); };
+  }, [firstWords, firstSub]);
   return (
-    <div className="neu-mo" data-neu-morning>
+    <div className="neu-mo" data-neu-morning ref={root}>
       <header className="neu-mo-head">
         <div className="neu-mo-when">
           <span className="neu-mo-eyebrow">{eyebrow}</span>
@@ -46,7 +65,7 @@ export default function NeuDayMorning({ eyebrow, clock, doors, chips, weather, l
         </section>
       )}
       {firstWords && (
-        <div className="neu-mo-foot">
+        <div className="neu-mo-foot" ref={foot}>
           <button type="button" id="ros-now" className="neu-key is-lit is-big neu-day-first" data-neu-up-first onClick={onFirst}>
             <i className="neu-light is-now" aria-hidden="true" />
             <span className="neu-day-first-t"><b>{firstWords}</b><small>{firstSub}</small></span>

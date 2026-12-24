@@ -18,6 +18,8 @@
 [data-neu] .neu-mo-lc{ font-size:var(--neu-ty-note); color:var(--neu-c-muted); font-variant-numeric:tabular-nums; }
 [data-neu] .neu-mo-rows{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); }
 [data-neu][data-neu] .neu-mo-row{ display:flex; align-items:center; gap:var(--neu-sp-gap); width:100%; min-height:var(--neu-sz-rowBig); padding:0 var(--neu-sp-dnTileX); border:0; border-radius:var(--neu-r-row); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font:inherit; font-size:var(--neu-ty-body); text-align:left; cursor:pointer; }
+/* a row reached with Tab scrolls clear of the pinned key (NeuDayMorning publishes how much the key covers) */
+[data-neu] .neu-mo-row{ scroll-margin-bottom:var(--neu-mo-covered, 0px); }
 [data-neu][data-neu] .neu-mo-row:active{ box-shadow:var(--neu-press); }
 [data-neu][data-neu] .neu-mo-row.is-got{ background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink2); }
 [data-neu] .neu-mo-row .neu-light{ flex:none; }
