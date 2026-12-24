@@ -12,7 +12,8 @@ const BASE = { type: 'Cookout', name: 'Test Cookout', date: quietDateIn(24), sta
 const TOWN = { venueCity: 'Bethesda', venueState: 'MD', venueAddress: '12 Elm St, Bethesda, MD' };
 const SET = { ...TOWN, indoorOutdoor: 'indoor', parkingNotes: 'Street both sides; driveway for the elders', houseRules: 'Music down by 9' };
 const KIT = '[data-parts-kit="venue"]';
-const kicker = (page) => page.locator(KIT + ' [data-vn-kick]').first().innerText().then((t) => t.replace(/\s+/g, ' ').trim());
+// textContent, not innerText: on the rail stage the line is left off (visibility:hidden) where the two panes cover it (neuScreenName.js seatProg), and innerText of it reads "" there.
+const kicker = (page) => page.locator(KIT + ' [data-vn-kick]').first().evaluate((e) => e.textContent).then((t) => t.replace(/\s+/g, ' ').trim());
 const measure = async (page) => { await tapTargets(page, KIT); await inkAndLight(page, KIT); await noSideScroll(page); };
 
 test('VN2 the address: Which town?, the Town, state field, one lit key "Add the town", 1 of 3', async ({ page }) => {
