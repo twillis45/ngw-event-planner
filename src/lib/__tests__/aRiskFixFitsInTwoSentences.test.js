@@ -21,6 +21,11 @@ for (const r of SHARED_SAFETY_RISKS) texts.push([`Shared:${r.id}`, r.mitigation]
 for (const r of SHARED_COMMON_RISKS) {
   texts.push([`Shared:${r.id}`, typeof r.mitigation === 'function' ? r.mitigation(3) : r.mitigation]);
   if (r.mitigationByMode) texts.push([`Shared:${r.id} (by headcount)`, r.mitigationByMode.count(3)]);
+  // A trip reads its own words (`onTrip`), in each mode: they are fixes too.
+  if (r.onTrip) {
+    texts.push([`Shared:${r.id} (on a trip)`, typeof r.onTrip.mitigation === 'function' ? r.onTrip.mitigation(3) : r.onTrip.mitigation]);
+    if (r.onTrip.mitigationByMode) texts.push([`Shared:${r.id} (on a trip, by headcount)`, r.onTrip.mitigationByMode.count(3)]);
+  }
 }
 const sentences = (t) => String(t).trim().split(/(?<=[.!?])\s+(?=[A-Z0-9])/).length;
 
@@ -34,4 +39,9 @@ test('the fixes the incident card does not cover keep their emergency step', () 
   expect(find('Crawfish Boil', 'r_allergy')).toMatch(/epinephrine/i);
   expect(find('Low Country Boil', 'r_allergy')).toMatch(/epinephrine/i);
   expect(find('Reunion', 'r-lost-child')).toMatch(/no waiting period/i);
+});
+
+test('a shared risk with words for a headcount carries them on a trip too (a trip is never told to chase)', () => {
+  const missing = SHARED_COMMON_RISKS.filter((r) => r.mitigationByMode && r.onTrip && !r.onTrip.mitigationByMode).map((r) => r.id);
+  expect(missing).toEqual([]);
 });

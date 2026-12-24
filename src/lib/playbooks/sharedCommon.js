@@ -44,6 +44,7 @@ export const SHARED_COMMON_RISKS = Object.freeze([
     onTrip: {
       trigger: (n) => `Who’s going is still not locked ${days(n)} days out`,
       mitigation: (n) => `Chase the maybes a week out and lock who’s going ${days(n)} days before. Send that to everyone who needs it: the stay, the restaurants and the tours you booked.`,
+      mitigationByMode: { count: (n) => `Confirm how many are going at least ${days(n)} days before the trip. Send the number to everyone who needs it: the stay, the restaurants and the tours you booked.` },
     },
   },
   {
@@ -120,8 +121,8 @@ export function sharedCommonRisksFor(facts, covered, lockDays, dismissed = () =>
     .map((t) => BY_TOPIC[t])
     .filter((r) => !r.replaces.some((id) => dismissed(id)))
     .map((r0) => {
-      // On a trip the row reads its `onTrip` words (same id, topic, tier and page); the count-only variant is a party's caterer note and is dropped.
-      const r = trip && r0.onTrip ? { ...r0, ...r0.onTrip, mitigationByMode: null } : r0;
+      // On a trip the row reads its `onTrip` words (same id, topic, tier and page); a party's count-only caterer note is dropped, and a trip's own count words (if its onTrip has them) are kept.
+      const r = trip && r0.onTrip ? { ...r0, ...r0.onTrip, mitigationByMode: r0.onTrip.mitigationByMode || null } : r0;
       return {
         id: r.id, topic: r.topic, target: r.target, severity: r.severity,
         trigger: typeof r.trigger === 'function' ? r.trigger(lockDays) : r.trigger,
