@@ -131,6 +131,11 @@ for (const [vpName, vp] of VPS) for (const [lookName, look, theme] of LOOKS) {
       await page.locator('.sheet').last().getByRole('button', { name: /^Done$/ }).click();
       await expect(page.locator('.sheet')).toHaveCount(0);
       await expect.poll(() => page.evaluate(() => document.activeElement === document.body), { timeout: 3000, message: 'focus must not be left on the body' }).toBe(false);
+      // and it is the key that opened the sheet: the board's What to bring door from 1100px, else the part page's ⋯ (the menu row that opened it is gone)
+      expect.soft(await page.evaluate(() => {
+        const want = document.querySelector('[data-bx-bring]') || [...document.querySelectorAll('[data-parts-kit="space"] button')].find((b) => b.getAttribute('aria-label') === 'More');
+        return !!want && document.activeElement === want;
+      }), 'focus returns to the key that opened the sheet, not just anywhere').toBe(true);
       const where = await page.evaluate(() => { const a = document.activeElement; return { tag: a && a.tagName, shown: !!a && a.getClientRects().length > 0 }; });
       expect.soft(where.shown, 'focus lands on something visible').toBe(true);
     });

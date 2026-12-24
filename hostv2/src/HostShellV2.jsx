@@ -7989,7 +7989,7 @@ export default function HostShellV2() {
     const sheetKindForFocus = sheet.kind;
     const sheetFrom = sheet.from;
     const press = lastPressRef.current;
-    const pageKey = sheet.from && press.el && !(sheetRef.current && sheetRef.current.contains(press.el)) && Date.now() - press.t < TRIGGER_FRESH_MS ? press.el : null;
+    const pageKey = sheet.from && press.el && press.el.closest('[data-parts-kit]') && !(sheetRef.current && sheetRef.current.contains(press.el)) && Date.now() - press.t < TRIGGER_FRESH_MS ? press.el : null;
     const el = sheetRef.current;
     // Move focus into the dialog on open — but never yank it from a child that
     // already claimed focus (an autoFocus input in the sheet body).
@@ -8038,7 +8038,12 @@ export default function HostShellV2() {
         // CLOSED BACK TO ITS OWN PAGE (Done or Escape on a card opened from a part page): that page is not a swap, it is where she was. It draws no
         // focus of its own, so focus went to the body (spaceSheetIsRebuilt, 15 cells). It goes to the key that opened the card, or the page's ⋯ when
         // that key was a row of the ⋯ menu, which is gone by now.
-        if (sheetNowRef.current === sheetFrom) setTimeout(() => { const back = pageKey && document.contains(pageKey) ? pageKey : partMoreKey(partOf(sheetFrom)); if (back) focusKeepScroll(back); }, PAGE_RETURNS_MS);
+        if (sheetNowRef.current === sheetFrom) setTimeout(() => {
+          if (sheetNowRef.current !== sheetFrom) return;   // she moved on inside the beat: nothing to give back
+          const page = partOf(sheetFrom);
+          const back = (pageKey && document.contains(pageKey) ? pageKey : null) || partMoreKey(page) || (page && document.querySelector('[data-parts-kit="' + page + '"]'));   // the page itself (tabindex -1) so focus never ends on the body
+          if (back) focusKeepScroll(back);
+        }, PAGE_RETURNS_MS);
         return;
       }
       sheetOpenerRef.current = null;
