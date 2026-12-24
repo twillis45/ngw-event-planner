@@ -3,7 +3,7 @@
 // spray, citronella, sunscreen, paper towels — 1 kit today, 2 days late", and
 // the owner could not find it on the list. A warm-weather kit has no place in
 // a December plan; in July it stays.
-import { playbookTasks, choiceShown } from '../playbooks/index';
+import { playbookTasks, choiceShown, playbookFoodPlan } from '../playbooks/index';
 import { seasonShown } from '../season';
 
 const cookout = (date) => ({ id: 'e', name: 'Cookout', type: 'The Cookout', playbookId: 'theCookout', date, startTime: '15:30', guestCount: 10 });
@@ -11,7 +11,13 @@ const hasKit = (date, asOf) => (playbookTasks(cookout(date), asOf) || []).some((
 
 test('December drops the bug-spray and sunscreen kit; July keeps it', () => {
   expect(hasKit('2026-12-12', '2026-12-11')).toBe(false);
-  expect(hasKit('2026-07-12', '2026-07-08')).toBe(true);
+  // 045ee5a40 (owner 12/11): optional supplies are not buy steps, so the kit is no task in any month. The season
+  // intent is kept through the optional lines the plan carries: July keeps the warm-weather kit, December drops it.
+  expect(hasKit('2026-07-12', '2026-07-08')).toBe(false);
+  const optional = (date) => playbookFoodPlan(cookout(date)).optionalLines;
+  expect(optional('2026-07-12')).toBe(2);
+  expect(optional('2026-12-12')).toBe(1);
+  expect(optional('2026-07-12')).toBeGreaterThan(optional('2026-12-12'));
 });
 
 test('the season gate reads the month, and shows the row when there is no date', () => {
