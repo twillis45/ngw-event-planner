@@ -420,27 +420,31 @@ export const hitAreaTall = async (page, sel) => {
 // as before.
 //   { reach: true } is for a scope that scrolls (the sidebar, owner 12/24/2026: on an iPad held sideways, 1180x820, Search,
 //   Feeling stuck? and Settings are pinned, and the host scrolls the sidebar to reach Calendar and Calls). Then:
-//   1. a control the sidebar pins (itself or an ancestor under `scope` is position:sticky) must be wholly in the window and hit
+//   1. a door the sidebar must always show (SIDEBAR_DOORS: Search and the foot group) or a control it pins (itself or an ancestor under `scope` is position:sticky) must be wholly in the window and hit
 //      itself AT REST, before anything scrolls;
 //   2. every other control is scrolled into view by its scroll containers (scrollIntoView honors their scroll-padding, which
 //      is what keeps a reached key clear of the pinned pair) and is then hit-tested; a control that cannot be brought wholly into the
 //      window, that only a script can reach (a scroller that is overflow hidden), or that a pinned door (or anything else) covers
 //      once scrolled to, is reported by name;
 //   3. scroll positions are put back, so a screenshot after the call shows the screen at rest.
-// Nothing is skipped for being off-screen under { reach: true }: that is the strength a scroll-aware check must keep.
-export const covered = (page, scope, { reach = false } = {}) => page.locator(scope).first().evaluate((root, reachScrolled) => {
+// Under { reach: true } inputs, textareas and selects count too, and a [hidden] ancestor does not excuse a control. Nothing is skipped for being off-screen under { reach: true }: that is the strength a scroll-aware check must keep.
+// The doors the sidebar must always show (owner 12/24/2026): Search, and the foot group (Feeling stuck?, Settings). Whether the rail pins
+// them (sticky) or lays them out in view, under { reach: true } they must be whole and hit-able AT REST; losing the pin fails, not passes.
+export const SIDEBAR_DOORS = '.srail-find, .srail-g:last-child';
+export const covered = (page, scope, { reach = false } = {}) => page.locator(scope).first().evaluate((root, [reachScrolled, doorSel]) => {
   const name = (el) => (el.getAttribute('aria-label') || el.textContent || el.className).toString().trim().slice(0, 30);
-  const controls = [...root.querySelectorAll('button, a[href]')];
+  const controls = [...root.querySelectorAll(reachScrolled ? 'button, a[href], input, textarea, select' : 'button, a[href]')];
   const hitAt = (el) => { const r = el.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); };
   const hitsSelf = (el) => { const hit = hitAt(el); return !!(hit && (el === hit || el.contains(hit))); };
   const by = (el) => { const h = hitAt(el); return h ? ' by ' + h.tagName.toLowerCase() + (h.className && h.className.toString ? '.' + h.className.toString().trim().split(/\s+/).slice(0, 2).join('.') : '') : ' by nothing'; };
   const whole = (r) => r.width > 0 && r.top >= 0 && r.bottom <= window.innerHeight;
   if (!reachScrolled) return controls.filter((el) => el.getClientRects().length && whole(el.getBoundingClientRect())).filter((el) => !hitsSelf(el)).map(name);
-  const seen = controls.filter((el) => el.getClientRects().length && el.getBoundingClientRect().width > 0 && !el.closest('[hidden]'));
-  const pinned = (el) => { for (let n = el; n && n !== root.parentElement; n = n.parentElement) if (getComputedStyle(n).position === 'sticky') return true; return false; };
+  const seen = controls.filter((el) => el.getClientRects().length && el.getBoundingClientRect().width > 0);
+  const pinned = (el) => { if (el.closest(doorSel)) return true; for (let n = el; n && n !== root.parentElement; n = n.parentElement) if (getComputedStyle(n).position === 'sticky') return true; return false; };
   const scrollers = []; for (let n = root; n; n = n.parentElement) scrollers.push(n); root.querySelectorAll('*').forEach((n) => scrollers.push(n));
   const home = scrollers.filter((n) => n.scrollTop || n.scrollLeft).map((n) => [n, n.scrollTop, n.scrollLeft]);
   const out = [];
+  scrollers.forEach((n) => { n.scrollTop = 0; n.scrollLeft = 0; });   // AT REST means the sidebar's own start: a spec that clicked a door may have left the rail scrolled
   const pins = seen.filter(pinned);
   pins.forEach((el) => { if (!whole(el.getBoundingClientRect()) || !hitsSelf(el)) out.push(name(el) + ' (pinned, not whole at rest, hit' + by(el) + ')'); });
   seen.filter((el) => !pins.includes(el)).forEach((el) => {
@@ -456,7 +460,7 @@ export const covered = (page, scope, { reach = false } = {}) => page.locator(sco
   scrollers.forEach((n) => { n.scrollTop = 0; n.scrollLeft = 0; });
   home.forEach(([n, t, l]) => { n.scrollTop = t; n.scrollLeft = l; });
   return out;
-}, reach);
+}, [reach, SIDEBAR_DOORS]);
 
 // AN EVENT WHOSE ALLERGIES ARE ANSWERED (12/22/2026). Diets never settle allergies (owner decision), so the Calls
 // decision board leads with the allergy ask until the event says `allergiesNoted`; a spec that walks the board to a
