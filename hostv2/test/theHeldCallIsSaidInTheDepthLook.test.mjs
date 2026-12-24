@@ -47,3 +47,11 @@ describe('the caterer line on the hiring page', () => {
     expect(page(ev)).not.toContain('before you book.');
   });
 });
+
+describe('the shell queue drops a held foundational blocker', () => {
+  it('builds the blocker part of queueRanked through unheldActions', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync(new URL('../src/HostShellV2.jsx', import.meta.url), 'utf8');
+    expect(src).toContain('...unheldActions(unsettledActions(blockerDecisions, event), event),');
+  });
+});

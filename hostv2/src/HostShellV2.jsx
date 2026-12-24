@@ -73,7 +73,7 @@ import { explainEvidence } from '@app/lib/decisionEvidence'; // "why this?" — 
 import { moneyRange } from '@app/lib/moneyRange';
 import { isOrderVendor, orderWay } from '@app/lib/orderVendor'; // a range whose ends match is one figure — see src/lib/moneyRange.js
 import { boardDecisionND, foodDecisionND, blockerDecisionND, foodPanelQuestion, FOOD_SOURCING_OPTIONS } from '@app/lib/decisionND';
-import { litPickFor, holdPatch, isHeld, NOT_ANSWERED_YET } from '@app/lib/litPick';
+import { litPickFor, holdPatch, isHeld, unheldActions, NOT_ANSWERED_YET } from '@app/lib/litPick';
 import { questionFrom, normalizeAsk } from '@app/lib/askVoice'; // the final ask boundary — one terminal mark, never '??'
 import { askFitProps, keepHyphenatedWhole } from './askSize.js'; // the headline's size fits its column and the screen, one place (owner 12/15/2026)
 import { showsReplyTracking } from '@app/lib/guestMode';
@@ -6111,7 +6111,7 @@ export default function HostShellV2() {
         // Foundational pick-decisions (Ceremony Timing, …) join the queue AFTER the ranked
         // actions — so after the last real action is settled the hero rolls to them (staying in
         // the ask flow), instead of jumping to the calm "all quiet" screen with a decision still open.
-        ...unsettledActions(blockerDecisions, event),
+        ...unheldActions(unsettledActions(blockerDecisions, event), event),
       ]
     : actions;
   // THE HONEST FLOOR HAS ONE ACTION (Figma 922:121; gold run GOLD-01, 11/5/2026).

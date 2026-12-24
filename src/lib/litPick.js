@@ -24,6 +24,8 @@ export const NOT_SURE_YET = 'Not sure yet';
 // The receipt of a "Not sure yet" tap (a plan-for-now says its own: meanwhile.done).
 export const HELD_RECEIPT = 'Still open in Calls to make';
 export const HELD_IN_FOOD = 'Still open in Food';
+// A foundational blocker (Ceremony Timing, …) is in neither Calls to make nor Food: it comes back in Next step.
+export const HELD_LATER = 'We\u2019ll ask again later';
 // Your plan's line under a call on hold, and the caterer step's reminder that the question is still open.
 export const NOT_ANSWERED_YET = 'You weren\u2019t sure yet.';
 export const checkBeforeBooking = (name) => `Check with ${name} before you book.`;
@@ -36,7 +38,7 @@ export function litPickFor(nd) {
   const m = nd.meanwhile;
   if (m && m.label) return { kind: 'meanwhile', label: m.label, why: m.why || null, done: m.done || m.label, runsOn: m.runsOn || null };
   // The generic food question has no row in Calls to make: its receipt says where it IS (Opus round 2, F2).
-  return { kind: 'hold', label: NOT_SURE_YET, why: null, done: nd.id === 'phase:food' ? HELD_IN_FOOD : HELD_RECEIPT };
+  return { kind: 'hold', label: NOT_SURE_YET, why: null, done: nd.id === 'phase:food' ? HELD_IN_FOOD : /^blocker:/.test(String(nd.id)) ? HELD_LATER : HELD_RECEIPT };
 }
 
 const holdsOf = (event) => ((event && event.callHolds && typeof event.callHolds === 'object') ? event.callHolds : {});
@@ -76,3 +78,6 @@ export function holdPatch(event, id, on, leadDays) {
   if (on) next[id] = comebackFor(event, leadDays); else delete next[id];
   return { callHolds: next };
 }
+
+/** The queue's actions less the ones the host put on hold today (a pseudo-action's id is the call's own id). */
+export const unheldActions = (actions, event) => (actions || []).filter((a) => !(a && isHeld(event, a.id)));

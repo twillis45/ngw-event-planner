@@ -17,7 +17,7 @@
 // in foodChoices as answered — red-proof: store it there and these fail).
 import { ALL_PLAYBOOKS, playbookDecisionBoard, choicePickFor, decisionAnswered, getPlaybook } from '../playbooks';
 import { boardDecisionND, foodDecisionND, blockerDecisionND } from '../decisionND';
-import { litPickFor, holdPatch, isHeld, heldUntil, NOT_SURE_YET, HELD_RECEIPT, HELD_IN_FOOD, NOT_ANSWERED_YET } from '../litPick';
+import { litPickFor, holdPatch, isHeld, heldUntil, NOT_SURE_YET, HELD_RECEIPT, HELD_IN_FOOD, HELD_LATER, unheldActions, NOT_ANSWERED_YET } from '../litPick';
 import { localISO, getToday } from '../dates';
 import { buildVendorPlan } from '../vendorPlan';
 import { normalizeCategory } from '../vendorAccountability/playbooks';
@@ -196,6 +196,20 @@ describe('after the tap: held is not answered', () => {
     expect(litPickFor({ id: 'phase:food', options: [{ value: 'a', label: 'a' }, { value: 'b', label: 'b' }] }).done).toBe(HELD_IN_FOOD);
     expect(HELD_IN_FOOD).toBe('Still open in Food');
     expect(litPickFor({ id: 'who_pays', options: [{ value: 'a', label: 'a' }, { value: 'b', label: 'b' }] }).done).toBe(HELD_RECEIPT);
+  });
+  test('a held foundational blocker (Ceremony Timing) leaves the queue, says where it goes, and comes back', () => {
+    const nd = blockerDecisionND({ fieldKey: 'ceremonyTiming', options: [{ value: 'a', label: 'Before' }, { value: 'b', label: 'After' }] });
+    const lit = litPickFor(nd);
+    expect(lit.kind).toBe('hold');
+    expect(lit.done).toBe(HELD_LATER);
+    expect(HELD_LATER).toBe('We\u2019ll ask again later');
+    expect(lit.done).not.toBe(HELD_RECEIPT); // a blocker is not in Calls to make
+    const queue = [{ id: 'blocker:ceremonyTiming' }, { id: 'other' }];
+    expect(unheldActions(queue, wedding).map((a) => a.id)).toEqual(['blocker:ceremonyTiming', 'other']);
+    const held = { ...wedding, ...holdPatch(wedding, nd.id, true, nd.leadDays) };
+    expect(unheldActions(queue, held).map((a) => a.id)).toEqual(['other']);
+    const back = { ...wedding, callHolds: { [nd.id]: '2000-01-01' } }; // its comeback day has passed
+    expect(unheldActions(queue, back).map((a) => a.id)).toEqual(['blocker:ceremonyTiming', 'other']);
   });
   test('Undo restores it', () => {
     const undone = { ...held, ...holdPatch(held, 'venue', false) };
