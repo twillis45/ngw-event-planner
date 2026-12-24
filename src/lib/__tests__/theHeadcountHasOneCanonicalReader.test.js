@@ -69,6 +69,7 @@ const READERS = Object.freeze({
   'src/lib/taskEngine.js': { need: NEED.APPLICABILITY, why: 'hasGuests gate on whether guest tasks apply' },
   'src/lib/returnNarration.js': { need: NEED.APPLICABILITY, why: 'countSet flag for what changed since last visit' },
   'src/lib/disclosure.js': { need: NEED.APPLICABILITY, why: 'whether a guest-count disclosure is owed' },
+  'src/lib/decisionND.js': { need: NEED.PLANNING, why: 'foodPanelCallId rebuilds the food panel with the SAME headcount number the shell passes it (HostShellV2 guestNumber), so a hold names the call the hero actually shows; a sizing input, never printed' },
   'src/lib/appetite.js': { need: NEED.APPLICABILITY, why: 'reads roster presence, not a count' },
   'src/lib/intelEval.js': { need: NEED.APPLICABILITY, why: 'evaluation harness over fixture events' },
 
