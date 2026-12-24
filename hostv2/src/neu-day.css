@@ -17,7 +17,7 @@
 /* WALK IT / FULL AGENDA: one carved track, the chosen side pressed in with its light. */
 [data-neu] [data-neu-day-preview] > .picker{ display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
 [data-neu][data-neu] [data-neu-day-preview] > .picker .chip{ min-height:44px; justify-content:center; border:0; border-radius:16px; background:transparent; box-shadow:none; color:var(--neu-c-ink2); font-size:14px; }
-[data-neu][data-neu][data-neu] [data-neu-day-preview] > .picker .chip[aria-pressed="true"]{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font-weight:700; }
+[data-neu][data-neu][data-neu] [data-neu-day-preview] > .picker .chip[aria-pressed="true"]{ background:var(--neu-c-page); color:var(--neu-c-ink); font-weight:700; }
 
 /* THE PENCIL PROMPT (TD1): one raised surface, the question large, one lit key. */
 [data-neu] .neu-day-ask{ display:flex; flex-direction:column; gap:var(--sp-3); padding:var(--sp-5); border-radius:28px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }

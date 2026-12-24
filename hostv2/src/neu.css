@@ -506,7 +506,7 @@
 [data-neu] .gk.gk-v2 .gk-field{ background:var(--neu-c-page); border-color:transparent; border-radius:16px; box-shadow:var(--neu-carve); }
 [data-neu][data-neu] .gk.gk-v2 .seg{ background:var(--neu-c-page); border-radius:16px; padding:5px; gap:5px; box-shadow:var(--neu-carve); }
 [data-neu][data-neu] .gk.gk-v2 .seg button{ border-radius:12px; }
-[data-neu][data-neu] .gk.gk-v2 .seg button[aria-pressed="true"]{ background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); font-weight:700; }
+[data-neu][data-neu] .gk.gk-v2 .seg button[aria-pressed="true"]{ background:var(--neu-c-page); color:var(--neu-c-ink); font-weight:700; }
 [data-neu] .gk.gk-v2 .check{ color:var(--neu-c-ink); }
 [data-neu] .gk.gk-v2 .run .row.s-now{ background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
 [data-neu] .gk.gk-v2 .run .mk.s-now::before{ background:var(--neu-c-ink); }
@@ -1118,9 +1118,8 @@
 [data-neu][data-neu][data-neu-light] .neu-more-sheet,
 [data-neu][data-neu][data-neu-light] .neu-vc-sheet{ box-shadow:var(--neu-sheet-top); }
 /* The same rims on the surfaces that draw their own shadows (owner 12/11 05:36, "Yes": Day dial and Money).
-   The dial's ring is a carved well and its avatar a small key; Money's well is carved. Light only. */
-[data-neu][data-neu][data-neu][data-neu-light] .neu-dial-well{ box-shadow:inset 4px 4px 9px var(--neu-c-sh-dark), inset -4px -4px 9px var(--neu-c-sh-light), var(--neu-c-rim-carve), inset 0 0 0 1px color-mix(in srgb, var(--dial-phase, transparent) 22%, transparent); }
-[data-neu][data-neu][data-neu][data-neu-light] .neu-dial-well .neu-dial-av{ box-shadow:3px 3px 6px var(--neu-c-sh-dark), -3px -3px 6px var(--neu-c-sh-light), var(--neu-c-rim-raise); }
+   Money's well is carved. Light only. The Day's dial inlay is black glass in BOTH themes (neu-dial.css, "THE INLAY IS A NEST FACE"): the carved-well rims that were here
+   (12/11 05:36) painted a white inner shadow on the black disc and a pale square round the owner's initial; removed 12/24/2026 (Opus + Fable renders). */
 [data-neu][data-neu][data-neu][data-neu-light] .neu-well{ box-shadow:inset 8px 8px 16px var(--neu-c-sh-dark), inset -6px -6px 14px var(--neu-c-sh-light), inset 2px 2px 4px var(--neu-c-sh-dark), var(--neu-c-rim-carve); }
 /* THE QUIET HEADER ON NEXT STEP (canvas NV1, light and dark): the event's name is one small muted line, not a
    four-line title; the date sits under it in the same voice; the step below is the one loud thing. Rename, the

@@ -1,0 +1,58 @@
+// ─── ONE SELECTED IDIOM, AND NO WELL IN A WELL (owner 12/24/2026 "do the fixes"; Opus + Fable neumorphism reviews; Glow A) ───
+// The reviews found five selected looks: the rail's ring, the big list's ring + press, the small bar, a tab's press, and a raised cap
+// (neu-guests.css, neu-day.css) that the !important recipe overrode with a SUNKEN key inside a SUNKEN track (a well in a well).
+// The rule, in numbers a script can check:
+//   1 a key that sits in a carved TRACK is selected by the same ring (--neu-sel-glow) on a flat face: --neu-sel-track = var(--neu-sel-glow), no press
+//   2 the track keys are named once (neu-selected.css), are a subset of the BIG list (one source), and no other sheet writes a box-shadow for them
+//   3 the small recipe (press + 3px bar) stays the ONLY other one, and is said to be so in the file
+//   4 a Guests row under a reply filter is RAISED (the legend says "Raised = coming") and the group around it is not a second well in the room's well
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { rules } from '../scripts/selectedCensus.mjs';
+
+const SRC = path.join(__dirname, '..', 'src');
+const read = (f) => fs.readFileSync(path.join(SRC, f), 'utf8');
+const sel = read('neu-selected.css');
+const BIG = sel.match(/\[data-neu\] :is\((.*?)\)\{ --neu-sel: var\(--neu-sel-big\); \}/);
+const TRACK = sel.match(/\[data-neu\] :is\((.*?)\)\{ --neu-sel: var\(--neu-sel-track\); \}/);
+const split = (s) => s.split(',').map((x) => x.trim());
+const KEYS = ['.neu-g-seg > button', '.neu-af-seg > button', '.neu-bd-segb', '[data-neu-day-preview] > .picker > button', '.gk.gk-v2 .seg > button'];
+
+describe('a key in a carved track is selected by the ring on a flat face', () => {
+  it('--neu-sel-track is the ring token itself (no third look), declared beside --neu-sel-big', () => {
+    expect(sel).toContain('[data-neu]{ --neu-sel-track: var(--neu-sel-glow); }');
+  });
+  it('the track keys are named in ONE rule and every one is also in the BIG list (a ring control, one source)', () => {
+    expect(BIG, 'the BIG rule').toBeTruthy(); expect(TRACK, 'the TRACK rule').toBeTruthy();
+    const track = split(TRACK[1]), big = split(BIG[1]);
+    for (const k of KEYS) { expect(track, 'track ' + k).toContain(k); expect(big, 'big ' + k).toContain(k); }
+    expect(track.filter((k) => !big.includes(k)), 'a track key that is not a BIG key').toEqual([]);
+  });
+  it('the TRACK rule comes after the BIG rule (same specificity, later wins)', () => {
+    expect(sel.indexOf('--neu-sel: var(--neu-sel-track)')).toBeGreaterThan(sel.indexOf('--neu-sel: var(--neu-sel-big)'));
+  });
+  it('no other sheet writes a box-shadow for a selected track key (the recipe owns it under ?neu=1; the classic skin keeps its own; a hand-rolled raised/pressed cap is the well in a well)', () => {
+    const frag = [/\.neu-g-seg button/, /\.neu-af-seg button/, /\.neu-bd-segb/, /\.picker \.chip/, /\.gk\.gk-v2 \.seg button/];
+    const bad = rules().filter((r) => r.file !== 'neu-selected.css' && r.neuScoped && frag.some((f) => f.test(r.sel)) && /(^|;|\s)box-shadow\s*:/.test(r.decls)).map((r) => r.file + ':' + r.line + ' ' + r.sel);
+    expect(bad).toEqual([]);
+  });
+});
+
+describe('the small recipe is the one other look, and the file says so', () => {
+  it('neu-selected.css names the small recipe and the ring recipe, and assigns --neu-sel exactly three ways (small, big, track)', () => {
+    expect(sel).toMatch(/THE SMALL RECIPE/);
+    const assigns = sel.match(/--neu-sel:\s*[^;}]+/g) || [];
+    expect(assigns.length, assigns.join(' | ')).toBe(3);
+  });
+});
+
+describe('Guests rows under a reply filter: raised, in one well', () => {
+  const css = read('neu-guest-rows.css');
+  it('the row is raised from the existing raise token', () => {
+    expect(css).toMatch(/\.neu-g-room\.is-rows \.row\.guest\{[^}]*box-shadow:var\(--neu-key-raised, var\(--neu-raise-sm\)\)/);
+  });
+  it('the group inside the room is flat (the room is the one well)', () => {
+    expect(css).toMatch(/\.neu-g-room\.is-rows \.grp\{[^}]*box-shadow:none/);
+  });
+});
