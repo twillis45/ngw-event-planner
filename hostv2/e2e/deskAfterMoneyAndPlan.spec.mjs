@@ -200,15 +200,10 @@ const toPlan = async (page) => {
 for (const vp of WIDE) test('Your plan at ' + vp.name + ': fewer keys, the rest behind More, one lit signal, the open key carved', async ({ page }) => {
   await boot(page, vp, PLAN); await toPlan(page);
   const board = page.locator('.board[data-shell-view="plan"]');
-  const keys = board.locator('.yp-row:visible');
-  await test.step('the visible keys are the board’s set (16 at most); the rarely used ones are one tap away behind More', async () => {
-    expect(await keys.count(), 'visible keys').toBeLessThanOrEqual(16);
-    await expect(board.locator('[data-yp-more]')).toHaveCount(1);
-    for (const k of ['ask', 'family', 'cohosts', 'meaning', 'help', 'settings', 'pass']) expect(await board.locator('[data-yp-section="' + k + '"]:visible').count(), k + ' is behind More').toBe(0);
-    await board.locator('[data-yp-more]').click();
-    for (const k of ['ask', 'family', 'cohosts', 'help', 'settings', 'pass']) await expect(board.locator('[data-yp-section="' + k + '"]'), k + ' is reachable').toHaveCount(1);
-    await board.locator('[data-yp-more]').click();
-    await expect(board.locator('[data-yp-section="settings"]')).toHaveCount(0);
+  await test.step('every door, no More', async () => {
+    // On a desktop (deskSel true) planDoors.js line 41 draws all doors and no More tile (owner 12/15/2026, superseding 12/12/2026).
+    await expect(board.locator('[data-yp-more]')).toHaveCount(0);
+    for (const k of ['ask', 'family', 'cohosts', 'help', 'settings', 'pass']) expect(await board.locator('[data-yp-section="' + k + '"]:visible').count(), k + ' is drawn').toBe(1);
   });
   await test.step('the page fits the fold with the whole key set, and nothing is cut mid-line', async () => {
     const over = await board.evaluate((el) => { let n = el; while (n && n !== document.documentElement) { const cs = getComputedStyle(n); if (/(auto|scroll)/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 1) return { scrollable: n.className.toString().slice(0, 30), by: n.scrollHeight - n.clientHeight }; n = n.parentElement; } return null; });
