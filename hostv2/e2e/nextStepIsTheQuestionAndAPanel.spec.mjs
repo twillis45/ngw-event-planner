@@ -23,7 +23,7 @@ const DAY_OF = { id: 'b-dayof', name: 'Maya’s 40th Birthday', type: 'Birthday'
     { id: 'r3', time: '19:00', segment: 'Dinner' }, { id: 'r4', time: '20:00', segment: 'Cake and toasts' }, { id: 'r5', time: '21:30', segment: 'Wrap up' }],
   createdAt: '2027-01-10T12:00:00.000Z' };
 
-const boot = async (page, { w, h, ev = null, shell = true, clock = null }) => {
+const boot = async (page, { w, h, ev = null, shell = true, clock = null, neu = false }) => {
   if (clock) await page.clock.install({ time: clock });
   await page.setViewportSize({ width: w, height: h });
   await page.addInitScript(([e]) => {
@@ -35,7 +35,7 @@ const boot = async (page, { w, h, ev = null, shell = true, clock = null }) => {
   }, [ev]);
   // shell: false is the old shell, ?shell=old, kept one release more (the new
   // shell is the default since 12/1/2026).
-  await page.goto(shell ? '?elegant=1&shell=new' : '?elegant=1&shell=old');
+  await page.goto(shell ? '?elegant=1&shell=new' + (neu ? '&neu=1&noanalytics=1' : '') : '?elegant=1&shell=old');
   await settled(page);
 };
 
@@ -94,6 +94,19 @@ test('1194: under 1280 the panel’s contents stack under the question', async (
   expect(await shown(page, '[data-panel-prog]')).toBe(false);
   expect(await shown(page, '[data-shell-pane="list"]')).toBe(false);
 });
+
+// ONE DOOR TO THE OTHER CALLS (production fix L1, 12/24/2026; owner 12/1/2026: the panel's Calls row is "the same door as the question's own link").
+// Where the panel is drawn beside or under the question, its Calls row is the door and the card's link is not drawn; where no panel is
+// drawn (the phone), the card's link is the door. A second door was a second row of keys under the headline (theHeroHeadlineIsShort).
+for (const [w, h, neu] of [[390, 844, true], [820, 1180, true], [1180, 820, true], [1194, 834, false], [1440, 900, false], [1920, 1080, false]]) {
+  test(`${w}x${h}${neu ? ' (depth look)' : ''}: the other calls have one door, never two`, async ({ page }) => {
+    await boot(page, { w, h, neu });
+    if (neu) { await page.waitForTimeout(1200); if (await page.locator('[data-neu-calm-go]').count()) await page.locator('[data-neu-calm-go]').click(); }
+    const doors = [];
+    for (const sel of ['[data-calls-link]', '[data-panel-calls]']) if (await shown(page, sel)) doors.push(sel);
+    expect(doors, 'the visible doors to Calls to make, in the question and in the panel').toHaveLength(1);
+  });
+}
 
 test('1440: a plan with one next step lists one; nothing is padded', async ({ page }) => {
   await boot(page, { w: 1440, h: 900, ev: NEW_PLAN });

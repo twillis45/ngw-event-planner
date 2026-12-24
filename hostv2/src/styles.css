@@ -10555,15 +10555,19 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
   .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .then-fold .ef-row .ef-why{ order:3; flex:1 1 100%; max-width:none; text-align:left; white-space:normal; }
 }
 
-/* Option B's panel carries where you stand and the other calls on a wide screen
-   only; everywhere else the question's own screen keeps them (owner, 12/1/2026). */
-.panel-prog, .panel-calls{ display:none; }
+/* Option B's panel carries where you stand on a wide screen only (everywhere else the question's own screen keeps the hairline), and the
+   other calls wherever the panel is drawn (owner, 12/1/2026; the Calls row, below). */
+.panel-prog{ display:none; }
+/* ONE DOOR TO THE OTHER CALLS (owner, 12/1/2026: the panel's row is "the same door as the question's own link"; production fix L1, 12/24/2026).
+   The panel's Calls row is drawn (HostShellV2) wherever the panel is: the sidebar shell at every width, the iPad held upright. Where it is
+   drawn, the link on the question's card is not; on the phone, where no panel is drawn, the link is the door. The row's display is the
+   shared .ef-row's, as it always was under 1280 (the display:none that stood here lost to .hero.elegant .ef-row and never applied). */
+.board[data-shell-view="next"]:has(.then-fold > .panel-calls) [data-calls-link]{ display:none !important; }
 @media (min-width:1280px){
   .stagewrap[data-shell="side"] .board[data-shell-view="next"] .then-fold > .panel-prog{ display:block; margin:0 0 var(--sp-4); padding:0 0 var(--sp-3); border-bottom:1px solid var(--line-soft); }
   .stagewrap[data-shell="side"] .board[data-shell-view="next"] .then-fold > .panel-prog > .eprog{ margin:0; }
   .stagewrap[data-shell="side"] .board[data-shell-view="next"] .then-fold > .panel-calls{ display:flex; border-top:1px solid var(--line-soft); margin-top:var(--sp-2); }
-  .stagewrap[data-shell="side"] .board[data-shell-view="next"]:has(.then-fold) > .hero > .escreen > .eprog,
-  .stagewrap[data-shell="side"] .board[data-shell-view="next"]:has(.then-fold) [data-calls-link]{ display:none !important; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"]:has(.then-fold) > .hero > .escreen > .eprog{ display:none !important; }
 }
 /* YOUR PLAN, THE SAME WAY (owner, 12/2/2026: "Yes, render it", then "go with
    recommended"). From 1280 wide, Your plan is one column of the plan's work

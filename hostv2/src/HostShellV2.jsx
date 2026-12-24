@@ -16395,10 +16395,11 @@ export default function HostShellV2() {
                         );
                       })}
                     </div>
-                    {/* Option B's panel ends with the calls (owner, 12/1/2026), the same door as the question's own link, which styles.css hides then.
+                    {/* Option B's panel ends with the calls (owner, 12/1/2026), the same door as the question's own link, which styles.css hides then:
+                        wherever this row is drawn (the sidebar shell at every width, the iPad held upright, `ipadP`), and only there.
                         ONE NUMBER (click audit 12/18/2026): the count is every open call, the one "Resolve N decisions" and the Calls page say. It was
                         the bundle less the call on the card ("Calls to make 4" beside "5 open"). */}
-                    {shellSide && planView === 'next' && (() => {
+                    {(shellSide || ipadP) && planView === 'next' && (() => {
                       const q0 = queue[0];
                       const all = q0 && q0.kind === 'bundle' ? (q0.count != null ? q0.count : (Array.isArray(q0.items) ? q0.items.length : 0)) : 0;
                       const n = all >= 2 ? all : 0;   // a lone call is the card itself: no second door to it
