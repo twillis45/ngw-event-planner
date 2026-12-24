@@ -110,6 +110,8 @@ export const START_TIME_GUESS_WHY = (time) => time + ' is our guess. Pick yours,
 // Within a day of the event no hold can come back, so the kind of place and the allergies cannot be put off: the lit key waits for her answer.
 export const SET_THE_PLACE = 'Set the place';
 export const SET_THE_PLACE_WHY = 'Pick one above.';
+// WORDING — proposed 12/24/2026 (Opus review round 3, P2-a): the caterer's drift sentence at zero replies (the 0 is the yeses, not her count); composed as "Nobody has said yes yet, but the caterer is set for 30." because the hero shows the first sentence.
+export const NO_YESES_YET = 'Nobody has said yes yet';
 export const NOTE_THE_ALLERGIES = 'Note the allergies';
 export const NOTE_THE_ALLERGIES_WHY = 'Ask your guests first. If nobody has one, tap below.';
 /** Whether the start time on the event is grounded (a real sunset or her own bucket) or only our rule of thumb. */

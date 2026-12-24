@@ -12,6 +12,9 @@ import { loadRootLib } from './rootLibKit.mjs';
 
 const LP = await loadRootLib('litPick.js', { bundle: true });
 const DR = await loadRootLib('dietRows.js', { bundle: true });
+const PB = await loadRootLib('playbooks/index.js', { bundle: true });
+// every food line bought, so the buy ask stands down and the allergy question is the hero (Opus review round 3, measured)
+const allBought = (ev) => { const got = {}; for (const x of ((PB.playbookFoodPlan(ev) || {}).list || [])) if (x && x.id) got[x.id] = true; return { ...ev, foodGot: got }; };
 const TODAY = '2026-12-14';
 const g = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email: 'g' + n + '@example.com' });
 const ROSTER = (yes, maybe) => [...Array(yes)].map((_, i) => g(i + 1, 'Yes')).concat([...Array(maybe)].map((_, i) => g(yes + i + 1, 'Maybe')));
@@ -43,6 +46,10 @@ const ASKS = {
   'catering-count-typical-list': { ev: Qv('caterl', { date: addDays(TODAY, 20), catererCount: 30, guests: ROSTER(0, 8), guestCountSource: 'playbook-typical', vendors: [CATERER] }), ask: /catering count/i, keys: 2, lit: /^Check the list first$/ },
   'catering-count-typical-count-mode': { ev: Qv('caterc', { date: addDays(TODAY, 20), catererCount: 30, guests: [], guestMode: 'count', guestEstimate: 8, guestCountSource: 'playbook-typical', vendors: [CATERER] }), ask: /catering count/i, keys: 2, lit: /^Check the list first$/ },
   // within a day of the event a hold would hide the ask until the event is over: no "Not sure yet", the lit key waits for her pick
+  // R4: a plan whose shopping is bought and roster is in, a day out: the allergy editor is the hero and no hold can come back, so the lit key WAITS and "Nobody has an allergy" is quiet
+  'allergies-t1': { ev: allBought(Qv('allergyt1', { date: addDays(TODAY, 1), guests: ROSTER(8, 0), dietaryNoted: false, allergiesNoted: false })), ask: /food allergy/i, keys: 2, lit: new RegExp('^' + LP.NOTE_THE_ALLERGIES + '$') },
+  // R4: a time SHE said ("cookout at 5") is hers: "Yes, 5:00 PM" is the lit key, never waiting
+  'start-time-said': { ev: Qv('starts', { startTime: '17:00', startTimeSource: 'derived', startTimeBasis: 'said-hour-only' }), ask: /confirm the start time/i, keys: 1, lit: /^Yes, 5:00 PM$/ },
   'kind-of-place-t1': { ev: Qv('kindt1', { date: addDays(TODAY, 1), venue: '', venueAddress: '', venueConfirmed: false, venueKind: undefined }), ask: /where is it|staying/i, lit: new RegExp('^' + LP.SET_THE_PLACE + '$') },
   'kind-of-place': { ev: Qv('kind', { venue: '', venueAddress: '', venueConfirmed: false, venueKind: undefined }), ask: /where is it|staying/i, lit: new RegExp('^' + LP.NOT_SURE_YET + '$') },
 };
@@ -253,7 +260,7 @@ test('allergies 1440x900: the quiet key sits on the lit key\u2019s centre line, 
 
 // ── ONE KEY COLUMN, measured (round 2, owner 12/24/2026, UX_12 §1.2): in every ask that stands more than one key, the lit key and the quiet keys are one width, on one centre line, a token gap apart, and a quiet key is at least the tap minimum tall ──
 const VP700 = { name: '700x1000 touch', w: 700, h: 1000, touch: true, mobile: true };
-for (const name of ['start-time', 'start-time-grounded', 'start-time-derived', 'start-time-derived-grounded', 'final-count-planned', 'final-count-yeses', 'final-count-typical', 'catering-count-yeses', 'catering-count-no-yeses', 'catering-count-matching', 'catering-count-typical-list', 'catering-count-typical-count-mode', 'allergies']) for (const vp of [...VPS, ...(['final-count-yeses', 'allergies'].includes(name) ? [VP700] : [])]) {
+for (const name of ['start-time', 'start-time-grounded', 'start-time-derived', 'start-time-derived-grounded', 'final-count-planned', 'final-count-yeses', 'final-count-typical', 'catering-count-yeses', 'catering-count-no-yeses', 'catering-count-matching', 'catering-count-typical-list', 'catering-count-typical-count-mode', 'allergies', 'allergies-t1', 'start-time-said']) for (const vp of [...VPS, ...(['final-count-yeses', 'allergies'].includes(name) ? [VP700] : [])]) {
   test(`key column ${name} ${vp.name}: the keys are one width, centered, a gap apart`, async ({ browser }) => {
     const { ctx, page } = await open(browser, { vp, ev: ASKS[name].ev, today: TODAY, theme: 'dark', skipCalm: true });
     try {
@@ -305,4 +312,26 @@ test('start-time (derived guess): the lit key waits, its reason names the guess,
       expect(await yes.evaluate((e) => e.classList.contains('mini')), `${vp.name}: "Yes" is quiet`).toBe(true);
     } finally { await ctx.close(); }
   }
+});
+
+test('allergies a day out: the waiting key prints its reason; "Nobody has an allergy" is the quiet key; a chip tap commits', async ({ browser }) => {
+  for (const vp of VPS) {
+    const { ctx, page } = await open(browser, { vp, ev: ASKS['allergies-t1'].ev, today: TODAY, theme: 'dark', skipCalm: true });
+    try {
+      const es = page.locator('.board[data-shell-view="next"] .escreen.on');
+      await expect(es.locator('[data-why-off]').first(), vp.name).toHaveText(LP.NOTE_THE_ALLERGIES_WHY);
+      const nobody = es.locator('[data-allergies-nobody]');
+      await expect(nobody, `${vp.name}: the guess is there`).toBeVisible();
+      expect(await nobody.evaluate((e) => e.classList.contains('mini') && !e.classList.contains('cta')), `${vp.name}: the guess is quiet`).toBe(true);
+      expect(await es.getByRole('button', { name: new RegExp('^' + LP.NOT_SURE_YET + '$') }).count(), `${vp.name}: no hold is offered`).toBe(0);
+    } finally { await ctx.close(); }
+  }
+  const { ctx, page } = await open(browser, { vp: VP.P, ev: ASKS['allergies-t1'].ev, today: TODAY, theme: 'dark', skipCalm: true });
+  try {
+    const es = page.locator('.board[data-shell-view="next"] .escreen.on');
+    await es.locator('[data-allergies-nobody]').click();
+    await page.waitForTimeout(1200);
+    const ev = await saved(page);
+    expect(ev.allergiesNoted, 'the tap commits the answer').toBeTruthy();
+  } finally { await ctx.close(); }
 });

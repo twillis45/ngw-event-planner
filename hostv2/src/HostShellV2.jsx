@@ -12389,7 +12389,7 @@ export default function HostShellV2() {
           </div>
         );
       }
-      // The lit key (the hero's own ask): the confirmed yeses, else the number planned around (lib/litPick litCountFor).
+      // The lit key (the hero's own ask): the confirmed yeses, else the number planned around (lib/litPick litCountPick).
       const hersN = guestCountFor(event).fromHost;
       const repliedN = coversWithWord(event).word === 'confirmed';
       const litCount = lit ? litCountPick(yes, planned, { replied: repliedN, hers: hersN }) : null;
@@ -12500,7 +12500,9 @@ export default function HostShellV2() {
           const prop = (() => { try { return proposeStartTime(event, wx); } catch (_e) { return null; } })();
           // A time the app wrote itself (rule of thumb: eventFromSentence writes 15:00 'derived') is a guess about a fact only she knows (owner 12/24/2026): the lit key WAITS and "Yes, 3:00 PM" is quiet.
           const timeSet = !!String(event.startTime || '').trim();
-          const unconfirmedGuess = timeSet && !startTimeIsConfirmed(event) && !startTimeIsGrounded(event);
+          // startTimeReading is the one reader of a time SHE said (an hour only, "cookout at 5"): hers, never our guess.
+          const saidByHer = (() => { try { return !!startTimeReading(event); } catch { return false; } })();
+          const unconfirmedGuess = timeSet && !startTimeIsConfirmed(event) && !startTimeIsGrounded(event) && !saidByHer;
           const waitsForHer = (!!prop && !prop.grounded && !timeSet) || unconfirmedGuess;
           const waitWhy = unconfirmedGuess ? START_TIME_GUESS_WHY(clock12(event.startTime) || 'That time') : START_TIME_WHY;
           return (
@@ -12546,7 +12548,7 @@ export default function HostShellV2() {
               {!startTimeIsConfirmed(event) && String(event.startTime || '').trim() && (
                 <>
                   <p className="grounding" style={{ width: '100%', margin: '6px 0 0' }}>
-                    <b>We set this one, not you.</b> {event.startTimeWhy || ''} Your invite and the details you send vendors won’t name an hour until you say it’s right (tap “Yes” by the time above).
+                    {saidByHer ? <>{(() => { try { return startTimeReading(event).line; } catch { return ''; } })()}</> : <><b>We set this one, not you.</b> {event.startTimeWhy || ''}</>} Your invite and the details you send vendors won’t name an hour until you say it’s right (tap “Yes” by the time above).
                   </p>
                 </>
               )}

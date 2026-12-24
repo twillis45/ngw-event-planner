@@ -13,7 +13,8 @@ import { editorKindFor } from '../heroEditor';
 import { heroAskFor, asksForTheStartTime } from '../heroAsk';
 import { decisionIdentityFor } from '../selectedAction';
 import { holdPatch, heldUntil, isHeld, litCountFor, litCountPick, countYesWords, startTimeIsGrounded, heldReceiptFor, holdComesBack, HELD_RECEIPT, HELD_IN_FOOD, HELD_LATER } from '../litPick';
-import { GUEST_COUNT_DECISION, ALL_PLAYBOOKS } from '../playbooks';
+import { GUEST_COUNT_DECISION, ALL_PLAYBOOKS, playbookFoodPlan } from '../playbooks';
+import { startTimeReading } from '../startTimeFieldsToPersist';
 import { VENUE_HOLD_ID, venueParked } from '../venuePark';
 import { asksForTheVenue } from '../heroAsk';
 
@@ -215,18 +216,24 @@ describe('round 3 (Opus review 12/24/2026): a number or time the app wrote itsel
     for (const b of ['rule-of-thumb', undefined, null, '']) expect(startTimeIsGrounded({ startTimeBasis: b })).toBe(false);
     expect(startTimeIsGrounded(undefined)).toBe(false);
   });
-  // The allergy ask's "no guess lit within a day" path (shell: holdId && !canHold) is defensive: no plan type's hero is the allergy editor at T-1 or T-0 on a quiet plan
-  // (measured here). If this ever fails, that path becomes reachable: add an e2e cell for it before changing this number.
-  test.each([0, 1])('T-%i: no plan type has the allergy editor as its hero (the waiting allergy key is not reachable today)', (days) => {
-    const types = Object.keys(ALL_PLAYBOOKS || {}).length ? Object.values(ALL_PLAYBOOKS).map((p) => p.type) : [];
-    const reached = [];
-    for (const type of types) {
-      const date = new Date(new Date(TODAY).getTime() + days * 864e5).toISOString().slice(0, 10);
-      const ev = { ...QUIET, id: 'r3-' + type, type, date, dietaryNoted: false, allergiesNoted: false, foodChoices: {}, guests: ROSTER(4, 4), guestEstimate: 8 };
-      const a = heroOf(ev);
-      if (a && editorKindFor(a, ev) === 'allergy') reached.push(type);
-    }
-    expect(types.length).toBeGreaterThan(0);
-    expect(reached).toEqual([]);
+  // The allergy ask's "no guess lit within a day" path (shell: holdId && !canHold) IS reachable (Opus review round 3, measured): a plan whose shopping is all bought, with the roster in, has the
+  // allergy editor as its hero at T-1, and a hold would come back after the event. The census marks every food line bought (foodGot) so the buy ask stands down.
+  const allBought = (ev) => { const fp = playbookFoodPlan(ev) || {}; const got = {}; for (const x of (fp.list || [])) if (x && x.id) got[x.id] = true; return { ...ev, foodGot: got }; };
+  test('T-1: with the shopping bought and the roster in, the allergy editor is the hero and no hold can come back (the waiting allergy key stands there)', () => {
+    const ev = allBought({ ...SEED.allergy, date: '2026-12-15', guests: ROSTER(8, 0) });
+    const a = heroOf(ev);
+    expect(a && editorKindFor(a, ev)).toBe('allergy');
+    expect(holdComesBack(ev, a.leadDays)).toBe(false);
+  });
+  test('T-3 on the same plan: a hold can come back, so the hold key stands instead', () => {
+    const ev = allBought({ ...SEED.allergy, date: '2026-12-17', guests: ROSTER(8, 0) });
+    const a = heroOf(ev);
+    expect(a && editorKindFor(a, ev)).toBe('allergy');
+    expect(holdComesBack(ev, a.leadDays)).toBe(true);
+  });
+  test('a time SHE said ("cookout at 5", an hour only) is read by the one reader and is hers', () => {
+    const said = { ...QUIET, startTime: '5:00 PM', startTimeSource: 'derived', startTimeBasis: 'said-hour-only' };
+    expect(startTimeReading(said)).toBeTruthy();
+    expect(startTimeReading({ ...said, startTimeBasis: 'rule-of-thumb' })).toBeNull();
   });
 });

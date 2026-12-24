@@ -66,7 +66,7 @@ import { timeSensitiveCallToRaise } from './lib/urgency';
 // post-snooze truth and setAside carries what the host set down (one truth, no
 // consumer can speak a set-aside item).
 import { isSnoozed, snoozedUntil } from './lib/snooze';
-import { isHeld } from './lib/litPick';
+import { isHeld, NO_YESES_YET } from './lib/litPick';
 import { decisionIdentityFor } from './lib/selectedAction';
 import { VENUE_BLOCKER, VENUE_HOLD_ID } from './lib/venuePark';
 import { foodPanelCallId } from './lib/decisionND';
@@ -3522,7 +3522,7 @@ export function _selectEventNextActionInner(event, prices = null) {
       askKind: 'catering-count',
       // The catering-count editor answers this card (declared, not read off the title).
       editor: 'count',
-      consequence: `The caterer is set for ${event.catererCount}, but your count now comes to ${d.confirmedHeadcount}. Until those match, seating, meal counts, and the day's timing are all working from the wrong number.`,
+      consequence: `${Number(d.confirmedHeadcount) > 0 ? 'The caterer is set for ' + event.catererCount + ', but your count now comes to ' + d.confirmedHeadcount + '.' : NO_YESES_YET + ', but the caterer is set for ' + event.catererCount + '.'} Until those match, seating, meal counts, and the day's timing are all working from the wrong number.`,
       primaryCta: 'Fix catering count',
       primaryRoute: { tab: 'Vendors', vendorId: d.cateringVendor.id },
       contextLine: daysSub,
