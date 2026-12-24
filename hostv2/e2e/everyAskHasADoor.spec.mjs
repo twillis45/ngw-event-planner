@@ -46,7 +46,7 @@ const CASES0 = [
   { k: 'seat', kind: 'goto', lands: /^Who sits where$/, cta: /open seating/i, ask: /^Seat your guests\.$/, ev: () => quiet({ guests: guests(8, 'Yes') }), lead: 60, seatsUnseated: 8, fault: 'F-R3-0', job: SEAT },
   { k: 'seat-one', kind: 'goto', lands: /^Who sits where$/, cta: /open seating/i, ask: /^Seat your guests\.$/, ev: () => quiet({ guests: [...guests(7, 'Yes', { table: 1 }), { ...guests(8, 'Yes')[7] }] }), lead: 60, seatsUnseated: 1, fault: 'F-R3-0', job: SEAT },
   // F-R3-1 (found by this audit's seed matrix): the RSVP nudge ask is drawn with the same headcount stepper.
-  { k: 'rsvp-nudge', kind: 'goto', lands: /^in place/, cta: /^nudge the 8 who haven/i, ask: /^Nudge the 8 who haven’t replied\.$/, ev: () => quiet({ guests: guests(8, 'Pending', { invitedAt: '2026-12-01T10:00:00Z' }), rsvpDeadline: addDays(TODAY, -2) }), lead: 20, fault: 'F-R3-1', job: /\b(nudge|remind|guests?|invite|repl)/i },
+  { k: 'rsvp-nudge', kind: 'goto', lands: /^Nudge the 8 you can reach$/, cta: /^nudge the 8 who haven/i, ask: /^Nudge the 8 who haven’t replied\.$/, ev: () => quiet({ guests: guests(8, 'Pending', { invitedAt: '2026-12-01T10:00:00Z' }), rsvpDeadline: addDays(TODAY, -2) }), lead: 20, fault: 'F-R3-1', job: /\b(nudge|remind|guests?|invite|repl)/i },
   { k: 'confirm-final-count', answer: 'count', ask: /^Confirm final guest count\.$/, ev: () => quiet({ guests: guests(8, 'Maybe') }), lead: 3 },
   { k: 'budget', answer: 'option', ask: /^How much do you want to spend\?$/, ev: () => quiet({ totalBudget: '' }), lead: 20 },
   { k: 'date', answer: 'field', ask: /^Add the day\.$/, ev: () => quiet({ date: '' }), lead: 0 },
@@ -121,7 +121,7 @@ const readHero = (page) => page.evaluate(() => {
 const stateOf = (page) => page.evaluate(() => {
   const T = (e) => (e ? e.innerText.replace(/\s+/g, ' ').trim() : '');
   const a0 = document.querySelector('h2.ask'); const card = T((a0 && (a0.closest('.escreen') || a0.closest('.hzone') || a0.closest('.hero'))) || null);
-  return { card, url: location.pathname + location.search, layers: document.querySelectorAll('[role="dialog"],[aria-modal="true"]').length, title: T(document.querySelector('#sheet-title')), view: ((document.querySelector('.board') || {}).dataset || {}).shellView || '', ask: T(document.querySelector('h2.ask')), body: T(document.body).length };
+  return { card, url: location.pathname + location.search, layers: document.querySelectorAll('[role="dialog"],[aria-modal="true"]').length, title: T(document.querySelector('#sheet-title')), dlg: T([...document.querySelectorAll('[role="dialog"],[aria-modal="true"]')].map((d) => d.querySelector('h1,h2,h3')).filter(Boolean).pop()), view: ((document.querySelector('.board') || {}).dataset || {}).shellView || '', ask: T(document.querySelector('h2.ask')), body: T(document.body).length };
 });
 const moved = (a, b) => a.url !== b.url || a.layers !== b.layers || a.title !== b.title || a.view !== b.view || a.ask !== b.ask || a.card !== b.card;
 
@@ -131,10 +131,10 @@ const moved = (a, b) => a.url !== b.url || a.layers !== b.layers || a.title !== 
 // matched). EVERY bar key is PRESSED, a "send" or "pay" one too (boot() aborts every request that leaves 127.0.0.1, so nothing real is sent; the keys open a
 // sheet), and where it lands must be the place the case names (`lands`, matched on the sheet's title, else the view, else the ask): a key that opens the wrong
 // sheet is not a door for this ask.
-// Where a pressed key landed: a sheet's TITLE, else "in place", which means the ask advanced where it stood and NOTHING else moved: no untitled dialog, no view
+// Where a pressed key landed: a sheet's TITLE (#sheet-title, else the heading of the dialog it opened), else "in place", which means the ask advanced where it stood and NOTHING else moved: no untitled dialog, no view
 // change, no URL change (an untitled dialog or a different view is a landing nobody named, so it is no door). Null when it is neither.
 export const landingOf = (before, after) => {
-  if (after.title) return after.title;
+  if (after.title || (after.dlg && after.layers > before.layers)) return after.title || after.dlg;
   if (after.layers !== before.layers || after.view !== before.view || after.url !== before.url) return null;
   return 'in place: ' + (after.ask !== before.ask ? after.ask : 'the card changed');
 };
@@ -290,6 +290,7 @@ test('in place means nothing else moved: an untitled dialog, a view change or a 
   expect(landingOf(b, { ...b, view: 'plan' }), 'the view changed').toBeNull();
   expect(landingOf(b, { ...b, url: '/y' }), 'the URL changed').toBeNull();
   expect(landingOf(b, { ...b, title: 'Who sits where', layers: 1 }), 'a titled sheet is its title').toBe('Who sits where');
+  expect(landingOf(b, { ...b, dlg: 'Nudge the 8', layers: 1 }), 'a dialog with a heading is its heading').toBe('Nudge the 8');
 });
 
 // L3 RED-PROOF OF THE TOP BAR'S KEY, on any branch: the seat ask's door at the default look is the key in the pane bar. With that key removed from the page
