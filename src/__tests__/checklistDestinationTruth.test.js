@@ -31,6 +31,9 @@ const kindOf = (task, meta = {}, ev = EV) => {
   return r ? r.kind : 'UNRESOLVED';
 };
 
+// Destination-only surfaces (Getting around) are measured on a destination event.
+const DESTINATION_ROWS = new Set(['Write the safe-rides plan: rideshare codes, designated-driver asks']);
+
 describe('each routing family lands on its own surface', () => {
   test.each([
     // [row as authored in a playbook, expected resolver kind]
@@ -39,6 +42,9 @@ describe('each routing family lands on its own surface', () => {
     ['List every household and a contact for each; flag out-of-town travelers', 'guests'],
     ['Prep name tags, markers, and a sign-in / contact-update sheet', 'guests'],
     ['Check whether a reservation permit, alcohol rule, or amplified-sound rule applies', 'space'],
+    // 12/16/2026 (a9318ff5a): Getting around (`ground`) is a destination surface; on a local event the
+    // same row opens the day plan. The row is measured against a destination event, and the local
+    // event's own answer is pinned in the test just below.
     ['Write the safe-rides plan: rideshare codes, designated-driver asks', 'ground'],
     ['Agree the per-person number and the \'we cover the bride\' rule', 'budget'],
     ['Confirm chaperones, assign door + bar + floor watchers, set house rules', 'space'],
@@ -50,7 +56,11 @@ describe('each routing family lands on its own surface', () => {
     ['Check the forecast; confirm shade/rain plan', 'rain'],
     ['Reserve any tents, extra tables/chairs, or a bounce house', 'space'],
   ])('"%s" → %s', (task, expected) => {
-    expect(kindOf(task)).toBe(expected);
+    expect(kindOf(task, {}, DESTINATION_ROWS.has(task) ? { ...EV, isDestination: true } : EV)).toBe(expected);
+  });
+
+  test('the safe-rides row on a LOCAL event opens the day plan, not an empty Getting around (a9318ff5a)', () => {
+    expect(kindOf('Write the safe-rides plan: rideshare codes, designated-driver asks', {}, { ...EV, isDestination: false })).toBe('stage:day');
   });
 
   test('the visitors-bureau row keeps its EXTERNAL destination, city-scoped', () => {
