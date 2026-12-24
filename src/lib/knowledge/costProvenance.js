@@ -761,7 +761,7 @@ export const COST_SOURCES = {
     org: 'Wonderfly Games lawn-game rental minimums (listing - figures read from search results)',
     url: 'https://www.wonderflygames.com/lawn-games/',
     fetched: '2026-08-18',
-    claim: 'Lawn-game rental order minimums 2026: $110 for pickup and $385 for delivery, with most customers meeting the delivery minimum by taking 3-4 individual games or a party-pack bundle. delivery is the step change - a backyard host collecting two games pays the pickup tier, not the delivery one.',
+    claim: 'Lawn-game rental order minimums 2026: $110 for pickup and $385 for delivery, with most customers meeting the delivery minimum by taking 3-4 individual games or a party-pack bundle. Delivery is the step change - a backyard host collecting two games pays the pickup tier, not the delivery one.',
   },
   'signage-print-2026': {
     org: 'Go Big Signs, "Custom Sign Cost Guide: How Much Do Custom Signs Cost in 2026" (listing - figures read from search results)',
