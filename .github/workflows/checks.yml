@@ -476,7 +476,20 @@ jobs:
       # suite. e2eVerdict.mjs catches an EMPTY merge and a short blob count, but not a skewed denominator by itself. Deriving it removes the second
       # number instead of asking the next person to remember it.
       # SPECS is empty on every run but a targeted manual one, where the plan made job-total 1; it is path-alphabet-checked in `plan`.
-      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }} $SPECS
+      #
+      # THE SPLIT IS BY RECORDED DURATION, NOT TEST COUNT (12/24/2026). `--shard=N/36` cuts equal test COUNTS in config order, which on run
+      # 51576513536 gave shards of 66.5 and 65.7 min (the red-heavy desktop groups) against a mean of 30.7 and a fastest of 18.3, and the run
+      # waits on the slowest. hostv2/scripts/e2eShards.mjs deals the tests to shards from test/e2eDurations.json and hands the shard its
+      # list through Playwright's own `--test-list`; the config, the 7 projects, workers, retries, the blob name (`blob-N`, one zip per
+      # shard) and the verdict job are unchanged, and `--list` is checked to put every test in exactly one shard (test/e2eShards.test.mjs).
+      # A targeted run (SPECS set) is one shard of named files and keeps `--shard=1/1`. Refresh the table: hostv2/e2e/README-shards.md.
+      - run: |
+          if [ -n "$SPECS" ]; then
+            npm run test:e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }} $SPECS
+          else
+            node scripts/e2eShards.mjs write ${{ matrix.shard }} ${{ strategy.job-total }} shard-tests.txt
+            npm run test:e2e -- --test-list shard-tests.txt
+          fi
         working-directory: hostv2
         env:
           PW_BLOB: '1'
