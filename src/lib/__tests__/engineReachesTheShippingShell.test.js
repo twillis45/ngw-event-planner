@@ -273,7 +273,6 @@ const PLAYBOOK_EXPORTS_NOT_IN_HOSTV2 = {
   // ── Reaches nothing at all. Recorded, not deleted: each is a decision for
   // the owner, and a wrong deletion is harder to undo than a wrong entry here.
   BORROWED_TYPES: 'No consumer anywhere. The borrowed-playbook type list; hostv2 resolves borrowing through getPlaybook.',
-  DIET_KEYWORD_KEYS: 'No consumer anywhere. Diet vocabulary moved to lib/dietRows.js, which owns it now.',
   DIET_TAGS_WITHOUT_KEYWORDS: 'No consumer anywhere. Same move as DIET_KEYWORD_KEYS.',
   decisionProposal: 'No consumer anywhere. proposedPickFor carries the live proposal path.',
   destinationDecisionsFor: 'No consumer anywhere — its only two mentions in the repo are comments in cookLever.js and smartParseEvent.js describing it.',
