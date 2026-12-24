@@ -15,7 +15,6 @@
 // (currently: never, until that graph is authored), never invented here.
 
 import { getVendorCOIState } from './vendorIntelligence';
-import { normalizeCategory } from './vendorAccountability/playbooks.js';
 import { BOOKED_STATUSES, isVendorBooked, isHiredVendor, bookedVendorIn } from './bookedVendor';
 // Defined in the leaf bookedVendor.js (venueFor reads them and may not import this file's engine graph); re-exported so every importer is unchanged.
 export { BOOKED_STATUSES, isVendorBooked, isHiredVendor, bookedVendorIn };
