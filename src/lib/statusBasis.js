@@ -23,6 +23,8 @@
 // gave no `at`.
 
 /** What a status claim rests on. */
+import { SCHEDULE_WORD } from './scheduleWords';
+
 export const STATUS_BASIS = Object.freeze(['act', 'evidence', 'host_claim', 'inferred']);
 // act        the app did it and holds the record (a send that returned delivered)
 // evidence   the app was shown proof (a typed receipt price, a system-verified state)
@@ -131,9 +133,9 @@ export const STATUS_FACTS = Object.freeze({
     legacy: (ev, id) => { const e = mapOf(ev, 'sendLedger')[id]; return e && e.attested === false ? 'evidence' : null; },
     rule: 'an entry with attested:false is system-verified (evidence); attested:true is a host handoff',
   },
-  rosDone:       { fields: ['rosDone'], bases: ALL, ...byId('rosDone'), rule: 'a run-of-show tick is the host\'s word' },
-  dietaryNoted:  { fields: ['dietaryNoted', 'dietaryNotedTags'], bases: ALL, ...scalar('dietaryNoted'), rule: 'the host noting the DIETS is the host\'s word (a plan stored before 12/22/2026 with it set settles the diets only)' },
-  allergiesNoted: { fields: ['allergiesNoted'], bases: ALL, ...scalar('allergiesNoted'), rule: 'the host noting the ALLERGIES ("Nobody has an allergy") is the host\'s word; noting the diets never is it' },
+  rosDone:       { fields: ['rosDone'], bases: ALL, ...byId('rosDone'), rule: `a ${SCHEDULE_WORD} tick is the host's word` },
+  dietaryNoted:  { fields: ['dietaryNoted', 'dietaryNotedTags'], bases: ALL, ...scalar('dietaryNoted'), rule: 'the host noting the diets is the host\'s word (a plan stored before 12/22/2026 with it set settles the diets only)' },
+  allergiesNoted: { fields: ['allergiesNoted'], bases: ALL, ...scalar('allergiesNoted'), rule: 'the host noting the allergies ("Nobody has an allergy") is the host\'s word; noting the diets never is it' },
 });
 
 /** Source patterns the claimBasisProof scan counts for one family (strings; the scan builds the RegExp). */

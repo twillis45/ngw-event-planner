@@ -578,7 +578,7 @@ export const MONEY_PROVENANCE = {
     count: 1,
     appliesTo: 'budgetEstimator/tripInsurance.js#TRIP_INSURANCE_SHARE',
     claim: 'Travel insurance is 4% to 10% of the prepaid, non-refundable trip cost.',
-    note: 'Applied only to amounts the HOST entered (the stay, flights). It never prices a trip the host has not priced. Stays an estimate: two commercial marketplaces agree on the range, neither is independent of the policies it sells.',
+    note: 'Applied only to amounts the host entered (the stay, flights). It never prices a trip the host has not priced. Stays an estimate: two commercial marketplaces agree on the range, neither is independent of the policies it sells.',
     sufficientWhen: 'A non-marketplace source (a regulator or an insurer filing) states the same share.',
   },
   'budget.perHeadFallback': {
