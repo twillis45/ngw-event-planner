@@ -137,7 +137,8 @@ test('the dinner sheet only links out, and shows the step-free check', async ({ 
   const goes = { place: 'Venue', seats: 'Who sits where', food: 'Food, drinks & supplies', drinks: 'Food, drinks & supplies', cake: 'Food, drinks & supplies' };
   for (const [part, title] of Object.entries(goes)) {
     const t = partTitle(page);
-    if (!(await t.count()) || !(await t.innerText()).includes('80th dinner')) await openDinner(page);
+    // one read that does not wait: count() then innerText() let the title detach between the two (a page change), and innerText then waited out the whole test timeout (measured on 45b5363ac: 4 of 7 runs)
+    if (!(await t.allInnerTexts()).join(' ').includes('80th dinner')) await openDinner(page);
     await sheet(page).locator(`[data-part="${part}"]`).click();
     await expect(partTitle(page)).toHaveText(title);
     await page.keyboard.press('Escape');
