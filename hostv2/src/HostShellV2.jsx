@@ -73,7 +73,7 @@ import { explainEvidence } from '@app/lib/decisionEvidence'; // "why this?" — 
 import { moneyRange } from '@app/lib/moneyRange';
 import { isOrderVendor, orderWay } from '@app/lib/orderVendor'; // a range whose ends match is one figure — see src/lib/moneyRange.js
 import { boardDecisionND, foodDecisionND, blockerDecisionND, foodPanelQuestion, FOOD_SOURCING_OPTIONS } from '@app/lib/decisionND';
-import { litPickFor, holdPatch, isHeld, unheldActions, NOT_ANSWERED_YET, LOCK_COUNT_WAITING, LOCK_COUNT_WHY, litCountFor } from '@app/lib/litPick';
+import { litPickFor, holdPatch, isHeld, unheldActions, NOT_ANSWERED_YET, LOCK_COUNT_WAITING, LOCK_COUNT_WHY, litCountFor, NOT_SURE_YET, heldReceiptFor } from '@app/lib/litPick';
 import { questionFrom, normalizeAsk } from '@app/lib/askVoice'; // the final ask boundary — one terminal mark, never '??'
 import { askFitProps, keepHyphenatedWhole } from './askSize.js'; // the headline's size fits its column and the screen, one place (owner 12/15/2026)
 import { showsReplyTracking } from '@app/lib/guestMode';
@@ -170,7 +170,7 @@ import { proposeReplyBy } from '@app/lib/replyBy';
 import { taskLeadDays, taskDueLabel, taskIsOverdue, taskWindowClosed, planningStepAfterTheDay } from '@app/lib/taskLead';
 // playbookDayOfChecklist was a finished engine with ZERO hostv2 imports — the
 // frozen CRA rendered it and the shipping shell never did (audit 2026-08-21).
-import { playbookDayOfChecklist, foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, isAllergyDecision, allergiesNoted, menuChoicesTally, menuBoardRowSub, ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, supplyRetailLinks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing, injectedDecisionsFor, isPairEvent, dietaryCountsToAsk } from '@app/lib/playbooks';
+import { playbookDayOfChecklist, foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, isAllergyDecision, allergiesNoted, menuChoicesTally, menuBoardRowSub, ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, supplyRetailLinks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, allergyKeyFor, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing, injectedDecisionsFor, isPairEvent, dietaryCountsToAsk } from '@app/lib/playbooks';
 import { settleChoicePatch, choiceStateFor, choiceAttribution } from '@app/lib/choiceProvenance';
 import { reconcileChecklist, reconcileSummary } from '@app/lib/checklistReconcile';
 import { measureRows, playReorder } from '@app/lib/flipReorder';
@@ -12282,11 +12282,17 @@ export default function HostShellV2() {
             </div>
           )}
           {/* The key sits ABOVE the label line so it stays inside the fold on a short landscape phone; the line still follows it. */}
-          {!allergiesNoted(event) && (
-            <div className="actions-row">
-              <AllergyKey event={event} patchEvent={patchEvent} className="cta" />
-            </div>
-          )}
+          {!allergiesNoted(event) && (() => {
+            // THE HOST DOES NOT KNOW A FACT (owner 12/24/2026): where no allergy is known, "Nobody has an allergy" is a guess about safety, so the hero lights
+            // "Not sure yet", a hold on the call's own declared identity (lib/litPick; it leaves Next step and comes back on its day), and the guess keeps the quiet key.
+            const holdId = lit && !(allergyKeyFor(event) || {}).known ? (decisionIdentityFor(a) || {}).decisionId || null : null;
+            return (
+              <div className="actions-row">
+                {holdId && <button className="cta" data-pick-kind="hold" onClick={() => patchEvent(holdPatch(event, holdId, true), heldReceiptFor(holdId))}>{NOT_SURE_YET}</button>}
+                <AllergyKey event={event} patchEvent={patchEvent} className={holdId ? 'mini' : 'cta'} />
+              </div>
+            );
+          })()}
           <AllergyCheckLine />
         </div>
       );

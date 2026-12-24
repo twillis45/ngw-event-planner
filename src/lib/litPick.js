@@ -37,9 +37,12 @@ export function litPickFor(nd) {
   if (proposed) return { kind: 'pick', value: proposed.value, label: proposed.label, why: nd.proposed.why || null };
   const m = nd.meanwhile;
   if (m && m.label) return { kind: 'meanwhile', label: m.label, why: m.why || null, done: m.done || m.label, runsOn: m.runsOn || null };
-  // The generic food question has no row in Calls to make: its receipt says where it IS (Opus round 2, F2).
-  return { kind: 'hold', label: NOT_SURE_YET, why: null, done: nd.id === 'phase:food' ? HELD_IN_FOOD : /^blocker:/.test(String(nd.id)) ? HELD_LATER : HELD_RECEIPT };
+  // The generic food question has no row in Calls to make: its receipt says where it IS (Opus round 2, F2; heldReceiptFor).
+  return { kind: 'hold', label: NOT_SURE_YET, why: null, done: heldReceiptFor(nd.id) };
 }
+
+/** What a "Not sure yet" tap says, by the call it holds (one place, so every hold key says where the question went). */
+export const heldReceiptFor = (id) => (id === 'phase:food' ? HELD_IN_FOOD : /^blocker:/.test(String(id)) ? HELD_LATER : HELD_RECEIPT);
 
 const holdsOf = (event) => ((event && event.callHolds && typeof event.callHolds === 'object') ? event.callHolds : {});
 
