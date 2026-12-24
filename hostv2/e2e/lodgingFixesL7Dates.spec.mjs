@@ -2,14 +2,19 @@
 // does not say "The date is close" at 178 days ("close" = under 60% of the type's usual lead time). (b) the money
 // dates the host typed (refund, payment, headcount, rate deadline) are on the Calendar.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
-import { groupBooked, dateIn } from './lodgingFixesSeed.mjs';
+import { groupBooked, dateIn, dateAfter } from './lodgingFixesSeed.mjs';
 import { bootNeu } from './neuBoardMeasure.mjs';
 
-const ISO = { refund: dateIn(60), pay: dateIn(50), head: dateIn(55), rate: dateIn(45) };
+// Four DISTINCT days: dateIn skips premium days, so dateIn(50) and dateIn(55) both land on 2/17/2027 when run on 12/24/2026 and the
+// Calendar folds the second into "+ 1 more" (measured 12/24/2026, run 51475404034, which started 12/24 00:41 UTC). dateAfter counts
+// from one real day, so the four cannot meet.
+const RATE = dateIn(45);
+const ISO = { rate: RATE, pay: dateAfter(RATE, 5), head: dateAfter(RATE, 10), refund: dateAfter(RATE, 15) };
 // a group HOTEL (a rented house has no headcount date or group rate: see lodgingFixesR2RentalIsAHouse)
 const SEED = () => groupBooked({ foodChoices: { dest_lodging: 'A room block I guarantee fills' }, lodgingOptions: [], moneyDates: { refundDeadline: ISO.refund, installmentDue: ISO.pay, headcountDue: ISO.head }, lodging: { hotelName: 'The Grand', rate: 149, code: 'GRAND27', from: 'typed off the confirmation', totalCost: 3200, deadline: ISO.rate } });
 
 test('L7b the Calendar lists the refund, payment, headcount and rate-deadline dates the host typed', async ({ page }) => {
+  expect(new Set(Object.values(ISO)).size, 'premise: four typed days, four different days').toBe(4);
   await bootNeu(page, SEED(), { section: 'Calendar' });
   await page.waitForTimeout(800);
   // the Calendar lists by day; every typed day carries its label. (ICS export is the one dated list; read the page text.)
