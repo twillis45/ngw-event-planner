@@ -3,7 +3,7 @@
 // clock, read the calm entry, the Next-step hero, and Your plan, and compare every number/name/date/count in the hero with a value
 // computed HERE from the seed and the clock (never from the DOM), and with the rows beneath it. Soft assertions: the whole matrix runs and
 // results/<cell>.json keeps every check. Local e2e build only; made-up plans (@example.com); nothing is bought, sent or deleted.
-import { test, expect } from './fixtures.mjs';
+import { test, expect, litKeyInPage } from './fixtures.mjs';
 import fs from 'node:fs';
 import { VP, SHOTS, Cell, ensurePlan, open, snap, litKeys, primaryHeroActions, countedParts, goPlace, closeCalm, landedOn, markersMissingFromSource, withMarkerRenamed, readAppJsx, landsDisagree, retreatSeedFaults, SEEDS, LANDS, STAGE_PAGE, saved, COOKOUT, COOKOUT_CALM, created, SENTENCES, CREATED_CLOCK, addDays, daysBetween, shortDate, longDate, usd, num } from './zzHeroHonestyKit.mjs';
 
@@ -216,6 +216,35 @@ test('H1 detector: one group of keys is one action; a lit key beside it, a secon
   expect(primaryHeroActions({ primary: [], kindGroups: [grp, { ...grp, label: 'Where are you staying?' }] }), 'two groups are two').toHaveLength(2);
   expect(primaryHeroActions({ primary: [], kindGroups: [{ label: 'x', n: 1 }] }), 'a lone key is no choice').toHaveLength(0);
   expect(primaryHeroActions({ primary: [{ t: 'Later' }], kindGroups: [] }), 'Later is not an action').toHaveLength(0);
+});
+
+// RED-PROOF OF isLitKey (fixtures.mjs, the one definition; owner rulings 12/24/2026): a small drawn board, every case a key with a data-k name.
+// The lit keys are exactly the ones named in `lit`; each other key is a way the predicate must say no.
+test('isLitKey: enabled or waiting-with-a-printed-reason lit keys count; everything else does not', async ({ page }) => {
+  await page.setContent(`<style>button,span,.off{display:block;width:90px;height:30px}.hid{display:none}</style>
+    <div class="board" data-shell-view="next">
+      <button class="cta" data-k="enabled">Run the day</button>
+      <button class="cta" data-k="waiting" disabled aria-describedby="w1">Save it</button><span id="w1" data-why-off>Turn the dial first.</span>
+      <button class="cta" data-k="noReason" disabled>Save it</button>
+      <button class="mini" data-k="miniWithReason" disabled aria-describedby="w2">Save</button><span id="w2" data-why-off>Type the place first.</span>
+      <button class="neu-bd-under" data-k="dialUnder" disabled aria-describedby="w3">Under</button><span id="w3" data-why-off>One estimate.</span>
+      <button class="cta" data-k="quietReason" disabled aria-describedby="w4">Save</button><span id="w4" class="sr-only" data-why-off>quiet</span>
+      <button class="cta soft" data-k="soft">5 haven’t replied</button>
+      <button class="cta ghost" data-k="ghost">Not now</button>
+      <button class="cta" data-k="later">Later</button>
+      <div data-dn-keys><button class="cta neu-dn-hint" data-k="legend">L later</button></div>
+      <button class="cta hid" data-k="hidden">Hidden key</button>
+    </div>
+    <button class="cta" data-k="offBoard">Outside the hero</button>`);
+  const lit = async () => (await litKeyInPage(page, (isLitKey) => [...document.querySelectorAll('[data-k]')].filter(isLitKey).map((e) => e.getAttribute('data-k'))));
+  expect(await lit(), 'enabled .cta and disabled .cta with a printed reason; nothing else').toEqual(['enabled', 'waiting']);
+  // the dial: a disabled Under/Over beside an enabled Save is exactly one key
+  await page.evaluate(() => { document.querySelectorAll('[data-k]').forEach((e) => { if (!['dialUnder'].includes(e.getAttribute('data-k'))) e.classList.add('hid'); });
+    const b = document.createElement('button'); b.className = 'cta'; b.setAttribute('data-k', 'dialSave'); b.textContent = 'Save it'; document.querySelector('.board').appendChild(b); });
+  expect(await lit(), 'budget dial: disabled Under with an enabled Save is exactly one').toEqual(['dialSave']);
+  // an enabled key beside a dead disabled .cta is one
+  await page.evaluate(() => { const d = document.createElement('button'); d.className = 'cta'; d.disabled = true; d.setAttribute('data-k', 'dead'); d.textContent = 'Dead'; document.querySelector('.board').appendChild(d); });
+  expect(await lit(), 'an enabled key plus a dead disabled .cta is one').toEqual(['dialSave']);
 });
 
 // RED-PROOF OF P1's list (pure, any branch): the panel's own text, as read 12/22/2026 from a couples trip with every step done. Three
