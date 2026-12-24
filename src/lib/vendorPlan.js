@@ -16,7 +16,8 @@
 //   - every multiplier applied is named in `factorsApplied` so the UI can
 //     always answer "why is this more/less expensive than the base range"
 
-import { getPlaybook, choiceShown, resolveAnsweredCopy, DESTINATION_VENDOR_CATEGORIES, foodApproach, vendorRateFor, isPairEvent } from './playbooks';
+import { getPlaybook, choiceShown, resolveAnsweredCopy, DESTINATION_VENDOR_CATEGORIES, foodApproach, vendorRateFor, isPairEvent, decisionKnownPart } from './playbooks';
+import { isHeld, checkBeforeBooking } from './litPick';
 import { normalizeCategory } from './vendorAccountability/playbooks';
 import { isVendorBooked } from './workstreams';
 
@@ -122,6 +123,14 @@ export function buildVendorPlan(event, opts = {}) {
   const rush = opts.rush || { multiplier: 1, label: null, explanation: null };
   const rushFactor = num(rush.multiplier) > 0 ? num(rush.multiplier) : 1;
 
+  // The question kept open (litPick): "Plan on a caterer" was tapped on a venue
+  // whose services only the host can know, so the caterer step says to ask first.
+  const heldVenue = (() => {
+    if (!isHeld(ev, 'venue')) return null;
+    const d = ((playbook && playbook.decisions) || []).find((x) => x && x.id === 'venue');
+    const k = d ? decisionKnownPart(ev, d) : null;
+    return k && k.meanwhile ? k.known : null;
+  })();
   const rows = categories.map((cat) => {
     // RE-AUDIT (fresh-eyes, 2026-07-14): this was case-insensitive EQUALITY, which only ever
     // matched vendors created from the V2 suggestion row itself. A vendor seeded as
@@ -181,6 +190,7 @@ export function buildVendorPlan(event, opts = {}) {
       // A caterer stops being optional once the host chooses to hand off the meal.
       // The existing attention raiser still owns its authored booking window.
       required: !!cat.required || (catererChosen && normalizeCategory(cat.category) === 'catering'),
+      checkFirst: heldVenue && normalizeCategory(cat.category) === 'catering' ? checkBeforeBooking(heldVenue) : null,
       requiredByChoice: catererChosen && normalizeCategory(cat.category) === 'catering' ? approach.pick : null,
       when: cat.when || null,
       altToDIY: resolveAnsweredCopy(cat.altToDIY, cat.copyByAnswer, ev) || null,

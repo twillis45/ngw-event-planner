@@ -73,6 +73,7 @@ import { explainEvidence } from '@app/lib/decisionEvidence'; // "why this?" — 
 import { moneyRange } from '@app/lib/moneyRange';
 import { isOrderVendor, orderWay } from '@app/lib/orderVendor'; // a range whose ends match is one figure — see src/lib/moneyRange.js
 import { boardDecisionND, foodDecisionND, blockerDecisionND, foodPanelQuestion, FOOD_SOURCING_OPTIONS } from '@app/lib/decisionND';
+import { litPickFor, holdPatch, isHeld, NOT_ANSWERED_YET } from '@app/lib/litPick';
 import { questionFrom, normalizeAsk } from '@app/lib/askVoice'; // the final ask boundary — one terminal mark, never '??'
 import { askFitProps, keepHyphenatedWhole } from './askSize.js'; // the headline's size fits its column and the screen, one place (owner 12/15/2026)
 import { showsReplyTracking } from '@app/lib/guestMode';
@@ -3478,6 +3479,9 @@ export default function HostShellV2() {
     if (!nd || !Array.isArray(nd.options) || !nd.options.length) return null;
     const proposedOpt = nd.proposed ? nd.options.find(o => o.value === nd.proposed.value) : null;
     const litPick = !!(opts.lit && proposedOpt);
+    // A call with no proposed pick still lights ONE key on the board's hero
+    // (owner 12/24/2026, lib/litPick): the plan for now, or "Not sure yet".
+    const heldLit = opts.lit && !proposedOpt ? litPickFor(nd) : null;
     const goWith = goWithLabel;
     const alts = proposedOpt ? nd.options.filter(o => o !== proposedOpt) : nd.options;
     // A QUESTION THAT NAMES ITS ANSWERS SHOWS THEM (owner, 11/30/2026, "Go with
@@ -3627,6 +3631,18 @@ export default function HostShellV2() {
           // Ask-mode: a genuine either/or — every option an equal row, no faked pick.
           <>
             {nd.why && <p className="grounding" style={{ margin: '0 0 var(--sp-3)' }}>{nd.why}</p>}
+            {heldLit && (
+              <>
+                {heldLit.why && <p className="grounding">{heldLit.why}</p>}
+                <div className="decopt-acts">
+                  {toShellCta(
+                  <button type="button" className="cta decopt-go" data-pick-go data-pick-kind={heldLit.kind}
+                    onClick={() => patchEvent(holdPatch(event, nd.id, true), heldLit.done)}>
+                    {heldLit.label}
+                  </button>)}
+                </div>
+              </>
+            )}
             {nd.options.map(o => optRow(o, false))}
           </>
         )}
@@ -12501,7 +12517,7 @@ export default function HostShellV2() {
           {foodGuide && <GuideLine gap={0}>{foodGuide}</GuideLine>}
           {/* The guide line above already says the ask-mode why; the panel
               does not print it a second time (audit 2 lane A P2-2). */}
-          {renderDecision(foodGuide ? { ...fnd, why: null } : fnd)}
+          {renderDecision(foodGuide ? { ...fnd, why: null } : fnd, { lit: true })}
           {spreadLink()}
         </div>
       );
@@ -18969,6 +18985,7 @@ export default function HostShellV2() {
                             {urgencyOf(r).timeSensitive && <span className="tag plan" style={{ color: 'var(--warn)', background: 'var(--warn-tint)' }}>time-sensitive</span>}
                           </span>
                           {lateLine && <span className="v-meta">{lateLine}</span>}
+                          {isHeld(event, r.id) && <span className="v-meta">{NOT_ANSWERED_YET}</span>}
                         </span>
                         {/* UNIFIED DECISION SURFACE (host, 2026-08-19: "treat it the same
                             way as the hero command section"). The expanded card now renders
@@ -29757,6 +29774,7 @@ export default function HostShellV2() {
                         <div className="vc-name" style={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}>{cat.category}</div>
                         {cat.estimateCopy && <p className="grounding" style={{ margin: '3px 0 0' }}>{cat.estimateCopy}</p>}
                         {cat.altToDIY && <p className="grounding" style={{ margin: '2px 0 0' }}>{cat.altToDIY}</p>}
+                        {cat.checkFirst && <p className="grounding" style={{ margin: '2px 0 0' }}>{cat.checkFirst}</p>}
                       </div>
                       <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6, flexShrink: 0 }}>
                         <button className="mini" onClick={() => addVendorCategory(cat.category)}>Add</button>

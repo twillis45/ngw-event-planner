@@ -173,10 +173,16 @@ function placeCall(event, d) {
       : place.kind === 'hotel' ? options.find((o) => /hotel|resort/i.test(o))
         : place.kind === 'restaurant' ? options.find((o) => /full-service/i.test(o)) : null;
     if (pick) return { settled: { pick, because: fromPlan(place.line) } };
+    const rest = options.filter((o) => /full-service|blank-canvas/i.test(o));
+    // Only the host knows. The plan runs on the safe side meanwhile: the caterer
+    // stays on the list (vendorPlan keeps it unless she answers full-service).
+    const runsOn = rest.find((o) => /blank-canvas/i.test(o)) || null;
     return { partial: {
       pick: null, known: place.name, metDependents: false,
       ask: `Is ${place.word} full-service?`,
-      options: options.filter((o) => /full-service|blank-canvas/i.test(o)),
+      options: rest,
+      // WORDING — OPUS-REVIEW (STANDARDS 12), drafted 12/24/2026.
+      meanwhile: runsOn ? { label: 'Plan on a caterer', why: 'Not sure? Caterers book early.', done: 'Planning on a caterer', runsOn } : null,
     } };
   }
   const pick = place.kind ? optionForKind(options, place.kind) : null;

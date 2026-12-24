@@ -42,6 +42,8 @@ export function boardDecisionND(event, dec) {
     // standing in as the reason for the PROPOSAL.
     proposed: proposed ? { value: proposed, why: dopts.defaultWhy || null } : null,
     why: dopts.why || null,
+    // A plan for now when only the host knows the fact (lib/litPick), else absent.
+    meanwhile: dopts.meanwhile || null,
   };
 }
 

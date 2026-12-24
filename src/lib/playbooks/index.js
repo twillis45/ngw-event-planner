@@ -1373,6 +1373,11 @@ export function choicePickFor(event, id) {
     if (settled && settled.noDefault) return null;
     const known = decisionKnownPart(event, dec);
     if (known && known.pick) return known.pick;
+    // A FACT ONLY THE HOST KNOWS runs on its safe side, never on the authored
+    // default (12/24/2026): "Is The Hall full-service?" unanswered is NOT a
+    // full-service venue. vendorPlan already kept the caterer; this is the one
+    // reader that says the same, and the lit key names it (litPick).
+    if (known && known.meanwhile && known.meanwhile.runsOn) return known.meanwhile.runsOn;
     // A RECOMMENDATION OUTRANKS THE AUTHORED LITERAL (2026-09-18). This used to
     // return `dec.default` flat, which is why difmCapable:'can-derive' derived
     // nothing: the same string on a 4-guest event and a 400-guest one.
@@ -5513,7 +5518,7 @@ export function playbookDecisionOptions(event, id) {
     return {
       id: d.id, label: _known.ask, options: _known.options, why: '', copyBasis: 'authored', copyRead: [],
       chosen: _known.options.includes(p) ? p : null, optionNotes: null, default: null, defaultWhy: '',
-      known: _known.known,
+      known: _known.known, meanwhile: _known.meanwhile || null,
     };
   }
   // optionGates (audit 2026-07-27, F8/C): per-option pruning a prior answer makes

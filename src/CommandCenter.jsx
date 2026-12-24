@@ -66,6 +66,8 @@ import { timeSensitiveCallToRaise } from './lib/urgency';
 // post-snooze truth and setAside carries what the host set down (one truth, no
 // consumer can speak a set-aside item).
 import { isSnoozed, snoozedUntil } from './lib/snooze';
+import { isHeld } from './lib/litPick';
+import { decisionIdentityFor } from './lib/selectedAction';
 import { readinessScore } from './lib/readinessHistory';
 import { renderAction, personaFor, audiencePersona } from './lib/nextActionRenderer';
 // Sprint UX-4 — Disclosure architecture: ONE resolver decides section visibility; dormant
@@ -2155,6 +2157,14 @@ export function _datedRiskNotYetInReach(action, daysToEvent) {
   return daysToEvent > Math.max(RISK_REACH_DAYS, Number(m[1]) || 0);
 }
 
+// A call the host put on hold, by the decision identity the action DECLARES
+// (selectedAction.decisionIdentityFor: board call, food trio, blocker). A
+// bundle is a container: its children are tested before it is built.
+const isHeldCall = (event, a) => {
+  if (!a || a.kind === 'bundle') return false;
+  const idn = decisionIdentityFor(a);
+  return !!idn && isHeld(event, idn.decisionId);
+};
 export function eventPlan(event, ctx = null) {
   if (!event) return {
     nextActions: [], setAside: [], worries: [], progress: { done: 0, total: 0 }, handled: [],
@@ -2561,6 +2571,10 @@ export function eventPlan(event, ctx = null) {
   // WAVE-6: what the host set down, carried out of eventPlan as `setAside` — the
   // shell renders its Set-aside pile from THIS, and nextActions is post-snooze.
   const setAside = [];
+  // CALLS ON HOLD (owner 12/24/2026, lib/litPick): "Not sure yet" / "Plan on a
+  // caterer" take a call out of Next step without answering it. NOT set aside
+  // (no comeback date): they ride out as `held`, and Your plan still lists them.
+  const held = [];
   // ── WAVE-7: THE WORRY LANE LIVES IN THE ENGINE (2026-07-15) ─────────────────
   // The worry split used to live only in the V2 shell (HostShellV2 isWorry) — so
   // every OTHER consumer (V1 heroes, mayExhale, App.js auto-route, the reveal's
@@ -2665,6 +2679,7 @@ export function eventPlan(event, ctx = null) {
       // on the plan (the shared safety risks, 12/2/2026) folded "Final headcount
       // still not locked 3 days out" into "Have a plan for 4 things" 264 days out.
       if (a.surface === 'risks' && _datedRiskNotYetInReach(a, _dte)) continue;
+      if (isHeldCall(event, a)) { held.push(a); continue; }
       if (a.level !== 'critical' && isSnoozed(event, a.id)) {
         setAside.push({ ...a, snoozedUntil: snoozedUntil(event, a.id) });
       } else visible.push(a);
@@ -3014,6 +3029,7 @@ export function eventPlan(event, ctx = null) {
   for (let i = nextActions.length - 1; i >= 0; i--) {
     const a = nextActions[i];
     if (!a || !a.id || a.level === 'critical') continue;
+    if (isHeldCall(event, a)) { held.unshift(a); nextActions.splice(i, 1); continue; }
     if (isSnoozed(event, a.id)) {
       setAside.unshift({ ...a, snoozedUntil: snoozedUntil(event, a.id) });
       nextActions.splice(i, 1);
@@ -3066,7 +3082,7 @@ export function eventPlan(event, ctx = null) {
   // WAVE-7: the worry lane empties too — a party that already happened has no
   // contingencies left to hold. (The risks surface already declines to raise on a
   // past event; this is the same wipe the other two lanes get, for symmetry.)
-  if (_eventDays != null && _eventDays < 0) { nextActions.length = 0; setAside.length = 0; worries.length = 0; }
+  if (_eventDays != null && _eventDays < 0) { nextActions.length = 0; setAside.length = 0; held.length = 0; worries.length = 0; }
   // Read-only, additive — does not affect nextActions ranking/ordering.
   // vendorReadiness is now derived FROM workstreams (single computation), not a
   // parallel flat tally, so eventPlan/HostHome and any workstream-aware surface
@@ -3107,7 +3123,7 @@ export function eventPlan(event, ctx = null) {
   // WAVE-7: worries ride out too — the heads-up lane, uncounted and unranked,
   // never in nextActions. Null-event and error paths return worries: [] (the
   // registry try/catch above leaves the array empty, same as setAside).
-  return { nextActions, setAside, worries, progress, handled, vendorReadiness, workstreams, planningState, vendorReadinessRollup: vendorReadinessRollupPresentation };
+  return { nextActions, setAside, held, worries, progress, handled, vendorReadiness, workstreams, planningState, vendorReadinessRollup: vendorReadinessRollupPresentation };
 }
 
 // L3 — within a single event for the Event Command Center top panel.
