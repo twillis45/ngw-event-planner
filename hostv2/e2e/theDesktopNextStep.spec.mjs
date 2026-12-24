@@ -391,7 +391,10 @@ for (const vp of [D, IL]) {
     // Feeling stuck? stays, quiet, at the foot, and opens help
     const stuck = page.locator('[data-shell-row][aria-label="Feeling stuck?"]');
     await expect(stuck).toBeVisible();
-    const sr = await rect(side), st = await rect(stuck);
+    // the foot is a group of doors (Settings was added under Feeling stuck? on 12/13, 5d17d143e; this line dates from 12/12): its LAST row is the one at the card's foot
+    const footRows = stuck.locator('xpath=..').locator('[data-shell-row]');
+    expect(await footRows.count(), 'the foot holds Feeling stuck? and the door under it').toBeGreaterThan(1);
+    const sr = await rect(side), st = await rect(footRows.last());
     expect(sr.bottom - st.bottom, 'at the foot of the card').toBeLessThan(TOK.space.sideInY + 8);
     await stuck.click();
     await expect(page.locator('.sheet, [data-sheet], [role="dialog"]').first()).toBeVisible({ timeout: 8000 });
