@@ -170,6 +170,10 @@ test('a sheet rises from the row that opened it, not from a constant', async ({ 
     for (const o of [a, b]) expect(Math.abs(o.fromY), `the rail layout rose ${o.fromY}px from the row: it should fade in, with no travel`).toBeLessThanOrEqual(0.5);
     return;
   }
+  // A SIDEWAYS PHONE (860x430) has the short rail (data-rail="1", src/lib/responsiveSurface.js, 12/4/2026) but is not "a desktop, or a tablet from 1024",
+  // the only places the 12/17/2026 ruling names (src/deskArrival.js line 2). No fade is required there, and no origin either: the page arrives
+  // however the short rail draws it. Owner 12/24/2026 ("Go with recommendations on all"): the rail test reads data-rail, not the width.
+  if (await page.locator('.stagewrap[data-rail="1"]').count()) return;
 
   // THE CLAIM, asserted per-open: the sheet starts from the tap, measured
   // against THAT sheet's own top.
