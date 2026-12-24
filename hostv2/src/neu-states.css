@@ -449,7 +449,7 @@
    lip, plus one hairline of contact under it. */
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu]{
   --neu-edge-lo:
-    inset 0 calc(-1 * var(--neu-lip-w, 3px)) 0 color-mix(in srgb, var(--neu-c-rim-lo) 38%, var(--neu-c-sh-deep, var(--neu-c-sh-dark))),
+    inset 0 calc(-1 * var(--neu-lip-neutral-w, var(--neu-lip-w, 3px))) 0 color-mix(in srgb, var(--neu-c-rim-lo) 38%, var(--neu-c-sh-deep, var(--neu-c-sh-dark))),
     inset -1px 0 0 color-mix(in srgb, var(--neu-c-sh-dark) 70%, transparent),
     0 1px 0 color-mix(in srgb, var(--neu-c-sh-deep, var(--neu-c-sh-dark)) 80%, transparent);
 }

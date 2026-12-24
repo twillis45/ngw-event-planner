@@ -9,9 +9,29 @@ const TOK = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'neuTok
 const CSS = fs.readFileSync(path.join(__dirname, '..', 'src', 'neu.css'), 'utf8');
 const THEME = fs.readFileSync(path.join(__dirname, '..', 'src', 'theme.js'), 'utf8');
 
+const CSSROOT = (f) => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
+describe('12/24/2026 dark depth rework (Opus + Fable neumorphism reviews)', () => {
+  it('the neutral lip band is as wide as the dark shade line, read from the one token (light keeps the status lip width)', () => {
+    expect(THEME).toContain("set('--neu-lip-neutral-w'"); expect(THEME).toContain('R.bottom[0][0]');
+    expect(CSSROOT('neu-states.css')).toContain('inset 0 calc(-1 * var(--neu-lip-neutral-w, var(--neu-lip-w, 3px)))');
+    expect(TOK.rim.light.bottom, 'light has no bottom entry, so it keeps --neu-lip-w').toBeUndefined();
+  });
+  it('the highlight is top and left only: every raised rim fan offset is non-negative (no lit line on the bottom or right)', () => {
+    for (const [ux, uy] of TOK.rim.fan) { expect(ux).toBeGreaterThanOrEqual(0); expect(uy).toBeGreaterThanOrEqual(0); }
+    expect(THEME).toContain('fan(1, isLight ? NEU.edge : NEU.edgeSoft)');
+  });
+  it('the Money well bands are dimmer in dark (scale < 100), light unchanged, and the band and its legend swatch both read the scale', () => {
+    expect(TOK.band.scale.dark).toBeLessThan(100); expect(TOK.band.scale.light).toBe(100);
+    expect(THEME).toContain("set('--neu-band-scale'");
+    const m = CSSROOT('neu-money.css');
+    expect((m.match(/calc\(var\(--tone\) \* var\(--neu-band-scale, 1\)\)/g) || []).length, 'band + legend swatch').toBe(2);
+    expect(m, 'no unscaled band left').not.toMatch(/muted\) var\(--tone\)/);
+  });
+});
+
 describe('the dark theme is molded like light', () => {
   it('the dark bottom lip is a shade line, not a lit one', () => {
-    expect(TOK.rim.dark.bottom).toEqual([[1, 'shDeep']]);
+    expect(TOK.rim.dark.bottom).toEqual([[2, 'shDeep']]);   // 1 -> 2 px: owner 12/24/2026 (Fable review: a 2px dark bottom lip on dark tiles; Opus: the 1px lip merged into the cast shadow)
     expect(TOK.color.dark.shDeep).toBe('#0F1012');
     expect(TOK.rim.$comment).not.toMatch(/in `edgeHi`/);
     expect(TOK.rim.$comment).toContain('shDeep');
