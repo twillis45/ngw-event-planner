@@ -179,8 +179,11 @@ for (const vp of VIEWPORTS) test('After, in the depth look, at ' + vp.name + ': 
     await expect(page.locator('.neu-af-done')).toContainText('That’s everyone.');
     await expect(page.locator('.neu-af-rows .neu-af-row')).toHaveCount(4);
     expect(await css(page, '.neu-af-donemark', 'width')).toBe(px(TOK.size.doneMark));
-    // the tick is the done colour (a light, not grey ink), and the money row's name stays on one line
-    expect(await page.locator('.neu-af-donemark svg').first().evaluate((el) => getComputedStyle(el).color)).toBe(await page.evaluate(() => { const d = document.createElement('i'); d.style.color = getComputedStyle(document.querySelector('[data-neu]')).getPropertyValue('--neu-c-led-ok'); document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; }));
+    // the tick is the done dome (owner 12/15/2026 19:28, neu-dot.css "THE DONE CHECK, THE SAME DOME"): its fill is --neu-dot-done and its stroke the plate's page tone, --neu-dot-check-ink; and the money row's name stays on one line
+    const tokenColour = (name) => page.evaluate((n) => { const d = document.createElement('i'); d.style.color = getComputedStyle(document.querySelector('[data-neu]')).getPropertyValue(n); document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; }, name);
+    const tick = page.locator('.neu-af-donemark svg').first();
+    expect(await tick.evaluate((el) => getComputedStyle(el).color)).toBe(await tokenColour('--neu-dot-check-ink'));
+    expect(await tick.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await tokenColour('--neu-dot-done'));
     expect(await page.locator('[data-after-money] span').first().evaluate((el) => el.getBoundingClientRect().height < 24)).toBe(true);
     await noSideScroll(page);
     await reachable(page, '[data-after-neu]');
