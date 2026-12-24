@@ -1800,6 +1800,8 @@ export default function HostShellV2() {
   // THE IPAD HELD UPRIGHT in the depth look (canvas NV1-IP / YP1-IP; NeuIpadP.jsx): the dock stays, the board lays out as plates. One flag for the markup; neu-ip.css reads the same media query.
   const ipadP = useIpadP() && neuMode && shellTabs;
   const shellSide = shellKind === 'side';
+  // ONE FLAG for "the Next step's panel is drawn under or beside the question": the sidebar shell at every width and the iPad held upright. Read by the dn spot, the ribbon strip, the Then cap (three rows) and the panel's Calls row.
+  const nextPanel = shellSide || ipadP;
   const shellPane = shellKind === 'pane';
   const shortSide = shellSide && navMode === 'short-rail';
   // On the iPad (1024-1279) the sidebar is the menu, so the pane's header draws
@@ -13401,7 +13403,7 @@ export default function HostShellV2() {
   // and the two tiles are drawn. `dnBarDrawn` is the bar itself, which draws only when the plan's parts stand (NeuDnProgress returns null with no
   // parts). The strip inside the hero card (PlanLights, neuStrip) is drawn only when this is false: the phone, or no bar, so the screen never says
   // "Plan parts · N of M" twice.
-  const dnSpot = neuMode && (shellSide || ipadP) && planView === 'next' && !dayHero && !isPast;
+  const dnSpot = neuMode && nextPanel && planView === 'next' && !dayHero && !isPast;
   const dnBarDrawn = !!(dnSpot && partsStands && shellRibbon && shellRibbon.parts && shellRibbon.parts.length);
   // Guests' photos and questions waiting on the host after the day (owner
   // rulings A and B, 11/16/2026). One renderer for the Plan board and After:
@@ -14745,7 +14747,7 @@ export default function HostShellV2() {
                   progress, robustly at ANY content length (flex:1 + justify-center). Invisible
                   (display:contents) outside elegant so the normal board is untouched. */}
               <div className="ecenter">
-              {neuMode && (shellSide || ipadP) && planView === 'next' && !dayHero && !isPast && askMode && (() => {
+              {neuMode && nextPanel && planView === 'next' && !dayHero && !isPast && askMode && (() => {
                 const now = shellRibbon && (shellRibbon.parts || []).find((p) => p.now);
                 return now ? <NeuDnKicker label={partTitle(event, now.id)} why={now.why} /> : null;
               })()}
@@ -15035,7 +15037,7 @@ export default function HostShellV2() {
                     // THE COUNT IS SAID ONCE, AT EVERY WIDTH (re-score 12/13/2026): where the desktop strip above the card says "Plan parts · N of M"
                     // (an iPad or a laptop on Next step) the plate leaves the count and the beads to it; where nothing does (the phone: the neu
                     // look hides the old "N of M handled" line) the plate says it. The strip's own condition, read here.
-                    const stripSaysIt = !!((shellSide || ipadP) && planView === 'next' && shellRibbon && shellRibbon.parts && shellRibbon.parts.length);
+                    const stripSaysIt = !!(nextPanel && planView === 'next' && shellRibbon && shellRibbon.parts && shellRibbon.parts.length);
                     const plateCounts = cpTotal > 0 && !stripSaysIt;
                     return (
                       <NeuCalmTop
@@ -16303,7 +16305,7 @@ export default function HostShellV2() {
                 const thenItems = (queue || []).slice(1).map(a => (a && !a.route && actionRoute(event, a) ? { ...a, route: actionRoute(event, a) } : a))
                   .filter(a => a && a.level !== 'critical' && !!resolveRoute(actionRoute(event, a)) && !(venueBoxOnBoard && asksForTheVenue(a)));
                 if (!thenItems.length) return null;
-                if (shellSide && planView === 'next') thenItems.splice(3);
+                if (nextPanel && planView === 'next') thenItems.splice(3);
                 // Dated money obligations, read ONCE for the whole list — the reason
                 // service matches a row to an action by key/vendorId. Never an estimate.
                 const moneyRows = (() => { try { return (moneyDatesFor(event) || {}).rows || null; } catch { return null; } })();
@@ -16399,7 +16401,7 @@ export default function HostShellV2() {
                         wherever this row is drawn (the sidebar shell at every width, the iPad held upright, `ipadP`), and only there.
                         ONE NUMBER (click audit 12/18/2026): the count is every open call, the one "Resolve N decisions" and the Calls page say. It was
                         the bundle less the call on the card ("Calls to make 4" beside "5 open"). */}
-                    {(shellSide || ipadP) && planView === 'next' && (() => {
+                    {nextPanel && planView === 'next' && (() => {
                       const q0 = queue[0];
                       const all = q0 && q0.kind === 'bundle' ? (q0.count != null ? q0.count : (Array.isArray(q0.items) ? q0.items.length : 0)) : 0;
                       const n = all >= 2 ? all : 0;   // a lone call is the card itself: no second door to it

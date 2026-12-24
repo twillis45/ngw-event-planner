@@ -10566,7 +10566,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 @media (min-width:1280px){
   .stagewrap[data-shell="side"] .board[data-shell-view="next"] .then-fold > .panel-prog{ display:block; margin:0 0 var(--sp-4); padding:0 0 var(--sp-3); border-bottom:1px solid var(--line-soft); }
   .stagewrap[data-shell="side"] .board[data-shell-view="next"] .then-fold > .panel-prog > .eprog{ margin:0; }
-  .stagewrap[data-shell="side"] .board[data-shell-view="next"] .then-fold > .panel-calls{ display:flex; border-top:1px solid var(--line-soft); margin-top:var(--sp-2); }
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] .then-fold > .panel-calls{ border-top:1px solid var(--line-soft); margin-top:var(--sp-2); }
   .stagewrap[data-shell="side"] .board[data-shell-view="next"]:has(.then-fold) > .hero > .escreen > .eprog{ display:none !important; }
 }
 /* YOUR PLAN, THE SAME WAY (owner, 12/2/2026: "Yes, render it", then "go with
