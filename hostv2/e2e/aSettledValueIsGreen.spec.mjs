@@ -15,7 +15,7 @@
 import { test, expect, settled, dateIn, openSectionByName, sheetSettled, toFoodSheet, openPartMore } from './fixtures.mjs';
 import { thanksgivingSettled } from './thanksgivingSettled.mjs';
 
-const ALL_SET = thanksgivingSettled(['diets_table']);
+const ALL_SET = thanksgivingSettled();
 const NAMED = Object.fromEntries(['p_potatoes', 'p_cranberry', 'p_green_beans', 'p_sweet_potatoes', 'p_mac', 'p_corn',
   'p_roast_veg', 'p_pies'].map((k, i) => [k, 'Guest ' + (i + 1)]));
 const seed = (id, extra) => ({
