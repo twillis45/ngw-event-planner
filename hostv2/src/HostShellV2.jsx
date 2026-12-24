@@ -29774,7 +29774,7 @@ export default function HostShellV2() {
                         <div className="vc-name" style={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}>{cat.category}</div>
                         {cat.estimateCopy && <p className="grounding" style={{ margin: '3px 0 0' }}>{cat.estimateCopy}</p>}
                         {cat.altToDIY && <p className="grounding" style={{ margin: '2px 0 0' }}>{cat.altToDIY}</p>}
-                        {cat.checkFirst && <p className="grounding" style={{ margin: '2px 0 0' }}>{cat.checkFirst}</p>}
+                        {cat.checkFirst && <p className="grounding" style={{ margin: 'var(--sp-2) 0 0' }}>{cat.checkFirst}</p>}
                       </div>
                       <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6, flexShrink: 0 }}>
                         <button className="mini" onClick={() => addVendorCategory(cat.category)}>Add</button>
