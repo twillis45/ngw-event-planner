@@ -8,6 +8,7 @@
 // (on the event day, the day's run by time); Week is a day-by-day list (made
 // for a phone); Month is a grid whose days open their list below it.
 import { tripWord } from '@app/lib/tripCopy';
+import { clockShort } from '@app/lib/clock';
 import NeuCalendarRail from './NeuCalendarRail.jsx';
 import { neuOn } from './neuMode.js';
 import { useEffect, useMemo, useState } from 'react';
@@ -548,7 +549,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
       )}
       {neuOn(typeof window !== 'undefined' ? window.location.search : '') && (
         <NeuCalendarRail items={items} today={today} eventDate={event.date || null} dayName={dayName}
-          startLabel={(() => { const m = /^(\d{1,2}):(\d{2})/.exec(String(event.startTime || '')); if (!m) return null; const h = +m[1]; return (h % 12 || 12) + (m[2] !== '00' ? ':' + m[2] : '') + (h < 12 ? ' AM' : ' PM'); })()}
+          startLabel={clockShort(event.startTime) || null}
           onOpen={(d) => { setAnchor(d); setPicked(d); pick('month');
             // On a phone the day's steps sit below the fold: bring them up once the list has the day.
             setTimeout(() => { try { const el = document.querySelector('[data-calendar] [data-cal-picked]'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch { /* the list is still there */ } }, 120);

@@ -93,6 +93,18 @@ describe('the half of the day was ours, and the event now says so', () => {
     expect(r.line).toBe('You said 5 — we read it as PM. Confirm it, or set the time yourself.');
   });
 
+  test.each([
+    ['5:00 PM', '5'], ['5:30 PM', '5:30'], ['17:30', '5:30'], ['11:15 AM', '11:15'], ['11:00 AM', '11'], ['17:00', '5'],
+  ])('the said time keeps its minutes: %s reads "You said %s"', (shown, said) => {
+    const r = startTimeReading({ startTime: shown, startTimeSource: 'derived', startTimeBasis: READING_BASIS });
+    expect(r.said).toBe(said);
+    expect(r.line).toMatch(new RegExp('^You said ' + said + ' — we read it as (AM|PM)\\.'));
+  });
+  test('"Cookout at 5:30" through the parser says 5:30, not 5', () => {
+    const ev = persisted('Cookout at 5:30 on Saturday');
+    if (ev.startTimeBasis === READING_BASIS) expect(startTimeReading(ev).line).toMatch(/^You said 5:30 — /);
+  });
+
   test('NEGATIVE CONTROL: the sentence stays away from every other time', () => {
     // A stated time, an app-derived time and an empty one must all keep the copy
     // they already have — a sentence claiming the host said a number she did not

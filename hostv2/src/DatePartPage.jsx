@@ -13,6 +13,7 @@ import { useRef, useState } from 'react';
 import PartPage, { EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { DATE_PART } from '@app/lib/partPathsB';
 import { startTimeFieldWords } from '@app/lib/eventWhen';
+import { startTimeReading } from '@app/lib/startTimeFieldsToPersist';
 import { tripWord } from '@app/lib/tripCopy';
 import { arrivalWords } from '@app/lib/arrivalWords';
 import { daysUntil, localISO } from '@app/lib/dates';
@@ -91,7 +92,9 @@ export default function DatePartPage({ event, engine, a, common, onBack = null }
     const committedEnd = (event.endDate && String(event.endDate) > String(event.date || '')) ? String(event.endDate).slice(0, 10) : '';
     // Our reason, its first clause only (the card's head already says "We set this one, not you"), then what the hour gates.
     const reason = String(event.startTimeWhy || '').split(/\s[—–]\s/)[0].trim().replace(/[.:;,]*$/, '');
-    const why = (reason ? reason + '. ' : '') + 'Your invite and the details you send vendors won’t name an hour until you say it’s right.';
+    // A time SHE said (an hour only, "cookout at 5") is hers: the one reader's line replaces our reason, and the card does not say we set it.
+    const saidByHer = (() => { try { return startTimeReading(event); } catch { return null; } })();
+    const why = (saidByHer ? saidByHer.line + ' ' : reason ? reason + '. ' : '') + 'Your invite and the details you send vendors won’t name an hour until you say it’s right.';
     const closeSheet = () => setSheet(null);
     const closeDay = () => { const back = arrival.current && !saved.current; arrival.current = false; setSheet(null); if (back && onBack) onBack(); };
     const sheets = (<>
@@ -132,7 +135,7 @@ export default function DatePartPage({ event, engine, a, common, onBack = null }
         : <NeuDateAsk kicker="Ask · the day" q="Which day is it?" why="Every countdown, deadline and shopping window counts back from it." keyLabel={PICK_THE_DAY} onKey={() => setSheet('day')} />;
     } else if (!s.timeDone) {
       const unsure = hasTime;
-      ask = <NeuDateAsk kicker={unsure ? 'We set this one, not you' : 'Ask · the time'} q={unsure ? (timeWord === 'Dinner' ? 'Is dinner at ' + t12 + ' right?' : 'Is ' + t12 + ' right?') : timeAsk}
+      ask = <NeuDateAsk kicker={unsure && !saidByHer ? 'We set this one, not you' : 'Ask · the time'} q={unsure ? (timeWord === 'Dinner' ? 'Is dinner at ' + t12 + ' right?' : 'Is ' + t12 + ' right?') : timeAsk}
         why={unsure ? why : (s.proposal ? s.proposal.why : 'Without it, the day has no clock and no vendor message can name an hour.')}
         keyLabel={unsure ? 'Yes, ' + t12 + ' is right' : s.proposal ? 'Use ' + s.proposal.label : 'Set the time'}
         onKey={unsure ? a.confirmTime : s.proposal ? () => a.useTime(s.proposal.hhmm) : () => setSheet('time')} more="Another time" onMore={() => setSheet('time')} />;

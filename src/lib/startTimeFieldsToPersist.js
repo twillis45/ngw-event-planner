@@ -94,7 +94,8 @@ export function startTimeReading(event) {
   const m = /^(\d{1,2})(?::(\d{2}))?/.exec(shown);
   if (!m) return null;
   const h24 = parseInt(m[1], 10);
-  const said = String(h24 > 12 ? h24 - 12 : h24);
+  // She said "5:30", not "5": the minutes ride along unless they are :00.
+  const said = String(h24 > 12 ? h24 - 12 : h24) + (m[2] && m[2] !== '00' ? ':' + m[2] : '');
   const mer = /pm/i.test(shown) ? 'PM' : (/am/i.test(shown) ? 'AM' : (h24 >= 12 ? 'PM' : 'AM'));
 
   return {

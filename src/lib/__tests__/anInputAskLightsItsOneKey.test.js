@@ -15,6 +15,7 @@ import { decisionIdentityFor } from '../selectedAction';
 import { holdPatch, heldUntil, isHeld, litCountFor, litCountPick, countYesWords, startTimeIsGrounded, heldReceiptFor, holdComesBack, HELD_RECEIPT, HELD_IN_FOOD, HELD_LATER } from '../litPick';
 import { GUEST_COUNT_DECISION, ALL_PLAYBOOKS, playbookFoodPlan } from '../playbooks';
 import { startTimeReading } from '../startTimeFieldsToPersist';
+import { clock24, clockShort } from '../clock';
 import { VENUE_HOLD_ID, venueParked } from '../venuePark';
 import { asksForTheVenue } from '../heroAsk';
 
@@ -235,5 +236,12 @@ describe('round 3 (Opus review 12/24/2026): a number or time the app wrote itsel
     const said = { ...QUIET, startTime: '5:00 PM', startTimeSource: 'derived', startTimeBasis: 'said-hour-only' };
     expect(startTimeReading(said)).toBeTruthy();
     expect(startTimeReading({ ...said, startTimeBasis: 'rule-of-thumb' })).toBeNull();
+  });
+  test('clock24: the time field shows "5:00 PM" (the stored shape of a sentence) as 17:00, and never blank for a readable time', () => {
+    expect(clock24('5:00 PM')).toBe('17:00'); expect(clock24('11:15 AM')).toBe('11:15'); expect(clock24('17:30')).toBe('17:30'); expect(clock24('12:00 AM')).toBe('00:00');
+    expect(clock24('')).toBe(''); expect(clock24('soon')).toBe('');
+  });
+  test('clockShort: the rail and the date page read "5:30 PM" and "17:30" alike (the digits alone read the first as 5:30 AM)', () => {
+    expect(clockShort('5:30 PM')).toBe('5:30 PM'); expect(clockShort('17:30')).toBe('5:30 PM'); expect(clockShort('15:00')).toBe('3 PM'); expect(clockShort('9:00 AM')).toBe('9 AM'); expect(clockShort('')).toBe('');
   });
 });

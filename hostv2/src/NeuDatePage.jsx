@@ -5,6 +5,7 @@
 // (a.commitDates, the From / To editor's confirm), the hour through writeStartTime (a.useTime, a.confirmTime),
 // the poll through patchEvent (a.poll.write, a.usePoll). The native date and time inputs are not on this page.
 import { useState } from 'react';
+import { clockShort } from '@app/lib/clock';
 import Sheet from '@app/guestsKit/Sheet.jsx';
 import { dateEditorSays, PICK_THE_DAY, DATES_OWED } from '@app/lib/eventDates';
 import { localISO, spanNights } from '@app/lib/dates';
@@ -17,7 +18,8 @@ const dow = (s) => { const p = parse(s); return p ? new Date(p.y, p.m, p.d, 12).
 /** "Sat, Dec 12" */
 export const shortDay = (s) => { const p = parse(s); return p ? WD[dow(s)] + ', ' + MONTHS[p.m].slice(0, 3) + ' ' + p.d : ''; };
 /** "3 PM" / "3:30 PM" from "15:30". */
-export const twelve = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); if (!m) return null; const h = +m[1]; return (h % 12 || 12) + (m[2] !== '00' ? ':' + m[2] : '') + (h < 12 ? ' AM' : ' PM'); };
+// Reads "17:00" AND the "5:00 PM" a plan made from a sentence stores, through the one clock reader (lib/clock): the digits alone read "5:00 PM" as 5 AM.
+export const twelve = (t) => clockShort(t) || null;
 const initials = (name) => { const w = String(name || '').trim().split(/\s+/).filter(Boolean); return ((w[0] || '')[0] || '') + ((w.length > 1 ? w[w.length - 1][0] : '') || ''); };
 const chevron = <svg className="neu-dt-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const light = (st) => <i className={'neu-light ' + (st === 'done' ? 'is-done' : st === 'needs' ? 'is-needs' : st === 'now' ? 'is-now' : 'is-open')} aria-hidden="true" />;

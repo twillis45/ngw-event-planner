@@ -25,3 +25,17 @@ export function clock12(s) {
   const min = parseClock(s);
   return min == null ? '' : `${Math.floor(min / 60) % 12 || 12}:${pad(min % 60)} ${min >= 720 ? 'PM' : 'AM'}`;
 }
+
+/** "5:00 PM" or "17:00" → "17:00", the shape a time input shows; '' when unreadable. The one conversion for a time field. */
+export function clock24(s) {
+  const min = parseClock(s);
+  return min == null ? '' : `${pad(Math.floor(min / 60))}:${pad(min % 60)}`;
+}
+
+/** "17:00" or "5:00 PM" → "5 PM", "5:30 PM": the short 12-hour words (no :00); '' when unreadable. The one reader for the rail and the date page. */
+export function clockShort(s) {
+  const min = parseClock(s);
+  if (min == null) return '';
+  const h = Math.floor(min / 60); const mm = min % 60;
+  return (h % 12 || 12) + (mm ? ':' + pad(mm) : '') + (h < 12 ? ' AM' : ' PM');
+}

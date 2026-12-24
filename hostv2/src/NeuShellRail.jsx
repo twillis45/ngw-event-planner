@@ -11,8 +11,9 @@ import { calendarItems } from '@app/lib/planCalendar';
 import { localISO, getToday } from '@app/lib/dates';
 
 const dayName = (iso, opts) => new Date(iso + 'T00:00:00').toLocaleDateString('en-US', opts);
-const startWords = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); if (!m) return null; const h = +m[1]; return (h % 12 || 12) + (m[2] !== '00' ? ':' + m[2] : '') + (h < 12 ? ' AM' : ' PM'); };
+const startWords = (t) => clockShort(t) || null;
 
+import { clockShort } from '@app/lib/clock';
 import { Ref } from './Ref.jsx';
 export default function NeuShellRail({ event, onOpen, lateAlso = 0 }) {
   const today = localISO(getToday());

@@ -180,6 +180,7 @@ import { lateInvite, couplesHint } from '@app/lib/guestRows';
 import { rowsOn } from '@app/lib/spanEdit';
 import { proposeStartTime, defaultStartTime, startTimeIsConfirmed, clock12 } from '@app/lib/startTime';
 import { startTimeReading } from '@app/lib/startTimeFieldsToPersist';
+import { clock24 } from '@app/lib/clock';
 import { arrivalAsk } from '@app/lib/vendorAsks';
 import { canSnooze, proposedSnoozeUntil, clampSnoozeUntil, snoozedUntil } from '@app/lib/snooze';
 import { vendorPricingHint } from '@app/lib/knowledge/vendorPricing';
@@ -12513,7 +12514,7 @@ export default function HostShellV2() {
                     this field is the question's own answer and was read as unlabeled. */}
                 <label className="of" htmlFor={'start-time-' + (a.only || 'all')}>{startTimeFieldWords(event).label}</label>
                 <input id={'start-time-' + (a.only || 'all')} className="field" type="time" style={{ maxWidth: 130, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
-                  value={event.startTime || ''}
+                  value={clock24(event.startTime)}
                   onChange={e => writeStartTime({ startTime: e.target.value }, 'Start time set — the day now runs on a real clock.')}
                   aria-label={startTimeFieldWords(event).aria} />
                 {/* WHEN ONLY THE EVENT TYPE IS KNOWN the proposal is a guess about a fact only she knows (owner 12/24/2026, Q1): the lit key WAITS for her time, and "Start at 3:00 PM" is the quiet key.

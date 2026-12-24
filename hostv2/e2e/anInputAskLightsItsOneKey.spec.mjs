@@ -49,7 +49,7 @@ const ASKS = {
   // R4: a plan whose shopping is bought and roster is in, a day out: the allergy editor is the hero and no hold can come back, so the lit key WAITS and "Nobody has an allergy" is quiet
   'allergies-t1': { ev: allBought(Qv('allergyt1', { date: addDays(TODAY, 1), guests: ROSTER(8, 0), dietaryNoted: false, allergiesNoted: false })), ask: /food allergy/i, keys: 2, lit: new RegExp('^' + LP.NOTE_THE_ALLERGIES + '$') },
   // R4: a time SHE said ("cookout at 5") is hers: "Yes, 5:00 PM" is the lit key, never waiting
-  'start-time-said': { ev: Qv('starts', { startTime: '17:00', startTimeSource: 'derived', startTimeBasis: 'said-hour-only' }), ask: /confirm the start time/i, keys: 1, lit: /^Yes, 5:00 PM$/ },
+  'start-time-said': { ev: Qv('starts', { startTime: '5:00 PM', startTimeSource: 'derived', startTimeBasis: 'said-hour-only' }), ask: /confirm the start time/i, keys: 1, lit: /^Yes, 5:00 PM$/ },
   'kind-of-place-t1': { ev: Qv('kindt1', { date: addDays(TODAY, 1), venue: '', venueAddress: '', venueConfirmed: false, venueKind: undefined }), ask: /where is it|staying/i, lit: new RegExp('^' + LP.SET_THE_PLACE + '$') },
   'kind-of-place': { ev: Qv('kind', { venue: '', venueAddress: '', venueConfirmed: false, venueKind: undefined }), ask: /where is it|staying/i, lit: new RegExp('^' + LP.NOT_SURE_YET + '$') },
 };
@@ -334,4 +334,18 @@ test('allergies a day out: the waiting key prints its reason; "Nobody has an all
     const ev = await saved(page);
     expect(ev.allergiesNoted, 'the tap commits the answer').toBeTruthy();
   } finally { await ctx.close(); }
+});
+
+// R5: a time SHE said ("cookout at 5") is shown as hers: the note is the one reader's line (not "We set this one, not you"), and the time field shows 5:00 PM (the stored shape is "5:00 PM")
+test('start-time (said): the note says what she said, and the time field shows her time', async ({ browser }) => {
+  for (const vp of VPS) {
+    const { ctx, page } = await open(browser, { vp, ev: ASKS['start-time-said'].ev, today: TODAY, theme: 'dark', skipCalm: true });
+    try {
+      const es = page.locator('.board[data-shell-view="next"] .escreen.on');
+      await expect(es, vp.name).toContainText('You said 5 — we read it as PM.');
+      await expect(es, `${vp.name}: it is not ours`).not.toContainText('We set this one, not you');
+      await expect(es.locator('input[type="time"]').first(), `${vp.name}: the field shows her time`).toHaveValue('17:00');
+      if (vp.w >= 1024) await expect(page.locator('body'), `${vp.name}: the rail says PM, not AM`).toContainText('starts 5 PM');
+    } finally { await ctx.close(); }
+  }
 });
