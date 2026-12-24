@@ -139,6 +139,15 @@ test('5 · each checklist row opens the surface that does its job', () => {
     const e = ev(pb.type, '2026-12-31', 20);
     for (const r of playbookChecklist(e, '2026-10-01')) {
       const hit = routeByWords(r.task, { taskId: r.id, week: r.week, category: r.category }, e);
+      // a9318ff5a (12/16): a rides-home step on a LOCAL event opens the day plan (Getting around is a destination
+      // surface), so it is not a planning row sent to the schedule by mistake. Both halves are pinned: the local
+      // event lands on the day plan, and the same step on a destination event opens `ground`.
+      if (/safe-rides plan/i.test(r.task)) {
+        const away = routeByWords(r.task, { taskId: r.id, week: r.week, category: r.category }, { ...e, isDestination: true });
+        if (!(hit && hit.route && hit.route.tab === 'Event Day Schedule')) offenders.push(`${pb.type}: ${r.task.slice(0, 60)} (local: ${JSON.stringify(hit && hit.route)})`);
+        if (!(away && away.route && away.route.focusField === 'ground')) offenders.push(`${pb.type}: ${r.task.slice(0, 60)} (destination: ${JSON.stringify(away && away.route)})`);
+        continue;
+      }
       if (r.category === 'planning' && hit && hit.route && hit.route.tab === 'Event Day Schedule' && !new RegExp(`${THE_SCHEDULE}|${SCHEDULE_WORD}|order of events|oven map|agenda|daily flow|vows?|readings?`, 'i').test(r.task)) {
         offenders.push(`${pb.type}: ${r.task.slice(0, 60)}`);
       }
