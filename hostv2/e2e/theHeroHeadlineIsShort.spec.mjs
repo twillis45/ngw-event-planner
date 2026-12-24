@@ -5,7 +5,7 @@
 // on a couples trip, a cookout and a wedding (made-up plans, ?neu=1), and on the three longest steps in the playbooks:
 //   1. the headline wraps to at most 3 lines (Range rects: the real line boxes, not height / line-height);
 //   2. the headline, the lines under it and the figure all share the headline's alignment (the board centers the plate);
-//   3. exactly one lit key (a .cta that is not soft), and the keys sit in one row (stacked only where the width forces it at 390).
+//   3. exactly one lit key (isLitKey in fixtures.mjs: one definition, owner rulings 12/24/2026), and the keys sit in one row (stacked only where the width forces it at 390).
 // HERO_PHASE=before|after writes the numbers to review-artifacts/hero-copy/data/<phase>.json; HERO_SHOTS=<dir> writes the hero crops.
 import fs from 'node:fs';
 import { test, expect, settled, dateIn, litKeyInPage } from './fixtures.mjs';
@@ -56,7 +56,7 @@ const measure = (page) => litKeyInPage(page, (isLitKey) => {
     leaves.push({ t: t.slice(0, 48), align: alignOf(el), tag: el.tagName.toLowerCase() + '.' + String(el.className).trim().split(/\s+/)[0] }); }
   const vis = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
   const keys = [...zone.querySelectorAll('button, a.cta')].filter((b) => vis(b) && below(b) && !b.closest('.optlist, .decopt, [role="list"], [data-dn-keys], .neu-dn-hint') && b.getBoundingClientRect().height > 20);
-  const lit = keys.filter(isLitKey);
+  const lit = [...zone.querySelectorAll('button, a.cta')].filter(isLitKey);   // the whole zone, above the headline too: a second lit key anywhere is a second key
   const tops2 = []; for (const k of keys) { const t = Math.round(k.getBoundingClientRect().top); if (!tops2.some((x) => Math.abs(x - t) < 4)) tops2.push(t); }
   const cs = getComputedStyle(a);
   return { ask: a.textContent, lines: tops.length, fs: parseFloat(cs.fontSize), askAlign, leaves, off: leaves.filter((l) => l.align !== askAlign), keys: keys.map((k) => k.textContent.trim().slice(0, 24)), lit: lit.length, keyRows: tops2.length };
