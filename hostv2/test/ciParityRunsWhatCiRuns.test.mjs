@@ -70,6 +70,14 @@ describe('ciParity.sh runs what checks.yml runs', () => {
     const d = scratch((y) => y.replace('      - run: npm run handoff:entries', '      - run: npm run handoff:entries\n        env:\n          X: "1"'));
     try { expect(unnamed(planOf(d))).toEqual(['skip: env: npm run handoff:entries']); } finally { rmSync(d, { recursive: true, force: true }); }
   });
+  it('a step with `npm ci` anywhere in it is never run (it would wipe the real node_modules through the symlink)', () => {
+    const d = scratch((y) => y.replace('      - run: npm run handoff:entries', '      - run: npm ci && npm run zzNewGate\n      - run: npm run handoff:entries'));
+    try { expect(unnamed(planOf(d))).toEqual(['skip: npm ci && npm run zzNewGate']); } finally { rmSync(d, { recursive: true, force: true }); }
+  });
+  it('a new `uses:` step in a job it reads is printed (checkout and setup-node are the known ones)', () => {
+    const d = scratch((y) => y.replace('      - run: npm run handoff:entries', '      - uses: actions/zzfake@v1\n      - run: npm run handoff:entries'));
+    try { expect(unnamed(planOf(d))).toEqual(['skip: uses: actions/zzfake@v1']); } finally { rmSync(d, { recursive: true, force: true }); }
+  });
   it('--only refuses a name outside gate,cra,jest,tz,build (exit 2)', () => {
     for (const a of ['--only=gatee,build', '--only=', '--bogus']) {
       let status = 0; try { execFileSync('sh', ['scripts/ciParity.sh', a], { cwd: ROOT, stdio: 'pipe' }); } catch (e) { status = e.status; }

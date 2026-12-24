@@ -10,6 +10,8 @@
 #   gate  = job fast (minus `npm ci`, the id: steps plan/stamp/flag, and any step with its own env: (printed as a skip row)) | jest = job jest's plain run
 #   tz    = job jest's TZ=... runs (slow; opt-in) | cra = job cra-build | build = job hostv2-build
 # NOT run (printed as `job` rows by --plan): every other job: Playwright (e2e, e2e-shard, webkit-critical), backend, rls-postgres. Not `verify:push` (main/release, seam step differs).
+# NOT COVERED, and not printed: the steps of the jobs it does not read; job-level env/defaults/matrix/container; a changed node-version or
+# fetch-depth (checkout and setup-node are accepted unseen); a step-level if: or shell:. Any of these can make CI differ from this run.
 # CI_PARITY_LOGS=<dir> keeps each row's full log. Exit 0 = every selected row passed; 1 = a row failed; 2 = refused.
 set -u
 ONLY=gate,cra,jest,build
@@ -23,9 +25,9 @@ const y = require("js-yaml").load(require("fs").readFileSync(".github/workflows/
 const GROUP = { fast: "gate", jest: "jest", "cra-build": "cra", "hostv2-build": "build" };
 for (const job of Object.keys(y)) if (!GROUP[job]) console.log(["job", "-", job].join("\t"));   // never invisible: Playwright, backend, rls...
 for (const [job, g] of Object.entries(GROUP)) for (const s of y[job].steps) {
-  if (!s.run) continue;
+  if (!s.run) { if (!/^actions\/(checkout|setup-node)@/.test(s.uses)) console.log(["skip", "-", "uses: " + s.uses].join("\t")); continue; }   // a new uses: step is printed
   const r = String(s.run).trim().replace(/\s*\n\s*/g, " ; ");   // the WHOLE command, so `npm ci` + a new gate cannot hide behind a skip
-  const skip = r === "npm ci" || r.includes(" ; ") || s.id || s.env;   // install, multi-line verdicts, id: steps (plan/stamp/flag), a step with its own env: (loud, not guessed)
+  const skip = /\bnpm ci\b/.test(r) || r.includes(" ; ") || s.id || s.env;   // anything with npm ci (it would wipe the real node_modules through the symlink), multi-line verdicts, id: steps (plan/stamp/flag), a step with its own env: (loud, not guessed)
   console.log([skip ? "skip" : /^TZ=/.test(r) ? "tz" : g, s["working-directory"] || ".", (s.env && !s.id ? "env: " : "") + r].join("\t"));
 }'; }
 SRC=$(git rev-parse --show-toplevel) || exit 2
