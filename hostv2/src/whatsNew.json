@@ -14,7 +14,7 @@
     "bullets": [
       "The board counts helpers as people, so a plan with three helpers reads \u201cHelpers 0 of 3\u201d, however many jobs they hold.",
       "A helper with several open jobs reads like \u201cChairs and 2 more\u201d, and tapping the row opens Space.",
-      "The day-before plan names the first helper still to confirm and counts the others as people, not jobs."
+      "When the day-before plan lists your helpers, it names the first one still to confirm and counts the others as people, not jobs."
     ]
   },
   {
