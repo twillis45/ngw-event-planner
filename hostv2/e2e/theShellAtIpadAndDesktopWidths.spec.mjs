@@ -127,7 +127,8 @@ for (const vp of [D, IL]) {
     expect(await covered(page, '.srail[data-shell-side]', { reach: true }), 'nothing covers the sidebar, scrolled to each key, and the pinned doors show at rest').toEqual([]);
     expect(await covered(page, '#neu-vp-rail'), 'nothing covers the rail').toEqual([]);
     // R2 (rhythm) is for blocks stacked down a screen; these keys sit in a grid, and R1 already reads the gap between neighbours
-    expect.soft((await neuAudit(page, '.srail[data-shell-side] .srail-g:has(.srail-prog)', { reach: true })).filter((v) => !v.startsWith('R2')), 'neumorphism standards on the sidebar’s keys').toEqual([]);
+    // owner 12/24/2026 ("loosen it to 6px"): the key tile is fixed at size.keyTile and its two-line label leaves 7.35px above the icon; the grid's authored inset is space.gapRow
+    expect.soft((await neuAudit(page, '.srail[data-shell-side] .srail-g:has(.srail-prog)', { reach: true, minInside: TOK.space.gapRow })).filter((v) => !v.startsWith('R2')), 'neumorphism standards on the sidebar’s keys').toEqual([]);
     await page.screenshot({ path: SHOTS + 'next-' + vp.name + '.png' });
     // one tap from anywhere: a key opens its part, the rail's plus opens the Calendar
     await page.locator('[data-vp-rail-open]').click();
