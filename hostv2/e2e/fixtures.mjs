@@ -978,6 +978,33 @@ export const passRow = (page) => page.locator('.nav-pass, .tt-index-pass, .srail
 // e.g. heroButtons(page, '.cta:not(.soft)').
 export const heroButtonsSelector = (sel = '') => `.escreen.on button${sel}, [data-shell-cta] button${sel}`;
 export const heroButtons = (page, sel = '') => page.locator(heroButtonsSelector(sel));
+// THE LIT KEY, DEFINED ONCE (owner rulings 12/24/2026, from the product's own definition). One question, one function: is this
+// element the hero's lit key? The product's own lines: the Enter key reads the first `.cta:not([disabled])` in the Next-step hero
+// (NeuDeskNext.jsx LIT_KEY); the glow and the LED are drawn on `.cta:not(.soft):not(:disabled)` (neu.css, "THE LIT KEY, ONCE");
+// and the hero's lit recipe leaves `.ghost` out (styles.css, `.hero.elegant .cta:not(.soft):not(.ghost)`).
+//   (A) "Yes on run the day": on the event day "Run the day" is the one lit key; the softer keys under it ("5 haven't replied",
+//       "Open event Day Schedule") are `.soft`, so they are not lit keys.
+//   (B) "Next step can be an input": a hero whose next step is a typed ask (the budget dial's Save it, the address field's Save)
+//       counts its one primary as the lit key while it is disabled until she types, PROVIDED the reason is printed: the product's
+//       own pattern (whyOff.jsx) is a disabled button whose aria-describedby points at a visible [data-why-off] line. A disabled
+//       key with no printed reason is a dead end, never a lit key. "Paste the venue's website" is not the primary (no reason line).
+//   Never a lit key: Later (the set-aside), the keyboard legend ([data-dn-keys], .neu-dn-hint; a quiet foot note, UX_13 section 4),
+//   anything `.soft` or `.ghost`, anything not drawn, anything outside the Next-step board and the shell's action slot.
+// SELF-CONTAINED ON PURPOSE: it runs inside the page, so it reads nothing from this module. Use it there with litKeyInPage().
+// This function counts nothing: "exactly one" is the caller's check (two lit keys, or none, is the defect it reports).
+export const isLitKey = (el) => {
+  const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+  if (!(r.width > 0 && r.height > 0) || cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity <= 0.01 || el.closest('[inert]')) return false;
+  if (!el.closest('.board[data-shell-view="next"], [data-shell-cta]')) return false;
+  if (el.closest('[data-dn-keys], .neu-dn-hint') || el.matches('.soft, .ghost') || /^later$/i.test((el.innerText || '').replace(/\s+/g, ' ').trim())) return false;
+  if (el.disabled) {
+    const why = (el.getAttribute('aria-describedby') || '').split(/\s+/).map((id) => document.getElementById(id)).find((n) => n && n.matches('[data-why-off]'));
+    return !!why && !why.classList.contains('sr-only') && why.getClientRects().length > 0;
+  }
+  return el.matches('.cta, .neu-af-cta, [data-wrapped-lit], .cp-look, [data-shell-cta] button');
+};
+// Run a function in the page with isLitKey handed in as its argument: `await litKeyInPage(page, (isLitKey) => ...)`.
+export const litKeyInPage = (page, fn) => page.evaluate(`(${fn})(${isLitKey})`);
 // THE VENDOR CARDS ARE ONE TAP DOWN (the part page is the default since
 // 12/1/2026; ?parts=old keeps the sheet as the door). "People you're hiring"
 // opens its part page; every card, the workstream chips, search, lenses and the

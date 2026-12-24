@@ -1,7 +1,7 @@
 // Shared by zzHeroHonesty*.spec.mjs (the hero-honesty audit, 12/14/2026). Not a spec.
 // Every expected value is computed HERE from the seeded plan and the pinned clock, never read from the page.
 import fs from 'node:fs';
-import { expect, settled, scratchDir } from './fixtures.mjs';
+import { expect, settled, scratchDir, litKeyInPage } from './fixtures.mjs';
 import { newPage } from './focusLandingKit.mjs';
 import { loadRootLib } from './rootLibKit.mjs';
 import { TRIP_SEEDS } from './tripWorkflowsSeeds.mjs';
@@ -133,7 +133,7 @@ export const goPlace = async (page, place) => {
 export const closeCalm = async (page) => { const go = page.locator('[data-neu-calm-go]'); if (await go.count()) { await go.first().click(); await page.waitForTimeout(700); } };
 
 // ── what the screen says, read in the page (text and geometry only; no judgment here) ──
-export const SNAP = () => {
+export const SNAP = (isLitKey) => {
   const vis = (e) => { if (!e) return false; const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && !e.closest('[inert]') && +cs.opacity > 0.01; };
   const T = (e) => (e ? e.innerText.replace(/\s+/g, ' ').trim() : null);
   const q = (s, r = document) => r.querySelector(s);
@@ -155,7 +155,7 @@ export const SNAP = () => {
     const hero = q('.hero', board) || board;
     const cm = q('[data-neu-cm]', board);
     const wr = q('[data-wrapped]', board);
-    const lit = [...document.querySelectorAll('.board[data-shell-view="next"] .cta, [data-shell-cta] .cta, [data-shell-cta] button, .board[data-shell-view="next"] .neu-af-cta, .board[data-shell-view="next"] [data-wrapped-lit], .board[data-shell-view="next"] .cp-look')].filter((e) => vis(e) && !e.disabled);
+    const lit = [...document.querySelectorAll('.board[data-shell-view="next"] :is(button, .cta, .neu-af-cta, [data-wrapped-lit], .cp-look), [data-shell-cta] :is(button, .cta)')].filter(isLitKey);   // isLitKey: fixtures.mjs, the one definition
     const primary = [...new Set(lit)];
     out.next = {
       text: T(board).slice(0, 7000), heroText: T(hero).slice(0, 2500),
@@ -187,10 +187,10 @@ export const SNAP = () => {
   } : null;
   return out;
 };
-export const snap = (page) => page.evaluate(SNAP);
+export const snap = (page) => litKeyInPage(page, SNAP);
 // The hero's lit keys (Later is the set-aside, never an action), and its primary actions: each distinct lit key, plus the kind-of-place keys
 // as ONE choice, only when exactly one group of two or more keys is up. Two groups are two actions; a lone key is no choice and counts for nothing.
-export const litKeys = (nx) => ((nx && nx.primary) || []).filter((p) => p.t && !/^later$/i.test(p.t));
+export const litKeys = (nx) => ((nx && nx.primary) || []).filter((p) => p.t && !/^later$/i.test(p.t));   // nx.primary is the isLitKey set; the Later filter stays so the pure H1 detector test (primary: [{ t: 'Later' }]) still holds
 export const primaryHeroActions = (nx) => {
   const groups = ((nx && nx.kindGroups) || []).filter((g) => g.n >= 2);
   return [...new Set(litKeys(nx).map((p) => p.t)), ...groups.map((g, i) => 'kind of place ' + i + ': ' + g.label)];
