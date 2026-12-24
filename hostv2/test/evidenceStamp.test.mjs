@@ -88,7 +88,11 @@ describe('evidenceStamp: it refuses to stamp what it cannot describe', () => {
   // KNOWN_RED_TARGET names no file: if the guard under test were broken, the script would run the gate on nothing, never on the whole suite.
   const run = (...a) => spawnSync('node', [SCRIPT, ...a], { encoding: 'utf8', env: { ...process.env, KNOWN_RED_TARGET: 'test/no-such-file-for-the-stamp-test.mjs' } });
   it('exits 2 when the head is not the checked-out commit (the stamp describes THIS tree)', () => {
-    const r = run('HEAD', 'HEAD~1', path.join(os.tmpdir(), 'stamp-test-unused'));
+    // A commit that is not HEAD, made here, so the test holds in a one-commit clone as CI makes (a HEAD~1 there does not exist; run 51473942259, 12/23/2026).
+    const who = { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com' };
+    const other = spawnSync('git', ['-C', path.dirname(SCRIPT), 'commit-tree', 'HEAD^{tree}', '-m', 'a commit that is not the checked-out one'], { encoding: 'utf8', env: { ...process.env, ...who } }).stdout.trim();
+    expect(other).toMatch(/^[0-9a-f]{40}$/);
+    const r = run('HEAD', other, path.join(os.tmpdir(), 'stamp-test-unused'));
     expect(r.status).toBe(2);
     expect(r.stderr).toMatch(/is not the checked-out commit/);
   });
