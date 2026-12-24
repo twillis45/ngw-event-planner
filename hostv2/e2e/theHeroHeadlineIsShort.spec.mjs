@@ -8,7 +8,7 @@
 //   3. exactly one lit key (a .cta that is not soft), and the keys sit in one row (stacked only where the width forces it at 390).
 // HERO_PHASE=before|after writes the numbers to review-artifacts/hero-copy/data/<phase>.json; HERO_SHOTS=<dir> writes the hero crops.
 import fs from 'node:fs';
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, litKeyInPage } from './fixtures.mjs';
 
 const OUT = new URL('../review-artifacts/hero-copy/data/', import.meta.url).pathname; fs.mkdirSync(OUT, { recursive: true });
 const PHASE = process.env.HERO_PHASE || '';
@@ -37,7 +37,11 @@ const boot = async (page, ev, vp, theme) => {
   await expect(page.locator('h2.ask').first()).toBeVisible({ timeout: 15000 }); await page.waitForTimeout(700);
 };
 
-const measure = (page) => page.evaluate(() => {
+// WHAT COUNTS (owner rulings 12/24/2026, UX_13 section 4): the plate under the headline. The title header above it (the plan's name, its
+// date and days line, the pencil) is the page's own top bar, not the plate; the keyboard legend ([data-dn-keys], .neu-dn-hint, "L later")
+// is a quiet foot note, not a key row. Both are left out here by what they ARE (before the headline in the page; the legend's own markers),
+// and every threshold below is unchanged. The lit key is the one definition, isLitKey in fixtures.mjs.
+const measure = (page) => litKeyInPage(page, (isLitKey) => {
   const a = document.querySelector('h2.ask'); const zone = a.closest('.escreen') || a.closest('.hero') || a.parentElement;
   const rects = (() => { const r = document.createRange(); r.selectNodeContents(a); return [...r.getClientRects()].filter((x) => x.width > 1); })();
   const tops = []; for (const r of rects) if (!tops.some((t) => Math.abs(t - r.top) < 3)) tops.push(r.top);
@@ -45,13 +49,14 @@ const measure = (page) => page.evaluate(() => {
   const askAlign = alignOf(a);
   const skip = (el) => el.closest('button, a, .optlist, [role="list"], .neu-dn-line, .plan-lights, [data-plan-lights], .eyebrow-row, svg');
   const leaves = []; const w = document.createTreeWalker(zone, NodeFilter.SHOW_TEXT); let n;
-  while ((n = w.nextNode())) { const t = n.textContent.trim(); const el = n.parentElement; if (!t || el === a || a.contains(el) || skip(el) || !el.getClientRects().length) continue;
+  const below = (node) => !!(a.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) && !a.contains(node);
+  while ((n = w.nextNode())) { const t = n.textContent.trim(); const el = n.parentElement; if (!t || el === a || a.contains(el) || !below(n) || skip(el) || !el.getClientRects().length) continue;
     const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); if (b.width < 2 || b.top > innerHeight * 1.5) continue;
     const fl = getComputedStyle(el); if (fl.visibility === 'hidden' || fl.display === 'none') continue;
     leaves.push({ t: t.slice(0, 48), align: alignOf(el), tag: el.tagName.toLowerCase() + '.' + String(el.className).trim().split(/\s+/)[0] }); }
   const vis = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
-  const keys = [...zone.querySelectorAll('button, a.cta')].filter((b) => vis(b) && !b.closest('.optlist, .decopt, [role="list"]') && b.getBoundingClientRect().height > 20);
-  const lit = keys.filter((b) => b.classList.contains('cta') && !b.classList.contains('soft'));
+  const keys = [...zone.querySelectorAll('button, a.cta')].filter((b) => vis(b) && below(b) && !b.closest('.optlist, .decopt, [role="list"], [data-dn-keys], .neu-dn-hint') && b.getBoundingClientRect().height > 20);
+  const lit = keys.filter(isLitKey);
   const tops2 = []; for (const k of keys) { const t = Math.round(k.getBoundingClientRect().top); if (!tops2.some((x) => Math.abs(x - t) < 4)) tops2.push(t); }
   const cs = getComputedStyle(a);
   return { ask: a.textContent, lines: tops.length, fs: parseFloat(cs.fontSize), askAlign, leaves, off: leaves.filter((l) => l.align !== askAlign), keys: keys.map((k) => k.textContent.trim().slice(0, 24)), lit: lit.length, keyRows: tops2.length };
