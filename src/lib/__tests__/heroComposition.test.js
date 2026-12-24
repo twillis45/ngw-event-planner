@@ -437,14 +437,15 @@ describe('re-sit follow-ups — verified live, then fixed', () => {
     expect(accept).not.toMatch(/color: 'var\(--steel\)'/);
   });
 
-  it('the conflict hero\'s inline time picker wears ▸, not ›', () => {
+  it('the conflict hero\'s inline time picker wears the caret (opens in place), not the chevron (routes)', () => {
     // setConflictTime opens a picker IN PLACE. Fourth survivor of the glyph rule,
     // found while driving the wedding conflict hero.
     const buttons = src.match(/<button className="confrow"[\s\S]*?<\/button>/g) || [];
     const custom = buttons.find(b => b.includes('setConflictTime'));
     expect(custom).toBeTruthy();
     expect(custom).not.toContain('›');
-    expect(custom).toContain('▸');
+    expect(custom).toMatch(/<Glyph name="caret"/);
+    expect(custom).not.toMatch(/name="chevron"/);
   });
 
   it('the conflict hero KEEPS its expander — its kids settle in place, a sheet would be a downgrade', () => {

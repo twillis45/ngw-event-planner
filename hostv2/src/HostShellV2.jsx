@@ -15566,7 +15566,7 @@ export default function HostShellV2() {
                                   hero 2026-07-30). Comment sits ABOVE the guard: inside a
                                   ternary branch it would be a second child and break the build. */}
                               {custom && (conflictTime == null ? (
-                                <button className="confrow" onClick={() => setConflictTime(custom.suggest ? to24(custom.suggest) : '')}><span className="t">{custom.label || 'Set a different time'}</span><Glyph name="chevron" size={12} className="g" /></button>
+                                <button className="confrow" onClick={() => setConflictTime(custom.suggest ? to24(custom.suggest) : '')}><span className="t">{custom.label || 'Set a different time'}</span><Glyph name="caret" size={12} className="g" /></button>
                               ) : (
                                 <div className="confrow confrow-open">
                                   <span className="t" style={{ flex: '1 0 100%' }}>{custom.label || 'Set a different time'}</span>
