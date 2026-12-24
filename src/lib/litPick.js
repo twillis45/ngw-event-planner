@@ -89,3 +89,5 @@ export const unheldActions = (actions, event) => (actions || []).filter((a) => !
 // WORDING — proposed 12/24/2026 for the Opus wording review (STANDARDS 12); not final until it signs off.
 export const LOCK_COUNT_WAITING = 'Lock the count';
 export const LOCK_COUNT_WHY = 'Pick or type a number first.';
+/** Which count a count ask lights: 'yes' (the confirmed yeses), else 'planned', else null (no number to commit). */
+export const litCountFor = (yes, planned) => ((Number(yes) || 0) > 0 ? 'yes' : (Number(planned) || 0) > 0 ? 'planned' : null);

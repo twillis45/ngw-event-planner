@@ -17,6 +17,8 @@
 // src/lib/__tests__/everyStepDeclaresItsTarget.test.js.
 
 import { stepTargetKey, targetFor } from './stepTarget';
+import { GUEST_COUNT_DECISION } from './playbooks';
+import { decisionIdentityFor } from './selectedAction';
 
 const DOMAIN_EDITORS = { date: 'date', guests: 'guests', budget: 'budget', food: 'food', starttime: 'date', datetime: 'date', start: 'guests' };
 const FIELD_EDITORS = {
@@ -52,6 +54,10 @@ export function editorKindFor(a, event) {
   if (isSeatingAsk(a)) return null;
   // THE REPLY RAISE IS NOT A HEADCOUNT EITHER (audit R3, F-R3-1): same cause, same fix. Its door is the route (the nudge).
   if (isNudgeAsk(a)) return null;
+  // THE FINAL COUNT ON A ROSTER IS LOCKED, NOT TYPED (owner 12/24/2026): on a guest list the roster is the count, so the stepper cannot close
+  // "Confirm final guest count"; its editor is the lock, with the yeses and the number planned (the Guests page's own). By the record the ask
+  // DECLARES (its decision identity, `decision:guestCount`), never its words; every other guests ask keeps the headcount editor.
+  if ((decisionIdentityFor(a) || {}).decisionId === GUEST_COUNT_DECISION && event && event.guestMode === 'list' && ((event.guests || []).length > 0)) return 'lockcount';
   if (typeof a.editor === 'string' && a.editor) return a.editor;
   const rid = stepRowIdOf(a);
   const key = rid ? stepTargetKey(event, { id: rid }) : null;

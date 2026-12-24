@@ -73,7 +73,7 @@ import { explainEvidence } from '@app/lib/decisionEvidence'; // "why this?" — 
 import { moneyRange } from '@app/lib/moneyRange';
 import { isOrderVendor, orderWay } from '@app/lib/orderVendor'; // a range whose ends match is one figure — see src/lib/moneyRange.js
 import { boardDecisionND, foodDecisionND, blockerDecisionND, foodPanelQuestion, FOOD_SOURCING_OPTIONS } from '@app/lib/decisionND';
-import { litPickFor, holdPatch, isHeld, unheldActions, NOT_ANSWERED_YET, LOCK_COUNT_WAITING, LOCK_COUNT_WHY } from '@app/lib/litPick';
+import { litPickFor, holdPatch, isHeld, unheldActions, NOT_ANSWERED_YET, LOCK_COUNT_WAITING, LOCK_COUNT_WHY, litCountFor } from '@app/lib/litPick';
 import { questionFrom, normalizeAsk } from '@app/lib/askVoice'; // the final ask boundary — one terminal mark, never '??'
 import { askFitProps, keepHyphenatedWhole } from './askSize.js'; // the headline's size fits its column and the screen, one place (owner 12/15/2026)
 import { showsReplyTracking } from '@app/lib/guestMode';
@@ -11917,16 +11917,18 @@ export default function HostShellV2() {
   // onSettled: the tap that ANSWERS the ask must also MOVE the loop — the host
   // report behind W14b ("doesn't have a next step after selection", 2026-07-22):
   // both resolutions fired their receipt and left the same hero standing.
-  const countResolutionRows = (onSettled) => {
+  const countResolutionRows = (onSettled, lit = false) => {
     const yes = confirmedHeads;   // COVERS, not rows — see confirmedHeads
     // The write runs THROUGH onSettled, so the ask it sets down rides on its
     // own Undo (batch 11; settleCountRow in ./setDown.js says why).
     const matchYes = () => settleCountRow({ write: () => patchEvent({ catererCount: yes }, 'Caterer set to the ' + yes + ' confirmed yeses — the mismatch is closed.'), close: () => setChoiceOpen(null), onSettled });
     const holdGuests = () => settleCountRow({ write: () => patchEvent({ catererCount: guests }, 'Caterer told ' + guests + ' — noted as your call; it won’t re-ask today.'), close: () => setChoiceOpen(null), onSettled });
+    // `lit` (the hero's own ask): the confirmed yeses, else the number planned around (lib/litPick litCountFor, the one reader).
+    const litRow = lit ? { yes: 0, planned: 1 }[litCountFor(yes, guests)] : undefined;
     return (
       <div className="decopts">
         {[['Match confirmed yeses (' + yes + ')', matchYes], ['Hold ' + guests + ' plates anyway', holdGuests]].map(([label, fn], i) => (
-          <button key={i} className="decopt" onClick={fn}>
+          <button key={i} className={i === litRow ? 'cta' : 'decopt'} onClick={fn}>
             <span className="decopt-main"><span className="decopt-name">{label}</span></span>
             {/* No "→": both rows settle the count in place, they don't navigate. */}
           </button>
@@ -12359,15 +12361,17 @@ export default function HostShellV2() {
           </div>
         );
       }
+      // The lit key (the hero's own ask): the confirmed yeses, else the number planned around (lib/litPick litCountFor).
+      const litCount = lit ? litCountFor(yes, planned) : null;
       return (
         <div className="chips hc-row">
           {yes > 0 && (
-            <button className="chip" onClick={() => { const ed = lockCountEdit(yes, 'yes'); patchEvent(ed.patch, ed.msg); }}>
+            <button className={litCount === 'yes' ? 'cta' : 'chip'} onClick={() => { const ed = lockCountEdit(yes, 'yes'); patchEvent(ed.patch, ed.msg); }}>
               Set it at {yes} — confirmed yeses
             </button>
           )}
           {planned > 0 && planned !== yes && (
-            <button className="chip" onClick={() => { const ed = lockCountEdit(planned, 'planned'); patchEvent(ed.patch, ed.msg); }}>
+            <button className={litCount === 'planned' ? 'cta' : 'chip'} onClick={() => { const ed = lockCountEdit(planned, 'planned'); patchEvent(ed.patch, ed.msg); }}>
               Set it at {planned} — as planned
             </button>
           )}
@@ -12584,7 +12588,7 @@ export default function HostShellV2() {
       // The two count resolutions render as tactile .decopt rows — ONE shared
       // definition (countResolutionRows) also composed by the guests editor's
       // drift bridge (W14), so a mismatched count is fixable wherever it shows.
-      return countResolutionRows((write) => settleAndSetDown(a && a.id ? a.id : null, write));
+      return countResolutionRows((write) => settleAndSetDown(a && a.id ? a.id : null, write), lit);
     }
     return null;
   };

@@ -944,6 +944,9 @@ export function dietaryNoted(event) {
     && NOBODY_HAS_ONE.test(String(picks[d.id] || '')));
 }
 
+// The record key of the "Confirm final guest count" decision: its producer, its gate and the hero's editor all read this one.
+export const GUEST_COUNT_DECISION = 'guestCount';
+
 // ─── THE ALLERGIES HAVE THEIR OWN WORD (owner, 12/13/2026 "Allergies are dangerous"; 12/22/2026) ──────────────────
 // `dietaryNoted` above is the DIETS' word: the diets row's "That's everyone — noted" wrote it, and the one predicate
 // `isDietaryChoice` (dietary, allergy, allergies) read it for the Allergies call too, so noting the diets settled the
@@ -1047,7 +1050,7 @@ function playbookHasDietaryDecision(playbook) {
 // Which prerequisite decision (if any) blocks this purchase. null = not blocked.
 function purchaseGate(p, playbook, gc, al) {
   const perGuest = typeof p.qtyPerGuest === 'number' || typeof p.qtyPer === 'number';
-  if (perGuest && !gc.resolved) return 'guestCount';
+  if (perGuest && !gc.resolved) return GUEST_COUNT_DECISION;
   if (p.category === 'food' && playbookHasDietaryDecision(playbook) && !al.resolved) return 'dietary';
   return null;
 }
@@ -2733,7 +2736,7 @@ export function topPlaybookDecision(event, asOf) {
     const dueInDays = dte + offset;
     if (dueInDays < 0 || dueInDays > WINDOW_LEAD) continue;
     const g = purchaseGate(p, playbook, gc, al);
-    if (g === 'guestCount') blocksCount = true;
+    if (g === GUEST_COUNT_DECISION) blocksCount = true;
     if (g === 'dietary') blocksDietary = true;
   }
 
@@ -2759,7 +2762,7 @@ export function topPlaybookDecision(event, asOf) {
       id: `pb-decision-${event.id}-guestCount`,
       kind: 'decision',
       category: 'decision',
-      decision: 'guestCount',
+      decision: GUEST_COUNT_DECISION,
       title: 'Confirm final guest count',
       consequence: `Food, drinks, ice, and rentals all scale from headcount. ${pendingMsg}`,
       level: 'attention',
