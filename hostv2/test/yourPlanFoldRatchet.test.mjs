@@ -21,7 +21,6 @@ const namesMore = (f) => /data-yp-more/.test(code(f));
 // Rule 1: reads a folded row without the helper.
 const UNFOLDED_ROW = [
   'deskAfterMoneyAndPlan.spec.mjs',     // asserts desktop does/does not draw the folded rows (owner spec ruling pending, review 12/24); not a navigation
-  'theShellHasFourTabs.spec.mjs',       // Feeling stuck? on the phone's Your plan: 4 known-red cells; to adopt the helper after the owner's say
 ];
 // Rule 2: names the More tile itself (a hand-rolled unfold, or an assertion about the tile). Today's files, pre-helper.
 const NAMES_MORE = [
@@ -35,7 +34,7 @@ const NAMES_MORE = [
   'everyTileLabelIsWholeWords.spec.mjs',           // hand-rolled unfold
   'noBackNoTitleOnTheRail.spec.mjs',               // hand-rolled unfold
   'planListsMatch.spec.mjs',                       // reads the list's More tile
-  'scoreFixesPlan.spec.mjs',                       // hand-rolled unfold
+  'scoreFixesPlan.spec.mjs',                       // counts the More tile as a tile and taps it (:132) to measure the opened list
   'theIPadReviewTellsTheTruth.spec.mjs',           // hand-rolled unfold
   'theIpadPartsFollowTheirBoards.spec.mjs',        // hand-rolled unfold
 ];

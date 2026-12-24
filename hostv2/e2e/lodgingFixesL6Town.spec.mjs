@@ -48,7 +48,7 @@ test('L6 "Change it" and "The rest of the plan" stay in the session (no reload, 
   }
   await page.getByRole('button', { name: /The rest of the plan/ }).first().click();
   await expect(page).not.toHaveURL(/demo=lodging/);
-  await page.locator('.hero.elegant, [data-neu-calm-go], .srail-row, [data-vp]').filter({ visible: true }).first().waitFor({ timeout: 20000 });
+  await page.locator('.hero.elegant, [data-neu-calm-go], [data-vp]').filter({ visible: true }).first().waitFor({ timeout: 20000 });
   expect(await page.evaluate(() => window.__noReload)).toBe('still here');
   expect(await page.locator('.splash').count()).toBe(0);
 });

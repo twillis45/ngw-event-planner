@@ -6,7 +6,7 @@
 // "+ New plan" in the plan switcher; All sections and Search move into Your plan.
 // Nothing the old bar did is lost; the last test is the old bar, unchanged.
 // Made-up plan.
-import { test, expect, settled, dateIn, openEventsSheet, partTitle, openPartMore } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openEventsSheet, partTitle, openPartMore, unfoldYourPlanMore } from './fixtures.mjs';
 
 const EV = {
   id: 'cust-shell', name: 'Thanksgiving at ours', type: 'Thanksgiving', createdAt: '2026-11-20', date: dateIn(18),
@@ -70,6 +70,7 @@ test('Your plan: search, every section, and the board below the fold', async ({ 
 test('Your plan has Feeling stuck?, right after Ask, and it opens', async ({ page }) => {
   await boot(page);
   await tab(page, 'Your plan').click();
+  await unfoldYourPlanMore(page);   // Feeling stuck? is in the phone's folded More group
   const yp = page.locator('[data-your-plan]');
   const stuck = yp.locator('[data-yp-section="help"]');
   await expect(stuck).toBeVisible();
@@ -107,6 +108,7 @@ for (const [who, qs] of [['her plan', ''], ['the sample', ''], ['the sample', '&
     expect(doors.length).toBeGreaterThan(10);
     await page.setViewportSize({ width: 390, height: 844 });
     await tab(page, 'Your plan').click();
+    await unfoldYourPlanMore(page);   // the extras are in the phone's folded More group
     const yp = page.locator('[data-your-plan]');
     const have = await yp.locator('[data-yp-part], [data-yp-section]').evaluateAll((rs) =>
       rs.map((r) => (r.dataset.ypPart ? 'part:' + r.dataset.ypPart : 'section:' + r.dataset.ypSection)));
