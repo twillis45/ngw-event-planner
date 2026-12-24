@@ -19,20 +19,34 @@ const selectors = files.flatMap((f) => {
   const css = strip(fs.readFileSync(path.join(SRC, f), 'utf8'));
   return [...css.matchAll(/([^{}]+)\{/g)].flatMap((m) => m[1].split(',').map((s) => ({ f, s: s.trim().replace(/\s*>\s*/g, ' > ').replace(/\s+/g, ' ') })));
 }).map((x) => ({ ...x, s: x.s.replace(/:not\(\[data-parts-beside\]\)/g, '') })).filter(({ s }) => s.includes('data-parts-beside'));   // `:not([data-parts-beside])` is the page with nothing docked: it is not a card rule
-// a descendant `.sheet`, `.sheet-scrim` or `.sheet-grabber` after the flag (not the child combinator, not `.sheet-body`, which a card's own head rule uses)
-const REACHES_ANY_SHEET = /data-parts-beside[^ ]*(?: [^ >]+)* \.sheet(?:-scrim|-grabber)?(?![-\w])/;
+// A selector is read as compounds joined by combinators. Every compound that names a sheet class (`.sheet`, `.sheet-scrim`, `.sheet-grabber`, with any tag or
+// class beside it: `div.sheet`, `.x.sheet`) must be the docked card itself, i.e. joined to the flag compound by `>` and carrying the card's own mark
+// (`.sheet[aria-modal="false"]`; the scrim rule excludes the item sheet's scrim) , or sit beneath such a card compound earlier in the same selector.
+const SHEET_CLASS = /\.sheet(?:-scrim|-grabber)?(?![-\w])/;
+const isCard = (c) => (/\.sheet(?![-\w])/.test(c) && /\[aria-modal="false"\]/.test(c)) || (/\.sheet-scrim(?![-\w])/.test(c) && /:not\(\.neu-item-scrim\)/.test(c));
+const offenders = (sel) => {
+  const parts = sel.split(/ (>) | /).filter(Boolean);   // compounds and the `>` between them
+  const flagAt = parts.findIndex((c) => c.includes('data-parts-beside'));
+  let underCard = false;
+  for (let k = flagAt + 1; k < parts.length; k++) {
+    const c = parts[k];
+    if (c === '>') continue;
+    if (!SHEET_CLASS.test(c)) continue;
+    const direct = parts[k - 1] === '>' && k - 2 === flagAt;
+    if (isCard(c) && (direct || underCard)) { underCard = true; continue; }
+    if (underCard) continue;
+    return true;
+  }
+  return false;
+};
 
 describe('a docked card rule names the card with `>`', () => {
   it('(premise) the stylesheets carry docked-card rules to read', () => {
     expect(selectors.length).toBeGreaterThan(5);
     expect(selectors.some(({ s }) => /data-parts-beside[^ ]* > \.sheet\[aria-modal="false"\]/.test(s))).toBe(true);
   });
-  it('a child-combinator rule on `.sheet` carries the docked card\'s own flag, so the stage-level modal is not the card', () => {
-    const bare = selectors.filter(({ s }) => /data-parts-beside[^ ]* > \.sheet(?!-)(?!\[aria-modal="false"\])/.test(s)).map(({ f, s }) => f + ': ' + s);
-    expect(bare).toEqual([]);
-  });
-  it('no data-parts-beside rule reaches a sheet by the descendant combinator', () => {
-    const bad = selectors.filter(({ s }) => REACHES_ANY_SHEET.test(s)).map(({ f, s }) => f + ': ' + s);
+  it('every sheet-class compound after the flag is the docked card (`>` and its own mark) or sits beneath it', () => {
+    const bad = selectors.filter(({ s: sel }) => offenders(sel)).map(({ f, s: sel }) => f + ': ' + sel);
     expect(bad).toEqual([]);
   });
 });
