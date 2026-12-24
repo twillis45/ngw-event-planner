@@ -100,11 +100,12 @@ test('1194: under 1280 the panel’s contents stack under the question', async (
 // drawn (the phone), the card's link is the door. MEASURED, not looked at: exactly one door is visible, it is named "Calls to make", and, once
 // scrolled to (the Then list may push it below the fold: that is a layout call, not this check's), nothing (the bottom dock, a plate) is on top
 // of it (elementFromPoint at its center and four corners) and its count reads (>= 4.5:1 against its badge, both themes).
-const doorAtRest = (page) => page.evaluate(() => {
+const SETTLE_MS = 700;   // a late layout shift (Next step jumping into the pick card on scroll, neuScreenName.js) must land before the door is measured
+const doorMeasure = (page, scroll) => page.evaluate((scroll) => {
   const vis = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && e.checkVisibility();
   const doors = [...document.querySelectorAll('[data-calls-link], [data-panel-calls]')].filter(vis);
   const d = doors[0]; if (!d) return { n: doors.length };
-  d.scrollIntoView({ block: 'center' });
+  if (scroll) d.scrollIntoView({ block: 'center' });
   const r = d.getBoundingClientRect(); const pts = [[.5, .5], [.02, .1], [.98, .1], [.02, .9], [.98, .9]].map(([x, y]) => [r.left + r.width * x, r.top + r.height * y]);
   const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   const rgb = (c) => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = '#000'; cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return [...cv.getImageData(0, 0, 1, 1).data].slice(0, 3); };
@@ -113,7 +114,7 @@ const doorAtRest = (page) => page.evaluate(() => {
   if (cnt) { const cs = getComputedStyle(cnt); const a = lum(rgb(cs.color)); const b = lum(rgb(cs.backgroundColor === 'rgba(0, 0, 0, 0)' ? getComputedStyle(d).backgroundColor : cs.backgroundColor)); ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); }
   return { n: doors.length, name: d.textContent.replace(/\s+/g, ' ').trim(), inView: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, ratio,
     covered: pts.filter(([x, y]) => { const t = document.elementFromPoint(x, y); return !t || !(d === t || d.contains(t)); }).length };
-});
+}, scroll);
 const DOOR_CASES = [[390, 844, 'trip'], [1194, 834, 'trip'], [1440, 900, 'trip'], [1920, 1080, 'trip'],
   ...['cookout', 'longJuneteenth'].flatMap((seed) => ['dark', 'light'].flatMap((th) => [[820, 1180, seed, th], [1180, 820, seed, th]]))];
 for (const [w, h, seed, th] of DOOR_CASES) {
@@ -127,7 +128,16 @@ for (const [w, h, seed, th] of DOOR_CASES) {
       if (await page.locator('[data-neu-calm-go]').count()) await page.locator('[data-neu-calm-go]').click();
       await expect(page.locator('h2.ask').first()).toBeVisible({ timeout: 15000 }); await page.waitForTimeout(700);
     } else await boot(page, { w, h });
-    const d = await doorAtRest(page);
+    // AT REST, before any scroll: where the door is in view at rest (820 cookout: three Then rows, the Calls row above the dock), it is in view and uncovered there.
+    // Where the Then list pushes it below the fold at rest (1180, 820 longJuneteenth) that is documented layout: only the scrolled measure below applies.
+    if (seed === 'cookout' && w === 820) {
+      const rest = await doorMeasure(page, false);
+      expect(rest.inView, 'the door is inside the viewport at rest, before any scroll').toBe(true);
+      expect(rest.covered, 'points of the door with something on top of them, at rest').toBe(0);
+    }
+    // SCROLLED: settle, scroll to the door, settle again, then measure, so a late layout shift cannot fake a pass.
+    await page.waitForTimeout(SETTLE_MS); await doorMeasure(page, true); await page.waitForTimeout(SETTLE_MS);
+    const d = await doorMeasure(page, true);
     expect(d.n, 'the visible doors to Calls to make, in the question and in the panel').toBe(1);
     expect(d.name).toMatch(/^Calls to make/);
     if (th) { expect(d.inView, 'the door is inside the viewport once scrolled to').toBe(true); expect(d.covered, 'points of the door with something on top of them').toBe(0); }
