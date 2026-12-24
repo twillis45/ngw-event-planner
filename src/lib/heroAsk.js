@@ -84,6 +84,9 @@ const catchUpFor = (a, event) => {
 export function asksForTheVenue(a) {
   return !!a && (a.blockerType === 'venue-selection' || a.askKind === 'location');
 }
+// IS THIS THE START-TIME ASK? By what the item declares (the ladder's date rung and the readiness cue stamp it): the day is already set, so the
+// hero asks only the hour (owner 12/24/2026, "Next step can be an input").
+export const asksForTheStartTime = (a) => !!a && a.askKind === 'start-time';
 // A vendor kind's verb. The noun is the declared vendor's category.
 export const VENDOR_ASK_VERBS = Object.freeze({
   'vendor-confirm': 'Confirm', 'vendor-book': 'Book', 'vendor-call': 'Call',

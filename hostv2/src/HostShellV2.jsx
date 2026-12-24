@@ -63,7 +63,7 @@ import { positiveAttention } from '@app/lib/positiveAttention';
 import { isSolemnEvent } from '@app/lib/solemn';
 import { heroStatusLine } from '@app/lib/heroStatusLine';
 import { heroLateSubject, heroOwedRows, numberWord, capFirst } from '@app/lib/nextStepWords';
-import { heroAskFor, heroRecord, foodCallsAsk, asksForTheVenue } from '@app/lib/heroAsk';
+import { heroAskFor, heroRecord, foodCallsAsk, asksForTheVenue, asksForTheStartTime } from '@app/lib/heroAsk';
 import { RefDoors } from './Ref.jsx';   // <Ref>: copy that names a place opens it through goToSection / routeSheet below
 import { focusLanding, landOn } from './focusLanding.js';   // the ONE landing for every go-fill-this-in CTA (scroll clear, focus, halo)
 import { landingSelectors } from './landingTargets.js'; // the ASK vocabulary — see src/lib/heroAsk.js
@@ -12397,6 +12397,8 @@ export default function HostShellV2() {
         if (says.guard) { toast(says.guard); return; }
         if (commitEventDates(says.date, says.endDate)) { setDateDraft(null); setEndDraft(null); }
       };
+      // The hero's start-time ask shows only the hour (the day is set), as the Date & time page's own `only: 'time'` does.
+      const onlyTime = a.only === 'time' || (lit && asksForTheStartTime(a));
       return (      <div className="hc-row" style={{ flexWrap: 'wrap' }}>
         {/* The host already named a MONTH. Opening a blank picker on it asked them
             to answer twice — so offer that month's real Saturdays, the same
@@ -12405,7 +12407,7 @@ export default function HostShellV2() {
         {/* ONE ASK AT A TIME (Wave 2 group B): the Date & time part page asks
             the day, then the time, from this same editor (`only`); the sheet
             and the page's own editor show both. */}
-        {a.only !== 'time' && !event.date && targetMonthLabel(event) && (() => {
+        {!onlyTime && !event.date && targetMonthLabel(event) && (() => {
           const sats = saturdaysOfMonth(event.targetMonth.year, event.targetMonth.month);
           if (!sats.length) return null;
           return (
@@ -12425,13 +12427,13 @@ export default function HostShellV2() {
         })()}
         {/* The days are owed: her sentence meant more than one day and did not
             say which (lib/smartParseEvent datesToConfirm). Ask for the range. */}
-        {a.only !== 'time' && event.datesToConfirm && (
+        {!onlyTime && event.datesToConfirm && (
           <p className="grounding" data-dates-owed style={{ width: '100%', margin: '0 0 var(--sp-1)' }}>
             {/* A known start is asked as the range too (owner 11/22/2026): never the last day alone. */}
             {DATES_OWED}
           </p>
         )}
-        {a.only !== 'time' && (<>
+        {!onlyTime && (<>
         <div className="actions-row" data-date-range style={{ width: '100%', alignItems: 'center', flexWrap: 'wrap' }}>
           <label className="of" style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>From
             <input className="field" type="date" value={dateShown} aria-label="Event date" style={{ minHeight: 'var(--tap-min)' }}
@@ -12477,7 +12479,7 @@ export default function HostShellV2() {
                   onChange={e => writeStartTime({ startTime: e.target.value }, 'Start time set — the day now runs on a real clock.')}
                   aria-label={startTimeFieldWords(event).aria} />
                 {prop && (
-                  <button className="mini" onClick={() => writeStartTime({ startTime: prop.hhmm },
+                  <button className={lit ? 'cta' : 'mini'} onClick={() => writeStartTime({ startTime: prop.hhmm },
                     'Start time set — the day now runs on a real clock.')}>
                     use {prop.label}
                   </button>
@@ -12485,7 +12487,7 @@ export default function HostShellV2() {
                 {/* Confirm the proposed time INLINE next to it (host request 2026-07-16) — one tap
                     right where the time lives, not a separate row below. */}
                 {!startTimeIsConfirmed(event) && String(event.startTime || '').trim() && (
-                  <button className="mini" onClick={() => writeStartTime({ confirm: true },
+                  <button className={lit ? 'cta' : 'mini'} onClick={() => writeStartTime({ confirm: true },
                     'Start time confirmed — your invite and the details you send vendors can name it now.')}>
                     that’s right
                   </button>
