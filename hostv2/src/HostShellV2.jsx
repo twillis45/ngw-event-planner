@@ -12871,7 +12871,7 @@ export default function HostShellV2() {
             ]} />
           {/* canvas MN1: one line that says why the last key exists, from the plan's own lines (budgetChoices.expected). */}
           {neuMode && choices.some((c) => c.key === 'covers') && Number(_bc.expected) > 0 && (
-            <p className="grounding neu-bd-covers" data-budget-covers>Your plan’s lines come to about {fmt(Math.round(Number(_bc.expected)))}, so {_bc.tiers.length === 3 ? 'the first three' : 'the sizes above'} won’t cover it.</p>
+            <p className="grounding" data-budget-covers>Your plan’s lines come to about {fmt(Math.round(Number(_bc.expected)))}, so {_bc.tiers.length === 3 ? 'the first three' : 'the sizes above'} won’t cover it.</p>
           )}
           <details className="excl-fold" data-budget-why>
             <summary className="grounding">How we got these{excl.length ? ' · ' + notIncludedLine(excl) : ''}</summary>
@@ -13176,7 +13176,7 @@ export default function HostShellV2() {
   );
   // The phone's Settings key beside Search (owner 12/13): one tap, the same round look, never lit.
   const phoneSettingsBtn = (
-    <button type="button" className="phone-search phone-settings" data-settings-key aria-label="Settings" title="Settings"
+    <button type="button" className="phone-search" data-settings-key aria-label="Settings" title="Settings"
       onClick={() => { setSheet({ kind: 'settings' }); }}>
       {sectionIcon('settings')}
     </button>
@@ -14523,7 +14523,7 @@ export default function HostShellV2() {
                           <div className="yp-panel">
                             {dg.doors.map((d) => {
                               if (d.kind === 'more') return (
-                                <button key="more" type="button" className="yp-row neu-am-more" data-yp-more aria-expanded={moreOpen} onClick={() => { setDeskMore(!moreOpen); setTimeout(() => { try { const b = document.querySelector('[data-yp-more]'); if (b) focusKeepScroll(b); } catch { /* focus is a courtesy */ } }, 0); }}>
+                                <button key="more" type="button" className="yp-row" data-yp-more aria-expanded={moreOpen} onClick={() => { setDeskMore(!moreOpen); setTimeout(() => { try { const b = document.querySelector('[data-yp-more]'); if (b) focusKeepScroll(b); } catch { /* focus is a courtesy */ } }, 0); }}>
                                   {sectionIcon('sections')}
                                   <span className="yp-name">{d.label}<small>{moreOpen ? 'Put the rest away' : 'The rest of the plan'}</small></span><span className="neu-yp-key" aria-hidden="true">{d.key}</span>
                                 </button>
@@ -15696,7 +15696,7 @@ export default function HostShellV2() {
                           return (
                             <ul className="owed-list" data-owed-list aria-label="Who is waiting on a payment">
                               {owed.rows.map((r) => (
-                                <li key={r.id} data-owed-row><span className="ow-name">{r.name}</span><span className="ow-amt">{fmt(r.owed)} owed</span></li>
+                                <li key={r.id} data-owed-row><span>{r.name}</span><span className="ow-amt">{fmt(r.owed)} owed</span></li>
                               ))}
                               {owed.more > 0 ? <li className="ow-more" data-owed-more>{'and ' + owed.more + ' more'}</li> : null}
                             </ul>
@@ -24512,7 +24512,7 @@ export default function HostShellV2() {
                   <h3 className="co-head">{capFirst(numberWord(o.slid))} things slid past their window.{o.fits ? ' Here’s a calmer order.' : ''}</h3>
                   <ol className="co-days" data-calm-days>
                     {o.days.map((d) => (
-                      <li key={d.offset} data-calm-day={d.offset}><span className="co-day">{d.dayLabel}</span> · {d.steps.map((x) => x.title).join(', ')}</li>
+                      <li key={d.offset} data-calm-day={d.offset}><span>{d.dayLabel}</span> · {d.steps.map((x) => x.title).join(', ')}</li>
                     ))}
                   </ol>
                   {track ? <p className="co-track" data-calm-track>{track}</p> : <p className="co-track" data-calm-tight>{tightLine(o)}</p>}
@@ -29662,7 +29662,7 @@ export default function HostShellV2() {
                             and the sentence says why. Red is kept for exactly this (neu-danger). The write is the one the tap made:
                             patchEvent drops the vendor, and its toast carries Undo. */}
                         {neuMode && isOpen && vendorMoreFor === v.id && (
-                          <div className="neu-vc-sheet-wrap" data-vendor-more-sheet onClick={ev => ev.stopPropagation()}>
+                          <div data-vendor-more-sheet onClick={ev => ev.stopPropagation()}>
                             <div className="neu-vc-scrim" onClick={() => setVendorMoreFor(null)} aria-hidden="true" />
                             <div className="neu-vc-sheet" role="dialog" aria-modal="true" aria-label={'More for ' + (v.name || v.category || 'this vendor')}>
                               <span className="neu-vc-grab" aria-hidden="true" />

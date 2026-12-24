@@ -284,7 +284,7 @@ export default function DayPage(props) {
                   // row with a light (green done, an empty ring still open). Words stay ink; the check's own detail
                   // rides as the row's title, not as more text on the page.
                   return (
-                    <div className="neu-day-list" data-neu-day-list>
+                    <div data-neu-day-list>
                       <div className="neu-day-lh">
                         <h3 className="neu-day-lt">{partsNew ? arrivalWords(event).dayList : eyebrow}</h3>
                         <span className="neu-day-lc">{done} of {rc.items.length}</span>
@@ -659,7 +659,7 @@ export default function DayPage(props) {
     const n = ros.filter(Boolean).length;
     const shown = liveIdx == null ? n - 1 : liveIdx;
     return (
-      <div className="neu-live neu-clear" data-neu-all-clear>
+      <div className="neu-live" data-neu-all-clear>
         <p className="neu-live-count" data-neu-live-count>{n} of {n} done</p>
         <NeuDayDial trip={/trip|couple/i.test(String(event.type || ''))} ros={ros} dayIdx={shown} setDayIdx={setLiveIdx} done={event.rosDone || {}}
           nowMin={nowMin} minsOf={cueMins} startMin={parseStartMinutes(event.startTime)} live fmt12h={fmt12h} />
