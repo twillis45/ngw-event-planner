@@ -301,6 +301,10 @@
 [data-neu] .hero.elegant .card.hero-card .cta:active,
 [data-neu] .shell-cta .cta:active{ box-shadow:var(--neu-press), var(--neu-lit-ring); }
 /* Then, in order: each row a raised key, pressed while it is pressed. */
+/* THE COUNT ON ITS BADGE READS (production fix L1, 12/24/2026): --count-badge is the ink and styles.css wrote the count in --steel-soft, which in the dark
+   depth look is the same light as the ink: a blank badge (contrast 1:1, measured in nextStepIsTheQuestionAndAPanel). The page color is the text on ink,
+   as --on-ok and --on-danger below already are. The side rail's list rows draw the count as plain text (neu-dn.css) and are not touched. */
+[data-neu] .hero.elegant .ef-cnt{ color:var(--neu-c-page); }
 [data-neu] .hero.elegant .ef-row{
   border-top:0; margin:0 0 12px; padding:14px 16px; border-radius:18px;
   background:var(--bg); box-shadow:var(--neu-raise-sm);

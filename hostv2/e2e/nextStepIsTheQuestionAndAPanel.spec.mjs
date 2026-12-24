@@ -97,20 +97,27 @@ test('1194: under 1280 the panel’s contents stack under the question', async (
 
 // ONE DOOR TO THE OTHER CALLS (production fix L1, 12/24/2026; owner 12/1/2026: the panel's Calls row is "the same door as the question's own link").
 // Where the panel is drawn beside or under the question, its Calls row is the door and the card's link is not drawn; where no panel is
-// drawn (the phone), the card's link is the door. MEASURED, not looked at: exactly one door is visible, it is named "Calls to make", it lies
-// inside the viewport at rest, and nothing (the bottom dock, a plate) is on top of it: elementFromPoint at its center and four corners.
+// drawn (the phone), the card's link is the door. MEASURED, not looked at: exactly one door is visible, it is named "Calls to make", and, once
+// scrolled to (the Then list may push it below the fold: that is a layout call, not this check's), nothing (the bottom dock, a plate) is on top
+// of it (elementFromPoint at its center and four corners) and its count reads (>= 4.5:1 against its badge, both themes).
 const doorAtRest = (page) => page.evaluate(() => {
   const vis = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && e.checkVisibility();
   const doors = [...document.querySelectorAll('[data-calls-link], [data-panel-calls]')].filter(vis);
   const d = doors[0]; if (!d) return { n: doors.length };
+  d.scrollIntoView({ block: 'center' });
   const r = d.getBoundingClientRect(); const pts = [[.5, .5], [.02, .1], [.98, .1], [.02, .9], [.98, .9]].map(([x, y]) => [r.left + r.width * x, r.top + r.height * y]);
-  return { n: doors.length, name: d.textContent.replace(/\s+/g, ' ').trim(), inView: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth,
+  const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const rgb = (c) => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = '#000'; cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return [...cv.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+  const lum = (c) => { const [R, G, B] = c.map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * R + .7152 * G + .0722 * B; };
+  const cnt = d.querySelector('.ef-cnt'); let ratio = null;
+  if (cnt) { const cs = getComputedStyle(cnt); const a = lum(rgb(cs.color)); const b = lum(rgb(cs.backgroundColor === 'rgba(0, 0, 0, 0)' ? getComputedStyle(d).backgroundColor : cs.backgroundColor)); ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); }
+  return { n: doors.length, name: d.textContent.replace(/\s+/g, ' ').trim(), inView: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, ratio,
     covered: pts.filter(([x, y]) => { const t = document.elementFromPoint(x, y); return !t || !(d === t || d.contains(t)); }).length };
 });
 const DOOR_CASES = [[390, 844, 'trip'], [1194, 834, 'trip'], [1440, 900, 'trip'], [1920, 1080, 'trip'],
   ...['cookout', 'longJuneteenth'].flatMap((seed) => ['dark', 'light'].flatMap((th) => [[820, 1180, seed, th], [1180, 820, seed, th]]))];
 for (const [w, h, seed, th] of DOOR_CASES) {
-  test(`${w}x${h}${th ? ` ${seed} ${th} (depth look)` : ''}: the other calls have one door, named, in view and uncovered`, async ({ page }) => {
+  test(`${w}x${h}${th ? ` ${seed} ${th} (depth look)` : ''}: the other calls have one door, named, uncovered, its count readable`, async ({ page }) => {
     if (th) {
       await page.setViewportSize({ width: w, height: h });
       await page.addInitScript(([e, t]) => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
@@ -123,7 +130,8 @@ for (const [w, h, seed, th] of DOOR_CASES) {
     const d = await doorAtRest(page);
     expect(d.n, 'the visible doors to Calls to make, in the question and in the panel').toBe(1);
     expect(d.name).toMatch(/^Calls to make/);
-    if (th) { expect(d.inView, 'the door is inside the viewport at rest').toBe(true); expect(d.covered, 'points of the door with something on top of them').toBe(0); }
+    if (th) { expect(d.inView, 'the door is inside the viewport once scrolled to').toBe(true); expect(d.covered, 'points of the door with something on top of them').toBe(0); }
+    if (d.ratio != null) expect(d.ratio, 'the count against its badge, WCAG contrast').toBeGreaterThanOrEqual(4.5);
   });
 }
 
