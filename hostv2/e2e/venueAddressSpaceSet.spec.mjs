@@ -13,7 +13,13 @@ const TOWN = { venueCity: 'Bethesda', venueState: 'MD', venueAddress: '12 Elm St
 const SET = { ...TOWN, indoorOutdoor: 'indoor', parkingNotes: 'Street both sides; driveway for the elders', houseRules: 'Music down by 9' };
 const KIT = '[data-parts-kit="venue"]';
 // textContent, not innerText: on the rail stage the line is left off (visibility:hidden) where the two panes cover it (neuScreenName.js seatProg), and innerText of it reads "" there.
-const kicker = (page) => page.locator(KIT + ' [data-vn-kick]').first().evaluate((e) => e.textContent).then((t) => t.replace(/\s+/g, ' ').trim());
+// The line must still SHOW wherever the rail has not left it off: its "N of 3" has a box and is not visibility:hidden unless data-sn-kick-off is set (so reading textContent loses no visibility check).
+const kicker = async (page) => {
+  const k = page.locator(KIT + ' [data-vn-kick]').first();
+  const shown = await k.evaluate((e) => { const n = e.querySelector('.neu-dt-kick-n'); const r = n.getBoundingClientRect(); return e.hasAttribute('data-sn-kick-off') || (r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(n).visibility !== 'hidden'); });
+  expect(shown, 'the "N of 3" line shows, unless the rail left it off (data-sn-kick-off)').toBe(true);
+  return (await k.evaluate((e) => e.textContent)).replace(/\s+/g, ' ').trim();
+};
 const measure = async (page) => { await tapTargets(page, KIT); await inkAndLight(page, KIT); await noSideScroll(page); };
 
 test('VN2 the address: Which town?, the Town, state field, one lit key "Add the town", 1 of 3', async ({ page }) => {

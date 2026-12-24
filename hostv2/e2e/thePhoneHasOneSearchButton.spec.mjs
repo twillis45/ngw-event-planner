@@ -450,11 +450,16 @@ for (const w of [390, 360, 320]) {
       const g = await page.evaluate(() => {
         const b = document.querySelector('[data-phone-search]').getBoundingClientRect();
         const t = document.querySelector('[data-shell-ctitle] .shell-ctitle-t').getBoundingClientRect();
-        return { w: b.width, h: b.height, left: b.left, textRight: t.right };
+        const st = document.querySelector('[data-shell-ctitle] [data-settings-key]').getBoundingClientRect();
+        return { w: b.width, h: b.height, left: b.left, textRight: t.right, setLeft: st.left, setRight: st.right, setW: st.width };
       });
       expect(Math.round(g.w)).toBe(44);
       expect(Math.round(g.h)).toBe(44);
       expect(g.textRight).toBeLessThanOrEqual(g.left + 0.5);
+      // Settings sits in the bar too (L3, 12/24/2026): beside Search, not on it, and the name stops short of it.
+      expect(Math.round(g.setW), 'Settings keeps its 44px').toBe(44);
+      expect(g.setRight, 'Settings ends before Search starts').toBeLessThanOrEqual(g.left + 0.5);
+      expect(g.textRight, 'the name stops short of Settings').toBeLessThanOrEqual(g.setLeft + 0.5);
     });
   }
 }

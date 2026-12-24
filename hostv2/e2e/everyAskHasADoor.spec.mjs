@@ -43,10 +43,10 @@ const SEAT = /\bseats?\b|\btables?\b/i;
 // card itself answers (a date field, option buttons, a stepper for the count): a visible, enabled, non-generic answer control in the card is the door.
 const CASES0 = [
   // F-R3-0: the owner's live case. 8 confirmed guests, none seated.
-  { k: 'seat', kind: 'goto', cta: /open seating/i, ask: /^Seat your guests\.$/, ev: () => quiet({ guests: guests(8, 'Yes') }), lead: 60, seatsUnseated: 8, fault: 'F-R3-0', job: SEAT },
-  { k: 'seat-one', kind: 'goto', cta: /open seating/i, ask: /^Seat your guests\.$/, ev: () => quiet({ guests: [...guests(7, 'Yes', { table: 1 }), { ...guests(8, 'Yes')[7] }] }), lead: 60, seatsUnseated: 1, fault: 'F-R3-0', job: SEAT },
+  { k: 'seat', kind: 'goto', lands: /^Who sits where$/, cta: /open seating/i, ask: /^Seat your guests\.$/, ev: () => quiet({ guests: guests(8, 'Yes') }), lead: 60, seatsUnseated: 8, fault: 'F-R3-0', job: SEAT },
+  { k: 'seat-one', kind: 'goto', lands: /^Who sits where$/, cta: /open seating/i, ask: /^Seat your guests\.$/, ev: () => quiet({ guests: [...guests(7, 'Yes', { table: 1 }), { ...guests(8, 'Yes')[7] }] }), lead: 60, seatsUnseated: 1, fault: 'F-R3-0', job: SEAT },
   // F-R3-1 (found by this audit's seed matrix): the RSVP nudge ask is drawn with the same headcount stepper.
-  { k: 'rsvp-nudge', kind: 'goto', cta: /^nudge the 8 who haven/i, ask: /^Nudge the 8 who haven’t replied\.$/, ev: () => quiet({ guests: guests(8, 'Pending', { invitedAt: '2026-12-01T10:00:00Z' }), rsvpDeadline: addDays(TODAY, -2) }), lead: 20, fault: 'F-R3-1', job: /\b(nudge|remind|guests?|invite|repl)/i },
+  { k: 'rsvp-nudge', kind: 'goto', lands: /^in place/, cta: /^nudge the 8 who haven/i, ask: /^Nudge the 8 who haven’t replied\.$/, ev: () => quiet({ guests: guests(8, 'Pending', { invitedAt: '2026-12-01T10:00:00Z' }), rsvpDeadline: addDays(TODAY, -2) }), lead: 20, fault: 'F-R3-1', job: /\b(nudge|remind|guests?|invite|repl)/i },
   { k: 'confirm-final-count', answer: 'count', ask: /^Confirm final guest count\.$/, ev: () => quiet({ guests: guests(8, 'Maybe') }), lead: 3 },
   { k: 'budget', answer: 'option', ask: /^How much do you want to spend\?$/, ev: () => quiet({ totalBudget: '' }), lead: 20 },
   { k: 'date', answer: 'field', ask: /^Add the day\.$/, ev: () => quiet({ date: '' }), lead: 0 },
@@ -56,18 +56,18 @@ const CASES0 = [
   { k: 'food-call', answer: 'option', ask: /^Who is running the grill\?$/, ev: () => quiet({ foodChoices: {} }), lead: 10 },
   { k: 'allergy', answer: 'option', ask: /^Who has a food allergy\?$/, ev: () => quiet({ dietaryNoted: false, allergiesNoted: false }), lead: 20 },
   { k: 'budget-over', kind: 'goto', ask: /^Bring the plan inside your budget\.$/, ev: () => quiet({ totalBudget: 300, budget: [{ id: 'b1', item: 'Food', amount: 900, paid: false }, { id: 'b2', item: 'Rentals', amount: 400, paid: false }] }), lead: 60 },
-  { k: 'vendor-pay', kind: 'goto', cta: /mark as paid/i, ask: /^Pay your caterer\.$/, ev: () => quiet({ vendors: [vend('v1', 'Caterer', 'Booked', { cost: 2000, payDueDate: addDays(TODAY, -3), balancePaid: false })] }), lead: 20 },
+  { k: 'vendor-pay', kind: 'goto', lands: /^in place/, cta: /mark as paid/i, ask: /^Pay your caterer\.$/, ev: () => quiet({ vendors: [vend('v1', 'Caterer', 'Booked', { cost: 2000, payDueDate: addDays(TODAY, -3), balancePaid: false })] }), lead: 20 },
   { k: 'vendor-coi', kind: 'goto', ask: /^Get proof Test Venue is insured\.$/, ev: () => quiet({ vendors: [vend('v1', 'Venue', 'Booked', { coiStatus: 'requested' })] }), lead: 20 },
   { k: 'decisions', kind: 'goto', ask: /^Settle your decisions\.$/, ev: () => quiet({ type: 'Birthday', name: 'Birthday' }), lead: 3 },
   // ROUND 4 (G2): the four asks round 3 could not reach, with seeds that suppress what outranks them (food calls answered, the date moved out of the
   // shopping window or the plan a trip with no shopping list). The engine ranks each of these FIRST; the hero used to drop two of them (F-R4-1).
-  { k: 'vendor-conflict', answer: 'option', cta: /open vendors/i, ask: /^Confirm early access or adjust arrival time\.$/, ev: () => quiet({ vendors: [vend('v1', 'Venue', 'Booked', { name: 'Test Venue', arrivalTime: '15:00' }), vend('v2', 'DJ', 'Booked', { name: 'Test DJ', arrivalTime: '13:00' })] }), lead: 20, fault: 'F-R4-1', job: /vendor|arriv|access/i },
+  { k: 'vendor-conflict', answer: 'option', lands: /^People you’re hiring$/, cta: /open vendors/i, ask: /^Confirm early access or adjust arrival time\.$/, ev: () => quiet({ vendors: [vend('v1', 'Venue', 'Booked', { name: 'Test Venue', arrivalTime: '15:00' }), vend('v2', 'DJ', 'Booked', { name: 'Test DJ', arrivalTime: '13:00' })] }), lead: 20, fault: 'F-R4-1', job: /vendor|arriv|access/i },
   { k: 'catering-count', answer: 'option', ask: /^Fix the catering count\.$/, ev: () => quiet({ catererCount: 30, vendors: [vend('v1', 'Catering', 'Booked', { name: 'Test Caterer' })] }), lead: 20, fault: 'F-R4-1', job: /cater|count|guest/i },
   // Booked but not confirmed ('Contracted') makes the caterer the ONE vendor gating readiness, so the 2026-07-18 ruling lets the confirm ask lead.
-  { k: 'vendor-confirm', answer: 'option', cta: /mark as locked in/i, ask: /^Confirm your caterer\.$/, ev: () => quiet({ vendors: [vend('v1', 'Catering', 'Contracted', { name: 'Test Caterer' })] }), lead: 20 },
-  { k: 'vendor-reconfirm', answer: 'option', cta: /mark as locked in/i, ask: /^Reconfirm your caterer\.$/, ev: () => quiet({ vendors: [vend('v1', 'Catering', 'Contracted', { name: 'Test Caterer' })] }), lead: 3 },
+  { k: 'vendor-confirm', answer: 'option', lands: /^in place/, cta: /mark as locked in/i, ask: /^Confirm your caterer\.$/, ev: () => quiet({ vendors: [vend('v1', 'Catering', 'Contracted', { name: 'Test Caterer' })] }), lead: 20 },
+  { k: 'vendor-reconfirm', answer: 'option', lands: /^in place/, cta: /mark as locked in/i, ask: /^Reconfirm your caterer\.$/, ev: () => quiet({ vendors: [vend('v1', 'Catering', 'Contracted', { name: 'Test Caterer' })] }), lead: 3 },
   // Flights: a destination plan, every call answered, one guest landing after the event starts.
-  { k: 'flights', kind: 'goto', cta: /open travel/i, ask: /lands after the event starts\.$/, ev: () => { const e = quiet({ type: 'Group Trip', name: 'Girls Trip', venueCity: 'Cancun', venueCountry: 'Mexico', isDestination: true, guestsStayOvernight: true, endDate: addDays(TODAY, 24), totalBudget: 3000 }); e.foodChoices = { ...e.foodChoices, dest_lodging: 'Guests book on their own', dest_transport: 'No, guests self-manage', dest_health: 'No', dest_travelmix: 'Most guests are traveling', money_plan: 'Everyone pays a deposit before anything is booked', split_rule: 'Evenly — everyone pays the same share', travel_booking: 'Everyone books their own flight or drive', golf: 'No golf on this trip' }; e.guests = guests(4, 'Yes', { table: 1 }).map((g, i) => ({ ...g, travel: { lodging: { status: 'booked' }, ...(i === 0 ? { air: { arriveDate: addDays(TODAY, 21), departDate: addDays(TODAY, 24) } } : {}) } })); return e; }, lead: 20, job: /travel|flight|air/i },
+  { k: 'flights', kind: 'goto', lands: /^Getting here$/, cta: /open travel/i, ask: /lands after the event starts\.$/, ev: () => { const e = quiet({ type: 'Group Trip', name: 'Girls Trip', venueCity: 'Cancun', venueCountry: 'Mexico', isDestination: true, guestsStayOvernight: true, endDate: addDays(TODAY, 24), totalBudget: 3000 }); e.foodChoices = { ...e.foodChoices, dest_lodging: 'Guests book on their own', dest_transport: 'No, guests self-manage', dest_health: 'No', dest_travelmix: 'Most guests are traveling', money_plan: 'Everyone pays a deposit before anything is booked', split_rule: 'Evenly — everyone pays the same share', travel_booking: 'Everyone books their own flight or drive', golf: 'No golf on this trip' }; e.guests = guests(4, 'Yes', { table: 1 }).map((g, i) => ({ ...g, travel: { lodging: { status: 'booked' }, ...(i === 0 ? { air: { arriveDate: addDays(TODAY, 21), departDate: addDays(TODAY, 24) } } : {}) } })); return e; }, lead: 20, job: /travel|flight|air/i },
   { k: 'lodging-call', answer: 'option', ask: /^How are guests staying\?$/, ev: () => quiet({ type: 'Group Trip', name: 'Girls Trip', venueCity: 'Cancun', venueCountry: 'Mexico', isDestination: true, guestsStayOvernight: true, endDate: addDays(TODAY, 24) }), lead: 20 },
 ];
 const CASES = CASES0.map((c) => ({ kind: 'answer', ...c }));
@@ -93,6 +93,7 @@ const UNSAFE = /\b(send|pay|paid|delete|remove|buy|sign out|subscribe|checkout|h
 async function boot(browser, { vp, ev, lead, look }) {
   const { ctx, page } = await newPage(browser, vp);
   const e = { ...ev }; if (e.date !== '') e.date = addDays(TODAY, lead);
+  await ctx.route((u) => !/^(127\.0\.0\.1|localhost)$/.test(u.hostname), (r) => r.abort());   // nothing leaves the machine: a bar key named "send" is pressed
   await page.clock.setFixedTime(new Date(TODAY + 'T10:00:00'));
   await page.addInitScript(([event, th]) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
@@ -127,21 +128,25 @@ const moved = (a, b) => a.url !== b.url || a.layers !== b.layers || a.title !== 
 // THE TOP BAR'S KEY (L3, 12/24/2026). The default look puts the ask's one primary key in the pane bar (.shell-cta), outside the hero card. It used to be found by
 // its WORDS (a `cta` regex: /open seating/, /open vendors/, /open travel/); the engine words that key itself ("Seat 8 more", "Send Test Venue the details", the
 // ask's own line) and the regex went stale. It is found by where it sits now, and a case's `cta` only says "this ask's key lives in the bar" (its words are not
-// matched). A safe key is PRESSED and must move the screen (a sheet, a view, the URL, the ask), like any other door; an UNSAFE-named one is counted by label.
-async function barDoor(page) {
+// matched). EVERY bar key is PRESSED, a "send" or "pay" one too (boot() aborts every request that leaves 127.0.0.1, so nothing real is sent; the keys open a
+// sheet), and where it lands must be the place the case names (`lands`, matched on the sheet's title, else the view, else the ask): a key that opens the wrong
+// sheet is not a door for this ask.
+async function barDoor(page, lands = null) {
   const k = page.locator('.shell-cta button.cta').first();
   if (!(await k.isVisible().catch(() => false)) || !(await k.isEnabled().catch(() => false))) return null;
   const name = ((await k.innerText().catch(() => '')) || '').replace(/\s+/g, ' ').trim();
-  if (UNSAFE.test(name)) return { name, how: 'primary action in the top bar (label, not pressed)' };
   const before = await stateOf(page);
   await k.click({ timeout: 4000 }).catch(() => {});
   await page.waitForTimeout(650);
   const after = await stateOf(page);
-  return moved(before, after) ? { name, how: 'primary action in the top bar (pressed)', landed: after.title || after.view || after.url } : null;
+  const landed = after.title || ('in place: ' + (after.ask !== before.ask ? after.ask : 'the card changed'));   // a sheet's title, else the ask advanced where it stood
+  if (!moved(before, after)) return null;
+  if (lands && !lands.test(landed)) return null;
+  return { name, how: 'primary action in the top bar (pressed)', landed };
 }
 
 // DEFINITION 5. Press the candidates in order; the first that goes somewhere or advances the job is the door.
-export async function findDoor(page, job = null, kind = 'goto', cta = null, answer = null) {
+export async function findDoor(page, job = null, kind = 'goto', cta = null, answer = null, lands = null) {
   const h = await readHero(page);
   if (!h.hasHero) return { applicable: false, ask: h.ask };
   const usable = h.cands.filter((c) => !GENERIC.test(c.name) || UNSAFE.test(c.name));
@@ -158,11 +163,11 @@ export async function findDoor(page, job = null, kind = 'goto', cta = null, answ
     const a = pool.find((c) => c.w >= 44 && c.h >= 20);
     if (a) result.door = { name: a.name || '(field)', how: 'in-place answer (' + answer + ')', small: a.h < 44 };
     // The default look moves the ask's primary action into the top bar (outside the hero card); a case that names it (cta) gets it counted by label.
-    else if (cta) { const bar = await barDoor(page); if (bar) result.door = bar; }
+    else if (cta) { const bar = await barDoor(page, lands); if (bar) result.door = bar; }
     return result;
   }
   // The default look moves the ask's primary action into the top bar (outside the hero card). A case that names it (cta) gets it counted, by label.
-  if (cta && !doors.length) { const bar = await barDoor(page); if (bar) { result.door = bar; return result; } }
+  if (cta && !doors.length) { const bar = await barDoor(page, lands); if (bar) { result.door = bar; return result; } }
   for (const c of doors.slice(0, 12)) {
     if (UNSAFE.test(c.name)) { result.unsafe.push(c.name); if (!result.door) result.door = { name: c.name, how: 'label (not pressed)' }; continue; }
     const before = await stateOf(page);
@@ -192,12 +197,13 @@ for (const c of CASES) for (const [vk, look] of [['D', LOOKS[0]], ['IP', LOOKS[1
       expect(h.ask, 'the seed reaches the ask this case is about').toMatch(c.ask);
       // def 6: counts the screen states agree with the seed
       if (c.seatsUnseated != null) for (const f of seatCounts(h.full)) expect(f.n, `"${f.text}" disagrees with the seed (${c.seatsUnseated} unseated)`).toBe(c.seatsUnseated);
-      const d = await findDoor(page, c.job || null, c.kind, c.cta || null, c.answer || null);
+      const d = await findDoor(page, c.job || null, c.kind, c.cta || null, c.answer || null, c.lands || null);
       expect(d.error || null, 'the case declares what its answer is').toBeNull();
       test.info().annotations.push({ type: 'elsewhere', description: JSON.stringify(d.elsewhere) });
       test.info().annotations.push({ type: 'door', description: JSON.stringify({ door: d.door, pressed: d.pressed, cands: d.candidates }) });
       if (process.env.ASKDOOR_LOG) console.log('ASKDOOR ' + c.k + ' ' + vk + ' ' + look.k + ' ' + JSON.stringify({ door: d.door, pressed: d.pressed, cands: d.candidates, elsewhere: d.elsewhere }));
       expect(d.applicable, 'a hero is on the screen').toBe(true);
+      if (d.door && /top bar/.test(d.door.how)) expect(c.lands, `the case must name where its bar key lands (it landed on "${d.door.landed}")`).toBeTruthy();
       if (d.door && d.door.small) test.info().annotations.push({ type: 'small door', description: d.door.name });
       expect(d.door, `DEFINITION 5: "${d.ask}" names a job and no control >= 44px goes anywhere or advances it. candidates: ${JSON.stringify(d.candidates)}; elsewhere on the screen: ${JSON.stringify(d.elsewhere)}; pressed: ${JSON.stringify(d.pressed)}`).not.toBeNull();
     } finally { await ctx.close(); }
@@ -277,8 +283,14 @@ test('the top bar key is the door of a default-look ask, and with it removed the
   try {
     const d = await findDoor(a.page, c.job, c.kind, c.cta, null);
     expect(d.door, 'the bar key is a door').not.toBeNull();
-    expect(d.door.how, 'it was pressed, not read by its label').toMatch(/pressed/);
+    expect(d.door.how, 'it was pressed, not read by its label').toMatch(/\(pressed\)/);
   } finally { await a.ctx.close(); }
+  // the same key, a case that names another landing: it opens "Who sits where", not "Getting here", so it is no door for that ask.
+  const w = await boot(browser, { vp: VP.D, ev: c.ev(), lead: c.lead, look: LOOKS[2] });
+  try {
+    const wrong = await findDoor(w.page, c.job, c.kind, c.cta, null, /^Getting here$/);
+    expect(wrong.door, 'a bar key that lands on a different sheet than the case names is not a door').toBeNull();
+  } finally { await w.ctx.close(); }
   const b = await boot(browser, { vp: VP.D, ev: c.ev(), lead: c.lead, look: LOOKS[2] });
   try {
     await b.page.evaluate(() => document.querySelectorAll('.shell-cta').forEach((e) => e.remove()));

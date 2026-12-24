@@ -11062,9 +11062,10 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 /* THE SMALL TITLE (UX_12 §2, render 12/5/2026): the phone's Next step names
    its event on one line once the large title has scrolled away. Over the top
    of the page, not in the flow, so nothing moves when it shows; 44px tall,
-   the page color and the tab bar's hairline. Its right 64px clear the Search
-   row's slot (UX_12, the 44px round button at the top right of every phone
-   tab): the name is centered between equal insets and never runs under it. */
+   the page color and the tab bar's hairline. Its insets (--ctitle-keys, 116px)
+   clear the two 44px round keys at the top right of every phone tab (Settings,
+   then Search, UX_12): the name is centered between equal insets and never runs
+   under either. */
 .stagewrap[data-shell="new"]{ --ctitle-h:44px; --ctitle-edge:20px; --ctitle-keys:calc(var(--ctitle-edge) + 2 * var(--ctitle-h) + var(--sp-2)); }
 .stagewrap[data-shell="new"] > .shell-ctitle{ position:absolute; top:0; left:0; right:0; z-index:31; box-sizing:border-box;
   height:calc(var(--ctitle-h) + env(safe-area-inset-top,0px)); padding:env(safe-area-inset-top,0px) var(--ctitle-keys) 0;
