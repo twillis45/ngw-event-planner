@@ -63,14 +63,18 @@ describe('Thanksgiving: who cooks', () => {
 
 describe('every step that names a call', () => {
   const linked = [];
+  // A step shown only for some answers (`whenChoice`) is seeded with an answer that shows it.
+  const shownBy = {};
   for (const pb of ALL_PLAYBOOKS) {
-    for (const t of (pb.tasks || [])) if (t && Array.isArray(t.answeredBy)) linked.push([pb.type, t.id, t.answeredBy]);
+    for (const t of (pb.tasks || [])) if (t && Array.isArray(t.answeredBy)) { linked.push([pb.type, t.id, t.answeredBy]); if (t.whenChoice) shownBy[`${pb.type}:${t.id}`] = t.whenChoice; }
   }
 
   test('the decide steps are linked', () => {
     expect(linked.map(([type, id]) => `${type}:${id}`).sort()).toEqual([
       'Bachelor Party:t_split', 'Bachelorette Party:t_costsplit',
-      'Friendsgiving:t_money', 'Friendsgiving:t_model', "New Year's Eve Party:t_model",
+      'Friendsgiving:t_money', 'Friendsgiving:t_model',
+      // c2407271b (12/13) split diets from allergies; fb7316eaf made the diets call a linked step.
+      'Friendsgiving:t_diet_route', 'Thanksgiving Hosting:t_diet_route', "New Year's Eve Party:t_model",
       'Reunion:t-decide-food',
       'Sunday Dinner:t-pick-main', 'Thanksgiving Hosting:t_model', 'Wedding:t_budget',
       // 11/21/2026, later: seven checklist calls the audit found, and fifteen
@@ -87,7 +91,8 @@ describe('every step that names a call', () => {
   test.each(linked)('%s %s names real calls, and clears once they are picked', (type, taskId, ids) => {
     const decs = getPlaybook(type).decisions || [];
     for (const id of ids) expect(decs.some((d) => d.id === id)).toBe(true);
-    const picks = Object.fromEntries(ids.map((id) => [id, decs.find((d) => d.id === id).options[0]]));
+    const when = shownBy[`${type}:${taskId}`];
+    const picks = Object.fromEntries(ids.map((id) => [id, when && when.id === id ? when.in[0] : decs.find((d) => d.id === id).options[0]]));
     const ev = seed(type, picks);
     const t = step(ev, taskId);
     expect(t).toBeTruthy();
