@@ -162,7 +162,10 @@ describe('the shell wiring (draft sheet)', () => {
 
   test('the shell records the SERVER answer, never an optimistic success', () => {
     const fn = fnAfter('const sendEmailNow = ', 'const sendChip');
-    expect(fn).toMatch(/recordEmailSend\([^)]*'sending'/);
+    // 5749a80db (12/18): one writer, `noteEmail`, records every email's ledger line; the send calls it.
+    expect(fn).toMatch(/noteEmail\([^)]*'sending'/);
+    // …and that one writer is what records the ledger line, so the call above is not a no-op.
+    expect(SHELL).toMatch(/const noteEmail = [^]*?sendLedger: recordEmailSend\(event\.sendLedger/);
     expect(fn).toMatch(/deliver_email: true/);
     // The accepted/failed branch reads the delivery metadata the backend
     // patched — it never assumes ok from a 200.
