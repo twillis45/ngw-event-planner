@@ -2179,11 +2179,13 @@ export default function HostShellV2() {
   // asking is in the words, because the app already stops — saying so
   // would describe our behavior back to the host instead of naming
   // theirs.
-  const sortVenueBtn = (
-    <button className="mini" onClick={() => patchEvent(
+  // `lit` (the hero's kind-of-place ask only; owner 12/24/2026, "Next step can be an input"): not knowing the kind is the host's answer, so the park is
+  // the lit key and says "Not sure yet" (lib/litPick NOT_SURE_YET); the write stays parkVenuePatch. Elsewhere the quiet "I’ll sort this".
+  const sortVenueBtn = (lit = false) => (
+    <button className={lit ? 'cta' : 'mini'} onClick={() => patchEvent(
       parkVenuePatch(event),
       'Parked — the plan will stop leading with the venue.')}
-    >I’ll sort this</button>
+    >{lit ? NOT_SURE_YET : 'I’ll sort this'}</button>
   );
   const renderVenueCapture = ({ ctaClass = 'cta', wrapStyle = { display: 'flex', gap: 'var(--sp-2)', marginTop: 10, alignItems: 'flex-end' }, wrapClass, autoFocus = false, placeOnly = false, town = false } = {}) => (
     <>
@@ -2263,7 +2265,7 @@ export default function HostShellV2() {
             if (venueFor(event).isSet) return null;
             const searchUrl = venueSearchUrl(event);
             const inquiry = draftVenueInquiry(event, profile);
-            if (!searchUrl && !inquiry) return sortVenueBtn;
+            if (!searchUrl && !inquiry) return sortVenueBtn();
             return (
               <div data-venue-help className="actions-row" style={{ marginTop: 0, marginBottom: 0, flexWrap: 'wrap' }}>
                 {searchUrl && (
@@ -2279,7 +2281,7 @@ export default function HostShellV2() {
                 {/* ONE ROW, NOT TWO (live check, 11/17/2026): "I'll sort this"
                     sat alone under the help row although both fit side by
                     side at 390px (179 + 99 + 8 of 308). */}
-                {sortVenueBtn}
+                {sortVenueBtn()}
               </div>
             );
           })()}
@@ -12165,7 +12167,7 @@ export default function HostShellV2() {
               resolved by there being a single control. */}
           {/* THE KIND BEFORE THE PLACE (owner 12/20/2026): nothing said about it, so the hero asks the kind (the Venue page's own keys, one list) and the name field comes after. */}
           {venueFor(event).kindState === 'unanswered'
-            ? <>{renderVenueKinds()}<div style={{ marginTop: 'var(--sp-2)' }}>{sortVenueBtn}</div></>
+            ? <>{renderVenueKinds()}<div className={lit ? 'actions-row' : undefined} style={{ marginTop: 'var(--sp-2)' }}>{sortVenueBtn(lit)}</div></>
             : renderVenueCapture({ ctaClass: lit ? 'cta' : 'mini', wrapClass: 'actions-row', wrapStyle: { alignItems: 'flex-end', marginTop: 'var(--sp-2)' }, autoFocus: true })}
         </>
       );
