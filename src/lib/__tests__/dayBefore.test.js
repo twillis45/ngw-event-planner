@@ -43,7 +43,7 @@ test('vendor section: suppressed when vendorless; first-undone row when gaps', (
   const none = buildDayBeforePlan(ev());
   expect(none.sections.find(s => s.key === 'vendors')).toBeUndefined();
   const gaps = buildDayBeforePlan(ev({ vendors: [
-    { id: 'v1', name: 'Anacostia Frame & Film', status: 'Confirmed', arrivalTime: '12:00' },
+    { id: 'v1', name: 'Anacostia Frame & Film', status: 'Confirmed', arrivalTime: '12:00', reconfirmed72: true },
     { id: 'v2', name: 'Beltway Sound Collective', status: 'Quoted' },
   ] }));
   const vsec = gaps.sections.find(s => s.key === 'vendors');
@@ -58,7 +58,9 @@ test('vendor section: suppressed when vendorless; first-undone row when gaps', (
 // gaps and green "Everyone you hired is locked in" while a Confirm action was still
 // live on the vendor sheet — the two surfaces contradicted each other.
 test('vendor section: booked-but-not-confirmed still counts as open (no false "locked in")', () => {
-  const clean = { depositAmt: 0, depositPaid: true, coiStatus: 'ok', arrivalTime: '12:00' };
+  // f149f1c89 (12/11): the day before sits inside the 72-hour reconfirm window, so "locked in" also
+  // needs `reconfirmed72: true` (the field the sweep card counts).
+  const clean = { depositAmt: 0, depositPaid: true, coiStatus: 'ok', arrivalTime: '12:00', reconfirmed72: true };
   const plan = buildDayBeforePlan(ev({ vendors: [
     { id: 'v1', name: 'Anacostia Frame & Film', status: 'Confirmed', ...clean },
     // nothing left EXCEPT the confirm itself — the exact over-claim state
@@ -75,6 +77,19 @@ test('vendor section: booked-but-not-confirmed still counts as open (no false "l
     { id: 'v2', name: 'Beltway Sound Collective', status: 'Confirmed', ...clean },
   ] }));
   expect(done.sections.find(s => s.key === 'vendors').open).toBe(0);
+});
+
+// f149f1c89 (12/11): a Confirmed vendor with everything else clear is still open until the
+// 72-hour reconfirm is answered, so the row never says "locked in" over an unreconfirmed vendor.
+test('vendor section: a confirmed vendor who has not reconfirmed is open', () => {
+  const clean = { depositAmt: 0, depositPaid: true, coiStatus: 'ok', arrivalTime: '12:00', status: 'Confirmed' };
+  const plan = buildDayBeforePlan(ev({ vendors: [
+    { id: 'v1', name: 'Anacostia Frame & Film', ...clean, reconfirmed72: true },
+    { id: 'v2', name: 'Beltway Sound Collective', ...clean },
+  ] }));
+  const vsec = plan.sections.find(s => s.key === 'vendors');
+  expect(vsec.open).toBe(1);
+  expect(vsec.route).toEqual({ tab: 'Vendors', vendorId: 'v2' });
 });
 
 test('rain: saved plan is stop-worrying; missing routes to the shared rain target', () => {
@@ -192,7 +207,7 @@ describe('the copy tells the truth about WHICH day it is', () => {
 test('the people-you’re-counting-on row counts the hired vendors the board and the sheet count', () => {
   const { vendorCounts } = require('../workstreams');
   const vendors = [
-    { id: 'v1', name: 'Elm Court Catering', category: 'Catering', status: 'Confirmed', arrivalTime: '15:00' },
+    { id: 'v1', name: 'Elm Court Catering', category: 'Catering', status: 'Confirmed', arrivalTime: '15:00', reconfirmed72: true },
     { id: 'v2', name: 'Springfield Sound', category: 'DJ', status: 'Deposit Paid', arrivalTime: '16:00' },
     { id: 'v3', name: 'Maple Rentals', category: 'Rentals', status: 'Quoted' },
     { id: 'h1', name: 'Cousin Dana — folding tables', category: 'Rentals', isInformal: true },
@@ -200,7 +215,7 @@ test('the people-you’re-counting-on row counts the hired vendors the board and
   ];
   const row = buildDayBeforePlan(ev({ vendors })).sections.find((s) => s.key === 'vendors');
   expect(vendorCounts({ vendors }).total).toBe(3);
-  expect(row.detail).toBe('2 of 3 still need a confirm, arrival time, or paperwork.');
+  expect(row.detail).toBe('2 of 3 still need a confirm, reconfirm, arrival time, or paperwork.');
   expect(row.open).toBe(2);
   expect(row.route).toEqual({ tab: 'Vendors', vendorId: 'v2' });
 });
