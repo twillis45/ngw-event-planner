@@ -2,6 +2,14 @@
   {
     "date": "2026-12-23",
     "through": "next",
+    "headline": "The iPad sidebar keeps Search and Settings in view",
+    "bullets": [
+      "On an iPad held sideways, Search, Feeling stuck? and Settings stay at the bottom of the sidebar while the keys scroll above them. Every key is still one scroll away."
+    ]
+  },
+  {
+    "date": "2026-12-23",
+    "through": "next",
     "headline": "Helpers are counted as people",
     "bullets": [
       "The board counts helpers as people, so a plan with three helpers reads \u201cHelpers 0 of 3\u201d, however many jobs they hold.",
