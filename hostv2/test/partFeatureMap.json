@@ -3151,7 +3151,7 @@
    "id": "day-overlaps",
    "part": "day",
    "home": "row",
-   "where": "Warning line above the run of show",
+   "where": "Warning line above the day’s schedule",
    "anchor": {
     "file": "src/DayPage.jsx",
     "contains": "moment overlaps' : 'moments overlap'} another on"
@@ -3375,7 +3375,7 @@
    "id": "day-ros-basis",
    "part": "day",
    "home": "row",
-   "where": "Where the run of show came from",
+   "where": "Where the day’s schedule came from",
    "anchor": {
     "file": "src/DayPage.jsx",
     "contains": "rosBasis.text"
