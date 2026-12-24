@@ -928,6 +928,13 @@ function Panel({ on, children }) {
   return on ? <div className="panel">{children}</div> : <>{children}</>;
 }
 
+// WHERE FOCUS GOES WHEN A CARD CLOSES (one home for the numbers and the lookup the sheet effect reads).
+// A press this fresh is what opened the card; a card closed back to its page waits one beat for the page to leave its inert state.
+const TRIGGER_FRESH_MS = 2500;
+const PAGE_RETURNS_MS = 60;
+// A part page's ⋯ key: the way back to a card opened from one of its menu rows (those rows are gone once the card is).
+const partMoreKey = (page) => (page ? [...document.querySelectorAll('[data-parts-kit="' + page + '"] button')].find((b) => b.getAttribute('aria-label') === 'More') : null);
+
 // TWO BARS PINNED IN ONE SCROLLER (live check v2026.12.05.2, 390): a bar
 // pinned inside a block that already has a pinned bar must pin under it, not
 // at the same top, or the outer one (drawn over it) hides it whole. The outer
@@ -7303,8 +7310,9 @@ export default function HostShellV2() {
     }
   }, [sheet]); // eslint-disable-line react-hooks/exhaustive-deps
   const lastTriggerRef = useRef({ el: null, t: 0 });
+  const lastPressRef = useRef({ el: null, t: 0 });   // the last key pressed anywhere, in a dialog too: a card closed back to its page gives focus to the key that opened it
   useEffect(() => {
-    const rec = (e) => { const t = e.target && e.target.closest && e.target.closest('button, a[href], [role="button"], summary'); if (t && !t.closest('[role="dialog"]')) lastTriggerRef.current = { el: t, t: Date.now() }; };
+    const rec = (e) => { const t = e.target && e.target.closest && e.target.closest('button, a[href], [role="button"], summary'); if (t) lastPressRef.current = { el: t, t: Date.now() }; if (t && !t.closest('[role="dialog"]')) lastTriggerRef.current = { el: t, t: Date.now() }; };
     document.addEventListener('pointerdown', rec, true); document.addEventListener('focusin', rec, true);
     return () => { document.removeEventListener('pointerdown', rec, true); document.removeEventListener('focusin', rec, true); };
   }, []);
@@ -7975,10 +7983,13 @@ export default function HostShellV2() {
     // by the time this effect runs an autofocus field in the new sheet (Ask) already holds focus, and Safari never focuses a button on a click.
     const trig = lastTriggerRef.current;
     const a0 = document.activeElement;
-    if (trig.el && document.contains(trig.el) && Date.now() - trig.t < 2500) sheetOpenerRef.current = trig.el;
+    if (trig.el && document.contains(trig.el) && Date.now() - trig.t < TRIGGER_FRESH_MS) sheetOpenerRef.current = trig.el;
     else if (a0 && a0 !== document.body && !(a0.closest && a0.closest('[role="dialog"]'))) sheetOpenerRef.current = a0;
     const opener = sheetOpenerRef.current;
     const sheetKindForFocus = sheet.kind;
+    const sheetFrom = sheet.from;
+    const press = lastPressRef.current;
+    const pageKey = sheet.from && press.el && !(sheetRef.current && sheetRef.current.contains(press.el)) && Date.now() - press.t < TRIGGER_FRESH_MS ? press.el : null;
     const el = sheetRef.current;
     // Move focus into the dialog on open — but never yank it from a child that
     // already claimed focus (an autoFocus input in the sheet body).
@@ -8023,15 +8034,21 @@ export default function HostShellV2() {
       // open from voice/routes with no real DOM trigger).
       // preventScroll: the opener is usually a rail tile, and the rail is a panel that scrolls on its own. A tile pressed after the list was scrolled
       // away from the opener made this focus() scroll the panel to bring the OPENER back (owner 12/15/2026: "some tiles when pressed scroll to top").
-      if (sheetNowRef.current) return; // a swap to another sheet: the new effect keeps the opener
+      if (sheetNowRef.current) {   // a swap to another sheet: the new effect keeps the opener
+        // CLOSED BACK TO ITS OWN PAGE (Done or Escape on a card opened from a part page): that page is not a swap, it is where she was. It draws no
+        // focus of its own, so focus went to the body (spaceSheetIsRebuilt, 15 cells). It goes to the key that opened the card, or the page's ⋯ when
+        // that key was a row of the ⋯ menu, which is gone by now.
+        if (sheetNowRef.current === sheetFrom) setTimeout(() => { const back = pageKey && document.contains(pageKey) ? pageKey : partMoreKey(partOf(sheetFrom)); if (back) focusKeepScroll(back); }, PAGE_RETURNS_MS);
+        return;
+      }
       sheetOpenerRef.current = null;
       if (opener && opener !== document.body && typeof opener.focus === 'function' && document.contains(opener)) focusKeepScroll(opener);
       // Space, seats & helpers is opened from its part page's More menu, which has closed by now: its opener is gone, so focus
       // goes to the More key it came from rather than to the body (owner 12/15/2026, rebuilt sheet).
       else if (sheetKindForFocus === 'space') {
-        const more = [...document.querySelectorAll('[data-parts-kit="space"] button')].find((b) => b.getAttribute('aria-label') === 'More');
+        const more = partMoreKey('space');
         // after the part page under the sheet has left its inert state (it re-renders once the sheet is gone)
-        if (more) setTimeout(() => focusKeepScroll(more), 60);
+        if (more) setTimeout(() => focusKeepScroll(more), PAGE_RETURNS_MS);
       }
     };
   }, [sheet]);
