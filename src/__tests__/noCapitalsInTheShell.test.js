@@ -37,8 +37,9 @@ const componentCapitals = (name, src) => {
     const code = rest.replace(/\/\/.*$/, '');
     if (/const STATUS_WORD = /.test(code)) return;
     if (/textTransform\s*:\s*['"]uppercase|text-transform\s*:\s*uppercase/.test(code)) out.push(`${name}:${i + 1} sets uppercase`);
-    // Words typed in capitals: a JSX text node, or a quoted label of two or more capital words.
-    const texts = [...code.matchAll(/>\s*([^<>{}]*[A-Z]{3,}[^<>{}]*)\s*</g)].map((m) => m[1])
+    // Words typed in capitals: a JSX text node (a `>` that closes a tag: not the `>=` or `=>` operator, whose
+    // right side is code like `named >= FIND_FROM && <input`), or a quoted label of two or more capital words.
+    const texts = [...code.matchAll(/(?<![=>])>(?!=)\s*([^<>{}]*[A-Z]{3,}[^<>{}]*)\s*</g)].map((m) => m[1])
       .concat([...code.matchAll(/'([A-Z][A-Z’'?,&·:—-]*(?: [A-Z][A-Z’'?,&·:—-]*)+)'/g)].map((m) => m[1]));
     // A label built with the "·" separator, like 'BEHIND · ' + time (The Day,
     // 12/2/2026): a capital word inside it is a label typed in capitals.
@@ -100,6 +101,8 @@ describe('the components set no capitals', () => {
     expect(componentCapitals('x', "' · NOW · you run this'")).toHaveLength(1);
     expect(componentCapitals('x', "'Behind · ' + t")).toHaveLength(0);
     expect(componentCapitals('x', "'RSVP · by Friday'")).toHaveLength(0);
+    expect(componentCapitals('x', "{named >= FIND_FROM && <input />}")).toHaveLength(0);
+    expect(componentCapitals('x', "{go(() => FIND_FROM) && <b>a</b>}")).toHaveLength(0);
     expect(componentCapitals('x', "/* a note:\n  '225 DAYS · RETIREMENT'\n*/ <p>Fine</p>")).toHaveLength(0);
   });
 });
