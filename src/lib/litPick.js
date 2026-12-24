@@ -81,3 +81,11 @@ export function holdPatch(event, id, on, leadDays) {
 
 /** The queue's actions less the ones the host put on hold today (a pseudo-action's id is the call's own id). */
 export const unheldActions = (actions, event) => (actions || []).filter((a) => !(a && isHeld(event, a.id)));
+
+// ─── THE LIT KEY OF AN INPUT ASK (owner rulings 12/24/2026, "Next step can be an input") ──────────────────
+// "Every Next step has one lit key, and it commits the answer: it names our pick or her entry, waits with
+// its reason printed when it has neither, and is never a guess about a fact only she knows." The count asks
+// read ONE rule here: the lit key sets the confirmed yeses; with no yes yet, the number planned around.
+// WORDING — proposed 12/24/2026 for the Opus wording review (STANDARDS 12); not final until it signs off.
+export const LOCK_COUNT_WAITING = 'Lock the count';
+export const LOCK_COUNT_WHY = 'Pick or type a number first.';

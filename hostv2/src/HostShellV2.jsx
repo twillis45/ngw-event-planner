@@ -73,7 +73,7 @@ import { explainEvidence } from '@app/lib/decisionEvidence'; // "why this?" — 
 import { moneyRange } from '@app/lib/moneyRange';
 import { isOrderVendor, orderWay } from '@app/lib/orderVendor'; // a range whose ends match is one figure — see src/lib/moneyRange.js
 import { boardDecisionND, foodDecisionND, blockerDecisionND, foodPanelQuestion, FOOD_SOURCING_OPTIONS } from '@app/lib/decisionND';
-import { litPickFor, holdPatch, isHeld, unheldActions, NOT_ANSWERED_YET } from '@app/lib/litPick';
+import { litPickFor, holdPatch, isHeld, unheldActions, NOT_ANSWERED_YET, LOCK_COUNT_WAITING, LOCK_COUNT_WHY } from '@app/lib/litPick';
 import { questionFrom, normalizeAsk } from '@app/lib/askVoice'; // the final ask boundary — one terminal mark, never '??'
 import { askFitProps, keepHyphenatedWhole } from './askSize.js'; // the headline's size fits its column and the screen, one place (owner 12/15/2026)
 import { showsReplyTracking } from '@app/lib/guestMode';
@@ -12226,15 +12226,16 @@ export default function HostShellV2() {
               the engine's done-condition actually reads; the ask dissolves and the
               next thing rises (the F27 loop). Count-mode only — a roster's final
               number comes from replies, not a typed lock. */}
-          {event.guestMode !== 'list' && guestN > 0 && (
+          {event.guestMode !== 'list' && (
             <CtaRow>
-              <button className="cta" onClick={() => {
+              <button className="cta" {...whyOff('why-lock-count', guestN <= 0, LOCK_COUNT_WHY)} onClick={() => {
                 // Answering the ask advances the loop (W14b): the engine stops
                 // generating this action once guestCount is set, but the session
                 // mark makes the roll immediate, same as every decision settle.
                 settleAndSetDown(a && a.id ? a.id : null, () => patchEvent({ guestCount: guestN, guestEstimate: guestN, guestCountSource: 'host' },
                   guestN + ' locked in — food, seats, and buys now size from it.'));
-              }}>Lock {guestN} in</button>
+              }}>{guestN > 0 ? 'Lock ' + guestN + ' in' : LOCK_COUNT_WAITING}</button>
+              <WhyOff id="why-lock-count" off={guestN <= 0}>{LOCK_COUNT_WHY}</WhyOff>
             </CtaRow>
           )}
           {/* DRIFT BRIDGE (W14): when the caterer's number disagrees with the confirmed
