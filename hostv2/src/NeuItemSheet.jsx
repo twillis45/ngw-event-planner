@@ -7,6 +7,7 @@
 // list sheet is inert, so Tab and taps stay here and Escape closes only this.
 import { focusKeepScroll } from './focusKeepScroll.js';
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import useSiblingNav from './useSiblingNav';
 import SiblingNav from './SiblingNav.jsx';
@@ -51,7 +52,7 @@ export default function NeuItemSheet({ title, onClose, children, foot, ids = nul
     };
   }, []);
 
-  return (
+  const view = (
     <>
       <div className="sheet-scrim neu-item-scrim" onClick={() => close.current()} />
       <div className="sheet neu-item-sheet" role="dialog" aria-modal="true" aria-labelledby="neu-item-title" data-shop-item-sheet tabIndex={-1} ref={root} {...swipe}>
@@ -68,4 +69,9 @@ export default function NeuItemSheet({ title, onClose, children, foot, ids = nul
       </div>
     </>
   );
+  // Every placement rule for a sheet (the rail's offset, the docked card's column) is written against the stage, so a sheet drawn from inside a
+  // page column (the hiring page's paste sheet) took the stage's `left` inside a column a third as wide and was 0px wide (HR10, 1024). Drawn from the
+  // stage, as the shell draws its own sheets: one place a sheet is laid out from.
+  const stage = typeof document !== 'undefined' ? document.querySelector('.stagewrap') : null;
+  return stage ? createPortal(view, stage) : view;
 }

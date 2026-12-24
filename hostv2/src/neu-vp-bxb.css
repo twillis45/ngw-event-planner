@@ -136,8 +136,8 @@
 [data-neu][data-neu][data-parts-beside] .gk.gk-v2[data-beside] > .tablet{
   inset:var(--neu-sp-gap) 0 var(--neu-sp-gap) var(--neu-sp-gapWide); border-radius:var(--neu-r-hero); background:var(--neu-c-page); box-shadow:var(--neu-raise); overflow:hidden;
 }
-[data-neu][data-neu][data-parts-beside] .sheet{ border-left:0; overflow:visible; }
-[data-neu][data-neu][data-parts-beside] .sheet > .sheet-body{
+[data-neu][data-neu][data-parts-beside] > .sheet[aria-modal="false"]{ border-left:0; overflow:visible; }
+[data-neu][data-neu][data-parts-beside] > .sheet[aria-modal="false"] > .sheet-body{
   margin:var(--neu-sp-gap) var(--neu-sp-gapWide) var(--neu-sp-gap) var(--neu-sp-gapWide); border-radius:var(--neu-r-hero); background:var(--neu-c-page); box-shadow:var(--neu-raise); overflow:auto;
 }
 [data-neu][data-parts-beside] .sheet-body:has(> .vcard.open) > .sheet-head strong,
@@ -152,8 +152,8 @@
 [data-neu][data-neu][data-parts-beside="vendors"] .gk.gk-v2[data-beside] > .tablet{ inset:var(--bx-y) 0 var(--bx-y) var(--neu-sp-gapWide); }
 /* the page sits one gap inside its plate (neuAudit R3 read 0px: the page was absolutely placed to the plate's edge) */
 [data-neu][data-neu][data-neu][data-parts-beside="vendors"] .gk.gk-v2[data-beside] > .tablet > .gk-app{ top:var(--neu-sp-gap); bottom:var(--neu-sp-gap); left:var(--neu-sp-gap); right:var(--neu-sp-gap); width:auto; height:auto; }
-[data-neu][data-neu][data-parts-beside="vendors"] .sheet > .sheet-body{ margin:var(--bx-y) calc(var(--bx-r) - var(--bx-off)) var(--bx-y) var(--neu-sp-gapWide); }
-[data-neu][data-neu][data-parts-beside="vendors"] .sheet{ left:calc(var(--bx-s) + var(--parts-list-w) - var(--bx-off)); right:0; width:auto; }
+[data-neu][data-neu][data-parts-beside="vendors"] > .sheet[aria-modal="false"] > .sheet-body{ margin:var(--bx-y) calc(var(--bx-r) - var(--bx-off)) var(--bx-y) var(--neu-sp-gapWide); }
+[data-neu][data-neu][data-parts-beside="vendors"] > .sheet[aria-modal="false"]{ left:calc(var(--bx-s) + var(--parts-list-w) - var(--bx-off)); right:0; width:auto; }
 /* the page's own Back and the 60px bar band behind it are not needed: the sidebar is the way out, and the roles, the suggestions and a vendor keep theirs (data-inner) */
 [data-neu][data-neu][data-parts-beside="vendors"] .gk.gk-v2[data-beside]:not([data-inner]) .navbar{ display:none; }
 [data-neu][data-neu][data-parts-beside="vendors"] .gk.gk-v2[data-beside]:not([data-inner]) .gk-app::before{ display:none; }

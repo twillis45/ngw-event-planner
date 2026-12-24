@@ -10627,8 +10627,8 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
    (--parts-beside-x) and nothing dims the list, so another row swaps the card
    in place. A hairline between them, as between the sidebar and the page. */
 .stagewrap[data-parts-beside]{ --parts-list-w:clamp(360px, calc((100vw - var(--rail-w)) * .4), 440px); }
-.stagewrap[data-parts-beside] .sheet-scrim{ display:none; }
-.stagewrap[data-parts-beside] .sheet{
+.stagewrap[data-parts-beside] > .sheet-scrim:not(.neu-item-scrim){ display:none; }
+.stagewrap[data-parts-beside] > .sheet[aria-modal="false"]{
   left:var(--parts-beside-x, calc(var(--rail-w) + var(--sp-5) + var(--parts-list-w)));
   border-left:1px solid var(--line-soft); box-shadow:none;
   /* A column, not a card rising over the board: it is simply there. A zero
@@ -10637,7 +10637,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
   animation-duration:0s;
 }
 /* Nothing to drag: a column does not slide away. Done and Escape close it. */
-.stagewrap[data-parts-beside] .sheet-grabber{ display:none; }
+.stagewrap[data-parts-beside] > .sheet[aria-modal="false"] .sheet-grabber{ display:none; }
 /* The list's own sheets (More, a nudge) dim and sit over the whole screen,
    card included, the way they sit over the page alone. */
 .gk.gk-v2[data-beside]:has(.scrim){ z-index:55; }
