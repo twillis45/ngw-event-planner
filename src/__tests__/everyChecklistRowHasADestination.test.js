@@ -61,7 +61,13 @@ const SHELL_KINDS = new Set(['air', 'budget', 'costshare', 'crabs', 'date', 'dec
 // ("Check that you both have an ID airport security accepts", "Pack, and download your
 // travel documents") and Birthday age bands add one (the grown-up bands' "Serve food
 // throughout... line up safe rides home"); they keep no button rather than a wrong one.
-const NO_DESTINATION_CEILING = 119;
+// 119 -> 124 (12/24/2026, owner approved, measured 124 by this test at a0816dd12): the Brunch playbook's prep-ahead
+// rows have nothing to open, all `target: 'none'` in src/lib/playbooks/data/brunch.js: t_assemble ("Assemble the
+// strata or frittata mix and refrigerate it unbaked"), t_french_toast ("Assemble the French toast bake and refrigerate
+// it overnight"), t_fruit ("Cut melon, pineapple and grapes (berries wait for the morning)"), t_chill ("Chill the
+// sparkling wine and the juice") and t_table ("Set the buffet in order: plates, the egg dish, the meat, the sweet dish,
+// fruit, napkins and cutlery; drinks on their own table"). This is a shrink-only ratchet: from 124 it only moves DOWN.
+const NO_DESTINATION_CEILING = 124;
 
 const ev = (type) => ({ id: 'dest', type, date: '2026-12-31', guestEstimate: 20, guestMode: 'count', guestCountSource: 'host',
   venue: 'Home', venueKind: 'home', venueCity: 'Austin, TX' });
