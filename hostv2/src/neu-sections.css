@@ -72,6 +72,9 @@
   box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-accent) 55%, transparent);
 }
 [data-neu] .optlist .optsub{ grid-column:2; margin-left:0; text-align:left; }
+/* 200% ZOOM: beside the dot and indented, the note's column was narrower than its own unwrapping words ("$13 a head" ran 24px past
+   the tile at 188). It takes the whole tile, no indent. */
+@media (max-width:260px){ [data-neu] .optlist .optsub{ grid-column:1 / -1; padding-left:0; } }
 /* ── ALL SECTIONS IN THE DEPTH LOOK (owner screenshot 12/11/2026, "Didn't get updated") ──
    The sheet still drew the flat index: bare icon + label rows on the page. Every door is a
    raised plate now, pressed when tapped, the search a carved well, the pass row a plate. Tokens

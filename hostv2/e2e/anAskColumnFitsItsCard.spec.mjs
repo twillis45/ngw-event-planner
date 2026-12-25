@@ -24,7 +24,7 @@ const measure = (page, root) => page.evaluate((sel) => {
   const app = document.querySelector('.app');
   // TEXT ON TEXT: inside one option row (.decopt, or the shared TierRow) no run of words shares glyph rectangles with another run. Text ranges,
   // not element boxes: a pill squeezed to nothing has a small box and its words still paint over the row's.
-  const covered = [...card.querySelectorAll('.decopt, .tier-row')].flatMap((row) => {
+  const covered = [...card.querySelectorAll('.optrow, .decopt, .tier-row')].flatMap((row) => {
     const runs = []; const tw = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
     for (let n = tw.nextNode(); n; n = tw.nextNode()) {
       if (!n.textContent.trim() || getComputedStyle(n.parentElement).visibility === 'hidden') continue;
@@ -34,11 +34,23 @@ const measure = (page, root) => page.evaluate((sel) => {
     const hit = (p, q) => Math.min(p.right, q.right) - Math.max(p.left, q.left) > 0.5 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 1;
     return runs.flatMap((x, i) => runs.slice(i + 1).filter((y) => y.el !== x.el && x.rects.some((p) => y.rects.some((q) => hit(p, q)))).map((y) => y.words + ' over ' + x.words));
   });
+  // WORDS IN THEIR TILE: every run of words in an option row ends inside that row. Text ranges again: an element's box can sit inside while its unwrapped words run out.
+  const spilled = [...card.querySelectorAll('.optrow, .decopt, .tier-row')].flatMap((row) => {
+    const t = row.getBoundingClientRect(); const out = []; const tw = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+      if (!n.textContent.trim() || getComputedStyle(n.parentElement).visibility === 'hidden') continue;
+      const r = document.createRange(); r.selectNodeContents(n);
+      const by = Math.max(0, ...[...r.getClientRects()].map((q) => Math.max(q.right - t.right, t.left - q.left)));
+      if (by > 0.5) out.push(n.textContent.trim() + ' ' + Math.round(by) + 'px');
+    }
+    return out;
+  });
   return {
     cols: cols.length,
     wraps: cols.filter((e) => getComputedStyle(e).flexWrap !== 'nowrap').length,
     past: cols.flatMap((c) => [...c.children].map((k) => Math.round(k.getBoundingClientRect().right - cr.right)).filter((d) => d > 0.5)),
     covered: [...new Set(covered)],
+    spilled: [...new Set(spilled)],
     sideways: app ? app.scrollWidth - app.clientWidth : 0,
   };
 }, root);
@@ -48,6 +60,7 @@ const fits = (m, already = 0) => {
   expect(m.wraps, 'columns that wrap').toBe(0);
   expect(m.past, 'children past the right edge').toEqual([]);
   expect(m.covered, 'words painted over words in one option row').toEqual([]);
+  expect(m.spilled, 'words past their option tile').toEqual([]);
   expect(m.sideways, 'the column makes the board scroll sideways').toBeLessThanOrEqual(already);
 };
 for (const [name, A] of Object.entries(ASKS)) for (const vp of [ZOOM(188), ZOOM(195), VP.P]) {
