@@ -1,0 +1,115 @@
+// TRUTH BUG (owner, 12/25/2026): a brunch timeline showed "Shop the groceries and drinks on your list" with a green dot and
+// "Done · Mon, Dec 28" while the shopping page said "21 left" (Food 0 of 5, Drinks 0 of 8, Supplies 0 of 8). `done` is a stored tick
+// and the list was never asked again. ONE reader answers it (taskEngine.stepIsDone, over shopTaskItems.shopTickContradicted); nothing
+// is written and nothing is reopened by an effect. The surfaces that read `row.done` themselves read the shell's one derived view
+// (shopTaskItems.withDerivedDone); the e2e aShopStepIsDoneOnlyWhenItsLinesAreBought drives it in a browser.
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { playbookChecklist, playbookFoodPlan, getPlaybook } from '@app/lib/playbooks';
+import { stepToggleEdit } from '@app/lib/stepToggle';
+import { stepIsDone, effectiveDone, checklistProgress } from '@app/lib/taskEngine';
+import { shopTickContradicted, withDerivedDone, restoreTicks } from '@app/lib/shopTaskItems';
+import { taskIsOpenPastWindow } from '@app/lib/taskLead';
+
+const NOW = new Date('2026-12-25T12:00:00');
+const planOf = (type, extra = {}) => {
+  const ev = { id: 'e1', type, date: '2026-12-30', guestMode: 'count', guestCount: 10, guestEstimate: 10, vendors: [], guests: [], budget: [], foodGot: {}, ...extra };
+  return { ...ev, timeline: playbookChecklist(ev, NOW).map((r) => ({ ...r, done: false })) };
+};
+const brunch = () => planOf('Brunch');
+const ixOf = (ev, re) => ev.timeline.findIndex((r) => re.test(r.task));
+const tick = (ev, i) => ({ ...ev, timeline: ev.timeline.map((r, k) => (k === i ? { ...r, done: true } : r)) });
+
+describe('a ticked shop step is done only while the lines its tick buys are bought', () => {
+  it('the live report: ticked done, nothing bought → not done, everywhere the engines ask', () => {
+    const ev = brunch(); const i = ixOf(ev, /Shop the groceries/);
+    const d = tick(ev, i);
+    expect(d.timeline[i].done).toBe(true);
+    expect(shopTickContradicted(d, d.timeline[i])).toBe(true);
+    expect(stepIsDone(d, d.timeline[i])).toBe(false);
+    expect(effectiveDone(d, d.timeline[i])).toBe(false);
+    expect(checklistProgress(d).open).toBe(checklistProgress(ev).open);
+    expect(taskIsOpenPastWindow(d.timeline[i], d, new Date('2026-12-29T12:00:00'))).toBe(taskIsOpenPastWindow(ev.timeline[i], ev, new Date('2026-12-29T12:00:00')));
+  });
+  it('the real tick marks its lines in the same patch, so it stays done', () => {
+    const ev = brunch(); const i = ixOf(ev, /Shop the groceries/);
+    const after = { ...ev, ...stepToggleEdit(ev, i, playbookFoodPlan(ev).list).patch };
+    expect(stepIsDone(after, after.timeline[i])).toBe(true);
+    expect(checklistProgress(after).open).toBe(checklistProgress(ev).open - 1);
+  });
+  it('a line put back makes it open again; an open step is open', () => {
+    const ev = brunch(); const i = ixOf(ev, /Shop the groceries/);
+    const after = { ...ev, ...stepToggleEdit(ev, i, playbookFoodPlan(ev).list).patch };
+    const back = { ...after, foodGot: { ...after.foodGot, [Object.keys(after.foodGot)[0]]: false } };
+    expect(stepIsDone(back, back.timeline[i])).toBe(false);
+    expect(stepIsDone(ev, ev.timeline[i])).toBe(false);
+  });
+  it('a retired step is not reopened (no loop: nothing is written)', () => {
+    const ev = brunch(); const i = ixOf(ev, /Shop the groceries/);
+    const r = { ...ev, timeline: ev.timeline.map((t, k) => (k === i ? { ...t, done: true, retired: true } : t)) };
+    expect(shopTickContradicted(r, r.timeline[i])).toBe(false);
+  });
+  it('the shell read marks the tick kept and a write puts it back untouched', () => {
+    const ev = brunch(); const i = ixOf(ev, /Shop the groceries/);
+    const d = tick(ev, i);
+    const seen = withDerivedDone(d);
+    expect(seen.timeline[i].done).toBe(false);
+    expect(restoreTicks(seen.timeline)[i]).toEqual(d.timeline[i]);
+    expect(withDerivedDone(ev)).toBe(ev);
+  });
+});
+
+describe('every declared shop run is covered, whatever its target or wording', () => {
+  // The review counted 62 shop steps, 47 uncovered. For each: tick it with nothing bought → it must read not done; tick it the real way
+  // → it must read done. A step whose list has no lines the host buys is the only exception, and is named.
+  it('each shopClock step of each playbook that has a list', async () => {
+    const mod = await import('@app/lib/playbooks');
+    const all = mod.ALL_PLAYBOOKS.map((pb) => pb.type);
+    const bad = []; let covered = 0; const noList = [];
+    for (const type of all) {
+      const pb = getPlaybook(type);
+      if (!pb || !Array.isArray(pb.tasks)) continue;
+      const ev0 = planOf(type);
+      const plan = playbookFoodPlan(ev0);
+      for (const t of pb.tasks.filter((x) => x.shopClock === true)) {
+        const i = ev0.timeline.findIndex((r) => r.provenance && r.provenance.taskId === t.id);
+        if (i < 0) continue;
+        if (!plan || !Array.isArray(plan.list) || !plan.list.some((l) => l && !l.skipped)) { noList.push(type + ':' + t.id); continue; }
+        const d = tick(ev0, i);
+        const real = { ...ev0, ...stepToggleEdit(ev0, i, plan.list).patch };
+        if (stepIsDone(d, d.timeline[i])) bad.push(type + ':' + t.id + ' bare tick reads done'); else covered += 1;
+        if (!stepIsDone(real, real.timeline[i])) bad.push(type + ':' + t.id + ' real tick reads open');
+      }
+    }
+    expect(bad).toEqual([]);
+    expect(covered).toBeGreaterThan(0);
+    process.stderr.write('covered ' + covered + ' shop steps; no list: ' + noList.join(',') + '\n');
+  });
+});
+
+describe('no surface reads a timeline step done on its own', () => {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const root = path.resolve(here, '../..');
+  const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+  it('the shell reads its event through the one derived view, and writes restore the stored tick', () => {
+    const shell = read('hostv2/src/HostShellV2.jsx');
+    expect(shell).toMatch(/const event = useMemo\(\(\) => withDerivedDone\(/);
+    expect(shell).toMatch(/restoreTicks\(obj\.timeline\)/);
+    expect(shell).not.toMatch(/contradictedShopSteps|reopened — /);
+  });
+  it('engines that decide open/done ask stepIsDone; the raw-read list only shrinks', () => {
+    // Raw `t.done` readers in lib engines, as of 12/25/2026. Every one is listed with its file so a NEW one fails. taskEngine owns the reader.
+    // checklistPhases reads the rows of the shell's derived event; openSteps' catch fallback and shopTaskItems' own reader are the reader's.
+    const RAW_OK = { 'tripFood.js': 1, 'partOwners.js': 1, 'vendorIntelligence.js': 1, 'decisionMemory.js': 1, 'checklistPhases.js': 1, 'openSteps.js': 2, 'shopTaskItems.js': 2 };
+    const libDir = path.join(root, 'src/lib');
+    const found = {};
+    for (const f of fs.readdirSync(libDir).filter((x) => /\.js$/.test(x) && x !== 'taskEngine.js')) {
+      const n = read('src/lib/' + f).split('\n').filter((l) => !/^\s*\/\//.test(l) && /\b(t|task|step)\.done\b/.test(l) && !/stepIsDone/.test(l)).length;
+      if (n) found[f] = n;
+    }
+    const over = Object.entries(found).filter(([f, n]) => n > (RAW_OK[f] || 0)).map(([f, n]) => f + ' ' + n);
+    expect(over).toEqual([]);
+  });
+});

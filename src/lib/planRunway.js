@@ -11,6 +11,7 @@ import { daysUntil } from './dates';
 import { timelineStepResolved } from './taskEngine';
 import { taskDueInDays, taskWindowClosed, taskWasReachable, planningStepAfterTheDay } from './taskLead';
 import { slidWords } from './nextStepWords';
+import { stepIsDone } from './taskEngine';
 
 const WEEK = 7;
 
@@ -25,7 +26,7 @@ export function planRunway(event, now) {
   if (!event || typeof event !== 'object') return null;
   const days = daysUntil(event.date, now);
   if (days == null || days < 0) return null;
-  const live = (Array.isArray(event.timeline) ? event.timeline : []).filter((t) => t && !t.retired && !t.done);
+  const live = (Array.isArray(event.timeline) ? event.timeline : []).filter((t) => t && !t.retired && !stepIsDone(event, t));
   const open = live.filter((t) => { try { return !timelineStepResolved(event, t); } catch { return true; } });
   if (!open.length) return null;
   const marks = [];

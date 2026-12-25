@@ -10,8 +10,8 @@
 //     Checking only; unchecking never un-sends.
 //   · A tick on a send step sends nothing and records no send, and says so.
 // The message counts what is still open the way the checklist counts it.
-import { factsATickRecords, timelineStepResolved } from './taskEngine';
-import { itemsBoughtByTask } from './shopTaskItems';
+import { factsATickRecords, timelineStepResolved, stepIsDone } from './taskEngine';
+import { shopCoverage } from './shopTaskItems';
 import { stepIsASend } from './stepTarget';
 import { openSteps } from './openSteps';
 import { taskDueInDays } from './taskLead';
@@ -22,12 +22,11 @@ export function stepToggleEdit(event, i, foodList) {
   const ev = event || {};
   const src = Array.isArray(ev.timeline) ? ev.timeline : [];
   if (!src[i]) return null;
-  const tl = src.map((t, ix) => (ix === i ? { ...t, done: !t.done } : t));
-  const open = tl.filter((t) => t && !t.done && !timelineStepResolved(ev, t)).length;
+  const tl = src.map((t, ix) => (ix === i ? { ...t, done: !stepIsDone(ev, t) } : t));
   let extra = {};
   let boughtNote = '';
   const list = Array.isArray(foodList) ? foodList : [];
-  const buys = tl[i].done ? itemsBoughtByTask(tl[i].task, list) : { scope: 'none', ids: [] };
+  const buys = tl[i].done ? shopCoverage(ev, tl[i], list) : { scope: 'none', ids: [] };
   if (buys.scope !== 'none') {
     // Ungated: an unpriced line is marked bought at its honest estimate, and the
     // message says how many landed at an estimate (the firm test hostSpending uses).
@@ -47,6 +46,8 @@ export function stepToggleEdit(event, i, foodList) {
     }
   }
   if (tl[i].done) extra = { ...extra, ...factsATickRecords(ev, src[i]) };
+  const after = { ...ev, timeline: tl, ...extra };
+  const open = tl.filter((t) => t && !stepIsDone(after, t) && !timelineStepResolved(after, t)).length;
   const sentNothing = tl[i].done && stepIsASend(ev, tl[i]) ? ' Nothing was sent from here.' : '';
   return {
     patch: { timeline: tl, ...extra },

@@ -39,6 +39,7 @@
 import { playbookFoodPlan, playbookCapacity } from './playbooks';
 import { matchGuestIndexByName } from './guestMerge';
 import { isHostName } from './hostNameFor';
+import { stepIsDone } from './taskEngine';
 
 // The host is never her own helper — by word ("me") or by name ("Wanda"):
 // isHostName reads the one host-name reader (Wanda audit P1-6).
@@ -149,7 +150,7 @@ export function deriveHelperResponsibilities(event) {
     // new flag silently invalidated. Anything else reading `timeline` owes the
     // same check.
     if (!t || !t.task || t.retired || !isHelperName(t.owner)) continue;
-    const status = statusFor(ev, t.id, t.done === true);
+    const status = statusFor(ev, t.id, stepIsDone(ev, t));
     const who = resolveHelper(t.owner, guests);
     responsibilities.push({
       helperName: who.name, guestId: who.guestId,

@@ -16,6 +16,7 @@ import { roomPlanSettled } from './roomPlan';
 import { sponsorAskDone } from './sponsors';
 // Live binding, read only at call time: stepTarget imports playbooks, which imports this module.
 import { stepFactsFor, declaredStepFor } from './stepTarget';
+import { shopTickContradicted } from './shopTaskItems';
 // Live binding, read only at call time: tripFood imports playbooks, which imports this module.
 import { dinnerParts } from './tripFood';
 import { invitesOut } from './invitesOut';
@@ -266,7 +267,13 @@ export function taskSatisfied(event, task) {
 // of the raw stored `task.done`. A task is done if the host ticked it OR real event state
 // proves it handled. This is the bridge that retires manual checkoff as a source of truth.
 export function effectiveDone(event, task) {
-  return !!(task && task.done) || taskSatisfied(event, task);
+  return stepIsDone(event, task) || taskSatisfied(event, task);
+}
+
+// THE ONE "IS THIS STEP TICKED DONE" (12/25/2026): the host's tick counts only while the lines it bought are still bought
+// (lib/shopTaskItems shopTickContradicted). Every surface that shows a step done, and every count, asks this; nothing is written.
+export function stepIsDone(event, task) {
+  return !!(task && task.done) && !shopTickContradicted(event, task);
 }
 
 // ─── IS THIS CHECKLIST STEP HANDLED? ONE ANSWER (hero-clears sweep, 11/20/2026) ──
@@ -302,7 +309,7 @@ export function timelineStepResolved(event, task) {
 // → { done, total, open }
 export function checklistProgress(event) {
   const live = ((event && Array.isArray(event.timeline)) ? event.timeline : []).filter((t) => t && !t.retired);
-  const open = live.filter((t) => !t.done && !timelineStepResolved(event, t)).length;
+  const open = live.filter((t) => !stepIsDone(event, t) && !timelineStepResolved(event, t)).length;
   return { done: live.length - open, total: live.length, open };
 }
 
@@ -342,7 +349,7 @@ export function factsATickRecords(event, task) {
 // layers show "Inferred" only in the second case; effectiveDone() itself is
 // unchanged so every existing caller keeps its current behavior.
 export function effectiveDoneDetail(event, task) {
-  const explicit = !!(task && task.done);
+  const explicit = stepIsDone(event, task);
   const inferred = !explicit && taskSatisfied(event, task);
   return { done: explicit || inferred, inferred };
 }

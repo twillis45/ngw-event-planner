@@ -29,6 +29,7 @@ import { deriveHelperResponsibilities } from './helperResponsibility';
 import { moneyDatesFor } from './moneyDates';
 import { isPairTrip, isHostBookedRental } from './lodgingIntel';
 import { wasInvited } from './replyNudge';
+import { stepIsDone } from './taskEngine';
 
 const DAY = (iso) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
@@ -140,7 +141,7 @@ export function calendarItems(event, now) {
     const lead = taskLeadDays(t);
     if (!start || lead == null) {
       undated += 1;
-      undatedItems.push({ id: 'task-' + (t.id || t.task), kind: 'task', label: String(t.task).trim(), lead: lead == null ? null : lead, done: Boolean(t.done) });
+      undatedItems.push({ id: 'task-' + (t.id || t.task), kind: 'task', label: String(t.task).trim(), lead: lead == null ? null : lead, done: stepIsDone(ev, t) });
       continue;
     }
     let overdue = false;
@@ -152,9 +153,9 @@ export function calendarItems(event, now) {
     const until = /^\d{4}-\d{2}-\d{2}$/.test(String(t.snoozedUntil || '')) && t.snoozedUntil > localISO(getToday(now)) ? t.snoozedUntil : null;
     // DUE NOW: the window closed before the plan was made, so it is not late (the one verdict) but it is still work for today.
     let dueNow = false;
-    try { dueNow = !overdue && !until && !t.done && taskIsOpenPastWindow(t, ev, now); } catch { dueNow = false; }
+    try { dueNow = !overdue && !until && !stepIsDone(ev, t) && taskIsOpenPastWindow(t, ev, now); } catch { dueNow = false; }
     items.push({ id: 'task-' + (t.id || t.task), date: localISO(plus(start, lead)), kind: 'task',
-      label: String(t.task).trim(), done: Boolean(t.done), overdue, ...(dueNow ? { dueNow: true } : {}), ...(until ? { setAside: true, until } : {}),
+      label: String(t.task).trim(), done: stepIsDone(ev, t), overdue, ...(dueNow ? { dueNow: true } : {}), ...(until ? { setAside: true, until } : {}),
       ...(helperOf.get(t.id) ? { who: helperOf.get(t.id) } : {}) });
   }
   const today = localISO(getToday(now));

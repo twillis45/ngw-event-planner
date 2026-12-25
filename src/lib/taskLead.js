@@ -27,7 +27,7 @@
 // to SHOW a host. Its sin was being load-bearing. It stays a label; it stops being data.
 
 import { daysUntil, getToday, spanEnd } from './dates';
-import { timelineStepResolved } from './taskEngine';
+import { timelineStepResolved, stepIsDone } from './taskEngine';
 
 // The prose buckets taskPhaseLabel emits, mapped back to the lead they represent — the
 // fallback for tasks persisted before `leadDays` existed. Lowercased on lookup so the
@@ -180,7 +180,7 @@ export function taskWasReachable(task, event) {
 // was due before the plan was made is still undone; it is just not the host's
 // fault, which is the one thing taskIsOverdue adds below.
 export function taskIsOpenPastWindow(task, event, now) {
-  if (!task || task.done) return false;
+  if (!task || stepIsDone(event, task)) return false;
   // ONE done-truth (W12 closed, 2026-07-22): a task the event's own state proves
   // handled (effectiveDone — booked venue, paid balance) cannot be overdue, even
   // unticked. Living HERE, in the one overdue policy, every reader converges —
@@ -221,7 +221,7 @@ export function taskIsOverdue(task, event, now) {
  * answering the second while the list in front of them showed the first.
  */
 export function taskWindowClosed(task, event, now) {
-  if (!task || task.done || task.retired) return false;
+  if (!task || stepIsDone(event, task) || task.retired) return false;
   if (planningStepAfterTheDay(task, event, now)) return false;
   const due = taskDueInDays(task, event, now);
   return due != null && due < 0;
@@ -229,7 +229,7 @@ export function taskWindowClosed(task, event, now) {
 
 /** Due today or in the next `within` days (default 3), and not already overdue. */
 export function taskIsDueSoon(task, event, within = 3, now) {
-  if (!task || task.done) return false;
+  if (!task || stepIsDone(event, task)) return false;
   const due = taskDueInDays(task, event, now);
   return due != null && due >= 0 && due <= within;
 }

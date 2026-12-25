@@ -28,6 +28,7 @@ import { daysUntil } from './dates';
 import { getVendorPlaybook } from './vendorAccountability/playbooks';
 import { taskLeadDays } from './taskLead';
 import { holidayOn } from './holidayDates.mjs';
+import { stepIsDone } from './taskEngine';
 
 // The promise keys across the vendor playbooks that mean "I need to know how many people".
 const COUNT_PROMISE_KEYS = new Set(['final_guest_count', 'final_count', 'headcount', 'guest_count', 'passenger_count']);
@@ -66,7 +67,7 @@ export function countDrivers(event) {
 
   // The event's own count-dependent work (a crab pre-order can't be placed without a count).
   for (const t of (Array.isArray(ev.timeline) ? ev.timeline : [])) {
-    if (!t || t.done) continue;
+    if (!t || stepIsDone(ev, t)) continue;
     const text = String(t.task || '');
     if (!/head\s?count|guest count|final count|by size and count|lock (the )?count/i.test(text)) continue;
     const lead = taskLeadDays(t);

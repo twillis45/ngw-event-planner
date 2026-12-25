@@ -42,7 +42,7 @@ import { vendorIsCommitted, vendorBalance } from './vendorMoney';
 import { hostSpending } from './hostSpending';
 import { expectedHeadroom } from './budgetCopy';
 import { taskLeadDays, taskDueInDays } from './taskLead';
-import { timelineStepResolved } from './taskEngine';
+import { timelineStepResolved, stepIsDone } from './taskEngine';
 import { declaredStepFor } from './stepTarget';
 import { budgetFor } from './budgetFor';
 import { suggestedBudget } from './budgetChoices';
@@ -340,7 +340,7 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
   // derived once from that rule. Which steps should carry it is an owner call.
   const _shopClock = (t) => t.shopClock === true || ((() => { try { return declaredStepFor(ev, t); } catch (_e) { return null; } })() || {}).shopClock === true;
   const shopTask = shopWeek ? ((Array.isArray(ev.timeline) ? ev.timeline : [])
-    .filter((t) => t && !t.done && _shopClock(t))
+    .filter((t) => t && !stepIsDone(ev, t) && _shopClock(t))
     .map((t) => ({ t, lead: taskLeadDays(t) }))
     .filter((x) => x.lead != null)
     .sort((a, b) => a.lead - b.lead)[0] || null) : null;
@@ -781,7 +781,7 @@ export function nextPlanAttentionDate(plan, ledgerChange, now, event) {
     ? { ...ledgerChange, days: daysUntil(ledgerChange.date, now) } : null;
   const steps = event && Array.isArray(event.timeline) ? event.timeline : [];
   for (const t of steps) {
-    if (!t || t.done) continue;
+    if (!t || stepIsDone(event, t)) continue;
     try { if (timelineStepResolved(event, t)) continue; } catch (_e) { continue; }
     const due = (() => { try { return taskDueInDays(t, event, now); } catch (_e) { return null; } })();
     if (due == null || (earliest && due >= earliest.days)) continue;

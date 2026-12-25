@@ -474,7 +474,7 @@ import { planPartsProgress, planPartsLine, planPartsCount, planPartsOpenName, pl
 import WhatsCountedParts, { WhatsCountedOwn } from './WhatsCountedParts.jsx';
 import { planRunway, planRunwayLine } from '@app/lib/planRunway';
 import { calmerOrder, applyOrder, onTrackLine, tightLine } from '@app/lib/calmerOrder';
-import { shopRunFor } from '@app/lib/shopTaskItems';
+import { shopRunFor, withDerivedDone, restoreTicks } from '@app/lib/shopTaskItems';
 import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, estNote } from '@app/lib/moneyFigures';
 import { outwardGaps, outwardPrompt, isPlaceholderName } from '@app/lib/outwardReady';
 import EventNameField from './EventNameField.jsx';
@@ -2468,7 +2468,9 @@ export default function HostShellV2() {
   // Created events resolve from LIVE state first (the ALL_SAMPLES copy is a
   // load-time snapshot); they store themselves whole, so no patch overlay.
   const base = activeCustom || ALL_SAMPLES.find(e => e.id === eventId) || hydratedEvents.find(e => e.id === eventId) || FALLBACK;
-  const event = useMemo(() => ({ ...(base || FALLBACK), ...(activeCustom ? {} : patch) }), [base, patch, activeCustom]);
+  // ONE READ OF A STEP'S DONE (12/25/2026): a ticked shop step whose lines are not bought reads open here, so every surface below
+  // that reads `row.done` agrees with the list (lib/taskEngine stepIsDone is the engines' side of the same answer). Nothing is written.
+  const event = useMemo(() => withDerivedDone({ ...(base || FALLBACK), ...(activeCustom ? {} : patch) }), [base, patch, activeCustom]);
   // ONE venue read for the whole shell (ratchet shrink 2026-07-27): every
   // venue/city/state/kind question below asks the constitution, never a raw
   // field — the CITY-LEAK gate and the at-home carve-out ride every consumer.
@@ -11293,6 +11295,8 @@ export default function HostShellV2() {
     return () => { live = false; };
   }, [eventId, event && event._cohostOf]); // eslint-disable-line react-hooks/exhaustive-deps
   const patchEvent = (obj, msg, opts) => {
+    // The host's stored tick is never rewritten by what a surface read (withDerivedDone).
+    if (obj && obj.timeline) obj = { ...obj, timeline: restoreTicks(obj.timeline) };
     // GENERIC UNDO (build-map #8): patchEvent is the ONE write path every edit
     // funnels through, so undo is built here ONCE rather than wired action by
     // action. Capture the pre-patch value of each key this write touches from
