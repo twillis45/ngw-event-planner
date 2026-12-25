@@ -96,7 +96,7 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
 // The first opaque background up the chain: the colour the text really sits on.
 const bgOf = (went) => went.evaluate((root) => { for (let n = root.querySelector('[data-went]'); n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; const m = c.match(/[\d.]+/g).map(Number); if (m.length === 3 || m[3] > 0.99) return c; } return 'rgb(255,255,255)'; });
 
-for (const [w, h] of [[390, 844], [820, 1180], [1440, 900]]) {
+for (const [w, h] of [[360, 780], [390, 844], [412, 915], [820, 1180], [1440, 900]]) {
   for (const theme of ['dark', 'light']) {
     test(`Everything that went out · each row is a stack, the status beside it · ${w} ${theme}`, async ({ page }, info) => {
       const went = await boot(page, w, h, theme);

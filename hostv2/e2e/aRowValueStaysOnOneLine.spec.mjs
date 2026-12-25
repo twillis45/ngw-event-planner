@@ -122,3 +122,66 @@ for (const theme of ['light', 'dark']) {
     });
   }
 }
+
+// ROUND 2 (Opus review of PH v2, 6/10): the same recipe on the Updates page, the REAL rows. (1) "Everything that went out":
+// a long subject line (nowrap) must not set the label's width and push the status off the card; (2) a guest question holding
+// a URL must not crush "Waiting" into stacked letters. Per row: the status is inside the row, clear of the label's box, and
+// one line; no sideways scroll.
+const API = 'https://e2e-mock.invalid';
+const UID = 'gk-row-yield';
+const LONG_SUBJECT = 'You’re invited — a very long subject line that keeps going and going past the width of the row, to prove it truncates';
+const URLQ = 'Is this the right spot? https://maps.example.com/place/12345-pine-street-commons-springfield-virginia-parking-and-street-entrance';
+const UEV = { id: UID, name: 'New Year’s Eve Party', type: 'Party', createdAt: '2026-10-01', date: dateIn(14), startTime: '21:00', startTimeSource: 'host', venue: 'Home',
+  venueCity: 'Austin', venueState: 'TX', guestMode: 'list', guestEstimate: 10, guestCountSource: 'host', plusOnePolicy: 'plus_one_ok', kidsPolicy: 'adults_only',
+  rsvpDeadline: dateIn(7), invitesSentAt: '2026-12-16T14:09:00.000Z', vendors: [], budget: [], timeline: [],
+  guests: [{ id: 'g0', name: 'Demo Guest', email: 'demo.guest@example.com', rsvp: 'Pending', invitedAt: '2026-12-16T14:09:00.000Z', invitedVia: 'email' }] };
+const SENT = { emails: [
+  { id: 'm1', created_at: '2026-12-16T14:09:00.000Z', delivery: { intent: 'invite', subject: 'You’re invited — New Year’s Eve Party', recipient_email: 'demo.guest@example.com', status: 'email-delivered' } },
+  { id: 'm2', created_at: '2026-12-16T15:30:00.000Z', delivery: { intent: 'invite', subject: LONG_SUBJECT, recipient_email: 'demo.guest@example.com', status: 'email-delivered' } } ], cohosts: [] };
+
+for (const theme of ['light', 'dark']) {
+  for (const w of [360, 390, 412]) {
+    test(`Updates: long subject and a URL in a question keep their status in the row at ${w}, ${theme}`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 844 });
+      await page.emulateMedia({ colorScheme: theme });
+      await page.route(`${API}/**`, (r) => {
+        const p = new URL(r.request().url()).pathname;
+        if (p.endsWith('/communication/sent')) return r.fulfill({ status: 200, json: SENT });
+        if (p.endsWith('/guest-threads')) return r.fulfill({ status: 200, json: [{ id: 'T1', guest_name: 'Lena Cho', unanswered: true, blocked: false, last_guest_at: '2026-11-26T20:00:00Z', last_host_at: null, created_at: '2026-11-26T20:00:00Z', last_author: 'guest', last_body: URLQ, message_count: 1, email_notices: false }] });
+        if (p.endsWith('/announcements')) return r.fulfill({ status: 200, json: { ok: true, announcements: [], email_guests: 0, limits: { today: 0, total: 0, per_day: 3, per_event: 20 } } });
+        if (p.endsWith('/invite-opens')) return r.fulfill({ status: 200, json: { guests: [], days: [] } });
+        return r.fulfill({ status: 200, json: [] });
+      });
+      await page.addInitScript(([e, id, th]) => {
+        localStorage.setItem('ngw-theme', th);
+        if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
+        localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+        localStorage.setItem('ngw-hostv2-sync-stamps', JSON.stringify({ [id]: new Date().toISOString() }));
+        localStorage.setItem('ngw-profile', JSON.stringify({ name: 'Vida Ramos' }));
+        localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+      }, [UEV, UID, theme]);
+      await page.goto('?elegant=1&neu=1&theme=' + theme + '&parts=new');
+      await settled(page);
+      const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();
+      await openSectionByName(page, 'Guests', { settle: 700 });
+      const went = page.locator('[data-went-out]');
+      if (!(await went.first().isVisible().catch(() => false))) await page.locator('[data-guests-kit] [data-step="updates"]').first().click();
+      await expect(went.first()).toBeVisible();
+      await went.getByRole('button', { name: 'Everyone' }).click();
+      await expect(went.locator('[data-went]')).toHaveCount(2);
+      await expect(page.locator('[data-questions] [data-thread]')).toHaveCount(1);
+      const bad = await page.locator('[data-went] , [data-questions] .row').evaluateAll((rows) => rows.flatMap((r) => {
+        const nm = r.querySelector('.nm'), val = r.querySelector('.val'); if (!nm || !val) return [];
+        const rb = r.getBoundingClientRect(), nb = nm.getBoundingClientRect(), vb = val.getBoundingClientRect(), out = [];
+        if (vb.right > rb.right + 0.5) out.push('status ' + Math.round(vb.right - rb.right) + 'px past the row');
+        if (Math.min(nb.right, vb.right) - Math.max(nb.left, vb.left) > 0.5) out.push('status box over the label box');
+        const g = document.createRange(); g.selectNodeContents(val);
+        if (new Set([...g.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top / 4))).size > 1) out.push('status wraps');
+        return out.length ? [val.textContent.trim() + ': ' + out.join(', ')] : [];
+      }));
+      expect(bad).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+      expect(await inkOverlaps(page, '[data-questions] .row')).toEqual([]);
+    });
+  }
+}

@@ -365,14 +365,14 @@
 .gk .nowcard .nx { color: var(--ink-2); font-size: .9375rem; margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--hair); }
 .gk .gap { margin-top: 12px; }
 .gk .sub2 { color: var(--ink-2); }
-.gk .row .nm small { display: block; color: var(--ink-3); font-size: .875rem; margin-top: 2px; line-height: 1.35; }
+.gk .row .nm small { display: block; color: var(--ink-3); font-size: .875rem; margin-top: 2px; line-height: 1.35; overflow-wrap: anywhere; }   /* a URL in a line under the label breaks inside it, so it cannot set the label's width and crush the value */
 /* EVERYTHING THAT WENT OUT: EACH ROW IS A STACK (owner 12/18/2026: "Demo Guest copy is cramped here"). The person on
    line 1, what it was on line 2 (one line, an ellipsis, the full text in its title), how and when on line 3 in the
    smaller ink; the status top right on one line. A status over 18 characters ("Invited — not signed in yet") may
    wrap inside its own column, as every long value does (.gk .row .val). Scoped here so no other list changes.
    Guard: e2e/wentOutRowsAreStacked. */
 .gk [data-went-out] .row { align-items: flex-start; }
-.gk [data-went-out] .row .nm { flex: 1 1 0; overflow-wrap: anywhere; }   /* a long address wraps inside its column instead of running under the status */
+.gk [data-went-out] .row .nm { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }   /* a long address wraps inside its column instead of running under the status */
 .gk [data-went-out] .row .nm small[data-went-line="what"] { font-size: .875rem; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gk [data-went-out] .row .nm small[data-went-line="how"] { font-size: .8125rem; margin-top: 0; }
 .gk [data-went-out] .row .nm small[data-went-line="how"]::first-letter { text-transform: uppercase; }
