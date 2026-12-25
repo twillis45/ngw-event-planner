@@ -6,7 +6,7 @@
 //
 // Every expected word comes from the one source (src/lib/litPick.js, read through loadRootLib), never retyped here. "One lit key" is fixtures.mjs isLitKey, the
 // one definition, counted by the kit's litKeys. Pure half: src/lib/__tests__/anInputAskLightsItsOneKey.test.js.
-import { test, expect } from './fixtures.mjs';
+import { test, expect, layoutSettled } from './fixtures.mjs';
 import { VP, open, snap, litKeys, saved, COOKOUT, addDays } from './zzHeroHonestyKit.mjs';
 import { loadRootLib } from './rootLibKit.mjs';
 
@@ -250,6 +250,8 @@ test('catering count 1440x900: the lit row is as wide as the quiet row under it'
 test('allergies 1440x900: the quiet key sits on the lit key\u2019s centre line, a gap apart', async ({ browser }) => {
   const { ctx, page } = await open(browser, { vp: VP.D, ev: ASKS.allergies.ev, today: TODAY, theme: 'dark', skipCalm: true });
   try {
+    // the ask is still rising (askrise: translateY 22px) when open() returns; lit and quiet are read in two round trips
+    await layoutSettled(page);
     const es = page.locator('.board[data-shell-view="next"] .escreen.on');
     const lit = await box(es.locator('.cta', { hasText: new RegExp('^' + LP.NOT_SURE_YET + '$') }));
     const quiet = await box(es.locator('button', { hasText: DR.NOBODY_ALLERGY_LABEL }));
