@@ -47,7 +47,10 @@ const ownerWrites = (text, file = 'source') => {
       // `...(cond ? { a } : {})` adds optional fields to a NEW row; it copies no existing row, so it is not a spread of one.
       const optionalFields = (a) => a.type === 'ConditionalExpression' && a.consequent.type === 'ObjectExpression' && (a.alternate.type === 'ObjectExpression' || a.alternate.type === 'NullLiteral');
       const spread = node.properties.some((p) => p.type === 'SpreadElement' && !optionalFields(p.argument));
-      if (spread && node.properties.some((p) => (p.type === 'ObjectProperty' || p.type === 'ObjectMethod') && keyIsOwner(p.key, p.computed))) n += 1;
+      // An owner named inside an optional-field spread's branches still sets the owner of the object it lands in.
+      const names = (o) => o.properties.some((p) => ((p.type === 'ObjectProperty' || p.type === 'ObjectMethod') && keyIsOwner(p.key, p.computed))
+        || (p.type === 'SpreadElement' && optionalFields(p.argument) && [p.argument.consequent, p.argument.alternate].some((b) => b.type === 'ObjectExpression' && names(b))));
+      if (spread && names(node)) n += 1;
     }
     if (node.type === 'AssignmentExpression' && node.left.type === 'MemberExpression' && keyIsOwner(node.left.property, node.left.computed)) n += 1;
     for (const k of Object.keys(node)) {
@@ -61,7 +64,7 @@ const ownerWrites = (text, file = 'source') => {
 
 describe('ratchet detector', () => {
   it('catches every spread shape, shorthand and assignment', () => {
-    for (const src of ['x.map(t => ({ ...t, owner: who }))', 'x.map(t => ({ ...t, done: false, owner: who }))', '({ ...t,\n  done: false,\n  owner })', 'row.owner = who;', 'row["owner"] = who;', '({ ...(c ? t : u), owner: who })', '({ ...t, note: 1, owner: who, done: 2 })',
+    for (const src of ['x.map(t => ({ ...t, owner: who }))', 'x.map(t => ({ ...t, done: false, owner: who }))', '({ ...t,\n  done: false,\n  owner })', 'row.owner = who;', 'row["owner"] = who;', '({ ...(c ? t : u), owner: who })', '({ ...t, ...(c ? { owner: who } : {}) })', '({ ...t, ...(c ? { a: 1 } : { owner }) })', '({ ...t, ...(c ? { "owner": who } : null) })', '({ ...t, note: 1, owner: who, done: 2 })',
       '({ ...t, meta: { a: 1 }, owner: who })', '({ ...(t || {}), owner: who })', '({ ...t, "owner": who })',
       '<input accept="image/*" />;\nx.map(t => ({ ...t, owner: who }))'])
       expect(ownerWrites(src), src).toBeGreaterThan(0);
