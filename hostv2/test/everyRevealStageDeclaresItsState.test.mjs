@@ -36,6 +36,7 @@ const SHAPES = {
   crowdSoon: { guestCount: 150, guestEstimate: 150, date: inDays(20), endDate: undefined },
   datesOwed: { datesToConfirm: true },
   stayPicked: { lodgingOptions: [{ url: 'https://www.airbnb.com/rooms/1', status: 'chosen', label: 'The Ranch House' }] },
+  stayHeldNoPick: { lodging: { hotelName: 'The Ranch House', code: 'ABC123' } },
   stayBooked: { lodgingOptions: [{ url: 'https://www.airbnb.com/rooms/1', status: 'chosen', label: 'The Ranch House' }], lodging: { hotelName: 'The Ranch House', code: 'ABC123' } },
 };
 
@@ -72,6 +73,8 @@ describe('the declared state follows the spec\'s table', () => {
     expect(byKey(stagesFor('Birthday')).lodging).toBe('needs');
     expect(byKey(stagesFor('Birthday', SHAPES.stayPicked)).lodging).toBe('open');
     expect(byKey(stagesFor('Birthday', SHAPES.stayBooked)).lodging).toBe('done');
+    // a booked stay with no chosen option is still a booked stay: done, not "Needs you" (Opus review finding 2)
+    expect(byKey(stagesFor('Birthday', SHAPES.stayHeldNoPick)).lodging).toBe('done');
   });
   it('a risk stage needs you', () => {
     expect(byKey(stagesFor('Birthday', SHAPES.crowdSoon)).risks).toBe('needs');

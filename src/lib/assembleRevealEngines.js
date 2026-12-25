@@ -593,8 +593,8 @@ function buildDomainStage(domain) {
         return stayWords(data.pair).why;
       },
       status: (data) => (data.stayLabel ? 'Ready' : 'Awaiting Decision'),
-      // A pick is not a booking (lodgingIsHeld): only a held stay is done; a picked, unbooked one is still open.
-      state: (data) => (data.stayLabel ? (data.held ? 'done' : 'open') : 'needs')
+      // A pick is not a booking (lodgingIsHeld): only a held stay is done (even with no pick on file); a picked, unbooked one is still open.
+      state: (data) => (data.held ? 'done' : (data.stayLabel ? 'open' : 'needs'))
     },
     food: {
       icon: 'cloche',
