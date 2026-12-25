@@ -8377,7 +8377,7 @@ export default function HostShellV2() {
   // Add-a-helper form (host report 2026-07-28: the helpers block had no action).
   // Writes a real timeline row with an owner — the shape deriveHelperResponsibilities
   // already reads (source: 'timeline.owner'), so one write reaches every surface.
-  const [helperForm, setHelperForm] = useState({ name: '', job: '' });
+  const [helperForm, setHelperForm] = useState({ name: '', job: '', guestId: null });
   // The borrowed list's Add it (owner pick B, 11/21/2026).
   const [borrowForm, setBorrowForm] = useState({ what: '', from: '' });
   // Money coming in · sponsors: the add form (owner pick B, 11/21/2026).
@@ -8388,15 +8388,19 @@ export default function HostShellV2() {
     const job = String(helperForm.job || '').trim();
     if (!name) { toast('Give them a name first.'); return; }
     if (!job) { toast('Say what they’ve got — that’s what lands on the day plan.'); return; }
+    // A guest picked in the Who drop down carries their id (the row's optional `guestId`; helperResponsibility reads it first), so two
+    // guests with one name stay two people. A typed "Someone new" has none. A stale id (guest gone, or a name edited after the pick) is dropped.
+    const picked = helperForm.guestId && (event.guests || []).find((g) => g && g.id === helperForm.guestId);
+    const pickedId = picked && String(picked.name || '').trim() === name ? picked.id : null;
     const row = {
       id: 'help-' + Date.now().toString(36) + '-' + randomId(4),
-      task: job, owner: name, done: false,
+      task: job, owner: name, ...(pickedId ? { guestId: pickedId } : {}), done: false,
       // Day-of work: no lead to work back from, and the category the day board reads.
       week: 'Day of', leadDays: 0, category: 'event-day',
     };
     patchEvent({ timeline: [...(Array.isArray(event.timeline) ? event.timeline : []), row] },
       `${name} has it — ${job.charAt(0).toLowerCase() + job.slice(1)}. It’s on the day plan and their message now.`);
-    setHelperForm({ name: '', job: '' });
+    setHelperForm({ name: '', job: '', guestId: null });
   };
   // ── A RISK THE HOST CAN ACT ON, NOT JUST ERASE (board, 2026-08-08) ─────────
   // Four seats scored this surface 3/3/4/5 and all four landed on the same
@@ -9003,7 +9007,7 @@ export default function HostShellV2() {
       try { appUrl = publicAppUrl(); } catch { appUrl = null; }
       if (!appUrl) notice = helperLinkNotice('no-address', probe.first);
       else {
-        const r = await mintHelperLinkResult(event.id, probe.name);
+        const r = await mintHelperLinkResult(event.id, probe.name, helperId);
         if (r.ok) {
           link = helperPageUrl(appUrl, r.code);
           // The ledger: which helpers have a link. Silent, deduped, and true whether or not the host sends.
@@ -19555,7 +19559,13 @@ export default function HostShellV2() {
                     rows: helpers,
                     // ONE writer for helperConfirmed (setHelpersConfirmed): the host's word that this person told them, on every job still open for them.
                     onConfirm: (ids, name, on) => setHelpersConfirmed(ids, on, name),
-                    form: { name: helperForm.name, job: helperForm.job, setName: (v) => setHelperForm(f => ({ ...f, name: v })), setJob: (v) => setHelperForm(f => ({ ...f, job: v })) },
+                    form: {
+                      // The Who drop down (owner, 12/18/2026): the guests, the people already helping (the helper engine's own list, the one Bringing
+                      // reads), and a note of the job a person already has, so a second one is a choice. Names only; nothing here is a guest write.
+                      guests: event.guests, helperNames: bringerNamesExtra,
+                      hints: (() => { const by = {}; for (const r of helpers) { const k = r.guestId ? 'g:' + r.guestId : String(r.helperName || '').toLowerCase(); (by[k] = by[k] || []).push(r.label); }
+                        return Object.fromEntries(Object.entries(by).map(([k, l]) => [k, l[0] + (l.length > 1 ? ' +' + (l.length - 1) + ' more' : '')])); })(),
+                      name: helperForm.name, job: helperForm.job, guestId: helperForm.guestId, setGuestId: (v) => setHelperForm(f => ({ ...f, guestId: v })), setName: (v) => setHelperForm(f => ({ ...f, name: v })), setJob: (v) => setHelperForm(f => ({ ...f, job: v })) },
                     onAdd: addHelper, onDraft: startHelperMessages,
                   }}
                 />
@@ -24826,7 +24836,8 @@ export default function HostShellV2() {
                 setHelperMail({ busy: true });
                 const about = { kind: 'helper', id: sheet.helperId };
                 noteEmail(helperMailTarget.to, 'sending', { about });
-                const r = await emailHelperJob(event.id, helperMailTarget.name, words);
+                const wordsFor = Object.assign({}, words, { helperId: sheet.helperId });   // the guest id rides with the words
+                const r = await emailHelperJob(event.id, helperMailTarget.name, wordsFor);
                 trackHelperEmail(r);   // ok, or the failure's kind; never who (lib/flowAnalytics)
                 setHelperMail(r);
                 noteEmail(helperMailTarget.to, r.ok ? 'accepted' : 'failed', { about, ...(r.ok ? {} : { error: r.kind }) },

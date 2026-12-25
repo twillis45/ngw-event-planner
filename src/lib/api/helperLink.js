@@ -35,7 +35,7 @@ export const isHelperLinkApiConfigured = () => Boolean(BASE);
 //                                                       event has no job for them
 //   { ok: false, kind: 'failed',         status }
 //   { ok: false, kind: 'network',        status: null } — after ONE retry
-export async function mintHelperLinkResult(eventId, helperName) {
+export async function mintHelperLinkResult(eventId, helperName, helperId) {
   if (!BASE || !eventId || !helperName) return { ok: false, kind: 'not-configured', status: null };
   for (let attempt = 0; ; attempt++) {
     let res;
@@ -43,7 +43,7 @@ export async function mintHelperLinkResult(eventId, helperName) {
       res = await authedFetch(`${BASE}/api/events/${encodeURIComponent(eventId)}/helper-links`, {
         method:  'POST',
         headers: await authHeaders(),
-        body:    JSON.stringify({ helper_name: helperName }),
+        body:    JSON.stringify({ helper_name: helperName, ...(helperId ? { helper_id: helperId } : {}) }),
       });
     } catch {
       if (attempt < 1) continue;
@@ -82,6 +82,7 @@ const EMAIL_KINDS = { 401: 'signed-out', 403: 'refused', 404: 'not-found', 409: 
 // server sends exactly those words (inside its frame, with the confirm links);
 // it composes nothing of its own when they are given (owner, 12/18/2026).
 export async function emailHelperJob(eventId, helperName, words) {
+  const helperId = words && words.helperId;   // a guest id, so two same-named guests stay two people
   if (!BASE || !eventId || !helperName) return { ok: false, kind: 'not-configured', status: null };
   // The server reads the helper's address from the saved plan: the send gate first.
   try { await gateSend(eventId); } catch (e) {
@@ -95,6 +96,7 @@ export async function emailHelperJob(eventId, helperName, words) {
       headers: await authHeaders(),
       body:    JSON.stringify({
         helper_name: helperName,
+        ...(helperId ? { helper_id: helperId } : {}),
         ...(words && String(words.body || '').trim() ? { body: String(words.body), ...(String(words.subject || '').trim() ? { subject: String(words.subject) } : {}) } : {}),
       }),
     });

@@ -13,6 +13,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Glyph } from './glyphs';
 import { helperWord } from '@app/lib/helperResponsibility';
+import BringerPicker from './BringerPicker';
 import { spaceWaiting } from '@app/lib/spaceWaiting';
 import { Eyebrow, BigValue } from './parity/askKit';
 import './space-sheet.css';
@@ -162,8 +163,14 @@ export default function NeuSpaceSheet({
           <Row name={hasHelpers ? 'Add a helper' : 'Add who’s helping'} sub="A name and the job" expanded={addHelper} onClick={() => setAddHelper(!addHelper)} data-helper-add />
           {addHelper ? (
             <div className="nsp-form" data-helper-form>
-              <label className="nsp-field"><span className="nsp-sub">Who</span>
-                <input className="field" placeholder="Aunt Rose" value={helpers.form.name} aria-label="Helper name" onChange={(e) => helpers.form.setName(e.target.value)} /></label>
+              <div className="nsp-field"><label className="nsp-sub" htmlFor="nsp-helper-who">Who</label>
+                {/* The Bringing editor's picker, reused: guests, then people already helping, then Someone new (the typed name). */}
+                <BringerPicker id="nsp-helper-who" guests={helpers.form.guests} extra={helpers.form.helperNames} hints={helpers.form.hints}
+                  value={helpers.form.name} onChange={helpers.form.setName} byId guestId={helpers.form.guestId} onGuestId={helpers.form.setGuestId}
+                  label="Who is helping" textLabel="Who: helper name" placeholder="Aunt Rose"
+                  noneLabel="Pick who’s helping" otherLabel="Someone new" pickLabel="Pick from the list"
+                  groups={{ guests: 'Guests', extra: 'Already helping' }}
+                  style={{ display: 'flex', width: '100%' }} /></div>
               <label className="nsp-field"><span className="nsp-sub">What they’ve got</span>
                 <input className="field" placeholder="Runs the welcome table" value={helpers.form.job} aria-label="What this helper is covering" onChange={(e) => helpers.form.setJob(e.target.value)} /></label>
               <button type="button" className="nsp-mini nsp-add" onClick={helpers.onAdd}>Add this helper</button>

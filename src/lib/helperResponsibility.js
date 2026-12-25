@@ -52,9 +52,22 @@ const isHelperNameFor = (ev) => (v) => {
 // { guestId, name } using the GUEST RECORD's current name when matched (so
 // the display never drifts from a later guest-list edit), or { guestId:
 // null, name: typedName } when no guest matches — never invents a guest.
-function resolveHelper(name, guests) {
+function resolveHelper(name, guests, guestId) {
   const typed = String(name || '').trim();
-  const ix = matchGuestIndexByName(guests || [], typed);
+  // A guest PICKED in the Who drop down is linked by id (two guests can share a name). The id wins while that guest still exists;
+  // a deleted guest, or a row with no id (a typed name), falls through to the name rules below.
+  if (guestId) {
+    const g = (guests || []).find((x) => x && x.id != null && String(x.id) === String(guestId));
+    if (g) return { guestId: g.id, name: String(g.name || typed).trim() };
+    // The picked guest is gone. If 2+ guests share this name we cannot know which was meant: unlink, never guess.
+    const same = (guests || []).filter((x) => x && typed && String(x.name || '').trim().toLowerCase() === typed.toLowerCase());
+    if (same.length >= 2) return { guestId: null, name: typed };
+  }
+  // An exact full name wins over the loose first-name rule, across ALL guests: "Jordan Blake" must not land on an
+  // earlier "Jordan Avery" because both start with Jordan.
+  const norm = (v) => String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const exact = typed ? (guests || []).findIndex((g) => g && norm(g.name) === norm(typed)) : -1;
+  const ix = exact >= 0 ? exact : matchGuestIndexByName(guests || [], typed);
   if (ix >= 0) {
     const g = guests[ix];
     return { guestId: g.id, name: String(g.name || typed).trim() };
@@ -151,7 +164,7 @@ export function deriveHelperResponsibilities(event) {
     // same check.
     if (!t || !t.task || t.retired || !isHelperName(t.owner)) continue;
     const status = statusFor(ev, t.id, stepIsDone(ev, t));
-    const who = resolveHelper(t.owner, guests);
+    const who = resolveHelper(t.owner, guests, t.guestId);
     responsibilities.push({
       helperName: who.name, guestId: who.guestId,
       itemType: 'task', itemId: t.id, label: t.task,
