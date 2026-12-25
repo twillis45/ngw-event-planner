@@ -142,7 +142,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine: engineIn
   const showSourcing = !!tier && !(noKitchen && noKitchenWords(event).hideSourcing) && groceriesAsked(event);
   const sourcingEl = showSourcing && <PartRows data="sourcing" rows={[{ key: 'sourcing-row', label: 'How it’s sourced', sub: event.sourcing ? tier.note : 'Our pick · ' + tier.note, val: tier.label, go: a.sourcing }]} />;
   const tapMap = { approach: a.choices, menu: a.choices, diet: a.diet, bring: a.bring, list: a.list, bought: a.list };
-  const goMap = { menu: a.choices, diet: a.diet, bring: a.bring, add: a.add, shop: a.list, ...engineGo(engine) };
+  const goMap = { menu: a.choices, diet: a.diet, bring: a.bring, add: a.add, shop: a.shop, ...engineGo(engine) };
   // PAST 600PX (canvas FD-D, FD-IL, FD-IP): the next step as one lit key with the path under it; the list and who is bringing what beside it.
   // W3: with the menu calls drawn together, the one key takes every pick (path.action and go carry it, at every width).
   const pathX = menuCalls ? { ...path, action: { ...path.action, kind: 'menu-all', label: menuCallsKeyLabel(menuCalls) } } : path;

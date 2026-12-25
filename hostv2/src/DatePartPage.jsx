@@ -22,6 +22,8 @@ import { engineGo } from './partsEngine.js';
 import { partPathFor, pathStatus } from './partPathFor.js';
 import DoneCard, { neuIsOn } from './DoneCard.jsx';
 import { dateDoneCopy } from './partDone.js';
+import { focusLanding } from './focusLanding.js';
+import { landingSelectors } from './landingTargets.js';
 import { NeuDateKick, NeuDateRows, NeuDateAsk, NeuDaySheet, NeuTimeSheet, NeuDatePoll, shortDay, twelve as twelveOf } from './NeuDatePage.jsx';
 
 export const DATE_TITLE = 'Date & time';
@@ -95,6 +97,8 @@ export default function DatePartPage({ event, engine, a, common, onBack = null }
     const saidByHer = (() => { try { return startTimeReading(event); } catch { return null; } })();
     const why = (saidByHer ? saidByHer.line + ' ' : reason ? reason + '. ' : '') + 'Your invite and the details you send vendors won’t name an hour until you say it’s right.';
     const closeSheet = () => setSheet(null);
+    // An ask key's sheet opens ON the control the card cues (owner 12/25/2026): the one landing helper, by the route table.
+    const askSheet = (k) => { setSheet(k); focusLanding(landingSelectors({ kind: 'date', focus: k + '-sheet' })); };
     const closeDay = () => { const back = arrival.current && !saved.current; arrival.current = false; setSheet(null); if (back && onBack) onBack(); };
     const sheets = (<>
       {(sheet === 'day' || sheet === 'range') && <NeuDaySheet key={sheet} event={event} a={a} isPlan title={hasDay ? 'Move everything' : PICK_THE_DAY} from0={event.date || ''} to0={committedEnd} onCommit={(f, t) => { const ok = a.commitDates(f, t); if (ok) saved.current = true; return ok; }} onClose={closeDay} />}
@@ -130,14 +134,14 @@ export default function DatePartPage({ event, engine, a, common, onBack = null }
     let ask = null;
     if (!hasDay) {
       ask = sats.length
-        ? <NeuDateAsk kicker="Ask · the day" q={'Which Saturday in ' + a.monthLabel + '?'} why={'You said ' + a.monthLabel + '. Every countdown, deadline and shopping window counts back from it.'} tiles={sats} onTile={(x) => a.commitDates(x, '')} more="Another day" onMore={() => setSheet('day')} />
-        : <NeuDateAsk kicker="Ask · the day" q="Which day is it?" why="Every countdown, deadline and shopping window counts back from it." keyLabel={PICK_THE_DAY} onKey={() => setSheet('day')} />;
+        ? <NeuDateAsk kicker="Ask · the day" q={'Which Saturday in ' + a.monthLabel + '?'} why={'You said ' + a.monthLabel + '. Every countdown, deadline and shopping window counts back from it.'} tiles={sats} onTile={(x) => a.commitDates(x, '')} more="Another day" onMore={() => askSheet('day')} />
+        : <NeuDateAsk kicker="Ask · the day" q="Which day is it?" why="Every countdown, deadline and shopping window counts back from it." keyLabel={PICK_THE_DAY} onKey={() => askSheet('day')} />;
     } else if (!s.timeDone) {
       const unsure = hasTime;
       ask = <NeuDateAsk kicker={unsure && !saidByHer ? 'We set this one, not you' : 'Ask · the time'} q={unsure ? (timeWord === 'Dinner' ? 'Is dinner at ' + t12 + ' right?' : 'Is ' + t12 + ' right?') : timeAsk}
         why={unsure ? why : (s.proposal ? s.proposal.why : 'Without it, the day has no clock and no vendor message can name an hour.')}
         keyLabel={unsure ? 'Yes, ' + t12 + ' is right' : s.proposal ? 'Use ' + s.proposal.label : 'Set the time'}
-        onKey={unsure ? a.confirmTime : s.proposal ? () => a.useTime(s.proposal.hhmm) : () => setSheet('time')} more="Another time" onMore={() => setSheet('time')} />;
+        onKey={unsure ? a.confirmTime : s.proposal ? () => a.useTime(s.proposal.hhmm) : () => askSheet('time')} more="Another time" onMore={() => askSheet('time')} />;
     }
     const doorsRow = hasDay && s.timeDone && hasTime ? { key: 'doors', st: 'done', t: timeWord + ' at ' + t12, sub: (reason ? reason + '. ' : '') + 'You said it’s right.', go: () => setSheet('time') } : null;
     const dayRow = hasDay

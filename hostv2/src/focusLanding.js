@@ -14,7 +14,12 @@ export function landOn(el) {
   try { el.focus({ preventScroll: true }); } catch { /* focus is best-effort */ }
   if (document.activeElement !== el) return false;
   el.setAttribute('data-landed', '');
-  const off = () => { el.removeAttribute('data-landed'); el.removeEventListener('blur', off); };
+  // A phone keyboard opens AFTER the landing and shrinks the screen (owner 12/25/2026: the field has to be seen with the keyboard open):
+  // while the landed control holds the focus, a change of the visible height scrolls it back into view.
+  const view = window.visualViewport || window;
+  const keep = () => { try { el.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch { /* no scroll */ } };
+  view.addEventListener('resize', keep);
+  const off = () => { el.removeAttribute('data-landed'); el.removeEventListener('blur', off); view.removeEventListener('resize', keep); };
   el.addEventListener('blur', off);
   return true;
 }

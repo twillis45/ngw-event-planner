@@ -6,6 +6,10 @@
 const T = {
   'date': ['[data-dt-key]', '[data-dt-row]'],
   'date:options': ['[data-dt-row]'],
+  // The date page's two sheets: the chosen day or the first one that can be picked; the chosen hour.
+  'date:day-sheet': ['[data-dt-daysheet] [data-dt-day].is-on', '[data-dt-daysheet] [data-dt-day]:not([disabled])'],
+  'date:time-sheet': ['[data-dt-timesheet] [data-dt-hour][aria-pressed="true"]'],
+  'rain': ['[data-rain-options] button'],
   'venue': ['input[data-venue-field]', '[data-vn-key]'],
   'guests:entry': ['input[aria-label="Number of guests"]', '#guests-entry-anchor input', '#guests-counting-anchor input'],
   // Hiring with nobody hired: the first role still open, on its Hire key (NeuHiring marks the lit role; the keys follow it in order).

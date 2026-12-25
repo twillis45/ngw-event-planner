@@ -27,6 +27,7 @@ const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
   '**/anAskColumnFitsItsCard.spec.mjs',   // sets its own viewports (188, 195, 390)
+  '**/aPartPageKeyLandsOnWhatItCues.spec.mjs',   // its own viewports, 390x844 and 390x508 (owner 12/25/2026)
   // Its own viewports, 1440x900, 860x430 and 1920x1080, dark (every content plate starts on the sidebar's top line; owner 12/18/2026).
   '**/panelTopsAlign.spec.mjs',
   // Its own viewports, eleven sizes from 2560x1440 to 390x844, dark (on the rail: exactly one screen name, no Back link, no page title over the plates, the ⋯ inside its plate; with no rail: Back and title stay; owner 12/18/2026).

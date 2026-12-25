@@ -167,7 +167,8 @@ export function foodDoorKind(ev, plan, opts) {
 // ── VENUE ────────────────────────────────────────────────────────────────────
 // Where → the address → the space and access → booked. At home there is
 // nothing to book: the last step is "Your home, confirmed".
-const venueBooked = (ev) => ((ev && ev.vendors) || []).some((x) => x && !x.isInformal && /venue/i.test(String(x.category || '')) && isVendorBooked(x));
+export const isVenueVendor = (x) => !!x && !x.isInformal && /venue/i.test(String(x.category || ''));
+const venueBooked = (ev) => ((ev && ev.vendors) || []).some((x) => isVenueVendor(x) && isVendorBooked(x));
 
 export const VENUE_PART = {
   key: 'venue',

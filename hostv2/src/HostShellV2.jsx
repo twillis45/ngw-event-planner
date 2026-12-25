@@ -475,6 +475,8 @@ import WhatsCountedParts, { WhatsCountedOwn } from './WhatsCountedParts.jsx';
 import { planRunway, planRunwayLine } from '@app/lib/planRunway';
 import { calmerOrder, applyOrder, onTrackLine, tightLine } from '@app/lib/calmerOrder';
 import { shopRunFor, withDerivedDone, restoreTicks } from '@app/lib/shopTaskItems';
+import { linesLeftToBuy } from '@app/lib/itemCounts';
+import { isVenueVendor } from '@app/lib/partPaths';
 import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, estNote } from '@app/lib/moneyFigures';
 import { outwardGaps, outwardPrompt, isPlaceholderName } from '@app/lib/outwardReady';
 import EventNameField from './EventNameField.jsx';
@@ -5435,7 +5437,7 @@ export default function HostShellV2() {
         pick.classList.add('vgo-lands');
         setTimeout(() => { try { pick.classList.remove('vgo-lands'); } catch { /* gone */ } }, 1400);
         const rung = pick.querySelector('[aria-pressed="true"]') || pick.querySelector('button');
-        if (rung && typeof rung.focus === 'function') rung.focus({ preventScroll: true });
+        if (rung) landOn(rung);
       } catch { /* a card that unmounted mid-scroll is not an error */ }
     }, 60);
   };
@@ -12675,7 +12677,7 @@ export default function HostShellV2() {
       const typeLower = String(event.type || '').toLowerCase().replace(/^the\s+/, '');
       return (
         <AskColumn style={{ gap: 'var(--sp-2)' }}>
-          <div className="actions-row" style={{ marginTop: 0 }}>
+          <div className="actions-row" data-rain-options style={{ marginTop: 0 }}>
             {suggested && (
               <button className="cta"
                 onClick={() => { patchEvent({ rainPlan: suggested }, 'Backup written for you — tuned to where you’re hosting.'); showGuestNote(suggested); }}>
@@ -12695,7 +12697,7 @@ export default function HostShellV2() {
             <SettledRow label="Rain backup" value={event.rainPlan} tone="ok" style={{ margin: '0 0 var(--sp-2)' }}
               onOpen={() => setSettledOpen(m => ({ ...m, rain: true }))} />
           ) : (
-            <div className="chips">
+            <div className="chips" data-rain-options>
               {/* The options fit the place (lib/weather rainPlanOptions, batch 11): no carport at a venue. */}
               {rainPlanOptions(event).map(p => (
                 <button key={p} className="chip" aria-pressed={event.rainPlan === p}
@@ -18343,6 +18345,8 @@ export default function HostShellV2() {
             actions={{
               // Food, drinks & supplies
               list: legacy('food'),
+              // "Shop the list" opens the first line still to buy, where the store links are: the landing the Next-step hero's key already has.
+              shop: () => { legacy('food')(); const first = linesLeftToBuy(foodPlan, event)[0]; if (first) openListLine(first.id); },
               estimate: () => { setEstOpen(true); legacy('food')(); },
               // Lands ON the open calls: the sheet opens at its end otherwise, past the question.
               choices: () => { setFoodSect(m => ({ ...m, choices: true })); legacy('food')(); [150, 450, 900, 1400].forEach((ms) => setTimeout(() => { try { const el = [...document.querySelectorAll('.sheet-body .sect-h')].find((h) => /^Your choices/.test(h.textContent || '')); if (el) el.scrollIntoView({ block: 'start' }); } catch { /* the sheet is still the right landing */ } }, ms)); },
@@ -18370,12 +18374,14 @@ export default function HostShellV2() {
               // A row of "The space" lands on its own editor (owner 12/10: "should scroll to and
               // rim the input"): Parking & access opens with its note field open and focused;
               // Rain backup opens the rain sheet. A bare tap (no key) opens the sheet as before.
-              space: (f) => (typeof f === 'string' && f === 'rain' ? setSheet({ kind: 'rain', from: here })
+              space: (f) => (typeof f === 'string' && f === 'rain' ? (setSheet({ kind: 'rain', from: here }), focusLanding(landingSelectors({ kind: 'rain' })))
                 : setSheet({ kind: 'space', legacy: true, ...(typeof f === 'string' && f ? { focus: f } : {}), from: here })),
               // The old vendor sheet, one tap down (Venue's "Book the venue",
               // Money's "Review vendor payments", and People you're hiring's
               // own rows), never the vendors page over itself.
               vendors: legacy('vendors'),
+              // "Book the venue" with the venue already on the list lands on that card's status steps; with none, the hiring sheet as before.
+              bookVenue: () => { const v = (event.vendors || []).find(isVenueVendor); legacy('vendors', v ? { focus: v.id } : undefined)(); if (v) landOnStatusPicker(v.id); },
               vendorsSuggest: legacy('vendors', { focus: 'suggest' }),
               stay: travel.relevant ? () => goToLodgingCockpit() : null,
               stayName,
