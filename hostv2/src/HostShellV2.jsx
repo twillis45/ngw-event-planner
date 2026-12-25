@@ -28873,7 +28873,7 @@ export default function HostShellV2() {
                               money or paperwork groups (standing rule 2026-08-07). */}
                           <div className="vd-group" data-vgroup="who" data-vtab="status">
                             <div className="shelf-label vd-group-label"><span>Who they are</span></div>
-                            {(() => { const u = !v.isInformal ? vendorSearchUrl(v.category, (() => { try { return eventGeoQuery(event, profile); } catch { return ''; } })()) : null; return u ? <a className="link" data-vendor-find-other href={u} target="_blank" rel="noreferrer" style={{ display: 'inline-block', margin: '0 0 var(--sp-2)' }}>Find another {String(v.category || 'vendor').split('/')[0].trim().toLowerCase()} near you · opens maps</a> : null; })()}
+                            {(() => { const u = !v.isInformal ? vendorSearchUrl(v.category, (() => { try { return eventGeoQuery(event, profile); } catch { return ''; } })()) : null; return u ? <a className="mini" data-row-action data-vendor-find-other href={u} target="_blank" rel="noreferrer" style={{ display: 'inline-block', margin: '0 0 var(--sp-2)' }}>Find another {String(v.category || 'vendor').split('/')[0].trim().toLowerCase()} near you · opens maps</a> : null; })()}
                             <label className="vd-field" htmlFor={'v-name-' + v.id}><span className="of vd-label">Name</span>
                               <input id={'v-name-' + v.id} className="field vd-input" value={v.name || ''} onChange={e => writeVendor(v.id, { name: e.target.value }, null)} /></label>
                             <label className="vd-field" htmlFor={'v-cat-' + v.id}><span className="of vd-label">What they do</span>
@@ -29880,7 +29880,7 @@ export default function HostShellV2() {
                       </div>
                       <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6, flexShrink: 0 }}>
                         <button className="mini" onClick={() => addVendorCategory(cat.category)}>Add</button>
-                        {(() => { const u = vendorSearchUrl(cat.category, (() => { try { return eventGeoQuery(event, profile); } catch { return ''; } })()); return u ? <a className="link" data-vendor-find href={u} target="_blank" rel="noreferrer">Find one near you</a> : null; })()}
+                        {(() => { const u = vendorSearchUrl(cat.category, (() => { try { return eventGeoQuery(event, profile); } catch { return ''; } })()); return u ? <a className="mini" data-row-action data-vendor-find href={u} target="_blank" rel="noreferrer">Find one near you</a> : null; })()}
                       </span>
                     </div>
                   ))}
