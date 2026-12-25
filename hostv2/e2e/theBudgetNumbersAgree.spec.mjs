@@ -20,7 +20,7 @@
 //   C7  "spent" prints one value on every screen
 //   C8  with no budget, the money sheet names what the plan is expected to cost
 // Self-pinned: 390x844 and 1194x834, dark and light. Local plans; nothing sent.
-import { test, expect, settled, quietDateIn, openSectionByName, openMoneySheet } from './fixtures.mjs';
+import { test, expect, settled, quietDateIn, openSectionByName, openMoneySheet, closeKitLayer } from './fixtures.mjs';
 
 const FC = { hosting_model: 'Potluck — host makes the main, friends each bring an assigned dish', main_dish: 'Roast turkey', drinks: 'Friends bring a bottle; host covers ice, water, and something alcohol-free' };
 const base = (id, extra) => ({ id, name: 'Test Friendsgiving', type: 'Friendsgiving', date: quietDateIn(24), startTime: '4:00 PM',
@@ -162,7 +162,9 @@ for (const [w, h] of VIEWPORTS) for (const theme of ['dark', 'light']) {
     // C1
     expect.soft(suggested, 'C1 Where you stand = the question').toBe(lit);
     // C8
-    await page.keyboard.press('Escape');
+    // Escape closes the part page a beat AFTER the key (it was caught still drawn, 12/25/2026), and openMoneySheet branches on whether the page is up:
+    // closeKitLayer is the existing door that presses it and waits until the page is gone.
+    await closeKitLayer(page);
     await openMoneySheet(page);
     const t = flat(await page.locator('.sheet').last().innerText());
     const E = grab(t, /\$([\d,.]+) expected in total/);
