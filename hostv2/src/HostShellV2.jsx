@@ -138,6 +138,7 @@ import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
 import GuestPanelHost, { GuestsKey } from './GuestPanel.jsx';
 import { linkNotReady } from '@app/guestsKit/linkNotReady.js';
+import { escapeBelongsToField } from '@app/guestsKit/escapeOwner.js';
 import PartsKitV2, { PART_TITLE, NeuMoneyPlateBody } from './PartsKitV2.jsx';
 import { NeuVenueKeys } from './NeuVenuePage.jsx';
 import NeuDeskPlate from './NeuDeskPlan.jsx';
@@ -8023,11 +8024,9 @@ export default function HostShellV2() {
       // A text field only: a file picker, checkbox or button has no typing for
       // Escape to cancel, so Escape there closes the sheet (the Guests kit's
       // "Import a list" lands focus on the file picker).
-      const NOT_TEXT = ['file', 'checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color', 'image'];
       // A field marked data-esc-closes has nothing for Escape to cancel (Ask's
       // question, focused on open): there Escape closes the sheet (12/1/2026).
-      const isField = (n) => n && !n.hasAttribute('data-esc-closes') && ((n.tagName === 'INPUT' && !NOT_TEXT.includes(String(n.type).toLowerCase())) || n.tagName === 'TEXTAREA' || n.isContentEditable);
-      if (isField(e.target) || isField(document.activeElement)) return;
+      if (escapeBelongsToField(e.target) || escapeBelongsToField(document.activeElement)) return;   // one test, shared with the Guests page (guestsKit/escapeOwner.js)
       // The photo viewer is modal over a sheet and closes itself on Escape; the sheet stays.
       if (document.querySelector('[data-photo-viewer]')) return;
       if (closeKitSheet()) return;

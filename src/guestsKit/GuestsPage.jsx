@@ -12,6 +12,7 @@
 // nudges, locking the count, updates) says so and opens the current app.
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { typingIn } from './layout.js';
+import { escapeBelongsToField } from './escapeOwner.js';
 import { countEdit, modeEdit, addNamesEdit, nameLines, rsvpEdit, removeGuestEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, clearReplyByEdit, guestFieldEdit, mealEdit, listToggleEdit, kidsAddedLine, toldEdit, MEAL_PICKS, guestListCsv, replyAlertsEdit, kidsCountEdit, sameGuestEdit, repliedAsEdit, guestLine, addPreview, contactFields } from '@app/lib/guestEdits';
 import { formatPhoneUS, cleanEmail, phoneProblem, emailProblem } from '@app/lib/contactFormat';
 import { guestMeal } from '@app/lib/guestMeal';
@@ -752,13 +753,13 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
 
   // ESCAPE WITH A GUEST OPEN, ON A TABLET OR DESKTOP: the handler above closes the guest, but the shell's own Escape (close this page) then saw an unhandled key
   // and left the page too. This marks THAT Escape handled, and only that one, in the capture phase (before the shell's). It leaves the key to its owner when
-  // a sheet or dialog is over the guest (Add names, the nudge, any modal), when the portrait shell menu is open, when focus is in a field or an IME is composing,
+  // a sheet or dialog is over the guest (Add names, the nudge, any modal), when the portrait shell menu is open, when focus is in a field (a select too: the shell asks the same test, guestsKit/escapeOwner.js) or an IME is composing,
   // when select mode has the keys, or when something already handled it. Then nothing here changes: the base behavior stands.
   useEffect(() => {
     if (!tablet || open == null) return undefined;
     const onEsc = (e) => {
       if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (typingIn(document.activeElement) || typingIn(e.target) || selecting) return;
+      if (escapeBelongsToField(document.activeElement) || escapeBelongsToField(e.target) || selecting) return;   // the shell's own test (escapeOwner.js): a field's Escape is the field's
       if (document.querySelector('[role="dialog"][aria-modal="true"]:not([data-guests-kit]), [data-shellmenu="1"]')) return;
       e.preventDefault();
     };
