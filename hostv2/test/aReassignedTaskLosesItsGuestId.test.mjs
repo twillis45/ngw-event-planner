@@ -41,16 +41,27 @@ const ownerWrites = (text, file = 'source') => {
   const ast = parse(text, { sourceType: 'unambiguous', errorRecovery: false, plugins: ['jsx'] });
   let n = 0;
   const keyIsOwner = (k, computed) => (!computed && k.type === 'Identifier' && k.name === 'owner') || (k.type === 'StringLiteral' && k.value === 'owner');
+  // OPTIONAL FIELDS: `...(c ? { a } : {})`, `...(c ? { a } : null)`, `...(c && { a })` and `...{ a }` add fields to a NEW row and copy no row, as long as no
+  // branch itself spreads something (`...(c ? { ...t } : {})` is a row copy). Their branches still count when they name owner.
+  const branches = (a) => {
+    if (!a) return null;
+    if (a.type === 'ObjectExpression') return [a];
+    if (a.type === 'ConditionalExpression') { const bs = [a.consequent, a.alternate].filter((x) => x.type !== 'NullLiteral'); return bs.every((x) => x.type === 'ObjectExpression') ? bs : null; }
+    if (a.type === 'LogicalExpression' && a.operator === '&&' && a.right.type === 'ObjectExpression') return [a.right];
+    return null;
+  };
+  const optional = (a) => { const bs = branches(a); return !!bs && bs.every((o) => o.properties.every((p) => p.type !== 'SpreadElement' || optional(p.argument))); };
+  const names = (o) => o.properties.some((p) => ((p.type === 'ObjectProperty' || p.type === 'ObjectMethod') && keyIsOwner(p.key, p.computed))
+    || (p.type === 'SpreadElement' && optional(p.argument) && branches(p.argument).some(names)));
   const walk = (node) => {
     if (!node || typeof node.type !== 'string') return;
     if (node.type === 'ObjectExpression') {
-      // `...(cond ? { a } : {})` adds optional fields to a NEW row; it copies no existing row, so it is not a spread of one.
-      const optionalFields = (a) => a.type === 'ConditionalExpression' && a.consequent.type === 'ObjectExpression' && (a.alternate.type === 'ObjectExpression' || a.alternate.type === 'NullLiteral');
-      const spread = node.properties.some((p) => p.type === 'SpreadElement' && !optionalFields(p.argument));
-      // An owner named inside an optional-field spread's branches still sets the owner of the object it lands in.
-      const names = (o) => o.properties.some((p) => ((p.type === 'ObjectProperty' || p.type === 'ObjectMethod') && keyIsOwner(p.key, p.computed))
-        || (p.type === 'SpreadElement' && optionalFields(p.argument) && [p.argument.consequent, p.argument.alternate].some((b) => b.type === 'ObjectExpression' && names(b))));
-      if (spread && names(node)) n += 1;
+      if (node.properties.some((p) => p.type === 'SpreadElement' && !optional(p.argument)) && names(node)) n += 1;
+    }
+    // Object.assign(target, ...sources): an owner in a literal source, with any other argument that is not itself a plain literal (a row).
+    if (node.type === 'CallExpression' && node.callee.type === 'MemberExpression' && node.callee.object.name === 'Object' && node.callee.property.name === 'assign') {
+      const withOwner = node.arguments.some((x) => x.type === 'ObjectExpression' && names(x));
+      if (withOwner && node.arguments.some((x) => x.type !== 'ObjectExpression' || x.properties.some((p) => p.type === 'SpreadElement' && !optional(p.argument)))) n += 1;
     }
     if (node.type === 'AssignmentExpression' && node.left.type === 'MemberExpression' && keyIsOwner(node.left.property, node.left.computed)) n += 1;
     for (const k of Object.keys(node)) {
@@ -64,13 +75,13 @@ const ownerWrites = (text, file = 'source') => {
 
 describe('ratchet detector', () => {
   it('catches every spread shape, shorthand and assignment', () => {
-    for (const src of ['x.map(t => ({ ...t, owner: who }))', 'x.map(t => ({ ...t, done: false, owner: who }))', '({ ...t,\n  done: false,\n  owner })', 'row.owner = who;', 'row["owner"] = who;', '({ ...(c ? t : u), owner: who })', '({ ...t, ...(c ? { owner: who } : {}) })', '({ ...t, ...(c ? { a: 1 } : { owner }) })', '({ ...t, ...(c ? { "owner": who } : null) })', '({ ...t, note: 1, owner: who, done: 2 })',
+    for (const src of ['x.map(t => ({ ...t, owner: who }))', 'x.map(t => ({ ...t, done: false, owner: who }))', '({ ...t,\n  done: false,\n  owner })', 'row.owner = who;', 'row["owner"] = who;', '({ ...(c ? t : u), owner: who })', '({ ...(c ? { ...t } : {}), owner })', '({ ...t, ...(c && { owner: who }) })', '({ ...t, ...{ owner: who } })', 'Object.assign(t, { owner: who })', 'Object.assign({}, t, { owner })', '({ ...t, ...(c ? { owner: who } : {}) })', '({ ...t, ...(c ? { a: 1 } : { owner }) })', '({ ...t, ...(c ? { "owner": who } : null) })', '({ ...t, note: 1, owner: who, done: 2 })',
       '({ ...t, meta: { a: 1 }, owner: who })', '({ ...(t || {}), owner: who })', '({ ...t, "owner": who })',
       '<input accept="image/*" />;\nx.map(t => ({ ...t, owner: who }))'])
       expect(ownerWrites(src), src).toBeGreaterThan(0);
   });
   it('lets reads, comments and other objects through', () => {
-    for (const src of ['const o = t.owner === who;', '// { ...t, owner: who }', '({ ...t, ownerName: who })', '({ id, owner: who, ...(x ? { guestId: 1 } : {}) })', '({ id, owner: who, ...(x ? { guestId: 1 } : null) })', 'x = { owner: who }', 'if (a.owner == b) {}'])
+    for (const src of ['const o = t.owner === who;', '// { ...t, owner: who }', '({ ...t, ownerName: who })', '({ id, owner: who, ...(x ? { guestId: 1 } : {}) })', '({ id, ...(c && { a: 1 }) })', 'Object.assign({ owner: a }, { b: 1 })', '({ id, owner, ...{ a: 1 } })', '({ id, owner: who, ...(x ? { guestId: 1 } : null) })', 'x = { owner: who }', 'if (a.owner == b) {}'])
       expect(ownerWrites(src), src).toBe(0);
   });
 });
