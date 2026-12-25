@@ -12360,7 +12360,7 @@ export default function HostShellV2() {
       return (
         // minWidth/maxWidth: the column never grows past its card (owner's phone,
         // 11/19/2026: the door's one long line pushed every + off the screen).
-        <div className="hc-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6, minWidth: 0, maxWidth: '100%' }}>
+        <AskColumn style={{ gap: 6, minWidth: 0, maxWidth: '100%' }}>
           {shown.map(k => (
             <div className="line" key={k} style={{ padding: '5px 0' }}>
               <span>{k}</span>
@@ -12383,7 +12383,7 @@ export default function HostShellV2() {
           <p className="grounding" style={{ margin: 0 }}>
             Vegetarian and vegan counts add a real, priced main to the menu; the others flag which lines to double-check. Counts live on the plan — change them anytime.
           </p>
-        </div>
+        </AskColumn>
       );
     }
     // THE INVITE WAITS ON ITS NAME (owner 12/24/2026): the one rename field, as on the invite check and the board's title. Its key is the lit
@@ -12601,13 +12601,13 @@ export default function HostShellV2() {
       // :5129 after the #1 subhead suppression; this restores it via the kit GuideLine atom.
       const foodGuide = fnd.proposed ? fnd.proposed.why : fnd.why;
       return (
-        <div className="hc-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 'var(--sp-3)' }}>
+        <AskColumn style={{ gap: 'var(--sp-3)' }}>
           {foodGuide && <GuideLine gap={0}>{foodGuide}</GuideLine>}
           {/* The guide line above already says the ask-mode why; the panel
               does not print it a second time (audit 2 lane A P2-2). */}
           {renderDecision(foodGuide ? { ...fnd, why: null } : fnd, { lit })}
           {spreadLink()}
-        </div>
+        </AskColumn>
       );
     }
     if (kind === 'count') {
@@ -12674,7 +12674,7 @@ export default function HostShellV2() {
       // doubled up into "The the cookout move".
       const typeLower = String(event.type || '').toLowerCase().replace(/^the\s+/, '');
       return (
-        <div className="hc-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 'var(--sp-2)' }}>
+        <AskColumn style={{ gap: 'var(--sp-2)' }}>
           <div className="actions-row" style={{ marginTop: 0 }}>
             {suggested && (
               <button className="cta"
@@ -12704,7 +12704,7 @@ export default function HostShellV2() {
             </div>
           )}
           {suggested && <p className="grounding" style={{ margin: 0 }}>“Do it for me”: “{suggested.slice(0, 110)}…”</p>}
-        </div>
+        </AskColumn>
       );
 
   };
