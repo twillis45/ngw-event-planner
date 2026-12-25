@@ -29,6 +29,10 @@ const NOT_TYPED = /^(button|checkbox|color|file|hidden|image|radio|range|reset|s
 export const isTextField = (el) => !!el && (el.tagName === 'TEXTAREA' || el.isContentEditable
   || (el.tagName === 'INPUT' && !NOT_TYPED.test(el.type)));
 
+/** She is entering something: a text box or a picker. A focused checkbox is not (the press tap's hidden switch takes
+    focus in WebKit, and reading it as typing took "Update now" off the screen mid-tap; 12/25/2026). */
+export const isEntryField = (el) => isTextField(el) || !!el && el.tagName === 'SELECT';
+
 export function watchKeyboardSight(win = typeof window === 'undefined' ? null : window) {
   if (!win || !win.document) return null;
   const doc = win.document;

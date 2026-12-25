@@ -309,6 +309,7 @@ import { portionMeter, noAimLine } from '@app/lib/portionMeter';
 import { priceLine, foundTotal, lockAfterAmount } from '@app/lib/priceLine';
 import { markSignal, lastSignalNote } from './offline/lastSignal';
 import { applyWaitingUpdate } from './offline/register';
+import { isEntryField } from './keyboardSight.js';
 import { buildReturnSnapshot, readReturnSnapshot, writeReturnSnapshot, deriveReturnNarration, narrationDuplicatesTelling } from '@app/lib/returnNarration';
 import { makeRecord, appendDecision, latestRationaleForSubject } from '@app/lib/decisionMemory';
 import { computeDayAlerts, parseMin } from '@app/lib/dayAlerts';
@@ -5963,8 +5964,7 @@ export default function HostShellV2() {
   const [updTyping, setUpdTyping] = useState(false);
   useEffect(() => {
     if (!neuMode || !updateWaiting) return undefined;
-    const isField = (el) => !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable);
-    const sync = () => setUpdTyping(isField(document.activeElement));
+    const sync = () => setUpdTyping(isEntryField(document.activeElement));
     const later = () => setTimeout(sync, 0);
     sync();
     document.addEventListener('focusin', sync);
@@ -5976,8 +5976,7 @@ export default function HostShellV2() {
     const onVis = () => {
       if (document.visibilityState !== 'visible') return;
       if (updSheetRef.current) return;
-      const el = document.activeElement;
-      if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)) return;
+      if (isEntryField(document.activeElement)) return;
       try { window.location.reload(); } catch { /* the row stays */ }
     };
     document.addEventListener('visibilitychange', onVis);

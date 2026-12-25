@@ -105,3 +105,31 @@ test('it is not raised while the host is offline', async ({ page, context }) => 
   await expect(page.locator('.shell-update')).toHaveCount(0);
   await context.setOffline(false);
 });
+
+// ── THE HAPTIC SWITCH IS NOT TYPING (owner, 12/25/2026: on iPad Chrome, "Update
+// now" brought the banner back). With no navigator.vibrate, a press clicks a
+// hidden native switch (neuPress.js) and WebKit leaves focus on it. The update
+// row took any focused INPUT for typing, so it unmounted during the tap and the
+// button's own click never ran. The init script reproduces WebKit's two facts
+// (no vibrate; the switch takes focus) so every engine here measures it.
+test('Update now still acts when the press tap takes focus, as on iPad', async ({ page }) => {
+  await seed(page);
+  await page.addInitScript(() => {
+    sessionStorage.setItem('ngw-neu-calm-seen', '1');
+    Object.defineProperty(navigator, 'vibrate', { value: undefined, configurable: true });
+    const click = HTMLElement.prototype.click;
+    HTMLElement.prototype.click = function press() {
+      if (this.dataset.neuPressTap !== undefined) this.firstChild.focus();
+      return click.call(this);
+    };
+  });
+  await page.goto('?neu=1');
+  await controlled(page);
+  await page.evaluate(() => window.dispatchEvent(new Event('ngw-shell-update-waiting')));
+  await expect(page.locator('.neu-upd-go')).toBeVisible({ timeout: 10000 });
+
+  // No worker is waiting here, so the tap's whole job is to load the page again.
+  await page.evaluate(() => { window.__beforeTap = true; });
+  await page.locator('.neu-upd-go').click();
+  await page.waitForFunction(() => !window.__beforeTap, null, { timeout: 10000 });
+});
