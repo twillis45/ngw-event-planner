@@ -219,8 +219,12 @@ html[data-kb] .dock, html[data-kb] .next-bar{ visibility:hidden; }   /* the new 
 /* The search panel is sized in vh, which a keyboard lying over the page does not shrink: it stays inside the shortened stage. */
 html[data-kb] .palette-scrim .palette{ max-height:100%; }
 /* An address lookup's answers take a whole line between the field and its Save key. */
-[data-lookup-row]{ flex:1 0 100% !important; }
-:has(> [data-lookup-row]){ flex-wrap:wrap; }
+/* Both rules are for ROWS. A label that stacks its title over the field (.lodge-f) is left alone: there "a whole line" is the
+   label's height, and wrapping put the field in a second column that ran off the screen (12/25/2026). */
+:not(.lodge-f) > [data-lookup-row]{ flex:1 0 100% !important; }
+:has(> [data-lookup-row]):not(.lodge-f){ flex-wrap:wrap; }
+/* Every Find key is a full tap target (it drew 31px in the Venue page's address box). */
+[data-address-find]{ min-height:var(--tap-min); }
 /* A calendar step's sheet sizes itself by the screen: with the keyboard up it stops at the stage's height and scrolls. */
 html[data-kb] .cal-stepsheet:not(#_) .gk-sheet{ max-height:100%; }
 /* A sideways tablet gives Next step one fixed plate with its own small scroller (neu-vp-shell.css). With the keyboard up and answers
