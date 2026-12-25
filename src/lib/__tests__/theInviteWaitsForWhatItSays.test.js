@@ -37,6 +37,7 @@ test('no playbook leads with the invite send while the invite has gaps', () => {
 // Both pass decomposeSetComposite, so each is its own describe and each is red-proofed separately. The asked kind is what the hero DECLARES
 // (askKind), read through the same helpers the shell reads (heroAskFor, editorKindFor), never the title's words.
 import { heroAskFor } from '../heroAsk';
+import { getActionReason } from '../actionReason';
 import { editorKindFor, stepRowIdOf } from '../heroEditor';
 
 const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); const p = (x) => String(x).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
@@ -86,6 +87,29 @@ Object.keys(MADE).forEach((made) => {
           if (leads && !(hero && (g.kinds.includes(hero.askKind) || !!stepRowIdOf(hero)) && editorKindFor(hero, open) === g.editor)) wrong.push(pb.type + '/' + days + ': asked ' + (hero && hero.askKind) + '/' + (hero && editorKindFor(hero, open)));
         });
         expect(wrong).toEqual([]);
+      });
+    });
+    // THE GAP ASK KEEPS THE INVITE'S PLACE, NOT ITS LATENESS (owner 12/24/2026, renders: "Name your event." carried "14 days late").
+    // The ranking reads the step's lead and due days, so the ask keeps them; what the host READS says nothing about days late.
+    Object.entries(GAPS).forEach(([gap, g]) => {
+      test('gap "' + gap + '": the ask holds the finished invite\'s place (same due days) and prints no lateness', () => {
+        const wrong = [];
+        let compared = 0;
+        gridCells().forEach(({ pb, days, ev, leads }) => {
+          if (!leads) return;
+          const open = g.open(ev);
+          const hero = heroOf(open); const finished = heroOf(ev);
+          if (!hero || !finished || stepRowIdOf(hero)) return;   // a checklist step that is itself the gap's work speaks as that step
+          compared += 1;
+          // A hero with no due days of its own (the place and date gaps are asked by the foundation rung) has nothing to hold or hide.
+          const carriesDays = hero.dueInDays != null && Number.isFinite(Number(hero.dueInDays));
+          if (carriesDays && hero.dueInDays !== finished.dueInDays) wrong.push(pb.type + '/' + days + ': ranking due days ' + hero.dueInDays + ' vs ' + finished.dueInDays);
+          const r = getActionReason(hero, { event: open });
+          if (r && /\blate\b|days? ago|\boverdue\b/i.test(r.text)) wrong.push(pb.type + '/' + days + ': reason says "' + r.text + '"');
+          if (carriesDays && hero.dueIsRankOnly !== true) wrong.push(pb.type + '/' + days + ': the hero does not declare its due days rank-only');
+        });
+        expect(wrong).toEqual([]);
+        expect(compared).toBeGreaterThan(0);
       });
     });
     test('the asks say the spec’s two new lines', () => {

@@ -1838,6 +1838,8 @@ function decomposeSetComposite(cmd, event) {
       askKind: gapAsk.askKind || null, ask: gapAsk.ask || null,
       ...(gapAsk.editor ? { editor: gapAsk.editor } : null),
       firstAction: title.replace(/[.\s]+$/, ''), leadIsStep: false,
+      // Its due days still rank it where the invite stood; they are not the ask's lateness, so no screen prints them (actionSaysItsDate).
+      dueIsRankOnly: true,
       taskId: null, stepRowId: null, decisionId: null, stepTitle: null };
   }
   // The step this hero IS (by id), when it is one (the compression tier's lead).
@@ -2332,6 +2334,8 @@ export function eventPlan(event, ctx = null) {
     // reads these instead of the title.
     ...(top.stepRowId ? { stepRowId: top.stepRowId } : null),
     ...(top.editor ? { editor: top.editor } : null),
+    // Its due days only hold its place in the ranking (the invite's gap ask); no screen prints them.
+    ...(top.dueIsRankOnly === true ? { dueIsRankOnly: true } : null),
     consequence: top.consequence || null,
     cta: top.primaryCta || null,
     route: top.primaryRoute || null,

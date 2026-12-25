@@ -112,6 +112,8 @@ export function actionIsLate(action, event, now) {
   if (!step) return true;
   try { return taskIsOverdue(step, event, now); } catch { return true; }
 }
+/** False for an action whose due days only hold its place in the ranking (`dueIsRankOnly`: the invite's gap ask, which is not itself late). The one gate every screen that prints an action's date reads. */
+export function actionSaysItsDate(action) { return !(action && action.dueIsRankOnly === true); }
 /** The words for a past-date action that is a checklist step ("3 days late", "due now"); null when it is not one. */
 export function stepDueWords(action, event, now) {
   if (!action || !Number.isFinite(Number(action.dueInDays)) || Number(action.dueInDays) >= 0) return null;
@@ -153,7 +155,7 @@ export function getActionReason(action, opts = {}) {
   // THE DATE, when the row has one: "by Tue", "by Jan 2", "due today" (the
   // time-status module's words). Not on a solemn event (standing ruling: no
   // time pressure there), where the row keeps its other reasons.
-  const when = !solemn && Number.isFinite(action.dueInDays) ? (stepDueWords(action, event, now) || dueByLabel(action.dueInDays, now)) : null;
+  const when = !solemn && actionSaysItsDate(action) && Number.isFinite(action.dueInDays) ? (stepDueWords(action, event, now) || dueByLabel(action.dueInDays, now)) : null;
 
   // 1 — BLOCKING. The strongest thing NGW can say: finishing this frees other work.
   // With a date, both halves in one text: "by Tue · others wait on it".

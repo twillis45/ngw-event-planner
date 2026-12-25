@@ -199,7 +199,7 @@ import { foodSpanNote } from '@app/lib/foodSpan';
 import { buildBookmarklet, parseBookmarkletPayload, lodgingHashPayload, isAllowedMedia, isListingPhoto } from '@app/lib/lodgingBookmarklet';
 import { track as trackEvent, EVENTS as ANALYTICS, isAnalyticsOptedOut, setAnalyticsOptOut, shouldShowAnalyticsNotice, markAnalyticsNoticeSeen, analyticsNoticeAction, trackAccountSession, resetAnalytics, trackActivation, registerPassPrice } from '@app/lib/analytics';
 // Reasoning Continuity v1 — the ONE place a queue row's "why" is decided.
-import { getActionReason, actionIsLate, stepDueWords } from '@app/lib/actionReason';
+import { getActionReason, actionIsLate, stepDueWords, actionSaysItsDate } from '@app/lib/actionReason';
 import { timeStatusLabel, PAST_WINDOW } from '@app/lib/timeStatusLabel';
 import { analyticsEventContext, runwayBucket } from '@app/lib/analyticsContext';
 import { cvbIntelFor } from '@app/lib/cvbIntel';
@@ -15539,7 +15539,7 @@ export default function HostShellV2() {
                 // e2e/theDayShowsTodayFirst.spec.mjs).
                 const queueCardData = (a) => ({ 'data-queue-card': '', 'data-due-in-days': (a && a.dueInDays != null) ? String(a.dueInDays) : '', 'data-level': (a && a.level) || '' });
                 const dueChip = (a) => {
-                  if (!a || a.dueInDays == null || !Number.isFinite(Number(a.dueInDays))) return null;
+                  if (!a || a.dueInDays == null || !Number.isFinite(Number(a.dueInDays)) || !actionSaysItsDate(a)) return null;
                   if (solemn && a.dueInDays < 0) return null;
                   // ONE "LATE" (owner 12/10, then 12/18/2026): a step the plan was made too late to reach is not
                   // late ("Due now"); a step that is gets the checklist's own words (taskDueLabel). One verdict
@@ -18130,7 +18130,7 @@ export default function HostShellV2() {
           // Big screens (QE-IL): the engine's lead and the next three, the plan's own order and words.
           lead={queue[0] ? { go: calmGo(queue[0], 0), title: String(queue[0].title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, ''), sub: (() => { try { const r = getActionReason(queue[0], { event }); return r && r.text ? r.text : ''; } catch { return ''; } })(), late: actionIsLate(queue[0], event) } : null}
           then={queue.slice(1, 4).map((a, i) => ({ go: calmGo(a, i + 1), title: String(a.title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, ''),
-            sub: Number.isFinite(Number(a.dueInDays)) ? (stepDueWords(a, event) || timeStatusLabel(a.dueInDays)) : '', late: actionIsLate(a, event) }))} />
+            sub: Number.isFinite(Number(a.dueInDays)) && actionSaysItsDate(a) ? (stepDueWords(a, event) || timeStatusLabel(a.dueInDays)) : '', late: actionIsLate(a, event) }))} />
       )}
 
       {/* ── THE GUESTS KIT (G2c-1): Guests as the shared kit's screens. Each page is
