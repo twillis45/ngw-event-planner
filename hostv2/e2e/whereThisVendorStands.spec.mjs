@@ -214,7 +214,10 @@ test('THE FOLD DOES NOT CLIP IT — .vc-more is height-capped', async ({ page })
   // (type parity, UX_12 §4, 11/29/2026), not because of a bug: Ironwood measured
   // 2381 before and 2451 after, at every viewport. The cap is still a guard
   // against a runaway fold: 2400 -> 2470, the same 19px over the measured fold.
-  expect(fit.scroll).toBeLessThanOrEqual(2470);
+  // 2470 -> 2544 (owner 12/25/2026, 'do the recommended'), the same 19px over what CI measures now (2525, run 51747445998). The fold grew
+  // by two things since: the Deposit field and the payment line show before a price is saved (owner 12/10, 'where is deposit balance',
+  // 87a5e497a), and a 'Find another venue near you' row (f4bde06f9) whose commit cites no ruling: NO RULING FOUND, unconfirmed by the owner.
+  expect(fit.scroll).toBeLessThanOrEqual(2544);
   // …and the cap is actually letting it all through, not just fitting by luck.
   expect(fit.client).toBeGreaterThanOrEqual(fit.scroll - 1);
 });
