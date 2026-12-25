@@ -162,8 +162,8 @@
   "css-style-attr": {
    "id": "status-look/css-style-attr",
    "cause": "A CSS rule that matches the TEXT of an inline style attribute ([style*=\"--warn\"]) to guess that an element means 'needs you', so the look depends on how a component happened to write its style string, not on a declared state.",
-   "owner": "Todd Willis (owner assigns a person per shape; none named yet)",
-   "expires": null,
+   "owner": "Todd Willis",
+   "expires": "2027-01-15",
    "files": {
     "hostv2/src/neu-dot.css": 2,
     "hostv2/src/neu-states.css": 2,
@@ -174,8 +174,8 @@
   "jsx-text-regex": {
    "id": "status-look/jsx-text-regex",
    "cause": "A className or data-* attribute decided by a regex over display text, so rewording a sentence silently changes what a status looks like.",
-   "owner": "Todd Willis (owner assigns a person per shape; none named yet)",
-   "expires": null,
+   "owner": "Todd Willis",
+   "expires": "2027-01-15",
    "files": {
     "hostv2/src/LodgingCockpit.jsx": 2
    }
@@ -183,8 +183,8 @@
   "jsx-inline-color": {
    "id": "status-look/jsx-inline-color",
    "cause": "A status color (--ok / --warn / --danger) chosen inline from JS, so the screen picks its own green or amber instead of drawing the state's dot and printing the legend's word in ink.",
-   "owner": "Todd Willis (owner assigns a person per shape; none named yet)",
-   "expires": null,
+   "owner": "Todd Willis",
+   "expires": "2027-01-15",
    "files": {
     "hostv2/src/AfterGuestLines.jsx": 2,
     "hostv2/src/AfterPage.jsx": 3,
@@ -206,8 +206,8 @@
   "legacy-status": {
    "id": "status-look/legacy-status",
    "cause": "The legacy CRA shell and admin console pick their own status colors (statusColor and friends). Frozen donor code (A1 freeze 2026-07-16), deleted with the CRA shell post-Sprint-2; only security and data-loss fixes land there.",
-   "owner": "Todd Willis (owner assigns a person per shape; none named yet)",
-   "expires": null,
+   "owner": "Todd Willis",
+   "expires": "2027-01-15",
    "files": {
     "src/App.js": 15,
     "src/CommandCenter.jsx": 13,

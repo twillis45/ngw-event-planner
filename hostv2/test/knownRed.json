@@ -3666,21 +3666,6 @@
    "evidence": "12/16 vitest run on origin/neu-preview 07f3c7adc, red in two of two runs"
   },
   {
-   "id": "vitest:hostv2/test/theDepthLookWearsTheCanvasTokens.test.mjs > the depth look wears the canvas tokens theme.js holds the canvas values, dark and light",
-   "kind": "vitest",
-   "file": "test/theDepthLookWearsTheCanvasTokens.test.mjs",
-   "title": "the depth look wears the canvas tokens theme.js holds the canvas values, dark and light",
-   "project": null,
-   "area": "Source-text pins",
-   "causeId": "V01",
-   "track": "a",
-   "firstSeen": "2026-12-12",
-   "firstSeenSource": "earliest scratchpad report where this id failed: base-vitest.json",
-   "cause": "The test greps source for an exact string (a JSX line, a vibrate call, a CSS selector) that the rebuilt file no longer contains; the behavior may be fine. Uninvestigated per test.",
-   "status": "reproduced",
-   "evidence": "12/16 vitest run on origin/neu-preview 07f3c7adc, red in two of two runs"
-  },
-  {
    "id": "vitest:hostv2/test/theInvitePreviewIsTheGuestsPage.test.mjs > ?invite-preview reads the plan list and renders InviteV2 in preview mode",
    "kind": "vitest",
    "file": "test/theInvitePreviewIsTheGuestsPage.test.mjs",

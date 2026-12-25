@@ -1,5 +1,29 @@
 [
   {
+    "date": "2026-12-25",
+    "through": "next",
+    "headline": "Next step asks before it sends",
+    "bullets": [
+      "Next step now asks you to name your event, and to add the street address, before it offers to send the invitation. An invitation that can’t go out yet no longer leads."
+    ]
+  },
+  {
+    "date": "2026-12-25",
+    "through": "next",
+    "headline": "Status words you can read",
+    "bullets": [
+      "On “Your event, started” each step says Done, Needs you or Open in plain dark text, and only the dot carries color."
+    ]
+  },
+  {
+    "date": "2026-12-25",
+    "through": "next",
+    "headline": "A steadier tab bar and selected look",
+    "bullets": [
+      "The selected tab on a phone is one pressed pill, selected choices share one glow, and the guest list raises people who are coming and sinks those who haven’t replied."
+    ]
+  },
+  {
     "date": "2026-12-24",
     "through": "next",
     "headline": "A time like 5:30 PM stays 5:30 PM",
