@@ -53,9 +53,9 @@ const BUDGET_ASK = {
 // A late checklist step: the card's button and its "Mark done" tick
 // (aLateStepCanBeFinishedFromTheBoard's plan).
 const LATE_STEP = {
-  id: 'E2E_TEST_bar-late', name: 'My Game Night', type: 'Game Night', date: dateIn(4),
+  id: 'E2E_TEST_bar-late', name: 'The Hendersons’ Game Night', type: 'Game Night', date: dateIn(4),
   createdAt: new Date(Date.now() - 6 * 864e5).toISOString(),
-  venue: 'Home', venueKind: 'home', venueConfirmed: true, venueCity: 'Baltimore', venueState: 'MD', startTime: '19:00',
+  venue: 'Home', venueKind: 'home', venueConfirmed: true, venueCity: 'Baltimore', venueState: 'MD', venueAddress: '42 Elm Ct, Baltimore, MD 21201', startTime: '19:00', startTimeSource: 'host',
   guestMode: 'count', guestEstimate: 8, guestCountSource: 'host', vendors: [], guests: [],
   dietaryNoted: true, allergiesNoted: true, totalBudget: 400, budget: [], rainPlan: 'Indoors',
   foodChoices: { game_type: 'Board games', food_model: 'Host provides snacks', drinks: 'Beer/wine/soda only', sourcing: 'cook' },

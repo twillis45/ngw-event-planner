@@ -33,9 +33,9 @@ const openBoard = async (page) => {
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, {
-    id: 'e2e-late', name: 'My Game Night', type: 'Game Night', date: dateIn(4),
+    id: 'e2e-late', name: 'The Hendersons’ Game Night', type: 'Game Night', date: dateIn(4),
     createdAt: new Date(Date.now() - 6 * 864e5).toISOString(),
-    venue: 'Home', venueKind: 'home', venueConfirmed: true, venueCity: 'Baltimore', venueState: 'MD', startTime: '19:00',
+    venue: 'Home', venueKind: 'home', venueConfirmed: true, venueCity: 'Baltimore', venueState: 'MD', venueAddress: '42 Elm Ct, Baltimore, MD 21201', startTime: '19:00', startTimeSource: 'host',
     guestMode: 'count', guestEstimate: 8, guestCountSource: 'host', vendors: [], guests: [],
     dietaryNoted: true, allergiesNoted: true, foodChoices: ALL_FOOD, foodGot: GOT, totalBudget: 400, budget: [], rainPlan: 'Indoors',
     timeline: [{ id: STEP_ID, task: INVITE, leadDays: -7, week: '1 week out', done: false, owner: '', category: 'planning', phase: 'guest' }],

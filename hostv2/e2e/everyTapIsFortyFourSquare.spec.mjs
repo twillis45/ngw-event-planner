@@ -254,9 +254,9 @@ test.describe('the controls audit 2 measured under 44 (390, touch)', () => {
 
 const IPAD_TRACKPAD = '--blink-settings=primaryPointerType=4,availablePointerTypes=6,primaryHoverType=2,availableHoverTypes=3';
 const LATE_STEP = {
-  id: 'tap-44-late', name: 'My Game Night', type: 'Game Night', date: dateIn(4),
+  id: 'tap-44-late', name: 'The Hendersons’ Game Night', type: 'Game Night', date: dateIn(4),
   createdAt: new Date(Date.now() - 6 * 864e5).toISOString(),
-  venue: 'Home', venueKind: 'home', venueConfirmed: true, venueCity: 'Baltimore', venueState: 'MD', startTime: '19:00',
+  venue: 'Home', venueKind: 'home', venueConfirmed: true, venueCity: 'Baltimore', venueState: 'MD', venueAddress: '42 Elm Ct, Baltimore, MD 21201', startTime: '19:00', startTimeSource: 'host',
   guestMode: 'count', guestEstimate: 8, guestCountSource: 'host', vendors: [], guests: [], dietaryNoted: true, allergiesNoted: true,
   foodChoices: { game_type: 'Board games', food_model: 'Host provides snacks', drinks: 'Beer/wine/soda only', sourcing: 'cook' },
   totalBudget: 400, budget: [], rainPlan: 'Indoors',

@@ -333,3 +333,8 @@ const SEND_TARGETS = new Set(['invite', 'share-invite', 'updates', 'nudge', 'cha
 export function stepIsASend(event, row) {
   return SEND_TARGETS.has(stepTargetKey(event, row));
 }
+// The step that sends the INVITE itself (not a nudge, an update or a chase): the one send inviteGaps holds back.
+const INVITE_TARGETS = new Set(['invite', 'share-invite']);
+export function stepSendsTheInvite(event, row) {
+  return INVITE_TARGETS.has(stepTargetKey(event, row));
+}

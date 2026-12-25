@@ -39,6 +39,9 @@ export const ASK_KINDS = Object.freeze({
   rsvp: 'Nudge your RSVPs.',
   'start-time': 'Confirm the start time.',
   date: 'Pick the day.',
+  // The invite waits on these (inviteGaps; owner 12/24/2026): PROPOSED wording, Opus-reviewed spec, owner sees renders.
+  name: 'Name your event.',
+  'street-address': 'Add the street address.',
   location: 'Add the location.',
   // At home the place is set (her home); what is missing is where it is. The
   // one sentence for it: the venue gate, the checklist row and the card's own

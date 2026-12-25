@@ -106,7 +106,10 @@ import { daysUntil } from './lib/dates';
 // is misread as an unsent draft and the next action wrongly says "send it" /
 // "Waiting on: You" when it's really "nudge the client" / "Waiting on: Client".
 import { milestoneActionRoute, checklistRouteFor, stepRoute } from './lib/taskRoute';
-import { stepIsSetComposite } from './lib/stepTarget';
+import { stepIsSetComposite, stepSendsTheInvite, targetFor } from './lib/stepTarget';
+import { ASK_KINDS } from './lib/heroAsk';
+import { inviteGaps } from './lib/inviteGaps';
+import { outwardGaps } from './lib/outwardReady';
 import { confirmedCovers, cateringDriftVendor } from './lib/confirmedCovers';
 // The host's word for the day's plan (owner: "Host doesn't use run of show language", 11/24/2026).
 import { THE_SCHEDULE, THE_SCHEDULE_CAP } from './lib/scheduleWords';
@@ -1804,7 +1807,39 @@ export function _stripLeadingDateClause(title, event) {
   return re.test(title) ? title.replace(re, '$1') : title;
 }
 
+// THE INVITE LEADS ONLY WHILE IT CAN GO OUT (owner 12/24/2026, "Send invitation is out of place before certain confirmations").
+// The invite sheet holds Send behind inviteGaps (owner 11/19/2026); Next step never asked it, so the hero said "Send the
+// invitation." over an event with no name or street. While the step IS the invite and a gap is open, the hero asks the FIRST gap
+// through the asks and editors that already answer it: the date rung, the Venue target, and the one rename field.
+// Declared by what each gap IS (inviteGaps' keys), never by words. Both tiers that lead with a late or due invite pass through
+// decomposeSetComposite, so this is the one place.
+function inviteGapAsk(event) {
+  const gap = inviteGaps(event)[0];
+  if (!gap) return null;
+  if (gap === 'date' || gap === 'time') return _eventFoundationActions(event).find((a) => a.id === 'date' && !a.done) || null;
+  const outward = (key) => ((outwardGaps(event, 'invite').find((g) => g.key === key) || {}).ask) || null;
+  if (gap === 'name') {
+    const t = targetFor('details', event);
+    return { askKind: 'name', editor: 'name', consequence: outward('name'), cta: 'Save the name', route: t.route };
+  }
+  const t = targetFor('venue', event);
+  return { askKind: gap === 'address' ? 'street-address' : 'location', editor: t.editor,
+    consequence: gap === 'address' ? outward('address') : null, cta: t.label, route: t.route };
+}
+
 function decomposeSetComposite(cmd, event) {
+  const rowId = cmd && (cmd.stepRowId || cmd.taskId);
+  // The step this hero IS is the invite, and it cannot go out yet: ask what it waits on instead. Its category and lead stay, so it keeps the
+  // place the invite held in the ranking (the same hero, asking the gap); only the step's identity is dropped.
+  const gapAsk = rowId && stepSendsTheInvite(event, { id: rowId }) ? inviteGapAsk(event) : null;
+  if (gapAsk) {
+    const title = gapAsk.title || ASK_KINDS[gapAsk.askKind];
+    return { ...cmd, title, consequence: gapAsk.consequence || null, primaryCta: gapAsk.cta, primaryRoute: gapAsk.route,
+      askKind: gapAsk.askKind || null, ask: gapAsk.ask || null,
+      ...(gapAsk.editor ? { editor: gapAsk.editor } : null),
+      firstAction: title.replace(/[.\s]+$/, ''), leadIsStep: false,
+      taskId: null, stepRowId: null, decisionId: null, stepTitle: null };
+  }
   // The step this hero IS (by id), when it is one (the compression tier's lead).
   if (!cmd || !cmd.stepRowId || !stepIsSetComposite(event, { id: cmd.stepRowId })) return cmd;
   const atomic = _eventFoundationActions(event).find((a) => !a.done);

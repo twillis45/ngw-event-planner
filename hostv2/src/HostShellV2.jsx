@@ -12377,6 +12377,9 @@ export default function HostShellV2() {
         </div>
       );
     }
+    // THE INVITE WAITS ON ITS NAME (owner 12/24/2026): the one rename field, as on the invite check and the board's title. Its key is the lit
+    // one and waits, the reason printed, until the name is her own (isPlaceholderName: the kind of event is not a name).
+    if (kind === 'name') return <EventNameField mode="invite" name={event.name} label="The event’s name" saveLabel="Save the name" onSave={renameTo} lit={lit} isPlain={(v) => isPlaceholderName({ ...event, name: v })} />;
     if (kind === 'lockcount') {
       const yes = confirmedHeads;   // COVERS, not rows — see confirmedHeads
       const planned = guests || 0;

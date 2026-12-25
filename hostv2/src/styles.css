@@ -9659,8 +9659,9 @@ button.tt-row{ cursor:pointer; }
 .evname-title .evname-in.field{ min-height:var(--tap-min,46px); margin:0 0 0 -8px; padding:0 8px; background:transparent; color:var(--ink);
   border:1px solid color-mix(in srgb, var(--steel-soft) 45%, transparent); border-radius:8px; box-shadow:none; font-size:24px; font-weight:700; letter-spacing:-.01em; }
 .evname-title .evname-in.field::selection{ background:color-mix(in srgb, var(--steel-soft) 35%, transparent); color:var(--ink); }
-.evname-sheet{ flex-wrap:wrap; }
-.evname-sheet .evname-in{ flex:1 1 100%; }
+.evname-sheet, .evname-lit{ flex-wrap:wrap; }
+.evname-sheet .evname-in, .evname-lit .evname-in{ flex:1 1 100%; }
+.evname-lit .actions-row{ flex:1 1 100%; margin-top:0; }
 .evname-cancel{ min-height:var(--tap-min,46px); padding:0 8px; background:none; border:0; color:var(--muted); font:inherit; font-size:15px; font-weight:600; cursor:pointer; }
 .evname-cancel:hover{ color:var(--ink); }
 .evname-row{ display:flex; flex-direction:column; align-items:stretch; gap:8px; cursor:default; }

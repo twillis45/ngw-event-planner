@@ -12,8 +12,12 @@
 // Escape, or leaving the field without a change, cancels (title and sheet).
 // A changed field that loses focus stays open: nothing she typed is lost.
 import { useEffect, useRef, useState } from 'react';
+import { whyOff, WhyOff } from './whyOff.jsx';
 
-export default function EventNameField({ name, onSave, onCancel, mode = 'title', label = 'Event name', saveLabel = 'Done' }) {
+// What the lit key says while it waits: the invite check's own line (InvitePage), one sentence for it.
+const NAME_PLAIN_WHY = 'Give it its own name, not just the kind of event.';
+
+export default function EventNameField({ name, onSave, onCancel, mode = 'title', label = 'Event name', saveLabel = 'Done', lit = false, isPlain = null }) {
   const open = mode !== 'invite';
   const [value, setValue] = useState(open ? String(name || '') : '');
   const ref = useRef(null);
@@ -31,7 +35,7 @@ export default function EventNameField({ name, onSave, onCancel, mode = 'title',
     onSave(next);
   };
   return (
-    <form className={'evname evname-' + mode} data-rename={mode} onSubmit={save}>
+    <form className={'evname evname-' + mode + (lit ? ' evname-lit' : '')} data-rename={mode} onSubmit={save}>
       <input ref={ref} className="field evname-in" name="evname" value={value} aria-label={label}
         placeholder={open ? undefined : String(name || '')} autoComplete="off" enterKeyHint="done"
         onChange={(e) => setValue(e.target.value)}
@@ -46,7 +50,10 @@ export default function EventNameField({ name, onSave, onCancel, mode = 'title',
           if (e.relatedTarget && e.currentTarget.form && e.currentTarget.form.contains(e.relatedTarget)) return;
           onCancel();
         }} />
-      <button className="mini" type="submit">{saveLabel}</button>
+      {/* The hero's ask lights this key; it waits (the reason printed) until the name is her own. */}
+      {lit
+        ? <div className="actions-row" data-key-column><button className="cta" type="submit" {...whyOff('why-name', !next || (!!isPlain && isPlain(next)), NAME_PLAIN_WHY)}>{saveLabel}</button><WhyOff id="why-name" off={!next || (!!isPlain && isPlain(next))}>{NAME_PLAIN_WHY}</WhyOff></div>
+        : <button className="mini" type="submit">{saveLabel}</button>}
       {mode === 'sheet' && <button type="button" className="evname-cancel" onClick={onCancel}>Cancel</button>}
     </form>
   );
