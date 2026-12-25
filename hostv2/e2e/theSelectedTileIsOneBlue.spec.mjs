@@ -5,12 +5,16 @@
 // actually painted behind the label (screenshot pixels, the worst of the points sampled), WCAG contrast of ink vs face and bar vs face, and the
 // CIEDE2000 distance ink <-> bar (review-artifacts/accent-ink/colorMath.mjs). Numbers are printed "ACCENTINK {json}" and written to
 // review-artifacts/accent-ink/<phase>-<theme>-<w>-<plan>-<kind>.json (ACCENT_PHASE=before|after, default after).
+// THE CUE CHANGED, THE REFERENCE DID NOT (owner 12/19/2026 "Glow B on big controls", 12/24/2026 "Go with A for the glow"; commit 0fe03fc05): a rail tile, a rail place and a Your plan row no longer
+// draw a 3px bar on the ::before; they draw the one selected ring (box-shadow var(--neu-sel-glow), selectedRingOf in a11yKit.mjs). "The bar" below is therefore the BAR TOKEN, --neu-c-bar, read as a
+// computed color (still the accent, still pinned in BAR: 12/15 "don't change the vertical color", the strip's current segment and every small control still paint it), and "the bar is 3px" is
+// "the cue is the one selected-ring recipe". The ink-to-bar distances and floors are unchanged.
 // THE LIMIT, STATED: in light the bar is #4DA3FF, 2.0:1 on the face; no ink that is 4:1 on that face can be within dE 19 of it. The floor and the
 // distance below are the shipped numbers (docs/audits/2026-12-15_ACCENT_INK.md), an OWNER-ACCEPTED sub-4.5 exception (ruling 12/15 19:24).
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import { settled, dateIn, openSectionByName } from './fixtures.mjs';
-import { PNG, ratio, rgbOf, SELECTED_INK_FLOOR } from './a11yKit.mjs';
+import { PNG, ratio, rgbOf, SELECTED_INK_FLOOR, selectedRingOf } from './a11yKit.mjs';
 import { deltaE2000 } from '../review-artifacts/accent-ink/colorMath.mjs';
 
 test.beforeEach(({}, ti) => { test.skip(ti.project.name !== 'desktop'); });
@@ -51,12 +55,13 @@ const measure = async (page, sel, kind, theme) => {
     const el = [...document.querySelectorAll(s)].find((e) => e.getClientRects().length); if (!el) return null;
     const key = el.querySelector('.neu-yp-key') || el, ic = el.querySelector('svg'), r = el.getBoundingClientRect(), kr = key.getBoundingClientRect();
     const sibs = [...el.parentElement.querySelectorAll(':scope > *')].filter((e) => e !== el && e.querySelector('.neu-yp-key') && e.getClientRects().length).slice(0, 3);
-    const bar = getComputedStyle(el, '::before');
-    return { label: getComputedStyle(key).color, icon: ic ? getComputedStyle(ic).stroke : null, bar: bar.backgroundColor, barW: parseFloat(bar.width) || 0,
+    const probe = document.createElement('i'); probe.style.color = 'var(--neu-c-bar)'; document.body.appendChild(probe); const barToken = getComputedStyle(probe).color; probe.remove();
+    return { label: getComputedStyle(key).color, icon: ic ? getComputedStyle(ic).stroke : null, bar: barToken,
       sibling: sibs.length ? getComputedStyle(sibs[0].querySelector('.neu-yp-key')).color : null, accentInk: getComputedStyle(el).getPropertyValue('--neu-c-accent-ink').trim(),
       selInk: getComputedStyle(el).getPropertyValue('--neu-c-selected-ink').trim(), name: (el.getAttribute('data-yp-part') || el.getAttribute('data-side-section') || el.getAttribute('data-shell-place') || '').slice(0, 24),
       l: r.left, t: r.top, w: r.width, h: r.height, kl: kr.left, kr: kr.right, kt: kr.top, kb: kr.bottom }; }, sel);
   if (!t) return null;
+  t.ring = await page.locator(sel).filter({ visible: true }).first().evaluate(selectedRingOf);   // a module function, passed to the page
   const png = PNG.sync.read(await page.screenshot());
   const ink = rgbOf(t.label), icon = t.icon ? rgbOf(t.icon) : null, bar = rgbOf(t.bar);
   // THE FACE: three clear points on the tile (10px in from the left edge, just right of the label, near the right end), as railSelectedIsClear reads its fill. A pixel inside the
@@ -65,7 +70,7 @@ const measure = async (page, sel, kind, theme) => {
   const faces = pts.map(([x, y]) => px(png, x, y));
   const per = faces.map((f) => ratio(ink, f));
   const worst = faces[per.indexOf(Math.min(...per))];
-  const m = { kind, name: t.name, theme, label: t.label, icon: t.icon, bar: t.bar, barW: t.barW, faces: faces.map((f) => f.join(',')), face: worst.join(','),
+  const m = { kind, name: t.name, theme, label: t.label, icon: t.icon, bar: t.bar, ringIsRecipe: t.ring.onPseudo, faces: faces.map((f) => f.join(',')), face: worst.join(','),
     inkVsFace: +Math.min(...per).toFixed(2), barVsFace: +ratio(bar, worst).toFixed(2), iconVsFace: icon ? +ratio(icon, worst).toFixed(2) : null,
     deltaE_inkBar: +deltaE2000(ink, bar).toFixed(2), deltaE_iconBar: icon ? +deltaE2000(icon, bar).toFixed(2) : null, deltaE_inkIcon: icon ? +deltaE2000(ink, icon).toFixed(2) : null,
     sibling: t.sibling, accentInk: t.accentInk, selInk: t.selInk };
@@ -74,8 +79,8 @@ const measure = async (page, sel, kind, theme) => {
 const gate = (m, who, theme) => {
   expect.soft(m, who + ' a selected tile exists').not.toBeNull(); if (!m) return;
   const bar = rgbOf(m.bar);
-  expect.soft(bar, who + ' the bar color is unchanged (the accent)').toEqual(BAR[theme]);
-  expect.soft(m.barW, who + ' the bar is still 3px').toBeGreaterThanOrEqual(3);
+  expect.soft(bar, who + ' the bar token is unchanged (the accent)').toEqual(BAR[theme]);
+  expect.soft(m.ringIsRecipe, who + ' the cue is the one selected-ring recipe (--neu-sel-glow on the ::before)').toBe(true);
   expect.soft(m.inkVsFace, who + ` label ink vs the painted face >= ${FLOOR[theme]} (is ${m.inkVsFace})`).toBeGreaterThanOrEqual(FLOOR[theme]);
   expect.soft(m.iconVsFace, who + ' icon vs the painted face').toBeGreaterThanOrEqual(FLOOR[theme]);
   expect.soft(m.deltaE_inkBar, who + ` label ink <-> bar dE2000 <= ${MAX_DE[theme]} (is ${m.deltaE_inkBar})`).toBeLessThanOrEqual(MAX_DE[theme]);
