@@ -14,7 +14,7 @@ test('RK1/RK2 the lead risk card has its own act, covering it brings the next on
   await bootNeu(page, PLAN, { section: /What could go wrong|Risks/ });
   const card = page.locator('[data-lead-risk]').first();
   await expect(card).toBeVisible();
-  const count = async () => Number((await page.getByText(/^\d+ open$/).first().innerText()).match(/\d+/)[0]);
+  const count = async () => Number((await page.locator('[data-part-hero] .fig', { hasText: /^\d+ open$/ }).first().innerText()).match(/\d+/)[0]);
   const before = await count();
   const lead = (await card.locator('h3').innerText()).trim();
   await expect(card.getByRole('button', { name: /^(Plan for this|Add to checklist)$/ })).toBeVisible();
