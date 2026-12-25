@@ -19336,6 +19336,8 @@ export default function HostShellV2() {
               // right after a bare pick is exactly what a single shared value
               // rules out structurally.
               let lstage = null; try { lstage = lodgingStage(event); } catch { lstage = null; }
+              // The shortlist, read once for this sheet: the listings below and the backup note in the stay form both use it.
+              let li = null; try { li = lodgingIntel(event); } catch { li = null; }
               // This sheet is unreachable now (goToLodgingCockpit navigates away
               // before it ever opens) — left compiling, not deleted, per the
               // careful-separate-pass note above. `lodgePeekWeighing` no longer
@@ -19348,7 +19350,6 @@ export default function HostShellV2() {
                       the pick, the group-share draft. Never scraped; the listing
                       link is the truth and opens externally. */}
                   {(() => {
-                    let li = null; try { li = lodgingIntel(event); } catch { li = null; }
                     if (!li) return null;
                     // ── THE OUTLET (review board 2026-07-28) ───────────────────────
                     // The board proved by grep that `lodgingOptions` was read by NOTHING —
@@ -20596,7 +20597,7 @@ export default function HostShellV2() {
                           if (String(bk.note || '').trim()) return null;
                           const nm = String(bk.name || '').trim().toLowerCase();
                           if (!nm) return null;
-                          const hit = (li.options || []).find(o => String(o.label || '').trim().toLowerCase() === nm);
+                          const hit = ((li && li.options) || []).find(o => String(o.label || '').trim().toLowerCase() === nm);
                           if (!hit) return null;
                           const bits = [
                             hit.allIn != null ? `$${hit.allIn.toLocaleString()}${hit.feesKnown ? ' all in' : ' before fees'}` : null,
