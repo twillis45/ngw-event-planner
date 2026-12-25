@@ -74,6 +74,9 @@
 /* 4. The keys: the lit one full width, the other two raised, side by side, pinned so the next move never scrolls away. */
 [data-neu] .reveal-stage .actions-row{ display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: var(--sp-3, 12px); }
 [data-neu] .reveal-stage .actions-row{ position: sticky; bottom: 0; z-index: 3; padding: 14px 0 calc(6px + env(safe-area-inset-bottom, 0px)); background: var(--neu-c-page); }
+/* The wrap's side inset is one token, and the pinned row paints back over it, so no strip of the card shows beside the keys (owner 12/25/2026). */
+[data-neu] .reveal-stage .rv-spinewrap{ padding-inline: var(--neu-sp-revealInset); }
+[data-neu] .reveal-stage .actions-row{ margin-inline: calc(-1 * var(--neu-sp-revealInset)); padding-inline: var(--neu-sp-revealInset); }
 [data-neu] .reveal-stage .actions-row .cta.big{ grid-column: 1 / -1; min-height: 58px; border-radius: 20px; font-size: 15px; font-weight: 700; }
 [data-neu] .reveal-stage .cta{ color: var(--neu-c-ink); }
 [data-neu] .reveal-stage .cta.ghost{
@@ -93,8 +96,12 @@
   flex:none; padding:4px 10px; border-radius:999px; font-size:var(--t-tag); font-weight:700; letter-spacing:.07em; text-transform:uppercase;
   color: var(--neu-c-ink2); background: var(--neu-c-page); box-shadow: var(--neu-carve); transform:none;
 }
-/* THE WORD IS INK, THE COLOR IS THE DOT (owner 12/16 02:41 and 12/24/2026 7:26 PM): the chip's state is the stage's own `state` (data-state),
-   its word the legend's; no state paints the word. The light is .rv-sdot, drawn by neu-dot.css. */
+/* THE CHIP WEARS ITS STATE (owner 12/25/2026): the state is the stage's own `state` (data-state), the word the legend's, the colors
+   neuTokens.status.chip (theme.js). Dark: colored words on the carved face. Light: a flat solid fill. The dot is drawn by neu-dot.css. */
+[data-neu] .reveal-stage .rv-snode[data-state="done"] .rv-sstate{ color: var(--neu-chip-done-word); background: var(--neu-chip-done-fill); }
+[data-neu] .reveal-stage .rv-snode[data-state="needs"] .rv-sstate{ color: var(--neu-chip-needs-word); background: var(--neu-chip-needs-fill); }
+[data-neu] .reveal-stage .rv-snode[data-state="open"] .rv-sstate{ color: var(--neu-chip-open-word); background: var(--neu-chip-open-fill); }
+html[data-theme="light"] [data-neu] .reveal-stage .rv-sstate{ box-shadow: none; }
 [data-neu] .reveal-stage .rv-sval{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-top:4px; }
 [data-neu] .reveal-stage .rv-snode.focus .rv-sval{ -webkit-line-clamp:unset; display:block; }
 [data-neu] .reveal-stage .rv-sprov{ display:none; }

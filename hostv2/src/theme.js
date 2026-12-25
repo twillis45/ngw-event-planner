@@ -703,6 +703,11 @@ export function applyStudioMatte(override) {
     }
     const root = document.documentElement; root.setAttribute('data-status-ink-icon', icon.join(' ')); root.setAttribute('data-status-ink-text', text.join(' '));
   }
+  // The reveal's status chip (neuTokens.status.chip; owner 12/25/2026): light fills solid, dark colors the word.
+  for (const [k, word] of Object.entries(ST.chip.lightWord)) {
+    set(`--neu-chip-${k}-fill`, isLight ? NEU[ST[k] || ST.ink[k]] : NEU.page);
+    set(`--neu-chip-${k}-word`, NEU[isLight ? word : ST.ink[k]]);
+  }
   set('--neu-status-done-tint', `color-mix(in srgb, ${NEU[ST.done]} ${ST.tintPct}%, transparent)`);
   set('--neu-status-needs-tint', `color-mix(in srgb, ${NEU[ST.needs]} ${ST.tintPct}%, transparent)`);
   // The status lip and the status LED (neuTokens.status.lip / .led): every key's bottom-edge light and every status dot.

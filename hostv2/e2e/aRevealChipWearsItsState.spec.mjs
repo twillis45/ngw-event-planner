@@ -1,16 +1,17 @@
-// ─── THE REVEAL'S STATUS CHIP IS INK, THE COLOR IS THE DOT (owner 12/24/2026 7:26 PM, 12/16 02:41) ───
-// "Can't read green well and I thought the in progress was in amber." Each stage declares its state; the chip prints that state's
-// legend word in the ordinary ink (--neu-c-ink2) at the tag size (--t-tag); only the dot is colored. Measured in both themes on the
-// built bundle at 390x844: the chip's words are the legend's, one ink for every state, >= 4.5:1 on the chip's own face, at the tag
-// size; the three states draw three different dots. Red-proof: put the green or amber word color back, or the 10px size, or the
-// regex that guessed the state, and this fails (the census test/noStatusLookFromTextOrInlineColor.test.mjs guards the regex).
+// ─── THE REVEAL'S STATUS CHIP WEARS ITS STATE (owner 12/25/2026; replaces 12/24 7:26 PM "the word is ink") ───
+// DARK: the word is the state's color (green done, amber needs you, neutral open) on the carved face. LIGHT: a solid flat fill:
+// DONE and OPEN in white words; NEEDS YOU on the dot's own amber with DARK words. Each stage declares its state; the chip prints that
+// state's legend word at the tag size (--t-tag). Measured in both themes on the built bundle at 390x844: the chip's words are the
+// legend's, >= 4.5:1 on the chip's own painted face, at the tag size; the three states draw three different dots. Red-proof: put the
+// one-ink chip back, a 10px size, or the regex that guessed the state, and this fails (the census
+// test/noStatusLookFromTextOrInlineColor.test.mjs guards the regex).
 import { test, expect } from './fixtures.mjs';
 import { STATUS } from '../src/statusLegend.js';
 
 const SEED = "New Year's Eve party for 40 people on December 31 2027 in Nashville";
 
 for (const theme of ['dark', 'light']) {
-  test(`every reveal status chip is legend-word ink at the tag size, and only its dot is colored (${theme})`, async ({ page }) => {
+  test(`every reveal status chip wears its state's color at the tag size and reads on its own face (${theme})`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.addInitScript(() => { try { localStorage.clear(); } catch { /* private */ } });
     await page.goto(`./?neu=1&elegant=1&theme=${theme}`);
@@ -27,12 +28,16 @@ for (const theme of ['dark', 'light']) {
       };
       const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
       const rgb = (s) => (s.match(/[\d.]+/g) || []).map(Number);
-      const root = getComputedStyle(document.documentElement);
       const stage = document.querySelector('.reveal-stage');
       const probe = (prop) => { const d = document.createElement('i'); d.style.color = `var(${prop})`; stage.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; };
       const tagPx = (() => { const d = document.createElement('i'); d.style.fontSize = 'var(--t-tag)'; stage.appendChild(d); const v = getComputedStyle(d).fontSize; d.remove(); return parseFloat(v); })();
-      const ink2 = probe('--neu-c-ink2');
+      // what each state's chip must wear (owner 12/25/2026), read from the app's own tokens
+      const WHITE = 'rgb(255, 255, 255)';
+      const want = (state, light) => (light
+        ? { done: { word: WHITE, face: bg('--neu-status-done') }, needs: { word: probe('--neu-c-ink'), face: bg('--neu-status-needs') }, open: { word: WHITE, face: bg('--neu-status-open-ink') } }
+        : Object.fromEntries(['done', 'needs', 'open'].map((s) => [s, { word: probe(`--neu-status-${s}-ink`), face: bg('--neu-c-page') }])))[state];
       const bg = (prop) => { const d = document.createElement('i'); d.style.backgroundColor = `var(${prop})`; stage.appendChild(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; };
+      const light = document.documentElement.getAttribute('data-theme') === 'light';
       return nodes.map((n) => {
         const chip = n.querySelector('.rv-sstate');
         const cs = chip ? getComputedStyle(chip) : null;
@@ -43,7 +48,8 @@ for (const theme of ['dark', 'light']) {
         const dot = getComputedStyle(n.querySelector('.rv-sdot'), '::after');
         return {
           state: n.getAttribute('data-state'), word: chip ? chip.textContent : null,
-          px: cs ? parseFloat(cs.fontSize) : null, tagPx, color: cs ? cs.color : null, ink2,
+          px: cs ? parseFloat(cs.fontSize) : null, tagPx, color: cs ? cs.color : null, fill: cs ? cs.backgroundColor : null,
+          want: want(n.getAttribute('data-state'), light), shadow: cs ? cs.boxShadow : null, image: cs ? cs.backgroundImage : null,
           ratio: face ? ratio(ink, face) : null, dot: dot.backgroundColor, dotToken: bg(`--neu-dot-${n.getAttribute('data-state')}`),
         };
       });
@@ -56,10 +62,17 @@ for (const theme of ['dark', 'light']) {
       expect(r.word, `the chip prints the legend's word for ${r.state}`).toBe(STATUS[r.state].word);
       expect(r.px, `${r.word} is the tag size`).toBe(r.tagPx);
       expect(r.px, `${r.word} is at least 12px`).toBeGreaterThanOrEqual(12);
-      expect(r.color, `${r.word} is the ordinary ink, never a status color`).toBe(r.ink2);
+      expect(r.color, `${r.word} word color (${theme})`).toBe(r.want.word);
+      expect(r.fill, `${r.word} chip face, opaque (${theme})`).toBe(r.want.face);
+      expect(r.image, `${r.word} chip face is flat`).toBe('none');
+      if (theme === 'light') expect(r.shadow, `${r.word} light fill is flat, not carved`).toBe('none');
+      else expect(r.shadow, `${r.word} dark chip stays carved`).toContain('inset');
       expect(r.ratio, `${r.word} ink on its chip face (${theme})`).toBeGreaterThanOrEqual(4.5);
     }
-    // the color is only the dot, and the dot is the state's own token (painted, not left bare)
+    // the three states never look alike: three words colors in dark, three faces in light
+    const looks = new Set(rows.map((r) => (theme === 'light' ? r.fill : r.color)));
+    expect(looks.size, 'done, needs and open draw three different chips').toBe(3);
+    // the dot is the state's own token (painted, not left bare)
     for (const r of rows) expect(r.dot, `the ${r.state} dot is painted with --neu-dot-${r.state}`).toBe(r.dotToken);
     // one dot color per state, three different ones
     const dots = {};

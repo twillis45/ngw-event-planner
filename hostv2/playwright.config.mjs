@@ -406,8 +406,10 @@ const SELF_PINNED = [
   '**/qaFixturesAreDemoOnly.spec.mjs',
   // Pins 390x844 (reveal text legibility, 11/11/2026): the phone-first reveal.
   '**/revealTextLegible.spec.mjs',
-  // Pins 390x844 in both tests (the reveal's status chip is legend-word ink at the tag size, only the dot colored; owner 12/24/2026).
-  '**/aRevealChipIsInkAndOnlyTheDotIsColored.spec.mjs',
+  // Pins 390x844 in both tests (the reveal's status chip wears its state's color; owner 12/25/2026).
+  '**/aRevealChipWearsItsState.spec.mjs',
+  // Pins 390x664 in both tests (the reveal's pinned keys leave no strip of the card beside them).
+  '**/theRevealsPinnedKeysCoverTheColumn.spec.mjs',
   // Pins 390x844 in all four tests (light-theme contrast, 11/11/2026): the
   // welcome and the steel-filled labels, measured as the phone meets them.
   '**/lightThemeContrast.spec.mjs',
