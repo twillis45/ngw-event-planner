@@ -24,6 +24,24 @@ export function releaseFromBuild() {
   return real(w && w.commit) || real(process.env.REACT_APP_RELEASE_SHA);
 }
 
+// A GUEST'S LINK IS A CREDENTIAL (12/25/2026): ?rsvp=CODE&g=TOKEN returns her
+// phone and email, and the public API carries the code in its path. The one
+// scrub for everything Sentry sends: every string, at any depth. It returns a
+// copy (a console breadcrumb holds the app's own objects).
+const LINK_VALUE = /(^|[?&#])(g|rsvp)=[^&#\s"'<>]+/g;
+const PUBLIC_CODE = /(\/api\/public\/[^/?#\s]+\/)[^/?#\s"'<>]+/g;
+
+export function scrubGuestLinks(value, seen = new Map()) {
+  if (typeof value === 'string') return value.replace(LINK_VALUE, '$1$2=[removed]').replace(PUBLIC_CODE, '$1[removed]');
+  const isArray = Array.isArray(value);
+  if (!isArray && Object.prototype.toString.call(value) !== '[object Object]') return value;
+  if (seen.has(value)) return seen.get(value);
+  const out = isArray ? [] : {};
+  seen.set(value, out);
+  Object.keys(value).forEach((k) => { out[k] = scrubGuestLinks(value[k], seen); });
+  return out;
+}
+
 export function initSentry() {
   if (!SEND) return;
   Sentry.init({
@@ -35,6 +53,11 @@ export function initSentry() {
     tracesSampleRate: 0.1,
     // Don't send PII (the app handles client names/emails).
     sendDefaultPii: false,
+    // Errors, transactions, their spans (and spans sent alone), breadcrumbs.
+    beforeSend: (event) => scrubGuestLinks(event),
+    beforeSendTransaction: (event) => scrubGuestLinks(event),
+    beforeSendSpan: (span) => scrubGuestLinks(span),
+    beforeBreadcrumb: (crumb) => scrubGuestLinks(crumb),
   });
 }
 
