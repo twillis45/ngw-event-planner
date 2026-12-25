@@ -427,7 +427,7 @@ test('W9: the sentence counts the REAL lines (its total is the number of rows in
   // the list itself: open Shop the list and count its rows
   const key = page.locator('[data-parts-kit="food"] [data-part-action], [data-parts-kit="food"] [data-vp-key]').first();
   await key.click();
-  const dlg = page.locator('.sheet[role="dialog"]').last();
+  const dlg = page.locator('.sheet[role="dialog"]:not([data-shop-item-sheet])').last();   // the list: the ask key may open one line's own sheet on top of it (owner approved, 12/25/2026)
   await expect(dlg).toBeVisible();
   const rows = await dlg.getByRole('button', { name: /^Open / }).count();
   expect(rows, 'the sentence total is the list row count (shopping rows the host buys)').toBe(total);
