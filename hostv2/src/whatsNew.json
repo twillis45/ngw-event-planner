@@ -2,6 +2,30 @@
   {
     "date": "2026-12-25",
     "through": "next",
+    "headline": "A shopping step is done only when it is",
+    "bullets": [
+      "On a plan’s timeline, a shopping step that covers your whole list no longer shows Done while things on that list are still unbought. It opens again if you add something."
+    ]
+  },
+  {
+    "date": "2026-12-25",
+    "through": "next",
+    "headline": "Pick who’s helping from your list",
+    "bullets": [
+      "When you add a helper, you now choose from your guests and the people already helping. The link goes to the person you picked, even when two guests share a name."
+    ]
+  },
+  {
+    "date": "2026-12-25",
+    "through": "next",
+    "headline": "Small screens fit better",
+    "bullets": [
+      "On a phone, a long name, status or web link stays inside its row instead of running under the words beside it, and a question’s choices fit inside their card."
+    ]
+  },
+  {
+    "date": "2026-12-25",
+    "through": "next",
     "headline": "Next step asks before it sends",
     "bullets": [
       "Next step now asks you to name your event, and to add the street address, before it offers to send the invitation. An invitation that can’t go out yet no longer leads."
