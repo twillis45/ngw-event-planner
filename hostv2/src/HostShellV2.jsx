@@ -24520,7 +24520,7 @@ export default function HostShellV2() {
                             {session && (
                               <div className="later-row" style={{ padding: 'var(--sp-1) 2px' }}>
                                 <span className="t">Save a copy to this account<small style={{ display: 'block' }} className="of">Makes a new plan here. Replies and invite records stay with the original.</small></span>
-                                <button className="mini" data-save-copy onClick={() => saveCopyToThisAccount(customs.find(c => c && c.id === event.id) || event)}>Save a copy</button>
+                                <button className="mini" data-save-copy onClick={() => saveCopyToThisAccount(customs.find(c => c && c.id === event.id) || { ...event, timeline: restoreTicks(event.timeline) })}>Save a copy</button>
                               </div>
                             )}
                             <div className="later-row" style={{ padding: 'var(--sp-1) 2px' }}>

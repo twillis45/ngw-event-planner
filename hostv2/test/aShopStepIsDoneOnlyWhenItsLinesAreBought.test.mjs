@@ -141,6 +141,47 @@ describe('a step that names its lines is checked; a step that names none keeps t
   });
 });
 
+// THE TICK'S WRITE PATH IS THE BASE'S (owner rule for this lane, 12/25/2026): this change only decides what is DISPLAYED done. One tick
+// marks exactly the lines it marked at 627b980cb, no more and no less, so spend is what it was. The table below was MEASURED on
+// 627b980cb (20 guests, event 12/30/2026, now 12/25/2026, default picks, $0 before) with stepToggleEdit + hostSpending(ev, 1).spent;
+// it is a census: change it only on purpose, with the new provenance.
+describe('a tick buys exactly what it bought at 627b980cb', () => {
+  const BASE = [
+    ['Birthday', 't_decor_shop', 0, 0, []],
+    ['Birthday', 't_food_shop', 0, 0, []],
+    ['Cookout', 't_meat_shop', 6, 194, ['p_ribs', 'p_chicken', 'p_burgers_dogs', 'p_burgers_dogs_hotdogs', 'p_burgers_dogs_links', 'p_buns']],
+    ['Cookout', 't_nonperish_shop', 0, 0, []],
+    ['Friendsgiving', 't_shop', 3, 19, ['p_apps', 'p_labels', 'p_cleanup_soap']],
+    ['Brunch', 't_shop', 21, 348, null],
+    ['Watch Party', 't_nonperish_shop', 0, 0, []],
+    ['Game Night', 't_shop', 0, 0, []],
+  ];
+  const at20 = (type) => planOf(type, { guestCount: 20, guestEstimate: 20 });
+  for (const [type, id, lines, spend, ids] of BASE) {
+    it(type + ' ' + id + ': ' + lines + ' lines, $' + spend, () => {
+      const ev = at20(type);
+      const i = ev.timeline.findIndex((r) => r.provenance && r.provenance.taskId === id);
+      expect(i, 'the step is on the plan').toBeGreaterThanOrEqual(0);
+      const list = playbookFoodPlan(ev).list;
+      const ed = stepToggleEdit(ev, i, list);
+      const got = Object.keys((ed.patch.foodGot) || {}).filter((k) => ed.patch.foodGot[k]);
+      expect(got.length).toBe(lines);
+      // A general step (ids null) buys the whole list the host buys; a named step buys exactly the lines the base marked.
+      const whole = list.filter((l) => l && !l.skipped && hostBuysLine(l)).map((l) => l.id);
+      expect(got.sort()).toEqual([...(ids || whole)].sort());
+      expect(hostSpending({ ...ev, ...ed.patch }, 1).spent).toBe(spend);
+      expect(hostSpending(ev, 1).spent).toBe(0);
+    });
+  }
+  it('a general step with a host-added line that shares a word still covers the whole list (the one difference from 627b980cb, named in the packet)', () => {
+    const ev = { ...at20('Brunch'), foodAdd: [{ id: 'add-sd', name: 'Soft drinks', group: 'Drinks' }] };
+    const i = ixOf(ev, /Shop the groceries/);
+    const list = playbookFoodPlan(ev).list;
+    const buys = list.filter((l) => l && !l.skipped && hostBuysLine(l)).length;
+    expect(Object.values(stepToggleEdit(ev, i, list).patch.foodGot).filter(Boolean).length).toBe(buys);
+  });
+});
+
 describe('no surface reads a timeline step done on its own', () => {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const root = path.resolve(here, '../..');
@@ -149,6 +190,7 @@ describe('no surface reads a timeline step done on its own', () => {
     const shell = read('hostv2/src/HostShellV2.jsx');
     expect(shell).toMatch(/const event = useMemo\(\(\) => withDerivedDone\(/);
     expect(shell).toMatch(/restoreTicks\(obj\.timeline\)/);
+    expect(shell, 'a copy saved from the derived event keeps the stored ticks').toMatch(/restoreTicks\(event\.timeline\)/);
     expect(shell).not.toMatch(/contradictedShopSteps|reopened — /);
   });
   it('engines that decide open/done ask stepIsDone; the raw-read list only shrinks', () => {
