@@ -31,7 +31,7 @@
   }
 }
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .app{ background:none; background-image:none; border-radius:0; height:100%; min-height:0; }
-[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .app{ box-sizing:border-box; margin:calc(-1 * var(--neu-sz-raiseReach)); padding:var(--neu-sz-raiseReach); height:calc(100% + 2 * var(--neu-sz-raiseReach)); }   /* the scroller's clip edge moves out by a raised plate's shadow reach and its content does not move: a plate flush with the stage edge keeps its halo (Opus 12/24/2026) */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .app{ box-sizing:border-box; margin:calc(-1 * var(--neu-sz-raiseReach)) calc(-1 * var(--neu-sz-raiseReach)) 0; padding:var(--neu-sz-raiseReach) var(--neu-sz-raiseReach) 0; height:calc(100% + var(--neu-sz-raiseReach)); }   /* the scroller's clip edge moves out at the top, right and left by a raised plate's shadow reach and its content does not move: a plate flush with the stage edge keeps its halo (Opus 12/24/2026). Not at the foot: the last line (the keyboard hint) would show half-clipped there (owner 12/24/2026, item 5) */
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .content:has(> .board){ max-width:none; margin:0; padding:0; }
 
 /* ── THE SIDEBAR: ONE RAISED CARD ──────────────────────────────────────────── */

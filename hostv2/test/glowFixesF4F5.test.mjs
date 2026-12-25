@@ -24,7 +24,8 @@ describe('F4b a clipping scroller has room for a raised plate\'s shadow', () => 
   });
   it('the side-rail .app is padded and pulled back by the token, and the guest row\'s swipe clips at the small reach', () => {
     const css = read('neu-vp-shell.css');
-    expect(css).toMatch(/\[data-rail="1"\] > \.app\{ box-sizing:border-box; margin:calc\(-1 \* var\(--neu-sz-raiseReach\)\); padding:var\(--neu-sz-raiseReach\);/);
+    // top, right and left only (owner 12/24/2026 item 5): a bottom reach lets the scroller's last line (the keyboard hint) show half-clipped at the stage's foot, and made the page 20px taller
+    expect(css).toMatch(/\[data-rail="1"\] > \.app\{ box-sizing:border-box; margin:calc\(-1 \* var\(--neu-sz-raiseReach\)\) calc\(-1 \* var\(--neu-sz-raiseReach\)\) 0; padding:var\(--neu-sz-raiseReach\) var\(--neu-sz-raiseReach\) 0; height:calc\(100% \+ var\(--neu-sz-raiseReach\)\); \}/);
     expect(read('neu-guest-rows.css')).toMatch(/\.swipe\{ overflow:clip; overflow-clip-margin:var\(--neu-sz-raiseSmReach\)/);
   });
 });
