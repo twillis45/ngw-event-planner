@@ -68,8 +68,9 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
     await expect(d).toHaveCSS('opacity', '1');
     if (scrolls) {
       await page.locator('.app').evaluate((el) => { el.scrollTo(0, 60); });
+      // ONE downward scroll, hers: the wheel is the input and also the scroll. A scrollTo(180) after it raced the wheel's own scroll: when the wheel landed
+      // first (to 260), the scrollTo was a scroll UP, which brings the dock back, so the dock stayed shown in some runs (measured on the pre-bundle build too).
       await page.mouse.wheel(0, 200);
-      await page.locator('.app').evaluate((el) => el.scrollTo(0, 180));
       await page.waitForTimeout(450);
       await expect(d).toHaveCSS('opacity', '0');                                                   // out of the way
       await expect(d).toHaveCSS('pointer-events', 'none');
