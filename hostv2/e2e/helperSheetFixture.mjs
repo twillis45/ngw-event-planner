@@ -39,7 +39,7 @@ export const PLAN = {
 export const codeFor = (name) => 'code' + String(name).toLowerCase().replace(/[^a-z]/g, '') + '0123456789';
 
 /**
- * Boot the plan signed in. `mint`: 'ok' | status number; `email`: the helper-email route's answer ({status,json}) or a
+ * Boot the plan signed in. `mint`: 'ok' | 'mismatch' (the server answers for another helper) | status number; `email`: the helper-email route's answer ({status,json}) or a
  * function; `sent`: the Messages read. Returns { calls } — every mint and email request body,
  */
 export async function boot(page, { plan = PLAN, mint = 'ok', email = { status: 200, json: { ok: true, status: 'accepted', message_id: '1' } }, sent = { emails: [], cohosts: null }, query = '', signedIn = true, ledger, neu = false } = {}) {
@@ -60,6 +60,7 @@ export async function boot(page, { plan = PLAN, mint = 'ok', email = { status: 2
   await page.route(`${API}/api/events/${EVENT_ID}/communication/sent`, (r) => r.fulfill({ status: 200, json: sent }));
   await page.route(`${API}/api/events/${EVENT_ID}/helper-links`, (route) => {
     const b = route.request().postDataJSON(); calls.mint.push(b);
+    if (mint === 'mismatch') return route.fulfill({ status: 200, json: { ok: true, code: codeFor(b.helper_name), helper_key: 'g-someone-else' } });   // an old backend: it ignores helper_id
     if (mint !== 'ok') return route.fulfill({ status: mint, json: { detail: 'no' } });
     return route.fulfill({ status: 200, json: { ok: true, code: codeFor(b.helper_name), helper_key: b.helper_id || 'x' } });
   });
