@@ -40,6 +40,7 @@ import { saveCustomEvents, patchSavedEvent, exportCustomEvents, listBackups, res
 import { buildCrabProcurement } from '@app/lib/procurement';
 import { buildAssembleRevealStages, unresolvedBlockerStages } from '@app/lib/assembleRevealEngines';
 import { buildExperienceContext } from '@app/lib/experienceContext';
+import { STATUS } from './statusLegend';
 import { deriveHelperResponsibilities, helperStatusLine, guestHelperRoles, helperPeople as helpersByPerson, helperCountWord, helperNoun } from '@app/lib/helperResponsibility';
 import { buildCrabPlan, crabSex, defaultCountPerUnit, lineCrabCount, recommendCrabOrder } from '@app/lib/crabPlan';
 import { buildVendorPlan, vendorFitsRole } from '@app/lib/vendorPlan';
@@ -14380,11 +14381,11 @@ export default function HostShellV2() {
                               // shouts itself at the host.
                               const prov = [st.confidenceLabel, st.status].filter(Boolean).join(' · ');
                               return (
-                                <div key={st.key || i} className={'rv-snode' + cls} data-state={/need|await/i.test(prov) ? 'needs' : /ready|handled|done/i.test(prov) ? 'ready' : undefined} style={{ '--n': i }}>
+                                <div key={st.key || i} className={'rv-snode' + cls} data-state={st.state} style={{ '--n': i }}>
                                   <span className="rv-shalo" aria-hidden="true" />
                                   <span className="rv-sdot" aria-hidden="true" />
                                   <div className="rv-scontent">
-                                    <div className="rv-slabel"><span className="rv-stitle">{st.title}</span>{st.status ? <span className="rv-sstate" title={prov}>{String(st.status).split(' · ').pop()}</span> : null}</div>
+                                    <div className="rv-slabel"><span className="rv-stitle">{st.title}</span>{STATUS[st.state] ? <span className="rv-sstate" title={prov}>{STATUS[st.state].word}</span> : null}</div>
                                     <div className="rv-sval">{st.what}{st.why ? <span className="rv-swhy"> {st.why}</span> : null}</div>
                                     {prov ? <div className="rv-sprov">{prov}</div> : null}
                                   </div>

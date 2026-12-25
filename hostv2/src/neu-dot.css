@@ -10,6 +10,7 @@
 [data-neu][data-neu][data-neu][data-neu] .yp-legend [data-yp-legend-dot="done"],
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-done)::after,
 [data-neu][data-neu][data-neu][data-neu] .srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st.is-done)::after,
+[data-neu][data-neu][data-neu][data-neu] .reveal-stage .rv-snode[data-state="done"] .rv-sdot::after,
 [data-neu][data-neu][data-neu][data-neu] .neu-light.is-done,
 [data-neu][data-neu][data-neu][data-neu] .srail-lg.is-done .srail-lgdot,
 [data-neu][data-neu][data-neu][data-neu] .mark.s-done,
@@ -33,6 +34,7 @@
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-open):not([data-before-day])::after,
 [data-neu][data-neu][data-neu][data-neu] .srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st.is-open):not([data-before-day])::after,
 [data-neu][data-neu][data-neu][data-neu] .neu-light.is-open,
+[data-neu][data-neu][data-neu][data-neu] .reveal-stage .rv-snode[data-state="open"] .rv-sdot::after,
 [data-neu][data-neu][data-neu][data-neu] .nsp-state[data-state="neutral"]::before,
 [data-neu][data-neu][data-neu][data-neu] .srail-lg.is-open .srail-lgdot{ background-color:var(--neu-dot-open) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-open-shadow) !important; }
 
@@ -101,7 +103,6 @@
 [data-neu][data-neu][data-neu][data-neu] [data-today-group="late"] > .cal-group-label::before{ background-color:var(--neu-dot-needs) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-needs-shadow) !important; }
 [data-neu][data-neu][data-neu][data-neu] p.done[data-done]::before,
 [data-neu][data-neu][data-neu][data-neu] .neu-iv-here,
-[data-neu][data-neu][data-neu][data-neu] .reveal-stage .rv-snode[data-state="ready"] .rv-sdot::after,
 [data-neu][data-neu][data-neu][data-neu] .trim-gap.inside b::before,
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-done)::after,
 [data-neu][data-neu][data-neu][data-neu] .mark.s-done,

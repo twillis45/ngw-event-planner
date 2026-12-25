@@ -1,0 +1,221 @@
+{
+ "source": "Measured 12/24/2026 on 619eaf489 + the status-chips-declare change, by hostv2/test/noStatusLookFromTextOrInlineColor.test.mjs (STATUS_LOOK_DUMP). Per-file COUNTS of lines, shrink-only (STANDARDS rule 8): lower a number in the same commit that fixes it; adding a file or raising a number needs the owner. `named` are the sibling offenders SPEC-invite-and-status.md B listed, re-verified by text on this tree (line numbers moved: see `line`, which is the spec's). The scan counts MORE lines than the spec named (every var(--ok|--warn|--danger) line in hostv2 JS, every statusColor-like name in the legacy shell): the whole class, not the sample.",
+ "named": [
+  {
+   "shape": "jsx-text-regex",
+   "file": "hostv2/src/LodgingCockpit.jsx",
+   "line": 1939,
+   "has": "/^(Added|Got)/.test(readErr)"
+  },
+  {
+   "shape": "jsx-text-regex",
+   "file": "hostv2/src/LodgingCockpit.jsx",
+   "line": 2908,
+   "has": "/doesn’t|doesn't|over your budget|total loss|of your/.test(r)"
+  },
+  {
+   "shape": "css-style-attr",
+   "file": "hostv2/src/neu.css",
+   "line": 559,
+   "has": ".mini[style*=\"--warn\"]"
+  },
+  {
+   "shape": "css-style-attr",
+   "file": "hostv2/src/neu-states.css",
+   "line": 101,
+   "has": ".tag[style*=\"--warn\"]"
+  },
+  {
+   "shape": "css-style-attr",
+   "file": "hostv2/src/neu-dot.css",
+   "line": 68,
+   "has": ".tag[style*=\"--warn\"]"
+  },
+  {
+   "shape": "css-style-attr",
+   "file": "hostv2/src/neu-dot.css",
+   "line": 87,
+   "has": ".mini[style*=\"--warn\"]"
+  },
+  {
+   "shape": "css-style-attr",
+   "file": "hostv2/src/styles.css",
+   "line": 1123,
+   "has": ":root[data-theme=\"light\"] .tag[style*=\"--warn\"]"
+  },
+  {
+   "shape": "jsx-inline-color",
+   "file": "hostv2/src/HostShellV2.jsx",
+   "line": 985,
+   "has": "tone === 'ok' ? 'var(--ok)'"
+  },
+  {
+   "shape": "jsx-inline-color",
+   "file": "hostv2/src/HostShellV2.jsx",
+   "line": 12624,
+   "has": "matches ? 'var(--ok)' : 'var(--warn)'"
+  },
+  {
+   "shape": "jsx-inline-color",
+   "file": "hostv2/src/HostShellV2.jsx",
+   "line": 18662,
+   "has": "has(k) ? 'var(--ok)' : 'var(--warn)'"
+  },
+  {
+   "shape": "jsx-inline-color",
+   "file": "hostv2/src/HostShellV2.jsx",
+   "line": 27062,
+   "has": "gDone ? 'var(--ok)'"
+  },
+  {
+   "shape": "jsx-inline-color",
+   "file": "hostv2/src/HostShellV2.jsx",
+   "line": 29010,
+   "has": "cs.silent ? 'var(--warn)'"
+  },
+  {
+   "shape": "jsx-inline-color",
+   "file": "hostv2/src/HostShellV2.jsx",
+   "line": 29055,
+   "has": "{ color: 'var(--ok)', background: 'var(--ok-tint)' }"
+  },
+  {
+   "shape": "jsx-inline-color",
+   "file": "hostv2/src/HostShellV2.jsx",
+   "line": 29371,
+   "has": "coi.level === 'critical' ? 'var(--danger-text)'"
+  },
+  {
+   "shape": "jsx-inline-color",
+   "file": "hostv2/src/DayPage.jsx",
+   "line": 825,
+   "has": "a.tier === 'critical' ? 'var(--danger-text)'"
+  },
+  {
+   "shape": "jsx-inline-color",
+   "file": "hostv2/src/DayPage.jsx",
+   "line": 1421,
+   "has": "timeSet ? 'var(--warn)'"
+  },
+  {
+   "shape": "jsx-inline-color",
+   "file": "hostv2/src/DayPage.jsx",
+   "line": 1545,
+   "has": "d.state === 'done' ? 'var(--ok)'"
+  },
+  {
+   "shape": "jsx-inline-color",
+   "file": "hostv2/src/DayPage.jsx",
+   "line": 1605,
+   "has": "lastDone ? 'var(--ok)'"
+  },
+  {
+   "shape": "jsx-inline-color",
+   "file": "hostv2/src/InviteV2.jsx",
+   "line": 1645,
+   "has": "rsvp === 'Yes' ? 'var(--ok)'"
+  },
+  {
+   "shape": "jsx-inline-color",
+   "file": "hostv2/src/parity/askKit.jsx",
+   "line": 184,
+   "has": "tone === 'ok' ? 'var(--ok)'"
+  },
+  {
+   "shape": "jsx-inline-color",
+   "file": "hostv2/src/parity/askKit.jsx",
+   "line": 31,
+   "has": "eyebrow: 'var(--ok)'"
+  },
+  {
+   "shape": "jsx-inline-color",
+   "file": "hostv2/src/MessagesSheet.jsx",
+   "line": 95,
+   "has": "TONE[e.tone]"
+  },
+  {
+   "shape": "legacy-status",
+   "file": "src/CommandCenter.jsx",
+   "line": 267,
+   "has": "statusColor: od > 14 ? P.red : P.amber"
+  },
+  {
+   "shape": "legacy-status",
+   "file": "src/plan/VendorPlanningWorkspace.jsx",
+   "line": 483,
+   "has": "function rowStatusVisual(status)"
+  },
+  {
+   "shape": "legacy-status",
+   "file": "src/App.js",
+   "line": 2259,
+   "has": "const paymentStatusColor"
+  },
+  {
+   "shape": "legacy-status",
+   "file": "src/admin/AdminConsole.jsx",
+   "line": 146,
+   "has": "const PB_STATUS_COLOR"
+  }
+ ],
+ "shapes": {
+  "css-style-attr": {
+   "id": "status-look/css-style-attr",
+   "cause": "A CSS rule that matches the TEXT of an inline style attribute ([style*=\"--warn\"]) to guess that an element means 'needs you', so the look depends on how a component happened to write its style string, not on a declared state.",
+   "owner": "Todd Willis (owner assigns a person per shape; none named yet)",
+   "expires": null,
+   "files": {
+    "hostv2/src/neu-dot.css": 2,
+    "hostv2/src/neu-states.css": 2,
+    "hostv2/src/neu.css": 2,
+    "hostv2/src/styles.css": 6
+   }
+  },
+  "jsx-text-regex": {
+   "id": "status-look/jsx-text-regex",
+   "cause": "A className or data-* attribute decided by a regex over display text, so rewording a sentence silently changes what a status looks like.",
+   "owner": "Todd Willis (owner assigns a person per shape; none named yet)",
+   "expires": null,
+   "files": {
+    "hostv2/src/LodgingCockpit.jsx": 2
+   }
+  },
+  "jsx-inline-color": {
+   "id": "status-look/jsx-inline-color",
+   "cause": "A status color (--ok / --warn / --danger) chosen inline from JS, so the screen picks its own green or amber instead of drawing the state's dot and printing the legend's word in ink.",
+   "owner": "Todd Willis (owner assigns a person per shape; none named yet)",
+   "expires": null,
+   "files": {
+    "hostv2/src/AfterGuestLines.jsx": 2,
+    "hostv2/src/AfterPage.jsx": 3,
+    "hostv2/src/CohostsSheet.jsx": 2,
+    "hostv2/src/CreatePage.jsx": 1,
+    "hostv2/src/DayPage.jsx": 18,
+    "hostv2/src/GuestAskV2.jsx": 1,
+    "hostv2/src/GuestInboxHost.jsx": 4,
+    "hostv2/src/GuestPhotosV2.jsx": 1,
+    "hostv2/src/HostShellV2.jsx": 70,
+    "hostv2/src/HostUpdates.jsx": 2,
+    "hostv2/src/InviteV2.jsx": 8,
+    "hostv2/src/LodgingCockpit.jsx": 15,
+    "hostv2/src/MessagesSheet.jsx": 3,
+    "hostv2/src/ThanksSheet.jsx": 1,
+    "hostv2/src/parity/askKit.jsx": 2
+   }
+  },
+  "legacy-status": {
+   "id": "status-look/legacy-status",
+   "cause": "The legacy CRA shell and admin console pick their own status colors (statusColor and friends). Frozen donor code (A1 freeze 2026-07-16), deleted with the CRA shell post-Sprint-2; only security and data-loss fixes land there.",
+   "owner": "Todd Willis (owner assigns a person per shape; none named yet)",
+   "expires": null,
+   "files": {
+    "src/App.js": 15,
+    "src/CommandCenter.jsx": 13,
+    "src/admin/AdminConsole.jsx": 23,
+    "src/lib/docusign.js": 1,
+    "src/lib/knowledge/dataQuality.js": 1,
+    "src/plan/VendorPlanningWorkspace.jsx": 2
+   }
+  }
+ }
+}

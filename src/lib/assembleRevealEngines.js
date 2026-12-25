@@ -15,7 +15,7 @@ import { daysUntil as daysToEvent, spanNights } from './dates';
 import { venueFor } from './venueFor';
 import { ASK_KINDS } from './heroAsk';
 import { budgetFor } from './budgetFor';
-import { lodgingIntel, lodgingKitchen } from './lodgingIntel';
+import { lodgingIntel, lodgingKitchen, lodgingIsHeld } from './lodgingIntel';
 import { foodSpanText } from './foodSpan';
 import { eventSpanLabel, DATES_OWED } from './eventDates';
 import { isMilitaryRetirement, militaryRetirementContext, officialCeremonyAnswer } from './knowledge/militaryRetirement';
@@ -48,6 +48,7 @@ export const resolveGuestCount = (event) => {
 //   what: string,             // assembled recommendation
 //   why: string,              // reasoning
 //   status: string,           // 'Ready' | 'Needs Clarification' | 'Needs Research' | 'Awaiting Decision'
+//   state: string,            // the stage DECLARES its state: a hostv2/src/statusLegend.js STATUS key ('done' | 'needs' | 'open'). The words in `status` never decide it ("Ready" is both a set budget and an unbought list); the chip and its dot read this.
 //   nextDecision: string,     // decision that unlocks this (or null)
 //   sourceEngines: string[],  // transparency
 //   confidenceLabel: string,  // 'High confidence', 'Fairly confident', etc.
@@ -118,6 +119,7 @@ function buildIdentityStage(event, eventIdentity, persona) {
       ? `I recognized ${primaryEventType}.${ceremonyNote}${participantNote}`
       : `I recognized ${primaryEventType}. Planning starts here.`,
     status: (event && event.datesToConfirm) ? 'Needs Clarification' : 'Ready',
+    state: (event && event.datesToConfirm) ? 'needs' : 'done',
     nextDecision: isCompound
       ? 'Confirm: ceremony timing (before, during, or after celebration)?'
       : null,
@@ -401,6 +403,7 @@ function buildBlockerStage(blocker) {
     what: copy.what,
     why: copy.why,
     status: 'Awaiting Decision',
+    state: 'needs',
     nextDecision: copy.nextDecision,
     sourceEngines: ['Decision Derivation', 'Event Identity'],
     confidenceLabel: 'Required',
@@ -458,7 +461,9 @@ function assemblePlanningDomains(event, profile, foodPP) {
           // true | false | null — null is NOT TOLD, and stays null here.
           kitchen: lodgingKitchen(event),
           // a plan for two says "you", not "everyone" (lib/stayWords)
-          pair: isPairEvent(event)
+          pair: isPairEvent(event),
+          // booked, not merely picked: decides done vs open (the stage's `state`)
+          held: lodgingIsHeld(event)
         }
       });
     }
@@ -564,7 +569,8 @@ function buildDomainStage(domain) {
       title: 'Building Your Day',
       buildWhat: (data) => `${data.cueCount} moments, hour by hour.`,
       buildWhy: (data) => 'Your timeline is ready to fill—every moment can be adjusted as plans crystallize.',
-      status: 'Ready to fill'
+      status: 'Ready to fill',
+      state: 'open'
     },
     lodging: {
       icon: 'home',
@@ -586,7 +592,9 @@ function buildDomainStage(domain) {
         if (data.kitchen === false) return 'No kitchen means the food plan is reservations, not a grocery run.';
         return stayWords(data.pair).why;
       },
-      status: (data) => (data.stayLabel ? 'Ready' : 'Awaiting Decision')
+      status: (data) => (data.stayLabel ? 'Ready' : 'Awaiting Decision'),
+      // A pick is not a booking (lodgingIsHeld): only a held stay is done; a picked, unbooked one is still open.
+      state: (data) => (data.stayLabel ? (data.held ? 'done' : 'open') : 'needs')
     },
     food: {
       icon: 'cloche',
@@ -614,7 +622,8 @@ function buildDomainStage(domain) {
           : 'Draft menu to review. Quantities are an estimate — they scale with your head count. Choose sourcing next.';
         return data.spanNote ? `${base} ${data.spanNote}` : base;
       },
-      status: 'Ready to fill'
+      status: 'Ready to fill',
+      state: 'open'
     },
     shopping: {
       icon: 'store',
@@ -630,7 +639,8 @@ function buildDomainStage(domain) {
         const base = 'Every ingredient mapped to a store, with an estimated price. Check items off as you shop.';
         return data.spanNote ? `${base} ${data.spanNote}` : base;
       },
-      status: 'Ready'
+      status: 'Ready',
+      state: 'open'
     },
     guests: {
       icon: 'people',
@@ -639,7 +649,8 @@ function buildDomainStage(domain) {
       buildWhy: (data) => data.rosterCount > 0
         ? `${data.rosterCount} guest name${data.rosterCount === 1 ? '' : 's'} recorded. Add names and record replies in your guest list.`
         : 'Headcount recorded; no guest names added yet. Add names and record replies in your guest list.',
-      status: 'In progress'
+      status: 'In progress',
+      state: 'needs'
     },
     budget: {
       icon: 'wallet',
@@ -664,14 +675,16 @@ function buildDomainStage(domain) {
       buildWhy: (data) => (data.budgetBasis === 'rows'
         ? 'Your categories add up — set an overall number whenever you want a ceiling to track against.'
         : 'Budget recorded. Log payments as you make them.'),
-      status: 'Ready'
+      status: 'Ready',
+      state: 'done'
     },
     vendors: {
       icon: 'briefcase',
       title: 'Vendors',
       buildWhat: (data) => `${data.vendorCount} vendor role${data.vendorCount === 1 ? '' : 's'} recorded.`,
       buildWhy: (data) => 'Review each role and its booking status. Considering does not mean booked.',
-      status: 'Ready to confirm'
+      status: 'Ready to confirm',
+      state: 'needs'
     }
   };
 
@@ -687,6 +700,7 @@ function buildDomainStage(domain) {
     // Most stages carry a fixed status; lodging's depends on whether a stay is
     // actually picked, so a function is allowed here.
     status: typeof meta.status === 'function' ? meta.status(domain.data) : meta.status,
+    state: typeof meta.state === 'function' ? meta.state(domain.data) : meta.state,
     nextDecision: null,
     sourceEngines: ['Playbook Engine'],
     confidenceLabel: 'Assembled',
@@ -766,6 +780,7 @@ function buildRiskStage(topRisks) {
     what: riskExplanations,
     why: 'These aren\'t fears — they\'re patterns I see in events like yours.',
     status: 'Needs Research',
+    state: 'needs',
     nextDecision: mitigations,
     sourceEngines: ['Risk Engine', 'Event Identity'],
     confidenceLabel: 'Worth planning for',

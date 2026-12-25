@@ -2,6 +2,11 @@
  "_readme": "Container-verb labels (Open X, Continue, Next, Go, View, Start) that exist in the source but are not the words of a lit key. exceptions: a literal that may stay, with the reason (name the owner of the decision). notKeys: a file whose container literals are read only by non-lit elements (mini buttons, links, headings, aria-labels), with the evidence. Anything else is zero: test/theLitKeyNeverNamesTheContainer.test.mjs.",
  "exceptions": [
   {
+   "file": "src/lib/assembleRevealEngines.js",
+   "literal": "open",
+   "reason": "A stage's declared STATE (statusLegend STATUS.open, a key, never a label): the reveal chip prints the legend's word, \"Open\", beside a gray dot. Not a lit key (the single-source status states: owner 12/24/2026 7:4x PM); the reveal's keys are \"Open your plan\" and its siblings in HostShellV2."
+  },
+  {
    "file": "src/lib/phaseProgress.js",
    "literal": "Open the day plan",
    "reason": "Live-day nextCue (event day): the Day page and its hero belong to the Day builder."
