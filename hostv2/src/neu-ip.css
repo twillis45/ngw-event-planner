@@ -59,7 +59,7 @@
   box-sizing:border-box; padding:var(--neu-sp-panePad); border-radius:var(--neu-r-pane); background:var(--neu-c-page); box-shadow:var(--neu-raise), var(--neu-c-rim-raise);
 }
 [data-neu][data-neu][data-neu] .gk.gk-part .tablet .view > .partpage:not(:has(.neu-vp-cols, > [data-question])) > *,
-[data-neu][data-neu][data-neu] .gk.gk-part .tablet .view > .partpage:not(:has(.neu-vp-cols, > [data-question])) > .guide > .gk-card{ max-width:none; width:auto; }
+[data-neu][data-neu][data-neu] .gk.gk-part .tablet .view > .partpage:not(:has(.neu-vp-cols, > [data-question], > .neu-col-first > [data-question])) .guide > .gk-card{ max-width:none; width:auto; }
 [data-neu][data-neu][data-neu] .gk[data-guests-kit] .tablet .view:not(:has([data-question])){
   box-sizing:border-box; height:calc(100% - var(--neu-sz-tap) - 2 * var(--neu-sp-pad)); margin:calc(var(--neu-sz-tap) + var(--neu-sp-pad)) var(--neu-sp-ipPageX) var(--neu-sp-pad);
   padding-left:var(--neu-sp-panePad); padding-right:var(--neu-sp-panePad);
