@@ -31,10 +31,11 @@
 /* THE VALUE KEEPS ITS OWN WIDTH, THE LABEL GIVES WAY (owner phone shot 12/25/2026, ~412 wide): with the value allowed to
    shrink (flex 0 1), a long description beside it squeezed "0 of 8" onto two lines and "Grocery · one-stop" at the cap.
    One recipe for every kit row's value: it takes its own width up to --gk-val-max, then wraps in its own column; the
-   description wraps instead. Guard: e2e/aRowValueStaysOnOneLine. */
+   description wraps instead (flex 1 1 0 gives it only what the value leaves) and never narrows below its longest word, so
+   a long value yields (shrinks and wraps) before it can paint over the label. Guard: e2e/aRowValueStaysOnOneLine. */
 .gk { --gk-val-max: 65%; }
-.gk .row .nm { min-width: 0; }
-.gk .row .val { flex: 0 0 auto; min-width: 0; max-width: var(--gk-val-max); white-space: normal; text-align: right; overflow-wrap: anywhere; }
+.gk .row .nm { flex: 1 1 0; min-width: min-content; }
+.gk .row .val { flex: 0 1 auto; min-width: 0; max-width: var(--gk-val-max); white-space: normal; text-align: right; overflow-wrap: anywhere; }
 .gk .val.ok { color: var(--ok); }
 .gk .val.next { color: var(--accent); font-weight: 500; }
 .gk .action { padding: 10px 16px 12px; }
