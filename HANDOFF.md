@@ -16,6 +16,19 @@
 - **Open before unfreeze:** solo reruns of the single-run failures (an agent is running them), the specs not yet examined, a named statement of zero new regressions, the owner's decision whether GitHub `Checks` runs the known-red gate, `pwslotBuildGate` failing on CI only (zsh cause inferred, unconfirmed), then the owner's A-J walkthrough and a real iPhone and iPad pass.
 - **Owner-only:** merges to `main`, the SQL delete of 28 sample rows, branch-protection required checks, VAPID keys, the security tester, the Instacart key, assigning stewards, the source-check cron (stays OFF).
 
+## Owner ruling, 2026-12-19: the six Your plan rulings (recorded 12/25)
+
+Asked 12/19/2026 3:45 PM EST: "Do you approve the two small builds and the six Your plan rulings?" Owner, 3:47 PM EST: "Approve both". The text was relayed by the coordinating agent from the session record; the recorder did not read that record. The six, as asked:
+
+1. Strip tap on a phone: tapping the plan-parts strip opens Your plan with the part list already open.
+2. The sidebar "Your plan" header navigates to the Your plan tab.
+3. Desktop strip: show it only where the top bar doesn't already say the same thing.
+4. Explanation: one tap down, not shown by default.
+5. Tiles: each shows one line of plain sentence.
+6. Light theme cards get dark's flat look instead of the border-plus-shadow.
+
+Status, measured 12/25 on `9437aa91a`: 1 and 2 hold (`theWhatsCountedPanel.spec.mjs` 16/16). 3 and 4 hold at the widths measured (3: 820, 1180, 1440; 4: 390, 820, 1180, 1440). 5 does not hold: each section's sentence is in the page but visually hidden under the one-word tile, and the sentences measure 86 to 294px on one line against tiles 79px (390) and 113px (1440) wide, so it needs a layout decision. 6 is not built, by instruction: later light-theme work may have replaced it; the owner decides after seeing today's cards.
+
 ## 2026-12-19 (10:20 AM EST) — preview state, the gate procedure, and the backend branch
 
 **Read this first: everything below this entry predates it.** The live view is the tracker artifact (`https://claude.ai/artifact/Rf9S8h6M8AF4M4nbaxQgcv`, version 49) and its file `docs/tracking/2026-12-16-nye25.md` on branch `docs-nye25-tracker`. The numbers here were measured, not estimated.
