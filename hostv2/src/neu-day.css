@@ -9,15 +9,15 @@
 /* THE PREVIEW IS ONE COLUMN: head, the Walk it / Full agenda switch, the dial, then the quiet rest. The dial comes before
    the pencil prompt and the other offers, as on TD1. */
 [data-neu] [data-neu-day-preview]{ display:flex; flex-direction:column; gap:var(--sp-4); }
-[data-neu] [data-neu-day-preview] > *, [data-neu] [data-neu-day-preview] > .neu-day-main > *{ order:2; margin-top:0; margin-bottom:0; }
-[data-neu] [data-neu-day-preview] > [data-day-head], [data-neu] [data-neu-day-preview] > .neu-day-main > .picker{ order:0; }
-[data-neu] [data-neu-day-preview] > .neu-day-main > .neu-dial-wrap, [data-neu] [data-neu-day-preview] > .neu-dial-wrap{ order:1; }
+[data-neu] [data-neu-day-preview] > *{ order:2; margin-top:0; margin-bottom:0; }
+[data-neu] [data-neu-day-preview] > [data-day-head], [data-neu] [data-neu-day-preview] > .picker{ order:0; }
+[data-neu] [data-neu-day-preview] > .neu-dial-wrap{ order:1; }
 [data-neu] [data-neu-day-preview] > .neu-day-tail{ order:3; }
 
 /* WALK IT / FULL AGENDA: one carved track, the chosen side pressed in with its light. */
-[data-neu] [data-neu-day-preview] > .neu-day-main > .picker{ display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
-[data-neu][data-neu] [data-neu-day-preview] > .neu-day-main > .picker .chip{ min-height:44px; justify-content:center; border:0; border-radius:16px; background:transparent; box-shadow:none; color:var(--neu-c-ink2); font-size:14px; }
-[data-neu][data-neu][data-neu] [data-neu-day-preview] > .neu-day-main > .picker .chip[aria-pressed="true"]{ background:var(--neu-c-page); color:var(--neu-c-ink); font-weight:700; }
+[data-neu] [data-neu-day-preview] > .picker{ display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] [data-neu-day-preview] > .picker .chip{ min-height:44px; justify-content:center; border:0; border-radius:16px; background:transparent; box-shadow:none; color:var(--neu-c-ink2); font-size:14px; }
+[data-neu][data-neu][data-neu] [data-neu-day-preview] > .picker .chip[aria-pressed="true"]{ background:var(--neu-c-page); color:var(--neu-c-ink); font-weight:700; }
 
 /* THE PENCIL PROMPT (TD1): one raised surface, the question large, one lit key. */
 [data-neu] .neu-day-ask{ display:flex; flex-direction:column; gap:var(--sp-3); padding:var(--sp-5); border-radius:28px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }
@@ -26,10 +26,10 @@
 [data-neu] .neu-day-ask-w{ margin:0; font-size:14.5px; line-height:1.5; color:var(--neu-c-ink2); }
 [data-neu] .neu-day-sample{ display:inline-block; padding:0 8px; margin:0 2px; border-radius:10px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); font-size:12px; font-weight:700; line-height:20px; }
 [data-neu][data-neu] .neu-day-ask .neu-key.is-big{ box-shadow:var(--neu-lit-hi); }
-[data-neu] [data-neu-day-preview] > .neu-day-main > [data-day-offer]{ padding:var(--sp-5); border:0; border-radius:28px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }
+[data-neu] [data-neu-day-preview] > [data-day-offer]{ padding:var(--sp-5); border:0; border-radius:28px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }
 
 /* THE SCREEN-OFF KEY AND THE MOMENT'S OWN LINE stay quiet. */
-[data-neu] [data-neu-day-preview] > .neu-day-main > .neu-off-key{ align-self:center; }
+[data-neu] [data-neu-day-preview] > .neu-off-key{ align-self:center; }
 [data-neu] [data-neu-day-preview] .meta{ justify-content:center; color:var(--neu-c-ink2); }
 
 /* THE TAIL: weather, reminders, the list, the suggestion, Start to finish. Air between, one surface each. */
@@ -92,13 +92,13 @@
 @media (prefers-reduced-motion:reduce){ [data-neu] .neu-day-row, [data-neu] .neu-day-wx-rain{ transition:none; } }
 
 /* The walk's side lines (what runs all through the day, print, the parking note) and Screen off come after the quiet rest. */
-[data-neu] [data-neu-day-preview] > .neu-day-main > .then, [data-neu] [data-neu-day-preview] > .neu-day-main > .actions-row, [data-neu] [data-neu-day-preview] > .neu-day-main > .neu-off-key{ order:4; }
-[data-neu] [data-neu-day-preview] > .neu-day-main > .then .eyebrow{ margin:0 6px 10px; font-size:15px; font-weight:700; color:var(--neu-c-ink); text-transform:none; letter-spacing:0; }
+[data-neu] [data-neu-day-preview] > .then, [data-neu] [data-neu-day-preview] > .actions-row, [data-neu] [data-neu-day-preview] > .neu-off-key{ order:4; }
+[data-neu] [data-neu-day-preview] > .then .eyebrow{ margin:0 6px 10px; font-size:15px; font-weight:700; color:var(--neu-c-ink); text-transform:none; letter-spacing:0; }
 [data-neu][data-neu] [data-neu-day-preview] .then-row{ display:flex; align-items:center; gap:14px; min-height:48px; margin:0 0 4px; padding:6px 12px; border:0; border-radius:16px; background:var(--neu-c-well); box-shadow:var(--neu-carve); font-size:14px; line-height:1.35; color:var(--neu-c-ink); }
 [data-neu][data-neu] [data-neu-day-preview] .then-row .dot{ flex:none; width:var(--neu-led-size); height:var(--neu-led-size); margin:0; border-radius:50%; border:0; background:transparent; box-shadow:var(--neu-led-real-open); }
 [data-neu][data-neu] [data-neu-day-preview] .then-row.is-done .dot{ background:var(--neu-status-done); box-shadow:var(--neu-led-real-done); }
 [data-neu][data-neu] [data-neu-day-preview] .then-row .d{ display:none; }
-[data-neu] [data-neu-day-preview] > .neu-day-main > .actions-row{ justify-content:center; flex-wrap:wrap; }
+[data-neu] [data-neu-day-preview] > .actions-row{ justify-content:center; flex-wrap:wrap; }
 [data-neu] .neu-day-more .neu-day-row-t{ color:var(--neu-c-ink2); }
 [data-neu][data-neu][data-neu] [data-neu-day-preview] .then-row{ position:relative; font-size:14px; }
 [data-neu][data-neu][data-neu] [data-neu-day-preview] .then-row > span{ font-size:14px; }
@@ -170,7 +170,7 @@
 /* THE SAMPLE CHIP sits right under the title, small, with canvas spacing. */
 [data-neu] [data-neu-day-preview] > .tt-r1{ margin:-6px 0 -4px; }
 [data-neu][data-neu] [data-neu-day-preview] > .tt-r1 .tt-chip{ padding:2px 10px; font-size:12px; }
-[data-neu][data-neu] [data-neu-day-preview] > .neu-day-main > .picker{ margin:0; }
+[data-neu][data-neu] [data-neu-day-preview] > .picker{ margin:0; }
 [data-neu][data-neu] .neu-day-time .actions-row .mini, [data-neu][data-neu] .neu-day-time .neu-day-another{ width:100%; justify-content:center; }
 /* The update note stands apart from the plan: a lit light, its own row clear of the search key, and one key the host chooses (owner 12/10 'Is update message noticeable?'). */
 [data-neu][data-neu] .shell-update{ display:grid; grid-template-columns:auto 1fr; column-gap:12px; row-gap:2px; padding:16px 18px; margin-top:64px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }

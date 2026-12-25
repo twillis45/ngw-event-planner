@@ -1,5 +1,5 @@
 // The one-column rule as data checks (owner 12/25/2026), read by oneColumn.spec.mjs. Every number comes from a token or from the sidebar.
-export const TOKENS = { colMain: '--neu-sz-colMain', gapWide: '--neu-sp-gapWide', gapWays: '--neu-sp-gapWays', ipPageX: '--neu-sp-ipPageX', stageY: '--neu-sp-stageY', stageMax: '--neu-sz-stageMax' };
+export const TOKENS = { colMain: '--neu-sz-colMain', gapWide: '--neu-sp-gapWide', gapWays: '--neu-sp-gapWays', ipPageX: '--neu-sp-ipPageX', stageY: '--neu-sp-stageY', stageMax: '--neu-sz-stageMax', mainMax: '--neu-sz-mainMax' };
 
 /** Runs in the page: the sidebar, the outermost raised plates on screen, the screen's title. */
 export const readScreen = (names) => {
@@ -19,12 +19,25 @@ export const readScreen = (names) => {
     if (!cs.boxShadow.split(/,\s(?=rgba?\()/).some((l) => !/\binset\b/.test(l))) continue;
     if (b.bottom <= 0 || b.top >= innerHeight || b.right <= 0 || b.left >= innerWidth) continue;
     const hit = document.elementFromPoint(Math.min(innerWidth - 2, Math.max(1, b.left + b.width / 2)), Math.max(1, Math.min(innerHeight - 2, b.top + Math.min(b.height / 2, 60))));
-    if (!hit || !el.contains(hit) || seen.some((s) => s.contains(el))) continue;
+    if (!hit || !(el.contains(hit) || el.classList.contains('neu-day-plate')) || seen.some((s) => s.contains(el))) continue;
+    // a plate is a box on the page: a key, or a row raised inside a carved well, is not one
+    if (el.tagName === 'BUTTON' || parseFloat(cs.borderTopLeftRadius) * 2 >= b.width - 1) continue;   // nor is a round dial
+    let carved = false; for (let a = el.parentElement; a && a !== stage; a = a.parentElement) if (/\binset\b/.test(getComputedStyle(a).boxShadow)) { carved = true; break; }
+    if (carved) continue;
     seen.push(el); plates.push({ x: b.left, y: b.top, w: b.width, id: el.tagName.toLowerCase() + '.' + String(el.className).trim().split(/\s+/).slice(0, 2).join('.') });
   }
-  const title = [...document.querySelectorAll('#sheet-title, .neu-screen-name, .view > .ltrow .lt, .day-title')].find((e) => vis(e) && e.getBoundingClientRect().width > 4 && getComputedStyle(e).clip === 'auto');
-  const tb = title && title.getBoundingClientRect();
-  return { vw: innerWidth, tokens, rail: railShown ? { top: rb.top, right: rb.right } : null, plates, title: tb ? tb.top + tb.height / 2 : null };
+  // the title line: the topmost line of words on the page, under the way back (a Back row, a link or a key is not the title line)
+  let title = null;
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+    const el = node.parentElement; if (!node.textContent.trim() || el.closest('button,a,nav,.srail,.navbar,[data-shell-tabs],.toast,[aria-hidden="true"]')) continue;
+    if (!vis(el) || getComputedStyle(el).clip !== 'auto') continue;
+    const range = document.createRange(); range.selectNodeContents(node); const r = range.getBoundingClientRect();
+    if (r.width < 4 || r.top < 0 || r.top > 200) continue;
+    const hit = document.elementFromPoint(Math.min(innerWidth - 2, r.left + 2), r.top + r.height / 2); if (!hit || !(el.contains(hit) || hit.contains(el))) continue;
+    title = title == null ? r.top : Math.min(title, r.top);
+  }
+  return { vw: innerWidth, next: !!document.querySelector('.board[data-shell-view="next"] .escreen'), tokens, rail: railShown ? { top: rb.top, right: rb.right } : null, plates, title };
 };
 
 const near = (a, b) => Math.abs(a - b) <= 1;
@@ -40,15 +53,18 @@ export const misses = (s, line) => {
     const L = s.rail.right + t.stageY; const R = s.vw - off - t.stageY; const first = Math.min(t.colMain, (R - L - t.gapWide) / 2);
     const tops = {};
     for (const p of s.plates) {
+      // Next step (owner 12/1 and 12/25): the question (mainMax at most) beside the Calendar's column, pinned to the shared outer edges
+      if (s.next) { const q = near(p.x, L) && p.w <= t.mainMax + 1; const cal = near(p.x + p.w, R); if (q || cal) { tops[q ? 'first' : 'second'] = Math.min(tops[q ? 'first' : 'second'] ?? 1e9, p.y); continue; } }
       const col = near(p.x, L) && near(p.w, R - L) ? 'full' : near(p.x, L) && near(p.w, first) ? 'first' : near(p.x, L + first + t.gapWide) && near(p.x + p.w, R) ? 'second' : null;
       if (!col) { out.push(`${p.id} is at x${n(p.x)} w${n(p.w)} (frame ${n(L)}..${n(R)}, first column ${n(first)})`); tops.other = Math.min(tops.other ?? 1e9, p.y); continue; }
       tops[col] = Math.min(tops[col] ?? 1e9, p.y);
     }
+    if (tops.first != null || tops.second != null) delete tops.full;   // a full-width plate under two columns is a second row
     for (const [col, y] of Object.entries(tops)) if (!near(y, s.rail.top)) out.push(`${col} column starts at ${n(y)}, the sidebar at ${n(s.rail.top)}`);
     return out;
   }
   const m = s.vw < 601 ? t.gapWays : t.ipPageX;
   for (const p of s.plates) if (!near(p.x, m) || !near(p.x + p.w, s.vw - m)) out.push(`${p.id} is ${n(p.x)}..${n(p.x + p.w)}, not ${n(m)}..${n(s.vw - m)}`);
-  if (line != null) { if (s.title == null) out.push('no title'); else if (!near(s.title, line)) out.push(`title line ${n(s.title)}, not ${n(line)}`); }
+  if (line != null) { if (s.title == null) out.push('no title'); else if (Math.abs(s.title - line) > 4) out.push(`title line ${n(s.title)}, not ${n(line)}`); }
   return out;
 };

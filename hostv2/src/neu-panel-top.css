@@ -176,14 +176,15 @@
 @media (max-width:1279px){ .stagewrap[data-neu][data-rail="1"]{ --neu-col-pull-l:calc(var(--neu-sp-stageY) - var(--neu-sp-stageGapIL));
   --neu-col-pull-r:calc(var(--neu-sp-stageY) - var(--neu-sp-stageXIL)); --neu-col-stage:calc(var(--rail-w) - var(--neu-sp-stageGapIL)); } }
 /* off the rail the page's first-plate box draws nothing; its own content keeps its place after the folded path */
-.neu-col-first, .neu-day-main{ display:contents; }
+.neu-col-first{ display:contents; }
 .partpage > .neu-col-first > :not([data-part-hero], [data-part-guide]){ order:4; }
 
 /* ── without the sidebar: one margin ── */
 .stagewrap[data-neu][data-neu]:not([data-rail="1"]) .app > .content{ padding-inline:var(--neu-col-x) !important; }
 .stagewrap[data-neu][data-neu]:not([data-rail="1"]) .sheet > .sheet-body{ padding-inline:var(--neu-col-x) !important; }
 .stagewrap[data-neu][data-neu]:not([data-rail="1"]) .gk.gk-part .view{ padding-inline:var(--neu-col-x) !important; }
-.stagewrap[data-neu][data-neu]:not([data-rail="1"]) .gk-part .partpage > :is(.parthero, .guide, .neu-col-first > *){ margin-inline:0 !important; }
+.stagewrap[data-neu][data-neu]:not([data-rail="1"]) .gk-part .partpage > :is(.parthero, .guide){ margin-inline:0 !important; }
+.stagewrap[data-neu][data-neu]:not([data-rail="1"]) .gk-part .partpage .neu-col-first > *{ margin-inline:0 !important; }
 /* upright iPad: a sheet is a page, one plate, not a box floating over the plan */
 @media (min-width:601px){
   .stagewrap[data-neu][data-neu]:not([data-rail="1"]) > .sheet{ inset:0 !important; margin:0 !important; width:auto !important; max-width:none !important; height:auto !important; max-height:none !important; transform:none !important; translate:none !important; border-radius:0 !important; border:0 !important; box-shadow:none !important; padding:var(--neu-sp-pad) var(--neu-col-x) !important; box-sizing:border-box; background:var(--neu-c-page) !important; }
@@ -192,7 +193,7 @@
 
 /* ── with the sidebar ── */
 /* sheets: one plate across the frame, on the top line */
-.stagewrap[data-neu][data-neu][data-neu][data-rail="1"]:not([data-parts-beside]) > .sheet{ left:var(--neu-col-stage) !important; border:0 !important; background:transparent !important; box-shadow:none !important; border-radius:0 !important; margin:0 !important; max-width:none !important; width:auto !important; padding:var(--neu-panel-top) var(--neu-col-x) !important; box-sizing:border-box; overflow:visible !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-rail="1"]:not([data-parts-beside]) > .sheet{ left:var(--neu-col-stage) !important; border:0 !important; background:var(--neu-c-page) !important; box-shadow:none !important; border-radius:0 !important; margin:0 !important; max-width:none !important; width:auto !important; padding:var(--neu-panel-top) var(--neu-col-x) !important; box-sizing:border-box; overflow:visible !important; }
 .stagewrap[data-neu][data-rail="1"]:not([data-parts-beside]) > .sheet > .sheet-grabber{ display:none !important; }
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"]:not([data-parts-beside]) > .sheet > .sheet-body{ flex:1 1 auto !important; margin:0 !important; max-width:none !important; width:auto !important; align-self:stretch; box-sizing:border-box; padding:var(--neu-sp-pad) !important; border-radius:var(--neu-r-tray) !important; box-shadow:var(--neu-raise) !important; background:var(--neu-c-page) !important; }
 .stagewrap[data-neu][data-neu][data-rail="1"] > .sheet > .sheet-body > .sheet-head{ padding-top:0 !important; margin-top:0 !important; }
@@ -203,7 +204,7 @@
 .stagewrap[data-neu][data-rail="1"] [data-neu-cal-cols]{ gap:var(--neu-sp-gapWide) !important; }
 /* pages inside the stage (Next step, Your plan, The Day, After) */
 .stagewrap[data-neu][data-neu][data-rail="1"] .app > .content{ margin-left:var(--neu-col-pull-l) !important; margin-right:var(--neu-col-pull-r) !important; padding-inline:0 !important; }
-.stagewrap[data-neu][data-neu][data-rail="1"] .app > .content:has(> .day-sec){ padding-top:0 !important; }
+.stagewrap[data-neu][data-neu][data-rail="1"] .app > .content:has(> .day-sec, > section.neu-af){ padding-top:0 !important; }
 /* part pages */
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk.gk-part .tablet .view:not(.neu-bx){ padding-inline:var(--neu-col-x) !important; padding-top:var(--neu-panel-top) !important; }
 /* Calls: the card in the first column, the open calls in the second */
@@ -211,7 +212,7 @@
 .stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part :is(.neu-calls-main, .neu-calls-side){ display:flex !important; }
 /* Date & time and Make it yours: the headline and its card in one plate that fits them, the rows or the path beside it */
 .stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part .partpage:is([data-part="date"], [data-part="meaning"]){ max-width:none !important; display:grid !important; grid-template-columns:var(--neu-col-tracks) !important; column-gap:var(--neu-sp-gapWide) !important; align-items:start; align-content:start; }
-.stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part .partpage > .neu-col-first{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); grid-column:1; min-width:0; box-sizing:border-box; padding:var(--neu-sp-pad); border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); }
+.stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part .partpage > .neu-col-first{ order:0; display:flex; flex-direction:column; gap:var(--neu-sp-gap); grid-column:1; min-width:0; box-sizing:border-box; padding:var(--neu-sp-pad); border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); }
 .stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part .partpage > .neu-col-first > *{ margin:0 !important; max-width:none !important; }
 .stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part .partpage[data-part="date"] > .neu-dt-rows{ grid-column:2; grid-row:1; margin:0 !important; }
 .stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part .partpage[data-part="meaning"] > .pathside{ grid-column:2; grid-row:1; }
@@ -223,32 +224,56 @@
 .stagewrap[data-neu][data-neu][data-rail="1"] section.neu-af .neu-bx{ grid-template-columns:var(--neu-col-tracks) !important; gap:var(--neu-sp-gapWide) !important; }
 /* a page that is one column of its own content (After before the day, the day itself): that column is the plate */
 .stagewrap[data-neu][data-neu][data-rail="1"] section.neu-af:not(:has(.neu-bx)), .stagewrap[data-neu][data-neu][data-rail="1"] section[data-neu-day-morning]{ box-sizing:border-box; margin:0 !important; max-width:none !important; width:auto !important; padding:var(--neu-sp-pad) !important; border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); }
-/* The Day: the dial's column and the lists' column, each a plate */
-.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] section[data-neu-day-preview]{ display:grid !important; grid-template-columns:var(--neu-col-tracks); grid-auto-flow:row; column-gap:var(--neu-sp-gapWide); row-gap:var(--neu-sp-gap); align-items:start; margin:0 !important; padding:0 !important; max-width:none !important; width:auto !important; }
-.stagewrap[data-neu][data-neu][data-rail="1"] section[data-neu-day-preview] > *{ grid-column:1; order:2; }
-.stagewrap[data-neu][data-neu][data-rail="1"] section[data-neu-day-preview] > .neu-day-main{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); order:0; grid-row:1; min-width:0; box-sizing:border-box; padding:var(--neu-sp-pad); border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); }
-.stagewrap[data-neu][data-neu][data-rail="1"] section[data-neu-day-preview] > .neu-day-tail{ grid-column:2; grid-row:1 / span 4; order:0; box-sizing:border-box; min-width:0; padding:var(--neu-sp-pad); border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); }
+/* The Day: the dial's column and the lists' column, each a plate. The first column's plate is its own box behind the column (.neu-day-plate),
+   so the day's children keep their own rules (neu-day.css); it is also what the screen's name sits on. */
+.neu-day-plate{ display:none; }
+.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] section[data-neu-day-preview]{ position:relative; display:grid !important; grid-template-columns:var(--neu-col-tracks); grid-template-rows:repeat(14, auto) 1fr; column-gap:var(--neu-sp-gapWide); row-gap:0; align-items:start; margin:0 !important; padding:calc(var(--neu-sp-pad) + var(--neu-sn-h)) 0 var(--neu-sp-pad) !important; max-width:none !important; width:auto !important; }
+.stagewrap[data-neu][data-neu][data-rail="1"] section[data-neu-day-preview] > *{ grid-column:1; position:relative; margin:0 var(--neu-sp-pad) var(--neu-sp-gap) !important; min-width:0; }
+.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] section[data-neu-day-preview] > .neu-day-plate{ display:block; position:absolute; grid-column:1; grid-row:1 / -1; inset:calc(-1 * (var(--neu-sp-pad) + var(--neu-sn-h))) 0 calc(-1 * var(--neu-sp-pad)); margin:0 !important; border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); }
+.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] section[data-neu-day-preview] > .neu-day-tail{ grid-column:2; grid-row:1 / -1; box-sizing:border-box; margin:calc(-1 * (var(--neu-sp-pad) + var(--neu-sn-h))) 0 0 !important; padding:var(--neu-sp-pad); border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); }
 /* Guests: the list is the first plate, the person beside it the second */
 .stagewrap[data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit{ box-sizing:border-box; padding:var(--neu-panel-top) var(--neu-col-x) !important; gap:var(--neu-sp-gapWide) !important; }
 .stagewrap[data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > *{ border:0 !important; border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); overflow:hidden; min-width:0; }
-.stagewrap[data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > .listpane{ flex:0 0 var(--neu-col-first) !important; width:auto !important; padding:0 !important; }
+.stagewrap[data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > .listpane{ flex:0 0 var(--neu-col-first) !important; width:auto !important; }
+.stagewrap[data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > .listpane:not([data-sn-host]){ padding:0 !important; }
 .stagewrap[data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > :not(.listpane){ flex:1 1 0 !important; }
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > .listpane .view{ padding:var(--neu-sp-pad) !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > .listpane[data-sn-host] .view{ padding-top:0 !important; }
 .stagewrap[data-neu][data-rail="1"] .gk[data-guests-kit] .listpane::before{ display:none !important; }
 /* People you're hiring: the list and the one opened beside it take the same two columns */
-.stagewrap[data-neu][data-neu][data-neu][data-rail="1"][data-parts-beside="vendors"]{ --col-off:calc((100vw - min(100vw, var(--neu-sz-stageMax))) / 2);
+.stagewrap[data-neu][data-neu][data-neu]:is([data-parts-beside="vendors"], [data-parts-beside="messages"])[data-rail="1"]{ --col-off:calc((100vw - min(100vw, var(--neu-sz-stageMax))) / 2);
   --parts-list-w:calc(var(--neu-col-x) + min(var(--neu-sz-colMain), (100vw - var(--col-off) - var(--bx-s) - 2 * var(--neu-col-x) - var(--neu-sp-gapWide)) / 2)) !important; }
-.stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"][data-parts-beside="vendors"] .gk.gk-v2[data-beside] > .tablet{ inset:var(--neu-panel-top) 0 var(--neu-panel-top) var(--neu-col-x) !important; }
-.stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"][data-parts-beside="vendors"] > .sheet[aria-modal="false"] > .sheet-body{ margin:var(--neu-panel-top) var(--neu-col-x) var(--neu-panel-top) var(--neu-sp-gapWide) !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu]:is([data-parts-beside="vendors"], [data-parts-beside="messages"])[data-rail="1"] .gk.gk-v2[data-beside] > .tablet{ inset:var(--neu-panel-top) 0 var(--neu-panel-top) var(--neu-col-x) !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu]:is([data-parts-beside="vendors"], [data-parts-beside="messages"])[data-rail="1"] > .sheet[aria-modal="false"] > .sheet-body{ margin:var(--neu-panel-top) var(--neu-col-x) var(--neu-panel-top) var(--neu-sp-gapWide) !important; }
+/* Messages beside the guests' replies: each of the two is a plate (the list of parts draws its own) */
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-parts-beside="messages"][data-rail="1"] .gk.gk-v2[data-beside] > .tablet{ border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); }
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-parts-beside="messages"][data-rail="1"] > .sheet[aria-modal="false"] > .sheet-body{ padding:var(--neu-sp-pad) !important; border-radius:var(--neu-r-tray) !important; box-shadow:var(--neu-raise) !important; }
+
 /* Your plan: the keys in the first column, the open part's plate in the second */
-.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .board[data-shell-view="plan"]:has(.neu-dp-plate) > .yp{ grid-template-columns:var(--neu-col-tracks) !important; column-gap:var(--neu-sp-gapWide) !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] #app .board[data-shell-view="plan"]:has(.neu-dp-plate){ grid-template-columns:var(--neu-col-tracks) !important; column-gap:var(--neu-sp-gapWide) !important; }
 /* Next step joins the line (owner 12/25/2026, replacing the 12/17 "bar above the card" at 1024 and up): the parts bar is the question plate's
    first row, under the screen's name; the question keeps the width the Calendar column leaves it, and that column is a plate too. */
 .stagewrap[data-neu][data-rail="1"]{ --neu-dn-bar-h:calc(var(--neu-sz-dnSegBox) + var(--neu-sz-tap)); }
-.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .board[data-shell-view="next"]{ padding-top:0 !important; }
-.stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"] .board[data-shell-view="next"] > .hero > .escreen{ grid-row:1 / 4 !important; align-self:start; margin-top:0 !important; max-width:none !important; width:auto !important; }
-.stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"] .board[data-shell-view="next"]:has(> .neu-dn-prog) > .hero > .escreen{ padding-top:calc(var(--neu-sp-pad) + var(--neu-sn-h) + var(--neu-dn-bar-h)) !important; }
-.stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"] .board[data-shell-view="next"] > .neu-dn-prog{ grid-row:1; z-index:2; align-self:start; max-width:none; height:var(--neu-dn-bar-h); margin:calc(var(--neu-sp-pad) + var(--neu-sn-h)) var(--neu-sp-pad) 0 !important; }
-.stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"] .board[data-shell-view="next"] > :is(.keep-ask, .shell-wc, #whats-counted){ grid-row:6 !important; }
-.stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"] .board[data-shell-view="next"] > :is(.neu-dn-tiles, .hero > .then-fold, .shell-pane-run, .shell-pane-empty){ max-width:none !important; }
-.stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"] .board[data-shell-view="next"] > #neu-vp-rail{ box-sizing:border-box; margin:0 !important; padding:var(--neu-sp-pad) !important; border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); }
+.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] #app .board[data-shell-view="next"]{ padding-top:0 !important; grid-template-columns:minmax(0, 1fr) var(--neu-sz-railD); column-gap:var(--neu-sp-gapWide); }
+@media (max-width:1279px){ .stagewrap[data-neu][data-neu][data-neu][data-rail="1"] #app .board[data-shell-view="next"]{ grid-template-columns:minmax(0, 1fr) var(--neu-sz-railIL); } }
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"] #app .board[data-shell-view="next"] > .hero > .escreen{ grid-row:1 / 4 !important; align-self:start; margin-top:0 !important; max-width:var(--neu-sz-mainMax) !important; width:auto !important; justify-self:stretch; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"] #app .board[data-shell-view="next"]:has(> .neu-dn-prog) > .hero > .escreen{ padding-top:calc(var(--neu-sp-pad) + var(--neu-sn-h) + var(--neu-dn-bar-h)) !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"] #app .board[data-shell-view="next"] > .neu-dn-prog{ grid-row:1; order:1; position:relative; align-self:start; max-width:var(--neu-sz-mainMax) !important; height:var(--neu-dn-bar-h); margin:calc(var(--neu-sp-pad) + var(--neu-sn-h)) var(--neu-sp-pad) 0 !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"] #app .board[data-shell-view="next"] > :is(.keep-ask, .shell-wc, #whats-counted){ grid-row:6 !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"] #app .board[data-shell-view="next"] > :is(.neu-dn-tiles, .hero > .then-fold, .shell-pane-run, .shell-pane-empty){ max-width:var(--neu-sz-mainMax) !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"] #app .board[data-shell-view="next"] > #neu-vp-rail{ box-sizing:border-box; margin:0 !important; position:sticky; top:0; height:calc(100dvh - 2 * var(--neu-panel-top)); overflow:hidden auto; padding:var(--neu-sp-pad) !important; border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); }
+/* ── one title line without the sidebar (the screen's name sits where Calls and Guests put theirs: under one Back row) ── */
+/* a part's progress line stands under the name, not between Back and it */
+.stagewrap[data-neu][data-neu]:not([data-rail="1"]) .gk.gk-part .view:has(> .neu-dt-kick){ display:flex; flex-direction:column; }
+.stagewrap[data-neu][data-neu]:not([data-rail="1"]) .gk.gk-part .view:has(> .neu-dt-kick) > *{ order:2; flex:none; }
+.stagewrap[data-neu][data-neu]:not([data-rail="1"]) .gk.gk-part .view > :is(.navbar, .ltrow){ order:0 !important; }
+.stagewrap[data-neu][data-neu]:not([data-rail="1"]) .gk.gk-part .view > .neu-dt-kick{ order:1 !important; }
+/* phone: a sheet's title and a tab's header start on that line too (a tap-high Back row stands above it on a part page) */
+@media (max-width:600px){
+  .stagewrap[data-neu][data-neu]:not([data-rail="1"]) > .sheet > .sheet-body{ padding-top:var(--neu-sp-stageX) !important; }
+  .stagewrap[data-neu][data-neu]:not([data-rail="1"]) > .sheet > .sheet-body:has(> .navbar){ padding-top:calc(var(--neu-sp-heroPad) + var(--neu-sp-gapTight)) !important; }
+}
+.stagewrap[data-neu]{ --neu-col-head:calc(var(--neu-sp-stageX) + var(--neu-sp-stageY)); }
+.stagewrap[data-neu][data-neu]:not([data-rail="1"]) .app > .content:has(> .day-sec, > section.neu-af, .board[data-shell-view="plan"]){ padding-top:var(--neu-col-head) !important; }
+/* Messages has no card of its own: the page is its plate */
+.stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part .view[data-view="messages"] > section{ box-sizing:border-box; padding:var(--neu-sp-pad); border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); max-width:none !important; margin:0 !important; }
