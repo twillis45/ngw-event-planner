@@ -186,15 +186,21 @@ for (const vp of [{ width: 390, height: 844 }, { width: 820, height: 1180 }]) {
   });
 }
 
-// ─── THE SELECTED TILE: icon and label in the accent ink, and the 3px bar (owner 12/15/2026) ──────────────────────────────────
-// On Your plan the OPEN tile had a well and no bar (the lit key's bottom lip is removed under an open key); the sidebar's selected tile
-// had the bar. Both now wear the one cue: a >= 3px bar in --neu-c-bar, and icon + label in --neu-c-selected-ink (the accent ink, ticked lighter: owner 12/15/2026 19:24).
-import { ratio, rgbOf, SELECTED_INK_FLOOR } from './a11yKit.mjs';
+// ─── THE SELECTED TILE: icon and label in the accent ink, and the one selected ring (owner 12/15/2026, cue changed 12/19 and 12/24/2026) ───────────────
+// On Your plan the OPEN tile had a well and no bar; the sidebar's selected tile had the bar. Both wore one cue: a >= 3px bar in --neu-c-bar, and icon + label in
+// --neu-c-selected-ink (the accent ink, ticked lighter: owner 12/15/2026 19:24). THE PREMISE "the cue is the bar token" WAS SUPERSEDED, the property was not: owner 12/19/2026
+// "Glow B on big controls" replaced the bar on BIG controls (rail tiles and rows, Your plan rows) with the all-around ring, and 12/24/2026 "Go with A for the glow" made it
+// inward-only (commit 0fe03fc05). The cue is now ONE recipe, the ::before's box-shadow = var(--neu-sel-glow) (selectedRingOf, a11yKit.mjs; the same token
+// test/everyBarReadsTheBarToken and e2e/everySelectedIsOneRecipe read), and a tile that is not selected has none. The ink assertions are unchanged.
+import { ratio, rgbOf, SELECTED_INK_FLOOR, selectedRingOf } from './a11yKit.mjs';
 const tokenColor = (page, token) => page.evaluate((t) => { const p = document.createElement('i'); p.style.color = 'var(' + t + ')'; document.body.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return c; }, token);
-const tileFacts = (page, sel) => page.locator(sel).evaluate((e) => {
-  const k = e.querySelector('.neu-yp-key'), i = e.querySelector('svg'), b = getComputedStyle(e, '::before'), cs = getComputedStyle(e);
-  return { key: getComputedStyle(k).color, icon: getComputedStyle(i).stroke, bar: { content: b.content, w: parseFloat(b.width) || 0, bg: b.backgroundColor, left: b.left, top: parseFloat(b.top) || 0, bottom: parseFloat(b.bottom) || 0, pos: b.position }, shadow: cs.boxShadow, fill: cs.backgroundColor };
-});
+const tileFacts = async (page, sel) => {
+  const f = await page.locator(sel).evaluate((e) => {
+    const k = e.querySelector('.neu-yp-key'), i = e.querySelector('svg'), cs = getComputedStyle(e);
+    return { key: getComputedStyle(k).color, icon: getComputedStyle(i).stroke, shadow: cs.boxShadow, fill: cs.backgroundColor };
+  });
+  return { ...f, ring: await page.locator(sel).evaluate(selectedRingOf) };   // selectedRingOf is a module function: it is passed to the page, not closed over
+};
 for (const vp of VPS) for (const theme of ['dark', 'light']) {
   test(`the open tile on Your plan wears the bar and the accent ink, ${vp.width}x${vp.height}, ${theme}`, async ({ browser }, ti) => {
     test.skip(ti.project.name !== 'desktop');
@@ -206,19 +212,17 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) {
     await expect(page.locator(open), 'exactly one tile is selected the moment Your plan opens').toHaveCount(1);
     await expect(page.locator(open)).toHaveAttribute('aria-current', 'true');
     const other = '.board[data-shell-view="plan"] .yp-row:not([data-yp-sel]):not([data-yp-more])';
-    const ink = await tokenColor(page, '--neu-c-selected-ink'), bar = await tokenColor(page, '--neu-c-bar');
+    const ink = await tokenColor(page, '--neu-c-selected-ink');
     const sel = await tileFacts(page, open);
-    expect(sel.bar.content, 'a bar is drawn').not.toBe('none');
-    expect(sel.bar.w, 'the bar is 3px or more').toBeGreaterThanOrEqual(3);
-    expect(sel.bar.bg, 'the bar is the one bar token').toBe(bar);
-    expect(sel.bar.left, 'the bar sits on the left edge').toBe('0px');
-    expect(sel.bar.top, 'inset from the top, not the full edge').toBeGreaterThan(0);
+    expect(sel.ring.glow, 'the selected-ring token resolves to a shadow').not.toBe('none');
+    expect(sel.ring.onPseudo, 'the cue is the one selected-ring recipe (--neu-sel-glow on the ::before)').toBe(true);
+    expect(sel.ring.transparent, 'the ring is a shadow on a transparent fill, not a bar').toBe(true);
     expect(sel.key, 'label in the accent ink').toBe(ink);
     expect(sel.icon, 'icon in the accent ink').toBe(ink);
     expect(ratio(rgbOf(sel.key), rgbOf(sel.fill)), 'label on its own fill, the selected-ink floor').toBeGreaterThanOrEqual(SELECTED_INK_FLOOR[theme]);
-    await page.locator(other).nth(3).hover();            // a hovered, unselected tile: no bar, ink stays ink
+    await page.locator(other).nth(3).hover();            // a hovered, unselected tile: no ring, ink stays ink
     const un = await tileFacts(page, other + ' >> nth=3');
-    expect(un.bar.content === 'none' || un.bar.w === 0 || un.bar.content === 'normal', 'a hovered tile has no bar').toBe(true);
+    expect(un.ring.onPseudo, 'a hovered tile has no selected ring').toBe(false);
     expect(un.key, 'an unselected label is not the accent ink').not.toBe(ink);
     expect(un.icon, 'an unselected icon is not the accent ink').not.toBe(ink);
     // pressing another tile moves the selected look to it, and there is still exactly one
@@ -238,7 +242,7 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) {
     const ink = await tokenColor(page, '--neu-c-selected-ink');
     const sel = await tileFacts(page, RAIL_BTN + '.on');
     expect(sel.key).toBe(ink); expect(sel.icon).toBe(ink);
-    expect(sel.bar.w).toBeGreaterThanOrEqual(3);
+    expect(sel.ring.onPseudo, 'the selected sidebar tile wears the one selected-ring recipe').toBe(true);
     expect(ratio(rgbOf(sel.key), rgbOf(sel.fill))).toBeGreaterThanOrEqual(SELECTED_INK_FLOOR[theme]);
     const un = await tileFacts(page, RAIL_BTN + ':not(.on) >> nth=0');
     expect(un.key).not.toBe(ink); expect(un.icon).not.toBe(ink);
@@ -256,7 +260,7 @@ for (const theme of ['dark', 'light']) test(`the phone plan tab opens with exact
   await expect(page.locator(sel)).toHaveAttribute('aria-current', 'true');
   const ink = await tokenColor(page, '--neu-c-selected-ink');
   const f = await tileFacts(page, sel);
-  expect(f.key).toBe(ink); expect(f.icon).toBe(ink); expect(f.bar.w).toBeGreaterThanOrEqual(3);
+  expect(f.key).toBe(ink); expect(f.icon).toBe(ink); expect(f.ring.onPseudo, 'the selected tile wears the one selected-ring recipe').toBe(true);
   expect(ratio(rgbOf(f.key), rgbOf(f.fill))).toBeGreaterThanOrEqual(SELECTED_INK_FLOOR[theme]);
   expect(await page.locator('.board[data-shell-view="plan"] .yp-row[data-yp-open]').count(), 'selecting opened no part').toBe(0);
   await ctx.close();
@@ -385,8 +389,8 @@ test('every event type: the sidebar tiles and the Your plan page list the same d
 });
 
 // ─── SELECTED AND NEXT ARE TWO CUES, AS THEY WERE (owner 12/15/2026: "they don't clash") ───────────────────────────────────────────
-// The tile you are looking at wears the blue bar and the accent ink; the tile the Next step's ask lands on keeps its own look (data-yp-next:
-// lifted, bold, the line under it) and has no bar. Seed: no venue, so the Next step asks for the venue. Tap Food: Food gets the bar, Venue keeps
+// The tile you are looking at wears the selected ring (was the blue bar: owner 12/19 and 12/24/2026, commit 0fe03fc05) and the accent ink; the tile the Next step's ask lands on keeps its own look (data-yp-next:
+// lifted, bold, the line under it) and has no ring. Seed: no venue, so the Next step asks for the venue. Tap Food: Food gets the ring, Venue keeps
 // data-yp-next. (The optional Next tag is behind PLAN_NEXT_MARK, default off; nothing here expects it.)
 for (const vp of VPS) for (const theme of ['dark', 'light']) test(`Food selected, Venue next: the bar is on Food and Venue keeps its next look, ${vp.width}x${vp.height}, ${theme}`, async ({ browser }, ti) => {
   test.skip(ti.project.name !== 'desktop');
@@ -394,12 +398,12 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) test(`Food selected
   await expect(page.locator(RAIL_BTN).first()).toBeVisible({ timeout: 15_000 });
   const asks = await page.locator('body').innerText();
   expect(asks, 'the Next step asks for the venue').toContain(VENUE_KIND_ASK);
-  const bar = await tokenColor(page, '--neu-c-bar'), ink = await tokenColor(page, '--neu-c-selected-ink');
+  const ink = await tokenColor(page, '--neu-c-selected-ink');
   await page.locator(RAIL_BTN + '[data-side-section="food"]').click();
   await expect(page.locator(RAIL_BTN + '.on')).toHaveCount(1, { timeout: 10_000 });
   await page.waitForTimeout(500);
   const f = await tileFacts(page, RAIL_BTN + '[data-side-section="food"]');
-  expect(f.bar.bg).toBe(bar); expect(f.bar.w).toBeGreaterThanOrEqual(3); expect(f.key).toBe(ink); expect(f.icon).toBe(ink);
+  expect(f.ring.onPseudo, 'Food wears the selected ring').toBe(true); expect(f.key).toBe(ink); expect(f.icon).toBe(ink);
   await page.locator('[data-shell-place="plan"]').click();
   await expect(page.locator(PAGE_BTN).first()).toBeVisible({ timeout: 10_000 });
   await page.waitForTimeout(500);
@@ -407,10 +411,10 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) test(`Food selected
   await page.locator(food).click();
   await expect(page.locator(food)).toHaveAttribute('data-yp-sel', '');
   const pf = await tileFacts(page, food), pv = await tileFacts(page, ven);
-  expect(pf.bar.bg).toBe(bar); expect(pf.bar.w).toBeGreaterThanOrEqual(3); expect(pf.key).toBe(ink); expect(pf.icon).toBe(ink);
+  expect(pf.ring.onPseudo, 'Food wears the selected ring').toBe(true); expect(pf.key).toBe(ink); expect(pf.icon).toBe(ink);
   await expect(page.locator(ven)).toHaveAttribute('data-yp-next', '');
   await expect(page.locator('.board[data-shell-view="plan"] [data-yp-next]'), 'exactly one tile is next, and it is the hero ask\'s').toHaveCount(1);
-  expect(pv.bar.content === 'none' || pv.bar.w === 0 || pv.bar.content === 'normal', 'Venue, next, has no bar').toBe(true);
+  expect(pv.ring.onPseudo, 'Venue, next, has no selected ring').toBe(false);
   expect(pv.key, 'Venue\'s label stays ink').not.toBe(ink);
   await ctx.close();
 });
