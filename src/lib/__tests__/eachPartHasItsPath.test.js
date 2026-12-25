@@ -150,9 +150,17 @@ describe('your money', () => {
     expect(money(PARTY).qs).toEqual(['budget']);
     expect(partPath(MONEY_PART, money(PARTY)).steps[0]).toMatchObject({ k: 'budget', val: 'Not set' });
   });
+  // A row for a figure shows once there is one (owner 12/25/2026, money option A).
+  test('nothing priced yet: only the budget and what’s spent have a row', () => {
+    const s = money({ ...PARTY, totalBudget: 200, guestCount: 0, guestEstimate: 0 });
+    expect([s.expected, s.committed, s.owed]).toEqual([0, 0, 0]);
+    const p = partPath(MONEY_PART, s);
+    expect(p.steps.map((x) => x.k)).toEqual(['budget', 'spent']);
+    expect(p.current).toBe('spent');
+  });
   test('budget set, nothing paid: logging a payment is next', () => {
     const p = partPath(MONEY_PART, money({ ...PARTY, totalBudget: 2400 }));
-    expect(p.steps.map((x) => x.k)).toEqual(['budget', 'cost', 'spent', 'owed']);
+    expect(p.steps.map((x) => x.k)).toEqual(['budget', 'cost', 'spent']);   // no vendor figure yet, so no vendor row (owner 12/25/2026)
     expect(p.steps[0]).toMatchObject({ state: 'done', val: '$2,400' });
     expect(p.current).toBe('spent');
     expect(p.action).toMatchObject({ kind: 'pay', label: 'Log a payment' });
@@ -166,6 +174,7 @@ describe('your money', () => {
   test('a booked vendor with a deposit paid: owed to vendors is the balance', () => {
     const ev = { ...PARTY, totalBudget: 2400, vendors: [{ id: 'v', name: 'Lakeside Pavilion', category: 'Venue', status: 'Booked', cost: 800, depositAmt: 200, depositPaid: true }] };
     const p = partPath(MONEY_PART, money(ev));
+    expect(p.steps.map((x) => x.k)).toEqual(['budget', 'cost', 'spent', 'owed']);
     expect(states(p)).toMatchObject({ budget: 'done', spent: 'done', owed: 'now' });
     expect(p.steps.find((x) => x.k === 'owed').val).toBe('$600');
     expect(p.action).toMatchObject({ kind: 'vendors', label: 'Review vendor payments' });

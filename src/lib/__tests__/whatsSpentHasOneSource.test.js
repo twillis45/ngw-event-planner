@@ -21,10 +21,11 @@ const page = (ev) => moneyPathState(ev, hostSpending(ev, 1));
 const step = (ev, k) => partPath(MONEY_PART, page(ev)).steps.find((s) => s.k === k);
 
 describe('what it should cost', () => {
-  test('nothing priced yet: the step stays open, never a done check beside “Nothing yet”', () => {
-    const s = step(PLAN, 'cost');
-    expect(s.val).toBe('Nothing yet');
-    expect(s.state).not.toBe('done');
+  // Owner 12/25/2026 (money option A): with no figure there is no cost or vendor row, so no check can sit beside “Nothing yet”.
+  test('nothing priced yet: no cost or vendor row, so never a done check beside “Nothing yet”', () => {
+    expect(step(PLAN, 'cost')).toBeUndefined();
+    expect(step(PLAN, 'owed')).toBeUndefined();
+    expect(partPath(MONEY_PART, page(PLAN)).steps.filter((s) => s.state === 'done').map((s) => s.k)).toEqual(['budget']);
     // The lit step is still the payment, as on the owner's screen.
     expect(partPath(MONEY_PART, page(PLAN)).action).toMatchObject({ kind: 'pay', label: 'Log a payment' });
   });

@@ -157,7 +157,7 @@ import { announce, ensureLiveRegion } from './neuAnnounce.js';
 import NeuRoundTwo, { NeuRoundTwoNote } from './NeuRoundTwo.jsx'; // round 2: the first view of a Run it again copy (canvas WM4)
 import { roundTwoFacts, comesWithYou, roundTwoLine, roundTwoTitle, roundTwoOf, roundTwoWelcomeOpen, roundTwoNoteOpen } from '@app/lib/roundTwo';
 import { partPathFor, litKeyFor, pathStatus, statusTally, pageAsks, SECTION_PARTS, SECTION_PAGE, sectionOfPart, sectionRowStatus, outdoorsForDoors } from './partPathFor.js';
-import { engineStepFor, ENGINE_STEP_PARTS, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
+import { engineStepFor, ENGINE_STEP_PARTS, goWithLabel, foodDoorKind, NOTHING_PRICED } from '@app/lib/partPaths';
 import { isContainerLabel, workWords } from '@app/lib/partPath';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement } from '@app/lib/eventIdentity';
@@ -18346,6 +18346,8 @@ export default function HostShellV2() {
                 // Under: "$623 left of your $2,000 budget"; over: "Over your $600 budget by $777". No budget priced: today's wording, never a made-up denominator.
                 if (left != null && neuOn(window.location.search) && mf.planned > 0) {
                   const budget = moneyText(mf, 'planned');
+                  // Nothing priced: nothing is "left" of anything yet, so the figure is the budget itself (owner 12/25/2026).
+                  if (!(mf.expected > 0)) return { label: '', figure: budget, note: 'your budget', basis: NOTHING_PRICED };
                   return left < 0 ? { label: '', figure: moneyText(mf, 'headroom'), note: 'over your ' + budget + ' budget', basis: BASIS_LINE, tone: 'warn' } : { label: '', figure: moneyText(mf, 'headroom'), note: 'left of your ' + budget + ' budget', basis: BASIS_LINE };
                 }
                 return left == null ? null : { label: headroomLabel(mf) + (money.expectedEstimated > 0 ? ' (est.)' : ''), figure: moneyText(mf, 'headroom'), tone: left < 0 ? 'warn' : null };

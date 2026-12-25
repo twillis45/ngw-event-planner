@@ -15,7 +15,7 @@ import { useKitBox } from './GuestsKitV2.jsx';
 import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { useLayout } from '@app/guestsKit/layout.js';
 import { partPath, stepReading } from '@app/lib/partPath';
-import { shortPick, engineChoice } from '@app/lib/partPaths';
+import { NOTHING_PRICED, shortPick, engineChoice } from '@app/lib/partPaths';
 import NeuBringTokens from './NeuBringTokens.jsx';
 import NeuBoughtBar from './NeuBoughtBar.jsx';
 import { foodStepWhy, boughtMoney } from '@app/lib/foodStepWhy';
@@ -127,7 +127,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine: engineIn
   const says = foodLeadReading(foodReading, !!(est && (est.low || est.high)));
   const lead = !s.qs.length && !noKitchen && says !== 'none' && (
     <p className="fine" data-part-lead>
-      {says === 'included' ? 'Included in the stay. ' : est && (est.low || est.high) ? <>{hero ? 'Estimate' : <><b>{range(est.low, est.high)}</b> estimate</>}, all in · {(() => { try { return perHeadLine(est.low, est.high, event, usd); } catch { return ''; } })()}{est.gearHigh > 0 ? ' · seating & gear included' : ''}. </> : fp.hasRealCount ? 'Nothing is priced yet. ' : 'Sized to a typical guess until you have a count. '}
+      {says === 'included' ? 'Included in the stay. ' : est && (est.low || est.high) ? <>{hero ? 'Estimate' : <><b>{range(est.low, est.high)}</b> estimate</>}, all in · {(() => { try { return perHeadLine(est.low, est.high, event, usd); } catch { return ''; } })()}{est.gearHigh > 0 ? ' · seating & gear included' : ''}. </> : fp.hasRealCount ? NOTHING_PRICED + ' ' : 'Sized to a typical guess until you have a count. '}
       {says === 'included' ? null : <button className="link" data-how onClick={a.estimate}>How we got this</button>}{neuIsOn() && (event.guests || []).length > 0 ? <>{says === 'included' ? null : ' · '}<GuestsKey filter="dietary" label="Guests and what they eat" /></> : null}
     </p>
   );
@@ -516,7 +516,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
       {(() => { const w = sliceExtents(bar.map(([, n]) => n), mb.scale, 1); return bar.map(([k], i) => <i key={k} className={k} style={{ flex: w[i] }} />); })()}
     </div>}
     <p className="fine" data-part-lead>
-      {mf.expected > 0 ? <><b>{moneyText(mf, 'expected')}</b> expected{s.isSet ? <> against your <b>{moneyText(mf, 'planned')}</b> budget</> : null}. </> : (s.isSet ? <>Your budget is <b>{moneyText(mf, 'planned')}</b>; nothing is priced yet. </> : null)}<button className="link" data-how onClick={a.budget}>How we got this</button>
+      {mf.expected > 0 ? <><b>{moneyText(mf, 'expected')}</b> expected{s.isSet ? <> against your <b>{moneyText(mf, 'planned')}</b> budget</> : null}. </> : (s.isSet && !neu ? <>Your budget is <b>{moneyText(mf, 'planned')}</b>; nothing is priced yet. </> : null)}<button className="link" data-how onClick={a.budget}>How we got this</button>
     </p>
   </>);
   const disagree = ((spend && spend.moneyDiscrepancies) || []).length > 0;

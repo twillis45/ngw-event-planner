@@ -341,12 +341,16 @@ for (const vp of [[1194, 834], [390, 844]]) {
       await expect(row('Beer / wine').locator('[data-word="ess"]')).toHaveCount(0);
     });
 
-    test('nothing priced yet: what it should cost is open, not done beside “Nothing yet”', async ({ page }) => {
+    // Owner 12/25/2026 (money option A): no figure, no cost row; the open “Nothing yet” row is what's spent.
+    test('nothing priced yet: no cost row, and nothing done beside “Nothing yet”', async ({ page }) => {
       const kit = await boot(page, vp, PLAN);
       await openPath(kit);
-      const cost = kit.locator('[data-step="cost"]');
-      await expect(cost).toContainText('Nothing yet');
-      await expect(cost).not.toHaveAttribute('data-state', 'done');
+      await expect(kit.locator('[data-step="budget"]')).toBeVisible();
+      await expect(kit.locator('[data-step="cost"]')).toHaveCount(0);
+      await expect(kit.locator('[data-step="owed"]')).toHaveCount(0);
+      const spent = kit.locator('[data-step="spent"]');
+      await expect(spent).toContainText('Nothing yet');
+      await expect(spent).not.toHaveAttribute('data-state', 'done');
       await expect(kit.locator('[data-part-action]')).toHaveText('Log a payment');
     });
 

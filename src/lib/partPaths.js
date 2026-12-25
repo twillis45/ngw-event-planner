@@ -222,6 +222,9 @@ export function venuePathState(ev) {
 // "Still to pay" (expected − spent), which keeps its own name (MONEY_LABELS).
 const money = (n) => formatCurrency(Math.round(Number(n) || 0));
 
+/** Said once on a page with nothing priced: Food's lead line and Money's hero. */
+export const NOTHING_PRICED = 'Nothing is priced yet.';
+
 export const MONEY_PART = {
   key: 'money',
   questions: [{ k: 'budget', ask: (ev) => !budgetFor(ev).isSet }],
@@ -229,13 +232,14 @@ export const MONEY_PART = {
     { k: 'budget', label: 'Your budget', done: (s) => s.isSet, value: (s) => (s.isSet ? moneyText(s.mf, 'planned') : 'Not set') },
     // Done only once something is priced (owner, 12/2/2026): a done check
     // beside "Nothing yet" said the opposite of its own value.
-    { k: 'cost', label: 'What it should cost', done: (s) => s.isSet && s.expected > 0 && s.expected <= s.budget, now: (s) => s.isSet && s.expected > s.budget,
-      value: (s) => (s.expected ? moneyText(s.mf, 'expected') : 'Nothing yet'),
+    // The cost and vendor rows show once they have a figure (owner 12/25/2026, money option A); the count follows the rows.
+    { k: 'cost', label: 'What it should cost', when: (s) => s.expected > 0, done: (s) => s.isSet && s.expected > 0 && s.expected <= s.budget, now: (s) => s.isSet && s.expected > s.budget,
+      value: (s) => moneyText(s.mf, 'expected'),
       sub: (s) => (!s.isSet ? '' : moneyText(s.mf, 'headroom') + (s.expected <= s.budget ? ' left in your budget' : ' over your budget')) },
     // An estimate says it is one, and where it came from (owner, 12/2/2026).
     { k: 'spent', label: 'What’s spent', done: (s) => s.spent > 0, value: (s) => (s.spent > 0 ? moneyText(s.mf, 'spent') + ' so far' : 'Nothing yet'),
       sub: (s) => spentEstimateNote(s) },
-    { k: 'owed', label: (s) => (s.trip ? tripWord({ type: s.trip }, 'owed') : 'Owed to vendors'), done: (s) => s.committed > 0 && s.owed <= 0, now: (s) => s.owed > 0,
+    { k: 'owed', label: (s) => (s.trip ? tripWord({ type: s.trip }, 'owed') : 'Owed to vendors'), when: (s) => s.committed > 0 || s.owed > 0, done: (s) => s.committed > 0 && s.owed <= 0, now: (s) => s.owed > 0,
       value: (s) => (s.owed > 0 ? formatMoney(s.owed) : s.committed > 0 ? 'Nothing owed' : 'Nothing booked yet'),
       sub: (s) => (s.owed > 0 ? 'Deposits and balances' : '') },
   ],
