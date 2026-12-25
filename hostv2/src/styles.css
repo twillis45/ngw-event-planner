@@ -11113,7 +11113,7 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
    Glyph only: the bar is its surface, so no round fill sits on the hairline.
    Its row holds a hidden placeholder of the same size. */
 .stagewrap[data-shell="new"] > .shell-ctitle > .phone-search{ position:absolute; right:var(--ctitle-edge); top:env(safe-area-inset-top,0px);
-  height:var(--ctitle-h); background:none; border-radius:0; }
+  height:var(--ctitle-h); background:none; border-radius:0; box-shadow:none; }   /* none of the depth look's raise either: on a square key it drew two boxes past the bar's line */
 /* Settings sits beside Search in the bar as it does in the row (left of it), not on top of it; the title's insets (--ctitle-keys) clear both. */
 .stagewrap[data-shell="new"] > .shell-ctitle > .phone-search[data-settings-key]{ right:calc(var(--ctitle-edge) + var(--ctitle-h) + var(--sp-2)); }
 .phone-search-ph{ visibility:hidden; }
