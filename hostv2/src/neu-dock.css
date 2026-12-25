@@ -20,6 +20,30 @@
 }
 /* the labels are ink2: muted was 2.3 to 3.0:1 over the extremes of what scrolls beneath */
 [data-neu][data-neu][data-shell="new"] > .shell-tabs .shell-tab:not(.on){ color:var(--neu-c-ink2); }
+/* THE SELECTED TAB IS ONE PRESSED PILL (owner 12/24/2026, "do the fixes and have opus and fable look at the nav bar for mobile"; lanes/NAVBAR-opus.md, NAVBAR-fable.md).
+   It was three looks at once: the generic selected recipe's full-height square slot and blue bar (the tab lacked data-sel-own), and a second well round the glyph. Now the tab marks
+   itself data-sel-own (an exception, test/selectedExceptions.json: a tab is the place you are) and the one pill holds glyph and label: drawn on ::before, one dockPillInset inside the
+   tray (top and bottom; it spans the tab's full width so the bold word keeps clear of its edge at 320), wearing the big-control recipe (the glow + the press, inward only). The button keeps its full 56px height, so the tap target does not shrink. No bar:
+   UX_12 has no eyebrows (owner 12/24/2026 answered "give tabs the bar": no). The glyph in the pill is accentInk, which clears 3:1 on the pill in both themes (light's now-blue was 2.1:1). */
+[data-neu][data-neu][data-shell="new"] > .shell-tabs .shell-tab{ position:relative; }
+/* the glyph and the word are positioned too, so they paint after (over) the ::before in tree order: no z-index needed */
+[data-neu][data-neu][data-shell="new"] > .shell-tabs .shell-tab > :is(svg, span){ position:relative; }
+[data-neu][data-neu][data-shell="new"] > .shell-tabs .shell-tab.on::before{
+  content:''; position:absolute; inset:var(--neu-sz-dockPillInset) 0; border-radius:calc(var(--neu-r-card) - var(--neu-sz-dockPillInset));
+  box-shadow:var(--neu-sel-big); pointer-events:none;
+}
+/* the idle glyph reads the idle label's colour (one reader), in dark, one step above the ink-at-62% it was (measured in e2e/theTabBarSelectedIsOnePill.spec.mjs) */
+:root[data-theme="dark"] [data-neu][data-neu][data-shell="new"] > .shell-tabs .shell-tab:not(.on) svg{ color:var(--neu-c-ink2); opacity:1; }
+/* a page-colour fade above the tray, so the board dissolves before the rim instead of being cut by it. It is exactly the gap the dock reserve leaves above the tray
+   (--neu-dock-reserve ends in --neu-sp-gap; NOTE neu.css's .app{padding-bottom:28px} outranks that reserve on the phone, so the measured clearance is the pages' own: the Day 15.6px, Your plan 31px; a taller fade needs that rule fixed first), so the last row at the end of a scroll is never inside it. It leaves with the tray. */
+[data-neu][data-neu][data-shell="new"] > .shell-fade{
+  position:absolute; z-index:var(--neu-z-dockFade); left:0; right:0; bottom:calc(var(--neu-sp-dockBottom) + env(safe-area-inset-bottom, 0px) + var(--neu-sz-dockH));
+  height:var(--neu-sp-gap); background:linear-gradient(to top, var(--neu-c-page), transparent); pointer-events:none;
+  transition:opacity var(--ms-enter) var(--ease-out);
+}
+[data-neu][data-shell="new"] > .shell-tabs.is-away ~ .shell-fade,
+[data-neu][data-shell="new"]:has(:is(input, textarea, select):focus) > .shell-fade{ opacity:0; }
+@media (prefers-reduced-motion:reduce){ [data-neu][data-neu][data-shell="new"] > .shell-fade{ transition:none; } }
 /* a browser with no backdrop blur gets the opaque plate, never a see-through one that cannot be read */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   [data-neu][data-neu][data-shell="new"] > .shell-tabs{ background:var(--neu-c-page); }

@@ -54,7 +54,7 @@
 [data-neu][data-neu][data-neu] .mini[aria-pressed="true"]::before{ content:''; display:inline-block; width:var(--neu-led-size); height:var(--neu-led-size); margin-right:6px; vertical-align:middle; border-radius:50%; background:var(--neu-now); box-shadow:var(--neu-glow-now); }
 /* the place you are (bottom tabs, segments): pressed in, ink words, its blue light */
 [data-neu][data-neu] .shell-tab.on{ color:var(--neu-c-ink); font-weight:700; }
-[data-neu][data-neu] .shell-tab.on svg{ color:var(--neu-now); }
+[data-neu][data-neu] .shell-tab.on svg{ color:var(--neu-c-accent-ink); }
 [data-neu][data-neu] [role="tab"][aria-selected="true"]{ color:var(--neu-c-ink); }
 /* a picked key (a square key, a seat, a token) wears the blue ring */
 
