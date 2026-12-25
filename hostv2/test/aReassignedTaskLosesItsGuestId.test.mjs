@@ -32,15 +32,48 @@ describe('reassigning a step', () => {
   });
 });
 
+// The detector: a spread object that also names `owner` (any order, any lines, shorthand or `owner:`), or `x.owner = ...`.
+// Comments are stripped first. Exposed so the ratchet itself is tested on shapes that must and must not be caught.
+const ownerWrites = (text) => {
+  const code = text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/.*$/gm, '$1');
+  const out = [];
+  for (const m of code.matchAll(/\{\s*\.\.\.[\w.$[\]]+[^{}]*?\bowner\b\s*(?::|,|\})/g)) out.push(m[0].replace(/\s+/g, ' ').slice(0, 60));
+  for (const m of code.matchAll(/\.owner\s*=[^=]/g)) out.push(m[0]);
+  return out;
+};
+
+describe('ratchet detector', () => {
+  it('catches every spread shape, shorthand and assignment', () => {
+    for (const src of ['x.map(t => ({ ...t, owner: who }))', 'x.map(t => ({ ...t, done: false, owner: who }))', '({ ...t,\n  done: false,\n  owner })', 'row.owner = who;', '({ ...t, note: 1, owner: who, done: 2 })'])
+      expect(ownerWrites(src).length, src).toBeGreaterThan(0);
+  });
+  it('lets reads, comments and other objects through', () => {
+    for (const src of ['const o = t.owner === who;', '// { ...t, owner: who }', '({ ...t, ownerName: who })', 'x = { owner: who }', 'if (a.owner == b) {}'])
+      expect(ownerWrites(src), src).toEqual([]);
+  });
+});
+
 describe('ratchet: one writer of a step\'s owner', () => {
-  const ROOTS = ['../src', '../../src/lib'];
-  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((f) => f.isDirectory() ? (f.name === '__tests__' ? [] : walk(path.join(d, f.name))) : /\.(js|jsx|mjs)$/.test(f.name) ? [path.join(d, f.name)] : []);
-  it('no file but partOwners.js spreads a row and sets owner', () => {
-    const bad = [];
+  const ROOTS = ['../src', '../../src/lib', '../../src/plan', '../../src/App.js'];
+  // Shrink-only exceptions: file (by suffix) -> how many matches it may hold. Adding or raising one needs the owner.
+  const KNOWN = {
+    'lib/knowledge/governedOwnership.js': { n: 3, why: 'the owner of a governed DATA FIELD (e.g. sourcingPrices), not a step row' },
+    'src/App.js': { n: 1, why: 'FROZEN legacy shell: onReassignDecision keeps the old guestId. OWNER NEEDED: unfreeze for a data-loss-class fix, or leave (review HP2 F1)' },
+  };
+  const walk = (d) => (fs.statSync(d).isFile() ? [d] : fs.readdirSync(d, { withFileTypes: true }).flatMap((f) => f.isDirectory() ? (f.name === '__tests__' ? [] : walk(path.join(d, f.name))) : /\.(js|jsx|mjs)$/.test(f.name) ? [path.join(d, f.name)] : []));
+  it('no file but partOwners.js writes a step owner, beyond the listed exceptions', () => {
+    const found = {};
     for (const r of ROOTS) for (const f of walk(new URL(r, import.meta.url).pathname)) {
-      if (f.endsWith('partOwners.js')) continue;
-      fs.readFileSync(f, 'utf8').split('\n').forEach((ln, i) => { if (/\{\s*\.\.\.[A-Za-z_.]+\s*,\s*owner\s*:/.test(ln)) bad.push(`${path.basename(f)}:${i + 1}`); });
+      if (f.endsWith('lib/partOwners.js')) continue;
+      const n = ownerWrites(fs.readFileSync(f, 'utf8')).length;
+      if (n) found[f] = n;
     }
-    expect(bad).toEqual([]);
+    const seen = {};
+    for (const [f, n] of Object.entries(found)) {
+      const k = Object.keys(KNOWN).find((x) => f.endsWith(x));
+      seen[k || f] = n;
+    }
+    const want = Object.fromEntries(Object.entries(KNOWN).map(([k, v]) => [k, v.n]));
+    expect(seen).toEqual(want);   // a new writer fails; a fixed exception must be removed from KNOWN in the same commit
   });
 });
