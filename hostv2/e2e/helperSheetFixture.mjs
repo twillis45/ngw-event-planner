@@ -61,7 +61,7 @@ export async function boot(page, { plan = PLAN, mint = 'ok', email = { status: 2
   await page.route(`${API}/api/events/${EVENT_ID}/helper-links`, (route) => {
     const b = route.request().postDataJSON(); calls.mint.push(b);
     if (mint !== 'ok') return route.fulfill({ status: mint, json: { detail: 'no' } });
-    return route.fulfill({ status: 200, json: { ok: true, code: codeFor(b.helper_name), helper_key: 'x' } });
+    return route.fulfill({ status: 200, json: { ok: true, code: codeFor(b.helper_name), helper_key: b.helper_id || 'x' } });
   });
   await page.route(`${API}/api/events/${EVENT_ID}/helper-links/email`, async (route) => {
     calls.email.push(route.request().postDataJSON());
