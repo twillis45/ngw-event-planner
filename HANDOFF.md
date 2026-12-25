@@ -16,6 +16,11 @@
 - **Open before unfreeze:** solo reruns of the single-run failures (an agent is running them), the specs not yet examined, a named statement of zero new regressions, the owner's decision whether GitHub `Checks` runs the known-red gate, `pwslotBuildGate` failing on CI only (zsh cause inferred, unconfirmed), then the owner's A-J walkthrough and a real iPhone and iPad pass.
 - **Owner-only:** merges to `main`, the SQL delete of 28 sample rows, branch-protection required checks, VAPID keys, the security tester, the Instacart key, assigning stewards, the source-check cron (stays OFF).
 
+## Owner rulings, 2026-12-25
+
+- Ruling 6 below is dropped: light keeps the raised tiles. Owner, after seeing the 390 light render: "Keep raised tiles, and accept the phone risk keys".
+- Risk keys on a phone grow from 32px to 46px tall with the tablet tap-target fix: accepted, same quote.
+
 ## Owner ruling, 2026-12-19: the six Your plan rulings (recorded 12/25)
 
 Asked 12/19/2026 3:45 PM EST: "Do you approve the two small builds and the six Your plan rulings?" Owner, 3:47 PM EST: "Approve both". The text was relayed by the coordinating agent from the session record; the recorder did not read that record. The six, as asked:
