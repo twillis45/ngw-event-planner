@@ -514,7 +514,8 @@ const ROOT = path.join(__dirname, '..', '..', '..');
 //  · jestAliasMatchesVite: the "@app" alias in vite.config.js and package.json agree; two config files, no behavior to run.
 //  · airlineLogos: every file the hostv2/public/airline-logos manifest lists exists; file existence, no behavior.
 //  · noHandRolledClockReading: scans hostv2/src and src/lib for a hand-rolled stored-time reader (a digits-only regex, or split(':') then Number) so every stored time goes through lib/clock.js; a one-reader claim about source, shrink-only exceptions (owner raised 92 -> 93 on 12/24/2026).
-const MAX_HOSTV2_TEXT_GATES = 93;
+//  · sentryScrubsGuestLinks: one Sentry importer and every link parameter the app reads is classified; absence claims about the whole source tree, which no run of the app can show (owner raised 93 -> 94 on 12/25/2026).
+const MAX_HOSTV2_TEXT_GATES = 94;
 
 const walk = (d, out = []) => {
   if (!fs.existsSync(d)) return out;
