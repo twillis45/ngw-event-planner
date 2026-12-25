@@ -82,7 +82,7 @@ test.describe('the host sends it', () => {
 
     const draft = page.locator('textarea.draft-body');
     await expect(draft).toBeVisible();
-    expect(calls.mint).toEqual([{ helper_name: 'Jordan Avery' }]);
+    expect(calls.mint).toEqual([{ helper_name: 'Jordan Avery', helper_id: 'g-jordan' }]);
     const body = await draft.inputValue();
     // The phone sends it; the app claims nothing was sent.
     expect(body).not.toMatch(/\bsent\b|delivered/i);

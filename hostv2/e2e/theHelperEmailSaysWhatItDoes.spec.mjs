@@ -39,7 +39,7 @@ test('it says what it does, shows its wait, and says "Emailed" only once the ser
   await expect(line).toHaveAttribute('role', 'status');
   // The client sent the words the host reviewed under the helper's name; the server finds the address.
   expect(calls.email).toHaveLength(1);
-  expect(Object.keys(calls.email[0]).sort()).toEqual(['body', 'helper_name', 'subject']);
+  expect(Object.keys(calls.email[0]).sort()).toEqual(['body', 'helper_id', 'helper_name', 'subject']);
   expect(calls.email[0].helper_name).toBe('Jordan Avery');
   // Counted (11/20/2026): ok only, never who.
   expect(await tracked(page)).toEqual([{ event: 'helper_email_sent', ok: true }]);

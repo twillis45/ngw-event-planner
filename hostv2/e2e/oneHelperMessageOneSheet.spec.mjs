@@ -29,7 +29,7 @@ test('a helper with a phone AND an email: their words, their link, Text to their
   await openChecklist(page, 'Bring folding chairs');
   await sendDoor(page, 'Jordan').click();
   await expect(draft(page)).toBeVisible();
-  expect(calls.mint).toEqual([{ helper_name: 'Jordan Avery' }]);
+  expect(calls.mint).toEqual([{ helper_name: 'Jordan Avery', helper_id: 'g-jordan' }]);
 
   const words = await draft(page).inputValue();
   expect(words).toContain('Quick confirm for Friendsgiving at Pine Street');
@@ -60,7 +60,7 @@ test('a helper with a phone AND an email: their words, their link, Text to their
   expect(calls.email[0].body).toContain('(edited by the host)');
   expect(calls.email[0].body).toContain('Bring folding chairs');
   expect(calls.email[0].body).not.toContain('Quick confirm for');     // the subject rides as the subject, not line one
-  expect(Object.keys(calls.email[0]).sort()).toEqual(['body', 'helper_name', 'subject']);   // never an address
+  expect(Object.keys(calls.email[0]).sort()).toEqual(['body', 'helper_id', 'helper_name', 'subject']);   // never an address; the guest's id says which of two same-named guests
 
   // Recorded ONCE on this device, as the app's own verified send, under THIS helper.
   const led = await storedLedger(page);
@@ -74,7 +74,7 @@ test('a helper with only a phone: Text goes to the number, there is no Email but
   await openChecklist(page, 'Pick up the ice');
   await sendDoor(page, 'Sam').click();
   await expect(draft(page)).toBeVisible();
-  expect(calls.mint).toEqual([{ helper_name: 'Sam Ortiz' }]);
+  expect(calls.mint).toEqual([{ helper_name: 'Sam Ortiz', helper_id: 'g-sam' }]);
   const words = await draft(page).inputValue();
   expect(words).toContain('Hi Sam —');
   expect(words).toContain('Pick up the ice');
