@@ -57,6 +57,7 @@ const typeInVenue = async (page, text) => {
   await box.click();
   await box.fill('');
   await page.keyboard.type(text, { delay: 5 });
+  await page.keyboard.press('Enter');   // Find: nothing is asked as she types (12/25/2026)
   return box;
 };
 const saveVenue = (page, box) => box.locator('xpath=../..').getByRole('button', { name: 'Save' }).click();

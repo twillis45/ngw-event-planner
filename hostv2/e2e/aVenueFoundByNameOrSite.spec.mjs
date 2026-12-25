@@ -67,6 +67,7 @@ for (const [label, size] of [['390', { width: 390, height: 844 }], ['1440', { wi
       const asked = await seed(page);
       const box = await openVenueBox(page);
       await page.keyboard.type('Nizuc', { delay: 5 });
+      await page.keyboard.press('Enter');   // Find: nothing is asked as she types (12/25/2026)
       const sug = page.locator('.sheet [data-venue-suggestion]');
       await expect(sug).toHaveCount(1);
       await expect(sug.first()).toHaveText(LINE);

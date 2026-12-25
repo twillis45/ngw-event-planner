@@ -1,0 +1,110 @@
+// ─── THE ADDRESS IS LOOKED UP WHEN SHE ASKS (12/25/2026) ─────────────────────
+// Nominatim's usage policy forbids search-as-you-type on the public service. No request leaves on a keystroke: the Find key
+// (or Enter, when nothing is picked) asks once, and the US-then-worldwide pair keeps one request a second. The lookup is
+// mocked on every request.
+import { test, expect, openSectionByName, openPartMore } from './fixtures.mjs';
+import { VP, open, COOKOUT } from './zzHeroHonestyKit.mjs';
+
+const RENDERS = process.env.KB_RENDERS || '';
+const g = (n) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp: 'Maybe', email: 'g' + n + '@example.com' });
+// everything else answered, so Next step asks for the place
+const PLAN = (o = {}) => ({ ...COOKOUT(), id: 'kb-find', date: '2027-01-18', totalBudget: 1200, guestEstimate: 8, guests: [1, 2, 3, 4, 5, 6, 7, 8].map(g),
+  dietaryNoted: true, allergiesNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast',
+  foodChoices: { fire_type: 'Charcoal grill', grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', music: 'Curated playlist + good speaker', game_day: 'No — cookout only', shade_seating: 'Existing patio/yard shade' },
+  venue: '', venueAddress: '', venueKind: 'venue', venueConfirmed: false, ...o });
+const row = (n) => ({ lat: '38.9', lon: '-76.8', name: '', category: 'place', type: 'house', display_name: n + ' Example Way, Greenbelt, Maryland, 20770',
+  address: { house_number: n, road: 'Example Way', city: 'Greenbelt', state: 'Maryland', 'ISO3166-2-lvl4': 'US-MD', postcode: '20770', country_code: 'us' } });
+
+async function start(browser, { theme = 'dark', us = [row('8100'), row('8102')] } = {}) {
+  const got = await open(browser, { vp: VP.P, ev: PLAN(), today: '2026-12-14', theme, skipCalm: true });
+  const asked = [];
+  await got.page.route('https://nominatim.openstreetmap.org/**', (r) => { asked.push({ url: r.request().url(), at: Date.now() }); return r.fulfill({ json: /countrycodes=us/.test(r.request().url()) ? us : [row('8104')] }); });
+  const field = got.page.locator('input[data-venue-field]').filter({ visible: true }).first();
+  await expect(field).toBeVisible();
+  return { ...got, asked, field, find: got.page.getByRole('button', { name: 'Find', exact: true }).filter({ visible: true }).first(), answers: got.page.locator('[data-venue-suggestion]').filter({ visible: true }) };
+}
+
+test('typing asks nothing; Find asks exactly once; editing clears the old answers', async ({ browser }) => {
+  const { ctx, page, asked, field, find, answers } = await start(browser);
+  try {
+    await field.pressSequentially('8100 Example Way', { delay: 20 });
+    await page.waitForTimeout(1500);
+    expect(asked, 'no request on a keystroke').toHaveLength(0);
+    await find.click();
+    await expect(answers).toHaveCount(2);
+    await page.waitForTimeout(1200);
+    expect(asked, 'one press, one request').toHaveLength(1);
+    await field.pressSequentially('x');
+    await expect(answers).toHaveCount(0);
+    expect(asked).toHaveLength(1);
+  } finally { await ctx.close(); }
+});
+
+test('Enter is Find while nothing is picked, and not after a pick; the worldwide ask waits its second', async ({ browser }) => {
+  const { ctx, page, asked, field, answers } = await start(browser, { us: [] });
+  try {
+    await field.fill('Example Resort');
+    await field.press('Enter');
+    await expect(answers).toHaveCount(1);
+    expect(asked).toHaveLength(2);
+    expect(asked[1].at - asked[0].at, 'one request a second').toBeGreaterThanOrEqual(950);   // the clock here is the test runner's, not the page's
+    await answers.first().click();
+    const before = asked.length;
+    await field.press('Enter');
+    await page.waitForTimeout(1500);
+    expect(asked.filter((a) => /\/search/.test(a.url)).length, 'a picked place is not searched again').toBe(asked.slice(0, before).filter((a) => /\/search/.test(a.url)).length);
+  } finally { await ctx.close(); }
+});
+
+test('Save keeps a typed place without ever asking', async ({ browser }) => {
+  const { ctx, page, asked, field } = await start(browser);
+  try {
+    await field.fill('Elm Court Hall');
+    await page.getByRole('button', { name: 'Save', exact: true }).filter({ visible: true }).first().click();
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].venue)).toBe('Elm Court Hall');
+    expect(asked).toHaveLength(0);
+  } finally { await ctx.close(); }
+});
+
+test('the "Add the address" field on the one-page Venue sheet and its Find', async ({ page }) => {
+  const e = { ...PLAN({ venue: 'Lake House' }), id: 'kb-find-old' };
+  await page.addInitScript((ev) => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([ev])); localStorage.setItem('ngw-hostv2-last-event', ev.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); }, e);
+  let asked = 0;
+  await page.route('https://nominatim.openstreetmap.org/**', (r) => { asked += 1; return r.fulfill({ json: [row('8100')] }); });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('?elegant=1&shell=old');
+  const ask = page.getByText(/add the address for lake house/i).first();
+  await ask.locator('xpath=..').getByRole('button', { name: 'Add it' }).click();
+  const box = page.getByRole('textbox', { name: 'Venue address' });
+  await box.pressSequentially('8100 Example Way', { delay: 10 });
+  await page.waitForTimeout(1200);
+  expect(asked, 'no request on a keystroke').toBe(0);
+  await box.press('Enter');
+  await expect(page.getByRole('button', { name: /8100 Example Way/ })).toBeVisible();
+  expect(asked).toBe(1);
+});
+
+for (const theme of ['dark', 'light']) {
+  test(`the answers read as keys to press, and the source line names the source only (${theme})`, async ({ browser }) => {
+    const { ctx, page, field, find, answers } = await start(browser, { theme });
+    try {
+      await field.fill('8100 Example Way');
+      if (RENDERS) await page.screenshot({ path: `${RENDERS}/find-${theme}-390x844-typed.png` });
+      await find.click();
+      await expect(answers).toHaveCount(2);
+      for (const a of await answers.all()) {
+        await expect(a).toHaveClass(/\bdecopt\b/);
+        expect(await a.evaluate((el) => { const c = getComputedStyle(el); return c.boxShadow !== 'none' || parseFloat(c.borderTopWidth) > 0; }), 'a row with an edge, not loose text').toBe(true);
+      }
+      await expect(page.getByText(/^Suggestions by OpenStreetMap\.$/).filter({ visible: true })).toHaveCount(1);
+      await page.waitForTimeout(400);
+      if (RENDERS) await page.screenshot({ path: `${RENDERS}/find-${theme}-390x844.png` });
+      await field.focus();   // the keyboard is up only while she is in the field
+      await page.setViewportSize({ width: 390, height: 508 });
+      await page.waitForTimeout(600);
+      if (RENDERS) await page.screenshot({ path: `${RENDERS}/find-${theme}-390x508.png` });
+    } finally { await ctx.close(); }
+  });
+}

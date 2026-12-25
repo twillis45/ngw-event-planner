@@ -58,6 +58,7 @@ test('?shell=old: "Add the address" under the place\'s name saves the ZIP the lo
   const box = page.getByRole('textbox', { name: 'Venue address' });
   await box.click();
   await page.keyboard.type('100 Example Ln', { delay: 5 });
+  await page.keyboard.press('Enter');   // Find: nothing is asked as she types (12/25/2026)
   const sug = page.getByRole('button', { name: '100, Example Lane, Annapolis' }).first();
   await expect(sug).toBeVisible();
   await sug.click();
@@ -154,6 +155,7 @@ const typeLine = async (ask, text) => {
   const box = ask.locator('input[data-venue-field]').first();
   await box.click();
   await box.pressSequentially(text, { delay: 5 });
+  await box.press('Enter');   // Find: nothing is asked as she types (12/25/2026)
   return box;
 };
 

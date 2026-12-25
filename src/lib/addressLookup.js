@@ -53,6 +53,13 @@ const gate = { lastAt: 0 };
 /** Record that a request went to Nominatim now, so a /reverse after it keeps the one-a-second gap. */
 export function noteNominatimCall(state = gate, now = Date.now) { state.lastAt = now(); }
 
+/** Wait out what is left of the second since the last request, and take the slot (two askers never share one). */
+export async function nominatimTurn({ now = Date.now, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), state = gate } = {}) {
+  const wait = state.lastAt + REVERSE_GAP_MS - now();
+  state.lastAt = now() + Math.max(0, wait);
+  if (wait > 0) await sleep(wait);
+}
+
 /**
  * The pick with the postcode Nominatim's /reverse gave its coordinates, or the
  * pick itself when it has one already or nothing came back. Never throws.
@@ -64,8 +71,7 @@ export async function pickWithZip(pick, { fetchImpl, now = Date.now, sleep = (ms
   const ctl = typeof AbortController === 'function' ? new AbortController() : null;
   let timer;
   try {
-    const wait = REVERSE_GAP_MS - (now() - state.lastAt);
-    if (wait > 0) await sleep(wait);
+    await nominatimTurn({ now, sleep, state });
     noteNominatimCall(state, now);
     const doFetch = fetchImpl || (typeof fetch === 'function' ? fetch : null);
     if (!doFetch) return pick;

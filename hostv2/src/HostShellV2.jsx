@@ -441,7 +441,7 @@ import { CATERED_COURSE_ID } from '@app/lib/playbooks/cateredCourse';
 import { SPONSOR_TYPES, sponsorsOf, sponsorTotals, addSponsor, markSponsor, draftSponsorAsk, draftSponsorReport } from '@app/lib/sponsors';
 import { detectCoupleNames } from '@app/lib/guestSplit';
 import { knownStateCode, preferState, keepPickAfterEdit } from '@app/lib/addressSuggest';
-import { nominatimSuggestions, latestOnly, LOOKUP_FAILED, pickWithZip, noteNominatimCall } from '@app/lib/addressLookup';
+import { nominatimSuggestions, latestOnly, LOOKUP_FAILED, pickWithZip, noteNominatimCall, nominatimTurn } from '@app/lib/addressLookup';
 import { aOccasion } from '@app/lib/occasionWords';
 import { stepToggleEdit } from '@app/lib/stepToggle';
 import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
@@ -1097,9 +1097,11 @@ export async function lookupAddresses(query, { state } = {}) {
     // Each result is read whole (street, town, state, ZIP, coordinates) and the host's state leads
     // (lib/addressLookup). Anything but an answer throws. US first; when the US has nothing, the
     // world (owner 12/10: "Nizuc", a resort in Mexico, found nothing and the field went quiet).
+    await nominatimTurn();   // one request a second, the worldwide ask included (lib/addressLookup)
     noteNominatimCall();   // a /reverse after a pick keeps Nominatim's one request a second (lib/addressLookup)
     const us = await nominatimSuggestions(await fetch(base + '&countrycodes=us'), state);
     if (us.length) return { sugs: us, failed: false };
+    await nominatimTurn();
     noteNominatimCall();
     return { sugs: await nominatimSuggestions(await fetch(base), state), failed: false };
   } catch { return { sugs: [], failed: true }; }
@@ -1111,40 +1113,45 @@ export async function fetchAddressSuggestions(query, opts) { return (await looku
 // it is still the pick held, and a failed or empty answer changes nothing and says nothing.
 const zipForPick = (sg, setPick) => { pickWithZip(sg).then((full) => { if (full !== sg) setPick((p) => (p === sg ? full : p)); }); };
 
-// Reusable address input with its OWN debounced suggestion dropdown. Each
+// NOTHING IS ASKED AS SHE TYPES (12/25/2026): Nominatim's usage policy forbids search-as-you-type on the public service. The
+// Find key asks, and so does Enter while nothing is picked. One key and one answer row for every address input.
+const FindKey = ({ onFind }) => <button type="button" className="mini" data-address-find onClick={onFind}>Find</button>;
+const AddressAnswer = ({ children, ...rest }) => (
+  <button type="button" className="decopt" {...rest}><span className="decopt-main"><span className="decopt-name">{children}</span></span></button>
+);
+
+// Reusable address input with its OWN suggestion list. Each
 // instance keeps its own suggestions, so several address fields on one screen
 // never share a dropdown. Controlled: pass value + onChange; onPick fires with
 // the chosen {label, city} (defaults to onChange(label)).
 function AddressField({ value, onChange, onPick, onEnter, placeholder, ariaLabel, className, style, inputStyle }) {
   const [sugs, setSugs] = useState([]);
   const [failed, setFailed] = useState(false);
-  const timer = useRef(null);
   const latest = useRef(latestOnly());   // a slower, earlier answer never overwrites a newer list
-  const run = (q) => {
-    clearTimeout(timer.current);
+  const picked = useRef(null);           // the line a pick put in the box: Enter on it is not a new search
+  const clear = () => { latest.current.next(); setSugs([]); setFailed(false); };
+  const find = async () => {
+    const id = latest.current.next();
     setFailed(false);
-    timer.current = setTimeout(async () => {
-      const id = latest.current.next();
-      const r = await lookupAddresses(q);
-      if (!latest.current.isLatest(id)) return;
-      setSugs(r.sugs); setFailed(r.failed);
-    }, 380);
+    const r = await lookupAddresses(value);
+    if (!latest.current.isLatest(id)) return;
+    setSugs(r.sugs); setFailed(r.failed);
   };
   return (
-    <div data-lookup-row={sugs.length > 0 || failed ? '' : undefined} style={{ position: 'relative', flex: 1, ...style }}>
-      <input className={className || 'field'} style={inputStyle} value={value} placeholder={placeholder}
-        aria-label={ariaLabel} autoComplete="off"
-        onChange={e => { onChange(e.target.value); run(e.target.value); }}
-        onKeyDown={e => { if (e.key === 'Enter' && onEnter) { onEnter(e.target.value); setSugs([]); } }} />
-      {failed && sugs.length === 0 && <p className="grounding" data-lookup-failed style={{ margin: 'var(--sp-1) 0 0' }}>{LOOKUP_FAILED}</p>}
+    <div data-lookup-row={sugs.length > 0 || failed ? '' : undefined} style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 'var(--sp-2)', flex: 1, ...style }}>
+        <input className={className || 'field'} style={{ flex: 1, minWidth: 0, ...inputStyle }} value={value} placeholder={placeholder}
+          aria-label={ariaLabel} autoComplete="off"
+          onChange={e => { picked.current = null; clear(); onChange(e.target.value); }}
+          onKeyDown={e => {
+            if (e.key !== 'Enter') return;
+            if (picked.current !== e.target.value) { e.preventDefault(); find(); } else if (onEnter) { onEnter(e.target.value); clear(); }
+          }} />
+        <FindKey onFind={find} />
+      {failed && sugs.length === 0 && <p className="grounding" data-lookup-failed style={{ flexBasis: '100%', margin: 'var(--sp-1) 0 0' }}>{LOOKUP_FAILED}</p>}
       {sugs.length > 0 && (
-        <div style={{ marginTop: 6 }}>
+        <div style={{ display: 'grid', flexBasis: '100%', gap: 'var(--sp-2)', marginTop: 6 }}>
           {sugs.map((sg, si) => (
-            <button key={si} type="button" className="later-row"
-              style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: '7px 2px' }}
-              onClick={() => { onPick ? onPick(sg) : onChange(sg.label); setSugs([]); }}>
-              <span className="t" style={{ color: 'var(--ink-soft)', fontWeight: 550 }}>{sg.label}</span>
-            </button>
+            <AddressAnswer key={si} onClick={() => { picked.current = sg.label; onPick ? onPick(sg) : onChange(sg.label); setSugs([]); }}>{sg.label}</AddressAnswer>
           ))}
         </div>
       )}
@@ -2098,7 +2105,6 @@ export default function HostShellV2() {
   const [pendingCity, setPendingCity] = useState('');
   // The suggestion the host picked, held until Save writes its parts.
   const [pendingPick, setPendingPick] = useState(null);
-  const addrTimer = useRef(null);
   useEffect(() => {
     // Google Places upgrades this input automatically when a key is present
     // (localStorage 'ngw-google-places-key') — until then OSM answers.
@@ -2111,19 +2117,18 @@ export default function HostShellV2() {
       }
     } catch {}
   }, []);
-  const fetchAddrSugs = (q) => {
-    clearTimeout(addrTimer.current);
-    const query = String(q || '').trim();
-    setAddrFailed(false); setAddrEmpty(false);
-    if (query.length < 3) { addrLatest.current.next(); setAddrSugs([]); return; }
+  // An edit drops the old answers (and any still on the way); only Find asks for new ones.
+  const clearAddrSugs = () => { addrLatest.current.next(); setAddrSugs([]); setAddrFailed(false); setAddrEmpty(false); };
+  const findAddr = async () => {
+    const query = venueDraft.trim();
+    clearAddrSugs();
+    if (query.length < 3) return;
     // ONE fetcher (it was a second hand copy of fetchAddressSuggestions), and
     // it now knows the state this event is in. Only the latest answer lands.
-    addrTimer.current = setTimeout(async () => {
-      const id = addrLatest.current.next();
-      const r = await lookupAddresses(query, { state: knownStateCode(event) });
-      if (!addrLatest.current.isLatest(id)) return;
-      setAddrSugs(r.sugs); setAddrFailed(r.failed); setAddrEmpty(!r.failed && r.sugs.length === 0);
-    }, 380);
+    const id = addrLatest.current.next();
+    const r = await lookupAddresses(query, { state: knownStateCode(event) });
+    if (!addrLatest.current.isLatest(id)) return;
+    setAddrSugs(r.sugs); setAddrFailed(r.failed); setAddrEmpty(!r.failed && r.sugs.length === 0);
   };
   const pickAddr = (sug) => {
     setVenueDraft(sug.line || sug.label);
@@ -2201,23 +2206,22 @@ export default function HostShellV2() {
         <label className="field-wrap" style={{ flex: 1, minWidth: 0 }}>
           <span className={town ? 'field-label sr-only' : 'field-label'}>{venueFor(event).needsCityForWeather ? 'Your street, city and state' : 'The place’s name or street address'}</span>
           <input className="field ex-ph" data-venue-field style={{ maxWidth: 'none', width: '100%' }} placeholder={town ? 'Town, state' : venueFor(event).needsCityForWeather ? 'For example: 42 Elm Ct, Springfield, VA' : tripWord(event, 'venuePlaceholder', 'For example: Elm Court Hall, or 42 Elm Ct')}
-            value={venueDraft} onChange={e => { setVenueDraft(e.target.value); setVenueErr(null); setPendingCity(''); setPendingPick(p => keepPickAfterEdit(p, e.target.value)); fetchAddrSugs(e.target.value); }} autoFocus={autoFocus} />
+            value={venueDraft} onChange={e => { setVenueDraft(e.target.value); setVenueErr(null); setPendingCity(''); setPendingPick(p => keepPickAfterEdit(p, e.target.value)); clearAddrSugs(); }}
+            onKeyDown={e => { if (e.key === 'Enter' && !pendingPick) { e.preventDefault(); findAddr(); } }} autoFocus={autoFocus} />
         </label>
+        <FindKey onFind={findAddr} />
         {/* The lookup answers directly under its input and ABOVE Save (owner 12/25/2026: under Save, the keyboard hid them). */}
         {(addrSugs.length > 0 || addrFailed || addrEmpty) && (
           <div data-lookup-row>
           {addrFailed && addrSugs.length === 0 && <p className="grounding" data-lookup-failed style={{ margin: 'var(--sp-1) 0 0' }}>{LOOKUP_FAILED}</p>}
           {!addrFailed && addrEmpty && addrSugs.length === 0 && <p className="grounding" data-lookup-empty style={{ margin: 'var(--sp-1) 0 0' }}>No match on the map yet. Add the town, or Save keeps it as you typed it.</p>}
           {addrSugs.length > 0 && (
-            <div style={{ marginTop: 6 }}>
+            <div style={{ display: 'grid', gap: 'var(--sp-2)', marginTop: 6 }}>
               {addrSugs.map((sg, si) => (
-                <button key={si} className="later-row" data-venue-suggestion style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: '7px 2px' }}
-                  onClick={() => pickAddr(sg)}>
-                  <span className="t" style={{ color: 'var(--ink-soft)', fontWeight: 550 }}>{sg.line || sg.label}</span>
-                </button>
+                <AddressAnswer key={si} data-venue-suggestion onClick={() => pickAddr(sg)}>{sg.line || sg.label}</AddressAnswer>
               ))}
               <p className="grounding" style={{ margin: 'var(--sp-1) 0 0' }}>
-                {typeof window !== 'undefined' && window.google ? 'Suggestions by Google Places.' : 'Suggestions by OpenStreetMap — Google Places takes over when the API key lands.'}
+                {typeof window !== 'undefined' && window.google ? 'Suggestions by Google Places.' : 'Suggestions by OpenStreetMap.'}
               </p>
             </div>
           )}

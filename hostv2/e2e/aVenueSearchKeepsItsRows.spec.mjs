@@ -59,6 +59,7 @@ const openVenueBox = async (page) => {
 const typeVenue = async (page, text) => {
   const box = await openVenueBox(page);
   await page.keyboard.type(text, { delay: 5 });
+  await page.keyboard.press('Enter');   // Find: nothing is asked as she types (12/25/2026)
   return box;
 };
 const save = (box) => box.locator('xpath=../..').getByRole('button', { name: 'Save' }).click();
@@ -95,6 +96,7 @@ test('?shell=old: the "Add the address" field says so too when the lookup failed
   const box = page.getByRole('textbox', { name: 'Venue address' });
   await box.click();
   await page.keyboard.type('8100 Example Way', { delay: 5 });
+  await page.keyboard.press('Enter');   // Find: nothing is asked as she types (12/25/2026)
   await expect(page.locator('[data-lookup-failed]')).toHaveText(CALM);
 });
 
@@ -112,6 +114,7 @@ test('two answers out of order keep the newer list', async ({ page }) => {
   await typeVenue(page, '8100 Exa');
   await page.waitForTimeout(700);                 // the first request is out and held
   await page.keyboard.type('mple Way', { delay: 5 });
+  await page.keyboard.press('Enter');   // Find: nothing is asked as she types (12/25/2026)
   await expect(sugs(page).first()).toHaveText('8100 Example Way, Greenbelt, MD 20770');
   await page.waitForTimeout(500);                 // the held answer arrives late
   await expect(sugs(page)).toHaveCount(1);

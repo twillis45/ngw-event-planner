@@ -36,6 +36,7 @@ test.describe('venue-find capture', () => {
       const box = page.locator('.sheet input[data-venue-field]:visible').first();
       await box.click(); await box.fill('');
       await page.keyboard.type('Nizuc', { delay: 5 });
+      await page.keyboard.press('Enter');
       await page.locator('.sheet [data-venue-suggestion]').first().waitFor({ timeout: 8000 }).catch(() => {});
       await page.waitForTimeout(400);
       await page.screenshot({ path: `${OUT}${TAG}-suggest-${w}.png` });

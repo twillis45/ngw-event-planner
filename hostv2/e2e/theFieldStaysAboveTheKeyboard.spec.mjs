@@ -183,6 +183,7 @@ for (const a of ADDRESS) for (const [vp, visible] of [[VP.P, 508], [SMALL, 400],
       await field.focus();
       await keyboard(page, vp, mode, visible);
       await field.pressSequentially('8100 Example');
+      await field.press('Enter');   // Find
       const answers = page.locator('[data-venue-suggestion]').filter({ visible: true });
       await expect(answers.first()).toBeVisible();
       await frames(page);
