@@ -235,3 +235,26 @@ def test_a_read_refused_for_capacity_uses_none_of_the_callers_rate_budget(monkey
     monkeypatch.setattr(venue_router, "_inflight", 0)
     assert c.post("/api/venue/read", json={"url": "https://venue.test/"}).status_code == 200
 
+
+def test_a_timed_out_extraction_keeps_its_slot_until_the_worker_thread_really_ends(monkeypatch):
+    import threading
+    started, release = threading.Event(), threading.Event()
+
+    def stuck(html, url):
+        started.set()
+        release.wait(10)
+        return {}
+    monkeypatch.setattr(venue_router, "extract_venue_facts", stuck)
+    monkeypatch.setattr(venue_router, "EXTRACT_SECONDS", 0.05)
+    c = client(monkeypatch)
+    r = c.post("/api/venue/read", json={"url": "https://venue.test/"})
+    try:
+        assert started.is_set() and r.status_code == 502
+        assert venue_router._inflight == 1               # the thread is still running, so the cap still counts it
+    finally:
+        release.set()
+    for _ in range(100):
+        if venue_router._inflight == 0:
+            break
+        threading.Event().wait(0.02)
+    assert venue_router._inflight == 0

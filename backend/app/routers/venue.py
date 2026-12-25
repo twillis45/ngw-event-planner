@@ -11,7 +11,9 @@ _client_ip, reused), a bounded table of callers, and at most MAX_INFLIGHT reads 
 reset on a deploy and are per worker. The extraction runs in a worker thread under a hard wall clock, off the event loop.
 """
 import asyncio
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from typing import Dict, List, Optional
 
 from fastapi import APIRouter, Header, HTTPException, Request
@@ -31,6 +33,8 @@ MAX_INFLIGHT = 8            # reads in flight at once, all callers together
 EXTRACT_SECONDS = 2.0
 _hits: Dict[str, List[float]] = {}
 _inflight = 0
+_inflight_lock = threading.Lock()      # the slot is released from the worker thread, the claim is taken on the loop
+_pool = ThreadPoolExecutor(max_workers=MAX_INFLIGHT, thread_name_prefix="venue-extract")   # own pool: slow pages never starve the shared one
 
 # One sentence and one status for every way a read can fail past the link's own shape, so the answer tells a caller
 # nothing about where a name points or why a page was refused.
@@ -79,6 +83,12 @@ def _allowed(ip: str) -> bool:
     return True
 
 
+def _release() -> None:
+    global _inflight
+    with _inflight_lock:
+        _inflight -= 1
+
+
 @router.post("/read", response_model=VenueFacts)
 async def read_venue_page(
     body: VenueReadIn,
@@ -93,15 +103,22 @@ async def read_venue_page(
     # Capacity first, rate second: a read refused for capacity must not spend the caller's per-minute budget.
     if _inflight >= MAX_INFLIGHT or not _allowed(_client_ip(request)):
         raise HTTPException(status_code=429, detail=_BUSY)
-    _inflight += 1
+    with _inflight_lock:
+        _inflight += 1
+    handed_off = False
     try:
         html, final_url = await fetch_public_page(body.url)
-        loop = asyncio.get_running_loop()
-        return await asyncio.wait_for(loop.run_in_executor(None, extract_venue_facts, html, final_url), EXTRACT_SECONDS)
+        work = _pool.submit(extract_venue_facts, html, final_url)
+        # A thread cannot be stopped, so a timeout leaves it running: its slot is held until it really ends, which
+        # keeps MAX_INFLIGHT a true bound on threads, not just on waiting requests.
+        work.add_done_callback(lambda _f: _release())
+        handed_off = True
+        return await asyncio.wait_for(asyncio.wrap_future(work), EXTRACT_SECONDS)
     except VenueReadError as exc:
         status, say = _SAYS.get(exc.code, _COULDNT)
         raise HTTPException(status_code=status, detail=say)
     except Exception:       # a timed-out or failed extraction is "nothing read", never a 500 and never logged with the page
         raise HTTPException(status_code=_COULDNT[0], detail=_COULDNT[1])
     finally:
-        _inflight -= 1
+        if not handed_off:
+            _release()
