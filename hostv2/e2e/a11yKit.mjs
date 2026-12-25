@@ -76,7 +76,7 @@ export const ringContrast = async (page, loc, name) => {
 // THE SELECTED RING, ONE RECIPE (owner 12/19/2026 "Glow B on big controls"; 12/24/2026 "Go with A for the glow": an inward-only ring, selected keys flat in tracks).
 // A BIG selected control (rail tile or row, Your plan row) no longer draws a 3px bar on its ::before: it draws the ring, box-shadow var(--neu-sel-glow), the ONE token
 // theme.js builds from neuTokens.selGlow (the same source test/everyBarReadsTheBarToken and e2e/everySelectedIsOneRecipe read). Pass to locator.evaluate(selectedRingOf):
-// `onPseudo` is true when the ::before paints exactly the token's resolved layers over a transparent fill, so a second copy of the look (a hex, a bar) cannot pass.
+// `onPseudo` is true when the ::before paints exactly the token's resolved layers over a transparent fill (both checked), so a second copy of the look (a hex, a bar) cannot pass.
 export const selectedRingOf = (el) => {
   const root = el.closest('[data-neu]') || document.body, p = document.createElement('div');
   p.style.cssText = 'position:absolute;left:-999px;top:0;box-shadow:var(--neu-sel-glow)'; root.appendChild(p);
@@ -84,7 +84,8 @@ export const selectedRingOf = (el) => {
   const b = getComputedStyle(el, '::before'), drawn = b.content !== 'none' && b.content !== 'normal';
   // the first layer is the weak (top and left) ring line: its x offset is the ring's width (the computed value reads "<color> 1px 1px 0px 0px inset")
   const first = (glow.split(/,(?![^(]*\))/)[0] || '').replace(/(rgba?|color)\([^)]*\)/g, '').trim();
-  return { glow, own: b.boxShadow, drawn, transparent: /rgba\(0, 0, 0, 0\)|transparent/.test(b.backgroundColor), onPseudo: drawn && glow !== 'none' && b.boxShadow === glow, firstLayer: first };
+  const transparent = /rgba\(0, 0, 0, 0\)|transparent/.test(b.backgroundColor) && b.backgroundImage === 'none';
+  return { glow, own: b.boxShadow, drawn, transparent, onPseudo: drawn && glow !== 'none' && b.boxShadow === glow && transparent, firstLayer: first };
 };
 
 // The selected tile's ink floor is ONE value, in a file with no imports so vitest can read it too (a11yKit pulls in playwright).
