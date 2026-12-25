@@ -193,12 +193,11 @@
 
 /* ── with the sidebar ── */
 /* sheets: one plate across the frame, on the top line */
-.stagewrap[data-neu][data-neu][data-neu][data-rail="1"]:not([data-parts-beside]) > .sheet{ left:var(--neu-col-stage) !important; border:0 !important; background:var(--neu-c-page) !important; box-shadow:none !important; border-radius:0 !important; margin:0 !important; max-width:none !important; width:auto !important; padding:var(--neu-panel-top) var(--neu-col-x) !important; box-sizing:border-box; overflow:visible !important; }
-.stagewrap[data-neu][data-rail="1"]:not([data-parts-beside]) > .sheet > .sheet-grabber{ display:none !important; }
-.stagewrap[data-neu][data-neu][data-neu][data-rail="1"]:not([data-parts-beside]) > .sheet > .sheet-body{ flex:1 1 auto !important; margin:0 !important; max-width:none !important; width:auto !important; align-self:stretch; box-sizing:border-box; padding:var(--neu-sp-pad) !important; border-radius:var(--neu-r-tray) !important; box-shadow:var(--neu-raise) !important; background:var(--neu-c-page) !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-rail="1"]:not([data-parts-beside]) > .sheet:not(:has([data-neu-cal-cols])){ left:var(--neu-col-stage) !important; border:0 !important; background:var(--neu-c-page) !important; box-shadow:none !important; border-radius:0 !important; margin:0 !important; max-width:none !important; width:auto !important; padding:var(--neu-panel-top) var(--neu-col-x) !important; box-sizing:border-box; overflow:visible !important; }
+.stagewrap[data-neu][data-rail="1"]:not([data-parts-beside]) > .sheet:not(:has([data-neu-cal-cols])) > .sheet-grabber{ display:none !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-rail="1"]:not([data-parts-beside]) > .sheet:not(:has([data-neu-cal-cols])) > .sheet-body{ flex:1 1 auto !important; margin:0 !important; max-width:none !important; width:auto !important; align-self:stretch; box-sizing:border-box; padding:var(--neu-sp-pad) !important; border-radius:var(--neu-r-tray) !important; box-shadow:var(--neu-raise) !important; background:var(--neu-c-page) !important; }
 .stagewrap[data-neu][data-neu][data-rail="1"] > .sheet > .sheet-body > .sheet-head{ padding-top:0 !important; margin-top:0 !important; }
-/* the Calendar brings its own two plates */
-.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] > .sheet > .sheet-body:has([data-neu-cal-cols]){ padding:0 !important; box-shadow:none !important; background:transparent !important; }
+/* the Calendar keeps its own two plates and token rail (theCalendarAtIpadAndDesktop.spec) */
 /* pages inside the stage (Next step, Your plan, The Day, After) */
 .stagewrap[data-neu][data-neu][data-rail="1"] .app > .content{ margin-left:var(--neu-col-pull-l) !important; margin-right:var(--neu-col-pull-r) !important; padding-inline:0 !important; }
 .stagewrap[data-neu][data-neu][data-rail="1"] .app > .content:has(> .day-sec, > section.neu-af){ padding-top:0 !important; }
