@@ -24,9 +24,9 @@
 
 /** What a status claim rests on. */
 export const STATUS_BASIS = Object.freeze(['act', 'evidence', 'host_claim', 'inferred']);
-// act        the app did it and holds the record (a send that returned delivered)
-// evidence   the app was shown proof (a typed receipt price, a system-verified state)
-// host_claim the host's own word ("I paid it", "I told them")
+// act        the app did it and holds the record
+// evidence   the app was shown proof (a system-verified state)
+// host_claim the host's own word ("I paid it", "I told them", a price she typed)
 // inferred   the app is guessing from something else. Never green by itself.
 
 /** Where the sidecar map lives on the event, mirroring CHOICE_SOURCE_FIELD. */
@@ -42,6 +42,11 @@ const present = (v) => v !== undefined && v !== null && v !== false && v !== '';
 
 const ALL = STATUS_BASIS;
 const HOST_ONLY = Object.freeze(['host_claim']);
+
+// The server-email states that mean a mail service took the message (sendLedger.recordEmailSend). NOT that anyone got
+// it, so inferred at most. Every other state of a system send ('sending', 'failed', 'bounced', unknown) claims nothing.
+const SERVER_TOOK = Object.freeze(['accepted', 'delivered']);
+const systemSend = (e) => !!e && e.attested === false;
 
 // A builder for the common shape: an event-level map keyed by item id.
 const byId = (field) => ({
@@ -67,13 +72,13 @@ const scalar = (field) => ({ read: (ev) => (ev ? ev[field] : undefined) });
  *            top-level event keys a patch for it may carry (defaults to fields). `writes` are the
  *            source patterns the claimBasisProof scan counts (default: each
  *            field written as an object key or assigned to).
- *   read     the current stored value for an id (undefined = nothing recorded)
+ *   read     the current stored value for an id (undefined = nothing to claim)
  *   patch    builds the value patch. ABSENT means the family's value shape is
  *            owned by an existing builder (settleChoicePatch, recordHandoff,
  *            recordTold, rideFieldsFor...) and the caller passes its output as
  *            `opts.valuePatch`, which settleClaim checks only touches `fields`.
- *   legacy   (event, id) -> a basis provable from ANOTHER recorded fact, or
- *            null when nothing proves more than the host's word.
+ *   legacy   (event, id) -> a basis another recorded fact shows (today only
+ *            'inferred' or 'host_claim'), or null for the host's word.
  *   rule     the legacy rule in words, for the handoff and the tests.
  *
  * Every field below was confirmed against current code on 12/16/2026.
@@ -90,8 +95,7 @@ export const STATUS_FACTS = Object.freeze({
   shopLocked:    {
     fields: ['foodLocked', 'foodReal', 'foodPaidFrom'], bases: ALL,
     read: (ev, id) => mapOf(ev, 'foodLocked')[id],
-    legacy: (ev, id) => (mapOf(ev, 'foodReal')[id] === true && mapOf(ev, 'foodLocked')[id] != null ? 'evidence' : null),
-    rule: 'a locked price typed as the real one (foodReal) is evidence; an estimate lock is the host\'s word',
+    rule: 'a locked price is the host\'s word, typed as the real one (foodReal, receipt split) or an estimate: the app reads no receipt',
   },
   checklist:     { fields: ['done'], top: ['timeline'], writes: ['(?<![.\\w])\\{\\s*\\.\\.\\.[\\w.]+\\s*,\\s*done\\s*:', '\\btask\\s*:[^{}]*\\bdone\\s*:', '\\.done\\s*=(?!=)'], bases: ALL, ...onRow('timeline', 'done'), rule: 'a ticked step is the host\'s word' },
   // settleChoicePatch owns the value, the choiceSource map and indoorOutdoor.
@@ -127,9 +131,10 @@ export const STATUS_FACTS = Object.freeze({
     rule: 'invitesSentVia "delivered" (the server took it, not the guest got it) is inferred, never green; "link" and "marked" are the host\'s word',
   },
   sendLedger:    {
-    fields: ['sendLedger'], bases: ALL, read: (ev, id) => mapOf(ev, 'sendLedger')[id],
-    legacy: (ev, id) => { const e = mapOf(ev, 'sendLedger')[id]; return e && e.attested === false ? 'evidence' : null; },
-    rule: 'an entry with attested:false is system-verified (evidence); attested:true is a host handoff',
+    fields: ['sendLedger'], bases: ALL,
+    read: (ev, id) => { const e = mapOf(ev, 'sendLedger')[id]; return systemSend(e) && !SERVER_TOOK.includes(e.status) ? undefined : e; },
+    legacy: (ev, id) => (systemSend(mapOf(ev, 'sendLedger')[id]) ? 'inferred' : null),
+    rule: 'a server send (attested:false) that was accepted or delivered is inferred, never green; sending, failed or bounced claims nothing; attested:true is a host handoff',
   },
   rosDone:       { fields: ['rosDone'], bases: ALL, ...byId('rosDone'), rule: 'a schedule tick is the host\'s word' },
   dietaryNoted:  { fields: ['dietaryNoted', 'dietaryNotedTags'], bases: ALL, ...scalar('dietaryNoted'), rule: 'the host noting the diets is the host\'s word (a plan stored before 12/22/2026 with it set settles the diets only)' },
@@ -198,10 +203,10 @@ export function settleClaim(event, fact, value, basis, witness, opts) {
 
 /**
  * What a value written BEFORE the sidecar existed can honestly be said to rest
- * on. Pure, read-time. A basis provable from another recorded fact comes back as
- * act/evidence, or inferred where that fact says the app only suggested it (an accepted
- * decision, a server-accepted send); otherwise host_claim; null when nothing is recorded
- * at all (no claim to grade). NEVER upgraded by a guess.
+ * on. Pure, read-time, and never green: inferred where another recorded fact says
+ * the app only suggested it or a server only took it (an accepted decision, an
+ * accepted send); otherwise host_claim; null when there is no claim to grade
+ * (nothing recorded, or a send that did not go out). NEVER upgraded by a guess.
  */
 export function legacyBasis(fact, event) {
   const { def, id } = parseFact(fact);

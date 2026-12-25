@@ -102,9 +102,9 @@ describe('legacyBasis: provable from another fact, else host_claim, never inferr
     expect(legacyBasis('vendorDeposit:1', { vendors: [{ id: 1, depositPaid: true }] })).toBe('host_claim');
     expect(legacyBasis('guestTold:g1', { guestTold: { g1: { at: AT, attested: true } } })).toBe('host_claim');
   });
-  it('sendLedger attested:false is evidence; attested:true is the host\'s word', () => {
+  it('sendLedger attested:false accepted is inferred; attested:true is the host\'s word', () => {
     const ev = { sendLedger: { a: { status: 'accepted', attested: false }, b: { status: 'handed_off', attested: true } } };
-    expect(legacyBasis('sendLedger:a', ev)).toBe('evidence');
+    expect(legacyBasis('sendLedger:a', ev)).toBe('inferred');
     expect(legacyBasis('sendLedger:b', ev)).toBe('host_claim');
   });
   it('invitesSentVia delivered is NEVER green: the server took it is not the guest got it (NYE-25 #353, #356)', () => {
@@ -125,9 +125,24 @@ describe('legacyBasis: provable from another fact, else host_claim, never inferr
     expect(legacyBasis('decision:c1', ev(null))).toBe('host_claim');
     expect(legacyBasis('decision:c1', { choiceSource: { c1: 'accepted' } })).toBeNull();
   });
-  it('a price typed as the real one is evidence; an estimate lock is not', () => {
-    expect(legacyBasis('shopLocked:i1', { foodLocked: { i1: 12.5 }, foodReal: { i1: true } })).toBe('evidence');
+  it('a price typed as the real one is the host\'s word, as is an estimate lock (owner, 12/25/2026)', () => {
+    expect(legacyBasis('shopLocked:i1', { foodLocked: { i1: 12.5 }, foodReal: { i1: true } })).toBe('host_claim');
     expect(legacyBasis('shopLocked:i1', { foodLocked: { i1: 12.5 } })).toBe('host_claim');
+  });
+  it('a send the server did: accepted or delivered is inferred; sending, failed, bounced or unknown is no claim (owner, 12/25/2026)', () => {
+    const at = (status) => legacyBasis('sendLedger:a', { sendLedger: { a: { status, attested: false } } });
+    for (const s of ['accepted', 'delivered']) expect([s, at(s)]).toEqual([s, 'inferred']);
+    for (const s of ['sending', 'failed', 'bounced', 'queued', undefined]) expect([s, at(s)]).toEqual([s, null]);
+  });
+  it('no read-time rule turns a tile green, in any family', () => {
+    const rows = [{ id: 'x', done: true, status: 'Booked', depositPaid: true, balancePaid: true, coiStatus: 'received' }];
+    const guests = [{ id: 'x', travel: { lodging: { status: 'booked' }, ground: 'sorted' } }];
+    const base = { timeline: rows, vendors: rows, guests, foodLocked: { x: 9 }, foodReal: { x: true }, foodPaidFrom: { x: 'receipt' },
+      foodChoices: { x: 'A' }, choiceSource: { x: 'host' }, invitesSentAt: AT, invitesSentVia: 'delivered' };
+    for (const status of ['sending', 'accepted', 'delivered', 'bounced', 'failed', 'handed_off']) {
+      const ev = { ...base, sendLedger: { x: { status, attested: false } } };
+      for (const fam of Object.keys(STATUS_FACTS)) expect([fam, status, countsGreen(legacyBasis(fam + ':x', ev))]).toEqual([fam, status, false]);
+    }
   });
   it('returns inferred for no family but an accepted decision, over a messy event', () => {
     const ev = { riskStatus: { x: 'dismissed' }, foodGot: { x: true }, rosDone: { x: true }, foodChoices: { x: 'A' }, timeline: [{ id: 'x', done: true }], vendors: [{ id: 'x', status: 'Booked', balancePaid: true }], sendLedger: { x: { attested: true } } };
