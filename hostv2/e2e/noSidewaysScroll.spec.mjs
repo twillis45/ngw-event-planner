@@ -25,13 +25,18 @@ const CASES = [
 ];
 const VPS = [{ n: '1440x900', w: 1440, h: 900, touch: false }, { n: '1180x820', w: 1180, h: 820, touch: true }];
 
-// In the page: how far past its box the content runs, and which element goes furthest past the app's right edge.
+// In the page: how far past its CONTENT box the content runs, and which element goes furthest past the app's right edge.
+// THE CONTENT BOX, NOT THE SCROLL BOX (2775ebf69, Dec 25 2026: the side rail's `.app` carries --neu-sz-raiseReach of padding, with a matching negative margin, so the raise
+// shadows of the rail's controls are not clipped). scrollWidth - clientWidth reads 0 for an overhang smaller than that padding, so a block 4px too wide went unreported.
+// An element is "past" when its right edge is beyond the right edge of the content box (the box minus its own padding, read from the computed style), so the same detector
+// holds with or without the padding, and an overhang inside the halo padding is still an overhang. `app` is the furthest such overhang (0 when none), or the old scroll excess if larger.
 const sideways = (page) => page.evaluate(() => {
   const app = document.querySelector('.app'); const el = document.documentElement;
   const ar = app.getBoundingClientRect();
-  const past = [...app.querySelectorAll('*')].map((e) => ({ e, r: e.getBoundingClientRect().right })).filter((x) => x.r > ar.left + app.clientWidth + 0.01)
-    .sort((a, b) => b.r - a.r).slice(0, 3).map((x) => x.e.tagName + '.' + String(x.e.className).slice(0, 40) + ' right=' + x.r.toFixed(1));
-  return { app: app.scrollWidth - app.clientWidth, doc: el.scrollWidth - el.clientWidth, body: document.body.scrollWidth - document.body.clientWidth, past };
+  const contentRight = ar.left + app.clientWidth - (parseFloat(getComputedStyle(app).paddingRight) || 0);
+  const past = [...app.querySelectorAll('*')].map((e) => ({ e, r: e.getBoundingClientRect().right })).filter((x) => x.r > contentRight + 0.01)
+    .sort((a, b) => b.r - a.r).slice(0, 3).map((x) => ({ s: x.e.tagName + '.' + String(x.e.className).slice(0, 40) + ' right=' + x.r.toFixed(1), over: x.r - contentRight }));
+  return { app: Math.max(app.scrollWidth - app.clientWidth, past.length ? Math.round(past[0].over * 100) / 100 : 0), doc: el.scrollWidth - el.clientWidth, body: document.body.scrollWidth - document.body.clientWidth, past: past.map((x) => x.s) };
 });
 
 async function boot(browser, vp, c) {
