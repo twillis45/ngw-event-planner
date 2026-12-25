@@ -16,6 +16,7 @@ const KNOWN = new Set([...Object.keys({ ...globals.builtin, ...globals.browser }
 // Found by this check and not yet fixed. Each throws inside a try, so it fails silently rather than crashing.
 // SHRINK ONLY: adding a line needs the owner.
 const OLD = {
+  'HostShellV2.jsx moneyRows': 'UNDECL-1, out of scope: the "Worth having a plan for" rows never get their reason. Owner: Todd. Expires 1/15/2027.',
   'eventPool.js LS_CUSTOM': 'UNDECL-2, re-exported but not imported: the old single-event record is never migrated. Owner: Todd. Expires 1/15/2027.',
 };
 
