@@ -13456,6 +13456,9 @@ export default function HostShellV2() {
     reasonLiveRef.current = new Map();
     completedRef.current = new Set();
   }, [eventId]);
+  // Dated money obligations, read once for every list on the board that says why a row is there (the "Then" rows, their
+  // impression count and "Worth having a plan for"): the reason service matches a row by key or vendorId. Never an estimate.
+  const moneyRows = useMemo(() => { try { return (moneyDatesFor(event) || {}).rows || null; } catch { return null; } }, [event]);
   useEffect(() => {
     // ── VISIBILITY PARITY (instrumentation sprint) ────────────────────────────
     // This guard is a COPY of the render guard at the "Then, in order" block, not
@@ -13466,7 +13469,6 @@ export default function HostShellV2() {
     // over a block that was never on screen.
     const blockRendered = elegantMode && askMode && (!(nearDayPlan && !queueOpen) || (shellSide && planView === 'next'));
     const rows = (queue || []).slice(1).filter(a => a && a.level !== 'critical' && !!resolveRoute(a.route));
-    const moneyRows = (() => { try { return (moneyDatesFor(event) || {}).rows || null; } catch { return null; } })();
 
     if (blockRendered) {
       for (const a of rows) {
@@ -16408,9 +16410,6 @@ export default function HostShellV2() {
                   .filter(a => a && a.level !== 'critical' && !!resolveRoute(actionRoute(event, a)) && !(venueBoxOnBoard && asksForTheVenue(a)));
                 if (!thenItems.length) return null;
                 if (nextPanel && planView === 'next') thenItems.splice(3);
-                // Dated money obligations, read ONCE for the whole list — the reason
-                // service matches a row to an action by key/vendorId. Never an estimate.
-                const moneyRows = (() => { try { return (moneyDatesFor(event) || {}).rows || null; } catch { return null; } })();
                 const openThen = (a, key) => openQueueItem(a, key);
                 // DO zone (host redesign 2026-07-18): the "then" per-row eyebrow was
                 // repetitive with the header, and a bundle read as a lone line. Now: a
