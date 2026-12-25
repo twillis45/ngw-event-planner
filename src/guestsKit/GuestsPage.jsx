@@ -391,6 +391,9 @@ function useSentMail(ev, g) {
   return mail;
 }
 
+// THE DEPTH LOOK'S GUEST, ONE READER: the phone's sheet and every wide layout (the pair's right plate, the split and compact panes) draw the guest from the same `neu` branch below (its reply keys, its +1 row), so no width lacks what another says.
+export const neuGuestOn = (host) => !!(host && host.neuGuests);
+
 // ONE GUEST (feature map: guest sheet). Every change is a lib/guestEdits edit,
 // the ones hostv2's guest editor saves: reply, meal and needs, their +1 (when
 // plus-ones are welcome), children (when kids are welcome), how to reach them,
@@ -575,7 +578,7 @@ function GuestSheet({ ev, g, i, save, onDone, onNudge, ids, onGo }) {
     <Sheet label={name} onDone={onDone}>
       <div className="grabber" aria-hidden="true" />
       <div className="sheethead"><h2>{name}</h2><button className="link" onClick={onDone}>Done</button></div>
-      <GuestStage ids={ids} g={g} onGo={onGo}><GuestDetail key={g.id} ev={ev} g={g} i={i} save={save} onDone={onDone} onNudge={onNudge} neu={!!(host && host.neuGuests)} /></GuestStage>
+      <GuestStage ids={ids} g={g} onGo={onGo}><GuestDetail key={g.id} ev={ev} g={g} i={i} save={save} onDone={onDone} onNudge={onNudge} neu={neuGuestOn(host)} /></GuestStage>
     </Sheet>
   );
 }
@@ -747,6 +750,21 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
     return () => window.removeEventListener('keydown', onKey);
   });
 
+  // ESCAPE WITH A GUEST OPEN, ON A TABLET OR DESKTOP: the handler above closes the guest, but the shell's own Escape (close this page) then saw an unhandled key
+  // and left the page too. This marks THAT Escape handled, and only that one, in the capture phase (before the shell's). It leaves the key to its owner when
+  // a sheet or dialog is over the guest (Add names, the nudge, any modal), when the portrait shell menu is open, when focus is in a field or an IME is composing,
+  // when select mode has the keys, or when something already handled it. Then nothing here changes: the base behavior stands.
+  useEffect(() => {
+    if (!tablet || open == null) return undefined;
+    const onEsc = (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (typingIn(document.activeElement) || typingIn(e.target) || selecting) return;
+      if (document.querySelector('[role="dialog"][aria-modal="true"]:not([data-guests-kit]), [data-shellmenu="1"]')) return;
+      e.preventDefault();
+    };
+    window.addEventListener('keydown', onEsc, true);
+    return () => window.removeEventListener('keydown', onEsc, true);
+  }, [tablet, open, selecting]);
   // SELECT MODE'S KEYS (every layout; a keyboard on a phone or an iPad too): S turns it on and off, Escape leaves it. Never while typing, never with a
   // modifier, and never while a sheet is open over the list (the guest sheet, the nudge, the More sheet): that sheet has the keyboard.
   useEffect(() => {
@@ -1097,7 +1115,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
         // The right plate's own rows and its keyboard line (the pair draws them; nothing here is counted twice): Your invite and Your answers, and whether Find exists to be told of.
         onInvite, inviteVal: ((path.steps.find((x) => x.k === 'invite') || {}).val) || '', openAnswers: () => setAnswers(true), answersLine: answersLine(ev, replyByDay ? ['replyBy'] : []),
         late: lateOut, replyByDay, hasFind: named >= FIND_FROM, onDone: endSelect,
-        detailEl: opened ? <GuestStage ids={shown.map((x) => x.id)} g={opened} onGo={setOpen}><h2 className="dhead" data-sib-heading>{opened.name}</h2><GuestDetail key={opened.id} ev={ev} g={opened} i={indexOf(opened)} save={save} onDone={() => setOpen(null)} keys onNudge={nudgeOne} /></GuestStage> : null,
+        detailEl: opened ? <GuestStage ids={shown.map((x) => x.id)} g={opened} onGo={setOpen}><h2 className="dhead" data-sib-heading>{opened.name}</h2><GuestDetail key={opened.id} ev={ev} g={opened} i={indexOf(opened)} save={save} onDone={() => setOpen(null)} keys onNudge={nudgeOne} neu={neuGuestOn(host)} /></GuestStage> : null,
         closeGuest: () => setOpen(null), sheetsEl,
       }} />
     );
@@ -1111,7 +1129,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       {layout === 'split' && (
         <aside className="gk-gdetail" data-detail aria-label="Guest">
           {detailGuest
-            ? <GuestStage ids={shown.map((x) => x.id)} g={detailGuest} onGo={setOpen}><h2 className="dhead" data-sib-heading>{detailGuest.name}</h2><GuestDetail key={detailGuest.id} ev={ev} g={detailGuest} i={indexOf(detailGuest)} save={save} onDone={() => setOpen(null)} keys onNudge={nudgeOne} /></GuestStage>
+            ? <GuestStage ids={shown.map((x) => x.id)} g={detailGuest} onGo={setOpen}><h2 className="dhead" data-sib-heading>{detailGuest.name}</h2><GuestDetail key={detailGuest.id} ev={ev} g={detailGuest} i={indexOf(detailGuest)} save={save} onDone={() => setOpen(null)} keys onNudge={nudgeOne} neu={neuGuestOn(host)} /></GuestStage>
             : <p className="gk-empty">{named ? 'Pick a name to see their reply, meal and how to reach them.' : 'Names you add show here, one at a time.'}</p>}
         </aside>
       )}
@@ -1120,7 +1138,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
           <div className="navbar"><button className="backbtn" onClick={() => setOpen(null)} aria-label="Back to Guests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>Guests</button></div>
           <GuestStage ids={shown.map((x) => x.id)} g={detailGuest} onGo={setOpen}>
             <h2 className="dhead" data-sib-heading>{detailGuest.name}</h2>
-            <GuestDetail key={detailGuest.id} ev={ev} g={detailGuest} i={indexOf(detailGuest)} save={save} onDone={() => setOpen(null)} keys onNudge={nudgeOne} />
+            <GuestDetail key={detailGuest.id} ev={ev} g={detailGuest} i={indexOf(detailGuest)} save={save} onDone={() => setOpen(null)} keys onNudge={nudgeOne} neu={neuGuestOn(host)} />
           </GuestStage>
         </aside>
       )}

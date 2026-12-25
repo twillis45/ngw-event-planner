@@ -106,6 +106,10 @@ const SELF_PINNED = [
   '**/theSeatAskHasADoor.spec.mjs',
   // Its own viewports, 1440x900, 1180x820 and 390x844, dark and light (the Guests header + and ⋯ open their sheets on the pair look; owner 12/15/2026).
   '**/theGuestsHeaderKeysOpen.spec.mjs',
+  // Its own viewports, 820x1180, 1024x768, 1180x820 and 1280x800, dark and light (a guest's Phone and Email fit the wide pane; owner 12/25/2026).
+  '**/theGuestContactFieldsFitThePane.spec.mjs',
+  // Its own viewports, 1180x820 and 834x1194 (Escape with a guest open closes the guest only; a sheet, the portrait menu or a field keeps its own Escape; owner 12/25/2026).
+  '**/theEscapeClosesOnlyTheOpenGuest.spec.mjs',
   // Its own viewports, 1440x900 and 390x844, dark and light (the in-place guest panel on Seats and Food; owner 12/15/2026).
   '**/theGuestPanelIsInPlace.spec.mjs',
   // Its own viewports, 390x844 and 1440x900, dark and light (the roster stays under a waiting Guests question; owner 12/15/2026).
