@@ -16,7 +16,7 @@
 /* the amount reads big in a carved well; it is still the field, so a keyboard types into it */
 [data-neu][data-neu] .neu-pay-read{ display:flex; align-items:baseline; justify-content:center; gap:var(--sp-2); padding:var(--sp-3) var(--sp-4); border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-carve); }
 [data-neu][data-neu] .neu-pay-cur{ font-size:var(--t-h2, 24px); font-weight:700; color:var(--neu-c-ink2); }
-[data-neu][data-neu][data-neu][data-neu] .neu-pay-in{ width:auto; min-width:0; flex:0 1 auto; max-width:60%; border:0; background:none; box-shadow:none; padding:0; text-align:left; font-size:var(--t-display, 44px); font-weight:800; line-height:1.1; color:var(--neu-c-ink); field-sizing:content; }
+[data-neu][data-neu][data-neu][data-neu] .neu-pay-in{ width:auto; min-width:var(--tap-min); flex:0 1 auto; max-width:60%; border:0; background:none; box-shadow:none; padding:0; text-align:left; font-size:var(--t-display, 44px); font-weight:800; line-height:1.1; color:var(--neu-c-ink); field-sizing:content; }
 [data-neu][data-neu] .neu-pay-in::placeholder{ color:var(--neu-c-faint); }
 [data-neu][data-neu] .neu-pay-in:focus-visible{ outline:2px solid var(--neu-now); outline-offset:var(--sp-2); border-radius:var(--neu-r-field); }
 /* category: raised keys; the picked one is pressed in and carries the blue light */
