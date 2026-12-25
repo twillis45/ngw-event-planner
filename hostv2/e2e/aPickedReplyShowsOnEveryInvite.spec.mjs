@@ -12,6 +12,7 @@
 //   (c) its words read at 4.5:1 or better on that fill.
 // Made-up event; every request that is not a GET is aborted, nothing is sent.
 import { test, expect } from '@playwright/test';
+import { loadRootLib } from './rootLibKit.mjs';
 
 const CODE = 'picked-reply-code-000001';
 const EVENT = (style) => ({
@@ -102,3 +103,96 @@ for (const size of SIZES) {
     });
   }
 }
+
+// ─── AS A GUEST HOLDS IT: A PHONE, HER OWN LINK, EVERY LOOK (owner, 12/25/2026:
+// "the action buttons no longer go green"). The site the invite emails open
+// showed the picked reply with its green shadow and the unpicked fill: a look's
+// own chip rule sat over the selected one. So every look the app OFFERS is read
+// from lib/inviteTone (a look added there is covered without touching this
+// file), on a touch screen, through a personal link the server answers, and
+// EVERY chip group on the reply form is tapped, then read again after a scroll
+// and after a reload that brings her stored reply back.
+const tone = await loadRootLib('inviteTone.js', { bundle: true });
+const finishes = [...tone.INVITE_PAPERS, ...tone.INVITE_STOCKS];
+const LOOKS = [
+  '', 'elegant',
+  ...tone.INVITE_PALETTES.flatMap((p) => tone.arrangementsFor(p.key).map((a) => tone.formatInviteStyle(p.key, a.index))),
+  ...finishes.flatMap((p) => tone.paperFoils(p.key).map((f) => tone.formatPaper(p.key, true, f.metal))),
+  ...finishes.map((p) => tone.formatPaper(p.key, false)),
+  ...[...tone.INVITE_DEEP, ...tone.INVITE_WINES, ...tone.INVITE_GOLD].map((p) => p.key),
+];
+const TOKEN = 't'.repeat(22);
+const CHIPS = '.inv2-ask .chips .chip';
+
+// Every chip on the form: is it on, and is its fill the one selected fill?
+const read = (page) => page.evaluate((sel) => {
+  const probe = document.createElement('span');
+  probe.style.backgroundColor = 'var(--inv-picked)';
+  document.querySelector('.inv2-sheet').appendChild(probe);
+  const picked = getComputedStyle(probe).backgroundColor; probe.remove();
+  return { picked, chips: [...document.querySelectorAll(sel)].map((b) => ({ label: b.textContent.trim(),
+    on: (b.getAttribute('aria-checked') || b.getAttribute('aria-pressed')) === 'true',
+    fill: getComputedStyle(b).backgroundColor })) };
+}, CHIPS);
+const everyPickShows = async (page, where) => {
+  await expect.poll(async () => {
+    const { picked, chips } = await read(page);
+    if (!chips.some((c) => c.on)) return ['nothing is picked'];
+    return chips.filter((c) => c.on !== (c.fill === picked)).map((c) => `${c.label}: ${c.on ? 'picked, not' : 'not picked, but'} filled`);
+  }, { message: where, timeout: 4000 }).toEqual([]);
+};
+
+test.describe('on a phone, through her own link', () => {
+  test.use({ hasTouch: true });
+  for (const [width, looks] of [[390, LOOKS], [520, ['butter-berry', 'butter-berry:2']]]) {
+    for (const style of looks) {
+      test(`${style || 'today’s cream'} at ${width}: every picked chip is filled, and stays filled`, async ({ page }) => {
+        const where = `${style || 'cream'} @${width} touch`;
+        let sent = null;
+        await page.setViewportSize({ width, height: 844 });
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.route('**/*', (r) => (r.request().method() === 'GET' ? r.fallback() : r.abort()));
+        await page.route('https://e2e-mock.invalid/**', (r) => {
+          const url = r.request().url();
+          if (url.includes('/api/public/invite/')) {
+            return r.fulfill({ json: { ok: true, event: { ...EVENT(style), type: 'Crab Feast', name: 'Sam’s Crab Feast', guest: { name: 'Rosa Lane' } } } });
+          }
+          if (url.endsWith('/mine')) return sent ? r.fulfill({ json: { ok: true, reply: sent } }) : r.fulfill({ status: 404, json: {} });
+          if (r.request().method() === 'POST' && url.includes('/api/public/rsvp/')) {
+            const b = r.request().postDataJSON();
+            sent = { ...b, guest_name: b.name };
+            return r.fulfill({ json: { ok: true, submitted_at: '2027-01-02T12:00:00Z' } });
+          }
+          return r.fulfill({ json: { ok: true } });
+        });
+        // The open reply form is capped at 1400px and, fully expanded on a phone, is longer than that: its foot is clipped under the
+        // next card (found 12/25/2026, reported, not this spec's subject). This spec reads fills, so the cap is lifted to reach them.
+        const uncap = () => page.locator('.inv2-more').evaluate((el) => { el.style.maxHeight = 'none'; });
+        await page.goto(`./?rsvp=${CODE}&g=${TOKEN}`);
+        await page.locator(REPLIES).first().tap();
+        await uncap();
+        await page.getByRole('button', { name: 'Add dietary or access needs' }).tap();
+        await page.getByRole('button', { name: 'Add a plus-one' }).tap();
+        // One tap in every other group (the reply and the plus-one are picked above).
+        const groups = page.locator('.inv2-more .chips');
+        await expect(groups.nth(6)).toBeVisible();
+        for (const group of await groups.all()) {
+          const chips = group.locator('.chip');
+          if (await group.locator('.chip[aria-pressed="true"], .chip[aria-checked="true"]').count()) continue;
+          await chips.last().tap();
+        }
+        await everyPickShows(page, where);
+        await page.locator(CHIPS).last().scrollIntoViewIfNeeded();
+        await page.locator(REPLIES).first().scrollIntoViewIfNeeded();
+        await everyPickShows(page, where + ', scrolled');
+        // Her stored reply brings the same picks back, filled.
+        await page.getByRole('button', { name: /send my reply/i }).tap();
+        await expect.poll(() => !!sent).toBe(true);
+        await page.reload();
+        await page.getByRole('button', { name: 'Change my answer' }).tap();
+        await uncap();
+        await everyPickShows(page, where + ', reloaded');
+      });
+    }
+  }
+});
