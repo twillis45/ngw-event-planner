@@ -65,6 +65,10 @@ export function helperLinkPatch(event, helperId) {
   return helperId && !cur.includes(helperId) ? { helperLinkIds: [...cur, helperId] } : {};
 }
 
+/** Email is offered only when THIS draft's mint succeeded for the helper asked. A helper_id rides with the email, and an old backend ignores
+ *  it (and would email the first guest with that name), so any other result, or no mint at all, offers no Email (review HP2 F3). */
+export const helperEmailOffered = (mintResult) => !!(mintResult && mintResult.ok === true);
+
 /** Why there is no link on this draft, in plain words, and that the message goes without it. `kind` is the mint's. */
 export function helperLinkNotice(kind, first) {
   const why = kind === 'signed-out' ? `Sign in to make ${first}’s link.`

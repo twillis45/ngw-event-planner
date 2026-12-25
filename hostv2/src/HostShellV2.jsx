@@ -427,7 +427,7 @@ import { summarizeWhoIsConfirmed, whoIsConfirmedLines, whoIsConfirmedGroups } fr
 import { mintVendorBriefLinkResult, mintStatusClass, isVendorBriefApiConfigured, fetchVendorConfirmations } from '@app/lib/api/vendorBrief';
 import { isSendGated } from '@app/lib/sendGated';
 import { mintHelperLinkResult, isHelperLinkApiConfigured, fetchHelperConfirmations, emailHelperJob, helperEmailWords } from '@app/lib/api/helperLink';
-import { helperMessageFor, helperReach, helperLinkPatch, helperLinkNotice, helperPageUrl } from '@app/lib/helperJob';
+import { helperMessageFor, helperReach, helperLinkPatch, helperLinkNotice, helperPageUrl, helperEmailOffered } from '@app/lib/helperJob';
 import { appEmailWords, messageEmailResult } from '@app/lib/appEmail';
 import PolicyLinks from './PolicyLinks.jsx';
 import { VersionAndWhatsNew } from './WhatsNew.jsx';
@@ -8949,7 +8949,7 @@ export default function HostShellV2() {
       // to their address, and a recorded handoff lands under "Helpers" in
       // Messages (the ledger's `about`).
       helperId: (opts && opts.helperId) || null,
-      helperLinkMismatch: !!(opts && opts.helperLinkMismatch),   // the server answered for another helper: no Email from this draft
+      helperEmailOffered: !!(opts && opts.helperEmailOffered),   // a mint succeeded for this helper (lib/helperJob.helperEmailOffered)
       // THE INVITE ITSELF (owner, live, 11/18/2026): a send recorded from this
       // draft also credits "Send the invite", which reads invitesSentAt alone.
       sendsInvite: !!(opts && opts.sendsInvite),
@@ -9002,25 +9002,25 @@ export default function HostShellV2() {
     const probe = helperMessageFor({ event, profile, helperId, link: '' });
     if (!probe) { toast('Nothing to draft for them yet — add a few more details first.'); return; }
     setHelperOpening({ helperId });
-    let link = ''; let notice = null; let linkMismatch = false;
+    let link = ''; let notice = null; let minted = null;
     try {
       let appUrl = null;
       try { appUrl = publicAppUrl(); } catch { appUrl = null; }
       if (!appUrl) notice = helperLinkNotice('no-address', probe.first);
       else {
-        const r = await mintHelperLinkResult(event.id, probe.name, helperId);
+        const r = await mintHelperLinkResult(event.id, probe.name, helperId); minted = r;
         if (r.ok) {
           link = helperPageUrl(appUrl, r.code);
           // The ledger: which helpers have a link. Silent, deduped, and true whether or not the host sends.
           try { const lp = helperLinkPatch(event, helperId); if (Object.keys(lp).length) patchEvent(lp); } catch { /* best-effort; the link itself exists */ }
-        } else { notice = helperLinkNotice(r.kind, probe.first); linkMismatch = r.kind === 'mismatch'; }
+        } else notice = helperLinkNotice(r.kind, probe.first);
       }
     } finally { setHelperOpening(null); }
     const m = helperMessageFor({ event, profile, helperId, link });
     if (!m) return;
     const queue = (queueIds || []).map((id) => helperMessageFor({ event, profile, helperId: id, link: '' })).filter(Boolean)
       .map((q) => ({ title: q.title, name: q.name, helperId: q.helperId }));
-    openDraft(m.title, { subject: m.subject, body: m.body, notice }, queue.length ? queue : null, { helperId, helperLinkMismatch: linkMismatch });
+    openDraft(m.title, { subject: m.subject, body: m.body, notice }, queue.length ? queue : null, { helperId, helperEmailOffered: helperEmailOffered(minted) });
   };
   // "Draft helper messages", one click: the first helper's message opens, the
   // rest are queued. Each still goes through the real send/text/email/copy
@@ -24829,7 +24829,7 @@ export default function HostShellV2() {
                 ...patch,
               }, say, { noUndo: true });
               const helperReachNow = sheet.helperId ? helperReach(event, sheet.helperId) : null;
-              const helperMailTarget = helperReachNow && helperReachNow.email && isHelperLinkApiConfigured() && session && !sheet.helperLinkMismatch
+              const helperMailTarget = helperReachNow && helperReachNow.email && isHelperLinkApiConfigured() && session && sheet.helperEmailOffered
                 ? { to: helperReachNow.email, name: helperReachNow.name, first: helperReachNow.first } : null;
               const sendHelperEmailNow = async () => {
                 if (!helperMailTarget || (helperMail && helperMail.busy)) return;
