@@ -24,12 +24,20 @@ export function releaseFromBuild() {
   return real(w && w.commit) || real(process.env.REACT_APP_RELEASE_SHA);
 }
 
-// A GUEST'S LINK IS A CREDENTIAL (12/25/2026): ?rsvp=CODE&g=TOKEN returns her
-// phone and email, and the public API carries the code in its path. The one
-// scrub for everything Sentry sends: every string, at any depth. It returns a
-// copy (a console breadcrumb holds the app's own objects).
-const LINK_VALUE = /(^|[?&#])(g|rsvp)=[^&#\s"'<>]+/g;
-const PUBLIC_CODE = /(\/api\/public\/[^/?#\s]+\/)[^/?#\s"'<>]+/g;
+// A CAPABILITY LINK IS A CREDENTIAL (12/25/2026): ?rsvp=CODE&g=TOKEN returns a
+// guest's phone and email; vendor, helper, family, portal and intake links open
+// their pages with no sign-in; sign-in and DocuSign returns carry tokens. The
+// public API carries the code in its path. One list and one scrub for all that
+// Sentry is sent: every string, at any depth. It returns a copy (a console
+// breadcrumb holds the app's own objects). A new link parameter fails
+// sentryScrubsGuestLinks.test.js until it is listed here or there.
+export const LINK_SECRETS = [
+  'g', 'rsvp', 'vendor', 'helper', 'family', 'portal', 'intake', 'session_id',
+  'docusign_access_token', 'docusign_refresh_token',
+  'access_token', 'refresh_token', 'token_hash', 'code',
+];
+const LINK_VALUE = new RegExp(`(^|[?&#])(${LINK_SECRETS.join('|')})=[^&#\\s"'<>]+`, 'g');
+const PUBLIC_CODE = /(\/api\/public\/(?:questions\/unsubscribe|[^/?#\s]+)\/)[^/?#\s"'<>]+/g;
 
 export function scrubGuestLinks(value, seen = new Map()) {
   if (typeof value === 'string') return value.replace(LINK_VALUE, '$1$2=[removed]').replace(PUBLIC_CODE, '$1[removed]');

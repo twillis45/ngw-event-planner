@@ -102,3 +102,75 @@ describe('one Sentry door', () => {
     expect(users).toEqual(['src/lib/sentry.js']);
   });
 });
+
+// ─── EVERY CAPABILITY LINK, NOT ONLY THE GUEST'S (12/25/2026) ────────────────
+// A vendor, helper, family, portal or intake link opens a page with no sign-in,
+// and sign-in returns carry tokens. LINK_SECRETS in lib/sentry.js is the one list.
+const SECRET = 'capabilityBBBBBBBBBBBBBBBB';
+const ROOT = path.resolve(__dirname, '../../..');
+const files = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory()
+  ? (d.name === '__tests__' || d.name === 'node_modules' ? [] : files(path.join(dir, d.name)))
+  : [path.join(dir, d.name)]));
+
+describe('every capability link is stripped', () => {
+  const NAMES = ['rsvp', 'g', 'vendor', 'helper', 'family', 'portal', 'intake', 'session_id',
+    'docusign_access_token', 'docusign_refresh_token', 'access_token', 'refresh_token', 'token_hash', 'code'];
+
+  it.each(NAMES)('%s, in a query or a hash, through every hook', (name) => {
+    const o = options();
+    ['?', '#', '?a=1&'].forEach((lead) => {
+      const url = `https://app.example.test/${lead}${name}=${SECRET}`;
+      [o.beforeSend({ request: { url } }), o.beforeSendTransaction({ transaction: url }),
+        o.beforeSendSpan({ data: { url } }), o.beforeBreadcrumb({ data: { to: url } })]
+        .forEach((out) => expect(JSON.stringify(out)).not.toContain(SECRET));
+    });
+  });
+
+  it('every /api/public route the server declares loses its code or token', () => {
+    const dir = path.join(ROOT, 'backend/app/routers');
+    const routes = fs.readdirSync(dir).filter((f) => f.endsWith('.py'))
+      .flatMap((f) => [...fs.readFileSync(path.join(dir, f), 'utf8')
+        .matchAll(/@router\.\w+\(\s*"(\/api\/public\/[^"]*)"/g)].map((m) => m[1]))
+      .filter((r) => /\{\w*(code|token)\}/.test(r));
+    expect(routes.length).toBeGreaterThan(0);
+    const leaked = routes.filter((r) => options().beforeSend({
+      request: { url: `https://api.example.test${r.replace(/\{\w*(code|token)\}/, SECRET)}` },
+    }).request.url.includes(SECRET));
+    expect(leaked).toEqual([]);
+  });
+
+  // A NEW PARAMETER CANNOT BE MISSED: every name either shell reads off an
+  // address is a secret (LINK_SECRETS) or is named here as not one.
+  const NOT_SECRET = ['admin', 'answer', 'atab', 'auser', 'authdebug', 'debug', 'demo', 'devrole',
+    'docusign_account_name', 'docusign_connected', 'docusign_expires_in', 'edit', 'elegant', 'email',
+    'embed', 'enginePreview', 'event', 'event_id', 'fee_id', 'focus', 'from', 'guests',
+    'invite-preview', 'kind', 'micdebug', 'mode', 'name', 'neu', 'observatory', 'observe', 'open',
+    'palette', 'parts', 'pass_cancel', 'pass_paid', 'people', 'peoplefixture', 'q', 'qaSeed', 'reply',
+    'shell', 'sim', 'slice', 'splashfull', 'splashhold', 'state', 'stripe_paid', 'tfs', 'theme', 'tid',
+    'voice', 'welcome'];
+
+  const paramsRead = (src) => {
+    const holders = [...src.matchAll(/(\w+)\s*=\s*new URLSearchParams\(/g)].map((m) => `\\b${m[1]}`);
+    const receivers = ['searchParams', 'URLSearchParams\\((?:[^()]|\\([^()]*\\))*\\)\\)?', ...holders];
+    const read = new RegExp(`(?:${receivers.join('|')})\\.(?:get|has)\\(\\s*['"]([\\w-]+)['"]`, 'g');
+    return [...src.matchAll(read)].map((m) => m[1]);
+  };
+
+  it('every link parameter the app reads is classified', () => {
+    const { LINK_SECRETS } = require('../sentry');
+    const read = ['src', 'hostv2/src'].flatMap((d) => files(path.join(ROOT, d)))
+      .filter((f) => /\.(m?js|jsx|tsx?)$/.test(f))
+      .flatMap((f) => paramsRead(fs.readFileSync(f, 'utf8')));
+    // The reader still sees the routing: each page link is found.
+    expect(read).toEqual(expect.arrayContaining(['rsvp', 'g', 'vendor', 'helper', 'family', 'portal', 'intake']));
+    expect([...new Set(read)].filter((n) => !LINK_SECRETS.includes(n) && !NOT_SECRET.includes(n))).toEqual([]);
+  });
+
+  it('PostHog drops every one of them too', () => {
+    const { LINK_SECRETS } = require('../sentry');
+    const { cleanUrl } = require('../analytics');
+    LINK_SECRETS.forEach((name) => ['?', '#'].forEach((lead) => {
+      expect(cleanUrl(`https://app.example.test/x${lead}${name}=${SECRET}`, 'app.example.test')).not.toContain(SECRET);
+    }));
+  });
+});
