@@ -64,6 +64,15 @@ export function peopleOnPlan(event) {
 }
 
 /**
+ * withOwner(row, name) → the row with a new owner. THE one writer of a step's owner: a guestId on the row names the PREVIOUS
+ * person (it beats the name in lib/helperResponsibility), so changing the owner drops it. (review HP M1, 12/25/2026)
+ */
+export function withOwner(row, name) {
+  const { guestId, ...rest } = row || {};
+  return { ...rest, owner: String(name || '').trim() };
+}
+
+/**
  * handOffPart(event, kind, name) → { timeline, count } | null
  * Every OPEN step of that part gets `name` as its owner ('' gives it back to
  * the host). Done steps are untouched. null when the part has no open steps.
@@ -76,7 +85,7 @@ export function handOffPart(event, kind, name) {
     if (isDone(row) || kindOf(event, row) !== kind) return row;
     if (nameOf(row) === who) return row;
     count += 1;
-    return { ...row, owner: who };
+    return withOwner(row, who);
   });
   const any = rows.some((row) => !isDone(row) && kindOf(event, row) === kind);
   return any ? { timeline, count } : null;

@@ -262,7 +262,7 @@ import AfterGuestLines from './AfterGuestLines.jsx';
 import DeviceNotificationsRow from './DeviceNotificationsRow.jsx';
 import { claimCohostInvites, myCohostRoles } from '@app/lib/api/cohosts';
 import { cohostRefusal } from '@app/lib/cohostRoles';
-import { partOwners, peopleOnPlan, handOffPart } from '@app/lib/partOwners';
+import { partOwners, peopleOnPlan, handOffPart, withOwner } from '@app/lib/partOwners';
 import { isMultiDecision, answerList, answerText } from '@app/lib/decisionType';
 import { unfilledBlanks } from '@app/lib/guestFacing';
 import { expectedFromPlanned } from '@app/lib/attendanceModel';
@@ -8949,6 +8949,7 @@ export default function HostShellV2() {
       // to their address, and a recorded handoff lands under "Helpers" in
       // Messages (the ledger's `about`).
       helperId: (opts && opts.helperId) || null,
+      helperLinkMismatch: !!(opts && opts.helperLinkMismatch),   // the server answered for another helper: no Email from this draft
       // THE INVITE ITSELF (owner, live, 11/18/2026): a send recorded from this
       // draft also credits "Send the invite", which reads invitesSentAt alone.
       sendsInvite: !!(opts && opts.sendsInvite),
@@ -9001,7 +9002,7 @@ export default function HostShellV2() {
     const probe = helperMessageFor({ event, profile, helperId, link: '' });
     if (!probe) { toast('Nothing to draft for them yet — add a few more details first.'); return; }
     setHelperOpening({ helperId });
-    let link = ''; let notice = null;
+    let link = ''; let notice = null; let linkMismatch = false;
     try {
       let appUrl = null;
       try { appUrl = publicAppUrl(); } catch { appUrl = null; }
@@ -9012,14 +9013,14 @@ export default function HostShellV2() {
           link = helperPageUrl(appUrl, r.code);
           // The ledger: which helpers have a link. Silent, deduped, and true whether or not the host sends.
           try { const lp = helperLinkPatch(event, helperId); if (Object.keys(lp).length) patchEvent(lp); } catch { /* best-effort; the link itself exists */ }
-        } else notice = helperLinkNotice(r.kind, probe.first);
+        } else { notice = helperLinkNotice(r.kind, probe.first); linkMismatch = r.kind === 'mismatch'; }
       }
     } finally { setHelperOpening(null); }
     const m = helperMessageFor({ event, profile, helperId, link });
     if (!m) return;
     const queue = (queueIds || []).map((id) => helperMessageFor({ event, profile, helperId: id, link: '' })).filter(Boolean)
       .map((q) => ({ title: q.title, name: q.name, helperId: q.helperId }));
-    openDraft(m.title, { subject: m.subject, body: m.body, notice }, queue.length ? queue : null, { helperId });
+    openDraft(m.title, { subject: m.subject, body: m.body, notice }, queue.length ? queue : null, { helperId, helperLinkMismatch: linkMismatch });
   };
   // "Draft helper messages", one click: the first helper's message opens, the
   // rest are queued. Each still goes through the real send/text/email/copy
@@ -11749,7 +11750,7 @@ export default function HostShellV2() {
   // believing the ask has been made.
   const assignTask = (taskId, name) => {
     const who = String(name || '').trim();
-    const tl = (event.timeline || []).map(t => (t && t.id === taskId ? { ...t, owner: who } : t));
+    const tl = (event.timeline || []).map(t => (t && t.id === taskId ? withOwner(t, who) : t));
     const row = (event.timeline || []).find(t => t && t.id === taskId);
     const job = String((row && row.task) || 'that').slice(0, 40);
     setAssignFor(null);
@@ -24828,7 +24829,7 @@ export default function HostShellV2() {
                 ...patch,
               }, say, { noUndo: true });
               const helperReachNow = sheet.helperId ? helperReach(event, sheet.helperId) : null;
-              const helperMailTarget = helperReachNow && helperReachNow.email && isHelperLinkApiConfigured() && session
+              const helperMailTarget = helperReachNow && helperReachNow.email && isHelperLinkApiConfigured() && session && !sheet.helperLinkMismatch
                 ? { to: helperReachNow.email, name: helperReachNow.name, first: helperReachNow.first } : null;
               const sendHelperEmailNow = async () => {
                 if (!helperMailTarget || (helperMail && helperMail.busy)) return;
