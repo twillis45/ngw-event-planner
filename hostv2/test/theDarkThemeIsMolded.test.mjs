@@ -20,7 +20,7 @@ describe('12/24/2026 dark depth rework (Opus + Fable neumorphism reviews)', () =
     for (const [ux, uy] of TOK.rim.fan) { expect(ux).toBeGreaterThanOrEqual(0); expect(uy).toBeGreaterThanOrEqual(0); }
     expect(THEME).toContain('fan(1, isLight ? NEU.edge : NEU.edgeSoft)');
   });
-  it('the dark Money well is dimmer than before (72/52 -> 40/24) and no brighter than light\'s own ink share; light unchanged (88/62)', () => {
+  it('the dark Money well is dimmer than before (72/52 -> 52/38) and no brighter than light\'s own ink share; light unchanged (88/62)', () => {
     expect(TOK.well.dark.inkFrom).toBeLessThan(72); expect(TOK.well.dark.inkTo).toBeLessThan(52);
     expect(TOK.well.dark.inkFrom).toBeGreaterThan(TOK.well.dark.inkTo);
     expect(TOK.well.light).toMatchObject({ inkFrom: 88, inkTo: 62 });

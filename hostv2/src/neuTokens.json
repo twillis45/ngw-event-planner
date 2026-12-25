@@ -672,9 +672,9 @@
       "deepLabel": "page"
     },
     "dark": {
-      "inkFrom": 40,
-      "inkTo": 24,
-      "$dimmed": "72/52 -> 40/24 (owner 12/24/2026, Fable review: the dark Money gauge fill was the brightest slab on screen, bottom band about rgb(175,177,181)). Dark only; light is unchanged.",
+      "inkFrom": 52,
+      "inkTo": 38,
+      "$dimmed": "72/52 -> 52/38 (owner 12/24/2026, Fable review: the dark Money gauge fill was the brightest slab on screen, bottom band about rgb(175,177,181)). 40/24 left 4 of 5 bands under the 3:1 floor on the well (2.96 to 2.02); 38 is the lowest whole share that clears it on the page (3.14). Dark only; light is unchanged.",
       "deepLabel": "ink"
     },
     "height": 190,
