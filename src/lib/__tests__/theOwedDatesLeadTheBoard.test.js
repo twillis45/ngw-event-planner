@@ -30,6 +30,8 @@ describe('owed dates lead the board, asked as a range', () => {
     const top = eventPlan(ev).nextActions[0];
     expect([top.domain, top.route && top.route.focusField]).toEqual(['date', 'event-date']);
     expect(heroAskFor(top, ev)).toBe('Which dates? From – to.');
+    // The hero draws its editor from the DECLARED kind (lib/heroAsk asksForTheStartTime): an owed range declares the day, never the hour, or the headline says dates and the body asks the clock.
+    expect(top.askKind).toBe('date');
     expect(JSON.stringify(eventPlan(ev).nextActions)).not.toMatch(/last day|which day does it end/i);
   });
 

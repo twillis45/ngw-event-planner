@@ -1643,8 +1643,8 @@ export function _eventFoundationActions(event) {
       // The authored ask: the hero would otherwise read the domain and say
       // "Pick the day." over a range.
       ...(datesOwed ? { ask: 'Which dates? From – to.' } : null),
-      // The declared ask kind (cause 1, part 2): the day, else the hour.
-      askKind: !dateSet ? 'date' : 'start-time',
+      // The declared ask kind (cause 1, part 2): the day, else the hour. Days owed declare the DAY too (as phaseProgress's datetime cue does): the hero draws only the hour for 'start-time', under the headline "Which dates? From – to.".
+      askKind: (!dateSet || datesOwed) ? 'date' : 'start-time',
       consequence: datesOwed
         ? 'The stay, the meals for each day, and the budget all count from both ends of the trip.'
         : !dateSet
