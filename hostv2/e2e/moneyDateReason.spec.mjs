@@ -20,6 +20,7 @@
 // plan"; a body-text assertion without it passes on a page that never showed the
 // row. Learned by writing this test the wrong way first.
 import { test, expect, dateIn } from './fixtures.mjs';
+import { loadRootLib } from './rootLibKit.mjs';
 
 const EV = 'test-day-before-vendors';
 
@@ -28,8 +29,14 @@ const isoIn = (days) => {
   return dateIn(Math.round((d - new Date()) / 864e5));
 };
 
+// The sample ticks its pantry run with nothing marked bought, so it reads open (lib/taskEngine stepIsDone, 12/25/2026), ranks as
+// late work and takes the third "Then, in order" place on the wide shell. Mark the plan's lines bought, as her tick would have.
+const pb = await loadRootLib('playbooks/index.js', { bundle: true });
+const BOUGHT = Object.fromEntries(pb.playbookFoodPlan({ id: EV, type: 'Dinner Party', date: isoIn(1), guestEstimate: pb.playbookTypicalGuests('Dinner Party') })
+  .list.map((i) => [i.id, true]));
+
 // A refund window 4 days out — inside the raiser's 14-day window.
-const MONEY_PATCH = { frontedAmount: 1800, moneyDates: { refundDeadline: isoIn(4) } };
+const MONEY_PATCH = { foodGot: BOUGHT, frontedAmount: 1800, moneyDates: { refundDeadline: isoIn(4) } };
 
 const boot = async (page, patch) => {
   await page.addInitScript(([id, p]) => {
