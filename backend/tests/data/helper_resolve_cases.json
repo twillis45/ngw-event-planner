@@ -1,0 +1,17 @@
+{
+  "_source": "ONE table of who a helper row means. Read by backend/tests/test_helper_resolve_parity.py (server _resolve) and hostv2/test/theHelperResolversAgree.test.mjs (client deriveHelperResponsibilities). Rule: guestId wins while that guest exists; else exact full name over the loose first-name rule; else a twin name with a dangling id unlinks. Made-up people only.",
+  "guests": [
+    { "id": "g-avery", "name": "Jordan Avery" },
+    { "id": "g-blake", "name": "Jordan Blake" },
+    { "id": "g-sam1", "name": "Sam Ortiz" },
+    { "id": "g-sam2", "name": "Sam Ortiz" }
+  ],
+  "cases": [
+    { "why": "exact full name beats the loose first-name rule (Blake is not Avery)", "owner": "Jordan Blake", "guestId": null, "expect": "g-blake" },
+    { "why": "an exact name still matches the first of its own", "owner": "Jordan Avery", "guestId": null, "expect": "g-avery" },
+    { "why": "the picked id wins over a different name", "owner": "Jordan Avery", "guestId": "g-blake", "expect": "g-blake" },
+    { "why": "a deleted id with a twin name unlinks", "owner": "Sam Ortiz", "guestId": "g-gone", "expect": null },
+    { "why": "a deleted id with a one-guest name falls back to the name", "owner": "Jordan Blake", "guestId": "g-gone", "expect": "g-blake" },
+    { "why": "a new name is a plain helper", "owner": "Neighbor Ned", "guestId": null, "expect": null }
+  ]
+}

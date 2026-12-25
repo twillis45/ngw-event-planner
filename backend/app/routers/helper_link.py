@@ -159,7 +159,9 @@ def _resolve(name: str, guests: list, guest_id=None):
         same = [g for g in guests if isinstance(g, dict) and str(g.get("name") or "").strip().lower() == typed.lower() and typed]
         if len(same) >= 2:
             return "helper-" + re.sub(r"[^a-z0-9]+", "-", typed.lower()), typed
-    g = _match_guest(guests, typed)
+    # An exact full name wins over the loose first-name rule, across ALL guests (the client's resolveHelper says the same).
+    norm = lambda v: " ".join(str(v or "").lower().split())
+    g = next((x for x in guests if isinstance(x, dict) and typed and norm(x.get("name")) == norm(typed)), None) or _match_guest(guests, typed)
     if g is not None and g.get("id") is not None:
         return str(g.get("id")), str(g.get("name") or typed).strip()
     return "helper-" + re.sub(r"[^a-z0-9]+", "-", typed.lower()), typed
