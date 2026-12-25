@@ -155,8 +155,26 @@ const scrollUnder = (page, x, y, dx, dy) =>
 export async function touchScroll(page, x, y, dy) {
   if (page.context().browser().browserType().name() !== 'chromium') return scrollUnder(page, x, y, 0, dy);
   const cdp = await page.context().newCDPSession(page);
+  const scrolled = () => page.evaluate(() => [...document.querySelectorAll('*')].reduce((n, e) => n + e.scrollTop, 0));
+  const before = await scrolled();
   await cdp.send('Input.synthesizeScrollGesture', { x, y, yDistance: -dy, gestureSourceType: 'touch', speed: 3000 });
   await cdp.detach();
+  // This Chromium build (headless, chromium-1255) accepts that gesture and scrolls nothing, on any page (measured 12/24/2026,
+  // PT-packet). A gesture that moved nothing is not a swipe the page failed: send the same swipe as a real finger.
+  if (await scrolled() === before) await fingerSwipe(page, x, y, dy);
+}
+
+/** A swipe of `dy` px (positive = the page moves down) as a finger drags it: touchStart, small touchMove steps, touchEnd.
+ *  The drag is centered on (x, y) and covers at most half the viewport's height, so it never starts or ends on the screen's edge
+ *  (measured 12/24/2026: a drag that ends on the top edge scrolls nothing). The caller repeats it until the page stops moving. */
+const SWIPE_STEP_PX = 40; // measured 12/24/2026: a drag in steps this size scrolls; one in steps of ~70px did not (iPad landscape)
+async function fingerSwipe(page, x, y, dy) {
+  const travel = Math.min(dy, page.viewportSize().height / 2), from = y + travel / 2;
+  const steps = Math.ceil(travel / SWIPE_STEP_PX), step = travel / steps;
+  const f = await finger(page);
+  await f.down(x, from);
+  for (let i = 1; i <= steps; i++) await f.move(x, from - step * i);
+  await f.up(); await f.detach();
 }
 
 /** A finger on the screen, in every engine. down/move/up take page coordinates.
