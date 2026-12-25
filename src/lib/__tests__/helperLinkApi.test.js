@@ -41,6 +41,14 @@ describe('helper link client — configured', () => {
     expect(JSON.parse(init.body)).toEqual({ helper_name: 'Jordan Avery' });
   });
 
+  test('a mint for a picked guest is refused when the server answers for a different helper (an old backend that ignores helper_id)', async () => {
+    global.fetch = jest.fn(async () => reply(200, { ok: true, code: CODE, helper_key: 'g-first-twin' }));
+    await expect(mod.mintHelperLinkResult('e1', 'Sam Ortiz', 'g-second-twin')).resolves.toEqual({ ok: false, kind: 'mismatch', status: 200 });
+    global.fetch = jest.fn(async () => reply(200, { ok: true, code: CODE, helper_key: 'g-second-twin' }));
+    await expect(mod.mintHelperLinkResult('e1', 'Sam Ortiz', 'g-second-twin')).resolves.toEqual({ ok: true, code: CODE, helperKey: 'g-second-twin' });
+    expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual({ helper_name: 'Sam Ortiz', helper_id: 'g-second-twin' });
+  });
+
   test('each failure has its own kind — never a code, never pass-required', async () => {
     for (const [status, kind] of [[401, 'signed-out'], [404, 'not-found'], [500, 'failed'], [402, 'failed']]) {
       global.fetch = jest.fn(async () => reply(status, { detail: 'x' }));

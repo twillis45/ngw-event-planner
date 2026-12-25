@@ -57,6 +57,9 @@ export async function mintHelperLinkResult(eventId, helperName, helperId) {
     }
     try {
       const data = await res.json();
+      // An old backend ignores helper_id and answers for the FIRST guest with that name. A link for a different helper than the one
+      // asked for is never handed over (review HP M3, 12/25/2026): deploy the backend first, and until then this refuses.
+      if (data && data.ok && data.code && helperId && data.helper_key && String(data.helper_key) !== String(helperId)) return { ok: false, kind: 'mismatch', status };
       if (data && data.ok && data.code) return { ok: true, code: data.code, helperKey: data.helper_key || null };
     } catch { /* unreadable 2xx is still not a code */ }
     return { ok: false, kind: 'failed', status };
