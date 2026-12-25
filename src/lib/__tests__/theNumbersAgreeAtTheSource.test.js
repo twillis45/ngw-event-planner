@@ -130,8 +130,16 @@ test('#5: no money figure is called "left to spend"', () => {
 // saves it on the event as `checklistCount`, and the family page prints that.
 test('#35: the checklist count is one reader, the host sheet’s own formula', () => {
   const { checklistProgress, timelineStepResolved } = require('../taskEngine');
+  // A ticked buy step is done only while its lines are bought (12/25/2026), and the samples carry ticks without the
+  // bought marks. The sweep ticks each one through the product's own write (lib/stepToggle), which marks them.
+  const { stepToggleEdit } = require('../stepToggle');
+  const ticked = (raw) => (raw.timeline || []).reduce((ev, t, i) => {
+    if (!t || !t.done || t.retired) return ev;
+    const open = { ...ev, timeline: ev.timeline.map((x, ix) => (ix === i ? { ...x, done: false } : x)) };
+    return { ...open, ...stepToggleEdit(open, i, (pbm.playbookFoodPlan(open) || {}).list).patch };
+  }, raw);
   const bad = []; const seen = [];
-  for (const ev of events()) {
+  for (const ev of events().map(ticked)) {
     seen.push(ev.id);
     const live = (ev.timeline || []).filter((t) => t && !t.retired);
     const open = live.filter((t) => !t.done && !timelineStepResolved(ev, t)).length;
@@ -142,6 +150,11 @@ test('#35: the checklist count is one reader, the host sheet’s own formula', (
   expect(bad).toEqual([]);
   expect(seen.length).toBe(events().length); // floor: every event was checked
   expect(seen).toContain('ev-x-wanda');
+  // Without those marks the same tick reads open, so the count is lower: never the raw stored tick.
+  const { shopTickContradicted } = require('../shopTaskItems');
+  const unmarked = events().filter((raw) => (raw.timeline || []).some((t) => shopTickContradicted(raw, t)));
+  expect(unmarked.length).toBeGreaterThan(0);
+  for (const raw of unmarked) expect(checklistProgress(raw).done).toBeLessThan(checklistProgress(ticked(raw)).done);
   const ev = { id: 'c', type: 'Birthday', timeline: [
     { id: 'a', task: 'Pick up the cake', done: true },
     { id: 'b', task: 'Hang the lights' },

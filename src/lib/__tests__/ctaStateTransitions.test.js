@@ -9,6 +9,8 @@ import { eventPlan, selectEventNextAction } from '../../CommandCenter';
 import { buildExperienceContext } from '../experienceContext';
 import { rainPlanGap, RAIN_PLAN_TARGET } from '../weather';
 import { confirmationActionsFor } from '../vendorBriefConfirm';
+import { stepToggleEdit } from '../stepToggle';
+import { playbookFoodPlan } from '../playbooks';
 
 beforeEach(() => { try { localStorage.clear(); } catch {} });
 
@@ -145,7 +147,7 @@ describe('vendor confirmation actions are self-clearing', () => {
 
 // ── 8. Task/checklist: completing the driving task stops it driving ────────────
 describe('task completion advances the task CTA', () => {
-  const withTasks = (t1Done) => host({
+  const stored = (t1Done) => host({
     guestMode: 'count', guestCount: 40, guestEstimate: 40, totalBudget: 1500,
     foodPlanChoice: 'potluck',
     venue: 'Backyard', venueKind: 'home', venueCity: 'Alexandria, VA',
@@ -156,11 +158,17 @@ describe('task completion advances the task CTA', () => {
     ],
   });
 
+  // "Done" is what the product writes when she ticks it (lib/stepToggle): the step, and the ice marked bought.
+  const withTasks = (t1Done) => {
+    const ev = stored(false);
+    return t1Done ? { ...ev, ...stepToggleEdit(ev, 0, playbookFoodPlan(ev).list).patch } : ev;
+  };
+  const targetsT1 = (plan) => (plan.nextActions || []).some(a =>
+    (a.primaryRoute && a.primaryRoute.taskId === 't1') || /buy the ice/i.test(a.title || ''));
+
   test('a completed task never remains the CTA target', () => {
     const before = eventPlan(withTasks(false));
     const after  = eventPlan(withTasks(true));
-    const targetsT1 = (plan) => (plan.nextActions || []).some(a =>
-      (a.primaryRoute && a.primaryRoute.taskId === 't1') || /buy the ice/i.test(a.title || ''));
     // Whether or not t1 drives the top action before, it must NOT after completion.
     expect(targetsT1(after)).toBe(false);
     // and the single next-action voice still answers with a real route (the
@@ -169,6 +177,10 @@ describe('task completion advances the task CTA', () => {
     const na = selectEventNextAction(withTasks(true));
     expect(na && na.primaryRoute && na.primaryRoute.tab).toBeTruthy();
     expect(before).toBeTruthy();
+  });
+
+  test('a ticked buy step whose ice is not marked bought is still the CTA target (12/25/2026)', () => {
+    expect(targetsT1(eventPlan(stored(true)))).toBe(true);
   });
 });
 
