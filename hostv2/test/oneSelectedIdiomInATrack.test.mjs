@@ -67,8 +67,9 @@ describe('the small recipe is the one other look, and the file says so', () => {
 
 describe('Guests rows under a reply filter: raised, in one well', () => {
   const css = read('neu-guest-rows.css');
-  it('the row is raised from the existing raise token', () => {
-    expect(css).toMatch(/\.neu-g-room\.is-rows \.row\.guest\{[^}]*box-shadow:var\(--neu-key-raised, var\(--neu-raise-sm\)\)/);
+  it('a coming row is raised from the existing raise token, a no-reply row is pressed in by the press token (the raise follows the reply)', () => {
+    expect(css).toMatch(/\.neu-g-room\.is-rows \.row\.guest:has\(\.tok\.r-yes\)\{[^}]*box-shadow:var\(--neu-key-raised, var\(--neu-raise-sm\)\)/);
+    expect(css).toMatch(/\.neu-g-room\.is-rows \.row\.guest:has\(\.tok\.r-pending\)\{[^}]*box-shadow:var\(--neu-press\)/);
   });
   it('the group inside the room is flat (the room is the one well)', () => {
     expect(css).toMatch(/\.neu-g-room\.is-rows \.grp\{[^}]*box-shadow:none/);
