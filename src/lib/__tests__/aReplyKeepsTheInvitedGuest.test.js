@@ -199,3 +199,24 @@ test('sweep: every email to a guest names her row, so it carries her own reply l
 // The invite page sending her link's token with every reply (it was sent only
 // when the host's row had a name) is a BEHAVIOR claim: it is proved in the
 // browser, e2e/aReplyKeepsTheInvitedGuest.spec.mjs.
+
+// Her link now fills her form with the contact the host has (owner, 12/25/2026), so most replies send it straight back.
+describe('her own details sent back unchanged', () => {
+  const unchanged = (phone) => ({ name: 'Margaret Allen', rsvp: 'Yes', guestId: 'g-mag', idempotencyKey: 'k1',
+    email: 'margaret.allen@example.com', phone });
+
+  test.each(['(555) 010-0101', '5550100101', ''])('no second row, nothing wiped, nothing to ask (phone sent as %j)', (phone) => {
+    const { guests, added } = mergeGuestReplies(LIST(), [unchanged(phone)]);
+    expect(added).toBe(0);
+    expect(guests).toHaveLength(3);
+    expect(guests[0]).toMatchObject({ email: 'margaret.allen@example.com', phone: '(555) 010-0101' });
+    expect(guests[0].repliedAs).toBeUndefined();
+    expect(guests[0].contactFromReply).toBeUndefined();
+  });
+
+  test('deleting that reply leaves the host’s own email and phone on the list', () => {
+    const sent = mergeGuestReplies(LIST(), [unchanged('(555) 010-0101')]).guests;
+    const { guests } = mergeGuestReplies(sent, [{ name: 'Margaret Allen', guestId: 'g-mag', idempotencyKey: 'k1', withdrawn: true }]);
+    expect(guests[0]).toMatchObject({ email: 'margaret.allen@example.com', phone: '(555) 010-0101' });
+  });
+});

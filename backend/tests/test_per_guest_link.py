@@ -32,7 +32,9 @@ from app.routers import rsvp as R
 CODE = "c" * 22
 NOW = datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc)
 TOKEN = "t" * 22
-GUESTS = [{"id": "g1", "name": "Rosa  Lane", "email": "rosa@example.com"}, {"id": "g2", "name": "Bo Reed", "email": "bo@example.com"}]
+GUESTS = [{"id": "g1", "name": "Rosa  Lane", "email": "rosa@example.com", "phone": "(555) 010-2030", "address": "1 Made Up Rd",
+           "needs": "Peanut", "partyNotes": "host note"},
+          {"id": "g2", "name": "Bo Reed", "email": "bo@example.com", "phone": "(555) 010-9999"}]
 
 
 # ── The send: her invite carries her link ────────────────────────────────────
@@ -193,20 +195,45 @@ def page(db, g):
     return _with(db, lambda: R.public_invite(CODE, REQ, g=g))
 
 
-def test_her_link_greets_her_by_the_name_the_host_has_for_her():
+# THE RULE (owner, 12/25/2026: "just like we pulled the name into the invite we
+# should also pull contact info we have"): a VALID personal link returns that one
+# guest's own name, phone and email, and nothing else. Before that ruling it was
+# the name only.
+def test_her_link_returns_her_own_name_phone_and_email_and_nothing_else():
     out = page(PubDb(), TOKEN)
-    assert out["event"]["guest"] == {"name": "Rosa Lane"}
-    assert "email" not in json.dumps(out["event"]["guest"])
+    assert out["event"]["guest"] == {"name": "Rosa Lane", "phone": "(555) 010-2030", "email": "rosa@example.com"}
+    blob = json.dumps(out)
+    for other in ("bo@example.com", "010-9999", "Bo Reed", "Made Up Rd", "Peanut", "host note"):
+        assert other not in blob
 
 
-def test_the_shared_link_and_an_unknown_or_foreign_token_name_nobody():
-    assert "guest" not in page(PubDb(), None)["event"]
-    assert "guest" not in page(PubDb(), "u" * 22)["event"]
-    # A real token, but minted for another event: names nobody here.
-    assert "guest" not in page(PubDb(links={(TOKEN, "ev-other"): "g1"}), TOKEN)["event"]
-    # A guest the host has since taken off the list: nobody.
-    assert "guest" not in page(PubDb(links={(TOKEN, "ev-1"): "g-gone"}), TOKEN)["event"]
-    assert "guest" not in page(PubDb(table=False), TOKEN)["event"]
+def test_a_field_the_host_does_not_have_is_left_out(monkeypatch):
+    monkeypatch.setitem(GUESTS[0], "phone", "  ")
+    monkeypatch.delitem(GUESTS[0], "email")
+    assert page(PubDb(), TOKEN)["event"]["guest"] == {"name": "Rosa Lane"}
+
+
+def test_the_shared_link_and_an_unknown_or_foreign_token_give_nothing():
+    no_one = [
+        page(PubDb(), None),                                        # the plain event link
+        page(PubDb(), "u" * 22),                                    # an unknown token
+        page(PubDb(), "short"),
+        page(PubDb(links={(TOKEN, "ev-other"): "g1"}), TOKEN),      # a real token, minted for another event
+        page(PubDb(links={(TOKEN, "ev-1"): "g-gone"}), TOKEN),      # a guest since taken off the list
+        page(PubDb(table=False), TOKEN),
+    ]
+    for out in no_one:
+        assert "guest" not in out["event"]
+        blob = json.dumps(out)
+        assert "@example.com" not in blob and "555" not in blob and "Rosa" not in blob
+
+
+def test_an_answer_with_her_contact_is_not_kept_by_the_browser():
+    class Res:
+        headers = {}
+    Res.headers = {}
+    _with(PubDb(), lambda: R.public_invite(CODE, REQ, g=TOKEN, response=Res))
+    assert Res.headers.get("Cache-Control") == "no-store"
 
 
 def reply(db, name, token):

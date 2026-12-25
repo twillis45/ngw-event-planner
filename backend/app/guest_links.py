@@ -48,7 +48,8 @@ async def link_token(conn, event_id: str, data, guest_id) -> Optional[str]:
 
 async def guest_for_token(conn, event_id: str, data, token) -> Optional[dict]:
     """The guest a link names, ONLY within this event and only while she is still
-    on its list: {id, name}. None for anything else."""
+    on its list: {id, name, phone, email}, each as her own row has it (blank when
+    it has none). None for anything else."""
     t = str(token or "")
     if not (MIN_TOKEN <= len(t) <= MAX_TOKEN) or not await _ready(conn):
         return None
@@ -57,7 +58,8 @@ async def guest_for_token(conn, event_id: str, data, token) -> Optional[dict]:
     g = guest_in(data, gid) if gid else None
     if not g:
         return None
-    return {"id": str(g["id"]), "name": " ".join(str(g.get("name") or "").split())}
+    return {"id": str(g["id"]), "name": " ".join(str(g.get("name") or "").split()),
+            "phone": str(g.get("phone") or "").strip(), "email": str(g.get("email") or "").strip()}
 
 
 def her_link_in(text: str, rsvp_code, token) -> str:

@@ -18,7 +18,9 @@ Security model:
   - The event_id is ALWAYS resolved from rsvp_code server-side. A client-supplied
     event_id is never trusted.
   - The public invite resolver returns ONLY whitelisted display fields — never
-    guests, budget, vendors, host PII, notes, or the raw event blob.
+    the guest list, budget, vendors, host PII, notes, or the raw event blob.
+    The one exception: a VALID personal link (?g=) also returns that one guest's
+    own name, phone and email (owner, 12/25/2026), and no one else's.
   - Both public endpoints are rate-limited (per-IP and per-rsvp_code) and cap free-
     text field lengths.
   - The host read-back is gated by require_planner + studio-scoped event access.
@@ -30,7 +32,7 @@ import time
 import re
 from typing import Optional, Literal
 
-from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Request, Response
 from pydantic import BaseModel, Field, field_validator
 
 from ..going_count import going_count
@@ -496,11 +498,13 @@ async def _linked_guest(conn, event_id, token):
 
 
 @router.get("/api/public/invite/{rsvp_code}")
-async def public_invite(rsvp_code: str, request: Request, g: Optional[str] = None):
+async def public_invite(rsvp_code: str, request: Request, g: Optional[str] = None, response: Response = None):
     """Resolve an event to PUBLIC display fields only. No auth. Rate-limited per IP.
 
     This is what lets a STRANGER'S browser (with no local copy of the event) render
-    the RSVP form. Never returns host PII, guests, budget, vendors, or notes.
+    the RSVP form. Never returns host PII, the guest list, budget, vendors, or
+    notes. With a valid personal link it adds that one guest's own name, phone
+    and email, so her form is filled in.
     """
     rsvp_code = (rsvp_code or "")[:MAX_CODE]
     _enforce(request, rsvp_code, per_code=False)
@@ -509,11 +513,16 @@ async def public_invite(rsvp_code: str, request: Request, g: Optional[str] = Non
         resolved = await _resolve_event(conn, rsvp_code)
         if resolved and "goingCount" in resolved[1]:
             resolved[1]["goingCount"] = await _going_count(conn, resolved[0], resolved[1]["goingCount"])
-        # HER OWN LINK greets her by the name the host has for her, and only
-        # that: never her email, phone or anyone else on the list.
+        # HER OWN LINK fills in the name, phone and email the host has for her
+        # (owner, 12/25/2026). Only hers, only what is on file, only for a valid
+        # token of this event: never anyone else on the list, never another field
+        # of her row. An answer that carries them is not to be stored.
         guest = await _linked_guest(conn, resolved[0], g) if resolved else None
-        if guest and guest["name"]:
-            resolved[1]["guest"] = {"name": guest["name"][:MAX_NAME]}
+        own = {k: guest[k][:n] for k, n in (("name", MAX_NAME), ("phone", MAX_CONTACT), ("email", MAX_CONTACT)) if guest[k]} if guest else {}
+        if own:
+            resolved[1]["guest"] = own
+            if response is not None:
+                response.headers["Cache-Control"] = "no-store"
     if not resolved:
         raise HTTPException(404, "invite not found")
     _event_id, public = resolved

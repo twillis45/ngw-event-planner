@@ -272,14 +272,19 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
   );
   const [guestName, setGuestName] = useState('');
   const linkedName = (linkToken && event && event.guest && String(event.guest.name || '').trim()) || '';
-  // Filled in once, from her link; she can still change it (a nickname, a typo
-  // the host made). Her row is found by the link, not by what is typed.
+  // Her name, and the phone and email on file (owner, 12/25/2026), filled in
+  // once from her link, into empty fields only; she can still change them (a
+  // nickname, a typo the host made). Her row is found by the link, not by what
+  // is typed. A reply she already sent replaces all of it (fillFromReply).
+  const linkedGuest = (linkToken && event && event.guest) || null;
   const filledRef = useRef(false);
   useEffect(() => {
-    if (!linkedName || filledRef.current) return;
+    if (!linkedGuest || filledRef.current) return;
     filledRef.current = true;
     setGuestName((n) => n || linkedName);
-  }, [linkedName]);
+    setContactPhone((v) => v || phoneForStore(linkedGuest.phone || ''));
+    setContactEmail((v) => v || String(linkedGuest.email || ''));
+  }, [linkedGuest, linkedName]);
   // A reply tapped in the invite EMAIL (backend invite_email: Yes / Can't make
   // it / Maybe) arrives as ?reply=; it only PRESELECTS. Nothing is sent until
   // the guest adds a name and taps send. Anything else picks nothing.
