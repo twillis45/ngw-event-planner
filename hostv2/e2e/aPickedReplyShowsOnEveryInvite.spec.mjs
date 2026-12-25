@@ -165,12 +165,8 @@ test.describe('on a phone, through her own link', () => {
           }
           return r.fulfill({ json: { ok: true } });
         });
-        // The open reply form is capped at 1400px and, fully expanded on a phone, is longer than that: its foot is clipped under the
-        // next card (found 12/25/2026, reported, not this spec's subject). This spec reads fills, so the cap is lifted to reach them.
-        const uncap = () => page.locator('.inv2-more').evaluate((el) => { el.style.maxHeight = 'none'; });
         await page.goto(`./?rsvp=${CODE}&g=${TOKEN}`);
         await page.locator(REPLIES).first().tap();
-        await uncap();
         await page.getByRole('button', { name: 'Add dietary or access needs' }).tap();
         await page.getByRole('button', { name: 'Add a plus-one' }).tap();
         // One tap in every other group (the reply and the plus-one are picked above).
@@ -190,7 +186,6 @@ test.describe('on a phone, through her own link', () => {
         await expect.poll(() => !!sent).toBe(true);
         await page.reload();
         await page.getByRole('button', { name: 'Change my answer' }).tap();
-        await uncap();
         await everyPickShows(page, where + ', reloaded');
       });
     }

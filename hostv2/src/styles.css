@@ -3229,8 +3229,12 @@ button:disabled, .cta:disabled{ pointer-events:none; }
    fallback. */
 .inv2-more{ opacity:0; max-height:0; overflow:hidden; overflow:clip;
   transition:opacity var(--ms-slow) var(--ease-standard), max-height var(--ms-slow) var(--ease-standard); }
-.inv2-more.open{ opacity:1; max-height:1400px; }
-@media (prefers-reduced-motion: reduce){ .inv2-more{ transition:none; } }
+.inv2-more.open{ opacity:1; max-height:1400px; animation:reveal-uncap 0s var(--ms-slow) forwards; }
+/* 1400px is only how far the opening travels, never how tall the form may be
+   (12/25/2026): a full reply on a phone is longer, and "Send my reply" was cut
+   off where no finger could reach it. The cap comes off when the opening ends
+   (reveal-uncap, shared with the vendor fold); with no motion, at once. */
+@media (prefers-reduced-motion: reduce){ .inv2-more{ transition:none; } .inv2-more.open{ max-height:none; animation:none; } }
 
 /* ── THE REPLY IS THE PRIMARY ACTION (owner, 11/11/2026) ──────────────────────
    Three outlined chips, wrapping onto two rows on a phone, weighed less than the
@@ -3757,7 +3761,7 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
    2400 -> 2470 on 11/29/2026 (type parity): the owner-approved type scale
    (15px labels, 13px pills) made the tallest seeded fold 2451px, from 2381.
    The cap keeps the old cap's 19px over the measured fold. */
-.vcard.open .vc-more{max-height:2470px; opacity:1; animation:vc-uncap 0s var(--ms-slow) forwards}
+.vcard.open .vc-more{max-height:2470px; opacity:1; animation:reveal-uncap 0s var(--ms-slow) forwards}
 /* THE CAP COMES OFF ONCE THE CARD IS OPEN (11/23/2026). 2400px clipped a
    FOURTH time, and this time nothing could see it: with "Send … the details"
    open, a caterer's fold measured scrollHeight 3054 at 390px, so "Mark it
@@ -3769,7 +3773,7 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
    a pasted reply) is never cut off again. Closing snaps shut instead of
    easing from 2400px, which is what it already looked like for any card
    shorter than the cap. */
-@keyframes vc-uncap{to{max-height:none}}
+@keyframes reveal-uncap{to{max-height:none}}
 
 /* ── THE DETAIL USES THE DEAD THIRD (vendors ruling clause 6) ────────────────
    At desktop the sheet had a third of its width doing nothing while an opened
