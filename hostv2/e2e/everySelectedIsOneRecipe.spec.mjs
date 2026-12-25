@@ -18,12 +18,12 @@
 // sibling) fails first. RED-PROOF: OS_REDPROOF=1 strips the selected look from the first control found; the spec must fail naming it.
 // Numbers go to review-artifacts/one-selected/measure-<w>-<theme>.json. OS_REPORT=1 surveys without failing.
 import fs from 'node:fs';
-import { test, expect, settled } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 import { AHEAD } from './phoneSweepKit.mjs';
 
 const OUT = new URL('../review-artifacts/one-selected/', import.meta.url).pathname;
 fs.mkdirSync(OUT, { recursive: true });
-const EXC = JSON.parse(fs.readFileSync(new URL('../test/selectedExceptions.json', import.meta.url), 'utf8')).exceptions.map((e) => e.selector).filter(Boolean);
+const EXC = JSON.parse(fs.readFileSync(new URL('../test/selectedExceptions.json', import.meta.url), 'utf8')).exceptions.filter((e) => e.selector);   // { selector, unless? }: an element is excepted when it matches selector and not unless (Money's .neu-wv tabs are tracks, owner 12/24/2026)
 const REPORT = !!process.env.OS_REPORT;
 const PHASE = process.env.OS_PHASE || 'after';
 const PARTS = ['venue', 'guests', 'food', 'budget', 'vendors', 'space', 'seating', 'decisions', 'tasks', 'calendar', 'risks', 'messages', 'split', 'meaning', 'family', 'cohosts', 'ask', 'help', 'settings', 'pass'];
@@ -67,7 +67,7 @@ const collect = ({ exc, redproof, big, track }) => {
     const sig = sigOf(el); const lab = (el.getAttribute('aria-label') || el.innerText || el.getAttribute('data-shell-place') || '').trim().replace(/\s+/g, ' ').slice(0, 24);
     const sibs = [...(el.parentElement ? el.parentElement.children : [])].filter((s) => s !== el && s.tagName === el.tagName && !isSel(s) && vis(s));
     const sib = sibs.find((s) => sigOf(s) === sig.replace(/\[(aria-pressed|aria-selected|aria-checked|aria-current)\]/g, (m) => m)) || sibs[0] || null;
-    const excepted = exc.find((x) => { try { return el.matches(x); } catch (_) { return false; } }) || null;
+    const excepted = exc.find((x) => { try { return el.matches(x.selector) && !(x.unless && el.matches(x.unless)); } catch (_) { return false; } }) || null;
     const k = sig + '|' + (el.closest('[data-shell-view],[role="dialog"]') ? (el.closest('[data-shell-view],[role="dialog"]').getAttribute('data-shell-view') || 'dlg') : '') + '|' + lab;
     if (seen.has(k)) continue; seen.add(k);
     if (redproof && !out.length && !excepted) { el.style.setProperty('box-shadow', 'none', 'important'); el.style.setProperty('background', 'transparent', 'important'); el.setAttribute('data-os-redproof', '1'); }
@@ -128,6 +128,13 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) {
       if (await page.locator('[role="dialog"][aria-modal="true"]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
     }
     await go('day'); await here('the-day');
+    // Money's "The well / Line by line" tabs (role=tab, .neu-wv): a key in a carved track, judged like the other tracks (owner 12/24/2026, item 4). Both tabs are selected in turn.
+    if (await openSectionByName(page, 'Your money', { timeout: 6000 }).then(() => true, () => false)) {
+      await page.waitForTimeout(600); await here('money-well');
+      const lines = page.locator('[data-money-views] [role="tab"]').nth(1);
+      if (await lines.count()) { await lines.click(); await page.waitForTimeout(600); await here('money-lines'); }
+      await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    }
     await go('after'); await here('after');
     await go('next');
     const search = page.getByRole('button', { name: /^Search/ }).first();

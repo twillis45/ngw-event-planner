@@ -2,6 +2,7 @@
  "exceptions": [
   {
    "selector": "[role=\"tab\"]",
+   "unless": ".neu-wv",
    "reason": "A tab is the place you are, not an option in a group: it stays pressed in with its blue light (neu-states.css), and a left bar on a tab strip is the wrong shape. OWNER 12/24/2026, via the Opus and Fable nav-bar reviews: no bar (UX_12: no eyebrows); the phone bottom tabs are one pressed pill."
   },
   {

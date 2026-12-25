@@ -136,7 +136,7 @@
    lines (MN6); a picked band stands, the rest step back. */
 [data-neu] .neu-well-views{ display:flex; gap:4px; padding:4px; margin:0 0 var(--sp-3); border-radius:var(--neu-r-pill, 999px); box-shadow:var(--neu-carve); width:max-content; }
 [data-neu] .neu-wv{ border:0; background:transparent; font:inherit; font-size:13px; color:var(--neu-c-ink2); padding:8px 16px; border-radius:var(--neu-r-pill, 999px); cursor:pointer; }
-[data-neu] .neu-wv.on{ color:var(--neu-c-ink); font-weight:600; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-wv.on{ color:var(--neu-c-ink); font-weight:600; background:var(--neu-c-page); }   /* selected look: the ring on this flat face, from the recipe (neu-selected.css, a track key) */
 [data-neu] .neu-band{ cursor:pointer; transition:opacity var(--ms-base) ease; }
 [data-neu] .neu-band.is-dim, [data-neu] .neu-well-legend li.is-dim{ opacity:.32; }
 [data-neu] .neu-well-legend li button{ all:unset; display:flex; align-items:center; gap:10px; width:100%; cursor:pointer; }
