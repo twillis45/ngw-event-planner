@@ -27,7 +27,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import { settled, dateIn, openSectionByName, turnTo } from './fixtures.mjs';
-import { PNG, ratio, rgbOf, selectedRingOf } from './a11yKit.mjs';
+import { PNG, ratio, rgbOf, selectedRingOf, SELECTED_INK_FLOOR } from './a11yKit.mjs';
 
 const RING_PX = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8')).selGlow.ring;   // one source: the ring's width
 
@@ -133,7 +133,7 @@ const SIBLINGS_MIN = 3;
 const MAX_TINT = 1.10;
 
 // every check runs (expect.soft) so one run lists everything that is wrong, not only the first
-const expectClear = (m, who) => {
+const expectClear = (theme, m, who) => {
   const none = /^(none|normal)$/.test(m.cueContent || 'none');
   // THE FLOOR IS 3 IN BOTH THEMES (WCAG 1.4.11). The 12/15/2026 owner exception (light 2.0, "exception for blue, it should match accent color") was for the accent BAR on the light
   // plate (2.16:1); the ring in light paints accentInk (neuTokens.selGlow.color.light, owner 12/19/2026 "more saturated for light"), whose weakest side the token math puts at 3.3 to 3.5.
@@ -147,10 +147,14 @@ const expectClear = (m, who) => {
     ['the ring, weakest side, vs its own fill >= ' + barFloor + ' (is ' + m.markVsFill + ')', m.markVsFill >= barFloor],
     ['at least ' + SIBLINGS_MIN + ' unselected siblings were measured (is ' + m.siblingsMeasured + ')', m.siblingsMeasured >= SIBLINGS_MIN],
     ['every measured ratio is a number', [m.markVsRail, m.markVsFill, m.markVsSiblingsMin, m.fillVsRail, m.textVsFill].every(Number.isFinite)],
-    ['the ring, weakest side, vs every unselected sibling >= ' + barFloor + ' (is ' + m.markVsSiblingsMin + ')', m.markVsSiblingsMin >= barFloor],
+    // REPLACED (owner 12/25/2026, "do the recommendations"): the ring was compared with an unselected sibling's SAME-side edge pixel. That pixel is the sibling's raised bevel rim, a shadow gradient near the
+    // plate luminance (measured 1.08 to 1.73), not a boundary the ring has to stand out from. The ring is held >= 3 against the rail it sits on and against its own fill (both checks above), which is
+    // what WCAG 1.4.11 asks of a non-text indicator; siblings are still measured and logged (markVsSiblingsMin, closestSibling) for the audit.
     ['the cue is not too loud: painted cue share of the box <= the ring\'s own perimeter share ' + m.ringShare + ' (is ' + m.markShare + ')', m.markShare <= m.ringShare],
     ['the fill is not too loud: selected fill vs the rail <= ' + MAX_TINT + ' (is ' + m.fillVsRail + ')', m.fillVsRail <= MAX_TINT],
-    ['selected text on its own fill >= 4.5 (is ' + m.textVsFill + ')', m.textVsFill >= 4.5],
+    // THE INK FLOOR IS THE OWNER'S, ONCE (ruling 12/15/2026 19:24, commit a88635a40; selectedInkFloor.mjs): the selected label reads --neu-c-selected-ink, an owner-accepted 4.2 on the pressed face in light (the
+    // bare well plate under it is 4.28, so 4.5 is not reachable), 4.5 in dark. Light measures 4.21 with the glow kept off the label (selGlow.spread.light -10): a 0.01 margin, so a glow that creeps back fails here.
+    ['selected text on its own fill >= ' + SELECTED_INK_FLOOR[theme] + ' (is ' + m.textVsFill + ')', m.textVsFill >= SELECTED_INK_FLOOR[theme]],
   ];
   expect.soft(checks.filter((c) => !c[1]).map((c) => c[0]), who + ' ' + JSON.stringify(m)).toEqual([]);
 };
@@ -199,7 +203,7 @@ for (const [tag, vp, touch] of VPS) {
       let m = measure(got, 'row'); log('next-step-row', m);
       await page.screenshot({ path: `${SHOTS}${PHASE}-${tag}-${theme}-next.png` });
       expect(m.selected, who + ' Next step is the selected place').toEqual(['next']);
-      expectClear(m, who + ' next-step row');
+      expectClear(theme, m, who + ' next-step row');
       expect((await read(page, TILE)).list.filter((i) => i.on).length, who + ' no tile is selected while a place is').toBe(0);
 
       // 2. Your plan (a tap on iPad, a click on the desktop)
@@ -210,7 +214,7 @@ for (const [tag, vp, touch] of VPS) {
       await page.screenshot({ path: `${SHOTS}${PHASE}-${tag}-${theme}-plan.png` });
       await page.locator(ROW).first().screenshot({ path: `${SHOTS}${PHASE}-${tag}-${theme}-rows.png` }).catch(() => {});
       expect(m.selected, who + ' Your plan is the selected place').toEqual(['plan']);
-      expectClear(m, who + ' your-plan row');
+      expectClear(theme, m, who + ' your-plan row');
       await hoverAndFocus(page, ROW, 'row', 'plan', who + ' row');
 
       // 3. a part open (Money): the tile is selected, no place is. (Your plan hides the tiles, the keys live on its board, so go back to Next step first.)
@@ -223,7 +227,7 @@ for (const [tag, vp, touch] of VPS) {
       await page.screenshot({ path: `${SHOTS}${PHASE}-${tag}-${theme}-money.png` });
       await page.locator('.srail').first().screenshot({ path: `${SHOTS}${PHASE}-${tag}-${theme}-tiles.png` }).catch(() => {});
       expect(m.selected, who + ' Money (data-side-section budget) is the one selected tile').toEqual(['budget']);
-      expectClear(m, who + ' money tile');
+      expectClear(theme, m, who + ' money tile');
       await hoverAndFocus(page, TILE, 'tile', 'money', who + ' tile');
       await ctx.close();
     });
@@ -238,7 +242,7 @@ for (const theme of ['dark', 'light']) {
     await openSectionByName(page, 'Money'); await page.waitForTimeout(800);
     let m = measure(await read(page, TILE), 'tile');
     expect(m.selected, who + ' Money selected before the turn').toEqual(['budget']);
-    expectClear(m, who + ' before');
+    expectClear(theme, m, who + ' before');
     const before = { mark: m.markVsRail, fill: m.fillVsRail, text: m.textVsFill };
 
     await turnTo(page, { width: 820, height: 1180 });
@@ -258,14 +262,14 @@ for (const theme of ['dark', 'light']) {
     await page.waitForTimeout(600);
     m = measure(await read(page, TILE), 'tile');
     expect(m.selected, who + ' Money is still the selected tile after turning back').toEqual(['budget']);
-    expectClear(m, who + ' after');
+    expectClear(theme, m, who + ' after');
     expect({ mark: m.markVsRail, fill: m.fillVsRail, text: m.textVsFill }, who + ' the same measured state as before the turn').toEqual(before);
     // the plan place, the other state: still exactly one
     await page.locator('[data-shell-place="plan"]').first().tap(); await page.waitForTimeout(700);
     await turnTo(page, { width: 820, height: 1180 }); await turnTo(page, { width: 1180, height: 820 }); await page.waitForTimeout(500);
     m = measure(await read(page, ROW), 'row');
     expect(m.selected, who + ' Your plan is still the selected place after a full turn').toEqual(['plan']);
-    expectClear(m, who + ' plan after');
+    expectClear(theme, m, who + ' plan after');
     await ctx.close();
   });
 }
