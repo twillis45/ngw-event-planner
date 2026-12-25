@@ -13,6 +13,8 @@
 // dish a friend or the guests bring is never marked bought by her tick
 // (live check, 11/26/2026: Still to get 28, the tick said 40).
 import { hostBuysLine, playbookFoodPlan } from './playbooks';
+import { shoppingLineCost } from './shoppingSpent';
+import { declaredStepFor } from './stepTarget';
 
 const IS_BUY = /\b(buy|shop|shopping|groceries|grocery)\b/i;
 const GENERAL = /\b(shopping|groceries|grocery|everything|the list|all of it)\b|\bdo the (?:big )?shop\b/i;
@@ -44,8 +46,6 @@ export function itemsBoughtByTask(task, list) {
 // SAME two things the list does: which lines the step buys (itemsBoughtByTask, what ticking it marks) and each
 // line's figure (shoppingSpent.shoppingLineCost, the "est." the list prints). Nothing is recomputed here.
 // Only a step that declares itself a shop run (target 'list' + shopClock) gets one; otherwise null.
-import { shoppingLineCost } from './shoppingSpent';
-import { declaredStepFor } from './stepTarget';
 
 /**
  * shopRunFor(event, task, plan, { max }) → null, or { names: [..first few], more, estimate | null }
