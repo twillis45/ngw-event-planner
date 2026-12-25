@@ -84,7 +84,8 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   });
 }
 
-test('the dock slides away while a field has focus, so it never covers what is being typed', async ({ page }) => {
+// The keyboard, not focus, takes the bar (owner 12/25/2026): Android closes the keyboard and leaves the field focused. The keyboard here is a shrunk viewport.
+test('the dock slides away while the keyboard is up, so it never covers what is being typed', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
@@ -94,9 +95,17 @@ test('the dock slides away while a field has focus, so it never covers what is b
   await page.goto('?elegant=1&neu=1'); await settled(page);
   const d = dock(page);
   await expect(d).toHaveCSS('opacity', '1');
-  await page.getByLabel('Number who came').focus();
+  const field = page.getByLabel('Number who came');
+  await field.focus();
+  await page.setViewportSize({ width: 390, height: 508 });                               // the keyboard comes up
   await expect(d).toHaveCSS('opacity', '0');
   await expect(d).toHaveCSS('pointer-events', 'none');
-  await page.getByLabel('Number who came').blur();
+  await expect(d).toHaveCSS('visibility', 'hidden');
+  await page.setViewportSize({ width: 390, height: 844 });                               // closed again, the field still focused
+  await expect(d).toHaveCSS('opacity', '1');
+  await expect(d).toHaveCSS('visibility', 'visible');
+  await expect(d).not.toHaveCSS('pointer-events', 'none');
+  await expect(field).toBeFocused();
+  await field.blur();
   await expect(d).toHaveCSS('opacity', '1');
 });

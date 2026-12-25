@@ -546,7 +546,7 @@
   "neu-dn.css | [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell=\"side\"][data-rail=\"1\"] .board[data-shell-view=\"next\"] .then-fold .ef-list .ef-row | row-gap | 2px",
   "neu-dn.css | [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell=\"side\"][data-rail=\"1\"] .board[data-shell-view=\"next\"] .then-fold .ef-list .ef-row:focus-visible | outline | 2px",
   "neu-dn.css | [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell=\"side\"][data-rail=\"1\"] .board[data-shell-view=\"next\"] .then-fold .ef-list .ef-row:focus-visible | outline-offset | -2px",
-  "neu-dock.css | [data-neu][data-shell=\"new\"] > .shell-tabs.is-away, [data-neu][data-shell=\"new\"]:has(:is(input, textarea, select):focus) > .shell-tabs | transition | .24s",
+  "neu-dock.css | [data-neu][data-shell=\"new\"] > .shell-tabs.is-away, [data-neu][data-shell=\"new\"]:is(html[data-kb] *) > .shell-tabs | transition | .24s",
   "neu-dp.css | [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell=\"side\"][data-rail=\"1\"] .board[data-shell-view=\"plan\"] > .yp > .neu-dp-plate | z-index | 1",
   "neu-fg.css | [data-neu] .neu-fg-answer:focus-visible | outline | 2px",
   "neu-fg.css | [data-neu] .neu-fg-answer:focus-visible | outline-offset | 2px",

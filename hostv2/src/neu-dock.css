@@ -42,7 +42,7 @@
   transition:opacity var(--ms-enter) var(--ease-out);
 }
 [data-neu][data-shell="new"] > .shell-tabs.is-away ~ .shell-fade,
-[data-neu][data-shell="new"]:has(:is(input, textarea, select):focus) > .shell-fade{ opacity:0; }
+[data-neu][data-shell="new"]:is(html[data-kb] *) > .shell-fade{ opacity:0; }
 @media (prefers-reduced-motion:reduce){ [data-neu][data-neu][data-shell="new"] > .shell-fade{ transition:none; } }
 /* a browser with no backdrop blur gets the opaque plate, never a see-through one that cannot be read */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
@@ -55,9 +55,10 @@
 [data-neu][data-shell="new"] > .shell-line:not(:empty){ margin-bottom:var(--neu-dock-reserve); }
 [data-neu][data-shell="new"]:has(> .shell-cta:not(:empty)) > .app{ padding-bottom:var(--neu-sp-boardEnd); }
 
-/* out of the way: scrolling down, or typing */
+/* out of the way: scrolling down, or a keyboard taking the screen (html[data-kb], src/keyboardSight.js). Not mere focus: Android closes the
+   keyboard and leaves the field focused, and the bar never came back (owner, 12/25/2026). */
 [data-neu][data-shell="new"] > .shell-tabs.is-away,
-[data-neu][data-shell="new"]:has(:is(input, textarea, select):focus) > .shell-tabs{
+[data-neu][data-shell="new"]:is(html[data-kb] *) > .shell-tabs{
   transform:translateY(calc(100% + var(--neu-sp-dockBottom) + var(--neu-sp-gap))); opacity:0; pointer-events:none;
   /* gone for a keyboard and a screen reader too: it leaves the tab order once it has slid out */
   visibility:hidden; transition:transform var(--ms-enter) cubic-bezier(.2, .8, .2, 1), opacity var(--ms-enter) cubic-bezier(.2, .8, .2, 1), visibility 0s .24s;
