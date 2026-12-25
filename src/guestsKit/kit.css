@@ -26,10 +26,15 @@
 /* A LONG VALUE WRAPS IN ITS OWN COLUMN (live check of .06.9, 12/6/2026): at 390
    Food's "Dietary needs · New from a reply: gluten-free, shellfish · …" ran over
    its label and off the row, since a value never wrapped. A short value still
-   sits on one line; a long one takes at most half the row, right-aligned, and
+   sits on one line; a long one takes at most --gk-val-max of the row, right-aligned, and
    the label keeps the rest. Guard: e2e/aLongStepValueStaysInItsRow. */
+/* THE VALUE KEEPS ITS OWN WIDTH, THE LABEL GIVES WAY (owner phone shot 12/25/2026, ~412 wide): with the value allowed to
+   shrink (flex 0 1), a long description beside it squeezed "0 of 8" onto two lines and "Grocery · one-stop" at the cap.
+   One recipe for every kit row's value: it takes its own width up to --gk-val-max, then wraps in its own column; the
+   description wraps instead. Guard: e2e/aRowValueStaysOnOneLine. */
+.gk { --gk-val-max: 65%; }
 .gk .row .nm { min-width: 0; }
-.gk .row .val { flex: 0 1 auto; min-width: 0; max-width: 50%; white-space: normal; text-align: right; overflow-wrap: anywhere; }
+.gk .row .val { flex: 0 0 auto; min-width: 0; max-width: var(--gk-val-max); white-space: normal; text-align: right; overflow-wrap: anywhere; }
 .gk .val.ok { color: var(--ok); }
 .gk .val.next { color: var(--accent); font-weight: 500; }
 .gk .action { padding: 10px 16px 12px; }
