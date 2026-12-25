@@ -11,6 +11,8 @@
 // but the first boot may not exceed it, and it may not grow with how much the
 // app understood.
 import { test, expect } from '@playwright/test';
+import { loadRootLib } from './rootLibKit.mjs';
+const { NOT_SURE_YET } = await loadRootLib('litPick.js', { bundle: true });
 
 const RICH = {
   id: 'E2E_TEST_ignition', type: 'Birthday', name: 'A rich parse', isDestination: true,
@@ -44,7 +46,7 @@ test('a warm boot reaches the primary action fast', async ({ page }) => {
   // idea of what a primary action looks like.
   // Visible only (flip triage C7, 12/3/2026): at 768 the closed sidebar's
   // hidden "Your plan" place matched /Plan/ first and the wait never ended.
-  const cta = page.locator('button, a').filter({ hasText: /Open|Add|Sort|Decide|Confirm|Plan|Save/i }).filter({ visible: true }).first();
+  const cta = page.locator('button, a').filter({ hasText: new RegExp('Open|Add|Sort|Decide|Confirm|Plan|Save|' + NOT_SURE_YET, 'i') }).filter({ visible: true }).first();
   await cta.waitFor({ state: 'visible', timeout: 20000 });
   await expect(cta).toBeInViewport({ timeout: 20000 });
   const elapsed = Date.now() - t0;
