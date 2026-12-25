@@ -78,7 +78,10 @@ const read = async (page, sel) => {
   const png = PNG.sync.read(await page.screenshot());
   const on = page.locator(sel + '.on');
   const ring = (await on.count()) ? await on.first().evaluate(selectedRingOf) : null;   // nothing selected of this kind (a part is open, no place is): no ring to read, and no 30s wait for one
-  return { ...items, png, ring };
+  // every unselected sibling of this kind (visible or below the fold: the ::before is computed either way) must draw no ring at all
+  const offs = page.locator(sel).filter({ visible: true }).and(page.locator(':not(.on)')), sibs = [];
+  for (let i = 0, n = await offs.count(); i < n; i++) sibs.push({ label: await offs.nth(i).evaluate((e) => e.getAttribute('data-shell-place') || e.getAttribute('data-side-section') || ''), noCue: (await offs.nth(i).evaluate(selectedRingOf)).noCue });
+  return { ...items, png, ring, sibs };
 };
 const px = (png, x, y) => { const i = (Math.round(y) * png.width + Math.round(x)) * 4; return [png.data[i], png.data[i + 1], png.data[i + 2]]; };
 // THE RING'S FOUR EDGE PIXELS (the outermost pixel of the box, mid-length of each side; the ring is selGlow.ring px wide, so that pixel is on it): left and top are the weak sides,
@@ -107,6 +110,8 @@ const measure = (got, kind) => {
   // and expectClear asserts at least SIBLINGS_MIN of them were and that every number is finite, so a lookup that finds nothing fails loudly instead of reading NaN.
   const seen = off.filter((o) => o.l >= 0 && o.t >= 0 && o.l + o.w <= got.png.width && o.t + o.h <= got.png.height);
   m.siblingsMeasured = seen.length;
+  m.siblingsDrawn = got.sibs.filter((x) => !x.noCue).map((x) => x.label);   // an unselected sibling that wears a ring, by name
+  m.siblingsChecked = got.sibs.length;
   { let w = null, wv = Infinity; for (const o of seen) { const v = worstOver(a.sides, at(got.png, o, kind).sides); if (v < wv) { wv = v; w = o.label; } } m.closestSibling = w; }
   m.markVsSiblingsMin = seen.length ? +Math.min(...seen.map((o) => worstOver(a.sides, at(got.png, o, kind).sides))).toFixed(2) : null;
   m.fillVsRail = +ratio(a.fill, rail).toFixed(2);
@@ -145,6 +150,7 @@ const expectClear = (theme, m, who) => {
     ['the cue is the one selected-ring recipe (--neu-sel-glow on a transparent ::before)', m.cueIsRecipe === true],
     ['the ring, weakest side, vs the rail >= ' + barFloor + ' (is ' + m.markVsRail + ')', m.markVsRail >= barFloor],
     ['the ring, weakest side, vs its own fill >= ' + barFloor + ' (is ' + m.markVsFill + ')', m.markVsFill >= barFloor],
+    ['no unselected sibling wears a ring or a fill cue (' + m.siblingsChecked + ' checked; drawn: ' + JSON.stringify(m.siblingsDrawn) + ')', m.siblingsChecked >= SIBLINGS_MIN && m.siblingsDrawn.length === 0],
     ['at least ' + SIBLINGS_MIN + ' unselected siblings were measured (is ' + m.siblingsMeasured + ')', m.siblingsMeasured >= SIBLINGS_MIN],
     ['every measured ratio is a number', [m.markVsRail, m.markVsFill, m.markVsSiblingsMin, m.fillVsRail, m.textVsFill].every(Number.isFinite)],
     // REPLACED (owner 12/25/2026, "do the recommendations"): the ring was compared with an unselected sibling's SAME-side edge pixel. That pixel is the sibling's raised bevel rim, a shadow gradient near the
