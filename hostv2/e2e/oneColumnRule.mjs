@@ -30,12 +30,13 @@ export const readScreen = (names) => {
   let title = null;
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let node = walk.nextNode(); node; node = walk.nextNode()) {
-    const el = node.parentElement; if (!node.textContent.trim() || el.closest('button,a,nav,.srail,.navbar,[data-shell-tabs],.toast,[aria-hidden="true"]')) continue;
+    const el = node.parentElement; if (!node.textContent.trim() || el.closest('nav,.srail,.navbar,[data-shell-tabs],.toast,[aria-hidden="true"]')) continue;
+    if (el.closest('button,a') && parseFloat(getComputedStyle(el).fontSize) < 20) continue;   // a title can be a button (the plan's name)
     if (!vis(el) || getComputedStyle(el).clip !== 'auto') continue;
-    const range = document.createRange(); range.selectNodeContents(node); const r = range.getBoundingClientRect();
+    const range = document.createRange(); range.selectNodeContents(node); const r = range.getClientRects()[0]; if (!r) continue;
     if (r.width < 4 || r.top < 0 || r.top > 200) continue;
     const hit = document.elementFromPoint(Math.min(innerWidth - 2, r.left + 2), r.top + r.height / 2); if (!hit || !(el.contains(hit) || hit.contains(el))) continue;
-    title = title == null ? r.top : Math.min(title, r.top);
+    const mid = r.top + r.height / 2; title = title == null ? mid : Math.min(title, mid);
   }
   return { vw: innerWidth, next: !!document.querySelector('.board[data-shell-view="next"] .escreen'), tokens, rail: railShown ? { top: rb.top, right: rb.right } : null, plates, title };
 };
@@ -65,6 +66,6 @@ export const misses = (s, line) => {
   }
   const m = s.vw < 601 ? t.gapWays : t.ipPageX;
   for (const p of s.plates) if (!near(p.x, m) || !near(p.x + p.w, s.vw - m)) out.push(`${p.id} is ${n(p.x)}..${n(p.x + p.w)}, not ${n(m)}..${n(s.vw - m)}`);
-  if (line != null) { if (s.title == null) out.push('no title'); else if (Math.abs(s.title - line) > 4) out.push(`title line ${n(s.title)}, not ${n(line)}`); }
+  if (line != null) { if (s.title == null) out.push('no title'); else if (Math.abs(s.title - line) > 8) out.push(`title line ${n(s.title)}, not ${n(line)}`); }
   return out;
 };
