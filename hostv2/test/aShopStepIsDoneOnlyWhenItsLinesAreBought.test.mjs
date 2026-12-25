@@ -12,6 +12,9 @@ import { stepToggleEdit } from '@app/lib/stepToggle';
 import { stepIsDone, effectiveDone, checklistProgress } from '@app/lib/taskEngine';
 import { shopTickContradicted, withDerivedDone, restoreTicks } from '@app/lib/shopTaskItems';
 import { taskIsOpenPastWindow } from '@app/lib/taskLead';
+import { itemsBoughtByTask } from '@app/lib/shopTaskItems';
+import { hostSpending } from '@app/lib/hostSpending';
+import { ALL_PLAYBOOKS } from '@app/lib/playbooks';
 
 const NOW = new Date('2026-12-25T12:00:00');
 const planOf = (type, extra = {}) => {
@@ -61,31 +64,58 @@ describe('a ticked shop step is done only while the lines its tick buys are boug
   });
 });
 
-describe('every declared shop run is covered, whatever its target or wording', () => {
-  // The review counted 62 shop steps, 47 uncovered. For each: tick it with nothing bought → it must read not done; tick it the real way
-  // → it must read done. A step whose list has no lines the host buys is the only exception, and is named.
-  it('each shopClock step of each playbook that has a list', async () => {
-    const mod = await import('@app/lib/playbooks');
-    const all = mod.ALL_PLAYBOOKS.map((pb) => pb.type);
-    const bad = []; let covered = 0; const noList = [];
-    for (const type of all) {
-      const pb = getPlaybook(type);
-      if (!pb || !Array.isArray(pb.tasks)) continue;
-      const ev0 = planOf(type);
-      const plan = playbookFoodPlan(ev0);
-      for (const t of pb.tasks.filter((x) => x.shopClock === true)) {
+describe('a step that names its lines is checked; a step that names none keeps the host\'s tick and buys nothing', () => {
+  const spent = (ev) => hostSpending(ev, 1).spent;
+  it('Birthday: ticking the unnamed decor run writes no purchase and the spend stays $0', () => {
+    const ev = planOf('Birthday', { guestCount: 20, guestEstimate: 20 });
+    const i = ev.timeline.findIndex((r) => r.provenance && r.provenance.taskId === 't_decor_shop');
+    const ed = stepToggleEdit(ev, i, playbookFoodPlan(ev).list);
+    expect(ed.patch.foodGot, 'no line is marked bought').toBeUndefined();
+    const after = { ...ev, ...ed.patch };
+    expect(after.timeline[i].done).toBe(true);
+    expect(spent(after)).toBe(spent(ev));
+    expect(spent(ev)).toBe(0);
+  });
+  it('a finished-early run reads done: lines unbought, step names none, the host\'s tick wins', () => {
+    const ev = planOf('Birthday', { guestCount: 20, guestEstimate: 20 });
+    const i = ev.timeline.findIndex((r) => r.provenance && r.provenance.taskId === 't_decor_shop');
+    const list = playbookFoodPlan(ev).list;
+    const some = Object.fromEntries(list.filter((l) => l.group === 'Supplies').map((l) => [l.id, true]));
+    const d = { ...tick({ ...ev, foodGot: some }, i) };
+    expect(list.some((l) => !some[l.id]), 'lines are still unbought').toBe(true);
+    expect(stepIsDone(d, d.timeline[i])).toBe(true);
+    expect(withDerivedDone(d)).toBe(d);
+  });
+  it('a step that names its lines and has them unbought reads open; a line added after shopping reopens it', () => {
+    const ev = brunch(); const i = ixOf(ev, /Shop the groceries/);
+    const after = { ...ev, ...stepToggleEdit(ev, i, playbookFoodPlan(ev).list).patch };
+    expect(stepIsDone(after, after.timeline[i])).toBe(true);
+    const added = { ...after, foodAdd: [...(after.foodAdd || []), { id: 'add-x', item: 'Extra juice', group: 'Drinks', qty: 1 }] };
+    const plan = playbookFoodPlan(added);
+    if (plan.list.some((l) => l.id === 'add-x' && !added.foodGot['add-x'])) expect(stepIsDone(added, added.timeline[i])).toBe(false);
+  });
+  it('across every playbook: an unnamed shop run never marks a line, a named or general one is checked both ways', () => {
+    const bad = []; let named = 0; let unnamed = 0;
+    for (const { type } of ALL_PLAYBOOKS) {
+      const ev0 = planOf(type); const list = (playbookFoodPlan(ev0) || {}).list || [];
+      for (const t of (getPlaybook(type).tasks || []).filter((x) => x.shopClock === true)) {
         const i = ev0.timeline.findIndex((r) => r.provenance && r.provenance.taskId === t.id);
-        if (i < 0) continue;
-        if (!plan || !Array.isArray(plan.list) || !plan.list.some((l) => l && !l.skipped)) { noList.push(type + ':' + t.id); continue; }
-        const d = tick(ev0, i);
-        const real = { ...ev0, ...stepToggleEdit(ev0, i, plan.list).patch };
-        if (stepIsDone(d, d.timeline[i])) bad.push(type + ':' + t.id + ' bare tick reads done'); else covered += 1;
-        if (!stepIsDone(real, real.timeline[i])) bad.push(type + ':' + t.id + ' real tick reads open');
+        if (i < 0 || !list.length) continue;
+        const covers = itemsBoughtByTask(ev0.timeline[i].task, list);
+        const real = { ...ev0, ...stepToggleEdit(ev0, i, list).patch };
+        if (covers.scope === 'none') {
+          unnamed += 1;
+          if (real.foodGot && Object.keys(real.foodGot).length) bad.push(type + ':' + t.id + ' unnamed tick marked lines');
+          if (!stepIsDone(tick(ev0, i), tick(ev0, i).timeline[i])) bad.push(type + ':' + t.id + ' unnamed tick reads open');
+        } else if (covers.ids.length) {
+          named += 1;
+          if (stepIsDone(tick(ev0, i), tick(ev0, i).timeline[i])) bad.push(type + ':' + t.id + ' named bare tick reads done');
+          if (!stepIsDone(real, real.timeline[i])) bad.push(type + ':' + t.id + ' named real tick reads open');
+        }
       }
     }
     expect(bad).toEqual([]);
-    expect(covered).toBeGreaterThan(0);
-    process.stderr.write('covered ' + covered + ' shop steps; no list: ' + noList.join(',') + '\n');
+    expect(named + unnamed).toBeGreaterThan(0);
   });
 });
 

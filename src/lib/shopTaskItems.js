@@ -71,20 +71,9 @@ export function shopRunFor(event, task, plan, { max = 3 } = {}) {
 // A live brunch timeline showed "Shop the groceries and drinks on your list" green, "Done · Mon, Dec 28", over a shopping page saying
 // "21 left" (owner report). `done` is a stored tick and the list was never asked again. Nothing is written: the ONE reader below
 // answers it, and taskEngine.stepIsDone (which every "is it done" reader asks) calls it.
-// WHICH LINES A STEP COVERS has one answer, shared by the tick (stepToggle marks them) and this check: the lines it names, the whole
-// list for a general step, and, for a step that DECLARES itself a shop run (`shopClock`, any target) yet names none ("Decor, favors,
-// games"), the whole list too: a run that names nothing is the run. A step that is neither covers nothing.
-/** shopCoverage(event, task, list) → { scope: 'items'|'all'|'none', ids } */
-export function shopCoverage(event, task, list) {
-  const base = itemsBoughtByTask(task && (task.task || task.label), list);
-  if (base.scope !== 'none') return base;
-  let st = null;
-  try { st = declaredStepFor(event, task); } catch { st = null; }
-  if (!(task && task.shopClock === true) && !(st && st.shopClock === true)) return base;
-  const ids = (Array.isArray(list) ? list : []).filter((it) => it && it.id && !it.skipped && hostBuysLine(it)).map((it) => it.id);
-  return ids.length ? { scope: 'all', ids } : base;
-}
-
+// WHICH LINES A STEP COVERS has one answer, shared by the tick (stepToggle marks them) and this check: itemsBoughtByTask, the lines it
+// names, or the whole list for a general step. A step that names none (e.g. "Decor, favors, games") covers nothing: the host's tick is
+// the only word on it, it buys nothing and is never read open for unbought lines, until the step declares which list groups it buys.
 const _lists = new WeakMap();
 const _listOf = (event) => {
   if (_lists.has(event)) return _lists.get(event);
@@ -93,21 +82,14 @@ const _listOf = (event) => {
   _lists.set(event, list);
   return list;
 };
-const _declaredShop = (event, task) => {
-  if (task && task.shopClock === true) return true;
-  let st = null;
-  try { st = declaredStepFor(event, task); } catch { st = null; }
-  return !!(st && st.shopClock === true);
-};
-
 /** shopTickContradicted(event, task) → true when the step is ticked but a line its tick buys is still unbought. */
 export function shopTickContradicted(event, task) {
   if (!task || !task.done || task.retired || !event || typeof event !== 'object') return false;
   // Cheap gate first (this runs for every ticked row on every read): only a buy/shop-worded or declared shop step can cover lines.
-  if (!IS_BUY.test(leadOf(task.task || task.label)) && !_declaredShop(event, task)) return false;
+  if (!IS_BUY.test(leadOf(task.task || task.label))) return false;
   const list = _listOf(event);
   if (!list || !list.length) return false;
-  const covers = shopCoverage(event, task, list);
+  const covers = itemsBoughtByTask(task.task || task.label, list);
   if (covers.scope === 'none') return false;
   const got = (event.foodGot && typeof event.foodGot === 'object') ? event.foodGot : {};
   return covers.ids.some((id) => !got[id]);
