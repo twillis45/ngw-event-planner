@@ -199,9 +199,6 @@
 .stagewrap[data-neu][data-neu][data-rail="1"] > .sheet > .sheet-body > .sheet-head{ padding-top:0 !important; margin-top:0 !important; }
 /* the Calendar brings its own two plates */
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"] > .sheet > .sheet-body:has([data-neu-cal-cols]){ padding:0 !important; box-shadow:none !important; background:transparent !important; }
-.stagewrap[data-neu][data-neu][data-rail="1"] [data-neu-cal-cols] > [data-neu-cal-month-plate]{ flex:0 0 var(--neu-col-first) !important; max-width:none; }
-.stagewrap[data-neu][data-neu][data-rail="1"] [data-neu-cal-cols] > .neu-cal-plate.is-rail{ flex:1 1 0 !important; min-width:0; }
-.stagewrap[data-neu][data-rail="1"] [data-neu-cal-cols]{ gap:var(--neu-sp-gapWide) !important; }
 /* pages inside the stage (Next step, Your plan, The Day, After) */
 .stagewrap[data-neu][data-neu][data-rail="1"] .app > .content{ margin-left:var(--neu-col-pull-l) !important; margin-right:var(--neu-col-pull-r) !important; padding-inline:0 !important; }
 .stagewrap[data-neu][data-neu][data-rail="1"] .app > .content:has(> .day-sec, > section.neu-af){ padding-top:0 !important; }
