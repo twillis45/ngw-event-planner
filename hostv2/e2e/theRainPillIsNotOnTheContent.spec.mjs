@@ -80,7 +80,7 @@ export const MEASURE = () => {
 
 // Pixel read: the pill's own fill (the most common color in its rect), its words (the farthest from that), the ground just outside
 // it (the most common color in a 6px ring around it) and the plate's edge (the strongest step from fill to ground along the rect's sides).
-const PIXELS = async ([b64, ob64, pad]) => {
+const PIXELS = async ([b64, ob64, cssPad, cssW]) => {
   const dec = async (s) => { const bin = atob(s); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
     const img = await createImageBitmap(new Blob([u8], { type: 'image/png' })); const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
     const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0); return cx.getImageData(0, 0, img.width, img.height); };
@@ -88,16 +88,18 @@ const PIXELS = async ([b64, ob64, pad]) => {
   const ratio = (a, b) => { const hi = Math.max(a, b), lo = Math.min(a, b); return (hi + 0.05) / (lo + 0.05); };
   const mode = (d, pick) => { const m = new Map(); for (let i = 0; i < d.data.length; i += 4) { if (!pick(i / 4 % d.width, Math.floor(i / 4 / d.width))) continue; const k = (d.data[i] >> 2) << 16 | (d.data[i + 1] >> 2) << 8 | (d.data[i + 2] >> 2); m.set(k, (m.get(k) || 0) + 1); } let best = 0, bk = 0; for (const [k, c] of m) if (c > best) { best = c; bk = k; } return [((bk >> 16) & 255) << 2, ((bk >> 8) & 255) << 2, (bk & 255) << 2]; };
   const out = await dec(ob64);   // the pill plus `pad` px of ground on every side
-  const S = out.width / (out.width - 0);   // 1: screenshots are taken at device scale 1
-  const ground = mode(out, (x, y) => x < pad - 3 || y < pad - 3 || x > out.width - pad + 3 || y > out.height - pad + 3);
-  const inner = mode(out, (x, y) => x > pad + 6 && y > pad + 6 && x < out.width - pad - 6 && y < out.height - pad - 6);
+  // The crop is read at its OWN device scale (owner-approved fix 12/24/2026; the `mobile` project is deviceScaleFactor 3): S = image px per CSS px, and every offset
+  // below that was written in CSS px (the pad, the 3/4/6px rings, the 2px step) is multiplied by it. The ratio thresholds are unchanged.
+  const S = out.width / cssW; const pad = Math.round(cssPad * S); const k = (n) => Math.round(n * S);
+  const ground = mode(out, (x, y) => x < pad - k(3) || y < pad - k(3) || x > out.width - pad + k(3) || y > out.height - pad + k(3));
+  const inner = mode(out, (x, y) => x > pad + k(6) && y > pad + k(6) && x < out.width - pad - k(6) && y < out.height - pad - k(6));
   const gl = lum(...ground), fl = lum(...inner);
   let far = 0, ink = inner;
-  for (let y = pad + 4; y < out.height - pad - 4; y++) for (let x = pad + 4; x < out.width - pad - 4; x++) { const i = (y * out.width + x) * 4; const r = ratio(lum(out.data[i], out.data[i + 1], out.data[i + 2]), fl); if (r > far) { far = r; ink = [out.data[i], out.data[i + 1], out.data[i + 2]]; } }
+  for (let y = pad + k(4); y < out.height - pad - k(4); y++) for (let x = pad + k(4); x < out.width - pad - k(4); x++) { const i = (y * out.width + x) * 4; const r = ratio(lum(out.data[i], out.data[i + 1], out.data[i + 2]), fl); if (r > far) { far = r; ink = [out.data[i], out.data[i + 1], out.data[i + 2]]; } }
   // the edge: the darkest/lightest step across the outer 4px of the plate against the ground
   let edge = 1;
-  for (let y = pad - 1; y < out.height - pad + 1; y += 2) for (const x of [pad, pad + 1, out.width - pad - 1, out.width - pad - 2]) { const i = (y * out.width + x) * 4; edge = Math.max(edge, ratio(lum(out.data[i], out.data[i + 1], out.data[i + 2]), gl)); }
-  for (let x = pad - 1; x < out.width - pad + 1; x += 2) for (const y of [pad, pad + 1, out.height - pad - 1, out.height - pad - 2]) { const i = (y * out.width + x) * 4; edge = Math.max(edge, ratio(lum(out.data[i], out.data[i + 1], out.data[i + 2]), gl)); }
+  for (let y = pad - 1; y < out.height - pad + 1; y += k(2)) for (const x of [...Array(k(2)).keys()].flatMap((j) => [pad + j, out.width - pad - 1 - j])) { const i = (y * out.width + x) * 4; edge = Math.max(edge, ratio(lum(out.data[i], out.data[i + 1], out.data[i + 2]), gl)); }
+  for (let x = pad - 1; x < out.width - pad + 1; x += k(2)) for (const y of [...Array(k(2)).keys()].flatMap((j) => [pad + j, out.height - pad - 1 - j])) { const i = (y * out.width + x) * 4; edge = Math.max(edge, ratio(lum(out.data[i], out.data[i + 1], out.data[i + 2]), gl)); }
   return { ground, fill: inner, ink, textOnFill: +far.toFixed(2), fillVsGround: +ratio(fl, gl).toFixed(2), edgeVsGround: +edge.toFixed(2), plate: +Math.max(ratio(fl, gl), edge).toFixed(2), S };
 };
 
@@ -107,7 +109,7 @@ export const readAll = async (page) => {
   const clip = { x: Math.max(0, m.pill.x - pad), y: Math.max(0, m.pill.y - pad), width: Math.min(m.pill.w + 2 * pad, 1440), height: Math.min(m.pill.h + 2 * pad, 400) };
   // the plate is measured with the real page around it, so a pill that is translucent over text shows it
   const buf = await page.screenshot({ clip });
-  m.px = await page.evaluate(PIXELS, [null, buf.toString('base64'), pad]);
+  m.px = await page.evaluate(PIXELS, [null, buf.toString('base64'), pad, clip.width]);
   return m;
 };
 
