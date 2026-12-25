@@ -90,7 +90,8 @@ async def read_venue_page(
     # Signed-in hosts only (owner, 12/19/2026): an anonymous caller could otherwise fill the in-flight slots with slow
     # pages. Checked before the rate limit so a refused caller uses none of it.
     await require_planner(authorization, x_planner_token)
-    if not _allowed(_client_ip(request)) or _inflight >= MAX_INFLIGHT:
+    # Capacity first, rate second: a read refused for capacity must not spend the caller's per-minute budget.
+    if _inflight >= MAX_INFLIGHT or not _allowed(_client_ip(request)):
         raise HTTPException(status_code=429, detail=_BUSY)
     _inflight += 1
     try:

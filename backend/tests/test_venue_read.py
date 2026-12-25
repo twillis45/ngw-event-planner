@@ -224,3 +224,14 @@ def test_an_idn_host_is_read_by_its_ascii_name_and_never_a_500():
     assert host == "xn--bcher-kva.de"
     with pytest.raises(VenueReadError):
         _check_link("https://１２７.０.０.１/")   # fullwidth digits fold to 127.0.0.1 and are refused as an IP
+
+
+# ── limits: order of checks, and the worker thread under its wall clock ──
+def test_a_read_refused_for_capacity_uses_none_of_the_callers_rate_budget(monkeypatch):
+    c = client(monkeypatch)
+    monkeypatch.setattr(venue_router, "_inflight", venue_router.MAX_INFLIGHT)
+    assert [c.post("/api/venue/read", json={"url": "https://venue.test/"}).status_code for _ in range(10)] == [429] * 10
+    assert venue_router._hits == {}                      # nothing was counted against the caller
+    monkeypatch.setattr(venue_router, "_inflight", 0)
+    assert c.post("/api/venue/read", json={"url": "https://venue.test/"}).status_code == 200
+
