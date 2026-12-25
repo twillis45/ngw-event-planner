@@ -24,7 +24,7 @@ test('RK1/RK2 the lead risk card has its own act, covering it brings the next on
   const leadName = async () => (await (docked ? card.locator('[data-risk-row]').first().innerText() : card.locator('h3').innerText())).trim();
   const lead = await leadName();
   if (docked) await expect(card.locator('[data-risk-row]')).toHaveCount(1);
-  else await expect(card.getByRole('button', { name: /^(Plan for this|Add to checklist)$/ })).toBeVisible();
+  await expect(card.getByRole('button', { name: docked ? /^(Plan for this ›|Add it to my checklist)$/ : /^(Plan for this|Add to checklist)$/ })).toBeVisible();
   await expect(card.getByRole('button', { name: 'I’ve covered this' })).toBeVisible();
   await tapTargets(page, scope);
   await inkAndLight(page, scope);

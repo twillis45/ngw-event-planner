@@ -16,7 +16,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import CityField from './CityField.jsx';
 import { landOn } from './focusLanding.js';
-import { TierRow } from './parity/askKit';
+import { AskColumn, TierRow } from './parity/askKit';
 import { estimateTotalRange } from '@app/lib/budgetEstimator';
 import { spanNights, localISO } from '@app/lib/dates';
 import { heardVendorIntents, vendorRolesLine, clausesNotUsed } from '@app/lib/heardClauses';
@@ -127,7 +127,7 @@ export default function CreatePage({ c }) {
       </div>
     );
     if (key === 'date') return (
-      <div className="hc-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
+      <AskColumn style={{ gap: 6 }}>
         {parsed.monthYear && !fDate && (() => {
           // A month + year is a real signal, never precise enough to commit
           // alone: real Saturdays as OPTIONS, never one day guessed silently.
@@ -178,7 +178,7 @@ export default function CreatePage({ c }) {
         ) : effDate ? (
           <button type="button" className="create-more" onClick={() => setFEndDate(effDate)}>Runs more than one day?</button>
         ) : null}
-      </div>
+      </AskColumn>
     );
     if (key === 'name') return (
       <div className="hc-row">
@@ -186,12 +186,12 @@ export default function CreatePage({ c }) {
       </div>
     );
     if (key === 'city') return (
-      <div className="hc-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
+      <AskColumn style={{ gap: 6 }}>
         {/* CityField, not a bare input (2026-07-23): the shared suggestion list. */}
         <CityField value={fCity || effCityText} onChange={v => setFCity(v)} onPick={v => setFCity(v)}
           placeholder="Street, city, state — a ZIP, or City, Country" ariaLabel="Town or ZIP" />
         <p className="grounding create-flush">The town is how weather and maps find the place — it rides into the plan from day one. A resort or hall goes under Venue; outside the US, add the country: Cancún, Mexico.</p>
-      </div>
+      </AskColumn>
     );
     if (key === 'budget') {
       // PROPOSE-DON'T-ASK (2026-07-22): the same estimator and TierRow atoms
@@ -209,7 +209,7 @@ export default function CreatePage({ c }) {
       const LABELS_C = ['Lean', 'Mid‑range', 'All-out'];
       const fmtC = (n) => '$' + Number(n).toLocaleString();
       return (
-        <div className="hc-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
+        <AskColumn style={{ gap: 8 }}>
           {optsC.length > 0 && optsC.map((n, idx) => (
             <TierRow key={n}
               label={optsC.length === 3 ? LABELS_C[idx] : fmtC(n)}
@@ -228,7 +228,7 @@ export default function CreatePage({ c }) {
               For {effGuests} at a {String(effType).toLowerCase()}: lean runs about {fmtC(estC.lowTotal)}, all-out about {fmtC(estC.highTotal)}.{estC.destinationAdjusted ? ' These ranges run wider because guests are traveling in.' : estC.nightsAdjusted ? ' Food and drinks for the extra days are in these numbers.' : (effEndDate ? ' That prices the main day — a multi-day stretch adds food and drinks for each extra day.' : '')}
             </p>
           )}
-        </div>
+        </AskColumn>
       );
     }
     return null;

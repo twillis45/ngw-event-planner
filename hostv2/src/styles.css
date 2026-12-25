@@ -5043,6 +5043,15 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
     border-top:1px solid var(--line-soft);
   }
 }
+/* 200% ZOOM (188px, 195px): the two columns leave the name a column narrower than its words, and the badge was painted over them. The badge
+   takes its own row, under the name, the reason under it. The 260px zoom band is neu-ph.css's. */
+@media (max-width:260px){
+  .decopt.pick{ grid-template-columns:minmax(0, 1fr); }
+  .decopt.pick .decopt-badge{ grid-column:1; grid-row:2; justify-self:start; }
+  .decopt.pick .decopt-why{ grid-row:3; }
+  /* The shared TierRow (parity/askKit.jsx) had the same fault: its price was painted over "Mid-range · our pick". Its parts wrap. */
+  .tier-row, .tier-row > span:first-child{ flex-wrap:wrap; }
+}
 
 /* ── 2. STICKY HOVER ───────────────────────────────────────────────────────────
    On a touchscreen :hover latches on tap and stays latched until the user taps

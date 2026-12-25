@@ -8,7 +8,8 @@
 [data-neu] .gk-card[data-lead-risk] .gk-q{ margin:0; font-size:22px; line-height:1.2; font-weight:800; letter-spacing:-.02em; color:var(--neu-c-ink); }
 [data-neu] .gk-card[data-lead-risk] .fine{ margin:0; font-size:14px; line-height:1.45; color:var(--neu-c-muted); }
 [data-neu][data-neu] .neu-rk-act, [data-neu][data-neu] .neu-rk-covered{ width:100%; min-height:48px; margin-top:4px; border-radius:var(--neu-r-row); background:var(--neu-c-page); color:var(--neu-c-ink); font-weight:600; text-decoration:none; }
-/* The lead risk DOCKED beside the list (from 1024): its acts are the sheet's .mini keys, 32px tall; they stand at the tap minimum (RK1/RK2 at tablet-land and tall, G1 12/25/2026). */
+/* Every risk row's acts in the sheet (the lead risk docked beside the list from 1024, and "Every risk on one page" at any width) are .mini keys,
+   32px tall; they stand at the tap minimum (RK1/RK2, G1 12/25/2026). */
 [data-neu][data-neu] [data-risk-row] .actions-row .mini{ min-height:var(--tap-min); }
 [data-neu] .view[data-view="risks"] .partpage .parthero{ margin:2px 2px 10px; }
 [data-neu] .view[data-view="risks"] .partpage .parthero .lbl{ font-size:14px; font-weight:500; color:var(--neu-c-ink2); }
