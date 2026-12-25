@@ -222,7 +222,7 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) {
     expect(ratio(rgbOf(sel.key), rgbOf(sel.fill)), 'label on its own fill, the selected-ink floor').toBeGreaterThanOrEqual(SELECTED_INK_FLOOR[theme]);
     await page.locator(other).nth(3).hover();            // a hovered, unselected tile: no ring, ink stays ink
     const un = await tileFacts(page, other + ' >> nth=3');
-    expect(un.ring.onPseudo, 'a hovered tile has no selected ring').toBe(false);
+    expect(un.ring.noCue, 'a hovered tile has no selected cue at all (no ring, no bar)').toBe(true);
     expect(un.key, 'an unselected label is not the accent ink').not.toBe(ink);
     expect(un.icon, 'an unselected icon is not the accent ink').not.toBe(ink);
     // pressing another tile moves the selected look to it, and there is still exactly one
@@ -414,7 +414,7 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) test(`Food selected
   expect(pf.ring.onPseudo, 'Food wears the selected ring').toBe(true); expect(pf.key).toBe(ink); expect(pf.icon).toBe(ink);
   await expect(page.locator(ven)).toHaveAttribute('data-yp-next', '');
   await expect(page.locator('.board[data-shell-view="plan"] [data-yp-next]'), 'exactly one tile is next, and it is the hero ask\'s').toHaveCount(1);
-  expect(pv.ring.onPseudo, 'Venue, next, has no selected ring').toBe(false);
+  expect(pv.ring.noCue, 'Venue, next, has no selected cue at all (no ring, no bar)').toBe(true);
   expect(pv.key, 'Venue\'s label stays ink').not.toBe(ink);
   await ctx.close();
 });

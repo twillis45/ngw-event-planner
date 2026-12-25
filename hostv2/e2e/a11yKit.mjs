@@ -77,6 +77,7 @@ export const ringContrast = async (page, loc, name) => {
 // A BIG selected control (rail tile or row, Your plan row) no longer draws a 3px bar on its ::before: it draws the ring, box-shadow var(--neu-sel-glow), the ONE token
 // theme.js builds from neuTokens.selGlow (the same source test/everyBarReadsTheBarToken and e2e/everySelectedIsOneRecipe read). Pass to locator.evaluate(selectedRingOf):
 // `onPseudo` is true when the ::before paints exactly the token's resolved layers over a transparent fill (both checked), so a second copy of the look (a hex, a bar) cannot pass.
+// `noCue` is the unselected side: the ::before is not drawn, or it paints no shadow and no fill, so a leftover bar or ring (the token's or a near copy) fails.
 export const selectedRingOf = (el) => {
   const root = el.closest('[data-neu]') || document.body, p = document.createElement('div');
   p.style.cssText = 'position:absolute;left:-999px;top:0;box-shadow:var(--neu-sel-glow)'; root.appendChild(p);
@@ -85,7 +86,7 @@ export const selectedRingOf = (el) => {
   // the first layer is the weak (top and left) ring line: its x offset is the ring's width (the computed value reads "<color> 1px 1px 0px 0px inset")
   const first = (glow.split(/,(?![^(]*\))/)[0] || '').replace(/(rgba?|color)\([^)]*\)/g, '').trim();
   const transparent = /rgba\(0, 0, 0, 0\)|transparent/.test(b.backgroundColor) && b.backgroundImage === 'none';
-  return { glow, own: b.boxShadow, drawn, transparent, onPseudo: drawn && glow !== 'none' && b.boxShadow === glow && transparent, firstLayer: first };
+  return { glow, own: b.boxShadow, drawn, transparent, onPseudo: drawn && glow !== 'none' && b.boxShadow === glow && transparent, noCue: !drawn || (b.boxShadow === 'none' && transparent), firstLayer: first };
 };
 
 // The selected tile's ink floor is ONE value, in a file with no imports so vitest can read it too (a11yKit pulls in playwright).
