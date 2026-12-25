@@ -38,6 +38,8 @@ const face = (th, depth, side, withGlow) => {
 // the smallest cost a painted pixel can show: one 8-bit level of the face (the browser rounds the tint away below it), in ink contrast, derived from the face itself
 const quantum = (ink, c) => Math.abs(contrast(ink, c) - contrast(ink, c.map((v) => v + 1)));
 
+// NOTE (12/25/2026 review): this passes at light spread -8 and -9 too, because a cost under one 8-bit level is allowed (EPS above), so it does not pin -10. The e2e floor
+// (theSelectedTileIsOneBlue, railSelectedIsClear) is what holds the last painted level: one level of green is enough to fail 4.2. The threshold is right as is; DEPTHS is a copy of those specs' sample points.
 describe('the glow costs the selected label no ink contrast under the label', () => {
   for (const th of ['light', 'dark']) for (const side of ['left', 'right']) {
     it(`${th}, ${DEPTHS[side]}px in from the ${side}: the glow-free face clears the floor or the glow costs less than one 8-bit level`, () => {
