@@ -29,7 +29,8 @@ const SCREENS = {
     await page.locator('[data-reply-strip]').scrollIntoViewIfNeeded().catch(() => {}); } },
   plan: { vps: [390, 1440], setup: async (page) => { await tab(page, 'Your plan', 'plan'); const k = page.locator('.yp-row:visible').first(); if (page.viewportSize().width >= 1280 && await k.count()) { await k.click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(700); } } },
   day: { vps: [390, 1440], setup: async (page) => { await tab(page, 'The Day', 'day'); } },
-  money: { vps: [1440], setup: async (page) => { await tab(page, 'The Day', 'day'); await page.waitForTimeout(300); await openSectionByName(page, 'Your money', { timeout: 6000 }); await page.waitForTimeout(600); } },
+  money: { vps: [1440, 390], setup: async (page) => { await tab(page, 'The Day', 'day'); await page.waitForTimeout(300); await openSectionByName(page, 'Your money', { timeout: 6000 }); await page.waitForTimeout(600); } },
+  'money-lines': { vps: [1440, 390], setup: async (page) => { await SCREENS.money.setup(page); await page.locator('[data-money-views] [role="tab"]').nth(1).click(); await page.waitForTimeout(600); } },
 };
 for (const [name, s] of Object.entries(SCREENS)) for (const w of s.vps) for (const theme of ['dark', 'light']) {
   test(`${name} ${w} ${theme}`, async ({ page }) => {

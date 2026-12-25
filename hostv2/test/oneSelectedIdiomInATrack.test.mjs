@@ -17,7 +17,7 @@ const sel = read('neu-selected.css');
 const BIG = sel.match(/\[data-neu\] :is\((.*?)\)\{ --neu-sel: var\(--neu-sel-big\); \}/);
 const TRACK = sel.match(/\[data-neu\] :is\((.*?)\)\{ --neu-sel: var\(--neu-sel-track\); \}/);
 const split = (s) => s.split(',').map((x) => x.trim());
-const KEYS = ['.neu-g-seg > button', '.neu-af-seg > button', '.neu-bd-segb', '[data-neu-day-preview] > .picker > button', '.gk.gk-v2 .seg > button'];
+const KEYS = ['.neu-g-seg > button', '.neu-af-seg > button', '.neu-bd-segb', '[data-neu-day-preview] > .picker > button', '.gk.gk-v2 .seg > button', '.neu-wv'];   // .neu-wv: Money's "The well / Line by line" tabs (owner 12/24/2026 "Go with recommendations on all five", item 4)
 
 describe('a key in a carved track is selected by the ring on a flat face', () => {
   it('--neu-sel-track is the ring token itself (no third look), declared beside --neu-sel-big', () => {
@@ -33,8 +33,26 @@ describe('a key in a carved track is selected by the ring on a flat face', () =>
     expect(sel.indexOf('--neu-sel: var(--neu-sel-track)')).toBeGreaterThan(sel.indexOf('--neu-sel: var(--neu-sel-big)'));
   });
   it('no other sheet writes a box-shadow for a selected track key (the recipe owns it under ?neu=1; the classic skin keeps its own; a hand-rolled raised/pressed cap is the well in a well)', () => {
-    const frag = [/\.neu-g-seg button/, /\.neu-af-seg button/, /\.neu-bd-segb/, /\.picker \.chip/, /\.gk\.gk-v2 \.seg button/];
+    const frag = [/\.neu-g-seg button/, /\.neu-af-seg button/, /\.neu-bd-segb/, /\.picker \.chip/, /\.gk\.gk-v2 \.seg button/, /\.neu-wv/];
     const bad = rules().filter((r) => r.file !== 'neu-selected.css' && r.neuScoped && frag.some((f) => f.test(r.sel)) && /(^|;|\s)box-shadow\s*:/.test(r.decls)).map((r) => r.file + ':' + r.line + ' ' + r.sel);
+    expect(bad).toEqual([]);
+  });
+});
+
+describe('Money\'s "The well / Line by line" tabs are a track like the others, not an exempt tab (owner 12/24/2026, item 4)', () => {
+  const exc = JSON.parse(fs.readFileSync(path.join(__dirname, 'selectedExceptions.json'), 'utf8')).exceptions;
+  const spec = fs.readFileSync(path.join(__dirname, '..', 'e2e', 'everySelectedIsOneRecipe.spec.mjs'), 'utf8');
+  it('the role=tab exception says it does NOT cover .neu-wv (field "unless"), and the browser spec honors that field', () => {
+    const tab = exc.find((e) => e.selector === '[role="tab"]');
+    expect(tab, 'the role=tab entry').toBeTruthy();
+    expect(tab.unless, 'unless').toBe('.neu-wv');
+    expect(spec).toMatch(/x\.unless/);
+  });
+  it('the other exceptions are untouched (the bottom tab bar keeps its own)', () => {
+    expect(exc.map((e) => e.selector)).toEqual(['[role="tab"]', '.shell-tab', '[role="switch"]', '[role="checkbox"]', '[data-sel-own]']);
+  });
+  it('no sheet gives .neu-wv a raised or pressed cap of its own (neu-money.css drew a raise-sm that the recipe overrides)', () => {
+    const bad = rules().filter((r) => r.file !== 'neu-selected.css' && /\.neu-wv/.test(r.sel) && /(^|;|\s)box-shadow\s*:/.test(r.decls)).map((r) => r.file + ':' + r.line);
     expect(bad).toEqual([]);
   });
 });

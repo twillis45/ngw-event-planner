@@ -2,6 +2,7 @@
  "exceptions": [
   {
    "selector": "[role=\"tab\"]",
+   "unless": ".neu-wv",
    "reason": "A tab is the place you are, not an option in a group: it stays pressed in with its blue light (neu-states.css), and a left bar on a tab strip is the wrong shape. OWNER DECISION: confirm, or give tabs the bar."
   },
   {
