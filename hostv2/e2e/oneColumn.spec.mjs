@@ -2,7 +2,7 @@
 // Every screen, five widths: Next step, Your plan, every door on Your plan, The Day, After, the day itself and two days after. The rule's checks
 // are in oneColumnRule.mjs; every number is a token or the sidebar's own box. SELF-PINNED (playwright.config.mjs).
 // ONE_COLUMN_SHOTS=<dir> writes a picture of each screen.
-import { test, expect, settled, openShellMenu, goToStage } from './fixtures.mjs';
+import { test, expect, settled, openShellMenu, goToStage, unfoldYourPlanMore } from './fixtures.mjs';
 import { BRUNCH } from './plateSeeds.mjs';
 import { TOKENS, readScreen, misses } from './oneColumnRule.mjs';
 
@@ -27,7 +27,7 @@ const toPlan = async (page) => {
   if (await t.count()) await t.getByRole('button', { name: 'Your plan', exact: true }).click();
   else { await openShellMenu(page); await page.locator('[data-shell-place="plan"]').first().click(); }
   await page.waitForTimeout(600);
-  const more = page.locator('[data-yp-more][aria-expanded="false"]').filter({ visible: true }); if (await more.count()) await more.first().click();
+  await unfoldYourPlanMore(page);
   await page.waitForTimeout(400);
 };
 const openDoor = async (page, d) => {
@@ -62,7 +62,8 @@ for (const [w, h] of SIZES)
     await run('the day itself', (page) => goToStage(page, 'The Day'), { ...BRUNCH, id: 'oc-day', date: '2026-11-24' });
     await run('two days after', (page) => goToStage(page, 'After'), { ...BRUNCH, id: 'oc-after', date: '2026-11-22' });
     const line = w < 1024 ? got.find((g) => g.name === 'decisions').title : null;
-    const bad = got.flatMap((g) => misses(g, line).map((m) => `${g.name}: ${m}`));
+    // Next step at 390 and 820 keeps its own head (owner 12/25: "390/820 unchanged")
+    const bad = got.flatMap((g) => misses(g, g.name === 'next' ? null : line).map((m) => `${g.name}: ${m}`));
     console.log(`COLUMN ${w}x${h}: ${got.length - new Set(bad.map((b) => b.split(':')[0])).size} of ${got.length} screens hold\n  ` + bad.join('\n  '));
     expect(bad, 'one column, one top line').toEqual([]);
   });
