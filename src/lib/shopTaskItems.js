@@ -29,10 +29,12 @@ export function itemsBoughtByTask(task, list) {
   const items = (Array.isArray(list) ? list : []).filter((it) => it && it.id && !it.skipped && hostBuysLine(it));
   if (!IS_BUY.test(lead)) return { scope: 'none', ids: [] };
   const said = new Set(words(lead).map(singular));
+  // A GENERAL STEP COVERS THE WHOLE CURRENT LIST (12/25/2026): "Shop the groceries and drinks on your list" says the list, so a line the
+  // host adds later ("Soft drinks") that shares a word cannot shrink the step to that one line and read it done over 21 unbought.
+  if (GENERAL.test(lead)) return { scope: 'all', ids: items.map((it) => it.id) };
   const named = items.filter((it) => words(String(it.item || '').split('(')[0])
     .some((w) => w.length >= 3 && !FILLER.has(w) && said.has(singular(w))));
   if (named.length) return { scope: 'items', ids: named.map((it) => it.id) };
-  if (GENERAL.test(lead)) return { scope: 'all', ids: items.map((it) => it.id) };
   return { scope: 'none', ids: [] };
 }
 

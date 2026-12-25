@@ -13,6 +13,7 @@ import { stepIsDone, effectiveDone, checklistProgress } from '@app/lib/taskEngin
 import { shopTickContradicted, withDerivedDone, restoreTicks } from '@app/lib/shopTaskItems';
 import { taskIsOpenPastWindow } from '@app/lib/taskLead';
 import { itemsBoughtByTask } from '@app/lib/shopTaskItems';
+import { hostBuysLine } from '@app/lib/playbooks';
 import { hostSpending } from '@app/lib/hostSpending';
 import { ALL_PLAYBOOKS } from '@app/lib/playbooks';
 
@@ -86,21 +87,41 @@ describe('a step that names its lines is checked; a step that names none keeps t
     expect(stepIsDone(d, d.timeline[i])).toBe(true);
     expect(withDerivedDone(d)).toBe(d);
   });
-  it('a step that names its lines and has them unbought reads open; a line added after shopping reopens it', () => {
+  it('a line added after shopping reopens the step (the line really is on the list)', () => {
     const ev = brunch(); const i = ixOf(ev, /Shop the groceries/);
     const after = { ...ev, ...stepToggleEdit(ev, i, playbookFoodPlan(ev).list).patch };
     expect(stepIsDone(after, after.timeline[i])).toBe(true);
-    const added = { ...after, foodAdd: [...(after.foodAdd || []), { id: 'add-x', item: 'Extra juice', group: 'Drinks', qty: 1 }] };
-    const plan = playbookFoodPlan(added);
-    if (plan.list.some((l) => l.id === 'add-x' && !added.foodGot['add-x'])) expect(stepIsDone(added, added.timeline[i])).toBe(false);
+    const added = { ...after, foodAdd: [{ id: 'add-x', name: 'Extra juice', group: 'Drinks' }] };
+    const line = playbookFoodPlan(added).list.find((l) => l.id === 'add-x');
+    expect(line, 'the added line is on the list').toBeTruthy();
+    expect(Boolean(added.foodGot['add-x'])).toBe(false);
+    expect(stepIsDone(added, added.timeline[i])).toBe(false);
+  });
+  it('a general step covers the WHOLE current list: an added line that shares a word does not shrink it to that line', () => {
+    const ev = { ...brunch(), foodAdd: [{ id: 'add-sd', name: 'Soft drinks', group: 'Drinks' }] };
+    const i = ixOf(ev, /Shop the groceries/);
+    const list = playbookFoodPlan(ev).list;
+    const buys = list.filter((l) => l && !l.skipped && hostBuysLine(l)).length;
+    expect(buys, 'the list has more than the added line').toBeGreaterThan(1);
+    const covers = itemsBoughtByTask(ev.timeline[i].task, list);
+    expect(covers.scope).toBe('all');
+    expect(covers.ids.length).toBe(buys);
+    const bare = tick(ev, i);
+    expect(stepIsDone(bare, bare.timeline[i]), 'ticked with nothing bought reads open').toBe(false);
+    const real = { ...ev, ...stepToggleEdit(ev, i, list).patch };
+    expect(Object.values(real.foodGot).filter(Boolean).length, 'the tick marks every line').toBe(buys);
+    expect(stepIsDone(real, real.timeline[i])).toBe(true);
   });
   it('across every playbook: an unnamed shop run never marks a line, a named or general one is checked both ways', () => {
-    const bad = []; let named = 0; let unnamed = 0;
+    const bad = []; let named = 0; let unnamed = 0; let steps = 0; let noList = 0; let gated = 0;
     for (const { type } of ALL_PLAYBOOKS) {
       const ev0 = planOf(type); const list = (playbookFoodPlan(ev0) || {}).list || [];
       for (const t of (getPlaybook(type).tasks || []).filter((x) => x.shopClock === true)) {
         const i = ev0.timeline.findIndex((r) => r.provenance && r.provenance.taskId === t.id);
-        if (i < 0 || !list.length) continue;
+        steps += 1;
+        // A step with no row is one the plan's own gate keeps off this plan (whenChoice / whenMode / ...); anything else is a miss.
+        if (i < 0) { if (Object.keys(t).some((k) => /^when[A-Z]/.test(k))) gated += 1; else bad.push(type + ':' + t.id + ' has no timeline row and no gate'); continue; }
+        if (!list.length) { noList += 1; continue; }
         const covers = itemsBoughtByTask(ev0.timeline[i].task, list);
         const real = { ...ev0, ...stepToggleEdit(ev0, i, list).patch };
         if (covers.scope === 'none') {
@@ -115,6 +136,7 @@ describe('a step that names its lines is checked; a step that names none keeps t
       }
     }
     expect(bad).toEqual([]);
+    expect(named + unnamed + noList + gated, 'every shop step was judged, none skipped silently').toBe(steps);
     expect(named + unnamed).toBeGreaterThan(0);
   });
 });
