@@ -233,7 +233,8 @@
   },
   "layer": {
     "$comment": "Stacking order, one source (12/23/2026: Search painted under the key tiles it pins below). Read by theme.js into --neu-z-<key>. railPin: the rail's pinned Search and foot, above the key rows that scroll under them.",
-    "railPin": 1
+    "railPin": 1,
+    "dockFade": 29
   },
   "space": {
     "gap": 12,
@@ -317,6 +318,7 @@
     "rowSm": 42,
     "measure": 520,
     "dockH": 56,
+    "dockPillInset": 4,
     "dockMax": 360,
     "$vp": "THE SHELL AT IPAD AND DESKTOP WIDTHS (owner 12/12, parity with the design canvas; boards NV1-D, NV1-IL, NV1-IP, YP1-D, YP1-IL, YP1-IP). The sidebar card, the calendar rail column, the master list and the glass dock at their canvas widths; neu-vp-shell.css reads nothing else.",
     "sideD": 300,
@@ -413,8 +415,8 @@
     "focusHalo": 7, "railMark": 3
   },
   "glass": {
-    "$why": "THE DOCK AS FROSTED GLASS (owner 12/12 02:11: the phone's floating nav dominates and covers; 'glassify? glassmorphism?'). The plate is the page colour at alpha % over a blur, so the board reads softly through it as it scrolls beneath; 88 (not 70: at 70 the muted labels measured 2.3 to 3.0:1 over the extremes, and the lit key showed through) keeps the labels readable over the darkest and the lightest content; the dock labels are ink2, and neu-dock spec measures them. Read by theme.js into --neu-glass-*; neu-dock.css is the only place that uses them.",
-    "alpha": 88,
+    "$why": "THE DOCK AS FROSTED GLASS (owner 12/12 02:11: the phone's floating nav dominates and covers; 'glassify? glassmorphism?'). The plate is the page colour at alpha % over a blur, so the board reads softly through it as it scrolls beneath; 88 (not 70: at 70 the muted labels measured 2.3 to 3.0:1 over the extremes, and the lit key showed through) keeps the labels readable over the darkest and the lightest content; the dock labels are ink2, and neu-dock spec measures them. Read by theme.js into --neu-glass-*; neu-dock.css is the only place that uses them. OWNER 12/24/2026 (\"Render the recommendations\"): keep the glass (11/21 Keep) but FROSTED, so the words beneath the bar cannot be read: 88 -> 94 (the dock spec holds it under .95, still glass; the labels are ink2 and read 10:1; e2e/theTabBarSelectedIsOnePill.spec.mjs measures what shows through at under 1.1:1).",
+    "alpha": 94,
     "blur": 18,
     "saturate": 140
   },

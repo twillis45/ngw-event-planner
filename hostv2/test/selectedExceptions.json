@@ -2,11 +2,11 @@
  "exceptions": [
   {
    "selector": "[role=\"tab\"]",
-   "reason": "A tab is the place you are, not an option in a group: it stays pressed in with its blue light (neu-states.css), and a left bar on a tab strip is the wrong shape. OWNER DECISION: confirm, or give tabs the bar."
+   "reason": "A tab is the place you are, not an option in a group: it stays pressed in with its blue light (neu-states.css), and a left bar on a tab strip is the wrong shape. OWNER 12/24/2026, via the Opus and Fable nav-bar reviews: no bar (UX_12: no eyebrows); the phone bottom tabs are one pressed pill."
   },
   {
    "selector": ".shell-tab",
-   "reason": "The bottom bar's place keys are tabs (see [role=tab]): pressed in, ink words, the blue light on the glyph."
+   "reason": "The bottom bar's place keys are tabs (see [role=tab]): ONE pressed pill (the big-control glow + press, drawn on ::before inside the tray) holding the glyph and the word, ink words, the accent-ink glyph. NO bar: owner 12/24/2026, via the Opus and Fable nav-bar reviews (lanes/NAVBAR-opus.md, NAVBAR-fable.md), answered the [role=tab] question above with no (UX_12: no eyebrows)."
   },
   {
    "selector": "[role=\"switch\"]",

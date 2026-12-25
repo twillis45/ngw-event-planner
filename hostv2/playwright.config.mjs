@@ -137,6 +137,8 @@ const SELF_PINNED = [
   '**/theWrappedNextStep.spec.mjs',
   // Its own viewports, 390x844, 375x667 and 430x932 (the dock as frosted glass over a full-height board, ?neu=1, owner 12/12/2026).
   '**/theDockIsGlass.spec.mjs',
+  // Its own viewports, 390x844 and 320x640, dark and light (the selected tab is one pressed pill, the glass is frosted, a page-colour fade above the tray, measured; owner 12/24/2026).
+  '**/theTabBarSelectedIsOnePill.spec.mjs',
   '**/aFinishedStepFliesIntoThePlan.spec.mjs',
   // Its own viewport, 390x844 (After in the depth look, canvas AF0-AF6, ?neu=1, owner 12/12/2026).
   '**/afterInTheDepthLook.spec.mjs',

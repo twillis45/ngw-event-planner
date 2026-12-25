@@ -18096,7 +18096,7 @@ export default function HostShellV2() {
       {shellTabs && (
         <nav className={'shell-tabs' + (dockHidden ? ' is-away' : '')} data-shell-tabs aria-label="Places in your plan">
           {SHELL_TABS.map(([id, label, glyph]) => (
-            <button key={id} type="button" className={'shell-tab' + (shellView === id ? ' on' : '')} data-shell-tab={id}
+            <button key={id} type="button" className={'shell-tab' + (shellView === id ? ' on' : '')} data-shell-tab={id} data-sel-own
               aria-current={shellView === id ? 'page' : undefined} onClick={() => goShellTab(id)}>
               <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{glyph}</svg>
               <span>{label}</span>
@@ -18104,6 +18104,7 @@ export default function HostShellV2() {
           ))}
         </nav>
       )}
+      {shellTabs && <div className="shell-fade" data-shell-fade aria-hidden="true" />}
       {shellTabs && <div className="shell-line" data-shell-line ref={setShellLineSlot} />}
       {shellTabs && shellView === 'next' && <div className="shell-cta" data-shell-cta ref={setShellCtaSlot} />}
       {neuMode && stage === 'plan' && event && roundTwoWelcomeOpen(event) && (
