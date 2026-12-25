@@ -143,13 +143,40 @@ def _match_guest(guests: list, full_name: str):
     return None
 
 
-def _resolve(name: str, guests: list):
-    """(key, display name) — the client engine's helper id and name."""
+def _resolve(name: str, guests: list, guest_id=None):
+    """(key, display name) — the client engine's helper id and name.
+
+    A guest PICKED in the app's Who drop down is on the row as `guestId`
+    (two guests can share a name): that guest wins while they still exist. If
+    the id is set but the guest is gone and 2+ guests share the typed name, the
+    row is unlinked (a plain helper) rather than guessed onto one of them.
+    Otherwise the name rules, as before."""
     typed = str(name or "").strip()
+    if guest_id:
+        for g in guests:
+            if isinstance(g, dict) and g.get("id") is not None and str(g.get("id")) == str(guest_id):
+                return str(g.get("id")), str(g.get("name") or typed).strip()
+        same = [g for g in guests if isinstance(g, dict) and str(g.get("name") or "").strip().lower() == typed.lower() and typed]
+        if len(same) >= 2:
+            return "helper-" + re.sub(r"[^a-z0-9]+", "-", typed.lower()), typed
     g = _match_guest(guests, typed)
     if g is not None and g.get("id") is not None:
         return str(g.get("id")), str(g.get("name") or typed).strip()
     return "helper-" + re.sub(r"[^a-z0-9]+", "-", typed.lower()), typed
+
+
+def _helper_key(payload, jobs: dict, guests: list) -> str:
+    """The helper key a request means. A GIVEN helper_id must be a helper on this event (404 otherwise; never
+    guessed onto the name). With no id, a name that 2+ guests share is refused (409), never resolved to the first."""
+    if payload.helper_id:
+        if payload.helper_id not in jobs:
+            raise HTTPException(404, "helper not found on this event")
+        return payload.helper_id
+    typed = str(payload.helper_name or "").strip().lower()
+    same = [g for g in guests if isinstance(g, dict) and str(g.get("name") or "").strip().lower() == typed]
+    if len(same) >= 2:
+        raise HTTPException(409, "Two guests share that name; pick the one you mean.")
+    return _resolve(payload.helper_name, guests)[0]
 
 
 def _clip(v, n: int) -> Optional[str]:
@@ -165,10 +192,10 @@ def _jobs_by_helper(data: dict) -> dict:
     guests = data.get("guests") if isinstance(data.get("guests"), list) else []
     out: dict = {}
 
-    def add(owner, job):
+    def add(owner, job, guest_id=None):
         if not _is_helper_name(owner) or not job.get("label"):
             return
-        key, display = _resolve(owner, guests)
+        key, display = _resolve(owner, guests, guest_id)
         slot = out.setdefault(key, {"name": display, "jobs": []})
         if len(slot["jobs"]) < MAX_JOBS:
             slot["jobs"].append(job)
@@ -190,7 +217,7 @@ def _jobs_by_helper(data: dict) -> dict:
             add(owner, {"kind": kind, "label": _clip(a.get("name"), MAX_LABEL)})
     for t in data.get("timeline") or []:
         if isinstance(t, dict) and t.get("task") and not t.get("retired"):
-            add(t.get("owner"), {"kind": "task", "label": _clip(t.get("task"), MAX_LABEL)})
+            add(t.get("owner"), {"kind": "task", "label": _clip(t.get("task"), MAX_LABEL)}, t.get("guestId"))
     for r in data.get("ros") or []:
         if isinstance(r, dict) and r.get("segment") and r.get("type") != "vendor":
             job = {"kind": "setup", "label": _clip(r.get("segment"), MAX_LABEL)}
@@ -279,6 +306,9 @@ def helper_event(helper: dict) -> dict:
 # ── Schemas ─────────────────────────────────────────────────────────────────────
 class MintRequest(BaseModel):
     helper_name: str = Field(..., min_length=1, max_length=120)
+    # The helper's key as the app's helper list gives it (a guest id for two same-named guests). Used only if it is a
+    # helper on this event; the name path is unchanged without it.
+    helper_id: Optional[str] = Field(default=None, max_length=120)
 
 
 class AnswerSubmit(BaseModel):
@@ -316,8 +346,9 @@ async def mint_helper_link(
         guests = data.get("guests") if isinstance(data.get("guests"), list) else []
         if not _is_helper_name(payload.helper_name):
             raise HTTPException(404, "helper not found on this event")
-        key, _ = _resolve(payload.helper_name, guests)
-        if key not in _jobs_by_helper(data):
+        jobs = _jobs_by_helper(data)
+        key = _helper_key(payload, jobs, guests)
+        if key not in jobs:
             raise HTTPException(404, "helper not found on this event")
 
         code = await _mint_or_reuse(conn, event_id, key)
@@ -611,6 +642,7 @@ def compose_helper_email(data: dict, helper: dict, page_url: str, stop_url, word
 
 class HelperEmailRequest(BaseModel):
     helper_name: str = Field(..., min_length=1, max_length=120)
+    helper_id: Optional[str] = Field(default=None, max_length=120)
     # The words the host read in the app's comms sheet (owner, 12/18/2026: one
     # helper message, one composer). Both optional: with no body the server
     # composes its own (the old path, kept as the fallback only).
@@ -644,7 +676,7 @@ async def email_helper_job(
         guests = data.get("guests") if isinstance(data.get("guests"), list) else []
         if not _is_helper_name(payload.helper_name):
             raise HTTPException(404, "helper not found on this event")
-        key, _ = _resolve(payload.helper_name, guests)
+        key = _helper_key(payload, _jobs_by_helper(data), guests)
         helper = build_helper_payload(data, key)
         if not helper:
             raise HTTPException(404, "helper not found on this event")

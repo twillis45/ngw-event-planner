@@ -416,3 +416,56 @@ def test_the_one_record_outranks_a_leftover_line_owner():
     jobs = hl_mod._jobs_by_helper(data)
     assert "Cornbread stuffing" in [j["label"] for j in jobs["g1"]["jobs"]]
     assert "Cornbread stuffing" not in [j["label"] for j in jobs.get("g2", {"jobs": []})["jobs"]]
+
+
+# ── Two guests with one name are two helpers (owner, 12/19/2026: "fix properly") ─────────────────────────
+def _twins(timeline, extra_guests=()):
+    ev = dict(EVENT)
+    ev["guests"] = [{"id": "s1", "name": "Sam Ortiz", "email": "sam1@example.test"},
+                    {"id": "s2", "name": "Sam Ortiz", "email": "sam2@example.test"}, *extra_guests]
+    ev["timeline"] = timeline
+    ev["foodAdd"] = []
+    ev["ros"] = []
+    ev["vendors"] = []
+    return ev
+
+
+def test_two_guests_with_one_name_are_two_helpers_by_guest_id():
+    jobs = hl_mod._jobs_by_helper(_twins([
+        {"id": "t1", "task": "Bring chairs", "owner": "Sam Ortiz", "guestId": "s1"},
+        {"id": "t2", "task": "Pour coffee", "owner": "Sam Ortiz", "guestId": "s2"},
+    ]))
+    assert set(jobs) == {"s1", "s2"}
+    assert [j["label"] for j in jobs["s1"]["jobs"]] == ["Bring chairs"]
+    assert [j["label"] for j in jobs["s2"]["jobs"]] == ["Pour coffee"]
+    assert jobs["s2"]["name"] == "Sam Ortiz"
+
+
+def test_a_deleted_guests_id_with_two_same_named_guests_unlinks_instead_of_guessing():
+    jobs = hl_mod._jobs_by_helper(_twins([{"id": "t1", "task": "Bring chairs", "owner": "Sam Ortiz", "guestId": "gone"}]))
+    assert list(jobs) == ["helper-sam-ortiz"]
+
+
+def test_a_deleted_guests_id_with_one_such_guest_falls_back_to_the_name():
+    # Without the "2+ same-named guests unlink" rule's own guard this would still pass; the guard it adds is that the
+    # fallback must not be taken when the names are shared. Both halves are asserted here.
+    ev = _twins([{"id": "t1", "task": "Bring chairs", "owner": "Jordan Avery", "guestId": "gone"}])
+    assert list(hl_mod._jobs_by_helper(ev)) == ["helper-jordan-avery"]  # not on the list: a plain helper
+    ev["guests"].append({"id": "g1", "name": "Jordan Avery"})
+    assert list(hl_mod._jobs_by_helper(ev)) == ["g1"]                      # one such guest: the name finds them
+    ev["guests"].append({"id": "g9", "name": "Jordan Avery"})
+    assert list(hl_mod._jobs_by_helper(ev)) == ["helper-jordan-avery"]     # two: unlink, never the first
+
+
+def test_mint_for_the_second_same_named_guest_uses_their_id(monkeypatch):
+    ev = _twins([{"id": "t1", "task": "Bring chairs", "owner": "Sam Ortiz", "guestId": "s1"},
+                 {"id": "t2", "task": "Pour coffee", "owner": "Sam Ortiz", "guestId": "s2"}])
+    conn = _Conn(event_row={"id": "e1", "data": ev})
+    c = _client(monkeypatch, conn)
+    r = c.post("/api/events/e1/helper-links", json={"helper_name": "Sam Ortiz", "helper_id": "s2"})
+    assert r.status_code == 200 and r.json()["helper_key"] == "s2"
+    # an id that is not a helper on this event is refused, never guessed onto the name
+    assert c.post("/api/events/e1/helper-links", json={"helper_name": "Sam Ortiz", "helper_id": "nope"}).status_code == 404
+    # no id and two guests with that name: refuse in plain words, never pick the first
+    r = c.post("/api/events/e1/helper-links", json={"helper_name": "Sam Ortiz"})
+    assert r.status_code == 409 and "pick the one you mean" in r.json()["detail"]

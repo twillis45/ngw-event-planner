@@ -450,3 +450,41 @@ def test_a_failed_send_of_reviewed_words_is_recorded_as_failed(env, monkeypatch)
 def test_a_draft_that_greets_is_not_greeted_twice():
     html, text = cm.compose_message_email(EVENT, "Hi Rosa,\n\nSee you at 3.", "Rosa", "Casey", None)
     assert html.count("Hi Rosa,") == 1 and text.count("Hi Rosa,") == 1
+
+
+# ── two guests with one name: the email goes to the one the host picked (owner, 12/19/2026) ──
+def _sams(env, s2_email="sam2@example.test"):
+    ev = env.db.event
+    ev["guests"] = [{"id": "s1", "name": "Sam Ortiz", "email": "sam1@example.test"},
+                    {"id": "s2", "name": "Sam Ortiz", **({"email": s2_email} if s2_email else {})},
+                    {"id": "p1", "name": "Priya Nair", "email": "priya@example.test"}]
+    ev["timeline"] = [{"id": "t1", "task": "Bring chairs", "owner": "Sam Ortiz", "guestId": "s1"},
+                      {"id": "t2", "task": "Pour coffee", "owner": "Sam Ortiz", "guestId": "s2"}]
+    ev["foodAdd"] = []; ev["ros"] = []; ev["vendors"] = []
+
+
+def test_the_second_sams_email_goes_to_the_second_sam(env):
+    _sams(env)
+    r = ask_with(env, name="Sam Ortiz", helper_id="s2", body=None, subject=None)
+    assert r.status_code == 200, r.text
+    (m,) = env.sent
+    assert m["to"] == "sam2@example.test" and "Pour coffee" in m["body_text"] and "Bring chairs" not in m["body_text"]
+
+
+def test_no_address_for_the_picked_sam_is_a_422_and_sends_nothing(env):
+    _sams(env, s2_email=None)
+    r = ask_with(env, name="Sam Ortiz", helper_id="s2", body=None, subject=None)
+    assert r.status_code == 422 and env.sent == []
+
+
+def test_a_helper_id_that_is_not_a_helper_here_is_refused_not_guessed(env):
+    _sams(env)
+    for bad in ("not-on-this-event", "p1"):      # another event's guest; a guest here with no job
+        r = ask_with(env, name="Sam Ortiz", helper_id=bad, body=None, subject=None)
+        assert r.status_code == 404 and env.sent == [], bad
+
+
+def test_a_name_two_guests_share_is_a_409_without_an_id(env):
+    _sams(env)
+    r = ask_with(env, name="Sam Ortiz", body=None, subject=None)
+    assert r.status_code == 409 and "pick the one you mean" in r.json()["detail"] and env.sent == []
