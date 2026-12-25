@@ -154,7 +154,7 @@ const run = () => {
   clearLineEnd();
   if (!stage || !rail || !shown(rail) || sheetOwn) { olds.forEach((o) => o.remove()); document.querySelectorAll('[data-sn-host]').forEach(clearHost); last = null; if (stage) seatDots(stage, null); return; }
   const name = nameOf(stage);
-  const plate = name ? (stage.querySelector('.gk[data-guests-kit] .view[data-view="updates"]') || firstPlate(stage)) : null;
+  const plate = name ? (stage.querySelector('.gk[data-guests-kit] .view[data-view="updates"]') || [...stage.querySelectorAll('section[data-neu-day-preview] > .neu-day-plate')].find(shown) || firstPlate(stage)) : null;
   const host = name ? (plate || [...stage.querySelectorAll('.view > .partpage .neu-vp-step')].find(shown) || stage.querySelector('.view > .partpage') || stage.querySelector('section.neu-af') || stage.querySelector('.app .content > section') || null) : null;
   if (!host) { olds.forEach((o) => o.remove()); document.querySelectorAll('[data-sn-host]').forEach(clearHost); last = null; return; }
   let mine = null;
