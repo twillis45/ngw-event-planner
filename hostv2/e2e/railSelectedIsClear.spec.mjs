@@ -6,12 +6,12 @@
 // ROUND 2 (owner, 12/14/2026, "selected state is too strong"): the first fix (a 4px bar plus a tint on the row, a 2px ring plus the same tint on
 // the tile) overshot. The tint and the ring are gone, the bar is 3px, and a NOT-TOO-LOUD ceiling (cue share of the box, fill vs the rail) keeps it
 // from drifting back. The old "the selected fill is visibly not a sibling's >= 1.15" check is RELAXED away: with no tint the cue, not the fill,
-// is what differs (indicator vs every sibling >= 3 still holds), and 1.15 would force the tint back. See docs/audits/2026-12-14_RAIL_SOFTER.md.
+// is what differs (no unselected sibling wears the ring, see expectClear), and 1.15 would force the tint back. See docs/audits/2026-12-14_RAIL_SOFTER.md.
 //
 // THE CUE CHANGED, THE PROPERTY DID NOT (owner 12/19/2026 "Glow B on big controls", 12/24/2026 "Go with A for the glow"; commit 0fe03fc05): the rail's rows and tiles are BIG controls and
 // no longer draw the 3px bar. They draw the one selected ring, box-shadow var(--neu-sel-glow) on the ::before (neuTokens.selGlow: a 1px ring, weak top and left, strong bottom and right,
 // plus the inward glow). So "the cue is a 3px filled bar" is gone, and what is held is what the bar was for: the selected row and tile are drawn (not color alone) as the ONE ring recipe,
-// and the PAINTED RING pixel clears 3:1 against the rail, the selected fill and every unselected sibling on its weakest side. The marker pixels below are the ring's four edge pixels.
+// and the PAINTED RING pixel clears 3:1 against the rail and the selected fill on its weakest side, and no unselected sibling paints any ring (selectedRingOf noCue, asserted on every one, 12/25/2026; a sibling's same-side pixel is its bevel rim, not a boundary). The marker pixels below are the ring's four edge pixels.
 // The 12/14/2026 "selected state is too strong" ceilings (cue share, fill vs rail) described the bar and the tint; see MAX_* below for what replaced them.
 //
 // HOW A RATIO IS COMPUTED (so it can be checked). Every color below is a PAINTED pixel: a viewport screenshot at device scale 1,
@@ -21,7 +21,7 @@
 //   row  : indicator = the pixel 2px in from the left edge (inside the 3px bar, mid height); fill = a pixel at the right end, clear of the label.
 //   tile : indicator = the pixel 1px in from the left edge, mid height (inside the 3px bar);  fill = a pixel 10px in, clear of the glyph and label.
 //   each unselected sibling is sampled at the SAME offsets, so the comparison is bar-to-whatever-sits-there.
-// Non-text indicator >= 3:1 (WCAG 1.4.11) against the rail, the selected fill and every unselected sibling; text >= 4.5:1 on its own fill.
+// Non-text indicator >= 3:1 (WCAG 1.4.11) against the rail and the selected fill; every unselected sibling draws no ring; text >= 4.5:1 on its own fill.
 // Dark and light, 1440x900 (mouse), 1180x820 and 820x1180 (touch). 820x1180 draws no rail: it is asserted untouched, and rotated through.
 // Numbers are printed as "RAILSEL {json}" for the audit; shots go to review-artifacts/rail-softer/ (RAIL_PHASE=before|after, default after).
 import { test, expect } from '@playwright/test';
@@ -58,9 +58,6 @@ const TILE = '.srail .srail-g:has(.srail-prog) > .srail-row';
 // every visible row/tile of a kind, with what it paints; the page is photographed once, after reading, at rest.
 const read = async (page, sel) => {
   await page.mouse.move(0, 0);
-  // red-proof hook: REDPROOF_R3_SIB=1 sets the selected item's bar token (--neu-c-bar) to the color of an unselected sibling's own plate, so it has no contrast with its siblings; the sibling row must fail
-  if (process.env.REDPROOF_R3_SIB) await page.evaluate((s) => { const on = document.querySelector(s + '.on'), off = [...document.querySelectorAll(s)].find((e) => !e.classList.contains('on') && e.getClientRects().length); if (!on || !off) return;
-    on.style.setProperty('--neu-c-bar', getComputedStyle(off).backgroundColor); }, sel);
   await page.waitForTimeout(350);
   const items = await page.evaluate((s) => {
     const cue = (e) => { const p = getComputedStyle(e, '::before'); return { content: p.content, width: parseFloat(p.width) || 0, bg: p.backgroundColor, bw: parseFloat(p.borderTopWidth) || 0, bs: p.borderTopStyle, bc: p.borderTopColor, pos: p.position }; };
