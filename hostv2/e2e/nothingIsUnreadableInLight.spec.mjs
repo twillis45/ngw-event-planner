@@ -27,14 +27,20 @@ const AUDIT = () => {
   const ratio = (a, b) => { const [x, y] = [L(a), L(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
   // The painted ground, not the nearest ancestor: transparent and
   // near-transparent backgrounds are walked through, exactly as the eye does.
-  const bgOf = (el) => {
+  // A GRADIENT IS A GROUND, TOO (12/25/2026): the steel keys (.cta, --cta-grad) paint their fill as a background-image over a transparent
+  // background-color, so this walk fell through to the page and graded their pale label against bone (1.01:1 on "Not sure yet", which is
+  // 4.57:1 on its real fill). The ground is then every opaque stop of the image, and the node is graded on the one it reads worst against.
+  const grounds = (el) => {
     let n = el;
     while (n && n !== document.documentElement) {
-      const a = alpha(getComputedStyle(n).backgroundColor);
-      if (a > 0.85) { const c = px(getComputedStyle(n).backgroundColor); if (c) return c; }
+      const cs = getComputedStyle(n);
+      const stops = cs.backgroundImage && cs.backgroundImage !== 'none'
+        ? (cs.backgroundImage.match(/rgba?\([^)]+\)/g) || []).filter((c) => alpha(c) > 0.85).map(px) : [];
+      if (stops.length) return stops;
+      if (alpha(cs.backgroundColor) > 0.85) { const c = px(cs.backgroundColor); if (c) return [c]; }
       n = n.parentElement;
     }
-    return px(getComputedStyle(document.body).backgroundColor) || [255, 255, 255];
+    return [px(getComputedStyle(document.body).backgroundColor) || [255, 255, 255]];
   };
   const bad = [];
   for (const el of document.querySelectorAll('*')) {
@@ -67,11 +73,12 @@ const AUDIT = () => {
     const own = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim())
       .map((n) => n.textContent.trim()).join(' ');
     if (!own) continue;
-    const fg = px(cs.color); const bg = bgOf(el);
-    if (!fg || !bg) continue;
+    const fg = px(cs.color); const gs = grounds(el);
+    if (!fg || !gs.length) continue;
     const size = parseFloat(cs.fontSize); const w = Number(cs.fontWeight) || 400;
     // WCAG large-text allowance: 24px, or 18.66px at 700+.
     const need = (size >= 24 || (size >= 18.66 && w >= 700)) ? 3.0 : 4.5;
+    const bg = gs.reduce((worst, g) => (ratio(fg, g) < ratio(fg, worst) ? g : worst));
     const cr = ratio(fg, bg);
     if (cr < need) bad.push(`${cr.toFixed(2)}:1 (need ${need}) ${size}px/${w} ${cs.color} on rgb(${bg.join(',')}) "${own.slice(0, 40)}"`);
   }
