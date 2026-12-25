@@ -29,9 +29,49 @@ export const toPlan = async (page, vp) => {
   await page.waitForTimeout(700);
 };
 
+// ─── HOW A DOT IS READ FROM PIXELS, AND WHAT IT MUST CLEAR (moved here from everyStatusDotIsADome.spec.mjs 12/25/2026 so a second spec reads a dot the same way) ───
+// Owner 12/15/2026 12:46, "every status dot is a dome": a dot's BODY (mean of the disc inside 0.78R) and its EDGE (the rim ring) are read from a 4x pixel crop,
+// not from the token's flat color. The floors are held once, here: the rim reads 3:1 against its tile (WCAG 1.4.11), the body 3:1, the needs-you amber body 1.5
+// (a bead's lit and shaded halves average toward the tile; the rim carries the contrast).
+export const DOT_EDGE_MIN = 3;
+export const DOT_BODY_MIN = { needs: 1.5, other: 3 };
+// The top-left third of the disc against its bottom-right third, the mean color, and the rim ring's mean color, from a 4x screenshot of the dot.
+export const pixelsFn = async ([b64, w, h]) => {
+  const bin = atob(b64); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  const img = await createImageBitmap(new Blob([u8], { type: 'image/png' }));
+  const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0);
+  const d = cx.getImageData(0, 0, img.width, img.height).data; const S = img.width / w; const R = (Math.min(w, h) * S) / 2; const cxp = img.width / 2, cyp = img.height / 2;
+  const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  const acc = () => [0, 0, 0, 0]; const add = (a, i) => { a[0] += d[i]; a[1] += d[i + 1]; a[2] += d[i + 2]; a[3]++; }; const mean = (a) => [a[0] / a[3], a[1] / a[3], a[2] / a[3]];
+  const tl = acc(), br = acc(), all = acc(), edge = acc();
+  for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) {
+    const dx = x + 0.5 - cxp, dy = y + 0.5 - cyp, r = Math.hypot(dx, dy), i = (y * img.width + x) * 4;
+    if (r > 0.97 * R) continue;
+    if (r > 0.78 * R) { add(edge, i); continue; }
+    add(all, i); const t = ((dx + dy) / Math.SQRT2) / R;
+    if (t < -0.33) add(tl, i); else if (t > 0.33) add(br, i);
+  }
+  const m = mean(all);
+  const hue = (c) => { const [r, g, b] = c.map((v) => v / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx === mn) return 0; const dd = mx - mn; const h2 = mx === r ? ((g - b) / dd) % 6 : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4; return (h2 * 60 + 360) % 360; };
+  return { delta: lum(mean(tl)) - lum(mean(br)), mean: m, hue: hue(m), edge: mean(edge) };
+};
+export const rgbaFn = (c) => { const cv = document.createElement('canvas'); cv.width = cv.height = 1; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2]]; };
+export const lumOf = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+export const ratio = (a, b) => { const x = lumOf(a), y = lumOf(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+
+
+// The app's own CSP blocks decoding in its page, so the pixels are read in a blank tab of the same context.
+export const labTab = async (page) => page.context().pages().find((p) => p.url() === 'about:blank') || await page.context().newPage();
+export const readDotPixels = async (page, box) => {
+  const lab = await labTab(page);
+  const png = await page.screenshot({ clip: { x: box.x, y: box.y, width: box.w, height: box.h } });
+  return lab.evaluate(pixelsFn, [png.toString('base64'), box.w, box.h]);
+};
+
 // Everything that draws a status dot, read in the page. `state` is the shared vocabulary (statusLegend STATUS): done / needs / now / open.
 // A pseudo-element dot is positioned absolutely by its host (top/right + size), so its box is the host's padding box plus those offsets.
-export const collect = () => {
+// `extra` = [{ kind, state, sel, pseudo }]: more dots read the same way (a spec for one page's dot names it; nothing is copied).
+export const collect = (extra = []) => {
   const vis = (e) => e.getClientRects().length > 0;
   const tileState = (row) => (row.hasAttribute('data-before-day') || row.querySelector('.yp-st.is-now')) ? 'needs' : row.querySelector('.yp-st.is-done') ? 'done' : row.querySelector('.yp-st.is-open') ? 'open' : null;
   const out = [];
@@ -41,8 +81,9 @@ export const collect = () => {
     if (!pseudo) box = { x: r.x, y: r.y, w: r.width, h: r.height };
     else if (cs.position === 'absolute' && parseFloat(cs.width) > 0) {
       const w = parseFloat(cs.width), h = parseFloat(cs.height); const top = parseFloat(cs.top);
-      const x = cs.right !== 'auto' ? r.left + el.clientLeft + el.clientWidth - parseFloat(cs.right) - w : r.left + el.clientLeft + parseFloat(cs.left);
-      box = { x, y: r.top + el.clientTop + top, w, h };
+      const x = cs.right !== 'auto' ? r.left + el.clientLeft + el.clientWidth - parseFloat(cs.right) - w - parseFloat(cs.marginRight) : r.left + el.clientLeft + parseFloat(cs.left) + parseFloat(cs.marginLeft);
+      const m = new DOMMatrix(cs.transform);   // a dot centered with translate(-50%) is drawn that far off its offsets; its margin pushes it off them too
+      box = { x: x + m.e, y: r.top + el.clientTop + top + parseFloat(cs.marginTop) + m.f, w, h };
     }
     // a sheet or a plate can sit over a dot that is still in the page: only a dot the eye can reach (the topmost thing at its center) is read from pixels
     const hit = !!box && (() => { const t = document.elementFromPoint(box.x + box.w / 2, box.y + box.h / 2); return !!t && (t === el || el.contains(t)); })();
@@ -58,6 +99,7 @@ export const collect = () => {
   for (const lg of document.querySelectorAll('.srail-lg')) { const c = Object.keys(LG).find((k) => lg.classList.contains(k)); const d = lg.querySelector('.srail-lgdot'); if (c && d && vis(d)) push('legend', LG[c], d); }
   for (const m of document.querySelectorAll('.mark.s-done, .row.step[data-late] .mark')) if (vis(m)) push('plate-mark', m.classList.contains('s-done') ? 'done' : 'needs', m);
   for (const m of document.querySelectorAll('.gk.gk-v2 .step .mark.s-now')) if (vis(m)) push('plate-mark', 'now', m, '::before');
+  for (const x of extra) for (const el of document.querySelectorAll(x.sel)) if (vis(el)) push(x.kind, x.state, el, x.pseudo);
   const tok = {}; for (const k of ['done', 'needs', 'now']) { const p = document.createElement('i'); p.style.cssText = 'position:fixed;background:var(--neu-status-' + k + ')'; document.body.appendChild(p); tok[k] = getComputedStyle(p).backgroundColor; p.remove(); }
   const cs = getComputedStyle(document.querySelector('[data-neu]'));
   return { dots: out, tok, minDelta: parseFloat(cs.getPropertyValue('--neu-dot-min-delta')) };

@@ -7,6 +7,7 @@
 // 4.5:1 text, 3:1 marks, every number shown, and a scale that is honest.
 import { test, expect, quietDateIn } from './fixtures.mjs';
 import { bootNeu, tapTargets, noSideScroll } from './neuBoardMeasure.mjs';
+import { collect, labTab, rgbaFn, ratio as dotRatio, readDotPixels, DOT_EDGE_MIN, DOT_BODY_MIN } from './dotDomeFixture.mjs';
 
 const base = { id: 'e2e-mg', name: 'Test Cookout', type: 'Cookout', date: quietDateIn(24), startTime: '3:00 PM', venue: 'Elm Court Hall', venueKind: 'venue', guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', budget: [], guests: [], timeline: [], createdAt: '2026-11-20', hostName: 'Pat Example',
   foodChoices: { hosting_model: 'Host provides everything', main_dish: 'Ribs and chicken' } };
@@ -215,17 +216,41 @@ test('MN11 over budget: the flexible line and the way-back keys stand beside the
 });
 
 for (const theme of ['dark', 'light']) test(`over budget has its own tone in ${theme}, and the hatch is a mark that reads 3:1`, async ({ page }) => {
-  const tone = async (plan) => { const p = await page.context().newPage(); await open(p, 390, theme, plan); const r = await p.evaluate(read2); await p.close(); return r; };   // a fresh page each: the seed runs once per page
+  const tone = async (plan) => { const p = await page.context().newPage(); await open(p, 390, theme, plan); const r = await p.evaluate(read2); r.lamp = await readLamp(p, plan, theme); await p.close(); return r; };   // a fresh page each: the seed runs once per page
   const under = await tone(SCEN.under);
   const over = await tone(SCEN.over);
   expect(over.figColor, 'over headline differs from under').not.toBe(under.figColor);
   // the state shows as amber text (dark) or, where light never colours text, an amber lamp beside it
   expect(Math.max(over.warm, over.lampWarm), 'over headline is amber: its text or its lamp').toBeGreaterThan(60);
   expect(Math.max(under.warm, under.lampWarm), 'under headline is not').toBeLessThan(30);
-  if (over.lampWarm > 60) expect(over.lampRatio, 'the lamp reads 3:1 on the page').toBeGreaterThanOrEqual(3);
+  // THE LAMP IS A STATUS DOT, SO IT IS READ AS ONE (owner 12/15/2026 12:46, "every status dot is a dome"; everyStatusDotIsADome.spec.mjs). It was graded here as a flat
+  // fill at 3:1 (the 12/13 premise, older than that ruling); a dome's body averages toward its tile, so its body clears DOT_BODY_MIN.needs and its rim DOT_EDGE_MIN,
+  // both read from the pixels by the dot spec's own reader (dotDomeFixture.mjs). The 3 is not lowered: it is the rim's floor.
+  if (over.lampWarm > 60) {
+    expect(over.lamp, 'the lamp is on screen where its pixels can be read').not.toBeNull();
+    expect(dotRatio(over.lamp.px.edge, over.lamp.tile), 'the lamp rim reads 3:1 on the page').toBeGreaterThanOrEqual(DOT_EDGE_MIN);
+    expect(dotRatio(over.lamp.px.mean, over.lamp.tile), 'the lamp body reads on the page, as an amber dot does').toBeGreaterThanOrEqual(DOT_BODY_MIN.needs);
+  }
   expect(over.figRatio, 'over headline text 4.5:1 on the page').toBeGreaterThanOrEqual(4.5);
   expect(over.hatchRatio, 'hatch stripe against the well 3:1').toBeGreaterThanOrEqual(3);
 });
+// the over-budget lamp (`.fig.warn::before`) as the one dot recipe's reader sees it: its pixels and the tile it sits on
+const LAMP_SCALE = 4;
+const readLamp = async (p, plan, theme) => {
+  // The lamp is a 7px dot: its rim is under one device pixel wide at scale 1, so a crop on a 1x project reads the rim as the tile (measured: the rim read 2.54 at a 1x crop on the desktop project, where a 3x crop passed;
+  // the same page). It is read in a context at LAMP_SCALE on every project, the page and the viewport unchanged.
+  const ctx = await p.context().browser().newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: LAMP_SCALE, baseURL: test.info().project.use.baseURL });
+  try {
+    const q = await ctx.newPage();
+    await q.route('https://e2e-mock.invalid/**', (route) => route.fulfill({ status: 200, json: { ok: true } }));
+    await open(q, 390, theme, plan);
+    const { dots } = await q.evaluate(collect, [{ kind: 'lamp', state: 'needs', sel: '[data-part="money"] .parthero .fig.warn', pseudo: '::before' }]);
+    const d = dots.find((x) => x.kind === 'lamp' && x.box);
+    if (!d) return null;
+    const lab = await labTab(q);
+    return { px: await readDotPixels(q, d.box), tile: await lab.evaluate(rgbaFn, d.tile) };
+  } finally { await ctx.close(); }
+};
 function read2() {
   const px = (c) => { const k = document.createElement('canvas'); k.width = k.height = 1; const x = k.getContext('2d', { willReadFrequently: true }); x.fillStyle = c; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
   const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
@@ -246,7 +271,7 @@ function read2() {
     hatchRatio = ratio(stripe, wellBg);
   }
   const lampStyle = getComputedStyle(fig, '::before'); const lamp = lampStyle.content !== 'none' && lampStyle.content !== 'normal' ? px(lampStyle.backgroundColor) : null;
-  return { warm: fc[0] - fc[2], lampWarm: lamp ? lamp[0] - lamp[2] : 0, lampRatio: lamp ? ratio(lamp, bgOf(fig)) : null, figColor: getComputedStyle(fig).color, figRatio: ratio(fc, bgOf(fig)), hatchRatio };
+  return { warm: fc[0] - fc[2], lampWarm: lamp ? lamp[0] - lamp[2] : 0, figColor: getComputedStyle(fig).color, figRatio: ratio(fc, bgOf(fig)), hatchRatio };
 }
 
 test('MN7 first views: both rows can be scrolled clear of the fixed bar (390x844, 360x780)', async ({ page }) => {

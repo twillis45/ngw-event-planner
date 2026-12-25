@@ -15,39 +15,15 @@
 //   5. nothing on a dot is an inline color or a raw hex.
 import { test, expect, openSectionByName } from './fixtures.mjs';
 import fs from 'node:fs';
-import { VPS, SHOTS, open, toPlan, collect } from './dotDomeFixture.mjs';
+import { VPS, SHOTS, open, toPlan, collect, pixelsFn, rgbaFn, ratio, labTab, readDotPixels, DOT_EDGE_MIN, DOT_BODY_MIN } from './dotDomeFixture.mjs';
 
 // Strip every color so only the recipe's structure is left: gradient geometry, shadow offsets, blurs, spreads, layer count.
 const STRIP = (s) => s.replace(/color\([^)]*\)|rgba?\([^)]*\)|oklab\([^)]*\)|oklch\([^)]*\)|hsla?\([^)]*\)|#[0-9a-fA-F]{3,8}\b/g, 'C').replace(/\s+/g, ' ').trim();
 
-// The top-left third of the disc against its bottom-right third, the mean color, and the rim ring's mean color, from a 4x screenshot of the dot.
-const pixelsFn = async ([b64, w, h]) => {
-  const bin = atob(b64); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-  const img = await createImageBitmap(new Blob([u8], { type: 'image/png' }));
-  const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0);
-  const d = cx.getImageData(0, 0, img.width, img.height).data; const S = img.width / w; const R = (Math.min(w, h) * S) / 2; const cxp = img.width / 2, cyp = img.height / 2;
-  const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
-  const acc = () => [0, 0, 0, 0]; const add = (a, i) => { a[0] += d[i]; a[1] += d[i + 1]; a[2] += d[i + 2]; a[3]++; }; const mean = (a) => [a[0] / a[3], a[1] / a[3], a[2] / a[3]];
-  const tl = acc(), br = acc(), all = acc(), edge = acc();
-  for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) {
-    const dx = x + 0.5 - cxp, dy = y + 0.5 - cyp, r = Math.hypot(dx, dy), i = (y * img.width + x) * 4;
-    if (r > 0.97 * R) continue;
-    if (r > 0.78 * R) { add(edge, i); continue; }
-    add(all, i); const t = ((dx + dy) / Math.SQRT2) / R;
-    if (t < -0.33) add(tl, i); else if (t > 0.33) add(br, i);
-  }
-  const m = mean(all);
-  const hue = (c) => { const [r, g, b] = c.map((v) => v / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx === mn) return 0; const dd = mx - mn; const h2 = mx === r ? ((g - b) / dd) % 6 : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4; return (h2 * 60 + 360) % 360; };
-  return { delta: lum(mean(tl)) - lum(mean(br)), mean: m, hue: hue(m), edge: mean(edge) };
-};
-const rgbaFn = (c) => { const cv = document.createElement('canvas'); cv.width = cv.height = 1; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2]]; };
-const lumOf = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-const ratio = (a, b) => { const x = lumOf(a), y = lumOf(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 const hueOf = (c) => { const [r, g, b] = c.map((v) => v / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx === mn) return 0; const dd = mx - mn; const h = mx === r ? ((g - b) / dd) % 6 : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4; return (h * 60 + 360) % 360; };
 
 const measure = async (page, scene) => {
-  // the app's own CSP blocks decoding in its page, so the pixels are read in a blank tab of the same context
-  const lab = page.context().pages().find((p) => p.url() === 'about:blank') || await page.context().newPage();
+  const lab = await labTab(page);
   const { dots, tok, minDelta } = await page.evaluate(collect);
   const toks = {}; for (const [k, v] of Object.entries(tok)) toks[k] = await lab.evaluate(rgbaFn, v);
   for (const d of dots) {
@@ -57,8 +33,7 @@ const measure = async (page, scene) => {
     // pixels for one dot of each kind and state per scene, where it is inside the viewport (a screenshot clip cannot leave it)
     if (d.box && d.box.w >= 4 && d.box.h >= 4 && d.box.x >= 0 && d.box.y >= 0 && d.box.x + d.box.w <= vp.width && d.box.y + d.box.h <= vp.height && !measure.seen.has(scene + seenKey)) {
       measure.seen.add(scene + seenKey);
-      const png = await page.screenshot({ clip: { x: d.box.x, y: d.box.y, width: d.box.w, height: d.box.h } });
-      d.px = await lab.evaluate(pixelsFn, [png.toString('base64'), d.box.w, d.box.h]);
+      d.px = await readDotPixels(page, d.box);
     }
   }
   return { dots, toks, minDelta };
@@ -121,8 +96,8 @@ for (const theme of ['light', 'dark']) {
       // 4. still the same green, and the dots read against their tile (WCAG 1.4.11, 3:1)
       for (const d of all.filter((x) => x.px && x.kind.endsWith('tile'))) {
         if (d.state === 'open') continue;
-        expect.soft(ratio(d.px.edge, d.tileRgb), `${d.kind} ${d.state} edge vs its tile`).toBeGreaterThanOrEqual(3);
-        expect.soft(ratio(d.px.mean, d.tileRgb), `${d.kind} ${d.state} body vs its tile`).toBeGreaterThanOrEqual(d.state === 'needs' ? 1.5 : 3);
+        expect.soft(ratio(d.px.edge, d.tileRgb), `${d.kind} ${d.state} edge vs its tile`).toBeGreaterThanOrEqual(DOT_EDGE_MIN);
+        expect.soft(ratio(d.px.mean, d.tileRgb), `${d.kind} ${d.state} body vs its tile`).toBeGreaterThanOrEqual(d.state === 'needs' ? DOT_BODY_MIN.needs : DOT_BODY_MIN.other);
         const dh = Math.abs(((hueOf(d.px.mean) - hueOf(toks[d.state === 'needs' ? 'needs' : d.state])) + 540) % 360 - 180);
         expect.soft(dh, `${d.kind} ${d.state} stays its own token's hue`).toBeLessThan(14);
       }
