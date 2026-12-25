@@ -225,11 +225,12 @@ for (const theme of ['dark', 'light']) test(`over budget has its own tone in ${t
   expect(Math.max(under.warm, under.lampWarm), 'under headline is not').toBeLessThan(30);
   // THE LAMP IS A STATUS DOT, SO IT IS READ AS ONE (owner 12/15/2026 12:46, "every status dot is a dome"; everyStatusDotIsADome.spec.mjs). It was graded here as a flat
   // fill at 3:1 (the 12/13 premise, older than that ruling); a dome's body averages toward its tile, so its body clears DOT_BODY_MIN.needs and its rim DOT_EDGE_MIN,
-  // both read from the pixels by the dot spec's own reader (dotDomeFixture.mjs). The 3 is not lowered: it is the rim's floor.
+  // both read from the pixels by the dot spec's own reader (dotDomeFixture.mjs). The 3 is not lowered: it is the rim's floor. The lower body floor is LIGHT amber only
+  // (everyStatusDotIsSeen); the dark lamp body is held at DOT_BODY_MIN.other (3), as it was (Opus review of this commit, 12/25/2026).
   if (over.lampWarm > 60) {
     expect(over.lamp, 'the lamp is on screen where its pixels can be read').not.toBeNull();
     expect(dotRatio(over.lamp.px.edge, over.lamp.tile), 'the lamp rim reads 3:1 on the page').toBeGreaterThanOrEqual(DOT_EDGE_MIN);
-    expect(dotRatio(over.lamp.px.mean, over.lamp.tile), 'the lamp body reads on the page, as an amber dot does').toBeGreaterThanOrEqual(DOT_BODY_MIN.needs);
+    expect(dotRatio(over.lamp.px.mean, over.lamp.tile), 'the lamp body reads on the page, as an amber dot does').toBeGreaterThanOrEqual(theme === 'light' ? DOT_BODY_MIN.needs : DOT_BODY_MIN.other);
   }
   expect(over.figRatio, 'over headline text 4.5:1 on the page').toBeGreaterThanOrEqual(4.5);
   expect(over.hatchRatio, 'hatch stripe against the well 3:1').toBeGreaterThanOrEqual(3);
