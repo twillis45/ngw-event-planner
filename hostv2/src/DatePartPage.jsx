@@ -153,7 +153,7 @@ export default function DatePartPage({ event, engine, a, common, onBack = null }
       <PartPage {...common} actionOff pathAside={false} hidePath part="date" sub="" question={null} kicker={kick} hero={neuHero}
         guide={dDone ? <DoneCard copy={dDone} part="date" onBack={onBack} /> : hasDay ? (a.forecast ? 'Forecast: ' + a.forecast + '.' : 'Every countdown, deadline and shopping window counts back from it.') : null}
         heading="Your date, start to finish" path={path} tap={{}} go={{}} moreTitle={DATE_TITLE}
-        after={<>{ask}<NeuDateRows rows={rows} /></>}
+        plate plateExtra={ask} after={<NeuDateRows rows={rows} />}
         more={[[
           { key: 'calendar', label: 'Your calendar', sub: 'Every step, counted back from the day', go: a.calendar },
           a.days ? { key: 'days', label: 'Your days', sub: 'The trip, day by day', go: a.days } : null,
@@ -163,7 +163,7 @@ export default function DatePartPage({ event, engine, a, common, onBack = null }
     </>);
   }
   return (
-    <PartPage {...common} part="date" sub="Every countdown, deadline and shopping window counts back from it." question={q} questionEl={questionEl} questionAction={questionAction}
+    <PartPage {...common} plate part="date" sub="Every countdown, deadline and shopping window counts back from it." question={q} questionEl={questionEl} questionAction={questionAction}
       hero={hero}
       // The one sentence: the forecast, with the source forecastLine names, or what the date drives.
       guide={dDone ? <DoneCard copy={dDone} part="date" onBack={onBack} /> : a.forecast ? 'Forecast: ' + a.forecast + '.' : 'Every countdown, deadline and shopping window counts back from it.'}

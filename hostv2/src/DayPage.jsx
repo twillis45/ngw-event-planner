@@ -42,6 +42,9 @@ import { runOfShowSource } from '@app/lib/runOfShowSource';
 import NeuIncidentPlan from './NeuIncidentPlan.jsx';
 import { DAY_PART, DAY_OF_LIST_LABEL, dayPathState, cueDoneLabel, dayStartQuestion, daySpine } from '@app/lib/partPathsDay';
 
+// The day's first plate (the column rule, neu-panel-top.css). Off the side-rail stage it draws nothing (display:contents).
+const DayColumn = ({ on, children }) => (on ? <div className="neu-day-main">{children}</div> : <>{children}</>);
+
 export default function DayPage(props) {
   const {
     SheetHero, cueMins, cuesAfterNow, dayAlerts, dayAllDone, dayHelpers, dayIdx, dayStarted, dayView,
@@ -1087,6 +1090,7 @@ export default function DayPage(props) {
               {ros.length > 0 && rosBasis && (
                 <p className="grounding" style={{ margin: 'var(--sp-3) 0 0' }}>{rosBasis.text}</p>
               )}
+              <DayColumn on={neuDay}>
               {ros.length > 0 && (
                 <div className="picker" style={{ margin: 'var(--sp-3) 0' }}>
                   <button className="chip" style={{ padding: 'var(--sp-1) 10px', fontSize: 'var(--t-pill)' }} aria-pressed={dayView === 'walk'} onClick={() => setDayView('walk')}>Walk it</button>
@@ -1643,6 +1647,7 @@ export default function DayPage(props) {
                   )}
                 </>
               )}
+              </DayColumn>
               {neuDay && !neuPast && (
                 <div className="neu-day-tail" data-neu-day-tail>
                   {dayWeatherCard()}

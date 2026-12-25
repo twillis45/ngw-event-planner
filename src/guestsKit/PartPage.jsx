@@ -114,7 +114,11 @@ export function EngineBlock({ engine, path = null }) {
  * @param {*} p.kicker       a line between the Back link and the large title (the depth look's lights)
  * @param {boolean} p.hidePath  no Start to finish fold: the page's own lights carry it (the depth look's Date & time)
  */
-export default function PartPage({ part, nav, sub, status, question, questionEl, questionAction, hero, guide, lead, heading, path, tap = {}, go = {}, after, moreTitle, more, pathAside = false, pathInline = false, hideEmptyPath = false, actionOff = false, kicker = null, hidePath = false }) {
+/** The page's first plate (the column rule, neu-panel-top.css): the headline and what stands with it, in one box.
+ *  Off the side-rail stage the box draws nothing (display:contents). */
+const Plate = ({ on, children }) => (on ? <div className="neu-col-first">{children}</div> : <>{children}</>);
+
+export default function PartPage({ part, nav, sub, status, question, questionEl, questionAction, hero, guide, lead, heading, path, tap = {}, go = {}, after, plate = false, plateExtra, moreTitle, more, pathAside = false, pathInline = false, hideEmptyPath = false, actionOff = false, kicker = null, hidePath = false }) {
   const [sheet, setSheet] = useState(false);
   const [pathOpen, setPathOpenState] = useState(() => openPaths.has(part));
   const setPathOpen = (fn) => setPathOpenState((o) => { const n = fn(o); if (n) openPaths.add(part); else openPaths.delete(part); return n; });
@@ -165,7 +169,8 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
             folding the list. The subtitle stays only where there is no headline. */}
         {sub && !hero && <p className="sub">{sub}</p>}
         {status}
-        {question ? <div className="gk-card" data-question={question}>{questionEl}</div> : (<>
+        {question ? <Plate on={plate}><div className="gk-card" data-question={question}>{questionEl}</div></Plate> : (<>
+          <Plate on={plate}>
           {/* THE STRONG HERO HEADLINE (owner, 11/29/2026; UX_12 §4): one large
               figure at the top, the way the old sheet's hero said "Booked so
               far · 1 of 2". One per screen. */}
@@ -179,6 +184,8 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
           )}
           {/* The one sentence under it: what the figure means and where it comes from. */}
           {(guide || lead) && <div className="guide" data-part-guide>{guide || lead}</div>}
+          {plateExtra}
+          </Plate>
           {after}
           {/* THE PATH IS ITS OWN COLUMN FROM 1440 (owner, 11/30/2026: "Yes", on
               the renders): beside a one-column page it stands open and headed,
