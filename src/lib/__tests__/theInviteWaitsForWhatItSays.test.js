@@ -8,6 +8,8 @@ import { buildExperienceContext } from '../experienceContext';
 import { ALL_PLAYBOOKS, playbookChecklist } from '../playbooks';
 import { inviteGaps } from '../inviteGaps';
 import { stepTargetKey } from '../stepTarget';
+import { actionIsLate } from '../actionReason';
+import { severeBlocker } from '../eventOrientation';
 import { useFrozenClock } from '../../testUtils/frozenClock';
 
 useFrozenClock('2026-12-24T19:32:00');
@@ -118,5 +120,19 @@ Object.keys(MADE).forEach((made) => {
       expect(heroAskFor(heroOf(named), named)).toBe('Name your event.');
       expect(heroAskFor(heroOf(street), street)).toBe('Add the street address.');
     });
+  });
+});
+
+// Review 12/24/2026 (Opus, integrated tree): a gap ask holds the finished invite's due days ONLY to keep its place in the ranking.
+// Nothing that counts or labels lateness may read them: the rail's "N late" (actionIsLate) and the orientation's severe blocker.
+describe('a rank-only due date is never lateness', () => {
+  const rankOnly = { id: 'gap', title: 'Name your event.', dueInDays: -14, dueIsRankOnly: true };
+  test('actionIsLate says no for a rank-only ask and still says yes for the same days without the flag', () => {
+    expect(actionIsLate({ ...rankOnly, dueIsRankOnly: false }, { timeline: [] }, new Date())).toBe(true);
+    expect(actionIsLate(rankOnly, { timeline: [] }, new Date())).toBe(false);
+  });
+  test('severeBlocker does not call a rank-only lead overdue, and still does for a plain overdue lead', () => {
+    expect(severeBlocker([{ ...rankOnly, dueIsRankOnly: false }])).toBeTruthy();
+    expect(severeBlocker([rankOnly])).toBeNull();
   });
 });

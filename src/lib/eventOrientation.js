@@ -90,7 +90,7 @@ export function severeBlocker(queue) {
   const lead = q[0];
   if (!lead) return null;
   const critical = lead.level === 'critical' || lead.status === 'overdue'
-    || (typeof lead.dueInDays === 'number' && lead.dueInDays < 0);
+    || (typeof lead.dueInDays === 'number' && lead.dueInDays < 0 && lead.dueIsRankOnly !== true);
   if (!critical) return null;
   return { id: lead.id, title: lead.title || lead.headline || null, overdue: true };
 }

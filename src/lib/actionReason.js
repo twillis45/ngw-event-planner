@@ -107,7 +107,7 @@ export function stepOfAction(action, event) {
 }
 /** True when this action is past its date AND, if it is a checklist step, the one policy calls it late. */
 export function actionIsLate(action, event, now) {
-  if (!action || !Number.isFinite(Number(action.dueInDays)) || Number(action.dueInDays) >= 0) return false;
+  if (!action || action.dueIsRankOnly === true || !Number.isFinite(Number(action.dueInDays)) || Number(action.dueInDays) >= 0) return false;
   const step = stepOfAction(action, event);
   if (!step) return true;
   try { return taskIsOverdue(step, event, now); } catch { return true; }
