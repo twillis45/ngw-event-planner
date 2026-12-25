@@ -1191,51 +1191,6 @@
    "evidence": "12/21 desktop sort on f3b445d2a: Error: expect(locator).toContainText(expected) failed |  | Locator: locator('.hero .hero-card').first() | Expected substring: \"Note dietary needs on the food plan\" | Received string:    \"Who at the ta"
   },
   {
-   "id": "e2e/railSelectedIsClear.spec.mjs > the selected rail row and plan tile are clear at desktop-1440x900, light [desktop]",
-   "kind": "playwright",
-   "file": "e2e/railSelectedIsClear.spec.mjs",
-   "title": "the selected rail row and plan tile are clear at desktop-1440x900, light",
-   "project": "desktop",
-   "area": "Rail: selected mark",
-   "causeId": "C07",
-   "track": "a",
-   "firstSeen": "2026-12-15",
-   "firstSeenSource": "earliest scratchpad report where this id failed: bar-reg.json",
-   "cause": "The selected money tile mark measures 1.02 to 2.16 against its siblings in a dark and a light cell (needs 3). Measured, not a NaN as on 12/15 (DOT_DOME doc).",
-   "status": "reproduced",
-   "evidence": "12/16 run on origin/neu-preview 07f3c7adc, retries 0: Error: [desktop-1440x900 light] money tile {\"kind\":\"tile\",\"selected\":[\"budget\"],\"count\":19,\"cueContent\":\"\\\"\\\"\",\"cueWidth\":3,\"cueSolid\":true,\"markVsRail\":2.16,\"markVsFill\":1.99,\"siblingsMeasured\":12,\"c"
-  },
-  {
-   "id": "e2e/railSelectedIsClear.spec.mjs > the selected rail row and plan tile are clear at ipad-landscape-1180x820, light [desktop]",
-   "kind": "playwright",
-   "file": "e2e/railSelectedIsClear.spec.mjs",
-   "title": "the selected rail row and plan tile are clear at ipad-landscape-1180x820, light",
-   "project": "desktop",
-   "area": "Rail: selected mark",
-   "causeId": "C07",
-   "track": "a",
-   "firstSeen": "2026-12-15",
-   "firstSeenSource": "earliest scratchpad report where this id failed: bar-reg.json",
-   "cause": "The selected money tile mark measures 1.02 to 2.16 against its siblings in a dark and a light cell (needs 3). Measured, not a NaN as on 12/15 (DOT_DOME doc).",
-   "status": "reproduced",
-   "evidence": "12/16 run on origin/neu-preview 07f3c7adc, retries 0: Error: [ipad-landscape-1180x820 light] money tile {\"kind\":\"tile\",\"selected\":[\"budget\"],\"count\":19,\"cueContent\":\"\\\"\\\"\",\"cueWidth\":3,\"cueSolid\":true,\"markVsRail\":2.16,\"markVsFill\":1.99,\"siblingsMeasured"
-  },
-  {
-   "id": "e2e/railSelectedIsClear.spec.mjs > turning the iPad keeps the selection, and the upright layout draws no rail, light [desktop]",
-   "kind": "playwright",
-   "file": "e2e/railSelectedIsClear.spec.mjs",
-   "title": "turning the iPad keeps the selection, and the upright layout draws no rail, light",
-   "project": "desktop",
-   "area": "Rail: selected mark",
-   "causeId": "C07",
-   "track": "a",
-   "firstSeen": "2026-12-15",
-   "firstSeenSource": "earliest scratchpad report where this id failed: bar-reg.json",
-   "cause": "The selected money tile mark measures 1.02 to 2.16 against its siblings in a dark and a light cell (needs 3). Measured, not a NaN as on 12/15 (DOT_DOME doc).",
-   "status": "reproduced",
-   "evidence": "12/16 run on origin/neu-preview 07f3c7adc, retries 0: Error: [rotation light] before {\"kind\":\"tile\",\"selected\":[\"budget\"],\"count\":19,\"cueContent\":\"\\\"\\\"\",\"cueWidth\":3,\"cueSolid\":true,\"markVsRail\":2.16,\"markVsFill\":1.99,\"siblingsMeasured\":12,\"closestSiblin"
-  },
-  {
    "id": "e2e/seatingAndRainBaseline.spec.mjs > BASELINE · If it rains > an outdoor event with no backup is asked for one, and the sheet says so plainly [desktop]",
    "kind": "playwright",
    "file": "e2e/seatingAndRainBaseline.spec.mjs",
@@ -2464,21 +2419,6 @@
    "cause": "The old shell lists a \"Settings\" row the spec does not expect, and finds capitals or serif in the shell; one cell hits the C01 tile locator.",
    "status": "reproduced",
    "evidence": "12/16 run on origin/neu-preview 07f3c7adc, retries 0: Error: expect(received).toEqual(expected) // deep equality | - Expected  - 0"
-  },
-  {
-   "id": "e2e/whereThisVendorStands.spec.mjs > THE FOLD DOES NOT CLIP IT — .vc-more is height-capped [desktop]",
-   "kind": "playwright",
-   "file": "e2e/whereThisVendorStands.spec.mjs",
-   "title": "THE FOLD DOES NOT CLIP IT — .vc-more is height-capped",
-   "project": "desktop",
-   "area": "Old on baseline, same cell red in CI",
-   "causeId": "C23",
-   "track": "a",
-   "firstSeen": "2026-12-21",
-   "firstSeenSource": "baseline desktop sort, 12/21/2026, clean f3b445d2a (sr-base chunks)",
-   "cause": "Same failing cell on baseline f3b445d2a (12/21 desktop sort) and in CI run ci10, with the same first error line, so it predates the preview. Root cause uninvestigated.",
-   "status": "reproduced",
-   "evidence": "12/21 desktop sort on f3b445d2a: Error: expect(received).toBeLessThanOrEqual(expected) |  | Expected: <= 2470 | Received:    2702"
   },
   {
    "id": "e2e/yourPlanIsMasterAndDetail.spec.mjs > Your plan at 1180x820: Money is the well plate, from the plan’s own figures [desktop]",
