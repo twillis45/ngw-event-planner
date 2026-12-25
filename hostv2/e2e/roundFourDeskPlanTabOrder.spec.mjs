@@ -17,7 +17,9 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 1180, height: 820 }]) t
     await page.keyboard.press('Tab');
     seq.push(await page.evaluate(() => {
       const e = document.activeElement, r = e.getBoundingClientRect();
-      return { body: e === document.body || e === document.documentElement, plate: !!e.closest('[data-dp-plate]'), board: !!e.closest('.board[data-shell-view="plan"]'), k: e.getAttribute('data-yp-section') || (e.hasAttribute('data-dp-key') ? 'OPEN' : (e.textContent || '').trim().slice(0, 12)), open: e.hasAttribute('data-yp-open'), top: Math.round(r.top), left: Math.round(r.left) };
+    // where it is DRAWN on the board, not where the focus scroll left it: add what every ancestor has scrolled (the board scrolls at 1180x820, so a key focused late reads higher than one focused early)
+    let drawnTop = r.top; for (let n = e.parentElement; n; n = n.parentElement) drawnTop += n.scrollTop;
+      return { body: e === document.body || e === document.documentElement, plate: !!e.closest('[data-dp-plate]'), board: !!e.closest('.board[data-shell-view="plan"]'), k: e.getAttribute('data-yp-section') || (e.hasAttribute('data-dp-key') ? 'OPEN' : (e.textContent || '').trim().slice(0, 12)), open: e.hasAttribute('data-yp-open'), top: Math.round(drawnTop), left: Math.round(r.left) };
     }));
   }
   expect(seq.filter((s) => s.body).length, 'Tab never lands on BODY').toBe(0);
