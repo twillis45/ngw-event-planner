@@ -580,7 +580,8 @@
     "ringMix": { "dark": { "weak": 62, "strong": 80 }, "light": { "weak": 80, "strong": 100 } },
     "$ringMix": "DIRECTIONAL RING (owner 12/24/2026, Opus and Fable neumorphism reviews): the 1px ring is dimmer on the top and left (weak, the side the light comes from) and brighter on the bottom and right (strong), so a pressed-in control is lit from the same top-left as every plate. The WEAKEST side clears 3:1 on the page plate and the carved well in both themes (dark 62 -> 3.2, light 80 -> 3.34, measured by test/selectedGlowIsToken.test.mjs). Dark strong 80 keeps dark under light on the strong side too.",
     "blur": { "dark": 14, "light": 16 },
-    "spread": { "dark": -4, "light": -3 },
+    "spread": { "dark": -4, "light": -10 },
+    "$spread": "Light -3 -> -10 (12/25/2026; measured, container Chromium): the light glow is the deeper blue over a pale face, and at -3 it still tinted the face 10px in, dropping the selected label's ink to 4.04-4.08 against the owner-accepted 4.2 floor (selectedInkFloor.mjs; theSelectedTileIsOneBlue, railSelectedIsClear). -10 keeps blur and mix and moves the glow's edge out so it fades before the text zone. test/theGlowDoesNotTintTheInk.test.mjs holds it.",
     "glowMix": { "dark": 85, "light": 60 },
     "$glowMix": "Light 100 -> 60 (owner 12/24/2026; Opus: the full-strength light glow read as a muddy blue wash). The glow layer is decoration; the 3:1 floor belongs to the ring, the edge.",
     "spill": { "blur": 0, "spread": 0, "mix": 0, "$why": "THE OUTWARD SPILL (variant B of owner 12/24/2026; Fable: the glow is a stroke, not light, zero spill onto the page). blur 0 = off = variant A (inward only, Opus). On: an outer layer of the bar color, blur px / spread px at mix %, painted on the control or its ::before. Variant B asks 6 to 10 px at about 40%." }
