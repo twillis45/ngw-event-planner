@@ -113,6 +113,13 @@ export function withDerivedDone(event) {
 /** restoreTicks(timeline) → the timeline with every `_tickKept` row back to its stored tick (the write side of withDerivedDone). */
 export function restoreTicks(timeline) {
   if (!Array.isArray(timeline) || !timeline.some((t) => t && t._tickKept)) return timeline;
-  // The kept row IS the stored row (it carries the tick), so nothing is written here: the read is simply dropped.
-  return timeline.map((t) => (t && t._tickKept ? { ...t._tickKept, ...Object.fromEntries(Object.entries(t).filter(([k]) => k !== 'done' && k !== '_tickKept')) } : t));
+  // ONLY `done` comes back from the stored row. Every other field is the edit's: spreading the stored row under it would put back what the
+  // edit removed (a guestId that withOwner dropped sent a handed-off step's link to the previous person; review R3, 12/25/2026).
+  return timeline.map((t) => {
+    if (!(t && t._tickKept)) return t;
+    // Putting the host's stored tick back is not a new claim: its basis lives in the statusBasis sidecar, which this does not touch.
+    const { _tickKept: kept, ...edited } = t;
+    edited.done = kept.done;
+    return edited;
+  });
 }
