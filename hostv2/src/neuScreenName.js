@@ -33,6 +33,7 @@ const firstPlate = (stage) => {
     if (b.width >= innerWidth * 0.95 && b.height >= innerHeight * 0.95) continue;
     const cs = getComputedStyle(el);
     if (cs.visibility === 'hidden' || cs.display === 'none' || cs.boxShadow === 'none') continue;
+    if (cs.borderTopLeftRadius.endsWith('%')) continue; // a dial or a puck is not a plate: a name on it is printed across it (The Day, 12/25/2026)
     if (!cs.boxShadow.split(/,\s(?=rgba?\()/).some((l) => !/\binset\b/.test(l))) continue;
     const hit = document.elementFromPoint(b.left + b.width / 2, b.top + Math.min(b.height / 2, 90));
     if (!hit || !el.contains(hit)) continue;
@@ -50,14 +51,17 @@ const DOT = '.view > .ltrow :is(.ic, button)';
 /* A header row a page lays out itself (data-sn-skip on its .ltrow: the flights step row, then the menu at its right end) keeps its own order and places; walking
    its controls to the name's line stacked the step pill and the menu on one spot and put both under Compare's side panel. */
 const seatDots = (stage, host, nameEl) => {
+  let used = 0; // two keys (Guests: ⋯ and ＋) stand side by side after the name, not on one spot
   for (const d of stage.querySelectorAll(DOT)) {
+    if (d.parentElement.closest('.view > .ltrow button')) continue; // a key's own glyph rides with the key
     if (!host || !nameEl || d.closest('[data-sn-skip]')) { d.style.removeProperty('transform'); continue; }
     d.style.transform = 'none';
     const r = d.getBoundingClientRect(); if (r.width < 4) continue;
     const hr = host.getBoundingClientRect(); const nr = nameEl.getBoundingClientRect();
     const mid = nr.top + nr.height / 2;
     const top = Math.max(hr.top + 6, mid - r.height / 2);
-    const left = Math.min(nr.right + 4, hr.right - 6 - r.width);
+    const left = Math.min(nr.right + 4 + used, hr.right - 6 - r.width);
+    used += r.width + 4;
     d.style.transform = `translate(${Math.round(left - r.left)}px, ${Math.round(top - r.top)}px)`;
   }
 };

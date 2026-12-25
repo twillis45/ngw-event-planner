@@ -32,6 +32,10 @@
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk.gk-part .tablet .gk-app:has(> .view > .partpage) > .action{
   top:calc(var(--neu-panel-top) + 6px); right:calc(var(--neu-panel-x) + 10px);
 }
+/* where such a page also stands a column beside its plates (Make it yours from 1280), the column starts under the pill, not beneath it (12/25/2026) */
+@media (min-width:1280px){
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk.gk-part .tablet .gk-app:has(> .action) .view > .partpage.with-aside > .pathside{ padding-top:calc(var(--neu-sz-tap) + var(--neu-sp-gap)); }
+}
 
 /* the guests kit's two top views (Guests, and Updates and questions under Messages) are the same page: no Back, no title over the plates, the menu and the add key on the first line */
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk[data-guests-kit] .tablet .gk-app:has(> .view[data-view="guests"], > .view[data-view="updates"])::before{ display:none; }
@@ -61,8 +65,10 @@
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] .neu-screen-name{
   position:absolute; z-index:6; top:var(--sn-top, 14px); left:var(--sn-left, 16px); max-width:calc(100% - var(--sn-left, 16px) - 64px);
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none;
+  /* the clip stands a hair outside the words: at the words' own edge it shaved the first and last letters (Make it yours) */
+  padding-inline:var(--neu-sp-gapRow); margin-left:calc(-1 * var(--neu-sp-gapRow));
 }
-.stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-sn-host]{ padding-top:calc(var(--sn-pt, 0px) + var(--neu-sn-h)) !important; }
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-sn-host]{ padding-top:calc(var(--sn-top, var(--sn-pt, 0px)) + var(--neu-sn-h)) !important; }   /* under the name's own top: a host with no padding of its own let the name sit on its first line (The Day's Sample mark) */
 
 /* an eyebrow that was only the screen's name (src/neuScreenName.js hides it: the name is already the plate's first line) */
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-sn-dup]{ display:none !important; }

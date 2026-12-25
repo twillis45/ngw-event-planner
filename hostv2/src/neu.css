@@ -489,6 +489,9 @@
 [data-neu] .gk.gk-v2 [aria-checked="true"] > .radio::after, [data-neu] .gk.gk-v2 [data-picked] > .radio::after{ background:var(--neu-c-ink); }
 [data-neu] .gk.gk-v2 .ourpick{ color:var(--neu-c-ink); }
 [data-neu] .gk.gk-v2 .gk-card{ background:var(--neu-c-page); border-radius:26px; box-shadow:var(--neu-raise); }
+/* A CARD THAT ASKS A QUESTION KEEPS THE PANE'S PADDING, AT EVERY WIDTH (12/25/2026: on a phone and a landscape iPad its words stood 2px from its edge; the padding
+   was written only inside the upright iPad's rules, and .grp's 8px beat the card's own on Make it yours). Pinned by e2e/nothingCrowdsOrCovers.spec.mjs. */
+[data-neu][data-neu][data-neu] .gk.gk-v2 .gk-card:is([data-question], [data-heart-ask]){ box-sizing:border-box; padding:var(--neu-sp-panePad); }
 [data-neu] .gk.gk-v2 .stepper .btns button{ background:var(--neu-c-page); border-radius:14px; box-shadow:var(--neu-raise-sm); }
 [data-neu] .gk.gk-v2 .stepper .btns button:active{ transform:none; box-shadow:var(--neu-press); }
 [data-neu][data-neu][data-neu] .gk.gk-v2 .primary{ background:var(--neu-c-page); color:var(--neu-c-ink); border-radius:20px; box-shadow:var(--neu-lit); }

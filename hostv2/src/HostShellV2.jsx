@@ -13288,18 +13288,20 @@ export default function HostShellV2() {
   // screen. Its row keeps a hidden placeholder of the same size meanwhile, so
   // nothing below it moves when it goes up into the bar.
   const phoneSearchBtn = (
-    <button type="button" className="phone-search" data-phone-search aria-label="Search" title="Search"
+    <button key="search" type="button" className="phone-search" data-phone-search aria-label="Search" title="Search"
       onClick={() => { setSheet(null); setPaletteOpen(true); }}>
       {sectionIcon('search')}
     </button>
   );
   // The phone's Settings key beside Search (owner 12/13): one tap, the same round look, never lit.
   const phoneSettingsBtn = (
-    <button type="button" className="phone-search" data-settings-key aria-label="Settings" title="Settings"
+    <button key="settings" type="button" className="phone-search" data-settings-key aria-label="Settings" title="Settings"
       onClick={() => { setSheet({ kind: 'settings' }); }}>
       {sectionIcon('settings')}
     </button>
   );
+  // THE PHONE'S TOP-RIGHT KEYS, ONE LIST: the slot draws it, and the titles keep room for its length (--neu-phone-keys, neu.css).
+  const phoneKeys = [phoneSettingsBtn, phoneSearchBtn];
   const keepAskRow = keepAskEvent ? (
     <div className="keep-ask" data-keep-ask data-move-notice={MOVE_NOTICE ? '' : undefined}>
       <p className="keep-ask-t">{MOVE_NOTICE || <b>Not saved yet.</b>}</p>
@@ -13898,6 +13900,7 @@ export default function HostShellV2() {
   return (
     <RefDoors.Provider value={refDoors}>
     <div className={['stagewrap', stageMode].filter(Boolean).join(' ')}
+      style={{ '--neu-phone-keys': phoneKeys.length }}
       data-bp={bp} data-wide={isWideScreen ? '1' : '0'} data-rail={railUp ? '1' : '0'}
       data-railmin={railUp && railMin && !shortSide ? '1' : '0'} data-tall={tallTablet ? '1' : '0'} data-pill={phonePill ? '1' : '0'}
       data-shell={shellKind || undefined} data-shortside={shortSide ? '1' : undefined}
@@ -14200,7 +14203,7 @@ export default function HostShellV2() {
                   it cost 56px and pushed the budget question's last answer under
                   the bottom bar. The move notice's long line stays in the page. */}
               {keepAskInSlot && keepAskRow}
-              {smallTitle ? <span className="phone-search phone-search-ph" aria-hidden="true" /> : <>{phoneSettingsBtn}{phoneSearchBtn}</>}
+              {smallTitle ? <span className="phone-search phone-search-ph" aria-hidden="true" /> : <>{phoneKeys}</>}
             </div>
           )}
           {/* Persistent, not a toast: she is still typing when it fails, and a

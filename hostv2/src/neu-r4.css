@@ -22,8 +22,13 @@
   display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; overflow-wrap:anywhere; }
 [data-neu][data-neu][data-neu][data-neu][data-bp="mobile"] .board[data-shell-view="next"] .tt-title-row:not(.tt-renaming) .tt-name{
   display:-webkit-box; white-space:normal; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; }
-[data-neu][data-neu][data-bp="mobile"] .app.has-phone-search .tt-head:not(:has(.neu-rename)){ padding-right:calc(var(--neu-sz-tap) + var(--neu-sp-gap)); }
-[data-neu][data-neu][data-bp="mobile"] .board[data-shell-view="plan"] .yp-sub::before{ content:''; float:right; width:calc(var(--neu-sz-tap) + var(--neu-sp-gap)); height:var(--neu-sz-tap); }
+/* ROOM FOR THE PHONE'S TOP-RIGHT KEYS, FOR AS MANY AS ARE DRAWN (12/25/2026: room was kept for one while Settings and Search were both there, and the event's line ran under them).
+   --neu-phone-keys is the count the page draws (HostShellV2.jsx phoneKeys); every title and event line reads --neu-phone-keys-room. */
+[data-neu] .app.has-phone-search{ --neu-phone-keys-room:calc(var(--neu-phone-keys) * var(--neu-sz-tap) + (var(--neu-phone-keys) - 1) * var(--neu-sp-gapTight) + var(--neu-sp-gap)); }
+[data-neu][data-neu][data-bp="mobile"] .app.has-phone-search .tt-head:has(.neu-rename){ padding-right:calc(var(--neu-phone-keys-room) + var(--neu-sz-tap)); }
+[data-neu][data-neu][data-bp="mobile"] .app.has-phone-search .tt-head .tt-nameit.neu-rename{ right:var(--neu-phone-keys-room); }
+[data-neu][data-neu][data-bp="mobile"] .app.has-phone-search .tt-head:not(:has(.neu-rename)){ padding-right:var(--neu-phone-keys-room); }
+[data-neu][data-neu][data-bp="mobile"] .board[data-shell-view="plan"] .yp-sub::before{ content:''; float:right; width:var(--neu-phone-keys-room); height:var(--neu-sz-tap); }
 
 /* THE PLATE CHROME ON A PHONE SHEET (Split, You & settings, Feeling stuck?, Messages): the part page's one back key at the top left, the
    kit's .gk .backbtn in the sheet (HostShellV2 neuPlateHead draws it in place of the grabber, ‹ Sections and Done). */

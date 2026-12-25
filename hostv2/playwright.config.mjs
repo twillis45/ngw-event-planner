@@ -38,6 +38,8 @@ const SELF_PINNED = [
   '**/railKeysReachable.spec.mjs',
   // Its own viewports, 1280x720 to 2560x1440 plus 1180x820 and 1194x834, dark (the first plate is one width on every rail screen, a fade on a scrolling two-pane plate that adds no scroll; owner 12/18/2026, slice 2).
   '**/oneMiddlePlateWidth.spec.mjs',
+  // Its own viewports, 390x844, 820x1180, 1194x834 and 1440x900, dark (no text crowds a plate's side, nothing laid over a page covers text; 12/25/2026).
+  '**/nothingCrowdsOrCovers.spec.mjs',
   // Its own viewports, 1280x720 to 2560x1440, dark (the plates of every rail screen: one gutter apart, one inset at the group's ends; owner 12/18/2026, slice 2).
   '**/onePlateGutter.spec.mjs',
   // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (Everything that went out: each row is a stack, person, what it was, how and when, the status beside it, measured and looked at; owner 12/18/2026).

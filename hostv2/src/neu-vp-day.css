@@ -195,12 +195,16 @@
   [data-neu] .neu-cal-plate{ box-sizing:border-box; min-width:0; display:flex; flex-direction:column; gap:var(--neu-sp-gapLane); padding:var(--neu-sp-pad); border-radius:var(--neu-r-plate); background:var(--neu-c-page); box-shadow:var(--neu-raise); }
   [data-neu] .neu-cal-plate.is-month{ order:0; flex:1 1 0; }
   [data-neu] .neu-cal-plate.is-rail{ order:1; flex:0 0 min(var(--neu-sz-rail), 44%); position:relative; }
+  /* the rail plate's head: its title and its Add a date share one row, each with its own room, so the title never runs under the key (1194x834, 12/25/2026) */
+  [data-neu] .neu-cal-plate.is-rail{ display:grid; grid-template-columns:minmax(0, 1fr) auto; align-content:start; column-gap:var(--neu-sp-gap); }
+  [data-neu] .neu-cal-plate.is-rail > *{ grid-column:1 / -1; min-width:0; }
+  [data-neu] .neu-cal-plate.is-rail > .neu-cal-ph{ grid-column:1; grid-row:1; padding-right:0; }
   [data-neu] .neu-cal-h{ margin:0; font-size:var(--neu-ty-title); font-weight:800; letter-spacing:-.02em; line-height:1.1; color:var(--neu-c-ink); }
   [data-neu] .neu-cal-s{ margin:0; font-size:var(--neu-ty-sub); color:var(--neu-c-muted); }
   [data-neu] .neu-cal-ph{ display:flex; align-items:flex-start; justify-content:space-between; gap:var(--neu-sp-gap); padding-right:var(--neu-sz-tap); }
   [data-neu] .neu-cal-pt{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); min-width:0; }
   /* the rail plate keeps one key of its own: add a date, top right; the switches the month made redundant are gone */
-  [data-neu] .neu-cal-plate.is-rail .cal-bar{ position:absolute; top:var(--neu-sp-pad); right:var(--neu-sp-pad); width:auto; margin:0; }
+  [data-neu] .neu-cal-plate.is-rail > .cal-bar{ grid-column:2; grid-row:1; align-self:start; width:auto; margin:0; }
   [data-neu] .neu-cal-plate.is-rail .cal-bar > :not(.neu-cal-add){ display:none; }
   /* the month plate, top to bottom: the month and its arrows, today, the grid, what the marks mean, the picked day, the rest */
   [data-neu] .neu-cal-plate.is-month > *{ order:9; }
@@ -227,4 +231,9 @@
   [data-neu][data-neu] .neu-cal-plate .cal-cell.has-event{ font-weight:700; }
   [data-neu] .neu-cal-plate .cal-cell.has-event::after{ inset:-4px; }   /* the plate's days are 6px apart: 4px out leaves the marks row 4px clear even in the iPad plate's 45px day */
   [data-neu] .neu-cal-plate .cal-num{ font-size:var(--neu-ty-lead); }
+}
+/* on a short window (a landscape iPad) the month plate's rows stand closer, so the month and what its marks mean both fit; the days keep their size (1194x834 cut the key, 12/25/2026) */
+@media (min-width:1024px) and (max-height:899px){
+  [data-neu][data-neu] .neu-cal-plate.is-month{ gap:var(--neu-sp-gapRow); }
+  [data-neu][data-neu] .neu-cal-plate .cal-month{ padding-block:var(--neu-sp-gapRow); }
 }
