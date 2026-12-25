@@ -56,6 +56,7 @@ test('a helper with a phone AND an email: their words, their link, Text to their
   await expect(page.locator('.helper-email-line')).toHaveText('Emailed — the email service accepted it. Delivery shows in Messages.');
   expect(calls.email).toHaveLength(1);
   expect(calls.email[0].helper_name).toBe('Jordan Avery');
+  expect(calls.email[0].helper_id).toBe('g-jordan');
   expect(calls.email[0].subject).toBe('Quick confirm for Friendsgiving at Pine Street');
   expect(calls.email[0].body).toContain('(edited by the host)');
   expect(calls.email[0].body).toContain('Bring folding chairs');

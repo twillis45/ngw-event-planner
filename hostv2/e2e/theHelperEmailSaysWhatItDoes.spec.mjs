@@ -41,6 +41,7 @@ test('it says what it does, shows its wait, and says "Emailed" only once the ser
   expect(calls.email).toHaveLength(1);
   expect(Object.keys(calls.email[0]).sort()).toEqual(['body', 'helper_id', 'helper_name', 'subject']);
   expect(calls.email[0].helper_name).toBe('Jordan Avery');
+  expect(calls.email[0].helper_id).toBe('g-jordan');
   // Counted (11/20/2026): ok only, never who.
   expect(await tracked(page)).toEqual([{ event: 'helper_email_sent', ok: true }]);
   await expect(page.locator('.sheet').last().getByText(/\bSent\b/)).toHaveCount(0);
