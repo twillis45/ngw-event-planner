@@ -141,10 +141,14 @@ describe('a step that names its lines is checked; a step that names none keeps t
   });
 });
 
-// THE TICK'S WRITE PATH IS THE BASE'S (owner rule for this lane, 12/25/2026): this change only decides what is DISPLAYED done. One tick
-// marks exactly the lines it marked at 627b980cb, no more and no less, so spend is what it was. The table below was MEASURED on
-// 627b980cb (20 guests, event 12/30/2026, now 12/25/2026, default picks, $0 before) with stepToggleEdit + hostSpending(ev, 1).spent;
-// it is a census: change it only on purpose, with the new provenance.
+// THE TICK'S WRITE PATH IS THE BASE'S, EXCEPT TWO DIFFERENCES THAT ARE THE OWNER'S TO DECIDE (12/25/2026). This change decides what is
+// DISPLAYED done. For every shop step of every playbook one tick marks the lines it marked at 627b980cb and spends the same, EXCEPT:
+//   OWNER DECISION 1: a general step on a plan where the host added a line sharing a word ("Soft drinks") marks the whole list ($360, 22
+//     lines); the base marked only that line ($12, 1 line). Pinned below. Recommended: keep (the step says the whole list).
+//   OWNER DECISION 2: pressing "Check it off" on a stale-ticked step that reads open buys its lines like any open step ($348, 21 lines);
+//     the base un-ticked it ($0, nothing bought). Pinned below. Recommended: yes (what reads open does what an open step does).
+// The table below was MEASURED on 627b980cb (20 guests, event 12/30/2026, now 12/25/2026, default picks, $0 before) with stepToggleEdit +
+// hostSpending(ev, 1).spent; it is a census: change it only on purpose, with the new provenance.
 describe('a tick buys exactly what it bought at 627b980cb', () => {
   const BASE = [
     ['Birthday', 't_decor_shop', 0, 0, []],
@@ -173,12 +177,26 @@ describe('a tick buys exactly what it bought at 627b980cb', () => {
       expect(hostSpending(ev, 1).spent).toBe(0);
     });
   }
-  it('a general step with a host-added line that shares a word still covers the whole list (the one difference from 627b980cb, named in the packet)', () => {
-    const ev = { ...at20('Brunch'), foodAdd: [{ id: 'add-sd', name: 'Soft drinks', group: 'Drinks' }] };
+  it('OWNER DECISION 1: a general step with a host-added line that shares a word marks the whole list, 22 lines and $360 (base: 1 line, $12)', () => {
+    const ev = { ...at20('Brunch'), foodAdd: [{ id: 'add-sd', name: 'Soft drinks', group: 'Drinks', cost: 12 }] };
     const i = ixOf(ev, /Shop the groceries/);
     const list = playbookFoodPlan(ev).list;
     const buys = list.filter((l) => l && !l.skipped && hostBuysLine(l)).length;
-    expect(Object.values(stepToggleEdit(ev, i, list).patch.foodGot).filter(Boolean).length).toBe(buys);
+    const ed = stepToggleEdit(ev, i, list);
+    expect(Object.values(ed.patch.foodGot).filter(Boolean).length).toBe(buys);
+    expect(buys).toBe(22);
+    expect(hostSpending({ ...ev, ...ed.patch }, 1).spent).toBe(360);
+  });
+  it('OWNER DECISION 2: pressing a stale-ticked step that reads open buys its lines, 21 lines and $348 (base: un-ticked it, $0)', () => {
+    const ev = tick(at20('Brunch'), ixOf(at20('Brunch'), /Shop the groceries/));
+    const i = ixOf(ev, /Shop the groceries/);
+    expect(stepIsDone(ev, ev.timeline[i]), 'it reads open').toBe(false);
+    const ed = stepToggleEdit(ev, i, playbookFoodPlan(ev).list);
+    const after = { ...ev, ...ed.patch };
+    expect(after.timeline[i].done, 'the press ticks it, it does not un-tick it').toBe(true);
+    expect(Object.values(after.foodGot).filter(Boolean).length).toBe(21);
+    expect(hostSpending(after, 1).spent).toBe(348);
+    expect(hostSpending(ev, 1).spent).toBe(0);
   });
 });
 
