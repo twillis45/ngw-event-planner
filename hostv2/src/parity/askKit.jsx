@@ -34,9 +34,10 @@ const TONE = {
 };
 const toneOf = (t) => TONE[t] || TONE.default;
 
+// nowrap: `.hc-row` wraps, and a wrapping COLUMN sizes its one line to its widest item's max-content, so at 188px (200% zoom) the options list stood wider than the card (measured 161 in a 112 box).
 export function AskColumn({ children, style }) {
   return (
-    <div className="hc-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 0, ...style }}>
+    <div className="hc-row" style={{ flexDirection: 'column', flexWrap: 'nowrap', alignItems: 'stretch', gap: 0, ...style }}>
       {children}
     </div>
   );
