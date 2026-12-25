@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { claimWritesIn, claimBasisProofIn, REPO } from '../scripts/singleSourceCensus.mjs';
+import { claimWritesIn, claimBasisProofIn, OWNED_CLAIM_EXCEPTIONS, BASELINE, REPO } from '../scripts/singleSourceCensus.mjs';
 import { STATUS_FACTS } from '../../src/lib/statusBasis.js';
 
 const WRITES = {
@@ -39,6 +39,29 @@ const READS = [
 ];
 
 describe('claimBasisProof scanner', () => {
+  it('a tick written by assignment (row.done = x) is counted too, not only an object literal', () => {
+    expect(claimWritesIn('edited.done = kept.done;').checklist).toBeGreaterThan(0);
+    expect(claimWritesIn('if (a.done === b) {}')).toEqual({});
+  });
+  it('a NEW file that assigns .done is counted under checklist; the view-transition flag is not a step', () => {
+    const tmp = fs.mkdtempSync(path.join(REPO, 'hostv2', 'test', '.claimproof-'));
+    try {
+      const f = path.join(tmp, 'y.js');
+      fs.writeFileSync(f, 'row.done = true;\n');
+      expect(Object.keys(claimBasisProofIn([f])).some((k) => k.startsWith('checklist @ '))).toBe(true);
+      expect(Object.keys(claimBasisProofIn([path.join(REPO, 'hostv2/src/navTransition.js')]))).toEqual([]);
+    } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+  });
+  it('the owned exceptions each carry an id, owner Todd Willis and an unexpired expiry, and match the baseline exactly (shrink-only)', () => {
+    const base = JSON.parse(fs.readFileSync(BASELINE, 'utf8')).claimBasisProof;
+    expect(OWNED_CLAIM_EXCEPTIONS.length).toBeGreaterThan(0);
+    for (const e of OWNED_CLAIM_EXCEPTIONS) {
+      expect(e.id).toMatch(/^DONE-RESTORE-\d+$/);
+      expect(e.owner).toBe('Todd Willis');
+      expect(Date.parse(e.expires) >= Date.now(), `${e.id} expired ${e.expires}`).toBe(true);
+      expect(base[e.key], e.id + ' must match the baseline: remove the entry when the line is fixed away').toBe(e.n);
+    }
+  });
   it('(premise) every registered family has a write sample, so none is unscanned', () => {
     expect(Object.keys(WRITES).sort()).toEqual(Object.keys(STATUS_FACTS).sort());
   });

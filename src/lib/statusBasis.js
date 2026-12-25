@@ -93,7 +93,7 @@ export const STATUS_FACTS = Object.freeze({
     legacy: (ev, id) => (mapOf(ev, 'foodReal')[id] === true && mapOf(ev, 'foodLocked')[id] != null ? 'evidence' : null),
     rule: 'a locked price typed as the real one (foodReal) is evidence; an estimate lock is the host\'s word',
   },
-  checklist:     { fields: ['done'], top: ['timeline'], writes: ['(?<![.\\w])\\{\\s*\\.\\.\\.[\\w.]+\\s*,\\s*done\\s*:', '\\btask\\s*:[^{}]*\\bdone\\s*:'], bases: ALL, ...onRow('timeline', 'done'), rule: 'a ticked step is the host\'s word' },
+  checklist:     { fields: ['done'], top: ['timeline'], writes: ['(?<![.\\w])\\{\\s*\\.\\.\\.[\\w.]+\\s*,\\s*done\\s*:', '\\btask\\s*:[^{}]*\\bdone\\s*:', '\\.done\\s*=(?!=)'], bases: ALL, ...onRow('timeline', 'done'), rule: 'a ticked step is the host\'s word' },
   // settleChoicePatch owns the value, the choiceSource map and indoorOutdoor.
   // choiceSource (choiceProvenance) says who settled it: 'host' chose, 'accepted' took the app's suggestion. A suggestion the host took is not
   // the host's own evidence, so it reads inferred (confirm), never green. No source recorded is the host's word.

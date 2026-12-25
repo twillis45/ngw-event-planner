@@ -94,10 +94,18 @@ export const claimWritesIn = (s) => {
   for (const { fam, res } of CLAIM_SCAN) { const n = res.reduce((a, re) => a + (s.match(re) || []).length, 0); if (n > 0) out[fam] = n; }
   return out;
 };
+// OWNED exceptions to the claim ratchet (owner-approved 12/25/2026): a line that restores a STORED value and states no new claim. Each is
+// also in the baseline (test/singleSourceBaseline.json) at exactly `n`; claimBasisProof.test.mjs holds the count to it and fails past `expires`.
+export const OWNED_CLAIM_EXCEPTIONS = Object.freeze([
+  { id: 'DONE-RESTORE-1', key: 'checklist @ src/lib/shopTaskItems.js', n: 1, owner: 'Todd Willis', expires: '2027-01-15',
+    why: 'restoreTicks puts back the host\'s stored tick (`edited.done = kept.done`); its basis lives in the statusBasis sidecar, untouched' },
+]);
+// Files that are not a status writer at all: the builder and its registry, and a view-transition wait flag (a `.done` on a transition handle, not a step).
+const CLAIM_EXEMPT = new Set(['src/lib/statusBasis.js', 'hostv2/src/navTransition.js']);
 export const claimBasisProofIn = (files) => {
   const out = {};
   for (const f of files) {
-    if (rel(f) === 'src/lib/statusBasis.js') continue;   // the builder and its registry are the one sanctioned home
+    if (CLAIM_EXEMPT.has(rel(f))) continue;
     for (const [fam, n] of Object.entries(claimWritesIn(stripComments(fs.readFileSync(f, 'utf8'))))) out[fam + ' @ ' + rel(f)] = n;
   }
   return out;

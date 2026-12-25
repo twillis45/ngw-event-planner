@@ -190,6 +190,7 @@
   "dietaryNoted @ src/lib/dietRows.js": 2,
   "checklist @ src/lib/duplicateEvent.js": 1,
   "checklist @ src/lib/eventFromSentence.js": 1,
+  "checklist @ src/lib/shopTaskItems.js": 1,
   "decision @ src/lib/eventFromSentence.js": 4,
   "shopSkip @ src/lib/foodBringing.js": 2,
   "guestTold @ src/lib/guestEdits.js": 2,
