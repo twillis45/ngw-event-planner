@@ -26,6 +26,8 @@ const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewports, 360x640, 390x844 and 820x1180 (the stay form: a backup name does not crash it and Find stays on screen; 12/25/2026).
+  '**/theStayFormFitsAndSavesABackup.spec.mjs',
   '**/anAskColumnFitsItsCard.spec.mjs',   // sets its own viewports (188, 195, 390)
   '**/aPartPageKeyLandsOnWhatItCues.spec.mjs',   // its own viewports, 390x844 and 390x508 (owner 12/25/2026)
   '**/aRowActionBesideAKeyLooksTappable.spec.mjs',   // its own viewport, 390x844 (owner 12/25/2026)
