@@ -1,0 +1,219 @@
+// ─── THE FIELD SHE IS TYPING IN STAYS ABOVE THE KEYBOARD (owner, 12/25/2026) ─
+// "Make sure user can see text field when keyboard is open on devices" and, on
+// the same Android screen, the address answers were under the Save key, where
+// the keyboard hid them. The rule is src/keyboardSight.js; this walks the app's
+// doors and, for every text input and textarea it finds, opens a "keyboard" two
+// ways and asks the page what is ON TOP of the field (elementFromPoint), not
+// only where its box is:
+//   resize   the layout viewport shrinks (Chrome on Android);
+//   overlay  only visualViewport shrinks (iOS lays the keyboard over the page).
+// A container has no real keyboard: both are stand-ins, and neither is a device.
+// The lookup is mocked on every request; Nominatim is never called.
+import fs from 'node:fs';
+import { test, expect, openSectionByName, openPartMore, scratchDir } from './fixtures.mjs';
+import { VP, open, COOKOUT } from './zzHeroHonestyKit.mjs';
+import { TRIP_SEEDS } from './tripWorkflowsSeeds.mjs';
+
+const TODAY = '2026-12-14';
+const TABLET = { name: '1180x820 touch', w: 1180, h: 820, touch: true };
+const SMALL = { name: '360x640 touch', w: 360, h: 640, touch: true, mobile: true };
+const g = (n) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp: 'Maybe', email: 'g' + n + '@example.com' });
+const PLAN = (over = {}) => ({ ...COOKOUT(), id: 'kb', date: '2027-01-18', totalBudget: 1200, guestEstimate: 8, guests: [1, 2, 3, 4, 5, 6, 7, 8].map(g),
+  dietaryNoted: true, allergiesNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast', venueConfirmed: true,
+  foodChoices: { fire_type: 'Charcoal grill', grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', music: 'Curated playlist + good speaker', game_day: 'No — cookout only', shade_seating: 'Existing patio/yard shade' }, ...over });
+const NO_PLACE = { venue: '', venueAddress: '', venueKind: 'venue', venueConfirmed: false };
+const row = (n) => ({ lat: '38.9', lon: '-76.8', name: '', category: 'place', type: 'house', display_name: n + ' Example Way, Greenbelt, Maryland, 20770',
+  address: { house_number: n, road: 'Example Way', city: 'Greenbelt', state: 'Maryland', 'ISO3166-2-lvl4': 'US-MD', postcode: '20770', country_code: 'us' } });
+
+const FIELDS = 'input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=range]):not([type=button]):not([type=submit]):not([type=color]), textarea';
+
+async function start(browser, vp, ev = PLAN()) {
+  const got = await open(browser, { vp, ev, today: TODAY, theme: 'dark', skipCalm: true });
+  await got.page.route('https://nominatim.openstreetmap.org/**', (r) => r.fulfill({ json: [row('8100'), row('8102'), row('8104')] }));
+  await got.page.waitForTimeout(500);
+  return got;
+}
+
+const frames = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 80)))));
+
+/** Open a keyboard of the given visible height, the way `mode` says a browser does it. */
+async function keyboard(page, vp, mode, visible) {
+  if (mode === 'resize') await page.setViewportSize({ width: vp.w, height: visible });
+  else await page.evaluate((h) => {
+    Object.defineProperty(window.visualViewport, 'height', { configurable: true, get: () => h });
+    window.visualViewport.dispatchEvent(new Event('resize'));
+  }, visible);
+  await frames(page);
+}
+async function keyboardAway(page, vp, mode) {
+  await page.evaluate(() => document.activeElement && document.activeElement.blur());
+  if (mode === 'resize') await page.setViewportSize({ width: vp.w, height: vp.h });
+  else await page.evaluate(() => { delete window.visualViewport.height; window.visualViewport.dispatchEvent(new Event('resize')); });
+  await frames(page);
+}
+
+/** What covers the element, or where it leaves the visible strip. '' when she can see all of it. */
+const seen = (locator, visible) => locator.evaluate((el, h) => {
+  const r = el.getBoundingClientRect();
+  if (r.top < -0.5 || r.bottom > h + 0.5) return `outside the visible ${h}: ${Math.round(r.top)}..${Math.round(r.bottom)}`;
+  const inset = 3;   // inside the border and the rounded corner
+  const points = [[r.left + r.width / 2, r.top + r.height / 2], [r.left + r.width / 2, r.top + inset], [r.left + r.width / 2, r.bottom - inset], [r.left + r.height / 2, r.top + r.height / 2], [r.right - r.height / 2, r.top + r.height / 2]];
+  for (const [x, y] of points) {
+    const top = document.elementFromPoint(x, y);
+    const own = top && (top === el || el.contains(top) || (top.closest('label') && top.closest('label').contains(el)) || top.parentElement === el.parentElement);
+    if (!own) return `covered at ${Math.round(x)},${Math.round(y)} by ${top ? top.tagName + '.' + String(top.className).slice(0, 40) : 'nothing'}`;
+  }
+  return '';
+}, visible);
+
+const nameOf = (el) => el.evaluate((e) => [e.tagName.toLowerCase(), e.type, e.id, e.getAttribute('aria-label'), e.getAttribute('placeholder'), e.getAttribute('data-venue-field') !== null ? 'data-venue-field' : ''].join('|'));
+
+const TRIP = { ...Object.values(TRIP_SEEDS)[0], id: 'kb' };
+
+// ── THE DOORS ────────────────────────────────────────────────────────────────
+const section = (name, part) => async (page) => { await openSectionByName(page, name); if (part) await openPartMore(page, part, 'Everything on one page'); };
+const DOORS = {
+  'next step: no place yet': { ev: PLAN(NO_PLACE), go: async () => {} },
+  'next step': { go: async () => {} },
+  search: { go: async (page) => { await page.keyboard.press('Control+k'); } },
+  'next step: no start time': { ev: PLAN({ startTime: '', startTimeSource: '' }), go: async () => {} },
+  venue: { go: section('Venue') },
+  'venue, one page': { go: section('Venue', 'venue') },
+  guests: { go: section('Guests & invite') },
+  food: { go: section('Food, drinks & supplies') },
+  'food, one page': { go: section('Food, drinks & supplies', 'food') },
+  money: { go: section('Your money') },
+  'money, one page': { go: section('Your money', 'money') },
+  hiring: { go: section('People you’re hiring') },
+  space: { go: section('Space, seats & helpers') },
+  seating: { go: section('Who sits where') },
+  checklist: { go: section('Your checklist') },
+  calendar: { go: section('Calendar') },
+  calls: { go: section('Calls to make') },
+  'what could go wrong': { go: section('What could go wrong') },
+  settings: { go: section('You & settings') },
+  'make it yours': { go: section('Make it yours') },
+  'trip: stays': { ev: TRIP, go: section(/where everyone stays|where you are staying/) },
+  'trip: who pays': { ev: TRIP, go: section('Who pays for what') },
+  'trip: days': { ev: TRIP, go: section('Your days') },
+};
+// Keys that only OPEN a form (nothing here saves or sends): pressed to reach the fields behind them.
+const REVEAL = /^(Add\b|New\b|Edit\b|Rename|Name it|A different amount|Change\b|Write\b|Type\b|Enter\b|More$)/;
+
+const outDir = scratchDir('keyboard-sight');
+
+async function walk(browser, vp, mode, visible, door) {
+  const D = DOORS[door];
+  const { ctx, page } = await start(browser, vp, D.ev);
+  const reached = new Map(); const faults = [];
+  try {
+    await D.go(page).catch((e) => faults.push(`${door}: did not open (${String(e.message).split('\n')[0]})`));
+    await page.waitForTimeout(600);
+    const check = async (from) => {
+      for (const el of await page.locator(FIELDS).all()) {
+        if (!(await el.isVisible().catch(() => false)) || !(await el.isEditable().catch(() => false))) continue;
+        if (await el.evaluate((e) => !!e.closest('[inert]'))) continue;
+        const name = await nameOf(el).catch(() => null);
+        if (!name || reached.has(name)) continue;
+        // A field under another layer is not hers to tap yet; it is reached when its layer is the top one.
+        const onTop = await el.evaluate((e) => { e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && (t === e || t.parentElement === e.parentElement || e.contains(t)); }).catch(() => false);
+        if (!onTop) continue;
+        await el.focus();
+        await keyboard(page, vp, mode, visible);
+        const why = await seen(el, visible).catch((e) => 'gone: ' + String(e.message).split('\n')[0]);
+        reached.set(name, why);
+        if (why) faults.push(`${from}: ${name} ${why}`);
+        await keyboardAway(page, vp, mode);
+      }
+    };
+    await check(door);
+    const keys = await page.locator('button:visible').evaluateAll((bs, src) => [...new Set(bs.map((b) => (b.getAttribute('aria-label') || b.innerText || '').trim()).filter((t) => new RegExp(src).test(t)))], REVEAL.source);
+    for (const label of keys.slice(0, 8)) {
+      const key = page.getByRole('button', { name: label, exact: true }).first();
+      if (!(await key.isVisible().catch(() => false))) continue;
+      await key.click({ timeout: 1500 }).catch(() => {});
+      await page.waitForTimeout(350);
+      await check(`${door} > ${label}`);
+    }
+  } finally { await ctx.close(); }
+  return { reached, faults };
+}
+
+const RUNS = [
+  { vp: VP.P, visible: 508, mode: 'resize' },
+  { vp: VP.P, visible: 508, mode: 'overlay' },
+  { vp: TABLET, visible: 420, mode: 'resize' },
+  { vp: TABLET, visible: 420, mode: 'overlay' },
+];
+
+for (const run of RUNS) for (const door of Object.keys(DOORS).filter((d) => run.vp !== TABLET || d !== 'venue, one page')) {
+  test(`${run.vp.name} → ${run.visible} ${run.mode}: ${door}`, async ({ browser }) => {
+    test.setTimeout(150_000);
+    const { reached, faults } = await walk(browser, run.vp, run.mode, run.visible, door);
+    fs.writeFileSync(`${outDir}/${run.vp.w}-${run.mode}-${door.replace(/\W+/g, '_')}.json`, JSON.stringify([...reached]));
+    expect(faults, faults.join('\n')).toEqual([]);
+  });
+}
+
+// PREMISE: the walk above is worth nothing on a door that found no field.
+test('premise: the doors that hold a form are walked with their fields', async ({ browser }) => {
+  test.setTimeout(150_000);
+  for (const door of ['next step: no place yet', 'search', 'venue, one page']) {
+    const { reached } = await walk(browser, VP.P, 'resize', 508, door);
+    expect(reached.size, door).toBeGreaterThan(0);
+  }
+});
+
+// ── THE ADDRESS ANSWERS ──────────────────────────────────────────────────────
+// Directly under their field, above Save, and with the keyboard up the field and
+// the first two answers are all in sight.
+const ADDRESS = [
+  { door: 'next step: no place yet', field: '.board input[data-venue-field], input[data-venue-field]' },
+  { door: 'venue, one page', field: '.sheet input[data-venue-field]' },
+];
+// The one-page Venue sheet is not opened at tablet width (no ⋯ door there), so it is measured on the two phones.
+for (const a of ADDRESS) for (const [vp, visible] of [[VP.P, 508], [SMALL, 400], [TABLET, 420]].filter(([v]) => v !== TABLET || a.door !== 'venue, one page')) for (const mode of ['resize', 'overlay']) {
+  test(`address answers ${vp.w} → ${visible} ${mode}: ${a.door}`, async ({ browser }) => {
+    test.setTimeout(120_000);
+    const D = DOORS[a.door];
+    const { ctx, page } = await start(browser, vp, D.ev);
+    try {
+      await D.go(page);
+      const field = page.locator(a.field).filter({ visible: true }).first();
+      await field.focus();
+      await keyboard(page, vp, mode, visible);
+      await field.pressSequentially('8100 Example');
+      const answers = page.locator('[data-venue-suggestion]').filter({ visible: true });
+      await expect(answers.first()).toBeVisible();
+      await frames(page);
+      expect(await seen(field, visible), 'the field').toBe('');
+      expect(await seen(answers.nth(0), visible), 'the first answer').toBe('');
+      expect(await seen(answers.nth(1), visible), 'the second answer').toBe('');
+      const order = await field.evaluate((f) => {
+        const list = document.querySelectorAll('[data-venue-suggestion]');
+        const save = [...f.closest('[data-kb-block]').querySelectorAll('button')].find((b) => /^(Save|Add the town)$/.test(b.innerText.trim()));
+        const last = list[list.length - 1].getBoundingClientRect();
+        return { under: list[0].getBoundingClientRect().top >= f.getBoundingClientRect().bottom, aboveSave: save.getBoundingClientRect().top >= last.bottom };
+      });
+      expect(order, 'under the field, above Save').toEqual({ under: true, aboveSave: true });
+    } finally { await ctx.close(); }
+  });
+}
+
+// ── WHAT IS AND IS NOT A KEYBOARD ────────────────────────────────────────────
+test('focus alone, or a browser bar sliding in, is not a keyboard; the keyboard going away ends the state though the field keeps focus', async ({ browser }) => {
+  const { ctx, page } = await start(browser, VP.P, PLAN(NO_PLACE));
+  try {
+    const field = page.locator('input[data-venue-field]').filter({ visible: true }).first();
+    const up = () => page.evaluate(() => document.documentElement.hasAttribute('data-kb'));
+    await field.focus(); await frames(page);
+    expect(await up(), 'focus at full height').toBe(false);
+    await keyboard(page, VP.P, 'resize', 788);
+    expect(await up(), 'an address bar (56px)').toBe(false);
+    await keyboard(page, VP.P, 'resize', 508);
+    expect(await up(), 'a keyboard').toBe(true);
+    await keyboard(page, VP.P, 'resize', 788);   // Android: the keyboard closes, the field is still focused, the bar is back
+    expect(await up(), 'keyboard closed').toBe(false);
+    expect(await field.evaluate((e) => e === document.activeElement), 'still focused').toBe(true);
+  } finally { await ctx.close(); }
+});

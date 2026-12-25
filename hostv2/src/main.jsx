@@ -28,6 +28,7 @@ window.__BUILD__ = BUILD;
 //   <site>/hostv2/?nosw=1   turns it off on that device and keeps it off.
 import { registerOfflineShell } from './offline/register';
 import { watchLayoutViewport } from './layoutViewport.js';
+import { watchKeyboardSight } from './keyboardSight.js';
 import './neuScreenName.js';
 
 // A VENDOR IS NEVER GIVEN A WORKER. That was true by redirect (a synchronous
@@ -92,6 +93,8 @@ fitPhone();
 // An iPad turned mid-session can keep the old layout width (#236); see
 // layoutViewport.js. Writes nothing on any screen where the widths agree.
 try { watchLayoutViewport(); } catch (_) { /* never block boot */ }
+// The field being typed in stays above the keyboard, on every page this file mounts; see keyboardSight.js.
+try { watchKeyboardSight(); } catch (_) { /* never block boot */ }
 
 // ?rsvp=CODE is the PUBLIC self-RSVP invite (same mechanic as the original
 // app) — guests get the invite page, never the host shell.

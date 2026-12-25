@@ -1131,7 +1131,7 @@ function AddressField({ value, onChange, onPick, onEnter, placeholder, ariaLabel
     }, 380);
   };
   return (
-    <div style={{ position: 'relative', flex: 1, ...style }}>
+    <div data-lookup-row={sugs.length > 0 || failed ? '' : undefined} style={{ position: 'relative', flex: 1, ...style }}>
       <input className={className || 'field'} style={inputStyle} value={value} placeholder={placeholder}
         aria-label={ariaLabel} autoComplete="off"
         onChange={e => { onChange(e.target.value); run(e.target.value); }}
@@ -2196,33 +2196,38 @@ export default function HostShellV2() {
   );
   const renderVenueCapture = ({ ctaClass = 'cta', wrapStyle = { display: 'flex', gap: 'var(--sp-2)', marginTop: 10, alignItems: 'flex-end' }, wrapClass, autoFocus = false, placeOnly = false, town = false } = {}) => (
     <>
-      <div className={wrapClass} style={wrapStyle}>
+      <div className={wrapClass} style={wrapStyle} data-kb-block>
         {/* Labeled, with an example (cohesion G): it was named only by its placeholder. */}
         <label className="field-wrap" style={{ flex: 1, minWidth: 0 }}>
           <span className={town ? 'field-label sr-only' : 'field-label'}>{venueFor(event).needsCityForWeather ? 'Your street, city and state' : 'The place’s name or street address'}</span>
           <input className="field ex-ph" data-venue-field style={{ maxWidth: 'none', width: '100%' }} placeholder={town ? 'Town, state' : venueFor(event).needsCityForWeather ? 'For example: 42 Elm Ct, Springfield, VA' : tripWord(event, 'venuePlaceholder', 'For example: Elm Court Hall, or 42 Elm Ct')}
             value={venueDraft} onChange={e => { setVenueDraft(e.target.value); setVenueErr(null); setPendingCity(''); setPendingPick(p => keepPickAfterEdit(p, e.target.value)); fetchAddrSugs(e.target.value); }} autoFocus={autoFocus} />
         </label>
+        {/* The lookup answers directly under its input and ABOVE Save (owner 12/25/2026: under Save, the keyboard hid them). */}
+        {(addrSugs.length > 0 || addrFailed || addrEmpty) && (
+          <div data-lookup-row>
+          {addrFailed && addrSugs.length === 0 && <p className="grounding" data-lookup-failed style={{ margin: 'var(--sp-1) 0 0' }}>{LOOKUP_FAILED}</p>}
+          {!addrFailed && addrEmpty && addrSugs.length === 0 && <p className="grounding" data-lookup-empty style={{ margin: 'var(--sp-1) 0 0' }}>No match on the map yet. Add the town, or Save keeps it as you typed it.</p>}
+          {addrSugs.length > 0 && (
+            <div style={{ marginTop: 6 }}>
+              {addrSugs.map((sg, si) => (
+                <button key={si} className="later-row" data-venue-suggestion style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: '7px 2px' }}
+                  onClick={() => pickAddr(sg)}>
+                  <span className="t" style={{ color: 'var(--ink-soft)', fontWeight: 550 }}>{sg.line || sg.label}</span>
+                </button>
+              ))}
+              <p className="grounding" style={{ margin: 'var(--sp-1) 0 0' }}>
+                {typeof window !== 'undefined' && window.google ? 'Suggestions by Google Places.' : 'Suggestions by OpenStreetMap — Google Places takes over when the API key lands.'}
+              </p>
+            </div>
+          )}
+          </div>
+        )}
         {/* Not lit while there is nothing to save (Wanda audit P1-2). */}
         <button className={venueSiteFound && ctaClass === 'cta' ? 'mini' : ctaClass} onClick={saveVenue} {...whyOff('why-save-venue', !String(venueDraft || '').trim(), town ? 'Type the town first.' : 'Type the place first.')}>{town ? 'Add the town' : 'Save'}</button>
       </div>
       {/* The reason sits UNDER the row, not in it: as a flex sibling of the field it took the field's width, the label wrapped to two lines, and on a phone turned sideways (740x360, 667x375) the "I'll sort this" key under the row was pushed out of the answer slot's scroll box (merge of dead-controls r2 into preview, 12/15/2026). */}
       <WhyOff id="why-save-venue" off={!String(venueDraft || '').trim()}>{town ? 'Type the town first.' : 'Type the place first.'}</WhyOff>
-      {addrFailed && addrSugs.length === 0 && <p className="grounding" data-lookup-failed style={{ margin: 'var(--sp-1) 0 0' }}>{LOOKUP_FAILED}</p>}
-      {!addrFailed && addrEmpty && addrSugs.length === 0 && <p className="grounding" data-lookup-empty style={{ margin: 'var(--sp-1) 0 0' }}>No match on the map yet. Add the town, or Save keeps it as you typed it.</p>}
-      {addrSugs.length > 0 && (
-        <div style={{ marginTop: 6 }}>
-          {addrSugs.map((sg, si) => (
-            <button key={si} className="later-row" data-venue-suggestion style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: '7px 2px' }}
-              onClick={() => pickAddr(sg)}>
-              <span className="t" style={{ color: 'var(--ink-soft)', fontWeight: 550 }}>{sg.line || sg.label}</span>
-            </button>
-          ))}
-          <p className="grounding" style={{ margin: 'var(--sp-1) 0 0' }}>
-            {typeof window !== 'undefined' && window.google ? 'Suggestions by Google Places.' : 'Suggestions by OpenStreetMap — Google Places takes over when the API key lands.'}
-          </p>
-        </div>
-      )}
       {venueErr && <p className="grounding" style={{ marginTop: 6, color: 'var(--danger)' }}>{venueErr}</p>}
       {/* The venue's own website, read on a tap and confirmed (owner 12/15/2026, "nizuc.com"): never auto-applied. */}
       {placeOnly || town ? null : <VenueSiteRow event={event} draft={venueDraft} onApply={patchEvent} onFound={setVenueSiteFound} />}

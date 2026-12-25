@@ -211,6 +211,25 @@ button{font-family:inherit}
 }
 @media(max-width:1279px), (max-height:699px){ .stagewrap{height:100dvh} }
 
+/* THE KEYBOARD (owner 12/25/2026; src/keyboardSight.js). While a text field is being typed in and the visible area has shrunk:
+   the stage stops above a keyboard that lies over the page (--kb-cover, iOS; unset where the layout itself shrinks), and the two
+   bottom bars step aside so they cannot sit on the field or its suggestions. */
+html[data-kb] .stagewrap:not(#_){ height:calc(100dvh - var(--kb-cover, 0px)); contain:layout; }  /* :not(#_) outranks the per-screen stage rules; contain: a full-screen layer (position:fixed) inside the stage stops at the stage's foot too, not the page's */
+html[data-kb] .dock, html[data-kb] .next-bar{ visibility:hidden; }   /* the new shell's tab bar: neu-dock.css, the same state */
+/* The search panel is sized in vh, which a keyboard lying over the page does not shrink: it stays inside the shortened stage. */
+html[data-kb] .palette-scrim .palette{ max-height:100%; }
+/* An address lookup's answers take a whole line between the field and its Save key. */
+[data-lookup-row]{ flex:1 0 100% !important; }
+:has(> [data-lookup-row]){ flex-wrap:wrap; }
+/* A calendar step's sheet sizes itself by the screen: with the keyboard up it stops at the stage's height and scrolls. */
+html[data-kb] .cal-stepsheet:not(#_) .gk-sheet{ max-height:100%; }
+/* A sideways tablet gives Next step one fixed plate with its own small scroller (neu-vp-shell.css). With the keyboard up and answers
+   showing, the plate grows to hold them and the page scrolls instead; a docked key row is not pinned over them. `:not(#_)` outranks
+   that file's stacked selectors. */
+html[data-kb] .board:not(#_) .escreen.on:has([data-lookup-row]){ height:auto !important; }
+html[data-kb] .board:not(#_) .escreen.on:has([data-lookup-row]) :is(.ecenter, .eanswer, .card.hero-card, .card-head, .editor-slot, .hc-row){ flex:0 0 auto !important; overflow:visible !important; }
+html[data-kb] .board:not(#_) .escreen.on [data-kb-block]:has(> [data-lookup-row]){ position:static !important; }
+
 /* ── RESPONSIVE COMMAND PATH (Phase 5G-C1) ──────────────────────────────────
    Exactly two surfaces opt out of the fixed phone silhouette at laptop and
    above: the orientation command surface and the food sheet carrying the ice

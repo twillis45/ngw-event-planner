@@ -29,6 +29,8 @@ const SELF_PINNED = [
   '**/anAskColumnFitsItsCard.spec.mjs',   // sets its own viewports (188, 195, 390)
   '**/aPartPageKeyLandsOnWhatItCues.spec.mjs',   // its own viewports, 390x844 and 390x508 (owner 12/25/2026)
   '**/aRowActionBesideAKeyLooksTappable.spec.mjs',   // its own viewport, 390x844 (owner 12/25/2026)
+  // Its own viewports, 390x844, 360x640 and 1180x820, each with a stand-in keyboard (the focused field and the address answers stay in sight; owner 12/25/2026).
+  '**/theFieldStaysAboveTheKeyboard.spec.mjs',
   // Its own viewports, 1440x900, 860x430 and 1920x1080, dark (every content plate starts on the sidebar's top line; owner 12/18/2026).
   '**/panelTopsAlign.spec.mjs',
   // Its own viewports, eleven sizes from 2560x1440 to 390x844, dark (on the rail: exactly one screen name, no Back link, no page title over the plates, the ⋯ inside its plate; with no rail: Back and title stay; owner 12/18/2026).
