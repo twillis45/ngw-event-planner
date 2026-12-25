@@ -9,6 +9,8 @@ import { placeZip } from './placeZip';
 
 /** Shown, calmly, where the list would be, when the lookup itself failed. */
 export const LOOKUP_FAILED = 'We couldn’t look that up. Type the address and we’ll save it as typed.';
+/** Shown there when the lookup answered and found nothing. */
+export const LOOKUP_EMPTY = 'No match on the map yet. Add the town, or Save keeps it as you typed it.';
 
 /**
  * The suggestions in a Nominatim response, or a throw when the response is not

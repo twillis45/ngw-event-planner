@@ -441,7 +441,7 @@ import { CATERED_COURSE_ID } from '@app/lib/playbooks/cateredCourse';
 import { SPONSOR_TYPES, sponsorsOf, sponsorTotals, addSponsor, markSponsor, draftSponsorAsk, draftSponsorReport } from '@app/lib/sponsors';
 import { detectCoupleNames } from '@app/lib/guestSplit';
 import { knownStateCode, preferState, keepPickAfterEdit } from '@app/lib/addressSuggest';
-import { nominatimSuggestions, latestOnly, LOOKUP_FAILED, pickWithZip, noteNominatimCall, nominatimTurn } from '@app/lib/addressLookup';
+import { nominatimSuggestions, latestOnly, LOOKUP_FAILED, LOOKUP_EMPTY, pickWithZip, noteNominatimCall, nominatimTurn } from '@app/lib/addressLookup';
 import { aOccasion } from '@app/lib/occasionWords';
 import { stepToggleEdit } from '@app/lib/stepToggle';
 import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
@@ -1079,9 +1079,11 @@ function LodgeDeck({ options, guests, isRec, write }) {
 // field's original fetchAddrSugs so the venue and every other address field
 // share the exact same provider + result shape.
 // Returns { sugs, failed }: a lookup that FAILED (a 429, an error page, no
-// network) is told apart from one that found nothing, so the input can say so
-// (lib/addressLookup, owner report 12/7/2026).
+// network) is told apart from one that found nothing (`empty`; a query too
+// short to ask is neither), so the input can say so (lib/addressLookup, owner
+// report 12/7/2026).
 export async function lookupAddresses(query, { state } = {}) {
+  const answered = (sugs) => ({ sugs, failed: false, empty: sugs.length === 0 });
   const q = String(query || '').trim();
   if (q.length < 3) return { sugs: [], failed: false };
   try {
@@ -1089,7 +1091,7 @@ export async function lookupAddresses(query, { state } = {}) {
       return await new Promise(res => {
         const svc = new window.google.maps.places.AutocompleteService();
         svc.getPlacePredictions({ input: q }, preds => {
-          res({ sugs: (preds || []).slice(0, 5).map(p => ({ label: p.description, city: '' })), failed: false });
+          res(answered((preds || []).slice(0, 5).map(p => ({ label: p.description, city: '' }))));
         });
       });
     }
@@ -1100,10 +1102,10 @@ export async function lookupAddresses(query, { state } = {}) {
     await nominatimTurn();   // one request a second, the worldwide ask included (lib/addressLookup)
     noteNominatimCall();   // a /reverse after a pick keeps Nominatim's one request a second (lib/addressLookup)
     const us = await nominatimSuggestions(await fetch(base + '&countrycodes=us'), state);
-    if (us.length) return { sugs: us, failed: false };
+    if (us.length) return answered(us);
     await nominatimTurn();
     noteNominatimCall();
-    return { sugs: await nominatimSuggestions(await fetch(base), state), failed: false };
+    return answered(await nominatimSuggestions(await fetch(base), state));
   } catch { return { sugs: [], failed: true }; }
 }
 export async function fetchAddressSuggestions(query, opts) { return (await lookupAddresses(query, opts)).sugs; }
@@ -1127,18 +1129,19 @@ const AddressAnswer = ({ children, ...rest }) => (
 function AddressField({ value, onChange, onPick, onEnter, placeholder, ariaLabel, className, style, inputStyle }) {
   const [sugs, setSugs] = useState([]);
   const [failed, setFailed] = useState(false);
+  const [empty, setEmpty] = useState(false);   // the lookup answered and found nothing
   const latest = useRef(latestOnly());   // a slower, earlier answer never overwrites a newer list
   const picked = useRef(null);           // the line a pick put in the box: Enter on it is not a new search
-  const clear = () => { latest.current.next(); setSugs([]); setFailed(false); };
+  const clear = () => { latest.current.next(); setSugs([]); setFailed(false); setEmpty(false); };
   const find = async () => {
     const id = latest.current.next();
-    setFailed(false);
+    setFailed(false); setEmpty(false);
     const r = await lookupAddresses(value);
     if (!latest.current.isLatest(id)) return;
-    setSugs(r.sugs); setFailed(r.failed);
+    setSugs(r.sugs); setFailed(r.failed); setEmpty(!!r.empty);
   };
   return (
-    <div data-lookup-row={sugs.length > 0 || failed ? '' : undefined} style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 'var(--sp-2)', flex: 1, ...style }}>
+    <div data-lookup-row={sugs.length > 0 || failed || empty ? '' : undefined} style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 'var(--sp-2)', flex: 1, ...style }}>
         <input className={className || 'field'} style={{ flex: 1, minWidth: 0, ...inputStyle }} value={value} placeholder={placeholder}
           aria-label={ariaLabel} autoComplete="off"
           onChange={e => { picked.current = null; clear(); onChange(e.target.value); }}
@@ -1148,6 +1151,7 @@ function AddressField({ value, onChange, onPick, onEnter, placeholder, ariaLabel
           }} />
         <FindKey onFind={find} />
       {failed && sugs.length === 0 && <p className="grounding" data-lookup-failed style={{ flexBasis: '100%', margin: 'var(--sp-1) 0 0' }}>{LOOKUP_FAILED}</p>}
+      {empty && sugs.length === 0 && <p className="grounding" data-lookup-empty style={{ flexBasis: '100%', margin: 'var(--sp-1) 0 0' }}>{LOOKUP_EMPTY}</p>}
       {sugs.length > 0 && (
         <div style={{ display: 'grid', flexBasis: '100%', gap: 'var(--sp-2)', marginTop: 6 }}>
           {sugs.map((sg, si) => (
@@ -2128,7 +2132,7 @@ export default function HostShellV2() {
     const id = addrLatest.current.next();
     const r = await lookupAddresses(query, { state: knownStateCode(event) });
     if (!addrLatest.current.isLatest(id)) return;
-    setAddrSugs(r.sugs); setAddrFailed(r.failed); setAddrEmpty(!r.failed && r.sugs.length === 0);
+    setAddrSugs(r.sugs); setAddrFailed(r.failed); setAddrEmpty(!!r.empty);
   };
   const pickAddr = (sug) => {
     setVenueDraft(sug.line || sug.label);
@@ -2214,7 +2218,7 @@ export default function HostShellV2() {
         {(addrSugs.length > 0 || addrFailed || addrEmpty) && (
           <div data-lookup-row>
           {addrFailed && addrSugs.length === 0 && <p className="grounding" data-lookup-failed style={{ margin: 'var(--sp-1) 0 0' }}>{LOOKUP_FAILED}</p>}
-          {!addrFailed && addrEmpty && addrSugs.length === 0 && <p className="grounding" data-lookup-empty style={{ margin: 'var(--sp-1) 0 0' }}>No match on the map yet. Add the town, or Save keeps it as you typed it.</p>}
+          {!addrFailed && addrEmpty && addrSugs.length === 0 && <p className="grounding" data-lookup-empty style={{ margin: 'var(--sp-1) 0 0' }}>{LOOKUP_EMPTY}</p>}
           {addrSugs.length > 0 && (
             <div style={{ display: 'grid', gap: 'var(--sp-2)', marginTop: 6 }}>
               {addrSugs.map((sg, si) => (

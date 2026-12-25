@@ -3,7 +3,7 @@
    the dock took a tenth of the phone for good. Now it is a slim island over the board: the page colour at --neu-glass-alpha over a
    blur, the neumorphic rim kept, so content reads softly through it as it passes beneath. The board runs the full height and clears
    the dock at rest (--neu-dock-reserve). It gets out of the way when it should: it slides down on scroll-down (returns on scroll-up
-   or at the top: the existing dockHidden state, class .is-away) and while a field has focus (the keyboard covers it anyway).
+   or at the top: the existing dockHidden state, class .is-away) and while a keyboard is up (html[data-kb]; focus alone does not hide it).
    ONE SOURCE: every size, inset and radius is a --neu-sz-* / --neu-sp-* / --neu-r-* token from neuTokens.json, the glass is
    --neu-glass-*, every colour is a --neu-c-* token; nothing renders without the flag, and only on the new shell. */
 [data-neu][data-shell="new"]{ --neu-dock-reserve: calc(var(--neu-sz-dockH) + var(--neu-sp-dockBottom) + env(safe-area-inset-bottom, 0px) + var(--neu-sp-gap)); }

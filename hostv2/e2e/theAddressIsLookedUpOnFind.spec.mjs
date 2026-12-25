@@ -4,6 +4,9 @@
 // mocked on every request.
 import { test, expect, openSectionByName, openPartMore } from './fixtures.mjs';
 import { VP, open, COOKOUT } from './zzHeroHonestyKit.mjs';
+import { loadRootLib } from './rootLibKit.mjs';
+
+const { LOOKUP_EMPTY } = await loadRootLib('addressLookup.js', { bundle: true });
 
 const RENDERS = process.env.KB_RENDERS || '';
 const g = (n) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp: 'Maybe', email: 'g' + n + '@example.com' });
@@ -66,24 +69,40 @@ test('Save keeps a typed place without ever asking', async ({ browser }) => {
   } finally { await ctx.close(); }
 });
 
-test('the "Add the address" field on the one-page Venue sheet and its Find', async ({ page }) => {
+// The plan whose venue has a name and no address shows the "Venue address" box (AddressField). The lookup answers `answer`.
+async function addressBox(page, answer) {
   const e = { ...PLAN({ venue: 'Lake House' }), id: 'kb-find-old' };
   await page.addInitScript((ev) => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([ev])); localStorage.setItem('ngw-hostv2-last-event', ev.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); }, e);
-  let asked = 0;
-  await page.route('https://nominatim.openstreetmap.org/**', (r) => { asked += 1; return r.fulfill({ json: [row('8100')] }); });
+  const asked = [];
+  await page.route('https://nominatim.openstreetmap.org/**', (r) => { asked.push(r.request().url()); return r.fulfill({ json: answer }); });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('?elegant=1&shell=old');
   const ask = page.getByText(/add the address for lake house/i).first();
   await ask.locator('xpath=..').getByRole('button', { name: 'Add it' }).click();
-  const box = page.getByRole('textbox', { name: 'Venue address' });
+  return { box: page.getByRole('textbox', { name: 'Venue address' }), asked };
+}
+
+test('the "Add the address" field on the one-page Venue sheet and its Find', async ({ page }) => {
+  const { box, asked } = await addressBox(page, [row('8100')]);
   await box.pressSequentially('8100 Example Way', { delay: 10 });
   await page.waitForTimeout(1200);
-  expect(asked, 'no request on a keystroke').toBe(0);
+  expect(asked, 'no request on a keystroke').toHaveLength(0);
   await box.press('Enter');
   await expect(page.getByRole('button', { name: /8100 Example Way/ })).toBeVisible();
-  expect(asked).toBe(1);
+  expect(asked).toHaveLength(1);
+});
+
+test('Find with no match says so in that field too, and an edit clears the line', async ({ page }) => {
+  const { box, asked } = await addressBox(page, []);
+  const none = page.locator('[data-lookup-empty]').filter({ visible: true });
+  await box.fill('Nowhere At All');
+  await box.press('Enter');
+  await expect(none).toHaveText(LOOKUP_EMPTY);
+  expect(asked, 'the US ask, then the worldwide one').toHaveLength(2);
+  await box.pressSequentially('x');
+  await expect(none).toHaveCount(0);
 });
 
 for (const theme of ['dark', 'light']) {
