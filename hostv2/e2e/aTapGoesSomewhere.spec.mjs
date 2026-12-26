@@ -52,6 +52,15 @@ test('trip bookings: a town is not a booked stay', async ({ page }) => {
   await expect(stay).toContainText('Add it under Where you’re going');
   await expect(stay).not.toContainText('Lisbon');
   await expect(page.locator('[data-parts-kit="vendors"]')).toContainText('0 of 4');
+  // and the row goes where its words say (review, 12/26/2026: it opened People you're hiring)
+  await tap(stay.locator('[data-row]'));
+  await expect(page.locator('#sheet-title')).toHaveText('Where you’re going');
+  // the stay is added there, and Bookings then reads it
+  await page.locator('.sheet [data-venue-field]').fill('The Harbor Inn');
+  await tap(page.locator('.sheet').getByRole('button', { name: 'Save', exact: true }));
+  await tap(page.locator('.sheet').getByRole('button', { name: 'Done', exact: true }).first());
+  await expect(stay).toContainText('The Harbor Inn');
+  await expect(page.locator('[data-parts-kit="vendors"]')).toContainText('1 of 4');
 });
 
 test('trip bookings: a business that starts like an airline gets no airline\u2019s number', async ({ page }) => {

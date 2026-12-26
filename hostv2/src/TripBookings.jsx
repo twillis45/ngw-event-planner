@@ -44,7 +44,7 @@ export default function TripBookings({ event, a, common, save }) {
       after={<>
         <TripFlights event={event} patch={patch} />
         <h2 className="psh">The stay</h2>
-        <PartRows data="stay" rows={[{ key: 'stay', label: b.stay.val, sub: b.stay.done ? 'Where you’re staying' : 'Add it under Where you’re going', tone: b.stay.done ? 'ok' : '', go: a.lodging || a.vendors }]} />
+        <PartRows data="stay" rows={[{ key: 'stay', label: b.stay.val, sub: b.stay.done ? 'Where you’re staying' : 'Add it under Where you’re going', tone: b.stay.done ? 'ok' : '', go: a.venue }]} />
         <h2 className="psh">Tables and tours</h2>
         <PartRows data="bookings" rows={[
           ...b.rest.map((r) => ({ key: 'v-' + r.id, label: r.label, val: r.val, tone: r.done ? 'ok' : '', go: () => a.openVendor(r.id, null) })),
