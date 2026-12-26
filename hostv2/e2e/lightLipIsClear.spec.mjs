@@ -79,6 +79,9 @@ const findLit = (page, scope) => page.evaluate(([scope, litSrc, safeSrc]) => {
 // The lip, COMPOSITED: the accent layer's alpha (read from the key's computed box-shadow) laid over the face the key paints just above its bottom edge (a 4x
 // screenshot, 5 css px up, centered: the key face is a gradient, so the pixel beside the lip is the honest ground). The painted lip rows (0.5 to 2.5 css px up)
 // are reported beside it, and the crop is saved. The assertion reads the composite; the painted rows are evidence (an edge or border can sit in the last row).
+// THE ROWS ARE COUNTED FROM THE PAINTED EDGE. The browser paints a box's edge on a whole css pixel; the box it reports can end on a part of one (it does under
+// other fonts, 12/26/2026: the dark decision card at 390 read the page under itself as the lip, 98/255 off). paintedBox() is the box as painted.
+const paintedBox = (b) => { const x = Math.round(b.x), y = Math.round(b.y); return { x, y, width: Math.round(b.x + b.width) - x, height: Math.round(b.y + b.height) - y }; };
 const lipOf = async (page, sel, name) => {
   const el = page.locator(sel).first(); await el.scrollIntoViewIfNeeded().catch(() => {});
   const b = await el.boundingBox(); if (!b) return null;
@@ -89,11 +92,12 @@ const lipOf = async (page, sel, name) => {
   const buf = await page.screenshot({ clip }); const png = PNG.sync.read(buf); const k = png.width / clip.width;
   fs.mkdirSync(CROPS, { recursive: true }); fs.writeFileSync(CROPS + `${PHASE}_${name}.png`, buf);
   const px = (x, y) => { const i = (Math.round(y * k) * png.width + Math.round(x * k)) * 4; return [png.data[i], png.data[i + 1], png.data[i + 2]]; };
-  const cx = b.x - clip.x + b.width * 0.5, bottom = b.y - clip.y + b.height;
+  const p = paintedBox(b);
+  const cx = p.x - clip.x + p.width * 0.5, bottom = p.y - clip.y + p.height;
   const face = px(cx, bottom - 5); const composite = over([77, 163, 255], alpha, face);
   const painted = Object.fromEntries([0.5, 1, 1.5, 2.5].map((o) => [o, toHex(px(cx, bottom - o))]));
   // the lit rim: painted pixels just inside the top edge (centered) and the left edge (mid height); straight edges only, the corner is aCornerIsSmooth's
-  const top = b.y - clip.y, left = b.x - clip.x, cy = top + b.height * 0.5;
+  const top = p.y - clip.y, left = p.x - clip.x, cy = top + p.height * 0.5;
   const rim = { top: [0.5, 1.5].map((o) => toHex(px(cx, top + o))), left: [0.5, 1.5].map((o) => toHex(px(left + o, cy))) };
   return { alpha, face: toHex(face), lip: toHex(composite), contrast: +ratio(composite, face).toFixed(2), painted, rim, w: Math.round(b.width), h: Math.round(b.height) };
 };
@@ -124,6 +128,28 @@ const collect = async (page, theme, wide) => {
     return lipFor('inviteSheet', '[role="dialog"] button'); });
   return M;
 };
+
+// THE GUARD FOR paintedBox(): the same key, ended on each part of a pixel, reads the same lip rows. Fails on a read taken from the unsnapped box.
+test('the lip rows are read from the painted edge, wherever the key ends inside a pixel', async ({ browser }, ti) => {
+  test.skip(ti.project.name !== 'mobile', 'one project: the reader is shared');
+  const vp = { width: 390, height: 844 };
+  const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 4, baseURL: ti.project.use.baseURL });
+  const page = await ctx.newPage(); page.setDefaultTimeout(10_000);
+  await boot(page, 'dark', vp); await freeze(page); await tab(page, 'next'); await freeze(page);
+  expect(await findLit(page, '.decopt.pick, .decopt'), 'premise: the decision card is lit').not.toBeNull();
+  const key = page.locator('[data-ll-key]');
+  const height = (await key.boundingBox()).height, ends = new Set(), reads = [];
+  for (const grow of [0, 0.25, 0.5, 0.75]) for (const drop of [0, 0.3, 0.5]) {
+    await key.evaluate((e, [h, t]) => { e.style.height = h + 'px'; e.style.marginTop = t + 'px'; }, [height + grow, drop]);
+    const r = await lipOf(page, '[data-ll-key]', 'edge'), b = await key.boundingBox();
+    ends.add(((b.y + b.height) % 1).toFixed(2)); reads.push(r.painted);
+  }
+  expect(ends.size, 'premise: the key ended on several different parts of a pixel').toBeGreaterThan(4);
+  // the lit rows are the lit color and the row past the lip is not, at every one of them (a channel or two of the face's gradient apart)
+  const near = (a, b) => Math.max(...hex(a).map((v, i) => Math.abs(v - hex(b)[i]))) <= DARK_TOL;
+  for (const r of reads) for (const o of Object.keys(reads[0])) expect(near(r[o], reads[0][o]), `row ${o}px up reads ${r[o]}, at rest ${reads[0][o]}`).toBe(true);
+  await ctx.close();
+});
 
 const SIZES = [['1440', { width: 1440, height: 900 }, true, 'desktop', false], ['390', { width: 390, height: 844 }, false, 'mobile', false], ['820', { width: 820, height: 1180 }, true, 'desktop', true], ['1180', { width: 1180, height: 820 }, true, 'desktop', true]];
 for (const [tag, vp, wide, project, touch] of SIZES) {
