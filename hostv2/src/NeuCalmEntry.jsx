@@ -12,7 +12,7 @@ import { PhotoSwitch } from './NeuHostPhoto.jsx';
 
 export const CALM_SEEN_KEY = 'ngw-neu-calm-seen';
 
-export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen, onOpenItem = null, lead = null, then = [], parts = null, partsLine = null, photo = null }) {
+export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen, onOpenItem = null, lead = null, then = [], parts = null, partsLine = null, photo = null, hold = false }) {
   const num = useRef(null);
   const key = useRef(null);
   useEffect(() => {
@@ -24,9 +24,11 @@ export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen, onOpe
     const to = days, from = to + Math.max(9, Math.round(to * 0.4)), d = 900 + Math.min(500, to * 6), t0 = performance.now();
     let raf = 0;
     const f = (t) => { const p = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - p, 3); el.textContent = String(Math.round(from - (from - to) * e)); if (p < 1) raf = requestAnimationFrame(f); };
-    el.textContent = String(from); raf = requestAnimationFrame(f);
+    el.textContent = String(from);
+    if (hold) return undefined;   // under the splash: the count-down starts as the cover lifts
+    raf = requestAnimationFrame(f);
     return () => cancelAnimationFrame(raf);
-  }, [days]);
+  }, [days, hold]);
   useEffect(() => {
     // Enter on a focused button is that button's own click (a row opens its item); only a bare Enter opens the plan.
     const onKey = (e) => { if (e.key === 'Escape' || (e.key === 'Enter' && !(e.target && e.target.closest && e.target.closest('button, a')))) onOpen(); };
