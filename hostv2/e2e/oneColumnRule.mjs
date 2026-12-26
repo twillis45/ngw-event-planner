@@ -71,15 +71,16 @@ export const readScreen = (names) => {
   // cut to what its scrollers and clips let through; it counts only where it is the thing on top somewhere (a page under a sheet is not on screen).
   const rowsEnd = (railShown ? rb.top : tokens.plateTop) + tokens.tap * 2;
   const KEY = 'button, a, input, select, [role="button"]';
-  const clipped = (el, r) => { let { left, top, right, bottom } = r;
+  const clipped = (el, r, own) => { let { left, top, right, bottom } = r;
     let out = false;   // an absolute box is not clipped by the unpositioned scrollers it stands outside of (the + and ⋯ keys over the guests' list)
     for (let a = el; a && a !== document.documentElement; a = a.parentElement) { const c = getComputedStyle(a); if (+c.opacity < 0.05) return null;
-      const clips = a !== el && (!out || c.position !== 'static') && (c.overflowX !== 'visible' || c.overflowY !== 'visible');
+      const clips = a !== own && (!out || c.position !== 'static') && (c.overflowX !== 'visible' || c.overflowY !== 'visible');
       out = c.position === 'absolute' || (out && c.position === 'static');
       if (clips) { const b = a.getBoundingClientRect(); left = Math.max(left, b.left); top = Math.max(top, b.top); right = Math.min(right, b.right); bottom = Math.min(bottom, b.bottom); } }
     return right - left > 2 && bottom - top > 2 && top < rowsEnd && bottom > 0 && right > 0 && left < innerWidth ? { left, top, right, bottom } : null; };
-  const units = []; const add = (el, r, what) => { const c = getComputedStyle(el); if (c.visibility === 'hidden' || c.display === 'none' || c.clip !== 'auto') return;
-    const b = clipped(el, r); if (b) units.push({ el, b, what: what.replace(/\s+/g, ' ').trim().slice(0, 40) }); };
+  const units = []; const add = (el, r, what, holder, own = el) => {   // a box is cut by what is around it; words are cut by their own holder too (an ellipsis)
+    const c = getComputedStyle(el); if (c.visibility === 'hidden' || c.display === 'none' || c.clip !== 'auto') return;
+    const b = clipped(holder || (own === el ? el : own), r, holder ? null : own); if (b) units.push({ el, b, what: what.replace(/\s+/g, ' ').trim().slice(0, 40) }); };
   // a line of words is its em box: the font's own leading above and below touches the next line without printing on it
   const emBoxes = (node) => { const em = parseFloat(getComputedStyle(node.parentElement).fontSize); const range = document.createRange(); range.selectNodeContents(node);
     return [...range.getClientRects()].map((r) => { const air = Math.max(0, (r.height - em) / 2); return { left: r.left, right: r.right, top: r.top + air, bottom: r.bottom - air }; }); };
@@ -88,10 +89,10 @@ export const readScreen = (names) => {
   const wordsOf = (root, each) => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let node = w.nextNode(); node; node = w.nextNode()) if (node.textContent.trim()) each(node, node.parentElement); };
   for (const k of document.querySelectorAll(KEY)) { if (k.closest('.toast')) continue; const what = k.getAttribute('aria-label') || k.textContent || k.tagName;
     if (faced(k) || k.matches('input, select')) { add(k, k.getBoundingClientRect(), what); continue; }
-    wordsOf(k, (node, el) => { if (getComputedStyle(el).visibility !== 'hidden') for (const r of emBoxes(node)) add(k, r, what); });
-    for (const m of k.querySelectorAll('*')) if (m.matches('svg, img') || (!m.closest('svg') && !m.children.length && faced(m))) add(k, m.getBoundingClientRect(), what);
+    wordsOf(k, (node, el) => { if (getComputedStyle(el).visibility !== 'hidden') for (const r of emBoxes(node)) add(k, r, what, el); });
+    for (const m of k.querySelectorAll('*')) if (m.matches('svg, img') || (!m.closest('svg') && !m.children.length && faced(m))) add(k, m.getBoundingClientRect(), what, null, m);
   }
-  wordsOf(document.body, (node, el) => { if (!el.closest(KEY) && !el.closest('.toast, script, style, svg')) for (const r of emBoxes(node)) add(el, r, node.textContent); });
+  wordsOf(document.body, (node, el) => { if (!el.closest(KEY) && !el.closest('.toast, script, style, svg')) for (const r of emBoxes(node)) add(el, r, node.textContent, el); });
   // words that let taps through (the screen's name) still answer "what is on top here"
   const sheet = new CSSStyleSheet(); sheet.replaceSync('*{pointer-events:auto !important}'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
   const onTop = units.filter((u) => [0.1, 0.3, 0.5, 0.7, 0.9].some((fx) => [0.25, 0.5, 0.75].some((fy) => {
