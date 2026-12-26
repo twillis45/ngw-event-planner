@@ -87,3 +87,17 @@ test('what to bring: Back from an item returns to the list, then to Space', asyn
   await tap(kit.locator('[data-part-back]'));
   await expect(kit.locator('[data-sp-bring-door]')).toBeVisible();
 });
+
+for (const q of ['./?noanalytics=1', './?neu=1&noanalytics=1']) {
+  test('iPad landscape, Messages: "Open the guests" opens Guests ' + q, async ({ page }) => {
+    await boot(page, BRUNCH, { vp: IPAD_LAND, q });
+    const kit = page.locator('[data-guests-kit]');
+    await openSectionByName(page, 'Messages');
+    await tap(page.locator('[data-open-guests]'));
+    await expect(kit).toHaveAttribute('data-guests-kit', 'guests');
+    // Back is one level: the page she came from (the depth look draws no back key beside the rail, so Escape is that step there)
+    const back = kit.locator('.backbtn').first();
+    if (await back.isVisible()) await tap(back); else await page.keyboard.press('Escape');
+    await expect(kit).toHaveAttribute('data-guests-kit', 'updates');
+  });
+}
