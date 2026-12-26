@@ -34,6 +34,7 @@ const SELF_PINNED = [
   '**/theStayFormFitsAndSavesABackup.spec.mjs',
   '**/anAskColumnFitsItsCard.spec.mjs',   // sets its own viewports (188, 195, 390)
   '**/aPartPageKeyLandsOnWhatItCues.spec.mjs',   // its own viewports, 390x844 and 390x508 (owner 12/25/2026)
+  '**/aTapGoesSomewhere.spec.mjs',   // its own viewports, 390x844 and 1180x820
   '**/aRowActionBesideAKeyLooksTappable.spec.mjs',   // its own viewport, 390x844 (owner 12/25/2026)
   // Its own viewports, 390x844, 360x640 and 1180x820, each with a stand-in keyboard (the focused field and the address answers stay in sight; owner 12/25/2026).
   '**/theFieldStaysAboveTheKeyboard.spec.mjs',

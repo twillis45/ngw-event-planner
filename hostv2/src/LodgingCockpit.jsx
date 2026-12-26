@@ -2015,6 +2015,7 @@ function markRestored(event, id) {
 // WHAT THE HOUSE NEEDS, as a plate the host edits (the depth look). The list and its count are the shared reader's (mustHavesFor: the ones that
 // shape the search), the full set is LODGING_MUST_HAVES, the reason on each row is suggestedMustHaves' own sentence: the same three functions the
 // shell's MustHaves reads, so "N of M" can never disagree with what the doors filter by. The top three show; "Show all N" opens the rest.
+const NEEDS_SHOWN = 3;
 function FindNeeds({ event, onChange }) {
   const [all, setAll] = useState(false);
   const basis = mustHaveBasis(event);
@@ -2024,7 +2025,10 @@ function FindNeeds({ event, onChange }) {
   const rest = LODGING_MUST_HAVES.filter((m) => !on.includes(m.id));
   const whyFor = {};
   try { for (const s of suggestedMustHaves(event)) whyFor[s.id] = s.why; } catch (_e) { /* rows still render */ }
-  const shown = all ? chosen : chosen.slice(0, 3);
+  // Folded only while there is a "Show all" key to unfold it: with three or fewer asked for, what can be added is always offered
+  // (every need dropped left "Add what matters below" over nothing, 12/25/2026). Adding one keeps the list open.
+  const folded = chosen.length > NEEDS_SHOWN && !all;
+  const shown = folded ? chosen.slice(0, NEEDS_SHOWN) : chosen;
   return (
     <Panel label="What the house needs">
       <p className="neu-find-count" data-find-count>
@@ -2045,15 +2049,15 @@ function FindNeeds({ event, onChange }) {
         ))}
       </ul>
       {chosen.length === 0 && <p className="lc-note">Nothing required — every place will pass. Add what matters below.</p>}
-      {chosen.length > 3 && (
+      {chosen.length > NEEDS_SHOWN && (
         <button type="button" className="cta soft neu-find-more" data-find-more aria-expanded={all} onClick={() => setAll((v) => !v)}>
           {all ? 'Show fewer' : `Show all ${chosen.length}`}
         </button>
       )}
-      {all && rest.length > 0 && (
+      {!folded && rest.length > 0 && (
         <div className="chips neu-find-add" data-find-add>
           {rest.map((m) => (
-            <button key={m.id} type="button" className="chip" aria-pressed="false" data-find-add-one onClick={() => toggle(m.id)}
+            <button key={m.id} type="button" className="chip" aria-pressed="false" data-find-add-one onClick={() => { setAll(true); toggle(m.id); }}
               aria-label={`Add ${m.label} to what the house needs${m.search ? ' — it filters the search' : ''}`}>
               + {m.label}{m.search ? ' ·' : ''}
             </button>

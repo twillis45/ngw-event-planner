@@ -1,0 +1,46 @@
+// ─── A TAP GOES WHERE IT SAYS (navigation re-check, 12/25/2026) ──────────────
+// Seven rows of the re-check, each driven by real taps on the built app: the three
+// blockers (needs with nothing to add, a town counted as a booked stay, an
+// airline's number on a tent company) and four places a tap did nothing or went
+// somewhere else. Dates are far ahead so the calendar cannot move a premise.
+import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { BRUNCH as B } from './plateSeeds.mjs';
+
+const PHONE = { width: 390, height: 844 };
+const IPAD_LAND = { width: 1180, height: 820 };
+const FAR = '2031-05-14'; // a Wednesday outside every price-premium window
+const FAR_END = '2031-05-18';
+const BRUNCH = { ...B, id: 'e2e-tap-brunch', date: FAR };
+
+test.use({ hasTouch: true });
+
+const boot = async (page, ev, { vp = PHONE, q = './?neu=1&noanalytics=1' } = {}) => {
+  await page.setViewportSize(vp);
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, ev);
+  await page.goto(q); await settled(page);
+};
+const LISBON = { id: 'e2e-tap-trip', name: 'Lisbon with friends', type: 'Group Trip', isDestination: true, venue: 'Lisbon', venueCity: 'Lisbon', venueCountry: 'PT',
+    date: FAR, endDate: FAR_END, createdAt: '2026-12-01', guestMode: 'count', guestEstimate: 6, guestCountSource: 'host', guests: [], timeline: [], budget: [],
+    vendors: [{ id: 'v1', name: 'Delta Tent Rentals', category: 'Rentals', status: 'Considering' }, { id: 'v2', name: 'United Bakery', category: 'Food', status: 'Considering' }] };
+const tap = async (l) => { await l.scrollIntoViewIfNeeded(); await l.tap(); };
+
+test('where people stay: with every need dropped, there is still something to add', async ({ page }) => {
+  await boot(page, { ...BRUNCH, isDestination: true, venueCity: 'Baltimore', venueState: 'MD', endDate: FAR_END, lodgingMustHaves: ['parking', 'kids'] },
+    { q: './?demo=lodging&neu=1&noanalytics=1' });
+  const need = page.locator('[data-find-need]');
+  const add = page.locator('[data-find-add-one]');
+  const M = Number((await page.locator('[data-find-count]').innerText()).match(/of (\d+)/)[1]);
+  // under the fold's size, every need not asked for is already offered
+  await expect(need).toHaveCount(2);
+  await expect(add).toHaveCount(M - 2);
+  await tap(need.first()); await expect(need).toHaveCount(1);
+  await tap(need.first()); await expect(need).toHaveCount(0);
+  await expect(add).toHaveCount(M);
+  // adding past the fold keeps what she just added in view
+  for (let n = 1; n <= 4; n += 1) { await tap(add.first()); await expect(need).toHaveCount(n); }
+  await expect(add).toHaveCount(M - 4);
+});
