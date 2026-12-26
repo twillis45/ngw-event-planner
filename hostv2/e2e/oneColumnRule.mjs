@@ -1,4 +1,5 @@
 // The one-column rule as data checks (owner 12/25/2026), read by oneColumn.spec.mjs. Every number comes from a token or from the sidebar.
+import { settled, openShellMenu, unfoldYourPlanMore } from './fixtures.mjs';
 export const TOKENS = { colMain: '--neu-sz-colMain', gapWide: '--neu-sp-gapWide', gapWays: '--neu-sp-gapWays', gapRow: '--neu-sp-gapRow', ipPageX: '--neu-sp-ipPageX', stageY: '--neu-sp-stageY', stageMax: '--neu-sz-stageMax', mainMax: '--neu-sz-mainMax', plateTop: '--neu-col-plate-top' };
 
 /** Runs in the page: the sidebar, the outermost raised plates on screen, the screen's title. */
@@ -105,4 +106,32 @@ export const plateLine = (screens) => {
   const on = (y) => tops.filter((t) => t.y != null && near(t.y, y)).length;
   const line = tops.reduce((best, t) => (t.y != null && on(t.y) > on(best) ? t.y : best), -1e9);
   return tops.filter((t) => t.y == null || !near(t.y, line)).map((t) => `${t.name}: ${t.y == null ? 'no plate' : `first plate starts at ${n(t.y)}, the line is ${n(line)} (title at ${n(screens.find((s) => s.name === t.name).title ?? -1)})`}`);
+};
+
+// opening a screen at rest: oneColumn.spec.mjs and the notch cells in aPhoneOnItsSideWearsTheShell.spec.mjs
+export const boot = async (page, plan) => {
+  await page.addInitScript((e) => {
+    localStorage.setItem('ngw-theme', 'dark');
+    localStorage.setItem('ngw-neu-calm-seen', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
+    if (e) { localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id); }
+    else localStorage.setItem('ngw-hostv2-last-event', 'ev-x-wanda');
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, plan || null);
+  await page.clock.setFixedTime(new Date('2026-11-24T10:00:00'));
+  await page.goto('?elegant=1&neu=1&theme=dark'); await settled(page);
+  const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();
+  await page.waitForTimeout(700);
+};
+export const toPlan = async (page) => {
+  const t = page.locator('[data-shell-tabs]');
+  if (await t.count()) await t.getByRole('button', { name: 'Your plan', exact: true }).click();
+  else { await openShellMenu(page); await page.locator('[data-shell-place="plan"]').first().click(); }
+  await page.waitForTimeout(600);
+  await unfoldYourPlanMore(page);
+  await page.waitForTimeout(400);
+};
+export const openDoor = async (page, d) => {
+  await toPlan(page);
+  await page.locator(`[${d.attr}="${d.id}"]:not(.srail *)`).filter({ visible: true }).first().click(); await page.waitForTimeout(900);
+  const key = page.locator('[data-dp-plate]:not([inert] *) [data-dp-key]:not([inert] *)').filter({ visible: true }); if (await key.count()) await key.first().click({ timeout: 1500 }).catch(() => {});
 };
