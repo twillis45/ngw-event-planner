@@ -3,7 +3,7 @@
 // A time is stored "13:00" or "1:00 PM" (a plan made from a sentence). <input type="time"> draws only "13:00", so every
 // field reads through lib/clock's clock24. Seeded with the 12-hour words; made-up plans.
 // test/everyTimeFieldReadsTheOneClock.test.mjs holds the fields this does not open.
-import { test, expect, settled, openVendorCards, quietDateIn } from './fixtures.mjs';
+import { test, expect, settled, openVendorCards, quietDateIn, goToStage } from './fixtures.mjs';
 import { groupBooked, bootCockpit } from './lodgingFixesSeed.mjs';
 
 const PLAN = { id: 'e2e-clock', name: 'Test Cookout', type: 'Cookout', date: quietDateIn(24), startTime: '1:00 PM',
@@ -27,14 +27,16 @@ const press = async (page, name) => {
 
 test('Full agenda: "guests arrive" shows 1 PM', async ({ page }) => {
   await boot(page, PLAN);
-  await press(page, 'The Day');
+  await goToStage(page, 'The Day');
+  await settled(page);
   await press(page, 'Full agenda');
   await expect(page.locator('.later-row').getByLabel('What time guests arrive')).toHaveValue('13:00');
 });
 
 test('the run of show\'s own step time shows 2:30 PM', async ({ page }) => {
   await boot(page, ROS);
-  await press(page, 'The Day');
+  await goToStage(page, 'The Day');
+  await settled(page);
   await expect(page.getByLabel('Time for Food out')).toHaveValue('14:30');
 });
 
