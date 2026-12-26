@@ -111,3 +111,12 @@ describe('the shared src/lib tree resolves from the ROOT package.json', () => {
     expect(cfg).toMatch(/dedupe:\s*\[\s*'react',\s*'react-dom'\s*\]/);
   });
 });
+
+// The hostv2 bundle takes papaparse from BOTH trees: its own files resolve from
+// hostv2/node_modules, and ../src files resolve from the root's. One version, or
+// an update in one tree leaves the other copy shipping.
+test('both trees lock the same papaparse', () => {
+  const locked = (dir) => JSON.parse(fs.readFileSync(path.join(ROOT, dir, 'package-lock.json'), 'utf8'))
+    .packages['node_modules/papaparse'].version;
+  expect(locked('.')).toBe(locked('hostv2'));
+});
