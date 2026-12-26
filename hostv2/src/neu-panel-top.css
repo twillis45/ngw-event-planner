@@ -278,6 +278,8 @@
   padding:var(--neu-sp-pad) !important; border:0 !important; border-radius:var(--neu-r-tray) var(--neu-r-tray) 0 0 !important; box-shadow:var(--neu-raise) !important; }
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .app:has(> .content > :is(.day-sec, section.neu-af, .board[data-shell-view="plan"])) > .content{ margin:0 !important; padding:0 0 var(--neu-sp-heroPad) !important; max-width:none !important; width:auto !important; }
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .app > .content > :is(.day-sec, section.neu-af, .board){ margin:0 !important; padding-inline:0 !important; padding-top:0 !important; max-width:none !important; }
+/* After drew a plate of its own at tablet width (neu-ip.css); the scroller is the plate now, so its words do not stand on an inner edge */
+.stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .app > .content > section.neu-af{ border-radius:0; box-shadow:none; }
 .stagewrap[data-neu][data-neu]:not([data-rail="1"]) .gk-part .partpage > *{ margin-inline:0 !important; }
 .stagewrap[data-neu][data-neu]:not([data-rail="1"]) .gk-app::before,
 .stagewrap[data-neu][data-neu]:not([data-rail="1"]) > .sheet .sheet-grabber{ display:none !important; }
