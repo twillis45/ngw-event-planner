@@ -75,7 +75,7 @@ for (const [look, q] of LOOKS) {
 
       // the words come from the brand module, not a second copy
       expect.soft(m.texts.name).toBe(BRAND.full);
-      expect.soft(m.texts.tag).toEqual([...BRAND.tagline]);
+      expect.soft(m.texts.tag).toEqual(BRAND.tagline.map((t) => t[0].toUpperCase() + t.slice(1)));
     });
 
     test(`the splash leads on at ${vp[0]}x${vp[1]}, ${look}`, async ({ page }) => {
