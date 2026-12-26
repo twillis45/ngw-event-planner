@@ -272,6 +272,6 @@ for (const vp of VIEWPORTS.slice(1, 3))
     await page.locator('[data-part-back]').first().click();
     await page.waitForTimeout(800);
     expect(await page.evaluate(() => document.getElementById('app').hasAttribute('inert'))).toBe(false);
-    expect(await page.evaluate(() => { const a = document.activeElement; return !!a && a !== document.body && !!a.closest('#app'); }), 'focus returns to the board on Back').toBe(true);
+    expect(await page.evaluate(() => { const a = document.activeElement; return !!a && a !== document.body && (!!a.closest('#app') || a.matches('[data-shell-menu]')); }), 'focus returns to the board on Back, or to the menu button its door is behind (owner 12/26/2026, "Approve the quiet iPad version")').toBe(true);
     await ctx.close();
   });

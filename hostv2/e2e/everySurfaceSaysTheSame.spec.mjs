@@ -48,6 +48,7 @@ for (const vp of VPS) test(`${vp.n}: one source for the doors, the count and the
     const next = await read(page);
     expect(next.ask, 'the seed asks for seats').toBe('Seat your guests.');
     await page.locator('[data-shell-tab="plan"],[data-shell-place="plan"]').first().click(); await page.waitForTimeout(900);
+    await openShellMenu(page);   // the press closed it; the doors it holds are read on this screen too
     const plan = await read(page);
     const problems = [];
     // S1: every key the rail grid shows is the same word on the plan page (only where the rail grid is drawn: desktop and landscape iPad)
