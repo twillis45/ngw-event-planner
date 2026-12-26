@@ -44,3 +44,12 @@ test('where people stay: with every need dropped, there is still something to ad
   for (let n = 1; n <= 4; n += 1) { await tap(add.first()); await expect(need).toHaveCount(n); }
   await expect(add).toHaveCount(M - 4);
 });
+
+test('trip bookings: a town is not a booked stay', async ({ page }) => {
+  await boot(page, LISBON);
+  await openSectionByName(page, 'Bookings');
+  const stay = page.locator('[data-part-rows="stay"]');
+  await expect(stay).toContainText('Add it under Where you’re going');
+  await expect(stay).not.toContainText('Lisbon');
+  await expect(page.locator('[data-parts-kit="vendors"]')).toContainText('0 of 4');
+});

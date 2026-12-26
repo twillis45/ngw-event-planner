@@ -222,6 +222,10 @@ export function venueFor(event) {
   const rawName = String(ev.venue || '').trim();
   const nameIsPlace = (() => {
     if (!rawName) return null;
+    // THE TOWN ALONE (navigation re-check, 12/25/2026): the venue field repeating the record's own town ("Lisbon", a town with no
+    // state to parse) names no venue either; Bookings read it as the booked stay.
+    const town = String(ev.venueCity || ev.city || '').trim();
+    if (town.toLowerCase() === rawName.toLowerCase()) return { city: town };
     try { return parseAnyLocation(rawName) || null; } catch { return null; }
   })();
   // ── "VENUE, CITY, ST" IS A TOWN TOO (2026-08-06, board, mobile seat) ──────
