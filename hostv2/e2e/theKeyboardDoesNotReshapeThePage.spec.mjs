@@ -77,7 +77,7 @@ test('create on a phone: the box being typed in and the key are both in sight, k
 });
 
 // ── A TURN WITH THE KEYBOARD OPEN, IN EVERY ORDER ────────────────────────────
-// The first turn lands on a width this page has never seen without a keyboard.
+// Both ways up have been seen whole first: a width never seen without a keyboard has no height on record (keyboardSight.js).
 const SIDES = { up: { w: 834, h: 1210, kb: 788 }, side: { w: 1210, h: 834, kb: 430 } };
 const TURNS = [['up', 'side', 'up', 'side'], ['side', 'up', 'side', 'up']];
 const shapeOf = (page) => page.evaluate(() => { const s = document.querySelector('.stagewrap'); return `${s.dataset.shell} tall=${s.dataset.tall} rail=${s.dataset.rail}`; });
@@ -102,6 +102,7 @@ test('a turn with the keyboard open, in every order: the page takes the shape of
     const { ctx, page } = await openAt(browser, order[0]);
     try {
       await page.waitForTimeout(500);
+      for (const side of [order[1], order[0]]) { await page.setViewportSize({ width: SIDES[side].w, height: SIDES[side].h }); await frames(page); }
       await venueBox(page).focus();
       for (const [i, side] of order.entries()) {
         const { w, h, kb } = SIDES[side];
@@ -168,13 +169,19 @@ test('create with a very long sentence: typing at its start keeps the typed line
   });
 });
 
-// ── THE KEYBOARD CLOSES ON A WIDTH THAT ONLY HAS A STAND-IN HEIGHT ───────────
-// A new width with the keyboard up borrows the old width as its height. A split view is not a turn, and a phone's own bars
-// make a turned screen shorter than that: once the keyboard closes, the field still focused, the state goes. So too when the
-// width changes and the keyboard closes in the SAME event.
+// ── THE KEYBOARD CLOSES ON A NEW WIDTH ───────────────────────────────────────
+// A new width has no height on record, and nothing is borrowed for it: once the keyboard closes, the field still focused,
+// the state goes, whether the width changed before or in the SAME event.
 const NARROWED = [
   ['split view', { w: 1210, h: 834, kb: 430 }, { w: 600, h: 834, kb: 430 }],
   ['phone turned upright', { w: 844, h: 390, kb: 200 }, { w: 390, h: 664, kb: 364 }],
+];
+// The new height a little under the old one, or a width near it: still no turn, and still no keyboard.
+const SHORTER = [
+  ['split view, a little shorter', { w: 1210, h: 834, kb: 430 }, { w: 600, h: 790, kb: 420 }],
+  ['split view under browser bars', { w: 1210, h: 760, kb: 356 }, { w: 600, h: 740, kb: 390 }],
+  ['a window made small', { w: 1210, h: 834, kb: 430 }, { w: 700, h: 500, kb: 260 }],
+  ['a window as wide as the screen was tall', { w: 1210, h: 834, kb: 430 }, { w: 900, h: 790, kb: 420 }],
 ];
 test('a new width with the keyboard up, then the keyboard closes and the field keeps focus: the state goes', async ({ browser }) => {
   test.setTimeout(150_000);
@@ -186,7 +193,6 @@ test('a new width with the keyboard up, then the keyboard closes and the field k
       await keyboard(page, from, mode, from.kb);
       await page.setViewportSize({ width: to.w, height: mode === 'resize' ? to.kb : to.h });
       await keyboard(page, to, mode, to.kb);
-      expect(await up(), 'premise: the keyboard is up on the new width').toBe(true);
       await keyboardAway(page, to, mode, { keepFocus: true });
       await expect(field).toBeFocused();
       expect.soft(await up(), 'keyboard closed').toBe(false);
@@ -194,7 +200,7 @@ test('a new width with the keyboard up, then the keyboard closes and the field k
       expect.soft(await up(), 'and it opens again').toBe(true);
     } finally { await ctx.close(); }
   });
-  for (const [name, from, to] of NARROWED) for (const mode of ['resize', 'overlay']) await test.step(`${name} and the keyboard closes in one event, ${mode}`, async () => {
+  for (const [name, from, to] of [...NARROWED, ...SHORTER]) for (const mode of ['resize', 'overlay']) await test.step(`${name} and the keyboard closes in one event, ${mode}`, async () => {
     const { ctx, page, field } = await openCreate(browser, from.w, from.h);
     const up = () => page.evaluate(() => document.documentElement.hasAttribute('data-kb'));
     try {

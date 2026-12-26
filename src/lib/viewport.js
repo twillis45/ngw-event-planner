@@ -82,7 +82,9 @@ const mqPortrait = () => {
 // orientation query answers "landscape" and the whole app redrew sideways. While
 // a keyboard is up, <html data-kb> carries the height the screen has without it
 // (hostv2/src/keyboardSight.js, the one reader of that), and the shape is read
-// from that height, so a turn with the keyboard open reads right in any order.
+// from that height, so a turn with the keyboard open reads right between widths
+// already seen without one. A width not yet seen that way has no height on
+// record, and the engine's orientation answer stands there.
 export const KEYBOARD_ATTR = 'data-kb';
 
 export function readPortrait() {

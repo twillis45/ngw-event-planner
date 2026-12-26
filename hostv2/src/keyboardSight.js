@@ -25,12 +25,11 @@
 // higher up, nothing here scrolls it: the browser keeps the caret in sight. A
 // change of the room (the keyboard, a turn, another field) centers it again.
 //
-// A NEW WIDTH WITH THE KEYBOARD UP (a turn, a split view) has no height on
-// record. The width it came from stands for it, until the keyboard is seen to
-// go: the visible area gains a keyboard's worth and nothing is covered.
-// Only while the visible area is shorter than that width's whole height was: at
-// that height or more, the keyboard may have gone in the same event, so nothing
-// is borrowed (a turn that leaves that much room loses the keyboard state).
+// A NEW WIDTH (a turn, a split view) takes what is visible there as its height,
+// keyboard or not: sizes alone cannot tell a turn that kept the keyboard from a
+// window that changed as it closed, and a guess left the bars hidden for good.
+// So a turn onto a width not yet seen whole reads as no keyboard until it closes
+// and opens again.
 //
 // Nothing changes on blur: a tap on a suggestion blurs the field first, and a
 // layout that moved then would move the row out from under the finger. The
@@ -58,9 +57,7 @@ export function watchKeyboardSight(win = typeof window === 'undefined' ? null : 
   const doc = win.document;
   const root = doc.documentElement;
   const tallest = new Map();   // visible height, per viewport width, with no keyboard
-  const lowest = new Map();    // per width whose height there is only a stand-in: the least seen visible
   let typedIn = null;          // the field she has typed in since the room last changed
-  let lastWidth = 0;
   let watched = null;          // the block around the focused field (its suggestions live in it)
 
   const vv = () => win.visualViewport;
@@ -109,15 +106,6 @@ export function watchKeyboardSight(win = typeof window === 'undefined' ? null : 
     if (zoomed()) return;
     const width = root.clientWidth;
     const h = visible();
-    // A turn with the keyboard up (see the header): the old width is this way up's height.
-    const turned = lastWidth && width !== lastWidth && !tallest.has(width) && root.hasAttribute(KEYBOARD_ATTR);
-    if (turned && h + 0.5 < tallest.get(lastWidth)) { tallest.set(width, lastWidth); lowest.set(width, h); }
-    lastWidth = width;
-    if (lowest.has(width)) {
-      // The stand-in can be taller than the real screen (a split view, a phone's own bars): the real height replaces it.
-      if (h * (1 - KEYBOARD_SHARE) > lowest.get(width) && h + 0.5 >= root.clientHeight) { tallest.set(width, h); lowest.delete(width); }
-      else lowest.set(width, Math.min(lowest.get(width), h));
-    }
     tallest.set(width, Math.max(tallest.get(width) || 0, h));
     const el = doc.activeElement;
     const up = isTextField(el) && h < tallest.get(width) * (1 - KEYBOARD_SHARE);
