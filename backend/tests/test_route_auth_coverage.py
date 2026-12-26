@@ -63,7 +63,6 @@ INTENTIONALLY_PUBLIC = {
     # Outbound wrappers — no caller-supplied URL (verified: all build from env base constants)
     ("POST", "/instacart-cart"): "posts to INSTACART_API_BASE constant",
     ("POST", "/kroger/search-list"): "posts to KROGER_API_BASE constant",
-    ("POST", "/search"): "host-started Duffel fare search: spends OUR quota, per-address per-minute cap and FARES_DAILY_CAP (routers/fares.py); argued in test_protected_routes_sweep",
     ("GET", "/kroger/locations"): "reads KROGER_API_BASE constant",
     ("GET", "/geocode"): "OpenWeather constant",
     ("GET", "/onecall"): "OpenWeather constant",

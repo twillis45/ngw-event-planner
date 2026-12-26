@@ -92,7 +92,7 @@ class _Resp:
         return self._d
 
 
-def _client(monkeypatch, resp=None, boom=False):
+def _client(monkeypatch, resp=None, boom=False, signed_in=True):
     fares._reset_caps()
     monkeypatch.setattr(fares, "DUFFEL_API_KEY", "duffel_test_x")
     seen = {}
@@ -114,6 +114,10 @@ def _client(monkeypatch, resp=None, boom=False):
             return resp
 
     monkeypatch.setattr(fares.httpx, "AsyncClient", _AC)
+    async def signed_in_stub(*args):                       # a signed-in host (the refusal is tested below)
+        return {"id": "host-1", "via": "supabase"}
+    if signed_in:
+        monkeypatch.setattr(fares, "require_planner", signed_in_stub, raising=False)
     app = FastAPI()
     app.include_router(fares.router)
     return TestClient(app), seen
@@ -170,3 +174,23 @@ def test_status_says_test_or_live_from_the_key_prefix_and_never_the_key(monkeypa
     assert c.get("/api/fares/status").json() == {"configured": True, "mode": "live"}
     monkeypatch.setattr(fares, "DUFFEL_API_KEY", "something_else")
     assert c.get("/api/fares/status").json() == {"configured": True, "mode": ""}
+
+
+# ── SIGN-IN (owner 12/22/2026): a search spends OUR Duffel quota, so an anonymous caller is refused first ─────────────
+def test_an_anonymous_search_is_401_and_spends_nothing(monkeypatch):
+    c, seen = _client(monkeypatch, _Resp(201, {"data": {"offers": [OFFER]}}), signed_in=False)   # the real require_planner answers
+    r = c.post("/api/fares/search", json=GOOD)
+    assert r.status_code == 401
+    assert seen == {}                                  # Duffel was never called
+    assert fares._day["n"] == 0 and fares._minute == {}  # a refused caller uses none of the caps
+
+
+def test_the_search_limit_is_per_host_not_per_forwarded_address(monkeypatch):
+    c, _ = _client(monkeypatch, _Resp(201, {"data": {"offers": []}}))
+    codes = [c.post("/api/fares/search", json=GOOD, headers={"X-Forwarded-For": f"9.9.9.{i}"}).status_code for i in range(7)]
+    assert codes[:6] == [200] * 6 and codes[6] == 429   # a changed header does not buy a fresh minute
+
+
+def test_the_status_check_stays_open(monkeypatch):
+    c, _ = _client(monkeypatch, _Resp(201, {"data": {"offers": []}}))
+    assert c.get("/api/fares/status").status_code == 200
