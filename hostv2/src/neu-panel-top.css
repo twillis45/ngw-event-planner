@@ -285,6 +285,11 @@
 @media (min-width:601px){
   .stagewrap[data-neu][data-neu]:not([data-rail="1"]) > .sheet{ inset:0 !important; margin:0 !important; width:auto !important; max-width:none !important; height:auto !important; max-height:none !important; transform:none !important; translate:none !important; border-radius:0 !important; border:0 !important; box-shadow:none !important; padding:0 !important; background:var(--neu-c-page) !important; }
 }
+/* the upright iPad's bar (neu-pane.css) names the screen, so the page does not name itself again; the bar is the room above the line, and the plate starts under it */
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-shell="pane"]:has(> .app > .content > :is(.day-sec, section.neu-af, .board[data-shell-view="plan"])) > .shell-panebar-top{ height:var(--neu-col-plate-top); align-items:flex-start; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-shell="pane"]:has(> .app > .content > :is(.day-sec, section.neu-af, .board[data-shell-view="plan"])) > .shell-panebar-top > .shell-pane-t{ display:grid; align-content:center; min-height:var(--neu-sz-tap); }
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-shell="pane"]:has(> .app > .content > :is(.day-sec, section.neu-af, .board[data-shell-view="plan"])) > .app{ margin-top:0 !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-shell="pane"]:has(> .app > .content > :is(.day-sec, section.neu-af, .board[data-shell-view="plan"])) > .app > .content :is(.yp-title, .day-title, .neu-page-name){ display:none !important; }
 /* the tab's app is not in a column: it takes the rest of the screen under the line */
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .app:has(> .content > :is(.day-sec, section.neu-af, .board[data-shell-view="plan"])){ height:calc(100% - var(--neu-col-plate-top)) !important; }
 /* the keys left the plan's header for the name's row, so the header takes the whole plate */

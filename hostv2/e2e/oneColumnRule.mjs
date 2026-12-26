@@ -48,6 +48,10 @@ export const readScreen = (names) => {
   if (railShown && bar && card) { const c = card.getBoundingClientRect(); const drawn = [bar, ...bar.querySelectorAll('*')].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
     const l = Math.min(...drawn.map((r) => r.left)); const r = Math.max(...drawn.map((r) => r.right));
     if (l < c.left - 1 || r > c.right + 1) past.push(`the parts bar (${Math.round(l)}..${Math.round(r)}) runs past its card (${Math.round(c.left)}..${Math.round(c.right)})`); }
+  // The Day's first plate is a box behind its column (.neu-day-plate, a fixed number of grid rows): every row of the day stands inside it
+  const day = [...document.querySelectorAll('section[data-neu-day-preview]')].filter(vis)[0]; const back = day && day.querySelector(':scope > .neu-day-plate'); const below = [];
+  if (railShown && back) { const p = back.getBoundingClientRect(); for (const c of day.children) { const r = c.getBoundingClientRect(); if (c === back || c.matches('.neu-day-tail') || !r.height || !vis(c)) continue;
+    if (r.bottom > p.bottom + 1 || r.top < p.top - 1) below.push(`"${c.textContent.trim().slice(0, 30)}" (${Math.round(r.top)}..${Math.round(r.bottom)}) stands outside The Day's plate (${Math.round(p.top)}..${Math.round(p.bottom)})`); } }
   // no key in a header stands on the header's own name (the pencil did, inside the plate two days after)
   const boxes = (e) => [...e.getClientRects()]; const crosses = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
   const crossed = [...document.querySelectorAll('.tt-head')].flatMap((h) => { const names = [...h.querySelectorAll('.tt-name')].filter(vis).flatMap(boxes);
@@ -55,7 +59,12 @@ export const readScreen = (names) => {
   // the way back, Done and the page's own keys are wholly on the screen, below a notch (on the sheets and part pages the line stood partly above the top edge)
   const cut = [...document.querySelectorAll('.navbar button, .navbar a, .sheet-back, .sheet-head .sheet-done, .gk-app > .action > .primary')].filter((k) => { const r = k.getBoundingClientRect(); return r.width && vis(k) && r.bottom > 0 && r.top < tokens.notch - 1; }).map((k) => k.textContent.trim());
   // the lowest edge of the page's name: it stands in the row above the plate, never running into it
-  const nameEnd = Math.max(0, ...[...document.querySelectorAll('.sheet-head strong, .gk .view > h1.lt, .gk .view > .ltrow > .lt, .yp-title, .day-title')].filter(vis).map((e) => e.getBoundingClientRect().bottom));
+  const nameEnd = Math.max(0, ...[...document.querySelectorAll('.sheet-head strong, .gk .view > h1.lt, .gk .view > .ltrow > .lt, .yp-title, .day-title, .shell-pane-t')].filter(vis).map((e) => e.getBoundingClientRect().bottom));
+  // the upright iPad's bar holds the menu key and the screen's name (owner 12/26/2026, "Approve the quiet iPad version"): there the name is on the menu key's
+  // row, and the page does not name itself a second time. A sheet or a part page over the bar has no menu key on screen.
+  const menuKey = [...document.querySelectorAll('.shell-panebar-top [data-shell-menu]')].filter((k) => { const r = k.getBoundingClientRect(); return r.width && k.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); })[0];
+  const menu = menuKey ? { top: menuKey.getBoundingClientRect().top, bottom: menuKey.getBoundingClientRect().bottom } : null;
+  const twice = menu ? [...document.querySelectorAll('.yp-title, .day-title, .neu-page-name')].filter(vis).map((e) => e.textContent.trim()) : [];
   // no page name is cut to an ellipsis (owner 12/26/2026)
   const cutNames = [...document.querySelectorAll('.sheet-head strong, .gk .view > h1.lt, .gk .view > .ltrow > .lt, .yp-title, .day-title, .neu-page-name')].filter((e) => vis(e) && e.getBoundingClientRect().width > 4 && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim());
   // off the sidebar: a page's lit key is level with the way back, and the progress row keeps a gap from the card under it
@@ -100,7 +109,7 @@ export const readScreen = (names) => {
   document.adoptedStyleSheets = document.adoptedStyleSheets.filter((a) => a !== sheet);
   const over = onTop.flatMap((u, i) => onTop.slice(i + 1).filter((v) => !u.el.contains(v.el) && !v.el.contains(u.el) && Math.min(u.b.right, v.b.right) - Math.max(u.b.left, v.b.left) > 1.5 && Math.min(u.b.bottom, v.b.bottom) - Math.max(u.b.top, v.b.top) > 1.5)
     .map((v) => `"${u.what}" (${Math.round(u.b.top)}..${Math.round(u.b.bottom)}) and "${v.what}" (${Math.round(v.b.top)}..${Math.round(v.b.bottom)}) are printed over each other`));
-  return { past, over, hidden, crossed, loose, cut, cutNames, nameEnd, vw: innerWidth, next: !!document.querySelector('.board[data-shell-view="next"] .escreen'), tokens, rail: railShown ? { top: rb.top, right: rb.right } : null, plates, title };
+  return { past, below, menu, twice, over, hidden, crossed, loose, cut, cutNames, nameEnd, vw: innerWidth, next: !!document.querySelector('.board[data-shell-view="next"] .escreen'), tokens, rail: railShown ? { top: rb.top, right: rb.right } : null, plates, title };
 };
 
 const near = (a, b) => Math.abs(a - b) <= 1;
@@ -108,7 +117,7 @@ const n = Math.round;
 
 /** The misses on one screen, as words. `line` is the title line of the reference screen (only without the sidebar). */
 export const misses = (s, line) => {
-  const out = [...s.past, ...s.over, ...s.hidden.map((k) => `the key "${k}" is covered`), ...s.crossed.map((k) => `the key "${k}" sits on the event's name`), ...s.loose, ...s.cut.map((k) => `the key "${k}" runs off the top`), ...s.cutNames.map((k) => `the page's name "${k}" is cut`)]; const t = s.tokens;
+  const out = [...s.past, ...s.below, ...s.twice.map((k) => `the page's name "${k}" is said twice`), ...s.over, ...s.hidden.map((k) => `the key "${k}" is covered`), ...s.crossed.map((k) => `the key "${k}" sits on the event's name`), ...s.loose, ...s.cut.map((k) => `the key "${k}" runs off the top`), ...s.cutNames.map((k) => `the page's name "${k}" is cut`)]; const t = s.tokens;
   if (s.vw >= 1024) {
     if (!s.rail) return ['no sidebar'];
     if (!s.plates.length) return ['no plate'];
@@ -135,7 +144,8 @@ export const misses = (s, line) => {
     if (top != null && s.title != null && s.title > top) out.push(`the page's name (${n(s.title)}) is not above the plate`);
   }
   for (const p of s.plates) if (!near(p.x, m) || !near(p.x + p.w, s.vw - m)) out.push(`${p.id} is ${n(p.x)}..${n(p.x + p.w)}, not ${n(m)}..${n(s.vw - m)}`);
-  if (line != null) { if (s.title == null) out.push('no title'); else if (Math.abs(s.title - line) > 8) out.push(`title line ${n(s.title)}, not ${n(line)}`); }
+  if (line != null && s.menu) { if (s.title == null || s.title < s.menu.top || s.title > s.menu.bottom) out.push(`the name (${n(s.title ?? -1)}) is not on the menu key's row (${n(s.menu.top)}..${n(s.menu.bottom)})`); }
+  else if (line != null) { if (s.title == null) out.push('no title'); else if (Math.abs(s.title - line) > 8) out.push(`title line ${n(s.title)}, not ${n(line)}`); }
   return out;
 };
 
