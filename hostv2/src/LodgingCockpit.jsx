@@ -25,7 +25,7 @@ import { landOn } from './focusLanding.js';
 import { occasionRequestText, REQUEST_CAVEAT, OCCASION_CHOICES } from '@app/lib/occasionRequest';
 import { copyToClipboard } from '@app/lib/clipboard';
 import { stayAddressPatch } from '@app/lib/lodgingArrival';
-import { clock12 } from '@app/lib/clock';
+import { clock12, clock24 } from '@app/lib/clock';
 import { asksIfAnyoneTravels, TRAVEL_QUESTION } from '@app/lib/destinationAsk';
 // The published rungs of the lodging ladder. Rungs 1-2 are the host's own
 // shortlist and this surface already shows those; 3 and 4 are what there is
@@ -3515,9 +3515,9 @@ function ArrivalDetails({ event, patch }) {
     <Panel label="GETTING IN">
       <div className="lc-row-form">
         <label className="lc-field-label" htmlFor="lc-checkin">Check-in time</label>
-        <input className="lc-field lc-field-sm" id="lc-checkin" type="time" value={stay.checkInTime || ''} onChange={set('checkInTime')} aria-label="Check-in time" />
+        <input className="lc-field lc-field-sm" id="lc-checkin" type="time" value={clock24(stay.checkInTime)} onChange={set('checkInTime')} aria-label="Check-in time" />
         <label className="lc-field-label" htmlFor="lc-checkout">Check-out time</label>
-        <input className="lc-field lc-field-sm" id="lc-checkout" type="time" value={stay.checkOutTime || ''} onChange={set('checkOutTime')} aria-label="Check-out time" />
+        <input className="lc-field lc-field-sm" id="lc-checkout" type="time" value={clock24(stay.checkOutTime)} onChange={set('checkOutTime')} aria-label="Check-out time" />
         <label className="lc-field-label" htmlFor="lc-stay-address">Address of the place</label>
         <input className="lc-field" id="lc-stay-address" placeholder="Street address" value={addr}
           onChange={(e) => setAddr(e.target.value)} onBlur={() => patch(stayAddressPatch({ ...event, lodging: latestStay(event) }, addr))} aria-label="Address of the place you are staying" />

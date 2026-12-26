@@ -9,7 +9,7 @@
 
 import { IOS_APP } from '@app/lib/nativeBuild';
 import NeuDayDial from './NeuDayDial.jsx';
-import { clock12 } from '@app/lib/clock';
+import { clock12, clock24 } from '@app/lib/clock';
 import { announce } from './neuAnnounce.js';
 import NeuScreenOff from './NeuScreenOff.jsx';
 import NeuDayMorning from './NeuDayMorning.jsx';
@@ -1226,7 +1226,7 @@ export default function DayPage(props) {
                         <div className="actions-row" style={{ marginTop: 'var(--sp-2)', alignItems: 'center' }}>
                           <span className="of">{startTimeFieldWords(event).label}</span>
                           <input className="field neu-day-time-in" type="time" style={neuDay ? undefined : { maxWidth: 130, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
-                            value={event.startTime || ''}
+                            value={clock24(event.startTime)}
                             onChange={e => writeStartTime({ startTime: e.target.value }, 'Start time set — the whole day reads from it now.')}
                             aria-label={startTimeFieldWords(event).aria} />
                           {derived ? (
@@ -1428,7 +1428,7 @@ export default function DayPage(props) {
                           {neuDay && !isPast && cur.id && (timeSet || editing) && <label htmlFor="ros-cue-time" className="neu-day-time-lbl">This step starts</label>}
                           {!isPast && cur.id ? ((timeSet || editing) ? (
                             <input id="ros-cue-time" className="field" type="time" style={{ maxWidth: 130, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
-                              value={cur.time || ''} autoFocus={!cur.time}
+                              value={clock24(cur.time)} autoFocus={!cur.time}
                               onChange={e => { writeRosCue(cur.id, { time: e.target.value }, e.target.value ? (cur.segment || 'This moment') + ' — ' + e.target.value + ' on the schedule.' : (cur.segment || 'This moment') + ' — time cleared.'); }}
                               aria-label={'Time for ' + (cur.segment || 'this moment')} />
                           ) : (<>

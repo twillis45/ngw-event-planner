@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import { test as base, expect } from '@playwright/test';
 import { settled, dateIn } from './fixtures.mjs';
+import { loadRootLib } from './rootLibKit.mjs';
 import { PNG } from './a11yKit.mjs';
 
 const test = base;
@@ -42,6 +43,11 @@ const TRIP = { id: 'c-ll', name: 'Anniversary in Cancún', type: 'Couples Trip',
   flights: { from: 'BWI', airports: [{ code: 'CUN', name: 'Cancún Intl' }], options: [
     { airline: 'Delta', total: 683, source: 'duffel', searchedAt: '2026-12-13T20:42:00Z', offerId: 'k-de', expiresAt: '2099-01-01T00:00:00Z', departAt: dateIn(40) + 'T07:05:00', arriveAt: dateIn(40) + 'T09:20:00', stops: 0, durationMin: 195 },
     { airline: 'American', total: 655, source: 'duffel', searchedAt: '2026-12-13T20:42:00Z', offerId: 'k-am', expiresAt: '2099-01-01T00:00:00Z', departAt: dateIn(40) + 'T06:10:00', arriveAt: dateIn(40) + 'T14:10:00', stops: 1, durationMin: 540 }] } };
+
+// A DESTINATION WITH ONLY A TOWN IS ASKED FOR ITS VENUE (owner ruling 12/20/2026, 493cb0c10: the host answers "A private home"; the app never assumes it).
+// The trip answers it, written by the app's own reader, so Next step still opens on the decision card these keys were measured on.
+const { confirmVenue } = await loadRootLib('venueFor.js', { bundle: true });
+Object.assign(TRIP, confirmVenue(TRIP, { kind: 'home' }));
 
 const boot = async (page, theme, vp, query = '') => {
   await page.setViewportSize(vp);

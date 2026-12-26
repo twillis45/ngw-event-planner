@@ -189,8 +189,9 @@ for (const k of ['couples', 'wedding', 'elopement', 'group']) for (const v of ['
       const said = await page.evaluate(() => {
         const out = [];
         for (const e of document.querySelectorAll('body *')) {
-          if (e.children.length) continue; const r = e.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) continue;
-          const t = (e.textContent || '').replace(/\s+/g, ' ').trim(); const m = /^(?:.*— )?(\d+) late$/.exec(t);
+          // a link says where it opens in words only a screen reader gets (Ref.jsx, .sr-only): what is read here is what is drawn (12/26/2026: the tile's "4 late" was missed)
+          if ([...e.children].some((k) => !k.classList.contains('sr-only'))) continue; const r = e.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) continue;
+          const t = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim(); const m = /^(?:.*— )?(\d+) late$/.exec(t);
           if (m) out.push({ n: Number(m[1]), where: e.className.toString().slice(0, 24) + ' <' + String(e.parentElement.className).slice(0, 24) + '>' });
         }
         return out;
