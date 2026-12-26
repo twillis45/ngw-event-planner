@@ -125,11 +125,11 @@ describe('language — planner jargon and false completion banned', () => {
     }
   });
 
-  test('13 · "Covered by {name}" appears ONLY for confirmed, never bare assignment', () => {
+  test('13 · "Confirmed" appears ONLY for confirmed, never bare assignment', () => {
     const assigned = helperResponsibilityForItem(baseEvent(), 'fa-lisa');
     expect(helperStatusLine(assigned)).toBe('Assigned to Aunt Lisa, but not confirmed');
     const confirmed = helperResponsibilityForItem(baseEvent({ helperConfirmed: { 'fa-lisa': true } }), 'fa-lisa');
-    expect(helperStatusLine(confirmed)).toBe('Covered by Aunt Lisa');
+    expect(helperStatusLine(confirmed)).toBe('Confirmed');
   });
 });
 

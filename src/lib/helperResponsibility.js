@@ -322,7 +322,7 @@ export function helperResponsibilityForItem(event, item) {
 export function helperStatusLine(resp) {
   if (!resp) return null;
   if (resp.status === 'handled') return `${resp.helperName} brought it`;
-  if (resp.status === 'confirmed') return `Covered by ${resp.helperName}`; // confirmed only — never for bare assignment
+  if (resp.status === 'confirmed') return WORD.confirmed; // confirmed only — never for bare assignment (owner 12/25/2026: the line is the one word)
   return `Assigned to ${resp.helperName}, but not confirmed`;
 }
 
