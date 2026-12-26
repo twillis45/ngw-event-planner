@@ -4,6 +4,8 @@
 // a pick under what the plan's lines cost says so; a pick that covers it says nothing. Made-up plan only (@example.com).
 import fs from 'node:fs';
 import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { loadRootLib } from './rootLibKit.mjs';
+const { PICK_THE_DAY } = await loadRootLib('eventDates.js', { bundle: true });
 
 const TOK = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8'));
 const SHOTS = new URL('../review-shots/ipad-quiet/', import.meta.url).pathname;
@@ -14,7 +16,7 @@ const ev = (days) => ({ id: 'e2e-ipad-quiet', name: 'Todd’s Winter Cookout', t
   guests: Array.from({ length: 12 }, (_, i) => g(i, i < 7 ? 'Yes' : 'Pending')), vendors: [], budget: [], timeline: [] });
 const UP = [[820, 1180], [834, 1194], [744, 1133], [620, 960]];
 
-const boot = async (page, [width, height], days = 4, extra = {}) => {
+const boot = async (page, [width, height], days = 4, extra = {}, ready = page.getByRole('radiogroup', { name: 'Budget' })) => {
   await page.setViewportSize({ width, height });
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
@@ -25,7 +27,7 @@ const boot = async (page, [width, height], days = 4, extra = {}) => {
   await expect(page.locator('[data-neu-calm-go]')).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(1500);
   await expect(async () => { if (await page.locator('[data-neu-calm]').count()) await page.locator('[data-neu-calm-go]').click({ timeout: 2000 }); await expect(page.locator('[data-neu-calm]')).toHaveCount(0, { timeout: 2000 }); }).toPass({ timeout: 20_000 });
-  await expect(page.getByRole('radiogroup', { name: 'Budget' })).toBeVisible({ timeout: 10_000 });
+  await expect(ready).toBeVisible({ timeout: 10_000 });
   await page.waitForTimeout(500);
 };
 const side = (page) => page.locator('[data-shell-side]');
@@ -182,6 +184,15 @@ test('the money warning stays: a cheaper pick says so, a covering pick says noth
   await page.locator('[data-budget-why] > summary').click();
   await expect(page.locator('[data-budget-covers]')).toBeVisible();
   await expect(page.locator('[data-budget-line="lean"], [data-budget-line]').first()).toContainText('Less than your plan’s');
+});
+
+test('a plan with no day at 820x1180: its key stands on the menu button’s line and its title is centered under the question', async ({ page }) => {
+  await boot(page, [820, 1180], 4, { date: '' }, page.locator('[data-shell-cta] .cta', { hasText: PICK_THE_DAY }));
+  const mid = async (l) => { const b = await l.evaluate((el) => { const r = document.createRange(); r.selectNodeContents(el); const q = r.getBoundingClientRect(), e = el.getBoundingClientRect(); return { x: q.x + q.width / 2, y: e.y + e.height / 2 }; }); return b; };
+  const key = await mid(page.locator('[data-shell-cta] .cta')), menu = await mid(page.locator('[data-shell-menu]'));
+  const ask = await mid(page.locator('.board .ask')), title = await mid(page.locator('.board .hero-card h3').first());
+  expect(Math.abs(key.y - menu.y), 'the key is on the menu button’s line').toBeLessThan(2);
+  expect(Math.abs(title.x - ask.x), 'the title is under the middle of the question').toBeLessThan(2);
 });
 
 test('the phone at 390x844 and the sideways or large tablet at 1024x1366 keep what they had', async ({ page }) => {
