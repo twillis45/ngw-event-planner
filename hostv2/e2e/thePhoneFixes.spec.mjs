@@ -2,9 +2,12 @@
 // Each test reproduces one defect the sweep (thePhoneSweep.spec.mjs) found on a phone, as a rectangle or a hit test, so it fails on the build
 // that had the defect and passes on the fix. Phone widths only (<= 600px); the iPad and desktop layouts are not touched by these rules.
 // Made-up plans only (@example.com, 555 numbers).
+import fs from 'node:fs';
 import { test, expect, dateIn } from './fixtures.mjs';
 import { boot } from './a11yKit.mjs';
 import { AHEAD } from './phoneSweepKit.mjs';
+
+const TOK = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8'));
 
 const PHONES = [{ width: 390, height: 844 }, { width: 430, height: 932 }, { width: 375, height: 667 }, { width: 360, height: 740 }, { width: 195, height: 422 }];
 const MIN = 44;
@@ -26,6 +29,10 @@ const PAST = () => ({ id: 'e2e-phone-thanks', name: 'Rosa’s Harvest Dinner', t
 for (const vp of PHONES) for (const theme of ['dark', 'light']) test('the thank-you run’s three keys keep their whole labels and their icons off the edge at ' + vp.width + 'x' + vp.height + ', ' + theme, async ({ page }) => {
   await boot(page, { vp, theme, plan: PAST() });
   await page.locator('[data-turnout-record]').click();
+  // A tap on a lit key, where the tap that moved the page on landed, is ignored while the next step arrives (NeuAfterPage, reviewer 12/12).
+  // Under the CI fonts "Write the thank-yous" sits there, so this taps as a person does: once the step is up and has arrived.
+  await expect(page.locator('[data-after-neu][data-after-step="thanks"]')).toBeVisible();
+  await page.waitForTimeout(TOK.motion.dur.bloom / 2 + TOK.motion.dur.settle);
   await page.locator('[data-thanks-open]').click();
   await expect(page.locator('[data-thanks-run] .neu-af-trio')).toBeVisible();
   await page.waitForTimeout(700);
