@@ -10,7 +10,7 @@
 // THE RULE: until she has a plan of her own or chooses the sample, no surface
 // draws one. A place with nothing to show is the welcome. The sample, chosen,
 // says "Sample". No seed: the empty device is the point.
-import { test, expect, settled, openShellMenu, hasRail, sheetSettled } from './fixtures.mjs';
+import { test, expect, settled, openShellMenu, sheetSettled } from './fixtures.mjs';
 
 // What a leak says. The chosen-sample test below asserts the sample really says
 // it, so a renamed sample fails there instead of passing everything here.
@@ -19,8 +19,8 @@ const PLACES = ['next', 'plan', 'day', 'after'];
 const start = (page) => page.getByRole('button', { name: 'Start my event' });
 const explore = (page) => page.getByRole('button', { name: 'Explore a sample first' });
 
-const arrive = async (page) => {
-  await page.goto('');
+const arrive = async (page, query = '') => {
+  await page.goto(query);
   await expect(start(page)).toBeVisible({ timeout: 20000 });
   await start(page).click();
   await expect(page.getByRole('heading', { name: 'What are we planning?' })).toBeVisible();
@@ -48,6 +48,18 @@ test('Create, for a new host, shows no sample plan around it', async ({ page }) 
   await page.waitForTimeout(1500);
   await namesNoSample(page, 'Create');
   await expect(page.locator('[data-side-section], [data-shell-plan]')).toHaveCount(0);
+});
+
+// The upright iPad's top bar, menu dot and "Then, in order" rows (depth look, 12/26/2026) read the open plan too; elsewhere this is the same rule on that look.
+test('Create in the depth look says nothing of the sample, and its slide-in menu still closes', async ({ page }) => {
+  await arrive(page, '?neu=1');
+  await page.waitForTimeout(1500);
+  await namesNoSample(page, 'Create in the depth look');
+  await expect(page.locator('[data-side-section], [data-shell-plan], [data-side-now], [data-shell-dot], .shell-pane-plan')).toHaveCount(0);
+  if (!(await page.locator('[data-shell-menu]').count())) return;   // only the one-pane iPad has the slide-in menu
+  await openShellMenu(page);
+  await page.locator('[data-shell-close]').click();
+  await expect(page.locator('[data-shell-menu]')).toHaveAttribute('aria-expanded', 'false');
 });
 
 for (const id of PLACES) {
@@ -78,11 +90,13 @@ test('the words she typed are still there when she comes back from the welcome',
 });
 
 // The sidebar's Settings stays on Create: it opens, and it names no sample.
-test('Settings, opened from Create on a wide screen, names no sample', async ({ page, viewport }) => {
+test('Settings, opened from the sidebar on Create, names no sample', async ({ page }) => {
   await arrive(page);
+  await openShellMenu(page);   // the one-pane iPad keeps the same sidebar behind its menu key
   const settings = page.locator('.srail [data-settings-key]');
-  await expect(settings).toHaveCount(hasRail(viewport) ? 1 : 0);
-  if (!hasRail(viewport)) return;
+  const hasSide = await page.locator('[data-shell-side]').count() > 0;
+  await expect(settings).toHaveCount(hasSide ? 1 : 0);
+  if (!hasSide) return;
   await settings.click();
   await sheetSettled(page);
   await namesNoSample(page, 'Settings');

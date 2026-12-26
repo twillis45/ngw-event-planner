@@ -13611,7 +13611,7 @@ export default function HostShellV2() {
     const all = q0 && q0.kind === 'bundle' ? (q0.count != null ? q0.count : (Array.isArray(q0.items) ? q0.items.length : 0)) : 0;
     return all >= 2 ? all : 0;
   };
-  const paneToday = shellPane && !isPast ? sessionStanding() : null;
+  const paneToday = shellPane && !isPast && !noPlanYet ? sessionStanding() : null;
   const paneLate = paneToday ? paneToday.late : 0;
   // THE SIDE VIEW'S ROWS ON THE UPRIGHT IPAD: what the quiet Next step no longer draws, each one tap down.
   const sideNow = () => {
@@ -14089,9 +14089,9 @@ export default function HostShellV2() {
               the approved renders): her plan's name opens her plans (the one
               door, with + New plan and Rename), and Find is the same palette
               ⌘K and / open. They were "This event" and "Search" further down. */}
-          {shellOn && !noPlanYet && (
+          {shellOn && (!noPlanYet || quietPane) && (
             <div className="srail-g srail-head" key="__plan">
-              <button type="button" className="srail-row srail-plan" data-shell-plan data-shell-row aria-haspopup="dialog"
+              {!noPlanYet && (<><button type="button" className="srail-row srail-plan" data-shell-plan data-shell-row aria-haspopup="dialog"
                 aria-labelledby={'side-plan-name' + (shellSideWhen ? ' side-plan-when' : '') + ' side-plan-ctx'} title={String(event.name || '').trim()}
                 onClick={() => { setShellMenu(false); setSheet({ kind: 'events' }); }}>
                 {sectionIcon('events')}
@@ -14105,7 +14105,7 @@ export default function HostShellV2() {
                 {sectionIcon('search')}
                 <span className="srail-l" id="side-find-l">Search</span>
                 <kbd className="srail-kbd" aria-hidden="true">⌘K</kbd>
-              </button>
+              </button></>)}
               {/* After Search in the page's order; neu-pane.css sets it beside the plan's name. */}
               {quietPane && <button type="button" className="srail-row srail-close" data-shell-close aria-label="Close" title="Close"
                 onClick={() => { setShellMenu(false); try { focusKeepScroll(shellMenuBtnRef.current); } catch { /* not mounted */ } }}><Glyph name="close" /></button>}
@@ -14293,7 +14293,7 @@ export default function HostShellV2() {
             <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
             {paneLate > 0 && <i className="shell-menu-dot" data-shell-dot aria-hidden="true" />}
           </button>
-          <span className="shell-pane-t">{paneTitle(shellView)}{quietPane && <small className="shell-pane-plan">{String(event.name || '').trim()}</small>}</span>
+          <span className="shell-pane-t">{paneTitle(shellView)}{quietPane && !noPlanYet && <small className="shell-pane-plan">{String(event.name || '').trim()}</small>}</span>
           {shellView === 'next' && <div className="shell-cta" data-shell-cta ref={setShellCtaSlot} />}
         </div>
       )}
