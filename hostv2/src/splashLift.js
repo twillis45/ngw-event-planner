@@ -4,10 +4,9 @@
 import tokens from './neuTokens.json';
 
 const { dur, ease } = tokens.motion, S = tokens.splash;
-// Where the dot lands, first one on screen wins: the calm entry's key, the morning's first key, the no-date key.
+// Where the dot lands, first one on screen wins: the calm entry's key, the no-date key. (No cover on the day: splashDue.js.)
 const LANDINGS = [
   { at: '[data-neu-calm-go] .neu-led' },
-  { at: '[data-neu-up-first] > .neu-light' },
   { at: '[data-pick-day]', ledBeforeWords: true },
 ];
 const LATER = '.neu-calm-parts, .neu-calm-ask, .neu-calm-foot, .neu-calm-side';

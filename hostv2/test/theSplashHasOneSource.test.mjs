@@ -3,10 +3,10 @@
 import { describe, test, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import vm from 'node:vm';
 import TOK from '../src/neuTokens.json';
 import { THEME_KEY } from '../src/theme.js';
-import { bootScript, splashCss } from '../src/splash.js';
+import { splashCss } from '../src/splash.js';
+import { splashBoot } from '../src/splashBoot.js';
 
 const read = (p) => readFileSync(fileURLToPath(new URL(p, import.meta.url)), 'utf8');
 
@@ -14,9 +14,9 @@ const read = (p) => readFileSync(fileURLToPath(new URL(p, import.meta.url)), 'ut
 const boot = (search, saved) => {
   const attrs = {};
   const meta = { setAttribute: (k, v) => { attrs.themeColor = v; } };
-  vm.runInNewContext(bootScript(), {
-    URLSearchParams, location: { search },
-    localStorage: { getItem: (k) => (k === THEME_KEY ? saved : null) },
+  splashBoot({
+    location: { search },
+    localStorage: { getItem: (k) => (k === THEME_KEY ? saved : null) }, sessionStorage: { getItem: () => null },
     document: { documentElement: { setAttribute: (k, v) => { attrs[k] = v; } }, querySelector: () => meta },
   });
   return attrs;
@@ -33,7 +33,7 @@ describe('the splash has one source', () => {
     expect(html).not.toContain('splash-name');
   });
   test('no time, color or layer of the splash is typed outside neuTokens.json', () => {
-    for (const f of ['../src/splash.js', '../src/splashLift.js']) {
+    for (const f of ['../src/splash.js', '../src/splashLift.js', '../src/splashBoot.js', '../src/splashDue.js']) {
       const code = read(f).replace(/\/\/.*$/gm, '');
       expect(code, f + ': a color').not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
       expect(code, f + ': a time').not.toMatch(/\b\d+m?s\b/);

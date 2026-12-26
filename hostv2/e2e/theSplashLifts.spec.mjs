@@ -5,11 +5,11 @@
 //   name         the name forms around that dot; the dot does not move; no shadow copy of the name exists
 //   lift         held splashHold, then the cover lifts over coverLift; the dot lands on the first screen's light
 //   days first   the days left are there as the cover starts to move; the one thing and the key come in behind the dot
-//   lands on     "Open the plan", "Up first" on the day, "Pick the day" with no date
+//   lands on     "Open the plan", or "Pick the day" with no date
+//   how often    once a browser session, and never on a day of the event
 //   skip         a tap or a key lifts it over pageFlip; the key does not also open the plan
 //   reduced      held splashHoldReduced, faded over splashFade, nothing moves, no flying dot
 import { test, expect, settled, pinToday } from './fixtures.mjs';
-import { bootMorning, EV, TODAY } from './theMorningFixture.mjs';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { loadRootLib } from './rootLibKit.mjs';
 
@@ -37,10 +37,17 @@ const boot = async (page, { vp = [390, 844], theme = 'dark', event = PLAN(), hol
 };
 
 // The lift, read as soon as it starts: every one of its animations is paused and stepped through, so the path is measured the
-// same on a slow machine as a fast one, then played from the beginning. `upAt` is the moment the splash entered the page.
+// same on a slow machine as a fast one, then played from the beginning. `upAt` is the first frame after the splash entered the page.
 const record = (page) => page.addInitScript(() => {
   window.__spl = { frames: [], lid: null, upAt: null };
-  new MutationObserver((_, mo) => { if (document.querySelector('.splash')) { window.__spl.upAt = performance.now(); window.__spl.upWords = [...document.querySelectorAll('.splash .splash-word')].map((e) => getComputedStyle(e).opacity); mo.disconnect(); } }).observe(document, { childList: true, subtree: true });
+  new MutationObserver((_, mo) => { if (document.querySelector('.splash')) { requestAnimationFrame(() => { window.__spl.upAt = performance.now(); }); window.__spl.upWords = [...document.querySelectorAll('.splash .splash-word')].map((e) => getComputedStyle(e).opacity); mo.disconnect();
+    // which hold was asked for: the delay of the timer that had just run when the cover began to leave. Wrapped here, after the
+    // pinned clock has put its own setTimeout in place and before the app sets the hold (two frames after this).
+    const set = window.setTimeout; let ran = null;
+    window.setTimeout = (fn, ms, ...a) => set.call(window, (...x) => { ran = ms; fn(...x); }, ms, ...a);
+    const el = document.querySelector('.splash');
+    new MutationObserver((__, o) => { if (el.classList.contains('splash-leaving')) { window.__spl.holdAsked = ran; o.disconnect(); } }).observe(el, { attributes: true, attributeFilter: ['class'] });
+  } }).observe(document, { childList: true, subtree: true });
   const center = (el) => { const r = el.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, r.width]; };
   const tick = () => {
     const s = document.querySelector('.splash');
@@ -48,6 +55,7 @@ const record = (page) => page.addInitScript(() => {
     const main = lid && lid.getAnimations().find((x) => !(x instanceof CSSAnimation));
     if (main && !window.__spl.lid) {
       const duration = main.effect.getTiming().duration;
+      const k0 = document.querySelector('[data-pick-day], [data-neu-calm-go]'); window.__spl.keyAt = k0 ? k0.getBoundingClientRect().y : null;
       window.__spl.lid = { at: performance.now(), duration, props: Object.keys(main.effect.getKeyframes()[0]) };
       const all = document.getAnimations().filter((x) => !(x instanceof CSSAnimation) && !(x instanceof CSSTransition) && x.effect.target.closest('.splash, [data-neu-calm]'));
       all.forEach((x) => x.pause());
@@ -130,8 +138,8 @@ for (const [vp, theme] of [[[390, 844], 'dark'], [[390, 844], 'light'], [[820, 1
     const s = await lifted(page);
     expect(s.lid.duration).toBe(D.coverLift);
     expect(s.lid.props).toContain('transform');
-    // the pinned clock's shim serves performance.now, and reads up to a tenth short on a loaded machine
-    expect(s.lid.at - s.upAt, 'held before it lifts').toBeGreaterThanOrEqual(D.splashHold - 150);
+    expect(s.lid.at - s.upAt, 'held before it lifts').toBeGreaterThanOrEqual(D.splashHold - 50);
+    expect(s.holdAsked, 'the full hold').toBe(D.splashHold);
     const flown = s.frames.filter((f) => f.fly);
     expect(flown.length, 'the dot flew, frame by frame').toBeGreaterThan(5);
     const led = await centerOf(page, '[data-neu-calm-go] .neu-led');
@@ -146,6 +154,31 @@ for (const [vp, theme] of [[[390, 844], 'dark'], [[390, 844], 'light'], [[820, 1
     await expect(page.locator('.splash-fly')).toHaveCount(0);
   });
 }
+
+// A slow device: the app is still starting after it has mounted the cover, and paints nothing until it is done. Not on the pinned
+// clock: the busy wait needs a performance.now that moves.
+test('the hold is counted from when the cover is seen, not from when it was mounted', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript((busy) => {
+    localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+    window.__held = {};
+    new MutationObserver((_, mo) => {
+      if (!document.querySelector('.splash')) return;
+      mo.disconnect();
+      const end = performance.now() + busy; while (performance.now() < end) { /* the start-up still running */ }
+      requestAnimationFrame(() => { window.__held.seen = performance.now(); });
+      const tick = () => {
+        const lid = document.querySelector('.splash .splash-lid');
+        if (lid && lid.getAnimations().some((a) => !(a instanceof CSSAnimation))) window.__held.lift = performance.now(); else requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }).observe(document, { childList: true, subtree: true });
+  }, D.splashHold + D.splashHoldReduced);
+  await page.goto('?neu=1');
+  await page.waitForFunction(() => window.__held && window.__held.lift, null, { timeout: 20_000 });
+  const h = await page.evaluate(() => window.__held);
+  expect(h.lift - h.seen, 'seen for the whole hold').toBeGreaterThanOrEqual(D.splashHold - 50);
+});
 
 test('the count-down waits under the cover and starts with the lift', async ({ page }) => {
   await boot(page, { hold: true });
@@ -178,20 +211,58 @@ for (const key of ['Enter', 'Escape', 'a']) {
   });
 }
 
-test('on the day the dot lands on Up first', async ({ page }) => {
-  await record(page);
-  const event = { ...EV, timeline: [] };
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await bootMorning(page, { width: 390, height: 844 }, { event });
-  await page.evaluate(() => sessionStorage.removeItem('ngw-neu-calm-seen'));
-  expect(event.date).toBe(TODAY);
-  await page.locator('[data-neu-up-first]').waitFor();
-  const s = await page.evaluate(() => window.__spl);
-  const flown = s.frames.filter((f) => f.fly);
-  expect(flown.length).toBeGreaterThan(5);
-  const dot = await centerOf(page, '[data-neu-up-first] > .neu-light');
-  const last = flown[flown.length - 1].fly;
-  expect(Math.hypot(last[0] - dot[0], last[1] - dot[1])).toBeLessThanOrEqual(6);
+// ONCE A SESSION, AND NEVER ON THE DAY (owner 12/26/2026, "Use Opus rule"). One rule (src/splashDue.js), read by the first paint's
+// script and by the app, so both are measured: what index.html draws with the app held back, and whether the app ever mounts a cover.
+const watch = (page) => page.addInitScript(() => {
+  window.__cover = false;
+  new MutationObserver((_, mo) => { if (document.querySelector('.splash')) { window.__cover = true; mo.disconnect(); } }).observe(document, { childList: true, subtree: true });
+});
+const firstPaint = async (page) => {
+  await page.route('**/assets/HostShellV2-*.js', () => {});
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  const m = await page.evaluate(() => {
+    const p = document.querySelector('.preboot');
+    return { stage: getComputedStyle(p.querySelector('.splash-stage')).display, msg: getComputedStyle(p.querySelector('.preboot-msg')).display, bg: getComputedStyle(p).backgroundColor };
+  });
+  await page.unroute('**/assets/HostShellV2-*.js');
+  return m;
+};
+const cover = async (page) => { await settled(page); return page.evaluate(() => window.__cover); };
+const PLAIN = (theme) => ({ stage: 'none', msg: 'block', bg: rgb(TOK.color[theme].page) });
+
+test('the cover plays once a session: a reload, even one during the hold, does not replay it', async ({ page }) => {
+  await watch(page);
+  await boot(page, { theme: 'light' });
+  await up(page);
+  expect(await firstPaint(page), 'first paint on the reload').toEqual(PLAIN('light'));
+  await page.reload();
+  expect(await cover(page), 'no cover on the reload').toBe(false);
+});
+
+test('a new session plays it again', async ({ page, context }) => {
+  await watch(page);
+  await boot(page);
+  expect(await cover(page)).toBe(true);
+  const tab = await context.newPage();
+  await watch(tab);
+  await boot(tab);
+  expect(await cover(tab), 'a new tab is a new session').toBe(true);
+});
+
+for (const [name, event] of [['the day itself', PLAN({ date: NOW })], ['the middle day of a trip', PLAN({ date: '2026-12-13', endDate: '2026-12-15' })]]) {
+  test(`never on event day: ${name}`, async ({ page }) => {
+    await watch(page);
+    await boot(page, { event });
+    expect(await firstPaint(page), 'first paint').toEqual(PLAIN('dark'));
+    await page.reload();
+    expect(await cover(page), 'no cover').toBe(false);
+  });
+}
+
+test('the day after, it plays', async ({ page }) => {
+  await watch(page);
+  await boot(page, { event: PLAN({ date: '2026-12-13' }) });
+  expect(await cover(page)).toBe(true);
 });
 
 for (const vp of [[390, 844], [1440, 900]]) {
@@ -204,6 +275,8 @@ for (const vp of [[390, 844], [1440, 900]]) {
     const key = page.getByRole('button', { name: PICK_THE_DAY, exact: true }).filter({ visible: true }).first();
     const b = await key.boundingBox();
     const [x, y] = flown[flown.length - 1].fly;
+    // the screen's name goes into the first plate while the cover is still down, so nothing under it moves (rail stage)
+    expect(Math.abs(b.y - s.keyAt), 'the key is where it was when the cover started to lift: ' + [s.keyAt, b.y]).toBeLessThanOrEqual(1);
     expect(x > b.x && x < b.x + b.width / 2 && Math.abs(y - (b.y + b.height / 2)) <= 4, 'the dot lands on the light before the words: ' + [x, y] + ' in ' + JSON.stringify(b)).toBe(true);
     await expect(page.locator('.splash-fly')).toHaveCount(0);
   });
@@ -219,7 +292,9 @@ test('reduced motion: held shorter, faded, nothing moves', async ({ page }) => {
   expect(s.lid.props).toContain('opacity');
   expect(s.lid.props).not.toContain('transform');
   expect(s.lid.at - s.upAt, 'held').toBeGreaterThanOrEqual(D.splashHoldReduced - 50);
-  expect(s.lid.at - s.upAt, 'shorter than with motion').toBeLessThan(D.splashHold);
+  // read from the timer, not the wall clock: a busy machine adds its own time to any measured wait
+  expect(s.holdAsked, 'the shorter hold').toBe(D.splashHoldReduced);
+  expect(D.splashHoldReduced).toBeLessThan(D.splashHold);
   expect(s.frames.some((f) => f.fly), 'no flying dot').toBe(false);
   await settled(page);
   await expect(page.locator('.neu-calm-n')).toHaveText('7');
@@ -254,15 +329,26 @@ for (const vp of [[320, 568], [390, 844], [820, 1180], [1440, 900]]) {
 }
 
 // The two variants, for a person to look at: the lift part way and the screen it lands on.
-for (const theme of ['dark', 'light']) {
+for (const [vp, theme] of [[320, 568], [390, 844], [820, 1180], [1440, 900]].flatMap((v) => ['dark', 'light'].map((t) => [v, t]))) {
   for (const variant of ['day', 'nodate']) {
-    test(`renders ${variant} 390x844 ${theme}`, async ({ page }) => {
+    test(`renders ${variant} ${vp[0]}x${vp[1]} ${theme}`, async ({ page }) => {
       test.skip(!process.env.SPL_SHOTS, 'renders are asked for with SPL_SHOTS');
       mkdirSync(process.env.SPL_SHOTS, { recursive: true });
-      const shot = (n) => page.screenshot({ path: `${process.env.SPL_SHOTS}/390-${theme}-${variant}-${n}.png` });
+      const shot = (n) => page.screenshot({ path: `${process.env.SPL_SHOTS}/${vp[0]}-${theme}-${variant}-${n}.png` });
       await page.emulateMedia({ reducedMotion: 'no-preference' });
-      if (variant === 'day') await bootMorning(page, { width: 390, height: 844 }, { theme });
-      else await boot(page, { theme, event: PLAN({ date: '' }) });
+      if (variant === 'day') {
+        await page.route('**/assets/HostShellV2-*.js', () => {});
+        await boot(page, { vp, theme, event: PLAN({ date: NOW }) });
+        await page.locator('.preboot-msg').waitFor();
+        await shot('1-paint');
+        await page.unroute('**/assets/HostShellV2-*.js');
+        await page.reload();
+        await settled(page);
+        await page.waitForTimeout(D.litBreath / 2);
+        await shot('4-open');
+        return;
+      }
+      await boot(page, { vp, theme, event: PLAN({ date: '' }) });
       await page.goto(`?neu=1&splashhold&theme=${theme}`);
       await nameIn(page);
       await page.mouse.click(2, 2);

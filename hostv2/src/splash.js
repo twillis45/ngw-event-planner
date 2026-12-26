@@ -3,13 +3,9 @@
 // stylesheet, both made here: vite.config.js puts them into index.html, HostShellV2 draws the markup again under its
 // cover. So the dot the host sees first is the dot the name forms around. Every number and color is neuTokens.json.
 import tokens from './neuTokens.json';
-import { THEME_KEY } from './themeKey.js';
 
 const S = tokens.splash, M = tokens.motion, C = tokens.color;
 export const SPLASH_MSG = 'Getting your plan…';
-// Addresses that are a guest's or a helper's page, or the stay cockpit: no splash, the plain loading dot stays (main.jsx routes them).
-const NOT_THE_HOST = ['rsvp', 'vendor', 'helper', 'family', 'invite-preview'];
-
 export const splashStage = ({ words, tag }) => {
   const word = (w) => `<span class="splash-word">${w}</span>`;
   return '<div class="splash-stage"><div class="splash-box">'
@@ -63,15 +59,8 @@ export const splashCss = () => {
     '@media (prefers-reduced-motion:reduce){.splash .splash-word,.splash .splash-tag,.splash .splash-grip{animation:none;opacity:1}.splash .splash-msg{animation:none;opacity:0}}',
     // ── the first paint: the same stage, letters not yet there ──
     'html:not([data-spl]) .preboot>.splash-stage{display:none}',
-    'html[data-spl] .preboot{background:var(--spl-page)}html[data-spl] .preboot>.preboot-dot,html[data-spl] .preboot>.preboot-msg{display:none}',
+    // the host's address wears the saved theme whether or not the cover is due (a reload, the day itself): the plain dot too
+    'html[data-spl-theme] .preboot{background:var(--spl-page)}html[data-spl-theme] .preboot>.preboot-msg{color:var(--spl-muted)}html[data-spl-theme] .preboot>.preboot-dot{background:var(--spl-muted)}',
+    'html[data-spl] .preboot>.preboot-dot,html[data-spl] .preboot>.preboot-msg{display:none}',
   ].join('\n');
 };
-
-// The first paint's one script (emitted as splash-boot.js; a file because the content security policy refuses inline script):
-// is this the host's address, and which theme did this browser save.
-export const bootScript = () => `(function(){try{var q=new URLSearchParams(location.search);
-if(${JSON.stringify(NOT_THE_HOST)}.some(function(k){return q.get(k)})||q.get('demo')==='lodging')return;
-var t=q.get('theme');if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem(${JSON.stringify(THEME_KEY)})}catch(e){}}t=t==='light'?'light':'dark';
-var d=document.documentElement;d.setAttribute('data-spl','');d.setAttribute('data-spl-theme',t);
-var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='light'?${JSON.stringify(C.light.page)}:${JSON.stringify(C.dark.page)});}catch(e){}})();
-`;
