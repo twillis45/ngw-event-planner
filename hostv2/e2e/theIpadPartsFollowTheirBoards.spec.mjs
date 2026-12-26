@@ -6,7 +6,7 @@
 // overprinting and its keys 36px wide. Every check here is read in a real browser; every number comes from neuTokens.json.
 // Made-up plan only (@example.com). The phone and the desktop widths are other specs' business.
 import fs from 'node:fs';
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, goToStage } from './fixtures.mjs';
 import { neuAudit } from './neumorphismStandards.mjs';
 
 const TOK = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8'));
@@ -65,7 +65,7 @@ const inPlate = async (loc, what) => {
 for (const vp of [A, B]) {
   test('After before the day at ' + vp.name + ': the title and its lines in one plate across the screen, nothing left beside a dead column', async ({ page }) => {
     await boot(page, vp);
-    await page.locator('[data-shell-tab="after"]').click(); await page.waitForTimeout(800);
+    await goToStage(page, 'After'); await page.waitForTimeout(800);
     const pl = await inPlate(page.locator('.neu-af-title'), 'the title');
     expect(pl.w, 'the plate spans the screen').toBeGreaterThanOrEqual(vp.width * 0.85);
     const money = await rect(page.locator('.neu-af [data-after-money], .neu-af .neu-af-money').first());
@@ -75,7 +75,7 @@ for (const vp of [A, B]) {
   });
   test('After past the day at ' + vp.name + ': the board\'s two plates (the steps, then the one you are on), stacked, each across the screen', async ({ page }) => {
     await boot(page, vp, PAST);
-    await page.locator('[data-shell-tab="after"]').click(); await page.waitForTimeout(800);
+    await goToStage(page, 'After'); await page.waitForTimeout(800);
     await expect(page.locator('.neu-af[data-after-wide]'), 'the two-plate After').toBeVisible();
     const panes = page.locator('.neu-af .neu-bxp');
     expect(await panes.count()).toBe(2);
@@ -91,7 +91,8 @@ for (const vp of [A, B]) {
 
 // ── 3) THE QUESTIONS (Guests, Money, Food), UPRIGHT: the headline is the head of ONE plate across the screen, every answer inside it ──
 const openPart = async (page, sel) => {
-  await page.locator('[data-shell-tab="plan"]').click(); await page.waitForTimeout(500);
+  await goToStage(page, 'Your plan');   // the side view's places (no dock upright, owner 12/26/2026)
+  await page.waitForTimeout(500);
   const more = page.locator('[data-yp-more]');
   if (!(await page.locator(sel).first().isVisible()) && await more.count()) await more.click();
   await page.locator(sel).first().click(); await page.waitForTimeout(1000);

@@ -41,8 +41,10 @@
    page's edges. Done stays: with the side view closed, it is the way back. ── */
 [data-neu][data-neu][data-neu] .sheet:has(> .sheet-body > :is([data-calendar], [data-cost-split])){
   top:0; right:0; bottom:0; left:0; transform:none; --sheet-at:none; width:auto; max-width:none; max-height:none; box-sizing:border-box;
-  padding:var(--neu-sp-pad) var(--neu-sp-ipPageX); border:0; border-radius:0; background:var(--neu-c-page); box-shadow:none;
+  padding:0; border:0; border-radius:0; background:var(--neu-c-page); box-shadow:none;
 }
+/* The page padding is the upright pane's only: a phone held sideways (this width band too) keeps its window-wide sheet (panelTopsAlign 860x430). */
+[data-neu][data-neu][data-neu][data-shell="pane"] .sheet:has(> .sheet-body > :is([data-calendar], [data-cost-split])){ padding:var(--neu-sp-pad) var(--neu-sp-ipPageX); }
 [data-neu][data-neu][data-neu] .sheet:has(> .sheet-body > :is([data-calendar], [data-cost-split])) > .sheet-body{
   box-sizing:border-box; height:100%; padding:var(--neu-sp-panePad); border-radius:var(--neu-r-pane); background:var(--neu-c-page); box-shadow:var(--neu-raise), var(--neu-c-rim-raise);
 }

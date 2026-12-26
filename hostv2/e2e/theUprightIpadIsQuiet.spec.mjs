@@ -14,13 +14,13 @@ const ev = (days) => ({ id: 'e2e-ipad-quiet', name: 'Todd’s Winter Cookout', t
   guests: Array.from({ length: 12 }, (_, i) => g(i, i < 7 ? 'Yes' : 'Pending')), vendors: [], budget: [], timeline: [] });
 const UP = [[820, 1180], [834, 1194], [744, 1133], [620, 960]];
 
-const boot = async (page, [width, height], days = 4) => {
+const boot = async (page, [width, height], days = 4, extra = {}) => {
   await page.setViewportSize({ width, height });
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
-  }, ev(days));
+  }, { ...ev(days), ...extra });
   await page.goto('?elegant=1&neu=1'); await settled(page);
   await expect(page.locator('[data-neu-calm-go]')).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(1500);
@@ -31,7 +31,7 @@ const boot = async (page, [width, height], days = 4) => {
 const side = (page) => page.locator('[data-shell-side]');
 const openSide = async (page) => { if (await side(page).getAttribute('inert') != null) await page.locator('[data-shell-menu]').click(); await expect(side(page)).not.toHaveAttribute('inert', /.*/); await page.waitForTimeout(350); };
 // a row's destination is a sheet, or a part's own page (.gk, the Calls page)
-const OPENED = '.sheet, .gk';
+const OPENED = '.sheet, .gk, .palette-scrim';
 const shut = async (page) => { await expect(async () => { await page.keyboard.press('Escape'); await expect(page.locator(OPENED)).toHaveCount(0, { timeout: 1000 }); }).toPass({ timeout: 10_000 }); };
 // words a person sees without scrolling: on screen, painted, and not covered or inert
 const words = (page) => page.evaluate(() => {
@@ -129,10 +129,11 @@ test('everything that left the screen opens from the side view, at 820x1180', as
   await shut(page);
   await openSide(page);
   await side(page).locator('[data-shell-search]').click();
-  await expect(page.locator('.sheet').first(), 'search').toBeVisible({ timeout: 8000 });
+  await expect(page.locator('.palette-scrim'), 'search').toBeVisible({ timeout: 8000 });
   await shut(page);
   await openSide(page);
   await side(page).locator('[data-settings-key]').click();
+  await page.locator('.sheet').getByRole('button', { name: /^Look & sound/ }).click();
   await expect(page.locator('.sheet').getByText('Light mode'), 'the theme switch is in Settings').toBeVisible({ timeout: 8000 });
   await shut(page);
   await openSide(page);
@@ -196,4 +197,78 @@ test('the phone at 390x844 and the sideways or large tablet at 1024x1366 keep wh
   await page.setViewportSize({ width: 820, height: 1180 });
   await expect(page.locator('.stagewrap')).toHaveAttribute('data-shell', 'pane');
   await expect(page.locator('[data-budget-covers]:visible')).toHaveCount(0);
+});
+
+// EVERY ROW OPENS ITS DESTINATION: a row in the side view must open the same page as the wide screen's own control for that thing (the Then list, the
+// Calls row, the two tiles' words). Both are read off the screen, so no page title is typed here. `seed` adds unconfirmed vendors so Waiting has two kinds.
+// the next layout up (13" iPad upright): the same single-pane sheets under the same titles, so two destinations compare by name
+const WIDE = [1024, 1366];
+const where = async (page, what = 'a page') => {
+  const top = page.locator(OPENED).filter({ visible: true }).last();
+  await expect(top, what + ' opens').toBeVisible({ timeout: 8000 });
+  await page.waitForTimeout(600);
+  return top.evaluate((el) => (el.matches('.palette-scrim') ? 'Search' : ((el.querySelector('#sheet-title') || el.querySelector('h1, h2, h3'))?.textContent || '').trim()));
+};
+const SEEDS = [
+  ['replies out', {}],
+  ['replies and vendors out', { vendors: ['DJ', 'Catering', 'Photography'].map((c, i) => ({ id: 'v' + i, name: 'Example ' + c, category: c, status: 'contacted', email: 'v' + i + '@example.com' })) }],
+];
+for (const [label, extra] of SEEDS) {
+  test('each Then, Today and Waiting row opens what the wide screen opens: ' + label, async ({ page, browser }) => {
+    test.setTimeout(180_000);
+    await boot(page, UP[0], 4, extra);
+    const c = await browser.newContext({ baseURL: page.url().split('?')[0] }); const w = await c.newPage();
+    await boot(w, WIDE, 4, extra);
+    const pairs = [];
+    const both = async (what, up, wide) => {
+      await openSide(page); await up(); const a = await where(page, what); await shut(page);
+      await wide(); const b = await where(w, what + ' on the wide screen'); await shut(w);
+      pairs.push(what + ' -> ' + a);
+      expect(a, what + ' has a named page').not.toBe('');
+      expect(a, what + ' opens what the wide screen opens').toBe(b);
+    };
+    const group = async (id) => { await openSide(page); if (await side(page).locator(`[data-side-now="${id}"]`).getAttribute('aria-expanded') === 'false') await side(page).locator(`[data-side-now="${id}"]`).click(); };
+    await group('then');
+    const thens = await side(page).locator('[data-side-under]').evaluateAll((els) => els.map((e) => ({ id: e.getAttribute('data-side-under'), t: e.querySelector('.srail-l').textContent })));
+    for (const r of thens) {
+      await both('Then row ' + r.t, async () => { await group('then'); await side(page).locator(`[data-side-under="${r.id}"]`).click(); },
+        () => (r.id === 'calls' ? w.locator('[data-panel-calls]') : w.locator('.ef-list .ef-row:not(.panel-calls)').filter({ hasText: r.t }).first()).click());
+    }
+    await both('Today’s session', () => side(page).locator('[data-side-now="session"]').click(), () => w.locator('[data-dn-tile="session"] small').getByRole('button').first().click());
+    const kinds = w.locator('[data-dn-tile="waiting"] small').getByRole('button');
+    const n = await kinds.count();
+    expect(n, 'the seed has someone to wait on').toBeGreaterThan(label === 'replies out' ? 0 : 1);
+    for (let i = 0; i < n; i++) {
+      await both('Waiting ' + i, async () => {
+        if (n === 1) { await side(page).locator('[data-side-now="waiting"]').click(); return; }
+        await group('waiting');
+        await side(page).locator('[data-side-now="waiting"] ~ [data-side-under]').nth(i).click();
+      }, () => kinds.nth(i).click());
+    }
+    console.log('ROWS ' + label + '\n  ' + pairs.join('\n  '));
+    await c.close();
+  });
+}
+
+test('each part tile and each row under it opens what the same row opens on the wide screen', async ({ page, browser }) => {
+  test.setTimeout(240_000);
+  await boot(page, UP[0]);
+  const c = await browser.newContext({ baseURL: page.url().split('?')[0] }); const w = await c.newPage();
+  await boot(w, WIDE);
+  await openSide(page);
+  const rows = await side(page).locator('[data-shell-row]').evaluateAll((els) => els.map((e) => {
+    for (const a of ['data-side-section', 'data-yp-part', 'data-settings-key', 'data-shell-search', 'data-shell-plan']) if (e.hasAttribute(a)) return `[${a}${e.getAttribute(a) ? `="${e.getAttribute(a)}"` : ''}]`;
+    return e.hasAttribute('data-side-now') || e.hasAttribute('data-shell-place') || e.hasAttribute('data-side-prog') || e.hasAttribute('data-shell-close') ? null : `[aria-label="${e.getAttribute('aria-label')}"]`;
+  }).filter(Boolean));
+  expect(rows.length).toBeGreaterThan(5);
+  const pairs = [];
+  for (const sel of rows) {
+    await openSide(page); await side(page).locator(sel).click(); const a = await where(page, sel); await shut(page);
+    await side(w).locator(sel).click(); const b = await where(w, sel + ' on the wide screen'); await shut(w);
+    pairs.push(sel + ' -> ' + a);
+    expect(a, sel + ' has a named page').not.toBe('');
+    expect(a, sel + ' opens what the wide screen opens').toBe(b);
+  }
+  console.log('TILES\n  ' + pairs.join('\n  '));
+  await c.close();
 });
