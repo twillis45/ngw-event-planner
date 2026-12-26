@@ -204,12 +204,14 @@ export function storeMathLine(L, opts) {
  * dish's estimate. Runs after splitBundles, so a shelf-price split wins.
  * Returns a new list; lines it split carry `bundleShare: true`.
  */
-export function shareBundles(list) {
+export function shareBundles(list, event) {
   const src = Array.isArray(list) ? list : [];
   const byId = new Map(src.filter(Boolean).map((it) => [it.id, it]));
   const patch = new Map();
   for (const dish of src) {
     if (!dish || !Array.isArray(dish.priceCovers) || !dish.priceCovers.length) continue;
+    // Owner 12/26 ("keep old saved prices"): an unmarked saved dish price still covers its parts.
+    if (event && dish.locked != null && !(event.foodLinePrice && event.foodLinePrice[dish.id])) continue;
     const members = [dish, ...dish.priceCovers.map((id) => byId.get(id))];
     if (members.some((m) => !m) || members.some((m) => m.shelfShare)) continue;
     const units = new Set(members.map((m) => String(m.unit || '')));
@@ -240,3 +242,19 @@ export function shareBundles(list) {
 let separate = false;
 export const setSeparatePrices = (on) => { separate = !!on; };
 export const separatePrices = () => separate;
+
+/**
+ * KEEP OLD SAVED PRICES (owner 12/26). The one mark for a price written from
+ * now on, on the separate list: event.foodLinePrice[id]. Called at the shell's
+ * one write path. A marked dish price covers only its own line; an unmarked one
+ * keeps covering its parts, so no saved plan's totals move. A write of a price
+ * carries foodReal; a changed amount re-scaling a saved price does not, and an
+ * Undo hands foodLinePrice back itself.
+ */
+export function markNewPrices(event, patch) {
+  if (!separate || !patch || !patch.foodLocked || !patch.foodReal || 'foodLinePrice' in patch) return patch;
+  const was = (event && event.foodLocked) || {}; const wasReal = (event && event.foodReal) || {};
+  const ids = Object.keys(patch.foodLocked).filter((id) => patch.foodLocked[id] !== was[id] || patch.foodReal[id] !== wasReal[id]);
+  if (!ids.length) return patch;
+  return { ...patch, foodLinePrice: { ...((event && event.foodLinePrice) || {}), ...Object.fromEntries(ids.map((id) => [id, true])) } };
+}

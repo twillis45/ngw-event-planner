@@ -8,7 +8,7 @@
 import { hostSpending } from '../hostSpending';
 import { playbookFoodPlan, playbookCapacity, ALL_PLAYBOOKS } from '../playbooks';
 import { shoppingSpent, groupMoney, shoppingLineCost, rentalsSpent, unpricedText, receiptSave } from '../shoppingSpent';
-import { shoppingBar, setSeparatePrices } from '../shoppingPriceRule';
+import { shoppingBar, setSeparatePrices, markNewPrices } from '../shoppingPriceRule';
 import { moneyPathState, MONEY_PART } from '../partPaths';
 import { partPath } from '../partPath';
 import { stepToggleEdit } from '../stepToggle';
@@ -269,7 +269,8 @@ describe('separate prices: the list and Your money are the same lines', () => {
   });
   test('a price on the dish covers only the dish', () => {
     const r = all().find((x) => x.type === 'The Cookout');
-    const ev = { ...r.ev, foodLocked: { p_tableware: 12 }, foodReal: { p_tableware: true } };
+    // Typed now, so marked (owner 12/26, "keep old saved prices").
+    const ev = { ...r.ev, ...markNewPrices(r.ev, { foodLocked: { p_tableware: 12 }, foodReal: { p_tableware: true } }) };
     expect(money(ev).unpricedItems).toBe(r.hers.length - 1);
     expect(money(ev).unpricedItems).toBe(shoppingBar(ev, planOf(ev)).unpriced);
   });
@@ -277,11 +278,67 @@ describe('separate prices: the list and Your money are the same lines', () => {
     const left = [];
     all().forEach((r) => {
       const rec = receiptSave(r.ev, planOf(r.ev), { id: 'r1', total: 5000 });
-      const ev = { ...r.ev, ...rec.patch };
+      const ev = { ...r.ev, ...markNewPrices(r.ev, rec.patch) };
       const zero = r.hers.filter((i) => !(shoppingLineCost(i) > 0)).map((i) => i.id);
       if (money(ev).unpricedItems !== zero.length || shoppingBar(ev, planOf(ev)).unpriced !== zero.length) left.push([r.type, money(ev).unpricedItems, zero]);
       else if (zero.length) left.push([r.type, 'no figure', zero]);
     });
     expect(left).toEqual([]);
+  });
+});
+
+// ── KEEP OLD SAVED PRICES (owner 12/26) ───────────────────────────────────
+// A dish price saved before the parts were separated keeps covering them: no
+// plan's totals jump. A price typed from now on is marked, and covers only its line.
+describe('a dish price saved before keeps covering its parts', () => {
+  const BASE = { ...PLAN, type: 'The Cookout', foodChoices: {} };
+  const whole = () => playbookFoodPlan(BASE, { priceFactor: 1 }).list.filter((i) => !i.skipped);
+  const old = () => {   // saved in the bundled look: each priced line at its own figure
+    const priced = whole().filter((i) => shoppingLineCost(i) > 0);
+    return {
+      ...BASE, foodGot: Object.fromEntries(priced.map((i) => [i.id, true])),
+      foodLocked: Object.fromEntries(priced.map((i) => [i.id, Math.round(shoppingLineCost(i))])), foodReal: Object.fromEntries(priced.map((i) => [i.id, true])),
+    };
+  };
+  const inNeu = (fn) => { setSeparatePrices(true); try { return fn(); } finally { setSeparatePrices(false); } };
+  const view = (ev) => { const p = planOf(ev); const m = money(ev); return { bar: shoppingBar(ev, p), group: groupMoney(ev, p.list), m }; };
+  const agree = ({ bar, group, m }) => {
+    expect([bar.unpriced, group.unpriced]).toEqual([m.unpricedItems, m.unpricedItems]);
+    expect(bar.paid).toBeCloseTo(group.paid, 2);
+    expect(bar.estimated).toBeCloseTo(group.planned, 2);
+  };
+
+  test('the totals are the same as before, with nothing to add under a priced dish', () => {
+    const ev = old();
+    const before = view(ev);
+    const after = inNeu(() => view(ev));
+    expect(after.m.expected).toBe(before.m.expected);
+    expect([after.m.spent, after.m.unpricedItems, after.bar.unpriced, after.bar.estimated]).toEqual([before.m.spent, 0, 0, 0]);
+    agree(after);
+  });
+  test('a dish price typed now covers only the dish: the parts stay planned', () => {
+    const start = { ...BASE, foodGot: { p_tableware: true } };
+    inNeu(() => {
+      const ev = { ...start, ...markNewPrices(start, { foodLocked: { p_tableware: 12 }, foodReal: { p_tableware: true } }) };
+      const parts = planOf(ev).list.filter((i) => /^p_tableware_/.test(i.id));
+      expect(parts.length).toBe(3);
+      parts.forEach((i) => expect(shoppingLineCost(i)).toBeGreaterThan(0));
+      agree(view(ev));
+    });
+  });
+  test('only a newly written price is marked, and nothing stored is rewritten', () => {
+    const ev = { ...BASE, foodLocked: { p_ice: 8 }, foodReal: { p_ice: true } };
+    const patch = { foodLocked: { p_ice: 8, p_buns: 14 }, foodReal: { p_ice: true, p_buns: true } };
+    inNeu(() => {
+      expect(markNewPrices(ev, patch)).toEqual({ ...patch, foodLinePrice: { p_buns: true } });
+      // A changed amount re-scales a saved price (no foodReal): it stays as saved.
+      const scaled = { foodLocked: { p_ice: 9 } };
+      expect(markNewPrices(ev, scaled)).toBe(scaled);
+      // Undo hands the earlier marks back; they are not marked again.
+      const undo = { ...patch, foodLinePrice: undefined };
+      expect(markNewPrices(ev, undo)).toBe(undo);
+    });
+    // Typed in the bundled look, the dish price still means the whole set.
+    expect(markNewPrices(ev, patch)).toBe(patch);
   });
 });

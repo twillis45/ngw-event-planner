@@ -362,7 +362,7 @@ import { isFoodPricesConfigured, getFoodPriceFactor } from '@app/lib/foodPrices'
 // Northeast that never throws and never looks wrong. `layerForLine` reads the
 // decision the engine recorded (`geoBasis`) instead of re-deriving it.
 import { layerForLine, storePriceIndex, layerCoverage, coverageNote, storeSellsNoAlcohol, noAlcoholNote } from '@app/lib/priceLayers';
-import { storeTotalsOf, lineFigure, lineFigureText, lineFigureParts, walkInRange, shoppingBar, splitBundles, shareBundles, setSeparatePrices, storeMathLine } from '@app/lib/shoppingPriceRule';
+import { storeTotalsOf, lineFigure, lineFigureText, lineFigureParts, walkInRange, shoppingBar, splitBundles, shareBundles, setSeparatePrices, markNewPrices, storeMathLine } from '@app/lib/shoppingPriceRule';
 import { rowWords, amountLine } from './shoppingRowWords';
 import { shopCategories, shopCategoryOf } from './shopCategories';
 import { MealTypeCounts, AllergyLines, DietLines, AllergyCheckLine, splitDietaryOptions, allergiesFirst, GuestNeedLists, ListField, guestNeedsLine, MEAL_TYPE_OPTIONS, AllergyKey } from './DietaryAnswer';
@@ -9926,9 +9926,9 @@ export default function HostShellV2() {
     // Under ?neu=1 the plan's list is already separate (playbookFoodPlan); a shelf
     // split starts from the whole dishes, then the rest share as the plan does.
     let list = priceIdx && priceIdx.size ? splitBundles(foodPlan.bundledList || foodPlan.list || [], shelfOf) : (foodPlan.list || []);
-    if (neuMode) list = shareBundles(list);
+    if (neuMode) list = shareBundles(list, event);
     return list === foodPlan.list ? foodPlan : { ...foodPlan, list };
-  }, [foodPlan, priceIdx, neuMode]);
+  }, [foodPlan, priceIdx, neuMode, event]);
   const shopStoreTotals = useMemo(() => (shopPlan && priceIdx && priceIdx.size
     ? storeTotalsOf(shopPlan.list || [], (it) => layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: priceIdx }))
     : {}), [shopPlan, priceIdx]);
@@ -11343,7 +11343,7 @@ export default function HostShellV2() {
     // snapshot below, so the answer's Undo restores the ask with the answer.
     const carried = carrySettled(obj, event, pendingSatisfiedRef.current);
     // Any price entered on an item settles its two-price ask (lib/mergePlan).
-    obj = settlePaidConflicts(event, carried.obj);
+    obj = markNewPrices(event, settlePaidConflicts(event, carried.obj));
     // A co-host is told BEFORE an edit the host keeps for themselves; the database
     // refuses it anyway (041), and a refused write would only queue and retry.
     if (event && event._cohostOf && cohostRoles) {

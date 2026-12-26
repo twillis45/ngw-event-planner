@@ -79,3 +79,38 @@ test('Your money: the category lines say paid and unpriced', async ({ page }) =>
   await expect(costs).toContainText('planned · from your shopping list');
   await expect(costs).not.toContainText('estimate');
 });
+
+// THE SHELL SAYS IT ONCE (SP re-review, 12/26). Under ?neu=1 the shell must call
+// setSeparatePrices, or Your money counts one tableware line where the list shows
+// four (cups, napkins and cutlery sit under tableware).
+test('cups under tableware: the list bar and What’s spent count the same prices to add', async ({ page }) => {
+  const WARE = ['p_tableware', 'p_tableware_cups', 'p_tableware_napkins', 'p_tableware_cutlery'];
+  const ev = { ...mk([...KEEP, ...WARE], []), foodSkip: Object.fromEntries(SKIP.filter((k) => !WARE.includes(k)).map((k) => [k, true])) };
+  await boot(page, ev);
+  await toShop(page);
+  await expect(bar(page)).toContainText(`${KEEP.length + WARE.length} prices to add`);
+  await boot(page, ev);
+  await openSectionByName(page, 'Your money', { settle: 700 });
+  const fold = page.locator('[data-parts-kit="money"] [data-path-fold] button');
+  if ((await fold.count()) && (await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
+  await expect(page.locator('[data-parts-kit="money"] [data-path] [data-step="spent"]')).toContainText(`${KEEP.length + WARE.length} prices to add`);
+});
+
+// KEEP OLD SAVED PRICES (owner 12/26): a price typed now is marked at the
+// shell's write path, so it covers only its line; without the mark it would read
+// as an old saved dish price and swallow the parts.
+test('a dish price typed now is marked, and its parts keep their own prices to add', async ({ page }) => {
+  const WARE = ['p_tableware', 'p_tableware_cups', 'p_tableware_napkins', 'p_tableware_cutlery'];
+  const ev = { ...mk(WARE, []), foodSkip: Object.fromEntries(SKIP.filter((k) => !WARE.includes(k)).map((k) => [k, true])) };
+  await boot(page, ev);
+  await toShop(page);
+  await expect(bar(page)).toContainText('4 prices to add');
+  const toFold = page.getByRole('button', { name: 'Show the list' }).first();
+  if (await toFold.count()) await toFold.click();
+  await page.getByRole('button', { name: /^Open .*(tableware|plates)/i }).first().click();
+  const paid = page.locator('[data-shop-item-sheet] input[aria-label^="What you paid for "]').first();
+  await paid.fill('12'); await paid.press('Enter');
+  await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].foodLinePrice || null)).toEqual({ p_tableware: true });
+  await page.keyboard.press('Escape');
+  await expect(bar(page)).toContainText('3 prices to add');
+});

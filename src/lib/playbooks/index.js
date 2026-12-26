@@ -7255,7 +7255,7 @@ export function playbookFoodPlan(event, opts = {}) {
   // so the list, Your money and every other reader count the same lines.
   // `bundledList` is for the shell's shelf-price split, which needs the dishes whole.
   let bundledList = null;
-  if (separatePrices()) { bundledList = list.slice(); list.splice(0, list.length, ...shareBundles(bundledList)); }
+  if (separatePrices()) { bundledList = list.slice(); list.splice(0, list.length, ...shareBundles(bundledList, event)); }
 
   // A locked cost is fixed — it collapses the item's range to one committed number.
   // excludeFromFoodTotal (CRAB-BUDGET-1): this line's real $ already lives in a
