@@ -10,7 +10,7 @@
 // RED-PROOF: all three fail on origin/neu-preview (the faults are real; another branch, neu-one-plan-list, is fixing S1 and S3); S1 also has a
 // source check (no second derivation after keyWord()) that fails the same way.
 import fs from 'node:fs';
-import { test, expect, settled, openShellMenu } from './fixtures.mjs';
+import { test, expect, settled, openShellMenu, unfoldYourPlanMore } from './fixtures.mjs';
 import { newPage } from './focusLandingKit.mjs';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -48,7 +48,7 @@ for (const vp of VPS) test(`${vp.n}: one source for the doors, the count and the
     const next = await read(page);
     expect(next.ask, 'the seed asks for seats').toBe('Seat your guests.');
     await page.locator('[data-shell-tab="plan"],[data-shell-place="plan"]').first().click(); await page.waitForTimeout(900);
-    const more = page.locator('[data-yp-more][aria-expanded="false"]').filter({ visible: true }); if (await more.count()) { await more.first().click(); await page.waitForTimeout(400); }   // upright, Your plan folds its last keys under More; every one is read
+    await unfoldYourPlanMore(page, 8000); await page.waitForTimeout(400);   // Your plan folds its last keys under More; every one is read
     const plan = await read(page);
     const problems = [];
     // S1: every key the rail grid shows is the same word on the plan page (only where the rail grid is drawn: desktop and landscape iPad)
