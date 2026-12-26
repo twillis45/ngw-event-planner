@@ -27,7 +27,7 @@ existed on one side only and conflicts with nothing, so it is kept).
 12. **Input floor 16px** — union, 11/20/2026: kept from the workspace (UX_01).
 13. **Consume the type tokens** — union, 11/20/2026: kept from the workspace (UX_01).
 14. **`--lh-body` 1.5** — union, 11/20/2026: kept from the workspace (UX_01).
-15. **Boot-splash contrast exception** — union, 11/20/2026: kept from the workspace (UX_02).
+15. **Boot-splash contrast exception** — union, 11/20/2026: kept from the workspace (UX_02). **Retired 12/26/2026** (owner, "Build No shadow"): the splash that needed it was replaced; see UX_02.
 16. **Void budget** — union, 11/20/2026: kept from the app repo (UX_01).
 17. **`isWide` from 1024, the height axis, `wide` ≥1536, `desktop-short`** — union, 11/20/2026: kept from the app repo (UX_03).
 18. **One gate** — union, 11/20/2026: kept from the app repo (UX_03).
@@ -36,7 +36,7 @@ existed on one side only and conflicts with nothing, so it is kept).
 21. **Abandoned canvas, phone disclosure at a desk, no density floor** — union, 11/20/2026: kept from the app repo (UX_04 anti-patterns 7–8 and the ruling under them).
 22. **UX_10 Typographic Language** — union, 11/20/2026: added from the app repo, still a draft; where it conflicts with rulings 1 and 4, the rulings win (noted at its top).
 23. **REVIEW_BOARD_ROSTER.md and NGW_10PLUS_MASTER_PROMPT.md** — union, 11/20/2026: each existed in one repo only; both now live in both.
-24. **The gradients that predate ruling 2** — owner ruling, 11/21/2026 ("Keep"): the 56 gradients in 37 rules that existed before the three-token rule (edge-fade masks, the dock glass, the creation reveal, the welcome and splash, the invitation paper, the done and spotlight effects, the People plate veil, the lodging photo scrim) stay as they are. `hostv2/test/gradientDoctrine.test.mjs` freezes each in its `KNOWN` table by rule and count, so none can grow and none can be added. Every NEW gradient is still one of the three tokens.
+24. **The gradients that predate ruling 2** — owner ruling, 11/21/2026 ("Keep"): the 56 gradients in 37 rules that existed before the three-token rule (edge-fade masks, the dock glass, the creation reveal, the welcome and splash, the invitation paper, the done and spotlight effects, the People plate veil, the lodging photo scrim) stay as they are. `hostv2/test/gradientDoctrine.test.mjs` freezes each in its `KNOWN` table by rule and count, so none can grow and none can be added. Every NEW gradient is still one of the three tokens. The splash's five left this list on 12/26/2026 with the dark splash (owner, "Build No shadow"); the new splash has no gradient.
 25. **Light theme: a warm canvas, sections on white panels, a one-line sign-in.** Owner ruling, 11/21/2026, made from rendered full-scroll phone comparisons ("W1 and s2").
     - **Light canvas.** The light canvas is warm, not steel. `--bg` is #F2F0EC; `--bg-band` and `--field` are #ECE9E4; `--line` is #D8D2CA; `--muted` is #5d5a56, which measures 6.0:1 on the page. The light canvas glow is a faint warm wash, still the one `--canvas-glow` token.
     - **Steel stays.** Every accent and structure color stays steel: buttons, links, the Next bar, "our pick".

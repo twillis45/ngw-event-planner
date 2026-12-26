@@ -148,6 +148,9 @@ import DoneCard from './DoneCard.jsx';
 import { guestsDoneCopy } from './partDone.js';
 import { guestPathState, inviteSentLabel } from '@app/lib/guestPath';
 import NeuCalmEntry, { CALM_SEEN_KEY } from './NeuCalmEntry.jsx';
+import { splashStage } from './splash.js';
+import { liftSplash } from './splashLift.js';
+import NEU_TOKENS from './neuTokens.json';
 import NeuStuck, { STUCK_LABEL } from './NeuStuck.jsx';
 import { plateSectionsFor, RAIN_LABEL, rainSizedLabel, daysPlanLabel } from './plateSections.js';
 import NeuCrabOrder from './NeuCrabOrder.jsx';
@@ -1654,44 +1657,10 @@ export default function HostShellV2() {
     setSheet(null);
     setStage('create');
   };
-  // ── Boot splash: Event Boss DARK CARBON (R13 prototype, host-directed
-  // 2026-07-11 — supersedes the R11b carve). 'up' → 'leaving' (200ms fade,
-  // app interactive) → 'gone' (unmounted). The app renders BENEATH it the
-  // whole time — the splash only ever delays what the host sees, never what
-  // exists. Any tap ends it early. It lives in this component only, so the
-  // ?rsvp= / ?vendor= public paths (routed in main.jsx before this shell
-  // mounts) can never show it.
-  // Audit finding (2026-07-11): no leader shows a multi-second brand film on
-  // EVERY cold boot — Apple's HIG explicitly rejects launch-screen theater;
-  // Arc/Family run their long choreography once. So: full ~4.95s
-  // choreography only the first time this browser has booted the app, OR
-  // after a genuine absence; every boot in between gets a short ~1.2s
-  // settled hold (.splash-quick pins the entrance to its resolved end-state
-  // — same asset the reduced-motion path already builds — while the glow
-  // settle and dot breathe keep running, so it reads as "the mark, briefly"
-  // rather than a hard freeze-frame). Reduced motion overrides both: always
-  // the 400ms still frame.
-  // POLICY (10+ reaudit, boot-frequency track): researched against Apple HIG
-  // (forbids a launch screen from being a branding moment at all — every
-  // load, forever), Android's SplashScreen API (bounded ≤1s, but shown on
-  // EVERY cold/warm start, never suppressed permanently), and Superhuman
-  // (no brand moment to reason about — solved via raw speed). No leader or
-  // platform precedent supports "full film once ever, then permanently
-  // stripped, no way back" — the closest real analog found was onboarding
-  // tutorials (different thing: a walkthrough, not a brand splash). This
-  // product's own standard is a deliberate premium/ceremonial moment
-  // though, not a bare utility screen, so the fix isn't "never show it
-  // again" — it's "earn it again after a real absence." LS_SPLASH_SEEN now
-  // stores a TIMESTAMP (last full-film boot), not a boolean; the full film
-  // replays once SPLASH_REPLAY_DAYS have passed since — a "welcome back"
-  // beat instead of a one-time-forever gate.
-  const LS_SPLASH_SEEN = 'ngw-v2-splash-seen';
-  // sessionStorage fallback: if localStorage is unavailable (locked-down
-  // private modes, storage disabled), this at least degrades to the
-  // quick-cut for the REST of this session instead of the full film on
-  // every single reload within it.
-  const SS_SPLASH_SEEN = 'ngw-v2-splash-seen-session';
-  const SPLASH_REPLAY_DAYS = 21;
+  // ── THE SPLASH (owner 12/26/2026, "Build No shadow"; replaces the R13 dark carbon splash and its 21-day replay rule).
+  // A blue dot, the name forms around it, the cover lifts and the dot drops to the first screen's light. 'up' → 'leaving'
+  // (the lift, src/splashLift.js) → 'gone' (unmounted). The app renders BENEATH it the whole time. Any tap or key ends it
+  // early. It lives in this component only, so the guest and helper pages (routed in main.jsx) can never show it.
   // The stay cockpit hands the shell back in the same session (main.jsx __ngwEnterShell): the splash already played.
   const [splash, setSplash] = useState(() => (typeof window !== 'undefined' && window.__ngwNoSplash ? 'gone' : 'up'));
   // THE CALM ENTRY (canvas 06 / QE; owner 12/9 1:45 PM): behind ?neu=1, once per visit, before the plan.
@@ -1722,25 +1691,12 @@ export default function HostShellV2() {
     return () => (mq.removeEventListener ? mq.removeEventListener('change', on) : mq.removeListener(on));
   }, []);
   const splashTimer = useRef(null);
-  const endSplash = () => setSplash(s => {
-    if (s !== 'up') return s;
-    const now = new Date().toISOString();
-    try { localStorage.setItem(LS_SPLASH_SEEN, now); } catch {
-      try { sessionStorage.setItem(SS_SPLASH_SEEN, now); } catch { /* nothing persists — full film every time, never blocks */ }
-    }
-    // Cross-device consistency: signed-in hosts push the timestamp to the
-    // synced profile, so a second device inherits "already seen recently"
-    // instead of replaying the full film there too (see the pull side in
-    // the profile-hydration effect below).
-    if (session) { try { patchProfile({ splashLastSeen: now }); } catch { /* best-effort, localStorage already holds it */ } }
-    return 'leaving';
-  });
-  // ?splashhold keeps it up indefinitely for design review (any tap still
-  // skips) — pairs with ?welcome for end-to-end boot review. ?splashfull
-  // forces the first-boot-length film even on a return boot (same review
-  // need, opposite direction from splashhold). Read once at component scope
-  // so both the dismiss timer and the render's CSS class agree.
-  let splashHold = false, splashForceFull = false;
+  const splashRef = useRef(null);
+  const splashSkipped = useRef(false);
+  const endSplash = () => setSplash((st) => (st === 'up' ? 'leaving' : st));
+  const skipSplash = () => setSplash((st) => { if (st !== 'up') return st; splashSkipped.current = true; return 'leaving'; });
+  // ?splashhold keeps it up for design review (any tap still skips).
+  let splashHold = false;
   // ELEGANT-MINIMAL PORT (2026-07-17, host "start the port" + "test both live"):
   // ?elegant=1 opts the PLAN hero into the elegant-minimal composition (more air,
   // the guide-voice sentence, a continuous hairline progress rule). ?voice=serif|sans
@@ -1797,7 +1753,6 @@ export default function HostShellV2() {
     partsNew = q.get('parts') !== 'old';
     shellNew = q.get('shell') !== 'old';
     splashHold = q.has('splashhold');
-    splashForceFull = q.has('splashfull');
     // Elegant is THE chosen hero direction (grounded-action loop) and is now the
     // DEFAULT — the v2 → v3 cut (host approved 2026-07-21). `?elegant=0` is the
     // v2 fallback / escape hatch; reverting this one line makes v2 default again.
@@ -1855,39 +1810,15 @@ export default function HostShellV2() {
   // Where it is not drawn, the header keeps its Sample line on its own.
   const headerMenu = !ttHead && !sideIsTheMenu;
   const shellOn = shellTabs || shellSide || shellPane;
-  const splashSeenRecently = (() => {
-    const now = Date.now();
-    const withinWindow = (iso) => {
-      const t = Date.parse(iso);
-      return Number.isFinite(t) && (now - t) < SPLASH_REPLAY_DAYS * 86400000;
-    };
-    try {
-      const local = localStorage.getItem(LS_SPLASH_SEEN);
-      if (local) return withinWindow(local);
-    } catch { /* fall through to the session fallback below */ }
-    try {
-      const sess = sessionStorage.getItem(SS_SPLASH_SEEN);
-      if (sess) return withinWindow(sess);
-    } catch { /* nothing available — full film every time, never blocks */ }
-    return false;
-  })();
-  const splashQuick = splashSeenRecently && !splashForceFull;
   useEffect(() => {
     if (splash === 'up') {
       let reduced = false;
       try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { reduced = false; }
-      // QUICK path 1000ms — matches Android's own SplashScreen API bound
-      // exactly (the one concrete numeric target the vs-leaders research
-      // found). FULL first-boot film: the choreography itself (sp-glow-follow /
-      // sp-resolve / sp-boss-dip) runs 3600ms plus enter delays — the old
-      // 2200ms timer yanked it mid-motion and the welcome cut the brand beat
-      // off (host report 2026-07-27). 3900 = the film's real end + a settle
-      // breath; a tap still skips at any moment.
-      splashTimer.current = setTimeout(endSplash, splashHold ? 600000 : reduced ? 400 : splashQuick ? 1000 : 3900);
-    } else if (splash === 'leaving') {
-      splashTimer.current = setTimeout(() => setSplash('gone'), 220);
+      splashTimer.current = setTimeout(endSplash, splashHold ? 600000 : NEU_TOKENS.motion.dur[reduced ? 'splashHoldReduced' : 'splashHold']);
+      return () => clearTimeout(splashTimer.current);
     }
-    return () => clearTimeout(splashTimer.current);
+    if (splash === 'leaving') return liftSplash(splashRef.current, { quick: splashSkipped.current, onDone: () => setSplash('gone') });
+    return undefined;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [splash]);
   // Belt-and-suspenders skip: the .splash div's own onPointerDown/onClick are
@@ -1900,14 +1831,15 @@ export default function HostShellV2() {
   // splash==='up' only — nothing to skip once it's already leaving/gone.
   useEffect(() => {
     if (splash !== 'up') return undefined;
-    const onSkip = () => endSplash();
+    const onSkip = () => skipSplash();
     // Keys: skip on real keys only (ignore bare modifiers — Cmd+L etc.
     // shouldn't consume the brand beat) and eat the keystroke so it can't
     // simultaneously act on anything beneath.
     const onKey = (e) => {
-      if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+      if (['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key) || e.metaKey || e.ctrlKey) return;
       e.preventDefault();
-      endSplash();
+      e.stopPropagation();   // the screen beneath listens for Enter and Escape too
+      skipSplash();
     };
     window.addEventListener('pointerdown', onSkip, true);
     window.addEventListener('click', onSkip, true);
@@ -1918,52 +1850,27 @@ export default function HostShellV2() {
       window.removeEventListener('keydown', onKey, true);
     };
   }, [splash]);
-  // The overlay element — rendered inside .stagewrap in BOTH shell returns
-  // (welcome gate and main shell) so a re-render across that boundary can't
-  // drop it mid-beat. Markup is the Dark Carbon stage: drifting glow layer,
-  // neumorphic wordmark (no gloss inlay — that was the R11b carve's device),
-  // the period bead that drops in last, caps, two-line tagline.
+  // The overlay element — rendered inside .stagewrap in BOTH shell returns (welcome gate and main shell) so a re-render
+  // across that boundary can't drop it mid-beat. Its markup and stylesheet are src/splash.js, the same the first paint drew.
+  const splashMarkup = useMemo(() => ({ __html: splashStage({ words: BRAND.wordmark, tag: [BRAND.tagline[0], BRAND.tagline[1]] }) }), []);
   const splashEl = splash !== 'gone' ? (
     <div
-      className={'splash' + (splash === 'leaving' ? ' splash-leaving' : '') + (splashQuick ? ' splash-quick' : '')}
-      /* both handlers, idempotent state guard: pointerdown answers a real
-         finger/mouse instantly; click catches synthetic + assistive input
-         that never emits pointer events (found live: automated clicks
-         skipped pointerdown entirely) */
-      onPointerDown={endSplash}
-      onClick={endSplash}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); endSplash(); } }}
-      /* Exposed to AT as a real actionable control, not hidden: the app
-         beneath is now inert while this is up, so a screen-reader user's
-         first stop is a named, activatable "skip intro" — not silence
-         over content they can't perceive yet. */
+      ref={splashRef}
+      className={'splash' + (splash === 'leaving' ? ' splash-leaving' : '')}
+      data-spl-theme={currentTheme()}
+      /* both handlers, idempotent state guard: pointerdown answers a real finger/mouse instantly; click catches synthetic +
+         assistive input that never emits pointer events */
+      onPointerDown={skipSplash}
+      onClick={skipSplash}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); skipSplash(); } }}
+      /* Exposed to AT as a real control: the app beneath is inert while this is up, so a screen-reader user's first stop is a
+         named, activatable "skip intro". */
       role="button"
       tabIndex={0}
       aria-label="Skip intro"
     >
-      <div className="sp-glow" />
-      {/* .sp-group is display:contents on a phone (the children keep their own seats); from 700 wide it is the one centered
-          column the whole lockup sits in (styles.css, "THE SPLASH ON A WIDE SCREEN"). */}
-      <div className="sp-group">
-      <div className="sp-stack">
-        {/* READ FROM THE BRAND OWNER, 2026-09-23. These two lines were carved
-            as "Event" / "Boss" and survived the rename — the largest type in the
-            app, sitting directly above a caps lockup that already read from
-            BRAND, so the splash showed the old name and the new one at once.
-            Split across two elements, no search for the joined name could see
-            it. The split is a typographic choice; the name is not ours to hold. */}
-        <div className="sp-carv sp-l1">{BRAND.wordmark[0]}</div>
-        <div className="sp-l2row">
-          <div className="sp-carv sp-l2">{BRAND.wordmark[1]}</div>
-          <span className="sp-dot" />
-        </div>
-      </div>
-      <div className="sp-caps">{BRAND.caps}</div>
-      <div className="sp-line">
-        <span className="sp-line-1">{BRAND.tagline[0]}</span>
-        <span className="sp-line-2">{BRAND.tagline[1]}</span>
-      </div>
-      </div>
+      <div className="splash-lid" dangerouslySetInnerHTML={splashMarkup} />
+      <i className="splash-fly" aria-hidden="true" />
     </div>
   ) : null;
   const [patch, setPatch] = useState(() => {
@@ -2581,22 +2488,6 @@ export default function HostShellV2() {
         // below follows it once the event resolves and only if the host hasn't
         // already switched away from the boot event on this device.
         if (p.lastEventId) setResumePointer(p.lastEventId);
-        // Cross-device consistency (10+ reaudit, boot-frequency track): adopt
-        // the cloud's splashLastSeen if it's more recent than (or absent
-        // from) this device's own flag, so a second device the host signs
-        // into doesn't replay the full film when they've already seen it
-        // recently elsewhere. Doesn't change THIS boot (already decided at
-        // mount, before any network round-trip could answer) — takes effect
-        // starting next load, which is the honest limit of a synchronous,
-        // no-network-wait splash decision.
-        if (p.splashLastSeen) {
-          try {
-            const localTs = localStorage.getItem(LS_SPLASH_SEEN);
-            if (!localTs || Date.parse(p.splashLastSeen) > Date.parse(localTs)) {
-              localStorage.setItem(LS_SPLASH_SEEN, p.splashLastSeen);
-            }
-          } catch { /* best-effort — worst case this device just replays once more */ }
-        }
       }).catch(() => {});
       // PER-EVENT CO-HOST (026): make any invite to this person's confirmed
       // email theirs. It runs BESIDE the pull, never in front of it (a slow
@@ -16182,7 +16073,7 @@ export default function HostShellV2() {
                           : null;
                         return why ? <p className="grounding" style={{ margin: 'var(--sp-1) 0 0' }}>{why}</p> : null;
                       })()}
-                      {(editor === key || (isHero && !!wired && !decHeroActions)) && <div className="editor-slot">{dayKey ? toShellCta(<div className="actions-row"><button className="cta" onClick={() => setSheet(dayKeyTiles ? { kind: 'date' } : { kind: 'date', day: true })}>{PICK_THE_DAY}</button></div>) : renderEditor(a, { lit: isHero && shellOn })}</div>}
+                      {(editor === key || (isHero && !!wired && !decHeroActions)) && <div className="editor-slot">{dayKey ? toShellCta(<div className="actions-row"><button className="cta" data-pick-day onClick={() => setSheet(dayKeyTiles ? { kind: 'date' } : { kind: 'date', day: true })}>{PICK_THE_DAY}</button></div>) : renderEditor(a, { lit: isHero && shellOn })}</div>}
                       {decHeroActions}
                       <div className="actions-row" style={{ alignItems: 'center' }}>
                         {/* COI: the hero IS the action — RESOLVE IN PLACE, no "Take me to" (host
@@ -18262,7 +18153,7 @@ export default function HostShellV2() {
       {/* A plan that is over has no "N days to go" to greet: the welcome gate is for the plans ahead (owner 12/12/2026, fewer taps). */}
       {neuMode && !calmOpen && stage === 'plan' && (!(shellTabs || shellPane) || shellView === 'next') && neuPhoto.url && neuPhoto.on && <NeuAtmosphere url={neuPhoto.url} />}
       {neuMode && calmOpen && !isPast && stage === 'plan' && event && event.date && (
-        <NeuCalmEntry name={event.name || 'Your event'} onOpenItem={(item) => { closeCalm(); item.go(); }}
+        <NeuCalmEntry hold={splash === 'up'} name={event.name || 'Your event'} onOpenItem={(item) => { closeCalm(); item.go(); }}
           dateLabel={(() => { try { return new Date(event.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); } catch { return ''; } })()}
           days={(() => { try { const d = daysUntil(event.date); return Number.isFinite(d) ? d : null; } catch { return null; } })()}
           ask={heroAskText || null} onOpen={closeCalm} photo={neuPhoto}

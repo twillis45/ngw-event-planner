@@ -192,7 +192,9 @@ const firstRun = async (browser, w, h, hasTouch, { splash }) => {
   // A fresh profile: no event, not welcomed. Without the splash flag the boot
   // splash is up over the welcome; with it, the welcome itself is on screen.
   if (!splash) await page.addInitScript(() => localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()));
-  await page.goto('./?elegant=1');
+  // Held for the measurement: the splash of 12/26/2026 leaves after about 1.6s on every visit (the dark splash it replaced
+  // stayed 3.9s on a first run, which is what this used to lean on).
+  await page.goto('./?elegant=1' + (splash ? '&splashhold' : ''));
   await page.locator(splash ? '.splash' : '.content.welcome').first().waitFor({ state: 'visible', timeout: 15_000 });
   return { ctx, page };
 };

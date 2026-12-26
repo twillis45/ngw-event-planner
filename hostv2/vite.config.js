@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { HOSTV2_BASE } from './deployBase.mjs';
 import offlineShell from './src/offline/vitePluginOfflineShell.mjs';
 import { cspPlugin } from './cspPolicy.mjs';
+import { splashCss, splashStage, bootScript } from './src/splash.js';
+import { BRAND } from '../src/lib/brand.js';
 
 // ── __dirname, DERIVED RATHER THAN INHERITED ───────────────────────────────
 // This config is real ESM (hostv2 is "type": "module"), and Vite's planned
@@ -92,6 +94,26 @@ export default defineConfig(({ command, mode }) => {
       // The Content Security Policy, as a meta tag in the built index.html (SEC-4, 12/2/2026).
       cspPlugin(appEnv, command),
       react(),
+      // ── THE SPLASH'S FIRST PAINT (owner 12/26/2026) ─────────────────────
+      // Its markup, stylesheet and theme script come from src/splash.js, the same
+      // source the app's splash draws from. Listed before the offline shell, so
+      // splash-boot.js is in the bundle when the precache list is read.
+      {
+        name: 'ngw-splash',
+        transformIndexHtml: {
+          order: 'pre',
+          handler: (html) => html.replace('<!--ngw-splash-->', splashStage({ words: BRAND.wordmark, tag: BRAND.tagline }))
+            .replace('</head>', `<style>\n${splashCss()}\n</style>\n<script src="./splash-boot.js"></script>\n</head>`),
+        },
+        generateBundle() { this.emitFile({ type: 'asset', fileName: 'splash-boot.js', source: bootScript() }); },
+        configureServer(server) {
+          server.middlewares.use((req, res, next) => {
+            if (!(req.url || '').split('?')[0].endsWith('/splash-boot.js')) return next();
+            res.setHeader('Content-Type', 'text/javascript');
+            res.end(bootScript());
+          });
+        },
+      },
       // ── THE OFFLINE SHELL (host ruling 2026-09-27) ────────────────────
       // Emits sw.js with a precache manifest read off the bundle vite
       // actually produced. See src/offline/ — and read
