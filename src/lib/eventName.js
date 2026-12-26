@@ -14,13 +14,39 @@
 const STOP = /^(?:at|for|on|in|with|this|next|from|by|to|around|about|near|here|there|and|plus|w\/|@)$/i;
 const LEAD = /^(?:a|an|the|our|my|we're|were|we|i'm|im|i|having|hosting|throwing|planning|doing)$/i;
 const SMALL = /^(?:and|of|the|a|an|for|at|in|on|to|with|&)$/i;
+// Month and weekday words, whole or short. smartParseEvent's NOT_A_PLACE reads the two together.
+const MONTH_WORDS = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
+export const DAY_WORDS = 'mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?';
+export const DATE_WORDS = `${MONTH_WORDS}|${DAY_WORDS}`;
+const PARTS_OF_DAY = 'morning|afternoon|evening|night';
+// What, right after the occasion, is plainly WHEN: a month with its day number, a weekday with a date or a part of
+// the day, or today/tonight/tomorrow. A month or weekday on its own stays, since it can be part of a name
+// ("Aunt May", "Good Friday", "Taco Tuesday").
+const WHEN_RUN = new RegExp(
+  `^(?:(?:(?:${DAY_WORDS})\\.?,?\\s+)?(?:${MONTH_WORDS})\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?\\b`
+  + `|(?:${DAY_WORDS})\\.?,?\\s+(?:\\d{1,2}/\\d{1,2}\\b|(?:${PARTS_OF_DAY})(?=$|[,.;!]|\\s+(?:at|for|with|in|on|from|\\d|(?:${MONTH_WORDS})\\b)))`
+  + '|(?:today|tonight|tomorrow)\\b)', 'i');
+// A date from here on: "June 5", "June 2027", "June the 5th", "the 5th".
+const MONTH_DATE = new RegExp(`^(?:(?:${MONTH_WORDS})\\.?\\s+(?:the\\s+)?(?:\\d{1,2}(?:st|nd|rd|th)?|\\d{4})|the\\s+\\d{1,2}(?:st|nd|rd|th))\\b`, 'i');
+// After one of these a month is a name or part of a phrase: "Aunt May", "Mark & May", "Fourth of July".
+const MONTH_NAME_LEAD = /^(?:aunt|auntie|uncle|cousin|grandma|grandpa|nana|miss|mr|mrs|ms|dr|&|and|of)\.?$/i;
+const WEEKDAY = new RegExp(`^(?:${DAY_WORDS})$`, 'i');
+const PART_OF_DAY = new RegExp(`^(?:${PARTS_OF_DAY})$`, 'i');
+// A weekday after one of these is a name ("Taco Tuesday"), whatever the date.
+const NAMED_WEEKDAY_LEAD = /^(?:taco|easter|palm|good|black|fat|holy|super)$/i;
+// Words that only lead into a date ("early June", "the week of June 5"): they leave with it.
+const DATE_LEAD = /^(?:early|mid|late|sometime|around|the|end|start|beginning|middle|week|weekend|spring|summer|fall|autumn|winter)$/i;
+const OF_LEAD = /^(?:end|start|beginning|middle|week|weekend)$/i;
+const GATHERING = /^(?:party|gathering|get-together)$/i;
+// "sun", "mon"… for a "YYYY-MM-DD" date.
+const shortWeekday = (date) => new Date(date).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }).toLowerCase();
 const titleCase = (words) => words.map((w, i) => (i > 0 && SMALL.test(w) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
 
 // The phrase her sentence opens with, title-cased, and whether it says WHOSE
 // event it is ("Aunt Rosa's Thanksgiving Dinner"): a possessive before the
 // occasion. A possessive after the occasion ("Game night Vida's house") ends
 // the phrase, as before. '' when it does not name the occasion.
-function phraseOf(sentence, occasion) {
+function phraseOf(sentence, occasion, date = '') {
   const words = String(sentence || '').replace(/[“”"]/g, '').trim().split(/\s+/).filter(Boolean);
   // It must name the occasion: share a word with it (Thanksgiving, Game, Crab…).
   const straight = (x) => x.toLowerCase().replace(/’/g, "'");
@@ -30,6 +56,7 @@ function phraseOf(sentence, occasion) {
   while (i < words.length && LEAD.test(words[i].replace(/[,.;:!?]+$/, ''))) i += 1;
   const out = [];
   let whose = false;
+  const start = i;
   for (; i < words.length && out.length < 5; i += 1) {
     const raw = words[i];
     const w = raw.replace(/[,.;:!?()]+$/, '');
@@ -41,6 +68,33 @@ function phraseOf(sentence, occasion) {
     }
     out.push(w);
     if (raw !== w) break;   // punctuation ends the phrase
+  }
+  // ── WHERE A NAME ENDS (one rule, 12/26/2026): where her date begins. The date begins at a month with its number,
+  // "the 5th", today/tonight/tomorrow, or a weekday with a date or part of day right after the occasion, and it takes
+  // the words that only lead into it. Only AFTER the occasion: "Sunday brunch" keeps its day.
+  const heads = (w) => names(w) || GATHERING.test(w);
+  const ofLead = (j) => /^of$/i.test(out[j - 1]) && j > 1 && OF_LEAD.test(out[j - 2]);
+  let cut = 1;
+  for (; cut <= out.length; cut += 1) {
+    const rest = words.slice(start + cut).join(' ');
+    const prev = out[cut - 1];
+    if (MONTH_DATE.test(rest) && (!MONTH_NAME_LEAD.test(prev) || ofLead(cut))) break;
+    if (cut < out.length && names(prev) && !(NAMED_WEEKDAY_LEAD.test(prev) && WEEKDAY.test(out[cut])) && WHEN_RUN.test(rest)) break;
+  }
+  if (cut <= out.length) {
+    while (cut > 1) {
+      if (ofLead(cut)) cut -= 2;
+      else if (DATE_LEAD.test(out[cut - 1]) && !names(out[cut - 1])) cut -= 1;
+      else break;
+    }
+    out.length = Math.max(cut, 1);
+  }
+  // A weekday that is not her date's is never in the name: "brunch party Sunday Dec 30" is a Wednesday.
+  if (date) {
+    let k = out.length - 1;
+    if (k > 0 && PART_OF_DAY.test(out[k])) k -= 1;
+    if (k > 0 && WEEKDAY.test(out[k]) && heads(out[k - 1]) && !NAMED_WEEKDAY_LEAD.test(out[k - 1])
+      && out[k].slice(0, 3).toLowerCase() !== shortWeekday(date)) out.length = k;
   }
   if (!out.length || (occ.length && !out.some(names))) return { phrase: '', whose: false };
   // "Aunt Rosa's" alone is whose, not what: the occasion must follow it.
@@ -56,12 +110,12 @@ export function occasionPhraseFrom(sentence, occasion) {
  * eventNameFrom({ sentence, honoree, hostName, milestoneName, phraseIsStale }) →
  *   { name, placeholder } — placeholder is true when nothing she said named it.
  */
-export function eventNameFrom({ sentence = '', honoree = '', hostName = '', milestoneName = '', phraseIsStale = false } = {}) {
+export function eventNameFrom({ sentence = '', honoree = '', hostName = '', milestoneName = '', phraseIsStale = false, date = '' } = {}) {
   const occasion = String(milestoneName || '').trim() || 'Event';
   // HER WORDS NAME IT (owner ruling, 11/24/2026): "Aunt Rosa's Thanksgiving
   // Dinner for 14" is "Aunt Rosa's Thanksgiving Dinner", not the honoree plus
   // the type ("Aunt Rosa’s Thanksgiving Hosting").
-  const { phrase: own, whose } = phraseOf(sentence, occasion);
+  const { phrase: own, whose } = phraseOf(sentence, occasion, date);
   if (whose) return { name: own, placeholder: false };
   if (String(honoree || '').trim()) return { name: `${String(honoree).trim()}’s ${occasion}`, placeholder: false };
   if (String(hostName || '').trim()) return { name: `${String(hostName).trim()}’s ${occasion}`, placeholder: false };

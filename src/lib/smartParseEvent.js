@@ -10,6 +10,7 @@
 // the host to pick a real day from (see HostShellV2.jsx's date editor) rather
 // than guessing a specific day and silently committing it.
 
+import { DATE_WORDS } from './eventName';
 import { readIntlDestination } from './intlDestination';
 import { ALL_PLAYBOOKS } from './playbooks';
 import { matchVacationArea } from './vacationAreas';
@@ -65,7 +66,7 @@ const NOT_A_GROUP_TRIP = /\b(?:business|work|field|school|class|day|shopping|gro
 // matcher runs ~100 lines ABOVE the old declaration, so referencing it there
 // was a temporal-dead-zone throw and it simply had no guard. That is how
 // "40 guests in the Maryland/DC area" committed `venueCity: "the"`.
-const NOT_A_PLACE = /^(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?|the|our|my|zoom)$/i;
+const NOT_A_PLACE = new RegExp(`^(?:${DATE_WORDS}|the|our|my|zoom)$`, 'i');
 
 // "Day Party" strips to "day" in the name fallback below, and "day" is inside
 // every named day: "Memorial Day weekend camping trip" was a Day Party (audit
