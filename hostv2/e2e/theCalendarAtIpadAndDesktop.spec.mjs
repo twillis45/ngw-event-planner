@@ -43,8 +43,8 @@ for (const vp of [D, IL]) {
     await expect(page.locator('[data-cal-month]')).toBeVisible();
     const cell = await rect(page.locator('.cal-cell').first());
     expect(cell.h).toBe(TOK.size.dayCell);
-    if (vp.name === 'D') expect(cell.w, 'a day is the token size').toBe(TOK.size.dayCell);
-    else expect(cell.w, 'on the narrower iPad plate a day gives way, never past the token').toBeLessThanOrEqual(TOK.size.dayCell);
+    // A day gives way on the narrower plate, never past the token and never under 36, on the desktop as on the iPad (owner 12/26/2026, ruling 3: 52 at 1440 since the 470px middle plate).
+    expect(cell.w, 'a day is never past the token').toBeLessThanOrEqual(TOK.size.dayCell);
     expect(cell.w).toBeGreaterThanOrEqual(36);
     const cols7 = await page.locator('[data-cal-month] .cal-row').nth(1).locator('.cal-cell').evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().left))).size);
     expect(cols7).toBe(7);
