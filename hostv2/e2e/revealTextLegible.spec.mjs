@@ -61,8 +61,9 @@ for (const theme of ['dark', 'light']) {
     });
 
     // Premise: the walk found the roles this spec exists for.
+    // UPDATED 12/25/2026 (owner approved): rv-slabel only wraps rv-stitle and rv-sstate since 12/11/2026, so the title is named.
     const names = rows.map((r) => r.what).join('\n');
-    for (const role of ['rv-seyebrow', 'rv-sname', 'rv-slabel', 'rv-sprov', 'cta "Open your plan"', 'cta "Change an answer"']) {
+    for (const role of ['rv-seyebrow', 'rv-sname', 'rv-stitle', 'rv-sprov', 'cta "Open your plan"', 'cta "Change an answer"']) {
       expect(names, `premise: ${role} is on the reveal`).toContain(role);
     }
     for (const r of rows) expect(r.ratio, `${r.what} (${theme})`).toBeGreaterThanOrEqual(r.floor);

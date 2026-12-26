@@ -39,5 +39,7 @@ test('the guest sheet reads Standard for no pick, offers no "not answered", and 
     const sel = await pickFor(id, name);
     await expect(sel, name + ' reads ' + want).toHaveValue(want);
     await expect(sel.locator('option'), 'no "not answered" entry').not.toContainText(['Meal not answered']);
+    // UPDATED 12/25/2026 (owner approved): where the guest's sheet draws over the list (12/15/2026), close it before the next guest; a side pane ignores this.
+    await page.keyboard.press('Escape');
   }
 });

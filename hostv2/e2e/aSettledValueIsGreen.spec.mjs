@@ -136,6 +136,9 @@ test('the space sheet: a covered piece of gear is settled and green, one still n
   // Space is a part page; its sheet is ⋯ "Everything on one page" (flip triage C3).
   await openPartMore(page, 'space', 'Everything on one page');
   await sheetSettled(page);
+  // UPDATED 12/25/2026 (owner approved): under 700 wide the rebuilt sheet keeps the supply rows behind "All supplies" (12/18/2026).
+  const all = page.locator('.sheet').last().locator('[data-supplies-toggle]');
+  if (await all.isVisible()) await all.click();
   const before = await readValues(page);
   const covered = before.filter((v) => /^covered/.test(v.text));
   expect(covered.length, before.map((v) => `${v.label}=${v.text}`).join(' | ')).toBeGreaterThan(0);
