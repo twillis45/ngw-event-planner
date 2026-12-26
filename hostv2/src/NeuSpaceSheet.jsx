@@ -15,7 +15,7 @@ import { Glyph } from './glyphs';
 import { helperWord } from '@app/lib/helperResponsibility';
 import BringerPicker from './BringerPicker';
 import { spaceWaiting } from '@app/lib/spaceWaiting';
-import { Eyebrow, BigValue } from './parity/askKit';
+import { BigValue } from './parity/askKit';
 import './space-sheet.css';
 
 const Chev = () => <Glyph name="chevron" size={12} className="fstat-chev" />;
@@ -82,7 +82,6 @@ export default function NeuSpaceSheet({
     <div className="nsp-cols" data-space-cols>
       <div className="nsp-col nsp-col-wait">
         <div className="panel nsp-hero" data-space-hero data-space-sheet>
-          <Eyebrow>Waiting on</Eyebrow>
           <BigValue valueProps={{ 'data-space-open': w.open }}>{w.open ? `${w.open} open` : 'Nothing waiting'}</BigValue>
         </div>
 

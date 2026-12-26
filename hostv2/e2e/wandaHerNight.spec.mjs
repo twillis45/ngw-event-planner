@@ -114,7 +114,7 @@ test('P0-14: Space does not ask for an address the board calls handled', async (
   await settled(page);
   const t = await bodyText(page);
   expect(t).not.toMatch(/Add the address so guest directions are exact/);
-  expect(t).toMatch(/Waiting on/);   // UPDATED 12/18/2026: the sheet leads with Waiting on and no longer prints the place (was /Guests are sent to Freedom Hall at VFW Post 1847/)
+  await expect(page.getByRole('region', { name: 'Waiting on', exact: true })).toBeVisible();   // UPDATED 12/18/2026: the sheet leads with Waiting on and no longer prints the place (was /Guests are sent to Freedom Hall at VFW Post 1847/)
 });
 
 test('P1-2: the Venue sheet does not re-ask about a booked hall, and Save is not lit', async ({ page }) => {

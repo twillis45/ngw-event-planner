@@ -32,7 +32,8 @@ const openSpace = async (page) => {
   // Space is a part page (the default since 12/1/2026); the sheet with its place
   // check is ⋯ "Everything on one page". No-op on ?parts=old.
   await openPartMore(page, 'space', 'Everything on one page');
-  await expect(page.locator('.sheet').getByText(/^Waiting on$/i).first()).toBeVisible();
+  // UPDATED 12/25/2026 (owner approved): the sheet has no "Waiting on" eyebrow; the Waiting on list is still named, and is the locator.
+  await expect(page.locator('.sheet').getByRole('region', { name: 'Waiting on', exact: true })).toBeVisible();
   await settled(page);
   return partSurface(page);
 };
@@ -40,7 +41,8 @@ const openSpace = async (page) => {
 test('the hero speaks to what is waiting, and does not repeat the place', async ({ page }) => {
   const sheet = await openSpace(page);
   const text = (await sheet.textContent()).replace(/\s+/g, ' ');
-  expect(text).toMatch(/Waiting on/);
+  await expect(sheet.getByRole('region', { name: 'Waiting on', exact: true })).toBeVisible();
+  await expect(sheet.getByText(/^Waiting on$/i), 'no "Waiting on" eyebrow (owner 12/25/2026)').toHaveCount(0);
   expect(text).not.toMatch(/\d of \d set/);   // the place block ("6 of 6 set") is not on this sheet any more
   expect(text).not.toMatch(/No helpers yet/i);
   expect(text).not.toMatch(/The 271 Whitaker/);
