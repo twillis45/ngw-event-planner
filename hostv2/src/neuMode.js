@@ -15,9 +15,11 @@ import { planPartsOpenName } from '@app/lib/planProgress';
 import { actionIsLate } from '@app/lib/actionReason';
 import { daysUntil } from '@app/lib/dates';
 import { doneOf } from '@app/lib/cueDone';
+import { IOS_APP } from '@app/lib/nativeBuild';
 
-/** True only when the link asks for the depth look (?neu=1). */
-export function neuOn(search) {
+/** True when the link asks for the depth look (?neu=1), and always in the iOS app, which has no link (owner 12/26/2026). */
+export function neuOn(search, iosApp = IOS_APP) {
+  if (iosApp) return true;
   try { return new URLSearchParams(search || '').get('neu') === '1'; } catch { return false; }
 }
 
