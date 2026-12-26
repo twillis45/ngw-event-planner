@@ -21,6 +21,9 @@
 // goes back into the page's flow until the keyboard closes. Measured on the
 // page, no pixel written.
 //
+// ANSWERS UNDER THE FIELD that a centered field would leave under the keyboard
+// (a small phone) pull the field up instead, as far as its scroller's top.
+//
 // A FIELD TALLER THAN THE ROOM shows its end while she types at the end. Typing
 // higher up, nothing here scrolls it: the browser keeps the caret in sight. A
 // change of the room (the keyboard, a turn, another field) centers it again.
@@ -97,7 +100,17 @@ export function watchKeyboardSight(win = typeof window === 'undefined' ? null : 
       el.style.scrollMarginBottom = '';
       show(el, 'center');
     }
-    if (atEnd(el) && el.getBoundingClientRect().bottom > (vv() ? vv().offsetTop : 0) + visible() + 0.5) show(el, 'end');
+    const foot = (vv() ? vv().offsetTop : 0) + visible();
+    if (atEnd(el) && el.getBoundingClientRect().bottom > foot + 0.5) show(el, 'end');
+    showAnswers(el, foot);
+  }
+  // Answers below a centered field can run under the keyboard: move up by what is hidden, never past the field's scroller's top.
+  function showAnswers(el, foot) {
+    const block = el.closest('[data-kb-block]');
+    const over = block ? block.getBoundingClientRect().bottom - foot : 0;
+    let sc = el.parentElement;
+    while (sc && !(sc.scrollHeight > sc.clientHeight && /auto|scroll/.test(win.getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+    if (over > 0 && sc) sc.scrollTop += Math.min(over, el.getBoundingClientRect().top - sc.getBoundingClientRect().top);
   }
   const later = () => win.requestAnimationFrame(center);
   const grown = win.ResizeObserver ? new win.ResizeObserver(later) : null;
