@@ -103,3 +103,42 @@ describe('everything else matches as the name ladder does', () => {
     expect(matchGuestIndexByName(rows('Ray Smith Sr'), 'Ray Smith Jr.')).toBe(-1);
   });
 });
+
+describe('a passed-over reply reaches by contact only a row with her first name', () => {
+  const contact = { email: 'h@example.com', phone: '555-010-0101' };
+  test.each([
+    ['Maria Lopez', ['Maria Chen'], 'Bob Lee'],
+    ['John Smith Jr', ['John Smith Sr'], 'Linda Smith'],
+    ['Maria Lopez', ['Maria Chen'], 'Борис Ким'],
+  ])('%s never takes %s’s neighbor on a shared email or phone', (name, others, holder) => {
+    for (const key of ['email', 'phone']) {
+      const list = [...rows(...others), { id: 'h', name: holder, rsvp: 'Yes', allergens: ['peanut'], [key]: contact[key] }];
+      expect(hit(list, name, { [key]: contact[key] })).toBeNull();
+      const reply = { name, rsvp: 'No', allergens: ['egg'], [key]: contact[key] };
+      const { guests, added } = mergeGuestReplies(list, [reply]);
+      expect(guests[list.length - 1]).toBe(list[list.length - 1]);
+      expect(added).toBe(1);
+      const gone = mergeGuestReplies(list, [{ ...reply, withdrawn: true }]);
+      expect(gone.guests[list.length - 1]).toBe(list[list.length - 1]);
+    }
+  });
+
+  test('her first name on that row still finds it, unless Jr and Sr clash', () => {
+    const other = [{ id: 'c', name: 'Maria Chen' }, { id: 'o', name: 'Maria Ortiz', email: contact.email }];
+    expect(hit(other, 'Maria Lopez', { email: contact.email })).toBe('Maria Ortiz');
+    const sr = [{ id: 'c', name: 'John Adams' }, { id: 's', name: 'John Smith Sr', email: contact.email }];
+    expect(hit(sr, 'John Smith Jr', { email: contact.email })).toBeNull();
+  });
+});
+
+describe('a last name spaced differently is the same last name', () => {
+  test.each([
+    ['Maria Delacruz', 'Maria De La Cruz'],
+    ['Maria De La Cruz', 'Maria Delacruz'],
+    ['Anna Vandyke', 'Anna Van Dyke'],
+    ['John McDonald', 'John Mc Donald'],
+    ['Maria Anne Delacruz', 'Maria De La Cruz'],
+  ])('%s is %s', (name, row) => {
+    expect(hit(rows(row), name)).toBe(row);
+  });
+});

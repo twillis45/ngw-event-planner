@@ -212,14 +212,18 @@ function personOn(name) {
 }
 
 // Accents and letters like ø are not a difference; an initial fits its name.
-const sameWord = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }) === 0
+const sameLetters = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }) === 0;
+const sameWord = (a, b) => sameLetters(a, b)
   || (a.length === 1 && b.startsWith(a)) || (b.length === 1 && a.startsWith(b));
 const jrAgainstSr = (a, b) => !!(a && b && a.suffix && b.suffix && a.suffix !== b.suffix);
 const hasLastName = (p, of) => of.rest.length > 0 && p.rest.some((w) => sameWord(w, of.rest[of.rest.length - 1]));
+// The words a name ends in, run together: "De La Cruz" reads as "Delacruz".
+const endings = (p) => p.rest.map((_, i) => p.rest.slice(i).join(''));
+const sameEnding = (a, b) => endings(a).some((x) => endings(b).some((y) => sameLetters(x, y)));
 // Neither last name appears anywhere in the other name. A middle name, a
 // second surname or a missing one is not a different person.
 const clearlyDifferent = (a, b) => jrAgainstSr(a, b)
-  || (a.rest.length > 0 && b.rest.length > 0 && !hasLastName(a, b) && !hasLastName(b, a));
+  || (a.rest.length > 0 && b.rest.length > 0 && !hasLastName(a, b) && !hasLastName(b, a) && !sameEnding(a, b));
 const wordsOf = (p) => p.all.join(' ');
 
 /** matchGuestIndexByName for a guest's reply: her exact full-name row beats a
@@ -261,12 +265,17 @@ export function replyGuestMatch(guests, sub) {
   }
   const byName = replyNameIndex(list, sub && sub.name);
   if (byName >= 0) return { ix: byName, by: 'name' };
-  // A shared household contact never carries a Jr's reply to a Sr, or back, nor
-  // moves a reply whose name row was passed over onto a row naming several.
+  // A shared household contact never carries a Jr's reply to a Sr, or back. A
+  // reply whose name row was passed over reaches only one person with her first
+  // name (a married name), never whoever else shares that email or phone.
   const typed = personOn(sub && sub.name);
   const passed = !!typed && matchGuestIndexByName(list, sub.name) >= 0;
+  const herFirst = (g) => {
+    const p = personOn(g.name);
+    return !!p && sameLetters(typed.first, p.first);
+  };
   const theirs = (ix) => ix >= 0 && !jrAgainstSr(typed, personOn(list[ix].name))
-    && !(passed && MANY_PEOPLE.test(list[ix].name));
+    && (!passed || herFirst(list[ix]));
   const email = emailKey(sub && sub.email);
   const byEmail = oneRowWith(list, (g) => emailKey(g.email), email);
   if (theirs(byEmail)) return { ix: byEmail, by: 'contact' };
