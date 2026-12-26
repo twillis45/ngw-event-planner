@@ -1,7 +1,7 @@
 // ─── INVITE RULES IN THE INVITE STEP (owner-approved renders 10a/10b, 11/24/2026)
 //
 // The invite rules (plus-ones, kids, collecting mailing addresses, the gift
-// note) are one component, rendered in "Before your invite goes out" and in
+// note) are one component, rendered in "Before you invite" and in
 // the guest list, writing the same event fields with the values the RSVP page
 // already reads. Plain labels, one wording. Chips are outlined; the selected
 // one has a green outline and a check, and no fill. In the guest list they are

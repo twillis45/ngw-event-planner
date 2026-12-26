@@ -2398,7 +2398,7 @@
    "where": "Before it can go out: the day, the time, the place, the name, the street address",
    "anchor": {
     "file": "src/HostShellV2.jsx",
-    "contains": "Before your invite goes out"
+    "contains": "Before you invite"
    },
    "reach": {
     "file": "../src/guestsKit/InvitePage.jsx",

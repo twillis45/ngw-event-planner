@@ -326,10 +326,10 @@
     },
     {
       "id": "invite-check",
-      "feature": "Before your invite goes out: what's missing",
+      "feature": "Before you invite: what's missing",
       "anchor": {
         "file": "src/HostShellV2.jsx",
-        "contains": "Before your invite goes out"
+        "contains": "Before you invite"
       },
       "home": "invitePage",
       "where": "Before it can go out: the day, the arrival time and the place, asked at the top of the invite page before \"Looks good\""

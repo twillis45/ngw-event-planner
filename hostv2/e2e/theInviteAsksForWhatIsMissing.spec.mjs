@@ -1,7 +1,7 @@
 // ─── THE INVITE ASKS FOR WHAT IS MISSING FIRST (owner, 11/19/2026) ───────────
 // "Before sending invites app should verify if the important info is included."
 // An invite needs the day, the hour the HOST set, and the place. With any of them
-// missing, "Invite your guest list" opens "Before your invite goes out" instead
+// missing, "Invite your guest list" opens "Before you invite" instead
 // of the draft: nothing to send until each is added there. Then "Write the
 // invite" writes it with them.
 //
@@ -38,7 +38,7 @@ test('a missing place and an unconfirmed time are asked for before the invite is
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, EVENT);
-  // The old "Before your invite goes out" sheet, kept behind ?parts=old. With
+  // The old "Before you invite" sheet, kept behind ?parts=old. With
   // the part pages on (the default since 12/1/2026) the door is the Guests
   // kit's Your invite page, whose own check is tested below.
   await page.goto(`${BASE}?elegant=1&parts=old`);
@@ -55,7 +55,7 @@ test('a missing place and an unconfirmed time are asked for before the invite is
 
   const check = page.locator('[data-invite-check]');
   await expect(check).toBeVisible({ timeout: 10_000 });
-  await expect(partTitle(page)).toHaveText('Before your invite goes out');
+  await expect(partTitle(page)).toHaveText('Before you invite');   // the sheet's title (owner 12/26/2026, ruling 9)
   await expect(check.locator('[data-invite-check-item="date"]')).toHaveAttribute('data-ok', '1');
   await expect(check.locator('[data-invite-check-item="time"]')).toHaveAttribute('data-ok', '0');
   await expect(check.locator('[data-invite-check-item="place"]')).toHaveAttribute('data-ok', '0');
