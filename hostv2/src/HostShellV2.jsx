@@ -150,6 +150,7 @@ import { guestPathState, inviteSentLabel } from '@app/lib/guestPath';
 import NeuCalmEntry, { CALM_SEEN_KEY } from './NeuCalmEntry.jsx';
 import { splashStage } from './splash.js';
 import { liftSplash } from './splashLift.js';
+import { splashDue, markSplashShown } from './splashDue.js';
 import NEU_TOKENS from './neuTokens.json';
 import NeuStuck, { STUCK_LABEL } from './NeuStuck.jsx';
 import { plateSectionsFor, RAIN_LABEL, rainSizedLabel, daysPlanLabel } from './plateSections.js';
@@ -1661,8 +1662,9 @@ export default function HostShellV2() {
   // A blue dot, the name forms around it, the cover lifts and the dot drops to the first screen's light. 'up' → 'leaving'
   // (the lift, src/splashLift.js) → 'gone' (unmounted). The app renders BENEATH it the whole time. Any tap or key ends it
   // early. It lives in this component only, so the guest and helper pages (routed in main.jsx) can never show it.
-  // The stay cockpit hands the shell back in the same session (main.jsx __ngwEnterShell): the splash already played.
-  const [splash, setSplash] = useState(() => (typeof window !== 'undefined' && window.__ngwNoSplash ? 'gone' : 'up'));
+  // Once a browser session and never on a day of the event (src/splashDue.js; the first paint reads the same rule). The stay
+  // cockpit hands the shell back in the same session (main.jsx __ngwEnterShell): the splash already played.
+  const [splash, setSplash] = useState(() => (typeof window !== 'undefined' && (window.__ngwNoSplash || !splashDue(window)) ? 'gone' : 'up'));
   // THE CALM ENTRY (canvas 06 / QE; owner 12/9 1:45 PM): behind ?neu=1, once per visit, before the plan.
   const [calmOpen, setCalmOpen] = useState(() => { try { return sessionStorage.getItem(CALM_SEEN_KEY) !== '1'; } catch { return true; } });
   const closeCalm = useCallback(() => { setCalmOpen(false); try { sessionStorage.setItem(CALM_SEEN_KEY, '1'); } catch { /* a convenience only */ } }, []);
@@ -1812,10 +1814,17 @@ export default function HostShellV2() {
   const shellOn = shellTabs || shellSide || shellPane;
   useEffect(() => {
     if (splash === 'up') {
+      markSplashShown(window);
       let reduced = false;
       try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { reduced = false; }
-      splashTimer.current = setTimeout(endSplash, splashHold ? 600000 : NEU_TOKENS.motion.dur[reduced ? 'splashHoldReduced' : 'splashHold']);
-      return () => clearTimeout(splashTimer.current);
+      // The hold is counted from the cover's second frame, not from this effect: the app's mount can still be running (measured
+      // 1.0 to 1.7s on a loaded machine), and a timer set now would spend the whole hold before anything is painted.
+      let frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          splashTimer.current = setTimeout(endSplash, splashHold ? 600000 : NEU_TOKENS.motion.dur[reduced ? 'splashHoldReduced' : 'splashHold']);
+        });
+      });
+      return () => { cancelAnimationFrame(frame); clearTimeout(splashTimer.current); };
     }
     if (splash === 'leaving') return liftSplash(splashRef.current, { quick: splashSkipped.current, onDone: () => setSplash('gone') });
     return undefined;
