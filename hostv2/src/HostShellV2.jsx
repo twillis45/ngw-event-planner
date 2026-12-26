@@ -1566,6 +1566,8 @@ export default function HostShellV2() {
   // of orientation instead of cold-landing inside a sample event. Decision
   // logic lives in lib/welcomeGate (pure, unit-tested); clearing LS_WELCOMED
   // re-arms it for a host who still has no real events.
+  // She tapped "Explore a sample first" (kept here too: private mode stores nothing).
+  const [choseSample, setChoseSample] = useState(false);
   const [welcome, setWelcome] = useState(() => {
     // ?welcome=1 forces the gate for review on any device (host request:
     // "make sure the splash gets me here" — on a device with stored events
@@ -1606,7 +1608,9 @@ export default function HostShellV2() {
     // actually created (the creation commit below); only "Explore a sample" marks it now.
     if (dest !== 'create') { try { localStorage.setItem(LS_WELCOMED, '1'); } catch { /* private mode — shows again next load, never blocks */ } }
     setWelcome(false);
+    setSheet(null); setPaletteOpen(false);
     if (dest === 'create') setStage('create');
+    else { setChoseSample(true); setStage('plan'); setPlanView('next'); }
   };
   // THE ONE SIGN-OUT (real-delivery run 12/1/2026, bug 4): You & settings'
   // "Sign out" and the welcome's call this, so there is one path and one set of
@@ -1623,6 +1627,7 @@ export default function HostShellV2() {
   const openAccountFromWelcome = () => {
     sheetFromWelcome.current = true;
     setWelcome(false);
+    setStage('create'); // behind her account: Create, never the sample under the welcome
     setSheet({ kind: 'settings', account: true });
   };
   // Host report 2026-09-13: "when in an event need to create new events on
@@ -2502,6 +2507,12 @@ export default function HostShellV2() {
   // because the throwing operand is unreachable until the state that reaches it
   // exists. Keep this above `base`.
   const [hydratedEvents, setHydratedEvents] = useState([]);
+  // NO PLAN YET: nothing of hers and no sample chosen, the welcome's own rule
+  // read live. The shell is mounted on a sample regardless, so while this holds
+  // nothing draws or records it (e2e aNewHostSeesNoStrangersPlan): "Start my
+  // event" lifts the welcome without choosing it.
+  const noPlanYet = shouldShowWelcome({ appEvents: [...APP_EVENTS, ...hydratedEvents], customEvent: customs[0] || null,
+    welcomed: choseSample || (() => { try { return localStorage.getItem(LS_WELCOMED) === '1'; } catch { return false; } })() });
 
   // Created events resolve from LIVE state first (the ALL_SAMPLES copy is a
   // load-time snapshot); they store themselves whole, so no patch overlay.
@@ -4425,7 +4436,7 @@ export default function HostShellV2() {
     // checklist and default start time before the host had touched the screen.
     // Nothing the host does reaches this while the gate is up — the state still
     // updates in memory; only the record of "working on the sample" is withheld.
-    if (welcome) return { ok: true };
+    if (welcome || noPlanYet) return { ok: true };
     try {
       const serialized = JSON.stringify(nextPatch);
       if (localStorage.getItem(LS_PATCH(eventId)) !== serialized) {
@@ -4540,10 +4551,10 @@ export default function HostShellV2() {
     || REAL_EVENTS.some(e => e && e.id === eventId)
     || hydratedEvents.some(e => e && e.id === eventId);
   useEffect(() => {
-    if (welcome) return;
+    if (welcome || noPlanYet) return;
     if (stage === 'create' && !eventIsTheHostsOwn) return;
     if (eventId) { try { localStorage.setItem(LS_LAST_EVENT, eventId); } catch {} }
-  }, [eventId, welcome, stage, eventIsTheHostsOwn]);
+  }, [eventId, welcome, noPlanYet, stage, eventIsTheHostsOwn]);
   useEffect(() => { appRef.current?.scrollTo({ top: 0 }); }, [stage, eventId]);
   // A QUESTION OPENS WITH ITS ANSWERS CLEAR OF THE BAR (live check 12/5/2026).
   // On a phone, a long name (three lines), the sign-in row or a short screen
@@ -4931,6 +4942,7 @@ export default function HostShellV2() {
         || synced.length > 0;
       if (!ownLeft) {
         try { localStorage.removeItem(LS_WELCOMED); } catch { /* private mode — the gate still shows now */ }
+        setChoseSample(false);
         setWelcome(true);
       }
     }
@@ -4980,6 +4992,7 @@ export default function HostShellV2() {
       switchEvent(to);
       if (!(next.length || REAL_EVENTS.some(e => e && e.id !== id) || synced.length > 0)) {
         try { localStorage.removeItem(LS_WELCOMED); } catch { /* private mode — the gate still shows now */ }
+        setChoseSample(false);
         setWelcome(true);
       }
     }
@@ -6586,7 +6599,7 @@ export default function HostShellV2() {
       // caterer." while the welcome screen was still up — the sample's task,
       // announced in the one piece of chrome the overlay cannot cover, and
       // the first thing a screen reader says on a brand-new device.
-      if (welcome) document.title = base;
+      if (welcome || noPlanYet) document.title = base;
       else if (stage === 'plan' && askMode && heroAskText) document.title = heroAskText + ' — ' + base;
       // Not "All quiet" while steps are past due (owner screenshot 11/18/2026:
       // the tab read "All quiet" over "8 things are past due"). mayBeCalm is the
@@ -6595,7 +6608,7 @@ export default function HostShellV2() {
       else document.title = base;
     } catch { /* title is cosmetic */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stage, askMode, listIsCalm, mayBeCalm, heroAskText, queue.length && queue[0] && queue[0].id, event.id, welcome]);
+  }, [stage, askMode, listIsCalm, mayBeCalm, heroAskText, queue.length && queue[0] && queue[0].id, event.id, welcome, noPlanYet]);
   useEffect(() => {
     try {
       const crit = queue.filter(a => a && a.level === 'critical').length;
@@ -6700,7 +6713,7 @@ export default function HostShellV2() {
       // host tapped anything — and worse than a stray key, it would have made
       // their FIRST real visit to that sample look like a return, because the
       // snapshot is the anti-repeat basis for "since you were last here".
-      if (welcome) return;
+      if (welcome || noPlanYet) return;
       const prev = readReturnSnapshot(event.id);
       const n = deriveReturnNarration(event, prev);
       writeReturnSnapshot(event.id, buildReturnSnapshot(event));
@@ -6720,7 +6733,7 @@ export default function HostShellV2() {
         setReturnLine(n);
       } else setReturnLine(null);
     } catch { setReturnLine(null); }
-  }, [event.id, welcome]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [event.id, welcome, noPlanYet]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [lens, setLens] = useState('all');
   const lensSet = [...new Set(queue.map(a => DOMAIN_LENS[a.domain] || 'Plan'))];
@@ -7004,8 +7017,8 @@ export default function HostShellV2() {
   // The Day wore the bare brand). Declared after the ask's title effect above so it wins for the three places that are not the ask.
   const shellPlaceName = shellTabs || quietPane ? (SHELL_TABS.find((t) => t[0] === shellView) || [])[1] : null;
   useEffect(() => {
-    try { if (!welcome && shellPlaceName && shellView !== 'next') document.title = shellPlaceName + ' — ' + BRAND.full; } catch { /* title is cosmetic */ }
-  }, [shellView, shellPlaceName, welcome, heroAskText, mayBeCalm, askMode]);
+    try { if (!welcome && !noPlanYet && shellPlaceName && shellView !== 'next') document.title = shellPlaceName + ' — ' + BRAND.full; } catch { /* title is cosmetic */ }
+  }, [shellView, shellPlaceName, welcome, noPlanYet, heroAskText, mayBeCalm, askMode]);
   // NOTHING RESTS UNDER THE BOTTOM BAR (live check of v2026.12.04.12): the
   // phone's bar took the lit button and left its partners ("Change the
   // budget", "Mark done") at the page's foot, which IS the bar's top edge, so
@@ -13765,7 +13778,7 @@ export default function HostShellV2() {
   // exits — both land in the existing shell (the Create smart input, or the
   // sample event exactly as it behaves today). No appbar, no dock: nothing to
   // wander into before the one decision this screen asks for.
-  if (welcome) {
+  if (welcome || (noPlanYet && (stage !== 'create' || paletteOpen || (sheet && sheet.kind !== 'settings')))) {
     // data-rail is "0" throughout this gate. The attribute means "a rail is up",
     // and welcome deliberately has no appbar and no dock — nothing to wander
     // into before the one decision it asks for. Reporting 1 with no rail
@@ -14076,7 +14089,7 @@ export default function HostShellV2() {
               the approved renders): her plan's name opens her plans (the one
               door, with + New plan and Rename), and Find is the same palette
               ⌘K and / open. They were "This event" and "Search" further down. */}
-          {shellOn && (
+          {shellOn && !noPlanYet && (
             <div className="srail-g srail-head" key="__plan">
               <button type="button" className="srail-row srail-plan" data-shell-plan data-shell-row aria-haspopup="dialog"
                 aria-labelledby={'side-plan-name' + (shellSideWhen ? ' side-plan-when' : '') + ' side-plan-ctx'} title={String(event.name || '').trim()}
@@ -14134,8 +14147,8 @@ export default function HostShellV2() {
               ))}
             </div>
           )}
-          {shellPane && sideNow()}
-          {(() => {
+          {!noPlanYet && shellPane && sideNow()}
+          {!noPlanYet && (() => {
             // ONE LIST (src/planDoors.js): in the depth look the tiles are the Your plan page's own list, every group, same order, same keys; More opens
             // the page's More. Anywhere else the rail keeps its groups as they were.
             const railTiles = neuMode && shellOn && !!shellRibbon && !dayHero && !isPast;
