@@ -269,8 +269,9 @@
 .stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"] #app .board[data-shell-view="next"] > #neu-vp-rail{ box-sizing:border-box; margin:0 !important; position:sticky; top:0; height:calc(100dvh - 2 * var(--neu-panel-top)); overflow:hidden auto; padding:var(--neu-sp-pad) !important; border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); }
 /* ── WITHOUT THE SIDEBAR: ONE PLATE, ONE TOP LINE (owner 12/25/2026, option A) ──
    The scroller of every screen IS its plate and starts on one line; the way back, the page's name and its keys stand above it, outside the
-   scroller. The line is two tap rows plus a rem step, so it grows with the reader's text size. Next step keeps its own head (owner 12/1, 12/25). */
-.stagewrap[data-neu]{ --neu-col-plate-top:calc(var(--neu-sz-tap) * 2 + var(--neu-sz-colStep));
+   scroller. The line is the screen's own top inset (a phone's notch, in the installed app), two tap rows and a rem step, so it grows with the
+   reader's text size. Next step keeps its own head (owner 12/1, 12/25). */
+.stagewrap[data-neu]{ --neu-col-plate-top:calc(env(safe-area-inset-top, 0px) + var(--neu-sz-tap) * 2 + var(--neu-sz-colStep));
   --neu-col-name-top:calc(var(--neu-col-plate-top) - var(--neu-sz-tap) - var(--neu-sp-gapRow));
   --neu-col-back-top:calc(var(--neu-col-name-top) - var(--neu-sz-tap) - var(--neu-sp-gapRow)); }
 /* the three scrollers: a part page's view, a sheet's body, a tab's app */
@@ -295,6 +296,12 @@
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .app > .content > :is(.day-sec, section.neu-af) .tt-head .tt-nameit.neu-rename{ position:static !important; }
 /* the rows above the line: the way back, then the page's name with its keys */
 /* a name is one line in that row */
+/* the line already holds the inset, so the kit's page does not add its own */
+.stagewrap[data-neu][data-neu]:not([data-rail="1"]) .gk .gk-app{ padding-top:0; }
+/* a page's one lit key at tablet width stands on the way-back line, ending at the plate's edge */
+.stagewrap[data-neu][data-neu]:not([data-rail="1"]):not([data-parts-beside]) .gk .tablet .gk-app > .action{ top:var(--neu-col-back-top); right:var(--neu-col-x); }
+/* the part's progress row, inside the plate now, keeps a gap from the card under it */
+.stagewrap[data-neu][data-neu]:not([data-rail="1"]) .gk-part .view > .neu-dt-kick{ margin-bottom:var(--neu-sp-gap); }
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) :is(.gk .view, .sheet > .sheet-body) > .navbar{ position:absolute !important; top:var(--neu-col-back-top); left:var(--neu-col-x); right:var(--neu-col-x); margin:0 !important; padding:0 !important; min-height:var(--neu-sz-tap); }
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) :is(.gk .view > :is(.ltrow, h1.lt), .sheet > .sheet-body > .sheet-head, .yp-title, .day-title, .neu-page-name){
   position:absolute !important; top:var(--neu-col-name-top); left:var(--neu-col-x); right:var(--neu-col-x); height:var(--neu-sz-tap); margin:0 !important; padding:0 !important; display:flex; align-items:center; gap:var(--neu-sp-gapTight); }
