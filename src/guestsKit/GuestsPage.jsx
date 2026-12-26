@@ -13,7 +13,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { typingIn } from './layout.js';
 import { escapeBelongsToField } from './escapeOwner.js';
-import { countEdit, modeEdit, addNamesEdit, nameLines, rsvpEdit, removeGuestEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, clearReplyByEdit, guestFieldEdit, mealEdit, listToggleEdit, kidsAddedLine, toldEdit, MEAL_PICKS, guestListCsv, replyAlertsEdit, kidsCountEdit, sameGuestEdit, repliedAsEdit, guestLine, addPreview, contactFields } from '@app/lib/guestEdits';
+import { countEdit, modeEdit, addNamesEdit, nameLines, rsvpEdit, removeGuestEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, clearReplyByEdit, guestFieldEdit, mealEdit, listToggleEdit, kidsAddedLine, toldEdit, MEAL_PICKS, guestListCsv, replyAlertsEdit, kidsCountEdit, sameGuestEdit, whichRepliedAsk, repliedAsEdit, guestLine, addPreview, contactFields } from '@app/lib/guestEdits';
 import { formatPhoneUS, cleanEmail, phoneProblem, emailProblem } from '@app/lib/contactFormat';
 import { guestMeal } from '@app/lib/guestMeal';
 import { guestToldMap, isTold } from '@app/lib/guestTold';
@@ -28,7 +28,7 @@ import { lateInvite, guestRowTags, guestReachTag, findGuests, households, partyT
 import { proposeReplyBy } from '@app/lib/replyBy';
 import { ALLERGENS, DIET_RULES } from '@app/lib/dietOptions';
 import { nudgeRowLine, nudgeDeliveryFor, canNudgeGuest } from '@app/lib/replyNudge';
-import { renamedGuestPatch, repliedAsLine } from '@app/lib/guestMerge';
+import { renamedGuestPatch, repliedAsLine, askedGuests } from '@app/lib/guestMerge';
 import { guestHelperRoles, guestHelperRolesMap, helperWord } from '@app/lib/helperResponsibility';
 import { helpingLine, helpingGuests } from '@app/lib/guestHelping';
 import HelpingMark from '../../hostv2/src/HelpingMark.jsx';
@@ -680,7 +680,8 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const finding = named >= FIND_FROM && find.trim();
   const turnout = ev.invitesSentAt ? turnoutLine(ev) : null;
   const [whyTurnout, setWhyTurnout] = useState(false);
-  const sameAsks = guests.filter((g) => g.maybeSameAs && guests.some((x) => x.id === g.maybeSameAs));
+  // One guest it may be: "Is that Eve Brooks?" under the list. Two or more: "Which Maria replied?" leads the page (owner 12/26/2026).
+  const sameAsks = guests.map((row) => ({ row, who: askedGuests(guests, row) })).filter((x) => x.who.length === 1);
   // Her reply came through her own invite with other details (owner, 12/4/2026).
   const replyAsks = guests.filter((g) => g && g.repliedAs && repliedAsLine(g.repliedAs));
   const untold = notToldYet(ev);
@@ -723,8 +724,13 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   // THE DEPTH LOOK'S BODY (hostv2 ?neu=1, phone; canvas GI/GA): the shell hands it in through the kit host, so off the flag this is null and nothing below changes.
   // An empty list on a wider screen gets the room too (GI2): the pair and the split detail pane need names to show.
   let NeuBody = host && host.neuGuests && (!tablet || (!guests.length && !qs.length)) ? host.neuGuests : null;
+  // "WHICH ONE REPLIED?" (owner 12/26/2026): the oldest waiting one, after any setup question, never over select mode. It leads the page on a phone and takes the
+  // right side when wide (unless a guest is open there), and the page's bottom key steps aside while it is up.
+  const q = !qs.length && !selecting ? whichRepliedAsk(ev) : null;
+  const ask = q ? { q, pick: (id) => save(sameGuestEdit(ev, q.rowId, id)) } : null;
+  const askAside = !!ask && layout === 'split' && !pairOk;
   // SPLIT (UX_13): the detail pane always shows someone once there are names.
-  const shownGuest = layout === 'split' && !qs.length && byName ? (opened || shown[0] || null) : null;
+  const shownGuest = layout === 'split' && !qs.length && byName ? (opened || (askAside ? null : shown[0]) || null) : null;
   // In the pair nobody is selected until a name is opened (the right plate shows Updates), so the first arrow press opens the FIRST name, not the second.
   const selectedId = layout === 'split' && !pairOk ? (shownGuest && shownGuest.id) : open;
 
@@ -872,8 +878,16 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
     </div>
   );
 
+  // The same question in the kit's own rows (without the depth look).
+  const askCard = ask && (
+    <div className="grp" data-which={ask.q.rowId} role="group" aria-label={ask.q.heading}>
+      <div className="row"><span className="nm">{ask.q.heading}<small>{(ask.q.of > 1 ? ask.q.n + ' of ' + ask.q.of + ' · ' : '') + ask.q.said}</small>{ask.q.note && <small>“{ask.q.note}”</small>}</span></div>
+      {ask.q.choices.map((c) => <button className="row gk-go" key={String(c.id)} data-which-pick={c.id || 'else'} onClick={() => ask.pick(c.id)}><span className="nm">{c.label}<small>{c.sub}</small></span>{chev}</button>)}
+      <div className="row"><span className="nm"><small>{ask.q.saved}</small></span></div>
+    </div>
+  );
   // The page owns its screen and its bottom button (one primary, same place).
-  const actionEl = waitLine ? (tablet ? null : <div className="action"><p className="fine" data-nudge-wait>{waitLine}</p></div>)
+  const actionEl = ask && !opened ? null : waitLine ? (tablet ? null : <div className="action"><p className="fine" data-nudge-wait>{waitLine}</p></div>)
     : action && <div className="action">{action.href
       ? <a className="primary" href={action.href}>{action.label}</a>
       : <button className="primary" onClick={action.go}>{action.label}</button>}</div>;
@@ -944,7 +958,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const lateOut = ev.invitesSentAt ? lateInvite(ev) : null;
   // The head says "Replies by Dec 24" while someone is still out; "Your answers" then leaves the day out (lib/guestRows replyByShown: one reader, said once).
   const replyByDay = replyByShown(ev, { pending: counts.pending, passed: replyByPassed, late: lateOut });
-  const neuBundle = NeuBody ? { find, setFind, replyKey: replyOn, setReplyKey, helpMap, helpOn, setHelpOn, row, selecting, selectAllEl,   // `row` is the list's own row (GuestRow, with its swipe): the depth look draws it under a reply filter, so there is one row
+  const neuBundle = NeuBody ? { ask: askAside ? null : ask, find, setFind, replyKey: replyOn, setReplyKey, helpMap, helpOn, setHelpOn, row, selecting, selectAllEl,   // `row` is the list's own row (GuestRow, with its swipe): the depth look draws it under a reply filter, so there is one row
     inPair: pairShows, ev, save, ps, steps: path.steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest,
     text, setText, add: () => { const ed = addNamesEdit(ev, addLines, { splitCouples: true }); if (!ed) return; const split = addLines.some((l) => detectCoupleNames(guestLine(l).name)); if (save(ed)) { setText(''); setContact(''); setCouple(split ? { lines: addLines, before: guests } : null); } },
     couple, coupleName: couple ? ((couple.lines || []).map((l) => guestLine(l).name).find((n) => detectCoupleNames(n)) || '') : '', preview: addPreviewNow, keepAsWritten, hint: couplesHint(ev), answersLine: answersLine(ev), openAnswers: () => setAnswers(true), onUpdates, waiting, onInvite, late: lateOut, onInviteLate, replyByDay, openLock: () => setSheet('lock'), inviteVal: ((path.steps.find((x) => x.k === 'invite') || {}).val) || '',
@@ -1010,6 +1024,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       {!NeuBody && planned && !(byName && named > 0 && !qs.length) && <p className="sub">{locked ? 'Locked at ' + locked : 'Planning for ' + planned}{byName && !qs.length ? ' · ' + named + ' named · ' + coming + ' coming' : ''}{sample ? ' · Sample' : ''}</p>}
       {/* The saved line is drawn once: in the wide pair the pair draws it above the plates (12/17/2026: it was drawn here too, inside the Replies plate). */}
       {!pairShows && !selecting && status}
+      {!NeuBody && !askAside && ask && askCard}
       {NeuBody && <NeuBody p={neuBundle} />}
       {!NeuBody && qs.length > 0 && <div className="gk-card" data-question={qs[0]}><QuestionCard k={qs[0]} ev={ev} count={count} setCount={setCount} save={save} /></div>}
 
@@ -1024,8 +1039,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       {named > 0 && byName && !qs.length && turnout && (
         <p className="fine" data-turnout>{turnout.line} {whyTurnout ? <span data-turnout-why>{turnout.why}.</span> : <button className="link" onClick={() => setWhyTurnout(true)}>How we got this</button>}</p>
       )}
-      {!qs.length && byName && sameAsks.map((row) => {
-        const who = guests.find((x) => x.id === row.maybeSameAs);
+      {!qs.length && byName && sameAsks.map(({ row, who: [who] }) => {
         return (
           <div className="grp" key={'same-' + row.id} data-same={row.id} role="group" aria-label={'Is ' + row.name + ' ' + who.name + '?'}>
             <div className="row"><span className="nm">“{row.name}” replied. Is that {who.name}?</span></div>
@@ -1107,7 +1121,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
     const Pair = host.neuGuestsPair;
     return (
       <Pair p={{
-        ev, save, counts, of: locked || planned, named, replyKey: replyOn, setReplyKey, toNudge, noReach, sample, status: selecting ? null : status, barEl, selecting,
+        ask, ev, save, counts, of: locked || planned, named, replyKey: replyOn, setReplyKey, toNudge, noReach, sample, status: selecting ? null : status, barEl, selecting,
         chrome: typeof nav === 'function' ? nav(acts) : <>{nav}{acts}</>,
         listEl: listPane, onNudge: () => setSheet('nudge'), nudgeLabel: path.action && path.action.kind === 'nudge' ? path.action.label : null,
         // The step the list is on, when it is one a key can do from here (send the invite, lock the count, add how to reach them): the one lit key before there is anyone to nudge.
@@ -1131,7 +1145,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
         <aside className="gk-gdetail" data-detail aria-label="Guest">
           {detailGuest
             ? <GuestStage ids={shown.map((x) => x.id)} g={detailGuest} onGo={setOpen}><h2 className="dhead" data-sib-heading>{detailGuest.name}</h2><GuestDetail key={detailGuest.id} ev={ev} g={detailGuest} i={indexOf(detailGuest)} save={save} onDone={() => setOpen(null)} keys onNudge={nudgeOne} neu={neuGuestOn(host)} /></GuestStage>
-            : <p className="gk-empty">{named ? 'Pick a name to see their reply, meal and how to reach them.' : 'Names you add show here, one at a time.'}</p>}
+            : askAside ? askCard : <p className="gk-empty">{named ? 'Pick a name to see their reply, meal and how to reach them.' : 'Names you add show here, one at a time.'}</p>}
         </aside>
       )}
       {layout === 'compact' && detailGuest && (

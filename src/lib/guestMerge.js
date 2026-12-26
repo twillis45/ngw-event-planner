@@ -115,20 +115,40 @@ export function likelySameGuest(guests, fullName) {
 
 const REPLY_FIELDS = ['meal', 'needs', 'plusOne', 'plusOneMeal', 'plusOneNeeds', 'kids', 'address', 'partyNotes', 'phone', 'email', 'lodgingPick', 'datePicks'];
 
-/** The host said yes: the short-name row's reply moves onto the guest, its name
- *  becomes her alias, and the row goes. */
-export function confirmSameGuest(guests, rowId) {
+// ── THE ROW THE HOST IS ASKED ABOUT (`maybeSameAs`) ───────────────────────────
+// One id: a short first name with one likely guest. A LIST of ids: a name two
+// or more guests share ("Which Maria replied?", owner 12/26/2026). One reader.
+export const askedIds = (row) => [].concat((row && row.maybeSameAs) || []);
+/** The guests `row` may be who are still on the list, in list order. */
+export function askedGuests(guests, row) {
+  const ids = new Set(askedIds(row));
+  return ids.size ? (guests || []).filter((g) => g && g !== row && ids.has(g.id)) : [];
+}
+// A row held for a shared name is its own reply's alone: no other reply may be
+// written on it by name or contact.
+const isHeld = (g) => !!g && Array.isArray(g.maybeSameAs);
+// The reply keys a row holds. A row a reply added carries its key in its id.
+const ADDED = 'g-rsvp-';
+const keysOf = (g) => (g && (g.replyKeys || (String(g.id).startsWith(ADDED) ? [String(g.id).slice(ADDED.length)] : []))) || [];
+const withKeys = (g, keys) => {
+  const more = keys.filter((k) => k && !keysOf(g).includes(k));
+  return more.length ? { ...g, replyKeys: [...keysOf(g), ...more] } : g;
+};
+
+/** The host said this reply is `pickId` (or, with one guest asked about, yes):
+ *  it goes on that guest by the one field merge below and the row goes. The
+ *  guest remembers the reply's own key; a short first name's single ask also
+ *  keeps it as her alias. A shared name never becomes anyone's alias. */
+export function confirmSameGuest(guests, rowId, pickId) {
   const list = guests || [];
   const row = list.find((g) => g && g.id === rowId);
-  const target = row && list.find((g) => g && g.id === row.maybeSameAs);
+  const asked = askedGuests(list, row);
+  const target = pickId ? asked.find((g) => g.id === pickId) : asked.length === 1 ? asked[0] : null;
   if (!row || !target) return list;
-  const next = { ...target, rsvp: row.rsvp || target.rsvp };
-  for (const f of REPLY_FIELDS) if (!isBlankValue(row[f])) next[f] = row[f];
-  for (const f of ['allergens', 'diets', 'access']) if (!isBlankValue(row[f])) next[f] = row[f];
-  if (typeof row.picksCrabs === 'boolean') next.picksCrabs = row.picksCrabs;
+  const next = withKeys(applyReply(target, replyOnRow(row, target), 'name'), keysOf(row));
   const alias = String(row.name || '').trim().toLowerCase();
-  next.aka = [...new Set([...(Array.isArray(target.aka) ? target.aka : []), alias].filter(Boolean))];
-  return list.filter((g) => g !== row).map((g) => (g === target ? next : g));
+  const named = !isHeld(row) && alias ? { ...next, aka: [...new Set([...(Array.isArray(target.aka) ? target.aka : []), alias])] } : next;
+  return list.filter((g) => g !== row).map((g) => (g === target ? named : g));
 }
 
 /** The host renamed a guest in place (guest editor, owner 11/24/2026). The old
@@ -144,15 +164,26 @@ export function renamedGuestPatch(g, nextName) {
   return { name, aka: [...new Set([...(Array.isArray(g.aka) ? g.aka : []), was])] };
 }
 
+/** "Maria Garcia or Maria Lopez"; three or more get commas. Two or more who
+ *  share one full name are counted instead of repeated. */
+function eitherName(guests) {
+  const names = guests.map((g) => g.name);
+  if (names.length > 1 && new Set(names.map(nameKey)).size === 1) return 'one of ' + names.length + ' guests named ' + names[0];
+  return names.length > 1 ? names.slice(0, -1).join(', ') + ' or ' + names[names.length - 1] : names[0];
+}
+
 /** The replies-came-in line for rows this batch flagged — so the host hears
  *  the question when the reply lands, not only inside the Guests sheet. */
 export function sameGuestAskLine(before, after) {
   const had = new Set((before || []).map((g) => g && g.id));
-  const asks = (after || []).filter((g) => g && g.maybeSameAs && !had.has(g.id))
-    .map((g) => ({ row: g, who: (after || []).find((x) => x && x.id === g.maybeSameAs) }))
-    .filter((a) => a.who);
+  const asks = (after || []).filter((g) => g && !had.has(g.id))
+    .map((row) => ({ row, who: askedGuests(after, row) }))
+    .filter((a) => a.who.length);
   if (!asks.length) return '';
-  if (asks.length === 1) return ' A reply signed “' + asks[0].row.name + '” may be ' + asks[0].who.name + ' — check Guests.';
+  if (asks.length === 1) {
+    const { row, who } = asks[0];
+    return ' A reply signed “' + row.name + '” ' + (who.length > 1 ? 'could be ' : 'may be ') + eitherName(who) + ' — check Guests.';
+  }
   return ' ' + asks.length + ' replies may be guests already on your list — check Guests.';
 }
 
@@ -177,6 +208,10 @@ export function keepSeparateGuest(guests, rowId) {
 //      same phone (two rows sharing one, a household, decide nothing);
 //   4. nothing: a new guest. Only a shared-link reply can get here.
 // An id the list no longer has falls back to 2–4, as the shared link does.
+// "WHICH MARIA REPLIED?" (owner, 12/26/2026). Between 1 and 2: the row that
+// already has this reply's own key. Within 2: a name two or more guests fit is
+// settled only by an email or phone matching exactly one of them; otherwise
+// nobody is chosen and `among` names them, for the host to pick.
 // Every caller that attaches a reply to a guest asks this; none matches by
 // name on its own (sweep: aReplyKeepsTheInvitedGuest.test.js).
 const nameKey = (n) => String(n || '').trim().replace(/\s+/g, ' ').toLowerCase();
@@ -242,11 +277,7 @@ function replyNameIndex(list, fullName) {
     const at = list.findIndex(exact);
     if (at >= 0) return at;
   }
-  const differs = (g) => {
-    if (!g || !personOn(g.name)) return false;
-    const known = [g.name, ...(Array.isArray(g.aka) ? g.aka : [])].map(personOn).filter(Boolean);
-    return known.every((p) => clearlyDifferent(typed, p));
-  };
+  const differs = (g) => differsFrom(g, typed);
   if (!differs(list[ix])) return ix;
   // The next row the ladder would take, if it is one person who could be them.
   // Never a row naming several: passing one row over must not write on a pair.
@@ -254,8 +285,82 @@ function replyNameIndex(list, fullName) {
   return next >= 0 && personOn(list[next].name) ? next : -1;
 }
 
+// Her first name is the name's first word, or the whole typed name is on the row.
+const rowFits = (g, sub) => {
+  const typed = personOn(sub && sub.name);
+  const p = typed && personOn(g.name);
+  return nameKey(g.name) === nameKey(sub && sub.name) || (Array.isArray(g.aka) && g.aka.includes(nameKey(sub && sub.name)))
+    || (!!p && sameWord(p.first, typed.first));
+};
+// Every name the row goes by is another person's.
+const differsFrom = (g, typed) => {
+  if (!g || !personOn(g.name)) return false;
+  const known = [g.name, ...(Array.isArray(g.aka) ? g.aka : [])].map(personOn).filter(Boolean);
+  return known.every((p) => clearlyDifferent(typed, p));
+};
+
+/** The row that already holds this reply, by its own key, or -1. A shared
+ *  computer reuses a key, so a clearly different name is not followed. */
+function keyIndex(list, sub) {
+  const key = sub && sub.idempotencyKey;
+  if (!key) return -1;
+  const ix = list.findIndex((g) => keysOf(g).includes(key));
+  const typed = ix >= 0 && personOn(sub.name);
+  return ix >= 0 && typed && differsFrom(list[ix], typed) ? -1 : ix;
+}
+
+/** A plan from before reply keys: a row stamped no earlier than this reply,
+ *  and holding no key, already has it. Never asked about again. */
+function mergedBeforeKeys(list, ixs, sub) {
+  const at = Date.parse(sub && sub.at);
+  const took = (i) => !list[i].replyKeys && Date.parse(list[i].repliedAt) >= at;   // no key was ever recorded on it
+  const exact = ixs.find((i) => took(i) && Date.parse(list[i].repliedAt) === at);
+  return exact != null ? exact : ixs.find(took);
+}
+
+/** The rows a name could mean, when that is two or more; otherwise []. */
+function namesakeIndexes(list, fullName) {
+  const typed = personOn(fullName);
+  if (!typed) return [];
+  const low = nameKey(fullName);
+  const named = (g) => nameKey(g.name) === low;
+  const aliased = (g) => Array.isArray(g.aka) && g.aka.includes(low);
+  const ladder = (g) => matchGuestIndexByName([g], fullName) === 0;
+  const where = (fits) => list.reduce((out, g, i) => (g && g.id != null && fits(g) ? [...out, i] : out), []);
+  let ixs;
+  if (typed.all.length === 1) {
+    // One word never says which: every row by that first name, alias or full name.
+    ixs = where((g) => named(g) || aliased(g) || ladder(g) || (personOn(g.name) || {}).first === typed.first);
+  } else {
+    // Her exact row beats a first-name match; so does her last name.
+    const sameWords = (g) => { const p = personOn(g.name); return !!p && wordsOf(p) === wordsOf(typed); };
+    for (const exact of [named, aliased, sameWords]) {
+      ixs = where(exact);
+      if (ixs.length) return ixs.length > 1 ? ixs : [];
+    }
+    const herLast = (g) => { const p = personOn(g.name); return !!p && hasLastName(p, typed); };
+    const could = where((g) => !differsFrom(g, typed)
+      && (ladder(g) || (!!(personOn(g.name) || {}).suffix && personOn(g.name).first === typed.first && herLast(g))));
+    const last = could.filter((i) => herLast(list[i]));
+    ixs = last.length ? last : could;
+  }
+  return ixs.length > 1 ? ixs : [];
+}
+
+/** Of those rows, the ONE her email or phone points to, or -1. */
+function contactAmong(list, ixs, sub) {
+  const only = (key, want) => { const hit = oneRowWith(ixs.map((i) => list[i]), key, want); return hit < 0 ? null : ixs[hit]; };
+  const phone = phoneKey(sub && sub.phone);
+  const hits = new Set([
+    only((g) => emailKey(g.email), emailKey(sub && sub.email)),
+    only((g) => phoneKey(g.phone), phone.length >= 10 ? phone : ''),
+  ].filter((i) => i != null));
+  return hits.size === 1 ? [...hits][0] : -1;
+}
+
 /** { ix, by }: the guest a reply belongs to, and how it was found
- *  ('link' | 'name' | 'contact'); ix -1 (by null) is a new guest. PURE. */
+ *  ('link' | 'name' | 'contact'); ix -1 (by null) is a new guest, or, with
+ *  `among` (guest ids), one only the host can name. PURE. */
 export function replyGuestMatch(guests, sub) {
   const list = guests || [];
   const id = sub && sub.guestId != null ? String(sub.guestId) : '';
@@ -263,13 +368,22 @@ export function replyGuestMatch(guests, sub) {
     const ix = list.findIndex((g) => g && String(g.id) === id);
     if (ix >= 0) return { ix, by: 'link' };
   }
-  const byName = replyNameIndex(list, sub && sub.name);
+  const kept = keyIndex(list, sub);
+  if (kept >= 0) return { ix: kept, by: rowFits(list[kept], sub) ? 'name' : 'contact' };
+  const open = list.map((g) => (isHeld(g) ? null : g));
+  const namesakes = namesakeIndexes(open, sub && sub.name);
+  if (namesakes.length) {
+    const had = mergedBeforeKeys(open, namesakes, sub);
+    const one = had != null ? had : contactAmong(open, namesakes, sub);
+    return one >= 0 ? { ix: one, by: 'name' } : { ix: -1, by: null, among: namesakes.map((i) => open[i].id) };
+  }
+  const byName = replyNameIndex(open, sub && sub.name);
   if (byName >= 0) return { ix: byName, by: 'name' };
   // A shared household contact never carries a Jr's reply to a Sr, or back. A
   // reply whose name row was passed over reaches only one person with her first
   // name (a married name), never whoever else shares that email or phone.
   const typed = personOn(sub && sub.name);
-  const passed = !!typed && matchGuestIndexByName(list, sub.name) >= 0;
+  const passed = !!typed && matchGuestIndexByName(open, sub.name) >= 0;
   const herFirst = (g) => {
     const p = personOn(g.name);
     return !!p && sameLetters(typed.first, p.first);
@@ -277,10 +391,10 @@ export function replyGuestMatch(guests, sub) {
   const theirs = (ix) => ix >= 0 && !jrAgainstSr(typed, personOn(list[ix].name))
     && (!passed || herFirst(list[ix]));
   const email = emailKey(sub && sub.email);
-  const byEmail = oneRowWith(list, (g) => emailKey(g.email), email);
+  const byEmail = oneRowWith(open, (g) => emailKey(g.email), email);
   if (theirs(byEmail)) return { ix: byEmail, by: 'contact' };
   const phone = phoneKey(sub && sub.phone);
-  const byPhone = phone.length >= 10 ? oneRowWith(list, (g) => phoneKey(g.phone), phone) : -1;
+  const byPhone = phone.length >= 10 ? oneRowWith(open, (g) => phoneKey(g.phone), phone) : -1;
   if (theirs(byPhone)) return { ix: byPhone, by: 'contact' };
   return { ix: -1, by: null };
 }
@@ -378,6 +492,96 @@ function rowFor(guests, sub) {
   return replyGuestMatch(guests, sub);
 }
 
+// The free-text needs are a comma list ("Shellfish, Vegan"): added to the same way.
+function allNeeds(have, more) {
+  const items = (v) => String(v || '').split(',').map((x) => x.trim()).filter(Boolean);
+  if (!String(more || '').trim()) return have;
+  if (!items(have).length) return more;
+  const all = allAllergies(items(have), items(more));
+  return all.length === items(have).length ? have : all.join(', ');
+}
+
+// ALLERGIES ARE ADDED TO, NEVER REPLACED (owner, 12/26/2026): a reply cannot
+// take off one the host, or an earlier reply, put on the guest.
+function allAllergies(have, more) {
+  if (!Array.isArray(more) || !more.length) return have;
+  const seen = new Set((have || []).map(nameKey));
+  const extra = more.filter((a) => !seen.has(nameKey(a)));
+  return extra.length ? [...(have || []), ...extra] : have;
+}
+
+const atOf = (x) => (Number.isFinite(Date.parse(x && x.at)) ? x.at : null);
+const later = (a, b) => (!a ? b : !b ? a : Date.parse(b) >= Date.parse(a) ? b : a);
+
+/** A reply written on a guest's row: THE one field merge (the loop below, and
+ *  the host's pick of which guest replied). Returns the new row. */
+function applyReply(g, sub, by) {
+  // Her contact fills a blank; a filled one is the host's and stays
+  // (repliedAs says what she gave instead).
+  const filled = new Set(Array.isArray(g.contactFromReply) ? g.contactFromReply : []);
+  const diff = repliedAsFor(g, sub, by, filled);
+  const contact = {};
+  for (const f of CONTACT) {
+    const theirs = String(sub[f] || '').trim();
+    if (theirs && (!String(g[f] || '').trim() || filled.has(f))) { contact[f] = theirs; filled.add(f); }
+  }
+  const ask = Object.keys(diff).length && JSON.stringify(diff) !== g.repliedAsKept;
+  const next = {
+    ...g,
+    rsvp: sub.rsvp,
+    meal: sub.rsvp === 'Yes' ? (sub.meal || g.meal) : g.meal,
+    needs: allNeeds(g.needs, sub.needs),
+    // Structured dietary/access (redesigned invite) — arrays flow to food
+    // sizing/flags and seating. Overwrite only when the reply carried them,
+    // so an older free-text-only reply doesn't wipe a structured one.
+    allergens: allAllergies(g.allergens, sub.allergens),
+    diets: (Array.isArray(sub.diets) && sub.diets.length) ? sub.diets : g.diets,
+    access: (Array.isArray(sub.access) && sub.access.length) ? sub.access : g.access,
+    plusOne: sub.plusOne || g.plusOne,
+    plusOneMeal: sub.plusOneMeal || g.plusOneMeal,
+    plusOneNeeds: allNeeds(g.plusOneNeeds, sub.plusOneNeeds),
+    kids: sub.kids || g.kids,
+    address: sub.mailingAddress || g.address,
+    partyNotes: sub.note || g.partyNotes,
+    // Guest-offered contact (invite's optional "how to reach you" ask) —
+    // same field names the roster editor writes, so the host's chase
+    // affordances (tel:/sms:/mailto:) read one shape from either source.
+    // It fills a blank only (above); the host's own never changes here.
+    ...contact,
+    ...(filled.size ? { contactFromReply: [...filled] } : {}),
+    ...(ask ? { repliedAs: diff } : {}),
+    // Crab-picker answer (only carried when the guest actually answered —
+    // an absent answer must not overwrite a recorded one).
+    ...(typeof sub.picksCrabs === 'boolean' ? { picksCrabs: sub.picksCrabs } : {}),
+    // Rental-house preference (migration 016) — same rule as the crab answer:
+    // only carried when the guest actually answered, so an absent pick can
+    // never blank a recorded one. Applies to BOTH branches: the merge into an
+    // existing roster row AND the row created for a brand-new replier.
+    ...(String(sub.lodgingPick || '').trim() ? { lodgingPick: String(sub.lodgingPick).trim() } : {}),
+    // The date poll (migration 034): the ranges she ticked, same rule — a
+    // reply without ticks never blanks the ones she sent before.
+    ...(Array.isArray(sub.datePicks) && sub.datePicks.length ? { datePicks: sub.datePicks.map(String) } : {}),
+    ...(atOf(sub) ? { repliedAt: later(g.repliedAt, atOf(sub)) } : {}),
+  };
+  // Each key keeps its place (a re-arriving reply must compare equal).
+  if (!ask) delete next.repliedAs;
+  if (!filled.size) delete next.contactFromReply;
+  return next;
+}
+
+/** A held row read back as the reply it came from (blanks left out), for the
+ *  one field merge. */
+function replyOnRow(row, target) {
+  const out = { name: row.name, rsvp: row.rsvp || target.rsvp, at: row.repliedAt };
+  const from = { mailingAddress: 'address', note: 'partyNotes' };
+  for (const f of ['meal', 'needs', 'allergens', 'diets', 'access', 'plusOne', 'plusOneMeal', 'plusOneNeeds', 'kids', 'mailingAddress', 'note', 'phone', 'email', 'lodgingPick', 'datePicks']) {
+    const v = row[from[f] || f];
+    if (!isBlankValue(v)) out[f] = v;
+  }
+  if (typeof row.picksCrabs === 'boolean') out.picksCrabs = row.picksCrabs;
+  return out;
+}
+
 export function mergeGuestReplies(existingGuests, submissions, opts = {}) {
   const guests = [...(existingGuests || [])];
   let added = 0;
@@ -395,9 +599,8 @@ export function mergeGuestReplies(existingGuests, submissions, opts = {}) {
   const changed = new Set();   // existing guests this batch changed, plus guests it added
   // A reply's own time (11/29/2026): bookkeeping, not news. Compared without it,
   // so an old reply gaining its stamp is not announced as a new one.
-  const sameish = (a, b) => JSON.stringify(a && { ...a, repliedAt: undefined }) === JSON.stringify(b && { ...b, repliedAt: undefined });
-  const atOf = (x) => (Number.isFinite(Date.parse(x && x.at)) ? x.at : null);
-  const later = (a, b) => (!a ? b : !b ? a : Date.parse(b) >= Date.parse(a) ? b : a);
+  const news = (g) => g && { ...g, repliedAt: undefined, replyKeys: undefined };
+  const sameish = (a, b) => JSON.stringify(news(a)) === JSON.stringify(news(b));
   let withdrawn = 0;
   let removedAny = false;
   const clearedRefs = new Set();   // rows a deleted reply emptied (counted as withdrawn, not as replies)
@@ -428,68 +631,23 @@ export function mergeGuestReplies(existingGuests, submissions, opts = {}) {
       if (JSON.stringify(cleared) !== JSON.stringify(g)) { guests[wx] = cleared; clearedRefs.add(cleared); withdrawn += 1; }
       continue;
     }
-    const { ix, by } = rowFor(guests, sub);
+    const { ix, by, among } = rowFor(guests, sub);
     if (ix >= 0) {
       const g = guests[ix];
-      // Her contact fills a blank; a filled one is the host's and stays
-      // (repliedAs says what she gave instead).
-      const filled = new Set(Array.isArray(g.contactFromReply) ? g.contactFromReply : []);
-      const diff = repliedAsFor(g, sub, by, filled);
-      const contact = {};
-      for (const f of CONTACT) {
-        const theirs = String(sub[f] || '').trim();
-        if (theirs && (!String(g[f] || '').trim() || filled.has(f))) { contact[f] = theirs; filled.add(f); }
-      }
-      const ask = Object.keys(diff).length && JSON.stringify(diff) !== g.repliedAsKept;
-      const next = {
-        ...g,
-        rsvp: sub.rsvp,
-        meal: sub.rsvp === 'Yes' ? (sub.meal || g.meal) : g.meal,
-        needs: sub.needs || g.needs,
-        // Structured dietary/access (redesigned invite) — arrays flow to food
-        // sizing/flags and seating. Overwrite only when the reply carried them,
-        // so an older free-text-only reply doesn't wipe a structured one.
-        allergens: (Array.isArray(sub.allergens) && sub.allergens.length) ? sub.allergens : g.allergens,
-        diets: (Array.isArray(sub.diets) && sub.diets.length) ? sub.diets : g.diets,
-        access: (Array.isArray(sub.access) && sub.access.length) ? sub.access : g.access,
-        plusOne: sub.plusOne || g.plusOne,
-        plusOneMeal: sub.plusOneMeal || g.plusOneMeal,
-        plusOneNeeds: sub.plusOneNeeds || g.plusOneNeeds,
-        kids: sub.kids || g.kids,
-        address: sub.mailingAddress || g.address,
-        partyNotes: sub.note || g.partyNotes,
-        // Guest-offered contact (invite's optional "how to reach you" ask) —
-        // same field names the roster editor writes, so the host's chase
-        // affordances (tel:/sms:/mailto:) read one shape from either source.
-        // It fills a blank only (above); the host's own never changes here.
-        ...contact,
-        ...(filled.size ? { contactFromReply: [...filled] } : {}),
-        ...(ask ? { repliedAs: diff } : {}),
-        // Crab-picker answer (only carried when the guest actually answered —
-        // an absent answer must not overwrite a recorded one).
-        ...(typeof sub.picksCrabs === 'boolean' ? { picksCrabs: sub.picksCrabs } : {}),
-        // Rental-house preference (migration 016) — same rule as the crab answer:
-        // only carried when the guest actually answered, so an absent pick can
-        // never blank a recorded one. Applies to BOTH branches: the merge into an
-        // existing roster row AND the row created for a brand-new replier.
-        ...(String(sub.lodgingPick || '').trim() ? { lodgingPick: String(sub.lodgingPick).trim() } : {}),
-        // The date poll (migration 034): the ranges she ticked, same rule — a
-        // reply without ticks never blanks the ones she sent before.
-        ...(Array.isArray(sub.datePicks) && sub.datePicks.length ? { datePicks: sub.datePicks.map(String) } : {}),
-        ...(atOf(sub) ? { repliedAt: later(g.repliedAt, atOf(sub)) } : {}),
-      };
-      // Each key keeps its place (a re-arriving reply must compare equal).
-      if (!ask) delete next.repliedAs;
-      if (!filled.size) delete next.contactFromReply;
+      // The reply's own key stays with the row it went to: bookkeeping, not news.
+      const next = withKeys(applyReply(g, sub, by), [sub.idempotencyKey]);
       // Server rows re-arrive on every visit — only count real changes.
       if (JSON.stringify(next) !== JSON.stringify(g)) guests[ix] = next;
     } else {
-      const maybe = likelySameGuest(guests, full);
-      guests.push({
-        ...(maybe ? { maybeSameAs: maybe.id } : {}),
+      // Asked about: a name several guests share, else a short name with one
+      // likely guest. Such a row is in no group — nobody has said whose it is.
+      const maybe = among || (likelySameGuest(guests, full) || {}).id;
+      // A custom id (the old app's) does not carry the key, so it is written on.
+      guests.push(withKeys({
+        ...(maybe ? { maybeSameAs: maybe } : {}),
         id: opts.makeId ? opts.makeId(sub) : 'g-rsvp-' + (sub.idempotencyKey || randomId(8)),
         name: full,
-        group: 'Friends',
+        group: maybe ? '' : 'Friends',
         rsvp: sub.rsvp || '',
         meal: sub.meal || '—',
         needs: sub.needs || '',
@@ -514,7 +672,7 @@ export function mergeGuestReplies(existingGuests, submissions, opts = {}) {
         // reply without ticks never blanks the ones she sent before.
         ...(Array.isArray(sub.datePicks) && sub.datePicks.length ? { datePicks: sub.datePicks.map(String) } : {}),
         ...(atOf(sub) ? { repliedAt: atOf(sub) } : {}),
-      });
+      }, [sub.idempotencyKey]));
       added += 1;
     }
   }
