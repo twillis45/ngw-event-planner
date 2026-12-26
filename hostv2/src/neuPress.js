@@ -16,6 +16,7 @@
 // Safari has no vibrate(); there the tap comes from toggling a hidden native
 // switch (iOS 18+ gives that a system haptic). Computers do neither, silently.
 import { VIBE_BANDS } from '@app/lib/feedback';
+import { isEntryField } from './keyboardSight.js';
 
 const KEY_SOUND = 'ngw-keysound';
 const HAPTICS = 'ngw-haptics';
@@ -112,10 +113,11 @@ function iosTap() {
     sw.addEventListener('click', (e) => e.stopPropagation());
     document.body.appendChild(sw);
   }
+  const had = document.activeElement;
   try { sw.click(); } catch { /* fine */ }
-  // WebKit leaves keyboard focus on the hidden switch after a click. A focused INPUT reads as "she is typing", so
-  // Enter and "/" went dead after every tap. Give focus back to nowhere (the same place a tapped button leaves it).
-  try { const f = sw.firstChild; if (document.activeElement === f) f.blur(); } catch { /* fine */ }
+  // WebKit leaves keyboard focus on the hidden switch after a click. The tap never moves focus: take it off the switch
+  // (a focused INPUT reads as "she is typing", so Enter and "/" went dead) and put it back where it was.
+  try { const f = sw.firstChild; if (document.activeElement === f) { f.blur(); if (had && had !== f && had !== document.body) had.focus({ preventScroll: true }); } } catch { /* fine */ }
 }
 
 /** One haptic tap, honouring the Haptics switch and reduce-motion. */
@@ -127,8 +129,8 @@ export function buzz(pattern = VIBE_BANDS.tap) {
   iosTap();
 }
 
-// What counts as a key: anything you press. Text fields are not keys.
-const KEYS = 'button, [role="button"], [role="tab"], [role="option"], [role="switch"], [role="menuitem"], [role="radio"], [role="checkbox"], a[href], summary, select, input[type="checkbox"], input[type="radio"], label';
+// What counts as a key: anything you press. Text fields and pickers are not keys, nor is a label that names one.
+const KEYS = 'button, [role="button"], [role="tab"], [role="option"], [role="switch"], [role="menuitem"], [role="radio"], [role="checkbox"], a[href], summary, input[type="checkbox"], input[type="radio"], label';
 
 /** Listen for presses across the page. Returns the uninstall. */
 export function installPress() {
@@ -136,9 +138,9 @@ export function installPress() {
   let last = 0;
   const on = (e) => {
     const t = e.target;
-    if (!t || !t.closest || (sw && sw.contains(t))) return;
+    if (!t || !t.closest || (sw && sw.contains(t)) || isEntryField(t)) return;
     const k = t.closest(KEYS);
-    if (!k || k.disabled || k.getAttribute('aria-disabled') === 'true') return;
+    if (!k || k.disabled || k.getAttribute('aria-disabled') === 'true' || isEntryField(k.control)) return;
     // A label and the box it wraps fire two clicks for one press.
     const now = Date.now();
     if (now - last < 60) return;

@@ -15,6 +15,8 @@ const critical = [
   '**/e2e/thePassSurvivesTheWebhookRace.spec.mjs',
   // An open vendor card holds still where Safari may not anchor scrolling (#231).
   '**/e2e/anOpenCardHoldsStill.spec.mjs',
+  // Only Safari's engine is the reported one: the press tap must not take a field's cursor (12/26/2026).
+  '**/e2e/aFieldTapKeepsItsCursor.spec.mjs',
 ];
 const mainPort = 5293;
 const syncPort = Number(process.env.PW_SYNCTEST_PORT || 5244);
