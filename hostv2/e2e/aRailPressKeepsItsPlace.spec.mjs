@@ -108,8 +108,8 @@ for (const type of ['Brunch', 'Couples Trip', 'Wedding']) {
     const out = [];
     for (const vp of VPS) {
       const { ctx, page } = await boot(browser, vp, vp.width < 1000, EVENTS[type]);
-      await openShellMenu(page);   // upright, the tiles are in the side view (a no-op at the other sizes)
-      if (vp.width < 1000) { const more = page.locator('[data-plan-more], button:has-text("More")').filter({ visible: true }).first(); if (await more.count()) { await more.click().catch(() => {}); await page.waitForTimeout(300); } }
+      await openShellMenu(page);   // upright, the tiles are in the side view, all of them, with no More to press (a no-op at the other sizes)
+      if (vp.width < 1000 && !(await page.locator('[data-shell-menu]').count())) { const more = page.locator('[data-plan-more], button:has-text("More")').first(); if (await more.count()) { await more.click().catch(() => {}); await page.waitForTimeout(300); } }
       const r = await page.evaluate(() => [...document.querySelectorAll('.srail-g .srail-row .neu-yp-key, .yp-door .neu-yp-key, [data-yp-door] .neu-yp-key, .neu-yp-key')]
         .filter((e) => e.getClientRects().length).map((e) => ({ t: e.textContent.trim(), sh: e.scrollHeight, ch: e.clientHeight, sw: e.scrollWidth, cw: e.clientWidth,
           // the tile box too: the label must not spill the plate it sits on
