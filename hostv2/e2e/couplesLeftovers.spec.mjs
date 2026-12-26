@@ -29,7 +29,7 @@ const rec = async (page, tag) => {
 };
 const VPS = [[1440, 900], [390, 844]];
 // A trip at a hotel offers no diet choices; a rented house and a cabin keep them; the allergy steppers stay and work on all (owner 12/25/2026, ruling 8).
-// Inside the rental test, not a test of its own: the shard plan's red-proof (test/e2eShards) reads the suite's test count.
+// One boot per test: three more boots inside test 3 ran it past its 30 s budget (12/25/2026).
 const dietChoicesByStay = async (page, stayType) => {
   await boot(page, { stayType });
   await openSectionByName(page, 'Meals & groceries'); await settled(page);
@@ -81,8 +81,14 @@ for (const [w, h] of VPS) {
     await openSectionByName(page, 'Meals & groceries'); await settled(page);
     const planned = await rec(page, `rental-${w}-food-planned`);
     expect(planned, 'a planned meal cooked in keeps its sourcing row').toMatch(/How it.s sourced/);
-    for (const stay of ['rental', 'cabin', 'hotel']) await dietChoicesByStay(page, stay);
   });
+
+  for (const stay of ['rental', 'cabin', 'hotel']) {
+    test(`5. ${stay} couples at ${w}: the diet choices this stay offers, and the allergies asked`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await dietChoicesByStay(page, stay);
+    });
+  }
 }
 
 // the depth look (?neu=1) stacks these rows itself (neu-sections.css); openSectionByName cannot open Your days there, so only the shipped look is measured
