@@ -65,6 +65,8 @@ export const readScreen = (names) => {
   const menuKey = [...document.querySelectorAll('.shell-panebar-top [data-shell-menu]')].filter((k) => { const r = k.getBoundingClientRect(); return r.width && k.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); })[0];
   const menu = menuKey ? { top: menuKey.getBoundingClientRect().top, bottom: menuKey.getBoundingClientRect().bottom } : null;
   const twice = menu ? [...document.querySelectorAll('.yp-title, .day-title, .neu-page-name')].filter(vis).map((e) => e.textContent.trim()) : [];
+  // off the sidebar the tab's scroller is the one plate: the page inside it draws none of its own (After's words stood on the edge of a second one)
+  const inner = railShown ? [] : [...document.querySelectorAll('.app > .content > section')].filter((e) => vis(e) && getComputedStyle(e).boxShadow.split(/,\s(?=rgba?\()/).some((l) => l !== 'none' && !/\binset\b/.test(l))).map((e) => e.className);
   // no page name is cut to an ellipsis (owner 12/26/2026)
   const cutNames = [...document.querySelectorAll('.sheet-head strong, .gk .view > h1.lt, .gk .view > .ltrow > .lt, .yp-title, .day-title, .neu-page-name')].filter((e) => vis(e) && e.getBoundingClientRect().width > 4 && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim());
   // off the sidebar: a page's lit key is level with the way back, and the progress row keeps a gap from the card under it
@@ -109,7 +111,7 @@ export const readScreen = (names) => {
   document.adoptedStyleSheets = document.adoptedStyleSheets.filter((a) => a !== sheet);
   const over = onTop.flatMap((u, i) => onTop.slice(i + 1).filter((v) => !u.el.contains(v.el) && !v.el.contains(u.el) && Math.min(u.b.right, v.b.right) - Math.max(u.b.left, v.b.left) > 1.5 && Math.min(u.b.bottom, v.b.bottom) - Math.max(u.b.top, v.b.top) > 1.5)
     .map((v) => `"${u.what}" (${Math.round(u.b.top)}..${Math.round(u.b.bottom)}) and "${v.what}" (${Math.round(v.b.top)}..${Math.round(v.b.bottom)}) are printed over each other`));
-  return { past, below, menu, twice, over, hidden, crossed, loose, cut, cutNames, nameEnd, vw: innerWidth, next: !!document.querySelector('.board[data-shell-view="next"] .escreen'), tokens, rail: railShown ? { top: rb.top, right: rb.right } : null, plates, title };
+  return { past, below, menu, twice, inner, over, hidden, crossed, loose, cut, cutNames, nameEnd, vw: innerWidth, next: !!document.querySelector('.board[data-shell-view="next"] .escreen'), tokens, rail: railShown ? { top: rb.top, right: rb.right } : null, plates, title };
 };
 
 const near = (a, b) => Math.abs(a - b) <= 1;
@@ -117,7 +119,7 @@ const n = Math.round;
 
 /** The misses on one screen, as words. `line` is the title line of the reference screen (only without the sidebar). */
 export const misses = (s, line) => {
-  const out = [...s.past, ...s.below, ...s.twice.map((k) => `the page's name "${k}" is said twice`), ...s.over, ...s.hidden.map((k) => `the key "${k}" is covered`), ...s.crossed.map((k) => `the key "${k}" sits on the event's name`), ...s.loose, ...s.cut.map((k) => `the key "${k}" runs off the top`), ...s.cutNames.map((k) => `the page's name "${k}" is cut`)]; const t = s.tokens;
+  const out = [...s.past, ...s.below, ...s.twice.map((k) => `the page's name "${k}" is said twice`), ...s.inner.map((k) => `a second plate (${k}) inside the page's plate`), ...s.over, ...s.hidden.map((k) => `the key "${k}" is covered`), ...s.crossed.map((k) => `the key "${k}" sits on the event's name`), ...s.loose, ...s.cut.map((k) => `the key "${k}" runs off the top`), ...s.cutNames.map((k) => `the page's name "${k}" is cut`)]; const t = s.tokens;
   if (s.vw >= 1024) {
     if (!s.rail) return ['no sidebar'];
     if (!s.plates.length) return ['no plate'];
