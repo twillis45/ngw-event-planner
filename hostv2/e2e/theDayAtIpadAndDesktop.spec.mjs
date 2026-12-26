@@ -1,7 +1,7 @@
 // ─── THE DAY ON AN IPAD OR A DESKTOP, IN THE DEPTH LOOK (?neu=1; canvas TD5-D, TD5-IL, TD5-IP, BG1, BG2, BG3, BG3W, BG4; owner 12/12/2026) ──
 // "Parity is not name only, the new screens are not copies of the current layout." Measured at each board's own viewport:
-//   TD5-D 1440x900 and TD5-IL 1180x820: the dial and its one lit key on one side, the whole day (44px moments) on the other, a one-line head.
-//   TD5-IP 820x1180: the dial and key centred, the whole day in two columns, what is done folded to one row.
+//   TD5-D 1440x900 and TD5-IL 1180x820: the dial and its one lit key on one side, the next two and one "The whole day" row on the other, a
+//   one-line head. TD5-IP 820x1180: the same, stacked (owner 12/26/2026: the whole day is one row that opens the list, no longer a column).
 //   BG1 / BG2: Stand it up (the board).  BG3 / BG3W: Screen off, the day, dark and white.  BG4: Screen off before the day (the counter view).
 // Every screen is saved to review-shots/vp-day/ and read by eye as well; every size is compared with neuTokens.json. Made-up plan only.
 import fs from 'node:fs';
@@ -25,6 +25,7 @@ const openDay = async (page, vp, opts) => {
 };
 const css = (loc, prop) => loc.evaluate((el, p) => getComputedStyle(el)[p], prop);
 const rect = (loc) => loc.evaluate((el) => { const r = el.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; });
+const openWhole = async (page) => { await page.locator('[data-neu-day-whole]').click(); await expect(page.locator('[data-neu-whole-sheet]')).toBeVisible(); };
 const smallControls = (page, scope) => page.locator(scope).first().evaluate((root) => [...root.querySelectorAll('button:not([tabindex="-1"]), a[href], [role="button"]')].filter((el) => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden').map((el) => { const r = el.getBoundingClientRect(); return { who: (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 28), h: Math.round(r.height), w: Math.round(r.width) }; }).filter((x) => x.h < 44 || x.w < 44));
 
 for (const vp of [D, IL, IP]) {
@@ -43,40 +44,43 @@ for (const vp of [D, IL, IP]) {
     const cta = await rect(page.locator('[data-neu-live-done]'));
     // the board's width where the column allows it; beside the merged shell's sidebar and rail an iPad column is narrower, and the key fills it
     expect(cta.w, 'lit key width').toBeLessThanOrEqual(TOK.size.ctaWide); expect(cta.w, 'lit key width').toBeGreaterThanOrEqual(TOK.size.ctaWide - 40);
-    // THE WHOLE DAY
-    await expect(page.locator('[data-neu-vp-day-h]')).toHaveText('The whole day · 7 of 17 done');
-    const rows = page.locator('[data-neu-vpd-row]:visible');
-    if (vp.name === 'IP') {
-      expect(await rows.count(), 'a tall iPad lists what is still to come: 10 moments').toBe(10);
-      await expect(page.locator('[data-neu-vp-sum]')).toHaveText('7 done · 10:00 AM to 3:00 PM');
-      const xs = await rows.evaluateAll((els) => [...new Set(els.map((e) => Math.round(e.getBoundingClientRect().left)))]);
-      expect(xs.length, 'two columns').toBe(2);
-    } else {
-      expect(await rows.count(), 'a laptop or landscape iPad lists all 17').toBe(17);
-      const aside = await rect(page.locator('[data-neu-vp-day]'));
-      expect(aside.w, 'the day column is the token width').toBe(TOK.size.aside);
-      expect(aside.x, 'beside the dial, not under it').toBeGreaterThan(dial.x + dial.w);
-    }
-    for (const r of await rows.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)))) expect(r).toBe(TOK.size.keyRow);
-    expect(await css(rows.first(), 'borderTopLeftRadius')).toBe(TOK.radius.row + 'px');
+    // THE WHOLE DAY: two moments and one row on the screen; the row opens all 17
+    expect(await page.locator('[data-neu-live-next]:visible').count(), 'the next two').toBe(2);
+    await expect(page.locator('[data-neu-live-count]')).toHaveText('7 of 17 done');
+    const side = await rect(page.locator('[data-neu-live-side]'));
+    if (vp.name === 'IP') expect(side.y, 'upright: under the key').toBeGreaterThanOrEqual(cta.y + cta.h);
+    else expect(side.x, 'on its side: beside the dial').toBeGreaterThanOrEqual(dial.x + dial.w);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     expect(await smallControls(page, '[data-neu-vp-stage]'), 'controls under 44px').toEqual([]);
-    expect.soft(await neuAudit(page, '[data-neu-vp-day]'), 'neumorphism standards on the whole-day list').toEqual([]);
     await page.screenshot({ path: SHOTS + 'day-' + vp.name + '.png' });
+    await openWhole(page);
+    await expect(page.locator('[data-neu-vp-day-h]')).toHaveText('The whole day · 7 of 17 done');
+    const rows = page.locator('[data-neu-vpd-row]:visible');
+    expect(await rows.count(), 'all 17 moments').toBe(17);
+    for (const r of await rows.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)))) expect(r).toBeGreaterThanOrEqual(TOK.size.keyRow);
+    expect(await rows.locator('.neu-vpd-row-t').evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth).length), 'names wrap, none is cut').toBe(0);
+    expect(await css(rows.first(), 'borderTopLeftRadius')).toBe(TOK.radius.row + 'px');
+    // the sheet's close is the app's one round × (neu-pop.css): a 40px circle whose tap area reaches 44
+    expect((await smallControls(page, '[data-neu-whole-sheet]')).filter((c) => c.who !== 'Close'), 'controls under 44px').toEqual([]);
+    expect(await page.locator('[data-neu-whole-close]').evaluate((el) => { const r = el.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      return [[-21, 0], [21, 0], [0, -21], [0, 21]].every(([x, y]) => document.elementFromPoint(cx + x, cy + y) === el); }), 'Close answers a 44px touch').toBe(true);
+    expect.soft(await neuAudit(page, '[data-neu-vp-day]'), 'neumorphism standards on the whole-day list').toEqual([]);
   });
 }
 
 test('one tap on a moment turns the dial to it, and the Return key marks the moment that is on (a laptop)', async ({ page }) => {
   await openDay(page, D);
   await expect(page.locator('.neu-dial-t')).toContainText('First plates off the grill');
+  await openWhole(page);
   await page.locator('[data-neu-vpd-row="r11"]').click();
   await expect(page.locator('.neu-dial-t')).toContainText('Spades table');
+  await openWhole(page);
   await expect(page.locator('[data-neu-vpd-row="r11"]')).toHaveAttribute('aria-current', 'step');
   await page.locator('[data-neu-vpd-row="r8"]').click();                       // back to the one that is on
   await expect(page.locator('[data-neu-live-back]')).toHaveCount(0);
   await page.evaluate(() => { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); });   // focus on the page, not on a key (a click at a fixed point lands on a control beside the shell's sidebar)
   await page.keyboard.press('Enter');
-  await expect(page.locator('[data-neu-vp-day-h]')).toHaveText('The whole day · 8 of 17 done');
+  await expect(page.locator('[data-neu-live-count]')).toHaveText('8 of 17 done');
 });
 
 for (const vp of [D, IL]) {
@@ -102,7 +106,7 @@ for (const vp of [D, IL]) {
     await expect(page.locator('.neu-bo-hero-t')).toHaveText('Fix plates for the elders already seated');
     await page.keyboard.press('Escape');
     await expect(board).toHaveCount(0);
-    await expect(page.locator('[data-neu-vp-day-h]')).toHaveText('The whole day · 8 of 17 done');
+    await expect(page.locator('[data-neu-live-count]')).toHaveText('8 of 17 done');
   });
 }
 
@@ -182,7 +186,7 @@ test('Screen off before the day (BG4), the counter view: days to go, the one thi
   await expect(off).toHaveCount(0);
 });
 
-test('on a phone none of it appears: no stage list, no Stand it up key, no Return hint', async ({ page }) => {
+test('on a phone none of it appears: no list on the screen, no Stand it up key, no Return hint', async ({ page }) => {
   await openDay(page, { name: 'P', width: 390, height: 844 }).catch(() => {});
   await expect(page.locator('[data-neu-stand-up]')).toBeHidden();
   await expect(page.locator('[data-neu-vp-day]')).toBeHidden();

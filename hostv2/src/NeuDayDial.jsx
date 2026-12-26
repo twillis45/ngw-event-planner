@@ -26,9 +26,10 @@ const HALF = TOK.size.tap / 2;
 
 const initials = (who) => String(who || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
-// `still` (the live day, canvas TD5): the dial sits on the moment that is on; it does not turn, and the Earlier /
-// Later row is not drawn. Done under it is what moves the day.
-export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsOf, live, fmt12h, still = false, startMin = null, trip = false }) {
+// `still` (the live day from 768px): the dial sits on the moment that is on; it does not turn, and the Earlier / Later row is
+// not drawn. Done and "The whole day" are what move the day. `below` (the live day, owner 12/26/2026): the moment's name
+// is under the face, in full, not inside it, and `children` (the key) follow it.
+export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsOf, live, fmt12h, still = false, below = false, startMin = null, trip = false, children = null }) {
   const list = (Array.isArray(ros) ? ros : []).filter(Boolean);
   const dial = useRef(null);
   const drag = useRef(null);
@@ -198,10 +199,17 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
           onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && list.length > 1) { e.preventDefault(); go((active + 1) % list.length); } }}>
           <span className="neu-dial-phase">{(trip ? TRIP_PHASE_LABEL : DIAL_PHASE_LABEL)[phase]}</span>
           <span className="neu-dial-sub">{when}</span>
-          <span className="neu-dial-t">{name}</span>
+          {!below && <span className="neu-dial-t">{name}</span>}
           <span className="neu-dial-who"><i className="neu-dial-av" aria-hidden="true">{initials(owner)}</i><span className="neu-dial-who-t" title={owner === 'You' ? undefined : owner}>{owner === 'You' ? 'You run this' : String(owner).trim().split(/\s+/)[0] + ' runs this'}</span></span>
         </div>
       </div>
+      {/* THE NAME, IN FULL, under the face (owner 12/26/2026): the live screen never clips the moment. Its first part is
+          the heading; what follows the dash is the line under it (first letter raised by CSS; the words are hers). */}
+      {below && <p className="neu-dial-name" data-neu-dial-name>
+        <span className="neu-dial-t">{String(name).split(' — ')[0]}</span>
+        {String(name).includes(' — ') && <span className="neu-dial-t-sub">{String(name).split(' — ').slice(1).join(' — ')}</span>}
+      </p>}
+      {children}
       {!still && <div className="neu-dial-turn">
         {/* THE REASON IS THE HINT LINE (dead-ends round 2, item 4): at either end the line between the keys says why one is off, in view, and the
             key points at it (whyOff), so no second line is added to a crowded row. */}

@@ -98,13 +98,13 @@ test('a held Return marks one Day step, and says which', async ({ page }) => {
   await bootDay(page, { width: 1440, height: 900 });
   const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();
   await goToStage(page, 'The Day');
-  await expect(page.locator('[data-neu-vp-day-h]')).toHaveText('The whole day · 7 of 17 done', { timeout: 15_000 });
+  await expect(page.locator('[data-neu-live-count]')).toHaveText('7 of 17 done', { timeout: 15_000 });
   await page.evaluate(() => { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); });
   await page.keyboard.down('Enter'); await page.keyboard.down('Enter'); await page.keyboard.down('Enter'); await page.keyboard.down('Enter');
   await page.keyboard.up('Enter');
-  await expect(page.locator('[data-neu-vp-day-h]')).toHaveText('The whole day · 8 of 17 done');
+  await expect(page.locator('[data-neu-live-count]')).toHaveText('8 of 17 done');
   await page.waitForTimeout(600);
-  await expect(page.locator('[data-neu-vp-day-h]'), 'still one step after the key was held').toHaveText('The whole day · 8 of 17 done');
+  await expect(page.locator('[data-neu-live-count]'), 'still one step after the key was held').toHaveText('8 of 17 done');
   await expect(page.locator('#neu-ax-live')).toContainText('Marked done: First plates off the grill');
 });
 

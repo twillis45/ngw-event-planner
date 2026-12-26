@@ -577,6 +577,7 @@ const SELF_PINNED = [
   '**/nextThroughCalendarStep.spec.mjs',
   // Its own viewports, 1440x900 and 390x844, dark (a click on an item lands on the item: the calm entry's rows, the board's Book the DJ, the Calendar's money rows and a step's sheet; owner 12/18/2026).
   '**/clicksLandOnTheItem.spec.mjs',
+  '**/dayLayout.spec.mjs',       // its own viewports, 390x844 to 1440x900 (owner 12/26/2026)
   '**/dayDoneIsSafe.spec.mjs',   // its own viewport, 390x844 (Done is safe on the day, owner 12/26/2026)
 ];
 
