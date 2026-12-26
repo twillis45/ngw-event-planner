@@ -47,7 +47,9 @@ export const readScreen = (names) => {
     return [...h.querySelectorAll('button:not(.tt-title), a')].filter((k) => vis(k) && boxes(k).some((r) => names.some((n) => crosses(r, n)))).map((k) => (k.getAttribute('aria-label') || k.textContent).trim()); });
   // the way back is wholly on the screen (on the sheets and part pages its line stood partly above the top edge)
   const cut = [...document.querySelectorAll('.navbar button, .navbar a, .sheet-back')].filter((k) => { const r = k.getBoundingClientRect(); return r.width && vis(k) && r.bottom > 0 && r.top < -1; }).map((k) => k.textContent.trim());
-  return { hidden, crossed, cut, vw: innerWidth, next: !!document.querySelector('.board[data-shell-view="next"] .escreen'), tokens, rail: railShown ? { top: rb.top, right: rb.right } : null, plates, title };
+  // the lowest edge of the page's name: it stands in the row above the plate, never running into it
+  const nameEnd = Math.max(0, ...[...document.querySelectorAll('.sheet-head strong, .gk .view > h1.lt, .gk .view > .ltrow > .lt, .yp-title, .day-title')].filter(vis).map((e) => e.getBoundingClientRect().bottom));
+  return { hidden, crossed, cut, nameEnd, vw: innerWidth, next: !!document.querySelector('.board[data-shell-view="next"] .escreen'), tokens, rail: railShown ? { top: rb.top, right: rb.right } : null, plates, title };
 };
 
 const near = (a, b) => Math.abs(a - b) <= 1;
@@ -78,6 +80,7 @@ export const misses = (s, line) => {
   if (!s.next) {
     const top = s.plates.length ? Math.min(...s.plates.map((p) => p.y)) : null;
     if (top == null) out.push('no plate'); else if (!near(top, t.plateTop)) out.push(`first plate starts at ${n(top)}, the line is ${n(t.plateTop)}`);
+    if (top != null && s.nameEnd > top + 1) out.push(`the page's name ends at ${n(s.nameEnd)}, inside the plate (${n(top)})`);
     if (top != null && s.title != null && s.title > top) out.push(`the page's name (${n(s.title)}) is not above the plate`);
   }
   for (const p of s.plates) if (!near(p.x, m) || !near(p.x + p.w, s.vw - m)) out.push(`${p.id} is ${n(p.x)}..${n(p.x + p.w)}, not ${n(m)}..${n(s.vw - m)}`);
