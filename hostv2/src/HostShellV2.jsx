@@ -15664,7 +15664,6 @@ export default function HostShellV2() {
                     };
                     // minimal 12h/24h converters (input type=time is 24h; the seed stores "10:00 AM")
                     const cParse = (s) => { const m = /^\s*(\d{1,2}):(\d{2})\s*(am|pm)?/i.exec(String(s || '')); if (!m) return null; let h = +m[1]; const mm = +m[2]; const ap = (m[3] || '').toLowerCase(); if (ap === 'pm' && h < 12) h += 12; if (ap === 'am' && h === 12) h = 0; return h * 60 + mm; };
-                    const to24 = (s) => { const t = cParse(s); return t == null ? '' : String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
                     const to12 = (s) => { const t = cParse(s); if (t == null) return s; let h = Math.floor(t / 60); const mm = t % 60; const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + String(mm).padStart(2, '0') + ' ' + ap; };
                     const applyCustomTime = (val) => { if (!val || !custom || !it.affectedVendorId) return; const disp = to12(val); writeVendor(it.affectedVendorId, { [custom.field]: disp }, `${vendName || 'They'} now arrive at ${disp}.`); setConflictTime(null); };
                     return (
@@ -15686,7 +15685,7 @@ export default function HostShellV2() {
                                   hero 2026-07-30). Comment sits ABOVE the guard: inside a
                                   ternary branch it would be a second child and break the build. */}
                               {custom && (conflictTime == null ? (
-                                <button className="confrow" onClick={() => setConflictTime(custom.suggest ? to24(custom.suggest) : '')}><span className="t">{custom.label || 'Set a different time'}</span><Glyph name="caret" size={12} className="g" /></button>
+                                <button className="confrow" onClick={() => setConflictTime(clock24(custom.suggest))}><span className="t">{custom.label || 'Set a different time'}</span><Glyph name="caret" size={12} className="g" /></button>
                               ) : (
                                 <div className="confrow confrow-open">
                                   <span className="t" style={{ flex: '1 0 100%' }}>{custom.label || 'Set a different time'}</span>
@@ -21934,11 +21933,11 @@ export default function HostShellV2() {
                                         <label className="lodge-f"><span className="of">Lands on</span>
                                           <input className="field" style={fld} type="date" value={flightEdit.arriveDate} onChange={e => setFlightEdit({ ...flightEdit, arriveDate: e.target.value })} aria-label={'Day ' + r.name + ' lands'} /></label>
                                         <label className="lodge-f"><span className="of">Lands at</span>
-                                          <input className="field" style={fld} type="time" value={flightEdit.arriveTime} onChange={e => setFlightEdit({ ...flightEdit, arriveTime: e.target.value })} aria-label={'Time ' + r.name + ' lands'} /></label>
+                                          <input className="field" style={fld} type="time" value={clock24(flightEdit.arriveTime)} onChange={e => setFlightEdit({ ...flightEdit, arriveTime: e.target.value })} aria-label={'Time ' + r.name + ' lands'} /></label>
                                         <label className="lodge-f"><span className="of">Flies home on</span>
                                           <input className="field" style={fld} type="date" value={flightEdit.departDate} onChange={e => setFlightEdit({ ...flightEdit, departDate: e.target.value })} aria-label={'Day ' + r.name + ' flies home'} /></label>
                                         <label className="lodge-f"><span className="of">Flies home at</span>
-                                          <input className="field" style={fld} type="time" value={flightEdit.departTime} onChange={e => setFlightEdit({ ...flightEdit, departTime: e.target.value })} aria-label={'Time ' + r.name + ' flies home'} /></label>
+                                          <input className="field" style={fld} type="time" value={clock24(flightEdit.departTime)} onChange={e => setFlightEdit({ ...flightEdit, departTime: e.target.value })} aria-label={'Time ' + r.name + ' flies home'} /></label>
                                       </div>
                                       <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
                                         <button className="mini" onClick={saveFlightEdit}>Save {r.name}’s flights</button>
@@ -29138,7 +29137,7 @@ export default function HostShellV2() {
                           <div className="actions-row" style={{ margin: '0 0 10px', flexWrap: 'wrap', alignItems: 'center' }}>
                             <label className="of vd-label" htmlFor={'v-arrive-' + v.id}>Arrives</label>
                             <input data-vaction="arrival" id={'v-arrive-' + v.id} className="field" type="time" style={{ maxWidth: 130, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
-                              value={v.arrivalTime || ''} onChange={e => writeVendor(v.id, { arrivalTime: e.target.value }, null)}
+                              value={clock24(v.arrivalTime)} onChange={e => writeVendor(v.id, { arrivalTime: e.target.value }, null)}
                               aria-label="Arrival time on the day" />
                             {/* THE DEADLINE IS GROUNDED. THE HOUR IS NOT — SO WE ASK.
                                 The Day tab's own empty state promises the schedule "fills in as
