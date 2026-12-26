@@ -8,10 +8,11 @@ const S = tokens.splash, M = tokens.motion, C = tokens.color;
 export const SPLASH_MSG = 'Getting your plan…';
 export const splashStage = ({ words, tag }) => {
   const word = (w) => `<span class="splash-word">${w}</span>`;
+  const sentence = (t) => `<span>${t[0].toUpperCase()}${t.slice(1)}</span>`;   // the brand keeps its lines in lower case
   return '<div class="splash-stage"><div class="splash-box">'
     + `<div class="splash-name"><span class="splash-line">${words[0].split(' ').map(word).join(' ')}</span> `
     + `<span class="splash-line">${word(words[1])}<span class="splash-period"><i class="splash-dot"></i><span class="splash-msg">${SPLASH_MSG}</span></span></span></div>`
-    + `<div class="splash-tag"><span>${tag[0]}</span> <span>${tag[1]}</span></div>`
+    + `<div class="splash-tag">${sentence(tag[0])} ${sentence(tag[1])}</div>`
     + '<i class="splash-grip"></i></div></div>';
 };
 
@@ -39,7 +40,7 @@ export const splashCss = () => {
     '.splash-dot{position:absolute;inset:0;border-radius:50%;background:var(--spl-dot)}',
     `.splash-msg{position:absolute;left:calc(100% + ${d.gap}px);top:50%;transform:translateY(-50%);font-size:${d.font}px;font-weight:400;letter-spacing:0;line-height:${g.leading};color:var(--spl-muted)}`,
     `.splash-tag{position:absolute;left:0;right:0;bottom:var(--foot);padding-left:${n.inset}px;text-align:left;font-size:var(--tagf);font-weight:${g.weight};line-height:${g.leading};color:var(--spl-muted);opacity:0}`,
-    '.splash-tag>span{display:block}.splash-tag>span::first-letter{text-transform:uppercase}',
+    '.splash-tag>span{display:block}',
     `.splash-grip{position:absolute;left:50%;bottom:${grip.bottom}px;width:${grip.width}px;height:${grip.height}px;margin-left:${-grip.width / 2}px;border-radius:${grip.height / 2}px;background:var(--spl-grip);opacity:0}`,
     `@container (max-width:${from.msgUnder - 1}px){.splash-msg{left:auto;right:0;top:calc(100% + ${d.gap}px);transform:none}}`,
     `@container (min-width:${from.mid}px){.splash-box{${z(n.mid)};--lines:2;--tagf:${g.mid}px;${foot(g.footMid)}}.splash-name,.splash-tag{padding-left:0;text-align:center}.splash-line:first-child .splash-word{display:inline-block}}`,
