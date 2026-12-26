@@ -24,7 +24,7 @@ const boot = async (page, [width, height], days = 4, extra = {}, ready = page.ge
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, { ...ev(days), ...extra });
   await page.goto('?elegant=1&neu=1'); await settled(page);
-  await expect(page.locator('[data-neu-calm-go]')).toBeVisible({ timeout: 15_000 });
+  if (extra.date !== '') await expect(page.locator('[data-neu-calm-go]')).toBeVisible({ timeout: 15_000 });   // no day, no calm top
   await page.waitForTimeout(1500);
   await expect(async () => { if (await page.locator('[data-neu-calm]').count()) await page.locator('[data-neu-calm-go]').click({ timeout: 2000 }); await expect(page.locator('[data-neu-calm]')).toHaveCount(0, { timeout: 2000 }); }).toPass({ timeout: 20_000 });
   await expect(ready).toBeVisible({ timeout: 10_000 });
@@ -149,6 +149,8 @@ test('everything that left the screen opens from the side view, at 820x1180', as
   await openSide(page);
   await side(page).locator('.srail-prog').click();
   await expect(page.locator('.board[data-shell-view="plan"]'), 'Plan parts opens Your plan').toBeVisible();
+  await openSide(page);
+  await side(page).locator('[data-shell-place="next"]').click();   // on Your plan the page itself draws the tiles
   await openSide(page);
   await side(page).locator('.srail-g:has(.srail-prog) button:not(.srail-prog)').filter({ hasText: 'Money' }).first().click();
   await expect(page.locator('.sheet, .gk').first(), 'a part tile opens its page').toBeVisible({ timeout: 8000 });
