@@ -66,7 +66,39 @@ const seatDots = (stage, host, nameEl) => {
   }
 };
 
-const clearHost = (h) => { h.removeAttribute('data-sn-host'); h.style.removeProperty('--sn-pt'); h.style.removeProperty('--sn-top'); h.style.removeProperty('--sn-left'); h.style.removeProperty('--sn-line'); if (h.hasAttribute('data-sn-pos')) { h.style.removeProperty('position'); h.removeAttribute('data-sn-pos'); } };
+/* Where the name's line ends (the name, then the menu keys seated after it), from the pane's left edge. The page's bar pill shares that line from the
+   right and takes only what is left (neu-panel-top.css): its long label wraps instead of being drawn over the name and the ⋯ menu (12/26/2026). */
+const LINE_END = 'data-sn-line-end';
+const clearLineEnd = () => { for (const a of document.querySelectorAll('[' + LINE_END + ']')) { a.removeAttribute(LINE_END); a.style.removeProperty('--sn-line-end'); } };
+const markLineEnd = (stage, host, nameEl) => {
+  const app = host.closest('.gk-app'); const pill = app && app.querySelector(':scope > .action > *');
+  if (!pill || pill.getBoundingClientRect().top >= nameEl.getBoundingClientRect().bottom) return; // no key, or one that sits elsewhere (a bottom bar)
+  const end = Math.max(nameEl.getBoundingClientRect().right, ...[...stage.querySelectorAll(DOT)].map((d) => d.getBoundingClientRect()).filter((r) => r.width >= 4).map((r) => r.right));
+  app.style.setProperty('--sn-line-end', Math.round(end - app.getBoundingClientRect().left) + 'px');
+  app.setAttribute(LINE_END, '');
+};
+
+/* A pill that wrapped is taller than the line: where it would be drawn over the page's own words (the headline under the name), the page's content
+   starts under it (--sn-under, neu-panel-top.css), as the column beside Make it yours already does. Measured as the page sits unscrolled. */
+const clearUnderPill = (stage, host, nameEl) => {
+  host.style.removeProperty('--sn-under');
+  const app = host.closest('.gk-app'); const pill = app && app.matches('[' + LINE_END + ']') && app.querySelector(':scope > .action > *');
+  if (!pill) return;
+  const p = pill.getBoundingClientRect(); const view = host.closest('.view'); const scrolled = view ? view.scrollTop : 0;
+  const range = document.createRange(); const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
+  let under = 0;
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const el = n.parentElement;
+    if (!n.nodeValue.trim() || el === nameEl || el.closest('.ltrow') || !shown(el)) continue;
+    range.selectNodeContents(n);
+    for (const r of range.getClientRects()) {
+      if (r.right > p.left && r.left < p.right && r.top + scrolled < p.bottom && r.bottom + scrolled > p.top) under = Math.max(under, p.bottom - (r.top + scrolled));
+    }
+  }
+  if (under) host.style.setProperty('--sn-under', Math.ceil(under) + 'px');
+};
+
+const clearHost = (h) => { h.removeAttribute('data-sn-host'); h.style.removeProperty('--sn-pt'); h.style.removeProperty('--sn-top'); h.style.removeProperty('--sn-left'); h.style.removeProperty('--sn-line'); h.style.removeProperty('--sn-under'); if (h.hasAttribute('data-sn-pos')) { h.style.removeProperty('position'); h.removeAttribute('data-sn-pos'); } };
 
 /* one name, once: a plate that already opens with an eyebrow saying the same words ("Your checklist · checked off", "Who sits where · seated so far")
    keeps only what the eyebrow adds ("Checked off", "Seated so far"); an eyebrow that is only the name is hidden. Same rule on every screen. */
@@ -119,6 +151,7 @@ const run = () => {
   const olds = [...document.querySelectorAll('[' + MARK + ']')];
   const rail = stage && stage.querySelector('.srail');
   const sheetOwn = stage && [...stage.querySelectorAll('#sheet-title')].some(shown);
+  clearLineEnd();
   if (!stage || !rail || !shown(rail) || sheetOwn) { olds.forEach((o) => o.remove()); document.querySelectorAll('[data-sn-host]').forEach(clearHost); last = null; if (stage) seatDots(stage, null); return; }
   const name = nameOf(stage);
   const plate = name ? (stage.querySelector('.gk[data-guests-kit] .view[data-view="updates"]') || firstPlate(stage)) : null;
@@ -147,8 +180,10 @@ const run = () => {
   const pull = host.firstElementChild === mine ? 0 : Math.max(0, -parseFloat(getComputedStyle(host.firstElementChild).marginTop) || 0);
   host.style.setProperty('--sn-line', mine.offsetHeight + pull + 'px');
   seatDots(stage, host, mine);
+  markLineEnd(stage, host, mine);
   dedupe(host, name, mine);
   seatProg(stage, host, mine);
+  clearUnderPill(stage, host, mine);
   // the page is still animating in when the first pass runs (a plate can fail the hit test then): look once more after it settles
   // (and while the page is still moving and no real plate is found yet, keep looking, a few times)
   if (host !== last || (!plate && !host.matches('.neu-vp-step') && tries < 24)) { if (host !== last) tries = 0; else tries += 1; last = host; if (!settling) settling = setTimeout(() => { settling = 0; run(); }, plate ? 500 : 150); }
