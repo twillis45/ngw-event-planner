@@ -2,7 +2,12 @@
 // booted in the depth look at a chosen viewport and theme, and the sheet opened the way a host reaches it (the part page's
 // More > Everything on one page). Made-up plan only.
 import { expect } from '@playwright/test';
-import { settled, sheetSettled, openSectionByName, openPartMore } from './fixtures.mjs';
+import { pinToday, settled, sheetSettled, openSectionByName, openPartMore } from './fixtures.mjs';
+
+// THE DAY THESE SPECS ARE LOOKED AT (12/26/2026). The made-up plans are dated Sat Dec 26; on that real day the event is "today", the sidebar is
+// the event day's, it has no "Space, seats" row, and every spec that opens the sheet by it went red (CI run 51891142144). bootSpace pins the
+// browser's clock to this one day, eight days before the plan's own, so the real date never decides what is under test.
+const SPACE_TODAY = '2026-12-18';
 
 export const PLAN = (over = {}) => ({
   id: 'e2e-space', name: 'Saturday Brunch', type: 'Brunch', date: '2026-12-26', startTime: '11:00 AM', recordKind: 'host_event',
@@ -13,6 +18,7 @@ export const PLAN = (over = {}) => ({
 
 export const bootSpace = async (page, { vp = { width: 390, height: 844 }, theme = 'dark', plan = PLAN(), look = 'neu=1' } = {}) => {
   await page.setViewportSize(vp);
+  await pinToday(page, SPACE_TODAY);
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
