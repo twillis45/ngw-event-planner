@@ -8087,7 +8087,9 @@ export default function HostShellV2() {
         return;
       }
       sheetOpenerRef.current = null;
-      if (opener && opener !== document.body && typeof opener.focus === 'function' && document.contains(opener)) focusKeepScroll(opener);
+      // Opened from the upright iPad's side view, which closed behind it: its rows are inert, so focus goes to the menu button that opens it.
+      if (opener && opener.closest && opener.closest('[data-shell-side][inert]') && shellMenuBtnRef.current) focusKeepScroll(shellMenuBtnRef.current);
+      else if (opener && opener !== document.body && typeof opener.focus === 'function' && document.contains(opener)) focusKeepScroll(opener);
       // Space, seats & helpers is opened from its part page's More menu, which has closed by now: its opener is gone, so focus
       // goes to the More key it came from rather than to the body (owner 12/15/2026, rebuilt sheet).
       else if (sheetKindForFocus === 'space') {

@@ -124,6 +124,7 @@ test('everything that left the screen opens from the side view, at 820x1180', as
     await side(page).locator(`[data-side-now="${id}"]`).click();
     await expect(page.locator(OPENED).first(), id + ' opens a page').toBeVisible({ timeout: 8000 });
     await shut(page);
+    await expect(page.locator('[data-shell-menu]'), id + ': closing the page hands focus to the menu button').toBeFocused();
   }
   await openSide(page);
   await side(page).locator('[data-side-now="calendar"]').click();
