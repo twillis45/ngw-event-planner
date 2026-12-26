@@ -29,6 +29,15 @@ export const budgetLean = (amount, typical) => {
   return 'on';
 };
 
+/** What a tap on Under or Over sets: that size's amount when it reads that way against the cost, else the first dial step that does
+ * (a plan costing more than every size made "Over" set an amount still short, 12/25/2026). */
+export const dialFor = (lean, size, typical) => {
+  if (!(typical > 0) || budgetLean(size, typical) === lean) return size;
+  let n = snap(typical);
+  while (n > 0 && budgetLean(n, typical) !== lean) n += (lean === 'over' ? 1 : -1) * stepFor(n);
+  return Math.max(0, n);
+};
+
 export default function NeuBudgetDial({ cost, tiers, current, fmt, onSave, takeFocus, sizedFor, choices, how, onCancel }) {
   const t = Number(cost) > 0 ? Math.round(Number(cost)) : 0;   // what it should cost: the plan's expected total
   const start = Number(current) > 0 ? Number(current) : t;
@@ -50,7 +59,7 @@ export default function NeuBudgetDial({ cost, tiers, current, fmt, onSave, takeF
   const drag = useRef(null);
   const amounts = (Array.isArray(tiers) ? tiers : []).map((x) => (x && typeof x === 'object' ? Number(x.amount) : Number(x))).filter((n) => n > 0);
   const lean = budgetLean(amount, t);
-  const goTo = { under: amounts.length > 1 ? amounts[0] : 0, on: t, over: amounts.length > 1 ? amounts[amounts.length - 1] : 0 };
+  const goTo = { under: amounts.length > 1 ? dialFor('under', amounts[0], t) : 0, on: t, over: amounts.length > 1 ? dialFor('over', amounts[amounts.length - 1], t) : 0 };
   const fracAt = (e, prev) => {
     const r = ring.current.getBoundingClientRect();
     const deg = Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;

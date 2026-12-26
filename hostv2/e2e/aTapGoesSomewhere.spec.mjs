@@ -101,3 +101,26 @@ for (const q of ['./?noanalytics=1', './?neu=1&noanalytics=1']) {
     await expect(kit).toHaveAttribute('data-guests-kit', 'updates');
   });
 }
+
+test('budget dial: Under, On target and Over each set a budget that reads that way', async ({ page }) => {
+  await boot(page, { ...BRUNCH, totalBudget: 600 });
+  await openSectionByName(page, 'Your money');
+  await tap(page.locator('[data-parts-kit="money"] [data-how]').first());
+  await tap(page.locator('.sheet').getByRole('button', { name: /^Your budget/ }));
+  const seg = page.locator('.neu-bd-seg');
+  const change = page.locator('[data-bop-change]:visible').first();
+  await expect(seg.or(change).first()).toBeVisible();
+  if (!(await seg.count())) await tap(change);
+  await expect(seg).toBeVisible();
+  const amount = async () => Number((await page.locator('.neu-bd-amt').innerText()).replace(/\D/g, ''));
+  const cost = Number((await page.locator('.neu-bd-fig').innerText()).replace(/\D/g, ''));
+  for (const [key, lean, state] of [['Over', 'over', /to spare/], ['Under', 'under', /short/], ['On target', 'on', /on target/]]) {
+    await tap(seg.getByRole('button', { name: key, exact: true }));
+    await expect(page.locator('[data-neu-budget-dial]')).toHaveAttribute('data-lean', lean);
+    await expect(page.locator('[data-bd-state]')).toHaveText(state);
+    await expect(seg.locator('[aria-current]')).toHaveText(key);
+    const n = await amount();
+    if (lean === 'over') expect(n).toBeGreaterThan(cost);
+    if (lean === 'under') expect(n).toBeLessThan(cost);
+  }
+});
