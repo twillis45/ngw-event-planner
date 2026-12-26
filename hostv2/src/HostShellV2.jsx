@@ -571,7 +571,7 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 // The host's word for the day's plan (owner: "Host doesn't use run of show language", 11/24/2026).
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
-import { neuOn, planLights, keyWord, wxShort, calendarLate, lateItems, lateOpens, queueLate, partsStanding, heldToday } from './neuMode.js';
+import { neuOn, planLights, keyWord, wxShort, calendarLate, lateItems, lateOpens, queueLate, lateCount, partsStanding, heldToday } from './neuMode.js';
 import { planDoorGroups, planLegendEntries, planLegendFull, planLegendWords, PLAN_STATES, PLAN_NEXT_MARK, heroDoorId } from './planDoors.js';
 import NeuShellRail from './NeuShellRail.jsx';
 import { NeuDnProgress, NeuDnKicker, NeuDnKeys, NeuDnTiles } from './NeuDeskNext.jsx';
@@ -3068,11 +3068,13 @@ export default function HostShellV2() {
   // way her money sheet does (hero-clears sweep, 11/20/2026).
   const ctx = useMemo(() => { try { const c = buildExperienceContext(event, profile, 1); return c ? { ...c, prices: foodPP } : c; } catch { return null; } }, [event, profile, foodPP]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The local date, moved on by the idle face's own clock (NeuScreenOff onDate): a face left up past midnight re-reads the plan.
+  const [todayKey, setTodayKey] = useState(() => localISO(getToday()));
   // ── THE REAL ENGINE ──
   const plan = useMemo(() => {
     try { return eventPlan(event, ctx); }
     catch (err) { return { _error: String(err), nextActions: [], worries: [], setAside: [], progress: { done: 0, total: 0 }, handled: [], vendorReadinessRollup: null }; }
-  }, [event, ctx]);
+  }, [event, ctx, todayKey]);
 
   // Blockers (the Reveal's own stage builder, ongoing view), decision board,
   // capacity, helpers, risks, and the wins — all production functions.
@@ -6907,7 +6909,7 @@ export default function HostShellV2() {
   // sidebar and Your plan show each part's state from it.
   const shellRibbon = tallRibbon || (shellOn ? planRibbon(phaseCues, askMode ? queue[0] : null) : null);
   // The late count and the lit ask, read once, for the one parts counter (neuMode.partsStanding) and the aside's "Nothing else is waiting".
-  const partsLate = (() => { try { return calendarLate(calendarItems(event).items, localISO(getToday())) || queueLate(queue, event); } catch { return 0; } })();
+  const partsLate = (() => { try { return lateCount(calendarItems(event).items, queue, event, localISO(getToday())); } catch { return 0; } })();
   // Where that late count lives, from the same Calendar list (neuMode.lateOpens): the aside names it in its words, the tile opens it.
   const partsLateTo = (() => { try { return lateOpens(calendarItems(event).items, localISO(getToday())); } catch { return 'tasks'; } })();
   const partsStands = shellRibbon ? partsStanding(shellRibbon, { late: partsLate, ask: askMode }) : null;
@@ -13893,7 +13895,8 @@ export default function HostShellV2() {
     nudgeFor, openCues, openDraft, outdoor, patchEvent, profile, ros, rosBasis, rosDragId, rosNudge,
     rosOverId, rosOverlaps, rosRowFromPoint, rosState, rowEnter, setDayIdx, setDayView, setDayofDoneOpen,
     setDayofHidden, setRosDragId, setRosOverId, setSheet, setTimeEditIds, solemn, stage, timeEditIds, toast,
-    toggleTask, ttHead, headerMenu, vf, writeRosCue, writeStartTime, wx
+    toggleTask, ttHead, headerMenu, vf, writeRosCue, writeStartTime, wx,
+    nextAsk: heroAskText, queue, onDate: setTodayKey
   };
   // THE DOORS A <Ref> MAY USE (src/Ref.jsx): this component's own goToSection and routeSheet, and the one label source (sectionGroups) for where each goes. No second router.
   const refDoorRow = (k) => shellDoors().flatMap((g) => g.rows).find((r) => r.k === k) || null;
@@ -14474,7 +14477,7 @@ export default function HostShellV2() {
                     const today = localISO(getToday());
                     const items = calendarItems(event).items;
                     // late: the rail's own count, else the late rows the plan's order lists (the same number the rail's today bead says)
-                    const late = calendarLate(items, today) || queueLate(queue, event);
+                    const late = lateCount(items, queue, event, today);
                     // lateTo: where `late` opens. 'decisions' (Calls to make) only when the Calendar's late rows are all calls (neuMode.lateOpens reads lateItems, the list calendarLate counts); otherwise 'tasks'. NOT the same list when `late` falls back to queueLate (calendarLate is 0): that count is the plan's late asks (e.g. unbooked key vendors), lateTo is 'tasks' and the checklist does not hold them. Pre-existing gap, not changed here.
                     return { n: items.filter((i) => heldToday(i, today) && i.kind !== 'event' && !i.done && !i.setAside).length, late, lateTo: lateOpens(items, today) };
                   } catch { return null; }

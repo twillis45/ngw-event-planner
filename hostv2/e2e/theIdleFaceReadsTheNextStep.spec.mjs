@@ -1,0 +1,49 @@
+// THE IDLE FACE IS WIRED TO NEXT STEP (owner 12/25/2026): "One thing first" names the job Next step shows, "past due" is Today's tile's count, and the face turns over at local midnight.
+import { test, expect } from './fixtures.mjs';
+import { goToStage } from './fixtures.mjs';
+import { bootDay } from './theDayParityFixture.mjs';
+
+// Its own viewports, 768x1024 and 1194x834: the idle face's wide layout.
+const VPS = [{ name: '768x1024', width: 768, height: 1024 }, { name: '1194x834', width: 1194, height: 834 }];
+const T = (id, task, leadDays) => ({ id, task, leadDays, week: 'Week of', done: false });
+const EVENT = {
+  id: 'e2e-idle', name: 'Football Watch Party', type: 'Watch Party', createdAt: '2026-12-01', date: '2026-12-27', startTime: '13:00', startTimeSource: 'host',
+  venue: 'Home', guestMode: 'count', guestCount: 12, guestEstimate: 12, guestCountSource: 'host', guests: [], vendors: [], budget: [], totalBudget: 300, budgetTarget: 300, spendTarget: 300,
+  timeline: [T('t_invite', 'Send the invite', -7), T('t_bring_drinks', 'Ask who’s bringing the drinks', -7), T('s1', 'Shop the non-perishables', -2), T('s2', 'Set up the room', 0)],
+  ros: [{ id: 'r1', time: '12:30', segment: 'Food out', owner: 'You' }, { id: 'r2', time: '13:00', segment: 'Kickoff', owner: 'You' }], rosEdited: true,
+};
+test.use({ timezoneId: 'America/New_York' });
+
+const nextStep = async (page, at) => {
+  const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();
+  const ask = (await page.locator('h2.ask').first().innerText()).trim();
+  const late = await page.locator('[data-dn-tile="session"] small').allInnerTexts();
+  return { ask, late: Number((/(\d+) late/.exec(late.join(' ')) || [0, 0])[1]), at };
+};
+const idle = async (page) => {
+  await goToStage(page, 'The Day');
+  await page.locator('[data-neu-screen-off-key]').click();
+  const off = page.locator('[data-neu-plan-off]');
+  await expect(off).toBeVisible();
+  return off;
+};
+
+for (const vp of VPS) {
+  test('idle face names Next step’s job and turns over at midnight, ' + vp.name, async ({ page }) => {
+    await page.clock.install();
+    await bootDay(page, vp, { at: '2026-12-25T23:59:00-05:00', event: EVENT });
+    const next = await nextStep(page);
+    const off = await idle(page);
+    await expect(off.locator('.neu-off-what')).toHaveText(next.ask);
+    await expect(off.locator('[data-neu-plan-days]')).toHaveText('2');
+    await page.waitForTimeout(900);
+    if (process.env.IDLE_SHOTS) await page.screenshot({ path: process.env.IDLE_SHOTS + vp.name + '-before.png' });
+    await page.clock.setFixedTime(new Date('2026-12-26T00:01:00-05:00'));
+    await page.clock.runFor('00:16');   // past one tick of the face's own clock
+    await expect(off.locator('[data-neu-plan-days]')).toHaveText('1');
+    await expect(off.locator('.neu-off-date')).toContainText('December 27');
+    if (process.env.IDLE_SHOTS) await page.screenshot({ path: process.env.IDLE_SHOTS + vp.name + '-after-midnight.png' });
+    await off.click();
+    await expect(off).toHaveCount(0);
+  });
+}

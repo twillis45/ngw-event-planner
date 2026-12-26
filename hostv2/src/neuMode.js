@@ -142,6 +142,10 @@ export function lateOpens(items, today) {
 export function queueLate(queue, event) {
   return (Array.isArray(queue) ? queue : []).filter((a) => a && a.dueInDays != null && actionIsLate(a, event)).length;
 }
+// The late count Today's tile, the parts counter and the idle face print: the Calendar's late rows, else the plan's late asks.
+export function lateCount(items, queue, event, today) {
+  return calendarLate(items, today) || queueLate(queue, event);
+}
 // ONE PARTS COUNTER, one claim (hero r4, item 1; re-score of ebc0ba4d5): the ledger's parts count is what the strip, the bar above the plate and the
 // green "All N done" row print. Whenever an ask leads the hero or the checklist has late rows, "all handled" is not a claim the screen can make, so the
 // count is withheld (null) there; everything that prints it reads this one function, and the aside's "Nothing else is waiting" reads the same late count.

@@ -13,8 +13,9 @@ import { announce } from './neuAnnounce.js';
 import NeuScreenOff from './NeuScreenOff.jsx';
 import NeuDayMorning from './NeuDayMorning.jsx';
 import { NeuBoard, NeuDayList, useMatch } from './NeuVpDay.jsx';
-import { neuOn, railBeads, TRIP_PHASE_LABEL } from './neuMode.js';
+import { neuOn, railBeads, lateCount, TRIP_PHASE_LABEL } from './neuMode.js';
 import { calendarItems, leadWords } from '@app/lib/planCalendar';
+import { stepOfAction } from '@app/lib/actionReason';
 import { localISO, getToday } from '@app/lib/dates';
 import { Glyph } from './glyphs';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -49,7 +50,8 @@ export default function DayPage(props) {
     nudgeFor, openCues, openDraft, outdoor, patchEvent, profile, ros, rosBasis, rosDragId, rosNudge,
     rosOverId, rosOverlaps, rosRowFromPoint, rosState, rowEnter, setDayIdx, setDayView, setDayofDoneOpen,
     setDayofHidden, setRosDragId, setRosOverId, setSheet, setTimeEditIds, solemn, stage, timeEditIds, toast,
-    toggleTask, ttHead, headerMenu, vf, writeRosCue, writeStartTime, wx, shellTabs, goAfter
+    toggleTask, ttHead, headerMenu, vf, writeRosCue, writeStartTime, wx, shellTabs, goAfter,
+    nextAsk, queue, onDate
   } = props;
   // SCREEN OFF (canvas 07 Screensaver; owner 12/9 2:20 PM): behind ?neu=1. A key under the dial turns it on; on the
   // day itself it also comes on after two minutes with no touch, so a phone left on the table shows the clock and
@@ -497,16 +499,19 @@ export default function DayPage(props) {
     const today = localISO(getToday());
     const wk = (d) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short' });
     const beads = [];
+    const late = lateCount(items, queue, event, today);
     railBeads(items, today, event.date).forEach((b) => {
-      if (b.kind === 'today') { if (b.late > 0) beads.push({ key: 'late', n: b.late, label: 'past due', kind: 'late' }); beads.push({ key: 'today', n: b.count, label: 'today', kind: 'today' }); }
+      if (b.kind === 'today') { if (late > 0) beads.push({ key: 'late', n: late, label: 'past due', kind: 'late' }); beads.push({ key: 'today', n: b.count, label: 'today', kind: 'today' }); }
       else if (b.kind === 'open') beads.push({ key: b.date, n: b.count, label: wk(b.date), kind: 'open' });
       else if (b.kind === 'day') beads.push({ key: b.date, n: b.count, label: wk(b.date) + ' · the day', kind: 'day' });
     });
-    const first = items.filter((i) => i && i.kind !== 'event' && !i.done && i.date).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))[0] || null;
+    // "One thing first" is Next step's own ask; its timing words are that job's step, when it is one.
+    const step = nextAsk ? stepOfAction(queue[0], event) : null;
+    const item = step && items.find((i) => i.id === 'task-' + (step.id || step.task));
     return {
       name: event.name || 'Your event', days,
       dateLabel: new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }),
-      first: first ? first.label : null, sub: first && leadWords(first.lead) ? leadWords(first.lead) : null, beads,
+      first: nextAsk || null, sub: (item && leadWords(item.lead)) || null, beads,
     };
   };
   const neuNowIdx = () => (nowCue ? Math.max(0, ros.findIndex((r) => r && (r === nowCue || (nowCue.id && r.id === nowCue.id)))) : 0);
@@ -737,7 +742,7 @@ export default function DayPage(props) {
                       clock={clockText} hostName={(profile && (profile.name || profile.firstName)) || event.honoree || ''} overlaps={rosOverlaps || 0}
                       onDone={markDone} onPush={pushRest} onLeave={leaveBoard} onScreenOff={() => { setBoard(false); setScreenOff(true); }} />}
                     {/* The two-minute clock and the board's Screen off key land here on the live day (they had nowhere to draw). */}
-                    {screenOff && <NeuScreenOff ros={ros} done={event.rosDone || {}} minsOf={cueMins} fmt12h={fmt12h} onWake={wake} live />}
+                    {screenOff && <NeuScreenOff ros={ros} done={event.rosDone || {}} minsOf={cueMins} fmt12h={fmt12h} onWake={wake} onDate={onDate} live />}
                   </div>
                 );
               })()}
@@ -1373,7 +1378,7 @@ export default function DayPage(props) {
                       nowMin={nowMin} minsOf={cueMins} startMin={parseStartMinutes(event.startTime)} live={!!liveDay} fmt12h={fmt12h} />
                   )}
                   {neuDay && neuStartQEl}
-                  {neuDay && screenOff && <NeuScreenOff ros={ros} minsOf={cueMins} fmt12h={fmt12h} onWake={wake} live={!!liveDay} plan={neuPlanOff()} />}
+                  {neuDay && screenOff && <NeuScreenOff ros={ros} minsOf={cueMins} fmt12h={fmt12h} onWake={wake} live={!!liveDay} plan={neuPlanOff()} onDate={onDate} />}
                   {(() => {
                     const cur = ros[dayIdx];
                     // Split the one long ROS segment into a short NAME + a guide sentence, the way

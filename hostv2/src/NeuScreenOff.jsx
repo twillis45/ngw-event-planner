@@ -13,6 +13,7 @@
 import { useEffect, useRef, useState } from 'react';
 import './neu.css';
 import { nextMoment } from './neuMode.js';
+import { localISO, getToday } from '@app/lib/dates';
 import { DayLine, dayModel } from './NeuVpDay.jsx';
 
 const minsNow = (d) => d.getHours() * 60 + d.getMinutes();
@@ -48,17 +49,17 @@ function PlanFace({ plan, now, onWake }) {
   );
 }
 
-export default function NeuScreenOff({ ros, done = {}, minsOf, fmt12h, onWake, live = true, plan = null }) {
+export default function NeuScreenOff({ ros, done = {}, minsOf, fmt12h, onWake, live = true, plan = null, onDate }) {
   const [now, setNow] = useState(() => new Date());
   const [held, setHeld] = useState(false);
   const lock = useRef(null);
   useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 15000);
+    const t = setInterval(() => { setNow(new Date()); if (onDate) onDate(localISO(getToday())); }, 15000);
     const wake = (e) => { if (e && e.type === 'keydown' && e.key === 'Tab') return; onWake(); };
     window.addEventListener('keydown', wake);
     (async () => { try { if (navigator.wakeLock) { lock.current = await navigator.wakeLock.request('screen'); setHeld(true); } } catch { /* not here */ } })();
     return () => { clearInterval(t); window.removeEventListener('keydown', wake); try { lock.current && lock.current.release(); } catch { /* fine */ } };
-  }, [onWake]);
+  }, [onWake, onDate]);
   if (plan) return <PlanFace plan={plan} now={now} onWake={onWake} />;
   const nm = minsNow(now);
   // Before the day, "now" is not on the run of show: it shows the day's first moment, labelled as the day's, with

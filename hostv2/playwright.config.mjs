@@ -28,6 +28,8 @@ const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
 const SELF_PINNED = [
   // Its own viewports, 390x844, 820x1180 and 690x1000 (a drinks step lands on the drink rows; 12/25/2026).
   '**/aDrinksStepLandsOnTheDrinkRows.spec.mjs',
+  // Its own viewports, 768x1024 and 1194x834 (the idle face names Next step's job and turns over at midnight; owner 12/25/2026).
+  '**/theIdleFaceReadsTheNextStep.spec.mjs',
   // Its own viewports, 360x640, 390x844 and 820x1180 (the stay form: a backup name does not crash it and Find stays on screen; 12/25/2026).
   '**/theStayFormFitsAndSavesABackup.spec.mjs',
   '**/anAskColumnFitsItsCard.spec.mjs',   // sets its own viewports (188, 195, 390)
