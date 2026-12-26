@@ -501,6 +501,7 @@
       "ringW": { "light": 2, "dark": 1 }
     }
   },
+  "input": { "$comment": "A second tap this soon after a Done is the same tap (owner 12/26/2026, 'Close gaps': a double tap must not mark two moments). Not motion: it holds under reduced motion.", "repeatTapMs": 600 },
   "motion": {
     "$comment": "One move, at a meaningful moment, then rest. Animate only on a change; one glyph moves at a time; under prefers-reduced-motion every entry here is \"none\" (state still changes, instantly).",
     "ease": {

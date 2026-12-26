@@ -80,13 +80,25 @@ export function dayOfTickEdit(event, key, label) {
   return { patch: { safetyChecked: next }, msg: (on ? 'Confirmed: ' : 'Reopened: ') + String(item ? item.label : key).slice(0, 48) };
 }
 
+// The one write of the rosDone ledger and its stamps. rosDoneAt: when Done was tapped (owner, 12/26/2026), only
+// when the caller passes its clock; a moment opened again loses its stamp.
+function ledger(event, ids, on, at) {
+  const done = { ...(event.rosDone || {}) };
+  const stamps = { ...(event.rosDoneAt || {}) };
+  ids.forEach((id) => { done[id] = on; if (on && at) stamps[id] = at.toISOString(); if (!on) delete stamps[id]; });
+  return { rosDone: done, ...(!on || at ? { rosDoneAt: stamps } : {}) };
+}
+
 /** Steps marked done on the rosDone ledger. null when there is nothing to mark. */
-export function cuesDoneEdit(event, ids, msg) {
+export function cuesDoneEdit(event, ids, msg, at) {
   const list = (ids || []).filter((id) => id != null);
   if (!list.length) return null;
-  const done = { ...(event.rosDone || {}) };
-  list.forEach((id) => { done[id] = true; });
-  return { patch: { rosDone: done }, msg: msg || (list.length === 1 ? 'Step marked done.' : list.length + ' steps marked done.') };
+  return { patch: ledger(event, list, true, at), msg: msg || (list.length === 1 ? 'Step marked done.' : list.length + ' steps marked done.') };
+}
+
+/** A moment opened again (the all-through-the-day ticks). */
+export function cueReopenEdit(event, id) {
+  return { patch: ledger(event, [id], false), msg: null };
 }
 
 /** The first unchecked check, most important first (the list's own order). */
