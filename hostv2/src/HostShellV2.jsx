@@ -7548,6 +7548,15 @@ export default function HostShellV2() {
     else el.style.setProperty('--sheet-ms', Math.round(Math.max(240, Math.min(260, fromY / 0.7))) + 'ms');
     el.style.animation = '';
   }, [sheet && sheet.kind, sheet && sheet.focus]);
+  // AN ENTRANCE KEEPS THE DURATION IT OPENED WITH (12/26/2026). The rail takes its duration from neu-nav.css, so a turn off the rail made it longer,
+  // and a finished animation given a longer duration runs again: the sheet slid its last pixel on every turn (anOpenSheetHoldsOnATurn). Every
+  // render, after the entrance above: a card opened from a part page is the same surface, so the entrance effect never sees it.
+  useLayoutEffect(() => {
+    const el = sheetRef.current;
+    if (!el || el.style.getPropertyValue('--sheet-ms')) return;
+    const cs = getComputedStyle(el);
+    if (cs.animationName !== 'none') el.style.setProperty('--sheet-ms', cs.animationDuration);
+  });
   // When the plan's "Confirm [vendor]" routes here (Vendors + a vendorId, no
   // specific section like documents/payment), auto-open that vendor's status
   // picker so the confirm choices are right there — the host asked "where do I
