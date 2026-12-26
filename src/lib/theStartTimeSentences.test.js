@@ -44,3 +44,6 @@ describe('the sentences read as English', () => {
     expect(occasionNoun(type)).toBe(noun);
   });
 });
+it('"night of" alone is not her time', () => {
+  expect(proposeStartTime({ type: 'Game Night', timeOfDay: 'night', createdFromText: 'girls night of fun' }, null).why).not.toMatch(/you said/i);
+});

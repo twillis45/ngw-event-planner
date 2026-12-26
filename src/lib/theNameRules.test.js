@@ -88,3 +88,6 @@ it('a name is not left ending in "&" when what followed it was her date', () => 
 it.each(['the week of June 5', 'the first weekend of June', 'early in June 5', 'the end of June'])('the five-word limit does not stop the date being found: %s', (when) => {
   expect(eventNameFrom({ sentence: `graduation party Sam ${when}`, milestoneName: 'Graduation' }).name).toBe('Graduation Party Sam');
 });
+it('a counted date before the occasion is part of her name for it', () => {
+  expect(eventNameFrom({ sentence: 'annual second Saturday brunch', milestoneName: 'Brunch' }).name).toBe('Annual Second Saturday Brunch');
+});

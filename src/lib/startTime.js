@@ -211,7 +211,7 @@ export function proposeStartTime(event, weather) {
   // bucket too. With no sentence on the record the bucket is taken as hers, as before.
   const sentence = String(ev.createdFromText || '');
   // "Night" is also the name of a thing ("game night"): it is her time only after a day, "at", "late" and the like.
-  const saidAs = tod === 'night' ? `(?:(?:at|in the|on the|this|tomorrow|late|(?:${DAY_WORDS})\\.?)\\s+night|tonight|night of)` : tod;
+  const saidAs = tod === 'night' ? `(?:(?:at|in the|on the|this|tomorrow|late|(?:${DAY_WORDS})\\.?)\\s+night|tonight)` : tod;
   const saidIt = !sentence || new RegExp(`\\b${saidAs}\\b`, 'i').test(sentence);
   // Not typed, and not where this kind of event usually sits: the hour her words implied, with no claim.
   if (bucketMin != null && !saidIt && tod !== ruleOfThumbBucket(ev)) {

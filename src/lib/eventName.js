@@ -90,7 +90,7 @@ function phraseOf(sentence, occasion, date = '') {
     const rest = words.slice(start + cut).join(' ');
     const prev = out[cut - 1];
     if (MONTH_DATE.test(rest) && (!MONTH_NAME_LEAD.test(prev) || ofLead(cut))) break;
-    if (VAGUE_DATE.test(rest)) break;
+    if (VAGUE_DATE.test(rest) && (!occ.length || out.slice(0, cut).some(names))) break;
     if (cut < out.length && names(prev) && !(NAMED_WEEKDAY_LEAD.test(prev) && WEEKDAY.test(out[cut])) && WHEN_RUN.test(rest)) break;
   }
   if (cut <= out.length) {
