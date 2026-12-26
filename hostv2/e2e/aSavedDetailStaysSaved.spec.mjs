@@ -2,7 +2,7 @@
 // Three screens rewrote a record from the part of it they were showing: the two
 // contact forms of a stay, the day page mid-trip, and the day-by-day lines in
 // Your days. Engine rules: src/lib/__tests__/aSaveKeepsWhatItDoesNotCarry.test.js.
-import { test, expect, dateIn, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, dateIn, pinToday, settled, openSectionByName } from './fixtures.mjs';
 
 const boot = async (page, ev, query) => {
   await page.addInitScript((e) => {
@@ -54,14 +54,16 @@ const RUN = [
 ];
 
 test('an edit on day two of a trip keeps days one and three', async ({ page }) => {
-  await boot(page, { ...BASE, id: 'E2E_day_two', date: dateIn(-1), endDate: dateIn(1), ros: RUN, rosEdited: true }, '?elegant=1');
+  await pinToday(page, dateIn(0));   // 9 AM on day two
+  await page.setViewportSize({ width: 1440, height: 900 });   // "Stand it up" is a laptop and iPad control
+  const ros = RUN.map((r) => (r.id === 'b' ? { ...r, time: '08:30' } : r));   // under way at 9 AM
+  await boot(page, { ...BASE, id: 'E2E_day_two', date: dateIn(-1), endDate: dateIn(1), ros, rosEdited: true }, '?elegant=1');
   await page.getByRole('button', { name: /^The Day$/ }).first().click();
   await settled(page);
-  await page.getByRole('button', { name: /^Full agenda$/ }).first().click();
-  await settled(page);
-  await page.locator('.agenda [data-ros-id="b"] [data-ros-surprise]').click();
-  await expect.poll(async () => (await stored(page)).ros.some((r) => r.surprise)).toBe(true);
-  expect((await stored(page)).ros.map((r) => r.id)).toEqual(['a', 'b', 'c']);
+  await page.locator('[data-neu-stand-up]').click();
+  await page.locator('[data-neu-board-push]').click();
+  await expect.poll(async () => (await stored(page)).ros.find((r) => r.id === 'b').time).toBe('09:00');
+  expect((await stored(page)).ros.map((r) => [r.id, r.time])).toEqual([['a', '18:00'], ['b', '09:00'], ['c', '10:00']]);
 });
 
 test('a day-by-day line keeps its place while its words are retyped', async ({ page }) => {
