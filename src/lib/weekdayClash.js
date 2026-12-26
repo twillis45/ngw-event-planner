@@ -2,14 +2,15 @@
 // "Sunday brunch Dec 30" where Dec 30 is a Wednesday: ask which day. The typed date still wins when she does not answer
 // (owner, 11/22/2026). Ask only for a weekday plainly used as a date; when unsure, say nothing.
 import { localISO } from './dates';
-import { MONTH_WORDS, DAY_WORDS, NAMED_WEEKDAY_NEXT } from './eventName';
+import { MONTHS, MONTH_WORDS, DAY_WORDS, PARTS_OF_DAY, NAMED_WEEKDAY_LEAD, NAMED_WEEKDAY_NEXT } from './eventName';
 
 const MD = `(${MONTH_WORDS})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?`;
 const DM = `(?:the\\s+)?(\\d{1,2})(?:st|nd|rd|th)?\\s+of\\s+(${MONTH_WORDS})`;
 const TYPED = new RegExp(`\\b(?:${MD}|${DM}|(\\d{1,2})/(\\d{1,2})(?:/\\d{2,4})?|today|tonight|tomorrow)\\b`, 'gi');
 // The words that may stand before a weekday used as a date (an occasion may too).
 const LEAD = /^(?:|a|an|the|our|my|is|on|this|next|coming|for|and|or|it's|its|\d+)$/i;
-const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+// Between a weekday and the date after it: punctuation, a part of the day, "the".
+const BEFORE_DATE = new RegExp(`^[\\s,]*(?:(?:${PARTS_OF_DAY})\\b[\\s,]*)?(?:the\\s+)?$`, 'i');
 export const weekdayName = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long' });
 
 // The first typed day in her sentence that IS the saved date: a date the app worked out ("in 2 weeks") is not typed.
@@ -42,11 +43,15 @@ export function weekdayClash({ text, date, now, isOccasion }) {
     const end = m.index + m[0].length;
     const lead = t.slice(0, m.index);
     const before = (lead.match(/([\w']*)[\s(]*$/) || [])[1] || '';
-    const prevOk = /[,.;:(]\s*$/.test(lead) || LEAD.test(before) || isOccasion(before);
-    const touches = prevOk && ((end <= s && /^[\s,]*(?:the\s+)?$/i.test(t.slice(end, s)))
+    // An occasion may be two words ("Baby shower Saturday"), unless the second one names the weekday ("Taco Tuesday") or the
+    // first is an occasion alone ("dinner Ruby Tuesday").
+    const two = (lead.match(/([\w']+ [\w']+)[\s(]*$/) || [])[1];
+    const prevOk = /[,.;:(]\s*$/.test(lead) || LEAD.test(before) || isOccasion(before)
+      || (!!two && !NAMED_WEEKDAY_LEAD.test(before) && !isOccasion(two.split(' ')[0]) && isOccasion(two));
+    const touches = prevOk && ((end <= s && BEFORE_DATE.test(t.slice(end, s)))
       || (m.index >= e && /^[\s,(]*(?:which is\s+)?(?:a\s+)?$/i.test(t.slice(e, m.index))));
     // Or a full weekday right before an occasion: "Sunday brunch", "Saturday night dinner party".
-    const next = t.slice(end).match(/^\s+(?:(?:night|morning|afternoon|evening)\s+)?([a-z']+)(\s+[a-z']+)?/i);
+    const next = t.slice(end).match(new RegExp(`^\\s+(?:(?:${PARTS_OF_DAY})\\s+)?([a-z']+)(\\s+[a-z']+)?`, 'i'));
     const full = word === weekdayName(`2026-11-0${dow + 1}`).toLowerCase();
     const names = full && prevOk && !!next && !NAMED_WEEKDAY_NEXT.test(t.slice(end)) && (isOccasion(next[1]) || isOccasion(next[1] + (next[2] || '')));
     if (touches || names) claims.push({ dow, touches });

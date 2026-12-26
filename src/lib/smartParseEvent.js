@@ -10,7 +10,7 @@
 // the host to pick a real day from (see HostShellV2.jsx's date editor) rather
 // than guessing a specific day and silently committing it.
 
-import { DATE_WORDS, DAY_WORDS } from './eventName';
+import { DATE_WORDS, DAY_WORDS, MONTHS, PARTS_OF_DAY } from './eventName';
 import { readIntlDestination } from './intlDestination';
 import { ALL_PLAYBOOKS } from './playbooks';
 import { matchVacationArea } from './vacationAreas';
@@ -45,7 +45,6 @@ export const HOST_TYPES = ALL_PLAYBOOKS
 // pattern below read `(may|mar|jun|…)[a-z]*`, so "maybe 30-35" was May 30,
 // "married 25 years" Mar 25 and "my junior 17 friends" Jun 17. Each now names
 // the month or its abbreviation and nothing longer: "jun", "june", "sept".
-const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const MONTH_LABEL = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 // Each season's canonical anchor month — a reasonable single month to suggest
@@ -2278,10 +2277,15 @@ export function unusedClauses(text, opts = {}) {
   let p = null;
   try { p = parseSmartEventText(text, opts); } catch { return raw; }
   if (!p) return raw;
-  // The weekday she is being asked about was heard: a phrase that is only that weekday is not listed (12/25/2026).
-  const asked = p.weekdayClash && p.weekdayClash.said.slice(0, 3);
-  const out = asked ? raw.filter((c) => String(c).toLowerCase().split(/[^a-z']+/).some((w) => w && !_FILLER.has(w)
-    && !(w.startsWith(asked.toLowerCase()) && new RegExp(`^(?:${DAY_WORDS})$`).test(w)))) : raw;
+  // The weekday she is being asked about was heard: a phrase that is only that weekday, with its part of the day or a
+  // "which", is not listed (12/25/2026).
+  const asked = p.weekdayClash && p.weekdayClash.said.slice(0, 3).toLowerCase();
+  const isAsked = (w) => w.startsWith(asked) && new RegExp(`^(?:${DAY_WORDS})$`).test(w);
+  const beside = new RegExp(`^(?:${PARTS_OF_DAY}|which)$`);
+  const out = asked ? raw.filter((c) => {
+    const words = String(c).toLowerCase().split(/[^a-z']+/).filter((w) => w && !_FILLER.has(w));
+    return !words.some(isAsked) || words.some((w) => !isAsked(w) && !beside.test(w));
+  }) : raw;
   const said = (phrase) => out.some((c) => String(c).toLowerCase().includes(phrase.replace(/^(?:the|at)\s+/, '').toLowerCase()));
   const m = String(text || '').match(/\bin\s+(the\s+[A-Z][\w.]*(?:\s*[/&]\s*[A-Z][\w.]*)*\s+area)\b/);
   if (m && !p.venueCity && !p.venueState) {

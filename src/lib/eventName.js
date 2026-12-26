@@ -13,12 +13,16 @@
 
 const STOP = /^(?:at|for|on|in|with|this|next|from|by|to|around|about|near|here|there|and|plus|w\/|@)$/i;
 const LEAD = /^(?:a|an|the|our|my|we're|were|we|i'm|im|i|having|hosting|throwing|planning|doing)$/i;
-const SMALL = /^(?:and|of|the|a|an|for|at|in|on|to|with|&)$/i;
+const SMALL = /^(?:and|or|of|the|a|an|for|at|in|on|to|with|&)$/i;
 // Month and weekday words, whole or short. smartParseEvent's NOT_A_PLACE reads the two together.
 export const MONTH_WORDS = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
 export const DAY_WORDS = 'mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?';
 export const DATE_WORDS = `${MONTH_WORDS}|${DAY_WORDS}`;
-const PARTS_OF_DAY = 'morning|afternoon|evening|night';
+export const PARTS_OF_DAY = 'morning|afternoon|evening|night';
+// The months in calendar order, by their first three letters: the one list every reader of a typed month indexes.
+export const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+// "second Saturday", "last week": a count that belongs to the day after it.
+const COUNT_WORDS = 'first|second|third|fourth|fifth|last';
 // What, right after the occasion, is plainly WHEN: a month with its day number, a weekday with a date or a part of
 // the day, or today/tonight/tomorrow. A month or weekday on its own stays, since it can be part of a name
 // ("Aunt May", "Good Friday", "Taco Tuesday").
@@ -31,14 +35,16 @@ const MONTH_DATE = new RegExp(`^(?:(?:${MONTH_WORDS})\\.?\\s+(?:the\\s+)?(?:\\d{
 // A date with no day number, or one counted by weeks: "early June", "Mid-June", "end of May", "second Saturday".
 const VAGUE_DATE = new RegExp(
   `^(?:(?:early|mid|late)(?:\\s+in\\s+|\\s+|-)(?:${MONTH_WORDS})|(?:end|start|beginning|middle)\\s+of\\s+(?:${MONTH_WORDS})`
-  + `|(?:first|second|third|fourth|fifth|last)\\s+(?:${DAY_WORDS}|week(?:end)?))\\b`, 'i');
+  + `|(?:${COUNT_WORDS})\\s+(?:${DAY_WORDS}|week(?:end)?))\\b`, 'i');
 // After one of these a month is a name or part of a phrase: "Aunt May", "Mark & May", "Fourth of July".
 const MONTH_NAME_LEAD = /^(?:aunt|auntie|uncle|cousin|grandma|grandpa|nana|miss|mr|mrs|ms|dr|&|and|of)\.?$/i;
 const WEEKDAY = new RegExp(`^(?:${DAY_WORDS})$`, 'i');
 const PART_OF_DAY = new RegExp(`^(?:${PARTS_OF_DAY})$`, 'i');
-// A weekday after one of these is a name ("Taco Tuesday"), whatever the date.
-const COUNT = /^(?:first|second|third|fourth|fifth|last)$/i;
-const NAMED_WEEKDAY_LEAD = /^(?:taco|easter|palm|good|black|fat|holy|super|bowl|meatless|business|cyber|giving|shrove|ash)$/i;
+const COUNT = new RegExp(`^(?:${COUNT_WORDS})$`, 'i');
+// Between two weekdays ("Saturday or Sunday"): it leaves with the day that leaves.
+const DAY_JOINER = /^(?:or|and|to|through|&)$/i;
+// A weekday after one of these is a name ("Taco Tuesday"), whatever the date. lib/weekdayClash reads it too.
+export const NAMED_WEEKDAY_LEAD = /^(?:taco|easter|palm|good|black|fat|holy|super|bowl|meatless|business|cyber|giving|shrove|ash)$/i;
 // Words that only lead into a date ("early June", "the week of June 5"): they leave with it.
 const DATE_LEAD = /^(?:early|mid|late|sometime|around|the|end|start|beginning|middle|week|weekend|noon|midday|midnight)$/i;
 // A season is her person's name too ("Aunt Summer"): see where it is taken as part of the date.
@@ -118,13 +124,22 @@ function phraseOf(sentence, occasion, date = '', endDate = '') {
   // ("Taco Tuesday", "Sunday Funday") or of the occasion's own, and a short form ("Sun", "Wed") away from the occasion.
   if (date) {
     const saved = weekdaysFrom(date, endDate);
+    // Where the joiner at j takes its first day from (past a part of the day), or -1 when it does not join two weekdays.
+    const joins = (j) => {
+      if (!DAY_JOINER.test(out[j] || '') || !WEEKDAY.test(out[j + 1] || '')) return -1;
+      const i = PART_OF_DAY.test(out[j - 1] || '') ? j - 2 : j - 1;
+      return WEEKDAY.test(out[i] || '') ? i : -1;
+    };
+    // A joined short form ("Sat or Sun brunch") counts as next to the occasion.
+    const joined = (k) => joins(k - 1) >= 0 || joins(k + 1) >= 0 || joins(k + 2) === k;
     const stale = (w, k) => WEEKDAY.test(w) && !saved.includes(w.slice(0, 3).toLowerCase()) && !names(w)
       && !NAMED_WEEKDAY_LEAD.test(out[k - 1] || '') && !NAMED_WEEKDAY_NEXT.test(out.slice(k + 1).join(' '))
-      && (/day$/i.test(w) || heads(out[k - 1] || '') || heads(out[k + 1] || ''));
+      && (/day$/i.test(w) || joined(k) || heads(out[k - 1] || '') || heads(out[k + 1] || ''));
     // Its part of the day and its count go with it: "Saturday night dinner" is "Dinner", "second Saturday brunch" is
     // "Brunch", never "Night Dinner" or "Second Brunch".
     const kept = out.filter((w, k) => !stale(w, k) && !(PART_OF_DAY.test(w) && k > 0 && stale(out[k - 1], k - 1))
-      && !(COUNT.test(w) && k + 1 < out.length && stale(out[k + 1], k + 1)));
+      && !(COUNT.test(w) && k + 1 < out.length && stale(out[k + 1], k + 1))
+      && !(joins(k) >= 0 && (stale(out[joins(k)], joins(k)) || stale(out[k + 1], k + 1))));
     out.length = 0; out.push(...kept);
   }
   if (!out.length || (occ.length && !out.some(names))) return { phrase: '', whose: false };

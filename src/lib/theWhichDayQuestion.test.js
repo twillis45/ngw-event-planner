@@ -24,6 +24,12 @@ describe('when it asks: the typed date first, then the weekday she said', () => 
     ['birthday party Sun Jan 4', 'Sunday', '2027-01-04', '2027-01-03'],
     ['Saturday night dinner party Dec 30', 'Saturday', '2026-12-30', '2027-01-02'],
     ['brunch on Sunday, December 30', 'Sunday', '2026-12-30', '2026-12-27'],
+    // An occasion of two words before the weekday (review, 12/26/2026).
+    ['Baby shower Saturday Jan 10 for 20', 'Saturday', '2027-01-10', '2027-01-09'],
+    ['Game night Thursday Jan 6', 'Thursday', '2027-01-06', '2027-01-07'],
+    ['Bridal shower Saturday Jan 10', 'Saturday', '2027-01-10', '2027-01-09'],
+    // A part of the day between the weekday and the date.
+    ['Dinner Saturday night Dec 30', 'Saturday', '2026-12-30', '2027-01-02'],
   ])('%s', (s, said, date, other) => {
     const p = parse(s);
     expect(p.date).toBe(date);
@@ -44,6 +50,17 @@ describe('when it asks: the typed date first, then the weekday she said', () => 
     ['Sunday Funday Jan 6'],
     ['Sunday Night Football watch party Dec 30'],
     ['Taco Tuesday Jan 7'],
+    ['Team Taco Tuesday Jan 7'],
+    // The first of two words is already an occasion, so the word beside the weekday could be anything (review 2).
+    ['dinner Ruby Tuesday Dec 30'],
+    ['birthday dinner Ruby Tuesday, Dec 30'],
+    ['dinner Wine Wednesday Dec 31'],
+    ['party Throwback Thursday Jan 6'],
+    ['party Margarita Monday Dec 30'],
+    ['dinner Aunt Wednesday Jan 7'],
+    ['party not Saturday Jan 6'],
+    ['dinner except Sunday Jan 6'],
+    ['brunch every Sunday Jan 6'],
     ['Black Friday party Nov 27'],
     ['Friday the 13th movie night Feb 14'],
     ['family Sunday dinner Dec 30'],
@@ -91,6 +108,16 @@ describe('the name rule: a name made at creation never carries a weekday that is
     ['Second Saturday brunch Dec 30', 'Brunch'],
     ['first Friday dinner Dec 30', 'Dinner'],
     ['Sunday Night Football watch party Dec 30', 'Sunday Night Football Watch Party'],
+    // Two weekdays joined: the joiner leaves with the day that leaves, never "Or Brunch" (review 2, 12/26/2026).
+    ['Saturday or Sunday brunch Dec 30', 'Brunch'],
+    ['Saturday or Sunday brunch Dec 27', 'Sunday Brunch'],
+    ['Sat or Sun brunch Dec 30', 'Brunch'],
+    ['Saturday night or Sunday brunch Dec 30', 'Brunch'],
+    // Two weekdays elsewhere in her sentence do not switch the rule off.
+    ['Sunday brunch Dec 30, family in town Friday to Monday', 'Brunch'],
+    ['Friday dinner Dec 30, reply by Monday or Tuesday', 'Dinner'],
+    ['Friday night dinner Dec 30, Saturday and Sunday hikes', 'Dinner'],
+    ['Mom\u2019s Sunday brunch Dec 30, hotel Friday and Saturday', 'Mom\u2019s Brunch'],
   ])('%s is named %s', (s, name) => expect(made(s).name).toBe(name));
   it('a span keeps a weekday that falls inside it', () => {
     expect(made('Sunday brunch Jan 1 to Jan 4').name).toBe('Sunday Brunch');
@@ -108,11 +135,25 @@ describe('"Didn\u2019t make it into the plan"', () => {
     'birthday party Dec 30, a Sunday, for 12',
     'birthday party Dec 30 a Sunday for 12',
     'brunch Dec 30, Sunday, for 12',
+    // The part of the day and "which" beside the questioned weekday were heard too (review, 12/26/2026).
+    'Saturday night dinner party Dec 30 for 8',
+    'Sunday morning brunch Dec 30',
+    'Friday night dinner Dec 30',
+    'birthday party Dec 30 which is a Sunday',
   ])('the questioned weekday is not listed: %s', (s) => {
     expect(parse(s).weekdayClash).not.toBeNull();
     expect(clausesNotUsed(s)).toEqual([]);
   });
   it('the question is not something derived: a name the plan does not use is still listed', () => {
     expect(clausesNotUsed('Sunday Funday Jan 6')).toEqual(['Sunday Funday']);
+  });
+});
+
+// ONE LIST EACH (rule 11): the files that read her dates share one month list, one set of parts of the day, one count list.
+it('no reader keeps its own copy of the month, part-of-day or count words', () => {
+  const read = (f) => require('fs').readFileSync(require('path').join(__dirname, f), 'utf8');
+  const src = ['eventName.js', 'smartParseEvent.js', 'weekdayClash.js'].map(read).join('\n');
+  [/'jan', 'feb'/g, /morning\|afternoon\|evening\|night/g, /first\|second\|third/g].forEach((list) => {
+    expect((src.match(list) || []).length).toBe(1);
   });
 });
