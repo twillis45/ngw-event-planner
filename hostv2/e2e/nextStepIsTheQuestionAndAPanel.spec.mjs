@@ -10,7 +10,7 @@
 //   under 1280      the same, stacked under the question.
 // The default shell and the phone do not change (the negative controls below).
 // Made-up plans; the sample plan is the shipped test-day-before-vendors.
-import { test, expect, settled, dateIn, HERO_SEEDS } from './fixtures.mjs';
+import { test, expect, settled, dateIn, HERO_SEEDS, openShellMenu } from './fixtures.mjs';
 
 const NEW_PLAN = { id: 'b-new', name: 'Thanksgiving at the Lanes', type: 'Thanksgiving Hosting', date: dateIn(18),
   startTime: '16:00', startTimeSource: 'host', venue: 'Home', venueKind: 'home', venueAddress: '12 Oak St, Austin, TX', venueCity: 'Austin, TX',
@@ -103,7 +103,7 @@ test('1194: under 1280 the panel’s contents stack under the question', async (
 const SETTLE_MS = 700;   // a late layout shift (Next step jumping into the pick card on scroll, neuScreenName.js) must land before the door is measured
 const doorMeasure = (page, scroll) => page.evaluate((scroll) => {
   const vis = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && e.checkVisibility();
-  const doors = [...document.querySelectorAll('[data-calls-link], [data-panel-calls]')].filter(vis);
+  const doors = [...document.querySelectorAll('[data-calls-link], [data-panel-calls], [data-side-under="calls"]')].filter(vis);
   const d = doors[0]; if (!d) return { n: doors.length };
   if (scroll) d.scrollIntoView({ block: 'center' });
   const r = d.getBoundingClientRect(); const pts = [[.5, .5], [.02, .1], [.98, .1], [.02, .9], [.98, .9]].map(([x, y]) => [r.left + r.width * x, r.top + r.height * y]);
@@ -128,9 +128,11 @@ for (const [w, h, seed, th] of DOOR_CASES) {
       if (await page.locator('[data-neu-calm-go]').count()) await page.locator('[data-neu-calm-go]').click();
       await expect(page.locator('h2.ask').first()).toBeVisible({ timeout: 15000 }); await page.waitForTimeout(700);
     } else await boot(page, { w, h });
-    // AT REST, before any scroll: where the door is in view at rest (820 cookout: three Then rows, the Calls row above the dock), it is in view and uncovered there.
-    // Where the Then list pushes it below the fold at rest (1180, 820 longJuneteenth) that is documented layout: only the scrolled measure below applies.
-    if (seed === 'cookout' && w === 820) {
+    // UPRIGHT (owner 12/26/2026, "Approve the quiet iPad version"): the panel is the side view's "Then, in order", so the door is its last row.
+    if (w === 820) { await openShellMenu(page); await page.locator('[data-side-now="then"]').click(); await page.waitForTimeout(SETTLE_MS); }
+    // AT REST, before any scroll: upright, the row is in view and uncovered as soon as Then opens.
+    // Where the Then list pushes it below the fold at rest (1180) that is documented layout: only the scrolled measure below applies.
+    if (w === 820) {
       const rest = await doorMeasure(page, false);
       expect(rest.inView, 'the door is inside the viewport at rest, before any scroll').toBe(true);
       expect(rest.covered, 'points of the door with something on top of them, at rest').toBe(0);

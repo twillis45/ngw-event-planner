@@ -10,7 +10,7 @@
 // RED-PROOF: all three fail on origin/neu-preview (the faults are real; another branch, neu-one-plan-list, is fixing S1 and S3); S1 also has a
 // source check (no second derivation after keyWord()) that fails the same way.
 import fs from 'node:fs';
-import { test, expect, settled } from './fixtures.mjs';
+import { test, expect, settled, openShellMenu } from './fixtures.mjs';
 import { newPage } from './focusLandingKit.mjs';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -46,6 +46,7 @@ for (const vp of VPS) test(`${vp.n}: one source for the doors, the count and the
     await page.goto('?elegant=1&neu=1&theme=dark&noanalytics=1'); await settled(page); await page.waitForTimeout(800);
     const next = await read(page);
     expect(next.ask, 'the seed asks for seats').toBe('Seat your guests.');
+    await openShellMenu(page);   // owner 12/26/2026, "Approve the quiet iPad version": upright, the places are behind the menu button
     await page.locator('[data-shell-tab="plan"],[data-shell-place="plan"]').first().click(); await page.waitForTimeout(900);
     const plan = await read(page);
     const problems = [];

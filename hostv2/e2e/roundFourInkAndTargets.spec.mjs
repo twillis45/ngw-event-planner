@@ -98,7 +98,7 @@ for (const vp of [PHONE, { width: 360, height: 740 }, DESK]) {
 test('Your plan’s "Budget, expected, and spent" at 820 dark is visually hidden, or reads at 4.5:1', async ({ page }) => {
   await boot(page, { vp: { width: 820, height: 1180 }, theme: 'dark', plan: AHEAD() });
   await page.locator('[data-neu-calm-go]').click();
-  await page.locator('[data-shell-tab="plan"], [data-shell-place="plan"]').first().click();
+  await goToStage(page, 'Your plan');
   await page.waitForTimeout(900);
   const m = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && /Budget, expected, and spent/.test(n.textContent))).map((e) => {
     const r = e.getBoundingClientRect();

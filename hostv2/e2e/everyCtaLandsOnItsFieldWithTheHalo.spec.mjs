@@ -7,7 +7,7 @@
 //   the hero's headline is the step's short title and its button opens the screen that step is about; "Mark done" marks THE step shown;
 //   each Your plan tile opens the screen it names; a landing survives a rotation (iPad 820x1180 <-> 1180x820) with its focus, halo, text and place.
 // Not real iPad Safari, not a real keyboard: Chromium with touch emulation (and WebKit where the project is installed; see the sweep doc).
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, openShellMenu } from './fixtures.mjs';
 import { seedPlan, measureLanding, VIEWPORTS, newPage, press, owed } from './focusLandingKit.mjs';
 
 const BARE = { id: 'bare1', name: 'Game night', type: 'Watch Party', createdAt: '2026-12-01', guestMode: 'count', guests: [], budget: [], timeline: [], vendors: [] };
@@ -55,6 +55,7 @@ const boot = async (browser, vp, plan, clock, theme = 'dark', query = '') => {
 const closeLayers = async (page) => { for (let i = 0; i < 3 && await page.locator('.sheet, [data-parts-kit]:not([data-under]), [data-guests-kit]').count(); i++) { await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); }); await page.keyboard.press('Escape'); await page.waitForTimeout(350); } };
 const goPlace = async (page, place) => {
   await closeLayers(page);
+  await openShellMenu(page);   // owner 12/26/2026: upright, the places are behind the menu button
   const wide = page.locator('[data-shell-place="' + place + '"]');
   const tab = page.locator('[data-shell-tab="' + place + '"]');
   if (await wide.count() && await wide.first().isVisible()) await wide.first().click();

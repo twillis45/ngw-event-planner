@@ -7,7 +7,7 @@
 // Views: the rail's tiles are read on Next step, with a section's sheet open, on The Day and on After; on Your plan itself the
 // page IS the list (the rail's copy is hidden there on purpose) and that case is asserted too.
 import { test, expect } from '@playwright/test';
-import { settled, dateIn } from './fixtures.mjs';
+import { settled, dateIn, openShellMenu } from './fixtures.mjs';
 import { STATUS } from '../src/statusLegend.js';
 
 const g = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email: 'g' + n + '@example.com' });
@@ -156,6 +156,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 820, height: 1180 }]) {
     test.skip(ti.project.name !== 'desktop');
     const small = await boot(browser, COOKOUT, vp, 'dark');
     const pg = small.page;
+    await openShellMenu(pg);   // owner 12/26/2026, "Approve the quiet iPad version": upright, the places are behind the menu button
     await pg.locator(vp.width < 600 ? '[data-shell-tab="plan"]' : '[data-shell-place="plan"], [data-shell-tab="plan"]').first().click();
     await expect(pg.locator(PAGE_BTN).first()).toBeVisible({ timeout: 10_000 });
     await pg.waitForTimeout(500);

@@ -9,7 +9,7 @@
 // LIGHTS_RECORD=1 records the baseline; LIGHTS_PHASE names the data file in review-artifacts/light-lip/data. A key that cannot be reached is listed, not skipped silently.
 import fs from 'node:fs';
 import { test as base, expect } from '@playwright/test';
-import { settled, dateIn } from './fixtures.mjs';
+import { settled, dateIn, openShellMenu } from './fixtures.mjs';
 import { loadRootLib } from './rootLibKit.mjs';
 import { PNG } from './a11yKit.mjs';
 
@@ -60,7 +60,7 @@ const boot = async (page, theme, vp, query = '') => {
   await page.mouse.move(0, 0);
 };
 const freeze = (page) => page.evaluate(() => { try { const sh = new CSSStyleSheet(); sh.replaceSync('*,*::before,*::after{animation:none !important;transition:none !important;caret-color:transparent !important}'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sh]; } catch (e) { /* fall through */ } document.getAnimations().forEach((a) => { try { a.cancel(); } catch (e) { /* */ } }); });
-const tab = async (page, id) => { const place = page.locator(`[data-shell-place="${id}"]`); await ((await place.count()) ? place : page.locator(`[data-shell-tab="${id}"]`)).first().click(); await page.waitForTimeout(700); };   // a rail where there is one, the tabs where there is not (820 upright has tabs)
+const tab = async (page, id) => { await openShellMenu(page); const place = page.locator(`[data-shell-place="${id}"]`); await ((await place.count()) ? place : page.locator(`[data-shell-tab="${id}"]`)).first().click(); await page.waitForTimeout(700); };   // a rail where there is one (820 upright: behind its menu button, owner 12/26/2026), the tabs where there is not
 const closeSheet = async (page) => { if (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); } };
 
 // A lit key is one whose box-shadow carries the accent lip: rgba(77, 163, 255, a) 0px -2px 0px 0px inset.
