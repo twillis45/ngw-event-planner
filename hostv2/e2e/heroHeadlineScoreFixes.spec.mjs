@@ -109,14 +109,14 @@ for (const [look, w, h] of CELLS) {
     // (2) one more character moves the size by at most 1px or 5 percent (a line count that flips): a sweep over one long label's prefixes around the edges the steps used to have
     const base = SEL.find((s) => s.tag === 'longest').label;
     const NS = []; for (const start of [36, 88, 158]) for (let i = 0; i < 8; i++) NS.push(start + i);
-    // Where the extra character breaks a new line at the size before it, the step is one whole pixel more: the limit rounded up to the pixel the fit can set
-    // (owner 12/26/2026, ruling 5: 39 to 37px and 31 to 29px at a break). Everywhere else the limit is what it was.
+    // Where the extra character breaks a new line at the size before it, the 1px limit is rounded up to the next whole pixel the fit can set
+    // (owner 12/26/2026, ruling 5: 39 to 37px and 31 to 29px at a break). Everywhere else, and wherever 5 percent is already more, the limit is what it was.
     const sweep = []; for (const n of NS) { const m = await measureOne(base.slice(0, n)); sweep.push([n, m.fs, m.lines]); }
     for (let i = 1; i < sweep.length; i++) {
       const [n0, fs0, l0] = sweep[i - 1], [n1, fs1] = sweep[i];
       if (n1 !== n0 + 1) continue;
-      let limit = Math.max(1.01, 0.05 * fs0);
-      if (Math.abs(fs1 - fs0) > limit && (await measureOne(base.slice(0, n1), fs0)).linesAt > l0) limit = Math.ceil(limit);
+      const step = 1.01; let limit = Math.max(step, 0.05 * fs0);
+      if (Math.abs(fs1 - fs0) > limit && (await measureOne(base.slice(0, n1), fs0)).linesAt > l0) limit = Math.max(limit, Math.ceil(step));
       expect(Math.abs(fs1 - fs0), `size ${fs0} to ${fs1} for ${n0} to ${n1} characters`).toBeLessThanOrEqual(limit);
     }
     if (process.env.HERO_SHOTS) for (const tag of ['longest', 'edge41']) { await measureOne(SEL.find((x) => x.tag === tag).label); await page.screenshot({ path: `${process.env.HERO_SHOTS}/fit2-${look}-${w}x${h}-${tag}.png` }); }

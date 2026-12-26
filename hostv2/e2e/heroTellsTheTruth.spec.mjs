@@ -204,6 +204,7 @@ for (const k of ['couples', 'wedding', 'elopement', 'group']) for (const v of ['
       });
       expect(said.length, 'the screen says "N late" at least on the tile and the checklist: ' + JSON.stringify(said)).toBeGreaterThanOrEqual(2);
       for (const s of said) expect(s.n, `"${s.n} late" (${s.where}) against the seed's ${want}`).toBe(want);
+      if (dueNow) expect(said.some((s) => s.dueNow != null), 'the steps that are due now, not late, are still said: ' + JSON.stringify(said)).toBe(true);
       for (const s of said) if (s.dueNow != null) expect(s.dueNow, `"${s.dueNow} due now" (${s.where}) against the seed's ${dueNow}`).toBe(dueNow);
       await openSectionByName(page, 'Calendar'); await settled(page);
       const lbl = await page.locator('[data-cal-late] .cal-group-label').first().innerText();
