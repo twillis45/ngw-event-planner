@@ -754,6 +754,16 @@ async def public_rsvp_withdraw(rsvp_code: str, payload: RsvpOwnKey, request: Req
 
 
 # ── Planner read authz — event_owners + studio_members ───────────────────────
+async def refuse_retired_event_id(conn, event_id: str) -> None:
+    """A deleted event's id is retired (migration 029). Rows still keyed on it have
+    no public.events row to decide access, so both event guards ask here before
+    their event_owners fallback: a retired id opens for no one."""
+    if not await conn.fetchval("select to_regclass('public.retired_event_ids') is not null"):
+        return
+    if await conn.fetchval("select 1 from public.retired_event_ids where id=$1", event_id):
+        raise HTTPException(status_code=404, detail="Event not found.")
+
+
 async def _assert_event_studio_read(conn, event_id: str, principal: dict) -> None:
     """Authorize a planner to read an event's RSVPs.
 
@@ -816,6 +826,7 @@ async def _assert_event_studio_read(conn, event_id: str, principal: dict) -> Non
 
     # FALLBACK: event_owners (lazy comms claim) — covers legacy events whose
     # public.events.studio_id was never backfilled, plus the direct owner_id match.
+    await refuse_retired_event_id(conn, event_id)
     eo = await conn.fetchrow(
         "select owner_id, studio_id from event_owners where event_id=$1", event_id
     )

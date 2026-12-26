@@ -45,6 +45,7 @@ class FakeDB:
         self.events = dict(events or {})   # event_id -> studio_id
         self.owners = dict(owners or {})   # event_id -> {"owner_id", "studio_id"}
         self.writes = []
+        self.retired = set()               # public.retired_event_ids (029)
 
     async def fetchval(self, sql, *args):
         s = " ".join(sql.split()).lower()
@@ -60,6 +61,10 @@ class FakeDB:
         # co-hosts nothing, so the cross-studio refusal still has to hold.
         if "information_schema.columns" in s:
             return bool(getattr(self, "msg_cohosts", None))
+        if "to_regclass('public.retired_event_ids')" in sql:
+            return True
+        if "from public.retired_event_ids" in s:
+            return 1 if args[0] in self.retired else None
         if "to_regclass('public.event_cohosts')" in sql:
             return True
         if "from public.event_cohosts" in sql:
@@ -172,3 +177,37 @@ def test_a_cohost_without_messaging_is_told_the_host_keeps_it():
     with pytest.raises(HTTPException) as e:
         _comms(db, BOB)
     assert e.value.status_code == 403 and "keeps messaging guests" in e.value.detail
+
+
+# ── A retired id (migration 029) with no public.events row ───────────────────
+def _retired_db(**kw):
+    db = FakeDB(**kw)
+    db.retired = {"ev-1"}
+    return db
+
+
+@pytest.mark.parametrize("owners", [None, {"ev-1": {"owner_id": BOB["id"], "studio_id": STUDIO_B}}])
+def test_a_retired_id_opens_for_no_one_and_records_nothing(owners):
+    for who in (ALICE, BOB):
+        for check in (_comms, _rsvp):
+            db = _retired_db(owners=owners)
+            with pytest.raises(HTTPException) as e:
+                check(db, who)
+            assert e.value.status_code == 404
+            assert db.writes == []
+
+
+def test_every_guard_that_reads_event_owners_checks_the_retired_list():
+    # A new reader of the fallback table has to read the retired list too.
+    import ast
+    from pathlib import Path
+
+    routers = Path(R.__file__).parent
+    readers = {}
+    for f in routers.glob("*.py"):
+        for fn in ast.walk(ast.parse(f.read_text())):
+            if isinstance(fn, ast.AsyncFunctionDef) and fn.name.startswith("_assert_event"):
+                src = ast.unparse(fn)
+                if "from event_owners" in src:
+                    readers[f"{f.stem}.{fn.name}"] = "refuse_retired_event_id(" in src
+    assert readers and all(readers.values()), readers

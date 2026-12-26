@@ -28,7 +28,7 @@ from ..invite_email import compose_invite_email, invite_gaps
 from ..guest_links import guest_in, her_link_in, link_token
 from .invite_cards import card_url, stored_card_version
 from ..sample_events import refuse_sample_event_id
-from .rsvp import _assert_event_studio_read
+from .rsvp import _assert_event_studio_read, refuse_retired_event_id
 from .. import host_email
 
 router = APIRouter(prefix="/api/events/{event_id}/communication", tags=["communication"])
@@ -303,9 +303,10 @@ async def _assert_event_access(conn, event_id: str, principal: dict, *, claim: b
                 event_id, uid, principal.get("email"), event_studio)
         return
 
-    # No public.events row (not yet synced): no tenant key exists, so the
-    # legacy first-touch behavior below still applies. Once the event syncs,
-    # the check above governs.
+    # No public.events row: either deleted (refused here) or not yet synced, where
+    # no tenant key exists and the legacy first-touch behavior below still
+    # applies. Once the event syncs, the check above governs.
+    await refuse_retired_event_id(conn, event_id)
     # Resolve caller's studio (identity → tenant).
     studio = await conn.fetchval(
         "select studio_id from studio_members where user_id=$1 order by (role='owner') desc limit 1", uid)
