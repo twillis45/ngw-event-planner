@@ -64,10 +64,12 @@ const BACKWARD_RE = /\bwas due\b|\bpast (its|their) (easy )?window\b|\boverdue\b
 // nothing — "With your headcount in" is not a reason, it is a fragment. So this
 // no longer salvages a mid-thought cut: text only survives if it already fits, or
 // if a real clause boundary yields something self-contained. Otherwise: null.
-function fit(text) {
+// `whole` skips the clause salvage: the text is shown only as it was written.
+function fit(text, whole) {
   const s = String(text || '').trim().replace(/\s+/g, ' ').replace(/[.,;:]+$/, '');
   if (!s) return null;
   if (s.length <= MAX_REASON_CHARS) return s;
+  if (whole) return null;
   // A clause boundary inside the cap can stand alone only if it ends a real
   // thought. Two boundary kinds, both idiomatic in this codebase's voice:
   //   em/en dash — "Who's coming is the first domino — it sizes the budget..."
@@ -90,6 +92,10 @@ function fit(text) {
   }
   return null;   // no honest short form -> the row stays bare
 }
+
+// The first sentence of authored copy. An end mark counts only before the next sentence (a capital, a figure or an
+// opening quote) or the end of the copy, so "vs. the guarantee" and "1.5 lb" do not end one.
+const FIRST_SENTENCE_RE = /^(?:[^.!?]|[.!?](?!\s+["“(]?[A-Z0-9]|\s*$)){8,}?[.!?](?=\s+["“(]?[A-Z0-9]|\s*$)/;
 
 const plural = (n, one, many) => `${n} ${Math.abs(n) === 1 ? one : many}`;
 
@@ -146,7 +152,9 @@ export function getActionReason(action, opts = {}) {
     // `consequence` and rendered on a repast row in the live DOM. Whatever field
     // carries backward-looking blame, it does not reach a solemn event.
     if (solemn && BACKWARD_RE.test(String(raw || ''))) return null;
-    const text = fit(raw);
+    // A RISK'S REASON IS A WHOLE SENTENCE OR NOTHING (12/26/2026): its mitigation is a paragraph of advice, and a
+    // clause cut from it read as an unfinished sentence on "Worth having a plan for".
+    const text = fit(raw, action.surface === 'risks');
     if (!text) return null;
     if (!addsBeyondTitle(text, title)) return null;   // never restate the title
     return { type, text, source, confidence };
@@ -196,9 +204,9 @@ export function getActionReason(action, opts = {}) {
   const ifDelayed = action.ifDelayed || (action.risk && action.risk.ifDelayed) || null;
   if (ifDelayed) { const r = emit('risk', ifDelayed, 'risk.ifDelayed', AUTHORED); if (r) return r; }
 
-  // 5 — CONSEQUENCE. The authored "because" the hero already shows. First clause only.
+  // 5 — CONSEQUENCE. The authored "because" the hero already shows. First sentence only.
   if (action.consequence) {
-    const first = (String(action.consequence).match(/^[^.!?]{8,}?[.!?]/) || [String(action.consequence)])[0];
+    const first = (String(action.consequence).match(FIRST_SENTENCE_RE) || [String(action.consequence)])[0];
     const r = emit('consequence', first, 'consequence', AUTHORED);
     if (r) return r;
   }
