@@ -29,6 +29,15 @@
 [data-neu][data-neu][data-bp="mobile"] .app.has-phone-search .tt-head .tt-nameit.neu-rename{ right:var(--neu-phone-keys-room); }
 [data-neu][data-neu][data-bp="mobile"] .app.has-phone-search .tt-head:not(:has(.neu-rename)){ padding-right:var(--neu-phone-keys-room); }
 [data-neu][data-neu][data-bp="mobile"] .board[data-shell-view="plan"] .yp-sub::before{ content:''; float:right; width:var(--neu-phone-keys-room); height:var(--neu-sz-tap); }
+/* ON THE NARROWEST PHONE the keys and the event's name cannot share a row (195px wide: the name was left 17px, 12/25/2026): the header starts under the keys'
+   row and takes the whole width; the rename key keeps the end of the name's row. Where the keys already have a row of their own (sign-in ask, privacy note), only the width is given back. */
+@media (max-width:260px){
+  [data-neu][data-neu][data-neu][data-bp="mobile"] .app.has-phone-search .tt-head{ padding-right:0; }
+  [data-neu][data-neu][data-neu][data-bp="mobile"] .app.has-phone-search .tt-head:has(.neu-rename){ padding-right:var(--neu-sz-tap); }
+  [data-neu][data-neu][data-neu][data-bp="mobile"] .app.has-phone-search .tt-head .tt-nameit.neu-rename{ right:0; }
+  [data-neu][data-neu][data-neu][data-bp="mobile"] .app.has-phone-search:not(:has(.phone-search-slot .keep-ask, .phone-search-slot + .shell-note)) .tt-head{ padding-top:var(--neu-sz-tap); }
+  [data-neu][data-neu][data-neu][data-bp="mobile"] .app.has-phone-search:not(:has(.phone-search-slot .keep-ask, .phone-search-slot + .shell-note)) .tt-head .tt-nameit.neu-rename{ top:var(--neu-sz-tap); }
+}
 
 /* THE PLATE CHROME ON A PHONE SHEET (Split, You & settings, Feeling stuck?, Messages): the part page's one back key at the top left, the
    kit's .gk .backbtn in the sheet (HostShellV2 neuPlateHead draws it in place of the grabber, ‹ Sections and Done). */

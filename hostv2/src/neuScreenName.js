@@ -66,7 +66,7 @@ const seatDots = (stage, host, nameEl) => {
   }
 };
 
-const clearHost = (h) => { h.removeAttribute('data-sn-host'); h.style.removeProperty('--sn-pt'); h.style.removeProperty('--sn-top'); h.style.removeProperty('--sn-left'); if (h.hasAttribute('data-sn-pos')) { h.style.removeProperty('position'); h.removeAttribute('data-sn-pos'); } };
+const clearHost = (h) => { h.removeAttribute('data-sn-host'); h.style.removeProperty('--sn-pt'); h.style.removeProperty('--sn-top'); h.style.removeProperty('--sn-left'); h.style.removeProperty('--sn-line'); if (h.hasAttribute('data-sn-pos')) { h.style.removeProperty('position'); h.removeAttribute('data-sn-pos'); } };
 
 /* one name, once: a plate that already opens with an eyebrow saying the same words ("Your checklist · checked off", "Who sits where · seated so far")
    keeps only what the eyebrow adds ("Checked off", "Seated so far"); an eyebrow that is only the name is hidden. Same rule on every screen. */
@@ -143,6 +143,9 @@ const run = () => {
     host.appendChild(mine);
   }
   if (mine.textContent !== name) mine.textContent = name;
+  // where the name's foot is for the plate's content: its own drawn height, plus whatever the first row pulls itself up by (The Day's Sample mark)
+  const pull = host.firstElementChild === mine ? 0 : Math.max(0, -parseFloat(getComputedStyle(host.firstElementChild).marginTop) || 0);
+  host.style.setProperty('--sn-line', mine.offsetHeight + pull + 'px');
   seatDots(stage, host, mine);
   dedupe(host, name, mine);
   seatProg(stage, host, mine);

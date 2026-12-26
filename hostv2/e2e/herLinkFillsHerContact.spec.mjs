@@ -54,6 +54,8 @@ test('her own link fills her phone and email, sends them unchanged, and keeps th
   await page.getByRole('button', { name: 'Send my reply' }).tap();
   await expect.poll(() => posts.length).toBe(1);
   expect(posts[0]).toMatchObject({ name: GUEST.name, phone: SHOWN, email: GUEST.email, guest_token: TOKEN });
+  // Wait for the sent state: until the server's answer is handled her reply sits in the outbox, contact and all (by design).
+  await expect(page.getByRole('button', { name: 'Change my answer' })).toBeVisible();
   const kept = await stored(page);
   expect(kept).not.toContain(GUEST.email);
   expect(kept).not.toContain('010-2030');

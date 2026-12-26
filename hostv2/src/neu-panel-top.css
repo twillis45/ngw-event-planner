@@ -68,7 +68,7 @@
   /* the clip stands a hair outside the words: at the words' own edge it shaved the first and last letters (Make it yours) */
   padding-inline:var(--neu-sp-gapRow); margin-left:calc(-1 * var(--neu-sp-gapRow));
 }
-.stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-sn-host]{ padding-top:calc(var(--sn-top, var(--sn-pt, 0px)) + var(--neu-sn-h)) !important; }   /* under the name's own top: a host with no padding of its own let the name sit on its first line (The Day's Sample mark) */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-sn-host]{ padding-top:max(var(--sn-pt, 0px) + var(--neu-sn-h), var(--sn-top, 0px) + var(--sn-line, 0px)) !important; }   /* one line under the plate's padding, and never above the name's own foot: a host with no padding of its own let the name sit on its first line (The Day's Sample mark); any more than the foot pushed the fare list down (12/25/2026) */
 
 /* an eyebrow that was only the screen's name (src/neuScreenName.js hides it: the name is already the plate's first line) */
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-sn-dup]{ display:none !important; }
