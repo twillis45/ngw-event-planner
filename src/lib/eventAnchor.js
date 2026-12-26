@@ -11,6 +11,7 @@
 // the stamp everywhere a time is scheduled.
 import { getPlaybook, rosWhenOffset } from './playbooks';
 import { TIME_MEANS, parseStartMinutes } from './eventWhen';
+import { clock12 } from './clock';
 
 const DEFAULT_SERVE_LEAD_MIN = 60;   // the ruling's "an hour"
 
@@ -39,7 +40,13 @@ export function timeAnchorFields(event, { defaultApplied = false } = {}) {
   out.arrivalLeadMin = leadMin;
   if (defaultApplied) {
     const m = parseStartMinutes(event.startTime);
-    if (m != null) out.startTime = hhmm(m + leadMin);
+    if (m != null) {
+      out.startTime = hhmm(m + leadMin);
+      // The default's sentence names the hour it proposed; it must name the hour that is saved (12/25/2026).
+      const why = String(event.startTimeWhy || '');
+      const moved = why.split(clock12(event.startTime)).join(clock12(out.startTime));
+      if (moved !== why) out.startTimeWhy = moved;
+    }
   }
   return out;
 }

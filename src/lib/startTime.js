@@ -45,7 +45,8 @@
 // the clock. The tiers above still trace to the forecast, the playbook's duration, or the
 // host's own words; tier 3 traces to "most events of this kind" and says so.
 
-import { aOccasion } from './occasionWords';
+import { aOccasion, occasionNoun } from './occasionWords';
+import { DAY_WORDS } from './eventName';
 import { getPlaybook } from './playbooks';
 import { ANCHOR_HOUR } from './eventWhen';
 import { OUTDOOR_TYPE } from './placeIntelligence';
@@ -160,6 +161,12 @@ export function startTimeIsConfirmed(event) {
   return ev.startTimeSource !== 'derived';
 }
 
+// "an 8:10", "an 11:30": the hours that open with a vowel sound.
+const anHour = (min) => (/^(?:8|11):/.test(pretty(min)) ? 'an' : 'a');
+
+// The one wording for an hour we put forward with nothing of hers behind it.
+const ourSuggestion = (min) => `${pretty(min)} is our suggestion. Change it if yours is different.`;
+
 export function proposeStartTime(event, weather) {
   const ev = event || {};
   if (String(ev.startTime || '').trim()) return null;      // the host has already decided
@@ -187,7 +194,7 @@ export function proposeStartTime(event, weather) {
       return {
         hhmm: hhmm(start), minutes: start, label: pretty(start),
         basis: 'daylight-in-bucket', grounded: true, drivers,
-        why: `Sunset is ${pretty(sunsetMin)}, and a ${String(ev.type || 'event').toLowerCase()} runs about ${durH} hours — so to finish in the light you'd want to start before ${pretty(latest)}. That's earlier than ${tod}, so this is the earliest ${tod} start. Worth knowing you'll run past dark.`,
+        why: `Sunset is ${pretty(sunsetMin)}, and ${aOccasion(ev.type || 'event')} runs about ${durH} hours — so to finish in the light you'd want to start before ${pretty(latest)}. That's earlier than ${tod}, so this is the earliest ${tod} start. Worth knowing you'll run past dark.`,
       };
     }
 
@@ -195,12 +202,26 @@ export function proposeStartTime(event, weather) {
     return {
       hhmm: hhmm(start), minutes: start, label: pretty(start),
       basis: window ? 'daylight-in-bucket' : 'daylight', grounded: true, drivers,
-      why: `Sunset is ${pretty(sunsetMin)} that day, and a ${String(ev.type || 'event').toLowerCase()} runs about ${durH} hours — so a ${pretty(start)} start has you finishing in the light.`,
+      why: `Sunset is ${pretty(sunsetMin)} that day, and ${aOccasion(ev.type || 'event')} runs about ${durH} hours — so ${anHour(start)} ${pretty(start)} start has you finishing in the light.`,
     };
   }
 
   // ── 2. The host's own word, made precise ─────────────────────────────────────
-  if (bucketMin != null) {
+  // "You said morning" only when she typed it (simulator pass 12/25/2026): "brunch" alone sets the
+  // bucket too. With no sentence on the record the bucket is taken as hers, as before.
+  const sentence = String(ev.createdFromText || '');
+  // "Night" is also the name of a thing ("game night"): it is her time only after a day, "at", "late" and the like.
+  const saidAs = tod === 'night' ? `(?:(?:at|in the|on the|this|tomorrow|late|(?:${DAY_WORDS})\\.?)\\s+night|tonight|night of)` : tod;
+  const saidIt = !sentence || new RegExp(`\\b${saidAs}\\b`, 'i').test(sentence);
+  // Not typed, and not where this kind of event usually sits: the hour her words implied, with no claim.
+  if (bucketMin != null && !saidIt && tod !== ruleOfThumbBucket(ev)) {
+    return {
+      hhmm: hhmm(bucketMin), minutes: bucketMin, label: pretty(bucketMin),
+      basis: 'rule-of-thumb', grounded: false, drivers,
+      why: ourSuggestion(bucketMin),
+    };
+  }
+  if (bucketMin != null && saidIt) {
     drivers.push(`you said ${tod}`);
     const dur = durH ? ` ${aOccasion(ev.type || 'event').replace(/^a/, 'A')} runs about ${durH} hours.` : '';
     return {
@@ -217,7 +238,7 @@ export function proposeStartTime(event, weather) {
   // the outward gate keep it honest: nobody downstream sees this hour until the host accepts.
   const rotBucket = ruleOfThumbBucket(ev);
   const rotMin = ANCHOR_HOUR[rotBucket] != null ? ANCHOR_HOUR[rotBucket] * 60 : 15 * 60;
-  const typeWord = String(ev.type || 'event').toLowerCase();
+  const typeWord = occasionNoun(ev.type || 'event');
   // Plain English plural of the type's last word: parties, brunches, showers.
   const typesWord = typeWord.replace(/([^aeiou])y$/, '$1ie').replace(/(s|x|z|ch|sh)$/, '$1e') + 's';
   // A trip's time is when its travelers arrive (`meta.arrivers`), and a trip is not a gathering:
@@ -231,9 +252,17 @@ export function proposeStartTime(event, weather) {
       why: `We set ${pretty(rotMin)} on the first day as the time ${_arrivers === 'you' ? 'you arrive' : 'everyone arrives'}, to plan around — this is a starting point, not your plan. Change it to whatever is true.`,
     };
   }
+  // "Thanksgiving hosting" and "pta / booster fundraiser" have no plain plural: the hour, with no claim.
+  if (/hosting$|\//i.test(typeWord)) {
+    return {
+      hhmm: hhmm(rotMin), minutes: rotMin, label: pretty(rotMin),
+      basis: 'rule-of-thumb', grounded: false, drivers: [],
+      why: ourSuggestion(rotMin),
+    };
+  }
   return {
     hhmm: hhmm(rotMin), minutes: rotMin, label: pretty(rotMin),
     basis: 'rule-of-thumb', grounded: false, drivers: [`most ${typesWord} are ${rotBucket}`],
-    why: `Most ${typesWord} are in the ${rotBucket}, so ${pretty(rotMin)} is our suggestion. Change it if yours is different.`,
+    why: `Most ${typesWord} are in the ${rotBucket}, so ${ourSuggestion(rotMin)}`,
   };
 }

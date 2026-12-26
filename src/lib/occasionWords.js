@@ -17,7 +17,7 @@ export function occasionShortName(type) {
 // Names of days and holidays keep their capital mid-sentence: "a Friendsgiving",
 // "a Juneteenth cookout", never "a friendsgiving" (50-host run, 11/16/2026).
 // Types come from a closed taxonomy, so a word list is enough.
-const PROPER = /^(?:friendsgiving|thanksgiving|christmas|easter|halloween|hanukkah|chanukah|diwali|eid|juneteenth|kwanzaa|passover|purim|ramadan|nowruz|super|bowl|mardi|gras|quincea[nñ]era)$/i;
+const PROPER = /^(?:friendsgiving|thanksgiving|christmas|easter|halloween|hanukkah|chanukah|diwali|eid|juneteenth|kwanzaa|passover|purim|ramadan|nowruz|super|bowl|mardi|gras|sunday|new|year's|eve|ethiopian|quincea[nñ]era)$/i;
 
 /** Lowercase, no article: "cookout", "watch party"; names keep a capital: "Friendsgiving". */
 export function occasionNoun(type) {
