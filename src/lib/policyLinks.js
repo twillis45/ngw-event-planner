@@ -12,6 +12,7 @@
 // in-app page has nowhere true to point, so it is not shown.
 import { BRAND } from './brand';
 import { publicAppUrl } from './publicAppUrl';
+import { NO_PASS_SALES } from './nativeBuild';
 
 const LABELS = [['privacy', 'Privacy'], ['terms', 'Terms'], ['refunds', 'Refunds'], ['security', 'Security']];
 const APP_PAGE = /^legal\/[a-z0-9-]+\.html$/;
@@ -30,5 +31,5 @@ function resolve(value, appUrl) {
 export function publishedPolicies(policies = BRAND.policies, appUrl = currentAppUrl()) {
   return LABELS
     .map(([key, label]) => ({ key, label, url: resolve(policies && policies[key], appUrl) }))
-    .filter((p) => p.url);
+    .filter((p) => p.url && !(NO_PASS_SALES && p.key === 'refunds'));
 }

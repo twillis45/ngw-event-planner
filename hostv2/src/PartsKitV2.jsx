@@ -9,6 +9,7 @@
 // Nothing the old sheets do is lost (test/partFeatureMap.json): what the page
 // doesn't hold itself opens the old sheet's own section over the page ("one tap
 // down"), and its Back returns here, the way the Guests kit started (G2c-2a).
+import { NO_PASS_SALES } from '@app/lib/nativeBuild';
 import { GuestsKey } from './GuestPanel.jsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useKitBox } from './GuestsKitV2.jsx';
@@ -270,7 +271,7 @@ function VenuePage({ event, save, engine, a, common, onBack = null, risks = null
       <PartRows data="space" rows={s.place.items.map((x) => ({ key: 'space-' + x, label: x, val: 'To check', go: a.space }))} /></>}
     {/* G63 (owner ruling 11/19/2026): the row says what its tap opens. Locked,
         it opens the Pass sheet and says so; open, it names the search. */}
-    {a.stay && <PartRows data="stay" rows={[{ key: 'stay', label: a.stayLocked ? 'Where everyone stays — with the Pass' : 'Where everyone stays',
+    {a.stay && <PartRows data="stay" rows={[{ key: 'stay', label: a.stayLocked && !NO_PASS_SALES ? 'Where everyone stays — with the Pass' : 'Where everyone stays',
       sub: a.stayLocked ? undefined : a.stayDoor || undefined, val: a.stayName || 'Not picked yet', go: a.stay }]} />}
   </>);
   return (

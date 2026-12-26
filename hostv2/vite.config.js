@@ -188,6 +188,8 @@ export default defineConfig(({ command, mode }) => {
         REACT_APP_RELEASE_PROFILE: process.env.RELEASE_PROFILE || appEnv.REACT_APP_RELEASE_PROFILE || 'unreported',
       }),
       __NGW_BUILD__: JSON.stringify(build),
+      // Web build: every iOS-app branch (src/lib/nativeBuild.js) is off.
+      'globalThis.__NGW_IOS_APP__': 'false',
       __NGW_RELEASE_TIMES__: JSON.stringify(releaseTimes),
     },
     // ── HTTPS=1 FOR PHONE TESTING, OPT-IN ────────────────────────────────

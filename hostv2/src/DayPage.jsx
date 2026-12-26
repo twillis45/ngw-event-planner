@@ -7,6 +7,7 @@
 // comes in as props (dayState's reads, the run-of-show writers, the day crew,
 // the weather card the day-before plan shares).
 
+import { IOS_APP } from '@app/lib/nativeBuild';
 import NeuDayDial from './NeuDayDial.jsx';
 import { clock12 } from '@app/lib/clock';
 import { announce } from './neuAnnounce.js';
@@ -971,7 +972,7 @@ export default function DayPage(props) {
                       Draft everyone’s part today
                     </button>
                     <div className="pill-grid" style={{ marginTop: 'var(--gap-chip)' }}>
-                      <button className="mini" onClick={() => window.print()}>Print the day sheet</button>
+                      {!IOS_APP && <button className="mini" onClick={() => window.print()}>Print the day sheet</button>}
                       {(vf.name || vf.city) && !vf.isPublic && <button className="mini" onClick={() => { try { openDraft('Parking instructions', draftParkingInstructions(event), null, neuDay ? { neuDraft: 'parking', heading: 'Parking note' } : undefined); } catch { toast('Couldn’t draft it.'); } }}>Parking note</button>}
                     </div>
                   </div>
@@ -1622,7 +1623,7 @@ export default function DayPage(props) {
                   {/* Quiet count + print (Figma: "4 of 9 done · Print the day sheet"). */}
                   <div className="actions-row" style={{ marginTop: 'var(--sp-5)', alignItems: 'center', gap: 'var(--sp-3)' }}>
                     {!neuDay && <span className="of">{ros.filter(r => r && r.done).length} of {ros.length} done</span>}
-                    <button className="mini" onClick={() => window.print()}>Print the day sheet</button>
+                    {!IOS_APP && <button className="mini" onClick={() => window.print()}>Print the day sheet</button>}
                     {(vf.name || vf.city) && !vf.isPublic && <button className="mini" onClick={() => { try { openDraft('Parking instructions', draftParkingInstructions(event), null, neuDay ? { neuDraft: 'parking', heading: 'Parking note' } : undefined); } catch { toast('Couldn’t draft it.'); } }}>Parking note</button>}
                   </div>
                   {neuDay && (

@@ -3,6 +3,7 @@
 // then the steps as one plate of keys with their lights. Nothing here owns a write or a fact: the two keys write
 // confirmVenue (lib/venueFor), the name and address go through the shell's own capture (a.capture), the space opens
 // the space sheet (a.space), booking opens Hiring (a.vendors), parking and un-parking are the shell's own writes.
+import { NO_PASS_SALES } from '@app/lib/nativeBuild';
 import { tripWord } from '@app/lib/tripCopy';
 import { stepReading } from '@app/lib/partPath';
 import PartPage from '@app/guestsKit/PartPage.jsx';
@@ -175,7 +176,7 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
     const go = st.k === 'booked' ? (vf.isHome ? a.venue : a.vendors) : st.k === 'space' ? () => a.space() : a.venue;
     return { key: st.k, st: lightOf(st.state), word: wordOf(st.state), t: st.label, sub, go };
   });
-  const stayRow = a.stay ? { key: 'stay', st: a.stayName ? 'done' : 'open', word: wordOf(a.stayName ? 'done' : 'open'), t: a.stayLocked ? (trip ? 'Where you are staying — with the Pass' : 'Where everyone stays — with the Pass') : (trip ? 'Where you are staying' : 'Where everyone stays'), sub: a.stayLocked ? undefined : a.stayName || a.stayDoor || undefined, go: a.stay } : null;
+  const stayRow = a.stay ? { key: 'stay', st: a.stayName ? 'done' : 'open', word: wordOf(a.stayName ? 'done' : 'open'), t: a.stayLocked && !NO_PASS_SALES ? (trip ? 'Where you are staying — with the Pass' : 'Where everyone stays — with the Pass') : (trip ? 'Where you are staying' : 'Where everyone stays'), sub: a.stayLocked ? undefined : a.stayName || a.stayDoor || undefined, go: a.stay } : null;
   const after = (<>
     {body}
     {ask}

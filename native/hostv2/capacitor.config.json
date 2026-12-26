@@ -1,0 +1,13 @@
+{
+  "appId": "com.noguessworksystems.events",
+  "appName": "No Guesswork",
+  "webDir": "www",
+  "ios": {
+    "scheme": "App",
+    "contentInset": "never"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "loggingBehavior": "none"
+}

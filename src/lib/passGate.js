@@ -63,6 +63,7 @@ import { formatPassPrice, PASS_PRICE_CENTS } from './passPrice';
 import { REFUND_WINDOW_DAYS } from './refundRule';
 import { isPairEvent } from './playbooks';
 import { tripKind } from './tripCopy';
+import { NO_PASS_SALES } from './nativeBuild';
 
 // Reads env at CALL time, not import time — stripeApi captures its BASE const
 // on import, which is fine for the app but untestable and one restart stale.
@@ -146,6 +147,7 @@ export function lockingReasons(ev) {
  * synchronous. Asking is the shell's job, once per event.
  */
 export function passHeld(ev) {
+  if (NO_PASS_SALES) return { held: false, source: 'ios-none' };
   const server = serverPassHeld(ev && ev.id);
   if (server === true)  return { held: true,  source: 'server' };
   if (server === false) return { held: false, source: 'server' };
@@ -205,7 +207,7 @@ export function destinationLocked(ev) {
  *     `covers` names what the pass unlocks HERE.
  */
 export function passStatus(ev) {
-  if (!isBillingLive() || !ev || !isUserCreatedEvent(ev)) return null;
+  if (NO_PASS_SALES || !isBillingLive() || !ev || !isUserCreatedEvent(ev)) return null;
   if (passHeld(ev).held) return { state: 'held' };
   if (lockingReasons(ev).length === 0) return null;
   return {
@@ -225,7 +227,7 @@ export function passStatus(ev) {
 // lib/passPrice. Default $39; null means not yet known, and the copy then names
 // no price rather than one the server might not charge.
 export function creationDisclosure(verdict, cents = PASS_PRICE_CENTS) {
-  if (!isBillingLive()) return null;
+  if (NO_PASS_SALES || !isBillingLive()) return null;
   const pass = (formatPassPrice(cents) ? formatPassPrice(cents) + ' ' : '') + 'One-Event Pass';
   const r = lockingReasons(verdict);
   if (r.length > 0) {

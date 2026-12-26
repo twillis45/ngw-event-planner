@@ -9,6 +9,7 @@
 // Pure: every input is handed in by the shell (which owns the state), so this file reads nothing and writes nothing. A row has NO done mark and
 // no step state: these pages have no ordered path, so the plate says "On this page", never "Start to finish", and never a count it cannot prove.
 // Returns { title, rows: [{ k, label, sub? }] } or null when the door has no section list of its own (the plate keeps its one line).
+import { NO_PASS_SALES, NOT_IN_APP } from '@app/lib/nativeBuild';
 import { updatesSections } from '@app/guestsKit/updatesSections';
 import { splitSections } from './CostSplitSheet.jsx';
 import { familySections } from './FamilyLinkSheet.jsx';
@@ -39,7 +40,7 @@ export const DAYS_LABEL = headingMap(DAYS_HEADINGS);
 export const daysPlanLabel = (event) => (/couple/i.test(String((event && event.type) || '')) ? 'The trip plan' : 'The weekend plan');
 // `plan` is the shell's read of the day-by-day program block ({ locked, host }), null when the page draws none; the page draws it under daysPlanLabel.
 export function daysSections(trip, daysPlan, event) {
-  const program = daysPlan ? [{ k: 'plan', label: daysPlanLabel(event), sub: daysPlan.locked ? 'Opens with the One-Event Pass' : daysPlan.host ? 'Yours' : 'Proposed by the app' }] : [];
+  const program = daysPlan ? [{ k: 'plan', label: daysPlanLabel(event), sub: daysPlan.locked ? (NO_PASS_SALES ? NOT_IN_APP : 'Opens with the One-Event Pass') : daysPlan.host ? 'Yours' : 'Proposed by the app' }] : [];
   if (!trip || !trip.meals) return program;
   const m = trip.meals;
   const plan = MEAL_PLANS.find((p) => p.id === m.plan);

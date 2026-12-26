@@ -10,6 +10,7 @@
 import { plannerAuthHeaders, plannerCanAsk } from './commApi';
 import { publicAppUrl } from './publicAppUrl';
 import { devicePriceKey } from './passPrice';
+import { NO_PASS_SALES, NOT_IN_APP } from './nativeBuild';
 
 const BASE = process.env.REACT_APP_API_BASE_URL;
 
@@ -59,6 +60,7 @@ export const passSalesPaused    = () => _passSalesPaused;
  * The planner shares `url` with the client.
  */
 export const createCheckoutSession = async ({ amountCents, label, feeId, eventId, clientName }) => {
+  if (NO_PASS_SALES) throw new Error(NOT_IN_APP);
   if (!BASE) throw new Error('No API backend configured (REACT_APP_API_BASE_URL).');
 
   const appUrl = publicAppUrl();
@@ -97,6 +99,7 @@ export const createCheckoutSession = async ({ amountCents, label, feeId, eventId
  * Returns { url, session_id }.
  */
 export const createSubscriptionSession = async ({ plan, email, studioId }) => {
+  if (NO_PASS_SALES) throw new Error(NOT_IN_APP);
   if (!BASE) throw new Error('billing-not-configured');
   const appUrl = publicAppUrl();
   const res = await fetch(`${BASE}/api/stripe/create-subscription-session`, {
@@ -144,6 +147,7 @@ export const createSubscriptionSession = async ({ plan, email, studioId }) => {
  * missing key is charged $39. Still no amount leaves the browser.
  */
 export const createPassSession = async ({ eventId }) => {
+  if (NO_PASS_SALES) throw new Error(NOT_IN_APP);
   if (!BASE) throw new Error('No API backend configured (REACT_APP_API_BASE_URL).');
 
   const appUrl = publicAppUrl();

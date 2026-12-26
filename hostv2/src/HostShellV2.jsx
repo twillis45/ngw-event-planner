@@ -402,6 +402,7 @@ import { buildPayLink, getSuggestedPayMethod } from '@app/lib/payLinks';
 // still uses it for that) and wrong for a fixed-price product. hostv2 sells one
 // thing, and `createPassSession` is the route that prices it server-side.
 import { isStripeApiConfigured, createPassSession, verifySession, stripeCanHonourPurchases, passSalesPaused } from '@app/lib/stripeApi';
+import { IOS_APP, NO_PASS_SALES, NOT_IN_APP } from '@app/lib/nativeBuild';
 import { isBillingLive, passVerdictAtCreation, briefAllowed, destinationLocked, isUserCreatedEvent, passHeld, passStatus, passSheetCopy, passReceipt, lockingReasons } from '@app/lib/passGate';
 import { refreshEventPass, subscribePassEntitlements, serverPassHeld, serverPassDetails } from '@app/lib/passEntitlement';
 import { publishedPolicies } from '@app/lib/policyLinks';
@@ -5675,6 +5676,7 @@ export default function HostShellV2() {
     try {
       const gate = briefAllowed(event, v.id);
       if (!gate.allowed) {
+        if (NO_PASS_SALES) { toast(NOT_IN_APP); return; }
         toast(gate.reason === 'second-vendor'
           ? 'Sending the details is free for your first vendor — the pass unlocks it for every vendor on this event.'
           : 'Sending vendors the details on this event takes the One-Event Pass.');
@@ -18650,7 +18652,7 @@ export default function HostShellV2() {
                     ‹ Sections
                   </button>
                 )}
-              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? voiced('venue', 'Venue') : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : voiced('vendors', 'People you’re hiring')) : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? voiced('food', 'Food, drinks & supplies') : sheet.kind === 'bringing' ? voiced('food', 'Food, drinks & supplies') : sheet.kind === 'foodplan' ? voiced('food', 'Food, drinks & supplies') : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'calmer' ? 'A calmer order' : sheet.kind === 'shop-run' ? 'Send a run to a helper' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? ((neuMode && NEU_SET_TITLE[sheet.section || (sheet.account || sheet.keep ? 'account' : '')]) || 'You & settings') : voiced('guests', peopleMode ? 'People' : 'Guest list')}</strong>
+              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? voiced('venue', 'Venue') : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? (NO_PASS_SALES ? 'Not in this app' : 'The One-Event Pass') : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : voiced('vendors', 'People you’re hiring')) : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? voiced('food', 'Food, drinks & supplies') : sheet.kind === 'bringing' ? voiced('food', 'Food, drinks & supplies') : sheet.kind === 'foodplan' ? voiced('food', 'Food, drinks & supplies') : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'calmer' ? 'A calmer order' : sheet.kind === 'shop-run' ? 'Send a run to a helper' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? ((neuMode && NEU_SET_TITLE[sheet.section || (sheet.account || sheet.keep ? 'account' : '')]) || 'You & settings') : voiced('guests', peopleMode ? 'People' : 'Guest list')}</strong>
               </div>
               {(() => {
                 // ── CLOSE EARNS ITS WEIGHT AS THE WORK LANDS (2026-09-17) ────────
@@ -18797,7 +18799,7 @@ export default function HostShellV2() {
                       <span>{STAY_HERE(event)}: <b>{stayName || 'not picked yet'}</b></span>
                       {/* G63 (owner ruling 11/19/2026): on a trip without the Pass the tap
                           opens the Pass sheet, so the words say so instead of promising a search. */}
-                      <button className="mini" onClick={() => goToLodgingCockpit()}>{destinationLocked(event) ? STAY_HERE(event) + ' — with the Pass' : stayName ? 'Open it' : (vf.name && !vf.isHome ? 'Find places near the party' : 'Find places to stay')}</button>
+                      <button className="mini" onClick={() => goToLodgingCockpit()}>{destinationLocked(event) ? STAY_HERE(event) + (NO_PASS_SALES ? '' : ' — with the Pass') : stayName ? 'Open it' : (vf.name && !vf.isHome ? 'Find places near the party' : 'Find places to stay')}</button>
                     </div>
                   );
                 })()}
@@ -19799,6 +19801,7 @@ export default function HostShellV2() {
               // the HOST's editor locks: a plan already accepted stays on the
               // guest invite (InviteV2 reads event.itinerary, ungated).
               if (destinationLocked(event)) {
+                if (NO_PASS_SALES) return <p className="grounding" role="status">{NOT_IN_APP}</p>;
                 return (
                   <>
                     <div id="days-plan" className="shelf-label" style={{ marginTop: 'var(--sp-3)' }}>{daysPlanLabel(event)} <span className="of">— {/couple/i.test(String(event.type || '')) ? 'day by day' : 'what guests see, day by day'}</span></div>
@@ -19967,6 +19970,7 @@ export default function HostShellV2() {
               // group pool is a destination money tool; budget lines are not
               // touched by this and never lock.
               if (destinationLocked(event)) {
+                if (NO_PASS_SALES) return <p className="grounding" role="status">{NOT_IN_APP}</p>;
                 return (
                   <div style={{ padding: '2px 0' }}>
                     <p className="grounding" style={{ margin: '0 0 var(--sp-3)' }}>Who pays for what lives here — everyone covering their own, or a shared pool with tiers for the trip. It’s part of the destination toolkit, which the One-Event Pass unlocks for this event. Your budget stays open either way.</p>
@@ -20040,6 +20044,7 @@ export default function HostShellV2() {
               // fake-functional. Reads only the creation-stamped verdict
               // (destinationLocked), so grandfathered events sail through.
               if (destinationLocked(event)) {
+                if (NO_PASS_SALES) return <p className="grounding" role="status">{NOT_IN_APP}</p>;
                 return (
                   <div style={{ padding: '2px 0' }}>
                     <p className="grounding" style={{ margin: '0 0 var(--sp-3)' }}>{STAY_HERE(event)} lives here — the stay, who needs a room, and the lodging plan for a multi-day event. It’s part of the destination toolkit, which the One-Event Pass unlocks for this event.</p>
@@ -21517,6 +21522,7 @@ export default function HostShellV2() {
             {sheet.kind === 'ground' && (() => {
               // MODEL D visibility rule — see the lodging sheet's note.
               if (destinationLocked(event)) {
+                if (NO_PASS_SALES) return <p className="grounding" role="status">{NOT_IN_APP}</p>;
                 return (
                   <div style={{ padding: '2px 0' }}>
                     <p className="grounding" style={{ margin: '0 0 var(--sp-3)' }}>Getting around lives here — the shuttle call, who’s driving, and the ride board for the day. It’s part of the destination toolkit, which the One-Event Pass unlocks for this event.</p>
@@ -21731,6 +21737,7 @@ export default function HostShellV2() {
               // are never invented.
               // MODEL D visibility rule — see the lodging sheet's note.
               if (destinationLocked(event)) {
+                if (NO_PASS_SALES) return <p className="grounding" role="status">{NOT_IN_APP}</p>;
                 return (
                   <div style={{ padding: '2px 0' }}>
                     <p className="grounding" style={{ margin: '0 0 var(--sp-3)' }}>Getting here lives here — the airports worth flying into, land-by guidance off your real start time, and the arrivals board. It’s part of the destination toolkit, which the One-Event Pass unlocks for this event.</p>
@@ -22575,7 +22582,8 @@ export default function HostShellV2() {
                 index={ttHead} go={goToSection} passNote={passNote} Hero={SheetHero}
                 onSearch={() => { setSheet(null); setPaletteOpen(true); }} />
             )}
-            {sheet.kind === 'pass' && (() => {
+            {NO_PASS_SALES && sheet.kind === 'pass' && <p className="grounding" role="status">{NOT_IN_APP}</p>}
+            {!NO_PASS_SALES && sheet.kind === 'pass' && (() => {
               // #2 COMMERCE — the One-Event Pass surface (wedge: DIY host, one
               // event, one price — NO subscription). CTA TRUTHFULNESS: only offer
               // a real charge when a payment backend is actually wired
@@ -23249,11 +23257,11 @@ export default function HostShellV2() {
                     ['Copy', 'the list as text', copyShopList],
                     ['Mail', 'opens your mail app', mailShopList],
                     ['Messages', 'opens a new message', textShopList],
-                    ['Print', 'a paper list', () => {
+                    ...(IOS_APP ? [] : [['Print', 'a paper list', () => {
                       let items = []; try { items = foodShopItems(foodPlan, event) || []; } catch { items = []; }
                       if (!items.length) { toast('Nothing to print yet.'); return; }
                       printSheet('shop');
-                    }],
+                    }]]),
                     [sendingCart ? 'Opening…' : 'Search on Instacart', 'one search per item', searchInstacart],
                     ...(neuMode ? [['Send a run to a helper', 'one store, as a text', () => setSheet((prev) => ({ kind: 'shop-run', from: prev }))]] : []),
                   ].map(([label, sub, fn]) => (
@@ -23595,7 +23603,7 @@ export default function HostShellV2() {
                 onAsk={() => { setAskQ(''); setAskResult(null); setAskLLM(null); setAskThread([]); setAskReply(''); setSheet({ kind: 'ask' }); }}
                 onHelp={() => setSheet({ kind: 'help' })}
                 onSettings={() => setSheet({ kind: 'settings' })}
-                billingLive={isBillingLive()} passNote={passNote} onPass={() => setSheet({ kind: 'pass' })} />
+                billingLive={!NO_PASS_SALES && isBillingLive()} passNote={passNote} onPass={() => setSheet({ kind: 'pass' })} />
             )}
             {/* YOUR PLANS: the plan switcher's body is PlanSwitcherSheet (Wave 1
                 leftovers, owner 12/1/2026). What counts as "yours" is told there. */}
@@ -24308,7 +24316,7 @@ export default function HostShellV2() {
                   <p className="grounding" style={{ margin: '6px 0 0' }}>Used for local food prices and as the weather fallback when an event has no town of its own.</p>
                   </>)}
 
-                  {show('account') && (<>
+                  {!NO_PASS_SALES && show('account') && (<>
                   <div className="shelf-label" style={{ margin: 'var(--sp-4) 0 6px' }}>Your plan</div>
                   <button className="later-row" style={{ width: '100%', textAlign: 'left', cursor: 'pointer', borderTop: 'none' }} onClick={() => setSheet({ kind: 'pass' })}>
                     <span className="t" style={{ fontWeight: 550 }}>The One-Event Pass<span className="of" style={{ marginLeft: 6 }}>{passPriceLabel() ? passPriceLabel() + ' · one event, no subscription' : 'One event, no subscription'}</span></span>
@@ -29719,14 +29727,14 @@ export default function HostShellV2() {
                                 <div role="alert" data-brief-error={vendorBrief.error}>
                                   <p className="vc-detail" style={{ margin: '0 0 var(--sp-2)' }}>
                                     {vendorBrief.error === 'pass-required'
-                                      ? 'Sending these details takes the One-Event Pass. No link was made.'
+                                      ? (NO_PASS_SALES ? NOT_IN_APP + ' No link was made.' : 'Sending these details takes the One-Event Pass. No link was made.')
                                       : vendorBrief.error === 'signed-out'
                                         ? 'You’re not signed in on this browser — sign in to send the details. No link was made.'
                                         : 'Couldn’t create the link to the details. Try again.'}
                                   </p>
                                   <div className="actions-row">
                                     {vendorBrief.error === 'pass-required' ? (
-                                      <button className="mini" onClick={() => setSheet({ kind: 'pass' })}>See the One-Event Pass</button>
+                                      NO_PASS_SALES ? null : <button className="mini" onClick={() => setSheet({ kind: 'pass' })}>See the One-Event Pass</button>
                                     ) : vendorBrief.error === 'signed-out' ? (
                                       <button className="mini" onClick={() => setSheet({ kind: 'settings' })}>Sign in</button>
                                     ) : (

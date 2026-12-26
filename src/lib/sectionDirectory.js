@@ -23,6 +23,7 @@
 // condition. Layout and nav policy scattered through a 16k-line JSX file cannot
 // be pinned by a test, and the failure mode is silent.
 
+import { NO_PASS_SALES } from './nativeBuild';
 import { BRAND } from './brand';
 import { moneyDatesFor } from './moneyDates';
 import { spanNights } from './dates';
@@ -202,7 +203,7 @@ export function sectionGroups(state) {
       // PER-EVENT CO-HOST (owner, 11/16/2026): plan this one event with someone.
       { k: 'cohosts', label: 'Co-hosts', sub: ev._cohostOf ? 'You’re co-hosting this event' : 'Plan this event with someone' },
       { k: 'ask', label: ASK_LABEL, sub: 'A question, answered from your numbers' },
-      { k: 'pass', label: 'The One-Event Pass', sub: formatPassPrice(passCents) ? formatPassPrice(passCents) + ' · one event, no subscription' : 'One event, no subscription' },
+      ...(NO_PASS_SALES ? [] : [{ k: 'pass', label: 'The One-Event Pass', sub: formatPassPrice(passCents) ? formatPassPrice(passCents) + ' · one event, no subscription' : 'One event, no subscription' }]),
       // ONE NAME FOR THIS DESTINATION (host ruling, 2026-08-15). It read
       // "You & settings" on the phone row and "You & your account" everywhere
       // else — same sheet, two names, so a host could not tell they were the

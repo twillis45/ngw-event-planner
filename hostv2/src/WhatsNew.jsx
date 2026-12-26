@@ -6,7 +6,8 @@
 // test/whatsNewIsCurrent.test.mjs pins the list, the guard (whatsNewIsBehind in
 // scripts/calver.mjs, never imported here: it is Node-only) and the markup.
 import { useState } from 'react';
-import ENTRIES from './whatsNew.json';
+import ALL_ENTRIES from './whatsNew.json';
+import { NO_PASS_SALES } from '@app/lib/nativeBuild';
 import { BUILD, buildLabel } from './BuildLine.jsx';
 
 const fmtDate = (iso) => {
@@ -14,6 +15,12 @@ const fmtDate = (iso) => {
   // Noon UTC: the same calendar day in every zone a host can be in.
   return new Date(Date.UTC(y, m - 1, d, 12)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 };
+
+// The iOS app sells nothing, so its release notes don't mention the pass.
+const SALES = /\bpass\b|refund|checkout/i;
+const ENTRIES = NO_PASS_SALES
+  ? ALL_ENTRIES.filter((e) => !SALES.test(e.headline)).map((e) => ({ ...e, bullets: e.bullets.filter((b) => !SALES.test(b)) })).filter((e) => e.bullets.length)
+  : ALL_ENTRIES;
 
 // When each release went out, baked by vite.config.js from the release tags
 // (owner, 11/25/2026). Empty in a build without tags.

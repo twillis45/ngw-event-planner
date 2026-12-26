@@ -67,6 +67,7 @@ import { formatCurrency } from '@app/lib/currency';
 import { LS_CUSTOMS, LS_LAST_EVENT, loadCustomEvents } from './eventPool.js';
 import { destinationLocked, isBillingLive, isUserCreatedEvent } from '@app/lib/passGate';
 import { withPassPrice } from '@app/lib/passPrice';
+import { NO_PASS_SALES, NOT_IN_APP } from '@app/lib/nativeBuild';
 import { getCapabilities, isCommApiConfigured } from '@app/lib/commApi';
 import { refreshEventPass, subscribePassEntitlements, serverPassHeld } from '@app/lib/passEntitlement';
 // The shell's own save path, session check and status reader — not a copy.
@@ -333,6 +334,16 @@ export default function LodgingCockpit() {
         window.location.href = window.location.pathname + '?open=pass';
       }
     };
+    if (NO_PASS_SALES) {
+      return (
+        <Frame><Solo>
+          <p className="lc-eyebrow">{stayHead}</p>
+          <p className="grounding" role="status" style={{ margin: '0 0 var(--sp-3)' }}>{NOT_IN_APP}</p>
+          <button className="cta soft" style={{ width: '100%' }} onClick={() => { window.location.href = window.location.pathname; }}>Back to your plan</button>
+          <EventPicker events={events} eventId={eventId} onPick={(id) => { setEventId(id); setViewing(null); }} />
+        </Solo></Frame>
+      );
+    }
     return (
       <Frame><Solo>
         <p className="lc-eyebrow">{stayHead}</p>
