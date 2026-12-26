@@ -72,3 +72,11 @@ export const misses = (s, line) => {
   if (line != null) { if (s.title == null) out.push('no title'); else if (Math.abs(s.title - line) > 8) out.push(`title line ${n(s.title)}, not ${n(line)}`); }
   return out;
 };
+
+/** Without the sidebar: the highest plate on every screen starts on one line. No screen is the reference; every screen off the commonest line is a miss. */
+export const plateLine = (screens) => {
+  const tops = screens.map((s) => ({ name: s.name, y: s.plates.length ? Math.min(...s.plates.map((p) => p.y)) : null }));
+  const on = (y) => tops.filter((t) => t.y != null && near(t.y, y)).length;
+  const line = tops.reduce((best, t) => (t.y != null && on(t.y) > on(best) ? t.y : best), -1e9);
+  return tops.filter((t) => t.y == null || !near(t.y, line)).map((t) => `${t.name}: ${t.y == null ? 'no plate' : `first plate starts at ${n(t.y)}, the line is ${n(line)} (title at ${n(screens.find((s) => s.name === t.name).title ?? -1)})`}`);
+};

@@ -4,7 +4,7 @@
 // ONE_COLUMN_SHOTS=<dir> writes a picture of each screen.
 import { test, expect, settled, openShellMenu, goToStage, unfoldYourPlanMore } from './fixtures.mjs';
 import { BRUNCH } from './plateSeeds.mjs';
-import { TOKENS, readScreen, misses } from './oneColumnRule.mjs';
+import { TOKENS, readScreen, misses, plateLine } from './oneColumnRule.mjs';
 
 const SIZES = [[390, 844], [820, 1180], [1194, 834], [1440, 900], [1920, 1080]];
 const TILES = '[data-yp-section]:not(.srail *), [data-yp-part]:not(.srail *)';
@@ -66,6 +66,8 @@ for (const [w, h] of SIZES)
     const line = w < 1024 ? got.find((g) => g.name === 'decisions').title : null;
     // Next step at 390 and 820 keeps its own head (owner 12/25: "390/820 unchanged")
     const bad = got.flatMap((g) => misses(g, g.name === 'next' ? null : line).map((m) => `${g.name}: ${m}`));
+    // without the sidebar every screen's first plate starts on one line too (with it, misses() holds each column to the sidebar's top)
+    if (w < 1024) bad.push(...plateLine(got.filter((g) => g.name !== 'next')));
     console.log(`COLUMN ${w}x${h}: ${got.length - new Set(bad.map((b) => b.split(':')[0])).size} of ${got.length} screens hold\n  ` + bad.join('\n  '));
     expect(bad, 'one column, one top line').toEqual([]);
   });
