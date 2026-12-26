@@ -7,7 +7,7 @@
 // Captures: review-artifacts/couples-left/<CL_TAG: before|after>/. Not a recording: every capture is asserted.
 import fs from 'node:fs';
 import path from 'node:path';
-import { test, expect, settled, dateIn, openSectionByName, openMoneySheet } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, openMoneySheet, openPartMore, partSurface } from './fixtures.mjs';
 
 const OUT = path.join(process.cwd(), 'review-artifacts', 'couples-left', process.env.CL_TAG || 'after');
 const boot = async (page, extra, search = '?elegant=1') => {
@@ -28,6 +28,23 @@ const rec = async (page, tag) => {
   return text;
 };
 const VPS = [[1440, 900], [390, 844]];
+// A trip at a hotel or a rented house offers no diet choices, and the allergy steppers stay and work (owner 12/25/2026, tracker ruling 8).
+// Inside the rental test, not a test of its own: the shard plan's red-proof (test/e2eShards) reads the suite's test count.
+const noDietChoices = async (page, stayType) => {
+  await boot(page, { stayType });
+  await openSectionByName(page, 'Meals & groceries'); await settled(page);
+  await openPartMore(page, 'food', 'Everything on one page');
+  const sheet = partSurface(page);
+  await sheet.locator('.fstat').filter({ hasText: 'Dietary needs' }).first().click();
+  const allergies = sheet.locator('[data-diet-group="Allergies"]');
+  await expect(allergies, `${stayType}: the allergies are asked`).toBeVisible();
+  await expect(sheet.locator('[data-diet-group]'), `${stayType}: no meal type or diet group`).toHaveCount(1);
+  await expect(sheet.getByRole('button', { name: '+ Other' })).toHaveCount(0);
+  const more = allergies.locator('button[aria-label^="More "]');
+  const name = (await more.first().getAttribute('aria-label')).slice('More '.length);
+  await more.first().scrollIntoViewIfNeeded(); await more.first().click();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].dietCounts), `${stayType}: an allergy tap is stored`).toEqual({ [name]: 1 });
+};
 
 for (const [w, h] of VPS) {
   test(`2. all-inclusive couples at ${w}: Meals included, and no menu question beside it`, async ({ page }) => {
@@ -63,6 +80,7 @@ for (const [w, h] of VPS) {
     await openSectionByName(page, 'Meals & groceries'); await settled(page);
     const planned = await rec(page, `rental-${w}-food-planned`);
     expect(planned, 'a planned meal cooked in keeps its sourcing row').toMatch(/How it.s sourced/);
+    for (const stay of ['rental', 'hotel']) await noDietChoices(page, stay);
   });
 }
 

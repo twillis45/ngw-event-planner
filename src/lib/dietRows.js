@@ -1,5 +1,6 @@
 import { guestMeal, plusOneMeal } from './guestMeal';
 import { answerList } from './decisionType';
+import { dietChoicesOffered } from './stayTypes';
 import { ALLERGY_OPTIONS } from './dietOptions';
 // ─── THIRTEEN STEPPERS, OR TWO AND A DOOR ────────────────────────────────────
 //
@@ -457,14 +458,17 @@ export function dietGroupsFor(event, opts = {}) {
   const quickCount = Number.isFinite(opts.quickCount) ? Math.max(0, opts.quickCount) : 2;
   const apart = Array.isArray(opts.apart) ? opts.apart : [];
   const r = dietRowsFor(event, { expanded: true });
+  // A stay that offers no diet choices (stayTypes.dietChoicesOffered) keeps only the diets already counted: a count is an answer.
+  const offered = dietChoicesOffered(event);
   const all = [...r.active, ...r.quick];
   const diets = (xs) => xs.filter((k) => !isAllergenRow(k) && !apart.includes(k));
   const dietActive = diets(r.active);
-  const dietInactive = diets(r.quick);
+  const dietInactive = offered ? diets(r.quick) : [];
   return {
     allergies: all.filter(isAllergenRow),
     allergiesAnswered: r.active.filter(isAllergenRow),
-    apart,
+    apart: offered ? apart : apart.filter((k) => r.active.includes(k)),
+    offered,
     diets: {
       active: dietActive,
       quick: expanded ? dietInactive : dietInactive.slice(0, quickCount),

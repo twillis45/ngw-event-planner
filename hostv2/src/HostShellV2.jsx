@@ -12369,7 +12369,7 @@ export default function HostShellV2() {
       // NO ALLERGEN IS IN THIS ROW (owner, 12/13 and 12/22/2026): the allergies are the Allergies call's, whose chips
       // are never behind a fold, so the door lists diets only. One grouping (lib/dietRows dietGroupsFor) feeds this
       // row and the food sheet's diets.
-      const _dr = dietGroupsFor(event, { expanded: showMoreDiets }).diets;
+      const { diets: _dr, offered: _dietsOffered } = dietGroupsFor(event, { expanded: showMoreDiets });
       const shown = [..._dr.active, ..._dr.quick];
       return (
         // minWidth/maxWidth: the column never grows past its card (owner's phone,
@@ -12394,9 +12394,9 @@ export default function HostShellV2() {
           <div className="actions-row" style={{ marginTop: 6 }}>
             <button className="cta" onClick={() => patchEvent(notedDietsPatch(event), dietaryNotedReceipt(event))}>That’s everyone — noted</button>
           </div>
-          <p className="grounding" style={{ margin: 0 }}>
+          {_dietsOffered && <p className="grounding" style={{ margin: 0 }}>
             Vegetarian and vegan counts add a real, priced main to the menu; the others flag which lines to double-check. Counts live on the plan — change them anytime.
-          </p>
+          </p>}
         </AskColumn>
       );
     }
@@ -26391,11 +26391,11 @@ export default function HostShellV2() {
                         <AllergyLines event={event} list={foodPlan.list} tags={activeAllergies} />
                         <AllergyCheckLine />
                       </div>
-                      <div data-diet-group="Meal types">
+                      {_dg.apart.length > 0 && <div data-diet-group="Meal types">
                         <div className="v-meta dm-group">Meal types{totalActive > 0 ? ' — ' + totalActive + (totalActive === 1 ? ' guest' : ' guests') + ' counted' : ''}</div>
-                        {MEAL_TYPE_OPTIONS.map(stepper)}
-                      </div>
-                      <div data-diet-group="Diets and preferences">
+                        {_dg.apart.map(stepper)}
+                      </div>}
+                      {(_dg.offered || active.length > 0) && <div data-diet-group="Diets and preferences">
                       <div className="v-meta dm-group">Diets and preferences</div>
                       {active.length > 0 && (
                         <>
@@ -26414,7 +26414,7 @@ export default function HostShellV2() {
                           + {rest.length} more — {rest.slice(0, 4).join(' · ')}{rest.length > 4 ? ' …' : ''}
                         </button>
                       )}
-                      {dietOtherOpen ? (
+                      {!_dg.offered ? null : dietOtherOpen ? (
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 'var(--sp-2)' }}>
                           <input className="field" autoFocus value={dietOtherName} placeholder="Name it…"
                             onChange={e => setDietOtherName(e.target.value)}
@@ -26424,7 +26424,7 @@ export default function HostShellV2() {
                       ) : (
                         <button className="mini" style={{ marginTop: 'var(--sp-2)' }} onClick={() => setDietOtherOpen(true)}>+ Other</button>
                       )}
-                      </div>
+                      </div>}
                       {pending.length > 0 && (
                         <button className="later-row" style={{ marginTop: 10, width: '100%', textAlign: 'left', background: 'var(--steel-tint)', border: 'none', borderRadius: 'var(--r-md)', padding: '9px var(--sp-3)', cursor: 'pointer' }}
                           onClick={pullFromGuests}>
@@ -26446,9 +26446,9 @@ export default function HostShellV2() {
                           weight, wrapping mid-sentence. Lifted out to its own
                           line under the note, so the explanation explains and
                           the act is a thing you press. */}
-                      <p className="grounding" style={{ margin: '10px 0 0' }}>
+                      {_dg.offered && <p className="grounding" style={{ margin: '10px 0 0' }}>
                         A meal type’s count adds a real, priced main to the list; an allergy or a diet flags the lines to double-check.
-                      </p>
+                      </p>}
                       {/* TWO ANSWERS, TWO KEYS (owner, 12/22/2026): this one settles the diets only; the allergies are settled by
                           their own answer, never by this. */}
                       {!dietaryNoted(event) && (

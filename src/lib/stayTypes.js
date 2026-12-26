@@ -1,4 +1,4 @@
-import { tripKind } from './tripCopy';  // itself import-free, so this stays a leaf the guest invite can load
+import { tripKind, isTripAsk } from './tripCopy';  // itself import-free, so this stays a leaf the guest invite can load
 // ─── THE STAY TYPES, ONE TABLE (owner 12/15/2026: "for trips food seems incomplete for types of stays") ─────────────
 // A trip's food is not one shape. An all-inclusive resort covers the meals; a hotel covers a room and maybe breakfast; a rental
 // house has a kitchen and someone cooking; a cruise has dining and a specialty request. Before this table the app could record
@@ -14,11 +14,12 @@ import { tripKind } from './tripCopy';  // itself import-free, so this stays a l
 //   meals     'all' | 'some' | 'none'   whether the stay itself serves the meals ('all': the page says so and plans the exceptions)
 //   plans     the meal plans offered (tripMeals MEAL_PLANS ids), or [] when the stay settles it
 //   asks      ids in STAY_ASKS: the questions this stay raises for the food, in order
+//   diets     false: a trip with this stay offers no diet choices (dietChoicesOffered); absent: it does. The allergies are asked on every stay
 //   pick      the "How are guests staying?" answer that reads as this stay for an old event with no stayType, or null
 export const STAY_TYPES = [
   { id: 'allInclusive', label: 'An all-inclusive resort', sub: 'Meals and drinks are in the price', kitchen: false, meals: 'all', plans: [], asks: ['exceptions', 'dietaryTold', 'extras'], pick: null },
-  { id: 'hotel', label: 'A hotel or room block', sub: 'A room, maybe breakfast', kitchen: false, meals: 'some', plans: ['own', 'dinners'], asks: ['breakfast', 'dinnersOut', 'foodBudget'], pick: 'A room block, no commitment' },
-  { id: 'rental', label: 'A house we rent', sub: 'Airbnb, Vrbo, a house with a kitchen', kitchen: true, meals: 'none', plans: ['own', 'dinners', 'house'], asks: ['cook', 'groceries', 'foodBudget'], pick: 'A host-arranged Airbnb' },
+  { id: 'hotel', label: 'A hotel or room block', sub: 'A room, maybe breakfast', diets: false, kitchen: false, meals: 'some', plans: ['own', 'dinners'], asks: ['breakfast', 'dinnersOut', 'foodBudget'], pick: 'A room block, no commitment' },
+  { id: 'rental', label: 'A house we rent', sub: 'Airbnb, Vrbo, a house with a kitchen', diets: false, kitchen: true, meals: 'none', plans: ['own', 'dinners', 'house'], asks: ['cook', 'groceries', 'foodBudget'], pick: 'A host-arranged Airbnb' },
   { id: 'cabin', label: 'A cabin or campsite', sub: 'Cooking on a stove or a fire', kitchen: true, meals: 'none', plans: ['own', 'house'], asks: ['cook', 'groceries', 'gear'], pick: null },
   { id: 'cruise', label: 'A cruise', sub: 'Dining is on the ship', kitchen: false, meals: 'all', plans: [], asks: ['cruiseDining', 'dietaryTold', 'extras'], pick: null },
   { id: 'hostel', label: 'A hostel', sub: 'A shared kitchen, or a place nearby', kitchen: null, meals: 'none', plans: ['own', 'dinners'], asks: ['breakfast', 'dinnersOut', 'foodBudget'], pick: null },
@@ -60,6 +61,13 @@ export function stayTypeOf(event) {
   if (own) return own;
   const picks = (ev.foodChoices && typeof ev.foodChoices === 'object') ? ev.foodChoices : {};
   return fromPick(picks.dest_lodging);
+}
+
+/** Whether the food screens offer the diet choices (meal types, diets, one typed in). False only on a TRIP at a hotel or a rented house (owner 12/25/2026,
+ *  tracker ruling 8); a party with a room block still has a menu, so it keeps them. Never about allergies. */
+export function dietChoicesOffered(event) {
+  const s = isTripAsk(event) ? stayTypeOf(event) : null;
+  return !(s && s.diets === false);
 }
 
 /** The kitchen this stay tells: true, false, or null (not told, or a stay that cannot say). The one reader's first rung. */
