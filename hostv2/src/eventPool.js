@@ -32,7 +32,7 @@ try { APP_EVENTS = JSON.parse(localStorage.getItem('ngw-events')) || []; } catch
 // there is still exactly ONE definition of each. They moved because the INVITE
 // needs them and must NOT drag this module (and the 40 playbooks it imports) into
 // a guest's download — see inviteShared.js.
-import { saveCustomEvents, LS_CUSTOMS } from '@app/lib/customEventStore';
+import { LS_CUSTOMS } from '@app/lib/customEventStore';
 export { LS_PATCH, LS_CUSTOM, eventArtworkFile, AVA_TINTS } from './inviteShared.js';
 // The multi-event store: EVERY event created in this shell, as an array.
 // Each stores itself whole (no LS_PATCH layer — that's for sample/app bases).
@@ -90,12 +90,9 @@ export const b64encode = (str) => {
   bytes.forEach(b => { bin += String.fromCharCode(b); });
   return btoa(bin);
 };
-// The legacy slot's one event gets this DETERMINISTIC id when folded in, so
-// the fold is idempotent without a separate marker key (re-running it can
-// never duplicate the event).
-export const LEGACY_CUSTOM_ID = 'cust-legacy';
-
-// Load the multi-event store; fold the legacy single-slot event in ONCE.
+// Load the multi-event store. The old single-event slot (LS_CUSTOM) is neither
+// read nor written here: folding it in could lose a plan or bring back a
+// deleted one. Recovering it is a later, opt-in feature.
 export function loadCustomEvents() {
   let list = [];
   try { list = JSON.parse(localStorage.getItem(LS_CUSTOMS)) || []; } catch { list = []; }
@@ -112,30 +109,6 @@ export function loadCustomEvents() {
   // "Book the venue". Every event in this store is a host's own; an explicit
   // recordKind, and an explicit venueKind, still win.
   list = list.map((e) => (e.recordKind ? e : { ...e, recordKind: 'host_event' }));
-  try {
-    if (!list.some(e => e.id === LEGACY_CUSTOM_ID)) {
-      let legacy = null;
-      try { legacy = JSON.parse(localStorage.getItem(LS_CUSTOM)) || null; } catch { legacy = null; }
-      if (legacy && typeof legacy === 'object' && String(legacy.name || '').trim()) {
-        // 'custom' was a slot name, not a real id — the store needs one per
-        // event. Carry the id-keyed side records (guest-reply outbox, weather
-        // seen/notify flags) along so nothing keyed to the old id is orphaned.
-        for (const mk of ['ngw-rsvp-queue-', 'ngw-hostv2-wxseen-', 'ngw-hostv2-wxnotify-']) {
-          try {
-            const v = localStorage.getItem(mk + 'custom');
-            if (v !== null && localStorage.getItem(mk + LEGACY_CUSTOM_ID) === null) localStorage.setItem(mk + LEGACY_CUSTOM_ID, v);
-          } catch { /* private mode */ }
-        }
-        list = [...list, { ...legacy, id: LEGACY_CUSTOM_ID }];
-        // Append-only, so never refused — routed through the guard so the
-        // snapshot is taken and this write is in the log like every other.
-        saveCustomEvents(list, { reason: 'eventPool:legacy-fold' });
-        // The old build never wrote a last-event pointer, so a reload dropped
-        // the host onto the first sample. Their own event is the right landing.
-        if (localStorage.getItem(LS_LAST_EVENT) === null) localStorage.setItem(LS_LAST_EVENT, LEGACY_CUSTOM_ID);
-      }
-    }
-  } catch { /* private mode — the fold retries next load; this session still sees the list built above */ }
   return list;
 }
 export const CUSTOM_EVENTS_AT_LOAD = loadCustomEvents();

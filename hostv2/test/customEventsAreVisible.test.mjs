@@ -15,7 +15,7 @@
 // (`react-scripts` pins roots to demo/src), so the 36 jest suites that "cover"
 // this tree only read it as text. A regex would have found the identifier on
 // both lines and called it present. Only executing the module catches it.
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 // WARM THE POOL'S GRAPH ONCE, AT FILE SCOPE (flake fix, 12/2/2026). Each test
 // still imports its own fresh copy of eventPool.js (?visibleN), because the
@@ -86,5 +86,22 @@ describe("a host's own events are visible to the event pool", () => {
     });
     const mod = await import('../src/eventPool.js?visible4');
     expect(mod.BOOT_EVENT_ID).toBe('vis-4');
+  });
+});
+
+// THE OLD SINGLE-EVENT SLOT IS LEFT ALONE (12/26/2026). The loader once folded it into the list; moving it could lose a
+// plan or bring a deleted one back, so it is neither read nor written. Recovering it is a later, opt-in feature.
+describe('the old single-event slot', () => {
+  it('loading leaves the list and the slot exactly as they were', async () => {
+    const seed = {
+      'ngw-hostv2-custom-event': JSON.stringify({ id: 'custom', rsvpCode: 'mine', name: 'My one event', type: 'Repast' }),
+      'ngw-hostv2-custom-events': JSON.stringify([{ id: 'vis-5', name: 'Mine', type: 'Repast' }]),
+    };
+    const store = withStore(seed);
+    const read = vi.spyOn(globalThis.localStorage, 'getItem');
+    const mod = await import('../src/eventPool.js?oldslot');
+    expect(mod.CUSTOM_EVENTS_AT_LOAD.map((e) => e.id)).toEqual(['vis-5']);
+    expect(read.mock.calls.map(([k]) => k)).not.toContain(mod.LS_CUSTOM);
+    expect(store).toEqual(seed);
   });
 });
