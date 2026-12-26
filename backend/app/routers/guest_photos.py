@@ -523,23 +523,26 @@ async def guest_upload_photo(
         if not _storage_configured():
             raise HTTPException(503, "Photo sharing isn't available right now.")
         _refuse_over_cap(await _counts(conn, code, key, event_id))
-        if (content_type or "").split(";")[0].strip().lower() not in DECLARED_TYPES:
-            raise HTTPException(415, "That file isn't a photo. Share a JPEG, PNG or WEBP.")
-        raw = await _read_body(request)
-        try:
-            data, width, height = await run_in_threadpool(clean_photo, raw)
-        except PhotoRefused as e:
-            raise HTTPException(e.status, e.message)
-        photo_id = uuid.uuid4()
-        path = _path_for(event_id, photo_id)
-        if not await _storage_put(path, data, "image/jpeg"):
-            raise HTTPException(502, "The photo didn't upload. Try again.")
-        # The thumbnail is a convenience: if it fails, the grid shows the photo.
-        try:
-            await _storage_put(_thumb_path(path), await run_in_threadpool(make_thumb, data), "image/jpeg")
-        except Exception:  # noqa: BLE001
-            pass
-        try:
+    if (content_type or "").split(";")[0].strip().lower() not in DECLARED_TYPES:
+        raise HTTPException(415, "That file isn't a photo. Share a JPEG, PNG or WEBP.")
+    # No connection is held from here to the insert: the phone sets the pace of
+    # the body, and the pool is small.
+    raw = await _read_body(request)
+    try:
+        data, width, height = await run_in_threadpool(clean_photo, raw)
+    except PhotoRefused as e:
+        raise HTTPException(e.status, e.message)
+    photo_id = uuid.uuid4()
+    path = _path_for(event_id, photo_id)
+    if not await _storage_put(path, data, "image/jpeg"):
+        raise HTTPException(502, "The photo didn't upload. Try again.")
+    # The thumbnail is a convenience: if it fails, the grid shows the photo.
+    try:
+        await _storage_put(_thumb_path(path), await run_in_threadpool(make_thumb, data), "image/jpeg")
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        async with pool.acquire() as conn:
             async with conn.transaction():
                 # Counted again under one lock per event: two uploads racing
                 # cannot both read "9" and store the 11th.
@@ -554,9 +557,9 @@ async def guest_upload_photo(
                     photo_id, event_id, code, key, name, path, "image/jpeg", len(data), width, height,
                     _truthy(x_guest_private),
                 )
-        except BaseException:
-            await _storage_remove(_files([path]))     # never leave a file with no row
-            raise
+    except BaseException:
+        await _storage_remove(_files([path]))     # never leave a file with no row
+        raise
     url, thumb = (await _sign_photos([path])).get(path, (None, None))
     return {"ok": True, "photo": {"id": str(row["id"]), "status": row["status"],
                                   "created_at": _iso(row["created_at"]), "url": url, "thumb": thumb,
