@@ -1,5 +1,5 @@
 // The one-column rule as data checks (owner 12/25/2026), read by oneColumn.spec.mjs. Every number comes from a token or from the sidebar.
-export const TOKENS = { colMain: '--neu-sz-colMain', gapWide: '--neu-sp-gapWide', gapWays: '--neu-sp-gapWays', ipPageX: '--neu-sp-ipPageX', stageY: '--neu-sp-stageY', stageMax: '--neu-sz-stageMax', mainMax: '--neu-sz-mainMax' };
+export const TOKENS = { colMain: '--neu-sz-colMain', gapWide: '--neu-sp-gapWide', gapWays: '--neu-sp-gapWays', ipPageX: '--neu-sp-ipPageX', stageY: '--neu-sp-stageY', stageMax: '--neu-sz-stageMax', mainMax: '--neu-sz-mainMax', plateTop: '--neu-col-plate-top' };
 
 /** Runs in the page: the sidebar, the outermost raised plates on screen, the screen's title. */
 export const readScreen = (names) => {
@@ -68,6 +68,12 @@ export const misses = (s, line) => {
     return out;
   }
   const m = s.vw < 601 ? t.gapWays : t.ipPageX;
+  // without the sidebar every screen's first plate starts on the one line, and the page's name stands above it (owner 12/25/2026, option A)
+  if (!s.next) {
+    const top = s.plates.length ? Math.min(...s.plates.map((p) => p.y)) : null;
+    if (top == null) out.push('no plate'); else if (!near(top, t.plateTop)) out.push(`first plate starts at ${n(top)}, the line is ${n(t.plateTop)}`);
+    if (top != null && s.title != null && s.title > top) out.push(`the page's name (${n(s.title)}) is not above the plate`);
+  }
   for (const p of s.plates) if (!near(p.x, m) || !near(p.x + p.w, s.vw - m)) out.push(`${p.id} is ${n(p.x)}..${n(p.x + p.w)}, not ${n(m)}..${n(s.vw - m)}`);
   if (line != null) { if (s.title == null) out.push('no title'); else if (Math.abs(s.title - line) > 8) out.push(`title line ${n(s.title)}, not ${n(line)}`); }
   return out;

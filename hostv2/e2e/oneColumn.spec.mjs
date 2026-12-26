@@ -40,12 +40,13 @@ for (const [w, h] of SIZES)
   test(`one column, one top line, every screen — ${w}x${h}`, async ({ browser, baseURL }) => {
     test.setTimeout(900_000);
     const got = [];
-    const run = async (name, fn, plan) => {
+    // rootPx: the reader's larger text, set through CSSOM (the page's CSP refuses an added style tag)
+    const run = async (name, fn, plan, rootPx) => {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: 'dark', baseURL, hasTouch: w < 1200, isMobile: w < 600 });
       const page = await ctx.newPage(); page.setDefaultTimeout(8000);
       await page.route('https://e2e-mock.invalid/**', (r) => r.fulfill({ status: 200, json: { ok: true } }));
       try {
-        await boot(page, plan); await fn(page); await page.waitForTimeout(1800);
+        await boot(page, plan); if (rootPx) await page.evaluate((px) => { document.documentElement.style.fontSize = `${px}px`; }, rootPx); await fn(page); await page.waitForTimeout(1800);
         // the rule is about the page at rest: opening More on Your plan leaves it scrolled
         await page.evaluate(() => { for (const e of document.querySelectorAll('*')) if (e.scrollTop && !e.closest('.srail')) e.scrollTop = 0; });
         got.push({ name, ...(await page.evaluate(readScreen, TOKENS)) });
@@ -63,11 +64,17 @@ for (const [w, h] of SIZES)
     await run('after', (page) => goToStage(page, 'After'));
     await run('the day itself', (page) => goToStage(page, 'The Day'), { ...BRUNCH, id: 'oc-day', date: '2026-11-24' });
     await run('two days after', (page) => goToStage(page, 'After'), { ...BRUNCH, id: 'oc-after', date: '2026-11-22' });
+    // without the sidebar the line holds with the reader's text a step larger (the line is rem-based) and with an event name that wraps
+    if (w < 1024) {
+      const LONG = { ...BRUNCH, id: 'oc-long', date: '2027-03-20', name: 'Wanda and Marcus’s combined fiftieth birthday, thirtieth anniversary and Army retirement celebration' };
+      const some = [['calls', (p) => openDoor(p, doors.find((d) => d.id === 'decisions'))], ['your plan', toPlan], ['the day', (p) => goToStage(p, 'The Day')], ['after', (p) => goToStage(p, 'After')]];
+      for (const [name, fn] of some) { await run(`${name}, larger text`, fn, null, 24); await run(`${name}, long name`, fn, LONG); }
+    }
     const line = w < 1024 ? got.find((g) => g.name === 'decisions').title : null;
     // Next step at 390 and 820 keeps its own head (owner 12/25: "390/820 unchanged")
-    const bad = got.flatMap((g) => misses(g, g.name === 'next' ? null : line).map((m) => `${g.name}: ${m}`));
+    const bad = got.flatMap((g) => misses(g, g.name === 'next' || g.name.includes(',') ? null : line).map((m) => `${g.name}: ${m}`));
     // without the sidebar every screen's first plate starts on one line too (with it, misses() holds each column to the sidebar's top)
-    if (w < 1024) bad.push(...plateLine(got.filter((g) => g.name !== 'next')));
+    if (w < 1024) bad.push(...plateLine(got.filter((g) => g.name !== 'next' && !g.name.endsWith('larger text'))));
     console.log(`COLUMN ${w}x${h}: ${got.length - new Set(bad.map((b) => b.split(':')[0])).size} of ${got.length} screens hold\n  ` + bad.join('\n  '));
     expect(bad, 'one column, one top line').toEqual([]);
   });

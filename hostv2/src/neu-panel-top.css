@@ -287,14 +287,17 @@
 /* the tab's app is not in a column: it takes the rest of the screen under the line */
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .app:has(> .content > :is(.day-sec, section.neu-af, .board[data-shell-view="plan"])){ height:calc(100% - var(--neu-col-plate-top)) !important; }
 /* the keys left the plan's header for the name's row, so the header takes the whole plate */
-.stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .app .tt-head{ padding-inline:0 !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .app section.neu-af .tt-head{ padding-inline:0 !important; }
 /* the rows above the line: the way back, then the page's name with its keys */
+/* a name is one line in that row; a sheet's two-line head (the way back over the name) stands on the row's foot */
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) :is(.gk .view, .sheet > .sheet-body) > .navbar{ position:absolute !important; top:var(--neu-col-back-top); left:var(--neu-col-x); right:var(--neu-col-x); margin:0 !important; padding:0 !important; min-height:var(--neu-sz-tap); }
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) :is(.gk .view > :is(.ltrow, h1.lt), .sheet > .sheet-body > .sheet-head, .yp-title, .day-title, .neu-page-name){
   position:absolute !important; top:var(--neu-col-name-top); left:var(--neu-col-x); right:var(--neu-col-x); height:var(--neu-sz-tap); margin:0 !important; padding:0 !important; display:flex; align-items:center; gap:var(--neu-sp-gapTight); }
+.stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .sheet > .sheet-body > .sheet-head{ align-items:flex-end; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) :is(.gk .view > h1.lt, .gk .view > .ltrow > .lt){ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; line-height:var(--neu-sz-tap); }
 .stagewrap[data-neu][data-neu]:not([data-rail="1"]) .app:has(.phone-search-slot) :is(.yp-title, .day-title, .neu-page-name){ right:calc(var(--neu-col-x) + var(--neu-sz-tap) * 2 + var(--neu-sp-gap)); }
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .gk .view > .ltrow > .lt{ flex:1 1 auto; margin:0 !important; }
-.stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .app > .content > .phone-search-slot:not(:has(.keep-ask)){ position:absolute !important; top:var(--neu-col-name-top); right:var(--neu-col-x); height:var(--neu-sz-tap); margin:0 !important; z-index:2; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .app > .content > .phone-search-slot:not(:has(.keep-ask)){ position:absolute !important; top:var(--neu-col-name-top); right:var(--neu-col-x); height:var(--neu-sz-tap); margin:0 !important; }
 .stagewrap[data-neu][data-rail="1"] .neu-page-name{ display:none; }
 /* Messages has no card of its own: the page is its plate */
 .stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part .view[data-view="messages"] > section{ box-sizing:border-box; padding:var(--neu-sp-pad); border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); max-width:none !important; margin:0 !important; }
