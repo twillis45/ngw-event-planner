@@ -3,7 +3,7 @@
 // what is left, our price range); an item is one of them with the four ways to cover it. Nothing here is new data. "You have it"
 // is the sheet's own write (capacityHave / capacityQty / capacityOwned, as its setHave does); the other three open the places
 // that already own them (the helpers, the retail links, the shopping list).
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 const chev = <svg className="neu-hr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const cap = (t) => { const x = String(t || ''); return x ? x[0].toUpperCase() + x.slice(1) : x; };
@@ -64,9 +64,13 @@ export function BringItem({ r, onHave, onHelper, onRentals, onList }) {
 
 /** The shell's own Back reads "Space, seats & helpers" while a view is up. */
 export function useBringBack(setInnerBack, view, title, back) {
+  // The newest step back, not the one from when the views opened: registered once per open, it kept the list's "close" and an
+  // item's Back skipped the list (12/25/2026).
+  const goRef = useRef(back);
+  goRef.current = back;
   useEffect(() => {
     if (!setInnerBack) return undefined;
-    setInnerBack(view ? { label: title, go: back } : null);
+    setInnerBack(view ? { label: title, go: () => goRef.current() } : null);
     return () => setInnerBack(null);
   }, [!!view]); // eslint-disable-line react-hooks/exhaustive-deps
 }

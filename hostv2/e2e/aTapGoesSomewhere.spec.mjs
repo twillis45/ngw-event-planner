@@ -74,3 +74,16 @@ test('your money: the over-budget row opens something', async ({ page }) => {
   await expect(page.locator('.sheet')).toHaveCount(0);
   await expect(page.locator('[data-parts-kit="money"]')).toBeVisible();
 });
+
+test('what to bring: Back from an item returns to the list, then to Space', async ({ page }) => {
+  await boot(page, { ...BRUNCH, venue: 'Our place', venueKind: 'home', venueConfirmed: true });
+  await openSectionByName(page, 'Space, seats');
+  const kit = page.locator('[data-parts-kit="space"]');
+  await tap(kit.locator('[data-sp-bring-door]'));
+  await tap(kit.locator('[data-sp-bring-row]').first());
+  await expect(kit.locator('[data-sp-bring-keys]')).toBeVisible();
+  await tap(kit.locator('[data-part-back]'));
+  await expect(kit.locator('[data-sp-bring-list]')).toBeVisible();
+  await tap(kit.locator('[data-part-back]'));
+  await expect(kit.locator('[data-sp-bring-door]')).toBeVisible();
+});
