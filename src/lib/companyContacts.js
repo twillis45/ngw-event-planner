@@ -30,9 +30,12 @@ export const OFFICIAL = Object.freeze([
 
 const norm = (n) => str(n).toLowerCase().replace(/\s+/g, ' ');
 export const companyKey = (name) => norm(name).replace(/[^a-z0-9]+/g, '');
+// The company's WHOLE name, never its first word ("Delta Tent Rentals" is not Delta Air Lines). Only the words a carrier's name is
+// written with, and a flight number, may follow it: "Delta Airlines", "Delta flight 204".
+const FLIGHT_TAIL = /( (air lines|airlines|airways|flight))*( [a-z]{0,2} ?\d{1,4})?$/;
 const official = (name) => {
   const n = norm(name);
-  return OFFICIAL.find((r) => r.keys.includes(n)) || OFFICIAL.find((r) => r.keys.includes(n.split(' ')[0])) || null;
+  return OFFICIAL.find((r) => r.keys.includes(n)) || OFFICIAL.find((r) => r.keys.includes(n.replace(FLIGHT_TAIL, ''))) || null;
 };
 
 /** @returns {{name, website, phone, email, address, source:{[field]:string}, verifiedOn:string|null}} typed values first; the table fills only what is blank. */

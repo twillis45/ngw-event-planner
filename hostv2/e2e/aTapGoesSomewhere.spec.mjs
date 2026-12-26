@@ -53,3 +53,11 @@ test('trip bookings: a town is not a booked stay', async ({ page }) => {
   await expect(stay).not.toContainText('Lisbon');
   await expect(page.locator('[data-parts-kit="vendors"]')).toContainText('0 of 4');
 });
+
+test('trip bookings: a business that starts like an airline gets no airline\u2019s number', async ({ page }) => {
+  await boot(page, LISBON);
+  await openSectionByName(page, 'Bookings');
+  const contacts = page.locator('[data-trip-contacts]');
+  await expect(contacts.locator('[data-contact="booking:v1"]')).toBeVisible();
+  for (const id of ['v1', 'v2']) await expect(contacts.locator(`[data-contact="booking:${id}"] a`)).toHaveCount(0);
+});
