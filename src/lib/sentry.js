@@ -26,21 +26,44 @@ export function releaseFromBuild() {
 
 // A CAPABILITY LINK IS A CREDENTIAL (12/25/2026): ?rsvp=CODE&g=TOKEN returns a
 // guest's phone and email; vendor, helper, family, portal and intake links open
-// their pages with no sign-in; sign-in and DocuSign returns carry tokens. The
-// public API carries the code in its path. One list and one scrub for all that
-// Sentry is sent: every string, at any depth. It returns a copy (a console
-// breadcrumb holds the app's own objects). A new link parameter fails
-// sentryScrubsGuestLinks.test.js until it is listed here or there.
+// their pages with no sign-in; sign-in and DocuSign returns and signed storage
+// links carry tokens. The public API carries the code in its path. One list and
+// one scrub for all that Sentry is sent: every string, at any depth. It returns
+// a copy (a console breadcrumb holds the app's own objects). A new parameter
+// the app reads fails sentryScrubsGuestLinks.test.js until it is listed here or
+// there; a name only Supabase reads is listed by hand. The server's copy is
+// backend/app/link_scrub.py, held equal by test_sentry_scrubs_links.py.
 export const LINK_SECRETS = [
   'g', 'rsvp', 'vendor', 'helper', 'family', 'portal', 'intake', 'session_id',
   'docusign_access_token', 'docusign_refresh_token',
   'access_token', 'refresh_token', 'token_hash', 'code',
+  'token', 'provider_token', 'provider_refresh_token',
 ];
-const LINK_VALUE = new RegExp(`(^|[?&#])(${LINK_SECRETS.join('|')})=[^&#\\s"'<>]+`, 'g');
-const PUBLIC_CODE = /(\/api\/public\/(?:questions\/unsubscribe|[^/?#\s]+)\/)[^/?#\s"'<>]+/g;
+// Public routes whose secret is the third part, not the second.
+export const TWO_PART_ROUTES = ['questions/unsubscribe', 'email/stop'];
+
+// A link inside another link arrives percent-encoded, once or more.
+const encoded = (hex) => `%(?:25)*(?:${hex})`;
+const SLASH = `(?:/|${encoded('2F')})`;
+const PLAIN_LEAD = '^|[?#]|&(?:amp;)?';
+const ANY_LEAD = `^|[?#]|(?:&|${encoded('26')})(?:amp(?:;|${encoded('3B')}))?|${encoded('23|3F')}`;
+const NAMES = LINK_SECRETS.join('|');
+const VALUE = `[^&#\\s"'<>]`;
+// Written plainly, the whole value goes. Inside an encoded link it ends at the
+// next encoded & or #, so what follows is read in turn.
+const PLAIN_VALUE = new RegExp(`((?:${PLAIN_LEAD})(?:${NAMES})=)${VALUE}+`, 'gi');
+const WRAPPED_VALUE = new RegExp(`((?:${ANY_LEAD})(?:${NAMES})(?:=|${encoded('3D')}))(?:(?!${encoded('23|26')})${VALUE})+`, 'gi');
+const PART = `(?:(?!${encoded('23|26|2F|3F')})[^/?#&\\s"'<>])+`;
+const ROUTE = [...TWO_PART_ROUTES.map((r) => r.replace('/', SLASH)), PART].join('|');
+const PUBLIC_CODE = new RegExp(`(${SLASH}api${SLASH}public${SLASH}(?:${ROUTE})${SLASH})${PART}`, 'gi');
+
+const scrubText = (text) => text
+  .replace(PLAIN_VALUE, '$1[removed]')
+  .replace(WRAPPED_VALUE, '$1[removed]')
+  .replace(PUBLIC_CODE, '$1[removed]');
 
 export function scrubGuestLinks(value, seen = new Map()) {
-  if (typeof value === 'string') return value.replace(LINK_VALUE, '$1$2=[removed]').replace(PUBLIC_CODE, '$1[removed]');
+  if (typeof value === 'string') return scrubText(value);
   const isArray = Array.isArray(value);
   if (!isArray && Object.prototype.toString.call(value) !== '[object Object]') return value;
   if (seen.has(value)) return seen.get(value);

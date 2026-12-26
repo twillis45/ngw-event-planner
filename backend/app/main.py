@@ -16,6 +16,7 @@ import hmac
 from .config import ALLOWED_ORIGINS, ALLOWED_ORIGIN_REGEX
 from . import analytics
 from .db import close_pool
+from .link_scrub import scrub_links
 from .routers import communication, lodging, venue
 from .routers import docusign
 from .routers import ai
@@ -58,7 +59,8 @@ for _noisy in ("httpx", "httpcore"):
 def _init_sentry() -> bool:
     """Stage 7 board condition C2: handled 500s must reach Sentry, not only admin_error_log.
     Inert unless SENTRY_DSN is set. Privacy: guest RSVP replies carry health data (allergies,
-    dietary needs), so no PII, no request bodies, no stack-frame locals, and no tracing."""
+    dietary needs), so no PII, no request bodies, no stack-frame locals, and no tracing.
+    Addresses, query strings and error text can carry capability links: every event is scrubbed."""
     dsn = os.environ.get("SENTRY_DSN")
     if not dsn:
         return False
@@ -68,6 +70,9 @@ def _init_sentry() -> bool:
         max_request_body_size="never",
         include_local_variables=False,
         traces_sample_rate=0,
+        # Transactions too: a caller's sentry-trace header can sample one at rate 0.
+        before_send=lambda event, hint: scrub_links(event),
+        before_send_transaction=lambda event, hint: scrub_links(event),
     )
     return True
 

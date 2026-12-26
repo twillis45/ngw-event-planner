@@ -114,7 +114,10 @@ const files = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) 
 
 describe('every capability link is stripped', () => {
   const NAMES = ['rsvp', 'g', 'vendor', 'helper', 'family', 'portal', 'intake', 'session_id',
-    'docusign_access_token', 'docusign_refresh_token', 'access_token', 'refresh_token', 'token_hash', 'code'];
+    'docusign_access_token', 'docusign_refresh_token', 'access_token', 'refresh_token', 'token_hash', 'code',
+    // Signed storage links and Google sign-in returns: Supabase writes these
+    // names, our code never reads them, so no reader test can find them.
+    'token', 'provider_token', 'provider_refresh_token'];
 
   it.each(NAMES)('%s, in a query or a hash, through every hook', (name) => {
     const o = options();
@@ -126,13 +129,55 @@ describe('every capability link is stripped', () => {
     });
   });
 
+  // A LINK CARRIED INSIDE ANOTHER (a redirect, a share, an HTML attribute) is
+  // the same credential, encoded once or more.
+  const INNER = [
+    `https://app.example.test/?rsvp=${SECRET}&reply=Yes`,
+    `https://app.example.test/?reply=Yes&g=${SECRET}`,
+    `https://app.example.test/#access_token=${SECRET}`,
+    `https://x.supabase.co/storage/v1/object/sign/p/a.jpg?token=${SECRET}`,
+    `https://api.example.test/api/public/invite/${SECRET}?reply=Yes`,
+    `https://api.example.test/api/public/email/stop/${SECRET}`,
+    `https://api.example.test/api/public/questions/unsubscribe/${SECRET}`,
+  ];
+  const wraps = {
+    'encoded once': (u) => encodeURIComponent(u),
+    'encoded twice': (u) => encodeURIComponent(encodeURIComponent(u)),
+    'encoded, lower-case hex': (u) => encodeURIComponent(u).replace(/%../g, (h) => h.toLowerCase()),
+    'HTML-escaped': (u) => u.replace(/&/g, '&amp;'),
+    'upper-case names': (u) => u.replace(/([?&#])(\w+)=/g, (m, lead, n) => `${lead}${n.toUpperCase()}=`),
+  };
+
+  it.each(Object.keys(wraps))('a link inside a link, %s', (how) => {
+    const hook = options().beforeSend;
+    const leaked = INNER.map((u) => `https://app.example.test/in?next=${wraps[how](u)}&page=2`)
+      .map((url) => hook({ request: { url } }).request.url)
+      .filter((out) => out.includes(SECRET) || !out.endsWith('&page=2'));
+    expect(leaked).toEqual([]);
+  });
+
+  it('what is not secret inside an encoded link stays', () => {
+    const hook = options().beforeSend;
+    const out = (url) => hook({ request: { url } }).request.url;
+    const plain = `/in?next=${encodeURIComponent('https://app.example.test/?img=1&flag=3')}`;
+    expect(out(plain)).toBe(plain);
+    const tail = encodeURIComponent('&reply=Yes');
+    expect(out(`/in?next=%3Frsvp%3D${SECRET}${tail}`)).toContain(tail);
+  });
+
+  it('thousands of encoded parameters in one string neither overflow nor leak', () => {
+    const url = `/in?next=${`%26g%3D${SECRET}`.repeat(20000)}`;
+    expect(options().beforeSend({ request: { url } }).request.url).not.toContain(SECRET);
+  });
+
   it('every /api/public route the server declares loses its code or token', () => {
     const dir = path.join(ROOT, 'backend/app/routers');
     const routes = fs.readdirSync(dir).filter((f) => f.endsWith('.py'))
       .flatMap((f) => [...fs.readFileSync(path.join(dir, f), 'utf8')
-        .matchAll(/@router\.\w+\(\s*"(\/api\/public\/[^"]*)"/g)].map((m) => m[1]))
+        .matchAll(/@\w*router\.\w+\(\s*"(\/api\/public\/[^"]*)"/g)].map((m) => m[1]))
       .filter((r) => /\{\w*(code|token)\}/.test(r));
-    expect(routes.length).toBeGreaterThan(0);
+    // The reader sees every router by any name (email stop is on public_router).
+    expect(routes).toEqual(expect.arrayContaining(['/api/public/email/stop/{token}']));
     const leaked = routes.filter((r) => options().beforeSend({
       request: { url: `https://api.example.test${r.replace(/\{\w*(code|token)\}/, SECRET)}` },
     }).request.url.includes(SECRET));
