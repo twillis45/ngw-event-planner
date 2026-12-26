@@ -49,7 +49,9 @@ export const readScreen = (names) => {
   const cut = [...document.querySelectorAll('.navbar button, .navbar a, .sheet-back')].filter((k) => { const r = k.getBoundingClientRect(); return r.width && vis(k) && r.bottom > 0 && r.top < -1; }).map((k) => k.textContent.trim());
   // the lowest edge of the page's name: it stands in the row above the plate, never running into it
   const nameEnd = Math.max(0, ...[...document.querySelectorAll('.sheet-head strong, .gk .view > h1.lt, .gk .view > .ltrow > .lt, .yp-title, .day-title')].filter(vis).map((e) => e.getBoundingClientRect().bottom));
-  return { hidden, crossed, cut, nameEnd, vw: innerWidth, next: !!document.querySelector('.board[data-shell-view="next"] .escreen'), tokens, rail: railShown ? { top: rb.top, right: rb.right } : null, plates, title };
+  // no page name is cut to an ellipsis (owner 12/26/2026)
+  const cutNames = [...document.querySelectorAll('.sheet-head strong, .gk .view > h1.lt, .gk .view > .ltrow > .lt, .yp-title, .day-title, .neu-page-name')].filter((e) => vis(e) && e.getBoundingClientRect().width > 4 && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim());
+  return { hidden, crossed, cut, cutNames, nameEnd, vw: innerWidth, next: !!document.querySelector('.board[data-shell-view="next"] .escreen'), tokens, rail: railShown ? { top: rb.top, right: rb.right } : null, plates, title };
 };
 
 const near = (a, b) => Math.abs(a - b) <= 1;
@@ -57,7 +59,7 @@ const n = Math.round;
 
 /** The misses on one screen, as words. `line` is the title line of the reference screen (only without the sidebar). */
 export const misses = (s, line) => {
-  const out = [...s.hidden.map((k) => `the key "${k}" is covered`), ...s.crossed.map((k) => `the key "${k}" sits on the event's name`), ...s.cut.map((k) => `the way back "${k}" runs off the top`)]; const t = s.tokens;
+  const out = [...s.hidden.map((k) => `the key "${k}" is covered`), ...s.crossed.map((k) => `the key "${k}" sits on the event's name`), ...s.cut.map((k) => `the way back "${k}" runs off the top`), ...s.cutNames.map((k) => `the page's name "${k}" is cut`)]; const t = s.tokens;
   if (s.vw >= 1024) {
     if (!s.rail) return ['no sidebar'];
     if (!s.plates.length) return ['no plate'];
