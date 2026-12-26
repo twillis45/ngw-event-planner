@@ -19,7 +19,7 @@ const CALLS = { 'Football Watch Party': { major_event: 'Super Bowl', tourney_spa
 const DISH_STEP = 'Ask who is bringing which dish, and put their names on the Bringing list';
 const VIEWPORTS = [[390, 844], [820, 1180], [690, 1000]];
 
-const boot = async (page, c) => {
+const boot = async (page, c, query = '') => {
   const id = 'e2e-drinks';
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return;
@@ -36,7 +36,7 @@ const boot = async (page, c) => {
     guests: [{ id: 'g1', name: 'Ana Reyes', rsvp: 'yes' }], foodChoices: { ...CALLS[c.type], potluck: c.potluck },
     timeline: [{ id: `pbt-${id}-${c.step}`, task: c.label, leadDays: -7, week: '1 week out', done: false, owner: '', category: 'guest', phase: 'guest' }],
   });
-  await page.goto('?elegant=1');
+  await page.goto(`?elegant=1${query}`);
   await settled(page);
 };
 
@@ -77,3 +77,31 @@ for (const c of CASES) {
     }
   });
 }
+
+// The halo (drawn under ?neu=1) is 2px wide and 3px off the row: it may not cross the sentence over the first row (12/26/2026).
+test('the landing ring clears the sentence above the drink rows at 390x844, 820x1180 and 690x1000', async ({ page }) => {
+  const c = CASES[0];
+  await boot(page, c, '&neu=1');
+  for (const [width, height] of VIEWPORTS) {
+    const at = `${width}x${height}`;
+    await page.setViewportSize({ width, height });
+    await page.reload();
+    await settled(page);
+    // The depth look opens on its one-thing-first card; it is closed once per session.
+    const plan = page.getByRole('button', { name: 'Open the plan' });
+    if (await plan.waitFor({ timeout: 4000 }).then(() => true, () => false)) { await plan.tap(); await settled(page); }
+    await page.getByRole('button', { name: c.label, exact: true }).filter({ visible: true }).first().tap();
+    await sheetSettled(page);
+    const row = page.locator('.sheet [data-food-section="bringing"] [data-bringer-row^="p_drinks"]').first();
+    await expect(row, `ringed at ${at}`).toHaveAttribute('data-landed', '');
+    // Read off the page: the ring's own reach and the sentence's box.
+    const clear = await row.evaluate((el) => {
+      const st = getComputedStyle(el);
+      const text = el.closest('[data-food-section]').querySelector('p.grounding').getBoundingClientRect();
+      return { style: st.outlineStyle, gap: el.getBoundingClientRect().top - parseFloat(st.outlineOffset) - parseFloat(st.outlineWidth) - text.bottom };
+    });
+    expect(clear.style, `a ring is drawn at ${at}`).not.toBe('none');
+    expect.soft(clear.gap, `ring top below the sentence at ${at}`).toBeGreaterThanOrEqual(0);
+    if (process.env.DK_SHOTS) await page.screenshot({ path: `${process.env.DK_SHOTS}/ring-${at}.png` });
+  }
+});

@@ -26721,7 +26721,7 @@ export default function HostShellV2() {
                             {rows.length ? `Bringing · ${bringingTally.named} of ${bringingTally.total} spoken for` : 'Bringing'}
                           </div>
                           {rows.length ? (
-                            <p className="grounding" style={{ margin: '0 0 var(--sp-1)' }}>
+                            <p className="grounding" style={{ margin: '0 0 var(--sp-2)' }}>
                               {(() => {
                                 const are = /\b(friends|neighbors|families|guests)\b/i.test(who) ? 'are' : 'is';
                                 const allOfIt = !(foodPlan.list || []).some((i) => i && !i.broughtByCommunity && !i.skipped && i.group === 'Food');
