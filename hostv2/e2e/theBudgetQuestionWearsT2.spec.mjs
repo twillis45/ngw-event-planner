@@ -57,12 +57,40 @@ const notesWear = async (page, want) => {
   for (const el of await page.locator('.hero .optlist[aria-label="Budget"] .optnote').all()) { const c = await contrastOf(el); expect(c.ratio, `${await el.textContent()}: contrast`).toBeGreaterThanOrEqual(c.need); }
 };
 
+// the status dot (neu-light is-needs, neu-dot.css): drawn, in the needs-you fill, on the words' own line and clear of them
+const wearsTheDot = async (note, want) => {
+  await expect(note).toBeVisible();
+  await expect(note.locator('.neu-light.is-needs')).toHaveCount(want ? 1 : 0);
+  if (!want) return;
+  const m = await note.evaluate((el) => {
+    const d = el.querySelector('.neu-light'), r = document.createRange(); r.selectNodeContents([...el.childNodes].find((n) => n.nodeType === 3));
+    const p = document.createElement('i'); p.style.color = 'var(--neu-dot-needs)'; el.appendChild(p); const fill = getComputedStyle(p).color; p.remove();
+    const b = d.getBoundingClientRect(), w = r.getClientRects(); return { b: { w: b.width, h: b.height, right: b.right, mid: b.y + b.height / 2 }, lines: w.length, left: w[0].left, top: w[0].top, bottom: w[0].bottom, bg: getComputedStyle(d).backgroundColor, fill };
+  });
+  expect(m.b.w, 'the dot is drawn').toBeGreaterThan(0); expect(m.b.h, 'and round').toBeCloseTo(m.b.w, 1);
+  expect(m.bg, 'the needs-you fill').toBe(m.fill);
+  expect(m.lines, 'the words stay on one line').toBe(1);
+  expect(m.b.right, 'clear of the words').toBeLessThan(m.left);
+  expect(m.b.mid).toBeGreaterThan(m.top); expect(m.b.mid).toBeLessThan(m.bottom);
+};
+
 // the depth look (?neu=1): the under note wears that look's warning token for words (ruling 8): amber in dark, and ink in light, where amber is never the
 // color of words (neuTokens "$light", owner 12/9/2026). The upright iPad's line reads the same token. The covering note keeps that look's quiet ink.
 for (const theme of ['dark', 'light'])
 test(`the budget question's under-the-plan note wears the warning token in the depth look — 390x844 ${theme}`, async ({ page }) => {
   await open(page, 390, 844, theme, '&neu=1');
   await notesWear(page, { under: '--neu-c-warn', covers: '--neu-c-ink2' });
+  // In light the words are ink, so each shortfall carries one amber status dot beside them (owner 12/26/2026, "Yes on amber"); dark words are amber already.
+  for (const n of await page.locator('.hero .optlist[aria-label="Budget"] .optnote').all())
+    await wearsTheDot(n, theme === 'light' && /^Less than/.test(await n.textContent()));
+});
+
+// the upright iPad says the same shortfall as one line under the choices: the same dot, in light only
+for (const theme of ['dark', 'light'])
+test(`the upright iPad's under-the-plan line wears the same dot in light — 820x1180 ${theme}`, async ({ page }) => {
+  await open(page, 820, 1180, theme, '&neu=1');
+  await page.getByRole('radiogroup', { name: 'Budget' }).getByRole('radio', { name: /Lean/ }).click();
+  await wearsTheDot(page.locator('[data-budget-under]'), theme === 'light');
 });
 
 for (const theme of ['dark', 'light'])

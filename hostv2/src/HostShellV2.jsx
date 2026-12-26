@@ -12995,6 +12995,8 @@ export default function HostShellV2() {
       // a pick under what the plan's lines cost says so, in the shared answer's own words.
       const quiet = quietPane && !inPage && shellView === 'next';
       const under = quiet ? choices.find((c) => c.amount === picked && c.under) : null;
+      // Light words are ink, never amber (neuTokens "$light"), so the shortfall carries the status dot beside them (owner 12/26/2026).
+      const underDot = neuMode && theme === 'light' ? <i className="neu-light is-needs" aria-hidden="true" /> : null;
       const explain = (
         <>
           {premiumLine ? <Grounding><span data-budget-premium>{premiumLine}</span></Grounding> : null}
@@ -13020,13 +13022,13 @@ export default function HostShellV2() {
                 // (lib/budgetChoices, budget audit class K): "Less than your
                 // plan's $268", or "Covers your plan's $268" on the lit one. The
                 // added "covers" row is NAMED that already, so it carries none.
-                label: c.note && !quiet ? <>{c.label}<small className={c.under ? 'optnote is-under' : 'optnote'}>{c.note}</small></> : c.label,
+                label: c.note && !quiet ? <>{c.label}<small className={c.under ? 'optnote is-under' : 'optnote'}>{c.under && underDot}{c.note}</small></> : c.label,
                 // Owner, 11/26/2026: "Per head for each". The shared answer's own per-head.
                 sub: <>{fmt(c.amount)}{c.perHead ? <small className="optper">{c.perHead}</small> : null}</>,
               })),
               { value: 'other', label: 'A different amount' },
             ]} />
-          {quiet ? (under ? <p className="grounding" data-budget-under>{under.note}</p> : null) : coversLine}
+          {quiet ? (under ? <p className="grounding" data-budget-under>{underDot}{under.note}</p> : null) : coversLine}
           <details className="excl-fold" data-budget-why>
             <summary className="grounding">How we got these{!quiet && excl.length ? ' · ' + notIncludedLine(excl) : ''}</summary>
             {quiet && <>
