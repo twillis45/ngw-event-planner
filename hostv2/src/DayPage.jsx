@@ -24,7 +24,7 @@ import ContactLink from './ContactLink.jsx';
 import { ASK_COMPACT, CtaRow, Eyebrow, Grounding } from './parity/askKit';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { SCHEDULE_WORD, THE_SCHEDULE } from '@app/lib/scheduleWords';
-import { addMomentEdit, dayOfList, dayOfTickEdit, vendorArrivalEdit } from '@app/lib/dayOfEdits';
+import { addMomentEdit, dayOfList, dayOfTickEdit, editWithinRun, vendorArrivalEdit } from '@app/lib/dayOfEdits';
 import { coversWithWord } from '@app/lib/confirmedCovers';
 import { dayOfHero } from '@app/lib/dayOfHero';
 import { draftHelperBrief, draftParkingInstructions } from '@app/lib/doItForMe';
@@ -535,8 +535,8 @@ export default function DayPage(props) {
   // Push the rest of the day: every open, timed moment moves later by the same minutes, a plain edit of the run of show.
   const pushRest = (mins) => {
     const pad = (n) => String(n).padStart(2, '0');
-    const next = ros.map((r) => {
-      if (!r || !r.time || r.done || (r.id && (event.rosDone || {})[r.id])) return r;
+    const next = editWithinRun(event, ros, (r) => {
+      if (!r.time || r.done || (r.id && (event.rosDone || {})[r.id])) return r;
       const m = cueMins(r.time);
       if (m == null || Number.isNaN(m)) return r;
       const t = Math.min(m + mins, 23 * 60 + 55);

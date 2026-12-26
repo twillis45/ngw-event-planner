@@ -165,7 +165,7 @@ import { identityStatement } from '@app/lib/eventIdentity';
 import { getToday, daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor, taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate } from '@app/lib/dates';
 import { dayOfHero, dayRunAfter } from '@app/lib/dayOfHero';
 import { dayState } from '@app/lib/dayState';
-import { todaysRos, dayOfList, dayOfTickEdit, addMomentEdit, vendorArrivalEdit } from '@app/lib/dayOfEdits';
+import { todaysRos, editWithinRun, dayOfList, dayOfTickEdit, addMomentEdit, vendorArrivalEdit } from '@app/lib/dayOfEdits';
 import { afterOwed } from '@app/lib/afterOwed';
 import { eventDatesPatch, eventSpanLabel, eventStartTimePatch, dateEditorSays, PICK_THE_DAY, DATES_OWED } from '@app/lib/eventDates';
 import { duplicateEvent } from '@app/lib/duplicateEvent'; // copies the PLAN, resets the STATE — see that file
@@ -189,7 +189,7 @@ import { canSnooze, proposedSnoozeUntil, clampSnoozeUntil, snoozedUntil } from '
 import { vendorPricingHint } from '@app/lib/knowledge/vendorPricing';
 import { incidentPlanFor } from '@app/lib/knowledge/incidentContext';
 import MustHaves from './MustHaves';
-import { lodgingStage, lodgingIntel, kitchenConsequence, lodgingCompare, extractPhotoUrls, lodgingRecommendation, lodgingSearchLinks, appliedByEveryDoor, lodgingSearchBlocked, extractListingMeta, unfurlListing, isUnfurlConfigured, stayFromPick, backupFromRunnerUp, extractListingCandidates, candidatesFromGroups, rankCandidates, lodgingIsHeld, KITCHEN_ANSWERS } from '@app/lib/lodgingIntel';
+import { lodgingStage, lodgingIntel, kitchenConsequence, lodgingCompare, extractPhotoUrls, lodgingRecommendation, lodgingSearchLinks, appliedByEveryDoor, lodgingSearchBlocked, extractListingMeta, unfurlListing, isUnfurlConfigured, stayFromPick, stayAfterPick, backupFromRunnerUp, extractListingCandidates, candidatesFromGroups, rankCandidates, lodgingIsHeld, KITCHEN_ANSWERS } from '@app/lib/lodgingIntel';
 import { accessNeedsFor } from '@app/lib/accessNeeds';
 import { heardNotUsedFor, acknowledgeClausePatch, heardVendorIntents } from '@app/lib/heardClauses';
 import { kidsCountAfterRoster } from '@app/lib/kidsCountAfterRoster';
@@ -453,7 +453,7 @@ import { retailLinks, retailerById, areaOf, mapsNearUrl } from '@app/lib/retaile
 import { venueFor, setVenue, confirmVenue, venueKindsFor, venueKindQuestion, isTripEvent, formatVenueAddress, venueGeoQuery, addressPickFields } from '@app/lib/venueFor';
 import { venueHeadline, familyHeadline, helpHeadline, vendorsEmptyHeadline, seatingEmptyHeadline, tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
-import { guestItinerary, dayLabelFor } from '@app/lib/itinerary';
+import { guestItinerary, dayLabelFor, hostDayRows } from '@app/lib/itinerary';
 import { isVenueBlocker } from '@app/lib/venueBlocker';
 import { noBoardNote, tripWord, tripKind, mealPlanWords, stayLabelWords } from '@app/lib/tripCopy';
 import { STAY_TYPES, stayTypeOf, stayPatch, mealPlansOffered, noKitchenWords, EAT_OUT } from '@app/lib/stayTypes';
@@ -13460,7 +13460,7 @@ export default function HostShellV2() {
   // stays in event.rosDone, untouched.
   const writeRosCue = (cueId, patch, msg) => {
     if (!cueId) return; // an id-less legacy row can't be targeted safely — stay read-only
-    const next = ros.map(r => (r && r.id === cueId) ? { ...r, ...patch } : r);
+    const next = editWithinRun(event, ros, r => (r.id === cueId ? { ...r, ...patch } : r));
     patchEvent({ ros: next, rosEdited: true }, msg);
   };
   // ── DRAG-REORDER (host ask 2026-07-28: "move day of by drag and drop") ──
@@ -19930,11 +19930,12 @@ export default function HostShellV2() {
               }
               const days = Math.max(1, spanNights(event) + 1);
               const writeRows = (rows, msg) => patchEvent({ itinerary: rows }, msg);
+              const own = hostDayRows(event, it.celebration);
               const SLOT_OPTS = ['', 'morning', 'midday', 'afternoon', 'evening', 'night'];
               return (
                 <>
                   <div id="days-plan" className="shelf-label" style={{ marginTop: 'var(--sp-3)' }}>{daysPlanLabel(event)} <span className="of">— {/couple/i.test(String(event.type || '')) ? 'day by day' : 'what guests see, day by day'}</span></div>
-                  {it.source !== 'host' ? (
+                  {!own ? (
                     <>
                       {it.rows.map((r, i) => r.celebration ? (
                         <button type="button" className="line trip-itin-cel" key={i} data-itin-celebration onClick={() => setSheet({ kind: 'celebration' })}>
@@ -19955,7 +19956,7 @@ export default function HostShellV2() {
                     </>
                   ) : (
                     <>
-                      {it.rows.map((r, i) => r.celebration ? (
+                      {own.map((r, i) => r.celebration ? (
                         // The dinner's day is the night pick on its own sheet
                         // (one source); here it reads, and the row opens it.
                         <button type="button" className="line trip-itin-cel" key={i} data-itin-celebration onClick={() => setSheet({ kind: 'celebration' })}>
@@ -19966,21 +19967,21 @@ export default function HostShellV2() {
                         <div className="line" key={i} style={{ padding: '2px 0 6px', gap: 6 }}>
                           <span style={{ display: 'flex', gap: 6, flex: 1, minWidth: 0, alignItems: 'center' }}>
                             <select className="field" style={{ maxWidth: 64, padding: '6px 4px' }} value={r.day} aria-label="Day"
-                              onChange={(e) => { const rows = it.rows.map((x, j) => j === i ? { ...x, day: Number(e.target.value) } : x); writeRows(rows); }}>
+                              onChange={(e) => { const rows = own.map((x, j) => j === i ? { ...x, day: Number(e.target.value) } : x); writeRows(rows); }}>
                               {Array.from({ length: days }, (_, d) => <option key={d + 1} value={d + 1}>{dayLabelFor(event, d + 1).slice(0, 3)}</option>)}
                             </select>
                             <select className="field" style={{ maxWidth: 104, padding: '6px 4px' }} value={r.slot || ''} aria-label="Time of day"
-                              onChange={(e) => { const rows = it.rows.map((x, j) => j === i ? { ...x, slot: e.target.value || null } : x); writeRows(rows); }}>
+                              onChange={(e) => { const rows = own.map((x, j) => j === i ? { ...x, slot: e.target.value || null } : x); writeRows(rows); }}>
                               {SLOT_OPTS.map((sl) => <option key={sl} value={sl}>{sl || '—'}</option>)}
                             </select>
-                            <input className="field" style={{ flex: 1, minWidth: 0 }} value={r.title} aria-label="What's happening"
-                              onChange={(e) => { const rows = it.rows.map((x, j) => j === i ? { ...x, title: e.target.value } : x); writeRows(rows); }} />
+                            <input className="field" style={{ flex: 1, minWidth: 0 }} value={r.title || r.what || ''} aria-label="What's happening"
+                              onChange={(e) => { const rows = own.map((x, j) => j === i ? { ...x, title: e.target.value } : x); writeRows(rows); }} />
                           </span>
-                          <button className="mini" aria-label="Remove this line" onClick={() => writeRows(it.rows.filter((_, j) => j !== i), 'Line removed.')}><Glyph name="close" size={16} /></button>
+                          <button className="mini" aria-label="Remove this line" onClick={() => writeRows(own.filter((_, j) => j !== i), 'Line removed.')}><Glyph name="close" size={16} /></button>
                         </div>
                       ))}
                       <div className="actions-row" style={{ marginBottom: 'var(--sp-2)' }}>
-                        <button className="mini" onClick={() => writeRows([...it.rows, { day: 1, slot: null, title: '' }])}>Add a line</button>
+                        <button className="mini" onClick={() => writeRows([...own, { day: 1, slot: null, title: '' }])}>Add a line</button>
                       </div>
                     </>
                   )}
@@ -20344,7 +20345,7 @@ export default function HostShellV2() {
                         // `stay.from` to carry (this branch only runs when the derived value
                         // is winning), so it stays a real booking record, as it should.
                         patch.lodging = (!prevLabel || prevDerived)
-                          ? { ...cur, hotelName: stay.hotelName, rate: stay.rate, url: stay.url, from: stay.from }
+                          ? stayAfterPick(cur, { hotelName: stay.hotelName, rate: stay.rate, url: stay.url, from: stay.from })
                           : {
                             ...cur,
                             hotelName: cur.hotelName || stay.hotelName,

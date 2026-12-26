@@ -38,6 +38,18 @@ export function todaysRos(event, now) {
   return (k && spanNights(event) > 0) ? all.filter((r) => (r.day || 1) === k) : all;
 }
 
+/** AN EDIT MADE ON PART OF THE RUN IS SAVED ONTO THE WHOLE OF IT (12/26/2026).
+ *  Mid-trip the screen holds todaysRos, today's rows only; saving that list
+ *  erased the other days. `view` says which rows she is looking at, `edit`
+ *  changes one, every other row is returned as it is. */
+export function editWithinRun(event, view, edit) {
+  let full = [];
+  try { full = effectiveRos(event) || []; } catch { full = Array.isArray(event && event.ros) ? event.ros : []; }
+  const keyOf = (r) => r.id || [r.day || 1, r.time, r.segment].join('|');
+  const seen = new Set((view || []).filter(Boolean).map(keyOf));
+  return full.map((r) => (r && seen.has(keyOf(r)) ? edit(r) : r));
+}
+
 const stepIndex = (event, key) => (event.timeline || []).findIndex((t) => t && String(t.id) === String(key));
 
 /** The day-of checks with their state. null when the type has none. */

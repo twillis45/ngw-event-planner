@@ -27,6 +27,7 @@
 //      notes, status: 'option'|'chosen' }]
 // The chosen option feeds the existing trip-brief `event.lodging` surface.
 
+import { keepCarried } from './formPatch';
 import { spanNights, spanEnd, localISO } from './dates';
 import { BOOKING_RISK_SOURCES } from './knowledge/bookingRiskContext';
 import { venueFor } from './venueFor';
@@ -3474,6 +3475,13 @@ export function stayFromPick(event, intel) {
     beds: chosen.beds != null ? chosen.beds : null,
     cancellationTier: chosen.cancellationTier || '',
   };
+}
+
+/** The stay after a pick is written over it. For the SAME place, what the listing does not have (a price, a link) stays as
+ *  typed; for another place the old values are not passed off as the new one's. */
+export function stayAfterPick(cur, stay) {
+  const named = (s) => String((s && s.hotelName) || '').trim().toLowerCase();
+  return named(cur) && named(cur) === named(stay) ? keepCarried(cur, stay) : { ...cur, ...stay };
 }
 
 /** The runner-up — which is what "if the first fills up" means. */

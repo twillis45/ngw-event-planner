@@ -46,6 +46,7 @@
 //   yesCount — guests this merge changed or added whose final rsvp === 'Yes' (once each)
 //   withdrawn — rows cleared or removed because the guest deleted her reply
 import { randomId } from './eventIds';
+import { isBlankValue } from './formPatch';
 
 // Extracted so any caller resolving a free-text name against the guest list
 // (RSVP merge here, helper/owner-assignment resolution in
@@ -113,7 +114,6 @@ export function likelySameGuest(guests, fullName) {
 }
 
 const REPLY_FIELDS = ['meal', 'needs', 'plusOne', 'plusOneMeal', 'plusOneNeeds', 'kids', 'address', 'partyNotes', 'phone', 'email', 'lodgingPick', 'datePicks'];
-const BLANK = (v) => v == null || v === '' || v === '—' || v === 0 || (Array.isArray(v) && !v.length);
 
 /** The host said yes: the short-name row's reply moves onto the guest, its name
  *  becomes her alias, and the row goes. */
@@ -123,8 +123,8 @@ export function confirmSameGuest(guests, rowId) {
   const target = row && list.find((g) => g && g.id === row.maybeSameAs);
   if (!row || !target) return list;
   const next = { ...target, rsvp: row.rsvp || target.rsvp };
-  for (const f of REPLY_FIELDS) if (!BLANK(row[f])) next[f] = row[f];
-  for (const f of ['allergens', 'diets', 'access']) if (!BLANK(row[f])) next[f] = row[f];
+  for (const f of REPLY_FIELDS) if (!isBlankValue(row[f])) next[f] = row[f];
+  for (const f of ['allergens', 'diets', 'access']) if (!isBlankValue(row[f])) next[f] = row[f];
   if (typeof row.picksCrabs === 'boolean') next.picksCrabs = row.picksCrabs;
   const alias = String(row.name || '').trim().toLowerCase();
   next.aka = [...new Set([...(Array.isArray(target.aka) ? target.aka : []), alias].filter(Boolean))];
