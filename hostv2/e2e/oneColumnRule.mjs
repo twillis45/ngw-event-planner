@@ -41,7 +41,13 @@ export const readScreen = (names) => {
   // the keys that ride the name's line (+ and ⋯) are on top where they stand: a plate or a scroller that clips them hides them
   const hidden = [...document.querySelectorAll('.view > .ltrow :is(.ic, button)')].filter((k) => { const r = k.getBoundingClientRect(); if (!r.width || !vis(k) || r.top >= innerHeight || r.bottom <= 0) return false;
     const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !(h && (k.contains(h) || h.contains(k) && h.closest('button'))); }).map((k) => (k.getAttribute('aria-label') || k.textContent).trim());
-  return { hidden, vw: innerWidth, next: !!document.querySelector('.board[data-shell-view="next"] .escreen'), tokens, rail: railShown ? { top: rb.top, right: rb.right } : null, plates, title };
+  // no key in a header stands on the header's own name (the pencil did, inside the plate two days after)
+  const boxes = (e) => [...e.getClientRects()]; const crosses = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+  const crossed = [...document.querySelectorAll('.tt-head')].flatMap((h) => { const names = [...h.querySelectorAll('.tt-name')].filter(vis).flatMap(boxes);
+    return [...h.querySelectorAll('button:not(.tt-title), a')].filter((k) => vis(k) && boxes(k).some((r) => names.some((n) => crosses(r, n)))).map((k) => (k.getAttribute('aria-label') || k.textContent).trim()); });
+  // the way back is wholly on the screen (on the sheets and part pages its line stood partly above the top edge)
+  const cut = [...document.querySelectorAll('.navbar button, .navbar a, .sheet-back')].filter((k) => { const r = k.getBoundingClientRect(); return r.width && vis(k) && r.bottom > 0 && r.top < -1; }).map((k) => k.textContent.trim());
+  return { hidden, crossed, cut, vw: innerWidth, next: !!document.querySelector('.board[data-shell-view="next"] .escreen'), tokens, rail: railShown ? { top: rb.top, right: rb.right } : null, plates, title };
 };
 
 const near = (a, b) => Math.abs(a - b) <= 1;
@@ -49,7 +55,7 @@ const n = Math.round;
 
 /** The misses on one screen, as words. `line` is the title line of the reference screen (only without the sidebar). */
 export const misses = (s, line) => {
-  const out = s.hidden.map((k) => `the key "${k}" is covered`); const t = s.tokens;
+  const out = [...s.hidden.map((k) => `the key "${k}" is covered`), ...s.crossed.map((k) => `the key "${k}" sits on the event's name`), ...s.cut.map((k) => `the way back "${k}" runs off the top`)]; const t = s.tokens;
   if (s.vw >= 1024) {
     if (!s.rail) return ['no sidebar'];
     if (!s.plates.length) return ['no plate'];

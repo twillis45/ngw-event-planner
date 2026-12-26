@@ -496,6 +496,7 @@ export default function NeuAfterPage(p) {
   if (wide && cur !== 'none') {
     return (
       <section className="neu-af" role="main" data-after-page data-after-neu data-after-wide data-after-step={cur} data-after-shown={shown} data-after-all={!open ? '' : undefined} onClickCapture={guardTap} onFocusCapture={holdFocus}>
+        <h2 className="day-title neu-page-name">After</h2>
         {/* ONE HEAD (canvas BX-after-D): the sidebar already carries the plan's name and the menu, so the page does not stack a menu, a date and a
             name over its title; the plan and its date are the one quiet line that opens the left plate, as the board draws it. */}
         {!bx && elegantMode ? titleHead(null) : null}
