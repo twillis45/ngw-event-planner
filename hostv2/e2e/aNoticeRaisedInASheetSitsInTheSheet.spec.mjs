@@ -35,7 +35,7 @@ const boot = async (page, w, h) => {
   await page.context().route('**instacart.com/**', (r) => { urls.push(r.request().url()); return r.fulfill({ status: 200, contentType: 'text/html', body: '' }); });
   await page.goto('./');
   await settled(page);
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, /Food & supplies/);
   await settled(page);
   const sheet = await toFoodSheet(page, 'list');
   const shop = sheet.locator('.fmode', { hasText: /^Shop$/ }).first();

@@ -43,7 +43,7 @@ const boot = async (page) => {
 };
 
 const openFoodList = async (page) => {
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, 'Food & supplies');
   // The food door lands on the Food page; its list is one tap down (#417 flip).
   await toFoodSheet(page);
   await expect(page.locator('#sheet-title')).toBeVisible({ timeout: 8000 });

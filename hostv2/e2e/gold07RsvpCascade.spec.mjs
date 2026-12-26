@@ -129,7 +129,7 @@ const tap = (page, rx) => page.evaluate((s) => {
 // table by table". Guests is its kit. The read is the open surface.
 const openSection = async (page, name) => {
   await openSectionByName(page, name);
-  if (name === 'Food, drinks & supplies') await toFoodSheet(page);
+  if (name === 'Food & supplies') await toFoodSheet(page);
   else if (name === 'Your money') await openMoneySheet(page);
   else if (name === 'Who sits where') await openPartMore(page, 'seating', 'Seat people, table by table');
   await sheetSettled(page);
@@ -189,7 +189,7 @@ const readHost = async (browser, readbackRows) => {
   await page.waitForTimeout(600);
   const out = {
     board: next + ' ' + await bodyText(page),
-    food: await openSection(page, 'Food, drinks & supplies'),
+    food: await openSection(page, 'Food & supplies'),
     money: await openSection(page, 'Your money'),
     seating: await openSection(page, 'Who sits where'),
     guests: await openSection(page, 'Guests'),

@@ -51,10 +51,10 @@ const pickNight = async (page, re) => {
   await settled(page);
 };
 const openPlanTab = async (page) => {
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, 'Food & supplies');
   // One food page (owner, 11/24/2026): no Plan tab; Your choices is on the page.
   await page.waitForTimeout(400);
-  await openWholeSheet(page, 'food', 'Food, drinks & supplies');
+  await openWholeSheet(page, 'food', 'Food & supplies');
 };
 const planMeals = async (page) => {
   await openSectionByName(page, 'Your days');
@@ -134,7 +134,7 @@ test('the dinner sheet only links out, and shows the step-free check', async ({ 
     return [...root.querySelectorAll('button')].filter((b) => getComputedStyle(b).backgroundImage === g).length;
   });
   expect(lit, 'the dinner sheet lights nothing: it only links out').toBe(0);
-  const goes = { place: 'Venue', seats: 'Who sits where', food: 'Food, drinks & supplies', drinks: 'Food, drinks & supplies', cake: 'Food, drinks & supplies' };
+  const goes = { place: 'Venue', seats: 'Who sits where', food: 'Food & supplies', drinks: 'Food & supplies', cake: 'Food & supplies' };
   for (const [part, title] of Object.entries(goes)) {
     const t = partTitle(page);
     // one read that does not wait: count() then innerText() let the title detach between the two (a page change), and innerText then waited out the whole test timeout (measured on 45b5363ac: 4 of 7 runs)
@@ -187,7 +187,7 @@ test('the Spread shows "The celebration" and "Around it" with one calculation', 
 // the one lit action.
 test('while Food asks its question, ⋯ stays, quiet, and opens the whole sheet with the Spread', async ({ page }) => {
   await create(page, SANTA_FE);
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, 'Food & supplies');
   const kit = page.locator('[data-parts-kit="food"]');
   await expect(kit.locator('[data-question]')).toBeVisible();
   const more = kit.getByRole('button', { name: 'More', exact: true });
@@ -199,7 +199,7 @@ test('while Food asks its question, ⋯ stays, quiet, and opens the whole sheet 
       .map((b) => b.getAttribute('aria-label') || b.innerText.trim());
   });
   expect(lit, 'the answer is the one lit action, ⋯ is not').toEqual([await kit.locator('[data-part-action="question"]').innerText()]);
-  await openWholeSheet(page, 'food', 'Food, drinks & supplies');
+  await openWholeSheet(page, 'food', 'Food & supplies');
   await expect(sheet(page).locator('[data-trip-layers="spread"]')).toBeVisible();
 });
 

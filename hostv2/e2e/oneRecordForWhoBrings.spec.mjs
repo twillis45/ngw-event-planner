@@ -66,7 +66,7 @@ const selectedTab = async (page) => {
 
 test('a name set on Bringing is on Shop and on Plan', async ({ page }) => {
   await boot(page, seed('e2e-bring-1', { foodChoices: ALL_SET }));
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, /Food & supplies/);
   await settled(page);
   // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
   await toFoodSheet(page);
@@ -87,7 +87,7 @@ test('a name set on Bringing is on Shop and on Plan', async ({ page }) => {
 test('?parts=old: a name set on Shop is on Bringing, and on the guest\'s row', async ({ page }) => {
   // The invite rules are answered, so the kit shows her list, not its next question.
   await boot(page, seed('e2e-bring-2', { foodChoices: ALL_SET, plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', rsvpDeadline: dateIn(5) }), '?elegant=1&parts=old');
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, /Food & supplies/);
   await settled(page);
   // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
   await toFoodSheet(page);
@@ -128,7 +128,7 @@ test('a brought dish is not bought, not skipped, and not in the counts; an old "
     foodSkip: { p_potatoes: true, p_sweet_potatoes: true, p_rolls: true },
   }));
   await expect.poll(async () => (await saved(page)).foodSkip).toEqual({ p_rolls: true });
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, /Food & supplies/);
   await settled(page);
   // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
   await toFoodSheet(page);
@@ -156,7 +156,7 @@ test('a brought dish is not bought, not skipped, and not in the counts; an old "
 
 test('"I\'ll make it myself" puts a guest\'s dish on the host\'s list; "Hand it back" returns it', async ({ page }) => {
   await boot(page, seed('e2e-bring-4', { foodChoices: ALL_SET }));
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, /Food & supplies/);
   await settled(page);
   // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
   await toFoodSheet(page);
@@ -187,7 +187,7 @@ test('?shell=old: menu questions open: the hero\'s spread link opens Plan', asyn
 // ?shell=old&parts=old: the old board's section index rows.
 test('?shell=old: menu set, buying left, dishes unnamed: the board row says "bought" and opens Bringing', async ({ page }) => {
   await boot(page, seed('e2e-bring-6', { foodChoices: ALL_SET }), '?elegant=0&shell=old&parts=old');
-  const row = page.locator('.qidx-row', { hasText: 'Food, drinks & supplies' });
+  const row = page.locator('.qidx-row', { hasText: 'Food & supplies' });
   await expect(row).toContainText(/food & drinks · 0 of \d+ bought/);
   await row.click();
   await settled(page);
@@ -197,7 +197,7 @@ test('?shell=old: menu set, buying left, dishes unnamed: the board row says "bou
 test('?shell=old: menu open: the board row names the menu and opens Plan', async ({ page }) => {
   const { turkey_method: _t, ...open } = ALL_SET;
   await boot(page, seed('e2e-bring-7', { foodChoices: open }), '?elegant=0&shell=old&parts=old');
-  const row = page.locator('.qidx-row', { hasText: 'Food, drinks & supplies' });
+  const row = page.locator('.qidx-row', { hasText: 'Food & supplies' });
   await expect(row).toContainText(/the menu · \d+ to decide/);
   await row.click();
   await settled(page);
@@ -208,7 +208,7 @@ test('?shell=old: menu open: the board row names the menu and opens Plan', async
 test('?parts=old: menu set, everything bought, a guest\'s dish unnamed: the spread opens on Bringing', async ({ page }) => {
   await boot(page, seed('e2e-bring-8', { foodChoices: ALL_SET }), '?elegant=1&parts=old');
   // Tick off everything she buys, from her own Shop list.
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, /Food & supplies/);
   await settled(page);
   // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
   await toFoodSheet(page);
@@ -221,7 +221,7 @@ test('?parts=old: menu set, everything bought, a guest\'s dish unnamed: the spre
   await settled(page);
   // Any door from the board with no row in it: the search palette's entry.
   await page.keyboard.press('Control+k');
-  await page.locator('.palette-row', { hasText: 'Food, drinks & supplies' }).first().click();
+  await page.locator('.palette-row', { hasText: 'Food & supplies' }).first().click();
   await settled(page);
   expect(await selectedTab(page)).toMatch(/^Bringing/);
 });

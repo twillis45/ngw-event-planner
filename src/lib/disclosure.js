@@ -16,6 +16,7 @@
 
 import { audiencePersona } from './nextActionRenderer';
 import { daysUntil } from './dates';
+import { FOOD_LABEL } from './foodWords';
 
 // ── Visibility enum (the ONLY four states) ────────────────────────────────────
 export const VIS = {
@@ -121,7 +122,7 @@ export function isDormant(section, event, signals) {
 // it's gone; "Vendors" is framed as the people a host actually hires, not a pipeline.
 const RAIL = [
   { section: 'vendors',    label: 'Anyone you’re hiring', hint: 'Caterer, photographer, rentals — add them when you have them', route: 'Vendors' },
-  { section: 'foodDrinks', label: 'Food, drinks & supplies',        hint: 'I’ll help with this once guests are in',                     route: 'Budget' },
+  { section: 'foodDrinks', label: FOOD_LABEL, hint: 'I’ll help with this once guests are in',                     route: 'Budget' },
 ];
 export function upcomingRail(event, signals) {
   if (isPlanner(event)) return [];

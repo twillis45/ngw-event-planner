@@ -40,9 +40,9 @@ test('the estimate toggle and the add-your-state link are at least 44px tall to 
   }, EVENT);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, 'Food & supplies');
   await settled(page);
-  await wholeSheet(page, 'food', 'Food, drinks & supplies');
+  await wholeSheet(page, 'food', 'Food & supplies');
   for (const name of [/^What’s in the estimate$/, /add your state/]) {
     const b = page.getByRole('button', { name }).first();
     await b.scrollIntoViewIfNeeded();

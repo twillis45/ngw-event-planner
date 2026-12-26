@@ -228,7 +228,7 @@ const MEALS = {
 test('5, ?parts=old: the Dietary needs row says how many guests haven’t picked a meal, and is not settled while they are', async ({ browser }) => {
   test.setTimeout(90_000);
   const { ctx, page } = await seeded(browser, PHONE, MEALS, { touch: true, partsOld: true });
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, /Food & supplies/);
   await sheetSettled(page);
   await page.waitForTimeout(500);
   const row = page.locator('.sheet [data-food-section="choices"] .fstat', { hasText: 'Dietary needs' });
@@ -243,7 +243,7 @@ test('5, ?parts=old: the Dietary needs row says how many guests haven’t picked
 test('5, part pages: the food page\'s Dietary needs step says how many guests haven’t picked a meal, and is not done', async ({ browser }) => {
   test.setTimeout(90_000);
   const { ctx, page } = await seeded(browser, PHONE, MEALS, { touch: true });
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, /Food & supplies/);
   await settled(page);
   // The page asks how the food happens first; she takes its pick, as she would.
   const pick = page.locator('[data-parts-kit="food"] [data-question] [data-our-pick]').first();

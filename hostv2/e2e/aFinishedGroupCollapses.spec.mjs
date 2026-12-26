@@ -41,7 +41,7 @@ const sheet = (page) => partSurface(page);
 // lists, and the folds this spec is about, are on their sheets one tap down,
 // the page's ⋯. No-ops on ?parts=old.
 const toFoodSheet = async (page) => {
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, /Food & supplies/);
   await openPartMore(page, 'food', 'Everything on one page');
 };
 const openShopList = async (page) => {

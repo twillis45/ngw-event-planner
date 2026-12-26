@@ -72,7 +72,7 @@ for (const [w, h] of [[1440, 900], [1920, 1080]]) {
     await page.getByRole('button', { name: 'Your plan', exact: true }).first().click();
     await settled(page);
     // Every part is still one tap away, from the sidebar's list.
-    await expect(page.getByText('Food, drinks & supplies', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('Food & supplies', { exact: true }).first()).toBeVisible();
   });
 }
 

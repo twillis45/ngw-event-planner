@@ -59,7 +59,7 @@ const boot = async (page) => {
 // Each row with a part page, and the page it opens.
 const PAGES = [
   { k: 'venue', name: 'Venue', part: 'venue' },
-  { k: 'food', name: 'Food, drinks & supplies', part: 'food' },
+  { k: 'food', name: 'Food & supplies', part: 'food' },
   { k: 'budget', name: 'Your money', part: 'money' },
   { k: 'vendors', name: 'People you’re hiring', part: 'vendors' },
   { k: 'space', name: 'Space, seats & helpers', part: 'space' },
@@ -206,7 +206,7 @@ test.describe('the iPad review tells the truth', () => {
   });
 
   test('6. Food no longer says guests haven’t picked a meal (they eat Standard, 12/15/2026), and never "unanswered"', async ({ page }) => {
-    const kit = await openPage(page, 'Food, drinks & supplies', 'food');
+    const kit = await openPage(page, 'Food & supplies', 'food');
     const fold = kit.locator('[data-path-fold] button');
     if (await fold.count() && (await fold.first().getAttribute('aria-expanded')) === 'false') await fold.first().click();
     const diet = kit.locator('[data-step="diet"]').first();

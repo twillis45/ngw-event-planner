@@ -27,7 +27,7 @@ const SCREENS = [
   { name: 'Seats', open: 'Who sits', held: true },
   { name: 'Checklist', open: 'Your checklist', held: true },
   { name: 'Money', open: 'Your money', held: true },
-  { name: 'Food', open: 'Food, drinks', held: true },
+  { name: 'Food', open: 'Food & supplies', held: true },
 ];
 const OUT = path.join(process.cwd(), 'review-artifacts', 'panel-tops');
 

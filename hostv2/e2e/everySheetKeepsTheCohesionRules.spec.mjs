@@ -44,9 +44,9 @@ const TOUCH = /mobile|landscape|tablet/;
 const MEASURED = ['mobile', 'desktop', 'tablet-tall', 'landscape'];
 
 const DOORS = [
-  'Venue', 'Guests & invite', 'Food, drinks & supplies', 'Your money', 'People you’re hiring',
+  'Venue', 'Guests & invite', 'Food & supplies', 'Your money', 'People you’re hiring',
   'Space, seats & helpers', 'Who sits where', 'Your checklist', 'Calendar', 'Calls to make',
-  'What could go wrong', 'Messages', 'Travel & where everyone stays', 'Split the costs',
+  'What could go wrong', 'Messages', 'Travel & stays', 'Split the costs',
   'Make it yours', 'Share with family', 'Co-hosts', 'Ask No Guesswork', 'The One-Event Pass',
   'You & settings',
 ];

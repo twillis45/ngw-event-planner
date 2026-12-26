@@ -63,7 +63,7 @@ const openList = async (page) => {
   // The food page keeps the list one tap down (flip triage C2): Food from its
   // door, then its ⋯ "Everything on one page", as she would. (Its path has no
   // shopping-list step while the page asks its question.)
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, /Food & supplies/);
   await toFoodSheet(page);
   await tapText(page, '^Shop$');
   await page.waitForTimeout(800);

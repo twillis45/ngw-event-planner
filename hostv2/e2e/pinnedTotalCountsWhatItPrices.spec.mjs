@@ -36,7 +36,7 @@ const boot = async (page, ev) => {
   }, ev);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, 'Food & supplies');
   await toFoodSheet(page);   // the list is one tap down from the Food page (#417)
   await settled(page);
   await page.locator('.sheet').first().waitFor({ state: 'visible', timeout: 8000 });

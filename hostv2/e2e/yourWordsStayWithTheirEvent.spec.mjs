@@ -35,7 +35,7 @@ const boot = async (page) => {
 };
 
 const openShoppingDraft = async (page) => {
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, 'Food & supplies');
   // A part page (the default since 12/1/2026); the whole sheet is its ⋯.
   await openPartMore(page, 'food', 'Everything on one page');
   // One food page, no tabs (owner, 11/24/2026, 0a5dc641): the copy action

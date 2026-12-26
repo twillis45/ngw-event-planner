@@ -113,7 +113,7 @@ test('A COUNT IS AN ANSWER: an answered tag leads, however far down the list', a
 // Your choices > Dietary needs, and the editor has had three groups since
 // 12/12 and 12/13: Allergies, Meal types, Diets and preferences.
 const toDietaryNeeds = async (page) => {
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, /Food & supplies/);
   await toFoodSheet(page);
   await sheetSettled(page);
   await page.waitForTimeout(500);

@@ -52,7 +52,7 @@ for (const [w, h] of VIEWPORTS) {
     test(`${w} ${key}: the budget question's per-heads and count follow the food sheet's ${want} guests`, async ({ page }) => {
       await boot(page, plan, [w, h]);
       // The food sheet's count.
-      await openSectionByName(page, /Food, drinks & supplies/);
+      await openSectionByName(page, /Food & supplies/);
       await toFoodSheet(page);
       const sheetLine = page.locator('.sheet').last().getByText(/estimate, all in ·/).first();
       await expect(sheetLine).toContainText('a head');

@@ -33,9 +33,9 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
     await page.setViewportSize({ width: w, height: h }); await boot(page, RENTAL); await openSectionByName(page, 'Your days'); await settled(page);
     await page.locator('[data-trip-meals]').scrollIntoViewIfNeeded().catch(() => {}); await shot(page, w, 'stay-card');
   });
-  test(`caterer food ${w}`, async ({ page }) => { await page.setViewportSize({ width: w, height: h }); await boot(page, LUNCH); await openSectionByName(page, 'Food, drinks & supplies'); await settled(page); await shot(page, w, 'caterer-food'); });
+  test(`caterer food ${w}`, async ({ page }) => { await page.setViewportSize({ width: w, height: h }); await boot(page, LUNCH); await openSectionByName(page, 'Food & supplies'); await settled(page); await shot(page, w, 'caterer-food'); });
   test(`style picker ${w}`, async ({ page }) => {
-    await page.setViewportSize({ width: w, height: h }); await boot(page, LUNCH); await openSectionByName(page, 'Food, drinks & supplies'); await settled(page);
+    await page.setViewportSize({ width: w, height: h }); await boot(page, LUNCH); await openSectionByName(page, 'Food & supplies'); await settled(page);
     const key = page.locator('[data-parts-kit="food"] [data-part-action], [data-parts-kit="food"] [data-vp-key]').first();
     await key.click(); await settled(page); await page.waitForTimeout(1200);
     // measure the picker as the host sees it: every option's height, whether it sits inside the viewport, and the lit key's place

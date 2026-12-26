@@ -10,7 +10,7 @@ const CSS = read('neu-sections.css');
 
 describe('Your plan under the flag is square keys, four across', () => {
   it('each key says one word; the full label and state stay its name', () => {
-    expect(keyWord('Food, drinks & supplies')).toBe('Food');
+    expect(keyWord('Food & supplies')).toBe('Food');
     expect(keyWord('People you’re hiring')).toBe('Hiring');
     expect(keyWord('Who sits where')).toBe('Seats');
     expect(keyWord('Venue')).toBe('Venue');

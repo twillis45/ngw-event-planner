@@ -12,7 +12,7 @@ const GROUP = {
   ask: 'Sort where everyone stays',
   stage: 'Where Everyone Stays',
   why: 'Where everyone sleeps decides the food plan — so this one comes first.',
-  door: 'Travel & where everyone stays',
+  door: 'Travel & stays',
   consequence: 'Rooms sell out and group rates expire — this one has a deadline the rest of the plan does not.',
   // The lodging cockpit's own words (owner 12/15/2026: "party wording leaking into a trip/stay flow"): the page's eyebrow, the
   // line that names the venue and the key that changes it, and what a plan held at home is called there.

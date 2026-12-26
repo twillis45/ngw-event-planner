@@ -70,7 +70,7 @@ const toTheList = async (page) => {
   await settled(page);
   const food = page.locator('[data-parts-kit="food"], .sheet [data-food-section]');
   await food.first().waitFor({ state: 'attached', timeout: 3000 }).catch(() => {});
-  if (!(await food.count())) { await openSectionByName(page, /Food, drinks & supplies/); await settled(page); }
+  if (!(await food.count())) { await openSectionByName(page, /Food & supplies/); await settled(page); }
   await toFoodSheet(page);
   await sheetSettled(page);
   // Back out of the dietary drill-in. A no-op on the untold fixture, whose menu

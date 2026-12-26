@@ -46,7 +46,7 @@ const openList = async (page) => {
   // The food page keeps the list one tap down (flip triage C2): Food from its
   // door, then its ⋯ "Everything on one page", as she would. (Its path has no
   // shopping-list step while the page asks its question.)
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, /Food & supplies/);
   await toFoodSheet(page);
   // The menu door opens Plan while the menu is open (owner's iPad,
   // 11/21/2026, foodSheetKind); the list is on Shop.

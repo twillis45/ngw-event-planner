@@ -35,7 +35,7 @@ const boot = async (page, [w, h], open) => {
   }, PLAN);
   await page.goto('?elegant=1' + (open ? '&open=' + open : ''));
   await settled(page);
-  if (!open) { await openSectionByName(page, /Food, drinks & supplies/); await toFoodSheet(page); }
+  if (!open) { await openSectionByName(page, /Food & supplies/); await toFoodSheet(page); }
   return page.locator('.sheet').last();
 };
 

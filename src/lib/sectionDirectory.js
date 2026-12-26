@@ -29,6 +29,7 @@ import { spanNights } from './dates';
 import { formatPassPrice, PASS_PRICE_CENTS } from './passPrice';
 import { isPairEvent } from './playbooks';
 import { stayWords } from './stayWords';
+import { FOOD_LABEL } from './foodWords';
 
 /**
  * sectionGroups({ event, travel, crab, outdoor }) -> [{ title, rows: [{k, label, sub}] }]
@@ -57,7 +58,7 @@ import { stayWords } from './stayWords';
 export const ASK_LABEL = `Ask ${BRAND.short}`;
 
 // ONE NAME FOR THE LODGING DOOR AND ITS SHEET (cohesion G3, owner 11/24/2026):
-// the door said "Travel & where everyone stays" and the sheet's title said
+// the door said one thing ("Travel & …") and the sheet's title said
 // "Where everyone stays". The shell's title reads this too.
 export const LODGING_LABEL = stayWords(false).door;
 // The same door for a plan for two says "you" (lib/stayWords): one source.
@@ -113,8 +114,8 @@ export function sectionGroups(state) {
       // and the menu now says so. Same door, same sheet.
       // A trip for two has travelers, not guests (owner 12/13/2026): no invite, and the page holds what each of the two needs.
       pair ? { k: 'guests', label: 'Who’s going', sub: 'The two of you, and what each needs' } : { k: 'guests', label: 'Guests & invite', sub: 'Who’s coming, and what they need' },
-      // "Food, drinks & supplies" (owner, 11/29/2026): a host on live found "spread" confusing.
-      { k: 'food', label: 'Food, drinks & supplies', sub: FOOD_SUB },
+      // Named for what is inside (owner, 11/29/2026: "spread" confused a host; shortened 12/26/2026, lib/foodWords).
+      { k: 'food', label: FOOD_LABEL, sub: FOOD_SUB },
       { k: 'budget', label: 'Your money', sub: 'Budget, expected, and spent' },
       { k: 'vendors', label: 'People you’re hiring', sub: 'Bookings, deposits, day-of arrival' },
       ...(pair ? [] : [{ k: 'space', label: 'Space, seats & helpers', sub: 'Tables, chairs, rentals, who’s helping' }]),

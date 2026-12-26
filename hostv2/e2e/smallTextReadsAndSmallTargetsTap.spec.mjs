@@ -112,7 +112,7 @@ test('?parts=old · Food, 390: "What’s in the estimate" is a 44px target', asy
   }, EV);
   await page.goto('?elegant=1&parts=old');
   await settled(page);
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, 'Food & supplies');
   await settled(page);
   const b = page.getByRole('button', { name: /^What’s in the estimate$/ }).first();
   await b.scrollIntoViewIfNeeded();
@@ -129,7 +129,7 @@ test('the default path · Food, 390: the estimate’s "How we got this" is a 44p
   }, EV);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, 'Food & supplies');
   await settled(page);
   const b = page.locator('[data-part-lead] [data-how]');
   await expect(b).toHaveText('How we got this');

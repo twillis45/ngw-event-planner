@@ -115,7 +115,7 @@ test.describe('the moved content reaches a real screen', () => {
       id: 'ret-pta', type: 'PTA / Booster Fundraiser',
       choices: { concessions: 'Volunteer-run concession stand' },
     });
-    await openSection(page, 'Food, drinks & supplies');
+    await openSection(page, 'Food & supplies');
     await toFoodSheet(page);   // the list is one tap down from the Food page (#417)
     await openTheList(page);
     await openCategory(page, 'drinks');
@@ -139,7 +139,7 @@ test.describe('the shopping list can leave the app', () => {
     // as one (G9, 11/13/2026): today the tap opens Instacart's search one item
     // at a time, so the label says "Search Instacart".
     await boot(page, { id: 'cart-probe', type: 'Birthday' });
-    await openSection(page, 'Food, drinks & supplies');
+    await openSection(page, 'Food & supplies');
     await toFoodSheet(page);   // the list is one tap down from the Food page (#417)
     // The section door opens on Plan while a menu question is open
     // (foodSheetKind); the store actions are on Shop, so tap Shop.

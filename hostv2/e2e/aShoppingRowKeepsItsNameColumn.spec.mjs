@@ -40,7 +40,7 @@ const boot = async (page, [w, h], theme) => {
   }, [seed, theme]);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, /Food & supplies/);
   await toFoodSheet(page);
   await sheetSettled(page);
   const g = partSurface(page).locator('.fgroup', { has: page.locator('.fg-label', { hasText: /^Food/ }) }).first();

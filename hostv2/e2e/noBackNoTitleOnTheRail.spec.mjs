@@ -11,7 +11,7 @@ import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 const SIZES = [[1440, 900], [1920, 1080], [2560, 1440], [1366, 768], [1280, 720], [1180, 820], [1024, 768], [860, 430], [820, 1180], [768, 1024], [390, 844]];
 const SCREENS = [
   ['Next step', 'place'], ['Your plan', 'place'], ['The Day', 'place'], ['After', 'place'],
-  ['Date', 'Date & time'], ['Venue', 'Venue'], ['Guests', 'Guests & invite'], ['Food', 'Food, drinks'], ['Money', 'Your money'], ['Hiring', 'People you’re hiring'],
+  ['Date', 'Date & time'], ['Venue', 'Venue'], ['Guests', 'Guests & invite'], ['Food', 'Food & supplies'], ['Money', 'Your money'], ['Hiring', 'People you’re hiring'],
   ['Space', 'Space, seats'], ['Seats', 'Who sits'], ['Checklist', 'Your checklist'], ['Calendar', 'Calendar'], ['Calls', 'Calls to make'], ['Risks', 'What could go wrong'],
   ['Messages', 'Messages'], ['Split', 'Split the costs'], ['Make it yours', 'Make it yours'], ['Family', 'Share with family'], ['Co-hosts', 'Co-hosts'], ['Ask', 'Ask No'],
   ['Stuck', 'Feeling stuck?'], ['Settings', 'You & settings'],

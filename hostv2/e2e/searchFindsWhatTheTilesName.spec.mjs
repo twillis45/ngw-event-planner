@@ -71,7 +71,7 @@ for (const vp of VPS) {
     await typeQ(page, 'shore rd');
     await expect(rows).toHaveCount(1);
     // "food" and its old words find Food, drinks & supplies.
-    for (const q of ['food', 'spread']) { await typeQ(page, q); await expect(page.locator('.palette-row', { hasText: 'Food, drinks & supplies' })).toHaveCount(1); }
+    for (const q of ['food', 'spread']) { await typeQ(page, q); await expect(page.locator('.palette-row', { hasText: 'Food & supplies' })).toHaveCount(1); }
     // A part's own name finds the door that holds it ("Where it happens" is the place part's name).
     await typeQ(page, 'where it happens');
     await expect(rows).toHaveCount(1);

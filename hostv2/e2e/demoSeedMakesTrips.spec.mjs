@@ -67,7 +67,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
     await expect(cc.locator('[data-company="Delta"] a[data-contact="call"]')).toHaveAttribute('href', /tel:/);
     await expect(cc.locator('[data-company="Hertz"] [data-add="phone"]')).toBeVisible();       // not verified: "Add a phone", never invented
     await open(couples.id);
-    t = await door('Travel & where', 'couples-lodging');
+    t = await door('Travel & where you are staying', 'couples-lodging');
     expect(t).toMatch(/Charleston/);
 
     await open(group.id);
@@ -75,7 +75,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
     expect(t).toMatch(/Frontier/); expect(t).toMatch(/Amtrak/); expect(t).toMatch(/Lakeside House/);
     await expect(page.locator('[data-company-contacts] [data-company="Amtrak"] a[data-contact="call"]')).toHaveAttribute('href', /tel:\+?1?8008727245/);
     await open(group.id);
-    t = await door('Travel & where', 'group-lodging');
+    t = await door('Travel & stays', 'group-lodging');
     expect(t).toMatch(/Lakeside House|Nashville/);
 
     await open(party.id);
