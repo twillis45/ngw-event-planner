@@ -301,6 +301,8 @@
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .sheet > .sheet-body > .sheet-head > div{ min-width:0; }
 /* a sheet's way back stands on the way-back line, above the row, so the sheet's name has the row to itself */
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .sheet > .sheet-body > .sheet-head .sheet-back{ position:absolute !important; left:0; top:calc(var(--neu-col-back-top) - var(--neu-col-name-top)); height:var(--neu-sz-tap); margin:0 !important; display:flex; align-items:center; }
+/* and so does Done, at the line's other end: no name is cut at default text size (owner 12/26/2026: "Yes move Done up"; e2e/noSheetNameIsCut.spec) */
+.stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .sheet > .sheet-body > .sheet-head .sheet-done{ position:absolute !important; right:0; top:calc(var(--neu-col-back-top) - var(--neu-col-name-top)); height:var(--neu-sz-tap); margin:0 !important; }
 /* a calendar month on a phone takes the plate's side room, so a late mark keeps its size (theCalendarHasALegend.spec) */
 @media (max-width:600px){ .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .sheet > .sheet-body [data-calendar] .cal-month{ margin-inline:calc(-1 * var(--neu-sp-gap)) !important; } }
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) :is(.gk .view > h1.lt, .gk .view > .ltrow > .lt, .sheet > .sheet-body > .sheet-head strong){ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; line-height:var(--neu-sz-tap); }
