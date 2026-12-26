@@ -235,12 +235,11 @@
 .stagewrap[data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > :not(.listpane){ flex:1 1 0 !important; }
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > .listpane .view{ padding:var(--neu-sp-pad) !important; }
 .stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > .listpane[data-sn-host] .view{ padding-top:0 !important; }
-/* the + and ⋯ keys ride the name's line, above the list's scroller: held by the plate, the scroller cannot clip them */
-.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > .listpane[data-sn-host]{ position:relative; }
-.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > .listpane[data-sn-host] .view{ position:static !important; }
-.stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > .listpane[data-sn-host] .view > .ltrow{ position:absolute !important; top:0; right:var(--neu-sp-pad); }
-/* a plate that scrolls as a whole (Venue): a view inside it does not clip a second time, or the ⋯ walked to the name's line is cut off */
-.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk.gk-part .neu-bx-pane[data-sn-host] .view{ overflow:visible !important; }
+/* the + and ⋯ keys ride the name's line, above the scroller under it (the guests' list; Venue's view inside its pane): held by the
+   plate, the scroller cannot clip them and they add no scroll */
+.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk :is(.gsplit > .listpane, .neu-bx-pane:has(> .neu-bx-venue)){ position:relative; }
+.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk :is(.gsplit > .listpane, .neu-bx-venue) .view{ position:static !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-rail="1"] .gk :is(.gsplit > .listpane, .neu-bx-venue) .view > .ltrow{ position:absolute !important; top:0; right:var(--neu-sp-pad); }
 .stagewrap[data-neu][data-rail="1"] .gk[data-guests-kit] .listpane::before{ display:none !important; }
 /* People you're hiring: the list and the one opened beside it take the same two columns */
 .stagewrap[data-neu][data-neu][data-neu]:is([data-parts-beside="vendors"], [data-parts-beside="messages"])[data-rail="1"]{ --col-off:calc((100vw - min(100vw, var(--neu-sz-stageMax))) / 2);
