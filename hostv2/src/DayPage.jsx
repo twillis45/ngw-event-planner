@@ -10,7 +10,6 @@
 import NeuDayDial from './NeuDayDial.jsx';
 import { REMINDERS_LABEL } from './RemindersSheet.jsx';
 import { clock12, clock24 } from '@app/lib/clock';
-import { announce } from './neuAnnounce.js';
 import NeuScreenOff from './NeuScreenOff.jsx';
 import NeuDayMorning from './NeuDayMorning.jsx';
 import { NeuBoard, NeuDayList, useMatch } from './NeuVpDay.jsx';
@@ -24,7 +23,9 @@ import ContactLink from './ContactLink.jsx';
 import { ASK_COMPACT, CtaRow, Eyebrow, Grounding } from './parity/askKit';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { SCHEDULE_WORD, THE_SCHEDULE } from '@app/lib/scheduleWords';
-import { addMomentEdit, dayOfList, dayOfTickEdit, vendorArrivalEdit } from '@app/lib/dayOfEdits';
+import { addMomentEdit, cueReopenEdit, cuesDoneEdit, dayOfList, dayOfTickEdit, vendorArrivalEdit } from '@app/lib/dayOfEdits';
+import { doneOf } from '@app/lib/cueDone';
+import NEU_TOKENS from './neuTokens.json';
 import { coversWithWord } from '@app/lib/confirmedCovers';
 import { dayOfHero } from '@app/lib/dayOfHero';
 import { draftHelperBrief, draftParkingInstructions } from '@app/lib/doItForMe';
@@ -516,22 +517,27 @@ export default function DayPage(props) {
     };
   };
   const neuNowIdx = () => (nowCue ? Math.max(0, ros.findIndex((r) => r && (r === nowCue || (nowCue.id && r.id === nowCue.id)))) : 0);
-  // Done acts on the moment that is on: the key, the Return key and the board's key all write this one thing.
-  const markNowDone = () => {
-    if (nowCue && nowCue.id) {
-      patchEvent({ rosDone: { ...(event.rosDone || {}), [nowCue.id]: true } }, null);
-      announce('Marked done: ' + (nowCue.segment || 'this step') + '.');
-      if (!solemn && openCues.length === 1) feedback('magic');
-    }
+  // ONE DONE (owner 12/26/2026, "Close gaps and go with recommendations"): every Done on The Day writes through here:
+  // the moment's tick, the time it was tapped, and the toast with Undo. A second tap soon after is the same tap (the next
+  // moment slides under the finger), and a moment already done is never written again.
+  const lastDoneRef = useRef(-Infinity);
+  const sameTap = () => {
+    const t = performance.now();
+    if (t - lastDoneRef.current < NEU_TOKENS.input.repeatTapMs) return true;
+    lastDoneRef.current = t;
+    return false;
   };
-  markDoneRef.current = neuLive ? markNowDone : null;
-  // The board's own Done: the moment it shows as next, which is not always the one the clock is on.
-  const markDone = (cue) => {
-    if (!cue || !cue.id) return;
-    patchEvent({ rosDone: { ...(event.rosDone || {}), [cue.id]: true } }, null);
-    announce('Marked done: ' + (cue.segment || 'this step') + '.');
+  const markDone = (cue, words = 'Marked done: ') => {
+    if (!cue || !cue.id || doneOf(cue, event.rosDone) || sameTap()) return false;
+    const ed = cuesDoneEdit(event, [cue.id], words + (cue.segment || 'this step') + '.', new Date());
+    patchEvent(ed.patch, ed.msg);
     if (!solemn && openCues.length === 1) feedback('magic');
+    return true;
   };
+  // Done acts on the moment the screen shows (the dial's, when she has turned it), then comes back to now.
+  const shownCue = () => ros[liveIdx == null ? neuNowIdx() : liveIdx] || null;
+  const markShownDone = () => { if (markDone(shownCue())) setLiveIdx(null); };
+  markDoneRef.current = neuLive ? markShownDone : null;
   // Push the rest of the day: every open, timed moment moves later by the same minutes, a plain edit of the run of show.
   const pushRest = (mins) => {
     const pad = (n) => String(n).padStart(2, '0');
@@ -562,7 +568,7 @@ export default function DayPage(props) {
         <NeuDayDial trip={/trip|couple/i.test(String(event.type || ''))} ros={ros} dayIdx={shown} setDayIdx={setLiveIdx} done={event.rosDone || {}}
           nowMin={nowMin} minsOf={cueMins} startMin={parseStartMinutes(event.startTime)} live fmt12h={fmt12h} still={stageWide} />
         {shown !== nowIdx && <button type="button" className="neu-key neu-live-back" data-neu-live-back onClick={() => setLiveIdx(null)}>Back to now</button>}
-        <button type="button" className="cta neu-live-done" data-neu-live-done onClick={markNowDone}>{cueDoneLabel({ solemn, last: openCues.length === 1 })}</button>
+        <button type="button" className="cta neu-live-done" data-neu-live-done disabled={doneOf(shownCue(), event.rosDone)} onClick={markShownDone}>{cueDoneLabel({ solemn, last: openCues.length === 1 })}</button>
         {cuesAfterNow.slice(0, 2).map((c, i) => (
           <div className="neu-live-row" key={c.id || i} data-neu-live-next>
             <span className="neu-live-at">{c.time ? fmt12h(c.time) : ''}</span>
@@ -882,14 +888,7 @@ export default function DayPage(props) {
                       </p>
                     );
                   })()}
-                  <button className={'cta' + ((pathLitsTheList || (partsNew && !nowActive)) ? ' soft' : '')} style={{ marginTop: 6 }} onClick={() => {
-                    // Same single-truth write as ever: per-cue rosDone only; the
-                    // NOW cue re-derives, so this IS the advance.
-                    if (nowCue.id) {
-                      patchEvent({ rosDone: { ...(event.rosDone || {}), [nowCue.id]: true } }, null);
-                      if (!solemn && openCues.length === 1) feedback('magic');
-                    }
-                  }}>
+                  <button className={'cta' + ((pathLitsTheList || (partsNew && !nowActive)) ? ' soft' : '')} style={{ marginTop: 6 }} onClick={() => markDone(nowCue)}>
                     {cueDoneLabel({ solemn, last: openCues.length === 1 })}
                   </button>
                 </div>
@@ -919,7 +918,7 @@ export default function DayPage(props) {
                       // NOW card alone can't reach a cue whose time already passed.
                       <button className={'then-row' + (behind ? ' is-behind' : i === 0 ? ' is-next' : '')} key={r.id || i}
                         style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', borderBottom: '1px solid var(--carbon-line)', color: 'inherit', font: 'inherit', cursor: 'pointer' }}
-                        onClick={() => { if (r.id) patchEvent({ rosDone: { ...(event.rosDone || {}), [r.id]: true } }, 'Recorded: ' + String(r.segment || '').slice(0, 44) + '…'); }}>
+                        onClick={() => markDone(r, 'Recorded: ')}>
                         <span className="dot" aria-hidden="true" />
                         <span className="d" style={behind ? { color: 'var(--warn)', fontWeight: 800 } : i === 0 ? { color: 'var(--steel-soft)', fontWeight: 800 } : undefined}>
                           {behind ? 'Behind · ' + fmt12h(r.time || '') : i === 0 ? 'Next · ' + fmt12h(r.time || '') : fmt12h(r.time)}
@@ -1447,8 +1446,8 @@ export default function DayPage(props) {
                           const cue = cur;
                           // DAY-OF ONLY: write the per-cue done flag (event.rosDone; effectiveRos overlays it).
                           if (days === 0 && cue && cue.id) {
-                            patchEvent({ rosDone: { ...(event.rosDone || {}), [cue.id]: true } }, null);
-                            if (!solemn && dayIdx === ros.length - 1) feedback('magic');
+                            // Already done (walked again): step on without writing. A second tap of the same press does neither.
+                            if (doneOf(cue, event.rosDone) ? sameTap() : !markDone(cue)) return;
                           } else {
                             feedback(!solemn && dayIdx === ros.length - 1 ? 'magic' : 'act');
                           }
@@ -1502,8 +1501,12 @@ export default function DayPage(props) {
                           <button key={c.id} className={'then-row' + (done[c.id] ? ' is-done' : '')}
                             style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', borderBottom: '1px solid var(--carbon-line)', color: 'inherit', font: 'inherit', cursor: 'pointer' }}
                             aria-pressed={!!done[c.id]}
-                            onClick={() => patchEvent({ rosDone: { ...done, [c.id]: !done[c.id] }, ...(done[c.id] ? {} : { rosTicks: { ...(event.rosTicks || {}), [c.id]: ((event.rosTicks || {})[c.id] || 0) + 1 } }) },
-                              done[c.id] ? null : 'Handled: ' + String(c.segment || '').slice(0, 46) + '…')}>
+                            onClick={() => {
+                              if (sameTap()) return;
+                              if (done[c.id]) { patchEvent(cueReopenEdit(event, c.id).patch, null); return; }
+                              const ed = cuesDoneEdit(event, [c.id], 'Handled: ' + String(c.segment || '').slice(0, 46) + '…', new Date());
+                              patchEvent({ ...ed.patch, rosTicks: { ...(event.rosTicks || {}), [c.id]: ((event.rosTicks || {})[c.id] || 0) + 1 } }, ed.msg);
+                            }}>
                             <span className="dot" aria-hidden="true" />
                             <span className="d" style={{ minWidth: 54, color: 'var(--carbon-muted)' }}>ongoing</span>
                             <span>{c.segment}</span>

@@ -25,6 +25,7 @@
 //     different yes/no answers, neither in the base, keep `true`. An uncheck
 //     wins only when it is newer than the check: the check is in the base and
 //     the other side left it. Every other yes/no is an ordinary value;
+//   - STAMPS (FIRST_STAMPS): two times for one tap keep the earlier one;
 //   - PAID AND ESTIMATE ARE ONE UNIT per food item (foodLocked + foodReal): a
 //     Paid amount beats an estimate, an estimate never becomes Paid, and two
 //     different Paid amounts are the one true conflict — both are kept in
@@ -48,6 +49,8 @@ import { paidFromTyped } from './shoppingSpent';
 
 /** Maps whose values are checks ("bought", "done"). */
 export const CHECK_MAPS = ['foodGot', 'rosDone'];
+/** Maps of "when it was tapped": two stamps for one moment keep the first tap. */
+export const FIRST_STAMPS = ['rosDoneAt'];
 /** Lists of plain values that are sets. */
 export const SET_LISTS = ['helperLinkIds', 'briefSharedVendorIds', 'dateOptions'];
 /** What a guest's reply writes on her row (lib/guestMerge). */
@@ -190,6 +193,7 @@ function merge3(b, m, t, path, cx) {
   if (m === ABSENT || t === ABSENT) { collide(path, cx); return m === ABSENT ? t : m; }   // an edit beats a deletion
   if (isObj(m) && isObj(t)) return mergeMap(isObj(b) ? b : ABSENT, m, t, path, cx);
   if (listable(path, [b, m, t])) return mergeList(b === ABSENT || !Array.isArray(b) ? [] : b, m, t, path, cx);
+  if (path.length === 2 && FIRST_STAMPS.includes(path[0])) return m < t ? m : t;
   if (isCheck(path) && typeof m === 'boolean' && typeof t === 'boolean') return true;   // a check is a check
   collide(path, cx);
   return m;                           // the last writer: this device
