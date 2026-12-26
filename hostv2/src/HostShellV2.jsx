@@ -150,7 +150,7 @@ import { guestPathState, inviteSentLabel } from '@app/lib/guestPath';
 import NeuCalmEntry, { CALM_SEEN_KEY } from './NeuCalmEntry.jsx';
 import { splashStage } from './splash.js';
 import { liftSplash } from './splashLift.js';
-import { splashDue, markSplashShown } from './splashDue.js';
+import { splashDrawn, markSplashShown } from './splashDue.js';
 import NEU_TOKENS from './neuTokens.json';
 import NeuStuck, { STUCK_LABEL } from './NeuStuck.jsx';
 import { plateSectionsFor, RAIN_LABEL, rainSizedLabel, daysPlanLabel } from './plateSections.js';
@@ -1662,9 +1662,9 @@ export default function HostShellV2() {
   // A blue dot, the name forms around it, the cover lifts and the dot drops to the first screen's light. 'up' → 'leaving'
   // (the lift, src/splashLift.js) → 'gone' (unmounted). The app renders BENEATH it the whole time. Any tap or key ends it
   // early. It lives in this component only, so the guest and helper pages (routed in main.jsx) can never show it.
-  // Once a browser session and never on a day of the event (src/splashDue.js; the first paint reads the same rule). The stay
-  // cockpit hands the shell back in the same session (main.jsx __ngwEnterShell): the splash already played.
-  const [splash, setSplash] = useState(() => (typeof window !== 'undefined' && (window.__ngwNoSplash || !splashDue(window)) ? 'gone' : 'up'));
+  // Once a browser session and never on a day of the event (src/splashDue.js): the first paint decided, and this
+  // reads what it drew. The stay cockpit's page draws none, so the shell it hands back (main.jsx __ngwEnterShell) has none either.
+  const [splash, setSplash] = useState(() => (typeof window === 'undefined' || splashDrawn(window) ? 'up' : 'gone'));
   // THE CALM ENTRY (canvas 06 / QE; owner 12/9 1:45 PM): behind ?neu=1, once per visit, before the plan.
   const [calmOpen, setCalmOpen] = useState(() => { try { return sessionStorage.getItem(CALM_SEEN_KEY) !== '1'; } catch { return true; } });
   const closeCalm = useCallback(() => { setCalmOpen(false); try { sessionStorage.setItem(CALM_SEEN_KEY, '1'); } catch { /* a convenience only */ } }, []);

@@ -3,20 +3,22 @@
 import { describe, test, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { splashDue, markSplashShown, SPLASH_SHOWN_KEY } from '../src/splashDue.js';
+import { splashDue, splashDrawn, markSplashShown, SPLASH_SHOWN_KEY } from '../src/splashDue.js';
 import { splashBoot } from '../src/splashBoot.js';
-import { LS_LAST_EVENT } from '../src/storageKeys.js';
+import { LS_LAST_EVENT, LS_ACCOUNT_EVENTS } from '../src/storageKeys.js';
 import { LS_CUSTOMS } from '@app/lib/customEventStore';
 import vm from 'node:vm';
-import { splashBootJs } from '../splashBootBuild.mjs';
+import { createHash } from 'node:crypto';
+import { splashBootJs, splashBootFile } from '../splashBootBuild.mjs';
 
 const NOW = new Date('2026-12-14T09:00:00');
 const store = (seed = {}) => { const m = new Map(Object.entries(seed)); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) }; };
 const attrs = {};
-const win = ({ event, session = store(), search = '' } = {}) => ({
-  location: { search }, sessionStorage: session,
-  localStorage: store(event ? { [LS_LAST_EVENT]: 'e', [LS_CUSTOMS]: JSON.stringify([{ id: 'e', ...event }]) } : {}),
-  document: { documentElement: { setAttribute: (k, v) => { attrs[k] = v; } }, querySelector: () => null },
+const root = { setAttribute: (k, v) => { attrs[k] = v; }, hasAttribute: (k) => k in attrs, removeAttribute: (k) => { delete attrs[k]; } };
+const win = ({ event, others = [], account = [], last = 'e', session = store(), search = '' } = {}) => ({
+  location: { search, href: 'https://ngw.test/hostv2/' + search }, sessionStorage: session,
+  localStorage: store({ [LS_LAST_EVENT]: last, [LS_CUSTOMS]: JSON.stringify([...(event ? [{ id: 'e', ...event }] : []), ...others]), [LS_ACCOUNT_EVENTS]: JSON.stringify(account) }),
+  document: { documentElement: root, querySelector: () => null },
 });
 const drawn = (w) => { for (const k of Object.keys(attrs)) delete attrs[k]; splashBoot(w, NOW); return 'data-spl' in attrs; };
 
@@ -33,6 +35,24 @@ describe('the splash plays once a session, and never on event day', () => {
     expect(due({ date: '2026-12-14' })).toBe(false);
     expect(due({ date: '2026-12-13', endDate: '2026-12-15' })).toBe(false);
     for (const date of ['2026-12-13', '2026-12-15', '']) expect(due({ date }), date || 'no date').toBe(true);
+  });
+  // An alert's link (?event=, lib/eventLink) opens that plan, not the last one she had open; the app reads the link before it
+  // draws, so only the first paint can see it (review, 12/26/2026).
+  test('the event an alert links to is the one she lands on', () => {
+    const others = [{ id: 'today', date: '2026-12-14' }];
+    expect(splashDue(win({ event: { date: '2026-12-20' }, others, search: '?event=today' }), NOW)).toBe(false);
+    expect(splashDue(win({ event: { date: '2026-12-20' }, others, search: '?event=not-hers' }), NOW)).toBe(true);
+  });
+  test('a plan that came from her account counts, the same as one made here', () => {
+    expect(splashDue(win({ account: [{ id: 'acct', date: '2026-12-14' }], last: 'acct' }), NOW)).toBe(false);
+    expect(splashDue(win({ account: [{ id: 'acct', date: '2026-12-15' }], last: 'acct' }), NOW)).toBe(true);
+  });
+  test('storage that throws: it plays, and nothing breaks', () => {
+    const w = win();
+    for (const k of ['sessionStorage', 'localStorage']) Object.defineProperty(w, k, { get() { throw new Error('blocked'); } });
+    expect(drawn(w)).toBe(true);
+    markSplashShown(w);
+    expect(splashDrawn(w), 'a crash screen that starts the app again does not replay it').toBe(false);
   });
   test('the design-review hold still shows it', () => {
     expect(splashDue(win({ session: store({ [SPLASH_SHOWN_KEY]: '1' }), search: '?splashhold' }), NOW)).toBe(true);
@@ -54,10 +74,18 @@ describe('the splash plays once a session, and never on event day', () => {
     expect(js).not.toContain('process.');
     expect(js).not.toContain('ngw-hostv2-write-log');
   });
-  test('the rule is written once: both readers call it, and nobody else types the flag', () => {
+  test('the rule is asked once: the first paint decides, the app reads what it drew, and nobody else types the flag', () => {
     const src = fileURLToPath(new URL('../src/', import.meta.url));
     const read = (f) => readFileSync(src + f, 'utf8');
-    for (const f of ['splashBoot.js', 'HostShellV2.jsx']) expect(read(f), f).toMatch(/splashDue\(/);
+    expect(readdirSync(src).filter((f) => /\.jsx?$/.test(f) && f !== 'splashDue.js' && /splashDue\(/.test(read(f)))).toEqual(['splashBoot.js']);
+    expect(read('HostShellV2.jsx')).toMatch(/splashDrawn\(/);
     expect(readdirSync(src).filter((f) => /\.jsx?$/.test(f) && read(f).includes(`'${SPLASH_SHOWN_KEY}'`))).toEqual(['splashDue.js']);
+  });
+  // The offline worker answers a precached file from its cache by name, and its build id is made of names: an unhashed script
+  // would stay the old one beside a new app.
+  test('the first-paint script is named by its content', async () => {
+    const { fileName, source } = await splashBootFile();
+    expect(source).toBe(await splashBootJs());
+    expect(fileName).toBe(`assets/splash-boot-${createHash('sha256').update(source).digest('hex').slice(0, 8)}.js`);
   });
 });
