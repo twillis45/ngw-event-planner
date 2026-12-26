@@ -5,6 +5,7 @@
 # Referer and exception text as they are, so app/link_scrub.py cleans every
 # string of every event. These tests run the real SDK with a transport that
 # keeps what it is given: nothing is sent.
+import ast
 import json
 import pathlib
 import re
@@ -85,6 +86,45 @@ def test_an_error_carries_no_link_anywhere(client):
     sent = json.dumps(client.events)
     assert SECRET not in sent
     assert "reply=Yes" in sent and "RuntimeError" in sent
+
+
+@pytest.mark.parametrize("name", ["appid", "api_key", "key"])
+def test_a_third_party_key_in_an_outgoing_call_is_not_sent(client, name):
+    # The shape the SDK's httpx breadcrumb has: the query held on its own.
+    for query in (f"{name}={SECRET}&q=Austin", f"q=Austin&{name}={SECRET}"):
+        sentry_sdk.add_breadcrumb(category="httplib", data={"url": "https://api.example.test/x", "http.query": query})
+    sentry_sdk.capture_message("the call failed")
+    assert len(client.events) == 1
+    sent = json.dumps(client.events)
+    assert SECRET not in sent and "q=Austin" in sent
+
+
+def _query_names_the_server_sends():
+    """Keys of every `params` dict in app/: passed as params=, assigned, or added to."""
+    for path in (ROOT / "backend/app").rglob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text())):
+            dicts = []
+            if isinstance(node, ast.keyword) and node.arg == "params":
+                dicts = [node.value]
+            elif isinstance(node, ast.Assign):
+                for target in node.targets:
+                    if isinstance(target, ast.Name) and target.id == "params":
+                        dicts = [node.value]
+                    elif (isinstance(target, ast.Subscript) and isinstance(target.value, ast.Name)
+                          and target.value.id == "params" and isinstance(target.slice, ast.Constant)):
+                        yield target.slice.value
+            for d in dicts:
+                if isinstance(d, ast.Dict):
+                    yield from (k.value for k in d.keys if isinstance(k, ast.Constant))
+
+
+def test_every_credential_the_server_puts_in_a_query_is_listed():
+    from app.link_scrub import LINK_SECRETS
+
+    credential = re.compile(r"key|token|secret|appid|sig|password|auth", re.I)
+    sent = {n for n in _query_names_the_server_sends() if credential.search(n)}
+    assert {"appid", "api_key"} <= sent  # the reader still sees the calls
+    assert sorted(sent - set(LINK_SECRETS)) == []
 
 
 def test_a_transaction_carries_no_link(client):

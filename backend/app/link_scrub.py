@@ -11,6 +11,8 @@ LINK_SECRETS = [
     "docusign_access_token", "docusign_refresh_token",
     "access_token", "refresh_token", "token_hash", "code",
     "token", "provider_token", "provider_refresh_token",
+    # Third-party API keys that travel in a query string.
+    "appid", "api_key", "key",
 ]
 # Public routes whose secret is the third part, not the second.
 TWO_PART_ROUTES = ["questions/unsubscribe", "email/stop"]

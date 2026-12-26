@@ -117,7 +117,9 @@ describe('every capability link is stripped', () => {
     'docusign_access_token', 'docusign_refresh_token', 'access_token', 'refresh_token', 'token_hash', 'code',
     // Signed storage links and Google sign-in returns: Supabase writes these
     // names, our code never reads them, so no reader test can find them.
-    'token', 'provider_token', 'provider_refresh_token'];
+    'token', 'provider_token', 'provider_refresh_token',
+    // Third-party API keys sent in a query string (OpenWeather, openFDA, Maps).
+    'appid', 'api_key', 'key'];
 
   it.each(NAMES)('%s, in a query or a hash, through every hook', (name) => {
     const o = options();
@@ -189,7 +191,7 @@ describe('every capability link is stripped', () => {
   const NOT_SECRET = ['admin', 'answer', 'atab', 'auser', 'authdebug', 'debug', 'demo', 'devrole',
     'docusign_account_name', 'docusign_connected', 'docusign_expires_in', 'edit', 'elegant', 'email',
     'embed', 'enginePreview', 'event', 'event_id', 'fee_id', 'focus', 'from', 'guests',
-    'invite-preview', 'kind', 'micdebug', 'mode', 'name', 'neu', 'observatory', 'observe', 'open',
+    'invite-preview', 'keyword', 'kind', 'micdebug', 'mode', 'name', 'neu', 'observatory', 'observe', 'open',
     'palette', 'parts', 'pass_cancel', 'pass_paid', 'people', 'peoplefixture', 'q', 'qaSeed', 'reply',
     'shell', 'sim', 'slice', 'splashfull', 'splashhold', 'state', 'stripe_paid', 'tfs', 'theme', 'tid',
     'voice', 'welcome'];
@@ -209,6 +211,18 @@ describe('every capability link is stripped', () => {
     // The reader still sees the routing: each page link is found.
     expect(read).toEqual(expect.arrayContaining(['rsvp', 'g', 'vendor', 'helper', 'family', 'portal', 'intake']));
     expect([...new Set(read)].filter((n) => !LINK_SECRETS.includes(n) && !NOT_SECRET.includes(n))).toEqual([]);
+  });
+
+  // A key the app writes into an address (maps, weather) is never read back,
+  // so the reader test above cannot see it.
+  it('every credential-like parameter the app writes into an address is classified', () => {
+    const { LINK_SECRETS } = require('../sentry');
+    const written = ['src', 'hostv2/src'].flatMap((d) => files(path.join(ROOT, d)))
+      .filter((f) => /\.(m?js|jsx|tsx?)$/.test(f) && !f.endsWith(path.join('lib', 'sentry.js')))
+      .flatMap((f) => [...fs.readFileSync(f, 'utf8')
+        .matchAll(/[?&]([\w-]*(?:key|token|secret|appid|sig|password|auth)[\w-]*)=/gi)].map((m) => m[1]));
+    expect(written).toEqual(expect.arrayContaining(['key', 'appid']));
+    expect([...new Set(written)].filter((n) => !LINK_SECRETS.includes(n) && !NOT_SECRET.includes(n))).toEqual([]);
   });
 
   it('PostHog drops every one of them too', () => {
