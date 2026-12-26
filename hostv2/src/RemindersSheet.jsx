@@ -1,4 +1,4 @@
-// RemindersSheet — "Reminders in your calendar" (owner, 11/26/2026: "Yes" to
+// RemindersSheet — the calendar reminders (owner, 11/26/2026: "Yes" to
 // calendar reminders, "As rendered is fine"; 11/29/2026: the calendar renders,
 // gap 4). The day's timed moments as one calendar file with an alert on each
 // (lib/planCalendar dayRemindersIcs), so her phone reminds her with this app
@@ -15,6 +15,9 @@ export const hasDayReminders = (event, now = new Date()) => {
 };
 
 // showSource (?parts=new, Wave 2 group D): say what the count is made of.
+// The one name for this sheet and every row that opens it (owner 12/26/2026: it was cut on a phone as the longer name).
+export const REMINDERS_LABEL = 'Calendar reminders';
+
 export default function RemindersSheet({ event, now = new Date(), showSource = false }) {
   const [lead, setLead] = useState(10);
   let all = [];

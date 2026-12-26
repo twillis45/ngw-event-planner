@@ -157,7 +157,7 @@ test('the live day is uncluttered: the now card comes before the path, and the e
   await expect(more).toHaveCount(1);
   expect(await more.evaluate((d) => d.open)).toBe(false);
   await more.locator(':scope > summary').click();
-  await expect(more.getByText('Reminders in your calendar')).toBeVisible();
+  await expect(more.getByText('Calendar reminders')).toBeVisible();
 });
 
 test('the playbook nudge folds into "More for today"; the next moment stays in view, once', async ({ page }) => {

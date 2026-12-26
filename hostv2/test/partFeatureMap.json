@@ -3109,7 +3109,7 @@
    "id": "day-reminders-door",
    "part": "day",
    "home": "more",
-   "where": "⋯ row: Reminders in your calendar (opens remind, Wave 2 D5); on the live day under ?parts=new, in 'More for today'",
+   "where": "⋯ row: Calendar reminders (opens remind, Wave 2 D5); on the live day under ?parts=new, in 'More for today'",
    "anchor": {
     "file": "src/DayPage.jsx",
     "contains": "data-open-remind"
