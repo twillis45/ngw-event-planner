@@ -25,7 +25,7 @@ import { REPAST_SAMPLE_EVENT } from '@app/data/repastSampleEvent';
 // (same-origin on the deployed site — the production app writes 'ngw-events');
 // otherwise construct one from the Crab Feast playbook's real defaults.
 export let APP_EVENTS = [];
-try { APP_EVENTS = JSON.parse(localStorage.getItem('ngw-events')) || []; } catch { APP_EVENTS = []; }
+try { APP_EVENTS = JSON.parse(localStorage.getItem(LS_ACCOUNT_EVENTS)) || []; } catch { APP_EVENTS = []; }
 
 // LS_PATCH / LS_CUSTOM / eventArtworkFile / AVA_TINTS now live in inviteShared.js
 // and are RE-EXPORTED here, so every existing host-shell import keeps working and
@@ -77,7 +77,7 @@ export { LS_PATCH, LS_CUSTOM, eventArtworkFile, AVA_TINTS } from './inviteShared
 export { LS_CUSTOMS };
 // Last event the host was on — creation and switching write it, boot reads it,
 // so a reload lands back on the event they were working, not the first sample.
-import { LS_LAST_EVENT } from './storageKeys.js';
+import { LS_LAST_EVENT, LS_ACCOUNT_EVENTS } from './storageKeys.js';
 export { LS_LAST_EVENT };
 // The ids a new event is minted with live in lib/eventIds (owner, 11/26/2026: "start Create").
 export { mintEventId, mintRsvpToken } from '@app/lib/eventIds';

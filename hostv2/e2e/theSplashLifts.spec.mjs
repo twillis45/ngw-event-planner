@@ -265,6 +265,67 @@ test('the day after, it plays', async ({ page }) => {
   expect(await cover(page)).toBe(true);
 });
 
+// ONE DECISION (review, 12/26/2026): the first paint decides and the app reads what it drew, so the two cannot disagree.
+test('an alert that links to today\'s event: no cover, though the last plan she had open is a week away', async ({ page }) => {
+  await watch(page);
+  await boot(page);
+  await settled(page);
+  await page.evaluate((e) => {
+    const k = 'ngw-hostv2-custom-events'; localStorage.setItem(k, JSON.stringify([...JSON.parse(localStorage.getItem(k)), e]));
+    sessionStorage.removeItem('ngw-splash-shown');
+  }, PLAN({ id: 'spl-today', name: 'Block Party', date: NOW }));
+  await page.goto('?neu=1&event=spl-today');
+  expect(await cover(page), 'no cover').toBe(false);
+  await expect(page.getByText('Block Party').first(), 'it opened the linked event').toBeAttached();
+});
+
+test('the first paint\'s script never arrives: the plain dot, then the app, no late cover', async ({ page }) => {
+  await page.route('**/splash-boot*.js', (r) => r.abort());
+  await watch(page);
+  await boot(page);
+  expect(await cover(page)).toBe(false);
+  await expect(page.locator('[data-neu-calm-go]')).toBeVisible();
+});
+
+// THE COVER NEVER TRAPS THE APP: whatever goes wrong with it, the app is there and answers a tap.
+const opens = async (page) => {
+  await expect(page.locator('.splash')).toHaveCount(0, { timeout: 15_000 });
+  await expect(page.locator('#app')).not.toHaveAttribute('inert', /.*/);
+  await page.locator('[data-neu-calm-go]').click();
+  await expect(page.locator('[data-neu-calm]')).toHaveCount(0);
+};
+for (const [name, breakIt] of [
+  ['the lift throws', () => { const a = Element.prototype.animate; Element.prototype.animate = function (...x) { if (this.matches('.splash-lid')) throw new TypeError('no'); return a.apply(this, x); }; }],
+  ['a browser with no document.getAnimations', () => { delete Document.prototype.getAnimations; document.getAnimations = undefined; }],
+  ['the lift never finishes', () => { const a = Element.prototype.animate; Element.prototype.animate = function (...x) { const r = a.apply(this, x); if (this.matches('.splash-lid')) r.pause(); return r; }; }],
+  ['a tab opened in the background: no frame until it is looked at', () => {
+    const raf = window.requestAnimationFrame; const held = [];
+    window.requestAnimationFrame = (f) => held.push(f);
+    setTimeout(() => { window.requestAnimationFrame = raf; held.forEach((f) => raf(f)); }, 3000);
+  }],
+  ['storage is blocked', () => { for (const k of ['sessionStorage', 'localStorage']) Object.defineProperty(window, k, { get() { throw new DOMException('blocked', 'SecurityError'); } }); }],
+]) {
+  test(`never a trap: ${name}`, async ({ page }) => {
+    await watch(page);
+    if (name === 'storage is blocked') {
+      await page.addInitScript(breakIt);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto('?neu=1');
+      expect(await cover(page), 'with nothing to remember, it plays').toBe(true);
+      await expect(page.locator('.splash')).toHaveCount(0);
+      await expect(page.locator('#app')).not.toHaveAttribute('inert', /.*/);
+      return;
+    }
+    await boot(page);              // seeds the plan
+    await settled(page);
+    await page.addInitScript(breakIt);
+    await page.evaluate(() => sessionStorage.removeItem('ngw-splash-shown'));
+    await page.reload();
+    await up(page);
+    await opens(page);
+  });
+}
+
 for (const vp of [[390, 844], [1440, 900]]) {
   test(`with no date the dot lands on ${PICK_THE_DAY}, at ${vp[0]}x${vp[1]}`, async ({ page }) => {
     await record(page);
