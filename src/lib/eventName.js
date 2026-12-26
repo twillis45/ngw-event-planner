@@ -28,6 +28,10 @@ const WHEN_RUN = new RegExp(
   + '|(?:today|tonight|tomorrow)\\b)', 'i');
 // A date from here on: "June 5", "June 2027", "June the 5th", "the 5th".
 const MONTH_DATE = new RegExp(`^(?:(?:${MONTH_WORDS})\\.?\\s+(?:the\\s+)?(?:\\d{1,2}(?:st|nd|rd|th)?|\\d{4})|the\\s+\\d{1,2}(?:st|nd|rd|th))\\b`, 'i');
+// A date with no day number, or one counted by weeks: "early June", "Mid-June", "end of May", "second Saturday".
+const VAGUE_DATE = new RegExp(
+  `^(?:(?:early|mid|late)(?:\\s+in\\s+|\\s+|-)(?:${MONTH_WORDS})|(?:end|start|beginning|middle)\\s+of\\s+(?:${MONTH_WORDS})`
+  + `|(?:first|second|third|fourth|fifth|last)\\s+(?:${DAY_WORDS}|week(?:end)?))\\b`, 'i');
 // After one of these a month is a name or part of a phrase: "Aunt May", "Mark & May", "Fourth of July".
 const MONTH_NAME_LEAD = /^(?:aunt|auntie|uncle|cousin|grandma|grandpa|nana|miss|mr|mrs|ms|dr|&|and|of)\.?$/i;
 const WEEKDAY = new RegExp(`^(?:${DAY_WORDS})$`, 'i');
@@ -35,12 +39,16 @@ const PART_OF_DAY = new RegExp(`^(?:${PARTS_OF_DAY})$`, 'i');
 // A weekday after one of these is a name ("Taco Tuesday"), whatever the date.
 const NAMED_WEEKDAY_LEAD = /^(?:taco|easter|palm|good|black|fat|holy|super)$/i;
 // Words that only lead into a date ("early June", "the week of June 5"): they leave with it.
-const DATE_LEAD = /^(?:early|mid|late|sometime|around|the|end|start|beginning|middle|week|weekend|spring|summer|fall|autumn|winter)$/i;
+const DATE_LEAD = /^(?:early|mid|late|sometime|around|the|end|start|beginning|middle|week|weekend|noon|midday|midnight)$/i;
+// A season is her person's name too ("Aunt Summer"): see where it is taken as part of the date.
+const SEASON = /^(?:spring|summer|fall|autumn|winter)$/i;
 const OF_LEAD = /^(?:end|start|beginning|middle|week|weekend)$/i;
 const GATHERING = /^(?:party|gathering|get-together)$/i;
 // "sun", "mon"… for a "YYYY-MM-DD" date.
 const shortWeekday = (date) => new Date(date).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }).toLowerCase();
 const titleCase = (words) => words.map((w, i) => (i > 0 && SMALL.test(w) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
+
+const MAX_WORDS = 5;
 
 // The phrase her sentence opens with, title-cased, and whether it says WHOSE
 // event it is ("Aunt Rosa's Thanksgiving Dinner"): a possessive before the
@@ -55,40 +63,47 @@ function phraseOf(sentence, occasion, date = '') {
   let i = 0;
   while (i < words.length && LEAD.test(words[i].replace(/[,.;:!?]+$/, ''))) i += 1;
   const out = [];
-  let whose = false;
+  let whoseAt = -1;
   const start = i;
-  for (; i < words.length && out.length < 5; i += 1) {
+  for (; i < words.length; i += 1) {
     const raw = words[i];
     const w = raw.replace(/[,.;:!?()]+$/, '');
     if (!w || STOP.test(w) || /\d/.test(w)) break;
     // A possessive that is part of the occasion's own name ("New Year's Eve") is not a person: the phrase runs through it.
     if (/['’]s$/i.test(w) && !names(w)) {
       if (out.some(names)) break;
-      whose = true;
+      whoseAt = out.length;
     }
     out.push(w);
     if (raw !== w) break;   // punctuation ends the phrase
   }
   // ── WHERE A NAME ENDS (one rule, 12/26/2026): where her date begins. The date begins at a month with its number,
-  // "the 5th", today/tonight/tomorrow, or a weekday with a date or part of day right after the occasion, and it takes
+  // "the 5th", "early June", "second Saturday", today/tonight/tomorrow, or a weekday with a date or part of day right after the occasion, and it takes
   // the words that only lead into it. Only AFTER the occasion: "Sunday brunch" keeps its day.
   const heads = (w) => names(w) || GATHERING.test(w);
   const ofLead = (j) => /^of$/i.test(out[j - 1]) && j > 1 && OF_LEAD.test(out[j - 2]);
+  // A season leads into the date after another such word ("early Summer"), or typed small and not after a person word.
+  const seasonLead = (j) => SEASON.test(out[j - 1])
+    && (DATE_LEAD.test(out[j - 2]) || (out[j - 1] === out[j - 1].toLowerCase() && (!MONTH_NAME_LEAD.test(out[j - 2]) || ofLead(j - 1))));
   let cut = 1;
   for (; cut <= out.length; cut += 1) {
     const rest = words.slice(start + cut).join(' ');
     const prev = out[cut - 1];
     if (MONTH_DATE.test(rest) && (!MONTH_NAME_LEAD.test(prev) || ofLead(cut))) break;
+    if (VAGUE_DATE.test(rest)) break;
     if (cut < out.length && names(prev) && !(NAMED_WEEKDAY_LEAD.test(prev) && WEEKDAY.test(out[cut])) && WHEN_RUN.test(rest)) break;
   }
   if (cut <= out.length) {
     while (cut > 1) {
       if (ofLead(cut)) cut -= 2;
-      else if (DATE_LEAD.test(out[cut - 1]) && !names(out[cut - 1])) cut -= 1;
+      else if ((DATE_LEAD.test(out[cut - 1]) || seasonLead(cut)) && !names(out[cut - 1])) cut -= 1;
       else break;
     }
     out.length = Math.max(cut, 1);
+    if (out.length > 1 && out[out.length - 1] === '&') out.pop();
   }
+  // The five-word limit comes after her date is found, so a date past the fifth word still ends the name.
+  if (out.length > MAX_WORDS) out.length = MAX_WORDS;
   // A weekday that is not her date's is never in the name: "brunch party Sunday Dec 30" is a Wednesday.
   if (date) {
     let k = out.length - 1;
@@ -98,7 +113,7 @@ function phraseOf(sentence, occasion, date = '') {
   }
   if (!out.length || (occ.length && !out.some(names))) return { phrase: '', whose: false };
   // "Aunt Rosa's" alone is whose, not what: the occasion must follow it.
-  return { phrase: titleCase(out), whose: whose && !/['’]s$/i.test(out[out.length - 1]) };
+  return { phrase: titleCase(out), whose: whoseAt >= 0 && whoseAt < out.length && !/['’]s$/i.test(out[out.length - 1]) };
 }
 
 /** The occasion phrase her sentence opens with, title-cased; '' when none. */

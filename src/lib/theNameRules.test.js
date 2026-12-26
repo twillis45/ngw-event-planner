@@ -46,3 +46,45 @@ describe('a weekday that is not her date is not in the name', () => {
     expect(eventNameFrom({ sentence, milestoneName, date }).name).toBe(name);
   });
 });
+
+// Fourth review (12/26/2026): a season can be her person's name, and the words that only lead into a date leave with it.
+describe('a season typed as a name is kept', () => {
+  const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
+  const HEADS = [['wedding Bob &', 'Wedding', 'Wedding Bob &'], ['birthday Aunt', 'Birthday', 'Birthday Aunt'],
+    ['baby shower', 'Baby Shower', 'Baby Shower'], ['birthday Cousin', 'Birthday', 'Birthday Cousin']];
+  it.each(HEADS.flatMap(([head, occ, name]) => SEASONS.flatMap((s) => ['June 5', 'October 2027'].map((d) => [`${head} ${s} ${d}`, occ, `${name} ${s}`]))))('%s', (sentence, milestoneName, name) => {
+    expect(eventNameFrom({ sentence, milestoneName }).name).toBe(name);
+  });
+  it('a name said all small after a person word is still a name', () => {
+    expect(eventNameFrom({ sentence: 'wedding bob & summer june 5', milestoneName: 'Wedding' }).name).toBe('Wedding Bob & Summer');
+  });
+  it('a name never ends in "&"', () => {
+    expect(eventNameFrom({ sentence: 'wedding Bob & June 5 2027', milestoneName: 'Wedding' }).name).not.toMatch(/&$/);
+  });
+  it.each(['brunch summer June 5', 'brunch end of summer June 5', 'brunch early Summer June 5'])('a season that leads a date leaves: %s', (sentence) => {
+    expect(eventNameFrom({ sentence, milestoneName: 'Brunch' }).name).toBe('Brunch');
+  });
+});
+
+describe('no word that only led into her date is left behind', () => {
+  const ORDINAL_RUNS = ['first', 'second', 'third', 'fourth', 'last'].flatMap((o) => ['weekend of June 5', 'weekend June 2027', 'Saturday June 12', 'week of June 5', 'weekend in June'].map((t) => `${o} ${t}`));
+  const VAGUE = ['Early June', 'early June', 'Mid-June', 'mid June', 'Late October', 'End of June', 'the end of June', 'start of May', 'the last weekend in June', 'noon June 5', 'midnight Dec 31'];
+  const HEADS = [['brunch', 'Brunch', 'Brunch'], ['birthday Sam', 'Birthday', 'Birthday Sam']];
+  it.each(HEADS.flatMap(([head, occ, name]) => [...ORDINAL_RUNS, ...VAGUE].map((w) => [`${head} ${w}`, occ, name])))('%s', (sentence, milestoneName, name) => {
+    expect(eventNameFrom({ sentence, milestoneName }).name).toBe(name);
+  });
+  it.each([
+    ['birthday John the Third', 'Birthday', 'Birthday John the Third'],
+    ['birthday Aunt June', 'Birthday', 'Birthday Aunt June'],
+    ['Black Friday brunch', 'Brunch', 'Black Friday Brunch'],
+    ['dinner Second Sunday', 'Sunday Dinner', 'Dinner'],
+  ])('%s', (sentence, milestoneName, name) => {
+    expect(eventNameFrom({ sentence, milestoneName }).name).toBe(name);
+  });
+});
+it('a name is not left ending in "&" when what followed it was her date', () => {
+  expect(eventNameFrom({ sentence: 'wedding Bob & the week of June 5', milestoneName: 'Wedding' }).name).toBe('Wedding Bob');
+});
+it.each(['the week of June 5', 'the first weekend of June', 'early in June 5', 'the end of June'])('the five-word limit does not stop the date being found: %s', (when) => {
+  expect(eventNameFrom({ sentence: `graduation party Sam ${when}`, milestoneName: 'Graduation' }).name).toBe('Graduation Party Sam');
+});
