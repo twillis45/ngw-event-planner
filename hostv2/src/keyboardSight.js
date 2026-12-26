@@ -28,6 +28,9 @@
 // A NEW WIDTH WITH THE KEYBOARD UP (a turn, a split view) has no height on
 // record. The width it came from stands for it, until the keyboard is seen to
 // go: the visible area gains a keyboard's worth and nothing is covered.
+// Only while the visible area is shorter than that width's whole height was: at
+// that height or more, the keyboard may have gone in the same event, so nothing
+// is borrowed (a turn that leaves that much room loses the keyboard state).
 //
 // Nothing changes on blur: a tap on a suggestion blurs the field first, and a
 // layout that moved then would move the row out from under the finger. The
@@ -107,7 +110,8 @@ export function watchKeyboardSight(win = typeof window === 'undefined' ? null : 
     const width = root.clientWidth;
     const h = visible();
     // A turn with the keyboard up (see the header): the old width is this way up's height.
-    if (lastWidth && width !== lastWidth && !tallest.has(width) && root.hasAttribute(KEYBOARD_ATTR)) { tallest.set(width, lastWidth); lowest.set(width, h); }
+    const turned = lastWidth && width !== lastWidth && !tallest.has(width) && root.hasAttribute(KEYBOARD_ATTR);
+    if (turned && h + 0.5 < tallest.get(lastWidth)) { tallest.set(width, lastWidth); lowest.set(width, h); }
     lastWidth = width;
     if (lowest.has(width)) {
       // The stand-in can be taller than the real screen (a split view, a phone's own bars): the real height replaces it.

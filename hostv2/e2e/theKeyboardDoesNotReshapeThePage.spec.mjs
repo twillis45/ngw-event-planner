@@ -170,7 +170,8 @@ test('create with a very long sentence: typing at its start keeps the typed line
 
 // ── THE KEYBOARD CLOSES ON A WIDTH THAT ONLY HAS A STAND-IN HEIGHT ───────────
 // A new width with the keyboard up borrows the old width as its height. A split view is not a turn, and a phone's own bars
-// make a turned screen shorter than that: once the keyboard closes, the field still focused, the state goes.
+// make a turned screen shorter than that: once the keyboard closes, the field still focused, the state goes. So too when the
+// width changes and the keyboard closes in the SAME event.
 const NARROWED = [
   ['split view', { w: 1210, h: 834, kb: 430 }, { w: 600, h: 834, kb: 430 }],
   ['phone turned upright', { w: 844, h: 390, kb: 200 }, { w: 390, h: 664, kb: 364 }],
@@ -187,6 +188,22 @@ test('a new width with the keyboard up, then the keyboard closes and the field k
       await keyboard(page, to, mode, to.kb);
       expect(await up(), 'premise: the keyboard is up on the new width').toBe(true);
       await keyboardAway(page, to, mode, { keepFocus: true });
+      await expect(field).toBeFocused();
+      expect.soft(await up(), 'keyboard closed').toBe(false);
+      await keyboard(page, to, mode, to.kb);
+      expect.soft(await up(), 'and it opens again').toBe(true);
+    } finally { await ctx.close(); }
+  });
+  for (const [name, from, to] of NARROWED) for (const mode of ['resize', 'overlay']) await test.step(`${name} and the keyboard closes in one event, ${mode}`, async () => {
+    const { ctx, page, field } = await openCreate(browser, from.w, from.h);
+    const up = () => page.evaluate(() => document.documentElement.hasAttribute('data-kb'));
+    try {
+      await field.focus();
+      await keyboard(page, from, mode, from.kb);
+      expect(await up(), 'premise: the keyboard is up').toBe(true);
+      // Over the page, the strip is uncovered without an event of its own: the width's resize carries both.
+      if (mode === 'overlay') await page.evaluate(() => { delete window.visualViewport.height; });
+      await keyboardAway(page, to, 'resize', { keepFocus: true });
       await expect(field).toBeFocused();
       expect.soft(await up(), 'keyboard closed').toBe(false);
       await keyboard(page, to, mode, to.kb);
