@@ -59,12 +59,28 @@ function SentenceKey({ k, text, lit, on, onTap }) {
 }
 
 // An answer card under the sentence: a raised key with a light (lit when it is the saved answer) and a quiet line.
-function Choice({ label, sub, on, lightOn, onTap, data }) {
+function Choice({ label, sub, on, lightOn, onTap, data, line }) {
   return (
-    <button type="button" className={'neu-g-choice' + (on ? ' is-on' : '')} aria-pressed={on} onClick={onTap} {...data}>
+    <button type="button" className={'neu-g-choice' + (on ? ' is-on' : '') + (line ? ' is-line' : '')} aria-pressed={on} onClick={onTap} {...data}>
       <i className={'neu-light ' + (on || lightOn ? 'is-now' : 'is-open')} aria-hidden="true" />
       <span className="neu-g-choice-l">{label}</span>{sub && <span className="neu-g-choice-s">{sub}</span>}
     </button>
+  );
+}
+
+/** "Which Maria replied?" (owner: "Build it", 12/26/2026). The words are lib/guestEdits whichRepliedAsk's; a tap answers it, with Undo. */
+export function WhichReplied({ q, pick }) {
+  return (
+    <div className="neu-g-which" data-which={q.rowId} role="group" aria-label={q.heading}>
+      {q.of > 1 && <p className="neu-g-fine">{q.n} of {q.of}</p>}
+      <h2 className="neu-bx-ask">{q.heading}</h2>
+      <p className="neu-g-ask">{q.said}</p>
+      {q.note && <p className="neu-g-fine" data-which-note>“{q.note}”</p>}
+      <div className="neu-g-choices is-col">
+        {q.choices.map((c) => <Choice key={String(c.id)} line label={c.label} sub={c.sub} onTap={() => pick(c.id)} data={{ 'data-which-pick': c.id || 'else' }} />)}
+      </div>
+      <p className="neu-g-fine">{q.saved}</p>
+    </div>
   );
 }
 
@@ -334,6 +350,7 @@ export default function NeuGuestsBody({ p }) {
   return (
     <div className="neu-g" data-neu-guests>
       {!p.inPair && !selecting && <GuestStepLights steps={steps} />}
+      {!p.inPair && p.ask && <WhichReplied {...p.ask} />}
       {asking && <GuestSentence ev={ev} qs={qs} count={count} setCount={setCount} save={save} />}
       {/* F1 (Guests round 1): the room and the add box stay under a waiting question. */}
       {(!asking || (byName && named > 0)) && (<>

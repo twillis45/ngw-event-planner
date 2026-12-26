@@ -35,7 +35,7 @@ import { AskColumn, Eyebrow, BigValue, BigValueInput, GuideLine, Grounding, CtaR
 import { PeopleHero, AttendanceDecision, StillUnknown, OneMove, GetResponses, PeopleRail, SectionHead } from './PeopleSurface';
 import { eventPlan, applicableReadinessAxes } from '@app/CommandCenter';
 import { replyLinkUrl, emailInviteTo, invitesReachedEdit, inviteSentFields, emailNudgeTo, nudgedEdit, linkSharedFields, markedSentFields } from '@app/lib/inviteSend';
-import { countEdit, modeEdit, addNamesEdit, rsvpEdit, removeGuestEdit, replyByEdit, lockCountEdit, lockHeadcountEdit, reopenCountEdit, guestFieldEdit, guestsFieldEdit, mealEdit, kidsAddedLine, toldEdit, MEAL_PICKS, guestListCsv, replyAlertsEdit } from '@app/lib/guestEdits';
+import { countEdit, modeEdit, addNamesEdit, rsvpEdit, removeGuestEdit, replyByEdit, lockCountEdit, lockHeadcountEdit, reopenCountEdit, guestFieldEdit, guestsFieldEdit, mealEdit, kidsAddedLine, toldEdit, MEAL_PICKS, guestListCsv, replyAlertsEdit, sameGuestEdit } from '@app/lib/guestEdits';
 import { guestMeal, plusOneMeal } from '@app/lib/guestMeal';
 import { saveCustomEvents, patchSavedEvent, exportCustomEvents, listBackups, restoreBackup, importCustomEvents, durabilityStatus, readCustomEvents } from '@app/lib/customEventStore';
 import { buildCrabProcurement } from '@app/lib/procurement';
@@ -433,7 +433,7 @@ import { helperMessageFor, helperReach, helperLinkPatch, helperLinkNotice, helpe
 import { appEmailWords, messageEmailResult } from '@app/lib/appEmail';
 import PolicyLinks from './PolicyLinks.jsx';
 import { VersionAndWhatsNew } from './WhatsNew.jsx';
-import { mergeGuestReplies, replyFromServerRow, confirmSameGuest, keepSeparateGuest, sameGuestAskLine, renamedGuestPatch } from '@app/lib/guestMerge';
+import { mergeGuestReplies, replyFromServerRow, confirmSameGuest, keepSeparateGuest, askedGuests, sameGuestAskLine, renamedGuestPatch } from '@app/lib/guestMerge';
 import { importPreview, importApplyEdit, importUndoEdit, importPlatformLabel } from '@app/lib/guestImport';
 import { MAX_DATE_OPTIONS, dateOptionsOf, datePollTally, dateOptionPatch, nextDateOptionId } from '@app/lib/datePoll';
 
@@ -31469,9 +31469,17 @@ export default function HostShellV2() {
                   {/* A SHORT NAME IS ASKED ABOUT, NEVER ASSUMED (owner ruling,
                       11/5/2026): a reply signed "eve" came in as its own row; when
                       exactly one guest could be her, the host decides. */}
-                  {(event.guests || []).filter((g) => g && g.maybeSameAs).map((row) => {
-                    const who = (event.guests || []).find((g) => g && g.id === row.maybeSameAs);
+                  {(event.guests || []).map((row) => {
+                    const asked = askedGuests(event.guests, row);
+                    const who = asked[0];
                     if (!who) return null;
+                    // Two or more it may be (12/26/2026): one button each, by the shared builder.
+                    if (asked.length > 1) return (
+                      <div className="card" role="group" aria-label={'Which ' + row.name + ' replied?'} key={'same-' + row.id}>
+                        <p className="grounding">A reply came in signed “{row.name}”. Which one is it?</p>
+                        {[...asked, { id: false, name: 'Someone else' }].map((g) => <Fragment key={String(g.id)}><button className="mini" onClick={() => { const e = sameGuestEdit(event, row.id, g.id); patchEvent(e.patch, e.msg); }}>{g.name}</button>{' '}</Fragment>)}
+                      </div>
+                    );
                     return (
                       <div className="card" role="group" aria-label={'Is ' + row.name + ' ' + who.name + '?'} key={'same-' + row.id}>
                         <p className="grounding">A reply came in signed “{row.name}”. Is that {who.name}?</p>

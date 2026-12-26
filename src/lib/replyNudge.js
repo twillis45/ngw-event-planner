@@ -26,6 +26,7 @@ import { guestWasInvited, TEXTED_BY_YOU } from './inviteBatch';
 import { showsReplyTracking } from './guestMode';
 import { daysUntil, isPastEvent, localISO, rsvpDeadlineFor } from './dates';
 import { emailStatus } from './messageTimeline';
+import { askedIds } from './guestMerge';
 
 /** Nobody is nudged twice inside this many calendar days. */
 export const NUDGE_GAP_DAYS = 3;
@@ -69,6 +70,9 @@ export function nudgeRecipients(event, now, { only } = {}) {
   if (!event || !showsReplyTracking(event)) return out;
   const guests = Array.isArray(event.guests) ? event.guests : [];
   const onlyList = Array.isArray(only) ? new Set(only) : null;
+  // A reply is waiting on the host's "which one?" (owner, 12/26/2026): whoever
+  // it may be stays out of a group nudge until she picks.
+  const mayHaveReplied = new Set(guests.flatMap(askedIds));
   // THE SHARED LINK (owner, 12/3/2026: "Texts now, email later"). Out with no
   // per-guest record (a send stamp, or a reply, which proves it went out): the
   // whole list had the host's link. Those guests are nudged by text from her
@@ -89,6 +93,7 @@ export function nudgeRecipients(event, now, { only } = {}) {
     if (!(recorded || (byLink && !g.contactAddedAt))) continue;
     out.invited += 1;
     if (rsvpHasResponded(g)) { out.answered += 1; continue; }
+    if ((only == null || onlyList) && mayHaveReplied.has(g.id)) continue;
     if ((only == null || onlyList) && nudgedRecently(g, now)) { out.recentlyNudged += 1; out.recentAt.push(timeOf(g.nudgedAt)); continue; }
     const email = String(g.email || '').trim();
     const phone = digitsOf(g.phone);

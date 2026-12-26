@@ -16,7 +16,7 @@ import { BxPair, BxPane } from './NeuBx.jsx';
 import { sliceExtents } from '@app/lib/sliceFloor';
 import { replyFilterApplies } from '@app/lib/guestReplyFilter';
 import { ReplyKey, REPLY_TILES } from './NeuReplyKeys.jsx';
-import { GuestPathRows } from './NeuGuests.jsx';
+import { GuestPathRows, WhichReplied } from './NeuGuests.jsx';
 
 const GAP = 2;   // degrees of empty ring between two arcs
 
@@ -91,9 +91,10 @@ function KeyLine({ hasFind }) {
 
 export default function NeuGuestsPair({ p }) {
   const { ev, save, counts, of, named, replyKey, setReplyKey, toNudge, listEl, detailEl, onNudge, nudgeLabel, keyAction, chrome, status, sheetsEl, barEl, selecting, onDone,
-    onInvite, inviteVal, openAnswers, answersLine, hasFind } = p;
+    onInvite, inviteVal, openAnswers, answersLine, hasFind, ask } = p;
   // THE PAGE'S ONE ACTION IS IN THE TOP BAR (UX_13 §2), where the iPad puts it; selecting, a plain Done takes its place. The same `.action` the kit's tablet bar uses, so it sits where it did.
-  const act = selecting ? null : toNudge && nudgeLabel ? { label: nudgeLabel, go: onNudge, attr: 'data-gp-nudge' } : keyAction ? { label: keyAction.label, go: keyAction.go, attr: 'data-gp-key' } : null;
+  // A "which one replied?" question holds the right plate, and the page's action steps aside while it is up (owner 12/26/2026).
+  const act = selecting || (ask && !detailEl) ? null : toNudge && nudgeLabel ? { label: nudgeLabel, go: onNudge, attr: 'data-gp-nudge' } : keyAction ? { label: keyAction.label, go: keyAction.go, attr: 'data-gp-key' } : null;
   return (<>
     <main className="view" data-view="guests">
       {chrome}
@@ -104,10 +105,10 @@ export default function NeuGuestsPair({ p }) {
           <Summary selecting={!!selecting} filterable={!!setReplyKey && replyFilterApplies(named)} replyKey={replyKey} setReplyKey={setReplyKey} counts={counts} of={of} />
           <div className="neu-gp-room" data-gp-list>{listEl}</div>
         </BxPane>
-        <BxPane label={selecting ? 'Selected guests' : 'Updates and questions'} data-gp-pane="updates">
+        <BxPane label={selecting ? 'Selected guests' : ask && !detailEl ? ask.q.heading : 'Updates and questions'} data-gp-pane="updates">
           {/* The plate's content scrolls in one box and the keyboard line is the foot beneath it, so the plate has two children with one gap (no auto margin to read as a hole). */}
           <div className="neu-gp-up">
-            {selecting ? barEl : detailEl ? <div className="neu-gp-detail" data-gp-detail>{detailEl}</div> : (
+            {selecting ? barEl : detailEl ? <div className="neu-gp-detail" data-gp-detail>{detailEl}</div> : ask ? <WhichReplied {...ask} /> : (
               <>
                 <h2 className="neu-bx-ask">Updates and questions</h2>
                 <div className="neu-gp-updates" data-gp-updates><UpdatesPage key={ev.id} ev={ev} save={save} nav={null} status={null} /></div>
