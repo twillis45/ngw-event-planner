@@ -61,3 +61,16 @@ test('trip bookings: a business that starts like an airline gets no airline\u201
   await expect(contacts.locator('[data-contact="booking:v1"]')).toBeVisible();
   for (const id of ['v1', 'v2']) await expect(contacts.locator(`[data-contact="booking:${id}"] a`)).toHaveCount(0);
 });
+
+test('your money: the over-budget row opens something', async ({ page }) => {
+  await boot(page, { ...BRUNCH, totalBudget: 600 });
+  await openSectionByName(page, 'Your money');
+  const row = page.locator('[data-parts-kit="money"] [data-part-rows="risks"] [data-row]', { hasText: /over your budget/ });
+  await expect(page.locator('.sheet')).toHaveCount(0);
+  await tap(row);
+  await expect(page.locator('.sheet')).toBeVisible();
+  // and closing it comes back to Your money, not the plan
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.sheet')).toHaveCount(0);
+  await expect(page.locator('[data-parts-kit="money"]')).toBeVisible();
+});

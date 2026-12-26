@@ -18312,7 +18312,12 @@ export default function HostShellV2() {
             // part hands over to (DoneCard, ?neu=1), never a guess.
             planNext: queue[0] ? { title: titleOf(queue[0]), reason: reasonOf(queue[0]) || '' } : null,
             then: acts.slice(1).map(({ a }) => ({ title: titleOf(a), reason: reasonOf(a), go: openAction(a) })),
-            risks: mine(worries).map(({ a }) => ({ title: (() => { try { return worryLabel(a && a.title, { wide: true }); } catch { return titleOf(a); } })(), reason: reasonOf(a), go: () => { if (!(a.route && routeSheet(a.route))) setSheet({ kind: 'risks', from: here }); } })),
+            // A row that routes to the page it is on ("Expected costs are ... over your budget" on Your money) opens that part's
+            // full sheet, one tap down, as the "Then, in order" rows do: routed plainly it re-opened the same page (12/25/2026).
+            risks: mine(worries).map(({ a }) => ({ title: (() => { try { return worryLabel(a && a.title, { wide: true }); } catch { return titleOf(a); } })(), reason: reasonOf(a), go: () => {
+              const r = a.route ? resolveRoute(a.route) : null;
+              if (!(r && routeSheet(a.route, partOf({ kind: r.kind }) === part ? { legacy: true, from: here } : undefined))) setSheet({ kind: 'risks', from: here });
+            } })),
           };
         };
         return (
