@@ -130,7 +130,8 @@ for (const [vp, theme] of [[[390, 844], 'dark'], [[390, 844], 'light'], [[820, 1
     const s = await lifted(page);
     expect(s.lid.duration).toBe(D.coverLift);
     expect(s.lid.props).toContain('transform');
-    expect(s.lid.at - s.upAt, 'held before it lifts').toBeGreaterThanOrEqual(D.splashHold - 50);
+    // the pinned clock's shim serves performance.now, and reads up to a tenth short on a loaded machine
+    expect(s.lid.at - s.upAt, 'held before it lifts').toBeGreaterThanOrEqual(D.splashHold - 150);
     const flown = s.frames.filter((f) => f.fly);
     expect(flown.length, 'the dot flew, frame by frame').toBeGreaterThan(5);
     const led = await centerOf(page, '[data-neu-calm-go] .neu-led');
