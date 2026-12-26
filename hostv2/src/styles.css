@@ -811,7 +811,12 @@ h2.ask .ask-keep{ white-space:nowrap; }
    viewport's bottom edge, the exact same failure class this reservation exists
    to prevent, just not enough of it. 8px of real, deliberate slack instead of a
    boundary tuned to the sub-pixel. */
-.escreen.on{ display:flex; flex-direction:column; flex-shrink:0; min-height:calc(100cqh - 72px - env(safe-area-inset-bottom,0px)); }
+.escreen.on{ display:flex; flex-direction:column; flex-shrink:0; min-height:calc(100cqh - var(--first-screen-reserve) - env(safe-area-inset-bottom,0px)); }
+/* THE HANDLE STAYS IN THE FIRST VIEWPORT UNDER ANYTHING (owner 12/26/2026): the reserve assumed little sits above the screen; a two-line
+   weather alert there pushed the handle past the fold (795 in a 768 window, only on days whose name wraps it). Where a handle is drawn, the
+   reserve is never less than what is measured above the screen (--first-screen-above, the shell) plus the handle's own box. */
+.hero.elegant{ --first-screen-reserve:72px; }
+.hero.elegant:has(.efold){ --first-screen-reserve:max(72px, calc(var(--first-screen-above, 0px) + var(--efold-lead) + var(--efold-pad) + var(--efold-grab-h))); }
 /* HERO CENTERING DOCTRINE: the ask+action cluster centers in the space between the eyebrow and
    the foot progress, at ANY content length. .ecenter is invisible (display:contents) outside
    elegant; inside, it's a flex:1 column that justify-centers its content. */
@@ -852,10 +857,11 @@ h2.ask .ask-keep{ white-space:nowrap; }
 .app.app-elegant{ container-type:size; } /* its glow became --canvas-glow (design batch 3, 11/21/2026), which .app paints on every stage */
 /* GRABBABLE fold cue (host "make grabber grabable"): a real button — cursor grab, the handle
    brightens on hover/active; tap scrolls to the see-all. */
-.efold{ margin-top:4px; display:flex; flex-direction:column; align-items:center; gap:9px; padding:10px 0 12px;
+.hero.elegant{ --efold-lead:4px; --efold-pad:10px; --efold-grab-h:5px; }   /* the handle's own box, read by .efold and by the first screen's reserve */
+.efold{ margin-top:var(--efold-lead, 4px); display:flex; flex-direction:column; align-items:center; gap:9px; padding:var(--efold-pad, 10px) 0 12px;
   width:100%; background:none; border:none; font:inherit; cursor:grab; -webkit-tap-highlight-color:transparent; }
 .efold:active{ cursor:grabbing; }
-.efold-grab{ width:40px; height:5px; border-radius:3px; background:var(--faint); opacity:.55; transition:opacity var(--ms-fast) var(--ease-out), width var(--ms-fast) var(--ease-out); }
+.efold-grab{ width:40px; height:var(--efold-grab-h, 5px); border-radius:3px; background:var(--faint); opacity:.55; transition:opacity var(--ms-fast) var(--ease-out), width var(--ms-fast) var(--ease-out); }
 .efold:hover .efold-grab, .efold:active .efold-grab{ opacity:.85; width:52px; }
 .efold-label{ font-size:13px; font-weight:550; color:var(--faint); letter-spacing:.01em; }
 .efold:hover .efold-label{ color:var(--muted); }
@@ -1416,7 +1422,7 @@ h2.ask .ask-keep{ white-space:nowrap; }
 @media (min-width:700px) and (max-width:1279px){
   .hero.elegant .escreen.on{
     /* Same -72px as the phone's .escreen rule (~:632). */
-    min-height:calc(100dvh - 72px - env(safe-area-inset-bottom,0px));
+    min-height:calc(100dvh - var(--first-screen-reserve) - env(safe-area-inset-bottom,0px));
   }
 }
 /* The hero's slack lives INSIDE the tile cluster (rows stretch), not as dead
@@ -6408,7 +6414,7 @@ button.vc-pill::after{
        (64+88) that belongs to `.hero`. Borrowing the hero's arithmetic left the
        below-fold label peeking 23px into the first screen; the phone subtracts
        72 and shows exactly 0. Below the fold means below the fold. */
-    min-height:calc(100dvh - 72px - env(safe-area-inset-bottom,0px));
+    min-height:calc(100dvh - var(--first-screen-reserve) - env(safe-area-inset-bottom,0px));
   }
 }
 .stagewrap--responsive-command[data-rail="1"] .hero.elegant .escreen.on > .ev-eyebrow{
@@ -8989,7 +8995,7 @@ html[data-kb] .create-submitbar{ bottom:calc(env(safe-area-inset-bottom, 0px) - 
    and the handle returns to the foot. */
 .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant:has(> .escreen.on)::before{
   content:''; grid-column:1; grid-row:1 / span 3;
-  min-height:calc(100dvh - 72px - env(safe-area-inset-bottom,0px));
+  min-height:calc(100dvh - var(--first-screen-reserve) - env(safe-area-inset-bottom,0px));
 }
 /* The eyebrow spans the board with the bar under it: together they are the
    header band, as at desktop, where both run the width of the work columns.
@@ -9500,9 +9506,9 @@ button.tt-row{ cursor:pointer; }
 .stagewrap[data-pill="1"] > .app > .content{ padding-bottom:32px; }
 /* THE FIRST SCREEN ENDS AT THE FOLD, JUST ABOVE THE PILL (ruling 7): the
    screen is the scroller's height less what sits above it (the sign-in row,
-   the content's padding), which the shell measures into --pp-above. The
+   the content's padding), which the shell measures into --first-screen-above. The
    question follows the progress; the fold control is pinned to the foot. */
-.stagewrap[data-pill="1"] .hero.elegant .escreen.on{ min-height:calc(100cqh - var(--pp-above, 16px)); padding-bottom:0; box-sizing:border-box; }
+.stagewrap[data-pill="1"] .hero.elegant .escreen.on{ min-height:calc(100cqh - var(--first-screen-above, 16px)); padding-bottom:0; box-sizing:border-box; }
 .stagewrap[data-pill="1"] .hero.elegant .escreen.on > .ecenter{ flex:0 0 auto; justify-content:flex-start; }
 .stagewrap[data-pill="1"] .hero.elegant .escreen.on > .ecenter > .hzone,
 .stagewrap[data-pill="1"] .hero.elegant .escreen.on > .hzone{ margin-top:0; }

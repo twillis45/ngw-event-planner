@@ -3822,19 +3822,20 @@ export default function HostShellV2() {
       window.removeEventListener('keydown', keyIntent);
     };
   }, [stage]);
-  // THE PHONE'S FIRST SCREEN ENDS AT THE FOLD, JUST ABOVE THE PILL (owner
-  // ruling 7, 11/23/2026). The screen is the scroller's height less what sits
+  // WHAT SITS ABOVE THE FIRST SCREEN, MEASURED. The phone's first screen ends at
+  // the fold just above the pill (owner ruling 7, 11/23/2026), and every first
+  // screen with a pull handle keeps it in view under a weather alert (owner
+  // 12/26/2026). The screen is the scroller's height less what sits
   // above it on the board (the sign-in row, the content's padding), which
-  // comes and goes; measured after each render into --pp-above, which the
-  // first-screen rule reads. Nothing below the screen feeds it back.
+  // comes and goes; measured after each render into --first-screen-above,
+  // which the first-screen rules read. Nothing below the screen feeds it back.
   useEffect(() => {
     const app = appRef.current;
     if (!app) return;
-    if (!phonePill) { if (app.style.getPropertyValue('--pp-above')) app.style.removeProperty('--pp-above'); return; }
     const esc = app.querySelector('.escreen.on');
     if (!esc) return;
     const v = Math.max(0, Math.round(esc.getBoundingClientRect().top - app.getBoundingClientRect().top + app.scrollTop)) + 'px';
-    if (app.style.getPropertyValue('--pp-above') !== v) app.style.setProperty('--pp-above', v);
+    if (app.style.getPropertyValue('--first-screen-above') !== v) app.style.setProperty('--first-screen-above', v);
   });
   // "What you paid" in an opened shopping item. It starts empty (no prefill),
   // so anything in it was typed, and a typed number is a real receipt
