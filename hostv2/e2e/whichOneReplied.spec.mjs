@@ -26,13 +26,22 @@ const open = async (page, url) => {
     localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-rsvp-queue-' + e.id, JSON.stringify([r]));
   }, [EV, REPLY]);
+  // The notice stays up (it leaves by itself after 6.5 s), so its words can be read before and on Guests.
+  await page.addInitScript(() => { const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, ms === 6500 ? 600000 : ms, ...a); });
   await page.goto(url);
   await settled(page);
   // The depth look opens on its one-thing-first screen; she taps through it.
   if (url === '?neu=1') await page.locator('[data-neu-calm-go]').click();
+  // Away from Guests the notice says where to look; on Guests it does not (owner 12/26/2026).
+  const notice = page.getByRole('status').filter({ hasText: 'could be Maria Garcia or Maria Lopez' }).filter({ visible: true }).first();
+  await expect(notice).toContainText('— check Guests.');
+  await expect(notice.getByRole('button', { name: 'Check' })).toBeVisible();
   await openSectionByName(page, 'Guests', { settle: 0 });
   const ask = page.getByRole('group', { name: 'Which Maria replied?' });
   await expect(ask).toBeVisible({ timeout: 20000 });
+  await expect(notice).toContainText('could be Maria Garcia or Maria Lopez.');
+  await expect(notice).not.toContainText('check Guests');
+  await expect(notice.getByRole('button', { name: 'Check' })).toHaveCount(0);
   return ask;
 };
 const bottomKey = (page) => page.locator('.action button:visible, .action a:visible');
