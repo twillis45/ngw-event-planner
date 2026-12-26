@@ -1,5 +1,5 @@
 // The one-column rule as data checks (owner 12/25/2026), read by oneColumn.spec.mjs. Every number comes from a token or from the sidebar.
-export const TOKENS = { colMain: '--neu-sz-colMain', gapWide: '--neu-sp-gapWide', gapWays: '--neu-sp-gapWays', ipPageX: '--neu-sp-ipPageX', stageY: '--neu-sp-stageY', stageMax: '--neu-sz-stageMax', mainMax: '--neu-sz-mainMax', plateTop: '--neu-col-plate-top' };
+export const TOKENS = { colMain: '--neu-sz-colMain', gapWide: '--neu-sp-gapWide', gapWays: '--neu-sp-gapWays', gapRow: '--neu-sp-gapRow', ipPageX: '--neu-sp-ipPageX', stageY: '--neu-sp-stageY', stageMax: '--neu-sz-stageMax', mainMax: '--neu-sz-mainMax', plateTop: '--neu-col-plate-top' };
 
 /** Runs in the page: the sidebar, the outermost raised plates on screen, the screen's title. */
 export const readScreen = (names) => {
@@ -7,6 +7,7 @@ export const readScreen = (names) => {
   const stage = document.querySelector('.stagewrap');
   const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;visibility:hidden'; stage.appendChild(probe);
   const tokens = {}; for (const [k, n] of Object.entries(names)) { probe.style.width = `var(${n})`; tokens[k] = probe.getBoundingClientRect().width; }
+  probe.style.width = 'env(safe-area-inset-top, 0px)'; tokens.notch = probe.getBoundingClientRect().width;
   probe.remove();
   const rail = document.querySelector('.srail'); const rb = rail && rail.getBoundingClientRect();
   const railShown = !!(rb && rb.width && rail.contains(document.elementFromPoint(rb.left + rb.width / 2, rb.top + 20)));
@@ -45,13 +46,21 @@ export const readScreen = (names) => {
   const boxes = (e) => [...e.getClientRects()]; const crosses = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
   const crossed = [...document.querySelectorAll('.tt-head')].flatMap((h) => { const names = [...h.querySelectorAll('.tt-name')].filter(vis).flatMap(boxes);
     return [...h.querySelectorAll('button:not(.tt-title), a')].filter((k) => vis(k) && boxes(k).some((r) => names.some((n) => crosses(r, n)))).map((k) => (k.getAttribute('aria-label') || k.textContent).trim()); });
-  // the way back is wholly on the screen (on the sheets and part pages its line stood partly above the top edge)
-  const cut = [...document.querySelectorAll('.navbar button, .navbar a, .sheet-back')].filter((k) => { const r = k.getBoundingClientRect(); return r.width && vis(k) && r.bottom > 0 && r.top < -1; }).map((k) => k.textContent.trim());
+  // the way back, Done and the page's own keys are wholly on the screen, below a notch (on the sheets and part pages the line stood partly above the top edge)
+  const cut = [...document.querySelectorAll('.navbar button, .navbar a, .sheet-back, .sheet-head .sheet-done, .gk-app > .action > .primary')].filter((k) => { const r = k.getBoundingClientRect(); return r.width && vis(k) && r.bottom > 0 && r.top < tokens.notch - 1; }).map((k) => k.textContent.trim());
   // the lowest edge of the page's name: it stands in the row above the plate, never running into it
   const nameEnd = Math.max(0, ...[...document.querySelectorAll('.sheet-head strong, .gk .view > h1.lt, .gk .view > .ltrow > .lt, .yp-title, .day-title')].filter(vis).map((e) => e.getBoundingClientRect().bottom));
   // no page name is cut to an ellipsis (owner 12/26/2026)
   const cutNames = [...document.querySelectorAll('.sheet-head strong, .gk .view > h1.lt, .gk .view > .ltrow > .lt, .yp-title, .day-title, .neu-page-name')].filter((e) => vis(e) && e.getBoundingClientRect().width > 4 && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim());
-  return { hidden, crossed, cut, cutNames, nameEnd, vw: innerWidth, next: !!document.querySelector('.board[data-shell-view="next"] .escreen'), tokens, rail: railShown ? { top: rb.top, right: rb.right } : null, plates, title };
+  // off the sidebar: a page's lit key is level with the way back, and the progress row keeps a gap from the card under it
+  const box1 = (sel) => [...document.querySelectorAll(sel)].filter(vis).map((e) => e.getBoundingClientRect()); const loose = [];
+  if (!railShown) {
+    const back = box1('.gk-app .navbar button')[0]; const act = box1('.gk .tablet .gk-app > .action')[0]; const view = box1('.gk .tablet .view')[0];
+    if (back && act && view && (Math.abs((back.top + back.bottom) / 2 - (act.top + act.bottom) / 2) > 2 || act.right > view.right + 1)) loose.push(`the lit key (${Math.round(act.top)}..${Math.round(act.bottom)}, right ${Math.round(act.right)}) is off the way-back line (${Math.round(back.top)}..${Math.round(back.bottom)}, right ${Math.round(view.right)})`);
+    const kick = box1('.gk-part .view > .neu-dt-kick')[0]; const under = box1('.gk-part .view > .partpage')[0];
+    if (kick && under && under.top - kick.bottom < tokens.gapRow - 1) loose.push(`the progress row ends at ${Math.round(kick.bottom)}, the card under it starts at ${Math.round(under.top)}`);
+  }
+  return { hidden, crossed, loose, cut, cutNames, nameEnd, vw: innerWidth, next: !!document.querySelector('.board[data-shell-view="next"] .escreen'), tokens, rail: railShown ? { top: rb.top, right: rb.right } : null, plates, title };
 };
 
 const near = (a, b) => Math.abs(a - b) <= 1;
@@ -59,7 +68,7 @@ const n = Math.round;
 
 /** The misses on one screen, as words. `line` is the title line of the reference screen (only without the sidebar). */
 export const misses = (s, line) => {
-  const out = [...s.hidden.map((k) => `the key "${k}" is covered`), ...s.crossed.map((k) => `the key "${k}" sits on the event's name`), ...s.cut.map((k) => `the way back "${k}" runs off the top`), ...s.cutNames.map((k) => `the page's name "${k}" is cut`)]; const t = s.tokens;
+  const out = [...s.hidden.map((k) => `the key "${k}" is covered`), ...s.crossed.map((k) => `the key "${k}" sits on the event's name`), ...s.loose, ...s.cut.map((k) => `the key "${k}" runs off the top`), ...s.cutNames.map((k) => `the page's name "${k}" is cut`)]; const t = s.tokens;
   if (s.vw >= 1024) {
     if (!s.rail) return ['no sidebar'];
     if (!s.plates.length) return ['no plate'];

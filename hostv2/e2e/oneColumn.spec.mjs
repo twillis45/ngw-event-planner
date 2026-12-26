@@ -7,6 +7,7 @@ import { BRUNCH } from './plateSeeds.mjs';
 import { TOKENS, readScreen, misses, plateLine } from './oneColumnRule.mjs';
 
 const SIZES = [[390, 844], [820, 1180], [1194, 834], [1440, 900], [1920, 1080]];
+const NOTCH = 59;   // the top inset of a phone with a Dynamic Island, in the installed app; any height but 0 tests the rule
 const TILES = '[data-yp-section]:not(.srail *), [data-yp-part]:not(.srail *)';
 
 const boot = async (page, plan) => {
@@ -41,10 +42,11 @@ for (const [w, h] of SIZES)
     test.setTimeout(900_000);
     const got = [];
     // rootPx: the reader's larger text, set through CSSOM (the page's CSP refuses an added style tag)
-    const run = async (name, fn, plan, rootPx) => {
+    const run = async (name, fn, plan, rootPx, notch) => {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: 'dark', baseURL, hasTouch: w < 1200, isMobile: w < 600 });
       const page = await ctx.newPage(); page.setDefaultTimeout(8000);
       await page.route('https://e2e-mock.invalid/**', (r) => r.fulfill({ status: 200, json: { ok: true } }));
+      if (notch) await (await ctx.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top: notch, topMax: notch } });
       try {
         await boot(page, plan); if (rootPx) await page.evaluate((px) => { document.documentElement.style.fontSize = `${px}px`; }, rootPx); await fn(page); await page.waitForTimeout(1800);
         // the rule is about the page at rest: opening More on Your plan leaves it scrolled
@@ -70,12 +72,14 @@ for (const [w, h] of SIZES)
       const LONG = { ...BRUNCH, id: 'oc-long', date: '2027-03-20', name: 'Wanda and Marcus’s combined fiftieth birthday, thirtieth anniversary and Army retirement celebration' };
       const some = [['calls', (p) => openDoor(p, doors.find((d) => d.id === 'decisions'))], ['your plan', toPlan], ['the day', (p) => goToStage(p, 'The Day')], ['after', (p) => goToStage(p, 'After')]];
       for (const [name, fn] of some) { await run(`${name}, larger text`, fn, null, 24); await run(`${name}, long name`, fn, LONG); }
+      const calendar = (p) => openDoor(p, doors.find((d) => d.id === 'calendar')); const venue = (p) => openDoor(p, doors.find((d) => d.id === 'venue'));
+      for (const [name, fn] of [...some, ['calendar', calendar], ['venue', venue]]) await run(`${name}, under a notch`, fn, null, null, NOTCH);
     }
     const line = w < 1024 ? got.find((g) => g.name === 'decisions').title : null;
     // Next step at 390 and 820 keeps its own head (owner 12/25: "390/820 unchanged")
     const bad = got.flatMap((g) => misses(g, g.name === 'next' || g.name.includes(',') ? null : line).map((m) => `${g.name}: ${m}`));
     // without the sidebar every screen's first plate starts on one line too (with it, misses() holds each column to the sidebar's top)
-    if (w < 1024) bad.push(...plateLine(got.filter((g) => g.name !== 'next' && !g.name.endsWith('larger text'))));
+    if (w < 1024) bad.push(...plateLine(got.filter((g) => g.name !== 'next' && !g.name.endsWith('larger text') && !g.name.endsWith('under a notch'))));
     console.log(`COLUMN ${w}x${h}: ${got.length - new Set(bad.map((b) => b.split(':')[0])).size} of ${got.length} screens hold\n  ` + bad.join('\n  '));
     expect(bad, 'one column, one top line').toEqual([]);
   });
