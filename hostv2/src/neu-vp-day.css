@@ -17,8 +17,9 @@
 
 @media (min-width:768px){
   /* THE HEAD IS ONE LINE: the date, Stand it up, the clock (it was a 76px clock under the date). */
-  [data-neu] .neu-vp-top{ display:flex; align-items:center; gap:var(--neu-sp-gap); }
-  [data-neu] .neu-vp-top .eyebrow{ flex:1 1 0; min-width:0; margin:0; font-size:var(--neu-ty-sub); font-weight:400; color:var(--neu-c-muted); }
+  /* The date is never squeezed out: where the column beside the list is too narrow for all three (a landscape iPad, a 13" upright one, 12/26/2026) it takes its own line. */
+  [data-neu] .neu-vp-top{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--neu-sp-gap); }
+  [data-neu] .neu-vp-top .eyebrow{ flex:1 1 auto; min-width:0; margin:0; font-size:var(--neu-ty-sub); font-weight:400; color:var(--neu-c-muted); }
   [data-neu] .neu-vp-top .clock{ margin:0; font-size:var(--neu-ty-readout); font-weight:600; letter-spacing:0; line-height:1.15; white-space:nowrap; color:var(--neu-c-ink); }
   [data-neu][data-neu] .neu-vp-stand{ display:inline-flex; flex:none; min-height:var(--neu-sz-keyRow); padding:0 var(--neu-sp-gap); border-radius:var(--neu-r-row); font-size:var(--neu-ty-sub); font-weight:500; }
   /* The dial, the one lit key and a note: centred under the head, at the board's sizes. */
