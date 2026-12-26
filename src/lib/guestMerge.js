@@ -113,8 +113,6 @@ export function likelySameGuest(guests, fullName) {
   return hits.length === 1 ? hits[0] : null;
 }
 
-const REPLY_FIELDS = ['meal', 'needs', 'plusOne', 'plusOneMeal', 'plusOneNeeds', 'kids', 'address', 'partyNotes', 'phone', 'email', 'lodgingPick', 'datePicks'];
-
 // ── THE ROW THE HOST IS ASKED ABOUT (`maybeSameAs`) ───────────────────────────
 // One id: a short first name with one likely guest. A LIST of ids: a name two
 // or more guests share ("Which Maria replied?", owner 12/26/2026). One reader.
@@ -145,7 +143,11 @@ export function confirmSameGuest(guests, rowId, pickId) {
   const asked = askedGuests(list, row);
   const target = pickId ? asked.find((g) => g.id === pickId) : asked.length === 1 ? asked[0] : null;
   if (!row || !target) return list;
-  const next = withKeys(applyReply(target, replyOnRow(row, target), 'name'), keysOf(row));
+  const put = applyReply(target, replyOnRow(row, target), 'name');
+  // The latest answer wins here too: one she gave after this reply stays hers.
+  const newer = Date.parse(target.repliedAt) > Date.parse(row.repliedAt);
+  const next = withKeys(newer ? { ...applyReply(put, replyOnRow(target, target), 'name'), repliedAs: put.repliedAs } : put, keysOf(row));
+  if (!next.repliedAs) delete next.repliedAs;
   const alias = String(row.name || '').trim().toLowerCase();
   const named = !isHeld(row) && alias ? { ...next, aka: [...new Set([...(Array.isArray(target.aka) ? target.aka : []), alias])] } : next;
   return list.filter((g) => g !== row).map((g) => (g === target ? named : g));
@@ -310,15 +312,17 @@ function keyIndex(list, sub) {
 }
 
 /** A plan from before reply keys: a row stamped no earlier than this reply,
- *  and holding no key, already has it. Never asked about again. */
-function mergedBeforeKeys(list, ixs, sub) {
+ *  and holding no key when this batch began (`keyless`, by id: two replies may
+ *  both be on it), already has it. Never asked about again. */
+function mergedBeforeKeys(list, ixs, sub, keyless) {
   const at = Date.parse(sub && sub.at);
-  const took = (i) => !list[i].replyKeys && Date.parse(list[i].repliedAt) >= at;   // no key was ever recorded on it
+  const took = (i) => (keyless ? keyless.has(list[i].id) : !list[i].replyKeys) && Date.parse(list[i].repliedAt) >= at;
   const exact = ixs.find((i) => took(i) && Date.parse(list[i].repliedAt) === at);
   return exact != null ? exact : ixs.find(took);
 }
 
-/** The rows a name could mean, when that is two or more; otherwise []. */
+/** The rows a name could mean, when that is two or more; the one her last name
+ *  picks out of several; otherwise []. */
 function namesakeIndexes(list, fullName) {
   const typed = personOn(fullName);
   if (!typed) return [];
@@ -330,7 +334,7 @@ function namesakeIndexes(list, fullName) {
   let ixs;
   if (typed.all.length === 1) {
     // One word never says which: every row by that first name, alias or full name.
-    ixs = where((g) => named(g) || aliased(g) || ladder(g) || (personOn(g.name) || {}).first === typed.first);
+    ixs = where((g) => named(g) || aliased(g) || ladder(g) || sameLetters((personOn(g.name) || { first: '' }).first, typed.first));
   } else {
     // Her exact row beats a first-name match; so does her last name.
     const sameWords = (g) => { const p = personOn(g.name); return !!p && wordsOf(p) === wordsOf(typed); };
@@ -338,10 +342,12 @@ function namesakeIndexes(list, fullName) {
       ixs = where(exact);
       if (ixs.length) return ixs.length > 1 ? ixs : [];
     }
-    const herLast = (g) => { const p = personOn(g.name); return !!p && hasLastName(p, typed); };
+    // Either way round: "Maria Garcia Lopez" could be Maria Garcia or Maria Lopez.
+    const herLast = (g) => { const p = personOn(g.name); return !!p && (hasLastName(p, typed) || hasLastName(typed, p)); };
     const could = where((g) => !differsFrom(g, typed)
       && (ladder(g) || (!!(personOn(g.name) || {}).suffix && personOn(g.name).first === typed.first && herLast(g))));
     const last = could.filter((i) => herLast(list[i]));
+    if (last.length === 1 && could.length > 1) return last;
     ixs = last.length ? last : could;
   }
   return ixs.length > 1 ? ixs : [];
@@ -361,7 +367,7 @@ function contactAmong(list, ixs, sub) {
 /** { ix, by }: the guest a reply belongs to, and how it was found
  *  ('link' | 'name' | 'contact'); ix -1 (by null) is a new guest, or, with
  *  `among` (guest ids), one only the host can name. PURE. */
-export function replyGuestMatch(guests, sub) {
+export function replyGuestMatch(guests, sub, keyless) {
   const list = guests || [];
   const id = sub && sub.guestId != null ? String(sub.guestId) : '';
   if (id) {
@@ -369,11 +375,22 @@ export function replyGuestMatch(guests, sub) {
     if (ix >= 0) return { ix, by: 'link' };
   }
   const kept = keyIndex(list, sub);
-  if (kept >= 0) return { ix: kept, by: rowFits(list[kept], sub) ? 'name' : 'contact' };
   const open = list.map((g) => (isHeld(g) ? null : g));
+  if (kept >= 0) {
+    const mine = { ix: kept, by: rowFits(list[kept], sub) ? 'name' : 'contact' };
+    if (!isHeld(list[kept])) return mine;
+    // Held, and since known: by an email or phone, or a fuller name than she
+    // first typed. The same name alone never is, even with one of them left.
+    const mayBe = list.reduce((out, g, i) => (askedIds(list[kept]).includes(g && g.id) ? [...out, i] : out), []);
+    const known = contactAmong(list, mayBe, sub);
+    if (known >= 0) return { ix: known, by: 'name' };
+    const now = nameKey(sub.name) === nameKey(list[kept].name) ? null : replyGuestMatch(open, sub, new Set());
+    return now && mayBe.includes(now.ix) ? now : mine;
+  }
   const namesakes = namesakeIndexes(open, sub && sub.name);
+  if (namesakes.length === 1) return { ix: namesakes[0], by: 'name' };
   if (namesakes.length) {
-    const had = mergedBeforeKeys(open, namesakes, sub);
+    const had = mergedBeforeKeys(open, namesakes, sub, keyless);
     const one = had != null ? had : contactAmong(open, namesakes, sub);
     return one >= 0 ? { ix: one, by: 'name' } : { ix: -1, by: null, among: namesakes.map((i) => open[i].id) };
   }
@@ -488,8 +505,8 @@ export function keepHostsDetails(guests, id) {
 }
 
 // The reply's row, by the one matcher above.
-function rowFor(guests, sub) {
-  return replyGuestMatch(guests, sub);
+function rowFor(guests, sub, keyless) {
+  return replyGuestMatch(guests, sub, keyless);
 }
 
 // The free-text needs are a comma list ("Shellfish, Vegan"): added to the same way.
@@ -583,8 +600,9 @@ function replyOnRow(row, target) {
 }
 
 export function mergeGuestReplies(existingGuests, submissions, opts = {}) {
-  const guests = [...(existingGuests || [])];
+  let guests = [...(existingGuests || [])];
   let added = 0;
+  const keyless = new Set(guests.filter((g) => g && !g.replyKeys).map((g) => g.id));
   // THE LATEST ANSWER WINS (owner's Vida run, 11/5/2026). The server returns
   // replies newest first, and applying them in that order let a guest's OLDER
   // answer overwrite her change ("Maybe" over "Yes"). When every reply carries
@@ -631,8 +649,13 @@ export function mergeGuestReplies(existingGuests, submissions, opts = {}) {
       if (JSON.stringify(cleared) !== JSON.stringify(g)) { guests[wx] = cleared; clearedRefs.add(cleared); withdrawn += 1; }
       continue;
     }
-    const { ix, by, among } = rowFor(guests, sub);
+    const { ix: at, by, among } = rowFor(guests, sub, keyless);
+    let ix = at;
     if (ix >= 0) {
+      // The row this same reply was held on, now that its guest is known.
+      const id = guests[ix].id;
+      const waiting = !isHeld(guests[ix]) && guests.find((x) => isHeld(x) && keysOf(x).includes(sub.idempotencyKey) && askedIds(x).includes(id));
+      if (waiting) { guests = confirmSameGuest(guests, waiting.id, id); ix = guests.findIndex((x) => x && x.id === id); removedAny = true; }
       const g = guests[ix];
       // The reply's own key stays with the row it went to: bookkeeping, not news.
       const next = withKeys(applyReply(g, sub, by), [sub.idempotencyKey]);

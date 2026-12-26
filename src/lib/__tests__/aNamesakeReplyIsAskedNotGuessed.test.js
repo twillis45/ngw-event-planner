@@ -37,6 +37,23 @@ describe('a name two guests share is asked about, never guessed', () => {
     expect(guests[2]).toMatchObject({ name: typed, group: '', maybeSameAs: ['r0', 'r1'] });
   });
 
+  test.each([
+    ['an accent on one of them', ['María Garcia', 'Maria Lopez'], 'Maria'],
+    ['an accent on both', ['María Garcia', 'María Lopez'], 'Maria'],
+    ['both last names typed', ['Maria Garcia', 'Maria Lopez'], 'Maria Garcia Lopez'],
+  ])('%s', (_w, names, typed) => {
+    const list = names.map((name, i) => ({ id: 'r' + i, name, rsvp: '' }));
+    const { guests } = merge(list, { name: typed, rsvp: 'Yes', idempotencyKey: 'k' });
+    expect(guests.slice(0, 2)).toEqual(list);
+    expect(guests[2]).toMatchObject({ maybeSameAs: ['r0', 'r1'] });
+  });
+
+  test('her last name picks her row over a bare "Maria"', () => {
+    const list = ['Maria', 'Maria Lopez'].map((name, i) => ({ id: 'r' + i, name, rsvp: '' }));
+    const { guests } = merge(list, reply({ name: 'Maria Ann Lopez' }));
+    expect(guests.map((g) => g.rsvp)).toEqual(['', 'Yes']);
+  });
+
   test('a full name that says which is not asked about', () => {
     const { guests, added } = merge(marias(), reply({ name: 'Maria Lopez' }));
     expect(added).toBe(0);
@@ -91,6 +108,21 @@ describe('never asked when it can be known', () => {
   });
 });
 
+describe('a held reply whose guest becomes known', () => {
+  test.each([
+    ['her own link', { guestId: 'g2' }],
+    ['a phone', { phone: '555-010-0102' }],
+    ['her full name', { name: 'Maria Lopez' }],
+  ])('%s: it moves to her, counted once, nothing asked, no allergy lost', (_w, extra) => {
+    const first = merge(marias(), reply()).guests;
+    const { guests, added, merged } = merge(first, reply({ ...extra, allergens: ['Egg'], at: '2027-01-03T10:00:00Z' }));
+    expect([added, merged]).toEqual([0, 1]);
+    expect(guests).toHaveLength(2);
+    expect(guests[0]).toEqual(first[0]);
+    expect(guests[1]).toMatchObject({ rsvp: 'Yes', allergens: ['Peanut', 'Egg'] });
+  });
+});
+
 describe('the answer', () => {
   const asked = () => merge(marias(), reply()).guests;
   const rowId = 'g-rsvp-k1';
@@ -128,6 +160,16 @@ describe('the answer', () => {
     expect(out[0].repliedAs).toEqual({ email: 'new@example.com' });
   });
 
+  test('an answer the guest gave after the held reply stays; the allergy is still added', () => {
+    const newer = reply({ name: 'Maria Garcia', idempotencyKey: 'k2', allergens: [], at: '2027-01-05T10:00:00Z' });
+    const old = reply({ rsvp: 'No' });
+    const { guests } = merge(marias(), old, newer);
+    const { patch, msg } = sameGuestEdit(ev(guests), rowId, 'g1');
+    expect(patch.guests[0]).toMatchObject({ rsvp: 'Yes', allergens: ['Shellfish', 'Peanut'] });
+    expect(msg).toBe('Maria Garcia is coming, with a peanut allergy.');
+    expect(merge(patch.guests, old, newer).merged).toBe(0); // the next visit changes nothing
+  });
+
   test('the free-text needs are added to as well, once', () => {
     const list = marias().map((g) => (g.id === 'g1' ? { ...g, needs: 'Shellfish' } : g));
     const sub = reply({ name: 'Maria Garcia', needs: 'Peanut' });
@@ -145,6 +187,7 @@ describe('the answer', () => {
     const list = asked().filter((g) => g.id !== 'g2');
     expect(askedGuests(list, list[1]).map((g) => g.id)).toEqual(['g1']);
     expect(whichRepliedAsk(ev(list))).toBeNull();
+    expect(merge(list, reply()).guests).toEqual(list); // the reply re-arriving does not answer it for her
     expect(sameGuestEdit(ev(list), rowId, true).patch.guests[0].aka).toBeUndefined();
   });
 });
@@ -158,6 +201,14 @@ describe('a plan from before this change', () => {
     expect(same.added + same.merged).toBe(0);
     expect(same.guests).toHaveLength(2);
     expect(same.guests[1]).toBe(list[1]);
+  });
+
+  test('two replies already on one guest: neither is asked about, and her answer stays', () => {
+    const list = marias();
+    Object.assign(list[0], { rsvp: 'No', repliedAt: '2027-01-03T10:00:00Z' });
+    const same = merge(list, reply({ allergens: [] }), reply({ idempotencyKey: 'k2', rsvp: 'No', allergens: [], at: '2027-01-03T10:00:00Z' }));
+    expect(same.added + same.merged).toBe(0);
+    expect(same.guests[0].rsvp).toBe('No');
   });
 });
 

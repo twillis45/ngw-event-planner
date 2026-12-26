@@ -459,7 +459,7 @@ export function sameGuestEdit(event, rowId, pick) {
   if (pick) {
     const who = askedGuests(gs0, row).find((g) => pick === true || g.id === pick) || {};
     const gs = confirmSameGuest(gs0, rowId, pick === true ? undefined : pick);
-    const msg = pick === true ? 'The reply is on ' + (who.name || 'their') + '’s row now.' : saidLine(who.name, row);
+    const msg = pick === true ? 'The reply is on ' + (who.name || 'their') + '’s row now.' : saidLine(who.name, { ...row, rsvp: (gs.find((g) => g && g.id === who.id) || row).rsvp });
     return { patch: { guests: gs, kidsCount: kidsCountAfterRoster(event, gs) }, msg };
   }
   const msg = (row.name || 'They') + (several ? ' is on your list as a new guest.' : ' stay on the list as a separate guest.');
