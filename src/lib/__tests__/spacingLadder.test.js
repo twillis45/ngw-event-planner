@@ -64,7 +64,8 @@ const LADDER = new Set([0, 1, 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 56, 64, 80]);
 // `margin:14px 0 0` became 12px, on the ladder.
 // 258 -> 256 on 12/6/2026 (the guest's yes says it once): the .inv2.answered
 // countdown shrink rules were removed, so the countdown keeps its size.
-const BASELINE = 256;
+// 256 -> 253 on 12/26/2026: the dark splash's rules were removed with it.
+const BASELINE = 253;
 
 const PROP = /\b(margin|padding|gap|row-gap|column-gap)(-top|-right|-bottom|-left|-block|-inline)?\s*:\s*([^;{}]+)/g;
 
