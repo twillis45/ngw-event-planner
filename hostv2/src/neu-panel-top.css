@@ -34,7 +34,7 @@
 }
 /* the pill never reaches back over that line: its box starts one gap after the name and the ⋯ (--sn-line-end, measured by src/neuScreenName.js where it seats them), so a long label wraps */
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk.gk-part .tablet .gk-app[data-sn-line-end]:has(> .view > .partpage) > .action{
-  left:calc(var(--sn-line-end, 0px) + var(--neu-sp-gap)); width:fit-content; margin-left:auto;
+  left:calc(var(--sn-line-end, 0px) + var(--neu-sp-gap, 0px)); width:fit-content; margin-left:auto;
 }
 /* where such a page also stands a column beside its plates (Make it yours from 1280), the column starts under the pill, not beneath it (12/25/2026) */
 @media (min-width:1280px){
@@ -73,7 +73,7 @@
   padding-inline:var(--neu-sp-gapRow); margin-left:calc(-1 * var(--neu-sp-gapRow));
 }
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-sn-host]{ padding-top:max(var(--sn-pt, 0px) + var(--neu-sn-h), var(--sn-top, 0px) + var(--sn-line, 0px)) !important; }   /* one line under the plate's padding, and never above the name's own foot: a host with no padding of its own let the name sit on its first line (The Day's Sample mark); any more than the foot pushed the fare list down (12/25/2026) */
-.stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-sn-host][style*="--sn-under"]{ padding-top:calc(max(var(--sn-pt, 0px) + var(--neu-sn-h), var(--sn-top, 0px) + var(--sn-line, 0px)) + var(--sn-under, 0px) + var(--neu-sp-gapRow)) !important; }   /* and under a wrapped bar pill (src/neuScreenName.js) */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-sn-host][style*="--sn-under"]{ padding-top:calc(max(var(--sn-pt, 0px) + var(--neu-sn-h), var(--sn-top, 0px) + var(--sn-line, 0px)) + var(--sn-under, 0px) + var(--neu-sp-gapRow, 0px)) !important; }   /* and under a wrapped bar pill (src/neuScreenName.js) */
 
 /* an eyebrow that was only the screen's name (src/neuScreenName.js hides it: the name is already the plate's first line) */
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-sn-dup]{ display:none !important; }
