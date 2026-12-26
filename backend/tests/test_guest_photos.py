@@ -440,6 +440,62 @@ def test_caps_are_counted_again_under_the_lock_and_a_losing_upload_removes_its_o
                for p in env.db.photos)
 
 
+# ── The pool is not held across the slow part of an upload ──────────────────────
+def test_no_db_connection_is_held_while_a_photo_is_read_or_stored(env):
+    held, seen = [0], {}
+
+    class _Counting(_Pool):
+        def acquire(self):
+            inner = super().acquire()
+
+            @asynccontextmanager
+            async def _a():
+                async with inner as conn:
+                    held[0] += 1
+                    try:
+                        yield conn
+                    finally:
+                        held[0] -= 1
+            return _a()
+
+    async def get_pool():
+        return _Counting(_Conn(env.db))
+
+    read, put = gp._read_body, gp._storage_put
+
+    async def watched_read(request):
+        seen["read"] = held[0]
+        return await read(request)
+
+    async def watched_put(*a):
+        seen["put"] = held[0]
+        return await put(*a)
+
+    env.mp.setattr(gp, "get_pool", get_pool)
+    env.mp.setattr(gp, "_read_body", watched_read)
+    env.mp.setattr(gp, "_storage_put", watched_put)
+    assert upload(env, webp(), ctype="image/webp").status_code == 200
+    assert seen == {"read": 0, "put": 0}
+
+
+def test_no_route_reads_a_request_body_inside_a_pool_acquire_block():
+    # A client sets the pace of its own body, so the read may not hold one of
+    # the pool's few connections. Applies to every module under app/.
+    import ast
+    from pathlib import Path
+
+    reads = ("request.body", "request.stream", "request.json", "request.form",
+             "_read_body", "read_capped")
+    bad = []
+    for f in Path(gp.__file__).parents[1].rglob("*.py"):
+        for block in ast.walk(ast.parse(f.read_text())):
+            if isinstance(block, ast.AsyncWith) and any(
+                    ".acquire()" in ast.unparse(i.context_expr) for i in block.items):
+                bad += [f"{f.name}:{n.lineno}" for n in ast.walk(block)
+                        if isinstance(n, ast.Call) and ast.unparse(n.func) in reads]
+    assert bad == []
+
+
 # ── The window comes from the server's event ───────────────────────────────────
 @pytest.mark.parametrize("event", [
     {"name": "Later", "date": "2026-12-01"},                          # before
