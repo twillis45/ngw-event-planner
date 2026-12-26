@@ -12,10 +12,10 @@
 // passed; the overlap line appears only when lib/rosOverlap counts one; Push the rest writes the run of show like any edit.
 import { useEffect, useRef, useState } from 'react';
 import { Glyph } from './glyphs';
+import { doneOf } from './neuMode.js';
 
 const initials = (who) => String(who || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 const isHost = (o) => !o || /^(you|host|me)$/i.test(String(o).trim());
-const doneOf = (r, done) => !!(r && ((r.id && done && done[r.id]) || r.done));
 export const minsText = (m) => (m >= 60 ? Math.floor(m / 60) + ' hr ' + (m % 60 ? (m % 60) + ' min' : '').trim() : m + ' min').trim();
 
 /** True while a media query matches ('(min-width:768px)'). Module-level, so a resize never remounts what uses it. */

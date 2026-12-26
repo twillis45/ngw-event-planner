@@ -64,7 +64,7 @@ export default function NeuScreenOff({ ros, done = {}, minsOf, fmt12h, onWake, l
   const nm = minsNow(now);
   // Before the day, "now" is not on the run of show: it shows the day's first moment, labelled as the day's, with
   // no countdown and no line (a clock time today would point at Saturday's plan and lie about it).
-  const { next, nextMins, prevMins } = nextMoment(ros, minsOf, live ? nm : -1);
+  const { next, nextMins, prevMins } = nextMoment(ros, minsOf, live ? nm : -1, done);
   const left = live && next ? nextMins - nm : null;
   const span = live && next && prevMins != null ? Math.max(1, nextMins - prevMins) : null;
   const fill = span ? Math.max(0, Math.min(1, (nm - prevMins) / span)) : null;

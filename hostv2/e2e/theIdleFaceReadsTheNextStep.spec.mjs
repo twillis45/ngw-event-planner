@@ -68,6 +68,21 @@ test('idle face is still there when midnight starts the event day', async ({ pag
   await expect(face).toHaveCount(0);
 });
 
+// 'Food out' checked off early: at 12:14 the face said '1 of 2 done' and also 'In 16 min · Food out'. 390x844 is the phone face.
+for (const vp of [...VPS, { name: '390x844', width: 390, height: 844 }]) {
+  test('idle face never announces a step already checked off, ' + vp.name, async ({ page }) => {
+    await page.clock.install();
+    await bootDay(page, vp, { at: '2026-12-27T12:14:00-05:00', event: { ...EVENT, id: 'e2e-idle-done', rosDone: { r1: true } } });
+    const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();
+    await goToStage(page, 'The Day');
+    await page.clock.runFor('02:05');   // the two quiet minutes that bring the face up on the day
+    const face = page.locator('[data-neu-screen-off]');
+    await expect(face.locator('.neu-off-date')).toContainText('1 of 2 done');
+    await expect(face.locator('.neu-off-what')).toHaveText(EVENT.ros[1].segment);
+    expect(await face.textContent()).not.toContain(EVENT.ros[0].segment);
+  });
+}
+
 // A plan whose ask and late count both move at this midnight, and whose Calendar holds no late row (so "past due" is the plan's own late asks).
 const WEDDING = { ...EVENT, id: 'e2e-idle-wed', name: 'Lee Wedding', type: 'Wedding', date: '2026-12-31', timeline: [], ros: EVENT.ros };
 test('after midnight the face reads the plan again, the same as a fresh morning', async ({ page, browser }) => {

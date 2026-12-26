@@ -198,13 +198,17 @@ export function railLayout(beads, per = 84) {
   return { ys, H };
 }
 
+/** A run-of-show moment is done when the day's ledger (event.rosDone) or the row's own flag says so. The one reading of it. */
+export const doneOf = (r, done) => !!(r && ((r.id && done && done[r.id]) || r.done));
+
 // SCREEN OFF's next moment (NeuScreenOff.jsx).
-/** The moment after now, and the one it follows: { next, prevMins } from a run of show with times. */
-export function nextMoment(ros, minsOf, nowMins) {
+/** The first moment from now that is not checked off, and when the last one before now was: { next, nextMins, prevMins }. */
+export function nextMoment(ros, minsOf, nowMins, done) {
   const timed = (Array.isArray(ros) ? ros : []).filter((r) => r && r.time).map((r) => ({ r, m: minsOf(r.time) })).filter((x) => Number.isFinite(x.m)).sort((a, b) => a.m - b.m);
-  const k = timed.findIndex((x) => x.m >= nowMins);
-  if (k < 0) return { next: null, prevMins: null, nextMins: null };
-  return { next: timed[k].r, nextMins: timed[k].m, prevMins: k > 0 ? timed[k - 1].m : null };
+  const hit = timed.find((x) => x.m >= nowMins && !doneOf(x.r, done));
+  if (!hit) return { next: null, prevMins: null, nextMins: null };
+  const past = timed.filter((x) => x.m < nowMins);
+  return { next: hit.r, nextMins: hit.m, prevMins: past.length ? past[past.length - 1].m : null };
 }
 
 // PINCH TO MONTHS (canvas CA3): the rail folded to weeks under their months. A deeper well means more is due.

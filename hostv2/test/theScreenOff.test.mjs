@@ -19,6 +19,15 @@ describe('screen off', () => {
     expect(nextMoment(ros, mins, mins('16:00')).next).toBe(null);
     expect(nextMoment(ros, mins, -1).next).toBe(ros[1]);
   });
+  // A STEP CHECKED OFF IS NEVER ANNOUNCED (12/26/2026): the face picked by the clock alone while The Day kept the ledger.
+  it('skips a step already checked off, by The Day’s own done rule; the line still starts at the last moment gone by', () => {
+    const day = [{ id: 'a', time: '12:00' }, { id: 'b', time: '12:30' }, { id: 'c', time: '13:00' }, { time: '14:00', done: true }, { id: 'e', time: '15:00' }];
+    const at = mins('12:14');
+    expect(nextMoment(day, mins, at, { b: true })).toEqual({ next: day[2], nextMins: mins('13:00'), prevMins: mins('12:00') });
+    expect(nextMoment(day, mins, at, { b: true, c: true })).toMatchObject({ next: day[4], prevMins: mins('12:00') });   // a row's own done flag counts too
+    expect(nextMoment(day, mins, -1, { a: true }).next).toBe(day[1]);                                                   // before the day as well
+    expect(nextMoment(day, mins, at, { b: true, c: true, e: true }).next).toBe(null);
+  });
   it('behind the flag only: a key under the dial, and on the day two quiet minutes', () => {
     expect(DAY).toContain("{neuDay && screenOff && <NeuScreenOff ros={ros} minsOf={cueMins} fmt12h={fmt12h} onWake={wake} live={!!liveDay} />}");
     expect(DAY).toContain('if (!neuDay || !liveDay || screenOff) return undefined;');
