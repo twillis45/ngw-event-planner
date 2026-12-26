@@ -19,7 +19,7 @@ import { tripKind, isTripAsk } from './tripCopy';  // itself import-free, so thi
 export const STAY_TYPES = [
   { id: 'allInclusive', label: 'An all-inclusive resort', sub: 'Meals and drinks are in the price', kitchen: false, meals: 'all', plans: [], asks: ['exceptions', 'dietaryTold', 'extras'], pick: null },
   { id: 'hotel', label: 'A hotel or room block', sub: 'A room, maybe breakfast', diets: false, kitchen: false, meals: 'some', plans: ['own', 'dinners'], asks: ['breakfast', 'dinnersOut', 'foodBudget'], pick: 'A room block, no commitment' },
-  { id: 'rental', label: 'A house we rent', sub: 'Airbnb, Vrbo, a house with a kitchen', diets: false, kitchen: true, meals: 'none', plans: ['own', 'dinners', 'house'], asks: ['cook', 'groceries', 'foodBudget'], pick: 'A host-arranged Airbnb' },
+  { id: 'rental', label: 'A house we rent', sub: 'Airbnb, Vrbo, a house with a kitchen', kitchen: true, meals: 'none', plans: ['own', 'dinners', 'house'], asks: ['cook', 'groceries', 'foodBudget'], pick: 'A host-arranged Airbnb' },
   { id: 'cabin', label: 'A cabin or campsite', sub: 'Cooking on a stove or a fire', kitchen: true, meals: 'none', plans: ['own', 'house'], asks: ['cook', 'groceries', 'gear'], pick: null },
   { id: 'cruise', label: 'A cruise', sub: 'Dining is on the ship', kitchen: false, meals: 'all', plans: [], asks: ['cruiseDining', 'dietaryTold', 'extras'], pick: null },
   { id: 'hostel', label: 'A hostel', sub: 'A shared kitchen, or a place nearby', kitchen: null, meals: 'none', plans: ['own', 'dinners'], asks: ['breakfast', 'dinnersOut', 'foodBudget'], pick: null },
@@ -63,8 +63,8 @@ export function stayTypeOf(event) {
   return fromPick(picks.dest_lodging);
 }
 
-/** Whether the food screens offer the diet choices (meal types, diets, one typed in). False only on a TRIP at a hotel or a rented house (owner 12/25/2026,
- *  tracker ruling 8); a party with a room block still has a menu, so it keeps them. Never about allergies. */
+/** Whether the food screens offer the diet choices (meal types, diets, one typed in). False only on a TRIP at a hotel (owner 12/25/2026,
+ *  tracker ruling 8: hotels only; a rented house and a cabin keep them); a party with a room block still has a menu, so it keeps them. Never about allergies. */
 export function dietChoicesOffered(event) {
   const s = isTripAsk(event) ? stayTypeOf(event) : null;
   return !(s && s.diets === false);

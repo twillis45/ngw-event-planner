@@ -28,9 +28,9 @@ const rec = async (page, tag) => {
   return text;
 };
 const VPS = [[1440, 900], [390, 844]];
-// A trip at a hotel or a rented house offers no diet choices, and the allergy steppers stay and work (owner 12/25/2026, tracker ruling 8).
+// A trip at a hotel offers no diet choices; a rented house and a cabin keep them; the allergy steppers stay and work on all (owner 12/25/2026, ruling 8).
 // Inside the rental test, not a test of its own: the shard plan's red-proof (test/e2eShards) reads the suite's test count.
-const noDietChoices = async (page, stayType) => {
+const dietChoicesByStay = async (page, stayType) => {
   await boot(page, { stayType });
   await openSectionByName(page, 'Meals & groceries'); await settled(page);
   await openPartMore(page, 'food', 'Everything on one page');
@@ -38,8 +38,9 @@ const noDietChoices = async (page, stayType) => {
   await sheet.locator('.fstat').filter({ hasText: 'Dietary needs' }).first().click();
   const allergies = sheet.locator('[data-diet-group="Allergies"]');
   await expect(allergies, `${stayType}: the allergies are asked`).toBeVisible();
-  await expect(sheet.locator('[data-diet-group]'), `${stayType}: no meal type or diet group`).toHaveCount(1);
-  await expect(sheet.getByRole('button', { name: '+ Other' })).toHaveCount(0);
+  const none = stayType === 'hotel';
+  await expect(sheet.locator('[data-diet-group]'), `${stayType}: meal type and diet groups`).toHaveCount(none ? 1 : 3);
+  await expect(sheet.getByRole('button', { name: '+ Other' })).toHaveCount(none ? 0 : 1);
   const more = allergies.locator('button[aria-label^="More "]');
   const name = (await more.first().getAttribute('aria-label')).slice('More '.length);
   await more.first().scrollIntoViewIfNeeded(); await more.first().click();
@@ -80,7 +81,7 @@ for (const [w, h] of VPS) {
     await openSectionByName(page, 'Meals & groceries'); await settled(page);
     const planned = await rec(page, `rental-${w}-food-planned`);
     expect(planned, 'a planned meal cooked in keeps its sourcing row').toMatch(/How it.s sourced/);
-    for (const stay of ['rental', 'hotel']) await noDietChoices(page, stay);
+    for (const stay of ['rental', 'cabin', 'hotel']) await dietChoicesByStay(page, stay);
   });
 }
 
