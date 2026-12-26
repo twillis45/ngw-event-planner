@@ -200,6 +200,14 @@ const resolveCelebration = (ev, rows) => rows.map((r) => (isCelebrationRow(r) ? 
 const sortRows = (rows) => [...rows].sort((a, b) =>
   (a.day - b.day) || ((a.slot ? SLOT_RANK[a.slot] : 99) - (b.slot ? SLOT_RANK[b.slot] : 99)));
 
+/** Her saved lines as saved, for the EDITOR (12/26/2026): guestItinerary is what guests see, so it drops a line with no
+ *  words yet and trims the rest; writing that view back erased lines and ate the space being typed. null when she has none. */
+export function hostDayRows(event, celebration) {
+  const rows = event && Array.isArray(event.itinerary) ? event.itinerary.filter(Boolean) : [];
+  if (!rows.length) return null;
+  return sortRows(celebration ? resolveCelebration(event, rows) : rows);
+}
+
 /**
  * The guest-facing program. Returns { relevant, source, rows, provenance }.
  * getPlaybook is injected to keep this module playbook-import-free (the invite

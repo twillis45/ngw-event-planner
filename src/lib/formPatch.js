@@ -20,3 +20,16 @@ export function changedFields(stored, edits, keys) {
   }
   return out;
 }
+
+// A WRITE KEEPS WHAT IT DOES NOT CARRY (launch item 6, 12/26/2026: a re-imported
+// list cleared tables, kids, gifts and thank-yous). The same rule for a record
+// that arrives from outside the form (a file row, a picked listing): a value it
+// leaves blank says nothing, so the stored one stays.
+export const isBlankValue = (v) => v == null || v === '' || v === '\u2014' || v === 0 || v === false || (Array.isArray(v) && !v.length);
+
+/** `kept` with every value `incoming` actually carries; a field new to `kept` is added as it comes. */
+export function keepCarried(kept, incoming) {
+  const out = { ...(kept || {}) };
+  for (const [k, v] of Object.entries(incoming || {})) if (!isBlankValue(v) || !(k in out)) out[k] = v;
+  return out;
+}
