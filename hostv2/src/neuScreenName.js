@@ -35,7 +35,8 @@ const firstPlate = (stage) => {
     if (cs.visibility === 'hidden' || cs.display === 'none' || cs.boxShadow === 'none') continue;
     if (cs.borderTopLeftRadius.endsWith('%')) continue; // a dial or a puck is not a plate: a name on it is printed across it (The Day, 12/25/2026)
     if (!cs.boxShadow.split(/,\s(?=rgba?\()/).some((l) => !/\binset\b/.test(l))) continue;
-    const hit = document.elementFromPoint(b.left + b.width / 2, b.top + Math.min(b.height / 2, 90));
+    // The splash's cover is not on the stage: the name is put in under it, so the page does not move when the cover lifts (12/26/2026).
+    const hit = document.elementsFromPoint(b.left + b.width / 2, b.top + Math.min(b.height / 2, 90)).find((h) => !h.closest('.splash'));
     if (!hit || !el.contains(hit)) continue;
     if (found.some((f) => f.el.contains(el))) continue;
     found.push({ el, top: b.top, left: b.left });
