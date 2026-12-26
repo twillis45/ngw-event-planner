@@ -269,7 +269,7 @@
    scroller. The line is two tap rows plus a rem step, so it grows with the reader's text size. Next step keeps its own head (owner 12/1, 12/25). */
 .stagewrap[data-neu]{ --neu-col-plate-top:calc(var(--neu-sz-tap) * 2 + 1.625rem);
   --neu-col-name-top:calc(var(--neu-col-plate-top) - var(--neu-sz-tap) - var(--neu-sp-gapRow));
-  --neu-col-back-top:calc(var(--neu-col-name-top) - var(--neu-sz-tap) - var(--neu-sp-gapWide)); }
+  --neu-col-back-top:calc(var(--neu-col-name-top) - var(--neu-sz-tap) - var(--neu-sp-gapRow)); }
 /* the three scrollers: a part page's view, a sheet's body, a tab's app */
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) :is(.gk .view, .sheet > .sheet-body, .app:has(> .content > :is(.day-sec, section.neu-af, .board[data-shell-view="plan"]))){
   position:static !important; box-sizing:border-box; flex:1 1 0 !important; margin:var(--neu-col-plate-top) var(--neu-col-x) 0 !important; width:auto !important; max-width:none !important;
@@ -287,13 +287,16 @@
 /* the tab's app is not in a column: it takes the rest of the screen under the line */
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .app:has(> .content > :is(.day-sec, section.neu-af, .board[data-shell-view="plan"])){ height:calc(100% - var(--neu-col-plate-top)) !important; }
 /* the keys left the plan's header for the name's row, so the header takes the whole plate */
-.stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .app section.neu-af .tt-head{ padding-inline:0 !important; }
+/* inside a plate the header is not under the gear and search: no room is held for them, and the pencil stands in its own place */
+.stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .app > .content > :is(.day-sec, section.neu-af) .tt-head{ padding-inline:0 !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .app > .content > :is(.day-sec, section.neu-af) .tt-head .tt-nameit.neu-rename{ position:static !important; }
 /* the rows above the line: the way back, then the page's name with its keys */
-/* a name is one line in that row; a sheet's two-line head (the way back over the name) stands on the row's foot */
+/* a name is one line in that row */
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) :is(.gk .view, .sheet > .sheet-body) > .navbar{ position:absolute !important; top:var(--neu-col-back-top); left:var(--neu-col-x); right:var(--neu-col-x); margin:0 !important; padding:0 !important; min-height:var(--neu-sz-tap); }
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) :is(.gk .view > :is(.ltrow, h1.lt), .sheet > .sheet-body > .sheet-head, .yp-title, .day-title, .neu-page-name){
   position:absolute !important; top:var(--neu-col-name-top); left:var(--neu-col-x); right:var(--neu-col-x); height:var(--neu-sz-tap); margin:0 !important; padding:0 !important; display:flex; align-items:center; gap:var(--neu-sp-gapTight); }
-.stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .sheet > .sheet-body > .sheet-head{ align-items:flex-end; }
+/* a sheet's way back stands on the way-back line, above the row, so the sheet's name has the row to itself */
+.stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .sheet > .sheet-body > .sheet-head .sheet-back{ position:absolute !important; left:0; top:calc(var(--neu-col-back-top) - var(--neu-col-name-top)); height:var(--neu-sz-tap); margin:0 !important; display:flex; align-items:center; }
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) :is(.gk .view > h1.lt, .gk .view > .ltrow > .lt){ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; line-height:var(--neu-sz-tap); }
 .stagewrap[data-neu][data-neu]:not([data-rail="1"]) .app:has(.phone-search-slot) :is(.yp-title, .day-title, .neu-page-name){ right:calc(var(--neu-col-x) + var(--neu-sz-tap) * 2 + var(--neu-sp-gap)); }
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .gk .view > .ltrow > .lt{ flex:1 1 auto; margin:0 !important; }

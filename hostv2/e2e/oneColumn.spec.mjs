@@ -50,6 +50,7 @@ for (const [w, h] of SIZES)
         // the rule is about the page at rest: opening More on Your plan leaves it scrolled
         await page.evaluate(() => { for (const e of document.querySelectorAll('*')) if (e.scrollTop && !e.closest('.srail')) e.scrollTop = 0; });
         got.push({ name, ...(await page.evaluate(readScreen, TOKENS)) });
+        if (process.env.ONE_COLUMN_SHOTS) await page.waitForTimeout(600);   // putting a scrolled page back fades its collapsed bar out; let it finish
         if (process.env.ONE_COLUMN_SHOTS) await page.screenshot({ path: `${process.env.ONE_COLUMN_SHOTS}/${name.replace(/[^a-z0-9]+/gi, '-')}-${w}.png` });
         return page;
       } finally { await ctx.close(); }
