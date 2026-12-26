@@ -71,7 +71,7 @@ describe('the status line under the hero', () => {
   });
   test('otherwise one plain fact, with no verdict and no call to action', () => {
     const r = heroStatusLine({ overBy: 244, fmt: (n) => `$${n}` });
-    expect(r.text).toBe('Spending is $244 over your budget.');
+    expect(r.text).toBe('Expected costs are $244 over your budget.');
     expect(r.text).not.toMatch(/Mostly on course|Worth a look/);
   });
   test('late decisions and a close date, in plain words (WM5 wording, 12/10/2026: "slid past", not "are late")', () => {

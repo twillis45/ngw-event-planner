@@ -21,6 +21,7 @@ import { moneyFigures, moneyPartsLine, moneyText } from './moneyFigures';
 export const NEAR_BUDGET_HEADROOM = 0.15; // <15% left = "getting close"
 
 const fmt = (n) => formatCurrency(Math.abs(Number(n) || 0));
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // Named HIRED vendors that still have no price — the "this can change" caveat.
 // UX_11 rule 12 (cohesion audit #20, 11/24/2026): it counted every row on the
@@ -91,7 +92,7 @@ export function budgetHeroCopy(event, priceFactor, itemFactors) {
   if (left < 0) {
     return {
       state: 'over',
-      title: `Expected costs are ${moneyText(mf, 'headroom')} over your budget.`,
+      title: `${cap(overWords(EXPECTED_ARE, moneyText(mf, 'headroom')))}.`,
       line: `${parts} Review costs before adding more commitments.`,
       caveat, numbers: sp,
     };
@@ -126,6 +127,37 @@ export function expectedHeadroom(money) {
   const planned = Number(m.planned) || 0;
   if (!(planned > 0)) return null;
   return roundCurrency(planned - (Number(m.expected) || 0));
+}
+
+// ─── THE WORDS FOR "OVER" (owner approved 12/25/2026) ────────────────────────
+// Only money really spent is "spending". When the estimates alone are over (a
+// brunch with $0 spent read "spending is $80 over your budget"), the words are
+// "expected costs are". The hero line, the beat under it, Ask's "what's left"
+// and the money card's title all take the sentence from here.
+export function budgetOver(money) {
+  const m = money || {};
+  const planned = Number(m.planned) || 0;
+  const room = expectedHeadroom(m);
+  return {
+    overBy: room != null && room < 0 ? -room : 0,
+    spentOverBy: planned > 0 ? Math.max(0, roundCurrency((Number(m.spent) || 0) - planned)) : 0,
+  };
+}
+
+const EXPECTED_ARE = 'expected costs are';
+const overWords = (subject, amount, budget) =>
+  `${subject} ${amount ? `${amount} ` : ''}over your ${budget ? `${budget} ` : ''}budget`;
+
+/**
+ * The clause, lower-case, or null when nothing is over. `over` is budgetOver's;
+ * `amount` formats the overage (omit to leave the figure out), `budget` is the
+ * budget already formatted.
+ */
+export function overBudgetClause(over, { amount, budget } = {}) {
+  const spent = Number(over && over.spentOverBy) || 0;
+  const n = spent > 0 ? spent : (Number(over && over.overBy) || 0);
+  if (!(n > 0)) return null;
+  return overWords(spent > 0 ? 'spending is' : EXPECTED_ARE, amount ? amount(n) : null, budget);
 }
 
 // ─── WHEN THE PLAN'S OWN VENDORS COST MORE THAN THE ESTIMATE ────────────────

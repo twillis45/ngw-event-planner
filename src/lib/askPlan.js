@@ -19,6 +19,8 @@
 //
 // The caller passes a route the UI can deep-link to for each answer type.
 
+import { budgetOver, overBudgetClause } from './budgetCopy';
+
 const money$ = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
 
 // Every number in the text, tagged with what the wording says it IS. A bare
@@ -167,11 +169,18 @@ export function answerPlanQuestion(questionRaw, ctx = {}) {
 
   // ── Budget headroom: "how much can I still spend?", "what's left?"
   if (has(/\b(left|remaining|headroom|still (spend|have))\b/) && money && Number(money.planned) > 0) {
-    const left = Number(money.planned) - Number(money.committed || 0);
-    const basis = [`Your budget is ${money$(money.planned)}; your plan already commits ${money$(money.committed || 0)}.`];
-    const answer = left >= 0
-      ? `About ${money$(left)} of your ${money$(money.planned)} budget isn't spoken for yet.`
-      : `Your plan is about ${money$(-left)} over the ${money$(money.planned)} budget you set.`;
+    // Measured against the expected cost (owner 11/22 basis; words 12/25/2026).
+    const expected = Number(money.expected) > 0 ? Number(money.expected) : (Number(money.committed) || 0);
+    const left = Math.round(Number(money.planned)) - Math.round(expected);
+    const over = budgetOver({ ...money, expected });
+    const basis = [`Your budget is ${money$(money.planned)}; your plan comes to about ${money$(expected)} so far.`];
+    if (Number(money.spentEstimated) > 0) basis.push(`${money$(money.spentEstimated)} of that is still an estimate, not a firm price — the real total can move.`);
+    const spent = over.spentOverBy > 0 ? overBudgetClause(over, { amount: money$, budget: money$(money.planned) }) : null;
+    const answer = spent
+      ? `${spent.charAt(0).toUpperCase()}${spent.slice(1)}.`
+      : left >= 0
+        ? `About ${money$(left)} left after what the plan is expected to cost.`
+        : `Your plan is expected to cost ${money$(expected)}, ${money$(-left)} over your ${money$(money.planned)} budget.`;
     return { answer, basis, matched: true, route: 'budget' };
   }
 

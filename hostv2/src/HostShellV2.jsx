@@ -385,7 +385,7 @@ import { buildBudgetRecoveryPlan } from '@app/lib/budgetRecovery';
 import { pickDroppableBudgetRow, cheaperBarOption } from '@app/lib/budgetSwap';
 import { eventContextNudge } from '@app/lib/eventContextNudges';
 import { derivePlaceIntelligence, placeIsOutdoors, outdoorsGuess } from '@app/lib/placeIntelligence';
-import { budgetHeroCopy, estimateShortfallNote, stayOnTopOfTheRangeNote, expectedHeadroom, afterSpendVerdict, budgetAskCopy, notIncludedLine } from '@app/lib/budgetCopy';
+import { budgetHeroCopy, estimateShortfallNote, stayOnTopOfTheRangeNote, expectedHeadroom, budgetOver, overBudgetClause, afterSpendVerdict, budgetAskCopy, notIncludedLine } from '@app/lib/budgetCopy';
 import { budgetOverPanel, openStepsNeedYou, moneyPartLabel } from '@app/lib/budgetOverPanel';
 import { lateAndDueNowWords } from '@app/lib/openSteps';
 import { CRAB_REFERENCE_MARKET } from '@app/lib/crabServing';
@@ -6489,7 +6489,8 @@ export default function HostShellV2() {
     if (partsPrevRef.current != null && done > partsPrevRef.current && total) {
       // "The plan is quiet" only when it is (audit 2 P1-3): Reunion's beat said
       // so directly above an open permit call. The veto names what is open.
-      const still = calmVeto ? (calmVeto.kind === 'money' ? 'Spending is past your number.' : calmVeto.label.charAt(0).toUpperCase() + calmVeto.label.slice(1) + '.') : 'The plan is quiet.';
+      const veto = calmVeto ? ((calmVeto.kind === 'money' && overBudgetClause(budgetOver(money))) || calmVeto.label) : null;
+      const still = veto ? veto.charAt(0).toUpperCase() + veto.slice(1) + '.' : 'The plan is quiet.';
       setBeat(done >= total
         ? 'That was the last one — all ' + total + ' handled. ' + still
         : 'Handled — ' + done + ' of ' + total + '.');
@@ -14984,13 +14985,12 @@ export default function HostShellV2() {
                     const od = (() => { try { return (decisionBoard.open || []).filter(r => r && r.status === 'overdue').length; } catch { return 0; } })();
                     const q0 = queue[0];
                     const heroIsLateStep = !!(q0 && q0.taskId && q0.category === 'decision');
-                    const room = (() => { try { return expectedHeadroom(money); } catch { return null; } })();
                     const line = heroStatusLine({
                       heroIsLateStep, heroSpeaksThisOverdue,
                       heroIsBudget: !!(q0 && (q0.askKind === 'budget-over' || q0.askKind === 'budget')),
                       assurance: heroSpeaksThisOverdue && heroDecisionRow ? heroDecisionRow.assurance : null,
                       overdueDecisions: od, heroLate: heroLateSubject(q0, event), compressed: dateIsClose(compression),
-                      overBy: (room != null && room < 0) ? -room : 0, solemn, fmt,
+                      ...budgetOver(money), solemn, fmt,
                     });
                     if (line) {
                       if (line.joinedAssurance) heroAssuranceSpoken = true;

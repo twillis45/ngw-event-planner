@@ -158,7 +158,7 @@ describe('ruling B — the overdue scold is said once, not twice', () => {
     // MOVED 12/3/2026 (owner OK "Ok all", Guests audit F-14): the status line's words
     // live in lib/heroStatusLine; the shell passes the same inputs. Same rule, its new home.
     expect(heroStatusLine({ overdueDecisions: 2, heroSpeaksThisOverdue: true, compressed: true, overBy: 10 }).text)
-      .toBe('The date is close, and spending is $10 over your budget.');
+      .toBe('The date is close, and expected costs are $10 over your budget.');
   });
 
   it('a specific instance is KEPT in the hero — B cut the generalisation, not the slot', () => {
@@ -408,7 +408,7 @@ describe('re-sit — the guide stops re-reassuring, but keeps its one fact', () 
   it('no verdict frame: one plain fact where the hero is not the overdue decision', () => {
     expect(src).not.toMatch(/Mostly on course —/);
     expect(src).not.toMatch(/Worth a look today\./);
-    expect(heroStatusLine({ overBy: 244, fmt: (n) => `$${n}` }).text).toBe('Spending is $244 over your budget.');
+    expect(heroStatusLine({ overBy: 244, fmt: (n) => `$${n}` }).text).toBe('Expected costs are $244 over your budget.');
   });
 });
 
