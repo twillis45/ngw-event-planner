@@ -35,6 +35,7 @@ for (const [w, h] of SIZES)
     expect(doors.length, 'premise: Your plan lists its doors').toBeGreaterThan(15);
     for (const d of doors) await run(d.id, (page) => openDoor(page, d));
     await run('the day', (page) => goToStage(page, 'The Day'));
+    await run('the day as a list', async (page) => { await goToStage(page, 'The Day'); await page.getByRole('button', { name: 'Full agenda' }).click(); });
     await run('after', (page) => goToStage(page, 'After'));
     await run('the day itself', (page) => goToStage(page, 'The Day'), { ...BRUNCH, id: 'oc-day', date: '2026-11-24' });
     await run('two days after', (page) => goToStage(page, 'After'), { ...BRUNCH, id: 'oc-after', date: '2026-11-22' });
