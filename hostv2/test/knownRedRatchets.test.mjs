@@ -17,6 +17,11 @@ const O = old.entries;
 const OLD_BASELINE_CEILING = 0;
 // The expiry date is pinned here too: pushing "expires" out in knownRedOldBaseline.json fails this test until the reviewed edit changes both.
 const OLD_BASELINE_EXPIRES = '2027-01-15';
+// What the owner approved for every knownRed.json entry (12/25/2026). An earlier date is fine; a later one, or another owner, is a
+// reviewed edit here as well as in the list.
+const OWNER = 'Todd';
+const LATEST_EXPIRES = '2027-01-15';
+const outsideApproval = (entries) => entries.filter((e) => e.owner !== OWNER || !(e.expires <= LATEST_EXPIRES)).map((e) => e.id);
 const KINDS = ['playwright', 'vitest', 'jest'];
 
 describe('known red: one owned list that can only shrink', () => {
@@ -43,6 +48,21 @@ describe('known red: one owned list that can only shrink', () => {
   it('every playwright entry points at a spec file that still exists (a deleted spec is a deleted entry)', () => {
     const missing = [...new Set(E.filter((e) => e.kind === 'playwright').map((e) => e.file))].filter((f) => !fs.existsSync(new URL('../' + f, import.meta.url)));
     expect(missing).toEqual([]);
+  });
+});
+
+describe('known red: every entry stays inside what the owner approved', () => {
+  it('every entry is owned by Todd and expires no later than the approved date', () => {
+    expect(outsideApproval(E)).toEqual([]);
+  });
+  // red-proof on a copy of the committed list: one entry from the middle, changed
+  const mid = Math.floor(E.length / 2);
+  const withMid = (o) => outsideApproval(E.map((e, i) => (i === mid ? { ...e, ...o } : e)));
+  it('one mid-list entry pushed later, or given another owner, or with either field gone, fails by id', () => {
+    for (const o of [{ expires: '2027-01-16' }, { expires: '9999-12-31' }, { expires: undefined }, { owner: 'nobody' }, { owner: undefined }]) expect(withMid(o), JSON.stringify(o)).toEqual([E[mid].id]);
+  });
+  it('an earlier date passes', () => {
+    expect(withMid({ expires: '2027-01-01' })).toEqual([]);
   });
 });
 
