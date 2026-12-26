@@ -1,0 +1,54 @@
+[
+ {
+  "k": "R1 Nut allergy counts Ana + Ben only (Cy said no; nutmeg is not a nut) @390",
+  "ok": true,
+  "err": null,
+  "counts": {
+   "Nut allergy": 2,
+   "Shellfish": 1,
+   "Gluten-free": 1,
+   "Vegan": 0,
+   "Vegetarian": 0,
+   "_active": "Active — 4 guests Gluten-free − 1 + Nut allergy − 2 + Shellfish − 1 + Other — tap to set a count Vegetarian − 0 + Vegan "
+  }
+ },
+ {
+  "k": "R2 plus-one's shellfish counted as a head @390",
+  "ok": true,
+  "shellfish": 1
+ },
+ {
+  "k": "R3 celiac counts as gluten-free @390",
+  "ok": true,
+  "glutenFree": 1
+ },
+ {
+  "k": "R1 Nut allergy counts Ana + Ben only (Cy said no; nutmeg is not a nut) @1194",
+  "ok": true,
+  "err": null,
+  "counts": {
+   "Nut allergy": 2,
+   "Shellfish": 1,
+   "Gluten-free": 1,
+   "Vegan": 0,
+   "Vegetarian": 0,
+   "_active": "Active — 4 guests Gluten-free − 1 + Nut allergy − 2 + Shellfish − 1 + Other — tap to set a count Vegetarian − 0 + Vegan "
+  }
+ },
+ {
+  "k": "R2 plus-one's shellfish counted as a head @1194",
+  "ok": true,
+  "shellfish": 1
+ },
+ {
+  "k": "R3 celiac counts as gluten-free @1194",
+  "ok": true,
+  "glutenFree": 1
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0
+ }
+]
