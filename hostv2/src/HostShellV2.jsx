@@ -15250,7 +15250,7 @@ export default function HostShellV2() {
                         segments={plateCounts && orient ? orient.segments : []}
                         line={plateCounts ? (hairlineLabel(orient, { calm: true }) || planPartsCount({ done: cpDone, total: cpTotal })) : null}
                         names={cpTotal > 0 ? partNames : null}
-                        expiry={cpTotal > 0 && ledgerExpiry && ledgerExpiryShort && !(tallTablet && tallRibbon) ? `${ledgerExpiryShort} is when ${ledgerExpiry.what}.` : null}
+                        expiry={cpTotal > 0 && ledgerExpiry && ledgerExpiryShort && !(tallTablet && tallRibbon && !quietPane) ? `${ledgerExpiryShort} is when ${ledgerExpiry.what}.` : null}
                         onLook={lookAround} />
                     );
                   }
