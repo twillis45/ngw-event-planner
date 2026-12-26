@@ -25,7 +25,7 @@ import { devicePassPriceCents } from '@app/lib/passPrice';
 import { exampleSentenceFor } from '@app/lib/acquisition';
 import { likelyAttendancePhrase } from '@app/lib/attendanceModel';
 import { landingStage } from '@app/lib/landingStage';
-import { heardRows } from './createRows.js';
+import { heardRows, dayQuestion } from './createRows.js';
 import { Glyph } from './glyphs';
 import { speechCtor, MIC_DEBUG, micCheckLine } from '@app/lib/voiceInput';
 
@@ -51,7 +51,7 @@ export default function CreatePage({ c }) {
     fGuests, fDate, fEndDate, fCity, fBudget, fIsDestination, fOvernight, fTravelMode,
     setFType, setFName, setFCity, setFDate, setFEndDate, setFGuests, setFBudget, setFIsDestination, setFOvernight, setFTravelMode,
     createEdit, setCreateEdit, setTypeOpen, typeQuery, setTypeQuery, typeMatches, browseAllTypes, setBrowseAllTypes, pickType,
-    QUICK_TYPES, TYPE_GROUPS,
+    QUICK_TYPES, TYPE_GROUPS, dayAnswer, answerDay,
   } = c;
   const [micLine, setMicLine] = useState('');
   useEffect(() => { if (MIC_DEBUG) micCheckLine(micLast).then(setMicLine); }, [micLast, listening]);
@@ -69,9 +69,13 @@ export default function CreatePage({ c }) {
     el.style.height = el.scrollHeight + 2 + 'px';
   }, [smartText]);
 
+  // WHICH DAY (owner, 12/25/2026): asked after the occasion, until she answers or picks a date in the Date row.
+  const clash = !empty && effType && !fDate && !dayAnswer && !blocked ? parsed.weekdayClash : null;
+  const ask = clash ? dayQuestion(clash) : null;
+
   const rows = empty ? [] : heardRows({
     parsed, effType, effGuests, fGuests, effDate, effEndDate, effName, effCityText, effBudget, fBudget,
-    effIsDestination, fIsDestination, effOvernight, fOvernight, saidOvernight, effTravelMode, fTravelMode, dateBlocking: blocked,
+    effIsDestination, fIsDestination, effOvernight, fOvernight, saidOvernight, effTravelMode, fTravelMode, dateBlocking: blocked, dayAsked: !!clash,
   });
 
   // The tri-state rows cycle on a tap, as their chips did; null stays a real
@@ -361,6 +365,7 @@ export default function CreatePage({ c }) {
             onKeyDown={e => {
               if (e.key !== 'Enter') return;
               e.preventDefault();
+              if (clash) { e.currentTarget.blur(); return; }   // close the keyboard so the question is seen (12/25/2026)
               if (!effType) return;                    // nothing to assemble yet
               if (effDate && dstatC.blocking) return;  // the button is disabled here
               assemble();
@@ -400,6 +405,17 @@ export default function CreatePage({ c }) {
             <h2 className="create-h">Which occasion is it?</h2>
             <p className="grounding create-flush">Nothing in your words named one, so pick it — the checklist, the risks and the food all follow from it.</p>
             {typeBrowser}
+          </div>
+        )}
+        {ask && (
+          <div className="create-ask" data-which-day>
+            <h2 className="create-h">{ask.heading}</h2>
+            <p className="grounding create-flush">{ask.reason}</p>
+            <div className="chips hc-row">
+              {ask.days.map(d => (
+                <button key={d.iso} type="button" className="chip" onClick={() => answerDay(d.iso)}>{d.label}</button>
+              ))}
+            </div>
           </div>
         )}
       </div>

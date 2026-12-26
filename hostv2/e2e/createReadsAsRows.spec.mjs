@@ -143,3 +143,82 @@ for (const shell of ['default', 'new']) {
     });
   });
 }
+
+// WHICH DAY (owner, 12/25/2026): the weekday she said is not the typed date's. The browser's clock is fixed at Friday,
+// December 25, 2026, so no line here depends on the day it runs. Her sentence is invented.
+for (const shell of ['default', 'new']) {
+  test.describe(`${shell} shell: which day is it`, () => {
+    const ASK = 'Sunday brunch Dec 30 for 12';
+    const start = async (page, size) => {
+      await page.clock.setFixedTime(new Date(2026, 11, 25, 12));
+      await open(page, size, shell);
+      await type(page, ASK);
+    };
+    const question = (page) => page.locator('[data-which-day]');
+    const dateRow = (page) => page.locator('[data-heard-row="date"] .heard-v');
+    const saved = (page) => page.evaluate(() => {
+      const e = JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').pop();
+      return e ? [e.name, e.date] : null;
+    });
+
+    test('320x640: the question is clear of the pinned button and both days are tappable', async ({ page }) => {
+      await start(page, { width: 320, height: 640 });
+      await expect(question(page).getByRole('heading', { name: 'Which day is it?' })).toBeVisible();
+      await expect(question(page)).toContainText('You said Sunday, but Dec 30 is a Wednesday.');
+      await expect(question(page).getByRole('button')).toHaveText(['Wednesday, Dec 30', 'Sunday, Dec 27']);
+      await expect(dateRow(page)).toContainText('Wed, Dec 30 · which day?');
+      await expect(page.locator('.create-stage')).not.toContainText('Didn’t make it into the plan');
+      const geo = await page.evaluate(() => {
+        const chips = [...document.querySelectorAll('[data-which-day] .chip')].map((b) => b.getBoundingClientRect());
+        return {
+          heights: chips.map((r) => r.height), bottom: Math.max(...chips.map((r) => r.bottom)),
+          bar: document.querySelector('.create-submitbar').getBoundingClientRect().top,
+          over: document.documentElement.scrollWidth - innerWidth,
+          looks: [...document.querySelectorAll('[data-which-day] .chip')].map((b) => {
+            const s = getComputedStyle(b); return [s.color, s.backgroundImage, s.backgroundColor, s.borderColor, s.boxShadow, b.getAttribute('aria-pressed')].join('|');
+          }),
+        };
+      });
+      for (const h of geo.heights) expect(h).toBeGreaterThanOrEqual(44);
+      expect(geo.bottom).toBeLessThanOrEqual(geo.bar);
+      expect(geo.over).toBeLessThanOrEqual(0);
+      expect(geo.looks[0]).toBe(geo.looks[1]);   // neither day looks chosen
+    });
+
+    test('Return closes the keyboard and does not skip the question', async ({ page }) => {
+      await start(page, PHONE);
+      await page.locator('#smart-text-input').press('Enter');
+      await expect(page.locator('#smart-text-input')).not.toBeFocused();
+      await expect(question(page)).toBeVisible();
+      expect(await saved(page)).toBeNull();
+    });
+
+    test('an answer stands until the typed date or weekday changes', async ({ page }) => {
+      await start(page, PHONE);
+      await question(page).getByRole('button', { name: 'Sunday, Dec 27' }).click();
+      await expect(question(page)).toHaveCount(0);
+      await expect(dateRow(page)).toContainText('Sun, Dec 27');
+      await type(page, ASK + ' at my house');
+      await expect(question(page)).toHaveCount(0);
+      await type(page, 'Sunday brunch Dec 29 for 12');
+      await expect(question(page)).toContainText('Dec 29 is a Tuesday');
+      await expect(dateRow(page)).toContainText('Tue, Dec 29 · which day?');
+      // Changing it back does not bring the old answer back.
+      await type(page, ASK);
+      await expect(question(page)).toBeVisible();
+    });
+
+    test('answered with the weekday’s date: saved on it, the name keeps the weekday', async ({ page }) => {
+      await start(page, PHONE);
+      await question(page).getByRole('button', { name: 'Sunday, Dec 27' }).click();
+      await page.locator('button.cta.big').click();
+      await expect.poll(() => saved(page)).toEqual(['Sunday Brunch', '2026-12-27']);
+    });
+
+    test('skipped: saved on the typed date, the weekday is not in the name', async ({ page }) => {
+      await start(page, PHONE);
+      await page.locator('button.cta.big').click();
+      await expect.poll(() => saved(page)).toEqual(['Brunch', '2026-12-30']);
+    });
+  });
+}

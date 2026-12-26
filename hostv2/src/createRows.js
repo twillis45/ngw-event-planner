@@ -11,15 +11,32 @@
 // and 2026-09-17: "· heard" only for her own words, "· from your dates" for a
 // span, nothing for a guess.
 import { readPlace } from '@app/lib/readPlace';
+import { weekdayName } from '@app/lib/weekdayClash';
 import { honoreeApplies } from '@app/lib/eventIdentity';
 import { asksIfAnyoneTravels, TRAVEL_QUESTION } from '@app/lib/destinationAsk';
 
 const day = (iso, opts) => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', opts);
 
+// ── WHICH DAY (owner, 12/25/2026) ──────────────────────────────────────────
+// The weekday she said is not the typed date's (lib/weekdayClash). An answer to the question belongs to the typed date
+// and weekday it was asked about: her sentence, typed or dictated, changing either one drops it.
+export const dayAnswerKey = (parsed) => (parsed && parsed.weekdayClash ? parsed.weekdayClash.said + ' ' + parsed.weekdayClash.date : '');
+export const dayAnswerFor = (answer, parsed) => (answer && answer.key === dayAnswerKey(parsed) ? answer.date : '');
+
+export function dayQuestion(clash, now = new Date()) {
+  const year = [clash.date, clash.other].some((x) => x.slice(0, 4) !== String(now.getFullYear())) ? { year: 'numeric' } : {};
+  const label = (iso) => day(iso, { weekday: 'long', month: 'short', day: 'numeric', ...year });
+  return {
+    heading: 'Which day is it?',
+    reason: `You said ${clash.said}, but ${day(clash.date, { month: 'short', day: 'numeric', ...year })} is a ${weekdayName(clash.date)}.`,
+    days: [clash.date, clash.other].map((iso) => ({ iso, label: label(iso) })),
+  };
+}
+
 export function heardRows(a) {
   const {
     parsed = {}, effType, effGuests, fGuests, effDate, effEndDate, effName, effCityText, effBudget, fBudget,
-    effIsDestination, fIsDestination, effOvernight, fOvernight, saidOvernight, effTravelMode, fTravelMode, dateBlocking,
+    effIsDestination, fIsDestination, effOvernight, fOvernight, saidOvernight, effTravelMode, fTravelMode, dateBlocking, dayAsked,
   } = a;
   const p = parsed || {};
   const rows = [];
@@ -36,8 +53,11 @@ export function heardRows(a) {
 
   // Date — a day read off a bare weekday shows its weekday (11/22/2026); a past
   // day carries its year, so "Mar 3" is not read as next March.
-  if (effDate) {
-    const wk = p.dateBasis === 'resolved-weekday' && effDate === p.date ? { weekday: 'short' } : {};
+  if (dayAsked) {
+    add('date', 'Date', day(effDate, { weekday: 'short', month: 'short', day: 'numeric' }) + ' · which day?', { unset: true });
+  } else if (effDate) {
+    // A day she was asked about shows its weekday too, answered or skipped (12/25/2026).
+    const wk = p.weekdayClash || (p.dateBasis === 'resolved-weekday' && effDate === p.date) ? { weekday: 'short' } : {};
     const first = day(effDate, { ...wk, month: 'short', day: 'numeric', ...(dateBlocking ? { year: 'numeric' } : {}) });
     const value = first + (effEndDate ? ' – ' + day(effEndDate, { month: 'short', day: 'numeric' }) : '');
     add('date', effEndDate ? 'Dates' : 'Date', value, { bad: !!dateBlocking });

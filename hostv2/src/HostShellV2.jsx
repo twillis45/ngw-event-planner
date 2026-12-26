@@ -25,6 +25,7 @@ import { onRail } from './deskArrival.js';
 import { leave, settle, closes } from './navTransition.js';
 import CityField from './CityField.jsx';
 import CreatePage from './CreatePage.jsx';
+import { dayAnswerFor, dayAnswerKey } from './createRows.js';
 import BusyLine from './BusyLine.jsx';
 import { currentTheme, setStoredTheme } from './theme.js';
 import { AskColumn, Eyebrow, BigValue, BigValueInput, GuideLine, Grounding, CtaRow, TierRow, SettledRow, SettledCard, OptionList, ASK_RHYTHM, ASK_COMPACT } from './parity/askKit';
@@ -2079,6 +2080,7 @@ export default function HostShellV2() {
   const [fCity, setFCity] = useState(''); // town for weather + maps, asked at creation
   const [fType, setFType] = useState(null);
   const [fDate, setFDate] = useState('');
+  const [fDay, setFDay] = useState(null);         // her answer to "Which day is it?" (lib createRows dayAnswerFor)
   const [fEndDate, setFEndDate] = useState('');   // the span's last day — see effEndDate
   const [fGuests, setFGuests] = useState(null);
   const [fBudget, setFBudget] = useState(null);
@@ -2458,7 +2460,12 @@ export default function HostShellV2() {
   // Effective values: manual correction wins, then the parse, then the
   // playbook's own typical. The rules, and the reports behind each, live in
   // lib/eventFromSentence (effectiveAnswers).
-  const createSaid = { fType, fGuests, fDate, fEndDate, fName, fCity, fBudget, fIsDestination, fOvernight, fTravelMode };
+  // An answer to "Which day is it?" stands in for the Date row's pick until her sentence changes what was asked.
+  const dayAnswer = dayAnswerFor(fDay, parsed);
+  const answerDay = (date) => setFDay({ key: dayAnswerKey(parsed), date });
+  const askedKey = dayAnswerKey(parsed);
+  useEffect(() => { if (fDay && fDay.key !== askedKey) setFDay(null); }, [fDay, askedKey]);   // dropped, not kept for later
+  const createSaid = { fType, fGuests, fDate: fDate || dayAnswer, fEndDate, fName, fCity, fBudget, fIsDestination, fOvernight, fTravelMode };
   const {
     effType, effGuests, effDate, effEndDate, effName, effCityText, effBudget,
     effIsDestination, saidOvernight, effOvernight, effTravelMode,
@@ -14357,7 +14364,7 @@ export default function HostShellV2() {
                   smartText, setSmartText, listening, startVoice, stopVoice, voiceNote, micLast, intakeOpen, setIntakeOpen, intakePick, setIntakePick,
                   arrival, eventIsTheHostsOwn, event, setStage, assemble, dstatC, expectC, customs, parsed,
                   effType, effGuests, effDate, effEndDate, effName, effCityText, effBudget, effIsDestination, effOvernight, effTravelMode, saidOvernight,
-                  fGuests, fDate, fEndDate, fCity, fBudget, fIsDestination, fOvernight, fTravelMode,
+                  fGuests, fDate, fEndDate, fCity, fBudget, fIsDestination, fOvernight, fTravelMode, dayAnswer, answerDay,
                   setFType, setFName, setFCity, setFDate, setFEndDate, setFGuests, setFBudget, setFIsDestination, setFOvernight, setFTravelMode,
                   createEdit, setCreateEdit, setTypeOpen, typeQuery, setTypeQuery, typeMatches, browseAllTypes, setBrowseAllTypes, pickType,
                   QUICK_TYPES, TYPE_GROUPS,

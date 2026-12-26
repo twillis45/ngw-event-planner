@@ -10,7 +10,7 @@
 // the host to pick a real day from (see HostShellV2.jsx's date editor) rather
 // than guessing a specific day and silently committing it.
 
-import { DATE_WORDS } from './eventName';
+import { DATE_WORDS, DAY_WORDS } from './eventName';
 import { readIntlDestination } from './intlDestination';
 import { ALL_PLAYBOOKS } from './playbooks';
 import { matchVacationArea } from './vacationAreas';
@@ -33,6 +33,7 @@ import { resolveHoliday } from './holidayDates.mjs';
 // The `setHours(12)` calls are left alone. They are no longer load-bearing for
 // the formatting, and removing them would be a second change riding along.
 import { localISO } from './dates';
+import { weekdayClash as _weekdayClash } from './weekdayClash';
 
 // Occasion choices = the REAL playbook catalog: every type the engine ships a
 // full playbook for, minus the business types a host never plans.
@@ -709,6 +710,9 @@ export function parseSmartEventText(text, opts = {}) {
       if (!endDate) endDate = _weekdaySpanEnd(date, t);
     }
   }
+
+  // Ranges are not asked about: two answers cannot say what happens to the last day (owner, 12/25/2026).
+  const weekdayClash = endDate ? null : _weekdayClash({ text: t, date, now, isOccasion: (w) => !!w && !!_resolveType(w) });
 
   // ── Honoree + venue ─────────────────────────────────────────────────────
   //
@@ -2148,7 +2152,7 @@ export function parseSmartEventText(text, opts = {}) {
 
   return {
     hostName,
-    type: typeOut, typeRoutedFrom, typeBasis: typeBasisOut, typeHeard, secondaryType, theme, themeBasis, guests, guestPairs, budget, date, dateBasis, impossibleDate, endDate, datesToConfirm, monthYear, milestone, nights, lodgingKind,
+    type: typeOut, typeRoutedFrom, typeBasis: typeBasisOut, typeHeard, secondaryType, theme, themeBasis, guests, guestPairs, budget, date, dateBasis, weekdayClash, impossibleDate, endDate, datesToConfirm, monthYear, milestone, nights, lodgingKind,
     // The trip's night the host named by its holiday, and that holiday (null when none).
     celebrationNight: _nyeNight, celebrationOccasion: _nyeNight ? 'New Year’s Eve' : null,
     isDestination, destinationBasis, travelMode, overnight, overnightBasis, timeOfDay,
@@ -2270,10 +2274,14 @@ const _FILLER = new Set([
 // A region spans states and is not guessed into one; when the plan ended up with
 // no town and no state, the phrase itself is reported as not applied.
 export function unusedClauses(text, opts = {}) {
-  const out = _unusedClausesCore(text, opts);
+  const raw = _unusedClausesCore(text, opts);
   let p = null;
-  try { p = parseSmartEventText(text, opts); } catch { return out; }
-  if (!p) return out;
+  try { p = parseSmartEventText(text, opts); } catch { return raw; }
+  if (!p) return raw;
+  // The weekday she is being asked about was heard: a phrase that is only that weekday is not listed (12/25/2026).
+  const asked = p.weekdayClash && p.weekdayClash.said.slice(0, 3);
+  const out = asked ? raw.filter((c) => String(c).toLowerCase().split(/[^a-z']+/).some((w) => w && !_FILLER.has(w)
+    && !(w.startsWith(asked.toLowerCase()) && new RegExp(`^(?:${DAY_WORDS})$`).test(w)))) : raw;
   const said = (phrase) => out.some((c) => String(c).toLowerCase().includes(phrase.replace(/^(?:the|at)\s+/, '').toLowerCase()));
   const m = String(text || '').match(/\bin\s+(the\s+[A-Z][\w.]*(?:\s*[/&]\s*[A-Z][\w.]*)*\s+area)\b/);
   if (m && !p.venueCity && !p.venueState) {
@@ -2327,7 +2335,8 @@ function _deriver(opts = {}) {
   const alsoDerives = Array.isArray(opts.alsoDerives) ? opts.alsoDerives.filter((f) => typeof f === 'function') : [];
   return (s) => {
     let p;
-    try { p = parseSmartEventText(s, opts); } catch { return null; }
+    // The which-day question is asked, not derived: it is left out, so it cannot change what counts as read.
+    try { const { weekdayClash: _asked, ...rest } = parseSmartEventText(s, opts); p = rest; } catch { return null; }
     if (!alsoDerives.length) return p;
     const out = { ...p };
     alsoDerives.forEach((fn, i) => {

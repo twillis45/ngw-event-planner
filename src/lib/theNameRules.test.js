@@ -42,6 +42,9 @@ describe('a weekday that is not her date is not in the name', () => {
     ['brunch party Saturday Jan 2', 'Brunch', '2027-01-02', 'Brunch Party Saturday'],
     ['taco Tuesday Jan 2', 'Taco Night', '2027-01-02', 'Taco Tuesday'],
     ['dinner Good Friday Jan 2', 'Dinner Party', '2027-01-02', 'Dinner Good Friday'],
+    // Dec 30, 2026 is a Wednesday: the weekday leaves the name wherever it sits (owner, 12/25/2026).
+    ['Sunday brunch Dec 30', 'Brunch', '2026-12-30', 'Brunch'],
+    ['Sunday brunch Dec 27', 'Brunch', '2026-12-27', 'Sunday Brunch'],
   ])('%s', (sentence, milestoneName, date, name) => {
     expect(eventNameFrom({ sentence, milestoneName, date }).name).toBe(name);
   });

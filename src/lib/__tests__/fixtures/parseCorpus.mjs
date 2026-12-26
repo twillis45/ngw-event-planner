@@ -95,6 +95,8 @@ export const PARSER_FIELDS = [
   // date came from a bare weekday or "this/next weekend", so the preview shows
   // the weekday with it; null for every date she typed.
   'dateBasis',
+  // `weekdayClash` added 2026-12-25 (owner: ask which day when the typed weekday is not the typed date's).
+  'weekdayClash',
   // `celebrationNight` and `celebrationOccasion` added 2026-11-22 (owner
   // ruling "trip wins"): a trip whose days include a holiday it is named for
   // ("New Year's Eve trip … Dec 30 – Jan 2") is a Group Trip, and that night is
