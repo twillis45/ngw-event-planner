@@ -8,7 +8,7 @@ const EV = { id: 'cust-food-name', name: 'Pie night at ours', type: 'Dinner Part
   guestMode: 'count', guestEstimate: 10, guestCountSource: 'host', guests: [], vendors: [], budget: [], timeline: [] };
 
 for (const word of ['spread', 'menu'])
-test(`Search "${word}" lands on Food, drinks & supplies`, async ({ page }) => {
+test(`Search "${word}" lands on Food & supplies`, async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
@@ -22,10 +22,10 @@ test(`Search "${word}" lands on Food, drinks & supplies`, async ({ page }) => {
   await goToStage(page, 'Your plan');
   await page.locator('[data-phone-search]').click();
   await page.getByRole('combobox', { name: 'Search places and plans' }).fill(word);
-  const row = page.locator('.palette-row', { hasText: 'Food, drinks & supplies' });
+  const row = page.locator('.palette-row', { hasText: 'Food & supplies' });
   await expect(row).toHaveCount(1);
   await row.click();
   // Food is a part page: its title is the page's h1 (partTitle), #sheet-title
   // under ?parts=old.
-  await expect(partTitle(page)).toHaveText('Food, drinks & supplies');
+  await expect(partTitle(page)).toHaveText('Food & supplies');
 });

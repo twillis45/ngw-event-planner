@@ -40,7 +40,7 @@ const tapShop = async (page) => {
 
 /** Open the food sheet, then drill into the list itself. */
 const openTheList = async (page) => {
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, 'Food & supplies');
   // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
   await toFoodSheet(page);
   await expect(partTitle(page)).toBeVisible({ timeout: 8000 });
@@ -55,7 +55,7 @@ test.describe('taking the shopping list out of the app', () => {
     // host never reaches, or fail because the sheet never opened at all — two
     // very different problems that look identical from a red assertion.
     await boot(page);
-    await openSectionByName(page, 'Food, drinks & supplies');
+    await openSectionByName(page, 'Food & supplies');
     // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
     await toFoodSheet(page);
     await tapShop(page);

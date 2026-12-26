@@ -11,7 +11,7 @@
     { "id": "seating", "re": "\\bseating\\b|Who sits where|Space, seats", "kinds": ["pair", "group"], "why": "a trip has no floor plan" },
     { "id": "hiring", "re": "People you.re hiring|Who you need|Owed to vendors|Send every vendor|Reconfirm your vendors|Confirmed for the day", "kinds": ["pair", "group"], "why": "a trip books, it does not hire" },
     { "id": "venue-title", "re": "(?:^|\\n)Venue(?:\\n|$)", "kinds": ["pair", "group"], "why": "the page is Where you’re going" },
-    { "id": "food-title", "re": "Food, drinks & supplies", "kinds": ["pair", "group"], "why": "the page is Meals & groceries" },
+    { "id": "food-title", "re": "Food & supplies", "kinds": ["pair", "group"], "why": "the page is Meals & groceries" },
     { "id": "party", "re": "\\bparty\\b", "kinds": ["pair", "group"], "why": "a trip is not a party" },
     { "id": "placeholder-venue", "re": "Elm Court Hall", "kinds": ["pair", "group"], "why": "a party venue used as the example" },
     { "id": "party-things", "re": "\\bDJ\\b|\\bcake\\b|\\bcrab|\\bbartender", "kinds": ["pair", "group"], "why": "party and cookout words" },

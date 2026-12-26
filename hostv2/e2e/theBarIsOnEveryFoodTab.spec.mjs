@@ -84,7 +84,7 @@ const openSpread = async (page) => {
   // The board's food row on the old shell; on the new shell Next step has no
   // such row, so the Food door, then the food sheet one tap down.
   if (!(await tapText(page, 'Plan the food|what you.?re serving|\\? · \\d+ open|dietary needs on the food plan'))) {
-    await openSectionByName(page, /Food, drinks & supplies/);
+    await openSectionByName(page, /Food & supplies/);
     await settled(page);
     await toFoodSheet(page);
   }

@@ -42,7 +42,7 @@ const boot = async (page, ev, route = '?elegant=1') => {
 };
 const sheet = (page) => partSurface(page);
 const openSpread = async (page) => {
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, /Food & supplies/);
   // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
   await toFoodSheet(page);
   await sheetSettled(page);
@@ -73,7 +73,7 @@ test('no tabs: one scroll, estimate → Your choices → Bringing → the list, 
   await boot(page, seed('e2e-onepage-order', { foodChoices: MENU_OPEN }));
   await openSpread(page);
   expect(await sheet(page).locator('[role="tab"], .fmodes').count()).toBe(0);
-  await expect(sheet(page).locator('#sheet-title')).toHaveText('Food, drinks & supplies');
+  await expect(sheet(page).locator('#sheet-title')).toHaveText('Food & supplies');
   const t = await tops(page);
   expect(t.estimate, JSON.stringify(t)).not.toBeNull();
   expect(t.choices).toBeGreaterThan(t.estimate);

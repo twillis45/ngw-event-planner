@@ -95,9 +95,9 @@ test('Ceremony: one question, in her event’s words; no generic timing ask', as
   expect(t).not.toMatch(/When does the ceremony happen\?/);
 });
 
-test('P0-5: Travel & where everyone stays opens her stays', async ({ page }) => {
+test('P0-5: Travel & stays opens her stays', async ({ page }) => {
   await openWanda(page);
-  await openSectionByName(page, 'Travel & where everyone stays');
+  await openSectionByName(page, 'Travel & stays');
   await settled(page);
   expect(page.url()).not.toMatch(/demo=lodging/);
   const stays = page.locator('[data-lodging-stays]');

@@ -21,8 +21,8 @@ describe('search reads the tiles', () => {
   it('"venue" finds Venue, the tile that is named Venue', () => {
     expect(find(PARTY, 'venue')).toContain('Venue');
   });
-  it('"food" still finds Food, drinks & supplies, and the old words still find it', () => {
-    for (const q of ['food', 'spread', 'menu']) expect(find(PARTY, q)).toContain('Food, drinks & supplies');
+  it('"food" still finds Food & supplies, and the old words still find it', () => {
+    for (const q of ['food', 'spread', 'menu']) expect(find(PARTY, q)).toContain('Food & supplies');
   });
   it('a saved venue name finds the Venue row, and the row says it', () => {
     const ev = { ...PARTY, venue: 'Lakeside Pavilion', venueAddress: '12 Shore Rd' };

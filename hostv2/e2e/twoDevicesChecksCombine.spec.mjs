@@ -107,7 +107,7 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     await page.goto(BASE + '?elegant=1');
     await settled(page);
     await page.waitForTimeout(2000);   // the sign-in pull records version T1
-    await openSectionByName(page, /Food, drinks & supplies/);
+    await openSectionByName(page, /Food & supplies/);
     await toFoodSheet(page);
     await tapText(page, '^Shop$');
     await sheetSettled(page);

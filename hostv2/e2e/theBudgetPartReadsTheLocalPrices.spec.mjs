@@ -57,7 +57,7 @@ test('a host inside her number at local prices is not told she is over', async (
   await boot(a, { ...EV, totalBudget: 999999 });
   // Food is a part page; the shelves are on its sheet, one tap down (flip
   // triage C2/C6: the shared door, then toFoodSheet).
-  await openSectionByName(a, 'Food, drinks & supplies');
+  await openSectionByName(a, 'Food & supplies');
   await toFoodSheet(a);
   const sheet = a.locator('.sheet').last();
   // One food page (owner, 11/24/2026): no Shop tab, and the list is always open.

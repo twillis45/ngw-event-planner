@@ -237,7 +237,7 @@ export function railMonths(items, today, eventDate) {
  *  screen readers; this is only what fits on a square key. Unknown labels keep their first part.
  *  "Space & helpers", not "Space" (owner 12/10: "user doesn't know where helpers section is"). */
 const KEY_WORDS = {
-  'Food, drinks & supplies': 'Food', 'Guests & invite': 'Guests', 'People you’re hiring': 'Hiring',
+  'Guests & invite': 'Guests', 'People you’re hiring': 'Hiring',
   'Space, seats & helpers': 'Space & helpers', 'Who sits where': 'Seats', 'Your checklist': 'Checklist', 'Your money': 'Money',
   'Calls to make': 'Calls', 'What could go wrong': 'Risks', 'Split the costs': 'Split', 'Share with family': 'Family',
   'You & settings': 'Settings', 'Who pays for what': 'Who pays', 'Your days': 'Days', 'The crab order': 'Crab order',

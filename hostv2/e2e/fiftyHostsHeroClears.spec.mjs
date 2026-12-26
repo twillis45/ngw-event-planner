@@ -185,9 +185,9 @@ const sheetHead = (page) => page.evaluate(() => {
 // The index chip is the door when it is on screen; close to the day it can sit
 // folded away, so the part's own rail row is the second door.
 const PART_RAIL = {
-  Budget: 'Your money', Food: 'Food, drinks & supplies', Shopping: 'Food, drinks & supplies',
+  Budget: 'Your money', Food: 'Food & supplies', Shopping: 'Food & supplies',
   'Where it happens': 'Venue', 'Venue address': 'Venue', Guests: 'Guests',
-  Vendors: 'People you’re hiring', 'Where everyone stays': 'Travel & where everyone stays',
+  Vendors: 'People you’re hiring', 'Where everyone stays': 'Travel & stays',
 };
 const openPart = async (page, name) => {
   await closeSheets(page);
@@ -371,7 +371,7 @@ async function checkRailSheets(page, p, step, fails) {
   const partOpen = (n) => b.parts.some((x) => x.name === n && !x.handled);
   const RAIL = [
     ['People you’re hiring', 'Vendors'],
-    ['Travel & where everyone stays', 'Where everyone stays'],
+    ['Travel & stays', 'Where everyone stays'],
     ['Your checklist', null],
   ];
   for (const [rail, part] of RAIL) {

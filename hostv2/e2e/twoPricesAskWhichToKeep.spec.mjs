@@ -33,7 +33,7 @@ test('two prices for one item ask which to keep, and the pick clears the ask', a
   }, seed);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, /Food & supplies/);
   await toFoodSheet(page);
   await sheetSettled(page);
   const sheet = partSurface(page);
@@ -70,7 +70,7 @@ test('typing what she paid on that item settles the two-price ask too (N6)', asy
   }, seed);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, /Food & supplies/);
   await toFoodSheet(page);
   await sheetSettled(page);
   const sheet = partSurface(page);

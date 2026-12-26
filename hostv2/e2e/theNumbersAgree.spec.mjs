@@ -36,7 +36,7 @@
 // lists all of them.
 import { test, expect, settled, sheetSettled, openSectionByName, openPartMore, closeKitLayer, goToStage, openWhatsCounted, dateIn, partSurface } from './fixtures.mjs';
 
-const SECTIONS = ['Food, drinks & supplies', 'Your money', 'Who sits where', 'Space, seats & helpers', 'Your checklist', 'People you’re hiring'];
+const SECTIONS = ['Food & supplies', 'Your money', 'Who sits where', 'Space, seats & helpers', 'Your checklist', 'People you’re hiring'];
 
 const bootSample = async (page) => {
   await page.addInitScript(() => {
@@ -173,7 +173,7 @@ const mentions = (text, fig) => fig.startsWith('$')
 // one tap down on the page's ⋯. A screen is read as both, page then sheet, so
 // the page's own figures are held to the same agreement as the sheet's.
 const PART_SHEET = {
-  'Food, drinks & supplies': ['food', 'Everything on one page'],
+  'Food & supplies': ['food', 'Everything on one page'],
   'Your money': ['money', 'Everything on one page'],
   'Who sits where': ['seating', 'Seat people, table by table'],
   'Space, seats & helpers': ['space', 'Everything on one page'],
@@ -238,7 +238,7 @@ const violationsOf = ({ screens, lit }, label) => {
   const every = Object.entries(S);
 
   // 1. Items.
-  const spread = S['Food, drinks & supplies'] || '';
+  const spread = S['Food & supplies'] || '';
   const bought = all(spread, /(\d+) of (\d+) bought/g).map((m) => [Number(m[1]), Number(m[2])]);
   if (bought.length) {
     // The list's own total is its largest "X of Y bought" (the whole list's line).
@@ -337,7 +337,7 @@ test(`every screen tells Wanda's plan the same numbers, ${moment}`, async ({ pag
   const read = await readScreens(page, `Wanda, ${moment}`);
   if (process.env.NUMBERS_DUMP) (await import('fs')).writeFileSync(`${process.env.NUMBERS_DUMP}/${moment.replace(/ /g, '_')}.json`, JSON.stringify(read, null, 1));
   expect(read.screens['Your money'], 'premise: Your money was read').toMatch(/\$[\d,]+(?:\.\d\d)? expected: /);
-  expect(read.screens['Food, drinks & supplies'], 'premise: the spread was read').toMatch(/of \d+ bought/);
+  expect(read.screens['Food & supplies'], 'premise: the spread was read').toMatch(/of \d+ bought/);
   expect(read.screens['Who sits where'], 'premise: Who sits where was read').toMatch(/\d+ of \d+/);
   expect(read.screens['Space, seats & helpers'], 'premise: Space was read').toMatch(/helping/i);
   expect(violationsOf(read, `Wanda, ${moment}`)).toEqual([]);

@@ -75,7 +75,7 @@ for (const c of CASES) {
   test.describe(`${c.name}: the door opens ${c.want}`, () => {
     test('the section door (rail, or Jump to a section)', async ({ page }) => {
       await boot(page, seed('e2e-door-sec-' + c.want, { foodChoices: c.choices }));
-      await openSectionByName(page, /Food, drinks & supplies/);
+      await openSectionByName(page, /Food & supplies/);
       await landsOn(page, c.want);
     });
 
@@ -140,7 +140,7 @@ for (const c of [{ name: 'a menu question open', choices: MENU_OPEN, want: 'Plan
 // where the page lights Who brings what, is escalated in FLIP_TRIAGE.md).
 test('part pages: a menu question open, the food page lights The menu', async ({ page }) => {
   await boot(page, seed('e2e-door-page-plan', { foodChoices: MENU_OPEN }), '?elegant=1');
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, /Food & supplies/);
   await settled(page);
   const menu = await partStep(page, 'food', 'menu');
   await expect(menu).toHaveAttribute('data-state', 'now');
@@ -152,7 +152,7 @@ test('part pages: a menu question open, the food page lights The menu', async ({
 test('the door and the food page agree: menu settled, buying left, 8 dishes unnamed → Who brings what', async ({ page }) => {
   const ev = seed('e2e-door-agree', { foodChoices: ALL_SET });
   await boot(page, ev, '?elegant=1');
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, /Food & supplies/);
   await settled(page);
   await partStep(page, 'food', 'menu'); // unfolds Start to finish where it is folded
   await expect(page.locator('[data-parts-kit="food"] [data-step][data-state="now"]')).toHaveCount(1);
@@ -161,6 +161,6 @@ test('the door and the food page agree: menu settled, buying left, 8 dishes unna
   // The same event through the old sheet's door.
   await page.goto('?elegant=1&parts=old');
   await settled(page);
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, /Food & supplies/);
   await landsOn(page, 'Bringing');
 });

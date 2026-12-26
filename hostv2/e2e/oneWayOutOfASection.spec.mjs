@@ -88,7 +88,7 @@ const openTheList = async (page) => {
   // The food sheet: Food is a part page under the new default, and its sheet
   // (the list, the drill-ins, the pinned bar) is one tap down (flip triage C2).
   // The board's food row this used to tap is on Your plan now (C1).
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, 'Food & supplies');
   await toFoodSheet(page);
   await sheetSettled(page);
   await tapText(page, '^Done$');          // back out of any dietary drill-in

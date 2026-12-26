@@ -46,7 +46,7 @@ for (const [id, ev] of CASES) for (const [w, h] of WIDTHS) {
       fs.writeFileSync(path.join(OUT, `${id}-${w}${suffix}.txt`), text);
       await page.screenshot({ path: path.join(OUT, `${id}-${w}${suffix}.png`), fullPage: false });
     };
-    await shoot('', isTrip ? 'Meals & groceries' : 'Food, drinks & supplies');
+    await shoot('', isTrip ? 'Meals & groceries' : 'Food & supplies');
     if (isTrip) { await boot(page, ev); await shoot('-days', 'Your days'); }
     else if (ev.foodChoices && (ev.foodChoices.sourcing || ev.foodChoices.catering_style)) {
       const go = page.getByRole('button', { name: /Start to finish/ }).first();

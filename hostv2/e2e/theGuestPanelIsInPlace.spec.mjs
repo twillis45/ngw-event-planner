@@ -64,7 +64,7 @@ for (const vp of VPS) {
     test.setTimeout(120_000);
     const { ctx, page } = await boot(browser, vp, 'dark');
     try {
-      await openSectionByName(page, 'Food, drinks & supplies'); await settled(page);
+      await openSectionByName(page, 'Food & supplies'); await settled(page);
       const key = page.locator('[data-guests-key="dietary"]').first();
       const dlg = await exercise(page, key, 'dietary', 'Guests and what they eat', 'Guest Number2');
       await dlg.getByRole('button', { name: 'Done' }).click({ timeout: 6000 });

@@ -195,7 +195,7 @@ test.describe('preferences follow the account', () => {
     // 11/19/2026); Tighter is the voice set here.
     await pa.keyboard.press('Escape');
     await pa.waitForTimeout(300);
-    await pa.locator('.srail-row', { hasText: 'Food, drinks & supplies' }).first().click();
+    await pa.locator('.srail-row', { hasText: 'Food & supplies' }).first().click();
     // One food page (owner, 11/24/2026): no Shop tab. On Food's part page (the
     // default since 12/1/2026) Copy is a row in its ⋯; on the whole sheet it is
     // the first row of the list's Share (12/4/2026).

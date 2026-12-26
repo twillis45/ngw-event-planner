@@ -52,7 +52,7 @@ describe('the sections', () => {
     expect(doors(ev('Couples Trip')).find((r) => r.k === 'lodging').label).toBe('Travel & where you are staying');
     expect(lodgingLabelFor(ev('Couples Trip'))).toBe('Travel & where you are staying');
     expect(doors(ev('Group Trip')).find((r) => r.k === 'lodging').label).toBe(LODGING_LABEL);
-    expect(LODGING_LABEL).toBe('Travel & where everyone stays');
+    expect(LODGING_LABEL).toBe('Travel & stays');
   });
 });
 

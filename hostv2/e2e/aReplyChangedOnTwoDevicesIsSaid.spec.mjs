@@ -107,7 +107,7 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     await expect(notice.getByRole('button', { name: 'Got it' })).toBeVisible();
 
     // A page's own status line carries it the same way: both choices.
-    await openSectionByName(page, /Food, drinks & supplies/);
+    await openSectionByName(page, /Food & supplies/);
     const line = page.locator('[data-done]', { hasText: 'Avery Stone’s RSVP is “No” from another device.' });
     await expect(line).toBeVisible({ timeout: 8000 });
     await expect(line.getByRole('button', { name: 'Got it' })).toBeVisible();

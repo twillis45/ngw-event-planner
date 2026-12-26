@@ -55,7 +55,7 @@ const boot = async (page) => {
   const row = page.getByText('Plan the food', { exact: false }).filter({ visible: true });
   if (await row.count()) await row.first().click();
   else {
-    await openSectionByName(page, 'Food, drinks & supplies');
+    await openSectionByName(page, 'Food & supplies');
     await openPartMore(page, 'food', 'Everything on one page');
   }
   await settled(page);

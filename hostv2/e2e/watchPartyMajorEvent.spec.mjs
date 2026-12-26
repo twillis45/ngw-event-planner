@@ -71,9 +71,9 @@ const readSheet = async (page, sectionName, sheetTitleMatch) => {
  * its own ".fg-label" row — item names (the actual test surface) only render
  * once every category is individually expanded. */
 const readSpread = async (page) => {
-  await openSectionByName(page, 'Food, drinks & supplies', { timeout: 8000 });
+  await openSectionByName(page, 'Food & supplies', { timeout: 8000 });
   await openPartMore(page, 'food', 'Everything on one page');
-  await expect(partTitle(page)).toHaveText('Food, drinks & supplies', { timeout: 8000 });
+  await expect(partTitle(page)).toHaveText('Food & supplies', { timeout: 8000 });
   const sheet = partSurface(page);
   // The section door opens on Plan while a menu question is open (foodSheetKind);
   // the list this reads is on Shop, so tap Shop.
