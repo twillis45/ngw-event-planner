@@ -20,6 +20,10 @@ describe('amber reads amber in light', () => {
     expect(T.$light).toMatch(/never the colour of WORDS in light/);
     expect(read('theme.js')).toContain("set('--neu-c-led-warn-ring', NEU.warnRing);");
   });
+  it('no stylesheet paints words in the amber LIGHT; the two known uses are glyphs', () => {
+    const uses = fs.readdirSync(SRC).filter((f) => f.endsWith('.css')).flatMap((f) => [...read(f).matchAll(/([^{}]*)\{[^}]*(?<![-\w])color:\s*var\(--neu-(?:status-needs|c-warn-light)\)/g)].map((m) => m[1].replace(/\/\*[\s\S]*?\*\//g, '').trim()));
+    expect(uses.sort()).toEqual(['[data-neu] .cal-late .gl[data-tone="warn"]', '[data-neu] .cal-mlate']);
+  });
   it('(B) the over-budget light is ringed; the words stay ink', () => {
     expect(NEU).toContain('[data-neu] .bop-head{ color:var(--neu-c-ink);');
     expect(NEU).toMatch(/\[data-neu\] \.bop-head::before\{[^}]*box-shadow:0 0 0 1px var\(--neu-c-led-warn-ring\)/);

@@ -289,7 +289,7 @@
 [data-neu][data-neu] .optlist[aria-label="Budget"] .optrow.on .optlabel{ font-weight:600; }
 [data-neu][data-neu] .optlist[aria-label="Budget"] .optsub{ font-size:17px; font-variant-numeric:tabular-nums; }
 [data-neu][data-neu] .optlist[aria-label="Budget"] .optnote, [data-neu][data-neu] .optlist[aria-label="Budget"] .optper{ color:var(--neu-c-ink2); font-weight:500; }
-[data-neu][data-neu] .optlist[aria-label="Budget"] .optnote.is-under{ color:var(--neu-status-needs); }
+[data-neu][data-neu] .optlist[aria-label="Budget"] .optnote.is-under{ color:var(--neu-c-warn); }   /* the warning token for words: amber in dark, ink in light (neuTokens "$light", owner 12/9/2026) */
 /* THE QUESTION KEEPS ITS 36 HERE TOO (owner 12/26/2026): stacked under the label, the amount made each choice four lines and the headline fit
    (askSize) cut the question to 31. On a phone the amount sits beside its label, as in the default look; not at 200% zoom (under 261px). */
 @media (min-width:261px){

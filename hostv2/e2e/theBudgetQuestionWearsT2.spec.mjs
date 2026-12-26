@@ -11,7 +11,7 @@
 //   └ ( ) A different amount       ┘
 // and dropped the card's own "Your budget" title, which repeated the question.
 // Measured, not eyeballed: every number here is the mockup's. Made-up names only.
-import { test, expect, settled, quietDateIn } from './fixtures.mjs';
+import { test, expect, settled, quietDateIn, contrastOf } from './fixtures.mjs';
 
 // A DATE WITH NO PRICE PREMIUM (12/1/2026, #388; shared since 12/2/2026): the
 // estimate's holiday premium moves the tiers, and dateIn(21) walked into
@@ -54,13 +54,15 @@ const notesWear = async (page, want) => {
   const kind = (t) => (/^Less than/.test(t) ? 'under' : 'covers');
   expect([...new Set(notes.map((n) => kind(n.t)))].sort(), JSON.stringify(notes)).toEqual(['covers', 'under']);
   for (const n of notes) expect(n.c, n.t).toBe(await tokenRgb(page, want[kind(n.t)]));
+  for (const el of await page.locator('.hero .optlist[aria-label="Budget"] .optnote').all()) { const c = await contrastOf(el); expect(c.ratio, `${await el.textContent()}: contrast`).toBeGreaterThanOrEqual(c.need); }
 };
 
-// the depth look (?neu=1): the under note is amber there too (ruling 8); the covering note keeps that look's quiet ink
+// the depth look (?neu=1): the under note wears that look's warning token for words (ruling 8): amber in dark, and ink in light, where amber is never the
+// color of words (neuTokens "$light", owner 12/9/2026). The upright iPad's line reads the same token. The covering note keeps that look's quiet ink.
 for (const theme of ['dark', 'light'])
-test(`the budget question's under-the-plan note is amber in the depth look — 390x844 ${theme}`, async ({ page }) => {
+test(`the budget question's under-the-plan note wears the warning token in the depth look — 390x844 ${theme}`, async ({ page }) => {
   await open(page, 390, 844, theme, '&neu=1');
-  await notesWear(page, { under: '--neu-status-needs', covers: '--neu-c-ink2' });
+  await notesWear(page, { under: '--neu-c-warn', covers: '--neu-c-ink2' });
 });
 
 for (const theme of ['dark', 'light'])
