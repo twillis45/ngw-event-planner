@@ -172,7 +172,7 @@ export function keepSeparateGuest(guests, rowId) {
 // and that id decides, whatever name, email or phone she typed (a nickname, a
 // married name, a work email). Only then the shared link's rules, in order:
 //   1. her own link: the row with her id;
-//   2. the name ladder (matchGuestIndexByName above);
+//   2. the name ladder (replyNameIndex: matchGuestIndexByName, narrowed);
 //   3. her contact: the ONE row with the same email, else the ONE row with the
 //      same phone (two rows sharing one, a household, decide nothing);
 //   4. nothing: a new guest. Only a shared-link reply can get here.
@@ -192,6 +192,64 @@ function oneRowWith(guests, key, want) {
   return hit;
 }
 
+// ── A DIFFERENT PERSON'S ROW IS NEVER TAKEN (12/26/2026) ─────────────────────
+// Guest replies only: the ladder above is unchanged, so helper names and sent
+// helper links resolve as they did. A name is read here only when it is one
+// person written in Latin letters; anything else keeps the ladder's answer.
+const MANY_PEOPLE = /[&+/]|,(?!\s*[js]r\b)|(?<!\p{L})(and|plus|with|family)(?!\p{L})/iu;
+const NOT_LATIN = /(?!\p{Script=Latin})\p{L}/u;
+const AFTER_NAME = /^([js]r|ii|iii|iv|phd|md|dds|dmd|dvm|rn|esq)$/; // never a last name
+
+/** { first, rest, suffix, all } of one person's name, or null (not read). */
+function personOn(name) {
+  const raw = String(name || '').normalize('NFC').toLowerCase();
+  if (NOT_LATIN.test(raw) || MANY_PEOPLE.test(raw)) return null;
+  const n = raw.replace(/\([^)]*\)/g, ' '); // a note on the row is not a name
+  const all = n.split(/[\s,-]+/).map((w) => w.replace(/[^\p{L}\p{N}]/gu, '')).filter((w) => /\p{L}/u.test(w));
+  const words = all.filter((w, i) => i === 0 || !(AFTER_NAME.test(w) || /\p{N}/u.test(w)));
+  const suffix = all.slice(1).find((w) => /^[js]r$/.test(w)) || '';
+  return words.length ? { first: words[0], rest: words.slice(1), suffix, all } : null;
+}
+
+// Accents and letters like ø are not a difference; an initial fits its name.
+const sameWord = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }) === 0
+  || (a.length === 1 && b.startsWith(a)) || (b.length === 1 && a.startsWith(b));
+const jrAgainstSr = (a, b) => !!(a && b && a.suffix && b.suffix && a.suffix !== b.suffix);
+const hasLastName = (p, of) => of.rest.length > 0 && p.rest.some((w) => sameWord(w, of.rest[of.rest.length - 1]));
+// Neither last name appears anywhere in the other name. A middle name, a
+// second surname or a missing one is not a different person.
+const clearlyDifferent = (a, b) => jrAgainstSr(a, b)
+  || (a.rest.length > 0 && b.rest.length > 0 && !hasLastName(a, b) && !hasLastName(b, a));
+const wordsOf = (p) => p.all.join(' ');
+
+/** matchGuestIndexByName for a guest's reply: her exact full-name row beats a
+ *  first-name match, and a clearly different person's row is passed over. */
+function replyNameIndex(list, fullName) {
+  const ix = matchGuestIndexByName(list, fullName);
+  const typed = ix < 0 ? null : personOn(fullName);
+  if (!typed) return ix;
+  const low = String(fullName).trim().toLowerCase();
+  const named = (g) => String((g && g.name) || '').trim().toLowerCase() === low;
+  const aliased = (g) => !!g && Array.isArray(g.aka) && g.aka.includes(low);
+  // The ladder's row is already exact, or names more than one person: keep it.
+  if (named(list[ix]) || aliased(list[ix]) || !personOn(list[ix].name)) return ix;
+  const sameWords = (g) => { const p = g && personOn(g.name); return !!p && wordsOf(p) === wordsOf(typed); };
+  for (const exact of [named, aliased, sameWords]) {
+    const at = list.findIndex(exact);
+    if (at >= 0) return at;
+  }
+  const differs = (g) => {
+    if (!g || !personOn(g.name)) return false;
+    const known = [g.name, ...(Array.isArray(g.aka) ? g.aka : [])].map(personOn).filter(Boolean);
+    return known.every((p) => clearlyDifferent(typed, p));
+  };
+  if (!differs(list[ix])) return ix;
+  // The next row the ladder would take, if it is one person who could be them.
+  // Never a row naming several: passing one row over must not write on a pair.
+  const next = matchGuestIndexByName(list.map((g) => (differs(g) ? null : g)), fullName);
+  return next >= 0 && personOn(list[next].name) ? next : -1;
+}
+
 /** { ix, by }: the guest a reply belongs to, and how it was found
  *  ('link' | 'name' | 'contact'); ix -1 (by null) is a new guest. PURE. */
 export function replyGuestMatch(guests, sub) {
@@ -201,14 +259,20 @@ export function replyGuestMatch(guests, sub) {
     const ix = list.findIndex((g) => g && String(g.id) === id);
     if (ix >= 0) return { ix, by: 'link' };
   }
-  const byName = matchGuestIndexByName(list, sub && sub.name);
+  const byName = replyNameIndex(list, sub && sub.name);
   if (byName >= 0) return { ix: byName, by: 'name' };
+  // A shared household contact never carries a Jr's reply to a Sr, or back, nor
+  // moves a reply whose name row was passed over onto a row naming several.
+  const typed = personOn(sub && sub.name);
+  const passed = !!typed && matchGuestIndexByName(list, sub.name) >= 0;
+  const theirs = (ix) => ix >= 0 && !jrAgainstSr(typed, personOn(list[ix].name))
+    && !(passed && MANY_PEOPLE.test(list[ix].name));
   const email = emailKey(sub && sub.email);
   const byEmail = oneRowWith(list, (g) => emailKey(g.email), email);
-  if (byEmail >= 0) return { ix: byEmail, by: 'contact' };
+  if (theirs(byEmail)) return { ix: byEmail, by: 'contact' };
   const phone = phoneKey(sub && sub.phone);
   const byPhone = phone.length >= 10 ? oneRowWith(list, (g) => phoneKey(g.phone), phone) : -1;
-  if (byPhone >= 0) return { ix: byPhone, by: 'contact' };
+  if (theirs(byPhone)) return { ix: byPhone, by: 'contact' };
   return { ix: -1, by: null };
 }
 
