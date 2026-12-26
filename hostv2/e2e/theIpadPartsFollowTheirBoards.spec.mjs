@@ -90,7 +90,8 @@ for (const vp of [A, B]) {
 }
 
 // ── 3) THE QUESTIONS (Guests, Money, Food), UPRIGHT: the headline is the head of ONE plate across the screen, every answer inside it ──
-const openPart = async (page, sel) => {
+const openPart = async (page, want) => {
+  const sel = want + ':not([inert] *)';   // the grid's own tile, not the same row in the closed side view
   await goToStage(page, 'Your plan');   // the side view's places (no dock upright, owner 12/26/2026)
   await page.waitForTimeout(500);
   const more = page.locator('[data-yp-more]');
