@@ -120,6 +120,7 @@
 [data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .row.guest .tok.r-yes::after,
 [data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .seats .seat.on::after,
 [data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .tq-tok.sent::after,
+[data-neu][data-neu][data-neu][data-neu] .shell-menu-dot{ background-color:var(--neu-dot-needs) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-needs-shadow) !important; }
 [data-neu][data-neu][data-neu][data-neu] .neu-sent-led{ background-color:var(--neu-dot-done) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-done-shadow) !important; }
 [data-neu][data-neu][data-neu][data-neu] .neu-dn-kicker::before,
 [data-neu][data-neu][data-neu][data-neu] .neu-fl-dot.is-on,

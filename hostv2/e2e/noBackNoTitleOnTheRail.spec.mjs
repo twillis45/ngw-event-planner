@@ -62,18 +62,24 @@ const boot = async (page, w, h) => {
   const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();
   await page.waitForTimeout(800);
 };
+// owner 12/26/2026 ("Approve the quiet iPad version"): upright there is no dock; a place is chosen from the side view the menu button slides in
+const toPlace = async (page, name) => {
+  const menu = page.locator('[data-shell-menu]');
+  if (await menu.count()) { await menu.click({ timeout: 4000 }); await page.locator('[data-shell-place]').filter({ hasText: name }).first().click({ timeout: 4000 }); await page.waitForTimeout(350); return; }
+  await page.locator('[data-shell-tabs]').getByRole('button', { name, exact: true }).click({ timeout: 4000 });
+};
 const visit = async (page, [name, how]) => {
   const pl = page.locator('[data-shell-place]');
   const rail = (await pl.count()) > 0 && await pl.first().isVisible();
   if (rail) { await pl.first().click(); await page.waitForTimeout(300); }
   if (how === 'place') {
     if (rail) await pl.filter({ hasText: name }).first().click({ timeout: 4000 });
-    else await page.locator('[data-shell-tabs]').getByRole('button', { name, exact: true }).click({ timeout: 4000 });
+    else await toPlace(page, name);
   } else if (rail) await openSectionByName(page, how, { timeout: 4000 });
   else {
     // no visible rail (the phone and the tall iPad): the way a host gets there is the tab, then the row on Your plan
     if (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
-    await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click({ timeout: 4000 });
+    await toPlace(page, 'Your plan');
     const more = page.locator('[data-your-plan] [data-yp-more]');
     const row = page.locator('[data-your-plan] :is([data-yp-section], [data-yp-part])', { hasText: how }).first();
     if (!(await row.count()) && await more.count()) { await more.first().click(); await page.waitForTimeout(300); }

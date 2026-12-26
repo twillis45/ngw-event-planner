@@ -10455,6 +10455,14 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .stagewrap[data-shell="pane"][data-shellmenu="1"] > .shell-scrim{ display:block; }
 @media (prefers-reduced-motion: reduce){ .stagewrap[data-shell="pane"] > .srail{ transition:none; } }
 
+/* Something is late: a dot on the menu button (owner 12/26/2026). And the side view's counts and its rows one tap down. */
+.stagewrap[data-shell="pane"] .shell-menu{ position:relative; }
+.shell-menu-dot{ position:absolute; top:var(--sp-2); right:var(--sp-2); width:var(--sp-2); height:var(--sp-2); border-radius:50%; background:var(--warn); }
+.shell-pane-plan{ display:block; font-weight:400; }
+.srail-n{ flex:none; margin-left:auto; color:var(--muted); font-size:var(--t-meta); }
+.srail-n.is-late{ color:var(--warn); }
+.srail-under{ padding-left:var(--sp-7); }
+
 /* The keys, once, quietly, at the foot of the pane (UX_13 §4). */
 .shell-keys{ margin:var(--sp-7) var(--sp-6) var(--sp-6); font-size:var(--t-caption-min); line-height:1.5; color:var(--muted); }
 .stagewrap[data-shell="side"] .shell-keys{ padding-left:var(--shell-list-w); }

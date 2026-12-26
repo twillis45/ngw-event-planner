@@ -137,35 +137,19 @@ for (const vp of [D, IL]) {
   });
 }
 
-test('Next step at 820x1180: the glass dock stays, no menu button, and the Calendar sits under the question', async ({ page }) => {
+// owner 12/26/2026 ("Approve the quiet iPad version"): upright there is no dock; a place is chosen from the side view the menu button slides in
+const goPlace = async (page, id) => { await page.locator('[data-shell-menu]').click(); await page.locator(`[data-shell-place="${id}"]`).click(); await expect(page.locator('[data-shell-side]')).toHaveAttribute('inert', /.*/); await page.waitForTimeout(350); };
+test('Next step at 820x1180: a menu button and no dock; the Calendar is in the side view, not on the screen', async ({ page }) => {
   await boot(page, IP);
-  const dock = page.locator('[data-shell-tabs]');
-  await expect(dock).toBeVisible();
-  const d = await rect(dock);
-  expect(Math.round(d.h), 'dock height').toBe(TOK.size.dockHWide);
-  expect(d.w).toBeLessThanOrEqual(TOK.size.dockMaxWide + 1);
-  expect(Math.round(IP.height - d.bottom), 'floats off the foot').toBe(TOK.space.dockBottomWide);
-  expect(Math.abs(d.x - (IP.width - d.right)), 'centred').toBeLessThan(1.5);
-  expect(await css(dock, 'backdropFilter')).toContain('blur');                          // still glass
-  expect(await page.locator('[data-shell-menu]').count(), 'no menu button: the dock is the menu').toBe(0);
-  expect(await page.locator('[data-shell-tab]').count()).toBe(4);
-  expect(await small(page, '[data-shell-tabs]'), 'dock tabs under 44px').toEqual([]);
-  // the rail: scroll to it, it is the right half beside "Then", under the question
-  const rail = page.locator('#neu-vp-rail');
-  await rail.scrollIntoViewIfNeeded();
-  await expect(rail).toBeVisible();
-  const rr = await rect(rail), q = await rect(page.locator('.board[data-shell-view="next"] .escreen'));
-  expect(rr.x, 'the rail is in the right half').toBeGreaterThan(IP.width / 2 - 2);
-  expect(rr.y, 'under the question').toBeGreaterThan(q.bottom - 2);
+  await expect(page.locator('[data-shell-tabs]')).toHaveCount(0);
+  await expect(page.locator('[data-shell-menu]')).toBeVisible();
+  await expect(page.locator('#neu-vp-rail')).toHaveCount(0);
+  expect(await small(page, '[data-shell-panebar]'), 'the bar’s controls under 44px').toEqual([]);
   expect(await noSideScroll(page)).toBe(true);
   await page.screenshot({ path: SHOTS + 'next-820x1180.png' });
-  // scrolling down slid the dock away (its own rule); scrolling back up brings it home
-  await page.locator('.app').evaluate((el) => el.scrollTo(0, 0));
-  await expect(dock).toHaveCSS('opacity', '1');
-  await page.locator('[data-shell-tab="plan"]').click();
-  await expect(page.locator('[data-your-plan]')).toBeAttached();
-  await page.waitForTimeout(500);
-  await page.screenshot({ path: SHOTS + 'plan-820x1180.png' });
+  await page.locator('[data-shell-menu]').click();
+  await page.locator('[data-side-now="calendar"]').click();
+  await expect(page.locator('[data-calendar]')).toBeVisible({ timeout: 8000 });
 });
 
 // ── YOUR PLAN: YP1-D, YP1-IL (master and detail), YP1-IP (keypad and the open part) ───────────────────────────────────────
@@ -173,7 +157,7 @@ for (const vp of [D, IL, IP]) {
   test('Your plan at ' + vp.name + (vp.k === 'IP' ? ' is the keypad with the open part under it' : ' is the keys and the open section’s detail, side by side'), async ({ page }) => {
     await boot(page, vp);
     const side = vp.k !== 'IP';
-    if (side) await page.locator('[data-shell-place="plan"]').click(); else await page.locator('[data-shell-tab="plan"]').click();
+    if (side) await page.locator('[data-shell-place="plan"]').click(); else await goPlace(page, 'plan');
     await expect(page.locator('.board[data-shell-view="plan"] .yp-row').first()).toBeVisible({ timeout: 10_000 });
     await page.waitForTimeout(500);
     const rows = page.locator('.board[data-shell-view="plan"] .yp-g:first-of-type .yp-row');

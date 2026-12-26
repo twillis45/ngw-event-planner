@@ -58,6 +58,7 @@
 @import './neu-vp-ch.css';
 /* The iPad held upright (canvas NV1-IP, YP1-IP, FD-IP, TD5-IP; 768 to 1023, the dock stays). In the top block: an @import after a rule is dropped. */
 @import './neu-ip.css';
+@import './neu-pane.css';
 /* After, Your money and Your plan on a desktop: one head, plates that run to the fold, one lit key (canvas BX-after-D, MN-D, YP1-D). In the top import block: an @import after a rule is dropped. */
 @import './neu-am.css';
 /* The phone sweep's fixes (<= 600px): the thank-you run's keys, tap targets, the toast. Last of the imports, in the top block. */

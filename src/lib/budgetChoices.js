@@ -78,7 +78,7 @@ export function budgetChoices(event, prices) {
   // "covers" choice is named that already.
   const exp = Math.round(Number(expected) || 0);
   if (exp > 0) choices.forEach((c) => {
-    if (c.amount < exp) c.note = `Less than your plan’s ${formatCurrency(exp)}`;
+    if (c.amount < exp) { c.under = true; c.note = `Less than your plan’s ${formatCurrency(exp)}`; }
     else if (c.lit && c.key !== 'covers') c.note = `Covers your plan’s ${formatCurrency(exp)}`;
   });
   let notIncluded = [];

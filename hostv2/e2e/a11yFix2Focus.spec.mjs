@@ -166,7 +166,19 @@ test('A different amount on the desktop Next step: focus goes into the screen it
 });
 
 // ─── DEFECT 7: THE PAGE HEADER COMES BEFORE THE DOCK IN THE TAB ORDER; "SENT IT?" IS SAID ──────────────────────────────────────────
-for (const vp of [phone, { width: 820, height: 1180 }]) {
+// owner 12/26/2026 ("Approve the quiet iPad version"): upright at 820 there is no dock and no Search key on the page (both are in the side view), so
+// what is held there is that the menu button, which opens them, is the first thing tabbed to.
+test('After thanks at 820: the menu button comes first in the tab order, and there is no dock', async ({ page }) => {
+  await boot(page, { vp: { width: 820, height: 1180 } });
+  await page.getByLabel('Number who came').fill('12');
+  await page.locator('[data-turnout-record]').click();
+  await expect(page.locator('[data-after-neu][data-after-step="thanks"]')).toBeVisible({ timeout: 15_000 });
+  await page.reload(); await page.waitForTimeout(2500);
+  await expect(page.locator('[data-shell-tabs]')).toHaveCount(0);
+  await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => document.activeElement.hasAttribute('data-shell-menu'))).toBe(true);
+});
+for (const vp of [phone]) {
   test('After thanks at ' + vp.width + ': Search and the title come before the dock tabs when the page is opened and tabbed', async ({ page }) => {
     await boot(page, { vp });
     await page.getByLabel('Number who came').fill('12');

@@ -10,6 +10,9 @@ for (const [name, w, h] of [['phone', 390, 844], ['ipad', 820, 1180], ['desktop'
     await page.goto('?neu=1'); await page.waitForTimeout(1500);
     await page.getByText('Explore a sample first').first().click(); await page.waitForTimeout(2000);
     if (await page.locator('[data-neu-calm]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(600); }
+    // owner 12/26/2026 ("Approve the quiet iPad version"): held upright (601 to 1023) the sidebar is behind the menu button, so Settings is that
+    // button and then its row. The phone and the desktop keep the one tap.
+    if (name === 'ipad') { await page.locator('[data-shell-menu]').click(); await page.waitForTimeout(500); }
     const keys = page.locator('[data-settings-key]:visible');
     expect(await keys.count(), 'a visible Settings key').toBeGreaterThan(0);
     const box = await keys.first().boundingBox();
