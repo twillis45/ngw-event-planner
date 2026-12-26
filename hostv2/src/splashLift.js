@@ -39,13 +39,19 @@ const landing = () => {
   return null;
 };
 
-// Returns a cleanup. `quick` is a skip by tap or key.
+// Returns a cleanup. `quick` is a skip by tap or key. The app under the splash is inert until onDone, so a lift that fails (a
+// browser without one of these calls) ends the splash at once instead of taking the app down with it.
 export function liftSplash(root, { quick = false, onDone }) {
+  const running = [], restore = [];
+  const undo = () => { running.forEach((a) => a.cancel()); restore.forEach((f) => f()); };
+  try { return lift(root, { quick, onDone, running, restore, undo }); } catch { undo(); onDone(); return () => {}; }
+}
+
+function lift(root, { quick, onDone, running, restore, undo }) {
   const lid = root && root.querySelector('.splash-lid');
   if (!lid || !lid.animate) { onDone(); return () => {}; }
   let reduced = false;
   try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { /* motion on */ }
-  const running = [], restore = [];
   const run = (el, frames, opts) => { const a = el.animate(frames, opts); running.push(a); return a; };
   let main;
   if (reduced) {
@@ -76,5 +82,5 @@ export function liftSplash(root, { quick = false, onDone }) {
   // A backstop: a page that is hidden, or a cover whose element was replaced, may never report the finish, and the app under
   // the splash is inert until it is gone.
   const backstop = setTimeout(done, main.effect.getTiming().duration + dur.bloom);
-  return () => { clearTimeout(backstop); main.onfinish = null; running.forEach((a) => a.cancel()); restore.forEach((f) => f()); };
+  return () => { clearTimeout(backstop); main.onfinish = null; undo(); };
 }
