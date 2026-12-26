@@ -230,7 +230,8 @@
 /* Guests: the list is the first plate, the person beside it the second. A list on its own (a short window's one pane) keeps the whole row. */
 .stagewrap[data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit{ box-sizing:border-box; padding:var(--neu-panel-top) var(--neu-col-x) !important; gap:var(--neu-sp-gapWide) !important; }
 .stagewrap[data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > *{ border:0 !important; border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); overflow:hidden; min-width:0; }
-.stagewrap[data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > .listpane:not(:only-child){ flex:0 0 var(--neu-col-first) !important; width:auto !important; }
+.stagewrap[data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > .listpane{ flex:0 0 var(--neu-col-first) !important; width:auto !important; }
+.stagewrap[data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit.compact > .listpane{ flex:1 1 0 !important; }
 .stagewrap[data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > .listpane:not([data-sn-host]){ padding:0 !important; }
 .stagewrap[data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > :not(.listpane){ flex:1 1 0 !important; }
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > .listpane .view{ padding:var(--neu-sp-pad) !important; }
@@ -263,37 +264,38 @@
 .stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"] #app .board[data-shell-view="next"] > :is(.keep-ask, .shell-wc, #whats-counted){ grid-row:6 !important; }
 .stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"] #app .board[data-shell-view="next"] > :is(.neu-dn-tiles, .hero > .then-fold, .shell-pane-run, .shell-pane-empty){ max-width:var(--neu-sz-mainMax) !important; }
 .stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"] #app .board[data-shell-view="next"] > #neu-vp-rail{ box-sizing:border-box; margin:0 !important; position:sticky; top:0; height:calc(100dvh - 2 * var(--neu-panel-top)); overflow:hidden auto; padding:var(--neu-sp-pad) !important; border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); }
-/* ── one title line without the sidebar (the screen's name sits where Calls and Guests put theirs: under one Back row) ── */
-/* a part's progress line stands under the name, not between Back and it */
-.stagewrap[data-neu][data-neu]:not([data-rail="1"]) .gk.gk-part .view:has(> .neu-dt-kick){ display:flex; flex-direction:column; }
-.stagewrap[data-neu][data-neu]:not([data-rail="1"]) .gk.gk-part .view:has(> .neu-dt-kick) > *{ order:2; flex:none; }
-.stagewrap[data-neu][data-neu]:not([data-rail="1"]) .gk.gk-part .view > :is(.navbar, .ltrow){ order:0 !important; }
-.stagewrap[data-neu][data-neu]:not([data-rail="1"]) .gk.gk-part .view > .neu-dt-kick{ order:1 !important; }
-/* a sheet's title and a tab's header start on that line too (a tap-high Back row stands above it on a part page) */
-@media (max-width:600px){
-  .stagewrap[data-neu][data-neu]:not([data-rail="1"]) > .sheet > .sheet-body{ padding-top:var(--neu-sp-stageX) !important; }
-  .stagewrap[data-neu][data-neu]:not([data-rail="1"]) > .sheet > .sheet-body:has(> .navbar){ padding-top:calc(var(--neu-sp-heroPad) + var(--neu-sp-gapTight)) !important; }
-}
-/* upright iPad: every sheet's title row is one height with the title at its foot, with or without a way back above it, and no grabber (the sheet is a page) */
+/* ── WITHOUT THE SIDEBAR: ONE PLATE, ONE TOP LINE (owner 12/25/2026, option A) ──
+   The scroller of every screen IS its plate and starts on one line; the way back, the page's name and its keys stand above it, outside the
+   scroller. The line is two tap rows plus a rem step, so it grows with the reader's text size. Next step keeps its own head (owner 12/1, 12/25). */
+.stagewrap[data-neu]{ --neu-col-plate-top:calc(var(--neu-sz-tap) * 2 + 1.625rem);
+  --neu-col-name-top:calc(var(--neu-col-plate-top) - var(--neu-sz-tap) - var(--neu-sp-gapRow));
+  --neu-col-back-top:calc(var(--neu-col-name-top) - var(--neu-sz-tap) - var(--neu-sp-gapWide)); }
+/* the three scrollers: a part page's view, a sheet's body, a tab's app */
+.stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) :is(.gk .view, .sheet > .sheet-body, .app:has(> .content > :is(.day-sec, section.neu-af, .board[data-shell-view="plan"]))){
+  position:static !important; box-sizing:border-box; flex:1 1 0 !important; margin:var(--neu-col-plate-top) var(--neu-col-x) 0 !important; width:auto !important; max-width:none !important;
+  max-height:none !important; min-height:0 !important; overflow:hidden auto !important;
+  padding:var(--neu-sp-pad) !important; border:0 !important; border-radius:var(--neu-r-tray) var(--neu-r-tray) 0 0 !important; box-shadow:var(--neu-raise) !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .app:has(> .content > :is(.day-sec, section.neu-af, .board[data-shell-view="plan"])) > .content{ margin:0 !important; padding:0 0 var(--neu-sp-heroPad) !important; max-width:none !important; width:auto !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .app > .content > :is(.day-sec, section.neu-af, .board){ margin:0 !important; padding-inline:0 !important; padding-top:0 !important; max-width:none !important; }
+.stagewrap[data-neu][data-neu]:not([data-rail="1"]) .gk-part .partpage > *{ margin-inline:0 !important; }
+.stagewrap[data-neu][data-neu]:not([data-rail="1"]) .gk-app::before,
+.stagewrap[data-neu][data-neu]:not([data-rail="1"]) > .sheet .sheet-grabber{ display:none !important; }
+/* upright iPad: a sheet is a page, not a box floating over the plan */
 @media (min-width:601px){
-  .stagewrap[data-neu][data-neu]:not([data-rail="1"]) > .sheet .sheet-grabber{ display:none !important; }
-  .stagewrap[data-neu][data-neu]:not([data-rail="1"]) > .sheet > .sheet-body{ padding-top:var(--neu-sp-stageX) !important; }
-  .stagewrap[data-neu][data-neu]:not([data-rail="1"]) > .sheet > .sheet-body > .sheet-head > div:first-child{ display:flex; flex-direction:column; justify-content:flex-end; min-height:calc(var(--neu-sz-tap) + var(--neu-sp-gapRow)); }
-  /* Updates and questions: its title is the first line of its plate, without the kit's header band */
-  .stagewrap[data-neu][data-neu][data-neu]:not([data-rail="1"]) .gk[data-guests-kit] .tablet .view[data-view="updates"]{ border-top-width:0 !important; }
-  .stagewrap[data-neu][data-neu][data-neu]:not([data-rail="1"]) .gk[data-guests-kit] .tablet .view[data-view="updates"] > .lt{ margin-top:var(--neu-sp-gap); }
-  /* The Day and After without a plate at the top: Search and Settings share the title's row, as on the phone */
-  .stagewrap[data-neu][data-neu]:not([data-rail="1"]) .app > .content > .day-sec[data-neu-day-preview]{ padding-top:var(--neu-sp-gap); }
+  .stagewrap[data-neu][data-neu]:not([data-rail="1"]) > .sheet{ inset:0 !important; margin:0 !important; width:auto !important; max-width:none !important; height:auto !important; max-height:none !important; transform:none !important; translate:none !important; border-radius:0 !important; border:0 !important; box-shadow:none !important; padding:0 !important; background:var(--neu-c-page) !important; }
 }
-.stagewrap[data-neu]{ --neu-col-head:calc(var(--neu-sp-stageX) + var(--neu-sp-stageY)); }
-.stagewrap[data-neu][data-neu]:not([data-rail="1"]) .app > .content:has(> .day-sec, > section.neu-af){ padding-top:var(--neu-col-head) !important; }
-.stagewrap[data-neu][data-neu]:not([data-rail="1"]) .app > .content:has(.board[data-shell-view="plan"]){ padding-top:calc(var(--neu-col-head) - var(--neu-sp-pad) + var(--neu-sp-gapRow)) !important; }
-@media (min-width:601px){
-  /* Your plan's first words stand on that line too, with Search and Settings on their row (neu.css shares it) and room kept for the two keys */
-  .stagewrap[data-neu][data-neu]:not([data-rail="1"]) .app > .content:has(.board[data-shell-view="plan"]){ padding-top:var(--neu-col-head) !important; }
-  .stagewrap[data-neu][data-neu]:not([data-rail="1"]) .board[data-shell-view="plan"] .yp-head > .yp-sub{ padding-right:calc(var(--neu-sz-tap) * 2 + var(--neu-sp-gap)); }
-}
-@media (max-width:600px){ .stagewrap[data-neu][data-neu]:not([data-rail="1"]) .app > .content:has(> section.neu-af){ padding-top:calc(var(--neu-col-head) - var(--neu-sp-gapRow)) !important; } }
+/* the tab's app is not in a column: it takes the rest of the screen under the line */
+.stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .app:has(> .content > :is(.day-sec, section.neu-af, .board[data-shell-view="plan"])){ height:calc(100% - var(--neu-col-plate-top)) !important; }
+/* the keys left the plan's header for the name's row, so the header takes the whole plate */
+.stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .app .tt-head{ padding-inline:0 !important; }
+/* the rows above the line: the way back, then the page's name with its keys */
+.stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) :is(.gk .view, .sheet > .sheet-body) > .navbar{ position:absolute !important; top:var(--neu-col-back-top); left:var(--neu-col-x); right:var(--neu-col-x); margin:0 !important; padding:0 !important; min-height:var(--neu-sz-tap); }
+.stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) :is(.gk .view > :is(.ltrow, h1.lt), .sheet > .sheet-body > .sheet-head, .yp-title, .day-title, .neu-page-name){
+  position:absolute !important; top:var(--neu-col-name-top); left:var(--neu-col-x); right:var(--neu-col-x); height:var(--neu-sz-tap); margin:0 !important; padding:0 !important; display:flex; align-items:center; gap:var(--neu-sp-gapTight); }
+.stagewrap[data-neu][data-neu]:not([data-rail="1"]) .app:has(.phone-search-slot) :is(.yp-title, .day-title, .neu-page-name){ right:calc(var(--neu-col-x) + var(--neu-sz-tap) * 2 + var(--neu-sp-gap)); }
+.stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .gk .view > .ltrow > .lt{ flex:1 1 auto; margin:0 !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .app > .content > .phone-search-slot:not(:has(.keep-ask)){ position:absolute !important; top:var(--neu-col-name-top); right:var(--neu-col-x); height:var(--neu-sz-tap); margin:0 !important; z-index:2; }
+.stagewrap[data-neu][data-rail="1"] .neu-page-name{ display:none; }
 /* Messages has no card of its own: the page is its plate */
 .stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part .view[data-view="messages"] > section{ box-sizing:border-box; padding:var(--neu-sp-pad); border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); max-width:none !important; margin:0 !important; }
 /* Updates and questions beside the guests' replies (GuestsKitV2's .gk-ga-split): the same two plates */
