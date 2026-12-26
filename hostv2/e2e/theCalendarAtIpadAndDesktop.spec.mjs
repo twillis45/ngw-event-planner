@@ -32,7 +32,8 @@ for (const vp of [D, IL]) {
     const month = await rect(page.locator('[data-neu-cal-month-plate]'));
     const rail = await rect(page.locator('[data-neu-cal-rail-plate]'));
     expect(month.x + month.w, 'the month leads on the left, the rail is the right-hand column').toBeLessThan(rail.x);
-    expect(Math.abs(rail.w - Math.min(TOK.size.rail, (month.w + rail.w + TOK.space.plate) * 0.44)), 'the rail plate is the token width, never past 44%').toBeLessThanOrEqual(1);
+    // owner 12/25/2026, ONE CONTENT COLUMN ("ALL columns go into place"): replaces the 12/12 token rail. The month is the first column.
+    expect(Math.abs(month.w - Math.min(TOK.size.colMain, (month.w + rail.w) / 2)), 'the month is the first column: colMain, never past half the row').toBeLessThanOrEqual(1);
     expect(rail.x - (month.x + month.w), 'the plates keep one gap').toBe(TOK.space.plate);
     expect(await css(page.locator('[data-neu-cal-month-plate]'), 'borderTopLeftRadius')).toBe(TOK.radius.plate + 'px');
     expect(await css(page.locator('[data-neu-cal-month-plate]'), 'paddingLeft'), 'a plate keeps 24px inside').toBe(TOK.space.pad + 'px');

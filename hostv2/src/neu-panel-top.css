@@ -129,7 +129,6 @@
      track widths after the cap, which left an empty strip beside them. */
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .neu-ck .neu-bx{ grid-template-columns:minmax(0, var(--neu-mid-plate-max)) minmax(0, 1fr); }
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view:has(> .partpage > .neu-ck){ padding-inline:var(--neu-sp-stageY); }
-  .stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .sheet > .sheet-body:has(> [data-calendar] [data-neu-cal-cols]){ padding-inline:var(--neu-sp-stageY); }
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-neu-cal-cols] > .neu-cal-plate.is-rail{ flex:1 1 0; }
 }
 /* a two-pane plate that scrolls fades its bottom edge into the plate, so a guest-table bubble is not cut by a hard edge (Seats, Space, Venue, Risks; from 1280, the rail stage).
@@ -197,7 +196,8 @@
 .stagewrap[data-neu][data-rail="1"]:not([data-parts-beside]) > .sheet:not(:has([data-neu-cal-cols])) > .sheet-grabber{ display:none !important; }
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"]:not([data-parts-beside]) > .sheet:not(:has([data-neu-cal-cols])) > .sheet-body{ flex:1 1 auto !important; margin:0 !important; max-width:none !important; width:auto !important; align-self:stretch; box-sizing:border-box; padding:var(--neu-sp-pad) !important; border-radius:var(--neu-r-tray) !important; box-shadow:var(--neu-raise) !important; background:var(--neu-c-page) !important; }
 .stagewrap[data-neu][data-neu][data-rail="1"] > .sheet > .sheet-body > .sheet-head{ padding-top:0 !important; margin-top:0 !important; }
-/* the Calendar keeps its own two plates and token rail (theCalendarAtIpadAndDesktop.spec) */
+/* the Calendar is a screen on the stage (neu-vp-ch.css): its two plates and the banner under them take the same frame */
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-rail="1"] .sheet > .sheet-body:has(> [data-calendar] [data-neu-cal-cols]){ padding-inline:var(--neu-col-x); }
 /* pages inside the stage (Next step, Your plan, The Day, After) */
 .stagewrap[data-neu][data-neu][data-rail="1"] .app > .content{ margin-left:var(--neu-col-pull-l) !important; margin-right:var(--neu-col-pull-r) !important; padding-inline:0 !important; }
 .stagewrap[data-neu][data-neu][data-rail="1"] .app > .content:has(> .day-sec, > section.neu-af){ padding-top:0 !important; }
@@ -215,7 +215,10 @@
 .stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part .partpage[data-part="meaning"]:not(:has(> .pathside:not([hidden]))) > .neu-col-first{ grid-column:1 / -1; }
 /* Your money, Food, the Checklist, After: the same two tracks where they have not their own already */
 @media (max-width:1279px){
-  .stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part :is(.neu-vp-cols, .neu-ck .neu-bx){ grid-template-columns:var(--neu-col-tracks) !important; gap:var(--neu-sp-gapWide) !important; }
+  .stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part :is(.neu-vp-cols, .neu-ck .neu-bx),
+  .stagewrap[data-neu][data-neu][data-rail="1"] .sheet [data-neu-cal-cols]{ display:grid !important; grid-template-columns:var(--neu-col-tracks) !important; gap:var(--neu-sp-gapWide) !important; }
+  /* the first column is narrower than the month plate was: the grid's well reaches into the plate's side room, so a day keeps its tap size (theCalendarAtIpadAndDesktop.spec) */
+  .stagewrap[data-neu][data-neu][data-rail="1"] [data-neu-cal-cols] > .neu-cal-plate .cal-month{ margin-inline:calc(-1 * var(--neu-sp-gap)) !important; padding-inline:var(--neu-sp-gapTight) !important; }
 }
 .stagewrap[data-neu][data-neu][data-rail="1"] section.neu-af .neu-bx{ grid-template-columns:var(--neu-col-tracks) !important; gap:var(--neu-sp-gapWide) !important; }
 /* a page that is one column of its own content (After before the day, the day itself): that column is the plate */
@@ -298,6 +301,8 @@
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .sheet > .sheet-body > .sheet-head > div{ min-width:0; }
 /* a sheet's way back stands on the way-back line, above the row, so the sheet's name has the row to itself */
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .sheet > .sheet-body > .sheet-head .sheet-back{ position:absolute !important; left:0; top:calc(var(--neu-col-back-top) - var(--neu-col-name-top)); height:var(--neu-sz-tap); margin:0 !important; display:flex; align-items:center; }
+/* a calendar month on a phone takes the plate's side room, so a late mark keeps its size (theCalendarHasALegend.spec) */
+@media (max-width:600px){ .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .sheet > .sheet-body [data-calendar] .cal-month{ margin-inline:calc(-1 * var(--neu-sp-gap)) !important; } }
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) :is(.gk .view > h1.lt, .gk .view > .ltrow > .lt, .sheet > .sheet-body > .sheet-head strong){ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; line-height:var(--neu-sz-tap); }
 .stagewrap[data-neu][data-neu]:not([data-rail="1"]) .app:has(.phone-search-slot) :is(.yp-title, .day-title, .neu-page-name){ right:calc(var(--neu-col-x) + var(--neu-sz-tap) * 2 + var(--neu-sp-gap)); }
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .gk .view > .ltrow > .lt{ flex:1 1 auto; margin:0 !important; }
