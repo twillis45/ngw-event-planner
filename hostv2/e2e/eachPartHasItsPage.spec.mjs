@@ -48,6 +48,8 @@ const boot = async (page, [w, h, shell], ev, flag = true) => {
   // ?parts=old / ?shell=old, kept for one release (see fixtures.mjs).
   await page.goto((flag ? '?elegant=1&parts=new' : '?elegant=1&parts=old') + (shell ? '&shell=new' : '&shell=old'));
   await settled(page);
+  // A page seeds once: a second boot on the same page keeps the first plan (12/26/2026, the venue and food columns were measured on the money plan). One page per plan.
+  expect(await page.evaluate(() => localStorage.getItem('ngw-hostv2-last-event')), 'the plan on screen is the plan asked for').toBe(ev.id);
 };
 const open = async (page, door, part) => {
   await openSectionByName(page, door, { settle: 700 });
@@ -309,9 +311,13 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
   // "Yes"): Food, Venue and Money are one column, so on a wide screen the right
   // was an empty band. There "Start to finish" stands open beside the page,
   // headed, with no fold row; below 1440 it stays folded to one row.
-  test(`${at}: from 1440 Start to finish is its own open column beside the page`, async ({ page }) => {
+  test(`${at}: from 1440 Start to finish is its own open column beside the page`, async ({ context }) => {
     test.skip(!!vp[2], 'the same frame in both shells; checked in today’s');
+    let page;
     for (const [plan, door, part] of [['money', 'Your money', 'money'], ['venue', 'Venue', 'venue'], ['food', FOOD, 'food']]) {
+      // the last plan's page is shut first: left open, its app answers the next plan's seed by writing its own last-event
+      if (page) await page.close();
+      page = await context.newPage();
       await boot(page, vp, PLANS[plan]);
       const kit = page.locator(`[data-parts-kit="${part}"]`);
       await openSectionByName(page, door, { settle: 700 });
