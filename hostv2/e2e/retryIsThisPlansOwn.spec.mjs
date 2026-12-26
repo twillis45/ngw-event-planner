@@ -101,7 +101,8 @@ for (const vp of [[390, 844], [1194, 834]]) {
     const retry = sheet.getByRole('button', { name: 'Retry now' });
     await expect(retry).toBeVisible({ timeout: 15_000 });
     await retry.click();
-    await expect(page.getByText('This plan synced to your account.')).toBeVisible({ timeout: 10_000 });
+    // The toast and the screen-reader live region (#neu-ax-live, 1a6d40a81, 12/12/2026) both carry the sentence: the line the host sees is the one that is not the live region, as coreJourneyTruth reads it (owner 12/26/2026, ruling 10).
+    await expect(page.getByText('This plan synced to your account.').and(page.locator(':not(.neu-ax-live)'))).toBeVisible({ timeout: 10_000 });
     await expect(sheet).not.toContainText('couldn’t reach your account');
     const sent = writes.filter(w => /\/rest\/v1\/events/.test(w.url));
     expect(sent.some(w => /other/.test(JSON.stringify(w.body || '')))).toBe(false);
