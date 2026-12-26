@@ -51,7 +51,9 @@ const readHero = (page) => page.evaluate(() => {
   if (!hero) return null;
   const vis = (e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && !e.closest('[inert]'); };
   const label = (e) => (e.getAttribute('aria-label') || e.innerText || '').replace(/\s+/g, ' ').trim();
-  const controls = [...hero.querySelectorAll('button, a[href], [role="button"]')].filter((e) => vis(e) && !e.disabled && e.getAttribute('aria-disabled') !== 'true')
+  // upright, the ask's one key is in the pane's bar (owner 12/26/2026, "Approve the quiet iPad version")
+  const bar = document.querySelector('[data-shell="pane"] > .shell-panebar .shell-cta');
+  const controls = [hero, bar].filter(Boolean).flatMap((r) => [...r.querySelectorAll('button, a[href], [role="button"]')]).filter((e) => vis(e) && !e.disabled && e.getAttribute('aria-disabled') !== 'true')
     .map((e) => { const r = e.getBoundingClientRect(); return { label: label(e), cta: e.classList.contains('cta'), w: Math.round(r.width), h: Math.round(r.height), cls: String(e.className).slice(0, 40) }; });
   // a stepper or a chip is an input to an ask, not a door out of it
   const doors = controls.filter((c) => !/^(Fewer|More) guests$/i.test(c.label) && !/\bchip\b|\bmini\b/.test(c.cls) && !/^[−-]$|^\+$|^\d+$/.test(c.label));
@@ -73,7 +75,7 @@ for (const theme of ['dark', 'light']) for (const vp of VPS) {
       expect(key.cta, 'it is the lit key (.cta), the one primary; hero controls: ' + JSON.stringify(h.controls)).toBe(true);
       expect(key.h, 'at least 44px tall: ' + JSON.stringify(key)).toBeGreaterThanOrEqual(44);
       expect(h.doors.filter((c) => c.cta).length, 'one lit key, not two').toBe(1);
-      await page.locator('.board[data-shell-view="next"] > .hero .cta:not([disabled])').first().click({ timeout: 5000 });
+      await page.locator('.board[data-shell-view="next"] > .hero .cta:not([disabled]), [data-shell="pane"] > .shell-panebar .shell-cta .cta:not([disabled])').first().click({ timeout: 5000 });
       await page.waitForTimeout(900);
       // Seats is open (the part page or the sheet) and lists the unseated guest by name
       const seats = page.locator('[data-parts-kit="seating"], .sheet, [role="dialog"]').filter({ hasText: /Guest Number1/ }).first();
