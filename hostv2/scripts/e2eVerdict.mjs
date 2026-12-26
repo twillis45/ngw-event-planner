@@ -14,12 +14,13 @@
 // vitest gate never sees a Playwright cell, so a stale OLD-baseline entry (its cell passes) FAILS here instead.
 //   (g) knownRedOldBaseline.json expired (expiryProblems; `now` is injected for the test)
 //   (h) a stale old-baseline entry
+//   (j) a knownRed.json entry with no owner or expiry, or an expired one (ownershipProblems; checked by the command, on the committed list)
 //   (i) --release (ref or base_ref is main): ANY old-baseline entry, or any entry with disposition "defect", fails: it must not ship
 // usage: node scripts/e2eVerdict.mjs <merged.json> --blobs-dir=<dir> --expect=<n> [--shard-result=<success|failure|cancelled|skipped>] [--release]
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { evaluate, results, expiryProblems, entryFps, LIST, BASELINE, OLD_LIST } from './checkKnownRed.mjs';
+import { evaluate, results, expiryProblems, ownershipProblems, entryFps, LIST, BASELINE, OLD_LIST } from './checkKnownRed.mjs';
 
 // Playwright's blob reporter writes one report-*.zip per shard.
 export const countBlobs = (dir) => {
@@ -99,10 +100,11 @@ function main(argv) {
   const file = argv.find((a) => !a.startsWith('--'));
   if (!file || !arg('expect')) { console.error('usage: e2eVerdict.mjs <merged.json> --blobs-dir=<dir> --expect=<n> [--tests=<n>] [--shard-result=<r>]'); return 2; }
   let report = null;
+  const list = JSON.parse(fs.readFileSync(LIST, 'utf8'));
   try { report = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { console.error(`could not read the merged report at ${file}: ${e.message}`); }
   const v = verdict({
     report,
-    list: JSON.parse(fs.readFileSync(LIST, 'utf8')),
+    list,
     baseline: JSON.parse(fs.readFileSync(BASELINE, 'utf8')),
     oldList: JSON.parse(fs.readFileSync(arg('old-list') || OLD_LIST, 'utf8')), // --old-list: a test hook for a populated file
     blobCount: countBlobs(arg('blobs-dir')),
@@ -111,10 +113,12 @@ function main(argv) {
     shardResult: arg('shard-result'),
     release: argv.includes('--release'),
   });
+  const unowned = ownershipProblems(list.entries);
+  if (unowned.length) v.problems.push(`${unowned.length} problem(s) with the owner or expiry of knownRed.json entries:\n${unowned.map((x) => '  ' + x).join('\n')}`);
   for (const l of v.lines) console.log(l);
   if (process.env.GITHUB_STEP_SUMMARY && v.lines[0]) { try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### ${v.lines[0]}\n${v.summary ? `${v.summary}\n` : ''}`); } catch { /* not fatal */ } }
   for (const p of v.problems) console.error(`::error::${p}`);
-  return v.ok ? 0 : 1;
+  return v.ok && !unowned.length ? 0 : 1;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exit(main(process.argv.slice(2)));

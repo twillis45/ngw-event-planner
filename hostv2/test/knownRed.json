@@ -7,6 +7,8 @@
  "entries": [
   {
    "id": "e2e/a11yFix2Ink.spec.mjs > The Day: its small text clears 4.5:1 at 1440, light [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/a11yFix2Ink.spec.mjs",
    "title": "The Day: its small text clears 4.5:1 at 1440, light",
@@ -22,6 +24,8 @@
   },
   {
    "id": "e2e/a11yFix2Ring.spec.mjs > the Day dial’s face and its focused dot wear a ring that clears 3:1, dark [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/a11yFix2Ring.spec.mjs",
    "title": "the Day dial’s face and its focused dot wear a ring that clears 3:1, dark",
@@ -37,6 +41,8 @@
   },
   {
    "id": "e2e/a11yFix2Ring.spec.mjs > the Day dial’s face and its focused dot wear a ring that clears 3:1, light [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/a11yFix2Ring.spec.mjs",
    "title": "the Day dial’s face and its focused dot wear a ring that clears 3:1, light",
@@ -52,6 +58,8 @@
   },
   {
    "id": "e2e/aLateStepLeadsAsItself.spec.mjs > iPad 1194 > a late step leads in its own words, late once, with one headline [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/aLateStepLeadsAsItself.spec.mjs",
    "title": "iPad 1194 > a late step leads in its own words, late once, with one headline",
@@ -67,6 +75,8 @@
   },
   {
    "id": "e2e/aLateStepLeadsAsItself.spec.mjs > phone 390 > a late step leads in its own words, late once, with one headline [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/aLateStepLeadsAsItself.spec.mjs",
    "title": "phone 390 > a late step leads in its own words, late once, with one headline",
@@ -82,6 +92,8 @@
   },
   {
    "id": "e2e/aRailPressKeepsItsPlace.spec.mjs > no plan tile label overflows its box: Brunch [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/aRailPressKeepsItsPlace.spec.mjs",
    "title": "no plan tile label overflows its box: Brunch",
@@ -97,6 +109,8 @@
   },
   {
    "id": "e2e/aRailPressKeepsItsPlace.spec.mjs > no plan tile label overflows its box: Couples Trip [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/aRailPressKeepsItsPlace.spec.mjs",
    "title": "no plan tile label overflows its box: Couples Trip",
@@ -112,6 +126,8 @@
   },
   {
    "id": "e2e/aRailPressKeepsItsPlace.spec.mjs > no plan tile label overflows its box: Wedding [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/aRailPressKeepsItsPlace.spec.mjs",
    "title": "no plan tile label overflows its box: Wedding",
@@ -127,6 +143,8 @@
   },
   {
    "id": "e2e/aStockIsDrawnFromItsTile.spec.mjs > dark, 390 at 2x > Brown linen: on the Looks deck and in the classic sheet's Stock group [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/aStockIsDrawnFromItsTile.spec.mjs",
    "title": "dark, 390 at 2x > Brown linen: on the Looks deck and in the classic sheet's Stock group",
@@ -142,6 +160,8 @@
   },
   {
    "id": "e2e/aStockIsDrawnFromItsTile.spec.mjs > dark, 390 at 2x > Cream linen: on the Looks deck and in the classic sheet's Stock group [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/aStockIsDrawnFromItsTile.spec.mjs",
    "title": "dark, 390 at 2x > Cream linen: on the Looks deck and in the classic sheet's Stock group",
@@ -157,6 +177,8 @@
   },
   {
    "id": "e2e/aStockIsDrawnFromItsTile.spec.mjs > dark, 390 at 2x > Heavy ivory paper: on the Looks deck and in the classic sheet's Stock group [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/aStockIsDrawnFromItsTile.spec.mjs",
    "title": "dark, 390 at 2x > Heavy ivory paper: on the Looks deck and in the classic sheet's Stock group",
@@ -172,6 +194,8 @@
   },
   {
    "id": "e2e/aStockIsDrawnFromItsTile.spec.mjs > dark, 390 at 2x > Navy leather: on the Looks deck and in the classic sheet's Stock group [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/aStockIsDrawnFromItsTile.spec.mjs",
    "title": "dark, 390 at 2x > Navy leather: on the Looks deck and in the classic sheet's Stock group",
@@ -187,6 +211,8 @@
   },
   {
    "id": "e2e/aStockIsDrawnFromItsTile.spec.mjs > dark, 390 at 2x > Navy linen: on the Looks deck and in the classic sheet's Stock group [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/aStockIsDrawnFromItsTile.spec.mjs",
    "title": "dark, 390 at 2x > Navy linen: on the Looks deck and in the classic sheet's Stock group",
@@ -202,6 +228,8 @@
   },
   {
    "id": "e2e/aStockIsDrawnFromItsTile.spec.mjs > dark, 390 at 2x > Oxblood leather: on the Looks deck and in the classic sheet's Stock group [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/aStockIsDrawnFromItsTile.spec.mjs",
    "title": "dark, 390 at 2x > Oxblood leather: on the Looks deck and in the classic sheet's Stock group",
@@ -217,6 +245,8 @@
   },
   {
    "id": "e2e/aStockIsDrawnFromItsTile.spec.mjs > light, 390 at 2x > Brown linen: on the Looks deck and in the classic sheet's Stock group [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/aStockIsDrawnFromItsTile.spec.mjs",
    "title": "light, 390 at 2x > Brown linen: on the Looks deck and in the classic sheet's Stock group",
@@ -232,6 +262,8 @@
   },
   {
    "id": "e2e/aStockIsDrawnFromItsTile.spec.mjs > light, 390 at 2x > Cream linen: on the Looks deck and in the classic sheet's Stock group [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/aStockIsDrawnFromItsTile.spec.mjs",
    "title": "light, 390 at 2x > Cream linen: on the Looks deck and in the classic sheet's Stock group",
@@ -247,6 +279,8 @@
   },
   {
    "id": "e2e/aStockIsDrawnFromItsTile.spec.mjs > light, 390 at 2x > Heavy ivory paper: on the Looks deck and in the classic sheet's Stock group [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/aStockIsDrawnFromItsTile.spec.mjs",
    "title": "light, 390 at 2x > Heavy ivory paper: on the Looks deck and in the classic sheet's Stock group",
@@ -262,6 +296,8 @@
   },
   {
    "id": "e2e/aStockIsDrawnFromItsTile.spec.mjs > light, 390 at 2x > Navy leather: on the Looks deck and in the classic sheet's Stock group [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/aStockIsDrawnFromItsTile.spec.mjs",
    "title": "light, 390 at 2x > Navy leather: on the Looks deck and in the classic sheet's Stock group",
@@ -277,6 +313,8 @@
   },
   {
    "id": "e2e/aStockIsDrawnFromItsTile.spec.mjs > light, 390 at 2x > Navy linen: on the Looks deck and in the classic sheet's Stock group [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/aStockIsDrawnFromItsTile.spec.mjs",
    "title": "light, 390 at 2x > Navy linen: on the Looks deck and in the classic sheet's Stock group",
@@ -292,6 +330,8 @@
   },
   {
    "id": "e2e/aStockIsDrawnFromItsTile.spec.mjs > light, 390 at 2x > Oxblood leather: on the Looks deck and in the classic sheet's Stock group [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/aStockIsDrawnFromItsTile.spec.mjs",
    "title": "light, 390 at 2x > Oxblood leather: on the Looks deck and in the classic sheet's Stock group",
@@ -307,6 +347,8 @@
   },
   {
    "id": "e2e/aStockIsDrawnFromItsTile.spec.mjs > picker, dark > the classic sheet groups its stocks Linen, Leather, Paper; a palette stock is picked, keeps its foil, and saves [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/aStockIsDrawnFromItsTile.spec.mjs",
    "title": "picker, dark > the classic sheet groups its stocks Linen, Leather, Paper; a palette stock is picked, keeps its foil, and saves",
@@ -322,6 +364,8 @@
   },
   {
    "id": "e2e/aStockIsDrawnFromItsTile.spec.mjs > picker, light > the classic sheet groups its stocks Linen, Leather, Paper; a palette stock is picked, keeps its foil, and saves [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/aStockIsDrawnFromItsTile.spec.mjs",
    "title": "picker, light > the classic sheet groups its stocks Linen, Leather, Paper; a palette stock is picked, keeps its foil, and saves",
@@ -337,6 +381,8 @@
   },
   {
    "id": "e2e/aStockIsDrawnFromItsTile.spec.mjs > the Looks deck: a stock is a card with Foil and Finish; Debossed is saved with Use; a light stock has no Finish menu [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/aStockIsDrawnFromItsTile.spec.mjs",
    "title": "the Looks deck: a stock is a card with Foil and Finish; Debossed is saved with Use; a light stock has no Finish menu",
@@ -352,6 +398,8 @@
   },
   {
    "id": "e2e/aStockIsDrawnFromItsTile.spec.mjs > the classic Invite page sheet: a Stock group beside the colors; Plain paper goes back to the colors [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/aStockIsDrawnFromItsTile.spec.mjs",
    "title": "the classic Invite page sheet: a Stock group beside the colors; Plain paper goes back to the colors",
@@ -367,6 +415,8 @@
   },
   {
    "id": "e2e/anAmberTileWearsOneAmber.spec.mjs > a selected amber tile keeps the selected treatment: light 1440 [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/anAmberTileWearsOneAmber.spec.mjs",
    "title": "a selected amber tile keeps the selected treatment: light 1440",
@@ -382,6 +432,8 @@
   },
   {
    "id": "e2e/boardMatrix.spec.mjs > Game Night T-2 (outdoor, weather) > pinned geometry + scroll-end reachability [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/boardMatrix.spec.mjs",
    "title": "Game Night T-2 (outdoor, weather) > pinned geometry + scroll-end reachability",
@@ -397,6 +449,8 @@
   },
   {
    "id": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs > \"Mark done\" on the hero marks the step it shows and no other, 1440x900 mouse [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs",
    "title": "\"Mark done\" on the hero marks the step it shows and no other, 1440x900 mouse",
@@ -412,6 +466,8 @@
   },
   {
    "id": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs > \"Mark done\" on the hero marks the step it shows and no other, 390x844 touch [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs",
    "title": "\"Mark done\" on the hero marks the step it shows and no other, 390x844 touch",
@@ -427,6 +483,8 @@
   },
   {
    "id": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs > OWNER ITEM: every plan part is reachable at iPad landscape width [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs",
    "title": "OWNER ITEM: every plan part is reachable at iPad landscape width",
@@ -442,6 +500,8 @@
   },
   {
    "id": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs > rotation: a landed field keeps its focus, halo, text and place, 1180x820 iPad landscape touch -> 820x1180 iPad portrait touch -> back [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs",
    "title": "rotation: a landed field keeps its focus, halo, text and place, 1180x820 iPad landscape touch -> 820x1180 iPad portrait touch -> back",
@@ -457,6 +517,8 @@
   },
   {
    "id": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs > rotation: a landed field keeps its focus, halo, text and place, 820x1180 iPad portrait touch -> 1180x820 iPad landscape touch -> back [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs",
    "title": "rotation: a landed field keeps its focus, halo, text and place, 820x1180 iPad portrait touch -> 1180x820 iPad landscape touch -> back",
@@ -472,6 +534,8 @@
   },
   {
    "id": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs > rotation: the hero stays where it was, 1180x820 iPad landscape touch -> 820x1180 iPad portrait touch -> back [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs",
    "title": "rotation: the hero stays where it was, 1180x820 iPad landscape touch -> 820x1180 iPad portrait touch -> back",
@@ -487,6 +551,8 @@
   },
   {
    "id": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs > rotation: the hero stays where it was, 820x1180 iPad portrait touch -> 1180x820 iPad landscape touch -> back [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs",
    "title": "rotation: the hero stays where it was, 820x1180 iPad portrait touch -> 1180x820 iPad landscape touch -> back",
@@ -502,6 +568,8 @@
   },
   {
    "id": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs > rotation: the plan parts stay reachable, 1180x820 iPad landscape touch -> 820x1180 iPad portrait touch -> back [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs",
    "title": "rotation: the plan parts stay reachable, 1180x820 iPad landscape touch -> 820x1180 iPad portrait touch -> back",
@@ -517,6 +585,8 @@
   },
   {
    "id": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs > rotation: the plan parts stay reachable, 820x1180 iPad portrait touch -> 1180x820 iPad landscape touch -> back [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs",
    "title": "rotation: the plan parts stay reachable, 820x1180 iPad portrait touch -> 1180x820 iPad landscape touch -> back",
@@ -532,6 +602,8 @@
   },
   {
    "id": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs > the Next-step hero's title is the step, its button opens that step's screen, 1180x820 iPad landscape touch [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs",
    "title": "the Next-step hero's title is the step, its button opens that step's screen, 1180x820 iPad landscape touch",
@@ -547,6 +619,8 @@
   },
   {
    "id": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs > the Next-step hero's title is the step, its button opens that step's screen, 1440x900 mouse [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs",
    "title": "the Next-step hero's title is the step, its button opens that step's screen, 1440x900 mouse",
@@ -562,6 +636,8 @@
   },
   {
    "id": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs > the Next-step hero's title is the step, its button opens that step's screen, 390x844 touch [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs",
    "title": "the Next-step hero's title is the step, its button opens that step's screen, 390x844 touch",
@@ -577,6 +653,8 @@
   },
   {
    "id": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs > the Next-step hero's title is the step, its button opens that step's screen, 820x1180 iPad portrait touch [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/everyCtaLandsOnItsFieldWithTheHalo.spec.mjs",
    "title": "the Next-step hero's title is the step, its button opens that step's screen, 820x1180 iPad portrait touch",
@@ -592,6 +670,8 @@
   },
   {
    "id": "e2e/everyPartSaysWhy.spec.mjs > at 1194: every part is listed, ✓ when handled, its reason when open [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/everyPartSaysWhy.spec.mjs",
    "title": "at 1194: every part is listed, ✓ when handled, its reason when open",
@@ -607,6 +687,8 @@
   },
   {
    "id": "e2e/everyPartSaysWhy.spec.mjs > at 390: every part is listed, ✓ when handled, its reason when open [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/everyPartSaysWhy.spec.mjs",
    "title": "at 390: every part is listed, ✓ when handled, its reason when open",
@@ -622,6 +704,8 @@
   },
   {
    "id": "e2e/everySheetKeepsTheCohesionRules.spec.mjs > every sheet keeps the cohesion rules > People you’re hiring [tablet-tall]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/everySheetKeepsTheCohesionRules.spec.mjs",
    "title": "every sheet keeps the cohesion rules > People you’re hiring",
@@ -637,6 +721,8 @@
   },
   {
    "id": "e2e/everySheetKeepsTheCohesionRules.spec.mjs > every sheet keeps the cohesion rules > an opened vendor, with its status picker [landscape]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/everySheetKeepsTheCohesionRules.spec.mjs",
    "title": "every sheet keeps the cohesion rules > an opened vendor, with its status picker",
@@ -652,6 +738,8 @@
   },
   {
    "id": "e2e/everySheetKeepsTheCohesionRules.spec.mjs > every sheet keeps the cohesion rules > an opened vendor, with its status picker [mobile]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/everySheetKeepsTheCohesionRules.spec.mjs",
    "title": "every sheet keeps the cohesion rules > an opened vendor, with its status picker",
@@ -667,6 +755,8 @@
   },
   {
    "id": "e2e/everySheetKeepsTheCohesionRules.spec.mjs > every sheet keeps the cohesion rules > an opened vendor, with its status picker [tablet-tall]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/everySheetKeepsTheCohesionRules.spec.mjs",
    "title": "every sheet keeps the cohesion rules > an opened vendor, with its status picker",
@@ -682,6 +772,8 @@
   },
   {
    "id": "e2e/everyTextFieldIsOneField.spec.mjs > every text field is one field: radius, well, height, halo, ink, at 1440, light [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/everyTextFieldIsOneField.spec.mjs",
    "title": "every text field is one field: radius, well, height, halo, ink, at 1440, light",
@@ -697,6 +789,8 @@
   },
   {
    "id": "e2e/everyTextFieldIsOneField.spec.mjs > every text field is one field: radius, well, height, halo, ink, at 390, dark [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/everyTextFieldIsOneField.spec.mjs",
    "title": "every text field is one field: radius, well, height, halo, ink, at 390, dark",
@@ -712,6 +806,8 @@
   },
   {
    "id": "e2e/everyTextFieldIsOneField.spec.mjs > every text field is one field: radius, well, height, halo, ink, at 390, light [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/everyTextFieldIsOneField.spec.mjs",
    "title": "every text field is one field: radius, well, height, halo, ink, at 390, light",
@@ -727,6 +823,8 @@
   },
   {
    "id": "e2e/flightsShortAndSplit.spec.mjs > 820x640: Type another total and See the other N pasted options are reachable, not covered by the panel or bar [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/flightsShortAndSplit.spec.mjs",
    "title": "820x640: Type another total and See the other N pasted options are reachable, not covered by the panel or bar",
@@ -742,6 +840,8 @@
   },
   {
    "id": "e2e/flightsTopOfScreen.spec.mjs > 1180x820 iPad landscape > Compare > Back, the step pill with its dots, and the menu share ONE row; no empty band under it [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/flightsTopOfScreen.spec.mjs",
    "title": "1180x820 iPad landscape > Compare > Back, the step pill with its dots, and the menu share ONE row; no empty band under it",
@@ -757,6 +857,8 @@
   },
   {
    "id": "e2e/flightsTopOfScreen.spec.mjs > 1180x820 iPad landscape > Drafts > Back, the step pill with its dots, and the menu share ONE row; no empty band under it [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/flightsTopOfScreen.spec.mjs",
    "title": "1180x820 iPad landscape > Drafts > Back, the step pill with its dots, and the menu share ONE row; no empty band under it",
@@ -772,6 +874,8 @@
   },
   {
    "id": "e2e/flightsTopOfScreen.spec.mjs > 1440x900 > Compare > Back, the step pill with its dots, and the menu share ONE row; no empty band under it [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/flightsTopOfScreen.spec.mjs",
    "title": "1440x900 > Compare > Back, the step pill with its dots, and the menu share ONE row; no empty band under it",
@@ -787,6 +891,8 @@
   },
   {
    "id": "e2e/flightsTopOfScreen.spec.mjs > 1440x900 > Drafts > Back, the step pill with its dots, and the menu share ONE row; no empty band under it [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/flightsTopOfScreen.spec.mjs",
    "title": "1440x900 > Drafts > Back, the step pill with its dots, and the menu share ONE row; no empty band under it",
@@ -802,6 +908,8 @@
   },
   {
    "id": "e2e/flightsTopOfScreen.spec.mjs > 390x844 phone > Compare > the phone is the shell's own header: the counter is two lines, the step row is in the page, nothing folded [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/flightsTopOfScreen.spec.mjs",
    "title": "390x844 phone > Compare > the phone is the shell's own header: the counter is two lines, the step row is in the page, nothing folded",
@@ -817,6 +925,8 @@
   },
   {
    "id": "e2e/flightsTopOfScreen.spec.mjs > 390x844 phone > Drafts > the phone is the shell's own header: the counter is two lines, the step row is in the page, nothing folded [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/flightsTopOfScreen.spec.mjs",
    "title": "390x844 phone > Drafts > the phone is the shell's own header: the counter is two lines, the step row is in the page, nothing folded",
@@ -832,6 +942,8 @@
   },
   {
    "id": "e2e/flightsTopOfScreen.spec.mjs > keyboard order, 1180x820 iPad landscape > Compare: Tab reaches Back, the Find a fare pill, then the menu, left to right [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/flightsTopOfScreen.spec.mjs",
    "title": "keyboard order, 1180x820 iPad landscape > Compare: Tab reaches Back, the Find a fare pill, then the menu, left to right",
@@ -847,6 +959,8 @@
   },
   {
    "id": "e2e/flightsTopOfScreen.spec.mjs > keyboard order, 1180x820 iPad landscape > Drafts: Tab reaches Back, the Find a fare pill, then the menu, left to right [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/flightsTopOfScreen.spec.mjs",
    "title": "keyboard order, 1180x820 iPad landscape > Drafts: Tab reaches Back, the Find a fare pill, then the menu, left to right",
@@ -862,6 +976,8 @@
   },
   {
    "id": "e2e/flightsTopOfScreen.spec.mjs > keyboard order, 1440x900 > Compare: Tab reaches Back, the Find a fare pill, then the menu, left to right [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/flightsTopOfScreen.spec.mjs",
    "title": "keyboard order, 1440x900 > Compare: Tab reaches Back, the Find a fare pill, then the menu, left to right",
@@ -877,6 +993,8 @@
   },
   {
    "id": "e2e/flightsTopOfScreen.spec.mjs > keyboard order, 1440x900 > Drafts: Tab reaches Back, the Find a fare pill, then the menu, left to right [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/flightsTopOfScreen.spec.mjs",
    "title": "keyboard order, 1440x900 > Drafts: Tab reaches Back, the Find a fare pill, then the menu, left to right",
@@ -892,6 +1010,8 @@
   },
   {
    "id": "e2e/flightsTopOfScreen.spec.mjs > not flights, 1180x820 iPad landscape > leaving a fare list for another section gives that section its own header back [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/flightsTopOfScreen.spec.mjs",
    "title": "not flights, 1180x820 iPad landscape > leaving a fare list for another section gives that section its own header back",
@@ -907,6 +1027,8 @@
   },
   {
    "id": "e2e/flightsTopOfScreen.spec.mjs > not flights, 1180x820 iPad landscape > the Bookings page before it is on a fare list, Your checklist and Where you're going keep the shell's counter and header, measured [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/flightsTopOfScreen.spec.mjs",
    "title": "not flights, 1180x820 iPad landscape > the Bookings page before it is on a fare list, Your checklist and Where you're going keep the shell's counter and header, measured",
@@ -922,6 +1044,8 @@
   },
   {
    "id": "e2e/flightsTopOfScreen.spec.mjs > not flights, 1440x900 > leaving a fare list for another section gives that section its own header back [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/flightsTopOfScreen.spec.mjs",
    "title": "not flights, 1440x900 > leaving a fare list for another section gives that section its own header back",
@@ -937,6 +1061,8 @@
   },
   {
    "id": "e2e/flightsTopOfScreen.spec.mjs > not flights, 1440x900 > the Bookings page before it is on a fare list, Your checklist and Where you're going keep the shell's counter and header, measured [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/flightsTopOfScreen.spec.mjs",
    "title": "not flights, 1440x900 > the Bookings page before it is on a fare list, Your checklist and Where you're going keep the shell's counter and header, measured",
@@ -952,6 +1078,8 @@
   },
   {
    "id": "e2e/flightsTopOfScreen.spec.mjs > not flights, 390x844 phone > the Bookings page before it is on a fare list, Your checklist and Where you're going keep the shell's counter and header, measured [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/flightsTopOfScreen.spec.mjs",
    "title": "not flights, 390x844 phone > the Bookings page before it is on a fare list, Your checklist and Where you're going keep the shell's counter and header, measured",
@@ -967,6 +1095,8 @@
   },
   {
    "id": "e2e/flightsTopOfScreen.spec.mjs > not flights, 820x1180 iPad portrait > leaving a fare list for another section gives that section its own header back [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/flightsTopOfScreen.spec.mjs",
    "title": "not flights, 820x1180 iPad portrait > leaving a fare list for another section gives that section its own header back",
@@ -982,6 +1112,8 @@
   },
   {
    "id": "e2e/flightsTopOfScreen.spec.mjs > not flights, 820x1180 iPad portrait > the Bookings page before it is on a fare list, Your checklist and Where you're going keep the shell's counter and header, measured [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/flightsTopOfScreen.spec.mjs",
    "title": "not flights, 820x1180 iPad portrait > the Bookings page before it is on a fare list, Your checklist and Where you're going keep the shell's counter and header, measured",
@@ -997,6 +1129,8 @@
   },
   {
    "id": "e2e/gold07RsvpCascade.spec.mjs > GOLD-07 — a guest replies and the whole plan moves > a stranger on her own phone answers, and it lands in every domain [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/gold07RsvpCascade.spec.mjs",
    "title": "GOLD-07 — a guest replies and the whole plan moves > a stranger on her own phone answers, and it lands in every domain",
@@ -1012,6 +1146,8 @@
   },
   {
    "id": "e2e/groupAHasItsPages.spec.mjs > 1024: a row opens its card beside the list from 1024, over it below [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/groupAHasItsPages.spec.mjs",
    "title": "1024: a row opens its card beside the list from 1024, over it below",
@@ -1027,6 +1163,8 @@
   },
   {
    "id": "e2e/groupAHasItsPages.spec.mjs > 1180: a row opens its card beside the list from 1024, over it below [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/groupAHasItsPages.spec.mjs",
    "title": "1180: a row opens its card beside the list from 1024, over it below",
@@ -1042,6 +1180,8 @@
   },
   {
    "id": "e2e/groupAHasItsPages.spec.mjs > 1194 new shell: a row opens its card beside the list from 1024, over it below [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/groupAHasItsPages.spec.mjs",
    "title": "1194 new shell: a row opens its card beside the list from 1024, over it below",
@@ -1057,6 +1197,8 @@
   },
   {
    "id": "e2e/groupAHasItsPages.spec.mjs > 1194: a row opens its card beside the list from 1024, over it below [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/groupAHasItsPages.spec.mjs",
    "title": "1194: a row opens its card beside the list from 1024, over it below",
@@ -1072,6 +1214,8 @@
   },
   {
    "id": "e2e/groupAHasItsPages.spec.mjs > 1440: a row opens its card beside the list from 1024, over it below [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/groupAHasItsPages.spec.mjs",
    "title": "1440: a row opens its card beside the list from 1024, over it below",
@@ -1087,6 +1231,8 @@
   },
   {
    "id": "e2e/groupAHasItsPages.spec.mjs > 1920: a row opens its card beside the list from 1024, over it below [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/groupAHasItsPages.spec.mjs",
    "title": "1920: a row opens its card beside the list from 1024, over it below",
@@ -1102,6 +1248,8 @@
   },
   {
    "id": "e2e/mobileTapFloor.spec.mjs > the readiness pills clear the floor (was the known-open exception; cohesion #38) [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/mobileTapFloor.spec.mjs",
    "title": "the readiness pills clear the floor (was the known-open exception; cohesion #38)",
@@ -1117,6 +1265,8 @@
   },
   {
    "id": "e2e/moneyAndFoodOnABigScreen.spec.mjs > Food, at 820x1180: the next step as one lit key, the path, the list, who brings what [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/moneyAndFoodOnABigScreen.spec.mjs",
    "title": "Food, at 820x1180: the next step as one lit key, the path, the list, who brings what",
@@ -1132,6 +1282,8 @@
   },
   {
    "id": "e2e/nothingIsLostToTheAccountRefresh.spec.mjs > G16/G17: a copy put back on this device reaches the account > \"Put this back\" is saved to the account and survives the next refresh [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/nothingIsLostToTheAccountRefresh.spec.mjs",
    "title": "G16/G17: a copy put back on this device reaches the account > \"Put this back\" is saved to the account and survives the next refresh",
@@ -1147,6 +1299,8 @@
   },
   {
    "id": "e2e/nothingIsLostToTheAccountRefresh.spec.mjs > G16/G17: a copy put back on this device reaches the account > import with \"Replace matching events\" is saved to the account and survives the next refresh [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/nothingIsLostToTheAccountRefresh.spec.mjs",
    "title": "G16/G17: a copy put back on this device reaches the account > import with \"Replace matching events\" is saved to the account and survives the next refresh",
@@ -1162,6 +1316,8 @@
   },
   {
    "id": "e2e/oneAllergyStep.spec.mjs > the allergy is one step, and setting it aside sets it aside [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/oneAllergyStep.spec.mjs",
    "title": "the allergy is one step, and setting it aside sets it aside",
@@ -1177,6 +1333,8 @@
   },
   {
    "id": "e2e/oneAllergyStep.spec.mjs > the reverse: the food-plan cue set aside a month out stays aside when the gate opens [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/oneAllergyStep.spec.mjs",
    "title": "the reverse: the food-plan cue set aside a month out stays aside when the gate opens",
@@ -1192,6 +1350,8 @@
   },
   {
    "id": "e2e/seatingAndRainBaseline.spec.mjs > BASELINE · If it rains > an outdoor event with no backup is asked for one, and the sheet says so plainly [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/seatingAndRainBaseline.spec.mjs",
    "title": "BASELINE · If it rains > an outdoor event with no backup is asked for one, and the sheet says so plainly",
@@ -1207,6 +1367,8 @@
   },
   {
    "id": "e2e/theBoardPackageFollowUps.spec.mjs > 3: clearing the last insurance step with work open advances the hero under \"✓ All covered · Undo\"; no \"Next: …\" [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theBoardPackageFollowUps.spec.mjs",
    "title": "3: clearing the last insurance step with work open advances the hero under \"✓ All covered · Undo\"; no \"Next: …\"",
@@ -1222,6 +1384,8 @@
   },
   {
    "id": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs > the hero is not calm over late rows, and says how many, at 1440x900 [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs",
    "title": "the hero is not calm over late rows, and says how many, at 1440x900",
@@ -1237,6 +1401,8 @@
   },
   {
    "id": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs > the hero is not calm over late rows, and says how many, at 1440x900 [landscape]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs",
    "title": "the hero is not calm over late rows, and says how many, at 1440x900",
@@ -1252,6 +1418,8 @@
   },
   {
    "id": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs > the hero is not calm over late rows, and says how many, at 1440x900 [mobile]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs",
    "title": "the hero is not calm over late rows, and says how many, at 1440x900",
@@ -1267,6 +1435,8 @@
   },
   {
    "id": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs > the hero is not calm over late rows, and says how many, at 1440x900 [tablet-land]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs",
    "title": "the hero is not calm over late rows, and says how many, at 1440x900",
@@ -1282,6 +1452,8 @@
   },
   {
    "id": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs > the hero is not calm over late rows, and says how many, at 1440x900 [tablet-tall]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs",
    "title": "the hero is not calm over late rows, and says how many, at 1440x900",
@@ -1297,6 +1469,8 @@
   },
   {
    "id": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs > the hero is not calm over late rows, and says how many, at 1440x900 [tablet]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs",
    "title": "the hero is not calm over late rows, and says how many, at 1440x900",
@@ -1312,6 +1486,8 @@
   },
   {
    "id": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs > the hero is not calm over late rows, and says how many, at 1440x900 [wide]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs",
    "title": "the hero is not calm over late rows, and says how many, at 1440x900",
@@ -1327,6 +1503,8 @@
   },
   {
    "id": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs > the hero is not calm over late rows, and says how many, at 390x844 [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs",
    "title": "the hero is not calm over late rows, and says how many, at 390x844",
@@ -1342,6 +1520,8 @@
   },
   {
    "id": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs > the hero is not calm over late rows, and says how many, at 390x844 [landscape]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs",
    "title": "the hero is not calm over late rows, and says how many, at 390x844",
@@ -1357,6 +1537,8 @@
   },
   {
    "id": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs > the hero is not calm over late rows, and says how many, at 390x844 [mobile]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs",
    "title": "the hero is not calm over late rows, and says how many, at 390x844",
@@ -1372,6 +1554,8 @@
   },
   {
    "id": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs > the hero is not calm over late rows, and says how many, at 390x844 [tablet-land]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs",
    "title": "the hero is not calm over late rows, and says how many, at 390x844",
@@ -1387,6 +1571,8 @@
   },
   {
    "id": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs > the hero is not calm over late rows, and says how many, at 390x844 [tablet-tall]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs",
    "title": "the hero is not calm over late rows, and says how many, at 390x844",
@@ -1402,6 +1588,8 @@
   },
   {
    "id": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs > the hero is not calm over late rows, and says how many, at 390x844 [tablet]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs",
    "title": "the hero is not calm over late rows, and says how many, at 390x844",
@@ -1417,6 +1605,8 @@
   },
   {
    "id": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs > the hero is not calm over late rows, and says how many, at 390x844 [wide]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theCalmHeroCountsWhatIsLate.spec.mjs",
    "title": "the hero is not calm over late rows, and says how many, at 390x844",
@@ -1432,6 +1622,8 @@
   },
   {
    "id": "e2e/theDepthLookIsAccessible.spec.mjs > every focus ring clears 3:1 against what it sits on, and the count field has one, in light [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theDepthLookIsAccessible.spec.mjs",
    "title": "every focus ring clears 3:1 against what it sits on, and the count field has one, in light",
@@ -1447,6 +1639,8 @@
   },
   {
    "id": "e2e/theDepthLookIsAccessible.spec.mjs > the dial is one tab stop, its dots answer a touch for 44px, and the focused dot wears a ring, dark [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theDepthLookIsAccessible.spec.mjs",
    "title": "the dial is one tab stop, its dots answer a touch for 44px, and the focused dot wears a ring, dark",
@@ -1462,6 +1656,8 @@
   },
   {
    "id": "e2e/theDepthLookIsAccessible.spec.mjs > the dial is one tab stop, its dots answer a touch for 44px, and the focused dot wears a ring, light [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theDepthLookIsAccessible.spec.mjs",
    "title": "the dial is one tab stop, its dots answer a touch for 44px, and the focused dot wears a ring, light",
@@ -1477,6 +1673,8 @@
   },
   {
    "id": "e2e/theDesktopScreensFollowTheirBoards.spec.mjs > Calendar at D: a screen on the stage, not a sheet, and the banner whole inside the window [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theDesktopScreensFollowTheirBoards.spec.mjs",
    "title": "Calendar at D: a screen on the stage, not a sheet, and the banner whole inside the window",
@@ -1492,6 +1690,8 @@
   },
   {
    "id": "e2e/theDesktopScreensFollowTheirBoards.spec.mjs > Calendar at IL: a screen on the stage, not a sheet, and the banner whole inside the window [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theDesktopScreensFollowTheirBoards.spec.mjs",
    "title": "Calendar at IL: a screen on the stage, not a sheet, and the banner whole inside the window",
@@ -1507,6 +1707,8 @@
   },
   {
    "id": "e2e/theDietaryAnswerAsksHowMany.spec.mjs > classic: meal types and allergies are two groups; a meal type asks how many, and the answer is the count [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theDietaryAnswerAsksHowMany.spec.mjs",
    "title": "classic: meal types and allergies are two groups; a meal type asks how many, and the answer is the count",
@@ -1522,6 +1724,8 @@
   },
   {
    "id": "e2e/theDietaryAnswerAsksHowMany.spec.mjs > depth look: meal types and allergies are two groups; a meal type asks how many, and the answer is the count [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theDietaryAnswerAsksHowMany.spec.mjs",
    "title": "depth look: meal types and allergies are two groups; a meal type asks how many, and the answer is the count",
@@ -1537,6 +1741,8 @@
   },
   {
    "id": "e2e/theGuestsHeaderKeysOpen.spec.mjs > the Guests header + and ⋯ open their sheets at 1180x820, dark, by Enter [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theGuestsHeaderKeysOpen.spec.mjs",
    "title": "the Guests header + and ⋯ open their sheets at 1180x820, dark, by Enter",
@@ -1552,6 +1758,8 @@
   },
   {
    "id": "e2e/theGuestsHeaderKeysOpen.spec.mjs > the Guests header + and ⋯ open their sheets at 1180x820, dark, by Space [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theGuestsHeaderKeysOpen.spec.mjs",
    "title": "the Guests header + and ⋯ open their sheets at 1180x820, dark, by Space",
@@ -1567,6 +1775,8 @@
   },
   {
    "id": "e2e/theGuestsHeaderKeysOpen.spec.mjs > the Guests header + and ⋯ open their sheets at 1180x820, dark, by pointer [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theGuestsHeaderKeysOpen.spec.mjs",
    "title": "the Guests header + and ⋯ open their sheets at 1180x820, dark, by pointer",
@@ -1582,6 +1792,8 @@
   },
   {
    "id": "e2e/theGuestsHeaderKeysOpen.spec.mjs > the Guests header + and ⋯ open their sheets at 1180x820, light, by Enter [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theGuestsHeaderKeysOpen.spec.mjs",
    "title": "the Guests header + and ⋯ open their sheets at 1180x820, light, by Enter",
@@ -1597,6 +1809,8 @@
   },
   {
    "id": "e2e/theGuestsHeaderKeysOpen.spec.mjs > the Guests header + and ⋯ open their sheets at 1180x820, light, by Space [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theGuestsHeaderKeysOpen.spec.mjs",
    "title": "the Guests header + and ⋯ open their sheets at 1180x820, light, by Space",
@@ -1612,6 +1826,8 @@
   },
   {
    "id": "e2e/theGuestsHeaderKeysOpen.spec.mjs > the Guests header + and ⋯ open their sheets at 1180x820, light, by pointer [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theGuestsHeaderKeysOpen.spec.mjs",
    "title": "the Guests header + and ⋯ open their sheets at 1180x820, light, by pointer",
@@ -1627,6 +1843,8 @@
   },
   {
    "id": "e2e/theGuestsHeaderKeysOpen.spec.mjs > the Guests header + and ⋯ open their sheets at 1440x900, dark, by Enter [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theGuestsHeaderKeysOpen.spec.mjs",
    "title": "the Guests header + and ⋯ open their sheets at 1440x900, dark, by Enter",
@@ -1642,6 +1860,8 @@
   },
   {
    "id": "e2e/theGuestsHeaderKeysOpen.spec.mjs > the Guests header + and ⋯ open their sheets at 1440x900, dark, by Space [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theGuestsHeaderKeysOpen.spec.mjs",
    "title": "the Guests header + and ⋯ open their sheets at 1440x900, dark, by Space",
@@ -1657,6 +1877,8 @@
   },
   {
    "id": "e2e/theGuestsHeaderKeysOpen.spec.mjs > the Guests header + and ⋯ open their sheets at 1440x900, dark, by pointer [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theGuestsHeaderKeysOpen.spec.mjs",
    "title": "the Guests header + and ⋯ open their sheets at 1440x900, dark, by pointer",
@@ -1672,6 +1894,8 @@
   },
   {
    "id": "e2e/theGuestsHeaderKeysOpen.spec.mjs > the Guests header + and ⋯ open their sheets at 1440x900, light, by Enter [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theGuestsHeaderKeysOpen.spec.mjs",
    "title": "the Guests header + and ⋯ open their sheets at 1440x900, light, by Enter",
@@ -1687,6 +1911,8 @@
   },
   {
    "id": "e2e/theGuestsHeaderKeysOpen.spec.mjs > the Guests header + and ⋯ open their sheets at 1440x900, light, by Space [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theGuestsHeaderKeysOpen.spec.mjs",
    "title": "the Guests header + and ⋯ open their sheets at 1440x900, light, by Space",
@@ -1702,6 +1928,8 @@
   },
   {
    "id": "e2e/theGuestsHeaderKeysOpen.spec.mjs > the Guests header + and ⋯ open their sheets at 1440x900, light, by pointer [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theGuestsHeaderKeysOpen.spec.mjs",
    "title": "the Guests header + and ⋯ open their sheets at 1440x900, light, by pointer",
@@ -1717,6 +1945,8 @@
   },
   {
    "id": "e2e/theInviteHasOnePath.spec.mjs > ?shell=old · parts=new · the owner's phone path: the hero's \"Open the invite\", then choosing guests, is the kit · 1194 [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theInviteHasOnePath.spec.mjs",
    "title": "?shell=old · parts=new · the owner's phone path: the hero's \"Open the invite\", then choosing guests, is the kit · 1194",
@@ -1732,6 +1962,8 @@
   },
   {
    "id": "e2e/theInviteHasOnePath.spec.mjs > ?shell=old · parts=new · the owner's phone path: the hero's \"Open the invite\", then choosing guests, is the kit · 390 [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theInviteHasOnePath.spec.mjs",
    "title": "?shell=old · parts=new · the owner's phone path: the hero's \"Open the invite\", then choosing guests, is the kit · 390",
@@ -1747,6 +1979,8 @@
   },
   {
    "id": "e2e/theInviteHasOnePath.spec.mjs > ?shell=old · parts=old · the owner's phone path keeps the old Guest list and the old picker · 1194 [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theInviteHasOnePath.spec.mjs",
    "title": "?shell=old · parts=old · the owner's phone path keeps the old Guest list and the old picker · 1194",
@@ -1762,6 +1996,8 @@
   },
   {
    "id": "e2e/theInviteHasOnePath.spec.mjs > ?shell=old · parts=old · the owner's phone path keeps the old Guest list and the old picker · 390 [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theInviteHasOnePath.spec.mjs",
    "title": "?shell=old · parts=old · the owner's phone path keeps the old Guest list and the old picker · 390",
@@ -1777,6 +2013,8 @@
   },
   {
    "id": "e2e/theInviteHasOnePath.spec.mjs > the default shell · the owner's phone path: \"Open the invite\", then choosing guests, is the kit · 1194 [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theInviteHasOnePath.spec.mjs",
    "title": "the default shell · the owner's phone path: \"Open the invite\", then choosing guests, is the kit · 1194",
@@ -1792,6 +2030,8 @@
   },
   {
    "id": "e2e/theInviteHasOnePath.spec.mjs > the default shell · the owner's phone path: \"Open the invite\", then choosing guests, is the kit · 390 [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theInviteHasOnePath.spec.mjs",
    "title": "the default shell · the owner's phone path: \"Open the invite\", then choosing guests, is the kit · 390",
@@ -1807,6 +2047,8 @@
   },
   {
    "id": "e2e/theIpadHeldUpright.spec.mjs > Next step at 820x1180 is the board: the parts bar, ONE plate holding its headline and its lit key, the tiles and the Calendar rail [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theIpadHeldUpright.spec.mjs",
    "title": "Next step at 820x1180 is the board: the parts bar, ONE plate holding its headline and its lit key, the tiles and the Calendar rail",
@@ -1822,6 +2064,8 @@
   },
   {
    "id": "e2e/theIpadHeldUpright.spec.mjs > Next step at 834x1194 is the board: the parts bar, ONE plate holding its headline and its lit key, the tiles and the Calendar rail [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theIpadHeldUpright.spec.mjs",
    "title": "Next step at 834x1194 is the board: the parts bar, ONE plate holding its headline and its lit key, the tiles and the Calendar rail",
@@ -1837,6 +2081,8 @@
   },
   {
    "id": "e2e/theIpadPartsFollowTheirBoards.spec.mjs > Calls at 820x1180: the headline inside ONE plate across the screen, no card beside a dead column, 44px keys, nothing under the dock at the end [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theIpadPartsFollowTheirBoards.spec.mjs",
    "title": "Calls at 820x1180: the headline inside ONE plate across the screen, no card beside a dead column, 44px keys, nothing under the dock at the end",
@@ -1852,6 +2098,8 @@
   },
   {
    "id": "e2e/theIpadPartsFollowTheirBoards.spec.mjs > Calls at 834x1194: the headline inside ONE plate across the screen, no card beside a dead column, 44px keys, nothing under the dock at the end [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theIpadPartsFollowTheirBoards.spec.mjs",
    "title": "Calls at 834x1194: the headline inside ONE plate across the screen, no card beside a dead column, 44px keys, nothing under the dock at the end",
@@ -1867,6 +2115,8 @@
   },
   {
    "id": "e2e/theIpadPartsFollowTheirBoards.spec.mjs > Next step at 1024x1366: the parts show once (the bar), the tall-tablet ribbon is not drawn in the plate, every key 44 wide, nothing out of the plate [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theIpadPartsFollowTheirBoards.spec.mjs",
    "title": "Next step at 1024x1366: the parts show once (the bar), the tall-tablet ribbon is not drawn in the plate, every key 44 wide, nothing out of the plate",
@@ -1882,6 +2132,8 @@
   },
   {
    "id": "e2e/theMenuHeroRollsToTheNextQuestion.spec.mjs > Birthday: every open menu question is offered in turn, then the hero moves on [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theMenuHeroRollsToTheNextQuestion.spec.mjs",
    "title": "Birthday: every open menu question is offered in turn, then the hero moves on",
@@ -1897,6 +2149,8 @@
   },
   {
    "id": "e2e/theMenuHeroRollsToTheNextQuestion.spec.mjs > Friendsgiving: \"Nobody at this table\" ends the menu, and no allergy ask follows [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theMenuHeroRollsToTheNextQuestion.spec.mjs",
    "title": "Friendsgiving: \"Nobody at this table\" ends the menu, and no allergy ask follows",
@@ -1912,6 +2166,8 @@
   },
   {
    "id": "e2e/theMenuHeroRollsToTheNextQuestion.spec.mjs > Thanksgiving (?elegant=0): the heading names the open menu question [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theMenuHeroRollsToTheNextQuestion.spec.mjs",
    "title": "Thanksgiving (?elegant=0): the heading names the open menu question",
@@ -1927,6 +2183,8 @@
   },
   {
    "id": "e2e/theMenuHeroRollsToTheNextQuestion.spec.mjs > Thanksgiving (?elegant=1): the heading names the open menu question [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theMenuHeroRollsToTheNextQuestion.spec.mjs",
    "title": "Thanksgiving (?elegant=1): the heading names the open menu question",
@@ -1942,6 +2200,8 @@
   },
   {
    "id": "e2e/theMenuHeroRollsToTheNextQuestion.spec.mjs > Thanksgiving: the turkey, then the table, then the hero moves on [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theMenuHeroRollsToTheNextQuestion.spec.mjs",
    "title": "Thanksgiving: the turkey, then the table, then the hero moves on",
@@ -1957,6 +2217,8 @@
   },
   {
    "id": "e2e/theMonthListsThePickedDay.spec.mjs > (a b c g) a day shows dots only, every cell one height, numbers in line, no sideways scroll — 1194x834 dark [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theMonthListsThePickedDay.spec.mjs",
    "title": "(a b c g) a day shows dots only, every cell one height, numbers in line, no sideways scroll — 1194x834 dark",
@@ -1972,6 +2234,8 @@
   },
   {
    "id": "e2e/theMonthListsThePickedDay.spec.mjs > (a b c g) a day shows dots only, every cell one height, numbers in line, no sideways scroll — 1194x834 light [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theMonthListsThePickedDay.spec.mjs",
    "title": "(a b c g) a day shows dots only, every cell one height, numbers in line, no sideways scroll — 1194x834 light",
@@ -1987,6 +2251,8 @@
   },
   {
    "id": "e2e/theMonthListsThePickedDay.spec.mjs > (a b c g) a day shows dots only, every cell one height, numbers in line, no sideways scroll — 390x844 dark [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theMonthListsThePickedDay.spec.mjs",
    "title": "(a b c g) a day shows dots only, every cell one height, numbers in line, no sideways scroll — 390x844 dark",
@@ -2002,6 +2268,8 @@
   },
   {
    "id": "e2e/theMonthListsThePickedDay.spec.mjs > (a b c g) a day shows dots only, every cell one height, numbers in line, no sideways scroll — 390x844 light [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theMonthListsThePickedDay.spec.mjs",
    "title": "(a b c g) a day shows dots only, every cell one height, numbers in line, no sideways scroll — 390x844 light",
@@ -2017,6 +2285,8 @@
   },
   {
    "id": "e2e/theMonthListsThePickedDay.spec.mjs > (a b c g) a day shows dots only, every cell one height, numbers in line, no sideways scroll — 834x1194 dark [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theMonthListsThePickedDay.spec.mjs",
    "title": "(a b c g) a day shows dots only, every cell one height, numbers in line, no sideways scroll — 834x1194 dark",
@@ -2032,6 +2302,8 @@
   },
   {
    "id": "e2e/theMonthListsThePickedDay.spec.mjs > (a b c g) a day shows dots only, every cell one height, numbers in line, no sideways scroll — 834x1194 light [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theMonthListsThePickedDay.spec.mjs",
    "title": "(a b c g) a day shows dots only, every cell one height, numbers in line, no sideways scroll — 834x1194 light",
@@ -2047,6 +2319,8 @@
   },
   {
    "id": "e2e/theNewShellKeepsEveryFeature.spec.mjs > Set aside is on Your plan, with Bring back [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theNewShellKeepsEveryFeature.spec.mjs",
    "title": "Set aside is on Your plan, with Bring back",
@@ -2062,6 +2336,8 @@
   },
   {
    "id": "e2e/theNextStepKeepsItsWordBudget.spec.mjs > Next step, the budget question: measured against the 40-word budget (ratchet) [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theNextStepKeepsItsWordBudget.spec.mjs",
    "title": "Next step, the budget question: measured against the 40-word budget (ratchet)",
@@ -2077,6 +2353,8 @@
   },
   {
    "id": "e2e/theSignInIsOneRow.spec.mjs > the sign-in is one row > one row, a lit Sign in and a 44x44 ✕, the same box in dark and light (1280) [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theSignInIsOneRow.spec.mjs",
    "title": "the sign-in is one row > one row, a lit Sign in and a 44x44 ✕, the same box in dark and light (1280)",
@@ -2092,6 +2370,8 @@
   },
   {
    "id": "e2e/theSignInIsOneRow.spec.mjs > the sign-in is one row > one row, a lit Sign in and a 44x44 ✕, the same box in dark and light (390) [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theSignInIsOneRow.spec.mjs",
    "title": "the sign-in is one row > one row, a lit Sign in and a 44x44 ✕, the same box in dark and light (390)",
@@ -2107,6 +2387,8 @@
   },
   {
    "id": "e2e/theSignInIsOneRow.spec.mjs > the sign-in is one row > one row, a lit Sign in and a 44x44 ✕, the same box in dark and light (768) [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theSignInIsOneRow.spec.mjs",
    "title": "the sign-in is one row > one row, a lit Sign in and a 44x44 ✕, the same box in dark and light (768)",
@@ -2122,6 +2404,8 @@
   },
   {
    "id": "e2e/theSplashFitsWideScreens.spec.mjs > the splash fits 2560x1440, default look [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theSplashFitsWideScreens.spec.mjs",
    "title": "the splash fits 2560x1440, default look",
@@ -2137,6 +2421,8 @@
   },
   {
    "id": "e2e/theSplashFitsWideScreens.spec.mjs > the splash fits 2560x1440, depth dark [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theSplashFitsWideScreens.spec.mjs",
    "title": "the splash fits 2560x1440, depth dark",
@@ -2152,6 +2438,8 @@
   },
   {
    "id": "e2e/theSplashFitsWideScreens.spec.mjs > the splash fits 2560x1440, depth light [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theSplashFitsWideScreens.spec.mjs",
    "title": "the splash fits 2560x1440, depth light",
@@ -2167,6 +2455,8 @@
   },
   {
    "id": "e2e/theStoreHeaderAndTheCart.spec.mjs > ?neu=1: the sheet holds title, amount line, ONE \"where this came from\", Buy it at, Low/High, What you paid, two rows, Skip / Got it, in that order [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theStoreHeaderAndTheCart.spec.mjs",
    "title": "?neu=1: the sheet holds title, amount line, ONE \"where this came from\", Buy it at, Low/High, What you paid, two rows, Skip / Got it, in that order",
@@ -2182,6 +2472,8 @@
   },
   {
    "id": "e2e/theSweepHoldsTheShell.spec.mjs > (c) dark at 1194x834, every card heading sits 16px inside its card [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theSweepHoldsTheShell.spec.mjs",
    "title": "(c) dark at 1194x834, every card heading sits 16px inside its card",
@@ -2197,6 +2489,8 @@
   },
   {
    "id": "e2e/theSweepHoldsTheShell.spec.mjs > (c) light at 1194x834, every card heading sits 16px inside its card [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theSweepHoldsTheShell.spec.mjs",
    "title": "(c) light at 1194x834, every card heading sits 16px inside its card",
@@ -2212,6 +2506,8 @@
   },
   {
    "id": "e2e/theTouchFrameIsFullBleed.spec.mjs > mouse: the welcome screen and the splash are unchanged > 1280x800 without touch [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theTouchFrameIsFullBleed.spec.mjs",
    "title": "mouse: the welcome screen and the splash are unchanged > 1280x800 without touch",
@@ -2227,6 +2523,8 @@
   },
   {
    "id": "e2e/theTouchFrameIsFullBleed.spec.mjs > mouse: the welcome screen and the splash are unchanged > 1440x900 without touch [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/theTouchFrameIsFullBleed.spec.mjs",
    "title": "mouse: the welcome screen and the splash are unchanged > 1440x900 without touch",
@@ -2242,6 +2540,8 @@
   },
   {
    "id": "e2e/twoPaneFlowsB.spec.mjs > two panes at 1180x820 > Space, seats & helpers: the space beside who is helping; confirming a helper and marking a loan returned are one tap each [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/twoPaneFlowsB.spec.mjs",
    "title": "two panes at 1180x820 > Space, seats & helpers: the space beside who is helping; confirming a helper and marking a loan returned are one tap each",
@@ -2257,6 +2557,8 @@
   },
   {
    "id": "e2e/twoPaneFlowsB.spec.mjs > two panes at 1180x820 > Venue: the venue page beside the risks about the place [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/twoPaneFlowsB.spec.mjs",
    "title": "two panes at 1180x820 > Venue: the venue page beside the risks about the place",
@@ -2272,6 +2574,8 @@
   },
   {
    "id": "e2e/twoPaneFlowsB.spec.mjs > two panes at 1180x820 > What could go wrong: the lead risk and the rest beside the tiers; a tier opens its first risk; covering one clears it [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/twoPaneFlowsB.spec.mjs",
    "title": "two panes at 1180x820 > What could go wrong: the lead risk and the rest beside the tiers; a tier opens its first risk; covering one clears it",
@@ -2287,6 +2591,8 @@
   },
   {
    "id": "e2e/twoPaneFlowsB.spec.mjs > two panes at 1180x820 > Who sits where: the list beside the floor; a picked name is seated by a tap on a table; a table drags and is kept [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/twoPaneFlowsB.spec.mjs",
    "title": "two panes at 1180x820 > Who sits where: the list beside the floor; a picked name is seated by a tap on a table; a table drags and is kept",
@@ -2302,6 +2608,8 @@
   },
   {
    "id": "e2e/twoPaneFlowsB.spec.mjs > two panes at 1440x900 > Space, seats & helpers: the space beside who is helping; confirming a helper and marking a loan returned are one tap each [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/twoPaneFlowsB.spec.mjs",
    "title": "two panes at 1440x900 > Space, seats & helpers: the space beside who is helping; confirming a helper and marking a loan returned are one tap each",
@@ -2317,6 +2625,8 @@
   },
   {
    "id": "e2e/twoPaneFlowsB.spec.mjs > two panes at 1440x900 > Venue: the venue page beside the risks about the place [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/twoPaneFlowsB.spec.mjs",
    "title": "two panes at 1440x900 > Venue: the venue page beside the risks about the place",
@@ -2332,6 +2642,8 @@
   },
   {
    "id": "e2e/twoPaneFlowsB.spec.mjs > two panes at 1440x900 > What could go wrong: the lead risk and the rest beside the tiers; a tier opens its first risk; covering one clears it [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/twoPaneFlowsB.spec.mjs",
    "title": "two panes at 1440x900 > What could go wrong: the lead risk and the rest beside the tiers; a tier opens its first risk; covering one clears it",
@@ -2347,6 +2659,8 @@
   },
   {
    "id": "e2e/twoPaneFlowsB.spec.mjs > two panes at 1440x900 > Who sits where: the list beside the floor; a picked name is seated by a tap on a table; a table drags and is kept [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/twoPaneFlowsB.spec.mjs",
    "title": "two panes at 1440x900 > Who sits where: the list beside the floor; a picked name is seated by a tap on a table; a table drags and is kept",
@@ -2362,6 +2676,8 @@
   },
   {
    "id": "e2e/typeParity.spec.mjs > one scale, no capitals, no serif: the board, The Day, After and every section — 1194x834 [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/typeParity.spec.mjs",
    "title": "one scale, no capitals, no serif: the board, The Day, After and every section — 1194x834",
@@ -2377,6 +2693,8 @@
   },
   {
    "id": "e2e/typeParity.spec.mjs > the old shell (?shell=old) > one scale, no capitals, no serif: the board, The Day, After and every section — 1194x834 [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/typeParity.spec.mjs",
    "title": "the old shell (?shell=old) > one scale, no capitals, no serif: the board, The Day, After and every section — 1194x834",
@@ -2392,6 +2710,8 @@
   },
   {
    "id": "e2e/typeParity.spec.mjs > the old shell (?shell=old) > the rail lists exactly the sections this walk opens — 1194x834 [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/typeParity.spec.mjs",
    "title": "the old shell (?shell=old) > the rail lists exactly the sections this walk opens — 1194x834",
@@ -2407,6 +2727,8 @@
   },
   {
    "id": "e2e/typeParity.spec.mjs > the rail lists exactly the sections this walk opens — 1194x834 [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/typeParity.spec.mjs",
    "title": "the rail lists exactly the sections this walk opens — 1194x834",
@@ -2422,6 +2744,8 @@
   },
   {
    "id": "e2e/yourPlanIsMasterAndDetail.spec.mjs > Your plan at 1180x820: Money is the well plate, from the plan’s own figures [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/yourPlanIsMasterAndDetail.spec.mjs",
    "title": "Your plan at 1180x820: Money is the well plate, from the plan’s own figures",
@@ -2437,6 +2761,8 @@
   },
   {
    "id": "e2e/yourPlanIsMasterAndDetail.spec.mjs > Your plan at 1180x820: another key shows its own detail, one lit key opens it, a second tap opens it too [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/yourPlanIsMasterAndDetail.spec.mjs",
    "title": "Your plan at 1180x820: another key shows its own detail, one lit key opens it, a second tap opens it too",
@@ -2452,6 +2778,8 @@
   },
   {
    "id": "e2e/yourPlanIsMasterAndDetail.spec.mjs > Your plan at 1180x820: the lit key is open, and the right plate is its detail [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/yourPlanIsMasterAndDetail.spec.mjs",
    "title": "Your plan at 1180x820: the lit key is open, and the right plate is its detail",
@@ -2467,6 +2795,8 @@
   },
   {
    "id": "e2e/yourPlanIsMasterAndDetail.spec.mjs > Your plan at 1440x900: another key shows its own detail, one lit key opens it, a second tap opens it too [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/yourPlanIsMasterAndDetail.spec.mjs",
    "title": "Your plan at 1440x900: another key shows its own detail, one lit key opens it, a second tap opens it too",
@@ -2482,6 +2812,8 @@
   },
   {
    "id": "e2e/yourPlanIsMasterAndDetail.spec.mjs > Your plan at 1440x900: the lit key is open, and the right plate is its detail [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/yourPlanIsMasterAndDetail.spec.mjs",
    "title": "Your plan at 1440x900: the lit key is open, and the right plate is its detail",
@@ -2497,6 +2829,8 @@
   },
   {
    "id": "jest:src/__tests__/classNameHasRule.test.js > className source of truth — hostv2 no NEW class ships without a rule",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/__tests__/classNameHasRule.test.js",
    "title": "className source of truth — hostv2 no NEW class ships without a rule",
@@ -2512,6 +2846,8 @@
   },
   {
    "id": "jest:src/__tests__/classNameHasRule.test.js > className source of truth — hostv2 the phantom baseline only shrinks",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/__tests__/classNameHasRule.test.js",
    "title": "className source of truth — hostv2 the phantom baseline only shrinks",
@@ -2527,6 +2863,8 @@
   },
   {
    "id": "jest:src/__tests__/everyChecklistRowHasADestination.test.js > rows with no button only get fewer",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/__tests__/everyChecklistRowHasADestination.test.js",
    "title": "rows with no button only get fewer",
@@ -2542,6 +2880,8 @@
   },
   {
    "id": "jest:src/__tests__/noCapitalsInTheShell.test.js > the components set no capitals no component sets uppercase inline or types a label in capitals",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/__tests__/noCapitalsInTheShell.test.js",
    "title": "the components set no capitals no component sets uppercase inline or types a label in capitals",
@@ -2557,6 +2897,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/aChosenCallIsNotACatchUp.test.js > every step that names a call Friendsgiving t_diet_route names real calls, and clears once they are picked",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/aChosenCallIsNotACatchUp.test.js",
    "title": "every step that names a call Friendsgiving t_diet_route names real calls, and clears once they are picked",
@@ -2572,6 +2914,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/aChosenCallIsNotACatchUp.test.js > every step that names a call Thanksgiving Hosting t_diet_route names real calls, and clears once they are picked",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/aChosenCallIsNotACatchUp.test.js",
    "title": "every step that names a call Thanksgiving Hosting t_diet_route names real calls, and clears once they are picked",
@@ -2587,6 +2931,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/aChosenCallIsNotACatchUp.test.js > every step that names a call the decide steps are linked",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/aChosenCallIsNotACatchUp.test.js",
    "title": "every step that names a call the decide steps are linked",
@@ -2602,6 +2948,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/aPlanForTwoNeverSaysEveryone.test.js > the sections every other type keeps both doors",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/aPlanForTwoNeverSaysEveryone.test.js",
    "title": "the sections every other type keeps both doors",
@@ -2617,6 +2965,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/aWinterCookoutBuysNoSunscreen.test.js > December drops the bug-spray and sunscreen kit; July keeps it",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/aWinterCookoutBuysNoSunscreen.test.js",
    "title": "December drops the bug-spray and sunscreen kit; July keeps it",
@@ -2632,6 +2982,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/coiLogic.test.js > 1 · restaurant pickup: not needed, never \"missing\"",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/coiLogic.test.js",
    "title": "1 · restaurant pickup: not needed, never \"missing\"",
@@ -2647,6 +2999,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/ctaNamesTheAct.test.js > the then-in-order rows only promise what they deliver the row arrow is conditional, not hard-coded",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/ctaNamesTheAct.test.js",
    "title": "the then-in-order rows only promise what they deliver the row arrow is conditional, not hard-coded",
@@ -2662,6 +3016,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/dayBefore.test.js > the people-you’re-counting-on row counts the hired vendors the board and the sheet count",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/dayBefore.test.js",
    "title": "the people-you’re-counting-on row counts the hired vendors the board and the sheet count",
@@ -2677,6 +3033,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/dayBefore.test.js > vendor section: booked-but-not-confirmed still counts as open (no false \"locked in\")",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/dayBefore.test.js",
    "title": "vendor section: booked-but-not-confirmed still counts as open (no false \"locked in\")",
@@ -2692,6 +3050,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/dayBefore.test.js > vendor section: suppressed when vendorless; first-undone row when gaps",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/dayBefore.test.js",
    "title": "vendor section: suppressed when vendorless; first-undone row when gaps",
@@ -2707,6 +3067,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/engineReachesTheShippingShell.test.js > an engine that reaches no host is not a working engine THE RULE: every playbook-engine export is REACHABLE from the app, or is a named exception",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/engineReachesTheShippingShell.test.js",
    "title": "an engine that reaches no host is not a working engine THE RULE: every playbook-engine export is REACHABLE from the app, or is a named exception",
@@ -2722,6 +3084,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/howMuchOpensUp.test.js > THE POPULATION — small, and that is the finding only a sixth of decisions have anything waiting on them",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/howMuchOpensUp.test.js",
    "title": "THE POPULATION — small, and that is the finding only a sixth of decisions have anything waiting on them",
@@ -2737,6 +3101,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/howMuchOpensUp.test.js > the inversion that is already shipping the packet’s distribution table is the real distribution",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/howMuchOpensUp.test.js",
    "title": "the inversion that is already shipping the packet’s distribution table is the real distribution",
@@ -2752,6 +3118,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/howMuchOpensUp.test.js > the inversion that is already shipping …on 64 of 260 decisions, and 76 if the new term were wired raw",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/howMuchOpensUp.test.js",
    "title": "the inversion that is already shipping …on 64 of 260 decisions, and 76 if the new term were wired raw",
@@ -2767,6 +3135,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/libCopyHasNoShouting.test.js > the lib’s copy does not shout what is left only falls",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/libCopyHasNoShouting.test.js",
    "title": "the lib’s copy does not shout what is left only falls",
@@ -2782,6 +3152,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/moneyResearch2026.test.js > the census — before 1 of 17 records cited anything, and none was grounded AFTER: ten records cite a real source — citing is not grounding",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/moneyResearch2026.test.js",
    "title": "the census — before 1 of 17 records cited anything, and none was grounded AFTER: ten records cite a real source — citing is not grounding",
@@ -2797,6 +3169,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/moneyResearch2026.test.js > the census — before 1 of 17 records cited anything, and none was grounded the RESEARCH PASS added no entries — research adds evidence, not entries",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/moneyResearch2026.test.js",
    "title": "the census — before 1 of 17 records cited anything, and none was grounded the RESEARCH PASS added no entries — research adds evidence, not entries",
@@ -2812,6 +3186,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/oneNumberOneReader.test.js > one number, one reader, on every playbook the venue address: the ledger part and Space's Guest arrival read one fact",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/oneNumberOneReader.test.js",
    "title": "one number, one reader, on every playbook the venue address: the ledger part and Space's Guest arrival read one fact",
@@ -2827,6 +3203,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/oneRecordForWhoBrings.test.js > the spread opens on the section the path is on menu set, all bought, a brought dish with nobody named → Bringing",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/oneRecordForWhoBrings.test.js",
    "title": "the spread opens on the section the path is on menu set, all bought, a brought dish with nobody named → Bringing",
@@ -2842,6 +3220,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/oneRecordForWhoBrings.test.js > the spread opens on the section the path is on menu set, brought dishes unnamed, buying left → Bringing (ruling 12/2: name them before you shop)",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/oneRecordForWhoBrings.test.js",
    "title": "the spread opens on the section the path is on menu set, brought dishes unnamed, buying left → Bringing (ruling 12/2: name them before you shop)",
@@ -2857,6 +3237,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/oneRecordForWhoBrings.test.js > the spread opens on the section the path is on menu set, every dish named, buying left → Shop; all bought too → Shop",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/oneRecordForWhoBrings.test.js",
    "title": "the spread opens on the section the path is on menu set, every dish named, buying left → Shop; all bought too → Shop",
@@ -2872,6 +3254,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/oneVocabularyForWhatBlocks.test.js > (premise) the mismatch was real and this is its size …and as authored, four fifths of the field reaches no consumer at all",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/oneVocabularyForWhatBlocks.test.js",
    "title": "(premise) the mismatch was real and this is its size …and as authored, four fifths of the field reaches no consumer at all",
@@ -2887,6 +3271,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/parseCorpusGolden.test.js > the parser seed corpus reparses exactly as recorded PARSER_FIELDS names exactly the fields the parser returns",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/parseCorpusGolden.test.js",
    "title": "the parser seed corpus reparses exactly as recorded PARSER_FIELDS names exactly the fields the parser returns",
@@ -2902,6 +3288,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/researchCanAddACostFactor.test.js > (premise) the gap is real and has a real denominator 102 of 153 cost-affecting decisions carry no cost factors",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/researchCanAddACostFactor.test.js",
    "title": "(premise) the gap is real and has a real denominator 102 of 153 cost-affecting decisions carry no cost factors",
@@ -2917,6 +3305,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/researchCanAddACostFactor.test.js > the picker can now aim at them it offers 153 targets where it offered 51",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/researchCanAddACostFactor.test.js",
    "title": "the picker can now aim at them it offers 153 targets where it offered 51",
@@ -2932,6 +3322,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/textGateRatchet.test.js > text gates on hostv2 do not grow silently no new source-text gate on hostv2 without bumping the baseline",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/textGateRatchet.test.js",
    "title": "text gates on hostv2 do not grow silently no new source-text gate on hostv2 without bumping the baseline",
@@ -2947,6 +3339,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/theAuditIndexIsNotAStory.test.js > the audit index covers the audits every audit the index LINKS to actually exists",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/theAuditIndexIsNotAStory.test.js",
    "title": "the audit index covers the audits every audit the index LINKS to actually exists",
@@ -2962,6 +3356,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/whatElseThisChanges.test.js > COVERAGE — measured, not targeted 81% of block uses are placed, and 77 targets are deliberately not",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/whatElseThisChanges.test.js",
    "title": "COVERAGE — measured, not targeted 81% of block uses are placed, and 77 targets are deliberately not",
@@ -2977,6 +3373,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/whatElseThisChanges.test.js > COVERAGE — measured, not targeted 87% of decisions get at least one impact",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/whatElseThisChanges.test.js",
    "title": "COVERAGE — measured, not targeted 87% of decisions get at least one impact",
@@ -2992,6 +3390,8 @@
   },
   {
    "id": "vitest:hostv2/test/aPartHandsOver.test.mjs > a part hands over when it is done shows only behind the flag, only when every step is done",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/aPartHandsOver.test.mjs",
    "title": "a part hands over when it is done shows only behind the flag, only when every step is done",
@@ -3007,6 +3407,8 @@
   },
   {
    "id": "vitest:hostv2/test/amberReadsAmberInLight.test.mjs > amber reads amber in light the tokens: light warn words stay ink; the light and its ring are amber",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/amberReadsAmberInLight.test.mjs",
    "title": "amber reads amber in light the tokens: light warn words stay ink; the light and its ring are amber",
@@ -3022,6 +3424,8 @@
   },
   {
    "id": "vitest:hostv2/test/auditsIndexCheck.test.mjs > the audits:index check the real index in this tree passes",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/auditsIndexCheck.test.mjs",
    "title": "the audits:index check the real index in this tree passes",
@@ -3037,6 +3441,8 @@
   },
   {
    "id": "vitest:hostv2/test/callsAndChecklistAreKeysAndLights.test.mjs > (file did not load)",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/callsAndChecklistAreKeysAndLights.test.mjs",
    "title": "(file did not load)",
@@ -3052,6 +3458,8 @@
   },
   {
    "id": "vitest:hostv2/test/calmerOrder.test.mjs > A calmer order hidden off-flag; every neu rule is scoped, with no literal or gradient",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/calmerOrder.test.mjs",
    "title": "A calmer order hidden off-flag; every neu rule is scoped, with no literal or gradient",
@@ -3067,6 +3475,8 @@
   },
   {
    "id": "vitest:hostv2/test/everyBarReadsTheBarToken.test.mjs > no rule draws a selection bar in any other color every left bar by shape reads the bar token (legacy rules are named)",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/everyBarReadsTheBarToken.test.mjs",
    "title": "no rule draws a selection bar in any other color every left bar by shape reads the bar token (legacy rules are named)",
@@ -3082,6 +3492,8 @@
   },
   {
    "id": "vitest:hostv2/test/everyContactIsALabeledLink.test.mjs > an anchor to a messaging app is a ContactLink, or is listed with its reason every allowed entry still exists (the list cannot go stale)",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/everyContactIsALabeledLink.test.mjs",
    "title": "an anchor to a messaging app is a ContactLink, or is listed with its reason every allowed entry still exists (the list cannot go stale)",
@@ -3097,6 +3509,8 @@
   },
   {
    "id": "vitest:hostv2/test/everyContactIsALabeledLink.test.mjs > an anchor to a messaging app is a ContactLink, or is listed with its reason every such anchor is allowed",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/everyContactIsALabeledLink.test.mjs",
    "title": "an anchor to a messaging app is a ContactLink, or is listed with its reason every such anchor is allowed",
@@ -3112,6 +3526,8 @@
   },
   {
    "id": "vitest:hostv2/test/fieldJumpInventory.test.mjs > the sweep doc carries the current inventory (FIELD_JUMP_WRITE=1 rewrites it)",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/fieldJumpInventory.test.mjs",
    "title": "the sweep doc carries the current inventory (FIELD_JUMP_WRITE=1 rewrites it)",
@@ -3127,6 +3543,8 @@
   },
   {
    "id": "vitest:hostv2/test/fivePagesWearTheCanvas.test.mjs > (file did not load)",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/fivePagesWearTheCanvas.test.mjs",
    "title": "(file did not load)",
@@ -3142,6 +3560,8 @@
   },
   {
    "id": "vitest:hostv2/test/glyphGate.test.mjs > glyph gate no file draws a mark as a text character (ratchet)",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/glyphGate.test.mjs",
    "title": "glyph gate no file draws a mark as a text character (ratchet)",
@@ -3157,6 +3577,8 @@
   },
   {
    "id": "vitest:hostv2/test/glyphGate.test.mjs > glyph gate no file draws an <svg> outside glyphs.jsx (ratchet)",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/glyphGate.test.mjs",
    "title": "glyph gate no file draws an <svg> outside glyphs.jsx (ratchet)",
@@ -3172,6 +3594,8 @@
   },
   {
    "id": "vitest:hostv2/test/glyphsThatMove.test.mjs > one move, at the change, then rest only a step that turned done while the page was open draws its tick, with the tick haptic",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/glyphsThatMove.test.mjs",
    "title": "one move, at the change, then rest only a step that turned done while the page was open draws its tick, with the tick haptic",
@@ -3187,6 +3611,8 @@
   },
   {
    "id": "vitest:hostv2/test/gradientDoctrine.test.mjs > gradient doctrine: exactly three, each a named token finds the three token definitions (premise)",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/gradientDoctrine.test.mjs",
    "title": "gradient doctrine: exactly three, each a named token finds the three token definitions (premise)",
@@ -3202,6 +3628,8 @@
   },
   {
    "id": "vitest:hostv2/test/gradientDoctrine.test.mjs > gradient doctrine: exactly three, each a named token no gradient outside the three tokens and the known list",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/gradientDoctrine.test.mjs",
    "title": "gradient doctrine: exactly three, each a named token no gradient outside the three tokens and the known list",
@@ -3217,6 +3645,8 @@
   },
   {
    "id": "vitest:hostv2/test/guestEveryFeatureHasAHome.test.mjs > every guest feature has a home every guest component file is mapped or marked guest-facing",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/guestEveryFeatureHasAHome.test.mjs",
    "title": "every guest feature has a home every guest component file is mapped or marked guest-facing",
@@ -3232,6 +3662,8 @@
   },
   {
    "id": "vitest:hostv2/test/guestEveryFeatureHasAHome.test.mjs > every guest feature has a home every guest-related name the shell declares is placed",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/guestEveryFeatureHasAHome.test.mjs",
    "title": "every guest feature has a home every guest-related name the shell declares is placed",
@@ -3247,6 +3679,8 @@
   },
   {
    "id": "vitest:hostv2/test/householdsAreTraysSeatsAreARoom.test.mjs > the new block keeps the rules every selector is scoped, with no colour literal and no gradient",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/householdsAreTraysSeatsAreARoom.test.mjs",
    "title": "the new block keeps the rules every selector is scoped, with no colour literal and no gradient",
@@ -3262,6 +3696,8 @@
   },
   {
    "id": "vitest:hostv2/test/hrLeftoversOneBackDiyRoleMap.test.mjs > (file did not load)",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/hrLeftoversOneBackDiyRoleMap.test.mjs",
    "title": "(file did not load)",
@@ -3277,6 +3713,8 @@
   },
   {
    "id": "vitest:hostv2/test/moreForTodayIsASheet.test.mjs > More for today opens as a sheet on the live day styles behind the flag, tokens only, no gradients",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/moreForTodayIsASheet.test.mjs",
    "title": "More for today opens as a sheet on the live day styles behind the flag, tokens only, no gradients",
@@ -3292,6 +3730,8 @@
   },
   {
    "id": "vitest:hostv2/test/nextStepWords.test.mjs > Next step card wording the vendor list is hidden off-flag and every neu rule is scoped, with no literal or gradient",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/nextStepWords.test.mjs",
    "title": "Next step card wording the vendor list is hidden off-flag and every neu rule is scoped, with no literal or gradient",
@@ -3307,6 +3747,8 @@
   },
   {
    "id": "vitest:hostv2/test/noEyebrowsInTheStylesheet.test.mjs > the app stylesheet has no eyebrow type no rule sets capitals, small capitals or eyebrow tracking",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/noEyebrowsInTheStylesheet.test.mjs",
    "title": "the app stylesheet has no eyebrow type no rule sets capitals, small capitals or eyebrow tracking",
@@ -3322,6 +3764,8 @@
   },
   {
    "id": "vitest:hostv2/test/partEveryFeatureHasAHome.test.mjs > every plan part feature has a home every feature still exists in today’s sheet",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/partEveryFeatureHasAHome.test.mjs",
    "title": "every plan part feature has a home every feature still exists in today’s sheet",
@@ -3337,6 +3781,8 @@
   },
   {
    "id": "vitest:hostv2/test/partEveryFeatureHasAHome.test.mjs > every plan part feature has a home the part pages reach every feature",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/partEveryFeatureHasAHome.test.mjs",
    "title": "every plan part feature has a home the part pages reach every feature",
@@ -3352,6 +3798,8 @@
   },
   {
    "id": "vitest:hostv2/test/peopleYoureHiringHrPage.test.mjs > the depth look on People you’re hiring, behind ?neu=1 is loaded by the depth look, and the classic page is still its own props",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/peopleYoureHiringHrPage.test.mjs",
    "title": "the depth look on People you’re hiring, behind ?neu=1 is loaded by the depth look, and the classic page is still its own props",
@@ -3367,6 +3815,8 @@
   },
   {
    "id": "vitest:hostv2/test/peopleYoureHiringHrPage.test.mjs > the depth look on People you’re hiring, behind ?neu=1 the strip is one light per step, with the lit step’s name and “N of M”",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/peopleYoureHiringHrPage.test.mjs",
    "title": "the depth look on People you’re hiring, behind ?neu=1 the strip is one light per step, with the lit step’s name and “N of M”",
@@ -3382,6 +3832,8 @@
   },
   {
    "id": "vitest:hostv2/test/peopleYoureHiringIsRaisedKeys.test.mjs > people you are hiring, the list every selector is scoped, no colour literal, no gradient",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/peopleYoureHiringIsRaisedKeys.test.mjs",
    "title": "people you are hiring, the list every selector is scoped, no colour literal, no gradient",
@@ -3397,6 +3849,8 @@
   },
   {
    "id": "vitest:hostv2/test/seatsAreTablesAndTokens.test.mjs > (file did not load)",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/seatsAreTablesAndTokens.test.mjs",
    "title": "(file did not load)",
@@ -3412,6 +3866,8 @@
   },
   {
    "id": "vitest:hostv2/test/stateIsALightShapeIsDepth.test.mjs > (file did not load)",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/stateIsALightShapeIsDepth.test.mjs",
    "title": "(file did not load)",
@@ -3427,6 +3883,8 @@
   },
   {
    "id": "vitest:hostv2/test/theBudgetIsADial.test.mjs > changing a budget is a dial is carved and raised from tokens, the arc is the now light, no colour literals, no gradients",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/theBudgetIsADial.test.mjs",
    "title": "changing a budget is a dial is carved and raised from tokens, the arc is the now light, no colour literals, no gradients",
@@ -3442,6 +3900,8 @@
   },
   {
    "id": "vitest:hostv2/test/theBudgetIsADial.test.mjs > changing a budget is a dial reads Under / On target / Over from the amount, within 10% being on target, and hides them without a typical",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/theBudgetIsADial.test.mjs",
    "title": "changing a budget is a dial reads Under / On target / Over from the amount, within 10% being on target, and hides them without a typical",
@@ -3457,6 +3917,8 @@
   },
   {
    "id": "vitest:hostv2/test/theBudgetIsADial.test.mjs > the first-time question is four raised keys (MN1) every selector is scoped to the flag",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/theBudgetIsADial.test.mjs",
    "title": "the first-time question is four raised keys (MN1) every selector is scoped to the flag",
@@ -3472,6 +3934,8 @@
   },
   {
    "id": "vitest:hostv2/test/theCalmEntry.test.mjs > the calm entry shows only behind the flag, on the plan, once per visit",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/theCalmEntry.test.mjs",
    "title": "the calm entry shows only behind the flag, on the plan, once per visit",
@@ -3487,6 +3951,8 @@
   },
   {
    "id": "vitest:hostv2/test/theDatePageIsKeys.test.mjs > (file did not load)",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/theDatePageIsKeys.test.mjs",
    "title": "(file did not load)",
@@ -3502,6 +3968,8 @@
   },
   {
    "id": "vitest:hostv2/test/theDepthLookHeaderReads.test.mjs > the depth look’s header and choices read choices are keys with no linen border, the suggested one lit",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/theDepthLookHeaderReads.test.mjs",
    "title": "the depth look’s header and choices read choices are keys with no linen border, the suggested one lit",
@@ -3517,6 +3985,8 @@
   },
   {
    "id": "vitest:hostv2/test/theDepthLookMoneyFoodBigScreens.test.mjs > money and food on a tablet and a laptop the part pages reach them only behind ?neu=1 and past the phone",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/theDepthLookMoneyFoodBigScreens.test.mjs",
    "title": "money and food on a tablet and a laptop the part pages reach them only behind ?neu=1 and past the phone",
@@ -3532,6 +4002,8 @@
   },
   {
    "id": "vitest:hostv2/test/theDepthLookShellAtWideWidths.test.mjs > the shell at iPad and desktop widths, in the depth look nothing renders without the flag, and no colour is written by hand",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/theDepthLookShellAtWideWidths.test.mjs",
    "title": "the shell at iPad and desktop widths, in the depth look nothing renders without the flag, and no colour is written by hand",
@@ -3547,6 +4019,8 @@
   },
   {
    "id": "vitest:hostv2/test/theDepthLookShellAtWideWidths.test.mjs > the shell at iPad and desktop widths, in the depth look one source: no raw size but the 1px and 2px of an edge, and every token it names is in neuTokens.json",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/theDepthLookShellAtWideWidths.test.mjs",
    "title": "the shell at iPad and desktop widths, in the depth look one source: no raw size but the 1px and 2px of an edge, and every token it names is in neuTokens.json",
@@ -3562,6 +4036,8 @@
   },
   {
    "id": "vitest:hostv2/test/theDepthLookShopping.test.mjs > the shopping list wears the depth look no colour literal and no gradient",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/theDepthLookShopping.test.mjs",
    "title": "the shopping list wears the depth look no colour literal and no gradient",
@@ -3577,6 +4053,8 @@
   },
   {
    "id": "vitest:hostv2/test/theDepthLookTheDay.test.mjs > The Day in the depth look the dial turns: the ring rotates the moment to the top, and a drag turns it notch by notch",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/theDepthLookTheDay.test.mjs",
    "title": "The Day in the depth look the dial turns: the ring rotates the moment to the top, and a drag turns it notch by notch",
@@ -3592,6 +4070,8 @@
   },
   {
    "id": "vitest:hostv2/test/theInvitePreviewIsTheGuestsPage.test.mjs > ?invite-preview reads the plan list and renders InviteV2 in preview mode",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/theInvitePreviewIsTheGuestsPage.test.mjs",
    "title": "?invite-preview reads the plan list and renders InviteV2 in preview mode",
@@ -3607,6 +4087,8 @@
   },
   {
    "id": "vitest:hostv2/test/theLiveDayIsTheDial.test.mjs > the live day, behind ?neu=1, is TD5 behind (TD6): the count says how many, a late row says by how much, from the clock and the run of show",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/theLiveDayIsTheDial.test.mjs",
    "title": "the live day, behind ?neu=1, is TD5 behind (TD6): the count says how many, a late row says by how much, from the clock and the run of show",
@@ -3622,6 +4104,8 @@
   },
   {
    "id": "vitest:hostv2/test/theLiveDayIsTheDial.test.mjs > the live day, behind ?neu=1, is TD5 the Done key is the lit key; styles behind the flag, tokens only",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/theLiveDayIsTheDial.test.mjs",
    "title": "the live day, behind ?neu=1, is TD5 the Done key is the lit key; styles behind the flag, tokens only",
@@ -3637,6 +4121,8 @@
   },
   {
    "id": "vitest:hostv2/test/theLiveDayIsTheDial.test.mjs > the live day, behind ?neu=1, is TD5 the dial opens on the moment that is on and turns to look; Done is the now card’s own write",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/theLiveDayIsTheDial.test.mjs",
    "title": "the live day, behind ?neu=1, is TD5 the dial opens on the moment that is on and turns to look; Done is the now card’s own write",
@@ -3652,6 +4138,8 @@
   },
   {
    "id": "vitest:hostv2/test/theScreenOff.test.mjs > screen off behind the flag only: a key under the dial, and on the day two quiet minutes",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/theScreenOff.test.mjs",
    "title": "screen off behind the flag only: a key under the dial, and on the day two quiet minutes",
@@ -3667,6 +4155,8 @@
   },
   {
    "id": "vitest:hostv2/test/theSurfaceSystemHasOneLight.test.mjs > the depth look never leaks: every neu.css rule is scoped each selector starts with a neu-* class, [data-neu], or sits in an @-rule of those",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/theSurfaceSystemHasOneLight.test.mjs",
    "title": "the depth look never leaks: every neu.css rule is scoped each selector starts with a neu-* class, [data-neu], or sits in an @-rule of those",
@@ -3682,6 +4172,8 @@
   },
   {
    "id": "vitest:hostv2/test/theTokenGroupsHaveOneSource.test.mjs > radius, type, space and size tokens every one the stylesheets use is in the file, so theme.js sets it",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/theTokenGroupsHaveOneSource.test.mjs",
    "title": "radius, type, space and size tokens every one the stylesheets use is in the file, so theme.js sets it",
@@ -3697,6 +4189,8 @@
   },
   {
    "id": "vitest:hostv2/test/theTokenGroupsHaveOneSource.test.mjs > radius, type, space and size tokens no stylesheet defines one by hand",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/theTokenGroupsHaveOneSource.test.mjs",
    "title": "radius, type, space and size tokens no stylesheet defines one by hand",
@@ -3712,6 +4206,8 @@
   },
   {
    "id": "vitest:hostv2/test/tokenGate.test.mjs > token gate every var(--x) without a fallback has a definition",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/tokenGate.test.mjs",
    "title": "token gate every var(--x) without a fallback has a definition",
@@ -3727,6 +4223,8 @@
   },
   {
    "id": "vitest:hostv2/test/tokenGate.test.mjs > token gate no file adds color literals (ratchet)",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/tokenGate.test.mjs",
    "title": "token gate no file adds color literals (ratchet)",
@@ -3742,6 +4240,8 @@
   },
   {
    "id": "vitest:hostv2/test/tokenGate.test.mjs > token gate no file adds inline style literals (ratchet)",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/tokenGate.test.mjs",
    "title": "token gate no file adds inline style literals (ratchet)",
@@ -3757,6 +4257,8 @@
   },
   {
    "id": "vitest:hostv2/test/venueIsTwoKeysAndLights.test.mjs > (file did not load)",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/venueIsTwoKeysAndLights.test.mjs",
    "title": "(file did not load)",
@@ -3772,6 +4274,8 @@
   },
   {
    "id": "vitest:hostv2/test/whatsNewHoldsTogether.test.mjs > src/whatsNew.json every entry names its release, except one unreleased entry at the top and the frozen entries from before `through`",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/whatsNewHoldsTogether.test.mjs",
    "title": "src/whatsNew.json every entry names its release, except one unreleased entry at the top and the frozen entries from before `through`",
@@ -3787,6 +4291,8 @@
   },
   {
    "id": "vitest:hostv2/test/whatsNewIsCurrent.test.mjs > the guard: never older than the last release the real list against the real tags",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/whatsNewIsCurrent.test.mjs",
    "title": "the guard: never older than the last release the real list against the real tags",
@@ -3803,6 +4309,8 @@
   },
   {
    "id": "vitest:hostv2/test/whereEveryoneStaysInTheDepthLook.test.mjs > the lodging page wears the depth look behind the flag on the books leads with the engine count, and no list is not zero",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/whereEveryoneStaysInTheDepthLook.test.mjs",
    "title": "the lodging page wears the depth look behind the flag on the books leads with the engine count, and no list is not zero",
@@ -3818,6 +4326,8 @@
   },
   {
    "id": "vitest:hostv2/test/whereEveryoneStaysInTheDepthLook.test.mjs > the lodging page wears the depth look behind the flag tokens only, scoped, no gradients",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/whereEveryoneStaysInTheDepthLook.test.mjs",
    "title": "the lodging page wears the depth look behind the flag tokens only, scoped, no gradients",
@@ -3833,6 +4343,8 @@
   },
   {
    "id": "vitest:hostv2/test/youAndSettingsInTheDepthLook.test.mjs > You & settings in the depth look every rule is behind the flag, with no colour literal and no gradient",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/youAndSettingsInTheDepthLook.test.mjs",
    "title": "You & settings in the depth look every rule is behind the flag, with no colour literal and no gradient",
@@ -3848,6 +4360,8 @@
   },
   {
    "id": "vitest:hostv2/test/youAndSettingsInTheDepthLook.test.mjs > You & settings in the depth look the keys are raised, a lit one wears the blue light, nothing is amber words",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/youAndSettingsInTheDepthLook.test.mjs",
    "title": "You & settings in the depth look the keys are raised, a lit one wears the blue light, nothing is amber words",
@@ -3863,6 +4377,8 @@
   },
   {
    "id": "vitest:hostv2/test/yourMoneyIsAWell.test.mjs > Your money is a well that fills to what it should cost (behind ?neu=1) draws the well from the real figures, and only under the flag",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/yourMoneyIsAWell.test.mjs",
    "title": "Your money is a well that fills to what it should cost (behind ?neu=1) draws the well from the real figures, and only under the flag",
@@ -3878,6 +4394,8 @@
   },
   {
    "id": "vitest:hostv2/test/yourMoneyIsAWell.test.mjs > Your money is a well that fills to what it should cost (behind ?neu=1) every selector is scoped, there is no colour literal and no gradient",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/yourMoneyIsAWell.test.mjs",
    "title": "Your money is a well that fills to what it should cost (behind ?neu=1) every selector is scoped, there is no colour literal and no gradient",
@@ -3893,6 +4411,8 @@
   },
   {
    "id": "vitest:hostv2/test/yourPlanIsABoardOfKeys.test.mjs > Your plan under the flag is square keys, four across done is pressed in, the one that needs you is raised and lit, four across",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/yourPlanIsABoardOfKeys.test.mjs",
    "title": "Your plan under the flag is square keys, four across done is pressed in, the one that needs you is raised and lit, four across",
@@ -3908,6 +4428,8 @@
   },
   {
    "id": "vitest:hostv2/test/yourPlanIsABoardOfKeys.test.mjs > Your plan under the flag is square keys, four across each key says one word; the full label and state stay its name",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/yourPlanIsABoardOfKeys.test.mjs",
    "title": "Your plan under the flag is square keys, four across each key says one word; the full label and state stay its name",
@@ -3923,6 +4445,8 @@
   },
   {
    "id": "vitest:hostv2/test/yourPlanIsABoardOfKeys.test.mjs > Your plan under the flag is square keys, four across when nothing is asking, the next open section is the one lit key",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "vitest",
    "file": "test/yourPlanIsABoardOfKeys.test.mjs",
    "title": "Your plan under the flag is square keys, four across when nothing is asking, the next open section is the one lit key",
@@ -3938,6 +4462,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/guestEditsAreShared.test.js > one guest’s details a field on one guest, with the kids count following the roster",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/guestEditsAreShared.test.js",
    "title": "one guest’s details a field on one guest, with the kids count following the roster",
@@ -3953,6 +4479,8 @@
   },
   {
    "id": "jest:src/lib/__tests__/guestEditsAreShared.test.js > one guest’s details the meal says where it counts",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "jest",
    "file": "src/lib/__tests__/guestEditsAreShared.test.js",
    "title": "one guest’s details the meal says where it counts",
@@ -3968,6 +4496,8 @@
   },
   {
    "id": "e2e/thePhoneHasOneSearchButton.spec.mjs > at 390, dark: signed out, the sign-in row sits in the Search row, on one line, and nothing is under the button [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/thePhoneHasOneSearchButton.spec.mjs",
    "title": "at 390, dark: signed out, the sign-in row sits in the Search row, on one line, and nothing is under the button",
@@ -3983,6 +4513,8 @@
   },
   {
    "id": "e2e/thePhoneHasOneSearchButton.spec.mjs > at 390, light: signed out, the sign-in row sits in the Search row, on one line, and nothing is under the button [desktop]",
+   "owner": "Todd",
+   "expires": "2027-01-15",
    "kind": "playwright",
    "file": "e2e/thePhoneHasOneSearchButton.spec.mjs",
    "title": "at 390, light: signed out, the sign-in row sits in the Search row, on one line, and nothing is under the button",

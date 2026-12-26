@@ -5,6 +5,7 @@
 //   (a) a failing test is NOT in the list            -> a new regression (or a new red nobody owns)
 //   (b) a listed test now PASSES in this report       -> a stale entry; delete it, so the list only shrinks
 //   (c) the list is longer than knownRedBaseline.json -> counts only fall; never raised (singleSourceBaseline.json doctrine)
+//   (g) a listed entry has no "owner" or no valid "expires", or has expired (ownershipProblems; e2eVerdict.mjs runs it too)
 // usage: node scripts/checkKnownRed.mjs <report.json> [more.json ...]   (the kind is read from the report's shape and file paths)
 //        node scripts/checkKnownRed.mjs --show-ignored <report.json>   (also prints every listed test that is still red here, i.e. what the check let through)
 //        node scripts/checkKnownRed.mjs --new-files <report.json>   (prints the vitest files that hold a new failure, one per line: the gate reruns each ALONE)
@@ -139,15 +140,33 @@ export function oldBaselineProblems(old, mainEntries, ceiling) {
   return bad;
 }
 
-// The old-baseline list EXPIRES. A non-empty list needs a valid YYYY-MM-DD `expires`, and once the UTC date of `now` is later than it the
-// list fails (it must be emptied or re-reviewed). An empty list never expires. `now` is injected so the test pins the date.
+// THE EXPIRY RULE, in one place: `expires` is a real YYYY-MM-DD, and it has expired once the UTC date of `now` is later than it.
+function expiryState(exp, now) {
+  const valid = typeof exp === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(exp) && !Number.isNaN(Date.parse(exp + 'T00:00:00Z')) && new Date(exp + 'T00:00:00Z').toISOString().slice(0, 10) === exp;
+  const today = new Date(now).toISOString().slice(0, 10);
+  return { valid, today, expired: valid && today > exp };
+}
+
+// The old-baseline list EXPIRES. A non-empty list needs a valid `expires`, and once it has expired the list fails (it must be emptied or
+// re-reviewed). An empty list never expires. `now` is injected so the test pins the date.
 export function expiryProblems(old, now = new Date()) {
   if (!(old.entries || []).length) return [];
   const exp = old.expires;
-  const valid = typeof exp === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(exp) && !Number.isNaN(Date.parse(exp + 'T00:00:00Z')) && new Date(exp + 'T00:00:00Z').toISOString().slice(0, 10) === exp;
+  const { valid, today, expired } = expiryState(exp, now);
   if (!valid) return [`knownRedOldBaseline.json has entries but no valid "expires" (YYYY-MM-DD): ${JSON.stringify(exp)}`];
-  const today = new Date(now).toISOString().slice(0, 10);
-  return today > exp ? [`knownRedOldBaseline.json EXPIRED on ${exp} (today, UTC, is ${today}): empty it or re-review it`] : [];
+  return expired ? [`knownRedOldBaseline.json EXPIRED on ${exp} (today, UTC, is ${today}): empty it or re-review it`] : [];
+}
+
+// Every knownRed.json entry has a named `owner` and its own `expires` (owner approved 12/25/2026). -> string[], each naming the id.
+export function ownershipProblems(entries, now = new Date()) {
+  return entries.flatMap((e) => {
+    const bad = [];
+    if (typeof e.owner !== 'string' || !e.owner.trim()) bad.push(`no "owner": ${e.id}`);
+    const { valid, today, expired } = expiryState(e.expires, now);
+    if (!valid) bad.push(`no valid "expires" (YYYY-MM-DD): ${e.id}`);
+    else if (expired) bad.push(`EXPIRED on ${e.expires} (today, UTC, is ${today}): ${e.id}`);
+    return bad;
+  });
 }
 
 // oldList (optional): knownRedOldBaseline.json. Its cells are matched exactly like the main list; ids must not overlap.
@@ -221,9 +240,11 @@ function main(argv) {
   if (r.duplicates) console.log(`(d) ${r.duplicates} duplicate id(s) in knownRed.json`);
   if (r.overlap.length) console.log(`(e) ${r.overlap.length} id(s) in BOTH knownRed.json and knownRedOldBaseline.json`);
   if (r.mismatch.length) console.log(`(f) listed but failing for a NEW reason (fingerprint differs; counted as new) (${r.mismatch.length})\n${r.mismatch.map((x) => '  ' + x).join('\n')}`);
+  const unowned = ownershipProblems(list.entries);
+  show('(g) UNOWNED OR EXPIRED entries in knownRed.json: fix them or remove them', unowned);
   console.log(`playwright entries without a fingerprint (id-only matching): ${r.noFingerprint}`);
   console.log(`known red: ${r.count} listed, ${r.stillRed.length} still red here, ${r.notInReport.length} not in this report, ${r.stale.length} stale, ${r.newFailures.length} new, ${r.flaky.length} load/flake (green alone)`);
-  return r.newFailures.length || r.stale.length || r.rose || r.duplicates || r.overlap.length ? 1 : 0;
+  return r.newFailures.length || r.stale.length || r.rose || r.duplicates || r.overlap.length || unowned.length ? 1 : 0;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exit(main(process.argv.slice(2)));
