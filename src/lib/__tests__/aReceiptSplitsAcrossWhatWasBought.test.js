@@ -53,7 +53,7 @@ describe('receiptSplit', () => {
     const after = { ...ticked, ...r.patch };
     const sh = shoppingSpent(after, playbookFoodPlan(after, { priceFactor: 1 }));
     expect(sh.total).toBe(50);
-    expect(sh.estimated).toBe(0);
+    expect(sh.unpriced).toBe(0);
   });
   test('nothing at an estimate, or no amount: nothing to split', () => {
     expect(receiptSplit({ ...PLAN, foodGot: {} }, plan, 50).ids).toEqual([]);
@@ -64,11 +64,14 @@ describe('receiptSplit', () => {
 
 describe('groupMoney', () => {
   const [a, b] = lines(PLAN);
-  test('what a group has bought, and how much of it is still an estimate', () => {
+  test('what a group has paid, what is still planned, and how many have no price', () => {
     const ev = { ...PLAN, foodGot: { [a.id]: true, [b.id]: true }, foodLocked: { [b.id]: 9 }, foodReal: { [b.id]: true } };
     const plan = playbookFoodPlan(ev, { priceFactor: 1 });
-    const m = groupMoney(ev, plan.list.filter((i) => i.group === 'Food'));
-    const ea = shoppingLineCost(plan.list.find((i) => i.id === a.id));
-    expect(m).toEqual({ total: ea + 9, firm: 9, estimated: ea });
+    const food = plan.list.filter((i) => i.group === 'Food');
+    const m = groupMoney(ev, food);
+    // Planned is every line she has not paid for, ticked or not (ruling 12/16).
+    const planned = food.filter((i) => !i.skipped && i.id !== b.id && !i.friendBrings && !i.broughtByCommunity && !i.excludeFromFoodTotal)
+      .reduce((t, i) => t + shoppingLineCost(i), 0);
+    expect(m).toEqual({ paid: 9, planned, unpriced: 1 });
   });
 });

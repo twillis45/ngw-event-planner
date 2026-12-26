@@ -25,7 +25,7 @@ describe('receiptSplit takes the typed lines off first', () => {
     const after = { ...ticked, ...r.patch };
     const sh = shoppingSpent(after, playbookFoodPlan(after, { priceFactor: 1 }));
     expect(sh.total).toBe(50);
-    expect(sh.estimated).toBe(0);
+    expect(sh.unpriced).toBe(0);
   });
   test('the rest is shared by the estimates; the largest line takes the rounding', () => {
     const r = receiptSplit(ticked, plan, 50.01);

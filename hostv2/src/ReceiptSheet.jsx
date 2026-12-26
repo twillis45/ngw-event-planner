@@ -438,7 +438,7 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
             {neu && seen ? <p className="fine rs-fine" data-neu-rs-unmatched>Not matched to shopping lines yet.</p> : null}
             {(ok ? r.ids.map((id) => scope.lines.find((it) => it.id === id)) : scope.lines).filter(Boolean).map((it) => (
               <div className="rs-row" key={it.id} data-rs-share>
-                <span className="rs-n">{nameOf(it)}<span className="rs-est">est. {fmt(shoppingLineCost(it))}</span></span>
+                <span className="rs-n">{nameOf(it)}<span className="rs-est">{fmt(shoppingLineCost(it))} planned</span></span>
                 {ok ? <span className="rs-amt">{fmt(r.patch.foodLocked[it.id])}</span> : null}
               </div>
             ))}

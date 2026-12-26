@@ -6,6 +6,7 @@
 // now. Every value is read from the lib the old sheet already reads, so the
 // page and the sheet never disagree (UX_11 rule 12).
 import { moneyFigures, moneyText } from './moneyFigures';
+import { unpricedText } from './shoppingSpent';
 import { foodApproach, whoCooksCallId, openFoodChoices, dietaryNoted, allergiesNoted, isDietaryChoice, getPlaybook, playbookFoodPlan } from './playbooks';
 import { boardDecisionND } from './decisionND';
 import { decisionIdentityFor } from './selectedAction';
@@ -236,9 +237,9 @@ export const MONEY_PART = {
     { k: 'cost', label: 'What it should cost', when: (s) => s.expected > 0, done: (s) => s.isSet && s.expected > 0 && s.expected <= s.budget, now: (s) => s.isSet && s.expected > s.budget,
       value: (s) => moneyText(s.mf, 'expected'),
       sub: (s) => (!s.isSet ? '' : moneyText(s.mf, 'headroom') + (s.expected <= s.budget ? ' left in your budget' : ' over your budget')) },
-    // An estimate says it is one, and where it came from (owner, 12/2/2026).
-    { k: 'spent', label: 'What’s spent', done: (s) => s.spent > 0, value: (s) => (s.spent > 0 ? moneyText(s.mf, 'spent') + ' so far' : 'Nothing yet'),
-      sub: (s) => spentEstimateNote(s) },
+    // What is ticked with no price says so (owner ruling 1, 12/16/2026).
+    { k: 'spent', label: 'What’s spent', done: (s) => s.spent > 0, value: (s) => (s.spent > 0 ? moneyText(s.mf, 'spent') + ' so far' : unpricedText(s.unpricedItems) || 'Nothing yet'),
+      sub: (s) => unpricedNote(s) },
     { k: 'owed', label: (s) => (s.trip ? tripWord({ type: s.trip }, 'owed') : 'Owed to vendors'), when: (s) => s.committed > 0 || s.owed > 0, done: (s) => s.committed > 0 && s.owed <= 0, now: (s) => s.owed > 0,
       value: (s) => (s.owed > 0 ? formatMoney(s.owed) : s.committed > 0 ? 'Nothing owed' : 'Nothing booked yet'),
       sub: (s) => (s.owed > 0 ? 'Deposits and balances' : '') },
@@ -253,14 +254,14 @@ export const MONEY_PART = {
 };
 
 /**
- * How much of spent is still an estimate, said plainly: "est., from your
- * shopping list" when all of it is, "$80 of it est., from your shopping list"
- * when part is. '' when every dollar is the host's own figure.
+ * The line under What’s spent while something is ticked with no price: "3 items
+ * unpriced · $51 planned", or "$46 planned" when the value already says how many
+ * (nothing priced). '' when every ticked thing has a price.
  */
-export function spentEstimateNote(s) {
-  const est = Number(s && s.spentEstimated) || 0;
-  if (!(est > 0) || !(s.spent > 0)) return '';
-  return est >= s.spent ? 'est., from your shopping list' : money(est) + ' of it est., from your shopping list';
+export function unpricedNote(s) {
+  if (!s || !(s.unpricedItems > 0)) return '';
+  const planned = formatMoney(s.unpricedPlanned, { estimate: true }) + ' planned';
+  return s.spent > 0 ? unpricedText(s.unpricedItems) + ' · ' + planned : planned;
 }
 
 /** `spend` is hostSpending(ev, …), the shell's memo: the sheet's own numbers. */
@@ -277,7 +278,8 @@ export function moneyPathState(ev, spend) {
     budget: mf.planned,
     expected: mf.expected,
     spent: mf.spent,
-    spentEstimated: Number(sp.spentEstimated) || 0,
+    unpricedItems: Number(sp.unpricedItems) || 0,
+    unpricedPlanned: Number(sp.unpricedPlanned) || 0,
     committed: mf.committed,
     owed: Number(sp.vendorOwed) || 0,
     mf,

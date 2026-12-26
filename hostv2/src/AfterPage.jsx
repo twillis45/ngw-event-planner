@@ -110,7 +110,7 @@ function blocks(p, ui) {
                 <span>{r.label} <Glyph name="chevron" size={12} className="chev" style={{ position: 'static', color: 'var(--faint)' }} /></span>
                 {/* One mark, after the figure, from the row's source (budget audit
                     class F, 12/5/2026): a booked vendor's price is not a guess. */}
-                <span className="amt">{fmt(r.got)} <span className="of">of {formatMoney(r.est, { estimate: rowIsEst(r) })}{rowIsEst(r) ? ' est.' : ''}</span></span>
+                <span className="amt">{fmt(r.got)} <span className="of">of {formatMoney(r.est, { estimate: rowIsEst(r) })}{rowIsEst(r) ? ' planned' : ''}</span></span>
               </button>
             ))}
             {/* Same missing-on-purpose food row as the Budget sheet — this
@@ -459,7 +459,7 @@ const focusOn = (id) => () => {
 // what is expected before), against the budget. One list for After as a path and After in the depth look.
 function moneyRowsFor({ money, isPast, fmt, hostRowsGo }) {
   const rows = (money.committed > 0 || money.planned > 0) ? hostRowsGo().map((r) => ({
-    key: 'money-' + r.label, label: r.label, val: fmt(r.got) + ' of ' + formatMoney(r.est, { estimate: rowIsEst(r) }) + (rowIsEst(r) ? ' est.' : ''), go: r.go,
+    key: 'money-' + r.label, label: r.label, val: fmt(r.got) + ' of ' + formatMoney(r.est, { estimate: rowIsEst(r) }) + (rowIsEst(r) ? ' planned' : ''), go: r.go,
   })) : [];
   if (rows.length) rows.push({ key: 'money-total', label: isPast ? 'Recorded spent' : 'Expected total',
     val: (isPast ? fmt(money.spent) : moneyText(moneyFigures(money), 'expected')) + (money.planned ? ' · against ' + fmt(money.planned) : '') });

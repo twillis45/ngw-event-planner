@@ -14,8 +14,9 @@
 //     in host words, biggest first. Never a part the engine did not price.
 //   · whether trimming the shopping list is the main action (only when a list
 //     part carries expected cost).
-// est. marks follow the app's one vocabulary (UX_08): "(est.)" when the whole
-// figure is an estimate, "($N est.)" when part of it is.
+// The mark follows the app's one word for our estimate (owner ruling 12/16):
+// "(planned)" when the whole figure is, "($N planned)" when part of it is.
+import { unpricedText } from './shoppingSpent';
 import { expectedHeadroom } from './budgetCopy';
 import { formatCurrency, roundCurrency } from './currency';
 import { sliceExtents } from './sliceFloor';
@@ -57,12 +58,24 @@ export function moneyPartKind(c) {
   }
 }
 
-// " (est.)" / " ($150 est.)" / "" — the mark for a figure, put after its phrase.
-const estMark = (total, estimated) => {
-  const t = num(total); const e = num(estimated);
+// " (planned)" / " ($150 planned)" / "" — the mark for a figure, put after its phrase.
+const plannedMark = (total, planned) => {
+  const t = num(total); const e = num(planned);
   if (!(e > 0)) return '';
-  return e >= t ? ' (est.)' : ` (${fmt(e)} est.)`;
+  return e >= t ? ' (planned)' : ` (${fmt(e)} planned)`;
 };
+
+// "$307 planned, $52 paid" — the plan's total by what each part is: still planned,
+// booked and not all paid, or paid. The parts add to the total.
+const planParts = (spend, expected) => {
+  const paid = Math.min(expected, Math.max(0, roundCurrency(num(spend.spent))));
+  const booked = Math.max(0, roundCurrency(Math.min(expected, num(spend.committed)) - paid));
+  const planned = Math.max(0, roundCurrency(expected - paid - booked));
+  if (!paid && !booked) return ', all of it planned';
+  return ': ' + [[planned, 'planned'], [booked, 'booked'], [paid, 'paid']].filter(([n]) => n > 0).map(([n, w]) => `${fmt(n)} ${w}`).join(', ');
+};
+// A part that is our estimate says how much of it she has paid.
+const partMark = (c) => (num(c.spent) >= num(c.expected) ? 'paid' : num(c.spent) > 0 ? 'part paid' : 'planned');
 
 /**
  * → null when the plan is not expected over a set budget; otherwise
@@ -85,20 +98,20 @@ export function budgetOverPanel({ planned, spend } = {}) {
     .map((c) => ({
       key: String(c.label), label: moneyPartLabel(c), amount: roundCurrency(num(c.expected)),
       onList: moneyPartOnList(c), kind: moneyPartKind(c),
-      // The part's figure is the app's estimate, not a price she entered (hostSpending's own rule).
-      estimated: c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label),
+      // Set while the part's figure started as the app's estimate (hostSpending's own rule).
+      mark: c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label) ? partMark(c) : null,
       vendorIds: Array.isArray(c.vendorIds) ? c.vendorIds : [],
       budgetRowIds: Array.isArray(c.budgetRowIds) ? c.budgetRowIds : [],
     }))
     .sort((a, b) => b.amount - a.amount);
   return {
     over: -left, expected, budget, spent,
-    sentence: `The plan is expected to cost ${fmt(expected)}${estMark(expected, spend.expectedEstimated)}. Your budget is ${fmt(budget)}.`,
-    // Plain words for the "($160 est.)" mark (owner 12/11: "unclear — $ not shown").
-    plain: `Your plan adds up to ${fmt(expected)}${(() => { const e = num(spend.expectedEstimated); return e > 0 ? (e >= expected ? ', all of it estimated' : ` — ${fmt(e)} of that is estimated`) : ''; })()}. Your budget is ${fmt(budget)}.`,
+    sentence: `The plan is expected to cost ${fmt(expected)}${plannedMark(expected, spend.expectedEstimated)}. Your budget is ${fmt(budget)}.`,
+    // Plain words (owner 12/11: "unclear — $ not shown"; "planned" and the unpriced count, ruling 12/16).
+    plain: `Your plan adds up to ${fmt(expected)}${planParts(spend, expected)}.${num(spend.unpricedItems) > 0 ? ` ${unpricedText(spend.unpricedItems)}.` : ''} Your budget is ${fmt(budget)}.`,
     head: `${fmt(-left)} over, expected`,
     figures: `Expected ${fmt(expected)} / Budget ${fmt(budget)}`,
-    legend: `${fmt(spent)} bought so far${estMark(spent, spend.spentEstimated)}`,
+    legend: `${fmt(spent)} bought so far`,
     // The tick is the budget, said as hers (budget audit class G, 12/5/2026):
     // "budget line" also named a row she entered on Your money.
     tick: 'your budget',

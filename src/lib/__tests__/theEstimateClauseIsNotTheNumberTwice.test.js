@@ -40,20 +40,22 @@ describe('estimates and commitments have different truth states', () => {
     expect(priced.length).toBeGreaterThan(40);
     for (const s of priced) {
       expect(s.committed).toBe(0);
-      expect(s.committedEstimated).toBe(0);
+      expect(s.unpricedItems).toBe(0);
       expect(s.spent).toBe(0);
     }
   });
 
-  test('a bought estimated item and a manual receipt produce the partial estimate case', () => {
+  test('a ticked item with no price stays planned beside a manual receipt', () => {
     // p_condiments, not p_protein (11/21/2026): under Reunion's default potluck the
     // households bring the protein, so it is not the host's to buy.
     const ev = { ...evFor('Reunion'), foodGot: { p_condiments: true }, budget: [{ category: 'Venue', budgeted: 400, actual: 400 }] };
     const s = hostSpending(ev);
-    expect(s.spent).toBeGreaterThan(400);
+    // Ruling 12/16/2026: only the price she paid is spent.
+    expect(s.spent).toBe(400);
     expect(s.committed).toBe(s.spent);
-    expect(s.committedEstimated).toBeGreaterThan(0);
-    expect(s.committedEstimated).toBeLessThan(s.committed);
+    expect(s.unpricedItems).toBe(1);
+    expect(s.expectedEstimated).toBeGreaterThan(0);
+    expect(s.expectedEstimated).toBeLessThan(s.expected);
     expect(s.expected).toBeGreaterThan(s.committed);
   });
 });

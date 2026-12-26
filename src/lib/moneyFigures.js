@@ -120,12 +120,12 @@ export function moneyPartsLine(mf) {
 }
 
 /**
- * The one estimate mark, after the figure it marks (budget audit class F):
- * " (est.)" when all of it is an estimate, ", $50 of it est." when part is,
- * '' when none is. The estimate is whole dollars (formatMoney).
+ * The mark after a plan total that is still partly ours (budget audit class F;
+ * "planned" is our estimate, owner ruling 12/16/2026): " (planned)" when all of
+ * it is, ", $50 of it planned" when part is, '' when none is. Whole dollars.
  */
 export function estNote(total, estimated) {
   const t = cents(total); const e = Math.min(t, cents(estimated));
   if (!(e > 0)) return '';
-  return e >= t ? ' (est.)' : `, ${formatMoney(dol(e), { estimate: true })} of it est.`;
+  return e >= t ? ' (planned)' : `, ${formatMoney(dol(e), { estimate: true })} of it planned`;
 }

@@ -77,7 +77,7 @@ test('without ?neu=1 the list has no store header, and the bar copy is the appro
   await sheet.locator('[data-food-row] .fcheck, [data-food-row] button[aria-label^="Mark"]').first().click();
   await expect(page.locator('[data-shop-bar] .ft-a')).toBeVisible();
   await expect(page.locator('[data-store-head]')).toHaveCount(0);
-  await expect(page.locator('[data-shop-bar] .ft-a')).toHaveText(/(paid|estimated|nothing priced yet)/);
+  await expect(page.locator('[data-shop-bar] .ft-a')).toHaveText(/(paid|planned|nothing priced yet)/);
 });
 
 // ─── THE LIST (SH1), ?neu=1: flat, one control, one tray, one count ──────────

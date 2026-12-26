@@ -16,6 +16,8 @@
 // passes the store totals it has: `storeTotalsOf(list, layerOf)`. With none,
 // every figure here is exactly lib/shoppingSpent's. PURE.
 
+import { shoppingLineIsFirm } from './shoppingSpent';
+
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const cents = (n) => Math.max(0, Math.round(n * 100) / 100);
 
@@ -105,28 +107,26 @@ export function walkInRange(lines, event, storeTotals) {
 }
 
 /**
- * The bottom bar: what is paid (typed by her), what is still an estimate
- * (bought at an estimate, plus everything still to buy, each by the rule), and
+ * The bottom bar: what is paid (typed by her), what is still planned (ticked
+ * with no price, plus everything still to buy), how many ticked are unpriced, and
  * the plan (the list as the plan priced it: estimates only, no store, nothing
- * typed). "$8.47 paid · about $136 still estimated", and at the end
- * "… estimated / plan $166".
+ * typed). "$8.47 paid · $136 planned", then "3 items unpriced" (ruling 12/16).
  */
 export function shoppingBar(event, plan, storeTotals) {
   const list = plan && Array.isArray(plan.list) ? plan.list : [];
   const got = (event && event.foodGot) || {};
-  const real = (event && event.foodReal) || {};
-  let paid = 0; let estimated = 0; let planned = 0; let bought = 0; let lines = 0;
+  let paid = 0; let estimated = 0; let planned = 0; let bought = 0; let lines = 0; let unpriced = 0;
   for (const it of list) {
     if (!countsOnList(it)) continue;
     lines += 1;
-    const typed = it.added || (it.locked != null && real[it.id] === true);
+    const typed = shoppingLineIsFirm(it, event);
     const f = lineFigure(it, storeTotals);
     if (got[it.id]) bought += 1;
-    if (got[it.id] && typed) paid += f.count; else estimated += f.count;
+    if (got[it.id] && typed) paid += f.count; else { estimated += f.count; if (got[it.id]) unpriced += 1; }
     // The plan's own figure: the estimate midpoint, or the cost of her own line.
     planned += it.added ? num(it.low) : lineFigure({ ...it, locked: null }, null).count;
   }
-  return { paid: cents(paid), estimated: cents(estimated), plan: cents(planned), bought, lines, allBought: lines > 0 && bought === lines };
+  return { paid: cents(paid), estimated: cents(estimated), plan: cents(planned), bought, lines, unpriced, allBought: lines > 0 && bought === lines };
 }
 
 /**

@@ -149,6 +149,8 @@ describe('a step that names its lines is checked; a step that names none keeps t
 //     the base un-ticked it ($0, nothing bought). Pinned below. Recommended: yes (what reads open does what an open step does).
 // The table below was MEASURED on 627b980cb (20 guests, event 12/30/2026, now 12/25/2026, default picks, $0 before) with stepToggleEdit +
 // hostSpending(ev, 1).spent; it is a census: change it only on purpose, with the new provenance.
+// CHANGED ON PURPOSE (owner ruling 1, 12/16/2026, built 12/26): a tick is not a price she paid, so the same dollar figures are now read as
+// unpricedPlanned and spent stays $0 (a line she added with its own cost is paid). Line counts and ids are unchanged.
 describe('a tick buys exactly what it bought at 627b980cb', () => {
   const BASE = [
     ['Birthday', 't_decor_shop', 0, 0, []],
@@ -173,8 +175,8 @@ describe('a tick buys exactly what it bought at 627b980cb', () => {
       // A general step (ids null) buys the whole list the host buys; a named step buys exactly the lines the base marked.
       const whole = list.filter((l) => l && !l.skipped && hostBuysLine(l)).map((l) => l.id);
       expect(got.sort()).toEqual([...(ids || whole)].sort());
-      expect(hostSpending({ ...ev, ...ed.patch }, 1).spent).toBe(spend);
-      expect(hostSpending(ev, 1).spent).toBe(0);
+      expect(hostSpending({ ...ev, ...ed.patch }, 1)).toMatchObject({ spent: 0, unpricedPlanned: spend, unpricedItems: lines });
+      expect(hostSpending(ev, 1)).toMatchObject({ spent: 0, unpricedPlanned: 0 });
     });
   }
   it('OWNER DECISION 1: a general step with a host-added line that shares a word marks the whole list, 22 lines and $360 (base: 1 line, $12)', () => {
@@ -185,7 +187,8 @@ describe('a tick buys exactly what it bought at 627b980cb', () => {
     const ed = stepToggleEdit(ev, i, list);
     expect(Object.values(ed.patch.foodGot).filter(Boolean).length).toBe(buys);
     expect(buys).toBe(22);
-    expect(hostSpending({ ...ev, ...ed.patch }, 1).spent).toBe(360);
+    // $360 marked: the $12 line she added is paid, the other 21 are unpriced.
+    expect(hostSpending({ ...ev, ...ed.patch }, 1)).toMatchObject({ spent: 12, unpricedPlanned: 348, unpricedItems: 21 });
   });
   it('OWNER DECISION 2: pressing a stale-ticked step that reads open buys its lines, 21 lines and $348 (base: un-ticked it, $0)', () => {
     const ev = tick(at20('Brunch'), ixOf(at20('Brunch'), /Shop the groceries/));
@@ -195,8 +198,8 @@ describe('a tick buys exactly what it bought at 627b980cb', () => {
     const after = { ...ev, ...ed.patch };
     expect(after.timeline[i].done, 'the press ticks it, it does not un-tick it').toBe(true);
     expect(Object.values(after.foodGot).filter(Boolean).length).toBe(21);
-    expect(hostSpending(after, 1).spent).toBe(348);
-    expect(hostSpending(ev, 1).spent).toBe(0);
+    expect(hostSpending(after, 1)).toMatchObject({ spent: 0, unpricedPlanned: 348, unpricedItems: 21 });
+    expect(hostSpending(ev, 1)).toMatchObject({ spent: 0, unpricedPlanned: 0 });
   });
 });
 

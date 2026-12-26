@@ -96,7 +96,7 @@ describe('the budget follows the list it is pricing', () => {
     // that money. Only the forward-looking estimate is withdrawn.
     const plan = playbookFoodPlan(RENTAL, { priceFactor: 1 });
     const firstFood = plan.list.find((i) => i && i.group !== 'Supplies' && !i.skipped);
-    const shopped = { ...HOTEL, foodGot: { [firstFood.id]: true } };
+    const shopped = { ...HOTEL, foodGot: { [firstFood.id]: true }, foodLocked: { [firstFood.id]: 18 }, foodReal: { [firstFood.id]: true } };
     const s = hostSpending(shopped, 1);
     expect(s.foodBought).toBeGreaterThan(0);
     expect(s.spent).toBeGreaterThanOrEqual(s.foodBought);

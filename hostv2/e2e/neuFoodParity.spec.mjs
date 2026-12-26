@@ -408,11 +408,11 @@ test('W9 plate: at 390 the list step is a plate with the bought bar inside it', 
   const plate = page.locator(PLATE);
   await expect(plate.locator('.neu-vp-title')).toHaveText('Shop the list.');
   await expect(plate.locator('[data-bought-bar] [role="progressbar"]')).toHaveAttribute('aria-valuenow', '0');
-  await expect(plate.locator('[data-bought-bar]')).toContainText('$0 paid');
-  await expect(plate.locator('[data-bought-bar]')).toContainText(/about \$[\d,]+ still estimated/);
+  await expect(plate.locator('[data-bought-bar]')).not.toContainText('paid');   // nothing typed yet (ruling 1, 12/16)
+  await expect(plate.locator('[data-bought-bar]')).toContainText(/\$[\d,]+ planned/);
 });
 test('W9: the sentence counts the REAL lines (its total is the number of rows in the list), and the bar says what was paid and what is still estimated', async ({ page }) => {
-  const plan = { ...PLAN, id: 'why-list-paid', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true, allergiesNoted: true, foodGot: { p_ribs: true }, foodLocked: { p_ribs: 64.65 } };
+  const plan = { ...PLAN, id: 'why-list-paid', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true, allergiesNoted: true, foodGot: { p_ribs: true }, foodLocked: { p_ribs: 64.65 }, foodReal: { p_ribs: true } };
   const sheet = await boot(page, '&neu=1', plan, false);
   const why = page.locator('[data-parts-kit="food"] [data-step-why]');
   await expect(why).toHaveText(/^1 of \d+ bought\./);

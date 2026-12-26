@@ -1,0 +1,80 @@
+// ONLY A PRICE THE HOST PAID COUNTS AS SPENT, as the host reads it (owner ruling 1, 12/16/2026; approved 12/26). The engine half is
+// src/lib/__tests__/onlyAPaidPriceIsSpent; this holds the words the shell composes: the tick toast, the shopping group total, the
+// pinned bar and the category lines. 390 wide, an invented plan: ribs $46 planned, ticked with and without typed prices.
+import { test, expect, openSectionByName, settled, pinToday } from './fixtures.mjs';
+
+const KEEP = ['p_ribs', 'p_chicken', 'p_buns', 'p_ice', 'p_foil_pans'];
+const SKIP = 'p_burgers_dogs p_burgers_dogs_hotdogs p_burgers_dogs_links p_mac p_mac_cheese p_potato_salad p_beans p_greens p_cornbread p_slaw p_dessert p_dessert_poundcake p_dessert_cobbler p_condiments p_condiments_ketchup p_condiments_mustard p_condiments_hotsauce p_condiments_cheese p_condiments_lettuce p_condiments_onion p_condiments_pickles p_seasoning p_seasoning_marinade p_red_drink p_red_drink_sugar p_soda_water p_soda_water_water p_grown_folks p_grown_folks_liquor p_grown_folks_mixers p_fuel p_fuel_fluid p_foil_pans_foil p_foil_pans_spoons p_togo p_togo_foil p_togo_zip p_tableware p_tableware_cups p_tableware_napkins p_tableware_cutlery p_cleanup p_cleanup_gloves p_cleanup_sanitizing'.split(' ');
+const PAID = { p_ribs: 52, p_chicken: 24, p_buns: 14, p_ice: 8, p_foil_pans: 22 };
+const PLAN = {
+  id: 'sp', name: 'Maple Street Cookout', type: 'Cookout', date: '2027-01-23', startTime: '3:00 PM', venue: 'Elm Court Hall', venueKind: 'venue',
+  guestMode: 'count', guestEstimate: 12, guestCount: 12, guestCountSource: 'host', totalBudget: 800, budget: [], vendors: [], guests: [], timeline: [],
+  createdAt: '2026-11-20', hostName: 'Pat Example', foodChoices: { hosting_model: 'Host provides everything', main_dish: 'Ribs and chicken', grill_master: 'Host grills' },
+  foodSkip: Object.fromEntries(SKIP.map((k) => [k, true])),
+};
+const mk = (got, priced) => ({
+  ...PLAN, foodGot: Object.fromEntries(got.map((k) => [k, true])),
+  foodLocked: Object.fromEntries(priced.map((k) => [k, PAID[k]])), foodReal: Object.fromEntries(priced.map((k) => [k, true])),
+});
+const SOME = mk(['p_ribs', 'p_chicken', 'p_buns', 'p_ice'], ['p_ribs']);
+
+test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+async function boot(page, ev) {
+  await pinToday(page, '2027-01-08');
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, ev);
+  await page.goto('./?elegant=1&parts=new&shell=new&neu=1&noanalytics=1');
+  await settled(page);
+}
+const toShop = async (page) => {
+  await openSectionByName(page, /The spread|Food/, { settle: 700 });
+  await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+  await expect(page.locator('[data-shop-bar]').first()).toBeVisible();
+};
+const bar = (page) => page.locator('[data-shop-bar]').first();
+const tick = (page, name) => page.locator(`button.fcheck-hit[aria-label="Mark ${name} bought"]`).first().click();
+const toast = (page) => page.locator('.toast.on').first();
+
+test('a tick with no price: planned in the toast, unpriced in the group and the bar', async ({ page }) => {
+  await boot(page, mk([], []));
+  await toShop(page);
+  await expect(bar(page)).toContainText('$105 planned');
+  await tick(page, 'Ribs');
+  await expect(toast(page)).toContainText('Bought Ribs ($46 planned) — 1 item unpriced.');
+  await expect(bar(page)).toContainText('1 item unpriced');
+  await expect(page.locator('.neu-cat-head').first()).toContainText('$72 planned · 1 item unpriced');
+  await expect(page.locator('body')).not.toContainText('still estimated');
+});
+
+test('some priced: paid, planned and unpriced everywhere the list says money', async ({ page }) => {
+  await boot(page, mk(['p_ribs', 'p_chicken', 'p_buns'], ['p_ribs']));
+  await toShop(page);
+  await tick(page, 'Ice');
+  await expect(toast(page)).toContainText('Bought Ice ($9 planned) — 3 items unpriced.');
+  await expect(bar(page)).toContainText('$52 paid · $59 planned');
+  await expect(bar(page)).toContainText('3 items unpriced');
+  await expect(page.locator('.neu-cat-head').first()).toContainText('$52 paid · $26 planned · 1 item unpriced');
+});
+
+test('a priced line ticked says what spent is now, and how many are still unpriced', async ({ page }) => {
+  const ev = mk(['p_chicken'], ['p_ribs']);
+  await boot(page, ev);
+  await toShop(page);
+  await tick(page, 'Ribs');
+  await expect(toast(page)).toContainText('Bought Ribs ($52) — spent is now $52, 1 item unpriced.');
+});
+
+test('Your money: the category lines say paid and unpriced', async ({ page }) => {
+  await boot(page, SOME);
+  await openSectionByName(page, 'Your money', { settle: 700 });
+  const costs = page.locator('[data-part-rows="costs"]').first();
+  await expect(costs).toContainText('$52 paid · 2 items unpriced');
+  await expect(costs).toContainText('1 item unpriced');
+  await expect(costs).toContainText('planned · from your shopping list');
+  await expect(costs).not.toContainText('estimate');
+});

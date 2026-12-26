@@ -12,6 +12,7 @@
 // The message counts what is still open the way the checklist counts it.
 import { factsATickRecords, timelineStepResolved, stepIsDone } from './taskEngine';
 import { itemsBoughtByTask } from './shopTaskItems';
+import { shoppingLineIsFirm, unpricedText } from './shoppingSpent';
 import { stepIsASend } from './stepTarget';
 import { openSteps } from './openSteps';
 import { taskDueInDays } from './taskLead';
@@ -28,21 +29,19 @@ export function stepToggleEdit(event, i, foodList) {
   const list = Array.isArray(foodList) ? foodList : [];
   const buys = tl[i].done ? itemsBoughtByTask(tl[i].task, list) : { scope: 'none', ids: [] };
   if (buys.scope !== 'none') {
-    // Ungated: an unpriced line is marked bought at its honest estimate, and the
-    // message says how many landed at an estimate (the firm test hostSpending uses).
+    // Ungated: a line with no price is still marked bought, and the message says
+    // how many are unpriced (the one "spent" test, lib/shoppingSpent).
     const got = { ...(ev.foodGot || {}) };
-    const real = (ev.foodReal && typeof ev.foodReal === 'object') ? ev.foodReal : {};
-    let n = 0; let firm = 0;
+    let n = 0; let unpriced = 0;
     list.forEach((it) => {
       if (!it || it.skipped || got[it.id] || !buys.ids.includes(it.id)) return;
       got[it.id] = true; n += 1;
-      if (it.added || (it.locked != null && real[it.id])) firm += 1;
+      if (!shoppingLineIsFirm(it, ev)) unpriced += 1;
     });
     if (n > 0) {
       extra = { foodGot: got };
-      const est = n - firm;
       boughtNote = ' ' + n + ' item' + (n === 1 ? '' : 's') + ' marked bought'
-        + (est > 0 ? ' (' + est + ' at an estimate — tap any to add the real price).' : '.');
+        + (unpriced > 0 ? ' (' + unpricedText(unpriced) + ' — tap any to add what you paid).' : '.');
     }
   }
   if (tl[i].done) extra = { ...extra, ...factsATickRecords(ev, src[i]) };

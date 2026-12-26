@@ -42,6 +42,7 @@ import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, fi
 // split exists precisely so the two can refer to one option list safely.
 import { lodgingKitchen, isHostBookedRental } from '../lodgingIntel';
 import { airTravelInviteFloor, AIR_BOOKING } from '../knowledge/travelLeadTime';
+import { shoppingLineIsFirm } from '../shoppingSpent';
 import dinnerParty from './data/dinnerParty';
 import birthday from './data/birthday';
 import babyShower from './data/babyShower';
@@ -3682,7 +3683,7 @@ export function playbookCapacity(event) {
     if (isOwned) c = costOf(a.name, qty, true);
     else if (typeof a.cost === 'number' && a.cost > 0) { const intel = supplyIntel(a.name); c = { costLow: Math.round(a.cost), costHigh: Math.round(a.cost), kind: intel ? intel.kind : 'buy', label: intel ? intel.label : null }; }
     else c = costOf(a.name, qty, false);
-    items.push({ key: a.id, item: a.name, short: a.name, name: a.name, qty, note: '', factor: null, factorType: null, added: true, owned: isOwned, skipped: !!skip[a.id], locked: lockOf(a.id, isOwned), group: capacityGroupFor(a.name, c.label), verb: capacityVerbFor(c.kind, isOwned), ...c });
+    items.push({ key: a.id, item: a.name, short: a.name, name: a.name, qty, note: '', factor: null, factorType: null, added: true, ownCost: typeof a.cost === 'number' && a.cost > 0, owned: isOwned, skipped: !!skip[a.id], locked: lockOf(a.id, isOwned), group: capacityGroupFor(a.name, c.label), verb: capacityVerbFor(c.kind, isOwned), ...c });
   }
   if (!items.length) return null;
   // compact summary, e.g. "12 chairs · 24 plates · 30 glasses · 12 flatware · 4 platters"
@@ -7264,7 +7265,7 @@ export function playbookFoodPlan(event, opts = {}) {
   // or a host-added line. lockedCount over-counts these because an accepted
   // estimate (Value/Premium/bulk) is also `locked`; realCount is the honest tally.
   const _foodReal = (event.foodReal && typeof event.foodReal === 'object') ? event.foodReal : {};
-  const realCount = list.filter((i) => !i.skipped && isFood(i) && (i.added || (i.locked != null && _foodReal[i.id]))).length;
+  const realCount = list.filter((i) => !i.skipped && isFood(i) && shoppingLineIsFirm(i, event)).length;
   // Sourcing card data (1597-2): the key protein's BASELINE (factor-1.0) point cost, so
   // the card can show "~$X ribs" under each tier. Only present when the spread has a
   // protein to source. No protein → no card (sides-only events don't get the question).
