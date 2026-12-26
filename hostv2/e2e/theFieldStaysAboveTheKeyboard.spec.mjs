@@ -11,17 +11,13 @@
 // The lookup is mocked on every request; Nominatim is never called.
 import fs from 'node:fs';
 import { test, expect, openSectionByName, openPartMore, scratchDir } from './fixtures.mjs';
-import { VP, open, COOKOUT } from './zzHeroHonestyKit.mjs';
+import { VP, open } from './zzHeroHonestyKit.mjs';
 import { TRIP_SEEDS } from './tripWorkflowsSeeds.mjs';
+import { frames, keyboard, keyboardAway, seen, PLAN, NO_PLACE } from './keyboardKit.mjs';
 
 const TODAY = '2026-12-14';
 const TABLET = { name: '1180x820 touch', w: 1180, h: 820, touch: true };
 const SMALL = { name: '360x640 touch', w: 360, h: 640, touch: true, mobile: true };
-const g = (n) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp: 'Maybe', email: 'g' + n + '@example.com' });
-const PLAN = (over = {}) => ({ ...COOKOUT(), id: 'kb', date: '2027-01-18', totalBudget: 1200, guestEstimate: 8, guests: [1, 2, 3, 4, 5, 6, 7, 8].map(g),
-  dietaryNoted: true, allergiesNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast', venueConfirmed: true,
-  foodChoices: { fire_type: 'Charcoal grill', grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', music: 'Curated playlist + good speaker', game_day: 'No — cookout only', shade_seating: 'Existing patio/yard shade' }, ...over });
-const NO_PLACE = { venue: '', venueAddress: '', venueKind: 'venue', venueConfirmed: false };
 const row = (n) => ({ lat: '38.9', lon: '-76.8', name: '', category: 'place', type: 'house', display_name: n + ' Example Way, Greenbelt, Maryland, 20770',
   address: { house_number: n, road: 'Example Way', city: 'Greenbelt', state: 'Maryland', 'ISO3166-2-lvl4': 'US-MD', postcode: '20770', country_code: 'us' } });
 
@@ -33,38 +29,6 @@ async function start(browser, vp, ev = PLAN()) {
   await got.page.waitForTimeout(500);
   return got;
 }
-
-const frames = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 80)))));
-
-/** Open a keyboard of the given visible height, the way `mode` says a browser does it. */
-async function keyboard(page, vp, mode, visible) {
-  if (mode === 'resize') await page.setViewportSize({ width: vp.w, height: visible });
-  else await page.evaluate((h) => {
-    Object.defineProperty(window.visualViewport, 'height', { configurable: true, get: () => h });
-    window.visualViewport.dispatchEvent(new Event('resize'));
-  }, visible);
-  await frames(page);
-}
-async function keyboardAway(page, vp, mode) {
-  await page.evaluate(() => document.activeElement && document.activeElement.blur());
-  if (mode === 'resize') await page.setViewportSize({ width: vp.w, height: vp.h });
-  else await page.evaluate(() => { delete window.visualViewport.height; window.visualViewport.dispatchEvent(new Event('resize')); });
-  await frames(page);
-}
-
-/** What covers the element, or where it leaves the visible strip. '' when she can see all of it. */
-const seen = (locator, visible) => locator.evaluate((el, h) => {
-  const r = el.getBoundingClientRect();
-  if (r.top < -0.5 || r.bottom > h + 0.5) return `outside the visible ${h}: ${Math.round(r.top)}..${Math.round(r.bottom)}`;
-  const inset = 3;   // inside the border and the rounded corner
-  const points = [[r.left + r.width / 2, r.top + r.height / 2], [r.left + r.width / 2, r.top + inset], [r.left + r.width / 2, r.bottom - inset], [r.left + r.height / 2, r.top + r.height / 2], [r.right - r.height / 2, r.top + r.height / 2]];
-  for (const [x, y] of points) {
-    const top = document.elementFromPoint(x, y);
-    const own = top && (top === el || el.contains(top) || (top.closest('label') && top.closest('label').contains(el)) || top.parentElement === el.parentElement);
-    if (!own) return `covered at ${Math.round(x)},${Math.round(y)} by ${top ? top.tagName + '.' + String(top.className).slice(0, 40) : 'nothing'}`;
-  }
-  return '';
-}, visible);
 
 const nameOf = (el) => el.evaluate((e) => [e.tagName.toLowerCase(), e.type, e.id, e.getAttribute('aria-label'), e.getAttribute('placeholder'), e.getAttribute('data-venue-field') !== null ? 'data-venue-field' : ''].join('|'));
 

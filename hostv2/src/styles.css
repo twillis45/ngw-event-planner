@@ -7772,6 +7772,8 @@ button.vc-pill::after{
   background:var(--bg);
   padding-block:8px;
 }
+/* With the keyboard up the bar pins only as far as its key (--kb-tail, src/keyboardSight.js). */
+html[data-kb] .create-submitbar{ bottom:calc(env(safe-area-inset-bottom, 0px) - var(--kb-tail, 0px)); }
 
 /* The other secondary door on the creation screen. 14px type is deliberate —
    see the render site — and the 44px floor is carried by the box, not the type. */

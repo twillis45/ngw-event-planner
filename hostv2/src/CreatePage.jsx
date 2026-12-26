@@ -485,10 +485,10 @@ export default function CreatePage({ c }) {
         /* PINNED, because the stack above it grows with the sentence (2026-10-07):
            sticky, a direct child of the stage so it has the stage's travel. From
            1280 wide it sits at the foot of the panel instead. */
-        <div className="create-submitbar">
+        <div className="create-submitbar" data-kb-pin>
           {/* A DISABLED BUTTON SAYS WHY, right above it (run 2, R2-3). */}
           {blocked && <p className="grounding create-why" role="alert">{dstatC.reason}</p>}
-          <button className="cta big" onClick={assemble} disabled={blocked}
+          <button className="cta big" data-kb-key onClick={assemble} disabled={blocked}
             style={blocked ? { opacity: .45, cursor: 'not-allowed' } : undefined}>
             Put my plan together
           </button>

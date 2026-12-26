@@ -77,11 +77,28 @@ const mqPortrait = () => {
   try { return typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia('(orientation: portrait)') : null; }
   catch { return null; }
 };
-export function readPortrait() {
+// ── A KEYBOARD IS NOT A TURN (owner, 12/25/2026) ─────────────────────────────
+// An upright iPad with the keyboard up has less height than width, so the
+// orientation query answers "landscape" and the whole app redrew sideways. While
+// a keyboard is up (<html data-kb>, set by hostv2/src/keyboardSight.js, the one
+// reader of that) the shape from before it is kept, as long as the width is the
+// same. A real turn changes the width and is read.
+export const KEYBOARD_ATTR = 'data-kb';
+let held = null;   // { width, portrait }: the last shape read with no keyboard
+
+const askPortrait = () => {
   const l = mqPortrait();
   if (l) return !!l.matches;
   if (typeof window === 'undefined') return false;
   return window.innerHeight >= window.innerWidth;
+};
+export function readPortrait() {
+  const root = typeof document === 'undefined' ? null : document.documentElement;
+  const width = root ? root.clientWidth : 0;
+  if (root && root.hasAttribute(KEYBOARD_ATTR) && held && held.width === width) return held.portrait;
+  const portrait = askPortrait();
+  held = { width, portrait };
+  return portrait;
 }
 
 // One resize listener shared by every hook instance. The donor registered a
