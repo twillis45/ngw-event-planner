@@ -233,3 +233,10 @@ export function shareBundles(list) {
     return out;
   });
 }
+
+// ONE LIST (owner 12/10 "stop bundling", restated 12/26): under the preview
+// look (?neu=1) every part is its own line, on the list AND in Your money. The
+// shell says so once; lib/playbooks' playbookFoodPlan is the one reader.
+let separate = false;
+export const setSeparatePrices = (on) => { separate = !!on; };
+export const separatePrices = () => separate;

@@ -7,8 +7,8 @@
 // Words approved by the owner 12/26/2026 ("Use Opus wording").
 import { hostSpending } from '../hostSpending';
 import { playbookFoodPlan, playbookCapacity, ALL_PLAYBOOKS } from '../playbooks';
-import { shoppingSpent, groupMoney, shoppingLineCost, rentalsSpent, unpricedText } from '../shoppingSpent';
-import { shoppingBar } from '../shoppingPriceRule';
+import { shoppingSpent, groupMoney, shoppingLineCost, rentalsSpent, unpricedText, receiptSave } from '../shoppingSpent';
+import { shoppingBar, setSeparatePrices } from '../shoppingPriceRule';
 import { moneyPathState, MONEY_PART } from '../partPaths';
 import { partPath } from '../partPath';
 import { stepToggleEdit } from '../stepToggle';
@@ -234,5 +234,54 @@ describe('a full list, every priced line paid', () => {
     const r = rows.find((x) => x.type === 'The Cookout');
     const ev = { ...r.ev, foodGot: {}, timeline: [{ id: 't1', task: 'Shop the groceries and drinks on your list', done: false }] };
     expect(stepToggleEdit(ev, 0, planOf(ev).list).msg).toMatch(/ items marked bought\.$/);
+  });
+});
+
+// ── SEPARATE PRICES, ONE LIST (owner 12/10 "stop bundling", restated 12/26) ──
+// In the preview look (?neu=1) every part is its own line with its share of the
+// plan's figure. Your money counts those same lines: a price covers only the
+// line it is typed on, and every other ticked line is a price to add.
+describe('separate prices: the list and Your money are the same lines', () => {
+  beforeAll(() => setSeparatePrices(true));
+  afterAll(() => setSeparatePrices(false));
+  const hersOf = (ev) => planOf(ev).list.filter((i) => !i.skipped && !i.excludeFromFoodTotal && !i.friendBrings && !i.broughtByCommunity);
+  const all = () => ALL_PLAYBOOKS.map((pb) => {
+    const base = { ...PLAN, type: pb.type, foodChoices: {} };
+    if (!planOf(base)?.list?.length) return null;
+    const hers = hersOf(base);
+    return { type: pb.type, hers, ev: { ...base, foodGot: Object.fromEntries(hers.map((i) => [i.id, true])) } };
+  }).filter((r) => r && r.hers.length);
+  const half = (r) => {
+    const ids = r.hers.filter((_, i) => i % 2 === 0).map((i) => i.id);
+    return { ...r.ev, foodLocked: Object.fromEntries(ids.map((id) => [id, 7])), foodReal: Object.fromEntries(ids.map((id) => [id, true])) };
+  };
+  test('no line reads “priced with” another', () => {
+    expect(all().flatMap((r) => r.hers.filter((i) => i.pricedWith).map((i) => r.type + ':' + i.id))).toEqual([]);
+  });
+  test('the bar and Your money: the same count and the same planned dollars, on every list', () => {
+    const bad = [];
+    all().forEach((r) => [r.ev, half(r)].forEach((ev) => {
+      const bar = shoppingBar(ev, planOf(ev)); const g = groupMoney(ev, planOf(ev).list); const m = money(ev);
+      if (bar.unpriced !== m.unpricedItems || g.unpriced !== m.unpricedItems) bad.push([r.type, 'count', bar.unpriced, g.unpriced, m.unpricedItems]);
+      if (Math.abs(bar.estimated - m.unpricedPlanned) > 0.01 || Math.abs(g.planned - m.unpricedPlanned) > 0.01) bad.push([r.type, 'planned', bar.estimated, g.planned, m.unpricedPlanned]);
+    }));
+    expect(bad).toEqual([]);
+  });
+  test('a price on the dish covers only the dish', () => {
+    const r = all().find((x) => x.type === 'The Cookout');
+    const ev = { ...r.ev, foodLocked: { p_tableware: 12 }, foodReal: { p_tableware: true } };
+    expect(money(ev).unpricedItems).toBe(r.hers.length - 1);
+    expect(money(ev).unpricedItems).toBe(shoppingBar(ev, planOf(ev)).unpriced);
+  });
+  test('a receipt covering everything leaves no price to add, except a line with no figure to share by', () => {
+    const left = [];
+    all().forEach((r) => {
+      const rec = receiptSave(r.ev, planOf(r.ev), { id: 'r1', total: 5000 });
+      const ev = { ...r.ev, ...rec.patch };
+      const zero = r.hers.filter((i) => !(shoppingLineCost(i) > 0)).map((i) => i.id);
+      if (money(ev).unpricedItems !== zero.length || shoppingBar(ev, planOf(ev)).unpriced !== zero.length) left.push([r.type, money(ev).unpricedItems, zero]);
+      else if (zero.length) left.push([r.type, 'no figure', zero]);
+    });
+    expect(left).toEqual([]);
   });
 });

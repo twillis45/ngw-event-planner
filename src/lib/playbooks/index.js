@@ -43,6 +43,7 @@ import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, fi
 import { lodgingKitchen, isHostBookedRental } from '../lodgingIntel';
 import { airTravelInviteFloor, AIR_BOOKING } from '../knowledge/travelLeadTime';
 import { shoppingLineIsFirm } from '../shoppingSpent';
+import { shareBundles, separatePrices } from '../shoppingPriceRule';
 import dinnerParty from './data/dinnerParty';
 import birthday from './data/birthday';
 import babyShower from './data/babyShower';
@@ -7250,6 +7251,12 @@ export function playbookFoodPlan(event, opts = {}) {
     }
   }
 
+  // SEPARATE PRICES (?neu=1, owner 12/10): every part takes its share here, once,
+  // so the list, Your money and every other reader count the same lines.
+  // `bundledList` is for the shell's shelf-price split, which needs the dishes whole.
+  let bundledList = null;
+  if (separatePrices()) { bundledList = list.slice(); list.splice(0, list.length, ...shareBundles(bundledList)); }
+
   // A locked cost is fixed — it collapses the item's range to one committed number.
   // excludeFromFoodTotal (CRAB-BUDGET-1): this line's real $ already lives in a
   // separate total elsewhere (buildCrabPlan/hostSpending) — zero its own
@@ -7310,7 +7317,7 @@ export function playbookFoodPlan(event, opts = {}) {
 
   // WHAT EACH PRICE RESTS ON (owner rule, 11/22/2026): cited, hers, her
   // caterer's quote, or an estimate with no source — said, never implied.
-  for (const it of list) if (it) it.priceBasis = priceBasisFor(it, playbook.type);
+  for (const it of [...list, ...(bundledList || [])]) if (it) it.priceBasis = priceBasisFor(it, playbook.type);
 
   return {
     type: playbook.type,
@@ -7324,6 +7331,7 @@ export function playbookFoodPlan(event, opts = {}) {
     hasRealCount,
     choices,
     list,
+    ...(bundledList ? { bundledList } : {}),
     // FOOD-2A Stage 1 — additive, read-only: the same `list`, projected into the normalized
     // Effective Item shape. `list` above is UNTOUCHED (every existing consumer/test reads it
     // unchanged); this is a parallel view future stages (category defaults, item overrides,

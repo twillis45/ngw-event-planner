@@ -362,7 +362,7 @@ import { isFoodPricesConfigured, getFoodPriceFactor } from '@app/lib/foodPrices'
 // Northeast that never throws and never looks wrong. `layerForLine` reads the
 // decision the engine recorded (`geoBasis`) instead of re-deriving it.
 import { layerForLine, storePriceIndex, layerCoverage, coverageNote, storeSellsNoAlcohol, noAlcoholNote } from '@app/lib/priceLayers';
-import { storeTotalsOf, lineFigure, lineFigureText, lineFigureParts, walkInRange, shoppingBar, splitBundles, shareBundles, storeMathLine } from '@app/lib/shoppingPriceRule';
+import { storeTotalsOf, lineFigure, lineFigureText, lineFigureParts, walkInRange, shoppingBar, splitBundles, shareBundles, setSeparatePrices, storeMathLine } from '@app/lib/shoppingPriceRule';
 import { rowWords, amountLine } from './shoppingRowWords';
 import { shopCategories, shopCategoryOf } from './shopCategories';
 import { MealTypeCounts, AllergyLines, DietLines, AllergyCheckLine, splitDietaryOptions, allergiesFirst, GuestNeedLists, ListField, guestNeedsLine, MEAL_TYPE_OPTIONS, AllergyKey } from './DietaryAnswer';
@@ -1795,6 +1795,7 @@ export default function HostShellV2() {
     elegantMode = q.get('elegant') !== '0';
     peopleMode = q.get('people') === '1';
     neuMode = neuOn(window.location.search);
+    setSeparatePrices(neuMode);
     if (q.get('voice') === 'sans') elegantVoice = 'sans';
   } catch { /* leave both false */ }
   // The tall iPad is a layout of the elegant board (the default since 7/21);
@@ -9922,8 +9923,9 @@ export default function HostShellV2() {
   const shopPlan = useMemo(() => {
     if (!foodPlan) return foodPlan;
     const shelfOf = (it) => { const L = layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: priceIdx }); return L.layer === 'store' ? L.exact : null; };
-    let list = priceIdx && priceIdx.size ? splitBundles(foodPlan.list || [], shelfOf) : (foodPlan.list || []);
-    // Owner 12/10 ("stop bundling"): under ?neu=1 every part carries its own share.
+    // Under ?neu=1 the plan's list is already separate (playbookFoodPlan); a shelf
+    // split starts from the whole dishes, then the rest share as the plan does.
+    let list = priceIdx && priceIdx.size ? splitBundles(foodPlan.bundledList || foodPlan.list || [], shelfOf) : (foodPlan.list || []);
     if (neuMode) list = shareBundles(list);
     return list === foodPlan.list ? foodPlan : { ...foodPlan, list };
   }, [foodPlan, priceIdx, neuMode]);
