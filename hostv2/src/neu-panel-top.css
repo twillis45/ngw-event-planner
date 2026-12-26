@@ -270,7 +270,7 @@
 /* ── WITHOUT THE SIDEBAR: ONE PLATE, ONE TOP LINE (owner 12/25/2026, option A) ──
    The scroller of every screen IS its plate and starts on one line; the way back, the page's name and its keys stand above it, outside the
    scroller. The line is two tap rows plus a rem step, so it grows with the reader's text size. Next step keeps its own head (owner 12/1, 12/25). */
-.stagewrap[data-neu]{ --neu-col-plate-top:calc(var(--neu-sz-tap) * 2 + 1.625rem);
+.stagewrap[data-neu]{ --neu-col-plate-top:calc(var(--neu-sz-tap) * 2 + var(--neu-sz-colStep));
   --neu-col-name-top:calc(var(--neu-col-plate-top) - var(--neu-sz-tap) - var(--neu-sp-gapRow));
   --neu-col-back-top:calc(var(--neu-col-name-top) - var(--neu-sz-tap) - var(--neu-sp-gapRow)); }
 /* the three scrollers: a part page's view, a sheet's body, a tab's app */

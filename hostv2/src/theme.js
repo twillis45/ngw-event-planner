@@ -666,7 +666,7 @@ export function applyStudioMatte(override) {
   // "always systematic, one source, tokenize"). --neu-r-key, --neu-ty-body, --neu-sp-gap, --neu-sz-cta, … : a new
   // token in the JSON needs no code here. 999 is the pill, written as 999px.
   for (const [group, prefix] of [['radius', 'r'], ['type', 'ty'], ['space', 'sp'], ['size', 'sz']]) {
-    for (const [k, v] of Object.entries(NEU_TOKENS[group] || {})) if (typeof v === 'number') set(`--neu-${prefix}-${k}`, v + 'px');
+    for (const [k, v] of Object.entries(NEU_TOKENS[group] || {})) if (typeof v === 'number') set(`--neu-${prefix}-${k}`, v + 'px'); else if (k[0] !== '$') set(`--neu-${prefix}-${k}`, v);   // a string is a value with its own unit (rem)
   }
   // STACKING ORDER (neuTokens.layer): --neu-z-railPin and any later layer, unitless. Only the layers named in neuTokens.layer come from here (the rail's pinned doors today); the z-indexes elsewhere in the CSS are still raw.
   for (const [k, v] of Object.entries(NEU_TOKENS.layer || {})) if (typeof v === 'number') set(`--neu-z-${k}`, String(v));

@@ -352,6 +352,8 @@
     "calmKeyW": 520,
     "colMain": 470,
     "colMainIl": 400,
+    "$colStep": "What the one plate line adds under two tap rows (owner 12/25/2026, option A). In rem, so the line moves down with the reader's text size.",
+    "colStep": "1.625rem",
     "wellW": 118,
     "wellH": 360,
     "wellInset": 8,
