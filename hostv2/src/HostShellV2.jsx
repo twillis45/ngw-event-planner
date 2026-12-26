@@ -437,7 +437,7 @@ import { helperMessageFor, helperReach, helperLinkPatch, helperLinkNotice, helpe
 import { appEmailWords, messageEmailResult } from '@app/lib/appEmail';
 import PolicyLinks from './PolicyLinks.jsx';
 import { VersionAndWhatsNew } from './WhatsNew.jsx';
-import { mergeGuestReplies, replyFromServerRow, confirmSameGuest, keepSeparateGuest, askedGuests, sameGuestAskLine, renamedGuestPatch } from '@app/lib/guestMerge';
+import { mergeGuestReplies, replyFromServerRow, confirmSameGuest, keepSeparateGuest, askedGuests, sameGuestAskLine, noticeOnGuests, renamedGuestPatch } from '@app/lib/guestMerge';
 import { importPreview, importApplyEdit, importUndoEdit, importPlatformLabel } from '@app/lib/guestImport';
 import { MAX_DATE_OPTIONS, dateOptionsOf, datePollTally, dateOptionPatch, nextDateOptionId } from '@app/lib/datePoll';
 
@@ -7579,6 +7579,9 @@ export default function HostShellV2() {
   // WAVE 2 GROUP D (behind ?parts=new): the invite's design, its check and
   // "What went out" open the kit's own pages too (sendingDoors.js).
   const guestsKitPage = kitPageForSheet(sheet, { guestsKitOn, partsNew, peopleMode });
+  // The notice as this screen says it: on Guests itself, not "check Guests".
+  const onGuests = guestsKitPage ? guestsKitPage === 'guests' : !!sheet && sheet.kind === 'guests';
+  const notice = onGuests ? noticeOnGuests(toastMsg, toastAction) : { msg: toastMsg, action: toastAction };
   // THE KIT'S OWN SHEETS CLOSE FIRST (seen live 11/28/2026 on 006820cb):
   // Escape or Back on the kit's More, Import a list, Nudge, Lock or a guest
   // sheet closed the whole Guests kit. "Close" is back one level. Every kit
@@ -18212,7 +18215,7 @@ export default function HostShellV2() {
             const lead = a ? { title: String(a.title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, ''), reason: (() => { try { const r = getActionReason(a, { event }); return r && r.text ? r.text : ''; } catch { return ''; } })() } : null;
             return <DoneCard copy={guestsDoneCopy({ ev: event, locked, lead })} part="guests" onBack={closeSheet} />;
           })() : null}
-          status={toastMsg ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction, dismiss: toastMeta.dismiss ? dismissReplyNotice : null } : null}
+          status={toastMsg ? { msg: notice.msg, ok: toastTone === 'ok', action: notice.action ? (notice.action.label || 'Undo') : null, onAction: runToastAction, dismiss: toastMeta.dismiss ? dismissReplyNotice : null } : null}
           push={(pg, open) => setSheet((s) => ({ kind: 'guests-kit', page: pg, ...(open ? { open } : null), from: s && s.kind === 'guests' ? { kind: 'guests-kit', page: 'guests', from: s.from } : s }))}
           openSheet={kitSheetForDoor(sheet)}
           qr={sheet.kind === 'guests-kit' && sheet.qr && qrDataUrl ? { dataUrl: qrDataUrl, onShare: shareInviteLink, onDone: closeSheet } : null}
@@ -32382,8 +32385,8 @@ export default function HostShellV2() {
           onMouseEnter={pauseToast} onFocus={pauseToast} onMouseLeave={resumeToast} onBlur={resumeToast}>
           {toastMeta.title && <div className="toast-eye" data-toast-title>{toastMeta.title}</div>}
           {toastMeta.busy && <span className="busy-dot" aria-hidden="true" data-toast-busy />}
-          {toastMeta.title ? <div>{toastMsg}</div> : toastMsg}
-          {toastAction && <button className="toast-undo" onClick={runToastAction}>{toastAction.label || 'Undo'}</button>}
+          {toastMeta.title ? <div>{notice.msg}</div> : notice.msg}
+          {notice.action && <button className="toast-undo" onClick={runToastAction}>{notice.action.label || 'Undo'}</button>}
           {toastMeta.dismiss && <button className="toast-undo" onClick={dismissReplyNotice}>Got it</button>}
         </div>
       )}

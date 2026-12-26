@@ -4,7 +4,7 @@
 // or an email or phone matching exactly one of them, settles it with no ask.
 // The answer is kept by the reply's key, never by the name; allergies are
 // added to what the host has, never put in its place.
-import { mergeGuestReplies, confirmSameGuest, keepSeparateGuest, sameGuestAskLine, askedGuests } from '../guestMerge';
+import { mergeGuestReplies, confirmSameGuest, keepSeparateGuest, sameGuestAskLine, noticeOnGuests, askedGuests } from '../guestMerge';
 import { whichRepliedAsk, sameGuestEdit } from '../guestEdits';
 import { nudgeRecipients } from '../replyNudge';
 
@@ -258,6 +258,23 @@ describe('the words', () => {
   test('the replies-came-in line names both', () => {
     const list = marias();
     expect(sameGuestAskLine(list, merge(list, reply()).guests)).toBe(' A reply signed “Maria” could be Maria Garcia or Maria Lopez — check Guests.');
+  });
+});
+
+describe('the replies-came-in line once the host is on Guests (owner 12/26/2026)', () => {
+  const check = { label: 'Check' };
+  test('it drops "check Guests" and its button, for one question and for several', () => {
+    const list = marias();
+    const one = sameGuestAskLine(list, merge(list, reply()).guests);
+    const two = sameGuestAskLine(list, merge(list, reply(), reply({ idempotencyKey: 'k2' })).guests);
+    expect(noticeOnGuests('1 reply came in.' + one, check)).toEqual({ msg: '1 reply came in. A reply signed “Maria” could be Maria Garcia or Maria Lopez.', action: null });
+    // The shell adds what the new count moved after it (HostShellV2 patchEvent).
+    expect(noticeOnGuests(one + ' What moved: Expected cost.', check)).toEqual({ msg: ' A reply signed “Maria” could be Maria Garcia or Maria Lopez. What moved: Expected cost.', action: null });
+    expect(noticeOnGuests(two, check)).toEqual({ msg: ' 2 replies may be guests already on your list.', action: null });
+  });
+  test('any other notice keeps its words and its button', () => {
+    expect(noticeOnGuests('Saved.', check)).toEqual({ msg: 'Saved.', action: check });
+    expect(noticeOnGuests(null, null)).toEqual({ msg: null, action: null });
   });
 });
 

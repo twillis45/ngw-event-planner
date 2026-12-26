@@ -174,6 +174,13 @@ function eitherName(guests) {
   return names.length > 1 ? names.slice(0, -1).join(', ') + ' or ' + names[names.length - 1] : names[0];
 }
 
+const CHECK_GUESTS = ' — check Guests.';
+/** A notice as it reads on Guests itself: "check Guests" and its button go
+ *  (owner, 12/26/2026). Any other notice is unchanged. */
+export function noticeOnGuests(msg, action) {
+  return msg && msg.includes(CHECK_GUESTS) ? { msg: msg.replace(CHECK_GUESTS, '.'), action: null } : { msg, action };
+}
+
 /** The replies-came-in line for rows this batch flagged — so the host hears
  *  the question when the reply lands, not only inside the Guests sheet. */
 export function sameGuestAskLine(before, after) {
@@ -184,9 +191,9 @@ export function sameGuestAskLine(before, after) {
   if (!asks.length) return '';
   if (asks.length === 1) {
     const { row, who } = asks[0];
-    return ' A reply signed “' + row.name + '” ' + (who.length > 1 ? 'could be ' : 'may be ') + eitherName(who) + ' — check Guests.';
+    return ' A reply signed “' + row.name + '” ' + (who.length > 1 ? 'could be ' : 'may be ') + eitherName(who) + CHECK_GUESTS;
   }
-  return ' ' + asks.length + ' replies may be guests already on your list — check Guests.';
+  return ' ' + asks.length + ' replies may be guests already on your list' + CHECK_GUESTS;
 }
 
 /** The host said no: two people. The question is not asked again. */
