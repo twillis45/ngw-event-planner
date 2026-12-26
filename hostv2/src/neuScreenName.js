@@ -199,6 +199,8 @@ if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') 
       queueScreenName();
     }).observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true, attributeFilter: ['class', 'aria-current', 'data-rail', 'data-shell'] });
     addEventListener('resize', queueScreenName);
+    // a page sliding in carries a transform, which holds its keys' row while it runs: seat them again where the page comes to rest
+    addEventListener('animationend', queueScreenName, true);
     queueScreenName();
   };
   if (document.body) start(); else addEventListener('DOMContentLoaded', start);
