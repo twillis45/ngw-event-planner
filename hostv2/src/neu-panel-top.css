@@ -73,7 +73,7 @@
   padding-inline:var(--neu-sp-gapRow); margin-left:calc(-1 * var(--neu-sp-gapRow));
 }
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-sn-host]{ padding-top:max(var(--sn-pt, 0px) + var(--neu-sn-h), var(--sn-top, 0px) + var(--sn-line, 0px)) !important; }   /* one line under the plate's padding, and never above the name's own foot: a host with no padding of its own let the name sit on its first line (The Day's Sample mark); any more than the foot pushed the fare list down (12/25/2026) */
-.stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-sn-host][style*="--sn-under"]{ padding-top:calc(max(var(--sn-pt, 0px) + var(--neu-sn-h), var(--sn-top, 0px) + var(--sn-line, 0px)) + var(--sn-under, 0px) + var(--neu-sp-gapRow, 0px)) !important; }   /* and under a wrapped bar pill (src/neuScreenName.js) */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-sn-host][style*="--sn-under"]{ padding-top:calc(max(var(--sn-pt, 0px) + var(--neu-sn-h), var(--sn-top, 0px) + var(--sn-line, 0px)) + var(--sn-under, 0px) + var(--neu-sp-gapRow, 0px)) !important; }   /* and under what rides the name's line, a wrapped bar pill or the keys (src/neuScreenName.js) */
 
 /* an eyebrow that was only the screen's name (src/neuScreenName.js hides it: the name is already the plate's first line) */
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-sn-dup]{ display:none !important; }
@@ -222,7 +222,9 @@
 }
 .stagewrap[data-neu][data-neu][data-rail="1"] section.neu-af .neu-bx{ grid-template-columns:var(--neu-col-tracks) !important; gap:var(--neu-sp-gapWide) !important; }
 /* a page that is one column of its own content (After before the day, the day itself): that column is the plate */
-.stagewrap[data-neu][data-neu][data-rail="1"] section.neu-af:not(:has(.neu-bx)), .stagewrap[data-neu][data-neu][data-rail="1"] section[data-neu-day-morning]{ box-sizing:border-box; margin:0 !important; max-width:none !important; width:auto !important; padding:var(--neu-sp-pad) !important; border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); }
+.stagewrap[data-neu][data-neu][data-rail="1"] section.neu-af:not(:has(.neu-bx)), .stagewrap[data-neu][data-neu][data-rail="1"] section[data-neu-day-morning]{ box-sizing:border-box; margin:0 !important; max-width:none !important; width:auto !important; padding-inline:var(--neu-sp-pad) !important; padding-bottom:var(--neu-sp-pad) !important; border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); }
+/* the top pad only where the screen's name is not on the plate: a host's top is the name's own rule above, which this one would outweigh (CO3c review: the name over Menu, 12/26/2026) */
+.stagewrap[data-neu][data-neu][data-rail="1"] section.neu-af:not(:has(.neu-bx), [data-sn-host]), .stagewrap[data-neu][data-neu][data-rail="1"] section[data-neu-day-morning]:not([data-sn-host]){ padding-top:var(--neu-sp-pad) !important; }
 /* The Day: the dial's column and the lists' column, each a plate. The first column's plate is its own box behind the column (.neu-day-plate),
    so the day's children keep their own rules (neu-day.css); it is also what the screen's name sits on. */
 .neu-day-plate{ display:none; }

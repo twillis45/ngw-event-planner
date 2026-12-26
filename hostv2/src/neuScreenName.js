@@ -2,7 +2,8 @@
    On the side-rail stage a screen draws no "< Your plan" Back and no title over its plates (neu-panel-top.css). The screen's name moves into
    its FIRST plate, as that plate's first line, in ONE style (.neu-screen-name in neu-panel-top.css). One reader, no per-page styling:
      name  = the lit key's own label in the sidebar (the same words she just tapped), else the page's own title (.lt);
-     plate = the first raised plate on the stage, topmost then leftmost (carved wells and the sidebar are not plates);
+     plate = the first raised plate on the stage, topmost then leftmost (carved wells and the sidebar are not plates); Next step's is its question
+             card, named outright: the parts bar lies over its top, so the search passed it by and printed the name over the Calendar column (12/26/2026);
      a screen that is one sheet (Split the costs, Share with family, Co-hosts, Ask, Feeling stuck?, You & settings) already names itself in
      its #sheet-title, which wears the same style from CSS, so nothing is added there.
    Off the rail stage (the phone, the tall iPad) nothing is added and anything added is removed: those screens keep their Back and title. */
@@ -78,21 +79,23 @@ const markLineEnd = (stage, host, nameEl) => {
   app.setAttribute(LINE_END, '');
 };
 
-/* A pill that wrapped is taller than the line: where it would be drawn over the page's own words (the headline under the name), the page's content
-   starts under it (--sn-under, neu-panel-top.css), as the column beside Make it yours already does. Measured as the page sits unscrolled. */
-const clearUnderPill = (stage, host, nameEl) => {
+/* What rides the name's line is taller than it: a pill that wrapped, and the menu and add keys (a tap row against the name's one line). Where one would be
+   drawn over the page's own words (the headline under the name, Guests' "Planning for" line), the page's content starts under it (--sn-under,
+   neu-panel-top.css), as the column beside Make it yours already does. Measured as the page sits unscrolled. */
+const clearUnderLine = (stage, host, nameEl) => {
   host.style.removeProperty('--sn-under');
   const app = host.closest('.gk-app'); const pill = app && app.matches('[' + LINE_END + ']') && app.querySelector(':scope > .action > *');
-  if (!pill) return;
-  const p = pill.getBoundingClientRect(); const view = host.closest('.view'); const scrolled = view ? view.scrollTop : 0;
+  const over = [pill, ...stage.querySelectorAll(DOT)].filter(Boolean).map((e) => e.getBoundingClientRect()).filter((r) => r.width >= 4);
+  if (!over.length) return;
   const range = document.createRange(); const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
   let under = 0;
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const el = n.parentElement;
     if (!n.nodeValue.trim() || el === nameEl || el.closest('.ltrow') || !shown(el)) continue;
+    let scrolled = 0; for (let a = el; a; a = a.parentElement) scrolled += a.scrollTop;
     range.selectNodeContents(n);
     for (const r of range.getClientRects()) {
-      if (r.right > p.left && r.left < p.right && r.top + scrolled < p.bottom && r.bottom + scrolled > p.top) under = Math.max(under, p.bottom - (r.top + scrolled));
+      for (const p of over) if (r.right > p.left && r.left < p.right && r.top + scrolled < p.bottom && r.bottom + scrolled > p.top) under = Math.max(under, p.bottom - (r.top + scrolled));
     }
   }
   if (under) host.style.setProperty('--sn-under', Math.ceil(under) + 'px');
@@ -154,7 +157,7 @@ const run = () => {
   clearLineEnd();
   if (!stage || !rail || !shown(rail) || sheetOwn) { olds.forEach((o) => o.remove()); document.querySelectorAll('[data-sn-host]').forEach(clearHost); last = null; if (stage) seatDots(stage, null); return; }
   const name = nameOf(stage);
-  const plate = name ? (stage.querySelector('.gk[data-guests-kit] .view[data-view="updates"]') || [...stage.querySelectorAll('section[data-neu-day-preview] > .neu-day-plate')].find(shown) || firstPlate(stage)) : null;
+  const plate = name ? (stage.querySelector('.gk[data-guests-kit] .view[data-view="updates"]') || [...stage.querySelectorAll('section[data-neu-day-preview] > .neu-day-plate')].find(shown) || [...stage.querySelectorAll('.board[data-shell-view="next"] > .hero > .escreen')].find(shown) || firstPlate(stage)) : null;
   const host = name ? (plate || [...stage.querySelectorAll('.view > .partpage .neu-vp-step')].find(shown) || stage.querySelector('.view > .partpage') || stage.querySelector('section.neu-af') || stage.querySelector('.app .content > section') || null) : null;
   if (!host) { olds.forEach((o) => o.remove()); document.querySelectorAll('[data-sn-host]').forEach(clearHost); last = null; return; }
   let mine = null;
@@ -183,7 +186,7 @@ const run = () => {
   markLineEnd(stage, host, mine);
   dedupe(host, name, mine);
   seatProg(stage, host, mine);
-  clearUnderPill(stage, host, mine);
+  clearUnderLine(stage, host, mine);
   // the page is still animating in when the first pass runs (a plate can fail the hit test then): look once more after it settles
   // (and while the page is still moving and no real plate is found yet, keep looking, a few times)
   if (host !== last || (!plate && !host.matches('.neu-vp-step') && tries < 24)) { if (host !== last) tries = 0; else tries += 1; last = host; if (!settling) settling = setTimeout(() => { settling = 0; run(); }, plate ? 500 : 150); }

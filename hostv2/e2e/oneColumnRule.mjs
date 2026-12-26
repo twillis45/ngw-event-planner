@@ -1,6 +1,6 @@
 // The one-column rule as data checks (owner 12/25/2026), read by oneColumn.spec.mjs. Every number comes from a token or from the sidebar.
 import { settled, openShellMenu, unfoldYourPlanMore } from './fixtures.mjs';
-export const TOKENS = { colMain: '--neu-sz-colMain', gapWide: '--neu-sp-gapWide', gapWays: '--neu-sp-gapWays', gapRow: '--neu-sp-gapRow', ipPageX: '--neu-sp-ipPageX', stageY: '--neu-sp-stageY', stageMax: '--neu-sz-stageMax', mainMax: '--neu-sz-mainMax', plateTop: '--neu-col-plate-top' };
+export const TOKENS = { colMain: '--neu-sz-colMain', gapWide: '--neu-sp-gapWide', gapWays: '--neu-sp-gapWays', gapRow: '--neu-sp-gapRow', ipPageX: '--neu-sp-ipPageX', stageY: '--neu-sp-stageY', stageMax: '--neu-sz-stageMax', mainMax: '--neu-sz-mainMax', plateTop: '--neu-col-plate-top', tap: '--neu-sz-tap' };
 
 /** Runs in the page: the sidebar, the outermost raised plates on screen, the screen's title. */
 export const readScreen = (names) => {
@@ -61,7 +61,33 @@ export const readScreen = (names) => {
     const kick = box1('.gk-part .view > .neu-dt-kick')[0]; const under = box1('.gk-part .view > .partpage')[0];
     if (kick && under && under.top - kick.bottom < tokens.gapRow - 1) loose.push(`the progress row ends at ${Math.round(kick.bottom)}, the card under it starts at ${Math.round(under.top)}`);
   }
-  return { hidden, crossed, loose, cut, cutNames, nameEnd, vw: innerWidth, next: !!document.querySelector('.board[data-shell-view="next"] .escreen'), tokens, rail: railShown ? { top: rb.top, right: rb.right } : null, plates, title };
+  // NOTHING IN THE TOP ROWS IS PRINTED OVER ANYTHING ELSE (CO3c review, 12/26/2026): the screen's name over Menu, the + and ⋯ keys over the
+  // "Planning for" line. The top rows are two tap rows under the line the plates start on. A unit is a key (its box) or a line of words outside a key,
+  // cut to what its scrollers and clips let through; it counts only where it is the thing on top somewhere (a page under a sheet is not on screen).
+  const rowsEnd = (railShown ? rb.top : tokens.plateTop) + tokens.tap * 2;
+  const KEY = 'button, a, input, select, [role="button"]';
+  const clipped = (el, r) => { let { left, top, right, bottom } = r;
+    for (let a = el; a && a !== document.documentElement; a = a.parentElement) { const c = getComputedStyle(a); if (+c.opacity < 0.05) return null;
+      if (a !== el && (c.overflowX !== 'visible' || c.overflowY !== 'visible')) { const b = a.getBoundingClientRect(); left = Math.max(left, b.left); top = Math.max(top, b.top); right = Math.min(right, b.right); bottom = Math.min(bottom, b.bottom); } }
+    return right - left > 2 && bottom - top > 2 && top < rowsEnd && bottom > 0 && right > 0 && left < innerWidth ? { left, top, right, bottom } : null; };
+  const units = []; const add = (el, r, what) => { const c = getComputedStyle(el); if (c.visibility === 'hidden' || c.display === 'none' || c.clip !== 'auto') return;
+    const b = clipped(el, r); if (b) units.push({ el, b, what: what.replace(/\s+/g, ' ').trim().slice(0, 40) }); };
+  for (const k of document.querySelectorAll(KEY)) if (!k.closest('.toast')) add(k, k.getBoundingClientRect(), k.getAttribute('aria-label') || k.textContent || k.tagName);
+  const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = words.nextNode(); node; node = words.nextNode()) {
+    const el = node.parentElement; if (!node.textContent.trim() || el.closest(KEY) || el.closest('.toast, script, style, svg')) continue;
+    const range = document.createRange(); range.selectNodeContents(node); // a line of words is its em box: the font's own leading above and below touches the next line without printing on it
+    const em = parseFloat(getComputedStyle(el).fontSize);
+    for (const r of range.getClientRects()) { const air = Math.max(0, (r.height - em) / 2); add(el, { left: r.left, right: r.right, top: r.top + air, bottom: r.bottom - air }, node.textContent); }
+  }
+  // words that let taps through (the screen's name) still answer "what is on top here"
+  const sheet = new CSSStyleSheet(); sheet.replaceSync('*{pointer-events:auto !important}'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+  const onTop = units.filter((u) => [0.1, 0.3, 0.5, 0.7, 0.9].some((fx) => [0.25, 0.5, 0.75].some((fy) => {
+    const h = document.elementFromPoint(u.b.left + (u.b.right - u.b.left) * fx, u.b.top + (u.b.bottom - u.b.top) * fy); return h && (u.el === h || u.el.contains(h)); })));
+  document.adoptedStyleSheets = document.adoptedStyleSheets.filter((a) => a !== sheet);
+  const over = onTop.flatMap((u, i) => onTop.slice(i + 1).filter((v) => !u.el.contains(v.el) && !v.el.contains(u.el) && Math.min(u.b.right, v.b.right) - Math.max(u.b.left, v.b.left) > 1.5 && Math.min(u.b.bottom, v.b.bottom) - Math.max(u.b.top, v.b.top) > 1.5)
+    .map((v) => `"${u.what}" (${Math.round(u.b.top)}..${Math.round(u.b.bottom)}) and "${v.what}" (${Math.round(v.b.top)}..${Math.round(v.b.bottom)}) are printed over each other`));
+  return { over, hidden, crossed, loose, cut, cutNames, nameEnd, vw: innerWidth, next: !!document.querySelector('.board[data-shell-view="next"] .escreen'), tokens, rail: railShown ? { top: rb.top, right: rb.right } : null, plates, title };
 };
 
 const near = (a, b) => Math.abs(a - b) <= 1;
@@ -69,7 +95,7 @@ const n = Math.round;
 
 /** The misses on one screen, as words. `line` is the title line of the reference screen (only without the sidebar). */
 export const misses = (s, line) => {
-  const out = [...s.hidden.map((k) => `the key "${k}" is covered`), ...s.crossed.map((k) => `the key "${k}" sits on the event's name`), ...s.loose, ...s.cut.map((k) => `the key "${k}" runs off the top`), ...s.cutNames.map((k) => `the page's name "${k}" is cut`)]; const t = s.tokens;
+  const out = [...s.over, ...s.hidden.map((k) => `the key "${k}" is covered`), ...s.crossed.map((k) => `the key "${k}" sits on the event's name`), ...s.loose, ...s.cut.map((k) => `the key "${k}" runs off the top`), ...s.cutNames.map((k) => `the page's name "${k}" is cut`)]; const t = s.tokens;
   if (s.vw >= 1024) {
     if (!s.rail) return ['no sidebar'];
     if (!s.plates.length) return ['no plate'];
