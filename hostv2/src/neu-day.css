@@ -226,3 +226,39 @@
 [data-neu] .neu-ran-row{ display:flex; flex-direction:column; gap:2px; }
 [data-neu] .neu-ran-what{ margin:0; font-size:15px; line-height:1.4; color:var(--neu-c-ink); }
 [data-neu] .neu-ran-ticks{ font-size:13.5px; color:var(--neu-c-ink2); font-variant-numeric:tabular-nums; }
+
+/* ── THE LIVE DAY (owner 12/26/2026, the day-of layout): the head in one line, the dial and the moment's name, the next two and
+   one "The whole day" row, the one key right under the name (it lies on nothing). The wider
+   layouts are in neu-vp-day.css. ── */
+[data-neu] .neu-vp-stage, [data-neu] .neu-vp-main{ min-width:0; }
+/* THE HEAD IS ONE LINE: the date, Stand it up, the clock. */
+[data-neu] .neu-vp-top{ display:flex; align-items:center; gap:var(--neu-sp-gap); }
+[data-neu] .neu-vp-top .eyebrow{ flex:1 1 0; min-width:0; margin:0; font-size:var(--neu-ty-sub); font-weight:400; color:var(--neu-c-muted); }
+[data-neu] .neu-vp-top .clock{ margin:0; font-size:var(--neu-ty-readout); font-weight:600; letter-spacing:0; line-height:1.15; white-space:nowrap; color:var(--neu-c-ink); }
+[data-neu] .neu-live-now, [data-neu] .neu-live-side{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); min-width:0; }
+/* (inside a width query: this file is also imported by NeuDayDrafts, so it lands after neu-vp-day.css) */
+@media (max-width:767.98px){ [data-neu] .neu-live-now .neu-dial{ width:min(var(--neu-sz-dialPhone), 100%); } }
+/* the hour numbers stand outside the ring: the name starts under them, never through them */
+[data-neu] .neu-live-now .neu-dial-wrap{ gap:var(--neu-sp-gapTight); }
+[data-neu] .neu-live-now .neu-dial{ margin-bottom:var(--neu-sp-gapTight); }
+[data-neu][data-neu][data-neu] .neu-live-now .neu-dial-well :is(.neu-dial-who, .neu-dial-who-t){ white-space:normal; overflow:visible; text-overflow:clip; max-width:100%; text-align:center; }
+[data-neu] .neu-live-side .neu-live-row{ min-height:var(--neu-sz-tapMin); }
+[data-neu] .neu-dial-name{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); align-self:stretch; margin:0; text-align:center; text-wrap:balance; }
+[data-neu][data-neu][data-neu] .neu-dial-name .neu-dial-t{ display:block; overflow:visible; -webkit-line-clamp:unset; line-clamp:unset; font-size:var(--neu-ty-ask); font-weight:600; line-height:1.25; color:var(--neu-c-ink); }
+[data-neu] .neu-dial-t-sub{ font-size:var(--neu-ty-body); color:var(--neu-c-muted); }
+[data-neu] .neu-dial-t-sub::first-letter{ text-transform:uppercase; }
+[data-neu][data-neu] .neu-live-whole{ display:flex; align-items:center; gap:var(--neu-sp-gapTight); width:100%; min-height:var(--neu-sz-rowTall); padding:0 var(--neu-sp-gap); border-radius:var(--neu-r-row); text-align:left; }
+[data-neu] .neu-live-whole-t{ font-size:var(--neu-ty-body); font-weight:600; }
+[data-neu] .neu-live-whole-n{ flex:1; font-size:var(--neu-ty-sub); font-weight:400; color:var(--neu-c-muted); font-variant-numeric:tabular-nums; }
+[data-neu] .neu-live-foot{ align-self:stretch; }
+[data-neu] .neu-live-foot .neu-vp-enter{ margin-top:var(--neu-sp-gapTight); }
+
+/* THE WHOLE DAY, in More for today's sheet. */
+[data-neu] .neu-more-sheet.neu-whole-sheet{ max-width:var(--neu-sz-measure); overflow:hidden; }
+[data-neu] .neu-whole-head{ justify-content:flex-end; }
+[data-neu][data-neu] .neu-whole-sheet .neu-vp-day{ flex:1 1 auto; display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); min-width:0; min-height:0; }
+[data-neu] .neu-vp-day-h{ margin:0; padding:0 var(--neu-sp-gapRow); font-size:var(--neu-ty-label); color:var(--neu-c-muted); }
+[data-neu] .neu-vp-day-scroll{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; box-sizing:border-box; margin:calc(-1 * var(--neu-sp-gap)); padding:var(--neu-sp-gap); }
+[data-neu] .neu-vp-day-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
+[data-neu] .neu-vp-item{ margin:0 0 var(--neu-sp-gapTight); }
+

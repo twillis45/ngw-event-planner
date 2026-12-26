@@ -380,7 +380,7 @@
     "paneEnd": 40,
     "dial": 380,
     "dialMid": 330,
-    "dialUp": 360,
+    "dialUp": 360, "dialPhone": 230,
     "ctaWide": 380,
     "aside": 380,
     "track": 12,

@@ -11,58 +11,53 @@
    token; only the 1px and 2px of an edge are literal. Under [data-neu] only: nothing renders without ?neu=1. The phone (under
    768px) keeps its own layout: every rule below that changes it is inside a width query. */
 
-/* ── The stage: the phone sees only the head, the dial and the key. ── */
+/* ── THE LIVE STAGE (owner 12/26/2026). The phone's layout is in neu-day.css. From 768px the key sits under the moment;
+   on its side the next two stand beside it. ── */
 [data-neu] .neu-vp-stand, [data-neu] .neu-vp-enter, [data-neu] .neu-vp-day{ display:none; }
-[data-neu] .neu-vp-stage{ min-width:0; }
-
 @media (min-width:768px){
-  /* THE HEAD IS ONE LINE: the date, Stand it up, the clock (it was a 76px clock under the date). */
-  [data-neu] .neu-vp-top{ display:flex; align-items:center; gap:var(--neu-sp-gap); }
-  [data-neu] .neu-vp-top .eyebrow{ flex:1 1 0; min-width:0; margin:0; font-size:var(--neu-ty-sub); font-weight:400; color:var(--neu-c-muted); }
-  [data-neu] .neu-vp-top .clock{ margin:0; font-size:var(--neu-ty-readout); font-weight:600; letter-spacing:0; line-height:1.15; white-space:nowrap; color:var(--neu-c-ink); }
   [data-neu][data-neu] .neu-vp-stand{ display:inline-flex; flex:none; min-height:var(--neu-sz-keyRow); padding:0 var(--neu-sp-gap); border-radius:var(--neu-r-row); font-size:var(--neu-ty-sub); font-weight:500; }
-  /* The dial, the one lit key and a note: centred under the head, at the board's sizes. */
-  [data-neu] .neu-vp-main .neu-live{ align-items:center; margin:var(--neu-sp-gap) 0 var(--neu-sp-gap); }
+  [data-neu] .neu-vp-main .neu-live{ margin:var(--neu-sp-gap) auto var(--neu-sp-gap); }
   [data-neu] .neu-vp-stage{ margin-bottom:var(--neu-sp-gapWide); }
-  /* the hour numbers stand outside the ring: room for them under it, so the key never covers the 10p */
-  [data-neu] .neu-vp-main .neu-dial-wrap{ align-self:stretch; width:100%; padding-bottom:var(--neu-sp-pad); }
+  [data-neu] .neu-vp-main .neu-live-now{ align-items:center; }
+  /* the hour numbers stand outside the ring: room for them */
+  [data-neu] .neu-vp-main .neu-dial-wrap{ align-self:stretch; width:100%; }
   [data-neu] .neu-vp-main .neu-dial{ width:min(var(--neu-sz-dialUp), 100%); }
-  [data-neu][data-neu][data-neu] .neu-vp-main .neu-live-done{ width:min(var(--neu-sz-ctaWide), 100%); min-height:var(--neu-sz-cta); }
-  /* The list is the way round the day now, so what it already says is not said twice. */
-  [data-neu] .neu-vp-main .neu-live-count, [data-neu] .neu-vp-main .neu-dial-turn, [data-neu] .neu-vp-main .neu-live-row{ display:none; }
-  /* THE WHOLE DAY */
-  [data-neu] .neu-vp-day{ display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); min-width:0; margin-top:var(--neu-sp-gapWide); }
-  [data-neu] .neu-vp-day-h{ margin:0; padding:0 var(--neu-sp-gapRow); font-size:var(--neu-ty-label); color:var(--neu-c-muted); }
-  [data-neu] .neu-vp-day-scroll{ box-sizing:border-box; margin:calc(-1 * var(--neu-sp-gap)); padding:var(--neu-sp-gap); }
-  [data-neu] .neu-vp-day-list{ list-style:none; margin:0; padding:0; column-count:2; column-gap:var(--neu-sp-gap); }
-  [data-neu] .neu-vp-item{ break-inside:avoid; margin:0 0 var(--neu-sp-gapTight); }
-  [data-neu] .neu-vp-item.is-done{ display:none; }
-  [data-neu] .neu-vp-sum-li{ break-inside:avoid; margin:0 0 var(--neu-sp-gapTight); }
+  [data-neu][data-neu][data-neu] .neu-vp-main .neu-dial-name .neu-dial-t{ font-size:var(--neu-ty-title); }
+  [data-neu][data-neu][data-neu] .neu-vp-main .neu-live-done{ align-self:center; width:min(var(--neu-sz-ctaWide), 100%); min-height:var(--neu-sz-cta); }
+  [data-neu] .neu-vp-main .neu-live-foot{ display:flex; flex-direction:column; align-items:center; }
+  /* the dots on the ring and the whole-day row are the way round the day here */
+  [data-neu] .neu-vp-main .neu-dial-turn{ display:none; }
 }
-/* A tall iPad: the key under the dial centres on the dial's own width. */
-@media (min-width:768px) and (max-width:1023.98px){
-  [data-neu] .neu-vp-main .neu-live-done{ align-self:center; }
+/* Upright: stacked, the key under the moment, the next two under the key (13-inch: the sidebar stays). */
+@media (min-width:768px) and (orientation:portrait){
+  [data-neu] .neu-vp-main .neu-live{ width:min(var(--neu-sz-measure), 100%); }
 }
-
-/* ── A laptop or a landscape iPad: the day beside the dial. ── */
-@media (min-width:1024px){
-  [data-neu] .neu-vp-stage{ display:grid; grid-template-columns:minmax(0, 1fr) var(--neu-sz-aside); column-gap:var(--neu-sp-stage); align-items:start; }
-  [data-neu] .neu-vp-main{ min-width:0; display:flex; flex-direction:column; }
+/* On its side: the moment and its key, the next two beside them. */
+@media (min-width:768px) and (orientation:landscape){
+  [data-neu] .neu-vp-main .neu-live{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); grid-template-areas:'now side'; column-gap:var(--neu-sp-stage); align-items:start; }
+  [data-neu] .neu-vp-main .neu-live-now{ grid-area:now; }
+  [data-neu] .neu-vp-main .neu-live-side{ grid-area:side; align-self:center; }
   [data-neu] .neu-vp-main .neu-dial{ width:min(var(--neu-sz-dialMid), 100%); }
-  [data-neu] .neu-vp-main .neu-live{ margin-top:var(--neu-sp-gapWide); }
-  [data-neu] .neu-vp-enter{ display:flex; align-items:center; justify-content:center; gap:var(--neu-sp-gapTight); margin:0; font-size:var(--neu-ty-small); color:var(--neu-c-faint); }
-  [data-neu] .neu-vp-enter kbd{ display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; min-width:var(--neu-sz-tokenSm); height:var(--neu-sz-tokenBadge); border-radius:var(--neu-r-field); font:inherit; color:var(--neu-c-ink2); box-shadow:inset 0 0 0 1px var(--neu-c-line); }
-  /* The column holds the day, 44px a moment, and scrolls inside itself so the dial never leaves the screen. */
-  [data-neu] .neu-vp-day{ position:sticky; top:0; margin-top:0; max-height:calc(100dvh - var(--neu-sp-padWide) - var(--neu-sp-pad)); }
-  [data-neu] .neu-vp-day-scroll{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
-  [data-neu] .neu-vp-day-list{ column-count:auto; display:flex; flex-direction:column; }
-  [data-neu] .neu-vp-item.is-done{ display:block; }
-  [data-neu] .neu-vp-sum-li{ display:none; }
 }
-@media (min-width:1280px){
+@media (min-width:1280px) and (orientation:landscape){
   [data-neu] .neu-vp-main .neu-dial{ width:min(var(--neu-sz-dial), 100%); }
 }
+@media (min-width:1024px){
+  [data-neu] .neu-vp-enter{ display:flex; align-items:center; justify-content:center; gap:var(--neu-sp-gapTight); margin:0; font-size:var(--neu-ty-small); color:var(--neu-c-faint); }
+  [data-neu] .neu-vp-enter kbd{ display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; min-width:var(--neu-sz-tokenSm); height:var(--neu-sz-tokenBadge); border-radius:var(--neu-r-field); font:inherit; color:var(--neu-c-ink2); box-shadow:inset 0 0 0 1px var(--neu-c-line); }
+}
 
+/* A short screen on its side (a phone turned over): the name and the key are on the first screen, the face and the rest beside and under them. */
+@media (min-width:768px) and (orientation:landscape) and (max-height:500px){
+  [data-neu] .neu-vp-main .neu-live-side{ align-self:start; }
+  [data-neu] .neu-vp-main .neu-dial-name{ order:-2; }
+  [data-neu] .neu-vp-main .neu-live-foot{ order:-1; }
+  [data-neu] .neu-vp-main .neu-vp-enter{ display:none; }
+}
+/* From 768px the confirmation goes to the corner, so it never lies on the key (UX_12; the desktop toast recipe). */
+@media (min-width:768px){
+  [data-neu]:has([data-neu-live-day]) .toast{ left:auto; right:var(--neu-sp-pad); bottom:var(--neu-sp-pad); transform:none; animation-name:toastin-corner; }
+}
 /* A moment of the day: raised and tappable; done carved, with its tick; the one the dial is on bold. */
 [data-neu][data-neu] .neu-vpd-row{
   display:flex; align-items:center; gap:var(--neu-sp-gap); width:100%; box-sizing:border-box; min-height:var(--neu-sz-keyRow); padding:0 var(--neu-sp-gap);
@@ -77,8 +72,7 @@
 [data-neu] .neu-vpd-row .neu-light{ flex:none; }
 [data-neu] .neu-vpd-row-at{ flex:none; width:calc(var(--neu-sz-avatar) + var(--neu-sp-gapTight) * 2); font-size:var(--neu-ty-small); color:var(--neu-c-muted); font-variant-numeric:tabular-nums; font-weight:400; }
 [data-neu] .neu-vpd-row.is-here .neu-vpd-row-at{ color:var(--neu-c-ink2); }
-[data-neu] .neu-vpd-row-t{ flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-[data-neu] .neu-vp-sum .neu-vpd-row-t{ color:var(--neu-c-ink2); }
+[data-neu] .neu-vpd-row-t{ flex:1 1 0; min-width:0; padding:var(--neu-sp-gapTight) 0; }
 
 /* ═══ STAND IT UP: the board (BG1 on time, BG2 running behind) ═══════════════════════════════════════════════════════════ */
 [data-neu] .neu-bo{

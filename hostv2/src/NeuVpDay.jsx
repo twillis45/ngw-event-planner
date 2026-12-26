@@ -2,7 +2,7 @@
 // only ... they need to be improved and redesigned") ─────────────────────────────────────────────────────────────
 // Behind ?neu=1 only. Two pieces, both reading the run of show The Day already walks, so there is one day and never two answers:
 //
-//   NeuDayList  The whole day beside the dial (a column on a laptop or a landscape iPad, two columns on a tall iPad). A row is a
+//   NeuDayList  The whole day, in the sheet the live screen's "The whole day" row opens (owner 12/26/2026). A row is a
 //               moment: done ones carved with a tick, the one the dial is on bold, a moment that has slipped carries an amber
 //               light. TAP A ROW AND THE DIAL TURNS TO IT: one tap where the phone needed Earlier/Later, Earlier/Later, ...
 //   NeuBoard    "Stand it up": the device on the counter. The clock large, the moment that is next with its one lit Done key,
@@ -58,7 +58,6 @@ export function NeuDayList({ ros, done, shown, nowIdx, nowMin, minsOf, fmt12h, o
   const box = useRef(null);
   const m = dayModel(ros, { done, nowMin, minsOf });
   const list = m.rows;
-  const doneRows = list.filter((r) => doneOf(r, done));
   useEffect(() => {
     // Keep the moment the dial is on in view inside the column (never scrolling the page behind it).
     const c = box.current; if (!c) return;
@@ -66,20 +65,11 @@ export function NeuDayList({ ros, done, shown, nowIdx, nowMin, minsOf, fmt12h, o
     const top = el.offsetTop - c.offsetTop;
     if (top < c.scrollTop || top + el.offsetHeight > c.scrollTop + c.clientHeight) c.scrollTop = Math.max(0, top - c.clientHeight / 2);
   }, [shown, list.length]);
-  const span = doneRows.length ? [doneRows[0], doneRows[doneRows.length - 1]].map((r) => (r.time ? fmt12h(r.time) : '')) : [];
   return (
     <aside className="neu-vp-day" data-neu-vp-day aria-label="The whole day">
-      <p className="neu-vp-day-h" data-neu-vp-day-h>The whole day · {m.doneN} of {m.total} done{m.behindN > 0 ? ' · ' + m.behindN + ' behind' : ''}</p>
+      <p className="neu-vp-day-h" data-neu-vp-day-h>The whole day · {m.doneN} of {m.total} done</p>
       <div className="neu-vp-day-scroll" ref={box}>
         <ul className="neu-vp-day-list">
-          {doneRows.length > 0 && (
-            <li className="neu-vp-sum-li">
-              <button type="button" className="neu-vpd-row neu-vp-sum is-done" data-neu-vp-sum onClick={() => onPick(list.indexOf(doneRows[doneRows.length - 1]))}>
-                <Glyph name="tick" tone="ok" size={13} />
-                <span className="neu-vpd-row-t">{doneRows.length} done{span[0] && span[1] ? ' · ' + span[0] + ' to ' + span[1] : ''}</span>
-              </button>
-            </li>
-          )}
           {list.map((r, i) => {
             const isDone = doneOf(r, done);
             const late = !isDone && i !== shown && m.behindOf(r) > 0;
