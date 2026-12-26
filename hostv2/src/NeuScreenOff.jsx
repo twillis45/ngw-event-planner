@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from 'react';
 import './neu.css';
 import { nextMoment } from './neuMode.js';
 import { localISO, getToday } from '@app/lib/dates';
-import { DayLine, dayModel } from './NeuVpDay.jsx';
+import { DayLine, dayModel, minsText } from './NeuVpDay.jsx';
 
 const minsNow = (d) => d.getHours() * 60 + d.getMinutes();
 const hhmm = (d) => { const h = d.getHours() % 12 || 12; return h + ':' + String(d.getMinutes()).padStart(2, '0'); };
@@ -71,7 +71,7 @@ export default function NeuScreenOff({ ros, done = {}, minsOf, fmt12h, onWake, l
   const words = next ? String(next.segment || '').trim() : '';
   const model = live ? dayModel(ros, { done, nowMin: nm, minsOf }) : null;
   const lead = !next ? null : !live ? 'On the day, first · ' + fmt12h(next.time)
-    : (left === 0 ? 'Now' : 'In ' + left + (left === 1 ? ' minute' : ' minutes')) + ' · ' + firstName(next.owner);
+    : (left === 0 ? 'Now' : 'In ' + minsText(left)) + ' · ' + firstName(next.owner);
   return (
     <div className="neu-off" data-neu-screen-off role="button" tabIndex={0} aria-label="Screen off. Tap to wake." onClick={onWake}>
       <div className="neu-off-top">
@@ -86,7 +86,7 @@ export default function NeuScreenOff({ ros, done = {}, minsOf, fmt12h, onWake, l
           {fill != null && <span className="neu-off-line neu-off-narrow" aria-hidden="true"><i style={{ width: (fill * 100).toFixed(1) + '%' }} /></span>}
         </>)}
         {model && <div className="neu-off-wide neu-off-daywrap"><DayLine model={model} nowMin={nm} fmt12h={fmt12h} dim /></div>}
-        <p className="neu-off-hint"><span className="neu-off-narrow">{left != null ? (left === 0 ? 'Now · ' : left + (left === 1 ? ' minute' : ' minutes') + ' · ') : ''}tap anywhere to wake</span>
+        <p className="neu-off-hint"><span className="neu-off-narrow">{left != null ? (left === 0 ? 'Now' : minsText(left)) + ' · ' : ''}tap anywhere to wake</span>
           <span className="neu-off-wide">Tap anywhere to wake{held ? ' · the screen stays on while the day runs' : ''}</span></p>
       </div>
     </div>

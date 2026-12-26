@@ -17,7 +17,7 @@ import Sheet from '@app/guestsKit/Sheet';
 import useSiblingNav from './useSiblingNav';
 import SiblingNav from './SiblingNav.jsx';
 import { CALENDAR_KEY } from './statusLegend.js';
-import { calendarItems, calendarToday, monthDayMarks, addOwnDate, removeOwnDate, leadWords, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs } from '@app/lib/planCalendar';
+import { calendarItems, calendarToday, monthDayMarks, addOwnDate, removeOwnDate, leadWords, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs, stepItemId } from '@app/lib/planCalendar';
 import { localISO, getToday, daysUntil } from '@app/lib/dates';
 import { datePollTally, datePollSettled } from '@app/lib/datePoll';
 import { Glyph, GLYPH_SIZES, weatherGlyph } from './glyphs';
@@ -503,7 +503,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
   const wide = useWide();
   const view = neuCal && wide ? 'month' : viewPick;
   const step = onToggleStep ? {
-    of: (it) => (it && it.kind === 'task' ? (event.timeline || []).findIndex((t) => t && 'task-' + (t.id || t.task) === it.id) : -1),
+    of: (it) => (it && it.kind === 'task' ? (event.timeline || []).findIndex((t) => t && stepItemId(t) === it.id) : -1),
     toggle: (it) => { const i = step.of(it); if (i >= 0) onToggleStep(i); },
     move: (it, lead, iso) => { const i = step.of(it); if (i >= 0 && onMoveStep) onMoveStep(i, lead, iso); },
     // `list`: the rows the host tapped it from, in the order shown (Late, Today, Rest of this week): next-through follows them.

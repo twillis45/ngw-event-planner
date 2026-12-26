@@ -14,7 +14,7 @@ import NeuScreenOff from './NeuScreenOff.jsx';
 import NeuDayMorning from './NeuDayMorning.jsx';
 import { NeuBoard, NeuDayList, useMatch } from './NeuVpDay.jsx';
 import { neuOn, railBeads, lateCount, TRIP_PHASE_LABEL } from './neuMode.js';
-import { calendarItems, leadWords } from '@app/lib/planCalendar';
+import { calendarItems, leadWords, stepItemId } from '@app/lib/planCalendar';
 import { stepOfAction } from '@app/lib/actionReason';
 import { localISO, getToday } from '@app/lib/dates';
 import { Glyph } from './glyphs';
@@ -507,7 +507,7 @@ export default function DayPage(props) {
     });
     // "One thing first" is Next step's own ask; its timing words are that job's step, when it is one.
     const step = nextAsk ? stepOfAction(queue[0], event) : null;
-    const item = step && items.find((i) => i.id === 'task-' + (step.id || step.task));
+    const item = step && items.find((i) => i.id === stepItemId(step));
     return {
       name: event.name || 'Your event', days,
       dateLabel: new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }),

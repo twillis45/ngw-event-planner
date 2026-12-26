@@ -102,6 +102,9 @@ const callLabel = (d) => {
   return 'Decide: ' + (/^[A-Z][a-z]/.test(w) ? w.charAt(0).toLowerCase() + w.slice(1) : w);
 };
 
+/** The calendar item id of a checklist step, built here only. */
+export const stepItemId = (t) => 'task-' + (t.id || t.task);
+
 /** A step's lead in words: "3 weeks before", "The day before", "On the day", "2 days after". */
 export function leadWords(lead) {
   if (lead == null || !Number.isFinite(Number(lead))) return '';
@@ -141,7 +144,7 @@ export function calendarItems(event, now) {
     const lead = taskLeadDays(t);
     if (!start || lead == null) {
       undated += 1;
-      undatedItems.push({ id: 'task-' + (t.id || t.task), kind: 'task', label: String(t.task).trim(), lead: lead == null ? null : lead, done: stepIsDone(ev, t) });
+      undatedItems.push({ id: stepItemId(t), kind: 'task', label: String(t.task).trim(), lead: lead == null ? null : lead, done: stepIsDone(ev, t) });
       continue;
     }
     let overdue = false;
@@ -154,7 +157,7 @@ export function calendarItems(event, now) {
     // DUE NOW: the window closed before the plan was made, so it is not late (the one verdict) but it is still work for today.
     let dueNow = false;
     try { dueNow = !overdue && !until && !stepIsDone(ev, t) && taskIsOpenPastWindow(t, ev, now); } catch { dueNow = false; }
-    items.push({ id: 'task-' + (t.id || t.task), date: localISO(plus(start, lead)), kind: 'task',
+    items.push({ id: stepItemId(t), date: localISO(plus(start, lead)), kind: 'task',
       label: String(t.task).trim(), done: stepIsDone(ev, t), overdue, ...(dueNow ? { dueNow: true } : {}), ...(until ? { setAside: true, until } : {}),
       ...(helperOf.get(t.id) ? { who: helperOf.get(t.id) } : {}) });
   }

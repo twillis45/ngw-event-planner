@@ -45,4 +45,9 @@ describe('the idle face reads one source', () => {
     });
     expect(stale).toEqual([]);
   });
+  it('a checklist step’s calendar id is built in one place', () => {
+    const lib = path.join(SRC, '..', '..', 'src', 'lib');
+    const all = [...sources.map((f) => [f, read(f)]), ...fs.readdirSync(lib).filter((f) => /\.js$/.test(f)).map((f) => [f, fs.readFileSync(path.join(lib, f), 'utf8')])];
+    expect(all.flatMap(([f, src]) => (src.match(/'task-' \+/g) || []).map(() => f))).toEqual(['planCalendar.js']);
+  });
 });

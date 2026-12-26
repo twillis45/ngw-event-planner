@@ -16,7 +16,7 @@ import { Glyph } from './glyphs';
 const initials = (who) => String(who || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 const isHost = (o) => !o || /^(you|host|me)$/i.test(String(o).trim());
 const doneOf = (r, done) => !!(r && ((r.id && done && done[r.id]) || r.done));
-const minsText = (m) => (m >= 60 ? Math.floor(m / 60) + ' hr ' + (m % 60 ? (m % 60) + ' min' : '').trim() : m + ' min').trim();
+export const minsText = (m) => (m >= 60 ? Math.floor(m / 60) + ' hr ' + (m % 60 ? (m % 60) + ' min' : '').trim() : m + ' min').trim();
 
 /** True while a media query matches ('(min-width:768px)'). Module-level, so a resize never remounts what uses it. */
 export function useMatch(q) {

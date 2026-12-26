@@ -59,6 +59,9 @@ test('idle face is still there when midnight starts the event day', async ({ pag
   const face = page.locator('[data-neu-screen-off]');
   await expect(face).toHaveCount(1);
   await expect(face.locator('.neu-off-date')).toContainText('December 27');
+  // An hour or more is never a raw count of minutes (textContent: the phone's line and the wide line both).
+  expect(await face.textContent()).not.toMatch(/\b([6-9]\d|\d{3,}) ?min/);
+  await expect(face.locator('.neu-off-lead')).toContainText('12 hr 29 min');   // 12:01 AM to the 12:30 PM moment
   await expect(page.locator('[data-neu-plan-off]')).toHaveCount(0);
   if (process.env.IDLE_SHOTS) { await page.waitForTimeout(900); await page.screenshot({ path: process.env.IDLE_SHOTS + 'event-day.png' }); }
   await face.click();
