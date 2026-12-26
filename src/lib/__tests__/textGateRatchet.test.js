@@ -491,7 +491,11 @@ const ROOT = path.join(__dirname, '..', '..', '..');
 // in both apps for scope: 'local'. The claim is about EVERY call site,
 // including ones no e2e reaches (the account-deleted path), so the source is
 // the evidence. Its behavior halves (the send gate, authedFetch) run in jest.
-const MAX_HOSTV2_TEXT_GATES = 77;
+// 77 → 78 (12/26/2026, safety release): sentryScrubsGuestLinks.test.js reads
+// both shells for one Sentry importer and for every link parameter the app
+// reads; claims about the whole source tree, which no run of the app can show
+// (preview made the same raise, owner 12/25/2026).
+const MAX_HOSTV2_TEXT_GATES = 78;
 
 const walk = (d, out = []) => {
   if (!fs.existsSync(d)) return out;
