@@ -3559,6 +3559,8 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .optlist[aria-label="Budget"] .optrow.on .optlabel{ color:var(--ink); font-weight:600; }
 .optlist[aria-label="Budget"] .optsub{ font-size:16px; }
 .optlist[aria-label="Budget"] .optnote{ font-size:12px; font-weight:600; color:var(--ok); }
+/* "Less than your plan’s $X" is a shortfall: the warning token, not green (owner 12/26/2026). */
+.optlist[aria-label="Budget"] .optnote.is-under{ color:var(--warn); }
 
 
 

@@ -7,7 +7,7 @@
 //   ┌ ( ) Lean               $100 ┐       one grouped card, 16px corners
 //   │ ( ) Mid-range          $300 │       22px radios, 1.5px ring, a filled dot when on
 //   │ (•) All-out            $400 │       labels in ink at 17px, amounts 16px
-//   │     Covers your plan         │       green, 12px · 600 (owner: "why is green gone")
+//   │     Covers your plan         │       green, 12px · 600 (owner: "why is green gone"); "Less than…" amber (owner 12/26/2026)
 //   └ ( ) A different amount       ┘
 // and dropped the card's own "Your budget" title, which repeated the question.
 // Measured, not eyeballed: every number here is the mockup's. Made-up names only.
@@ -23,7 +23,7 @@ const EVENT = {
   guestMode: 'count', guestCount: 12, guestCountSource: 'host', guests: [], vendors: [], budget: [], timeline: [],
 };
 
-const open = async (page, w, h, theme) => {
+const open = async (page, w, h, theme, look = '') => {
   await page.setViewportSize({ width: w, height: h });
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
@@ -32,8 +32,9 @@ const open = async (page, w, h, theme) => {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, EVENT);
-  await page.goto('?elegant=1&theme=' + theme);
+  await page.goto('?elegant=1&theme=' + theme + look);
   await settled(page);
+  if (look) await page.locator('[data-neu-calm-go]').click();   // the depth look opens on its quiet first screen
   await expect(page.locator('.hero h2.ask')).toHaveText('How much do you want to spend?');
 };
 
@@ -46,6 +47,21 @@ const tokenRgb = (page, name) => page.evaluate((n) => {
   const d = document.createElement('i'); d.style.color = `var(${n})`; document.body.appendChild(d);
   const c = getComputedStyle(d).color; d.remove(); return c;
 }, name);
+
+// every note on the question, each in the color its own words call for, and at least one of each so neither check is empty
+const notesWear = async (page, want) => {
+  const notes = await page.locator('.hero .optlist[aria-label="Budget"] .optnote').evaluateAll((els) => els.map((e) => ({ t: e.textContent, c: getComputedStyle(e).color })));
+  const kind = (t) => (/^Less than/.test(t) ? 'under' : 'covers');
+  expect([...new Set(notes.map((n) => kind(n.t)))].sort(), JSON.stringify(notes)).toEqual(['covers', 'under']);
+  for (const n of notes) expect(n.c, n.t).toBe(await tokenRgb(page, want[kind(n.t)]));
+};
+
+// the depth look (?neu=1): the under note is amber there too (ruling 8); the covering note keeps that look's quiet ink
+for (const theme of ['dark', 'light'])
+test(`the budget question's under-the-plan note is amber in the depth look — 390x844 ${theme}`, async ({ page }) => {
+  await open(page, 390, 844, theme, '&neu=1');
+  await notesWear(page, { under: '--neu-status-needs', covers: '--neu-c-ink2' });
+});
 
 for (const theme of ['dark', 'light'])
 test(`the budget question in T2's sizes — 390x844 ${theme}`, async ({ page }) => {
@@ -97,11 +113,11 @@ test(`the budget question in T2's sizes — 390x844 ${theme}`, async ({ page }) 
   const on = await hero.locator('.optlist[aria-label="Budget"] .optrow.on .optdot').evaluate((el) => getComputedStyle(el, '::after').content);
   expect(on).not.toBe('none');
 
-  // "Covers your plan" is green again.
-  const note = await style(page, '.hero .optlist[aria-label="Budget"] .optnote', ['font-size', 'font-weight', 'color']);
+  // Each choice's note: "Covers your plan’s $X" is green; "Less than your plan’s $X" is amber, the warning token (owner 12/26/2026, ruling 8).
+  const note = await style(page, '.hero .optlist[aria-label="Budget"] .optnote', ['font-size', 'font-weight']);
   expect(px(note['font-size'])).toBe(12);
   expect(note['font-weight']).toBe('600');
-  expect(note.color).toBe(await tokenRgb(page, '--ok'));
+  await notesWear(page, { under: '--warn', covers: '--ok' });
 
   // Every row still clears the tap floor.
   for (const b of await hero.locator('.optlist[aria-label="Budget"] .optrow').all()) {

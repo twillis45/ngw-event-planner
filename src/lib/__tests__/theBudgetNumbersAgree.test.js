@@ -153,6 +153,7 @@ describe('each budget choice says how it sits against the plan (class K)', () =>
     const exp = Math.round(bc.expected);
     expect(exp).toBeGreaterThan(0);
     for (const c of bc.choices) {
+      expect(!!c.under).toBe(c.amount < exp);   // only a shortfall is marked for the warning color
       if (c.amount < exp) expect(c.note).toBe(`Less than your plan’s ${usd(exp)}`);
       else if (c.lit && c.key !== 'covers') expect(c.note).toBe(`Covers your plan’s ${usd(exp)}`);
     }
