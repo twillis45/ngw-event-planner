@@ -131,8 +131,9 @@ describe('the plain sentence and the estimated parts (owner 12/11: "unclear — 
     ],
   };
   const p = budgetOverPanel({ planned: 400, spend: MIXED });
-  test('says what is planned and what is booked, in words', () => {
-    expect(p.plain).toBe('Your plan adds up to $952: $160 planned, $792 booked. Your budget is $400.');
+  // Words approved by the owner 12/26/2026 ("Use Opus wording").
+  test('says what is booked and what is planned, in words', () => {
+    expect(p.plain).toBe('Your plan adds up to $952: $792 booked but not paid, $160 planned. Your budget is $400.');
   });
   test('all planned says so', () => {
     expect(budgetOverPanel({ planned: 200, spend: { ...LIVE, spent: 0, committed: 0 } }).plain).toBe('Your plan adds up to $224, all of it planned. Your budget is $200.');

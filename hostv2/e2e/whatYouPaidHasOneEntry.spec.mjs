@@ -5,6 +5,7 @@
 // money's What's spent and Log a payment open one "Add what you paid" entry
 // that lists the bought lines, with "Something else" for anything off the
 // list. 390 and 1194, ?parts=new&shell=new. Made-up plans only.
+// Words approved by the owner 12/26/2026 ("Use Opus wording").
 import { test, expect, settled, openSectionByName, quietDateIn } from './fixtures.mjs';
 
 const PLAN = { id: 'paid-entry', name: 'Rosa’s 40th', type: 'Birthday Party', createdAt: '2026-11-20', date: quietDateIn(30),
@@ -46,15 +47,15 @@ for (const vp of [[1194, 834], [390, 844]]) {
       const food = sheet.locator('.fgroup').filter({ has: page.locator('.fg-label', { hasText: /^Food/ }) }).first();
       await expect(food.locator('.fg-sub')).toHaveText(/^0 of 4 bought · \$\d+–\$\d+ planned$/);
       await mark(sheet, 'Chips');
-      await expect(food.locator('.fg-sub')).toHaveText(/^1 of 4 bought · \$\d+ planned · 1 item unpriced$/);
+      await expect(food.locator('.fg-sub')).toHaveText(/^1 of 4 bought · \$\d+ planned · 1 price to add$/);
       const paid = sheet.getByLabel('What you paid for Chips', { exact: true });
       await paid.fill('9'); await paid.press('Enter');
       await expect(food.locator('.fg-sub')).toHaveText(/^1 of 4 bought · \$9 paid · \$\d+ planned$/);
       await mark(sheet, 'Salad');
-      await expect(food.locator('.fg-sub')).toHaveText(/^2 of 4 bought · \$9 paid · \$\d+ planned · 1 item unpriced$/);
+      await expect(food.locator('.fg-sub')).toHaveText(/^2 of 4 bought · \$9 paid · \$\d+ planned · 1 price to add$/);
       // Finished, it folds and the fold carries the money.
       await mark(sheet, 'Pizza or grill proteins'); await mark(sheet, 'Veggie tray');
-      await expect(sheet.locator('[data-done-fold]', { hasText: /Food · all 4 bought · \$9 paid · \$\d+ planned · 3 items unpriced/ })).toBeVisible();
+      await expect(sheet.locator('[data-done-fold]', { hasText: /Food · all 4 bought · \$9 paid · \$\d+ planned · 3 prices to add/ })).toBeVisible();
     });
 
     test('one receipt total is shared across what was bought, to the cent', async ({ page }) => {

@@ -65,14 +65,16 @@ const plannedMark = (total, planned) => {
   return e >= t ? ' (planned)' : ` (${fmt(e)} planned)`;
 };
 
-// "$307 planned, $52 paid" — the plan's total by what each part is: still planned,
-// booked and not all paid, or paid. The parts add to the total.
+// "$52 paid, $900 booked but not paid, $301 planned" — the plan's total by what
+// each part is (owner 12/26/2026). A stay only chosen, or a crab order, is not
+// booked: it stays planned. A zero part is left out; the parts add to the total.
 const planParts = (spend, expected) => {
   const paid = Math.min(expected, Math.max(0, roundCurrency(num(spend.spent))));
-  const booked = Math.max(0, roundCurrency(Math.min(expected, num(spend.committed)) - paid));
+  const notBooked = (spend.categories || []).reduce((s, c) => s + num(c && c.notBooked), 0);
+  const booked = Math.max(0, roundCurrency(Math.min(expected, num(spend.committed) - notBooked) - paid));
   const planned = Math.max(0, roundCurrency(expected - paid - booked));
   if (!paid && !booked) return ', all of it planned';
-  return ': ' + [[planned, 'planned'], [booked, 'booked'], [paid, 'paid']].filter(([n]) => n > 0).map(([n, w]) => `${fmt(n)} ${w}`).join(', ');
+  return ': ' + [[paid, 'paid'], [booked, 'booked but not paid'], [planned, 'planned']].filter(([n]) => n > 0).map(([n, w]) => `${fmt(n)} ${w}`).join(', ');
 };
 // A part that is our estimate says how much of it she has paid.
 const partMark = (c) => (num(c.spent) >= num(c.expected) ? 'paid' : num(c.spent) > 0 ? 'part paid' : 'planned');

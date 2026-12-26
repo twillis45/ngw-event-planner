@@ -54,7 +54,7 @@ describe('answerPlanQuestion — deterministic, honest, sourced', () => {
   test('spend so far reads money.spent and counts what has no price', () => {
     const r = answerPlanQuestion('how much have I spent?', CTX);
     expect(r.answer).toMatch(/\$2,568/);
-    expect(r.answer).toContain('2 items unpriced ($900 planned).');
+    expect(r.answer).toContain('2 prices to add ($900 planned).');
     expect(r.basis).toEqual(['Only prices you enter count as spent. Add what you paid and this updates.']);
   });
 

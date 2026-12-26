@@ -16,7 +16,7 @@
 // passes the store totals it has: `storeTotalsOf(list, layerOf)`. With none,
 // every figure here is exactly lib/shoppingSpent's. PURE.
 
-import { shoppingLineIsFirm } from './shoppingSpent';
+import { shoppingLineIsFirm, pricedInItsDish } from './shoppingSpent';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const cents = (n) => Math.max(0, Math.round(n * 100) / 100);
@@ -110,7 +110,7 @@ export function walkInRange(lines, event, storeTotals) {
  * The bottom bar: what is paid (typed by her), what is still planned (ticked
  * with no price, plus everything still to buy), how many ticked are unpriced, and
  * the plan (the list as the plan priced it: estimates only, no store, nothing
- * typed). "$8.47 paid · $136 planned", then "3 items unpriced" (ruling 12/16).
+ * typed). "$8.47 paid · $136 planned", then "3 prices to add" (owner 12/26/2026).
  */
 export function shoppingBar(event, plan, storeTotals) {
   const list = plan && Array.isArray(plan.list) ? plan.list : [];
@@ -122,7 +122,7 @@ export function shoppingBar(event, plan, storeTotals) {
     const typed = shoppingLineIsFirm(it, event);
     const f = lineFigure(it, storeTotals);
     if (got[it.id]) bought += 1;
-    if (got[it.id] && typed) paid += f.count; else { estimated += f.count; if (got[it.id]) unpriced += 1; }
+    if (got[it.id] && typed) paid += f.count; else { estimated += f.count; if (got[it.id] && !pricedInItsDish(it)) unpriced += 1; }
     // The plan's own figure: the estimate midpoint, or the cost of her own line.
     planned += it.added ? num(it.low) : lineFigure({ ...it, locked: null }, null).count;
   }

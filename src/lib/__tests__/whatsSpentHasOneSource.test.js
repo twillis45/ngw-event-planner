@@ -5,6 +5,7 @@
 // records money going out has to move the one figure the page reads
 // (hostSpending → moneyPathState), and a step can't wear a done check beside
 // "Nothing yet". Made-up plans only.
+// Words approved by the owner 12/26/2026 ("Use Opus wording").
 import { hostSpending } from '../hostSpending';
 import { moneyPathState, MONEY_PART } from '../partPaths';
 import { partPath } from '../partPath';
@@ -66,7 +67,7 @@ describe('the shopping list', () => {
     expect(est).toBeGreaterThan(0);
     const s = page(ev);
     expect(s.spent).toBe(0);
-    expect(step(ev, 'spent')).toMatchObject({ val: '1 item unpriced', sub: formatCurrency(est) + ' planned' });
+    expect(step(ev, 'spent')).toMatchObject({ val: '1 price to add', sub: formatCurrency(est) + ' planned' });
   });
   test('the list’s bar and Money read one sum; unticking takes it back out', () => {
     const priced = { foodLocked: { [cake.id]: 25, [chips.id]: 12 }, foodReal: { [cake.id]: true, [chips.id]: true } };
@@ -82,7 +83,7 @@ describe('the shopping list', () => {
     const ev = { ...PLAN, foodGot: { [cake.id]: true, [chips.id]: true }, foodLocked: { [cake.id]: 25 }, foodReal: { [cake.id]: true } };
     const est = shoppingLineCost(chips);
     expect(page(ev).spent).toBe(25);
-    expect(step(ev, 'spent').sub).toBe('1 item unpriced · ' + formatCurrency(est) + ' planned');
+    expect(step(ev, 'spent').sub).toBe('1 price to add · ' + formatCurrency(est) + ' planned');
   });
 });
 

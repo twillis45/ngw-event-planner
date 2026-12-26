@@ -4,8 +4,9 @@
 // line she added with no cost, a rental with no typed price) is UNPRICED: it
 // adds nothing to spent, stays in the plan as planned money, and every surface
 // says so with one phrase. Made-up plan only.
+// Words approved by the owner 12/26/2026 ("Use Opus wording").
 import { hostSpending } from '../hostSpending';
-import { playbookFoodPlan, playbookCapacity } from '../playbooks';
+import { playbookFoodPlan, playbookCapacity, ALL_PLAYBOOKS } from '../playbooks';
 import { shoppingSpent, groupMoney, shoppingLineCost, rentalsSpent, unpricedText } from '../shoppingSpent';
 import { shoppingBar } from '../shoppingPriceRule';
 import { moneyPathState, MONEY_PART } from '../partPaths';
@@ -13,6 +14,7 @@ import { partPath } from '../partPath';
 import { stepToggleEdit } from '../stepToggle';
 import { answerPlanQuestion } from '../askPlan';
 import { budgetOverPanel } from '../budgetOverPanel';
+import { budgetHeroCopy } from '../budgetCopy';
 
 const PLAN = {
   id: 'sp', name: 'Maple Street Cookout', type: 'Cookout', date: '2099-01-23', guestMode: 'count', guestEstimate: 12, guestCount: 12, guestCountSource: 'host',
@@ -45,7 +47,7 @@ test('the list has the five invented lines', () => {
 });
 
 test('one phrase', () => {
-  expect([unpricedText(0), unpricedText(1), unpricedText(3)]).toEqual(['', '1 item unpriced', '3 items unpriced']);
+  expect([unpricedText(0), unpricedText(1), unpricedText(3)]).toEqual(['', '1 price to add', '3 prices to add']);
 });
 
 describe('spent is what she paid, and nothing else', () => {
@@ -102,11 +104,11 @@ describe('what’s spent', () => {
   test('nothing ticked', () => expect(spentStep(ZERO)).toMatchObject({ val: 'Nothing yet' }));
   test('nothing priced: the count, then the planned money, and no done check', () => {
     const s = spentStep(ONE);
-    expect(s).toMatchObject({ val: '1 item unpriced', sub: `${dollars(cost(ONE, 'p_ribs'))} planned` });
+    expect(s).toMatchObject({ val: '1 price to add', sub: `${dollars(cost(ONE, 'p_ribs'))} planned` });
     expect(s.state).not.toBe('done');
   });
   test('some priced', () => {
-    expect(spentStep(SOME)).toMatchObject({ state: 'done', val: '$52 so far', sub: `3 items unpriced · ${dollars(cost(SOME, 'p_chicken', 'p_buns', 'p_ice'))} planned` });
+    expect(spentStep(SOME)).toMatchObject({ state: 'done', val: '$52 so far', sub: `3 prices to add · ${dollars(cost(SOME, 'p_chicken', 'p_buns', 'p_ice'))} planned` });
   });
   test('all priced: no second line', () => {
     expect(spentStep(ALL).val).toBe('$120 so far');
@@ -117,10 +119,10 @@ describe('what’s spent', () => {
 describe('Ask: “How much have I spent?”', () => {
   const ONLY = 'Only prices you enter count as spent. Add what you paid and this updates.';
   test('some priced', () => {
-    expect(ask(SOME)).toMatchObject({ answer: `You’ve spent $52 so far of your $800 budget. 3 items unpriced (${dollars(cost(SOME, 'p_chicken', 'p_buns', 'p_ice'))} planned).`, basis: [ONLY] });
+    expect(ask(SOME)).toMatchObject({ answer: `You’ve spent $52 so far of your $800 budget. 3 prices to add (${dollars(cost(SOME, 'p_chicken', 'p_buns', 'p_ice'))} planned).`, basis: [ONLY] });
   });
   test('none priced', () => {
-    expect(ask(ONE)).toMatchObject({ answer: `Not known yet. 1 item unpriced (${dollars(cost(ONE, 'p_ribs'))} planned).`, basis: [ONLY] });
+    expect(ask(ONE)).toMatchObject({ answer: `Not known yet. 1 price to add (${dollars(cost(ONE, 'p_ribs'))} planned).`, basis: [ONLY] });
   });
   test('nothing ticked', () => {
     expect(ask(ZERO)).toMatchObject({ answer: 'Nothing yet of your $800 budget.', basis: ['Tick what you buy and add what you paid.'] });
@@ -134,22 +136,103 @@ describe('over budget', () => {
   const panel = (ev) => { const e = { ...ev, totalBudget: 50 }; const spend = money(e); return { p: budgetOverPanel({ planned: 50, spend }), spend }; };
   test('some paid', () => {
     const { p, spend } = panel(SOME);
-    expect(p.plain).toBe(`Your plan adds up to ${dollars(spend.expected)}: ${dollars(spend.expected - 52)} planned, $52 paid. 3 items unpriced. Your budget is $50.`);
+    expect(p.plain).toBe(`Your plan adds up to ${dollars(spend.expected)}: $52 paid, ${dollars(spend.expected - 52)} planned. 3 prices to add. Your budget is $50.`);
     expect(p.parts.map((x) => x.mark).filter(Boolean)).toEqual(expect.arrayContaining(['part paid']));
   });
   test('nothing paid', () => {
     const { p, spend } = panel(ONE);
-    expect(p.plain).toBe(`Your plan adds up to ${dollars(spend.expected)}, all of it planned. 1 item unpriced. Your budget is $50.`);
+    expect(p.plain).toBe(`Your plan adds up to ${dollars(spend.expected)}, all of it planned. 1 price to add. Your budget is $50.`);
     p.parts.forEach((x) => expect(x.mark).toBe('planned'));
   });
   test('all paid', () => {
     const { p } = panel(ALL);
     p.parts.filter((x) => x.label !== 'Rentals').forEach((x) => expect([x.label, x.mark]).toEqual([x.label, 'paid']));
-    expect(p.plain).not.toMatch(/unpriced|estimated|est\./);
+    expect(p.plain).not.toMatch(/price to add|prices to add|estimated|est\./);
   });
 });
 
-test('ticking a shop step says how many are unpriced', () => {
-  const ev = { ...EV, timeline: [{ id: 't1', task: 'Shop the groceries and drinks on your list', done: false }] };
-  expect(stepToggleEdit(ev, 0, planOf(ev).list).msg).toContain('5 items marked bought (5 items unpriced — tap any to add what you paid).');
+describe('over budget: booked means agreed and not paid', () => {
+  const panel = (ev) => { const e = { ...ev, totalBudget: 50 }; const spend = money(e); return { p: budgetOverPanel({ planned: 50, spend }), spend }; };
+  const DJ = { id: 'v-dj', name: 'Elm Sound', category: 'DJ', status: 'Booked', cost: 900 };
+  const STAY = { lodgingOptions: [{ id: 'o1', label: 'Lake House', url: 'https://example.com/1', sleeps: 12, totalPrice: 3000, fees: 400, status: 'chosen' }] };
+  const CRABS = { crabPlan: { crabEatingHeadcount: 8, lines: [{ id: 'b', size: 'large', unit: 'bushel', quantity: 1, estimatedCountPerUnit: 66, pricePerUnit: 200 }] } };
+  test('paid, then booked but not paid, then planned', () => {
+    const { p, spend } = panel({ ...SOME, vendors: [DJ] });
+    expect(p.plain).toBe(`Your plan adds up to ${dollars(spend.expected)}: $52 paid, $900 booked but not paid, ${dollars(spend.expected - 952)} planned. 3 prices to add. Your budget is $50.`);
+  });
+  test('a part that is zero is left out', () => {
+    const { p, spend } = panel({ ...ONE, vendors: [DJ] });
+    expect(p.plain).toBe(`Your plan adds up to ${dollars(spend.expected)}: $900 booked but not paid, ${dollars(spend.expected - 900)} planned. 1 price to add. Your budget is $50.`);
+  });
+  test('a stay she only chose, and a crab order, are planned, not booked', () => {
+    const { p, spend } = panel({ ...ONE, ...STAY, ...CRABS });
+    expect(spend.categories.filter((c) => ['Lodging', 'Crab order'].includes(c.label)).map((c) => c.label).sort()).toEqual(['Crab order', 'Lodging']);
+    expect(p.plain).toBe(`Your plan adds up to ${dollars(spend.expected)}, all of it planned. 1 price to add. Your budget is $50.`);
+  });
+  test('a stay she booked is booked but not paid', () => {
+    const { p, spend } = panel({ ...ONE, ...STAY, lodging: { hotelName: 'Lake House' } });
+    expect(p.plain).toBe(`Your plan adds up to ${dollars(spend.expected)}: $3,400 booked but not paid, ${dollars(spend.expected - 3400)} planned. 1 price to add. Your budget is $50.`);
+  });
+});
+
+describe('ticking a shop step', () => {
+  const tick = (extra) => {
+    const ev = { ...EV, ...extra, timeline: [{ id: 't1', task: 'Shop the groceries and drinks on your list', done: false }] };
+    return stepToggleEdit(ev, 0, planOf(ev).list).msg;
+  };
+  const priced = (ids) => mk([], ids);
+  test('no price yet on any of them', () => {
+    expect(tick({})).toMatch(/ 5 items marked bought\. Add what you paid in the shopping list\.$/);
+  });
+  test('some missing', () => {
+    expect(tick(priced(['p_ribs', 'p_ice']))).toMatch(/ 5 items marked bought\. Add what you paid for 3 of them in the shopping list\.$/);
+  });
+  test('a single item', () => {
+    expect(tick(mk(KEEP.filter((k) => k !== 'p_ribs'), []))).toMatch(/ 1 item marked bought\. Add what you paid in the shopping list\.$/);
+  });
+  test('none missing', () => {
+    expect(tick(priced(KEEP))).toMatch(/ 5 items marked bought\.$/);
+  });
+});
+
+test('vendors with no price, one and two', () => {
+  const v = (n) => Array.from({ length: n }, (_, i) => ({ id: 'u' + i, name: 'Vendor ' + i }));
+  expect(budgetHeroCopy({ ...ZERO, vendors: v(1) }, 1).caveat).toBe('1 vendor still needs a price, so this can change.');
+  expect(budgetHeroCopy({ ...ZERO, vendors: v(2) }, 1).caveat).toBe('2 vendors still need a price, so this can change.');
+});
+
+// ── THE FULL LIST (SP review, 12/26/2026) ─────────────────────────────────
+// A part priced with its dish (cups with tableware, ketchup with condiments)
+// reads $0–$0: there is no price to add, and it leaves nothing "planned". The
+// fixtures above skip those lines, so these run every list whole.
+describe('a full list, every priced line paid', () => {
+  const rows = ALL_PLAYBOOKS.map((pb) => {
+    const base = { ...PLAN, type: pb.type, foodChoices: {} };
+    const hers = playbookFoodPlan(base, { priceFactor: 1 })?.list?.filter((i) => !i.skipped && !i.excludeFromFoodTotal && !i.friendBrings && !i.broughtByCommunity) || [];
+    const priced = hers.filter((i) => shoppingLineCost(i) > 0);
+    const ev = {
+      ...base, foodGot: Object.fromEntries(hers.map((i) => [i.id, true])),
+      foodLocked: Object.fromEntries(priced.map((i) => [i.id, Math.round(shoppingLineCost(i))])), foodReal: Object.fromEntries(priced.map((i) => [i.id, true])),
+    };
+    return { type: pb.type, ev, parts: hers.length - priced.length, total: hers.length };
+  }).filter((r) => r.total > 0);
+  test('the sweep covers lists that carry parts priced with a dish', () => {
+    expect(rows.length).toBeGreaterThan(20);
+    expect(rows.filter((r) => r.parts > 0).map((r) => r.type)).toContain('The Cookout');
+  });
+  test('no price is still to add', () => {
+    expect(rows.map((r) => [r.type, money(r.ev).unpricedItems, shoppingBar(r.ev, planOf(r.ev)).unpriced, groupMoney(r.ev, planOf(r.ev).list).unpriced])
+      .filter(([, a, b, c]) => a || b || c)).toEqual([]);
+  });
+  test('nothing is left planned on a shopping part', () => {
+    const left = rows.flatMap((r) => money(r.ev).categories
+      .filter((c) => ['Catering', 'Bar / Beverage', 'Supplies'].includes(c.label) && c.expected !== c.spent)
+      .map((c) => [r.type, c.label, c.expected, c.spent]));
+    expect(left).toEqual([]);
+  });
+  test('ticking a shop step counts only the prices there are to add', () => {
+    const r = rows.find((x) => x.type === 'The Cookout');
+    const ev = { ...r.ev, foodGot: {}, timeline: [{ id: 't1', task: 'Shop the groceries and drinks on your list', done: false }] };
+    expect(stepToggleEdit(ev, 0, planOf(ev).list).msg).toMatch(/ items marked bought\.$/);
+  });
 });

@@ -25,7 +25,7 @@ import { playbookFoodPlan, playbookCapacity } from './playbooks';
 import { buildCrabPlan } from './crabPlan';
 import { vendorOutstanding, moneyCategories, vendorIsCommitted } from './vendorMoney';
 import { vendorDisplayName } from './vendorDisplayName';
-import { lodgingCommitted } from './lodgingIntel';
+import { lodgingCommitted, lodgingIsHeld } from './lodgingIntel';
 import { foodSpanNote } from './foodSpan';
 import { tripMealsPlanned } from './tripFood';
 import { priceSourceNote } from './priceBasis';
@@ -284,7 +284,13 @@ export function hostSpending(event, priceFactor, itemFactors) {
     { label: MEALS_OUT_LABEL, expected: mealsOutEstimate, spent: 0 },
   ]).filter(c => c.expected > 0 || c.spent > 0);
   // A chosen, priced stay is a commitment, unlike a generated shopping estimate.
+  // It is not BOOKED until she says so: the over-budget sentence reads that
+  // (`notBooked`, the part of committed that is only chosen or planned).
   categories.forEach(c => { if (['Lodging', 'Crab order'].includes(c.label) && c.source === 'estimate') c.committed = c.expected; });
+  categories.forEach(c => {
+    const only = c.source === 'estimate' && (c.label === 'Crab order' || (c.label === 'Lodging' && !lodgingIsHeld(ev)));
+    c.notBooked = only ? roundCurrency(Math.max(0, c.committed - c.spent)) : 0;
+  });
   const sum = key => roundCurrency(categories.reduce((s, c) => s + num(c[key]), 0));
   const spent = sum('spent');
   const committed = sum('committed');

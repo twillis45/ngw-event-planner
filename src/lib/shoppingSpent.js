@@ -47,14 +47,21 @@ export function shoppingLineIsFirm(it, event) {
 /** A line hers to buy and counted on the list's money: not skipped, not someone else's dish, not the crab order. */
 const hersOnList = (it) => !!(it && !it.skipped && !it.excludeFromFoodTotal && !it.friendBrings && !it.broughtByCommunity);
 
+/**
+ * A part priced with its dish (cups with the tableware, ketchup with the
+ * condiments) reads $0–$0: its dish holds the price, so there is none to add and
+ * nothing of it is planned. A price she typed, or a shelf share, makes it a line.
+ */
+export const pricedInItsDish = (it) => !!(it && it.pricedWith && it.locked == null && !it.added && !num(it.low) && !num(it.high));
+
 /** "$52 paid · $59 planned": whichever of the two is there, in the surface's own money format. */
 export function paidPlannedText(paid, planned, fmt) {
   return [paid > 0 ? `${fmt(paid)} paid` : '', planned > 0 ? `${fmt(Math.round(planned))} planned` : ''].filter(Boolean).join(' · ');
 }
 
-/** The one phrase for ticked things with no price she paid: "1 item unpriced" / "3 items unpriced"; '' for none. */
+/** The one phrase for ticked things with no price she paid: "1 price to add" / "3 prices to add"; '' for none (owner 12/26/2026). */
 export function unpricedText(n) {
-  return n > 0 ? `${n} item${n === 1 ? '' : 's'} unpriced` : '';
+  return n > 0 ? `${n} price${n === 1 ? '' : 's'} to add` : '';
 }
 
 /**
@@ -98,14 +105,14 @@ export function shoppingSpent(event, plan, opts) {
     const c = shoppingLineCost(it, storeTotals);
     const supplies = it.group === 'Supplies';
     const drink = !supplies && it.cat === 'beverage';
-    if (it.locked == null && !it.added) out.unfixed[supplies ? 'supplies' : 'food'] += 1;
+    if (it.locked == null && !it.added && !pricedInItsDish(it)) out.unfixed[supplies ? 'supplies' : 'food'] += 1;
     const ticked = !!got[it.id];
     const paid = ticked && shoppingLineIsFirm(it, event);
     if (ticked) out.bought += 1; else out.toBuy += c;
     const buckets = supplies ? ['supplies'] : drink ? ['food', 'drinks'] : ['food'];
     if (paid) { for (const k of buckets) out[k].total += c; continue; }
     for (const k of buckets) left[k] += c;
-    if (ticked) {
+    if (ticked && !pricedInItsDish(it)) {
       out.unpricedIds.push(it.id);
       out.unpricedPlanned += c;
       for (const k of buckets) out[k].unpriced += 1;
@@ -283,7 +290,7 @@ export function groupMoney(event, lines) {
     const ticked = !!got[it.id];
     if (ticked && shoppingLineIsFirm(it, event)) { paid += shoppingLineCost(it); continue; }
     planned += shoppingLineCost(it);
-    if (ticked) unpriced += 1;
+    if (ticked && !pricedInItsDish(it)) unpriced += 1;
   }
   return { paid: cents(paid), planned: cents(planned), unpriced };
 }

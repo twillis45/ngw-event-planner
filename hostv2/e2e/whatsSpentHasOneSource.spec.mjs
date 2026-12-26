@@ -4,6 +4,7 @@
 // should cost ✓ Nothing yet". Every way a host records money going out moves
 // the page's one figure: "$X spent" in the lead, "What's spent" on the path,
 // and the bar's room left. Made-up plans only; nothing is sent.
+// Words approved by the owner 12/26/2026 ("Use Opus wording").
 import { test, expect, settled, openSectionByName, quietDateIn } from './fixtures.mjs';
 
 const PLAN = { id: 'ws-money', name: 'Rosa’s 40th', type: 'Birthday Party', createdAt: '2026-11-20', date: quietDateIn(30),
@@ -104,7 +105,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
       expect(await cartTotal(page), 'ticks alone are not money paid').toBe(0);
       let kit = await toMoney(page);
       await openPath(kit);
-      await expect(kit.locator('[data-step="spent"]')).toContainText('3 items unpriced');
+      await expect(kit.locator('[data-step="spent"]')).toContainText('3 prices to add');
       await page.keyboard.press('Escape');
       await openSectionByName(page, /The spread|Food/, { settle: 700 });
       await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
@@ -124,7 +125,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
       await expect(kit).toContainText('(est.)');
       await openPath(kit);
       await expect(kit.locator('[data-step="spent"]')).toContainText(usd(cart) + ' so far');
-      await expect(kit.locator('[data-step="spent"]')).toContainText('1 item unpriced');
+      await expect(kit.locator('[data-step="spent"]')).toContainText('1 price to add');
       // Untick one: it leaves spent by its own price, as the list says.
       await page.keyboard.press('Escape');
       await openSectionByName(page, /The spread|Food/, { settle: 700 });
@@ -325,7 +326,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
     // THE LIST SAYS WHAT BOUGHT MEANS (owner, 12/2/2026, "look at all 3"):
     // a bought line with no amount reads as planned, not a green price; the bar
     // splits what she paid from what is planned and counts what is unpriced
-    // (ruling 1, 12/16/2026: "$52 paid · $59 planned", "3 items unpriced"), never
+    // (ruling 1, 12/16/2026: "$52 paid · $59 planned", "3 prices to add"), never
     // "in the cart"; and a tag that sits on every line of a group is dropped there.
     test('bought rows read planned, the bar says paid / planned / unpriced, and every-line tags go', async ({ page }) => {
       await boot(page, vp, { ...PLAN, guestEstimate: 12, guestCountSource: 'host', foodChoices: { food_style: 'Cook/grill yourself' } });
@@ -346,7 +347,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
       await row('Chips').locator('button[aria-label="Mark Chips bought"]').click();
       await expect(row('Chips').locator('.f-price')).toContainText(/^\$\d+ planned\s*bought$/);
       // Bought with no price: still planned money, and one item is unpriced.
-      await expect(bar).toHaveText(/^\$[\d,]+ planned\s*1 item unpriced$/);
+      await expect(bar).toHaveText(/^\$[\d,]+ planned\s*1 price to add$/);
       expect(await barListed(page)).toBe(before);
       // Paid: the bar says paid.
       const paid = sheet.getByLabel('What you paid for Chips', { exact: true });
@@ -354,7 +355,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
       await expect(bar).toHaveText(/^\$9 paid · \$[\d,]+ planned$/);
       // Part paid: a second tick with no price is counted, not spent.
       await row('Salad').locator('button[aria-label="Mark Salad bought"]').click();
-      await expect(bar).toHaveText(/^\$9 paid · \$[\d,]+ planned\s*1 item unpriced$/);
+      await expect(bar).toHaveText(/^\$9 paid · \$[\d,]+ planned\s*1 price to add$/);
       await expect(sheet).not.toContainText('in the cart');
       // Every supply line is essential by construction, so the tag says nothing there.
       const supplies = sheet.locator('.fgroup').filter({ has: page.locator('.fg-label', { hasText: /^Supplies/ }) });
