@@ -77,7 +77,8 @@ export { LS_PATCH, LS_CUSTOM, eventArtworkFile, AVA_TINTS } from './inviteShared
 export { LS_CUSTOMS };
 // Last event the host was on — creation and switching write it, boot reads it,
 // so a reload lands back on the event they were working, not the first sample.
-export const LS_LAST_EVENT = 'ngw-hostv2-last-event';
+import { LS_LAST_EVENT } from './storageKeys.js';
+export { LS_LAST_EVENT };
 // The ids a new event is minted with live in lib/eventIds (owner, 11/26/2026: "start Create").
 export { mintEventId, mintRsvpToken } from '@app/lib/eventIds';
 // Unicode-safe base64 (handles ✓, em-dashes, accents in brief data) — the

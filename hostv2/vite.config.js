@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { HOSTV2_BASE } from './deployBase.mjs';
 import offlineShell from './src/offline/vitePluginOfflineShell.mjs';
 import { cspPlugin } from './cspPolicy.mjs';
-import { splashCss, splashStage, bootScript } from './src/splash.js';
+import { splashCss, splashStage } from './src/splash.js';
+import { splashBootJs } from './splashBootBuild.mjs';
 import { BRAND } from '../src/lib/brand.js';
 
 // ── __dirname, DERIVED RATHER THAN INHERITED ───────────────────────────────
@@ -105,12 +106,12 @@ export default defineConfig(({ command, mode }) => {
           handler: (html) => html.replace('<!--ngw-splash-->', splashStage({ words: BRAND.wordmark, tag: BRAND.tagline }))
             .replace('</head>', `<style>\n${splashCss()}\n</style>\n<script src="./splash-boot.js"></script>\n</head>`),
         },
-        generateBundle() { this.emitFile({ type: 'asset', fileName: 'splash-boot.js', source: bootScript() }); },
+        async generateBundle() { this.emitFile({ type: 'asset', fileName: 'splash-boot.js', source: await splashBootJs() }); },
         configureServer(server) {
-          server.middlewares.use((req, res, next) => {
+          server.middlewares.use(async (req, res, next) => {
             if (!(req.url || '').split('?')[0].endsWith('/splash-boot.js')) return next();
             res.setHeader('Content-Type', 'text/javascript');
-            res.end(bootScript());
+            res.end(await splashBootJs());
           });
         },
       },

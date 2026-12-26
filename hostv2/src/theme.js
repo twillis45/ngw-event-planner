@@ -36,7 +36,7 @@ const tint = (hex, a) => {
 // The switch is the URL and one stored key, not a rebuild: ?theme=light or
 // ?theme=dark sets it and it persists. Read defensively — a blocked or empty
 // store is dark, which is what every host has today.
-import { THEME_KEY } from './themeKey.js';
+import { THEME_KEY } from './storageKeys.js';
 export { THEME_KEY };
 
 export function currentTheme(search) {
