@@ -1,0 +1,73 @@
+// ─── A DRINKS STEP LANDS ON THE DRINK ROWS (owner, 12/25/2026) ───────────────
+// "Ask who's bringing the drinks" on Next step opened the Food part page: no
+// Bringing section, no drink row, no name picker. A step or link that asks who
+// is bringing something opens the food sheet on Bringing; one that names drinks
+// lands with the drink rows in view (the host's own drinks included).
+import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistStepAction } from './fixtures.mjs';
+
+test.use({ hasTouch: true });
+
+const CASES = [
+  { name: 'watch party, guests bring drinks', type: 'Football Watch Party', potluck: 'Host feeds, guests bring drinks', step: 't_bring_drinks', label: 'Ask who’s bringing the drinks' },
+  { name: 'watch party, potluck snacks', type: 'Football Watch Party', potluck: 'Potluck snacks', step: 't_bring_snacks', label: 'Ask who’s bringing snacks and drinks', checklist: true },
+  { name: 'backyard BBQ, guests bring drinks', type: 'Get-Together', potluck: 'Host grills, guests bring drinks', step: 't_bring_drinks', label: 'Ask who’s bringing the drinks' },
+  { name: 'backyard BBQ, potluck sides', type: 'Get-Together', potluck: 'Potluck sides', step: 't_bring_sides', label: 'Ask who’s bringing sides and drinks', checklist: true },
+];
+// Every food call answered, so the seeded step is what Next step asks.
+const CALLS = { 'Football Watch Party': { major_event: 'Super Bowl', tourney_span: 'Just this game/match', reg_sport: 'Football (NFL)', ppv_cost: 'Host covers it', menu: 'Wings + chips/dip', alcohol: 'Beer + soda + water', screen: 'Living-room TV', cook_method: 'Oven or stovetop indoors' },
+  'Get-Together': { food_style: 'Host grills everything', menu: 'Burgers + dogs', alcohol: 'Beer + soda + water', shade: 'Existing patio/shade', fire_type: 'Charcoal grill' } };
+const DISH_STEP = 'Ask who is bringing which dish, and put their names on the Bringing list';
+const VIEWPORTS = [[390, 844], [820, 1180], [690, 1000]];
+
+const boot = async (page, c) => {
+  const id = 'e2e-drinks';
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e]));
+    localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
+    localStorage.setItem('ngw-welcomed', '1');
+    localStorage.setItem('ngw-v2-welcomed', '1');
+  }, {
+    id, name: 'Game day', type: c.type, date: dateIn(2), startTime: '15:00', createdAt: dateIn(-20),
+    venue: 'Home', venueKind: 'home', venueCity: 'Austin', venueState: 'TX',
+    guestMode: 'count', guestEstimate: 20, guestCountSource: 'host', totalBudget: 600, budget: [], vendors: [],
+    guests: [{ id: 'g1', name: 'Ana Reyes', rsvp: 'yes' }], foodChoices: { ...CALLS[c.type], potluck: c.potluck },
+    timeline: [{ id: `pbt-${id}-${c.step}`, task: c.label, leadDays: -7, week: '1 week out', done: false, owner: '', category: 'guest', phase: 'guest' }],
+  });
+  await page.goto('?elegant=1');
+  await settled(page);
+};
+
+// One test per step, walking the three sizes; soft, so a failure names every size that misses.
+for (const c of CASES) {
+  test(`${c.name}: the step tap lands on the drink rows at 390x844, 820x1180 and 690x1000`, async ({ page }) => {
+    if (c.checklist) test.slow(); // two landings at each of three sizes
+    await boot(page, c);
+    for (const [width, height] of VIEWPORTS) {
+      const at = `${width}x${height}`;
+      await page.setViewportSize({ width, height });
+      await page.reload();
+      await settled(page);
+      await page.getByRole('button', { name: c.checklist ? DISH_STEP : c.label, exact: true }).filter({ visible: true }).first().tap();
+      await sheetSettled(page);
+      if (c.checklist) {
+        await expect.soft(page.locator('.sheet [data-bringer-row]').first(), `dish row in view at ${at}`).toBeInViewport({ ratio: 1 });
+        await page.reload();
+        await settled(page);
+        await openSectionByName(page, 'Your checklist');
+        await sheetSettled(page);
+        await (await checklistStepAction(page, 'Name who’s bringing what')).tap();
+        await sheetSettled(page);
+      }
+      const drink = page.locator('.sheet [data-food-section="bringing"] [data-bringer-row^="p_drinks"]').first();
+      await expect.soft(drink, `drink row in view at ${at}`).toBeInViewport({ ratio: 1 });
+      if (process.env.DK_SHOTS) await page.screenshot({ path: `${process.env.DK_SHOTS}/${c.type.replace(/\W+/g, '')}-${c.step}-${at}.png` });
+      if (!(await drink.count())) continue;
+      // The row's name picker opens on a tap and is in view too.
+      await drink.tap();
+      await expect.soft(page.locator('.sheet').getByLabel(/Who is bringing/), `name picker in view at ${at}`).toBeInViewport({ ratio: 1 });
+    }
+  });
+}

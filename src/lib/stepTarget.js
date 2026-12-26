@@ -63,6 +63,8 @@ export const STEP_TARGETS = Object.freeze({
   spread: { label: 'Plan the menu', route: FOOD },
   list: { label: 'Open the list', route: FOOD },
   bringing: { label: 'Name who’s bringing what', route: { tab: 'Planning', focusField: 'bringing' } },
+  // The same landing for a step that names drinks: `group` is the food group whose rows must be in view (owner, 12/25/2026).
+  'bringing-drinks': { label: 'Name who’s bringing what', route: { tab: 'Planning', focusField: 'bringing', group: 'Drinks' } },
   diet: { label: 'Open the allergy counts', route: { tab: 'Planning', focusField: 'fp-diet' }, editor: 'diet' },
   // The allergies are their own question (12/22/2026): the in-place editor is the Allergies call's chips, never the diets' counts.
   allergy: { label: 'Open the allergies', route: { tab: 'Planning', focusField: 'fp-allergy' }, editor: 'allergy' },

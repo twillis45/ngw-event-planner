@@ -7994,6 +7994,12 @@ export default function HostShellV2() {
       const target = (sec === 'list' && el.querySelector('[data-trim-gap]')) || el.querySelector('[data-food-section="' + sec + '"]');
       const off = target ? target.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop : 0;
       if (target && (sec !== 'choices' || off > el.clientHeight - 60)) el.scrollTop = Math.max(0, Math.round(off - 8));
+      // A step that names a group (drinks) shows its rows: when the first one is below the fold, land on that list's label.
+      const row = sec === 'bringing' && sheet.group ? el.querySelector('[data-bringer-group="' + sheet.group + '"]') : null;
+      if (row && row.getBoundingClientRect().bottom > el.getBoundingClientRect().bottom) {
+        const list = row.closest('.fstat-list');
+        ((list && list.previousElementSibling) || row).scrollIntoView({ block: 'start' });
+      }
     }
   }, [sheet && sheet.kind]);   // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -8901,6 +8907,9 @@ export default function HostShellV2() {
     const s = { kind: r.kind, focus: r.focus != null ? r.focus : null, ...(over || {}) };
     if (r.vendorSection !== undefined) s.vendorSection = r.vendorSection || null;
     if (r.kind === 'messages') s.entry = 'route';   // messages_view_opened's door
+    // A STEP OR LINK THAT ASKS WHO IS BRINGING SOMETHING OPENS THE ROWS (owner, 12/25/2026): the food part page draws no
+    // Bringing section, so this door is the sheet, as a focused door is (partOf). `group` names the rows it must show.
+    if (r.kind === 'bringing') Object.assign(s, { legacy: true, group: r.group || null });
     setSheet(s);
     // A ROUTE THAT NAMES A LIST LINE OPENS IT (owner screenshot 12/11/2026,
     // "Doesn't open to the action"). "Open the list" on a buy step carried the
@@ -9561,7 +9570,7 @@ export default function HostShellV2() {
       );
     }
     return (
-      <button key={r.id} className="fstat" data-bringer-row={r.id}
+      <button key={r.id} className="fstat" data-bringer-row={r.id} data-bringer-group={r.group}
         onClick={() => setBringerEdit({ id: r.id, value: saved })}>
         <span className="fstat-l">
           <span className="fstat-dish">{dish}</span>
@@ -26704,7 +26713,9 @@ export default function HostShellV2() {
                   const allNamed = bringingTally.total > 0 && bringingTally.named === bringingTally.total;
                   const folded = !reopened.isOpen('bring', allNamed) && allNamed
                     && !rows.some((r) => r.id === bringFocus || (bringerEdit && bringerEdit.id === r.id));
-                  const yoursOpen = !!foodGroupsOpen.__yours || (fromStep && !rows.length) || yours.some((r) => r.id === bringFocus || (bringerEdit && bringerEdit.id === r.id));
+                  // A step that names a group no friend is carrying yet: her own rows of it show, unfolded.
+                  const handOff = !!(sheet.group && yours.some((r) => r.group === sheet.group) && !rows.some((r) => r.group === sheet.group));
+                  const yoursOpen = !!foodGroupsOpen.__yours || (fromStep && !rows.length) || handOff || yours.some((r) => r.id === bringFocus || (bringerEdit && bringerEdit.id === r.id));
                   return (
                     <Panel on={panels}>
                     <div data-food-section="bringing">
