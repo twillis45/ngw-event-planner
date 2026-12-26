@@ -80,6 +80,20 @@ test('2b · the clock running past every cue does NOT read as "all cues run"', (
   expect(p.summary).toBe('2 cues still open');
 });
 
+// A STEP CHECKED OFF IS NEVER ANNOUNCED (12/26/2026): "next" was picked by the clock alone.
+test('2c · a cue ticked ahead of its time is not named as next', () => {
+  const day = (rosDone) => deriveEventPhaseProgress(base({
+    date: '2026-07-10', rosEdited: true, rosDone,
+    ros: [{ id: 'c1', time: '14:00', segment: 'Setup' }, { id: 'c2', time: '16:00', segment: 'Food service' }, { id: 'c3', time: '17:00', segment: 'Toast' }],
+  }), NOW);
+  const early = day({ c2: true });
+  expect(early.summary).toBe('Food service handled · Toast next');
+  expect(early.nextCue.label).toMatch(/Next: Toast/);
+  const spent = day({ c2: true, c3: true });
+  expect(spent.nextCue).toBe(null);
+  expect(spent.summary).toBe('1 cue still open');
+});
+
 test('3 · post-event label is Wrap-up; stale planning gaps are retired', () => {
   const p = deriveEventPhaseProgress(base({ date: '2026-07-01', venue: '', vendors: [
     { id: 'v1', name: 'Caterer', cost: 500, depositPaid: true, balancePaid: false, status: 'Confirmed' },

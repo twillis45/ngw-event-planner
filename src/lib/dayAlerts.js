@@ -20,6 +20,7 @@ import { openStepCounts, pastWindowLabel } from './openSteps';
 import { taskIsOpenPastWindow } from './taskLead';
 import { notRepliedYet } from './rsvp';
 import { personNeeds } from './dietRows';
+import { doneOf } from './cueDone';
 
 // Time-string → minutes-since-midnight. Contract (exported so both shells and
 // tests read the same parser): 24-hour "HH:MM" → h*60+m; falsy input → null;
@@ -152,7 +153,7 @@ export function computeDayAlerts(event, opts = {}) {
   if (isToday(event.date)) {
     let ros = [];
     try { ros = effectiveRos(event) || []; } catch { ros = []; }
-    const timed = ros.filter(r => r && r.time && r.segment).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+    const timed = ros.filter(r => r && r.time && r.segment && !doneOf(r)).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
     const photoSeg = timed.find(r => /golden|photo|portrait|group.?shot|sunset/i.test(r.segment) && (parseMin(r.time) ?? -1) >= nowMin - 30);
     const nextSeg = timed.find(r => { const m = parseMin(r.time); return m !== null && m >= nowMin; });
     if (photoSeg)

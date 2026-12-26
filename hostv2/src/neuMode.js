@@ -14,6 +14,7 @@ import { ASK_LABEL } from '@app/lib/sectionDirectory';
 import { planPartsOpenName } from '@app/lib/planProgress';
 import { actionIsLate } from '@app/lib/actionReason';
 import { daysUntil } from '@app/lib/dates';
+import { doneOf } from '@app/lib/cueDone';
 
 /** True only when the link asks for the depth look (?neu=1). */
 export function neuOn(search) {
@@ -197,9 +198,6 @@ export function railLayout(beads, per = 84) {
   const H = Math.max(H0, (ys[ys.length - 1] || 0) + 22);
   return { ys, H };
 }
-
-/** A run-of-show moment is done when the day's ledger (event.rosDone) or the row's own flag says so. The one reading of it. */
-export const doneOf = (r, done) => !!(r && ((r.id && done && done[r.id]) || r.done));
 
 // SCREEN OFF's next moment (NeuScreenOff.jsx).
 /** The first moment from now that is not checked off, and when the last one before now was: { next, nextMins, prevMins }. */

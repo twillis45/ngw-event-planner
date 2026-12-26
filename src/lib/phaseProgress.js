@@ -50,6 +50,7 @@ import { startTimeIsConfirmed } from './startTime';
 import { lodgingIsHeld, lodgingAsk } from './lodgingIntel';
 import { SURFACES } from './surfaceRegistry';
 import { planPartsLine } from './planProgress';
+import { doneOf } from './cueDone';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const daysTo = (dateStr, now) => {
@@ -659,7 +660,7 @@ function liveProgress(ev, now) {
   const timed = ros.filter(r => r.time).sort((a, b) => String(a.time).localeCompare(String(b.time)));
   const mins = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t)); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
   const nowMin = now.getHours() * 60 + now.getMinutes();
-  const nextSeg = timed.find(r => { const m = mins(r.time); return m != null && m > nowMin; });
+  const nextSeg = timed.find(r => { const m = mins(r.time); return m != null && m > nowMin && !doneOf(r); });
   const total = timed.length;
   // SSOT #1 / R4 — ELAPSED TIME IS NOT DONE. This used to count the cues whose
   // clock time had PASSED (`past.length`) as completed, so on event day the bar
@@ -668,7 +669,7 @@ function liveProgress(ev, now) {
   // to a host who had ticked nothing. The run of show carries a REAL per-cue flag
   // (event.rosDone, overlaid by effectiveRos) — the same one the day-of hero reads.
   // The clock still says what's NEXT; only the host says what's DONE.
-  const doneRows = timed.filter(r => r.done);
+  const doneRows = timed.filter(r => doneOf(r));
   const done = doneRows.length;
   const open = total - done;
   const lastDone = doneRows[doneRows.length - 1];

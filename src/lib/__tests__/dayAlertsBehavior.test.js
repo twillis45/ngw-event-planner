@@ -110,3 +110,29 @@ describe('parseMin — exported time parser, actual contract', () => {
     expect(parseMin('noon')).toBeNull();
   });
 });
+
+// A STEP CHECKED OFF IS NEVER ANNOUNCED (12/26/2026): the heads-up cues picked by the clock alone.
+describe('computeDayAlerts — a checked-off step is never announced', () => {
+  const ros = [
+    { id: 'r1', time: '12:30', segment: 'Food out' },
+    { id: 'r2', time: '13:00', segment: 'Kickoff' },
+    { id: 'r3', time: '17:00', segment: 'Golden hour photo' },
+    { id: 'r4', time: '18:00', segment: 'Sunset portraits' },
+  ];
+  const headsUps = (rosDone, rows = ros) => computeDayAlerts({ id: 'e1', date: freezeAtNoon(), ros: rows, rosEdited: true, rosDone })
+    .filter(a => a.tier === 'heads-up');
+
+  test('"Next up" skips a step on the day’s ledger, and a row flagged done', () => {
+    const rows = ros.slice(0, 2);
+    expect(headsUps({ r1: true }, rows).map(a => a.headline)).toEqual([expect.stringContaining('Kickoff')]);
+    expect(headsUps({}, [{ ...rows[0], done: true }, rows[1]]).map(a => a.headline)).toEqual([expect.stringContaining('Kickoff')]);
+    expect(headsUps({ r1: true, r2: true }, rows)).toEqual([]);
+  });
+
+  test('the golden-hour cue skips a checked-off photo step', () => {
+    expect(headsUps({ r3: true })[0].headline).toContain('6:00 PM');
+    const spent = headsUps({ r3: true, r4: true });
+    expect(spent.map(a => a.id)).toEqual(['heads-next']);
+    expect(spent[0].headline).toContain('Food out');
+  });
+});

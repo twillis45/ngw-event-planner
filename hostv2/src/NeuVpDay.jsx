@@ -12,7 +12,7 @@
 // passed; the overlap line appears only when lib/rosOverlap counts one; Push the rest writes the run of show like any edit.
 import { useEffect, useRef, useState } from 'react';
 import { Glyph } from './glyphs';
-import { doneOf } from './neuMode.js';
+import { doneOf } from '@app/lib/cueDone';
 
 const initials = (who) => String(who || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 const isHost = (o) => !o || /^(you|host|me)$/i.test(String(o).trim());
