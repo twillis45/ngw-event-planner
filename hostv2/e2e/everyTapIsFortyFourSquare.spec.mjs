@@ -19,6 +19,7 @@ import { test, expect, settled, sheetSettled, openSectionByName, dateIn, goToSta
 import { previewUrl } from '../deployBase.mjs';
 import { underFloor } from './floorProbes.mjs';
 import { OVER_PLAN } from './overBudgetPlan.mjs';
+import { seedConflicted } from './conflictedPlan.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
 // sheet. The shared kit is now the default Guests door (its own specs cover the
@@ -169,7 +170,21 @@ test.describe('the controls audit 2 measured under 44 (390, touch)', () => {
     expect(found).toEqual([]);
   });
 
-  test('Wanda: the Guests chips and field, the vendors bar, The Day\'s Menu, After\'s money rows', async ({ page }) => {
+  // The vendors conflict bar, on the CONFLICTED plan (owner 12/26/2026, ruling 4): Wanda's sample has had no vendor conflict since
+  // d820a0c20 filed its two signed contracts, so there is no bar on it to measure.
+  test('the vendors conflict bar, on a plan with two conflicts', async ({ page }) => {
+    await seedConflicted(page);
+    await page.goto('?elegant=1');
+    await settled(page);
+    // People you're hiring is a part page (the default since 12/1/2026); the
+    // conflict bar is on its cards, ⋯ "Everyone, card by card" (openVendorCards).
+    await openSectionByName(page, 'People you’re hiring', { settle: 800 });
+    await openVendorCards(page);
+    await sheetSettled(page);
+    expect(await judge(page, '.sheet', '.conflictbar')).toEqual([]);
+  });
+
+  test('Wanda: the Guests chips and field, The Day\'s Menu, After\'s money rows', async ({ page }) => {
     test.setTimeout(90_000);
     await page.addInitScript(() => {
       if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
@@ -183,12 +198,6 @@ test.describe('the controls audit 2 measured under 44 (390, touch)', () => {
     await openSectionByName(page, 'Guests', { settle: 800 });
     await sheetSettled(page);
     found.push(...await judge(page, '.sheet', '.rtool-lens .chip, .rtool-q'));
-    // People you're hiring is a part page (the default since 12/1/2026); the
-    // conflict bar is on its cards, ⋯ "Everyone, card by card" (openVendorCards).
-    await openSectionByName(page, 'People you’re hiring', { settle: 800 });
-    await openVendorCards(page);
-    await sheetSettled(page);
-    found.push(...await judge(page, '.sheet', '.conflictbar'));
     await viaMenu(page, 'The Day');
     // The Day's way off the screen: its ☰ "Menu" until owner ruling 4
     // (11/23/2026), the pill's buttons after, and on the new shell (the default
