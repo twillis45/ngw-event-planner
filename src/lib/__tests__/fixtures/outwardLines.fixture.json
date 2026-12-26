@@ -17,7 +17,10 @@
    "isPublic": false,
    "days": "Saturday, March 20",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -38,7 +41,10 @@
    "isPublic": false,
    "days": "Saturday, March 20",
    "host": "Wanda Mundy",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -63,7 +69,10 @@
    "isPublic": false,
    "days": "Monday, December 13 – Wednesday, December 15",
    "host": "Dana & Lee",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -88,7 +97,10 @@
    "isPublic": false,
    "days": "Friday, December 31 – Sunday, January 2",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -111,7 +123,11 @@
    "isPublic": false,
    "days": "Saturday, June 12",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name",
+    "address"
+   ]
   }
  },
  {
@@ -133,7 +149,11 @@
    "isPublic": false,
    "days": "Saturday, June 12",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name",
+    "address"
+   ]
   }
  },
  {
@@ -153,7 +173,10 @@
    "isPublic": false,
    "days": "Saturday, June 12",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -172,7 +195,10 @@
    "isPublic": false,
    "days": "Saturday, June 12",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -191,7 +217,11 @@
    "isPublic": false,
    "days": "Saturday, June 12",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name",
+    "address"
+   ]
   }
  },
  {
@@ -210,7 +240,10 @@
    "isPublic": false,
    "days": "Saturday, June 12",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -229,7 +262,11 @@
    "isPublic": false,
    "days": "",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name",
+    "address"
+   ]
   }
  },
  {
@@ -248,7 +285,10 @@
    "isPublic": false,
    "days": "",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -269,7 +309,10 @@
    "isPublic": false,
    "days": "",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -290,7 +333,10 @@
    "isPublic": false,
    "days": "",
    "host": "The Marshall family",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -309,7 +355,10 @@
    "isPublic": false,
    "days": "",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -328,7 +377,10 @@
    "isPublic": false,
    "days": "",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -344,7 +396,11 @@
    "isPublic": false,
    "days": "",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name",
+    "address"
+   ]
   }
  },
  {
@@ -403,7 +459,10 @@
     "Shellfish": 1,
     "Halal": 1,
     "Gluten-free": 1
-   }
+   },
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -444,7 +503,11 @@
     "Vegan": 0,
     "Dairy-free": 1,
     "Grandma no-salt": 1
-   }
+   },
+   "gaps": [
+    "name",
+    "address"
+   ]
   }
  },
  {
@@ -469,7 +532,8 @@
    "isPublic": false,
    "days": "Saturday, December 4",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": []
   }
  },
  {
@@ -492,7 +556,8 @@
    "isPublic": false,
    "days": "Saturday, December 4",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": []
   }
  },
  {
@@ -515,7 +580,11 @@
    "isPublic": false,
    "days": "Saturday, December 4",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name",
+    "address"
+   ]
   }
  },
  {
@@ -537,7 +606,11 @@
    "isPublic": false,
    "days": "Saturday, December 4",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name",
+    "address"
+   ]
   }
  },
  {
@@ -557,7 +630,10 @@
    "isPublic": false,
    "days": "Saturday, December 4",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -576,7 +652,11 @@
    "isPublic": false,
    "days": "Saturday, June 12",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name",
+    "address"
+   ]
   }
  },
  {
@@ -595,7 +675,10 @@
    "isPublic": false,
    "days": "Saturday, June 12",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -614,7 +697,11 @@
    "isPublic": false,
    "days": "Saturday, June 12",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name",
+    "address"
+   ]
   }
  },
  {
@@ -644,7 +731,10 @@
    "diets": {
     "Shellfish": 1,
     "Gluten-free": 1
-   }
+   },
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -680,7 +770,10 @@
    "host": "",
    "diets": {
     "Vegan": 1
-   }
+   },
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -716,7 +809,10 @@
    "host": "",
    "diets": {
     "Nut allergy": 2
-   }
+   },
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -753,7 +849,10 @@
     "Gluten-free": 1,
     "Sesame allergy": 1,
     "Fish allergy": 1
-   }
+   },
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -787,7 +886,10 @@
    "diets": {
     "Shellfish": 1,
     "Vegan": 0
-   }
+   },
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -819,7 +921,10 @@
    "host": "",
    "diets": {
     "Vegan": 0
-   }
+   },
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -851,7 +956,10 @@
    "host": "",
    "diets": {
     "Gluten-free": 1
-   }
+   },
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -874,7 +982,11 @@
    "isPublic": false,
    "days": "Saturday, December 4",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name",
+    "address"
+   ]
   }
  },
  {
@@ -893,7 +1005,10 @@
    "isPublic": false,
    "days": "Saturday, December 4",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -915,7 +1030,10 @@
    "isPublic": false,
    "days": "Saturday, December 4",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -933,7 +1051,10 @@
    "isPublic": false,
    "days": "",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -952,7 +1073,10 @@
    "isPublic": false,
    "days": "",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -973,7 +1097,11 @@
    "isPublic": false,
    "days": "Saturday, June 12",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name",
+    "address"
+   ]
   }
  },
  {
@@ -997,7 +1125,10 @@
    "isPublic": false,
    "days": "Saturday, March 20",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -1021,10 +1152,13 @@
    "isPublic": false,
    "days": "Saturday, March 20",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  },
-  {
+ {
   "id": "public-park-by-name",
   "event": {
    "venue": "Griffith Park",
@@ -1041,7 +1175,10 @@
    "isPublic": true,
    "days": "Saturday, June 12",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -1061,7 +1198,10 @@
    "isPublic": true,
    "days": "Saturday, June 12",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -1084,7 +1224,11 @@
    "isPublic": true,
    "days": "Saturday, June 12",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name",
+    "address"
+   ]
   }
  },
  {
@@ -1106,7 +1250,10 @@
    "isPublic": false,
    "days": "Saturday, June 12",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -1126,7 +1273,10 @@
    "isPublic": false,
    "days": "Saturday, June 12",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -1154,7 +1304,10 @@
    "isPublic": false,
    "days": "Saturday, June 12",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  },
  {
@@ -1174,7 +1327,161 @@
    "isPublic": false,
    "days": "Saturday, June 12",
    "host": "",
-   "diets": {}
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
+  }
+ },
+ {
+  "id": "town-alone-us",
+  "event": {
+   "venue": "Brooklyn",
+   "venueCity": "Brooklyn",
+   "venueState": "NY",
+   "date": "2027-06-12"
+  },
+  "expect": {
+   "line": "Brooklyn, NY",
+   "town": "Brooklyn, NY",
+   "head": "Brooklyn, NY",
+   "tail": "",
+   "isHome": false,
+   "kindState": "unanswered",
+   "isPublic": false,
+   "days": "Saturday, June 12",
+   "host": "",
+   "diets": {},
+   "gaps": [
+    "name",
+    "address"
+   ]
+  }
+ },
+ {
+  "id": "town-alone-abroad",
+  "event": {
+   "venue": "Lisbon",
+   "venueCity": "Lisbon",
+   "venueCountry": "PT",
+   "venueCountryName": "Portugal",
+   "date": "2027-06-12"
+  },
+  "expect": {
+   "line": "Lisbon, Portugal",
+   "town": "Lisbon, Portugal",
+   "head": "Lisbon, Portugal",
+   "tail": "",
+   "isHome": false,
+   "kindState": "unanswered",
+   "isPublic": false,
+   "days": "Saturday, June 12",
+   "host": "",
+   "diets": {},
+   "gaps": [
+    "name",
+    "address"
+   ]
+  }
+ },
+ {
+  "id": "town-alone-kind-confirmed",
+  "event": {
+   "venue": "annapolis",
+   "venueCity": "Annapolis",
+   "venueState": "MD",
+   "venueKind": "venue",
+   "venueConfirmed": true,
+   "date": "2027-06-12"
+  },
+  "expect": {
+   "line": "Annapolis, MD",
+   "town": "Annapolis, MD",
+   "head": "Annapolis, MD",
+   "tail": "",
+   "isHome": false,
+   "kindState": "answered",
+   "isPublic": false,
+   "days": "Saturday, June 12",
+   "host": "",
+   "diets": {},
+   "gaps": [
+    "name",
+    "address"
+   ]
+  }
+ },
+ {
+  "id": "town-alone-city-field",
+  "event": {
+   "venue": "Lisbon",
+   "city": "Lisbon",
+   "date": "2027-06-12"
+  },
+  "expect": {
+   "line": "Lisbon",
+   "town": "Lisbon",
+   "head": "Lisbon",
+   "tail": "",
+   "isHome": false,
+   "kindState": "unanswered",
+   "isPublic": false,
+   "days": "Saturday, June 12",
+   "host": "",
+   "diets": {},
+   "gaps": [
+    "name",
+    "address"
+   ]
+  }
+ },
+ {
+  "id": "town-alone-heard",
+  "event": {
+   "venue": "Lisbon",
+   "venueCity": "",
+   "cityHeard": "Lisbon",
+   "date": "2027-06-12"
+  },
+  "expect": {
+   "line": "Lisbon",
+   "town": "Lisbon",
+   "head": "Lisbon",
+   "tail": "",
+   "isHome": false,
+   "kindState": "unanswered",
+   "isPublic": false,
+   "days": "Saturday, June 12",
+   "host": "",
+   "diets": {},
+   "gaps": [
+    "name",
+    "address"
+   ]
+  }
+ },
+ {
+  "id": "venue-in-a-heard-town",
+  "event": {
+   "venue": "Harbor Hall",
+   "venueCity": "",
+   "cityHeard": "Charleston",
+   "date": "2027-06-12"
+  },
+  "expect": {
+   "line": "Harbor Hall · Charleston",
+   "town": "Charleston",
+   "head": "Harbor Hall",
+   "tail": "Charleston",
+   "isHome": false,
+   "kindState": "inferred",
+   "isPublic": false,
+   "days": "Saturday, June 12",
+   "host": "",
+   "diets": {},
+   "gaps": [
+    "name"
+   ]
   }
  }
 ]

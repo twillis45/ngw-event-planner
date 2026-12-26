@@ -11,6 +11,7 @@ import { formatVenueAddress, venueFor, venueLineParts } from '../venueFor';
 import { fmtLongSpan } from '../doItForMe';
 import { hostNameFor } from '../hostNameFor';
 import { dietCountsFor } from '../dietRows';
+import { outwardGaps } from '../outwardReady';
 
 const CASES = require('./fixtures/outwardLines.fixture.json');
 
@@ -27,6 +28,7 @@ describe.each(CASES.map((c) => [c.id, c]))('%s', (_id, c) => {
       days: fmtLongSpan(c.event),
       host: hostNameFor(c.event),
       diets: dietCountsFor(c.event),
+      gaps: outwardGaps(c.event).map((g) => g.key),
     }).toEqual(c.expect);
   });
 });

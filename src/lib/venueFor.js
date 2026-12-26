@@ -222,10 +222,11 @@ export function venueFor(event) {
   const rawName = String(ev.venue || '').trim();
   const nameIsPlace = (() => {
     if (!rawName) return null;
-    // THE TOWN ALONE (navigation re-check, 12/25/2026): the venue field repeating the record's own town ("Lisbon", a town with no
-    // state to parse) names no venue either; Bookings read it as the booked stay.
-    const town = String(ev.venueCity || ev.city || '').trim();
-    if (town.toLowerCase() === rawName.toLowerCase()) return { city: town };
+    // THE TOWN ALONE (navigation re-check, 12/25/2026): the venue field repeating a town on the record ("Lisbon", a town with no
+    // state to parse; `cityHeard` is what creation saves for one) names no venue either; Bookings read it as the booked stay.
+    // With no town field at all, a lone word stays a name: a venue may be called "Chicago". outward.py mirrors this.
+    const town = [ev.venueCity, ev.city, ev.cityHeard].map((x) => String(x || '').trim()).find((x) => x.toLowerCase() === rawName.toLowerCase());
+    if (town) return { city: town };
     try { return parseAnyLocation(rawName) || null; } catch { return null; }
   })();
   // ── "VENUE, CITY, ST" IS A TOWN TOO (2026-08-06, board, mobile seat) ──────

@@ -324,7 +324,9 @@ def venue_for(ev: dict) -> dict:
     fullAddress, townLine, displayLine."""
     ev = ev or {}
     raw = _clean(ev.get("venue"))
-    name_is_place = _parse_location(raw) if raw else None
+    # THE TOWN ALONE (venueFor.js): a venue field that only repeats a town on the record names no venue.
+    town_alone = next((t for t in (_clean(ev.get(k)) for k in ("venueCity", "city", "cityHeard")) if t and t.lower() == raw.lower()), None)
+    name_is_place = ({"city": town_alone} if town_alone else _parse_location(raw)) if raw else None
     tail = None
     if not name_is_place and raw:
         parts = [p.strip() for p in raw.split(",") if p.strip()]
@@ -349,7 +351,8 @@ def venue_for(ev: dict) -> dict:
     kind_state = "unanswered" if not kind else ("answered" if said and ev.get("venueConfirmed") and not stale else "inferred")
     from_name = name_is_place or tail or dash
     city = next((_clean(x) for x in (ev.get("venueCity"), ev.get("city")) if _plausible_city(x)), "") \
-        or (_clean(from_name.get("city")) if from_name else "")
+        or (_clean(from_name.get("city")) if from_name else "") \
+        or (_clean(ev.get("cityHeard")) if _plausible_city(ev.get("cityHeard")) else "")   # the town she typed (venueFor.js)
     state = _clean(ev.get("venueState") or ev.get("state")) or (_clean(from_name.get("state")) if from_name else "")
     street = _clean(ev.get("venueStreet"))
     name_is_street = bool(name) and bool(_STREET_LINE.match(name))

@@ -31,6 +31,7 @@ def test_the_server_gives_the_apps_lines(case):
     assert O.event_days(ev) == want["days"]
     assert O.host_name_for(ev) == want["host"]
     assert O.diet_counts_for(ev) == want["diets"]
+    assert [g["key"] for g in O.outward_gaps(ev)] == want["gaps"]     # what holds the invite is what refuses the send
 
 
 def test_a_private_home_shows_family_its_town_only():
