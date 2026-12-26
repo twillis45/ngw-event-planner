@@ -82,7 +82,7 @@ const written = () => {
   // a quoted word after ? : or || (or voiced's second argument) is a name; a quoted word compared with === is not
   const lits = [...body.matchAll(/(?:\? |: |\|\| |voiced\('[a-z]+', )'((?:[^'\\]|\\.)*)'/g)].map((m) => m[1]);
   const imported = ['../../src/lib/foodWords.js', '../../src/lib/stayWords.js', '../src/RemindersSheet.jsx']
-    .flatMap((f) => [...fs.readFileSync(new URL(f, import.meta.url), 'utf8').matchAll(/(?:FOOD_LABEL|REMINDERS_LABEL|door:) *=? *'([^']+)'/g)].map((m) => m[1]));
+    .flatMap((f) => [...fs.readFileSync(new URL(f, import.meta.url), 'utf8').matchAll(/(?:FOOD_LABEL|REMINDERS_LABEL|door:) *=? *'([^']+)'/g)].map((m) => m[1]).slice(0, 1));   // one each; stayWords: the group's door, which titles the sheet
   return [...new Set([...lits, ...imported])];
 };
 
@@ -95,7 +95,7 @@ for (const [w, h] of SIZES)
     try {
       await boot(page, PARTY);
       await openSectionByName(page, 'Calendar', { settle: 600 }); await sheetSettled(page);
-      const cut = await page.evaluate((list) => { const t = document.querySelector('.sheet #sheet-title'); return list.filter((n) => { t.textContent = n; return t.scrollWidth > t.clientWidth + 1; }).map((n) => `${n} (${t.scrollWidth} of ${t.clientWidth})`); }, names);
+      const cut = await page.evaluate((list) => { const t = document.querySelector('.sheet #sheet-title'); return list.flatMap((n) => { t.textContent = n; return t.scrollWidth > t.clientWidth + 1 ? [`${n} (${t.scrollWidth} of ${t.clientWidth})`] : []; }); }, names);
       console.log(`CENSUS ${w}: ${names.length} names, cut: ${JSON.stringify(cut)}`);
       expect(cut).toEqual([]);
     } finally { await ctx.close(); }
