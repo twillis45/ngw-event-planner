@@ -51,6 +51,7 @@ is documented rather than silently assumed — see
 docs/security/AI_PROXY_AND_DOCUMENT_FETCH_SECURITY.md.
 """
 
+import asyncio
 import ipaddress
 import logging
 import socket
@@ -113,7 +114,10 @@ def _ip_is_public(ip: ipaddress._BaseAddress) -> bool:
 async def _resolve_all(host: str) -> Sequence[ipaddress._BaseAddress]:
     """Resolve a hostname to every address it currently answers with."""
     try:
-        infos = socket.getaddrinfo(host, 443, proto=socket.IPPROTO_TCP)
+        # The loop's resolver, so a slow name delays its own request only.
+        infos = await asyncio.wait_for(
+            asyncio.get_running_loop().getaddrinfo(host, 443, proto=socket.IPPROTO_TCP),
+            DEFAULT_TIMEOUT.connect)
     except Exception as exc:            # NXDOMAIN, timeout, no such host
         log.info("safe_fetch: DNS failure for %s: %s", host, exc)
         raise SafeFetchError("That address could not be resolved.", 400)
