@@ -43,6 +43,11 @@ export const readScreen = (names) => {
   // the keys that ride the name's line (+ and ⋯), and Next step's parts bar, are on top where they stand: a plate or a scroller that clips or covers them hides them
   const hidden = [...document.querySelectorAll('.view > .ltrow :is(.ic, button), .board[data-shell-view="next"] > .neu-dn-prog button')].filter((k) => { const r = k.getBoundingClientRect(); if (!r.width || !vis(k) || r.top >= innerHeight || r.bottom <= 0) return false;
     const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !(h && (k.contains(h) || h.contains(k) && h.closest('button'))); }).map((k) => (k.getAttribute('aria-label') || k.textContent).trim());
+  // Next step's parts bar is a row of its question card: nothing it draws runs past the card's sides
+  const bar = [...document.querySelectorAll('.board[data-shell-view="next"] > .neu-dn-prog')].filter(vis)[0]; const card = document.querySelector('.board[data-shell-view="next"] > .hero > .escreen'); const past = [];
+  if (railShown && bar && card) { const c = card.getBoundingClientRect(); const drawn = [bar, ...bar.querySelectorAll('*')].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
+    const l = Math.min(...drawn.map((r) => r.left)); const r = Math.max(...drawn.map((r) => r.right));
+    if (l < c.left - 1 || r > c.right + 1) past.push(`the parts bar (${Math.round(l)}..${Math.round(r)}) runs past its card (${Math.round(c.left)}..${Math.round(c.right)})`); }
   // no key in a header stands on the header's own name (the pencil did, inside the plate two days after)
   const boxes = (e) => [...e.getClientRects()]; const crosses = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
   const crossed = [...document.querySelectorAll('.tt-head')].flatMap((h) => { const names = [...h.querySelectorAll('.tt-name')].filter(vis).flatMap(boxes);
@@ -94,7 +99,7 @@ export const readScreen = (names) => {
   document.adoptedStyleSheets = document.adoptedStyleSheets.filter((a) => a !== sheet);
   const over = onTop.flatMap((u, i) => onTop.slice(i + 1).filter((v) => !u.el.contains(v.el) && !v.el.contains(u.el) && Math.min(u.b.right, v.b.right) - Math.max(u.b.left, v.b.left) > 1.5 && Math.min(u.b.bottom, v.b.bottom) - Math.max(u.b.top, v.b.top) > 1.5)
     .map((v) => `"${u.what}" (${Math.round(u.b.top)}..${Math.round(u.b.bottom)}) and "${v.what}" (${Math.round(v.b.top)}..${Math.round(v.b.bottom)}) are printed over each other`));
-  return { over, hidden, crossed, loose, cut, cutNames, nameEnd, vw: innerWidth, next: !!document.querySelector('.board[data-shell-view="next"] .escreen'), tokens, rail: railShown ? { top: rb.top, right: rb.right } : null, plates, title };
+  return { past, over, hidden, crossed, loose, cut, cutNames, nameEnd, vw: innerWidth, next: !!document.querySelector('.board[data-shell-view="next"] .escreen'), tokens, rail: railShown ? { top: rb.top, right: rb.right } : null, plates, title };
 };
 
 const near = (a, b) => Math.abs(a - b) <= 1;
@@ -102,7 +107,7 @@ const n = Math.round;
 
 /** The misses on one screen, as words. `line` is the title line of the reference screen (only without the sidebar). */
 export const misses = (s, line) => {
-  const out = [...s.over, ...s.hidden.map((k) => `the key "${k}" is covered`), ...s.crossed.map((k) => `the key "${k}" sits on the event's name`), ...s.loose, ...s.cut.map((k) => `the key "${k}" runs off the top`), ...s.cutNames.map((k) => `the page's name "${k}" is cut`)]; const t = s.tokens;
+  const out = [...s.past, ...s.over, ...s.hidden.map((k) => `the key "${k}" is covered`), ...s.crossed.map((k) => `the key "${k}" sits on the event's name`), ...s.loose, ...s.cut.map((k) => `the key "${k}" runs off the top`), ...s.cutNames.map((k) => `the page's name "${k}" is cut`)]; const t = s.tokens;
   if (s.vw >= 1024) {
     if (!s.rail) return ['no sidebar'];
     if (!s.plates.length) return ['no plate'];
