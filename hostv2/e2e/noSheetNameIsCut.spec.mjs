@@ -28,10 +28,11 @@ const boot = async (page, e, query = '') => {
 };
 
 // The real doors. Each leaves one sheet open.
+// "Reconfirm your vendors" has no door to press here: its banner (.sweepcard) is display:none at 390, 820 and 1440 in the depth look
+// (measured 12/26/2026, the same before the column rule). It is the same sheet as "confirm every booking"; its name is in the census below.
 const SHEETS = [
   ['reminders', PARTY, '', async (page) => { await goToStage(page, 'The Day'); await page.locator('[data-open-remind]').click(); }],
   ['confirm every booking', TRIP, '', async (page) => { await openSectionByName(page, 'Your checklist'); await sheetSettled(page); await (await checklistStepAction(page, 'Reconfirm each booking')).click(); }],
-  ['reconfirm your vendors', { ...TRIP, date: dateIn(2), endDate: dateIn(4) }, '', async (page) => { await goToStage(page, 'Your plan'); await page.locator('.sweepcard').getByRole('button', { name: 'Draft a reconfirm for each' }).click(); }],
   ['calendar', PARTY, '', async (page) => { await openSectionByName(page, 'Calendar', { settle: 600 }); }],
   ['ask', PARTY, '', async (page) => { await openSectionByName(page, 'Ask No Guesswork', { settle: 600 }); }],
   ['co-hosts', PARTY, '', async (page) => { await openSectionByName(page, 'Co-hosts', { settle: 600 }); }],
