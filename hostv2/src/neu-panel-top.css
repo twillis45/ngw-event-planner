@@ -235,6 +235,10 @@
 .stagewrap[data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > :not(.listpane){ flex:1 1 0 !important; }
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > .listpane .view{ padding:var(--neu-sp-pad) !important; }
 .stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > .listpane[data-sn-host] .view{ padding-top:0 !important; }
+/* the + and ⋯ keys ride the name's line, above the list's scroller: held by the plate, the scroller cannot clip them */
+.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > .listpane[data-sn-host]{ position:relative; }
+.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > .listpane[data-sn-host] .view{ position:static !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > .listpane[data-sn-host] .view > .ltrow{ position:absolute !important; top:0; right:var(--neu-sp-pad); }
 .stagewrap[data-neu][data-rail="1"] .gk[data-guests-kit] .listpane::before{ display:none !important; }
 /* People you're hiring: the list and the one opened beside it take the same two columns */
 .stagewrap[data-neu][data-neu][data-neu]:is([data-parts-beside="vendors"], [data-parts-beside="messages"])[data-rail="1"]{ --col-off:calc((100vw - min(100vw, var(--neu-sz-stageMax))) / 2);
@@ -287,8 +291,12 @@
 @media (max-width:600px){ .stagewrap[data-neu][data-neu]:not([data-rail="1"]) .app > .content:has(> section.neu-af){ padding-top:calc(var(--neu-col-head) - var(--neu-sp-gapRow)) !important; } }
 /* Messages has no card of its own: the page is its plate */
 .stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part .view[data-view="messages"] > section{ box-sizing:border-box; padding:var(--neu-sp-pad); border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); max-width:none !important; margin:0 !important; }
-/* Updates and questions beside the guests' replies: the same two plates */
-.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .tablet.split:has(> .view.updates){ box-sizing:border-box; padding:var(--neu-panel-top) var(--neu-col-x) !important; gap:var(--neu-sp-gapWide) !important; left:0 !important; }
-.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .tablet.split:has(> .view.updates) > *{ box-sizing:border-box; min-width:0; padding:var(--neu-sp-pad) !important; border:0 !important; border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); }
-.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .tablet.split:has(> .view.updates) > :first-child{ flex:0 0 var(--neu-col-first) !important; width:auto !important; }
-.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .tablet.split > .view.updates{ flex:1 1 0 !important; width:auto !important; }
+/* Updates and questions beside the guests' replies (GuestsKitV2's .gk-ga-split): the same two plates */
+.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .tablet.split:has(.gk-ga-split){ left:0 !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .gk-ga-split{ box-sizing:border-box; padding:var(--neu-panel-top) var(--neu-col-x) !important; gap:var(--neu-sp-gapWide) !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .gk-ga-split > *{ box-sizing:border-box; min-width:0; max-width:none !important; margin:0 !important; border:0 !important; border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); }
+.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .gk-ga-split > :not([data-sn-host]){ padding:var(--neu-sp-pad) !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .gk-ga-split > [data-sn-host]{ padding-inline:var(--neu-sp-pad) !important; padding-bottom:var(--neu-sp-pad) !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .gk-app:has(.gk-ga-split)::before{ display:none; }
+.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .gk-ga-split > :first-child{ flex:0 0 var(--neu-col-first) !important; width:auto !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .gk-ga-split > .view{ flex:1 1 0 !important; width:auto !important; }
