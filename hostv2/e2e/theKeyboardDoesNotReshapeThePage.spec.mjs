@@ -71,3 +71,72 @@ test('create on a phone: the box being typed in and the key are both in sight, k
       } finally { await ctx.close(); }
   });
 });
+
+// ── A TURN WITH THE KEYBOARD OPEN, IN EVERY ORDER ────────────────────────────
+// The first turn lands on a width this page has never seen without a keyboard.
+const SIDES = { up: { w: 834, h: 1210, kb: 788 }, side: { w: 1210, h: 834, kb: 430 } };
+const TURNS = [['up', 'side', 'up', 'side'], ['side', 'up', 'side', 'up']];
+const shapeOf = (page) => page.evaluate(() => { const s = document.querySelector('.stagewrap'); return `${s.dataset.shell} tall=${s.dataset.tall} rail=${s.dataset.rail}`; });
+const venueBox = (page) => page.locator('input[data-venue-field]').filter({ visible: true }).first();
+const openAt = (browser, side) => open(browser, { vp: { name: side, w: SIDES[side].w, h: SIDES[side].h, touch: true }, ev: PLAN(NO_PLACE), today: TODAY, skipCalm: true });
+test('a turn with the keyboard open, in every order: the page takes the shape of the way it is held', async ({ browser }) => {
+  test.setTimeout(150_000);
+  // The shape each way up is the full-height page's; the box's width is that of a keyboard opened that way up, the same way,
+  // with no turn before it (a short sideways screen whose layout shrinks has its own rules for the box).
+  const wanted = {};
+  for (const mode of ['resize', 'overlay']) for (const side of Object.keys(SIDES)) {
+    const { w, h, kb } = SIDES[side];
+    const { ctx, page } = await openAt(browser, side);
+    await page.waitForTimeout(500);
+    const shape = await shapeOf(page);
+    await venueBox(page).focus();
+    await keyboard(page, { w, h }, mode, kb);
+    wanted[`${mode} ${side}`] = { shape, width: (await venueBox(page).boundingBox()).width };
+    await ctx.close();
+  }
+  for (const mode of ['resize', 'overlay']) for (const order of TURNS) await test.step(`${mode}: ${order.join(' → ')}`, async () => {
+    const { ctx, page } = await openAt(browser, order[0]);
+    try {
+      await page.waitForTimeout(500);
+      await venueBox(page).focus();
+      for (const [i, side] of order.entries()) {
+        const { w, h, kb } = SIDES[side];
+        const vp = { w, h };
+        if (i) await page.setViewportSize({ width: w, height: mode === 'resize' ? kb : h });
+        await keyboard(page, vp, mode, kb);
+        const at = `${order.slice(0, i + 1).join(' → ')}`;
+        await expect.configure({ soft: true }).poll(() => shapeOf(page), { message: at }).toBe(wanted[`${mode} ${side}`].shape);
+        expect.soft(await page.evaluate(() => document.documentElement.hasAttribute('data-kb')), `${at}: the keyboard is still up`).toBe(true);
+        expect.soft((await venueBox(page).boundingBox()).width, `${at}: the address box`).toBeCloseTo(wanted[`${mode} ${side}`].width, 0);
+      }
+    } finally { await ctx.close(); }
+  });
+});
+
+// ── A SENTENCE TALLER THAN THE ROOM ──────────────────────────────────────────
+const TALL = `${SENTENCES.long}. `.repeat(4).trim();
+test('create with a very long sentence: the line being typed is in sight and the key never lies over the box', async ({ browser }) => {
+  test.setTimeout(150_000);
+  for (const [w, h, visible] of [[360, 640, 340], [844, 390, 200], [844, 390, 260], [844, 390, 300]]) for (const mode of ['resize', 'overlay']) for (const sentence of [SENTENCES.long, TALL]) await test.step(`${w}x${h} → ${visible} ${mode}, ${sentence.length} characters`, async () => {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    try {
+      await page.goto('./?elegant=1&neu=1&noanalytics=1');
+      await page.getByRole('button', { name: 'Start my event' }).first().click();
+      await settled(page);
+      const field = page.locator('#smart-text-input');
+      await field.focus();
+      await keyboard(page, { w, h }, mode, visible);
+      await field.fill(sentence.slice(0, -3));
+      await field.press('End');
+      await field.pressSequentially(sentence.slice(-3));
+      await frames(page);
+      const m = await field.evaluate((el) => {
+        const f = el.getBoundingClientRect(); const b = document.querySelector('.create-submitbar').getBoundingClientRect();
+        return { top: f.top, bottom: f.bottom, barTop: b.top, barBottom: b.bottom };
+      });
+      expect.soft(m.bottom, `the box ends in sight (${Math.round(m.top)}..${Math.round(m.bottom)})`).toBeLessThanOrEqual(visible + 0.5);
+      expect.soft(Math.min(m.bottom, m.barBottom) - Math.max(m.top, m.barTop), 'the bar over the box, px').toBeLessThanOrEqual(0.5);
+    } finally { await ctx.close(); }
+  });
+});

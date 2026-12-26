@@ -17,8 +17,15 @@
 // A BAR PINNED TO THE FOOT YIELDS TO THE FIELD (owner, 12/25/2026: the Create
 // button covered the box being typed in). A bar marked data-kb-pin pins, while
 // the keyboard is up, only as far down as its key (data-kb-key): its notes hang
-// below the edge. Where the field and that part do not both fit, the bar goes
-// back into the page's flow until the keyboard closes. Measured, no pixel written.
+// below the edge. If what stays pinned would still lie over the field, the bar
+// goes back into the page's flow until the keyboard closes. Measured on the
+// page, no pixel written.
+//
+// A FIELD TALLER THAN THE ROOM shows its end while she types at the end; typing
+// higher up, the browser's own caret scrolling is left alone.
+//
+// A TURN WITH THE KEYBOARD UP lands on a width with no height on record. The
+// screen's other side, the width it was just turned from, stands for it.
 //
 // Nothing changes on blur: a tap on a suggestion blurs the field first, and a
 // layout that moved then would move the row out from under the finger. The
@@ -46,32 +53,45 @@ export function watchKeyboardSight(win = typeof window === 'undefined' ? null : 
   const doc = win.document;
   const root = doc.documentElement;
   const tallest = new Map();   // visible height, per viewport width, with no keyboard
+  let lastWidth = 0;
   let watched = null;          // the block around the focused field (its suggestions live in it)
 
   const vv = () => win.visualViewport;
   const zoomed = () => !!vv() && Math.abs((vv().scale || 1) - 1) > 0.01;   // a pinch zoom is her own choice
   const visible = () => (vv() ? vv().height : win.innerHeight);
 
-  // How far each pinned bar sinks, and the room the field leaves for what stays pinned.
-  function yieldBars(el) {
+  const bars = () => doc.querySelectorAll('[data-kb-pin]');
+  const freeBars = () => bars().forEach((b) => { b.style.removeProperty('--kb-tail'); b.style.position = ''; });
+  const show = (el, block) => el.scrollIntoView({ block, inline: 'nearest' });
+  // Pin each bar only as far as its key, and leave the field that much room.
+  function pinToKey(el) {
+    freeBars();
     el.style.scrollMarginBottom = '';
-    for (const bar of doc.querySelectorAll('[data-kb-pin]')) {
-      bar.style.position = '';
-      if (bar.contains(el) || win.getComputedStyle(bar).position !== 'sticky') continue;
+    for (const bar of bars()) {
       const key = bar.querySelector('[data-kb-key]');
-      const tail = key ? bar.getBoundingClientRect().bottom - key.getBoundingClientRect().bottom : 0;
-      const pinned = bar.offsetHeight - tail;
-      const fits = !!key && el.offsetHeight + pinned <= visible();
-      if (!fits) { bar.style.position = 'static'; continue; }   // back into the page's own flow, where it covers nothing
+      if (!key || bar.contains(el) || win.getComputedStyle(bar).position !== 'sticky') continue;
+      const tail = bar.getBoundingClientRect().bottom - key.getBoundingClientRect().bottom;
       bar.style.setProperty('--kb-tail', `${tail}px`);
-      el.style.scrollMarginBottom = `${pinned}px`;
+      el.style.scrollMarginBottom = `${bar.offsetHeight - tail}px`;
     }
   }
+  const covers = (bar, el) => {
+    const b = bar.getBoundingClientRect(); const f = el.getBoundingClientRect();
+    return Math.min(b.bottom, f.bottom) - Math.max(b.top, f.top) > 0.5;
+  };
   function center() {
     const el = doc.activeElement;
     if (!root.hasAttribute(KEYBOARD_ATTR) || !isTextField(el)) return;
-    yieldBars(el);
-    el.scrollIntoView({ block: 'center', inline: 'nearest' });
+    pinToKey(el);
+    show(el, 'center');
+    const over = [...bars()].filter((bar) => !bar.contains(el) && covers(bar, el));
+    if (over.length) {
+      over.forEach((bar) => { bar.style.position = 'static'; });   // the page's own flow, where it covers nothing
+      el.style.scrollMarginBottom = '';
+      show(el, 'center');
+    }
+    const atEnd = !el.value || el.selectionEnd === el.value.length;
+    if (atEnd && el.getBoundingClientRect().bottom > (vv() ? vv().offsetTop : 0) + visible() + 0.5) show(el, 'end');
   }
   const later = () => win.requestAnimationFrame(center);
   const grown = win.ResizeObserver ? new win.ResizeObserver(later) : null;
@@ -80,12 +100,15 @@ export function watchKeyboardSight(win = typeof window === 'undefined' ? null : 
     if (zoomed()) return;
     const width = root.clientWidth;
     const h = visible();
+    // A turn with the keyboard up (see the header): the old width is this way up's height.
+    if (lastWidth && width !== lastWidth && !tallest.has(width) && root.hasAttribute(KEYBOARD_ATTR)) tallest.set(width, lastWidth);
+    lastWidth = width;
     tallest.set(width, Math.max(tallest.get(width) || 0, h));
     const el = doc.activeElement;
     const up = isTextField(el) && h < tallest.get(width) * (1 - KEYBOARD_SHARE);
     const cover = up && vv() ? Math.max(0, root.clientHeight - (vv().offsetTop + h)) : 0;
-    root.toggleAttribute(KEYBOARD_ATTR, up);
-    if (!up) doc.querySelectorAll('[data-kb-pin]').forEach((b) => { b.style.removeProperty('--kb-tail'); b.style.position = ''; });
+    if (up) root.setAttribute(KEYBOARD_ATTR, String(tallest.get(width)));
+    else { root.removeAttribute(KEYBOARD_ATTR); freeBars(); }
     if (cover) root.style.setProperty('--kb-cover', `${cover}px`); else root.style.removeProperty('--kb-cover');
     const block = up ? el.closest('[data-kb-block]') || el.parentElement : null;
     if (grown && block !== watched) {
@@ -101,7 +124,7 @@ export function watchKeyboardSight(win = typeof window === 'undefined' ? null : 
   // Focus moved while the keyboard is already up (Next on the keyboard, or a tap on the field below).
   doc.addEventListener('focusin', (e) => { if (isTextField(e.target)) sync(); });
   // A pinned bar can appear or grow with what she types (the Create key arrives with the first word).
-  doc.addEventListener('input', () => { if (doc.querySelector('[data-kb-pin]')) later(); });
+  doc.addEventListener('input', () => { if (bars().length) later(); });
   sync();
   return { sync };
 }
