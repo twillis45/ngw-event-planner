@@ -16,7 +16,7 @@
 // { text, joinedAssurance } when it speaks.
 
 import { lateSubjectLine } from './nextStepWords';
-import { overBudgetClause } from './budgetCopy';
+import { expectedOverClause } from './budgetCopy';
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -32,12 +32,11 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
  *                              decision board's count.
  * @param compressed            the plan has less runway than usual
  * @param overBy                dollars the expected cost is over the budget
- * @param spentOverBy           dollars really spent over it (budgetCopy budgetOver gives both)
  * @param heroIsBudget          the hero is the budget itself: it already says so
  * @param solemn                a solemn event: no count of late decisions
  * @param fmt                   money formatter
  */
-export function heroStatusLine({ heroIsLateStep, heroSpeaksThisOverdue, heroIsBudget, assurance, overdueDecisions, heroLate, compressed, overBy, spentOverBy, solemn, fmt } = {}) {
+export function heroStatusLine({ heroIsLateStep, heroSpeaksThisOverdue, heroIsBudget, assurance, overdueDecisions, heroLate, compressed, overBy, solemn, fmt } = {}) {
   const slips = [];
   const od = Number(overdueDecisions) || 0;
   if (heroLate !== undefined) {
@@ -48,8 +47,8 @@ export function heroStatusLine({ heroIsLateStep, heroSpeaksThisOverdue, heroIsBu
     slips.push(od === 1 ? 'one decision slid past its date' : 'a few decisions slid past their dates');
   }
   if (compressed) slips.push('the date is close');
-  const over = heroIsBudget ? null : overBudgetClause({ overBy, spentOverBy }, { amount: fmt || ((n) => `$${Math.round(n)}`) });
-  if (over) slips.push(over);
+  const over = Number(overBy) || 0;
+  if (over > 0 && !heroIsBudget) slips.push(expectedOverClause(fmt ? fmt(over) : `$${Math.round(over)}`));
   // Withheld, not empty: a late step must not get the calm "All quiet" line either.
   if (heroIsLateStep) return { text: null };
   // The assurance takes the line's place only where there was a line: with
