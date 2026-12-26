@@ -400,13 +400,19 @@ for (const state of STATES) {
           const r = el.getBoundingClientRect();
           return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
         };
-        // PINNED means pinned: on a phone or a tall iPad the weather pill sits
-        // inline in the header's date line (.tt-wx-slot) and scrolls away with
-        // the page (aTallIPadGetsItsOwnBoard: "nothing floats"), so it is not a
-        // layer that can cover content. Counting it read a header 1,400px above
-        // the screen as the pinned top (11/26/2026, once indoor-or-outdoor rain
-        // began raising the pill).
-        const pinnedEl = (sel) => [...document.querySelectorAll(sel)].find((e) => !e.closest('.tt-wx-slot')) || null;
+        // PINNED means pinned. An element that rides the .app scroller (no
+        // fixed or sticky box between it and the scroller) scrolls away with the
+        // page and can cover nothing. The weather pill is inline like that in the
+        // header's date line (.tt-wx-slot) and in the wide board's .wx-band;
+        // counting it read a pill above the screen as the pinned top (11/26/2026
+        // on the phone, 12/26/2026 on Game Night T-2, -140 to -768px).
+        const rides = (el) => {
+          const scroller = el.closest('.app');
+          if (!scroller) return false;
+          for (let n = el; n && n !== scroller; n = n.parentElement) if (['fixed', 'sticky'].includes(getComputedStyle(n).position)) return false;
+          return true;
+        };
+        const pinnedEl = (sel) => [...document.querySelectorAll(sel)].find((e) => !rides(e)) || null;
         const layers = ['.next-bar', '.wxpill', '.dock'].map(s => [s, vis(pinnedEl(s))]).filter(([, r]) => r);
         const overlaps = [];
         for (let i = 0; i < layers.length; i++) for (let j = i + 1; j < layers.length; j++) {
