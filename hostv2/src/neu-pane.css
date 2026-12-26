@@ -1,0 +1,66 @@
+/* ─── THE QUIET UPRIGHT IPAD (owner 12/26/2026, "Approve the quiet iPad version"; UX_13 §1) ─────────────────────────────
+   601 to 1023 wide, held upright: one pane. The shell says which screen that is (data-shell="pane"; NeuIpadP.jsx holds the
+   one width), so this file asks no width of its own. Behind ?neu=1 only. The pane's bar holds the menu key (amber dot when
+   something is late), the place and the plan's name, and the one lit key. Next step is the question, its answers, "How we got
+   these" and, only when the pick is under the plan's cost, one amber line ("Keep warning", 12/26/2026); the middle stays
+   open. The side view is the sidebar's own card (neu-vp-shell.css draws it for both shells: the stage says data-card when it wears it), floating over a dimmed page.
+   ONE SOURCE: every size, space and radius is a --neu-* token; the only literal sizes are 1px and 2px edges. */
+
+/* ── THE PANE'S BAR ── */
+[data-neu][data-neu][data-shell="pane"] > .shell-panebar-top{ gap:var(--neu-sp-stack); min-height:0; border:0; background:var(--neu-c-page);
+  padding:calc(var(--neu-sp-pad) + env(safe-area-inset-top, 0px)) max(var(--neu-sp-stageX), env(safe-area-inset-right, 0px)) var(--neu-sp-gap) max(var(--neu-sp-stageX), env(safe-area-inset-left, 0px)); }
+[data-neu][data-neu][data-shell="pane"] .shell-menu{ position:relative; width:var(--neu-sz-tap); height:var(--neu-sz-tap); border-radius:var(--neu-r-key); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink2); }
+[data-neu][data-neu][data-shell="pane"] .shell-menu:active{ box-shadow:var(--neu-press); }
+[data-neu][data-neu][data-shell="pane"] .shell-pane-t{ font-size:var(--neu-ty-stat); line-height:1.25; color:var(--neu-c-ink); }
+[data-neu][data-neu][data-shell="pane"] .shell-pane-plan{ font-size:var(--neu-ty-lead); color:var(--neu-c-muted); }
+[data-neu][data-neu][data-shell="pane"] > .shell-panebar .shell-cta .cta:not(.ghost){ min-height:var(--neu-sz-tap); padding-inline:var(--neu-sp-pad); border-radius:var(--neu-r-key); font-size:var(--neu-ty-stat); background:var(--neu-c-key-face); color:var(--neu-c-ink); box-shadow:var(--neu-lit); }
+/* the room a key has round it on a card (styles.css: the budget key's foot, a row of keys' top) moved it off the menu button's line in the bar */
+[data-neu][data-neu][data-shell="pane"] > .shell-panebar .shell-cta:has(> [data-budget-plan]){ padding-bottom:0; }
+[data-neu][data-neu][data-shell="pane"] > .shell-panebar .shell-cta > .actions-row{ margin-top:0; }
+
+/* ── NEXT STEP: THE QUESTION AND ITS ANSWERS, AT THE TOP OF THE PANE ── */
+[data-neu][data-neu][data-shell="pane"] > .app > .content:has(> .board[data-shell-view="next"]){ display:flex; flex-direction:column; min-height:100%; box-sizing:border-box; padding:0 var(--neu-sp-stageX); }
+[data-neu][data-neu][data-shell="pane"] .board[data-shell-view="next"]{ box-sizing:border-box; width:100%; max-width:var(--neu-sz-measure); margin-inline:auto; padding:0; }
+/* a third of the free room over the question, the rest under it (the approved picture): shares of what is left, never a height */
+[data-neu][data-neu][data-shell="pane"] > .app > .content:has(> .board[data-shell-view="next"])::before{ content:''; flex:1 1 0; }
+[data-neu][data-neu][data-shell="pane"] > .app > .content:has(> .board[data-shell-view="next"])::after{ content:''; flex:3 1 0; }
+/* the name, the date, the progress and the parts line are the bar's and the side view's */
+[data-neu][data-neu][data-shell="pane"] .board[data-shell-view="next"] .escreen > :is(.tt-head, .tt-rib, .ev-eyebrow){ display:none !important; }
+[data-neu][data-neu][data-shell="pane"]:has(.board[data-shell-view="next"]) .shell-keys{ display:none; }
+/* one door to the other calls: the side view's (Then, in order; the Calls tile), as the wide board hides the card's own link beside its panel's */
+[data-neu][data-neu][data-shell="pane"] .board[data-shell-view="next"] [data-calls-link]{ display:none !important; }
+/* upright is one column, so the headline is the board's full size, not the landscape panes' (neu-dn.css, under 1280) */
+[data-neu][data-neu][data-shell="pane"] .board[data-shell-view="next"] .escreen{ --neu-ty-dnAskIL:var(--neu-ty-dnAskD); }
+/* no plate round them: the question stands on the page */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"] .board[data-shell-view="next"] .escreen .hzone{ text-align:center; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"] .board[data-shell-view="next"] .escreen .eanswer .hero-card{ margin:0; padding:0; border:0; border-radius:0; background:none; box-shadow:none; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"] .board[data-shell-view="next"] .escreen .optlist .optrow{ min-height:var(--neu-sz-cta); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"] .board[data-shell-view="next"] .escreen .excl-fold > summary{ justify-content:center; text-align:center; }
+/* the card keeps room at the right of its title for a corner key it does not draw here; a centered title sat left of the question */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"] .board[data-shell-view="next"] .escreen .eanswer .hero-card h3{ padding-right:0; }
+/* one amber line when the pick is under the plan's cost */
+[data-neu][data-neu][data-shell="pane"] .board [data-budget-under]{ color:var(--neu-c-warn); text-align:center; }
+/* the answers: one row each, the per-head beside the amount on the picked one only (the others' are behind How we got these) */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"] .board[data-shell-view="next"] .escreen .optlist .optsub{ flex-direction:row-reverse; align-items:baseline; gap:var(--neu-sp-gap); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"] .board[data-shell-view="next"] .optlist .optrow[aria-checked="false"] .optper{ display:none; }
+
+/* ── THE SIDE VIEW: THE SIDEBAR'S CARD, FLOATING ── (heavier than the card's own rules in neu-vp-shell.css) */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"] > .srail{
+  top:var(--neu-sp-sideInX); bottom:var(--neu-sp-sideInX); left:var(--neu-sp-sideInX); width:calc(var(--neu-sz-sideD) + var(--neu-sp-dockSide)); max-width:calc(100% - 2 * var(--neu-sp-sideInX));
+  padding:var(--neu-sp-sideInY) var(--neu-sp-sideInX); border-radius:var(--neu-r-card); overflow-y:auto; transform:translateX(calc(-100% - var(--neu-sp-stageX))); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"][data-shellmenu="1"] > .srail{ transform:none; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"] > .srail .srail-head{ display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:center; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"] > .srail .srail-find{ grid-column:1 / -1; grid-row:2; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"] > .srail .srail-close{ grid-column:2; grid-row:1; width:var(--neu-sz-tap); height:var(--neu-sz-tap); justify-content:center; padding:0; border-radius:var(--neu-r-key); box-shadow:var(--neu-raise-sm); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"] > .srail .srail-find{ background:none; box-shadow:none; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"] > .srail .srail-kbd{ display:none; }
+/* the places lose the desktop's carve on the others; today and what comes next sit between two hairlines */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"] > .srail .srail-g{ flex:0 0 auto; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"] > .srail .srail-now{ padding-top:var(--neu-sp-gap); border-top:1px solid var(--neu-c-line); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"] > .srail .srail-now .srail-row{ min-height:var(--neu-sz-tap); padding:0 var(--neu-sp-gapRow); border-radius:var(--neu-r-row); background:none; box-shadow:none; color:var(--neu-c-ink2); font-size:var(--neu-ty-body); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"] > .srail .srail-n{ color:var(--neu-c-muted); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"] > .srail .srail-n.is-late{ color:var(--neu-c-warn); }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"] > .srail .srail-prog .srail-n{ margin-left:auto; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"] > .srail .srail-prog{ display:flex; align-items:center; gap:var(--neu-sp-gapTight); }
+/* the picture draws no key to the lights here; each key still says its state to a screen reader, and Your plan draws the legend */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"] > .srail .srail-legend{ display:none; }

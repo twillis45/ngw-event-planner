@@ -44,8 +44,10 @@ export function useKitBox() {
   useEffect(() => {
     const read = () => {
       const r = document.querySelector('.srail');
-      const rail = r && getComputedStyle(r).display !== 'none' ? r.getBoundingClientRect() : null;
       const w = document.querySelector('.stagewrap');
+      // One pane and a menu button (601 to 1023 upright): the side view floats over the page and is never a column, open or closing
+      // (owner 12/26/2026: a part opened from its own tile started 336px in).
+      const rail = r && getComputedStyle(r).display !== 'none' && !(w && w.getAttribute('data-shell') === 'pane') ? r.getBoundingClientRect() : null;
       // A scaled phone silhouette is the layer's own containing block: no inset.
       const f = w && getComputedStyle(w).transform === 'none' ? w.getBoundingClientRect() : null;
       const inset = f ? {

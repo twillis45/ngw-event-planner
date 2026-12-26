@@ -32,7 +32,8 @@ for (const vp of [D, IL]) {
     const month = await rect(page.locator('[data-neu-cal-month-plate]'));
     const rail = await rect(page.locator('[data-neu-cal-rail-plate]'));
     expect(month.x + month.w, 'the month leads on the left, the rail is the right-hand column').toBeLessThan(rail.x);
-    expect(Math.abs(rail.w - Math.min(TOK.size.rail, (month.w + rail.w + TOK.space.plate) * 0.44)), 'the rail plate is the token width, never past 44%').toBeLessThanOrEqual(1);
+    // owner 12/25/2026, ONE CONTENT COLUMN ("ALL columns go into place"): replaces the 12/12 token rail. The month is the first column.
+    expect(Math.abs(month.w - Math.min(TOK.size.colMain, (month.w + rail.w) / 2)), 'the month is the first column: colMain, never past half the row').toBeLessThanOrEqual(1);
     expect(rail.x - (month.x + month.w), 'the plates keep one gap').toBe(TOK.space.plate);
     expect(await css(page.locator('[data-neu-cal-month-plate]'), 'borderTopLeftRadius')).toBe(TOK.radius.plate + 'px');
     expect(await css(page.locator('[data-neu-cal-month-plate]'), 'paddingLeft'), 'a plate keeps 24px inside').toBe(TOK.space.pad + 'px');
@@ -42,8 +43,8 @@ for (const vp of [D, IL]) {
     await expect(page.locator('[data-cal-month]')).toBeVisible();
     const cell = await rect(page.locator('.cal-cell').first());
     expect(cell.h).toBe(TOK.size.dayCell);
-    if (vp.name === 'D') expect(cell.w, 'a day is the token size').toBe(TOK.size.dayCell);
-    else expect(cell.w, 'on the narrower iPad plate a day gives way, never past the token').toBeLessThanOrEqual(TOK.size.dayCell);
+    // A day gives way on the narrower plate, never past the token and never under 36, on the desktop as on the iPad (owner 12/26/2026, ruling 3: 52 at 1440 since the 470px middle plate).
+    expect(cell.w, 'a day is never past the token').toBeLessThanOrEqual(TOK.size.dayCell);
     expect(cell.w).toBeGreaterThanOrEqual(36);
     const cols7 = await page.locator('[data-cal-month] .cal-row').nth(1).locator('.cal-cell').evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().left))).size);
     expect(cols7).toBe(7);

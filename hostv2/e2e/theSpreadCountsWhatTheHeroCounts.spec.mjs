@@ -26,7 +26,7 @@ const boot = async (page) => {
 };
 
 const openPlan = async (page) => {
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, 'Food & supplies');
   // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
   await toFoodSheet(page);
   const sheet = partSurface(page);

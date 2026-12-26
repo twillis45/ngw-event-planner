@@ -26,12 +26,16 @@ const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewports, 390x844 and 360x780 (no sheet name is cut; Done closes it from the back line; owner 12/26/2026).
+  '**/noSheetNameIsCut.spec.mjs',
   // Its own viewports, 390x844, 820x1180 and 690x1000 (a drinks step lands on the drink rows; 12/25/2026).
   '**/aDrinksStepLandsOnTheDrinkRows.spec.mjs',
   // Its own viewports, 768x1024 and 1194x834 (the idle face names Next step's job and turns over at midnight; owner 12/25/2026).
   '**/theIdleFaceReadsTheNextStep.spec.mjs',
   // Its own viewports, 360x640, 390x844 and 820x1180 (the stay form: a backup name does not crash it and Find stays on screen; 12/25/2026).
   '**/theStayFormFitsAndSavesABackup.spec.mjs',
+  // Its own viewport, 1024x768 (the pull handle stays under a two-line weather alert; owner 12/26/2026).
+  '**/theHandleStaysUnderAWeatherAlert.spec.mjs',
   '**/anAskColumnFitsItsCard.spec.mjs',   // sets its own viewports (188, 195, 390)
   '**/aPartPageKeyLandsOnWhatItCues.spec.mjs',   // its own viewports, 390x844 and 390x508 (owner 12/25/2026)
   '**/aTapGoesSomewhere.spec.mjs',   // its own viewports, 390x844 and 1180x820
@@ -76,6 +80,8 @@ const SELF_PINNED = [
   '**/smallSlicesComposite.spec.mjs',
   // Its own viewports, 320x568, 390x844, 820x1180, 1180x820 and 1440x900, depth dark and light and the default look (the Space, seats & helpers sheet rebuilt: one hero, one row per place item, seating as a result, helpers as people, a measured hierarchy; owner 12/15/2026).
   '**/spaceSheetIsRebuilt.spec.mjs',
+  // Its own viewports, 390x844, 820x1180, 1194x834, 1440x900 and 1920x1080 (one content column and one top line on every screen; owner 12/25/2026).
+  '**/oneColumn.spec.mjs',
   // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (the Space sheet's Waiting on list and Set up area, Option 2 "People and things": measured rows, screens, taps, targets, text, contrast, theme; owner 12/18/2026).
   '**/spacePeopleAndThings.spec.mjs',
   // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (Calls to make, option C: the card, the open-call rows, one lit key, two-step settling; owner 12/17/2026).
@@ -96,6 +102,7 @@ const SELF_PINNED = [
   // Pinned to 390x844 (a brunch typed in one sentence is a Brunch, and its food list is a brunch one; ?neu=1, owner 12/12/2026).
   '**/aBrunchIsItsOwnPlan.spec.mjs',
   // Its own viewports, 820x1180, 834x1194 and 1024x1366 (the iPad held upright in the depth look: Next step, Your plan, Food, The Day, the Calendar, Money and the flows, canvas NV1-IP, YP1-IP, FD-IP, TD5-IP, QE-IP, ?neu=1, owner 12/12/2026).
+  '**/theUprightIpadIsQuiet.spec.mjs',   // its own viewports, 390x844 to 1024x1366 (the quiet upright iPad, owner 12/26/2026)
   '**/theIpadHeldUpright.spec.mjs',
   // Its own viewports, 820x1180, 834x1194 and 1024x1366 (the part pages, After and the Calendar on an upright iPad follow their boards, not a stretched phone column; ?neu=1, round-4 review 12/12/2026).
   '**/theIpadPartsFollowTheirBoards.spec.mjs',

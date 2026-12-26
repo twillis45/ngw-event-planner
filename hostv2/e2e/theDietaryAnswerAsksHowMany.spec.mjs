@@ -29,7 +29,7 @@ const boot = async (page, query = '') => {
   const row = page.getByText('Plan the food', { exact: false }).filter({ visible: true });
   if (await row.count()) await row.first().click();
   else {
-    await openSectionByName(page, /Food, drinks & supplies|Food/);
+    await openSectionByName(page, /Food & supplies|Food/);
     await settled(page);
     await (await partStep(page, 'food', 'menu')).click();
   }

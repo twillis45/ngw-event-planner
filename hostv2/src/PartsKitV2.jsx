@@ -1,7 +1,7 @@
 // ─── A PAGE FOR EACH PLAN PART, IN HOSTV2 (owner, 11/29/2026: "Use your
 // recommendations to finish the development"; renders
 // https://claude.ai/artifact/FgRvZoqgSx56wfua5etj1m) ───────────────────────────
-// Food, drinks & supplies, Venue and Your money as the Guests kit's page shape
+// Food, Venue and Your money as the Guests kit's page shape
 // (src/guestsKit/PartPage.jsx), behind ?parts=new. Each reads its path from the
 // shared engine (lib/partPath, lib/partPaths) and the plan the shell already
 // holds (its food plan, its spending memo), so the page and the sheet agree.
@@ -22,6 +22,7 @@ import NeuBoughtBar from './NeuBoughtBar.jsx';
 import { foodStepWhy, boughtMoney } from '@app/lib/foodStepWhy';
 import { noKitchenWords } from '@app/lib/stayTypes';
 import { foodPageSub } from '@app/lib/sectionDirectory';
+import { FOOD_LABEL } from '@app/lib/foodWords';
 import { groceriesAsked } from '@app/lib/tripFood';
 import NeuNoKitchen from './NeuNoKitchen.jsx';
 import NeuDietReopen from './NeuDietReopen.jsx';
@@ -70,7 +71,7 @@ import { onRail } from './deskArrival.js';
 // A trip names these pages by its voiced door (sectionDirectory VOICE), not the party's title.
 const VOICED_PAGE = { food: 'food', venue: 'venue', vendors: 'vendors', space: 'space' };
 export const pageTitle = (page, ev) => ((VOICED_PAGE[page] && rowVoice(ev, VOICED_PAGE[page])) || {}).label || PART_TITLE[page];
-export const PART_TITLE = { food: 'Food, drinks & supplies', venue: 'Venue', money: 'Your money', vendors: VENDORS_TITLE, calls: CALLS_TITLE, checklist: CHECKLIST_TITLE, date: DATE_TITLE, space: SPACE_TITLE, seating: SEATING_TITLE, risks: RISKS_TITLE, meaning: MEANING_TITLE };
+export const PART_TITLE = { food: FOOD_LABEL, venue: 'Venue', money: 'Your money', vendors: VENDORS_TITLE, calls: CALLS_TITLE, checklist: CHECKLIST_TITLE, date: DATE_TITLE, space: SPACE_TITLE, seating: SEATING_TITLE, risks: RISKS_TITLE, meaning: MEANING_TITLE };
 const back = <Glyph name="chevron" back size={20} />;
 const usd = (n) => formatCurrency(Math.round(Number(n) || 0));
 const range = (lo, hi) => (Math.round(lo) === Math.round(hi) ? usd(lo) : usd(lo) + '–' + usd(hi));
@@ -81,7 +82,7 @@ const SOURCE = { vendor: 'Booked price', budget: 'Added by you', estimate: '', p
 
 // A PART FINISHES, AND HANDS OVER: DoneCard.jsx (shared by every part's page).
 
-// ── FOOD, DRINKS & SUPPLIES ──────────────────────────────────────────────────
+// ── THE FOOD PAGE ────────────────────────────────────────────────────────────
 function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine: engineIn, a, common, hero, foodReading = null, onBack = null }) {
   const layout = useLayout();
   // An open menu call with no pick of ours opens the choices (the style question among them), not the board's food sheet.

@@ -53,26 +53,27 @@ for (const vp of VIEWPORTS) {
     expect(((await c.innerText()).match(/All quiet/g) || []).length, '"All quiet" said once at most').toBeLessThanOrEqual(1);
     await expect(c.locator('.cp-head, .cp-look, .cp-prog, .cp-parts'), 'the old classes are gone from the depth look').toHaveCount(0);
     // THE COUNT, ONCE, AT EVERY WIDTH (re-score 12/13/2026: the phone showed none, and the spec encoded it). "N of M" is said by exactly one
-    // visible element on the screen: this plate's line where nothing else says it (the phone), the desktop strip's "Plan parts · N of M"
-    // where that is up (820, 1440). Never zero, never twice.
+    // visible element on the screen: this plate's line where nothing else says it (the phone, and the upright iPad since the quiet version, owner 12/26/2026), the desktop strip's
+    // "Plan parts · N of M" where that is up (1440). Never zero, never twice.
     const counts = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => {
       const r = e.getBoundingClientRect(); const cs = getComputedStyle(e);
       if (!r.width || !r.height || cs.visibility === 'hidden' || cs.display === 'none') return false;
+      if (e.closest('[inert]')) return false;   // the upright iPad's side view, closed
       if (e.closest('.slidepanel:not(.open)')) return false;   // What's counted, folded: clipped to nothing
       const own = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('');
       return /\b\d+ of \d+\b/.test(own);
     }).map((e) => e.className + ': ' + [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim().slice(0, 40)));
     expect(counts.length, 'exactly one visible "N of M" at ' + vp.name + ': ' + JSON.stringify(counts)).toBe(1);
     const hasLine = (await c.locator('.neu-cm-line').count()) > 0;
-    expect(hasLine, 'the plate says the count where the strip does not (the phone)').toBe(vp.width < 800);
+    expect(hasLine, 'the plate says the count where the strip does not (the phone, the upright iPad)').toBe(vp.width < 1024);
     if (hasLine) {
       const line = (await c.locator('.neu-cm-line').innerText()).trim();
       const m = /^(\d+) of (\d+)\b/.exec(line); expect(m, 'the count line: ' + line).not.toBeNull();
       expect(await c.locator('.neu-cm-dot').count(), 'a bead per part').toBe(Number(m[2]));
       expect(await c.locator('.neu-cm-dot.is-done').count(), 'filled beads are the handled count').toBe(Number(m[1]));
     }
-    // when the count moves, in the app's own words; a tall tablet's ribbon says it in its foot, so it is not said twice there
-    if (vp.width !== 820) await expect(c.locator('.neu-cm-fine')).toHaveText(/^[A-Z][a-z]{2} \d{1,2} is when .+\.$/);
+    // when the count moves, in the app's own words, at every width (the upright iPad's ribbon is gone, owner 12/26/2026)
+    await expect(c.locator('.neu-cm-fine')).toHaveText(/^[A-Z][a-z]{2} \d{1,2} is when .+\.$/);
     await expect(c.locator('.neu-af-cta')).toHaveCount(1);
     await expect(c.locator('.neu-af-cta')).toHaveText(/^See what’s below\s+▸$/);
     // measured tokens

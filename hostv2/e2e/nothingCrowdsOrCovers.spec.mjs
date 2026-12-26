@@ -102,7 +102,10 @@ for (const [w, h] of SIZES)
     };
     const toPlan = async () => {
       const tabs = page.locator('[data-shell-tabs]');
-      if (await tabs.count()) await tabs.getByRole('button', { name: 'Your plan', exact: true }).click();
+      // owner 12/26/2026: upright there is no dock; Your plan is chosen from the side view the menu button slides in
+      const menu = page.locator('[data-shell-menu]');
+      if (await menu.count()) { await menu.click(); await page.locator('[data-shell-place="plan"]').first().click(); }
+      else if (await tabs.count()) await tabs.getByRole('button', { name: 'Your plan', exact: true }).click();
       else await page.locator('[data-shell-place="plan"]').first().click();
       await page.waitForTimeout(600);
     };

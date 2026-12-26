@@ -43,9 +43,9 @@ test('the money fix offers the cash bar before dropping the bar', async ({ page 
   await expect(sheet).toContainText('a cash bar');
 });
 
-test('Food, drinks & supplies prices the catering at the quote', async ({ page }) => {
+test('Food & supplies prices the catering at the quote', async ({ page }) => {
   await boot(page);
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, 'Food & supplies');
   // The food part page (the default since 12/1/2026) asks how the food is
   // happening first, while it is unanswered (partFeatureMap food-approach), and
   // keeps the full list, each item's amount and price, one tap down: ⋯

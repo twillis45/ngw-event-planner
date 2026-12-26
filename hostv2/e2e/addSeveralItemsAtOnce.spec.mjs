@@ -35,7 +35,7 @@ const openShop = async (page) => {
   await settled(page);
   // The Food door, as she would walk it: the Next step board no longer carries a "what you're serving" button
   // (that hero now asks the next open call, here the venue), so the door is the section row.
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, 'Food & supplies');
   await sheetSettled(page);
   // One food page (owner, 11/24/2026): no Plan/Shop tabs, and the list is always open.
   await openAdd(page);
@@ -104,7 +104,7 @@ test('scrolled to, the Add button clears the pinned total bar', async ({ page })
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, /Food & supplies/);
   await settled(page);
   // One food page (owner, 11/24/2026): no Plan/Shop tabs, and the list is always open.
   await openAdd(page);

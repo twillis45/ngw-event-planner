@@ -112,7 +112,7 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
 
   test(`Food & drinks: "Your choices" and "Bringing" are sentence-case headings — ${w}x${h}`, async ({ page }) => {
     await boot(page, w, h);
-    await openSectionByName(page, /Food, drinks/i);
+    await openSectionByName(page, /Food & supplies/i);
     await settled(page);
     // A part page (the default since 12/1/2026); the whole sheet is its ⋯.
     await openPartMore(page, 'food', 'Everything on one page');

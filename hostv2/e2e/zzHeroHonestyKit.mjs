@@ -1,7 +1,7 @@
 // Shared by zzHeroHonesty*.spec.mjs (the hero-honesty audit, 12/14/2026). Not a spec.
 // Every expected value is computed HERE from the seeded plan and the pinned clock, never read from the page.
 import fs from 'node:fs';
-import { expect, settled, scratchDir, litKeyInPage } from './fixtures.mjs';
+import { expect, settled, scratchDir, litKeyInPage, openShellMenu } from './fixtures.mjs';
 import { newPage } from './focusLandingKit.mjs';
 import { loadRootLib } from './rootLibKit.mjs';
 import { TRIP_SEEDS } from './tripWorkflowsSeeds.mjs';
@@ -123,6 +123,7 @@ export const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getIt
 export const closeLayers = async (page) => { for (let i = 0; i < 3 && await page.locator('.sheet, [data-parts-kit]:not([data-under]), [data-guests-kit]').count(); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(350); } };
 export const goPlace = async (page, place) => {
   await closeLayers(page);
+  await openShellMenu(page);   // owner 12/26/2026: upright, the places are behind the menu button
   const wide = page.locator('[data-shell-place="' + place + '"]');
   const tab = page.locator('[data-shell-tab="' + place + '"]');
   if (await wide.count() && await wide.first().isVisible()) await wide.first().click();

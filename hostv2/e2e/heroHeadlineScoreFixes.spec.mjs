@@ -47,7 +47,7 @@ for (const [look, w, h] of CELLS) {
     if (await page.locator('[data-neu-calm-go]').count()) await page.locator('[data-neu-calm-go]').click();
     await expect(page.locator('h2.ask').filter({ hasText: /^Buy the turkey/ }).first()).toBeVisible({ timeout: 15_000 });
     await page.waitForTimeout(800);
-    const measureOne = (label) => page.evaluate(async (text) => {
+    const measureOne = (label, atPx = 0) => page.evaluate(async ([text, atPx]) => {
       const el = [...document.querySelectorAll('h2.ask')].find((e) => /^Buy the turkey|__hs__/.test(e.textContent) || e.dataset.hs) || document.querySelector('h2.ask');
       el.dataset.hs = '1'; el.textContent = text;
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -74,11 +74,14 @@ for (const [look, w, h] of CELLS) {
       if (keep[0] !== null) el.setAttribute('data-ask-fit', keep[0]); if (keep[1] !== null) el.setAttribute('data-ask-box', keep[1]);
       let railFs = 0, railW = 0; for (const t of document.querySelectorAll('[data-neu-rail] .neu-rail-b.is-today .neu-rail-t, [data-neu-rail] .neu-rail-b.is-today .neu-rail-sub')) { if (!t.getClientRects().length) continue; const c = getComputedStyle(t); if (parseFloat(c.fontSize) > railFs) { railFs = parseFloat(c.fontSize); railW = parseInt(c.fontWeight, 10); } }
       const plate = (el.closest('.ecenter') || el.parentElement).getBoundingClientRect();
-      return { n: text.trim().length, fs: parseFloat(cs.fontSize), fw: parseInt(cs.fontWeight, 10), lh, h: a.height, lines: Math.round(a.height / lh), askTop: a.top, left: a.left, right: a.right, boxed,
+      // atPx: how many lines this label takes held at that size (does the extra character break a new line there?)
+      let linesAt = 0;
+      if (atPx) { el.setAttribute('data-ask-fit', ''); el.style.setProperty('--ask-fit', atPx + 'px'); linesAt = Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)); el.style.setProperty('--ask-fit', keep[2]); if (keep[0] === null) el.removeAttribute('data-ask-fit'); }
+      return { linesAt, n: text.trim().length, fs: parseFloat(cs.fontSize), fw: parseInt(cs.fontWeight, 10), lh, h: a.height, lines: Math.round(a.height / lh), askTop: a.top, left: a.left, right: a.right, boxed,
         reach: boxed ? el.scrollHeight - el.clientHeight : 0, wide: el.scrollWidth > el.clientWidth + 1, plateRight: plate.right, plateLeft: plate.left,
         keysBottom: kb || null, lateBottom: lateEl ? lateEl.getBoundingClientRect().bottom : null, stripBottom: stripEl.length ? Math.max(...stripEl) : null, foot, doneH: done ? done.height : null, openH: open ? open.height : null,
         natFs: nat.fs, natH: nat.h, natPushes: nat.pushes, natOver: nat.over, foot0: foot, fit: el.hasAttribute('data-ask-fit'), railFs, railW };
-    }, label);
+    }, [label, atPx]);
     const { heroHeadline } = await loadRootLib('heroAsk.js', { bundle: true });
     const bad = []; const sizes = []; const boxed = []; const floored = [];
     for (const s of SEL) {
@@ -106,8 +109,16 @@ for (const [look, w, h] of CELLS) {
     // (2) one more character moves the size by at most 1px or 5 percent (a line count that flips): a sweep over one long label's prefixes around the edges the steps used to have
     const base = SEL.find((s) => s.tag === 'longest').label;
     const NS = []; for (const start of [36, 88, 158]) for (let i = 0; i < 8; i++) NS.push(start + i);
-    const sweep = []; for (const n of NS) sweep.push([n, (await measureOne(base.slice(0, n))).fs]);
-    for (let i = 1; i < sweep.length; i++) if (sweep[i][0] === sweep[i - 1][0] + 1) expect(Math.abs(sweep[i][1] - sweep[i - 1][1]), `size ${sweep[i - 1][1]} to ${sweep[i][1]} for ${sweep[i - 1][0]} to ${sweep[i][0]} characters`).toBeLessThanOrEqual(Math.max(1.01, 0.05 * sweep[i - 1][1]));
+    // Where the extra character breaks a new line at the size before it, the 1px limit is rounded up to the next whole pixel the fit can set
+    // (owner 12/26/2026, ruling 5: 39 to 37px and 31 to 29px at a break). Everywhere else, and wherever 5 percent is already more, the limit is what it was.
+    const sweep = []; for (const n of NS) { const m = await measureOne(base.slice(0, n)); sweep.push([n, m.fs, m.lines]); }
+    for (let i = 1; i < sweep.length; i++) {
+      const [n0, fs0, l0] = sweep[i - 1], [n1, fs1] = sweep[i];
+      if (n1 !== n0 + 1) continue;
+      const step = 1.01; let limit = Math.max(step, 0.05 * fs0);
+      if (Math.abs(fs1 - fs0) > limit && (await measureOne(base.slice(0, n1), fs0)).linesAt > l0) limit = Math.max(limit, Math.ceil(step));
+      expect(Math.abs(fs1 - fs0), `size ${fs0} to ${fs1} for ${n0} to ${n1} characters`).toBeLessThanOrEqual(limit);
+    }
     if (process.env.HERO_SHOTS) for (const tag of ['longest', 'edge41']) { await measureOne(SEL.find((x) => x.tag === tag).label); await page.screenshot({ path: `${process.env.HERO_SHOTS}/fit2-${look}-${w}x${h}-${tag}.png` }); }
     // (3) 200 unbroken characters wrap inside the card
     const u = await measureOne(URL_LABEL);

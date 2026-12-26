@@ -496,6 +496,7 @@ export default function NeuAfterPage(p) {
   if (wide && cur !== 'none') {
     return (
       <section className="neu-af" role="main" data-after-page data-after-neu data-after-wide data-after-step={cur} data-after-shown={shown} data-after-all={!open ? '' : undefined} onClickCapture={guardTap} onFocusCapture={holdFocus}>
+        <h2 className="day-title neu-page-name">After</h2>
         {/* ONE HEAD (canvas BX-after-D): the sidebar already carries the plan's name and the menu, so the page does not stack a menu, a date and a
             name over its title; the plan and its date are the one quiet line that opens the left plate, as the board draws it. */}
         {!bx && elegantMode ? titleHead(null) : null}
@@ -527,6 +528,8 @@ export default function NeuAfterPage(p) {
           <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
         </button>
       ))}
+      {/* the page's name, in the row above the plate off the sidebar (neu-panel-top.css; owner 12/25/2026); the sidebar names it on a rail */}
+      <h2 className="day-title neu-page-name">After</h2>
       <h1 className="neu-af-title">{isPast ? 'How it landed.' : 'How it’ll land.'}</h1>
       {marks.length > 0 ? <NeuVenueKick steps={marks} label={label} /> : null}
       <div className="neu-af-body" ref={bodyRef}>

@@ -32,7 +32,7 @@ test('typed in one sentence, a brunch is a Brunch with a brunch food list', asyn
 
   await page.getByRole('button', { name: /^Open your plan$/ }).click();
   await settled(page);
-  await openSectionByName(page, /Food, drinks & supplies|Food/);
+  await openSectionByName(page, /Food & supplies|Food/);
   const food = await toFoodSheet(page);
   await expect(food).toContainText(/Eggs/, { timeout: 15000 });
   await expect(food).toContainText(/Spiral ham/);

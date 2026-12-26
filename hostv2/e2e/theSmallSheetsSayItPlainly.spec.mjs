@@ -151,10 +151,10 @@ test('What could go wrong: grouped by its tags, the quiet groups folded with the
   await ctx.close();
 });
 
-test('Travel & where everyone stays: one name with its door, the address said once, and each stay edits in place', async ({ browser }) => {
+test('Travel & stays: one name with its door, the address said once, and each stay edits in place', async ({ browser }) => {
   const { ctx, page } = await boot(browser);
-  await open(page, 'Travel & where everyone stays');
-  await expect(partTitle(page)).toHaveText('Travel & where everyone stays');
+  await open(page, 'Travel & stays');
+  await expect(partTitle(page)).toHaveText('Travel & stays');
   const sheet = partSurface(page);
   const stays = sheet.locator('[data-lodging-stay]');
   await expect(stays).toHaveCount(2);

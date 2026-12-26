@@ -2,7 +2,7 @@
 // Shared by motionR1Audit.spec.mjs (writes review-artifacts/motion-r1/*.json and the BEFORE|AFTER contact sheets) and
 // pageTransitionsAreOneRecipe.spec.mjs (the red-then-green gate). It boots a seeded plan (Brunch or Couples Trip, dark or light),
 // installs ONE in-page recorder, and reports what the browser actually animated: property, duration, easing, delay, layout shift, long frames.
-import { settled } from './fixtures.mjs';
+import { settled, goToStage } from './fixtures.mjs';
 
 export const AT = '2026-12-15T10:00:00';
 const g = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email: 'g' + n + '@example.com' });
@@ -80,7 +80,7 @@ export const where = (page) => page.evaluate(() => {
 // Walk to a section the way the phone or the desktop does, naming only the click so the recorder sees it.
 export const sectionDoor = (page, vp, name) => page.locator('[data-yp-section]', { hasText: name }).first();
 export const toPlanTab = async (page, vp) => {
-  if (vp.width < 1024) await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click();
+  if (vp.width < 1024) await goToStage(page, 'Your plan');   // the phone's bar; upright, the menu button's side view (owner 12/26/2026)
   else await page.locator('[data-shell-place="plan"]').first().click();
   await page.waitForTimeout(600);
 };

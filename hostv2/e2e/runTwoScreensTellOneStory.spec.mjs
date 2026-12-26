@@ -115,7 +115,7 @@ test('her own games: added, counted toward the library, removable', async ({ pag
 test('R2-21: an item the list already has is added, and the list says so', async ({ page }, testInfo) => {
   test.skip(!RAIL.test(testInfo.project.name), 'rail viewports');
   await page.addInitScript(() => { window.__t = []; new MutationObserver(() => document.querySelectorAll('[role=status]').forEach((n) => { const x = (n.innerText || '').trim(); if (x && window.__t[window.__t.length - 1] !== x) window.__t.push(x); })).observe(document, { subtree: true, childList: true, characterData: true }); });
-  await open(page, 'Food, drinks & supplies');
+  await open(page, 'Food & supplies');
   // One food page (owner, 11/24/2026): no Shop tab; adding to the list is on the page.
   // On the Food part page the add row is in its ⋯ (flip triage C2): open that
   // first. A no-op under ?parts=old.

@@ -6,8 +6,9 @@
 //   seat, clash   (a single lit button)  390: strip 1, bar 0.   820 and 1440: bar 1, strip 0.
 //   ask, step     (an answer-style hero)  never had a strip; 820 and 1440: bar 1, strip 0.  390: neither.
 //   past, day     (no Next step card)     none.
+// UPRIGHT (820; owner 12/26/2026, "Approve the quiet iPad version"): neither is on the screen; the count is the side view's Plan parts line, once.
 // The lit button is still there in every case (one bar went, not the card's key). Made-up plans only (@example.com).
-import { test, expect, settled } from './fixtures.mjs';
+import { test, expect, settled, openShellMenu } from './fixtures.mjs';
 import { newPage } from './focusLandingKit.mjs';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -39,14 +40,14 @@ const SEEDS = [
 ];
 const VPS = [
   { n: '390', w: 390, h: 844, touch: true, mobile: true, phone: true },
-  { n: '820', w: 820, h: 1180, touch: true },
+  { n: '820', w: 820, h: 1180, touch: true, up: true },
   { n: '1440', w: 1440, h: 900, touch: false },
 ];
 
 const read = (page) => page.evaluate(() => {
   const vis = (e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > 0.01 && !e.closest('[inert],[aria-hidden="true"]'); };
   const n = (sel) => [...document.querySelectorAll(sel)].filter(vis).length;
-  return { bar: n('.neu-dn-prog'), strip: n('.neu-strip'), lit: n('.board[data-shell-view="next"] > .hero .cta:not([disabled])'), ask: (document.querySelector('h2.ask') || {}).textContent || '' };
+  return { bar: n('.neu-dn-prog'), strip: n('.neu-strip'), side: n('.srail-prog'), lit: n('.board[data-shell-view="next"] > .hero .cta:not([disabled]), [data-shell="pane"] > .shell-panebar .shell-cta .cta:not([disabled])'), ask: (document.querySelector('h2.ask') || {}).textContent || '' };
 });
 
 for (const theme of ['dark', 'light']) for (const vp of VPS) for (const c of SEEDS) test(`${c.k} ${vp.n} ${theme}: one parts bar`, async ({ browser }) => {
@@ -68,10 +69,16 @@ for (const theme of ['dark', 'light']) for (const vp of VPS) for (const c of SEE
       // the phone: the strip is the only one (the bar is a desktop and iPad part); an answer-style hero has never had a strip
       expect(r.bar, 'the bar is not drawn on the phone').toBe(0);
       expect(r.strip, c.single ? 'the phone keeps the strip' : 'an answer-style hero has no strip').toBe(c.single ? 1 : 0);
+    } else if (vp.up) {
+      expect(r.bar, 'upright, no bar of parts on the screen').toBe(0);
+      expect(r.strip, 'and no strip in its place').toBe(0);
+      expect(r.side, 'the count waits in the closed side view').toBe(0);
+      await openShellMenu(page);
+      expect((await read(page)).side, 'and is there once, when it opens').toBe(1);
     } else {
       expect(r.bar, 'the bar above the card is drawn').toBe(1);
       expect(r.strip, 'and the strip inside the card is not: one parts bar, not two').toBe(0);
     }
-    if (!c.none) expect(r.lit, 'the lit key is still on the card').toBeGreaterThan(0);
+    if (!c.none) expect(r.lit, 'the lit key is still there (on the card; upright, in the bar)').toBeGreaterThan(0);
   } finally { await ctx.close(); }
 });

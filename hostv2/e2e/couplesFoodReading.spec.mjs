@@ -46,7 +46,7 @@ const boot = async (page, w, h, ev) => {
 const toFood = async (page, kind) => {
   await page.locator('[data-shell-place="plan"]:visible, [data-shell-tab="plan"]:visible').first().click().catch(() => {});
   await expect(page.locator('.board[data-shell-view="plan"] .yp-row').first()).toBeVisible({ timeout: 10_000 });
-  const row = page.locator('.yp-row').filter({ hasText: kind === 'control' ? /Food, drinks/ : /Meals & groceries/ }).first();
+  const row = page.locator('.yp-row').filter({ hasText: kind === 'control' ? /Food & supplies/ : /Meals & groceries/ }).first();
   await row.click(); await settled(page); await page.waitForTimeout(700);
   // Past 600px the row opens a plate with the section's one lit key; the page is one tap further (theLitKeyNamesTheWork walks it the same way).
   const plate = await page.evaluate(() => [...document.querySelectorAll('[data-dp-key]')].filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ').trim()));

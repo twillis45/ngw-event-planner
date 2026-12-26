@@ -16,7 +16,7 @@ test('typing $42.50 for the turkey saves and shows $42.50', async ({ page }) => 
   }, EV);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Food, drinks & supplies');
+  await openSectionByName(page, 'Food & supplies');
   await toFoodSheet(page);   // the list is one tap down from the Food page (#417)
   await settled(page);
   const sheet = page.locator('.sheet').last();

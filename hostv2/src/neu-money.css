@@ -289,6 +289,16 @@
 [data-neu][data-neu] .optlist[aria-label="Budget"] .optrow.on .optlabel{ font-weight:600; }
 [data-neu][data-neu] .optlist[aria-label="Budget"] .optsub{ font-size:17px; font-variant-numeric:tabular-nums; }
 [data-neu][data-neu] .optlist[aria-label="Budget"] .optnote, [data-neu][data-neu] .optlist[aria-label="Budget"] .optper{ color:var(--neu-c-ink2); font-weight:500; }
+[data-neu][data-neu] .optlist[aria-label="Budget"] .optnote.is-under{ color:var(--neu-c-warn); }   /* the warning token for words: amber in dark, ink in light (neuTokens "$light", owner 12/9/2026) */
+/* in light the shell puts the status dot (neu-dot.css) before those ink words, here and on the upright iPad's line (owner 12/26/2026) */
+[data-neu][data-neu] :is(.optlist[aria-label="Budget"] .optnote, [data-budget-under]) > .neu-light{ display:inline-block; margin-right:var(--neu-sp-gapRow); }
+/* THE QUESTION KEEPS ITS 36 HERE TOO (owner 12/26/2026): stacked under the label, the amount made each choice four lines and the headline fit
+   (askSize) cut the question to 31. On a phone the amount sits beside its label, as in the default look; not at 200% zoom (under 261px). */
+@media (min-width:261px){
+  .stagewrap[data-neu][data-neu][data-bp="mobile"] .optlist[aria-label="Budget"] .optrow{ grid-template-columns:auto minmax(0, 1fr) auto; padding-block:var(--sp-2); }
+  .stagewrap[data-neu][data-neu][data-bp="mobile"] .optlist[aria-label="Budget"] .optdot{ grid-row:1; }
+  .stagewrap[data-neu][data-neu][data-bp="mobile"] .optlist[aria-label="Budget"] .optsub{ grid-column:3; grid-row:1; padding-left:0; text-align:right; }
+}
 [data-neu][data-neu] [data-budget-plan]{ align-self:stretch; width:100%; min-height:58px; border-radius:var(--neu-r-card); }
 /* canvas MN1 has no card around the question: the page is the plate, the keys stand on it */
 [data-neu][data-neu][data-neu] .gk-card:has(> [data-budget-ask]){ background:none; box-shadow:none; border:0; padding:0; border-radius:0; }

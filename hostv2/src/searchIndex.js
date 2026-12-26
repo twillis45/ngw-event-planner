@@ -12,7 +12,8 @@ import { sectionOfPart } from './partPathFor.js';
 // still land where they did. One table, keyed by the door's section, not a second list of places.
 export const DOOR_SYNONYMS = {
   venue: 'venue place',
-  food: 'menu shopping supplies rentals the spread',
+  food: 'menu shopping drinks supplies rentals the spread',
+  lodging: 'where everyone stays',
   budget: 'budget',
   vendors: 'vendors',
   seating: 'seating',

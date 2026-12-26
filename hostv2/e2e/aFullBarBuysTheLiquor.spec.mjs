@@ -36,7 +36,7 @@ const sheet = (page) => page.locator('.sheet').last();
 // The food sheet: on the part pages it is one tap down from the food page
 // (flip triage, 12/2/2026); under ?parts=old the Food door opens it.
 const openFood = async (page) => {
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, /Food & supplies/);
   await toFoodSheet(page);
   await sheetSettled(page);
   await expect(sheet(page).locator('[data-food-section]').first(), 'premise: the food sheet is open').toBeVisible();

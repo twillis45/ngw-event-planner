@@ -73,27 +73,31 @@ for (const style of ['ivory-paper', 'plum-suede']) {
     });
   }
 
-  test(`${style}: the letter reads at 3:1 or better at the 1st percentile`, async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await open(page, EVENT(style));
-    await page.waitForTimeout(600);
-    const box = page.locator('.inv2-mono-v');
-    const shot = PNG.sync.read(await box.screenshot());
-    await page.evaluate(() => { const n = document.querySelector('.inv2-mono-v'); for (const [k, v] of [['background', 'none'], ['-webkit-text-fill-color', '#00ff00'], ['color', '#00ff00']]) n.style.setProperty(k, v, 'important'); document.querySelector('.inv2-mono-ring').style.setProperty('visibility', 'hidden', 'important'); document.querySelector('.inv2-mono').style.setProperty('filter', 'none', 'important'); });
-    const mask = PNG.sync.read(await box.screenshot());
-    const paper = await page.evaluate(() => getComputedStyle(document.querySelector('.inv2-sheet')).getPropertyValue('--stock-paper').trim());
-    const P = [1, 3, 5].map((i) => parseInt(paper.slice(i, i + 2), 16));
-    const lum = (c) => c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
-    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-    const vals = [];
-    for (let i = 0; i < mask.data.length; i += 4) {
-      if (mask.data[i] < 40 && mask.data[i + 1] > 215 && mask.data[i + 2] < 40) vals.push(ratio([shot.data[i], shot.data[i + 1], shot.data[i + 2]], P));
-    }
-    vals.sort((x, y) => x - y);
-    expect(vals.length, 'letter pixels found').toBeGreaterThan(150);
-    const p1 = vals[Math.floor(vals.length * 0.01)];
-    console.log(`${style} monogram letter 1st-percentile contrast ${p1.toFixed(2)}:1 over ${vals.length} pixels`);
-    expect(p1).toBeGreaterThanOrEqual(3);
+  // Measured at 2x (owner 12/26/2026, ruling 6): at 1x the letter is too few pixels for a percentile (127 of them in CI, under the floor).
+  test.describe(`${style} at 2x`, () => {
+    test.use({ deviceScaleFactor: 2 });
+    test(`${style}: the letter reads at 3:1 or better at the 1st percentile`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await open(page, EVENT(style));
+      await page.waitForTimeout(600);
+      const box = page.locator('.inv2-mono-v');
+      const shot = PNG.sync.read(await box.screenshot());
+      await page.evaluate(() => { const n = document.querySelector('.inv2-mono-v'); for (const [k, v] of [['background', 'none'], ['-webkit-text-fill-color', '#00ff00'], ['color', '#00ff00']]) n.style.setProperty(k, v, 'important'); document.querySelector('.inv2-mono-ring').style.setProperty('visibility', 'hidden', 'important'); document.querySelector('.inv2-mono').style.setProperty('filter', 'none', 'important'); });
+      const mask = PNG.sync.read(await box.screenshot());
+      const paper = await page.evaluate(() => getComputedStyle(document.querySelector('.inv2-sheet')).getPropertyValue('--stock-paper').trim());
+      const P = [1, 3, 5].map((i) => parseInt(paper.slice(i, i + 2), 16));
+      const lum = (c) => c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+      const vals = [];
+      for (let i = 0; i < mask.data.length; i += 4) {
+        if (mask.data[i] < 40 && mask.data[i + 1] > 215 && mask.data[i + 2] < 40) vals.push(ratio([shot.data[i], shot.data[i + 1], shot.data[i + 2]], P));
+      }
+      vals.sort((x, y) => x - y);
+      expect(vals.length, 'letter pixels found').toBeGreaterThan(150);
+      const p1 = vals[Math.floor(vals.length * 0.01)];
+      console.log(`${style} monogram letter 1st-percentile contrast ${p1.toFixed(2)}:1 over ${vals.length} pixels`);
+      expect(p1).toBeGreaterThanOrEqual(3);
+    });
   });
 }
 

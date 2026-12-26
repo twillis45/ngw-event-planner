@@ -6,7 +6,7 @@
 //   F3  the Calendar's "+N" is not cut to a bare "+" at 390 and 360 (the marks row must fit three marks and "+99").
 // Red-proof: F1 restore "pressed in" in STATUS.done.note; F2 restore auto-fit in neu-a2.css; F3 narrow the marks row. Each is watched failing.
 import fs from 'node:fs';
-import { test, expect, openSectionByName } from './fixtures.mjs';
+import { test, expect, openSectionByName, openShellMenu } from './fixtures.mjs';
 import { settled, dateIn } from './fixtures.mjs';
 import { bootDay } from './theDayParityFixture.mjs';
 import { STATUS } from '../src/statusLegend.js';
@@ -29,7 +29,8 @@ const boot = async (browser, ev, vp, theme) => {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); }, ev);
   await page.goto('./?neu=1&noanalytics=1' + (theme ? '&theme=' + theme : '')); await settled(page);
   if (await page.locator('[data-neu-calm]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
-  // wide: the rail's place; a phone and an upright iPad: the dock's tab
+  // wide: the rail's place; an upright iPad: the same place behind the menu button (owner 12/26/2026); a phone: the dock's tab
+  await openShellMenu(page);
   const place = page.locator('[data-shell-place="plan"]:visible, [data-shell-tab="plan"]:visible').first();
   await place.click();
   await expect(page.locator(TILE).first()).toBeVisible({ timeout: 15_000 });

@@ -49,7 +49,7 @@ for (const [w, h] of VIEWS) {
   test(`caterer picked, the style open: the lit key names the work and one tap lands on the question: ${w}`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     await boot(page, LUNCH);
-    await openSectionByName(page, 'Food, drinks & supplies');
+    await openSectionByName(page, 'Food & supplies');
     await settled(page);
     const key = page.locator('[data-parts-kit="food"] [data-part-action], [data-parts-kit="food"] [data-vp-key]').first();
     await expect(key).toBeVisible();

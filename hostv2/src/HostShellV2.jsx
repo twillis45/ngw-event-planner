@@ -251,7 +251,7 @@ import ReceiptCardPhoto from './ReceiptCardPhoto.jsx';
 import { removeReceiptPhoto } from '@app/lib/receiptPhotoKeep';
 import FamilyLinkSheet from './FamilyLinkSheet.jsx';
 import CalendarSheet from './CalendarSheet.jsx';
-import RemindersSheet, { hasDayReminders } from './RemindersSheet.jsx';
+import RemindersSheet, { hasDayReminders, REMINDERS_LABEL } from './RemindersSheet.jsx';
 import DayPage from './DayPage.jsx';
 import CohostsSheet from './CohostsSheet.jsx';
 import MessagesSheet from './MessagesSheet.jsx';
@@ -494,6 +494,7 @@ import { changedFields } from '@app/lib/formPatch';
 // layout is the stylesheet's job, and one attribute lets it do that job.
 import { useBreakpoint, useWideScreen, usePortrait } from '@app/lib/viewport';
 import { sectionGroups, nextOpenSection, ASK_LABEL, lodgingLabelFor, LODGING_LABEL, vendorsLabelFor, rowVoice } from '@app/lib/sectionDirectory';
+import { FOOD_LABEL } from '@app/lib/foodWords';
 import { partTitle, voiceLabel, STAY_HERE } from './partTitle.js';
 import { searchPlaces } from './searchIndex.js';
 import { sectionIcon } from './sectionIcons';
@@ -579,7 +580,7 @@ import NeuShellRail from './NeuShellRail.jsx';
 import { NeuDnProgress, NeuDnKicker, NeuDnKeys, NeuDnTiles } from './NeuDeskNext.jsx';
 import { calendarItems } from '@app/lib/planCalendar';
 import { useBxWide } from './NeuBxB.jsx';
-import { useIpadP } from './NeuIpadP.jsx';
+import { useIpadP, useOnePane } from './NeuIpadP.jsx';
 import NeuInviteStep from './NeuInviteStep.jsx';
 import NeuBudgetDial from './NeuBudgetDial.jsx';
 import { installPress, pressPrefs, setPressPref, keyClick, buzz, reduceMotion } from './neuPress.js';
@@ -1537,6 +1538,8 @@ export default function HostShellV2() {
   // pane bar's menu button, over the page.
   const [shellMenu, setShellMenu] = useState(false);
   const shellMenuBtnRef = useRef(null);
+  // Which of the side view's "one tap down" rows is open (Then, in order; Waiting on others).
+  const [sideOpen, setSideOpen] = useState(null);
   // EVERY event created here (array — creating a second never overwrites the
   // first). Each stores itself whole; edits land directly on the array entry.
   const [customs, setCustoms] = useState(CUSTOM_EVENTS_AT_LOAD);
@@ -1800,12 +1803,16 @@ export default function HostShellV2() {
   } catch { /* leave both false */ }
   // The tall iPad is a layout of the elegant board (the default since 7/21);
   // the ?elegant=0 fallback keeps its own v2 chrome at every size.
-  const tallTablet = elegantMode && isTallTablet({ bp, portrait });
+  const navByBand = navLayout({ bp, portrait, elegant: elegantMode });
+  // ONE PANE, 601 TO 1023 UPRIGHT (UX_13 §1; NeuIpadP.jsx). The band lib/responsiveSurface calls 'bar' starts at 640, so the phone's pill band
+  // between 600 and 640 joins it here; ?shell=old and the 'menu' escape hatches keep what they had.
+  const onePane = useOnePane() && shellNew && (navByBand === 'bar' || navByBand === 'pill');
+  const tallTablet = elegantMode && (onePane || isTallTablet({ bp, portrait }));
   // THE NAVIGATION PACKAGE (owner rulings, 11/23/2026), one reader (navLayout):
   // a phone wears the tall header, the progress on top and a bottom pill (no
   // ☰, no NEXT bar); a 13" iPad held upright keeps the tall board with the
   // rail always up and no bottom bar; 768–1023 portrait keeps its bar.
-  const navMode = navLayout({ bp, portrait, elegant: elegantMode });
+  const navMode = onePane ? 'bar' : navByBand;
   const phonePill = navMode === 'pill';
   // The tall header and its company (the Day/After sample line, the fold slot).
   const ttHead = tallTablet || phonePill;
@@ -1819,16 +1826,18 @@ export default function HostShellV2() {
   // is one pane with a menu button that slides the same sidebar in; a phone
   // held sideways (640-1023, wider than tall) gets the sidebar beside one pane,
   // packed for a short screen (shortSide).
-  // THE DEPTH LOOK KEEPS THE DOCK ON AN IPAD HELD UPRIGHT (canvas NV1-IP / YP1-IP "the dock stays"): the glass dock, not a menu button
-  // that slides the sidebar in, so a place is one tap away at every width, as on the phone.
-  const shellKind = shellNew ? (neuMode && navMode === 'bar' ? 'new' : shellFor(navMode)) : null;
+  // THE QUIET UPRIGHT IPAD (owner 12/26/2026, "Approve the quiet iPad version"): the depth look no longer keeps the dock here (canvas NV1-IP's
+  // "the dock stays", 12/12/2026, is replaced); it wears the same one pane and menu button as the rest.
+  const shellKind = shellNew ? shellFor(navMode) : null;
   const shellTabs = shellKind === 'new';
-  // THE IPAD HELD UPRIGHT in the depth look (canvas NV1-IP / YP1-IP; NeuIpadP.jsx): the dock stays, the board lays out as plates. One flag for the markup; neu-ip.css reads the same media query.
-  const ipadP = useIpadP() && neuMode && shellTabs;
   const shellSide = shellKind === 'side';
-  // ONE FLAG for "the Next step's panel is drawn under or beside the question": the sidebar shell at every width and the iPad held upright. Read by the dn spot, the ribbon strip, the Then cap (three rows) and the panel's Calls row.
-  const nextPanel = shellSide || ipadP;
   const shellPane = shellKind === 'pane';
+  // THE IPAD HELD UPRIGHT in the depth look (canvas YP1-IP; NeuIpadP.jsx): Your plan and the part pages lay out as plates. One flag for the markup; neu-ip.css reads the same media query.
+  const ipadP = useIpadP() && neuMode && shellPane;
+  // THE QUIET PANE (owner 12/26/2026): upright, Next step is the question, its answers, "How we got these" and the one button; the rest is in the side view.
+  const quietPane = neuMode && shellPane;
+  // ONE FLAG for "the Next step's panel is drawn under or beside the question": the sidebar shell. Read by the dn spot, the ribbon strip, the Then cap (three rows) and the panel's Calls row.
+  const nextPanel = shellSide;
   const shortSide = shellSide && navMode === 'short-rail';
   // On the iPad (1024-1279) the sidebar is the menu, so the pane's header draws
   // no ☰ beside it (live check 12/4/2026, theIpadPaneSaysWhatItShows). From
@@ -3814,19 +3823,20 @@ export default function HostShellV2() {
       window.removeEventListener('keydown', keyIntent);
     };
   }, [stage]);
-  // THE PHONE'S FIRST SCREEN ENDS AT THE FOLD, JUST ABOVE THE PILL (owner
-  // ruling 7, 11/23/2026). The screen is the scroller's height less what sits
+  // WHAT SITS ABOVE THE FIRST SCREEN, MEASURED. The phone's first screen ends at
+  // the fold just above the pill (owner ruling 7, 11/23/2026), and every first
+  // screen with a pull handle keeps it in view under a weather alert (owner
+  // 12/26/2026). The screen is the scroller's height less what sits
   // above it on the board (the sign-in row, the content's padding), which
-  // comes and goes; measured after each render into --pp-above, which the
-  // first-screen rule reads. Nothing below the screen feeds it back.
+  // comes and goes; measured after each render into --first-screen-above,
+  // which the first-screen rules read. Nothing below the screen feeds it back.
   useEffect(() => {
     const app = appRef.current;
     if (!app) return;
-    if (!phonePill) { if (app.style.getPropertyValue('--pp-above')) app.style.removeProperty('--pp-above'); return; }
     const esc = app.querySelector('.escreen.on');
     if (!esc) return;
     const v = Math.max(0, Math.round(esc.getBoundingClientRect().top - app.getBoundingClientRect().top + app.scrollTop)) + 'px';
-    if (app.style.getPropertyValue('--pp-above') !== v) app.style.setProperty('--pp-above', v);
+    if (app.style.getPropertyValue('--first-screen-above') !== v) app.style.setProperty('--first-screen-above', v);
   });
   // "What you paid" in an opened shopping item. It starts empty (no prefill),
   // so anything in it was typed, and a typed number is a real receipt
@@ -6988,7 +6998,7 @@ export default function HostShellV2() {
   const shellView = stage === 'plan' ? planView : stage;
   // EACH PLACE NAMES ITSELF IN THE TAB TITLE (reviewer 12/12: Your plan kept the ask's title, "How much do you want to spend?", and After and
   // The Day wore the bare brand). Declared after the ask's title effect above so it wins for the three places that are not the ask.
-  const shellPlaceName = shellTabs ? (SHELL_TABS.find((t) => t[0] === shellView) || [])[1] : null;
+  const shellPlaceName = shellTabs || quietPane ? (SHELL_TABS.find((t) => t[0] === shellView) || [])[1] : null;
   useEffect(() => {
     try { if (!welcome && shellPlaceName && shellView !== 'next') document.title = shellPlaceName + ' — ' + BRAND.full; } catch { /* title is cosmetic */ }
   }, [shellView, shellPlaceName, welcome, heroAskText, mayBeCalm, askMode]);
@@ -7008,7 +7018,8 @@ export default function HostShellV2() {
     // THE DEPTH LOOK KEEPS THE KEYS UNDER THEIR STEP (owner screenshot 12/10,
     // "doesn't feel right in place"; canvas P1): the act sits right under what
     // it acts on, in the page, never in a dock a screen away from its card.
-    if (neuMode) return group(el);
+    // The quiet upright pane takes the lit key up to its bar (UX_13 §2; owner 12/26/2026).
+    if (neuMode && !shellPane) return group(el);
     if (shellCtaAtFoot) return createPortal(group(el), shellCtaSlot);
     return group(createPortal(el, shellCtaSlot));
   };
@@ -8080,7 +8091,9 @@ export default function HostShellV2() {
         return;
       }
       sheetOpenerRef.current = null;
-      if (opener && opener !== document.body && typeof opener.focus === 'function' && document.contains(opener)) focusKeepScroll(opener);
+      // Opened from the upright iPad's side view, which closed behind it: its rows are inert, so focus goes to the menu button that opens it.
+      if (opener && opener.closest && opener.closest('[data-shell-side][inert]') && shellMenuBtnRef.current) focusKeepScroll(shellMenuBtnRef.current);
+      else if (opener && opener !== document.body && typeof opener.focus === 'function' && document.contains(opener)) focusKeepScroll(opener);
       // Space, seats & helpers is opened from its part page's More menu, which has closed by now: its opener is gone, so focus
       // goes to the More key it came from rather than to the body (owner 12/15/2026, rebuilt sheet).
       else if (sheetKindForFocus === 'space') {
@@ -8564,7 +8577,7 @@ export default function HostShellV2() {
   // dest_transport (Phase 1's decision) owns it; this sheet only reads the
   // answer and routes to the real decision row.
   const [groundForm, setGroundForm] = useState(null);
-  // A sheet's title is its door's name for THIS kind of event (sectionDirectory VOICE): one table, so a trip's Where you’re going, Bookings and Meals & groceries are not retitled Venue, People you’re hiring and Food, drinks & supplies.
+  // A sheet's title is its door's name for THIS kind of event (sectionDirectory VOICE): one table, so a trip's Where you’re going, Bookings and Meals & groceries are not retitled Venue, People you’re hiring and the food door's default.
   const voiced = (k, d) => (rowVoice(event, k) || {}).label || d;
   const groundSheetOpen = !!(sheet && sheet.kind === 'ground');
   useEffect(() => {
@@ -12924,7 +12937,7 @@ export default function HostShellV2() {
             </div>
             {roomsNote}
             {(cuts.length > 0 || overPanel.trimMain)
-              ? ((inPage || !shellCtaAtFoot) ? <><CtaRow>{lit(openList)}</CtaRow><CtaRow>{quiet}</CtaRow></> : toShellCta(openList, quiet))
+              ? ((inPage || !(shellCtaAtFoot || shellPane)) ? <><CtaRow>{lit(openList)}</CtaRow><CtaRow>{quiet}</CtaRow></> : toShellCta(openList, quiet))
               : <CtaRow>{lit(change)}</CtaRow>}
           </AskColumn>
         );
@@ -12938,7 +12951,7 @@ export default function HostShellV2() {
               squeezed past its own border beside a full-width lit one (1194). */}
           {/* On the phone the bar takes both (toShellCta's partners): the
               quiet one left in the page rested half under the bar. */}
-          {(inPage || !shellCtaAtFoot || !overPanel.trimMain)
+          {(inPage || !(shellCtaAtFoot || shellPane) || !overPanel.trimMain)
             ? <><CtaRow>{overPanel.trimMain ? lit(trim) : lit(change)}</CtaRow>
               {overPanel.trimMain && <CtaRow>{change}</CtaRow>}</>
             : toShellCta(trim, change)}
@@ -12980,13 +12993,28 @@ export default function HostShellV2() {
       // Why the tiers are up on this date (live check .16): getDatePremium's
       // own reason, only when one moves the figure. "Christmas week prices".
       const premiumLine = (() => { try { return datePremiumLine(event.date, event.type); } catch (_e) { return null; } })();
+      // THE QUIET PANE (owner 12/26/2026): the lines that explain the figures wait behind "How we got these"; the one warning stays ("Keep warning"):
+      // a pick under what the plan's lines cost says so, in the shared answer's own words.
+      const quiet = quietPane && !inPage && shellView === 'next';
+      const under = quiet ? choices.find((c) => c.amount === picked && c.under) : null;
+      // Light words are ink, never amber (neuTokens "$light"), so the shortfall carries the status dot beside them (owner 12/26/2026).
+      const underDot = neuMode && theme === 'light' ? <i className="neu-light is-needs" aria-hidden="true" /> : null;
+      const explain = (
+        <>
+          {premiumLine ? <Grounding><span data-budget-premium>{premiumLine}</span></Grounding> : null}
+          {short ? <Grounding>{short}</Grounding> : null}
+          {roomsNote}
+        </>
+      );
+      // canvas MN1: one line that says why the last key exists, from the plan's own lines (budgetChoices.expected).
+      const coversLine = neuMode && choices.some((c) => c.key === 'covers') && Number(_bc.expected) > 0
+        ? <p className="grounding" data-budget-covers>Your plan’s lines come to about {fmt(Math.round(Number(_bc.expected)))}, so {_bc.tiers.length === 3 ? 'the first three' : 'the sizes above'} won’t cover it.</p>
+        : null;
       return (
         <AskColumn>
           {/* ?neu=1: the keys below carry each amount and its per-head (canvas MN1), so the big figure is not said twice. */}
           {!neuMode && <BigValue valueProps={{ 'data-budget-fig': '' }} suffix={(pickedPer || mark) ? <span data-budget-per>{[pickedPer, mark ? 'est.' : ''].filter(Boolean).join(' · ')}</span> : null}>{fmt(picked)}</BigValue>}
-          {premiumLine ? <Grounding><span data-budget-premium>{premiumLine}</span></Grounding> : null}
-          {short ? <Grounding>{short}</Grounding> : null}
-          {roomsNote}
+          {!quiet && explain}
           <OptionList ariaLabel="Budget" value={picked}
             onPick={(v) => { if (v === 'other') { budgetGrip.current = true; setBudgetChanging(true); } else setBudgetPick(v); }}
             options={[
@@ -12996,18 +13024,20 @@ export default function HostShellV2() {
                 // (lib/budgetChoices, budget audit class K): "Less than your
                 // plan's $268", or "Covers your plan's $268" on the lit one. The
                 // added "covers" row is NAMED that already, so it carries none.
-                label: c.note ? <>{c.label}<small className="optnote">{c.note}</small></> : c.label,
+                label: c.note && !quiet ? <>{c.label}<small className={c.under ? 'optnote is-under' : 'optnote'}>{c.under && underDot}{c.note}</small></> : c.label,
                 // Owner, 11/26/2026: "Per head for each". The shared answer's own per-head.
                 sub: <>{fmt(c.amount)}{c.perHead ? <small className="optper">{c.perHead}</small> : null}</>,
               })),
               { value: 'other', label: 'A different amount' },
             ]} />
-          {/* canvas MN1: one line that says why the last key exists, from the plan's own lines (budgetChoices.expected). */}
-          {neuMode && choices.some((c) => c.key === 'covers') && Number(_bc.expected) > 0 && (
-            <p className="grounding" data-budget-covers>Your plan’s lines come to about {fmt(Math.round(Number(_bc.expected)))}, so {_bc.tiers.length === 3 ? 'the first three' : 'the sizes above'} won’t cover it.</p>
-          )}
+          {quiet ? (under ? <p className="grounding" data-budget-under>{underDot}{under.note}</p> : null) : coversLine}
           <details className="excl-fold" data-budget-why>
-            <summary className="grounding">How we got these{excl.length ? ' · ' + notIncludedLine(excl) : ''}</summary>
+            <summary className="grounding">How we got these{!quiet && excl.length ? ' · ' + notIncludedLine(excl) : ''}</summary>
+            {quiet && <>
+              {explain}
+              {coversLine}
+              {choices.map((c) => (c.note || c.perHead ? <p className="grounding" key={c.key} data-budget-line={c.key}>{[c.label + ' ' + fmt(c.amount), c.perHead, c.note].filter(Boolean).join(' · ')}</p> : null))}
+            </>}
             <p className="grounding">{ask.grounding}</p>
             {excl.length > 0 && <p className="grounding">Not included: {excl.join(' · ')}</p>}
           </details>
@@ -13523,6 +13553,78 @@ export default function HostShellV2() {
   // "Plan parts · N of M" twice.
   const dnSpot = neuMode && nextPanel && planView === 'next' && !dayHero && !isPast;
   const dnBarDrawn = !!(dnSpot && partsStands && shellRibbon && shellRibbon.parts && shellRibbon.parts.length);
+  // TODAY, WHO IS OUT, AND WHAT COMES AFTER: ONE READING EACH. The wide board's two tiles and its Then list say these, and so does the upright
+  // iPad's side view (owner 12/26/2026, "Approve the quiet iPad version"), where they went when the pane went quiet.
+  const sessionStanding = () => {
+    // steps due today: the Calendar rail's own reader (planCalendar), dated today and not done; the event's own day is not a step
+    try {
+      const today = localISO(getToday());
+      const items = calendarItems(event).items;
+      // late: the rail's own count, else the late rows the plan's order lists (the same number the rail's today bead says)
+      const late = lateCount(items, queue, event, today);
+      // lateTo: where `late` opens. 'decisions' (Calls to make) only when the Calendar's late rows are all calls (neuMode.lateOpens reads lateItems, the list calendarLate counts); otherwise 'tasks'. NOT the same list when `late` falls back to queueLate (calendarLate is 0): that count is the plan's late asks (e.g. unbooked key vendors), lateTo is 'tasks' and the checklist does not hold them. Pre-existing gap, not changed here.
+      return { n: items.filter((i) => heldToday(i, today) && i.kind !== 'event' && !i.done && !i.setAside).length, late, lateTo: lateOpens(items, today) };
+    } catch { return null; }
+  };
+  const waitingStanding = () => {
+    // replies still out (the guest count's own reader), vendors and helpers not yet confirmed (whoIsConfirmed's own groups)
+    try {
+      const gcr = guestCountResolved(event);
+      const grp = whoIsConfirmedGroups(event, confirmationByVendor, helperAnswerByKey) || {};
+      const parts = [['replies', gcr && gcr.reason === 'pending-rsvps' ? Number(gcr.pending) || 0 : 0, 'guests'], ['helpers', grp.helpers ? grp.helpers.count : 0, 'space'], [tripWord(event, 'waitingBookings', 'vendors'), grp.vendors ? grp.vendors.count : 0, 'vendors']].filter(([, n]) => n > 0);
+      return { n: parts.reduce((a, [, n]) => a + n, 0), words: parts.map(([w]) => w).join(', '), pieces: parts.map(([word, count, to]) => ({ word, to, count })) };
+    } catch { return null; }
+  };
+  // The engine's order after the question's own step. By declared kinds only (cohesion F): the venue by asksForTheVenue, and a step with no
+  // route of its own keeps its row, opening its own line on the checklist (actionRoute — never dropped). ONE PLACE TO ANSWER THE VENUE (owner,
+  // 11/16/2026): while no venue is set the board already carries the venue box, so a "Name the venue" row would ask twice.
+  const thenList = () => (queue || []).slice(1).map((a) => (a && !a.route && actionRoute(event, a) ? { ...a, route: actionRoute(event, a) } : a))
+    .filter((a) => a && a.level !== 'critical' && !!resolveRoute(actionRoute(event, a)) && !(!vf.isSet && asksForTheVenue(a)));
+  const thenTitle = (a) => String(a.title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, '');
+  // ONE NUMBER (click audit 12/18/2026): every open call, the one "Resolve N decisions" and the Calls page say; a lone call is the card itself.
+  const restOfCalls = () => {
+    const q0 = (queue || [])[0];
+    const all = q0 && q0.kind === 'bundle' ? (q0.count != null ? q0.count : (Array.isArray(q0.items) ? q0.items.length : 0)) : 0;
+    return all >= 2 ? all : 0;
+  };
+  const paneToday = shellPane && !isPast ? sessionStanding() : null;
+  const paneLate = paneToday ? paneToday.late : 0;
+  // THE SIDE VIEW'S ROWS ON THE UPRIGHT IPAD: what the quiet Next step no longer draws, each one tap down.
+  const sideNow = () => {
+    const waiting = isPast ? null : waitingStanding();
+    const then = isPast || dayHero ? [] : thenList().slice(0, 3);
+    const calls = then.length ? restOfCalls() : 0;
+    const leave = (go) => () => { setShellMenu(false); setSideOpen(null); go(); };
+    const row = ({ id, icon, label, note, late, onClick, open }) => (
+      <button type="button" key={id} className="srail-row" data-side-now={id} data-shell-row aria-expanded={open} onClick={onClick}>
+        {icon}<span className="srail-l">{label}</span>{note != null && <span className={'srail-n' + (late ? ' is-late' : '')}>{note}</span>}
+      </button>
+    );
+    const under = (id, label, note, onClick) => (
+      <button type="button" key={id} className="srail-row srail-under" data-side-under={id} data-shell-row onClick={leave(onClick)}>
+        <span className="srail-l">{label}</span>{note != null && <span className="srail-n">{note}</span>}
+      </button>
+    );
+    const toggle = (id) => () => setSideOpen((v) => (v === id ? null : id));
+    const pieces = (waiting && waiting.pieces) || [];
+    const clock = <Glyph name="clock" className="srail-i" />;
+    return (
+      <div className="srail-g srail-now" key="__now" role="group" aria-label="Today and what comes next">
+        {then.length > 0 && row({ id: 'then', icon: <Glyph name="caret" className="srail-i" />, label: 'Then, in order', note: then.length, open: sideOpen === 'then', onClick: toggle('then') })}
+        {sideOpen === 'then' && then.map((a, i) => under(String(a.id || i), thenTitle(a), null, () => openQueueItem(a, String(a.id || (i + 1)))))}
+        {sideOpen === 'then' && calls > 0 && under('calls', 'Calls to make', calls, () => setSheet({ kind: 'decisions' }))}
+        {paneToday && row({ id: 'session', icon: sectionIcon('tasks'), label: 'Today’s session', late: paneToday.late > 0,
+          note: paneToday.late > 0 ? paneToday.late + ' late' : paneToday.n > 0 ? paneToday.n + ' due' : 'nothing due',
+          onClick: leave(() => goToSection(paneToday.late > 0 ? paneToday.lateTo || 'tasks' : 'tasks')) })}
+        {waiting && (pieces.length
+          ? row({ id: 'waiting', icon: clock, label: 'Waiting on others', note: pieces.length > 1 ? waiting.n : waiting.n + ' ' + pieces[0].word,
+            open: pieces.length > 1 ? sideOpen === 'waiting' : undefined, onClick: pieces.length > 1 ? toggle('waiting') : leave(() => goToSection(pieces[0].to)) })
+          : <div className="srail-row" key="waiting" data-side-now="waiting">{clock}<span className="srail-l">Waiting on others</span><span className="srail-n">no one</span></div>)}
+        {sideOpen === 'waiting' && pieces.length > 1 && pieces.map((p) => under(p.to, p.word, p.count, () => goToSection(p.to)))}
+        {row({ id: 'calendar', icon: sectionIcon('calendar'), label: 'Calendar', onClick: leave(() => setSheet({ kind: 'calendar' })) })}
+      </div>
+    );
+  };
   // Guests' photos and questions waiting on the host after the day (owner
   // rulings A and B, 11/16/2026). One renderer for the Plan board and After:
   // her own plan lands on After once its day is past (cohesion batch E), so the
@@ -13920,7 +14022,7 @@ export default function HostShellV2() {
       style={{ '--neu-phone-keys': phoneKeys.length }}
       data-bp={bp} data-wide={isWideScreen ? '1' : '0'} data-rail={railUp ? '1' : '0'}
       data-railmin={railUp && railMin && !shortSide ? '1' : '0'} data-tall={tallTablet ? '1' : '0'} data-pill={phonePill ? '1' : '0'}
-      data-shell={shellKind || undefined} data-shortside={shortSide ? '1' : undefined}
+      data-shell={shellKind || undefined} data-card={(shellSide && railUp) || quietPane ? '1' : undefined} data-shortside={shortSide ? '1' : undefined}
       data-shellmenu={shellPane ? (shellMenu ? '1' : '0') : undefined}
       data-plain={elegantMode ? undefined : '1'}
       data-neu={neuMode ? '1' : undefined}
@@ -13979,6 +14081,9 @@ export default function HostShellV2() {
                 <span className="srail-l" id="side-find-l">Search</span>
                 <kbd className="srail-kbd" aria-hidden="true">⌘K</kbd>
               </button>
+              {/* After Search in the page's order; neu-pane.css sets it beside the plan's name. */}
+              {quietPane && <button type="button" className="srail-row srail-close" data-shell-close aria-label="Close" title="Close"
+                onClick={() => { setShellMenu(false); try { focusKeepScroll(shellMenuBtnRef.current); } catch { /* not mounted */ } }}><Glyph name="close" /></button>}
             </div>
           )}
           {/* YOUR EVENT (owner ruling 8, 11/23/2026): on a 13" iPad held upright
@@ -14017,6 +14122,7 @@ export default function HostShellV2() {
               ))}
             </div>
           )}
+          {shellPane && sideNow()}
           {(() => {
             // ONE LIST (src/planDoors.js): in the depth look the tiles are the Your plan page's own list, every group, same order, same keys; More opens
             // the page's More. Anywhere else the rail keeps its groups as they were.
@@ -14085,7 +14191,7 @@ export default function HostShellV2() {
                 <button type="button" className="srail-t srail-prog" data-side-prog
                   aria-label={deskSide ? 'Your plan · ' + shellHandledLine() : undefined}
                   onClick={() => goShellTab('plan')}>
-                  {deskSide ? 'Your plan' : 'Your plan · ' + shellHandledLine()}
+                  {quietPane ? <><span>Plan parts</span>{partsStands && <span className="srail-n">{planPartsCount(shellRibbon)}</span>}<Glyph name="chevron" size={12} /></> : deskSide ? 'Your plan' : 'Your plan · ' + shellHandledLine()}
                 </button>
               ) : <div className="shelf-label srail-t">{g.title}</div>}
               {railTiles ? tileGroups.map((tg, ti) => (
@@ -14157,11 +14263,12 @@ export default function HostShellV2() {
           its places, All sections and Search are all in the sidebar. */}
       {shellPane && (
         <div className="shell-panebar shell-panebar-top" data-shell-panebar="pane">
-          <button type="button" ref={shellMenuBtnRef} className="shell-menu" data-shell-menu aria-label="Show places"
+          <button type="button" ref={shellMenuBtnRef} className="shell-menu" data-shell-menu aria-label={paneLate > 0 ? `Show places, ${paneLate} late` : 'Show places'}
             aria-expanded={shellMenu} aria-controls="shell-side" onClick={() => setShellMenu(true)}>
             <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+            {paneLate > 0 && <i className="shell-menu-dot" data-shell-dot aria-hidden="true" />}
           </button>
-          <span className="shell-pane-t">{paneTitle(shellView)}</span>
+          <span className="shell-pane-t">{paneTitle(shellView)}{quietPane && <small className="shell-pane-plan">{String(event.name || '').trim()}</small>}</span>
           {shellView === 'next' && <div className="shell-cta" data-shell-cta ref={setShellCtaSlot} />}
         </div>
       )}
@@ -14480,25 +14587,7 @@ export default function HostShellV2() {
                 <NeuDnProgress ribbon={partsStands ? shellRibbon : null} open={handledOpen} onToggle={() => setHandledOpen((o) => !o)} />
               )}
               {dnSpot && (
-                <NeuDnTiles session={(() => {
-                  // steps due today: the Calendar rail's own reader (planCalendar), dated today and not done; the event's own day is not a step
-                  try {
-                    const today = localISO(getToday());
-                    const items = calendarItems(event).items;
-                    // late: the rail's own count, else the late rows the plan's order lists (the same number the rail's today bead says)
-                    const late = lateCount(items, queue, event, today);
-                    // lateTo: where `late` opens. 'decisions' (Calls to make) only when the Calendar's late rows are all calls (neuMode.lateOpens reads lateItems, the list calendarLate counts); otherwise 'tasks'. NOT the same list when `late` falls back to queueLate (calendarLate is 0): that count is the plan's late asks (e.g. unbooked key vendors), lateTo is 'tasks' and the checklist does not hold them. Pre-existing gap, not changed here.
-                    return { n: items.filter((i) => heldToday(i, today) && i.kind !== 'event' && !i.done && !i.setAside).length, late, lateTo: lateOpens(items, today) };
-                  } catch { return null; }
-                })()} waiting={(() => {
-                  // replies still out (the guest count's own reader), vendors and helpers not yet confirmed (whoIsConfirmed's own groups)
-                  try {
-                    const gcr = guestCountResolved(event);
-                    const grp = whoIsConfirmedGroups(event, confirmationByVendor, helperAnswerByKey) || {};
-                    const parts = [['replies', gcr && gcr.reason === 'pending-rsvps' ? Number(gcr.pending) || 0 : 0, 'guests'], ['helpers', grp.helpers ? grp.helpers.count : 0, 'space'], [tripWord(event, 'waitingBookings', 'vendors'), grp.vendors ? grp.vendors.count : 0, 'vendors']].filter(([, n]) => n > 0);
-                    return { n: parts.reduce((a, [, n]) => a + n, 0), words: parts.map(([w]) => w).join(', '), pieces: parts.map(([word, , to]) => ({ word, to })) };
-                  } catch { return null; }
-                })()} />
+                <NeuDnTiles session={sessionStanding()} waiting={waitingStanding()} />
               )}
               {shellSide && planView === 'next' && (<>
                 <div className="shell-pane shell-pane-list" data-shell-pane="list" aria-hidden="true" />
@@ -15169,7 +15258,7 @@ export default function HostShellV2() {
                         segments={plateCounts && orient ? orient.segments : []}
                         line={plateCounts ? (hairlineLabel(orient, { calm: true }) || planPartsCount({ done: cpDone, total: cpTotal })) : null}
                         names={cpTotal > 0 ? partNames : null}
-                        expiry={cpTotal > 0 && ledgerExpiry && ledgerExpiryShort && !(tallTablet && tallRibbon) ? `${ledgerExpiryShort} is when ${ledgerExpiry.what}.` : null}
+                        expiry={cpTotal > 0 && ledgerExpiry && ledgerExpiryShort && !(tallTablet && tallRibbon && !quietPane) ? `${ledgerExpiryShort} is when ${ledgerExpiry.what}.` : null}
                         onLook={lookAround} />
                     );
                   }
@@ -16191,7 +16280,7 @@ export default function HostShellV2() {
                           // THE DEPTH LOOK (?neu=1, P1): Your plan's lights under the step, read from
                           // the one ledger (shellRibbon). Overdue is the app's own rule
                           // (eventOrientation: level 'critical' or status 'overdue').
-                          const neuStrip = (neuMode && isHero && shellRibbon && partsStands && !dnBarDrawn) ? (() => {
+                          const neuStrip = (neuMode && !quietPane && isHero && shellRibbon && partsStands && !dnBarDrawn) ? (() => {
                             const pl = planLights(shellRibbon, { late: a.level === 'critical' || a.status === 'overdue' });
                             return <PlanLights {...pl} onOpen={() => { goShellTab('plan'); setHandledOpen(true); }} />;
                           })() : null;
@@ -16413,16 +16502,7 @@ export default function HostShellV2() {
                 // Include a SECOND bundle here (host 2026-07-18): "Resolve 9 decisions" behind
                 // the conflict hero drops below the fold as a path-row, so the first screen isn't
                 // two stacked bundles. A bundle routes to its own sheet on tap.
-                // ONE PLACE TO ANSWER THE VENUE (owner, 11/16/2026: "not confusing").
-                // While no venue is set the board already carries the venue box
-                // (the blocker card, or the parked card), so a "Name the venue"
-                // row here asked the same question twice on one screen.
-                const venueBoxOnBoard = !vf.isSet;
-                // By declared kinds only (cohesion F): the venue by asksForTheVenue,
-                // and a step with no route of its own keeps its row, opening its own
-                // line on the checklist (actionRoute — never dropped).
-                const thenItems = (queue || []).slice(1).map(a => (a && !a.route && actionRoute(event, a) ? { ...a, route: actionRoute(event, a) } : a))
-                  .filter(a => a && a.level !== 'critical' && !!resolveRoute(actionRoute(event, a)) && !(venueBoxOnBoard && asksForTheVenue(a)));
+                const thenItems = thenList();
                 if (!thenItems.length) return null;
                 if (nextPanel && planView === 'next') thenItems.splice(3);
                 const openThen = (a, key) => openQueueItem(a, key);
@@ -16459,7 +16539,7 @@ export default function HostShellV2() {
                     <div className="ef-list" ref={efListRef}>
                       {thenItems.map((a, i) => {
                         const cnt = a.kind === 'bundle' ? (a.count != null ? a.count : (Array.isArray(a.items) ? a.items.length : null)) : null;
-                        const t = String(a.title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, '');
+                        const t = thenTitle(a);
                         // ── THE GLYPH WAS UNCONDITIONAL (dead-link audit 2026-07-28) ──
                         // Every row rendered a → whether or not anything was behind it.
                         // Now the arrow is earned: a bundle opens its sheet, any other row
@@ -16518,9 +16598,7 @@ export default function HostShellV2() {
                         ONE NUMBER (click audit 12/18/2026): the count is every open call, the one "Resolve N decisions" and the Calls page say. It was
                         the bundle less the call on the card ("Calls to make 4" beside "5 open"). */}
                     {nextPanel && planView === 'next' && (() => {
-                      const q0 = queue[0];
-                      const all = q0 && q0.kind === 'bundle' ? (q0.count != null ? q0.count : (Array.isArray(q0.items) ? q0.items.length : 0)) : 0;
-                      const n = all >= 2 ? all : 0;   // a lone call is the card itself: no second door to it
+                      const n = restOfCalls();
                       const goes = n >= 1;   // the decisions sheet lists them
                       return n >= 1 ? <button className="ef-row panel-calls" data-panel-calls onClick={() => setSheet({ kind: 'decisions' })}><span className="t">Calls to make</span><span className="ef-r"><span className="ef-cnt">{n}</span>{goes && <Glyph name="chevron" size={12} className="ef-g" />}</span></button> : null;
                     })()}
@@ -17928,7 +18006,7 @@ export default function HostShellV2() {
                   foodPlan && foodPlan.itemCount > 0 && foodPlan.boughtCount < foodPlan.itemCount
                     // The sub names the work on the tab the row opens (openSpread):
                     // the open menu questions while it lands on Plan.
-                    ? { key: 'food', label: 'Food, drinks & supplies', sub: (() => {
+                    ? { key: 'food', label: FOOD_LABEL, sub: (() => {
                       const k = foodDoorKind(event, foodPlan, { noKitchen });
                       if (k === 'foodplan') return menuBoardRowSub(event, foodPlan); // one count with the hero (D-12)
                       return 'food & drinks · ' + foodPlan.boughtCount + ' of ' + foodPlan.itemCount + ' bought';
@@ -18135,7 +18213,7 @@ export default function HostShellV2() {
         </div>
       )}
       {/* ONE h1 PER PLACE (reviewer 12/12): Next step, Your plan and The Day had none; After draws its own ("How it'll land."). Quiet, for a screen reader's headings list. */}
-      {shellTabs && !welcome && shellView !== 'after' && shellPlaceName && <h1 className="neu-ax-h1" data-neu-ax-h1>{shellPlaceName}</h1>}
+      {(shellTabs || quietPane) && !welcome && shellView !== 'after' && shellPlaceName && <h1 className="neu-ax-h1" data-neu-ax-h1>{shellPlaceName}</h1>}
       {shellTabs && (
         <nav className={'shell-tabs' + (dockHidden ? ' is-away' : '')} data-shell-tabs aria-label="Places in your plan">
           {SHELL_TABS.map(([id, label, glyph]) => (
@@ -18157,7 +18235,7 @@ export default function HostShellV2() {
           onLater={() => patchEvent({ roundTwo: { ...roundTwoOf(event), welcomed: true } })} />
       )}
       {/* A plan that is over has no "N days to go" to greet: the welcome gate is for the plans ahead (owner 12/12/2026, fewer taps). */}
-      {neuMode && !calmOpen && stage === 'plan' && (!shellTabs || shellView === 'next') && neuPhoto.url && neuPhoto.on && <NeuAtmosphere url={neuPhoto.url} />}
+      {neuMode && !calmOpen && stage === 'plan' && (!(shellTabs || shellPane) || shellView === 'next') && neuPhoto.url && neuPhoto.on && <NeuAtmosphere url={neuPhoto.url} />}
       {neuMode && calmOpen && !isPast && stage === 'plan' && event && event.date && (
         <NeuCalmEntry name={event.name || 'Your event'} onOpenItem={(item) => { closeCalm(); item.go(); }}
           dateLabel={(() => { try { return new Date(event.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); } catch { return ''; } })()}
@@ -18651,7 +18729,7 @@ export default function HostShellV2() {
                     ‹ Sections
                   </button>
                 )}
-              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? voiced('venue', 'Venue') : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? (NO_PASS_SALES ? 'Not in this app' : 'The One-Event Pass') : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : voiced('vendors', 'People you’re hiring')) : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? voiced('food', 'Food, drinks & supplies') : sheet.kind === 'bringing' ? voiced('food', 'Food, drinks & supplies') : sheet.kind === 'foodplan' ? voiced('food', 'Food, drinks & supplies') : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'calmer' ? 'A calmer order' : sheet.kind === 'shop-run' ? 'Send a run to a helper' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? ((neuMode && NEU_SET_TITLE[sheet.section || (sheet.account || sheet.keep ? 'account' : '')]) || 'You & settings') : voiced('guests', peopleMode ? 'People' : 'Guest list')}</strong>
+              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before you invite' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? voiced('venue', 'Venue') : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? (NO_PASS_SALES ? 'Not in this app' : 'The One-Event Pass') : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : voiced('vendors', 'People you’re hiring')) : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? voiced('food', FOOD_LABEL) : sheet.kind === 'bringing' ? voiced('food', FOOD_LABEL) : sheet.kind === 'foodplan' ? voiced('food', FOOD_LABEL) : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? REMINDERS_LABEL : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'calmer' ? 'A calmer order' : sheet.kind === 'shop-run' ? 'Send a run to a helper' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? ((neuMode && NEU_SET_TITLE[sheet.section || (sheet.account || sheet.keep ? 'account' : '')]) || 'You & settings') : voiced('guests', peopleMode ? 'People' : 'Guest list')}</strong>
               </div>
               {(() => {
                 // ── CLOSE EARNS ITS WEIGHT AS THE WORK LANDS (2026-09-17) ────────
@@ -19947,7 +20025,7 @@ export default function HostShellV2() {
                         <strong>{fmt(cm.low)}–{fmt(cm.high)}</strong>
                       </div>
                     ) : (
-                      <p className="v-meta">{cm && cm.needs === 'priceSource' ? 'No number yet — a stay with no kitchen has no shopping list to price this dinner.' : 'No number yet — Food, drinks & supplies prices it once there is a guest count.'}</p>
+                      <p className="v-meta">{cm && cm.needs === 'priceSource' ? 'No number yet — a stay with no kitchen has no shopping list to price this dinner.' : `No number yet — ${FOOD_LABEL} prices it once there is a guest count.`}</p>
                     )}
                     <p className="grounding">{cm && cm.basis === 'restaurant'
                       ? `$${RESTAURANT_DINNER.low}–$${RESTAURANT_DINNER.high} a head before drinks, tax and tip — a mid-range three-course dinner, national figures.`
@@ -24166,7 +24244,7 @@ export default function HostShellV2() {
                   <DeviceNotificationsRow signedIn={Boolean(session)} />
                   {neuMode && (
                     <button type="button" className="later-row neu-set-go" data-set-go="remind" onClick={() => openFrom({ kind: 'remind' })}>
-                      <span className="t">Reminders in your calendar<small className="of">The day’s timed moments, as alerts in your calendar app</small></span>
+                      <span className="t">{REMINDERS_LABEL}<small className="of">The day’s timed moments, as alerts in your calendar app</small></span>
                       <Glyph name="chevron" size={12} className="chev" />
                     </button>
                   )}
@@ -30678,12 +30756,12 @@ export default function HostShellV2() {
               // never set them. Values match the reads exactly; tapping an active
               // chip clears back to unset, and unset means the invite stays quiet.
               // ONE COMPONENT, BOTH PLACES (owner, render 10b, 11/24/2026): the
-              // same InviteRules as "Before your invite goes out", open here
+              // same InviteRules as "Before you invite", open here
               // rather than folded behind "Invite rules — …".
               const inviteRules = (
                 <div style={{ marginTop: 14 }}>
                   <InviteRules event={event} patchEvent={patchEvent}
-                    note="Same settings as “Before your invite goes out” — change them here or there. The RSVP page follows these." />
+                    note="Same settings as “Before you invite” — change them here or there. The RSVP page follows these." />
                 </div>
               );
               // ── THE REDESIGNED ATTENDANCE ZONE (?people=1) ─────────────────

@@ -52,7 +52,7 @@ for (const [w, h] of VIEWPORTS) {
   for (const [key, [plan, want]] of Object.entries(PLANS)) {
     test(`${w} ${key}: the food page, the food sheet and the money sheet all name ${want} guests`, async ({ page }) => {
       await boot(page, plan, [w, h]);
-      await openSectionByName(page, /Food, drinks & supplies/);
+      await openSectionByName(page, /Food & supplies/);
       const lead = page.locator('[data-parts-kit="food"] [data-part-lead]').first();
       await expect(lead).toContainText('a head');
       const foodPage = await lead.innerText();

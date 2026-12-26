@@ -846,7 +846,10 @@ describe('"Then, in order" reads declared kinds and never drops a step', () => {
 
   test('the shell’s "Then, in order" filter reads the kind and the fallback, no title regex', () => {
     const src = shell();
-    const at = src.indexOf('const thenItems = ');
+    // The list is built once (thenList), and the block and the upright side view both take it as it is.
+    expect(src).toMatch(/const thenItems = thenList\(\);/);
+    expect(src).toMatch(/const then = [^;\n]*: thenList\(\)\.slice\(0, 3\);/);
+    const at = src.indexOf('const thenList = ');
     expect(at).toBeGreaterThan(-1);
     const body = src.slice(at, src.indexOf(';\n', at));
     expect(body).toMatch(/asksForTheVenue\(a\)/);

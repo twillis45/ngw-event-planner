@@ -7,7 +7,7 @@
 //   the hero's headline is the step's short title and its button opens the screen that step is about; "Mark done" marks THE step shown;
 //   each Your plan tile opens the screen it names; a landing survives a rotation (iPad 820x1180 <-> 1180x820) with its focus, halo, text and place.
 // Not real iPad Safari, not a real keyboard: Chromium with touch emulation (and WebKit where the project is installed; see the sweep doc).
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, openShellMenu } from './fixtures.mjs';
 import { seedPlan, measureLanding, VIEWPORTS, newPage, press, owed } from './focusLandingKit.mjs';
 
 const BARE = { id: 'bare1', name: 'Game night', type: 'Watch Party', createdAt: '2026-12-01', guestMode: 'count', guests: [], budget: [], timeline: [], vendors: [] };
@@ -55,6 +55,7 @@ const boot = async (browser, vp, plan, clock, theme = 'dark', query = '') => {
 const closeLayers = async (page) => { for (let i = 0; i < 3 && await page.locator('.sheet, [data-parts-kit]:not([data-under]), [data-guests-kit]').count(); i++) { await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); }); await page.keyboard.press('Escape'); await page.waitForTimeout(350); } };
 const goPlace = async (page, place) => {
   await closeLayers(page);
+  await openShellMenu(page);   // owner 12/26/2026: upright, the places are behind the menu button
   const wide = page.locator('[data-shell-place="' + place + '"]');
   const tab = page.locator('[data-shell-tab="' + place + '"]');
   if (await wide.count() && await wide.first().isVisible()) await wide.first().click();
@@ -135,7 +136,7 @@ for (const vp of VIEWPORTS.slice(0, 2))
 
 // ── 3. THE PLAN-PART TILES: each opens the screen its label names ──
 // What each tile's screen calls itself. The narrow layouts title the same screens in the host's plain words ("Venue", "The stay"), the wide ones in the plan's ("Where you're going", "Bookings"); either is the right screen.
-const TILE_HEADING = { venue: /Where you.re going|^Venue$/, guests: /Who.s going|^Guests/, food: /Meals & groceries|Food, drinks & supplies/, budget: /Your money/, vendors: /Bookings|The stay|Tables and tours/, days: /Your days/, tasks: /Your checklist/, calendar: /Calendar/, decisions: /Calls to make/, risks: /What could go wrong/, messages: /Messages|Updates and questions/, lodging: /Travel & where you are staying|Go find some places/, air: /Getting here/, ground: /Getting around|rides|Ground|car/i, costshare: /Who pays for what|Split/, meaning: /Make it yours/, family: /Share with family/, cohosts: /Co-hosts/, ask: /Ask No Guesswork/, help: /Feeling stuck/, settings: /You & settings/, pass: /One-Event Pass/ };
+const TILE_HEADING = { venue: /Where you.re going|^Venue$/, guests: /Who.s going|^Guests/, food: /Meals & groceries|Food & supplies/, budget: /Your money/, vendors: /Bookings|The stay|Tables and tours/, days: /Your days/, tasks: /Your checklist/, calendar: /Calendar/, decisions: /Calls to make/, risks: /What could go wrong/, messages: /Messages|Updates and questions/, lodging: /Travel & where you are staying|Go find some places/, air: /Getting here/, ground: /Getting around|rides|Ground|car/i, costshare: /Who pays for what|Split/, meaning: /Make it yours/, family: /Share with family/, cohosts: /Co-hosts/, ask: /Ask No Guesswork/, help: /Feeling stuck/, settings: /You & settings/, pass: /One-Event Pass/ };
 for (const vp of VIEWPORTS)
   test(`every Your-plan tile opens the screen it names, ${vp.name}`, async ({ browser }) => {
     test.setTimeout(240_000);
@@ -245,8 +246,10 @@ for (const [from, to] of [[IPAD_P, IPAD_L], [IPAD_L, IPAD_P]])
       await rotate(page, vp);
       const now = await tilesNow();
       const lost = [...seen.keys()].filter((k) => !now.includes(k));
+      await openShellMenu(page);   // upright, the sidebar waits behind the menu button (owner 12/26/2026, "Approve the quiet iPad version"); a no-op where it is always drawn
       const rail = (await page.evaluate(() => { const r = document.querySelector('[data-shell-side]'); return r ? r.innerText : ''; })).toLowerCase();   // evaluate, not locator.innerText(): at portrait there is no rail and a locator waits for it until the test times out
       const stranded = lost.filter((k) => !(rail.includes(String(seen.get(k)).toLowerCase()) || (k === 'settings' && rail.includes('settings'))));
+      const shut = page.locator('[data-shell-close]'); if (await shut.count()) { await shut.click(); await page.waitForTimeout(400); }
       console.log('TILES', vp.name, 'in the grid', now.length, 'moved to the rail', lost.length, 'stranded', JSON.stringify(stranded));
       expect(stranded.filter((k) => !WIDE_GAP.includes(k)), 'plan parts with no tile and no rail row at ' + vp.name).toEqual([]);   // the five in WIDE_GAP are the OWNER ITEM below
     }
@@ -269,6 +272,6 @@ for (const vp of VIEWPORTS.slice(1, 3))
     await page.locator('[data-part-back]').first().click();
     await page.waitForTimeout(800);
     expect(await page.evaluate(() => document.getElementById('app').hasAttribute('inert'))).toBe(false);
-    expect(await page.evaluate(() => { const a = document.activeElement; return !!a && a !== document.body && !!a.closest('#app'); }), 'focus returns to the board on Back').toBe(true);
+    expect(await page.evaluate(() => { const a = document.activeElement; return !!a && a !== document.body && (!!a.closest('#app') || a.matches('[data-shell-menu]')); }), 'focus returns to the board on Back, or to the menu button its door is behind (owner 12/26/2026, "Approve the quiet iPad version")').toBe(true);
     await ctx.close();
   });

@@ -7,10 +7,10 @@
 // Jump-to entry, HostShellV2), so a returning host isn't lost.
 import { sectionGroups } from '../sectionDirectory';
 
-test('the food door is "Food, drinks & supplies", with what is inside it', () => {
+test('the food door is "Food & supplies", with what is inside it', () => {
   const rows = sectionGroups({ event: { type: 'Thanksgiving' } }).flatMap((g) => g.rows);
   const food = rows.find((r) => r.k === 'food');
-  expect(food).toEqual({ k: 'food', label: 'Food, drinks & supplies', sub: 'Menu, shopping list and who brings what' });
+  expect(food).toEqual({ k: 'food', label: 'Food & supplies', sub: 'Menu, shopping list and who brings what' });
   expect(rows.some((r) => /spread/i.test(r.label + ' ' + (r.sub || '')))).toBe(false);
 });
 

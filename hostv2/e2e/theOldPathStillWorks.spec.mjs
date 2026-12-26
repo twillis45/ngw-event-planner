@@ -62,7 +62,7 @@ const PARTS = {
     saved: (e) => e.venue === 'Lakeside Pavilion',
   },
   food: {
-    open: door('Food, drinks & supplies'), title: 'Food, drinks & supplies',
+    open: door('Food & supplies'), title: 'Food & supplies',
     save: async (page) => {
       await sheet(page).getByRole('button', { name: /Add an item/ }).click();
       await sheet(page).getByLabel('Items to add, one per line').fill('Paper lanterns');

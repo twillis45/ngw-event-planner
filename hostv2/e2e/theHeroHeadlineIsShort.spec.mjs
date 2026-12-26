@@ -45,7 +45,8 @@ const measure = (page) => litKeyInPage(page, (isLitKey) => {
     leaves.push({ t: t.slice(0, 48), align: alignOf(el), tag: el.tagName.toLowerCase() + '.' + String(el.className).trim().split(/\s+/)[0] }); }
   const vis = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
   const keys = [...zone.querySelectorAll('button, a.cta')].filter((b) => vis(b) && below(b) && !b.closest('.optlist, .decopt, [role="list"], [data-dn-keys], .neu-dn-hint') && b.getBoundingClientRect().height > 20);
-  const lit = [...zone.querySelectorAll('button, a.cta')].filter(isLitKey);   // the whole zone, above the headline too: a second lit key anywhere is a second key
+  // the whole zone, above the headline too: a second lit key anywhere is a second key. Upright, the ask's lit key is in the pane's bar (UX_13 section 2; owner 12/26/2026), so the bar is counted with it.
+  const lit = [...zone.querySelectorAll('button, a.cta'), ...document.querySelectorAll('[data-shell-panebar="pane"] [data-shell-cta] :is(button, a.cta)')].filter(isLitKey);
   const tops2 = []; for (const k of keys) { const t = Math.round(k.getBoundingClientRect().top); if (!tops2.some((x) => Math.abs(x - t) < 4)) tops2.push(t); }
   const cs = getComputedStyle(a);
   return { ask: a.textContent, lines: tops.length, fs: parseFloat(cs.fontSize), askAlign, leaves, off: leaves.filter((l) => l.align !== askAlign), keys: keys.map((k) => k.textContent.trim().slice(0, 24)), lit: lit.length, keyRows: tops2.length };

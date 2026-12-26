@@ -3,7 +3,7 @@
 // Plus-ones, kids, collecting mailing addresses and the gift note: the SAME
 // event fields the public RSVP page already enforces (InviteV2 reads
 // plusOnePolicy / kidsPolicy / collectAddresses) and the invite and guest brief
-// drafts read (giftWish). Rendered in "Before your invite goes out" and in the
+// drafts read (giftWish). Rendered in "Before you invite" and in the
 // guest list, so both edit one record with one wording.
 //
 // Stored values are unchanged; only the labels are plain:

@@ -10,7 +10,7 @@ const SIZES = [[1280, 720], [1366, 768], [1373, 800], [1400, 800], [1439, 800], 
 // first plate = the middle one; [name in the sidebar, selector of the first plate]
 const SCREENS = [
   ['Seats', 'Who sits', '.view.neu-bx > .neu-bx-pane:first-child'], ['Risks', 'Risks', '.view.neu-bx > .neu-bx-pane:first-child'], ['Space', 'Space, seats', '.view.neu-bx > .neu-bx-pane:first-child'], ['Venue', 'Venue', '.view.neu-bx > .neu-bx-pane:first-child'],
-  ['Money', 'Your money', '.neu-vp-cols > .neu-vp-a'], ['Food', 'Food, drinks', '.neu-vp-cols > .neu-vp-a'],
+  ['Money', 'Your money', '.neu-vp-cols > .neu-vp-a'], ['Food', 'Food & supplies', '.neu-vp-cols > .neu-vp-a'],
   ['Checklist', 'Your checklist', '.neu-ck .neu-bx > .neu-bxp:first-child'], ['Calendar', 'Calendar', '[data-neu-cal-month-plate]'],
 ];
 

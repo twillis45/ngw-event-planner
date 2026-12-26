@@ -94,7 +94,7 @@ export default function MeaningPartPage({ event, a, common, save }) {
       guide={ask ? 'Nothing here is required; skip any you like.' : 'Your words go into the schedule, the toast and the note we draft the day before.'}
       heading="Make it yours, start to finish" path={path}
       tap={{ who: a.meaningAll, why: a.meaningAll, moment: a.meaningAll, tag: a.meaningAll }}
-      go={{ save: doSave }} after={after} moreTitle={MEANING_TITLE}
+      go={{ save: doSave }} plate plateExtra={after} moreTitle={MEANING_TITLE}
       more={[[{ key: 'all', label: 'All five on one page', go: a.meaningAll }]]} />
   );
 }

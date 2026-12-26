@@ -44,7 +44,8 @@ describe('the selected tab is one pressed pill', () => {
   it('the fade is one gap tall, the same gap the dock reserve leaves above the tray', () => {
     const reserve = dock.match(/--neu-dock-reserve: calc\(([^;]*)\);/)[1];
     expect(reserve.trim().endsWith('+ var(--neu-sp-gap)')).toBe(true);
-    expect(read('src/neu-vp-shell.css')).toMatch(/--neu-dock-reserve:calc\([^;]*\+ var\(--neu-sp-gap\)\); \}/);   // and at 768+
+    // owner 12/26/2026 ("Approve the quiet iPad version"): 768 to 1023 upright is one pane and a menu button, so there is no second, wider reserve to hold
+    expect(read('src/neu-vp-shell.css'), 'no dock is drawn at 768 and up').not.toMatch(/--neu-dock-reserve|> \.shell-tabs/);
     expect(dock).toMatch(/> \.shell-fade\{[^}]*height:var\(--neu-sp-gap\)/);
     expect(dock).toMatch(/> \.shell-fade\{[^}]*pointer-events:none/);
     expect(dock).toMatch(/> \.shell-fade\{[^}]*linear-gradient\(to top, var\(--neu-c-page\), transparent\)/);

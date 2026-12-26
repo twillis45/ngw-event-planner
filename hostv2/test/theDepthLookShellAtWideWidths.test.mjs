@@ -65,6 +65,7 @@ describe('the shell at iPad and desktop widths, in the depth look', () => {
   });
   it('it is reached only behind ?neu=1', () => {
     expect(HOST).toMatch(/\{neuMode && planView === 'next' && \(shellSide \|\| \(shellTabs && bp !== 'mobile'\)\) && <NeuShellRail /);
-    expect(HOST).toContain("neuMode && navMode === 'bar' ? 'new' : shellFor(navMode)");
+    // owner 12/26/2026 ("Approve the quiet iPad version"): the depth look no longer keeps the dock upright; one shell choice for both looks
+    expect(HOST).toContain('const shellKind = shellNew ? shellFor(navMode) : null;');
   });
 });

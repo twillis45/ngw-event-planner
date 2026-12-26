@@ -33,7 +33,7 @@ test(`The Day offers its reminders, and the file carries an alert on each — ${
   const row = page.locator('[data-open-remind]');
   await expect(row).toBeVisible();
   await row.click();
-  await expect(page.locator('#sheet-title')).toHaveText('Reminders in your calendar');
+  await expect(page.locator('#sheet-title')).toHaveText('Calendar reminders');
   const rows = page.locator('[data-remind-row]');
   // The sheet lists the first five in time order; the file carries every one.
   await expect(rows.first()).toContainText('9:00 AM');

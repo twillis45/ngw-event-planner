@@ -78,7 +78,7 @@ const openPriced = async (page, barProduct) => {
   // Food from its door, then its ⋯ "Everything on one page" (toFoodSheet), the
   // path threeLayersOfPrice took. On the old path the store probe found
   // nothing and every test here skipped as "unconfigured".
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, /Food & supplies/);
   await toFoodSheet(page);
   // The list sits behind the Shop tab now (it used to be one tap from the
   // food sheet); without this tap the store button is never found and every
