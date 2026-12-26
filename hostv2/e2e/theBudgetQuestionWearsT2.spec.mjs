@@ -119,8 +119,31 @@ test(`the budget question in T2's sizes — 390x844 ${theme}`, async ({ page }) 
   expect(note['font-weight']).toBe('600');
   await notesWear(page, { under: '--warn', covers: '--ok' });
 
+  // At 36 the headline has its room because what is under it is shorter: the note and the key still end above the tab bar (owner 12/26/2026, ruling 1).
+  const bar = await page.locator('.shell-tabs').boundingBox();
+  for (const sel of ['.hero [data-budget-why] summary', '[data-budget-plan]']) {
+    const b2 = await page.locator(sel).first().boundingBox();
+    expect(b2.y + b2.height, `${sel} ends above the tab bar`).toBeLessThanOrEqual(bar.y);
+  }
+
   // Every row still clears the tap floor.
   for (const b of await hero.locator('.optlist[aria-label="Budget"] .optrow').all()) {
     expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  }
+});
+
+// THE DEPTH LOOK IS WHAT PREVIEW SHOWS (owner 12/26/2026, ruling 1): the question is 36 there too, and the choices give the room.
+for (const theme of ['dark', 'light'])
+test(`the budget question keeps its 36px in the depth look — 390x844 ${theme}`, async ({ page }) => {
+  await open(page, 390, 844, theme, '&neu=1');
+  const hero = page.locator('.hero').first();
+  await expect.poll(async () => px((await style(page, '.hero h2.ask', ['font-size']))['font-size'])).toBe(36);
+  const bar = await page.locator('.shell-tabs').boundingBox();
+  for (const sel of ['.hero [data-budget-why] summary', '[data-budget-plan]']) {
+    const b = await page.locator(sel).first().boundingBox();
+    expect(b.y + b.height, `${sel} ends above the tab bar`).toBeLessThanOrEqual(bar.y);
+  }
+  for (const r of await hero.locator('.optlist[aria-label="Budget"] .optrow').all()) {
+    expect((await r.boundingBox()).height).toBeGreaterThanOrEqual(44);
   }
 });

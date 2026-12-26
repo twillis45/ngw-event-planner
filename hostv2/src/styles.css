@@ -3557,6 +3557,9 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .optlist[aria-label="Budget"] .optrow.on .optdot::after{ content:""; position:absolute; inset:4px; box-sizing:border-box; border-radius:50%; border:6px solid var(--ink); }
 .optlist[aria-label="Budget"] .optlabel{ font-size:17px; color:var(--ink); }
 .optlist[aria-label="Budget"] .optrow.on .optlabel{ color:var(--ink); font-weight:600; }
+/* THE QUESTION KEEPS ITS 36 ON A PHONE (owner 12/26/2026): the headline fit (askSize) had cut it to 31 so the note under the choices stayed
+   above the tab bar; the choices give the room instead, each row still 52 tall or more. */
+.stagewrap[data-bp="mobile"] .optlist[aria-label="Budget"] .optrow{ padding-block:var(--sp-2); }
 .optlist[aria-label="Budget"] .optsub{ font-size:16px; }
 .optlist[aria-label="Budget"] .optnote{ font-size:12px; font-weight:600; color:var(--ok); }
 /* "Less than your plan’s $X" is a shortfall: the warning token, not green (owner 12/26/2026). */
