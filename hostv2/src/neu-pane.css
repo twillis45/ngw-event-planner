@@ -14,6 +14,8 @@
 [data-neu][data-neu][data-shell="pane"] .shell-pane-t{ font-size:var(--neu-ty-stat); line-height:1.25; color:var(--neu-c-ink); }
 [data-neu][data-neu][data-shell="pane"] .shell-pane-plan{ font-size:var(--neu-ty-lead); color:var(--neu-c-muted); }
 [data-neu][data-neu][data-shell="pane"] > .shell-panebar .shell-cta .cta:not(.ghost){ min-height:var(--neu-sz-tap); padding-inline:var(--neu-sp-pad); border-radius:var(--neu-r-key); font-size:var(--neu-ty-stat); background:var(--neu-c-key-face); color:var(--neu-c-ink); box-shadow:var(--neu-lit); }
+/* the budget key's old foot room (styles.css) is for a card; in the bar it lifted the key off the menu button's line */
+[data-neu][data-neu][data-shell="pane"] > .shell-panebar .shell-cta:has(> [data-budget-plan]){ padding-bottom:0; }
 
 /* ── NEXT STEP: THE QUESTION AND ITS ANSWERS, AT THE TOP OF THE PANE ── */
 [data-neu][data-neu][data-shell="pane"] > .app > .content:has(> .board[data-shell-view="next"]){ display:flex; flex-direction:column; min-height:100%; box-sizing:border-box; padding:0 var(--neu-sp-stageX); }
@@ -24,6 +26,8 @@
 /* the name, the date, the progress and the parts line are the bar's and the side view's */
 [data-neu][data-neu][data-shell="pane"] .board[data-shell-view="next"] .escreen > :is(.tt-head, .tt-rib, .ev-eyebrow){ display:none !important; }
 [data-neu][data-neu][data-shell="pane"]:has(.board[data-shell-view="next"]) .shell-keys{ display:none; }
+/* one door to the other calls: the side view's (Then, in order; the Calls tile), as the wide board hides the card's own link beside its panel's */
+[data-neu][data-neu][data-shell="pane"] .board[data-shell-view="next"] [data-calls-link]{ display:none !important; }
 /* upright is one column, so the headline is the board's full size, not the landscape panes' (neu-dn.css, under 1280) */
 [data-neu][data-neu][data-shell="pane"] .board[data-shell-view="next"] .escreen{ --neu-ty-dnAskIL:var(--neu-ty-dnAskD); }
 /* no plate round them: the question stands on the page */

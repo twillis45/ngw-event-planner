@@ -70,6 +70,8 @@ for (const vp of UP) {
       expect(s.x, 'the amount is at the right').toBeGreaterThan(l.x + l.width);
     }
     const q = await page.locator('.board .ask').boundingBox(), bar = await page.locator('[data-shell-panebar]').boundingBox();
+    const lit = await page.locator('[data-shell-panebar] [data-shell-cta] .cta').boundingBox(), menu = await page.locator('[data-shell-menu]').boundingBox();
+    expect(Math.abs((lit.y + lit.height / 2) - (menu.y + menu.height / 2)), 'the lit key stands on the menu button’s line').toBeLessThan(2);
     expect(Math.abs((q.x + q.width / 2) - (bar.x + bar.width / 2)), 'the question is centered').toBeLessThan(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: SHOTS + 'next-' + at + '.png' });
@@ -90,6 +92,7 @@ for (const vp of UP) {
 }
 
 test('everything that left the screen opens from the side view, at 820x1180', async ({ page }) => {
+  test.setTimeout(120_000);   // a walk of every row, open and shut each time: it needs longer than one screen's test, as the walks below do
   await boot(page, UP[0]);
   await openSide(page);
   await page.screenshot({ path: SHOTS + 'side-820x1180.png' });
@@ -204,9 +207,11 @@ test('the phone at 390x844 and the sideways or large tablet at 1024x1366 keep wh
 // the next layout up (13" iPad upright): the same single-pane sheets under the same titles, so two destinations compare by name
 const WIDE = [1024, 1366];
 const where = async (page, what = 'a page') => {
-  const top = page.locator(OPENED).filter({ visible: true }).last();
-  await expect(top, what + ' opens').toBeVisible({ timeout: 8000 });
+  await expect(page.locator(OPENED).filter({ visible: true }).last(), what + ' opens').toBeVisible({ timeout: 8000 });
   await page.waitForTimeout(600);
+  // three panes (1024 and up): the page is the list, and its first item is docked beside it under the item's own name; the page is what the row opened
+  const docked = await page.locator('[data-parts-beside]').count();
+  const top = page.locator(docked ? '.gk' : OPENED).filter({ visible: true }).last();
   return top.evaluate((el) => (el.matches('.palette-scrim') ? 'Search' : ((el.querySelector('#sheet-title') || el.querySelector('h1, h2, h3'))?.textContent || '').trim()));
 };
 const SEEDS = [
