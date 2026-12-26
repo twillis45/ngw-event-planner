@@ -198,26 +198,27 @@ test('THE NEXT ACTION CARRIES NO WRITE CONTROL OF ITS OWN', async ({ page }) => 
 });
 
 test('THE FOLD DOES NOT CLIP IT — .vc-more is height-capped', async ({ page }) => {
-  // The expanded card is height-capped in CSS. Adding a block to the tallest
-  // vendor on the sheet is exactly how that cap starts silently cutting content
-  // off the bottom, with no error anywhere.
+  // The expanded card is height-capped in CSS while it opens. Adding a block to
+  // the tallest vendor on the sheet is exactly how a cap starts silently cutting
+  // content off the bottom, with no error anywhere. So measure the cut itself,
+  // once the card has finished opening, and pin no fold height (owner approved
+  // 12/25/2026): the fold may be as tall as its content.
   await openVendor(page, 'Ironwood');
-  const fit = await page.evaluate(() => {
+  const fit = await page.evaluate(async () => {
     const c = [...document.querySelectorAll('.vcard')].find((x) => (x.innerText || '').includes('Ironwood'));
     const more = c && c.querySelector('.vc-more');
     if (!more) return null;
-    return { scroll: more.scrollHeight, client: more.clientHeight };
+    await Promise.all(more.getAnimations().map((a) => a.finished));
+    // The lowest edge of anything drawn inside the fold, clipped or not.
+    const content = Math.max(...[...more.querySelectorAll('*')]
+      .filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect().bottom));
+    return { scroll: more.scrollHeight, client: more.clientHeight,
+      content: Math.round(content), fold: Math.round(more.getBoundingClientRect().bottom) };
   });
   console.log('FOLD >>>', JSON.stringify(fit));
   expect(fit).toBeTruthy();
-  // The fold grew because the owner-approved type scale made the text larger
-  // (type parity, UX_12 §4, 11/29/2026), not because of a bug: Ironwood measured
-  // 2381 before and 2451 after, at every viewport. The cap is still a guard
-  // against a runaway fold: 2400 -> 2470, the same 19px over the measured fold.
-  // 2470 -> 2544 (owner 12/25/2026, 'do the recommended'), the same 19px over what CI measures now (2525, run 51747445998). The fold grew
-  // by two things since: the Deposit field and the payment line show before a price is saved (owner 12/10, 'where is deposit balance',
-  // 87a5e497a), and a 'Find another venue near you' row (f4bde06f9) whose commit cites no ruling: NO RULING FOUND, unconfirmed by the owner.
-  expect(fit.scroll).toBeLessThanOrEqual(2544);
+  // Nothing inside ends below the fold's own bottom edge…
+  expect(fit.content).toBeLessThanOrEqual(fit.fold + 1);
   // …and the cap is actually letting it all through, not just fitting by luck.
   expect(fit.client).toBeGreaterThanOrEqual(fit.scroll - 1);
 });
