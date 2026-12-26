@@ -239,6 +239,8 @@
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > .listpane[data-sn-host]{ position:relative; }
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > .listpane[data-sn-host] .view{ position:static !important; }
 .stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .gsplit > .listpane[data-sn-host] .view > .ltrow{ position:absolute !important; top:0; right:var(--neu-sp-pad); }
+/* a plate that scrolls as a whole (Venue): a view inside it does not clip a second time, or the ⋯ walked to the name's line is cut off */
+.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk.gk-part .neu-bx-pane[data-sn-host] .view{ overflow:visible !important; }
 .stagewrap[data-neu][data-rail="1"] .gk[data-guests-kit] .listpane::before{ display:none !important; }
 /* People you're hiring: the list and the one opened beside it take the same two columns */
 .stagewrap[data-neu][data-neu][data-neu]:is([data-parts-beside="vendors"], [data-parts-beside="messages"])[data-rail="1"]{ --col-off:calc((100vw - min(100vw, var(--neu-sz-stageMax))) / 2);
@@ -282,7 +284,6 @@
   .stagewrap[data-neu][data-neu][data-neu]:not([data-rail="1"]) .gk[data-guests-kit] .tablet .view[data-view="updates"]{ border-top-width:0 !important; }
   .stagewrap[data-neu][data-neu][data-neu]:not([data-rail="1"]) .gk[data-guests-kit] .tablet .view[data-view="updates"] > .lt{ margin-top:var(--neu-sp-gap); }
   /* The Day and After without a plate at the top: Search and Settings share the title's row, as on the phone */
-  .stagewrap[data-neu][data-neu]:not([data-rail="1"]) .app > .content:has(> .day-sec, > section.neu-af .neu-bx) > .phone-search-slot:not(:has(.keep-ask)){ height:0; margin-bottom:0; position:relative; z-index:2; }
   .stagewrap[data-neu][data-neu]:not([data-rail="1"]) .app > .content > .day-sec[data-neu-day-preview]{ padding-top:var(--neu-sp-gap); }
 }
 .stagewrap[data-neu]{ --neu-col-head:calc(var(--neu-sp-stageX) + var(--neu-sp-stageY)); }

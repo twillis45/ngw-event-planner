@@ -432,7 +432,7 @@
    that row takes no height (the key keeps its place, top right) and the name's line leaves room for it, so the pencil
    sits left of the search key, one line, and everything below moves up a row. Signed out, the sign-in row shares the
    search row and keeps it (it needs the height). Canvas: NV1. */
-[data-neu][data-bp="mobile"] .phone-search-slot:not(:has(.keep-ask)){ height:0; margin-bottom:0; position:relative; z-index:2; }
+[data-neu][data-bp="mobile"] .phone-search-slot:not(:has(.keep-ask)), [data-neu][data-neu]:not([data-rail="1"]) .app > .content:has(> .day-sec, > section.neu-af .neu-bx) > .phone-search-slot:not(:has(.keep-ask)){ height:0; margin-bottom:0; position:relative; z-index:2; }
 [data-neu][data-bp="mobile"] .app.has-phone-search .tt-head{ padding-right:56px; }
 /* The privacy note is the first row after the keys, so with no row of their own the keys floated over it (live iOS
    Safari check, 12/16/2026). When the note follows them they keep their 44px row, as the sign-in row does. */
