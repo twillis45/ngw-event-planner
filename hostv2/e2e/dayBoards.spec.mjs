@@ -69,3 +69,29 @@ test('TD9 If something goes wrong: each line is a card with the authority it is 
   await inkAndLight(page, '[data-neu-incident]');
   await noSideScroll(page);
 });
+
+// Owner 12/26/2026, "Stack the 13-inch Day like the 11-inch": upright, the dial and its keys sit on top and the whole day runs under them in two
+// columns, beside the sidebar. A landscape iPad keeps the day beside the dial.
+for (const [width, height, stacked] of [[1024, 1366, true], [1032, 1376, true], [1024, 768, false]]) test('TD5 at ' + width + 'x' + height + ': the day is ' + (stacked ? 'under' : 'beside') + ' the dial, and the sidebar stays', async ({ page }) => {
+  await page.setViewportSize({ width, height });
+  await pinToday(page, '2026-12-19');
+  await bootNeu(page, { ...BASE, date: '2026-12-19', startTime: '8:00 AM' });
+  await goToStage(page, 'The Day'); await page.waitForTimeout(1200);
+  await expect(page.locator('.stagewrap')).toHaveAttribute('data-shell', 'side');
+  await expect(page.locator('[data-shell-side]')).toBeVisible();
+  const dial = await page.locator('[data-neu-dial]').first().boundingBox();
+  const main = await page.locator('.neu-vp-main').boundingBox();
+  const day = await page.locator('.neu-vp-day').boundingBox();
+  const rows = await page.locator('.neu-vp-item:visible').evaluateAll((els) => [...new Set(els.map((e) => Math.round(e.getBoundingClientRect().left)))].length);
+  if (stacked) {
+    expect(day.y, 'the whole day starts under the dial and its keys').toBeGreaterThanOrEqual(main.y + main.height);
+    expect(rows, 'in two columns').toBe(2);
+    expect(dial.width, 'the dial is not squeezed: wider than a third of the screen it sits on').toBeGreaterThan(main.width / 3);
+    expect(main.width, 'the dial’s column is the whole plate, as wide as the list under it').toBeGreaterThanOrEqual(day.width - 1);
+  } else {
+    expect(day.x, 'the day is beside the dial').toBeGreaterThanOrEqual(main.x + main.width);
+    expect(rows, 'one column of moments').toBe(1);
+  }
+  await noSideScroll(page);
+  await page.screenshot({ path: new URL('../review-shots/day13/' + width + 'x' + height + '.png', import.meta.url).pathname });
+});

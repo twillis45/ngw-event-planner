@@ -39,13 +39,15 @@
   [data-neu] .neu-vp-item.is-done{ display:none; }
   [data-neu] .neu-vp-sum-li{ break-inside:avoid; margin:0 0 var(--neu-sp-gapTight); }
 }
-/* A tall iPad: the key under the dial centres on the dial's own width. */
-@media (min-width:768px) and (max-width:1023.98px){
+/* A tall iPad: the key under the dial centres on the dial's own width. The 13-inch held upright is one too. */
+@media (min-width:768px) and (max-width:1023.98px), (min-width:1024px) and (max-width:1032px) and (orientation:portrait){
   [data-neu] .neu-vp-main .neu-live-done{ align-self:center; }
 }
 
-/* ── A laptop or a landscape iPad: the day beside the dial. ── */
-@media (min-width:1024px){
+/* ── A laptop or a landscape iPad: the day beside the dial. ──
+   Not a 13-inch held upright (1024 or 1032 wide; owner 12/26/2026, "Stack the 13-inch Day like the 11-inch"): beside its sidebar the two columns left
+   the dial 138px. It stacks as above, and keeps the sidebar. */
+@media (min-width:1024px) and (orientation:landscape), (min-width:1032.02px){
   [data-neu] .neu-vp-stage{ display:grid; grid-template-columns:minmax(0, 1fr) var(--neu-sz-aside); column-gap:var(--neu-sp-stage); align-items:start; }
   [data-neu] .neu-vp-main{ min-width:0; display:flex; flex-direction:column; }
   [data-neu] .neu-vp-main .neu-dial{ width:min(var(--neu-sz-dialMid), 100%); }
