@@ -44,9 +44,9 @@ for (const vp of VPS) test(`${vp.n}: one source for the doors, the count and the
       localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); localStorage.setItem('ngw-theme', 'dark');
     }, [EV]);
     await page.goto('?elegant=1&neu=1&theme=dark&noanalytics=1'); await settled(page); await page.waitForTimeout(800);
+    await openShellMenu(page);   // owner 12/26/2026, "Approve the quiet iPad version": upright, the places, the count and the doors are behind the menu button
     const next = await read(page);
     expect(next.ask, 'the seed asks for seats').toBe('Seat your guests.');
-    await openShellMenu(page);   // owner 12/26/2026, "Approve the quiet iPad version": upright, the places are behind the menu button
     await page.locator('[data-shell-tab="plan"],[data-shell-place="plan"]').first().click(); await page.waitForTimeout(900);
     const plan = await read(page);
     const problems = [];

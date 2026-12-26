@@ -1,5 +1,5 @@
 // ─── SHARED BY the plan-r2 specs (subtitle, legend, phone grid): three seeded events, one boot to Your plan, and a line counter ───────────
-import { expect, settled, dateIn } from './fixtures.mjs';
+import { expect, settled, dateIn, openShellMenu } from './fixtures.mjs';
 const g = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email: 'g' + n + '@example.com' });
 const STEPS = [{ id: 't1', task: 'Send the invitations', leadDays: 21 }, { id: 't2', task: 'Confirm the headcount', leadDays: 7 }, { id: 't3', task: 'Shop for the food', leadDays: 2 }];
 export const EVENTS = {
@@ -23,6 +23,7 @@ export const bootPlan = async (browser, ev, vp, theme = 'dark') => {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); }, ev);
   await page.goto('./?neu=1&noanalytics=1&theme=' + theme); await settled(page);
   if (await page.locator('[data-neu-calm]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
+  await openShellMenu(page);   // upright, the places are in the side view (owner 12/26/2026); a no-op where they are always drawn
   await page.locator('[data-shell-place="plan"]:visible, [data-shell-tab="plan"]:visible').first().click();
   await expect(page.locator(TILE).first()).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(600);

@@ -49,7 +49,7 @@ const CASES0 = [
   { k: 'rsvp-nudge', kind: 'goto', lands: /^Nudge the 8 you can reach$/, cta: /^nudge the 8 who haven/i, ask: /^Nudge the 8 who haven’t replied\.$/, ev: () => quiet({ guests: guests(8, 'Pending', { invitedAt: '2026-12-01T10:00:00Z' }), rsvpDeadline: addDays(TODAY, -2) }), lead: 20, fault: 'F-R3-1', job: /\b(nudge|remind|guests?|invite|repl)/i },
   { k: 'confirm-final-count', answer: 'count', ask: /^Confirm final guest count\.$/, ev: () => quiet({ guests: guests(8, 'Maybe') }), lead: 3 },
   { k: 'budget', answer: 'option', ask: /^How much do you want to spend\?$/, ev: () => quiet({ totalBudget: '' }), lead: 20 },
-  { k: 'date', answer: 'field', ask: /^Add the day\.$/, ev: () => quiet({ date: '' }), lead: 0 },
+  { k: 'date', answer: 'field', lands: /^Date & time$/, cta: /pick the day/i, ask: /^Add the day\.$/, ev: () => quiet({ date: '' }), lead: 0 },
   { k: 'start-time', answer: 'field', ask: /^Confirm the start time\.$/, ev: () => quiet({ startTime: '', startTimeSource: '' }), lead: 60 },
   { k: 'address', answer: 'field', ask: /^Add your address\.$/, ev: () => quiet({ venue: 'Home', venueKind: 'home', venueAddress: '', venueConfirmed: false }), lead: 20 },
   { k: 'guest-count', answer: 'count', ask: /^Add who’s coming\.$/, ev: () => quiet({ guests: [], guestEstimate: 0, guestMode: 'count' }), lead: 20 },
@@ -140,11 +140,11 @@ export const landingOf = (before, after) => {
   return 'in place: ' + (after.ask !== before.ask ? after.ask : 'the card changed');
 };
 async function barDoor(page, lands = null) {
-  const k = page.locator('.shell-cta button.cta').first();
+  const k = page.locator('.shell-cta :is(button.cta, [data-neu-hold])').first();   // money in the depth look is a press and hold, in the bar upright too (owner 12/26/2026)
   if (!(await k.isVisible().catch(() => false)) || !(await k.isEnabled().catch(() => false))) return null;
   const name = ((await k.innerText().catch(() => '')) || '').replace(/\s+/g, ' ').trim();
   const before = await stateOf(page);
-  await k.click({ timeout: 4000 }).catch(() => {});
+  await k.click({ timeout: 4000, delay: (await k.getAttribute('data-neu-hold')) != null ? 1600 : 0 }).catch(() => {});
   await page.waitForTimeout(650);
   const after = await stateOf(page);
   if (!moved(before, after)) return null;

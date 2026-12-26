@@ -246,8 +246,10 @@ for (const [from, to] of [[IPAD_P, IPAD_L], [IPAD_L, IPAD_P]])
       await rotate(page, vp);
       const now = await tilesNow();
       const lost = [...seen.keys()].filter((k) => !now.includes(k));
+      await openShellMenu(page);   // upright, the sidebar waits behind the menu button (owner 12/26/2026, "Approve the quiet iPad version"); a no-op where it is always drawn
       const rail = (await page.evaluate(() => { const r = document.querySelector('[data-shell-side]'); return r ? r.innerText : ''; })).toLowerCase();   // evaluate, not locator.innerText(): at portrait there is no rail and a locator waits for it until the test times out
       const stranded = lost.filter((k) => !(rail.includes(String(seen.get(k)).toLowerCase()) || (k === 'settings' && rail.includes('settings'))));
+      const shut = page.locator('[data-shell-close]'); if (await shut.count()) { await shut.click(); await page.waitForTimeout(400); }
       console.log('TILES', vp.name, 'in the grid', now.length, 'moved to the rail', lost.length, 'stranded', JSON.stringify(stranded));
       expect(stranded.filter((k) => !WIDE_GAP.includes(k)), 'plan parts with no tile and no rail row at ' + vp.name).toEqual([]);   // the five in WIDE_GAP are the OWNER ITEM below
     }

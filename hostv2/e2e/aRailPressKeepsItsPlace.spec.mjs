@@ -4,12 +4,12 @@
 // selected and what the page beside it shows, and NOTHING about where the list is scrolled: scrollTop within 1px, and the pressed tile
 // still fully inside the panel. (When the panel's own content got shorter by the press, the legend's "This one" line comes and goes, the browser
 // clamps the offset to the new end; that is the list ending sooner, not a jump, so the check is against min(before, the new end).) Every tile, pressed three ways (mouse, Enter and Space on the focused tile, touch tap), at 1440x900 and
-// 1180x820, on a Couples Trip and a Brunch; 820x1180 is asserted to draw no rail (it has none; the iPad upright has its own bar).
+// 1180x820, on a Couples Trip and a Brunch; 820x1180 is asserted to show no rail at rest (it waits, inert, in the side view; owner 12/26/2026, "Approve the quiet iPad version").
 // The second test is the clipped label (owner: "Ask No / Guesswo" with a cut-off third line): no tile label overflows its box, measured as
 // scrollHeight vs clientHeight and scrollWidth vs clientWidth on the label, at 1440, 1180, 820 and 390, Brunch / Couples Trip / Wedding.
 // Numbers are printed as "RAILSCROLL {json}" and "RAILLABEL {json}" for docs/audits/2026-12-15_RAIL_SCROLL.md.
 import { test, expect } from '@playwright/test';
-import { settled, dateIn } from './fixtures.mjs';
+import { settled, dateIn, openShellMenu } from './fixtures.mjs';
 
 test.beforeEach(({}, ti) => { test.skip(ti.project.name !== 'desktop'); });
 
@@ -94,9 +94,9 @@ for (const type of ['Couples Trip', 'Brunch', 'Sample']) for (const cell of CELL
   });
 }
 
-test('820x1180 draws no rail to scroll', async ({ browser }) => {
+test('820x1180 shows no rail to scroll at rest', async ({ browser }) => {
   const { ctx, page } = await boot(browser, { width: 820, height: 1180 }, true, EVENTS['Couples Trip']);
-  expect(await page.locator(PANEL).count()).toBe(0);
+  expect(await page.locator(PANEL).evaluateAll((els) => els.filter((e) => !e.closest('[inert]')).length)).toBe(0);
   await ctx.close();
 });
 
@@ -108,7 +108,8 @@ for (const type of ['Brunch', 'Couples Trip', 'Wedding']) {
     const out = [];
     for (const vp of VPS) {
       const { ctx, page } = await boot(browser, vp, vp.width < 1000, EVENTS[type]);
-      if (vp.width < 1000) { const more = page.locator('[data-plan-more], button:has-text("More")').first(); if (await more.count()) { await more.click().catch(() => {}); await page.waitForTimeout(300); } }
+      await openShellMenu(page);   // upright, the tiles are in the side view (a no-op at the other sizes)
+      if (vp.width < 1000) { const more = page.locator('[data-plan-more], button:has-text("More")').filter({ visible: true }).first(); if (await more.count()) { await more.click().catch(() => {}); await page.waitForTimeout(300); } }
       const r = await page.evaluate(() => [...document.querySelectorAll('.srail-g .srail-row .neu-yp-key, .yp-door .neu-yp-key, [data-yp-door] .neu-yp-key, .neu-yp-key')]
         .filter((e) => e.getClientRects().length).map((e) => ({ t: e.textContent.trim(), sh: e.scrollHeight, ch: e.clientHeight, sw: e.scrollWidth, cw: e.clientWidth,
           // the tile box too: the label must not spill the plate it sits on
