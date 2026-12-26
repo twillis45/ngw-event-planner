@@ -184,11 +184,6 @@
 .stagewrap[data-neu][data-neu]:not([data-rail="1"]) .gk.gk-part .view{ padding-inline:var(--neu-col-x) !important; }
 .stagewrap[data-neu][data-neu]:not([data-rail="1"]) .gk-part .partpage > :is(.parthero, .guide){ margin-inline:0 !important; }
 .stagewrap[data-neu][data-neu]:not([data-rail="1"]) .gk-part .partpage .neu-col-first > *{ margin-inline:0 !important; }
-/* upright iPad: a sheet is a page, one plate, not a box floating over the plan */
-@media (min-width:601px){
-  .stagewrap[data-neu][data-neu]:not([data-rail="1"]) > .sheet{ inset:0 !important; margin:0 !important; width:auto !important; max-width:none !important; height:auto !important; max-height:none !important; transform:none !important; translate:none !important; border-radius:0 !important; border:0 !important; box-shadow:none !important; padding:var(--neu-sp-pad) var(--neu-col-x) !important; box-sizing:border-box; background:var(--neu-c-page) !important; }
-  .stagewrap[data-neu][data-neu]:not([data-rail="1"]) > .sheet > .sheet-body{ flex:0 1 auto !important; max-height:none !important; padding:var(--neu-sp-pad) !important; border-radius:var(--neu-r-tray) !important; box-shadow:var(--neu-raise) !important; box-sizing:border-box; }
-}
 
 /* ── with the sidebar ── */
 /* sheets: one plate across the frame, on the top line */
