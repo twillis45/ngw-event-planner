@@ -3,7 +3,7 @@
 // Bringing section, no drink row, no name picker. A step or link that asks who
 // is bringing something opens the food sheet on Bringing; one that names drinks
 // lands with the drink rows in view (the host's own drinks included).
-import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistStepAction } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistActionByTitle } from './fixtures.mjs';
 
 test.use({ hasTouch: true });
 
@@ -58,11 +58,17 @@ for (const c of CASES) {
         await settled(page);
         await openSectionByName(page, 'Your checklist');
         await sheetSettled(page);
-        await (await checklistStepAction(page, 'Name who’s bringing what')).tap();
+        // Opened by the step's own words: its button's label is on the dish step too.
+        await (await checklistActionByTitle(page, c.label)).tap();
         await sheetSettled(page);
       }
       const drink = page.locator('.sheet [data-food-section="bringing"] [data-bringer-row^="p_drinks"]').first();
       await expect.soft(drink, `drink row in view at ${at}`).toBeInViewport({ ratio: 1 });
+      // The one landing helper put it there: focused, with the halo (owner 12/13/2026).
+      await expect.soft(drink, `drink row focused at ${at}`).toBeFocused();
+      await expect.soft(drink, `drink row ringed at ${at}`).toHaveAttribute('data-landed', '');
+      // Her own drinks (no friend carries them on these steps) show without a tap on the door.
+      if (c.checklist) await expect.soft(page.locator('.sheet [data-yours-door]'), `own rows unfolded at ${at}`).toHaveCount(0);
       if (process.env.DK_SHOTS) await page.screenshot({ path: `${process.env.DK_SHOTS}/${c.type.replace(/\W+/g, '')}-${c.step}-${at}.png` });
       if (!(await drink.count())) continue;
       // The row's name picker opens on a tap and is in view too.

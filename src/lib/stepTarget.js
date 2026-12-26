@@ -50,6 +50,7 @@ const deliveryVendorRoute = (event) => firstUndoneVendorRoute({
 // editor kind, or null), href?(event) }. Every route is resolver vocabulary.
 const DAY = { tab: 'Event Day Schedule' };
 const FOOD = { tab: 'Planning', focusField: 'food-plan' };
+const BRINGING = { label: 'Name who’s bringing what', route: { tab: 'Planning', focusField: 'bringing' } };
 const SPACE = { tab: 'Event Details', focusField: 'space' };
 export const STEP_TARGETS = Object.freeze({
   none: null,
@@ -62,9 +63,9 @@ export const STEP_TARGETS = Object.freeze({
   // call ("who's cooking?"), so neither gets that editor (P1-2).
   spread: { label: 'Plan the menu', route: FOOD },
   list: { label: 'Open the list', route: FOOD },
-  bringing: { label: 'Name who’s bringing what', route: { tab: 'Planning', focusField: 'bringing' } },
+  bringing: BRINGING,
   // The same landing for a step that names drinks: `group` is the food group whose rows must be in view (owner, 12/25/2026).
-  'bringing-drinks': { label: 'Name who’s bringing what', route: { tab: 'Planning', focusField: 'bringing', group: 'Drinks' } },
+  'bringing-drinks': { ...BRINGING, route: { ...BRINGING.route, group: 'Drinks' } },
   diet: { label: 'Open the allergy counts', route: { tab: 'Planning', focusField: 'fp-diet' }, editor: 'diet' },
   // The allergies are their own question (12/22/2026): the in-place editor is the Allergies call's chips, never the diets' counts.
   allergy: { label: 'Open the allergies', route: { tab: 'Planning', focusField: 'fp-allergy' }, editor: 'allergy' },

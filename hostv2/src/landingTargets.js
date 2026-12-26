@@ -28,6 +28,8 @@ export const landingSelectors = (r) => {
   if (r.kind === 'stage:after') return r.focus === 'album' ? T['stage:after:album'] : null;
   // A step that is one hire names its role: that role's Hire key first, then the first open role.
   if (r.kind === 'vendors' && r.field === 'vendor-add' && r.role) return ['[data-hr-role="' + String(r.role).replace(/["\\]/g, '') + '"] [data-hr-hire]', ...T['vendors:vendor-add']];
+  // A step that asks who brings one food group (drinks) lands on that group's first row (owner, 12/25/2026).
+  if (r.kind === 'bringing' && r.group) return ['[data-food-section="bringing"] [data-bringer-group="' + String(r.group).replace(/["\\]/g, '') + '"]'];
   return T[landingKey(r)] || null;
 };
 export const LANDING_KEYS = Object.freeze(Object.keys(T));

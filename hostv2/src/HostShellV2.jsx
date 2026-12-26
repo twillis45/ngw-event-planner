@@ -7994,12 +7994,6 @@ export default function HostShellV2() {
       const target = (sec === 'list' && el.querySelector('[data-trim-gap]')) || el.querySelector('[data-food-section="' + sec + '"]');
       const off = target ? target.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop : 0;
       if (target && (sec !== 'choices' || off > el.clientHeight - 60)) el.scrollTop = Math.max(0, Math.round(off - 8));
-      // A step that names a group (drinks) shows its rows: when the first one is below the fold, land on that list's label.
-      const row = sec === 'bringing' && sheet.group ? el.querySelector('[data-bringer-group="' + sheet.group + '"]') : null;
-      if (row && row.getBoundingClientRect().bottom > el.getBoundingClientRect().bottom) {
-        const list = row.closest('.fstat-list');
-        ((list && list.previousElementSibling) || row).scrollIntoView({ block: 'start' });
-      }
     }
   }, [sheet && sheet.kind]);   // eslint-disable-line react-hooks/exhaustive-deps
 
