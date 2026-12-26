@@ -47,3 +47,41 @@ for (const vp of VPS) {
     await expect(off).toHaveCount(0);
   });
 }
+
+test('idle face is still there when midnight starts the event day', async ({ page }) => {
+  await page.clock.install();
+  await bootDay(page, VPS[0], { at: '2026-12-26T23:59:00-05:00', event: EVENT });
+  await nextStep(page);
+  const off = await idle(page);
+  await expect(off.locator('[data-neu-plan-days]')).toHaveText('1');
+  await page.clock.setFixedTime(new Date('2026-12-27T00:01:00-05:00'));
+  await page.clock.runFor('00:16');
+  const face = page.locator('[data-neu-screen-off]');
+  await expect(face).toHaveCount(1);
+  await expect(face.locator('.neu-off-date')).toContainText('December 27');
+  await expect(page.locator('[data-neu-plan-off]')).toHaveCount(0);
+  if (process.env.IDLE_SHOTS) { await page.waitForTimeout(900); await page.screenshot({ path: process.env.IDLE_SHOTS + 'event-day.png' }); }
+  await face.click();
+  await expect(face).toHaveCount(0);
+});
+
+// A plan whose ask and late count both move at this midnight, and whose Calendar holds no late row (so "past due" is the plan's own late asks).
+const WEDDING = { ...EVENT, id: 'e2e-idle-wed', name: 'Lee Wedding', type: 'Wedding', date: '2026-12-31', timeline: [], ros: EVENT.ros };
+test('after midnight the face reads the plan again, the same as a fresh morning', async ({ page, browser }) => {
+  const fresh = await browser.newContext({ timezoneId: 'America/New_York', baseURL: test.info().project.use.baseURL });
+  const morning = await fresh.newPage();
+  await bootDay(morning, VPS[0], { at: '2026-12-26T00:01:00-05:00', event: WEDDING });
+  const want = await nextStep(morning);
+  await fresh.close();
+  await page.clock.install();
+  await bootDay(page, VPS[0], { at: '2026-12-25T23:59:00-05:00', event: WEDDING });
+  const was = await nextStep(page);
+  expect({ ask: was.ask, late: was.late }, 'the case must move at this midnight').not.toEqual({ ask: want.ask, late: want.late });
+  const off = await idle(page);
+  await expect(off.locator('.neu-off-what')).toHaveText(was.ask);
+  await page.clock.setFixedTime(new Date('2026-12-26T00:01:00-05:00'));
+  await page.clock.runFor('00:16');
+  await expect(off.locator('.neu-off-what')).toHaveText(want.ask);
+  const pastDue = off.locator('.neu-off-wk.is-late b');
+  if (want.late) await expect(pastDue).toHaveText(String(want.late)); else await expect(pastDue).toHaveCount(0);
+});

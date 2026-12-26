@@ -27,4 +27,22 @@ describe('the idle face reads one source', () => {
     expect(day).toContain('lateCount(items, queue, event, today)');
     expect(read('HostShellV2.jsx')).toContain('nextAsk: heroAskText, queue, onDate: setTodayKey');
   });
+  it('every name the shell takes from neuMode is used', () => {
+    const shell = read('HostShellV2.jsx');
+    const line = /^import \{([^}]*)\} from '\.\/neuMode\.js';.*$/m.exec(shell);
+    const rest = shell.replace(line[0], '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');   // comments naming a reader are not a use
+    expect(line[1].split(',').map((n) => n.trim()).filter((n) => !new RegExp('\\b' + n + '\\b').test(rest))).toEqual([]);
+  });
+  it('every memo that reads the clock, and the plan, is re-read on a new day', () => {
+    const lines = read('HostShellV2.jsx').split('\n');
+    const stale = [];
+    lines.forEach((l, i) => {
+      if (!l.includes('useMemo(')) return;
+      let body = l, depth = l.split('(').length - l.split(')').length, j = i;
+      while (depth > 0 && j < lines.length - 1) { j += 1; body += '\n' + lines[j]; depth += lines[j].split('(').length - lines[j].split(')').length; }
+      if (!/getToday\(|new Date\(\)|Date\.now\(|daysUntil|eventPlan\(/.test(body)) return;
+      if (!/\[[^\]]*\btodayKey\b[^\]]*\]\);/.test(body)) stale.push((i + 1) + ': ' + l.trim().slice(0, 60));
+    });
+    expect(stale).toEqual([]);
+  });
 });

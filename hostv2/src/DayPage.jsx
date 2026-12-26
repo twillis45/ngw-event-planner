@@ -741,8 +741,6 @@ export default function DayPage(props) {
                       eventName={event.name || 'Your event'} dateLabel={new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
                       clock={clockText} hostName={(profile && (profile.name || profile.firstName)) || event.honoree || ''} overlaps={rosOverlaps || 0}
                       onDone={markDone} onPush={pushRest} onLeave={leaveBoard} onScreenOff={() => { setBoard(false); setScreenOff(true); }} />}
-                    {/* The two-minute clock and the board's Screen off key land here on the live day (they had nowhere to draw). */}
-                    {screenOff && <NeuScreenOff ros={ros} done={event.rosDone || {}} minsOf={cueMins} fmt12h={fmt12h} onWake={wake} onDate={onDate} live />}
                   </div>
                 );
               })()}
@@ -1378,7 +1376,6 @@ export default function DayPage(props) {
                       nowMin={nowMin} minsOf={cueMins} startMin={parseStartMinutes(event.startTime)} live={!!liveDay} fmt12h={fmt12h} />
                   )}
                   {neuDay && neuStartQEl}
-                  {neuDay && screenOff && <NeuScreenOff ros={ros} minsOf={cueMins} fmt12h={fmt12h} onWake={wake} live={!!liveDay} plan={neuPlanOff()} onDate={onDate} />}
                   {(() => {
                     const cur = ros[dayIdx];
                     // Split the one long ROS segment into a short NAME + a guide sentence, the way
@@ -1657,5 +1654,7 @@ export default function DayPage(props) {
               )}
             </section>
           )}
+          {/* THE IDLE FACE IS DRAWN ONCE, outside the live, morning and planning pages, so a face left up stays up when the day changes under it. */}
+          {neuDay && stage === 'day' && screenOff && <NeuScreenOff ros={ros} done={event.rosDone || {}} minsOf={cueMins} fmt12h={fmt12h} onWake={wake} live={!!liveDay} plan={neuPlanOff()} onDate={onDate} />}
   </>);
 }

@@ -571,7 +571,7 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 // The host's word for the day's plan (owner: "Host doesn't use run of show language", 11/24/2026).
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
-import { neuOn, planLights, keyWord, wxShort, calendarLate, lateItems, lateOpens, queueLate, lateCount, partsStanding, heldToday } from './neuMode.js';
+import { neuOn, planLights, keyWord, wxShort, lateItems, lateOpens, queueLate, lateCount, partsStanding, heldToday } from './neuMode.js';
 import { planDoorGroups, planLegendEntries, planLegendFull, planLegendWords, PLAN_STATES, PLAN_NEXT_MARK, heroDoorId } from './planDoors.js';
 import NeuShellRail from './NeuShellRail.jsx';
 import { NeuDnProgress, NeuDnKicker, NeuDnKeys, NeuDnTiles } from './NeuDeskNext.jsx';
@@ -3227,7 +3227,7 @@ export default function HostShellV2() {
   // checklist steps between today and the day, by when each is due
   // (lib/planRunway). B — the parts, the current one lit — is the ribbon below.
   const runway = useMemo(() => { try { return planRunway(event); } catch { return null; } }, [event]);
-  const compression = useMemo(() => { try { return deriveEventCompressionSummary(event, daysUntil); } catch { return null; } }, [event]);
+  const compression = useMemo(() => { try { return deriveEventCompressionSummary(event, daysUntil); } catch { return null; } }, [event, todayKey]);
   const heartMoments = useMemo(() => { try { return playbookHeartMoments(event) || []; } catch { return []; } }, [event]);
   const crab = useMemo(() => { try { return buildCrabPlan(event); } catch { return { relevant: false }; } }, [event]);
   // DESTINATION-2 slice 1 — the shared travel engine (lib/travelPlan): lodging
@@ -3397,7 +3397,7 @@ export default function HostShellV2() {
       .filter(x => x.days == null || x.days >= 0)
       .sort((a, b) => ((a.due || '9999') < (b.due || '9999') ? -1 : 1))
       .slice(0, 3);
-  }, [decisionBoard, event, travel]);
+  }, [decisionBoard, event, travel, todayKey]);
   const [crabAdd, setCrabAdd] = useState({ size: 'large', unit: 'dozen', qty: 1, price: '', sex: null });
   const [foodTune, setFoodTune] = useState(null); // the shopping item opened in place (one at a time)
   const [qtyEdit, setQtyEdit] = useState(null); // ?neu=1: the opened line whose amount is being typed
@@ -4254,7 +4254,7 @@ export default function HostShellV2() {
       rainWindow: { startHour: 14, endHour: 18, label: '2 PM\u20136 PM' },
       _sample: true,
     };
-  }, [event, liveWx]);
+  }, [event, liveWx, todayKey]);
   // RAIN ON THE DAY (depth look; canvas RK4): when the forecast shows rain, the playbook's own wet-weather plan joins the
   // list as a risk of its own, under "If the forecast turns". The plan is the playbook's contingency (never invented); the
   // forecast line is the one the rows already carry. No contingency authored, or no rain in the forecast: no row.
@@ -6267,11 +6267,11 @@ export default function HostShellV2() {
         .map((i) => ({ id: String(i.id), task: i.label, stepId: String(i.id).startsWith('task-') ? String(i.id).slice(5) : null }));
     } catch (_e) { return []; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [event]);
+  }, [event, todayKey]);
   const dueNowN = useMemo(() => {
     try { const today = localISO(getToday()); return calendarItems(event).items.filter((i) => i.dueNow && !i.done && heldToday(i, today)).length; } catch (_e) { return 0; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [event]);
+  }, [event, todayKey]);
   const calmVeto = calmVetoFor({
     moneyWorry: (worries || []).find(w => w && String(w.category) === 'money') || null,
     overdueCount: lateRows.length,
@@ -6870,7 +6870,7 @@ export default function HostShellV2() {
     try { return computeMomentum((profile && profile.sessionHistory) || null, callsOrdered.length, Date.now()); }
     catch { return { trend: 'unknown', daysSinceLastSession: null, sessionCount: 0 }; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profile && profile.sessionHistory, callsOrdered.length]);
+  }, [profile && profile.sessionHistory, callsOrdered.length, todayKey]);
   // ── RESPONSIVE SURFACE MODE (Phase 5G-C1) ─────────────────────────────────
   // Exactly two surfaces opt out of the fixed phone stage at >=1280px: the
   // orientation command surface and the food sheet carrying the ice
@@ -13084,7 +13084,7 @@ export default function HostShellV2() {
   const dayBefore = useMemo(() => {
     // dayWx: the live forecast row, so tomorrow's weather rides in the plan.
     try { return buildDayBeforePlan(event, new Date(), dayWx); } catch { return { applicable: false }; }
-  }, [event, dayWx]);
+  }, [event, dayWx, todayKey]);
 
   // ── Create: build a REAL event object and hand it to the engine ──
   const assemble = () => {
@@ -13373,7 +13373,7 @@ export default function HostShellV2() {
   const customPlan = useMemo(() => {
     if (!revealed || !activeCustom) return null;
     try { return eventPlan(activeCustom, buildExperienceContext(activeCustom, profile, 1)); } catch { return null; }
-  }, [revealed, activeCustom]);
+  }, [revealed, activeCustom, todayKey]);
 
   // Run of show — the app's single source: playbook-derived (tracks the event's
   // time of day), a stored ros only when the host has taken ownership.
@@ -13384,7 +13384,7 @@ export default function HostShellV2() {
     // Pre-event and single-day: the full program. lib/dayOfEdits todaysRos
     // (11/26/2026).
     try { return todaysRos(event, new Date()); } catch { return Array.isArray(event.ros) ? event.ros : []; }
-  }, [event]);
+  }, [event, todayKey]);
   // Day-of ruling state 3: solemn events drop the count, soften verbs, lean the serif.
   const solemn = useMemo(() => isSolemnEvent(event), [event]);
   // WAVE-B: the ONE ros writer — legacy's exact shape (App.js:43393 setRos):
