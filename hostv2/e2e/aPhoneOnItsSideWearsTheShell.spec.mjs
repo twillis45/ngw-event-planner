@@ -28,6 +28,7 @@
 // theIPadReviewTellsTheTruth's rule; holding the two equal carries it here.)
 // Made-up plans; no real names or numbers.
 import { test, expect, settled, dateIn, turnTo, layoutSettled, chromiumOnly } from './fixtures.mjs';
+import { TOKENS, readScreen, misses, boot as bootDepth, openDoor } from './oneColumnRule.mjs';
 
 // A phone, not a short desktop window: touch, and a coarse pointer, as the
 // mobile project is (playwright.config.mjs). Its targets are sized for a finger.
@@ -250,4 +251,22 @@ test('the escape hatch still works: ?shell=old on a sideways phone is the old bo
   await boot(page, 860, 430, '?shell=old');
   await expect(page.locator('.stagewrap')).not.toHaveAttribute('data-shell', /.+/);
   await expect(side(page)).toHaveCount(0);
+});
+
+// THE NOTCH AT THE TOP, HELD UPRIGHT (depth look, 12/26/2026): the one top line clears it, and so do the way back, Done and the page's lit key.
+// The rule itself is oneColumnRule.mjs; it is checked here because this file already holds the shell's notch cells.
+test.describe('held upright with a notch, the depth look', () => {
+  chromiumOnly(test, 'Emulation.setSafeAreaInsetsOverride (a notch) is a CDP command; no other engine can be given a safe-area inset');
+  for (const [w, h] of [[390, 844], [820, 1180]]) for (const id of ['meaning', 'venue', 'calendar'])
+    test(`${id} at ${w}x${h}: the top line and its keys clear the notch`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      const s = await page.context().newCDPSession(page);
+      await s.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, topMax: 59 } });
+      await bootDepth(page);
+      await openDoor(page, { attr: 'data-yp-section', id });
+      await layoutSettled(page);
+      const at = await page.evaluate(readScreen, TOKENS);
+      expect(at.tokens.notch, 'premise: the inset reaches the page').toBe(59);
+      expect(misses(at, null), 'nothing on the top line is under the notch or off the line').toEqual([]);
+    });
 });
