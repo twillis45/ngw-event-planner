@@ -21,11 +21,13 @@
 // goes back into the page's flow until the keyboard closes. Measured on the
 // page, no pixel written.
 //
-// A FIELD TALLER THAN THE ROOM shows its end while she types at the end; typing
-// higher up, the browser's own caret scrolling is left alone.
+// A FIELD TALLER THAN THE ROOM shows its end while she types at the end. Typing
+// higher up, nothing here scrolls it: the browser keeps the caret in sight. A
+// change of the room (the keyboard, a turn, another field) centers it again.
 //
-// A TURN WITH THE KEYBOARD UP lands on a width with no height on record. The
-// screen's other side, the width it was just turned from, stands for it.
+// A NEW WIDTH WITH THE KEYBOARD UP (a turn, a split view) has no height on
+// record. The width it came from stands for it, until the keyboard is seen to
+// go: the visible area gains a keyboard's worth and nothing is covered.
 //
 // Nothing changes on blur: a tap on a suggestion blurs the field first, and a
 // layout that moved then would move the row out from under the finger. The
@@ -53,6 +55,8 @@ export function watchKeyboardSight(win = typeof window === 'undefined' ? null : 
   const doc = win.document;
   const root = doc.documentElement;
   const tallest = new Map();   // visible height, per viewport width, with no keyboard
+  const lowest = new Map();    // per width whose height there is only a stand-in: the least seen visible
+  let typedIn = null;          // the field she has typed in since the room last changed
   let lastWidth = 0;
   let watched = null;          // the block around the focused field (its suggestions live in it)
 
@@ -62,7 +66,10 @@ export function watchKeyboardSight(win = typeof window === 'undefined' ? null : 
 
   const bars = () => doc.querySelectorAll('[data-kb-pin]');
   const freeBars = () => bars().forEach((b) => { b.style.removeProperty('--kb-tail'); b.style.position = ''; });
-  const show = (el, block) => el.scrollIntoView({ block, inline: 'nearest' });
+  const tall = (el) => el.getBoundingClientRect().height > visible();
+  const atEnd = (el) => !el.value || el.selectionEnd === el.value.length;
+  // Typing higher up in a field taller than the room: a scroll would take the typed line away.
+  const show = (el, block) => { if (typedIn !== el || atEnd(el) || !tall(el)) el.scrollIntoView({ block, inline: 'nearest' }); };
   // Pin each bar only as far as its key, and leave the field that much room.
   function pinToKey(el) {
     freeBars();
@@ -90,8 +97,7 @@ export function watchKeyboardSight(win = typeof window === 'undefined' ? null : 
       el.style.scrollMarginBottom = '';
       show(el, 'center');
     }
-    const atEnd = !el.value || el.selectionEnd === el.value.length;
-    if (atEnd && el.getBoundingClientRect().bottom > (vv() ? vv().offsetTop : 0) + visible() + 0.5) show(el, 'end');
+    if (atEnd(el) && el.getBoundingClientRect().bottom > (vv() ? vv().offsetTop : 0) + visible() + 0.5) show(el, 'end');
   }
   const later = () => win.requestAnimationFrame(center);
   const grown = win.ResizeObserver ? new win.ResizeObserver(later) : null;
@@ -101,8 +107,13 @@ export function watchKeyboardSight(win = typeof window === 'undefined' ? null : 
     const width = root.clientWidth;
     const h = visible();
     // A turn with the keyboard up (see the header): the old width is this way up's height.
-    if (lastWidth && width !== lastWidth && !tallest.has(width) && root.hasAttribute(KEYBOARD_ATTR)) tallest.set(width, lastWidth);
+    if (lastWidth && width !== lastWidth && !tallest.has(width) && root.hasAttribute(KEYBOARD_ATTR)) { tallest.set(width, lastWidth); lowest.set(width, h); }
     lastWidth = width;
+    if (lowest.has(width)) {
+      // The stand-in can be taller than the real screen (a split view, a phone's own bars): the real height replaces it.
+      if (h * (1 - KEYBOARD_SHARE) > lowest.get(width) && h + 0.5 >= root.clientHeight) { tallest.set(width, h); lowest.delete(width); }
+      else lowest.set(width, Math.min(lowest.get(width), h));
+    }
     tallest.set(width, Math.max(tallest.get(width) || 0, h));
     const el = doc.activeElement;
     const up = isTextField(el) && h < tallest.get(width) * (1 - KEYBOARD_SHARE);
@@ -119,12 +130,13 @@ export function watchKeyboardSight(win = typeof window === 'undefined' ? null : 
     if (up) later();
   }
 
-  win.addEventListener('resize', sync);
-  if (vv()) { vv().addEventListener('resize', sync); vv().addEventListener('scroll', sync); }
+  const roomChanged = () => { typedIn = null; sync(); };
+  win.addEventListener('resize', roomChanged);
+  if (vv()) { vv().addEventListener('resize', roomChanged); vv().addEventListener('scroll', sync); }
   // Focus moved while the keyboard is already up (Next on the keyboard, or a tap on the field below).
-  doc.addEventListener('focusin', (e) => { if (isTextField(e.target)) sync(); });
+  doc.addEventListener('focusin', (e) => { if (isTextField(e.target)) roomChanged(); });
   // A pinned bar can appear or grow with what she types (the Create key arrives with the first word).
-  doc.addEventListener('input', () => { if (bars().length) later(); });
+  doc.addEventListener('input', (e) => { typedIn = e.target; if (bars().length) later(); });
   sync();
   return { sync };
 }

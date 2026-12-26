@@ -19,8 +19,8 @@ export async function keyboard(page, vp, mode, visible) {
   }, visible);
   await frames(page);
 }
-export async function keyboardAway(page, vp, mode) {
-  await page.evaluate(() => document.activeElement && document.activeElement.blur());
+export async function keyboardAway(page, vp, mode, { keepFocus = false } = {}) {
+  if (!keepFocus) await page.evaluate(() => document.activeElement && document.activeElement.blur());
   if (mode === 'resize') await page.setViewportSize({ width: vp.w, height: vp.h });
   else await page.evaluate(() => { delete window.visualViewport.height; window.visualViewport.dispatchEvent(new Event('resize')); });
   await frames(page);

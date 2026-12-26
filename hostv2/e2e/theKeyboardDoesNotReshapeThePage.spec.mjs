@@ -46,17 +46,21 @@ const SENTENCES = {
   short: 'brunch',
   long: "Mom's 80th birthday in Santa Fe, 30 people, June 20 to June 24, she uses a walker and the altitude worries me, barbecue and a cake",
 };
+// The Create page on a touch screen of this size, and its sentence box.
+const openCreate = async (browser, w, h) => {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  await page.goto('./?elegant=1&neu=1&noanalytics=1');
+  await page.getByRole('button', { name: 'Start my event' }).first().click();
+  await settled(page);
+  return { ctx, page, field: page.locator('#smart-text-input') };
+};
 const PHONES = [[402, 874, 475], [390, 844, 420], [360, 640, 340]];
 test('create on a phone: the box being typed in and the key are both in sight, keyboard up', async ({ browser }) => {
   test.setTimeout(150_000);
   for (const [w, h, visible] of PHONES) for (const mode of ['resize', 'overlay']) for (const sentence of Object.values(SENTENCES)) await test.step(`${w}x${h} → ${visible} ${mode}: ${sentence}`, async () => {
-      const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
-      const page = await ctx.newPage();
+      const { ctx, page, field } = await openCreate(browser, w, h);
       try {
-        await page.goto('./?elegant=1&neu=1&noanalytics=1');
-        await page.getByRole('button', { name: 'Start my event' }).first().click();
-        await settled(page);
-        const field = page.locator('#smart-text-input');
         await field.focus();
         await keyboard(page, { w, h }, mode, visible);
         await field.fill(sentence.slice(0, -1));
@@ -118,13 +122,8 @@ const TALL = `${SENTENCES.long}. `.repeat(4).trim();
 test('create with a very long sentence: the line being typed is in sight and the key never lies over the box', async ({ browser }) => {
   test.setTimeout(150_000);
   for (const [w, h, visible] of [[360, 640, 340], [844, 390, 200], [844, 390, 260], [844, 390, 300]]) for (const mode of ['resize', 'overlay']) for (const sentence of [SENTENCES.long, TALL]) await test.step(`${w}x${h} → ${visible} ${mode}, ${sentence.length} characters`, async () => {
-    const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
-    const page = await ctx.newPage();
+    const { ctx, page, field } = await openCreate(browser, w, h);
     try {
-      await page.goto('./?elegant=1&neu=1&noanalytics=1');
-      await page.getByRole('button', { name: 'Start my event' }).first().click();
-      await settled(page);
-      const field = page.locator('#smart-text-input');
       await field.focus();
       await keyboard(page, { w, h }, mode, visible);
       await field.fill(sentence.slice(0, -3));
@@ -137,6 +136,61 @@ test('create with a very long sentence: the line being typed is in sight and the
       });
       expect.soft(m.bottom, `the box ends in sight (${Math.round(m.top)}..${Math.round(m.bottom)})`).toBeLessThanOrEqual(visible + 0.5);
       expect.soft(Math.min(m.bottom, m.barBottom) - Math.max(m.top, m.barTop), 'the bar over the box, px').toBeLessThanOrEqual(0.5);
+    } finally { await ctx.close(); }
+  });
+});
+
+test('create with a very long sentence: typing at its start keeps the typed line in sight', async ({ browser }) => {
+  test.setTimeout(150_000);
+  for (const [w, h, visible] of [[360, 640, 340], [844, 390, 190]]) for (const mode of ['resize', 'overlay']) await test.step(`${w}x${h} → ${visible} ${mode}`, async () => {
+    const { ctx, page, field } = await openCreate(browser, w, h);
+    try {
+      await field.focus();
+      await keyboard(page, { w, h }, mode, visible);
+      await field.fill(TALL);
+      await frames(page);
+      await field.press('Control+Home');
+      await field.pressSequentially('Hi ');
+      await frames(page);
+      await frames(page);   // the box grows, and its observer answers a frame later
+      const m = await field.evaluate((el) => {
+        const b = el.getBoundingClientRect(); const c = getComputedStyle(el);
+        const top = b.top + parseFloat(c.borderTopWidth) + parseFloat(c.paddingTop) - el.scrollTop;
+        const line = parseFloat(c.lineHeight);
+        const lead = (line - parseFloat(c.fontSize)) / 2;   // blank above and below the letters; the browser scrolls to the caret, not the line box
+        return { height: b.height, top: top + lead, bottom: top + line - lead, onTop: document.elementFromPoint(b.left + b.width / 2, top + line / 2) === el };
+      });
+      expect(m.height, 'premise: the box is taller than the room').toBeGreaterThan(visible);
+      expect.soft(m.top, 'the typed letters start in sight').toBeGreaterThanOrEqual(-0.5);
+      expect.soft(m.bottom, 'the typed letters end in sight').toBeLessThanOrEqual(visible + 0.5);
+      expect.soft(m.onTop, 'nothing lies over the typed line').toBe(true);
+    } finally { await ctx.close(); }
+  });
+});
+
+// ── THE KEYBOARD CLOSES ON A WIDTH THAT ONLY HAS A STAND-IN HEIGHT ───────────
+// A new width with the keyboard up borrows the old width as its height. A split view is not a turn, and a phone's own bars
+// make a turned screen shorter than that: once the keyboard closes, the field still focused, the state goes.
+const NARROWED = [
+  ['split view', { w: 1210, h: 834, kb: 430 }, { w: 600, h: 834, kb: 430 }],
+  ['phone turned upright', { w: 844, h: 390, kb: 200 }, { w: 390, h: 664, kb: 364 }],
+];
+test('a new width with the keyboard up, then the keyboard closes and the field keeps focus: the state goes', async ({ browser }) => {
+  test.setTimeout(150_000);
+  for (const [name, from, to] of NARROWED) for (const mode of ['resize', 'overlay']) await test.step(`${name}, ${mode}`, async () => {
+    const { ctx, page, field } = await openCreate(browser, from.w, from.h);
+    const up = () => page.evaluate(() => document.documentElement.hasAttribute('data-kb'));
+    try {
+      await field.focus();
+      await keyboard(page, from, mode, from.kb);
+      await page.setViewportSize({ width: to.w, height: mode === 'resize' ? to.kb : to.h });
+      await keyboard(page, to, mode, to.kb);
+      expect(await up(), 'premise: the keyboard is up on the new width').toBe(true);
+      await keyboardAway(page, to, mode, { keepFocus: true });
+      await expect(field).toBeFocused();
+      expect.soft(await up(), 'keyboard closed').toBe(false);
+      await keyboard(page, to, mode, to.kb);
+      expect.soft(await up(), 'and it opens again').toBe(true);
     } finally { await ctx.close(); }
   });
 });
