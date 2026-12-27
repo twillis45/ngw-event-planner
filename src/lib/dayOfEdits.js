@@ -38,6 +38,14 @@ export function todaysRos(event, now) {
   return (k && spanNights(event) > 0) ? all.filter((r) => (r.day || 1) === k) : all;
 }
 
+/** One moment changed (its time, its surprise mark): the WHOLE run of show with that row patched. A trip's day screen
+ *  shows one day's rows, so writing back the shown rows dropped the other days (12/26/2026). */
+export function rosCueEdit(event, id, patch) {
+  let all = [];
+  try { all = effectiveRos(event) || []; } catch { all = Array.isArray(event && event.ros) ? event.ros : []; }
+  return { patch: { ros: all.map((r) => (r && r.id === id ? { ...r, ...patch } : r)), rosEdited: true } };
+}
+
 const stepIndex = (event, key) => (event.timeline || []).findIndex((t) => t && String(t.id) === String(key));
 
 /** The day-of checks with their state. null when the type has none. */

@@ -165,7 +165,7 @@ import { identityStatement } from '@app/lib/eventIdentity';
 import { getToday, daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor, taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate } from '@app/lib/dates';
 import { dayOfHero, dayRunAfter } from '@app/lib/dayOfHero';
 import { dayState } from '@app/lib/dayState';
-import { todaysRos, dayOfList, dayOfTickEdit, addMomentEdit, vendorArrivalEdit } from '@app/lib/dayOfEdits';
+import { todaysRos, dayOfList, dayOfTickEdit, addMomentEdit, vendorArrivalEdit, rosCueEdit } from '@app/lib/dayOfEdits';
 import { afterOwed } from '@app/lib/afterOwed';
 import { eventDatesPatch, eventSpanLabel, eventStartTimePatch, dateEditorSays, PICK_THE_DAY, DATES_OWED } from '@app/lib/eventDates';
 import { duplicateEvent } from '@app/lib/duplicateEvent'; // copies the PLAN, resets the STATE — see that file
@@ -13432,8 +13432,7 @@ export default function HostShellV2() {
   // stays in event.rosDone, untouched.
   const writeRosCue = (cueId, patch, msg) => {
     if (!cueId) return; // an id-less legacy row can't be targeted safely — stay read-only
-    const next = ros.map(r => (r && r.id === cueId) ? { ...r, ...patch } : r);
-    patchEvent({ ros: next, rosEdited: true }, msg);
+    patchEvent(rosCueEdit(event, cueId, patch).patch, msg);
   };
   // ── DRAG-REORDER (host ask 2026-07-28: "move day of by drag and drop") ──
   // Same ownership contract as writeRosCue: the reorder snapshots the FULL

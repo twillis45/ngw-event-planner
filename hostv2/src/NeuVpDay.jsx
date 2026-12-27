@@ -53,11 +53,16 @@ export function dayModel(ros, { done = {}, nowMin = 0, minsOf = () => null, host
   return { rows, open, hero, behind, lanes, doneN: rows.length - open.length, total: rows.length, behindN: open.filter((r) => behindOf(r) > 0).length, from: timed.length ? Math.min(...timed) : null, to: timed.length ? Math.max(...timed) : null, at, behindOf };
 }
 
-// THE WHOLE DAY (TD5: "The whole day · 7 of 17 done", a 44px row per moment).
-export function NeuDayList({ ros, done, shown, nowIdx, nowMin, minsOf, fmt12h, onPick }) {
+// THE WHOLE DAY (TD5: "The whole day · 7 of 17 done"), and on the day it can be changed (owner 12/26/2026): each row is a
+// tick, its time (tap to change it), the moment (tap to turn the dial to it) and a grip to drag or arrow it elsewhere.
+// Moments before the one that is on fold under "Earlier". The writes are the caller's; nothing here keeps a second copy.
+export function NeuDayList({ ros, done, shown, nowIdx, nowMin, minsOf, fmt12h, clock24, onPick, onTick, onTime, gripProps, dragId, overId }) {
   const box = useRef(null);
   const m = dayModel(ros, { done, nowMin, minsOf });
   const list = m.rows;
+  const [earlier, setEarlier] = useState(() => shown < nowIdx);
+  const [edit, setEdit] = useState(null);
+  const stillOpen = list.slice(0, nowIdx).filter((r) => !doneOf(r, done)).length;
   useEffect(() => {
     // Keep the moment the dial is on in view inside the column (never scrolling the page behind it).
     const c = box.current; if (!c) return;
@@ -65,26 +70,47 @@ export function NeuDayList({ ros, done, shown, nowIdx, nowMin, minsOf, fmt12h, o
     const top = el.offsetTop - c.offsetTop;
     if (top < c.scrollTop || top + el.offsetHeight > c.scrollTop + c.clientHeight) c.scrollTop = Math.max(0, top - c.clientHeight / 2);
   }, [shown, list.length]);
+  const row = (r, i) => {
+    const isDone = doneOf(r, done);
+    const late = !isDone && i !== shown && m.behindOf(r) > 0;
+    const state = (isDone ? ' is-done' : '') + (i === shown ? ' is-here' : '') + (late ? ' is-behind' : '') + (dragId && r.id === dragId ? ' is-dragged' : '') + (dragId && r.id === overId && r.id !== dragId ? ' is-over' : '');
+    const name = r.segment || 'this moment';
+    return (
+      <li key={r.id || i} className={'neu-vp-item neu-vpd-line' + state} data-ros-id={r.id || ''}>
+        <button type="button" className="neu-vpd-tick" data-neu-vpd-tick={r.id || i} aria-pressed={isDone} aria-label={'Done: ' + name} disabled={!r.id} onClick={() => onTick(r, isDone)}>
+          {isDone ? <Glyph name="tick" tone="ok" size={13} /> : <i className={'neu-light ' + (late ? 'is-needs' : i === nowIdx ? 'is-now' : 'is-open')} aria-hidden="true" />}
+        </button>
+        {edit === r.id && r.id ? (
+          <input type="time" className="field neu-vpd-edit" data-neu-vpd-edit={r.id} autoFocus aria-label={'Time for ' + name} value={clock24(r.time)}
+            onChange={(e) => onTime(r, e.target.value)} onBlur={() => setEdit(null)} />
+        ) : (
+          <button type="button" className="neu-vpd-row-at" data-neu-vpd-time={r.id || i} disabled={!r.id} onClick={() => setEdit(r.id)}>
+            <span>{r.time ? fmt12h(r.time) : 'Set a time'}</span>{i === nowIdx && <span className="neu-vpd-now">On now</span>}
+          </button>
+        )}
+        <button type="button" className={'neu-vpd-row' + state} data-neu-vpd-row={r.id || i} aria-current={i === shown ? 'step' : undefined} onClick={() => onPick(i)}>
+          <span className="neu-vpd-row-t">{r.segment}</span>
+        </button>
+        {r.id ? (
+          <button type="button" className="neu-vpd-grip" data-neu-vpd-grip={r.id} aria-label={'Move ' + name} {...gripProps(r.id)}>
+            <Glyph name="grip" size={14} />
+          </button>
+        ) : <span />}
+      </li>
+    );
+  };
   return (
     <aside className="neu-vp-day" data-neu-vp-day aria-label="The whole day">
       <p className="neu-vp-day-h" data-neu-vp-day-h>The whole day · {m.doneN} of {m.total} done</p>
+      <p className="neu-vpd-hint">Tap a time to change it, or drag to move.</p>
       <div className="neu-vp-day-scroll" ref={box}>
+        {nowIdx > 0 && (
+          <button type="button" className="neu-vpd-earlier" data-neu-vpd-earlier aria-expanded={earlier} onClick={() => setEarlier((v) => !v)}>
+            <span>Earlier</span><span className="neu-vpd-earlier-n">{stillOpen ? stillOpen + ' still open' : nowIdx + ' done'}</span><Glyph name="caret" open={earlier} size={13} />
+          </button>
+        )}
         <ul className="neu-vp-day-list">
-          {list.map((r, i) => {
-            const isDone = doneOf(r, done);
-            const late = !isDone && i !== shown && m.behindOf(r) > 0;
-            const cls = 'neu-vpd-row' + (isDone ? ' is-done' : '') + (i === shown ? ' is-here' : '') + (late ? ' is-behind' : '');
-            return (
-              <li key={r.id || i} className={'neu-vp-item' + (isDone ? ' is-done' : '')}>
-                <button type="button" className={cls} data-neu-vpd-row={r.id || i} aria-current={i === shown ? 'step' : undefined} onClick={() => onPick(i)}>
-                  {isDone ? <Glyph name="tick" tone="ok" size={13} />
-                    : <i className={'neu-light ' + (late ? 'is-needs' : i === nowIdx ? 'is-now' : 'is-open')} aria-hidden="true" />}
-                  <span className="neu-vpd-row-at">{r.time ? fmt12h(r.time) : ''}</span>
-                  <span className="neu-vpd-row-t">{r.segment}</span>
-                </button>
-              </li>
-            );
-          })}
+          {list.map((r, i) => (i < nowIdx && !earlier ? null : row(r, i)))}
         </ul>
       </div>
     </aside>
