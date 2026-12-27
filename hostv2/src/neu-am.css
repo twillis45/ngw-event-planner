@@ -27,9 +27,7 @@
   [data-neu][data-neu] .gk.gk-part .tablet .view .neu-vp-cols[data-vp="money"] > .neu-vp-col{ min-height:0; overflow-y:auto; box-sizing:border-box; }
   /* the plates' own lists keep 12px from the plate's inside edge of their own plate (was 6) */
   [data-neu][data-neu] .neu-vp-cols[data-vp="money"] .neu-wellrows, [data-neu][data-neu] .neu-vp-cols[data-vp="money"] .neu-costcard{ padding:var(--neu-sp-gap); }
-  /* the well/line switch rides the plate's top right beside the figure (it was a row of its own, 54px of the fold) */
   [data-neu][data-neu] .neu-vp-cols[data-vp="money"] > .neu-vp-a{ position:relative; }
-  [data-neu][data-neu] .neu-vp-cols[data-vp="money"] > .neu-vp-a .neu-well-views{ position:absolute; top:var(--neu-sp-pad); right:var(--neu-sp-pad); margin:0; }
   [data-neu][data-neu] .neu-vp-cols[data-vp="money"] > .neu-vp-col > *{ flex-shrink:0; }
   /* the page's one lit key, under the figure it is about (always in view, in the plate's own flow) */
   [data-neu][data-neu] .neu-vp-cols[data-vp="money"] > .neu-vp-a{ gap:var(--neu-sp-gap); }
@@ -49,6 +47,6 @@
 /* ── THE THANK-YOU RUN AT 390: three keys share the row, so "Open in Messages" wraps to a second line instead of being cut to "Open in Message"
    with its glyph against the left edge. The keys keep the row's height and a clear inset. ── */
 [data-neu] .neu-af-trio > .neu-af-key{ padding-inline:var(--neu-sp-gapTight); gap:var(--neu-sp-gapRow); white-space:normal; text-align:center; line-height:1.15; }
-/* under 1280 the money plate is too narrow for its two views on the screen name's line (the name and its menu were printed over "The well"), so they
-   take their own row under it (e2e/moneyBoards MN6; 12/26/2026) */
-@media (max-width:1279px){ [data-neu][data-neu] .neu-vp-cols[data-vp="money"] > .neu-vp-a .neu-well-views{ position:static; align-self:flex-start; margin-bottom:var(--neu-sp-gap); } }
+/* from 1280 the money plate is wide enough for its two views on the screen name's line, at its top right; narrower, they keep their own row under it
+   (the name and its menu were printed over "The well"; e2e/moneyBoards MN6) */
+@media (min-width:1280px){ [data-neu][data-neu] .neu-vp-cols[data-vp="money"] > .neu-vp-a .neu-well-views{ position:absolute; top:var(--neu-sp-pad); right:var(--neu-sp-pad); margin:0; } }
