@@ -1,6 +1,6 @@
 // A PHONE TURNED SIDEWAYS SHOWS WHOLE THINGS (12/26/2026). The question's plate is one screen tall and its key is pinned over the answer's scroll box,
 // so what did not fit sat half under the key ("Lean $100", "$1,136 over"), and the parts bar's "What's counted" ran off a 667px screen. Own viewports.
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, wheelAt } from './fixtures.mjs';
 
 const g = (n) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp: 'Maybe', email: 'g' + n + '@example.com' });
 const Q = { id: 'sw', name: 'Winter Cookout', type: 'Cookout', createdAt: '2026-10-01', date: dateIn(30), startTime: '15:00', startTimeSource: 'host', venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150',
@@ -46,8 +46,7 @@ for (const theme of ['dark', 'light']) for (const [w, h] of [[667, 375], [740, 3
       expect.soft(m.barCut, 'the parts bar is whole').toEqual([]);
       expect.soft(m.past, 'the parts bar stays inside its column').toBe(0);
       const tiles = page.locator('.board[data-shell-view="next"] > .neu-dn-tiles');
-      await page.mouse.move(w - 20, 50);
-      for (let k = 0; k < 12 && (await tiles.boundingBox()).y + (await tiles.boundingBox()).height > h; k++) { await page.mouse.wheel(0, 40); await page.waitForTimeout(150); }
+      for (let k = 0; k < 12 && (await tiles.boundingBox()).y + (await tiles.boundingBox()).height > h; k++) { await wheelAt(page, w - 20, 50, 0, 40); await page.waitForTimeout(150); }
       const t = await tiles.boundingBox();
       expect(t.y + t.height, 'the two tiles scroll wholly into view').toBeLessThanOrEqual(h + 1);
       expect(t.y).toBeGreaterThanOrEqual(0);
