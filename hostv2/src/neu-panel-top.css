@@ -282,6 +282,9 @@
   position:static !important; box-sizing:border-box; flex:1 1 0 !important; margin:var(--neu-col-plate-top) var(--neu-col-x) 0 !important; width:auto !important; max-width:none !important;
   max-height:none !important; min-height:0 !important; overflow:hidden auto !important;
   padding:var(--neu-sp-pad) !important; border:0 !important; border-radius:var(--neu-r-tray) var(--neu-r-tray) 0 0 !important; box-shadow:var(--neu-raise) !important; }
+/* zoomed to 240px and under, the plate takes the screen's whole width: 16px each side cut the day dial's left and right dots to 22 to 36px of touch
+   (e2e/a11yFix2Reach at 195; 12/27/2026). Every page's plate, so the column stays one. */
+@media (max-width:240px){ .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) :is(.gk .view:not(:where(.view .view)), .sheet > .sheet-body, .app:has(> .content > :is(.day-sec, section.neu-af, .board[data-shell-view="plan"]))){ margin-inline:0 !important; } }
 /* the plate is the phone's scroller, so it keeps the room under the dock that the scroller always kept (neu-dock.css); the plate's own padding
    took it away and the last row ended under the dock (e2e/roundFourDockAndToast, e2e/theDockIsGlass, 12/27/2026) */
 .stagewrap[data-neu][data-neu][data-neu][data-neu][data-shell="new"]:not([data-rail="1"]) > .app:has(> .content > :is(.day-sec, section.neu-af, .board[data-shell-view="plan"])){ padding-bottom:var(--neu-dock-reserve) !important; scroll-padding-bottom:var(--neu-dock-reserve); }
