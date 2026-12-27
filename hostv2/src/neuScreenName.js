@@ -132,7 +132,10 @@ const KICK = '.gk-part .view > .neu-dt-kick';
 const seatProg = (stage, host, nameEl) => {
   const kicks = [...stage.querySelectorAll(KICK)];
   for (const k of kicks) { k.style.removeProperty('transform'); k.style.removeProperty('width'); k.removeAttribute('data-sn-kick-off'); }
-  const kick = kicks.find((k) => k.scrollHeight > 4 || k.getBoundingClientRect().width > 4);
+  // Venue's card under the line opens with the same words, so its line is left off at every rail size (printed twice at 1024x768; 12/26/2026). Nothing is
+  // asked of the hit test: it read a line scrolled off screen as covered, and a resize then took its row back.
+  for (const k of kicks) if (k.matches('.neu-vn-kick')) k.setAttribute('data-sn-kick-off', '');
+  const kick = kicks.find((k) => !k.hasAttribute('data-sn-kick-off') && (k.scrollHeight > 4 || k.getBoundingClientRect().width > 4));
   if (!kick || !nameEl || !host.closest('.gk-part')) { host.removeAttribute('data-sn-has-prog'); return; }
   host.setAttribute('data-sn-has-prog', '');
   const hr = host.getBoundingClientRect(); const nr = nameEl.getBoundingClientRect(); const kr = kick.getBoundingClientRect();
@@ -143,13 +146,6 @@ const seatProg = (stage, host, nameEl) => {
   // one gap under the name, and under the menu and add keys where their tap row reaches lower than that gap (the ⋯ sat over the line's words)
   const top = Math.max(nr.bottom + 8, ...[...stage.querySelectorAll(DOT)].map((d) => d.getBoundingClientRect()).filter((r) => r.width >= 4).map((r) => r.bottom));
   kick.style.transform = `translate(${Math.round(hr.left + pad - kr.left)}px, ${Math.round(top - drawnTop)}px)`;
-  // where the page's two panes cover or clip the line, leave it off and give its row back; asked at the middle of its words (a point beside the collapsed box
-  // fell between the lights, so every page's line was judged covered and hidden; owner's iPad, 12/26/2026)
-  const words = (kick.querySelector('.neu-dt-kick-t') || kick.firstElementChild).getBoundingClientRect();
-  const hit = document.elementFromPoint(words.left + words.width / 2, words.top + words.height / 2);
-  const off = !hit || !kick.contains(hit);
-  kick.toggleAttribute('data-sn-kick-off', off);
-  if (off) { kick.style.removeProperty('transform'); host.removeAttribute('data-sn-has-prog'); }
 };
 
 let queued = 0;
@@ -160,18 +156,25 @@ const run = () => {
   const olds = [...document.querySelectorAll('[' + MARK + ']')];
   const rail = stage && stage.querySelector('.srail');
   const sheetOwn = stage && [...stage.querySelectorAll('#sheet-title')].some(shown);
+  // a sheet is never the page's plate: under one, the name and the progress line stay where they stand (12/26/2026)
+  if (stage && rail && shown(rail) && !sheetOwn && stage.querySelector('.gk-sheet')) return;
   clearLineEnd();
   if (!stage || !rail || !shown(rail) || sheetOwn) { olds.forEach((o) => o.remove()); document.querySelectorAll('[data-sn-host]').forEach(clearHost); last = null; if (stage) seatDots(stage, null); return; }
   const name = nameOf(stage);
   // a part page is up: The Day's and Next step's own plates behind it are not the screen, though they still measure as shown (names went to them; 12/26/2026)
   const covered = !!stage.querySelector('.gk');
-  const plate = name ? (stage.querySelector('.gk[data-guests-kit] .view[data-view="updates"]') || [...stage.querySelectorAll('section[data-neu-day-preview] > .neu-day-plate')].find((e) => !covered && shown(e)) || [...stage.querySelectorAll('.board[data-shell-view="next"] > .hero > .escreen')].find((e) => !covered && shown(e)) || firstPlate(stage)) : null;
+  // a part page she has scrolled keeps the plate it has: its top is off screen, not covered, and the hit test would hand the name to a lower plate
+  const held = [...stage.querySelectorAll('.gk-part [data-sn-host]')].find((e) => { for (let p = e; p && p !== stage; p = p.parentElement) if (p.scrollTop > 0) return e.getClientRects().length > 0; return false; });
+  const plate = name ? (held || stage.querySelector('.gk[data-guests-kit] .view[data-view="updates"]') || [...stage.querySelectorAll('section[data-neu-day-preview] > .neu-day-plate')].find((e) => !covered && shown(e)) || [...stage.querySelectorAll('.board[data-shell-view="next"] > .hero > .escreen')].find((e) => !covered && shown(e)) || firstPlate(stage)) : null;
   const host = name ? (plate || [...stage.querySelectorAll('.view > .partpage .neu-vp-step')].find(shown) || stage.querySelector('.view > .partpage') || stage.querySelector('section.neu-af') || stage.querySelector('.app .content > section') || null) : null;
   if (!host) { olds.forEach((o) => o.remove()); document.querySelectorAll('[data-sn-host]').forEach(clearHost); last = null; return; }
   let mine = null;
   for (const o of olds) { if (!mine && o.parentElement === host) mine = o; else o.remove(); }
   for (const h of document.querySelectorAll('[data-sn-host]')) if (h !== host) clearHost(h);
-  // read the plate's own padding with our shift off, then shift its content down one line
+  // read the plate's own padding with our shift off, then shift its content down one line. With the shift off the page is shorter, and a scroller at its
+  // foot would be left one row up (a 28px jump after a resize; 12/26/2026): put each one back where it stood.
+  const scrolled = [];
+  for (let e = host; e; e = e.parentElement) if (e.scrollTop) scrolled.push([e, e.scrollTop]);
   host.removeAttribute('data-sn-host');
   const cs = getComputedStyle(host);
   const pt = parseFloat(cs.paddingTop) || 0; const pl = parseFloat(cs.paddingLeft) || 0;
@@ -187,6 +190,7 @@ const run = () => {
     host.appendChild(mine);
   }
   if (mine.textContent !== name) mine.textContent = name;
+  for (const [e, y] of scrolled) e.scrollTop = y;
   // where the name's foot is for the plate's content: its own drawn height, plus whatever the first row pulls itself up by (The Day's Sample mark)
   const pull = host.firstElementChild === mine ? 0 : Math.max(0, -parseFloat(getComputedStyle(host.firstElementChild).marginTop) || 0);
   host.style.setProperty('--sn-line', mine.offsetHeight + pull + 'px');

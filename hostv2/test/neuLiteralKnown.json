@@ -2033,7 +2033,6 @@
   "neu-over.css | [data-neu] .neu-over-parts | padding | 4px",
   "neu-over.css | [data-neu][data-neu] .neu-cut::before | margin-top | 7px",
   "neu-over.css | [data-neu][data-neu] .neu-over-cuts > li.neu-cut | column-gap | 12px",
-  "neu-panel-top.css | .stagewrap[data-neu][data-shell=\"side\"][data-rail=\"1\"] .gk-part .view > .neu-dt-kick | z-index | 30",
   "neu-panel-top.css | .stagewrap[data-neu][data-shell=\"side\"][data-rail=\"1\"] .gk.gk-part .tablet .gk-app:has(> .view > .partpage) > .action | right | 10px",
   "neu-panel-top.css | .stagewrap[data-neu][data-shell=\"side\"][data-rail=\"1\"] .gk.gk-part .tablet .gk-app:has(> .view > .partpage) > .action | top | 6px",
   "neu-panel-top.css | .stagewrap[data-neu][data-shell=\"side\"][data-rail=\"1\"] .gk.gk-part .tablet .view:has(> .partpage) > .ltrow | z-index | 5",

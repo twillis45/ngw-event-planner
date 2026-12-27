@@ -101,8 +101,9 @@
 }
 
 /* the part's progress line (.neu-dt-kick), inside the first plate as the row under the name (src/neuScreenName.js, one class for every part page).
-   Its own row above the plate collapses to nothing so the plate starts on the sidebar's top line; the script walks the line into the plate. */
-.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view > .neu-dt-kick{ position:relative; z-index:30; height:0; min-height:0; margin:0; padding:0; overflow:visible; }
+   Its own row above the plate collapses to nothing so the plate starts on the sidebar's top line; the script walks the line into the plate.
+   It is a row laid on a plate (neuTokens layer.plateRow), so it stays under the kit's sheet layer (kit.css .gk .scrim). */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view > .neu-dt-kick{ position:relative; z-index:var(--neu-z-plateRow); height:0; min-height:0; margin:0; padding:0; overflow:visible; }
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-sn-host][data-sn-has-prog]{ padding-top:calc(var(--sn-pt, 0px) + var(--neu-sn-h) + 28px) !important; }
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] .gk-part .view > .neu-dt-kick[data-sn-kick-off]{ visibility:hidden; }
 /* 900px and taller: the grid keeps its own scroller and shows the keys through Calendar and Calls whole. Its caption and top pad gave up what it needed for that
