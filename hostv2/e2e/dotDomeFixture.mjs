@@ -81,9 +81,11 @@ export const collect = (extra = []) => {
     if (!pseudo) box = { x: r.x, y: r.y, w: r.width, h: r.height };
     else if (cs.position === 'absolute' && parseFloat(cs.width) > 0) {
       const w = parseFloat(cs.width), h = parseFloat(cs.height); const top = parseFloat(cs.top);
-      const x = cs.right !== 'auto' ? r.left + el.clientLeft + el.clientWidth - parseFloat(cs.right) - w - parseFloat(cs.marginRight) : r.left + el.clientLeft + parseFloat(cs.left) + parseFloat(cs.marginLeft);
+      const x = cs.right !== 'auto' ? r.right - parseFloat(getComputedStyle(el).borderRightWidth) - parseFloat(cs.right) - w - parseFloat(cs.marginRight) : r.left + el.clientLeft + parseFloat(cs.left) + parseFloat(cs.marginLeft);
       const m = new DOMMatrix(cs.transform);   // a dot centered with translate(-50%) is drawn that far off its offsets; its margin pushes it off them too
-      box = { x: x + m.e, y: r.top + el.clientTop + top + parseFloat(cs.marginTop) + m.f, w, h };
+      // the browser paints a box this small on whole CSS px, then moves it by its transform: a crop at the layout's own fraction of a px samples the tile
+      // where the rim should be (a tile 71.7px wide put its open dot's crop 0.7px off the painted dot; 12/27/2026)
+      box = { x: Math.round(x) + m.e, y: Math.round(r.top + el.clientTop + top + parseFloat(cs.marginTop)) + m.f, w, h };
     }
     // a sheet or a plate can sit over a dot that is still in the page: only a dot the eye can reach (the topmost thing at its center) is read from pixels
     const hit = !!box && (() => { const t = document.elementFromPoint(box.x + box.w / 2, box.y + box.h / 2); return !!t && (t === el || el.contains(t)); })();
