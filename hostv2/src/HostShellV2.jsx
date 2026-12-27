@@ -373,7 +373,7 @@ import './shoppingList.css';
 import './neu-pop.css';
 import './neu-wc.css';
 import { isStorePricesConfigured, nearbyStores, parsePlace, storePrices, STORE_FAMILY, STORE_FAMILY_SHORT, STORE_FAMILY_TEACH } from '@app/lib/storePrices';
-import { quickAccountabilityForVendor, openPromisesFor, promiseDonePatch } from '@app/lib/vendorAccountability/derive';
+import { quickAccountabilityForVendor, openPromisesFor, promiseDonePatch, PROOF_KEY_LABEL } from '@app/lib/vendorAccountability/derive';
 import { deriveVendorPromiseConflicts } from '@app/lib/vendorAccountability/conflicts';
 import { conflictsToActionItems, deriveResolution } from '@app/lib/vendorAccountability/actionItems';
 import { normalizeCategory } from '@app/lib/vendorAccountability/playbooks';
@@ -573,7 +573,7 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 // The host's word for the day's plan (owner: "Host doesn't use run of show language", 11/24/2026).
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
-import { neuOn, planLights, keyWord, wxShort, lateItems, lateOpens, soleLate, lateWords, queueLate, lateCount, partsStanding, heldToday } from './neuMode.js';
+import { neuOn, planLights, keyWord, wxShort, lateItems, lateOpens, soleLate, lateWords, lateHeroLine, lateKeyWords, LATE_PLACE, queueLate, lateCount, partsStanding, heldToday } from './neuMode.js';
 import { planDoorGroups, planGroups, planLegendEntries, planLegendFull, planLegendWords, PLAN_STATES, PLAN_NEXT_MARK, heroDoorId } from './planDoors.js';
 import { PASS_DOOR, SIDEBAR_DOORS } from './planDoorIds.js';
 import NeuShellRail from './NeuShellRail.jsx';
@@ -6951,8 +6951,6 @@ export default function HostShellV2() {
   };
   // The rail's today bead, when it says late: one late item opens what resolves it, several the Calendar.
   const openLateBead = (date) => { const { one } = lateDoor(); if (one) one.go(); else openCalendarLate(date); };
-  // Those pages in the host's words: the sentence under the tiles and the hero card's key.
-  const LATE_PLACE = { calendar: 'your calendar', decisions: 'Calls to make', tasks: 'your checklist' };
   const partsStands = shellRibbon ? partsStanding(shellRibbon, { late: partsLate, ask: askMode }) : null;
   // The part the hero question is about, as the ribbon marks it (NOW).
   const tallNowPart = (tallRibbon && (tallRibbon.parts.find((p) => p.now) || {}).id) || undefined;
@@ -15149,7 +15147,7 @@ export default function HostShellV2() {
                       // in the one wording exhaleGate owns, and points at the list rather
                       // than leaving the host to find it.
                       statusNode = <p className={'verdict' + (elegantMode ? '' : ' slipping')}>
-                        {calmVeto.label.charAt(0).toUpperCase() + calmVeto.label.slice(1)} — still worth doing, or tick {calmVeto.count === 1 ? 'it' : 'them'} off below.
+                        {lateHeroLine(calmVeto.count)}
                       </p>;
                     } else if (listIsCalm && calmVeto && calmVeto.kind === 'steps-before-day') {
                       statusNode = <p className="verdict">
@@ -15609,7 +15607,7 @@ export default function HostShellV2() {
                       </ul>
                       <button className="mini" style={{ marginTop: 'var(--sp-2)' }} data-overdue-all
                         onClick={() => lateDoor().many.go()}>
-                        {lateRows.length > 5 ? `See all ${lateRows.length} in ${LATE_PLACE[partsLateTo]}` : `Open ${LATE_PLACE[partsLateTo]}`}
+                        {lateKeyWords(lateRows.length, partsLateTo)}
                       </button>
                     </div>
                   )
@@ -29776,7 +29774,7 @@ export default function HostShellV2() {
                                     pills above. */}
                                 <button className="vd-link" onClick={() => writeVendor(v.id, promiseDonePatch(v, p.promiseKey),
                                   p.promiseText + ' — marked done.')}>
-                                  {p.evidenceRequired ? 'Mark proof on file' : 'Mark done'}
+                                  {p.evidenceRequired ? PROOF_KEY_LABEL : 'Mark done'}
                                 </button>
                               </div>
                             )), more > 0 ? (

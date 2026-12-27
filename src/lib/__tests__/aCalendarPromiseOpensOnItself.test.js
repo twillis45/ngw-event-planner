@@ -58,7 +58,7 @@ test('each late stay date carries its item and its place apart', () => {
 });
 
 // "Yes, the list is sent" does not close the allergy list: proof is still needed, and the item says so (owner 12/26/2026).
-const SAID = 'You said it’s sent. Add proof it reached them.';
+const SAID = 'You said it’s sent. When they confirm they got it, tap Mark proof on file.';
 const allergy = (answer) => {
   const ev = answer ? { ...event, foodChoices: { serve_dietaryMatrix: answer } } : event;
   return {
@@ -76,3 +76,4 @@ test.each([null, 'Not yet', 'No one has food needs'])('food needs answered %s: t
   expect(promise.hostSaid).toBeUndefined();
   expect(row.said).toBeUndefined();
 });
+

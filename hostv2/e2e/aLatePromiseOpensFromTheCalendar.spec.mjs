@@ -165,9 +165,9 @@ for (const [name, door] of [
   });
 }
 
-test('the hero card key is worded for where it goes', async ({ page }) => {
+test('the hero card key names the page it goes to', async ({ page }) => {
   await seed(page, TWO(), 1180, 820);
-  await expect(page.locator('[data-overdue-all]')).toHaveText('Open your calendar');
+  await expect(page.locator('[data-overdue-all]')).toHaveText(/your calendar$/);
 });
 
 test('one late stay date reads item then place, and every door holds it', async ({ page }) => {
@@ -186,8 +186,8 @@ test('“2 late, in your calendar.” is drawn as a line of text, not a squashed
 });
 
 // ─── SAID SENT IS NOT PROOF (owner, 12/26/2026) ──────────────────────────────
-const SAID = 'You said it’s sent. Add proof it reached them.';
-for (const [w, h] of [[1180, 820], [820, 1180]]) {
+// The line names a key: the screen the row opens must hold that key, with those words, on screen.
+for (const [w, h] of [[1180, 820], [820, 1180], [390, 844]]) {
   test(`food needs said sent: the allergy list stays open and says so, at ${w}x${h}`, async ({ page }) => {
     await seed(page, PLAN({ type: 'Retirement Party', date: dateIn(5), foodChoices: { serve_dietaryMatrix: 'Yes, the list is sent' },
       vendors: [{ id: 'v1', name: 'Test Caterer', category: 'Catering', status: 'Contracted', contractSigned: true }] }), w, h);
@@ -195,12 +195,16 @@ for (const [w, h] of [[1180, 820], [820, 1180]]) {
     // Upright, the late group shows three rows until asked for all.
     const all = cal.locator('[data-cal-late-more]'); if (await all.count()) await all.click();
     const row = cal.locator('.cal-item').filter({ hasText: 'Test Caterer: Allergy / dietary list' }).first();
-    await expect(row.locator('[data-host-said]')).toHaveText(SAID);
+    const said = row.locator('[data-host-said]');
+    await expect(said).toBeVisible();
+    const line = await said.innerText();
     await row.getByRole('button', { name: 'Test Caterer: Allergy / dietary list' }).click();
     const card = page.locator('[data-promise="allergy_dietary"]');
-    await expect(card.locator('[data-host-said]')).toHaveText(SAID);
+    await expect(card.locator('[data-host-said]')).toHaveText(line);
     await expect(card.locator('[data-host-said]')).toBeInViewport();
-    await expect(card.getByRole('button', { name: 'Mark proof on file' })).toBeVisible();
+    const key = card.getByRole('button');
+    await expect(key).toBeInViewport();
+    expect(line).toContain((await key.innerText()).trim());
   });
 }
 

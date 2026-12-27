@@ -140,6 +140,12 @@ export function lateOpens(items, today) {
   if (late.every((i) => i.kind === 'task')) return 'tasks';
   return late.every((i) => i.kind === 'call') ? 'decisions' : 'calendar';
 }
+// The late card's words (owner, 12/27/2026): the line says what a row does, the key says what you will see. LATE_PLACE is each page in
+// the host's words, read by the sentence under the tiles too.
+export const LATE_PLACE = { calendar: 'your calendar', decisions: 'Calls to make', tasks: 'your checklist' };
+export const lateHeroLine = (count) => `${count} late. Open ${count === 1 ? 'it' : 'one'} to see what it needs.`;
+export const lateKeyWords = (count, to) => `See ${count > 5 ? `all ${count}` : count === 1 ? 'it' : 'them'} in ${LATE_PLACE[to]}`;
+
 // ONE LATE ITEM IS NAMED (owner 12/26/2026, "Build it that way"): with exactly one, the "N late" link says '1 late: <item>, <who>.' and opens it.
 export function soleLate(items, today) {
   const late = lateItems(items, today);

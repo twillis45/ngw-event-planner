@@ -4,7 +4,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve, relative } from 'node:path';
-import { lateOpens, soleLate, lateWords } from '../src/neuMode.js';
+import { PROOF_KEY_LABEL } from '../../src/lib/vendorAccountability/derive.js';
+import { lateOpens, soleLate, lateWords, lateHeroLine, lateKeyWords } from '../src/neuMode.js';
 
 const row = (kind) => ({ kind, date: '2026-12-01', done: false, overdue: true });
 
@@ -38,6 +39,22 @@ describe('a promise marked done has one writer', () => {
   });
 });
 
+// ONE SOURCE FOR THE KEY'S LABEL (owner, 12/27/2026): the button and the line that names it read PROOF_KEY_LABEL.
+describe('“Mark proof on file” is typed once', () => {
+  it('only derive.js holds the words in hostv2/src and src/lib', () => {
+    const walk = (d) => readdirSync(d).flatMap((n) => {
+      const p = join(d, n);
+      if (statSync(p).isDirectory()) return n === '__tests__' ? [] : walk(p);
+      return /\.(js|jsx|mjs|json)$/.test(n) ? [p] : [];
+    });
+    const root = resolve(__dirname, '..', '..');
+    const typed = [...walk(join(root, 'hostv2', 'src')), ...walk(join(root, 'src', 'lib'))].flatMap((f) => readFileSync(f, 'utf8').split('\n')
+      .filter((l) => l.includes(PROOF_KEY_LABEL) && !/^\s*(\/\/|\*|\/\*)/.test(l))
+      .map(() => relative(root, f)));
+    expect(typed).toEqual(['src/lib/vendorAccountability/derive.js']);
+  });
+});
+
 // ONE LATE ITEM IS NAMED (owner, 12/26/2026, "Build it that way"): the link reads '1 late: <item>, <who>.' and opens it.
 describe('the one late row and its words', () => {
   const row = (o) => ({ id: 'x', date: '2026-12-01', done: false, overdue: true, kind: 'vendor', ...o });
@@ -60,5 +77,28 @@ describe('every rail the shell draws takes the late door', () => {
     const rails = shell.split('\n').filter((l) => l.includes('<NeuShellRail '));
     expect(rails.length).toBeGreaterThan(0);
     for (const l of rails) expect(l).toContain('onLate={openLateBead}');
+  });
+});
+
+// THE LATE CARD'S WORDS (owner, 12/27/2026: approved as Opus read them), pinned once.
+describe('the late card says what a row does, and the key says what you see', () => {
+  it('the line under the headline', () => {
+    expect(lateHeroLine(2)).toBe('2 late. Open one to see what it needs.');
+    expect(lateHeroLine(1)).toBe('1 late. Open it to see what it needs.');
+  });
+  it('the key', () => {
+    expect(lateKeyWords(2, 'calendar')).toBe('See them in your calendar');
+    expect(lateKeyWords(1, 'calendar')).toBe('See it in your calendar');
+    expect(lateKeyWords(2, 'decisions')).toBe('See them in Calls to make');
+    expect(lateKeyWords(1, 'decisions')).toBe('See it in Calls to make');
+    expect(lateKeyWords(3, 'tasks')).toBe('See them in your checklist');
+    expect(lateKeyWords(1, 'tasks')).toBe('See it in your checklist');
+    expect(lateKeyWords(8, 'calendar')).toBe('See all 8 in your calendar');
+  });
+  it('the shell draws both from here', () => {
+    const shell = readFileSync(resolve(__dirname, '..', 'src', 'HostShellV2.jsx'), 'utf8');
+    expect(shell).toContain('lateHeroLine(calmVeto.count)');
+    expect(shell).toContain('lateKeyWords(lateRows.length, partsLateTo)');
+    expect(shell).not.toContain('still worth doing, or tick');
   });
 });

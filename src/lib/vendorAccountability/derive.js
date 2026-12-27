@@ -354,7 +354,8 @@ export function accountabilityLabel(tier) {
 // The inference is one-way (vendor → promises). It never writes back.
 // ──────────────────────────────────────────────────────────────────────────
 // What the host said in Food is not proof: the item stays open and says what is still wanted (owner, 12/26/2026).
-const SAID_SENT_LINE = 'You said it’s sent. Add proof it reached them.';
+export const PROOF_KEY_LABEL = 'Mark proof on file';   // the key on the vendor card; the line below names it
+const SAID_SENT_LINE = `You said it’s sent. When they confirm they got it, tap ${PROOF_KEY_LABEL}.`;
 export function inferPromisesFromVendor(vendor, event) {
   const said = foodListSaidSent(event);
   return promisesFromRecord(vendor, event).map((p) => (

@@ -1026,7 +1026,7 @@
    "where": "Insurance row with its engine button and 'Not needed'; the 'Insurance' step opens it",
    "anchor": {
     "file": "src/HostShellV2.jsx",
-    "contains": "Mark proof on file"
+    "contains": "PROOF_KEY_LABEL : 'Mark done'"
    },
    "reach": {
     "file": "src/VendorsPartPage.jsx",
@@ -1054,7 +1054,7 @@
    "where": "Open promises: 'Mark done' / 'Mark proof on file'",
    "anchor": {
     "file": "src/HostShellV2.jsx",
-    "contains": "Mark proof on file"
+    "contains": "PROOF_KEY_LABEL : 'Mark done'"
    },
    "reach": {
     "file": "src/VendorsPartPage.jsx",
