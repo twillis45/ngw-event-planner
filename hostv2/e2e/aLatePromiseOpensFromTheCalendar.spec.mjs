@@ -223,3 +223,24 @@ test('one late step: the today bead opens that step on the checklist', async ({ 
   await expect(partTitle(page)).toContainText(/Order the pies|Your checklist/);
   await expect(page.locator('[data-calendar]').filter({ visible: true })).toHaveCount(0);
 });
+
+// ─── A KEY BESIDE A LONG LINE STAYS ON ONE LINE (12/27/2026) ─────────────────
+// The proof line is long; the keys sharing a row with it (and every row on the card) were squeezed to three lines.
+for (const [w, h] of [[390, 844], [1440, 900]]) {
+  test(`the vendor card's row keys keep their words on one line at ${w}x${h}`, async ({ page }) => {
+    await seed(page, PLAN({ type: 'Retirement Party', date: dateIn(5), foodChoices: { serve_dietaryMatrix: 'Yes, the list is sent' },
+      vendors: [{ id: 'v1', name: 'Test Caterer', category: 'Catering', status: 'Contracted', contractSigned: true, contractUrl: 'https://example.com/contract.pdf' }] }), w, h);
+    const cal = await openCalendar(page);
+    const all = cal.locator('[data-cal-late-more]'); if (await all.count()) await all.click();
+    await cal.getByRole('button', { name: 'Test Caterer: Allergy / dietary list' }).first().click();
+    await expect(page.locator('[data-promise="allergy_dietary"]')).toBeInViewport();
+    // Rows of keys and text; the insurance row's pair is its own recipe (neu-hiring-card.css) and is not this rule's.
+    const lines = await page.locator('.line:not([id^="v-coi-"]) > .vd-link:visible').evaluateAll((els) => els.map((el) => {
+      const r = document.createRange(); r.selectNodeContents(el);
+      return { key: el.textContent.trim(), lines: new Set([...r.getClientRects()].map((c) => Math.round(c.top))).size, clipped: el.scrollWidth > el.clientWidth };
+    }));
+    expect(lines.length, 'premise: the card has keys beside its rows').toBeGreaterThan(2);
+    expect(lines.filter((x) => x.lines !== 1 || x.clipped)).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 'no sideways scroll').toBeLessThanOrEqual(0);
+  });
+}
