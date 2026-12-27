@@ -149,7 +149,7 @@ for (const [tag, vp, wide, project, touch] of SIZES) {
         const d = (xs, ys) => Math.max(...xs.map((x, i) => Math.max(...hex(x).map((v, c) => Math.abs(v - hex(ys[i])[c])))));
         const lipD = d(Object.values(m.lip), Object.values(b.lip)), rimD = d([...m.rim.top, ...m.rim.left], [...b.rim.top, ...b.rim.left]);
         diffs[name] = { lipPx: lipD, rimPx: rimD, contrast: +Math.abs(m.contrast - b.contrast).toFixed(2) };
-        expect.soft(lipD, `dark ${name}: the painted lip rows are within ${DARK_TOL}/255 of the baseline`).toBeLessThanOrEqual(DARK_TOL);
+        expect.soft(lipD, `dark ${name}: the painted lip rows are within ${DARK_TOL}/255 of the baseline; painted (by px up) ${JSON.stringify(m.lip)}, baseline ${JSON.stringify(b.lip)}, on "${D.lips[name].label}" ${D.lips[name].w}x${D.lips[name].h}`).toBeLessThanOrEqual(DARK_TOL);
         expect.soft(rimD, `dark ${name}: the painted lit rim (top and left edge) is within ${DARK_TOL}/255 of the baseline`).toBeLessThanOrEqual(DARK_TOL);
         expect.soft(diffs[name].contrast, `dark ${name}: the lip contrast is within 0.15 of the baseline`).toBeLessThanOrEqual(0.15);
       }
