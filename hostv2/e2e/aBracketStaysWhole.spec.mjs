@@ -33,7 +33,7 @@ const card = async (page, guests, shot) => {
 const wraps = (c) => c.evaluate((el) => [el, ...el.querySelectorAll('*')].filter((n) => n.scrollWidth > n.clientWidth + 1 && n.clientWidth > 0
   && n.getBoundingClientRect().right > el.getBoundingClientRect().right + 1).map((n) => n.className || n.tagName));
 
-// The sentence is the owner's (approved 12/26/2026).
+// The sentences are the owner's (approved 12/26/2026).
 test('two requests the app cannot sort: each shown as written, and the host is asked', async ({ page }) => {
   const c = await card(page, [
     { id: 'a', name: 'Sam Test', rsvp: 'Yes', needs: 'Two kids’ meals (ages 6, 9)' },
@@ -56,7 +56,7 @@ test('an allergy beside an unsorted reply: the report, then the question', async
     { id: 'a', name: 'Ana Test', rsvp: 'Yes', allergens: ['Peanut'] },
     { id: 'b', name: 'Ben Test', rsvp: 'Yes', needs: 'celery gives me hives' },
   ], 'mixed');
-  await expect(c.locator('.nr-line')).toHaveText('A guest reported an allergy. We’re not sure what a guest meant. Read their note and ask if it could be an allergy. It’s open again until you note these.');
+  await expect(c.locator('.nr-line')).toHaveText('A guest reported an allergy. We’re also not sure what one note meant. Read it and ask if it could be an allergy. It’s open again until you note these.');
   await expect(c.locator('[data-chip]')).toHaveText(['Nut allergy · new', 'Celery gives me hives · new']);
   expect(await wraps(c)).toEqual([]);
 });
@@ -65,8 +65,17 @@ test('a long note is never cut; the chip wraps', async ({ page }) => {
   const needs = 'vegetarian, no onions, celery makes her stop breathing';
   const c = await card(page, [{ id: 'a', name: 'Ana Test', rsvp: 'Yes', needs }], 'long-celery');
   await expect(c.locator('[data-chip]', { hasText: 'celery' })).toHaveText('Vegetarian, no onions, celery makes her stop breathing · new');
-  await expect(c.locator('.nr-title')).toHaveText('Ana Test reported ' + needs + '.');
+  await expect(c.locator('.nr-title')).toHaveText('Ana Test sent a food note.');   // owner, 12/26/2026: the words are said once, below
   await expect(c.locator('.nr-line')).toContainText('We’re not sure what a guest meant.');
+  expect(await wraps(c)).toEqual([]);
+});
+
+test('a long reply that says allergy still reads as an allergy', async ({ page }) => {
+  const needs = 'Please seat us by the door, and I am allergic to mustard';
+  const c = await card(page, [{ id: 'a', name: 'Ana Test', rsvp: 'Yes', needs }], 'long-allergy');
+  await expect(c.locator('.nr-title')).toHaveText('Ana Test sent a food note.');
+  await expect(c.locator('.nr-line')).toContainText('A guest reported an allergy.');
+  await expect(c.locator('[data-chip]')).toContainText([/allergic to mustard/i]);
   expect(await wraps(c)).toEqual([]);
 });
 

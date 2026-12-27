@@ -14,6 +14,10 @@ const verb = (t, d) => (isOther(t) ? 'reported ' + needLabelLower(t, d) : /aller
 const THING = { 'Nut allergy': 'nuts', Shellfish: 'shellfish', 'Gluten-free': 'gluten', 'Egg allergy': 'egg', 'Soy allergy': 'soy', 'Sesame allergy': 'sesame', 'Fish allergy': 'fish', 'Dairy-free': 'dairy', 'Milk allergy': 'dairy' };
 const joinNames = (xs) => (xs.length <= 2 ? xs.join(' and ') : xs.slice(0, 2).join(', ') + ' and ' + (xs.length - 2) + ' more');
 
+// A reply longer than this is not quoted in the headline: the chip below holds the words, so the card says them once (owner,
+// 12/26/2026). 40 is the length every label was cut at before.
+const HEADLINE_REPLY_MAX = 40;
+
 /** The board's two rows (C24): what on the menu the new need touches, and how many dishes guests bring. `fp` is the food plan (its list). */
 function reopenRows(fresh, fp) {
   const list = fp && Array.isArray(fp.list) ? fp.list : null;
@@ -79,14 +83,20 @@ export function dietReopen(event, fp) {
   const label = (t) => needLabel(t, declared);
   // The line says "allergy" only of a need that is one, and "diets" only where every new need is a known diet: a reply the app
   // cannot sort is put to the host as a question, in the owner's sentence (approved 12/26/2026).
+  const longReply = one && isOther(needs[0]) && Array.from(otherAllergyName(needs[0])).length > HEADLINE_REPLY_MAX;
   // Each is said on its own: an allergy among the new needs never swallows the question about an unsorted one (re-review, 12/27/2026).
-  const report = fresh.some(calls) ? (ev.allergiesNoted ? 'Allergies were noted. ' : 'A guest reported an allergy. ') : '';
+  // A new allergy is reported as one even where allergies were noted, whenever the headline does not show it or a question
+  // follows. After the report, the question has its own words (owner, 12/26/2026).
+  const allergy = fresh.some(calls);
+  const report = !allergy ? '' : ev.allergiesNoted && !unsure.size && !longReply ? 'Allergies were noted. ' : 'A guest reported an allergy. ';
   const ask = !unsure.size ? ''
-    : unsure.size === 1 ? 'We’re not sure what a guest meant. Read their note and ask if it could be an allergy. '
-      : 'We’re not sure what some guests meant. Read their notes and ask if any could be an allergy. ';
+    : allergy ? (unsure.size === 1 ? 'We’re also not sure what one note meant. Read it and ask if it could be an allergy. '
+      : 'We’re also not sure what some notes meant. Read them and ask if any could be an allergy. ')
+      : unsure.size === 1 ? 'We’re not sure what a guest meant. Read their note and ask if it could be an allergy. '
+        : 'We’re not sure what some guests meant. Read their notes and ask if any could be an allergy. ';
   const lead = report + ask || 'Diets were noted. ';
   return {
-    title: one ? names[0] + ' ' + verb(needs[0], declared) + '.' : (needs.length > 1 ? needs.length : names.length || 1) + ' new needs from replies.',
+    title: one ? names[0] + ' ' + (longReply ? 'sent a food note' : verb(needs[0], declared)) + '.' : (needs.length > 1 ? needs.length : names.length || 1) + ' new needs from replies.',
     // An allergy is named an allergy and listed first (owner 12/13/2026); a diet is only a diet.
     line: lead + 'It’s open again until you note ' + (fresh.length > 1 || !one ? 'these' : 'this one') + '.',
     chips: [...noted.map((t) => ({ label: label(t), isNew: false, allergy: isAllergyTag(t), says: calls(t) })), ...fresh.map((t) => ({ label: label(t), isNew: true, allergy: isAllergyTag(t), says: calls(t) }))]

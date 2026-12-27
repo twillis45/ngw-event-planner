@@ -121,16 +121,23 @@ describe('words the app cannot sort are never led as a diet', () => {
 });
 
 describe('an allergy beside an unsorted reply: both are said (re-review, 12/27/2026)', () => {
+  // The mixed case has its own sentences (owner, 12/26/2026).
   const REPORTED = 'A guest reported an allergy. ';
+  const ALSO = 'We’re also not sure what one note meant. Read it and ask if it could be an allergy.';
+  const ALSO_MANY = 'We’re also not sure what some notes meant. Read them and ask if any could be an allergy.';
   const OPEN = ' It’s open again until you note these.';
   test.each([
     ['a Peanut chip and another guest’s "kiwi"', [yes('a', { allergens: ['Peanut'] }), yes('b', { needs: 'kiwi' })]],
     ['"gluten free" and another guest’s hives', [yes('a', { needs: 'gluten free' }), yes('b', { needs: 'celery gives me hives' })]],
     ['one guest: a Peanut chip and hives', [yes('a', { allergens: ['Peanut'], needs: 'celery gives me hives' })]],
-  ])('%s', (_name, guests) => expect(dietReopen(ev(guests), null).line).toBe(REPORTED + UNSORTED + OPEN));
+  ])('%s', (_name, guests) => expect(dietReopen(ev(guests), null).line).toBe(REPORTED + ALSO + OPEN));
   test('two unsorted guests beside an allergy: the plural question', () => {
     const e = ev([yes('a', { allergens: ['Peanut'] }), yes('b', { needs: 'kiwi' }), yes('c', { needs: 'celery gives me hives' })]);
-    expect(dietReopen(e, null).line).toBe(REPORTED + UNSORTED_MANY + OPEN);
+    expect(dietReopen(e, null).line).toBe(REPORTED + ALSO_MANY + OPEN);
+  });
+  test('with allergies already noted the mixed case still reports the new one', () => {
+    const e = ev([yes('a', { allergens: ['Peanut'] }), yes('b', { needs: 'kiwi' })], { allergiesNoted: true });
+    expect(dietReopen(e, null).line).toBe(REPORTED + ALSO + OPEN);
   });
 });
 
@@ -140,8 +147,26 @@ describe('a new reply is never cut', () => {
     const r = dietReopen(e, null);
     const whole = needs.toLowerCase();
     expect(r.chips.map((c) => c.label.toLowerCase())).toContain(whole);
-    expect(r.title.toLowerCase()).toContain(whole);
+    // Owner, 12/26/2026: whole, and only once. The headline says a note came; the chip below holds the words.
+    expect(r.title).toBe('Ana sent a food note.');
     expect(FOOD_PART.steps.find((s) => s.k === 'diet').value(foodPathState(e, null)).toLowerCase()).toContain(whole);
+  });
+});
+
+describe('a long reply is on the card once, and an allergy still reads as one (owner, 12/26/2026)', () => {
+  const long = 'Please seat us by the door, and I am allergic to mustard';
+  test.each([[{}], [{ allergiesNoted: true }]])('%j', (extra) => {
+    const r = dietReopen(ev([yes('a', { name: 'Ana', needs: long })], extra), null);
+    expect(JSON.stringify([r.title, r.line, r.chips]).toLowerCase().split('allergic to mustard')).toHaveLength(2);
+    expect(r.line).toBe('A guest reported an allergy. It’s open again until you note this one.');
+  });
+  test('a long reply the app cannot sort: the headline and the question', () => {
+    const r = dietReopen(ev([yes('a', { name: 'Ana', needs: 'vegetarian, no onions, celery makes her stop breathing' })]), null);
+    expect(r.title).toBe('Ana sent a food note.');
+    expect(r.line.startsWith(UNSORTED)).toBe(true);
+  });
+  test('a short reply stays in the headline', () => {
+    expect(dietReopen(ev([yes('a', { name: 'Ana', needs: 'kiwi' })]), null).title).toBe('Ana reported kiwi.');
   });
 });
 
