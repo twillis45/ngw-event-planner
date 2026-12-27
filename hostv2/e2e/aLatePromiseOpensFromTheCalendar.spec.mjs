@@ -63,7 +63,8 @@ const PLAN = (extra) => ({
 });
 
 test('steps late only: Catch up opens the checklist, which holds them', async ({ page }) => {
-  await seed(page, PLAN({ timeline: [{ id: 't1', task: 'Order the pies', leadDays: -40 }] }), 1180, 820);
+  // Every question answered: only the step is late (a bare plan this near also has late calls, a mix, which has no Catch up).
+  await seed(page, ANSWERED({ timeline: [{ id: 't1', task: 'Order the pies', leadDays: -210 }, { id: 't2', task: 'Set the table', leadDays: 0 }] }), 1180, 820);
   const cal = await openCalendar(page);
   await cal.locator('[data-cal-late-go]').click();
   await expect(partTitle(page)).toHaveText('Your checklist');
