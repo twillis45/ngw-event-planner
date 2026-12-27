@@ -568,6 +568,8 @@ const SELF_PINNED = [
 // for six times the wall-clock. They run under `desktop` only, alongside the
 // self-pinned ones, because a test has to run SOMEWHERE.
 const VIEWPORT_INDEPENDENT = [
+  // Its own fixed markup: the audit's R7 rule, no app, no layout of ours.
+  '**/neuAuditScrolledAway.spec.mjs',
   '**/crossDeviceSync.spec.mjs',
   // Same 5244 harness: a plan from the account can be deleted on any device.
   '**/aSyncedPlanCanBeDeleted.spec.mjs',
