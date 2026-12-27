@@ -336,4 +336,7 @@
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .gk-ga-split > [data-sn-host]{ padding-inline:var(--neu-sp-pad) !important; padding-bottom:var(--neu-sp-pad) !important; }
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .gk-app:has(.gk-ga-split)::before{ display:none; }
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .gk-ga-split > :first-child{ flex:0 0 var(--neu-col-first) !important; width:auto !important; }
-.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .gk-ga-split > .view{ flex:1 1 0 !important; width:auto !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .gk-ga-split > .view{ flex:1 1 0 !important; width:auto !important; }.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .gk-ga-split > .view{ flex:1 1 0 !important; width:auto !important; }
+/* a phone's money page reaches into its plate's side room, as a calendar month does: inside the full inset the legend beside the well was so
+   narrow that "Everything else" was cut and the way-back keys ran past the well (e2e/moneyGraph MN11; 12/26/2026) */
+@media (max-width:600px){ .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .gk .view .partpage[data-part="money"] .neu-moneywell{ margin-inline:calc(-1 * var(--neu-sp-gap)) !important; } }
