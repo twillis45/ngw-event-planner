@@ -362,3 +362,8 @@
 /* A phone's Guests page takes the step gap between its blocks (owner 12/27/2026, "Yes, tighten the gap"): the count field then clears the line
    an open keyboard reaches. Columns and widths are untouched. */
 @media (max-width:600px){ .stagewrap[data-neu] .neu-g{ gap:var(--neu-sp-gap); } }
+/* under a full page on the upright iPad the menu button stands on the way-back line, at the column's edge, and the way back follows it (owner 12/27/2026; styles.css) */
+body:not(:has(.gk-panelhost)) .stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"]:has([data-guests-kit], [data-parts-kit]):not(:has(.sheet, .scrim, [aria-modal="true"]:not([data-guests-kit], [data-parts-kit]))) > .shell-panebar-top{ background:transparent; }
+body:not(:has(.gk-panelhost)) .stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"]:has([data-guests-kit], [data-parts-kit]):not(:has(.sheet, .scrim, [aria-modal="true"]:not([data-guests-kit], [data-parts-kit]))) > .shell-panebar-top > .shell-menu{ position:absolute; top:var(--neu-col-back-top); left:var(--neu-col-x); background:var(--neu-c-page); }
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"] :is([data-guests-kit], [data-parts-kit]) .view:not(.view .view) > .navbar{ left:calc(var(--neu-col-x) + var(--neu-sz-tap) + var(--neu-sp-gap)) !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"] :is([data-guests-kit], [data-parts-kit]) .tablet .action{ max-width:calc(100% - var(--neu-col-x) * 2 - var(--neu-sz-tap) - var(--neu-sp-gap) - var(--neu-sp-gapTight) - var(--way-back-room)) !important; }

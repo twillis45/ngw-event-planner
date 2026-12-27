@@ -61,9 +61,11 @@ export const readScreen = (names) => {
   // the lowest edge of the page's name: it stands in the row above the plate, never running into it
   const nameEnd = Math.max(0, ...[...document.querySelectorAll('.sheet-head strong, .gk .view > h1.lt, .gk .view > .ltrow > .lt, .yp-title, .day-title, .shell-pane-t')].filter(vis).map((e) => e.getBoundingClientRect().bottom));
   // the upright iPad's bar holds the menu key and the screen's name (owner 12/26/2026, "Approve the quiet iPad version"): there the name is on the menu key's
-  // row, and the page does not name itself a second time. A sheet or a part page over the bar has no menu key on screen.
+  // row, and the page does not name itself a second time. A sheet over the bar has no menu key on screen. A full page over the bar keeps the key, on its
+  // "Your plan" row (owner 12/27/2026, menu first, then "Your plan"); its name stands on its own title line under that row, so it is measured there.
   const menuKey = [...document.querySelectorAll('.shell-panebar-top [data-shell-menu]')].filter((k) => { const r = k.getBoundingClientRect(); return r.width && k.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); })[0];
-  const menu = menuKey ? { top: menuKey.getBoundingClientRect().top, bottom: menuKey.getBoundingClientRect().bottom } : null;
+  const fullPage = document.querySelector('.stagewrap[data-shell="pane"]') && !document.querySelector('.sheet, .scrim, .gk-panelhost') ? [...document.querySelectorAll('[data-guests-kit], [data-parts-kit]')].filter(vis)[0] : null;
+  const menu = menuKey && !fullPage ? { top: menuKey.getBoundingClientRect().top, bottom: menuKey.getBoundingClientRect().bottom } : null;
   const twice = menu ? [...document.querySelectorAll('.yp-title, .day-title, .neu-page-name')].filter(vis).map((e) => e.textContent.trim()) : [];
   // off the sidebar the tab's scroller is the one plate: the page inside it draws none of its own (After's words stood on the edge of a second one)
   const inner = railShown ? [] : [...document.querySelectorAll('.app > .content > section')].filter((e) => vis(e) && getComputedStyle(e).boxShadow.split(/,\s(?=rgba?\()/).some((l) => l !== 'none' && !/\binset\b/.test(l))).map((e) => e.className);
@@ -71,6 +73,11 @@ export const readScreen = (names) => {
   const cutNames = [...document.querySelectorAll('.sheet-head strong, .gk .view > h1.lt, .gk .view > .ltrow > .lt, .yp-title, .day-title, .neu-page-name')].filter((e) => vis(e) && e.getBoundingClientRect().width > 4 && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim());
   // off the sidebar: a page's lit key is level with the way back, and the progress row keeps a gap from the card under it
   const box1 = (sel) => [...document.querySelectorAll(sel)].filter(vis).map((e) => e.getBoundingClientRect()); const loose = [];
+  if (fullPage) {
+    const way = [...fullPage.querySelectorAll('.navbar .backbtn')].filter(vis)[0]; const k = menuKey && menuKey.getBoundingClientRect(); const w = way && way.getBoundingClientRect();
+    if (!k) loose.push('a full page has no menu key on screen');
+    else if (!w || Math.abs((k.top + k.bottom) / 2 - (w.top + w.bottom) / 2) > 2 || k.right > w.left) loose.push(`the menu key (${Math.round(k.top)}..${Math.round(k.bottom)}) is not first on the "Your plan" row (${w ? Math.round(w.top) + '..' + Math.round(w.bottom) : 'none'})`);
+  }
   if (!railShown) {
     const back = box1('.gk-app .navbar button')[0]; const act = box1('.gk .tablet .gk-app > .action')[0]; const view = box1('.gk .tablet .view')[0];
     if (back && act && view && (Math.abs((back.top + back.bottom) / 2 - (act.top + act.bottom) / 2) > 2 || act.right > view.right + 1)) loose.push(`the lit key (${Math.round(act.top)}..${Math.round(act.bottom)}, right ${Math.round(act.right)}) is off the way-back line (${Math.round(back.top)}..${Math.round(back.bottom)}, right ${Math.round(view.right)})`);
