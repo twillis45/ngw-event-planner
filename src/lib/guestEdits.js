@@ -24,7 +24,8 @@ export function countEdit(event, n) {
 export function modeEdit(mode) {
   return mode === 'count'
     ? { patch: { guestMode: 'count', guestModeSource: 'host' }, msg: 'By headcount — replies are optional and nobody gets chased.' }
-    : { patch: { guestMode: 'list', guestModeSource: 'host' }, msg: 'By list — replies are tracked and the quiet ones can be nudged.' };
+    // A list releases the count lock: the engine reads a locked count as "by headcount" and would nudge nobody.
+    : { patch: { guestMode: 'list', guestModeSource: 'host', guestCountLocked: false }, msg: 'By list — replies are tracked and the quiet ones can be nudged.' };
 }
 
 /** Pasted text → one name per line, trimmed, blanks dropped. */

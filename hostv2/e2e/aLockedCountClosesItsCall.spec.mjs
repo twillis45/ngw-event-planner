@@ -43,6 +43,53 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 412, height: 870 }
       await expect.poll(open).toBe(before - 1);
       await page.locator('div.toast').getByRole('button', { name: 'Undo' }).tap();
       await expect.poll(open).toBe(before);
+      // ONE SETTLED ROW SAYS THE COUNT, and the number can still be changed there.
+      await lock.tap();
+      await expect.poll(open).toBe(before - 1);
+      await page.getByRole('button', { name: /^Settled · all \d+ decided/ }).tap();
+      const row = page.getByRole('button', { name: /^20 guests/ });
+      await expect(row).toHaveCount(1);
+      await row.tap();
+      await expect(page.getByLabel('Exact guest count')).toBeVisible();
+      await expect(lock).toHaveCount(0);
+      await atRest(page);
+      await page.screenshot({ path: test.info().outputPath('settled-row.png') });
+    });
+
+    // THE STEP CARD KEEPS ITS LIT KEY ON A LOCKED PLAN (owner, 12/24/2026: an input ask on Next step has one lit key).
+    test('a count step on a locked plan still has its key', async ({ page }) => {
+      const steps = ['t_invite', 't_gear', 't_count', 't_nonperish', 't_shrimp', 't_prep', 't_heat', 't_boil', 't_cool'];
+      const away = dateIn(2);
+      await page.addInitScript((e) => {
+        localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e]));
+        localStorage.setItem('ngw-hostv2-last-event', e.id);
+        localStorage.setItem('ngw-theme', 'light');
+        localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
+        localStorage.setItem('ngw-welcomed', '1');
+        localStorage.setItem('ngw-v2-welcomed', '1');
+      }, {
+        id: 'ev-hero', name: 'The boil', type: 'Low Country Boil', date: away, startTime: '15:00', startTimeSource: 'host', venue: 'My house', venueKind: 'home', city: 'Baltimore',
+        totalBudget: 3000, guestMode: 'count', guestCount: 20, guestEstimate: 20, guestCountSource: 'host', guestCountLocked: true, createdAt: dateIn(-200),
+        timeline: steps.map((id) => ({ id: `pbt-ev-hero-${id}`, task: id === 't_count' ? 'Lock the count' : id, when: 'T-3d', done: id !== 't_count' })),
+        snoozed: Object.fromEntries(['bundle:decisions', 'food', 'phase:rain', 'phase:shopping'].map((id) => [id, away])),
+      });
+      await page.goto(`${BASE}?neu=1`);
+      await page.getByRole('button', { name: 'Open the plan' }).tap();
+      await settled(page);
+      await expect(page.getByLabel('Exact guest count')).toBeVisible();
+      const lock = page.getByRole('button', { name: 'Lock 20 in' });
+      await expect(lock).toBeVisible();
+      await atRest(page);
+      await page.screenshot({ path: test.info().outputPath('step-locked.png') });
+      // A GUEST LIST RELEASES THE LOCK, from the card's own link too, or nobody would be nudged.
+      const stored = () => page.evaluate(() => { const e = JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]; return [e.guestMode, e.guestCountLocked]; });
+      await page.getByRole('button', { name: /Start a guest list/ }).tap();
+      await expect.poll(stored).toEqual(['list', false]);
+      await page.reload();
+      await settled(page);
+      await lock.tap();
+      await expect(page.getByText(/^20 locked in/)).toBeVisible();   // Next step says its receipt on the page, not in a toast
+      await expect(page.getByLabel('Exact guest count')).toHaveCount(0);
     });
   });
 }

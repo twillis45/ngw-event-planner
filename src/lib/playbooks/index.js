@@ -1115,7 +1115,8 @@ export function decisionSettledByData(event, decision) {
   // is asked until she locks a number. The tap saved the number and nothing here read the lock, so the call stayed open
   // under its own "locked in" toast. A number she has not locked is still asked about (11/28/2026).
   if (isCountCall(decision) && !(decision.options || []).length && lockedHeadcount(event)) {
-    return { pick: null, because: `${lockedHeadcount(event)} guests` };
+    const n = lockedHeadcount(event);
+    return { pick: null, because: `${n} ${n === 1 ? 'guest' : 'guests'}` };
   }
   if (!Array.isArray(decision.options) || !decision.options.length) return null;
   // A GENERIC FOOD ANSWER ON FILE IS THIS CALL'S ANSWER (Crab Feast, audit 2
@@ -4709,7 +4710,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
     // `grounded` (LEARNING-1) is SEPARATE attributed provenance, not the fact: `because`
     // stays the host's committed count; `grounded` (null unless memory applies) carries
     // "based on your last events, fewer usually came — size for N" for a shell to render.
-    locked.push({ id: 'f-headcount', label: 'Headcount', status: 'locked', because: `${n} ${n === 1 ? 'guest' : 'guests'}`, grounded: headcountMemory, dueDate: null, daysOut: null, route: { eventId: event.id, tab: 'Guests' } });
+    locked.push({ id: 'f-headcount', label: 'Headcount', status: 'locked', because: `${n} ${n === 1 ? 'guest' : 'guests'}`, grounded: headcountMemory, dueDate: null, daysOut: null, route: { eventId: event.id, tab: 'Guests', ...(event.guestMode === 'list' ? null : { focusField: 'guests-entry' }) } });
   } else if (out > 0) {
     headcount = {
       confirmed: band.confirmed,
@@ -4987,6 +4988,8 @@ export function playbookDecisionBoard(event, asOf, profile) {
       // The venue's settled row would only restate the f-venue foundation fact
       // above it, so it locks (nothing waits on it) without a second row.
       if (settled && !settled.pick && d.id === 'venue' && hasVenue) continue;
+      // Same for a locked count: the Headcount row above says "N guests" and carries the stepper.
+      if (settled && !settled.pick && isCountCall(d) && lockedHeadcount(event)) continue;
       // Her answer to the missing part reads beside the part she already gave:
       // "$40,000 · The couple".
       const half = picks[d.id] && !authoredOption(d, picks[d.id]) ? knownPartOf(event, d) : null;

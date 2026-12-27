@@ -12296,8 +12296,8 @@ export default function HostShellV2() {
               the engine's done-condition actually reads; the ask dissolves and the
               next thing rises (the F27 loop). Count-mode only — a roster's final
               number comes from replies, not a typed lock. */}
-          {/* NO KEY TO LOCK WHAT IS LOCKED (owner, 12/27/2026): the settled call stays open in Calls to make, and "Lock 20 in" still under it read as a tap that did nothing. */}
-          {event.guestMode !== 'list' && !(guestN > 0 && lockedHeadcount(event) === guestN) && (
+          {/* NO KEY TO LOCK WHAT IS LOCKED, on the settled row only (owner bug 12/27/2026: it read as a tap that did nothing). A step card keeps its one lit key (owner, 12/24/2026). */}
+          {event.guestMode !== 'list' && !(a && a.status === 'locked' && lockedHeadcount(event) === guestN) && (
             <CtaRow keyColumn={!!lit}>
               <button className="cta" {...whyOff('why-lock-count', guestN <= 0, LOCK_COUNT_WHY)} onClick={() => {
                 // Answering the ask advances the loop (W14b): the engine stops
@@ -12327,7 +12327,7 @@ export default function HostShellV2() {
             // Quiet text link (same idiom as "Open the spread") — the .mini pill
             // overflowed the column and read as a competing CTA.
             <button className="ask-textlink" style={{ alignSelf: 'flex-start', marginTop: ASK_RHYTHM.ctaToFoot, background: 'none', border: 'none', padding: 0, fontFamily: 'var(--sans)', fontSize: 'var(--t-meta)', fontWeight: 600, color: 'var(--steel-soft)', cursor: 'pointer', textAlign: 'left' }}
-              onClick={() => { patchEvent({ guestMode: 'list', guestModeSource: 'host' }, 'Guest-list event — the roster drives the count.'); setSheet({ kind: 'guests' }); }}>
+              onClick={() => { patchEvent(modeEdit('list').patch, 'Guest-list event — the roster drives the count.'); setSheet({ kind: 'guests' }); }}>
               Rather track who’s coming by name? Start a guest list ›
             </button>
           )}
@@ -12440,7 +12440,7 @@ export default function HostShellV2() {
           <div className="chips hc-row">
             <span className="chip" aria-pressed="true" style={{ pointerEvents: 'none' }}>Confirmed at {confirmedAt}</span>
             <button className="chip" onClick={() => { const ed = reopenCountEdit(); patchEvent(ed.patch, ed.msg); }}>Reopen the count</button>
-            <button className="chip" onClick={() => { patchEvent({ guestMode: 'list', guestModeSource: 'host' }, 'Switched to a guest list — the roster drives the count now.'); setSheet({ kind: 'guests' }); }}>Switch to a guest list</button>
+            <button className="chip" onClick={() => { patchEvent(modeEdit('list').patch, 'Switched to a guest list — the roster drives the count now.'); setSheet({ kind: 'guests' }); }}>Switch to a guest list</button>
           </div>
         );
       }
