@@ -138,9 +138,15 @@ const seatProg = (stage, host, nameEl) => {
   const hr = host.getBoundingClientRect(); const nr = nameEl.getBoundingClientRect(); const kr = kick.getBoundingClientRect();
   const pad = parseFloat(host.style.getPropertyValue('--sn-left')) || 16;
   kick.style.width = Math.max(120, Math.min(380, Math.round(hr.width - 2 * pad))) + "px";
-  kick.style.transform = `translate(${Math.round(hr.left + pad - kr.left)}px, ${Math.round(nr.bottom + 8 - kr.top)}px)`;
-  // where the page's two panes cover the line (the wide two-pane Venue), it was never visible there: leave it off and give its row back
-  const kk = kick.getBoundingClientRect(); const hit = document.elementFromPoint(kk.left + 12, kk.top + 6);
+  // the row is collapsed to no height, so its words and lights are drawn above and below its own box: what goes one gap under the name is what is DRAWN
+  const drawnTop = Math.min(...[...kick.children].map((c) => c.getBoundingClientRect().top));
+  // one gap under the name, and under the menu and add keys where their tap row reaches lower than that gap (the ⋯ sat over the line's words)
+  const top = Math.max(nr.bottom + 8, ...[...stage.querySelectorAll(DOT)].map((d) => d.getBoundingClientRect()).filter((r) => r.width >= 4).map((r) => r.bottom));
+  kick.style.transform = `translate(${Math.round(hr.left + pad - kr.left)}px, ${Math.round(top - drawnTop)}px)`;
+  // where the page's two panes cover or clip the line, leave it off and give its row back; asked at the middle of its words (a point beside the collapsed box
+  // fell between the lights, so every page's line was judged covered and hidden; owner's iPad, 12/26/2026)
+  const words = (kick.querySelector('.neu-dt-kick-t') || kick.firstElementChild).getBoundingClientRect();
+  const hit = document.elementFromPoint(words.left + words.width / 2, words.top + words.height / 2);
   const off = !hit || !kick.contains(hit);
   kick.toggleAttribute('data-sn-kick-off', off);
   if (off) { kick.style.removeProperty('transform'); host.removeAttribute('data-sn-has-prog'); }

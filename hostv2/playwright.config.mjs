@@ -32,6 +32,8 @@ const SELF_PINNED = [
   '**/yourPlanCompactGrid.spec.mjs',
   // Its own viewport, 390x844 (a guest's bracketed words stay whole and only an allergy is called one; owner's iPad 12/26/2026).
   '**/aBracketStaysWhole.spec.mjs',
+  // Its own viewports, 1180x820, 1210x834 and 1366x1024, clear of the iPad's status bar (a part page's progress line, name and menu stand clear; one rule in the sidebar; owner's iPad photos 12/26/2026).
+  '**/aPartPagesTopRowsStandClear.spec.mjs',
   // Its own viewports, 1024x768 to 1280x800 (Next step's Calendar column follows the rail tokens; 12/26/2026).
   '**/nextStepCalendarColumn.spec.mjs',
   // Its own viewports, 390x844 and 360x780 (no sheet name is cut; Done closes it from the back line; owner 12/26/2026).

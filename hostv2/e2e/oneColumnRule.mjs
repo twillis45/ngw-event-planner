@@ -160,14 +160,14 @@ export const plateLine = (screens) => {
 };
 
 // opening a screen at rest: oneColumn.spec.mjs and the notch cells in aPhoneOnItsSideWearsTheShell.spec.mjs
-export const boot = async (page, plan) => {
-  await page.addInitScript((e) => {
+export const boot = async (page, plan, sample = 'ev-x-wanda') => {
+  await page.addInitScript(({ e, sample }) => {
     localStorage.setItem('ngw-theme', 'dark');
     localStorage.setItem('ngw-neu-calm-seen', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
     if (e) { localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id); }
-    else localStorage.setItem('ngw-hostv2-last-event', 'ev-x-wanda');
+    else localStorage.setItem('ngw-hostv2-last-event', sample);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
-  }, plan || null);
+  }, { e: plan || null, sample });
   await page.clock.setFixedTime(new Date('2026-11-24T10:00:00'));
   await page.goto('?elegant=1&neu=1&theme=dark'); await settled(page);
   const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();
