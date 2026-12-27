@@ -8613,7 +8613,7 @@ html[data-kb] .create-submitbar{ bottom:calc(env(safe-area-inset-bottom, 0px) - 
 .vb2-ros li:first-child{ border-top:none; }
 /* FAMILY LINK (11/16/2026): the read-only plan's lists, in the invite paper's tone. */
 .fam-two{ display:grid; gap:var(--sp-3); grid-template-columns:1fr; }
-@media (min-width:600px){ .fam-two{ grid-template-columns:1fr 1fr; } }
+@media (min-width:601px){ .fam-two{ grid-template-columns:1fr 1fr; } }
 .fam-url{ margin:0; padding:var(--sp-2) var(--sp-3); border:1px solid var(--line-soft); border-radius:var(--r-md);
   font-size:var(--t-meta); color:var(--ink); overflow-wrap:anywhere; user-select:all; }
 .fam-list{ list-style:none; margin:var(--sp-2) 0 0; padding:0; text-align:left; }
@@ -8900,7 +8900,7 @@ html[data-kb] .create-submitbar{ bottom:calc(env(safe-area-inset-bottom, 0px) - 
 .photo-cell .photo-tile-btn{ border-radius:var(--r-md); border:1px solid var(--line-soft); }
 .photo-wall{ list-style:none; margin:0; padding:0; display:grid; gap:4px;
   grid-template-columns:repeat(3, minmax(0, 1fr)); border-radius:var(--r-md); overflow:hidden; }
-@media (min-width:600px){ .photo-wall{ grid-template-columns:repeat(4, minmax(0, 1fr)); } }
+@media (min-width:601px){ .photo-wall{ grid-template-columns:repeat(4, minmax(0, 1fr)); } }
 @media (min-width:960px){ .photo-wall{ grid-template-columns:repeat(5, minmax(0, 1fr)); } }
 .photo-tile{ min-width:0; }
 .photo-tile-btn{ position:relative; display:block; width:100%; aspect-ratio:1 / 1; padding:0; border:0;

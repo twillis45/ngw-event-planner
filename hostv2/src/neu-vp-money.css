@@ -49,7 +49,7 @@
 [data-neu] .neu-vp-cols .neu-moneywell{ margin:0; gap:var(--neu-sp-stack); }
 [data-neu] .neu-vp-cols .neu-well-views{ margin:0 0 var(--neu-sp-gap); }
 [data-neu] .neu-vp-wellrow{ --neu-wq-gutter:var(--neu-sp-stack); display:grid; grid-template-columns:var(--neu-sz-wellW) minmax(0, 1fr); gap:var(--neu-sp-stack) var(--neu-wq-gutter); align-items:stretch; }
-@media (min-width:600px){ [data-neu] .neu-vp-wellrow{ --neu-wq-gutter:calc(var(--neu-sp-gapWays) + var(--neu-sp-gapTight)); } }   /* the gutter holds the turned budget label (gapWays wide) and 8px of air before the legend or the way-back keys */
+@media (min-width:601px){ [data-neu] .neu-vp-wellrow{ --neu-wq-gutter:calc(var(--neu-sp-gapWays) + var(--neu-sp-gapTight)); } }   /* the gutter holds the turned budget label (gapWays wide) and 8px of air before the legend or the way-back keys */
 [data-neu][data-neu] .neu-vp-wellrow .neu-wq{ width:var(--neu-sz-wellW); height:var(--neu-sz-wellH); border-radius:var(--neu-r-tray); }
 [data-neu][data-neu] .neu-vp-wellrow .neu-wq-in, [data-neu][data-neu] .neu-vp-wellrow .neu-wq-shade{ border-radius:var(--neu-r-tray); }
 [data-neu] .neu-vp-cols .neu-well-views .neu-wv{ min-height:var(--neu-sz-tap); }
@@ -144,7 +144,7 @@
    The board: a 342px column (24px each side, the shared --neu-sp-pad), the well 118 x 360 at its left edge with no
    card around it, 8px between the walls and the bands, the white line overhanging the well by 6px each side, the legend
    filling the rest. The bottom band takes the well's curve, the others are square-cornered. */
-@media (max-width: 599px){
+@media (max-width: 600px){
   [data-neu][data-neu] .view:has(> .partpage[data-part="money"]){ padding-left:var(--neu-sp-pad); padding-right:var(--neu-sp-pad); }
   [data-neu][data-neu] .partpage[data-part="money"] > .guide{ margin-left:0; margin-right:0; }
   [data-neu][data-neu] .partpage[data-part="money"] .neu-wq-card{ padding:0; background:none; box-shadow:none; border-radius:0; }
@@ -161,7 +161,7 @@
    The legend is the well's height and no more: its band rows scroll inside it, so a long name or a sixth band never
    pushes the row taller (names wrap, never cut). Over budget, the way-back keys stand beside the well as MN11 draws
    them, the legend drops under, and the board's footnote closes the page. */
-@media (max-width: 599px){
+@media (max-width: 600px){
   /* space-between spreads the blocks over the well's height; a minimum gap only pushed a long name's legend past the well's foot */
   [data-neu][data-neu] .neu-vp-wellrow > .neu-vp-leg{ min-height:var(--neu-sz-wellH); gap:0; }
   /* ONE LEFT EDGE (owner 12/26/2026, "Go with all five"): the page stays in the column, so the well narrows, the legend stands space.gap from it and names wrap.

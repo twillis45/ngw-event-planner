@@ -236,6 +236,10 @@
     "railPin": 1,
     "dockFade": 29, "plateRow": 1
   },
+  "breakpoint": {
+    "$why": "Screen and box widths a layout turns on. A media or container condition cannot read a variable, so e2e and src/lib/__tests__/onePhoneBreakpoint hold the literals to these.",
+    "phoneMax": 600
+  },
   "space": {
     "gap": 12,
     "gapWide": 28,

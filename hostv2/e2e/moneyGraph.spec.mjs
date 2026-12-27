@@ -525,3 +525,13 @@ for (const [kind, plan] of Object.entries(SCEN)) test(`the legend's names meet n
   expect(await page.locator('[data-leg-band]').count()).toBeGreaterThan(0);
   expect(hits).toEqual([]);
 });
+
+// ONE PHONE BREAKPOINT: a screen breakpoint.phoneMax wide is a phone in every money rule, one past it is not (the static half is
+// src/lib/__tests__/onePhoneBreakpoint.test.js)
+test('the money page at the phone breakpoint is the phone’s, one past it is not', async ({ page }) => {
+  await open(page, TOK.breakpoint.phoneMax, 'dark', SCEN.under, 900);
+  expect(Math.round((await box(page, '[data-money-wq]')).r - (await box(page, '[data-money-wq]')).l)).toBe(WELL_W);
+  await expect(page.locator('[data-money-linelbl]')).toBeHidden();
+  await open(page, TOK.breakpoint.phoneMax + 1, 'dark', SCEN.under, 900);
+  expect(Math.round((await box(page, '[data-money-wq]')).r - (await box(page, '[data-money-wq]')).l)).toBe(TOK.size.wellW);
+});
