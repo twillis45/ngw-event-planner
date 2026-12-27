@@ -27,6 +27,12 @@ const NOT_DOTS = new Set([
   '.neu-rail-b.is-done .neu-rail-dot::before',     // the calendar rail's bead: structure (e2e/dotSurfaces.mjs says the same)
 ]);
 
+// A light another selector already paints, on the same element, in the tone its data says. Naming it again made neu-dot outrank that tone
+// (the owed vendor's pill turned green); e2e/everyLightKeepsItsTone reads the painted tone.
+const COVERED = {
+  '.vcard.open .vc-sub .vc-pill.good::before': 'button.vc-pill[data-vstate="done"]::before',
+  '.vcard.open .vc-sub .vc-pill.mid::before': '.vcard .vc-sub .vc-pill.mid::before',
+};
 const lights = [];
 for (const f of fs.readdirSync(SRC).filter((n) => /^neu.*\.css$/.test(n) && n !== 'neu-dot.css')) {
   for (const r of rules(read(f))) {
@@ -40,7 +46,7 @@ for (const f of fs.readdirSync(SRC).filter((n) => /^neu.*\.css$/.test(n) && n !=
 describe('every status light is painted by the dot recipe', () => {
   it('finds the lights it is meant to read', () => { expect(lights.length).toBeGreaterThan(20); });
   it('each one is painted by neu-dot.css (which says its state)', () => {
-    expect(lights.filter((l) => !painted[l.s] && !painted[wide(l.s)]).map((l) => `${l.f}: ${l.s} (${l.tone}, neu-dot: ${painted[wide(l.s)] || 'none'})`)).toEqual([]);
+    expect(lights.filter((l) => !painted[COVERED[l.s] || l.s] && !painted[wide(l.s)]).map((l) => `${l.f}: ${l.s} (${l.tone}, neu-dot: ${painted[wide(l.s)] || 'none'})`)).toEqual([]);
   });
   it('a light that has an unlit look keeps it: the recipe is !important, so it leaves the unlit state out', () => {
     const sels = rules(read('neu-dot.css')).flatMap((r) => r.sels);
