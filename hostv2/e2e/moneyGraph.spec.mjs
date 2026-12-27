@@ -505,3 +505,11 @@ for (const w of [360, 390, 430]) test(`the view switch stays put between The wel
   const b = await box(page, '[data-money-views]');
   expect(Math.abs(a.l - b.l), `left edge ${a.l} in the well view, ${b.l} line by line`).toBeLessThanOrEqual(0.5);
 });
+
+for (const w of [360, 390, 430]) test(`the legend's names and Spent so far share one left edge at ${w}`, async ({ page }) => {
+  await open(page, w, 'dark', SCEN.under);
+  const names = await textLeft(page, '.neu-vp-band > span');
+  const [spent] = await textLeft(page, '.neu-vp-spent');
+  expect(names.length).toBeGreaterThan(0);
+  for (const n of names) expect(Math.abs(n - spent), `name at ${n}, Spent so far at ${spent}`).toBeLessThanOrEqual(0.5);
+});

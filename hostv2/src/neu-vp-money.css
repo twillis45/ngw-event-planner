@@ -171,6 +171,9 @@
   [data-neu][data-neu] .neu-vp-wellrow:has(> .neu-wq-wayscol){ gap:var(--neu-sp-gapWays); }
   /* a long name wraps, never an ellipsis (owner 12/26/2026, "Go with all five"); no row ever scrolls out of sight */
   [data-neu][data-neu] .neu-vp-band > span{ overflow-wrap:break-word; }
+  /* "Spent so far" starts where the names do: its dash is the swatch's width and the gap the rows' own */
+  [data-neu][data-neu] .neu-vp-spent{ gap:var(--neu-sp-gapRow); }
+  [data-neu][data-neu] .neu-vp-spent > i{ width:var(--neu-sz-swatch); }
   [data-neu][data-neu] .neu-vp-band{ min-height:var(--neu-sz-tapMin); gap:var(--neu-sp-gapRow); }   /* at 360 the wider row gap cut "Everything else" (e2e/moneyGraph) */
   [data-neu][data-neu] .neu-wq-wayscol{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); min-width:0; }
   [data-neu][data-neu] .neu-wq-flex{ margin:0; font-size:var(--neu-ty-label); line-height:1.4; color:var(--neu-c-muted); }
