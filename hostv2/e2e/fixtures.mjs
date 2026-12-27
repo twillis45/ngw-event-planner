@@ -1439,3 +1439,26 @@ export const railColumns = async (page, windowWidth) => {
   const first = Math.min(TOKENS.size.colMain, (right - left - TOKENS.space.gapWide) / 2);
   return { left, right, first, second: right - left - TOKENS.space.gapWide - first };
 };
+
+// ─── WHAT IS PAINTED OF A CONTROL (one reader: aNoticeRaisedInASheetSitsInTheSheet, thePhoneFixes) ───
+// A control's box cut by every box around it that clips. A position:fixed box is painted outside those boxes, so they do not cut it (unless one
+// of them holds fixed boxes: a transform, filter, perspective or containment). Run `await page.evaluate(installVisibleBox)`, then call
+// window.ngwVisibleBox(el) in the page: { l, r, t, b }.
+export const installVisibleBox = () => {
+  window.ngwVisibleBox = (c) => {
+    const own = c.getBoundingClientRect();
+    const box = { l: own.left, r: own.right, t: own.top, b: own.bottom };
+    let free = getComputedStyle(c).position === 'fixed';
+    for (let p = c.parentElement; p && p !== document.body; p = p.parentElement) {
+      const cs = getComputedStyle(p);
+      const holds = cs.transform !== 'none' || cs.filter !== 'none' || cs.perspective !== 'none' || /paint|layout|strict|content/.test(cs.contain);
+      if (free && !holds) continue;
+      free = cs.position === 'fixed';
+      if (/(auto|scroll|hidden|clip)/.test(cs.overflow + cs.overflowY + cs.overflowX)) {
+        const q = p.getBoundingClientRect();
+        box.l = Math.max(box.l, q.left); box.r = Math.min(box.r, q.right); box.t = Math.max(box.t, q.top); box.b = Math.min(box.b, q.bottom);
+      }
+    }
+    return box;
+  };
+};

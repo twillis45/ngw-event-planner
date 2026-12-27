@@ -2,7 +2,7 @@
 // Each test reproduces one defect the sweep (thePhoneSweep.spec.mjs) found on a phone, as a rectangle or a hit test, so it fails on the build
 // that had the defect and passes on the fix. Phone widths only (<= 600px); the iPad and desktop layouts are not touched by these rules.
 // Made-up plans only (@example.com, 555 numbers).
-import { test, expect, dateIn } from './fixtures.mjs';
+import { test, expect, dateIn, installVisibleBox } from './fixtures.mjs';
 import { boot } from './a11yKit.mjs';
 import { AHEAD } from './phoneSweepKit.mjs';
 
@@ -90,13 +90,30 @@ for (const vp of PHONES.slice(0, 4)) test('the toast with its Undo is one short 
   await expect(toast).toBeVisible();
   await expect(toast.locator('.toast-undo')).toBeVisible();
   await page.waitForTimeout(500);
+  await page.evaluate(installVisibleBox);
   const m = await page.evaluate(() => {
     const t = document.querySelector('.toast.on'), r = t.getBoundingClientRect(), u = t.querySelector('.toast-undo').getBoundingClientRect();
-    const over = [...document.querySelectorAll('button, a[href], input')].filter((e) => !t.contains(e) && e.getClientRects().length).map((e) => ({ e, b: e.getBoundingClientRect() })).filter(({ b }) => Math.min(b.right, r.right) - Math.max(b.left, r.left) > 2 && Math.min(b.bottom, r.bottom) - Math.max(b.top, r.top) > 2).map(({ e }) => (e.textContent || e.className).trim().slice(0, 24));
-    return { h: r.height, w: r.width, undoH: u.height, vh: innerHeight, over };
+    // What is PAINTED (fixtures installVisibleBox): a control scrolled past the page's scroller is under no toast (the same rule
+    // neumorphismStandards' "covered" line holds). The toast's own line must not CUT a control either (reserveToastLine brings it up whole).
+    const controls = [...document.querySelectorAll('button, a[href], input')].filter((e) => !t.contains(e) && e.getClientRects().length).map((e) => {
+      const b = e.getBoundingClientRect(), v = window.ngwVisibleBox(e);
+      return { who: (e.textContent || e.className).trim().slice(0, 24), left: v.l, top: v.t, right: v.r, bottom: v.b, cut: v.b > b.top + 1 && b.bottom > v.b + 1 };
+    });
+    const over = controls.filter((b) => Math.min(b.right, r.right) - Math.max(b.left, r.left) > 2 && Math.min(b.bottom, r.bottom) - Math.max(b.top, r.top) > 2).map((b) => b.who);
+    return { h: r.height, w: r.width, undoH: u.height, vh: innerHeight, over, cut: controls.filter((b) => b.cut).map((b) => b.who) };
   });
   console.log('TOAST ' + vp.width + 'x' + vp.height + ' ' + JSON.stringify(m));
   expect(m.h, 'the toast’s height').toBeLessThanOrEqual(72);
   expect(m.undoH, 'Undo stays a 44px target').toBeGreaterThanOrEqual(MIN);
   expect(m.over, 'controls under the toast').toEqual([]);
+  expect(m.cut, 'controls the toast’s line cuts').toEqual([]);
+});
+
+// The measure's own premise: what a box cuts is cut, and a fixed control, painted outside that box, is not.
+test('the painted box of a control: a scroller cuts it, but not a position:fixed one', async ({ page }) => {
+  await page.setContent('<div style="position:relative;overflow:hidden;width:100px;height:40px"><button id="in" style="position:relative;top:20px;width:90px;height:44px">in</button><button id="fix" style="position:fixed;left:10px;top:200px;width:90px;height:44px">fixed</button></div>');
+  await page.evaluate(installVisibleBox);
+  const of = (id) => page.evaluate((id) => { const b = window.ngwVisibleBox(document.getElementById(id)); return Math.round(b.b - b.t); }, id);
+  expect(await of('in'), 'the cut one keeps only what shows').toBe(20);
+  expect(await of('fix'), 'the fixed one is whole').toBe(44);
 });
