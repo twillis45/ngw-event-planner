@@ -72,11 +72,11 @@ test('the ask drafts; the sponsor list records pledges, receipts and thanks, apa
   await sheetSettled(page);
   await expect(page.locator('.sheet').last()).toContainText('Your $500 came in, and your name went on The banner and the program.');
 
-  // A sponsor on the list is the ask made; the thank-you row stays the host's.
+  // Owner 12/27/2026: a sponsor on the list is not all the ask step asks, so both rows stay the host's to tick.
   await closeSheets(page);
   await openSectionByName(page, 'Your checklist');
   await sheetSettled(page);
   await openAllPhases(page);   // a step the plan handled sits in its phase (cohesion batch D)
-  await expect(page.locator('.sheet').last().locator('.frow').filter({ hasText: 'Ask local businesses to sponsor' })).toHaveClass(/\bgot\b/);
+  await expect(page.locator('.sheet').last().locator('.frow').filter({ hasText: 'Ask local businesses to sponsor' })).not.toHaveClass(/\bgot\b/);
   await expect(page.locator('.sheet').last().locator('.frow').filter({ hasText: 'Thank the sponsors' })).not.toHaveClass(/\bgot\b/);
 });

@@ -27,7 +27,7 @@ const EVENT = {
 };
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
 
-test('the gift rows open the log on the guest rows, and the log checks them off', async ({ page }) => {
+test('the gift rows open the log on the guest rows, and the log checks off the mailed row', async ({ page }) => {
   await page.addInitScript((ev) => {
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');
@@ -72,13 +72,12 @@ test('the gift rows open the log on the guest rows, and the log checks them off'
   // existing .mini pair, held by tapTargets / mobileTapFloor).
   for (const el of await log.locator('input').all()) expect((await el.boundingBox()).height).toBeGreaterThanOrEqual(44);
 
-  // Both rows are on the log now.
+  // Both gifts are on the log. Owner 12/27/2026: the cash row also asks her to put the money away, so only her tick closes it.
   await openSectionByName(page, 'Your checklist');
   await sheetSettled(page);
   await openAllPhases(page);
-  for (const lead of ['Record the cash and gift cards', 'Add the gifts that arrived by mail']) {
-    await expect(partSurface(page).locator('.frow').filter({ hasText: lead })).toHaveClass(/\bgot\b/);
-  }
+  await expect(partSurface(page).locator('.frow').filter({ hasText: 'Add the gifts that arrived by mail' })).toHaveClass(/\bgot\b/);
+  await expect(partSurface(page).locator('.frow').filter({ hasText: 'Record the cash and gift cards' })).not.toHaveClass(/\bgot\b/);
 });
 
 test('the thank-you note names the gift', async ({ page }) => {
