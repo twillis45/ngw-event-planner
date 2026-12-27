@@ -15,7 +15,7 @@ const startWords = (t) => clockShort(t) || null;
 
 import { clockShort } from '@app/lib/clock';
 import { Ref } from './Ref.jsx';
-export default function NeuShellRail({ event, onOpen, lateAlso = 0 }) {
+export default function NeuShellRail({ event, onOpen, lateAlso = 0, onLate }) {
   const today = localISO(getToday());
   const items = useMemo(() => calendarItems(event).items, [event]);
   return (
@@ -24,7 +24,7 @@ export default function NeuShellRail({ event, onOpen, lateAlso = 0 }) {
         <h2 className="neu-vp-rail-t"><Ref to="calendar" block>Calendar</Ref></h2>
         <button type="button" className="neu-vp-rail-add" data-vp-rail-open aria-label="Open the calendar" title="Open the calendar" onClick={onOpen}><Glyph name="plus" /></button>
       </div>
-      <NeuCalendarRail items={items} today={today} eventDate={event.date || null} dayName={dayName} startLabel={startWords(event.startTime)} onOpen={onOpen} lateAlso={lateAlso} />
+      <NeuCalendarRail items={items} today={today} eventDate={event.date || null} dayName={dayName} startLabel={startWords(event.startTime)} onOpen={onOpen} lateAlso={lateAlso} onLate={onLate} />
     </aside>
   );
 }

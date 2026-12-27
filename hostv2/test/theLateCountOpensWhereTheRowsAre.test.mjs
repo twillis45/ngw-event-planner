@@ -36,7 +36,7 @@ describe('a promise marked done has one writer', () => {
   });
 });
 
-// ONE LATE ITEM IS NAMED (owner, 12/27/2026, "Build it that way"): the link reads '1 late: <item>, <who>.' and opens it.
+// ONE LATE ITEM IS NAMED (owner, 12/26/2026, "Build it that way"): the link reads '1 late: <item>, <who>.' and opens it.
 describe('the one late row and its words', () => {
   const row = (o) => ({ id: 'x', date: '2026-12-01', done: false, overdue: true, kind: 'vendor', ...o });
   it('is the row only when there is exactly one', () => {

@@ -21,7 +21,7 @@ import { daysUntil } from '@app/lib/dates';
 
 // `lateAlso`: late rows the plan's order carries that the calendar does not (a decision, a booking). A quiet today never
 // says "Nothing due today" over a late row, so it says how many are late (audit R2, 12/14/2026).
-export default function NeuCalendarRail({ items, today, eventDate, dayName, onOpen, startLabel = null, lateAlso = 0 }) {
+export default function NeuCalendarRail({ items, today, eventDate, dayName, onOpen, startLabel = null, lateAlso = 0, onLate = null }) {
   const beads = railBeads(items, today, eventDate);
   // PINCH TO MONTHS (canvas CA3; owner's list 12/9 "pinch to months"): two fingers pinching in fold the rail to weeks
   // under their months; spreading goes back to days. The Months / Days key does the same for one finger and keyboards.
@@ -159,7 +159,7 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
         // key with no reason is a dead end. It is drawn as the same row without the button, so nothing on screen promises a press.
         const Bead = b.date ? 'button' : 'div';
         return (
-          <Bead key={b.kind + (b.date || '')} {...(b.date ? { type: 'button', onClick: () => { setAt(k); onOpen(b.date); } } : {})} className={'neu-rail-b is-' + b.kind + (k === focusK ? ' is-focus' : '')} data-neu-rail-b
+          <Bead key={b.kind + (b.date || '')} {...(b.date ? { type: 'button', onClick: () => { setAt(k); if (b.kind === 'today' && b.late > 0 && onLate) onLate(b.date); else onOpen(b.date); } } : {})} className={'neu-rail-b is-' + b.kind + (k === focusK ? ' is-focus' : '')} data-neu-rail-b
             style={{ top: ys[k] }}>
             <span className="neu-rail-dot" aria-hidden="true" />
             <span className="neu-rail-txt">

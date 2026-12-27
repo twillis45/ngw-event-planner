@@ -30,7 +30,7 @@ for (const theme of ['dark', 'light']) {
     test.setTimeout(90_000);
     const { ctx, page } = await boot(browser, VPS[0], theme);
     try {
-      // this seed's 17 late rows are 11 vendor promises and 6 calls (no steps; measured with calendarItems/lateItems): neither the checklist nor Calls holds them all, so the number opens the Calendar (owner 12/27/2026); the calls-only seed opens Calls to make (theDesktopNextStep.spec.mjs, "the late tile opens Calls to make")
+      // this seed's 17 late rows are 11 vendor promises and 6 calls (no steps; measured with calendarItems/lateItems): neither the checklist nor Calls holds them all, so the number opens the Calendar (owner 12/26/2026); the calls-only seed opens Calls to make (theDesktopNextStep.spec.mjs, "the late tile opens Calls to make")
       const late = page.locator('[data-dn-tiles] button.neu-ref[data-ref="calendar"]').first();
       await expect(late, 'the "N late" in Today’s session is a control').toBeVisible({ timeout: 8000 });
       await expect(late).toContainText(/\d+ late/);

@@ -48,3 +48,11 @@ test.each(['Not offered', 'Skipping it'])('Food’s tasting answered “%s”: t
 test('a tasting that is only booked is still to do', () => {
   expect(vendorRows({ ...event, foodChoices: { serve_tasting: 'Booked' } }).some((i) => /Tasting/.test(i.label))).toBe(true);
 });
+
+// The stay's typed dates say item then place in the "1 late" line (owner 12/26/2026).
+test('each late stay date carries its item and its place apart', () => {
+  const ev = { ...event, vendors: [], lodging: { hotelName: 'Elm Inn', deadline: inDays(-3) }, moneyDates: { refundDeadline: inDays(-5), installmentDue: inDays(-4), headcountDue: inDays(-2) } };
+  const stay = calendarItems(ev).items.filter((i) => String(i.id).startsWith('stay-'));
+  expect(stay).toHaveLength(4);
+  for (const r of stay) { expect(r.whom).toBe('Elm Inn'); expect(r.label).toBe(`${r.what} · ${r.whom}`); }
+});
