@@ -4710,7 +4710,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
     // `grounded` (LEARNING-1) is SEPARATE attributed provenance, not the fact: `because`
     // stays the host's committed count; `grounded` (null unless memory applies) carries
     // "based on your last events, fewer usually came — size for N" for a shell to render.
-    locked.push({ id: 'f-headcount', label: 'Headcount', status: 'locked', because: `${n} ${n === 1 ? 'guest' : 'guests'}`, grounded: headcountMemory, dueDate: null, daysOut: null, route: { eventId: event.id, tab: 'Guests', ...(event.guestMode === 'list' ? null : { focusField: 'guests-entry' }) } });
+    locked.push({ id: 'f-headcount', label: 'Headcount', status: 'locked', because: `${n} ${n === 1 ? 'guest' : 'guests'}`, grounded: headcountMemory, dueDate: null, daysOut: null, route: { eventId: event.id, tab: 'Guests' } });
   } else if (out > 0) {
     headcount = {
       confirmed: band.confirmed,
@@ -4988,8 +4988,12 @@ export function playbookDecisionBoard(event, asOf, profile) {
       // The venue's settled row would only restate the f-venue foundation fact
       // above it, so it locks (nothing waits on it) without a second row.
       if (settled && !settled.pick && d.id === 'venue' && hasVenue) continue;
-      // Same for a locked count: the Headcount row above says "N guests" and carries the stepper.
-      if (settled && !settled.pick && isCountCall(d) && lockedHeadcount(event)) continue;
+      // A locked count reads once too, but here the call keeps its row and the f-headcount fact goes: the wide-screen
+      // pane looks for the call it was opened on by id, and only calls are counted (partPaths isCall).
+      if (settled && !settled.pick && isCountCall(d) && lockedHeadcount(event)) {
+        const i = locked.findIndex((r) => r.id === 'f-headcount');
+        if (i >= 0) locked.splice(i, 1);
+      }
       // Her answer to the missing part reads beside the part she already gave:
       // "$40,000 · The couple".
       const half = picks[d.id] && !authoredOption(d, picks[d.id]) ? knownPartOf(event, d) : null;

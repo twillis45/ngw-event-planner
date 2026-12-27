@@ -46,10 +46,8 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 412, height: 870 }
       // ONE SETTLED ROW SAYS THE COUNT, and the number can still be changed there.
       await lock.tap();
       await expect.poll(open).toBe(before - 1);
-      await page.getByRole('button', { name: /^Settled · all \d+ decided/ }).tap();
       const row = page.getByRole('button', { name: /^20 guests/ });
       await expect(row).toHaveCount(1);
-      await row.tap();
       await expect(page.getByLabel('Exact guest count')).toBeVisible();
       await expect(lock).toHaveCount(0);
       await atRest(page);
@@ -90,6 +88,40 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 412, height: 870 }
       await lock.tap();
       await expect(page.getByText(/^20 locked in/)).toBeVisible();   // Next step says its receipt on the page, not in a toast
       await expect(page.getByLabel('Exact guest count')).toHaveCount(0);
+    });
+  });
+}
+
+// ON A WIDE SCREEN THE CALL STAYS BESIDE THE LIST once it is locked: the pane was blank and the settled call counted nowhere.
+for (const viewport of [{ width: 1440, height: 900 }, { width: 1194, height: 834 }]) {
+  test.describe(`${viewport.width}px wide`, () => {
+    test.use({ viewport });
+    test('the lock leaves the call in the pane and Settled goes up by one', async ({ page }) => {
+      await page.addInitScript((e) => {
+        localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e]));
+        localStorage.setItem('ngw-hostv2-last-event', e.id);
+        localStorage.setItem('ngw-theme', 'light');
+        localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
+        localStorage.setItem('ngw-welcomed', '1');
+        localStorage.setItem('ngw-v2-welcomed', '1');
+      }, ev);
+      await page.goto(`${BASE}?neu=1`);
+      await page.getByRole('button', { name: 'Open the plan' }).click();
+      await settled(page);
+      await page.getByRole('button', { name: /^Calls( to make)?/ }).first().click();
+      await page.getByRole('button', { name: /^Confirm 20 guests/ }).first().click();
+      const make = page.getByRole('button', { name: 'Make the call' });
+      if (await make.count()) await make.first().click();
+      await sheetSettled(page);
+      const tally = async () => (await page.locator('body').innerText()).match(/Settled\s+(\d+) of (\d+)/i)?.slice(1).map(Number);
+      const before = await tally();
+      expect(before).toBeTruthy();
+      await page.getByRole('button', { name: 'Lock 20 in' }).click();
+      await expect(page.getByText(/^20 locked in/).first()).toBeVisible();   // beside the list the receipt is not the phone's toast
+      await expect(page.getByLabel('Exact guest count')).toBeVisible();
+      await expect.poll(async () => (await tally())?.[0]).toBe(before[0] + 1);
+      await atRest(page);
+      await page.screenshot({ path: test.info().outputPath('beside.png') });
     });
   });
 }

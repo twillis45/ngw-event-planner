@@ -26,7 +26,7 @@ test.each(CALLS)('%s: the %s call closes on the lock, and reads as settled', (ty
 });
 
 // ONE SETTLED ROW SAYS THE COUNT (review F3): "Headcount" and "Confirm guest count" read "20 guests" one above the other. The row
-// that stays is the one with the stepper, so the number can still be changed.
+// that stays is the call's own, with the stepper, so the number can still be changed.
 test.each(CALLS)('%s: after the lock one settled row says the count, and it has the stepper', (type) => {
   for (const [n, words] of [[20, '20 guests'], [1, '1 guest']]) {
     const after = { ...plan(type), ...lockHeadcountEdit(n).patch };
@@ -42,7 +42,6 @@ test('lock, then a guest list: the quiet guests are still nudged', () => {
   const r = nudgeRecipients(listed, new Date('2027-02-01T12:00:00.000Z'));
   expect(r.invited).toBe(3);
 });
-
 
 test('a number she has not locked leaves the call open to confirm', () => {
   expect(openStepperCalls(plan('Birthday')).map((r) => r.label)).toContain('Confirm 20 guests');
