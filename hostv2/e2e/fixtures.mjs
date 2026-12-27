@@ -1416,9 +1416,11 @@ const SEEDS = {
 // src/neu-dn.css: the name stands space.pad under the plate's top and at the plate's own left padding (space.dnPlateXD at 1280 and wider,
 // space.dnPlateXIL below). One plate sets its own side padding: the typed-answer plate on a sideways phone (neu-vp-shell.css, 16px).
 // Read here once for theHeroPlateIsCenteredAndNeverOverprints and theHeroHeadlineIsShort.
+// On a phone turned sideways the name stands space.dnTopIL under the plate's top, not space.pad: that plate is one screen tall and the padding pushed
+// the question's key off it (b5a3041ba). Owner 12/26/2026, "Accept tighter spacing".
 const SPACE = JSON.parse(readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8')).space;
 const SIDEWAYS_EDITOR_PAD = 16;
-export const nextNameInset = (vp, typedAnswer = false) => ({ x: vp.w >= 1280 ? SPACE.dnPlateXD : (typedAnswer && vp.h < 500 ? SIDEWAYS_EDITOR_PAD : SPACE.dnPlateXIL), y: SPACE.pad });
+export const nextNameInset = (vp, typedAnswer = false) => ({ x: vp.w >= 1280 ? SPACE.dnPlateXD : (typedAnswer && vp.h < 500 ? SIDEWAYS_EDITOR_PAD : SPACE.dnPlateXIL), y: vp.h < 500 ? SPACE.dnTopIL : SPACE.pad });
 // where the drawn name stands inside its plate; null when no name is drawn
 export const screenNamePlace = (page) => page.evaluate(() => {
   const el = document.querySelector('h1.neu-screen-name');
