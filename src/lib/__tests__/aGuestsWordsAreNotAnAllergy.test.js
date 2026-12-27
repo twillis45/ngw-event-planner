@@ -120,6 +120,20 @@ describe('words the app cannot sort are never led as a diet', () => {
   });
 });
 
+describe('an allergy beside an unsorted reply: both are said (re-review, 12/27/2026)', () => {
+  const REPORTED = 'A guest reported an allergy. ';
+  const OPEN = ' It’s open again until you note these.';
+  test.each([
+    ['a Peanut chip and another guest’s "kiwi"', [yes('a', { allergens: ['Peanut'] }), yes('b', { needs: 'kiwi' })]],
+    ['"gluten free" and another guest’s hives', [yes('a', { needs: 'gluten free' }), yes('b', { needs: 'celery gives me hives' })]],
+    ['one guest: a Peanut chip and hives', [yes('a', { allergens: ['Peanut'], needs: 'celery gives me hives' })]],
+  ])('%s', (_name, guests) => expect(dietReopen(ev(guests), null).line).toBe(REPORTED + UNSORTED + OPEN));
+  test('two unsorted guests beside an allergy: the plural question', () => {
+    const e = ev([yes('a', { allergens: ['Peanut'] }), yes('b', { needs: 'kiwi' }), yes('c', { needs: 'celery gives me hives' })]);
+    expect(dietReopen(e, null).line).toBe(REPORTED + UNSORTED_MANY + OPEN);
+  });
+});
+
 describe('a new reply is never cut', () => {
   test.each(['vegetarian, no onions, celery makes her stop breathing', 'Please seat us by the door, and I am allergic to mustard'])('"%s"', (needs) => {
     const e = ev([yes('a', { name: 'Ana', needs })]);

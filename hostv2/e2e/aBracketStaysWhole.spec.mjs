@@ -51,6 +51,16 @@ test('a severe reaction leads as an allergy report and stays in the title', asyn
   await expect(c.locator('[data-chip]').first()).toHaveText('Severe kiwi allergy, vegan · new');
 });
 
+test('an allergy beside an unsorted reply: the report, then the question', async ({ page }) => {
+  const c = await card(page, [
+    { id: 'a', name: 'Ana Test', rsvp: 'Yes', allergens: ['Peanut'] },
+    { id: 'b', name: 'Ben Test', rsvp: 'Yes', needs: 'celery gives me hives' },
+  ], 'mixed');
+  await expect(c.locator('.nr-line')).toHaveText('A guest reported an allergy. We’re not sure what a guest meant. Read their note and ask if it could be an allergy. It’s open again until you note these.');
+  await expect(c.locator('[data-chip]')).toHaveText(['Nut allergy · new', 'Celery gives me hives · new']);
+  expect(await wraps(c)).toEqual([]);
+});
+
 test('a long note is never cut; the chip wraps', async ({ page }) => {
   const needs = 'vegetarian, no onions, celery makes her stop breathing';
   const c = await card(page, [{ id: 'a', name: 'Ana Test', rsvp: 'Yes', needs }], 'long-celery');

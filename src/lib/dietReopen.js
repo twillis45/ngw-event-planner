@@ -79,10 +79,12 @@ export function dietReopen(event, fp) {
   const label = (t) => needLabel(t, declared);
   // The line says "allergy" only of a need that is one, and "diets" only where every new need is a known diet: a reply the app
   // cannot sort is put to the host as a question, in the owner's sentence (approved 12/26/2026).
-  const lead = fresh.some(calls) ? (ev.allergiesNoted ? 'Allergies were noted. ' : 'A guest reported an allergy. ')
-    : !unsure.size ? 'Diets were noted. '
-      : unsure.size === 1 ? 'We’re not sure what a guest meant. Read their note and ask if it could be an allergy. '
-        : 'We’re not sure what some guests meant. Read their notes and ask if any could be an allergy. ';
+  // Each is said on its own: an allergy among the new needs never swallows the question about an unsorted one (re-review, 12/27/2026).
+  const report = fresh.some(calls) ? (ev.allergiesNoted ? 'Allergies were noted. ' : 'A guest reported an allergy. ') : '';
+  const ask = !unsure.size ? ''
+    : unsure.size === 1 ? 'We’re not sure what a guest meant. Read their note and ask if it could be an allergy. '
+      : 'We’re not sure what some guests meant. Read their notes and ask if any could be an allergy. ';
+  const lead = report + ask || 'Diets were noted. ';
   return {
     title: one ? names[0] + ' ' + verb(needs[0], declared) + '.' : (needs.length > 1 ? needs.length : names.length || 1) + ' new needs from replies.',
     // An allergy is named an allergy and listed first (owner 12/13/2026); a diet is only a diet.
