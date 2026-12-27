@@ -112,6 +112,23 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 412, height: 870 }
       await atRest(page);
       await page.screenshot({ path: test.info().outputPath('ticked.png') });
     });
+
+    // AND IT OPENS ON THE LOCK: Crab Feast's opened the crab order, under a key saying "Lock headcount" that locked nothing.
+    test('the Crab Feast count step has the lock, and the lock ticks it', async ({ page }) => {
+      await seedStep(page, { type: 'Crab Feast', days: 2, step: 't_count', label: 'Lock headcount',
+        steps: ['t_source', 't_invite', 't_reserve', 't_pickup', 't_count', 't_shop', 't_prep', 't_corn', 't_steam', 't_setup', 't_dump', 't_clean'],
+        snoozed: ['bundle:decisions', 'food', 'phase:rain', 'phase:shopping'], extra: {} });
+      await page.goto(`${BASE}?neu=1`);
+      await page.getByRole('button', { name: 'Open the plan' }).tap();
+      await settled(page);
+      const lock = page.getByRole('button', { name: 'Lock 20 in' });
+      await expect(lock).toBeVisible();
+      await atRest(page);
+      await page.screenshot({ path: test.info().outputPath('crab.png') });
+      await lock.tap();
+      await expect(page.getByText(/^20 locked in/)).toBeVisible();
+      await expect(page.getByText(/Lock headcount/)).toHaveCount(0);
+    });
   });
 }
 

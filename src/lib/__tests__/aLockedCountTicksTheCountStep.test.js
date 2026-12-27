@@ -1,7 +1,7 @@
 // THE LOCK TICKS THE STEPS THAT ONLY ASK FOR THE COUNT (owner ruling, 12/26/2026): a step with other work stays open, a chase step
 // stays under the 11/20/2026 chasing rule, and reopening the count unticks. Derived from event facts; nothing is written to the step.
 import { ALL_PLAYBOOKS } from '../playbooks';
-import { everyDeclaredStep } from '../stepTarget';
+import { everyDeclaredStep, stepTargetKey } from '../stepTarget';
 import { taskSatisfied } from '../taskEngine';
 import { lockHeadcountEdit, reopenCountEdit } from '../guestEdits';
 
@@ -36,4 +36,11 @@ test('no lock-the-count step is ticked by an estimate', () => {
   const lockSteps = STEPS.filter(({ s }) => /\block\b[^;,.]*count/i.test(s.label || s.name || ''));
   expect(lockSteps.map((x) => x.key)).toEqual(expect.arrayContaining(['Crawfish Boil:t_count', 'Conference:t_guarantee']));
   expect(lockSteps.filter(({ type, s }) => taskSatisfied(plan(type), row(s))).map((x) => x.key)).toEqual([]);
+});
+
+// A STEP THE LOCK TICKS MUST OPEN ON THE LOCK: Crab Feast's opened the crab order, under a key saying "Lock headcount" that locked nothing.
+test('every step the lock ticks has the guest count editor', () => {
+  const ticked = STEPS.filter(({ s }) => (s.facts || []).includes('or:count-locked'));
+  expect(ticked.map((x) => x.key).sort()).toEqual(COUNT_ONLY);
+  expect(ticked.filter(({ type, s }) => stepTargetKey(plan(type), s) !== 'guests').map((x) => x.key)).toEqual([]);
 });

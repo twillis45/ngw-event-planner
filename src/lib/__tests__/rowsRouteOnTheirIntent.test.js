@@ -98,7 +98,8 @@ describe('P0-2: the crab order opens only for buying crabs at a Crab Feast', () 
     ['Crab Feast', 't_source', 'crabs'],
     ['Crab Feast', 't_reserve', 'crabs'],
     ['Crab Feast', 't_pickup', 'crabs'],
-    ['Crab Feast', 't_count', 'crabs'],
+    // "Open the headcount lock" (owner, 12/27/2026): the lock ticks this one, so it opens where the lock is.
+    ['Crab Feast', 't_count', 'guests:entry'],
   ])('%s %s → %s', (type, id, want) => {
     const { where } = landing(type, id);
     expect({ type, id, where, ok: matches(where, want) }).toEqual({ type, id, where, ok: true });
