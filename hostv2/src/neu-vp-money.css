@@ -175,7 +175,7 @@
   [data-neu][data-neu] .neu-vp-spent{ gap:var(--neu-sp-gapRow); }
   [data-neu][data-neu] .neu-vp-spent > i{ width:var(--neu-sz-swatch); }
   [data-neu][data-neu] .neu-vp-band{ min-height:var(--neu-sz-tapMin); gap:var(--neu-sp-gapRow); }   /* at 360 the wider row gap cut "Everything else" (e2e/moneyGraph) */
-  [data-neu][data-neu] .neu-wq-wayscol{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); min-width:0; }
+  [data-neu][data-neu] .neu-wq-wayscol{ display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); min-width:0; }
   [data-neu][data-neu] .neu-wq-flex{ margin:0; font-size:var(--neu-ty-label); line-height:1.4; color:var(--neu-c-muted); }
   [data-neu][data-neu] .neu-wq-wayscol ul{ list-style:none; margin:0; padding:var(--neu-sp-gapRow); gap:var(--neu-sp-gapRow); }
   /* in the narrow column the figure sits under the name, so the name keeps the whole width and no word is split */
