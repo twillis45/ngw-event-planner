@@ -157,7 +157,9 @@ const run = () => {
   clearLineEnd();
   if (!stage || !rail || !shown(rail) || sheetOwn) { olds.forEach((o) => o.remove()); document.querySelectorAll('[data-sn-host]').forEach(clearHost); last = null; if (stage) seatDots(stage, null); return; }
   const name = nameOf(stage);
-  const plate = name ? (stage.querySelector('.gk[data-guests-kit] .view[data-view="updates"]') || [...stage.querySelectorAll('section[data-neu-day-preview] > .neu-day-plate')].find(shown) || [...stage.querySelectorAll('.board[data-shell-view="next"] > .hero > .escreen')].find(shown) || firstPlate(stage)) : null;
+  // a part page is up: The Day's and Next step's own plates behind it are not the screen, though they still measure as shown (names went to them; 12/26/2026)
+  const covered = !!stage.querySelector('.gk');
+  const plate = name ? (stage.querySelector('.gk[data-guests-kit] .view[data-view="updates"]') || [...stage.querySelectorAll('section[data-neu-day-preview] > .neu-day-plate')].find((e) => !covered && shown(e)) || [...stage.querySelectorAll('.board[data-shell-view="next"] > .hero > .escreen')].find((e) => !covered && shown(e)) || firstPlate(stage)) : null;
   const host = name ? (plate || [...stage.querySelectorAll('.view > .partpage .neu-vp-step')].find(shown) || stage.querySelector('.view > .partpage') || stage.querySelector('section.neu-af') || stage.querySelector('.app .content > section') || null) : null;
   if (!host) { olds.forEach((o) => o.remove()); document.querySelectorAll('[data-sn-host]').forEach(clearHost); last = null; return; }
   let mine = null;
