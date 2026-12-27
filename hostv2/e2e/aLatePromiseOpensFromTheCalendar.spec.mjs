@@ -138,7 +138,12 @@ for (const [w, h] of [[1180, 820], [820, 1180]]) {
 // ─── EVERY "N late" DOOR FOLLOWS THE ONE RULE (review 2, 12/26/2026) ─────────
 // The tile link, the hero's late card (rows and key), the sentence under the tiles, the rail's today bead. Stay dates raise no ask, so the
 // hero's card and that sentence are on screen. Each opens a page that HOLDS the late rows.
-const stay = (extra) => PLAN({ date: dateIn(200), lodging: { hotelName: 'Elm Inn', deadline: dateIn(-3), ...extra } });
+// Everything else answered, so no question is asked: the hero's late card and the sentence under the tiles are on screen.
+const ANSWERED = (extra) => PLAN({ type: 'Cookout', date: dateIn(200), startTime: '15:00', startTimeSource: 'host', venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', venueConfirmed: true,
+  guestMode: 'list', guestEstimate: 8, guests: Array.from({ length: 8 }, (_, i) => ({ id: 'g' + i, name: 'Guest Number' + i, rsvp: 'Yes', email: 'g' + i + '@example.com', table: 1 })),
+  totalBudget: 5000, dietaryNoted: true, allergiesNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast',
+  foodChoices: { fire_type: 'Charcoal grill', grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', music: 'Curated playlist + good speaker', game_day: 'No — cookout only', shade_seating: 'Existing patio/yard shade' }, ...extra });
+const stay = (extra) => ANSWERED({ lodging: { hotelName: 'Elm Inn', needed: true, deadline: dateIn(-3), ...extra } });
 const TWO = () => ({ ...stay(), moneyDates: { installmentDue: dateIn(-5) } });
 const holdsThem = async (page, rows) => {
   const cal = page.locator('[data-calendar]');
