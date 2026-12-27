@@ -18464,8 +18464,9 @@ export default function HostShellV2() {
             actions={{
               // Food, drinks & supplies
               list: legacy('food'),
-              // "Shop the list" opens the first line still to buy, where the store links are: the landing the Next-step hero's key already has.
-              shop: () => { legacy('food')(); const first = linesLeftToBuy(foodPlan, event)[0]; if (first) openListLine(first.id); },
+              // "Shop the list" opens the first line still to buy and lands on its store links (focusLanding, the one landing): they sit low in
+              // the line's sheet, under its foot on a phone, so opening the sheet is not enough.
+              shop: () => { legacy('food')(); const first = linesLeftToBuy(foodPlan, event)[0]; if (first && openListLine(first.id)) focusLanding('[data-shop-item-sheet] [data-retailer]'); },
               estimate: () => { setEstOpen(true); legacy('food')(); },
               // Lands ON the open calls: the sheet opens at its end otherwise, past the question.
               choices: () => { setFoodSect(m => ({ ...m, choices: true })); legacy('food')(); [150, 450, 900, 1400].forEach((ms) => setTimeout(() => { try { const el = [...document.querySelectorAll('.sheet-body .sect-h')].find((h) => /^Your choices/.test(h.textContent || '')); if (el) el.scrollIntoView({ block: 'start' }); } catch { /* the sheet is still the right landing */ } }, ms)); },

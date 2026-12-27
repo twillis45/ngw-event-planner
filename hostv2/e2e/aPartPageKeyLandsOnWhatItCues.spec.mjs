@@ -73,7 +73,9 @@ for (const vp of VPS)
     const links = page.locator('[data-shop-item-sheet] [data-retailer]');
     await expect(links.first()).toBeAttached({ timeout: 5000 });
     await expect(page.locator('#neu-item-title')).not.toBeEmpty();
-    // on the full-height phone the links are on screen as the sheet opens; with the keyboard-open height they are one scroll away
-    if (vp.h > 600) await expect(links.first()).toBeInViewport({ ratio: 1 });
+    // the key lands on the links, like every other ask key here (owner 12/25/2026): on screen, uncovered, focused, halo drawn, at both heights
+    await page.waitForTimeout(1500);
+    const m = await measureLanding(page, '[data-shop-item-sheet] [data-retailer]');
+    expect(owed(m, { ...vp, h: 0 }), JSON.stringify(m)).toEqual([]);
     await ctx.close();
   });
