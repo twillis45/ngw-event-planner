@@ -582,7 +582,7 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 // The host's word for the day's plan (owner: "Host doesn't use run of show language", 11/24/2026).
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
-import { neuOn, planLights, keyWord, wxShort, lateItems, lateOpens, soleLate, lateWords, lateHeroLine, lateKeyWords, LATE_PLACE, queueLate, lateCount, partsStanding, heldToday } from './neuMode.js';
+import { neuOn, planLights, keyWord, wxShort, lateItems, lateOpens, soleLate, lateWords, lateHeroLine, stepsHeroLine, lateKeyWords, LATE_PLACE, queueLate, lateCount, partsStanding, heldToday } from './neuMode.js';
 import { planDoorGroups, planGroups, planLegendEntries, planLegendFull, planLegendWords, PLAN_STATES, PLAN_NEXT_MARK, heroDoorId } from './planDoors.js';
 import { PASS_DOOR, SIDEBAR_DOORS } from './planDoorIds.js';
 import NeuShellRail from './NeuShellRail.jsx';
@@ -15237,7 +15237,7 @@ export default function HostShellV2() {
                       </p>;
                     } else if (listIsCalm && calmVeto && calmVeto.kind === 'steps-before-day') {
                       statusNode = <p className="verdict">
-                        {calmVeto.label.charAt(0).toUpperCase() + calmVeto.label.slice(1)} — tick {calmVeto.count === 1 ? 'it' : 'them'} off below.
+                        {stepsHeroLine(calmVeto.label, calmVeto.count)}
                       </p>;
                     } else if (listIsCalm && calmVeto && calmVeto.kind === 'open-calls') {
                       // A QUIET QUEUE IS NOT A QUIET PLAN WHILE A CALL IS OPEN (audit 2 P1-3).
@@ -29689,7 +29689,7 @@ export default function HostShellV2() {
                             return (
                               <div id={'v-coi-' + v.id} className="line" style={{ alignItems: 'center', padding: 'var(--sp-1) 0', flexWrap: 'wrap', gap: 6, scrollMarginTop: 12 }}>
                                 <span className="of" style={{ flexShrink: 0, color: tone }}>insurance</span>
-                                <span className="vc-detail" style={{ margin: 0, flex: 1, minWidth: 120 }}>
+                                <span className="vc-detail" style={{ margin: 0 }}>
                                   {coiLine(coi)}
                                 </span>
                                 {/* Optional expiry while marking verified — getVendorCOIState
@@ -29706,26 +29706,29 @@ export default function HostShellV2() {
                                       aria-label="Insurance covered through — optional" />
                                   </label>
                                 )}
-                                {next && (
-                                  <button data-vaction="coi" className="vd-link" onClick={() => {
-                                    // The engine names the step; the write matches it exactly:
-                                    // requested → received → verified, and an expired one is asked for again.
-                                    if (coi.status === 'requested') writeVendor(v.id, { coiStatus: 'received' }, next.ctaCopy + ' — noted.');
-                                    else if (coi.status === 'received') writeVendor(v.id, { coiVerified: true }, v.coiExpiryDate ? 'Insurance checked — covered through ' + v.coiExpiryDate + '.' : 'Insurance checked.');
-                                    else if (coi.status === 'expired') writeVendor(v.id, { coiStatus: 'requested', coiVerified: false, coiExpiryDate: null }, 'Asked for current insurance proof.');
-                                    else writeVendor(v.id, { coiStatus: 'requested' }, next.ctaCopy + ' — noted.');
-                                  }}>{next.ctaCopy}</button>
-                                )}
-                                {/* The waive is only offered while the certificate is still
-                                    OUTSTANDING. Driven live on M-NCPPC — already "Verified ·
-                                    valid through 2026-12-09" — it rendered "Not needed" next
-                                    to a good record, i.e. a one-tap way to throw away proof
-                                    the host had already chased down. Waiving is for a COI you
-                                    have decided not to pursue, never for one you hold. */}
-                                {coi.required && !v.coiWaived && !coi.verified
-                                  && coi.status !== 'received' && (
-                                  <button className="vd-link" onClick={() => writeVendor(v.id, { coiWaived: true }, 'Insurance waived for ' + (v.name || 'this vendor') + '.')}>Not needed</button>
-                                )}
+                                {/* The pair wraps as one, so the keys never part (owner 12/27/2026 review). */}
+                                <span className="coi-keys">
+                                  {next && (
+                                    <button data-vaction="coi" className="vd-link" onClick={() => {
+                                      // The engine names the step; the write matches it exactly:
+                                      // requested → received → verified, and an expired one is asked for again.
+                                      if (coi.status === 'requested') writeVendor(v.id, { coiStatus: 'received' }, next.ctaCopy + ' — noted.');
+                                      else if (coi.status === 'received') writeVendor(v.id, { coiVerified: true }, v.coiExpiryDate ? 'Insurance checked — covered through ' + v.coiExpiryDate + '.' : 'Insurance checked.');
+                                      else if (coi.status === 'expired') writeVendor(v.id, { coiStatus: 'requested', coiVerified: false, coiExpiryDate: null }, 'Asked for current insurance proof.');
+                                      else writeVendor(v.id, { coiStatus: 'requested' }, next.ctaCopy + ' — noted.');
+                                    }}>{next.ctaCopy}</button>
+                                  )}
+                                  {/* The waive is only offered while the certificate is still
+                                      OUTSTANDING. Driven live on M-NCPPC — already "Verified ·
+                                      valid through 2026-12-09" — it rendered "Not needed" next
+                                      to a good record, i.e. a one-tap way to throw away proof
+                                      the host had already chased down. Waiving is for a COI you
+                                      have decided not to pursue, never for one you hold. */}
+                                  {coi.required && !v.coiWaived && !coi.verified
+                                    && coi.status !== 'received' && (
+                                    <button className="vd-link" onClick={() => writeVendor(v.id, { coiWaived: true }, 'Insurance waived for ' + (v.name || 'this vendor') + '.')}>Not needed</button>
+                                  )}
+                                </span>
                               </div>
                             );
                           })()}

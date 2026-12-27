@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve, relative } from 'node:path';
 import { PROOF_KEY_LABEL } from '../../src/lib/vendorAccountability/derive.js';
-import { lateOpens, soleLate, lateWords, lateHeroLine, lateKeyWords } from '../src/neuMode.js';
+import { lateOpens, soleLate, lateWords, lateHeroLine, lateKeyWords, stepsHeroLine } from '../src/neuMode.js';
 
 const row = (kind) => ({ kind, date: '2026-12-01', done: false, overdue: true });
 
@@ -95,10 +95,17 @@ describe('the late card says what a row does, and the key says what you see', ()
     expect(lateKeyWords(1, 'tasks')).toBe('See it in your checklist');
     expect(lateKeyWords(8, 'calendar')).toBe('See all 8 in your calendar');
   });
+  // Owner, 12/27/2026 ("Approve both"): the card of steps before the day; its rows open a step, none is ticked there.
+  it('the steps-before-day line says what a row does, after the gate’s own label', () => {
+    expect(stepsHeroLine('3 steps before the day', 3)).toBe('3 steps before the day. Open one to see what it needs.');
+    expect(stepsHeroLine('1 step before the day', 1)).toBe('1 step before the day. Open it to see what it needs.');
+    expect(stepsHeroLine('1 step left today', 1)).toBe('1 step left today. Open it to see what it needs.');
+  });
   it('the shell draws both from here', () => {
     const shell = readFileSync(resolve(__dirname, '..', 'src', 'HostShellV2.jsx'), 'utf8');
     expect(shell).toContain('lateHeroLine(calmVeto.count)');
     expect(shell).toContain('lateKeyWords(lateRows.length, partsLateTo)');
-    expect(shell).not.toContain('still worth doing, or tick');
+    expect(shell).toContain('stepsHeroLine(calmVeto.label, calmVeto.count)');
+    expect(shell).not.toContain('— tick {');
   });
 });
