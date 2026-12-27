@@ -436,14 +436,17 @@ test('the money headline has no basis line without a budget (the old wording sta
   expect(await page.evaluate(() => document.body.innerText.includes('Based on what everything should cost'))).toBe(false);
 });
 
-for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (const kind of ['under', 'over']) test(`the budget line is labelled at the line at ${w} (${kind}, ${theme}): the figure on the first screen, in the gutter, clear of everything`, async ({ page }) => {
+for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (const kind of ['under', 'over']) test(`a phone says the budget in words, with no turned label, at ${w} (${kind}, ${theme})`, async ({ page }) => {
   await open(page, w, theme, SCEN[kind]);
-  if (kind === 'under') {
-    // under budget the turned label beside the well only repeated the legend's line next to it (owner 12/26/2026, "Go with all five")
-    await expect(page.locator('[data-money-linelbl]')).toBeHidden();
-    await expect(page.locator('.neu-vp-leg-top')).toContainText(/The line · your budget\s*\$[\d,]+/);
-    return;
-  }
+  // owner 12/27/2026 (MONEY4 review item C, "drop the sideways label on phones where it touches the text beside it"; under budget: 12/26/2026, "Go with all five").
+  // Where it touches depends on the budget line's height and the keys, so a phone draws none; the headline and the legend say the figure.
+  await expect(page.locator('[data-money-linelbl]')).toBeHidden();
+  await expect(page.locator('.neu-vp-leg-top')).toContainText(/The line · your budget\s*\$[\d,]+/);
+  await expect(page.locator('.parthero')).toContainText(kind === 'over' ? 'over your $600 budget' : 'of your $2,000 budget');
+});
+
+for (const w of [1024, 1280]) for (const theme of ['dark', 'light']) for (const kind of ['under', 'over']) test(`the budget line is labelled at the line at ${w} (${kind}, ${theme}): the figure on the first screen, in the gutter, clear of everything`, async ({ page }) => {
+  await open(page, w, theme, SCEN[kind]);
   const g = await page.evaluate(([rsrc, kind]) => {
     const ratio = eval(rsrc); const R = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
     const lbl = document.querySelector('[data-money-linelbl]'); if (!lbl) return { none: true };
@@ -459,7 +462,7 @@ for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (con
     const note = document.querySelector('.parthero .lbl');
     const legBox = document.querySelector('[data-money-leg]') ? R(document.querySelector('[data-money-leg]')) : null;
     const waysBox = document.querySelector('[data-money-wayscol]') ? R(document.querySelector('[data-money-wayscol]')) : null;
-    return { none: false, box: l, wq: R(document.querySelector('[data-money-wq]')), line: R(others.line), side: (kind === 'over' ? waysBox : legBox), hits, bandHits, texts, txt: lbl.textContent.trim(), fs: parseFloat(cs.fontSize), ratio: ratio(cs.color, bgOf(lbl)), hid, vw: innerWidth, vh: innerHeight, clip, sameTier: cs.color === getComputedStyle(note).color, planned: document.querySelector('.neu-vp-leg-v, [data-money-leg] b') && document.querySelector('.neu-vp-leg-v').textContent.trim() };
+    return { none: false, box: l, wq: R(document.querySelector('[data-money-wq]')), line: R(others.line), side: waysBox || legBox, hits, bandHits, texts, txt: lbl.textContent.trim(), fs: parseFloat(cs.fontSize), ratio: ratio(cs.color, bgOf(lbl)), hid, vw: innerWidth, vh: innerHeight, clip, sameTier: note ? cs.color === getComputedStyle(note).color : null, planned: document.querySelector('.neu-vp-leg-v, [data-money-leg] b') && document.querySelector('.neu-vp-leg-v').textContent.trim() };
   }, [ratioOf, kind]);
   if (process.env.MONEY_SHOTS) await page.screenshot({ path: `review-artifacts/money-label-after/${kind}-${theme}-${w}.png` });
   expect(g.none, 'a label at the line').toBe(false);
@@ -477,7 +480,7 @@ for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (con
   expect(gapToLine, 'clear of the line, and attached to it (within 14px)').toBeGreaterThanOrEqual(2); expect(gapToLine).toBeLessThanOrEqual(14);
   expect(g.fs).toBeGreaterThanOrEqual(11);
   expect(g.ratio, 'contrast').toBeGreaterThanOrEqual(4.5);
-  expect(g.sameTier, 'the existing secondary tier').toBe(true);
+  if (g.sameTier !== null) expect(g.sameTier, 'the existing secondary tier').toBe(true);   // the .parthero caption it is compared with is drawn on a phone only
 });
 
 // The picked tally (re-score 3): a pick moves the tally by that key's saving, from the page's own figures.
