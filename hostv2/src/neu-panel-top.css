@@ -346,3 +346,6 @@
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .gk-app:has(.gk-ga-split)::before{ display:none; }
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .gk-ga-split > :first-child{ flex:0 0 var(--neu-col-first) !important; width:auto !important; }
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .gk-ga-split > .view{ flex:1 1 0 !important; width:auto !important; }.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .gk-ga-split > .view{ flex:1 1 0 !important; width:auto !important; }
+/* "Log a payment" stands whole above the lit key at rest on a phone: in the plate, the plate's padding is the headline's top room and the money
+   block's own gap is the picture's, so neither adds a second margin (e2e/moneyKeyReservesItsHeight; 12/26/2026) */
+@media (max-width:600px){ .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .gk .view .partpage[data-part="money"] :is(.parthero, .neu-wq-card){ margin-top:0 !important; } }
