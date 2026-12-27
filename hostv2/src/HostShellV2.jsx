@@ -382,7 +382,7 @@ import './shoppingList.css';
 import './neu-pop.css';
 import './neu-wc.css';
 import { isStorePricesConfigured, STORE_CHECK_LINE, nearbyStores, parsePlace, storePrices, STORE_FAMILY, STORE_FAMILY_SHORT, STORE_FAMILY_TEACH } from '@app/lib/storePrices';
-import { quickAccountabilityForVendor, inferPromisesFromVendor, promiseNeedsHost } from '@app/lib/vendorAccountability/derive';
+import { quickAccountabilityForVendor, inferPromisesFromVendor, promiseNeedsHost, openPromisesFor, promiseDonePatch } from '@app/lib/vendorAccountability/derive';
 import { deriveVendorPromiseConflicts } from '@app/lib/vendorAccountability/conflicts';
 import { conflictsToActionItems, deriveResolution } from '@app/lib/vendorAccountability/actionItems';
 import { normalizeCategory } from '@app/lib/vendorAccountability/playbooks';
@@ -8904,6 +8904,7 @@ export default function HostShellV2() {
     // carried through only for vendor routes (money/insurance sub-sections).
     const s = { kind: r.kind, focus: r.focus != null ? r.focus : null, ...(over || {}) };
     if (r.vendorSection !== undefined) s.vendorSection = r.vendorSection || null;
+    if (r.promiseKey) s.promiseKey = r.promiseKey;
     if (r.kind === 'messages') s.entry = 'route';   // messages_view_opened's door
     // A STEP OR LINK THAT ASKS WHO IS BRINGING SOMETHING OPENS THE ROWS (owner, 12/25/2026): the food part page draws no
     // Bringing section, so this door is the sheet, as a focused door is (partOf). `group` names the rows it must show.
@@ -13563,7 +13564,7 @@ export default function HostShellV2() {
       const items = calendarItems(event).items;
       // late: the rail's own count, else the late rows the plan's order lists (the same number the rail's today bead says)
       const late = lateCount(items, queue, event, today);
-      // lateTo: where `late` opens. 'decisions' (Calls to make) only when the Calendar's late rows are all calls (neuMode.lateOpens reads lateItems, the list calendarLate counts); otherwise 'tasks'. NOT the same list when `late` falls back to queueLate (calendarLate is 0): that count is the plan's late asks (e.g. unbooked key vendors), lateTo is 'tasks' and the checklist does not hold them. Pre-existing gap, not changed here.
+      // lateTo: where `late` opens ('calendar' for a late row neither page holds). 'decisions' (Calls to make) only when the Calendar's late rows are all calls (neuMode.lateOpens reads lateItems, the list calendarLate counts); otherwise 'tasks'. NOT the same list when `late` falls back to queueLate (calendarLate is 0): that count is the plan's late asks (e.g. unbooked key vendors), lateTo is 'tasks' and the checklist does not hold them. Pre-existing gap, not changed here.
       return { n: items.filter((i) => heldToday(i, today) && i.kind !== 'event' && !i.done && !i.setAside).length, late, lateTo: lateOpens(items, today) };
     } catch { return null; }
   };
@@ -14710,7 +14711,7 @@ export default function HostShellV2() {
                       })}
                     </div>
                   );
-                  return <p className="shell-pane-empty" data-shell-empty>{dayHero ? 'Nothing else on today’s schedule.' : (partsLate > 0 ? `${partsLate} late, in ${partsLateTo === 'decisions' ? 'Calls to make' : 'your checklist'}.` : 'Nothing else is waiting.')}</p>;
+                  return <p className="shell-pane-empty" data-shell-empty>{dayHero ? 'Nothing else on today’s schedule.' : (partsLate > 0 ? `${partsLate} late, in ${partsLateTo === 'decisions' ? 'Calls to make' : partsLateTo === 'calendar' ? 'your calendar' : 'your checklist'}.` : 'Nothing else is waiting.')}</p>;
                 })()}
               </>)}
               {/* Event switching lives in the app-bar switcher (events sheet) —
@@ -29867,7 +29868,7 @@ export default function HostShellV2() {
                           {(() => {
                             let openPromises = [];
                             try {
-                              openPromises = (inferPromisesFromVendor(v, event) || []).filter(promiseNeedsHost);
+                              openPromises = openPromisesFor(v, event, sheet.focus === v.id ? sheet.promiseKey : null);
                             } catch { openPromises = []; }
                             if (!openPromises.length) return null;
                             // cap the visible list — a fresh vendor can carry a whole
@@ -29878,7 +29879,7 @@ export default function HostShellV2() {
                             // Anchor for section:'promises' deep links (Up-Next #5) —
                             // rides the first rendered promise row.
                             return [...shown.map((p, pi) => (
-                              <div key={p.promiseKey} id={pi === 0 ? 'v-promises-' + v.id : undefined} className="line" style={{ alignItems: 'center', padding: 'var(--sp-1) 0', scrollMarginTop: 12 }}>
+                              <div key={p.promiseKey} data-promise={p.promiseKey} id={pi === 0 ? 'v-promises-' + v.id : undefined} className="line" style={{ alignItems: 'center', padding: 'var(--sp-1) 0', scrollMarginTop: 12 }}>
                                 <span className="vc-detail" style={{ margin: 0 }}>{p.promiseText}{p.dueDate ? ' · due ' + usShortDate(p.dueDate) : ''}</span>
                                 {/* Item-scoped label (was a generic "Mark confirmed"
                                     that read as confirming the VENDOR — a host tapped
@@ -29886,7 +29887,7 @@ export default function HostShellV2() {
                                     a single promise). "Mark done" is clearly about the
                                     promise on this row, distinct from the vendor status
                                     pills above. */}
-                                <button className="vd-link" onClick={() => writeVendor(v.id, { promiseEvidence: { ...(v.promiseEvidence || {}), [p.promiseKey]: 'attached' } },
+                                <button className="vd-link" onClick={() => writeVendor(v.id, promiseDonePatch(v, p.promiseKey),
                                   p.promiseText + ' — marked done.')}>
                                   {p.evidenceRequired ? 'Mark proof on file' : 'Mark done'}
                                 </button>

@@ -102,6 +102,19 @@ export function promiseNeedsHost(p) {
   return !promiseEvidenceSatisfied(p);
 }
 
+// THE ONE WRITER of a promise marked done (owner, 12/26/2026: one source): the patch its vendor record takes.
+export function promiseDonePatch(vendor, promiseKey) {
+  return { promiseEvidence: { ...((vendor && vendor.promiseEvidence) || {}), [promiseKey]: 'attached' } };
+}
+
+// THE ONE LIST of a vendor's open promises, in the order it is shown: the one asked for first, then by due date (late
+// first), undated last. The Calendar and the vendor card both read it, so no dated row is out of the card's reach.
+export function openPromisesFor(vendor, event, askedKey) {
+  const rank = (p) => (p.promiseKey === askedKey ? '' : p.dueDate || '~');
+  return inferPromisesFromVendor(vendor, event).filter(promiseNeedsHost)
+    .sort((a, b) => (rank(a) < rank(b) ? -1 : rank(a) > rank(b) ? 1 : 0));
+}
+
 // ──────────────────────────────────────────────────────────────────────────
 // 2. deriveVendorMissingProof
 // Returns promise records that require evidence but don't have any.

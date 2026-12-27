@@ -55,16 +55,20 @@ const Route = () => <Glyph name="chevron" tone="muted" />;
 const KIND_MARK = { event: 'calendar', task: 'tasks', vendor: 'vendors', own: 'pencil', replies: 'guests', money: 'budget', send: 'messages', sent: 'messages', call: 'decisions' };
 const Kind = ({ kind }) => <Glyph name={KIND_MARK[kind]} tone={kind === 'event' ? 'steel' : 'muted'} className="cal-kind" />;
 
+// A row's name is the door to where it is done: its step or date sheet, else its route. The day lists and Past due both use it.
+const rowName = (it, step, onRoute) => ((step && (step.of(it) >= 0 || it.kind === 'own'))
+  ? <button type="button" className="cal-open" onClick={() => step.open(it)}>{it.label}</button>
+  : onRoute && it.route ? <button type="button" className="cal-open" data-cal-route onClick={() => onRoute(it.route)}>{it.label}</button> : it.label);
+
 function Item({ it, forecast, step, onRoute }) {
   const wx = forecast && it.kind === 'event' && forecast.date === it.date ? forecast : null;
   const own = step && step.of(it) >= 0 ? step : null;
-  const mine = step && it.kind === 'own';
   // A row that is money, a reply-by or a vendor's promise opens where it is done (planCalendar gives it `route`; the shell's one door opens it).
   const goes = onRoute && it.route ? it.route : null;
   return (
     <li className={'cal-item cal-' + it.kind + (it.done ? ' is-done' : '') + (it.overdue ? ' is-late' : '')} data-kind={it.kind}>
       {own ? <Check it={it} step={own} /> : <Kind kind={it.kind} />}
-      <span className="cal-text">{own || mine ? <button type="button" className="cal-open" onClick={() => step.open(it)}>{it.label}</button> : goes ? <button type="button" className="cal-open" data-cal-route onClick={() => onRoute(goes)}>{it.label}</button> : it.label}{it.who ? <span className="cal-who"> · {it.who}</span> : null}{wx ? <span className="cal-wx" data-cal-wx>{weatherGlyph(wx.kind, { still: true })}{wx.line}</span> : null}</span>
+      <span className="cal-text">{rowName(it, step, onRoute)}{it.who ? <span className="cal-who"> · {it.who}</span> : null}{wx ? <span className="cal-wx" data-cal-wx>{weatherGlyph(wx.kind, { still: true })}{wx.line}</span> : null}</span>
       {/* The event's hour (owner, 11/18/2026: "Calendar should show on day and
           time of event"). A time the app set is marked as its suggestion. */}
       {it.time ? <span className="cal-tag cal-time" data-cal-time>{it.time}{it.timeSuggested ? ' · suggested' : ''}</span> : null}
@@ -639,7 +643,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
             {late.map((it) => (
               <li key={'late-' + it.id} className={'cal-item cal-' + it.kind + ' is-late'} data-kind={it.kind}>
                 <Kind kind={it.kind} />
-                <span className="cal-text">{it.label}</span>
+                <span className="cal-text">{rowName(it, step, onOpenRoute)}</span>
                 <span className="cal-tag"><Glyph name="clock" tone="warn" />{dayName(it.date, { month: 'short', day: 'numeric' })}</span>
               </li>
             ))}

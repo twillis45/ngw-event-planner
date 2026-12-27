@@ -62,6 +62,8 @@ const SELF_PINNED = [
   '**/aLockedCountClosesItsCall.spec.mjs',   // its own viewports, 390x844 and 412x870 (owner 12/27/2026)
   // Its own viewports, 320, 390, 820 and 1440 ("Which Maria replied?"; owner 12/26/2026).
   '**/whichOneReplied.spec.mjs',
+  // Its own viewports, 1180x820 and 820x1180 (a late promise opens from the Calendar and can be marked; owner 12/26/2026).
+  '**/aLatePromiseOpensFromTheCalendar.spec.mjs',
   '**/anAskColumnFitsItsCard.spec.mjs',   // sets its own viewports (188, 195, 390)
   '**/aPartPageKeyLandsOnWhatItCues.spec.mjs',   // its own viewports, 390x844 and 390x508 (owner 12/25/2026)
   '**/aTapGoesSomewhere.spec.mjs',   // its own viewports, 390x844 and 1180x820

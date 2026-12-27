@@ -17,7 +17,7 @@ import { eventClock } from './eventWhen';
 import { localISO, getToday, daysUntil, rsvpDeadlineFor } from './dates';
 import { taskLeadDays, taskIsOpenPastWindow } from './taskLead';
 import { stepIsLate } from './openSteps';
-import { inferPromisesFromVendor, promiseNeedsHost } from './vendorAccountability/derive';
+import { openPromisesFor } from './vendorAccountability/derive';
 import { typicalDurationHours } from './startTime';
 import { effectiveRos, playbookDecisionBoard, stepCalls } from './playbooks';
 import { parseMin } from './dayAlerts';
@@ -164,13 +164,13 @@ export function calendarItems(event, now) {
   const today = localISO(getToday(now));
   for (const v of Array.isArray(ev.vendors) ? ev.vendors : []) {
     let open = [];
-    try { open = (inferPromisesFromVendor(v, ev) || []).filter(promiseNeedsHost); } catch { open = []; }
+    try { open = openPromisesFor(v, ev); } catch { open = []; }
     for (const p of open) {
       if (!p || !p.dueDate) continue;
       items.push({ id: 'vendor-' + (v.id || v.name) + '-' + (p.key || p.promiseText), date: String(p.dueDate).slice(0, 10), kind: 'vendor',
         label: `${v.name || 'Vendor'}: ${p.promiseText || 'follow up'}`, done: false, overdue: String(p.dueDate).slice(0, 10) < today,
         // Where it is done: the vendor's promises block, the route vendorAccountability's own raises use (click audit 12/18/2026).
-        ...(v.id ? { route: { tab: 'Vendors', vendorId: v.id, vendorSection: 'promises' } } : {}) });
+        ...(v.id ? { route: { tab: 'Vendors', vendorId: v.id, vendorSection: 'promises', promiseKey: p.promiseKey } } : {}) });
     }
   }
   // CALLS (owner 12/18/2026: every date the plan holds is here). A call a checklist step answers has that step's date and
