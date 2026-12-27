@@ -2,6 +2,7 @@ import { guestMeal, plusOneMeal } from './guestMeal';
 import { answerList } from './decisionType';
 import { dietChoicesOffered } from './stayTypes';
 import { ALLERGY_OPTIONS } from './dietOptions';
+import { splitList } from './splitList';
 // ─── THIRTEEN STEPPERS, OR TWO AND A DOOR ────────────────────────────────────
 //
 // The same dietary control renders on two surfaces, and until now they disagreed
@@ -110,7 +111,7 @@ export const mealTagFor = (meal) => {
 // A short answer ("Peanut", "Veg") is one tag; a phrase may name several.
 const tagsOfPart = (p) => [...new Set([directTagFor(p), ...phraseTags(p)].filter(Boolean))];
 // A part that lists several things ("eggs and milk", "milk/eggs") names each: its tags are the tags of every piece, so nothing a list names is lost.
-const tagsOfList = (p) => { const subs = String(p || '').split(/[;/\n]|\band\b|&|\+/i).map((x) => x.trim()).filter(Boolean); return [...new Set([...tagsOfPart(p), ...(subs.length > 1 ? subs.flatMap(tagsOfPart) : [])])]; };
+const tagsOfList = (p) => { const subs = String(p || '').split(/[,;/\n]|\band\b|&|\+/i).map((x) => x.trim()).filter(Boolean); return [...new Set([...tagsOfPart(p), ...(subs.length > 1 ? subs.flatMap(tagsOfPart) : [])])]; };
 // What a word means when the guest gave it AS an allergen: "Dairy" and "Milk" are the Milk allergy there,
 // never the diet Dairy-free (owner, 12/13/2026).
 const allergenTag = (t) => (t === 'Dairy-free' ? 'Milk allergy' : t);
@@ -132,14 +133,27 @@ export const otherAllergyTag = (norm) => OTHER_ALLERGY + ': ' + norm;
 export const otherAllergyName = (tag) => String(tag).slice(OTHER_ALLERGY.length + 2).replace(/ @@.*$/s, '');
 /** Every tag counted as an allergy: the named ones, and one per reply the list cannot name. */
 export const isAllergyTag = (k) => ALLERGY_TAGS.includes(k) || String(k).startsWith(OTHER_ALLERGY + ': ');
+/**
+ * ONLY AN ALLERGY IS CALLED ONE (owner's iPad, 12/26/2026: "Wheelchair-accessible seating allergy"). A reply the list cannot name
+ * is still counted and still reopens the question (fail closed), but the page shows the guest's own words. " allergy" is added only
+ * where the guest gave the words AS an allergen (`declared`, declaredAllergens): "Mustard" reads "Mustard allergy".
+ */
+export const declaredAllergens = (event) => new Set((Array.isArray(event && event.guests) ? event.guests : [])
+  .flatMap((g) => (g && Array.isArray(g.allergens) ? g.allergens : [])).map((a) => normFull(normReply(a))).filter(Boolean));
+const isDeclared = (tag, declared) => declared instanceof Set && declared.has(otherAllergyName(tag));   // instanceof: a bare .map() passes an index
+/** May the page call this need an allergy? A named allergy tag, or a reply that was given as one or says so itself. */
+export const callsAllergy = (t, declared) => {
+  if (!String(t).startsWith(OTHER_ALLERGY + ': ')) return isAllergyTag(t);
+  return isDeclared(t, declared) || ALLERGY_WORDS.test(otherAllergyName(t));
+};
 /** What a need is called on the page and in the reply card: one source (the reopen card, the food step's "New from a reply"). Cut by code point. */
-export const needLabel = (t) => {
+export const needLabel = (t, declared) => {
   if (!String(t).startsWith(OTHER_ALLERGY + ': ')) return isAllergyTag(t) && !/allergy$|free$/i.test(t) ? t + ' allergy' : t;
   const cps = Array.from(otherAllergyName(t));
   const n = cps.length > 40 ? cps.slice(0, 39).join('').trimEnd() + '…' : cps.join('');
-  return n.replace(/^./u, (c) => c.toUpperCase()) + (ALLERGY_WORDS.test(n) ? '' : ' allergy');
+  return n.replace(/^./u, (c) => c.toUpperCase()) + (isDeclared(t, declared) && !ALLERGY_WORDS.test(n) ? ' allergy' : '');
 };
-export const needLabelLower = (t) => needLabel(t).replace(/^./u, (c) => c.toLowerCase());
+export const needLabelLower = (t, declared) => needLabel(t, declared).replace(/^./u, (c) => c.toLowerCase());
 const namesAllergy = (text) => tagsOfPart(text).some((t) => ALLERGY_TAGS.includes(t));
 /** THE ONE NORMALIZER (Opus round 11): every reply, chip and host key is NFKC'd and its whitespace (nbsp included) collapsed ONCE, at the entry (personNeeds,
  *  hostAllergyNames), before the matcher (understoodPart) and the tagger (tagsOfList) ever see it, so they cannot receive different strings. */
@@ -195,7 +209,7 @@ const wholeUnderstood = (text) => {
   const t = normReply(text);
   if (!t || isDenial(t) || NO_NEED.test(t)) return true;
   const ctx = dairyCtx(t);
-  return t.split(/[,;/\n]/).map((x) => x.trim()).filter(Boolean).every((p) => understoodPart(p, ctx));
+  return splitList(t, /[,;/\n]/).every((p) => understoodPart(p, ctx));
 };
 /**
  * FAIL CLOSED (Opus rounds 8 and 9): the question is not "does this look like an allergy?" (every new language and spelling slips past) but
@@ -257,11 +271,11 @@ export function personNeeds(guest) {
   const name = String(g.name || '').trim();
   const list = (a) => (Array.isArray(a) ? a : []).map(normReply);
   const needs = normReply(g.needs);
-  const out = [personOf('guest', name, needs.split(','), list(g.diets), normReply(g.meal), needs, list(g.allergens), g.id != null ? g.id : name)];
+  const out = [personOf('guest', name, splitList(needs), list(g.diets), normReply(g.meal), needs, list(g.allergens), g.id != null ? g.id : name)];
   const po = normReply(g.plusOneNeeds);
   const poMeal = normReply(g.plusOneMeal);
   if (po || (poMeal && poMeal !== '—')) {
-    out.push(personOf('plusOne', (name || 'A guest') + ' +1', po.split(','), [], poMeal, po, [], (g.id != null ? g.id : name) + '+1'));
+    out.push(personOf('plusOne', (name || 'A guest') + ' +1', splitList(po), [], poMeal, po, [], (g.id != null ? g.id : name) + '+1'));
   }
   return out;
 }

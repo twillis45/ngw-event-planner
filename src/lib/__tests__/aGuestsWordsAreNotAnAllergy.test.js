@@ -1,0 +1,106 @@
+// ─── A GUEST'S WORDS STAY WHOLE, AND ONLY AN ALLERGY IS CALLED ONE (owner's iPad, 12/26/2026) ─────────────────────
+// The sample retirement's reply card read "9) allergy", "Two kids' meals (ages 6, 9) allergy" and "Wheelchair-accessible
+// seating allergy": a note was split inside its brackets, and every reply the list cannot name was suffixed " allergy".
+// Detection still fails closed (the reply reopens the question); only the words the app puts on it change.
+import fs from 'fs';
+import path from 'path';
+import * as samples from '../../data/sampleEventsExtra';
+import { personNeeds, guestNeedCounts, tableNeeds, notedRepliesPatch, unnotedGuestNeeds, needLabel } from '../dietRows';
+import { dietReopen } from '../dietReopen';
+import { foodPathState, FOOD_PART } from '../partPaths';
+import { importRows } from '../guestImport';
+import { splitList } from '../splitList';
+
+const yes = (id, extra = {}) => ({ id, name: 'Guest ' + id, rsvp: 'Yes', ...extra });
+const ev = (guests, extra = {}) => ({ id: 'w', type: 'Cookout', guestMode: 'list', guests, vendors: [], timeline: [], budget: [], dietaryNoted: true, dietaryNotedTags: [], ...extra });
+const labels = (e) => (dietReopen(e, null) || { chips: [] }).chips.map((c) => c.label);
+const balanced = (s) => (s.match(/\(/g) || []).length === (s.match(/\)/g) || []).length;
+const retirement = () => Object.values(samples).flat().find((e) => e && e.id === 'ev-x-retirement-party');
+
+describe('splitList never splits inside brackets', () => {
+  test.each([
+    ["Two kids' meals (ages 6, 9)", ["Two kids' meals (ages 6, 9)"]],
+    ['nuts (almonds, cashews), kiwi', ['nuts (almonds, cashews)', 'kiwi']],
+    ['a [x, (y, z)], b', ['a [x, (y, z)]', 'b']],
+    ['ages 6, 9)', ['ages 6', '9)']],                       // a bracket with no partner protects nothing
+    ['meals (ages 6, peanut', ['meals (ages 6', 'peanut']],
+  ])('%s', (text, parts) => expect(splitList(text)).toEqual(parts));
+});
+
+describe('the sample the owner saw', () => {
+  const e = retirement();
+  const noted = { ...e, dietaryNoted: true, ...notedRepliesPatch(e) };
+  const reopened = { ...noted, dietaryNotedTags: noted.dietaryNotedTags.filter((t) => !['Vegetarian', 'Dairy-free'].includes(t)) };
+  test('every note is one need, whole', () => {
+    for (const g of e.guests) for (const p of personNeeds(g)) {
+      expect(p.items.filter((i) => !balanced(i))).toEqual([]);
+      expect(p.otherAllergies.length).toBeLessThanOrEqual(1);
+    }
+    expect(tableNeeds(e).map((n) => n.need).filter((n) => !balanced(n))).toEqual([]);
+  });
+  test('no chip is a fragment, and a seating or meal request is not called an allergy', () => {
+    expect(labels(reopened)).toEqual(expect.arrayContaining(["Two kids' meals (ages 6, 9)", 'Wheelchair-accessible seating']));
+    expect(labels(reopened).filter((l) => /allergy/i.test(l) || !balanced(l))).toEqual([]);
+  });
+  test('two new needs: the vegetarian and the dairy-free', () => {
+    expect(dietReopen(reopened, null).title).toBe('2 new needs from replies.');
+    expect(foodPathState(reopened, null).dietNew).toEqual(['Vegetarian', 'Dairy-free']);
+  });
+  test('a plan that already stored the fragment does not show it again', () => {
+    const stale = { ...reopened, dietaryNotedTags: [...reopened.dietaryNotedTags, 'Other allergy: 9) @@ev-x-retirement-party-g4'] };
+    expect(labels(stale).filter((l) => !balanced(l))).toEqual([]);
+    expect(unnotedGuestNeeds(stale)).toEqual(['Vegetarian', 'Dairy-free']);
+  });
+});
+
+describe('a request that names no allergy', () => {
+  test.each(['Wheelchair-accessible seating', 'Step-free entry', "Two kids' meals (ages 6, 9)", 'High chair, booster seat', 'kiwi'])('"%s": the guest\'s words, no "allergy"', (needs) => {
+    const e = ev([yes('a', { needs })]);
+    const r = dietReopen(e, null);
+    expect(r).toBeTruthy();                                  // still fails closed: the question reopens
+    expect(JSON.stringify([r.title, r.line, r.chips.map((c) => c.label), foodPathState(e, null).dietNew.map((t) => needLabel(t))])).not.toMatch(/(reported an|has a) allergy| allergy['"]/i);
+    expect(r.chips.map((c) => c.label.toLowerCase())).toContain(needs.toLowerCase());
+  });
+});
+
+describe('a real allergy is still caught', () => {
+  test.each([
+    ['peanut allergy', ['Nut allergy']],
+    ['allergic to shellfish, sesame', ['Shellfish', 'Sesame allergy']],
+    ['snacks (peanuts, shellfish)', ['Nut allergy', 'Shellfish']],
+  ])('"%s"', (needs, tags) => {
+    const e = ev([yes('a', { needs })]);
+    for (const t of tags) expect(Object.keys(guestNeedCounts(e))).toContain(t);
+    expect(dietReopen(e, null).line).toMatch(/^A guest reported an allergy\./);
+  });
+  // Kept whole for the page, still read piece by piece for tags: a short word inside brackets is not lost.
+  test('a short allergen word between commas inside brackets is still tagged', () => {
+    expect(Object.keys(guestNeedCounts(ev([yes('a', { needs: 'drinks (no wine, sesam, thanks)' })])))).toContain('Sesame allergy');
+  });
+  test.each([['allergic to kiwi'], ['kiwi (EpiPen, severe)']])('"%s" outside the list keeps its words and reads as an allergy report', (needs) => {
+    const r = dietReopen(ev([yes('a', { needs })]), null);
+    expect(r.chips.map((c) => c.label.toLowerCase())).toContain(needs.toLowerCase());
+    expect(r.line).toMatch(/^A guest reported an allergy\./);
+  });
+  test('an answer given AS an allergen is still called an allergy', () => {
+    const e = ev([yes('a', { allergens: ['Mustard'] })]);
+    expect(labels(e)).toContain('Mustard allergy');
+    expect(dietReopen(e, null).line).toMatch(/^A guest reported an allergy\./);
+    expect(foodPathState(e, null).dietNew).toHaveLength(1);
+    expect(FOOD_PART.steps.find((s) => s.k === 'diet').value(foodPathState(e, null))).toContain('mustard allergy');
+  });
+});
+
+describe('typed lists keep brackets whole', () => {
+  test('a CSV Allergies cell', () => {
+    expect(importRows([{ Name: 'Ana Test', Allergies: 'tree nuts (almonds, cashews); kiwi' }], 'ngw', 1)[0].allergens).toEqual(['tree nuts (almonds, cashews)', 'kiwi']);
+  });
+  // The guard: in src/lib a guest's words are split in one place (lib/splitList). The typed list box in hostv2 is
+  // covered by running it (e2e/aBracketStaysWhole.spec.mjs).
+  test('no lib reader splits a needs or allergies string by hand', () => {
+    const dir = path.join(__dirname, '..');
+    const bad = fs.readdirSync(dir).filter((f) => f.endsWith('.js')).flatMap((f) => fs.readFileSync(path.join(dir, f), 'utf8').split('\n')
+      .filter((l) => /\b(needs|plusOneNeeds|allergies|po)\b\)?(\s\|\|\s''\))?\.split\(/.test(l)).map((l) => f + ': ' + l.trim()));
+    expect(bad).toEqual([]);
+  });
+});

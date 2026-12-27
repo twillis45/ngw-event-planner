@@ -30,6 +30,8 @@ const SELF_PINNED = [
   '**/sidewaysShowsWholeThings.spec.mjs',
   // Its own viewports, 1024x768 to 1440x900, dark and light (Your plan beside the sidebar is a compact grid; owner 12/26/2026).
   '**/yourPlanCompactGrid.spec.mjs',
+  // Its own viewport, 390x844 (a guest's bracketed words stay whole and only an allergy is called one; owner's iPad 12/26/2026).
+  '**/aBracketStaysWhole.spec.mjs',
   // Its own viewports, 1024x768 to 1280x800 (Next step's Calendar column follows the rail tokens; 12/26/2026).
   '**/nextStepCalendarColumn.spec.mjs',
   // Its own viewports, 390x844 and 360x780 (no sheet name is cut; Done closes it from the back line; owner 12/26/2026).

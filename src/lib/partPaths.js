@@ -12,7 +12,7 @@ import { decisionIdentityFor } from './selectedAction';
 import { actionRoute } from './taskRoute';
 import { resolveRoute } from './routeResolver';
 import { bringingTally } from './foodBringing';
-import { dietCountsFor, guestsSilentOnDiet, mealTally, mealsOpenLine, unnotedGuestNeeds, needLabelLower } from './dietRows';
+import { dietCountsFor, guestsSilentOnDiet, mealTally, mealsOpenLine, unnotedGuestNeeds, needLabelLower, declaredAllergens } from './dietRows';
 import { venueFor } from './venueFor';
 import { venueParked } from './venuePark';
 import { derivePlaceIntelligence } from './placeIntelligence';
@@ -79,7 +79,7 @@ export const FOOD_PART = {
     // A need a guest reported after noting reopens the step and leads its line
     // (owner, 12/6/2026: a guest's shellfish allergy was ignored once Food was done).
     { k: 'diet', label: 'Dietary needs', when: dietStillUseful, done: (s) => (s.dietNoted || (!!s.dietPicked && !(s.dietNew || []).length)) && !s.mealsOpen && !s.allergiesOpen,
-      value: (s) => [(s.dietNew || []).length ? 'New from a reply: ' + s.dietNew.map(needLabelLower).join(', ') : null,
+      value: (s) => [(s.dietNew || []).length ? 'New from a reply: ' + s.dietNew.map((t) => needLabelLower(t, s.dietDeclared)).join(', ') : null,
         s.dietPicked || s.dietLine || (s.dietNoted ? 'Diets noted' : 'Not noted yet'),
         mealsOpenLine(s.mealsOpen) || null,
         // Diets noted is not Allergies noted: the step is not done while the Allergies call is open, and says so (12/22/2026).
@@ -125,6 +125,7 @@ export function foodPathState(ev, plan, { noKitchen = false } = {}) {
     // A need a guest reported and the host has not seen reopens the step, as it always did (an allergy too: the step asks to see it).
     dietNoted: safe(() => dietaryNoted(ev) && !unnotedGuestNeeds(ev).length, false),
     dietNew: safe(() => unnotedGuestNeeds(ev), []),
+    dietDeclared: safe(() => declaredAllergens(ev), null),
     allergiesOpen: safe(() => !allergiesNoted(ev), false),
     dietLine,
     // The restrictions the host recorded on the dietary question's chips, as

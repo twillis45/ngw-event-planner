@@ -14,6 +14,7 @@ import { allergyKeyFor, allergyKeyPatch } from '@app/lib/playbooks';
 import { MEALS } from '@app/lib/dietOptions';
 import { dietaryCountsToAsk, itemDietaryFlags } from '@app/lib/playbooks';
 import { dietCountsFor, allergyChoicesOf, dietChoicesOf, isAllergyChoice, guestNeedLists } from '@app/lib/dietRows';
+import { splitList } from '@app/lib/splitList';
 import { answerList } from '@app/lib/decisionType';
 
 /** The meal types a Dietary answer can name ("Standard" is no answer here). */
@@ -165,7 +166,7 @@ export function GuestNeedLists({ g }) {
 export function ListField({ values, onCommit, placeholder, label }) {
   const shown = (Array.isArray(values) ? values : []).join(', ');
   const commit = (raw) => {
-    const next = String(raw || '').split(/[;,\n]|\band\b/i).map((x) => x.trim()).filter(Boolean)
+    const next = splitList(raw, /[;,\n]|\band\b/i)
       .filter((x, i, a) => a.findIndex((y) => y.toLowerCase() === x.toLowerCase()) === i);
     if (next.join('|') !== (Array.isArray(values) ? values : []).join('|')) onCommit(next);
   };
