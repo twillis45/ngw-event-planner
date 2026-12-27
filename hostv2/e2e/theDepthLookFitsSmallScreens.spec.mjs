@@ -80,7 +80,11 @@ const faintScan = async (page, want) => {
     return out;
   }, [...want]);
   for (const e of els.slice(0, 30)) {
-    await page.evaluate((i) => { const el = document.querySelector('[data-ax-probe="' + i + '"]'); el.dataset.axc = el.style.color; el.style.color = 'transparent'; }, e.i);
+    // each line is brought into the visible part of its page before its pixels are read, and must be what is drawn there: a line scrolled below the
+    // scroller's edge, or under a notice, was read as blank page or as the notice, whatever it sat on (12/27/2026)
+    const seen = await page.evaluate((i) => { const el = document.querySelector('[data-ax-probe="' + i + '"]'); el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); el.dataset.axc = el.style.color; el.style.color = 'transparent'; return { l: r.left, t: r.top, w: r.width, h: r.height, reached: !!t && (t === el || el.contains(t) || t.contains(el)) }; }, e.i);
+    expect(seen.reached, 'on screen where it is read: ' + e.tag + ' "' + e.text + '"').toBe(true);
+    Object.assign(e, seen);
     const vw = await page.evaluate(() => innerWidth);
     const png = PNG.sync.read(await page.screenshot({ clip: { x: e.l, y: e.t, width: Math.max(1, Math.min(e.w, vw - e.l - 1)), height: Math.max(1, Math.min(e.h, 840 - e.t)) } }));
     await page.evaluate((i) => { const el = document.querySelector('[data-ax-probe="' + i + '"]'); el.style.color = el.dataset.axc || ''; }, e.i);
@@ -116,6 +120,9 @@ test('light faint fine print on the After thanks step is at least 4.5:1', async 
   await page.locator('[data-turnout-record]').click();
   await expect(page.locator('[data-after-neu][data-after-step="thanks"]')).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(1500);
+  // recording raises a notice with Undo, pinned over the fine print, and it stays while the pointer rests on it. The scan reads the pixels under each
+  // line, so the notice is left out of the picture, as a11yFix2Ink does for its own pixel reads.
+  await page.evaluate(() => { const sh = new CSSStyleSheet(); sh.replaceSync('.toast, .shell-line{ visibility:hidden !important; }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sh]; });
   const r = await faintScan(page, await faintTokens(page));
   console.log('FAINT thanks checked ' + r.n + ' elements, worst ' + r.worst.toFixed(2) + ' at ' + r.worstWhat);
   expect(r.n).toBeGreaterThan(0);
