@@ -274,10 +274,13 @@
   --neu-col-name-top:calc(var(--neu-col-plate-top) - var(--neu-sz-tap) - var(--neu-sp-gapRow));
   --neu-col-back-top:calc(var(--neu-col-name-top) - var(--neu-sz-tap) - var(--neu-sp-gapRow)); }
 /* the three scrollers: a part page's view, a sheet's body, a tab's app */
-.stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) :is(.gk .view, .sheet > .sheet-body, .app:has(> .content > :is(.day-sec, section.neu-af, .board[data-shell-view="plan"]))){
+.stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) :is(.gk .view:not(:where(.view .view)), .sheet > .sheet-body, .app:has(> .content > :is(.day-sec, section.neu-af, .board[data-shell-view="plan"]))){
   position:static !important; box-sizing:border-box; flex:1 1 0 !important; margin:var(--neu-col-plate-top) var(--neu-col-x) 0 !important; width:auto !important; max-width:none !important;
   max-height:none !important; min-height:0 !important; overflow:hidden auto !important;
   padding:var(--neu-sp-pad) !important; border:0 !important; border-radius:var(--neu-r-tray) var(--neu-r-tray) 0 0 !important; box-shadow:var(--neu-raise) !important; }
+/* a .view inside another is a list in a pane, not a screen's scroller, and the frame round two panes is not a plate: the panes are (upright iPad
+   guests; with the recipe on all three, plates sat in plates and a filtered name printed over its reply; e2e/guestsTablet.spec 12/26/2026) */
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .gk .view:has([data-neu-guests-pair]){ padding:0 !important; border-radius:0 !important; box-shadow:none !important; }
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .app:has(> .content > :is(.day-sec, section.neu-af, .board[data-shell-view="plan"])) > .content{ margin:0 !important; padding:0 0 var(--neu-sp-heroPad) !important; max-width:none !important; width:auto !important; }
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .app > .content > :is(.day-sec, section.neu-af, .board){ margin:0 !important; padding-inline:0 !important; padding-top:0 !important; max-width:none !important; }
 /* After drew a plate of its own at tablet width (neu-ip.css); the scroller is the plate now, so its words do not stand on an inner edge */
