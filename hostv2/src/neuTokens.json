@@ -232,9 +232,9 @@
     "dnHint": 11.5
   },
   "layer": {
-    "$comment": "Stacking order, one source (12/23/2026: Search painted under the key tiles it pins below). Read by theme.js into --neu-z-<key>. railPin: the rail's pinned Search and foot, above the key rows that scroll under them. plateRow: a row laid on a plate from outside it (Next step parts bar), above the plate.",
+    "$comment": "Stacking order, one source (12/23/2026: Search painted under the key tiles it pins below). Read by theme.js into --neu-z-<key>. railPin: the rail's pinned Search and foot, above the key rows that scroll under them. plateRow: a row laid on a plate from outside it (Next step parts bar), above the plate. overRail: a list opened over the whole screen, the rail (60) included; its sheet and the confirmation stack one and two above it.",
     "railPin": 1,
-    "dockFade": 29, "plateRow": 1
+    "dockFade": 29, "plateRow": 1, "overRail": 61
   },
   "space": {
     "gap": 12,
@@ -380,7 +380,7 @@
     "paneEnd": 40,
     "dial": 380,
     "dialMid": 330,
-    "dialUp": 360, "dialPhone": 230,
+    "dialUp": 360, "dialPhone": 180,
     "ctaWide": 380,
     "aside": 380,
     "track": 12,

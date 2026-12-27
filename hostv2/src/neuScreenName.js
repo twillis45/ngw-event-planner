@@ -29,6 +29,7 @@ const firstPlate = (stage) => {
   const found = [];
   for (const el of stage.querySelectorAll('*')) {
     if (el.closest('.srail') || el.hasAttribute(MARK)) continue;
+    if (el.closest('.neu-more-sheet')) continue; // a list opened over the screen is not the screen's first plate (The Day's whole day, 12/26/2026)
     const b = el.getBoundingClientRect();
     if (b.width < 240 || b.height < 100) continue;
     if (b.width >= innerWidth * 0.95 && b.height >= innerHeight * 0.95) continue;

@@ -8,7 +8,7 @@ import { bootDay } from './theDayParityFixture.mjs';
 
 const TOK = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8'));
 const SIZES = [
-  { n: 'phone', width: 390, height: 844, side: 'under' },
+  { n: 'phone', width: 390, height: 844, side: 'under', fits: true },
   { n: 'small phone', width: 375, height: 667, side: 'under' },
   { n: 'phone on its side', width: 860, height: 430, side: 'short' },
   { n: 'iPad upright', width: 820, height: 1180, side: 'under' },
@@ -20,6 +20,9 @@ const box = (loc) => loc.evaluate((el) => { const r = el.getBoundingClientRect()
 // under the finger: inside the window, and the point at its middle is it
 const reachable = (loc) => loc.evaluate((el) => { const r = el.getBoundingClientRect(); const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
   return r.top >= 0 && r.bottom <= innerHeight && !!at && (at === el || el.contains(at)); });
+// how much of one box lies on another, in square pixels, counting only what the board shows of the second (it scrolls)
+const lies = (page, over, under) => page.evaluate(([a, b]) => { const top = document.querySelector(a); if (!top) return 0; const t = top.getBoundingClientRect(); const c = document.querySelector('.app').getBoundingClientRect();
+  return Math.round([...document.querySelectorAll(b)].reduce((sum, el) => { const r = el.getBoundingClientRect(); const w = Math.min(t.right, r.right, c.right) - Math.max(t.left, r.left, c.left); const h = Math.min(t.bottom, r.bottom, c.bottom) - Math.max(t.top, r.top, c.top); return sum + (w > 0 && h > 0 ? w * h : 0); }, 0)); }, [over, under]);
 const cut = (loc) => loc.evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1).map((e) => e.textContent.slice(0, 30)));
 
 for (const vp of SIZES) {
@@ -47,11 +50,23 @@ for (const vp of SIZES) {
     else if (vp.side === 'under') expect(side.y, 'under the moment').toBeGreaterThanOrEqual(now.b);
     else expect(side.x, 'a short screen: the next two beside the face').toBeGreaterThanOrEqual(now.r);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nothing runs off the side').toBe(true);
+    // the hour numbers round the face stop short of the name
+    const nm = await box(page.locator('[data-neu-dial-name]'));
+    const nearest = await page.locator('[data-neu-live-day] .neu-dial-tick b').evaluateAll((els, n) => Math.min(...els.filter((e) => e.textContent).map((e) => { const r = e.getBoundingClientRect(); return Math.max(n.y - r.bottom, r.top - n.b); })), nm);
+    expect.soft(nearest, 'air between the hour numbers and the name').toBeGreaterThanOrEqual(TOK.space.gapTight);
+    // a next moment is read across, never stacked a word to a line
+    expect.soft(await page.locator('[data-neu-live-next]').evaluateAll((els) => els.filter((e) => e.querySelector('.neu-live-what').getBoundingClientRect().width < e.getBoundingClientRect().width / 2).length), 'the name has at least half its row').toBe(0);
+    if (vp.fits) {
+      // on a 390x844 phone both next moments and the whole-day row are on the first screen, above the places bar
+      const bar = await box(page.locator('.shell-tabs'));
+      for (const l of [page.locator('[data-neu-live-next]').nth(0), page.locator('[data-neu-live-next]').nth(1), page.locator('[data-neu-day-whole]')]) expect.soft((await box(l)).b, 'above the places bar').toBeLessThanOrEqual(bar.y);
+    }
     // the confirmation never lies on the key
     await done.click();
     await expect(page.locator('.toast-undo')).toBeVisible();
     await page.waitForTimeout(TOK.input.repeatTapMs);
     expect(await reachable(done), 'Done is still under the finger with the confirmation up').toBe(true);
+    for (const what of ['[data-neu-live-done]', '.neu-live-now .neu-dial', '[data-neu-dial-name]', '[data-neu-live-next]', '[data-neu-day-whole]']) expect.soft(await lies(page, '.toast', what), 'the confirmation lies on ' + what).toBe(0);
     // ONE ROW OPENS THE WHOLE DAY
     await page.locator('[data-neu-day-whole]').click();
     const sheet = page.locator('[data-neu-whole-sheet]');
@@ -59,6 +74,12 @@ for (const vp of SIZES) {
     await expect(sheet.locator('[data-neu-vpd-row]')).toHaveCount(17);
     expect(await sheet.locator('.neu-vpd-row-t').evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth).length), 'names wrap').toBe(0);
     expect(await reachable(sheet.locator('[data-neu-whole-close]')), 'Close is under the finger').toBe(true);
+    // the page's own name stays under the list
+    expect.soft(await page.evaluate(() => { const d = document.querySelector('[data-neu-whole-sheet]'); const b = d.getBoundingClientRect();
+      // the titles take no pointer, so ask what is painted by letting them take one
+      return [...document.querySelectorAll('body *')].filter((t) => !d.contains(t) && !t.contains(d) && t.childElementCount === 0 && t.textContent.trim() === 'The Day').some((t) => {
+        const a = t.getBoundingClientRect(); const x = Math.max(a.left, b.left), y = Math.max(a.top, b.top), r = Math.min(a.right, b.right), m = Math.min(a.bottom, b.bottom); if (r <= x || m <= y) return false;
+        t.style.pointerEvents = 'auto'; const at = document.elementFromPoint((x + r) / 2, (y + m) / 2); t.style.pointerEvents = ''; return t === at; }); }), 'The Day is drawn over the list').toBe(false);
     await page.keyboard.press('Escape');
     await expect(sheet).toHaveCount(0);
     await page.locator('[data-neu-day-whole]').click();
