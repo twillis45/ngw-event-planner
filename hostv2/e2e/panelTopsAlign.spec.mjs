@@ -31,7 +31,9 @@ const SCREENS = [
 ];
 const OUT = path.join(process.cwd(), 'review-artifacts', 'panel-tops');
 
-const measure = (page) => page.evaluate(() => {
+// Your money's two columns are plates by what they are, however narrow the screen held sideways makes them (129px at 667x375; 12/27/2026).
+const MONEY_PLATES = '.neu-vp-cols[data-vp="money"] > .neu-vp-col';
+const measure = (page) => page.evaluate((money) => {
   const rail = document.querySelector('.srail');
   const rb = rail ? rail.getBoundingClientRect() : null;
   let railShown = false;
@@ -39,7 +41,7 @@ const measure = (page) => page.evaluate(() => {
   const plates = []; const seen = [];
   for (const el of document.body.querySelectorAll('*')) {
     if (el.closest('.srail')) continue;
-    const b = el.getBoundingClientRect(); if (b.width < 240 || b.height < 100) continue;
+    const b = el.getBoundingClientRect(); if ((b.width < 240 && !el.matches(money)) || b.height < 100) continue;
     if (b.width >= innerWidth * 0.95 && b.height >= innerHeight * 0.95) continue;   // a sheet that covers the window is not a plate
     const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none' || cs.boxShadow === 'none') continue;
     // a plate is RAISED: at least one outer shadow layer (a carved well has only inset ones)
@@ -49,7 +51,7 @@ const measure = (page) => page.evaluate(() => {
     plates.push({ id: el.tagName.toLowerCase() + '.' + String(el.className).trim().split(/\s+/).slice(0, 2).join('.'), top: b.top });
   }
   return { rail: rb ? rb.top : null, railShown, plates };
-});
+}, MONEY_PLATES);
 
 for (const [label, w, h] of SIZES)
   test(`every panel starts on the sidebar's top line — ${label} ${w}x${h}`, async ({ page }) => {
@@ -87,4 +89,39 @@ for (const [label, w, h] of SIZES)
     }
     console.log(`TOPS ${label} ${w}x${h}\n` + table.map((r) => '  ' + r).join('\n'));
     expect(failures, 'every plate on the sidebar’s top line (within 1px)').toEqual([]);
+  });
+
+// A SMALL SCREEN HELD SIDEWAYS (12/27/2026): Money's plates on the sidebar's top line, the screen's name inside the first one; and the name of Your
+// plan stays at the page's left edge at 960x540 (a narrower idea of "plate" had sent it to the right-hand column).
+for (const [w, h] of [[667, 375], [740, 360], [800, 360], [960, 540]])
+  test(`held sideways, the first plate and the screen's name — ${w}x${h}`, async ({ page }) => {
+    test.setTimeout(240_000);
+    await page.setViewportSize({ width: w, height: h });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.addInitScript(() => {
+      localStorage.setItem('ngw-theme', 'dark');
+      if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
+      localStorage.setItem('ngw-hostv2-last-event', 'ev-x-wanda'); localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
+      localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+    });
+    await page.clock.setFixedTime(new Date('2026-11-24T10:00:00'));
+    await page.goto('?elegant=1&neu=1&theme=dark'); await settled(page);
+    const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();
+    await page.waitForTimeout(800);
+    await expect(page.locator('.stagewrap[data-shell="side"][data-rail="1"]'), 'premise: the side-rail stage').toHaveCount(1);
+    const table = []; const failures = [];
+    const read = () => page.evaluate((money) => {
+      const box = (e) => e && e.getBoundingClientRect(); const n = document.querySelector('[data-screen-name]'); const a = document.querySelector('.neu-vp-cols[data-vp="money"] > .neu-vp-a');
+      const rail = box(document.querySelector('.srail'));
+      return { railTop: rail.top, railRight: rail.right, tops: [...document.querySelectorAll(money)].map((e) => box(e).top), name: n && box(n).left, inFirst: !!(n && a && a.contains(n)), whole: !!n && n.scrollWidth <= n.clientWidth + 1 };
+    }, MONEY_PLATES);
+    await openSectionByName(page, 'Your money', { timeout: 6000 });
+    await expect.poll(async () => (await read()).tops.length, { message: 'premise: Money draws its two plates' }).toBe(2);
+    await expect.poll(async () => { const m = await read(); return m.tops.every((t) => Math.abs(t - m.railTop) <= 1) && m.inFirst && m.whole; }, { message: 'both plates on the sidebar\u2019s top line, the whole name inside the first' }).toBe(true);
+    if (process.env.PANEL_TOPS_SHOTS) await page.screenshot({ path: path.join(OUT, `${process.env.PANEL_TOPS_SHOTS}-money-${w}.png`) });
+    if (w === 960) {
+      await page.locator('[data-shell-place]').filter({ hasText: 'Your plan' }).first().click();
+      await page.waitForTimeout(1800);
+      await expect.poll(async () => { const m = await read(); return m.name != null && m.name - m.railRight < 120; }, { message: 'Your plan\u2019s name is at the page\u2019s left edge' }).toBe(true);
+    }
   });

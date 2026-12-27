@@ -72,6 +72,8 @@
   /* the clip stands a hair outside the words: at the words' own edge it shaved the first and last letters (Make it yours) */
   padding-inline:var(--neu-sp-gapRow); margin-left:calc(-1 * var(--neu-sp-gapRow));
 }
+/* Your money's first column is as narrow as 129px on a small phone held sideways: its name wraps, whole, and gives up only one tap key's room to the menu (12/27/2026). */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .neu-vp-a > .neu-screen-name{ max-width:calc(100% - var(--sn-left, var(--neu-sp-pad)) - var(--neu-sz-tap)); white-space:normal; overflow:visible; }
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-sn-host]{ padding-top:max(var(--sn-pt, 0px) + var(--neu-sn-h), var(--sn-top, 0px) + var(--sn-line, 0px)) !important; }   /* one line under the plate's padding, and never above the name's own foot: a host with no padding of its own let the name sit on its first line (The Day's Sample mark); any more than the foot pushed the fare list down (12/25/2026) */
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-sn-host][style*="--sn-under"]{ padding-top:calc(max(var(--sn-pt, 0px) + var(--neu-sn-h), var(--sn-top, 0px) + var(--sn-line, 0px)) + var(--sn-under, 0px) + var(--neu-sp-gapRow, 0px)) !important; }   /* and under what rides the name's line, a wrapped bar pill or the keys (src/neuScreenName.js) */
 

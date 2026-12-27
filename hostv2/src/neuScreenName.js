@@ -4,6 +4,8 @@
      name  = the lit key's own label in the sidebar (the same words she just tapped), else the page's own title (.lt);
      plate = the first raised plate on the stage, topmost then leftmost (carved wells and the sidebar are not plates); Next step's is its question
              card, named outright: the parts bar lies over its top, so the search passed it by and printed the name over the Calendar column (12/26/2026);
+     Your money's is its first column, named outright too: held sideways the columns are narrower than the search's idea of a plate, and the name sat above
+     them and pushed both under the sidebar's top line; a narrower idea of a plate would move other screens' names (Your plan at 960x540; 12/27/2026);
      a screen that is one sheet (Split the costs, Share with family, Co-hosts, Ask, Feeling stuck?, You & settings) already names itself in
      its #sheet-title, which wears the same style from CSS, so nothing is added there.
    Off the rail stage (the phone, the tall iPad) nothing is added and anything added is removed: those screens keep their Back and title. */
@@ -165,7 +167,7 @@ const run = () => {
   const covered = !!stage.querySelector('.gk');
   // a part page she has scrolled keeps the plate it has: its top is off screen, not covered, and the hit test would hand the name to a lower plate
   const held = [...stage.querySelectorAll('.gk-part [data-sn-host]')].find((e) => { for (let p = e; p && p !== stage; p = p.parentElement) if (p.scrollTop > 0) return e.getClientRects().length > 0; return false; });
-  const plate = name ? (held || stage.querySelector('.gk[data-guests-kit] .view[data-view="updates"]') || [...stage.querySelectorAll('section[data-neu-day-preview] > .neu-day-plate')].find((e) => !covered && shown(e)) || [...stage.querySelectorAll('.board[data-shell-view="next"] > .hero > .escreen')].find((e) => !covered && shown(e)) || firstPlate(stage)) : null;
+  const plate = name ? (held || stage.querySelector('.gk[data-guests-kit] .view[data-view="updates"]') || [...stage.querySelectorAll('section[data-neu-day-preview] > .neu-day-plate')].find((e) => !covered && shown(e)) || [...stage.querySelectorAll('.board[data-shell-view="next"] > .hero > .escreen')].find((e) => !covered && shown(e)) || [...stage.querySelectorAll('.gk-part .neu-vp-cols[data-vp="money"] > .neu-vp-a')].find(shown) || firstPlate(stage)) : null;
   const host = name ? (plate || [...stage.querySelectorAll('.view > .partpage .neu-vp-step')].find(shown) || stage.querySelector('.view > .partpage') || stage.querySelector('section.neu-af') || stage.querySelector('.app .content > section') || null) : null;
   if (!host) { olds.forEach((o) => o.remove()); document.querySelectorAll('[data-sn-host]').forEach(clearHost); last = null; return; }
   let mine = null;
