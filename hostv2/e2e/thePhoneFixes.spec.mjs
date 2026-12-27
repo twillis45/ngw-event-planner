@@ -92,11 +92,23 @@ for (const vp of PHONES.slice(0, 4)) test('the toast with its Undo is one short 
   await page.waitForTimeout(500);
   const m = await page.evaluate(() => {
     const t = document.querySelector('.toast.on'), r = t.getBoundingClientRect(), u = t.querySelector('.toast-undo').getBoundingClientRect();
-    const over = [...document.querySelectorAll('button, a[href], input')].filter((e) => !t.contains(e) && e.getClientRects().length).map((e) => ({ e, b: e.getBoundingClientRect() })).filter(({ b }) => Math.min(b.right, r.right) - Math.max(b.left, r.left) > 2 && Math.min(b.bottom, r.bottom) - Math.max(b.top, r.top) > 2).map(({ e }) => (e.textContent || e.className).trim().slice(0, 24));
-    return { h: r.height, w: r.width, undoH: u.height, vh: innerHeight, over };
+    // What is PAINTED: a control's box cut by every box around it that clips. One scrolled past the page's scroller is under no toast (the same
+    // rule neumorphismStandards' "covered" line holds). The toast's own line must not CUT a control either (reserveToastLine brings it up whole).
+    const controls = [...document.querySelectorAll('button, a[href], input')].filter((e) => !t.contains(e) && e.getClientRects().length).map((e) => {
+      const b = e.getBoundingClientRect(); let { left, top, right, bottom } = b; let cut = false;
+      for (let n = e.parentElement; n && n !== document.documentElement; n = n.parentElement) {
+        const c = getComputedStyle(n); if (c.overflowX === 'visible' && c.overflowY === 'visible') continue;
+        const q = n.getBoundingClientRect(); if (/(auto|scroll)/.test(c.overflowY) && n.scrollHeight > n.clientHeight && b.top < q.bottom - 1 && b.bottom > q.bottom + 1) cut = true;
+        left = Math.max(left, q.left); top = Math.max(top, q.top); right = Math.min(right, q.right); bottom = Math.min(bottom, q.bottom);
+      }
+      return { who: (e.textContent || e.className).trim().slice(0, 24), left, top, right, bottom, cut };
+    });
+    const over = controls.filter((b) => Math.min(b.right, r.right) - Math.max(b.left, r.left) > 2 && Math.min(b.bottom, r.bottom) - Math.max(b.top, r.top) > 2).map((b) => b.who);
+    return { h: r.height, w: r.width, undoH: u.height, vh: innerHeight, over, cut: controls.filter((b) => b.cut).map((b) => b.who) };
   });
   console.log('TOAST ' + vp.width + 'x' + vp.height + ' ' + JSON.stringify(m));
   expect(m.h, 'the toast’s height').toBeLessThanOrEqual(72);
   expect(m.undoH, 'Undo stays a 44px target').toBeGreaterThanOrEqual(MIN);
   expect(m.over, 'controls under the toast').toEqual([]);
+  expect(m.cut, 'controls the toast’s line cuts').toEqual([]);
 });
