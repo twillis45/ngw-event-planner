@@ -10,7 +10,7 @@
 // nights, dinner at an adobe courtyard.
 import { routeByWords } from '../__fixtures__/stepByWords';
 import { playbookChecklist } from '../playbooks';
-import { taskSatisfied } from '../taskEngine';
+import { taskSatisfied, effectiveDone } from '../taskEngine';
 import { checklistRouteFor } from '../taskRoute';
 import { resolveRoute } from '../routeResolver';
 import { DINNER_GROUP, DINNER_NIGHT_STEP, DINNER_PLACE_STEP, groupDinnerSteps } from '../tripMeals';
@@ -68,9 +68,11 @@ describe('the dinner\'s steps tick from the dinner\'s own parts', () => {
     expect(taskSatisfied(SF(), { id: 'cel-night', task: DINNER_NIGHT_STEP })).toBe(false);
     expect(taskSatisfied(SF({ celebration: { place: 'adobe courtyard', night: '2027-06-15' } }), { id: 'cel-night', task: DINNER_NIGHT_STEP })).toBe(true);
   });
-  test('the place step is done once a place (not home) is named in Venue', () => {
+  // Owner 12/27/2026: the step says BOOK the place; naming one in Venue is not booking it.
+  test('a place named in Venue does not finish the booking step; her tick does', () => {
     expect(taskSatisfied(SF(), { id: 'cel-place', task: DINNER_PLACE_STEP })).toBe(false);
-    expect(taskSatisfied(SF({ venue: 'Casa Courtyard' }), { id: 'cel-place', task: DINNER_PLACE_STEP })).toBe(true);
+    expect(taskSatisfied(SF({ venue: 'Casa Courtyard' }), { id: 'cel-place', task: DINNER_PLACE_STEP })).toBe(false);
+    expect(effectiveDone(SF(), { id: 'cel-place', task: DINNER_PLACE_STEP, done: true })).toBe(true);
   });
 });
 

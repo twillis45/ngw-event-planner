@@ -1986,7 +1986,7 @@ export const DESTINATION_VENDOR_CATEGORIES = [
 export const DERIVED_STEP_TARGETS = Object.freeze({ 'fa-caterer': 'vendors', 'fa-bringers': 'bringing', 'tm-out': 'your-days' });
 // …and the facts that prove each one done (six root causes, cause 1, part 2;
 // lib/stepFacts). Derived once from the retired text rules, committed.
-export const DERIVED_STEP_FACTS = Object.freeze({ 'fa-caterer': ['or:catering-moot', 'and:caterer-booked', 'guest-count'], 'fa-bringers': [], 'tm-out': [] });
+export const DERIVED_STEP_FACTS = Object.freeze({ 'fa-caterer': [], 'fa-bringers': [], 'tm-out': [] });
 
 // `forGroup: true` marks a destination step whose words are about a GROUP: room
 // blocks, a planning kit, welcome bags, an arrivals grid for many, "send guests".
@@ -2016,7 +2016,7 @@ export const DESTINATION_TASKS = [
   // The grid matters on ANY trip — the base label is arrival-neutral so a road
   // trip is not told to track flights it does not have. modeLabel restores the
   // specific wording once the host says how people are getting there.
-  { id: 'dest_t_grid', forGroup: true, target: 'arrivals', facts: ['then:arrivals-grid'], label: 'Build the arrivals/departures grid — who gets in when', when: 'T-60d',
+  { id: 'dest_t_grid', forGroup: true, target: 'arrivals', facts: [], label: 'Build the arrivals/departures grid — who gets in when', when: 'T-60d',
     modeLabel: {
       fly: 'Build the arrivals/departures grid — who’s flying in when',
       drive: 'Build the arrivals/departures grid — who’s driving in when, and roughly how long they’re on the road',

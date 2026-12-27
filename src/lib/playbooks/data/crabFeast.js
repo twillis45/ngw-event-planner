@@ -144,7 +144,7 @@ const crabFeast = {
 
   tasks: [
     { id: 't_source', target: 'crab', facts: [], milestoneId: 'cf_source', phase: 'logistics', label: 'Call a couple of crab houses/markets; ask the day\'s sizes, live vs steamed price per dozen/bushel, and whether to pre-order', when: 'T-10d' },
-    { id: 't_invite', target: 'invite', facts: ['invites-out'], milestoneId: 'cf_invite', phase: 'guest', label: 'Invite guests; note who are serious crab pickers vs kids/light eaters (it drives the count)', when: 'T-7d' },
+    { id: 't_invite', target: 'invite', facts: [], milestoneId: 'cf_invite', phase: 'guest', label: 'Invite guests; note who are serious crab pickers vs kids/light eaters (it drives the count)', when: 'T-7d' },
     { id: 't_reserve', target: 'crab', facts: [], milestoneId: 'cf_reserve', phase: 'logistics', label: 'Pre-order the crabs by size and count', when: 'T-5d' },
     // Sourcing-split tasks — the host's steam-vs-order choice reshapes what's left to do.
     { id: 't_pickup', target: 'crab', facts: [], milestoneId: 'cf_reserve', phase: 'logistics', label: 'Lock a hot pickup slot at the crab house near your start time — they steam & season, you just pick up', when: 'T-5d', whenChoice: { id: 'steam_vs_order', in: ['Order steamed for pickup'] } },

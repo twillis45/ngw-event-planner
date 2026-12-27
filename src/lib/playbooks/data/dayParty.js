@@ -76,14 +76,14 @@ const dayParty = {
     // clears on the pick, and the work is its own step on the same milestone
     // and due date, open until ticked.
     { id: 't_food', target: 'call:food', facts: ['calls-answered'], answeredBy: ['food'], milestoneId: 'dp_bookdj', phase: 'vendor', label: 'Decide the food level: passed bites and grazing, light bites only, a food truck, or catered drop-off', when: 'T-28d' },
-    { id: 't_food_lock', target: 'spread', facts: ['or:catering-moot', 'and:caterer-booked'], coversCaterer: true, factsByAnswer: { food: { 'Light passed bites + grazing table': [], 'Light bites only': [], 'Food truck': [] } }, milestoneId: 'dp_bookdj', phase: 'vendor', label: 'Lock food: confirm the food truck or caterer window, or plan the passed bites + grazing table yourself', when: 'T-28d',
+    { id: 't_food_lock', target: 'spread', facts: [], coversCaterer: true, milestoneId: 'dp_bookdj', phase: 'vendor', label: 'Lock food: confirm the food truck or caterer window, or plan the passed bites + grazing table yourself', when: 'T-28d',
       copyByAnswer: { food: {
         'Light passed bites + grazing table': 'Lock food: plan the passed bites + grazing table yourself',
         'Light bites only': 'Lock food: plan the light bites yourself',
         'Food truck': 'Lock food: confirm the food truck’s window',
         'Caterer drop-off small plates': 'Lock food: confirm the caterer’s drop-off window',
       } } },
-    { id: 't_permit', target: 'place-rules', facts: ['invites-out'], milestoneId: 'dp_permit', phase: 'logistics', label: 'Check city noise ordinance / daytime decibel + permit rules; tell the neighbors the date and end time (invite one or two)', when: 'T-21d' },
+    { id: 't_permit', target: 'place-rules', facts: [], milestoneId: 'dp_permit', phase: 'logistics', label: 'Check city noise ordinance / daytime decibel + permit rules; tell the neighbors the date and end time (invite one or two)', when: 'T-21d' },
     { id: 't_invite', target: 'invite', facts: ['invites-out'], milestoneId: 'dp_invite', phase: 'guest', label: 'Send the invite — dress code, start and end time, address, "21+ / grown folks" if applicable', when: 'T-21d' },
     { id: 't_rsvp', target: 'weather', facts: [], milestoneId: 'dp_rsvp', phase: 'guest', label: 'Confirm headcount; check the forecast + shade/rain plan; remind guests to line up a ride / rideshare', when: 'T-5d' },
     { id: 't_nonperish_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'dp_shop_nonperish', phase: 'shopping', label: 'Liquor, punch base, mixers, beer/wine, lots of water, cups, disposables, decor, photo-wall backdrop', when: 'T-3d' },

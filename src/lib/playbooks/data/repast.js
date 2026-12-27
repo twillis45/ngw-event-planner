@@ -91,10 +91,10 @@ const repast = {
   ],
 
   tasks: [
-    { id: 't_place', target: 'details', facts: ['venue-set'], milestoneId: 'rp_place', phase: 'planning', label: 'Reserve the fellowship hall (or restaurant); set the time to begin right after the burial', when: 'T-5d' },
+    { id: 't_place', target: 'details', facts: [], milestoneId: 'rp_place', phase: 'planning', label: 'Reserve the fellowship hall (or restaurant); set the time to begin right after the burial', when: 'T-5d' },
     { id: 't_accept', target: 'spread', facts: [], assignsDishes: true, milestoneId: 'rp_food', phase: 'planning', label: 'Let the church / committee carry the meal; quietly track who is bringing what so the family never has to ask', when: 'T-4d' },
     { id: 't_spread', target: 'share-invite', facts: [], milestoneId: 'rp_spread', phase: 'guest', label: 'Share the repast place and time — on the program, at the service, and by word of mouth', when: 'T-3d' },
-    { id: 't_memory', target: 'guests', facts: ['roles:photographer'], milestoneId: 'rp_memory', phase: 'planning', label: 'Set out a guest book and a few photographs; ready a quiet corner for anyone who needs a moment', when: 'T-2d' },
+    { id: 't_memory', target: 'guests', facts: [], milestoneId: 'rp_memory', phase: 'planning', label: 'Set out a guest book and a few photographs; ready a quiet corner for anyone who needs a moment', when: 'T-2d' },
     { id: 't_supplies', target: 'list', facts: [], shopClock: true, milestoneId: 'rp_supplies', phase: 'shopping', label: 'Pick up serving ware, drinks, ice, and to-go containers for the family and elders', when: 'T-1d' },
     { id: 't_setup', target: 'day', facts: [], milestoneId: 'rp_setup', phase: 'setup', label: 'Arrive early; set tables, warming, drinks, and seating so the room is ready and calm', when: 'T0 -1:30' },
     { id: 't_plates', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Make up to-go plates for the immediate family and the elders before the food goes', when: 'T0 +1:30' },
@@ -105,10 +105,10 @@ const repast = {
     { id: 't_dishes_word', target: 'spread', facts: [], milestoneId: 'rp_dishes_back', phase: 'cleanup', label: 'Thank each cook when you hand a dish back: tell them their greens went first, or that people asked who made the pound cake — that is the thanks that matters, and it costs the family nothing', when: 'T0 +2d' },
     { id: 't_food_home', target: 'list', facts: [], milestoneId: 'rp_family_food', phase: 'food', label: 'Take the packed plates to the family\'s house and put them in the refrigerator and freezer yourself — meal-sized, labeled, so a plate is a two-minute decision on a bad evening', when: 'T0 +1d' },
     { id: 't_food_travelers', target: 'none', facts: [], milestoneId: 'rp_family_food', phase: 'food', label: 'Send a plate with anyone staying at the house or driving a long way home, so the family is not feeding houseguests this week either', when: 'T0 +1d' },
-    { id: 't_keepsakes_deliver', target: 'space', facts: ['roles:photographer'], milestoneId: 'rp_keepsakes', phase: 'memory', label: 'Bring the guest book, the photographs from the memory table, and any cards or envelopes to the family together, in one box, and set it down without asking anything of them', when: 'T0 +3d' },
+    { id: 't_keepsakes_deliver', target: 'space', facts: [], milestoneId: 'rp_keepsakes', phase: 'memory', label: 'Bring the guest book, the photographs from the memory table, and any cards or envelopes to the family together, in one box, and set it down without asking anything of them', when: 'T0 +3d' },
     { id: 't_keepsakes_list', target: 'spread', facts: [], milestoneId: 'rp_keepsakes', phase: 'memory', label: 'Write down who brought food and who traveled, and put the list in the box — if the family wants to write to anyone one day, it will be there; nobody is being asked to write notes', when: 'T0 +3d' },
     { id: 't_check_in', target: 'none', facts: [], milestoneId: 'rp_check_in', phase: 'guest', label: 'Call or stop by around three weeks out, when the visitors have stopped coming and the house has gone quiet', when: 'T0 +21d' },
-    { id: 't_check_in_offer', target: 'spread', facts: ['then:food-bought'], milestoneId: 'rp_check_in', phase: 'guest', label: 'Offer one specific thing rather than "let me know if you need anything" — a grocery run Thursday, the lawn, a ride to the bank', when: 'T0 +21d' },
+    { id: 't_check_in_offer', target: 'spread', facts: [], milestoneId: 'rp_check_in', phase: 'guest', label: 'Offer one specific thing rather than "let me know if you need anything" — a grocery run Thursday, the lawn, a ride to the bank', when: 'T0 +21d' },
   ],
 
   purchases: [

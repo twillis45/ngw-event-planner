@@ -336,10 +336,12 @@ export function factsATickRecords(event, task) {
   if (!event || !task) return {};
   try {
     if (taskSatisfied(event, task)) return {};
+    // A step that asks more than the record declares `tickRecords`: her tick still records it (owner, 12/27/2026).
+    const declared = (declaredStepFor(event, task) || {}).tickRecords || [];
     for (const [key, value] of TICK_FACTS) {
       if (event[key]) continue;
       const v = value();
-      if (taskSatisfied({ ...event, [key]: v }, task)) return { [key]: v };
+      if (declared.includes(key) || taskSatisfied({ ...event, [key]: v }, task)) return { [key]: v };
     }
   } catch (_e) { /* a tick never fails on inference */ }
   return {};

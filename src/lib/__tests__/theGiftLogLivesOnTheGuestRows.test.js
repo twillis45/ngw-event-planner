@@ -6,7 +6,7 @@
 import { routeByWords } from '../__fixtures__/stepByWords';
 import { checklistRouteFor } from '../taskRoute';
 import { resolveRoute } from '../routeResolver';
-import { taskSatisfied } from '../taskEngine';
+import { taskSatisfied, effectiveDone } from '../taskEngine';
 import { playbookChecklist } from '../playbooks';
 import { giftCashTotal, thankYouGiftLine } from '../giftLog';
 import { duplicateEvent } from '../duplicateEvent';
@@ -32,10 +32,12 @@ test.each([['cash', () => CASH], ['mailed', () => ABSENT], ['go through', () => 
   expect(resolveRoute(hit.route)).toEqual({ kind: 'stage:after', focus: 'gifts' });
 });
 
-test('the cash row is done once a cash or card amount is on the log, not before', () => {
+// Owner 12/27/2026: the row also asks her to put the cash away, so an amount on the log no longer finishes it.
+test('the cash row stays open with an amount on the log; her tick closes it', () => {
   const t = { id: CASH.id, task: CASH.task };
   expect(taskSatisfied(ev({ guests: [{ name: 'Jordan Hale', rsvp: 'Yes', giftReceived: true, giftWhat: 'Card' }] }), t)).toBe(false);
-  expect(taskSatisfied(ev({ guests: [{ name: 'Jordan Hale', rsvp: 'Yes', giftReceived: true, giftCash: 100 }] }), t)).toBe(true);
+  expect(taskSatisfied(ev({ guests: [{ name: 'Jordan Hale', rsvp: 'Yes', giftReceived: true, giftCash: 100 }] }), t)).toBe(false);
+  expect(effectiveDone(ev(), { ...t, done: true })).toBe(true);
   // An amount on a row the host un-marked as a gift is not on the log.
   expect(taskSatisfied(ev({ guests: [{ name: 'Jordan Hale', rsvp: 'Yes', giftReceived: false, giftCash: 100 }] }), t)).toBe(false);
 });

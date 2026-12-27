@@ -469,7 +469,7 @@ const watchParty = {
     { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Pack leftovers, bag trash + recycling (cans/bottles), wipe surfaces, run the dishwasher', when: 'T0 +4:00' },
     // Multi-day tournament format only, and only once the host says this is
     // more than one sitting — a repeatable list, not a re-invented one each time.
-    { id: 't_repeatable_list', target: 'list', facts: ['then:food-bought'], milestoneId: 'wp_invite', phase: 'shopping', label: 'Set up a repeatable shopping list — you\'re hosting this again, not once, so build a list you can restock quickly rather than one big shop', when: 'T-7d', whenChoice: { id: 'tourney_span', in: ['A few key games', 'Following the whole run'] } },
+    { id: 't_repeatable_list', target: 'list', facts: [], milestoneId: 'wp_invite', phase: 'shopping', label: 'Set up a repeatable shopping list — you\'re hosting this again, not once, so build a list you can restock quickly rather than one big shop', when: 'T-7d', whenChoice: { id: 'tourney_span', in: ['A few key games', 'Following the whole run'] } },
 
     // ── THE FIRST ADDITIVE PER-SPORT TASKS (2026-09-17, EIGHTH PASS) ─────────
     // Measured before writing any of these: 7 of the 8 tasks above are IDENTICAL
@@ -527,7 +527,7 @@ const watchParty = {
     { id: 't_continuous_reset', target: 'list', facts: [], milestoneId: 'wp_setup', phase: 'food', label: 'Put out more glasses and plates than you think you need — coverage runs for hours with no break to reset in, and nobody wants to be at the sink mid-match', when: 'T-1d', whenChoice: { id: 'major_event', in: FORMAT_CONTINUOUS } },
     // Wimbledon's own dress tradition, the same INVITE-time shape as Derby hats:
     // told on the day, a guest has already dressed.
-    { id: 't_wimbledon_whites', target: 'guests', facts: ['invites-out'], milestoneId: 'wp_invite', phase: 'guest', label: 'Ask for Wimbledon whites on the invite — it is the tradition, and guests need the notice to play along', when: 'T-7d', whenChoice: { id: 'major_event', in: ['Wimbledon'] } },
+    { id: 't_wimbledon_whites', target: 'guests', facts: [], milestoneId: 'wp_invite', phase: 'guest', label: 'Ask for Wimbledon whites on the invite — it is the tradition, and guests need the notice to play along', when: 'T-7d', whenChoice: { id: 'major_event', in: ['Wimbledon'] } },
 
     // BROADCAST EVENT — neither of these has a ball to watch, so the thing that
     // makes them a party has to be READY before the broadcast starts. Both point
@@ -541,7 +541,7 @@ const watchParty = {
     // Attire is an INVITE-time fact: hats are the documented expectation
     // (kentuckyderby.com's own at-home hosting guidance), and a guest told on
     // the day has already got dressed. That timing is the whole point.
-    { id: 't_derby_attire', target: 'guests', facts: ['invites-out'], milestoneId: 'wp_invite', phase: 'guest', label: 'Put the dress code on the invite — hats are the tradition, and guests need the notice to play along', when: 'T-7d', whenChoice: { id: 'major_event', in: ['Kentucky Derby'] } },
+    { id: 't_derby_attire', target: 'guests', facts: [], milestoneId: 'wp_invite', phase: 'guest', label: 'Put the dress code on the invite — hats are the tradition, and guests need the notice to play along', when: 'T-7d', whenChoice: { id: 'major_event', in: ['Kentucky Derby'] } },
     // The pool is the documented way a room stays in it across an all-day card:
     // the Derby is about two minutes at the end of a 14-race day, so without
     // something to hold them the room drifts until post time. Drawing horses

@@ -9,7 +9,7 @@
 import { routeByWords } from '../__fixtures__/stepByWords';
 import { checklistRouteFor } from '../taskRoute';
 import { resolveRoute } from '../routeResolver';
-import { taskSatisfied } from '../taskEngine';
+import { taskSatisfied, effectiveDone } from '../taskEngine';
 import { playbookChecklist } from '../playbooks';
 // INPUTS ONLY changed (six root causes, cause 1, part 2): the row is passed
 // with its id, the way the app identifies it; its step's declared facts, not
@@ -34,12 +34,14 @@ describe.each(ROWS)('%s: the album row', (type, re) => {
     expect(resolveRoute(hit.route)).toEqual({ kind: 'stage:after', focus: 'album', anchor: 'Photo album link' });
   });
 
-  test('a saved album link is the step done; nothing, or a half-typed link, is not', () => {
+  // Owner 12/27/2026: the row asks her to SHARE the pictures, which a saved link does not prove. Her tick closes it.
+  test('a saved album link does not finish the step; her tick does', () => {
     const t = { id: r.id, task: r.task };
     expect(taskSatisfied(ev(type), t)).toBe(false);
     expect(taskSatisfied(ev(type, { albumUrl: 'photos.app.goo.gl/abc' }), t)).toBe(false);
     expect(taskSatisfied(ev(type, { albumUrl: '   ' }), t)).toBe(false);
-    expect(taskSatisfied(ev(type, { albumUrl: 'https://photos.app.goo.gl/abc' }), t)).toBe(true);
+    expect(taskSatisfied(ev(type, { albumUrl: 'https://photos.app.goo.gl/abc' }), t)).toBe(false);
+    expect(effectiveDone(ev(type), { ...t, done: true })).toBe(true);
   });
 });
 

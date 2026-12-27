@@ -245,14 +245,14 @@ const sweet16 = {
   ],
 
   tasks: [
-    { id: 't_budget', target: 'money', facts: ['budget-set'], milestoneId: 'lock_date_venue', phase: 'plan', label: 'Set a budget and confirm it with the birthday teen', when: 'T-90d' },
+    { id: 't_budget', target: 'money', facts: [], milestoneId: 'lock_date_venue', phase: 'plan', label: 'Set a budget and confirm it with the birthday teen', when: 'T-90d' },
     { id: 't_venue_walk', target: 'place-notes', facts: [], milestoneId: 'lock_date_venue', phase: 'plan', label: 'Tour venue/hall: capacity, power for DJ, parking, restrooms, curfew', when: 'T-88d',
       copyByAnswer: { music_source: { 'Self-run playlist + rented PA/lights': 'Tour venue/hall: capacity, power for the PA and lights, parking, restrooms, curfew' } } },
     { id: 't_dj_brief', target: 'vendors', facts: [], milestoneId: 'book_dj', phase: 'plan', label: 'Brief DJ on theme, must-play/do-not-play list, MC duties, grand entrance song', when: 'T-84d',
       // A self-run playlist has no DJ to brief (owner, 11/21/2026); the floor,
       // the entrance and the venue walk are still work, and say so without one.
       whenChoice: { id: 'music_source', not: ['Self-run playlist + rented PA/lights'] } },
-    { id: 't_guestlist', target: 'guests', facts: ['guest-count'], milestoneId: 'theme_invites', phase: 'plan', label: 'Build guest list with parent contacts; note adult-to-teen ratio', when: 'T-40d' },
+    { id: 't_guestlist', target: 'guests', facts: [], milestoneId: 'theme_invites', phase: 'plan', label: 'Build guest list with parent contacts; note adult-to-teen ratio', when: 'T-40d' },
     { id: 't_invites', target: 'invite', facts: ['invites-out'], milestoneId: 'theme_invites', phase: 'plan', label: 'Send invitations with RSVP date, drop-off/pickup times, and no-alcohol note', when: 'T-35d' },
     { id: 't_decor_order', target: 'list', facts: [], milestoneId: 'book_photo_booth', phase: 'plan', label: 'Order themed decor, balloon arch, backdrop, and favors', when: 'T-30d' },
     { id: 't_social', target: 'hashtag', facts: [], milestoneId: 'book_photo_booth', phase: 'plan', label: 'Set up the social moment: custom hashtag + photo-booth frame/filter', when: 'T-28d' },
@@ -260,7 +260,7 @@ const sweet16 = {
     // clears on the pick, and the work is its own step on the same milestone
     // and due date, open until ticked.
     { id: 't_menu', target: 'call:food_menu', facts: ['calls-answered'], answeredBy: ['food_menu'], milestoneId: 'confirm_catering', phase: 'plan', label: 'Decide what food you’re serving', when: 'T-14d' },
-    { id: 't_menu_order', target: 'spread', facts: ['or:dietary-noted', 'deposits-paid'], milestoneId: 'confirm_catering', phase: 'plan', label: 'Finalize menu, count dietary needs, place food order/deposit', when: 'T-14d' },
+    { id: 't_menu_order', target: 'spread', facts: [], tickRecords: ['dietaryNoted'], milestoneId: 'confirm_catering', phase: 'plan', label: 'Finalize menu, count dietary needs, place food order/deposit', when: 'T-14d' },
     { id: 't_chaperones', target: 'assign', facts: [], milestoneId: 'finalize_headcount', phase: 'plan', label: 'Confirm chaperones, assign door + bar + floor watchers, set house rules', when: 'T-7d' },
     { id: 't_timeline', target: 'build-day', facts: [], milestoneId: 'finalize_headcount', phase: 'plan', label: `Write ${THE_SCHEDULE}: arrivals, entrance, dinner, dance, cake, send-off`, when: 'T-7d' },
     { id: 't_shop', target: 'list', facts: ['then:food-bought'], shopClock: true, milestoneId: 'shop_perishables', phase: 'prep', label: 'Buy mocktail mixers, soda, ice, cake, and fresh garnishes', when: 'T-1d' },

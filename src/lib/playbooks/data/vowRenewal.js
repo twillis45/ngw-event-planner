@@ -83,7 +83,7 @@ const vowRenewal = {
   tasks: [
     { id: 't_officiant', target: 'vendors', facts: [], milestoneId: 'vr_officiant', phase: 'ceremony', label: 'Book the officiant/celebrant (or confirm the friend/family member who will lead) and share the renewal vision', when: 'T-49d' },
     { id: 't_invite', target: 'invite', facts: ['invites-out'], milestoneId: 'vr_invite', phase: 'guest', label: 'Send invite with date, time, ceremony+reception location(s), dietary/accessibility/travel ask, RSVP-by', when: 'T-49d' },
-    { id: 't_photog', target: 'vendors', facts: ['roles:photographer+baker'], milestoneId: 'vr_photographer', phase: 'memory', label: 'Book photographer; agree the coverage window (ceremony + toast + cake) and a shot list', when: 'T-45d' },
+    { id: 't_photog', target: 'vendors', facts: [], milestoneId: 'vr_photographer', phase: 'memory', label: 'Book photographer; agree the coverage window (ceremony + toast + cake) and a shot list', when: 'T-45d' },
     { id: 't_writevows', target: 'open-day', facts: [], milestoneId: 'vr_vows', phase: 'ceremony', label: 'Each partner writes their vows; choose any reading(s) + assign a reader; finalize the ceremony order with the officiant', when: 'T-35d' },
     // Split in two (owner, 11/21/2026), like Reunion's food step: the call
     // clears on the pick, and the work is its own step on the same milestone
@@ -99,7 +99,7 @@ const vowRenewal = {
     { id: 't_prep', target: 'none', facts: [], milestoneId: 'vr_prep', phase: 'food', label: 'Make-ahead food, prep platters, label serving dishes; assemble the arch/backdrop and test it stands', when: 'T-1d evening' },
     { id: 't_runorder', target: 'build-day', facts: [], milestoneId: 'vr_prep', phase: 'ceremony', label: `Write ${THE_SCHEDULE}: seat guests, processional, vows + readings, ring/keepsake, pronouncement, toast, eat, cake`, when: 'T-1d evening' },
     { id: 't_setceremony', target: 'day', facts: [], milestoneId: 'vr_setup', phase: 'setup', label: 'Set ceremony chairs (~1:1) in rows with an aisle, place the arch/backdrop + florals, mark the processional path', when: 'T0 afternoon' },
-    { id: 't_setreception', target: 'day', facts: ['roles:baker'], milestoneId: 'vr_setup', phase: 'setup', label: 'Set reception tables/stations, seating, cake table, the guest-book table with pen, and signage', when: 'T0 afternoon' },
+    { id: 't_setreception', target: 'day', facts: [], milestoneId: 'vr_setup', phase: 'setup', label: 'Set reception tables/stations, seating, cake table, the guest-book table with pen, and signage', when: 'T0 afternoon' },
     { id: 't_chill', target: 'day', facts: [], milestoneId: 'vr_setup', phase: 'beverage', label: 'Chill whites + champagne 2-3h ahead; build the bar/drinks station + ice', when: 'T0 -3h' },
     { id: 't_music', target: 'day', facts: [], milestoneId: 'vr_setup', phase: 'setup', label: 'Set up + test the processional + reception music and a speaker; queue the entrance track', when: 'T0 -2h' },
     { id: 't_clean_pre', target: 'day', facts: [], milestoneId: 'vr_setup', phase: 'cleanup', label: 'Pre-clean: empty dishwasher, clear sink, stage a bus tub + trash/recycling station', when: 'T0 -2h' },
