@@ -62,6 +62,14 @@ const inPlate = async (loc, what) => {
   expect(r.x - pl.x, what + ' inset on the left').toBeGreaterThanOrEqual(10); expect(pl.right - r.right, what + ' inset on the right').toBeGreaterThanOrEqual(10); expect(r.y - pl.y, what + ' inset at the top').toBeGreaterThanOrEqual(10);
   return pl;
 };
+// Owner 12/27/2026: on the upright iPad, the Messages and Calendar titles sit ABOVE the plate, like every other page's name, left edge with it.
+const abovePlate = async (title, pl, what) => {
+  expect(pl, what + ' has a plate under it').not.toBeNull();
+  const r = await rect(title);
+  expect(r.bottom, what + ' sits above the plate (owner 12/27/2026)').toBeLessThanOrEqual(pl.y + 1);
+  expect(Math.abs(r.x - pl.x), what + ' lines up with the plate\'s left edge (owner 12/27/2026)').toBeLessThanOrEqual(1);
+  expect(r.right, what + ' ends inside the plate on the right').toBeLessThanOrEqual(pl.right + 1);
+};
 for (const vp of [A, B]) {
   test('After before the day at ' + vp.name + ': the title and its lines in one plate across the screen, nothing left beside a dead column', async ({ page }) => {
     await boot(page, vp);
@@ -130,7 +138,7 @@ const PARTS = [
   { name: 'Calls', open: '[data-yp-section="decisions"]', head: '.gk .partpage .parthero .fig' },
   { name: 'Checklist', open: '[data-yp-section="tasks"]', head: '.gk .partpage .parthero .fig' },
   { name: 'Risks', open: '[data-yp-section="risks"]', head: '.gk .partpage .parthero .fig' },
-  { name: 'Messages', open: '[data-yp-section="messages"]', head: '.gk[data-guests-kit] .view h1.lt' },
+  { name: 'Messages', open: '[data-yp-section="messages"]', head: '.gk[data-guests-kit] .view h1.lt', above: true },
   { name: 'Split', open: '[data-yp-section="split"]', head: '.sheet [data-cost-split] [data-section-headline]' },
 ];
 // a raised card narrower than the plate with nothing beside it: the dead column the reviewers measured (Date's 493px card in a 756px page)
@@ -152,11 +160,12 @@ const underTheDock = (page) => page.evaluate(() => { const dock = document.query
     if (cx < d.left || cx > d.right || cy < d.top || cy > d.bottom) return false; const top = document.elementFromPoint(cx, cy); return !!top && !!top.closest('[data-shell-tabs]'); }).map((el) => el.textContent.trim().slice(0, 24)); });
 for (const vp of [A, B]) {
   for (const pt of PARTS) {
-    test(pt.name + ' at ' + vp.name + ': the headline inside ONE plate across the screen, no card beside a dead column, 44px keys, nothing under the dock at the end', async ({ page }) => {
+    test(pt.name + ' at ' + vp.name + (pt.above ? ': its title above the plate, the plate across the screen, no card' : ': the headline inside ONE plate across the screen, no card') + ' beside a dead column, 44px keys, nothing under the dock at the end', async ({ page }) => {
       await boot(page, vp);
       await openPart(page, pt.open);
       const head = page.locator(pt.head).first(); await expect(head).toBeVisible();
-      const pl = await inPlate(head, 'the headline');
+      const pl = pt.above ? await plateOf(head) : await inPlate(head, 'the headline');
+      if (pt.above) await abovePlate(head, pl, 'the title');
       expect(pl.w, 'the plate spans the screen').toBeGreaterThanOrEqual(vp.width * 0.85);
       expect(await page.locator('.gk .view > .partpage').evaluateAll((els) => els.filter((el) => el.getClientRects().length && getComputedStyle(el).boxShadow !== 'none').length), 'no plate inside the column\'s plate (owner 12/25/2026, option A)').toBe(0);
       expect(await deadColumn(page, pl), 'a card beside a dead column').toEqual([]);
@@ -170,7 +179,7 @@ for (const vp of [A, B]) {
 
 // ── 4) THE CALENDAR, UPRIGHT: a page with its plate, not a modal sheet with the plan showing under a scrim ──
 for (const vp of [A, B]) {
-  test('the Calendar at ' + vp.name + ': it is the screen (nothing of the plan under a scrim), its title, Done and days in ONE plate across it, clear of the dock', async ({ page }) => {
+  test('the Calendar at ' + vp.name + ': it is the screen (nothing of the plan under a scrim), its title above its plate, the days in ONE plate across it, clear of the dock', async ({ page }) => {
     await boot(page, vp);
     await openPart(page, '[data-yp-section="calendar"]');
     const sheet = page.locator('.sheet:has(> .sheet-body [data-calendar])');
@@ -183,8 +192,7 @@ for (const vp of [A, B]) {
     const pl = await rect(body);
     expect(await body.evaluate((el) => getComputedStyle(el).boxShadow), 'the Calendar is a raised plate').not.toBe('none');
     expect(pl.w, 'the plate spans the screen').toBeGreaterThanOrEqual(vp.width * 0.85);
-    const title = await rect(page.locator('#sheet-title').first());
-    expect(title.x - pl.x, 'the title inside the plate').toBeGreaterThanOrEqual(10); expect(title.y - pl.y).toBeGreaterThanOrEqual(10);
+    await abovePlate(page.locator('#sheet-title').first(), pl, 'the title');
     const dock = page.locator('[data-shell-tabs]');
     if (await dock.isVisible()) { const d = await rect(dock); expect(pl.bottom, 'the plate ends clear of the dock').toBeLessThanOrEqual(d.y); }
     expect(await small(page, '.sheet:has(> .sheet-body [data-calendar])'), 'controls under 44px').toEqual([]);
