@@ -35,6 +35,8 @@ export const SERVICE_STYLES = [
 // What every caterer asks of a host, whatever the style. Not asked for a potluck.
 export const COMMON_FIELDS = ['guarantee', 'deposit', 'dietaryMatrix', 'tasting', 'leftovers'];
 
+// The tasting answers that say there will be none ('Booked' is not a tasting done).
+const NO_TASTING = ['Not offered', 'Skipping it'];
 export const STYLE_FIELDS = {
   window: { ask: 'Is the delivery window agreed?', label: 'Delivery window', options: ['Yes, a window is agreed', 'Not yet'] },
   pickupTime: { ask: 'Is the pickup time set?', label: 'Pickup time', options: ['Yes, it is set', 'Not yet'] },
@@ -55,7 +57,7 @@ export const STYLE_FIELDS = {
   guarantee: { ask: 'Is the final headcount date on the contract?', label: 'Final headcount date', options: ['Yes, I have the date', 'Not yet asked'] },
   deposit: { ask: 'Is a deposit or a minimum due?', label: 'Deposit or minimum', options: ['Deposit paid', 'Deposit due', 'No deposit or minimum'] },
   dietaryMatrix: { ask: 'Does the caterer have everyone’s food needs?', label: 'Food needs sent', options: ['Yes, the list is sent', 'Not yet', 'No one has food needs'] },
-  tasting: { ask: 'Is there a tasting?', label: 'Tasting', options: ['Booked', 'Not offered', 'Skipping it'] },
+  tasting: { ask: 'Is there a tasting?', label: 'Tasting', options: ['Booked', ...NO_TASTING] },
   leftovers: { ask: 'What happens to leftovers?', label: 'Leftovers', options: ['The caterer packs them', 'We keep them', 'We pass them on'] },
 };
 
@@ -63,6 +65,9 @@ const BY_ID = Object.fromEntries(SERVICE_STYLES.map((s) => [s.id, s]));
 export const serviceStyleRow = (id) => BY_ID[String(id || '')] || null;
 
 const picks = (event) => ((event && event.foodChoices && typeof event.foodChoices === 'object') ? event.foodChoices : {});
+
+/** True when the host answered that there is no tasting: the one reader of that answer. */
+export const tastingRuledOut = (event) => NO_TASTING.includes(picks(event)[SERVE_FIELD_PREFIX + 'tasting']);
 
 /** The style the host picked (the table row), or null. Reads the one question here, else the playbook's own style question. */
 export function serviceStyleOf(event, pb) {

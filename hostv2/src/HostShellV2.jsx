@@ -67,7 +67,7 @@ import { isSolemnEvent } from '@app/lib/solemn';
 import { heroStatusLine } from '@app/lib/heroStatusLine';
 import { heroLateSubject, heroOwedRows, numberWord, capFirst } from '@app/lib/nextStepWords';
 import { heroAskFor, heroRecord, foodCallsAsk, asksForTheVenue, asksForTheStartTime } from '@app/lib/heroAsk';
-import { RefDoors } from './Ref.jsx';   // <Ref>: copy that names a place opens it through goToSection / routeSheet below
+import { RefDoors, Ref } from './Ref.jsx';   // <Ref>: copy that names a place opens it through goToSection / routeSheet below
 import { keepPlaceOnTurn } from './keepPlaceOnTurn.js';
 import { focusLanding, landOn } from './focusLanding.js';   // the ONE landing for every go-fill-this-in CTA (scroll clear, focus, halo)
 import { landingSelectors } from './landingTargets.js'; // the ASK vocabulary — see src/lib/heroAsk.js
@@ -582,12 +582,12 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 // The host's word for the day's plan (owner: "Host doesn't use run of show language", 11/24/2026).
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
-import { neuOn, planLights, keyWord, wxShort, lateItems, lateOpens, queueLate, lateCount, partsStanding, heldToday } from './neuMode.js';
+import { neuOn, planLights, keyWord, wxShort, lateItems, lateOpens, soleLate, lateWords, queueLate, lateCount, partsStanding, heldToday } from './neuMode.js';
 import { planDoorGroups, planGroups, planLegendEntries, planLegendFull, planLegendWords, PLAN_STATES, PLAN_NEXT_MARK, heroDoorId } from './planDoors.js';
 import { PASS_DOOR, SIDEBAR_DOORS } from './planDoorIds.js';
 import NeuShellRail from './NeuShellRail.jsx';
 import { NeuDnProgress, NeuDnKicker, NeuDnKeys, NeuDnTiles } from './NeuDeskNext.jsx';
-import { calendarItems } from '@app/lib/planCalendar';
+import { calendarItems, stepItemId } from '@app/lib/planCalendar';
 import { useBxWide } from './NeuBxB.jsx';
 import { useIpadP, useOnePane } from './NeuIpadP.jsx';
 import NeuInviteStep from './NeuInviteStep.jsx';
@@ -6892,6 +6892,22 @@ export default function HostShellV2() {
   const partsLate = (() => { try { return lateCount(calendarItems(event).items, queue, event, localISO(getToday())); } catch { return 0; } })();
   // Where that late count lives, from the same Calendar list (neuMode.lateOpens): the aside names it in its words, the tile opens it.
   const partsLateTo = (() => { try { return lateOpens(calendarItems(event).items, localISO(getToday())); } catch { return 'tasks'; } })();
+  // THE ONE "N late" DOOR (owner 12/27/2026, "Build it that way"). One late item: its own control (the route the Calendar row uses; a
+  // step, its line on the checklist), else the Calendar. Several: the page that holds them (lateOpens); the Calendar opens with Past due open.
+  const lateDoor = () => {
+    const openCalendarLate = () => { setSheet({ kind: 'calendar', late: true }); focusLanding(['[data-calendar] [data-cal-late]', '[data-calendar] [data-today-group="late"]']); };
+    let items = []; try { items = calendarItems(event).items; } catch { /* no rows: the checklist */ }
+    const today = localISO(getToday());
+    const to = lateOpens(items, today);
+    const it = soleLate(items, today);
+    const task = it && it.kind === 'task' ? (event.timeline || []).find((t) => t && stepItemId(t) === it.id) : null;
+    const route = it && (task && task.id ? { tab: 'Planning', taskId: task.id } : it.route);
+    const whereOf = (k) => (refDoorRow(k) || {}).label || '';
+    const many = { to, get where() { return whereOf(to); }, go: () => (to === 'calendar' ? openCalendarLate() : goToSection(to)) };
+    if (!it) return { one: null, many };
+    const kind = route ? (resolveRoute(route) || {}).kind : null;
+    return { many, one: { words: lateWords(it), to: kind || 'calendar', get where() { return whereOf(kind || 'calendar'); }, go: () => { if (!(route && routeSheet(route))) openCalendarLate(); } } };
+  };
   const partsStands = shellRibbon ? partsStanding(shellRibbon, { late: partsLate, ask: askMode }) : null;
   // The part the hero question is about, as the ribbon marks it (NOW).
   const tallNowPart = (tallRibbon && (tallRibbon.parts.find((p) => p.now) || {}).id) || undefined;
@@ -13564,8 +13580,9 @@ export default function HostShellV2() {
       const items = calendarItems(event).items;
       // late: the rail's own count, else the late rows the plan's order lists (the same number the rail's today bead says)
       const late = lateCount(items, queue, event, today);
-      // lateTo: where `late` opens ('calendar' for a late row neither page holds). 'decisions' (Calls to make) only when the Calendar's late rows are all calls (neuMode.lateOpens reads lateItems, the list calendarLate counts); otherwise 'tasks'. NOT the same list when `late` falls back to queueLate (calendarLate is 0): that count is the plan's late asks (e.g. unbooked key vendors), lateTo is 'tasks' and the checklist does not hold them. Pre-existing gap, not changed here.
-      return { n: items.filter((i) => heldToday(i, today) && i.kind !== 'event' && !i.done && !i.setAside).length, late, lateTo: lateOpens(items, today) };
+      // one / many: the "N late" door (lateDoor). NOT the same list when `late` falls back to queueLate (calendarLate is 0): that count is the plan's late asks (e.g. unbooked key vendors), the door is the checklist and it does not hold them. Pre-existing gap, not changed here.
+      const door = lateDoor();
+      return { n: items.filter((i) => heldToday(i, today) && i.kind !== 'event' && !i.done && !i.setAside).length, late, one: door.one, many: door.many };
     } catch { return null; }
   };
   const waitingStanding = () => {
@@ -13617,7 +13634,7 @@ export default function HostShellV2() {
         {sideOpen === 'then' && calls > 0 && under('calls', 'Calls to make', calls, () => setSheet({ kind: 'decisions' }))}
         {paneToday && row({ id: 'session', icon: sectionIcon('tasks'), label: 'Today’s session', late: paneToday.late > 0,
           note: paneToday.late > 0 ? paneToday.late + ' late' : paneToday.n > 0 ? paneToday.n + ' due' : 'nothing due',
-          onClick: leave(() => goToSection(paneToday.late > 0 ? paneToday.lateTo || 'tasks' : 'tasks')) })}
+          onClick: leave(() => (paneToday.late > 0 ? (paneToday.one || paneToday.many).go() : goToSection('tasks'))) })}
         {waiting && (pieces.length
           ? row({ id: 'waiting', icon: clock, label: 'Waiting on others', note: pieces.length > 1 ? waiting.n : waiting.n + ' ' + pieces[0].word,
             open: pieces.length > 1 ? sideOpen === 'waiting' : undefined, onClick: pieces.length > 1 ? toggle('waiting') : leave(() => goToSection(pieces[0].to)) })
@@ -14711,6 +14728,8 @@ export default function HostShellV2() {
                       })}
                     </div>
                   );
+                  const sole = !dayHero && partsLate > 0 ? lateDoor().one : null;
+                  if (sole) return <p className="shell-pane-empty" data-shell-empty><Ref door={sole}>{sole.words}</Ref></p>;
                   return <p className="shell-pane-empty" data-shell-empty>{dayHero ? 'Nothing else on today’s schedule.' : (partsLate > 0 ? `${partsLate} late, in ${partsLateTo === 'decisions' ? 'Calls to make' : partsLateTo === 'calendar' ? 'your calendar' : 'your checklist'}.` : 'Nothing else is waiting.')}</p>;
                 })()}
               </>)}
@@ -19809,7 +19828,7 @@ export default function HostShellV2() {
             )}
             {sheet.kind === 'remind' && <RemindersSheet event={event} showSource={partsNew} />}
             {sheet.kind === 'calendar' && (
-              <CalendarSheet event={event} forecast={dayWx && forecastLine(dayWx) ? { date: dayWx.date, line: forecastLine(dayWx), kind: skyKind(dayWx) } : null} onOpenChecklist={(taskId) => routeSheet(typeof taskId === 'string' && taskId ? { tab: 'Planning', taskId } : { tab: 'Planning' })} onOpenRoute={(route) => routeSheet(route)} startDate={sheet.date || null}
+              <CalendarSheet event={event} forecast={dayWx && forecastLine(dayWx) ? { date: dayWx.date, line: forecastLine(dayWx), kind: skyKind(dayWx) } : null} onOpenChecklist={(taskId) => routeSheet(typeof taskId === 'string' && taskId ? { tab: 'Planning', taskId } : { tab: 'Planning' })} onOpenRoute={(route) => routeSheet(route)} startDate={sheet.date || null} openLate={!!sheet.late}
                 onToggleStep={toggleTask}
                 onOpenDate={() => setSheet({ kind: 'date' })}
                 questionsWaiting={guestQuestionsWaiting}
