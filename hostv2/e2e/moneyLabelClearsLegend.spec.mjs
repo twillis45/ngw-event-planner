@@ -22,7 +22,7 @@ for (const [w, h] of SIZES) for (const theme of ['dark', 'light']) for (const [k
     await page.locator('[data-money-card]').last().scrollIntoViewIfNeeded();
     await page.waitForTimeout(400);
     // a phone under budget draws no turned label beside the well: the legend next to it says the same (owner 12/26/2026, "Go with all five")
-    if (w < 600 && kind === 'under') { await expect(page.locator('[data-money-linelbl]')).toBeHidden(); return; }
+    if (w <= TOK.breakpoint.phoneMax && kind === 'under') { await expect(page.locator('[data-money-linelbl]')).toBeHidden(); return; }
     const m = await page.evaluate(() => {
       const box = (r) => ({ l: r.left, r: r.right, t: r.top, b: r.bottom });
       const vis = (sel) => [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').pop();
@@ -33,7 +33,7 @@ for (const [w, h] of SIZES) for (const theme of ['dark', 'light']) for (const [k
       return { lbl: lbl && box(lbl.getBoundingClientRect()), boxes: els.map(([n, e]) => [n, box(e.getBoundingClientRect())]), vw: innerWidth };
     });
     expect(m.lbl, 'the budget label is on the page').toBeTruthy();
-    const CLEAR = w >= 600 ? CLEAR_WIDE : 0;
+    const CLEAR = w > TOK.breakpoint.phoneMax ? CLEAR_WIDE : 0;
     // the label and what stands beside it share some height; the empty space between them must be at least the gutter token
     const tight = m.boxes.filter(([, b]) => b.t < m.lbl.b && m.lbl.t < b.b).map(([n, b]) => [n, Math.round((b.l >= m.lbl.r ? b.l - m.lbl.r : m.lbl.l >= b.r ? m.lbl.l - b.r : -1) * 10) / 10]).filter(([, g]) => g < CLEAR);
     expect(tight, `label ${JSON.stringify(m.lbl)}: [name, clear px] under ${CLEAR}px, or meeting`).toEqual([]);
