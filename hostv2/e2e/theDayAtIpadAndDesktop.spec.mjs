@@ -25,7 +25,9 @@ const openDay = async (page, vp, opts) => {
 };
 const css = (loc, prop) => loc.evaluate((el, p) => getComputedStyle(el)[p], prop);
 const rect = (loc) => loc.evaluate((el) => { const r = el.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; });
-const openWhole = async (page) => { await page.locator('[data-neu-day-whole]').click(); await expect(page.locator('[data-neu-whole-sheet]')).toBeVisible(); };
+const openWhole = async (page) => { await page.locator('[data-neu-day-whole]').click(); await expect(page.locator('[data-neu-whole-sheet]')).toBeVisible();
+  // moments before the one on fold under "Earlier" (owner 12/26/2026): open it, so the whole day is in front of the test
+  const fold = page.locator('[data-neu-vpd-earlier][aria-expanded="false"]'); if (await fold.count()) await fold.click(); };
 const smallControls = (page, scope) => page.locator(scope).first().evaluate((root) => [...root.querySelectorAll('button:not([tabindex="-1"]), a[href], [role="button"]')].filter((el) => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden').map((el) => { const r = el.getBoundingClientRect(); return { who: (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 28), h: Math.round(r.height), w: Math.round(r.width) }; }).filter((x) => x.h < 44 || x.w < 44));
 
 for (const vp of [D, IL, IP]) {

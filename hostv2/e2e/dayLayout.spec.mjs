@@ -71,6 +71,7 @@ for (const vp of SIZES) {
     await page.locator('[data-neu-day-whole]').click();
     const sheet = page.locator('[data-neu-whole-sheet]');
     await expect(sheet).toBeVisible();
+    await sheet.locator('[data-neu-vpd-earlier]').click();   // moments before the one on fold (12/26/2026)
     await expect(sheet.locator('[data-neu-vpd-row]')).toHaveCount(17);
     expect(await sheet.locator('.neu-vpd-row-t').evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth).length), 'names wrap').toBe(0);
     expect(await reachable(sheet.locator('[data-neu-whole-close]')), 'Close is under the finger').toBe(true);

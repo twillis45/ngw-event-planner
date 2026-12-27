@@ -284,3 +284,21 @@
 [data-neu] .neu-vp-day-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
 [data-neu] .neu-vp-item{ margin:0 0 var(--neu-sp-gapTight); }
 
+/* ─── THE WHOLE DAY CAN BE CHANGED (owner 12/26/2026): tick, time, moment, grip on one line; every key a finger wide ─── */
+[data-neu] .neu-vpd-hint{ margin:0; font-size:var(--neu-ty-small); color:var(--neu-c-muted); }
+[data-neu][data-neu] .neu-whole-sheet .neu-vpd-line{ display:grid; grid-template-columns:var(--neu-sz-tapMin) auto minmax(0, 1fr) var(--neu-sz-tapMin); align-items:center; column-gap:var(--neu-sp-gapTight); }
+[data-neu] :is(.neu-vpd-tick, .neu-vpd-grip, .neu-vpd-row-at, .neu-vpd-earlier){ border:0; background:none; font:inherit; color:inherit; cursor:pointer; min-height:var(--neu-sz-tapMin); padding:0; }
+[data-neu] :is(.neu-vpd-tick, .neu-vpd-grip){ display:flex; align-items:center; justify-content:center; min-width:var(--neu-sz-tapMin); }
+[data-neu] .neu-vpd-grip{ touch-action:none; cursor:grab; color:var(--neu-c-muted); }
+[data-neu][data-neu] .neu-whole-sheet button.neu-vpd-row-at{ display:flex; flex-direction:column; justify-content:center; align-items:flex-start; min-width:var(--neu-sz-tapMin); color:var(--neu-c-accentInk); font-size:var(--neu-ty-small); font-variant-numeric:tabular-nums; }
+[data-neu] .neu-vpd-now{ color:var(--neu-c-ink2); }
+[data-neu] .neu-vpd-edit{ min-height:var(--neu-sz-tapMin); max-width:var(--neu-sz-tap); box-sizing:content-box; }
+[data-neu] .neu-vpd-earlier{ display:flex; align-items:center; gap:var(--neu-sp-gapTight); width:100%; }
+[data-neu] .neu-vpd-earlier-n{ margin-left:auto; font-size:var(--neu-ty-small); color:var(--neu-c-muted); }
+[data-neu][data-neu] .neu-whole-sheet .neu-vpd-line.is-dragged{ color:var(--neu-c-muted); }
+[data-neu][data-neu] .neu-whole-sheet .neu-vpd-line.is-over{ box-shadow:var(--neu-press); }
+[data-neu] .neu-vpd-hint + .neu-vp-day-scroll{ margin-top:0; padding-top:0; }
+/* the confirmation stands at the foot of the screen, over the open list, on every shell */
+[data-neu][data-neu][data-neu]:has([data-neu-live-day]):has(.neu-whole-sheet) .toast{ position:fixed; top:auto; left:var(--neu-sp-gap); right:var(--neu-sp-gap); bottom:var(--neu-sp-gap); max-width:var(--neu-sz-measure); margin-inline:auto; transform:none; animation-name:toastin-corner; }
+/* the confirmation never lies on the list's last rows */
+[data-neu][data-neu]:has([data-neu-live-day]):has(.toast) .neu-whole-sheet{ padding-bottom:calc(var(--neu-sz-dockH) * 2 + var(--neu-sp-pad)); }

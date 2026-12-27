@@ -537,6 +537,20 @@ export default function DayPage(props) {
     if (!solemn && openCues.length === 1) feedback('magic');
     return true;
   };
+  // ONE GRIP (the agenda's and the whole-day list's): drag a row onto another, or nudge it with the arrow keys.
+  const gripProps = (id) => ({
+    onKeyDown: (e) => { if (e.key === 'ArrowUp') { e.preventDefault(); rosNudge(id, -1); } if (e.key === 'ArrowDown') { e.preventDefault(); rosNudge(id, 1); } },
+    onPointerDown: (e) => { e.preventDefault(); try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* capture is best-effort */ } setRosDragId(id); setRosOverId(id); },
+    onPointerMove: (e) => { if (!rosDragId) return; const over = rosRowFromPoint(e.clientX, e.clientY); if (over) setRosOverId(over); },
+    onPointerUp: () => { if (rosDragId && rosOverId && rosDragId !== rosOverId) moveRosRow(rosDragId, rosOverId); setRosDragId(null); setRosOverId(null); },
+    onPointerCancel: () => { setRosDragId(null); setRosOverId(null); },
+  });
+  // A tick in the list is a Done; a ticked one opens again. Both say so and offer Undo.
+  const tickRow = (r, isDone) => {
+    if (!isDone) { markDone(r); return; }
+    patchEvent(cueReopenEdit(event, r.id).patch, 'Not done yet: ' + (r.segment || 'this step') + '.');
+  };
+  const timeRow = (r, time) => writeRosCue(r.id, { time }, time ? (r.segment || 'This moment') + ' — ' + fmt12h(time) + ' on the schedule.' : (r.segment || 'This moment') + ' — time cleared.');
   // Done acts on the moment the screen shows (the dial's, when she has turned it), then comes back to now.
   const shownCue = () => ros[liveIdx == null ? neuNowIdx() : liveIdx] || null;
   const markShownDone = () => { if (markDone(shownCue())) setLiveIdx(null); };
@@ -612,6 +626,7 @@ export default function DayPage(props) {
             <button type="button" className="neu-more-close" data-neu-whole-close autoFocus onClick={close}>Close</button>
           </div>
           <NeuDayList ros={ros} done={event.rosDone || {}} shown={liveIdx == null ? nowIdx : liveIdx} nowIdx={nowIdx} nowMin={nowMin} minsOf={cueMins} fmt12h={fmt12h}
+            clock24={clock24} onTick={tickRow} onTime={timeRow} gripProps={gripProps} dragId={rosDragId} overId={rosOverId}
             onPick={(i) => { setLiveIdx(i === nowIdx ? null : i); close(); }} />
         </div>
       </>
@@ -1320,26 +1335,8 @@ export default function DayPage(props) {
                               per the no-dingbat rule; rows without ids stay read-only. */}
                           {r.id ? (
                             <button type="button" className="mini" aria-label={'Move ' + String(r.segment || 'this moment')}
-                              style={{ touchAction: 'none', cursor: 'grab', padding: '4px 8px', minHeight: 0, lineHeight: 1 }}
-                              onKeyDown={(e) => { if (e.key === 'ArrowUp') { e.preventDefault(); rosNudge(r.id, -1); } if (e.key === 'ArrowDown') { e.preventDefault(); rosNudge(r.id, 1); } }}
-                              onPointerDown={(e) => {
-                                e.preventDefault();
-                                try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* capture is best-effort */ }
-                                setRosDragId(r.id); setRosOverId(r.id);
-                              }}
-                              onPointerMove={(e) => {
-                                if (!rosDragId) return;
-                                const id = rosRowFromPoint(e.clientX, e.clientY);
-                                if (id) setRosOverId(id);
-                              }}
-                              onPointerUp={() => {
-                                if (rosDragId && rosOverId && rosDragId !== rosOverId) moveRosRow(rosDragId, rosOverId);
-                                setRosDragId(null); setRosOverId(null);
-                              }}
-                              onPointerCancel={() => { setRosDragId(null); setRosOverId(null); }}>
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ display: 'block' }} aria-hidden="true">
-                                <path d="M4 9h16M4 15h16" />
-                              </svg>
+                              style={{ touchAction: 'none', cursor: 'grab', padding: '4px 8px', minHeight: 0, lineHeight: 1 }} {...gripProps(r.id)}>
+                              <Glyph name="grip" size={14} />
                             </button>
                           ) : null}
                         </div>
