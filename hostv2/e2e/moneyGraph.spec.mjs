@@ -513,3 +513,15 @@ for (const w of [360, 390, 430]) test(`the legend's names and Spent so far share
   expect(names.length).toBeGreaterThan(0);
   for (const n of names) expect(Math.abs(n - spent), `name at ${n}, Spent so far at ${spent}`).toBeLessThanOrEqual(0.5);
 });
+
+// at 1024-1279 the legend's column is narrow: a name never runs into its figure (MONEY2 review, 12/27/2026)
+for (const [kind, plan] of Object.entries(SCEN)) test(`the legend's names meet no figure at 1024 (${kind})`, async ({ page }) => {
+  await open(page, 1024, 'dark', plan, 768);
+  const hits = await page.evaluate(() => [...document.querySelectorAll('[data-leg-band]')].filter((row) => row.getClientRects().length).flatMap((row) => {
+    const rects = (e) => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()]; };
+    const n = rects(row.querySelector(':scope > span')), a = rects(row.querySelector(':scope > b'));
+    return n.some((x) => a.some((y) => x.left < y.right - 0.5 && y.left < x.right - 0.5 && x.top < y.bottom - 0.5 && y.top < x.bottom - 0.5)) ? [row.getAttribute('data-leg-band')] : [];
+  }));
+  expect(await page.locator('[data-leg-band]').count()).toBeGreaterThan(0);
+  expect(hits).toEqual([]);
+});

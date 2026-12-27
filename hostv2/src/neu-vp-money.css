@@ -189,6 +189,11 @@
   [data-neu][data-neu] .neu-wq-legbelow{ margin-top:var(--neu-sp-gap); }
   [data-neu][data-neu] .neu-wq-legbelow .neu-vp-leg{ height:auto; }
 }
+/* 1024-1279: the legend's column is too narrow for a name and its figure side by side; the figure stands under the name */
+@media (min-width:1024px) and (max-width:1279px){
+  [data-neu][data-neu] .neu-vp-cols[data-vp="money"] .neu-vp-band{ display:grid; grid-template-columns:auto minmax(0, 1fr); column-gap:var(--neu-sp-gap); row-gap:0; }
+  [data-neu][data-neu] .neu-vp-cols[data-vp="money"] .neu-vp-band > b{ grid-column:2; justify-self:start; }
+}
 [data-neu][data-neu] .neu-wq-note{ margin:var(--neu-sp-gap) 0 0; font-size:var(--neu-ty-label); line-height:1.45; color:var(--neu-c-muted); }
 [data-neu][data-neu] .neu-wq-waysfoot{ margin-top:var(--neu-sp-gap); }
 /* the over-budget headline carries an amber lamp in both themes: in the light, where a warning is never coloured text (plain ink, the depth look's rule), the lamp is how the state shows */
