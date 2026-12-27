@@ -13,8 +13,10 @@ describe('where the late count opens', () => {
     expect(lateOpens([row('vendor')], '2026-12-26')).toBe('calendar');
     expect(lateOpens([row('task'), row('money')], '2026-12-26')).toBe('calendar');
   });
-  it('steps, or steps and calls: the checklist; calls alone: Calls to make', () => {
-    expect(lateOpens([row('task'), row('call')], '2026-12-26')).toBe('tasks');
+  // Owner, 12/26/2026: only steps go to the checklist, only calls to Calls to make; a mix is on neither page, so the Calendar.
+  it('steps alone: the checklist; calls alone: Calls to make; steps and calls: the Calendar', () => {
+    expect(lateOpens([row('task'), row('task')], '2026-12-26')).toBe('tasks');
+    expect(lateOpens([row('task'), row('call')], '2026-12-26')).toBe('calendar');
     expect(lateOpens([row('call')], '2026-12-26')).toBe('decisions');
     expect(lateOpens([], '2026-12-26')).toBe('tasks');
   });
@@ -48,5 +50,15 @@ describe('the one late row and its words', () => {
     expect(lateWords(row({ label: 'Caterer: Tasting complete', what: 'Tasting complete', whom: 'Caterer' }))).toBe('1 late: Tasting complete, Caterer.');
     expect(lateWords(row({ what: 'Balance due', whom: 'Hearthstone Catering Co.' }))).toBe('1 late: Balance due, Hearthstone Catering Co.');
     expect(lateWords(row({ kind: 'task', label: 'Order the pies' }))).toBe('1 late: Order the pies.');
+  });
+});
+
+// The rail's "N late" bead is a late door too (owner, 12/26/2026): every rail the shell draws hands it the same one.
+describe('every rail the shell draws takes the late door', () => {
+  it('each NeuShellRail passes onLate', () => {
+    const shell = readFileSync(resolve(__dirname, '..', 'src', 'HostShellV2.jsx'), 'utf8');
+    const rails = shell.split('\n').filter((l) => l.includes('<NeuShellRail '));
+    expect(rails.length).toBeGreaterThan(0);
+    for (const l of rails) expect(l).toContain('onLate={openLateBead}');
   });
 });

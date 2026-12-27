@@ -202,3 +202,19 @@ for (const [w, h] of [[1180, 820], [820, 1180]]) {
     await expect(card.getByRole('button', { name: 'Mark proof on file' })).toBeVisible();
   });
 }
+
+// ─── THE TODAY BEAD IS A LATE DOOR (review 3, 12/27/2026) ────────────────────
+// One late item: the bead opens what resolves it, like the tile and the sentence. Several: the Calendar (tested above with TWO).
+const todayBead = (page) => page.locator('[data-neu-rail-b].is-today').filter({ hasText: '1 late', visible: true }).first();
+test('one late payment: the today bead opens the payment section', async ({ page }) => {
+  await seed(page, PLAN({ date: dateIn(200), vendors: [caterer({ cost: 900, payDueDate: dateIn(-3), balancePaid: false })] }), 1180, 820);
+  await todayBead(page).click();
+  await expect(page.locator('[id="v-paydue-v1"], [id="v-cost-v1"]').first()).toBeInViewport();
+  await expect(page.locator('[data-calendar]').filter({ visible: true })).toHaveCount(0);
+});
+test('one late step: the today bead opens that step on the checklist', async ({ page }) => {
+  await seed(page, PLAN({ date: dateIn(200), timeline: [{ id: 't1', task: 'Order the pies', leadDays: -210 }, { id: 't2', task: 'Set the table', leadDays: 0 }] }), 1180, 820);
+  await todayBead(page).click();
+  await expect(partTitle(page)).toContainText(/Order the pies|Your checklist/);
+  await expect(page.locator('[data-calendar]').filter({ visible: true })).toHaveCount(0);
+});
