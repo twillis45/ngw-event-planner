@@ -547,3 +547,12 @@ test('the money page at the phone breakpoint is the phone’s, one past it is no
   await open(page, TOK.breakpoint.phoneMax + 1, 'dark', SCEN.under, 900);
   expect(Math.round((await box(page, '[data-money-wq]')).r - (await box(page, '[data-money-wq]')).l)).toBe(TOK.size.wellW);
 });
+
+// THE REASON ON A WAY-BACK KEY IS SHOWN WHOLE (owner 12/27/2026, MONEY4 review item A: never ending in an ellipsis, 601 up included)
+for (const w of [601, 768, 820, 1024, 1180, 1280, 1440]) for (const [name, plan] of [['standard names', SCEN.over], ['a long vendor name', OVERLONG]]) test(`a way-back reason is shown whole at ${w} (${name})`, async ({ page }) => {
+  await open(page, w, 'dark', plan);
+  const g = await page.evaluate(() => [...document.querySelectorAll('.neu-wq-way small')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().width > 2)
+    .map((e) => ({ t: e.textContent, clamp: getComputedStyle(e).webkitLineClamp, over: getComputedStyle(e).textOverflow, cut: e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1 })));
+  expect(g.length, 'the keys give their reason').toBeGreaterThan(0);
+  expect(g.filter((r) => r.cut || r.clamp !== 'none' || r.over === 'ellipsis').map((r) => r.t)).toEqual([]);
+});
