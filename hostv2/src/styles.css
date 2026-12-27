@@ -3706,6 +3706,9 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .vd-link:disabled{opacity:.6; cursor:wait}
 /* A key beside a line of text keeps its own width: the line wraps, never the key's words. */
 .line > .vd-link{ flex-shrink:0; }
+/* The insurance sentence takes the spare width; under 16ch beside its keys, the keys take their own row. */
+.line[id^="v-coi-"] > .vc-detail{ flex:999 1 16ch; min-width:0; }
+.coi-keys{ display:flex; flex-wrap:wrap; flex:1 0 auto; max-width:100%; gap:var(--sp-3); }
 /* A line break inside a wrapping row: the control after it starts a new line at its own width (cohesion rule 3). */
 .vd-line-break{flex:0 0 100%; height:0}
 .vd-send{margin:var(--sp-1) 0 var(--sp-4)}

@@ -90,11 +90,10 @@
 [data-neu][data-neu] .vcard.open [data-vgroup="papers"] [data-vaction="coi"],
 [data-neu][data-neu] .vcard.open [data-vgroup="papers"] [data-vaction="contract"] .vd-link{ min-height:48px; }
 [data-neu][data-neu] .vcard.open [data-vgroup="papers"] .vd-extract-flag{ color:var(--neu-c-ink); }
-/* insurance: the line, then its two keys side by side (Mark asked | Not needed); its word stays ink (red is kept for removal) */
+/* insurance: the line, then its two keys side by side (Mark asked | Not needed), on their own row when the card is narrow; its word stays ink (red is kept for removal) */
 [data-neu][data-neu] .vcard.open [data-vgroup="papers"] [id^="v-coi-"]{ gap:12px; margin:8px 0; }
 [data-neu][data-neu][data-neu] .vcard.open [data-vgroup="papers"] [id^="v-coi-"] > .of{ color:var(--neu-c-ink2) !important; }
-[data-neu][data-neu] .vcard.open [data-vgroup="papers"] [id^="v-coi-"] > .vc-detail{ flex:1 1 100%; }
-[data-neu][data-neu] .vcard.open [data-vgroup="papers"] [id^="v-coi-"] > .vd-link{ flex:1 1 0; min-width:0; justify-content:center; text-align:center; }
+[data-neu][data-neu] .vcard.open [data-vgroup="papers"] [data-neu][data-neu] .vcard.open [data-vgroup="papers"] [id^="v-coi-"] .vd-link{ flex:1 0 auto; justify-content:center; text-align:center; }
 
 /* ── the ⋯ key in the card's head (HR5–HR8) ── */
 [data-neu][data-neu] .vcard.open .vc-head{ position:relative; }

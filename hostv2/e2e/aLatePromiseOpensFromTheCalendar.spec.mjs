@@ -225,8 +225,8 @@ test('one late step: the today bead opens that step on the checklist', async ({ 
 });
 
 // ─── A KEY BESIDE A LONG LINE STAYS ON ONE LINE (12/27/2026) ─────────────────
-// The proof line is long; the keys sharing a row with it (and every row on the card) were squeezed to three lines.
-for (const [w, h] of [[390, 844], [1440, 900]]) {
+// Every row key on the vendor card, the insurance pair included: "Mark asked" and "Not needed" were held to equal thirds and broke in two.
+for (const [w, h] of [[320, 700], [390, 844], [820, 1180], [1440, 900]]) {
   test(`the vendor card's row keys keep their words on one line at ${w}x${h}`, async ({ page }) => {
     await seed(page, PLAN({ type: 'Retirement Party', date: dateIn(5), foodChoices: { serve_dietaryMatrix: 'Yes, the list is sent' },
       vendors: [{ id: 'v1', name: 'Test Caterer', category: 'Catering', status: 'Contracted', contractSigned: true, contractUrl: 'https://example.com/contract.pdf' }] }), w, h);
@@ -234,13 +234,24 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     const all = cal.locator('[data-cal-late-more]'); if (await all.count()) await all.click();
     await cal.getByRole('button', { name: 'Test Caterer: Allergy / dietary list' }).first().click();
     await expect(page.locator('[data-promise="allergy_dietary"]')).toBeInViewport();
-    // Rows of keys and text; the insurance row's pair is its own recipe (neu-hiring-card.css) and is not this rule's.
-    const lines = await page.locator('.line:not([id^="v-coi-"]) > .vd-link:visible').evaluateAll((els) => els.map((el) => {
+    await expect(page.locator('[id="v-coi-v1"] .vd-link:visible'), 'premise: the insurance pair is on the card').toHaveCount(2);
+    const lines = await page.locator('.line > .vd-link:visible, .line > .coi-keys > .vd-link:visible').evaluateAll((els) => els.map((el) => {
       const r = document.createRange(); r.selectNodeContents(el);
       return { key: el.textContent.trim(), lines: new Set([...r.getClientRects()].map((c) => Math.round(c.top))).size, clipped: el.scrollWidth > el.clientWidth };
     }));
-    expect(lines.length, 'premise: the card has keys beside its rows').toBeGreaterThan(2);
+    expect(lines.length, 'premise: the card has keys beside its rows').toBeGreaterThan(4);
     expect(lines.filter((x) => x.lines !== 1 || x.clipped)).toEqual([]);
+    // The sentence is read at a line's width, not squeezed into a column beside its keys.
+    const coi = await page.locator('[id="v-coi-v1"]').evaluate((row) => {
+      const box = (e) => e.getBoundingClientRect();
+      const [a, b] = [...row.querySelectorAll('.vd-link')].map(box);
+      const text = row.querySelector(':scope > .vc-detail');
+      return { pairOnOneRow: Math.abs(a.top - b.top) < 1, textShare: box(text).width / box(row).width, ownRow: a.top >= box(text).bottom - 1, rowW: box(row).width };
+    });
+    expect(coi.pairOnOneRow).toBe(true);
+    if (coi.rowW < 420) expect(coi.ownRow, `a ${Math.round(coi.rowW)}px row puts its keys under the sentence`).toBe(true);
+    expect(coi.textShare).toBeGreaterThan(0.45);
+    console.log('COI', w, JSON.stringify(coi));
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 'no sideways scroll').toBeLessThanOrEqual(0);
   });
 }

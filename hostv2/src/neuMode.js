@@ -143,7 +143,10 @@ export function lateOpens(items, today) {
 // The late card's words (owner, 12/27/2026): the line says what a row does, the key says what you will see. LATE_PLACE is each page in
 // the host's words, read by the sentence under the tiles too.
 export const LATE_PLACE = { calendar: 'your calendar', decisions: 'Calls to make', tasks: 'your checklist' };
-export const lateHeroLine = (count) => `${count} late. Open ${count === 1 ? 'it' : 'one'} to see what it needs.`;
+const openToSee = (count) => `Open ${count === 1 ? 'it' : 'one'} to see what it needs.`;
+export const lateHeroLine = (count) => `${count} late. ${openToSee(count)}`;
+// The card of steps before the day (owner 12/27/2026, "Approve both"), after the gate's own label ("3 steps before the day").
+export const stepsHeroLine = (label, count) => `${label.charAt(0).toUpperCase() + label.slice(1)}. ${openToSee(count)}`;
 export const lateKeyWords = (count, to) => `See ${count > 5 ? `all ${count}` : count === 1 ? 'it' : 'them'} in ${LATE_PLACE[to]}`;
 
 // ONE LATE ITEM IS NAMED (owner 12/26/2026, "Build it that way"): with exactly one, the "N late" link says '1 late: <item>, <who>.' and opens it.
