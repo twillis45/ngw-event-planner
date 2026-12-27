@@ -28,6 +28,8 @@ const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
 const SELF_PINNED = [
   // Its own viewports, 667x375 to 932x430, dark and light (a sideways phone shows whole things; 12/26/2026).
   '**/sidewaysShowsWholeThings.spec.mjs',
+  // Its own viewports, 1024x768 to 1440x900, dark and light (Your plan beside the sidebar is a compact grid; owner 12/26/2026).
+  '**/yourPlanCompactGrid.spec.mjs',
   // Its own viewports, 1024x768 to 1280x800 (Next step's Calendar column follows the rail tokens; 12/26/2026).
   '**/nextStepCalendarColumn.spec.mjs',
   // Its own viewports, 390x844 and 360x780 (no sheet name is cut; Done closes it from the back line; owner 12/26/2026).

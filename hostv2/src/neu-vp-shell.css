@@ -145,8 +145,20 @@
   grid-column:2; grid-row:1 / span 6; box-sizing:border-box; padding:var(--neu-sp-pad); border:0; border-radius:var(--neu-r-tray); background:var(--neu-c-page); box-shadow:var(--neu-raise);
 }
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] > .who-confirmed{ display:none; }
-[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-panel{ grid-template-columns:repeat(4, minmax(0, 1fr)); }
-@media (max-width:1279px){ [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-panel{ grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+/* THE COMPACT GRID (owner 12/26/2026, "Build the compact grid"): from 1024 up, size.planColsD keys across from 1280 and size.planColsIL below
+   it, closer together, a label on one or two balanced lines, a key as tall as its words. A phone held sideways keeps three. */
+@media (min-width:1024px){
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-panel{ grid-template-columns:repeat(var(--neu-sz-planColsD), minmax(0, 1fr)); gap:var(--neu-sp-gapTight); }
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-gt{ margin-bottom:var(--neu-sp-gapTight); }
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-row{ height:auto; gap:var(--neu-sp-gapRow); padding-inline:0; }
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .neu-yp-key{ text-wrap:balance; }
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-row .neu-yp-why{ white-space:normal; text-wrap:balance; }
+  /* Nothing scrolls under the keys: beside the sidebar there is no dock to clear, and the key hint under them takes the small gap. */
+  [data-neu][data-shell="side"][data-rail="1"] > .app:not(.has-wxpill):has(.board[data-shell-view="plan"])::after{ display:none; }
+  [data-neu][data-shell="side"][data-rail="1"]:has(.board[data-shell-view="plan"]) .shell-keys{ margin-block:var(--neu-sp-gapTight); }
+}
+@media (min-width:1024px) and (max-width:1279px){ [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-panel{ grid-template-columns:repeat(var(--neu-sz-planColsIL), minmax(0, 1fr)); } }
+@media (max-width:1023px){ [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-panel{ grid-template-columns:repeat(3, minmax(0, 1fr)); } }
 
 /* ── HELD UPRIGHT (601 to 1023): ONE PANE AND A MENU BUTTON (owner 12/26/2026, "Approve the quiet iPad version"; neu-pane.css). The glass dock
    that stayed here (12/12/2026) is gone; Your plan keeps its key height. ── */

@@ -575,6 +575,7 @@ import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
 import { neuOn, planLights, keyWord, wxShort, lateItems, lateOpens, queueLate, lateCount, partsStanding, heldToday } from './neuMode.js';
 import { planDoorGroups, planLegendEntries, planLegendFull, planLegendWords, PLAN_STATES, PLAN_NEXT_MARK, heroDoorId } from './planDoors.js';
+import { PASS_DOOR, SIDEBAR_DOORS } from './planDoorIds.js';
 import NeuShellRail from './NeuShellRail.jsx';
 import { NeuDnProgress, NeuDnKicker, NeuDnKeys, NeuDnTiles } from './NeuDeskNext.jsx';
 import { calendarItems } from '@app/lib/planCalendar';
@@ -14671,7 +14672,7 @@ export default function HostShellV2() {
                   ...loose.map((p) => ({ k: 'part:' + p.id, label: partTitle(event, p.id), sub: '', state: shellLooseState(p), page: p.id === 'datetime' || p.id === 'date' ? 'date' : null, open: () => openPart(p) })),
                   ...groups.flatMap((g) => g.rows).flatMap((r) => (r.k === 'ask' ? [r, { k: 'help', label: 'Feeling stuck?', sub: 'Where you stand, and the next move' }] : [r]))
                     .map((r) => ({ k: r.k, label: r.label, sub: r.k === 'pass' ? passNote() : r.sub, state: r.k === 'pass' ? null : shellRowState(r.k), page: SECTION_PAGE[r.k] || null, open: () => goToSection(r.k) })),
-                ] : [];
+                ].filter((x) => !(deskSel && SIDEBAR_DOORS.includes(x.k))) : [];
                 // THE NEXT STEP DECIDES (owner 12/15/2026): the tile that is next is the one the hero's ask lands on (src/planDoors.js heroDoorId); an ask
                 // that lands on no tile marks none.
                 const heroK = heroTileK(deskKeys.map((x) => x.k));
@@ -14719,6 +14720,14 @@ export default function HostShellV2() {
                       steps={steps} sections={sections} keyLabel={'Open ' + row.label} litLabel={litKeyFor(pp)} onKey={row.open}>{body}</NeuDeskPlate>
                   );
                 })();
+                // ONE Pass key: the More group's last door beside the sidebar (owner 12/26/2026), its own row everywhere else.
+                const passKey = groups.some((g) => g.rows.some((r) => r.k === 'pass')) ? (
+                  <button key="pass" type="button" className="yp-row" data-yp-section="pass" data-yp-open={deskSel && deskK === 'pass' ? '' : undefined} data-yp-sel={selK === 'pass' ? '' : undefined} aria-current={selK === 'pass' ? 'true' : undefined} aria-pressed={deskSel ? deskK === 'pass' : undefined} onClick={deskTap('pass', () => goToSection('pass'))}>
+                    {sectionIcon('pass')}
+                    <span className="yp-name">{groups.flatMap((g) => g.rows).find((r) => r.k === 'pass').label}<small>{passNote()}</small></span><span className="neu-yp-key" aria-hidden="true">Pass</span>
+                    <Glyph name="chevron" size={12} className="chev" />
+                  </button>
+                ) : null;
                 return (
                   <div className="yp" data-your-plan onKeyDown={(e) => { if (e.key === 'Escape' && deskMore && !deskSel) { setDeskMore(false); setTimeout(() => { try { const b = document.querySelector('[data-yp-more]'); if (b) focusKeepScroll(b); } catch { /* courtesy */ } }, 0); } }}>
                     <div className="yp-head" data-yp-head>
@@ -14739,7 +14748,7 @@ export default function HostShellV2() {
                     {neuMode && roundTwoNoteOpen(event) && (
                       <NeuRoundTwoNote lesson={roundTwoOf(event).lesson} onPutAway={() => patchEvent({ roundTwo: { ...roundTwoOf(event), lessonSeen: true } })} />
                     )}
-                    {planDoorGroups({ groups, loose, labelOf: (id) => partTitle(event, id), keyLabelOf: (id) => partTitle(event, id), collapseExtras: !deskSel, extrasOpen: deskMore }).map((dg) => {
+                    {planDoorGroups({ groups, loose, labelOf: (id) => partTitle(event, id), keyLabelOf: (id) => partTitle(event, id), collapseExtras: !deskSel, extrasOpen: deskMore, besideSidebar: deskSel }).map((dg) => {
                       const moreOpen = deskMore;
                       // THE ONE LIST (src/planDoors.js): the order, the headings and the one-word keys are decided there, and the rail's tiles read the same list.
                       // FEELING STUCK? rides right after Ask (12/1/2026): the phone's four tabs had no other way in.
@@ -14748,6 +14757,7 @@ export default function HostShellV2() {
                           {dg.tail ? null : <h3 className="yp-gt">{dg.heading}</h3>}
                           <div className="yp-panel">
                             {dg.doors.map((d) => {
+                              if (d.kind === PASS_DOOR) return passKey;
                               if (d.kind === 'more') return (
                                 <button key="more" type="button" className="yp-row" data-yp-more aria-expanded={moreOpen} onClick={() => { setDeskMore(!moreOpen); setTimeout(() => { try { const b = document.querySelector('[data-yp-more]'); if (b) focusKeepScroll(b); } catch { /* focus is a courtesy */ } }, 0); }}>
                                   {sectionIcon('sections')}
@@ -14781,14 +14791,10 @@ export default function HostShellV2() {
                         </section>
                       );
                     })}
-                    {groups.some((g) => g.rows.some((r) => r.k === 'pass')) && (deskSel || deskMore) && (
+                    {passKey && !deskSel && deskMore && (
                       <section className="yp-g" data-yp-group aria-label="The One-Event Pass">
                         <div className="yp-panel">
-                          <button type="button" className="yp-row" data-yp-section="pass" data-yp-open={deskSel && deskK === 'pass' ? '' : undefined} data-yp-sel={selK === 'pass' ? '' : undefined} aria-current={selK === 'pass' ? 'true' : undefined} aria-pressed={deskSel ? deskK === 'pass' : undefined} onClick={deskTap('pass', () => goToSection('pass'))}>
-                            {sectionIcon('pass')}
-                            <span className="yp-name">{groups.flatMap((g) => g.rows).find((r) => r.k === 'pass').label}<small>{passNote()}</small></span><span className="neu-yp-key" aria-hidden="true">Pass</span>
-                            <Glyph name="chevron" size={12} className="chev" />
-                          </button>
+                          {passKey}
                         </div>
                       </section>
                     )}
