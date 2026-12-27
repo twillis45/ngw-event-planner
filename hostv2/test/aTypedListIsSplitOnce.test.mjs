@@ -16,3 +16,16 @@ describe('no hostv2 reader splits a needs or allergies string by hand', () => {
     expect(bad).toEqual([]);
   });
 });
+
+// And the " allergy" suffix is added in one place (lib/dietRows needLabel), across src and hostv2/src. App.js is frozen.
+const SUFFIX = /(\+\s*['"`] ?|\}\s?)allergy\b/i;
+describe('no reader adds " allergy" to a guest’s entry by hand', () => {
+  it('only lib/dietRows does', () => {
+    expect(SUFFIX.test("out.push(a + ' allergy');")).toBe(true);
+    expect(SUFFIX.test('`${item} allergy`')).toBe(true);
+    const bad = [SRC, path.join(SRC, '..', '..', 'src')].flatMap((dir) => fs.readdirSync(dir, { recursive: true }).map(String)
+      .filter((f) => /\.(js|jsx)$/.test(f) && !/__tests__|\.test\.|^App\.js$|^lib[\\/]dietRows\.js$/.test(f))
+      .flatMap((f) => fs.readFileSync(path.join(dir, f), 'utf8').split('\n').filter((l) => SUFFIX.test(l) && !/^\s*(\/\/|\*)/.test(l)).map((l) => f + ': ' + l.trim())));
+    expect(bad).toEqual([]);
+  });
+});

@@ -5,6 +5,7 @@ import { guestCountFor } from './guestCountFor';
 // { patch, msg } — the fields to save and the confirmation line — or null
 // when there is nothing to change. The lines are hostv2's, word for word.
 import { MEALS } from './dietOptions';
+import { allergenLabel } from './dietRows';
 import { detectCoupleNames } from './guestSplit';
 import { repeatedGuestNames, confirmSameGuest, keepSeparateGuest, acceptRepliedAs, keepHostsDetails } from './guestMerge';
 import { kidsCountAfterRoster } from './kidsCountAfterRoster';
@@ -334,7 +335,7 @@ export function listToggleEdit(event, i, field, item, who) {
   const on = !cur.includes(item);
   const next = on ? [...cur, item] : cur.filter((x) => x !== item);
   const name = who || 'Guest';
-  const what = field === 'allergens' ? item + ' allergy' : item;
+  const what = field === 'allergens' ? allergenLabel(item) : item;
   return guestFieldEdit(event, i, { [field]: next }, on ? name + ': ' + what + ' noted.' : name + ': ' + what + ' removed.');
 }
 

@@ -153,6 +153,8 @@ export const needLabel = (t, declared) => {
   const n = otherAllergyName(t);
   return n.replace(/^./u, (c) => c.toUpperCase()) + (isDeclared(t, declared) && !ALLERGY_WORDS.test(n) ? ' allergy' : '');
 };
+/** A guest's Allergies entry, named by the same rule: it was given AS an allergen, so it is a declared one. */
+export const allergenLabel = (entry) => needLabel(otherAllergyTag(entry), new Set([entry]));
 export const needLabelLower = (t, declared) => needLabel(t, declared).replace(/^./u, (c) => c.toLowerCase());
 const namesAllergy = (text) => tagsOfPart(text).some((t) => ALLERGY_TAGS.includes(t));
 /** THE ONE NORMALIZER (Opus round 11): every reply, chip and host key is NFKC'd and its whitespace (nbsp included) collapsed ONCE, at the entry (personNeeds,

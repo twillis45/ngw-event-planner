@@ -89,6 +89,18 @@ test('a note that says more than the chips is shown on the guest’s row', async
   if (process.env.KN_SHOTS) await page.screenshot({ path: process.env.KN_SHOTS + '-guest-row.png', fullPage: true });
 });
 
+test('the Guests page names each Allergies entry once', async ({ page }) => {
+  await boot(page, { ...PLAN, venueKind: 'home', plusOnePolicy: 'plus_one_ok', kidsPolicy: 'kids_welcome', rsvpDeadline: quietDateIn(14),
+    guests: [{ id: 'a', name: 'Sam Test', rsvp: 'Yes', allergens: ['Peanut allergy', 'kiwi'] }] }, '?elegant=1');
+  await openSectionByName(page, 'Guests', { settle: 700 });
+  await page.locator('[data-guests-kit] [data-group]').first().click();
+  const row = page.locator('[data-guests-kit] [data-guest="a"]');
+  await expect(row).toContainText('Kiwi allergy');
+  await expect(row).toContainText('Peanut allergy');
+  await expect(row).not.toContainText(/allergy allergy/i);
+  if (process.env.KN_SHOTS) await page.screenshot({ path: process.env.KN_SHOTS + '-kit-row.png', fullPage: true });
+});
+
 test('the guest’s Allergies box keeps a bracketed entry whole', async ({ page }) => {
   await boot(page, { ...PLAN, guests: [{ id: 'a', name: 'Sam Test', rsvp: 'Yes' }] }, '?elegant=1&guests=old');
   await openSectionByName(page, 'Guests');

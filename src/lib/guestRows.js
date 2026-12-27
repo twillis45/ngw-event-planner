@@ -10,6 +10,7 @@ import { greetingName } from './inviteBatch';
 import { lateRecipients } from './invitesOut';
 import { bedroomsNeeded } from './lodgingIntel';
 import { isMalformedEmail, parsePhone } from './contactFormat';
+import { allergenLabel } from './dietRows';
 
 /** The find box shows from this many names (owner, 11/28/2026: from 8, was 21). */
 export const FIND_FROM = 8;
@@ -29,7 +30,7 @@ export function guestRowTags(g, guests) {
   const kids = Number(g.kids) || 0;
   if (kids > 0) out.push(kids + (kids === 1 ? ' kid' : ' kids'));
   for (const d of Array.isArray(g.diets) ? g.diets : []) if (d) out.push(String(d));
-  for (const a of Array.isArray(g.allergens) ? g.allergens : []) if (a) out.push(a + ' allergy');
+  for (const a of Array.isArray(g.allergens) ? g.allergens : []) if (a) out.push(allergenLabel(a));
   return out;
 }
 

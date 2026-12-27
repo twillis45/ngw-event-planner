@@ -6,6 +6,8 @@ import fs from 'fs';
 import path from 'path';
 import * as samples from '../../data/sampleEventsExtra';
 import { personNeeds, guestNeedCounts, tableNeeds, notedRepliesPatch, unnotedGuestNeeds, needLabel, noteBeyondChips, guestNeedLists } from '../dietRows';
+import { guestRowTags } from '../guestRows';
+import { listToggleEdit } from '../guestEdits';
 import { dietReopen } from '../dietReopen';
 import { foodPathState, FOOD_PART } from '../partPaths';
 import { importRows } from '../guestImport';
@@ -218,15 +220,26 @@ describe('a note is hidden only when the chips already say all of it', () => {
   ])('%j', (g, shown) => expect(beyond(g)).toBe(shown));
 });
 
+describe('a guest’s Allergies entry is named by the one label rule (needLabel)', () => {
+  test.each([['Peanut', 'Peanut allergy'], ['Tree nuts', 'Tree nuts allergy'], ['Peanut allergy', 'Peanut allergy'], ['kiwi', 'Kiwi allergy']])('%s', (item, label) => {
+    expect(guestRowTags({ name: 'Ana', allergens: [item] }, [])).toEqual([label]);
+    const e = ev([yes('a', { allergens: [] })]);
+    expect(listToggleEdit(e, 0, 'allergens', item, 'Ana').msg).toBe('Ana: ' + label + ' noted.');
+    expect(listToggleEdit(ev([yes('a', { allergens: [item] })]), 0, 'allergens', item, 'Ana').msg).toBe('Ana: ' + label + ' removed.');
+  });
+});
+
 describe('typed lists keep brackets whole', () => {
   test('a CSV Allergies cell', () => {
     expect(importRows([{ Name: 'Ana Test', Allergies: 'tree nuts (almonds, cashews); kiwi' }], 'ngw', 1)[0].allergens).toEqual(['tree nuts (almonds, cashews)', 'kiwi']);
   });
-  // The guard: in src/lib a guest's words are split in one place (lib/splitList). The typed list box in hostv2 is
-  // covered by running it (e2e/aBracketStaysWhole.spec.mjs).
-  test('no lib reader splits a needs or allergies string by hand', () => {
-    const dir = path.join(__dirname, '..');
-    const bad = fs.readdirSync(dir).filter((f) => f.endsWith('.js')).flatMap((f) => fs.readFileSync(path.join(dir, f), 'utf8').split('\n')
+  // The guard: a guest's words are split in one place (lib/splitList), in every folder of src. The frozen App.js is left
+  // out; hostv2 has its own guard (hostv2/test/aTypedListIsSplitOnce).
+  test('no reader splits a needs or allergies string by hand', () => {
+    const dir = path.join(__dirname, '..', '..');
+    const files = fs.readdirSync(dir, { recursive: true }).map(String).filter((f) => /\.(js|jsx)$/.test(f) && !/__tests__|\.test\.|^App\.js$/.test(f));
+    expect(files.some((f) => f.startsWith(path.join('lib', 'playbooks') + path.sep))).toBe(true);
+    const bad = files.flatMap((f) => fs.readFileSync(path.join(dir, f), 'utf8').split('\n')
       .filter((l) => /\b(needs|plusOneNeeds|allergies|po)\b\)?(\s\|\|\s''\))?\.split\(/.test(l)).map((l) => f + ': ' + l.trim()));
     expect(bad).toEqual([]);
   });
