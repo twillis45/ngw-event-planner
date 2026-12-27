@@ -134,9 +134,11 @@ export function calendarLate(items, today) {
 }
 // Where the tile's late number opens. A call the checklist has no step for is a Calendar row of kind 'call' (planCalendar), and "Your checklist"
 // lists none of them (owner 12/22/2026: "Yes, retarget it"), so when EVERY late row is such a call the number opens Calls to make ('decisions',
-// sectionDirectory), where each is a row marked late and the lead resolves in two taps. Any step among them (a mixed list) keeps the checklist, which holds the step.
+// sectionDirectory), where each is a row marked late and the lead resolves in two taps. Steps (with or without calls) keep the checklist, which holds the step.
+// A late row that is neither (a vendor's promise, money, a date of the host's) is on neither page, so the number opens the Calendar, which holds every late row (owner 12/26/2026).
 export function lateOpens(items, today) {
   const late = lateItems(items, today);
+  if (late.some((i) => i.kind !== 'task' && i.kind !== 'call')) return 'calendar';
   return late.length > 0 && late.every((i) => i.kind === 'call') ? 'decisions' : 'tasks';
 }
 // The asks (decisions, bookings) the plan's order carries as late that the Calendar does not: the one place that counts them.

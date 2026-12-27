@@ -47,6 +47,8 @@ const SELF_PINNED = [
   // Its own viewport, 1024x768 (the pull handle stays under a two-line weather alert; owner 12/26/2026).
   '**/theHandleStaysUnderAWeatherAlert.spec.mjs',
   '**/aLockedCountClosesItsCall.spec.mjs',   // its own viewports, 390x844 and 412x870 (owner 12/27/2026)
+  // Its own viewports, 1180x820 and 820x1180 (a late promise opens from the Calendar and can be marked; owner 12/26/2026).
+  '**/aLatePromiseOpensFromTheCalendar.spec.mjs',
   '**/anAskColumnFitsItsCard.spec.mjs',   // sets its own viewports (188, 195, 390)
   '**/aPartPageKeyLandsOnWhatItCues.spec.mjs',   // its own viewports, 390x844 and 390x508 (owner 12/25/2026)
   '**/aTapGoesSomewhere.spec.mjs',   // its own viewports, 390x844 and 1180x820
