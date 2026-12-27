@@ -6282,7 +6282,7 @@ export default function HostShellV2() {
   const lateRows = useMemo(() => {
     try {
       return lateItems(calendarItems(event).items, localISO(getToday()))
-        .map((i) => ({ id: String(i.id), task: i.label, stepId: String(i.id).startsWith('task-') ? String(i.id).slice(5) : null }));
+        .map((i) => ({ id: String(i.id), item: i, task: i.label, stepId: String(i.id).startsWith('task-') ? String(i.id).slice(5) : null }));
     } catch (_e) { return []; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [event, todayKey]);
@@ -6930,22 +6930,27 @@ export default function HostShellV2() {
   const partsLate = (() => { try { return lateCount(calendarItems(event).items, queue, event, localISO(getToday())); } catch { return 0; } })();
   // Where that late count lives, from the same Calendar list (neuMode.lateOpens): the aside names it in its words, the tile opens it.
   const partsLateTo = (() => { try { return lateOpens(calendarItems(event).items, localISO(getToday())); } catch { return 'tasks'; } })();
-  // THE ONE "N late" DOOR (owner 12/27/2026, "Build it that way"). One late item: its own control (the route the Calendar row uses; a
-  // step, its line on the checklist), else the Calendar. Several: the page that holds them (lateOpens); the Calendar opens with Past due open.
+  // THE ONE "N late" DOOR (owner 12/26/2026, "Build it that way"): every place that says the count, and the hero's late card. One late
+  // row opens its own control (the route the Calendar row uses; a step, its line on the checklist), else the Calendar. Several open the
+  // page that holds them (lateOpens). The Calendar always opens with Past due open and on screen.
+  const openCalendarLate = (date) => { setSheet({ kind: 'calendar', late: true, ...(date ? { date } : {}) }); focusLanding(['[data-calendar] [data-cal-late]', '[data-calendar] [data-today-group="late"]']); };
+  const lateWhere = (k) => (refDoorRow(k) || {}).label || '';
+  const lateRowDoor = (it) => {
+    const task = it.kind === 'task' ? (event.timeline || []).find((t) => t && stepItemId(t) === it.id) : null;
+    const route = task && task.id ? { tab: 'Planning', taskId: task.id } : it.route;
+    const kind = (route && (resolveRoute(route) || {}).kind) || 'calendar';
+    return { words: lateWords(it), to: kind, get where() { return lateWhere(kind); }, go: () => { if (!(route && routeSheet(route))) openCalendarLate(); } };
+  };
   const lateDoor = () => {
-    const openCalendarLate = () => { setSheet({ kind: 'calendar', late: true }); focusLanding(['[data-calendar] [data-cal-late]', '[data-calendar] [data-today-group="late"]']); };
     let items = []; try { items = calendarItems(event).items; } catch { /* no rows: the checklist */ }
     const today = localISO(getToday());
     const to = lateOpens(items, today);
     const it = soleLate(items, today);
-    const task = it && it.kind === 'task' ? (event.timeline || []).find((t) => t && stepItemId(t) === it.id) : null;
-    const route = it && (task && task.id ? { tab: 'Planning', taskId: task.id } : it.route);
-    const whereOf = (k) => (refDoorRow(k) || {}).label || '';
-    const many = { to, get where() { return whereOf(to); }, go: () => (to === 'calendar' ? openCalendarLate() : goToSection(to)) };
-    if (!it) return { one: null, many };
-    const kind = route ? (resolveRoute(route) || {}).kind : null;
-    return { many, one: { words: lateWords(it), to: kind || 'calendar', get where() { return whereOf(kind || 'calendar'); }, go: () => { if (!(route && routeSheet(route))) openCalendarLate(); } } };
+    const many = { to, get where() { return lateWhere(to); }, go: () => (to === 'calendar' ? openCalendarLate() : goToSection(to)) };
+    return { many, one: it ? lateRowDoor(it) : null };
   };
+  // Those pages in the host's words: the sentence under the tiles and the hero card's key.
+  const LATE_PLACE = { calendar: 'your calendar', decisions: 'Calls to make', tasks: 'your checklist' };
   const partsStands = shellRibbon ? partsStanding(shellRibbon, { late: partsLate, ask: askMode }) : null;
   // The part the hero question is about, as the ribbon marks it (NOW).
   const tallNowPart = (tallRibbon && (tallRibbon.parts.find((p) => p.now) || {}).id) || undefined;
@@ -14603,7 +14608,7 @@ export default function HostShellV2() {
                   screen is the detail, "Then, in order" is the list. */}
               {/* THE CALENDAR BESIDE THE QUESTION (canvas NV1-D / NV1-IL / NV1-IP): on an iPad or a desktop, the third column (below the
                   hero on an iPad held upright) is the Calendar's own rail, so what is due and when costs no click. ?neu=1 only. */}
-              {neuMode && planView === 'next' && (shellSide || (shellTabs && bp !== 'mobile')) && <NeuShellRail event={event} onOpen={(d) => { const day = typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null; setSheet(day ? { kind: 'calendar', date: day } : { kind: 'calendar' }); if (day) focusLanding(['[data-calendar] [data-cal-picked] button.cal-open']); }} lateAlso={queueLate(queue, event)} />}
+              {neuMode && planView === 'next' && (shellSide || (shellTabs && bp !== 'mobile')) && <NeuShellRail event={event} onOpen={(d) => { const day = typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null; setSheet(day ? { kind: 'calendar', date: day } : { kind: 'calendar' }); if (day) focusLanding(['[data-calendar] [data-cal-picked] button.cal-open']); }} lateAlso={queueLate(queue, event)} onLate={openCalendarLate} />}
               {/* THE DESKTOP'S NEXT STEP (canvas NV1-D / NV1-IL; NeuDeskNext.jsx): the plan's parts as a bar above the plate, and the tile of
                   what is waiting on others under it. The plan's own ribbon and its who-is-confirmed groups, never a second count. */}
               {dnSpot && (
@@ -14645,7 +14650,7 @@ export default function HostShellV2() {
                   );
                   const sole = !dayHero && partsLate > 0 ? lateDoor().one : null;
                   if (sole) return <p className="shell-pane-empty" data-shell-empty><Ref door={sole}>{sole.words}</Ref></p>;
-                  return <p className="shell-pane-empty" data-shell-empty>{dayHero ? 'Nothing else on today’s schedule.' : (partsLate > 0 ? `${partsLate} late, in ${partsLateTo === 'decisions' ? 'Calls to make' : partsLateTo === 'calendar' ? 'your calendar' : 'your checklist'}.` : 'Nothing else is waiting.')}</p>;
+                  return <p className="shell-pane-empty" data-shell-empty>{dayHero ? 'Nothing else on today’s schedule.' : (partsLate > 0 ? `${partsLate} late, in ${LATE_PLACE[partsLateTo]}.` : 'Nothing else is waiting.')}</p>;
                 })()}
               </>)}
               {/* Event switching lives in the app-bar switcher (events sheet) —
@@ -15593,7 +15598,7 @@ export default function HostShellV2() {
                           <li key={t.id}>
                             <button className="later-row" data-overdue-step={t.stepId || t.id}
                               style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: 'var(--sp-1) 0' }}
-                              onClick={() => setSheet(t.stepId ? { kind: 'tasks', focus: t.stepId } : { kind: 'calendar' })}>
+                              onClick={() => lateRowDoor(t.item).go()}>
                               <span className="t" style={{ fontWeight: 550 }}>{t.task}</span>
                               <Glyph name="chevron" size={12} className="chev" />
                             </button>
@@ -15601,8 +15606,8 @@ export default function HostShellV2() {
                         ))}
                       </ul>
                       <button className="mini" style={{ marginTop: 'var(--sp-2)' }} data-overdue-all
-                        onClick={() => setSheet({ kind: 'tasks', focus: null })}>
-                        {lateRows.length > 5 ? `See all ${lateRows.length} in your checklist` : 'Open your checklist'}
+                        onClick={() => lateDoor().many.go()}>
+                        {lateRows.length > 5 ? `See all ${lateRows.length} in ${LATE_PLACE[partsLateTo]}` : `Open ${LATE_PLACE[partsLateTo]}`}
                       </button>
                     </div>
                   )

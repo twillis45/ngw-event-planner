@@ -105,7 +105,7 @@ test('Food’s “Is there a tasting?” answered Not offered: no tasting is pas
   await expect(cal.getByText('Test Caterer: Tasting(s) complete')).toHaveCount(0);
 });
 
-// ─── THE "N LATE" LINK (owner, 12/27/2026, "Build it that way") ─────────────
+// ─── THE "N LATE" LINK (owner, 12/26/2026, "Build it that way") ─────────────
 // One late item: the link names it and opens the control that resolves it. Several: Calendar, Past due open and on screen.
 const caterer = (extra) => ({ id: 'v1', name: 'Test Caterer', category: 'Other', status: 'Contracted', contractSigned: true, ...extra });
 
@@ -134,3 +134,47 @@ for (const [w, h] of [[1180, 820], [820, 1180]]) {
     await expect(late.getByRole('button', { name: 'Hearthstone Catering Co.: Tasting(s) complete' })).toBeInViewport();
   });
 }
+
+// ─── EVERY "N late" DOOR FOLLOWS THE ONE RULE (review 2, 12/26/2026) ─────────
+// The tile link, the hero's late card (rows and key), the sentence under the tiles, the rail's today bead. Stay dates raise no ask, so the
+// hero's card and that sentence are on screen. Each opens a page that HOLDS the late rows.
+const stay = (extra) => PLAN({ date: dateIn(200), lodging: { hotelName: 'Elm Inn', deadline: dateIn(-3), ...extra } });
+const TWO = () => ({ ...stay(), moneyDates: { installmentDue: dateIn(-5) } });
+const holdsThem = async (page, rows) => {
+  const cal = page.locator('[data-calendar]');
+  await expect(cal.locator('[data-cal-late-fold]')).toHaveAttribute('aria-expanded', 'true');
+  for (const r of rows) await expect(cal.locator('[data-cal-late]').getByText(r)).toBeInViewport();
+};
+const BOTH = ['Group rate ends · Elm Inn', 'Next payment due · Elm Inn'];
+for (const [name, door] of [
+  ['the tile link', (p) => p.locator('[data-dn-tiles] button.neu-ref', { hasText: 'late' })],
+  ['the hero card key', (p) => p.locator('[data-overdue-all]')],
+  ['the hero card row', (p) => p.locator('[data-overdue-step]').first()],
+  ['the rail’s today bead', (p) => p.locator('[data-neu-rail-b].is-today').filter({ hasText: 'late' })],
+]) {
+  test(`two late stay dates: ${name} opens the Calendar, Past due open`, async ({ page }) => {
+    await seed(page, TWO(), 1180, 820);
+    await door(page).filter({ visible: true }).first().click();
+    await holdsThem(page, BOTH);
+  });
+}
+
+test('the hero card key is worded for where it goes', async ({ page }) => {
+  await seed(page, TWO(), 1180, 820);
+  await expect(page.locator('[data-overdue-all]')).toHaveText('Open your calendar');
+});
+
+test('one late stay date reads item then place, and every door holds it', async ({ page }) => {
+  await seed(page, stay(), 1180, 820);
+  await page.getByRole('button', { name: /^1 late: Group rate ends, Elm Inn\.\s*, opens Calendar$/ }).filter({ visible: true }).first().click();
+  await holdsThem(page, ['Group rate ends · Elm Inn']);
+});
+
+test('“2 late, in your calendar.” is drawn as a line of text, not a squashed box', async ({ page }) => {
+  await seed(page, TWO(), 1440, 900);
+  const line = page.locator('[data-shell-empty]');
+  await expect(line).toBeVisible();
+  await expect(line).toHaveText('2 late, in your calendar.');
+  const box = await line.evaluate((el) => { const c = getComputedStyle(el); return { border: c.borderTopWidth, shadow: c.boxShadow, bg: c.backgroundColor, bgi: c.backgroundImage }; });
+  expect(box).toEqual({ border: '0px', shadow: 'none', bg: 'rgba(0, 0, 0, 0)', bgi: 'none' });
+});

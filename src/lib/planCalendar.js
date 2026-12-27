@@ -197,12 +197,14 @@ export function calendarItems(event, now) {
     const two = isPairTrip(ev);
     const house = isHostBookedRental(ev);   // a rented house has no group rate and no headcount to give a desk
     const rows = [];
+    // The row's label, and item and place apart for the "1 late: <item>, <who>." line.
+    const stayName = (what) => ({ label: what + (where ? ' · ' + where : ''), what, ...(where ? { whom: where } : {}) });
     for (const r of (moneyDatesFor(ev, now).rows || [])) {
       if ((two || house) && r.key === 'headcount') continue;
-      rows.push({ id: 'stay-' + r.key, date: r.date, label: r.label + (where ? ' · ' + where : ''), detail: r.note, overdue: r.passed });
+      rows.push({ id: 'stay-' + r.key, date: r.date, ...stayName(r.label), detail: r.note, overdue: r.passed });
     }
     const rate = DAY(stay.deadline);
-    if (rate) rows.push({ id: 'stay-rate', date: localISO(rate), label: (house ? 'Booking deadline' : two ? 'Rate ends' : 'Group rate ends') + (where ? ' · ' + where : ''), detail: 'the last day to book at that rate', overdue: localISO(rate) < today });
+    if (rate) rows.push({ id: 'stay-rate', date: localISO(rate), ...stayName(house ? 'Booking deadline' : two ? 'Rate ends' : 'Group rate ends'), detail: 'the last day to book at that rate', overdue: localISO(rate) < today });
     for (const r of rows) items.push({ kind: 'money', done: false, ...r });
   } catch (_e) { /* no typed dates, nothing to place */ }
   // Her own dates (gap 17): on their day, with or without the event's date.
