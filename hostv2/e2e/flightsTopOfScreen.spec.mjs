@@ -64,7 +64,7 @@ for (const [tag, v, touch] of SIZES) {
             expect(Math.abs(centerY(m.steps) - centerY(m.back)), 'the step row and Back are centered on one line').toBeLessThanOrEqual(4);
             expect(Math.abs(centerY(m.more) - centerY(m.back)), 'the menu is on that line too').toBeLessThanOrEqual(4);
             await expect(page.locator('main.view > .ltrow > .lt'), 'owner 12/27/2026: the fare screens hide "Bookings"').toBeHidden();
-            await expect(page.locator('.neu-fl-step-n'), 'and keep "3 of 5"').toBeVisible(); await expect(page.locator('.neu-fl-step-n')).toHaveText('3 of 5');
+            await expect(page.locator('.neu-fl-step-n'), 'and keep the step count').toHaveText(name === 'Compare' ? '3 of 5' : '2 of 5'); await expect(page.locator('.neu-fl-step-n')).toBeVisible();
             expect(m.pill.x, 'the step pill starts after Back').toBeGreaterThanOrEqual(m.back.r);
             expect(m.stepN.r, 'the step count ends before the menu').toBeLessThanOrEqual(m.more.x);
             const pad = await page.evaluate((upright) => parseFloat(getComputedStyle(document.querySelector(upright ? 'main.view' : '.partpage')).paddingTop), v.h === 1180);   // held upright the column's plate is the screen's scroller (owner 12/25/2026, option A), so the plate's inset is its padding, not the page's
