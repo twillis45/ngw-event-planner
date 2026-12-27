@@ -109,7 +109,10 @@ export async function neuAudit(page, scope, { minGap = 6, minInside = 10, rhythm
       // Same for a box that scrolls its own contents (a column's plate, owner 12/25 option A):
       // a control wholly past its edge is scrolled away. overflow hidden/clip is not excused.
       let past = false;
-      for (let s = el.parentElement; s && !past; s = s.parentElement) {
+      // Climb by what a box actually scrolls with: an absolute or fixed one goes to its containing
+      // block, so a key pinned above the scroller it is a child of is never "scrolled away".
+      const holder = (n) => (/(absolute|fixed)/.test(getComputedStyle(n).position) ? n.offsetParent : n.parentElement);
+      for (let s = holder(el); s && !past; s = holder(s)) {
         if (!/(auto|scroll)/.test(getComputedStyle(s).overflowY) || s.scrollHeight <= s.clientHeight) continue;
         const b = s.getBoundingClientRect(); past = cy < b.top || cy > b.bottom;
       }

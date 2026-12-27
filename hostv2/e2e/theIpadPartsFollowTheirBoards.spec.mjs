@@ -158,6 +158,7 @@ for (const vp of [A, B]) {
       const head = page.locator(pt.head).first(); await expect(head).toBeVisible();
       const pl = await inPlate(head, 'the headline');
       expect(pl.w, 'the plate spans the screen').toBeGreaterThanOrEqual(vp.width * 0.85);
+      expect(await page.locator('.gk .view > .partpage').evaluateAll((els) => els.filter((el) => el.getClientRects().length && getComputedStyle(el).boxShadow !== 'none').length), 'no plate inside the column\'s plate (owner 12/25/2026, option A)').toBe(0);
       expect(await deadColumn(page, pl), 'a card beside a dead column').toEqual([]);
       expect(await small(page, pt.name === 'Split' ? '.sheet' : '.gk'), 'controls under 44px').toEqual([]);
       expect(await noSideScroll(page)).toBe(true);

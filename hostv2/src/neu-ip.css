@@ -55,7 +55,9 @@
    (Date's "The date is set.", the guide lines) takes the plate's width, so nothing sits beside a dead column. Food and Money draw their own
    plates (neu-vp-money.css) and a question is its own plate (below), so neither is wrapped again. Messages (the Guests kit) has no part page:
    its whole page is the plate. ── */
-[data-neu][data-neu][data-neu] .gk.gk-part .tablet .view > .partpage:not(:has(.neu-vp-cols, > [data-question])){
+/* Only beside the sidebar: without it the screen's scroller is already the plate (neu-panel-top.css, owner 12/25/2026, option A), and this
+   one stood inside it. :where() keeps the weight the rule had. */
+:where([data-rail="1"])[data-neu][data-neu][data-neu] .gk.gk-part .tablet .view > .partpage:not(:has(.neu-vp-cols, > [data-question])){
   box-sizing:border-box; padding:var(--neu-sp-panePad); border-radius:var(--neu-r-pane); background:var(--neu-c-page); box-shadow:var(--neu-raise), var(--neu-c-rim-raise);
 }
 [data-neu][data-neu][data-neu] .gk.gk-part .tablet .view > .partpage:not(:has(.neu-vp-cols, > [data-question])) > *,
