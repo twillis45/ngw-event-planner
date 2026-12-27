@@ -30,7 +30,8 @@ const read = (page) => page.evaluate(() => {
   const strip = (/Plan parts\s*(?:·\s*)?(?:(\d+) of (\d+) basics set|All (\d+) set)/.exec(T(document.body)) || [])[0] || '';
   const sections = (/(\d+) of (\d+) sections done/.exec(T(document.body)) || [])[0] || '';
   const ask = ((document.querySelector('h2.ask') || {}).textContent || '').trim();
-  return { keys, strip, sections, ask, view: ((document.querySelector('.board') || {}).dataset || {}).shellView || '' };
+  const side = [...document.querySelectorAll('.srail [data-settings-key]')].filter(vis).map(T);
+  return { keys, side, strip, sections, ask, view: ((document.querySelector('.board') || {}).dataset || {}).shellView || '' };
 });
 
 for (const vp of VPS) test(`${vp.n}: one source for the doors, the count and the next step`, async ({ browser }) => {
@@ -52,7 +53,9 @@ for (const vp of VPS) test(`${vp.n}: one source for the doors, the count and the
     const plan = await read(page);
     const problems = [];
     // S1: every key the rail grid shows is the same word on the plan page (only where the rail grid is drawn: desktop and landscape iPad)
-    for (const k of next.keys) if (!plan.keys.includes(k)) problems.push(`S1 door key "${k}" on Next step is not "${k}" on Your plan (plan page keys: ${plan.keys.join(', ')})`);
+    // Owner 12/26/2026, "Build the compact grid": beside the sidebar Your plan draws no Settings key, because the sidebar already has it. That one word
+    // is accounted for only where the sidebar really shows it on Your plan; without a sidebar every rail key, Settings included, must be on the page.
+    for (const k of next.keys) if (!plan.keys.includes(k) && !plan.side.includes(k)) problems.push(`S1 door key "${k}" on Next step is not "${k}" on Your plan (plan page keys: ${plan.keys.join(', ')})`);
     // S2: two counts of two different things, each saying its own unit (owner 12/17/2026: do not force them to agree).
     // The strip counts the plan's BASICS that are set (presence of a stored value); Your plan counts SECTIONS whose page steps are all done.
     // Neither may borrow the other's noun, and neither may say "handled" for a presence test.
