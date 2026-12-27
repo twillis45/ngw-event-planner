@@ -7506,6 +7506,10 @@ export default function HostShellV2() {
   // are the same surface wearing two kinds, and that is the only case that
   // must not. Naming the pair is honest; guessing from "was it open" was not.
   const sheetSurfaceRef = useRef(null);
+  // AN ENTRANCE KEEPS THE LENGTH IT RAN (anOpenSheetHoldsOnATurn). The rail and the phone give `sheetrise` different durations; a finished
+  // rise whose duration grew on a turn ran its tail again. Once a sheet has risen, the length it used is written on it (every `.sheet`,
+  // portaled ones too: React bubbles their events here). The next entrance writes its own (below).
+  const holdRise = (e) => { const el = e.target; if (e.animationName === 'sheetrise' && el.classList.contains('sheet')) el.style.setProperty('--sheet-ms', getComputedStyle(el).animationDuration); };
   const surfaceOf = (k) => (k === 'foodplan' || k === 'bringing' ? 'food' : k);
   useLayoutEffect(() => {
     const el = sheetRef.current;
@@ -14024,6 +14028,7 @@ export default function HostShellV2() {
       data-railmin={railUp && railMin && !shortSide ? '1' : '0'} data-tall={tallTablet ? '1' : '0'} data-pill={phonePill ? '1' : '0'}
       data-shell={shellKind || undefined} data-card={(shellSide && railUp) || quietPane ? '1' : undefined} data-shortside={shortSide ? '1' : undefined}
       data-shellmenu={shellPane ? (shellMenu ? '1' : '0') : undefined}
+      onAnimationEnd={holdRise}
       data-plain={elegantMode ? undefined : '1'}
       data-neu={neuMode ? '1' : undefined}
       data-neu-light={neuMode && theme === 'light' ? '1' : undefined}

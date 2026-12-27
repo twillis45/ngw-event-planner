@@ -61,11 +61,17 @@ for (const s of SURFACES) {
     await s.open(page);
     await layoutSettled(page);
     await expect(page.locator(s.sel).last(), `${s.kind}: premise, it is open`).toBeVisible();
+    // A finished rise whose duration GROWS on a turn runs its tail again (a shorter one stays finished: a docked card's 0s). The frames below
+    // catch that only when one happens to be drawn in those milliseconds; this catches it every time.
+    const rise = () => page.locator(s.sel).last().evaluate((el) => { const cs = getComputedStyle(el); return cs.animationName === 'sheetrise' ? parseFloat(cs.animationDuration) : null; });
+    const opened = await rise();
     for (const [size, where] of [[{ width: vp.height, height: vp.width }, 'turned'], [vp, 'turned back']]) {
       const filmed = page.evaluate(film, [s.sel, 900]);
       await page.setViewportSize(size);
       const frames = (await filmed).filter((f) => f.w === size.width && f.h === size.height);
       await layoutSettled(page);
+      const now = await rise();
+      if (opened !== null && now !== null) expect(now, `${s.kind}, ${where}: the entrance it ran does not get longer (seconds)`).toBeLessThanOrEqual(opened);
       const rest = await page.locator(s.sel).last().evaluate((el) => { const cs = getComputedStyle(el); return { op: +(+cs.opacity).toFixed(2), tf: cs.transform }; });
       expect(frames.length, `${where}: premise, frames were filmed at the new size`).toBeGreaterThan(10);
       const moving = frames.filter((f) => f.op !== rest.op || f.tf !== rest.tf).map((f) => `${f.t}ms op ${f.op} ${f.tf}`);
