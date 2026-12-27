@@ -162,7 +162,8 @@
    pushes the row taller (names wrap, never cut). Over budget, the way-back keys stand beside the well as MN11 draws
    them, the legend drops under, and the board's footnote closes the page. */
 @media (max-width: 599px){
-  [data-neu][data-neu] .neu-vp-wellrow > .neu-vp-leg{ min-height:var(--neu-sz-wellH); }
+  /* space-between spreads the blocks over the well's height; a minimum gap only pushed a long name's legend past the well's foot */
+  [data-neu][data-neu] .neu-vp-wellrow > .neu-vp-leg{ min-height:var(--neu-sz-wellH); gap:0; }
   /* ONE LEFT EDGE (owner 12/26/2026, "Go with all five"): the page stays in the column, so the well narrows, the legend stands space.gap from it and names wrap.
      Under budget the turned label beside the well only repeated the legend's line; over budget it stays, in the gapWays gutter before the keys. */
   [data-neu][data-neu] .neu-vp-wellrow { align-items:start; grid-template-columns:var(--neu-sz-wellWPhone) minmax(0, 1fr); column-gap:var(--neu-sp-gap); }
@@ -182,7 +183,8 @@
   [data-neu][data-neu] .neu-wq-wayscol .neu-wq-way{ display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:center; column-gap:var(--neu-sp-gapTight); row-gap:var(--neu-sp-gapRow); padding:var(--neu-sp-gap); min-height:var(--neu-sz-tapMin); }
   [data-neu][data-neu] .neu-wq-wayscol .neu-wq-way > b{ grid-column:2; justify-self:start; }
   [data-neu][data-neu] .neu-wq-wayscol .neu-wq-wt{ overflow-wrap:break-word; }
-  [data-neu][data-neu] .neu-wq-wayscol .neu-wq-wn{ display:-webkit-box; -webkit-line-clamp:6; -webkit-box-orient:vertical; overflow:hidden; }
+  /* the whole name, on as many lines as it takes: never an ellipsis (owner 12/26/2026, "Go with all five") */
+  [data-neu][data-neu] .neu-wq-wayscol .neu-wq-wn{ display:block; }
   /* the board's keys carry a name and a figure; the reason stays for a screen reader and in the key's title */
   [data-neu][data-neu] .neu-wq-wayscol .neu-wq-wt small{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   [data-neu][data-neu] .neu-wq-wayscol .neu-wq-tally{ margin:0; font-size:var(--neu-ty-label); }

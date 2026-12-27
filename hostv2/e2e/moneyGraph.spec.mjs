@@ -196,7 +196,7 @@ for (const w of [360, 390]) for (const kind of ['under', 'over']) test(`MN7 lege
   expect(names.length).toBeGreaterThan(0);
   for (const n of names) expect(n.t.length, 'a full-name title on ' + n.txt).toBeGreaterThan(0);
   // never an ellipsis, never a cut (owner 12/26/2026, "Go with all five"): a long name or figure wraps
-  expect(await page.evaluate(() => [...document.querySelectorAll('[data-leg-band] > :is(span, b)')].filter((e) => getComputedStyle(e).textOverflow === 'ellipsis' || e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent)), 'cut or ellipsized').toEqual([]);
+  expect(await page.evaluate(() => [...document.querySelectorAll('[data-leg-band] > :is(span, b), [data-money-wayscol] .neu-wq-wn')].filter((e) => getComputedStyle(e).textOverflow === 'ellipsis' || e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1).map((e) => e.textContent)), 'cut or ellipsized').toEqual([]);
   expect(names.some((n) => /videography collective/i.test(n.txt)), 'the long name is there whole').toBe(true);
 });
 
