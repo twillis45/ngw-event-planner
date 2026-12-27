@@ -574,7 +574,7 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
 import { neuOn, planLights, keyWord, wxShort, lateItems, lateOpens, queueLate, lateCount, partsStanding, heldToday } from './neuMode.js';
-import { planDoorGroups, planLegendEntries, planLegendFull, planLegendWords, PLAN_STATES, PLAN_NEXT_MARK, heroDoorId } from './planDoors.js';
+import { planDoorGroups, planGroups, planLegendEntries, planLegendFull, planLegendWords, PLAN_STATES, PLAN_NEXT_MARK, heroDoorId } from './planDoors.js';
 import { PASS_DOOR, SIDEBAR_DOORS } from './planDoorIds.js';
 import NeuShellRail from './NeuShellRail.jsx';
 import { NeuDnProgress, NeuDnKicker, NeuDnKeys, NeuDnTiles } from './NeuDeskNext.jsx';
@@ -7737,7 +7737,7 @@ export default function HostShellV2() {
   const planRowsInOrder = () => [
     ...shellLooseParts().map((p) => ({ k: 'part:' + p.id, status: shellLooseState(p), label: partTitle(event, p.id), part: p })),
     ...sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() }).flatMap((g) => g.rows)
-      .filter((r) => r.k !== 'pass').map((r) => ({ k: r.k, status: shellRowState(r.k), label: r.label })),
+      .filter((r) => r.k !== PASS_DOOR).map((r) => ({ k: r.k, status: shellRowState(r.k), label: r.label })),
   ];
   // The section she is on: a part page, the page under or beside its card, or the Guests kit.
   const onSection = (() => {
@@ -14133,7 +14133,7 @@ export default function HostShellV2() {
                 // The spread is one door whichever tab it opened on.
                 const here = sheet && (sheet.kind === 'bringing' || sheet.kind === 'foodplan' ? 'food' : sheet.kind) === r.k;
                 return (
-                  <button key={r.k} className={'srail-row' + (here ? ' on' : '') + (r.k === 'pass' ? ' srail-pass' : '')}
+                  <button key={r.k} className={'srail-row' + (here ? ' on' : '') + (r.k === PASS_DOOR ? ' srail-pass' : '')}
                     data-side-section={shellOn ? r.k : undefined} data-shell-row={shellOn ? '' : undefined}
                     aria-current={here ? 'page' : undefined}
                     /* Named on the BUTTON, not only by the label span: collapsed,
@@ -14141,7 +14141,7 @@ export default function HostShellV2() {
                        so a row named only by its text would go nameless exactly
                        when its icon is all the user has. */
                     aria-labelledby={shellOn ? 'side-l-' + r.k + (shellRowState(r.k) ? ' side-comma side-st-' + r.k : '') : undefined}
-                    aria-label={shellOn ? undefined : (r.k === 'pass' ? r.label + ' · ' + passNote() : r.label)} title={r.label}
+                    aria-label={shellOn ? undefined : (r.k === PASS_DOOR ? r.label + ' · ' + passNote() : r.label)} title={r.label}
                     onClick={() => { setShellMenu(false); goToSection(r.k); }}>
                     {sectionIcon(r.k)}
                     <span className="srail-l" id={shellOn ? 'side-l-' + r.k : undefined}>{r.label}
@@ -14150,7 +14150,7 @@ export default function HostShellV2() {
                           (owner, 11/23 and 11/24/2026: every menu item stays
                           reachable, and every rail carries the stages), so
                           its pass row says it on every rail. */}
-                      {r.k === 'pass' && <span className="srail-note" data-pass-note>{' · ' + passNote()}</span>}
+                      {r.k === PASS_DOOR && <span className="srail-note" data-pass-note>{' · ' + passNote()}</span>}
                     </span>
                     {neuMode && shellOn && <span className="neu-yp-key" aria-hidden="true">{key || keyWord(r.label)}</span>}
                     {PLAN_NEXT_MARK && railNextK === r.k && <span className="yp-nx" data-yp-nx>Next</span>}
@@ -14671,8 +14671,8 @@ export default function HostShellV2() {
                 const deskSel = desk && !ipadP;
                 const deskKeys = neuMode ? [
                   ...loose.map((p) => ({ k: 'part:' + p.id, label: partTitle(event, p.id), sub: '', state: shellLooseState(p), page: p.id === 'datetime' || p.id === 'date' ? 'date' : null, open: () => openPart(p) })),
-                  ...groups.flatMap((g) => g.rows).flatMap((r) => (r.k === 'ask' ? [r, { k: 'help', label: 'Feeling stuck?', sub: 'Where you stand, and the next move' }] : [r]))
-                    .map((r) => ({ k: r.k, label: r.label, sub: r.k === 'pass' ? passNote() : r.sub, state: r.k === 'pass' ? null : shellRowState(r.k), page: SECTION_PAGE[r.k] || null, open: () => goToSection(r.k) })),
+                  ...planGroups(groups).flatMap((g) => g.rows)
+                    .map((r) => ({ k: r.k, label: r.label, sub: r.k === PASS_DOOR ? passNote() : r.sub, state: r.k === PASS_DOOR ? null : shellRowState(r.k), page: SECTION_PAGE[r.k] || null, open: () => goToSection(r.k) })),
                 ].filter((x) => !(deskSel && SIDEBAR_DOORS.includes(x.k))) : [];
                 // THE NEXT STEP DECIDES (owner 12/15/2026): the tile that is next is the one the hero's ask lands on (src/planDoors.js heroDoorId); an ask
                 // that lands on no tile marks none.
@@ -14722,10 +14722,10 @@ export default function HostShellV2() {
                   );
                 })();
                 // ONE Pass key: the More group's last door beside the sidebar (owner 12/26/2026), its own row everywhere else.
-                const passKey = groups.some((g) => g.rows.some((r) => r.k === 'pass')) ? (
+                const passKey = groups.some((g) => g.rows.some((r) => r.k === PASS_DOOR)) ? (
                   <button key="pass" type="button" className="yp-row" data-yp-section="pass" data-yp-open={deskSel && deskK === 'pass' ? '' : undefined} data-yp-sel={selK === 'pass' ? '' : undefined} aria-current={selK === 'pass' ? 'true' : undefined} aria-pressed={deskSel ? deskK === 'pass' : undefined} onClick={deskTap('pass', () => goToSection('pass'))}>
                     {sectionIcon('pass')}
-                    <span className="yp-name">{groups.flatMap((g) => g.rows).find((r) => r.k === 'pass').label}<small>{passNote()}</small></span><span className="neu-yp-key" aria-hidden="true">Pass</span>
+                    <span className="yp-name">{groups.flatMap((g) => g.rows).find((r) => r.k === PASS_DOOR).label}<small>{passNote()}</small></span><span className="neu-yp-key" aria-hidden="true">Pass</span>
                     <Glyph name="chevron" size={12} className="chev" />
                   </button>
                 ) : null;
@@ -14758,7 +14758,7 @@ export default function HostShellV2() {
                           {dg.tail ? null : <h3 className="yp-gt">{dg.heading}</h3>}
                           <div className="yp-panel">
                             {dg.doors.map((d) => {
-                              if (d.kind === PASS_DOOR) return passKey;
+                              if (d.k === PASS_DOOR) return passKey;
                               if (d.kind === 'more') return (
                                 <button key="more" type="button" className="yp-row" data-yp-more aria-expanded={moreOpen} onClick={() => { setDeskMore(!moreOpen); setTimeout(() => { try { const b = document.querySelector('[data-yp-more]'); if (b) focusKeepScroll(b); } catch { /* focus is a courtesy */ } }, 0); }}>
                                   {sectionIcon('sections')}

@@ -14,6 +14,8 @@ import { sectionIcon } from './sectionIcons';
 import { initialsOf, handOffText } from '@app/lib/partOwners';
 import './shellLists.css';
 import { Glyph } from './glyphs';
+import { planGroups } from './planDoors.js';
+import { PASS_DOOR } from './planDoorIds.js';
 
 // WHOSE PARTS (concepts C10 and C11, owner 12/8/2026). A part belongs to whoever
 // owns its open checklist steps (lib/partOwners). The doors carry that person's
@@ -99,15 +101,15 @@ export default function AllSectionsSheet({ groups, index, go, onSearch, passNote
   const handOffPanel = handing ? <HandOff door={handing} owner={ownerOf(handing.k)} people={people} hostName={hostName} planName={planName} onHandOff={onHandOff} onClose={() => setHanding(null)} /> : null;
   const whoRow = showWho ? <WhoseParts people={people} who={who} setWho={setWho} /> : null;
   if (index) {
-    const passRow = groups.flatMap((g) => g.rows).find((r) => r.k === 'pass');
+    const passRow = groups.flatMap((g) => g.rows).find((r) => r.k === PASS_DOOR);
     return (
       <div className="sl sl-index">
         <button type="button" className="tt-index-search" data-tt-index-search onClick={onSearch}>
           {sectionIcon('search')}<span>Search your plan</span>
         </button>
         {whoRow}{handOffPanel}
-        {groups.map((g) => {
-          const rows = g.rows.filter((r) => r.k !== 'pass').flatMap((r) => (r.k === 'ask' ? [r, { k: 'help', label: 'Feeling stuck?' }] : [r]));
+        {planGroups(groups).map((g) => {
+          const rows = g.rows.filter((r) => r.k !== PASS_DOOR);
           return rows.length ? (
             <div key={g.title} className="tt-index-g">
               <div className="shelf-label">{g.title}</div>

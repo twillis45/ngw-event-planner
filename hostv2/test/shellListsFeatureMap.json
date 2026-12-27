@@ -238,10 +238,10 @@
   {
    "id": "sections-help",
    "surface": "sections",
-   "where": "Feeling stuck? beside Ask",
+   "where": "Feeling stuck? beside Ask (the door comes from planDoors.js planGroups; test/onePlanDoorList pins that it is made there)",
    "reach": {
     "file": "src/AllSectionsSheet.jsx",
-    "contains": "label: 'Feeling stuck?'"
+    "contains": "planGroups(groups).map"
    }
   },
   {

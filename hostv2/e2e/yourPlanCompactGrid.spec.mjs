@@ -21,7 +21,7 @@ const colsAt = (w) => Number(w >= 1280 ? TOK.size.planColsD : TOK.size.planColsI
 const BOARD = '.board[data-shell-view="plan"]';
 
 test('the owner’s column counts (12/26/2026)', () => {
-  expect([TOK.size.planColsD, TOK.size.planColsIL]).toEqual(['6', '4']);
+  expect([TOK.size.planColsD, TOK.size.planColsIL, TOK.size.planColsSide, TOK.size.planColsPhone]).toEqual(['6', '4', '3', '4']);
 });
 
 const open = async (browser, ev, { w, h }, theme) => {

@@ -33,6 +33,10 @@ export const planLegendEntries = () => PLAN_STATES.filter((s) => s.state !== 'he
 /** The same key with its notes, for the line's title. */
 export const planLegendFull = () => PLAN_STATES.map((s) => s.color + ' = ' + entryText(s)).join(' · ');
 
+// THE DOORS THEMSELVES, ONCE: the directory's rows plus "Feeling stuck?" right after Ask (the phone's tabs had no other way in; the owner kept the
+// key, 12/27/2026). The Pass is already a row. The page, its plate and the All-sections sheet draw what this returns; none adds a door of its own.
+export const planGroups = (groups) => groups.map((g) => ({ ...g, rows: g.rows.flatMap((r) => (r.k === 'ask' ? [r, { k: 'help', label: 'Feeling stuck?', sub: 'Where you stand, and the next move', _help: true }] : [r])) }));
+
 /**
  * @param groups   sectionGroups() output (the one directory)
  * @param loose    the ledger's parts that have no section (Date, ...), shown first in the first group
@@ -43,13 +47,12 @@ export const planLegendFull = () => PLAN_STATES.map((s) => s.color + ' = ' + ent
  * @param extrasOpen      the narrow layout's More is open
  * @param besideSidebar   the Your plan page beside the sidebar (1024 and up): a door the sidebar already has is not drawn, and the Pass is the
  *                        More group's own door (owner 12/26/2026, "Build the compact grid"). The rail's tiles and narrow layouts leave it off.
- * @returns [{ title, heading, extra, doors }] where a door is { id, kind: 'part'|'section'|'help'|'more', k, label, key, part?, row? }
+ * @returns [{ title, heading, extra, doors }] where a door is { id, kind: 'part'|'section'|'help'|'pass'|'more', k, label, key, part?, row? }
  */
 export function planDoorGroups({ groups, loose = [], labelOf, keyLabelOf, collapseExtras = false, extrasOpen = false, besideSidebar = false }) {
-  const out = groups.map((g, gi) => {
+  const out = planGroups(groups).map((g, gi) => {
     // Without the sidebar beside it the page draws the Pass itself, on its own row, after these groups.
-    const rows = g.rows.filter((r) => (besideSidebar ? !SIDEBAR_DOORS.includes(r.k) : r.k !== PASS_DOOR))
-      .flatMap((r) => (r.k === 'ask' ? [r, { k: 'help', label: 'Feeling stuck?', sub: 'Where you stand, and the next move', _help: true }] : [r]));
+    const rows = g.rows.filter((r) => (besideSidebar ? !SIDEBAR_DOORS.includes(r.k) : r.k !== PASS_DOOR));
     const sectionDoors = rows.map((r) => ({ id: r.k, kind: r._help ? 'help' : r.k === PASS_DOOR ? 'pass' : 'section', k: r.k, label: r.label, key: keyWord(r.label), row: r }));
     const partDoors = gi === 0 ? loose.map((p) => ({ id: 'part:' + p.id, kind: 'part', k: 'part:' + p.id, label: labelOf(p.id), key: keyWord(keyLabelOf(p.id)), part: p })) : [];
     return { title: g.title, heading: g.title === 'Your plan' ? 'Sections' : g.title, extra: g.title === 'More', doors: [...partDoors, ...sectionDoors] };

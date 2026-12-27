@@ -161,7 +161,7 @@
 /* From 1280 to 1365 six across leaves a key too narrow for "Messages" in its own size: the small size (review 12/27/2026). */
 @media (min-width:1280px) and (max-width:1365px){ [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .neu-yp-key{ font-size:var(--neu-ty-small); } }
 @media (min-width:1024px) and (max-width:1279px){ [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-panel{ grid-template-columns:repeat(var(--neu-sz-planColsIL), minmax(0, 1fr)); } }
-@media (max-width:1023px){ [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-panel{ grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+@media (max-width:1023px){ [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-panel{ grid-template-columns:repeat(var(--neu-sz-planColsSide), minmax(0, 1fr)); } }
 
 /* ── HELD UPRIGHT (601 to 1023): ONE PANE AND A MENU BUTTON (owner 12/26/2026, "Approve the quiet iPad version"; neu-pane.css). The glass dock
    that stayed here (12/12/2026) is gone; Your plan keeps its key height. ── */
