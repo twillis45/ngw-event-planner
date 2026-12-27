@@ -350,3 +350,6 @@
 /* "Log a payment" stands whole above the lit key at rest on a phone: in the plate, the plate's padding is the headline's top room and the money
    block's own gap is the picture's, so neither adds a second margin (e2e/moneyKeyReservesItsHeight; 12/26/2026) */
 @media (max-width:600px){ .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .gk .view .partpage[data-part="money"] :is(.parthero, .neu-wq-card){ margin-top:0 !important; } }
+/* A phone's Guests page takes the step gap between its blocks (owner 12/27/2026, "Yes, tighten the gap"): the count field then clears the line
+   an open keyboard reaches. Columns and widths are untouched. */
+@media (max-width:600px){ .stagewrap[data-neu] .neu-g{ gap:var(--neu-sp-gap); } }
