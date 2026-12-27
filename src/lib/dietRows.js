@@ -144,13 +144,13 @@ const isDeclared = (tag, declared) => declared instanceof Set && declared.has(ot
 /** May the page call this need an allergy? A named allergy tag, or a reply that was given as one or says so itself. */
 export const callsAllergy = (t, declared) => {
   if (!String(t).startsWith(OTHER_ALLERGY + ': ')) return isAllergyTag(t);
-  return isDeclared(t, declared) || ALLERGY_WORDS.test(otherAllergyName(t));
+  return isDeclared(t, declared) || saysAllergy(otherAllergyName(t));   // severity words count: "severe kiwi" is never a diet
 };
-/** What a need is called on the page and in the reply card: one source (the reopen card, the food step's "New from a reply"). Cut by code point. */
+/** What a need is called on the page and in the reply card: one source (the reopen card, the food step's "New from a reply").
+ *  Never cut: the allergen can be the last words of a long reply (review, 12/27/2026). The chip and the row wrap. */
 export const needLabel = (t, declared) => {
   if (!String(t).startsWith(OTHER_ALLERGY + ': ')) return isAllergyTag(t) && !/allergy$|free$/i.test(t) ? t + ' allergy' : t;
-  const cps = Array.from(otherAllergyName(t));
-  const n = cps.length > 40 ? cps.slice(0, 39).join('').trimEnd() + '…' : cps.join('');
+  const n = otherAllergyName(t);
   return n.replace(/^./u, (c) => c.toUpperCase()) + (isDeclared(t, declared) && !ALLERGY_WORDS.test(n) ? ' allergy' : '');
 };
 export const needLabelLower = (t, declared) => needLabel(t, declared).replace(/^./u, (c) => c.toLowerCase());
@@ -222,6 +222,8 @@ const replyAllergyKey = (text, gid) => {
   return otherAllergyTag(n + (!namesAllergy(text) && gid != null ? ' @@' + gid : ''));
 };
 const CELIAC_KEY = 'celiac, gluten or wheat allergy';
+/** The one Other tag that is the app's own words, not a reply's. */
+export const CELIAC_TAG = otherAllergyTag(CELIAC_KEY);
 const saysAllergy = (t) => ALLERGY_WORDS.test(t) || SEVERITY.test(t);
 /** Does anything this person wrote say gluten or wheat AND allergy/severity, in any phrasing? ("gluten-free" alone is the diet.) */
 const glutenAllergy = (parts) => {
@@ -536,7 +538,7 @@ export function tableNeeds(event) {
     if (!g || /^n/i.test(String(g.rsvp || ''))) continue;
     for (const p of personNeeds(g)) {
       const seen = new Set();
-      const needs = [...p.tags, ...p.items.filter((i) => !tagsOfPart(i).length), ...(p.meal && !directTagFor(p.meal) ? [p.meal] : [])];
+      const needs = [...p.tags, ...p.items.filter((i) => !tagsOfPart(i).length || !wholeUnderstood(i)), ...(p.meal && !directTagFor(p.meal) ? [p.meal] : [])];
       for (const need of needs) {
         const key = need.toLowerCase();
         if (seen.has(key)) continue;
@@ -565,4 +567,11 @@ export function guestNeedLists(guest) {
     diets: uniq(list(g.diets)),
     note: String(g.needs || '').trim(),
   };
+}
+
+/** The note to show beside a row's chips (guestNeedLists): the guest's whole note, or '' only when the chips already say every part
+ *  of it. The invite writes `needs` as chips plus free text, so a note that merely CONTAINS a chip's word may say more. */
+export function noteBeyondChips(lists) {
+  const chips = new Set([...lists.allergies, ...lists.diets].map((x) => x.toLowerCase()));
+  return splitList(lists.note, /[,;\n]/).every((p) => chips.has(p.toLowerCase())) ? '' : lists.note;
 }

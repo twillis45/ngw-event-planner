@@ -5,12 +5,15 @@
 import fs from 'fs';
 import path from 'path';
 import * as samples from '../../data/sampleEventsExtra';
-import { personNeeds, guestNeedCounts, tableNeeds, notedRepliesPatch, unnotedGuestNeeds, needLabel } from '../dietRows';
+import { personNeeds, guestNeedCounts, tableNeeds, notedRepliesPatch, unnotedGuestNeeds, needLabel, noteBeyondChips, guestNeedLists } from '../dietRows';
 import { dietReopen } from '../dietReopen';
 import { foodPathState, FOOD_PART } from '../partPaths';
 import { importRows } from '../guestImport';
 import { splitList } from '../splitList';
 
+// The sentence is the owner's (approved 12/26/2026).
+const UNSORTED = 'We’re not sure what a guest meant. Read their note and ask if it could be an allergy.';
+const UNSORTED_MANY = 'We’re not sure what some guests meant. Read their notes and ask if any could be an allergy.';
 const yes = (id, extra = {}) => ({ id, name: 'Guest ' + id, rsvp: 'Yes', ...extra });
 const ev = (guests, extra = {}) => ({ id: 'w', type: 'Cookout', guestMode: 'list', guests, vendors: [], timeline: [], budget: [], dietaryNoted: true, dietaryNotedTags: [], ...extra });
 const labels = (e) => (dietReopen(e, null) || { chips: [] }).chips.map((c) => c.label);
@@ -89,6 +92,79 @@ describe('a real allergy is still caught', () => {
     expect(foodPathState(e, null).dietNew).toHaveLength(1);
     expect(FOOD_PART.steps.find((s) => s.k === 'diet').value(foodPathState(e, null))).toContain('mustard allergy');
   });
+});
+
+describe('a severe reaction is an allergy report, never a diet (review, 12/27/2026)', () => {
+  test.each(['severe kiwi', 'Deadly reaction to mustard', 'life-threatening: mustard', 'serious kiwi reaction'])('"%s"', (needs) => {
+    expect(dietReopen(ev([yes('a', { needs })]), null).line).toMatch(/^A guest reported an allergy\./);
+  });
+});
+
+describe('words the app cannot sort are never led as a diet', () => {
+  test.each([
+    [{ needs: 'kiwi' }], [{ plusOne: 'Bo', plusOneNeeds: 'kiwi' }], [{ diets: ['mustard'] }], [{ needs: 'kiwi gives me hives' }],
+    [{ needs: 'can’t have mustard' }], [{ needs: 'vegan, kiwi makes my throat close up' }], [{ needs: 'Wheelchair-accessible seating' }],
+  ])('%j', (g) => {
+    for (const extra of [{}, { allergiesNoted: true }]) {
+      expect(dietReopen(ev([yes('a', g)], extra), null).line.startsWith(UNSORTED)).toBe(true);
+    }
+  });
+  test('two guests: the plural sentence; the step is still said to be open', () => {
+    expect(dietReopen(ev([yes('a', { needs: 'kiwi' }), yes('b', { needs: 'kiwi gives me hives' })]), null).line).toBe(UNSORTED_MANY + ' It’s open again until you note these.');
+  });
+  test('one guest with two unsorted entries is still one guest', () => {
+    expect(dietReopen(ev([yes('a', { diets: ['mustard', 'kiwi'] })]), null).line.startsWith(UNSORTED)).toBe(true);
+  });
+  test('a known diet alone still says the diets were noted', () => {
+    expect(dietReopen(ev([yes('a', { needs: 'vegan' })]), null).line).toMatch(/^Diets were noted\./);
+  });
+});
+
+describe('a new reply is never cut', () => {
+  test.each(['vegetarian, no onions, celery makes her stop breathing', 'Please seat us by the door, and I am allergic to mustard'])('"%s"', (needs) => {
+    const e = ev([yes('a', { name: 'Ana', needs })]);
+    const r = dietReopen(e, null);
+    const whole = needs.toLowerCase();
+    expect(r.chips.map((c) => c.label.toLowerCase())).toContain(whole);
+    expect(r.title.toLowerCase()).toContain(whole);
+    expect(FOOD_PART.steps.find((s) => s.k === 'diet').value(foodPathState(e, null)).toLowerCase()).toContain(whole);
+  });
+});
+
+describe('the title never drops a reply', () => {
+  const one = (needs, extra = {}) => dietReopen(ev([yes('a', { name: 'Ana', needs, ...extra })]), null);
+  test.each(['severe kiwi allergy, vegan', 'severe kiwi, vegan', 'vegan, kiwi makes my throat close up'])('"%s" is in the title whole', (needs) => {
+    expect(one(needs).title).toBe('Ana reported ' + needs + '.');
+  });
+  test('the reply that says allergy is the first chip', () => {
+    expect(one('severe kiwi allergy, vegan').chips[0].label).toBe('Severe kiwi allergy, vegan');
+  });
+  test('an allergen beside a chip the list names is not dropped from the count', () => {
+    expect(one('', { allergens: ['Mustard', 'Peanut'] }).title).toBe('2 new needs from replies.');
+  });
+  test('a chip and the same words typed are one need', () => {
+    expect(one('Mustard', { allergens: ['Mustard'] }).title).toBe('Ana reported mustard allergy.');
+  });
+});
+
+describe('the table list keeps what a tagged entry also says', () => {
+  test('"allergies (peanut, kiwi)" keeps the kiwi', () => {
+    const needs = tableNeeds(ev([yes('a', { needs: 'allergies (peanut, kiwi)' })])).map((n) => n.need);
+    expect(needs).toEqual(expect.arrayContaining(['Nut allergy', 'allergies (peanut, kiwi)']));
+  });
+  test('"Nut allergy" alone is listed once', () => {
+    expect(tableNeeds(ev([yes('a', { needs: 'Nut allergy' })])).map((n) => n.need)).toEqual(['Nut allergy']);
+  });
+});
+
+describe('a note is hidden only when the chips already say all of it', () => {
+  const beyond = (g) => noteBeyondChips(guestNeedLists(g));
+  test.each([
+    [{ allergens: ['Peanut'], needs: 'Peanut, kiwi allergy' }, 'Peanut, kiwi allergy'],
+    [{ allergens: ['Milk'], needs: 'no milk but kiwi' }, 'no milk but kiwi'],
+    [{ allergens: ['Peanut'], diets: ['Halal'], needs: 'Peanut, Halal' }, ''],
+    [{ needs: 'seat near the door' }, 'seat near the door'],
+  ])('%j', (g, shown) => expect(beyond(g)).toBe(shown));
 });
 
 describe('typed lists keep brackets whole', () => {

@@ -19,19 +19,54 @@ const boot = async (page, plan, query) => {
   await settled(page);
 };
 
-test('the reply card shows each request as written, and calls none of them an allergy', async ({ page }) => {
-  await boot(page, {
-    ...PLAN, foodChoices: ALL, dietaryNoted: true, dietaryNotedTags: [],
-    guests: [
-      { id: 'a', name: 'Sam Test', rsvp: 'Yes', needs: 'Two kids’ meals (ages 6, 9)' },
-      { id: 'b', name: 'Kim Test', rsvp: 'Yes', needs: 'Wheelchair-accessible seating' },
-    ],
-  }, '?elegant=1&parts=new&shell=new&neu=1');
+const reply = (guests) => ({ ...PLAN, foodChoices: ALL, dietaryNoted: true, dietaryNotedTags: [], guests });
+const NEU = '?elegant=1&parts=new&shell=new&neu=1';
+const card = async (page, guests, shot) => {
+  await boot(page, reply(guests), NEU);
   await openSectionByName(page, /The spread|Food/, { settle: 700 });
-  const card = page.locator('[data-diet-reopen]');
-  await expect(card.locator('[data-chip]')).toHaveText(['Two kids’ meals (ages 6, 9) · new', 'Wheelchair-accessible seating · new']);
-  await expect(card).not.toContainText(/allergy/i);
-  if (process.env.KN_SHOTS) await page.screenshot({ path: process.env.KN_SHOTS });
+  const c = page.locator('[data-diet-reopen]');
+  await expect(c).toBeVisible();
+  if (process.env.KN_SHOTS) await page.screenshot({ path: process.env.KN_SHOTS + '-' + shot + '.png', fullPage: true });
+  return c;
+};
+// Nothing on the card is wider than its box: a long reply wraps.
+const wraps = (c) => c.evaluate((el) => [el, ...el.querySelectorAll('*')].filter((n) => n.scrollWidth > n.clientWidth + 1 && n.clientWidth > 0
+  && n.getBoundingClientRect().right > el.getBoundingClientRect().right + 1).map((n) => n.className || n.tagName));
+
+// The sentence is the owner's (approved 12/26/2026).
+test('two requests the app cannot sort: each shown as written, and the host is asked', async ({ page }) => {
+  const c = await card(page, [
+    { id: 'a', name: 'Sam Test', rsvp: 'Yes', needs: 'Two kids’ meals (ages 6, 9)' },
+    { id: 'b', name: 'Kim Test', rsvp: 'Yes', needs: 'Wheelchair-accessible seating' },
+  ], 'requests');
+  await expect(c.locator('[data-chip]')).toHaveText(['Two kids’ meals (ages 6, 9) · new', 'Wheelchair-accessible seating · new']);
+  await expect(c.locator('.nr-line')).toHaveText('We’re not sure what some guests meant. Read their notes and ask if any could be an allergy. It’s open again until you note these.');
+  expect(await wraps(c)).toEqual([]);
+});
+
+test('a severe reaction leads as an allergy report and stays in the title', async ({ page }) => {
+  const c = await card(page, [{ id: 'a', name: 'Ana Test', rsvp: 'Yes', needs: 'severe kiwi allergy, vegan' }], 'severe-kiwi');
+  await expect(c.locator('.nr-title')).toHaveText('Ana Test reported severe kiwi allergy, vegan.');
+  await expect(c.locator('.nr-line')).toContainText('A guest reported an allergy.');
+  await expect(c.locator('[data-chip]').first()).toHaveText('Severe kiwi allergy, vegan · new');
+});
+
+test('a long note is never cut; the chip wraps', async ({ page }) => {
+  const needs = 'vegetarian, no onions, celery makes her stop breathing';
+  const c = await card(page, [{ id: 'a', name: 'Ana Test', rsvp: 'Yes', needs }], 'long-celery');
+  await expect(c.locator('[data-chip]', { hasText: 'celery' })).toHaveText('Vegetarian, no onions, celery makes her stop breathing · new');
+  await expect(c.locator('.nr-title')).toHaveText('Ana Test reported ' + needs + '.');
+  await expect(c.locator('.nr-line')).toContainText('We’re not sure what a guest meant.');
+  expect(await wraps(c)).toEqual([]);
+});
+
+test('a note that says more than the chips is shown on the guest’s row', async ({ page }) => {
+  await boot(page, { ...PLAN, guests: [{ id: 'a', name: 'Sam Test', rsvp: 'Yes', allergens: ['Peanut'], needs: 'Peanut, kiwi allergy' }] }, '?elegant=1&guests=old');
+  await openSectionByName(page, 'Guests');
+  await settled(page);
+  const row = page.locator('.rrow', { hasText: 'Sam Test' });
+  await expect(row).toContainText('Peanut, kiwi allergy');
+  if (process.env.KN_SHOTS) await page.screenshot({ path: process.env.KN_SHOTS + '-guest-row.png', fullPage: true });
 });
 
 test('the guest’s Allergies box keeps a bracketed entry whole', async ({ page }) => {

@@ -13,7 +13,7 @@
 import { allergyKeyFor, allergyKeyPatch } from '@app/lib/playbooks';
 import { MEALS } from '@app/lib/dietOptions';
 import { dietaryCountsToAsk, itemDietaryFlags } from '@app/lib/playbooks';
-import { dietCountsFor, allergyChoicesOf, dietChoicesOf, isAllergyChoice, guestNeedLists } from '@app/lib/dietRows';
+import { dietCountsFor, allergyChoicesOf, dietChoicesOf, isAllergyChoice, guestNeedLists, noteBeyondChips } from '@app/lib/dietRows';
 import { splitList } from '@app/lib/splitList';
 import { answerList } from '@app/lib/decisionType';
 
@@ -126,7 +126,7 @@ function FlagLines({ ticked, list, className, dataKey, itemKey }) {
 /** A guest's allergies, then diets, as a compact row line: every allergy is always named (never folded into "+N more"). */
 export function guestNeedsLine(g, mealShort) {
   const l = guestNeedLists(g);
-  const note = l.note && ![...l.allergies, ...l.diets].some((x) => l.note.toLowerCase() === x.toLowerCase()) ? l.note : null;
+  const note = noteBeyondChips(l);
   const rest = [
     l.meal ? ((mealShort && mealShort[l.meal]) || l.meal) : null,
     l.diets.length ? 'Diets: ' + l.diets.join(', ') : null,
@@ -141,7 +141,7 @@ export function guestNeedsLine(g, mealShort) {
 /** The guest's allergies and diets as TWO labeled lists, allergies first and marked. */
 export function GuestNeedLists({ g }) {
   const l = guestNeedLists(g);
-  const note = l.note && ![...l.allergies, ...l.diets].some((x) => l.note.toLowerCase().includes(x.toLowerCase())) ? l.note : '';
+  const note = noteBeyondChips(l);
   if (!l.allergies.length && !l.diets.length && !note) return null;
   return (
     <>

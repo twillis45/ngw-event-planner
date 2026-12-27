@@ -2,7 +2,7 @@
 // What the food page says when a guest reports a need after Dietary needs was noted: who, what, and that the step is
 // open again, with the needs already noted beside the new one. PURE. The rule for "unnoted" is lib/dietRows
 // unnotedGuestNeeds; this only words it.
-import { unnotedGuestNeeds, personNeeds, isAllergyTag, OTHER_ALLERGY, otherAllergyName, needLabel, needLabelLower, anyDietFlagged, allergyChoicesOf, guestNeedCounts, declaredAllergens, callsAllergy } from './dietRows';
+import { unnotedGuestNeeds, personNeeds, isAllergyTag, OTHER_ALLERGY, otherAllergyName, needLabel, needLabelLower, anyDietFlagged, allergyChoicesOf, guestNeedCounts, declaredAllergens, callsAllergy, dietTagsFor, CELIAC_TAG } from './dietRows';
 import { itemDietaryFlags, DIET_KEYWORD_KEYS, dietaryNoted } from './playbooks';
 import { bringingRows } from './foodBringing';
 
@@ -56,31 +56,39 @@ export function dietReopen(event, fp) {
   if (!fresh.length) return null;
   const who = {};
   const said = {};   // each reply as the guest typed it (the tag is lowercased)
+  const declared = declaredAllergens(ev);
+  const calls = (t) => callsAllergy(t, declared);
+  const unsure = new Set();   // the people who wrote something the app cannot sort
   for (const g of (Array.isArray(ev.guests) ? ev.guests : [])) {
     if (!g || /^n/i.test(String(g.rsvp || ''))) continue;
-    for (const p of personNeeds(g)) for (const t of [...p.tags, ...p.otherAllergies]) if (fresh.includes(t)) { (who[t] = who[t] || []).push(p.name); if (isOther(t) && !said[t] && otherAllergyName(t) === String(p.text || '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim()) said[t] = String(p.text).trim().replace(/\s+/g, ' '); }
+    for (const p of personNeeds(g)) for (const t of [...p.tags, ...p.otherAllergies]) if (fresh.includes(t)) { (who[t] = who[t] || []).push(p.name); if (isOther(t) && !calls(t)) unsure.add(p); if (isOther(t) && !said[t] && otherAllergyName(t) === String(p.text || '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim()) said[t] = String(p.text).trim().replace(/\s+/g, ' '); }
   }
   const names = [...new Set(fresh.flatMap((t) => who[t] || []))];
-  // One need per guest-reply: a full reply that only repeats a named need the same guest also has is not a second need.
+  // ONE NEED PER GUEST-REPLY, AND THE REPLY IS NEVER THE ONE DROPPED: its words can hold an allergen no tag names. A named need goes
+  // where every guest who has it also wrote a reply that says it; the app's own celiac key goes where its guest has a named need.
   const named = fresh.filter((t) => !isOther(t));
-  const needs = fresh.filter((t) => !isOther(t) || (who[t] || []).some((w) => !named.some((n) => (who[n] || []).includes(w))));
+  const inAReply = (n) => (who[n] || []).every((w) => fresh.some((t) => isOther(t) && (who[t] || []).includes(w) && dietTagsFor(said[t]).includes(n)));
+  const appsOwn = (t) => t === CELIAC_TAG && (who[t] || []).every((w) => named.some((n) => (who[n] || []).includes(w)));
+  const needs = fresh.filter((t) => (isOther(t) ? !appsOwn(t) : !inAReply(t)))
+    .sort((a, b) => calls(b) - calls(a))
+    .filter((t, i, all) => all.findIndex((x) => needLabel(x, declared) === needLabel(t, declared)) === i);
   const one = needs.length === 1 && names.length === 1 && names[0];
   // A noted reply is shown only while a guest still says it: a key an earlier build stored for a fragment ("9)") is not a need.
   const current = guestNeedCounts(ev);
   const noted = (Array.isArray(ev.dietaryNotedTags) ? ev.dietaryNotedTags : []).filter((t) => !fresh.includes(t) && (!isOther(t) || current[t] > 0));
-  const declared = declaredAllergens(ev);
   const label = (t) => needLabel(t, declared);
-  // The line says "allergy" only of a need that is one; a reply that is only unclear words gets no such claim.
-  const lead = !fresh.some((t) => isAllergyTag(t)) ? 'Diets were noted. '
-    : ev.allergiesNoted ? 'Allergies were noted. '
-      : fresh.some((t) => callsAllergy(t, declared)) ? 'A guest reported an allergy. '
-        : ev.dietaryNoted ? 'Diets were noted. ' : '';
+  // The line says "allergy" only of a need that is one, and "diets" only where every new need is a known diet: a reply the app
+  // cannot sort is put to the host as a question, in the owner's sentence (approved 12/26/2026).
+  const lead = fresh.some(calls) ? (ev.allergiesNoted ? 'Allergies were noted. ' : 'A guest reported an allergy. ')
+    : !unsure.size ? 'Diets were noted. '
+      : unsure.size === 1 ? 'We’re not sure what a guest meant. Read their note and ask if it could be an allergy. '
+        : 'We’re not sure what some guests meant. Read their notes and ask if any could be an allergy. ';
   return {
     title: one ? names[0] + ' ' + verb(needs[0], declared) + '.' : (needs.length > 1 ? needs.length : names.length || 1) + ' new needs from replies.',
     // An allergy is named an allergy and listed first (owner 12/13/2026); a diet is only a diet.
     line: lead + 'It’s open again until you note ' + (fresh.length > 1 || !one ? 'these' : 'this one') + '.',
-    chips: [...noted.map((t) => ({ label: label(t), isNew: false, allergy: isAllergyTag(t) })), ...fresh.map((t) => ({ label: label(t), isNew: true, allergy: isAllergyTag(t) }))]
-      .sort((a, b) => b.allergy - a.allergy),
+    chips: [...noted.map((t) => ({ label: label(t), isNew: false, allergy: isAllergyTag(t), says: calls(t) })), ...fresh.map((t) => ({ label: label(t), isNew: true, allergy: isAllergyTag(t), says: calls(t) }))]
+      .sort((a, b) => b.says - a.says || b.allergy - a.allergy).map(({ says, ...chip }) => chip),
     rows: reopenRows(fresh, fp),
     ...tellOf(fresh, fp, said, declared),
   };
