@@ -61,19 +61,49 @@ for (const vp of VPS) for (const c of CASES)
     await ctx.close();
   });
 
-// "Shop the list" (owner 12/25: "Coming from next, there is no way to look up prices"): the key opens the first line still to buy,
-// where the store links are, the same landing the Next-step hero's own "Shop the list" has.
-for (const vp of VPS)
-  test(`"Shop the list" opens a line with its price links, ${vp.name}`, async ({ browser }) => {
+// "Shop the list" (owner 12/25: "Coming from next, there is no way to look up prices"): the key opens the first line still to buy and ends ON
+// its store links: focused, on screen, uncovered, halo drawn. From Next step and from the Food page; phones (and the short and narrow ones), the
+// upright iPad, and 1180x820, where the line opens in the page instead of a sheet.
+const SHOP_VPS = [...VPS, ...[[375, 667], [360, 740], [320, 568], [844, 390]].map(([w, h]) => ({ name: w + 'x' + h, w, h, touch: true, mobile: true })),
+  { name: '834x1194', w: 834, h: 1194, touch: true }, { name: '1180x820', w: 1180, h: 820, touch: true }];
+const SHOP = { ...HOME, id: 'e2e-cue-shop', date: dateIn(3), foodChoices: FED, dietaryNoted: true, allergiesNoted: true };
+const DOORS = [
+  { door: 'the Food page', at: (page) => openSectionByName(page, 'Food'), key: (page) => keyNamed(page, 'Shop the list') },
+  { door: 'Next step', named: true, at: async () => {}, key: (page) => page.getByRole('button', { name: 'Shop the list', exact: true }).filter({ visible: true }).first() },
+];
+for (const d of DOORS) for (const vp of SHOP_VPS)
+  test(`"Shop the list" from ${d.door} opens a line with its price links, ${vp.name}`, async ({ browser }) => {
     test.setTimeout(90_000);
-    const { ctx, page } = await openPage(browser, vp, { ...HOME, id: 'e2e-cue-shop', date: dateIn(3), foodChoices: FED, dietaryNoted: true, allergiesNoted: true }, 'Food');
-    const key = keyNamed(page, 'Shop the list');
+    const { ctx, page } = await newPage(browser, vp);
+    await seedPlan(page, SHOP);
+    await page.goto('?elegant=1&neu=1');
+    await settled(page);
+    await d.at(page);
+    const key = d.key(page);
     await expect(key).toBeVisible();
+    // What the card says before the key is pressed: on Next step the line that opens has to be the one it names.
+    const card = d.named ? await page.locator('.hero-card[data-queue-card]').filter({ visible: true }).first().innerText() : '';   // the card alone: the page's other lines name other foods
     await press(key, vp);
-    const links = page.locator('[data-shop-item-sheet] [data-retailer]');
-    await expect(links.first()).toBeAttached({ timeout: 5000 });
-    await expect(page.locator('#neu-item-title')).not.toBeEmpty();
-    // on the full-height phone the links are on screen as the sheet opens; with the keyboard-open height they are one scroll away
-    if (vp.h > 600) await expect(links.first()).toBeInViewport({ ratio: 1 });
+    await page.waitForTimeout(1500);
+    // Under 1024 the line is a sheet, and it names the line.
+    if (vp.w < 1024 && vp.h > vp.w) await expect(page.locator('[data-shop-item-sheet] #neu-item-title')).not.toBeEmpty();
+    const m = await measureLanding(page, '[data-food-open] [data-retailer]');
+    expect(owed(m, { ...vp, h: 0 }), JSON.stringify(m)).toEqual([]);
+    await page.screenshot({ path: scratchDir('cue') + '/shop-' + d.door.replace(/\W+/g, '-') + '-' + vp.name + '.png' });
+    if (d.named) {
+      const opened = (await page.locator('[data-shop-item-sheet] #neu-item-title, [data-food-open][role="region"]').first().evaluate((e) => e.getAttribute('aria-label') || e.textContent)).trim();
+      expect(opened.length, 'the opened line has a name').toBeGreaterThan(2);
+      expect(card.toLowerCase(), 'the card names the line that opened: ' + opened).toContain(opened.toLowerCase());
+      console.log('OPENED ' + vp.name + ' ' + opened);
+      // Closing goes back the way it came, as before this change: the line, then (under 1024) the list it opened in, then Next step.
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(800);
+      await expect(page.locator('[data-food-open]'), 'the line closed').toHaveCount(0);
+      const under = page.getByRole('dialog', { name: 'Food & supplies' });
+      if (await under.count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(800); }
+      await expect(page.locator('[data-parts-kit]'), 'closing does not leave the Food page up').toHaveCount(0);
+      await expect(page.locator('.sheet'), 'closing does not leave a sheet up').toHaveCount(0);
+      await expect(d.key(page), 'back on Next step, on its key').toBeVisible();
+    }
     await ctx.close();
   });

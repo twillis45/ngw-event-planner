@@ -1510,6 +1510,11 @@ const VENDOR_ANCHOR_TAB = { booking: 'status', contact: 'status', arrival: 'day'
 // ... and which tab the vendor's next action points at (getVendorNextAction's sourceCategory), the tab the card opens on.
 const VENDOR_SOURCE_TAB = { booking: 'status', communication: 'status', logistics: 'day', financial: 'money', closeout: 'money', coi: 'papers', documents: 'papers' };
 
+// The shopping line that is open, by id or whichever it is: the line opens as a sheet or in the page, by size, and both carry data-food-open.
+const foodOpenSel = (id) => (id == null ? '[data-food-open]' : '[data-food-open="' + String(id).replace(/"/g, '\\"') + '"]');
+// Its store links, where "Shop the list" lands (owner 12/25/2026, "there is no way to look up prices").
+const priceLinksSel = (id) => foodOpenSel(id) + ' [data-retailer]';
+
 export default function HostShellV2() {
   const [bootDraft] = useState(readCreateDraft);
   // WHERE SHE LANDS is one rule (lib/landingStage, six root causes cause 4): a
@@ -3422,7 +3427,7 @@ export default function HostShellV2() {
   // (owner, render f-2b, 11/24/2026). Instant under reduced motion.
   useEffect(() => {
     if (!foodTune) return;
-    const el = document.querySelector('[data-food-open="' + String(foodTune).replace(/"/g, '\\"') + '"]');
+    const el = document.querySelector(foodOpenSel(foodTune));
     if (!el || !el.scrollIntoView) return;
     const still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     el.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
@@ -3853,7 +3858,7 @@ export default function HostShellV2() {
     setTuneCost(nReal ? paidText(nx.locked) : '');
     setFoodTune(id);
     // The new line's box takes the focus once it has rendered, so the next price can be typed at once.
-    requestAnimationFrame(() => requestAnimationFrame(() => { const b = document.querySelector('[data-food-open="' + String(id).replace(/"/g, '\\"') + '"] .fo-paid, [data-shop-item-sheet] .fo-paid'); if (b) b.focus(); }));
+    requestAnimationFrame(() => requestAnimationFrame(() => { const b = document.querySelector(foodOpenSel(id) + ' .fo-paid, [data-shop-item-sheet] .fo-paid'); if (b) b.focus(); }));
   };
   // Bulk price-lock — parity with legacy's "Use typical prices for the other
   // N items →" (App.js ~11040-11060). ids just locked by the bulk action, kept
@@ -10094,6 +10099,8 @@ export default function HostShellV2() {
       ? { kind: 'food', legacy: true, focus: null, trim: !!trim, from: { kind: 'food' } }
       : { kind: 'food', focus: null, trim: !!trim });
   };
+  // The words on the Food page's shopping key, so the Next step key that says the same words lands the same way.
+  const shopWords = () => { const r = shellPagePath('food'); return r && r.path.action && r.path.action.kind === 'shop' ? r.path.action.label : null; };
   // A part of the plan's expected cost opens its own place: the list's parts
   // open the shopping list, the others the surface Your money's rows open.
   const goMoneyPart = (pt) => {
@@ -16267,6 +16274,8 @@ export default function HostShellV2() {
                           // The same write as the tap (onCta → writeVendor balancePaid + receipt).
                           // One settle call for the tap and the hold (ctaNamesTheAct counts the call sites).
                           const settleHere = () => onCta(a, key, { canSettle: true });
+                          // The words on this step's key, read by the key and by what a tap on it does.
+                          const heroWords = heroWorkKey(a, ctaLabelFor(a.cta, a.route, event)) || ctaLabelFor(a.cta, a.route, event);
                           // THE DEPTH LOOK (?neu=1, IV1/IV7): when the step is the invite, the card is its picture,
                           // and "looks right" turns the key into a hold to send (the same send door, so the pre-send check runs).
                           const inviteRoute = (neuMode && isHero) ? (() => { try { const r = resolveRoute(a.route); return !!(r && r.kind === 'guests' && r.focus === 'invites'); } catch { return false; } })() : false;
@@ -16276,13 +16285,19 @@ export default function HostShellV2() {
                                 onSend={() => setSheet((s) => ({ kind: 'guests-kit', page: 'invite', open: 'send', from: s && s.kind !== 'guests-kit' ? s : (s && s.from) || null }))} />
                             : (neuMode && isHero && isBalanceDueAction(a, event))
                             ? <HoldToConfirm label="Mark as paid" hint="Hold to mark paid · let go to cancel" onConfirm={settleHere} />
-                            : <button className={isHero ? 'cta' : 'cta soft'} onClick={settleHere}>{
+                            : <button className={isHero ? 'cta' : 'cta soft'} onClick={() => {
+                              // "Shop the list" keeps its own route, so the line that opens is the one the card names (owner 12/11, 12/18); the only
+                              // addition is the landing on that line's store links.
+                              const line = !isVendorConfirmAction(a) && !isBalanceDueAction(a, event) && heroWords === shopWords() && resolveRoute(a.route);
+                              settleHere();
+                              if (line && line.kind === 'food' && line.focus != null) focusLanding(priceLinksSel(line.focus));
+                            }}>{
                           isVendorConfirmAction(a) ? 'Mark as locked in'
                           : isBalanceDueAction(a, event) ? 'Mark as paid'
                           /* NO generic "Take me to it" on the hero (host standing rule): name the real
                              destination when a route is genuinely all we have. One shared helper
                              now, so the four render sites can't drift apart again. */
-                          : (heroWorkKey(a, ctaLabelFor(a.cta, a.route, event)) || ctaLabelFor(a.cta, a.route, event))
+                          : heroWords
                         }</button>;
                           // The tick goes with the lit button: on the phone the bar takes
                           // both (toShellCta's partners), so "Mark done" never rests half
@@ -18469,8 +18484,8 @@ export default function HostShellV2() {
             actions={{
               // Food, drinks & supplies
               list: legacy('food'),
-              // "Shop the list" opens the first line still to buy, where the store links are: the landing the Next-step hero's key already has.
-              shop: () => { legacy('food')(); const first = linesLeftToBuy(foodPlan, event)[0]; if (first) openListLine(first.id); },
+              // "Shop the list" opens the first line still to buy and lands on its store links (focusLanding, the one landing).
+              shop: () => { legacy('food')(); const first = linesLeftToBuy(foodPlan, event)[0]; if (first && openListLine(first.id)) focusLanding(priceLinksSel()); },
               estimate: () => { setEstOpen(true); legacy('food')(); },
               // Lands ON the open calls: the sheet opens at its end otherwise, past the question.
               choices: () => { setFoodSect(m => ({ ...m, choices: true })); legacy('food')(); [150, 450, 900, 1400].forEach((ms) => setTimeout(() => { try { const el = [...document.querySelectorAll('.sheet-body .sect-h')].find((h) => /^Your choices/.test(h.textContent || '')); if (el) el.scrollIntoView({ block: 'start' }); } catch { /* the sheet is still the right landing */ } }, ms)); },
