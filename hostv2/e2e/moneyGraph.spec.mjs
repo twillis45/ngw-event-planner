@@ -11,9 +11,15 @@ import { bootNeu, tapTargets, noSideScroll } from './neuBoardMeasure.mjs';
 import { collect, labTab, rgbaFn, ratio as dotRatio, readDotPixels, DOT_EDGE_MIN, DOT_BODY_MIN } from './dotDomeFixture.mjs';
 
 // THE MONEY PAGE STANDS IN A PLATE (owner 12/26/2026, "Keep new, update tests"): on a phone the plate takes the screen's margin (space.gapWays,
-// --neu-col-x) and pads its content by space.pad, so the column starts that sum in from each side of the screen.
-const SP = JSON.parse(readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8')).space;
-const INSET = SP.gapWays + SP.pad;
+// --neu-col-x) and pads its content by the phone's small inset, space.gap (neu-panel-top.css, commit 23c06b67b), so the column starts that sum in
+// from each side of the screen.
+const TOK = JSON.parse(readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8'));
+const SP = TOK.space;
+// ONE LEFT EDGE (owner 12/26/2026, "Go with all five"): a phone's money page keeps the whole page at INSET; the well is size.wellWPhone wide,
+// the legend stands space.gap from it, and names wrap. Over budget the keys keep space.gapWays, where the turned budget label stands.
+const WELL_W = TOK.size.wellWPhone;
+const PLATE_PAD = SP.gap;
+const INSET = SP.gapWays + PLATE_PAD;
 const base = { id: 'e2e-mg', name: 'Test Cookout', type: 'Cookout', date: quietDateIn(24), startTime: '3:00 PM', venue: 'Elm Court Hall', venueKind: 'venue', guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', budget: [], guests: [], timeline: [], createdAt: '2026-11-20', hostName: 'Pat Example',
   foodChoices: { hosting_model: 'Host provides everything', main_dish: 'Ribs and chicken' } };
 const V = [{ id: 'v1', name: 'Sam Example Photo', category: 'Photographer', status: 'Booked', cost: 250, depositPaid: true, depositAmt: 100 }, { id: 'v2', name: 'DJ Example', category: 'DJ', status: 'Booked', cost: 400, depositPaid: true, depositAmt: 200 }];
@@ -67,8 +73,8 @@ for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (con
     const g = await page.evaluate(read);
 
 
-    // 0. THE BOARD'S WIDTHS (MN7 at 390, in the plate since 12/26/2026: INSET from each side, a column of the screen less twice INSET; the well 118 x 360 at the column's left edge,
-    //    an 18px gap, the legend taking the rest; bands 8px inside the walls; the line overhanging 6px each side; the rows the full column)
+    // 0. THE BOARD'S WIDTHS (MN7 at 390, in the plate since 12/26/2026: INSET from each side, a column of the screen less twice INSET; the well size.wellWPhone x 360 at the column's left edge (owner 12/26/2026, "Go with all five"; was 118),
+    //    a space.gap gap (was 18), the legend taking the rest; bands 8px inside the walls; the line overhanging 6px each side; the rows the full column)
     const col = g.vw - 2 * INSET;
     expect(Math.abs(g.well.l - INSET), `well starts ${INSET}px in from the screen`).toBeLessThanOrEqual(1);
     expect(Math.abs(g.card.l - INSET) + Math.abs(g.card.r - (g.vw - INSET)), 'the picture spans the column').toBeLessThanOrEqual(2);
@@ -76,14 +82,14 @@ for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (con
     // under budget the legend is the column beside the well; over budget the way-back keys are (MN11), the legend then runs full width under
     const side = kind === 'over' ? g.ways : g.legBox;
     expect(side, 'the column beside the well').not.toBeNull();
-    const gap = kind === 'over' ? 16 : 18;   // MN11 draws 16 between the well and the keys, MN7 18 before the legend
+    const gap = kind === 'over' ? SP.gapWays : SP.gap;   // MN11 draws gapWays between the well and the keys; before the legend, space.gap (owner 12/26/2026, "Go with all five")
     expect(Math.abs(side.l - (g.well.r + gap)), gap + 'px gap between well and its column').toBeLessThanOrEqual(1);
-    expect(Math.abs((side.r - side.l) - (col - 118 - gap)), 'the column takes the rest').toBeLessThanOrEqual(1);
+    expect(Math.abs((side.r - side.l) - (col - WELL_W - gap)), 'the column takes the rest').toBeLessThanOrEqual(1);
     expect(Math.abs(g.band.l - (g.well.l + 8)) + Math.abs(g.band.r - (g.well.r - 8)), 'bands 8px inside the walls').toBeLessThanOrEqual(1);
     expect(Math.abs((g.lineBox.l - g.well.l) + 6) + Math.abs((g.lineBox.r - g.well.r) - 6), 'the line overhangs the well by 6px each side').toBeLessThanOrEqual(1);
 
-    // 1. the canvas shape: the well is 118 wide and 360 tall, its legend beside it (to the right, not under)
-    expect(Math.round(g.well.w), 'well width (canvas 118)').toBe(118);
+    // 1. the canvas shape: the well is size.wellWPhone wide and 360 tall, its legend beside it (to the right, not under)
+    expect(Math.round(g.well.w), 'well width').toBe(WELL_W);
     expect(Math.round(g.well.h), 'well height (canvas 360)').toBe(360);
     expect(g.legRows, 'a legend beside the well').not.toBeNull();
     if (kind === 'over') expect(g.legBox.t, 'over budget the legend sits under the well row').toBeGreaterThanOrEqual(g.well.b - 1);
@@ -189,6 +195,8 @@ for (const w of [360, 390]) for (const kind of ['under', 'over']) test(`MN7 lege
   const names = await page.evaluate(() => [...document.querySelectorAll('[data-leg-band]')].map((b) => ({ t: b.getAttribute('title') || '', txt: b.innerText.replace(/\s+/g, ' '), cut: [...b.querySelectorAll('span')].some((x) => x.scrollWidth > x.clientWidth + 1) })));
   expect(names.length).toBeGreaterThan(0);
   for (const n of names) expect(n.t.length, 'a full-name title on ' + n.txt).toBeGreaterThan(0);
+  // never an ellipsis, never a cut (owner 12/26/2026, "Go with all five"): a long name or figure wraps
+  expect(await page.evaluate(() => [...document.querySelectorAll('[data-leg-band] > :is(span, b)')].filter((e) => getComputedStyle(e).textOverflow === 'ellipsis' || e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent)), 'cut or ellipsized').toEqual([]);
   expect(names.some((n) => /videography collective/i.test(n.txt)), 'the long name is there whole').toBe(true);
 });
 
@@ -302,7 +310,7 @@ test('edge plans: a sparse plan and a $0 budget leave no broken graph', async ({
     await open(page, 390, 'dark', plan);
     const g = await page.evaluate(() => { const wq = document.querySelector('[data-money-wq]'); if (!wq) return { none: true, sw: document.documentElement.scrollWidth, vw: innerWidth }; const bands = [...wq.querySelectorAll('.neu-wq-band')]; const leg = [...document.querySelectorAll('[data-leg-band]')]; const w = wq.getBoundingClientRect(); const line = wq.querySelector('.neu-wq-line').getBoundingClientRect(); return { none: false, n: bands.length, leg: leg.length, well: [w.width, w.height], lineIn: line.top >= w.top - 1 && line.bottom <= w.bottom + 1, nan: bands.some((b) => !isFinite(b.getBoundingClientRect().height)), sw: document.documentElement.scrollWidth, vw: innerWidth }; });
     expect(g.sw, name + ' no sideways scroll').toBeLessThanOrEqual(g.vw + 1);
-    if (!g.none) { expect(g.n, name + ': a name for every band').toBe(g.leg); expect(g.nan).toBe(false); expect(g.well).toEqual([118, 360]); if (name === 'sparse') expect(g.lineIn, 'the line inside the well').toBe(true); }
+    if (!g.none) { expect(g.n, name + ': a name for every band').toBe(g.leg); expect(g.nan).toBe(false); expect(g.well).toEqual([WELL_W, TOK.size.wellH]); if (name === 'sparse') expect(g.lineIn, 'the line inside the well').toBe(true); }
   }
 });
 
@@ -326,8 +334,8 @@ for (const theme of ['dark', 'light']) for (const kind of ['under', 'over']) tes
   // owner 12/26/2026, "Keep new, update tests"). A lamp hangs outside the column, it never pushes the figure in
   const x = await page.evaluate(() => { const L = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().left; }; const fig = document.querySelector('.parthero .fig'); const note = document.querySelector('.parthero .lbl'); const t = [...document.querySelectorAll('h1, [role="heading"]')].find((e) => /^Your money$/.test(e.textContent.trim())); return { fig: L(fig), note: L(note), title: t ? L(t) : null, order: fig.compareDocumentPosition(note) }; });
   expect(x.title, 'the page title').not.toBeNull();
-  expect(Math.abs(x.fig - x.title - SP.pad), 'figure left == title left + the plate padding').toBeLessThanOrEqual(1);
-  expect(Math.abs(x.note - x.title - SP.pad), 'words left == title left + the plate padding').toBeLessThanOrEqual(1);
+  expect(Math.abs(x.fig - x.title - PLATE_PAD), 'figure left == title left + the plate padding').toBeLessThanOrEqual(1);
+  expect(Math.abs(x.note - x.title - PLATE_PAD), 'words left == title left + the plate padding').toBeLessThanOrEqual(1);
   expect(x.order & 4, 'the words come after the figure').toBeTruthy();
   expect(await page.locator('body').innerText()).toContain('Your money');
 });
@@ -390,14 +398,14 @@ for (const w of [360, 390, 430]) test(`MN7 the guest count is said once at ${w}`
   expect(await page.locator('[data-money-footnote]').innerText()).toMatch(/Sized for [\d–-]+ guests\./);
 });
 
-test('MN11 the keys stand 16px from the well (the board), the legend gap stays 18 (MN7)', async ({ page }) => {
+test('MN11 the keys stand gapWays from the well (the board), the legend space.gap (owner 12/26/2026, "Go with all five")', async ({ page }) => {
   const page2 = await page.context().newPage();
   await open(page, 390, 'dark', SCEN.over);
   const wq = await box(page, '[data-money-wq]'); const col = await box(page, '[data-money-wayscol]');
-  expect(Math.abs(col.l - wq.r - 16)).toBeLessThanOrEqual(1);
+  expect(Math.abs(col.l - wq.r - SP.gapWays)).toBeLessThanOrEqual(1);
   await open(page2, 390, 'dark', SCEN.under);
   const wq2 = await box(page2, '[data-money-wq]'); const leg = await box(page2, '.neu-vp-wellrow > .neu-vp-leg');
-  expect(Math.abs(leg.l - wq2.r - 18)).toBeLessThanOrEqual(1);
+  expect(Math.abs(leg.l - wq2.r - SP.gap)).toBeLessThanOrEqual(1);
 });
 
 // ─── EST. HONESTY AND THE LINE'S OWN LABEL (owner "go" 12/13/2026) ───────────────────────────────────────────────────────
@@ -430,6 +438,12 @@ test('the money headline has no basis line without a budget (the old wording sta
 
 for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (const kind of ['under', 'over']) test(`the budget line is labelled at the line at ${w} (${kind}, ${theme}): the figure on the first screen, in the gutter, clear of everything`, async ({ page }) => {
   await open(page, w, theme, SCEN[kind]);
+  if (kind === 'under') {
+    // under budget the turned label beside the well only repeated the legend's line next to it (owner 12/26/2026, "Go with all five")
+    await expect(page.locator('[data-money-linelbl]')).toBeHidden();
+    await expect(page.locator('.neu-vp-leg-top')).toContainText(/The line · your budget\s*\$[\d,]+/);
+    return;
+  }
   const g = await page.evaluate(([rsrc, kind]) => {
     const ratio = eval(rsrc); const R = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
     const lbl = document.querySelector('[data-money-linelbl]'); if (!lbl) return { none: true };
@@ -478,4 +492,16 @@ for (const theme of ['dark', 'light']) test(`MN11 the picked tally says what is 
   const f = (n) => '$' + Math.abs(n).toLocaleString('en-US');
   expect(t.txt).toBe(`Picked: \u2212${f(saving)} \u00b7 still ${f(over - saving)} over`);
   expect(t.inCol, 'inside the keys column').toBe(true);
+});
+
+// ─── ONE LEFT EDGE (MONEY2 review, 12/27/2026) ───────────────────────────────────────────────────────────────────────────
+const textLeft = (page, sel) => page.evaluate((q) => [...document.querySelectorAll(q)].map((e) => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode()) && !n.textContent.trim()); const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect().left; }), sel);
+
+for (const w of [360, 390, 430]) test(`the view switch stays put between The well and Line by line at ${w}`, async ({ page }) => {
+  await open(page, w, 'dark', SCEN.under);
+  const a = await box(page, '[data-money-views]');
+  await page.getByRole('tab', { name: 'Line by line' }).click();
+  await expect(page.locator('[data-money-lines]')).toBeVisible();
+  const b = await box(page, '[data-money-views]');
+  expect(Math.abs(a.l - b.l), `left edge ${a.l} in the well view, ${b.l} line by line`).toBeLessThanOrEqual(0.5);
 });

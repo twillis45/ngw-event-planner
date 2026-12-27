@@ -163,10 +163,14 @@
    them, the legend drops under, and the board's footnote closes the page. */
 @media (max-width: 599px){
   [data-neu][data-neu] .neu-vp-wellrow > .neu-vp-leg{ min-height:var(--neu-sz-wellH); }
-  [data-neu][data-neu] .neu-vp-wellrow { align-items:start; }
+  /* ONE LEFT EDGE (owner 12/26/2026, "Go with all five"): the page stays in the column, so the well narrows, the legend stands space.gap from it and names wrap.
+     Under budget the turned label beside the well only repeated the legend's line; over budget it stays, in the gapWays gutter before the keys. */
+  [data-neu][data-neu] .neu-vp-wellrow { align-items:start; grid-template-columns:var(--neu-sz-wellWPhone) minmax(0, 1fr); column-gap:var(--neu-sp-gap); }
+  [data-neu][data-neu] .neu-vp-wellrow .neu-wq{ width:var(--neu-sz-wellWPhone); }
+  [data-neu][data-neu] .neu-vp-wellrow:not(:has(> .neu-wq-wayscol)) .neu-wq-linelbl{ display:none; }
   [data-neu][data-neu] .neu-vp-wellrow:has(> .neu-wq-wayscol){ gap:var(--neu-sp-gapWays); }
-  /* a long name is shortened to one line (its full name is the row's title); no row ever scrolls out of sight */
-  [data-neu][data-neu] .neu-vp-band > span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  /* a long name wraps, never an ellipsis (owner 12/26/2026, "Go with all five"); no row ever scrolls out of sight */
+  [data-neu][data-neu] .neu-vp-band > span{ overflow-wrap:break-word; }
   [data-neu][data-neu] .neu-vp-band{ min-height:var(--neu-sz-tapMin); gap:var(--neu-sp-gapRow); }   /* at 360 the wider row gap cut "Everything else" (e2e/moneyGraph) */
   [data-neu][data-neu] .neu-wq-wayscol{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); min-width:0; }
   [data-neu][data-neu] .neu-wq-flex{ margin:0; font-size:var(--neu-ty-label); line-height:1.4; color:var(--neu-c-muted); }

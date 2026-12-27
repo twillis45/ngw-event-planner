@@ -21,6 +21,8 @@ for (const [w, h] of SIZES) for (const theme of ['dark', 'light']) for (const [k
     await bootNeu(page, plan, { section: 'Your money', query: '&neu=1&theme=' + theme });
     await page.locator('[data-money-card]').last().scrollIntoViewIfNeeded();
     await page.waitForTimeout(400);
+    // a phone under budget draws no turned label beside the well: the legend next to it says the same (owner 12/26/2026, "Go with all five")
+    if (w < 600 && kind === 'under') { await expect(page.locator('[data-money-linelbl]')).toBeHidden(); return; }
     const m = await page.evaluate(() => {
       const box = (r) => ({ l: r.left, r: r.right, t: r.top, b: r.bottom });
       const vis = (sel) => [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').pop();
