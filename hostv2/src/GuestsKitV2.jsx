@@ -58,6 +58,10 @@ export function useKitBox() {
       // opens it: off the page, it is no column.
       const left = rail && rail.width > 0 && rail.left >= 0 ? Math.round(rail.right) : 0;
       const next = { ...(left ? { left } : {}), ...Object.fromEntries(Object.entries(inset).filter(([, v]) => v > 0)) };
+      // One pane and a menu button (601 to 1023 upright): the page stands UNDER the pane's bar, so the button that replaced the bottom bar is
+      // never covered (UX_13 section 1).
+      const bar = w && w.getAttribute('data-shell') === 'pane' ? w.querySelector(':scope > .shell-panebar-top') : null;
+      if (bar) next.top = Math.round(bar.getBoundingClientRect().bottom);
       setBox(Object.keys(next).length ? next : null);
     };
     read();

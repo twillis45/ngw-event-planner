@@ -291,3 +291,29 @@ test('each part tile and each row under it opens what the same row opens on the 
   console.log('TILES\n  ' + pairs.join('\n  '));
   await c.close();
 });
+
+// UX_13 §1: no bottom bar on an upright iPad; the menu button and the side view replace it. So a full page (Guests, Messages, a part's page) never
+// covers the button, the side view opens OVER the page, and a place picked there leaves the page. (Sheets are not full pages: they have Done.)
+test('the menu button and the side view are reachable from every full page, at 834x1194', async ({ page }) => {
+  test.setTimeout(240_000);
+  await boot(page, UP[1]);
+  const hit = (sel) => page.evaluate((sel) => { const e = document.querySelector(sel); if (!e) return 'missing'; const r = e.getBoundingClientRect(); const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return t && e.contains(t) ? 'reachable' : 'covered by ' + (t ? t.className : 'nothing'); }, sel);
+  const FULL = '[data-guests-kit], [data-parts-kit]';
+  await openSide(page);
+  const rows = await side(page).locator('[data-side-section], [data-yp-part]').evaluateAll((els) => els.map((e) => (e.hasAttribute('data-side-section') ? `[data-side-section="${e.getAttribute('data-side-section')}"]` : `[data-yp-part="${e.getAttribute('data-yp-part')}"]`)));
+  await side(page).locator('[data-shell-close]').click();
+  const seen = [];
+  for (const sel of rows) {
+    await openSide(page); await side(page).locator(sel).click(); await page.waitForTimeout(900);
+    if (await page.locator(FULL).count()) {
+      seen.push(sel);
+      expect(await hit('button[data-shell-menu]'), sel + ': the menu button').toBe('reachable');
+      await openSide(page);
+      expect(await hit('[data-shell-side] [data-shell-place="next"]'), sel + ': the side view is over the page').toBe('reachable');
+      await side(page).locator('[data-shell-place="next"]').click();
+      await expect(page.locator(FULL), sel + ': picking a place leaves the page').toHaveCount(0);
+    } else await shut(page);
+  }
+  console.log('FULL PAGES ' + seen.join(' '));
+  expect(seen.length, 'full pages walked').toBeGreaterThan(8);
+});

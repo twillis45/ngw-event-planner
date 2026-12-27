@@ -10457,17 +10457,19 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
   background:none; border:0; border-radius:var(--r-sm); color:var(--ink); cursor:pointer; }
 .shell-menu:hover{ background:var(--steel-tint); }
 .shell-menu:focus-visible{ outline:2px solid var(--steel-soft); outline-offset:2px; }
-.stagewrap[data-shell="pane"] > .srail{ display:block; position:absolute; top:0; bottom:0; left:0; z-index:41; width:300px; max-width:85%; box-sizing:border-box;
+.stagewrap[data-shell="pane"] > .srail{ display:block; position:absolute; top:0; bottom:0; left:0; z-index:59; width:300px; max-width:85%; box-sizing:border-box;
   overflow-y:auto; overscroll-behavior:contain; padding:calc(var(--sp-6) + env(safe-area-inset-top, 0px)) var(--sp-2) 40px max(var(--sp-2), env(safe-area-inset-left, 0px));
   background:var(--card); border-right:1px solid var(--line-soft); transform:translateX(-105%); visibility:hidden;
   transition:transform .3s var(--ease-out), visibility 0s linear .3s; }
 .stagewrap[data-shell="pane"][data-shellmenu="1"] > .srail{ transform:none; visibility:visible; transition:transform .3s var(--ease-out), visibility 0s; }
-.stagewrap[data-shell="pane"] > .shell-scrim{ display:none; position:absolute; inset:0; z-index:40; background:var(--scrim); }
+.stagewrap[data-shell="pane"] > .shell-scrim{ display:none; position:absolute; inset:0; z-index:58; background:var(--scrim); }
 .stagewrap[data-shell="pane"][data-shellmenu="1"] > .shell-scrim{ display:block; }
 @media (prefers-reduced-motion: reduce){ .stagewrap[data-shell="pane"] > .srail{ transition:none; } }
 
 /* Something is late: a dot on the menu button (owner 12/26/2026). And the side view's counts and its rows one tap down. */
 .stagewrap[data-shell="pane"] .shell-menu{ position:relative; }
+/* Under a full page the bar holds only the menu button: the title and the key in it belong to the page underneath. */
+.stagewrap[data-shell="pane"]:has([data-guests-kit], [data-parts-kit]) > .shell-panebar-top > :not(.shell-menu){ visibility:hidden; }
 .shell-menu-dot{ position:absolute; top:var(--sp-2); right:var(--sp-2); width:var(--sp-2); height:var(--sp-2); border-radius:50%; background:var(--warn); }
 .shell-pane-plan{ display:block; font-weight:400; }
 .srail-n{ flex:none; margin-left:auto; color:var(--muted); font-size:var(--t-meta); }
