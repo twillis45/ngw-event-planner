@@ -65,7 +65,7 @@ for (const [tag, v, touch] of SIZES) {
             expect(Math.abs(centerY(m.more) - centerY(m.back)), 'the menu is on that line too').toBeLessThanOrEqual(4);
             expect(m.pill.x, 'the step pill starts after Back').toBeGreaterThanOrEqual(m.back.r);
             expect(m.stepN.r, 'the step count ends before the menu').toBeLessThanOrEqual(m.more.x);
-            const pad = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.partpage')).paddingTop));   // the plate an iPad held upright draws around the page
+            const pad = await page.evaluate((upright) => parseFloat(getComputedStyle(document.querySelector(upright ? 'main.view' : '.partpage')).paddingTop), v.h === 1180);   // held upright the column's plate is the screen's scroller (owner 12/26/2026, "Keep new, update tests"), so the plate's inset is its padding, not the page's
             expect(m.hero.y - Math.max(m.back.b, m.steps.b, m.more.b) - pad, 'the band between that row and the counter').toBeLessThanOrEqual(20);
           });
         } else {
