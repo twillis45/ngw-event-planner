@@ -78,7 +78,7 @@ const conference = {
     { id: 't_beo', target: 'spread', facts: [], milestoneId: 'conf_beo', phase: 'catering', label: 'Finalize BEOs: breaks (coffee/tea refresh every ~90 min), plated/buffet lunches, reception bar', when: 'T-45d' },
     { id: 't_print_order', target: 'list', facts: [], milestoneId: 'conf_print', phase: 'production', label: 'Order badges + lanyards, directional + wayfinding signage, sponsor signage, swag, programs', when: 'T-30d' },
     { id: 't_app', target: 'build-day', facts: [], milestoneId: 'conf_app_comms', phase: 'comms', label: 'Publish attendee app/agenda; send know-before-you-go (parking, check-in, wifi, map)', when: 'T-14d' },
-    { id: 't_guarantee', target: 'guests', facts: ['guest-count'], milestoneId: 'conf_guarantee', phase: 'catering', label: 'Lock final headcount guarantee + set counts per room/function to the venue', when: 'T-7d' },
+    { id: 't_guarantee', target: 'guests', facts: [], milestoneId: 'conf_guarantee', phase: 'catering', label: 'Lock final headcount guarantee + set counts per room/function to the venue', when: 'T-7d' },
     { id: 't_rehearse', target: 'vendors', facts: [], milestoneId: 'conf_rehearsal', phase: 'production', label: 'Walk every speaker on stage; mic/slide/clicker check; producer dry-runs the show cues', when: 'T-1d' },
     { id: 't_showcall', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Open registration desk; show-call general session; manage track turnovers, breaks, expo, reception', when: 'T0' },
     { id: 't_survey', target: 'vendors', facts: ['nothing-owed'], milestoneId: 'event', phase: 'cleanup', label: 'Send post-event survey; reconcile vendor invoices + sponsor deliverables; debrief', when: 'T0 +2d' },

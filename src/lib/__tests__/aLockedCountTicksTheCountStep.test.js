@@ -30,3 +30,10 @@ test.each(COUNT_ONLY)('%s: a guest list where everyone answered still ticks it',
   const e = { ...plan(type), guestMode: 'list', guests: [{ id: 'a', name: 'A', rsvp: 'Yes' }] };
   expect(taskSatisfied(e, row(s))).toBe(true);
 });
+
+// A STEP THAT SAYS TO LOCK THE COUNT IS NEVER TICKED BY AN ESTIMATE (the 11/28 ruling: a count is locked only when she locked it).
+test('no lock-the-count step is ticked by an estimate', () => {
+  const lockSteps = STEPS.filter(({ s }) => /\block\b[^;,.]*count/i.test(s.label || s.name || ''));
+  expect(lockSteps.map((x) => x.key)).toEqual(expect.arrayContaining(['Crawfish Boil:t_count', 'Conference:t_guarantee']));
+  expect(lockSteps.filter(({ type, s }) => taskSatisfied(plan(type), row(s))).map((x) => x.key)).toEqual([]);
+});
