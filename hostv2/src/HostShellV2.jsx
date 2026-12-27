@@ -31308,7 +31308,7 @@ export default function HostShellV2() {
                     adjusting={peopleAdjust}
                     onAdjust={(event.guests || []).length ? null : setPeopleAdjust}
                     onConfirmCount={(n) => patchEvent(
-                      { guestEstimate: n, guestCount: n, guestCountSource: 'host' },
+                      countEdit(event, n).patch,   // the planning number only, never a lock or the final count (owner, 12/27/2026)
                       'Planning for ' + n + ' — it\u2019s your number now, so it can go in what we send.',
                     )}
                   />
