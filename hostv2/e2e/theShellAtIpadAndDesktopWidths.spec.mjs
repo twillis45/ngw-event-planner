@@ -167,9 +167,9 @@ for (const vp of [D, IL, IP]) {
     const r0 = await rect(rows.nth(0)), r1 = await rect(rows.nth(1));
     expect(Math.round(r0.h), 'a key is a board key, not a square').toBe(TOK.size.keyMaster);
     expect(await css(rows.nth(0), 'borderTopLeftRadius')).toBe(TOK.radius.keyBig + 'px');
-    expect(Math.round(r1.x - r0.right), 'keys 12px apart').toBe(TOK.space.gap);
-    // across: four at 1440 and 820, three at 1180 (the master is the column rule's first plate)
-    const across = vp.k === 'IL' ? 3 : 4;
+    // Owner 12/26/2026, "Build the compact grid": beside the sidebar the keys are gapTight apart, planColsD across from 1280 and planColsIL below it.
+    expect(Math.round(r1.x - r0.right), 'the gap between keys').toBe(side ? TOK.space.gapTight : TOK.space.gap);
+    const across = !side ? 4 : Number(vp.k === 'IL' ? TOK.size.planColsIL : TOK.size.planColsD);
     const rowsY = []; for (let i = 0; i < Math.min(n, across + 1); i++) rowsY.push(Math.round((await rect(rows.nth(i))).y));
     expect(rowsY.filter((y) => y === rowsY[0]).length, 'keys across').toBe(across);
     if (side) {
