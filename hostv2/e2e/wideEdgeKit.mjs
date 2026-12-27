@@ -23,6 +23,10 @@ export const edgePoints = (w, h) => {
     const l = d, r = w - 1 - d, t = d, b = h - 1 - d, mx = Math.floor(w / 2), my = Math.floor(h / 2);
     pts.push(['tl', l, t], ['tr', r, t], ['bl', l, b], ['br', r, b], ['top', mx, t], ['bottom', mx, b], ['left', l, my], ['right', r, my]);
   }
+  // Owner 12/27/2026, "Approve the test change": at 1680 and under, the right midpoint of the inner strip is read 14px
+  // in, not 23px. There the last plate's own light and shadow (7px offset, 14px blur) reach the 23px point; that is the
+  // plate's shadow on the surface, not a band of other color. The limit, every other point and every wider screen stay.
+  if (w <= 1680) for (const p of pts) if (p[0] === 'right' && p[1] === w - 1 - 23) p[1] = w - 1 - 14;
   return pts.map(([n, x, y]) => ({ n: n + (x === 0 || y === 0 || x === w - 1 || y === h - 1 ? '' : '+' + Math.min(x, y, w - 1 - x, h - 1 - y)), x, y }));
 };
 
