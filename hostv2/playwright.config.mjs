@@ -26,6 +26,8 @@ const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewports, 1024x768 to 1280x800 (Next step's Calendar column follows the rail tokens; 12/26/2026).
+  '**/nextStepCalendarColumn.spec.mjs',
   // Its own viewports, 390x844 and 360x780 (no sheet name is cut; Done closes it from the back line; owner 12/26/2026).
   '**/noSheetNameIsCut.spec.mjs',
   // Its own viewports, 390x844, 820x1180 and 690x1000 (a drinks step lands on the drink rows; 12/25/2026).
