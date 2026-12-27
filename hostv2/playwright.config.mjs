@@ -44,6 +44,7 @@ const SELF_PINNED = [
   '**/theStayFormFitsAndSavesABackup.spec.mjs',
   // Its own viewport, 1024x768 (the pull handle stays under a two-line weather alert; owner 12/26/2026).
   '**/theHandleStaysUnderAWeatherAlert.spec.mjs',
+  '**/aLockedCountClosesItsCall.spec.mjs',   // its own viewports, 390x844 and 412x870 (owner 12/27/2026)
   '**/anAskColumnFitsItsCard.spec.mjs',   // sets its own viewports (188, 195, 390)
   '**/aPartPageKeyLandsOnWhatItCues.spec.mjs',   // its own viewports, 390x844 and 390x508 (owner 12/25/2026)
   '**/aTapGoesSomewhere.spec.mjs',   // its own viewports, 390x844 and 1180x820

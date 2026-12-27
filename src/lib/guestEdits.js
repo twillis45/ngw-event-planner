@@ -426,3 +426,8 @@ export function sameGuestEdit(event, rowId, same) {
   }
   return { patch: { guests: keepSeparateGuest(gs0, rowId) }, msg: (row.name || 'They') + ' stay on the list as a separate guest.' };
 }
+
+/** The headcount stepper's own "Lock N in" (a plan that goes by headcount). */
+export function lockHeadcountEdit(n) {
+  return { patch: { ...lockCountEdit(n).patch, guestEstimate: n, guestCountSource: 'host' }, msg: n + ' locked in — food, seats, and buys now size from it.' };
+}

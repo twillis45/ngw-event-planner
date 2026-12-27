@@ -10,7 +10,7 @@
 
 import { seasonShown } from '../season';
 import { rsvpState, rsvpIsSettled, notRepliedYet } from '../rsvp';
-import { guestCountFor, guestCountIsConfirmed } from '../guestCountFor';
+import { guestCountFor, guestCountIsConfirmed, lockedHeadcount } from '../guestCountFor';
 import { plusOneCount } from '../plusOneCount';
 import { guestTally, tallyLine } from '../guestTally';
 import { isHostName, hostIsHonoree } from '../hostNameFor';
@@ -116,7 +116,7 @@ import { normalizeCategory } from '../vendorAccountability/playbooks.js';
 import { vendorDisplayName } from '../vendorDisplayName';
 import { destinationContextFor, isGroundedDestination } from '../knowledge/destinationContext';
 import { venueFor, isHomeVenueName } from '../venueFor';
-import { settledFromFacts, knownPartOf, allergyAsk, confirmAskFor, hostHeadcount } from '../knownFacts';
+import { settledFromFacts, knownPartOf, allergyAsk, confirmAskFor, hostHeadcount, isCountCall } from '../knownFacts';
 import { placeIsOutdoors, mayBeOutdoors } from '../placeIntelligence';
 import { effectiveAccessibility, isGroundedAccessibility } from '../knowledge/accessibilityContext';
 import { isGroundedCost } from '../knowledge/costProvenance';
@@ -1110,7 +1110,14 @@ function settledByParts(event, decision) {
 }
 export function decisionSettledByData(event, decision) {
   if (event && decision && Array.isArray(decision.settledWhen) && decision.settledWhen.length) return settledByParts(event, decision);
-  if (!event || !decision || !Array.isArray(decision.options) || !decision.options.length) return null;
+  if (!event || !decision) return null;
+  // A COUNT CALL WITH NO OPTIONS IS ANSWERED BY THE LOCK (owner, 12/27/2026: "Lock 20 in" did nothing). "Confirm 20 guests"
+  // is asked until she locks a number. The tap saved the number and nothing here read the lock, so the call stayed open
+  // under its own "locked in" toast. A number she has not locked is still asked about (11/28/2026).
+  if (isCountCall(decision) && !(decision.options || []).length && lockedHeadcount(event)) {
+    return { pick: null, because: `${lockedHeadcount(event)} guests` };
+  }
+  if (!Array.isArray(decision.options) || !decision.options.length) return null;
   // A GENERIC FOOD ANSWER ON FILE IS THIS CALL'S ANSWER (Crab Feast, audit 2
   // lane A P1-5): "We'll cook it" is "Steam them myself". Data-declared
   // (`fromSourcing`), and only an authored option.

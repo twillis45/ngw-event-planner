@@ -35,7 +35,7 @@ import { AskColumn, Eyebrow, BigValue, BigValueInput, GuideLine, Grounding, CtaR
 import { PeopleHero, AttendanceDecision, StillUnknown, OneMove, GetResponses, PeopleRail, SectionHead } from './PeopleSurface';
 import { eventPlan, applicableReadinessAxes } from '@app/CommandCenter';
 import { replyLinkUrl, emailInviteTo, invitesReachedEdit, inviteSentFields, emailNudgeTo, nudgedEdit, linkSharedFields, markedSentFields } from '@app/lib/inviteSend';
-import { countEdit, modeEdit, addNamesEdit, rsvpEdit, removeGuestEdit, replyByEdit, lockCountEdit, reopenCountEdit, guestFieldEdit, guestsFieldEdit, mealEdit, kidsAddedLine, toldEdit, MEAL_PICKS, guestListCsv, replyAlertsEdit } from '@app/lib/guestEdits';
+import { countEdit, modeEdit, addNamesEdit, rsvpEdit, removeGuestEdit, replyByEdit, lockCountEdit, lockHeadcountEdit, reopenCountEdit, guestFieldEdit, guestsFieldEdit, mealEdit, kidsAddedLine, toldEdit, MEAL_PICKS, guestListCsv, replyAlertsEdit } from '@app/lib/guestEdits';
 import { guestMeal, plusOneMeal } from '@app/lib/guestMeal';
 import { saveCustomEvents, patchSavedEvent, exportCustomEvents, listBackups, restoreBackup, importCustomEvents, durabilityStatus, readCustomEvents } from '@app/lib/customEventStore';
 import { buildCrabProcurement } from '@app/lib/procurement';
@@ -237,7 +237,7 @@ import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan, vendorBalan
 import { itemKind } from '@app/lib/itemKind';
 import { packsToCover, storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
-import { guestCountFor } from '@app/lib/guestCountFor';
+import { guestCountFor, lockedHeadcount } from '@app/lib/guestCountFor';
 import { bringRowFor } from '@app/lib/bringRows';
 import { plusOneCount, plusOneLabel } from '@app/lib/plusOneCount';
 import { serviceStyle } from '@app/lib/serviceStyle';
@@ -12296,14 +12296,15 @@ export default function HostShellV2() {
               the engine's done-condition actually reads; the ask dissolves and the
               next thing rises (the F27 loop). Count-mode only — a roster's final
               number comes from replies, not a typed lock. */}
-          {event.guestMode !== 'list' && (
+          {/* NO KEY TO LOCK WHAT IS LOCKED (owner, 12/27/2026): the settled call stays open in Calls to make, and "Lock 20 in" still under it read as a tap that did nothing. */}
+          {event.guestMode !== 'list' && !(guestN > 0 && lockedHeadcount(event) === guestN) && (
             <CtaRow keyColumn={!!lit}>
               <button className="cta" {...whyOff('why-lock-count', guestN <= 0, LOCK_COUNT_WHY)} onClick={() => {
                 // Answering the ask advances the loop (W14b): the engine stops
                 // generating this action once guestCount is set, but the session
                 // mark makes the roll immediate, same as every decision settle.
-                settleAndSetDown(a && a.id ? a.id : null, () => patchEvent({ guestCount: guestN, guestEstimate: guestN, guestCountSource: 'host' },
-                  guestN + ' locked in — food, seats, and buys now size from it.'));
+                const ed = lockHeadcountEdit(guestN);
+                settleAndSetDown(a && a.id ? a.id : null, () => patchEvent(ed.patch, ed.msg));
               }}>{guestN > 0 ? 'Lock ' + guestN + ' in' : LOCK_COUNT_WAITING}</button>
               <WhyOff id="why-lock-count" off={guestN <= 0}>{LOCK_COUNT_WHY}</WhyOff>
             </CtaRow>

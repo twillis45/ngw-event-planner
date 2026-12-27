@@ -9,7 +9,7 @@
 import { proposeReplyBy } from './replyBy';
 import { nudgeRecipients, nudgeCount, wasInvited, nudgeWaitLine } from './replyNudge';
 import { rsvpState } from './rsvp';
-import { guestCountFor } from './guestCountFor';
+import { guestCountFor, lockedHeadcount } from './guestCountFor';
 import { partPath, partQuestions, answerLabel } from './partPath';
 import { invitesOut, lateRecipients } from './invitesOut';
 import { nudgeLabel } from './guestTally';
@@ -158,10 +158,8 @@ export function guestPathState(ev, { now = new Date(), waiting = 0 } = {}) {
     lateCount: (() => { const r = lateRecipients(ev); return r ? r.email.length + r.text.length : 0; })(),
     sentLabel: inviteSentLabel(ev),
     replyByPassed: !!ev.rsvpDeadline && String(ev.rsvpDeadline).slice(0, 10) < today,
-    // Locked only when she locked it (guestCountLocked, the field the engine's
-    // turnout band already reads): a headcount plan is stored the same way,
-    // guestMode 'count' and a number, and was read as "Locked".
-    locked: ev.guestMode === 'count' && ev.guestCountLocked === true ? Number(ev.guestCount) || 0 : 0,
+    // Locked only when she locked it (guestCountLocked, the field the engine's turnout band already reads).
+    locked: lockedHeadcount(ev),
     toNudge: nudgeCount(reach),
     nudgeWait: nudgeWaitLine(reach, now),
     noReach: noReachIds.length,
