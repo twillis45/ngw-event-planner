@@ -1,10 +1,11 @@
 // ONE PHONE BREAKPOINT (AUDIT-fixes-systematic row 4, 12/27/2026). The money rules stopped at 599px while the plate and margin rules stopped at
 // 600px, so a 600px screen got half of each. A phone is at most breakpoint.phoneMax wide (hostv2/src/neuTokens.json); wider starts one past it.
 // CSS cannot read a variable in a media or container condition, so the literal is held here instead.
-const fs = require('fs');
-const path = require('path');
+import { test, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
 
-const SRC = path.join(__dirname, '..', '..', '..', 'hostv2', 'src');
+const SRC = path.join(__dirname, '..', 'src');
 const { phoneMax } = JSON.parse(fs.readFileSync(path.join(SRC, 'neuTokens.json'), 'utf8')).breakpoint || {};
 const files = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(d, e.name)) : /\.(css|jsx?|mjs)$/.test(e.name) ? [path.join(d, e.name)] : []));
 const all = files(SRC).map((f) => ({ f: path.relative(SRC, f), s: fs.readFileSync(f, 'utf8') }));
