@@ -8,6 +8,24 @@ import { atRest, dateIn, settled, sheetSettled } from './fixtures.mjs';
 const BASE = previewUrl(Number(process.env.PW_BASE_PORT || 5233));
 const ev = { id: 'ev-lock', name: 'Mom’s birthday', type: 'Birthday', date: dateIn(90), guestMode: 'count', guestEstimate: 20, guestCountSource: 'host' };
 
+// One open step on Next step, the other asks set aside.
+const seedStep = (page, { type, days, step, label, steps, snoozed, extra }) => {
+  const away = dateIn(days);
+  return page.addInitScript((e) => {
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e]));
+    localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-theme', 'light');
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
+    localStorage.setItem('ngw-welcomed', '1');
+    localStorage.setItem('ngw-v2-welcomed', '1');
+  }, {
+    id: 'ev-hero', name: 'The party', type, date: away, startTime: '15:00', startTimeSource: 'host', venue: 'My house', venueKind: 'home', city: 'Baltimore',
+    totalBudget: 3000, guestMode: 'count', guestCount: 20, guestEstimate: 20, guestCountSource: 'host', createdAt: dateIn(-200), ...extra,
+    timeline: steps.map((id) => ({ id: `pbt-ev-hero-${id}`, task: id === step ? label : id, when: 'T-3d', done: id !== step })),
+    snoozed: Object.fromEntries(snoozed.map((id) => [id, away])),
+  });
+};
+
 for (const viewport of [{ width: 390, height: 844 }, { width: 412, height: 870 }]) {
   test.describe(`${viewport.width}px phone`, () => {
     test.use({ viewport, hasTouch: true, isMobile: true });
@@ -54,23 +72,12 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 412, height: 870 }
       await page.screenshot({ path: test.info().outputPath('settled-row.png') });
     });
 
-    // THE STEP CARD KEEPS ITS LIT KEY ON A LOCKED PLAN (owner, 12/24/2026: an input ask on Next step has one lit key).
+    // THE STEP CARD KEEPS ITS LIT KEY ON A LOCKED PLAN (owner, 12/24/2026: an input ask on Next step has one lit key). Bachelor Party's
+    // step also collects each share, so the lock leaves it open (owner, 12/26/2026).
     test('a count step on a locked plan still has its key', async ({ page }) => {
-      const steps = ['t_invite', 't_gear', 't_count', 't_nonperish', 't_shrimp', 't_prep', 't_heat', 't_boil', 't_cool'];
-      const away = dateIn(2);
-      await page.addInitScript((e) => {
-        localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e]));
-        localStorage.setItem('ngw-hostv2-last-event', e.id);
-        localStorage.setItem('ngw-theme', 'light');
-        localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
-        localStorage.setItem('ngw-welcomed', '1');
-        localStorage.setItem('ngw-v2-welcomed', '1');
-      }, {
-        id: 'ev-hero', name: 'The boil', type: 'Low Country Boil', date: away, startTime: '15:00', startTimeSource: 'host', venue: 'My house', venueKind: 'home', city: 'Baltimore',
-        totalBudget: 3000, guestMode: 'count', guestCount: 20, guestEstimate: 20, guestCountSource: 'host', guestCountLocked: true, createdAt: dateIn(-200),
-        timeline: steps.map((id) => ({ id: `pbt-ev-hero-${id}`, task: id === 't_count' ? 'Lock the count' : id, when: 'T-3d', done: id !== 't_count' })),
-        snoozed: Object.fromEntries(['bundle:decisions', 'food', 'phase:rain', 'phase:shopping'].map((id) => [id, away])),
-      });
+      await seedStep(page, { type: 'Bachelor Party', days: 4, step: 't_collect', label: 'Lock headcount; collect each person’s share',
+        steps: ['t_groomcheck', 't_split', 't_book', 't_rides', 't_buddy', 't_collect', 't_nonperish_shop', 't_fresh_shop', 't_prep_protein', 't_setup', 't_reset'],
+        snoozed: ['bundle:decisions', 'surface:vendor-unbooked:vendor-unbooked:Transport (party bus / van / pre-booked rideshare)', 'food', 'phase:shopping'], extra: { guestCountLocked: true } });
       await page.goto(`${BASE}?neu=1`);
       await page.getByRole('button', { name: 'Open the plan' }).tap();
       await settled(page);
@@ -88,6 +95,22 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 412, height: 870 }
       await lock.tap();
       await expect(page.getByText(/^20 locked in/)).toBeVisible();   // Next step says its receipt on the page, not in a toast
       await expect(page.getByLabel('Exact guest count')).toHaveCount(0);
+    });
+
+    // A STEP THAT ONLY ASKS FOR THE COUNT IS TICKED BY THE LOCK (owner, 12/26/2026), so it is not listed as late right under "20 locked in".
+    test('the lock ticks the step that only asks for the count', async ({ page }) => {
+      await seedStep(page, { type: 'Low Country Boil', days: 2, step: 't_count', label: 'Lock the count',
+        steps: ['t_invite', 't_gear', 't_count', 't_nonperish', 't_shrimp', 't_prep', 't_heat', 't_boil', 't_cool'],
+        snoozed: ['bundle:decisions', 'food', 'phase:rain', 'phase:shopping'], extra: {} });
+      await page.goto(`${BASE}?neu=1`);
+      await page.getByRole('button', { name: 'Open the plan' }).tap();
+      await settled(page);
+      await expect(page.getByText(/Lock the count/).first()).toBeVisible();
+      await page.getByRole('button', { name: 'Lock 20 in' }).tap();
+      await expect(page.getByText(/^20 locked in/)).toBeVisible();
+      await expect(page.getByText(/Lock the count/)).toHaveCount(0);
+      await atRest(page);
+      await page.screenshot({ path: test.info().outputPath('ticked.png') });
     });
   });
 }

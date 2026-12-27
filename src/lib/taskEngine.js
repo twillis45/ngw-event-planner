@@ -4,6 +4,7 @@ import { venueFor } from './venueFor';
 import { budgetIsSet } from './budgetFor';
 import { rsvpHasResponded } from './rsvp';
 import { chaseAnsweredOrNudged } from './replyNudge';
+import { lockedHeadcount } from './guestCountFor';
 // Live binding, read only at call time: playbooks imports this module too.
 import { openFoodChoices, isDietaryChoice, playbookFoodPlan, hostBuysLine, dietaryNoted, allergiesNoted, stepCallsAnswered, stepBooks } from './playbooks';
 import { buildTravelPlan } from './travelPlan';
@@ -166,6 +167,8 @@ export const STEP_FACTS = Object.freeze({
     if (!gs.length) return false;
     return gs.every((g) => rsvpHasResponded(g)) || chaseAnsweredOrNudged(e);
   },
+  // She locked the headcount (owner ruling, 12/26/2026: only on a step where the count is all it asks). Reopening unticks.
+  'count-locked': (e) => lockedHeadcount(e) > 0,
   // "Lock the count": everyone has answered.
   'everyone-replied': (e) => { const gs = _guests(e); return gs.length > 0 && gs.every((g) => rsvpHasResponded(g)); },
   // No caterer is part of this event (she cooks, or a potluck).
