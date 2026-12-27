@@ -183,3 +183,22 @@ test('“2 late, in your calendar.” is drawn as a line of text, not a squashed
   const box = await line.evaluate((el) => { const c = getComputedStyle(el); return { border: c.borderTopWidth, shadow: c.boxShadow, bg: c.backgroundColor, bgi: c.backgroundImage }; });
   expect(box).toEqual({ border: '0px', shadow: 'none', bg: 'rgba(0, 0, 0, 0)', bgi: 'none' });
 });
+
+// ─── SAID SENT IS NOT PROOF (owner, 12/26/2026) ──────────────────────────────
+const SAID = 'You said it’s sent. Add proof it reached them.';
+for (const [w, h] of [[1180, 820], [820, 1180]]) {
+  test(`food needs said sent: the allergy list stays open and says so, at ${w}x${h}`, async ({ page }) => {
+    await seed(page, PLAN({ type: 'Retirement Party', date: dateIn(5), foodChoices: { serve_dietaryMatrix: 'Yes, the list is sent' },
+      vendors: [{ id: 'v1', name: 'Test Caterer', category: 'Catering', status: 'Contracted', contractSigned: true }] }), w, h);
+    const cal = await openCalendar(page);
+    // Upright, the late group shows three rows until asked for all.
+    const all = cal.locator('[data-cal-late-more]'); if (await all.count()) await all.click();
+    const row = cal.locator('.cal-item').filter({ hasText: 'Test Caterer: Allergy / dietary list' }).first();
+    await expect(row.locator('[data-host-said]')).toHaveText(SAID);
+    await row.getByRole('button', { name: 'Test Caterer: Allergy / dietary list' }).click();
+    const card = page.locator('[data-promise="allergy_dietary"]');
+    await expect(card.locator('[data-host-said]')).toHaveText(SAID);
+    await expect(card.locator('[data-host-said]')).toBeInViewport();
+    await expect(card.getByRole('button', { name: 'Mark proof on file' })).toBeVisible();
+  });
+}

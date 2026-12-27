@@ -29765,7 +29765,7 @@ export default function HostShellV2() {
                             // rides the first rendered promise row.
                             return [...shown.map((p, pi) => (
                               <div key={p.promiseKey} data-promise={p.promiseKey} id={pi === 0 ? 'v-promises-' + v.id : undefined} className="line" style={{ alignItems: 'center', padding: 'var(--sp-1) 0', scrollMarginTop: 12 }}>
-                                <span className="vc-detail" style={{ margin: 0 }}>{p.promiseText}{p.dueDate ? ' · due ' + usShortDate(p.dueDate) : ''}</span>
+                                <span className="vc-detail" style={{ margin: 0 }}>{p.promiseText}{p.dueDate ? ' · due ' + usShortDate(p.dueDate) : ''}{p.hostSaid ? <small className="cal-said" data-host-said>{p.hostSaid}</small> : null}</span>
                                 {/* Item-scoped label (was a generic "Mark confirmed"
                                     that read as confirming the VENDOR — a host tapped
                                     it and got a "parking … marked confirmed" toast for
