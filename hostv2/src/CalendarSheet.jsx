@@ -68,7 +68,7 @@ function Item({ it, forecast, step, onRoute }) {
   return (
     <li className={'cal-item cal-' + it.kind + (it.done ? ' is-done' : '') + (it.overdue ? ' is-late' : '')} data-kind={it.kind}>
       {own ? <Check it={it} step={own} /> : <Kind kind={it.kind} />}
-      <span className="cal-text">{rowName(it, step, onRoute)}{it.who ? <span className="cal-who"> · {it.who}</span> : null}{wx ? <span className="cal-wx" data-cal-wx>{weatherGlyph(wx.kind, { still: true })}{wx.line}</span> : null}</span>
+      <span className="cal-text">{rowName(it, step, onRoute)}{it.who ? <span className="cal-who"> · {it.who}</span> : null}<Said it={it} />{wx ? <span className="cal-wx" data-cal-wx>{weatherGlyph(wx.kind, { still: true })}{wx.line}</span> : null}</span>
       {/* The event's hour (owner, 11/18/2026: "Calendar should show on day and
           time of event"). A time the app set is marked as its suggestion. */}
       {it.time ? <span className="cal-tag cal-time" data-cal-time>{it.time}{it.timeSuggested ? ' · suggested' : ''}</span> : null}
@@ -77,6 +77,9 @@ function Item({ it, forecast, step, onRoute }) {
     </li>
   );
 }
+
+// What the host said that still wants proof (planCalendar `said`), under its row in every list.
+const Said = ({ it }) => (it.said ? <span className="cal-said" data-host-said>{it.said}</span> : null);
 
 // ONE DAY'S LIST (owner, iPad, 12/6/2026: "Finished items need to be crossed.
 // Sections collapsed."). Open steps first; a day's done steps fold under one
@@ -136,20 +139,20 @@ function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpe
             {step && step.of(it) >= 0 ? <>
               <Check it={it} step={step} />
               <button type="button" className="cal-trow-nm cal-open" aria-label={it.label} onClick={() => step.open(it, shown.filter((x) => step.of(x) >= 0))}>
-                {it.label}{sub[key](it) ? <small>{sub[key](it)}</small> : null}
+                {it.label}{sub[key](it) ? <small>{sub[key](it)}</small> : null}<Said it={it} />
               </button>
               <Route />
             </> : step && it.kind === 'own' ? <>
               <button type="button" className="cal-trow-nm cal-open" aria-label={it.label} onClick={() => step.open(it)}>
-                {it.label}{sub[key](it) ? <small>{sub[key](it)}</small> : null}
+                {it.label}{sub[key](it) ? <small>{sub[key](it)}</small> : null}<Said it={it} />
               </button>
               <Route />
             </> : onRoute && it.route ? <>
               <button type="button" className="cal-trow-nm cal-open" aria-label={it.label} data-cal-route onClick={() => onRoute(it.route)}>
-                {it.label}{sub[key](it) ? <small>{sub[key](it)}</small> : null}
+                {it.label}{sub[key](it) ? <small>{sub[key](it)}</small> : null}<Said it={it} />
               </button>
               <Route />
-            </> : <span className="cal-trow-nm">{it.label}{sub[key](it) ? <small>{sub[key](it)}</small> : null}</span>}
+            </> : <span className="cal-trow-nm">{it.label}{sub[key](it) ? <small>{sub[key](it)}</small> : null}<Said it={it} /></span>}
           </li>
         ))}
       </ul>
@@ -648,7 +651,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
             {late.map((it) => (
               <li key={'late-' + it.id} className={'cal-item cal-' + it.kind + ' is-late'} data-kind={it.kind}>
                 <Kind kind={it.kind} />
-                <span className="cal-text">{rowName(it, step, onOpenRoute)}</span>
+                <span className="cal-text">{rowName(it, step, onOpenRoute)}<Said it={it} /></span>
                 <span className="cal-tag"><Glyph name="clock" tone="warn" />{dayName(it.date, { month: 'short', day: 'numeric' })}</span>
               </li>
             ))}

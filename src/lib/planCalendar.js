@@ -169,7 +169,7 @@ export function calendarItems(event, now) {
     for (const p of open) {
       if (!p || !p.dueDate) continue;
       items.push({ id: 'vendor-' + (v.id || v.name) + '-' + (p.key || p.promiseText), date: String(p.dueDate).slice(0, 10), kind: 'vendor',
-        label: `${v.name || 'Vendor'}: ${p.promiseText || 'follow up'}`, what: p.promiseText || 'follow up', whom: v.name || 'Vendor', done: false, overdue: String(p.dueDate).slice(0, 10) < today,
+        label: `${v.name || 'Vendor'}: ${p.promiseText || 'follow up'}`, ...(p.hostSaid ? { said: p.hostSaid } : {}), what: p.promiseText || 'follow up', whom: v.name || 'Vendor', done: false, overdue: String(p.dueDate).slice(0, 10) < today,
         // Where it is done: the vendor's promises block, the route vendorAccountability's own raises use (click audit 12/18/2026).
         ...(v.id ? { route: { tab: 'Vendors', vendorId: v.id, vendorSection: 'promises', promiseKey: p.promiseKey } } : {}) });
     }

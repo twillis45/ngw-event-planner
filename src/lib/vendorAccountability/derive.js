@@ -9,7 +9,7 @@ import { getVendorPlaybook, normalizeCategory, UNIVERSAL_VENDOR_QUESTIONS } from
 import { makePromise, PROMISE_STATUS_SEVERITY } from './promiseModel.js';
 import { daysUntil, localISO, usShortDate } from '../dates.js';
 import { isVendorBooked } from '../workstreams.js';
-import { tastingRuledOut } from '../playbooks/serviceStyles';
+import { tastingRuledOut, foodListSaidSent } from '../playbooks/serviceStyles';
 
 // Internal accountability tier (machine-internal). UI maps to display labels.
 export const ACCOUNTABILITY_TIERS = Object.freeze([
@@ -353,7 +353,15 @@ export function accountabilityLabel(tier) {
 //
 // The inference is one-way (vendor → promises). It never writes back.
 // ──────────────────────────────────────────────────────────────────────────
+// What the host said in Food is not proof: the item stays open and says what is still wanted (owner, 12/26/2026).
+const SAID_SENT_LINE = 'You said it’s sent. Add proof it reached them.';
 export function inferPromisesFromVendor(vendor, event) {
+  const said = foodListSaidSent(event);
+  return promisesFromRecord(vendor, event).map((p) => (
+    said && p.promiseKey === 'allergy_dietary' && promiseNeedsHost(p) && p.evidenceStatus !== 'attached' ? { ...p, hostSaid: SAID_SENT_LINE } : p));
+}
+
+function promisesFromRecord(vendor, event) {
   if (!vendor || !event) return [];
   const playbook = getVendorPlaybook(vendor.category);
   const expected = deriveVendorExpectedPromises(vendor, event);
