@@ -6,7 +6,7 @@
 // the board's own viewport. Every screen is saved to review-shots/vp-shell/ so it can be compared with its board by eye as well.
 // Made-up plan only (@example.com).
 import fs from 'node:fs';
-import { test, expect, settled, dateIn, covered } from './fixtures.mjs';
+import { test, expect, settled, dateIn, covered, railColumns } from './fixtures.mjs';
 import { neuAudit } from './neumorphismStandards.mjs';
 
 const TOK = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8'));
@@ -114,7 +114,8 @@ for (const vp of [D, IL]) {
     await expect(rail).toBeVisible();
     const rr = await rect(rail);
     expect(Math.round(rr.w), 'rail column').toBe(TOK.size['rail' + k]);
-    expect(Math.round(vp.width - padX - rr.right), 'rail ends at the stage padding').toBeLessThanOrEqual(1);
+    // the column rule's right inset is stageY at both widths (owner 12/26/2026, "Keep new, update tests")
+    expect(Math.abs(vp.width - rr.right - TOK.space.stageY), 'rail ends stageY from the window').toBeLessThanOrEqual(0.5);
     const q = await rect(page.locator('.board[data-shell-view="next"] .escreen'));
     expect(rr.x, 'the rail is right of the question').toBeGreaterThan(q.right);
     expect(Math.round(rr.x - q.right), 'with the stage gap between').toBeGreaterThanOrEqual(gap - 2);
@@ -167,13 +168,15 @@ for (const vp of [D, IL, IP]) {
     expect(Math.round(r0.h), 'a key is a board key, not a square').toBe(TOK.size.keyMaster);
     expect(await css(rows.nth(0), 'borderTopLeftRadius')).toBe(TOK.radius.keyBig + 'px');
     expect(Math.round(r1.x - r0.right), 'keys 12px apart').toBe(TOK.space.gap);
-    // across: four at 1440 and 820, three at 1180 (the master is 338 wide there)
+    // across: four at 1440 and 820, three at 1180 (the master is the column rule's first plate)
     const across = vp.k === 'IL' ? 3 : 4;
     const rowsY = []; for (let i = 0; i < Math.min(n, across + 1); i++) rowsY.push(Math.round((await rect(rows.nth(i))).y));
     expect(rowsY.filter((y) => y === rowsY[0]).length, 'keys across').toBe(across);
     if (side) {
       const master = await rect(page.locator('.board[data-shell-view="plan"] .yp-head'));
-      expect(Math.round(master.w), 'master width').toBe(TOK.size[vp.k === 'D' ? 'masterD' : 'masterIL']);
+      const col = await railColumns(page, vp.width);   // owner 12/26/2026, "Keep new, update tests": the column rule's first plate (fixtures.mjs)
+      expect(Math.abs(master.w - col.first), 'master width (' + master.w + ' vs ' + col.first + ')').toBeLessThanOrEqual(0.5);
+      expect(Math.abs(master.x - col.left), 'the master starts the frame').toBeLessThanOrEqual(0.5);
       // the detail is the open section's plate (yourPlanIsMasterAndDetail.spec.mjs measures it); it replaced the static Where you stand card
       const detail = page.locator('[data-dp-plate]');
       await expect(detail).toBeVisible();

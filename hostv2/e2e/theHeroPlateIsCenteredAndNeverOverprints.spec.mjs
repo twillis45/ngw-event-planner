@@ -2,15 +2,17 @@
 // Measured before the fix, on the desktop and the iPad held upright: the screen's name ("Next step", an absolute h1 laid over the plate's top padding)
 // sat at the same y as the headline of a group trip's money question (no kicker above it) and the two overprinted; the plate was half centered (the
 // headline and the kicker) and half left (the card's lines and the key row: .hero-card was text-align:left while .truth was centered).
-// The board (canvas NV1-D, specs at theHeroHeadlineIsShort.spec.mjs:3-4 and neu-dn.css:2-4) draws ONE centered plate. This spec measures, in a real browser:
+// The board (canvas NV1-D, specs at theHeroHeadlineIsShort.spec.mjs:3-4 and neu-dn.css:2-4) draws ONE centered plate. Since 12/26/2026 the screen's
+// name is the one exception: top-left, on the line every other column's name uses. This spec measures, in a real browser:
 //   at 820x1180, 1280x800, 1440x900 and 1920x1080 (dark and light), on a couples trip and two group trips (made-up plans, ?neu=1):
-//     1. the screen's name, where it is drawn, ends above the headline and above the kicker (rects, not line-heights), and is centered in the plate;
+//     1. the screen's name, where it is drawn, ends above the headline and above the kicker (rects, not line-heights), and stands top-left
+//        inside the plate at its own inset (owner 12/26/2026, "Keep new, update tests"; it was centered under the 12/22 ruling);
 //     2. the kicker, the headline, the sub line, the status chip over the answers ("30 days late") and the lit key are centered in the plate (rect centers, within 3px);
 //     3. the answer rows keep their own left alignment (the answer key stays left-justified inside its row).
 //   at 390x844 and 412x915 (the phone): the hero keeps its left alignment (text-align of the hero card and the lines under the headline), and
 //   X1_PHASE=before|after writes every visible element's rect and text-align to X1_OUT/phone-<phase>.json so a before/after diff shows no change.
 import fs from 'node:fs';
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, screenNamePlace, nextNameInset } from './fixtures.mjs';
 
 const OUT = process.env.X1_OUT || '';
 const PHASE = process.env.X1_PHASE || '';
@@ -77,7 +79,11 @@ for (const [name, ev] of Object.entries(SEEDS)) for (const theme of ['dark', 'li
     if (m.label) {
       expect.soft(m.label.b, `the label ends (${m.label.b}) above the headline "${m.ask}" (${m.askTop})`).toBeLessThanOrEqual(m.askTop + 0.5);
       if (m.kicker) expect.soft(m.label.b, 'the label ends above the kicker').toBeLessThanOrEqual(m.kicker.top + 0.5);
-      expect.soft(Math.abs(m.label.text.cx - c), `the label is centered in the plate (${m.label.text.cx} vs ${c})`).toBeLessThanOrEqual(TOL);
+      // owner 12/26/2026, "Keep new, update tests": the name stands top-left inside the plate (supersedes the 12/22 centered ruling)
+      const at = await screenNamePlace(page); const want = nextNameInset(vp, name === 'cookout'); // cookout asks for a typed budget
+      expect.soft(at.align, 'the label is left aligned').toBe('left');
+      expect.soft(Math.abs(at.x - want.x), `the label starts at the plate's left inset (${at.x} vs ${want.x})`).toBeLessThanOrEqual(0.5);
+      expect.soft(Math.abs(at.y - want.y), `the label stands at the plate's top inset (${at.y} vs ${want.y})`).toBeLessThanOrEqual(0.5);
     }
     expect.soft(Math.abs(m.askBox.cx - c), `the headline is centered (${m.askBox.cx} vs ${c})`).toBeLessThanOrEqual(TOL);
     if (m.kicker) expect.soft(Math.abs(m.kicker.text.cx - c), 'the kicker is centered').toBeLessThanOrEqual(TOL);

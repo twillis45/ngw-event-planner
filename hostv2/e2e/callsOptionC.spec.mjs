@@ -7,7 +7,7 @@
 // is sent (the API is the e2e fake host, answered empty by the fixtures); made-up plan, @example.com only. Screens are saved to
 // review-artifacts/calls-redesign-build/ and the numbers are logged as one JSON line per screen ("CALLS-C-MEASURE").
 import fs from 'node:fs';
-import { test, expect, settled, dateIn, openSectionByName, sheetSettled } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, sheetSettled, railColumns } from './fixtures.mjs';
 
 const TOK = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8'));
 const SHOTS = new URL('../review-artifacts/calls-redesign-build/', import.meta.url).pathname;
@@ -123,7 +123,10 @@ for (const theme of THEMES) for (const vp of VIEWPORTS) {
     if (vp.w >= 1280) {
       expect(l.l, 'the list is beside the card').toBeGreaterThanOrEqual(c.r);
       expect(Math.abs(l.t - c.t), 'they share a top').toBeLessThanOrEqual(2);
-      expect(l.w, 'the list is the token wide').toBe(TOK.size.callsSide);
+      const col = await railColumns(page, vp.w);   // owner 12/26/2026, "Keep new, update tests": the column rule's widths (fixtures.mjs)
+      expect(Math.abs(c.w - col.first), 'the card is the first plate (' + c.w + ' vs ' + col.first + ')').toBeLessThanOrEqual(0.5);
+      expect(Math.abs(l.w - col.second), 'the list is the second (' + l.w + ' vs ' + col.second + ')').toBeLessThanOrEqual(0.5);
+      expect(Math.abs(c.l - col.left) + Math.abs(l.r - col.right), 'the two fill the frame').toBeLessThanOrEqual(0.5);
       expect(f.t, 'Start to finish is under the list').toBeGreaterThanOrEqual(l.b - 1);
       expect(Math.abs(f.l - l.l)).toBeLessThanOrEqual(1);
       if (hasThen) { const t = await box(page, '.neu-calls-then'); expect(t.t, '"Then, in order" is under the card').toBeGreaterThanOrEqual(c.b); expect(t.l).toBeLessThanOrEqual(c.l + 1); }

@@ -6,7 +6,7 @@
 //   - the Hiring page pane keeps 10px inside it (neuAudit R3)
 // Every screen is saved to review-shots/desk-ch/. Made-up plan only (@example.com, 555 numbers).
 import fs from 'node:fs';
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, railColumns } from './fixtures.mjs';
 import { neuAudit } from './neumorphismStandards.mjs';
 import { bootDay, LIVE } from './theDayParityFixture.mjs';
 
@@ -18,9 +18,9 @@ const IL = { name: 'IL', width: 1180, height: 820, padX: TOK.space.stageXIL, pad
 const rect = (loc) => loc.evaluate((el) => { const r = el.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom), width: Math.round(r.width), height: Math.round(r.height) }; });
 
 /** A wide screen's plates keep the stage's padding: the top, the right and the bottom of the window. */
-const keepsTheStage = (r, vp, what, { last = true, bottom = true } = {}) => {
+const keepsTheStage = (r, vp, what, { last = true, bottom = true, right = vp.padX } = {}) => {
   expect(r.top, what + ': the plate starts at the stage’s top padding').toBe(vp.padY);
-  if (last) expect(vp.width - r.right, what + ': the last plate ends the stage’s right padding from the window').toBe(vp.padX);
+  if (last) expect(vp.width - r.right, what + ': the last plate ends the stage’s right padding from the window').toBe(right);
   if (bottom) expect(vp.height - r.bottom, what + ': the plate ends the stage’s bottom padding from the window').toBe(vp.padY);
 };
 
@@ -87,8 +87,9 @@ for (const vp of [D, IL]) {
     const list = await rect(page.locator('.gk-part[data-beside] > .tablet'));
     const card = await rect(page.locator('.sheet > .sheet-body').first());
     keepsTheStage(list, vp, 'the page', { last: false });
-    keepsTheStage(card, vp, 'the card');
-    expect(Math.abs(card.width - list.width), 'equal plates').toBeLessThanOrEqual(3);
+    keepsTheStage(card, vp, 'the card', { right: TOK.space.stageY });   // the column rule's right inset (owner 12/26/2026, "Keep new, update tests")
+    const col = await railColumns(page, vp.width);   // and its widths (fixtures.mjs); rects here are rounded to whole px
+    expect([list.left, list.width, card.width, card.right], 'the page, then the card, on the column frame').toEqual([col.left, col.first, col.second, col.right].map(Math.round));
     await page.screenshot({ path: SHOTS + 'hiring-' + vp.name + '.png' });
   });
 }

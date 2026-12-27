@@ -4,7 +4,7 @@
 // plate in place (no navigation, no sheet). Sizes and gaps are MEASURED against neuTokens.json; every screen is saved to
 // review-shots/bxa-after/ and the nothing-is-covered audit (R7) runs on each plate. Made-up plan only (@example.com, 555 numbers).
 import fs from 'node:fs';
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, railColumns } from './fixtures.mjs';
 import { neuAudit } from './neumorphismStandards.mjs';
 
 const TOK = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8'));
@@ -49,9 +49,12 @@ for (const vp of VIEWPORTS) test('After, two panes, at ' + vp.name, async ({ pag
   await test.step('two plates side by side, on the tokens', async () => {
     await expect(page.locator('.neu-bxp')).toHaveCount(2);
     const [a, b] = await page.locator('.neu-bxp').evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, w: r.width }; }));
+    const col = await railColumns(page, vp.width);   // owner 12/26/2026, "Keep new, update tests": the column rule's widths (fixtures.mjs)
     expect(Math.abs(a.t - b.t), 'the plates share a top').toBeLessThanOrEqual(1);
     expect(Math.round(b.l - a.r), 'the gap between the plates is the token').toBe(TOK.space.gapWide);
-    expect(Math.abs(a.w - b.w), 'equal plates').toBeLessThanOrEqual(1);
+    expect(Math.abs(a.w - col.first), 'first plate width (' + a.w + ' vs ' + col.first + ')').toBeLessThanOrEqual(0.5);
+    expect(Math.abs(b.w - col.second), 'second plate width (' + b.w + ' vs ' + col.second + ')').toBeLessThanOrEqual(0.5);
+    expect(Math.abs(a.l - col.left) + Math.abs(b.r - col.right), 'the two plates fill the frame').toBeLessThanOrEqual(0.5);
     expect(await css(page, '.neu-bxp', 'borderTopLeftRadius')).toBe(px(TOK.radius.pane));
     expect(await css(page, '.neu-bxp', 'paddingLeft')).toBe(px(TOK.space.panePad));
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

@@ -82,9 +82,11 @@ for (const vp of [D, IL]) {
     const plate = page.locator(board + ' > .hero > .escreen');
     const pr = await rect(plate);
     expect(await css(plate, 'borderTopLeftRadius')).toBe(px(TOK.radius.hero));
-    // the plate's top is the board's top token (dnTop) plus the one line the screen's name takes; with no name line it stays dnPlateTop (--neu-sn-h, read where neu-panel-top.css defines it, resolved by a probe)
+    // the plate's top holds its own padding, the screen's name line (--neu-sn-h, read where neu-panel-top.css defines it, resolved by a probe) and the
+    // parts bar, which lies inside the plate (owner 12/26/2026, "Keep new, update tests")
     const snH = await plate.evaluate((el) => { if (!el.hasAttribute('data-sn-host')) return 0; const p = document.createElement('div'); p.style.cssText = 'position:absolute;visibility:hidden;height:var(--neu-sn-h)'; el.appendChild(p); const h = p.getBoundingClientRect().height; p.remove(); return h; });
-    expect(await css(plate, 'paddingTop')).toBe(px(snH ? TOK.space['dnTop' + k] + snH : TOK.space['dnPlateTop' + k]));
+    expect(snH, 'the screen name has its line').toBeGreaterThan(0);
+    expect(await css(plate, 'paddingTop')).toBe(px(TOK.space.pad + snH + TOK.size.dnSegBox + TOK.size.tap));
     expect(await css(plate, 'paddingLeft')).toBe(px(TOK.space['dnPlateX' + k]));
     // with the name line the plate gives its foot up the same room (neu-dn.css: stack on the desktop, dnTight on the iPad held sideways), so the lit key stays inside the column
     expect(await css(plate, 'paddingBottom')).toBe(px(snH ? TOK.space[k === 'D' ? 'stack' : 'dnTight'] : TOK.space['dnPlateBot' + k]));
@@ -152,7 +154,11 @@ for (const vp of [D, IL]) {
     expect(await rows.first().locator('svg').count(), 'a chevron').toBeGreaterThan(0);
     // ── the order down the column, and the column's width ──
     const progR = await rect(prog), tileR = await rect(tile), thenR = await rect(then);
-    expect(progR.bottom, 'bar above plate').toBeLessThanOrEqual(pr.y + 1);
+    // the parts bar is the plate's first row, under the screen's name, inside the plate's padding (owner 12/26/2026, "Keep new, update tests")
+    expect(Math.abs(progR.y - (pr.y + TOK.space.pad + snH)), 'bar under the name line').toBeLessThanOrEqual(0.5);
+    expect(Math.abs(progR.x - (pr.x + TOK.space.pad)) + Math.abs(progR.right - (pr.right - TOK.space.pad)), 'bar inside the plate’s padding').toBeLessThanOrEqual(1);
+    expect(Math.abs(progR.h - (TOK.size.dnSegBox + TOK.size.tap)), 'bar height').toBeLessThanOrEqual(0.5);
+    expect((await rect(page.locator(board + ' .escreen .ask').first())).y, 'the question starts under the bar').toBeGreaterThanOrEqual(progR.bottom - 0.5);
     expect(pr.bottom, 'plate above tile').toBeLessThanOrEqual(tileR.y + 1);
     expect(tileR.bottom, 'tile above Then').toBeLessThanOrEqual(thenR.y + 1);
     expect(Math.round(tileR.y - pr.bottom), 'the board’s gap between blocks').toBe(TOK.space['dnMainGap' + k]);

@@ -1411,3 +1411,29 @@ const SEEDS = {
 };
   return SEEDS;
 })();
+
+// ─── THE SCREEN NAME'S PLACE ON NEXT STEP (owner 12/26/2026, "Keep new, update tests": top-left inside the plate; supersedes the 12/22 centered ruling) ───
+// src/neu-dn.css: the name stands space.pad under the plate's top and at the plate's own left padding (space.dnPlateXD at 1280 and wider,
+// space.dnPlateXIL below). One plate sets its own side padding: the typed-answer plate on a sideways phone (neu-vp-shell.css, 16px).
+// Read here once for theHeroPlateIsCenteredAndNeverOverprints and theHeroHeadlineIsShort.
+const SPACE = JSON.parse(readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8')).space;
+const SIDEWAYS_EDITOR_PAD = 16;
+export const nextNameInset = (vp, typedAnswer = false) => ({ x: vp.w >= 1280 ? SPACE.dnPlateXD : (typedAnswer && vp.h < 500 ? SIDEWAYS_EDITOR_PAD : SPACE.dnPlateXIL), y: SPACE.pad });
+// where the drawn name stands inside its plate; null when no name is drawn
+export const screenNamePlace = (page) => page.evaluate(() => {
+  const el = document.querySelector('h1.neu-screen-name');
+  if (!el || !el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') return null;
+  const p = el.closest('.escreen').getBoundingClientRect(); const r = document.createRange(); r.selectNodeContents(el);
+  return { x: r.getBoundingClientRect().left - p.left, y: el.getBoundingClientRect().top - p.top, align: getComputedStyle(el).textAlign.replace('start', 'left') };
+});
+
+// ─── THE TWO COLUMNS BESIDE THE SIDEBAR (owner 12/25/2026 column rule; 12/26/2026, "Keep new, update tests") ───
+// src/neu-panel-top.css: the frame starts space.stageY past the sidebar and ends space.stageY from the window; the first plate is the smaller of
+// size.colMain and half the frame less space.gapWide, and the second takes the rest. Specs that measure two plates read their edges and widths here.
+const TOKENS = JSON.parse(readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8'));
+export const railColumns = async (page, windowWidth) => {
+  const sidebarRight = await page.locator('.srail').first().evaluate((el) => el.getBoundingClientRect().right);
+  const left = sidebarRight + TOKENS.space.stageY, right = windowWidth - TOKENS.space.stageY;
+  const first = Math.min(TOKENS.size.colMain, (right - left - TOKENS.space.gapWide) / 2);
+  return { left, right, first, second: right - left - TOKENS.space.gapWide - first };
+};

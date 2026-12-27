@@ -5,10 +5,15 @@
 // through a name, the hatch under the text, and small bands left unnamed. These specs MEASURE at 360, 390 and 430,
 // dark and light, under budget and over budget: nothing clipped, no two texts overlapping, 11px floor, 44px targets,
 // 4.5:1 text, 3:1 marks, every number shown, and a scale that is honest.
+import { readFileSync } from 'node:fs';
 import { test, expect, quietDateIn } from './fixtures.mjs';
 import { bootNeu, tapTargets, noSideScroll } from './neuBoardMeasure.mjs';
 import { collect, labTab, rgbaFn, ratio as dotRatio, readDotPixels, DOT_EDGE_MIN, DOT_BODY_MIN } from './dotDomeFixture.mjs';
 
+// THE MONEY PAGE STANDS IN A PLATE (owner 12/26/2026, "Keep new, update tests"): on a phone the plate takes the screen's margin (space.gapWays,
+// --neu-col-x) and pads its content by space.pad, so the column starts that sum in from each side of the screen.
+const SP = JSON.parse(readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8')).space;
+const INSET = SP.gapWays + SP.pad;
 const base = { id: 'e2e-mg', name: 'Test Cookout', type: 'Cookout', date: quietDateIn(24), startTime: '3:00 PM', venue: 'Elm Court Hall', venueKind: 'venue', guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', budget: [], guests: [], timeline: [], createdAt: '2026-11-20', hostName: 'Pat Example',
   foodChoices: { hosting_model: 'Host provides everything', main_dish: 'Ribs and chicken' } };
 const V = [{ id: 'v1', name: 'Sam Example Photo', category: 'Photographer', status: 'Booked', cost: 250, depositPaid: true, depositAmt: 100 }, { id: 'v2', name: 'DJ Example', category: 'DJ', status: 'Booked', cost: 400, depositPaid: true, depositAmt: 200 }];
@@ -62,12 +67,12 @@ for (const w of [360, 390, 430]) for (const theme of ['dark', 'light']) for (con
     const g = await page.evaluate(read);
 
 
-    // 0. THE BOARD'S WIDTHS (MN7 at 390: 24px screen padding, a 342px column; the well 118 x 360 at the column's left edge,
+    // 0. THE BOARD'S WIDTHS (MN7 at 390, in the plate since 12/26/2026: INSET from each side, a column of the screen less twice INSET; the well 118 x 360 at the column's left edge,
     //    an 18px gap, the legend taking the rest; bands 8px inside the walls; the line overhanging 6px each side; the rows the full column)
-    const col = g.vw - 48;
-    expect(Math.abs(g.well.l - 24), 'well starts at the 24px screen padding').toBeLessThanOrEqual(1);
-    expect(Math.abs(g.card.l - 24) + Math.abs(g.card.r - (g.vw - 24)), 'the picture spans the column').toBeLessThanOrEqual(2);
-    expect(Math.abs(g.rows.l - 24) + Math.abs(g.rows.w - col), 'the rows span the column ' + col).toBeLessThanOrEqual(2);
+    const col = g.vw - 2 * INSET;
+    expect(Math.abs(g.well.l - INSET), `well starts ${INSET}px in from the screen`).toBeLessThanOrEqual(1);
+    expect(Math.abs(g.card.l - INSET) + Math.abs(g.card.r - (g.vw - INSET)), 'the picture spans the column').toBeLessThanOrEqual(2);
+    expect(Math.abs(g.rows.l - INSET) + Math.abs(g.rows.w - col), 'the rows span the column ' + col).toBeLessThanOrEqual(2);
     // under budget the legend is the column beside the well; over budget the way-back keys are (MN11), the legend then runs full width under
     const side = kind === 'over' ? g.ways : g.legBox;
     expect(side, 'the column beside the well').not.toBeNull();
@@ -169,7 +174,7 @@ for (const w of [360, 390, 430]) test(`MN7 footnote at ${w}: the board's closing
   if (n) expect(f.txt, 'the guest count is the one the page already states, from the sizing engine').toContain('Sized for ' + n + ' guests.');
   const rows = await box(page, '[data-money-rows]');
   expect(f.t, 'under the rows').toBeGreaterThanOrEqual(rows.b - 1);
-  expect(f.r, 'inside the column').toBeLessThanOrEqual(w - 24 + 1);
+  expect(f.r, 'inside the column').toBeLessThanOrEqual(w - INSET + 1);
 });
 
 for (const w of [360, 390]) for (const kind of ['under', 'over']) test(`MN7 legend is never taller than the well, and a long name wraps whole at ${w} (${kind})`, async ({ page }) => {
@@ -317,11 +322,12 @@ for (const theme of ['dark', 'light']) for (const kind of ['under', 'over']) tes
   expect(h).toBe(want + ' Based on what everything should cost, not what you\u2019ve paid yet.');
   if (process.env.MONEY_SHOTS) await page.screenshot({ path: `review-artifacts/money-headline-after/${kind}-${theme}-390.png` });
   expect(h).not.toContain('(est.)');
-  // the figure's left edge is the title's left edge (a lamp hangs outside the column, it never pushes the figure in)
+  // the figure's left edge is the plate's padding in from the title's left edge (the title stands above the plate, the figure inside it;
+  // owner 12/26/2026, "Keep new, update tests"). A lamp hangs outside the column, it never pushes the figure in
   const x = await page.evaluate(() => { const L = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().left; }; const fig = document.querySelector('.parthero .fig'); const note = document.querySelector('.parthero .lbl'); const t = [...document.querySelectorAll('h1, [role="heading"]')].find((e) => /^Your money$/.test(e.textContent.trim())); return { fig: L(fig), note: L(note), title: t ? L(t) : null, order: fig.compareDocumentPosition(note) }; });
   expect(x.title, 'the page title').not.toBeNull();
-  expect(Math.abs(x.fig - x.title), 'figure left == title left').toBeLessThanOrEqual(1);
-  expect(Math.abs(x.note - x.title), 'words left == title left').toBeLessThanOrEqual(1);
+  expect(Math.abs(x.fig - x.title - SP.pad), 'figure left == title left + the plate padding').toBeLessThanOrEqual(1);
+  expect(Math.abs(x.note - x.title - SP.pad), 'words left == title left + the plate padding').toBeLessThanOrEqual(1);
   expect(x.order & 4, 'the words come after the figure').toBeTruthy();
   expect(await page.locator('body').innerText()).toContain('Your money');
 });
