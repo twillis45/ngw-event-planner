@@ -95,3 +95,44 @@ for (const vp of SIZES) for (const theme of ['dark', 'light']) for (const [seed,
     await ctx.close();
   });
 }
+
+// A WORD HAS ROOM BESIDE IT (review of 64c2b44e2, 12/27/2026: "Who's going" ran edge to edge and selected "Messages" sat against the blue rim).
+// The least distance from any line of any key's words to that key's side, at rest and selected, is at least space.keyInX. A trip carries the
+// longest words ("Who's going"), 1280 is where "Messages" is tightest.
+const TRIP = { ...EVE, id: 'e2e-plan-grid-trip', name: 'Todd’s Beach Trip', type: 'Couples Trip', endDate: dateIn(3) };
+const sideGaps = (page, only) => page.evaluate(([sel, want]) => [...document.querySelectorAll(sel + ' .yp-row')].filter((k) => k.getClientRects().length).map((k) => {
+  const id = k.getAttribute('data-yp-section') || 'part:' + k.getAttribute('data-yp-part');
+  if (want && id !== want) return null;
+  const kr = k.getBoundingClientRect(); let gap = Infinity, text = '';
+  for (const t of k.querySelectorAll('.neu-yp-key, .neu-yp-why')) {
+    if (!t.getClientRects().length) continue;
+    const range = document.createRange(); range.selectNodeContents(t);
+    for (const r of range.getClientRects()) { const g = Math.min(r.left - kr.left, kr.right - r.right); if (g < gap) { gap = g; text = t.textContent; } }
+  }
+  return { id, text, gap: Math.round(gap * 10) / 10 };
+}).filter(Boolean), [BOARD, only || null]);
+
+for (const vp of [{ w: 1024, h: 768 }, { w: 1280, h: 800 }, { w: 1366, h: 768 }, { w: 1440, h: 900 }]) for (const [seed, ev] of [['cookout', EV], ['cookout eve', EVE], ['trip eve', TRIP]]) {
+  test(`key words have side room ${vp.w} ${seed}, at rest and selected`, async ({ browser }) => {
+    test.setTimeout(120_000);
+    const { ctx, page } = await open(browser, ev, vp, 'light');
+    const rest = await sideGaps(page);
+    expect(rest.length).toBeGreaterThan(15);
+    const tight = rest.filter((k) => k.gap < TOK.space.keyInX).map((k) => ({ ...k, state: 'rest' }));
+    let selected = 0;
+    for (const { id } of rest) {
+      const key = page.locator(BOARD + (id.startsWith('part:') ? ` .yp-row[data-yp-part="${id.slice(5)}"]` : ` .yp-row[data-yp-section="${id}"]`)).first();
+      // the open key is already the selected one, and a second tap would open its page
+      if (await key.getAttribute('data-yp-open') === null) await key.click();
+      await page.waitForTimeout(150);
+      if (await key.getAttribute('data-yp-open') === null) continue;   // a key that opens something instead of being selected
+      selected++;
+      const [s] = await sideGaps(page, id);
+      if (s.gap < TOK.space.keyInX) tight.push({ ...s, state: 'selected' });
+    }
+    console.log('##sidegap', vp.w, seed, JSON.stringify({ least: Math.min(...rest.map((k) => k.gap)), selected, of: rest.length, tight }));
+    expect(selected, 'most keys can be selected, so the selected state was really read').toBeGreaterThan(15);
+    expect(tight, 'words closer to the side of their key than space.keyInX').toEqual([]);
+    await ctx.close();
+  });
+}

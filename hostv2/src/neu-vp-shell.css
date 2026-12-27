@@ -150,13 +150,16 @@
 @media (min-width:1024px){
   [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-panel{ grid-template-columns:repeat(var(--neu-sz-planColsD), minmax(0, 1fr)); gap:var(--neu-sp-gapTight); }
   [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-gt{ margin-bottom:var(--neu-sp-gapTight); }
-  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-row{ height:auto; gap:var(--neu-sp-gapRow); padding-inline:0; }
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-row{ height:auto; gap:var(--neu-sp-gapRow); padding-inline:var(--neu-sp-keyInX); }
   [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .neu-yp-key{ text-wrap:balance; }
-  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-row .neu-yp-why{ white-space:normal; text-wrap:balance; }
-  /* Nothing scrolls under the keys: beside the sidebar there is no dock to clear, and the key hint under them takes the small gap. */
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-row .neu-yp-why{ white-space:normal; text-wrap:balance; padding-inline:0; }
+  /* Less scrolls under the keys: beside the sidebar there is no dock to clear, and the key hint under them takes the small gap. Some still does
+     (measured 12/27/2026): the key hint at 1180 and 1024, and at 1024 the day before, the "rest of your list" row too. */
   [data-neu][data-shell="side"][data-rail="1"] > .app:not(.has-wxpill):has(.board[data-shell-view="plan"])::after{ display:none; }
   [data-neu][data-shell="side"][data-rail="1"]:has(.board[data-shell-view="plan"]) .shell-keys{ margin-block:var(--neu-sp-gapTight); }
 }
+/* From 1280 to 1365 six across leaves a key too narrow for "Messages" in its own size: the small size (review 12/27/2026). */
+@media (min-width:1280px) and (max-width:1365px){ [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .neu-yp-key{ font-size:var(--neu-ty-small); } }
 @media (min-width:1024px) and (max-width:1279px){ [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-panel{ grid-template-columns:repeat(var(--neu-sz-planColsIL), minmax(0, 1fr)); } }
 @media (max-width:1023px){ [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-panel{ grid-template-columns:repeat(3, minmax(0, 1fr)); } }
 

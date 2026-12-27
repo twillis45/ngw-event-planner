@@ -247,6 +247,8 @@
     "padWide": 44,
     "gapTight": 8,
     "gapRow": 6,
+    "$keyInX": "The least room between a plan key's words and the key's side, beside the sidebar (review of the compact grid, 12/27/2026).",
+    "keyInX": 4,
     "revealInset": 2,
     "dockSide": 20,
     "dockBottom": 12,
