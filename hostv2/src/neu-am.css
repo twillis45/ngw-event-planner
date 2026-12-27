@@ -49,3 +49,6 @@
 /* ── THE THANK-YOU RUN AT 390: three keys share the row, so "Open in Messages" wraps to a second line instead of being cut to "Open in Message"
    with its glyph against the left edge. The keys keep the row's height and a clear inset. ── */
 [data-neu] .neu-af-trio > .neu-af-key{ padding-inline:var(--neu-sp-gapTight); gap:var(--neu-sp-gapRow); white-space:normal; text-align:center; line-height:1.15; }
+/* under 1280 the money plate is too narrow for its two views on the screen name's line (the name and its menu were printed over "The well"), so they
+   take their own row under it (e2e/moneyBoards MN6; 12/26/2026) */
+@media (max-width:1279px){ [data-neu][data-neu] .neu-vp-cols[data-vp="money"] > .neu-vp-a .neu-well-views{ position:static; align-self:flex-start; margin-bottom:var(--neu-sp-gap); } }
