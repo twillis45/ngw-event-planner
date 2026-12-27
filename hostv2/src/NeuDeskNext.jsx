@@ -85,6 +85,11 @@ export function NeuDnKeys({ active, later }) {
   ) : null;
 }
 
+// The late count: with one late item it is named and opens on itself (session.one), else the page that holds them.
+const LateRef = ({ session }) => (session.one
+  ? <Ref door={session.one}>{session.one.words}</Ref>
+  : <Ref door={session.many}>{session.late} late</Ref>);
+
 export function NeuDnTiles({ session, waiting }) {
   if (!session && !waiting) return null;
   const tile = (key, title, n, words) => (
@@ -96,8 +101,8 @@ export function NeuDnTiles({ session, waiting }) {
   return (
     <div className="neu-dn-tiles" data-dn-tiles>
       {session && tile('session', 'Today’s session', session.n,
-        session.n > 0 ? <>due today{session.late > 0 ? <> · <Ref to={session.lateTo || 'tasks'}>{session.late} late</Ref></> : null}</>
-          : session.late > 0 ? <Ref to={session.lateTo || 'tasks'}>{session.late} late</Ref> : 'nothing due today')}
+        session.n > 0 ? <>due today{session.late > 0 ? <> · <LateRef session={session} /></> : null}</>
+          : session.late > 0 ? <LateRef session={session} /> : 'nothing due today')}
       {waiting && tile('waiting', 'Waiting on others', waiting.n,
         waiting.n > 0 ? (waiting.pieces ? waiting.pieces.map((p, i) => <Fragment key={p.to}>{i ? ', ' : ''}<Ref to={p.to}>{p.word}</Ref></Fragment>) : waiting.words) : 'no one to wait on')}
     </div>

@@ -7,6 +7,7 @@
 import { openPromisesFor, promiseDonePatch } from '../vendorAccountability/derive';
 import { calendarItems } from '../planCalendar';
 import { resolveRoute } from '../routeResolver';
+import { serviceStyleDecisionsFor } from '../playbooks/serviceStyles';
 import { localISO, getToday } from '../dates';
 
 const inDays = (n) => { const d = getToday(); d.setDate(d.getDate() + n); return localISO(d); };
@@ -30,4 +31,20 @@ test('a calendar row names its promise, the route keeps it, and the one writer c
   expect(resolveRoute(row.route)).toMatchObject({ kind: 'vendors', focus: 'v-cat', vendorSection: 'promises', promiseKey: 'tastings_complete' });
   const done = { ...vendor, ...promiseDonePatch(vendor, row.route.promiseKey) };
   expect(vendorRows({ ...event, vendors: [done] }).map((i) => i.id)).not.toContain(row.id);
+});
+
+// ONE RECORD FOR THE TASTING: Food asks "Is there a tasting?"; an answer that there is none settles the vendor's promise.
+test.each(['Not offered', 'Skipping it'])('Food’s tasting answered “%s”: the tasting is no longer on the Calendar', (answer) => {
+  const ask = serviceStyleDecisionsFor({ foodChoices: { serve_style: 'Buffet', serve_staffing: 'x', serve_chafing: 'x', serve_staff: 'x', serve_guarantee: 'x', serve_deposit: 'x', serve_dietaryMatrix: 'x' } }, null, { usesCaterer: true })
+    .find((d) => d.ask === 'Is there a tasting?');
+  expect(ask.options).toContain(answer);
+  const answered = { ...event, foodChoices: { [ask.id]: answer } };
+  expect(vendorRows(event).some((i) => /Tasting/.test(i.label))).toBe(true);
+  expect(vendorRows(answered).some((i) => /Tasting/.test(i.label))).toBe(false);
+  expect(openPromisesFor(vendor, answered).map((p) => p.promiseKey)).not.toContain('tastings_complete');
+  expect(vendorRows(answered)).toHaveLength(vendorRows(event).length - 1);
+});
+
+test('a tasting that is only booked is still to do', () => {
+  expect(vendorRows({ ...event, foodChoices: { serve_tasting: 'Booked' } }).some((i) => /Tasting/.test(i.label))).toBe(true);
 });

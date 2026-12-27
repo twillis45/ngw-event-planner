@@ -20,13 +20,14 @@ import './neu-ref.css';
 
 export const RefDoors = createContext(null);
 
-export function Ref({ to, route, block = false, children, className = '', ...rest }) {
+// `door` = { to, where, go }: a landing the shell already worked out (the one late item), drawn with the same mark.
+export function Ref({ to, route, door, block = false, children, className = '', ...rest }) {
   const doors = useContext(RefDoors);
-  const where = doors && (route ? doors.canRoute(route) : doors.has(to)) ? (to ? doors.labelOf(to) : doors.routeLabel(route)) : null;
-  if (!doors || !where) return <>{children}</>;
-  const go = (e) => { e.stopPropagation(); if (route) doors.openRoute(route); else doors.open(to); };
+  const where = door ? door.where : doors && (route ? doors.canRoute(route) : doors.has(to)) ? (to ? doors.labelOf(to) : doors.routeLabel(route)) : null;
+  if (!where) return <>{children}</>;
+  const go = (e) => { e.stopPropagation(); if (door) door.go(); else if (route) doors.openRoute(route); else doors.open(to); };
   return (
-    <button type="button" className={'neu-ref' + (block ? ' neu-ref-block' : '') + (className ? ' ' + className : '')} data-ref={to || 'route'} onClick={go} {...rest}>
+    <button type="button" className={'neu-ref' + (block ? ' neu-ref-block' : '') + (className ? ' ' + className : '')} data-ref={to || (door ? door.to : 'route')} onClick={go} {...rest}>
       {children}<span className="sr-only">, opens {where}</span>
     </button>
   );

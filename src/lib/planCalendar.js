@@ -97,8 +97,9 @@ export function removeOwnDate(event, id) {
 }
 
 // A call's row in the Calendar names the act, in the planner's voice ("Decide: where"), not the board's bare label ("Where").
+const callName = (d) => String(d.label || d.title || '').replace(/[.?]+$/, '').trim();
 const callLabel = (d) => {
-  const w = String(d.label || d.title || '').replace(/[.?]+$/, '').trim();
+  const w = callName(d);
   return 'Decide: ' + (/^[A-Z][a-z]/.test(w) ? w.charAt(0).toLowerCase() + w.slice(1) : w);
 };
 
@@ -159,7 +160,7 @@ export function calendarItems(event, now) {
     try { dueNow = !overdue && !until && !stepIsDone(ev, t) && taskIsOpenPastWindow(t, ev, now); } catch { dueNow = false; }
     items.push({ id: stepItemId(t), date: localISO(plus(start, lead)), kind: 'task',
       label: String(t.task).trim(), done: stepIsDone(ev, t), overdue, ...(dueNow ? { dueNow: true } : {}), ...(until ? { setAside: true, until } : {}),
-      ...(helperOf.get(t.id) ? { who: helperOf.get(t.id) } : {}) });
+      ...(helperOf.get(t.id) ? { who: helperOf.get(t.id), whom: helperOf.get(t.id) } : {}) });
   }
   const today = localISO(getToday(now));
   for (const v of Array.isArray(ev.vendors) ? ev.vendors : []) {
@@ -168,7 +169,7 @@ export function calendarItems(event, now) {
     for (const p of open) {
       if (!p || !p.dueDate) continue;
       items.push({ id: 'vendor-' + (v.id || v.name) + '-' + (p.key || p.promiseText), date: String(p.dueDate).slice(0, 10), kind: 'vendor',
-        label: `${v.name || 'Vendor'}: ${p.promiseText || 'follow up'}`, done: false, overdue: String(p.dueDate).slice(0, 10) < today,
+        label: `${v.name || 'Vendor'}: ${p.promiseText || 'follow up'}`, what: p.promiseText || 'follow up', whom: v.name || 'Vendor', done: false, overdue: String(p.dueDate).slice(0, 10) < today,
         // Where it is done: the vendor's promises block, the route vendorAccountability's own raises use (click audit 12/18/2026).
         ...(v.id ? { route: { tab: 'Vendors', vendorId: v.id, vendorSection: 'promises', promiseKey: p.promiseKey } } : {}) });
     }
@@ -182,7 +183,7 @@ export function calendarItems(event, now) {
       for (const t of Array.isArray(ev.timeline) ? ev.timeline : []) { if (t && !t.retired) for (const id of stepCalls(ev, t)) answered.add(id); }
       for (const d of (playbookDecisionBoard(ev, now) || {}).open || []) {
         if (!d || /^f-/.test(String(d.id)) || !d.dueDate || answered.has(d.id)) continue;
-        items.push({ id: 'call-' + d.id, date: d.dueDate, kind: 'call', label: callLabel(d), done: false, overdue: d.status === 'overdue', route: { tab: 'Decisions', decisionId: d.id },
+        items.push({ id: 'call-' + d.id, date: d.dueDate, kind: 'call', label: callLabel(d), what: callName(d), done: false, overdue: d.status === 'overdue', route: { tab: 'Decisions', decisionId: d.id },
           ...(d.status !== 'overdue' && d.dueDate < today ? { dueNow: true } : {}) });
       }
     } catch (_e) { /* no board read, no calls placed */ }
@@ -250,7 +251,7 @@ function hostWork(ev, start, today, now) {
     const who = vendorDisplayName(v) || v.name || 'A vendor';
     const dep = DAY(v.depositDueDate);
     if (dep && !v.depositPaid && Number(v.depositAmt) > 0) {
-      out.push({ id: 'deposit-' + (v.id || who), date: localISO(dep), kind: 'money', label: 'Deposit due · ' + who,
+      out.push({ id: 'deposit-' + (v.id || who), date: localISO(dep), kind: 'money', label: 'Deposit due · ' + who, what: 'Deposit due', whom: who,
         detail: money(v.depositAmt), done: false, overdue: localISO(dep) < today,
         // Where it is paid: the vendor's payment section, the route Next step's money card uses.
         ...(v.id ? { route: { tab: 'Vendors', vendorId: v.id, vendorSection: 'payment' } } : {}) });
@@ -258,7 +259,7 @@ function hostWork(ev, start, today, now) {
     const bal = DAY(v.payDueDate);
     const owed = (Number(v.cost) || 0) - (Number(v.depositAmt) || 0);
     if (bal && !v.balancePaid && owed > 0) {
-      out.push({ id: 'balance-' + (v.id || who), date: localISO(bal), kind: 'money', label: 'Balance due · ' + who,
+      out.push({ id: 'balance-' + (v.id || who), date: localISO(bal), kind: 'money', label: 'Balance due · ' + who, what: 'Balance due', whom: who,
         detail: money(owed), done: false, overdue: localISO(bal) < today,
         ...(v.id ? { route: { tab: 'Vendors', vendorId: v.id, vendorSection: 'payment' } } : {}) });
     }

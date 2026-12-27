@@ -11,7 +11,7 @@ import { tripWord } from '@app/lib/tripCopy';
 import { clock12 } from '@app/lib/clock';   // the one clock reader: the local split(':') copy turned "5:30 PM" into 5:00 AM
 import { clockShort } from '@app/lib/clock';
 import NeuCalendarRail from './NeuCalendarRail.jsx';
-import { neuOn } from './neuMode.js';
+import { neuOn, lateOpens } from './neuMode.js';
 import { useEffect, useMemo, useState } from 'react';
 import Sheet from '@app/guestsKit/Sheet';
 import useSiblingNav from './useSiblingNav';
@@ -103,14 +103,14 @@ function ItemList({ items, forecast, step, onRoute }) {
 
 // TODAY (11/29/2026, gap 1). The groups come from lib/planCalendar calendarToday,
 // so Today cannot disagree with Week, Month or the checklist.
-function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpenGuests, onRoute }) {
+function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpenGuests, onRoute, openLate = false }) {
   const all = calendarToday(event);
   // "Yours only" (gap 15): hide the steps a helper has.
   const [mine, setMine] = useState(false);
   // LATE FOLDS (owner 12/10, "clunky layout"): under the depth look the late list shows its
   // three oldest, then one key for the rest. Thirty-nine rows ahead of Today buried Today.
   const neuT = neuOn(typeof window !== 'undefined' ? window.location.search : '');
-  const [lateAll, setLateAll] = useState(false);
+  const [lateAll, setLateAll] = useState(openLate);
   const anyHelper = [...all.late, ...all.today, ...all.week].some((x) => x.who);
   const keep = (xs) => (mine ? xs.filter((x) => !x.who) : xs);
   const t = { ...all, late: keep(all.late), today: keep(all.today), week: keep(all.week) };
@@ -482,7 +482,7 @@ function MonthKey({ neu }) {
 function Cols({ on, children }) { return on ? <div className="neu-cal-cols" data-neu-cal-cols>{children}</div> : <>{children}</>; }
 function Plate({ on, cls, children, ...rest }) { return on ? <div className={'neu-cal-plate ' + cls} {...rest}>{children}</div> : <>{children}</>; }
 
-export default function CalendarSheet({ event, forecast = null, onOpenChecklist, signedIn = false, onSave, onLine = () => {}, onSignIn, onToggleStep, onMoveStep, onOpenDate, program = null, questionsWaiting = 0, onOpenGuests, onOpenRoute = null, startDate = null, onDone = null }) {
+export default function CalendarSheet({ event, forecast = null, onOpenChecklist, signedIn = false, onSave, onLine = () => {}, onSignIn, onToggleStep, onMoveStep, onOpenDate, program = null, questionsWaiting = 0, onOpenGuests, onOpenRoute = null, startDate = null, openLate = false, onDone = null }) {
   const today = localISO(getToday());
   const { items, undatedItems } = useMemo(() => calendarItems(event), [event]);
   const noDate = undatedItems.filter((x) => !x.done);
@@ -500,7 +500,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
   // The month grid is optional in the depth look (owner 12/10 9:00): the rail leads; a key shows the month.
   const [monthGrid, setMonthGrid] = useState(false);
   // Past due folds in the depth look (owner screenshot 12/9 13:09: "collapse"): the count and a key, the list on tap.
-  const [lateOpen, setLateOpen] = useState(false);
+  const [lateOpen, setLateOpen] = useState(openLate);   // opened from the "N late" link: already open
   const neuCal = neuOn(typeof window !== 'undefined' ? window.location.search : '');
   // ON A LAPTOP OR A LANDSCAPE IPAD (canvas CL-D / CL-IL) the month and the rail stand side by side, so there is no "Show the
   // month" key to find and no Today / Week / Month switch: the month is always there. The phone keeps its own switch.
@@ -526,6 +526,11 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
   // was today's, and the week view never showed earlier weeks at all. Every
   // open late step is listed here, with its date, in both views.
   const late = useMemo(() => items.filter((it) => it.overdue && !it.done).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)), [items]);
+  // Catch up goes where the late rows can be marked (neuMode.lateOpens, the "N late" door's own rule). A row the
+  // checklist and Calls do not hold is marked from here, so no key leads away.
+  const lateTo = lateOpens(items, today);
+  const catchUp = lateTo === 'tasks' ? onOpenChecklist
+    : lateTo === 'decisions' && neuCal && onOpenRoute ? () => onOpenRoute({ tab: 'Decisions' }) : null;
 
   return (
     <div data-calendar data-month-grid={neuCal && (monthGrid || wide) ? '' : undefined}>
@@ -621,7 +626,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
         </section>
       )}
 
-      {view === 'today' ? <TodayView event={event} forecast={forecast} step={step} program={program} questionsWaiting={questionsWaiting} onOpenGuests={onOpenGuests} onRoute={onOpenRoute} /> : <>
+      {view === 'today' ? <TodayView event={event} forecast={forecast} step={step} program={program} questionsWaiting={questionsWaiting} onOpenGuests={onOpenGuests} onRoute={onOpenRoute} openLate={openLate} /> : <>
       <div className="cal-nav">
         <button className="mini" aria-label={view === 'month' ? 'Previous month' : 'Previous week'} onClick={() => move(-1)}><Glyph name="chevron" size={GLYPH_SIZES.lead} back /></button>
         <strong className="cal-range" data-cal-range aria-live="polite">{rangeLabel(anchor, view)}</strong>
@@ -648,10 +653,10 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
               </li>
             ))}
           </ul>}
-          {onOpenChecklist && (neuCal
+          {catchUp && (neuCal
             // One row (owner 12/10, "clunky layout"): the count and its way out sit together.
-            ? <button type="button" className="neu-late-go" data-cal-late-go onClick={onOpenChecklist}>Catch up<Glyph name="chevron" size={GLYPH_SIZES.dot} /></button>
-            : <button className="mini" style={{ marginTop: 'var(--sp-2)' }} onClick={onOpenChecklist}>Catch up in the checklist</button>)}
+            ? <button type="button" className="neu-late-go" data-cal-late-go onClick={catchUp}>Catch up<Glyph name="chevron" size={GLYPH_SIZES.dot} /></button>
+            : <button className="mini" style={{ marginTop: 'var(--sp-2)' }} onClick={catchUp}>Catch up in the checklist</button>)}
         </div>
       )}
 

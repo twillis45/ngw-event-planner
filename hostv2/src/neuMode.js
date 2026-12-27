@@ -141,6 +141,15 @@ export function lateOpens(items, today) {
   if (late.some((i) => i.kind !== 'task' && i.kind !== 'call')) return 'calendar';
   return late.length > 0 && late.every((i) => i.kind === 'call') ? 'decisions' : 'tasks';
 }
+// ONE LATE ITEM IS NAMED (owner 12/27/2026, "Build it that way"): with exactly one, the "N late" link says '1 late: <item>, <who>.' and opens it.
+export function soleLate(items, today) {
+  const late = lateItems(items, today);
+  return late.length === 1 ? late[0] : null;
+}
+export function lateWords(it) {
+  const said = `1 late: ${it.what || it.label}${it.whom ? ', ' + it.whom : ''}`;
+  return /[.?!]$/.test(said) ? said : said + '.';
+}
 // The asks (decisions, bookings) the plan's order carries as late that the Calendar does not: the one place that counts them.
 export function queueLate(queue, event) {
   return (Array.isArray(queue) ? queue : []).filter((a) => a && a.dueInDays != null && actionIsLate(a, event)).length;

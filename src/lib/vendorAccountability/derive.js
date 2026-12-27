@@ -9,6 +9,7 @@ import { getVendorPlaybook, normalizeCategory, UNIVERSAL_VENDOR_QUESTIONS } from
 import { makePromise, PROMISE_STATUS_SEVERITY } from './promiseModel.js';
 import { daysUntil, localISO, usShortDate } from '../dates.js';
 import { isVendorBooked } from '../workstreams.js';
+import { tastingRuledOut } from '../playbooks/serviceStyles';
 
 // Internal accountability tier (machine-internal). UI maps to display labels.
 export const ACCOUNTABILITY_TIERS = Object.freeze([
@@ -436,6 +437,8 @@ export function inferPromisesFromVendor(vendor, event) {
   const overrides = vendor.promiseEvidence || {};
 
   return expected.map(p => {
+    // One record for the tasting (owner, 12/26/2026): Food's "Is there a tasting?" answered none means nothing to complete.
+    if (p.promiseKey === 'tastings_complete' && tastingRuledOut(event)) return { ...p, status: 'not_required' };
     const ov = overrides[p.promiseKey];
     if (ov) {
       return {
