@@ -68,7 +68,8 @@ for (const vp of VPS) {
     const { ctx, page } = await boot(browser, vp, quiet({ vendors: CLEAN }), lead, false);
     try {
       const links = await small(page, '[data-overdue-all], [data-overdue-step]');
-      expect(links.some((l) => /checklist/i.test(l.name)), 'premise: the late list and its link to the checklist are on the screen: ' + JSON.stringify(links.slice(0, 3))).toBe(true);
+      // These late rows are vendor promises, which only the Calendar holds, so the link names it (owner, 12/26/2026).
+      expect(links.some((l) => /your calendar/i.test(l.name)), 'premise: the late list and its link to the calendar are on the screen: ' + JSON.stringify(links.slice(0, 3))).toBe(true);
       expect(links.filter((x) => x.w < 44 || x.h < 44), 'links under 44').toEqual([]);
     } finally { await ctx.close(); }
   });
