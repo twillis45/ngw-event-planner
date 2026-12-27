@@ -85,10 +85,10 @@ export function dietReopen(event, fp) {
   // cannot sort is put to the host as a question, in the owner's sentence (approved 12/26/2026).
   const longReply = one && isOther(needs[0]) && Array.from(otherAllergyName(needs[0])).length > HEADLINE_REPLY_MAX;
   // Each is said on its own: an allergy among the new needs never swallows the question about an unsorted one (re-review, 12/27/2026).
-  // A new allergy is reported as one even where allergies were noted, whenever the headline does not show it or a question
-  // follows. After the report, the question has its own words (owner, 12/26/2026).
+  // Any new allergy leads with its report, whatever was noted before (owner, 12/27/2026: "Always say it").
+  // After the report, the question has its own words (owner, 12/26/2026).
   const allergy = fresh.some(calls);
-  const report = !allergy ? '' : ev.allergiesNoted && !unsure.size && !longReply ? 'Allergies were noted. ' : 'A guest reported an allergy. ';
+  const report = allergy ? 'A guest reported an allergy. ' : '';
   const ask = !unsure.size ? ''
     : allergy ? (unsure.size === 1 ? 'We’re also not sure what one note meant. Read it and ask if it could be an allergy. '
       : 'We’re also not sure what some notes meant. Read them and ask if any could be an allergy. ')

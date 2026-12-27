@@ -153,6 +153,18 @@ describe('a new reply is never cut', () => {
   });
 });
 
+describe('any new allergy is said, whatever was noted before (owner, 12/27/2026: "Always say it")', () => {
+  const noted = (guests) => dietReopen(ev(guests, { allergiesNoted: true }), null).line;
+  test.each([
+    ['a short reply', [yes('a', { needs: 'kiwi allergy' })]],
+    ['a long mustard note and a vegan guest', [yes('a', { needs: 'Please seat us by the door, and I am allergic to mustard' }), yes('b', { needs: 'vegan' })]],
+    ['a Peanut chip and "severe kiwi"', [yes('a', { allergens: ['Peanut'] }), yes('b', { needs: 'severe kiwi' })]],
+    ['a named allergy chip', [yes('a', { allergens: ['Shellfish'] })]],
+  ])('%s', (_name, guests) => {
+    expect(noted(guests)).toMatch(/^A guest reported an allergy\. It’s open again/);
+  });
+});
+
 describe('a long reply is on the card once, and an allergy still reads as one (owner, 12/26/2026)', () => {
   const long = 'Please seat us by the door, and I am allergic to mustard';
   test.each([[{}], [{ allergiesNoted: true }]])('%j', (extra) => {
