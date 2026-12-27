@@ -132,14 +132,13 @@ export function lateItems(items, today) {
 export function calendarLate(items, today) {
   return lateItems(items, today).length;
 }
-// Where the tile's late number opens. A call the checklist has no step for is a Calendar row of kind 'call' (planCalendar), and "Your checklist"
-// lists none of them (owner 12/22/2026: "Yes, retarget it"), so when EVERY late row is such a call the number opens Calls to make ('decisions',
-// sectionDirectory), where each is a row marked late and the lead resolves in two taps. Steps (with or without calls) keep the checklist, which holds the step.
-// A late row that is neither (a vendor's promise, money, a stay date) is on neither page, so the number opens the Calendar, which holds every late row (owner 12/26/2026).
+// Where the tile's late number opens, for several late rows (owner 12/26/2026): steps alone, the checklist; calls alone, Calls to make
+// ('decisions', sectionDirectory; a call the checklist has no step for is a Calendar row of kind 'call'); anything else, a mix of the two
+// included, the Calendar, the one list that holds every late row.
 export function lateOpens(items, today) {
   const late = lateItems(items, today);
-  if (late.some((i) => i.kind !== 'task' && i.kind !== 'call')) return 'calendar';
-  return late.length > 0 && late.every((i) => i.kind === 'call') ? 'decisions' : 'tasks';
+  if (late.every((i) => i.kind === 'task')) return 'tasks';
+  return late.every((i) => i.kind === 'call') ? 'decisions' : 'calendar';
 }
 // ONE LATE ITEM IS NAMED (owner 12/26/2026, "Build it that way"): with exactly one, the "N late" link says '1 late: <item>, <who>.' and opens it.
 export function soleLate(items, today) {
