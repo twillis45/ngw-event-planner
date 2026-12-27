@@ -138,7 +138,7 @@ export function guestNeedsLine(g, mealShort) {
   return { allergy, shown, more };
 }
 
-/** The guest's allergies and diets as TWO labeled lists, allergies first and marked. */
+/** The guest's allergies and diets as TWO labeled lists, allergies first and marked; then the note, under its own label. */
 export function GuestNeedLists({ g }) {
   const l = guestNeedLists(g);
   const note = noteBeyondChips(l);
@@ -151,11 +151,16 @@ export function GuestNeedLists({ g }) {
           {l.allergies.map((x) => <span key={x} className="tag plan">{x}</span>)}
         </span>
       )}
-      {(l.diets.length > 0 || note) && (
+      {l.diets.length > 0 && (
         <span className="gm-dietlist" data-guest-diets>
           <b className="gm-list-label">Diets</b>
           {l.diets.map((x) => <span key={x} className="tag plan">{x}</span>)}
-          {note ? <span className="tag plan">{note}</span> : null}
+        </span>
+      )}
+      {note && (
+        <span className="gm-dietlist" data-guest-words>
+          <b className="gm-list-label">In their words</b>
+          <span className="tag plan">{note}</span>
         </span>
       )}
     </>

@@ -65,7 +65,8 @@ test('a note that says more than the chips is shown on the guest’s row', async
   await openSectionByName(page, 'Guests');
   await settled(page);
   const row = page.locator('.rrow', { hasText: 'Sam Test' });
-  await expect(row).toContainText('Peanut, kiwi allergy');
+  await expect(row.locator('[data-guest-words]')).toContainText('In their words');
+  await expect(row.locator('[data-guest-words]')).toContainText('Peanut, kiwi allergy');
   if (process.env.KN_SHOTS) await page.screenshot({ path: process.env.KN_SHOTS + '-guest-row.png', fullPage: true });
 });
 
