@@ -302,3 +302,10 @@
 [data-neu][data-neu][data-neu]:has([data-neu-live-day]):has(.neu-whole-sheet) .toast{ position:fixed; top:auto; left:var(--neu-sp-gap); right:var(--neu-sp-gap); bottom:var(--neu-sp-gap); max-width:var(--neu-sz-measure); margin-inline:auto; transform:none; animation-name:toastin-corner; }
 /* the confirmation never lies on the list's last rows */
 [data-neu][data-neu]:has([data-neu-live-day]):has(.toast) .neu-whole-sheet{ padding-bottom:calc(var(--neu-sz-dockH) * 2 + var(--neu-sp-pad)); }
+/* a short screen (a phone on its side): the sheet takes the whole height and its head is one tight band, so a list shows */
+@media (max-height:500px){
+  [data-neu][data-neu][data-neu] .neu-more-sheet.neu-whole-sheet{ top:var(--neu-sp-gapTight); padding-block:var(--neu-sp-gapTight); gap:0; }
+  [data-neu] .neu-whole-sheet :is(.neu-more-handle, .neu-vpd-hint){ display:none; }
+  [data-neu][data-neu] .neu-whole-sheet .neu-whole-head{ float:right; }
+  [data-neu][data-neu][data-neu]:has([data-neu-live-day]):has(.toast) .neu-whole-sheet{ padding-bottom:calc(var(--neu-sz-dockH) + var(--neu-sp-pad)); }
+}

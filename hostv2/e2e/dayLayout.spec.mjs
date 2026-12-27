@@ -75,6 +75,8 @@ for (const vp of SIZES) {
     await expect(sheet.locator('[data-neu-vpd-row]')).toHaveCount(17);
     expect(await sheet.locator('.neu-vpd-row-t').evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth).length), 'names wrap').toBe(0);
     expect(await reachable(sheet.locator('[data-neu-whole-close]')), 'Close is under the finger').toBe(true);
+    // a short screen still shows a list, not one row: three moments at least are whole on the screen
+    expect.soft(await sheet.locator('.neu-vp-day-scroll').evaluate((c) => { const b = c.getBoundingClientRect(); return [...c.querySelectorAll('[data-neu-vpd-row]')].filter((e) => { const r = e.getBoundingClientRect(); return r.top >= b.top - 1 && r.bottom <= Math.min(b.bottom, innerHeight) + 1; }).length; }), 'whole rows in view').toBeGreaterThanOrEqual(3);
     // the page's own name stays under the list
     expect.soft(await page.evaluate(() => { const d = document.querySelector('[data-neu-whole-sheet]'); const b = d.getBoundingClientRect();
       // the titles take no pointer, so ask what is painted by letting them take one
