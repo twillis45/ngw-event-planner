@@ -16,3 +16,10 @@ test('every width condition at the phone edge uses the one breakpoint', () => {
   expect(near.length).toBeGreaterThan(0);
   expect(near.filter((q) => !(q.side === 'max' ? q.px === phoneMax : q.px > phoneMax && q.px <= phoneMax + 1)).map((q) => `${q.f}: ${q.side}-width ${q.px}px`)).toEqual([]);
 });
+
+// a container condition cannot read a token, so the legend turns on a token inside its own flex-basis (e2e/moneyGraph measures it)
+test('the money legend stacks by its own width, at size.legendStack', () => {
+  const css = all.find((x) => x.f === 'neu-vp-money.css').s;
+  expect(css).toMatch(/var\(--neu-sz-legendStack\) - 100%/);
+  expect(css).not.toMatch(/@media[^{]*\{[^}]*neu-vp-band\{ display:grid/);
+});

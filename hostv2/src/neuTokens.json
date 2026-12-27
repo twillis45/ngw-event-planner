@@ -237,7 +237,7 @@
     "dockFade": 29, "plateRow": 1
   },
   "breakpoint": {
-    "$why": "Screen and box widths a layout turns on. A media or container condition cannot read a variable, so e2e and hostv2/test/onePhoneBreakpoint hold the literals to these.",
+    "$why": "Screen widths a layout turns on. A media condition cannot read a variable, so e2e and hostv2/test/onePhoneBreakpoint hold the literals to these.",
     "phoneMax": 600
   },
   "space": {
@@ -368,6 +368,7 @@
     "colStep": "1.625rem",
     "wellW": 118,
     "wellWPhone": 104,
+    "legendStack": 160,
     "wellH": 360,
     "wellInset": 8,
     "bandR": 4,

@@ -62,16 +62,21 @@
 [data-neu] .neu-vp-leg-l{ font-size:var(--neu-ty-label); line-height:1.4; color:var(--neu-c-muted); }
 [data-neu] .neu-vp-leg-v{ font-size:var(--neu-ty-readout); font-weight:700; font-variant-numeric:tabular-nums; color:var(--neu-c-ink); }
 [data-neu] .neu-vp-bands{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
+/* a legend too narrow for a name and its figure side by side stands the figure under the name, on whatever screen it is. The row's own content width turns
+   it at size.legendStack, so every row of one legend turns together: narrower, the name's basis is the whole line (--neu-leg-under is then huge); wider, it is
+   nothing. The swatch hangs in the row's own indent, so a wrapped figure starts where the name does. */
 [data-neu] .neu-vp-band{
-  display:flex; align-items:center; gap:var(--neu-sp-gap); width:100%; min-height:var(--neu-sz-tap); padding:0; border:0; background:none;
+  --neu-leg-under:max(0%, (var(--neu-sz-legendStack) - 100%) * 999);
+  --neu-leg-gap:var(--neu-sp-gap); position:relative; display:flex; flex-wrap:wrap; align-items:center; align-content:center; column-gap:var(--neu-leg-gap); width:100%; min-height:var(--neu-sz-tap); padding:0 0 0 calc(var(--neu-sz-swatch) + var(--neu-leg-gap)); border:0; background:none;
   font:inherit; font-size:var(--neu-ty-body); color:var(--neu-c-ink); text-align:left; cursor:pointer;
 }
-[data-neu] .neu-vp-band > span{ flex:1 1 0; min-width:0; }
-[data-neu] .neu-vp-band > b{ font-size:var(--neu-ty-body); font-weight:600; font-variant-numeric:tabular-nums; }
+/* stacked, half a row gap stands above the name and under the figure, so a figure reads with its own name */
+[data-neu] .neu-vp-band > span{ flex:1 1 min(100%, var(--neu-leg-under)); min-width:0; overflow-wrap:break-word; margin-top:min(calc(var(--neu-sp-gapRow) / 2), var(--neu-leg-under)); }
+[data-neu] .neu-vp-band > b{ font-size:var(--neu-ty-body); font-weight:600; font-variant-numeric:tabular-nums; margin-bottom:min(calc(var(--neu-sp-gapRow) / 2), var(--neu-leg-under)); }
 [data-neu] .neu-vp-band.is-dim{ opacity:.5; }
 [data-neu] .neu-vp-band:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; border-radius:var(--neu-r-row); }
 [data-neu] .neu-vp-swatch{
-  flex:none; width:var(--neu-sz-swatch); height:var(--neu-sz-swatch); border-radius:var(--neu-r-swatch);
+  position:absolute; left:0; top:50%; transform:translateY(-50%); width:var(--neu-sz-swatch); height:var(--neu-sz-swatch); border-radius:var(--neu-r-swatch);
   background:color-mix(in srgb, var(--neu-c-ink) calc(var(--neu-well-ink-from) + (var(--neu-well-ink-to) - var(--neu-well-ink-from)) * var(--k)), var(--neu-c-page));
   box-shadow:inset 0 0 0 1px var(--neu-c-line);
 }
@@ -173,11 +178,10 @@
   [data-neu][data-neu] .gk .partpage[data-part="money"] .parthero .fig.warn::before{ margin-right:calc(var(--neu-sp-gapRow) / 2) !important; }
   [data-neu][data-neu] .neu-vp-wellrow:has(> .neu-wq-wayscol){ gap:var(--neu-sp-gapWays); }
   /* a long name wraps, never an ellipsis (owner 12/26/2026, "Go with all five"); no row ever scrolls out of sight */
-  [data-neu][data-neu] .neu-vp-band > span{ overflow-wrap:break-word; }
   /* "Spent so far" starts where the names do: its dash is the swatch's width and the gap the rows' own */
   [data-neu][data-neu] .neu-vp-spent{ gap:var(--neu-sp-gapRow); }
   [data-neu][data-neu] .neu-vp-spent > i{ width:var(--neu-sz-swatch); }
-  [data-neu][data-neu] .neu-vp-band{ min-height:var(--neu-sz-tapMin); gap:var(--neu-sp-gapRow); }   /* at 360 the wider row gap cut "Everything else" (e2e/moneyGraph) */
+  [data-neu][data-neu] .neu-vp-band{ min-height:var(--neu-sz-tapMin); --neu-leg-gap:var(--neu-sp-gapRow); }   /* at 360 the wider row gap cut "Everything else" (e2e/moneyGraph) */
   [data-neu][data-neu] .neu-wq-wayscol{ display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); min-width:0; }
   [data-neu][data-neu] .neu-wq-flex{ margin:0; font-size:var(--neu-ty-label); line-height:1.4; color:var(--neu-c-muted); }
   [data-neu][data-neu] .neu-wq-wayscol ul{ list-style:none; margin:0; padding:var(--neu-sp-gapRow); gap:var(--neu-sp-gapRow); }
@@ -192,11 +196,6 @@
   [data-neu][data-neu] .neu-wq-wayscol .neu-wq-tally{ margin:0; font-size:var(--neu-ty-label); }
   [data-neu][data-neu] .neu-wq-legbelow{ margin-top:var(--neu-sp-gap); }
   [data-neu][data-neu] .neu-wq-legbelow .neu-vp-leg{ height:auto; }
-}
-/* 1024-1279: the legend's column is too narrow for a name and its figure side by side; the figure stands under the name */
-@media (min-width:1024px) and (max-width:1279px){
-  [data-neu][data-neu] .neu-vp-cols[data-vp="money"] .neu-vp-band{ display:grid; grid-template-columns:auto minmax(0, 1fr); column-gap:var(--neu-sp-gap); row-gap:0; }
-  [data-neu][data-neu] .neu-vp-cols[data-vp="money"] .neu-vp-band > b{ grid-column:2; justify-self:start; }
 }
 [data-neu][data-neu] .neu-wq-note{ margin:var(--neu-sp-gap) 0 0; font-size:var(--neu-ty-label); line-height:1.45; color:var(--neu-c-muted); }
 [data-neu][data-neu] .neu-wq-waysfoot{ margin-top:var(--neu-sp-gap); }

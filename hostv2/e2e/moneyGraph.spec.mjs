@@ -164,7 +164,7 @@ const LONG = { ...base, totalBudget: 2000, vendors: [{ id: 'v1', name: 'Hartwell
 const SPARSE = { ...base, totalBudget: 300, guestEstimate: 2, vendors: [], foodChoices: undefined };
 const ZERO = { ...base, totalBudget: 0, vendors: V };
 const open = async (page, w, theme, plan, h = null) => {
-  await page.setViewportSize({ width: w, height: h || { 360: 780, 390: 844, 430: 932 }[w] });
+  await page.setViewportSize({ width: w, height: h || { 360: 780, 390: 844, 430: 932 }[w] || 900 });
   await bootNeu(page, plan, { section: 'Your money', query: '&neu=1&theme=' + theme });
   await page.waitForTimeout(400);
 };
@@ -514,16 +514,28 @@ for (const w of [360, 390, 430]) test(`the legend's names and Spent so far share
   for (const n of names) expect(Math.abs(n - spent), `name at ${n}, Spent so far at ${spent}`).toBeLessThanOrEqual(0.5);
 });
 
-// at 1024-1279 the legend's column is narrow: a name never runs into its figure (MONEY2 review, 12/27/2026)
-for (const [kind, plan] of Object.entries(SCEN)) test(`the legend's names meet no figure at 1024 (${kind})`, async ({ page }) => {
-  await open(page, 1024, 'dark', plan, 768);
-  const hits = await page.evaluate(() => [...document.querySelectorAll('[data-leg-band]')].filter((row) => row.getClientRects().length).flatMap((row) => {
+// THE LEGEND LAYS OUT BY ITS OWN WIDTH, at every screen width (AUDIT-fixes-systematic row 4, 12/27/2026): while a row's content is size.legendStack wide
+// the figure stands beside its name, narrower it stands under it, and every row of one legend does the same. A name never meets its figure and is never cut.
+const BIG = { ...base, totalBudget: 40000, vendors: [{ id: 'v1', name: 'Sam Example Photo', category: 'Photographer', status: 'Booked', cost: 12500, depositPaid: true, depositAmt: 100 }, { id: 'v2', name: 'DJ Example', category: 'DJ', status: 'Booked', cost: 18400, depositPaid: true, depositAmt: 200 }] };
+const LEGEND_PLANS = { ...SCEN, 'long under': LONG, 'long over': { ...LONG, totalBudget: 600 }, 'five digits under': BIG, 'five digits over': { ...BIG, totalBudget: 600 } };
+for (const w of [360, 390, 430, 600, 601, 768, 820, 1024, 1180, 1280, 1440]) for (const [kind, plan] of Object.entries(LEGEND_PLANS)) test(`the legend's figure stands under or beside its name by the legend's own width at ${w} (${kind})`, async ({ page }) => {
+  await open(page, w, 'dark', plan);
+  const g = await page.evaluate(() => [...document.querySelectorAll('[data-leg-band]')].filter((row) => row.getClientRects().length).map((row) => {
     const rects = (e) => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()]; };
-    const n = rects(row.querySelector(':scope > span')), a = rects(row.querySelector(':scope > b'));
-    return n.some((x) => a.some((y) => x.left < y.right - 0.5 && y.left < x.right - 0.5 && x.top < y.bottom - 0.5 && y.top < x.bottom - 0.5)) ? [row.getAttribute('data-leg-band')] : [];
+    const name = row.querySelector(':scope > span'), amt = row.querySelector(':scope > b');
+    const n = rects(name), a = rects(amt), box = row.getBoundingClientRect(), cs = getComputedStyle(row);
+    return { band: row.getAttribute('data-leg-band'), content: row.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+      under: a[0].top >= n[n.length - 1].bottom - 1,
+      left: Math.abs(a[0].left - n[0].left), own: a[0].top - n[n.length - 1].bottom, above: n[0].top - box.top, below: box.bottom - a[a.length - 1].bottom,
+      meets: n.some((x) => a.some((y) => x.left < y.right - 0.5 && y.left < x.right - 0.5 && x.top < y.bottom - 0.5 && y.top < x.bottom - 0.5)),
+      cut: name.scrollWidth > name.clientWidth + 1 || amt.scrollWidth > amt.clientWidth + 1 || getComputedStyle(name).textOverflow === 'ellipsis' };
   }));
-  expect(await page.locator('[data-leg-band]').count()).toBeGreaterThan(0);
-  expect(hits).toEqual([]);
+  expect(g.length).toBeGreaterThan(0);
+  expect(g.filter((r) => r.meets || r.cut).map((r) => r.band), 'a name meets its figure, or is cut').toEqual([]);
+  expect(g.filter((r) => r.under !== r.content < TOK.size.legendStack).map((r) => `${r.band}: content ${r.content}px, figure ${r.under ? 'under' : 'beside'}`)).toEqual([]);
+  expect(g.filter((r) => r.under && r.left > 0.5).map((r) => r.band), 'a figure under its name starts where the name does').toEqual([]);
+  // a stacked figure belongs to its own name: the next name is at least gapRow further off than its own (MONEY4 review item 2)
+  expect(g.slice(0, -1).map((r, i) => (r.under && r.below + g[i + 1].above < r.own + TOK.space.gapRow - 0.5 ? `${r.band}: ${r.own}px to its name, ${r.below + g[i + 1].above}px to the next` : null)).filter(Boolean)).toEqual([]);
 });
 
 // ONE PHONE BREAKPOINT: a screen breakpoint.phoneMax wide is a phone in every money rule, one past it is not (the static half is
