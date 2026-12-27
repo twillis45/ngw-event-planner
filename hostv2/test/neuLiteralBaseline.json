@@ -1,4 +1,4 @@
 {
- "entries": 3131,
+ "entries": 3130,
  "note": "Never raised without a reviewed --force. Lower with: node scripts/neuLiteralCensus.mjs --write"
 }
