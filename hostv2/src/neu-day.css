@@ -237,10 +237,28 @@
 [data-neu] .neu-vp-top .clock{ margin:0; font-size:var(--neu-ty-readout); font-weight:600; letter-spacing:0; line-height:1.15; white-space:nowrap; color:var(--neu-c-ink); }
 [data-neu] .neu-live-now, [data-neu] .neu-live-side{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); min-width:0; }
 /* (inside a width query: this file is also imported by NeuDayDrafts, so it lands after neu-vp-day.css) */
-@media (max-width:767.98px){ [data-neu] .neu-live-now .neu-dial{ width:min(var(--neu-sz-dialPhone), 100%); } }
+@media (max-width:767.98px){
+  [data-neu] .neu-live-now .neu-dial{ width:min(var(--neu-sz-dialPhone), 100%); }
+  /* THE FIRST SCREEN HOLDS IT ALL (390x844): the turn keys stand beside the face, not on a row of their own, and the rows are close. */
+  [data-neu][data-neu] .neu-live-now .neu-dial-wrap{ display:grid; grid-template-columns:var(--neu-sz-tap) minmax(0, 1fr) var(--neu-sz-tap); align-items:center; justify-items:center; row-gap:var(--neu-sp-gapTight); column-gap:0; }
+  [data-neu] .neu-live-now .neu-dial{ grid-area:1 / 2; }
+  [data-neu] .neu-live-now .neu-dial-name, [data-neu] .neu-live-now .neu-live-foot, [data-neu] .neu-live-now .neu-dial-hint{ grid-column:1 / -1; justify-self:stretch; }
+  [data-neu] .neu-live-now .neu-dial-turn{ display:contents; }
+  [data-neu] .neu-live-now .neu-dial-turn > button:first-child{ grid-area:1 / 1; }
+  [data-neu] .neu-live-now .neu-dial-turn > button:last-child{ grid-area:1 / 3; }
+  /* the count is heard, not drawn; at either end the line says why a key is off, and that stays in view */
+  [data-neu] .neu-live-now .neu-dial-hint{ text-align:center; }
+  [data-neu] .neu-live-now .neu-dial-hint:not([role="note"]){ position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  [data-neu] .neu-live, [data-neu] .neu-live-side{ gap:var(--neu-sp-gapTight); }
+  [data-neu] .neu-live-side .neu-live-row{ padding-block:var(--neu-sp-gapRow); }
+  [data-neu] .neu-live-side .neu-live-at{ width:auto; }
+  /* the smaller face: the name of who runs it keeps the width its initials took */
+  [data-neu] .neu-live-now .neu-dial-av{ display:none; }
+  [data-neu][data-neu] .neu-live-whole{ min-height:var(--neu-sz-tapMin); }
+}
 /* the hour numbers stand outside the ring: the name starts under them, never through them */
 [data-neu] .neu-live-now .neu-dial-wrap{ gap:var(--neu-sp-gapTight); }
-[data-neu] .neu-live-now .neu-dial{ margin-bottom:var(--neu-sp-gapTight); }
+[data-neu] .neu-live-now .neu-dial{ margin-bottom:var(--neu-sp-pad); }
 [data-neu][data-neu][data-neu] .neu-live-now .neu-dial-well :is(.neu-dial-who, .neu-dial-who-t){ white-space:normal; overflow:visible; text-overflow:clip; max-width:100%; text-align:center; }
 [data-neu] .neu-live-side .neu-live-row{ min-height:var(--neu-sz-tapMin); }
 [data-neu] .neu-dial-name{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); align-self:stretch; margin:0; text-align:center; text-wrap:balance; }
@@ -255,6 +273,10 @@
 
 /* THE WHOLE DAY, in More for today's sheet. */
 [data-neu] .neu-more-sheet.neu-whole-sheet{ max-width:var(--neu-sz-measure); overflow:hidden; }
+/* the live day's sheets are over everything on the stage, the sidebar (60) included; the confirmation is over them */
+[data-neu][data-neu]:has([data-neu-live-day]) .neu-more-scrim{ z-index:var(--neu-z-overRail); }
+[data-neu][data-neu]:has([data-neu-live-day]) .neu-more-sheet{ z-index:calc(var(--neu-z-overRail) + 1); }
+[data-neu][data-neu]:has([data-neu-live-day]) .toast{ z-index:calc(var(--neu-z-overRail) + 2); }
 [data-neu] .neu-whole-head{ justify-content:flex-end; }
 [data-neu][data-neu] .neu-whole-sheet .neu-vp-day{ flex:1 1 auto; display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); min-width:0; min-height:0; }
 [data-neu] .neu-vp-day-h{ margin:0; padding:0 var(--neu-sp-gapRow); font-size:var(--neu-ty-label); color:var(--neu-c-muted); }

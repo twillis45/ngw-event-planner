@@ -49,7 +49,14 @@
 
 /* A short screen on its side (a phone turned over): the name and the key are on the first screen, the face and the rest beside and under them. */
 @media (min-width:768px) and (orientation:landscape) and (max-height:500px){
+  [data-neu] .neu-vp-main .neu-live{ column-gap:var(--neu-sp-gap); }
   [data-neu] .neu-vp-main .neu-live-side{ align-self:start; }
+  /* a narrow column: the time and the owner on one line, the moment's words across under them */
+  [data-neu] .neu-vp-main .neu-live-row{ flex-wrap:wrap; justify-content:space-between; }
+  [data-neu] .neu-vp-main .neu-live-what{ order:1; flex-basis:100%; }
+  /* the confirmation has its own strip under the board, so it lies on neither the key, the face nor the next two */
+  [data-neu]:has([data-neu-live-day]):has(> .toast) > .app{ height:auto !important; margin-bottom:calc(var(--neu-sz-tap) + var(--neu-sp-pad) + var(--neu-sp-gapTight)) !important; }
+  [data-neu][data-neu]:has([data-neu-live-day]) > .toast{ flex-direction:row; align-items:center; right:var(--neu-sp-gapTight); bottom:var(--neu-sp-gapTight); max-width:var(--neu-sz-measure); }
   [data-neu] .neu-vp-main .neu-dial-name{ order:-2; }
   [data-neu] .neu-vp-main .neu-live-foot{ order:-1; }
   [data-neu] .neu-vp-main .neu-vp-enter{ display:none; }
@@ -70,7 +77,7 @@
 [data-neu][data-neu] .neu-vpd-row.is-here{ font-weight:700; }
 [data-neu] .neu-vpd-row .gl{ flex:none; }
 [data-neu] .neu-vpd-row .neu-light{ flex:none; }
-[data-neu] .neu-vpd-row-at{ flex:none; width:calc(var(--neu-sz-avatar) + var(--neu-sp-gapTight) * 2); font-size:var(--neu-ty-small); color:var(--neu-c-muted); font-variant-numeric:tabular-nums; font-weight:400; }
+[data-neu] .neu-vpd-row-at{ flex:none; white-space:nowrap; min-width:calc(var(--neu-sz-avatar) + var(--neu-sp-gapTight) * 2); font-size:var(--neu-ty-small); color:var(--neu-c-muted); font-variant-numeric:tabular-nums; font-weight:400; }
 [data-neu] .neu-vpd-row.is-here .neu-vpd-row-at{ color:var(--neu-c-ink2); }
 [data-neu] .neu-vpd-row-t{ flex:1 1 0; min-width:0; padding:var(--neu-sp-gapTight) 0; }
 
