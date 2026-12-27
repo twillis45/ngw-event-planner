@@ -72,6 +72,25 @@
   /* the clip stands a hair outside the words: at the words' own edge it shaved the first and last letters (Make it yours) */
   padding-inline:var(--neu-sp-gapRow); margin-left:calc(-1 * var(--neu-sp-gapRow));
 }
+/* Your money's first column is as narrow as 129px on a small phone held sideways: its name wraps, whole, and gives up only one tap key's room to the menu (12/27/2026). */
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] .neu-vp-a > .neu-screen-name{ max-width:calc(100% - var(--sn-left, var(--neu-sp-pad)) - var(--neu-sz-tap)); white-space:normal; overflow:visible; }
+/* Held sideways the two money plates are halves, the first as narrow as 129px: nothing in it may draw past its plate onto the second. The legend goes
+   under the well when size.legendMin will not fit beside it, the well narrows to the plate, and the view keys wrap (e2e/panelTopsAlign). */
+@media (max-width:1279px){
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .neu-vp-a .neu-vp-wellrow{ display:flex; flex-wrap:wrap; justify-content:center; }
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .neu-vp-a .neu-vp-wellrow > :is(.neu-vp-leg, .neu-wq-wayscol){ flex:1 1 var(--neu-sz-legendMin); min-width:0; }
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .neu-vp-a .neu-vp-wellrow .neu-wq{ flex:none; width:min(var(--neu-sz-wellW), 100%); }
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .neu-vp-a .neu-wq-wayscol ul{ grid-template-columns:minmax(0, 1fr); padding:var(--neu-sp-gapRow); }
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .neu-vp-a .neu-wq-way{ flex-wrap:wrap; min-width:0; padding:var(--neu-sp-gapTight); column-gap:var(--neu-sp-gapTight); row-gap:var(--neu-sp-gapRow); }
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .neu-vp-a .neu-wq-wt{ flex:1 1 var(--neu-sz-legendMin); overflow-wrap:break-word; }
+  /* either plate's one-line rows (a payment door, the total) wrap inside it */
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .neu-vp-cols[data-vp="money"] > .neu-vp-col :is(.neu-costtotal, .row.gk-go){ flex-wrap:wrap; min-width:0; }
+  /* a cost row too narrow for its name beside its figure stands the figure under it */
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .neu-vp-cols[data-vp="money"] > .neu-vp-b .neu-costrow{ flex-wrap:wrap; }
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .neu-vp-cols[data-vp="money"] > .neu-vp-b .neu-cr-t{ flex:1 1 var(--neu-sz-legendMin); min-width:0; overflow-wrap:break-word; }
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .neu-vp-a .neu-well-views{ flex-wrap:wrap; justify-content:center; width:auto; border-radius:var(--neu-r-keyBig); }
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .neu-vp-a .neu-well-views .neu-wv{ min-width:0; white-space:normal; }
+}
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-sn-host]{ padding-top:max(var(--sn-pt, 0px) + var(--neu-sn-h), var(--sn-top, 0px) + var(--sn-line, 0px)) !important; }   /* one line under the plate's padding, and never above the name's own foot: a host with no padding of its own let the name sit on its first line (The Day's Sample mark); any more than the foot pushed the fare list down (12/25/2026) */
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] [data-sn-host][style*="--sn-under"]{ padding-top:calc(max(var(--sn-pt, 0px) + var(--neu-sn-h), var(--sn-top, 0px) + var(--sn-line, 0px)) + var(--sn-under, 0px) + var(--neu-sp-gapRow, 0px)) !important; }   /* and under what rides the name's line, a wrapped bar pill or the keys (src/neuScreenName.js) */
 
