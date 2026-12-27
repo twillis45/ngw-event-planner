@@ -1,6 +1,6 @@
 // ─── SHARED BY everyStatusDotIsADome.spec.mjs AND scripts/dotSideBySide.mjs: the seeded plan, how to reach each scene, and how to find every status dot ───
 import fs from 'node:fs';
-import { expect, openSectionByName } from './fixtures.mjs';
+import { expect, goToStage, openSectionByName } from './fixtures.mjs';
 import { bootDay } from './theDayParityFixture.mjs';
 
 export { openSectionByName };
@@ -23,9 +23,9 @@ export const open = async (page, vp, theme, event = EVENT) => {
   const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();
   await page.waitForTimeout(300);
 };
-export const toPlan = async (page, vp) => {
-  if (vp.width >= 1024) await page.locator('[data-shell-place="plan"]').first().click();
-  else await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click();
+// goToStage reads which navigation is up (tabs, or the side view's places: an upright iPad has no dock, owner 12/26/2026), so no width is assumed here.
+export const toPlan = async (page) => {
+  await goToStage(page, 'Your plan');
   await page.waitForTimeout(700);
 };
 

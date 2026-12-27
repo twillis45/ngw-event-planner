@@ -3,10 +3,10 @@
 import fs from 'node:fs';
 import { test, expect, settled, dateIn } from './fixtures.mjs';
 
-const SZ = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8')).sz;
+const SZ = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8')).size;
 const EV = { id: 'ns-col', name: 'Cookout', type: 'Cookout', createdAt: '2026-10-01', date: dateIn(30), startTime: '15:00', startTimeSource: 'host', venue: 'Home', venueKind: 'home', guestMode: 'list', guestEstimate: 8, guests: [], vendors: [], budget: [], timeline: [] };
 
-for (const [w, h, key] of [[1024, 768, 'railIL'], [1180, 820, 'railIL'], [1279, 800, 'railIL'], [1280, 800, 'railD']]) test(`Next step's Calendar column is sz.${key} at ${w}x${h}`, async ({ page }) => {
+for (const [w, h, key] of [[1024, 768, 'railIL'], [1180, 820, 'railIL'], [1279, 800, 'railIL'], [1280, 800, 'railD']]) test(`Next step's Calendar column is size.${key} at ${w}x${h}`, async ({ page }) => {
   await page.setViewportSize({ width: w, height: h });
   await page.addInitScript((e) => {
     sessionStorage.setItem('ngw-neu-calm-seen', '1'); localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);

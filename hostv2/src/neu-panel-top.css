@@ -194,7 +194,10 @@
 /* the Calendar is a screen on the stage (neu-vp-ch.css): its two plates and the banner under them take the same frame */
 .stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-rail="1"] .sheet > .sheet-body:has(> [data-calendar] [data-neu-cal-cols]){ padding-inline:var(--neu-col-x); }
 /* pages inside the stage (Next step, Your plan, The Day, After) */
-.stagewrap[data-neu][data-neu][data-rail="1"] .app > .content{ margin-left:var(--neu-col-pull-l) !important; margin-right:var(--neu-col-pull-r) !important; padding-inline:0 !important; }
+/* the frame is pulled on the SCROLLER, not on .content inside it: pulled inside, the content ran past the scroller's own box into the room kept for the
+   plates' halo (8px at 1440, e2e/noSidewaysScroll), leaving a flush plate that much less of it. The scroller keeps the reach it takes back (neu-vp-shell). */
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-rail="1"] > .app:has(> .content){ margin-left:calc(var(--neu-col-pull-l) - var(--neu-sz-raiseReach)) !important; margin-right:calc(var(--neu-col-pull-r) - var(--neu-sz-raiseReach)) !important; }
+.stagewrap[data-neu][data-neu][data-rail="1"] .app > .content{ margin-inline:0 !important; padding-inline:0 !important; }
 .stagewrap[data-neu][data-neu][data-rail="1"] .app > .content:has(> .day-sec, > section.neu-af){ padding-top:0 !important; }
 /* part pages */
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk.gk-part .tablet .view:not(.neu-bx){ padding-inline:var(--neu-col-x) !important; padding-top:var(--neu-panel-top) !important; }
@@ -278,6 +281,12 @@
   position:static !important; box-sizing:border-box; flex:1 1 0 !important; margin:var(--neu-col-plate-top) var(--neu-col-x) 0 !important; width:auto !important; max-width:none !important;
   max-height:none !important; min-height:0 !important; overflow:hidden auto !important;
   padding:var(--neu-sp-pad) !important; border:0 !important; border-radius:var(--neu-r-tray) var(--neu-r-tray) 0 0 !important; box-shadow:var(--neu-raise) !important; }
+/* the plate is the phone's scroller, so it keeps the room under the dock that the scroller always kept (neu-dock.css); the plate's own padding
+   took it away and the last row ended under the dock (e2e/roundFourDockAndToast, e2e/theDockIsGlass, 12/27/2026) */
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-shell="new"]:not([data-rail="1"]) > .app:has(> .content > :is(.day-sec, section.neu-af, .board[data-shell-view="plan"])){ padding-bottom:var(--neu-dock-reserve) !important; scroll-padding-bottom:var(--neu-dock-reserve); }
+/* on a phone the plate takes the small inset: the screen's own margin already stands outside it, and the tablet's padding inside it left 310px of 390
+   for the content (four tiles fell to three, keys and fields were cut, a sheet's price links left the screen; 12/27/2026) */
+@media (max-width:600px){ .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) :is(.gk .view:not(:where(.view .view)), .sheet > .sheet-body, .app:has(> .content > :is(.day-sec, section.neu-af, .board[data-shell-view="plan"]))){ padding:var(--neu-sp-gap) !important; } }
 /* a .view inside another is a list in a pane, not a screen's scroller, and the frame round two panes is not a plate: the panes are (upright iPad
    guests; with the recipe on all three, plates sat in plates and a filtered name printed over its reply; e2e/guestsTablet.spec 12/26/2026) */
 .stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .gk .view:has([data-neu-guests-pair]){ padding:0 !important; border-radius:0 !important; box-shadow:none !important; }
@@ -337,6 +346,3 @@
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .gk-app:has(.gk-ga-split)::before{ display:none; }
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .gk-ga-split > :first-child{ flex:0 0 var(--neu-col-first) !important; width:auto !important; }
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .gk-ga-split > .view{ flex:1 1 0 !important; width:auto !important; }.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk .gk-ga-split > .view{ flex:1 1 0 !important; width:auto !important; }
-/* a phone's money page reaches into its plate's side room, as a calendar month does: inside the full inset the legend beside the well was so
-   narrow that "Everything else" was cut and the way-back keys ran past the well (e2e/moneyGraph MN11; 12/26/2026) */
-@media (max-width:600px){ .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) .gk .view .partpage[data-part="money"] .neu-moneywell{ margin-inline:calc(-1 * var(--neu-sp-gap)) !important; } }

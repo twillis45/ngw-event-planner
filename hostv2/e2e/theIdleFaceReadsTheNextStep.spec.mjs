@@ -17,7 +17,9 @@ test.use({ timezoneId: 'America/New_York' });
 const nextStep = async (page, at) => {
   const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();
   const ask = (await page.locator('h2.ask').first().innerText()).trim();
-  const late = await page.locator('[data-dn-tile="session"] small').allInnerTexts();
+  // the count stands on the tile, or on the side view's "Today's session" row where there are no tiles (an upright iPad: owner 12/26/2026, no dock upright);
+  // textContent, because the slid-in side view is not drawn until it is opened
+  const late = await page.locator('[data-dn-tile="session"] small, [data-side-now="session"] .srail-n').allTextContents();
   return { ask, late: Number((/(\d+) late/.exec(late.join(' ')) || [0, 0])[1]), at };
 };
 const idle = async (page) => {
