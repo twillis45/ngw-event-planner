@@ -4,12 +4,17 @@
 //   2. COVER: nothing the app lays over a page (the screen's name, the ⋯ menu, the progress line, the page's pill, the phone's Settings and
 //      Search keys, a plate's Add a date) sits on text or on a round control (the day's dial).
 //   3. WHOLE: what the calendar's marks mean is inside its plate, not cut at its foot.
+//   4. ABOVE (owner 12/25/2026 option A; Messages and Calendar 12/27/2026): without the sidebar a page's name and keys stand above the plate.
+//      What is drawn wholly above its plate is not inside it, but still ends within its sides; a title there starts on the plate's left edge,
+//      and these two must be there.
 // Its own viewports, dark (SELF-PINNED, playwright.config.mjs).
 import { test, expect, settled, goToStage } from './fixtures.mjs';
 
 const SIZES = [[390, 844], [820, 1180], [1194, 834], [1440, 900]];
 
-const measure = (page) => page.evaluate(() => {
+const TITLES = { '[data-yp-section="messages"]': '.gk[data-guests-kit] .view h1.lt', '[data-yp-section="calendar"]': '#sheet-title' };
+
+const measure = (page, title) => page.evaluate((title) => {
   const probe = document.createElement('div');
   probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--neu-sp-gap)';
   (document.querySelector('.stagewrap') || document.body).appendChild(probe);
@@ -26,6 +31,17 @@ const measure = (page) => page.evaluate(() => {
   }
   const onTop = (e, x, y) => { const h = document.elementFromPoint(x, y); return !!h && (h === e || e.contains(h) || h.contains(e)); };
   const raised = (e) => { const s = getComputedStyle(e).boxShadow; return s !== 'none' && s.split(/,\s(?=rgba?\()/).some((l) => !/\binset\b/.test(l)); };
+  // 4. ABOVE: the title is a child of the scroller that is the plate but is drawn over it, so the plate is found by walking up from it
+  if (title && !document.querySelector('.stagewrap[data-rail="1"]')) {
+    const h = [...document.querySelectorAll(title)].find(seen);
+    let p = h && h.parentElement; while (p && !(p.getBoundingClientRect().width >= 240 && p.getBoundingClientRect().height >= 100 && raised(p))) p = p.parentElement;
+    if (!p) bad.push(`ABOVE no title or no plate (${title})`);
+    else {
+      const t = h.getBoundingClientRect(); const b = p.getBoundingClientRect();
+      if (t.bottom > b.top + 1) bad.push(`ABOVE the title ends ${Math.round(t.bottom - b.top)}px inside its plate`);
+      if (Math.abs(t.left - b.left) > 1) bad.push(`ABOVE the title starts ${Math.round(t.left - b.left)}px from its plate's left edge`);
+    }
+  }
   // 1. INSET
   const plates = [...document.querySelectorAll('.gk-card, body *')].filter((e) => {
     const b = e.getBoundingClientRect();
@@ -36,6 +52,13 @@ const measure = (page) => page.evaluate(() => {
     if (!p) continue;
     // a text in its own scroller, key or well inside the plate is measured by the plate's edge all the same
     const b = p.getBoundingClientRect();
+    // a child of the scroller that is the plate, drawn over it: not inside it, and a title there lines up with it
+    if (x.b.bottom <= b.top + 1) {
+      if (x.e.closest('h1, #sheet-title') && Math.abs(x.b.left - b.left) > 1) bad.push(`ABOVE "${x.t}" starts ${Math.round(x.b.left - b.left)}px from its plate's left edge`);
+      const out = Math.max(b.left - x.b.left, x.b.right - b.right);
+      if (out > 1 && onTop(x.e, x.b.left + x.b.width / 2, x.b.top + x.b.height / 2)) bad.push(`ABOVE "${x.t}" runs ${Math.round(out)}px past the side of its plate`);
+      continue;
+    }
     const d = Math.min(x.b.left - b.left, b.right - x.b.right);
     if (d < MIN - 0.5 && d > -x.b.width / 2 && onTop(x.e, x.b.left + x.b.width / 2, x.b.top + x.b.height / 2))
       bad.push(`INSET "${x.t}" is ${Math.round(d)}px from the side of its plate (${String(p.className).slice(0, 40)}), token ${MIN}px`);
@@ -80,7 +103,7 @@ const measure = (page) => page.evaluate(() => {
     if (a.bottom > Math.min(p.bottom, innerHeight) + 1) bad.push(`WHOLE the calendar's key is cut: it ends ${Math.round(a.bottom - p.bottom)}px below its plate`);
   }
   return [...new Set(bad)];
-});
+}, title);
 
 test.describe.configure({ mode: 'parallel' });
 for (const [w, h] of SIZES)
@@ -113,7 +136,7 @@ for (const [w, h] of SIZES)
     const look = async (screen) => {
       await page.waitForTimeout(1200);
       if (process.env.OV_SHOTS) await page.screenshot({ path: `${process.env.OV_SHOTS}/${screen.replace(/[^a-z]+/gi, '-')}-${w}.png` });
-      for (const b of await measure(page)) bad.push(`${screen}: ${b}`);
+      for (const b of await measure(page, TITLES[screen])) bad.push(`${screen}: ${b}`);
     };
     await boot(); await toPlan(); await look('Your plan');
     const doors = await page.evaluate(() => [...document.querySelectorAll('[data-yp-section], [data-yp-part]')].filter((e) => !e.closest('.srail') && e.getClientRects().length)
