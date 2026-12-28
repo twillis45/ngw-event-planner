@@ -26,14 +26,16 @@ const session = () => ({
   expires_in: 999999, expires_at: Math.floor(Date.now() / 1000) + 999999, user: USER,
 });
 const TOKEN_KEY = 'sb-rsvpsync-auth-token';
+const PLAN = { id: 'aaaaaaaa-1111-2222-3333-444444444444', name: 'My Graduation', type: 'Graduation', recordKind: 'host_event', date: '2027-05-30', venueCity: 'Annapolis', state: 'MD', guestMode: 'count', guestCount: 24, totalBudget: 1800, budget: [], vendors: [], guests: [] };
 
-const install = async (page, { signedIn }) => {
+// `plans` is what the account answers with, and may be a promise: a slow account.
+const install = async (page, { signedIn, plans = [] }) => {
   const calls = { logout: 0 };
   await page.route(`${PROJECT}/**`, async (route) => {
     const url = route.request().url();
     const json = (body) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
     if (url.includes('/rest/v1/studio_members')) return json([{ studio_id: STUDIO, role: 'owner' }]);
-    if (url.includes('/rest/v1/events')) return json([]);            // no plans in the account
+    if (url.includes('/rest/v1/events')) return json((await plans).map((p) => ({ id: p.id, studio_id: STUDIO, data: p, updated_at: '2026-12-20T00:00:00Z' })));
     if (url.includes('/auth/v1/logout')) { calls.logout += 1; return route.fulfill({ status: 204, body: '' }); }
     if (url.includes('/auth/v1/user')) return json(USER);
     if (url.includes('/auth/v1/')) return json({});
@@ -118,6 +120,22 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
       await page.keyboard.press('Escape');
       await expect(page.locator('.content.welcome h1')).toBeVisible({ timeout: 8000 });
       await expect(welcomeAccount(page)).toBeVisible();
+    });
+
+    test('her plans arriving late leave Account settings open, and closing it lands on her plan', async ({ page }) => {
+      let answer;
+      await install(page, { signedIn: true, plans: new Promise((r) => { answer = r; }) });
+      await boot(page);
+      await welcomeAccount(page).getByRole('button', { name: 'Account settings' }).click();
+      await expect(page.locator('#sheet-title')).toHaveText('You & settings', { timeout: 8000 });
+      answer([PLAN]);
+      // The shell has landed on her plan underneath the sheet.
+      await expect(page.getByText(PLAN.name).first()).toBeAttached();
+      await expect(page.locator('#sheet-title')).toHaveText('You & settings');
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#sheet-title')).toHaveCount(0);
+      await expect(page.locator('.content.welcome')).toHaveCount(0);
+      await expect(page.getByText(PLAN.name).first()).toBeVisible();
     });
   });
 }
