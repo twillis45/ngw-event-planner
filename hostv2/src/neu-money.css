@@ -149,6 +149,11 @@
 [data-neu] .neu-wl-t{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
 [data-neu] .neu-wl-t small{ font-size:12px; color:var(--neu-c-ink2); }
 [data-neu] .neu-wl-row b, [data-neu] .neu-wl-total b{ font-weight:500; font-variant-numeric:tabular-nums; }
+/* A cost's name and its price share a row only while both fit: the name keeps at least its longest word, and with less room the price and chevron drop
+   under it together, at the right. One rule for both lists, the cost rows and Line by line (12/27/2026; e2e/panelTopsAlign). */
+[data-neu] :is(.neu-costrow, .neu-wl-row){ flex-wrap:wrap; }
+[data-neu] :is(.neu-costrow .neu-cr-t, .neu-wl-row .neu-wl-t){ flex:1 1 0; min-width:min-content; }
+[data-neu] .neu-row-end{ display:flex; align-items:center; gap:var(--neu-sp-gap); margin-left:auto; }
 [data-neu] .neu-well-lines li + li{ border-top:1px solid var(--neu-c-line); }
 [data-neu] .neu-wl-total{ display:flex; justify-content:space-between; padding:14px 12px; font-weight:600; color:var(--neu-c-ink); }
 

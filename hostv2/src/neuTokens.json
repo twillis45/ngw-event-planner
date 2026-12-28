@@ -363,6 +363,8 @@
     "calmKeyIL": 360,
     "calmKeyIP": 420,
     "calmKeyW": 520,
+    "$moneyPanelMin": "The least width each of Your money's two plates may have side by side; with less room for both they stack, full width (owner 12/27/2026; src/neu-panel-top.css, e2e/panelTopsAlign).",
+    "moneyPanelMin": 260,
     "colMain": 470,
     "colMainIl": 400,
     "$colStep": "What the one plate line adds under two tap rows (owner 12/25/2026, option A). In rem, so the line moves down with the reader's text size.",

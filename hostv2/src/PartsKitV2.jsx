@@ -355,7 +355,7 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
           <li key={r.label}>
             <button type="button" className="neu-wl-row" onClick={r.go || undefined} disabled={!r.go}>
               <span className="neu-wl-t">{cap(r.label)}{r.sub ? <small>{r.sub}</small> : null}</span>
-              <b>{formatMoney(Number(r.est) || 0)}</b>{r.go ? chevron : null}
+              <span className="neu-row-end"><b>{formatMoney(Number(r.est) || 0)}</b>{r.go ? chevron : null}</span>
             </button>
           </li>
         ))}
@@ -534,7 +534,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
           const est = r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind);
           return (<button key={'cost-' + i} className={'neu-costrow' + (est ? ' is-est' : '')} data-row={'cost-' + i} onClick={r.go || a.budget}>
             <span className="neu-cr-t">{cap(r.label)}<small>{est ? <><i className="neu-cr-led" aria-hidden="true" />{r.fromList ? 'estimate · from your shopping list' : 'estimate'}</> : r.fromList ? 'From your shopping list' : SOURCE[r.source] || ''}</small></span>
-            <span className="neu-cr-v">{formatMoney(r.est)}</span>{chevron}
+            <span className="neu-row-end"><span className="neu-cr-v">{formatMoney(r.est)}</span>{chevron}</span>
           </button>);
         })}
       </div>

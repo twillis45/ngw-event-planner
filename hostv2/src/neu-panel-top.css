@@ -216,6 +216,11 @@
 @media (max-width:1279px){
   .stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part :is(.neu-vp-cols, .neu-ck .neu-bx),
   .stagewrap[data-neu][data-neu][data-rail="1"] .sheet [data-neu-cal-cols]{ display:grid !important; grid-template-columns:var(--neu-col-tracks) !important; gap:var(--neu-sp-gapWide) !important; }
+  /* Your money keeps those two tracks only while each can have size.moneyPanelMin; with less room for both, one full-width track (owner 12/27/2026; e2e/panelTopsAlign) */
+  .stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part .neu-vp-cols[data-vp="money"]{ grid-template-columns:repeat(auto-fit, minmax(min(100%, max(var(--neu-sz-moneyPanelMin), (100% - var(--neu-sp-gapWide)) / 2)), 1fr)) !important; }
+  /* and in a plate too narrow for the legend's longest word beside the well, the legend goes under it: a word is never split (the same check) */
+  .stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part .neu-vp-cols[data-vp="money"] .neu-vp-wellrow{ display:flex; flex-wrap:wrap; justify-content:center; }
+  .stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part .neu-vp-cols[data-vp="money"] .neu-vp-wellrow > :is(.neu-vp-leg, .neu-wq-wayscol){ flex:1 1 0; min-width:min-content; }
   /* the first column is narrower than the month plate was: the grid's well reaches into the plate's side room, so a day keeps its tap size (theCalendarAtIpadAndDesktop.spec) */
   .stagewrap[data-neu][data-neu][data-rail="1"] [data-neu-cal-cols] > .neu-cal-plate .cal-month{ margin-inline:calc(-1 * var(--neu-sp-gap)) !important; padding-inline:var(--neu-sp-gapTight) !important; }
 }
