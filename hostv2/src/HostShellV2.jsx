@@ -1150,7 +1150,7 @@ function AddressField({ value, onChange, onPick, onEnter, placeholder, ariaLabel
     setSugs(r.sugs); setFailed(r.failed); setEmpty(!!r.empty);
   };
   return (
-    <div data-lookup-row={sugs.length > 0 || failed || empty ? '' : undefined} style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 'var(--sp-2)', flex: 1, ...style }}>
+    <div data-pick-field data-lookup-row={sugs.length > 0 || failed || empty ? '' : undefined} style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 'var(--sp-2)', flex: 1, ...style }}>
         <input className={className || 'field'} style={{ flex: 1, minWidth: 0, ...inputStyle }} value={value} placeholder={placeholder}
           aria-label={ariaLabel} autoComplete="off"
           onChange={e => { picked.current = null; clear(); onChange(e.target.value); }}
@@ -3742,6 +3742,24 @@ export default function HostShellV2() {
   }, [stage]);
   // A turn of the phone keeps her place (keepPlaceOnTurn.js).
   useEffect(() => (appRef.current ? keepPlaceOnTurn(appRef.current) : undefined), [stage]);
+  // AND HER FOCUS (iPad walk, 12/28/2026). The main key changes home with the layout (the pane's bar upright, under its question
+  // sideways: toShellCta), so a turn removes the focused button and builds it again, and focus fell to the page body. Remember the
+  // button she is on; when its home changes and focus fell, give it back to the new one. Focus she moved herself stays where she put it.
+  const heldKey = useRef('');
+  useEffect(() => {
+    const inKeys = (t) => !!(t && t.matches && t.matches('.board[data-shell-view="next"] button, [data-shell-cta] button'));
+    const onIn = (e) => { heldKey.current = inKeys(e.target) ? e.target.textContent : ''; };
+    // Left by her own hand: still on the page a moment later. A button removed by the layout is gone by then.
+    const onOut = (e) => { const t = e.target; if (!e.relatedTarget) queueMicrotask(() => { if (t.isConnected && document.activeElement !== t) heldKey.current = ''; }); };
+    document.addEventListener('focusin', onIn); document.addEventListener('focusout', onOut);
+    return () => { document.removeEventListener('focusin', onIn); document.removeEventListener('focusout', onOut); };
+  }, []);
+  useLayoutEffect(() => {
+    if (!heldKey.current || (document.activeElement && document.activeElement !== document.body)) return;
+    const key = [...document.querySelectorAll('[data-shell-cta] button, .board[data-shell-view="next"] button')]
+      .find((b) => b.textContent === heldKey.current && b.getClientRects().length);
+    if (key) focusKeepScroll(key);
+  }, [shellPane, shellCtaSlot]);
   // WHAT SITS ABOVE THE FIRST SCREEN, MEASURED. The phone's first screen ends at
   // the fold just above the pill (owner ruling 7, 11/23/2026), and every first
   // screen with a pull handle keeps it in view under a weather alert (owner
