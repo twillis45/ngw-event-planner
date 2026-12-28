@@ -7,6 +7,7 @@
 // prices now date their plan with e2e/fixtures quietDateIn, which asks the
 // product's own getDatePremium, so it cannot drift from the rules.
 import { describe, it, expect } from 'vitest';
+import { readFileSync, readdirSync } from 'node:fs';
 import { quietDateIn } from '../e2e/fixtures.mjs';
 import { getDatePremium } from '@app/lib/estimatorFactors';
 
@@ -28,12 +29,21 @@ describe('a priced fixture stays off the premium', () => {
     // CommonJS), so its rule is checked here against getDatePremium itself.
     for (let i = 0; i < 366 * 5; i++) {
       const now = new Date(2026, 0, 1, 12); now.setDate(now.getDate() + i);
-      for (const days of [10, 20, 21, 30]) {
+      for (const days of [4, 10, 20, 21, 30]) {
         const got = quietDateIn(days, now);
         const min = new Date(now); min.setDate(min.getDate() + days);
         expect(got >= ymd(min), `${ymd(now)} + ${days}`).toBe(true);
         expect(getDatePremium(got).multiplier, `${ymd(now)} + ${days} → ${got}`).toBe(1);
       }
     }
+  });
+  // THE CLASS (12/28/2026: theUprightIpadIsQuiet dated its plan dateIn(4), which became 1/1: the New Year's premium lifts All-out to the figure the
+  // plan needs, so the added "Covers your plan" row and its line are rightly not drawn). A spec that asserts that row dates its plan off the premium.
+  it('a spec that asserts the "Covers your plan" row and counts days from today also uses quietDateIn', () => {
+    const dir = new URL('../e2e/', import.meta.url);
+    const code = (f) => readFileSync(new URL(f, dir), 'utf8').split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n');
+    const rows = readdirSync(dir).filter((f) => f.endsWith('.spec.mjs')).filter((f) => /data-budget-covers|Covers your plan(?!’)/.test(code(f)));
+    expect(rows.length, 'the search finds the specs that assert the row').toBeGreaterThan(2);
+    expect(rows.filter((f) => /\bdateIn\(/.test(code(f)) && !/\bquietDateIn\(/.test(code(f)))).toEqual([]);
   });
 });

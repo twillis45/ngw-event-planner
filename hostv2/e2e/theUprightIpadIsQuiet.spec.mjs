@@ -3,7 +3,7 @@
 // "How we got these" and the one button. What left the screen is in the side view, and every row there opens what it says. The money warning stays:
 // a pick under what the plan's lines cost says so; a pick that covers it says nothing. Made-up plan only (@example.com).
 import fs from 'node:fs';
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, quietDateIn } from './fixtures.mjs';
 import { loadRootLib } from './rootLibKit.mjs';
 const { PICK_THE_DAY } = await loadRootLib('eventDates.js', { bundle: true });
 
@@ -15,6 +15,8 @@ const ev = (days) => ({ id: 'e2e-ipad-quiet', name: 'Todd’s Winter Cookout', t
   venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', guestMode: 'list', guestEstimate: 12, guestCountSource: 'host',
   guests: Array.from({ length: 12 }, (_, i) => g(i, i < 7 ? 'Yes' : 'Pending')), vendors: [], budget: [], timeline: [] });
 const UP = [[820, 1180], [834, 1194], [744, 1133], [620, 960]];
+// The "Covers your plan" row needs tiers with no date premium: on 1/1 All-out reaches the plan's own figure and the row is rightly not drawn.
+const PRICED = { date: quietDateIn(4) };
 
 const boot = async (page, [width, height], days = 4, extra = {}, ready = page.getByRole('radiogroup', { name: 'Budget' })) => {
   await page.setViewportSize({ width, height });
@@ -170,7 +172,7 @@ test('the menu button carries the amber dot when something is late, and not othe
 });
 
 test('the money warning stays: a cheaper pick says so, a covering pick says nothing', async ({ page }) => {
-  await boot(page, UP[0]);
+  await boot(page, UP[0], 4, PRICED);
   const answers = page.getByRole('radiogroup', { name: 'Budget' });
   const warn = page.locator('[data-budget-under]');
   await expect(answers.getByRole('radio', { name: /Covers your plan/ })).toHaveAttribute('aria-checked', 'true');
@@ -198,7 +200,7 @@ test('a plan with no day at 820x1180: its key stands on the menu button’s line
 });
 
 test('the phone at 390x844 and the sideways or large tablet at 1024x1366 keep what they had', async ({ page }) => {
-  await boot(page, [390, 844]);
+  await boot(page, [390, 844], 4, PRICED);
   await expect(page.locator('[data-shell-tabs]'), 'the phone keeps its bar').toBeVisible();
   await expect(page.locator('[data-shell-menu]')).toHaveCount(0);
   await expect(page.locator('.optnote').first()).toBeVisible();
