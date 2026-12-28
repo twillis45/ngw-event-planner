@@ -9260,7 +9260,8 @@ export default function HostShellV2() {
     // The tick could not close it: the lock, or the answer it asks for, opens instead and nothing is written (owner, 12/28/2026). True
     // tells a sheet that closes itself after a tick to leave what just opened alone.
     if (ed.open) {
-      if (ed.open !== 'lock') routeSheet(ed.open);
+      if (ed.open.call) setSheet((s) => ({ kind: 'decisions', focus: ed.open.call, from: s }));
+      else if (ed.open !== 'lock') routeSheet(ed.open);
       else setSheet((s) => ({ ...(guestsKitOn ? { kind: 'guests-kit', page: 'guests', open: 'lock' } : { kind: 'guests', focus: 'entry' }), from: s && s.kind !== 'guests-kit' ? s : (s && s.from) || null }));
       return true;
     }

@@ -71,7 +71,7 @@ describe('Thanksgiving, "Collect food allergies"', () => {
   it('with no answer, the tick opens the answer and records nothing', () => {
     const e = withStep(base, 't_dietary');
     const ed = stepToggleEdit(e, 0, []);
-    expect(ed).toEqual({ open: { tab: 'Planning', focusField: 'fp-allergy' } });
+    expect(ed).toEqual({ open: { call: 'dietary_table' } });
     expect(factsATickRecords(e, e.timeline[0])).toEqual({});
   });
   it('once answered, the tick is a plain tick', () => {

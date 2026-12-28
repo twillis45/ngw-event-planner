@@ -6,7 +6,7 @@ import { rsvpHasResponded } from './rsvp';
 import { chaseAnsweredOrNudged } from './replyNudge';
 import { lockedHeadcount } from './guestCountFor';
 // Live binding, read only at call time: playbooks imports this module too.
-import { openFoodChoices, isDietaryChoice, playbookFoodPlan, hostBuysLine, dietaryNoted, allergiesNoted, stepCallsAnswered, stepBooks } from './playbooks';
+import { openFoodChoices, isDietaryChoice, playbookFoodPlan, hostBuysLine, dietaryNoted, allergiesNoted, stepCallsAnswered, stepBooks, getPlaybook, isAllergyDecision } from './playbooks';
 import { buildTravelPlan } from './travelPlan';
 import { sendStateFor } from './sendLedger';
 import { datePollSettled } from './datePoll';
@@ -287,7 +287,11 @@ const countIsAllItAsks = (event, task) => (stepFactsFor(event, task) || []).incl
 export function recordToOpen(event, task) {
   if (!event || !task || task.retired) return null;
   if (countIsAllItAsks(event, task)) return taskSatisfied(event, task) ? null : 'lock';
-  if (stepTargetKey(event, task) === 'allergy' && !allergiesNoted(event)) return stepTargetFor(event, task).route;
+  if (stepTargetKey(event, task) === 'allergy' && !allergiesNoted(event)) {
+    // Where the answer is given: the playbook's Allergies call where it has one (its picks and its "noted" key), else the step's editor.
+    const call = ((getPlaybook(event.type) || {}).decisions || []).find((d) => d && isAllergyDecision(d));
+    return call ? { call: call.id } : stepTargetFor(event, task).route;
+  }
   return null;
 }
 // An older tick on a count-only step with nothing recorded reads open again (B5). Nothing is written; every other tick stays.

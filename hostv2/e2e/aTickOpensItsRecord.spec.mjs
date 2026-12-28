@@ -25,20 +25,23 @@ const boot = async (page, ev, w, h, door) => {
   await openSectionByName(page, door);
 };
 const lock = (page) => page.getByRole('dialog', { name: 'Lock the count' });
+// The app drafts the playbook's other steps beside the seeded one, so the step under test is found by its words and its id.
+const row = (e, key) => e.timeline.find((t) => String(t.id).endsWith('-' + key));
 const untouched = async (page, mode) => {
   const e = await saved(page);
-  expect([e.guestMode, e.guestCountLocked === true, e.timeline[0].done === true]).toEqual([mode, false, false]);
+  expect([e.guestMode, e.guestCountLocked === true, row(e, 't_count').done === true]).toEqual([mode, false, false]);
 };
-const tickInChecklist = async (page) => {
+const circle = (page, words) => page.locator(`[data-step-check][aria-label*="${words}"]`).first();
+const tickInChecklist = async (page, words) => {
   await openAllPhases(page);
-  await page.locator('[data-step-check]').first().click();
+  await circle(page, words).click();
 };
 
 for (const [w, h] of [[390, 844], [1194, 834]]) {
   test(`a guest list: "Mark done" on the calendar opens the lock, which says what locking changes — ${w}x${h}`, async ({ page }) => {
     await boot(page, plan('cust-tick-cal', LIST), w, h, 'Calendar');
-    await page.locator('[data-calendar]').getByRole('button', { name: CRAB, exact: true }).first().click();
-    await page.getByRole('dialog', { name: CRAB }).getByRole('button', { name: 'Mark done' }).click();
+    await page.locator('[data-calendar]').getByRole('button', { name: /^Lock headcount/ }).first().click();
+    await page.getByRole('dialog', { name: /^Lock headcount/ }).getByRole('button', { name: 'Mark done' }).click();
     await expect(lock(page)).toBeVisible();
     await expect(lock(page).locator('[data-lock-changes]')).toBeVisible();
     await untouched(page, 'list');
@@ -48,8 +51,8 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
 
   test(`a headcount plan: the checklist circle opens the lock, with no line about a guest list — ${w}x${h}`, async ({ page }) => {
     await boot(page, plan('cust-tick-list', {}), w, h, /checklist/i);
-    await tickInChecklist(page);
-    await expect(lock(page).locator('[data-lock="planned"]')).toBeVisible();
+    await tickInChecklist(page, 'Lock headcount');
+    await expect(lock(page).locator('[data-lock-options] [data-lock]').first()).toBeVisible();
     await expect(lock(page).locator('[data-lock-changes]')).toHaveCount(0);
     await untouched(page, 'count');
   });
@@ -58,15 +61,18 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
 test('an old tick with nothing recorded reads open again, and is kept in the saved plan', async ({ page }) => {
   await boot(page, plan('cust-tick-old', {}, undefined, true), 390, 844, /checklist/i);
   await openAllPhases(page);
-  await expect(page.locator('[data-step-check]').first()).toHaveAttribute('aria-label', /^(Check off|Confirm) /);
-  expect((await saved(page)).timeline[0].done).toBe(true);
+  await expect(circle(page, 'Lock headcount')).toHaveAttribute('aria-label', /^(Check off|Confirm) /);
+  expect(row(await saved(page), 't_count').done).toBe(true);
 });
 
 test('Thanksgiving: ticking "Collect food allergies" with no answer opens the answer and records nothing', async ({ page }) => {
   await boot(page, plan('cust-tick-allergy', { type: 'Thanksgiving Hosting' },
     { key: 't_dietary', task: 'Collect food allergies and decide the fix for each' }), 390, 844, /checklist/i);
-  await tickInChecklist(page);
-  await expect(page.locator('[data-allergy-editor], [data-focus-field="fp-allergy"], #fp-allergy').first()).toBeVisible();
+  await tickInChecklist(page, 'Collect food allergies');
+  const nobody = page.getByRole('button', { name: /^Nobody has an allergy/ }).first();
+  await expect(nobody).toBeVisible();   // the Allergies call, where the answer is given
   const e = await saved(page);
-  expect([e.allergiesNoted === true, e.timeline[0].done === true]).toEqual([false, false]);
+  expect([e.allergiesNoted === true, row(e, 't_dietary').done === true]).toEqual([false, false]);
+  await nobody.click();
+  await expect.poll(async () => (await saved(page)).allergiesNoted).toBe(true);
 });

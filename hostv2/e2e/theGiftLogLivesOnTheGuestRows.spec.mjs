@@ -77,7 +77,8 @@ test('the gift rows open the log on the guest rows, and the log checks off the m
   await sheetSettled(page);
   await openAllPhases(page);
   await expect(partSurface(page).locator('.frow').filter({ hasText: 'Add the gifts that arrived by mail' })).toHaveClass(/\bgot\b/);
-  await expect(partSurface(page).locator('.frow').filter({ hasText: 'Record the cash and gift cards' })).not.toHaveClass(/\bgot\b/);
+  // Open, so it leads: the cash step is the "Up next" card, not a finished row.
+  await expect(partSurface(page).locator('[data-up-next]')).toContainText('Record the cash and gift cards');
 });
 
 test('the thank-you note names the gift', async ({ page }) => {
