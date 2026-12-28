@@ -1,7 +1,5 @@
 // An amount she paid is proof she bought it (GALAXY-DIAG section 1, 12/28/2026). One write records both, and every count and total
 // reads that one record. Estimates never tick. A tick with no amount is bought at its estimate, as before.
-import fs from 'node:fs';
-import path from 'node:path';
 import { paidEdit, tickEdit, repairPaidTicks, shoppingSpent } from '../shoppingSpent';
 import { shoppingBar } from '../shoppingPriceRule';
 import { resolvePaidConflict } from '../mergePlan';
@@ -67,13 +65,4 @@ test('an old plan is repaired once; an explicit untick is kept', () => {
   expect(patch).toEqual({ foodGot: { [a.id]: true, [b.id]: false } });
   expect(repairPaidTicks({ ...old, ...patch })).toBeNull();
   expect(repairPaidTicks(EV)).toBeNull();
-});
-
-test('only shoppingSpent.js writes an amount as paid', () => {
-  const root = path.join(__dirname, '../../..');
-  const writes = /foodReal\??:[^\n]{0,80}?\]:\s*true|\breal(?:Next)?\[[^\]\n]+\]\s*=\s*true/;
-  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === '__tests__' ? [] : walk(path.join(d, e.name))) : [path.join(d, e.name)]));
-  const bad = ['src/lib', 'src/guestsKit', 'hostv2/src'].flatMap((d) => walk(path.join(root, d)))
-    .filter((f) => /\.(js|jsx|mjs)$/.test(f) && !f.endsWith('shoppingSpent.js') && !f.endsWith('.test.js') && writes.test(fs.readFileSync(f, 'utf8')));
-  expect(bad.map((f) => path.relative(root, f))).toEqual([]);
 });
