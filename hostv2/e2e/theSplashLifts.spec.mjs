@@ -36,9 +36,19 @@ const boot = async (page, { vp = [390, 844], theme = 'dark', event = PLAN(), hol
   await page.goto(path + (hold ? '&splashhold' : ''));
 };
 
-// The lift, read as soon as it starts: every one of its animations is paused and stepped through, so the path is measured the
+// THE LIFT IS CAUGHT AS IT IS MADE, never looked for frame by frame: a busy machine can land no frame while it runs (WebKit under
+// load, 12/28/2026). The cover's animation is the last one lift() makes, so window.__onLift gets it with all the others in place.
+const onLift = (page) => page.addInitScript(() => {
+  const animate = Element.prototype.animate;
+  Element.prototype.animate = function (...x) {
+    const a = animate.apply(this, x);
+    if (this.matches('.splash-lid')) queueMicrotask(() => window.__onLift && window.__onLift(a));
+    return a;
+  };
+});
+// The lift, read as soon as it is made: every one of its animations is paused and stepped through, so the path is measured the
 // same on a slow machine as a fast one, then played from the beginning. `upAt` is the first frame after the splash entered the page.
-const record = (page) => page.addInitScript(() => {
+const record = async (page) => { await onLift(page); await page.addInitScript(() => {
   window.__spl = { frames: [], lid: null, upAt: null };
   new MutationObserver((_, mo) => { if (document.querySelector('.splash')) { requestAnimationFrame(() => { window.__spl.upAt = performance.now(); }); window.__spl.upWords = [...document.querySelectorAll('.splash .splash-word')].map((e) => getComputedStyle(e).opacity); mo.disconnect();
     // which hold was asked for: the delay of the timer that had just run when the cover began to leave. Wrapped here, after the
@@ -49,11 +59,8 @@ const record = (page) => page.addInitScript(() => {
     new MutationObserver((__, o) => { if (el.classList.contains('splash-leaving')) { window.__spl.holdAsked = ran; o.disconnect(); } }).observe(el, { attributes: true, attributeFilter: ['class'] });
   } }).observe(document, { childList: true, subtree: true });
   const center = (el) => { const r = el.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, r.width]; };
-  const tick = () => {
-    const s = document.querySelector('.splash');
-    const lid = s && s.querySelector('.splash-lid');
-    const main = lid && lid.getAnimations().find((x) => !(x instanceof CSSAnimation));
-    if (main && !window.__spl.lid) {
+  window.__onLift = (main) => {
+      const s = document.querySelector('.splash');
       const duration = main.effect.getTiming().duration;
       const k0 = document.querySelector('[data-pick-day], [data-neu-calm-go]'); window.__spl.keyAt = k0 ? k0.getBoundingClientRect().y : null;
       window.__spl.lid = { at: performance.now(), duration, props: Object.keys(main.effect.getKeyframes()[0]) };
@@ -66,11 +73,12 @@ const record = (page) => page.addInitScript(() => {
         window.__spl.frames.push({ fly: flying ? center(fly) : null, ask: ask ? +getComputedStyle(ask).opacity : null, n: n ? +getComputedStyle(n).opacity : null });
       }
       all.forEach((x) => { x.currentTime = 0; x.play(); });
-    }
-    if (window.__spl.upAt == null || s) requestAnimationFrame(tick); else window.__spl.gone = performance.now();
+  };
+  const tick = () => {
+    if (!window.__spl.lid || document.querySelector('.splash')) requestAnimationFrame(tick); else window.__spl.gone = performance.now();
   };
   requestAnimationFrame(tick);
-});
+}); };
 const lifted = (page) => page.waitForFunction(() => window.__spl && window.__spl.gone, null, { timeout: 20_000 }).then(() => page.evaluate(() => window.__spl));
 const up = async (page) => { await page.locator('.splash .splash-lid').waitFor(); };
 const nameIn = async (page) => { await up(page); await page.waitForTimeout(D.bloom + D.settle + 2 * D.splashStagger + D.press); };
@@ -155,10 +163,32 @@ for (const [vp, theme] of [[[390, 844], 'dark'], [[390, 844], 'light'], [[820, 1
   });
 }
 
+// A machine too busy to land a frame while the cover lifts (WebKit under load missed it five ways, 12/28/2026): the main thread is
+// held from the moment the lift is made until it is over. Registered before the clock is pinned, so it keeps a clock that moves.
+const stallAtLift = (page) => page.addInitScript((ms) => {
+  const now = performance.now.bind(performance); const animate = Element.prototype.animate;
+  Element.prototype.animate = function (...x) {
+    const a = animate.apply(this, x);
+    if (this.matches('.splash-lid')) queueMicrotask(() => { const end = now() + ms; while (now() < end) { /* no frame lands */ } });
+    return a;
+  };
+}, D.coverLift + D.settle);
+
+test('the lift is measured even when no frame lands while it runs', async ({ page }) => {
+  await record(page);
+  await stallAtLift(page);
+  await boot(page);
+  const s = await lifted(page);
+  expect(s.lid && s.lid.duration).toBe(D.coverLift);
+  expect(s.frames.filter((f) => f.fly).length).toBeGreaterThan(5);
+  expect(s.frames[0].ask, 'the one thing is not yet').toBe(0);
+});
+
 // A slow device: the app is still starting after it has mounted the cover, and paints nothing until it is done. Not on the pinned
 // clock: the busy wait needs a performance.now that moves.
 test('the hold is counted from when the cover is seen, not from when it was mounted', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await onLift(page);
   await page.addInitScript((busy) => {
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
     window.__held = {};
@@ -167,11 +197,7 @@ test('the hold is counted from when the cover is seen, not from when it was moun
       mo.disconnect();
       const end = performance.now() + busy; while (performance.now() < end) { /* the start-up still running */ }
       requestAnimationFrame(() => { window.__held.seen = performance.now(); });
-      const tick = () => {
-        const lid = document.querySelector('.splash .splash-lid');
-        if (lid && lid.getAnimations().some((a) => !(a instanceof CSSAnimation))) window.__held.lift = performance.now(); else requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
+      window.__onLift = () => { window.__held.lift = performance.now(); };
     }).observe(document, { childList: true, subtree: true });
   }, D.splashHold + D.splashHoldReduced);
   await page.goto('?neu=1');
@@ -242,11 +268,10 @@ test('the cover plays once a session: a reload, even one during the hold, does n
 test('a new session plays it again', async ({ page, context }) => {
   await watch(page);
   await boot(page);
-  expect(await cover(page)).toBe(true);
+  await up(page);
   const tab = await context.newPage();
-  await watch(tab);
   await boot(tab);
-  expect(await cover(tab), 'a new tab is a new session').toBe(true);
+  await up(tab);   // a new tab is a new session: its cover mounts
 });
 
 for (const [name, event] of [['the day itself', PLAN({ date: NOW })], ['the middle day of a trip', PLAN({ date: '2026-12-13', endDate: '2026-12-15' })]]) {
@@ -361,11 +386,11 @@ test('reduced motion: held shorter, faded, nothing moves', async ({ page }) => {
   await expect(page.locator('.neu-calm-n')).toHaveText('7');
 });
 
-// Renders for a person to look at. Skipped unless SPL_SHOTS names a folder.
+if (process.env.SPL_SHOTS) {
+// Renders for a person to look at. They exist only when SPL_SHOTS names a folder, so no run reports them as skipped.
 for (const vp of [[320, 568], [390, 844], [820, 1180], [1440, 900]]) {
   for (const theme of ['dark', 'light']) {
     test(`renders ${vp[0]}x${vp[1]} ${theme}`, async ({ page }) => {
-      test.skip(!process.env.SPL_SHOTS, 'renders are asked for with SPL_SHOTS');
       mkdirSync(process.env.SPL_SHOTS, { recursive: true });
       const shot = (n) => page.screenshot({ path: `${process.env.SPL_SHOTS}/${vp[0]}-${theme}-${n}.png` });
       await page.route('**/assets/HostShellV2-*.js', () => {});
@@ -393,7 +418,6 @@ for (const vp of [[320, 568], [390, 844], [820, 1180], [1440, 900]]) {
 for (const [vp, theme] of [[320, 568], [390, 844], [820, 1180], [1440, 900]].flatMap((v) => ['dark', 'light'].map((t) => [v, t]))) {
   for (const variant of ['day', 'nodate']) {
     test(`renders ${variant} ${vp[0]}x${vp[1]} ${theme}`, async ({ page }) => {
-      test.skip(!process.env.SPL_SHOTS, 'renders are asked for with SPL_SHOTS');
       mkdirSync(process.env.SPL_SHOTS, { recursive: true });
       const shot = (n) => page.screenshot({ path: `${process.env.SPL_SHOTS}/${vp[0]}-${theme}-${variant}-${n}.png` });
       await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -422,4 +446,5 @@ for (const [vp, theme] of [[320, 568], [390, 844], [820, 1180], [1440, 900]].fla
       await shot('4-open');
     });
   }
+}
 }
