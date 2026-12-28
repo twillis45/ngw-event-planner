@@ -81,8 +81,9 @@ import { questionFrom, normalizeAsk } from '@app/lib/askVoice'; // the final ask
 import { askFitProps, keepHyphenatedWhole } from './askSize.js'; // the headline's size fits its column and the screen, one place (owner 12/15/2026)
 import { showsReplyTracking } from '@app/lib/guestMode';
 import { rsvpHasResponded, notRepliedYet } from '@app/lib/rsvp';
-import { suggestRainPlan, guestRainMessage, weatherImpactByEventPhase, rainAwareSummary, rainPlanStatus, rainPlanOptions, weatherLogistics, isWeatherConfigured, geocodeVenue, getEventWeatherSpan, forecastLine, skyKind, guestTravelMessage, arrivalWeather, dayWeather } from '@app/lib/weather';
+import { suggestRainPlan, guestRainMessage, weatherImpactByEventPhase, rainAwareSummary, weatherAlertWords, rainPlanStatus, rainPlanOptions, weatherLogistics, isWeatherConfigured, geocodeVenue, getEventWeatherSpan, forecastLine, skyKind, guestTravelMessage, arrivalWeather, dayWeather } from '@app/lib/weather';
 import { weatherGlyph } from './weatherGlyphs';
+import WeatherAlert from './WeatherAlert.jsx';
 import { playMessageChime, notifyMessageArrival, setMessageSoundMuted, primeMessageSound } from '@app/lib/notificationSound';
 import { inviteRecipients, inviteSubjectAndBody, greetingName } from '@app/lib/inviteBatch';
 import { nudgeRecipients, nudgeCount, markNudged, nudgeRowLine, nudgeDeliveryFor, nudgeTextBody, wasInvited, NUDGE_GAP_DAYS } from '@app/lib/replyNudge';
@@ -6845,7 +6846,9 @@ export default function HostShellV2() {
   // Beside the sidebar the weather is a band IN the plan column, above the board (owner 12/16/2026: the fixed pill
   // sat over the plan's own text); on the tall header it rides the date line. One slot each, never over the content.
   const [deskWxSlot, setDeskWxSlot] = useState(null);
-  const placeWx = (el) => { const slot = ttHead ? ttWxSlot : deskWxSlot; return slot ? createPortal(el, slot) : null; };
+  // The upright iPad's header is not drawn on Next step (neu-pane.css), so its alert has a slot of its own over the question.
+  const [paneWxSlot, setPaneWxSlot] = useState(null);
+  const placeWx = (el) => { const slot = quietPane ? paneWxSlot : ttHead ? ttWxSlot : deskWxSlot; return slot ? createPortal(el, slot) : null; };
   // THE RIBBON (owner, 11/22/2026): the plan-parts ledger the chips and the
   // .eprog strips read, plus which open part the hero question is about.
   const tallRibbon = ttHead ? planRibbon(phaseCues, askMode ? queue[0] : null) : null;
@@ -13960,6 +13963,90 @@ export default function HostShellV2() {
     canRoute: (r) => { try { const x = resolveRoute(r); return !!(x && refDoorRow(x.kind)); } catch { return false; } },
     routeLabel: (r) => { try { return (refDoorRow(resolveRoute(r).kind) || {}).label || ''; } catch { return ''; } }, openRoute: (r) => routeSheet(r),
   };
+  // The weather's details, opened in place under either drawing of the alert.
+  const travelBody = () => (
+            <div className="wx-body">
+              <p className="wx-headline">{travelWx.headline}</p>
+              {forecastLine(dayWx) && <p className="grounding wx-line-g" style={{ margin: 'var(--sp-1) 0 0' }}>{weatherGlyph(travelWx.glyph)}{forecastLine(dayWx)}.</p>}
+              <p className="grounding" style={{ margin: 'var(--sp-2) 0 0' }}>{travelWx.advice}</p>
+              <div className="actions-row" style={{ marginTop: 10 }}>
+                <button className="cta" data-wx-travel-note onClick={() => { setWxOpen(false); try { openDraft('Weather note to guests', guestTravelMessage(event, travelWx)); } catch { toast('Couldn’t draft the note.'); } }}>Draft a note to guests</button>
+              </div>
+              <p className="grounding" style={{ marginTop: 10 }}>Live forecast for {vf.city || vf.name}.</p>
+            </div>
+  );
+  const impactBody = () => (
+            <div className="wx-body">
+              <p className="wx-headline">{(wx._sample ? 'Sample forecast · ' : '') + rainAwareSummary(wxImpact.headline, rainPlanStatus(event).hasPlan)}</p>
+              {wxImpact.confidence === 'daily' && <p className="grounding" style={{ margin: 'var(--sp-1) 0 0' }}>Hourly timing isn’t available yet — we won’t guess when it will hit.</p>}
+              {wx.rainWindow && <p className="grounding" style={{ margin: 'var(--sp-1) 0 0' }}>Rain looks most likely {wx.rainWindow.label} — {wx._sample ? 'sample timing for this preview, not a live read' : wxImpact.confidence === 'hourly' ? 'from the hour-by-hour read' : 'timing is a day-level read'}.</p>}
+              {/* WEATHER-IMPACT-1 (queue item 4): the engine's per-phase rows,
+                  not a hand-built summary — each names its own moment. */}
+              {(wxImpact.affectedPhases || []).slice(0, 3).map(ph => (
+                <p key={ph.phase || ph.label} className="grounding" style={{ margin: '6px 0 0' }}>
+                  <strong style={{ color: 'var(--ink-soft)' }}>{ph.label || ph.phase}</strong>{ph.summary ? ' — ' + ph.summary : ''}
+                </p>
+              ))}
+              {/* SPAN ROWS (P1 "weather range"): one line per remaining event day,
+                  real forecast only — liveWxSpan is null for single-day events,
+                  samples, and past days, so this renders exactly when a multi-day
+                  event has 2+ forecastable days. Data straight off each row's
+                  classifier result; no invented aggregation. */}
+              {liveWxSpan && (() => {
+                // The single worst day gets the marker (tie → earliest); marking
+                // every high day would dilute "sharpest" into noise.
+                const rank = { clear: 0, low: 1, medium: 2, high: 3 };
+                const sharpest = liveWxSpan.reduce((a, b) => ((rank[b.risk] || 0) > (rank[a.risk] || 0) ? b : a), liveWxSpan[0]);
+                return (
+                  <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--line-soft)' }}>
+                    {liveWxSpan.map(dr => {
+                      const wd = (() => { try { return new Date(dr.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); } catch { return dr.date; } })();
+                      const cond = String(dr.conditions || '').replace(/^./, c => c.toUpperCase());
+                      return (
+                        <p key={dr.date} className="grounding" style={{ margin: '4px 0 0' }}>
+                          <strong style={{ color: 'var(--ink-soft)' }}>Day {dr.dayIndex} · {wd}</strong>
+                          {' — '}{cond || 'Forecast'}, {dr.precipitation}% rain · {dr.temp.min}°–{dr.temp.max}°F
+                          {dr === sharpest && (rank[dr.risk] || 0) >= 2 ? ' · sharpest day' : ''}
+                        </p>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
+              <div className="actions-row" style={{ marginTop: 10 }}>
+                {/* CTAs follow the ENGINE's prompts, not a local guess */}
+                {(wxImpact.shouldPromptRainPlan || !rainPlanStatus(event).hasPlan) && (
+                  <button className="cta" onClick={() => { setWxOpen(false); setSheet({ kind: 'rain' }); }}>
+                    {rainPlanStatus(event).hasPlan ? 'Review the backup' : 'Add a rain backup'}
+                  </button>
+                )}
+                {!wxImpact.shouldPromptRainPlan && rainPlanStatus(event).hasPlan && (
+                  <button className="cta" onClick={() => { setWxOpen(false); setSheet({ kind: 'rain' }); }}>Review the backup</button>
+                )}
+                {(wxImpact.shouldPromptGuestUpdate || rainPlanStatus(event).hasPlan) && (
+                  <button className="mini" onClick={() => { setWxOpen(false); try { openDraft('Rain note to guests', guestRainMessage(event, wx)); } catch { toast('Couldn’t draft the note.'); } }}>
+                    {wxImpact.shouldPromptGuestUpdate ? 'Draft guest note' : 'Guest note'}
+                  </button>
+                )}
+                {/* The engine's parking phase carries its own CTA + route — render it
+                    (the panel used to NAME "Parking & arrival" with no way to act;
+                    audit 2026-07-22 residual). Lands on the Space sheet's parking row
+                    with the note editor open, via the resolver's place-note branch. */}
+                {(() => {
+                  const pk = (wxImpact.affectedPhases || []).find(ph => ph && ph.route && ph.route.focusField === 'parking-notes');
+                  if (!pk) return null;
+                  return (
+                    <button className="mini" onClick={() => { setWxOpen(false); if (!routeSheet(pk.route)) setSheet({ kind: 'space', focus: 'parking' }); }}>
+                      {String(event.parkingNotes || '').trim() ? 'Parking note' : 'Add a parking note'}
+                    </button>
+                  );
+                })()}
+              </div>
+              {wx._sample
+                ? <p className="grounding" style={{ marginTop: 10 }}>Sample forecast for this preview — live weather turns on with the API key.</p>
+                : <p className="grounding" style={{ marginTop: 10 }}>Live forecast for {vf.city || vf.name}.</p>}
+            </div>
+  );
   return (
     <RefDoors.Provider value={refDoors}>
     <div className={['stagewrap', stageMode].filter(Boolean).join(' ')}
@@ -13970,6 +14057,8 @@ export default function HostShellV2() {
       data-shellmenu={shellPane ? (shellMenu ? '1' : '0') : undefined}
       onAnimationEnd={holdRise}
       data-plain={elegantMode ? undefined : '1'}
+      /* something stands over the board (the opening screen, the calm entry): weather glyphs wait for it (neu.css) */
+      data-cover={splash !== 'gone' || (neuMode && calmOpen && !isPast && stage === 'plan' && event && event.date) ? '' : undefined}
       data-neu={neuMode ? '1' : undefined}
       data-neu-light={neuMode && theme === 'light' ? '1' : undefined}
       data-parts-beside={partsBeside || undefined}>
@@ -14512,6 +14601,7 @@ export default function HostShellV2() {
 
           {/* ══════════ PLAN ══════════ */}
           {stage === 'plan' && !ttHead && <div className="wx-band" ref={setDeskWxSlot} />}
+          {stage === 'plan' && quietPane && shellView === 'next' && <div className="wx-band wx-pane" ref={setPaneWxSlot} />}
           {stage === 'plan' && (
             /* `.board` scopes the one-lit-button rule (styles.css, ".board >
                :not(.hero) .cta"): outside the hero, the board's buttons are soft. */
@@ -32142,31 +32232,35 @@ export default function HostShellV2() {
           below it. Elegant retires the dock, and the v2 dock auto-hides — raising to
           the dock-clearing height while no dock shows left the pill floating mid-list
           over content. -mid clears the NEXT bar only; -raised clears the visible dock. */}
+      {/* THE DEPTH LOOK'S ONE ALERT ROW (owner 12/28/2026): outdoor and indoor alike, its words from one function
+          (lib/weather weatherAlertWords). An outdoor event with no rain plan: the row opens the rain plan. Otherwise it
+          opens the weather's details in place. An upright iPad shows it only while it needs her. */}
+      {neuMode && stage === 'plan' && (() => {
+        const words = weatherAlertWords(wxImpact ? { impact: wxImpact, wx, hasPlan: rainPlanStatus(event).hasPlan } : { hazard: travelWx });
+        if (!words || (quietPane && !words.needs)) return null;
+        return placeWx(
+          <WeatherAlert words={words} glyph={wxImpact ? skyKind(wx) : travelWx.glyph} travel={wxImpact ? null : travelWx.kind}
+            open={wxOpen && !words.needs}
+            onTap={() => { feedback('tick'); if (words.needs) { setWxOpen(false); setSheet({ kind: 'rain' }); } else setWxOpen((o) => !o); }}
+            body={wxImpact ? impactBody : travelBody} />
+        );
+      })()}
+
       {/* The indoor heads-up rides the same pill (one weather surface on the
           board): a guest-travel headline, the plain forecast, and a drafted
           note to guests. No rain-plan prompt: indoors there is nothing to move. */}
-      {!wxImpact && travelWx && stage === 'plan' && placeWx(
+      {!neuMode && !wxImpact && travelWx && stage === 'plan' && placeWx(
         <div className={'wxpill' + (wxOpen ? ' open' : '') + (!heroInView ? ((elegantMode || dockHidden) ? ' wxpill-mid' : ' wxpill-raised') : '')} data-wx-travel={travelWx.kind}>
           <button className="wxpill-head" onClick={() => { setWxOpen(o => !o); feedback('tick'); }} aria-expanded={wxOpen}>
             <span className="wx-glyph" aria-hidden="true">{weatherGlyph(travelWx.glyph, { mono: true })}</span>
             <span className="wx-line">{wxOpen ? 'Getting here on your day' : travelWx.headline}</span>
             <span className="chev" aria-hidden="true" style={{ position: 'static' }}>{wxOpen ? '▾' : '›'}</span>
           </button>
-          {wxOpen && (
-            <div className="wx-body">
-              <p className="wx-headline">{travelWx.headline}</p>
-              {forecastLine(dayWx) && <p className="grounding wx-line-g" style={{ margin: 'var(--sp-1) 0 0' }}>{weatherGlyph(travelWx.glyph)}{forecastLine(dayWx)}.</p>}
-              <p className="grounding" style={{ margin: 'var(--sp-2) 0 0' }}>{travelWx.advice}</p>
-              <div className="actions-row" style={{ marginTop: 10 }}>
-                <button className="cta" data-wx-travel-note onClick={() => { setWxOpen(false); try { openDraft('Weather note to guests', guestTravelMessage(event, travelWx)); } catch { toast('Couldn’t draft the note.'); } }}>Draft a note to guests</button>
-              </div>
-              <p className="grounding" style={{ marginTop: 10 }}>Live forecast for {vf.city || vf.name}.</p>
-            </div>
-          )}
+          {wxOpen && travelBody()}
         </div>
       )}
 
-      {wxImpact && stage === 'plan' && placeWx(
+      {!neuMode && wxImpact && stage === 'plan' && placeWx(
         <div className={'wxpill' + (wxOpen ? ' open' : '') + (!heroInView ? ((elegantMode || dockHidden) ? ' wxpill-mid' : ' wxpill-raised') : '') + (!ttHead ? (rainPlanStatus(event).hasPlan ? ' wx-ready' : ' wx-needs') : '')}>
           <button className="wxpill-head" onClick={() => { setWxOpen(o => !o); feedback('tick'); }} aria-expanded={wxOpen}>
             {/* The status light, from the one source (STATUS.needs; neu-dot.css draws every light): amber while the rain plan is
@@ -32189,78 +32283,7 @@ export default function HostShellV2() {
           {!ttHead && !rainPlanStatus(event).hasPlan && (
             <button type="button" className="neu-key wx-key" data-wx-key onClick={() => { setWxOpen(false); setSheet({ kind: 'rain' }); }}>Make the plan</button>
           )}
-          {wxOpen && (
-            <div className="wx-body">
-              <p className="wx-headline">{(wx._sample ? 'Sample forecast · ' : '') + rainAwareSummary(wxImpact.headline, rainPlanStatus(event).hasPlan)}</p>
-              {wxImpact.confidence === 'daily' && <p className="grounding" style={{ margin: 'var(--sp-1) 0 0' }}>Hourly timing isn’t available yet — we won’t guess when it will hit.</p>}
-              {wx.rainWindow && <p className="grounding" style={{ margin: 'var(--sp-1) 0 0' }}>Rain looks most likely {wx.rainWindow.label} — {wx._sample ? 'sample timing for this preview, not a live read' : wxImpact.confidence === 'hourly' ? 'from the hour-by-hour read' : 'timing is a day-level read'}.</p>}
-              {/* WEATHER-IMPACT-1 (queue item 4): the engine's per-phase rows,
-                  not a hand-built summary — each names its own moment. */}
-              {(wxImpact.affectedPhases || []).slice(0, 3).map(ph => (
-                <p key={ph.phase || ph.label} className="grounding" style={{ margin: '6px 0 0' }}>
-                  <strong style={{ color: 'var(--ink-soft)' }}>{ph.label || ph.phase}</strong>{ph.summary ? ' — ' + ph.summary : ''}
-                </p>
-              ))}
-              {/* SPAN ROWS (P1 "weather range"): one line per remaining event day,
-                  real forecast only — liveWxSpan is null for single-day events,
-                  samples, and past days, so this renders exactly when a multi-day
-                  event has 2+ forecastable days. Data straight off each row's
-                  classifier result; no invented aggregation. */}
-              {liveWxSpan && (() => {
-                // The single worst day gets the marker (tie → earliest); marking
-                // every high day would dilute "sharpest" into noise.
-                const rank = { clear: 0, low: 1, medium: 2, high: 3 };
-                const sharpest = liveWxSpan.reduce((a, b) => ((rank[b.risk] || 0) > (rank[a.risk] || 0) ? b : a), liveWxSpan[0]);
-                return (
-                  <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--line-soft)' }}>
-                    {liveWxSpan.map(dr => {
-                      const wd = (() => { try { return new Date(dr.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); } catch { return dr.date; } })();
-                      const cond = String(dr.conditions || '').replace(/^./, c => c.toUpperCase());
-                      return (
-                        <p key={dr.date} className="grounding" style={{ margin: '4px 0 0' }}>
-                          <strong style={{ color: 'var(--ink-soft)' }}>Day {dr.dayIndex} · {wd}</strong>
-                          {' — '}{cond || 'Forecast'}, {dr.precipitation}% rain · {dr.temp.min}°–{dr.temp.max}°F
-                          {dr === sharpest && (rank[dr.risk] || 0) >= 2 ? ' · sharpest day' : ''}
-                        </p>
-                      );
-                    })}
-                  </div>
-                );
-              })()}
-              <div className="actions-row" style={{ marginTop: 10 }}>
-                {/* CTAs follow the ENGINE's prompts, not a local guess */}
-                {(wxImpact.shouldPromptRainPlan || !rainPlanStatus(event).hasPlan) && (
-                  <button className="cta" onClick={() => { setWxOpen(false); setSheet({ kind: 'rain' }); }}>
-                    {rainPlanStatus(event).hasPlan ? 'Review the backup' : 'Add a rain backup'}
-                  </button>
-                )}
-                {!wxImpact.shouldPromptRainPlan && rainPlanStatus(event).hasPlan && (
-                  <button className="cta" onClick={() => { setWxOpen(false); setSheet({ kind: 'rain' }); }}>Review the backup</button>
-                )}
-                {(wxImpact.shouldPromptGuestUpdate || rainPlanStatus(event).hasPlan) && (
-                  <button className="mini" onClick={() => { setWxOpen(false); try { openDraft('Rain note to guests', guestRainMessage(event, wx)); } catch { toast('Couldn’t draft the note.'); } }}>
-                    {wxImpact.shouldPromptGuestUpdate ? 'Draft guest note' : 'Guest note'}
-                  </button>
-                )}
-                {/* The engine's parking phase carries its own CTA + route — render it
-                    (the panel used to NAME "Parking & arrival" with no way to act;
-                    audit 2026-07-22 residual). Lands on the Space sheet's parking row
-                    with the note editor open, via the resolver's place-note branch. */}
-                {(() => {
-                  const pk = (wxImpact.affectedPhases || []).find(ph => ph && ph.route && ph.route.focusField === 'parking-notes');
-                  if (!pk) return null;
-                  return (
-                    <button className="mini" onClick={() => { setWxOpen(false); if (!routeSheet(pk.route)) setSheet({ kind: 'space', focus: 'parking' }); }}>
-                      {String(event.parkingNotes || '').trim() ? 'Parking note' : 'Add a parking note'}
-                    </button>
-                  );
-                })()}
-              </div>
-              {wx._sample
-                ? <p className="grounding" style={{ marginTop: 10 }}>Sample forecast for this preview — live weather turns on with the API key.</p>
-                : <p className="grounding" style={{ marginTop: 10 }}>Live forecast for {vf.city || vf.name}.</p>}
-            </div>
-          )}
+          {wxOpen && impactBody()}
         </div>
       )}
 

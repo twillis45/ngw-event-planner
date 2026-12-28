@@ -616,6 +616,10 @@ export function applyStudioMatte(override) {
   set('--neu-glow-drop', '-' + LIT.glow.drop + 'px');
   set('--neu-rm-op-min', String(LIT.reducedMotion.opacityMin));
   set('--neu-rm-op-max', String(LIT.reducedMotion.opacityMax));
+  // WEATHER MOTION AND THE ALERT'S EDGE (neuTokens motion.dur.wx*, glyph.weather; owner 12/28/2026).
+  { const D = NEU_TOKENS.motion.dur, W = NEU_TOKENS.glyph.weather;
+    set('--neu-wx-loop', D.wxLoop + 'ms'); set('--neu-wx-after', D.wxAfter + 'ms'); set('--neu-wx-step', D.wxStep + 'ms');
+    set('--neu-wx-loops', String(W.loops)); set('--neu-wx-drop', W.drop + 'px'); set('--neu-wx-ring-w', W.ringW[isLight ? 'light' : 'dark'] + 'px'); }
   set('--neu-c-ok', NEU.ok);
   set('--neu-c-warn', NEU.warn);
   set('--neu-c-warn-light', NEU.warnLight);
