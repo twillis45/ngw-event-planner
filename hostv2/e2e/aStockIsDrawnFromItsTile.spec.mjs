@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect, settled, dateIn, openInviteDesign, partTitle, withPartsOld, sheetSettled } from './fixtures.mjs';
+import { NEW_INVITE_TEXTURES } from '../../src/lib/inviteNewLooks.js';
 
 const CODE = 'stock-tile-code-000000001';
 const EVENT = (over = {}) => ({
@@ -26,6 +27,10 @@ const STOCKS = [
   ['pebble-navy', 'Navy leather', '#1E2C52', '#BD8E2C', 'pebble', true],
   ['heavy-ivory', 'Heavy ivory paper', '#F0E5CF', '#855F1F', 'heavy', false],
 ];
+// Owner, 12/12/2026: the old invite options stay until the new textures are ready, so no stock is OFFERED (not in the
+// deck, not in the Stock group). The tests that pick a stock wait with the switch; a saved stock must still draw, so the
+// guest-page tests always run.
+const whenStocksAreOffered = NEW_INVITE_TEXTURES ? test : test.skip;
 const rgb = (h) => { const x = h.replace('#', ''); return `rgb(${[0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16)).join(', ')})`; };
 const SHOTS = process.env.STOCK_SHOTS || '';
 const shot = async (page, name) => { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
@@ -84,7 +89,7 @@ for (const scheme of ['light', 'dark']) {
         if (dark) expect(l.lpShadow).not.toBe('none'); else expect(l.lpShadow).toBe('none');
         await shot(page, `${key}-${scheme}-guest`);
       });
-      test(`${name}: on the Looks deck and in the classic sheet's Stock group`, async ({ page }) => {
+      whenStocksAreOffered(`${name}: on the Looks deck and in the classic sheet's Stock group`, async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 });
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await seed(page, {});
@@ -131,7 +136,7 @@ test('Debossed presses the title with a moat; it is drawn only where it reads (t
   expect(l.titleClipped, 'a pressed title carries a filter, so it stays one solid ink').toBe(false);
 });
 
-test('the Looks deck: a stock is a card with Foil and Finish; Debossed is saved with Use; a light stock has no Finish menu', async ({ page }) => {
+whenStocksAreOffered('the Looks deck: a stock is a card with Foil and Finish; Debossed is saved with Use; a light stock has no Finish menu', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seed(page, {});
   await page.goto('?open=invite');
@@ -156,7 +161,7 @@ test('the Looks deck: a stock is a card with Foil and Finish; Debossed is saved 
   await expect(page.locator('[data-finish-menu]')).toHaveCount(0);
 });
 
-test('the classic Invite page sheet: a Stock group beside the colors; Plain paper goes back to the colors', async ({ page }) => {
+whenStocksAreOffered('the classic Invite page sheet: a Stock group beside the colors; Plain paper goes back to the colors', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seed(page, {});
   await page.goto(withPartsOld('?open=invite'));
@@ -229,7 +234,7 @@ for (const scheme of ['light', 'dark']) {
 test('the eight newest entries are in the table above', () => { NEW_FIVE.forEach((k) => expect(COMBOS.map((c) => c[0])).toContain(k)); });
 
 for (const scheme of ['light', 'dark']) test.describe(`picker, ${scheme}`, () => { test.use({ colorScheme: scheme, deviceScaleFactor: 2 });
-test('the classic sheet groups its stocks Linen, Leather, Paper; a palette stock is picked, keeps its foil, and saves', async ({ page }) => {
+whenStocksAreOffered('the classic sheet groups its stocks Linen, Leather, Paper; a palette stock is picked, keeps its foil, and saves', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seed(page, {});
   await page.goto(withPartsOld('?open=invite'));
@@ -303,4 +308,23 @@ test('a saved ":silver" on Cream linen, which does not offer it, shows its Antiq
   const l = await look(page);
   expect(l).toMatchObject({ paper: 'linen-cream', name: rgb('#6F4E19') });
   expect(await page.evaluate(() => document.querySelector('.inv2-sheet').getAttribute('data-metal'))).toBe('gold');
+});
+
+// ─── WHILE THE SWITCH IS OFF (owner, 12/12/2026) ────────────────────────────
+test('stock textures are not offered: no Stock group in the classic sheet and no stock in All looks', async ({ page }) => {
+  test.skip(NEW_INVITE_TEXTURES, 'the textures are offered again; the picking tests above cover them');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seed(page, {});
+  await page.goto('?open=invite');
+  await settled(page);
+  await openInviteDesign(page);
+  await expect(page.locator('[data-looks-deck] [data-invite-preview]')).toBeVisible({ timeout: 10_000 });
+  await page.locator('[data-see-all]').click();
+  await expect(page.locator('[data-look-tile]').first()).toBeVisible();   // All looks is open, so an absent stock is a real absence
+  for (const [key, name] of STOCKS) await expect(page.locator(`[data-look-tile="${key}"]`), name).toHaveCount(0);
+  await page.goto(withPartsOld('?open=invite'));
+  await expect(partTitle(page)).toHaveText('Invite page', { timeout: 10_000 });
+  await sheetSettled(page);
+  await expect(page.locator('[data-invite-preview] .inv2-sheet')).toBeVisible();   // the classic sheet is drawn
+  await expect(page.getByRole('radiogroup', { name: 'Stock' })).toHaveCount(0);
 });
