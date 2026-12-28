@@ -4850,11 +4850,13 @@ export default function HostShellV2() {
   }, []);
 
 
-  const switchEvent = (id) => {
+  // keepSettings: the shell landed there by itself (her plans arrived late), so
+  // You & settings, which is about her and not about a plan, stays open.
+  const switchEvent = (id, { keepSettings = false } = {}) => {
     redoEventId.current = null; // moving to another event abandons any pending create correction
     const to = [...customs, ...hydratedEvents, ...ALL_SAMPLES].find(e => e && e.id === id) || null;
     const own = isCustomEventId(id) || REAL_EVENTS.some(e => e && e.id === id) || hydratedEvents.some(e => e && e.id === id);
-    setEventId(id); setHandledOpen(false); setStage(landingStage({ event: to, ownPlan: own, now: new Date() })); setPlanView('next'); setEditor(null); setSheet(null); setDayIdx(0);
+    setEventId(id); setHandledOpen(false); setStage(landingStage({ event: to, ownPlan: own, now: new Date() })); setPlanView('next'); setEditor(null); setSheet((s) => (keepSettings && s && s.kind === 'settings' ? s : null)); setDayIdx(0);
     if (!isCustomEventId(id)) { try { setPatch(JSON.parse(localStorage.getItem(LS_PATCH(id))) || {}); } catch { setPatch({}); } }
     // Build-map #3: an explicit pick is the resume pointer. Sync it to the
     // account (signed-in only — local LS_LAST_EVENT already covers same-device)
@@ -5127,7 +5129,7 @@ export default function HostShellV2() {
     if (id === eventId) { didResume.current = true; return; }
     const known = ALL_SAMPLES.some(e => e && e.id === id) || customs.some(e => e && e.id === id)
       || hydratedEvents.some(e => e && e.id === id) || REAL_EVENTS.some(e => e && e.id === id);
-    if (known) { didResume.current = true; switchEvent(id); }
+    if (known) { didResume.current = true; switchEvent(id, { keepSettings: true }); }
   }, [resumePointer, customs, hydratedEvents, eventId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A SECOND DEVICE OPENS THE HOST'S OWN EVENT, NOT A SAMPLE (issue #100, D-5):
@@ -5140,7 +5142,7 @@ export default function HostShellV2() {
     if (eventId !== BOOT_EVENT_ID || !ALL_SAMPLES.some(e => e && e.id === BOOT_EVENT_ID)) return;
     if (!hydratedEvents.length) return;
     const newest = [...hydratedEvents].sort((a, b) => String(b._cloudUpdatedAt || b.createdAt || '').localeCompare(String(a._cloudUpdatedAt || a.createdAt || '')))[0];
-    if (newest && newest.id) { didResume.current = true; switchEvent(newest.id); }
+    if (newest && newest.id) { didResume.current = true; switchEvent(newest.id, { keepSettings: true }); }
   }, [hydratedEvents, resumePointer, eventId]); // eslint-disable-line react-hooks/exhaustive-deps
 
 
@@ -13402,7 +13404,7 @@ export default function HostShellV2() {
     }
     if (!sheet && sheetFromWelcome.current) {
       sheetFromWelcome.current = false;
-      if (!(customs || []).some(Boolean)) setWelcome(true);
+      if (noPlanYet) setWelcome(true);
     }
     return undefined;
   }, [sheet]); // eslint-disable-line react-hooks/exhaustive-deps
