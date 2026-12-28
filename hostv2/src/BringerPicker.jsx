@@ -61,7 +61,7 @@ export function guestOptions(guests) {
 }
 
 export default function BringerPicker({ guests, extra, value, onChange, onCommit, onCancel, id, label, autoFocus = false, placeholder = 'A name, as you were told it', style,
-  noneLabel = 'Not named yet', otherLabel = 'Someone not on the list…', pickLabel = 'Pick from the guest list', textLabel, groups, hints, byId = false, guestId, onGuestId }) {
+  className, fieldStyle, noneLabel = 'Not named yet', otherLabel = 'Someone not on the list…', pickLabel = 'Pick from the guest list', textLabel, groups, hints, byId = false, guestId, onGuestId }) {
   // byId (the helper form): each guest is their own option, valued by id, and `onGuestId` reports which guest was picked (null for a
   // name that is not a guest). Bringing leaves it off and is unchanged.
   const grouped = bringerGroups(guests, extra);
@@ -72,10 +72,13 @@ export default function BringerPicker({ guests, extra, value, onChange, onCommit
   const onList = byId ? (!!pickedG || grouped.extra.some((n) => n.toLowerCase() === v.trim().toLowerCase())) : names.some((n) => n.toLowerCase() === v.trim().toLowerCase());
   const [typing, setTyping] = useState(() => !!v.trim() && !onList);
   const toOther = useRef(false);   // switching to typing is not a tap-away
+  // THE PICKER TAKES THE SHAPE OF THE FIELD IT STANDS IN FOR (12/28/2026: at 820 the split's name field fell back to the 320px cap and
+  // sat beside a dead column): `className` and `fieldStyle` dress the box itself, the drop down and the typed field alike.
+  const box = className ? 'field ' + className : 'field';
   if (!names.length || typing) {
     return (
       <span style={{ display: 'inline-flex', gap: 'var(--sp-2)', alignItems: 'center', flexWrap: 'wrap', ...style }}>
-        <input className="field" style={{ flex: '1 1 auto', minWidth: 0 }} id={id} aria-label={textLabel || label} autoFocus={autoFocus || toOther.current} data-bringer-text
+        <input className={box} style={{ flex: '1 1 auto', minWidth: 0, ...fieldStyle }} id={id} aria-label={textLabel || label} autoFocus={autoFocus || toOther.current} data-bringer-text
           placeholder={placeholder} value={v}
           onChange={(e) => { setTyping(true); onChange(e.target.value); }}   // a typed name stays typed, even once the list learns it
           onBlur={() => onCommit && onCommit(v)}
@@ -95,7 +98,7 @@ export default function BringerPicker({ guests, extra, value, onChange, onCommit
   const current = byId ? (pickedG ? 'g:' + pickedG.id : (onList ? grouped.extra.find((n) => n.toLowerCase() === v.trim().toLowerCase()) : ''))
     : (onList ? names.find((n) => n.toLowerCase() === v.trim().toLowerCase()) : '');
   return (
-    <select className="field" id={id} aria-label={label} autoFocus={autoFocus} data-bringer-pick style={style}
+    <select className={box} id={id} aria-label={label} autoFocus={autoFocus} data-bringer-pick style={{ ...style, ...fieldStyle }}
       value={current}
       onChange={(e) => {
         const next = e.target.value;

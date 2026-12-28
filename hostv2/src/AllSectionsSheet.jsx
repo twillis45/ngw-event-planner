@@ -73,7 +73,7 @@ function HandOff({ door, owner, people, guests, hostName, planName, onHandOff, o
       </div>
       {pick === '__other' && (
         <BringerPicker guests={(guests || []).filter((g) => g && !people.includes(String(g.name || '').trim()))} value={other} onChange={setOther}
-          label="Their name" placeholder="Their name" style={{ marginTop: 'var(--sp-2)' }} />
+          label="Their name" placeholder="Their name" style={{ marginTop: 'var(--sp-2)' }} fieldStyle={{ fontSize: 'var(--t-input)' }} />
       )}
       <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
         <button type="button" className="cta" data-hand-off-give disabled={pick === null || (pick === '__other' && !name)}
