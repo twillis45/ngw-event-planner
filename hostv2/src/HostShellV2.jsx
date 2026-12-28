@@ -19536,7 +19536,6 @@ export default function HostShellV2() {
                               value={have || ''} placeholder="0" aria-label={'How many ' + (it.short || it.item) + ' you have'}
                               onChange={e => setHave(parseInt(e.target.value, 10) || 0)} />
                             <BringerPicker guests={event.guests} extra={bringerNamesExtra} value={helperName} label="Helper supplying this" placeholder="helper brings?" noneLabel="helper brings?"
-                              fieldStyle={{ maxWidth: 125, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
                               onChange={(n) => patchEvent({ capacityHelpers: { ...(event.capacityHelpers || {}), [it.key]: n } }, null)} />
                             {remaining > 0 && <span className="of">still need {remaining}{helperName ? ' — ask ' + helperName : ''}</span>}
                             {remaining === 0 && helperName && <span className="of" style={{ color: 'var(--ok)' }}>{helperName} has it covered</span>}

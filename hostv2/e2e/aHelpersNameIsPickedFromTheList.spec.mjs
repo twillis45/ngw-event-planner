@@ -20,6 +20,11 @@ test('what a helper brings, and whom it was borrowed from, are picked from the l
   const sheet = await openSupply(page);
   const brings = sheet.getByLabel('Helper supplying this');
   await expect(brings).toHaveJSProperty('tagName', 'SELECT');
+  // The arrow is drawn inside the right padding: the words and both paddings must fit, and that padding must clear the arrow.
+  const fit = await brings.evaluate((e) => { const s = getComputedStyle(e); const c = document.createElement('canvas').getContext('2d'); c.font = s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily;
+    return { room: e.getBoundingClientRect().width - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight), words: c.measureText(e.options[e.selectedIndex].text).width, arrow: parseFloat(s.paddingRight) }; });
+  expect(fit.arrow, 'room kept for the arrow').toBeGreaterThanOrEqual(32);
+  expect(fit.words, 'the words are not cut').toBeLessThanOrEqual(fit.room);
   await brings.selectOption('Jordan Example');
   await expect.poll(async () => Object.values((await stored(page)).capacityHelpers || {})).toEqual(['Jordan Example']);
   await sheet.locator('[data-borrowed-add]').click();
