@@ -55,10 +55,13 @@
    (Date's "The date is set.", the guide lines) takes the plate's width, so nothing sits beside a dead column. Food and Money draw their own
    plates (neu-vp-money.css) and a question is its own plate (below), so neither is wrapped again. Messages (the Guests kit) has no part page:
    its whole page is the plate. ── */
-[data-neu][data-neu][data-neu] .gk.gk-part .tablet .view > .partpage:not(:has(.neu-vp-cols, > [data-question])){
+/* Only beside the sidebar: without it the screen's scroller is already the plate (neu-panel-top.css, owner 12/25/2026, option A), and this
+   one stood inside it. :where() keeps the weight the rule had. */
+:where([data-rail="1"])[data-neu][data-neu][data-neu] .gk.gk-part .tablet .view > .partpage:not(:has(.neu-vp-cols, > [data-question])){
   box-sizing:border-box; padding:var(--neu-sp-panePad); border-radius:var(--neu-r-pane); background:var(--neu-c-page); box-shadow:var(--neu-raise), var(--neu-c-rim-raise);
 }
 [data-neu][data-neu][data-neu] .gk.gk-part .tablet .view > .partpage:not(:has(.neu-vp-cols, > [data-question])) > *,
+[data-neu][data-neu][data-neu] .gk.gk-part .tablet .view > .partpage:not(:has(.neu-vp-cols, > [data-question])) > .neu-col-first > *,   /* the column wrapper draws no box off the rail, so its children are the page's children too */
 [data-neu][data-neu][data-neu] .gk.gk-part .tablet .view > .partpage:not(:has(.neu-vp-cols, > [data-question], > .neu-col-first > [data-question])) .guide > .gk-card{ max-width:none; width:auto; }
 [data-neu][data-neu][data-neu] .gk[data-guests-kit] .tablet .view:not(:has([data-question])){
   box-sizing:border-box; height:calc(100% - var(--neu-sz-tap) - 2 * var(--neu-sp-pad)); margin:calc(var(--neu-sz-tap) + var(--neu-sp-pad)) var(--neu-sp-ipPageX) var(--neu-sp-pad);

@@ -327,6 +327,8 @@ function themeCall(event, d) {
 
 // ── Headcount and budget ────────────────────────────────────────────────────
 const COUNT_CALLS = new Set(['guestcount', 'guest_count', 'headcount']);
+/** Is this the "how many are coming" call? */
+export const isCountCall = (d) => COUNT_CALLS.has(String(d && d.id));
 function countCall(event, d) {
   const n = hostHeadcount(event);
   if (!n) return null;

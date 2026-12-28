@@ -5,7 +5,7 @@
 // plate, the panes exist at the board's widths, controls are 44px or more, nothing is covered, nothing scrolls sideways.
 // Screens go to review-shots/desk-fg/. Made-up plans only.
 import fs from 'node:fs';
-import { test, expect, settled, quietDateIn, dateIn, openSectionByName, sheetSettled } from './fixtures.mjs';
+import { test, expect, settled, quietDateIn, dateIn, openSectionByName, sheetSettled, railColumns } from './fixtures.mjs';
 import { neuAudit } from './neumorphismStandards.mjs';
 
 const TOK = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8'));
@@ -71,9 +71,12 @@ for (const vp of VPS) {
     expect(await page.locator('[data-vp-key]').evaluate((el) => getComputedStyle(el).height)).toBe(px(TOK.size.cta));
     const answers = await page.locator('[data-fg-question] [data-choice]').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
     expect(Math.min(...answers), 'answers are at least the answer size').toBeGreaterThanOrEqual(TOK.size.answer);
-    // the board: the step column at the token width, the second column beside it at the token gap, and it is not empty
+    // the step column at the column rule's width (owner 12/26/2026, "Keep new, update tests"), the second column beside it at the token gap, and it is not empty
     const a = await box(page, '[data-vp="food"] > .neu-vp-a'), b = await box(page, '[data-vp="food"] > .neu-vp-b');
-    expect(Math.round(a.width), 'step column (board ' + vp.col + ')').toBe(vp.col);
+    const col = await railColumns(page, vp.width);
+    expect(Math.abs(a.width - col.first), 'step column (' + a.width + ' vs ' + col.first + ')').toBeLessThanOrEqual(0.5);
+    expect(Math.abs(b.width - col.second), 'second column (' + b.width + ' vs ' + col.second + ')').toBeLessThanOrEqual(0.5);
+    expect(Math.abs(a.left - col.left) + Math.abs(b.right - col.right), 'the two columns fill the frame').toBeLessThanOrEqual(0.5);
     expect(Math.round(b.left - a.right), 'gap between the columns').toBe(TOK.space.gapWide);
     expect(b.height, 'the second column holds the plan, not a void').toBeGreaterThan(200);
     expect(await cols.locator('> .neu-vp-b > *').count(), 'the second column has its sections').toBeGreaterThanOrEqual(2);
@@ -96,7 +99,10 @@ for (const vp of VPS) {
     expect(await inside(page, '[data-vp-key]', plate), 'the lit key is inside the plate').toBe(true);
     await expect(page.locator('.neu-af-cta:visible')).toHaveCount(1);
     const a = await box(page, '[data-vp="food"] > .neu-vp-a'), b = await box(page, '[data-vp="food"] > .neu-vp-b');
-    expect(Math.round(a.width)).toBe(vp.col);
+    const col = await railColumns(page, vp.width);   // owner 12/26/2026, "Keep new, update tests": the column rule's widths (fixtures.mjs)
+    expect(Math.abs(a.width - col.first), 'step plate width (' + a.width + ' vs ' + col.first + ')').toBeLessThanOrEqual(0.5);
+    expect(Math.abs(b.width - col.second), 'list plate width (' + b.width + ' vs ' + col.second + ')').toBeLessThanOrEqual(0.5);
+    expect(Math.abs(a.left - col.left) + Math.abs(b.right - col.right), 'the two plates fill the frame').toBeLessThanOrEqual(0.5);
     expect(Math.round(b.left - a.right)).toBe(TOK.space.gapWide);
     expect(Math.abs(a.top - b.top), 'columns start on one line').toBeLessThan(2);
     await noSideScroll(page);

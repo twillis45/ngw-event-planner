@@ -3,7 +3,7 @@
 // "How we got these" and the one button. What left the screen is in the side view, and every row there opens what it says. The money warning stays:
 // a pick under what the plan's lines cost says so; a pick that covers it says nothing. Made-up plan only (@example.com).
 import fs from 'node:fs';
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, quietDateIn } from './fixtures.mjs';
 import { loadRootLib } from './rootLibKit.mjs';
 const { PICK_THE_DAY } = await loadRootLib('eventDates.js', { bundle: true });
 
@@ -15,6 +15,8 @@ const ev = (days) => ({ id: 'e2e-ipad-quiet', name: 'Todd’s Winter Cookout', t
   venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', guestMode: 'list', guestEstimate: 12, guestCountSource: 'host',
   guests: Array.from({ length: 12 }, (_, i) => g(i, i < 7 ? 'Yes' : 'Pending')), vendors: [], budget: [], timeline: [] });
 const UP = [[820, 1180], [834, 1194], [744, 1133], [620, 960]];
+// The "Covers your plan" row needs tiers with no date premium: on 1/1 All-out reaches the plan's own figure and the row is rightly not drawn.
+const PRICED = { date: quietDateIn(4) };
 
 const boot = async (page, [width, height], days = 4, extra = {}, ready = page.getByRole('radiogroup', { name: 'Budget' })) => {
   await page.setViewportSize({ width, height });
@@ -170,7 +172,7 @@ test('the menu button carries the amber dot when something is late, and not othe
 });
 
 test('the money warning stays: a cheaper pick says so, a covering pick says nothing', async ({ page }) => {
-  await boot(page, UP[0]);
+  await boot(page, UP[0], 4, PRICED);
   const answers = page.getByRole('radiogroup', { name: 'Budget' });
   const warn = page.locator('[data-budget-under]');
   await expect(answers.getByRole('radio', { name: /Covers your plan/ })).toHaveAttribute('aria-checked', 'true');
@@ -198,7 +200,7 @@ test('a plan with no day at 820x1180: its key stands on the menu button’s line
 });
 
 test('the phone at 390x844 and the sideways or large tablet at 1024x1366 keep what they had', async ({ page }) => {
-  await boot(page, [390, 844]);
+  await boot(page, [390, 844], 4, PRICED);
   await expect(page.locator('[data-shell-tabs]'), 'the phone keeps its bar').toBeVisible();
   await expect(page.locator('[data-shell-menu]')).toHaveCount(0);
   await expect(page.locator('.optnote').first()).toBeVisible();
@@ -291,3 +293,113 @@ test('each part tile and each row under it opens what the same row opens on the 
   console.log('TILES\n  ' + pairs.join('\n  '));
   await c.close();
 });
+
+// UX_13 §1: no bottom bar on an upright iPad; the menu button and the side view replace it. So a full page (Guests, Messages, a part's page) never
+// covers the button, the side view opens OVER the page, and a place picked there leaves the page. (Sheets are not full pages: they have Done.)
+
+// THE MENU BUTTON SHARES THE WAY BACK'S LINE (owner 12/27/2026): under a full page the menu stands first, "Your plan" after it, the page's key far
+// right; no page drops down for it. Both looks: the default one and the depth look.
+const LOOKS = [['the depth look', '?elegant=1&neu=1'], ['the default look', '?elegant=1']];
+const FULL = '[data-guests-kit], [data-parts-kit]';
+const hit = (page, sel) => page.evaluate((sel) => { const e = document.querySelector(sel); if (!e) return 'missing'; const r = e.getBoundingClientRect(); const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return t && e.contains(t) ? 'reachable' : 'covered by ' + (t ? t.className : 'nothing'); }, sel);
+// What the top line of the open full page owes, as a list of failures.
+const topLine = (page) => page.evaluate((FULL) => {
+  const menu = document.querySelector('button[data-shell-menu]').getBoundingClientRect();
+  const kit = [...document.querySelectorAll(FULL)].pop();
+  const back = kit.querySelector('.navbar .backbtn').getBoundingClientRect();
+  const out = [];
+  const top = kit.getBoundingClientRect().top - document.querySelector('.stagewrap').getBoundingClientRect().top;
+  if (Math.abs(top) > 1) out.push('the page drops ' + Math.round(top));
+  if (menu.height < 44 || menu.width < 44 || back.height < 44) out.push('under 44: ' + [menu.width, menu.height, back.height].map(Math.round));
+  const off = (back.top + back.height / 2) - (menu.top + menu.height / 2);
+  if (Math.abs(off) > 2) out.push('not one line: ' + Math.round(off));
+  if (back.left - menu.right < 8) out.push('gap ' + Math.round(back.left - menu.right));
+  for (const e of kit.querySelectorAll('button, a, input, h1, h2, h3')) {
+    const r = e.getBoundingClientRect();
+    if (!r.width || e.closest('[inert]') || getComputedStyle(e).visibility === 'hidden') continue;
+    if (r.left < menu.right && r.right > menu.left && r.top < menu.bottom && r.bottom > menu.top) out.push('under the menu: ' + (e.textContent || e.tagName).slice(0, 30));
+    if (e.closest('.gk-app > .action') && (r.left < back.right + 8 || r.right > innerWidth - 8)) out.push('the page key: ' + Math.round(r.left) + ' to ' + Math.round(r.right));
+    if (e.closest('.gk-app > .action')) for (const h of kit.querySelectorAll('h1, .lt')) { const t = h.getBoundingClientRect(); if (t.width && !h.closest('[inert]') && r.left < t.right && r.right > t.left && r.top < t.bottom - 2 && r.bottom > t.top + 2) out.push('the page key over the name: ' + h.textContent.slice(0, 30)); }
+  }
+  return out;
+}, FULL);
+
+for (const [look, q] of LOOKS) for (const [w, h] of [[601, 900], [834, 1194]]) {
+  test(`the menu button and the side view are reachable from every full page, ${look}, at ${w}x${h}`, async ({ page }) => {
+    test.setTimeout(240_000);
+    await boot(page, [w, h]);
+    await page.goto(q); await settled(page); await page.waitForTimeout(1500);
+    await openSide(page);
+    const rows = await side(page).locator('[data-side-section], [data-yp-part]').evaluateAll((els) => els.map((e) => (e.hasAttribute('data-side-section') ? `[data-side-section="${e.getAttribute('data-side-section')}"]` : `[data-yp-part="${e.getAttribute('data-yp-part')}"]`)));
+    await page.keyboard.press('Escape'); await page.waitForTimeout(500);   // the default look's side view has no close key
+    const seen = [], owes = [];
+    for (const sel of rows) {
+      await openSide(page); await side(page).locator(sel).click(); await page.waitForTimeout(900);
+      if (await page.locator(FULL).count()) {
+        seen.push(sel);
+        expect(await hit(page, 'button[data-shell-menu]'), sel + ': the menu button').toBe('reachable');
+        owes.push(...(await topLine(page)).map((o) => sel + ': ' + o));
+        await openSide(page);
+        await side(page).locator('[data-shell-place="next"]').scrollIntoViewIfNeeded();   // the side view keeps its scroll from the row picked before
+        expect(await hit(page, '[data-shell-side] [data-shell-place="next"]'), sel + ': the side view is over the page').toBe('reachable');
+        await side(page).locator('[data-shell-place="next"]').click();
+        await expect(page.locator(FULL), sel + ': picking a place leaves the page').toHaveCount(0);
+      } else await shut(page);
+    }
+    console.log('FULL PAGES ' + seen.join(' '));
+    expect(owes).toEqual([]);
+    expect(seen.length, 'full pages walked').toBeGreaterThan(8);
+  });
+}
+
+for (const [look, q] of LOOKS)
+  test(`Guests with "Plan for 120" keeps the menu, the way back and the key on one line, ${look}, at 601x900`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await boot(page, [601, 900], 4, { guestEstimate: undefined, guestCountSource: undefined, guests: Array.from({ length: 120 }, (_, i) => g(i, i % 2 ? 'Yes' : 'Pending')) });
+    await page.goto(q); await settled(page); await page.waitForTimeout(1500);
+    await openSide(page); await side(page).locator('[data-side-section="guests"]').click(); await page.waitForTimeout(1200);
+    await expect(page.getByRole('button', { name: /^Plan for 120/ })).toBeVisible();
+    expect(await topLine(page)).toEqual([]);
+    expect(await page.getByRole('button', { name: /^Plan for 120/ }).evaluate((e) => Math.round(innerWidth - e.getBoundingClientRect().right)), 'the key is at the far right').toBeLessThanOrEqual(48);
+  });
+
+// A LONG PAGE KEY STOPS SHORT OF THE WAY BACK (review 12/27/2026: "Get Lakeside Pavilion of Greater Springfield's insurance" covered "Your plan").
+const LONG = 'Lakeside Pavilion of Greater Springfield';
+for (const [look, q] of LOOKS)
+  test(`a page key with a long vendor name leaves the way back whole, ${look}, at 601x900`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await boot(page, [601, 900], 40, { venue: LONG, venueKind: 'venue', venueConfirmed: true, vendors: [{ id: 'v1', name: LONG, category: 'Venue', status: 'Confirmed', cost: 900, deposit: 200, depositPaid: true, balancePaid: true }] });
+    await page.goto(q); await settled(page); await page.waitForTimeout(1500);
+    let found = 0; const owes = [];
+    for (const sec of ['vendors', 'venue']) {
+      await openSide(page); await side(page).locator(`[data-side-section="${sec}"]`).click(); await page.waitForTimeout(1200);
+      found += await page.locator('.gk-app > .action button', { hasText: LONG }).count();
+      owes.push(...(await topLine(page)).map((o) => sec + ': ' + o));
+      await openSide(page); await side(page).locator('[data-shell-place="next"]').scrollIntoViewIfNeeded(); await side(page).locator('[data-shell-place="next"]').click(); await page.waitForTimeout(700);
+    }
+    if (!q.includes('neu=1')) expect(found, 'a page key names the vendor').toBeGreaterThan(0);   // the depth look draws no page key on these two pages
+    expect(owes).toEqual([]);
+  });
+
+const FOOD_SET = { grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', game_day: 'No — cookout only', fire_type: 'Charcoal grill', shade_seating: 'Pop-up canopies + chairs', music: 'Curated playlist + good speaker' };
+// A POP-UP OVER A FULL PAGE OWNS THE SCREEN (review 12/27/2026: the menu stayed live over Add names, and picking a place lost the typed name).
+for (const [look, q] of LOOKS)
+  test(`a pop-up over a full page takes the menu button out of reach, ${look}, at 601x900`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await boot(page, [601, 900], 4, { foodChoices: FOOD_SET, dietaryNoted: true, allergiesNoted: true });   // the food questions answered, so its page draws the guests key
+    await page.goto(q); await settled(page); await page.waitForTimeout(1500);
+    await openSide(page); await side(page).locator('[data-side-section="guests"]').click(); await page.waitForTimeout(1200);
+    const shutPop = async () => { for (let i = 0; i < 3 && await page.locator('.gk-sheet').count(); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(500); } await expect(page.locator('.gk-sheet')).toHaveCount(0); };
+    for (const name of ['Add names', 'More']) {
+      await page.locator(`[data-guests-kit] .pageacts button[aria-label="${name}"]`).click();
+      await expect(page.locator('.gk-sheet')).toBeVisible(); await page.waitForTimeout(500);
+      expect(await hit(page, 'button[data-shell-menu]'), name).not.toBe('reachable');
+      await shutPop();
+      expect(await hit(page, 'button[data-shell-menu]'), 'back after ' + name).toBe('reachable');
+    }
+    if (!q.includes('neu=1')) return;
+    await openSide(page); await side(page).locator('[data-side-section="food"]').click(); await page.waitForTimeout(1200);
+    await page.locator('[data-parts-kit] [data-guests-key="dietary"]').first().click(); await page.waitForTimeout(800);
+    await expect(page.getByRole('dialog', { name: 'Guests and what they eat' })).toBeVisible();
+    expect(await hit(page, 'button[data-shell-menu]'), 'Guests and what they eat').not.toBe('reachable');
+  });

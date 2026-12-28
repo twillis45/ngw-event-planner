@@ -2,6 +2,7 @@
 // (controls 44px, no sideways scroll, text 4.5:1 / one lit key / nothing covered from neuAudit R5-R7). Not a spec.
 import { expect, settled, openSectionByName } from './fixtures.mjs';
 import { neuAudit } from './neumorphismStandards.mjs';
+import { readFileSync } from 'node:fs';
 
 export const bootNeu = async (page, plan, { section = null, query = '&neu=1' } = {}) => {
   await page.addInitScript((e) => {
@@ -12,7 +13,8 @@ export const bootNeu = async (page, plan, { section = null, query = '&neu=1' } =
   await page.goto('?elegant=1&parts=new&shell=new' + query); await settled(page);
   if (section) { await openSectionByName(page, section); await page.waitForTimeout(800); }
 };
-export const phone = (page) => page.viewportSize().width < 600;
+const { phoneMax } = JSON.parse(readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8')).breakpoint;
+export const phone = (page) => page.viewportSize().width <= phoneMax;
 // every visible control inside `scope` is at least 44px each way
 export const tapTargets = async (page, scope, skip = null) => {
   const small = await page.locator(scope).first().evaluate((root, skipSel) => [...root.querySelectorAll('button, a[href], input, select, textarea, [role="tab"]')]

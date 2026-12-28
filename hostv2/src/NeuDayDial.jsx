@@ -36,14 +36,33 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
   const [foc, setFoc] = useState(null);     // the dot that has the keyboard (the dial's one tab stop follows it), else null
   const [width, setWidth] = useState(0);    // the dial's own width, so a dot's touch area can be cut to the room its neighbours leave it
   const [wellR, setWellR] = useState(0);    // the face's radius: a dot's touch area never runs in under it (the face is above the ring), it slides outward instead
+  const sizes = useRef({});
+  const [edge, setEdge] = useState(null);   // what the hour numbers have to fit in: the gap from the rim to the plate's edge on each side, and each number's own size
   useEffect(() => {
     const el = dial.current; if (!el) return undefined;
-    const read = () => { setWidth(el.getBoundingClientRect().width); const w = el.querySelector('.neu-dial-well'); setWellR(w ? w.getBoundingClientRect().width / 2 : 0); };
+    // the plate: beside the sidebar its own box behind the column, else the scroller that clips the dial
+    const plate = () => {
+      const own = el.closest('[data-neu-day-preview]')?.querySelector(':scope > .neu-day-plate');
+      if (own && own.getClientRects().length) return own;
+      let p = el.parentElement; while (p && getComputedStyle(p).overflowX === 'visible') p = p.parentElement;
+      return p || document.documentElement;
+    };
+    const read = () => {
+      setWidth(el.getBoundingClientRect().width); const w = el.querySelector('.neu-dial-well'); setWellR(w ? w.getBoundingClientRect().width / 2 : 0);
+      // each number's width as set and as drawn in (a hair tight), measured only while it is not drawn in
+      el.querySelectorAll('.neu-dial-tick > b > span').forEach((s) => {
+        const b = s.parentElement, t = s.textContent; if (b.style.letterSpacing) return;
+        sizes.current[t] = { w: s.offsetWidth, tight: s.offsetWidth - ((parseFloat(getComputedStyle(b).letterSpacing) || 0) - TOK.size.dialTickTight) * t.length, h: b.offsetHeight };
+      });
+      const d = el.getBoundingClientRect(), pb = plate().getBoundingClientRect();
+      setEdge({ left: d.left - Math.max(0, pb.left), right: Math.min(window.innerWidth, pb.right) - d.right, size: { ...sizes.current } });
+    };
     read();
+    document.fonts?.ready.then(read);
     if (typeof ResizeObserver === 'undefined') return undefined;
-    const ro = new ResizeObserver(read); ro.observe(el);
+    const ro = new ResizeObserver(read); ro.observe(el); ro.observe(plate());
     return () => ro.disconnect();
-  }, [list.length < 2]);
+  }, [list.length < 2, startMin, list.map((r) => r.time).join()]);
   if (list.length < 2) return null;
   const active = Math.max(0, Math.min(list.length - 1, dayIdx || 0));
   const dots = dialDots(list, { active, done: done || {}, nowMin, minsOf, live });
@@ -86,6 +105,19 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
     if (d && d.moved) { go(d.last); setTurn(null); }
   };
   const ringDeg = turn != null ? turn : -at[active];
+  // AN HOUR NUMBER STAYS ON THE PLATE (owner 12/27/2026, "12p" cut at the left at 195). It stands dialTickOut past the rim; sideways of the
+  // ring that can pass the plate's edge, so there it is drawn in along its own radius just far enough, wherever the turn has put it. NEVER ONTO
+  // THE DIAL: where its box cannot clear both the edge and the rim (no room, or the dial hanging out of its column) it stays where it was.
+  const tickPull = (t) => {
+    const s = edge && edge.size[t.label]; if (!s) return null;
+    const a = (t.deg + ringDeg) * Math.PI / 180, side = Math.abs(Math.sin(a)), out = TOK.size.dialTickOut, R = width / 2, r0 = R + out - s.h / 2;
+    const lim = R + (Math.sin(a) < 0 ? edge.left : edge.right);
+    if (r0 * side + s.w / 2 <= lim) return null;   // it fits where it stands
+    const r = Math.min(r0, (lim - s.tight / 2) / side);
+    const clear = Math.hypot(Math.max(r * side - s.tight / 2, 0), Math.max(r * Math.abs(Math.cos(a)) - s.h / 2, 0)) - R;
+    if (!(clear >= 0)) return null;
+    return { top: r0 - r - out, letterSpacing: 'var(--neu-sz-dialTickTight)' };
+  };
   // THE DOTS' TOUCH AREAS (reviewer 12/12: 37px, two at 5px, 17 tab stops). Each dot answers a touch in a box the size of the tap token,
   // turned to lie along the dial's radius, and cut to the wedge of the ring that is nearest it: the wedge's edges run through the
   // dial's centre halfway between this moment and each neighbour, so crowded moments share the room and never overlap. A moment with
@@ -147,7 +179,7 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
         </svg>
         {clock.ticks.map((t) => (
           <span key={'t' + t.min} className={'neu-dial-tick' + (t.label ? ' is-major' : '')} style={{ transform: 'rotate(' + t.deg + 'deg)' }} aria-hidden="true">
-            {t.label && <b style={{ transform: 'rotate(' + (-(t.deg + ringDeg)) + 'deg)' }}>{t.label}</b>}
+            {t.label && <b style={{ transform: 'rotate(' + (-(t.deg + ringDeg)) + 'deg)', ...tickPull(t) }}><span>{t.label}</span></b>}
           </span>
         ))}
         {dots.map((d) => { const p = pos(at[d.i]); return (

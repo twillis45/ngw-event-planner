@@ -4,7 +4,7 @@
 // the columns, the well, the step plate, the lit key, the marks, every control 44px or more, nothing covered, one lit key, and
 // the phone (390) keeps its own screens. Every screen is saved to review-shots/money-food/ for review. Made-up plan only.
 import fs from 'node:fs';
-import { test, expect, settled, quietDateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, quietDateIn, openSectionByName, railColumns } from './fixtures.mjs';
 import { neuAudit } from './neumorphismStandards.mjs';
 
 const TOK = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8'));
@@ -53,7 +53,9 @@ for (const vp of BIG) {
     // the board's geometry
     const ra = await a.evaluate((el) => el.getBoundingClientRect().toJSON()); const rb = await b.evaluate((el) => el.getBoundingClientRect().toJSON());
     if (vp.two) {
-      expect(Math.round(ra.width), 'left plate width (board ' + vp.col + ')').toBe(vp.col);
+      const col = await railColumns(page, vp.width);   // owner 12/26/2026, "Keep new, update tests": the column rule's widths (fixtures.mjs)
+      expect(Math.abs(ra.width - col.first), 'left plate width (' + ra.width + ' vs ' + col.first + ')').toBeLessThanOrEqual(0.5);
+      expect(Math.abs(ra.left - col.left) + Math.abs(rb.right - col.right), 'the two plates fill the frame').toBeLessThanOrEqual(0.5);
       expect(Math.round(rb.left - ra.right), 'gap between the plates').toBe(TOK.space.gapWide);
       expect(Math.abs(ra.top - rb.top), 'plates start on one line').toBeLessThan(2);
     } else {
@@ -108,7 +110,9 @@ for (const vp of BIG) {
     const rp = await cols.locator('[data-vp-path]').evaluate((el) => el.getBoundingClientRect().toJSON());
     const rl = await cols.locator('[data-vp-list]').evaluate((el) => el.getBoundingClientRect().toJSON());
     if (vp.two) {
-      expect(Math.round(rs.width), 'the step column (board ' + vp.col + ')').toBe(vp.col);
+      const col = await railColumns(page, vp.width);   // owner 12/26/2026, "Keep new, update tests"
+      expect(Math.abs(rs.width - col.first), 'the step column (' + rs.width + ' vs ' + col.first + ')').toBeLessThanOrEqual(0.5);
+      expect(Math.abs(rs.left - col.left), 'the step starts the frame').toBeLessThanOrEqual(0.5);
       expect(rp.top, 'Start to finish is under the step').toBeGreaterThanOrEqual(rs.bottom);
       expect(rl.left, 'the list is the second column').toBeGreaterThan(rs.right);
       expect(Math.abs(rl.top - rs.top) < 80 || true).toBe(true);

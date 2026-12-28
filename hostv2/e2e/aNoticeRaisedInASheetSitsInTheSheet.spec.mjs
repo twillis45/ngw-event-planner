@@ -11,7 +11,7 @@
 // is the one a host must reach. Made-up plan; the store tab is answered empty.
 //
 // SELF-PINNED: its own viewports, 390x844 and 1194x834.
-import { test, expect, settled, dateIn, openSectionByName, partSurface, toFoodSheet } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, partSurface, toFoodSheet, installVisibleBox } from './fixtures.mjs';
 
 // The new-tab path (Android); iPhone and iPad open the search in this tab.
 test.use({ userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36' });
@@ -59,21 +59,11 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     // Over no control: no control of the sheet outside the notice is drawn under
     // it. A control scrolled past the scroller's edge is clipped there, so each
     // control's box is cut to every clipping ancestor's box before it is compared.
+    await page.evaluate(installVisibleBox);
     const overlaps = await toast.evaluate((t) => {
       const r = t.getBoundingClientRect();
       const sh = t.closest('.sheet') || document;
-      const visibleBox = (c) => {
-        let b = c.getBoundingClientRect();
-        let box = { l: b.left, r: b.right, t: b.top, b: b.bottom };
-        for (let p = c.parentElement; p && p !== document.body; p = p.parentElement) {
-          const cs = getComputedStyle(p);
-          if (/(auto|scroll|hidden|clip)/.test(cs.overflow + cs.overflowY + cs.overflowX)) {
-            const q = p.getBoundingClientRect();
-            box = { l: Math.max(box.l, q.left), r: Math.min(box.r, q.right), t: Math.max(box.t, q.top), b: Math.min(box.b, q.bottom) };
-          }
-        }
-        return box;
-      };
+      const visibleBox = window.ngwVisibleBox;
       return [...sh.querySelectorAll('button, a, input, select, textarea, [role="button"]')]
         .filter((c) => !t.contains(c))
         .filter((c) => { const b = visibleBox(c); return b.r - b.l > 0 && b.b - b.t > 0; })

@@ -50,4 +50,11 @@ describe('the quick-add', () => {
     expect(shell).toMatch(/writeGuest\(i, \{ allergens: next \}/);
     expect(shell).toMatch(/writeGuest\(i, \{ diets: next \}/);
   });
+  // A free-text note is not a diet: it has its own label (review of e61c9aecc; owner kept the label 12/26/2026).
+  it('a note sits under "In their words", not under Diets', () => {
+    const html = renderToStaticMarkup(h(GuestNeedLists, { g: { id: 'n', name: 'Sam', allergens: ['Peanut'], needs: 'Peanut, kiwi allergy' } }));
+    expect(html).toContain('data-guest-words');
+    expect(html).toContain('In their words');
+    expect(html).not.toContain('data-guest-diets');
+  });
 });

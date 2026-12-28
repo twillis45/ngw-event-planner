@@ -34,10 +34,15 @@
 [data-neu] .neu-dial-tick::before{ content:''; position:absolute; left:-.5px; top:3px; width:1px; height:6px; border-radius:1px;
   background:var(--neu-c-faint); opacity:.7; }
 [data-neu] .neu-dial-tick.is-major::before{ height:10px; width:1.5px; left:-.75px; opacity:1; }
-[data-neu] .neu-dial-tick > b{ position:absolute; left:-14px; top:-22px; width:28px; text-align:center; font-size:10.5px; font-weight:600;
-  color:var(--neu-c-muted); font-variant-numeric:tabular-nums; transition:transform var(--ms-enter) cubic-bezier(.2,.8,.2,1); }
+[data-neu] .neu-dial-tick > b{ position:absolute; left:calc(var(--neu-sz-dialTickW) * -.5); top:calc(var(--neu-sz-dialTickOut) * -1); width:var(--neu-sz-dialTickW); text-align:center; font-size:10.5px; font-weight:600;
+  color:var(--neu-c-muted); font-variant-numeric:tabular-nums; transition:var(--ms-enter) cubic-bezier(.2,.8,.2,1); transition-property:transform, top; }
 [data-neu] .neu-dial-ring.is-turning .neu-dial-tick > b{ transition:none; }
 [data-neu] .neu-dial-wrap{ padding-top:18px; }
+/* The numbers hang off the rim into the plate's padding. Where the dial stands too near the plate's edge for that, a number near 9 or 3
+   o'clock is drawn in by its place on the turning ring (NeuDayDial), never the dial made smaller (12/27/2026). */
+/* and the lowest number hangs past the wrap's gap: the line under the dial starts below it. Padding top and bottom alike, so one line stays
+   centred on the keys where it was; two or three lines (240 and under, 320, a sideways phone) no longer print under "10p" (12/27/2026). */
+[data-neu] .neu-dial-hint{ padding-block:calc(var(--neu-sz-dialTickOut) - var(--sp-3)); }
 
 /* THE MARKS (owner 12/11, "not sure I like these shapes"): every moment is the same small round pip, filled with
    its phase's hue, so the ring reads as one family. The phase is also named in the inlay, so colour is never the only

@@ -23,12 +23,13 @@ const lightOf = (st) => (st === 'done' ? 'done' : st === 'now' ? 'now' : 'open')
 const wordOf = (st) => STATUS[st === 'done' ? 'done' : st === 'now' ? 'next' : 'open'].word;
 
 /** The lights under the Back link: one per step of the venue path, the step it is on, and how many are done. */
-export function NeuVenueKick({ steps, label }) {
+/* `said`: the card under the line opens with the line's own words (the rail leaves the line off then; src/neuScreenName.js data-sn-said) */
+export function NeuVenueKick({ steps, label, said }) {
   const list = (steps || []).filter(Boolean);
   const done = list.filter((x) => x.state === 'done').length;
   const now = list.find((x) => x.state === 'now');
   return (
-    <p className="neu-dt-kick neu-vn-kick" data-vn-kick>
+    <p className="neu-dt-kick neu-vn-kick" data-vn-kick data-sn-said={said ? '' : undefined}>
       <span className="neu-dt-lights" aria-hidden="true">{list.map((x) => <span key={x.k}>{light(lightOf(x.state))}</span>)}</span>
       <span className="neu-dt-kick-t">{label || (now ? now.label : done === list.length ? 'All set' : 'Where')}</span>
       <span className="neu-dt-kick-n">{done} of {list.length}</span>
@@ -186,7 +187,7 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
     {rows && ask && cur === 'booked' ? <NeuDateRows rows={[...stepRows, stayRow]} /> : rows && ask && stayRow ? <NeuDateRows rows={[stayRow]} /> : null}
   </>);
   const page = (
-    <PartPage {...common} part="venue" sub="" question={null} kicker={<NeuVenueKick steps={kickSteps} label={kickLabel} />} hero={hero} guide={guide}
+    <PartPage {...common} part="venue" sub="" question={null} kicker={<NeuVenueKick steps={kickSteps} label={kickLabel} said />} hero={hero} guide={guide}
       actionOff={!!ask || !!q} pathAside={false} hidePath heading="Your venue, start to finish" path={parkedView ? { ...path, action: { step: null, kind: 'unpark', label: 'Put it back' } } : path}
       tap={{ where: a.venue, address: a.venue, space: a.space, booked: vf.isHome ? a.venue : a.vendors }} go={{ unpark, kind: () => pickKind('home'), where: a.venue, address: a.venue, space: a.space, book: a.vendors, ...engineGo(engine) }}
       after={after} moreTitle="Venue" more={more} />

@@ -26,6 +26,17 @@ const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  'everyLightKeepsItsTone.spec.mjs',   // opens at its own viewport (dotDomeFixture)
+  // Its own viewports, 667x375 to 932x430, dark and light (a sideways phone shows whole things; 12/26/2026).
+  '**/sidewaysShowsWholeThings.spec.mjs',
+  // Its own viewports, 1024x768 to 1440x900, dark and light (Your plan beside the sidebar is a compact grid; owner 12/26/2026).
+  '**/yourPlanCompactGrid.spec.mjs',
+  // Its own viewport, 390x844 (a guest's bracketed words stay whole and only an allergy is called one; owner's iPad 12/26/2026).
+  '**/aBracketStaysWhole.spec.mjs',
+  // Its own viewports, 1180x820, 1210x834 and 1366x1024, clear of the iPad's status bar (a part page's progress line, name and menu stand clear; one rule in the sidebar; owner's iPad photos 12/26/2026).
+  '**/aPartPagesTopRowsStandClear.spec.mjs',
+  // Its own viewports, 1024x768 to 1280x800 (Next step's Calendar column follows the rail tokens; 12/26/2026).
+  '**/nextStepCalendarColumn.spec.mjs',
   // Its own viewports, 390x844 and 360x780 (no sheet name is cut; Done closes it from the back line; owner 12/26/2026).
   '**/noSheetNameIsCut.spec.mjs',
   // Its own viewports, 390x844, 820x1180 and 690x1000 (a drinks step lands on the drink rows; 12/25/2026).
@@ -36,6 +47,7 @@ const SELF_PINNED = [
   '**/theStayFormFitsAndSavesABackup.spec.mjs',
   // Its own viewport, 1024x768 (the pull handle stays under a two-line weather alert; owner 12/26/2026).
   '**/theHandleStaysUnderAWeatherAlert.spec.mjs',
+  '**/aLockedCountClosesItsCall.spec.mjs',   // its own viewports, 390x844 and 412x870 (owner 12/27/2026)
   '**/anAskColumnFitsItsCard.spec.mjs',   // sets its own viewports (188, 195, 390)
   '**/aPartPageKeyLandsOnWhatItCues.spec.mjs',   // its own viewports, 390x844 and 390x508 (owner 12/25/2026)
   '**/aTapGoesSomewhere.spec.mjs',   // its own viewports, 390x844 and 1180x820
@@ -559,6 +571,8 @@ const SELF_PINNED = [
 // for six times the wall-clock. They run under `desktop` only, alongside the
 // self-pinned ones, because a test has to run SOMEWHERE.
 const VIEWPORT_INDEPENDENT = [
+  // Its own fixed markup: the audit's R7 rule, no app, no layout of ours.
+  '**/neuAuditScrolledAway.spec.mjs',
   '**/crossDeviceSync.spec.mjs',
   // Same 5244 harness: a plan from the account can be deleted on any device.
   '**/aSyncedPlanCanBeDeleted.spec.mjs',

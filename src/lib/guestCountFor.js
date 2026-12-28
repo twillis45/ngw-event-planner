@@ -106,3 +106,6 @@ export function guestCountNotice(event) {
   if (g.source !== SOURCE_PLAYBOOK_TYPICAL) return null;
   return `We used ${g.count} as a typical headcount for this kind of event — it is not in anything we send until you confirm it.`;
 }
+
+/** The number she LOCKED on a plan that goes by headcount, else 0. A headcount plan is stored as guestMode 'count' and a number whether or not she locked it. */
+export const lockedHeadcount = (event) => (event && event.guestMode === 'count' && event.guestCountLocked === true ? num(event.guestCount) : 0);

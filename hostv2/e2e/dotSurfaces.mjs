@@ -27,6 +27,8 @@ export const collectDots = () => {
   const tok = {}; for (const k of ['done', 'needs', 'now']) { const p = document.createElement('i'); p.style.cssText = 'position:fixed;background:var(--neu-dot-' + k + ')'; document.body.appendChild(p); tok[k] = rgb(getComputedStyle(p).backgroundColor); p.remove(); }
   const recipe = {}; for (const k of ['done', 'needs', 'now']) { const p = document.createElement('i'); p.style.cssText = 'position:fixed;background-image:var(--neu-dot-bead);box-shadow:var(--neu-dot-' + k + '-shadow)'; document.body.appendChild(p); const c = getComputedStyle(p); recipe[k] = c.backgroundImage + ' | ' + c.boxShadow; p.remove(); }
   const STRIP = (s) => s.replace(/color\([^)]*\)|rgba?\([^)]*\)|oklab\([^)]*\)|oklch\([^)]*\)|hsla?\([^)]*\)|#[0-9a-fA-F]{3,8}\b/g, 'C').replace(/\s+/g, ' ').trim();
+  // The lit key's LED wears the bead but not the dot's shadow: its shadow is the halo that pulses (owner 12/15/2026, 92a16f5e5; e2e/litKeyPulses reads it).
+  const breathes = (cs) => cs.animationName === 'neu-led-breath';
   const out = [];
   const name = (e, ps) => e.tagName.toLowerCase() + (e.classList.length ? '.' + [...e.classList].slice(0, 3).join('.') : '') + (e.closest('[data-shell-view],[data-part],[data-neu-vp-day],.vcard') ? '' : '') + (ps || '');
   for (const e of document.querySelectorAll('body *')) for (const ps of [null, '::before', '::after']) {
@@ -43,7 +45,7 @@ export const collectDots = () => {
     const hc = hue(c); if (hc.c < 0.05) continue;
     let best = null; for (const k of Object.keys(tok)) { const hk = hue(tok[k]); const dh = Math.abs(((hc.h - hk.h) + 540) % 360 - 180); if (dh <= 25 && (best === null || dh < best.dh)) best = { k, dh, d: dE(c, tok[k]) }; }
     if (!best) continue;
-    out.push({ sel: name(e, ps || ''), cls: [...e.classList].join(' '), state: best.k, dE: best.d, structural: STRIP(cs.backgroundImage) + ' | ' + STRIP(cs.boxShadow) === STRIP(recipe[best.k]), fill: cs.backgroundColor, size: w, tile: (e.closest('[class]') || {}).className || '' });
+    out.push({ sel: name(e, ps || ''), cls: [...e.classList].join(' '), state: best.k, dE: best.d, structural: breathes(cs) ? STRIP(cs.backgroundImage) === STRIP(recipe[best.k]).split(' | ')[0] : STRIP(cs.backgroundImage) + ' | ' + STRIP(cs.boxShadow) === STRIP(recipe[best.k]), fill: cs.backgroundColor, size: w, tile: (e.closest('[class]') || {}).className || '' });
   }
   return out;
 };

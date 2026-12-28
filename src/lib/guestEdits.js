@@ -5,6 +5,7 @@ import { guestCountFor } from './guestCountFor';
 // { patch, msg } — the fields to save and the confirmation line — or null
 // when there is nothing to change. The lines are hostv2's, word for word.
 import { MEALS } from './dietOptions';
+import { allergenLabel } from './dietRows';
 import { detectCoupleNames } from './guestSplit';
 import { repeatedGuestNames, confirmSameGuest, keepSeparateGuest, acceptRepliedAs, keepHostsDetails } from './guestMerge';
 import { kidsCountAfterRoster } from './kidsCountAfterRoster';
@@ -24,7 +25,8 @@ export function countEdit(event, n) {
 export function modeEdit(mode) {
   return mode === 'count'
     ? { patch: { guestMode: 'count', guestModeSource: 'host' }, msg: 'By headcount — replies are optional and nobody gets chased.' }
-    : { patch: { guestMode: 'list', guestModeSource: 'host' }, msg: 'By list — replies are tracked and the quiet ones can be nudged.' };
+    // A list releases the count lock: the engine reads a locked count as "by headcount" and would nudge nobody.
+    : { patch: { guestMode: 'list', guestModeSource: 'host', guestCountLocked: false }, msg: 'By list — replies are tracked and the quiet ones can be nudged.' };
 }
 
 /** Pasted text → one name per line, trimmed, blanks dropped. */
@@ -333,7 +335,7 @@ export function listToggleEdit(event, i, field, item, who) {
   const on = !cur.includes(item);
   const next = on ? [...cur, item] : cur.filter((x) => x !== item);
   const name = who || 'Guest';
-  const what = field === 'allergens' ? item + ' allergy' : item;
+  const what = field === 'allergens' ? allergenLabel(item) : item;
   return guestFieldEdit(event, i, { [field]: next }, on ? name + ': ' + what + ' noted.' : name + ': ' + what + ' removed.');
 }
 
@@ -425,4 +427,9 @@ export function sameGuestEdit(event, rowId, same) {
     return { patch: { guests: gs, kidsCount: kidsCountAfterRoster(event, gs) }, msg: 'The reply is on ' + (who.name || 'their') + '’s row now.' };
   }
   return { patch: { guests: keepSeparateGuest(gs0, rowId) }, msg: (row.name || 'They') + ' stay on the list as a separate guest.' };
+}
+
+/** The headcount stepper's own "Lock N in" (a plan that goes by headcount). */
+export function lockHeadcountEdit(n) {
+  return { patch: { ...lockCountEdit(n).patch, guestEstimate: n, guestCountSource: 'host' }, msg: n + ' locked in — food, seats, and buys now size from it.' };
 }

@@ -100,6 +100,7 @@
 [data-neu][data-neu][data-neu][data-neu] .wchip[data-wstate="needs"] .wl::before,
 [data-neu][data-neu][data-neu][data-neu] button.vc-pill[data-vstate="needs"]::before,
 [data-neu][data-neu][data-neu][data-neu] .vc-chip.warn::before,
+[data-neu][data-neu][data-neu][data-neu] .shell-menu-dot,
 [data-neu][data-neu][data-neu][data-neu] [data-today-group="late"] > .cal-group-label::before{ background-color:var(--neu-dot-needs) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-needs-shadow) !important; }
 [data-neu][data-neu][data-neu][data-neu] p.done[data-done]::before,
 [data-neu][data-neu][data-neu][data-neu] .neu-iv-here,
@@ -120,7 +121,16 @@
 [data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .row.guest .tok.r-yes::after,
 [data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .seats .seat.on::after,
 [data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .tq-tok.sent::after,
-[data-neu][data-neu][data-neu][data-neu] .shell-menu-dot{ background-color:var(--neu-dot-needs) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-needs-shadow) !important; }
+[data-neu][data-neu][data-neu][data-neu] .neu-hr-dot.is-done,
+[data-neu][data-neu][data-neu][data-neu] .neu-hr-light.is-ok,
+[data-neu][data-neu][data-neu][data-neu] .neu-cut.is-safe::before,
+[data-neu][data-neu][data-neu][data-neu] .gk .val.ok::before,
+[data-neu][data-neu][data-neu][data-neu] .fstat-v[data-status="settled"]::before,
+[data-neu][data-neu][data-neu][data-neu] .day-node[data-day-before] .db-row[data-db="done"]::before,
+[data-neu][data-neu][data-neu][data-neu] .vcard.open .vc-statuspick button.vc-pill[aria-pressed="true"]:last-child::before,
+[data-neu][data-neu][data-neu][data-neu] .wchip[data-wstate="done"] .wl::before,
+[data-neu][data-neu][data-neu][data-neu] button.vc-pill[data-vstate="done"]::before,
+[data-neu][data-neu][data-neu][data-neu] .vc-chip.ok::before,
 [data-neu][data-neu][data-neu][data-neu] .neu-sent-led{ background-color:var(--neu-dot-done) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-done-shadow) !important; }
 [data-neu][data-neu][data-neu][data-neu] .neu-dn-kicker::before,
 [data-neu][data-neu][data-neu][data-neu] .neu-fl-dot.is-on,
@@ -128,6 +138,34 @@
 [data-neu][data-neu][data-neu][data-neu] .gk [data-qr-sheet] [data-qr-save]::before,
 [data-neu][data-neu][data-neu][data-neu] .lc-date[data-set="1"] .neu-lc-led,
 [data-neu][data-neu][data-neu][data-neu] .neu-more-row.is-now .neu-more-led,
+[data-neu][data-neu][data-neu][data-neu] .neu-dt-ask .neu-key.is-lit:not(:disabled)::before,
+[data-neu][data-neu][data-neu][data-neu] .neu-dt-sheet .neu-key.is-lit:not(:disabled)::before,
+[data-neu][data-neu][data-neu][data-neu] .neu-dt-optkeys .neu-key.is-lit:not(:disabled)::before,
+[data-neu][data-neu][data-neu][data-neu] .neu-hr-dot.is-now,
+[data-neu][data-neu][data-neu][data-neu] .neu-hr-light.is-now,
+[data-neu][data-neu][data-neu][data-neu] .neu-hr-light.is-next,
+[data-neu][data-neu][data-neu][data-neu] .neu-hr-lit:not(:disabled)::before,
+[data-neu][data-neu][data-neu][data-neu] .neu-iv-led:not(.is-off),
+[data-neu][data-neu][data-neu][data-neu] .neu-iv-segkey[aria-pressed="true"]::before,
+[data-neu][data-neu][data-neu][data-neu] .neu-cat[aria-checked="true"]::before,
+[data-neu][data-neu][data-neu][data-neu] .neu-pay-go:not(:disabled)::before,
+[data-neu][data-neu][data-neu][data-neu] .neu-cut.is-picked .neu-cut-dot,
+[data-neu][data-neu][data-neu][data-neu] .neu-copy::before,
+[data-neu][data-neu][data-neu][data-neu] .optlist[aria-label="Budget"] .optrow.on .optdot,
+[data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 [aria-checked="true"] > .radio::after,
+[data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 [data-picked] > .radio::after,
+[data-neu][data-neu][data-neu][data-neu] .optrow.on .optdot,
+[data-neu][data-neu][data-neu][data-neu] .mini[aria-pressed="true"]::before,
+[data-neu][data-neu][data-neu][data-neu] .toast-eye::before,
+[data-neu][data-neu][data-neu][data-neu] .srctier.on .srctier-name::before,
+[data-neu][data-neu][data-neu][data-neu] .sl-row[role="radio"][aria-checked="true"] .nr-l::before,
+[data-neu][data-neu][data-neu][data-neu] [data-plan-switcher] .sl-item.is-cur .sl-when::before,
+[data-neu][data-neu][data-neu][data-neu] .gk .val.next::before,
+[data-neu][data-neu][data-neu][data-neu] .pulse-day,
+[data-neu][data-neu][data-neu][data-neu] .vcard.open .vc-statuspick button.vc-pill[aria-pressed="true"]::before,
+[data-neu][data-neu][data-neu][data-neu] .vd-reply-apply:not(:disabled)::before,
+[data-neu][data-neu][data-neu][data-neu] .neu-vn-cap > div:first-child > button.cta:not(:disabled)::before,
+[data-neu][data-neu][data-neu][data-neu] .neu-vn-ask .neu-key.is-lit:not(:disabled)::before,
 [data-neu][data-neu][data-neu][data-neu] .neu-set-key[data-lit]::after{ background-color:var(--neu-dot-now) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-now-shadow) !important; }
 [data-neu][data-neu][data-neu][data-neu] .neu-led{ background-color:var(--neu-dot-now) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-now-shadow) !important; }   /* the calendar rail's scrub handle and the hold key's light: the blue bead (was a flat accent, dE 20 in light) */
 /* ─── STATUS TILES WEAR THEIR STATUS (owner 12/15/2026 18:58 and 19:00; docs/audits/2026-12-15_AMBER_INK.md) ───
@@ -143,3 +181,12 @@ html[data-status-ink-icon~="open"] [data-neu][data-neu][data-neu][data-neu] :is(
 html[data-status-ink-text~="open"] [data-neu][data-neu][data-neu][data-neu] :is(.board[data-shell-view="plan"] .yp-row, .srail .srail-g:has(.srail-prog) > .srail-row):has(.yp-st.is-open):not([data-before-day], .on, [data-yp-sel], [data-yp-open]) :is(.neu-yp-key, .neu-yp-why){ color:var(--neu-status-open-ink) !important; }
 html[data-status-ink-icon~="next"] [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-yp-next]:not([data-before-day], :has(.yp-st.is-now), [data-yp-sel], [data-yp-open]) .srail-i{ color:var(--neu-status-next-ink) !important; }
 html[data-status-ink-text~="next"] [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-yp-next]:not([data-before-day], :has(.yp-st.is-now), [data-yp-sel], [data-yp-open]) :is(.neu-yp-key, .neu-yp-why){ color:var(--neu-status-next-ink) !important; }
+
+/* THE LIT KEY'S LED BREATHES (owner 12/15/2026, "pulse on ctas has lost intensity"): neu.css neu-led-breath swells its halo between the lit.led
+   tokens, so these six take the dome and the color and no shadow here: an !important shadow would outrank the animation and still it. */
+[data-neu][data-neu][data-neu][data-neu] .hero.elegant .card.hero-card .cta:not(.soft):not(:disabled)::before,
+[data-neu][data-neu][data-neu][data-neu] .shell-cta .cta:first-of-type:not(.soft):not(:disabled)::before,
+[data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .primary:not(.soft):not(:disabled)::before,
+[data-neu][data-neu][data-neu][data-neu] .cta.big:not(.soft):not(:disabled)::before,
+[data-neu][data-neu][data-neu][data-neu] .neu-handoff-go:not(.soft):not(:disabled)::before,
+[data-neu][data-neu][data-neu][data-neu] .neu-live-done:not(.soft):not(:disabled)::before{ background-color:var(--neu-dot-now) !important; background-image:var(--neu-dot-bead) !important; }

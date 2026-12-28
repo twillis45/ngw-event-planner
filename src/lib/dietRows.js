@@ -2,6 +2,7 @@ import { guestMeal, plusOneMeal } from './guestMeal';
 import { answerList } from './decisionType';
 import { dietChoicesOffered } from './stayTypes';
 import { ALLERGY_OPTIONS } from './dietOptions';
+import { splitList } from './splitList';
 // ─── THIRTEEN STEPPERS, OR TWO AND A DOOR ────────────────────────────────────
 //
 // The same dietary control renders on two surfaces, and until now they disagreed
@@ -110,7 +111,7 @@ export const mealTagFor = (meal) => {
 // A short answer ("Peanut", "Veg") is one tag; a phrase may name several.
 const tagsOfPart = (p) => [...new Set([directTagFor(p), ...phraseTags(p)].filter(Boolean))];
 // A part that lists several things ("eggs and milk", "milk/eggs") names each: its tags are the tags of every piece, so nothing a list names is lost.
-const tagsOfList = (p) => { const subs = String(p || '').split(/[;/\n]|\band\b|&|\+/i).map((x) => x.trim()).filter(Boolean); return [...new Set([...tagsOfPart(p), ...(subs.length > 1 ? subs.flatMap(tagsOfPart) : [])])]; };
+const tagsOfList = (p) => { const subs = String(p || '').split(/[,;/\n]|\band\b|&|\+/i).map((x) => x.trim()).filter(Boolean); return [...new Set([...tagsOfPart(p), ...(subs.length > 1 ? subs.flatMap(tagsOfPart) : [])])]; };
 // What a word means when the guest gave it AS an allergen: "Dairy" and "Milk" are the Milk allergy there,
 // never the diet Dairy-free (owner, 12/13/2026).
 const allergenTag = (t) => (t === 'Dairy-free' ? 'Milk allergy' : t);
@@ -132,14 +133,29 @@ export const otherAllergyTag = (norm) => OTHER_ALLERGY + ': ' + norm;
 export const otherAllergyName = (tag) => String(tag).slice(OTHER_ALLERGY.length + 2).replace(/ @@.*$/s, '');
 /** Every tag counted as an allergy: the named ones, and one per reply the list cannot name. */
 export const isAllergyTag = (k) => ALLERGY_TAGS.includes(k) || String(k).startsWith(OTHER_ALLERGY + ': ');
-/** What a need is called on the page and in the reply card: one source (the reopen card, the food step's "New from a reply"). Cut by code point. */
-export const needLabel = (t) => {
-  if (!String(t).startsWith(OTHER_ALLERGY + ': ')) return isAllergyTag(t) && !/allergy$|free$/i.test(t) ? t + ' allergy' : t;
-  const cps = Array.from(otherAllergyName(t));
-  const n = cps.length > 40 ? cps.slice(0, 39).join('').trimEnd() + '…' : cps.join('');
-  return n.replace(/^./u, (c) => c.toUpperCase()) + (ALLERGY_WORDS.test(n) ? '' : ' allergy');
+/**
+ * ONLY AN ALLERGY IS CALLED ONE (owner's iPad, 12/26/2026: "Wheelchair-accessible seating allergy"). A reply the list cannot name
+ * is still counted and still reopens the question (fail closed), but the page shows the guest's own words. " allergy" is added only
+ * where the guest gave the words AS an allergen (`declared`, declaredAllergens): "Mustard" reads "Mustard allergy".
+ */
+export const declaredAllergens = (event) => new Set((Array.isArray(event && event.guests) ? event.guests : [])
+  .flatMap((g) => (g && Array.isArray(g.allergens) ? g.allergens : [])).map((a) => normFull(normReply(a))).filter(Boolean));
+const isDeclared = (tag, declared) => declared instanceof Set && declared.has(otherAllergyName(tag));   // instanceof: a bare .map() passes an index
+/** May the page call this need an allergy? A named allergy tag, or a reply that was given as one or says so itself. */
+export const callsAllergy = (t, declared) => {
+  if (!String(t).startsWith(OTHER_ALLERGY + ': ')) return isAllergyTag(t);
+  return isDeclared(t, declared) || saysAllergy(otherAllergyName(t));   // severity words count: "severe kiwi" is never a diet
 };
-export const needLabelLower = (t) => needLabel(t).replace(/^./u, (c) => c.toLowerCase());
+/** What a need is called on the page and in the reply card: one source (the reopen card, the food step's "New from a reply").
+ *  Never cut: the allergen can be the last words of a long reply (review, 12/27/2026). The chip and the row wrap. */
+export const needLabel = (t, declared) => {
+  if (!String(t).startsWith(OTHER_ALLERGY + ': ')) return isAllergyTag(t) && !/allergy$|free$/i.test(t) ? t + ' allergy' : t;
+  const n = otherAllergyName(t);
+  return n.replace(/^./u, (c) => c.toUpperCase()) + (isDeclared(t, declared) && !ALLERGY_WORDS.test(n) ? ' allergy' : '');
+};
+/** A guest's Allergies entry, named by the same rule: it was given AS an allergen, so it is a declared one. */
+export const allergenLabel = (entry) => needLabel(otherAllergyTag(entry), new Set([entry]));
+export const needLabelLower = (t, declared) => needLabel(t, declared).replace(/^./u, (c) => c.toLowerCase());
 const namesAllergy = (text) => tagsOfPart(text).some((t) => ALLERGY_TAGS.includes(t));
 /** THE ONE NORMALIZER (Opus round 11): every reply, chip and host key is NFKC'd and its whitespace (nbsp included) collapsed ONCE, at the entry (personNeeds,
  *  hostAllergyNames), before the matcher (understoodPart) and the tagger (tagsOfList) ever see it, so they cannot receive different strings. */
@@ -195,7 +211,7 @@ const wholeUnderstood = (text) => {
   const t = normReply(text);
   if (!t || isDenial(t) || NO_NEED.test(t)) return true;
   const ctx = dairyCtx(t);
-  return t.split(/[,;/\n]/).map((x) => x.trim()).filter(Boolean).every((p) => understoodPart(p, ctx));
+  return splitList(t, /[,;/\n]/).every((p) => understoodPart(p, ctx));
 };
 /**
  * FAIL CLOSED (Opus rounds 8 and 9): the question is not "does this look like an allergy?" (every new language and spelling slips past) but
@@ -208,6 +224,8 @@ const replyAllergyKey = (text, gid) => {
   return otherAllergyTag(n + (!namesAllergy(text) && gid != null ? ' @@' + gid : ''));
 };
 const CELIAC_KEY = 'celiac, gluten or wheat allergy';
+/** The one Other tag that is the app's own words, not a reply's. */
+export const CELIAC_TAG = otherAllergyTag(CELIAC_KEY);
 const saysAllergy = (t) => ALLERGY_WORDS.test(t) || SEVERITY.test(t);
 /** Does anything this person wrote say gluten or wheat AND allergy/severity, in any phrasing? ("gluten-free" alone is the diet.) */
 const glutenAllergy = (parts) => {
@@ -257,11 +275,11 @@ export function personNeeds(guest) {
   const name = String(g.name || '').trim();
   const list = (a) => (Array.isArray(a) ? a : []).map(normReply);
   const needs = normReply(g.needs);
-  const out = [personOf('guest', name, needs.split(','), list(g.diets), normReply(g.meal), needs, list(g.allergens), g.id != null ? g.id : name)];
+  const out = [personOf('guest', name, splitList(needs), list(g.diets), normReply(g.meal), needs, list(g.allergens), g.id != null ? g.id : name)];
   const po = normReply(g.plusOneNeeds);
   const poMeal = normReply(g.plusOneMeal);
   if (po || (poMeal && poMeal !== '—')) {
-    out.push(personOf('plusOne', (name || 'A guest') + ' +1', po.split(','), [], poMeal, po, [], (g.id != null ? g.id : name) + '+1'));
+    out.push(personOf('plusOne', (name || 'A guest') + ' +1', splitList(po), [], poMeal, po, [], (g.id != null ? g.id : name) + '+1'));
   }
   return out;
 }
@@ -522,7 +540,7 @@ export function tableNeeds(event) {
     if (!g || /^n/i.test(String(g.rsvp || ''))) continue;
     for (const p of personNeeds(g)) {
       const seen = new Set();
-      const needs = [...p.tags, ...p.items.filter((i) => !tagsOfPart(i).length), ...(p.meal && !directTagFor(p.meal) ? [p.meal] : [])];
+      const needs = [...p.tags, ...p.items.filter((i) => !tagsOfPart(i).length || !wholeUnderstood(i)), ...(p.meal && !directTagFor(p.meal) ? [p.meal] : [])];
       for (const need of needs) {
         const key = need.toLowerCase();
         if (seen.has(key)) continue;
@@ -551,4 +569,11 @@ export function guestNeedLists(guest) {
     diets: uniq(list(g.diets)),
     note: String(g.needs || '').trim(),
   };
+}
+
+/** The note to show beside a row's chips (guestNeedLists): the guest's whole note, or '' only when the chips already say every part
+ *  of it. The invite writes `needs` as chips plus free text, so a note that merely CONTAINS a chip's word may say more. */
+export function noteBeyondChips(lists) {
+  const chips = new Set([...lists.allergies, ...lists.diets].map((x) => x.toLowerCase()));
+  return splitList(lists.note, /[,;\n]/).every((p) => chips.has(p.toLowerCase())) ? '' : lists.note;
 }

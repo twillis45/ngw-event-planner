@@ -4,11 +4,12 @@
 // lit key, all centered in one plate. This spec measures, in a real browser, at 1440x900, 1180x820, 820x1180 and 390x844, dark and light,
 // on a couples trip, a cookout and a wedding (made-up plans, ?neu=1), and on the three longest steps in the playbooks:
 //   1. the headline wraps to at most 3 lines (Range rects: the real line boxes, not height / line-height);
-//   2. the headline, the lines under it and the figure all share the headline's alignment (the board centers the plate);
+//   2. the headline, the lines under it and the figure all share the headline's alignment (the board centers the plate); the screen's name alone
+//      stands top-left inside the plate (owner 12/26/2026, "Keep new, update tests");
 //   3. exactly one lit key (isLitKey in fixtures.mjs: one definition, owner rulings 12/24/2026), and the keys sit in one row (stacked only where the width forces it at 390).
 // HERO_PHASE=before|after writes the numbers to review-artifacts/hero-copy/data/<phase>.json; HERO_SHOTS=<dir> writes the hero crops.
 import fs from 'node:fs';
-import { test, expect, settled, litKeyInPage, HERO_SEEDS as SEEDS } from './fixtures.mjs';
+import { test, expect, settled, litKeyInPage, screenNamePlace, nextNameInset, HERO_SEEDS as SEEDS } from './fixtures.mjs';
 
 const OUT = new URL('../review-artifacts/hero-copy/data/', import.meta.url).pathname; fs.mkdirSync(OUT, { recursive: true });
 const PHASE = process.env.HERO_PHASE || '';
@@ -36,7 +37,7 @@ const measure = (page) => litKeyInPage(page, (isLitKey) => {
   const tops = []; for (const r of rects) if (!tops.some((t) => Math.abs(t - r.top) < 3)) tops.push(r.top);
   const alignOf = (el) => getComputedStyle(el).textAlign.replace('start', 'left').replace('-webkit-', '');
   const askAlign = alignOf(a);
-  const skip = (el) => el.closest('button, a, .optlist, [role="list"], .neu-dn-line, .plan-lights, [data-plan-lights], .eyebrow-row, svg');
+  const skip = (el) => el.closest('button, a, .optlist, [role="list"], .neu-dn-line, .plan-lights, [data-plan-lights], .eyebrow-row, svg, h1.neu-screen-name'); // the screen's name has its own place (screenNamePlace)
   const leaves = []; const w = document.createTreeWalker(zone, NodeFilter.SHOW_TEXT); let n;
   const below = (node) => !!(a.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) && !a.contains(node);
   while ((n = w.nextNode())) { const t = n.textContent.trim(); const el = n.parentElement; if (!t || el === a || a.contains(el) || !below(n) || skip(el) || !el.getClientRects().length) continue;
@@ -59,6 +60,17 @@ for (const [name, ev] of Object.entries(SEEDS)) for (const theme of ['dark', 'li
     if (process.env.HERO_SHOTS) await page.screenshot({ path: process.env.HERO_SHOTS + `/${PHASE || 'run'}-${name}-${theme}-${vp.w}.png` });
     expect.soft(m.lines, `headline "${m.ask}" wraps to ${m.lines} lines at ${m.fs}px`).toBeLessThanOrEqual(3);
     expect.soft(m.off.map((l) => `${l.t} [${l.tag}] is ${l.align}`), `the headline is ${m.askAlign}; every line under it is too`).toEqual([]);
+    // owner 12/26/2026, "Keep new, update tests": the screen's name is top-left inside the plate (supersedes the 12/22 centered ruling);
+    // it is drawn on the rail stage (1180 and wider here) and nowhere else
+    const name_ = await screenNamePlace(page);
+    if (vp.w < 1180) expect.soft(name_, 'no screen name off the rail').toBeNull();
+    else {
+      const want = nextNameInset(vp);
+      expect.soft(name_, 'the screen name is drawn on the rail').not.toBeNull();
+      expect.soft(name_?.align, 'the screen name is left aligned').toBe('left');
+      expect.soft(Math.abs((name_?.x ?? NaN) - want.x), `the name starts at the plate's left inset (${name_?.x} vs ${want.x})`).toBeLessThanOrEqual(0.5);
+      expect.soft(Math.abs((name_?.y ?? NaN) - want.y), `the name stands at the plate's top inset (${name_?.y} vs ${want.y})`).toBeLessThanOrEqual(0.5);
+    }
     expect.soft(m.lit, `exactly one lit key (keys: ${m.keys.join(' | ')})`).toBe(1);
     if (vp.w > 390) expect.soft(m.keyRows, `the keys sit in one row (${m.keys.join(' | ')})`).toBeLessThanOrEqual(1);
   });

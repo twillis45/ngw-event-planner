@@ -11,6 +11,7 @@
 // it"). No fake AI, no invented data: everything shown comes off the event.
 import { useMemo, useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { BRAND } from '@app/lib/brand';
+import { splitList } from '@app/lib/splitList';
 import { haptic } from '@app/lib/feedback';
 import { recruitHref } from '@app/lib/acquisition';
 import PhotoStrip from './PhotoStrip.jsx';
@@ -380,7 +381,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
     const list = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);
     const al = list(r.allergens), di = list(r.diets), ac = list(r.access);
     const structured = new Set([...al, ...di, ...ac]);
-    const other = String(r.needs || '').split(',').map((x) => x.trim()).filter((x) => x && !structured.has(x)).join(', ');
+    const other = splitList(r.needs).filter((x) => !structured.has(x)).join(', ');
     setGuestName(r.guest_name || ''); setRsvp(r.rsvp || '');
     setMeal(MEALS.includes(r.meal) ? r.meal : '');
     setAllergensSel(al); setRulesSel(di); setAccessSel(ac); setNeedsOther(other);

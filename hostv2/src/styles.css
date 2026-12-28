@@ -8613,7 +8613,7 @@ html[data-kb] .create-submitbar{ bottom:calc(env(safe-area-inset-bottom, 0px) - 
 .vb2-ros li:first-child{ border-top:none; }
 /* FAMILY LINK (11/16/2026): the read-only plan's lists, in the invite paper's tone. */
 .fam-two{ display:grid; gap:var(--sp-3); grid-template-columns:1fr; }
-@media (min-width:600px){ .fam-two{ grid-template-columns:1fr 1fr; } }
+@media (min-width:601px){ .fam-two{ grid-template-columns:1fr 1fr; } }
 .fam-url{ margin:0; padding:var(--sp-2) var(--sp-3); border:1px solid var(--line-soft); border-radius:var(--r-md);
   font-size:var(--t-meta); color:var(--ink); overflow-wrap:anywhere; user-select:all; }
 .fam-list{ list-style:none; margin:var(--sp-2) 0 0; padding:0; text-align:left; }
@@ -8900,7 +8900,7 @@ html[data-kb] .create-submitbar{ bottom:calc(env(safe-area-inset-bottom, 0px) - 
 .photo-cell .photo-tile-btn{ border-radius:var(--r-md); border:1px solid var(--line-soft); }
 .photo-wall{ list-style:none; margin:0; padding:0; display:grid; gap:4px;
   grid-template-columns:repeat(3, minmax(0, 1fr)); border-radius:var(--r-md); overflow:hidden; }
-@media (min-width:600px){ .photo-wall{ grid-template-columns:repeat(4, minmax(0, 1fr)); } }
+@media (min-width:601px){ .photo-wall{ grid-template-columns:repeat(4, minmax(0, 1fr)); } }
 @media (min-width:960px){ .photo-wall{ grid-template-columns:repeat(5, minmax(0, 1fr)); } }
 .photo-tile{ min-width:0; }
 .photo-tile-btn{ position:relative; display:block; width:100%; aspect-ratio:1 / 1; padding:0; border:0;
@@ -10457,17 +10457,27 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
   background:none; border:0; border-radius:var(--r-sm); color:var(--ink); cursor:pointer; }
 .shell-menu:hover{ background:var(--steel-tint); }
 .shell-menu:focus-visible{ outline:2px solid var(--steel-soft); outline-offset:2px; }
-.stagewrap[data-shell="pane"] > .srail{ display:block; position:absolute; top:0; bottom:0; left:0; z-index:41; width:300px; max-width:85%; box-sizing:border-box;
+.stagewrap[data-shell="pane"] > .srail{ display:block; position:absolute; top:0; bottom:0; left:0; z-index:var(--neu-z-paneDrawer); width:300px; max-width:85%; box-sizing:border-box;
   overflow-y:auto; overscroll-behavior:contain; padding:calc(var(--sp-6) + env(safe-area-inset-top, 0px)) var(--sp-2) 40px max(var(--sp-2), env(safe-area-inset-left, 0px));
   background:var(--card); border-right:1px solid var(--line-soft); transform:translateX(-105%); visibility:hidden;
   transition:transform .3s var(--ease-out), visibility 0s linear .3s; }
 .stagewrap[data-shell="pane"][data-shellmenu="1"] > .srail{ transform:none; visibility:visible; transition:transform .3s var(--ease-out), visibility 0s; }
-.stagewrap[data-shell="pane"] > .shell-scrim{ display:none; position:absolute; inset:0; z-index:40; background:var(--scrim); }
+.stagewrap[data-shell="pane"] > .shell-scrim{ display:none; position:absolute; inset:0; z-index:var(--neu-z-paneScrim); background:var(--scrim); }
 .stagewrap[data-shell="pane"][data-shellmenu="1"] > .shell-scrim{ display:block; }
 @media (prefers-reduced-motion: reduce){ .stagewrap[data-shell="pane"] > .srail{ transition:none; } }
 
 /* Something is late: a dot on the menu button (owner 12/26/2026). And the side view's counts and its rows one tap down. */
 .stagewrap[data-shell="pane"] .shell-menu{ position:relative; }
+/* Under a full page the menu button shares the way back's line: menu first, then "Your plan", the page's key at the far end (owner 12/27/2026). The
+   page keeps the whole screen; only the button stands over it, so the bar's title and key, which belong to the page underneath, are hidden.
+   It stands down while any pop-up is over the page, the guest panel (drawn on the body) included: a pop-up owns the screen (review 12/27/2026). */
+body:not(:has(.gk-panelhost)) .stagewrap[data-shell="pane"]:has([data-guests-kit], [data-parts-kit]):not(:has(.sheet, .scrim, [aria-modal="true"]:not([data-guests-kit], [data-parts-kit]))) > .shell-panebar-top{ z-index:var(--neu-z-paneBar); background:none; border-color:transparent; box-shadow:none; pointer-events:none; }
+body:not(:has(.gk-panelhost)) .stagewrap[data-shell="pane"]:has([data-guests-kit], [data-parts-kit]):not(:has(.sheet, .scrim, [aria-modal="true"]:not([data-guests-kit], [data-parts-kit]))) > .shell-panebar-top > :not(.shell-menu){ visibility:hidden; }
+body:not(:has(.gk-panelhost)) .stagewrap[data-shell="pane"]:has([data-guests-kit], [data-parts-kit]):not(:has(.sheet, .scrim, [aria-modal="true"]:not([data-guests-kit], [data-parts-kit]))) > .shell-panebar-top > .shell-menu{ position:absolute; pointer-events:auto; background:var(--card);
+  top:calc(env(safe-area-inset-top, 0px) + var(--sp-1)); left:max(var(--sp-4), env(safe-area-inset-left, 0px)); }
+.stagewrap[data-shell="pane"] :is([data-guests-kit], [data-parts-kit]) :is(.view:not(.view .view) > .navbar, .gk-gdetail.pushedpane > .navbar){ left:calc(max(var(--sp-4), env(safe-area-inset-left, 0px)) + var(--tap-min) + var(--sp-2)); }
+/* a long page key stops short of the way back: the menu button, the gap, "Your plan" and the far margin are spoken for (review 12/27/2026) */
+.stagewrap[data-shell="pane"] :is([data-guests-kit], [data-parts-kit]) .tablet .action{ max-width:calc(100% - var(--sp-4) - var(--tap-min) - var(--sp-2) - var(--neu-sz-wayBackRoom) - var(--sp-2) - var(--sp-6)); }
 .shell-menu-dot{ position:absolute; top:var(--sp-2); right:var(--sp-2); width:var(--sp-2); height:var(--sp-2); border-radius:50%; background:var(--warn); }
 .shell-pane-plan{ display:block; font-weight:400; }
 .srail-n{ flex:none; margin-left:auto; color:var(--muted); font-size:var(--t-meta); }

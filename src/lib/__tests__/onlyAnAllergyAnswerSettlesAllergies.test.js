@@ -539,10 +539,13 @@ describe('(6th) a reply is a denial only when the whole of it is one; every othe
     expect(allergiesNoted({ ...noted, guests: [...noted.guests, yes('b', { needs: lead + 'kiwi' })] })).toBe(false);   // round 7: another guest's reply is his own
     expect(allergiesNoted({ ...noted, guests: [...noted.guests, yes('b', { needs: lead + 'mango' })] })).toBe(false);
   });
-  test('the label of a long reply is trimmed, and is the reply\'s own words', () => {
+  // Was "is trimmed" (ee4279625, 12/22/2026). The cut hid the allergen at the end of a long reply, so a reply is shown
+  // whole, once, under a headline that does not repeat it (owner approved 12/26/2026).
+  test('the label of a long reply is whole, and is the reply\'s own words', () => {
     const r = dietReopen({ ...one('severe allergy trigger when somebody cooks near her in the same kitchen with kiwi'), allergiesNoted: true }, null);
     expect(JSON.stringify(r)).toMatch(/Severe allergy trigger/);
-    expect(JSON.stringify(r)).not.toMatch(/kitchen with kiwi/);
+    expect(JSON.stringify(r)).toMatch(/kitchen with kiwi/);
+    expect(r.title).toBe('Guest a sent a food note.');
   });
 });
 

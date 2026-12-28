@@ -348,3 +348,31 @@ test('820x1180 and 1440x900: the More sheet floats off the foot of the screen (n
     await page.reload(); 
   }
 });
+
+// ── THE TWO PANES ARE THE PLATES, UPRIGHT (12/26/2026): the column rule's page-scroller recipe (neu-panel-top.css) matched every .view, so the frame round
+// the two panes and the views inside them each drew a plate: plates in plates, a cut search box, and under a filter the names printed over "No reply".
+for (const theme of ['dark', 'light']) test(`the two panes are the only plates and no row prints over itself, filtered, 820 ${theme}`, async ({ page }) => {
+  await boot(page, 820, 1180, theme);
+  await page.locator('[data-guests-kit] button').filter({ hasText: /no reply/i }).first().click();
+  await expect(page.locator('[data-guests-kit]')).toContainText('haven’t replied');
+  const m = await page.evaluate(() => {
+    const kit = document.querySelector('[data-guests-kit="guests"]');
+    const panes = [...kit.querySelectorAll('[data-gp-pane]')];
+    const raised = (e) => { const s = getComputedStyle(e).boxShadow; return s !== 'none' && s.split(/,(?![^()]*\))/).some((l) => !l.includes('inset')); };
+    const around = panes.flatMap((p) => { const out = []; for (let a = p.parentElement; a && a !== kit; a = a.parentElement) if (raised(a)) out.push(a.className); return out; });
+    const viewsInside = panes.flatMap((p) => [...p.querySelectorAll('.view')].filter(raised).map((v) => v.className));
+    // every run of words in a pane: no two of different elements overlap
+    const runs = []; for (const p of panes) { const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+      for (let t = w.nextNode(); t; t = w.nextNode()) { if (!t.textContent.trim() || t.parentElement.closest('.acts') || getComputedStyle(t.parentElement).visibility === 'hidden') continue; const g = document.createRange(); g.selectNodeContents(t); for (const r of g.getClientRects()) if (r.width && r.height) runs.push({ el: t.parentElement, r, t: t.textContent.trim().slice(0, 20) }); } }
+    const over = []; for (let i = 0; i < runs.length; i++) for (let j = i + 1; j < runs.length; j++) { const a = runs[i], b = runs[j]; if (a.el === b.el) continue;
+      if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 1 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > Math.min(a.r.height, b.r.height) / 2) over.push(a.t + ' / ' + b.t); }
+    const find = kit.querySelector('input.neu-g-find'); const room = find.closest('[data-gp-list]');
+    return { panes: panes.length, runs: runs.length, around, viewsInside, over, find: Math.round(find.getBoundingClientRect().width), room: Math.round(room.getBoundingClientRect().width) };
+  });
+  expect(m.panes, 'the premise: two panes').toBe(2);
+  expect(m.runs, 'the premise: words were read').toBeGreaterThan(0);
+  expect(m.around, 'no plate round a pane').toEqual([]);
+  expect(m.viewsInside, 'no plate inside a pane').toEqual([]);
+  expect(m.over, 'no words over other words').toEqual([]);
+  expect(m.find, 'the search box takes the list’s width').toBe(m.room);
+});

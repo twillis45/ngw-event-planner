@@ -66,9 +66,9 @@ test('the reopen card says which kind it is, allergies first and marked', () => 
     { id: 'b', name: 'Kim', rsvp: 'yes', allergens: ['Shellfish', 'Peanut'] },
   ] };
   const r = dietReopen(e, null);
-  // Only the diets were noted on this plan, so the card does not say the allergies were (12/22/2026); with the allergies' own word it does.
+  // A new allergy is reported as one, whatever was noted before (owner, 12/27/2026: "Always say it"; was "Allergies were noted").
   expect(r.line).toMatch(/^A guest reported an allergy\./);
-  expect(dietReopen({ ...e, allergiesNoted: true }, null).line).toMatch(/^Allergies were noted\./);
+  expect(dietReopen({ ...e, allergiesNoted: true }, null).line).toMatch(/^A guest reported an allergy\./);
   expect(r.chips.map((c) => c.label)).toEqual(['Nut allergy', 'Shellfish allergy', 'Vegetarian']);
   expect(r.chips.filter((c) => c.allergy).map((c) => c.label)).toEqual(['Nut allergy', 'Shellfish allergy']);
   const dietOnly = dietReopen({ id: 'e', dietaryNoted: true, dietaryNotedTags: [], guests: [{ id: 'a', name: 'Sam', rsvp: 'yes', diets: ['Vegetarian'] }] }, null);

@@ -1,6 +1,6 @@
 // ─── SHARED BY everyStatusDotIsADome.spec.mjs AND scripts/dotSideBySide.mjs: the seeded plan, how to reach each scene, and how to find every status dot ───
 import fs from 'node:fs';
-import { expect, openSectionByName } from './fixtures.mjs';
+import { expect, goToStage, openSectionByName } from './fixtures.mjs';
 import { bootDay } from './theDayParityFixture.mjs';
 
 export { openSectionByName };
@@ -23,9 +23,9 @@ export const open = async (page, vp, theme, event = EVENT) => {
   const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();
   await page.waitForTimeout(300);
 };
-export const toPlan = async (page, vp) => {
-  if (vp.width >= 1024) await page.locator('[data-shell-place="plan"]').first().click();
-  else await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click();
+// goToStage reads which navigation is up (tabs, or the side view's places: an upright iPad has no dock, owner 12/26/2026), so no width is assumed here.
+export const toPlan = async (page) => {
+  await goToStage(page, 'Your plan');
   await page.waitForTimeout(700);
 };
 
@@ -81,9 +81,11 @@ export const collect = (extra = []) => {
     if (!pseudo) box = { x: r.x, y: r.y, w: r.width, h: r.height };
     else if (cs.position === 'absolute' && parseFloat(cs.width) > 0) {
       const w = parseFloat(cs.width), h = parseFloat(cs.height); const top = parseFloat(cs.top);
-      const x = cs.right !== 'auto' ? r.left + el.clientLeft + el.clientWidth - parseFloat(cs.right) - w - parseFloat(cs.marginRight) : r.left + el.clientLeft + parseFloat(cs.left) + parseFloat(cs.marginLeft);
+      const x = cs.right !== 'auto' ? r.right - parseFloat(getComputedStyle(el).borderRightWidth) - parseFloat(cs.right) - w - parseFloat(cs.marginRight) : r.left + el.clientLeft + parseFloat(cs.left) + parseFloat(cs.marginLeft);
       const m = new DOMMatrix(cs.transform);   // a dot centered with translate(-50%) is drawn that far off its offsets; its margin pushes it off them too
-      box = { x: x + m.e, y: r.top + el.clientTop + top + parseFloat(cs.marginTop) + m.f, w, h };
+      // the browser paints a box this small on whole CSS px, then moves it by its transform: a crop at the layout's own fraction of a px samples the tile
+      // where the rim should be (a tile 71.7px wide put its open dot's crop 0.7px off the painted dot; 12/27/2026)
+      box = { x: Math.round(x) + m.e, y: Math.round(r.top + el.clientTop + top + parseFloat(cs.marginTop)) + m.f, w, h };
     }
     // a sheet or a plate can sit over a dot that is still in the page: only a dot the eye can reach (the topmost thing at its center) is read from pixels
     const hit = !!box && (() => { const t = document.elementFromPoint(box.x + box.w / 2, box.y + box.h / 2); return !!t && (t === el || el.contains(t)); })();

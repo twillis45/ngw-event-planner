@@ -9,6 +9,7 @@
 import { test, expect } from '@playwright/test';
 import { settled, dateIn, openShellMenu } from './fixtures.mjs';
 import { STATUS } from '../src/statusLegend.js';
+import { PASS_DOOR, SIDEBAR_DOORS } from '../src/planDoorIds.js';
 
 const g = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email: 'g' + n + '@example.com' });
 const COOKOUT = { id: 'e2e-plan-list', name: 'Winter Cookout', type: 'Cookout', createdAt: '2026-10-01', date: dateIn(20), startTime: '15:00', startTimeSource: 'host',
@@ -31,7 +32,9 @@ const boot = async (browser, ev, vp, theme) => {
   return { ctx, page };
 };
 
-const PAGE_BTN = '.board[data-shell-view="plan"] [data-yp-group]:not([aria-label="The One-Event Pass"]) .yp-row';
+// Owner 12/26/2026, "Build the compact grid": beside the sidebar the page draws no key for a door the sidebar already has (SIDEBAR_DOORS), and the
+// Pass is the More group's last door there (it was its own row). The rail's tiles are unchanged; the Pass is still not one of them.
+const PAGE_BTN = '.board[data-shell-view="plan"] [data-yp-group]:not([aria-label="The One-Event Pass"]) .yp-row:not([data-yp-section="' + PASS_DOOR + '"])';
 const RAIL_SCOPE = '.srail .srail-g:has(.srail-prog)';
 const RAIL_BTN = RAIL_SCOPE + ' > .srail-row';
 
@@ -61,7 +64,8 @@ const read = async (page, where) => {
   return raw;
 };
 
-const same = (rail, pg, ctx) => {
+const same = (tiles, pg, ctx) => {
+  const rail = { heads: tiles.heads, doors: tiles.doors.filter((d) => !SIDEBAR_DOORS.includes(d.id)) };
   expect(rail.doors.map((d) => d.id), ctx + ': same doors, same order').toEqual(pg.doors.map((d) => d.id));
   expect(rail.doors.map((d) => d.key), ctx + ': same one-word keys').toEqual(pg.doors.map((d) => d.key));
   expect(rail.doors.map((d) => d.label), ctx + ': same full labels').toEqual(pg.doors.map((d) => d.label));
@@ -145,7 +149,10 @@ for (const vp of VPS) test(`${vp.width}x${vp.height}: every extra door is there 
   const pg = await read(page, 'page');
   for (const list of [rail, pg]) {
     expect(list.doors.some((d) => d.id === 'more'), 'no More tile').toBe(false);
-    expect(list.doors.map((d) => d.id), 'every extra door is present, after the others').toEqual(expect.arrayContaining(EXTRAS));
+    // the page beside the sidebar leaves the sidebar's own doors to the sidebar (owner 12/26/2026)
+    const want = list === pg ? EXTRAS.filter((x) => !SIDEBAR_DOORS.includes(x)) : EXTRAS;
+    expect(list.doors.map((d) => d.id), 'every extra door is present, after the others').toEqual(expect.arrayContaining(want));
+    if (list === pg) expect(list.doors.filter((d) => SIDEBAR_DOORS.includes(d.id)), 'not drawn again beside the sidebar').toEqual([]);
     expect(list.doors.findIndex((d) => d.id === 'meaning'), 'the extras come last').toBeGreaterThan(list.doors.findIndex((d) => d.id === 'split'));
   }
   expect(await page.locator('[data-yp-more]').count()).toBe(0);
@@ -177,7 +184,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 820, height: 1180 }]) {
     await expect(wide.page.locator(PAGE_BTN).first()).toBeVisible({ timeout: 10_000 });
     await wide.page.waitForTimeout(400);
     const w = (await read(wide.page, 'page')).doors.map((d) => d.key);
-    expect(open.slice(0, -1).map((d) => d.key), 'open, it is the wide list').toEqual(w);
+    expect(open.slice(0, -1).filter((d) => !SIDEBAR_DOORS.includes(d.id)).map((d) => d.key), 'open, it is the wide list').toEqual(w);
     await pg.keyboard.press('Escape');
     await expect(more).toHaveAttribute('aria-expanded', 'false');
     await expect(more).toBeFocused();

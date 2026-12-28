@@ -20,6 +20,9 @@
 import { test, expect } from './fixtures.mjs';
 import fs from 'node:fs';
 import { EVENT, AT, open, toPlan } from './dotDomeFixture.mjs';
+import { SIDEBAR_DOORS } from '../src/planDoorIds.js';
+
+const TOK = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8'));
 
 const HUE_TOL = 8;   // degrees; the dot is #F0A12E (36.5) and the ring #B06400 (35.5) on light, #E3A54A (37.1) on dark
 const VPS = [{ name: 'D', width: 1440, height: 900 }, { name: 'T', width: 820, height: 1180 }, { name: 'P', width: 390, height: 844 }];
@@ -116,7 +119,9 @@ for (const theme of ['dark', 'light']) for (const vp of VPS) for (const type of 
     // 5. nothing else changed
     const others = got.tiles.filter((t) => t.state !== 'needs' && !t.selected && t.icon).map((t) => ({ kind: t.kind, state: t.state, name: t.name, icon: t.icon, labels: t.labels.map((l) => l.color) }));
     if (process.env.AMBER_RECORD) { base[key] = others; fs.writeFileSync(BASE, JSON.stringify(base)); }
-    else if (base[key]) expect.soft(others, `${key}: done, open and next-up tiles draw as before`).toEqual(base[key]);
+    // Owner 12/26/2026, "Build the compact grid": beside the sidebar (1024 and up) Your plan draws no key for a door the sidebar has, so the
+    // recorded row for that key is not expected there. Every other recorded tile still is.
+    else if (base[key]) expect.soft(others, `${key}: done, open and next-up tiles draw as before`).toEqual(base[key].filter((t) => !(vp.width >= TOK.size.bxMin && t.kind === 'plan' && SIDEBAR_DOORS.includes(t.name))));
     if (process.env.AMBERINK_ALL) console.log('AMBERINK_ALL', JSON.stringify({ key, ratios: Object.fromEntries(Object.entries(got.inks).map(([k, c]) => [k, r1(ratio(c, amber[0].face))])), inks: got.inks }));
     console.log('AMBERINK', JSON.stringify({ key, ink: got.ink, textOn: got.textOn, rows }));
     await ctx.close();

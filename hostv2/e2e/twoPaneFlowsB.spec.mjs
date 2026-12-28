@@ -5,7 +5,7 @@
 // one lit key, nothing covered), that every control is 44px, and that a tap in one pane answers in the other and writes the plan.
 // Every screen is saved to review-shots/desk-bxb/ to be read. Made-up plan only (@example.com, 555 numbers).
 import fs from 'node:fs';
-import { test, expect, settled, dateIn, openPartMore } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openPartMore, railColumns } from './fixtures.mjs';
 import { neuAudit } from './neumorphismStandards.mjs';
 
 const TOK = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8'));
@@ -183,10 +183,14 @@ for (const vp of VIEWPORTS) {
       const card = page.locator('.sheet > .sheet-body').first();
       await expect(card).toBeVisible({ timeout: 10_000 });
       const [c, l] = [await rect(card), await rect(list)];                                            // owner 12/12: the page, then the card
-      expect(Math.abs(c.width - l.width), 'equal columns').toBeLessThanOrEqual(3);
+      const col = await railColumns(page, vp.width);   // owner 12/26/2026, "Keep new, update tests": the column rule's widths (fixtures.mjs)
+      expect(Math.abs(l.width - col.first), 'the list plate width (' + l.width + ' vs ' + col.first + ')').toBeLessThanOrEqual(0.5);
+      expect(Math.abs(c.width - col.second), 'the card width (' + c.width + ' vs ' + col.second + ')').toBeLessThanOrEqual(0.5);
+      expect(Math.abs(l.left - col.left) + Math.abs(c.right - col.right), 'the two plates fill the frame').toBeLessThanOrEqual(0.5);
       expect(Math.round(c.left - l.right), 'the gap').toBe(TOK.space.gapWide);
       // the plates keep the stage's padding, as the sidebar does (neuTokens space.stageX / stageY; stageXIL on every side of a landscape iPad)
-      const padX = vp.width === 1440 ? TOK.space.stageX : TOK.space.stageXIL, padY = vp.width === 1440 ? TOK.space.stageY : TOK.space.stageXIL;
+      // the right margin is stageY under the column rule (owner 12/26/2026); top and bottom are unchanged
+      const padX = TOK.space.stageY, padY = vp.width === 1440 ? TOK.space.stageY : TOK.space.stageXIL;
       expect(Math.round(vp.width - c.right), 'the right margin is the stage’s right padding').toBe(padX);
       expect([Math.round(c.top), Math.round(vp.height - c.bottom)], 'the plates keep the stage’s top and bottom padding').toEqual([padY, padY]);
       expect(Math.abs(c.top - l.top) + Math.abs(c.bottom - l.bottom), 'the plates start and end together').toBeLessThanOrEqual(2);
@@ -214,11 +218,11 @@ for (const vp of VIEWPORTS) {
 // ─── HIRING ON A WINDOW WIDER THAN THE STAGE (owner's Mac, window ≈ 2560; 12/21/2026) ──────────────────────────────────────────────────────
 // The stage is capped at stageMax and centered; the list pane is fixed to the window, the vendor card is absolute inside the stage. Above stageMax the card
 // used window coordinates inside the stage, so it was narrower than the list (250px at 2560), and the Next step board showed through beside it.
-// Opened from the sidebar after booting into Next step, as a host does: the card's width is the list's, it ends at the stage's right side less the stage's side gap, and nothing
+// Opened from the sidebar after booting into Next step, as a host does: the list is the column rule's first plate (owner 12/26/2026), the card takes the rest and ends at the stage's right side less the column inset, and nothing
 // between the list and the card's right edge is the board.
 const WIDE = [{ name: '1728x1000', width: 1728, height: 1000 }, { name: '2000x1125', width: 2000, height: 1125 }, { name: '2560x1440', width: 2560, height: 1440 }];
 for (const vp of WIDE) {
-  test('People you’re hiring above the stage cap: the card is the list’s width, ends at the stage’s side, and nothing shows through, ' + vp.name, async ({ page }) => {
+  test('People you’re hiring above the stage cap: the card takes the rest after the list, ends at the stage’s side, and nothing shows through, ' + vp.name, async ({ page }) => {
     await boot(page, vp);
     await expect(page.locator('.sheet')).toHaveCount(0);                                             // opened FROM Next step, not booted into Hiring
     await open(page, /People you’re hiring/);
@@ -226,8 +230,10 @@ for (const vp of WIDE) {
     await expect(card).toBeVisible({ timeout: 10_000 });
     const part = page.locator('.gk-part[data-beside]');
     const [c, l, p, s, stage] = [await rect(card), await rect(part.locator('> .tablet')), await rect(part), await rect(page.locator('.sheet').first()), await rect(page.locator('.stagewrap').first())];
-    expect(Math.abs(c.width - l.width), 'the card is as wide as the list plate (' + Math.round(c.width) + ' vs ' + Math.round(l.width) + ')').toBeLessThanOrEqual(3);
-    expect(Math.abs((stage.right - TOK.space.stageX) - c.right), 'the card ends at the stage’s right side less the stage’s side gap').toBeLessThanOrEqual(1);
+    // the list is the first column and the card takes the rest of the stage (owner 12/26/2026, "Keep new, update tests": the column rule)
+    expect(Math.abs(l.width - TOK.size.colMain), 'the list plate is the first column (' + l.width + ' vs ' + TOK.size.colMain + ')').toBeLessThanOrEqual(0.5);
+    expect(Math.abs(c.left - l.right - TOK.space.gapWide), 'the card starts the column gap after the list (' + (c.left - l.right) + ')').toBeLessThanOrEqual(0.5);
+    expect(Math.abs((stage.right - TOK.space.stageY) - c.right), 'the card ends at the stage’s right side less the column inset').toBeLessThanOrEqual(1);
     const hits = await page.evaluate(({ x0, x1, y0, y1 }) => {
       const bad = [];
       for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) {

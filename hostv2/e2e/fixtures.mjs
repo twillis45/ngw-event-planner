@@ -1411,3 +1411,54 @@ const SEEDS = {
 };
   return SEEDS;
 })();
+
+// ─── THE SCREEN NAME'S PLACE ON NEXT STEP (owner 12/26/2026, "Keep new, update tests": top-left inside the plate; supersedes the 12/22 centered ruling) ───
+// src/neu-dn.css: the name stands space.pad under the plate's top and at the plate's own left padding (space.dnPlateXD at 1280 and wider,
+// space.dnPlateXIL below). One plate sets its own side padding: the typed-answer plate on a sideways phone (neu-vp-shell.css, 16px).
+// Read here once for theHeroPlateIsCenteredAndNeverOverprints and theHeroHeadlineIsShort.
+// On a phone turned sideways the name stands space.dnTopIL under the plate's top, not space.pad: that plate is one screen tall and the padding pushed
+// the question's key off it (b5a3041ba). Owner 12/26/2026, "Accept tighter spacing".
+const SPACE = JSON.parse(readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8')).space;
+const SIDEWAYS_EDITOR_PAD = 16;
+export const nextNameInset = (vp, typedAnswer = false) => ({ x: vp.w >= 1280 ? SPACE.dnPlateXD : (typedAnswer && vp.h < 500 ? SIDEWAYS_EDITOR_PAD : SPACE.dnPlateXIL), y: vp.h < 500 ? SPACE.dnTopIL : SPACE.pad });
+// where the drawn name stands inside its plate; null when no name is drawn
+export const screenNamePlace = (page) => page.evaluate(() => {
+  const el = document.querySelector('h1.neu-screen-name');
+  if (!el || !el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') return null;
+  const p = el.closest('.escreen').getBoundingClientRect(); const r = document.createRange(); r.selectNodeContents(el);
+  return { x: r.getBoundingClientRect().left - p.left, y: el.getBoundingClientRect().top - p.top, align: getComputedStyle(el).textAlign.replace('start', 'left') };
+});
+
+// ─── THE TWO COLUMNS BESIDE THE SIDEBAR (owner 12/25/2026 column rule; 12/26/2026, "Keep new, update tests") ───
+// src/neu-panel-top.css: the frame starts space.stageY past the sidebar and ends space.stageY from the window; the first plate is the smaller of
+// size.colMain and half the frame less space.gapWide, and the second takes the rest. Specs that measure two plates read their edges and widths here.
+const TOKENS = JSON.parse(readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8'));
+export const railColumns = async (page, windowWidth) => {
+  const sidebarRight = await page.locator('.srail').first().evaluate((el) => el.getBoundingClientRect().right);
+  const left = sidebarRight + TOKENS.space.stageY, right = windowWidth - TOKENS.space.stageY;
+  const first = Math.min(TOKENS.size.colMain, (right - left - TOKENS.space.gapWide) / 2);
+  return { left, right, first, second: right - left - TOKENS.space.gapWide - first };
+};
+
+// ─── WHAT IS PAINTED OF A CONTROL (one reader: aNoticeRaisedInASheetSitsInTheSheet, thePhoneFixes) ───
+// A control's box cut by every box around it that clips. A position:fixed box is painted outside those boxes, so they do not cut it (unless one
+// of them holds fixed boxes: a transform, filter, perspective or containment). Run `await page.evaluate(installVisibleBox)`, then call
+// window.ngwVisibleBox(el) in the page: { l, r, t, b }.
+export const installVisibleBox = () => {
+  window.ngwVisibleBox = (c) => {
+    const own = c.getBoundingClientRect();
+    const box = { l: own.left, r: own.right, t: own.top, b: own.bottom };
+    let free = getComputedStyle(c).position === 'fixed';
+    for (let p = c.parentElement; p && p !== document.body; p = p.parentElement) {
+      const cs = getComputedStyle(p);
+      const holds = cs.transform !== 'none' || cs.filter !== 'none' || cs.perspective !== 'none' || /paint|layout|strict|content/.test(cs.contain);
+      if (free && !holds) continue;
+      free = cs.position === 'fixed';
+      if (/(auto|scroll|hidden|clip)/.test(cs.overflow + cs.overflowY + cs.overflowX)) {
+        const q = p.getBoundingClientRect();
+        box.l = Math.max(box.l, q.left); box.r = Math.min(box.r, q.right); box.t = Math.max(box.t, q.top); box.b = Math.min(box.b, q.bottom);
+      }
+    }
+    return box;
+  };
+};

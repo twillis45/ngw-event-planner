@@ -49,6 +49,8 @@ const firstPlate = (stage) => {
    plate's right edge) because a plate's right end is where its own controls live (Your money's The well / Line by line, the lit key); the name's line is
    ours. It stays in the page where it is; a transform walks it there, so nothing is re-parented. */
 const DOT = '.view > .ltrow :is(.ic, button)';
+/* a size of the depth look, read where theme.js sets it (neuTokens.json), so the seats move with the stylesheets' own steps */
+const tok = (stage, name) => parseFloat(getComputedStyle(stage).getPropertyValue(name)) || 0;
 /* A header row a page lays out itself (data-sn-skip on its .ltrow: the flights step row, then the menu at its right end) keeps its own order and places; walking
    its controls to the name's line stacked the step pill and the menu on one spot and put both under Compare's side panel. */
 const seatDots = (stage, host, nameEl) => {
@@ -60,9 +62,10 @@ const seatDots = (stage, host, nameEl) => {
     const r = d.getBoundingClientRect(); if (r.width < 4) continue;
     const hr = host.getBoundingClientRect(); const nr = nameEl.getBoundingClientRect();
     const mid = nr.top + nr.height / 2;
-    const top = Math.max(hr.top + 6, mid - r.height / 2);
-    const left = Math.min(nr.right + 4 + used, hr.right - 6 - r.width);
-    used += r.width + 4;
+    const inset = tok(stage, '--neu-sp-gapRow'); const gap = tok(stage, '--neu-sp-gapKey');
+    const top = Math.max(hr.top + inset, mid - r.height / 2);
+    const left = Math.min(nr.right + gap + used, hr.right - inset - r.width);
+    used += r.width + gap;
     d.style.transform = `translate(${Math.round(left - r.left)}px, ${Math.round(top - r.top)}px)`;
   }
 };
@@ -101,7 +104,7 @@ const clearUnderLine = (stage, host, nameEl) => {
   if (under) host.style.setProperty('--sn-under', Math.ceil(under) + 'px');
 };
 
-const clearHost = (h) => { h.removeAttribute('data-sn-host'); h.style.removeProperty('--sn-pt'); h.style.removeProperty('--sn-top'); h.style.removeProperty('--sn-left'); h.style.removeProperty('--sn-line'); h.style.removeProperty('--sn-under'); if (h.hasAttribute('data-sn-pos')) { h.style.removeProperty('position'); h.removeAttribute('data-sn-pos'); } };
+const clearHost = (h) => { h.removeAttribute('data-sn-host'); h.style.removeProperty('--sn-pt'); h.style.removeProperty('--sn-top'); h.style.removeProperty('--sn-left'); h.style.removeProperty('--sn-line'); h.style.removeProperty('--sn-under'); h.style.removeProperty('--sn-prog'); if (h.hasAttribute('data-sn-pos')) { h.style.removeProperty('position'); h.removeAttribute('data-sn-pos'); } };
 
 /* one name, once: a plate that already opens with an eyebrow saying the same words ("Your checklist · checked off", "Who sits where · seated so far")
    keeps only what the eyebrow adds ("Checked off", "Seated so far"); an eyebrow that is only the name is hidden. Same rule on every screen. */
@@ -132,18 +135,23 @@ const KICK = '.gk-part .view > .neu-dt-kick';
 const seatProg = (stage, host, nameEl) => {
   const kicks = [...stage.querySelectorAll(KICK)];
   for (const k of kicks) { k.style.removeProperty('transform'); k.style.removeProperty('width'); k.removeAttribute('data-sn-kick-off'); }
-  const kick = kicks.find((k) => k.scrollHeight > 4 || k.getBoundingClientRect().width > 4);
+  // a page whose card under the line opens with the same words marks its line (data-sn-said), and the line is left off at every rail size (Venue printed
+  // them twice at 1024x768; 12/26/2026). Nothing is asked of the hit test: it read a line scrolled off screen as covered, and a resize then took its row back.
+  for (const k of kicks) if (k.hasAttribute('data-sn-said')) k.setAttribute('data-sn-kick-off', '');
+  const kick = kicks.find((k) => !k.hasAttribute('data-sn-kick-off') && (k.scrollHeight > 4 || k.getBoundingClientRect().width > 4));
   if (!kick || !nameEl || !host.closest('.gk-part')) { host.removeAttribute('data-sn-has-prog'); return; }
   host.setAttribute('data-sn-has-prog', '');
   const hr = host.getBoundingClientRect(); const nr = nameEl.getBoundingClientRect(); const kr = kick.getBoundingClientRect();
-  const pad = parseFloat(host.style.getPropertyValue('--sn-left')) || 16;
-  kick.style.width = Math.max(120, Math.min(380, Math.round(hr.width - 2 * pad))) + "px";
-  kick.style.transform = `translate(${Math.round(hr.left + pad - kr.left)}px, ${Math.round(nr.bottom + 8 - kr.top)}px)`;
-  // where the page's two panes cover the line (the wide two-pane Venue), it was never visible there: leave it off and give its row back
-  const kk = kick.getBoundingClientRect(); const hit = document.elementFromPoint(kk.left + 12, kk.top + 6);
-  const off = !hit || !kick.contains(hit);
-  kick.toggleAttribute('data-sn-kick-off', off);
-  if (off) { kick.style.removeProperty('transform'); host.removeAttribute('data-sn-has-prog'); }
+  const pad = parseFloat(host.style.getPropertyValue('--sn-left'));
+  kick.style.width = Math.min(tok(stage, '--neu-sz-progMax'), Math.round(hr.width - 2 * pad)) + 'px';
+  // the row is collapsed to no height, so its words and lights are drawn above and below its own box: what goes one gap under the name is what is DRAWN
+  const drawn = [...kick.children].map((c) => c.getBoundingClientRect());
+  const drawnTop = Math.min(...drawn.map((r) => r.top));
+  // one gap under the name, and under the menu and add keys where their tap row reaches lower than that gap (the ⋯ sat over the line's words)
+  const top = Math.max(nr.bottom + tok(stage, '--neu-sp-gapTight'), ...[...stage.querySelectorAll(DOT)].map((d) => d.getBoundingClientRect()).filter((r) => r.width >= 4).map((r) => r.bottom));
+  kick.style.transform = `translate(${Math.round(hr.left + pad - kr.left)}px, ${Math.round(top - drawnTop)}px)`;
+  // the room the plate gives the line under the name: where it was seated plus what it draws
+  host.style.setProperty('--sn-prog', Math.ceil(top - nr.bottom + Math.max(...drawn.map((r) => r.bottom)) - drawnTop) + 'px');
 };
 
 let queued = 0;
@@ -154,16 +162,25 @@ const run = () => {
   const olds = [...document.querySelectorAll('[' + MARK + ']')];
   const rail = stage && stage.querySelector('.srail');
   const sheetOwn = stage && [...stage.querySelectorAll('#sheet-title')].some(shown);
+  // a sheet is never the page's plate: under one, the name and the progress line stay where they stand (12/26/2026)
+  if (stage && rail && shown(rail) && !sheetOwn && stage.querySelector('.gk-sheet')) return;
   clearLineEnd();
   if (!stage || !rail || !shown(rail) || sheetOwn) { olds.forEach((o) => o.remove()); document.querySelectorAll('[data-sn-host]').forEach(clearHost); last = null; if (stage) seatDots(stage, null); return; }
   const name = nameOf(stage);
-  const plate = name ? (stage.querySelector('.gk[data-guests-kit] .view[data-view="updates"]') || [...stage.querySelectorAll('section[data-neu-day-preview] > .neu-day-plate')].find(shown) || [...stage.querySelectorAll('.board[data-shell-view="next"] > .hero > .escreen')].find(shown) || firstPlate(stage)) : null;
+  // a part page is up: The Day's and Next step's own plates behind it are not the screen, though they still measure as shown (names went to them; 12/26/2026)
+  const covered = !!stage.querySelector('.gk');
+  // a part page she has scrolled keeps the plate it has: its top is off screen, not covered, and the hit test would hand the name to a lower plate
+  const held = [...stage.querySelectorAll('.gk-part [data-sn-host]')].find((e) => { for (let p = e; p && p !== stage; p = p.parentElement) if (p.scrollTop > 0) return e.getClientRects().length > 0; return false; });
+  const plate = name ? (held || stage.querySelector('.gk[data-guests-kit] .view[data-view="updates"]') || [...stage.querySelectorAll('section[data-neu-day-preview] > .neu-day-plate')].find((e) => !covered && shown(e)) || [...stage.querySelectorAll('.board[data-shell-view="next"] > .hero > .escreen')].find((e) => !covered && shown(e)) || firstPlate(stage)) : null;
   const host = name ? (plate || [...stage.querySelectorAll('.view > .partpage .neu-vp-step')].find(shown) || stage.querySelector('.view > .partpage') || stage.querySelector('section.neu-af') || stage.querySelector('.app .content > section') || null) : null;
   if (!host) { olds.forEach((o) => o.remove()); document.querySelectorAll('[data-sn-host]').forEach(clearHost); last = null; return; }
   let mine = null;
   for (const o of olds) { if (!mine && o.parentElement === host) mine = o; else o.remove(); }
   for (const h of document.querySelectorAll('[data-sn-host]')) if (h !== host) clearHost(h);
-  // read the plate's own padding with our shift off, then shift its content down one line
+  // read the plate's own padding with our shift off, then shift its content down one line. With the shift off the page is shorter, and a scroller at its
+  // foot would be left one row up (a 28px jump after a resize; 12/26/2026): put each one back where it stood.
+  const scrolled = [];
+  for (let e = host; e; e = e.parentElement) if (e.scrollTop) scrolled.push([e, e.scrollTop]);
   host.removeAttribute('data-sn-host');
   const cs = getComputedStyle(host);
   const pt = parseFloat(cs.paddingTop) || 0; const pl = parseFloat(cs.paddingLeft) || 0;
@@ -179,6 +196,7 @@ const run = () => {
     host.appendChild(mine);
   }
   if (mine.textContent !== name) mine.textContent = name;
+  for (const [e, y] of scrolled) e.scrollTop = y;
   // where the name's foot is for the plate's content: its own drawn height, plus whatever the first row pulls itself up by (The Day's Sample mark)
   const pull = host.firstElementChild === mine ? 0 : Math.max(0, -parseFloat(getComputedStyle(host.firstElementChild).marginTop) || 0);
   host.style.setProperty('--sn-line', mine.offsetHeight + pull + 'px');

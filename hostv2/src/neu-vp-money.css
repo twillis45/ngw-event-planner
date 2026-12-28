@@ -49,7 +49,7 @@
 [data-neu] .neu-vp-cols .neu-moneywell{ margin:0; gap:var(--neu-sp-stack); }
 [data-neu] .neu-vp-cols .neu-well-views{ margin:0 0 var(--neu-sp-gap); }
 [data-neu] .neu-vp-wellrow{ --neu-wq-gutter:var(--neu-sp-stack); display:grid; grid-template-columns:var(--neu-sz-wellW) minmax(0, 1fr); gap:var(--neu-sp-stack) var(--neu-wq-gutter); align-items:stretch; }
-@media (min-width:600px){ [data-neu] .neu-vp-wellrow{ --neu-wq-gutter:calc(var(--neu-sp-gapWays) + var(--neu-sp-gapTight)); } }   /* the gutter holds the turned budget label (gapWays wide) and 8px of air before the legend or the way-back keys */
+@media (min-width:601px){ [data-neu] .neu-vp-wellrow{ --neu-wq-gutter:calc(var(--neu-sp-gapWays) + var(--neu-sp-gapTight)); } }   /* the gutter holds the turned budget label (gapWays wide) and 8px of air before the legend or the way-back keys */
 [data-neu][data-neu] .neu-vp-wellrow .neu-wq{ width:var(--neu-sz-wellW); height:var(--neu-sz-wellH); border-radius:var(--neu-r-tray); }
 [data-neu][data-neu] .neu-vp-wellrow .neu-wq-in, [data-neu][data-neu] .neu-vp-wellrow .neu-wq-shade{ border-radius:var(--neu-r-tray); }
 [data-neu] .neu-vp-cols .neu-well-views .neu-wv{ min-height:var(--neu-sz-tap); }
@@ -62,16 +62,21 @@
 [data-neu] .neu-vp-leg-l{ font-size:var(--neu-ty-label); line-height:1.4; color:var(--neu-c-muted); }
 [data-neu] .neu-vp-leg-v{ font-size:var(--neu-ty-readout); font-weight:700; font-variant-numeric:tabular-nums; color:var(--neu-c-ink); }
 [data-neu] .neu-vp-bands{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
+/* a legend too narrow for a name and its figure side by side stands the figure under the name, on whatever screen it is. The row's own content width turns
+   it at size.legendStack, so every row of one legend turns together: narrower, the name's basis is the whole line (--neu-leg-under is then huge); wider, it is
+   nothing. The swatch hangs in the row's own indent, so a wrapped figure starts where the name does. */
 [data-neu] .neu-vp-band{
-  display:flex; align-items:center; gap:var(--neu-sp-gap); width:100%; min-height:var(--neu-sz-tap); padding:0; border:0; background:none;
+  --neu-leg-under:max(0%, (var(--neu-sz-legendStack) - 100%) * 999);
+  --neu-leg-gap:var(--neu-sp-gap); position:relative; display:flex; flex-wrap:wrap; align-items:center; align-content:center; column-gap:var(--neu-leg-gap); width:100%; min-height:var(--neu-sz-tap); padding:0 0 0 calc(var(--neu-sz-swatch) + var(--neu-leg-gap)); border:0; background:none;
   font:inherit; font-size:var(--neu-ty-body); color:var(--neu-c-ink); text-align:left; cursor:pointer;
 }
-[data-neu] .neu-vp-band > span{ flex:1 1 0; min-width:0; }
-[data-neu] .neu-vp-band > b{ font-size:var(--neu-ty-body); font-weight:600; font-variant-numeric:tabular-nums; }
+/* stacked, half a row gap stands above the name and under the figure, so a figure reads with its own name */
+[data-neu] .neu-vp-band > span{ flex:1 1 min(100%, var(--neu-leg-under)); min-width:0; overflow-wrap:break-word; margin-top:min(calc(var(--neu-sp-gapRow) / 2), var(--neu-leg-under)); }
+[data-neu] .neu-vp-band > b{ font-size:var(--neu-ty-body); font-weight:600; font-variant-numeric:tabular-nums; margin-bottom:min(calc(var(--neu-sp-gapRow) / 2), var(--neu-leg-under)); }
 [data-neu] .neu-vp-band.is-dim{ opacity:.5; }
 [data-neu] .neu-vp-band:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; border-radius:var(--neu-r-row); }
 [data-neu] .neu-vp-swatch{
-  flex:none; width:var(--neu-sz-swatch); height:var(--neu-sz-swatch); border-radius:var(--neu-r-swatch);
+  position:absolute; left:0; top:50%; transform:translateY(-50%); width:var(--neu-sz-swatch); height:var(--neu-sz-swatch); border-radius:var(--neu-r-swatch);
   background:color-mix(in srgb, var(--neu-c-ink) calc(var(--neu-well-ink-from) + (var(--neu-well-ink-to) - var(--neu-well-ink-from)) * var(--k)), var(--neu-c-page));
   box-shadow:inset 0 0 0 1px var(--neu-c-line);
 }
@@ -144,7 +149,7 @@
    The board: a 342px column (24px each side, the shared --neu-sp-pad), the well 118 x 360 at its left edge with no
    card around it, 8px between the walls and the bands, the white line overhanging the well by 6px each side, the legend
    filling the rest. The bottom band takes the well's curve, the others are square-cornered. */
-@media (max-width: 599px){
+@media (max-width: 600px){
   [data-neu][data-neu] .view:has(> .partpage[data-part="money"]){ padding-left:var(--neu-sp-pad); padding-right:var(--neu-sp-pad); }
   [data-neu][data-neu] .partpage[data-part="money"] > .guide{ margin-left:0; margin-right:0; }
   [data-neu][data-neu] .partpage[data-part="money"] .neu-wq-card{ padding:0; background:none; box-shadow:none; border-radius:0; }
@@ -161,21 +166,31 @@
    The legend is the well's height and no more: its band rows scroll inside it, so a long name or a sixth band never
    pushes the row taller (names wrap, never cut). Over budget, the way-back keys stand beside the well as MN11 draws
    them, the legend drops under, and the board's footnote closes the page. */
-@media (max-width: 599px){
-  [data-neu][data-neu] .neu-vp-wellrow > .neu-vp-leg{ min-height:var(--neu-sz-wellH); }
-  [data-neu][data-neu] .neu-vp-wellrow { align-items:start; }
+@media (max-width: 600px){
+  /* space-between spreads the blocks over the well's height; a minimum gap only pushed a long name's legend past the well's foot */
+  [data-neu][data-neu] .neu-vp-wellrow > .neu-vp-leg{ min-height:var(--neu-sz-wellH); gap:0; }
+  /* ONE LEFT EDGE (owner 12/26/2026, "Go with all five"): the page stays in the column, so the well narrows, the legend stands space.gap from it and names wrap.
+     The turned label beside the well repeats the headline and the legend, and over budget it touched the text beside it, so a phone draws none (owner 12/27/2026, MONEY4 review item C). */
+  [data-neu][data-neu] .neu-vp-wellrow { align-items:start; grid-template-columns:var(--neu-sz-wellWPhone) minmax(0, 1fr); column-gap:var(--neu-sp-gap); }
+  [data-neu][data-neu] .neu-vp-wellrow .neu-wq{ width:var(--neu-sz-wellWPhone); }
+  [data-neu][data-neu] .neu-vp-wellrow .neu-wq-linelbl{ display:none; }
+  /* the warning lamp stands inside the plate's small inset on whole pixels, not across its edge (its rim read 1.84:1 there; e2e/moneyGraph, the hatch and lamp check) */
+  [data-neu][data-neu] .gk .partpage[data-part="money"] .parthero .fig.warn::before{ margin-right:calc(var(--neu-sp-gapRow) / 2) !important; }
   [data-neu][data-neu] .neu-vp-wellrow:has(> .neu-wq-wayscol){ gap:var(--neu-sp-gapWays); }
-  /* a long name is shortened to one line (its full name is the row's title); no row ever scrolls out of sight */
-  [data-neu][data-neu] .neu-vp-band > span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  [data-neu][data-neu] .neu-vp-band{ min-height:var(--neu-sz-tapMin); }
-  [data-neu][data-neu] .neu-wq-wayscol{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); min-width:0; }
+  /* a long name wraps, never an ellipsis (owner 12/26/2026, "Go with all five"); no row ever scrolls out of sight */
+  /* "Spent so far" starts where the names do: its dash is the swatch's width and the gap the rows' own */
+  [data-neu][data-neu] .neu-vp-spent{ gap:var(--neu-sp-gapRow); }
+  [data-neu][data-neu] .neu-vp-spent > i{ width:var(--neu-sz-swatch); }
+  [data-neu][data-neu] .neu-vp-band{ min-height:var(--neu-sz-tapMin); --neu-leg-gap:var(--neu-sp-gapRow); }   /* at 360 the wider row gap cut "Everything else" (e2e/moneyGraph) */
+  [data-neu][data-neu] .neu-wq-wayscol{ display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); min-width:0; }
   [data-neu][data-neu] .neu-wq-flex{ margin:0; font-size:var(--neu-ty-label); line-height:1.4; color:var(--neu-c-muted); }
   [data-neu][data-neu] .neu-wq-wayscol ul{ list-style:none; margin:0; padding:var(--neu-sp-gapRow); gap:var(--neu-sp-gapRow); }
   /* in the narrow column the figure sits under the name, so the name keeps the whole width and no word is split */
   [data-neu][data-neu] .neu-wq-wayscol .neu-wq-way{ display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:center; column-gap:var(--neu-sp-gapTight); row-gap:var(--neu-sp-gapRow); padding:var(--neu-sp-gap); min-height:var(--neu-sz-tapMin); }
   [data-neu][data-neu] .neu-wq-wayscol .neu-wq-way > b{ grid-column:2; justify-self:start; }
   [data-neu][data-neu] .neu-wq-wayscol .neu-wq-wt{ overflow-wrap:break-word; }
-  [data-neu][data-neu] .neu-wq-wayscol .neu-wq-wn{ display:-webkit-box; -webkit-line-clamp:6; -webkit-box-orient:vertical; overflow:hidden; }
+  /* the whole name, on as many lines as it takes: never an ellipsis (owner 12/26/2026, "Go with all five") */
+  [data-neu][data-neu] .neu-wq-wayscol .neu-wq-wn{ display:block; }
   /* the board's keys carry a name and a figure; the reason stays for a screen reader and in the key's title */
   [data-neu][data-neu] .neu-wq-wayscol .neu-wq-wt small{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   [data-neu][data-neu] .neu-wq-wayscol .neu-wq-tally{ margin:0; font-size:var(--neu-ty-label); }

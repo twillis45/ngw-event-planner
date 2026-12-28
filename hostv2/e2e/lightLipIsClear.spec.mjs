@@ -91,7 +91,13 @@ const lipOf = async (page, sel, name) => {
   const px = (x, y) => { const i = (Math.round(y * k) * png.width + Math.round(x * k)) * 4; return [png.data[i], png.data[i + 1], png.data[i + 2]]; };
   const cx = b.x - clip.x + b.width * 0.5, bottom = b.y - clip.y + b.height;
   const face = px(cx, bottom - 5); const composite = over([77, 163, 255], alpha, face);
-  const painted = Object.fromEntries([0.5, 1, 1.5, 2.5].map((o) => [o, toHex(px(cx, bottom - o))]));
+  // THE LIP IS READ FROM THE EDGE THE KEY PAINTS. A box on a fraction of a pixel is painted snapped, a fraction of a pixel off its layout bottom, and rows counted
+  // from the layout bottom then read one row high (CI at 390, run 52172449398: the lip intact, 98/255). The edge is under the lowest row, within half a pixel
+  // of the layout bottom, that is nearer the lip's color than the face's. With no lip there is no such row, the rows read the face, and the check fails.
+  const off = (a, c) => Math.max(...a.map((v, i) => Math.abs(v - c[i])));
+  let edge = bottom;
+  for (let row = Math.round((bottom + 0.5) * k) - 1; row >= Math.round((bottom - 0.5) * k) - 1; row--) { const c = px(cx, row / k); if (off(c, composite) < off(c, face)) { edge = (row + 1) / k; break; } }
+  const painted = Object.fromEntries([0.5, 1, 1.5, 2.5].map((o) => [o, toHex(px(cx, edge - o))]));
   // the lit rim: painted pixels just inside the top edge (centered) and the left edge (mid height); straight edges only, the corner is aCornerIsSmooth's
   const top = b.y - clip.y, left = b.x - clip.x, cy = top + b.height * 0.5;
   const rim = { top: [0.5, 1.5].map((o) => toHex(px(cx, top + o))), left: [0.5, 1.5].map((o) => toHex(px(left + o, cy))) };
@@ -149,7 +155,7 @@ for (const [tag, vp, wide, project, touch] of SIZES) {
         const d = (xs, ys) => Math.max(...xs.map((x, i) => Math.max(...hex(x).map((v, c) => Math.abs(v - hex(ys[i])[c])))));
         const lipD = d(Object.values(m.lip), Object.values(b.lip)), rimD = d([...m.rim.top, ...m.rim.left], [...b.rim.top, ...b.rim.left]);
         diffs[name] = { lipPx: lipD, rimPx: rimD, contrast: +Math.abs(m.contrast - b.contrast).toFixed(2) };
-        expect.soft(lipD, `dark ${name}: the painted lip rows are within ${DARK_TOL}/255 of the baseline`).toBeLessThanOrEqual(DARK_TOL);
+        expect.soft(lipD, `dark ${name}: the painted lip rows are within ${DARK_TOL}/255 of the baseline; painted (by px up) ${JSON.stringify(m.lip)}, baseline ${JSON.stringify(b.lip)}, on "${D.lips[name].label}" ${D.lips[name].w}x${D.lips[name].h}`).toBeLessThanOrEqual(DARK_TOL);
         expect.soft(rimD, `dark ${name}: the painted lit rim (top and left edge) is within ${DARK_TOL}/255 of the baseline`).toBeLessThanOrEqual(DARK_TOL);
         expect.soft(diffs[name].contrast, `dark ${name}: the lip contrast is within 0.15 of the baseline`).toBeLessThanOrEqual(0.15);
       }

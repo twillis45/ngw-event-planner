@@ -98,7 +98,7 @@ export default function NeuGuestsPair({ p }) {
     <main className="view" data-view="guests">
       {chrome}
       {status}
-      <div className="neu-gp" data-neu-guests-pair>
+      <div className="neu-gp" data-neu-guests-pair data-neu-panes>
       <BxPair>
         <BxPane label="Replies" data-gp-pane="replies">
           <Summary selecting={!!selecting} filterable={!!setReplyKey && replyFilterApplies(named)} replyKey={replyKey} setReplyKey={setReplyKey} counts={counts} of={of} />

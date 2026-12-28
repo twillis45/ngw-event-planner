@@ -13,7 +13,8 @@
 import { allergyKeyFor, allergyKeyPatch } from '@app/lib/playbooks';
 import { MEALS } from '@app/lib/dietOptions';
 import { dietaryCountsToAsk, itemDietaryFlags } from '@app/lib/playbooks';
-import { dietCountsFor, allergyChoicesOf, dietChoicesOf, isAllergyChoice, guestNeedLists } from '@app/lib/dietRows';
+import { dietCountsFor, allergyChoicesOf, dietChoicesOf, isAllergyChoice, guestNeedLists, noteBeyondChips } from '@app/lib/dietRows';
+import { splitList } from '@app/lib/splitList';
 import { answerList } from '@app/lib/decisionType';
 
 /** The meal types a Dietary answer can name ("Standard" is no answer here). */
@@ -125,7 +126,7 @@ function FlagLines({ ticked, list, className, dataKey, itemKey }) {
 /** A guest's allergies, then diets, as a compact row line: every allergy is always named (never folded into "+N more"). */
 export function guestNeedsLine(g, mealShort) {
   const l = guestNeedLists(g);
-  const note = l.note && ![...l.allergies, ...l.diets].some((x) => l.note.toLowerCase() === x.toLowerCase()) ? l.note : null;
+  const note = noteBeyondChips(l);
   const rest = [
     l.meal ? ((mealShort && mealShort[l.meal]) || l.meal) : null,
     l.diets.length ? 'Diets: ' + l.diets.join(', ') : null,
@@ -137,10 +138,10 @@ export function guestNeedsLine(g, mealShort) {
   return { allergy, shown, more };
 }
 
-/** The guest's allergies and diets as TWO labeled lists, allergies first and marked. */
+/** The guest's allergies and diets as TWO labeled lists, allergies first and marked; then the note, under its own label. */
 export function GuestNeedLists({ g }) {
   const l = guestNeedLists(g);
-  const note = l.note && ![...l.allergies, ...l.diets].some((x) => l.note.toLowerCase().includes(x.toLowerCase())) ? l.note : '';
+  const note = noteBeyondChips(l);
   if (!l.allergies.length && !l.diets.length && !note) return null;
   return (
     <>
@@ -150,11 +151,16 @@ export function GuestNeedLists({ g }) {
           {l.allergies.map((x) => <span key={x} className="tag plan">{x}</span>)}
         </span>
       )}
-      {(l.diets.length > 0 || note) && (
+      {l.diets.length > 0 && (
         <span className="gm-dietlist" data-guest-diets>
           <b className="gm-list-label">Diets</b>
           {l.diets.map((x) => <span key={x} className="tag plan">{x}</span>)}
-          {note ? <span className="tag plan">{note}</span> : null}
+        </span>
+      )}
+      {note && (
+        <span className="gm-dietlist" data-guest-words>
+          <b className="gm-list-label">In their words</b>
+          <span className="tag plan">{note}</span>
         </span>
       )}
     </>
@@ -165,7 +171,7 @@ export function GuestNeedLists({ g }) {
 export function ListField({ values, onCommit, placeholder, label }) {
   const shown = (Array.isArray(values) ? values : []).join(', ');
   const commit = (raw) => {
-    const next = String(raw || '').split(/[;,\n]|\band\b/i).map((x) => x.trim()).filter(Boolean)
+    const next = splitList(raw, /[;,\n]|\band\b/i)
       .filter((x, i, a) => a.findIndex((y) => y.toLowerCase() === x.toLowerCase()) === i);
     if (next.join('|') !== (Array.isArray(values) ? values : []).join('|')) onCommit(next);
   };

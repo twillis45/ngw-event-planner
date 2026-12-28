@@ -1019,6 +1019,8 @@ export default function DayPage(props) {
           )}
           {stage === 'day' && !liveDay && (
             <section className="day-sec" role="main" data-neu-day-preview={neuDay ? '' : undefined}>
+              {/* the first column's plate is the section's first child: it is absolute, and anything positioned before it would be painted and clicked over (neu-panel-top.css) */}
+              {neuDay && <div className="neu-day-plate" />}
               {neuHeadEl || dayHead}
               {/* Same day-of nav dead-end fix as the liveDay branch above — see
                   that comment. This is the branch a same-day event with no ROS
@@ -1089,7 +1091,6 @@ export default function DayPage(props) {
               {ros.length > 0 && rosBasis && (
                 <p className="grounding" style={{ margin: 'var(--sp-3) 0 0' }}>{rosBasis.text}</p>
               )}
-              {neuDay && <div className="neu-day-plate" />}
               {ros.length > 0 && (
                 <div className="picker" style={{ margin: 'var(--sp-3) 0' }}>
                   <button className="chip" style={{ padding: 'var(--sp-1) 10px', fontSize: 'var(--t-pill)' }} aria-pressed={dayView === 'walk'} onClick={() => setDayView('walk')}>Walk it</button>

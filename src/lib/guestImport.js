@@ -4,6 +4,7 @@
 // import. Written inside hostv2's old Guests sheet until now; the Guests kit
 // and the old sheet read it from here. Pure: the caller
 // parses the file (papaparse) and keeps the batches (lib/importHistory).
+import { splitList } from './splitList';
 import { PLATFORMS, transformRows, validateRows, computeMergeSummary, applyMerge } from './csvParsers';
 import { newImportBatchId, computeImportAuditMeta, makeImportBatch, undoLastImportBatch, PLATFORM_LABELS, MAX_PERSISTED_BATCHES } from './importHistory';
 import { kidsCountAfterRoster } from './kidsCountAfterRoster';
@@ -26,7 +27,7 @@ export function importRows(rows, platform, ts = Date.now()) {
     plusOne: r.plus_one_name || '', plusOneMeal: '—', kids: 0,
     needs: r.dietary_restrictions || '',
     // An Allergies column is its own list, never folded into Dietary; absent column, absent key (a merge keeps what the row has).
-    ...(r.allergies ? { allergens: String(r.allergies).split(/[;,\n]|\band\b/i).map((x) => x.trim()).filter(Boolean) } : {}),
+    ...(r.allergies ? { allergens: splitList(r.allergies, /[;,\n]|\band\b/i) } : {}),
     email: r.email || '', phone: r.phone || '',
     partyNotes: r.notes || '', giftReceived: false, thankYouSent: false,
     _valid: r._valid, _errors: r._errors, _warnings: r._warnings,

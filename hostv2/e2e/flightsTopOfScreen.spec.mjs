@@ -63,9 +63,11 @@ for (const [tag, v, touch] of SIZES) {
             expect(m.stepsInRow, 'the step row is lifted into the Back row (the menu\'s row, ahead of the menu)').toBe(true);
             expect(Math.abs(centerY(m.steps) - centerY(m.back)), 'the step row and Back are centered on one line').toBeLessThanOrEqual(4);
             expect(Math.abs(centerY(m.more) - centerY(m.back)), 'the menu is on that line too').toBeLessThanOrEqual(4);
+            await expect(page.locator('main.view > .ltrow > .lt'), 'owner 12/27/2026: the fare screens hide "Bookings"').toBeHidden();
+            await expect(page.locator('.neu-fl-step-n'), 'and keep the step count').toHaveText(name === 'Compare' ? '3 of 5' : '2 of 5'); await expect(page.locator('.neu-fl-step-n')).toBeVisible();
             expect(m.pill.x, 'the step pill starts after Back').toBeGreaterThanOrEqual(m.back.r);
             expect(m.stepN.r, 'the step count ends before the menu').toBeLessThanOrEqual(m.more.x);
-            const pad = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.partpage')).paddingTop));   // the plate an iPad held upright draws around the page
+            const pad = await page.evaluate((upright) => parseFloat(getComputedStyle(document.querySelector(upright ? 'main.view' : '.partpage')).paddingTop), v.h === 1180);   // held upright the column's plate is the screen's scroller (owner 12/25/2026, option A), so the plate's inset is its padding, not the page's
             expect(m.hero.y - Math.max(m.back.b, m.steps.b, m.more.b) - pad, 'the band between that row and the counter').toBeLessThanOrEqual(20);
           });
         } else {
@@ -176,6 +178,15 @@ test.describe('F35 what choosing changes, 1440x900', () => {
     await expect(fl.locator('[data-flights-changes]')).toContainText('If you choose Delta'); await expect(fl.locator('[data-flights-changes]')).toContainText('$1,366 for two');
     for (const i of [0, 1, 2, 3]) expect(await items.nth(i).locator('.neu-fl-mark').count(), 'every change row keeps its airline tile').toBeGreaterThan(0);
   });
+});
+
+test('820x1180: the Bookings page at its find stage draws one plate, the column\'s', async ({ page }) => {
+  await boot(page, { ...IPAD_P, trip: TRIP });
+  const shadow = (sel) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).boxShadow);
+  expect(await shadow('main.view'), 'the scroller is the plate (owner 12/25/2026, option A)').not.toBe('none');
+  expect(await shadow('main.view > .partpage'), 'and the page inside it draws no second one').toBe('none');
+  await expect(page.locator('main.view > .ltrow > .lt'), '"Find a fare" keeps its title (owner 12/27/2026)').toHaveText('Bookings');
+  await expect(page.locator('main.view > .ltrow > .lt')).toBeVisible();
 });
 
 // The iPad turns (1180x820 <-> 820x1180, touch): focus, the sort tab, ticked drafts, the traveler pick and a typed total survive, and the top stays tight at both

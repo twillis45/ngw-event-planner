@@ -106,6 +106,17 @@ export async function neuAudit(page, scope, { minGap = 6, minInside = 10, rhythm
       if (!vis(el)) continue;
       const r = el.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       if (cx < 0 || cy < 0 || cx > innerWidth || cy > innerHeight) continue;            // off screen: scrolled away, not covered
+      // Same for a box that scrolls its own contents (a column's plate, owner 12/25 option A):
+      // a control wholly past its edge is scrolled away. overflow hidden/clip is not excused.
+      let past = false;
+      // Climb by what a box actually scrolls with: an absolute or fixed one goes to its containing
+      // block, so a key pinned above the scroller it is a child of is never "scrolled away".
+      const holder = (n) => (/(absolute|fixed)/.test(getComputedStyle(n).position) ? n.offsetParent : n.parentElement);
+      for (let s = holder(el); s && !past; s = holder(s)) {
+        if (!/(auto|scroll)/.test(getComputedStyle(s).overflowY) || s.scrollHeight <= s.clientHeight) continue;
+        const b = s.getBoundingClientRect(); past = cy < b.top || cy > b.bottom;
+      }
+      if (past) continue;
       const top = document.elementFromPoint(cx, cy);
       if (!top || el.contains(top) || top.contains(el) || top.closest('[data-shell-tabs]') || top.closest('.toast')) continue;   // a receipt is a notice that retires on its own (carved, never lit)
       out.push('R7 covered by ' + name(top) + ': ' + name(el));
