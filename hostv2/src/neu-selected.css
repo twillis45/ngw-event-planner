@@ -29,4 +29,8 @@
   /* AND IT DRAWS NO OUTLINE (owner 12/28/2026, "wrong blue"): a classic skin's selected border does not survive into the depth look. A control
      whose look is an underline names it in --neu-sel-underline (the flights sort tab). */
   border-color:transparent transparent var(--neu-sel-underline, transparent) !important;
+  /* CHOSEN BUTTONS WEAR THE KEY GLOW (owner 12/28/2026, "c"). Set here, where the buttons are, so the side rail, Your plan and the phone tab pill
+     (none of which this rule matches) keep --neu-sel-glow. */
+  --neu-sel-big: var(--neu-sel-glow-key), var(--neu-press);
+  --neu-sel-track: var(--neu-sel-glow-key);
 }

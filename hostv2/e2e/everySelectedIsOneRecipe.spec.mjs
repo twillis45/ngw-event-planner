@@ -41,7 +41,9 @@ const collect = ({ exc, redproof, big, track }) => {
   const parse = (l) => { const inset = /\binset\b/.test(l); const col = (l.match(/(rgba?\([^)]*\)|color\([^)]*\)|hsla?\([^)]*\))/) || [''])[0]; const n = (l.replace(col, '').match(/-?\d*\.?\d+px/g) || []).map(parseFloat); return { l, inset, col, x: n[0] || 0, y: n[1] || 0, blur: n[2] || 0, spread: n[3] || 0 }; };
   const insetOf = (bs) => layers(bs).map(parse).filter((s) => s.inset && s.blur > 0).map((s) => s.l);
   const press = insetOf(probe('box-shadow:var(--neu-press)').bs), carve = insetOf(probe('box-shadow:var(--neu-carve)').bs);
-  const glow = layers(probe('box-shadow:var(--neu-sel-glow)').bs).filter((l) => /\binset\b/.test(l));
+  // two glows (owner 12/28/2026): chosen buttons wear --neu-sel-glow-key; the rail and Your plan keep --neu-sel-glow
+  const insetGlow = (v) => layers(probe('box-shadow:var(' + v + ')').bs).filter((l) => /\binset\b/.test(l));
+  const placeGlow = insetGlow('--neu-sel-glow'), keyGlow = insetGlow('--neu-sel-glow-key');
   const barColor = probe('color:var(--neu-c-bar)').c; const mark = probe('width:var(--neu-sz-railMark)').w || 3;
   const sameColor = (a, b) => { const f = (c) => (c.match(/[\d.]+/g) || []).slice(0, 3).map((v) => Math.round(+v)).join(','); return f(a) === f(b); };
   const pseudoBar = (el, which) => { const p = getComputedStyle(el, which); if (p.content === 'none' || p.content === 'normal') return null; const w = parseFloat(p.width) || 0, h = parseFloat(p.height) || 0; const filled = p.backgroundColor && !/rgba\(0, 0, 0, 0\)|transparent/.test(p.backgroundColor); return filled && sameColor(p.backgroundColor, barColor) && ((w >= mark && w <= mark * 2 && h > w) ) ? { w, h } : null; };
@@ -52,6 +54,7 @@ const collect = ({ exc, redproof, big, track }) => {
     const shBar = layers(cs.boxShadow).map(parse).some((s) => s.inset && s.blur === 0 && Math.abs(s.x) >= mark && s.y === 0 && sameColor(s.col, barColor));
     const pb = pseudoBar(el, '::before') || pseudoBar(el, '::after');
     const bl = parseFloat(cs.borderLeftWidth) >= mark && sameColor(cs.borderLeftColor, barColor) && cs.borderLeftStyle !== 'none';
+    const glow = el.matches('.srail-place, .srail-row, .yp-row') ? placeGlow : keyGlow;
     const glows = (bs) => glow.length >= 2 && glow.every((l) => layers(bs).includes(l));
     const hasGlow = glows(cs.boxShadow) || glows(getComputedStyle(el, '::before').boxShadow);
     const edge = ['Top', 'Right', 'Bottom', 'Left'].map((d) => parseFloat(cs['border' + d + 'Width']) && cs['border' + d + 'Style'] !== 'none' && !/(, 0\)$|^transparent$)/.test(cs['border' + d + 'Color']) ? cs['border' + d + 'Color'] : '').join('/');
