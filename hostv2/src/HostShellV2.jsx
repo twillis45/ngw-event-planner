@@ -67,6 +67,7 @@ import { heroStatusLine } from '@app/lib/heroStatusLine';
 import { heroLateSubject, heroOwedRows, numberWord, capFirst } from '@app/lib/nextStepWords';
 import { heroAskFor, heroRecord, foodCallsAsk, asksForTheVenue, asksForTheStartTime } from '@app/lib/heroAsk';
 import { RefDoors } from './Ref.jsx';   // <Ref>: copy that names a place opens it through goToSection / routeSheet below
+import { keepPlaceOnTurn } from './keepPlaceOnTurn.js';
 import { focusLanding, landOn } from './focusLanding.js';   // the ONE landing for every go-fill-this-in CTA (scroll clear, focus, halo)
 import { landingSelectors } from './landingTargets.js'; // the ASK vocabulary — see src/lib/heroAsk.js
 // ONE selected decision across the hero, the panel and the CTA — see src/lib/selectedAction.js
@@ -3739,6 +3740,8 @@ export default function HostShellV2() {
       window.removeEventListener('keydown', keyIntent);
     };
   }, [stage]);
+  // A turn of the phone keeps her place (keepPlaceOnTurn.js).
+  useEffect(() => (appRef.current ? keepPlaceOnTurn(appRef.current) : undefined), [stage]);
   // WHAT SITS ABOVE THE FIRST SCREEN, MEASURED. The phone's first screen ends at
   // the fold just above the pill (owner ruling 7, 11/23/2026), and every first
   // screen with a pull handle keeps it in view under a weather alert (owner
