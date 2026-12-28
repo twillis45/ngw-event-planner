@@ -4,7 +4,8 @@
 // (merged-tree review R3, 12/25/2026). Real functions throughout.
 import { describe, it, expect } from 'vitest';
 import { playbookChecklist } from '@app/lib/playbooks';
-import { withDerivedDone, restoreTicks, shopTickContradicted } from '@app/lib/shopTaskItems';
+import { withDerivedDone } from '@app/lib/taskEngine';
+import { restoreTicks, shopTickContradicted } from '@app/lib/shopTaskItems';
 import { withOwner, handOffPart } from '@app/lib/partOwners';
 import { deriveHelperResponsibilities } from '@app/lib/helperResponsibility';
 

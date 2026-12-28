@@ -69,9 +69,10 @@ test.each(['t_confirm_order', 'fa-caterer'])('%s: a booked caterer and a number 
   expect(effectiveDone(hit.event, { ...hit.row, done: true })).toBe(true);
 });
 
-// A TICK STILL RECORDS "NOTED" where it did before the facts were emptied (the side effect of those facts).
+// A TICK STILL RECORDS THE DIETS "NOTED" where it did before the facts were emptied (the side effect of those facts). The
+// allergies are not on this list (owner, 12/28/2026, B6): ticking "Collect food allergies" with no answer opens the answer instead.
 test.each([['Sunday Dinner', 't-headcount', 'dietaryNoted'], ['Sweet 16', 't_menu_order', 'dietaryNoted'],
-  ['Thanksgiving Hosting', 't_dietary', 'allergiesNoted']])('%s %s: her tick records %s', (type, id, key) => {
+])('%s %s: her tick records %s', (type, id, key) => {
   const event = { id: 'e', type, date: '2027-06-01', guestMode: 'count', guestEstimate: 20 };
   const row = (playbookChecklist(event) || []).find((r) => String(r.id).endsWith(`-${id}`));
   expect(factsATickRecords(event, row)).toEqual({ [key]: true });

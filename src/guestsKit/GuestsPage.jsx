@@ -598,8 +598,8 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const [replyKey, setReplyKey] = useState(null); // the reply tile in force ('yes' | 'maybe' | 'pending' | 'no'); lib/guestReplyFilter
   const [open, setOpen] = useState(null);
   const [answers, setAnswers] = useState(false);
-  // openSheet 'nudge': hostv2's nudge door under ?parts=new (one invite path, 12/2/2026).
-  const [sheet, setSheet] = useState(() => (openSheet === 'nudge' ? 'nudge' : null)); // 'nudge' | 'lock' | 'add' | 'more' | 'import'
+  // openSheet 'nudge': hostv2's nudge door under ?parts=new (one invite path, 12/2/2026). 'lock': a count step she ticked (12/28/2026).
+  const [sheet, setSheet] = useState(() => (openSheet === 'nudge' || openSheet === 'lock' ? openSheet : null)); // 'nudge' | 'lock' | 'add' | 'more' | 'import'
   const [nudgeOnly, setNudgeOnly] = useState(null); // a guest id: the guest sheet's "Nudge Ava"
   const nudgeOne = (id) => { if (layout === 'phone') setOpen(null); setNudgeOnly(id); };
   // The one open group. undefined: not yet chosen (on an iPad split, the

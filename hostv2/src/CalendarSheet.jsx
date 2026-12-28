@@ -239,7 +239,7 @@ function StepSheet({ it, list, event, eventDate, today, step, onOpenChecklist, o
         <p className="cal-stepsheet-when">{when}</p>
         <ul className="cal-rows">
           <li className="cal-trow">
-            <button type="button" className="cal-trow-nm cal-open" onClick={() => { step.toggle(it); onClose(); }}>{it.done ? 'Mark not done' : 'Mark done'}</button>
+            <button type="button" className="cal-trow-nm cal-open" onClick={() => { if (!step.toggle(it)) onClose(); }}>{it.done ? 'Mark not done' : 'Mark done'}</button>
           </li>
           {eventDate && <li className="cal-trow cal-trow-col">
             <button type="button" className="cal-trow-nm cal-open" aria-expanded={moving} onClick={() => setMoving(!moving)}>
@@ -504,7 +504,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
   const view = neuCal && wide ? 'month' : viewPick;
   const step = onToggleStep ? {
     of: (it) => (it && it.kind === 'task' ? (event.timeline || []).findIndex((t) => t && stepItemId(t) === it.id) : -1),
-    toggle: (it) => { const i = step.of(it); if (i >= 0) onToggleStep(i); },
+    toggle: (it) => { const i = step.of(it); return i >= 0 && onToggleStep(i); },
     move: (it, lead, iso) => { const i = step.of(it); if (i >= 0 && onMoveStep) onMoveStep(i, lead, iso); },
     // `list`: the rows the host tapped it from, in the order shown (Late, Today, Rest of this week): next-through follows them.
     open: (it, list) => { setOpened(it); setOpenedList(Array.isArray(list) ? list : null); },

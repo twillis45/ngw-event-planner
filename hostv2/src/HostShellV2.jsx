@@ -223,7 +223,7 @@ import { setLesson, getLesson, vendorMemoryFor, summarizeVendorMemory } from '@a
 import { purgeStaleOutbox, readEventRsvps, isRsvpApiConfigured, checkRsvpCapability } from '@app/lib/api/rsvp';
 import { deleteAccount, isAccountDeletionAvailable } from '@app/lib/api/account';
 import { sendRecipients } from '@app/lib/invitesOut';
-import { invitesOut, timelineStepResolved, checklistProgress, TRIP_DETAILS_DRAFT } from '@app/lib/taskEngine';
+import { invitesOut, timelineStepResolved, checklistProgress, withDerivedDone, TRIP_DETAILS_DRAFT } from '@app/lib/taskEngine';
 import Papa from 'papaparse';
 import QRCode from 'qrcode';
 import { PLATFORMS, toCSV, COLUMNS, exportFileSlug } from '@app/lib/csvParsers';
@@ -481,7 +481,7 @@ import { planPartsProgress, planPartsLine, planPartsCount, planPartsOpenName, pl
 import WhatsCountedParts, { WhatsCountedOwn } from './WhatsCountedParts.jsx';
 import { planRunway, planRunwayLine } from '@app/lib/planRunway';
 import { calmerOrder, applyOrder, onTrackLine, tightLine } from '@app/lib/calmerOrder';
-import { shopRunFor, withDerivedDone, restoreTicks } from '@app/lib/shopTaskItems';
+import { shopRunFor, restoreTicks } from '@app/lib/shopTaskItems';
 import { linesLeftToBuy } from '@app/lib/itemCounts';
 import { isVenueVendor } from '@app/lib/partPaths';
 import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, estNote } from '@app/lib/moneyFigures';
@@ -9256,9 +9256,17 @@ export default function HostShellV2() {
   // nothing; its message counts what is still open the way the checklist does.
   const toggleTask = (i) => {
     const ed = stepToggleEdit(event, i, foodPlan && foodPlan.list);
-    if (!ed) return;
+    if (!ed) return false;
+    // The tick could not close it: the lock, or the answer it asks for, opens instead and nothing is written (owner, 12/28/2026). True
+    // tells a sheet that closes itself after a tick to leave what just opened alone.
+    if (ed.open) {
+      if (ed.open !== 'lock') routeSheet(ed.open);
+      else setSheet((s) => ({ ...(guestsKitOn ? { kind: 'guests-kit', page: 'guests', open: 'lock' } : { kind: 'guests', focus: 'entry' }), from: s && s.kind !== 'guests-kit' ? s : (s && s.from) || null }));
+      return true;
+    }
     checkingRef.current = true;
     try { patchEvent(ed.patch, ed.msg); } finally { checkingRef.current = false; }
+    return false;
   };
 
   // No timeline yet → draft one from the playbook's REAL task list, honoring

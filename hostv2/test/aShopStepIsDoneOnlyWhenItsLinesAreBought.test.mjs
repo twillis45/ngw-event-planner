@@ -2,7 +2,7 @@
 // "Done · Mon, Dec 28" while the shopping page said "21 left" (Food 0 of 5, Drinks 0 of 8, Supplies 0 of 8). `done` is a stored tick
 // and the list was never asked again. ONE reader answers it (taskEngine.stepIsDone, over shopTaskItems.shopTickContradicted); nothing
 // is written and nothing is reopened by an effect. The surfaces that read `row.done` themselves read the shell's one derived view
-// (shopTaskItems.withDerivedDone); the e2e aShopStepIsDoneOnlyWhenItsLinesAreBought drives it in a browser.
+// (taskEngine.withDerivedDone); the e2e aShopStepIsDoneOnlyWhenItsLinesAreBought drives it in a browser.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,7 +10,8 @@ import { fileURLToPath } from 'node:url';
 import { playbookChecklist, playbookFoodPlan, getPlaybook } from '@app/lib/playbooks';
 import { stepToggleEdit } from '@app/lib/stepToggle';
 import { stepIsDone, effectiveDone, checklistProgress } from '@app/lib/taskEngine';
-import { shopTickContradicted, withDerivedDone, restoreTicks } from '@app/lib/shopTaskItems';
+import { withDerivedDone } from '@app/lib/taskEngine';
+import { shopTickContradicted, restoreTicks } from '@app/lib/shopTaskItems';
 import { taskIsOpenPastWindow } from '@app/lib/taskLead';
 import { itemsBoughtByTask } from '@app/lib/shopTaskItems';
 import { hostBuysLine } from '@app/lib/playbooks';

@@ -16,7 +16,7 @@ import { borrowedAllBack } from './borrowedList';
 import { roomPlanSettled } from './roomPlan';
 import { sponsorAskDone } from './sponsors';
 // Live binding, read only at call time: stepTarget imports playbooks, which imports this module.
-import { stepFactsFor, declaredStepFor } from './stepTarget';
+import { stepFactsFor, declaredStepFor, stepTargetFor, stepTargetKey } from './stepTarget';
 import { shopTickContradicted } from './shopTaskItems';
 // Live binding, read only at call time: tripFood imports playbooks, which imports this module.
 import { dinnerParts } from './tripFood';
@@ -276,7 +276,35 @@ export function effectiveDone(event, task) {
 // THE ONE "IS THIS STEP TICKED DONE" (12/25/2026): the host's tick counts only while the lines it bought are still bought
 // (lib/shopTaskItems shopTickContradicted). Every surface that shows a step done, and every count, asks this; nothing is written.
 export function stepIsDone(event, task) {
-  return !!(task && task.done) && !shopTickContradicted(event, task);
+  return !!(task && task.done) && !shopTickContradicted(event, task) && !countTickContradicted(event, task);
+}
+
+// A TICK DOES NOT STAND IN FOR A MISSING RECORD (owner, 12/28/2026, on the 12/27 rule "steps finish only when their record is
+// complete"). The one answer to "what must she record before this tick can close the step": the lock, on a step whose whole ask is
+// the count (it declares `or:count-locked`), or the Allergies answer, on the step whose declared editor is that question.
+const countIsAllItAsks = (event, task) => (stepFactsFor(event, task) || []).includes('or:count-locked');
+/** recordToOpen(event, task) → null when a tick may close the step; 'lock', or the route to the answer, when it may not. */
+export function recordToOpen(event, task) {
+  if (!event || !task || task.retired) return null;
+  if (countIsAllItAsks(event, task)) return taskSatisfied(event, task) ? null : 'lock';
+  if (stepTargetKey(event, task) === 'allergy' && !allergiesNoted(event)) return stepTargetFor(event, task).route;
+  return null;
+}
+// An older tick on a count-only step with nothing recorded reads open again (B5). Nothing is written; every other tick stays.
+function countTickContradicted(event, task) {
+  return !!(task && task.done) && !!event && recordToOpen(event, task) === 'lock';
+}
+
+// THE SHELL'S READ OF AN EVENT (the surfaces that read `row.done` themselves): a tick stepIsDone refuses reads open, and the row
+// carries `_tickKept` so a write puts her stored tick back (lib/shopTaskItems restoreTicks) rather than saving the read.
+const READS_OPEN = Object.freeze({ done: false });
+/** withDerivedDone(event) → the same event when no tick is contradicted, else a copy whose contradicted rows read done:false. */
+export function withDerivedDone(event) {
+  const tl = event && Array.isArray(event.timeline) ? event.timeline : null;
+  if (!tl || !tl.some((t) => t && t.done)) return event;
+  let any = false;
+  const rows = tl.map((t) => { if (t && t.done && !stepIsDone(event, t)) { any = true; return { ...t, ...READS_OPEN, _tickKept: t }; } return t; });
+  return any ? { ...event, timeline: rows } : event;
 }
 
 // ─── IS THIS CHECKLIST STEP HANDLED? ONE ANSWER (hero-clears sweep, 11/20/2026) ──
@@ -330,7 +358,6 @@ export function checklistProgress(event) {
 // out when nothing was sent. A send is recorded by the send.
 const TICK_FACTS = [
   ['dietaryNoted', () => true],
-  ['allergiesNoted', () => true],
 ];
 export function factsATickRecords(event, task) {
   if (!event || !task) return {};
