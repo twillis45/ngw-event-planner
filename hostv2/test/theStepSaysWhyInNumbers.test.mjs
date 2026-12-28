@@ -35,14 +35,14 @@ describe('foodStepWhy', () => {
 
 describe('boughtMoney (W9: "$310.30 paid / about $60 still estimated")', () => {
   const items = [
-    { item: 'Ribs', low: 40, high: 80, got: true, locked: 64.65 },
+    { item: 'Ribs', low: 40, high: 80, got: true, locked: 64.65, real: true },
     { item: 'Buns', low: 10, high: 20, got: true },
     { item: 'Slaw', low: 10, high: 30, got: false },
     { item: 'Chips', low: 4, high: 6, got: false, locked: 5.5 },
     { item: 'Napkins', low: 3, high: 5, got: false, skipped: true },
   ];
-  it('paid is what was entered (locked) on lines that are not skipped; still estimated is the middle of each unbought line with no price entered', () => {
-    expect(boughtMoney(items)).toEqual({ paid: 70.15, left: 20 });
+  it('paid is a bought line at her own figure; every other line is still estimated, at its entered price or the middle of its range', () => {
+    expect(boughtMoney(items)).toEqual({ paid: 64.65, left: 40.5 });
   });
   it('is null when no line has a price at all', () => {
     expect(boughtMoney([{ item: 'A', got: false }])).toBeNull();

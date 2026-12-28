@@ -235,7 +235,7 @@ import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending, mealsNotPricedLine } from '@app/lib/hostSpending';
 import { whatMoved, whatMovedLine, movesHeadcount } from '@app/lib/whatMoved';
-import { shoppingSpent, shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped, paidQtyPatch } from '@app/lib/shoppingSpent';
+import { shoppingSpent, paidEdit, tickEdit, repairPaidTicks, shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped, paidQtyPatch } from '@app/lib/shoppingSpent';
 import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan, vendorBalance, vendorPaid } from '@app/lib/vendorMoney';
@@ -3765,6 +3765,8 @@ export default function HostShellV2() {
   // moving to another line puts THAT line's own price in the box, never the one just left.
   const paidTimer = useRef(null);
   const paidSwipe = useRef(null);
+  // A typed amount ticks its line; the list and the next-item order hold still until she leaves the item (12/28/2026).
+  const paidHold = useRef(new Set());
   const openLineWithItsPrice = (id) => {
     clearTimeout(paidTimer.current);
     const nx = ((foodPlan && foodPlan.list) || []).find((x) => x && x.id === id);
@@ -10148,8 +10150,7 @@ export default function HostShellV2() {
     const n = Math.max(0, roundCurrency(parseFloat(v)));
     const isReal = it.locked != null && (event.foodReal || {})[it.id] === true;
     if (isReal && n === Number(it.locked)) return;
-    patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id), ...paidQtyPatch(event, it, n) },
-      (it.short || it.item) + ' — paid ' + fmt(n) + '.');
+    patchEvent(paidEdit(event, it, n), (it.short || it.item) + ' — paid ' + fmt(n) + '.');
   };
   // The bought lines a host can say a price for: hers to buy, priced, not a part
   // priced with its dish.
@@ -10323,7 +10324,7 @@ export default function HostShellV2() {
     let ns = null;
     try { ns = hostSpending({ ...event, foodGot: next }, foodPP.priceFactor).spent; } catch { ns = null; }
     const priceNote = cur ? '' : (isFirm ? ' (' + fmt(cost) + ')' : ' (~' + fmt(cost) + ' est.)');
-    patchEvent({ foodGot: next },
+    patchEvent(tickEdit(event, [it.id], !cur),
       (cur ? 'Put back ' : 'Bought ') + (it.short || it.item) + priceNote + (ns !== null ? ' — spent is now ' + fmt(ns) + '.' : '.'));
   };
   // Ported from App.js's guessFoodCategory (~10549-10559): auto-categorize a
@@ -11459,6 +11460,12 @@ export default function HostShellV2() {
     }
     return { ok: true };
   };
+  // A plan saved before PAID IS BOUGHT (12/28/2026): tick the lines she paid for, once, on load. No line, no Undo.
+  useEffect(() => {
+    if (noPlanYet || (event && event._cohostOf)) return;
+    const fix = repairPaidTicks(event);
+    if (fix) patchEvent(fix, null, { noUndo: true });
+  }, [eventId, noPlanYet, event && event.foodReal, event && event.foodGot]);
   patchLatestRef.current = { patchEvent, eventId, event };
 
   // ── Guest replies land here. TWO sources, ONE merge (the ORIGINAL's
@@ -27095,12 +27102,14 @@ export default function HostShellV2() {
                     }
                     return out;
                   })();
+                  if (!foodTune) paidHold.current.clear();
+                  const sunk = (x) => !!(event.foodGot || {})[x.id] && !paidHold.current.has(x.id);
                   const groupRows = groups.map(g => {
                     const gItems = g === TRIM_G ? trimOrder(items, shopStoreTotals)
                       // unbought first, bought next, skipped last and folded small (owner 12/10 9:08:
                       // "skips should minimize and get added to bottom of list")
                       : neuCatItems ? [...(neuCatItems[g] || [])].sort((a, b) => {
-                        const rank = (x) => (x.skipped ? 2 : (event.foodGot || {})[x.id] ? 1 : 0);
+                        const rank = (x) => (x.skipped ? 2 : sunk(x) ? 1 : 0);
                         return rank(a) - rank(b);
                       })
                       : items.filter(it => (it.group || 'Other') === g);
@@ -27129,16 +27138,17 @@ export default function HostShellV2() {
                     // ?neu=1: a category starts open and folds when she taps its head.
                     const isOpen = (neuMode ? foodGroupsOpen[g] !== false : !!foodGroupsOpen[g]) || focusHere || !!shopStore || g === TRIM_G; // run and trim modes open the shelves
                     const gDone = gBought === gActive.length;
+                    const gFold = gDone && gActive.every(sunk); // not while the last one paid is still open under her finger
                     // A FINISHED GROUP COLLAPSES (owner, render 8b, 11/24/2026):
                     // one green row until she reopens it. Not in a store run (it
                     // opens the shelves on purpose) and not under a deep link.
                     // Finishing it closes a tune panel or deep link inside it, so
                     // the last check-off always folds it (owner, 11/24/2026).
-                    const gReopened = reopened.isOpen('shop:' + g, gDone && gActive.length > 0, () => {
+                    const gReopened = reopened.isOpen('shop:' + g, gFold && gActive.length > 0, () => {
                       if (gItems.some(it => it.id === foodTune)) setFoodTune(null);
                       if (gItems.some(it => it.id === sheet.focus)) setSheet(sh => (sh ? { ...sh, focus: null } : sh));
                     });
-                    if (gDone && gActive.length > 0 && !shopStore && !shopTrim && !focusHere && !gReopened && !neuMode) {
+                    if (gFold && gActive.length > 0 && !shopStore && !shopTrim && !focusHere && !gReopened && !neuMode) {
                       return (
                         <DoneFold key={g} text={`${g} · all ${gActive.length} bought` + (gMoneyText ? ' · ' + gMoneyText : '')}
                           onOpen={() => { reopened.reopen('shop:' + g); setFoodGroupsOpen(m => ({ ...m, [g]: true })); }} />
@@ -27199,10 +27209,8 @@ export default function HostShellV2() {
                           <button
                             className="mini"
                             onClick={() => {
-                              const next = { ...(event.foodGot || {}) };
-                              for (const it of gActive) next[it.id] = !gDone;
                               patchEvent(
-                                { foodGot: next },
+                                tickEdit(event, gActive.map((it) => it.id), !gDone),
                                 gDone
                                   ? `${g} cleared — ${gActive.length} back on the list.`
                                   : `${g} checked off — all ${gActive.length}${shopStore ? ' at ' + runName : ''}.`,
@@ -27307,8 +27315,8 @@ export default function HostShellV2() {
                           if (v === '' || !(parseFloat(v) >= 0)) return;
                           const n = Math.max(0, roundCurrency(parseFloat(v) || 0));
                           if (real && n === Number(it.locked)) return;
-                          patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id), ...paidQtyPatch(event, it, n) },
-                            name + ' set at ' + fmt(n) + ' — a real price now, not a range.');
+                          if (!got) paidHold.current.add(it.id);
+                          patchEvent(paidEdit(event, it, n), name + ' set at ' + fmt(n) + ' — a real price now, not a range.');
                         };
                         // Prev (-1) or next (+1) line in the list's order, keeping what was typed first.
                         const stepLine = (dir) => {
@@ -27321,8 +27329,8 @@ export default function HostShellV2() {
                           if (tuneCost === '' || !(parseFloat(tuneCost) >= 0)) return;
                           const n = Math.max(0, roundCurrency(parseFloat(tuneCost) || 0));   // cents kept: $42.50, not $43
                           if (real && n === Number(it.locked)) return;   // the box opens holding what she paid
-                          patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id), ...paidQtyPatch(event, it, n) },
-                            name + ' set at ' + fmt(n) + ' — a real price now, not a range.');
+                          if (!got) paidHold.current.add(it.id);
+                          patchEvent(paidEdit(event, it, n), name + ' set at ' + fmt(n) + ' — a real price now, not a range.');
                           setTuneCost(paidText(n));   // the box keeps showing what she paid
                         };
                         const setEnd = (n, which) => {
@@ -27400,8 +27408,7 @@ export default function HostShellV2() {
                             if (v === '' || !(parseFloat(v) >= 0)) return;
                             const n = Math.max(0, roundCurrency(parseFloat(v)));
                             if (real && n === Number(it.locked)) return;   // unchanged
-                            patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id), ...paidQtyPatch(event, it, n) },
-                              name + ' — paid ' + fmt(n) + '.');
+                            patchEvent(paidEdit(event, it, n), name + ' — paid ' + fmt(n) + '.');
                           };
                           const rowEl = (
                             <Fragment key={it.id}>
@@ -28317,7 +28324,7 @@ export default function HostShellV2() {
                         // reachable through Show. Then the next store with lines left.
                         const runDone = runLeft.length === 0 && items.length > 0;
                         const runKey = 'run:' + shopStore;
-                        if (runDone && !reopened.isOpen(runKey, runDone)) {
+                        if (runDone && !reopened.isOpen(runKey, runDone) && !items.some((it) => it.id === foodTune)) {
                           const nextStore = (() => {
                             const keys = [...(priceStore ? [PRICED_RUN] : []), ...stores].filter((k) => k !== shopStore);
                             for (const k of keys) {
@@ -28345,9 +28352,7 @@ export default function HostShellV2() {
                         // Same foodGot write a row tap makes, so the toast's Undo takes it back.
                         const runDoneBtn = runLeft.length >= 1 ? (
                               <button type="button" className="cta run-done" data-run-done onClick={() => {
-                                const next = { ...(event.foodGot || {}) };
-                                runLeft.forEach((it) => { next[it.id] = true; });
-                                patchEvent({ foodGot: next }, `Marked ${runLeft.length} bought`);
+                                patchEvent(tickEdit(event, runLeft.map((it) => it.id), true), `Marked ${runLeft.length} bought`);
                               }}>
                                 {runLeft.length === 1
                                   ? `Done at ${runName} — mark the last one bought`

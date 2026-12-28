@@ -153,6 +153,46 @@ export function paidQtyPatch(event, it, total) {
   return q > 0 ? { foodPaidQty: { ...((event && event.foodPaidQty) || {}), [it.id]: { qty: q, total } } } : {};
 }
 
+// ── PAID IS BOUGHT (12/28/2026) ──────────────────────────────────────────────
+// An amount she paid is proof she bought it. THIS is the one typed-amount write:
+// the amount, its receipt mark and the tick, in one patch, so one Undo takes all
+// of it back. `it` is the line (or { id }); $0 is an amount.
+export function paidEdit(event, it, amount) {
+  const ev = event || {};
+  return {
+    foodLocked: { ...(ev.foodLocked || {}), [it.id]: amount },
+    foodReal: { ...(ev.foodReal || {}), [it.id]: true },
+    foodPaidFrom: paidFromTyped(ev, it.id),
+    foodGot: { ...(ev.foodGot || {}), [it.id]: true },
+    ...paidQtyPatch(ev, it, amount),
+  };
+}
+
+/** Tick or untick lines. A tick writes only the tick (bought at its estimate).
+ *  Unticking a line she priced by hand takes the amount out too; a line priced
+ *  from a saved receipt keeps its share (the receipt still lists it). */
+export function tickEdit(event, ids, on) {
+  const ev = event || {};
+  const got = { ...(ev.foodGot || {}) };
+  for (const id of ids) got[id] = !!on;
+  const real = ev.foodReal || {};
+  const typed = on ? [] : ids.filter((id) => real[id] === true && !paidFromReceipt(ev, id));
+  if (!typed.length) return { foodGot: got };
+  const drop = (m) => { const out = { ...(m || {}) }; typed.forEach((id) => delete out[id]); return out; };
+  return { foodGot: got, foodLocked: drop(ev.foodLocked), foodReal: drop(ev.foodReal), foodPaidFrom: drop(ev.foodPaidFrom), foodPaidQty: drop(ev.foodPaidQty) };
+}
+
+/** A plan saved before PAID IS BOUGHT: tick each paid line whose tick was never
+ *  set. A line she unticked (false) stays unticked. null when nothing to do. */
+export function repairPaidTicks(event) {
+  const ev = event || {};
+  const real = ev.foodReal || {};
+  const locked = ev.foodLocked || {};
+  const got = ev.foodGot || {};
+  const ids = Object.keys(real).filter((id) => real[id] === true && locked[id] != null && got[id] === undefined);
+  return ids.length ? tickEdit(ev, ids, true) : null;
+}
+
 /**
  * receiptSplit(event, plan, amount, opts) — ONE RECEIPT TOTAL FOR A STORE RUN
  * (owner, 12/2/2026). The amount is the WHOLE receipt. The part that wasn't for
