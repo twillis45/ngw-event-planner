@@ -16,6 +16,7 @@ const paneTitle = (view) => (SHELL_TABS.find(([id]) => id === view) || [null, ''
 // the production engines: eventPlan() (CommandCenter.jsx), identityStatement()
 // (lib/eventIdentity), real sample events, real budget + run-of-show data.
 // Nothing invented — where data is missing, the UI says so.
+import { PICK_ALL } from './pickAll.js';
 import { reportFailure, recordPassFunnel } from '@app/lib/failureTelemetry';
 import { createVoice, speechCtor, voiceProblem, UNSUPPORTED } from '@app/lib/voiceInput';
 import { Fragment, useMemo, useState, useEffect, useLayoutEffect, useRef, useCallback, useSyncExternalStore, cloneElement, createElement } from 'react';
@@ -12277,6 +12278,7 @@ export default function HostShellV2() {
       const _ad = (() => { try { return ((playbookFoodPlan(event) || {}).choices || []).find((c) => c && c.id === 'allergies') || null; } catch { return null; } })();
       return (
         <div data-allergy-editor style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' }}>
+          {_ad && <p className="v-meta" data-pick-all style={{ margin: 0 }}>{PICK_ALL}</p>}
           {_ad && (
             <div className="chips" role="group" aria-label="Allergies">
               {(_ad.options || []).map((opt) => (
@@ -19369,6 +19371,7 @@ export default function HostShellV2() {
                                 </span>
                                 <Glyph name="chevron" size={12} className="fstat-chev" style={{ transform: 'rotate(90deg)' }} />
                               </button>
+                              {canChange && isMultiDecision(r) && <p className="v-meta" data-pick-all style={{ margin: 'var(--sp-2) 0 0' }}>{PICK_ALL}</p>}
                               {canChange && (
                                 <div className="chips-compact" style={{ display: 'flex', flexWrap: 'wrap', gap: 7, margin: '10px 0 0' }}>
                                   {opts.options.map(opt => (
@@ -26597,6 +26600,7 @@ export default function HostShellV2() {
                       return (
                         <div key={d.id} className={(isNext ? 'choice-next' : '') + (isAllergy ? ' dm-allergy' : '') || undefined} {...(isAllergy ? { 'data-allergy-decision': true } : {})} style={{ marginBottom: 'var(--sp-3)' }}>
                           <div className="f-name" style={{ marginBottom: 6 }}>{d.label}</div>
+                          {isMultiDecision(d) && <p className="v-meta" data-pick-all style={{ margin: '0 0 var(--sp-1)' }}>{PICK_ALL}</p>}
                           {/* THE DIETARY DECISION IN TWO GROUPS (owner, 12/12/2026): meal
                               types, then allergies and restrictions, each its own control. */}
                           {(isDietary ? (() => { const sp = splitDietaryOptions(d.options); return [['Meal types', sp.meal], ['Other diets', sp.diet], ['Allergies', sp.allergy]].filter(([, o]) => o.length); })() : [[null, d.options || []]]).map(([groupLabel, groupOpts]) => (

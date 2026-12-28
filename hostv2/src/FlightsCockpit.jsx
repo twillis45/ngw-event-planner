@@ -3,6 +3,7 @@
 // the Flights line in Your money in the same patch. Fares come two ways: typed (or a pasted link's route and dates) and,
 // only when the app has a configured fare service, looked up when the host taps "Find fares". A looked-up figure always
 // carries its source and search time; a typed one says "typed by you". Booking happens on the airline's own site.
+import { PICK_ALL } from './pickAll.js';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import CityField from './CityField.jsx';
@@ -492,6 +493,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
       <div className="neu-fl-fgroup" role="group" aria-label="Price"><span className="neu-fl-lab">Price {filt.maxTotal != null ? '· Up to ' + money0(filt.maxTotal) : ''}</span>
         <div className="neu-fl-chiprow">{fopt.price.steps.map((v) => <Chip key={v} on={filt.maxTotal === v} data-filter-price={v} onClick={() => setF('maxTotal', filt.maxTotal === v ? null : v)}>Up to {money0(v)}</Chip>)}</div></div>
       <div className="neu-fl-fgroup" role="group" aria-label="Airlines"><span className="neu-fl-lab">Airlines</span>
+        <p className="neu-fl-note">{PICK_ALL}</p>
         {fopt.airlines.map((a) => (
           <div key={a.name} className="neu-fl-airrow" data-filter-airline={a.name}>
             <Chip data-pick-many="" on={filt.airlines.includes(a.name)} onClick={() => toggleIn('airlines', a.name)}><AirlineMarks airline={a.name} /> {a.name} · from {money0(a.cheapest)}</Chip>
@@ -500,6 +502,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
         {filt.airlines.length > 0 && <button type="button" className="neu-fl-key" onClick={() => setF('airlines', [])}>Clear airlines</button>}</div>
       {[['leaves', 'Leaves'], ['returns', 'Returns']].map(([k, label]) => (
         <div key={k} className="neu-fl-fgroup" role="group" aria-label={label}><span className="neu-fl-lab">{label}</span>
+          <p className="neu-fl-note">{PICK_ALL}</p>
           <div className="neu-fl-chiprow">{BANDS.map((b) => <Chip key={b.key} data-pick-many="" on={filt[k].includes(b.key)} off={fopt[k][b.key] === 0} data-filter-band={k + ':' + b.key} onClick={() => toggleIn(k, b.key)}>{b.label} <small>{b.hint} · {fopt[k][b.key]}</small></Chip>)}</div></div>))}
       <div className="neu-fl-fgroup" role="group" aria-label="Arrives"><span className="neu-fl-lab">Arrives</span>
         <div className="neu-fl-chiprow">
@@ -515,6 +518,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
         <div className="neu-fl-chiprow"><Chip on={filt.bags} off={!fopt.bags.enabled} data-filter-bags onClick={() => setF('bags', !filt.bags)}>Bags included</Chip></div>
         <p className="neu-fl-note">Based on the fare class on the page.{!fopt.bags.enabled ? ' ' + fopt.bags.reason : ''}</p></div>
       {(fopt.airports.from.length > 0 || fopt.airports.to.length > 0) && <div className="neu-fl-fgroup" role="group" aria-label="Airports"><span className="neu-fl-lab">Airports</span>
+        <p className="neu-fl-note">{PICK_ALL}</p>
         <div className="neu-fl-chiprow">
           {fopt.airports.from.map((c) => <Chip key={'f' + c} data-pick-many="" on={filt.from.includes(c)} data-filter-airport={'from:' + c} onClick={() => toggleIn('from', c)}>From {c}</Chip>)}
           {fopt.airports.to.map((c) => <Chip key={'t' + c} data-pick-many="" on={filt.to.includes(c)} data-filter-airport={'to:' + c} onClick={() => toggleIn('to', c)}>To {c}</Chip>)}</div></div>}

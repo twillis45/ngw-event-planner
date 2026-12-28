@@ -1,6 +1,6 @@
-// ─── EVERY CHOSEN BUTTON WEARS THE RING; A CHECK ONLY WHERE SEVERAL CAN BE CHOSEN (owner 12/28/2026, "yes") ──────────
-// Replaces "a small key takes the 3px left bar" (owner 12/16 and 12/19). A pick-several key (data-pick-many) also draws a small
-// ink check in a slot that is reserved while it is not chosen, so no neighbour moves and no label wraps or is cut.
+// ─── EVERY CHOSEN BUTTON WEARS THE RING; NO CHECK (owner 12/28/2026) ──────────
+// Replaces "a small key takes the 3px left bar" (owner 12/16 and 12/19). A pick-several key (data-pick-many) draws NO check
+// ("remove the check", ~6:20 PM): the ring and a heavier label that takes no more room, and the set says several can be picked.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 import { SEEDS } from './compactOptionsSeeds.mjs';
 
@@ -25,26 +25,28 @@ const look = (chip) => chip.evaluate((el) => {
   p.style.cssText = 'position:absolute;left:-999px;box-shadow:var(--neu-sel-glow-key)'; root.appendChild(p);
   const ring = getComputedStyle(p).boxShadow; p.remove();
   return { ring: ring !== 'none' && s.boxShadow.startsWith(ring), bar: /(^|, )[^,]*\) 3px 0px 0px 0px inset/.test(s.boxShadow),
-    drawn: b.content !== 'none' && b.content !== 'normal', check: b.visibility, ink: b.borderRightColor === s.color, stroke: parseFloat(b.borderRightWidth) };
+    check: b.content !== 'none' && b.content !== 'normal', even: s.paddingLeft === s.paddingRight, heavier: parseFloat(s.webkitTextStrokeWidth) > 0 };
 });
 const boxes = (chips) => chips.evaluateAll((els) => els.map((e) => [e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight, e.scrollWidth <= e.clientWidth, Math.round(e.scrollHeight)].join()));
 
 for (const theme of ['light', 'dark']) for (const width of [390, 1194]) {
-  test('a pick-several key: ring and ink check, no bar, nothing moves, ' + width + ' ' + theme, async ({ page }) => {
+  test('a pick-several key: ring and heavier label, no check, nothing moves, ' + width + ' ' + theme, async ({ page }) => {
     const chips = await open(page, width, theme);
     const first = chips.first();
-    expect(await look(first)).toMatchObject({ drawn: true, check: 'hidden' });
+    expect(await look(first)).toMatchObject({ check: false, even: true, heavier: false });
     const before = await boxes(chips);
     await first.click();
     await expect(first).toHaveAttribute('aria-pressed', 'true');
     await page.mouse.move(0, 0);
-    await expect.poll(() => look(first)).toEqual({ ring: true, bar: false, drawn: true, check: 'visible', ink: true, stroke: 2 });
+    await expect.poll(() => look(first)).toEqual({ ring: true, bar: false, check: false, even: true, heavier: true });
     expect(await boxes(chips), 'no chip moved, grew or wrapped on the tap').toEqual(before);
     expect(before.every((b) => b.includes(',true,')), 'no label is cut').toBe(true);
   });
 }
-test('a pick-one key draws no check', async ({ page }) => {
+test('each traveler list says several can be picked', async ({ page }) => {
   await open(page, 390, 'light');
-  const on = page.locator('[data-shell-tabs] .shell-tab.on').first();
-  expect(await on.evaluate((e) => getComputedStyle(e, '::before').borderRightWidth)).toBe('0px');
+  const t = page.locator('[data-traveler="0"]');
+  await t.locator('[data-option-group="diets"]').getByRole('button', { name: /^Add\b/ }).click();
+  await expect(t.locator('[data-option-group="diets"] .co-note')).toHaveText('Pick all that apply');
+  await expect(t.locator('[data-option-group="allergies"] .co-note')).toContainText('Pick every one that applies');
 });

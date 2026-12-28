@@ -2,8 +2,8 @@
    Chosen = pressed in + the blue ring (--neu-sel-glow-key), in tokens that already exist; every unselected option stays raised; no new color.
    The 3px left bar small keys wore (owner 12/16 and 12/19) is replaced by the ring (12/28).
      --neu-sel   the look a chosen control takes: --neu-sel-big (press + ring), or --neu-sel-track (ring on a flat face) for a key in a carved track.
-   A key in a set where SEVERAL can be chosen (data-pick-many) also draws a small ink check, in a slot reserved while it is not chosen. A
-   one-of-many key, a place and a radio row (its dot is its mark) draw no check.
+   A key in a set where SEVERAL can be chosen (data-pick-many) also draws its chosen label heavier; no key draws a check (owner 12/28). A radio
+   row's dot is its mark.
    The rule below applies it by STATE, to any control that says it is selected (aria-pressed / aria-selected / aria-checked /
    aria-current, or a selected class or data attribute), so a new control gets it free and a hand-rolled box-shadow cannot
    leave a selected control looking like its neighbors (the playbooks' "What kind of stay?" keys were selected but not lit
@@ -37,8 +37,6 @@
   --neu-sel-track: var(--neu-sel-glow-key);
 }
 
-/* THE CHECK, ONLY WHERE SEVERAL CAN BE CHOSEN (owner 12/28/2026). Drawn on ::before in the key's own ink, inside a start padding that is there chosen or not (the end padding gives the width back, so no label wraps for it),
-   so a tap moves nothing. (::after on .chip is its hit area.) */
-[data-neu][data-neu] [data-pick-many]{ position:relative; padding-inline-start:var(--neu-sz-pickSlot) !important; padding-inline-end:var(--neu-sz-pickEnd) !important; }
-[data-neu][data-neu] [data-pick-many]::before{ content:''; position:absolute; inset-inline-start:var(--neu-sz-pickAt); top:50%; width:var(--neu-sz-pickW); height:var(--neu-sz-pickH); border:solid currentColor; border-width:0 var(--neu-sz-pickLine) var(--neu-sz-pickLine) 0; transform:translateY(-60%) rotate(45deg); visibility:hidden; }
-[data-neu][data-neu] [data-pick-many][aria-pressed="true"]::before{ visibility:visible; }
+/* PICK SEVERAL (owner 12/28/2026 ~6:20 PM, "remove the check"): the ring, and a heavier chosen label. The weight is a stroke on the letters, so it takes
+   no more room and no neighbour moves. The screen says "Pick all that apply" (pickAll.js). */
+[data-neu] [data-pick-many][aria-pressed="true"]{ -webkit-text-stroke:var(--neu-sz-pickBold) currentColor; }
