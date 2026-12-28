@@ -38,6 +38,8 @@
 //
 // PURE: no I/O, no clock, no storage.
 
+import { rosterPeople } from './guestTally';
+
 /** The app substituted a playbook typical because the host gave no number. */
 export const SOURCE_PLAYBOOK_TYPICAL = 'playbook-typical';
 /** The host said it — typed, parsed from their own sentence, or picked a chip. */
@@ -54,14 +56,14 @@ const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
  *   fromHost  safe to state OUTWARD — see guestCountIsConfirmed.
  *
  * Resolution order matches every existing reader in the tree
- * (guestCount || guestEstimate || guests.length), so adopting this file changes
- * no number anywhere — it only adds the fact of whose number it is.
+ * (guestCount || guestEstimate || the list). The list counts PEOPLE (rosterPeople),
+ * not rows: one reply bringing five is five (12/28/2026).
  */
 export function guestCountFor(event) {
   const ev = event || {};
   const locked = num(ev.guestCount);
   const estimate = num(ev.guestEstimate);
-  const roster = Array.isArray(ev.guests) ? ev.guests.length : 0;
+  const roster = rosterPeople(ev.guests);
   const count = locked || estimate || roster || null;
 
   // A LOCKED COUNT AND A ROSTER ARE THE HOST'S BY CONSTRUCTION. `guestCount` is

@@ -16,6 +16,7 @@ import { modeEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, clearRepl
 import { proposeReplyBy } from '@app/lib/replyBy';
 import { guestCountFor } from '@app/lib/guestCountFor';
 import { rsvpState } from '@app/lib/rsvp';
+import { openSeats } from '@app/lib/guestTally';
 import { households, findGuests, FIND_FROM, replyByShown } from '@app/lib/guestRows';
 import { filterGuestsByReply, replyFilterApplies } from '@app/lib/guestReplyFilter';
 import { ReplyStrip, ReplyLine, HelpingKey } from './NeuReplyKeys.jsx';
@@ -234,7 +235,7 @@ export function GuestRoom({ guests, planned, showReplies, openGuest, find, addin
       </div>
     );
   }
-  const open = find || reply || helpOn ? 0 : Math.max(0, (planned || 0) - guests.length - (adding ? adding.length : 0));
+  const open = find || reply || helpOn ? 0 : openSeats(planned, [...guests, ...(adding || [])]);
   const seats = Math.max(0, Math.min(open, SEATS_SHOWN - Math.min(guests.length, SEATS_SHOWN)));
   const more = open - seats;
   return (
@@ -296,19 +297,19 @@ export function GuestPathRows({ onInvite, inviteVal, openAnswers, answersLine, a
 }
 
 /** The counts header (GI2, GI7): the number that matters left, the rest said short on the right. */
-export function GuestCounts({ ev, ps, planned, named, counts, showReplies, onList, late, inPair, selecting }) {
+export function GuestCounts({ ev, ps, planned, named, counts, showReplies, onList, late, inPair, selecting, adding }) {
   // Select mode (12/17/2026) gives the list the room: the big count header goes while it is on (the four keys under it carry the counts).
   if (selecting) return null;
   // Beside the reply ring (the wide Guests screen) the number and the three counts are the ring's: only what the ring does not say stays (a late guest, the reply-by day).
   if (inPair) {
     const by = replyByShown(ev, { pending: counts.pending, passed: ps.replyByPassed, late });
-    // Seats not yet named: the plan's number against the people the four replies count (the ring's own number), so it can never disagree with the keys beside it.
-    const seatsOpen = Math.max(0, (planned || 0) - (counts.yes + counts.maybe + counts.pending + counts.no));
+    // Seats not yet named: the plan's number against the people already on the list (lib/guestTally openSeats).
+    const seatsOpen = openSeats(planned, ev.guests);
     const extra = late && late.count > 0 ? [named + ' on the list', late.count + (late.count === 1 ? ' hasn’t' : ' haven’t') + ' had the invite']
       : [by ? 'Replies by ' + shortDay(by) : '', seatsOpen > 0 ? seatsOpen + (seatsOpen === 1 ? ' seat open' : ' seats open') : ''].filter(Boolean);
     return extra.length ? <p className="neu-g-fine" data-neu-g-counts>{extra.join(' · ')}</p> : null;
   }
-  const open = Math.max(0, (planned || 0) - named);
+  const open = openSeats(planned, [...((ev && ev.guests) || []), ...(adding || [])]);
   let left; let right;
   if (onList) { left = ['On the list', named]; right = planned ? ['of ' + planned + ' planned', open > 0 ? open + ' open ' + (open === 1 ? 'seat' : 'seats') : ''].filter(Boolean) : []; }
   else if (ps.locked) { left = ['Locked at', ps.locked]; right = [named + ' named']; }
@@ -361,7 +362,7 @@ export default function NeuGuestsBody({ p }) {
           </div>
         ) : (<>
           {preview && preview.count > 0
-            ? <GuestCounts ev={ev} ps={{ ...ps, locked: 0 }} planned={planned} named={named + preview.count} counts={counts} showReplies={false} onList />
+            ? <GuestCounts ev={ev} ps={{ ...ps, locked: 0 }} planned={planned} named={named + preview.count} counts={counts} showReplies={false} onList adding={preview.rows} />
             : <GuestCounts ev={ev} ps={ps} planned={planned} named={named} counts={counts} showReplies={showReplies} late={late} inPair={!!p.inPair && showReplies && !ps.locked} selecting={!!selecting} />}
           {/* The four reply keys at 390 (the wide pair has them as its tiles). From 8 names, the same floor as Find. */}
           {!p.inPair && showReplies && replyFilterApplies(named) && setReplyKey && <ReplyStrip counts={counts} active={replyKey} onPick={setReplyKey} />}

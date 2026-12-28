@@ -477,7 +477,7 @@ export function autoAssignByGroup(guests, tableCount) {
 export function spreadKeepingHouseholds(guests, tableCount, keep = true) {
   const all = Array.isArray(guests) ? guests : [];
   const count = clampTableCount(tableCount);
-  const headsOf = (g) => 1 + plusOneCount(g);
+  const headsOf = seatsFor; // one chair reader
   const load = Array(count).fill(0);
   all.forEach(g => { if (g && g.rsvp === 'Yes' && g.table >= 1 && g.table <= count) load[g.table - 1] += headsOf(g); });
   const open = all.filter(g => g && g.rsvp === 'Yes' && !g.table);

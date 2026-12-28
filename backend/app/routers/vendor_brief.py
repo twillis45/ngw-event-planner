@@ -40,6 +40,7 @@ from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from ..db import get_pool
+from ..going_count import roster_people
 from ..host_alerts import alert_host
 from ..outward import diet_counts_for, host_name_for, outward_refusal
 from ..auth import require_planner
@@ -172,8 +173,7 @@ def _brief_guest_count(data: dict):
     one; a locked count or a roster is the host's by construction."""
     locked = _num(data.get("guestCount"))
     estimate = _num(data.get("guestEstimate"))
-    guests = data.get("guests")
-    roster = len(guests) if isinstance(guests, list) else 0
+    roster = roster_people(data.get("guests"))
     count = locked or estimate or roster
     if not count:
         return None

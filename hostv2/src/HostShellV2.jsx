@@ -129,7 +129,7 @@ function rankReasonForV2(row) {
 // for the first playbook to use one of those words. The surface now reads the engine.
 import { buildTravelPlan, nextLodgingStatus, LODGING_STATUS_LABEL, rideStatusOf, nextRideStatus, rideFieldsFor, RIDE_STATUS_LABEL, arrivalClusters } from '@app/lib/travelPlan';
 import { dropAt, hotOnly } from './seatNameDrag.jsx';
-import { buildSeatingPlan, seatingClaim, assignGuestToTable, unassignGuest, autoAssignByGroup, spreadKeepingHouseholds, renameTable, clampTableCount, tableCountBasis, MEAL_SHORT } from '@app/lib/seatingPlan';
+import { buildSeatingPlan, seatingClaim, seatsFor, assignGuestToTable, unassignGuest, autoAssignByGroup, spreadKeepingHouseholds, renameTable, clampTableCount, tableCountBasis, MEAL_SHORT } from '@app/lib/seatingPlan';
 import { costSharingSummary } from '@app/lib/costSharing';
 import { answerPlanQuestion } from '@app/lib/askPlan';
 import { askExchange, appendAskExchange, attachBroaderLook } from '@app/lib/askHistory';
@@ -245,6 +245,7 @@ import { itemKind } from '@app/lib/itemKind';
 import { packsToCover, storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
 import { guestCountFor, lockedHeadcount } from '@app/lib/guestCountFor';
+import { guestTally, rosterPeople } from '@app/lib/guestTally';
 import { bringRowFor } from '@app/lib/bringRows';
 import { plusOneCount, plusOneLabel } from '@app/lib/plusOneCount';
 import { serviceStyle } from '@app/lib/serviceStyle';
@@ -754,7 +755,7 @@ const kidsTotal = (gs) => (gs || []).reduce((t, g) => t + (Number(g && g.kids) |
 // ENGINE precedence (guestCountResolved): the CONFIRMED count wins, then the
 // estimate, then the roster. (Audit fix: V2 wrote guestCount from the
 // confirm-count panel but never read it back — tiles kept the old estimate.)
-const guestNumber = e => Number(e.guestCount) || Number(e.guestEstimate) || (e.guests || []).length || 0;
+const guestNumber = e => guestCountFor(e).count || 0;
 
 const DOMAIN_LENS = { guests: 'Guests', budget: 'Budget', food: 'Food', vendors: 'Vendors', date: 'Plan', start: 'Guests' };
 
@@ -8204,10 +8205,11 @@ export default function HostShellV2() {
     // back to the needs-a-seat list in the same write, never invisible.
     let gs = event.guests || [];
     const bumped = gs.filter(g => g && Number(g.table) > next);
+    const chairs = bumped.reduce((n, g) => n + seatsFor(g), 0); // people, not rows
     bumped.forEach(g => { gs = unassignGuest(gs, g.id); });
     patchEvent({ tables: next, ...(bumped.length ? { guests: gs } : {}) },
       next + (next === 1 ? ' table' : ' tables') + ' now'
-      + (bumped.length ? ' — ' + bumped.length + (bumped.length === 1 ? ' person needs' : ' people need') + ' a seat again' : '') + '.');
+      + (chairs ? ' — ' + chairs + (chairs === 1 ? ' person needs' : ' people need') + ' a seat again' : '') + '.');
   };
   // KEEP OUR ESTIMATE AS HERS (owner notes, 12/5/2026, D4): "3 tables · our
   // estimate" had only − and +, so the Tables step could not finish without
@@ -30816,11 +30818,11 @@ export default function HostShellV2() {
                 let n, sub;
                 if (roster) {
                   const yes = (event.guests || []).filter(g => g && g.rsvp === 'Yes');
-                  const heads = yes.length + yes.reduce((t, g) => t + plusOneCount(g), 0);
+                  const heads = guestTally(event).coming; // plus-ones and kids
                   // A headcount host's big number is the names ON THE LIST — the
                   // sub says so. It read the yes-count under that label (gold run,
                   // 11/5/2026), so five names showed "—" until someone replied.
-                  n = chase ? heads : (event.guests || []).length;
+                  n = chase ? heads : rosterPeople(event.guests);
                   const tail = planLbl ? ' — planning for ' + planLbl : bandLbl ? ' — likely ' + bandLbl + ' on the day' : '';
                   sub = !chase
                     // Says the plan's size when it is bigger than the list (round 2,
@@ -30829,7 +30831,7 @@ export default function HostShellV2() {
                     // planLbl covers a LIST host; a headcount host's plan is `guests`
                     // (live demo-account check, 11/16/2026: "4" with no plan beside it).
                     ? 'on the list — counted, never chased' + (planLbl ? ' · planning for ' + planLbl
-                      : Number(guests) > (event.guests || []).length ? ' · planning for ' + Number(guests) : '')
+                      : Number(guests) > rosterPeople(event.guests) ? ' · planning for ' + Number(guests) : '')
                     // FIX (host report): "said yes" must track the uncheck — never claim yeses
                     // when the count is 0.
                     : yes.length === 0
@@ -31574,7 +31576,7 @@ export default function HostShellV2() {
                   <div className="v-meta" style={{ padding: '2px 2px var(--sp-3)', display: peopleMode ? 'none' : undefined }}>
                     {(() => {
                       const yes = (event.guests || []).filter(g => g && g.rsvp === 'Yes');
-                      const heads = yes.length + yes.reduce((t, g) => t + plusOneCount(g), 0);
+                      const heads = guestTally(event).coming; // plus-ones and kids
                       const parts = [];
                       // §4: internal calculation, not a host decision. The redesigned
                       // surface keeps it behind the attendance disclosure instead of
@@ -31597,7 +31599,7 @@ export default function HostShellV2() {
                     {(() => {
                       // leading separator only when something precedes the hint
                       const yes = (event.guests || []).filter(g => g && g.rsvp === 'Yes');
-                      const heads = yes.length + yes.reduce((t, g) => t + plusOneCount(g), 0);
+                      const heads = guestTally(event).coming; // plus-ones and kids
                       const hasPre = (heads !== yes.length) || (rsvpBy && rsvpBy.iso && !isPast) || !isPast;
                       // Was "tap a tag to change an RSVP, a name to edit" — two doors
                       // described as doing different things. Since the reply picker moved
@@ -31640,7 +31642,7 @@ export default function HostShellV2() {
                     <SectionHead
                       title="Your guest list"
                       note={(() => {
-                        const n = (event.guests || []).length;
+                        const n = rosterPeople(event.guests);
                         return n === 1 ? '1 person' : n + ' people';
                       })()}
                       action={{

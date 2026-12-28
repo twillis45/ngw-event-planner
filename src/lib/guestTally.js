@@ -27,6 +27,23 @@ export function guestTally(event) {
   return { coming, maybe, notReplied, cantMakeIt, yesRows, maybeRows, rows: list.length };
 }
 
+/**
+ * The headcount a guest list holds: PEOPLE, not rows. Everyone on a row that has not said no (the guest, her
+ * plus-ones and her kids). The food plan's plan-to number (attendanceBand) and guestCountFor both read this.
+ */
+export function rosterPeople(guests) {
+  return (Array.isArray(guests) ? guests : []).filter((g) => g && rsvpState(g) !== 'no')
+    .reduce((n, g) => n + 1 + plusOneCount(g) + kidsOf(g), 0);
+}
+
+/**
+ * Open seats: the planned count less the people on the list who haven't said no, never below zero. A "no"
+ * frees its seat (owner, 12/28/2026: "yes open"). The one definition.
+ */
+export function openSeats(planned, guests) {
+  return Math.max(0, (Number(planned) || 0) - rosterPeople(guests));
+}
+
 /** "6 haven’t replied" / "1 hasn’t replied". */
 export const notRepliedWords = (n) => n + (n === 1 ? ' hasn’t replied' : ' haven’t replied');
 

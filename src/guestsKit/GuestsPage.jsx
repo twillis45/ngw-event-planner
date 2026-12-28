@@ -22,7 +22,7 @@ import { detectCoupleNames } from '@app/lib/guestSplit';
 import { guestCountFor } from '@app/lib/guestCountFor';
 import { confirmedRsvpCovers } from '@app/lib/confirmedCovers';
 import { rsvpState } from '@app/lib/rsvp';
-import { guestTally } from '@app/lib/guestTally';
+import { guestTally, openSeats, rosterPeople } from '@app/lib/guestTally';
 import { activeReplyKey, shownGuests } from '@app/lib/guestReplyFilter';
 import { trimSelection, toggleId, selectAllIds, bulkMarkEdit, bulkRemoveEdit, bulkNudgeFor, nudgeLine, selectedNames, namesLine } from '@app/lib/guestBulk';
 import { lateInvite, guestRowTags, guestReachTag, findGuests, households, partyTotals, FIND_FROM, turnoutLine, notToldYet, couplesHint, replyByShown } from '@app/lib/guestRows';
@@ -71,9 +71,8 @@ const chevDown = <svg className="gk-chev" viewBox="0 0 24 24" aria-hidden="true"
 
 /** The headcount at a glance: each reply against the plan's number. */
 const SEAT_CAP = 12;
-function Headcount({ counts, of }) {
-  const named = counts.yes + counts.maybe + counts.pending + counts.no;
-  const open = Math.max(0, (of || 0) - named);
+export function Headcount({ counts, of, guests }) {
+  const open = openSeats(of, guests);
   const parts = [[counts.yes, 'coming'], [counts.maybe, 'maybe'], [counts.pending, 'no reply'], [counts.no, 'can’t make it']].filter(([n], k) => k === 0 || n > 0);
   const said = parts.map(([n, w]) => n + ' ' + w).join(', ') + (of ? ', of ' + of : '');
   // SAID ONCE (owner, 11/30/2026): the headline above already says who's
@@ -86,7 +85,7 @@ function Headcount({ counts, of }) {
     </div>
     {/* THE ROOM OF SEATS (canvas GI2; ?neu=1 only): one seat per person planned for (or named, if more), a filled seat is a yes, an empty one is still open. Twelve at most, then +N; the line under it keeps the true numbers. */}
     {(() => {
-      const total = Math.max(of || 0, named); const shown = Math.min(total, SEAT_CAP);
+      const total = Math.max(of || 0, rosterPeople(guests)); const shown = Math.min(total, SEAT_CAP);
       return total > 0 ? (
         <div className="seats" data-seats aria-hidden="true">
           {Array.from({ length: shown }, (_, k) => <i key={k} className={'seat ' + (k < counts.yes ? 'on' : 'off')} />)}
@@ -1032,7 +1031,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       {!NeuBody && qs.length > 0 && <div className="gk-card" data-question={qs[0]}><QuestionCard k={qs[0]} ev={ev} count={count} setCount={setCount} save={save} /></div>}
 
       {answers && <AnswersSheet ev={ev} save={save} onDone={() => setAnswers(false)} />}
-      {!NeuBody && named > 0 && byName && !qs.length && trackReplies && <Headcount counts={counts} of={locked || planned} />}
+      {!NeuBody && named > 0 && byName && !qs.length && trackReplies && <Headcount counts={counts} of={locked || planned} guests={ev.guests} />}
       {!NeuBody && named > 0 && byName && !qs.length && (() => {
         const t = partyTotals(guests);
         const bits = [t.plusOnes ? '+' + t.plusOnes + (t.plusOnes === 1 ? ' plus-one' : ' plus-ones') : '', t.kids ? t.kids + (t.kids === 1 ? ' kid' : ' kids') : ''].filter(Boolean);

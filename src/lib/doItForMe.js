@@ -13,7 +13,7 @@ import { venueFor } from './venueFor';
 import { retailerById, retailerSearchUrl } from './retailers';
 import { clock12 } from './clock';
 import { guestSafeText } from './guestFacing';
-import { guestCountIsConfirmed, guestCountNotice } from './guestCountFor';
+import { guestCountFor, guestCountIsConfirmed, guestCountNotice } from './guestCountFor';
 import { arrivalLines } from './lodgingArrival';
 import { STAY_FROM_PICK, STAY_FROM_PLAN, lodgingIsHeld, guestsBookTheBlock, stayTotals, dollarsText } from './lodgingIntel';
 import { readSplit, settle, formatCents } from './costSplit';
@@ -29,6 +29,7 @@ import { hostNameFor } from './hostNameFor';
 import { inviteMessage, suggestedInviteLine } from './inviteDeck';
 import { spanEnd, daysUntil } from './dates';
 import { AIR_BOOKING } from './knowledge/travelLeadTime';
+import { guestTally } from './guestTally';
 
 // A gathering that must carry a somber, respectful tone — never the festive template.
 const SOMBRE_RE = /funeral|memorial|shiva|celebration of life|life celebration|wake|remembrance|in memoriam|mourn|repast/i;
@@ -152,8 +153,7 @@ function hostName(profile) {
 }
 
 function headCount(event) {
-  const n = Number(event && event.guestCount) || Number(event && event.guestEstimate) || (event && event.guests ? event.guests.length : 0) || 0;
-  return n > 0 ? n : null;
+  return guestCountFor(event).count;
 }
 
 // ─── THE OUTWARD HEADCOUNT — ONLY A NUMBER THE HOST ACTUALLY GAVE ────────────
@@ -848,7 +848,7 @@ export function draftDietaryNote(event, profile, opts = {}) {
   if (!event) return { subject: '', body: '' };
   const guests = Array.isArray(event.guests) ? event.guests : (Array.isArray(opts.guests) ? opts.guests : []);
   const host = hostName(profile);
-  const coming = guests.filter((g) => g && g.rsvp === 'Yes').length;
+  const coming = guestTally({ guests }).coming; // people, not replies
   // One reader of needs: chosen allergens, diets, and a plus-one are named too.
   const withNeeds = guests.filter(Boolean).flatMap((g) => personNeeds(g))
     .map((p) => ({ name: p.name, text: [...p.items, ...(p.tags.length && p.meal && !p.items.some((i) => i.toLowerCase() === p.meal.toLowerCase()) ? [p.meal] : [])].join(', ') }))

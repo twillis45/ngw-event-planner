@@ -11,9 +11,9 @@
 // THE LESSON IS NOT TIED TO A PART. event.lessons is one free-text string written on
 // After; it records no part. So it is shown at the top of Your plan, never guessed into
 // Food by keyword.
-import { plusOneCount } from './plusOneCount';
 import { foodReceiptsOf } from './shoppingSpent';
 import { deriveHelperResponsibilities } from './helperResponsibility';
+import { guestTally } from './guestTally';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : null);
@@ -30,9 +30,7 @@ export function lastHeadcount(source, profile) {
   const hit = Array.isArray(obs) ? obs.find((o) => isObj(o) && o.eventId === src.id) : null;
   const typed = hit ? num(hit.actual) : null;
   if (typed != null && typed >= 0 && hit.actual !== '' && hit.actual !== null) return Math.round(typed);
-  const yes = (Array.isArray(src.guests) ? src.guests : []).filter((g) => g && g.rsvp === 'Yes');
-  if (!yes.length) return null;
-  return yes.reduce((n, g) => n + 1 + plusOneCount(g), 0);
+  return guestTally(src).coming || null;
 }
 
 /** What was really spent on food: the saved receipts, less what was not for the party.

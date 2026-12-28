@@ -75,23 +75,18 @@ const READERS = Object.freeze({
   // ── Planning. Sizing before RSVPs land is the product, not a leak. ───────
   'src/lib/lodgingIntel.js': { need: NEED.PLANNING, why: 'sizes the house search; the access count is separately provenance-gated via accessNeedsFor' },
   'src/lib/inviteStay.js': { need: NEED.PLANNING, why: 'isPairTrip: is this a plan for two, to pick the stay wording and withhold room-block terms from guests; the number is never printed. Moved here from lodgingIntel.js unchanged' },
-  'src/lib/knowledge/lodgingBasisLadder.js': { need: NEED.PLANNING, why: 'which basis the lodging number rests on' },
   'src/lib/crabPlan.js': { need: NEED.PLANNING, why: 'coverage advice only — cost is qty × host-entered pricePerUnit, never count-derived' },
-  'src/lib/cvbIntel.js': { need: NEED.PLANNING, why: 'gates whether the room-block ask appears; the number is never printed into it' },
   'src/lib/placeIntelligence.js': { need: NEED.PLANNING, why: 'a >=50 threshold for venue advice' },
-  'src/lib/assembleRevealEngines.js': { need: NEED.PLANNING, why: 'reveal-stage sizing preview' },
 
   // ── Display. ─────────────────────────────────────────────────────────────
   'src/lib/guestPath.js': { need: NEED.DISPLAY, why: 'the Guests path shows "Locked at N": the count the host locked (guestCount under guestMode count), not a planning number; its answers line uses guestCountFor' },
   // ── Raw intake, specifically. ────────────────────────────────────────────
   'src/lib/hostIntel.js': { need: NEED.RAW_INTAKE, why: 'compares what was PLANNED against what happened on past events — the planned number is the subject' },
-  'src/lib/analyticsReader.js': { need: NEED.RAW_INTAKE, why: 'reads historical events as recorded' },
 
   // ── Sizing / money, labeled. ─────────────────────────────────────────────
   'src/lib/vendorPlan.js': { need: NEED.SIZING, why: 'vendor cost ESTIMATES, labeled as estimates; no commitment is written from them' },
 
   // ── Outward or money, gated in-file. ─────────────────────────────────────
-  'src/lib/doItForMe.js': { need: NEED.GATED, why: 'outwardHeadCount() withholds an unconfirmed count from vendor outreach (2026-09-18)' },
   'src/lib/vendorAccountability/conflicts.js': { need: NEED.GATED, why: 'the estimate term is gated on guestCountFor().fromHost so an invented count cannot be written onto a caterer (Sprint 0.5)' },
 
   // ── The shell. ───────────────────────────────────────────────────────────
