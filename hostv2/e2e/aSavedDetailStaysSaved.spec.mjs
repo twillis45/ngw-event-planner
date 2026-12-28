@@ -57,7 +57,7 @@ test('an edit on day two of a trip keeps days one and three', async ({ page }) =
   await pinToday(page, dateIn(0));   // 9 AM on day two
   await page.setViewportSize({ width: 1440, height: 900 });   // "Stand it up" is a laptop and iPad control
   const ros = RUN.map((r) => (r.id === 'b' ? { ...r, time: '08:30' } : r));   // under way at 9 AM
-  await boot(page, { ...BASE, id: 'E2E_day_two', date: dateIn(-1), endDate: dateIn(1), ros, rosEdited: true }, '?elegant=1&neu=1');   // the board is drawn in the depth look
+  await boot(page, { ...BASE, id: 'E2E_day_two', date: dateIn(-1), endDate: dateIn(1), startTime: '08:00', ros, rosEdited: true }, '?elegant=1&neu=1');   // the board is drawn in the depth look, once doors are open
   await page.getByRole('button', { name: /^The Day$/ }).first().click();
   await settled(page);
   await page.locator('[data-neu-stand-up]').click();
