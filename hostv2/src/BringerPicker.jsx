@@ -75,15 +75,15 @@ export default function BringerPicker({ guests, extra, value, onChange, onCommit
   if (!names.length || typing) {
     return (
       <span style={{ display: 'inline-flex', gap: 'var(--sp-2)', alignItems: 'center', flexWrap: 'wrap', ...style }}>
-        <input className="field" style={{ flex: '1 1 auto', minWidth: 0 }} id={id} aria-label={textLabel || label} autoFocus={autoFocus || typing} data-bringer-text
+        <input className="field" style={{ flex: '1 1 auto', minWidth: 0 }} id={id} aria-label={textLabel || label} autoFocus={autoFocus || toOther.current} data-bringer-text
           placeholder={placeholder} value={v}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => { setTyping(true); onChange(e.target.value); }}   // a typed name stays typed, even once the list learns it
           onBlur={() => onCommit && onCommit(v)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') { e.preventDefault(); onCommit && onCommit(v); }
             if (e.key === 'Escape' && onCancel) onCancel();
           }} />
-        {names.length > 0 && (
+        {names.some((n) => n.toLowerCase() !== v.trim().toLowerCase()) && (
           <button type="button" className="mini" onMouseDown={(e) => e.preventDefault()}
             onClick={() => { setTyping(false); onChange(''); if (onGuestId) onGuestId(null); }}>{pickLabel}</button>
         )}

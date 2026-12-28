@@ -19614,9 +19614,8 @@ export default function HostShellV2() {
                             <input className="field" style={{ maxWidth: 66, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }} type="number" min="0" max={baseNeed}
                               value={have || ''} placeholder="0" aria-label={'How many ' + (it.short || it.item) + ' you have'}
                               onChange={e => setHave(parseInt(e.target.value, 10) || 0)} />
-                            <input className="field" style={{ maxWidth: 125, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }} type="text"
-                              value={helperName} placeholder="helper brings?" aria-label="Helper supplying this"
-                              onChange={e => patchEvent({ capacityHelpers: { ...(event.capacityHelpers || {}), [it.key]: e.target.value } }, null)} />
+                            <BringerPicker guests={event.guests} extra={bringerNamesExtra} value={helperName} label="Helper supplying this" placeholder="helper brings?" noneLabel="helper brings?"
+                              onChange={(n) => patchEvent({ capacityHelpers: { ...(event.capacityHelpers || {}), [it.key]: n } }, null)} />
                             {remaining > 0 && <span className="of">still need {remaining}{helperName ? ' — ask ' + helperName : ''}</span>}
                             {remaining === 0 && helperName && <span className="of" style={{ color: 'var(--ok)' }}>{helperName} has it covered</span>}
                           </div>
@@ -22669,6 +22668,7 @@ export default function HostShellV2() {
               // surface, from lib/sectionDirectory (the list the rail reads too).
               // Its body is AllSectionsSheet (Wave 1 leftovers, owner 12/1/2026).
               <AllSectionsSheet
+                guests={event.guests}
                 owners={partOwners(event)}
                 people={peopleOnPlan(event)}
                 hostName={(profile && profile.name) || ''}
@@ -28795,7 +28795,7 @@ export default function HostShellV2() {
                           {LENS.map(([k, lbl, c]) => (
                             <button key={k} className="chip" aria-pressed={vendorLens === k}
                               onClick={() => setVendorLens(k)}
-                              style={vendorLens === k ? { background: 'var(--steel-tint)', color: 'var(--steel-soft)', fontWeight: 700 } : undefined}>
+                              style={!neuMode && vendorLens === k ? { background: 'var(--steel-tint)', color: 'var(--steel-soft)', fontWeight: 700 } : undefined}>
                               {lbl}{c === null ? '' : ' ' + c}
                             </button>
                           ))}
@@ -29055,7 +29055,7 @@ export default function HostShellV2() {
                                   onClick={ev => { ev.stopPropagation(); setVendorStatus(v, s); }}
                                   title={VENDOR_STATUS_MEANING[s] ? vendorStatusLabel(s) + ' — ' + VENDOR_STATUS_MEANING[s] : vendorStatusLabel(s)}
                                   aria-label={vendorStatusLabel(s) + (VENDOR_STATUS_MEANING[s] ? ' — ' + VENDOR_STATUS_MEANING[s] : '')}
-                                  aria-pressed={cur} style={cur ? { color: 'var(--steel-soft)', background: 'var(--steel-tint)', fontWeight: 700 } : undefined}>
+                                  aria-pressed={cur} style={!neuMode && cur ? { color: 'var(--steel-soft)', background: 'var(--steel-tint)', fontWeight: 700 } : undefined}>
                                   {vendorStatusLabel(s)}
                                 </button>
                               );
@@ -29901,8 +29901,8 @@ export default function HostShellV2() {
                                       a live link reads it from the event on every open. */}
                                   <p className="vc-detail" style={{ margin: 'var(--sp-3) 0 var(--sp-1)' }}>Who should vendors call on the day? Leave blank and it’s you.</p>
                                   <label className="vd-field" htmlFor={'v-dayof-name-' + v.id}><span className="of vd-label">Day-of contact</span>
-                                    <input id={'v-dayof-name-' + v.id} className="field vd-input" placeholder="day-of contact name"
-                                      value={event.briefContactName || ''} onChange={e => patchEvent({ briefContactName: e.target.value })} aria-label="Day-of contact name vendors see" /></label>
+                                    <BringerPicker guests={event.guests} extra={bringerNamesExtra} id={'v-dayof-name-' + v.id} placeholder="day-of contact name"
+                                      value={event.briefContactName || ''} onChange={(n) => patchEvent({ briefContactName: n })} label="Day-of contact name vendors see" /></label>
                                   <label className="vd-field" htmlFor={'v-dayof-phone-' + v.id}><span className="of vd-label">Their phone</span>
                                     <ContactInput kind="phone" label="Day-of contact phone vendors see" id={'v-dayof-phone-' + v.id} className="field vd-input" placeholder="their phone"
                                       value={event.briefContactPhone} onWrite={(x) => patchEvent({ briefContactPhone: x })} problemClassName="grounding warn-note" /></label>
@@ -31615,7 +31615,7 @@ export default function HostShellV2() {
                           {LENS.map(([k, lbl, c]) => (
                             <button key={k} className="chip" aria-pressed={rosterLens === k}
                               onClick={() => setRosterLens(k)}
-                              style={rosterLens === k ? { background: 'var(--steel-tint)', color: 'var(--steel-soft)', fontWeight: 700 } : undefined}>
+                              style={!neuMode && rosterLens === k ? { background: 'var(--steel-tint)', color: 'var(--steel-soft)', fontWeight: 700 } : undefined}>
                               {lbl}{c === null ? '' : ' ' + c}
                             </button>
                           ))}

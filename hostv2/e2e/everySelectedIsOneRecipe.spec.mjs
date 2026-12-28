@@ -54,9 +54,10 @@ const collect = ({ exc, redproof, big, track }) => {
     const bl = parseFloat(cs.borderLeftWidth) >= mark && sameColor(cs.borderLeftColor, barColor) && cs.borderLeftStyle !== 'none';
     const glows = (bs) => glow.length >= 2 && glow.every((l) => layers(bs).includes(l));
     const hasGlow = glows(cs.boxShadow) || glows(getComputedStyle(el, '::before').boxShadow);
+    const edge = ['Top', 'Right', 'Bottom', 'Left'].map((d) => parseFloat(cs['border' + d + 'Width']) && cs['border' + d + 'Style'] !== 'none' && !/(, 0\)$|^transparent$)/.test(cs['border' + d + 'Color']) ? cs['border' + d + 'Color'] : '').join('/');
     const bar = shBar ? 'shadow' : pb ? 'pseudo' : bl ? 'border' : null;
     const pseudo = (w) => { const p = getComputedStyle(el, w); return p.content + p.width + p.backgroundColor; };
-    return { pressed, bar, glow: hasGlow, sig: [cs.boxShadow, cs.backgroundColor, cs.backgroundImage, cs.color, cs.borderLeftWidth, cs.borderLeftColor, cs.fontWeight, pseudo('::before'), pseudo('::after')].join('|'), shadowLayers: have.length };
+    return { pressed, bar, edge, glow: hasGlow, sig: [cs.boxShadow, cs.backgroundColor, cs.backgroundImage, cs.color, cs.borderLeftWidth, cs.borderLeftColor, cs.fontWeight, pseudo('::before'), pseudo('::after')].join('|'), shadowLayers: have.length };
   };
   const vis = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
   const isSel = (e) => { try { return e.matches(SEL); } catch (_) { return false; } };
@@ -83,7 +84,7 @@ const collect = ({ exc, redproof, big, track }) => {
     else if (a.pressed && a.bar && !(b && (b.pressed || b.bar))) verdict = 'recipe';
     else verdict = b ? 'differs' : (a.pressed && a.bar ? 'recipe' : 'lone');
     const r = el.getBoundingClientRect();
-    out.push({ sig, lab, bs: verdict === 'differs' || verdict === 'lone' ? getComputedStyle(el).boxShadow.slice(0, 300) : undefined, verdict, big: isBig, track: isTrack, glow: a.glow, pressed: a.pressed, bar: a.bar, sibPressed: b ? b.pressed : null, sibBar: b ? b.bar : null, hasSibling: !!b, excepted, box: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] });
+    out.push({ outline: !excepted && !el.matches('.neu-fl-tab') && a.edge.replace(/\//g, '') && (!b || a.edge !== b.edge) ? a.edge : null, sig, lab, bs: verdict === 'differs' || verdict === 'lone' ? getComputedStyle(el).boxShadow.slice(0, 300) : undefined, verdict, big: isBig, track: isTrack, glow: a.glow, pressed: a.pressed, bar: a.bar, sibPressed: b ? b.pressed : null, sibBar: b ? b.bar : null, hasSibling: !!b, excepted, box: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] });
   }
   return { out, floor: { press: press.length, carve: carve.length, barColor, mark } };
 };
@@ -148,6 +149,7 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) {
     expect(all.filter((r) => !r.big && r.verdict === 'recipe').length, 'the crawl finds small controls wearing the bar').toBeGreaterThan(0);
     expect(all.length, 'the crawl found selected controls (a crawl that finds none proves nothing)').toBeGreaterThan(15);
     if (!REPORT) {
+      expect([...new Set(all.filter((r) => r.outline).map((r) => r.sig + ' "' + r.lab + '" on ' + r.screen + ' ' + r.outline))], 'selected controls that draw an outline their neighbors do not (owner 12/28/2026)').toEqual([]);
       const bad = all.filter((r) => ['dead', 'differs', 'lone'].includes(r.verdict)).map((r) => r.verdict + ' ' + r.sig + ' "' + r.lab + '" on ' + r.screen + (r.track ? (r.pressed ? ' [pressed in a track]' : '') : (r.pressed ? '' : ' [not pressed in]')) + (r.big ? (r.glow ? '' : ' [no glow]') + (r.bar ? ' [has the bar]' : '') : (r.bar ? '' : ' [no bar]') + (r.glow ? ' [has the glow]' : '')));
       expect([...new Set(bad)], 'selected controls that are not the one recipe (pressed in + the 3px bar, unlike the sibling)').toEqual([]);
     }
