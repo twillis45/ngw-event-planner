@@ -3,7 +3,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { expect, settled, openSectionByName } from './fixtures.mjs';
+import { expect, settled, openSectionByName, seedSplashSeen } from './fixtures.mjs';
 
 const FX = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'lib', '__tests__', 'fixtures');
 export const REAL = fs.readFileSync(path.join(FX, 'kayak-real-owner-paste-1adult.txt'), 'utf8');   // 10 options, "1 adult" on the page
@@ -38,10 +38,11 @@ export async function boot(page, { w, h, trip = TRIP, touch = false, theme = '' 
   const hits = [];
   page.on('request', (r) => { try { if (/kayak|skyscanner/i.test(new URL(r.url()).hostname)) hits.push(r.url()); } catch { /* data: urls */ } });
   await page.route('https://e2e-mock.invalid/**', (r) => r.fulfill({ status: 200, json: { ok: true } }));
+  await seedSplashSeen(page);
   await page.addInitScript((ev) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([ev])); localStorage.setItem('ngw-hostv2-last-event', ev.id);
-    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+    localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, trip);
   await page.goto('./?neu=1&noanalytics=1' + (theme ? '&theme=' + theme : '')); await settled(page);
   if (await page.locator('[data-neu-calm]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
