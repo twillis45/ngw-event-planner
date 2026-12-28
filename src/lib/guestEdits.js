@@ -425,7 +425,7 @@ const allergiesOf = (row) => (rsvpState(row) === 'no' ? [] : (row.allergens || [
 function saidLine(who, row) {
   const a = allergiesOf(row);
   const list = a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0];
-  const withIt = !a.length || rsvpState(row) === 'pending' ? '' : a.length > 1 ? ', with ' + list + ' allergies' : ', with ' + (/^[aeiou]/.test(list) ? 'an ' : 'a ') + list + ' allergy';
+  const withIt = !a.length || rsvpState(row) === 'pending' ? '' : a.length > 1 ? ', with ' + list + ' allergies' : ', with ' + (/^[aeiou]/.test(list) ? 'an ' : 'a ') + allergenLabel(list).toLowerCase();
   return who + WILL[rsvpState(row)] + withIt + '.';
 }
 
