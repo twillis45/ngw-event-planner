@@ -46,7 +46,7 @@
 //   yesCount — guests this merge changed or added whose final rsvp === 'Yes' (once each)
 //   withdrawn — rows cleared or removed because the guest deleted her reply
 import { randomId } from './eventIds';
-import { isBlankValue } from './formPatch';
+import { isBlankValue, keepCarried } from './formPatch';
 
 // Extracted so any caller resolving a free-text name against the guest list
 // (RSVP merge here, helper/owner-assignment resolution in
@@ -133,6 +133,8 @@ const withKeys = (g, keys) => {
   return more.length ? { ...g, replyKeys: [...keysOf(g), ...more] } : g;
 };
 
+const HOSTS_ON_ROW = ['group', 'table', 'tableId', 'seat', 'seatId', 'checkedIn', 'giftReceived', 'giftWhat', 'giftCash', 'thankYouSent', 'thankYouSkipped'];
+
 /** The host said this reply is `pickId` (or, with one guest asked about, yes):
  *  it goes on that guest by the one field merge below and the row goes. The
  *  guest remembers the reply's own key; a short first name's single ask also
@@ -149,7 +151,9 @@ export function confirmSameGuest(guests, rowId, pickId) {
   const next = withKeys(newer ? { ...applyReply(put, replyOnRow(target, target), 'name'), repliedAs: put.repliedAs } : put, keysOf(row));
   if (!next.repliedAs) delete next.repliedAs;
   const alias = String(row.name || '').trim().toLowerCase();
-  const named = !isHeld(row) && alias ? { ...next, aka: [...new Set([...(Array.isArray(target.aka) ? target.aka : []), alias])] } : next;
+  const aliased = !isHeld(row) && alias ? { ...next, aka: [...new Set([...(Array.isArray(target.aka) ? target.aka : []), alias])] } : next;
+  // What the host did on the held row while it waited goes with it; the guest's own value wins.
+  const named = keepCarried(Object.fromEntries(HOSTS_ON_ROW.filter((k) => !isBlankValue(row[k])).map((k) => [k, row[k]])), aliased);
   return list.filter((g) => g !== row).map((g) => (g === target ? named : g));
 }
 

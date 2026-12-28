@@ -3162,7 +3162,7 @@ function StayDetails({ event, patch }) {
   const stay = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
   const c0 = (stay.contact && typeof stay.contact === 'object') ? stay.contact : {};
   // A box she has not touched shows the stay's own value, live: "Who to call" saves the same contact (lib/formPatch).
-  const [edits, field] = useEdits();
+  const [edits, field, clearEdits] = useEdits();
   const [total, setTotal] = field('total', stay.totalCost ? String(stay.totalCost) : '');
   const [rate, setRate] = field('rate', stay.rate ? String(stay.rate) : '');
   const [quoted, setQuoted] = useState('total'); // how the host was quoted: the whole stay, or per night
@@ -3187,7 +3187,7 @@ function StayDetails({ event, patch }) {
   const nights = d0 != null && d1 != null && d1 > d0 ? Math.round((d1 - d0) / 86400000) : null;
   const effTotal = quoted === 'night' ? (num(rate) != null && nights ? Math.round(num(rate) * nights * 100) / 100 : null) : num(total);
   const withStayRow = () => withTripRow(event, 'stay', effTotal);
-  const save = () => patch({
+  const save = () => { patch({
     ...withStayRow(),
     lodging: {
       ...latestStay(event),
@@ -3196,7 +3196,7 @@ function StayDetails({ event, patch }) {
       ...(code.trim() ? { code: code.trim(), bookingCode: code.trim() } : null),
       contact: savedContact(latestStay(event).contact, edits),
     },
-  });
+  }); clearEdits(); };
   const tripish = /trip|couple/i.test(String((event && event.type) || '')) || !!String((event && event.venueCountry) || '').trim();
   const insure = tripish ? tripInsuranceRange(tripPrepaid(event, 'stay', effTotal)) : null;
   const insureMark = insure ? (moneyDisclosure(insure.provenanceKeys).marker || 'est.') : '';
@@ -3393,7 +3393,8 @@ function goToGettingHere() {
 // onto the newest stored contact (lib/formPatch), so neither blanks or drops what the other saved.
 const useEdits = () => {
   const [edits, setEdits] = useState({});
-  return [edits, (key, stored) => [edits[key] ?? stored, (value) => setEdits((e) => ({ ...e, [key]: value }))]];
+  // Cleared once saved: an edit kept after its save is sent again by the next one, over what the other form saved since.
+  return [edits, (key, stored) => [edits[key] ?? stored, (value) => setEdits((e) => ({ ...e, [key]: value }))], () => setEdits({})];
 };
 const CONTACT_KEYS = ['name', 'phone', 'email', 'url'];
 const savedContact = (stored, edits) => {
@@ -3630,7 +3631,7 @@ function Booked({ event, patch, focus, onDone }) {
 function StayContact({ event, patch }) {
   const stay = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
   const saved = (stay.contact && typeof stay.contact === 'object') ? stay.contact : {};
-  const [edits, field] = useEdits();
+  const [edits, field, clearEdits] = useEdits();
   const [name, setName] = field('name', saved.name || '');
   const [phone, setPhone] = field('phone', saved.phone || '');
   const c = normalizeCvbContact({ name, phone });
@@ -3649,7 +3650,7 @@ function StayContact({ event, patch }) {
             placeholder="Phone" problemClassName="grounding warn-note" />
         </span>
         <button className="cta" disabled={!name.trim() && !phone.trim()}
-          onClick={() => patch({ lodging: { ...latestStay(event), contact: savedContact(latestStay(event).contact, edits) } })}>
+          onClick={() => { patch({ lodging: { ...latestStay(event), contact: savedContact(latestStay(event).contact, edits) } }); clearEdits(); }}>
           Save who to call
         </button>
       </div>

@@ -47,6 +47,21 @@ test('a stay’s two contact forms keep each other’s answers', async ({ page }
   expect(lodging.totalCost).toBe(3200);
 });
 
+test('a saved box is not sent again by the next save', async ({ page }) => {
+  await boot(page, { ...BASE, id: 'E2E_stay_resend', date: dateIn(30), lodging: { hotelName: 'La Fonda', from: 'typed off the confirmation' } }, '?elegant=1&demo=lodging');
+  const phone = async () => (await stored(page)).lodging.contact.phone;
+  await page.getByRole('textbox', { name: 'Contact phone' }).fill('(505) 555-0111');
+  await page.getByRole('button', { name: 'Save the stay details' }).click();
+  await expect.poll(phone).toContain('555-0111');
+  await page.getByRole('textbox', { name: 'Group sales phone number' }).fill('(505) 555-0222');
+  await page.getByRole('button', { name: 'Save who to call' }).click();
+  await expect.poll(phone).toContain('555-0222');
+  await page.getByRole('textbox', { name: 'Total cost of the stay' }).fill('3200');
+  await page.getByRole('button', { name: 'Save the stay details' }).click();
+  await expect.poll(async () => (await stored(page)).lodging.totalCost).toBe(3200);
+  expect(await phone()).toContain('555-0222');
+});
+
 const RUN = [
   { id: 'a', day: 1, time: '18:00', segment: 'Meet and greet' },
   { id: 'b', day: 2, time: '12:00', segment: 'Lunch on the patio' },

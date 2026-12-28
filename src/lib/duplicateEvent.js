@@ -36,7 +36,9 @@ const GUEST_STATE = ['rsvp', 'rsvpAt', 'checkedIn', 'seat', 'seatId', 'tableId',
   'giftReceived', 'giftWhat', 'giftCash', 'thankYouSent', 'thankYouSkipped',
   // Where she sat and what reached her were last time's (owner, 12/26/2026): the table, the invite and reminder records, and
   // the "added after the invite went out" stamp, which only means something beside them.
-  'table', 'invitedAt', 'invitedVia', 'nudgedAt', 'nudgedVia', 'contactAddedAt'];
+  'table', 'invitedAt', 'invitedVia', 'nudgedAt', 'nudgedVia', 'contactAddedAt',
+  // What last time's replies left on the row (12/28/2026): the "which one?" question, their keys and times, and what they differed on.
+  'maybeSameAs', 'replyKeys', 'repliedAt', 'repliedAs', 'repliedAsKept', 'contactFromReply'];
 const VENDOR_STATE = ['depositPaid', 'balancePaid', 'contractSigned', 'costAgreed', 'coiStatus', 'coiVerified',
   'arrivalTime', 'paidAt', 'confirmedAt', 'reconfirmedAt', 'replyText', 'lastReplyAt'];
 const EVENT_STATE = ['id', 'createdAt', 'updatedAt', 'date', 'endDate',

@@ -528,6 +528,8 @@ export function transformVendorRows(rawRows) {
       category:              get('Category'),
       budgetCategory:        get('Budget Category') || get('Category'),
       status:                normStatus || 'Considering',
+      // A blank cell says nothing: a new vendor starts at the default, a stored one keeps its own (applyVendorMerge).
+      _noStatus:             !status,
       contactName:           get('Contact Name'),
       contact:               email,
       phone:                 get('Phone'),
@@ -591,7 +593,8 @@ export function computeVendorMergeSummary(existing, incoming, mode) {
 export function applyVendorMerge(existing, incoming, mode, batchId) {
   const valid = incoming
     .filter(r => r._valid)
-    .map(({ _row, _errors, _valid, _warnings, ...r }) => ({ ...r, import_batch_id: batchId }));
+    .map(({ _row, _errors, _valid, _warnings, _noStatus, ...r }) => ({ ...r, import_batch_id: batchId }));
+  const noStatus = new Set(incoming.filter((r) => r._noStatus).map((r) => r.id));
 
   if (mode === 'replace') return valid;
 
@@ -606,7 +609,7 @@ export function applyVendorMerge(existing, incoming, mode, batchId) {
   const matchedIds = new Set();
   const updated = existing.map(v => {
     const match = valid.find(r => r.name && normName(r.name) === normName(v.name));
-    if (match) { matchedIds.add(match.id); return { ...keepCarried(v, match), id: v.id, log: v.log || [] }; }
+    if (match) { matchedIds.add(match.id); return { ...keepCarried(v, noStatus.has(match.id) && v.status ? { ...match, status: '' } : match), id: v.id, log: v.log || [] }; }
     return v;
   });
   const brandNew = valid.filter(r => !matchedIds.has(r.id));
