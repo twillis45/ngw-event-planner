@@ -159,12 +159,10 @@ export default function CostSplitSheet({ event, plan, onSave, onLine, neu = fals
       )}
       <div className="actions-row" style={{ alignItems: 'flex-end', flexWrap: 'wrap', margin: 'var(--sp-2) 0 0' }}>
         {/* Labeled (cohesion G, UX_11 rule 2). */}
-        <label className="field-wrap" style={{ maxWidth: 220 }}><span className="field-label">Add someone to the split</span>
-        <span style={{ display: 'contents' }} ref={nameRef} onKeyDown={(e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { addPeople([name]); setName(''); } }}>
+        <label className="field-wrap" style={{ maxWidth: 220 }} ref={nameRef} onKeyDown={(e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { addPeople([name]); setName(''); } }}><span className="field-label">Add someone to the split</span>
           <BringerPicker guests={(event.guests || []).filter((g) => g && !people.some((p) => p.name.toLowerCase() === String(g.name || '').trim().toLowerCase()))}
             value={name} onChange={setName} label="Add someone to the split" placeholder="For example: Sam"
-            className="ex-ph" fieldStyle={{ maxWidth: 'none', fontSize: 'var(--t-input)' }} />
-        </span></label>
+            className="ex-ph" fieldStyle={{ maxWidth: 'none', fontSize: 'var(--t-input)' }} /></label>
         <button className="mini" disabled={!name.trim()} onClick={() => { addPeople([name]); setName(''); }}>Add</button>
         {yesNames.length > 0 && (
           <button className="mini" data-split-add-yes onClick={() => addPeople(yesNames)}>
