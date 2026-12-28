@@ -22,20 +22,23 @@ export const BASELINE = path.join(HERE, '..', 'test', 'neuLiteralBaseline.json')
 
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
 
-// Walks the stylesheet; calls onDecl(context, prop, value) for each declaration. Comments and quoted strings are skipped.
+// Walks the stylesheet; returns {ctx, prop, value, line, end} for each declaration (line..end: where it sits). Comments and quoted strings are skipped.
 export function declarations(css) {
   const out = [];
   const stack = []; // prelude of each open block
-  let buf = '', i = 0, paren = 0;
+  let buf = '', i = 0, paren = 0, start = 0, line = 1, seen = 0; // start: where buf's first non-space character sits
+  const lineAt = (at) => { for (; seen < at; seen++) if (css[seen] === '\n') line++; return line; };
   const n = css.length;
   const flushDecl = () => {
     const d = buf; buf = '';
     const k = d.indexOf(':');
     if (k < 0 || !d.trim()) return;
-    out.push({ ctx: stack.map(norm).join(' >> '), prop: d.slice(0, k).trim().toLowerCase(), value: norm(d.slice(k + 1)) });
+    const from = lineAt(start);
+    out.push({ ctx: stack.map(norm).join(' >> '), prop: d.slice(0, k).trim().toLowerCase(), value: norm(d.slice(k + 1)), line: from, end: lineAt(i) });
   };
   while (i < n) {
     const c = css[i];
+    if (!buf.trim() && c.trim() && !(c === '/' && css[i + 1] === '*')) start = i;
     if (c === '/' && css[i + 1] === '*') { const e = css.indexOf('*/', i + 2); i = e < 0 ? n : e + 2; continue; }
     if (c === '"' || c === "'") { let j = i + 1; while (j < n && css[j] !== c) j += css[j] === '\\' ? 2 : 1; buf += css.slice(i, j + 1); i = j + 1; continue; }
     if (c === '(') paren++;
