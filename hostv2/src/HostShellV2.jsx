@@ -453,7 +453,7 @@ import { retailLinks, retailerById, areaOf, mapsNearUrl } from '@app/lib/retaile
 import { venueFor, setVenue, confirmVenue, venueKindsFor, venueKindQuestion, isTripEvent, formatVenueAddress, venueGeoQuery, addressPickFields } from '@app/lib/venueFor';
 import { venueHeadline, familyHeadline, helpHeadline, vendorsEmptyHeadline, seatingEmptyHeadline, tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
-import { guestItinerary, dayLabelFor, hostDayRows } from '@app/lib/itinerary';
+import { guestItinerary, dayLabelFor, hostDayRows, retitledRow } from '@app/lib/itinerary';
 import { isVenueBlocker } from '@app/lib/venueBlocker';
 import { noBoardNote, tripWord, tripKind, mealPlanWords, stayLabelWords } from '@app/lib/tripCopy';
 import { STAY_TYPES, stayTypeOf, stayPatch, mealPlansOffered, noKitchenWords, EAT_OUT } from '@app/lib/stayTypes';
@@ -19978,7 +19978,7 @@ export default function HostShellV2() {
                               {SLOT_OPTS.map((sl) => <option key={sl} value={sl}>{sl || '—'}</option>)}
                             </select>
                             <input className="field" style={{ flex: 1, minWidth: 0 }} value={r.title || r.what || ''} aria-label="What's happening"
-                              onChange={(e) => { const rows = own.map((x, j) => j === i ? { ...x, title: e.target.value } : x); writeRows(rows); }} />
+                              onChange={(e) => { const rows = own.map((x, j) => j === i ? retitledRow(x, e.target.value) : x); writeRows(rows); }} />
                           </span>
                           <button className="mini" aria-label="Remove this line" onClick={() => writeRows(own.filter((_, j) => j !== i), 'Line removed.')}><Glyph name="close" size={16} /></button>
                         </div>
