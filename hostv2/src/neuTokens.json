@@ -232,9 +232,10 @@
     "dnHint": 11.5
   },
   "layer": {
-    "$comment": "Stacking order, one source (12/23/2026: Search painted under the key tiles it pins below). Read by theme.js into --neu-z-<key>. railPin: the rail's pinned Search and foot, above the key rows that scroll under them. plateRow: a row laid on a plate from outside it (Next step parts bar), above the plate.",
+    "$comment": "Stacking order, one source (12/23/2026: Search painted under the key tiles it pins below). Read by theme.js into --neu-z-<key>. railPin: the rail's pinned Search and foot, above the key rows that scroll under them. plateRow: a row laid on a plate from outside it (Next step parts bar), above the plate. paneBar / paneScrim / paneDrawer: the upright pane shell's top bar over a full page, the dim behind the drawer, and the drawer over it.",
     "railPin": 1,
-    "dockFade": 29, "plateRow": 1
+    "dockFade": 29, "plateRow": 1,
+    "paneBar": 56, "paneScrim": 58, "paneDrawer": 59
   },
   "breakpoint": {
     "$why": "Screen widths a layout turns on. A media condition cannot read a variable, so e2e and hostv2/test/onePhoneBreakpoint hold the literals to these.",
@@ -373,7 +374,7 @@
     "wellWPhone": 104,
     "legendStack": 160,
     "$progMax": "The widest a part page's progress line is drawn inside its plate (src/neuScreenName.js).",
-    "progMax": 380,
+    "progMax": 380, "$wayBackRoom": "The width \"Your plan\" keeps on a full page's top line, so a long page key stops short of it (owner 12/27/2026). In rem, so it grows with the reader's text size.", "wayBackRoom": "7rem",
     "wellH": 360,
     "wellInset": 8,
     "bandR": 4,
