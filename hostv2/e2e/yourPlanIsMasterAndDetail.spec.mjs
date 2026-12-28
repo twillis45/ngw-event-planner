@@ -6,7 +6,7 @@
 // Every size is read from neuTokens.json and measured in a real browser; each screen is saved to review-shots/desk-plan/ and read by eye too.
 // Made-up plan only (@example.com).
 import fs from 'node:fs';
-import { test, expect, settled, dateIn, covered } from './fixtures.mjs';
+import { test, expect, railColumns, settled, dateIn, covered } from './fixtures.mjs';
 import { neuAudit } from './neumorphismStandards.mjs';
 
 const TOK = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8'));
@@ -17,8 +17,8 @@ const EV = { id: 'e2e-desk-plan', name: 'Todd’s Winter Cookout', type: 'Cookou
   venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', guestMode: 'list', guestEstimate: 12, guestCountSource: 'host',
   guests: Array.from({ length: 12 }, (_, i) => g(i, i < 7 ? 'Yes' : 'Pending')), vendors: [{ id: 'v1', name: 'Sam Example Photo', category: 'Photographer', status: 'Booked', cost: 250, depositPaid: true, depositAmt: 100 }], timeline: [],
   budget: [{ id: 'food', category: 'Food', budgeted: 600, actual: 150 }, { id: 'music', category: 'Music', budgeted: 300, actual: 0 }, { id: 'decor', category: 'Decor', budgeted: 200, actual: 50 }, { id: 'rent', category: 'Rentals', budgeted: 250, actual: 0 }] };
-const D = { name: '1440x900', width: 1440, height: 900, padX: TOK.space.stageX, padY: TOK.space.stageY, gap: TOK.space.stageGap, master: TOK.size.masterD };
-const IL = { name: '1180x820', width: 1180, height: 820, padX: TOK.space.stageXIL, padY: TOK.space.stageXIL, gap: TOK.space.stageGapIL, master: TOK.size.masterIL };
+const D = { name: '1440x900', width: 1440, height: 900, padY: TOK.space.stageY };
+const IL = { name: '1180x820', width: 1180, height: 820, padY: TOK.space.stageXIL };
 const PHONE = { name: '390x844', width: 390, height: 844 };
 
 const boot = async (page, vp) => {
@@ -63,11 +63,14 @@ for (const vp of [D, IL]) {
     await expect(plate(page)).toBeVisible();
     // it is the DETAIL: beside the keys, on the stage's top and foot, a raised plate, replacing the static Where you stand card
     const master = await rect(board.locator('.yp-head')), pr = await rect(plate(page));
-    expect(Math.round(master.w), 'master width').toBe(vp.master);
-    expect(Math.round(pr.x - (master.x + master.w)), 'the stage gap between the keys and the plate').toBe(vp.gap);
+    // one content column (owner 12/18 and 12/25/2026): the keys are the first plate, at most colMain wide and at most half the row
+    const col = await railColumns(page, vp.width);
+    expect(Math.abs(master.x - col.left), 'the keys start on the column frame').toBeLessThanOrEqual(0.5);
+    expect(Math.abs(master.w - col.first), 'master width (' + master.w + ' vs ' + col.first + ')').toBeLessThanOrEqual(0.5);
+    expect(Math.abs(pr.x - (master.x + master.w) - TOK.space.gapWide), 'the column gap between the keys and the plate').toBeLessThanOrEqual(0.5);
     expect(Math.round(pr.y), 'plate top = stage padding').toBe(vp.padY);
     expect(Math.round(vp.height - pr.bottom), 'plate foot = stage padding').toBe(vp.padY);
-    expect(Math.round(vp.width - pr.right), 'plate ends at the stage padding').toBe(vp.padX);
+    expect(Math.abs(pr.right - col.right), 'plate ends where the column frame ends').toBeLessThanOrEqual(0.5);
     expect(await css(plate(page), 'borderTopLeftRadius')).toBe(TOK.radius.tray + 'px');
     expect(await css(plate(page), 'boxShadow')).not.toBe('none');
     await expect(board.locator('> .hero > .bento'), 'Where you stand is no longer the right pane').toBeHidden();
