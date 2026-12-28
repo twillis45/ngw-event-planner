@@ -38,12 +38,17 @@ for (const [tag, v] of CONFIGS) {
           const root = document.querySelector('[data-neu-flights]');
           [...root.querySelectorAll('button:not(:disabled), select, input[type="checkbox"]:not(:disabled), .neu-fl-seg')].filter((e) => !e.matches('.neu-fl-rm, .neu-fl-link') && (!e.closest('.neu-fl-seg') || e.matches('.neu-fl-seg'))).forEach((el) => {
             if (!el.getClientRects().length) return; const cs = getComputedStyle(el, el.type === 'checkbox' ? '::before' : null);   // a checkbox's box is drawn on its ::before inside a 44px target
-            const w = parseFloat(cs.borderTopWidth);
-            out.push({ who: el.type === 'checkbox' ? 'checkbox' : (el.getAttribute('aria-label') || el.textContent || el.className).trim().slice(0, 24), w, color: parse(cs.borderTopColor).slice(0, 3), a: parse(cs.borderTopColor)[3] ?? 1, bg: bgOf(el) });
+            // A SELECTED CONTROL DRAWS NO OUTLINE (owner 12/28/2026, "wrong blue"; neu-selected.css). One whose look is an underline names it in
+            // --neu-sel-underline (the sort tab): the line that says "selected" is that underline, so it is the edge measured, and the other three must be clear.
+            const underline = el.getAttribute('aria-pressed') === 'true' && cs.getPropertyValue('--neu-sel-underline').trim() !== '';
+            const side = underline ? 'Bottom' : 'Top';
+            const w = parseFloat(cs['border' + side + 'Width']);
+            const outline = underline ? ['Top', 'Left', 'Right'].filter((s) => (parse(cs['border' + s + 'Color'])[3] ?? 1) > 0).length : 0;
+            out.push({ who: el.type === 'checkbox' ? 'checkbox' : (el.getAttribute('aria-label') || el.textContent || el.className).trim().slice(0, 24), w, color: parse(cs['border' + side + 'Color']).slice(0, 3), a: parse(cs['border' + side + 'Color'])[3] ?? 1, bg: bgOf(el), outline });
           });
           return out; });
         expect(res.length).toBeGreaterThan(0);
-        for (const r of res) { expect(r.w, r.who + ' has a real border').toBeGreaterThanOrEqual(1); expect(r.a).toBeGreaterThan(0.9); expect(ratio(r.color, r.bg), r.who + ' border contrast').toBeGreaterThanOrEqual(3); }
+        for (const r of res) { expect(r.w, r.who + ' has a real border').toBeGreaterThanOrEqual(1); expect(r.a, r.who + ' border is drawn').toBeGreaterThan(0.9); expect(ratio(r.color, r.bg), r.who + ' border contrast').toBeGreaterThanOrEqual(3); expect(r.outline, r.who + ' is selected: no outline').toBe(0); }
       });
 
       test('every focused control draws the halo ring', async ({ page }) => {
