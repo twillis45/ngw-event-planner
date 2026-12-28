@@ -6918,6 +6918,9 @@ export default function HostShellV2() {
   // Who's confirmed: the groups opened past their first three rows on the phone (F6).
   const [whoMore, setWhoMore] = useState({});
   const [ttFoldSlot, setTtFoldSlot] = useState(null);
+  // Next step's one row comes first (owner 12/28/2026, "A"). The coordinator's ruling applying it to every state: the sign-in ask and the notices sit under it.
+  const [nextNoteSlot, setNextNoteSlot] = useState(null);
+  const underRow = (el) => (el && nextNoteSlot ? createPortal(el, nextNoteSlot) : el);
   // The header's weather slot (owner ruling 11/23/2026): on a tall iPad the
   // weather pill rides the date line instead of floating over the board.
   const [ttWxSlot, setTtWxSlot] = useState(null);
@@ -6968,7 +6971,7 @@ export default function HostShellV2() {
         {r.marks.map((m) => <i key={m.id} className={'pulse-mk is-' + m.state} data-mark-state={m.state} style={{ left: (m.pos * 100).toFixed(1) + '%' }} />)}
         <i className="pulse-day" />
       </i>
-      <span className="pulse-ends" aria-hidden="true"><span>Today</span><span>{r.days === 0 ? 'The day' : r.days === 1 ? 'Tomorrow' : r.days + ' days'}</span></span>
+      <span className="pulse-ends" aria-hidden="true"><span>Today</span><span>{r.days === 0 || (neuMode && r.days > 1) ? 'The day' : r.days === 1 ? 'Tomorrow' : r.days + ' days'}</span></span>
       <span className="pulse-line" data-plan-runway-line>{planRunwayLine(r, { withOrder })}</span>
     </button>
   ) : null);
@@ -13335,7 +13338,7 @@ export default function HostShellV2() {
   // (closeKeepAsk, no analytics). Doctrine 02, ruling 25. On the new shell's
   // phone, "Not saved yet." sits in the Search row (option 1, 12/5/2026); the
   // move notice is too long for it and stays in the page.
-  const keepAskInSlot = !!(keepAskEvent && shellTabs && !MOVE_NOTICE);
+  const keepAskInSlot = !!(keepAskEvent && shellTabs && !MOVE_NOTICE && !nextNoteSlot);
   // THE ONE SEARCH BUTTON (#468), rendered in one place at a time: in its row
   // at the top of the tab, or, while the small title shows, in the title's
   // right slot (owner-approved option 1, PR #495): a long name opens the
@@ -14345,7 +14348,7 @@ export default function HostShellV2() {
           {/* Persistent, not a toast: she is still typing when it fails, and a
               message that disappears is how a silent save failure stays silent.
               Offers the one action that actually preserves her work. */}
-          {saveFailed && (
+          {underRow(saveFailed && (
             <div className="save-failed" role="alert">
               <span>
                 {saveFailed === 'no-storage'
@@ -14365,7 +14368,7 @@ export default function HostShellV2() {
                 } catch { /* nothing more we can offer */ }
               }}>Download a copy</button>
             </div>
-          )}
+          ))}
           {/* ── NO SIGNAL, AND WHEN THERE LAST WAS ────────────────────────
               Grandmother's condition on the offline shell. Same slot and the
               same persistence as the save-failure notice above, for the same
@@ -14376,19 +14379,19 @@ export default function HostShellV2() {
               It says the age rather than "offline" alone, because knowing the
               connection dropped is not the useful part — knowing the numbers
               on screen are from last Tuesday is. */}
-          {isOffline && (
+          {underRow(isOffline && (
             <div className="no-signal" role="status">
               <span>No signal — showing your saved plan.</span>
               {signalNote
                 ? <span className="no-signal-r">{signalNote}</span>
                 : <span className="no-signal-r">This device has not been online yet.</span>}
             </div>
-          )}
+          ))}
           {/* Not an alert and not a warning: nothing is wrong, and the plan on
               screen is correct. It is an instruction, and the only one a host
               can act on — there is no "update now" button because taking over
               mid-session would swap the code under a host's hands. */}
-          {updateWaiting && !isOffline && !(neuMode && updTyping) && (
+          {underRow(updateWaiting && !isOffline && !(neuMode && updTyping) && (
             <div className="shell-update" role="status">
               {neuMode && <span className="neu-light is-now neu-upd-light" aria-hidden="true" />}
               <span>{neuMode ? 'Update ready' : 'An update is ready.'}</span>
@@ -14396,12 +14399,12 @@ export default function HostShellV2() {
               {/* The host's own tap, never a takeover: nothing reloads until they choose it, and the plan is already saved. */}
               {neuMode && <button type="button" className="neu-key neu-upd-go" onClick={() => { applyWaitingUpdate(); }}>Update now</button>}
             </div>
-          )}
+          ))}
           {/* THE FIRST-OPEN PRIVACY NOTE, IN THE PAGE (?shell=new; owner
               11/29/2026): one row in the notices' place, shown once the sign-in
               row is gone, with its one action and ✕. Same words as the toast
               (docs/legal/CONSENT_AND_TRACKING_COPY_DRAFT.md §4). */}
-          {shellOn && privacyRow && !keepAskEvent && stage !== 'create' && (
+          {underRow(shellOn && privacyRow && !keepAskEvent && stage !== 'create' && (
             <div className="shell-note" data-privacy-row role="status">
               <p className="shell-note-t"><b>Privacy.</b> We count which parts of the app get used. No ads, nothing sold, no guest details.</p>
               <div className="shell-note-acts">
@@ -14412,7 +14415,7 @@ export default function HostShellV2() {
                 <button type="button" className="keep-ask-x" aria-label="Dismiss" onClick={() => setPrivacyRow(false)}><Glyph name="close" size={16} /></button>
               </div>
             </div>
-          )}
+          ))}
           <header className={'appbar' + (elegantMode ? ' appbar-elegant' : '')}>
             <div>
               <div className="wordmark">{BRAND.full}<span className="wm-dot" aria-hidden="true" /></div>
@@ -14641,7 +14644,7 @@ export default function HostShellV2() {
               {plan._error && <div className="engine-error">Engine error: {plan._error}</div>}
 
               {/* On the new shell's phone it sits in the Search row instead (keepAskInSlot). */}
-              {keepAskEvent && !keepAskInSlot && keepAskRow}
+              {underRow(keepAskEvent && !keepAskInSlot && keepAskRow)}
 
               {/* ── YOUR PLAN (?shell=new, phone; owner 11/29/2026) ────────────────
                   The Plan stage's second place: every section with its state, in
@@ -14841,6 +14844,7 @@ export default function HostShellV2() {
                     No fill, not sticky: it scrolls with the board. */
                 <>
                 {titleHead(null)}
+                {neuMode && shellOn && bp === 'mobile' && planView === 'next' && <div className="tt-notes" ref={setNextNoteSlot} />}
                 {/* THE RIBBON: the plan's parts, one tap each to what its chip opens.
                     Not on the day (the run of show leads) and not after. */}
                 {tallRibbon && tallTablet && !dayHero && !isPast && (
@@ -15414,7 +15418,8 @@ export default function HostShellV2() {
                   </>);
                 }
                 return (<>
-                  <div className="mega">
+                  {/* data-countdown: the big countdown that names its date underneath, so the header does not (owner 12/28/2026). */}
+                  <div className="mega" data-countdown={!isPast && days !== null && days > 1 && !isDuringEvent(event) ? '' : undefined}>
                     {/* Mid-span truth (R1): on day 2 of a June 12–14 event `days`
                         is -1 — the old label said "1d ago" while the reunion was
                         LIVE. The span check must come before the ago branch. */}
@@ -15619,7 +15624,7 @@ export default function HostShellV2() {
                     <div data-calls-open-here>
                       {/* The verdict above already says it when the day is counted. */}
                       {!(days !== null && days > 0) && <div>{calmVeto.label.charAt(0).toUpperCase() + calmVeto.label.slice(1)}.</div>}
-                      <button className="mini" style={{ marginTop: 'var(--sp-2)' }} onClick={() => setSheet({ kind: 'decisions' })}>Open Calls to make</button>
+                      <button className={neuMode ? 'neu-af-cta' : 'mini'} style={neuMode ? undefined : { marginTop: 'var(--sp-2)' }} onClick={() => setSheet({ kind: 'decisions' })}>{neuMode && <i className="neu-led" aria-hidden="true" />}Open Calls to make</button>
                     </div>
                   )
                   : worries.length
