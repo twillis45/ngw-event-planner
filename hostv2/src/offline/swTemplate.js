@@ -5,6 +5,8 @@
 // can never drift from the bundle — the 2026-08-16 board's first condition
 // for ever revisiting a worker ("a build-time precache manifest").
 //
+import { APPLE_PUSH_HOST } from '../../../src/lib/applePush.js';
+
 // Exported as a string rather than written to public/ so it is unit-testable
 // and so nothing ships that the build did not generate.
 export const SW_TEMPLATE = `/* GENERATED — edit src/offline/swTemplate.js, not this file. */
@@ -143,15 +145,20 @@ self.addEventListener('fetch', (e) => {
 // sw-kill.txt unregister the worker, which ends its push subscription with it.
 //
 // NOT ON THE DEVICE IN USE: when a window of this app is visible, the host is
-// looking at it already, so nothing is shown.
+// looking at it already, so nothing is shown. EXCEPT on Apple's push service:
+// Safari (iPhone, iPad, Mac) takes the permission back from a site whose push
+// shows nothing, so there every push is shown.
 self.addEventListener('push', (e) => {
   if (KILLED) return;
   let d = null;
   try { d = e.data ? e.data.json() : null; } catch (_) { d = null; }
   if (!d || typeof d.title !== 'string' || !d.title) return;
   e.waitUntil((async () => {
+    const sub = self.registration.pushManager && await self.registration.pushManager.getSubscription();
+    const host = sub ? new URL(sub.endpoint).hostname : '';
+    const apple = host === '${APPLE_PUSH_HOST}' || host.endsWith('.${APPLE_PUSH_HOST}');
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    if (wins.some((w) => w.visibilityState === 'visible')) return;
+    if (!apple && wins.some((w) => w.visibilityState === 'visible')) return;
     await self.registration.showNotification(d.title.slice(0, 120), {
       body: typeof d.body === 'string' ? d.body.slice(0, 120) : '',
       tag: typeof d.tag === 'string' ? d.tag.slice(0, 80) : undefined,

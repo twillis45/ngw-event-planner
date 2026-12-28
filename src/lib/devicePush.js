@@ -1,7 +1,7 @@
 // ─── DEVICE NOTIFICATIONS: TURNING THEM ON AND OFF FOR THIS BROWSER ──────────
 //
-// Owner decision "B", 11/20/2026: desktop browsers and Android Chrome now;
-// iPhone and iPad later (they need a manifest a past board rejected). The row
+// Owner decision "B", 11/20/2026: desktop browsers and Android Chrome; iPhone
+// and iPad added 12/28/2026 ("Add iPhone alerts"), from the Home Screen. The row
 // is "Notifications on this device" in You & settings
 // (hostv2/src/DeviceNotificationsRow.jsx); this file holds everything it does,
 // so it can be tested without a browser.
@@ -17,14 +17,17 @@
 //    calls. loadPushRow reads; it never asks. A prompt on load is how a site
 //    gets "Block" for good.
 //  · THE ROW IS SHOWN ONLY WHERE IT CAN WORK: signed in, the browser able
-//    (notifyDelivery.pushSupport: not an iPhone or iPad), the offline worker
-//    not killed on this device, and the server holding a VAPID key (its 503
-//    hides the row). Anywhere else there is no row, and so no promise.
+//    (notifyDelivery.pushSupport), the offline worker not killed on this
+//    device, and the server holding a VAPID key (its 503 hides the row). An
+//    iPhone or iPad in a browser tab gets the Home Screen steps instead of the
+//    switch. Anywhere else there is no row, and so no promise.
 //  · OFF IS TRUE EVEN IF THE SERVER IS UNREACHABLE: the browser's own
 //    subscription is dropped, so nothing can arrive, and the server deletes
 //    its row the first time the push service answers 410.
 import { plannerAuthHeaders } from './commApi';
-import { pushSupport } from './notifyDelivery';
+import { pushSupport, appleDeviceName } from './notifyDelivery';
+import { isApplePush } from './applePush';
+import { BRAND } from './brand';
 
 // Read at call time, so a test can set it; a function body, as in commApi.
 function apiBase() { return process.env.REACT_APP_API_BASE_URL; }
@@ -33,16 +36,34 @@ const defaultFetch = (...a) => fetch(...a);
 
 export const PUSH_LABEL = 'Notifications on this device';
 
-/** The one line under the row. PURE. */
-export function pushLine({ on, permission, outcome } = {}) {
+const WHAT_IT_DOES = 'A ping when a guest replies or asks, or a vendor answers your brief. It says who, never what they wrote.';
+
+/**
+ * The one line under the row. PURE. `device` is 'iPhone' or 'iPad' there;
+ * `alwaysShows` is Apple's push service, which shows every alert, app on
+ * screen or not (offline/swTemplate.js).
+ */
+export function pushLine({ on, permission, outcome, device, alwaysShows } = {}) {
   if (permission === 'denied' || outcome === 'denied') {
-    return 'To allow them, open site settings (tap the icon by the address) and set Notifications to Allow.';
+    return device
+      ? `To allow them, open your ${device}’s Settings, tap Notifications, then ${BRAND.short}, and turn on Allow Notifications.`
+      : 'To allow them, open site settings (tap the icon by the address) and set Notifications to Allow.';
   }
-  if (outcome === 'dismissed') return 'Your browser didn’t turn them on. Tap again and choose Allow.';
+  if (outcome === 'dismissed') return `Your ${device || 'browser'} didn’t turn them on. Tap again and choose Allow.`;
   if (outcome === 'no-worker') return 'This device couldn’t set them up. Reload the app and try again.';
   if (outcome === 'failed') return 'Couldn’t turn them on for this device. Try again in a moment.';
-  if (on) return 'On. At most one an hour for each event, none while the app is on screen. Turn an event off from its guest list.';
-  return 'A ping when a guest replies or asks, or a vendor answers your brief. It says who, never what they wrote.';
+  if (on) return `On. At most one an hour for each event${alwaysShows ? '' : ', none while the app is on screen'}. Turn an event off from its guest list.`;
+  return WHAT_IT_DOES;
+}
+
+/** The line in an iPhone or iPad browser tab: what they get, and how. */
+export function installLine(device) {
+  return `${WHAT_IT_DOES} On an ${device}, tap Share, then “Add to Home Screen.” Open it from there, sign in, and turn this on.`;
+}
+
+/** Where the switch would be, once the host has said no. */
+export function blockedLabel(device) {
+  return device ? `Blocked on this ${device}` : 'Blocked in this browser';
 }
 
 /** The server's VAPID public key, or null (not configured: 503, unreachable, no API). */
@@ -70,18 +91,27 @@ async function currentSubscription(env) {
 
 /**
  * What the row should show. NEVER asks for permission.
- * Returns `{ show: false, reason }` or `{ show: true, key, permission, on }`.
+ * Returns `{ show: false, reason }`, `{ show: true, install: true, device }`
+ * (the Home Screen steps), or `{ show: true, key, permission, on }`, with
+ * `device` and `alwaysShows` on Apple's.
  */
 export async function loadPushRow({ signedIn, swKilled = false, env = defaultEnv(), fetchImpl = defaultFetch } = {}) {
   if (!signedIn) return { show: false, reason: 'signed-out' };
   const can = pushSupport(env);
-  if (!can.ok) return { show: false, reason: can.reason };
+  const install = can.reason === 'apple-tab';
+  if (!can.ok && !install) return { show: false, reason: can.reason };
   if (swKilled) return { show: false, reason: 'worker-off' };
   const key = await fetchPushKey(fetchImpl);
   if (!key) return { show: false, reason: 'server-off' };
+  const device = appleDeviceName(env.navigator);
+  if (install) return { show: true, install, device };
   const permission = String((env.Notification && env.Notification.permission) || 'default');
   const sub = permission === 'granted' ? await currentSubscription(env) : null;
-  return { show: true, key, permission, on: Boolean(sub) };
+  return {
+    show: true, key, permission, on: Boolean(sub),
+    ...(device && { device }),
+    ...(sub && isApplePush(sub.endpoint) && { alwaysShows: true }),
+  };
 }
 
 /** base64url → bytes, for `applicationServerKey`. */
@@ -159,7 +189,7 @@ export async function turnOnPush(key, { env = defaultEnv(), fetchImpl = defaultF
     try { await sub.unsubscribe(); } catch { /* already gone */ }
     return { ok: false, reason: 'failed' };
   }
-  return { ok: true };
+  return { ok: true, ...(isApplePush(json.endpoint) && { alwaysShows: true }) };
 }
 
 /** The host tapped the row off. Always ends with nothing able to arrive here. */

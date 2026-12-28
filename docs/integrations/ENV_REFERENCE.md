@@ -59,7 +59,7 @@ Honored only when `ALLOW_DEV_TOKEN=true`. Deployed envs must leave this unset.
 
 ### Device notifications (Web Push)
 
-Owner decision "B", 11/20/2026: the same alerts as the host alert email, on the desktop browsers and Android Chrome a host turns them on for. All three must be set, or push stays off: `GET /api/push/public-key` answers `503`, the app hides the "Notifications on this device" row, and `host_alerts` sends email only. Migration `033_push_subscriptions.sql` must also be applied; until then the routes answer `503` and nothing is sent.
+Owner decision "B", 11/20/2026: the same alerts as the host alert email, on the desktop browsers, Android Chrome, and iPhone or iPad Home Screen apps a host turns them on for. All three must be set, or push stays off: `GET /api/push/public-key` answers `503`, the app hides the "Notifications on this device" row, and `host_alerts` sends email only. Migration `033_push_subscriptions.sql` must also be applied; until then the routes answer `503` and nothing is sent.
 
 | Variable | Required | Meaning | Source |
 |---|---|---|---|

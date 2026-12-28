@@ -742,8 +742,9 @@ const VIEWPORT_INDEPENDENT = [
   '**/aFailedBriefMakesNoLink.spec.mjs',
   // ── DEVICE NOTIFICATIONS (owner decision "B", 11/20/2026) ─────────────
   // Whether a settings row exists, what the browser was asked, and what the
-  // server was sent; no geometry. Sets its own user agent per test (the mobile
-  // project's iPhone UA would hide the row by design) and addresses 5277.
+  // server was sent; no geometry. Sets its own user agent per test (desktop,
+  // iPhone and iPad; a project's own UA would change which row is drawn) and
+  // addresses 5277.
   '**/theDeviceNotificationsRow.spec.mjs',
   // Toast text and the sign-in sheet only, on its own 5277 bundle (an
   // unsaved plan's RSVP check asks to sign in, owner 11/24/2026).

@@ -3,10 +3,11 @@
 // jest); this file only draws the row and wires the tap.
 //
 // It renders NOTHING until loadPushRow says the row can work here (signed in,
-// a capable browser that is not an iPhone or iPad, the worker not killed, the
-// server holding a key), and permission is asked for only inside the tap.
+// a capable browser, the worker not killed, the server holding a key), and
+// permission is asked for only inside the tap. In an iPhone or iPad browser tab
+// it draws the Home Screen steps and no switch.
 import { useEffect, useState } from 'react';
-import { loadPushRow, turnOnPush, turnOffPush, pushLine, PUSH_LABEL } from '@app/lib/devicePush';
+import { loadPushRow, turnOnPush, turnOffPush, pushLine, installLine, blockedLabel, PUSH_LABEL } from '@app/lib/devicePush';
 import { trackPushEnabled, trackPushDisabled } from '@app/lib/flowAnalytics';
 import { offlineShellKilled } from './offline/register';
 
@@ -36,7 +37,7 @@ export default function DeviceNotificationsRow({ signedIn }) {
       } else {
         const r = await turnOnPush(row.key);
         if (r.ok) {
-          setRow((x) => ({ ...x, on: true, permission: 'granted' }));
+          setRow((x) => ({ ...x, on: true, permission: 'granted', alwaysShows: r.alwaysShows }));
           setOutcome(null);
           trackPushEnabled();
         } else {
@@ -52,15 +53,17 @@ export default function DeviceNotificationsRow({ signedIn }) {
   return (
     <div className="later-row" style={{ flexWrap: 'wrap' }} data-device-notifications>
       <span className="t">{PUSH_LABEL}</span>
-      {blocked
-        ? <span className="v-meta" data-device-notifications-blocked>Blocked in this browser</span>
+      {!row.install && (blocked
+        ? <span className="v-meta" data-device-notifications-blocked>{blockedLabel(row.device)}</span>
         : (
           <button className="mini" aria-pressed={row.on} disabled={busy} onClick={tap}>
             {row.on ? 'On' : 'Off'}
           </button>
-        )}
+        ))}
       <span className="v-meta" style={{ flexBasis: '100%', margin: '4px 0 0' }} data-device-notifications-line>
-        {pushLine({ on: row.on, permission: row.permission, outcome })}
+        {row.install
+          ? installLine(row.device)
+          : pushLine({ on: row.on, permission: row.permission, outcome, device: row.device, alwaysShows: row.alwaysShows })}
       </span>
     </div>
   );

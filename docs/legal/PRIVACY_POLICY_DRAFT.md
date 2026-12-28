@@ -356,8 +356,9 @@ Every email below goes through **Resend** (section 4).
 If you turn on **You & settings → Notifications on this device**, that browser
 can show you a notification when a guest replies or asks a question, or a
 vendor answers your brief. It is off until you turn it on, on each device, and
-your browser asks your permission first. It is offered on computers and on
-Android phones, not on iPhone or iPad.
+your browser asks your permission first. It is offered on computers, on
+Android phones, and on iPhone and iPad when the app is opened from the Home
+Screen (iOS 16.4 or later).
 
 - **What we store:** for each device you turn on, the web address your
   browser's push service gave it and the two keys used to lock the message to
@@ -366,13 +367,14 @@ Android phones, not on iPhone or iPad.
   `backend/app/routers/push.py` ⟵
 - **Who carries it:** the push service of your browser's maker — **Google**
   (Chrome, and most Android browsers), **Mozilla** (Firefox), **Apple** (Safari
-  on a Mac) or **Microsoft** (Edge). The message is encrypted to your browser,
+  on a Mac, iPhone and iPad) or **Microsoft** (Edge). The message is encrypted to your browser,
   so that service carries it without being able to read it. ⟶
   `backend/app/web_push.py` (`PUSH_HOSTS`, RFC 8291 encryption) ⟵
 - **What it says:** who answered and what kind of answer (for example, "Jordan
   replied Yes") and the event's name — never what anyone wrote. At most one an
   hour for each event, shared with the alert email, and none while the app is
-  on your screen. ⟶ `backend/app/host_alerts.py` (`push_payload`, the shared
+  on your screen, except through Apple's service (Safari, iPhone, and iPad),
+  which shows each one. ⟶ `backend/app/host_alerts.py` (`push_payload`, the shared
   `_claim`); the worker's `push` handler, `hostv2/src/offline/swTemplate.js` ⟵
 - **Turning it off:** tap the same row on that device, or turn reply alerts
   off for one event in its guest list, which stops its emails and notifications

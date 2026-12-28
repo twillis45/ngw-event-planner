@@ -11,11 +11,13 @@
 //     never an address carried in the push;
 // and that the caching handlers are byte-for-byte the ones the board approved.
 import { describe, test, expect } from 'vitest';
+import fs from 'node:fs';
 import { SW_TEMPLATE } from '../src/offline/swTemplate.js';
+import { APPLE_PUSH_HOST } from '../../src/lib/applePush.js';
 
 const SCOPE = 'https://example.test/ngw-event-planner/hostv2/';
 
-function boot({ windows = [] } = {}) {
+function boot({ windows = [], endpoint = 'https://fcm.googleapis.com/fcm/send/x' } = {}) {
   const listeners = {};
   const shown = [];
   const opened = [];
@@ -24,6 +26,7 @@ function boot({ windows = [] } = {}) {
     location: { origin: 'https://example.test', href: SCOPE + 'sw.js' },
     registration: {
       scope: SCOPE,
+      pushManager: { getSubscription: async () => (endpoint ? { endpoint } : null) },
       showNotification: async (title, opts) => { shown.push({ title, opts }); },
       unregister: async () => true,
     },
@@ -61,6 +64,25 @@ describe('THE PUSH HANDLER', () => {
     const w = boot({ windows: [{ url: SCOPE + '?elegant=1', visibilityState: 'visible' }] });
     await w.fire('push', pushOf(ALERT));
     expect(w.shown).toEqual([]);
+  });
+
+  // Safari (iPhone, iPad, Mac) revokes the permission for a push that shows
+  // nothing (Apple, "Sending web push notifications in web apps and browsers").
+  test('ON APPLE\'S PUSH SERVICE every push is shown, visible window or not', async () => {
+    const w = boot({ endpoint: `https://web.${APPLE_PUSH_HOST}/abc`, windows: [{ url: SCOPE, visibilityState: 'visible' }] });
+    await w.fire('push', pushOf(ALERT));
+    expect(w.shown).toHaveLength(1);
+  });
+
+  test('a look-alike host is not Apple\'s', async () => {
+    const w = boot({ endpoint: `https://not${APPLE_PUSH_HOST}.example/abc`, windows: [{ url: SCOPE, visibilityState: 'visible' }] });
+    await w.fire('push', pushOf(ALERT));
+    expect(w.shown).toEqual([]);
+  });
+
+  test('the server sends to that same Apple host', () => {
+    const server = fs.readFileSync(new URL('../../backend/app/web_push.py', import.meta.url), 'utf8');
+    expect(server).toContain(`"${APPLE_PUSH_HOST}"`);
   });
 
   test('a killed worker shows nothing', async () => {

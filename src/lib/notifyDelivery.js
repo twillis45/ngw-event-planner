@@ -36,7 +36,7 @@
 // instead of throwing into a bare catch, so a caller can stop claiming to watch
 // something it cannot watch.
 //
-// ON THE INSTALL HINT THAT IS NOT OFFERED HERE. "Detect iOS and tell the host to
+// ON THE INSTALL HINT THAT WAS NOT OFFERED THEN (it is now, below, 12/28/2026). "Detect iOS and tell the host to
 // Add to Home Screen" is the standard advice and it would be FALSE for this
 // build: with no manifest, iOS saves the site as a Home Screen *bookmark* that
 // reopens in the browser — and even installed, the constructor throws and there
@@ -152,12 +152,11 @@ export function deliveryExcuse(outcome) {
 // a service worker, PushManager and Notification all present — desktop Chrome,
 // Edge, Firefox, Safari on a Mac, and Chrome on Android.
 //
-// NOT ON AN IPHONE OR IPAD, BY DECISION. There, web push reaches only a Home
-// Screen web app installed from a manifest, which a past board rejected and
-// this build does not have. The APIs can still be present in a Safari tab
-// (iOS 16.4+ exposes them), so presence alone would put a switch in front of
-// a host that can never fire. On those devices the row is simply not shown:
-// no promise, and, for the reason in the header, no Add to Home Screen hint.
+// ON AN IPHONE OR IPAD (owner, 12/28/2026: "Add iPhone alerts", lifting the
+// 9/19 park): web push reaches only an app opened from the Home Screen, on iOS
+// 16.4 or later. hostv2 has both things that needs, the manifest
+// (public/hostv2-manifest.json) and the worker. A Safari tab there is told how
+// to add it (reason 'apple-tab'); an older system gets nothing ('apple-old').
 //
 // iPadOS Safari reports itself as a Mac ("Macintosh" in the user agent). The
 // touch-point count tells them apart: a Mac reports 0, an iPad 5.
@@ -169,16 +168,45 @@ export function isAppleTouchDevice(nav) {
   return /\bMacintosh\b/.test(ua) && Number(nav && nav.maxTouchPoints) > 1;
 }
 
+/** 'iPhone', 'iPad', or null on anything else (an iPod is told "iPhone"). */
+export function appleDeviceName(nav) {
+  if (!isAppleTouchDevice(nav)) return null;
+  return /\b(iPhone|iPod)\b/.test(String(nav.userAgent)) ? 'iPhone' : 'iPad';
+}
+
+// The first iOS and iPadOS with web push for Home Screen apps.
+const WEB_PUSH_IOS = { major: 16, minor: 4 };
+
+// "OS 18_1" on an iPhone or iPad; "Version/18.1" on an iPad that says
+// "Macintosh". A user agent with neither is not called old.
+function appleTooOld(nav) {
+  const ua = String(nav.userAgent || '');
+  const m = ua.match(/\bOS (\d+)_(\d+)/) || ua.match(/\bVersion\/(\d+)\.(\d+)/);
+  if (!m) return false;
+  const [major, minor] = [Number(m[1]), Number(m[2])];
+  return major < WEB_PUSH_IOS.major || (major === WEB_PUSH_IOS.major && minor < WEB_PUSH_IOS.minor);
+}
+
+// Opened from the Home Screen: Safari's own flag, or the manifest's display mode.
+function fromHomeScreen(env) {
+  return env.navigator.standalone === true
+    || Boolean(env.matchMedia && env.matchMedia('(display-mode: standalone)').matches);
+}
+
 /**
  * Can this browser receive a device notification from the server?
  * `{ ok: true }`, or `{ ok: false, reason }` with reason one of
- * 'no-worker' | 'no-push' | 'no-api' | 'apple-touch'. Asks for nothing.
+ * 'no-worker' | 'no-push' | 'no-api' | 'apple-tab' | 'apple-old'. Asks for nothing.
  */
 export function pushSupport(env = (typeof window !== 'undefined' ? window : {})) {
   const nav = env && env.navigator;
   if (!nav || !('serviceWorker' in nav) || !nav.serviceWorker) return { ok: false, reason: 'no-worker' };
+  // Asked first: a Safari tab there exposes neither API below.
+  if (isAppleTouchDevice(nav)) {
+    if (appleTooOld(nav)) return { ok: false, reason: 'apple-old' };
+    if (!fromHomeScreen(env)) return { ok: false, reason: 'apple-tab' };
+  }
   if (typeof env.PushManager === 'undefined') return { ok: false, reason: 'no-push' };
   if (typeof env.Notification === 'undefined') return { ok: false, reason: 'no-api' };
-  if (isAppleTouchDevice(nav)) return { ok: false, reason: 'apple-touch' };
   return { ok: true };
 }
