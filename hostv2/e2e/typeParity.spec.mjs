@@ -35,6 +35,17 @@ const SECTIONS = ['Date & time', 'Venue', 'Guests & invite', 'Food & supplies', 
   'Messages', 'Split the costs', 'Make it yours', 'Share with family', 'Co-hosts', 'Ask No Guesswork',
   'The One-Event Pass', 'You & settings', 'Feeling stuck?'];
 
+// The sidebar ends in its own Settings key (owner 12/13/2026: Settings in one tap, the header that held it being hidden in this
+// shell). It opens the "You & settings" sheet the walk already reads, so it is not walked twice.
+const RAIL_SETTINGS = 'Settings';
+const expectSettingsKey = async (page) => {
+  const key = page.locator('.srail [data-settings-key]');
+  await expect(key).toBeVisible();
+  await expect(key).toHaveAccessibleName(RAIL_SETTINGS);
+  const box = await key.boundingBox();
+  expect(Math.min(box.width, box.height), 'the Settings key is at least 44 by 44').toBeGreaterThanOrEqual(44);
+};
+
 // Words that are capitals because they are abbreviations, not styling. Kept
 // short: each is read as letters, not as a word.
 const ABBREVIATIONS = ['RSVP', 'RSVPs', 'QR', 'AM', 'PM', 'TBD', 'ID', 'OK', 'USA', 'US', 'TX', 'VA', 'DMV', 'PDF', 'CSV', 'ICS', 'BYOB', 'FAQ'];
@@ -141,7 +152,8 @@ test('the rail lists exactly the sections this walk opens — 1194x834', async (
     // A row is named by its visible label (aria-labelledby since the merge of
     // flip-triage-vendors-board), so read that label, not aria-label.
     els.map((e) => ((e.querySelector('.srail-l') || {}).textContent || e.getAttribute('aria-label') || '').split(' · ')[0].trim()).filter((l) => l && !/^(This event|Search|Icons only)$/.test(l)));
-  expect(rail).toEqual(SECTIONS);
+  expect(rail).toEqual([...SECTIONS, RAIL_SETTINGS]);
+  await expectSettingsKey(page);
 });
 
 for (const [w, h] of [[390, 844], [1194, 834]]) {
@@ -167,7 +179,8 @@ test.describe('the old shell (?shell=old)', () => {
     await boot(page, 1194, 834);
     const rail = await page.locator('.srail-g .srail-row:not(.srail-stage)').evaluateAll((els) =>
       els.map((e) => (e.getAttribute('aria-label') || '').split(' · ')[0]).filter((l) => l && !/^(This event|Search|Icons only)$/.test(l)));
-    expect(rail).toEqual(OLD_SECTIONS);
+    expect(rail).toEqual([...OLD_SECTIONS, RAIL_SETTINGS]);
+    await expectSettingsKey(page);
   });
 
   for (const [w, h] of [[390, 844], [1194, 834]]) {
