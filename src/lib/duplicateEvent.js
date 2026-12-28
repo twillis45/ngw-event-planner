@@ -33,7 +33,12 @@ const GUEST_STATE = ['rsvp', 'rsvpAt', 'checkedIn', 'seat', 'seatId', 'tableId',
   // The date poll's ticks (11/21/2026) answered last time's ranges.
   'datePicks',
   // The gift log and the thank-yous (11/21/2026) are last time's.
-  'giftReceived', 'giftWhat', 'giftCash', 'thankYouSent', 'thankYouSkipped'];
+  'giftReceived', 'giftWhat', 'giftCash', 'thankYouSent', 'thankYouSkipped',
+  // Where she sat and what reached her were last time's (owner, 12/26/2026): the table, the invite and reminder records, and
+  // the "added after the invite went out" stamp, which only means something beside them.
+  'table', 'invitedAt', 'invitedVia', 'nudgedAt', 'nudgedVia', 'contactAddedAt',
+  // What last time's replies left on the row (12/28/2026): the "which one?" question, their keys and times, and what they differed on.
+  'maybeSameAs', 'replyKeys', 'repliedAt', 'repliedAs', 'repliedAsKept', 'contactFromReply'];
 const VENDOR_STATE = ['depositPaid', 'balancePaid', 'contractSigned', 'costAgreed', 'coiStatus', 'coiVerified',
   'arrivalTime', 'paidAt', 'confirmedAt', 'reconfirmedAt', 'replyText', 'lastReplyAt'];
 const EVENT_STATE = ['id', 'createdAt', 'updatedAt', 'date', 'endDate',
@@ -56,7 +61,10 @@ const EVENT_STATE = ['id', 'createdAt', 'updatedAt', 'date', 'endDate',
   'startTime', 'startTimeSource', 'startTimeWhy',
   // sendLedger records THIS event's handoffs (board ruling 2026-08-21). A copy
   // carrying last year's "Handed off · by text" would claim asks never made.
-  'sendLedger'];
+  'sendLedger',
+  // The invite for THIS occurrence (owner, 12/26/2026: a copy said invites had gone out): when, how and what was sent, and
+  // who she said she had told.
+  'invitesSentAt', 'invitesSentVia', 'invitesSentMessage', 'guestTold'];
 
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 

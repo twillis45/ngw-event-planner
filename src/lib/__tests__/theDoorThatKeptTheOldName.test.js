@@ -97,8 +97,12 @@ describe('the rename reached the screen that says the name', () => {
     for (const line of BRAND.wordmark) expect(line).not.toMatch(/boss/i);
     // And the shell reads it rather than carrying its own copy.
     const shell = read('hostv2/src/HostShellV2.jsx');
-    expect(shell).toMatch(/BRAND\.wordmark\[0\]/);
-    expect(shell).toMatch(/BRAND\.wordmark\[1\]/);
+    // Since 12/26/2026 the splash (first paint and app) is drawn by src/splash.js from the words it is handed: both callers
+    // hand it the brand's, and it sets both lines.
+    for (const caller of [shell, read('hostv2/vite.config.js')]) expect(caller).toMatch(/splashStage\(\{ words: BRAND\.wordmark\b/);
+    const splash = read('hostv2/src/splash.js');
+    expect(splash).toMatch(/words\[0\]/);
+    expect(splash).toMatch(/words\[1\]/);
   });
 
   test('THE GUARD: no host-facing source says "the Boss" outside a comment', () => {

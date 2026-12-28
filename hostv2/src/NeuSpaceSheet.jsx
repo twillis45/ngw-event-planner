@@ -183,8 +183,9 @@ export default function NeuSpaceSheet({
             <div className="nsp-form" data-borrowed-form>
               <label className="nsp-field"><span className="nsp-sub">What</span>
                 <input className="field" placeholder="Coffee urn" value={borrowed.form.what} aria-label="What was borrowed" onChange={(e) => borrowed.form.setWhat(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') addBorrowedHere(); }} /></label>
-              <label className="nsp-field"><span className="nsp-sub">From whom</span>
-                <input className="field" placeholder="Aunt Rose" value={borrowed.form.from} aria-label="Borrowed from whom" onChange={(e) => borrowed.form.setFrom(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') addBorrowedHere(); }} /></label>
+              <div className="nsp-field" onKeyDown={(e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') addBorrowedHere(); }}><span className="nsp-sub">From whom</span>
+                <BringerPicker guests={helpers.form.guests} extra={helpers.form.helperNames} value={borrowed.form.from} onChange={borrowed.form.setFrom}
+                  label="Borrowed from whom" placeholder="Aunt Rose" /></div>
               <button type="button" className="nsp-mini nsp-add" onClick={addBorrowedHere}>Add it</button>
             </div>
           ) : null}

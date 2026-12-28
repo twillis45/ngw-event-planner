@@ -1,5 +1,184 @@
 [
   {
+    "date": "2026-12-28",
+    "through": "next",
+    "headline": "Which Maria replied?",
+    "bullets": [
+      "When a reply could be from two or more people on your list, Guests now asks “Which Maria replied?” instead of guessing. The reply is saved, and nobody is marked until you pick.",
+      "A reply signed Maria Lopez no longer lands on Maria Chen just because the first names match."
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "through": "next",
+    "headline": "Your saved details stay put",
+    "bullets": [
+      "Import your guest list again, and anything the new file leaves blank keeps what you had.",
+      "Changing one day’s schedule during a trip no longer erases the other days.",
+      "The two contact forms for where you’re staying no longer wipe each other’s answers."
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "through": "next",
+    "headline": "Run it again starts with a clean invite",
+    "bullets": [
+      "A plan you copy with “Run it again” no longer says invitations went out, and last time’s table assignments are cleared."
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "through": "next",
+    "headline": "A new opening",
+    "bullets": [
+      "The app opens on its name, then the cover lifts to show your plan. It plays once a visit, and a tap skips it.",
+      "On the day of your event it stays out of the way, and you go straight to your plan."
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "through": "next",
+    "headline": "Before your first plan, you see only what’s yours",
+    "bullets": [
+      "If you haven’t made a plan yet, the sample’s calls and payments no longer show up as if they were your own. “Explore a sample first” still opens it."
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "through": "next",
+    "headline": "A quieter iPad, held upright",
+    "bullets": [
+      "On most iPads held upright, Next step is now the question, its answers and one button.",
+      "A menu button replaces the bar along the bottom. It opens your places, Today’s session, the calendar and what comes next, and shows a dot when something is late."
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "through": "next",
+    "headline": "Next step’s top row on a phone",
+    "bullets": [
+      "Your event’s name, the pencil, Settings and Search now share one row at the top of Next step, in line with the other tabs."
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "through": "next",
+    "headline": "Every screen starts on the same line",
+    "bullets": [
+      "On a phone or an upright iPad, the way back and the screen’s name sit above the page, and long names on pop-up pages are no longer cut short."
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "through": "next",
+    "headline": "Your plan in a compact grid",
+    "bullets": [
+      "On a laptop, or an iPad held sideways, the keys on Your plan sit closer together, four or six across, so more of them fit at once."
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "through": "next",
+    "headline": "More names to pick from your list",
+    "bullets": [
+      "Who you borrowed something from, the day-of contact, who shares the costs and who takes over a part can now be picked from your guests. You can still type someone who isn’t there."
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "through": "next",
+    "headline": "Which day is it?",
+    "bullets": [
+      "Type a weekday and a date that don’t match, like “Sunday brunch Dec 30”, and we ask which one you meant. Skip it and the date you typed stays."
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "through": "next",
+    "headline": "Food notes stay in a guest’s own words",
+    "bullets": [
+      "A note like “two kids’ meals (ages 6, 9)” is no longer broken into pieces or labeled an allergy.",
+      "If we can’t tell what a note means, we say so and ask you to check whether it could be an allergy. A new allergy is always reported as one."
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "through": "next",
+    "headline": "Lock the guest count and it’s settled",
+    "bullets": [
+      "Tapping a key like “Lock 20 in” now closes the call to confirm your guest count. On some plans it used to stay open."
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "through": "next",
+    "headline": "Over budget, in plainer words",
+    "bullets": [
+      "When your estimates come to more than your budget, we now say your expected costs are over, not your spending.",
+      "A budget choice that falls short of your plan’s costs no longer shows in green."
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "through": "next",
+    "headline": "Your money fits small screens",
+    "bullets": [
+      "On a phone, long category names wrap instead of being cut off. Turned sideways, the two panels stack when space is tight, and a name no longer prints over its price."
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "through": "next",
+    "headline": "Shorter, clearer names",
+    "bullets": [
+      "“Food, drinks & supplies” is now “Food & supplies”, and “Travel & where everyone stays” is “Travel & stays”.",
+      "The settings to check first are called “Before you invite”, and “Reminders in your calendar” is “Calendar reminders”."
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "through": "next",
+    "headline": "Buttons land where they say",
+    "bullets": [
+      "“Shop the list” goes to the store links for the item, so you can look up prices.",
+      "A step about who’s bringing drinks opens the drinks, and “Open the guests” in Messages opens Guests."
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "through": "next",
+    "headline": "Easier typing on a phone",
+    "bullets": [
+      "The box you’re typing in moves clear of the keyboard, with address matches right under it.",
+      "Addresses are looked up when you tap Find, and we tell you if there’s no match.",
+      "A time you saved, such as 1:00 PM, now shows when you go back to edit it."
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "through": "next",
+    "headline": "The right phone number for a vendor",
+    "bullets": [
+      "Company contacts now match a vendor’s whole name, so “Delta Tent Rentals” no longer gets the number for Delta Air Lines."
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "through": "next",
+    "headline": "What’s next skips what’s done",
+    "bullets": [
+      "On the day, a step you’ve already checked off is no longer announced as the next one."
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "through": "next",
+    "headline": "Hotel trips skip the diet choices",
+    "bullets": [
+      "When your trip is staying at a hotel, we no longer offer a list of diets to count. Allergies are still asked."
+    ]
+  },
+  {
     "date": "2026-12-25",
     "through": "next",
     "headline": "A shopping step is done only when it is",

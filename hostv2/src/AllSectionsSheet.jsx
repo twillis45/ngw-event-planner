@@ -16,6 +16,7 @@ import './shellLists.css';
 import { Glyph } from './glyphs';
 import { planGroups } from './planDoors.js';
 import { PASS_DOOR } from './planDoorIds.js';
+import BringerPicker from './BringerPicker';
 
 // WHOSE PARTS (concepts C10 and C11, owner 12/8/2026). A part belongs to whoever
 // owns its open checklist steps (lib/partOwners). The doors carry that person's
@@ -44,7 +45,7 @@ function WhoseParts({ people, who, setWho }) {
   );
 }
 
-function HandOff({ door, owner, people, hostName, planName, onHandOff, onClose }) {
+function HandOff({ door, owner, people, guests, hostName, planName, onHandOff, onClose }) {
   const [pick, setPick] = useState(null);
   const [other, setOther] = useState('');
   const [done, setDone] = useState(null);
@@ -71,7 +72,8 @@ function HandOff({ door, owner, people, hostName, planName, onHandOff, onClose }
         {choices.map((c) => <button key={c.v} type="button" className="mini" aria-pressed={pick === c.v} onClick={() => setPick(c.v)}>{c.t}</button>)}
       </div>
       {pick === '__other' && (
-        <input className="field" aria-label="Their name" placeholder="Their name" value={other} onChange={(e) => setOther(e.target.value)} style={{ marginTop: 'var(--sp-2)', fontSize: 'var(--t-input)' }} />
+        <BringerPicker guests={(guests || []).filter((g) => g && !people.includes(String(g.name || '').trim()))} value={other} onChange={setOther}
+          label="Their name" placeholder="Their name" style={{ marginTop: 'var(--sp-2)' }} fieldStyle={{ fontSize: 'var(--t-input)' }} />
       )}
       <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
         <button type="button" className="cta" data-hand-off-give disabled={pick === null || (pick === '__other' && !name)}
@@ -84,7 +86,7 @@ function HandOff({ door, owner, people, hostName, planName, onHandOff, onClose }
   );
 }
 
-export default function AllSectionsSheet({ groups, index, go, onSearch, passNote, Hero, owners = {}, people = [], hostName = '', canHandOff = false, onHandOff, planName = '' }) {
+export default function AllSectionsSheet({ groups, index, go, onSearch, passNote, Hero, owners = {}, people = [], guests = [], hostName = '', canHandOff = false, onHandOff, planName = '' }) {
   const [who, setWho] = useState(null);
   const [handing, setHanding] = useState(null);
   const hold = useHold((door) => { if (canHandOff && onHandOff && owners[door.k] && owners[door.k].open) setHanding(door); });
@@ -98,7 +100,7 @@ export default function AllSectionsSheet({ groups, index, go, onSearch, passNote
     onContextMenu: (e) => { if (canHandOff && ownerOf(r.k) && ownerOf(r.k).open) e.preventDefault(); },
   });
   const openDoor = (k) => { if (hold.swallow()) return; go(k); };
-  const handOffPanel = handing ? <HandOff door={handing} owner={ownerOf(handing.k)} people={people} hostName={hostName} planName={planName} onHandOff={onHandOff} onClose={() => setHanding(null)} /> : null;
+  const handOffPanel = handing ? <HandOff door={handing} owner={ownerOf(handing.k)} people={people} guests={guests} hostName={hostName} planName={planName} onHandOff={onHandOff} onClose={() => setHanding(null)} /> : null;
   const whoRow = showWho ? <WhoseParts people={people} who={who} setWho={setWho} /> : null;
   if (index) {
     const passRow = groups.flatMap((g) => g.rows).find((r) => r.k === PASS_DOOR);

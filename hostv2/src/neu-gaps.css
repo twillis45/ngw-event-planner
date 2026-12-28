@@ -16,4 +16,5 @@
   background: var(--neu-c-page) !important; color: var(--neu-c-faint); border-color: transparent; box-shadow: var(--neu-carve) !important; opacity: 1; cursor: default;
 }
 /* 4. The search key in the phone bar had a shadow and a 0 radius: a sharp square among 18-20px keys. */
-[data-neu] .phone-search{ border-radius: 16px; border: 0; }
+[data-neu][data-neu][data-neu][data-bp="mobile"] .board[data-shell-view="next"] .tt-nameit.neu-rename,
+[data-neu] .phone-search{ border-radius: var(--neu-r-key); border: 0; }

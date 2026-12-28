@@ -101,6 +101,10 @@ export const test = base.extend({
 
 export { expect };
 
+// THE SPLASH, ALREADY SEEN (owner 12/26/2026: once a browser session). The one seed for a spec that is not about the splash: the
+// app's own mark (src/splashDue.js SPLASH_SHOWN_KEY; theSplashLifts measures that key). The older ngw-v2-splash-seen is read by nothing.
+export const seedSplashSeen = (page) => page.addInitScript(() => { try { sessionStorage.setItem('ngw-splash-shown', '1'); } catch { /* no storage */ } });
+
 // ─── ONE PLACE FOR WHAT ONLY CHROMIUM CAN DO, AND FOR THE WEBKIT DIFFERENCES THAT ARE NOT THE APP (12/20/2026) ───
 // The 16-shard WebKit run (workflow webkit-full.yml) failed ~250 cells in 50 specs for the harness, not the product:
 // Chromium-only APIs (CDP), a wheel that mobile WebKit lacks, a console warning WebKit logs at `error`. Each is answered

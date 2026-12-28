@@ -235,11 +235,23 @@
     "$comment": "Stacking order, one source (12/23/2026: Search painted under the key tiles it pins below). Read by theme.js into --neu-z-<key>. railPin: the rail's pinned Search and foot, above the key rows that scroll under them. plateRow: a row laid on a plate from outside it (Next step parts bar), above the plate. paneBar / paneScrim / paneDrawer: the upright pane shell's top bar over a full page, the dim behind the drawer, and the drawer over it.",
     "railPin": 1,
     "dockFade": 29, "plateRow": 1,
-    "paneBar": 56, "paneScrim": 58, "paneDrawer": 59
+    "paneBar": 56, "paneScrim": 58, "paneDrawer": 59,
+    "splash": 100
   },
   "breakpoint": {
     "$why": "Screen widths a layout turns on. A media condition cannot read a variable, so e2e and hostv2/test/onePhoneBreakpoint hold the literals to these.",
     "phoneMax": 600
+  },
+  "splash": {
+    "$comment": "The splash (owner 12/26/2026, \"Build No shadow\"): a dot, the name forms around it, the cover lifts (motion.dur.coverLift) and the dot drops to the first screen's light. Read only by src/splash.js (first paint and app, one stylesheet). Pairs are [share of width, share of height]; px unless named em or share.",
+    "from": { "wide": 1024, "mid": 600, "shortUnder": 560, "msgUnder": 360 },
+    "name": { "phone": [15.38, 10], "mid": [11.8, 13.3], "wide": [8.3, 13.3], "weight": 800, "trackingEm": -0.035, "leading": 0.96, "inset": 28 },
+    "top": { "share": 43, "shareWide": 40, "floor": 64, "floorShort": 24, "gap": 28, "room": 13, "roomWide": 16.5, "roomEm": 2.1 },
+    "tag": { "weight": 500, "leading": 1.4, "phone": 17, "mid": 22, "wide": [16, 2.45, 29], "footPhone": [84, 10], "footMid": [92, 7.5], "footShort": 34 },
+    "grip": { "bottom": 14, "width": 56, "height": 6 },
+    "cover": { "over": 44, "radius": 40, "past": 40, "dropY": 10, "dropBlur": 26, "dropMix": 50, "lip": 1, "edge": 3 },
+    "dot": { "em": 0.19, "gapEm": 0.07, "font": 15, "gap": 12 },
+    "arc": { "frames": 25, "sideways": 0.7 }
   },
   "space": {
     "gap": 12,
@@ -495,6 +507,11 @@
       "glyphOnce": 280,
       "tickDraw": 280,
       "pageFlip": 320,
+      "coverLift": 640,
+      "splashHold": 1000,
+      "splashHoldReduced": 400,
+      "splashFade": 220,
+      "splashStagger": 60,
       "settle": 240,
       "bloom": 360,
       "countdown": "900 + min(500, days*6)",

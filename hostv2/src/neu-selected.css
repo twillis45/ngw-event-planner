@@ -26,4 +26,7 @@
 [data-neu] :is(.neu-g-seg > button, .neu-af-seg > button, .neu-bd-segb, [data-neu-day-preview] > .picker > button, .gk.gk-v2 .seg > button, .neu-wv){ --neu-sel: var(--neu-sel-track); }
 [data-neu][data-neu][data-neu][data-neu] :is(button, a, label, summary, [role="button"], [role="radio"], [role="option"], [role="menuitemradio"]):is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"]), .on, .is-on, .sel, .selected, .chosen, .is-selected, .is-active, .picked, .is-picked, [data-selected], [data-picked], [data-on]):not(.srail-place, .srail-row, .yp-row, [data-sel-own]){
   box-shadow:var(--neu-sel) !important;
+  /* AND IT DRAWS NO OUTLINE (owner 12/28/2026, "wrong blue"): a classic skin's selected border does not survive into the depth look. A control
+     whose look is an underline names it in --neu-sel-underline (the flights sort tab). */
+  border-color:transparent transparent var(--neu-sel-underline, transparent) !important;
 }

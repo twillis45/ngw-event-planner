@@ -140,9 +140,11 @@ Maximum text brightness: `C.fg` (which should be ~90-95% white, e.g., `#E8E8E8` 
 
 Every colored status must also have a text label. A green dot by itself means nothing to a colorblind user. "On Track" with a green dot communicates to everyone.
 
-### Reviewed exception: the boot-splash sub-contrast wordmark (2026-07-11)
+### Retired exception: the boot-splash sub-contrast wordmark (2026-07-11, retired 12/26/2026)
 
-The boot splash's neumorphic brand treatment sets the "Event Boss" wordmark at the field's exact tone — depth comes only from the tokenized light-catch/shadow pair, so the name deliberately sits far below the 4.5:1 text minimum. This is a reviewed art-direction decision, scoped strictly to the boot-splash moment: the splash is decorative brand choreography (`aria-hidden`, skippable by any input, auto-dismissing, conveying no information a host needs), not a working surface. The same treatment is NOT licensed for any interactive or informational surface — a heading, label, or control that "nearly disappears into the field" anywhere else is a defect, not a reference to this exception. Reduced-motion users get a 400ms settled still frame with the relief fully resolved (the highest-contrast frame of the sequence).
+The dark splash that set its wordmark at the field's own tone is gone. The owner approved a new splash on 12/26/2026 ("Build No shadow"), and it replaces the locked one, including its falling-period motion and its 21-day replay rule. The exception goes with it: **no surface, the splash included, is licensed to sit below the contrast minimum.**
+
+The splash now: the theme's page color; a dot in the accent ink where the name's period will sit, with "Getting your plan…"; the name forms around the dot; after `motion.dur.splashHold` the cover lifts over `motion.dur.coverLift` (640ms) and the dot drops to the first screen's light, days left first. **How often** (owner 12/26/2026, "Use Opus rule"): once a browser session, and never on a day of the event she lands on; the session flag is set when the cover starts, and the first paint draws no cover on a reload or on the day. The first paint asks the rule once and the app reads what it drew, so they cannot disagree. One rule, `hostv2/src/splashDue.js`, guarded by `hostv2/test/theSplashPlaysOnce.test.mjs`; `?splashhold` (design review) always shows it. A tap or a key lifts it over `motion.dur.pageFlip`. Reduced motion holds `splashHoldReduced`, fades over `splashFade`, and nothing moves. One source: `hostv2/src/splash.js` (first paint and app) with every number in `neuTokens.json` (`splash`, `motion.dur`). Guard: `hostv2/test/theSplashHasOneSource.test.mjs` and `hostv2/e2e/theSplashLifts.spec.mjs`.
 
 Before shipping any surface, verify:
 

@@ -7,7 +7,8 @@ import { guestCountFor } from './guestCountFor';
 import { MEALS } from './dietOptions';
 import { allergenLabel } from './dietRows';
 import { detectCoupleNames } from './guestSplit';
-import { repeatedGuestNames, confirmSameGuest, keepSeparateGuest, acceptRepliedAs, keepHostsDetails } from './guestMerge';
+import { repeatedGuestNames, confirmSameGuest, keepSeparateGuest, askedGuests, acceptRepliedAs, keepHostsDetails } from './guestMerge';
+import { rsvpState } from './rsvp';
 import { kidsCountAfterRoster } from './kidsCountAfterRoster';
 import { confirmedRsvpCovers } from './confirmedCovers';
 import { guestToldMap, isTold, recordTold, clearTold } from './guestTold';
@@ -414,19 +415,55 @@ export function repliedAsEdit(event, guestId, use) {
   return { patch: { guests: keepHostsDetails(gs0, guestId) }, msg: 'Kept your details for ' + (g.name || 'them') + '.' };
 }
 
-/**
- * "Same person?" for a reply signed differently (guestMerge, as the old sheet
- * did): same folds the reply onto the guest's row; different keeps both.
- */
-export function sameGuestEdit(event, rowId, same) {
+// ─── "WHICH MARIA REPLIED?" (owner: "Build it", 12/26/2026) ──────────────────
+// The words of the question, said once for every look that draws it.
+const NOT_YET = 'No reply yet';
+const SAID = { yes: 'Already said yes', maybe: 'Already said maybe', no: 'Already said no', pending: NOT_YET };
+const WILL = { yes: ' is coming', maybe: ' might come', no: ' can’t make it', pending: ' replied' };
+/** The allergies a reply brings that the food plan counts (nothing for a no). */
+const allergiesOf = (row) => (rsvpState(row) === 'no' ? [] : (row.allergens || []).map((a) => String(a).trim().toLowerCase().replace(/^tree nuts$/, 'tree nut')).filter(Boolean));
+function saidLine(who, row) {
+  const a = allergiesOf(row);
+  const list = a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0];
+  const withIt = !a.length || rsvpState(row) === 'pending' ? '' : a.length > 1 ? ', with ' + list + ' allergies' : ', with ' + (/^[aeiou]/.test(list) ? 'an ' : 'a ') + allergenLabel(list).toLowerCase();
+  return who + WILL[rsvpState(row)] + withIt + '.';
+}
+
+/** The first waiting "which one?" question (oldest reply first), or null. Only
+ *  while two or more of the guests are still on the list: with one left, it is
+ *  the one-name "Is that …?" question. */
+export function whichRepliedAsk(event) {
+  const guests = (event && Array.isArray(event.guests)) ? event.guests : [];
+  const waiting = guests.map((row) => ({ row, who: askedGuests(guests, row) })).filter((x) => x.who.length > 1)
+    .sort((a, b) => (Date.parse(a.row.repliedAt) || 0) - (Date.parse(b.row.repliedAt) || 0));
+  if (!waiting.length) return null;
+  const { row, who } = waiting[0];
+  const name = String(row.name || '').trim();
+  const first = name.split(/\s+/)[0];
+  const times = (g) => who.filter((x) => x.name.trim().toLowerCase() === g.name.trim().toLowerCase()).length;
+  // Two guests with one full name: the second line says how to reach each.
+  const choices = [...who.map((g) => ({ id: g.id, label: g.name, sub: [(times(g) > 1 && (g.email || g.phone)) || String(g.group || '').trim(), SAID[rsvpState(g)]].filter(Boolean).join(' · ') })),
+    { id: false, label: 'Someone else', sub: 'A new guest' }];
+  const n = allergiesOf(row).length;
+  const none = who.length === 2 ? 'Neither ' + first + ' is marked yet.' : 'No ' + first + ' is marked yet.';
+  const lead = n ? 'Saved. The ' + (n > 1 ? 'allergies are' : 'allergy is') + ' in your food plan.' : rsvpState(row) === 'yes' ? 'Saved and counted.' : 'Saved.';
+  return { rowId: row.id, n: 1, of: waiting.length, heading: 'Which ' + name + ' replied?', said: saidLine('“' + name + '”', row), note: String(row.partyNotes || '').trim(), choices, saved: lead + ' ' + none };
+}
+
+/** The host's answer. `pick`: true (the one guest asked about), a guest id (that
+ *  one of several), or false (someone else). */
+export function sameGuestEdit(event, rowId, pick) {
   const gs0 = (event && event.guests) || [];
   const row = gs0.find((g) => g && g.id === rowId) || {};
-  const who = gs0.find((g) => g && g.id === row.maybeSameAs) || {};
-  if (same) {
-    const gs = confirmSameGuest(gs0, rowId);
-    return { patch: { guests: gs, kidsCount: kidsCountAfterRoster(event, gs) }, msg: 'The reply is on ' + (who.name || 'their') + '’s row now.' };
+  const several = Array.isArray(row.maybeSameAs);
+  if (pick) {
+    const who = askedGuests(gs0, row).find((g) => pick === true || g.id === pick) || {};
+    const gs = confirmSameGuest(gs0, rowId, pick === true ? undefined : pick);
+    const msg = pick === true ? 'The reply is on ' + (who.name || 'their') + '’s row now.' : saidLine(who.name, { ...row, rsvp: (gs.find((g) => g && g.id === who.id) || row).rsvp });
+    return { patch: { guests: gs, kidsCount: kidsCountAfterRoster(event, gs) }, msg };
   }
-  return { patch: { guests: keepSeparateGuest(gs0, rowId) }, msg: (row.name || 'They') + ' stay on the list as a separate guest.' };
+  const msg = (row.name || 'They') + (several ? ' is on your list as a new guest.' : ' stay on the list as a separate guest.');
+  return { patch: { guests: keepSeparateGuest(gs0, rowId) }, msg };
 }
 
 /** The headcount stepper's own "Lock N in" (a plan that goes by headcount). */

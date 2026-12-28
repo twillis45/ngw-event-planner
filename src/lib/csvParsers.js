@@ -1,5 +1,6 @@
 // ONE VENDOR-STATUS VOCABULARY — intake derives from the canon rather than
 // keeping a second list beside it. See the note at VALID_VENDOR_STATUS.
+import { keepCarried } from './formPatch';
 import { ALL_VENDOR_STATUSES } from './workstreams';
 import { randomId } from './eventIds';
 
@@ -361,7 +362,7 @@ export function applyMerge(existing, incoming, mode, batchId) {
       const match = valid.find(r => r.email && normEmail(r.email) === normEmail(g.email));
       if (match) {
         matchedExistingIds.add(g.id);
-        return { ...g, ...match, id: g.id, ...keptAllergens(g, match) };
+        return { ...keepCarried(g, match), id: g.id, ...keptAllergens(g, match) };
       }
     }
     // Fallback: name match (only when guest has no email or email didn't match)
@@ -372,7 +373,7 @@ export function applyMerge(existing, incoming, mode, batchId) {
     if (nameMatch) {
       matchedExistingIds.add(g.id);
       // Matched by her old name: the name she has now stays.
-      return { ...g, ...nameMatch, id: g.id, ...keptAllergens(g, nameMatch), ...(normName(nameMatch.name) === normName(g.name) ? {} : { name: g.name }) };
+      return { ...keepCarried(g, nameMatch), id: g.id, ...keptAllergens(g, nameMatch), ...(normName(nameMatch.name) === normName(g.name) ? {} : { name: g.name }) };
     }
     return g;
   });
@@ -527,6 +528,8 @@ export function transformVendorRows(rawRows) {
       category:              get('Category'),
       budgetCategory:        get('Budget Category') || get('Category'),
       status:                normStatus || 'Considering',
+      // A blank cell says nothing: a new vendor starts at the default, a stored one keeps its own (applyVendorMerge).
+      _noStatus:             !status,
       contactName:           get('Contact Name'),
       contact:               email,
       phone:                 get('Phone'),
@@ -590,7 +593,8 @@ export function computeVendorMergeSummary(existing, incoming, mode) {
 export function applyVendorMerge(existing, incoming, mode, batchId) {
   const valid = incoming
     .filter(r => r._valid)
-    .map(({ _row, _errors, _valid, _warnings, ...r }) => ({ ...r, import_batch_id: batchId }));
+    .map(({ _row, _errors, _valid, _warnings, _noStatus, ...r }) => ({ ...r, import_batch_id: batchId }));
+  const noStatus = new Set(incoming.filter((r) => r._noStatus).map((r) => r.id));
 
   if (mode === 'replace') return valid;
 
@@ -605,7 +609,7 @@ export function applyVendorMerge(existing, incoming, mode, batchId) {
   const matchedIds = new Set();
   const updated = existing.map(v => {
     const match = valid.find(r => r.name && normName(r.name) === normName(v.name));
-    if (match) { matchedIds.add(match.id); return { ...v, ...match, id: v.id, log: v.log || [] }; }
+    if (match) { matchedIds.add(match.id); return { ...keepCarried(v, noStatus.has(match.id) && v.status ? { ...match, status: '' } : match), id: v.id, log: v.log || [] }; }
     return v;
   });
   const brandNew = valid.filter(r => !matchedIds.has(r.id));

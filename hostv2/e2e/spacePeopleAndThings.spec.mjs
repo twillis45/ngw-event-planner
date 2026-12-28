@@ -193,6 +193,8 @@ test('Add a helper and Add something borrowed work from Set up and the new rows 
   await expect(sheet.locator('[data-wait-row="helper"]')).toContainText('Aunt Rose');
   await sheet.locator('[data-borrowed-add]').click();
   await sheet.getByLabel('What was borrowed').fill('Coffee urn');
+  // From whom is the one picker (owner 12/28/2026): Aunt Rose is on its list now that she helps; a name not on it goes through its last option.
+  await sheet.getByLabel('Borrowed from whom').selectOption({ label: 'Someone not on the list…' });
   await sheet.getByLabel('Borrowed from whom').fill('Rose Example');
   await sheet.getByRole('button', { name: 'Add it' }).click();
   await expect(sheet.locator('[data-wait-row="borrowed"]')).toContainText('Coffee urn');

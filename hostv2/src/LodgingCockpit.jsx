@@ -37,7 +37,7 @@ import { isListingPhoto } from '@app/lib/lodgingBookmarklet';
 import {
   lodgingIntel, lodgingStage, LODGING_STAGES, lodgingCompare, lodgingRecommendation,
   kitchenConsequence, lodgingSearchLinks, appliedByEveryDoor, lodgingSearchBlocked,
-  extractListingCandidates, normalizeLodgingOption, stayFromPick, looksLikeSearchUrl, looksLikeHotelsResultsPage, looksLikeHotelDetailPage, unfurlListing, lodgingResults, isUnfurlConfigured, unfurlOffNote, rankCandidates,
+  extractListingCandidates, normalizeLodgingOption, stayFromPick, stayAfterPick, looksLikeSearchUrl, looksLikeHotelsResultsPage, looksLikeHotelDetailPage, unfurlListing, lodgingResults, isUnfurlConfigured, unfurlOffNote, rankCandidates,
   warmUnfurl,
   LODGING_PLATFORM_LABELS,
   lodgingTitleFor, lodgingTitleIsReal, lodgingTrouble, lodgingProvenance, lodgingRankBasis, lodgingPriceHistory,
@@ -77,6 +77,7 @@ import { recordSaveResult, getEventSyncStatus, SYNC_STATUS_LABEL } from '@app/li
 import { randomId } from '@app/lib/eventIds';
 import { neuOn } from './neuMode.js';
 import { stayWords } from '@app/lib/stayWords';
+import { changedFields } from '@app/lib/formPatch';
 const neuLook = () => { try { return neuOn(window.location.search); } catch { return false; } };
 import './neu.css';
 import { Glyph } from './glyphs';
@@ -2825,7 +2826,7 @@ function Weighing({ event, intel, patch }) {
       ({ ...o, status: o && o.id === id ? 'chosen' : (o && o.status === 'chosen' ? 'option' : (o && o.status) || 'option') }));
     let stay = null;
     try { stay = stayFromPick({ ...event, lodgingOptions: next }); } catch { stay = null; }
-    patch({ lodgingOptions: next, ...(stay ? { lodging: { ...(event.lodging || {}), ...stay } } : null) });
+    patch({ lodgingOptions: next, ...(stay ? { lodging: stayAfterPick(event.lodging || {}, stay) } : null) });
   };
 
   // "Report a Problem sits at the same level as Mark As Complete… reporting a
@@ -3171,14 +3172,16 @@ function Weighing({ event, intel, patch }) {
 function StayDetails({ event, patch }) {
   const stay = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
   const c0 = (stay.contact && typeof stay.contact === 'object') ? stay.contact : {};
-  const [total, setTotal] = useState(stay.totalCost ? String(stay.totalCost) : '');
-  const [rate, setRate] = useState(stay.rate ? String(stay.rate) : '');
+  // A box she has not touched shows the stay's own value, live: "Who to call" saves the same contact (lib/formPatch).
+  const [edits, field, clearEdits] = useEdits();
+  const [total, setTotal] = field('total', stay.totalCost ? String(stay.totalCost) : '');
+  const [rate, setRate] = field('rate', stay.rate ? String(stay.rate) : '');
   const [quoted, setQuoted] = useState('total'); // how the host was quoted: the whole stay, or per night
-  const [code, setCode] = useState(stay.code || stay.bookingCode || '');
-  const [link, setLink] = useState(c0.url || '');
-  const [name, setName] = useState(c0.name || '');
-  const [phone, setPhone] = useState(c0.phone || '');
-  const [email, setEmail] = useState(c0.email || '');
+  const [code, setCode] = field('code', stay.code || stay.bookingCode || '');
+  const [link, setLink] = field('url', c0.url || '');
+  const [name, setName] = field('name', c0.name || '');
+  const [phone, setPhone] = field('phone', c0.phone || '');
+  const [email, setEmail] = field('email', c0.email || '');
   const num = (v) => { const n = Number(String(v || '').replace(/[^0-9.]/g, '')); return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null; };
   const c = normalizeCvbContact({ name, phone, url: link, email });
   const badLink = !!link.trim() && !(c && c.siteHref);
@@ -3195,16 +3198,16 @@ function StayDetails({ event, patch }) {
   const nights = d0 != null && d1 != null && d1 > d0 ? Math.round((d1 - d0) / 86400000) : null;
   const effTotal = quoted === 'night' ? (num(rate) != null && nights ? Math.round(num(rate) * nights * 100) / 100 : null) : num(total);
   const withStayRow = () => withTripRow(event, 'stay', effTotal);
-  const save = () => patch({
+  const save = () => { patch({
     ...withStayRow(),
     lodging: {
       ...latestStay(event),
       ...(effTotal != null ? { totalCost: effTotal } : null),
       ...(num(rate) != null ? { rate: num(rate) } : null),
       ...(code.trim() ? { code: code.trim(), bookingCode: code.trim() } : null),
-      contact: { ...c0, name: name.trim(), phone: phoneForStore(phone), email: cleanEmail(email), url: link.trim() },
+      contact: savedContact(latestStay(event).contact, edits),
     },
-  });
+  }); clearEdits(); };
   const tripish = /trip|couple/i.test(String((event && event.type) || '')) || !!String((event && event.venueCountry) || '').trim();
   const insure = tripish ? tripInsuranceRange(tripPrepaid(event, 'stay', effTotal)) : null;
   const insureMark = insure ? (moneyDisclosure(insure.provenanceKeys).marker || 'est.') : '';
@@ -3396,6 +3399,21 @@ function goToGettingHere() {
     window.location.href = u.toString();
   } catch { window.location.href = window.location.pathname + '?open=air'; }
 }
+
+// ONE CONTACT, TWO FORMS ("The stay's details" and "Who to call"): each keeps only the boxes she edited and saves those
+// onto the newest stored contact (lib/formPatch), so neither blanks or drops what the other saved.
+const useEdits = () => {
+  const [edits, setEdits] = useState({});
+  // Cleared once saved: an edit kept after its save is sent again by the next one, over what the other form saved since.
+  return [edits, (key, stored) => [edits[key] ?? stored, (value) => setEdits((e) => ({ ...e, [key]: value }))], () => setEdits({})];
+};
+const CONTACT_KEYS = ['name', 'phone', 'email', 'url'];
+const savedContact = (stored, edits) => {
+  const typed = { ...edits };
+  if (typed.phone != null) typed.phone = phoneForStore(typed.phone);
+  if (typed.email != null) typed.email = cleanEmail(typed.email);
+  return { ...(stored || {}), ...changedFields(stored, typed, CONTACT_KEYS) };
+};
 
 // ONE LODGING TOTAL (audit 2026-12-14, G5): the total the host typed, what that comes to a person and a night.
 // Division only (lib stayTotals over perHead.js); nothing is collected from anyone.
@@ -3624,8 +3642,9 @@ function Booked({ event, patch, focus, onDone }) {
 function StayContact({ event, patch }) {
   const stay = (event.lodging && typeof event.lodging === 'object') ? event.lodging : {};
   const saved = (stay.contact && typeof stay.contact === 'object') ? stay.contact : {};
-  const [name, setName] = useState(saved.name || '');
-  const [phone, setPhone] = useState(saved.phone || '');
+  const [edits, field, clearEdits] = useEdits();
+  const [name, setName] = field('name', saved.name || '');
+  const [phone, setPhone] = field('phone', saved.phone || '');
   const c = normalizeCvbContact({ name, phone });
   const town = String(venueFor(event).city || '').trim();
   const hotel = String(stay.hotelName || '').trim();
@@ -3642,7 +3661,7 @@ function StayContact({ event, patch }) {
             placeholder="Phone" problemClassName="grounding warn-note" />
         </span>
         <button className="cta" disabled={!name.trim() && !phone.trim()}
-          onClick={() => patch({ lodging: { ...stay, contact: { name: name.trim(), phone: phoneForStore(phone) } } })}>
+          onClick={() => { patch({ lodging: { ...latestStay(event), contact: savedContact(latestStay(event).contact, edits) } }); clearEdits(); }}>
           Save who to call
         </button>
       </div>

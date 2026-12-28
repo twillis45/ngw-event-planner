@@ -23,6 +23,7 @@ DSN = os.environ.get("NGW_RETIRED_TEST_DATABASE_URL")
 pytestmark = pytest.mark.skipif(not DSN, reason="requires an explicit empty disposable PostgreSQL database")
 ROOT = Path(__file__).resolve().parents[2] / "supabase/migrations"
 BEFORE = ["001_initial_schema.sql", "002_rls_policies.sql", "009_rsvp_submissions.sql"]
+BACKEND_MIGRATIONS = Path(__file__).resolve().parents[1] / "migrations"
 UNDER_TEST = os.environ.get("NGW_RETIRED_UNDER_TEST", "029_retired_event_ids.sql")
 
 SHIM = r"""do $$ begin
@@ -127,3 +128,48 @@ def test_a_deleted_events_id_is_retired():
     rows = asyncio.run(_run())
     failed = [r["check_name"] for r in rows if not r["pass"]]
     assert len(rows) == 11 and failed == [], failed
+
+
+# ── The server's own checks read the list too ────────────────────────────────
+async def _run_server_checks():
+    import asyncpg
+    from fastapi import HTTPException
+    from app.routers.communication import _assert_event_access
+    from app.routers.rsvp import _assert_event_studio_read
+
+    assert urlparse(DSN).path.lstrip("/").startswith("ngw_retired_test"), "Refusing a non-test database"
+    conn = await asyncpg.connect(DSN, statement_cache_size=0)
+    tx = conn.transaction(); await tx.start()
+    try:
+        assert await conn.fetchval("select to_regclass('public.events')") is None, "Disposable database must be empty"
+        await conn.execute(SHIM)
+        for m in BEFORE:
+            await conn.execute((ROOT / m).read_text())
+        for m in ("0002_event_owners.sql", "0003b_event_owners_studio_id.sql"):
+            await conn.execute((BACKEND_MIGRATIONS / m).read_text())
+        await conn.execute(SEED)
+        if UNDER_TEST != "none":
+            await conn.execute((ROOT / UNDER_TEST).read_text())
+        await conn.execute("delete from public.events where id='ev-del'")
+        answers = []
+        # ev-del: deleted now. ev-old: recovered by 029's backfill.
+        for event_id in ("ev-del", "ev-old"):
+            for who in (HOST, ATTACKER):
+                for check in (_assert_event_access, _assert_event_studio_read):
+                    try:
+                        await check(conn, event_id, {"id": who, "email": "a@example.test"})
+                        answers.append("open")
+                    except HTTPException as e:
+                        answers.append(e.status_code)
+        rows = await conn.fetchval("select count(*) from event_owners where event_id in ('ev-del','ev-old')")
+        # An id that was never deleted and is not saved yet still works.
+        await _assert_event_access(conn, "ev-unsynced", {"id": HOST, "email": "a@example.test"})
+        return answers, rows
+    finally:
+        await tx.rollback(); await conn.close()
+
+
+def test_the_server_checks_refuse_a_retired_id():
+    answers, owner_rows = asyncio.run(_run_server_checks())
+    assert set(answers) == {404}, answers
+    assert owner_rows == 0

@@ -1055,7 +1055,9 @@
 /* THE EMPTY BOARD'S STEP LIST IS NOT A GREEN BOX (owner's phone 12/11 6:29, "Is this an old interface?": the
    steps before the day sat in the legacy green .empty tint). Under the depth look the container is the page
    itself and each step is a raised key, as Then, in order. Tokens only. */
-[data-neu][data-neu] .empty:has([data-steps-before-day]){ background:transparent; padding:0; }
+/* NO .empty BLOCK HAS A FILL (owner 12/28/2026): it is words and their keys on the page, not a panel. The past-due card keeps
+   its own raised face (neu-states.css, 12/10). .hpr-disc.empty is an unrelated photo disc. */
+[data-neu][data-neu] .empty:not(.hpr-disc):not(:has([data-overdue-here])){ background:transparent; padding:0; margin-top:var(--neu-sp-gap); }
 [data-neu][data-neu] [data-steps-before-day] ul{ margin-top:var(--sp-3) !important; gap:12px !important; }
 [data-neu][data-neu] [data-steps-before-day] .later-row{ border-radius:18px; padding:14px 16px !important; background:var(--bg) !important; box-shadow:var(--neu-raise-sm); }
 [data-neu][data-neu] [data-steps-before-day] .later-row:active{ box-shadow:var(--neu-press); }
@@ -1133,6 +1135,35 @@
   font-size:13px !important; line-height:1.35; font-weight:500 !important; letter-spacing:0 !important; color:var(--neu-c-ink2, var(--muted));
   display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 [data-neu][data-neu][data-neu][data-bp="mobile"] .board[data-shell-view="next"] .tt-title{ display:flex; align-items:center; min-width:0; flex:0 1 auto !important; }
+/* NEXT STEP'S NAME ROW IS THE TABS' NAME ROW (owner 12/28/2026, "A"): name, pencil, Settings and Search on --neu-col-name-top.
+   The header stays in the page's flow and is padded down to that line, from the content's own top inset (styles.css .content).
+   In every state (the coordinator's ruling applying "A", not the owner's words): the sign-in ask and the notices sit below the row (.tt-notes). Under 261px the keys keep their own row
+   (neu-r4.css). The pencil's shape is the keys' (neu-gaps.css). The date is not said twice under the big countdown. */
+[data-neu] .tt-notes{ display:contents; }
+/* inside the hero a notice's button stays the notice's own, not the hero's full-width one (styles.css .keep-ask .cta) */
+[data-neu][data-neu] .hero.elegant .tt-notes > * > .cta{ width:auto; min-height:var(--neu-sz-tap); padding:0 var(--sp-3); font-size:var(--t-cta); border-radius:var(--r-pill); box-shadow:var(--neu-raise-sm); }
+@media (min-width:261px){
+  .stagewrap[data-neu][data-neu][data-neu][data-neu][data-bp="mobile"]:not([data-rail="1"]) .app.has-phone-search > .content .board[data-shell-view="next"] .tt-head{
+    --neu-next-row-top:calc(var(--neu-col-name-top) - var(--sp-4)); padding:var(--neu-next-row-top) 0 0; }
+  .stagewrap[data-neu][data-neu][data-neu][data-neu][data-bp="mobile"]:not([data-rail="1"]) .app.has-phone-search > .content .board[data-shell-view="next"] .tt-head .tt-title-row:not(.has-nameit) > .tt-title{
+    flex:0 1 auto !important; min-height:var(--neu-sz-tap); max-width:calc(100% - var(--neu-phone-keys-room)); }
+  /* the pencil's own room, only where a pencil is drawn */
+  .stagewrap[data-neu][data-neu][data-neu][data-neu][data-bp="mobile"]:not([data-rail="1"]) .app.has-phone-search > .content .board[data-shell-view="next"] .tt-head:has(.neu-rename) .tt-title-row:not(.has-nameit) > .tt-title{
+    max-width:calc(100% - var(--neu-phone-keys-room) - var(--neu-sz-tap) - var(--neu-sp-gapTight)); }
+  .stagewrap[data-neu][data-neu][data-neu][data-neu][data-bp="mobile"]:not([data-rail="1"]) .app.has-phone-search > .content .board[data-shell-view="next"] .tt-head .tt-nameit.neu-rename{
+    top:var(--neu-next-row-top); right:calc(var(--neu-phone-keys-room) - var(--neu-sp-gap) + var(--neu-sp-gapTight)); min-height:0; }
+  /* "Name it" beside a placeholder name, and the rename field, stop short of the keys too. */
+  .stagewrap[data-neu][data-neu][data-neu][data-neu][data-bp="mobile"]:not([data-rail="1"]) .app.has-phone-search > .content .board[data-shell-view="next"] .tt-head > .tt-title-row.has-nameit{ flex-basis:100%; box-sizing:border-box; padding-right:var(--neu-phone-keys-room); }
+  .stagewrap[data-neu][data-neu][data-neu][data-neu][data-bp="mobile"]:not([data-rail="1"]) .app.has-phone-search > .content .board[data-shell-view="next"] .tt-head > .tt-title-row.tt-renaming > *{ max-width:calc(100% - var(--neu-phone-keys-room)); }
+  /* A SHORT PHONE GIVES THE HEADER ROW ITS ROOM FROM THE GAPS (owner 12/28 "A" holds the row on the tabs' line; owner 12/15: the keys and the
+     Plan parts strip end above the bar at 360x740; heroHeadlineScoreFixes). */
+  @media (max-height:779px){
+    .stagewrap[data-neu][data-neu][data-neu][data-neu][data-bp="mobile"]:not([data-rail="1"]) .app.has-phone-search > .content .board[data-shell-view="next"] .pp-prog{ margin-bottom:var(--sp-2) !important; }
+    .stagewrap[data-neu][data-neu][data-neu][data-neu][data-bp="mobile"]:not([data-rail="1"]) .app.has-phone-search > .content .board[data-shell-view="next"] .escreen .hzone h2.ask{ margin-bottom:var(--sp-2) !important; }
+    .stagewrap[data-neu][data-neu][data-neu][data-neu][data-bp="mobile"]:not([data-rail="1"]) .app.has-phone-search > .content .board[data-shell-view="next"] .escreen .hero-card{ margin-top:var(--sp-1) !important; margin-bottom:var(--sp-1) !important; padding-top:var(--sp-2) !important; padding-bottom:var(--sp-2) !important; }
+  }
+}
+[data-neu][data-neu][data-neu][data-bp="mobile"] .board[data-shell-view="next"]:has(.mega[data-countdown]) .tt-head > .tt-r1 > :not(.tt-chip):not(.tt-wx-slot){ display:none !important; }
 [data-neu][data-neu][data-neu][data-bp="mobile"] .board[data-shell-view="next"] .tt-caret{ font-size:10px; margin-left:6px; color:var(--neu-c-ink2, var(--muted)); }
 [data-neu][data-neu][data-neu][data-bp="mobile"] .board[data-shell-view="next"] .tt-head > .tt-r1{ display:flex; flex-direction:row; flex-wrap:wrap; align-items:center; gap:8px; margin-top:2px; }
 [data-neu][data-neu][data-neu][data-bp="mobile"] .board[data-shell-view="next"] .tt-head > .tt-r1 span:not(.tt-chip), [data-neu][data-neu][data-neu][data-bp="mobile"] .board[data-shell-view="next"] .tt-head > .tt-r1 button{ font-size:13px !important; font-weight:500 !important; color:var(--neu-c-ink2, var(--muted)) !important; }

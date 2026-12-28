@@ -26,6 +26,8 @@ const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewports, 360, 390 and 412, dark and light (Next step's header is one row on the tabs' line, to 3440 wide, owner 12/28/2026).
+  '**/nextStepSharesTheNameRow.spec.mjs',
   'everyLightKeepsItsTone.spec.mjs',   // opens at its own viewport (dotDomeFixture)
   // Its own viewports, 667x375 to 932x430, dark and light (a sideways phone shows whole things; 12/26/2026).
   '**/sidewaysShowsWholeThings.spec.mjs',
@@ -48,6 +50,8 @@ const SELF_PINNED = [
   // Its own viewport, 1024x768 (the pull handle stays under a two-line weather alert; owner 12/26/2026).
   '**/theHandleStaysUnderAWeatherAlert.spec.mjs',
   '**/aLockedCountClosesItsCall.spec.mjs',   // its own viewports, 390x844 and 412x870 (owner 12/27/2026)
+  // Its own viewports, 320, 390, 820 and 1440 ("Which Maria replied?"; owner 12/26/2026).
+  '**/whichOneReplied.spec.mjs',
   '**/anAskColumnFitsItsCard.spec.mjs',   // sets its own viewports (188, 195, 390)
   '**/aPartPageKeyLandsOnWhatItCues.spec.mjs',   // its own viewports, 390x844 and 390x508 (owner 12/25/2026)
   '**/aTapGoesSomewhere.spec.mjs',   // its own viewports, 390x844 and 1180x820
@@ -107,8 +111,8 @@ const SELF_PINNED = [
   // Its own viewports, 1440x900, 820x1180 and 390x844, dark and light (a long pick-several list is one row and a key: Who's going, allergies and diets; owner 12/16/2026).
   '**/compactOptions.spec.mjs',
   '**/compactOptionsMeasure.spec.mjs',
-  // Its own viewports, 390x844 and 820x1180 to 2560x1440, depth dark and light (the splash's period still drops: sampled every frame, motion on and off; owner 12/15/2026).
-  '**/theSplashPeriodDrops.spec.mjs',
+  // Its own viewports, 320x568 to 1440x900, dark and light (the splash: dot, name, the cover lifts and the dot drops to the light; owner 12/26/2026, replaces the dark splash's falling period).
+  '**/theSplashLifts.spec.mjs',
   // Its own viewports, 390x844 and 1024x900 to 3840x1440, depth dark and light (the splash is a square full-bleed surface on a desktop: radius 0, the viewport's four edges, no seam; owner 12/16/2026).
   '**/theSplashIsFullBleedOnDesktop.spec.mjs',
   // Pinned to 390x844 (a brunch typed in one sentence is a Brunch, and its food list is a brunch one; ?neu=1, owner 12/12/2026).

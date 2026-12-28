@@ -35,7 +35,7 @@ import { AskColumn, Eyebrow, BigValue, BigValueInput, GuideLine, Grounding, CtaR
 import { PeopleHero, AttendanceDecision, StillUnknown, OneMove, GetResponses, PeopleRail, SectionHead } from './PeopleSurface';
 import { eventPlan, applicableReadinessAxes } from '@app/CommandCenter';
 import { replyLinkUrl, emailInviteTo, invitesReachedEdit, inviteSentFields, emailNudgeTo, nudgedEdit, linkSharedFields, markedSentFields } from '@app/lib/inviteSend';
-import { countEdit, modeEdit, addNamesEdit, rsvpEdit, removeGuestEdit, replyByEdit, lockCountEdit, lockHeadcountEdit, reopenCountEdit, guestFieldEdit, guestsFieldEdit, mealEdit, kidsAddedLine, toldEdit, MEAL_PICKS, guestListCsv, replyAlertsEdit } from '@app/lib/guestEdits';
+import { countEdit, modeEdit, addNamesEdit, rsvpEdit, removeGuestEdit, replyByEdit, lockCountEdit, lockHeadcountEdit, reopenCountEdit, guestFieldEdit, guestsFieldEdit, mealEdit, kidsAddedLine, toldEdit, MEAL_PICKS, guestListCsv, replyAlertsEdit, sameGuestEdit } from '@app/lib/guestEdits';
 import { guestMeal, plusOneMeal } from '@app/lib/guestMeal';
 import { saveCustomEvents, patchSavedEvent, exportCustomEvents, listBackups, restoreBackup, importCustomEvents, durabilityStatus, readCustomEvents } from '@app/lib/customEventStore';
 import { buildCrabProcurement } from '@app/lib/procurement';
@@ -67,6 +67,7 @@ import { heroStatusLine } from '@app/lib/heroStatusLine';
 import { heroLateSubject, heroOwedRows, numberWord, capFirst } from '@app/lib/nextStepWords';
 import { heroAskFor, heroRecord, foodCallsAsk, asksForTheVenue, asksForTheStartTime } from '@app/lib/heroAsk';
 import { RefDoors } from './Ref.jsx';   // <Ref>: copy that names a place opens it through goToSection / routeSheet below
+import { keepPlaceOnTurn } from './keepPlaceOnTurn.js';
 import { focusLanding, landOn } from './focusLanding.js';   // the ONE landing for every go-fill-this-in CTA (scroll clear, focus, halo)
 import { landingSelectors } from './landingTargets.js'; // the ASK vocabulary — see src/lib/heroAsk.js
 // ONE selected decision across the hero, the panel and the CTA — see src/lib/selectedAction.js
@@ -148,6 +149,10 @@ import DoneCard from './DoneCard.jsx';
 import { guestsDoneCopy } from './partDone.js';
 import { guestPathState, inviteSentLabel } from '@app/lib/guestPath';
 import NeuCalmEntry, { CALM_SEEN_KEY } from './NeuCalmEntry.jsx';
+import { splashStage } from './splash.js';
+import { liftSplash } from './splashLift.js';
+import { splashDrawn, markSplashShown } from './splashDue.js';
+import NEU_TOKENS from './neuTokens.json';
 import NeuStuck, { STUCK_LABEL } from './NeuStuck.jsx';
 import { plateSectionsFor, RAIN_LABEL, rainSizedLabel, daysPlanLabel } from './plateSections.js';
 import NeuCrabOrder from './NeuCrabOrder.jsx';
@@ -165,7 +170,7 @@ import { identityStatement } from '@app/lib/eventIdentity';
 import { getToday, daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor, taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate } from '@app/lib/dates';
 import { dayOfHero, dayRunAfter } from '@app/lib/dayOfHero';
 import { dayState } from '@app/lib/dayState';
-import { todaysRos, dayOfList, dayOfTickEdit, addMomentEdit, vendorArrivalEdit } from '@app/lib/dayOfEdits';
+import { todaysRos, editWithinRun, dayOfList, dayOfTickEdit, addMomentEdit, vendorArrivalEdit } from '@app/lib/dayOfEdits';
 import { afterOwed } from '@app/lib/afterOwed';
 import { eventDatesPatch, eventSpanLabel, eventStartTimePatch, dateEditorSays, PICK_THE_DAY, DATES_OWED } from '@app/lib/eventDates';
 import { duplicateEvent } from '@app/lib/duplicateEvent'; // copies the PLAN, resets the STATE — see that file
@@ -189,7 +194,7 @@ import { canSnooze, proposedSnoozeUntil, clampSnoozeUntil, snoozedUntil } from '
 import { vendorPricingHint } from '@app/lib/knowledge/vendorPricing';
 import { incidentPlanFor } from '@app/lib/knowledge/incidentContext';
 import MustHaves from './MustHaves';
-import { lodgingStage, lodgingIntel, kitchenConsequence, lodgingCompare, extractPhotoUrls, lodgingRecommendation, lodgingSearchLinks, appliedByEveryDoor, lodgingSearchBlocked, extractListingMeta, unfurlListing, isUnfurlConfigured, stayFromPick, backupFromRunnerUp, extractListingCandidates, candidatesFromGroups, rankCandidates, lodgingIsHeld, KITCHEN_ANSWERS } from '@app/lib/lodgingIntel';
+import { lodgingStage, lodgingIntel, kitchenConsequence, lodgingCompare, extractPhotoUrls, lodgingRecommendation, lodgingSearchLinks, appliedByEveryDoor, lodgingSearchBlocked, extractListingMeta, unfurlListing, isUnfurlConfigured, stayFromPick, stayAfterPick, backupFromRunnerUp, extractListingCandidates, candidatesFromGroups, rankCandidates, lodgingIsHeld, KITCHEN_ANSWERS } from '@app/lib/lodgingIntel';
 import { accessNeedsFor } from '@app/lib/accessNeeds';
 import { heardNotUsedFor, acknowledgeClausePatch, heardVendorIntents } from '@app/lib/heardClauses';
 import { kidsCountAfterRoster } from '@app/lib/kidsCountAfterRoster';
@@ -434,7 +439,7 @@ import { helperMessageFor, helperReach, helperLinkPatch, helperLinkNotice, helpe
 import { appEmailWords, messageEmailResult } from '@app/lib/appEmail';
 import PolicyLinks from './PolicyLinks.jsx';
 import { VersionAndWhatsNew } from './WhatsNew.jsx';
-import { mergeGuestReplies, replyFromServerRow, confirmSameGuest, keepSeparateGuest, sameGuestAskLine, renamedGuestPatch } from '@app/lib/guestMerge';
+import { mergeGuestReplies, replyFromServerRow, confirmSameGuest, keepSeparateGuest, askedGuests, sameGuestAskLine, noticeOnGuests, renamedGuestPatch } from '@app/lib/guestMerge';
 import { importPreview, importApplyEdit, importUndoEdit, importPlatformLabel } from '@app/lib/guestImport';
 import { MAX_DATE_OPTIONS, dateOptionsOf, datePollTally, dateOptionPatch, nextDateOptionId } from '@app/lib/datePoll';
 
@@ -454,7 +459,7 @@ import { retailLinks, retailerById, areaOf, mapsNearUrl } from '@app/lib/retaile
 import { venueFor, setVenue, confirmVenue, venueKindsFor, venueKindQuestion, isTripEvent, formatVenueAddress, venueGeoQuery, addressPickFields } from '@app/lib/venueFor';
 import { venueHeadline, familyHeadline, helpHeadline, vendorsEmptyHeadline, seatingEmptyHeadline, tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
-import { guestItinerary, dayLabelFor } from '@app/lib/itinerary';
+import { guestItinerary, dayLabelFor, hostDayRows, retitledRow } from '@app/lib/itinerary';
 import { isVenueBlocker } from '@app/lib/venueBlocker';
 import { noBoardNote, tripWord, tripKind, mealPlanWords, stayLabelWords } from '@app/lib/tripCopy';
 import { STAY_TYPES, stayTypeOf, stayPatch, mealPlansOffered, noKitchenWords, EAT_OUT } from '@app/lib/stayTypes';
@@ -1567,6 +1572,8 @@ export default function HostShellV2() {
   // of orientation instead of cold-landing inside a sample event. Decision
   // logic lives in lib/welcomeGate (pure, unit-tested); clearing LS_WELCOMED
   // re-arms it for a host who still has no real events.
+  // She tapped "Explore a sample first" (kept here too: private mode stores nothing).
+  const [choseSample, setChoseSample] = useState(false);
   const [welcome, setWelcome] = useState(() => {
     // ?welcome=1 forces the gate for review on any device (host request:
     // "make sure the splash gets me here" — on a device with stored events
@@ -1607,7 +1614,9 @@ export default function HostShellV2() {
     // actually created (the creation commit below); only "Explore a sample" marks it now.
     if (dest !== 'create') { try { localStorage.setItem(LS_WELCOMED, '1'); } catch { /* private mode — shows again next load, never blocks */ } }
     setWelcome(false);
+    setSheet(null); setPaletteOpen(false);
     if (dest === 'create') setStage('create');
+    else { setChoseSample(true); setStage('plan'); setPlanView('next'); }
   };
   // THE ONE SIGN-OUT (real-delivery run 12/1/2026, bug 4): You & settings'
   // "Sign out" and the welcome's call this, so there is one path and one set of
@@ -1624,6 +1633,7 @@ export default function HostShellV2() {
   const openAccountFromWelcome = () => {
     sheetFromWelcome.current = true;
     setWelcome(false);
+    setStage('create'); // behind her account: Create, never the sample under the welcome
     setSheet({ kind: 'settings', account: true });
   };
   // Host report 2026-09-13: "when in an event need to create new events on
@@ -1655,46 +1665,13 @@ export default function HostShellV2() {
     setSheet(null);
     setStage('create');
   };
-  // ── Boot splash: Event Boss DARK CARBON (R13 prototype, host-directed
-  // 2026-07-11 — supersedes the R11b carve). 'up' → 'leaving' (200ms fade,
-  // app interactive) → 'gone' (unmounted). The app renders BENEATH it the
-  // whole time — the splash only ever delays what the host sees, never what
-  // exists. Any tap ends it early. It lives in this component only, so the
-  // ?rsvp= / ?vendor= public paths (routed in main.jsx before this shell
-  // mounts) can never show it.
-  // Audit finding (2026-07-11): no leader shows a multi-second brand film on
-  // EVERY cold boot — Apple's HIG explicitly rejects launch-screen theater;
-  // Arc/Family run their long choreography once. So: full ~4.95s
-  // choreography only the first time this browser has booted the app, OR
-  // after a genuine absence; every boot in between gets a short ~1.2s
-  // settled hold (.splash-quick pins the entrance to its resolved end-state
-  // — same asset the reduced-motion path already builds — while the glow
-  // settle and dot breathe keep running, so it reads as "the mark, briefly"
-  // rather than a hard freeze-frame). Reduced motion overrides both: always
-  // the 400ms still frame.
-  // POLICY (10+ reaudit, boot-frequency track): researched against Apple HIG
-  // (forbids a launch screen from being a branding moment at all — every
-  // load, forever), Android's SplashScreen API (bounded ≤1s, but shown on
-  // EVERY cold/warm start, never suppressed permanently), and Superhuman
-  // (no brand moment to reason about — solved via raw speed). No leader or
-  // platform precedent supports "full film once ever, then permanently
-  // stripped, no way back" — the closest real analog found was onboarding
-  // tutorials (different thing: a walkthrough, not a brand splash). This
-  // product's own standard is a deliberate premium/ceremonial moment
-  // though, not a bare utility screen, so the fix isn't "never show it
-  // again" — it's "earn it again after a real absence." LS_SPLASH_SEEN now
-  // stores a TIMESTAMP (last full-film boot), not a boolean; the full film
-  // replays once SPLASH_REPLAY_DAYS have passed since — a "welcome back"
-  // beat instead of a one-time-forever gate.
-  const LS_SPLASH_SEEN = 'ngw-v2-splash-seen';
-  // sessionStorage fallback: if localStorage is unavailable (locked-down
-  // private modes, storage disabled), this at least degrades to the
-  // quick-cut for the REST of this session instead of the full film on
-  // every single reload within it.
-  const SS_SPLASH_SEEN = 'ngw-v2-splash-seen-session';
-  const SPLASH_REPLAY_DAYS = 21;
-  // The stay cockpit hands the shell back in the same session (main.jsx __ngwEnterShell): the splash already played.
-  const [splash, setSplash] = useState(() => (typeof window !== 'undefined' && window.__ngwNoSplash ? 'gone' : 'up'));
+  // ── THE SPLASH (owner 12/26/2026, "Build No shadow"; replaces the R13 dark carbon splash and its 21-day replay rule).
+  // A blue dot, the name forms around it, the cover lifts and the dot drops to the first screen's light. 'up' → 'leaving'
+  // (the lift, src/splashLift.js) → 'gone' (unmounted). The app renders BENEATH it the whole time. Any tap or key ends it
+  // early. It lives in this component only, so the guest and helper pages (routed in main.jsx) can never show it.
+  // Once a browser session and never on a day of the event (src/splashDue.js): the first paint decided, and this
+  // reads what it drew. The stay cockpit's page draws none, so the shell it hands back (main.jsx __ngwEnterShell) has none either.
+  const [splash, setSplash] = useState(() => (typeof window === 'undefined' || splashDrawn(window) ? 'up' : 'gone'));
   // THE CALM ENTRY (canvas 06 / QE; owner 12/9 1:45 PM): behind ?neu=1, once per visit, before the plan.
   const [calmOpen, setCalmOpen] = useState(() => { try { return sessionStorage.getItem(CALM_SEEN_KEY) !== '1'; } catch { return true; } });
   const closeCalm = useCallback(() => { setCalmOpen(false); try { sessionStorage.setItem(CALM_SEEN_KEY, '1'); } catch { /* a convenience only */ } }, []);
@@ -1723,25 +1700,12 @@ export default function HostShellV2() {
     return () => (mq.removeEventListener ? mq.removeEventListener('change', on) : mq.removeListener(on));
   }, []);
   const splashTimer = useRef(null);
-  const endSplash = () => setSplash(s => {
-    if (s !== 'up') return s;
-    const now = new Date().toISOString();
-    try { localStorage.setItem(LS_SPLASH_SEEN, now); } catch {
-      try { sessionStorage.setItem(SS_SPLASH_SEEN, now); } catch { /* nothing persists — full film every time, never blocks */ }
-    }
-    // Cross-device consistency: signed-in hosts push the timestamp to the
-    // synced profile, so a second device inherits "already seen recently"
-    // instead of replaying the full film there too (see the pull side in
-    // the profile-hydration effect below).
-    if (session) { try { patchProfile({ splashLastSeen: now }); } catch { /* best-effort, localStorage already holds it */ } }
-    return 'leaving';
-  });
-  // ?splashhold keeps it up indefinitely for design review (any tap still
-  // skips) — pairs with ?welcome for end-to-end boot review. ?splashfull
-  // forces the first-boot-length film even on a return boot (same review
-  // need, opposite direction from splashhold). Read once at component scope
-  // so both the dismiss timer and the render's CSS class agree.
-  let splashHold = false, splashForceFull = false;
+  const splashRef = useRef(null);
+  const splashSkipped = useRef(false);
+  const endSplash = () => setSplash((st) => (st === 'up' ? 'leaving' : st));
+  const skipSplash = () => setSplash((st) => { if (st !== 'up') return st; splashSkipped.current = true; return 'leaving'; });
+  // ?splashhold keeps it up for design review (any tap still skips).
+  let splashHold = false;
   // ELEGANT-MINIMAL PORT (2026-07-17, host "start the port" + "test both live"):
   // ?elegant=1 opts the PLAN hero into the elegant-minimal composition (more air,
   // the guide-voice sentence, a continuous hairline progress rule). ?voice=serif|sans
@@ -1798,7 +1762,6 @@ export default function HostShellV2() {
     partsNew = q.get('parts') !== 'old';
     shellNew = q.get('shell') !== 'old';
     splashHold = q.has('splashhold');
-    splashForceFull = q.has('splashfull');
     // Elegant is THE chosen hero direction (grounded-action loop) and is now the
     // DEFAULT — the v2 → v3 cut (host approved 2026-07-21). `?elegant=0` is the
     // v2 fallback / escape hatch; reverting this one line makes v2 default again.
@@ -1856,39 +1819,22 @@ export default function HostShellV2() {
   // Where it is not drawn, the header keeps its Sample line on its own.
   const headerMenu = !ttHead && !sideIsTheMenu;
   const shellOn = shellTabs || shellSide || shellPane;
-  const splashSeenRecently = (() => {
-    const now = Date.now();
-    const withinWindow = (iso) => {
-      const t = Date.parse(iso);
-      return Number.isFinite(t) && (now - t) < SPLASH_REPLAY_DAYS * 86400000;
-    };
-    try {
-      const local = localStorage.getItem(LS_SPLASH_SEEN);
-      if (local) return withinWindow(local);
-    } catch { /* fall through to the session fallback below */ }
-    try {
-      const sess = sessionStorage.getItem(SS_SPLASH_SEEN);
-      if (sess) return withinWindow(sess);
-    } catch { /* nothing available — full film every time, never blocks */ }
-    return false;
-  })();
-  const splashQuick = splashSeenRecently && !splashForceFull;
   useEffect(() => {
     if (splash === 'up') {
+      markSplashShown(window);
       let reduced = false;
       try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { reduced = false; }
-      // QUICK path 1000ms — matches Android's own SplashScreen API bound
-      // exactly (the one concrete numeric target the vs-leaders research
-      // found). FULL first-boot film: the choreography itself (sp-glow-follow /
-      // sp-resolve / sp-boss-dip) runs 3600ms plus enter delays — the old
-      // 2200ms timer yanked it mid-motion and the welcome cut the brand beat
-      // off (host report 2026-07-27). 3900 = the film's real end + a settle
-      // breath; a tap still skips at any moment.
-      splashTimer.current = setTimeout(endSplash, splashHold ? 600000 : reduced ? 400 : splashQuick ? 1000 : 3900);
-    } else if (splash === 'leaving') {
-      splashTimer.current = setTimeout(() => setSplash('gone'), 220);
+      // The hold is counted from the cover's second frame, not from this effect: the app's mount can still be running (measured
+      // 1.0 to 1.7s on a loaded machine), and a timer set now would spend the whole hold before anything is painted.
+      let frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          splashTimer.current = setTimeout(endSplash, splashHold ? 600000 : NEU_TOKENS.motion.dur[reduced ? 'splashHoldReduced' : 'splashHold']);
+        });
+      });
+      return () => { cancelAnimationFrame(frame); clearTimeout(splashTimer.current); };
     }
-    return () => clearTimeout(splashTimer.current);
+    if (splash === 'leaving') return liftSplash(splashRef.current, { quick: splashSkipped.current, onDone: () => setSplash('gone') });
+    return undefined;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [splash]);
   // Belt-and-suspenders skip: the .splash div's own onPointerDown/onClick are
@@ -1901,14 +1847,15 @@ export default function HostShellV2() {
   // splash==='up' only — nothing to skip once it's already leaving/gone.
   useEffect(() => {
     if (splash !== 'up') return undefined;
-    const onSkip = () => endSplash();
+    const onSkip = () => skipSplash();
     // Keys: skip on real keys only (ignore bare modifiers — Cmd+L etc.
     // shouldn't consume the brand beat) and eat the keystroke so it can't
     // simultaneously act on anything beneath.
     const onKey = (e) => {
-      if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+      if (['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key) || e.metaKey || e.ctrlKey) return;
       e.preventDefault();
-      endSplash();
+      e.stopPropagation();   // the screen beneath listens for Enter and Escape too
+      skipSplash();
     };
     window.addEventListener('pointerdown', onSkip, true);
     window.addEventListener('click', onSkip, true);
@@ -1919,52 +1866,27 @@ export default function HostShellV2() {
       window.removeEventListener('keydown', onKey, true);
     };
   }, [splash]);
-  // The overlay element — rendered inside .stagewrap in BOTH shell returns
-  // (welcome gate and main shell) so a re-render across that boundary can't
-  // drop it mid-beat. Markup is the Dark Carbon stage: drifting glow layer,
-  // neumorphic wordmark (no gloss inlay — that was the R11b carve's device),
-  // the period bead that drops in last, caps, two-line tagline.
+  // The overlay element — rendered inside .stagewrap in BOTH shell returns (welcome gate and main shell) so a re-render
+  // across that boundary can't drop it mid-beat. Its markup and stylesheet are src/splash.js, the same the first paint drew.
+  const splashMarkup = useMemo(() => ({ __html: splashStage({ words: BRAND.wordmark, tag: [BRAND.tagline[0], BRAND.tagline[1]] }) }), []);
   const splashEl = splash !== 'gone' ? (
     <div
-      className={'splash' + (splash === 'leaving' ? ' splash-leaving' : '') + (splashQuick ? ' splash-quick' : '')}
-      /* both handlers, idempotent state guard: pointerdown answers a real
-         finger/mouse instantly; click catches synthetic + assistive input
-         that never emits pointer events (found live: automated clicks
-         skipped pointerdown entirely) */
-      onPointerDown={endSplash}
-      onClick={endSplash}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); endSplash(); } }}
-      /* Exposed to AT as a real actionable control, not hidden: the app
-         beneath is now inert while this is up, so a screen-reader user's
-         first stop is a named, activatable "skip intro" — not silence
-         over content they can't perceive yet. */
+      ref={splashRef}
+      className={'splash' + (splash === 'leaving' ? ' splash-leaving' : '')}
+      data-spl-theme={currentTheme()}
+      /* both handlers, idempotent state guard: pointerdown answers a real finger/mouse instantly; click catches synthetic +
+         assistive input that never emits pointer events */
+      onPointerDown={skipSplash}
+      onClick={skipSplash}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); skipSplash(); } }}
+      /* Exposed to AT as a real control: the app beneath is inert while this is up, so a screen-reader user's first stop is a
+         named, activatable "skip intro". */
       role="button"
       tabIndex={0}
       aria-label="Skip intro"
     >
-      <div className="sp-glow" />
-      {/* .sp-group is display:contents on a phone (the children keep their own seats); from 700 wide it is the one centered
-          column the whole lockup sits in (styles.css, "THE SPLASH ON A WIDE SCREEN"). */}
-      <div className="sp-group">
-      <div className="sp-stack">
-        {/* READ FROM THE BRAND OWNER, 2026-09-23. These two lines were carved
-            as "Event" / "Boss" and survived the rename — the largest type in the
-            app, sitting directly above a caps lockup that already read from
-            BRAND, so the splash showed the old name and the new one at once.
-            Split across two elements, no search for the joined name could see
-            it. The split is a typographic choice; the name is not ours to hold. */}
-        <div className="sp-carv sp-l1">{BRAND.wordmark[0]}</div>
-        <div className="sp-l2row">
-          <div className="sp-carv sp-l2">{BRAND.wordmark[1]}</div>
-          <span className="sp-dot" />
-        </div>
-      </div>
-      <div className="sp-caps">{BRAND.caps}</div>
-      <div className="sp-line">
-        <span className="sp-line-1">{BRAND.tagline[0]}</span>
-        <span className="sp-line-2">{BRAND.tagline[1]}</span>
-      </div>
-      </div>
+      <div className="splash-lid" dangerouslySetInnerHTML={splashMarkup} />
+      <i className="splash-fly" aria-hidden="true" />
     </div>
   ) : null;
   const [patch, setPatch] = useState(() => {
@@ -2503,6 +2425,12 @@ export default function HostShellV2() {
   // because the throwing operand is unreachable until the state that reaches it
   // exists. Keep this above `base`.
   const [hydratedEvents, setHydratedEvents] = useState([]);
+  // NO PLAN YET: nothing of hers and no sample chosen, the welcome's own rule
+  // read live. The shell is mounted on a sample regardless, so while this holds
+  // nothing draws or records it (e2e aNewHostSeesNoStrangersPlan): "Start my
+  // event" lifts the welcome without choosing it.
+  const noPlanYet = shouldShowWelcome({ appEvents: [...APP_EVENTS, ...hydratedEvents], customEvent: customs[0] || null,
+    welcomed: choseSample || (() => { try { return localStorage.getItem(LS_WELCOMED) === '1'; } catch { return false; } })() });
 
   // Created events resolve from LIVE state first (the ALL_SAMPLES copy is a
   // load-time snapshot); they store themselves whole, so no patch overlay.
@@ -2582,22 +2510,6 @@ export default function HostShellV2() {
         // below follows it once the event resolves and only if the host hasn't
         // already switched away from the boot event on this device.
         if (p.lastEventId) setResumePointer(p.lastEventId);
-        // Cross-device consistency (10+ reaudit, boot-frequency track): adopt
-        // the cloud's splashLastSeen if it's more recent than (or absent
-        // from) this device's own flag, so a second device the host signs
-        // into doesn't replay the full film when they've already seen it
-        // recently elsewhere. Doesn't change THIS boot (already decided at
-        // mount, before any network round-trip could answer) — takes effect
-        // starting next load, which is the honest limit of a synchronous,
-        // no-network-wait splash decision.
-        if (p.splashLastSeen) {
-          try {
-            const localTs = localStorage.getItem(LS_SPLASH_SEEN);
-            if (!localTs || Date.parse(p.splashLastSeen) > Date.parse(localTs)) {
-              localStorage.setItem(LS_SPLASH_SEEN, p.splashLastSeen);
-            }
-          } catch { /* best-effort — worst case this device just replays once more */ }
-        }
       }).catch(() => {});
       // PER-EVENT CO-HOST (026): make any invite to this person's confirmed
       // email theirs. It runs BESIDE the pull, never in front of it (a slow
@@ -3829,6 +3741,8 @@ export default function HostShellV2() {
       window.removeEventListener('keydown', keyIntent);
     };
   }, [stage]);
+  // A turn of the phone keeps her place (keepPlaceOnTurn.js).
+  useEffect(() => (appRef.current ? keepPlaceOnTurn(appRef.current) : undefined), [stage]);
   // WHAT SITS ABOVE THE FIRST SCREEN, MEASURED. The phone's first screen ends at
   // the fold just above the pill (owner ruling 7, 11/23/2026), and every first
   // screen with a pull handle keeps it in view under a weather alert (owner
@@ -4426,7 +4340,7 @@ export default function HostShellV2() {
     // checklist and default start time before the host had touched the screen.
     // Nothing the host does reaches this while the gate is up — the state still
     // updates in memory; only the record of "working on the sample" is withheld.
-    if (welcome) return { ok: true };
+    if (welcome || noPlanYet) return { ok: true };
     try {
       const serialized = JSON.stringify(nextPatch);
       if (localStorage.getItem(LS_PATCH(eventId)) !== serialized) {
@@ -4541,10 +4455,10 @@ export default function HostShellV2() {
     || REAL_EVENTS.some(e => e && e.id === eventId)
     || hydratedEvents.some(e => e && e.id === eventId);
   useEffect(() => {
-    if (welcome) return;
+    if (welcome || noPlanYet) return;
     if (stage === 'create' && !eventIsTheHostsOwn) return;
     if (eventId) { try { localStorage.setItem(LS_LAST_EVENT, eventId); } catch {} }
-  }, [eventId, welcome, stage, eventIsTheHostsOwn]);
+  }, [eventId, welcome, noPlanYet, stage, eventIsTheHostsOwn]);
   useEffect(() => { appRef.current?.scrollTo({ top: 0 }); }, [stage, eventId]);
   // A QUESTION OPENS WITH ITS ANSWERS CLEAR OF THE BAR (live check 12/5/2026).
   // On a phone, a long name (three lines), the sign-in row or a short screen
@@ -4840,11 +4754,13 @@ export default function HostShellV2() {
   }, []);
 
 
-  const switchEvent = (id) => {
+  // keepSettings: the shell landed there by itself (her plans arrived late), so
+  // You & settings, which is about her and not about a plan, stays open.
+  const switchEvent = (id, { keepSettings = false } = {}) => {
     redoEventId.current = null; // moving to another event abandons any pending create correction
     const to = [...customs, ...hydratedEvents, ...ALL_SAMPLES].find(e => e && e.id === id) || null;
     const own = isCustomEventId(id) || REAL_EVENTS.some(e => e && e.id === id) || hydratedEvents.some(e => e && e.id === id);
-    setEventId(id); setHandledOpen(false); setStage(landingStage({ event: to, ownPlan: own, now: new Date() })); setPlanView('next'); setEditor(null); setSheet(null); setDayIdx(0);
+    setEventId(id); setHandledOpen(false); setStage(landingStage({ event: to, ownPlan: own, now: new Date() })); setPlanView('next'); setEditor(null); setSheet((s) => (keepSettings && s && s.kind === 'settings' ? s : null)); setDayIdx(0);
     if (!isCustomEventId(id)) { try { setPatch(JSON.parse(localStorage.getItem(LS_PATCH(id))) || {}); } catch { setPatch({}); } }
     // Build-map #3: an explicit pick is the resume pointer. Sync it to the
     // account (signed-in only — local LS_LAST_EVENT already covers same-device)
@@ -4932,6 +4848,7 @@ export default function HostShellV2() {
         || synced.length > 0;
       if (!ownLeft) {
         try { localStorage.removeItem(LS_WELCOMED); } catch { /* private mode — the gate still shows now */ }
+        setChoseSample(false);
         setWelcome(true);
       }
     }
@@ -4981,6 +4898,7 @@ export default function HostShellV2() {
       switchEvent(to);
       if (!(next.length || REAL_EVENTS.some(e => e && e.id !== id) || synced.length > 0)) {
         try { localStorage.removeItem(LS_WELCOMED); } catch { /* private mode — the gate still shows now */ }
+        setChoseSample(false);
         setWelcome(true);
       }
     }
@@ -5115,7 +5033,7 @@ export default function HostShellV2() {
     if (id === eventId) { didResume.current = true; return; }
     const known = ALL_SAMPLES.some(e => e && e.id === id) || customs.some(e => e && e.id === id)
       || hydratedEvents.some(e => e && e.id === id) || REAL_EVENTS.some(e => e && e.id === id);
-    if (known) { didResume.current = true; switchEvent(id); }
+    if (known) { didResume.current = true; switchEvent(id, { keepSettings: true }); }
   }, [resumePointer, customs, hydratedEvents, eventId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A SECOND DEVICE OPENS THE HOST'S OWN EVENT, NOT A SAMPLE (issue #100, D-5):
@@ -5128,7 +5046,7 @@ export default function HostShellV2() {
     if (eventId !== BOOT_EVENT_ID || !ALL_SAMPLES.some(e => e && e.id === BOOT_EVENT_ID)) return;
     if (!hydratedEvents.length) return;
     const newest = [...hydratedEvents].sort((a, b) => String(b._cloudUpdatedAt || b.createdAt || '').localeCompare(String(a._cloudUpdatedAt || a.createdAt || '')))[0];
-    if (newest && newest.id) { didResume.current = true; switchEvent(newest.id); }
+    if (newest && newest.id) { didResume.current = true; switchEvent(newest.id, { keepSettings: true }); }
   }, [hydratedEvents, resumePointer, eventId]); // eslint-disable-line react-hooks/exhaustive-deps
 
 
@@ -6588,7 +6506,7 @@ export default function HostShellV2() {
       // caterer." while the welcome screen was still up — the sample's task,
       // announced in the one piece of chrome the overlay cannot cover, and
       // the first thing a screen reader says on a brand-new device.
-      if (welcome) document.title = base;
+      if (welcome || noPlanYet) document.title = base;
       else if (stage === 'plan' && askMode && heroAskText) document.title = heroAskText + ' — ' + base;
       // Not "All quiet" while steps are past due (owner screenshot 11/18/2026:
       // the tab read "All quiet" over "8 things are past due"). mayBeCalm is the
@@ -6597,7 +6515,7 @@ export default function HostShellV2() {
       else document.title = base;
     } catch { /* title is cosmetic */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stage, askMode, listIsCalm, mayBeCalm, heroAskText, queue.length && queue[0] && queue[0].id, event.id, welcome]);
+  }, [stage, askMode, listIsCalm, mayBeCalm, heroAskText, queue.length && queue[0] && queue[0].id, event.id, welcome, noPlanYet]);
   useEffect(() => {
     try {
       const crit = queue.filter(a => a && a.level === 'critical').length;
@@ -6702,7 +6620,7 @@ export default function HostShellV2() {
       // host tapped anything — and worse than a stray key, it would have made
       // their FIRST real visit to that sample look like a return, because the
       // snapshot is the anti-repeat basis for "since you were last here".
-      if (welcome) return;
+      if (welcome || noPlanYet) return;
       const prev = readReturnSnapshot(event.id);
       const n = deriveReturnNarration(event, prev);
       writeReturnSnapshot(event.id, buildReturnSnapshot(event));
@@ -6722,7 +6640,7 @@ export default function HostShellV2() {
         setReturnLine(n);
       } else setReturnLine(null);
     } catch { setReturnLine(null); }
-  }, [event.id, welcome]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [event.id, welcome, noPlanYet]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [lens, setLens] = useState('all');
   const lensSet = [...new Set(queue.map(a => DOMAIN_LENS[a.domain] || 'Plan'))];
@@ -6920,6 +6838,9 @@ export default function HostShellV2() {
   // Who's confirmed: the groups opened past their first three rows on the phone (F6).
   const [whoMore, setWhoMore] = useState({});
   const [ttFoldSlot, setTtFoldSlot] = useState(null);
+  // Next step's one row comes first (owner 12/28/2026, "A"). The coordinator's ruling applying it to every state: the sign-in ask and the notices sit under it.
+  const [nextNoteSlot, setNextNoteSlot] = useState(null);
+  const underRow = (el) => (el && nextNoteSlot ? createPortal(el, nextNoteSlot) : el);
   // The header's weather slot (owner ruling 11/23/2026): on a tall iPad the
   // weather pill rides the date line instead of floating over the board.
   const [ttWxSlot, setTtWxSlot] = useState(null);
@@ -6970,7 +6891,7 @@ export default function HostShellV2() {
         {r.marks.map((m) => <i key={m.id} className={'pulse-mk is-' + m.state} data-mark-state={m.state} style={{ left: (m.pos * 100).toFixed(1) + '%' }} />)}
         <i className="pulse-day" />
       </i>
-      <span className="pulse-ends" aria-hidden="true"><span>Today</span><span>{r.days === 0 ? 'The day' : r.days === 1 ? 'Tomorrow' : r.days + ' days'}</span></span>
+      <span className="pulse-ends" aria-hidden="true"><span>Today</span><span>{r.days === 0 || (neuMode && r.days > 1) ? 'The day' : r.days === 1 ? 'Tomorrow' : r.days + ' days'}</span></span>
       <span className="pulse-line" data-plan-runway-line>{planRunwayLine(r, { withOrder })}</span>
     </button>
   ) : null);
@@ -7006,8 +6927,8 @@ export default function HostShellV2() {
   // The Day wore the bare brand). Declared after the ask's title effect above so it wins for the three places that are not the ask.
   const shellPlaceName = shellTabs || quietPane ? (SHELL_TABS.find((t) => t[0] === shellView) || [])[1] : null;
   useEffect(() => {
-    try { if (!welcome && shellPlaceName && shellView !== 'next') document.title = shellPlaceName + ' — ' + BRAND.full; } catch { /* title is cosmetic */ }
-  }, [shellView, shellPlaceName, welcome, heroAskText, mayBeCalm, askMode]);
+    try { if (!welcome && !noPlanYet && shellPlaceName && shellView !== 'next') document.title = shellPlaceName + ' — ' + BRAND.full; } catch { /* title is cosmetic */ }
+  }, [shellView, shellPlaceName, welcome, noPlanYet, heroAskText, mayBeCalm, askMode]);
   // NOTHING RESTS UNDER THE BOTTOM BAR (live check of v2026.12.04.12): the
   // phone's bar took the lit button and left its partners ("Change the
   // budget", "Mark done") at the page's foot, which IS the bar's top edge, so
@@ -7663,6 +7584,9 @@ export default function HostShellV2() {
   // WAVE 2 GROUP D (behind ?parts=new): the invite's design, its check and
   // "What went out" open the kit's own pages too (sendingDoors.js).
   const guestsKitPage = kitPageForSheet(sheet, { guestsKitOn, partsNew, peopleMode });
+  // The notice as this screen says it: on Guests itself, not "check Guests".
+  const onGuests = guestsKitPage ? guestsKitPage === 'guests' : !!sheet && sheet.kind === 'guests';
+  const notice = onGuests ? noticeOnGuests(toastMsg, toastAction) : { msg: toastMsg, action: toastAction };
   // THE KIT'S OWN SHEETS CLOSE FIRST (seen live 11/28/2026 on 006820cb):
   // Escape or Back on the kit's More, Import a list, Nudge, Lock or a guest
   // sheet closed the whole Guests kit. "Close" is back one level. Every kit
@@ -13337,7 +13261,7 @@ export default function HostShellV2() {
   // (closeKeepAsk, no analytics). Doctrine 02, ruling 25. On the new shell's
   // phone, "Not saved yet." sits in the Search row (option 1, 12/5/2026); the
   // move notice is too long for it and stays in the page.
-  const keepAskInSlot = !!(keepAskEvent && shellTabs && !MOVE_NOTICE);
+  const keepAskInSlot = !!(keepAskEvent && shellTabs && !MOVE_NOTICE && !nextNoteSlot);
   // THE ONE SEARCH BUTTON (#468), rendered in one place at a time: in its row
   // at the top of the tab, or, while the small title shows, in the title's
   // right slot (owner-approved option 1, PR #495): a long name opens the
@@ -13391,7 +13315,7 @@ export default function HostShellV2() {
     }
     if (!sheet && sheetFromWelcome.current) {
       sheetFromWelcome.current = false;
-      if (!(customs || []).some(Boolean)) setWelcome(true);
+      if (noPlanYet) setWelcome(true);
     }
     return undefined;
   }, [sheet]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -13447,7 +13371,7 @@ export default function HostShellV2() {
   // stays in event.rosDone, untouched.
   const writeRosCue = (cueId, patch, msg) => {
     if (!cueId) return; // an id-less legacy row can't be targeted safely — stay read-only
-    const next = ros.map(r => (r && r.id === cueId) ? { ...r, ...patch } : r);
+    const next = editWithinRun(event, ros, r => (r.id === cueId ? { ...r, ...patch } : r));
     patchEvent({ ros: next, rosEdited: true }, msg);
   };
   // ── DRAG-REORDER (host ask 2026-07-28: "move day of by drag and drop") ──
@@ -13600,7 +13524,7 @@ export default function HostShellV2() {
     const all = q0 && q0.kind === 'bundle' ? (q0.count != null ? q0.count : (Array.isArray(q0.items) ? q0.items.length : 0)) : 0;
     return all >= 2 ? all : 0;
   };
-  const paneToday = shellPane && !isPast ? sessionStanding() : null;
+  const paneToday = shellPane && !isPast && !noPlanYet ? sessionStanding() : null;
   const paneLate = paneToday ? paneToday.late : 0;
   // THE SIDE VIEW'S ROWS ON THE UPRIGHT IPAD: what the quiet Next step no longer draws, each one tap down.
   const sideNow = () => {
@@ -13767,7 +13691,7 @@ export default function HostShellV2() {
   // exits — both land in the existing shell (the Create smart input, or the
   // sample event exactly as it behaves today). No appbar, no dock: nothing to
   // wander into before the one decision this screen asks for.
-  if (welcome) {
+  if (welcome || (noPlanYet && (stage !== 'create' || paletteOpen || (sheet && sheet.kind !== 'settings')))) {
     // data-rail is "0" throughout this gate. The attribute means "a rail is up",
     // and welcome deliberately has no appbar and no dock — nothing to wander
     // into before the one decision it asks for. Reporting 1 with no rail
@@ -14078,9 +14002,9 @@ export default function HostShellV2() {
               the approved renders): her plan's name opens her plans (the one
               door, with + New plan and Rename), and Find is the same palette
               ⌘K and / open. They were "This event" and "Search" further down. */}
-          {shellOn && (
+          {shellOn && (!noPlanYet || quietPane) && (
             <div className="srail-g srail-head" key="__plan">
-              <button type="button" className="srail-row srail-plan" data-shell-plan data-shell-row aria-haspopup="dialog"
+              {!noPlanYet && (<><button type="button" className="srail-row srail-plan" data-shell-plan data-shell-row aria-haspopup="dialog"
                 aria-labelledby={'side-plan-name' + (shellSideWhen ? ' side-plan-when' : '') + ' side-plan-ctx'} title={String(event.name || '').trim()}
                 onClick={() => { setShellMenu(false); setSheet({ kind: 'events' }); }}>
                 {sectionIcon('events')}
@@ -14094,7 +14018,7 @@ export default function HostShellV2() {
                 {sectionIcon('search')}
                 <span className="srail-l" id="side-find-l">Search</span>
                 <kbd className="srail-kbd" aria-hidden="true">⌘K</kbd>
-              </button>
+              </button></>)}
               {/* After Search in the page's order; neu-pane.css sets it beside the plan's name. */}
               {quietPane && <button type="button" className="srail-row srail-close" data-shell-close aria-label="Close" title="Close"
                 onClick={() => { setShellMenu(false); try { focusKeepScroll(shellMenuBtnRef.current); } catch { /* not mounted */ } }}><Glyph name="close" /></button>}
@@ -14136,8 +14060,8 @@ export default function HostShellV2() {
               ))}
             </div>
           )}
-          {shellPane && sideNow()}
-          {(() => {
+          {!noPlanYet && shellPane && sideNow()}
+          {!noPlanYet && (() => {
             // ONE LIST (src/planDoors.js): in the depth look the tiles are the Your plan page's own list, every group, same order, same keys; More opens
             // the page's More. Anywhere else the rail keeps its groups as they were.
             const railTiles = neuMode && shellOn && !!shellRibbon && !dayHero && !isPast;
@@ -14282,7 +14206,7 @@ export default function HostShellV2() {
             <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
             {paneLate > 0 && <i className="shell-menu-dot" data-shell-dot aria-hidden="true" />}
           </button>
-          <span className="shell-pane-t">{paneTitle(shellView)}{quietPane && <small className="shell-pane-plan">{String(event.name || '').trim()}</small>}</span>
+          <span className="shell-pane-t">{paneTitle(shellView)}{quietPane && !noPlanYet && <small className="shell-pane-plan">{String(event.name || '').trim()}</small>}</span>
           {shellView === 'next' && <div className="shell-cta" data-shell-cta ref={setShellCtaSlot} />}
         </div>
       )}
@@ -14347,7 +14271,7 @@ export default function HostShellV2() {
           {/* Persistent, not a toast: she is still typing when it fails, and a
               message that disappears is how a silent save failure stays silent.
               Offers the one action that actually preserves her work. */}
-          {saveFailed && (
+          {underRow(saveFailed && (
             <div className="save-failed" role="alert">
               <span>
                 {saveFailed === 'no-storage'
@@ -14367,7 +14291,7 @@ export default function HostShellV2() {
                 } catch { /* nothing more we can offer */ }
               }}>Download a copy</button>
             </div>
-          )}
+          ))}
           {/* ── NO SIGNAL, AND WHEN THERE LAST WAS ────────────────────────
               Grandmother's condition on the offline shell. Same slot and the
               same persistence as the save-failure notice above, for the same
@@ -14378,19 +14302,19 @@ export default function HostShellV2() {
               It says the age rather than "offline" alone, because knowing the
               connection dropped is not the useful part — knowing the numbers
               on screen are from last Tuesday is. */}
-          {isOffline && (
+          {underRow(isOffline && (
             <div className="no-signal" role="status">
               <span>No signal — showing your saved plan.</span>
               {signalNote
                 ? <span className="no-signal-r">{signalNote}</span>
                 : <span className="no-signal-r">This device has not been online yet.</span>}
             </div>
-          )}
+          ))}
           {/* Not an alert and not a warning: nothing is wrong, and the plan on
               screen is correct. It is an instruction, and the only one a host
               can act on — there is no "update now" button because taking over
               mid-session would swap the code under a host's hands. */}
-          {updateWaiting && !isOffline && !(neuMode && updTyping) && (
+          {underRow(updateWaiting && !isOffline && !(neuMode && updTyping) && (
             <div className="shell-update" role="status">
               {neuMode && <span className="neu-light is-now neu-upd-light" aria-hidden="true" />}
               <span>{neuMode ? 'Update ready' : 'An update is ready.'}</span>
@@ -14398,12 +14322,12 @@ export default function HostShellV2() {
               {/* The host's own tap, never a takeover: nothing reloads until they choose it, and the plan is already saved. */}
               {neuMode && <button type="button" className="neu-key neu-upd-go" onClick={() => { applyWaitingUpdate(); }}>Update now</button>}
             </div>
-          )}
+          ))}
           {/* THE FIRST-OPEN PRIVACY NOTE, IN THE PAGE (?shell=new; owner
               11/29/2026): one row in the notices' place, shown once the sign-in
               row is gone, with its one action and ✕. Same words as the toast
               (docs/legal/CONSENT_AND_TRACKING_COPY_DRAFT.md §4). */}
-          {shellOn && privacyRow && !keepAskEvent && stage !== 'create' && (
+          {underRow(shellOn && privacyRow && !keepAskEvent && stage !== 'create' && (
             <div className="shell-note" data-privacy-row role="status">
               <p className="shell-note-t"><b>Privacy.</b> We count which parts of the app get used. No ads, nothing sold, no guest details.</p>
               <div className="shell-note-acts">
@@ -14414,7 +14338,7 @@ export default function HostShellV2() {
                 <button type="button" className="keep-ask-x" aria-label="Dismiss" onClick={() => setPrivacyRow(false)}><Glyph name="close" size={16} /></button>
               </div>
             </div>
-          )}
+          ))}
           <header className={'appbar' + (elegantMode ? ' appbar-elegant' : '')}>
             <div>
               <div className="wordmark">{BRAND.full}<span className="wm-dot" aria-hidden="true" /></div>
@@ -14643,7 +14567,7 @@ export default function HostShellV2() {
               {plan._error && <div className="engine-error">Engine error: {plan._error}</div>}
 
               {/* On the new shell's phone it sits in the Search row instead (keepAskInSlot). */}
-              {keepAskEvent && !keepAskInSlot && keepAskRow}
+              {underRow(keepAskEvent && !keepAskInSlot && keepAskRow)}
 
               {/* ── YOUR PLAN (?shell=new, phone; owner 11/29/2026) ────────────────
                   The Plan stage's second place: every section with its state, in
@@ -14843,6 +14767,7 @@ export default function HostShellV2() {
                     No fill, not sticky: it scrolls with the board. */
                 <>
                 {titleHead(null)}
+                {neuMode && shellOn && bp === 'mobile' && planView === 'next' && <div className="tt-notes" ref={setNextNoteSlot} />}
                 {/* THE RIBBON: the plan's parts, one tap each to what its chip opens.
                     Not on the day (the run of show leads) and not after. */}
                 {tallRibbon && tallTablet && !dayHero && !isPast && (
@@ -15416,7 +15341,8 @@ export default function HostShellV2() {
                   </>);
                 }
                 return (<>
-                  <div className="mega">
+                  {/* data-countdown: the big countdown that names its date underneath, so the header does not (owner 12/28/2026). */}
+                  <div className="mega" data-countdown={!isPast && days !== null && days > 1 && !isDuringEvent(event) ? '' : undefined}>
                     {/* Mid-span truth (R1): on day 2 of a June 12–14 event `days`
                         is -1 — the old label said "1d ago" while the reunion was
                         LIVE. The span check must come before the ago branch. */}
@@ -15621,7 +15547,7 @@ export default function HostShellV2() {
                     <div data-calls-open-here>
                       {/* The verdict above already says it when the day is counted. */}
                       {!(days !== null && days > 0) && <div>{calmVeto.label.charAt(0).toUpperCase() + calmVeto.label.slice(1)}.</div>}
-                      <button className="mini" style={{ marginTop: 'var(--sp-2)' }} onClick={() => setSheet({ kind: 'decisions' })}>Open Calls to make</button>
+                      <button className={neuMode ? 'neu-af-cta' : 'mini'} style={neuMode ? undefined : { marginTop: 'var(--sp-2)' }} onClick={() => setSheet({ kind: 'decisions' })}>{neuMode && <i className="neu-led" aria-hidden="true" />}Open Calls to make</button>
                     </div>
                   )
                   : worries.length
@@ -16184,7 +16110,7 @@ export default function HostShellV2() {
                           : null;
                         return why ? <p className="grounding" style={{ margin: 'var(--sp-1) 0 0' }}>{why}</p> : null;
                       })()}
-                      {(editor === key || (isHero && !!wired && !decHeroActions)) && <div className="editor-slot">{dayKey ? toShellCta(<div className="actions-row"><button className="cta" onClick={() => setSheet(dayKeyTiles ? { kind: 'date' } : { kind: 'date', day: true })}>{PICK_THE_DAY}</button></div>) : renderEditor(a, { lit: isHero && shellOn })}</div>}
+                      {(editor === key || (isHero && !!wired && !decHeroActions)) && <div className="editor-slot">{dayKey ? toShellCta(<div className="actions-row"><button className="cta" data-pick-day onClick={() => setSheet(dayKeyTiles ? { kind: 'date' } : { kind: 'date', day: true })}>{PICK_THE_DAY}</button></div>) : renderEditor(a, { lit: isHero && shellOn })}</div>}
                       {decHeroActions}
                       <div className="actions-row" style={{ alignItems: 'center' }}>
                         {/* COI: the hero IS the action — RESOLVE IN PLACE, no "Take me to" (host
@@ -18264,7 +18190,7 @@ export default function HostShellV2() {
       {/* A plan that is over has no "N days to go" to greet: the welcome gate is for the plans ahead (owner 12/12/2026, fewer taps). */}
       {neuMode && !calmOpen && stage === 'plan' && (!(shellTabs || shellPane) || shellView === 'next') && neuPhoto.url && neuPhoto.on && <NeuAtmosphere url={neuPhoto.url} />}
       {neuMode && calmOpen && !isPast && stage === 'plan' && event && event.date && (
-        <NeuCalmEntry name={event.name || 'Your event'} onOpenItem={(item) => { closeCalm(); item.go(); }}
+        <NeuCalmEntry hold={splash === 'up'} name={event.name || 'Your event'} onOpenItem={(item) => { closeCalm(); item.go(); }}
           dateLabel={(() => { try { return new Date(event.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); } catch { return ''; } })()}
           days={(() => { try { const d = daysUntil(event.date); return Number.isFinite(d) ? d : null; } catch { return null; } })()}
           ask={heroAskText || null} onOpen={closeCalm} photo={neuPhoto}
@@ -18294,7 +18220,7 @@ export default function HostShellV2() {
             const lead = a ? { title: String(a.title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, ''), reason: (() => { try { const r = getActionReason(a, { event }); return r && r.text ? r.text : ''; } catch { return ''; } })() } : null;
             return <DoneCard copy={guestsDoneCopy({ ev: event, locked, lead })} part="guests" onBack={closeSheet} />;
           })() : null}
-          status={toastMsg ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction, dismiss: toastMeta.dismiss ? dismissReplyNotice : null } : null}
+          status={toastMsg ? { msg: notice.msg, ok: toastTone === 'ok', action: notice.action ? (notice.action.label || 'Undo') : null, onAction: runToastAction, dismiss: toastMeta.dismiss ? dismissReplyNotice : null } : null}
           push={(pg, open) => setSheet((s) => ({ kind: 'guests-kit', page: pg, ...(open ? { open } : null), from: s && s.kind === 'guests' ? { kind: 'guests-kit', page: 'guests', from: s.from } : s }))}
           openSheet={kitSheetForDoor(sheet)}
           qr={sheet.kind === 'guests-kit' && sheet.qr && qrDataUrl ? { dataUrl: qrDataUrl, onShare: shareInviteLink, onDone: closeSheet } : null}
@@ -19611,9 +19537,8 @@ export default function HostShellV2() {
                             <input className="field" style={{ maxWidth: 66, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }} type="number" min="0" max={baseNeed}
                               value={have || ''} placeholder="0" aria-label={'How many ' + (it.short || it.item) + ' you have'}
                               onChange={e => setHave(parseInt(e.target.value, 10) || 0)} />
-                            <input className="field" style={{ maxWidth: 125, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }} type="text"
-                              value={helperName} placeholder="helper brings?" aria-label="Helper supplying this"
-                              onChange={e => patchEvent({ capacityHelpers: { ...(event.capacityHelpers || {}), [it.key]: e.target.value } }, null)} />
+                            <BringerPicker guests={event.guests} extra={bringerNamesExtra} value={helperName} label="Helper supplying this" placeholder="helper brings?" noneLabel="helper brings?"
+                              onChange={(n) => patchEvent({ capacityHelpers: { ...(event.capacityHelpers || {}), [it.key]: n } }, null)} />
                             {remaining > 0 && <span className="of">still need {remaining}{helperName ? ' — ask ' + helperName : ''}</span>}
                             {remaining === 0 && helperName && <span className="of" style={{ color: 'var(--ok)' }}>{helperName} has it covered</span>}
                           </div>
@@ -19918,11 +19843,12 @@ export default function HostShellV2() {
               }
               const days = Math.max(1, spanNights(event) + 1);
               const writeRows = (rows, msg) => patchEvent({ itinerary: rows }, msg);
+              const own = hostDayRows(event, it.celebration);
               const SLOT_OPTS = ['', 'morning', 'midday', 'afternoon', 'evening', 'night'];
               return (
                 <>
                   <div id="days-plan" className="shelf-label" style={{ marginTop: 'var(--sp-3)' }}>{daysPlanLabel(event)} <span className="of">— {/couple/i.test(String(event.type || '')) ? 'day by day' : 'what guests see, day by day'}</span></div>
-                  {it.source !== 'host' ? (
+                  {!own ? (
                     <>
                       {it.rows.map((r, i) => r.celebration ? (
                         <button type="button" className="line trip-itin-cel" key={i} data-itin-celebration onClick={() => setSheet({ kind: 'celebration' })}>
@@ -19943,7 +19869,7 @@ export default function HostShellV2() {
                     </>
                   ) : (
                     <>
-                      {it.rows.map((r, i) => r.celebration ? (
+                      {own.map((r, i) => r.celebration ? (
                         // The dinner's day is the night pick on its own sheet
                         // (one source); here it reads, and the row opens it.
                         <button type="button" className="line trip-itin-cel" key={i} data-itin-celebration onClick={() => setSheet({ kind: 'celebration' })}>
@@ -19954,21 +19880,21 @@ export default function HostShellV2() {
                         <div className="line" key={i} style={{ padding: '2px 0 6px', gap: 6 }}>
                           <span style={{ display: 'flex', gap: 6, flex: 1, minWidth: 0, alignItems: 'center' }}>
                             <select className="field" style={{ maxWidth: 64, padding: '6px 4px' }} value={r.day} aria-label="Day"
-                              onChange={(e) => { const rows = it.rows.map((x, j) => j === i ? { ...x, day: Number(e.target.value) } : x); writeRows(rows); }}>
+                              onChange={(e) => { const rows = own.map((x, j) => j === i ? { ...x, day: Number(e.target.value) } : x); writeRows(rows); }}>
                               {Array.from({ length: days }, (_, d) => <option key={d + 1} value={d + 1}>{dayLabelFor(event, d + 1).slice(0, 3)}</option>)}
                             </select>
                             <select className="field" style={{ maxWidth: 104, padding: '6px 4px' }} value={r.slot || ''} aria-label="Time of day"
-                              onChange={(e) => { const rows = it.rows.map((x, j) => j === i ? { ...x, slot: e.target.value || null } : x); writeRows(rows); }}>
+                              onChange={(e) => { const rows = own.map((x, j) => j === i ? { ...x, slot: e.target.value || null } : x); writeRows(rows); }}>
                               {SLOT_OPTS.map((sl) => <option key={sl} value={sl}>{sl || '—'}</option>)}
                             </select>
-                            <input className="field" style={{ flex: 1, minWidth: 0 }} value={r.title} aria-label="What's happening"
-                              onChange={(e) => { const rows = it.rows.map((x, j) => j === i ? { ...x, title: e.target.value } : x); writeRows(rows); }} />
+                            <input className="field" style={{ flex: 1, minWidth: 0 }} value={r.title || r.what || ''} aria-label="What's happening"
+                              onChange={(e) => { const rows = own.map((x, j) => j === i ? retitledRow(x, e.target.value) : x); writeRows(rows); }} />
                           </span>
-                          <button className="mini" aria-label="Remove this line" onClick={() => writeRows(it.rows.filter((_, j) => j !== i), 'Line removed.')}><Glyph name="close" size={16} /></button>
+                          <button className="mini" aria-label="Remove this line" onClick={() => writeRows(own.filter((_, j) => j !== i), 'Line removed.')}><Glyph name="close" size={16} /></button>
                         </div>
                       ))}
                       <div className="actions-row" style={{ marginBottom: 'var(--sp-2)' }}>
-                        <button className="mini" onClick={() => writeRows([...it.rows, { day: 1, slot: null, title: '' }])}>Add a line</button>
+                        <button className="mini" onClick={() => writeRows([...own, { day: 1, slot: null, title: '' }])}>Add a line</button>
                       </div>
                     </>
                   )}
@@ -20334,7 +20260,7 @@ export default function HostShellV2() {
                         // `stay.from` to carry (this branch only runs when the derived value
                         // is winning), so it stays a real booking record, as it should.
                         patch.lodging = (!prevLabel || prevDerived)
-                          ? { ...cur, hotelName: stay.hotelName, rate: stay.rate, url: stay.url, from: stay.from }
+                          ? stayAfterPick(cur, { hotelName: stay.hotelName, rate: stay.rate, url: stay.url, from: stay.from })
                           : {
                             ...cur,
                             hotelName: cur.hotelName || stay.hotelName,
@@ -22671,6 +22597,7 @@ export default function HostShellV2() {
               // surface, from lib/sectionDirectory (the list the rail reads too).
               // Its body is AllSectionsSheet (Wave 1 leftovers, owner 12/1/2026).
               <AllSectionsSheet
+                guests={event.guests}
                 owners={partOwners(event)}
                 people={peopleOnPlan(event)}
                 hostName={(profile && profile.name) || ''}
@@ -28798,7 +28725,7 @@ export default function HostShellV2() {
                           {LENS.map(([k, lbl, c]) => (
                             <button key={k} className="chip" aria-pressed={vendorLens === k}
                               onClick={() => setVendorLens(k)}
-                              style={vendorLens === k ? { background: 'var(--steel-tint)', color: 'var(--steel-soft)', fontWeight: 700 } : undefined}>
+                              style={!neuMode && vendorLens === k ? { background: 'var(--steel-tint)', color: 'var(--steel-soft)', fontWeight: 700 } : undefined}>
                               {lbl}{c === null ? '' : ' ' + c}
                             </button>
                           ))}
@@ -29058,7 +28985,7 @@ export default function HostShellV2() {
                                   onClick={ev => { ev.stopPropagation(); setVendorStatus(v, s); }}
                                   title={VENDOR_STATUS_MEANING[s] ? vendorStatusLabel(s) + ' — ' + VENDOR_STATUS_MEANING[s] : vendorStatusLabel(s)}
                                   aria-label={vendorStatusLabel(s) + (VENDOR_STATUS_MEANING[s] ? ' — ' + VENDOR_STATUS_MEANING[s] : '')}
-                                  aria-pressed={cur} style={cur ? { color: 'var(--steel-soft)', background: 'var(--steel-tint)', fontWeight: 700 } : undefined}>
+                                  aria-pressed={cur} style={!neuMode && cur ? { color: 'var(--steel-soft)', background: 'var(--steel-tint)', fontWeight: 700 } : undefined}>
                                   {vendorStatusLabel(s)}
                                 </button>
                               );
@@ -29904,8 +29831,8 @@ export default function HostShellV2() {
                                       a live link reads it from the event on every open. */}
                                   <p className="vc-detail" style={{ margin: 'var(--sp-3) 0 var(--sp-1)' }}>Who should vendors call on the day? Leave blank and it’s you.</p>
                                   <label className="vd-field" htmlFor={'v-dayof-name-' + v.id}><span className="of vd-label">Day-of contact</span>
-                                    <input id={'v-dayof-name-' + v.id} className="field vd-input" placeholder="day-of contact name"
-                                      value={event.briefContactName || ''} onChange={e => patchEvent({ briefContactName: e.target.value })} aria-label="Day-of contact name vendors see" /></label>
+                                    <BringerPicker guests={event.guests} extra={bringerNamesExtra} id={'v-dayof-name-' + v.id} className="vd-input" placeholder="day-of contact name"
+                                      value={event.briefContactName || ''} onChange={(n) => patchEvent({ briefContactName: n })} label="Day-of contact name vendors see" /></label>
                                   <label className="vd-field" htmlFor={'v-dayof-phone-' + v.id}><span className="of vd-label">Their phone</span>
                                     <ContactInput kind="phone" label="Day-of contact phone vendors see" id={'v-dayof-phone-' + v.id} className="field vd-input" placeholder="their phone"
                                       value={event.briefContactPhone} onWrite={(x) => patchEvent({ briefContactPhone: x })} problemClassName="grounding warn-note" /></label>
@@ -31461,9 +31388,17 @@ export default function HostShellV2() {
                   {/* A SHORT NAME IS ASKED ABOUT, NEVER ASSUMED (owner ruling,
                       11/5/2026): a reply signed "eve" came in as its own row; when
                       exactly one guest could be her, the host decides. */}
-                  {(event.guests || []).filter((g) => g && g.maybeSameAs).map((row) => {
-                    const who = (event.guests || []).find((g) => g && g.id === row.maybeSameAs);
+                  {(event.guests || []).map((row) => {
+                    const asked = askedGuests(event.guests, row);
+                    const who = asked[0];
                     if (!who) return null;
+                    // Two or more it may be (12/26/2026): one button each, by the shared builder.
+                    if (asked.length > 1) return (
+                      <div className="card" role="group" aria-label={'Which ' + row.name + ' replied?'} key={'same-' + row.id}>
+                        <p className="grounding">A reply came in signed “{row.name}”. Which one is it?</p>
+                        {[...asked, { id: false, name: 'Someone else' }].map((g) => <Fragment key={String(g.id)}><button className="mini" onClick={() => { const e = sameGuestEdit(event, row.id, g.id); patchEvent(e.patch, e.msg); }}>{g.name}</button>{' '}</Fragment>)}
+                      </div>
+                    );
                     return (
                       <div className="card" role="group" aria-label={'Is ' + row.name + ' ' + who.name + '?'} key={'same-' + row.id}>
                         <p className="grounding">A reply came in signed “{row.name}”. Is that {who.name}?</p>
@@ -31618,7 +31553,7 @@ export default function HostShellV2() {
                           {LENS.map(([k, lbl, c]) => (
                             <button key={k} className="chip" aria-pressed={rosterLens === k}
                               onClick={() => setRosterLens(k)}
-                              style={rosterLens === k ? { background: 'var(--steel-tint)', color: 'var(--steel-soft)', fontWeight: 700 } : undefined}>
+                              style={!neuMode && rosterLens === k ? { background: 'var(--steel-tint)', color: 'var(--steel-soft)', fontWeight: 700 } : undefined}>
                               {lbl}{c === null ? '' : ' ' + c}
                             </button>
                           ))}
@@ -32461,8 +32396,8 @@ export default function HostShellV2() {
           onMouseEnter={pauseToast} onFocus={pauseToast} onMouseLeave={resumeToast} onBlur={resumeToast}>
           {toastMeta.title && <div className="toast-eye" data-toast-title>{toastMeta.title}</div>}
           {toastMeta.busy && <span className="busy-dot" aria-hidden="true" data-toast-busy />}
-          {toastMeta.title ? <div>{toastMsg}</div> : toastMsg}
-          {toastAction && <button className="toast-undo" onClick={runToastAction}>{toastAction.label || 'Undo'}</button>}
+          {toastMeta.title ? <div>{notice.msg}</div> : notice.msg}
+          {notice.action && <button className="toast-undo" onClick={runToastAction}>{notice.action.label || 'Undo'}</button>}
           {toastMeta.dismiss && <button className="toast-undo" onClick={dismissReplyNotice}>Got it</button>}
         </div>
       )}

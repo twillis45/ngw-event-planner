@@ -66,7 +66,9 @@ const CSS = path.join(HOSTV2, 'styles.css');
 const EXTRA_CSS = fs.readdirSync(HOSTV2)
   .filter((f) => f.endsWith('.css') && f !== 'styles.css')
   .sort()
-  .map((f) => path.join(HOSTV2, f));
+  .map((f) => path.join(HOSTV2, f))
+  // The splash's stylesheet is written in splash.js: one source for index.html's first paint and the app (12/26/2026).
+  .concat(path.join(HOSTV2, 'splash.js'));
 
 // ── Classes that are styled somewhere this test cannot see, or are not style
 //    hooks at all. Grown ONLY with a reason — an entry here is a promise that

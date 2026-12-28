@@ -136,12 +136,7 @@ const KNOWN = {
     '.inv2-dark .inv2-sheet': 1, // 3 -> 1
     '.inv2-dark .inv2-sheet::before': 2,
     '.inv2-dark .inv2-sheet::after': 1, // 2 -> 1
-    // The boot splash (its own exempt layer in the token gate).
-    '.splash': 1,
-    '.splash::after': 2,
-    '.sp-glow': 1,
-    '.sp-dot::before': 1,
-    '.sp-dot::after': 1,
+    // The dark splash and its five gradients were retired with it (owner 12/26/2026, "Build No shadow").
     // Momentary attention: the done halo and the spotlight lamp.
     '.eprog.is-done::after': 1,
     '.card.spot::before': 1,

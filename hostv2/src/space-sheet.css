@@ -52,6 +52,8 @@
 .nsp-next-t{ font-size:var(--t-row); font-weight:600; }
 /* indoors or outside: one segmented control, three keys at the tap floor */
 .nsp-seg-row{ flex-wrap:wrap; }
+/* A label beside a set of keys stacks over them when both do not fit; it is never squeezed to a word a line (owner 12/28/2026). */
+.nsp-seg-row .nsp-rowtxt{ flex:1 1 auto; }
 .nsp-seg{ display:flex; gap:var(--sp-2); flex:none; }
 .nsp-segkey{ min-height:var(--tap-min); min-width:var(--tap-min); padding:0 var(--sp-3); border:1px solid var(--line); border-radius:var(--r-row); background:none; color:var(--ink); font:inherit; font-size:var(--t-row-sub); font-weight:400; cursor:pointer; }
 .nsp-segkey[aria-pressed="true"]{ background:var(--steel-tint); border-color:var(--steel-soft); box-shadow:inset 3px 0 0 var(--steel-soft); }

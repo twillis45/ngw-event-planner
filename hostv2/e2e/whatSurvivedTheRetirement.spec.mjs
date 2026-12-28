@@ -238,7 +238,7 @@ test.describe('the rename reached the door that says the name', () => {
       localStorage.setItem('ngw-v2-welcomed', '1');
     });
     await page.goto('?elegant=1');
-    const splash = page.locator('.sp-stack').first();
+    const splash = page.locator('.splash-name').first();   // the splash of 12/26/2026; the dark splash's .sp-stack went with it
     await splash.waitFor({ state: 'visible', timeout: 8000 });
     const carved = (await splash.innerText()).replace(/\s+/g, ' ').trim();
     // The name it actually spells, read off the screen in reading order.
