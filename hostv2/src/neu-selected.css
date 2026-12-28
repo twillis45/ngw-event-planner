@@ -37,8 +37,8 @@
   --neu-sel-track: var(--neu-sel-glow-key);
 }
 
-/* THE CHECK, ONLY WHERE SEVERAL CAN BE CHOSEN (owner 12/28/2026). Drawn on ::before in the key's own ink, inside a start padding that is there chosen or not,
+/* THE CHECK, ONLY WHERE SEVERAL CAN BE CHOSEN (owner 12/28/2026). Drawn on ::before in the key's own ink, inside a start padding that is there chosen or not (the end padding gives the width back, so no label wraps for it),
    so a tap moves nothing. (::after on .chip is its hit area.) */
-[data-neu][data-neu] [data-pick-many]{ position:relative; padding-inline-start:var(--neu-sz-pickSlot) !important; }
+[data-neu][data-neu] [data-pick-many]{ position:relative; padding-inline-start:var(--neu-sz-pickSlot) !important; padding-inline-end:var(--neu-sz-pickEnd) !important; }
 [data-neu][data-neu] [data-pick-many]::before{ content:''; position:absolute; inset-inline-start:var(--neu-sz-pickAt); top:50%; width:var(--neu-sz-pickW); height:var(--neu-sz-pickH); border:solid currentColor; border-width:0 var(--neu-sz-pickLine) var(--neu-sz-pickLine) 0; transform:translateY(-60%) rotate(45deg); visibility:hidden; }
 [data-neu][data-neu] [data-pick-many][aria-pressed="true"]::before{ visibility:visible; }
