@@ -23,6 +23,7 @@ const ev = (days) => ({
     hosting_model: 'Host cooks the whole meal', service_style: 'Sit-down — everyone at the table',
     serve_time: 'Late afternoon, around 4 or 5', overnight_guests: 'No — everyone is local',
     turkey_method: 'Smoked', dietary_table: 'One or two needs — adjust dishes and label them',
+    diets_table: 'Nobody — the traditional menu works for everyone', // allergies and diets are two questions (owner 12/13/2026)
     drinks: 'Wine with dinner, sparkling cider for everyone', // asked since 11/26/2026
   },
 });
@@ -39,7 +40,9 @@ const boot = async (page, e) => {
   await page.goto('?elegant=0');
   await settled(page);
 };
-const STEP = /Collect dietary restrictions & allergies|Note dietary needs on the food plan/g;
+// Since allergies and diets are two questions (owner 12/13/2026) both producers say "food allergies". The old wordings stay in the
+// count, so a second copy under either name is still two.
+const STEP = /Collect (dietary restrictions & |food )allergies|Note (dietary needs on the food|food allergies on the) plan/g;
 const PILE = 'Set aside for now';
 // What the hero and its queue ask (above the set-aside pile), and what the pile
 // holds. The "Where you stand" ledger is cut off: it names each area's open
@@ -90,10 +93,10 @@ test('the allergy is one step, and setting it aside sets it aside', async ({ pag
 test('the reverse: the food-plan cue set aside a month out stays aside when the gate opens', async ({ page }) => {
   // A month out no food buy is in its window: the food-plan cue is the hero.
   await boot(page, ev(30));
-  await expect(heroCard(page)).toContainText('Note dietary needs on the food plan');
+  await expect(heroCard(page)).toContainText('Note food allergies on the plan');
   await notNow(page).click();
   await expect.poll(() => askText(page)).not.toMatch(/food allergy/);
-  // Six days out the gate's "Collect dietary restrictions & allergies" would lead.
+  // Six days out the gate's "Collect food allergies" would lead.
   await page.evaluate((d) => {
     const evs = JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'));
     evs[0].date = d;

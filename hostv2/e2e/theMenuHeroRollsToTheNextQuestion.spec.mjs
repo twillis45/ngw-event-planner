@@ -66,6 +66,11 @@ const expectSpreadLink = async (page) => {
 };
 
 const SET_ASIDE = { 'decision:dietary': dateIn(4) };
+// ALLERGIES AND DIETS ARE TWO QUESTIONS (owner 12/13/2026: DIETS ARE NOT ALLERGIES). The table's allergy question is asked on its own and
+// first, and answering it, "Nobody" included, never answers the diets.
+const TG_ALLERGY = 'Who at the table has a food allergy to plan around?';
+const TG_DIETS = 'Who at the table follows a diet to cook for?';
+const NO_DIETS = 'Nobody — the traditional menu works for everyone';
 // The allergy step, in either of its wordings, once the table has said "nobody".
 const NO_ALLERGY_ASK = /Who has a food allergy|Note dietary needs|dietary restrictions/i;
 
@@ -80,10 +85,10 @@ test('Thanksgiving: the turkey, then the table, then the hero moves on', async (
       drinks: 'Wine with dinner, sparkling cider for everyone', // asked since 11/26/2026
     },
   }));
-  // PREMISE: the food item is the hero, two questions open.
+  // PREMISE: the food item is the hero, three questions open: the turkey, the allergies, the diets.
   expect(await heroId(page)).toBe('card-phase:food');
   const first = await heroText(page);
-  expect(first).toMatch(/How is the turkey cooked\? · 2 open/);
+  expect(first).toMatch(/How is the turkey cooked\? · 3 open/);
   await expect(option(page, 'Roasted in the oven')).toBeVisible();
   await expectSpreadLink(page);
   // The other answers sit one tap down, in the same panel.
@@ -96,15 +101,21 @@ test('Thanksgiving: the turkey, then the table, then the hero moves on', async (
   await expect(heroCard(page).locator('button.decopt').filter({ hasText: 'Host cooks the whole meal' })).toHaveCount(0);
 
   await option(page, 'Smoked').click();
-  await expect.poll(() => menuHeading(page)).toBe('Who at the table has a dietary need to cook for? · 1 open');
+  await expect.poll(() => menuHeading(page)).toBe(TG_ALLERGY + ' · 2 open');
   await expectSpreadLink(page);
   { const disc = heroCard(page).locator('button.decopt-disc').filter({ hasText: 'Other ways' }).first(); if (await disc.count()) await disc.click(); }
   await option(page, 'Nobody — the traditional menu works for everyone').click();
+  // No allergy is not no diet: the diets are still asked, and the allergy is not asked again.
+  await expect.poll(() => menuHeading(page)).toBe(TG_DIETS + ' · 1 open');
+  expect(await heroText(page)).not.toMatch(NO_ALLERGY_ASK);
+  await expectSpreadLink(page);
+  { const disc = heroCard(page).locator('button.decopt-disc').filter({ hasText: 'Other ways' }).first(); if (await disc.count()) await disc.click(); }
+  await option(page, NO_DIETS).click();
   // Nothing left to ask about the menu: the food item leaves the hero.
   await expect.poll(() => menuHeading(page)).toBe(null);
   const after = await heroText(page);
   console.log('AFTER THE MENU (Thanksgiving):\n' + after.split('\n').slice(0, 8).join('\n'));
-  expect(after).not.toMatch(/How is the turkey cooked|Who at the table has a dietary need|What you.re serving/);
+  expect(after).not.toMatch(/How is the turkey cooked|Who at the table (has a food allergy|follows a diet)|What you.re serving/);
   // "Nobody" counts as noted (owner ruling 1, 11/21/2026): no allergy ask follows.
   expect(after).not.toMatch(NO_ALLERGY_ASK);
   await expectNoSettledMenu(page);
@@ -112,10 +123,10 @@ test('Thanksgiving: the turkey, then the table, then the hero moves on', async (
   await page.reload();
   await settled(page);
   expect(await menuHeading(page)).toBe(null);
-  expect(await heroText(page)).not.toMatch(/How is the turkey cooked|Who at the table has a dietary need|What you.re serving/);
+  expect(await heroText(page)).not.toMatch(/How is the turkey cooked|Who at the table (has a food allergy|follows a diet)|What you.re serving/);
   expect(await heroText(page)).not.toMatch(NO_ALLERGY_ASK);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].foodChoices);
-  expect(saved).toMatchObject({ turkey_method: 'Smoked', dietary_table: 'Nobody — the traditional menu works for everyone' });
+  expect(saved).toMatchObject({ turkey_method: 'Smoked', dietary_table: 'Nobody — the traditional menu works for everyone', diets_table: NO_DIETS });   // two answers, stored apart
 });
 
 // THE SPREAD LINK UNDER EVERY MENU QUESTION, ON EVERY ROUTE (owner ruling 3,
@@ -166,11 +177,15 @@ for (const route of ['?elegant=1', '?elegant=0']) {
       },
     }), route);
     expect(await heroId(page)).toBe('card-phase:food');
-    await expect.poll(() => menuHeading(page)).toBe('How is the turkey cooked? · 2 open');
+    await expect.poll(() => menuHeading(page)).toBe('How is the turkey cooked? · 3 open');
     const disc = heroCard(page).locator('button.decopt-disc').filter({ hasText: 'Other ways' }).first();
     if (await disc.count()) await disc.click();
     await option(page, 'Smoked').click();
-    await expect.poll(() => menuHeading(page)).toBe('Who at the table has a dietary need to cook for? · 1 open');
+    await expect.poll(() => menuHeading(page)).toBe(TG_ALLERGY + ' · 2 open');
+    const more = heroCard(page).locator('button.decopt-disc').filter({ hasText: 'Other ways' }).first();
+    if (await more.count()) await more.click();
+    await option(page, 'Nobody — the traditional menu works for everyone').click();
+    await expect.poll(() => menuHeading(page)).toBe(TG_DIETS + ' · 1 open');
   });
 }
 test('the spread link opens the spread', async ({ page }) => {
@@ -195,11 +210,15 @@ test('Friendsgiving: "Nobody at this table" ends the menu, and no allergy ask fo
       drinks: 'Friends bring a bottle; host covers ice, water, and something alcohol-free',
     },
   }));
-  await expect.poll(() => menuHeading(page)).toBe('Who has an allergy or dietary need to plan around? · 1 open');
+  await expect.poll(() => menuHeading(page)).toBe('Who has a food allergy to plan around? · 2 open');
   const disc = heroCard(page).locator('button.decopt-disc').filter({ hasText: 'Other ways' }).first();
   if (await disc.count()) await disc.click();
   await option(page, 'Nobody at this table').click();
+  // No allergy is not no diet (owner 12/13/2026: "friendsgiving shouldnt drop diets"): the diets stay open, queued behind a later
+  // money call on this plan, and the answer given was the allergy's alone.
   await expect.poll(() => menuHeading(page)).toBe(null);
+  await expect(page.locator('.hero').first()).toContainText('Who follows a diet to plan around? · 1 open');
+  expect(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].foodChoices))).not.toContain('diets_table');
   const after = await heroText(page);
   console.log('AFTER "NOBODY" (Friendsgiving):\n' + after.split('\n').slice(0, 8).join('\n'));
   // The receipt names the answer ("…: Nobody at this table — settled."); the ask does not return.
@@ -207,7 +226,8 @@ test('Friendsgiving: "Nobody at this table" ends the menu, and no allergy ask fo
   expect(after).not.toMatch(NO_ALLERGY_ASK);
   await page.reload();
   await settled(page);
-  expect(await heroText(page)).not.toMatch(/Who has an allergy or dietary need/);
+  expect(await heroText(page)).not.toMatch(/Who has a food allergy/);
+  await expect(page.locator('.hero').first()).toContainText('Who follows a diet to plan around? · 1 open');
   expect(await heroText(page)).not.toMatch(NO_ALLERGY_ASK);
 });
 
