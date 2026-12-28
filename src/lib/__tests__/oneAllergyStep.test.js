@@ -96,12 +96,12 @@ describe.each([['Thanksgiving Hosting'], ['Birthday']])('%s', (type) => {
   });
 });
 
-test('ticking the checklist step records the answer the food-plan cue reads', () => {
+test('ticking the checklist step with no answer records nothing, and the food-plan cue stays', () => {
   const ev = owed('Thanksgiving Hosting');
   const step = (playbookChecklist(ev) || []).find((r) => /^collect (dietary needs|food allergies)/i.test(r.task || ''));
   expect(step).toBeTruthy();
   const facts = factsATickRecords(ev, { id: step.id, task: step.task, done: false });
-  // 12/22/2026 (was `{ dietaryNoted: true }`): Thanksgiving's step is "Collect food allergies", so ticking it records the ALLERGIES' word.
-  expect(facts).toEqual({ allergiesNoted: true });
-  expect(allergyAsks({ ...ev, ...facts })).toEqual([]);
+  // Owner, 12/28/2026 (B6; was `{ allergiesNoted: true }`): a tick is not an allergy answer. It opens the question instead.
+  expect(facts).toEqual({});
+  expect(allergyAsks({ ...ev, ...facts }).length).toBeGreaterThan(0);
 });
