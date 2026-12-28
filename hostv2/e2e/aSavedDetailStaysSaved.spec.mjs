@@ -56,14 +56,15 @@ const RUN = [
 test('an edit on day two of a trip keeps days one and three', async ({ page }) => {
   await pinToday(page, dateIn(0));   // 9 AM on day two
   await page.setViewportSize({ width: 1440, height: 900 });   // "Stand it up" is a laptop and iPad control
-  const ros = RUN.map((r) => (r.id === 'b' ? { ...r, time: '08:30' } : r));   // under way at 9 AM
+  // Under way at 9 AM, with two day-two moments at one time: the board offers its push where moments overlap.
+  const ros = RUN.flatMap((r) => (r.id === 'b' ? [{ ...r, time: '08:30' }, { id: 'b2', day: 2, time: '08:30', segment: 'Walk to the market' }] : [r]));
   await boot(page, { ...BASE, id: 'E2E_day_two', date: dateIn(-1), endDate: dateIn(1), startTime: '08:00', ros, rosEdited: true }, '?elegant=1&neu=1');   // the board is drawn in the depth look, once doors are open
   await page.getByRole('button', { name: /^The Day$/ }).first().click();
   await settled(page);
   await page.locator('[data-neu-stand-up]').click();
   await page.locator('[data-neu-board-push]').click();
   await expect.poll(async () => (await stored(page)).ros.find((r) => r.id === 'b').time).toBe('09:00');
-  expect((await stored(page)).ros.map((r) => [r.id, r.time])).toEqual([['a', '18:00'], ['b', '09:00'], ['c', '10:00']]);
+  expect((await stored(page)).ros.map((r) => [r.id, r.time])).toEqual([['a', '18:00'], ['b', '09:00'], ['b2', '09:00'], ['c', '10:00']]);
 });
 
 test('a day-by-day line keeps its place while its words are retyped', async ({ page }) => {
