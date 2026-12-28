@@ -1,18 +1,17 @@
 // ─── EVERY SELECTED CONTROL IS BUILT BY ONE RECIPE (?neu=1; owner 12/16/2026, "dispatch all three") ────────────────────────────────
-// Owner ruling: selected = pressed in + a 3px bar; every unselected option raised; no new color.
+// Owner ruling 12/28/2026 (replacing 12/16's 3px bar): selected = pressed in + the blue ring; every unselected option raised; no new color.
 // The spec CRAWLS the app's own screens (Next step, Your plan, every part page the plan lists, The Day, After, Search; the same walk
 // as thePhoneSweep) at 1440x900 and 390x844, dark and light, and iterates the DOM for every control that says it is selected
 // (aria-pressed / aria-selected / aria-checked / aria-current, or a selected class or data attribute). There is no hand list of controls.
 // For each one it measures, from computed style, against its UNSELECTED SIBLING (same parent, same tag, not selected):
 //   pressed in : every inset layer of the shared press token (--neu-press) or carve token (--neu-carve) is in the control's box-shadow
-//   bar        : a 3px bar in the bar token, as an inset left shadow, a pseudo-element, or a left border
+//   bar        : a 3px bar in the bar token (inset left shadow, pseudo-element or left border). No selected control may draw one.
 //   differs    : the selected control's paint (shadow, fill, ink, border, pseudos, weight) is not its sibling's
 // THE FLOOR IS DERIVED FROM THE SHARED TOKENS, NOT TYPED HERE: a probe element inside [data-neu] resolves var(--neu-press),
 // var(--neu-carve), var(--neu-c-bar) and var(--neu-sz-railMark) per theme, so the floor moves when a token does (width 3px, the bar's color
-// in each theme, the press token's inset layers). A control passes when it is pressed in AND has the bar AND its sibling has neither.
-// BIG CONTROLS (owner 12/19/2026, "Glow B on big controls"): a rail tile or row, a Your plan row, a segmented bar's key (BIG below, the same rule as
-// neu-selected.css) must be pressed in AND wear the all-around glow (--neu-sel-glow, on the control or its ::before) and NOT the 3px bar; SMALL controls keep the bar and
-// must NOT wear the glow. The glow floor is read from the token, per theme, like the rest.
+// in each theme, the press token's inset layers). A control passes when it is pressed in AND wears the ring AND has no bar AND its sibling has none.
+// Chosen buttons wear the ring of --neu-sel-glow-key; the rail's tiles and rows and Your plan's rows wear --neu-sel-glow on the control or its ::before.
+// The glow floor is read from the token, per theme, like the rest.
 // A control that legitimately differs (a tab's underline, a toggle switch) is named in test/selectedExceptions.json with a reason.
 // A control with no unselected sibling ("lone") is judged on pressed-in + bar alone. A "dead" selection (selected paints the same as its
 // sibling) fails first. RED-PROOF: OS_REDPROOF=1 strips the selected look from the first control found; the spec must fail naming it.
@@ -83,9 +82,8 @@ const collect = ({ exc, redproof, big, track }) => {
     else if (isTrack && !(a.glow && !a.pressed && !a.bar && !(b && (b.pressed || b.glow || b.bar)))) verdict = b ? 'differs' : 'lone';   // a key in a carved track: the ring on a flat face, not a well in a well
     else if (isBig && !isTrack && !(a.pressed && a.glow && !a.bar && !(b && (b.pressed || b.glow || b.bar)))) verdict = b ? 'differs' : 'lone';
     else if (isBig) verdict = 'recipe';
-    else if (a.glow) verdict = 'differs';
-    else if (a.pressed && a.bar && !(b && (b.pressed || b.bar))) verdict = 'recipe';
-    else verdict = b ? 'differs' : (a.pressed && a.bar ? 'recipe' : 'lone');
+    else if (a.pressed && a.glow && !a.bar && !(b && (b.pressed || b.glow || b.bar))) verdict = 'recipe';
+    else verdict = b ? 'differs' : 'lone';
     const r = el.getBoundingClientRect();
     out.push({ outline: !excepted && !el.matches('.neu-fl-tab') && a.edge.replace(/\//g, '') && (!b || a.edge !== b.edge) ? a.edge : null, sig, lab, bs: verdict === 'differs' || verdict === 'lone' ? getComputedStyle(el).boxShadow.slice(0, 300) : undefined, verdict, big: isBig, track: isTrack, glow: a.glow, pressed: a.pressed, bar: a.bar, sibPressed: b ? b.pressed : null, sibBar: b ? b.bar : null, hasSibling: !!b, excepted, box: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] });
   }
@@ -93,7 +91,7 @@ const collect = ({ exc, redproof, big, track }) => {
 };
 
 for (const vp of VPS) for (const theme of ['dark', 'light']) {
-  test('every selected control is pressed in with the bar (small) or the glow (big), ' + vp.w + ' ' + theme, async ({ page }, ti) => {
+  test('every selected control is pressed in with the ring, and no bar, ' + vp.w + ' ' + theme, async ({ page }, ti) => {
     test.skip(ti.project.name !== 'desktop');
     test.setTimeout(300_000);
     await page.setViewportSize({ width: vp.w, height: vp.h });
@@ -149,12 +147,12 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) {
     fs.writeFileSync(OUT + 'measure-' + PHASE + '-' + tag + '.json', JSON.stringify({ floor, count: all.length, recipe: by('recipe').length, dead: by('dead').length, differs: by('differs').length, lone: by('lone').length, excepted: by('excepted').length, all }, null, 1));
     console.log('SELECTED ' + tag + ' ' + JSON.stringify({ n: all.length, recipe: by('recipe').length, dead: by('dead').length, differs: by('differs').length, lone: by('lone').length, excepted: by('excepted').length }));
     expect(all.filter((r) => r.big && r.verdict === 'recipe').length, 'the crawl finds big controls wearing the glow').toBeGreaterThan(0);
-    expect(all.filter((r) => !r.big && r.verdict === 'recipe').length, 'the crawl finds small controls wearing the bar').toBeGreaterThan(0);
+    expect(all.filter((r) => !r.big && r.verdict === 'recipe').length, 'the crawl finds small controls wearing the ring').toBeGreaterThan(0);
     expect(all.length, 'the crawl found selected controls (a crawl that finds none proves nothing)').toBeGreaterThan(15);
     if (!REPORT) {
       expect([...new Set(all.filter((r) => r.outline).map((r) => r.sig + ' "' + r.lab + '" on ' + r.screen + ' ' + r.outline))], 'selected controls that draw an outline their neighbors do not (owner 12/28/2026)').toEqual([]);
-      const bad = all.filter((r) => ['dead', 'differs', 'lone'].includes(r.verdict)).map((r) => r.verdict + ' ' + r.sig + ' "' + r.lab + '" on ' + r.screen + (r.track ? (r.pressed ? ' [pressed in a track]' : '') : (r.pressed ? '' : ' [not pressed in]')) + (r.big ? (r.glow ? '' : ' [no glow]') + (r.bar ? ' [has the bar]' : '') : (r.bar ? '' : ' [no bar]') + (r.glow ? ' [has the glow]' : '')));
-      expect([...new Set(bad)], 'selected controls that are not the one recipe (pressed in + the 3px bar, unlike the sibling)').toEqual([]);
+      const bad = all.filter((r) => ['dead', 'differs', 'lone'].includes(r.verdict)).map((r) => r.verdict + ' ' + r.sig + ' "' + r.lab + '" on ' + r.screen + (r.track ? (r.pressed ? ' [pressed in a track]' : '') : (r.pressed ? '' : ' [not pressed in]')) + (r.glow ? '' : ' [no ring]') + (r.bar ? ' [has the bar]' : ''));
+      expect([...new Set(bad)], 'selected controls that are not the one recipe (pressed in + the ring, no bar, unlike the sibling)').toEqual([]);
     }
   });
 }

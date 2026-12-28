@@ -70,7 +70,7 @@
 @import './neu-nav.css';
 /* One top for every panel (owner 12/18/2026): the sidebar's own line. */
 @import './neu-panel-top.css';
-/* The one selected recipe (owner 12/16/2026): pressed in + the 3px bar, applied by state; last sheet, in the top import block. */
+/* The one selected recipe (owner 12/16/2026): pressed in + the blue ring, applied by state; last sheet, in the top import block. */
 @import './neu-selected.css';
 /* ─── THE DEPTH LOOK (?neu=1 only; owner 12/8/2026) ────────────────────────────
    Every rule here is scoped to a neu-* class that only renders behind the flag,

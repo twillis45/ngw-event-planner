@@ -1,7 +1,7 @@
 /* ─── SELECT GUESTS: THE CHECK ON A ROW AND THE SELECT BAR (?neu=1 Guests; GuestSelectBar.jsx; owner 12/17/2026, slice 3) ───
    While select mode is on, every row is a checkbox (the kit's own GuestRow, role="checkbox"), "Select all N" is the list's first row, and one
    bar acts on what is checked: the saved line with Undo, "N selected" and Done, four reply keys, the lit nudge key, a plain Remove.
-   A checked row is pressed in with the 3px bar by neu-selected.css (aria-checked="true" on a button): this file adds no selected rule and
+   A checked row is pressed in with the ring by neu-selected.css (aria-checked="true" on a button): this file adds no selected rule and
    no exception. Only tokens: sizes, spacing, radii and type from neuTokens.json (--neu-sz-*, --neu-sp-*, --neu-r-*, --neu-ty-*), easing and
    durations from --ease-out and --ms-*. Under prefers-reduced-motion nothing moves. */
 

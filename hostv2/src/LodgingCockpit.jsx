@@ -4031,7 +4031,7 @@ function PickTwo({ cmp, event, intel }) {
         {all.map((c) => {
           const on = eff.includes(c.id);
           return (
-            <button key={c.id} type="button" className={'lc-p2-chip' + (on ? ' is-on' : '')}
+            <button key={c.id} type="button" data-pick-many="" className={'lc-p2-chip' + (on ? ' is-on' : '')}
               aria-pressed={on} onClick={() => toggle(c.id)}
               aria-label={`${c.label} — ${on ? 'comparing' : 'tap to compare'}`}>
               <span className="lc-p2-chip-n">{lodgingTitleFor(c) || c.label}</span>
@@ -4155,7 +4155,7 @@ function Transpose({ cmp, event, intel }) {
             {all.map((c) => {
               const on = eff.includes(c.id);
               return (
-                <button key={c.id} type="button" className={'lc-p2-chip' + (on ? ' is-on' : '')}
+                <button key={c.id} type="button" data-pick-many="" className={'lc-p2-chip' + (on ? ' is-on' : '')}
                   aria-pressed={on} onClick={() => toggle(c.id)}
                   aria-label={`${c.label} — ${on ? 'comparing' : 'tap to compare'}`}>
                   <span className="lc-p2-chip-n">{lodgingTitleFor(c) || c.label}</span>

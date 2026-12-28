@@ -494,13 +494,13 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
       <div className="neu-fl-fgroup" role="group" aria-label="Airlines"><span className="neu-fl-lab">Airlines</span>
         {fopt.airlines.map((a) => (
           <div key={a.name} className="neu-fl-airrow" data-filter-airline={a.name}>
-            <Chip on={filt.airlines.includes(a.name)} onClick={() => toggleIn('airlines', a.name)}><AirlineMarks airline={a.name} /> {a.name} · from {money0(a.cheapest)}</Chip>
+            <Chip data-pick-many="" on={filt.airlines.includes(a.name)} onClick={() => toggleIn('airlines', a.name)}><AirlineMarks airline={a.name} /> {a.name} · from {money0(a.cheapest)}</Chip>
             <button type="button" className="neu-fl-key" onClick={() => setF('airlines', [a.name])}>Only</button>
           </div>))}
         {filt.airlines.length > 0 && <button type="button" className="neu-fl-key" onClick={() => setF('airlines', [])}>Clear airlines</button>}</div>
       {[['leaves', 'Leaves'], ['returns', 'Returns']].map(([k, label]) => (
         <div key={k} className="neu-fl-fgroup" role="group" aria-label={label}><span className="neu-fl-lab">{label}</span>
-          <div className="neu-fl-chiprow">{BANDS.map((b) => <Chip key={b.key} on={filt[k].includes(b.key)} off={fopt[k][b.key] === 0} data-filter-band={k + ':' + b.key} onClick={() => toggleIn(k, b.key)}>{b.label} <small>{b.hint} · {fopt[k][b.key]}</small></Chip>)}</div></div>))}
+          <div className="neu-fl-chiprow">{BANDS.map((b) => <Chip key={b.key} data-pick-many="" on={filt[k].includes(b.key)} off={fopt[k][b.key] === 0} data-filter-band={k + ':' + b.key} onClick={() => toggleIn(k, b.key)}>{b.label} <small>{b.hint} · {fopt[k][b.key]}</small></Chip>)}</div></div>))}
       <div className="neu-fl-fgroup" role="group" aria-label="Arrives"><span className="neu-fl-lab">Arrives</span>
         <div className="neu-fl-chiprow">
           <Chip on={filt.sameDay} data-filter-sameday onClick={() => setF('sameDay', !filt.sameDay)}>Same day <small>{fopt.sameDay.count}</small></Chip>
@@ -516,8 +516,8 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
         <p className="neu-fl-note">Based on the fare class on the page.{!fopt.bags.enabled ? ' ' + fopt.bags.reason : ''}</p></div>
       {(fopt.airports.from.length > 0 || fopt.airports.to.length > 0) && <div className="neu-fl-fgroup" role="group" aria-label="Airports"><span className="neu-fl-lab">Airports</span>
         <div className="neu-fl-chiprow">
-          {fopt.airports.from.map((c) => <Chip key={'f' + c} on={filt.from.includes(c)} data-filter-airport={'from:' + c} onClick={() => toggleIn('from', c)}>From {c}</Chip>)}
-          {fopt.airports.to.map((c) => <Chip key={'t' + c} on={filt.to.includes(c)} data-filter-airport={'to:' + c} onClick={() => toggleIn('to', c)}>To {c}</Chip>)}</div></div>}
+          {fopt.airports.from.map((c) => <Chip key={'f' + c} data-pick-many="" on={filt.from.includes(c)} data-filter-airport={'from:' + c} onClick={() => toggleIn('from', c)}>From {c}</Chip>)}
+          {fopt.airports.to.map((c) => <Chip key={'t' + c} data-pick-many="" on={filt.to.includes(c)} data-filter-airport={'to:' + c} onClick={() => toggleIn('to', c)}>To {c}</Chip>)}</div></div>}
     </>);
     // a sort tab carries its own answer (wide): the first COUNTED fare in that order, from the same ranker the rows use
     const answer = (m) => {

@@ -12280,7 +12280,7 @@ export default function HostShellV2() {
           {_ad && (
             <div className="chips" role="group" aria-label="Allergies">
               {(_ad.options || []).map((opt) => (
-                <button key={opt} className="chip" aria-pressed={answerList(_ad.chosen).includes(opt)}
+                <button key={opt} className="chip" data-pick-many="" aria-pressed={answerList(_ad.chosen).includes(opt)}
                   onClick={() => { const patch = settleChoicePatch(event, _ad.id, opt, 'host', _ad); patchEvent(patch, _ad.label + ': ' + (answerText(patch.foodChoices[_ad.id]) || 'nothing yet') + ' — noted.'); }}>{opt}</button>
               ))}
             </div>
@@ -19377,7 +19377,7 @@ export default function HostShellV2() {
                                     // (2026-09-18). Equality reads false for every chip the
                                     // moment the answer becomes a list, and the host loses
                                     // sight of what they have already recorded.
-                                    <button key={opt} className="chip"
+                                    <button key={opt} className="chip" data-pick-many={isMultiDecision(r) ? '' : undefined}
                                       aria-pressed={isMultiDecision(r)
                                         ? answerList(opts.chosen).includes(opt)
                                         : opts.chosen === opt}
@@ -26604,7 +26604,7 @@ export default function HostShellV2() {
                           {groupLabel && <div className="v-meta dm-group">{groupLabel}</div>}
                           <div className="chips">
                             {groupOpts.map(opt => (
-                              <button key={opt} className="chip"
+                              <button key={opt} className="chip" data-pick-many={isMultiDecision(d) ? '' : undefined}
                                 aria-pressed={isMultiDecision(d)
                                   ? answerList(d.chosen).includes(opt)
                                   : (d.chosen || d.default) === opt}
