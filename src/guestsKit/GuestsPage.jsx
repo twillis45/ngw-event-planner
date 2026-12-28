@@ -10,6 +10,7 @@
 // Every change is built by lib/guestEdits, the same builders hostv2 saves, and
 // saved by the shell. What this step does not build yet (the invite, sending,
 // nudges, locking the count, updates) says so and opens the current app.
+import { lateChange } from '@app/lib/lateChange';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { typingIn } from './layout.js';
 import { escapeBelongsToField } from './escapeOwner.js';
@@ -651,6 +652,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   // (locking writes guestMode 'count', as hostv2's lock does).
   // The plan as the path reads it: one source, shared with hostv2 (lib/guestPath).
   const ps = guestPathState(ev, { waiting });
+  const change = lateChange(ev);   // the day, time or place moved since the invites (lib/lateChange)
   const head = guestsHeadline(ev);
   const { byName, locked, replyByPassed, toNudge, noReach, invited, replied } = ps;
 
@@ -873,7 +875,8 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       {path.steps.map(stepRow)}
       <button className="row gk-go step" data-step="updates" onClick={onUpdates}>
         <span className="mark" aria-hidden="true" /><span className="nm">Updates and questions</span>
-        {waiting > 0 && <span className="val warn" data-questions-waiting>{questionsWaitingLine(waiting)}</span>}{chev}
+        {waiting > 0 ? <span className="val warn" data-questions-waiting>{questionsWaitingLine(waiting)}</span>
+          : change && <span className="val warn" data-late-row>{change.short}</span>}{chev}
       </button>
     </div>
   );
@@ -961,7 +964,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const neuBundle = NeuBody ? { ask: askAside ? null : ask, find, setFind, replyKey: replyOn, setReplyKey, helpMap, helpOn, setHelpOn, row, selecting, selectAllEl,   // `row` is the list's own row (GuestRow, with its swipe): the depth look draws it under a reply filter, so there is one row
     inPair: pairShows, ev, save, ps, steps: path.steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest,
     text, setText, add: () => { const ed = addNamesEdit(ev, addLines, { splitCouples: true }); if (!ed) return; const split = addLines.some((l) => detectCoupleNames(guestLine(l).name)); if (save(ed)) { setText(''); setContact(''); setCouple(split ? { lines: addLines, before: guests } : null); } },
-    couple, coupleName: couple ? ((couple.lines || []).map((l) => guestLine(l).name).find((n) => detectCoupleNames(n)) || '') : '', preview: addPreviewNow, keepAsWritten, hint: couplesHint(ev), answersLine: answersLine(ev), openAnswers: () => setAnswers(true), onUpdates, waiting, onInvite, late: lateOut, onInviteLate, replyByDay, openLock: () => setSheet('lock'), inviteVal: ((path.steps.find((x) => x.k === 'invite') || {}).val) || '',
+    couple, coupleName: couple ? ((couple.lines || []).map((l) => guestLine(l).name).find((n) => detectCoupleNames(n)) || '') : '', preview: addPreviewNow, keepAsWritten, hint: couplesHint(ev), answersLine: answersLine(ev), openAnswers: () => setAnswers(true), onUpdates, waiting, change, onInvite, late: lateOut, onInviteLate, replyByDay, openLock: () => setSheet('lock'), inviteVal: ((path.steps.find((x) => x.k === 'invite') || {}).val) || '',
     canAdd: byName && !locked,
   } : null;
   // The sheets the + and ⋯ keys open. Their own element, so the pair look (whose Replies plate shows a summary, not the list) still

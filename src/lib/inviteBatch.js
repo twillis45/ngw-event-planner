@@ -20,6 +20,8 @@ import { isMalformedEmail } from './contactFormat';
 import { isTold, guestToldMap } from './guestTold';
 
 const digitsOf = (p) => String(p || '').replace(/[^+\d]/g, '');
+/** A number a text can go to. */
+export const canBeTexted = (phone) => digitsOf(phone).replace(/\D/g, '').length >= 7;
 
 /**
  * THE ONE RULE for "was this guest invited?" (owner, 11/24/2026): the batch
@@ -49,7 +51,7 @@ export function inviteRecipients(guests, toldMap) {
     const phone = digitsOf(g.phone);
     const who = { id: g.id, name: String(g.name || '').trim() };
     if (email && !isMalformedEmail(email)) out.email.push({ ...who, email });
-    else if (phone.replace(/\D/g, '').length >= 7) out.text.push({ ...who, phone });
+    else if (canBeTexted(phone)) out.text.push({ ...who, phone });
     else if (email || phone) out.unreachable.push(who);
     else out.noContact.push(who);
   }

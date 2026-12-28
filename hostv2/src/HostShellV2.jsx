@@ -89,6 +89,7 @@ import { inviteRecipients, inviteSubjectAndBody, greetingName } from '@app/lib/i
 import { nudgeRecipients, nudgeCount, markNudged, nudgeRowLine, nudgeDeliveryFor, nudgeTextBody, wasInvited, NUDGE_GAP_DAYS } from '@app/lib/replyNudge';
 import { LINK_PLACEHOLDER, savedInviteDraft, withLink, lineChange, swapPageLine, textMessageBody, sentSnapshot, draftStatus, plainText, sentRecipients, saveDraftEdit } from '@app/lib/inviteMessageDraft';
 import { inviteGaps } from '@app/lib/inviteGaps';
+import { withToldFacts, lateChangeToast } from '@app/lib/lateChange';
 import { inviteCardModel } from '@app/lib/inviteCard';
 import { inviteCardFor } from './inviteCardSend.js';
 import { PICTURE_WORDS } from '@app/lib/invitePicture';
@@ -11299,6 +11300,8 @@ export default function HostShellV2() {
     return () => { live = false; };
   }, [eventId, event && event._cohostOf]); // eslint-disable-line react-hooks/exhaustive-deps
   const patchEvent = (obj, msg, opts) => {
+    // A new day, time or place with the invites out keeps what guests were told (lib/lateChange).
+    obj = withToldFacts(event, obj);
     // The host's stored tick is never rewritten by what a surface read (withDerivedDone).
     if (obj && obj.timeline) obj = { ...obj, timeline: restoreTicks(obj.timeline) };
     // GENERIC UNDO (build-map #8): patchEvent is the ONE write path every edit
@@ -11339,6 +11342,7 @@ export default function HostShellV2() {
         if (line) msg = msg + ' ' + line;
       } catch { /* the receipt stays as it was */ }
     }
+    if (msg) { const late = lateChangeToast(event, obj); if (late) msg = msg + ' ' + late; }
     // Any write that is not itself undoable ends the chain: what follows it does not follow her edit.
     if (!undoable && !(opts && opts.keepsUndo)) lastUndoRef.current = null;
     let result;

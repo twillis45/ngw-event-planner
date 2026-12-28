@@ -69,9 +69,19 @@ export function plainText(s) {
     .replace(/ /g, ' ');
 }
 
-/** The text a guest gets: the body without the subject line, in plain punctuation. */
+/** Every text ends the guest's way back (owner, 12/28/2026); an email has Reply. */
+export const TEXT_BACK_LINE = 'Or just text me back.';
+
+/** The text a guest gets: the body without the subject line, in plain punctuation, with the text-back line under the reply link. */
 export function textMessageBody(draft, subject) {
-  return plainText(inviteSubjectAndBody(draft, subject).body);
+  const body = plainText(inviteSubjectAndBody(draft, subject).body);
+  if (!body || body.toLowerCase().includes('text me back')) return body;
+  const lines = body.split('\n');
+  let at = lines.length - 1;
+  while (at >= 0 && !(lines[at].includes('?rsvp=') || lines[at].includes(LINK_PLACEHOLDER))) at -= 1;
+  if (at < 0) return body + '\n\n' + TEXT_BACK_LINE;
+  lines.splice(at + 1, 0, TEXT_BACK_LINE);
+  return lines.join('\n');
 }
 
 // The GSM 03.38 basic alphabet; its extension characters count twice.

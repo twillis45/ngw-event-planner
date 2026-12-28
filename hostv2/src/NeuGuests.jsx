@@ -336,7 +336,7 @@ export function GuestCounts({ ev, ps, planned, named, counts, showReplies, onLis
  * (nothing here reads the plan another way): the plan, its saver, the path, the questions, the add box's state.
  */
 export default function NeuGuestsBody({ p }) {
-  const { ev, save, ps, steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest, replyKey, setReplyKey, row, selecting, selectAllEl, text, setText, add, couple, coupleName, preview, keepAsWritten, hint, answersLine, openAnswers, onUpdates, waiting, canAdd, onInvite, inviteVal, late, onInviteLate, openLock } = p;
+  const { ev, save, ps, steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest, replyKey, setReplyKey, row, selecting, selectAllEl, text, setText, add, couple, coupleName, preview, keepAsWritten, hint, answersLine, openAnswers, onUpdates, waiting, change, canAdd, onInvite, inviteVal, late, onInviteLate, openLock } = p;
   // The find query is the kit's own when it hands one over (GuestsPage): the sheet's next/previous walk the list THIS box filters, so there is one query, not two.
   const [ownFind, setOwnFind] = useState('');
   const find = p.find !== undefined ? p.find : ownFind; const setFind = p.setFind || setOwnFind;
@@ -392,7 +392,7 @@ export default function NeuGuestsBody({ p }) {
         {!asking && !p.inPair && <GuestPathRows answersFirst openAnswers={openAnswers} answersLine={answersLine} />}
       </>)}
       {!asking && !p.inPair && onInvite && <GuestPathRows onInvite={onInvite} inviteVal={inviteVal} />}
-      {!asking && !p.inPair && <button type="button" className="neu-g-row" data-step="updates" onClick={onUpdates}><span className="neu-g-rowl">Updates and questions</span>{waiting > 0 && <span className="neu-g-rowv" data-questions-waiting>{questionsWaitingLine(waiting)}</span>}{chev}</button>}
+      {!asking && !p.inPair && <button type="button" className="neu-g-row" data-step="updates" onClick={onUpdates}><span className="neu-g-rowl">Updates and questions</span>{waiting > 0 ? <span className="neu-g-rowv" data-questions-waiting>{questionsWaitingLine(waiting)}</span> : change && <span className="neu-g-rowv" data-late-row>{change.short}</span>}{chev}</button>}
     </div>
   );
 }
