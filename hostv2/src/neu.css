@@ -1157,10 +1157,10 @@
   .stagewrap[data-neu][data-neu][data-neu][data-neu][data-bp="mobile"]:not([data-rail="1"]) .app.has-phone-search > .content .board[data-shell-view="next"] .tt-head > .tt-title-row.tt-renaming > *{ max-width:calc(100% - var(--neu-phone-keys-room)); }
   /* A SHORT PHONE GIVES THE HEADER ROW ITS ROOM FROM THE GAPS (owner 12/28 "A" holds the row on the tabs' line; owner 12/15: the keys and the
      Plan parts strip end above the bar at 360x740; heroHeadlineScoreFixes). */
-  @media (max-height:759px){
+  @media (max-height:779px){
     .stagewrap[data-neu][data-neu][data-neu][data-neu][data-bp="mobile"]:not([data-rail="1"]) .app.has-phone-search > .content .board[data-shell-view="next"] .pp-prog{ margin-bottom:var(--sp-2) !important; }
     .stagewrap[data-neu][data-neu][data-neu][data-neu][data-bp="mobile"]:not([data-rail="1"]) .app.has-phone-search > .content .board[data-shell-view="next"] .escreen .hzone h2.ask{ margin-bottom:var(--sp-2) !important; }
-    .stagewrap[data-neu][data-neu][data-neu][data-neu][data-bp="mobile"]:not([data-rail="1"]) .app.has-phone-search > .content .board[data-shell-view="next"] .escreen .hero-card{ margin-top:var(--sp-2) !important; margin-bottom:var(--sp-1) !important; padding-top:var(--sp-2) !important; padding-bottom:var(--sp-2) !important; }
+    .stagewrap[data-neu][data-neu][data-neu][data-neu][data-bp="mobile"]:not([data-rail="1"]) .app.has-phone-search > .content .board[data-shell-view="next"] .escreen .hero-card{ margin-top:var(--sp-1) !important; margin-bottom:var(--sp-1) !important; padding-top:var(--sp-2) !important; padding-bottom:var(--sp-2) !important; }
   }
 }
 [data-neu][data-neu][data-neu][data-bp="mobile"] .board[data-shell-view="next"]:has(.mega[data-countdown]) .tt-head > .tt-r1 > :not(.tt-chip):not(.tt-wx-slot){ display:none !important; }
