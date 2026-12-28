@@ -9,10 +9,13 @@ const Q = { id: 'sw', name: 'Winter Cookout', type: 'Cookout', createdAt: '2026-
 // what must be seen whole at rest: the answer's first line of content
 const ASKS = {
   budget: { ev: { ...Q, totalBudget: undefined }, need: 'Lean' },
+  // asks whose parts bar names its one open part (guests also nests a stepper's row in the answer row)
+  guests: { ev: { ...Q, guests: [], guestEstimate: 0 }, open: true },
+  food: { ev: { ...Q, dietaryNoted: false, allergiesNoted: false }, open: true },
   over: { ev: { ...Q, totalBudget: 100, budget: [{ id: 'b1', category: 'Food', label: 'Food', estimated: 900, actual: 900, amount: 900, paid: true }] }, need: ' over' },
 };
 for (const theme of ['dark', 'light']) for (const [w, h] of [[667, 375], [740, 360], [844, 390], [932, 430]]) for (const [name, A] of Object.entries(ASKS)) {
-  test(`sideways ${w}x${h} ${theme} ${name}: the answer's first line and the parts bar are whole, the tiles scroll into view`, async ({ browser }) => {
+  test(`sideways ${w}x${h} ${theme} ${name}: the answer and the parts bar are whole, the tiles scroll into view`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
     const page = await ctx.newPage();
     try {
@@ -30,21 +33,37 @@ for (const theme of ['dark', 'light']) for (const [w, h] of [[667, 375], [740, 3
           if (b - t < r.height - 1 || rt - l < r.width - 1) return false;
           return [r.top + 3, r.bottom - 3].every((y) => { const hit = document.elementFromPoint(r.left + r.width / 2, y); return hit && (el === hit || el.contains(hit) || hit.contains(el)); }); };
         const runs = (root) => { const out = []; const wk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-          for (let n = wk.nextNode(); n; n = wk.nextNode()) { const el = n.parentElement; const s = getComputedStyle(el); if (!n.textContent.trim() || s.visibility === 'hidden' || s.display === 'none' || el.closest('.why-off, .sr-only, .neu-dn-kicker')) continue;
+          for (let n = wk.nextNode(); n; n = wk.nextNode()) { const el = n.parentElement; const s = getComputedStyle(el); if (!n.textContent.trim() || s.visibility === 'hidden' || s.display === 'none' || el.closest('.why-off, .sr-only, .neu-dn-kicker, [data-dn-open]')) continue;
             const g2 = document.createRange(); g2.selectNodeContents(n); for (const r of g2.getClientRects()) if (r.width > 1 && r.height > 1) out.push({ t: n.textContent.trim().slice(0, 30), whole: seen(el, r) }); }
           return out; };
-        const all = runs(es); const i = all.findIndex((x) => x.t.includes(need.trim()));
+        const all = runs(es); const i = need ? all.findIndex((x) => x.t.includes(need.trim())) : -1;
         const prog = document.querySelector('.board[data-shell-view="next"] > .neu-dn-prog'); const col = prog.getBoundingClientRect();
         const bar = runs(prog);
-        // words past the bar's own column run into the screen's edge
-        const g3 = document.createRange(); g3.selectNodeContents(prog.querySelector('button')); const past = [...g3.getClientRects()].filter((r) => r.right > col.right + 1).length;
-        return { found: i >= 0, first: i >= 0 ? all.slice(i, i + (need === 'Lean' ? 2 : 1)) : [], barCut: bar.filter((x) => !x.whole).map((x) => x.t), bar: bar.length, past };
-      }, A.need);
-      expect(m.found, 'the premise: the answer is drawn').toBe(true);
-      expect.soft(m.first.filter((x) => !x.whole).map((x) => x.t), 'the answer’s first line is whole at rest').toEqual([]);
+        const line = prog.querySelector('button'); const count = line.querySelector('.neu-dn-count').getBoundingClientRect(); const open = line.querySelector('[data-dn-open]');
+        const o = open && open.getBoundingClientRect();
+        // controls of one answer row standing on another's (a list's own rows share their edges; the pinned key's row lies over the scroll box by design)
+        const pinned = (e) => { for (let a = e; a && a !== es; a = a.parentElement) if (getComputedStyle(a).position === 'sticky') return true; return false; };
+        const keys = [...es.querySelectorAll('.editor-slot :is(button, input)')].filter((e) => e.getClientRects().length && !e.closest('.why-off') && !pinned(e)).map((e) => ({ t: (e.textContent || e.value || e.tagName).trim().slice(0, 20), row: e.closest('.hc-row'), r: e.getBoundingClientRect() }));
+        const touching = []; for (const a of keys) for (const b of keys) if (a.row !== b.row && b.r.top >= a.r.top + a.r.height / 2 && Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 1 && b.r.top - a.r.bottom < 1) touching.push(a.t + ' / ' + b.t);
+        return { found: i >= 0, first: i >= 0 ? all.slice(i, i + (need === 'Lean' ? 2 : 1)) : [], barCut: bar.filter((x) => !x.whole).map((x) => x.t), bar: bar.length, touching,
+          past: [...line.children].filter((e) => e.getBoundingClientRect().right > col.right + 1).length,
+          open: open && { sameLine: Math.abs(o.top - count.top) <= 1, lines: Math.round(o.height / count.height), width: o.width, ellipsis: getComputedStyle(open).textOverflow },
+          grown: line.getBoundingClientRect().height - parseFloat(getComputedStyle(line).minHeight) };
+      }, A.need || null);
+      if (A.need) {
+        expect(m.found, 'the premise: the answer is drawn').toBe(true);
+        expect.soft(m.first.filter((x) => !x.whole).map((x) => x.t), 'the answer’s first line is whole at rest').toEqual([]);
+      }
+      if (A.open) {
+        expect(m.open, 'the premise: the bar names the open part').toBeTruthy();
+        expect.soft([m.open.sameLine, m.open.lines, m.open.ellipsis], 'the open part stays on the count’s line, ending in an ellipsis').toEqual([true, 1, 'ellipsis']);
+        expect.soft(m.open.width, 'and is there to read').toBeGreaterThan(0);
+      }
+      expect.soft(m.touching, 'no two controls of the answer touch').toEqual([]);
       expect(m.bar, 'the premise: the parts bar has words').toBeGreaterThan(0);
       expect.soft(m.barCut, 'the parts bar is whole').toEqual([]);
       expect.soft(m.past, 'the parts bar stays inside its column').toBe(0);
+      expect.soft(m.grown, 'the parts bar keeps its height').toBeLessThanOrEqual(1);
       const tiles = page.locator('.board[data-shell-view="next"] > .neu-dn-tiles');
       for (let k = 0; k < 12 && (await tiles.boundingBox()).y + (await tiles.boundingBox()).height > h; k++) { await wheelAt(page, w - 20, 50, 0, 40); await page.waitForTimeout(150); }
       const t = await tiles.boundingBox();
