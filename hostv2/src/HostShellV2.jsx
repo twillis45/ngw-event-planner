@@ -130,7 +130,7 @@ function rankReasonForV2(row) {
 // for the first playbook to use one of those words. The surface now reads the engine.
 import { buildTravelPlan, nextLodgingStatus, LODGING_STATUS_LABEL, rideStatusOf, nextRideStatus, rideFieldsFor, RIDE_STATUS_LABEL, arrivalClusters } from '@app/lib/travelPlan';
 import { dropAt, hotOnly } from './seatNameDrag.jsx';
-import { buildSeatingPlan, seatingClaim, seatsFor, assignGuestToTable, unassignGuest, autoAssignByGroup, spreadKeepingHouseholds, renameTable, clampTableCount, tableCountBasis, MEAL_SHORT } from '@app/lib/seatingPlan';
+import { hasSeat, buildSeatingPlan, seatingClaim, seatsFor, assignGuestToTable, unassignGuest, autoAssignByGroup, spreadKeepingHouseholds, renameTable, clampTableCount, tableCountBasis, MEAL_SHORT } from '@app/lib/seatingPlan';
 import { costSharingSummary } from '@app/lib/costSharing';
 import { answerPlanQuestion } from '@app/lib/askPlan';
 import { askExchange, appendAskExchange, attachBroaderLook } from '@app/lib/askHistory';
@@ -8262,7 +8262,7 @@ export default function HostShellV2() {
       patchEvent({ guests: r.guests }, 'Spread evenly — ' + r.heads.join(' and ') + (keepHouseholds() ? ', households kept.' : '.'));
       return;
     }
-    const stillOpen = (gs) => gs.filter(g => g && g.rsvp === 'Yes' && !g.table).length;
+    const stillOpen = (gs) => gs.filter(g => g && g.rsvp === 'Yes' && !hasSeat(g, seating.tableCount)).length;
     const before = stillOpen(event.guests || []);
     const gs = autoAssignByGroup(event.guests || [], seating.tableCount);
     const placed = before - stillOpen(gs);
@@ -19646,8 +19646,8 @@ export default function HostShellV2() {
                 return {
                   guests: gc, tables: n, result, note,
                   door: seatingOpen ? () => setSheet({ kind: 'seating' }) : null,
-                  onMinus: () => { if (n <= 1) { toast('One table is the fewest.'); return; } patchEvent({ tables: clampTableCount(n - 1) }); },
-                  onPlus: () => patchEvent({ tables: clampTableCount(n + 1) }),
+                  onMinus: () => { if (n <= 1) { toast('One table is the fewest.'); return; } stepTableCount(-1); },
+                  onPlus: () => stepTableCount(+1),
                 };
               })();
                 const bringNode = capacity && (capacity.items || []).filter(it => it && !it.skipped).length > 0 && (
@@ -22353,8 +22353,7 @@ export default function HostShellV2() {
                     // Per-table capacity (host directive 2026-07-28): each table now
                     // carries its own seats/over from its declared TYPE or override,
                     // computed in buildSeatingPlan. The room-wide seatsPerTable is
-                    // still honoured underneath as the fallback basis.
-                    const cap = Number(event.seatsPerTable) || 0; // room-wide fallback; 0 = unknown, never fabricated
+                    // its fallback there, so t.seats is the only capacity read here.
                     return (
                     <>
                     <div className="floorplan" ref={floorRef} style={{ aspectRatio: 'auto', height: fpH }}>
@@ -22368,7 +22367,7 @@ export default function HostShellV2() {
                         // t.over is the honest per-table answer when a capacity is
                         // known at all; only when it is NOT do we fall back to the
                         // relative "fuller than the room's average" signal.
-                        const tOver = t.seats != null ? t.over : (cap ? t.count > cap : (sp.totals.avgPerTable && t.count > sp.totals.avgPerTable + 1));
+                        const tOver = t.seats != null ? t.over : (sp.totals.avgPerTable && t.count > sp.totals.avgPerTable + 1);
                         const caution = tAccess ? 'access' : (tOver ? 'full' : null);
                         // guest first-names on the table (the categories/roster from code, not a bare count).
                         const names = t.guests.slice(0, 4).map(g => String(g.name || '').split(' ')[0]).join(' · ')
@@ -22395,7 +22394,7 @@ export default function HostShellV2() {
                             {caution && <span className={'tp-caution ' + caution} aria-hidden="true" />}
                             {tHonoree && <span className="tp-star" aria-hidden="true">★</span>}
                             <span className="tp-label">{t.label}</span>
-                            <span className="tp-count">{(t.count || 0) + (cap ? '/' + cap : '')}</span>
+                            <span className="tp-count">{(t.count || 0) + (t.seats != null ? '/' + t.seats : '')}</span>
                           </button>
                         );
                       })}
@@ -22423,8 +22422,8 @@ export default function HostShellV2() {
                       return (
                         <div className="tsel-panel">
                           <div className="tsel-head">
-                            <span className="tsel-title">{st.label} — {cap
-                              ? st.count + ' of ' + cap + (st.count < cap ? ' · ' + (cap - st.count) + ' open' : st.count > cap ? ' · over capacity' : ' · full')
+                            <span className="tsel-title">{st.label} — {st.seats != null
+                              ? st.count + ' of ' + st.seats + (st.count < st.seats ? ' · ' + (st.seats - st.count) + ' open' : st.over ? ' · over capacity' : ' · full')
                               : st.count + ' seated'}</span>
                             <button className="mini" onClick={() => setSeatSelTable(null)}>Close</button>
                           </div>
