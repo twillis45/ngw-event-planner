@@ -44,10 +44,10 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
       await expect.poll(() => skips(page)).toEqual([item]);
       await expect(key).toHaveAttribute('aria-pressed', 'true');
       // the part page draws the shell's saved line, with its Undo (the app's one pattern)
-      await expect(page.locator('[data-done]')).toContainText('skipped and out of the total');
+      await expect(page.locator('[data-done][role="status"]')).toContainText('skipped and out of the total');
       expect((await figures(page)).expected).toBeLessThan(before.expected);
       await tallyIsTrue(page);
-      await page.locator('[data-done] button', { hasText: 'Undo' }).click();
+      await page.locator('[data-done][role="status"] button', { hasText: 'Undo' }).click();
       await expect.poll(() => skips(page)).toEqual([]);
       await expect(key).toHaveAttribute('aria-pressed', 'false');
       expect((await figures(page)).expected).toBe(before.expected);
