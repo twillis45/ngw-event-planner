@@ -35,7 +35,8 @@ export const toPlan = async (page) => {
 // (a bead's lit and shaded halves average toward the tile; the rim carries the contrast).
 export const DOT_EDGE_MIN = 3;
 export const DOT_BODY_MIN = { needs: 1.5, other: 3 };
-// THE CARVE, FROM PIXELS: the floor's ring between the glyph and the edge (0.68R to 0.92R), its top-left third against its bottom-right third.
+// THE CARVE, FROM PIXELS: the floor's ring between the glyph and the rim (0.68R to 0.82R: a 1.4px rim on a 16px mark starts at 0.825R, and rim pixels are the
+// state's ring color, not the carve), its top-left third against its bottom-right third.
 export const carveFn = async ([b64, w, h]) => {
   const bin = atob(b64); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
   const img = await createImageBitmap(new Blob([u8], { type: 'image/png' }));
@@ -45,7 +46,7 @@ export const carveFn = async ([b64, w, h]) => {
   const tl = [0, 0], br = [0, 0];
   for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) {
     const dx = x + 0.5 - img.width / 2, dy = y + 0.5 - img.height / 2, r = Math.hypot(dx, dy), t = ((dx + dy) / Math.SQRT2) / R;
-    if (r < 0.68 * R || r > 0.92 * R || Math.abs(t) < 0.45) continue;
+    if (r < 0.68 * R || r > 0.82 * R || Math.abs(t) < 0.45) continue;
     const a = t < 0 ? tl : br; a[0] += lum((y * img.width + x) * 4); a[1]++;
   }
   return br[0] / br[1] - tl[0] / tl[1];
