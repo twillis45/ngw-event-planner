@@ -114,3 +114,37 @@ test('a dish price typed now is marked, and its parts keep their own prices to a
   await page.keyboard.press('Escape');
   await expect(bar(page)).toContainText('3 prices to add');
 });
+
+// REVIEW ROUND 2 (12/29). "not booked yet" became a part of the money bar, and Your money's page bar had no color for
+// it, so a chosen stay looked like room left. Measured: each drawn part has a fill of its own, apart from the track.
+const STAY = { lodgingOptions: [{ id: 'o1', label: 'Lake House', url: 'https://example.com/1', sleeps: 12, totalPrice: 3000, fees: 400, status: 'chosen' }], totalBudget: 9000 };
+const fills = (bar) => bar.evaluate((el) => {
+  const paint = (n) => getComputedStyle(n).backgroundColor;
+  return { track: paint(el), parts: [...el.querySelectorAll(':scope > i')].map((i) => [i.getAttribute('data-mbar-seg') || i.className, paint(i), Math.round(i.getBoundingClientRect().width)]) };
+});
+const clear = /rgba\(.*, 0\)$|^transparent$/;
+test('Your money: the not-booked part is drawn in its own color, on the page bar and on the sheet’s', async ({ page }, info) => {
+  await boot(page, { ...SOME, ...STAY, vendors: [{ id: 'v-dj', name: 'Elm Sound', category: 'DJ', status: 'Booked', cost: 900 }] });
+  await page.goto('./?elegant=1&noanalytics=1');
+  await settled(page);
+  await openSectionByName(page, 'Your money', { settle: 700 });
+  const check = async (bar, where) => {
+    const { track, parts } = await fills(bar);
+    console.log('BAR', where, track, JSON.stringify(parts));
+    const mine = parts.find(([k]) => k === 'notBooked');
+    expect(mine, where + ' draws the part').toBeTruthy();
+    expect(mine[1], where + ' fill').not.toMatch(clear);
+    expect(mine[2], where + ' width').toBeGreaterThan(20);
+    for (const [k, c] of parts) if (k !== 'notBooked') expect(mine[1], `${where}: not the ${k} fill`).not.toBe(c);
+    expect(mine[1], where + ': not the track').not.toBe(track);
+  };
+  await check(page.locator('[data-money-bar]').first(), 'page');
+  await page.getByRole('button', { name: 'How we got this' }).first().click();
+  await check(page.locator('.sheet .mbar').last(), 'sheet');
+});
+
+test('Your money: the well’s spoken label says paid', async ({ page }) => {
+  await boot(page, SOME);
+  await openSectionByName(page, 'Your money', { settle: 700 });
+  await expect(page.locator('[data-money-wq]').first()).toHaveAttribute('aria-label', /\$52 paid\. /);
+});

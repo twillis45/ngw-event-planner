@@ -76,7 +76,8 @@ export function moneyText(mf, key) {
 /**
  * The words for each figure. Nothing is called "left to spend" (cohesion audit
  * #5, 11/24/2026, owner-approved) and nothing is "spoken for" (budget audit,
- * 12/5/2026): spent and booked are the only words for what is committed.
+ * 12/5/2026): the parts of the plan's figure are paid, booked but not paid, not booked
+ * yet and still estimated (words 12/29/2026).
  */
 export const MONEY_LABELS = Object.freeze({
   leftToSpend: 'Still to pay',
@@ -86,6 +87,7 @@ export const MONEY_LABELS = Object.freeze({
   booked: 'booked but not paid',
   notBooked: 'not booked yet',
   estimated: 'still estimated',
+  estimatedAll: 'estimated',   // when none of it is paid
   left: 'left',
 });
 export function headroomLabel(figures) {

@@ -21,11 +21,12 @@ import { parseSmartEventText } from './smartParseEvent';
 // The caller passes a route the UI can deep-link to for each answer type.
 
 import { unpricedText } from './shoppingSpent';
+import { MONEY_LABELS } from './moneyFigures';
 const money$ = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
 // How much of the plan's figure is still our guess, and apart from it how many ticked things have no price she paid
 // (owner ruling 1, 12/16/2026; words 12/29/2026).
 const moneyNotes = (money) => [
-  Number(money.expectedEstimated) > 0 ? `About ${money$(money.expectedEstimated)} of that is still estimated.` : null,
+  Number(money.expectedEstimated) > 0 ? `About ${money$(money.expectedEstimated)} of that is ${MONEY_LABELS.estimated}.` : null,
   Number(money.unpricedItems) > 0 ? `${unpricedText(money.unpricedItems)}.` : null,
 ].filter(Boolean);
 

@@ -32,7 +32,7 @@ import { notedRepliesPatch } from '@app/lib/dietRows';
 import { repliesNotedReceipt } from '@app/lib/playbooks';
 import { contactHref } from './ContactLink.jsx';
 import NeuMenuCalls, { menuCallsOf, menuCallsKeyLabel, settleAllPatch, pickedCalls, tidyPick } from './NeuMenuCalls.jsx';
-import { moneyFigures, moneyBar, moneyText, headroomLabel } from '@app/lib/moneyFigures';
+import { moneyFigures, moneyBar, moneyText, headroomLabel, MONEY_LABELS } from '@app/lib/moneyFigures';
 import { sliceExtents } from '@app/lib/sliceFloor';
 import { sourcingTier } from '@app/lib/sourcing';
 import { settleChoicePatch } from '@app/lib/choiceProvenance';
@@ -394,7 +394,7 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
       {/* THE WELL, OPTION Q (owner 12/10 9:41 PM): as wide as the card, the fill meets the walls and sits inside,
           greys deep at the bottom (the biggest line) and lighter as they rise, each layer named inside itself. */}
       {(() => { const wq = (
-      <div className="neu-wq" role="img" aria-label={'Your budget ' + moneyText(mf, 'planned') + '; ' + moneyText(mf, 'expected') + ' expected; ' + moneyText(mf, 'spent') + ' spent. ' + [...sorted].reverse().map((b) => b.label + ' ' + formatMoney(b.est)).join(', ')} data-money-wq>
+      <div className="neu-wq" role="img" aria-label={'Your budget ' + moneyText(mf, 'planned') + '; ' + moneyText(mf, 'expected') + ' expected; ' + moneyText(mf, 'spent') + ' ' + MONEY_LABELS.spent + '. ' + [...sorted].reverse().map((b) => b.label + ' ' + formatMoney(b.est)).join(', ')} data-money-wq>
         <div className="neu-wq-in">
           {sorted.map((b, i) => {
             const h = Math.round(heights[i] * 10) / 10;

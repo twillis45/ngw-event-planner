@@ -83,6 +83,9 @@
    bright tone, booked the dim one, still estimated the tint, then what is left. */
 .gk.gk-v2 .partbar .spent { background: var(--steel-soft); }
 .gk.gk-v2 .partbar .booked { background: var(--steel); opacity: 1; }
+.gk.gk-v2 .partbar .notBooked { background: var(--money-not-booked); }
+/* "Not booked yet", between booked and the estimate's tint: one value, for this bar and the sheet's (.mbar and its key). */
+.gk.gk-v2 .partbar, .mbar, .mbar-key { --money-not-booked: color-mix(in srgb, var(--steel) 55%, var(--steel-tint)); }
 .gk.gk-v2 .partbar .estimated { background: var(--steel-tint); box-shadow: inset 0 0 0 1px var(--steel-soft); }
 
 /* The kit's page push (kit.css) reads its start offset from a variable, so the rail layout can make it a pure fade without a new animation name

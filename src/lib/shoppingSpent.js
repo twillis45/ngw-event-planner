@@ -60,7 +60,7 @@ export const pricedInItsDish = (it) => !!(it && it.pricedWith && it.locked == nu
 
 /** "$52 paid · about $59 still estimated" (words approved 12/29/2026): whichever of the two is there, in the surface's own money format. */
 export function paidEstimatedText(paid, estimated, fmt, allBought = false) {
-  return [paid > 0 ? `${fmt(paid)} ${MONEY_LABELS.spent}` : '', estimated > 0 ? `about ${fmt(Math.round(estimated))} ${allBought ? 'estimated' : 'still estimated'}` : ''].filter(Boolean).join(' · ');
+  return [paid > 0 ? `${fmt(paid)} ${MONEY_LABELS.spent}` : '', estimated > 0 ? `about ${fmt(Math.round(estimated))} ${allBought ? MONEY_LABELS.estimatedAll : MONEY_LABELS.estimated}` : ''].filter(Boolean).join(' · ');
 }
 
 /** The one phrase for ticked things with no price she paid: "1 price to add" / "3 prices to add"; '' for none (owner 12/26/2026). */
