@@ -732,8 +732,12 @@ export function draftHelperBrief(event, profile, opts = {}) {
 const GUEST_ALLERGEN = {
   peanut: 'nut', 'tree nuts': 'nut', milk: 'dairy', egg: 'egg', fish: 'fish',
   shellfish: 'shellfish', soy: 'soy', 'wheat / gluten': 'gluten', sesame: 'sesame',
+  // what the host types on a guest (the plan's own tag names, and "dairy")
+  dairy: 'dairy', 'nut allergy': 'nut', 'egg allergy': 'egg', 'soy allergy': 'soy',
+  'fish allergy': 'fish', 'sesame allergy': 'sesame', 'milk allergy': 'dairy',
 };
-const DIET_ALLERGEN = { 'Nut allergy': 'nut', Shellfish: 'shellfish', 'Egg allergy': 'egg', 'Soy allergy': 'soy' };
+const DIET_ALLERGEN = { 'Nut allergy': 'nut', Shellfish: 'shellfish', 'Egg allergy': 'egg', 'Soy allergy': 'soy',
+  'Fish allergy': 'fish', 'Sesame allergy': 'sesame', 'Milk allergy': 'dairy' };
 const joinAnd = (xs) => (xs.length <= 1 ? xs.join('')
   : xs.length === 2 ? `${xs[0]} and ${xs[1]}`
     : `${xs.slice(0, -1).join(', ')}, and ${xs[xs.length - 1]}`);

@@ -518,8 +518,12 @@ async def list_helper_confirmations(
 #     (?helper=CODE), which takes the answer: that page reads no answer from
 #     its address, so neither button answers by itself, and the email says so.
 _GUEST_ALLERGEN = {"peanut": "nut", "tree nuts": "nut", "milk": "dairy", "egg": "egg", "fish": "fish",
-                   "shellfish": "shellfish", "soy": "soy", "wheat / gluten": "gluten", "sesame": "sesame"}
-_DIET_ALLERGEN = {"Nut allergy": "nut", "Shellfish": "shellfish", "Egg allergy": "egg", "Soy allergy": "soy"}
+                   "shellfish": "shellfish", "soy": "soy", "wheat / gluten": "gluten", "sesame": "sesame",
+                   # what the host types on a guest (the plan's own tag names, and "dairy")
+                   "dairy": "dairy", "nut allergy": "nut", "egg allergy": "egg", "soy allergy": "soy",
+                   "fish allergy": "fish", "sesame allergy": "sesame", "milk allergy": "dairy"}
+_DIET_ALLERGEN = {"Nut allergy": "nut", "Shellfish": "shellfish", "Egg allergy": "egg", "Soy allergy": "soy",
+                  "Fish allergy": "fish", "Sesame allergy": "sesame", "Milk allergy": "dairy"}
 
 
 def _join_and(xs: list) -> str:
