@@ -128,6 +128,18 @@ for (const theme of ['light', 'dark']) {
   }
 }
 
+test('the flat look: the last mark stands clear of the day’s dot', async ({ page }) => {
+  await boot(page, { width: 390 });
+  await page.goto('?neu=0');
+  await settled(page);
+  const gaps = await page.locator('.board .pulse-track').first().evaluate((t) => {
+    const d = t.querySelector('.pulse-day').getBoundingClientRect();
+    return [...t.querySelectorAll('.pulse-mk')].map((m) => d.left - m.getBoundingClientRect().right);
+  });
+  expect(gaps.length, 'premise: the runway has marks').toBeGreaterThan(0);
+  expect(Math.min(...gaps)).toBeGreaterThanOrEqual(4);
+});
+
 // The drops' own animations, as the browser runs them.
 const drops = (page) => page.locator('[data-weather-alert] .wx-fall').evaluateAll((els) => els.map((e) => {
   const a = e.getAnimations()[0]; if (!a) return null;
