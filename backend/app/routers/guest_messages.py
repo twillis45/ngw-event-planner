@@ -600,7 +600,10 @@ async def stop_emails(token: str, request: Request):
     pool = await get_pool()
     async with pool.acquire() as conn:
         await conn.execute(
-            "update public.guest_threads set email_opt_in = false, guest_email = null where guest_token = $1", t)
+            # Every thread of that address on this event: two devices are two threads.
+            "update public.guest_threads t set email_opt_in = false, guest_email = null from public.guest_threads s"
+            " where s.guest_token = $1 and t.event_id = s.event_id"
+            " and (t.id = s.id or lower(t.guest_email) = lower(s.guest_email))", t)
     return HTMLResponse(_STOP_PAGE.format(
         title="You won't get these emails anymore",
         body="<p>Your host's answers still show on your invite.</p>"))
