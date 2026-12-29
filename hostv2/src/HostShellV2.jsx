@@ -27738,6 +27738,7 @@ export default function HostShellV2() {
                                     onBlur={(e) => {
                                       clearTimeout(rowTimer.current);
                                       if (!(rowDraft && rowDraft.id === it.id && commitBox(rowDraft.v) === false)) setRowDraft(null);
+                                      lineBefore.current = null;   // the held plan belongs to one visit to the box (Escape commits nothing)
                                       // Rows move only once she has left the boxes, never between one box and the next.
                                       if (!(e.relatedTarget && e.relatedTarget.matches('[data-row-paid]'))) setPaidTyping(false);
                                     }} />
@@ -27919,7 +27920,7 @@ export default function HostShellV2() {
                                   if (Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
                                   stepLine(dx < 0 ? 1 : -1);
                                 }}
-                                onBlur={commitPaid} />
+                                onBlur={() => { commitPaid(); lineBefore.current = null; }} />
 </>
                         );
                         const endsEl = real ? (
