@@ -5,7 +5,7 @@
 // a line she added (red: it deletes her own line). A trackpad's sideways
 // scroll arrives as a mouse/wheel, never as touch, so it never swipes.
 import { describe, it, expect } from 'vitest';
-import { swipeIntent, swipeOutcome, swipeLabel, SWIPE_COMMIT } from '../src/rowSwipe.js';
+import { swipeIntent, swipeOutcome, swipeLabel, swipeHint, SWIPE_COMMIT } from '../src/rowSwipe.js';
 
 describe('swipeIntent', () => {
   it('only a touch pointer swipes', () => {
@@ -29,10 +29,18 @@ describe('swipeOutcome', () => {
     expect(swipeOutcome({ dx: -SWIPE_COMMIT, pointerType: 'touch' }, plan, false)).toBe('skip');
     expect(swipeOutcome({ dx: -SWIPE_COMMIT, pointerType: 'touch' }, own, false)).toBe('remove');
   });
-  it('short of it, or not touch, nothing happens; a bought line does not re-buy', () => {
+  // Owner 12/29/2026 (eggs panel): the drag on a bought line said "Bought" and did nothing; right now takes it back.
+  it('short of it, or not touch, nothing happens; right on a bought line is Not bought', () => {
     expect(swipeOutcome({ dx: SWIPE_COMMIT - 1, pointerType: 'touch' }, plan, false)).toBeNull();
     expect(swipeOutcome({ dx: 200, pointerType: 'mouse' }, plan, false)).toBeNull();
-    expect(swipeOutcome({ dx: 200, pointerType: 'touch' }, plan, true)).toBeNull();
+    expect(swipeOutcome({ dx: SWIPE_COMMIT, pointerType: 'touch' }, plan, true)).toBe('unbought');
+  });
+});
+
+describe('swipeHint', () => {
+  it('says what left does on this line', () => {
+    expect(swipeHint()).toBe('Swipe right for bought, left to skip.');
+    expect(swipeHint({ added: true })).toBe('Swipe right for bought, left to remove.');
   });
 });
 
@@ -41,5 +49,6 @@ describe('swipeLabel', () => {
     expect(swipeLabel('right', { added: false })).toEqual({ text: 'Bought', tone: 'ok' });
     expect(swipeLabel('left', { added: false })).toEqual({ text: 'Skip', tone: 'muted' });
     expect(swipeLabel('left', { added: true })).toEqual({ text: 'Remove', tone: 'danger' });
+    expect(swipeLabel('right', { added: false }, true)).toEqual({ text: 'Not bought', tone: 'muted' });
   });
 });
