@@ -408,6 +408,12 @@ export const BRIEF_OTHER = 'Other allergy: ';
 export const BRIEF_HOST = 'Host allergy: ';
 export const BRIEF_ASK = BRIEF_OTHER + '?allergy';
 export const BRIEF_NOTE = BRIEF_OTHER + '?note';
+/** Typed counts the app cannot read and that say no allergy ("Mustard" alone): [key, count]. */
+export const hostFoodNotes = (event) => Object.entries((event && event.dietCounts) || {}).filter(([k, v]) => {
+  const w = normFull(k);
+  return !DIET_TAGS.includes(k) && Number(v) > 0 && !(allergyWordsIn(w) || namesAllergy(w)) && !/^(celiac|coeliac)$/.test(w)
+    && (dairyCtx(k) || !wholeUnderstood(k));
+});
 export function briefAllergyExtras(event) {
   const out = {};
   const add = (k, n = 1) => { out[k] = (out[k] || 0) + n; };
@@ -426,8 +432,8 @@ export function briefAllergyExtras(event) {
     const w = normFull(k);
     if (DIET_TAGS.includes(k) || !(Number(v) > 0)) continue;
     if (allergyWordsIn(w) || namesAllergy(w)) add(BRIEF_ASK, Math.floor(Number(v)));
-    else if (dairyCtx(k) || !wholeUnderstood(k)) add(BRIEF_NOTE, Math.floor(Number(v)));   // hostAllergyNames' rule: "Mustard" alone
   }
+  for (const [, v] of hostFoodNotes(event)) add(BRIEF_NOTE, Math.floor(Number(v)));   // hostAllergyNames' rule
   if (!(event && event.allergiesAskAgain)) {
     for (const c of allergyChoicesOf(event)) {
       if (counts[c] > 0) continue;

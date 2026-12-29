@@ -55,7 +55,7 @@ from ..db import get_pool
 from ..auth import require_planner
 from ..config import APP_BASE_URL
 from ..email_frame import clock12, frame, hue_for, paragraphs_html, when_fact, where_fact
-from ..outward import (BRIEF_ASK, _CELIAC_KEY, _other_allergies, _person_tags, allergy_choices_of, brief_allergy_extras, event_days, host_name_for, outward_refusal,
+from ..outward import (BRIEF_ASK, _CELIAC_KEY, _other_allergies, _person_tags, allergy_choices_of, brief_allergy_extras, event_days, host_food_notes, host_name_for, outward_refusal,
                        place_parts, real_host_name, time_line)
 from ..email_pictures import with_picture
 from ..emailer import send_thread_email
@@ -576,18 +576,30 @@ def helper_allergy_note(data: dict, asker: str = "me") -> str:
             words.add(word)
     ticks = [] if data.get("allergiesAskAgain") else allergy_choices_of(data)
     words.update(_DIET_ALLERGEN[c] for c in ticks if c in _DIET_ALLERGEN)
-    try:
-        celiac = float(dc.get("Celiac") or 0) > 0
-    except (TypeError, ValueError):
-        celiac = False
-    if celiac or "Celiac" in ticks:
+    # A count named "Celiac" is gluten, said once: it is no second allergy.
+    celiac_keys = {k for k in dc if re.fullmatch(r"\s*(celiac|coeliac)\s*", str(k), re.I)}
+    celiac = 0
+    for k in celiac_keys:
+        try:
+            celiac += float(dc.get(k) or 0)
+        except (TypeError, ValueError):
+            pass
+    counted += max(celiac, 0)
+    if celiac > 0 or "Celiac" in ticks:
         words.add("gluten")
     # One the words above cannot name is never left out in silence, nor named.
-    more = brief_allergy_extras(data).get(BRIEF_ASK, 0) > 0
+    rest = {k: v for k, v in dc.items() if k not in celiac_keys}
+    more = brief_allergy_extras({**data, "dietCounts": rest}).get(BRIEF_ASK, 0) > 0
+    # The host's own typed count the list cannot read is a food need, never an allergy.
+    need = not more and bool(host_food_notes(data))
     if not words:
-        return f"a guest has a food allergy, ask {asker} what to leave out" if more else ""
+        if more:
+            return f"a guest has a food allergy, ask {asker} what to leave out"
+        return f"a guest has a food need, ask {asker} before you make it" if need else ""
     people = max(guests_with, counted)
     note = f"keep it {_join_and([w + '-free' for w in sorted(words)])}, {'guests are' if people > 1 else 'a guest is'} allergic"
+    if need:
+        note += f"; there’s another food need too, ask {asker} before you make it"
     return note + (f"; there’s another allergy too, ask {asker} what to leave out" if more else "")
 
 

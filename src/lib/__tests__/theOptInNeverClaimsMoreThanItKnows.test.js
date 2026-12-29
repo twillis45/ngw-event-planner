@@ -2,6 +2,6 @@
 import { emailSavedLine } from '../api/guestMessages';
 
 test('an opt-in says only what is true with or without a stop; turning it off is saved', () => {
-  expect(emailSavedLine(true)).toBe('Answers show here, even if no email arrives.');
+  expect(emailSavedLine(true)).toBe('Saved. Answers always show here, even if no email arrives.');
   expect(emailSavedLine(false)).toBe('Saved.');
 });

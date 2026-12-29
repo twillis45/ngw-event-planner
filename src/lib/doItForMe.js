@@ -6,7 +6,7 @@
 // honoree, head count). An AI key can polish later; the honest baseline is here.
 
 import { eventClock, eventTimeLine } from './eventWhen';
-import { personNeeds, hostAllergyNames, CELIAC_TAG, allergyChoicesOf, briefAllergyExtras, BRIEF_ASK } from './dietRows';
+import { personNeeds, hostAllergyNames, CELIAC_TAG, allergyChoicesOf, briefAllergyExtras, hostFoodNotes, BRIEF_ASK } from './dietRows';
 import { isVendorBooked } from './workstreams';
 import { transportDecision } from './travelPlan';
 import { venueFor } from './venueFor';
@@ -768,13 +768,19 @@ export function helperAllergyNote(event) {
   }
   // The host's own ticks (a copied plan's wait for her word).
   if (!ev.allergiesAskAgain) for (const c of allergyChoicesOf(ev)) if (DIET_ALLERGEN[c]) words.add(DIET_ALLERGEN[c]);
-  if ((!ev.allergiesAskAgain && allergyChoicesOf(ev).includes('Celiac')) || Number(dc.Celiac) > 0) words.add('gluten');
+  // A count named "Celiac" is gluten, said once: it is no second allergy.
+  const celiacKey = (k) => /^\s*(celiac|coeliac)\s*$/i.test(k);
+  if ((!ev.allergiesAskAgain && allergyChoicesOf(ev).includes('Celiac')) || Object.entries(dc).some(([k, n]) => celiacKey(k) && Number(n) > 0)) words.add('gluten');
+  for (const [k, n] of Object.entries(dc)) if (celiacKey(k)) counted += Number(n) || 0;
   // One the words above cannot name is never left out in silence, and never named to the helper.
-  const more = briefAllergyExtras(ev)[BRIEF_ASK] > 0;
-  if (!words.size) return more ? 'a guest has a food allergy, ask me what to leave out' : '';
+  const rest = Object.fromEntries(Object.entries(dc).filter(([k]) => !celiacKey(k)));
+  const more = briefAllergyExtras({ ...ev, dietCounts: rest })[BRIEF_ASK] > 0;
+  // The host's own typed count the list cannot read is a food need, never called an allergy; guests' unread notes stay out.
+  const need = !more && hostFoodNotes(ev).length > 0;
+  if (!words.size) return more ? 'a guest has a food allergy, ask me what to leave out' : need ? 'a guest has a food need, ask me before you make it' : '';
   const people = Math.max(guestsWith, counted);
   const free = joinAnd([...words].sort().map((w) => `${w}-free`));
-  return `keep it ${free}, ${people > 1 ? 'guests are' : 'a guest is'} allergic${more ? '; there’s another allergy too, ask me what to leave out' : ''}`;
+  return `keep it ${free}, ${people > 1 ? 'guests are' : 'a guest is'} allergic${more ? '; there’s another allergy too, ask me what to leave out' : ''}${need ? '; there’s another food need too, ask me before you make it' : ''}`;
 }
 const CARRY = { hot: 'bring it hot, wrapped in towels', cold: 'bring it cold, in a cooler' };
 

@@ -272,14 +272,14 @@
   "expect": ""
  },
  {
-  "id": "a-typed-count-that-never-says-allergy-is-a-note",
+  "id": "a-typed-count-that-never-says-allergy-is-a-food-need",
   "event": {
    "dietCounts": {
     "Mustard": 2
    },
    "guests": []
   },
-  "expect": ""
+  "expect": "a guest has a food need, ask me before you make it"
  },
  {
   "id": "every-invite-chip-is-listed",
@@ -304,5 +304,85 @@
    ]
   },
   "expect": "keep it dairy-free, egg-free, fish-free, gluten-free, nut-free, sesame-free, shellfish-free, and soy-free, a guest is allergic"
+ },
+ {
+  "id": "a-food-need-after-a-listed-allergy",
+  "event": {
+   "dietCounts": {
+    "Mustard": 1
+   },
+   "guests": [
+    {
+     "id": "g0",
+     "name": "Guest 0",
+     "rsvp": "Yes",
+     "allergens": [
+      "Peanut"
+     ]
+    }
+   ]
+  },
+  "expect": "keep it nut-free, a guest is allergic; there’s another food need too, ask me before you make it"
+ },
+ {
+  "id": "another-allergy-covers-the-food-need",
+  "event": {
+   "dietCounts": {
+    "Mustard": 1
+   },
+   "guests": [
+    {
+     "id": "g0",
+     "name": "Guest 0",
+     "rsvp": "Yes",
+     "allergens": [
+      "Peanut",
+      "Kiwi"
+     ]
+    }
+   ]
+  },
+  "expect": "keep it nut-free, a guest is allergic; there’s another allergy too, ask me what to leave out"
+ },
+ {
+  "id": "unlisted-allergy-covers-the-food-need",
+  "event": {
+   "dietCounts": {
+    "Mustard": 1,
+    "Kiwi allergy": 1
+   },
+   "guests": []
+  },
+  "expect": "a guest has a food allergy, ask me what to leave out"
+ },
+ {
+  "id": "a-count-named-celiac-is-gluten-only",
+  "event": {
+   "dietCounts": {
+    "Celiac": 2
+   },
+   "guests": []
+  },
+  "expect": "keep it gluten-free, guests are allergic"
+ },
+ {
+  "id": "a-typed-diet-is-no-food-need",
+  "event": {
+   "dietCounts": {
+    "vegetarian": 2
+   },
+   "guests": []
+  },
+  "expect": ""
+ },
+ {
+  "id": "a-zero-typed-count-says-nothing",
+  "event": {
+   "dietCounts": {
+    "Mustard": 0
+   },
+   "guests": []
+  },
+  "expect": ""
  }
 ]
