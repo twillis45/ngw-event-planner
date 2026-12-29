@@ -151,15 +151,17 @@ test('the price says what it is: "est." until she types what she paid, then "you
   await expect(turkeyOpen(page).getByRole('button', { name: 'Clear what I paid' })).toBeVisible();
   await turkeyOpen(page).getByRole('button', { name: 'Close Turkey' }).click();
   await expect(turkeyRow(page).locator('.f-price')).toContainText(/\$42\.50\s*you paid/);
-  // And clearing it puts the estimate back.
+  // And clearing it puts the estimate back; the item stays ticked as bought (owner, 12/28/2026).
   await turkeyRow(page).getByRole('button', { name: /^Open Turkey/ }).click();
   await turkeyOpen(page).getByRole('button', { name: 'Clear what I paid' }).click();
   await settled(page);
   const back = await stored(page);
   expect((back.foodLocked || {}).p_turkey).toBeUndefined();
   expect((back.foodReal || {}).p_turkey).toBeUndefined();
+  expect((back.foodGot || {}).p_turkey).toBe(true);
   await turkeyOpen(page).getByRole('button', { name: 'Close Turkey' }).click();
-  await expect(turkeyRow(page).locator('.f-price')).toContainText(/about \$\d+ \(\$\d+–\$\d+\)\s*est\./); // the figure the totals count, then its range (budget audit J, 12/5/2026)
+  await expect(turkeyRow(page).locator('.f-price')).toHaveText(/^\$\d+ est\.\s*bought$/); // bought, no amount (owner 12/2, kept bought 12/28)
+  await expect(turkeyRow(page)).toHaveClass(/\bgot\b/);
 });
 
 const stubStore = (page) => Promise.all([

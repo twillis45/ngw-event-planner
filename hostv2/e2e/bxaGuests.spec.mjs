@@ -64,8 +64,8 @@ for (const vp of VIEWPORTS) test('Guests, replies beside updates and questions, 
     await expect(left.locator('[data-stat="Coming"] b')).toHaveText('4');
     await expect(left.locator('[data-stat="No reply"] b')).toHaveText('2');
     await expect(left.locator('[data-stat="Can’t"] b')).toHaveText('1');
-    // 12/18/2026 (tablet pair): the "Open" readout is the plate's own "5 seats open" line (12 planned, 7 named), said once; a readout is a key's height (statKey).
-    await expect(left.locator('[data-neu-g-counts], [data-gp-pane="replies"]').first()).toContainText('5 seats open');
+    // 12/18/2026 (tablet pair): the "Open" readout is the plate's own "5 seats open" line (12 planned, 7 named, 1 said no: a "no" frees its seat, owner 12/28/2026 "yes open"), said once; a readout is a key's height (statKey).
+    await expect(left.locator('[data-neu-g-counts], [data-gp-pane="replies"]').first()).toContainText('6 seats open');
     expect(await css(page, '[data-stat="No reply"]', 'minHeight')).toBe(px(TOK.size.statKey));
     // the arcs paint: the ring's gradient names the status tokens, never a colour of its own
     expect(await left.locator('.neu-gp-arcs').evaluate((el) => el.getAttribute('style'))).toMatch(/var\(--neu-status-done\)[\s\S]*var\(--neu-status-now\)/);

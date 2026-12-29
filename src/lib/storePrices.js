@@ -73,6 +73,9 @@ export const STORE_FAMILY_SHORT = 'Kroger-owned store';
 /** The teaching line: names the parent AND the banners a host would recognize. */
 export const STORE_FAMILY_TEACH = 'Kroger\'s two dozen banners — Harris Teeter, Ralphs, QFC, Fred Meyer and more';
 
+/** The line under "Check a store near you" on the shopping list, while typical prices show (owner, 12/28/2026). */
+export const STORE_CHECK_LINE = 'Kroger, Harris Teeter and more. Now showing typical prices.';
+
 export function isStorePricesConfigured() {
   return Boolean(BASE);
 }

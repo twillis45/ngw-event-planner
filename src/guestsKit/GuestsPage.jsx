@@ -10,6 +10,7 @@
 // Every change is built by lib/guestEdits, the same builders hostv2 saves, and
 // saved by the shell. What this step does not build yet (the invite, sending,
 // nudges, locking the count, updates) says so and opens the current app.
+import { lateChange } from '@app/lib/lateChange';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { typingIn } from './layout.js';
 import { escapeBelongsToField } from './escapeOwner.js';
@@ -21,7 +22,7 @@ import { detectCoupleNames } from '@app/lib/guestSplit';
 import { guestCountFor } from '@app/lib/guestCountFor';
 import { confirmedRsvpCovers } from '@app/lib/confirmedCovers';
 import { rsvpState } from '@app/lib/rsvp';
-import { guestTally } from '@app/lib/guestTally';
+import { guestTally, openSeats, rosterPeople } from '@app/lib/guestTally';
 import { activeReplyKey, shownGuests } from '@app/lib/guestReplyFilter';
 import { trimSelection, toggleId, selectAllIds, bulkMarkEdit, bulkRemoveEdit, bulkNudgeFor, nudgeLine, selectedNames, namesLine } from '@app/lib/guestBulk';
 import { lateInvite, guestRowTags, guestReachTag, findGuests, households, partyTotals, FIND_FROM, turnoutLine, notToldYet, couplesHint, replyByShown } from '@app/lib/guestRows';
@@ -56,6 +57,7 @@ import { useKitHost } from './kitHost.js';
 import { guestsHeadline } from '@app/lib/sectionHeadlines';
 import { sliceExtents } from '@app/lib/sliceFloor';
 import Sheet from './Sheet.jsx';
+import { PICK_ALL } from '../lib/pickAll.js';
 // Re-exported for the page's own tests, which read them from here.
 export { guestQuestions, answersLine };
 
@@ -70,9 +72,8 @@ const chevDown = <svg className="gk-chev" viewBox="0 0 24 24" aria-hidden="true"
 
 /** The headcount at a glance: each reply against the plan's number. */
 const SEAT_CAP = 12;
-function Headcount({ counts, of }) {
-  const named = counts.yes + counts.maybe + counts.pending + counts.no;
-  const open = Math.max(0, (of || 0) - named);
+export function Headcount({ counts, of, guests }) {
+  const open = openSeats(of, guests);
   const parts = [[counts.yes, 'coming'], [counts.maybe, 'maybe'], [counts.pending, 'no reply'], [counts.no, 'can’t make it']].filter(([n], k) => k === 0 || n > 0);
   const said = parts.map(([n, w]) => n + ' ' + w).join(', ') + (of ? ', of ' + of : '');
   // SAID ONCE (owner, 11/30/2026): the headline above already says who's
@@ -85,7 +86,7 @@ function Headcount({ counts, of }) {
     </div>
     {/* THE ROOM OF SEATS (canvas GI2; ?neu=1 only): one seat per person planned for (or named, if more), a filled seat is a yes, an empty one is still open. Twelve at most, then +N; the line under it keeps the true numbers. */}
     {(() => {
-      const total = Math.max(of || 0, named); const shown = Math.min(total, SEAT_CAP);
+      const total = Math.max(of || 0, rosterPeople(guests)); const shown = Math.min(total, SEAT_CAP);
       return total > 0 ? (
         <div className="seats" data-seats aria-hidden="true">
           {Array.from({ length: shown }, (_, k) => <i key={k} className={'seat ' + (k < counts.yes ? 'on' : 'off')} />)}
@@ -126,7 +127,7 @@ function Stepper({ value, onChange, label }) {
 
 function Rows({ items }) {
   // The current answer carries a checkmark (a single choice in a list, UX_12 §6).
-  return <div className="grp">{items.map(([label, fn, on]) => <button key={label} className="row gk-go" aria-current={on || undefined} onClick={fn}><span className="nm">{label}</span>{on ? <span className="check" aria-label="Chosen">✓</span> : chev}</button>)}</div>;
+  return <div className="grp" data-one-choice="">{items.map(([label, fn, on]) => <button key={label} className="row gk-go" aria-current={on || undefined} onClick={fn}><span className="nm">{label}</span>{on ? <span className="check" data-sel-mark="" aria-label="Chosen">✓</span> : chev}</button>)}</div>;
 }
 
 /** One question card. `count` is held by the page, because its answer is the bottom button. */
@@ -361,8 +362,9 @@ function Checklist({ label, items, on, onTap, onDone, back }) {
   return (<>
     <button className="link back" onClick={onDone}>‹ {back}</button>
     <h3 className="lbl">{label}</h3>
+    <p className="fine" data-pick-all>{PICK_ALL}</p>
     <div className="grp" role="group" aria-label={label}>
-      {items.map((x) => <button key={x} className="row gk-go" aria-pressed={set.includes(x)} onClick={() => onTap(x)}><span className="nm">{x}</span>{set.includes(x) ? <span className="check" aria-hidden="true">✓</span> : null}</button>)}
+      {items.map((x) => <button key={x} className="row gk-go" data-pick-many="" aria-pressed={set.includes(x)} onClick={() => onTap(x)}><span className="nm">{x}</span>{set.includes(x) ? <span className="check" data-sel-mark="" aria-hidden="true">✓</span> : null}</button>)}
     </div>
   </>);
 }
@@ -598,8 +600,8 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const [replyKey, setReplyKey] = useState(null); // the reply tile in force ('yes' | 'maybe' | 'pending' | 'no'); lib/guestReplyFilter
   const [open, setOpen] = useState(null);
   const [answers, setAnswers] = useState(false);
-  // openSheet 'nudge': hostv2's nudge door under ?parts=new (one invite path, 12/2/2026).
-  const [sheet, setSheet] = useState(() => (openSheet === 'nudge' ? 'nudge' : null)); // 'nudge' | 'lock' | 'add' | 'more' | 'import'
+  // openSheet 'nudge': hostv2's nudge door under ?parts=new (one invite path, 12/2/2026). 'lock': a count step she ticked (12/28/2026).
+  const [sheet, setSheet] = useState(() => (openSheet === 'nudge' || openSheet === 'lock' ? openSheet : null)); // 'nudge' | 'lock' | 'add' | 'more' | 'import'
   const [nudgeOnly, setNudgeOnly] = useState(null); // a guest id: the guest sheet's "Nudge Ava"
   const nudgeOne = (id) => { if (layout === 'phone') setOpen(null); setNudgeOnly(id); };
   // The one open group. undefined: not yet chosen (on an iPad split, the
@@ -651,6 +653,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   // (locking writes guestMode 'count', as hostv2's lock does).
   // The plan as the path reads it: one source, shared with hostv2 (lib/guestPath).
   const ps = guestPathState(ev, { waiting });
+  const change = lateChange(ev);   // the day, time or place moved since the invites (lib/lateChange)
   const head = guestsHeadline(ev);
   const { byName, locked, replyByPassed, toNudge, noReach, invited, replied } = ps;
 
@@ -873,7 +876,8 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       {path.steps.map(stepRow)}
       <button className="row gk-go step" data-step="updates" onClick={onUpdates}>
         <span className="mark" aria-hidden="true" /><span className="nm">Updates and questions</span>
-        {waiting > 0 && <span className="val warn" data-questions-waiting>{questionsWaitingLine(waiting)}</span>}{chev}
+        {waiting > 0 ? <span className="val warn" data-questions-waiting>{questionsWaitingLine(waiting)}</span>
+          : change && <span className="val warn" data-late-row>{change.short}</span>}{chev}
       </button>
     </div>
   );
@@ -961,7 +965,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const neuBundle = NeuBody ? { ask: askAside ? null : ask, find, setFind, replyKey: replyOn, setReplyKey, helpMap, helpOn, setHelpOn, row, selecting, selectAllEl,   // `row` is the list's own row (GuestRow, with its swipe): the depth look draws it under a reply filter, so there is one row
     inPair: pairShows, ev, save, ps, steps: path.steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest,
     text, setText, add: () => { const ed = addNamesEdit(ev, addLines, { splitCouples: true }); if (!ed) return; const split = addLines.some((l) => detectCoupleNames(guestLine(l).name)); if (save(ed)) { setText(''); setContact(''); setCouple(split ? { lines: addLines, before: guests } : null); } },
-    couple, coupleName: couple ? ((couple.lines || []).map((l) => guestLine(l).name).find((n) => detectCoupleNames(n)) || '') : '', preview: addPreviewNow, keepAsWritten, hint: couplesHint(ev), answersLine: answersLine(ev), openAnswers: () => setAnswers(true), onUpdates, waiting, onInvite, late: lateOut, onInviteLate, replyByDay, openLock: () => setSheet('lock'), inviteVal: ((path.steps.find((x) => x.k === 'invite') || {}).val) || '',
+    couple, coupleName: couple ? ((couple.lines || []).map((l) => guestLine(l).name).find((n) => detectCoupleNames(n)) || '') : '', preview: addPreviewNow, keepAsWritten, hint: couplesHint(ev), answersLine: answersLine(ev), openAnswers: () => setAnswers(true), onUpdates, waiting, change, onInvite, late: lateOut, onInviteLate, replyByDay, openLock: () => setSheet('lock'), inviteVal: ((path.steps.find((x) => x.k === 'invite') || {}).val) || '',
     canAdd: byName && !locked,
   } : null;
   // The sheets the + and ⋯ keys open. Their own element, so the pair look (whose Replies plate shows a summary, not the list) still
@@ -984,7 +988,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
             <button className="row gk-go" data-share-link onClick={shareLink}><span>Share the link</span>{chev}</button>
             {named > 0 && <button className="row gk-go" data-download onClick={download}><span>Download the list</span>{chev}</button>}
             <button className="row gk-go" role="switch" aria-checked={ev.hostAlerts !== false} data-alerts onClick={() => save(replyAlertsEdit(ev))}>
-              <span className="nm">Tell me when someone replies<small>By email and notifications, at most once an hour</small></span>
+              <span className="nm">Tell me when someone replies<small>By email and notifications, at most once an hour, or every 15 minutes on the day</small></span>
               <span className={'switch' + (ev.hostAlerts !== false ? ' on' : '')} aria-hidden="true" />
             </button>
           </div>)}
@@ -1029,7 +1033,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       {!NeuBody && qs.length > 0 && <div className="gk-card" data-question={qs[0]}><QuestionCard k={qs[0]} ev={ev} count={count} setCount={setCount} save={save} /></div>}
 
       {answers && <AnswersSheet ev={ev} save={save} onDone={() => setAnswers(false)} />}
-      {!NeuBody && named > 0 && byName && !qs.length && trackReplies && <Headcount counts={counts} of={locked || planned} />}
+      {!NeuBody && named > 0 && byName && !qs.length && trackReplies && <Headcount counts={counts} of={locked || planned} guests={ev.guests} />}
       {!NeuBody && named > 0 && byName && !qs.length && (() => {
         const t = partyTotals(guests);
         const bits = [t.plusOnes ? '+' + t.plusOnes + (t.plusOnes === 1 ? ' plus-one' : ' plus-ones') : '', t.kids ? t.kids + (t.kids === 1 ? ' kid' : ' kids') : ''].filter(Boolean);

@@ -14,6 +14,8 @@
 // one (`estimated`), never presented as paid; a typed price replaces it.
 // Unticking a line takes its figure back out. PURE.
 
+import { settleClaim } from './statusBasis';
+
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const mid = (lo, hi) => {
   const l = num(lo);
@@ -151,6 +153,46 @@ export function receiptLines(event, plan, opts) {
 export function paidQtyPatch(event, it, total) {
   const q = Number(it && it.qty);
   return q > 0 ? { foodPaidQty: { ...((event && event.foodPaidQty) || {}), [it.id]: { qty: q, total } } } : {};
+}
+
+// ── PAID IS BOUGHT (12/28/2026) ──────────────────────────────────────────────
+// An amount she paid is proof she bought it. THIS is the one typed-amount write:
+// the amount, its receipt mark and the tick, in one patch, so one Undo takes all
+// of it back. `it` is the line (or { id }); $0 is an amount.
+export function paidEdit(event, it, amount) {
+  const ev = event || {};
+  return {
+    ...claims(ev, [['shopLocked:' + it.id, amount], ['shopGot:' + it.id, true]]),
+    ...paidQtyPatch(ev, it, amount),
+  };
+}
+
+// Several of her words in one patch, each stored with what it rests on (lib/statusBasis settleClaim).
+const claims = (ev, list) => list.reduce((out, [fact, value]) => ({ ...out, ...settleClaim({ ...ev, ...out }, fact, value, 'host_claim') }), {});
+
+/** Tick or untick lines. A tick writes only the tick (bought at its estimate).
+ *  Unticking a line she priced by hand takes the amount out too; a line priced
+ *  from a saved receipt keeps its share (the receipt still lists it). */
+export function tickEdit(event, ids, on) {
+  const ev = event || {};
+  const real = ev.foodReal || {};
+  const typed = on ? [] : ids.filter((id) => real[id] === true && !paidFromReceipt(ev, id));
+  const patch = claims(ev, [...ids.map((id) => ['shopGot:' + id, !!on]), ...typed.map((id) => ['shopLocked:' + id, null])]);
+  if (!typed.length) return patch;
+  const paidQty = { ...(ev.foodPaidQty || {}) };
+  typed.forEach((id) => delete paidQty[id]);
+  return { ...patch, foodPaidQty: paidQty };
+}
+
+/** A plan saved before PAID IS BOUGHT: tick each paid line whose tick was never
+ *  set. A line she unticked (false) stays unticked. null when nothing to do. */
+export function repairPaidTicks(event) {
+  const ev = event || {};
+  const real = ev.foodReal || {};
+  const locked = ev.foodLocked || {};
+  const got = ev.foodGot || {};
+  const ids = Object.keys(real).filter((id) => real[id] === true && locked[id] != null && got[id] === undefined);
+  return ids.length ? tickEdit(ev, ids, true) : null;
 }
 
 /**

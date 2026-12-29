@@ -736,7 +736,8 @@ const closeOpenSheets = async (page) => {
 // whose label carries the plan's own name ("Your plans. This one: Ask Probe
 // Party" matched "Ask"), and the one a host can see when the label is twice
 // in the page (the sidebar's hidden copy matched first).
-const railRow = (page, name) => page.locator('.srail-row:not([data-shell-plan])', { hasText: name });
+// Settings is one row, at the sidebar's foot, under its short word (owner 12/28/2026: the second "Settings" left the list).
+const railRow = (page, name) => (String(name) === 'You & settings' ? page.locator('.srail-row[data-settings-key]') : page.locator('.srail-row:not([data-shell-plan])', { hasText: name }));
 const openRailRow = async (page, name, timeout) => {
   const rail = railRow(page, name);
   await closeOpenSheets(page);
@@ -1465,4 +1466,12 @@ export const installVisibleBox = () => {
     }
     return box;
   };
+};
+
+// THE SAMPLE, FROM THE FIRST SCREEN: "Explore a sample first", with the calm entry closed if it opens.
+export const exploreTheSample = async (page) => {
+  await page.getByText('Explore a sample first').first().click();
+  await expect(page.locator('[data-neu-calm]:visible, [data-shell-tabs]:visible, [data-shell-place="plan"]:visible').first()).toBeVisible();
+  await settled(page);
+  if (await page.locator('[data-neu-calm]').count()) { await page.keyboard.press('Escape'); await expect(page.locator('[data-neu-calm]')).toHaveCount(0); }
 };

@@ -20,6 +20,7 @@ import { getPlaybook, choiceShown, resolveAnsweredCopy, DESTINATION_VENDOR_CATEG
 import { isHeld, checkBeforeBooking } from './litPick';
 import { normalizeCategory } from './vendorAccountability/playbooks';
 import { isVendorBooked } from './workstreams';
+import { guestTally } from './guestTally';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const fmt = (n) => '$' + Math.round(Math.abs(n)).toLocaleString();
@@ -114,7 +115,7 @@ export function buildVendorPlan(event, opts = {}) {
   if (!categories.length) return { relevant: false, categories: [] };
 
   const guests = num(ev.guestCount) || num(ev.guestEstimate)
-    || (Array.isArray(ev.guests) ? ev.guests.filter(g => g && /^y/i.test(String(g.rsvp || ''))).length : 0);
+    || guestTally(ev).coming; // the people who said yes, not their rows
 
   const booked = Array.isArray(ev.vendors) ? ev.vendors.filter(Boolean) : [];
 

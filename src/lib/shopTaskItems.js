@@ -98,18 +98,7 @@ export function shopTickContradicted(event, task) {
   return covers.ids.some((id) => !got[id]);
 }
 
-// THE SHELL'S READ OF AN EVENT (one place, taskEngine stepIsDone's twin for the surfaces that read `row.done` themselves): a contradicted
-// tick reads open, and the row carries `_tickKept` so a write puts the host's stored tick back (restoreTicks) rather than saving the read.
-// What a surface reads for a tick the list contradicts. A read, never a write: restoreTicks drops it before anything is saved.
-const READS_OPEN = Object.freeze({ done: false });
-/** withDerivedDone(event) → the same event when no tick is contradicted, else a copy whose contradicted rows read done:false. */
-export function withDerivedDone(event) {
-  const tl = event && Array.isArray(event.timeline) ? event.timeline : null;
-  if (!tl || !tl.some((t) => t && t.done)) return event;
-  let any = false;
-  const rows = tl.map((t) => { if (shopTickContradicted(event, t)) { any = true; return { ...t, ...READS_OPEN, _tickKept: t }; } return t; });
-  return any ? { ...event, timeline: rows } : event;
-}
+// The write side of taskEngine.withDerivedDone, the shell's read of a contradicted tick (`_tickKept`).
 /** restoreTicks(timeline) → the timeline with every `_tickKept` row back to its stored tick (the write side of withDerivedDone). */
 export function restoreTicks(timeline) {
   if (!Array.isArray(timeline) || !timeline.some((t) => t && t._tickKept)) return timeline;

@@ -13,6 +13,7 @@ import { ceremonyName, CEREMONY_TIMING_CALL } from './knownFacts';
 // FEWER than remained, and the 30-day risk thresholds below fired a day early.
 import { daysUntil as daysToEvent, spanNights } from './dates';
 import { venueFor } from './venueFor';
+import { guestCountFor } from './guestCountFor';
 import { ASK_KINDS } from './heroAsk';
 import { budgetFor } from './budgetFor';
 import { lodgingIntel, lodgingKitchen, lodgingIsHeld } from './lodgingIntel';
@@ -21,6 +22,7 @@ import { eventSpanLabel, DATES_OWED } from './eventDates';
 import { isMilitaryRetirement, militaryRetirementContext, officialCeremonyAnswer } from './knowledge/militaryRetirement';
 import { SCHEDULE_WORD } from './scheduleWords';
 import { tripKind, isTripAsk, tripWord } from './tripCopy';
+import { guestTally } from './guestTally';
 
 // ─── ONE HEADCOUNT (host ruling "single points of truth", 2026-07-29) ───────
 // This file resolved the guest count in three places: once for the blockers
@@ -36,7 +38,7 @@ import { tripKind, isTripAsk, tripWord } from './tripCopy';
 // roster length (see HostHome's computation).
 export const resolveGuestCount = (event) => {
   const ev = event || {};
-  return Number(ev.guestCount) || Number(ev.guestEstimate) || (ev.guests && ev.guests.length) || 0;
+  return guestCountFor(ev).count || 0;
 };
 
 // ─── Card Contract ─────────────────────────────────────────────────────────
@@ -434,7 +436,7 @@ function assemblePlanningDomains(event, profile, foodPP) {
     if (guestCount > 0) {
       domains.push({
         type: 'guests',
-        data: { guestCount, rosterCount: (event.guests || []).filter(g => g && String(g.name || '').trim()).length, rsvpCount: (event.guests || []).filter(g => g && g.rsvp === 'Yes').length || 0 }
+        data: { guestCount, rosterCount: (event.guests || []).filter(g => g && String(g.name || '').trim()).length, rsvpCount: guestTally(event).coming || 0 }
       });
     }
   } catch {}
@@ -751,7 +753,7 @@ function deriveTopRisks(event, eventIdentity) {
   }
 
   // RULE: Large guest count + limited timeline
-  const guestCount = event.guestCount || (event.guests && event.guests.length) || 0;
+  const guestCount = guestCountFor(event).count || 0;
   const daysUntil = daysToEvent(event.date);
 
   if (guestCount > 100 && daysUntil !== null && daysUntil < 30) {

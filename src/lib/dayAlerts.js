@@ -21,6 +21,7 @@ import { taskIsOpenPastWindow } from './taskLead';
 import { notRepliedYet } from './rsvp';
 import { personNeeds } from './dietRows';
 import { doneOf } from './cueDone';
+import { guestTally } from './guestTally';
 
 // Time-string → minutes-since-midnight. Contract (exported so both shells and
 // tests read the same parser): 24-hour "HH:MM" → h*60+m; falsy input → null;
@@ -118,7 +119,7 @@ export function computeDayAlerts(event, opts = {}) {
   );
 
   // RSVPs still outstanding — headcount may shift (Figma B2 warning case).
-  const yesCount = (event.guests || []).filter(g => g.rsvp === 'Yes').length;
+  const yesCount = guestTally(event).coming; // people: one reply can be five
   const pendingRsvp = (event.guests || []).filter(g => g && g.name && (!g.rsvp || g.rsvp === 'Pending' || g.rsvp === 'Maybe')).length;
   if (isToday(event.date) && pendingRsvp > 0 && showsReplyTracking(event))
     push({ id: 'rsvp-pending', tier: 'warning', askKind: 'rsvp', headline: notRepliedYet(pendingRsvp), move: yesCount > 0 ? `Headcount may shift — text them, or plan for ${yesCount} to be safe.` : `Headcount may shift — text them so you can plan portions.`, navTo: 'Guests' });

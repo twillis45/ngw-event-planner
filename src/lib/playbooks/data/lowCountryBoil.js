@@ -61,7 +61,7 @@ const lowCountryBoil = {
   ],
 
   tasks: [
-    { id: 't_invite', target: 'invite', facts: ['invites-out'], milestoneId: 'lcb_invite', phase: 'guest', label: 'Invite folks; get a rough head count so you can size shrimp and the pot', when: 'T-8d' },
+    { id: 't_invite', target: 'invite', facts: [], milestoneId: 'lcb_invite', phase: 'guest', label: 'Invite folks; get a rough head count so you can size shrimp and the pot', when: 'T-8d' },
     { id: 't_gear', target: 'none', facts: [], milestoneId: 'lcb_gear_check', phase: 'logistics', label: 'Test-fire the burner, weigh/shake the propane tank, pick a level spot away from the house, find the boil basket and a long paddle', when: 'T-7d' },
     { id: 't_count', target: 'guests', facts: ['or:count-locked', 'everyone-replied'], milestoneId: 'lcb_headcount', phase: 'guest', label: 'Lock the count; plan ~0.5 lb shrimp + ~0.5 lb sausage + 1-2 red potatoes + 1-1.5 ears corn per adult', when: 'T-3d' },
     { id: 't_nonperish', target: 'list', facts: [], shopClock: true, milestoneId: 'lcb_shop_nonperish', phase: 'shopping', label: 'Old Bay/crab boil, smoked sausage, small red potatoes, corn, butter, lemons, cocktail sauce, hot sauce, drinks, ice, newspaper/kraft paper, cleanup', when: 'T-3d' },

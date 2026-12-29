@@ -25,7 +25,7 @@ export default function MessagePreview({ draft, subject, from, toEmail, toText, 
   const [as, setAs] = useState('email');
   const mail = inviteSubjectAndBody(draft, subject);
   const greet = toText && greetingName(toText.name) ? `Hi ${greetingName(toText.name)}, ` : '';
-  const sms = greet + textMessageBody(draft, subject);
+  const sms = greet + textMessageBody(draft, subject, from);
   const seg = smsSegments(sms);
   const pick = (v) => (e) => { e.preventDefault(); setAs(v); };
   const onKey = (e) => {

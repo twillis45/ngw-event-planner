@@ -7,7 +7,8 @@ without the host doing anything.
 
 NO DATE RULES LIVE HERE. The host's app computes the dated items with the same
 code as its Calendar view (lib/planCalendar) and saves them in the plan as
-`calendarFeed` while the feed is on. This route only formats that list as
+`calendarFeed` (and the day-of times as `calendarDay`, while the feed is on).
+This route only formats those lists as
 iCalendar (RFC 5545), so the feed can never disagree with the app. Like the
 family link, it shows the plan as last saved.
 
@@ -83,6 +84,28 @@ def _when_is_timed(it: dict) -> bool:
     return any(l.startswith("DTSTART:") for l in _when(it, date(2000, 1, 1)))
 
 
+def _day_row(data: dict, it: dict, name: str, stamp: str) -> list:
+    """One of the day's timed moments (`calendarDay`, src/lib/planCalendar
+    calendarDayItems): a start, and an alert `lead` minutes before it. No time,
+    no row. The id has no date in it, so a moved day or time moves the entry."""
+    try:
+        d = date.fromisoformat(str(it.get("date"))[:10])
+    except ValueError:
+        return []
+    label = str(it.get("label") or "").strip()[:300]
+    when = _when({"kind": "own", "start": it.get("start")}, d)
+    if not label or not when[0].startswith("DTSTART:"):
+        return []
+    lead = it.get("lead")
+    lead = lead if isinstance(lead, int) and not isinstance(lead, bool) and 0 < lead <= 24 * 60 else 0
+    return ["BEGIN:VEVENT",
+            "UID:" + _esc(f"{data.get('id') or 'event'}-day-{str(it.get('id') or label)[:120]}@ngw-plan"),
+            "DTSTAMP:" + stamp] + when + [
+            "SUMMARY:" + _esc(label), "DESCRIPTION:" + _esc(f"From your plan for {name}."), "TRANSP:TRANSPARENT",
+            "BEGIN:VALARM", "TRIGGER:" + (f"-PT{lead}M" if lead else "PT0M"), "ACTION:DISPLAY", "DESCRIPTION:" + _esc(label),
+            "END:VALARM", "END:VEVENT"]
+
+
 def feed_ics(data: dict, now: datetime | None = None) -> str:
     """The saved feed as an iCalendar document. PURE."""
     name = str(data.get("name") or "The event").strip()[:120]
@@ -117,6 +140,10 @@ def feed_ics(data: dict, now: datetime | None = None) -> str:
                   "DESCRIPTION:" + _esc(f"From your plan for {name}."),
                   "TRANSP:TRANSPARENT"] + _alarm(it) + [
                   "END:VEVENT"]
+    day = data.get("calendarDay") if isinstance(data.get("calendarDay"), list) else []
+    for it in day[:MAX_ITEMS]:
+        if isinstance(it, dict):
+            lines += _day_row(data, it, name, stamp)
     lines.append("END:VCALENDAR")
     return "\r\n".join(_fold(l) for l in lines) + "\r\n"
 

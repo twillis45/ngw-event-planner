@@ -34,6 +34,16 @@ const seed = (type, picks, extra) => {
 const step = (ev, taskId) => (ev.timeline || []).find((t) => t.id === `pbt-${ev.id}-${taskId}`);
 const plan = (ev) => eventPlan(ev, buildExperienceContext(ev, null, 1)) || {};
 
+// OWNER 12/27/2026: a step the app may finish is one whose record is EVERYTHING it asks. These name calls but ask more, so the
+// pick no longer closes them and her tick does (supersedes the 11/21 "the pick is the fact" for these six only).
+const ASKS_MORE = ['Bachelor Party:t_split', 'Bachelorette Party:t_costsplit', 'Friendsgiving:t_diet_route',
+  'Holiday Party:t_menu_lock', 'Thanksgiving Hosting:t_diet_route', 'Wedding:t_budget'];
+const afterThePick = (type, ev, t) => {
+  const more = ASKS_MORE.includes(`${type}:${t.id.slice(`pbt-${ev.id}-`.length)}`);
+  expect(timelineStepResolved(ev, t)).toBe(!more);
+  if (more) expect(timelineStepResolved(ev, { ...t, done: true })).toBe(true);
+};
+
 describe('Thanksgiving: who cooks', () => {
   test('PREMISE: unanswered, the step is late and leads as a catch-up', () => {
     const ev = seed('Thanksgiving Hosting');
@@ -96,7 +106,7 @@ describe('every step that names a call', () => {
     const ev = seed(type, picks);
     const t = step(ev, taskId);
     expect(t).toBeTruthy();
-    expect(timelineStepResolved(ev, t)).toBe(true);
+    afterThePick(type, ev, t);
     // One call of two answered is not the step.
     // The count here is the app's typical, not hers: a count she gave answers
     // Wedding's guest-count call by itself (nothingKnownIsAskedAgain.test.js).
@@ -146,7 +156,7 @@ const splitCase = (type, picks, callId, callLabel, doId, doLabel) => {
     const ev = seed(type, picks, NO_BUDGET);
     const t = step(ev, callId);
     expect(t && t.task).toBe(callLabel);
-    expect(timelineStepResolved(ev, t)).toBe(true);
+    afterThePick(type, ev, t);
   });
   test('the action stays open until it is ticked, on the old milestone and due date', () => {
     const ev = seed(type, picks, NO_BUDGET);
@@ -192,11 +202,11 @@ describe('Bachelor: the step is the call, so it is linked and not split', () => 
     const ev = seed('Bachelor Party', {}, NO_BUDGET);
     expect(timelineStepResolved(ev, step(ev, 't_split'))).toBe(false);
   });
-  test('agreeing the cap and the split clears on the pick', () => {
+  test('agreeing the cap and the split does not finish the step, since the groom line is more than the pick', () => {
     const ev = seed('Bachelor Party', { costsplit: first('Bachelor Party', 'costsplit') }, NO_BUDGET);
     const t = step(ev, 't_split');
     expect(t.task).toBe('Agree the budget cap + cost-split method; groom is comped');
-    expect(timelineStepResolved(ev, t)).toBe(true);
+    afterThePick('Bachelor Party', ev, t);
   });
 });
 
@@ -273,8 +283,8 @@ describe.each([
     const ev = seed(type, {}, NO_BUDGET);
     expect(timelineStepResolved(ev, step(ev, id))).toBe(false);
   });
-  test('the pick clears it', () => {
+  test('after the pick', () => {
     const ev = seed(type, { [dec]: pick(type, dec) }, NO_BUDGET);
-    expect(timelineStepResolved(ev, step(ev, id))).toBe(true);
+    afterThePick(type, ev, step(ev, id));
   });
 });

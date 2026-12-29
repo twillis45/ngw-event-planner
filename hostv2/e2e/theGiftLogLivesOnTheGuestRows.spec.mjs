@@ -27,7 +27,7 @@ const EVENT = {
 };
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
 
-test('the gift rows open the log on the guest rows, and the log checks them off', async ({ page }) => {
+test('the gift rows open the log on the guest rows, and the log checks off the mailed row', async ({ page }) => {
   await page.addInitScript((ev) => {
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');
@@ -72,13 +72,13 @@ test('the gift rows open the log on the guest rows, and the log checks them off'
   // existing .mini pair, held by tapTargets / mobileTapFloor).
   for (const el of await log.locator('input').all()) expect((await el.boundingBox()).height).toBeGreaterThanOrEqual(44);
 
-  // Both rows are on the log now.
+  // Both gifts are on the log. Owner 12/27/2026: the cash row also asks her to put the money away, so only her tick closes it.
   await openSectionByName(page, 'Your checklist');
   await sheetSettled(page);
   await openAllPhases(page);
-  for (const lead of ['Record the cash and gift cards', 'Add the gifts that arrived by mail']) {
-    await expect(partSurface(page).locator('.frow').filter({ hasText: lead })).toHaveClass(/\bgot\b/);
-  }
+  await expect(partSurface(page).locator('.frow').filter({ hasText: 'Add the gifts that arrived by mail' })).toHaveClass(/\bgot\b/);
+  // Open, so it leads: the cash step is the "Up next" card, not a finished row.
+  await expect(partSurface(page).locator('[data-up-next]')).toContainText('Record the cash and gift cards');
 });
 
 test('the thank-you note names the gift', async ({ page }) => {
@@ -97,7 +97,10 @@ test('the thank-you note names the gift', async ({ page }) => {
   await openSectionByName(page, 'Your checklist');
   await sheetSettled(page);
   await (await checklistStepAction(page, 'Log gifts and cash')).click();
-  await page.getByRole('button', { name: 'Write the thank-yous' }).click();   // the one door (owner E1)
+  // The log page first: the checklist behind it carries the same words on its rows until it has left.
+  await expect(page.locator('[data-gift-log]')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Write the thank-yous' })).toHaveCount(1);   // the one door (owner E1)
+  await page.getByRole('button', { name: 'Write the thank-yous' }).click();
   await sheetSettled(page);
   await expect(partSurface(page)).toContainText('thank you for the Spa day voucher');
 });

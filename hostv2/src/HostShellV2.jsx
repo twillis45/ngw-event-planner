@@ -16,6 +16,7 @@ const paneTitle = (view) => (SHELL_TABS.find(([id]) => id === view) || [null, ''
 // the production engines: eventPlan() (CommandCenter.jsx), identityStatement()
 // (lib/eventIdentity), real sample events, real budget + run-of-show data.
 // Nothing invented — where data is missing, the UI says so.
+import { PICK_ALL } from './pickAll.js';
 import { reportFailure, recordPassFunnel } from '@app/lib/failureTelemetry';
 import { createVoice, speechCtor, voiceProblem, UNSUPPORTED } from '@app/lib/voiceInput';
 import { Fragment, useMemo, useState, useEffect, useLayoutEffect, useRef, useCallback, useSyncExternalStore, cloneElement, createElement } from 'react';
@@ -81,13 +82,15 @@ import { questionFrom, normalizeAsk } from '@app/lib/askVoice'; // the final ask
 import { askFitProps, keepHyphenatedWhole } from './askSize.js'; // the headline's size fits its column and the screen, one place (owner 12/15/2026)
 import { showsReplyTracking } from '@app/lib/guestMode';
 import { rsvpHasResponded, notRepliedYet } from '@app/lib/rsvp';
-import { suggestRainPlan, guestRainMessage, weatherImpactByEventPhase, rainAwareSummary, rainPlanStatus, rainPlanOptions, weatherLogistics, isWeatherConfigured, geocodeVenue, getEventWeatherSpan, forecastLine, skyKind, guestTravelMessage, arrivalWeather, dayWeather } from '@app/lib/weather';
+import { suggestRainPlan, guestRainMessage, weatherImpactByEventPhase, rainAwareSummary, weatherAlertWords, rainPlanStatus, rainPlanOptions, weatherLogistics, isWeatherConfigured, geocodeVenue, getEventWeatherSpan, forecastLine, skyKind, guestTravelMessage, arrivalWeather, dayWeather } from '@app/lib/weather';
 import { weatherGlyph } from './weatherGlyphs';
+import WeatherAlert from './WeatherAlert.jsx';
 import { playMessageChime, notifyMessageArrival, setMessageSoundMuted, primeMessageSound } from '@app/lib/notificationSound';
 import { inviteRecipients, inviteSubjectAndBody, greetingName } from '@app/lib/inviteBatch';
 import { nudgeRecipients, nudgeCount, markNudged, nudgeRowLine, nudgeDeliveryFor, nudgeTextBody, wasInvited, NUDGE_GAP_DAYS } from '@app/lib/replyNudge';
 import { LINK_PLACEHOLDER, savedInviteDraft, withLink, lineChange, swapPageLine, textMessageBody, sentSnapshot, draftStatus, plainText, sentRecipients, saveDraftEdit } from '@app/lib/inviteMessageDraft';
 import { inviteGaps } from '@app/lib/inviteGaps';
+import { withToldFacts, lateChangeToast } from '@app/lib/lateChange';
 import { inviteCardModel } from '@app/lib/inviteCard';
 import { inviteCardFor } from './inviteCardSend.js';
 import { PICTURE_WORDS } from '@app/lib/invitePicture';
@@ -127,7 +130,7 @@ function rankReasonForV2(row) {
 // for the first playbook to use one of those words. The surface now reads the engine.
 import { buildTravelPlan, nextLodgingStatus, LODGING_STATUS_LABEL, rideStatusOf, nextRideStatus, rideFieldsFor, RIDE_STATUS_LABEL, arrivalClusters } from '@app/lib/travelPlan';
 import { dropAt, hotOnly } from './seatNameDrag.jsx';
-import { buildSeatingPlan, seatingClaim, assignGuestToTable, unassignGuest, autoAssignByGroup, spreadKeepingHouseholds, renameTable, clampTableCount, tableCountBasis, MEAL_SHORT } from '@app/lib/seatingPlan';
+import { buildSeatingPlan, seatingClaim, seatsFor, assignGuestToTable, unassignGuest, autoAssignByGroup, spreadKeepingHouseholds, renameTable, clampTableCount, tableCountBasis, MEAL_SHORT } from '@app/lib/seatingPlan';
 import { costSharingSummary } from '@app/lib/costSharing';
 import { answerPlanQuestion } from '@app/lib/askPlan';
 import { askExchange, appendAskExchange, attachBroaderLook } from '@app/lib/askHistory';
@@ -223,7 +226,7 @@ import { setLesson, getLesson, vendorMemoryFor, summarizeVendorMemory } from '@a
 import { purgeStaleOutbox, readEventRsvps, isRsvpApiConfigured, checkRsvpCapability } from '@app/lib/api/rsvp';
 import { deleteAccount, isAccountDeletionAvailable } from '@app/lib/api/account';
 import { sendRecipients } from '@app/lib/invitesOut';
-import { invitesOut, timelineStepResolved, checklistProgress, TRIP_DETAILS_DRAFT } from '@app/lib/taskEngine';
+import { invitesOut, timelineStepResolved, checklistProgress, withDerivedDone, TRIP_DETAILS_DRAFT } from '@app/lib/taskEngine';
 import Papa from 'papaparse';
 import QRCode from 'qrcode';
 import { PLATFORMS, toCSV, COLUMNS, exportFileSlug } from '@app/lib/csvParsers';
@@ -235,7 +238,7 @@ import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending, mealsNotPricedLine } from '@app/lib/hostSpending';
 import { whatMoved, whatMovedLine, movesHeadcount } from '@app/lib/whatMoved';
-import { shoppingSpent, shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped, paidQtyPatch } from '@app/lib/shoppingSpent';
+import { shoppingSpent, paidEdit, tickEdit, repairPaidTicks, shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped, paidQtyPatch } from '@app/lib/shoppingSpent';
 import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan, vendorBalance, vendorPaid } from '@app/lib/vendorMoney';
@@ -243,6 +246,7 @@ import { itemKind } from '@app/lib/itemKind';
 import { packsToCover, storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
 import { guestCountFor, lockedHeadcount } from '@app/lib/guestCountFor';
+import { guestTally, rosterPeople } from '@app/lib/guestTally';
 import { bringRowFor } from '@app/lib/bringRows';
 import { plusOneCount, plusOneLabel } from '@app/lib/plusOneCount';
 import { serviceStyle } from '@app/lib/serviceStyle';
@@ -377,7 +381,7 @@ import { swipeIntent, swipeOutcome, swipeLabel } from './rowSwipe';
 import './shoppingList.css';
 import './neu-pop.css';
 import './neu-wc.css';
-import { isStorePricesConfigured, nearbyStores, parsePlace, storePrices, STORE_FAMILY, STORE_FAMILY_SHORT, STORE_FAMILY_TEACH } from '@app/lib/storePrices';
+import { isStorePricesConfigured, STORE_CHECK_LINE, nearbyStores, parsePlace, storePrices, STORE_FAMILY, STORE_FAMILY_SHORT, STORE_FAMILY_TEACH } from '@app/lib/storePrices';
 import { quickAccountabilityForVendor, inferPromisesFromVendor, promiseNeedsHost } from '@app/lib/vendorAccountability/derive';
 import { deriveVendorPromiseConflicts } from '@app/lib/vendorAccountability/conflicts';
 import { conflictsToActionItems, deriveResolution } from '@app/lib/vendorAccountability/actionItems';
@@ -482,7 +486,7 @@ import { planPartsProgress, planPartsLine, planPartsCount, planPartsOpenName, pl
 import WhatsCountedParts, { WhatsCountedOwn } from './WhatsCountedParts.jsx';
 import { planRunway, planRunwayLine } from '@app/lib/planRunway';
 import { calmerOrder, applyOrder, onTrackLine, tightLine } from '@app/lib/calmerOrder';
-import { shopRunFor, withDerivedDone, restoreTicks } from '@app/lib/shopTaskItems';
+import { shopRunFor, restoreTicks } from '@app/lib/shopTaskItems';
 import { linesLeftToBuy } from '@app/lib/itemCounts';
 import { isVenueVendor } from '@app/lib/partPaths';
 import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, estNote } from '@app/lib/moneyFigures';
@@ -753,7 +757,7 @@ const kidsTotal = (gs) => (gs || []).reduce((t, g) => t + (Number(g && g.kids) |
 // ENGINE precedence (guestCountResolved): the CONFIRMED count wins, then the
 // estimate, then the roster. (Audit fix: V2 wrote guestCount from the
 // confirm-count panel but never read it back — tiles kept the old estimate.)
-const guestNumber = e => Number(e.guestCount) || Number(e.guestEstimate) || (e.guests || []).length || 0;
+const guestNumber = e => guestCountFor(e).count || 0;
 
 const DOMAIN_LENS = { guests: 'Guests', budget: 'Budget', food: 'Food', vendors: 'Vendors', date: 'Plan', start: 'Guests' };
 
@@ -1151,7 +1155,7 @@ function AddressField({ value, onChange, onPick, onEnter, placeholder, ariaLabel
     setSugs(r.sugs); setFailed(r.failed); setEmpty(!!r.empty);
   };
   return (
-    <div data-lookup-row={sugs.length > 0 || failed || empty ? '' : undefined} style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 'var(--sp-2)', flex: 1, ...style }}>
+    <div data-pick-field data-lookup-row={sugs.length > 0 || failed || empty ? '' : undefined} style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 'var(--sp-2)', flex: 1, ...style }}>
         <input className={className || 'field'} style={{ flex: 1, minWidth: 0, ...inputStyle }} value={value} placeholder={placeholder}
           aria-label={ariaLabel} autoComplete="off"
           onChange={e => { picked.current = null; clear(); onChange(e.target.value); }}
@@ -1495,6 +1499,13 @@ function reserveToastLine(el) {
     sc = sc.parentElement;
   }
   if (!sc || sc === document.body || sc === document.documentElement) return;
+  // While she types in a row's Paid box (owner 12/28/2026) that row holds still: it moves only as far as the toast would cover it.
+  const typing = document.activeElement;
+  if (typing && typing.matches('[data-row-paid]') && sc.contains(typing)) {
+    const over = typing.closest('.frow').getBoundingClientRect().bottom - sc.getBoundingClientRect().bottom;
+    if (over > 0) sc.scrollTop += Math.ceil(over);
+    return;
+  }
   sc.scrollTop += r.height;
   const edge = sc.getBoundingClientRect().bottom;
   let more = 0;
@@ -1520,6 +1531,9 @@ const VENDOR_SOURCE_TAB = { booking: 'status', communication: 'status', logistic
 const foodOpenSel = (id) => (id == null ? '[data-food-open]' : '[data-food-open="' + String(id).replace(/"/g, '\\"') + '"]');
 // Its store links, where "Shop the list" lands (owner 12/25/2026, "there is no way to look up prices").
 const priceLinksSel = (id) => foodOpenSel(id) + ' [data-retailer]';
+
+// The screen's keys a turn gives focus back to.
+const HELD_KEYS = '.board[data-shell-view="next"] button, [data-shell-cta] button';
 
 export default function HostShellV2() {
   const [bootDraft] = useState(readCreateDraft);
@@ -1808,16 +1822,13 @@ export default function HostShellV2() {
   // ONE FLAG for "the Next step's panel is drawn under or beside the question": the sidebar shell. Read by the dn spot, the ribbon strip, the Then cap (three rows) and the panel's Calls row.
   const nextPanel = shellSide;
   const shortSide = shellSide && navMode === 'short-rail';
-  // On the iPad (1024-1279) the sidebar is the menu, so the pane's header draws
-  // no ☰ beside it (live check 12/4/2026, theIpadPaneSaysWhatItShows). From
-  // 1280 the ☰ stays: the Menu sheet is pinned there (theShellListsWearTheFrame).
-  const sideIsTheMenu = shellSide && bp !== 'desktop';
   // ONE MENU PER LAYOUT (owner 12/4/2026: "Fixes have to be systematic"). Every
   // board header's ☰ (Next step, Your plan, The Day, After) reads this one flag:
   // it is drawn only where nothing else on screen is the menu. The tall header
-  // (phone tabs or pill, the tall iPad's bar) and the iPad's sidebar are.
+  // (phone tabs or pill, the tall iPad's bar) and the sidebar are, at every width
+  // (owner 12/28/2026, "Sidebar only": from 1280 the ☰ repeated the sidebar).
   // Where it is not drawn, the header keeps its Sample line on its own.
-  const headerMenu = !ttHead && !sideIsTheMenu;
+  const headerMenu = !ttHead && !shellSide;
   const shellOn = shellTabs || shellSide || shellPane;
   useEffect(() => {
     if (splash === 'up') {
@@ -3743,6 +3754,24 @@ export default function HostShellV2() {
   }, [stage]);
   // A turn of the phone keeps her place (keepPlaceOnTurn.js).
   useEffect(() => (appRef.current ? keepPlaceOnTurn(appRef.current) : undefined), [stage]);
+  // AND HER FOCUS (iPad walk, 12/28/2026). The main key changes home with the layout (the pane's bar upright, under its question
+  // sideways: toShellCta), so a turn removes the focused button and builds it again, and focus fell to the page body. Remember the
+  // button she is on; when its home changes and focus fell, give it back to the new one. Focus she moved herself stays where she put it.
+  const heldKey = useRef('');
+  useEffect(() => {
+    const inKeys = (t) => !!(t && t.matches && t.matches(HELD_KEYS));
+    const onIn = (e) => { heldKey.current = inKeys(e.target) ? e.target.textContent : ''; };
+    // Left by her own hand: still on the page a moment later. A button removed by the layout is gone by then.
+    const onOut = (e) => { const t = e.target; if (!e.relatedTarget) queueMicrotask(() => { if (t.isConnected && document.activeElement !== t) heldKey.current = ''; }); };
+    document.addEventListener('focusin', onIn); document.addEventListener('focusout', onOut);
+    return () => { document.removeEventListener('focusin', onIn); document.removeEventListener('focusout', onOut); };
+  }, []);
+  useLayoutEffect(() => {
+    if (!heldKey.current || (document.activeElement && document.activeElement !== document.body)) return;
+    const key = [...document.querySelectorAll(HELD_KEYS)]
+      .find((b) => b.textContent === heldKey.current && b.getClientRects().length);
+    if (key) focusKeepScroll(key);
+  }, [shellPane, shellCtaSlot]);
   // WHAT SITS ABOVE THE FIRST SCREEN, MEASURED. The phone's first screen ends at
   // the fold just above the pill (owner ruling 7, 11/23/2026), and every first
   // screen with a pull handle keeps it in view under a weather alert (owner
@@ -3766,6 +3795,11 @@ export default function HostShellV2() {
   // moving to another line puts THAT line's own price in the box, never the one just left.
   const paidTimer = useRef(null);
   const paidSwipe = useRef(null);
+  // A typed amount ticks its line; the list and the next-item order hold still until she leaves the item (12/28/2026).
+  const paidHold = useRef(new Set());
+  const [paidTyping, setPaidTyping] = useState(false); // a row's Paid box has the focus
+  const [rowDraft, setRowDraft] = useState(null);      // { id, v }: what is being typed in it
+  const rowTimer = useRef(null);
   const openLineWithItsPrice = (id) => {
     clearTimeout(paidTimer.current);
     const nx = ((foodPlan && foodPlan.list) || []).find((x) => x && x.id === id);
@@ -6847,7 +6881,9 @@ export default function HostShellV2() {
   // Beside the sidebar the weather is a band IN the plan column, above the board (owner 12/16/2026: the fixed pill
   // sat over the plan's own text); on the tall header it rides the date line. One slot each, never over the content.
   const [deskWxSlot, setDeskWxSlot] = useState(null);
-  const placeWx = (el) => { const slot = ttHead ? ttWxSlot : deskWxSlot; return slot ? createPortal(el, slot) : null; };
+  // The upright iPad's header is not drawn on Next step (neu-pane.css), so its alert has a slot of its own over the question.
+  const [paneWxSlot, setPaneWxSlot] = useState(null);
+  const placeWx = (el) => { const slot = quietPane ? paneWxSlot : ttHead ? ttWxSlot : deskWxSlot; return slot ? createPortal(el, slot) : null; };
   // THE RIBBON (owner, 11/22/2026): the plan-parts ledger the chips and the
   // .eprog strips read, plus which open part the hero question is about.
   const tallRibbon = ttHead ? planRibbon(phaseCues, askMode ? queue[0] : null) : null;
@@ -6923,6 +6959,17 @@ export default function HostShellV2() {
   // THE FOUR TABS (?shell=new, phone): places, never actions. Next step and
   // Your plan are the Plan stage's two views; The Day and After are stages.
   const shellView = stage === 'plan' ? planView : stage;
+  // THE HELD KEY IS THE ONE SHE IS ON NOW (iPad walk, 12/28/2026). Answering can keep her on the same button with the next step's
+  // words ("Go with buffet" became "Go with baked egg dish", no new focus event), so read it after every render. And it belongs to
+  // its question: once hers is answered and focus fell, a later turn must not focus the next one's key of the same name.
+  const askShown = String(heroAskText || '') + '|' + shellView;
+  const heldAsk = useRef(askShown);
+  useLayoutEffect(() => {
+    const a = document.activeElement;
+    if (a && a.matches && a.matches(HELD_KEYS)) heldKey.current = a.textContent;
+    else if (heldAsk.current !== askShown) heldKey.current = '';
+    heldAsk.current = askShown;
+  });
   // EACH PLACE NAMES ITSELF IN THE TAB TITLE (reviewer 12/12: Your plan kept the ask's title, "How much do you want to spend?", and After and
   // The Day wore the bare brand). Declared after the ask's title effect above so it wins for the three places that are not the ask.
   const shellPlaceName = shellTabs || quietPane ? (SHELL_TABS.find((t) => t[0] === shellView) || [])[1] : null;
@@ -8190,10 +8237,11 @@ export default function HostShellV2() {
     // back to the needs-a-seat list in the same write, never invisible.
     let gs = event.guests || [];
     const bumped = gs.filter(g => g && Number(g.table) > next);
+    const chairs = bumped.reduce((n, g) => n + seatsFor(g), 0); // people, not rows
     bumped.forEach(g => { gs = unassignGuest(gs, g.id); });
     patchEvent({ tables: next, ...(bumped.length ? { guests: gs } : {}) },
       next + (next === 1 ? ' table' : ' tables') + ' now'
-      + (bumped.length ? ' — ' + bumped.length + (bumped.length === 1 ? ' person needs' : ' people need') + ' a seat again' : '') + '.');
+      + (chairs ? ' — ' + chairs + (chairs === 1 ? ' person needs' : ' people need') + ' a seat again' : '') + '.');
   };
   // KEEP OUR ESTIMATE AS HERS (owner notes, 12/5/2026, D4): "3 tables · our
   // estimate" had only − and +, so the Tables step could not finish without
@@ -9258,9 +9306,18 @@ export default function HostShellV2() {
   // nothing; its message counts what is still open the way the checklist does.
   const toggleTask = (i) => {
     const ed = stepToggleEdit(event, i, foodPlan && foodPlan.list);
-    if (!ed) return;
+    if (!ed) return false;
+    // The tick could not close it: the lock, or the answer it asks for, opens instead and nothing is written (owner, 12/28/2026). True
+    // tells a sheet that closes itself after a tick to leave what just opened alone.
+    if (ed.open) {
+      if (ed.open.call) setSheet((s) => ({ kind: 'decisions', focus: ed.open.call, from: s }));
+      else if (ed.open !== 'lock') routeSheet(ed.open);
+      else setSheet((s) => ({ ...(guestsKitOn ? { kind: 'guests-kit', page: 'guests', open: 'lock' } : { kind: 'guests', focus: 'entry' }), from: s && s.kind !== 'guests-kit' ? s : (s && s.from) || null }));
+      return true;
+    }
     checkingRef.current = true;
     try { patchEvent(ed.patch, ed.msg); } finally { checkingRef.current = false; }
+    return false;
   };
 
   // No timeline yet → draft one from the playbook's REAL task list, honoring
@@ -10141,8 +10198,7 @@ export default function HostShellV2() {
     const n = Math.max(0, roundCurrency(parseFloat(v)));
     const isReal = it.locked != null && (event.foodReal || {})[it.id] === true;
     if (isReal && n === Number(it.locked)) return;
-    patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id), ...paidQtyPatch(event, it, n) },
-      (it.short || it.item) + ' — paid ' + fmt(n) + '.');
+    patchEvent(paidEdit(event, it, n), (it.short || it.item) + ' — paid ' + fmt(n) + '.');
   };
   // The bought lines a host can say a price for: hers to buy, priced, not a part
   // priced with its dish.
@@ -10316,7 +10372,7 @@ export default function HostShellV2() {
     let ns = null;
     try { ns = hostSpending({ ...event, foodGot: next }, foodPP.priceFactor).spent; } catch { ns = null; }
     const priceNote = cur ? '' : (isFirm ? ' (' + fmt(cost) + ')' : ' (~' + fmt(cost) + ' est.)');
-    patchEvent({ foodGot: next },
+    patchEvent(tickEdit(event, [it.id], !cur),
       (cur ? 'Put back ' : 'Bought ') + (it.short || it.item) + priceNote + (ns !== null ? ' — spent is now ' + fmt(ns) + '.' : '.'));
   };
   // Ported from App.js's guessFoodCategory (~10549-10559): auto-categorize a
@@ -11278,6 +11334,8 @@ export default function HostShellV2() {
     return () => { live = false; };
   }, [eventId, event && event._cohostOf]); // eslint-disable-line react-hooks/exhaustive-deps
   const patchEvent = (obj, msg, opts) => {
+    // A new day, time or place with the invites out keeps what guests were told (lib/lateChange).
+    obj = withToldFacts(event, obj);
     // The host's stored tick is never rewritten by what a surface read (withDerivedDone).
     if (obj && obj.timeline) obj = { ...obj, timeline: restoreTicks(obj.timeline) };
     // GENERIC UNDO (build-map #8): patchEvent is the ONE write path every edit
@@ -11318,6 +11376,7 @@ export default function HostShellV2() {
         if (line) msg = msg + ' ' + line;
       } catch { /* the receipt stays as it was */ }
     }
+    if (msg) { const late = lateChangeToast(event, obj); if (late) msg = msg + ' ' + late; }
     // Any write that is not itself undoable ends the chain: what follows it does not follow her edit.
     if (!undoable && !(opts && opts.keepsUndo)) lastUndoRef.current = null;
     let result;
@@ -11452,6 +11511,12 @@ export default function HostShellV2() {
     }
     return { ok: true };
   };
+  // A plan saved before PAID IS BOUGHT (12/28/2026): tick the lines she paid for, once, on load. No line, no Undo.
+  useEffect(() => {
+    if (noPlanYet || (event && event._cohostOf)) return;
+    const fix = repairPaidTicks(event);
+    if (fix) patchEvent(fix, null, { noUndo: true });
+  }, [eventId, noPlanYet, event && event.foodReal, event && event.foodGot]);
   patchLatestRef.current = { patchEvent, eventId, event };
 
   // ── Guest replies land here. TWO sources, ONE merge (the ORIGINAL's
@@ -12240,7 +12305,7 @@ export default function HostShellV2() {
                 // Answering the ask advances the loop (W14b): the engine stops
                 // generating this action once guestCount is set, but the session
                 // mark makes the roll immediate, same as every decision settle.
-                const ed = lockHeadcountEdit(guestN);
+                const ed = lockHeadcountEdit(guestN, event);
                 settleAndSetDown(a && a.id ? a.id : null, () => patchEvent(ed.patch, ed.msg));
               }}>{guestN > 0 ? 'Lock ' + guestN + ' in' : LOCK_COUNT_WAITING}</button>
               <WhyOff id="why-lock-count" off={guestN <= 0}>{LOCK_COUNT_WHY}</WhyOff>
@@ -12279,10 +12344,11 @@ export default function HostShellV2() {
       const _ad = (() => { try { return ((playbookFoodPlan(event) || {}).choices || []).find((c) => c && c.id === 'allergies') || null; } catch { return null; } })();
       return (
         <div data-allergy-editor style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' }}>
+          {_ad && <p className="v-meta" data-pick-all style={{ margin: 0 }}>{PICK_ALL}</p>}
           {_ad && (
             <div className="chips" role="group" aria-label="Allergies">
               {(_ad.options || []).map((opt) => (
-                <button key={opt} className="chip" aria-pressed={answerList(_ad.chosen).includes(opt)}
+                <button key={opt} className="chip" data-pick-many="" aria-pressed={answerList(_ad.chosen).includes(opt)}
                   onClick={() => { const patch = settleChoicePatch(event, _ad.id, opt, 'host', _ad); patchEvent(patch, _ad.label + ': ' + (answerText(patch.foodChoices[_ad.id]) || 'nothing yet') + ' — noted.'); }}>{opt}</button>
               ))}
             </div>
@@ -12376,7 +12442,7 @@ export default function HostShellV2() {
         return (
           <div className="chips hc-row">
             <span className="chip" aria-pressed="true" style={{ pointerEvents: 'none' }}>Confirmed at {confirmedAt}</span>
-            <button className="chip" onClick={() => { const ed = reopenCountEdit(); patchEvent(ed.patch, ed.msg); }}>Reopen the count</button>
+            <button className="chip" onClick={() => { const ed = reopenCountEdit(event); patchEvent(ed.patch, ed.msg); }}>Reopen the count</button>
             <button className="chip" onClick={() => { patchEvent(modeEdit('list').patch, 'Switched to a guest list — the roster drives the count now.'); setSheet({ kind: 'guests' }); }}>Switch to a guest list</button>
           </div>
         );
@@ -12387,8 +12453,8 @@ export default function HostShellV2() {
       const litCount = lit ? litCountPick(yes, planned, { replied: repliedN, hers: hersN }) : null;
       // The keys, in the order they read; the lit one stands FIRST in the column (UX_12 §1.2), the quiet ones under it.
       const keys = [
-        ...(yes > 0 ? [['yes', 'Set it at ' + yes + ' — ' + countYesWords({ replied: repliedN, hers: hersN }), () => { const ed = lockCountEdit(yes, 'yes'); patchEvent(ed.patch, ed.msg); }]] : []),
-        ...(planned > 0 && planned !== yes ? [['planned', 'Set it at ' + planned + ' — as planned', () => { const ed = lockCountEdit(planned, 'planned'); patchEvent(ed.patch, ed.msg); }]] : []),
+        ...(yes > 0 ? [['yes', 'Set it at ' + yes + ' — ' + countYesWords({ replied: repliedN, hers: hersN }), () => { const ed = lockCountEdit(yes, 'yes', event); patchEvent(ed.patch, ed.msg); }]] : []),
+        ...(planned > 0 && planned !== yes ? [['planned', 'Set it at ' + planned + ' — as planned', () => { const ed = lockCountEdit(planned, 'planned', event); patchEvent(ed.patch, ed.msg); }]] : []),
         ['list', 'Check the list first', () => setSheet({ kind: 'guests' })],
       ].sort((x, y) => (y[0] === litCount) - (x[0] === litCount));
       return (
@@ -13953,6 +14019,90 @@ export default function HostShellV2() {
     canRoute: (r) => { try { const x = resolveRoute(r); return !!(x && refDoorRow(x.kind)); } catch { return false; } },
     routeLabel: (r) => { try { return (refDoorRow(resolveRoute(r).kind) || {}).label || ''; } catch { return ''; } }, openRoute: (r) => routeSheet(r),
   };
+  // The weather's details, opened in place under either drawing of the alert.
+  const travelBody = () => (
+            <div className="wx-body">
+              <p className="wx-headline">{travelWx.headline}</p>
+              {forecastLine(dayWx) && <p className="grounding wx-line-g" style={{ margin: 'var(--sp-1) 0 0' }}>{weatherGlyph(travelWx.glyph)}{forecastLine(dayWx)}.</p>}
+              <p className="grounding" style={{ margin: 'var(--sp-2) 0 0' }}>{travelWx.advice}</p>
+              <div className="actions-row" style={{ marginTop: 10 }}>
+                <button className="cta" data-wx-travel-note onClick={() => { setWxOpen(false); try { openDraft('Weather note to guests', guestTravelMessage(event, travelWx)); } catch { toast('Couldn’t draft the note.'); } }}>Draft a note to guests</button>
+              </div>
+              <p className="grounding" style={{ marginTop: 10 }}>Live forecast for {vf.city || vf.name}.</p>
+            </div>
+  );
+  const impactBody = () => (
+            <div className="wx-body">
+              <p className="wx-headline">{(wx._sample ? 'Sample forecast · ' : '') + rainAwareSummary(wxImpact.headline, rainPlanStatus(event).hasPlan)}</p>
+              {wxImpact.confidence === 'daily' && <p className="grounding" style={{ margin: 'var(--sp-1) 0 0' }}>Hourly timing isn’t available yet — we won’t guess when it will hit.</p>}
+              {wx.rainWindow && <p className="grounding" style={{ margin: 'var(--sp-1) 0 0' }}>Rain looks most likely {wx.rainWindow.label} — {wx._sample ? 'sample timing for this preview, not a live read' : wxImpact.confidence === 'hourly' ? 'from the hour-by-hour read' : 'timing is a day-level read'}.</p>}
+              {/* WEATHER-IMPACT-1 (queue item 4): the engine's per-phase rows,
+                  not a hand-built summary — each names its own moment. */}
+              {(wxImpact.affectedPhases || []).slice(0, 3).map(ph => (
+                <p key={ph.phase || ph.label} className="grounding" style={{ margin: '6px 0 0' }}>
+                  <strong style={{ color: 'var(--ink-soft)' }}>{ph.label || ph.phase}</strong>{ph.summary ? ' — ' + ph.summary : ''}
+                </p>
+              ))}
+              {/* SPAN ROWS (P1 "weather range"): one line per remaining event day,
+                  real forecast only — liveWxSpan is null for single-day events,
+                  samples, and past days, so this renders exactly when a multi-day
+                  event has 2+ forecastable days. Data straight off each row's
+                  classifier result; no invented aggregation. */}
+              {liveWxSpan && (() => {
+                // The single worst day gets the marker (tie → earliest); marking
+                // every high day would dilute "sharpest" into noise.
+                const rank = { clear: 0, low: 1, medium: 2, high: 3 };
+                const sharpest = liveWxSpan.reduce((a, b) => ((rank[b.risk] || 0) > (rank[a.risk] || 0) ? b : a), liveWxSpan[0]);
+                return (
+                  <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--line-soft)' }}>
+                    {liveWxSpan.map(dr => {
+                      const wd = (() => { try { return new Date(dr.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); } catch { return dr.date; } })();
+                      const cond = String(dr.conditions || '').replace(/^./, c => c.toUpperCase());
+                      return (
+                        <p key={dr.date} className="grounding" style={{ margin: '4px 0 0' }}>
+                          <strong style={{ color: 'var(--ink-soft)' }}>Day {dr.dayIndex} · {wd}</strong>
+                          {' — '}{cond || 'Forecast'}, {dr.precipitation}% rain · {dr.temp.min}°–{dr.temp.max}°F
+                          {dr === sharpest && (rank[dr.risk] || 0) >= 2 ? ' · sharpest day' : ''}
+                        </p>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
+              <div className="actions-row" style={{ marginTop: 10 }}>
+                {/* CTAs follow the ENGINE's prompts, not a local guess */}
+                {(wxImpact.shouldPromptRainPlan || !rainPlanStatus(event).hasPlan) && (
+                  <button className="cta" onClick={() => { setWxOpen(false); setSheet({ kind: 'rain' }); }}>
+                    {rainPlanStatus(event).hasPlan ? 'Review the backup' : 'Add a rain backup'}
+                  </button>
+                )}
+                {!wxImpact.shouldPromptRainPlan && rainPlanStatus(event).hasPlan && (
+                  <button className="cta" onClick={() => { setWxOpen(false); setSheet({ kind: 'rain' }); }}>Review the backup</button>
+                )}
+                {(wxImpact.shouldPromptGuestUpdate || rainPlanStatus(event).hasPlan) && (
+                  <button className="mini" onClick={() => { setWxOpen(false); try { openDraft('Rain note to guests', guestRainMessage(event, wx)); } catch { toast('Couldn’t draft the note.'); } }}>
+                    {wxImpact.shouldPromptGuestUpdate ? 'Draft guest note' : 'Guest note'}
+                  </button>
+                )}
+                {/* The engine's parking phase carries its own CTA + route — render it
+                    (the panel used to NAME "Parking & arrival" with no way to act;
+                    audit 2026-07-22 residual). Lands on the Space sheet's parking row
+                    with the note editor open, via the resolver's place-note branch. */}
+                {(() => {
+                  const pk = (wxImpact.affectedPhases || []).find(ph => ph && ph.route && ph.route.focusField === 'parking-notes');
+                  if (!pk) return null;
+                  return (
+                    <button className="mini" onClick={() => { setWxOpen(false); if (!routeSheet(pk.route)) setSheet({ kind: 'space', focus: 'parking' }); }}>
+                      {String(event.parkingNotes || '').trim() ? 'Parking note' : 'Add a parking note'}
+                    </button>
+                  );
+                })()}
+              </div>
+              {wx._sample
+                ? <p className="grounding" style={{ marginTop: 10 }}>Sample forecast for this preview — live weather turns on with the API key.</p>
+                : <p className="grounding" style={{ marginTop: 10 }}>Live forecast for {vf.city || vf.name}.</p>}
+            </div>
+  );
   return (
     <RefDoors.Provider value={refDoors}>
     <div className={['stagewrap', stageMode].filter(Boolean).join(' ')}
@@ -13963,6 +14113,8 @@ export default function HostShellV2() {
       data-shellmenu={shellPane ? (shellMenu ? '1' : '0') : undefined}
       onAnimationEnd={holdRise}
       data-plain={elegantMode ? undefined : '1'}
+      /* something stands over the board (the opening screen, the calm entry): weather glyphs wait for it (neu.css) */
+      data-cover={splash !== 'gone' || (neuMode && calmOpen && !isPast && stage === 'plan' && event && event.date) ? '' : undefined}
       data-neu={neuMode ? '1' : undefined}
       data-neu-light={neuMode && theme === 'light' ? '1' : undefined}
       data-parts-beside={partsBeside || undefined}>
@@ -14132,14 +14284,15 @@ export default function HostShellV2() {
                   {quietPane ? <><span>Plan parts</span>{partsStands && <span className="srail-n">{planPartsCount(shellRibbon)}</span>}<Glyph name="chevron" size={12} /></> : deskSide ? 'Your plan' : 'Your plan · ' + shellHandledLine()}
                 </button>
               ) : <div className="shelf-label srail-t">{g.title}</div>}
+              {/* The sidebar's foot carries SIDEBAR_DOORS, so no row here says them again (owner 12/28/2026, "remove the repeats"). */}
               {railTiles ? tileGroups.map((tg, ti) => (
                 <Fragment key={tg.title}>
                   {ti > 0 && <div className="shelf-label srail-t srail-gt" data-plan-group>{tg.heading}</div>}
-                  {tg.doors.map(tileDoor)}
+                  {tg.doors.filter((d) => !SIDEBAR_DOORS.includes(d.k)).map(tileDoor)}
                 </Fragment>
               )) : (<>
               {shellOn && gi === 0 && shellLooseParts().map((p) => railPart(p))}
-              {g.rows.map((r) => railRow(r))}
+              {g.rows.filter((r) => !SIDEBAR_DOORS.includes(r.k)).map((r) => railRow(r))}
               </>)}
               {railTiles && gi === 0 && present.size > 0 && (
                 <div className="srail-legend" data-plan-legend role="group" aria-label="What the lights mean">
@@ -14171,12 +14324,12 @@ export default function HostShellV2() {
               <span className="srail-l">Search</span>
             </button>
             </>)}
-            <button className="srail-row" data-shell-row={shellOn ? '' : undefined} aria-label="Feeling stuck?" title="Feeling stuck?" onClick={() => { setShellMenu(false); setSheet({ kind: 'help' }); }}>
+            <button className={'srail-row' + (sheet && sheet.kind === 'help' ? ' on' : '')} aria-current={sheet && sheet.kind === 'help' ? 'page' : undefined} data-shell-row={shellOn ? '' : undefined} aria-label="Feeling stuck?" title="Feeling stuck?" onClick={() => { setShellMenu(false); setSheet({ kind: 'help' }); }}>
               {sectionIcon('help')}
               <span className="srail-l">Feeling stuck?</span>
             </button>
             {/* Settings, one tap (owner 12/13: the header's "You and settings" lives in an app bar this shell hides, so Settings was reachable only through Search). */}
-            <button className="srail-row" data-settings-key data-shell-row={shellOn ? '' : undefined} aria-label="Settings" title="Settings" onClick={() => { setShellMenu(false); setSheet({ kind: 'settings' }); }}>
+            <button className={'srail-row' + (sheet && sheet.kind === 'settings' ? ' on' : '')} aria-current={sheet && sheet.kind === 'settings' ? 'page' : undefined} data-settings-key data-shell-row={shellOn ? '' : undefined} aria-label="Settings" title="Settings" onClick={() => { setShellMenu(false); setSheet({ kind: 'settings' }); }}>
               {sectionIcon('settings')}
               <span className="srail-l">Settings</span>
             </button>
@@ -14505,6 +14658,7 @@ export default function HostShellV2() {
 
           {/* ══════════ PLAN ══════════ */}
           {stage === 'plan' && !ttHead && <div className="wx-band" ref={setDeskWxSlot} />}
+          {stage === 'plan' && quietPane && shellView === 'next' && <div className="wx-band wx-pane" ref={setPaneWxSlot} />}
           {stage === 'plan' && (
             /* `.board` scopes the one-lit-button rule (styles.css, ".board >
                :not(.hero) .cta"): outside the hero, the board's buttons are soft. */
@@ -19371,6 +19525,7 @@ export default function HostShellV2() {
                                 </span>
                                 <Glyph name="chevron" size={12} className="fstat-chev" style={{ transform: 'rotate(90deg)' }} />
                               </button>
+                              {canChange && isMultiDecision(r) && <p className="v-meta" data-pick-all style={{ margin: 'var(--sp-2) 0 0' }}>{PICK_ALL}</p>}
                               {canChange && (
                                 <div className="chips-compact" style={{ display: 'flex', flexWrap: 'wrap', gap: 7, margin: '10px 0 0' }}>
                                   {opts.options.map(opt => (
@@ -19379,7 +19534,7 @@ export default function HostShellV2() {
                                     // (2026-09-18). Equality reads false for every chip the
                                     // moment the answer becomes a list, and the host loses
                                     // sight of what they have already recorded.
-                                    <button key={opt} className="chip"
+                                    <button key={opt} className="chip" data-pick-many={isMultiDecision(r) ? '' : undefined}
                                       aria-pressed={isMultiDecision(r)
                                         ? answerList(opts.chosen).includes(opt)
                                         : opts.chosen === opt}
@@ -20789,16 +20944,17 @@ export default function HostShellV2() {
                                       A link on its own carries no name or price, so I’m looking each one up now.
                                     </p>
                                   )}
+                                  <p className="v-meta" data-pick-all style={{ margin: '0 0 var(--sp-1)' }}>{PICK_ALL}</p>
                                   <ul className="req-list">
                                     {staged.ranked.slice(0, STAGED_SHOWN).map((c) => (
                                       <li key={c.url}>
-                                        <button type="button" className="req-row" aria-pressed={staged.pick.has(c.url)}
+                                        <button type="button" className="req-row" data-pick-many="" aria-pressed={staged.pick.has(c.url)}
                                           onClick={() => setLodgeStaged((s) => {
                                             const pick = new Set(s.pick);
                                             if (pick.has(c.url)) pick.delete(c.url); else pick.add(c.url);
                                             return { ...s, pick };
                                           })}>
-                                          <span className="req-tick" aria-hidden="true"
+                                          <span className="req-tick" data-sel-mark="" aria-hidden="true"
                                             style={staged.pick.has(c.url) ? undefined : { color: 'var(--faint)' }}>
                                             {staged.pick.has(c.url) ? '✓' : '○'}
                                           </span>
@@ -23340,12 +23496,12 @@ export default function HostShellV2() {
                     {stores.map((x) => (
                       <button key={x.store} type="button" className="navrow sl-row" role="radio" aria-checked={store === x.store} data-run-pick={x.store}
                         onClick={() => setShopRun((r) => ({ ...r, store: x.store }))}>
-                        <span className="nr-l">{x.store}</span><span className="nr-r">{x.left} left{store === x.store ? <Glyph name="tick" /> : null}</span>
+                        <span className="nr-l">{x.store}</span><span className="nr-r">{x.left} left{store === x.store ? <span data-sel-mark=""><Glyph name="tick" /></span> : null}</span>
                       </button>
                     ))}
                     <button type="button" className="navrow sl-row" role="radio" aria-checked={store === null} data-run-pick="whole"
                       onClick={() => setShopRun((r) => ({ ...r, store: null }))}>
-                      <span className="nr-l">Whole list</span><span className="nr-r">{runLines(lines, event, null).length} left{store === null ? <Glyph name="tick" /> : null}</span>
+                      <span className="nr-l">Whole list</span><span className="nr-r">{runLines(lines, event, null).length} left{store === null ? <span data-sel-mark=""><Glyph name="tick" /></span> : null}</span>
                     </button>
                   </div>
                   <div className="nr-cap">Who it goes to</div>
@@ -23353,12 +23509,12 @@ export default function HostShellV2() {
                     {people.map((h) => (
                       <button key={h.id} type="button" className="navrow sl-row" role="radio" aria-checked={shopRun.helper === h.id} data-run-helper={h.id}
                         onClick={() => setShopRun((r) => ({ ...r, helper: h.id }))}>
-                        <span className="nr-l">{h.name}</span><span className="nr-r">{shopRun.helper === h.id ? <Glyph name="tick" /> : (h.role || '')}</span>
+                        <span className="nr-l">{h.name}</span><span className="nr-r">{shopRun.helper === h.id ? <span data-sel-mark=""><Glyph name="tick" /></span> : (h.role || '')}</span>
                       </button>
                     ))}
                     <button type="button" className="navrow sl-row" role="radio" aria-checked={!who} data-run-helper="anyone"
                       onClick={() => setShopRun((r) => ({ ...r, helper: null }))}>
-                      <span className="nr-l">{people.length ? 'Someone else' : 'Anyone you choose'}</span><span className="nr-r">{!who ? <Glyph name="tick" /> : 'you pick in Messages'}</span>
+                      <span className="nr-l">{people.length ? 'Someone else' : 'Anyone you choose'}</span><span className="nr-r">{!who ? <span data-sel-mark=""><Glyph name="tick" /></span> : 'you pick in Messages'}</span>
                     </button>
                   </div>
                   <p className="grounding" data-run-summary>
@@ -23388,12 +23544,12 @@ export default function HostShellV2() {
                   <button type="button" className="navrow sl-row" role="radio" aria-checked={!priceStore} data-price-opt="typical"
                     onClick={() => { setPriceStore(null); setPriceIdx(null); setStorePicker(null); closeSheet(); }}>
                     <span className="nr-l">Typical prices</span>
-                    <span className="nr-r">{!priceStore ? '✓' : 'the plan’s estimates'}</span>
+                    <span className="nr-r">{!priceStore ? <span data-sel-mark="">✓</span> : 'the plan’s estimates'}</span>
                   </button>
                   <button type="button" className="navrow sl-row" role="radio" aria-checked={!!priceStore} data-price-opt="store"
                     onClick={() => { if (!priceStore && !storePicker) setStorePicker({ zip: areaOf(venueFor(event)), stores: [], busy: false, reason: null }); }}>
                     <span className="nr-l">A store near you</span>
-                    <span className="nr-r">{priceStore ? '✓ ' + priceStore.name : ''}</span>
+                    <span className="nr-r">{priceStore ? <><span data-sel-mark="">✓ </span>{priceStore.name}</> : ''}</span>
                   </button>
                 </div>
                 {!noKitchen && (
@@ -25107,7 +25263,7 @@ export default function HostShellV2() {
                 </div>
                 <button className="si-link" onClick={() => setSheet((sh) => ({ ...sh, mode: 'save', heading: null, title: 'Invite message' }))}>Edit the message</button>
                 <InviteToTheList guests={event.guests} told={guestToldMap(event)} recipients={sendRecipients(event)}
-                  textBody={textMessageBody(shownDraft(), inviteSubject)}
+                  textBody={textMessageBody(shownDraft(), inviteSubject, hostNameFor(event, profile))}
                   canEmail={isCommApiConfigured() && !!session} disabled={noLink}
                   sendOne={sendInviteTo} onReached={reachInvite} onUndo={undoReach} onLead={setDraftListLead} onNotYet={closeSheet} />
               </>
@@ -25331,7 +25487,7 @@ export default function HostShellV2() {
                     service took it (lib/appEmail), never "Sent". */}
                 {sheet.sendsInvite && mode !== 'copy' && (
                   <InviteToTheList guests={event.guests} told={guestToldMap(event)} recipients={sendRecipients(event)}
-                    textBody={textMessageBody(shownDraft(), inviteSubject)}
+                    textBody={textMessageBody(shownDraft(), inviteSubject, hostNameFor(event, profile))}
                     canEmail={isCommApiConfigured() && !!session} disabled={noLink}
                     sendOne={sendInviteTo} onReached={reachInvite} onUndo={undoReach} onLead={setDraftListLead} />
                 )}
@@ -26605,6 +26761,7 @@ export default function HostShellV2() {
                       return (
                         <div key={d.id} className={(isNext ? 'choice-next' : '') + (isAllergy ? ' dm-allergy' : '') || undefined} {...(isAllergy ? { 'data-allergy-decision': true } : {})} style={{ marginBottom: 'var(--sp-3)' }}>
                           <div className="f-name" style={{ marginBottom: 6 }}>{d.label}</div>
+                          {isMultiDecision(d) && <p className="v-meta" data-pick-all style={{ margin: '0 0 var(--sp-1)' }}>{PICK_ALL}</p>}
                           {/* THE DIETARY DECISION IN TWO GROUPS (owner, 12/12/2026): meal
                               types, then allergies and restrictions, each its own control. */}
                           {(isDietary ? (() => { const sp = splitDietaryOptions(d.options); return [['Meal types', sp.meal], ['Other diets', sp.diet], ['Allergies', sp.allergy]].filter(([, o]) => o.length); })() : [[null, d.options || []]]).map(([groupLabel, groupOpts]) => (
@@ -26612,7 +26769,7 @@ export default function HostShellV2() {
                           {groupLabel && <div className="v-meta dm-group">{groupLabel}</div>}
                           <div className="chips">
                             {groupOpts.map(opt => (
-                              <button key={opt} className="chip"
+                              <button key={opt} className="chip" data-pick-many={isMultiDecision(d) ? '' : undefined}
                                 aria-pressed={isMultiDecision(d)
                                   ? answerList(d.chosen).includes(opt)
                                   : (d.chosen || d.default) === opt}
@@ -26860,7 +27017,10 @@ export default function HostShellV2() {
                     ? (
                       <button type="button" className="mini neu-prices" data-price-change aria-haspopup="dialog"
                         onClick={() => setSheet((prev) => ({ kind: 'shop-prices', from: prev }))}>
-                        {priceStore ? priceStore.name : 'Typical prices'}<Glyph name="caret" className="neu-caret" />
+                        {/* SAYS WHAT IT DOES (owner, 12/28/2026 "Build shopping"; the 12/5 ruling on the depth look). Same picker. */}
+                        {priceStore ? <>{priceStore.name}<Glyph name="caret" className="neu-caret" /></> : (
+                          <><span className="neu-pc-t"><b>Check a store near you</b><small>{STORE_CHECK_LINE}</small></span><Glyph name="chevron" size={12} /></>
+                        )}
                       </button>
                     )
                     : neuMode ? null : <span>The list</span>}
@@ -27094,12 +27254,14 @@ export default function HostShellV2() {
                     }
                     return out;
                   })();
+                  if (!foodTune && !paidTyping) paidHold.current.clear();
+                  const sunk = (x) => !!(event.foodGot || {})[x.id] && !paidHold.current.has(x.id);
                   const groupRows = groups.map(g => {
                     const gItems = g === TRIM_G ? trimOrder(items, shopStoreTotals)
                       // unbought first, bought next, skipped last and folded small (owner 12/10 9:08:
                       // "skips should minimize and get added to bottom of list")
                       : neuCatItems ? [...(neuCatItems[g] || [])].sort((a, b) => {
-                        const rank = (x) => (x.skipped ? 2 : (event.foodGot || {})[x.id] ? 1 : 0);
+                        const rank = (x) => (x.skipped ? 2 : sunk(x) ? 1 : 0);
                         return rank(a) - rank(b);
                       })
                       : items.filter(it => (it.group || 'Other') === g);
@@ -27128,16 +27290,17 @@ export default function HostShellV2() {
                     // ?neu=1: a category starts open and folds when she taps its head.
                     const isOpen = (neuMode ? foodGroupsOpen[g] !== false : !!foodGroupsOpen[g]) || focusHere || !!shopStore || g === TRIM_G; // run and trim modes open the shelves
                     const gDone = gBought === gActive.length;
+                    const gFold = gDone && gActive.every(sunk); // not while the last one paid is still under her finger
                     // A FINISHED GROUP COLLAPSES (owner, render 8b, 11/24/2026):
                     // one green row until she reopens it. Not in a store run (it
                     // opens the shelves on purpose) and not under a deep link.
                     // Finishing it closes a tune panel or deep link inside it, so
                     // the last check-off always folds it (owner, 11/24/2026).
-                    const gReopened = reopened.isOpen('shop:' + g, gDone && gActive.length > 0, () => {
+                    const gReopened = reopened.isOpen('shop:' + g, gFold && gActive.length > 0, () => {
                       if (gItems.some(it => it.id === foodTune)) setFoodTune(null);
                       if (gItems.some(it => it.id === sheet.focus)) setSheet(sh => (sh ? { ...sh, focus: null } : sh));
                     });
-                    if (gDone && gActive.length > 0 && !shopStore && !shopTrim && !focusHere && !gReopened && !neuMode) {
+                    if (gFold && gActive.length > 0 && !shopStore && !shopTrim && !focusHere && !gReopened && !neuMode) {
                       return (
                         <DoneFold key={g} text={`${g} · all ${gActive.length} bought` + (gMoneyText ? ' · ' + gMoneyText : '')}
                           onOpen={() => { reopened.reopen('shop:' + g); setFoodGroupsOpen(m => ({ ...m, [g]: true })); }} />
@@ -27198,10 +27361,8 @@ export default function HostShellV2() {
                           <button
                             className="mini"
                             onClick={() => {
-                              const next = { ...(event.foodGot || {}) };
-                              for (const it of gActive) next[it.id] = !gDone;
                               patchEvent(
-                                { foodGot: next },
+                                tickEdit(event, gActive.map((it) => it.id), !gDone),
                                 gDone
                                   ? `${g} cleared — ${gActive.length} back on the list.`
                                   : `${g} checked off — all ${gActive.length}${shopStore ? ' at ' + runName : ''}.`,
@@ -27306,8 +27467,8 @@ export default function HostShellV2() {
                           if (v === '' || !(parseFloat(v) >= 0)) return;
                           const n = Math.max(0, roundCurrency(parseFloat(v) || 0));
                           if (real && n === Number(it.locked)) return;
-                          patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id), ...paidQtyPatch(event, it, n) },
-                            name + ' set at ' + fmt(n) + ' — a real price now, not a range.');
+                          if (!got) paidHold.current.add(it.id);
+                          patchEvent(paidEdit(event, it, n), name + ' set at ' + fmt(n) + ' — a real price now, not a range.');
                         };
                         // Prev (-1) or next (+1) line in the list's order, keeping what was typed first.
                         const stepLine = (dir) => {
@@ -27320,8 +27481,8 @@ export default function HostShellV2() {
                           if (tuneCost === '' || !(parseFloat(tuneCost) >= 0)) return;
                           const n = Math.max(0, roundCurrency(parseFloat(tuneCost) || 0));   // cents kept: $42.50, not $43
                           if (real && n === Number(it.locked)) return;   // the box opens holding what she paid
-                          patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id), ...paidQtyPatch(event, it, n) },
-                            name + ' set at ' + fmt(n) + ' — a real price now, not a range.');
+                          if (!got) paidHold.current.add(it.id);
+                          patchEvent(paidEdit(event, it, n), name + ' set at ' + fmt(n) + ' — a real price now, not a range.');
                           setTuneCost(paidText(n));   // the box keeps showing what she paid
                         };
                         const setEnd = (n, which) => {
@@ -27341,7 +27502,8 @@ export default function HostShellV2() {
                           // "12 lbs · Not pescatarian", "13 servings · Essential". No pills.
                           // Only a real warning (a diet conflict) is amber; Essential is
                           // plain (owner, 12/4/2026). shoppingRowWords is the one source.
-                          const words = rowWords(it, { got, allEssential: gAllEssential, decisionOpen: undecidedAffects[it.id] });
+                          const held = got && paidHold.current.has(it.id);   // paid a moment ago, still under her finger
+                          const words = rowWords(it, { got: got && !held, allEssential: gAllEssential, decisionOpen: undecidedAffects[it.id] });
                           // The amount in bold, then the per-unit rate. The rate STAYS
                           // (restored 2026-09-24; aRateIsNotFree.spec.mjs): a rate is
                           // what makes a quantity checkable at the counter. The ice
@@ -27399,12 +27561,29 @@ export default function HostShellV2() {
                             if (v === '' || !(parseFloat(v) >= 0)) return;
                             const n = Math.max(0, roundCurrency(parseFloat(v)));
                             if (real && n === Number(it.locked)) return;   // unchanged
-                            patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id), ...paidQtyPatch(event, it, n) },
-                              name + ' — paid ' + fmt(n) + '.');
+                            patchEvent(paidEdit(event, it, n), name + ' — paid ' + fmt(n) + '.');
                           };
+                          // ── A PAID BOX ON EVERY ROW SHE BUYS (owner, 12/28/2026 "Build shopping"; restores 12/2 on the depth look) ──
+                          // The box stands where the price was, with the estimate under it. It makes the same paid edit as the opened
+                          // item, so the light, the counts and the total move together. The selected row beside the pane keeps one field.
+                          const rowPay = neuMode && !it.skipped && !it.added && !it.broughtByCommunity && !it.friendBrings && !withDish && !inPane;
+                          const rowValue = rowDraft && rowDraft.id === it.id ? rowDraft.v : real ? '$ ' + paidText(it.locked) : '';
+                          const commitBox = (v) => {
+                            const t = String(v || '').replace(/[$,\s]/g, '');
+                            if (t === '' || !(parseFloat(t) >= 0)) return;
+                            const n = Math.max(0, roundCurrency(parseFloat(t)));
+                            if (real && n === Number(it.locked)) return;
+                            if (!got) paidHold.current.add(it.id);
+                            patchEvent(paidEdit(event, it, n), name + ' — paid ' + fmt(n) + '.');
+                          };
+                          const estUnder = it.locked != null ? Number(it.locked) : Math.round(fig.count);
+                          const underBox = real ? priceSub
+                            : runLead && !storeLeads ? ['$' + shelf.exact.toFixed(2), shelf.size, shelf.onSale ? 'on sale' : null].filter(Boolean).join(' · ')
+                            : storeLeads && it.locked == null ? fmt(fig.count) + ' · ' + storeName
+                            : estUnder > 0 ? 'about ' + fmt(estUnder) : null;
                           const rowEl = (
                             <Fragment key={it.id}>
-                            <div data-light={shoppingLight(it, got, (() => { try { return daysUntil(event.date); } catch { return null; } })())} className={'frow food-row' + (got ? ' got' : '') + (it.skipped ? ' skipped' : '') + (shopStore ? ' run' : '') + (showPaid ? ' has-paid' : '') + (neuMode && got && i > 0 && !(event.foodGot || {})[gItems[i - 1].id] ? ' first-got' : '') + (swipeHere ? ' swiping' : '') + (inPane ? ' selected' : '')}
+                            <div data-light={shoppingLight(it, got, (() => { try { return daysUntil(event.date); } catch { return null; } })())} className={'frow food-row' + (got ? ' got' : '') + (it.skipped ? ' skipped' : '') + (shopStore ? ' run' : '') + (showPaid ? ' has-paid' : '') + (neuMode && got && !held && i > 0 && !sunk(gItems[i - 1]) ? ' first-got' : '') + (swipeHere ? ' swiping' : '') + (inPane ? ' selected' : '')}
                               aria-current={inPane ? 'true' : undefined}
                               data-food-row={it.id} data-swipe={swipeHere ? swipeHere.dir : undefined}
                               style={{ animation: rowEnter(i), ...(swipeHere ? { '--sx': swipeHere.dx + 'px' } : null) }}
@@ -27471,7 +27650,7 @@ export default function HostShellV2() {
                                         const second = storeLeads || neuMode ? null : amtRest;
                                         return (
                                           <>
-                                            {(() => { const buyNow = neuMode && !got && shoppingLight(it, got, (() => { try { return daysUntil(event.date); } catch { return null; } })()) === 'needs'; return (parts.length || buyNow || kindOf(it)) ? (
+                                            {(() => { const buyNow = neuMode && (!got || held) && shoppingLight(it, got && !held, (() => { try { return daysUntil(event.date); } catch { return null; } })()) === 'needs'; return (parts.length || buyNow || kindOf(it)) ? (
                                               <span className="v-meta f-amt" data-amount-line>
                                                 {parts.map((w, k) => (
                                                   <Fragment key={w.key}>
@@ -27499,7 +27678,7 @@ export default function HostShellV2() {
                                     </>
                                   )}
                                 </span>
-                                <span className="f-price">
+                                {rowPay ? null : <><span className="f-price">
                                   {(() => {
                                     const shelfLeads = runLead && !real && !storeLeads;
                                     const split = !shelfLeads && estParts && priceMain === estText;
@@ -27513,8 +27692,28 @@ export default function HostShellV2() {
                                     ? <span className="f-price-s">{[shelf.size, shelf.onSale ? 'on sale' : null].filter(Boolean).join(' · ')}</span>
                                     : priceSub ? <span className="f-price-s">{priceSub}</span> : null}
                                 </span>
-                                <Glyph name="chevron" size={12} className="f-chev" />
+                                <Glyph name="chevron" size={12} className="f-chev" /></>}
                               </button>
+                              {rowPay ? (
+                                <div className="f-row-paid" data-paid-row={it.id} onPointerDown={(e) => e.stopPropagation()}>
+                                  <input className="field" data-row-paid={it.id} type="text" inputMode="decimal" enterKeyHint="done" autoComplete="off"
+                                    placeholder="$ paid" aria-label={'What you paid for ' + name} value={rowValue}
+                                    onFocus={() => setPaidTyping(true)}
+                                    onChange={(e) => { const v = e.target.value; setRowDraft({ id: it.id, v }); clearTimeout(rowTimer.current); rowTimer.current = setTimeout(() => commitBox(v), 600); }}
+                                    onKeyDown={(e) => {
+                                      if (e.key === 'Enter') { e.preventDefault(); clearTimeout(rowTimer.current); commitBox(e.currentTarget.value); }
+                                      else if (e.key === 'Escape') setRowDraft(null);
+                                    }}
+                                    onBlur={(e) => {
+                                      clearTimeout(rowTimer.current);
+                                      if (rowDraft && rowDraft.id === it.id) commitBox(rowDraft.v);
+                                      setRowDraft(null);
+                                      // Rows move only once she has left the boxes, never between one box and the next.
+                                      if (!(e.relatedTarget && e.relatedTarget.matches('[data-row-paid]'))) setPaidTyping(false);
+                                    }} />
+                                  {underBox ? <span className="f-price-s">{underBox}</span> : null}
+                                </div>
+                              ) : null}
                             </div>
                             {showPaid ? (
                               <div className="f-paid-row" data-paid-row={it.id}>
@@ -28263,7 +28462,7 @@ export default function HostShellV2() {
                                 {opts.map(([key, label]) => (
                                   <button key={String(key)} type="button" role="menuitemradio" aria-checked={shopStore === key || (!shopStore && key == null)}
                                     className="sm-row" onClick={() => { setShopStore(key); setStoreMenuOpen(false); }}>
-                                    <span className="sm-check" aria-hidden="true">{shopStore === key || (!shopStore && key == null) ? '✓' : ''}</span>
+                                    <span className="sm-check" data-sel-mark="" aria-hidden="true">{shopStore === key || (!shopStore && key == null) ? '✓' : ''}</span>
                                     <span className="sm-l">{label}</span>
                                     <span className="sm-n">{countFor(key)}</span>
                                   </button>
@@ -28297,7 +28496,7 @@ export default function HostShellV2() {
                         // EVERY LINE BOUGHT: the whole list is one line, in a run too
                         // (owner, render 8; slice 4 step 13).
                         if (!reopened.isOpen('shop:all', shopTally.done) && shopTally.done
-                          && !items.some(it => it.id === sheet.focus || it.id === foodTune)) {
+                          && !items.some(it => it.id === sheet.focus || it.id === foodTune) && !paidTyping) {
                           const allFold = <DoneFold all text={`All ${shopTally.total} bought`} onOpen={() => reopened.reopen('shop:all')} />;
                           if (!shopStore) return allFold;
                           // The last run's receipt is offered here too (R1).
@@ -28316,7 +28515,7 @@ export default function HostShellV2() {
                         // reachable through Show. Then the next store with lines left.
                         const runDone = runLeft.length === 0 && items.length > 0;
                         const runKey = 'run:' + shopStore;
-                        if (runDone && !reopened.isOpen(runKey, runDone)) {
+                        if (runDone && !reopened.isOpen(runKey, runDone) && !items.some((it) => it.id === foodTune) && !paidTyping) {
                           const nextStore = (() => {
                             const keys = [...(priceStore ? [PRICED_RUN] : []), ...stores].filter((k) => k !== shopStore);
                             for (const k of keys) {
@@ -28344,9 +28543,7 @@ export default function HostShellV2() {
                         // Same foodGot write a row tap makes, so the toast's Undo takes it back.
                         const runDoneBtn = runLeft.length >= 1 ? (
                               <button type="button" className="cta run-done" data-run-done onClick={() => {
-                                const next = { ...(event.foodGot || {}) };
-                                runLeft.forEach((it) => { next[it.id] = true; });
-                                patchEvent({ foodGot: next }, `Marked ${runLeft.length} bought`);
+                                patchEvent(tickEdit(event, runLeft.map((it) => it.id), true), `Marked ${runLeft.length} bought`);
                               }}>
                                 {runLeft.length === 1
                                   ? `Done at ${runName} — mark the last one bought`
@@ -30664,11 +30861,11 @@ export default function HostShellV2() {
                 let n, sub;
                 if (roster) {
                   const yes = (event.guests || []).filter(g => g && g.rsvp === 'Yes');
-                  const heads = yes.length + yes.reduce((t, g) => t + plusOneCount(g), 0);
+                  const heads = guestTally(event).coming; // plus-ones and kids
                   // A headcount host's big number is the names ON THE LIST — the
                   // sub says so. It read the yes-count under that label (gold run,
                   // 11/5/2026), so five names showed "—" until someone replied.
-                  n = chase ? heads : (event.guests || []).length;
+                  n = chase ? heads : rosterPeople(event.guests);
                   const tail = planLbl ? ' — planning for ' + planLbl : bandLbl ? ' — likely ' + bandLbl + ' on the day' : '';
                   sub = !chase
                     // Says the plan's size when it is bigger than the list (round 2,
@@ -30677,7 +30874,7 @@ export default function HostShellV2() {
                     // planLbl covers a LIST host; a headcount host's plan is `guests`
                     // (live demo-account check, 11/16/2026: "4" with no plan beside it).
                     ? 'on the list — counted, never chased' + (planLbl ? ' · planning for ' + planLbl
-                      : Number(guests) > (event.guests || []).length ? ' · planning for ' + Number(guests) : '')
+                      : Number(guests) > rosterPeople(event.guests) ? ' · planning for ' + Number(guests) : '')
                     // FIX (host report): "said yes" must track the uncheck — never claim yeses
                     // when the count is 0.
                     : yes.length === 0
@@ -31316,7 +31513,7 @@ export default function HostShellV2() {
                     adjusting={peopleAdjust}
                     onAdjust={(event.guests || []).length ? null : setPeopleAdjust}
                     onConfirmCount={(n) => patchEvent(
-                      { guestEstimate: n, guestCount: n, guestCountSource: 'host' },
+                      countEdit(event, n).patch,   // the planning number only, never a lock or the final count (owner, 12/27/2026)
                       'Planning for ' + n + ' — it\u2019s your number now, so it can go in what we send.',
                     )}
                   />
@@ -31422,7 +31619,7 @@ export default function HostShellV2() {
                   <div className="v-meta" style={{ padding: '2px 2px var(--sp-3)', display: peopleMode ? 'none' : undefined }}>
                     {(() => {
                       const yes = (event.guests || []).filter(g => g && g.rsvp === 'Yes');
-                      const heads = yes.length + yes.reduce((t, g) => t + plusOneCount(g), 0);
+                      const heads = guestTally(event).coming; // plus-ones and kids
                       const parts = [];
                       // §4: internal calculation, not a host decision. The redesigned
                       // surface keeps it behind the attendance disclosure instead of
@@ -31445,7 +31642,7 @@ export default function HostShellV2() {
                     {(() => {
                       // leading separator only when something precedes the hint
                       const yes = (event.guests || []).filter(g => g && g.rsvp === 'Yes');
-                      const heads = yes.length + yes.reduce((t, g) => t + plusOneCount(g), 0);
+                      const heads = guestTally(event).coming; // plus-ones and kids
                       const hasPre = (heads !== yes.length) || (rsvpBy && rsvpBy.iso && !isPast) || !isPast;
                       // Was "tap a tag to change an RSVP, a name to edit" — two doors
                       // described as doing different things. Since the reply picker moved
@@ -31488,7 +31685,7 @@ export default function HostShellV2() {
                     <SectionHead
                       title="Your guest list"
                       note={(() => {
-                        const n = (event.guests || []).length;
+                        const n = rosterPeople(event.guests);
                         return n === 1 ? '1 person' : n + ' people';
                       })()}
                       action={{
@@ -31901,7 +32098,7 @@ export default function HostShellV2() {
                           device notifications set in You & settings. */}
                       {event.hostAlerts === false
                         ? 'Reply alerts are off for this event, by email and on your devices. '
-                        : 'You hear when a guest replies or asks a question, by email and on devices with notifications on. At most once an hour. '}
+                        : 'You hear when a guest replies or asks a question, by email and on devices with notifications on. At most once an hour, or every 15 minutes on the day. '}
                       <button className="mini" onClick={() => { const ed = replyAlertsEdit(event); patchEvent(ed.patch, ed.msg); }}>
                         {event.hostAlerts === false ? 'Turn on' : 'Turn off'}
                       </button>
@@ -32141,31 +32338,35 @@ export default function HostShellV2() {
           below it. Elegant retires the dock, and the v2 dock auto-hides — raising to
           the dock-clearing height while no dock shows left the pill floating mid-list
           over content. -mid clears the NEXT bar only; -raised clears the visible dock. */}
+      {/* THE DEPTH LOOK'S ONE ALERT ROW (owner 12/28/2026): outdoor and indoor alike, its words from one function
+          (lib/weather weatherAlertWords). An outdoor event with no rain plan: the row opens the rain plan. Otherwise it
+          opens the weather's details in place. An upright iPad shows it only while it needs her. */}
+      {neuMode && stage === 'plan' && (() => {
+        const words = weatherAlertWords(wxImpact ? { impact: wxImpact, wx, hasPlan: rainPlanStatus(event).hasPlan } : { hazard: travelWx });
+        if (!words || (quietPane && !words.needs)) return null;
+        return placeWx(
+          <WeatherAlert words={words} glyph={wxImpact ? skyKind(wx) : travelWx.glyph} travel={wxImpact ? null : travelWx.kind}
+            open={wxOpen && !words.needs}
+            onTap={() => { feedback('tick'); if (words.needs) { setWxOpen(false); setSheet({ kind: 'rain' }); } else setWxOpen((o) => !o); }}
+            body={wxImpact ? impactBody : travelBody} />
+        );
+      })()}
+
       {/* The indoor heads-up rides the same pill (one weather surface on the
           board): a guest-travel headline, the plain forecast, and a drafted
           note to guests. No rain-plan prompt: indoors there is nothing to move. */}
-      {!wxImpact && travelWx && stage === 'plan' && placeWx(
+      {!neuMode && !wxImpact && travelWx && stage === 'plan' && placeWx(
         <div className={'wxpill' + (wxOpen ? ' open' : '') + (!heroInView ? ((elegantMode || dockHidden) ? ' wxpill-mid' : ' wxpill-raised') : '')} data-wx-travel={travelWx.kind}>
           <button className="wxpill-head" onClick={() => { setWxOpen(o => !o); feedback('tick'); }} aria-expanded={wxOpen}>
             <span className="wx-glyph" aria-hidden="true">{weatherGlyph(travelWx.glyph, { mono: true })}</span>
             <span className="wx-line">{wxOpen ? 'Getting here on your day' : travelWx.headline}</span>
             <span className="chev" aria-hidden="true" style={{ position: 'static' }}>{wxOpen ? '▾' : '›'}</span>
           </button>
-          {wxOpen && (
-            <div className="wx-body">
-              <p className="wx-headline">{travelWx.headline}</p>
-              {forecastLine(dayWx) && <p className="grounding wx-line-g" style={{ margin: 'var(--sp-1) 0 0' }}>{weatherGlyph(travelWx.glyph)}{forecastLine(dayWx)}.</p>}
-              <p className="grounding" style={{ margin: 'var(--sp-2) 0 0' }}>{travelWx.advice}</p>
-              <div className="actions-row" style={{ marginTop: 10 }}>
-                <button className="cta" data-wx-travel-note onClick={() => { setWxOpen(false); try { openDraft('Weather note to guests', guestTravelMessage(event, travelWx)); } catch { toast('Couldn’t draft the note.'); } }}>Draft a note to guests</button>
-              </div>
-              <p className="grounding" style={{ marginTop: 10 }}>Live forecast for {vf.city || vf.name}.</p>
-            </div>
-          )}
+          {wxOpen && travelBody()}
         </div>
       )}
 
-      {wxImpact && stage === 'plan' && placeWx(
+      {!neuMode && wxImpact && stage === 'plan' && placeWx(
         <div className={'wxpill' + (wxOpen ? ' open' : '') + (!heroInView ? ((elegantMode || dockHidden) ? ' wxpill-mid' : ' wxpill-raised') : '') + (!ttHead ? (rainPlanStatus(event).hasPlan ? ' wx-ready' : ' wx-needs') : '')}>
           <button className="wxpill-head" onClick={() => { setWxOpen(o => !o); feedback('tick'); }} aria-expanded={wxOpen}>
             {/* The status light, from the one source (STATUS.needs; neu-dot.css draws every light): amber while the rain plan is
@@ -32188,78 +32389,7 @@ export default function HostShellV2() {
           {!ttHead && !rainPlanStatus(event).hasPlan && (
             <button type="button" className="neu-key wx-key" data-wx-key onClick={() => { setWxOpen(false); setSheet({ kind: 'rain' }); }}>Make the plan</button>
           )}
-          {wxOpen && (
-            <div className="wx-body">
-              <p className="wx-headline">{(wx._sample ? 'Sample forecast · ' : '') + rainAwareSummary(wxImpact.headline, rainPlanStatus(event).hasPlan)}</p>
-              {wxImpact.confidence === 'daily' && <p className="grounding" style={{ margin: 'var(--sp-1) 0 0' }}>Hourly timing isn’t available yet — we won’t guess when it will hit.</p>}
-              {wx.rainWindow && <p className="grounding" style={{ margin: 'var(--sp-1) 0 0' }}>Rain looks most likely {wx.rainWindow.label} — {wx._sample ? 'sample timing for this preview, not a live read' : wxImpact.confidence === 'hourly' ? 'from the hour-by-hour read' : 'timing is a day-level read'}.</p>}
-              {/* WEATHER-IMPACT-1 (queue item 4): the engine's per-phase rows,
-                  not a hand-built summary — each names its own moment. */}
-              {(wxImpact.affectedPhases || []).slice(0, 3).map(ph => (
-                <p key={ph.phase || ph.label} className="grounding" style={{ margin: '6px 0 0' }}>
-                  <strong style={{ color: 'var(--ink-soft)' }}>{ph.label || ph.phase}</strong>{ph.summary ? ' — ' + ph.summary : ''}
-                </p>
-              ))}
-              {/* SPAN ROWS (P1 "weather range"): one line per remaining event day,
-                  real forecast only — liveWxSpan is null for single-day events,
-                  samples, and past days, so this renders exactly when a multi-day
-                  event has 2+ forecastable days. Data straight off each row's
-                  classifier result; no invented aggregation. */}
-              {liveWxSpan && (() => {
-                // The single worst day gets the marker (tie → earliest); marking
-                // every high day would dilute "sharpest" into noise.
-                const rank = { clear: 0, low: 1, medium: 2, high: 3 };
-                const sharpest = liveWxSpan.reduce((a, b) => ((rank[b.risk] || 0) > (rank[a.risk] || 0) ? b : a), liveWxSpan[0]);
-                return (
-                  <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--line-soft)' }}>
-                    {liveWxSpan.map(dr => {
-                      const wd = (() => { try { return new Date(dr.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); } catch { return dr.date; } })();
-                      const cond = String(dr.conditions || '').replace(/^./, c => c.toUpperCase());
-                      return (
-                        <p key={dr.date} className="grounding" style={{ margin: '4px 0 0' }}>
-                          <strong style={{ color: 'var(--ink-soft)' }}>Day {dr.dayIndex} · {wd}</strong>
-                          {' — '}{cond || 'Forecast'}, {dr.precipitation}% rain · {dr.temp.min}°–{dr.temp.max}°F
-                          {dr === sharpest && (rank[dr.risk] || 0) >= 2 ? ' · sharpest day' : ''}
-                        </p>
-                      );
-                    })}
-                  </div>
-                );
-              })()}
-              <div className="actions-row" style={{ marginTop: 10 }}>
-                {/* CTAs follow the ENGINE's prompts, not a local guess */}
-                {(wxImpact.shouldPromptRainPlan || !rainPlanStatus(event).hasPlan) && (
-                  <button className="cta" onClick={() => { setWxOpen(false); setSheet({ kind: 'rain' }); }}>
-                    {rainPlanStatus(event).hasPlan ? 'Review the backup' : 'Add a rain backup'}
-                  </button>
-                )}
-                {!wxImpact.shouldPromptRainPlan && rainPlanStatus(event).hasPlan && (
-                  <button className="cta" onClick={() => { setWxOpen(false); setSheet({ kind: 'rain' }); }}>Review the backup</button>
-                )}
-                {(wxImpact.shouldPromptGuestUpdate || rainPlanStatus(event).hasPlan) && (
-                  <button className="mini" onClick={() => { setWxOpen(false); try { openDraft('Rain note to guests', guestRainMessage(event, wx)); } catch { toast('Couldn’t draft the note.'); } }}>
-                    {wxImpact.shouldPromptGuestUpdate ? 'Draft guest note' : 'Guest note'}
-                  </button>
-                )}
-                {/* The engine's parking phase carries its own CTA + route — render it
-                    (the panel used to NAME "Parking & arrival" with no way to act;
-                    audit 2026-07-22 residual). Lands on the Space sheet's parking row
-                    with the note editor open, via the resolver's place-note branch. */}
-                {(() => {
-                  const pk = (wxImpact.affectedPhases || []).find(ph => ph && ph.route && ph.route.focusField === 'parking-notes');
-                  if (!pk) return null;
-                  return (
-                    <button className="mini" onClick={() => { setWxOpen(false); if (!routeSheet(pk.route)) setSheet({ kind: 'space', focus: 'parking' }); }}>
-                      {String(event.parkingNotes || '').trim() ? 'Parking note' : 'Add a parking note'}
-                    </button>
-                  );
-                })()}
-              </div>
-              {wx._sample
-                ? <p className="grounding" style={{ marginTop: 10 }}>Sample forecast for this preview — live weather turns on with the API key.</p>
-                : <p className="grounding" style={{ marginTop: 10 }}>Live forecast for {vf.city || vf.name}.</p>}
-            </div>
-          )}
+          {wxOpen && impactBody()}
         </div>
       )}
 

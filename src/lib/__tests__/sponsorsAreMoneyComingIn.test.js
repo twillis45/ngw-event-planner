@@ -7,7 +7,7 @@
 import { routeByWords } from '../__fixtures__/stepByWords';
 import { checklistRouteFor } from '../taskRoute';
 import { resolveRoute } from '../routeResolver';
-import { taskSatisfied } from '../taskEngine';
+import { taskSatisfied, effectiveDone } from '../taskEngine';
 import { playbookChecklist } from '../playbooks';
 import { sponsorTotals, addSponsor, markSponsor, draftSponsorAsk, draftSponsorReport } from '../sponsors';
 import { hostSpending } from '../hostSpending';
@@ -25,13 +25,14 @@ const SPONSORS = [
   { id: 's3', business: 'Lakeside Dental', amount: 1000, recognition: 'The banner, the program, a booth sign', received: true, thanked: true },
 ];
 
-test('PTA: the ask row drafts the sponsor ask on the draft sheet, and is done once a sponsor is on the list', () => {
+test('PTA: the ask row drafts the sponsor ask on the draft sheet, and a sponsor on the list does not finish it', () => {
   const r = row('PTA / Booster Fundraiser', /^Ask local businesses to sponsor/);
   const hit = routeByWords(r.task, { taskId: r.id, week: r.week, category: r.category }, ev('PTA / Booster Fundraiser'));
   expect(hit.label).toBe('Draft the sponsor ask');
   expect(resolveRoute(hit.route)).toEqual({ kind: 'draft', focus: 'sponsor-ask' });
   expect(taskSatisfied(ev('PTA / Booster Fundraiser'), { id: r.id, task: r.task })).toBe(false);
-  expect(taskSatisfied(ev('PTA / Booster Fundraiser', { sponsors: SPONSORS.slice(1, 2) }), { id: r.id, task: r.task })).toBe(true);
+  expect(taskSatisfied(ev('PTA / Booster Fundraiser', { sponsors: SPONSORS.slice(1, 2) }), { id: r.id, task: r.task })).toBe(false);   // owner 12/27/2026: one sponsor listed is not the asking
+  expect(effectiveDone(ev('PTA / Booster Fundraiser'), { id: r.id, task: r.task, done: true })).toBe(true);
 });
 
 describe.each([

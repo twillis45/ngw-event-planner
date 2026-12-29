@@ -32,7 +32,7 @@ export default function CompactOptions({ group, label, who, options, value, onTo
           {note && <p className="co-note">{note}</p>}
           <div className="co-chips" role="group" aria-label={name}>
             {options.map((o) => (
-              <button key={o} type="button" className="co-chip" data-on={value.includes(o) ? '' : undefined} aria-pressed={value.includes(o)}
+              <button key={o} type="button" className="co-chip" data-pick-many="" data-on={value.includes(o) ? '' : undefined} aria-pressed={value.includes(o)}
                 onClick={() => onToggle(o)}>{o}</button>))}
           </div>
         </div>)}

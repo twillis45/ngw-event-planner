@@ -362,7 +362,7 @@ export function rainPlanGap(event, { outdoors } = {}) {
 // follows the deep-link doctrine.
 export function weatherImpactByEventPhase(event, wx) {
   const ev = event || {};
-  if (!wx || wx.risk === 'clear') return { hasImpact: false, confidence: wx ? (wx.rainWindow ? 'hourly' : 'daily') : 'unknown', primaryPhase: 'none', affectedPhases: [], headline: null, shouldPromptRainPlan: false, shouldPromptGuestUpdate: false, hourlyWindowUsed: false };
+  if (!wx || wx.risk === 'clear') return { hasImpact: false, confidence: wx ? (wx.rainWindow ? 'hourly' : 'daily') : 'unknown', primaryPhase: 'none', affectedPhases: [], headline: null, rainish: false, shouldPromptRainPlan: false, shouldPromptGuestUpdate: false, hourlyWindowUsed: false };
   const dayName = (() => { try { return new Date(String(wx.date || ev.date) + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long' }); } catch { return ''; } })();
   const onDay = dayName ? `${dayName} (your event day)` : 'your event day';
   const win = wx.rainWindow && Number.isFinite(wx.rainWindow.startHour) ? wx.rainWindow : null;
@@ -383,7 +383,7 @@ export function weatherImpactByEventPhase(event, wx) {
   // No usable hourly window (or non-rain risk like heat) → event-day copy.
   if (!win || !isRainish) {
     const base = {
-      hasImpact: true, confidence: win ? 'hourly' : 'daily', primaryPhase: 'event_day', hourlyWindowUsed: false,
+      hasImpact: true, confidence: win ? 'hourly' : 'daily', primaryPhase: 'event_day', hourlyWindowUsed: false, rainish: isRainish,
       shouldPromptRainPlan: isRainish && !hasPlan, shouldPromptGuestUpdate: false,
       affectedPhases: [{ phase: 'event_day', label: 'Event day', windowLabel: null, severity: wx.risk, summary: wx.summary, ...(isRainish ? rainCta : {}) }],
     };
@@ -429,7 +429,7 @@ export function weatherImpactByEventPhase(event, wx) {
   }
   return {
     hasImpact: true, confidence: 'hourly', primaryPhase, affectedPhases: phases,
-    headline: phases[0].summary, hourlyWindowUsed: true,
+    headline: phases[0].summary, hourlyWindowUsed: true, rainish: true,
     shouldPromptRainPlan: !hasPlan, shouldPromptGuestUpdate,
   };
 }
@@ -449,6 +449,36 @@ export function rainAwareSummary(summary, hasPlan) {
     .replace(/— rain plan required/i, '— your rain plan is on file')
     .replace(/— monitor and prepare a rain plan/i, '— monitor; your rain plan is on file')
     .replace(/Pick your rain plan\./, 'Your rain plan is set.');
+}
+
+// ─── THE WEATHER ALERT'S WORDS (owner 12/28/2026, "go": one slim row, the fact first) ──────────────────────────
+// One function for the alert row, outdoor and indoor: the fact in bold, then the one thing to know. `needs` (the amber
+// light and ring) is only an outdoor event with rain-like weather and no rain plan. A forecast that does not bear on
+// rain (heat, cold) keeps its own words, split at the dash. Returns null when there is nothing to say.
+const SKY_WORD = { snow: 'Snow', sleet: 'Sleet or freezing rain', storm: 'Thunderstorms' };
+const HAZARD_SKY = { snow: 'snow', ice: 'sleet', storm: 'storm' };
+export function weatherAlertWords({ impact, wx, hazard, hasPlan } = {}) {
+  const chance = (what, pop) => (Number.isFinite(pop) && pop > 0 ? `${what} on the day · ${Math.round(pop)}% chance` : `${what} on the day`);
+  if (impact && impact.hasImpact) {
+    const sample = wx && wx._sample ? 'Sample forecast · ' : '';
+    if (!impact.rainish) {
+      const [head, ...rest] = String(impact.headline || '').split(' — ');
+      const tail = rest.join(' — ');
+      return { title: sample + head, sub: tail.charAt(0).toUpperCase() + tail.slice(1), action: null, needs: false };
+    }
+    const what = SKY_WORD[skyKind(wx)] || 'Rain';
+    const win = wx && wx.rainWindow && wx.rainWindow.label;
+    const pop = Number(wx && (wx.precipitation != null ? wx.precipitation : wx.pop));
+    return {
+      title: sample + (win ? `${what} on the day, ${win}` : chance(what, pop)),
+      sub: hasPlan ? 'Your rain plan is set' : 'No rain plan yet',
+      action: hasPlan ? null : 'Make the plan', needs: !hasPlan,
+    };
+  }
+  if (hazard) {
+    return { title: chance(SKY_WORD[HAZARD_SKY[hazard.kind]] || 'Rain', Number(hazard.pop)), sub: 'Guests may need extra time to get there', action: null, needs: false };
+  }
+  return null;
 }
 
 // ─── RAIN-2: "Suggest a rain plan" — deterministic starter templates ──────────

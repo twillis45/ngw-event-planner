@@ -45,7 +45,7 @@ export default function CityField({ value, onChange, onPick, onEnter, onBlur, pl
   const asItem = (c) => (typeof c === 'string' ? { value: c, label: c } : c);
   const show = open && matches.length > 0 && asItem(matches[0]).value.toLowerCase() !== q;
   return (
-    <div style={{ position: 'relative', flex: 1, ...style }}>
+    <div data-pick-field style={{ position: 'relative', flex: 1, ...style }}>
       <input id={id} className={className} style={inputStyle} value={value} placeholder={placeholder}
         aria-label={ariaLabel} autoComplete="off" onBlur={onBlur}
         onFocus={() => { load(); setOpen(true); }}

@@ -69,10 +69,10 @@ const conference = {
   ],
 
   tasks: [
-    { id: 't_rfp', target: 'vendors', facts: ['venue-set'], milestoneId: 'conf_venue', phase: 'planning', label: 'Issue venue RFP, run site visits, negotiate + sign contract (watch attrition + F&B minimums)', when: 'T-180d' },
+    { id: 't_rfp', target: 'vendors', facts: [], milestoneId: 'conf_venue', phase: 'planning', label: 'Issue venue RFP, run site visits, negotiate + sign contract (watch attrition + F&B minimums)', when: 'T-180d' },
     { id: 't_keynote', target: 'vendors', facts: [], milestoneId: 'conf_keynotes', phase: 'program', label: 'Shortlist + contract keynotes via bureau/direct; lock fees, travel, AV rider', when: 'T-150d' },
     { id: 't_prospectus', target: 'sponsors', facts: [], milestoneId: 'conf_sponsors', phase: 'sponsorship', label: 'Build tiered prospectus + expo floor plan; open sponsor/exhibitor sales', when: 'T-150d' },
-    { id: 't_reg_open', target: 'money', facts: ['nothing-owed'], milestoneId: 'conf_registration', phase: 'registration', label: 'Configure registration platform, ticket types, payment + refund policy; open early-bird', when: 'T-120d' },
+    { id: 't_reg_open', target: 'money', facts: [], milestoneId: 'conf_registration', phase: 'registration', label: 'Configure registration platform, ticket types, payment + refund policy; open early-bird', when: 'T-120d' },
     { id: 't_tracks', target: 'build-day', facts: [], milestoneId: 'conf_agenda', phase: 'program', label: 'Build multi-track agenda; recruit session speakers; assign rooms + room sets', when: 'T-120d' },
     { id: 't_av_design', target: 'vendors', facts: [], milestoneId: 'conf_av', phase: 'production', label: 'Contract AV/production; design general-session stage, screens, and per-track kits', when: 'T-90d' },
     { id: 't_beo', target: 'spread', facts: [], milestoneId: 'conf_beo', phase: 'catering', label: 'Finalize BEOs: breaks (coffee/tea refresh every ~90 min), plated/buffet lunches, reception bar', when: 'T-45d' },
@@ -81,7 +81,7 @@ const conference = {
     { id: 't_guarantee', target: 'guests', facts: [], milestoneId: 'conf_guarantee', phase: 'catering', label: 'Lock final headcount guarantee + set counts per room/function to the venue', when: 'T-7d' },
     { id: 't_rehearse', target: 'vendors', facts: [], milestoneId: 'conf_rehearsal', phase: 'production', label: 'Walk every speaker on stage; mic/slide/clicker check; producer dry-runs the show cues', when: 'T-1d' },
     { id: 't_showcall', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Open registration desk; show-call general session; manage track turnovers, breaks, expo, reception', when: 'T0' },
-    { id: 't_survey', target: 'vendors', facts: ['nothing-owed'], milestoneId: 'event', phase: 'cleanup', label: 'Send post-event survey; reconcile vendor invoices + sponsor deliverables; debrief', when: 'T0 +2d' },
+    { id: 't_survey', target: 'vendors', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Send post-event survey; reconcile vendor invoices + sponsor deliverables; debrief', when: 'T0 +2d' },
   ],
 
   purchases: [

@@ -10,6 +10,7 @@
 // doesn't hold itself opens the old sheet's own section over the page ("one tap
 // down"), and its Back returns here, the way the Guests kit started (G2c-2a).
 import { NO_PASS_SALES } from '@app/lib/nativeBuild';
+import { PICK_ALL } from './pickAll.js';
 import { GuestsKey } from './GuestPanel.jsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useKitBox } from './GuestsKitV2.jsx';
@@ -119,7 +120,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine: engineIn
   // W4, W9 (canvas, ?neu=1, phone): the next step says what is true now, under the page's lead.
   const stepWhy = neuIsOn() && !noKitchen && !s.qs.length && !menuCalls
     ? foodStepWhy(path.current, s, items.map((it) => ({ item: it.item, low: it.low, high: it.high, skipped: it.skipped, got: !!got[it.id], locked: it.locked }))) : null;
-  const boughtCash = neuIsOn() ? boughtMoney(items.map((it) => ({ low: it.low, high: it.high, skipped: it.skipped, got: !!got[it.id], locked: it.locked }))) : null;
+  const boughtCash = neuIsOn() ? boughtMoney(items.map((it) => ({ low: it.low, high: it.high, skipped: it.skipped, added: it.added, got: !!got[it.id], locked: it.locked, real: (event.foodReal || {})[it.id] === true }))) : null;
   // W4, W6, W9 (phone boards): the step is the page's Next-step plate, its key inside it (one lit key, so the docked key goes).
   const plate = neuIsOn() && layout === 'phone' && !noKitchen && !s.qs.length && !menuCalls && !reopen && !!path.action && ['diet', 'bring', 'list', 'bought'].includes(path.current) && pathStatus(path) !== 'done';
   const est = fp.hasRealCount ? (() => { try { return allInTotal(fp, capacity); } catch { return null; } })() : null;
@@ -365,10 +366,11 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
     </div>);
   }
   const waysList = (<>
+        <p className="neu-wq-flex" data-pick-all>{PICK_ALL}</p>
         <ul>
           {ways.map((c) => (
             <li key={c.id}>
-              <button type="button" className="neu-wq-way" onClick={() => pickWay(c)} data-way={c.id} title={c.label + (c.why ? ' — ' + c.why : '')} aria-pressed={chosen.includes(c.id)}>
+              <button type="button" className="neu-wq-way" data-pick-many="" onClick={() => pickWay(c)} data-way={c.id} title={c.label + (c.why ? ' — ' + c.why : '')} aria-pressed={chosen.includes(c.id)}>
                 <i className="neu-wq-wled" aria-hidden="true" />
                 <span className="neu-wq-wt"><span className="neu-wq-wn">{c.label}</span><small>{c.why}</small></span>
                 <b>{c.estimatedSavings > 0 ? '−' + formatMoney(Math.round(c.estimatedSavings)) : ''}</b>
@@ -439,10 +441,11 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
       </div>
       : <div className="neu-wq-ways" data-money-ways>
         <span className="neu-wq-wh">Find a way back under</span>
+        <p className="neu-wq-flex" data-pick-all>{PICK_ALL}</p>
         <ul>
           {ways.map((c) => (
             <li key={c.id}>
-              <button type="button" className="neu-wq-way" onClick={() => pickWay(c)} data-way={c.id} title={c.label + (c.why ? ' — ' + c.why : '')} aria-pressed={chosen.includes(c.id)}>
+              <button type="button" className="neu-wq-way" data-pick-many="" onClick={() => pickWay(c)} data-way={c.id} title={c.label + (c.why ? ' — ' + c.why : '')} aria-pressed={chosen.includes(c.id)}>
                 <i className="neu-wq-wled" aria-hidden="true" />
                 <span className="neu-wq-wt">{c.label}<small>{c.why}</small></span>
                 <b>{c.estimatedSavings > 0 ? '−' + formatMoney(Math.round(c.estimatedSavings)) : ''}</b>

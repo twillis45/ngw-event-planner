@@ -216,7 +216,7 @@ export default function InviteDesignSheet({
                     ? (<><i className="t-rule" /><i className="t-line" /><i className="t-line" /><i className="t-count" /></>)
                     : (<><i className="t-row" /><i className="t-row" /><i className="t-row" /><i className="t-btns" /></>)}
                 </span>
-                <span className="ivd-lo-name">{layout === val ? '✓ ' : ''}{label}</span>
+                <span className="ivd-lo-name">{layout === val ? <span data-sel-mark="">✓ </span> : null}{label}</span>
               </button>
             ))}
           </div>

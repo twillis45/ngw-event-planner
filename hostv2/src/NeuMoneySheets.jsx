@@ -4,6 +4,7 @@
 // (which stays a field, so a desktop keyboard still works), the category keys set the same budget entry the
 // select sets, the cut rows are budgetRecovery's own suggestions, and the split tokens are the sheet's own
 // people. Words are ink; a pick or a "now" is the blue light, a tradeoff the amber one.
+import { PICK_ALL } from './pickAll.js';
 import { formatCurrency } from '@app/lib/currency';
 
 const fmt = (n) => formatCurrency(Math.abs(Number(n) || 0));
@@ -68,6 +69,7 @@ export function CutRows({ suggestions, over, picks, onPick, renderGo }) {
   const left = Math.max(0, Math.round(over - total));
   return (
     <div className="neu-cuts" data-neu-cuts>
+      <p className="neu-cut-note" data-pick-all>{PICK_ALL}</p>
       <ul className="neu-cut-list">
         {suggestions.map((s) => {
           const can = priced(s);
@@ -75,7 +77,7 @@ export function CutRows({ suggestions, over, picks, onPick, renderGo }) {
           const trade = s.class === 'tradeoff';
           return (
             <li key={s.id} className={'neu-cut' + (on ? ' is-picked' : '') + (trade ? ' is-tradeoff' : '')} data-neu-cut={s.id}>
-              <button type="button" className="neu-cut-pick" aria-pressed={can ? on : undefined} disabled={!can} onClick={() => onPick(s.id)}>
+              <button type="button" className="neu-cut-pick" data-pick-many="" aria-pressed={can ? on : undefined} disabled={!can} onClick={() => onPick(s.id)}>
                 <span className="neu-cut-dot" aria-hidden="true" />
                 <span className="neu-cut-body">
                   <span className="neu-cut-t">{s.copy || s.label || s.title}</span>

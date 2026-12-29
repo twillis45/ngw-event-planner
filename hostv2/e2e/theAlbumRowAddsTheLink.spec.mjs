@@ -47,7 +47,7 @@ const boot = async (page, e, photos, query = '', synced = false) => {
 const stored = (page, id) => page.evaluate((i) => (JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').find((x) => x.id === i) || {}), id);
 const pending = (n) => Array.from({ length: n }, (_, i) => ({ id: 'p' + i, status: 'pending', created_at: '2026-11-01T20:00:00Z', url: 'https://e2e-mock.invalid/p.jpg' }));
 
-test('Halloween: "Add the album link" opens After on the album field, and a published link checks the row off', async ({ page }) => {
+test('Halloween: "Add the album link" opens After on the album field, and a published link leaves the share row for her tick', async ({ page }) => {
   const e = seed('e2e-hw-album', 'Halloween Party', dateIn(-2), HW_STEP);
   const sheet = await boot(page, e);
   const btn = await checklistStepAction(page, 'Add the album link');
@@ -63,13 +63,13 @@ test('Halloween: "Add the album link" opens After on the album field, and a publ
   await page.locator('[data-recap-preview-open]').click();
   await page.getByRole('button', { name: 'Put it on the invite link' }).click();
   await expect.poll(async () => (await stored(page, e.id)).albumUrl).toBe('https://photos.app.goo.gl/e2eAlbum');
-  // The step is handled now: back on the checklist it reads done by the plan.
+  // Owner 12/27/2026: the step asks her to share the pictures, which a saved link does not prove: it stays open.
   await openSectionByName(page, 'Your checklist');
   await sheetSettled(page);
   await openAllPhases(page);   // a step the plan handled sits in its phase (cohesion batch D)
   const row = partSurface(page).locator('.frow').filter({ hasText: 'Share the photo corner pictures' });
-  await expect(row).toHaveClass(/\bgot\b/);
-  await expect(row).toContainText('your plan did this');
+  await expect(row).not.toHaveClass(/\bgot\b/);
+  await expect(row).not.toContainText('your plan did this');
 });
 
 test('NYE, before the day: the field is there to fill in early, and says when guests see it', async ({ page }) => {

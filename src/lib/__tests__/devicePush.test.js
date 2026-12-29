@@ -3,9 +3,12 @@
  */
 // Device notifications, the settings row's logic (owner decision "B",
 // 11/20/2026). Pins, each red-proofed by removing the guard:
-//  · the row is NOT shown on an iPhone or iPad — including an iPad whose
-//    Safari says "Macintosh" — nor when the server answers 503, nor signed out,
-//    nor where the worker was killed;
+//  · on an iPhone or iPad (owner, 12/28/2026: "Add iPhone alerts"), including an
+//    iPad whose Safari says "Macintosh": the switch when the app runs from the
+//    Home Screen, the Add to Home Screen steps when it does not, and nothing on
+//    a system too old for either;
+//  · no row when the server answers 503, signed out, or where the worker was
+//    killed;
 //  · permission is NEVER requested while loading the row, only by the tap
 //    (turnOnPush); that the shipped row asks nothing on load is driven in a
 //    browser by hostv2/e2e/theDeviceNotificationsRow.spec.mjs;
@@ -15,6 +18,7 @@ const API = 'https://api.example.test';
 const CHROME_MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
 const SAFARI_MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15';
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
+const IPAD = 'Mozilla/5.0 (iPad; CPU OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1';
 const IPAD_OLD = 'Mozilla/5.0 (iPad; CPU OS 12_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/12.1 Mobile/15E148 Safari/604.1';
 const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36';
 
@@ -65,15 +69,71 @@ describe('the row is shown only where it can work', () => {
     }
   });
 
-  test.each([
-    ['iPhone', IPHONE, 5],
-    ['an older iPad', IPAD_OLD, 5],
-    ['an iPad whose Safari says "Macintosh"', SAFARI_MAC, 5],
-  ])('NOT on %s, even with every API present', async (_n, ua, touch) => {
+  const APPLE = [
+    ['iPhone', IPHONE, 'iPhone'],
+    ['an iPad', IPAD, 'iPad'],
+    ['an iPad whose Safari says "Macintosh"', SAFARI_MAC, 'iPad'],
+  ];
+
+  test.each(APPLE)('%s from the Home Screen: the switch, like anywhere else', async (_n, ua, device) => {
     const d = load();
-    const { env } = makeEnv({ ua, touch });
-    const r = await d.loadPushRow({ signedIn: true, env, fetchImpl: keyFetch() });
-    expect(r).toEqual({ show: false, reason: 'apple-touch' });
+    const { env } = makeEnv({ ua, touch: 5 });
+    env.navigator.standalone = true;
+    expect(await d.loadPushRow({ signedIn: true, env, fetchImpl: keyFetch() }))
+      .toEqual({ show: true, key: 'BKey_x', permission: 'default', on: false, device });
+  });
+
+  // A Safari tab there exposes neither PushManager nor Notification.
+  test.each(APPLE)('%s in a browser tab: the Home Screen steps, no switch, no permission asked', async (_n, ua, device) => {
+    const d = load();
+    const { env, calls } = makeEnv({ ua, touch: 5, noPush: true });
+    delete env.Notification;
+    env.navigator.standalone = false;
+    expect(await d.loadPushRow({ signedIn: true, env, fetchImpl: keyFetch() })).toEqual({ show: true, install: true, device });
+    expect(calls.requestPermission).toBe(0);
+    const line = d.installLine(device);
+    expect(line).toContain(device);
+    expect(line).toMatch(/Share.*Add to Home Screen.*sign in/);
+    // The same promise the switch makes, said once.
+    expect(line.startsWith(d.pushLine({ on: false }))).toBe(true);
+  });
+
+  test('the steps are not offered where they could not work: server off, signed out, an old system', async () => {
+    const d = load();
+    const tab = () => makeEnv({ ua: IPHONE, touch: 5, noPush: true }).env;
+    expect((await d.loadPushRow({ signedIn: true, env: tab(), fetchImpl: keyFetch(503) })).show).toBe(false);
+    expect((await d.loadPushRow({ signedIn: false, env: tab(), fetchImpl: keyFetch() })).show).toBe(false);
+    for (const installed of [false, true]) {
+      const { env } = makeEnv({ ua: IPAD_OLD, touch: 5 });
+      env.navigator.standalone = installed;
+      expect(await d.loadPushRow({ signedIn: true, env, fetchImpl: keyFetch() })).toEqual({ show: false, reason: 'apple-old' });
+    }
+  });
+
+  test('Apple devices show every alert, so no line there says "none while the app is on screen"', async () => {
+    const d = load();
+    for (const endpoint of ['https://web.push.apple.com/abc', 'https://fcm.googleapis.com/fcm/send/device-one']) {
+      const apple = endpoint.includes('apple');
+      const made = makeEnv({ permission: 'granted', existing: true });
+      made.sub.endpoint = endpoint;
+      const row = await d.loadPushRow({ signedIn: true, env: made.env, fetchImpl: keyFetch() });
+      expect(Boolean(row.alwaysShows)).toBe(apple);
+      const turned = await d.turnOnPush('BKey_x', { env: made.env, fetchImpl: keyFetch() });
+      expect(Boolean(turned.alwaysShows)).toBe(apple);
+      expect(/none while the app is on screen/.test(d.pushLine({ on: true, alwaysShows: row.alwaysShows }))).toBe(!apple);
+    }
+  });
+
+  test('blocked or dismissed on an iPhone or iPad: points at the device, not at a browser address', async () => {
+    const d = load();
+    for (const device of ['iPhone', 'iPad']) {
+      const blocked = d.pushLine({ permission: 'denied', device });
+      expect(blocked).toContain(`${device}’s Settings`);
+      expect(blocked).not.toMatch(/address|browser/);
+      expect(d.pushLine({ outcome: 'dismissed', device })).not.toMatch(/browser/);
+      expect(d.blockedLabel(device)).toBe(`Blocked on this ${device}`);
+    }
+    expect(d.blockedLabel(undefined)).toBe('Blocked in this browser');
   });
 
   test('NOT when the server has no VAPID key (503)', async () => {
@@ -231,11 +291,11 @@ describe('the line under the row', () => {
   test('off and on say what it does, and that it never carries anyone\'s words', () => {
     const d = load();
     expect(d.pushLine({ on: false })).toMatch(/never what they wrote/);
-    expect(d.pushLine({ on: true })).toMatch(/At most one an hour for each event/);
+    expect(d.pushLine({ on: true })).toMatch(/At most one an hour for each event, or one every 15 minutes on the day/);
     expect(d.PUSH_LABEL).toBe('Notifications on this device');
   });
 
-  test('no promise of Add to Home Screen anywhere', () => {
+  test('only the install steps name the Home Screen', () => {
     const d = load();
     const all = ['denied', 'dismissed', 'no-worker', 'failed', null].map((outcome) => d.pushLine({ outcome })).join(' ');
     expect(all).not.toMatch(/home screen/i);

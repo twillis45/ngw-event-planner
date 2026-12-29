@@ -44,7 +44,7 @@
 // host as before, so a merge error never writes anything.
 
 import { RECOMPUTED, canon } from './planCompare';
-import { paidFromTyped } from './shoppingSpent';
+import { paidEdit } from './shoppingSpent';
 
 /** Maps whose values are checks ("bought", "done"). */
 export const CHECK_MAPS = ['foodGot', 'rosDone'];
@@ -304,10 +304,5 @@ export function resolvePaidConflict(event, itemId, amount) {
   const ev = event || {};
   const left = { ...(isObj(ev.paidConflicts) ? ev.paidConflicts : {}) };
   delete left[itemId];
-  return {
-    foodLocked: { ...(ev.foodLocked || {}), [itemId]: amount },
-    foodReal: { ...(ev.foodReal || {}), [itemId]: true },
-    foodPaidFrom: paidFromTyped(ev, itemId),
-    paidConflicts: left,
-  };
+  return { ...paidEdit(ev, { id: itemId }, amount), paidConflicts: left };
 }

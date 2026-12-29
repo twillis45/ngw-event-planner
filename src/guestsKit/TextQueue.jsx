@@ -58,9 +58,9 @@ function TextRow({ g, mark, lit, body, own, pending, onSent, onSkip }) {
 /**
  * `list`: the guests to text; `isSent(g)`: recorded as texted; `onSent(g)`
  * records it. `own` (useGuestLinks) puts each guest's own reply link in her text. `what` names the words ('invite' or 'nudge'), and `pending` is a
- * row's line before she marks it.
+ * row's line before she marks it, `doneLine` what the list says once all are marked.
  */
-export default function TextQueue({ list, body, own = null, isSent, onSent, what = 'invite', pending = 'Not invited yet' }) {
+export default function TextQueue({ list, body, own = null, isSent, onSent, what = 'invite', pending = 'Not invited yet', doneLine = 'That’s everyone with only a phone number.' }) {
   const [skipped, setSkipped] = useState({});
   const markOf = (g) => (isSent(g) ? 'sent' : skipped[g.id] ? 'skipped' : null);
   const next = list.find((g) => !markOf(g));
@@ -74,7 +74,7 @@ export default function TextQueue({ list, body, own = null, isSent, onSent, what
             onSent={() => onSent(g)} onSkip={() => setSkipped((s) => ({ ...s, [g.id]: true }))} />
         ))}
       </div>
-      {!next && <p className="fine" role="status">That’s everyone with only a phone number.</p>}
+      {!next && <p className="fine" role="status">{doneLine}</p>}
     </section>
   );
 }

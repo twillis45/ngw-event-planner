@@ -22106,7 +22106,7 @@ function EventBriefing({ ev, foodPP, C, cardStyle, eyebrowStyle, isMobile = fals
   const venueKind = ev.venueKind || 'home';
   const fmtR = (lo, hi) => lo === hi ? `$${lo.toLocaleString()}` : `$${lo.toLocaleString()}–$${hi.toLocaleString()}`;
   const points = [];
-  if (about && about.summary) points.push({ k: 'what', icon: 'sparkle', label: 'What this is', text: about.summary.split(/(?<=[.!?])\s/).slice(0, 2).join(' ') });
+  if (about && about.summary) points.push({ k: 'what', icon: 'sparkle', label: 'What this is', text: about.summary.replace(/([.!?])\s/g, '$1\u0000').split('\u0000').slice(0, 2).join(' ') }); // no lookbehind: Safari below 16.4
   points.push({ k: 'venue', icon: 'pin', label: 'Your setting', text: VENUE_BRIEF[venueKind] || VENUE_BRIEF.other });
   // Honesty (host audit #5): until the host gives a headcount, ${fp.guests} is the
   // playbook's TYPICAL count and the cost a 2× range — present it as a typical example

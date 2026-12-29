@@ -92,12 +92,20 @@ export const STATUS_FACTS = Object.freeze({
   shopSkip:      { fields: ['foodSkip'], bases: ALL, ...byId('foodSkip'), rule: 'a skipped item is the host\'s word' },
   // Price + "this price is real" are one unit (mergePlan PAIR). The value shape
   // belongs to mergePlan/priceLine, so the caller supplies the patch.
+  // A typed amount (lib/shoppingSpent paidEdit) is built here; null takes the amount out. Other writers (estimates, receipt
+  // shares) still pass their own patch.
   shopLocked:    {
     fields: ['foodLocked', 'foodReal', 'foodPaidFrom'], bases: ALL,
     read: (ev, id) => mapOf(ev, 'foodLocked')[id],
+    patch: (ev, id, v) => {
+      const locked = { ...mapOf(ev, 'foodLocked') }; const real = { ...mapOf(ev, 'foodReal') }; const from = { ...mapOf(ev, 'foodPaidFrom') };
+      delete from[id]; // hers now, not a receipt share
+      if (v == null) { delete locked[id]; delete real[id]; } else { locked[id] = v; real[id] = true; }
+      return { foodLocked: locked, foodReal: real, foodPaidFrom: from };
+    },
     rule: 'a locked price is the host\'s word, typed as the real one (foodReal, receipt split) or an estimate: the app reads no receipt',
   },
-  checklist:     { fields: ['done'], top: ['timeline'], writes: ['(?<![.\\w])\\{\\s*\\.\\.\\.[\\w.]+\\s*,\\s*done\\s*:', '\\btask\\s*:[^{}]*\\bdone\\s*:', '\\.done\\s*=(?!=)'], bases: ALL, ...onRow('timeline', 'done'), rule: 'a ticked step is the host\'s word' },
+  checklist:     { fields: ['done'], top: ['timeline'], writes: ['{own}\\{\\s*\\.\\.\\.[\\w.]+\\s*,\\s*done\\s*:', '\\btask\\s*:[^{}]*\\bdone\\s*:', '\\.done\\s*=(?!=)'], bases: ALL, ...onRow('timeline', 'done'), rule: 'a ticked step is the host\'s word' },
   // settleChoicePatch owns the value, the choiceSource map and indoorOutdoor.
   // choiceSource (choiceProvenance) says who settled it: 'host' chose, 'accepted' took the app's suggestion. A suggestion the host took is not
   // the host's own evidence, so it reads inferred (confirm), never green. No source recorded is the host's word.
@@ -108,7 +116,7 @@ export const STATUS_FACTS = Object.freeze({
   },
   helperConfirmed: { fields: ['helperConfirmed'], bases: ALL, ...byId('helperConfirmed'), rule: 'the host marking a helper confirmed is the host\'s word' },
   guestTold:     { fields: ['guestTold'], bases: HOST_ONLY, read: (ev, id) => mapOf(ev, 'guestTold')[id], rule: 'a told record is attested:true, the host\'s word, never a delivery claim' },
-  vendorStatus:  { fields: ['status'], top: ['vendors'], writes: ['(?<![.\\w])status\\s*:\\s*[\'"](?:Considering|Quoted|Contracted|Deposit Paid|Confirmed|Booked)[\'"]'], bases: ALL, ...onRow('vendors', 'status'), rule: 'a vendor status the host picked is the host\'s word' },
+  vendorStatus:  { fields: ['status'], top: ['vendors'], writes: ['{own}status\\s*:\\s*[\'"](?:Considering|Quoted|Contracted|Deposit Paid|Confirmed|Booked)[\'"]'], bases: ALL, ...onRow('vendors', 'status'), rule: 'a vendor status the host picked is the host\'s word' },
   vendorDeposit: { fields: ['depositPaid'], top: ['vendors'], bases: ALL, ...onRow('vendors', 'depositPaid'), rule: 'deposit paid is the host\'s word' },
   vendorBalance: { fields: ['balancePaid'], top: ['vendors'], bases: ALL, ...onRow('vendors', 'balancePaid'), rule: 'balance paid is the host\'s word' },
   vendorCoi:     { fields: ['coiStatus', 'coiVerified'], top: ['vendors'], bases: ALL, ...onRow('vendors', 'coiStatus'), rule: 'a COI state the host set is the host\'s word' },
@@ -141,12 +149,13 @@ export const STATUS_FACTS = Object.freeze({
   allergiesNoted: { fields: ['allergiesNoted'], bases: ALL, ...scalar('allergiesNoted'), rule: 'the host noting the allergies ("Nobody has an allergy") is the host\'s word; noting the diets never is it' },
 });
 
-/** Source patterns the claimBasisProof scan counts for one family (strings; the scan builds the RegExp). */
+/** Source patterns the claimBasisProof scan counts for one family (strings; the scan builds the RegExp). `{own}` marks "not a longer
+ *  name or a property read": the scan (Node) puts that lookbehind in, so none ships (Safari below 16.4). */
 export const writeScanSources = (fam) => {
   const f = STATUS_FACTS[fam];
   if (!f) return [];
   if (f.writes) return f.writes;
-  return f.fields.map((x) => `(?<![.\\w])${x}\\s*:|\\.${x}\\s*=(?!=)`);
+  return f.fields.map((x) => `{own}${x}\\s*:|\\.${x}\\s*=(?!=)`);
 };
 
 /** 'vendorDeposit:v1' -> { family, id }. A bare scalar family ('invite') means id 'event'. */

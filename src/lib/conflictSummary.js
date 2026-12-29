@@ -11,7 +11,7 @@ const PARTS = [
   ['the guest list', ['guests', 'guestEstimate', 'guestMode', 'guestTold']],
   ['the date and time', ['date', 'startTime', 'endTime', 'startTimeSource', 'rsvpDeadline']],
   ['the place', ['venue', 'venueKind', 'venueAddress', 'venueCity', 'venueState', 'venueConfirmed']],
-  ['the invite', ['inviteMessageDraft', 'inviteStyle', 'invitesSentAt', 'invitesSentVia', 'invitesSentMessage']],
+  ['the invite', ['inviteMessageDraft', 'inviteStyle', 'invitesSentAt', 'invitesSentVia', 'invitesSentMessage', 'guestsToldFacts']],
   ['the food', ['foodChoices', 'foodGot', 'foodAdd', 'foodSkip', 'foodOwner', 'menu']],
   ['the budget', ['budget', 'totalBudget']],
   ['who you’re hiring', ['vendors']],

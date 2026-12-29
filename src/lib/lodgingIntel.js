@@ -27,6 +27,7 @@
 //      notes, status: 'option'|'chosen' }]
 // The chosen option feeds the existing trip-brief `event.lodging` surface.
 
+import { rsvpState } from './rsvp';
 import { keepCarried } from './formPatch';
 import { spanNights, spanEnd, localISO } from './dates';
 import { BOOKING_RISK_SOURCES } from './knowledge/bookingRiskContext';
@@ -44,6 +45,7 @@ import { stayType } from './stayTypes';
 import { HTTPS, lodgingPlatformFor, photoList, STAY_FROM_PICK, STAY_FROM_PLAN, isHostBookedRental, isPairTrip, inviteStayLine, guestsBookTheBlock } from './inviteStay';
 import { buildTravelPlan } from './travelPlan';
 import { stayWords } from './stayWords';
+import { plusOneCount } from './plusOneCount';
 // Defined in the leaf inviteStay.js (a guest's invitation reads them and must not pull this engine); re-exported so every importer is unchanged.
 export { lodgingPlatformFor, photoList, STAY_FROM_PICK, STAY_FROM_PLAN, isHostBookedRental, isPairTrip, inviteStayLine, guestsBookTheBlock };
 // LOCAL calendar date, from the canonical formatter in ./dates. `toISOString()`
@@ -486,7 +488,7 @@ export function kitchenConsequence(event) {
 export function lodgingIntel(event) {
   const ev = event || {};
   const nights = spanNights(ev);
-  const guests = Number(ev.guestCount) || Number(ev.guestEstimate) || (Array.isArray(ev.guests) ? ev.guests.length : 0) || null;
+  const guests = guestCountFor(ev).count;
   const options = (Array.isArray(ev.lodgingOptions) ? ev.lodgingOptions : []).map(normalizeLodgingOption);
   const chosen = options.find((o) => o.status === 'chosen') || null;
 
@@ -1643,10 +1645,7 @@ export function rankCandidates(candidates, event, opts) {
 // variations; this helper is used by the 2026-10-03 additions only, because
 // rewriting four working call sites is a bigger change than the one asked for.
 // Worth collapsing deliberately one day, not as a side effect.
-const guestsOf = (ev) => Number((ev || {}).guestCount)
-  || Number((ev || {}).guestEstimate)
-  || (Array.isArray((ev || {}).guests) ? (ev || {}).guests.length : 0)
-  || 0;
+const guestsOf = (ev) => guestCountFor(ev).count || 0;
 
 export const LODGING_MUST_HAVES = [
   { id: 'hottub',   label: 'Hot tub',            search: { 'amenities[]': '25' }, match: /hot ?tub|jacuzzi|spa\b/i },
@@ -1789,7 +1788,8 @@ export const LODGING_MUST_HAVES = [
  */
 export function bedroomsNeeded(event) {
   const ev = event || {};
-  const roster = Array.isArray(ev.guests) ? ev.guests : [];
+  // A guest who declined needs no bed, and neither does anyone on her row.
+  const roster = (Array.isArray(ev.guests) ? ev.guests : []).filter((g) => g && rsvpState(g) !== 'no');
   const guests = guestsOf(ev);
   if (!guests) return null;
 
@@ -1818,7 +1818,9 @@ export function bedroomsNeeded(event) {
     && String(g.plusOne || '').trim()).length;
   const couples = pairIds.size + plusOnes;
   if (couples > 0) {
-    const singles = Math.max(0, roster.length - inPairRows - plusOnes);
+    // A "+3" is a couple and two more, each needing somewhere to sleep.
+    const extra = roster.reduce((n, g) => n + (g && !String(g.coupleId || '').trim() ? Math.max(0, plusOneCount(g) - 1) : 0), 0);
+    const singles = Math.max(0, roster.length - inPairRows - plusOnes) + extra;
     // Kids commonly share, and the sources say so for a multigen stay. Two to
     // a room, rounded up, so three kids get two rooms rather than one and a
     // half.
@@ -1987,7 +1989,7 @@ export function suggestedMustHaves(event) {
   const ev = event || {};
   const type = String(ev.type || '').toLowerCase();
   const roster = Array.isArray(ev.guests) ? ev.guests : [];
-  const guests = Number(ev.guestCount) || Number(ev.guestEstimate) || roster.length || 0;
+  const guests = guestCountFor(ev).count || 0;
   const nights = spanNights(ev);
   const out = [];
   const add = (id, why, source) => {
@@ -2175,7 +2177,7 @@ export function lodgingSearchLinks(event) {
     d.setDate(d.getDate() + 1);
     return localISO(d);
   })();
-  const guests = Number(ev.guestCount) || Number(ev.guestEstimate) || (Array.isArray(ev.guests) ? ev.guests.length : 0) || null;
+  const guests = guestCountFor(ev).count;
   const budget = Number(ev.totalBudget) > 0 ? Math.round(Number(ev.totalBudget)) : null;
 
   // ── EACH DOOR SAYS WHAT ITS OWN URL CARRIES (2026-08-06) ───────────────────

@@ -180,7 +180,10 @@ test('CONFIRMING IT MAKES IT HERS — and the write lands on the event', async (
     catch { return null; }
   });
   expect(stored.guestCountSource).toBe('host');
-  expect(Number(stored.guestCount)).toBe(40);
+  // THE PLANNING NUMBER ONLY (owner, 12/27/2026): nobody has replied, so it neither locks nor writes the final count.
+  expect(stored.guestEstimate).toBe(40);
+  expect(stored.guestCount).toBeUndefined();
+  expect(stored.guestCountLocked).toBeUndefined();
 });
 
 test('NEGATIVE CONTROL — without ?people=1 the legacy body is untouched', async ({ page }) => {

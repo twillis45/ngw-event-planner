@@ -34,6 +34,7 @@
 // PURE: no I/O, no UI, no storage.
 import { lodgingFloorFor } from '../lodgingFloor';
 import { venueFor } from '../venueFor';
+import { guestCountFor } from '../guestCountFor';
 import { lodgingCapFor } from './lodgingRateIndex';
 import { airbnbNightlyFor } from './airbnbNightlyIndex';
 import { priceStateFor } from './geoCostIndex';
@@ -54,7 +55,7 @@ import { priceStateFor } from './geoCostIndex';
 
 const guestsOf = (event) => {
   const e = event || {};
-  const n = Number(e.guestCount != null ? e.guestCount : (e.guests && e.guests.length));
+  const n = Number(guestCountFor(e).count);
   return Number.isFinite(n) && n > 0 ? n : null;
 };
 

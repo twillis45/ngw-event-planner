@@ -15,6 +15,7 @@ import { color as dsColor } from '@app/design/tokens';
 import { LINEN, DARK_TEXT, DARK_STATUS_B } from './textInks.js';
 import NEU_TOKENS from './neuTokens.json';
 import { STATUS } from './statusLegend.js';
+import { GLYPH_SIZES, glyphMask } from './glyphs.jsx';
 
 export { LINEN, DARK_TEXT };
 
@@ -587,9 +588,11 @@ export function applyStudioMatte(override) {
   // THE BIG CONTROL'S GLOW (neuTokens.selGlow; owner 12/19/2026): light is stronger than dark, so it reads as clearly on the light plate.
   // DIRECTIONAL RING (owner 12/24/2026): positive offsets draw the top and left lines at the weak mix, negative offsets the bottom and right lines at the strong mix; an outer spill layer only when selGlow.spill.blur > 0 (variant B).
   { const G = NEU_TOKENS.selGlow, th = isLight ? 'light' : 'dark', bar = NEU[G.color[th]], cm = (pct) => `color-mix(in srgb, ${bar} ${pct}%, transparent)`;
-    const layers = [`inset ${G.ring}px ${G.ring}px 0 0 ${cm(G.ringMix[th].weak)}`, `inset -${G.ring}px -${G.ring}px 0 0 ${cm(G.ringMix[th].strong)}`, `inset 0 0 ${G.blur[th]}px ${G.spread[th]}px ${cm(G.glowMix[th])}`];
-    if (G.spill.blur > 0) layers.push(`0 0 ${G.spill.blur}px ${G.spill.spread}px ${cm(G.spill.mix)}`);
-    set('--neu-sel-glow', layers.join(', ')); }
+    // --neu-sel-glow: the side rail, Your plan and the phone tab pill. --neu-sel-glow-key: chosen buttons (selGlow.key, owner 12/28/2026).
+    const layers = (spread, glowMix) => [`inset ${G.ring}px ${G.ring}px 0 0 ${cm(G.ringMix[th].weak)}`, `inset -${G.ring}px -${G.ring}px 0 0 ${cm(G.ringMix[th].strong)}`, `inset 0 0 ${G.blur[th]}px ${spread}px ${cm(glowMix)}`,
+      ...(G.spill.blur > 0 ? [`0 0 ${G.spill.blur}px ${G.spill.spread}px ${cm(G.spill.mix)}`] : [])].join(', ');
+    set('--neu-sel-glow', layers(G.spread[th], G.glowMix[th]));
+    set('--neu-sel-glow-key', layers(G.key.spread[th], G.key.glowMix[th])); }
   // Words on a filled accent pill (owner 12/11 pop-up card): deep ink, 7:1 on the accent.
   set('--neu-c-on-accent', NEU.onAccent);
   // Focus rings draw in the focus token itself: ONE colour, so the ring that renders is the one the 3:1 gate (theDepthLookIsAccessible) measures.
@@ -616,6 +619,10 @@ export function applyStudioMatte(override) {
   set('--neu-glow-drop', '-' + LIT.glow.drop + 'px');
   set('--neu-rm-op-min', String(LIT.reducedMotion.opacityMin));
   set('--neu-rm-op-max', String(LIT.reducedMotion.opacityMax));
+  // WEATHER MOTION AND THE ALERT'S EDGE (neuTokens motion.dur.wx*, glyph.weather; owner 12/28/2026).
+  { const D = NEU_TOKENS.motion.dur, W = NEU_TOKENS.glyph.weather;
+    set('--neu-wx-loop', D.wxLoop + 'ms'); set('--neu-wx-after', D.wxAfter + 'ms'); set('--neu-wx-step', D.wxStep + 'ms');
+    set('--neu-wx-loops', String(W.loops)); set('--neu-wx-drop', W.drop + 'px'); set('--neu-wx-ring-w', W.ringW[isLight ? 'light' : 'dark'] + 'px'); }
   set('--neu-c-ok', NEU.ok);
   set('--neu-c-warn', NEU.warn);
   set('--neu-c-warn-light', NEU.warnLight);
@@ -663,6 +670,8 @@ export function applyStudioMatte(override) {
   // GLYPH WEIGHT (canvas Glyphs board: 16 grid, 1.3 stroke): one token, read by `.gl` under [data-neu] (neu.css).
   set('--neu-gl-stroke', String(NEU_TOKENS.glyph.stroke.key));
   set('--neu-gl-stroke-mark', String(NEU_TOKENS.glyph.stroke.mark));
+  set('--neu-gl-row', GLYPH_SIZES.row + 'px');
+  set('--neu-gl-tick', glyphMask('tick'));
   // RADII, TYPE, SPACE AND CONTROL SIZES, ONE LOOP (neuTokens.radius / .type / .space / .size; owner 12/12 01:33,
   // "always systematic, one source, tokenize"). --neu-r-key, --neu-ty-body, --neu-sp-gap, --neu-sz-cta, … : a new
   // token in the JSON needs no code here. 999 is the pill, written as 999px.

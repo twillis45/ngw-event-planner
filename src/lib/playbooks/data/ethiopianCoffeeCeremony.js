@@ -63,7 +63,7 @@ const ethiopianCoffeeCeremony = {
   ],
 
   tasks: [
-    { id: 't_fasting_check', target: 'spread', facts: ['menu-decided'], milestoneId: 'buna_setdate', phase: 'planning', label: 'Check the church calendar — is the date a fasting (ye-tsom) day? It shapes the whole menu', when: 'T-10d' },
+    { id: 't_fasting_check', target: 'spread', facts: [], milestoneId: 'buna_setdate', phase: 'planning', label: 'Check the church calendar — is the date a fasting (ye-tsom) day? It shapes the whole menu', when: 'T-10d' },
     { id: 't_invite', target: 'invite', facts: ['invites-out'], milestoneId: 'buna_invite', phase: 'guest', label: 'Invite guests; gently note the ceremony is unhurried and runs across three rounds — plan to stay for Baraka', when: 'T-8d' },
     { id: 't_equipment', target: 'list', facts: [], milestoneId: 'buna_source_equipment', phase: 'shopping', label: 'Source/borrow a jebena, small cini cups, a brazier or stovetop pan, mortar (mukecha) or grinder', when: 'T-7d' },
     { id: 't_pantry', target: 'spread', facts: [], shopClock: true, milestoneId: 'buna_source_pantry', phase: 'shopping', label: 'Green coffee beans, frankincense, berbere, niter kibbeh, wat ingredients; order/reserve injera at an Ethiopian market', when: 'T-5d' },

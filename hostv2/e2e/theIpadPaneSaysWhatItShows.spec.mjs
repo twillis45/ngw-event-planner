@@ -6,7 +6,7 @@
 //  (b) At 1194 a second ☰ sat in the pane's header, beside the sidebar it would
 //      open. With the sidebar showing on the iPad (1024-1279) it is not drawn.
 //      Upright at 820 there is no sidebar, and the pane's bar keeps its ☰. From
-//      1280 the ☰ and its Menu sheet stay (pinned by theShellListsWearTheFrame).
+//      1280 the ☰ is gone too (owner 12/28/2026, "Sidebar only").
 //  (c) In light, "Then, in order" is a card, and under 1280 beside the sidebar
 //      its heading sat on the card's top border (0px). Measured, not eyeballed:
 //      it sits as far inside its border as the cards on Your plan (16px).
@@ -46,9 +46,7 @@ test('(a) upright at 820 the bar already names Next step (control)', async ({ pa
 });
 
 // (b)
-// The iPad band, 1024-1279. From 1280 the ☰ stays: the Menu sheet is pinned there
-// (theShellListsWearTheFrame "the ☰ menu (?shell=new)" at 1920), and the last test
-// here holds that.
+// The iPad band, 1024-1279; the last test here holds 1280 and wider.
 for (const vp of [[1194, 834], [1024, 768], [1024, 1366]]) {
   test(`(b) at ${vp.join('x')} with the sidebar showing, the pane draws no ☰ of its own`, async ({ page }) => {
     await boot(page, vp);
@@ -108,8 +106,9 @@ for (const vp of [[1194, 834], [1024, 768], [1024, 1366]]) {
   });
 }
 
-test('(b) from 1280 the ☰ and its Menu sheet stay beside the sidebar (pinned by theShellListsWearTheFrame)', async ({ page }) => {
+test('(b) from 1280 too, the sidebar is the menu: no ☰ (owner 12/28/2026, "Sidebar only")', async ({ page }) => {
   await boot(page, [1440, 900]);
   await expect(side(page)).toBeVisible();
-  await expect(page.locator('.tt-menu')).toHaveCount(1);
+  await expect(page.locator('.tt-menu')).toHaveCount(0);
+  await expect(page.locator('[aria-label="Menu"]:visible')).toHaveCount(0);
 });

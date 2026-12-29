@@ -1,3 +1,4 @@
+import { parseSmartEventText } from './smartParseEvent';
 // ─── askPlan — deterministic Q&A over the host's OWN plan ─────────────────────
 //
 // NOT fake AI. This maps a free-text question to an answer COMPUTED from the same
@@ -55,7 +56,8 @@ function parseAmount(q) {
 // A head count named in the question ("for 50", "50 guests"), if any.
 function parseHeadcount(q) {
   const head = scanNumbers(q).find((n) => n.isHead && !n.isMoney);
-  return head ? head.value : null;
+  // A party asked about in parts ("3 kids plus 20 guests") is read the way a typed sentence is, not first number first.
+  return head ? parseSmartEventText(q).guests || head.value : null;
 }
 
 // Nouns that narrow a question to ONE part of the plan. The budget-fit answer

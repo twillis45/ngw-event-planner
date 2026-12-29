@@ -6,14 +6,16 @@
 //   · desktop Chrome: the row is there, and opening the app and the sheet
 //     NEVER asks for notification permission; the tap asks once and sends the
 //     server exactly the endpoint and keys;
-//   · an iPad whose Safari says "Macintosh": no row at all;
+//   · an iPhone, and an iPad whose Safari says "Macintosh" (owner, 12/28/2026:
+//     "Add iPhone alerts"): in a tab, the Home Screen steps and no switch; from
+//     the Home Screen, the switch;
 //   · the server without VAPID keys (503): no row at all.
 // The browser's push service is stubbed (PushManager.subscribe) because a
 // headless browser cannot reach one; the rules live in jest (devicePush.test.js)
 // and the worker's handlers in vitest (test/pushWorker.test.mjs).
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { dateIn, settled, sheetSettled } from './fixtures.mjs';
+import { dateIn, settled, sheetSettled, openMenuDoor } from './fixtures.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_RSVPSYNC_PORT || 5277));
 const PROJECT = 'https://rsvpsync.supabase.co';
@@ -36,7 +38,7 @@ const event = () => ({
   guestMode: 'list', guestEstimate: 6, guestCountSource: 'host', budget: [], vendors: [], timeline: [], guests: [],
 });
 
-const boot = async (page, { keyStatus = 200, touchPoints = 0 } = {}) => {
+const boot = async (page, { keyStatus = 200, touchPoints = 0, installed = null } = {}) => {
   const api = [];
   await page.route(`${PROJECT}/**`, async (route) => {
     const req = route.request();
@@ -63,7 +65,9 @@ const boot = async (page, { keyStatus = 200, touchPoints = 0 } = {}) => {
     }
     return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
   });
-  await page.addInitScript(([sess, ev, stamp, touch]) => {
+  await page.addInitScript(([sess, ev, stamp, touch, fromHomeScreen]) => {
+    // Safari's own flag for "opened from the Home Screen"; null = not an Apple case.
+    if (fromHomeScreen !== null) Object.defineProperty(Navigator.prototype, 'standalone', { get: () => fromHomeScreen, configurable: true });
     // What the page asks of the browser, counted. The answer to the prompt is
     // "Allow"; the push service is a stand-in (headless has none to reach).
     window.__askedPermission = 0;
@@ -93,7 +97,7 @@ const boot = async (page, { keyStatus = 200, touchPoints = 0 } = {}) => {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
-  }, [fakeSession(), event(), T_LOADED, touchPoints]);
+  }, [fakeSession(), event(), T_LOADED, touchPoints, installed]);
   await page.goto(BASE + '?elegant=1');
   await settled(page);
   return api;
@@ -102,10 +106,8 @@ const boot = async (page, { keyStatus = 200, touchPoints = 0 } = {}) => {
 const openSettings = async (page) => {
   const header = page.locator('[aria-label="You and settings"]').first();
   if (await header.count() && await header.isVisible()) await header.click();
-  else {
-    await page.locator('[aria-label="Menu"]').first().click();
-    await page.locator('.navrow', { hasText: 'You & settings' }).first().click();
-  }
+  // no ☰ beside the sidebar (owner 12/28/2026, "Sidebar only"): the door is wherever this layout keeps it
+  else await openMenuDoor(page, 'You & settings');
   await expect(page.locator('#sheet-title')).toHaveText('You & settings', { timeout: 8000 });
   await sheetSettled(page);
 };
@@ -152,17 +154,32 @@ test.describe('desktop Chrome', () => {
   });
 });
 
-test.describe('an iPad whose Safari says "Macintosh"', () => {
-  test.use({ userAgent: SAFARI_MAC });
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
 
-  test('no row, no promise, and the server is not even asked', async ({ page }) => {
-    const api = await boot(page, { touchPoints: 5 });
-    await openSettings(page);
-    await page.waitForTimeout(800);
-    await expect(row(page)).toHaveCount(0);
-    await expect(page.locator('.sheet')).not.toContainText('Notifications on this device');
-    await expect(page.locator('.sheet')).not.toContainText(/Home Screen/i);
-    expect(api).toEqual([]);
-    expect(await page.evaluate(() => window.__askedPermission)).toBe(0);
+for (const [device, ua] of [['iPhone', IPHONE], ['iPad', SAFARI_MAC]]) {
+  test.describe(`an ${device}`, () => {
+    test.use({ userAgent: ua });
+
+    test('in a browser tab: the Home Screen steps, no switch, nothing asked', async ({ page }) => {
+      const api = await boot(page, { touchPoints: 5, installed: false });
+      await openSettings(page);
+      await expect(row(page)).toBeVisible({ timeout: 10_000 });
+      await expect(row(page)).toContainText('Add to Home Screen');
+      await expect(row(page)).toContainText(`On an ${device}`);
+      await expect(row(page).getByRole('button')).toHaveCount(0);
+      expect(api.map((c) => c.path)).toEqual(['/api/push/public-key']);
+      expect(await page.evaluate(() => window.__askedPermission)).toBe(0);
+    });
+
+    test('from the Home Screen: the switch, and the tap saves this device', async ({ page }) => {
+      const api = await boot(page, { touchPoints: 5, installed: true });
+      await openSettings(page);
+      await expect(row(page)).toBeVisible({ timeout: 10_000 });
+      await expect(row(page)).not.toContainText('Home Screen');
+      expect(await page.evaluate(() => window.__askedPermission)).toBe(0);
+      await row(page).getByRole('button', { name: 'Off', exact: true }).click();
+      await expect(row(page).getByRole('button', { name: 'On', exact: true })).toBeVisible({ timeout: 15_000 });
+      expect(api.filter((c) => c.method === 'POST')).toHaveLength(1);
+    });
   });
-});
+}

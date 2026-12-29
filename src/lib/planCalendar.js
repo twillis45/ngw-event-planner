@@ -502,12 +502,26 @@ export function calendarFeedItems(event, now) {
  */
 export function withCalendarFeed(data, now) {
   if (!data || typeof data !== 'object') return data;
-  if (!DAY(data.date)) {
-    if (!('calendarFeed' in data)) return data;
-    const { calendarFeed: _drop, ...rest } = data;
+  const { calendarDay, ...base } = data;
+  if (!DAY(base.date)) {
+    if (!('calendarFeed' in base)) return calendarDay ? base : data;
+    const { calendarFeed: _drop, ...rest } = base;
     return rest;
   }
-  try { return { ...data, calendarFeed: calendarFeedItems(data, now) }; } catch { return data; }
+  try {
+    const day = calendarDayItems(base);
+    return { ...base, calendarFeed: calendarFeedItems(base, now), ...(day.length ? { calendarDay: day } : {}) };
+  } catch { return data; }
+}
+
+// THE DAY'S TIMES, SUBSCRIBED (owner, 12/28/2026): the reminders file is a
+// one-time copy, so a moved time left the old alert ringing. While the
+// subscription is on, the same rows (dayReminders) ride the feed, each under a
+// stable id, and a moved time moves them. Their own key: the Monday note reads
+// calendarFeed and must not list the run of the day.
+export function calendarDayItems(event) {
+  if (!String((event && event.calendarCode) || '').trim()) return [];
+  return dayReminders(event).map((r) => ({ id: r.id, date: r.date, start: r.time, label: r.label, lead: REMIND_LEAD_MIN }));
 }
 
 // ─── THE DAY IN HER CALENDAR (owner, 11/26/2026: "Yes" to calendar reminders;
@@ -520,6 +534,9 @@ export function withCalendarFeed(data, now) {
 // whether the caterer came. That stays the app's alert. A step with no time has
 // no reminder. Times are floating local, like the rest of this file.
 const hm = (mins) => `${pad2(Math.floor(mins / 60))}:${pad2(mins % 60)}`;
+
+/** Minutes before a day-of moment that its alert rings, unless she picks "At the time". */
+export const REMIND_LEAD_MIN = 10;
 
 /** @returns {Array<{id, date, time, label, detail?}>} in date and time order. label is the short title. */
 /**

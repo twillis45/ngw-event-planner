@@ -63,7 +63,7 @@ const backyardBbq = {
     { id: 't_invite', target: 'invite', facts: ['invites-out'], milestoneId: 'bbq_invite', phase: 'guest', label: 'Send the invite', when: 'T-10d' },
     { id: 't_bring_drinks', target: 'bringing-drinks', facts: [], milestoneId: 'bbq_invite', phase: 'guest', label: 'Ask who’s bringing the drinks', when: 'T-10d', whenChoice: { id: 'potluck', in: ['Host grills, guests bring drinks'] } },
     { id: 't_bring_sides', target: 'bringing-drinks', facts: [], milestoneId: 'bbq_invite', phase: 'guest', label: 'Ask who’s bringing sides and drinks', when: 'T-10d', whenChoice: { id: 'potluck', in: ['Potluck sides'] } },
-    { id: 't_weather', target: 'weather', facts: ['guest-count'], milestoneId: 'bbq_rsvp', phase: 'guest', label: 'Check the forecast; confirm shade/rain plan; loose headcount', when: 'T-3d' },
+    { id: 't_weather', target: 'weather', facts: [], milestoneId: 'bbq_rsvp', phase: 'guest', label: 'Check the forecast; confirm shade/rain plan; loose headcount', when: 'T-3d' },
     { id: 't_nonperish_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'bbq_shop_nonperish', phase: 'shopping', label: 'Drinks, charcoal/propane, disposables, bug spray, sunscreen', when: 'T-3d' },
     { id: 't_fresh_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'bbq_shop_fresh', phase: 'shopping', label: 'Proteins, buns, produce, condiments', when: 'T-1d' },
     { id: 't_prep', target: 'none', facts: [], milestoneId: 'bbq_setup', phase: 'food', label: 'Marinate proteins; prep cold sides', when: 'T-1d evening' },

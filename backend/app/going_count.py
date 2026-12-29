@@ -7,6 +7,7 @@ guest name's LATEST answer once, and the larger of the two is used, so neither
 source can lower the other. A failed read falls back to the saved list's count.
 """
 import json
+import re
 
 
 def roster_yes(guests) -> int:
@@ -20,6 +21,27 @@ def roster_yes(guests) -> int:
         return 0
     return sum(1 for g in guests
                if isinstance(g, dict) and str(g.get("rsvp", "")).strip().lower().startswith("y"))
+
+
+def roster_people(guests) -> int:
+    """The headcount a saved guest list holds: PEOPLE, not rows. Mirrors
+    rosterPeople (src/lib/guestTally.js): everyone on a row that has not said
+    no, with their plus-ones ("+3 (Nia + 2 boys)" is three, a name is one) and
+    kids."""
+    total = 0
+    for g in guests if isinstance(guests, list) else ():
+        if not isinstance(g, dict):
+            continue
+        if str(g.get("rsvp") or "").strip().lower() in ("no", "declined", "regret", "regrets"):
+            continue
+        plus = str(g.get("plusOne") or "").strip()
+        lead = re.match(r"\+?\s*(\d+)", plus)
+        try:
+            kids = max(0, int(float(g.get("kids") or 0) + 0.5))
+        except (TypeError, ValueError, OverflowError):
+            kids = 0
+        total += 1 + (int(lead.group(1)) if lead else (1 if plus else 0)) + kids
+    return total
 
 
 async def going_count(conn, event_id, roster_count):

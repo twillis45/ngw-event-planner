@@ -1,6 +1,7 @@
 // INTEL-QA-1 Stage 1 — Intelligence Evaluation (capture only).
 //
 import { isPastEvent } from './dates';
+import { rosterPeople } from './guestTally';
 //
 // Every recommendation any reader makes becomes ONE evaluation record. This module is the pure,
 // append-only, immutable-history store for those records. It CAPTURES what was recommended, what the
@@ -235,7 +236,7 @@ export function conversionAudit(events, asOf) {
   let qualified = 0;
   for (const e of evs) {
     if (!isObj(e)) continue;
-    const gc = Number(e.guestCount) || Number(e.guestEstimate) || (Array.isArray(e.guests) ? e.guests.length : 0);
+    const gc = Number(e.guestCount) || Number(e.guestEstimate) || rosterPeople(e.guests);
     if (e.date && gc > 0) qualified += 1;
   }
 

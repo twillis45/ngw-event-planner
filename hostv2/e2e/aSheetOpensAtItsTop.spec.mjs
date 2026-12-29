@@ -88,7 +88,8 @@ const openFromAScrolledSheet = async (page, name) => {
     await sheetSettled(page);
     expect(await scrollSheetToEnd(page), 'premise: the open section scrolled').toBeGreaterThan(0);
     before = await titleNow(page);
-    await page.locator('.srail-row', { hasText: name }).first().click();
+    // Settings is one row, at the sidebar's foot, under its short word (owner 12/28/2026: the second "Settings" left the list).
+    await (name === 'You & settings' ? page.locator('.srail-row[data-settings-key]') : page.locator('.srail-row', { hasText: name })).first().click();
   } else if (await page.locator('[data-tt-bar]').count()) {
     // A tall iPad (11/22/2026): the bar's All sections opens the index.
     if (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }

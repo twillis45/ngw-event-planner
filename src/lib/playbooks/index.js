@@ -12,7 +12,7 @@ import { seasonShown } from '../season';
 import { rsvpState, rsvpIsSettled, notRepliedYet } from '../rsvp';
 import { guestCountFor, guestCountIsConfirmed, lockedHeadcount } from '../guestCountFor';
 import { plusOneCount } from '../plusOneCount';
-import { guestTally, tallyLine } from '../guestTally';
+import { guestTally, tallyLine, rosterPeople } from '../guestTally';
 import { isHostName, hostIsHonoree } from '../hostNameFor';
 import { cookDecisionFor, cookTasksFor, cookRisksFor, cookLeverOf } from './cookLever';
 import { aOccasion } from '../occasionWords';
@@ -444,10 +444,8 @@ function buyOffsetDays(token) {
 }
 
 function guestCountOf(event, playbook) {
-  const explicit = Number(event.guestCount) || Number(event.guestEstimate) || 0;
-  if (explicit > 0) return explicit;
-  const added = (event.guests || []).length;
-  if (added > 0) return added;
+  const said = Number(guestCountFor(event).count) || 0; // her number, else the people on her list
+  if (said > 0) return said;
   return (playbook.meta && playbook.meta.typicalGuests && playbook.meta.typicalGuests.default) || 8;
 }
 
@@ -654,7 +652,7 @@ function daysToEvent(eventDate, asOf) {
 // Exported (Sprint 57J/57K) so presentation readers reuse the SAME resolver —
 // no parallel guest-count math. Behavior unchanged.
 export function guestCountResolved(event) {
-  const n = Number(event.guestCount) || Number(event.guestEstimate) || (event.guests || []).length || 0;
+  const n = guestCountFor(event).count || 0;
   if (n <= 0) return { resolved: false, pending: 0, reason: 'no-count' };
   // `guests` is polymorphic here — lodgingIntel reads it AS a count
   // (Number(event.guestCount || event.guests)) — so a stored event can hold a
@@ -731,7 +729,7 @@ export function attendanceBand(event) {
     }
     const kids = kidsConfirmed + kidsOut; // total kids among everyone who hasn't said no
     const low = confirmed + kidsConfirmed; // only a CONFIRMED row's kids are locked in
-    const high = confirmed + maybe + pending + kids; // everyone who hasn't said no, plus the kids they bring
+    const high = rosterPeople(list); // everyone who hasn't said no, plus the kids they bring
     const band = high > low; // a real range only when replies are still outstanding
     // One count, one vocabulary (lib/guestTally, Guests audit F-09, 12/3/2026):
     // people coming, people maybe, invitations not yet replied.
@@ -752,7 +750,7 @@ export function attendanceBand(event) {
   // fills the gap: a planned number rarely lands exactly, so we surface the typical
   // band around it (down for no-shows, up for plus-ones/walk-ins), keyed to how this
   // kind of event behaves. Real RSVPs (the branch above) always trump this.
-  const n = Number(event.guestCount) || Number(event.guestEstimate) || list.length || 0;
+  const n = Number(event.guestCount) || Number(event.guestEstimate) || rosterPeople(list);
   if (n <= 0) return { applicable: false, band: false };
   // NO-UPPER-CLAMP-1: never clamps the stored count (a host may genuinely run
   // something this large) — just names an implausible one, honestly. Single source
@@ -1986,7 +1984,7 @@ export const DESTINATION_VENDOR_CATEGORIES = [
 export const DERIVED_STEP_TARGETS = Object.freeze({ 'fa-caterer': 'vendors', 'fa-bringers': 'bringing', 'tm-out': 'your-days' });
 // …and the facts that prove each one done (six root causes, cause 1, part 2;
 // lib/stepFacts). Derived once from the retired text rules, committed.
-export const DERIVED_STEP_FACTS = Object.freeze({ 'fa-caterer': ['or:catering-moot', 'and:caterer-booked', 'guest-count'], 'fa-bringers': [], 'tm-out': [] });
+export const DERIVED_STEP_FACTS = Object.freeze({ 'fa-caterer': [], 'fa-bringers': [], 'tm-out': [] });
 
 // `forGroup: true` marks a destination step whose words are about a GROUP: room
 // blocks, a planning kit, welcome bags, an arrivals grid for many, "send guests".
@@ -2016,7 +2014,7 @@ export const DESTINATION_TASKS = [
   // The grid matters on ANY trip — the base label is arrival-neutral so a road
   // trip is not told to track flights it does not have. modeLabel restores the
   // specific wording once the host says how people are getting there.
-  { id: 'dest_t_grid', forGroup: true, target: 'arrivals', facts: ['then:arrivals-grid'], label: 'Build the arrivals/departures grid — who gets in when', when: 'T-60d',
+  { id: 'dest_t_grid', forGroup: true, target: 'arrivals', facts: [], label: 'Build the arrivals/departures grid — who gets in when', when: 'T-60d',
     modeLabel: {
       fly: 'Build the arrivals/departures grid — who’s flying in when',
       drive: 'Build the arrivals/departures grid — who’s driving in when, and roughly how long they’re on the road',
@@ -3621,12 +3619,9 @@ export function playbookCapacity(event) {
   // attendance-shift band — you seat real people, and renting "extra just in case" wastes
   // money. The food plan's own Supplies group (ice/charcoal/plates/cups) is the consumable
   // side and DOES ride the shift (it's sized via sizingGuests in playbookFoodPlan).
-  // Durables seat REAL people — a guest who said "No" doesn't need a chair. When there's
-  // a roster, count everyone who hasn't declined; else the host's number; else the
-  // playbook typical. guestCountOf alone counted declined rows too (audit 2026-07-22).
-  const rosterAttending = (Array.isArray(event.guests) && event.guests.length)
-    ? event.guests.filter(g => g && g.rsvp !== 'No').length : 0;
-  const guests = (Number(event.guestCount) || Number(event.guestEstimate) || 0) || rosterAttending || guestCountOf(event, playbook);
+  // Durables seat REAL people: her number, else everyone on the list who hasn't said no
+  // (with plus-ones and kids), else the playbook typical. All three are guestCountOf.
+  const guests = guestCountOf(event, playbook);
   // Single source of truth (food-engine pattern): the engine merges the host's qty
   // OVERRIDES (event.capacityQty), ADDED items (event.capacityAdd), and OWNED flags
   // (event.capacityOwned, keyed by item key), and attaches per-item cost from the ONE

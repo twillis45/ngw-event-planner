@@ -52,7 +52,7 @@ test('a changed page line is offered after she edited, never written over her wo
 test('texts are body-only and plain punctuation', () => {
   expect(plainText('It wouldn’t — “really” … Thu · 3 PM')).toBe('It wouldn\'t - "really" ... Thu - 3 PM');
   const draft = 'You’re invited — Mom Linda’s Thanksgiving\n\nCome hungry.\nhttps://example.com/?rsvp=abc';
-  expect(textMessageBody(draft, 'You’re invited — Mom Linda’s Thanksgiving')).toBe('Come hungry.\nhttps://example.com/?rsvp=abc');
+  expect(textMessageBody(draft, 'You’re invited — Mom Linda’s Thanksgiving')).toBe('Come hungry.\nhttps://example.com/?rsvp=abc\nOr just text me back.');   // the text-back line (owner, 12/28/2026)
 });
 
 test('a text is counted as a phone counts it', () => {

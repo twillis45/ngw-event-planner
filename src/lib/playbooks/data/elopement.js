@@ -66,7 +66,7 @@ const elopement = {
     // and due date, open until ticked.
     { id: 't_research_license', target: 'call:license_jurisdiction', facts: ['calls-answered'], answeredBy: ['license_jurisdiction'], milestoneId: 'elope_license_research', phase: 'legal', label: 'Decide which county or state issues your marriage license', when: 'T-75d' },
     { id: 't_research_clerk', target: 'none', facts: [], milestoneId: 'elope_license_research', phase: 'legal', label: 'Look up the county clerk: waiting period, validity window, witness count, ID + fee, whether online-ordained officiants are accepted', when: 'T-75d' },
-    { id: 't_book_photog', target: 'vendors', facts: ['roles:photographer+officiant'], factsByAnswer: { photography: { 'Self/timer + phone': ['roles:officiant'] } }, milestoneId: 'elope_book_photographer', phase: 'vendor', label: 'Book elopement photographer (and officiant); confirm they know the location + permit', when: 'T-75d',
+    { id: 't_book_photog', target: 'vendors', facts: [], milestoneId: 'elope_book_photographer', phase: 'vendor', label: 'Book elopement photographer (and officiant); confirm they know the location + permit', when: 'T-75d',
       // A timer and a phone hire no photographer (owner, 11/21/2026). The
       // officiant is in all three rows, so they say what is left, not stand down.
       copyByAnswer: { photography: { 'Self/timer + phone': 'Book the officiant; confirm they know the location + permit' } } },

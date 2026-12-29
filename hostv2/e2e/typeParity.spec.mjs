@@ -33,7 +33,20 @@ const EVENT = {
 const SECTIONS = ['Date & time', 'Venue', 'Guests & invite', 'Food & supplies', 'Your money', 'People you’re hiring',
   'Space, seats & helpers', 'Who sits where', 'Your checklist', 'Calendar', 'Calls to make', 'What could go wrong',
   'Messages', 'Split the costs', 'Make it yours', 'Share with family', 'Co-hosts', 'Ask No Guesswork',
-  'The One-Event Pass', 'You & settings', 'Feeling stuck?'];
+  'The One-Event Pass', 'Feeling stuck?'];
+
+// The sidebar ends in its own Settings key (owner 12/13/2026: Settings in one tap, the header that held it being hidden in this
+// shell). It is the one row for the "You & settings" sheet (owner 12/28/2026), so the list above has no row of that name; the
+// walk still opens and reads that sheet, through this key.
+const RAIL_SETTINGS = 'Settings';
+const SETTINGS_SHEET = 'You & settings';
+const expectSettingsKey = async (page) => {
+  const key = page.locator('.srail [data-settings-key]');
+  await expect(key).toBeVisible();
+  await expect(key).toHaveAccessibleName(RAIL_SETTINGS);
+  const box = await key.boundingBox();
+  expect(Math.min(box.width, box.height), 'the Settings key is at least 44 by 44').toBeGreaterThanOrEqual(44);
+};
 
 // Words that are capitals because they are abbreviations, not styling. Kept
 // short: each is read as letters, not as a word.
@@ -105,6 +118,7 @@ const read = (page, where) => page.evaluate(({ where, ABBREVIATIONS, STATIONERY,
 }, { where, ABBREVIATIONS, STATIONERY, ROLES });
 
 const walk = async (page, w, sections = SECTIONS) => {
+  const walked = [...sections, SETTINGS_SHEET];
   const bad = []; const off = [];
   const take = async (where) => { const r = await read(page, `${w} ${where}`); bad.push(...r.bad); off.push(...r.off); };
   await take('board');
@@ -115,7 +129,7 @@ const walk = async (page, w, sections = SECTIONS) => {
   }
   await goToStage(page, 'Plan');
   await settled(page);
-  for (const name of sections) {
+  for (const name of walked) {
     // On the phone's Your plan, Date & time is its own part row (data-yp-part),
     // not a section row: walk it the way theShellHasFourTabs does.
     if (name === 'Date & time' && await page.locator('[data-shell-tabs]').count()) {
@@ -141,7 +155,8 @@ test('the rail lists exactly the sections this walk opens — 1194x834', async (
     // A row is named by its visible label (aria-labelledby since the merge of
     // flip-triage-vendors-board), so read that label, not aria-label.
     els.map((e) => ((e.querySelector('.srail-l') || {}).textContent || e.getAttribute('aria-label') || '').split(' · ')[0].trim()).filter((l) => l && !/^(This event|Search|Icons only)$/.test(l)));
-  expect(rail).toEqual(SECTIONS);
+  expect(rail).toEqual([...SECTIONS, RAIL_SETTINGS]);
+  await expectSettingsKey(page);
 });
 
 for (const [w, h] of [[390, 844], [1194, 834]]) {
@@ -167,7 +182,8 @@ test.describe('the old shell (?shell=old)', () => {
     await boot(page, 1194, 834);
     const rail = await page.locator('.srail-g .srail-row:not(.srail-stage)').evaluateAll((els) =>
       els.map((e) => (e.getAttribute('aria-label') || '').split(' · ')[0]).filter((l) => l && !/^(This event|Search|Icons only)$/.test(l)));
-    expect(rail).toEqual(OLD_SECTIONS);
+    expect(rail).toEqual([...OLD_SECTIONS, RAIL_SETTINGS]);
+    await expectSettingsKey(page);
   });
 
   for (const [w, h] of [[390, 844], [1194, 834]]) {

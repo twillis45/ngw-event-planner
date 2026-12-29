@@ -6,8 +6,9 @@
 // Nothing else is ignored; key order is not a difference, array order is.
 //   checklistCount  the checklist's count, which each device saves on open (HostShellV2)
 //   calendarFeed    the dated items, rebuilt on every save (planCalendar.withCalendarFeed)
+//   calendarDay     the day-of times, the same way
 //   _cloudUpdatedAt, _cohostOf  this device's bookkeeping, never saved as plan data
-export const RECOMPUTED = ['checklistCount', 'calendarFeed', '_cloudUpdatedAt', '_cohostOf'];
+export const RECOMPUTED = ['checklistCount', 'calendarFeed', 'calendarDay', '_cloudUpdatedAt', '_cohostOf'];
 export const canon = (v) => {
   if (Array.isArray(v)) return v.map(canon);
   if (v && typeof v === 'object') return Object.keys(v).sort().reduce((o, k) => { if (v[k] !== undefined) o[k] = canon(v[k]); return o; }, {});

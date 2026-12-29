@@ -6,6 +6,7 @@
 import { getVendorPlaybook } from './playbooks.js';
 import { parseStartMinutes } from '../eventWhen.js';
 import { guestCountFor } from '../guestCountFor.js';
+import { rosterPeople } from '../guestTally.js';
 import { moneyCategories } from '../vendorMoney.js';
 
 // Times in the seed + host input are 12-hour strings ("1:00 PM", "10:00 AM"),
@@ -169,7 +170,7 @@ export function deriveVendorPromiseConflicts(event, promises = []) {
       try { return guestCountFor(event).fromHost; } catch (_e) { return true; }
     })();
     const est = estIsHers && event.guestEstimate != null && String(event.guestEstimate).trim() !== '' ? Number(event.guestEstimate) : 0;
-    const trackerCount = Math.max(guests.length, Number.isFinite(est) ? est : 0) || null;
+    const trackerCount = Math.max(rosterPeople(guests), Number.isFinite(est) ? est : 0) || null;
     if (trackerCount !== null && Math.abs(Number(caterer.guestCount) - trackerCount) > 0) {
       conflicts.push({
         id: nextId(),

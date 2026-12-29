@@ -281,14 +281,17 @@ for (const [k, amt] of [[0, 64.65], [1, 68]]) {
     expect((saved.paidConflicts || {}).p_ribs).toBeUndefined();
   });
 }
-test('SH8: "Counting now" says the estimate and the SAME range the list row shows for that line, and the keys and the line sit inside the card', async ({ page }) => {
+test('SH8: "Counting now" says the estimate and its range, the list row shows the middle of the range the card shows, and the keys and the line sit inside the card', async ({ page }) => {
   const sheet = await boot(page, '&neu=1', SH8_PLAN);
-  const rowText = await sheet.getByRole('button', { name: /^Open Ribs/ }).first().innerText();
-  const range = (rowText.match(/\$[\d,]+(?:\.\d+)?–\$[\d,]+(?:\.\d+)?/) || [])[0];
-  expect(range, 'the Ribs row shows its own range').toBeTruthy();
+  // The row she buys has a Paid box where the price was, with one figure under it (owner, 12/28/2026 "Build shopping").
+  const rowFigure = (await sheet.locator('[data-paid-row="p_ribs"] .f-price-s').innerText()).trim();
   const item = await openRow(sheet, 'Ribs');
   const ask = item.locator('[data-paid-conflict]');
-  await expect(ask.locator('[data-counting-now]')).toHaveText('Counting now' + 'estimate · ' + range);
+  const now = ask.locator('[data-counting-now]');
+  const RANGE = /^Counting now\s*estimate · \$([\d,]+(?:\.\d+)?)–\$([\d,]+(?:\.\d+)?)$/;
+  await expect(now).toHaveText(RANGE);
+  const [lo, hi] = (await now.innerText()).trim().match(RANGE).slice(1).map((n) => Number(n.replace(/,/g, '')));
+  expect(rowFigure, 'the row shows the middle of the card’s range').toBe('about $' + Math.round((lo + hi) / 2).toLocaleString('en-US'));
   // inside the card: breathing room on both sides of the keys and of the Counting now line
   const g = await ask.evaluate((el) => {
     const c = el.getBoundingClientRect(); const ks = [...el.querySelectorAll('[data-price-key]')].map((x) => x.getBoundingClientRect()); const k = { left: Math.min(...ks.map((r) => r.left)), right: Math.max(...ks.map((r) => r.right)) }; const n = el.querySelector('[data-counting-now] span:first-child').getBoundingClientRect();
@@ -413,7 +416,7 @@ test('W9 plate: at 390 the list step is a plate with the bought bar inside it', 
   await expect(plate.locator('[data-bought-bar]')).toContainText(/about \$[\d,]+ still estimated/);
 });
 test('W9: the sentence counts the REAL lines (its total is the number of rows in the list), and the bar says what was paid and what is still estimated', async ({ page }) => {
-  const plan = { ...PLAN, id: 'why-list-paid', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true, allergiesNoted: true, foodGot: { p_ribs: true }, foodLocked: { p_ribs: 64.65 } };
+  const plan = { ...PLAN, id: 'why-list-paid', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true, allergiesNoted: true, foodGot: { p_ribs: true }, foodLocked: { p_ribs: 64.65 }, foodReal: { p_ribs: true } };
   const sheet = await boot(page, '&neu=1', plan, false);
   const why = page.locator('[data-parts-kit="food"] [data-step-why]');
   await expect(why).toHaveText(/^1 of \d+ bought\./);

@@ -166,15 +166,14 @@ for (const shell of [false, true]) {
 
   test(`the ☰ menu: titled Menu, flat rows in one column (${tag})`, async ({ page }) => {
     await boot(page, { w: 1920, h: 1080, shell });
+    // ?shell=new: the sidebar is the menu at every width, so no ☰ and no Menu sheet (owner 12/28/2026, "Sidebar only").
+    if (shell) { await expect(page.locator('[data-shell-side]')).toBeVisible(); await expect(page.locator('[aria-label="Menu"]')).toHaveCount(0); return; }
     await page.locator('[aria-label="Menu"]').first().click();
     await expect(partTitle(page)).toHaveText('Menu', { timeout: 8000 });
     const sheet = partSurface(page);
-    // The stages are rows in the old shell; ?shell=new drops them (its sidebar has the four places).
-    await expect(sheet.locator('.navseg-b')).toHaveCount(shell ? 0 : 4);
-    if (!shell) {
-      await expect(sheet.locator('.navseg-b.on')).toContainText('Plan');
-      for (const b of await sheet.locator('.navseg-b').all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
-    }
+    await expect(sheet.locator('.navseg-b')).toHaveCount(4);
+    await expect(sheet.locator('.navseg-b.on')).toContainText('Plan');
+    for (const b of await sheet.locator('.navseg-b').all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
     const rows = sheet.locator('.navrow');
     await expect(rows.first()).toContainText('Your plans');
     // One column, the sheets' one measure (820), not rows stretched across a 1920 screen.

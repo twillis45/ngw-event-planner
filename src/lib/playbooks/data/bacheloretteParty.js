@@ -66,9 +66,9 @@ const bacheloretteParty = {
   tasks: [
     // Split in two (owner, 11/21/2026), like Reunion's food step: the call
     // clears on the pick, and writing it down is its own step, due the same day.
-    { id: 't_costsplit', target: 'money', facts: ['calls-answered'], answeredBy: ['costsplit'], milestoneId: 'bp_setdate', phase: 'planning', label: "Agree the per-person number and the 'we cover the bride' rule", when: 'T-30d' },
+    { id: 't_costsplit', target: 'money', facts: [], answeredBy: ['costsplit'], milestoneId: 'bp_setdate', phase: 'planning', label: "Agree the per-person number and the 'we cover the bride' rule", when: 'T-30d' },
     { id: 't_costsplit_write', target: 'money', facts: [], milestoneId: 'bp_setdate', phase: 'planning', label: 'Put the money rule in writing for the group', when: 'T-30d' },
-    { id: 't_book', target: 'vendors', facts: ['deposits-paid'], milestoneId: 'bp_book', phase: 'logistics', label: 'Book lodging, dinner reservation (deposit/card), party bus or pre-stage rideshare', when: 'T-21d' },
+    { id: 't_book', target: 'vendors', facts: [], milestoneId: 'bp_book', phase: 'logistics', label: 'Book lodging, dinner reservation (deposit/card), party bus or pre-stage rideshare', when: 'T-21d' },
     { id: 't_invite', target: 'invite', facts: [], milestoneId: 'bp_invite', phase: 'guest', label: 'Send itinerary + cost-split + RSVP-by + dietary/no-alcohol ask; collect deposits via app', when: 'T-18d' },
     { id: 't_safety', target: 'assign', facts: [], milestoneId: 'bp_safety', phase: 'safety', label: 'Name a sober point person, set a buddy system + meetup spot, pre-load rideshare, share live location, save the Airbnb/hotel address in everyone\'s phone', when: 'T-7d' },
     { id: 't_rsvp', target: 'chase', facts: ['replies-chased'], milestoneId: 'bp_rsvp_close', phase: 'guest', label: 'Chase non-responders; confirm reservation party size + transport seat count', when: 'T-4d' },

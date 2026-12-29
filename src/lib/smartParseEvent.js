@@ -329,14 +329,68 @@ export function parseSmartEventText(text, opts = {}) {
   // number was set aside. Same nouns and the same "N of us" shape as the digit
   // forms, so "one longer headliner" or "two nights" can never become a count;
   // and only when no digit form matched, so digits always win.
+  const NUM_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+    eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18,
+    nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100 };
+  const W = Object.keys(NUM_WORDS).join('|');
+  // A count as written, digits or words, in two groups for _countOf.
+  const _SAID_N = `\\b(\\d{1,3}(?:,\\d{3})?|\\d{4,5}|(?:${W})(?:[\\s-]+(?:one|two|three|four|five|six|seven|eight|nine))?)`;
+  const _countOf = (s) => (/^\d/.test(s) ? parseInt(s.replace(/,/g, ''), 10)
+    : s.toLowerCase().split(/[\s-]+/).reduce((n, w) => n + NUM_WORDS[w], 0));
+  let wm = null;
   if (guests === null) {
-    const NUM_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
-      eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18,
-      nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100 };
-    const W = Object.keys(NUM_WORDS).join('|');
-    const wm = t.match(new RegExp(`\\b(${W})(?:[\\s-]+(one|two|three|four|five|six|seven|eight|nine))?\\s+(?:(?:${COUNT_NOUNS})\\b|of\\s+(?:us|them)\\b)`, 'i'));
+    wm = t.match(new RegExp(`\\b(${W})(?:[\\s-]+(one|two|three|four|five|six|seven|eight|nine))?\\s+(?:(?:${COUNT_NOUNS})\\b|of\\s+(?:us|them)\\b)`, 'i'));
     if (wm) guests = NUM_WORDS[wm[1].toLowerCase()] + (wm[2] ? NUM_WORDS[wm[2].toLowerCase()] : 0);
   }
+
+  // ── THE WHOLE PARTY, AND PARTS THAT ADD UP (12/28/2026) ──────────────────
+  // "my 2 kids, 40 guests" read 2 and "3 kids plus 20 guests" read 3: the first number won.
+  const _KID = 'kids|kid|children|child|grandkids|teens';
+  const _DET = '(?:(?:my|our|their|the|about|another)\\s+)?(?:little\\s+)?';
+  // 1. PARTS THAT DO NOT OVERLAP ADD UP. A run of counts with children in it is one total when she joined
+  //    them with "plus", or when everything beside the children is adults ("5 kids and 20 adults" is 25).
+  //    "3 kids and 20 guests" is neither: the guests may include the kids, so it is left to rule 2.
+  const _item = `(?:\\bfor\\s+${_SAID_N}(?=\\s*(?:plus\\b|\\+))|${_SAID_N}\\s+(?:little\\s+)?(?:${COUNT_NOUNS}|adult|kid|child)\\b)`;
+  const _join = `\\s*(?:,\\s*(?:and\\b|plus\\b)?|\\band\\b|&|\\+|\\bplus\\b)\\s*${_DET}`;
+  //    A whole she named beside the parts, set off by a comma ("25 guests, 5 kids plus 20 adults"), is the
+  //    party they make up, not one more part.
+  const _WHOLE = /^(?:guests|people|ppl|attendees|headcount|head count|heads)$/i;
+  let _sum = null;
+  let _named = 0;
+  for (const run of t.matchAll(new RegExp(`${_item}(?:${_join}${_item})+`, 'gi'))) {
+    let parts = [...run[0].matchAll(new RegExp(`${_SAID_N}(?:\\s+(?:little\\s+)?(${COUNT_NOUNS}|adult|kid|child)\\b)?`, 'gi'))];
+    const isKid = (p) => new RegExp(`^(?:${_KID})$`, 'i').test(p[2] || '');
+    if (!parts.some(isKid)) continue;
+    const setOff = (a, b) => /^\s*,(?!\s*(?:plus\b|\+))/i.test(run[0].slice(a.index + a[0].length, b.index));
+    for (const end of [0, -1]) {
+      const whole = parts.at(end);
+      const next = end === 0 ? parts[1] : parts.at(-2);
+      // It is also the whole, whatever its noun or joiner, when the other parts add up to it exactly. A part
+      // that names children or adults is never read that way.
+      const addsUp = !isKid(whole) && !/^adults?$/i.test(whole[2] || '')
+        && _countOf(whole[1]) === parts.reduce((n, p) => (p === whole ? n : n + _countOf(p[1])), 0);
+      if (parts.length > 2 && (addsUp || (_WHOLE.test(whole[2] || '') && (end === 0 ? setOff(whole, next) : setOff(next, whole))))) {
+        _named = Math.max(_named, _countOf(whole[1]));
+        parts = parts.filter((p) => p !== whole);
+      }
+    }
+    const plus = /\+|\bplus\b/i.test(run[0]);
+    if (plus || parts.every((p) => isKid(p) || /^adults?$/i.test(p[2] || ''))) {
+      _sum = parts.reduce((n, p) => n + _countOf(p[1]), 0);
+      break;
+    }
+  }
+  // 2. OTHERWISE THE WHOLE PARTY OUTRANKS ITS PARTS. Her largest "N guests" wins over a smaller first
+  //    number; "N people" only over a count of children ("dinner for 30, 4 people are vegan" stays 30).
+  const _most = (nouns) => Math.max(0, ...[...t.matchAll(new RegExp(`${_SAID_N}\\s*(?:${nouns})\\b(?!\\s+of\\s+hono)`, 'gi'))].map((m) => _countOf(m[1])));
+  const _from = gm || wm;
+  const _childCount = _from && new RegExp(`^(?:${_KID})\\b`, 'i').test(
+    t.slice(_from.index).replace(new RegExp(`^(?:(?:for|about|around|~)\\s*)?(?:${_SAID_N})\\s*`, 'i'), ''));
+  const _guestsSaid = _most('guests|attendees|headcount|head count');
+  const _whole = _guestsSaid || (_childCount ? _most('people|ppl|heads') : 0);
+  // A total of parts never falls below a whole she said herself ("for 30, 5 kids plus 20 adults").
+  if (_sum !== null) guests = Math.max(_sum, _guestsSaid, _named, _childCount ? 0 : guests || 0);
+  else if (guests !== null && _whole > guests) guests = _whole;
 
   // ── Budget — "$3,000", "$3k budget", "budget of $5000", "2500 budget" ────
   // Only ever the first real number found; never averaged from a range, never
@@ -365,7 +419,17 @@ export function parseSmartEventText(text, opts = {}) {
   // people" can never be read as a budget of 45.
   const _NUM = '(\\d[\\d,]*(?:\\.\\d+)?)';
   const _MULT = '(k|grand)?';
-  const bm = t.match(new RegExp(`\\$\\s*${_NUM}\\s*${_MULT}\\b`, 'i'))
+  // _NUM that does not end in a comma, without a lookbehind (Safari below 16.4).
+  const _NUM_END = '(\\d[\\d,]*\\.\\d+|\\d(?:[\\d,]*\\d)?)';
+  // A NUMBER TIED TO "BUDGET" IS THE BUDGET (12/28/2026): "deposit $500, budget $3000" read $500, the first
+  // dollar sign. Tied forms first; a bare number after "budget" must not be counting people or time, and a
+  // bare year before "budget" is a date.
+  const _BUDGET_SAID = 'budget(?:\\s*(?::|=|\\b(?:of|is|would|will|should|be|around|about|roughly|under|up\\s+to|max(?:imum)?|at|for\\s+(?:this|it))\\b))*';
+  const bm = t.match(new RegExp(`${_BUDGET_SAID}\\s*\\$\\s*${_NUM}\\s*${_MULT}\\b`, 'i'))
+    || t.match(new RegExp(`\\$\\s*${_NUM_END}\\s*${_MULT}\\s*budget\\b`, 'i'))
+    || t.match(new RegExp(`${_BUDGET_SAID}\\s*\\b${_NUM}(?![\\d,.])\\s*${_MULT}\\b(?!\\s*(?:${COUNT_NOUNS}|couples|nights?|days?|weeks?|months?)\\b)`, 'i'))
+    || t.match(new RegExp(`\\b(?!20\\d\\d\\b)${_NUM_END}\\s*${_MULT}\\s*budget\\b`, 'i'))
+    || t.match(new RegExp(`\\$\\s*${_NUM}\\s*${_MULT}\\b`, 'i'))
     || t.match(new RegExp(`budget\\s*(?:of|:)?\\s*\\$?\\s*${_NUM}\\s*${_MULT}\\b`, 'i'))
     || t.match(new RegExp(`\\b${_NUM}\\s*${_MULT}\\s*budget\\b`, 'i'))
     || t.match(new RegExp(
@@ -2068,7 +2132,7 @@ export function parseSmartEventText(text, opts = {}) {
   // count so budget means what they meant (host report 2026-07-27: "$200 a person
   // for the rental house" for 10 people parsed as a $200 TOTAL budget).
   if (budget != null && guests
-    && /\$?\s*\d[\d,]*\s*k?\s*(?:(?:a|per)\s+(?:person|head|guest|adult)|each\b|pp\b)/i.test(t)) {
+    && /^\s*(?:(?:a|per)\s+(?:person|head|guest|adult)|each\b|pp\b)/i.test(t.slice(bm.index + bm[0].length))) {
     budget = budget * guests;
   }
 

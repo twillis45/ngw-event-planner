@@ -9,8 +9,10 @@
 //     "Collect dietary needs" writes dietaryNoted (taskEngine factsATickRecords).
 //     Checking only; unchecking never un-sends.
 //   · A tick on a send step sends nothing and records no send, and says so.
+//   · A tick never stands in for a missing record (taskEngine.recordToOpen):
+//     it returns { open } and no patch, and the caller opens it there.
 // The message counts what is still open the way the checklist counts it.
-import { factsATickRecords, timelineStepResolved, stepIsDone } from './taskEngine';
+import { factsATickRecords, timelineStepResolved, stepIsDone, recordToOpen } from './taskEngine';
 import { itemsBoughtByTask } from './shopTaskItems';
 import { stepIsASend } from './stepTarget';
 import { openSteps } from './openSteps';
@@ -22,6 +24,8 @@ export function stepToggleEdit(event, i, foodList) {
   const ev = event || {};
   const src = Array.isArray(ev.timeline) ? ev.timeline : [];
   if (!src[i]) return null;
+  const needs = stepIsDone(ev, src[i]) ? null : recordToOpen(ev, src[i]);
+  if (needs) return { open: needs };
   const tl = src.map((t, ix) => (ix === i ? { ...t, done: !stepIsDone(ev, t) } : t));
   let extra = {};
   let boughtNote = '';
