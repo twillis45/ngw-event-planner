@@ -204,10 +204,12 @@ for (const vp of WIDE) test('Your plan at ' + vp.name + ': fewer keys, the rest 
   await test.step('every door, no More', async () => {
     // On a desktop (deskSel true) planDoors.js line 41 draws all doors and no More tile (owner 12/15/2026, superseding 12/12/2026).
     await expect(board.locator('[data-yp-more]')).toHaveCount(0);
-    for (const k of ['ask', 'family', 'cohosts', 'help', 'pass']) expect(await board.locator('[data-yp-section="' + k + '"]:visible').count(), k + ' is drawn').toBe(1);
-    // Owner 12/26/2026, "Build the compact grid": Settings is in the sidebar, so beside it there is no Settings key.
+    for (const k of ['ask', 'family', 'cohosts', 'pass']) expect(await board.locator('[data-yp-section="' + k + '"]:visible').count(), k + ' is drawn').toBe(1);
+    // Owner 12/26/2026, "Build the compact grid", and 12/28/2026, "remove the repeats": Settings and "Feeling stuck?" are in the sidebar,
+    // so beside it there is no key for either.
     for (const k of SIDEBAR_DOORS) await expect(board.locator('[data-yp-section="' + k + '"]')).toHaveCount(0);
     await expect(page.locator('.srail [data-settings-key]')).toBeVisible();
+    await expect(page.locator('.srail .srail-row[aria-label="Feeling stuck?"]')).toBeVisible();
   });
   await test.step('the page fits the fold with the whole key set, and nothing is cut mid-line', async () => {
     const over = await board.evaluate((el) => { let n = el; while (n && n !== document.documentElement) { const cs = getComputedStyle(n); if (/(auto|scroll)/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 1) return { scrollable: n.className.toString().slice(0, 30), by: n.scrollHeight - n.clientHeight }; n = n.parentElement; } return null; });
