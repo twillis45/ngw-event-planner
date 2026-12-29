@@ -163,7 +163,7 @@ const CATERING = {
     { key: 'setup_location',        label: 'Setup location',            daysBefore: 7,  critical: false, evidenceRequired: false, ownerHint: 'planner' },
     { key: 'cleanup_responsibility', label: 'Cleanup responsibility',   daysBefore: 14, critical: false, evidenceRequired: false, ownerHint: 'vendor'  },
     { key: 'payment_terms',         label: 'Payment terms',             daysBefore: 30, critical: false, evidenceRequired: true,  evidenceKind: 'contract', ownerHint: 'vendor'  },
-    { key: 'tastings_complete',     label: 'Tasting(s) complete',       daysBefore: 45, critical: false, evidenceRequired: false, ownerHint: 'client'  },
+    { key: 'tastings_complete',     label: 'Tasting done',              daysBefore: 45, critical: false, evidenceRequired: false, ownerHint: 'client'  },
   ],
   requiredConfirmations: ['final_guest_count', 'allergy_dietary', 'final_menu', 'service_style', 'arrival_time', 'kitchen_access'],
   evidenceNeeded:        ['final_guest_count', 'allergy_dietary', 'final_menu', 'payment_terms'],
@@ -447,7 +447,7 @@ const TRANSPORTATION = {
     'Transportation companies move people on a schedule. Mismatched counts, pickup times, or addresses ripple into late arrivals.',
   commonPromises: [
     { key: 'passenger_count',  label: 'Passenger count',        daysBefore: 7,  critical: true,  evidenceRequired: true,  evidenceKind: 'count', ownerHint: 'planner' },
-    { key: 'pickup_schedule',  label: 'Pickup time(s) & address(es)', daysBefore: 7, critical: true, evidenceRequired: true, evidenceKind: 'document', ownerHint: 'planner' },
+    { key: 'pickup_schedule',  label: 'Pickup times & addresses', daysBefore: 7, critical: true, evidenceRequired: true, evidenceKind: 'document', ownerHint: 'planner' },
     { key: 'dropoff_locations', label: 'Drop-off addresses',    daysBefore: 7,  critical: true,  evidenceRequired: true,  evidenceKind: 'document', ownerHint: 'planner' },
     { key: 'vehicle_type',     label: 'Vehicle type & capacity', daysBefore: 14, critical: true,  evidenceRequired: false, ownerHint: 'vendor'  },
     { key: 'driver_contact',   label: 'Driver contact info',    daysBefore: 3,  critical: true,  evidenceRequired: false, ownerHint: 'vendor'  },

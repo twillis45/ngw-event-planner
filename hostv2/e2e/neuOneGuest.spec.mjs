@@ -5,7 +5,7 @@ const g = (n, name, rsvp, x = {}) => ({ id: 'g' + n, name, rsvp, email: 'g' + n 
 const EV = { id: 'e2e-ga1', name: 'Todd’s Winter Cookout', type: 'Cookout', createdAt: '2026-10-01', date: dateIn(9), startTime: '14:00', startTimeSource: 'host', venue: 'Home', venueKind: 'home', venueCity: 'Austin', venueState: 'TX',
   guestMode: 'list', guestEstimate: 12, guestCountSource: 'host', plusOnePolicy: 'plus_one_ok', kidsPolicy: 'adults_only', vendors: [], totalBudget: 600, budget: [], foodChoices: {}, timeline: [],
   invitesSentAt: new Date(Date.now() - 4 * 86400000).toISOString(),
-  guests: [g(1, 'Jordan Ellis', 'Yes'), g(2, 'Dee Park', 'Pending', { phone: '555-0102', invitedAt: new Date(Date.now() - 4 * 86400000).toISOString() })] };
+  guests: [g(1, 'Jordan Ellis', 'Yes', { plusOneMeal: 'Standard' }), g(2, 'Dee Park', 'Pending', { phone: '555-0102', invitedAt: new Date(Date.now() - 4 * 86400000).toISOString() })] };
 test('GA1 one guest: +1 row, nudge and remove', async ({ page }) => {
   await page.addInitScript((e) => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);

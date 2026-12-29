@@ -37,6 +37,15 @@ export function rosterPeople(guests) {
 }
 
 /**
+ * Everyone the list names, in people, a "no" included: what says a list has REACHED a typed count (item 23). A decline
+ * frees a seat (openSeats), but it does not make a full list short again.
+ */
+export function listedPeople(guests) {
+  return (Array.isArray(guests) ? guests : []).filter(Boolean)
+    .reduce((n, g) => n + 1 + plusOneCount(g) + kidsOf(g), 0);
+}
+
+/**
  * Open seats: the planned count less the people on the list who haven't said no, never below zero. A "no"
  * frees its seat (owner, 12/28/2026: "yes open"). The one definition.
  */

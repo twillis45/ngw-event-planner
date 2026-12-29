@@ -686,10 +686,11 @@ describe('playbookFoodPlan (the food-choice surface data)', () => {
       expect(plan.guests).toBe(10);
     });
     test('an explicit count the host typed still wins over the roster band', () => {
-      // host set "30 expected" but only 12 in the roster → size to 30 everywhere.
+      // host set "30 expected" but only 12 in the roster → size as 30 expected with no names (batch 2 item 23).
       const ev = { id: 'c', type: 'The Cookout', guestEstimate: 30, guests: roster(Array(12).fill('Yes')) };
       const plan = playbookFoodPlan(ev);
-      expect(plan.guests).toBe(30);
+      expect(plan.guests).toBe(35);
+      expect(plan.guests).toBe(playbookFoodPlan({ ...ev, guests: [] }).guests);
     });
   });
 

@@ -150,7 +150,7 @@ const ROWS = {
     "roster.length - inPairRows - plusOnes",
     "` — ${voted} of ${roster.length || voted} have said`",
     "inPairRows = roster.filter((g) => g && String(g.coupleId || '').trim()).length",
-    "plusOnes = roster.filter((g) => g && !String(g.coupleId || '').trim() && String(g.plusOne || '').trim()).length",
+    "plusOnes = roster.filter((g) => g && !String(g.coupleId || '').trim() && plusOneCount(g) > 0).length",
     "needsAccess = roster.filter((g) => g && /wheelchair|step-free|stairs|mobility|walker|cane/i.test(String(g.needs || ''))).length",
     "lg && Array.isArray(lg.roster) ? lg.roster.length : 0",
   ]],

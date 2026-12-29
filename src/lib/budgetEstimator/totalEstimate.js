@@ -8,6 +8,7 @@ import { getDatePremium, getTimeOfDayFactor } from '../estimatorFactors.js';
 import { budgetFamilyForType } from './confidence.js';
 import { getCategoryShares } from './categoryShares.js';
 import { getPlaybook } from '../playbooks';
+import { vendorUnit, unitSpan } from '../vendorUnit';
 import { moneyProvenanceFor } from './moneyProvenance.js';
 
 // A type's OWN authored per-head band, when it has one and PER_HEAD_BY_TYPE
@@ -50,16 +51,16 @@ import { moneyProvenanceFor } from './moneyProvenance.js';
 // COUNTED FROM `required: true` ONLY, and at the caller's real headcount, so an
 // optional videographer never inflates the floor and a per-guest row scales the
 // way the vendor plan scales it.
-function requiredVendorFloor(type, guests) {
+function requiredVendorFloor(type, guests, nights = 0) {
   try {
     const pb = getPlaybook(type);
     const rows = (pb && Array.isArray(pb.vendors) ? pb.vendors : [])
       .filter((v) => v && v.required === true && Array.isArray(v.costRange) && v.costRange.length === 2);
     if (!rows.length) return null;
     const sum = rows.reduce((acc, v) => {
-      const perGuest = String(v.costUnit || '').trim().toLowerCase() === 'per guest';
+      const unit = vendorUnit(v.costUnit);
       const n = Number(v.costRange[0]);
-      return acc + (Number.isFinite(n) ? n * (perGuest ? Math.max(1, guests) : 1) : 0);
+      return acc + (Number.isFinite(n) ? n * (unit.guest ? Math.max(1, guests) : 1) * unitSpan(unit.per, nights) : 0);
     }, 0);
     return sum > 0 ? Math.round(sum) : null;
   } catch (_e) { return null; }
@@ -263,7 +264,7 @@ export function estimateTotalRange({ type, guestCount, date = null, timeOfDay = 
   // The playbook's own required-vendor floor, and whether this estimate sits
   // below it. Reported, never applied — see requiredVendorFloor's own note for
   // why the remedy is a product call and not a constant to pick here.
-  const vendorFloor = requiredVendorFloor(type, guests);
+  const vendorFloor = requiredVendorFloor(type, guests, nights);
   // THE STAY AGAINST THE WHOLE EVENT (2026-09-22). The travel_led band is
   // $200-600 a head and covers THE PARTY. This comment used to say it was
   // "meant to cover airfare, lodging and insurance as well", which the

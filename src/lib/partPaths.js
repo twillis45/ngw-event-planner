@@ -17,7 +17,7 @@ import { venueFor } from './venueFor';
 import { venueParked } from './venuePark';
 import { derivePlaceIntelligence } from './placeIntelligence';
 import { isVendorBooked, isVendorConfirmed, hiredVendors, vendorCounts, vendorDepositOwed, isVendorNamed } from './workstreams';
-import { coiNextAction } from './vendorIntelligence';
+import { coiNextAction, coiHoldsStep } from './vendorIntelligence';
 import { SURFACES } from './surfaceRegistry';
 import { buildVendorPlan } from './vendorPlan';
 import { budgetFor } from './budgetFor';
@@ -371,7 +371,7 @@ export function vendorsPathState(ev) {
     unconfirmed: hired.filter((v) => !isVendorConfirmed(v)),
     withDeposit: hired.filter((v) => Number(v.depositAmt) > 0).length,
     owed: hired.filter(vendorDepositOwed),
-    coi: coiAll.filter((x) => x.act).map((x) => x.v),
+    coi: coiAll.filter((x) => x.act && coiHoldsStep(x.v, ev)).map((x) => x.v),
     // An insurance step stays on the path once one was asked and handled.
     coiDone: bookedList.some((v) => v.coiVerified === true || v.coiStatus === 'received'),
     unsent: bookedList.filter((v) => !shared.has(v.id)),
