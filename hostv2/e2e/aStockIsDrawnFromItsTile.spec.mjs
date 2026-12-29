@@ -315,8 +315,8 @@ test('a saved ":silver" on Cream linen, which does not offer it, shows its Antiq
 });
 
 // ─── WHILE THE SWITCH IS OFF (owner, 12/12/2026) ────────────────────────────
-test('stock textures are not offered: no Stock group in the classic sheet and no stock in All looks', async ({ page }) => {
-  test.skip(NEW_INVITE_TEXTURES, 'the textures are offered again; the picking tests above cover them');
+// Declared only while the switch is off, so it is never a skipped test: with stocks offered, the picking tests above cover them.
+if (!NEW_INVITE_TEXTURES) test('stock textures are not offered: no Stock group in the classic sheet and no stock in All looks', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seed(page, {});
   await page.goto('?open=invite');

@@ -256,8 +256,8 @@ const ROWS = {
   ]],
 };
 
-// KNOWN FAULTS: rows, or people left out, that are not fixed. PROPOSED, and waiting on the owner's yes
-// (rule 8). Each fails once its date passes; remove it in the change that fixes it.
+// KNOWN FAULTS: rows, or people left out, that are not fixed. Listed with the owner's yes (rule 8;
+// ENG-F3, 12/28/2026). Each fails once its date passes; remove it in the change that fixes it.
 const KNOWN_FAULTS = [
   { id: 'ENG-F3', owner: 'Todd', expires: '2027-01-15', check: 'count', file: 'hostv2/src/InviteV2.jsx',
     site: "event.rosterUnknown ? (Number.isFinite(Number(event.goingCount)) ? Number(event.goingCount) : null) : (event.guests || []).filter(g => g && g.rsvp === 'Yes').length",
