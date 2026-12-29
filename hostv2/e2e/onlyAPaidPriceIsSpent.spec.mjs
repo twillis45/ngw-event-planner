@@ -144,7 +144,8 @@ test('Your money: the not-booked part is drawn in its own color, on the page bar
 });
 
 test('Your money: the well’s spoken label says paid', async ({ page }) => {
-  await boot(page, { ...SOME, totalBudget: 9000 });   // under budget: the well is drawn, not the trim picks
+  // A balance still owed: with nothing left to do the page says it is done and draws no well.
+  await boot(page, { ...SOME, totalBudget: 9000, vendors: [{ id: 'v-dj', name: 'Elm Sound', category: 'DJ', status: 'Booked', cost: 900 }] });
   await openSectionByName(page, 'Your money', { settle: 700 });
   await expect(page.locator('[data-money-wq]').first()).toHaveAttribute('aria-label', /\$52 paid\. /);
 });
