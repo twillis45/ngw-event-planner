@@ -653,7 +653,7 @@
     "carve": {
       "rim": 1,
       "$ringMix": "The rim all round: mix % of the state color (to do: the steel) with the ink, so the mark's edge clears 3:1 on the plate and on a selected key.",
-      "ringMix": { "light": 52, "dark": 72 },
+      "ringMix": { "light": 44, "dark": 72 },
       "inX": 1.5,
       "inBlur": 2.5,
       "inShade": "#000000",
