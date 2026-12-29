@@ -33,5 +33,13 @@ for (const theme of ['light', 'dark']) {
     expect(f.color).toBe(BLUE);
     expect(f.offset).toBeLessThan(0);
     if (theme === 'light') expect(f.shadow).toContain(EDGE + ' 0px 0px 0px 1px'); else expect(f.shadow).not.toContain(EDGE);
+
+    // a ring drawn as a shadow (a select): the edge goes just outside it
+    await page.evaluate(() => { const s = document.createElement('select'); s.id = 'ring-select'; (document.querySelector('[data-neu]') || document.body).appendChild(s); });
+    const sel = page.locator('#ring-select');
+    await page.keyboard.press('Shift'); await sel.focus(); await page.waitForTimeout(400);
+    const q = await look(sel);
+    expect(q.shadow).toContain(BLUE + ' 0px 0px 0px 2px');
+    if (theme === 'light') expect(q.shadow).toContain(EDGE + ' 0px 0px 0px 3px'); else expect(q.shadow).not.toContain(EDGE);
   });
 }

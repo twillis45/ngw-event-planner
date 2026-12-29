@@ -454,6 +454,7 @@
     "raiseReach": 21,
     "$raiseSmReach": "The same for a small raised key (shadow.raiseSm): offset 4 plus blur 9, 13. A clip that must stay (a guest row's .swipe hides the action tray) is widened by this so the row's own shadow is drawn.",
     "raiseSmReach": 13,
+    "focusEdge": 1,
     "focusHalo": 7, "railMark": 3
   },
   "glass": {

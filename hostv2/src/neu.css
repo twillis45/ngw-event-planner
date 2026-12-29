@@ -1088,7 +1088,7 @@
 [data-neu][data-neu][data-neu] .gk.gk-v2 .gk-upd-post:disabled{ opacity:1; color:var(--neu-c-muted); box-shadow:var(--neu-carve); }
 /* the news field is a carved well; focus is the blue light, not a bright outline (owner 12/11 review) */
 [data-neu][data-neu] .gk.gk-v2 .gk-upd-news{ border:0; border-radius:var(--neu-r-field, 12px); background:var(--neu-c-well); box-shadow:var(--neu-carve); outline:0; }
-[data-neu][data-neu] .gk.gk-v2 .gk-upd-news:focus, [data-neu][data-neu] .gk.gk-v2 .gk-upd-news:focus-visible{ outline:0; box-shadow:var(--neu-carve), 0 0 0 2px color-mix(in srgb, var(--neu-c-focus-ring, var(--neu-status-now)) 70%, transparent), 0 0 0 3px var(--neu-c-focus-edge, transparent); }
+[data-neu][data-neu] .gk.gk-v2 .gk-upd-news:focus, [data-neu][data-neu] .gk.gk-v2 .gk-upd-news:focus-visible{ outline:0; box-shadow:var(--neu-carve), 0 0 0 2px color-mix(in srgb, var(--neu-c-focus-ring, var(--neu-status-now)) 70%, transparent); }
 /* ONE BLUE IN BOTH THEMES (owner 12/11, markup on the Ask sheet: "light theme blue same as dark").
    The light theme's lights, LEDs, lit lips and glows now take dark's accent (neuTokens.json), and every
    focus ring draws in --neu-c-focus-ring, which IS --neu-c-focus: the accent blue in both themes (owner 12/28/2026; it reads
