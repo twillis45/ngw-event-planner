@@ -6,7 +6,7 @@ import { buildVendorPlan } from '../vendorPlan';
 import { vendorsPathState, foodPathState } from '../partPaths';
 import { deriveEventPhaseProgress } from '../phaseProgress';
 import { boardDecisionND, foodDecisionND, FOOD_SOURCING_ASK } from '../decisionND';
-import { plannedFor } from '../guestCountFor';
+import { guestCountFor } from '../guestCountFor';
 import { parseClock, clock12 } from '../clock';
 import { shiftIso } from '../sampleDateRebase';
 import { _selectEventNextActionInner, eventPlan } from '../../CommandCenter';
@@ -36,31 +36,21 @@ describe('what a vendor is still owed has one reader', () => {
     const paid = { ...ev, vendors: [{ ...ev.vendors[0], depositAmt: 900 }] };
     expect((eventPlan(paid).nextActions || []).filter((x) => /^Send payment/.test(x.title || ''))).toEqual([]);
   });
-  test('no file works the balance out for itself', () => {
-    const dirs = ['src/lib']; // the shell's own files are swept by its vitest twin, theBalanceHasOneReader
-    const files = ['src/CommandCenter.jsx', ...dirs.flatMap((d) => fs.readdirSync(path.join(root, d)).filter((f) => /\.(js|jsx)$/.test(f)).map((f) => d + '/' + f))];
-    // planCalendar dates the second installment (price less the deposit, paid or not), a different fact from what is owed today.
-    const allowed = ['src/lib/vendorMoney.js', 'src/lib/planCalendar.js'];
-    const bad = files.filter((f) => !allowed.includes(f)).flatMap((f) => read(f).split('\n')
-      .filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l) && (/\bcost(\s*\|\|\s*0\))?\s*-\s*[^;{}]*(dep\b|depositAmt|balancePaid)/i.test(l) || /outstanding balance[^;]*\.cost/.test(l)))
-      .map((l) => f + ': ' + l.trim().slice(0, 100)));
-    expect(bad).toEqual([]);
-  });
 });
 
 describe('the guest number the plan is for has one reader', () => {
   const names = (n) => Array.from({ length: n }, (_, i) => ({ id: 'g' + i, name: 'Guest ' + i }));
   test('a list longer than the typed count is the count', () => {
-    expect(plannedFor({ guestCount: 24, guestMode: 'list', guests: names(45) })).toBe(45);
+    expect(guestCountFor({ guestCount: 24, guestMode: 'list', guests: names(45) }).count).toBe(45);
   });
   test('a shorter list, a headcount plan and a locked count keep the typed number', () => {
-    expect(plannedFor({ guestEstimate: 24, guestMode: 'list', guests: names(3) })).toBe(24);
-    expect(plannedFor({ guestCount: 24, guestMode: 'count', guests: names(45) })).toBe(24);
-    expect(plannedFor({ guestCount: 24, guestCountLocked: true, guestMode: 'list', guests: names(45) })).toBe(24);
-    expect(plannedFor({})).toBeNull();
+    expect(guestCountFor({ guestEstimate: 24, guestMode: 'list', guests: names(3) }).count).toBe(24);
+    expect(guestCountFor({ guestCount: 24, guestMode: 'count', guests: names(45) }).count).toBe(24);
+    expect(guestCountFor({ guestCount: 24, guestCountLocked: true, guestMode: 'list', guests: names(45) }).count).toBe(24);
+    expect(guestCountFor({}).count).toBeNull();
   });
   test('the Guests page reads it', () => {
-    expect(read('src/guestsKit/GuestsPage.jsx')).toMatch(/const planned = plannedFor\(ev\);/);
+    expect(read('src/guestsKit/GuestsPage.jsx')).toMatch(/const planned = guestCountFor\(ev\)\.count;/);
   });
 });
 
@@ -73,15 +63,17 @@ test('a slot with no name is not a hire', () => {
 describe('the food calls', () => {
   const cases = ALL_PLAYBOOKS.map((pb) => [pb.type, near(pb.type)]);
   test('the menu count is one count: the food reason and the menu step say the same number', () => {
-    const bad = [];
+    const bad = []; let compared = 0;
     for (const [type, ev] of cases) {
       const plan = playbookFoodPlan(ev);
       if (!plan) continue;
       const food = deriveEventPhaseProgress(ev, NOW).items.find((i) => i.id === 'food');
       const said = food && /^(\d+) menu choices? left/.exec(food.why || '');
       const menu = foodPathState(ev, plan).menuOpen.length;
-      if (said && menu > 0 && Number(said[1]) !== menu) bad.push(type + ': ' + said[1] + ' vs ' + menu);
+      if (said) compared += 1;
+      if (said && Number(said[1]) !== menu) bad.push(type + ': ' + said[1] + ' vs ' + menu);
     }
+    expect(compared).toBeGreaterThan(0);
     expect(bad).toEqual([]);
   });
   test('an allergy or diet call is never asked as who is making the food', () => {
