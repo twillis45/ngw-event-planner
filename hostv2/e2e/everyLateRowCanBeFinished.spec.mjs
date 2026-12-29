@@ -7,7 +7,7 @@ import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs
 const DETAILS = 'Send: the day’s details';
 // Made-up plan two days out minus one: the only dated work before today is the day's details.
 const EV = {
-  id: 'e2e-one-late', name: 'Sunday supper', type: 'Friendsgiving', date: dateIn(1), startTime: '16:00',
+  id: 'e2e-one-late', name: 'Sunday supper', type: 'Dinner', date: dateIn(1), startTime: '16:00',
   createdAt: new Date(Date.parse(dateIn(-30) + 'T12:00:00')).toISOString(),
   venue: 'Vida’s', venueCity: 'Baltimore', venueState: 'MD', guestMode: 'count', guestEstimate: 12, guestCountSource: 'host',
   guests: [], vendors: [], budget: [], timeline: [{ id: 'done-1', task: 'Pick the date', leadDays: -30, done: true }],
@@ -38,7 +38,7 @@ for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) 
     await settled(page);
     const key = cal(page).locator('[data-neu-rail-late]');
     const n = Number((await key.innerText()).match(/^(\d+) late$/)[1]);
-    expect(n).toBeGreaterThan(0);
+    expect(n, 'the details send is the only late row').toBe(1);
     await key.click();
     await expect(lateList(page).locator('.cal-item').first().locator('button.cal-open'), 'focus on the oldest late row').toBeFocused();
     await expect(lateList(page).locator('.cal-item')).toHaveCount(n);
@@ -48,7 +48,8 @@ for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) 
     await detailsRow(page).locator('[data-cal-check]').click();
     await expect(page.getByText('Marked sent by you.').first()).toBeVisible();
     await expect(detailsRow(page)).toHaveCount(0);
-    expect(await lateTotal(page), 'one fewer late').toBe(n - 1);
+    expect(await lateTotal(page), 'nothing is late now').toBe(n - 1);
+    await expect(key).toHaveCount(0);
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
     await expect(detailsRow(page)).toHaveCount(1);
     expect(await lateTotal(page), 'Undo puts it back').toBe(n);
