@@ -807,7 +807,9 @@ export function attendanceBand(event) {
   // in her voice.
   const _substituted = _prov.fromHost ? '' : ' — not a number you gave, we filled that in from what this kind of event usually runs';
   const travelCommitted = event.isDestination === true;
-  const locked = event.guestCountLocked === true || event.headcountLocked === true || travelCommitted;
+  // A list that reached this count and then emptied stays at it (listReachedCount): it was full, not never started.
+  const reached = event.guestMode !== 'count' && Number(event.listReachedCount) >= n;
+  const locked = event.guestCountLocked === true || event.headcountLocked === true || travelCommitted || reached;
   const exp = locked ? null : expectedFromPlanned(n, event.type, getPlaybook(event.type));
   if (!exp || exp.low >= exp.high) {
     return {
