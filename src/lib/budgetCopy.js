@@ -50,7 +50,7 @@ export function budgetHeroCopy(event, priceFactor, itemFactors) {
   // Every figure below is moneyFigures' (budget audit, 12/5/2026, classes D
   // and E): rounded once, to the cent, and its parts add up to expected,
   // so this copy and the bar under it print the same numbers.
-  const mf = moneyFigures({ planned: total, expected: sp.expected, committed, spent });
+  const mf = moneyFigures({ planned: total, expected: sp.expected, committed, spent, booked: sp.booked, notBooked: sp.notBooked });
 
   // 1. No budget set. With a priced plan it says what the plan costs (class L:
   // "Once food and vendors have prices, you'll see what's left" sat above the

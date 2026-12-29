@@ -60,14 +60,14 @@ describe('the shopping list', () => {
   });
   // The owner's repro (12/2/2026): ticks on the list, "$80 in the cart", and
   // Money at $0. Ruling 12/16/2026: only a price she paid is spent; a tick with
-  // none is counted as unpriced, at its planned figure.
+  // none is counted as unpriced, at our estimate.
   test('a line ticked bought with no price typed is unpriced, and says so', () => {
     const ev = { ...PLAN, foodGot: { [chips.id]: true } };
     const est = shoppingLineCost(chips);
     expect(est).toBeGreaterThan(0);
     const s = page(ev);
     expect(s.spent).toBe(0);
-    expect(step(ev, 'spent')).toMatchObject({ val: '1 price to add', sub: formatCurrency(est) + ' planned' });
+    expect(step(ev, 'spent')).toMatchObject({ val: '1 price to add', sub: 'about ' + formatCurrency(est) });
   });
   test('the list’s bar and Money read one sum; unticking takes it back out', () => {
     const priced = { foodLocked: { [cake.id]: 25, [chips.id]: 12 }, foodReal: { [cake.id]: true, [chips.id]: true } };
@@ -83,7 +83,7 @@ describe('the shopping list', () => {
     const ev = { ...PLAN, foodGot: { [cake.id]: true, [chips.id]: true }, foodLocked: { [cake.id]: 25 }, foodReal: { [cake.id]: true } };
     const est = shoppingLineCost(chips);
     expect(page(ev).spent).toBe(25);
-    expect(step(ev, 'spent').sub).toBe('1 price to add · ' + formatCurrency(est) + ' planned');
+    expect(step(ev, 'spent').sub).toBe('1 price to add · about ' + formatCurrency(est));
   });
 });
 

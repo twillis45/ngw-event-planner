@@ -10,7 +10,7 @@ import { parseSmartEventText } from './smartParseEvent';
 //
 // answerPlanQuestion(question, ctx) → { answer, basis:[string], matched, route? }
 //   ctx (all optional; a term is only used when its data is present):
-//     money      { planned, committed, spent, unpricedItems, unpricedPlanned }  (lib/hostSpending)
+//     money      { planned, committed, spent, expectedEstimated, unpricedItems, unpricedPlanned }  (lib/hostSpending)
 //     foodPlan   { foodLow, foodHigh, perHeadLow, perHeadHigh, guests, perHeadGuests }  (playbookFoodPlan)
 //     guests     number  (resolved head count)
 //     guestBand  string  ("likely 56–81 on the day")
@@ -22,8 +22,12 @@ import { parseSmartEventText } from './smartParseEvent';
 
 import { unpricedText } from './shoppingSpent';
 const money$ = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
-// Ticked with no price she paid: not in the plan's figure so far, so it is said beside it (owner ruling 1, 12/16/2026).
-const unpricedLine = (money) => `${unpricedText(money.unpricedItems)} (about ${money$(money.unpricedPlanned)} still estimated).`;
+// How much of the plan's figure is still our guess, and apart from it how many ticked things have no price she paid
+// (owner ruling 1, 12/16/2026; words 12/29/2026).
+const moneyNotes = (money) => [
+  Number(money.expectedEstimated) > 0 ? `About ${money$(money.expectedEstimated)} of that is still estimated.` : null,
+  Number(money.unpricedItems) > 0 ? `${unpricedText(money.unpricedItems)}.` : null,
+].filter(Boolean);
 
 // Every number in the text, tagged with what the wording says it IS. A bare
 // number is only money if nothing marks it as a head count — "50 people" and
@@ -135,7 +139,7 @@ export function answerPlanQuestion(questionRaw, ctx = {}) {
     const diff = amount - committed;
     // No "crab" (R2-17): this sentence was a crab feast's, on every event.
     const basis = [`Your plan comes to about ${money$(committed)} so far — food, supplies, space, and anything you've priced, like vendors.`];
-    if (Number(money.unpricedItems) > 0) basis.push(unpricedLine(money));
+    basis.push(...moneyNotes(money));
     const answer = diff >= 0
       ? `${money$(amount)} covers what your plan comes to so far — you're about ${money$(diff)} under.`
       : `${money$(amount)} is about ${money$(-diff)} short of what your plan already comes to (${money$(committed)}).`;
@@ -153,7 +157,7 @@ export function answerPlanQuestion(questionRaw, ctx = {}) {
     if (partScoped || !(planned > 0) || !(committed > 0)) return unanswered(eventName);
     const diff = Math.round(planned) - Math.round(committed);
     const basis = [`Your budget is ${money$(planned)}; your plan comes to about ${money$(committed)} so far — food, supplies, space, and anything you've priced, like vendors.`];
-    if (Number(money.unpricedItems) > 0) basis.push(unpricedLine(money));
+    basis.push(...moneyNotes(money));
     const answer = diff < 0
       ? `You're about ${money$(-diff)} over your ${money$(planned)} budget.`
       : diff === 0
@@ -168,7 +172,7 @@ export function answerPlanQuestion(questionRaw, ctx = {}) {
     const spent = Number(money.spent) || 0;
     const un = Number(money.unpricedItems) || 0;
     const of = money.planned ? ` of your ${money$(money.planned)} budget` : '';
-    const rest = un ? `${unpricedText(un)} (${money$(money.unpricedPlanned)} planned).` : '';
+    const rest = un ? `${unpricedText(un)} (about ${money$(money.unpricedPlanned)}).` : '';
     const answer = spent > 0 ? `You’ve spent ${money$(spent)} so far${of}.${rest ? ' ' + rest : ''}`
       : rest ? `Not known yet. ${rest}` : `Nothing yet${of}.`;
     const basis = [un ? 'Only prices you enter count as spent. Add what you paid and this updates.'
@@ -183,7 +187,7 @@ export function answerPlanQuestion(questionRaw, ctx = {}) {
     const expected = Number(money.expected) > 0 ? Number(money.expected) : (Number(money.committed) || 0);
     const left = Math.round(Number(money.planned)) - Math.round(expected);
     const basis = [`Your budget is ${money$(money.planned)}; your plan comes to about ${money$(expected)} so far.`];
-    if (Number(money.unpricedItems) > 0) basis.push(unpricedLine(money));
+    basis.push(...moneyNotes(money));
     const answer = left >= 0
       ? `About ${money$(left)} left after what the plan is expected to cost.`
       : `Your plan is expected to cost ${money$(expected)}, ${money$(-left)} over your ${money$(money.planned)} budget.`;

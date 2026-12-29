@@ -256,13 +256,13 @@ export const MONEY_PART = {
 
 /**
  * The line under What’s spent while something is ticked with no price: "3 prices
- * to add · $51 planned", or "$46 planned" when the value already says how many
+ * to add · about $51", or "about $46" when the value already says how many
  * (nothing priced). '' when every ticked thing has a price.
  */
 export function unpricedNote(s) {
   if (!s || !(s.unpricedItems > 0)) return '';
-  const planned = formatMoney(s.unpricedPlanned, { estimate: true }) + ' planned';
-  return s.spent > 0 ? unpricedText(s.unpricedItems) + ' · ' + planned : planned;
+  const about = 'about ' + formatMoney(s.unpricedPlanned, { estimate: true });
+  return s.spent > 0 ? unpricedText(s.unpricedItems) + ' · ' + about : about;
 }
 
 /** `spend` is hostSpending(ev, …), the shell's memo: the sheet's own numbers. */
@@ -271,7 +271,7 @@ export function moneyPathState(ev, spend) {
   const sp = spend || {};
   // The one money model (budget audit class E, 12/5/2026), each figure printed
   // by its kind, so the steps print what the sheet and its bar print.
-  const mf = moneyFigures({ planned: b.total, expected: sp.expected, committed: sp.committed, spent: sp.spent });
+  const mf = moneyFigures({ planned: b.total, expected: sp.expected, committed: sp.committed, spent: sp.spent, booked: sp.booked, notBooked: sp.notBooked });
   return {
     trip: tripKind(ev) ? String((ev && ev.type) || '') : null,
     qs: partQuestions(MONEY_PART, ev),
@@ -282,6 +282,8 @@ export function moneyPathState(ev, spend) {
     unpricedItems: Number(sp.unpricedItems) || 0,
     unpricedPlanned: Number(sp.unpricedPlanned) || 0,
     committed: mf.committed,
+    booked: mf.booked,
+    notBooked: mf.notBooked,
     owed: Number(sp.vendorOwed) || 0,
     mf,
   };

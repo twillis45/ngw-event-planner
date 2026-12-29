@@ -106,7 +106,7 @@ describe('Your money judges on expected cost', () => {
     expect(c.numbers.expected).toBeGreaterThan(1000);
     expect(c.state).toBe('over');
     expect(c.title).toMatch(/^Expected costs are \$[\d,]+ over your budget\.$/);
-    expect(c.line).toMatch(/^\$1,600 expected: \$200 spent and \$1,400 still estimated\./);
+    expect(c.line).toMatch(/^\$1,600 expected: \$200 spent and \$1,400 not booked yet\./);
   });
   test('expectedHeadroom is budget less expected, null with no budget', () => {
     expect(expectedHeadroom({ planned: 1000, expected: 1225 })).toBe(-225);

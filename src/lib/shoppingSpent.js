@@ -75,14 +75,17 @@ export function unpricedText(n) {
  */
 export function rentalsSpent(event, cap) {
   const got = (event && event.capacityChecked && typeof event.capacityChecked === 'object') ? event.capacityChecked : {};
-  let total = 0; let unpriced = 0; let planned = 0;
+  let total = 0; let unpriced = 0; let planned = 0; let needed = 0; let priced = 0;
   for (const it of (cap && cap.items) || []) {
-    if (!it || it.skipped || it.owned || !got[it.key]) continue;
+    if (!it || it.skipped || it.owned) continue;
+    needed += 1;
+    if (!got[it.key]) continue;
+    if (it.locked != null || it.ownCost) priced += 1;
     if (it.locked != null) total += num(it.locked);
     else if (it.ownCost) total += num(it.costLow);
     else { unpriced += 1; planned += mid(it.costLow, it.costHigh); }
   }
-  return { total: cents(total), unpriced, unpricedPlanned: cents(planned) };
+  return { total: cents(total), unpriced, unpricedPlanned: cents(planned), paid: needed > 0 && priced === needed };
 }
 
 /**

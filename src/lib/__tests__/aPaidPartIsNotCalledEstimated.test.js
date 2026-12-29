@@ -15,7 +15,7 @@ test('a part paid in full is not tagged estimated; the tagged parts’ estimates
   const p = budgetOverPanel({ planned: 200, spend });
   expect(p.parts.filter((x) => x.estimated).map((x) => x.label).sort()).toEqual(['Drinks', 'Supplies']);
   expect(spend.expectedEstimated).toBe(94);   // 0 + 40 + 54
-  expect(p.plain).toContain('$300 paid, $94 planned');
+  expect(p.plain).toContain('$300 paid, $94 still estimated');
 });
 
 test('each row’s tag says how much of it is still ours to guess (approved words, 12/29/2026)', () => {

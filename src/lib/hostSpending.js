@@ -289,9 +289,8 @@ export function hostSpending(event, priceFactor, itemFactors) {
     { label: 'Lodging', expected: lodgingCommitted_, spent: 0 },
     { label: MEALS_OUT_LABEL, expected: mealsOutEstimate, spent: 0 },
   ]).filter(c => c.expected > 0 || c.spent > 0);
-  // A list row paid in full says "paid", not "estimate" (lib/planCosts costRowIsEstimate). Rentals are never paid here: what
-  // she marked got is still the seating sheet's estimate.
-  const paidRows = { Catering: paid.food, 'Bar / Beverage': paid.drinks, Supplies: paid.supplies };
+  // A list row, or the rentals, paid in full says "paid", not "estimate" (lib/planCosts costRowIsEstimate).
+  const paidRows = { Catering: paid.food, 'Bar / Beverage': paid.drinks, Supplies: paid.supplies, Rentals: rentals.paid };
   categories.forEach(c => { if (c.source === 'estimate' && paidRows[c.label]) c.paid = true; });
   // A chosen, priced stay is a commitment, unlike a generated shopping estimate.
   // It is not BOOKED until she says so: the over-budget sentence reads that
@@ -322,6 +321,10 @@ export function hostSpending(event, priceFactor, itemFactors) {
   // forecasts, less what she typed a real price for), so room left can say
   // "est." while any of it is.
   const expectedEstimated = roundCurrency(categories.reduce((t, c) => t + stillEstimated(c), 0));
+  // Agreed and not paid, and her own prices nobody has agreed (a chosen stay, a crab order, a budget line): with spent and the
+  // estimate they are the whole of expected, one reading for the money line and the over-budget sentence.
+  const booked = roundCurrency(categories.reduce((t, c) => t + Math.max(0, num(c.committed) - num(c.spent) - num(c.notBooked)), 0));
+  const notBooked = roundCurrency(Math.max(0, expected - spent - booked - expectedEstimated));
   // Headroom against actual commitments, not a forecast of the final bill.
   const uncommitted = total > 0 ? roundCurrency(total - committed) : null;
 
@@ -379,7 +382,7 @@ export function hostSpending(event, priceFactor, itemFactors) {
   // another until a source exists. Only when those prices are in the total.
   const priceSources = (hasFood || suppliesEstimate > 0) ? priceSourceNote(plan) : null;
 
-  return { priceSources, expected, expectedEstimated, spokenFor, listFloor, categories, moneyDiscrepancies, optionalLow, optionalHigh, optionalEstimate, optionalLines, priceBasis, total: roundCurrency(total), spent, unpricedItems, unpricedPlanned, committed, uncommitted, vendorOwed, unpricedBooked, lodgingCommitted: lodgingCommitted_, foodEstimate, foodBought, hasFood, foodListApplies, foodUnpriced, mealsOut: { ...mealsOutPlan, estimate: mealsOutEstimate }, mealsUnpriced: num(mealsOutPlan.unpricedMeals), suppliesEstimate, suppliesBought, capacityEstimate, capacityBought, hasCapacity: !!(cap && hasRealCount && cap.hasCost), crabEstimate, crabBought };
+  return { priceSources, expected, expectedEstimated, booked, notBooked, spokenFor, listFloor, categories, moneyDiscrepancies, optionalLow, optionalHigh, optionalEstimate, optionalLines, priceBasis, total: roundCurrency(total), spent, unpricedItems, unpricedPlanned, committed, uncommitted, vendorOwed, unpricedBooked, lodgingCommitted: lodgingCommitted_, foodEstimate, foodBought, hasFood, foodListApplies, foodUnpriced, mealsOut: { ...mealsOutPlan, estimate: mealsOutEstimate }, mealsUnpriced: num(mealsOutPlan.unpricedMeals), suppliesEstimate, suppliesBought, capacityEstimate, capacityBought, hasCapacity: !!(cap && hasRealCount && cap.hasCost), crabEstimate, crabBought };
 }
 
 export default hostSpending;

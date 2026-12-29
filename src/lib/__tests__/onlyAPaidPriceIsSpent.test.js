@@ -5,6 +5,8 @@
 // adds nothing to spent, stays in the plan as planned money, and every surface
 // says so with one phrase. Made-up plan only.
 // Words approved by the owner 12/26/2026 ("Use Opus wording").
+import { moneyFigures, moneyPartsLine, MONEY_BAR_NOTE } from '../moneyFigures';
+import { costRowIsEstimate, unpricedRowWords } from '../planCosts';
 import { hostSpending } from '../hostSpending';
 import { playbookFoodPlan, playbookCapacity, ALL_PLAYBOOKS } from '../playbooks';
 import { shoppingSpent, groupMoney, shoppingLineCost, rentalsSpent, unpricedText, receiptSave } from '../shoppingSpent';
@@ -41,6 +43,7 @@ const money = (ev) => hostSpending(ev, 1);
 const spentStep = (ev) => partPath(MONEY_PART, moneyPathState(ev, money(ev))).steps.find((s) => s.k === 'spent');
 const ask = (ev) => { const s = money(ev); return answerPlanQuestion('How much have I spent?', { event: ev, money: { planned: s.total, expected: s.expected, spent: s.spent, unpricedItems: s.unpricedItems, unpricedPlanned: s.unpricedPlanned } }); };
 const dollars = (n) => '$' + Math.round(n).toLocaleString('en-US');
+const about = (n) => `about ${dollars(n)}`;
 
 test('the list has the five invented lines', () => {
   expect(planOf(EV).list.filter((i) => !i.skipped).map((i) => i.id).sort()).toEqual([...KEEP].sort());
@@ -104,11 +107,11 @@ describe('what’s spent', () => {
   test('nothing ticked', () => expect(spentStep(ZERO)).toMatchObject({ val: 'Nothing yet' }));
   test('nothing priced: the count, then the planned money, and no done check', () => {
     const s = spentStep(ONE);
-    expect(s).toMatchObject({ val: '1 price to add', sub: `${dollars(cost(ONE, 'p_ribs'))} planned` });
+    expect(s).toMatchObject({ val: '1 price to add', sub: about(cost(ONE, 'p_ribs')) });
     expect(s.state).not.toBe('done');
   });
   test('some priced', () => {
-    expect(spentStep(SOME)).toMatchObject({ state: 'done', val: '$52 so far', sub: `3 prices to add · ${dollars(cost(SOME, 'p_chicken', 'p_buns', 'p_ice'))} planned` });
+    expect(spentStep(SOME)).toMatchObject({ state: 'done', val: '$52 so far', sub: `3 prices to add · ${about(cost(SOME, 'p_chicken', 'p_buns', 'p_ice'))}` });
   });
   test('all priced: no second line', () => {
     expect(spentStep(ALL).val).toBe('$120 so far');
@@ -119,10 +122,10 @@ describe('what’s spent', () => {
 describe('Ask: “How much have I spent?”', () => {
   const ONLY = 'Only prices you enter count as spent. Add what you paid and this updates.';
   test('some priced', () => {
-    expect(ask(SOME)).toMatchObject({ answer: `You’ve spent $52 so far of your $800 budget. 3 prices to add (${dollars(cost(SOME, 'p_chicken', 'p_buns', 'p_ice'))} planned).`, basis: [ONLY] });
+    expect(ask(SOME)).toMatchObject({ answer: `You’ve spent $52 so far of your $800 budget. 3 prices to add (${about(cost(SOME, 'p_chicken', 'p_buns', 'p_ice'))}).`, basis: [ONLY] });
   });
   test('none priced', () => {
-    expect(ask(ONE)).toMatchObject({ answer: `Not known yet. 1 price to add (${dollars(cost(ONE, 'p_ribs'))} planned).`, basis: [ONLY] });
+    expect(ask(ONE)).toMatchObject({ answer: `Not known yet. 1 price to add (${about(cost(ONE, 'p_ribs'))}).`, basis: [ONLY] });
   });
   test('nothing ticked', () => {
     expect(ask(ZERO)).toMatchObject({ answer: 'Nothing yet of your $800 budget.', basis: ['Tick what you buy and add what you paid.'] });
@@ -136,19 +139,19 @@ describe('over budget', () => {
   const panel = (ev) => { const e = { ...ev, totalBudget: 50 }; const spend = money(e); return { p: budgetOverPanel({ planned: 50, spend }), spend }; };
   test('some paid', () => {
     const { p, spend } = panel(SOME);
-    expect(p.plain).toBe(`Your plan adds up to ${dollars(spend.expected)}: $52 paid, ${dollars(spend.expected - 52)} planned. 3 prices to add. Your budget is $50.`);
+    expect(p.plain).toBe(`Your plan adds up to ${dollars(spend.expected)}: $52 paid, ${dollars(spend.expected - 52)} still estimated. 3 prices to add. Your budget is $50.`);
     // The row tags are the ones approved 12/29/2026: how much is still ours to guess.
     expect(p.parts.some((x) => /^\$\d+ still estimated$/.test(x.tag))).toBe(true);
   });
   test('nothing paid', () => {
     const { p, spend } = panel(ONE);
-    expect(p.plain).toBe(`Your plan adds up to ${dollars(spend.expected)}, all of it planned. 1 price to add. Your budget is $50.`);
+    expect(p.plain).toBe(`Your plan adds up to ${dollars(spend.expected)}, all of it estimated. 1 price to add. Your budget is $50.`);
     p.parts.forEach((x) => expect(x.tag).toBe('estimated'));
   });
   test('all paid', () => {
     const { p } = panel(ALL);
     p.parts.filter((x) => x.label !== 'Rentals').forEach((x) => expect([x.label, x.tag]).toEqual([x.label, '']));
-    expect(p.plain).not.toMatch(/price to add|prices to add|estimated|est\./);
+    expect(p.plain).toBe('Your plan adds up to $351: $120 paid, $231 still estimated. Your budget is $50.');
   });
 });
 
@@ -157,22 +160,26 @@ describe('over budget: booked means agreed and not paid', () => {
   const DJ = { id: 'v-dj', name: 'Elm Sound', category: 'DJ', status: 'Booked', cost: 900 };
   const STAY = { lodgingOptions: [{ id: 'o1', label: 'Lake House', url: 'https://example.com/1', sleeps: 12, totalPrice: 3000, fees: 400, status: 'chosen' }] };
   const CRABS = { crabPlan: { crabEatingHeadcount: 8, lines: [{ id: 'b', size: 'large', unit: 'bushel', quantity: 1, estimatedCountPerUnit: 66, pricePerUnit: 200 }] } };
-  test('paid, then booked but not paid, then planned', () => {
+  test('paid, then booked but not paid, then still estimated', () => {
     const { p, spend } = panel({ ...SOME, vendors: [DJ] });
-    expect(p.plain).toBe(`Your plan adds up to ${dollars(spend.expected)}: $52 paid, $900 booked but not paid, ${dollars(spend.expected - 952)} planned. 3 prices to add. Your budget is $50.`);
+    expect(p.plain).toBe(`Your plan adds up to ${dollars(spend.expected)}: $52 paid, $900 booked but not paid, ${dollars(spend.expected - 952)} still estimated. 3 prices to add. Your budget is $50.`);
   });
   test('a part that is zero is left out', () => {
     const { p, spend } = panel({ ...ONE, vendors: [DJ] });
-    expect(p.plain).toBe(`Your plan adds up to ${dollars(spend.expected)}: $900 booked but not paid, ${dollars(spend.expected - 900)} planned. 1 price to add. Your budget is $50.`);
+    expect(p.plain).toBe(`Your plan adds up to ${dollars(spend.expected)}: $900 booked but not paid, ${dollars(spend.expected - 900)} still estimated. 1 price to add. Your budget is $50.`);
   });
-  test('a stay she only chose, and a crab order, are planned, not booked', () => {
+  test('a stay she only chose, and a crab order, are not booked yet, in the sentence and in the money line', () => {
     const { p, spend } = panel({ ...ONE, ...STAY, ...CRABS });
     expect(spend.categories.filter((c) => ['Lodging', 'Crab order'].includes(c.label)).map((c) => c.label).sort()).toEqual(['Crab order', 'Lodging']);
-    expect(p.plain).toBe(`Your plan adds up to ${dollars(spend.expected)}, all of it planned. 1 price to add. Your budget is $50.`);
+    expect(p.plain).toBe(`Your plan adds up to ${dollars(spend.expected)}: ${dollars(spend.expected - 3600)} still estimated, $3,600 not booked yet. 1 price to add. Your budget is $50.`);
+    const mf = moneyFigures(spend);
+    expect([mf.booked, mf.notBooked]).toEqual([0, 3600]);
+    expect(moneyPartsLine(mf)).toContain('$3,600 not booked yet');
+    expect(moneyPartsLine(mf)).not.toMatch(/\$[\d,]+ booked/);
   });
   test('a stay she booked is booked but not paid', () => {
     const { p, spend } = panel({ ...ONE, ...STAY, lodging: { hotelName: 'Lake House' } });
-    expect(p.plain).toBe(`Your plan adds up to ${dollars(spend.expected)}: $3,400 booked but not paid, ${dollars(spend.expected - 3400)} planned. 1 price to add. Your budget is $50.`);
+    expect(p.plain).toBe(`Your plan adds up to ${dollars(spend.expected)}: $3,400 booked but not paid, ${dollars(spend.expected - 3400)} still estimated. 1 price to add. Your budget is $50.`);
   });
 });
 
@@ -341,5 +348,30 @@ describe('a dish price saved before keeps covering its parts', () => {
     });
     // Typed in the bundled look, the dish price still means the whole set.
     expect(markNewPrices(ev, patch)).toBe(patch);
+  });
+});
+
+describe('the words around the money (Opus review, 12/29/2026)', () => {
+  test('the money note does not say nothing is bought', () => {
+    expect(MONEY_BAR_NOTE).toBe('Booked means you agreed a price and haven’t paid all of it. Estimated means we don’t have a price you paid or agreed yet, so it can still change.');
+  });
+  test('Ask says the whole estimated figure, and the prices to add apart from it', () => {
+    const s = money(SOME);
+    const r = answerPlanQuestion('how much is left?', { event: SOME, money: { planned: 800, expected: s.expected, expectedEstimated: s.expectedEstimated, spent: s.spent, unpricedItems: s.unpricedItems, unpricedPlanned: s.unpricedPlanned } });
+    expect(s.expectedEstimated).toBeGreaterThan(s.unpricedPlanned);
+    expect(r.basis.slice(1)).toEqual([`About ${dollars(s.expectedEstimated)} of that is still estimated.`, '3 prices to add.']);
+  });
+  test('rentals with every price paid read paid, not estimate', () => {
+    const mine = { ...EV, capacityAdd: [{ id: 'cap-1', name: 'Tent', qty: 1, cost: 75 }], capacityChecked: { 'cap-1': true } };
+    const cap = playbookCapacity(mine);
+    const got = Object.fromEntries(cap.items.filter((i) => !i.skipped && !i.owned).map((i) => [i.key, true]));
+    const all = { ...mine, capacityChecked: got, capacityLocked: Object.fromEntries(Object.keys(got).filter((k) => k !== 'cap-1').map((k) => [k, 10])) };
+    const row = money(all).categories.find((c) => c.label === 'Rentals');
+    expect([row.paid, row.expected, costRowIsEstimate(row)]).toEqual([true, row.spent, false]);
+    expect(costRowIsEstimate(money(mine).categories.find((c) => c.label === 'Rentals'))).toBe(true);
+  });
+  test('a booked row keeps its own words when the list under it has unpriced ticks', () => {
+    expect(unpricedRowWords({ source: 'vendor', unpriced: 2, got: 52 }, (n) => '$' + n)).toBe('');
+    expect(unpricedRowWords({ source: 'estimate', unpriced: 2, got: 52 }, (n) => '$' + n)).toBe('$52 paid · 2 prices to add');
   });
 });

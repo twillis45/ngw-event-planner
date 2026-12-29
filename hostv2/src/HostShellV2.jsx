@@ -5771,7 +5771,7 @@ export default function HostShellV2() {
     // resolved async after mount, this stale figure and the recovery panel's
     // fresh one could show two different "how far over" dollar amounts on
     // the same sheet (found in the per-screen audit).
-  const money = { planned: spend.total, expected: spend.expected || 0, expectedEstimated: spend.expectedEstimated || 0, spokenFor: spend.spokenFor || 0, committed: spend.committed, spent: spend.spent, unpricedItems: spend.unpricedItems || 0, unpricedPlanned: spend.unpricedPlanned || 0, lines: Array.isArray(event.budget) ? event.budget.length : 0 };
+  const money = { planned: spend.total, expected: spend.expected || 0, expectedEstimated: spend.expectedEstimated || 0, spokenFor: spend.spokenFor || 0, committed: spend.committed, spent: spend.spent, booked: spend.booked || 0, notBooked: spend.notBooked || 0, unpricedItems: spend.unpricedItems || 0, unpricedPlanned: spend.unpricedPlanned || 0, lines: Array.isArray(event.budget) ? event.budget.length : 0 };
   // THE OVER-BUDGET PANEL (owner-approved renders, 12/4/2026): its one reader,
   // lib/budgetOverPanel. Null unless the plan is expected over a set budget.
   const overPanel = useMemo(() => { try { return budgetOverPanel({ planned: money.planned, spend }); } catch (_e) { return null; } },
@@ -30355,7 +30355,7 @@ export default function HostShellV2() {
                     // a steel edge, so it reads on the track on its own.
                     const bar = moneyBar(mf, { estimated: money.expectedEstimated > 0 });
                     if (!bar) return null;
-                    const FILL = { spent: bar.over ? 'var(--danger)' : 'var(--steel-soft)', booked: bar.over ? 'var(--danger-solid)' : 'var(--steel)', estimated: 'var(--steel-tint)' };
+                    const FILL = { spent: bar.over ? 'var(--danger)' : 'var(--steel-soft)', booked: bar.over ? 'var(--danger-solid)' : 'var(--steel)', notBooked: 'color-mix(in srgb, var(--steel) 55%, var(--steel-tint))', estimated: 'var(--steel-tint)' };
                     const pct = (x) => Math.max(0, Math.min(100, x));
                     return (
                       <div style={{ margin: '2px 0 var(--sp-4)' }}>

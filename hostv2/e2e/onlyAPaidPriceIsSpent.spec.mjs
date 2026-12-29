@@ -1,6 +1,6 @@
 // ONLY A PRICE THE HOST PAID COUNTS AS SPENT, as the host reads it (owner ruling 1, 12/16/2026; approved 12/26). The engine half is
 // src/lib/__tests__/onlyAPaidPriceIsSpent; this holds the words the shell composes: the tick toast, the shopping group total, the
-// pinned bar and the category lines. 390 wide, an invented plan: ribs $46 planned, ticked with and without typed prices.
+// pinned bar and the category lines. 390 wide, an invented plan: ribs about $46, ticked with and without typed prices.
 // Words approved by the owner 12/26/2026 ("Use Opus wording").
 import { test, expect, openSectionByName, settled, pinToday } from './fixtures.mjs';
 
