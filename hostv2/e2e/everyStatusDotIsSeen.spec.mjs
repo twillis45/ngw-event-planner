@@ -5,7 +5,7 @@
 // (mean of the inner disc) and its EDGE (mean of the rim ring, which is the status ring: the 1px edge the recipe draws), each against the tile's own ground.
 // Rule: the dot's EDGE clears 3:1 for every state (the ring is what draws the mark on a pale plate; owner ruling: amber #F0A12E keeps its #B06400 ring),
 // and its BODY clears 3:1 too except the one state the owner ruled by color: light amber, whose fill #F0A12E is 1.9:1 on the pale tile by design and is
-// held at the floor below (no worse than it was). The structure stays one recipe (everyStatusDotIsADome.spec.mjs runs beside this and must stay green).
+// held at the floor below (no worse than it was). The structure stays one recipe (everyStatusMarkIsCarved.spec.mjs runs beside this and must stay green).
 // Red-proof: put `dot.open` back to fillMix 45 / ringMix 60 (neuTokens.json) and the grey rows fail; give `next` back its '--neu-status-now' ring and the light blue rows fail.
 import { test, expect } from './fixtures.mjs';
 import { VPS, open, toPlan, collect } from './dotDomeFixture.mjs';

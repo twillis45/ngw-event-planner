@@ -1,7 +1,7 @@
 // ─── EVERY STATUS DOT, ON EVERY SURFACE, IS THE ONE DOT (?neu=1; owner 12/15/2026 19:37: "some amber dots don't match across app. make sure we are tokenizing and dots are consistent.") ───
 // Loops over e2e/dotSurfaces.mjs SURFACES at 1440 and 390, light and dark. A status dot is any small round filled box (<= 16px) whose fill is within 14 delta E of a
 // status token (done, needs-you amber, now blue). Each must (1) fill with that token, within delta E 1 (OKLab x100), and (2) wear the one recipe: its
-// background-image + box-shadow, colors stripped, equal the --neu-dot-bead / --neu-dot-<state>-shadow structure (same bead, ring, cast, glow alpha and blur).
+// background-image + box-shadow, colors stripped, equal the --neu-dot-<state>-face (or the plain floor) / --neu-dot-<state>-shadow structure (same face, floor edge, inner shade and lip).
 // The amber fill #F0A12E and ring #B06400 are owner-ruled: the reference IS the token, so nothing here can move them. Rows are logged as DOT lines.
 import { test, expect } from './fixtures.mjs';
 import { VPS, open, toPlan } from './dotDomeFixture.mjs';

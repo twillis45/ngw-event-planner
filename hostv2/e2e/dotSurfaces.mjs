@@ -25,7 +25,8 @@ export const collectDots = () => {
   const lab = ([r, g, b]) => { r = lin(r); g = lin(g); b = lin(b); const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b); return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s]; };
   const dE = (a, b) => 100 * Math.hypot(...lab(a).map((v, i) => v - lab(b)[i]));
   const tok = {}; for (const k of ['done', 'needs', 'now']) { const p = document.createElement('i'); p.style.cssText = 'position:fixed;background:var(--neu-dot-' + k + ')'; document.body.appendChild(p); tok[k] = rgb(getComputedStyle(p).backgroundColor); p.remove(); }
-  const recipe = {}; for (const k of ['done', 'needs', 'now']) { const p = document.createElement('i'); p.style.cssText = 'position:fixed;background-image:var(--neu-dot-bead);box-shadow:var(--neu-dot-' + k + '-shadow)'; document.body.appendChild(p); const c = getComputedStyle(p); recipe[k] = c.backgroundImage + ' | ' + c.boxShadow; p.remove(); }
+  // a state's mark is its carve over the plain floor (a key's LED, a radio) or its glyph face; late is amber, so it is one of needs' two faces
+  const recipe = {}; for (const k of ['done', 'needs', 'now']) { const faces = []; let shadow; for (const face of ['bead', k + '-face', ...(k === 'needs' ? ['late-face'] : [])]) { const p = document.createElement('i'); p.style.cssText = `position:fixed;background-image:var(--neu-dot-${face});box-shadow:var(--neu-dot-${k}-shadow)`; document.body.appendChild(p); const c = getComputedStyle(p); faces.push(c.backgroundImage); shadow = c.boxShadow; p.remove(); } recipe[k] = { faces, shadow }; }
   const STRIP = (s) => s.replace(/color\([^)]*\)|rgba?\([^)]*\)|oklab\([^)]*\)|oklch\([^)]*\)|hsla?\([^)]*\)|#[0-9a-fA-F]{3,8}\b/g, 'C').replace(/\s+/g, ' ').trim();
   // The lit key's LED wears the bead but not the dot's shadow: its shadow is the halo that pulses (owner 12/15/2026, 92a16f5e5; e2e/litKeyPulses reads it).
   const breathes = (cs) => cs.animationName === 'neu-led-breath';
@@ -45,7 +46,7 @@ export const collectDots = () => {
     const hc = hue(c); if (hc.c < 0.05) continue;
     let best = null; for (const k of Object.keys(tok)) { const hk = hue(tok[k]); const dh = Math.abs(((hc.h - hk.h) + 540) % 360 - 180); if (dh <= 25 && (best === null || dh < best.dh)) best = { k, dh, d: dE(c, tok[k]) }; }
     if (!best) continue;
-    out.push({ sel: name(e, ps || ''), cls: [...e.classList].join(' '), state: best.k, dE: best.d, structural: breathes(cs) ? STRIP(cs.backgroundImage) === STRIP(recipe[best.k]).split(' | ')[0] : STRIP(cs.backgroundImage) + ' | ' + STRIP(cs.boxShadow) === STRIP(recipe[best.k]), fill: cs.backgroundColor, size: w, tile: (e.closest('[class]') || {}).className || '' });
+    out.push({ sel: name(e, ps || ''), cls: [...e.classList].join(' '), state: best.k, dE: best.d, structural: recipe[best.k].faces.some((f) => STRIP(f) === STRIP(cs.backgroundImage)) && (breathes(cs) || STRIP(cs.boxShadow) === STRIP(recipe[best.k].shadow)), fill: cs.backgroundColor, size: w, tile: (e.closest('[class]') || {}).className || '' });
   }
   return out;
 };

@@ -20,7 +20,7 @@ function UpNext({ next, prog, check, open }) {
   return (
     <BxPane eyebrow="Your checklist · checked off" figure={prog.done + ' of ' + prog.total} data-ck-pane="next">
       <div className="neu-bx-hero" data-up-next={t.id}>
-        <span className="neu-bx-kick"><i className={'neu-light ' + (next.late ? 'is-needs' : 'is-now')} aria-hidden="true" />{'Up next' + (when ? ' · ' + when : '')}</span>
+        <span className="neu-bx-kick"><i className={'neu-light ' + (next.late ? 'is-late' : 'is-now')} aria-hidden="true" />{'Up next' + (when ? ' · ' + when : '')}</span>
         <h2 className="neu-bx-ask">{taskName(t)}</h2>
         <button type="button" className="neu-af-cta" data-ck-check onClick={check}>{led}Check it off</button>
         <button type="button" className="neu-af-plain" data-ck-open onClick={open(t.id)}>Open the step</button>
@@ -41,7 +41,7 @@ export default function NeuChecklist({ phases, path, next, isOpen, open, pair = 
         {phases.map((p) => {
           const st = stepOf[p.key] || {};
           const done = p.left === 0;
-          const light = done ? 'is-done' : p.late > 0 ? 'is-needs' : st.state === 'now' ? 'is-now' : 'is-open';
+          const light = done ? 'is-done' : p.late > 0 ? 'is-late' : st.state === 'now' ? 'is-now' : 'is-open';
           const on = p.key === at;
           return (
             <div className="neu-ck-group" key={p.key}>
@@ -59,7 +59,7 @@ export default function NeuChecklist({ phases, path, next, isOpen, open, pair = 
                     const t = r.t;
                     const isDone = !isOpen(r.t);
                     const isNext = t.id === nextId;
-                    const l = isDone ? 'is-done' : r.late ? 'is-needs' : isNext ? 'is-now' : 'is-open';
+                    const l = isDone ? 'is-done' : r.late ? 'is-late' : isNext ? 'is-now' : 'is-open';
                     return (
                       <li key={t.id}>
                         {/* A CHECKED-OFF STEP IS A RECORD, NOT A DOOR (dead-ends audit F3, 12/14/2026): its card has nothing left to do and a

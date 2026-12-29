@@ -730,27 +730,36 @@ export function applyStudioMatte(override) {
   set('--neu-led-size', ST.led.size + 'px');
   set('--neu-led-glow-mix', ST.led.glowMix + '%');
   set('--neu-led-glow-blur', ST.led.glowBlur + 'px');
-  // THE STATUS DOT, ONE RECIPE (neuTokens.dot; owner 12/15/2026: "dots dont have the dome shape. tokenize single sources."). One convex bead for every
-  // state: --neu-dot-bead is the highlight and the darker rim (laid over the fill), --neu-dot-<state> the fill, --neu-dot-<state>-shadow the hairline
-  // edge, the small cast shadow and the glow. The only thing that differs per state is its color, read from statusLegend STATUS (token + ring).
-  const D = NEU_TOKENS.dot;
-  const spec = 'var(--neu-c-spec)', deep = 'var(--neu-c-sh-deep)', mixOf = (c, p) => `color-mix(in srgb, ${c} ${p}%, transparent)`;
-  set('--neu-dot-bead', `radial-gradient(circle at ${D.hlX}% ${D.hlY}%, ${mixOf(spec, D.hlSpec)} 0, ${mixOf(spec, 0)} ${D.hlReach}%), radial-gradient(circle at 50% 50%, ${mixOf(deep, 0)} ${D.rimFrom}%, ${mixOf(deep, D.rimMix)} 100%)`);
+  // THE STATUS MARK, ONE RECIPE (neuTokens.dot; owner 12/29/2026, mockup B: a well carved into the plate, color on the floor, no gloss, no glow).
+  // --neu-dot-<state>-face is the glyph on the floor (done a check, now a ring and dot, late a "!", needs and open none), --neu-dot-<state>-shadow
+  // the carve (the floor's edge, the inner shade and light, the plate's lip). The color is read from statusLegend STATUS.
+  const D = NEU_TOKENS.dot, C = D.carve, T = C[isLight ? 'light' : 'dark'], G = D.glyph;
+  const mixOf = (c, p) => `color-mix(in srgb, ${c} ${p}%, transparent)`;
+  set('--neu-dot-bead', 'none');   // the plain floor: the lit keys' LEDs and the drawn checks carry no glyph layer of their own
+  set('--neu-dot-mark-size', D.mark.size + 'px');
   set('--neu-dot-min-delta', String(D.minDelta));
-  // The done check rides the same dome (neu-dot.css): its size, its stroke in px (the glyph's own viewBox is 16 wide) and its ink, the plate's page tone.
-  set('--neu-dot-check-bead', `radial-gradient(circle at ${D.hlX}% ${D.hlY}%, ${mixOf(spec, D.check.hlSpec)} 0, ${mixOf(spec, 0)} ${D.hlReach}%), radial-gradient(circle at 50% 50%, ${mixOf(deep, 0)} ${D.rimFrom}%, ${mixOf(deep, D.rimMix)} 100%)`);
   set('--neu-dot-check-size', D.check.size + 'px');
-  set('--neu-dot-check-stroke', (D.check.stroke * 16 / D.check.size).toFixed(3));
+  set('--neu-dot-check-stroke', (D.check.stroke * 16 / D.check.size).toFixed(3));   // the glyph's own viewBox is 16 wide
   set('--neu-dot-check-ink', 'var(--neu-c-page)');
-  const dotShadow = (fill, ring, glow) => `inset 0 0 0 ${D.edge}px ${ring}, 0 ${D.castY}px ${D.castBlur}px ${mixOf('var(--neu-c-sh-dark)', D.castMix)}, 0 0 ${D.glowBlur}px ${D.glowSpread}px ${mixOf(fill, glow)}`;
-  // The open grey is the steel (--neu-c-muted) mixed into the tile, so it clears 3:1 against the tile in both themes (it was the shadow color at 45%: 1.04 to 1.27:1).
-  const openFill = `color-mix(in srgb, var(--neu-c-muted) ${D.open.fillMix}%, var(--neu-c-well, var(--neu-c-page)))`;
+  const pad = G.box * (1 - G.frac) / (2 * G.frac);
+  const draw = (body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='${-pad} ${-pad} ${G.box + 2 * pad} ${G.box + 2 * pad}'>${body}</svg>`)}")`;
+  const line = (d, w, ink) => `<path d='${d}' fill='none' stroke='${ink}' stroke-width='${w}' stroke-linecap='round' stroke-linejoin='round'/>`;
+  set('--neu-dot-done-face', draw(line(G.doneD, G.doneStroke, NEU.page)));
+  set('--neu-dot-late-face', draw(line(G.lateD, G.lateStroke, NEU[T.lateInk]) + `<circle cx='${G.box / 2}' cy='${G.lateDotY}' r='${G.lateDotR}' fill='${NEU[T.lateInk]}'/>`));
+  set('--neu-dot-now-face', `radial-gradient(circle closest-side, transparent ${G.dot}%, var(--neu-c-page) ${G.dot}% ${G.ring}%, transparent ${G.ring}%)`);
+  set('--neu-dot-needs-face', 'none');
+  set('--neu-dot-open-face', 'none');
+  set('--neu-dot-said-face', 'none');
+  const inner = `inset ${C.inX}px ${C.inX}px ${C.inBlur}px ${mixOf(C.inShade, C.inShadeMix)}, inset -${C.litX}px -${C.litX}px ${C.litBlur}px ${mixOf(C.litShade, C.litMix)}`;
+  const lip = `${C.lip}px ${C.lip}px ${C.lipBlur}px var(--neu-c-sh-light), -${C.lip}px -${C.lip}px ${C.lipBlur}px var(--neu-c-sh-dark)`;
   for (const st of Object.values(STATUS)) {
     const name = st.key === 'next' ? 'now' : st.key;   // the vocabulary's "next" (blue) is the token's "now"
-    const fill = st.token ? `var(${st.token})` : openFill;
-    const ring = st.ring ? `var(${st.ring})` : mixOf('var(--neu-c-muted)', D.open.ringMix);
+    const at = T.dir * C.rim;
+    // A state with no color of its own is the empty well with a faint hairline all round.
+    const fill = st.token ? `var(${st.token})` : 'var(--neu-c-well, var(--neu-c-page))';
+    const edge = st.token ? `inset ${at}px ${at}px 0 0 color-mix(in srgb, ${fill} ${T.mix}%, var(--neu-c-${T.with}))` : `inset 0 0 0 ${C.rim}px var(--neu-c-edge)`;
     set('--neu-dot-' + name, fill);
-    set('--neu-dot-' + name + '-shadow', dotShadow(fill, ring, D.glowMix[name]));
+    set('--neu-dot-' + name + '-shadow', `${edge}, ${inner}, ${lip}`);
   }
   // The fixed carbon stage the welcome, the creation reveal and the error
   // screen sit on, and the reveal's two quiet text tiers on it (the tier the

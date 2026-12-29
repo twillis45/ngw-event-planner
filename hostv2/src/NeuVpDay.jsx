@@ -88,7 +88,7 @@ export function NeuDayList({ ros, done, shown, nowIdx, nowMin, minsOf, fmt12h, o
               <li key={r.id || i} className={'neu-vp-item' + (isDone ? ' is-done' : '')}>
                 <button type="button" className={cls} data-neu-vpd-row={r.id || i} aria-current={i === shown ? 'step' : undefined} onClick={() => onPick(i)}>
                   {isDone ? <Glyph name="tick" tone="ok" size={13} />
-                    : <i className={'neu-light ' + (late ? 'is-needs' : i === nowIdx ? 'is-now' : 'is-open')} aria-hidden="true" />}
+                    : <i className={'neu-light ' + (late ? 'is-late' : i === nowIdx ? 'is-now' : 'is-open')} aria-hidden="true" />}
                   <span className="neu-vpd-row-at">{r.time ? fmt12h(r.time) : ''}</span>
                   <span className="neu-vpd-row-t">{r.segment}</span>
                 </button>
@@ -114,7 +114,7 @@ function Lane({ lane, fmt12h, onDone }) {
         <span className="neu-bo-lane-n" title="moments left">{lane.left}</span>
       </div>
       {f ? (<>
-        <p className="neu-bo-lane-st">{late ? <><i className="neu-light is-needs" aria-hidden="true" />Behind · {minsText(lane.behind)}</> : 'Up next · ' + (f.time ? fmt12h(f.time) : 'penciled')}</p>
+        <p className="neu-bo-lane-st">{late ? <><i className="neu-light is-late" aria-hidden="true" />Behind · {minsText(lane.behind)}</> : 'Up next · ' + (f.time ? fmt12h(f.time) : 'penciled')}</p>
         <p className="neu-bo-lane-t">{f.segment}</p>
       </>) : <p className="neu-bo-lane-st">All done</p>}
     </article>
@@ -182,7 +182,7 @@ export function NeuBoard({ ros, done, nowMin, minsOf, fmt12h, eventName, dateLab
         </div>
         <div className="neu-bo-tools">
           <span className="neu-bo-pill" data-neu-board-pill>
-            <i className={'neu-light ' + (m.behindN > 0 ? 'is-needs' : 'is-done')} aria-hidden="true" />
+            <i className={'neu-light ' + (m.behindN > 0 ? 'is-late' : 'is-done')} aria-hidden="true" />
             {m.behindN > 0 ? m.behindN + ' behind' : 'Nothing behind'} · {crew} on the crew
           </span>
           {onScreenOff && <button type="button" className="neu-key neu-bo-off" data-neu-board-off onClick={onScreenOff}>Screen off</button>}

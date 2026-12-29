@@ -443,7 +443,7 @@ for (const theme of ['dark', 'light']) test(`the phone: nothing tapped, one tile
 // ─── THE DONE CHECK IN START TO FINISH IS STRONG ENOUGH TO SEE (owner 12/15/2026: "check may not be strong enough") ─────────────────
 // Measured on every step list the plate shows (Venue, Guests, Food, Money, Calls, Date), light and dark, at 1440x900 and on the phone's part page:
 // the tick's drawn stroke (viewBox 16, so rendered = stroke-width x size / 16), its contrast against the disc it sits on and against the plate,
-// and the disc (the done DOME on the glyph's own svg since 12/15/2026 19:28, neu-dot.css, in the mark's well; e2e/theDoneMarkIsADome.spec.mjs measures the dome itself). WCAG 1.4.11: a graphic needs >= 3:1. The check keeps its meaning (done); the current step stays a light, a later step stays empty.
+// and the disc (the done DOME on the glyph's own svg since 12/15/2026 19:28, neu-dot.css, in the mark's well; e2e/theDoneMarkIsCarved.spec.mjs measures the dome itself). WCAG 1.4.11: a graphic needs >= 3:1. The check keeps its meaning (done); the current step stays a light, a later step stays empty.
 const markFacts = (page, scope) => page.evaluate((sc) => [...document.querySelectorAll(sc + ' .neu-vp-mark.is-done')].filter((m) => m.getClientRects().length).map((m) => {
   const svg = m.querySelector('svg'), path = svg.querySelector('path'), r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
   const sw = parseFloat(getComputedStyle(path).strokeWidth);
