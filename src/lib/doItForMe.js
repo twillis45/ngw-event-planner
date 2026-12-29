@@ -6,7 +6,7 @@
 // honoree, head count). An AI key can polish later; the honest baseline is here.
 
 import { eventClock, eventTimeLine } from './eventWhen';
-import { personNeeds, hostAllergyNames } from './dietRows';
+import { personNeeds, hostAllergyNames, CELIAC_TAG, allergyChoicesOf, briefAllergyExtras, BRIEF_ASK } from './dietRows';
 import { isVendorBooked } from './workstreams';
 import { transportDecision } from './travelPlan';
 import { venueFor } from './venueFor';
@@ -732,8 +732,12 @@ export function draftHelperBrief(event, profile, opts = {}) {
 const GUEST_ALLERGEN = {
   peanut: 'nut', 'tree nuts': 'nut', milk: 'dairy', egg: 'egg', fish: 'fish',
   shellfish: 'shellfish', soy: 'soy', 'wheat / gluten': 'gluten', sesame: 'sesame',
+  // what the host types on a guest (the plan's own tag names, and "dairy")
+  dairy: 'dairy', 'nut allergy': 'nut', 'egg allergy': 'egg', 'soy allergy': 'soy',
+  'fish allergy': 'fish', 'sesame allergy': 'sesame', 'milk allergy': 'dairy',
 };
-const DIET_ALLERGEN = { 'Nut allergy': 'nut', Shellfish: 'shellfish', 'Egg allergy': 'egg', 'Soy allergy': 'soy' };
+const DIET_ALLERGEN = { 'Nut allergy': 'nut', Shellfish: 'shellfish', 'Egg allergy': 'egg', 'Soy allergy': 'soy',
+  'Fish allergy': 'fish', 'Sesame allergy': 'sesame', 'Milk allergy': 'dairy' };
 const joinAnd = (xs) => (xs.length <= 1 ? xs.join('')
   : xs.length === 2 ? `${xs[0]} and ${xs[1]}`
     : `${xs.slice(0, -1).join(', ')}, and ${xs[xs.length - 1]}`);
@@ -746,8 +750,15 @@ export function helperAllergyNote(event) {
   for (const g of (Array.isArray(ev.guests) ? ev.guests : [])) {
     const mine = (Array.isArray(g && g.allergens) ? g.allergens : [])
       .map((a) => GUEST_ALLERGEN[String(a || '').trim().toLowerCase()]).filter(Boolean);
-    if (mine.length) guestsWith += 1;
-    mine.forEach((w) => words.add(w));
+    // Typed in her notes, or a plus-one's (audit 12/19): the plan's one reader, per person.
+    const people = g && !/^n/i.test(String(g.rsvp || ''))
+      ? personNeeds(g).map((p) => [...p.tags.map((t) => DIET_ALLERGEN[t]).filter(Boolean),
+        ...(p.otherAllergies.includes(CELIAC_TAG) ? ['gluten'] : [])]) : [];
+    people[0] = [...mine, ...(people[0] || [])];
+    for (const theirs of people) {
+      if (theirs.length) guestsWith += 1;
+      theirs.forEach((w) => words.add(w));
+    }
   }
   let counted = 0;
   const dc = (ev.dietCounts && typeof ev.dietCounts === 'object') ? ev.dietCounts : {};
@@ -755,10 +766,15 @@ export function helperAllergyNote(event) {
     const n = Number(dc[tag]) || 0;
     if (n > 0) { counted += n; words.add(word); }
   }
-  if (!words.size) return '';
+  // The host's own ticks (a copied plan's wait for her word).
+  if (!ev.allergiesAskAgain) for (const c of allergyChoicesOf(ev)) if (DIET_ALLERGEN[c]) words.add(DIET_ALLERGEN[c]);
+  if ((!ev.allergiesAskAgain && allergyChoicesOf(ev).includes('Celiac')) || Number(dc.Celiac) > 0) words.add('gluten');
+  // One the words above cannot name is never left out in silence, and never named to the helper.
+  const more = briefAllergyExtras(ev)[BRIEF_ASK] > 0;
+  if (!words.size) return more ? 'a guest has a food allergy, ask me what to leave out' : '';
   const people = Math.max(guestsWith, counted);
   const free = joinAnd([...words].sort().map((w) => `${w}-free`));
-  return `keep it ${free}, ${people > 1 ? 'guests are' : 'a guest is'} allergic`;
+  return `keep it ${free}, ${people > 1 ? 'guests are' : 'a guest is'} allergic${more ? '; there’s another allergy too, ask me what to leave out' : ''}`;
 }
 const CARRY = { hot: 'bring it hot, wrapped in towels', cold: 'bring it cold, in a cooler' };
 

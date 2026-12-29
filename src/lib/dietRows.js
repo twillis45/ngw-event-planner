@@ -156,6 +156,8 @@ export const needLabel = (t, declared) => {
   const n = otherAllergyName(t);
   return n.replace(/^./u, (c) => c.toUpperCase()) + (isDeclared(t, declared) && !ALLERGY_WORDS.test(n) ? ' allergy' : '');
 };
+/** A host's own tick as a vendor reads it: "celiac" -> "celiac allergy", "nut allergy" unchanged. */
+export const asAllergy = (w) => (ALLERGY_WORDS.test(w) || /celiac/i.test(w) && /allergy/i.test(w) ? w : `${w} allergy`);
 /** A guest's Allergies entry, named by the same rule: it was given AS an allergen, so it is a declared one. */
 export const allergenLabel = (entry) => needLabel(otherAllergyTag(entry), new Set([entry]));
 export const needLabelLower = (t, declared) => needLabel(t, declared).replace(/^./u, (c) => c.toLowerCase());
@@ -375,6 +377,44 @@ export function dietCountsFor(event) {
     merged[k] = ALLERGY_TAGS.includes(k) ? Math.max(Number(v) || 0, merged[k] || 0) : Number(v) || 0;
   }
   return merged;
+}
+
+// ─── WHAT A VENDOR IS TOLD BEYOND THE FIXED LIST (audit 12/19, G9 follow-up) ─
+// An allergy the list cannot name, celiac, and the host's own ticks, as brief keys beside the DIET_TAGS. NO TYPED WORDS LEAVE
+// (independent review, 12/29/2026): an unlisted allergy is a count and "ask the host"; only the app's own words are named.
+// TWIN: backend/app/outward.py brief_allergy_extras (same fixture: briefAllergies.fixture.json).
+export const BRIEF_OTHER = 'Other allergy: ';
+export const BRIEF_HOST = 'Host allergy: ';
+export const BRIEF_ASK = BRIEF_OTHER + '?allergy';
+export const BRIEF_NOTE = BRIEF_OTHER + '?note';
+export function briefAllergyExtras(event) {
+  const out = {};
+  const add = (k, n = 1) => { out[k] = (out[k] || 0) + n; };
+  const declared = declaredAllergens(event);
+  for (const g of (Array.isArray(event && event.guests) ? event.guests : [])) {
+    if (!g || /^n/i.test(String(g.rsvp || ''))) continue;
+    for (const p of personNeeds(g)) for (const name of new Set(p.otherAllergies.map(otherAllergyName))) {   // a chip and the note repeating it are one
+      if (name === otherAllergyName(CELIAC_TAG)) { add(CELIAC_TAG); continue; }
+      const parts = splitList(name, /[,;/\n]/);
+      if (isDenial(name) || (!declared.has(name) && parts.every((x) => declared.has(x)))) continue;   // said once, by the entry itself
+      add(declared.has(name) || saysAllergy(name) ? BRIEF_ASK : BRIEF_NOTE);
+    }
+  }
+  const counts = dietCountsFor(event);
+  for (const [k, v] of Object.entries((event && event.dietCounts) || {})) {
+    const w = normFull(k);
+    if (DIET_TAGS.includes(k) || !(Number(v) > 0)) continue;
+    if (allergyWordsIn(w) || namesAllergy(w)) add(BRIEF_ASK, Math.floor(Number(v)));
+    else if (dairyCtx(k) || !wholeUnderstood(k)) add(BRIEF_NOTE, Math.floor(Number(v)));   // hostAllergyNames' rule: "Mustard" alone
+  }
+  if (!(event && event.allergiesAskAgain)) {
+    for (const c of allergyChoicesOf(event)) {
+      if (counts[c] > 0) continue;
+      if (ALLERGY_OPTIONS.includes(c) || DIET_TAGS.includes(c)) out[BRIEF_HOST + c] = 1;
+      else add(BRIEF_ASK);
+    }
+  }
+  return out;
 }
 
 // ─── A NEED REPORTED AFTER NOTING REOPENS IT (owner, 12/6/2026) ──────────────

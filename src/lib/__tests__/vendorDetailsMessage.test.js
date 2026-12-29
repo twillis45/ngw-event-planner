@@ -26,7 +26,7 @@ describe('buildVendorDetailsMessage — every clause present', () => {
     const { body, subject } = buildVendorDetailsMessage({ vendor: CATERER, event: FULL, profile: { name: 'Someone Else' }, link: LINK });
     expect(body).toBe(
       'Hi Marco, it’s Juniper Vale. I’m hosting Juniper’s Game Night on Saturday, November 28 at 6:30 PM at Fort Ward Park, '
-      + '40 guests (3 vegetarian, 1 nut allergy). You’re doing the catering. '
+      + '40 guests (3 vegetarian, 1 nut allergy, ask me about 2 food notes). You’re doing the catering. '
       + 'Here’s everything in one place — please tap to confirm, or tell me if anything’s off: ' + LINK,
     );
     expect(subject).toBe('Juniper’s Game Night — the details for the catering');

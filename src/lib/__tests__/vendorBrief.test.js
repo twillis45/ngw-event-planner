@@ -138,7 +138,7 @@ describe('host name, headcount and day-of contact (board 2026-11-12)', () => {
 
   test('the headcount is a number and no guest name ever leaves', () => {
     expect(p.guestCount).toBe(40);
-    expect(p.dietCounts).toEqual({ Vegetarian: 3, 'Nut allergy': 1 });
+    expect(p.dietCounts).toEqual({ Vegetarian: 3, 'Nut allergy': 1, 'Other allergy: ?note': 1 });   // her words stay home; a count goes
     const s = JSON.stringify(p);
     expect(s).not.toContain('Ann Lee');
     expect(s).not.toContain('Bo Park');
@@ -153,7 +153,7 @@ describe('host name, headcount and day-of contact (board 2026-11-12)', () => {
   });
 
   test('diet counts read as one line, in the vocabulary order', () => {
-    expect(briefDietLine(briefDietCounts(ev))).toBe('3 vegetarian · 1 nut allergy');
+    expect(briefDietLine(briefDietCounts(ev))).toBe('3 vegetarian · 1 nut allergy · ask the host about 1 food note');
     expect(briefDietLine({ Shellfish: 2, Halal: 1 })).toBe('2 shellfish allergy · 1 Halal');
     expect(briefDietLine(null)).toBe('');
   });

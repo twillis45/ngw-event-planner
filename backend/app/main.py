@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import base64
 import hashlib
 import hmac
+import time
 from .config import ALLOWED_ORIGINS, ALLOWED_ORIGIN_REGEX
 from . import analytics
 from .db import close_pool
@@ -181,6 +182,9 @@ async def health():
     }
 
 
+RESEND_WEBHOOK_TOLERANCE_SECONDS = 300   # Svix's own default
+
+
 def _verify_resend_signature(body: bytes, svix_id: str, svix_timestamp: str, svix_signature: str) -> bool:
     """Verify a Resend/Svix webhook signature.
 
@@ -189,11 +193,20 @@ def _verify_resend_signature(body: bytes, svix_id: str, svix_timestamp: str, svi
     The signature header contains one or more "v1,<base64_hmac_sha256>" values
     separated by spaces.
 
-    Returns True if any signature matches. Returns True unconditionally when
-    RESEND_WEBHOOK_SECRET is not set (dev mode — document as security gap).
+    Returns True if any signature matches and the timestamp is within
+    RESEND_WEBHOOK_TOLERANCE_SECONDS of now (Svix signs each attempt with its
+    own time, so a retry passes and a replay does not). Returns False when
+    RESEND_WEBHOOK_SECRET is not set: nothing can be verified, so nothing is
+    accepted (audit 12/19, BG3).
     """
     if not RESEND_WEBHOOK_SECRET:
-        return True  # signature not verified — set RESEND_WEBHOOK_SECRET in production
+        return False
+    try:
+        age = abs(time.time() - int(svix_timestamp))
+    except (TypeError, ValueError):
+        return False
+    if age > RESEND_WEBHOOK_TOLERANCE_SECONDS:
+        return False
 
     signed_content = f"{svix_id}.{svix_timestamp}.".encode() + body
     try:
@@ -238,9 +251,9 @@ async def resend_webhook(request: Request):
       Events: email.sent, email.delivered, email.bounced,
               email.complained, email.delivery_delayed
 
-    Signature verification: optional but strongly recommended in production.
-    Set RESEND_WEBHOOK_SECRET (from Resend Dashboard → Webhooks → endpoint → Signing Secret).
-    Without it, any caller can POST to this endpoint and spoof delivery status.
+    Signature verification is required. Set RESEND_WEBHOOK_SECRET (from Resend
+    Dashboard → Webhooks → endpoint → Signing Secret); without it every delivery
+    is refused with 401.
 
     Lookup key: metadata->'delivery'->>'resend_id' — set at send time.
     """
@@ -253,13 +266,11 @@ async def resend_webhook(request: Request):
     svix_timestamp = request.headers.get("svix-timestamp", "")
     svix_signature = request.headers.get("svix-signature", "")
 
-    if RESEND_WEBHOOK_SECRET and not _verify_resend_signature(raw_body, svix_id, svix_timestamp, svix_signature):
-        log.warning("resend_webhook: invalid signature — rejected")
+    if not _verify_resend_signature(raw_body, svix_id, svix_timestamp, svix_signature):
+        log.warning("resend_webhook: rejected — %s", "signature or timestamp did not verify"
+                    if RESEND_WEBHOOK_SECRET else "RESEND_WEBHOOK_SECRET not set")
         from fastapi import Response
         return Response(status_code=401, content="invalid signature")
-
-    if not RESEND_WEBHOOK_SECRET:
-        log.warning("resend_webhook: RESEND_WEBHOOK_SECRET not set — signature not verified (set in production)")
 
     try:
         import json as _json

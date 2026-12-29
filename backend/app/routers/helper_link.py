@@ -55,7 +55,8 @@ from ..db import get_pool
 from ..auth import require_planner
 from ..config import APP_BASE_URL
 from ..email_frame import clock12, frame, hue_for, paragraphs_html, when_fact, where_fact
-from ..outward import event_days, host_name_for, place_parts, outward_refusal, real_host_name, time_line
+from ..outward import (BRIEF_ASK, _CELIAC_KEY, _other_allergies, _person_tags, allergy_choices_of, brief_allergy_extras, event_days, host_name_for, outward_refusal,
+                       place_parts, real_host_name, time_line)
 from ..email_pictures import with_picture
 from ..emailer import send_thread_email
 from .rsvp import _assert_event_studio_read, _client_ip
@@ -518,8 +519,12 @@ async def list_helper_confirmations(
 #     (?helper=CODE), which takes the answer: that page reads no answer from
 #     its address, so neither button answers by itself, and the email says so.
 _GUEST_ALLERGEN = {"peanut": "nut", "tree nuts": "nut", "milk": "dairy", "egg": "egg", "fish": "fish",
-                   "shellfish": "shellfish", "soy": "soy", "wheat / gluten": "gluten", "sesame": "sesame"}
-_DIET_ALLERGEN = {"Nut allergy": "nut", "Shellfish": "shellfish", "Egg allergy": "egg", "Soy allergy": "soy"}
+                   "shellfish": "shellfish", "soy": "soy", "wheat / gluten": "gluten", "sesame": "sesame",
+                   # what the host types on a guest (the plan's own tag names, and "dairy")
+                   "dairy": "dairy", "nut allergy": "nut", "egg allergy": "egg", "soy allergy": "soy",
+                   "fish allergy": "fish", "sesame allergy": "sesame", "milk allergy": "dairy"}
+_DIET_ALLERGEN = {"Nut allergy": "nut", "Shellfish": "shellfish", "Egg allergy": "egg", "Soy allergy": "soy",
+                  "Fish allergy": "fish", "Sesame allergy": "sesame", "Milk allergy": "dairy"}
 
 
 def _join_and(xs: list) -> str:
@@ -530,7 +535,25 @@ def _join_and(xs: list) -> str:
     return f"{', '.join(xs[:-1])}, and {xs[-1]}"
 
 
-def helper_allergy_note(data: dict) -> str:
+def _typed_allergies(g, chips: list) -> list:
+    """Per person (the guest, then a plus-one): the chips plus the allergens typed
+    in their notes (audit 12/19), read as the vendor brief reads them."""
+    if not isinstance(g, dict) or str(g.get("rsvp") or "").lower().startswith("n"):
+        return [chips]
+    lists = lambda k: g.get(k) if isinstance(g.get(k), list) else []  # noqa: E731
+    people = [(g.get("needs"), lists("diets"), g.get("meal"), lists("allergens")),
+              (g.get("plusOneNeeds"), [], g.get("plusOneMeal"), [])]
+    out = []
+    for note, diets, meal, allergens in people:
+        words = [_DIET_ALLERGEN[t] for t in _person_tags(note, diets, meal, allergens) if t in _DIET_ALLERGEN]
+        if _CELIAC_KEY in _other_allergies(note, diets, allergens):
+            words.append("gluten")
+        out.append(words)
+    out[0] = chips + out[0]
+    return out
+
+
+def helper_allergy_note(data: dict, asker: str = "me") -> str:
     """helperAsk.js helperAllergyNote: "keep it nut-free, a guest is allergic",
     or '' when the plan knows of no allergy. Names the allergen, never the guest."""
     words, guests_with, counted = set(), 0, 0
@@ -538,9 +561,10 @@ def helper_allergy_note(data: dict) -> str:
         mine = [_GUEST_ALLERGEN.get(str(a or "").strip().lower()) for a in
                 (g.get("allergens") if isinstance(g, dict) and isinstance(g.get("allergens"), list) else [])]
         mine = [w for w in mine if w]
-        if mine:
-            guests_with += 1
-        words.update(mine)
+        for theirs in _typed_allergies(g, mine):
+            if theirs:
+                guests_with += 1
+            words.update(theirs)
     dc = data.get("dietCounts") if isinstance(data.get("dietCounts"), dict) else {}
     for tag, word in _DIET_ALLERGEN.items():
         try:
@@ -550,10 +574,21 @@ def helper_allergy_note(data: dict) -> str:
         if n > 0:
             counted += n
             words.add(word)
+    ticks = [] if data.get("allergiesAskAgain") else allergy_choices_of(data)
+    words.update(_DIET_ALLERGEN[c] for c in ticks if c in _DIET_ALLERGEN)
+    try:
+        celiac = float(dc.get("Celiac") or 0) > 0
+    except (TypeError, ValueError):
+        celiac = False
+    if celiac or "Celiac" in ticks:
+        words.add("gluten")
+    # One the words above cannot name is never left out in silence, nor named.
+    more = brief_allergy_extras(data).get(BRIEF_ASK, 0) > 0
     if not words:
-        return ""
+        return f"a guest has a food allergy, ask {asker} what to leave out" if more else ""
     people = max(guests_with, counted)
-    return f"keep it {_join_and([w + '-free' for w in sorted(words)])}, {'guests are' if people > 1 else 'a guest is'} allergic"
+    note = f"keep it {_join_and([w + '-free' for w in sorted(words)])}, {'guests are' if people > 1 else 'a guest is'} allergic"
+    return note + (f"; there’s another allergy too, ask {asker} what to leave out" if more else "")
 
 
 def helper_page_url(code: str) -> str:
@@ -608,7 +643,7 @@ def compose_helper_email(data: dict, helper: dict, page_url: str, stop_url, word
     name = " ".join(str(helper.get("eventName") or "").split()) or "the party"
     ev = helper_event(helper)
     facts = [f for f in (when_fact(event_days(ev), time_line(helper)), where_fact(*place_parts(ev))) if f]
-    allergy = helper_allergy_note(data)
+    allergy = helper_allergy_note(data, host_first or "your host")
     lines = []
     for j in helper.get("jobs") or []:
         label = " ".join(str(j.get("label") or "").split())

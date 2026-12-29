@@ -20,6 +20,7 @@ line-for-line port. The two are held together by one fixture
 tests/test_outward_lines.py both read it. PURE; no I/O.
 """
 import re
+import unicodedata
 from datetime import date as _date
 
 # ── who hosts (hostNameFor) ──────────────────────────────────────────────────
@@ -465,35 +466,43 @@ def town_line(ev: dict) -> str:
 
 
 # ── which diets (dietRows) ───────────────────────────────────────────────────
-# TWIN OF src/lib/dietRows.js (DIET_TAGS, ANSWER_TAGS, PHRASE_TAGS, personNeeds,
-# guestDietCounts, dietCountsFor). The CONTRACT is the shared fixture
+# TWIN OF src/lib/dietRows.js (DIET_TAGS, ALLERGY_TAGS, ANSWER_TAGS, PHRASE_TAGS,
+# personNeeds' tags, guestDietCounts, dietCountsFor) and src/lib/splitList.js.
+# The CONTRACT is the shared fixture
 # src/lib/__tests__/fixtures/outwardLines.fixture.json, pinned by
-# tests/test_outward_lines.py. Change one reader and you change the other.
+# tests/test_outward_lines.py; the word lists are read against the app's source by
+# tests/test_allergy_words_are_the_apps.py. Change one reader and you change the other.
 DIET_TAGS = (
     "Vegetarian", "Vegan", "Pescatarian", "Gluten-free", "Dairy-free", "Nut allergy",
     "Shellfish", "Halal", "Kosher", "Alcohol-free", "Egg allergy", "Soy allergy",
-    "Fish allergy", "Sesame allergy",
+    "Fish allergy", "Sesame allergy", "Milk allergy",
     "Diabetic-friendly",
 )
 ALLERGY_TAGS = ("Nut allergy", "Shellfish", "Egg allergy", "Soy allergy", "Fish allergy",
-                "Sesame allergy", "Gluten-free")
+                "Sesame allergy", "Milk allergy", "Gluten-free")
 ANSWER_TAGS = {
     "peanut": "Nut allergy", "peanuts": "Nut allergy", "tree nuts": "Nut allergy", "tree nut": "Nut allergy",
-    "milk": "Dairy-free", "wheat / gluten": "Gluten-free", "wheat": "Gluten-free", "gluten": "Gluten-free",
-    "no alcohol": "Alcohol-free",
+    "milk": "Milk allergy", "milk allergy": "Milk allergy", "wheat / gluten": "Gluten-free", "wheat": "Gluten-free",
+    "gluten": "Gluten-free", "no alcohol": "Alcohol-free",
     "celiac": "Gluten-free", "coeliac": "Gluten-free", "celiac disease": "Gluten-free",
 }
 # A phrase names an allergen inside other words; word boundaries, so "nutmeg"
-# and "fishing trip" name nothing. Same patterns, same order as the app.
-PHRASE_TAGS = tuple((tag, re.compile(rx, re.I)) for tag, rx in (
+# and "fishing trip" name nothing. Same patterns, same order as the app (re.A:
+# JavaScript's \b is ASCII).
+PHRASE_TAGS = tuple((tag, re.compile(rx, re.I | re.A)) for tag, rx in (
     ("Nut allergy", r"\b(peanuts?|tree ?nuts?|nuts?|almonds?|cashews?|walnuts?|pecans?|pistachios?|hazelnuts?)\b"),
-    ("Shellfish", r"\b(shellfish|shrimps?|crabs?|lobsters?|clams?|oysters?|mussels?|scallops?|prawns?)\b"),
-    ("Fish allergy", r"\bfish\b"),
+    ("Shellfish", r"\b(shell[- ]?fish|shrimps?|crabs?|lobsters?|clams?|oysters?|mussels?|scallops?|prawns?)\b"),
+    ("Fish allergy", r"(?<!shell[- ])\bfish\b"),
     ("Gluten-free", r"\b(gluten|celiac|coeliac|wheat)\b"),
+    ("Milk allergy", r"\b(milk|milk allergy|dairy allergy|allergic to (milk|dairy))\b"),
     ("Dairy-free", r"\b(dairy|lactose)\b"),
     ("Egg allergy", r"\beggs?\b"),
     ("Soy allergy", r"\b(soya?|tofu|edamame)\b"),
     ("Sesame allergy", r"\b(sesame|tahini)\b"),
+    ("Vegan", r"\bvegan\b"),
+    ("Vegetarian", r"\b(vegetarian|veggie)\b"),
+    ("Pescatarian", r"\b(pescatarian|pescetarian)\b"),
+    ("Alcohol-free", r"\b(no alcohol|alcohol[- ]free|teetotal)\b"),
     ("Halal", r"\bhalal\b"),
     ("Kosher", r"\bkosher\b"),
 ))
@@ -513,7 +522,7 @@ def diet_tag_for(s):
     short = re.sub(r" (allergy|free)$", "", t)
     for tag in DIET_TAGS:
         tl = tag.lower()
-        if tl == t or tl.startswith(t) or (len(t) > 2 and tl.startswith(short)):
+        if tl == t or (len(t) >= 3 and tl.startswith(t)) or (len(t) > 2 and tl.startswith(short)):
             return tag
     return None
 
@@ -528,17 +537,271 @@ def _num(v):
     return int(n) if n.is_integer() else n
 
 
-def _person_tags(note_parts, structured, meal) -> set:
-    tags = set()
-    for p in [*note_parts, *structured]:
-        p = _clean(p)
-        if p:
-            tags.update(t for t in (diet_tag_for(p), *_phrase_tags(p)) if t)
-    # A meal is a dish she chose, not a need: only an exact diet name tags it.
+def _norm_reply(v) -> str:
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", "" if v is None else str(v))).strip()
+
+
+def _split_list(text, sep=r",") -> list:
+    """splitList: cut at `sep` wherever it falls outside brackets."""
+    s = str(text or "")
+    opened, masked = [], list(s)
+    for i, ch in enumerate(s):
+        if ch in "([{\uff08":
+            opened.append(i)
+        elif ch in ")]}\uff09" and opened:
+            a = opened.pop()
+            masked[a:i + 1] = "_" * (i + 1 - a)
+    parts, start = [], 0
+    for m in re.finditer(sep, "".join(masked)):
+        parts.append(s[start:m.start()])
+        start = m.end()
+    parts.append(s[start:])
+    return [x.strip() for x in parts if x.strip()]
+
+
+def _tags_of_part(p) -> list:
+    return [t for t in (diet_tag_for(p), *_phrase_tags(p)) if t]
+
+
+def _tags_of_list(p) -> list:
+    """A part that lists several things ("eggs and milk") names each."""
+    subs = [x.strip() for x in re.split(r"[,;/\n]|\band\b|&|\+", p, flags=re.I) if x.strip()]
+    return [*_tags_of_part(p), *(t for x in (subs if len(subs) > 1 else []) for t in _tags_of_part(x))]
+
+
+def _meal_tag_for(meal):
+    """A meal is a dish, never an allergy by prefix: the meal "Fish" is not "Fish allergy"."""
     m = _clean(meal)
-    if m and m != "\u2014" and diet_tag_for(m):
-        tags.add(diet_tag_for(m))
+    if not m or m == "\u2014":
+        return None
+    tag = diet_tag_for(m)
+    return None if tag in ALLERGY_TAGS and tag.lower() != m.lower() else tag
+
+
+# Bare dairy / lactose / milk beside an allergy word, a severity word or another
+# allergen is the Milk ALLERGY; "dairy-free" and "dairy" alone stay a diet.
+_DAIRY_BARE = re.compile(r"\b(dairy|lactose|milk)\b(?![- ]?free)", re.I | re.A)
+_ALLERGY_WORDS = re.compile("all?[e\u00e9]rg|\u904e\u654f|\u8fc7\u654f|\uc54c\ub808\ub974\uae30|\uc54c\ub7ec\uc9c0|"
+                            "\u30a2\u30ec\u30eb\u30ae\u30fc|epipen|anaphyl|intoleran|\\bcan['\u2019]?t eat\\b|\\bcannot eat\\b", re.I)
+_SEVERITY = re.compile(r"\b(severe|deadly|serious|life[- ]?threatening|epipen|anaphyla\w*|allerg\w*)\b", re.I | re.A)
+
+
+def _dairy_ctx(text) -> bool:
+    t = _norm_reply(text)
+    if not _DAIRY_BARE.search(t):
+        return False
+    if _ALLERGY_WORDS.search(t) or _SEVERITY.search(t):
+        return True
+    return any(tag != "Milk allergy" and tag in ALLERGY_TAGS
+               for p in re.split(r"[,;/\n]", t) for tag in _tags_of_list(p))
+
+
+def _person_tags(note, structured, meal, allergens=()) -> set:
+    """personNeeds' `tags` for one person."""
+    note = _norm_reply(note)
+    structured = [_norm_reply(x) for x in structured]
+    allergens = [_norm_reply(x) for x in allergens]
+    tags = set()
+    for p in (x.strip() for x in (*_split_list(note), *structured, *allergens)):
+        if not p:
+            continue
+        found = _tags_of_list(p)
+        if p in allergens:     # given AS an allergen: "Dairy" is the allergy, never the diet
+            found = ["Milk allergy" if t == "Dairy-free" else t for t in found]
+        tags.update(found)
+    if _dairy_ctx(", ".join((note, *structured, *allergens))):
+        tags.add("Milk allergy")
+    meal_tag = _meal_tag_for(_norm_reply(meal))
+    if meal_tag:
+        tags.add(meal_tag)
     return tags
+
+
+# ── WHAT A VENDOR IS TOLD BEYOND THE FIXED LIST (audit 12/19, G9 follow-up) ──
+# TWIN OF dietRows.js briefAllergyExtras and the personNeeds `otherAllergies`
+# readers it uses (same fixture: briefAllergies.fixture.json).
+BRIEF_OTHER, BRIEF_HOST = "Other allergy: ", "Host allergy: "
+BRIEF_ASK, BRIEF_NOTE = BRIEF_OTHER + "?allergy", BRIEF_OTHER + "?note"
+_CELIAC_KEY = "celiac, gluten or wheat allergy"
+_ALLERGY_OPTIONS = ("Nut allergy", "Shellfish", "Egg allergy", "Milk allergy", "Soy allergy", "Fish allergy",
+                    "Sesame allergy", "Celiac")
+_DENIAL = re.compile(r"(i have |we have |has |have )?(no|none|nil|zero|without|not|non)[\s-]*((any|known|food|other|to report)"
+                     r"[\s-]+)*(allerg(y|ies|ic|ens?))(\s+to\s+(anything|any\s+foods?|report))?", re.I)
+_NO_NEED = re.compile(r"none|n/a|na|nope|no|nil|nothing|no thanks|no restrictions|no dietary (restrictions|needs)|"
+                      r"nothing special|all good|fine|ok|okay", re.I)
+_ACCESS = re.compile(r"\b(wheelchairs?|wheel chairs?|accessible|accessibility|ada|step[- ]?free|mobility|walkers?|canes?|"
+                     r"stairs|elderly|handicap(ped)?|disabled|disability)\b", re.I | re.A)
+_FILLER = frozenset("and or plus the a an of with no not only also my is are has have i we she he they please thanks thank "
+                    "you guest free to for all any access food foods severe serious mild allergy allergies allergic "
+                    "allergen allergens".split())
+
+
+def _bare(t: str) -> str:
+    """The text without the punctuation and space around it."""
+    a, b = 0, len(t)
+    while a < b and (t[a].isspace() or unicodedata.category(t[a])[0] == "P"):
+        a += 1
+    while b > a and (t[b - 1].isspace() or unicodedata.category(t[b - 1])[0] == "P"):
+        b -= 1
+    return t[a:b]
+
+
+def _is_denial(t) -> bool:
+    return bool(_DENIAL.fullmatch(_bare(str(t or "").strip())))
+
+
+def _norm_full(t) -> str:
+    return _norm_reply(t).lower()
+
+
+def _says_allergy(t) -> bool:
+    return bool(_ALLERGY_WORDS.search(t) or _SEVERITY.search(t))
+
+
+def _names_allergy(t) -> bool:
+    return any(x in ALLERGY_TAGS for x in _tags_of_part(t))
+
+
+def _vocabulary(allergy: bool) -> list:
+    words = sorted((w for w in (*DIET_TAGS, *ANSWER_TAGS)
+                    if (ANSWER_TAGS.get(w.lower(), w) in ALLERGY_TAGS) is allergy), key=len, reverse=True)
+    return [*((rx, tag) for tag, rx in PHRASE_TAGS if (tag in ALLERGY_TAGS) is allergy),
+            *((re.compile(r"(?<![^\W_])" + re.escape(w.lower()) + r"(?![^\W_])", re.I), ANSWER_TAGS.get(w.lower(), w))
+              for w in words)]
+
+
+def _understood_part(part, ctx: bool) -> bool:
+    s = _norm_full(part)
+    if not s or _is_denial(s) or _NO_NEED.fullmatch(_bare(s)):
+        return True
+    named = set(_tags_of_list(s))
+    has_word = bool(_ALLERGY_WORDS.search(s))
+    matched = broken = took_allergy = False
+
+    def take(rx, tag):
+        nonlocal s, matched, broken
+        s, n = rx.subn(" ", s)
+        if n:
+            matched = True
+            broken = broken or bool(tag and tag not in named)
+        return bool(n)
+
+    if ctx and _DAIRY_BARE.search(s):
+        named.add("Milk allergy")
+        took_allergy = take(_DAIRY_BARE, "Milk allergy")
+    for rx, tag in _vocabulary(True):
+        took_allergy = take(rx, tag) or took_allergy
+    if (has_word or _SEVERITY.search(_norm_reply(part))) and not took_allergy:
+        return False
+    if not has_word:
+        for rx, tag in _vocabulary(False):
+            take(rx, tag)
+    take(_ACCESS, None)
+    if broken:
+        return False
+    tokens = re.sub(r'[&+/\-,;:.!?()"\u201c\u201d]', " ", s).split()
+    rest = [t for t in tokens if t not in _FILLER]
+    stems = [re.split(r"[\s-]", t.lower())[0] for t in DIET_TAGS] + ["veggie"]
+    if (len(rest) == 1 and not matched and not has_word and len(rest[0]) >= 3 and len(tokens) == 1 and named
+            and any(v.startswith(rest[0]) for v in stems)):
+        return True
+    return not rest and matched
+
+
+def _reply_allergy_key(text):
+    """The whole normalized reply when any part of it is not understood, else None."""
+    t = _norm_reply(text)
+    if not t or _is_denial(t) or _NO_NEED.fullmatch(_bare(t)):
+        return None
+    ctx = _dairy_ctx(t)
+    return None if all(_understood_part(p, ctx) for p in _split_list(t, r"[,;/\n]")) else _norm_full(text)
+
+
+def _other_allergies(note, structured, allergens) -> set:
+    """personNeeds' `otherAllergies` for one person, as normalized words."""
+    note = _norm_reply(note)
+    structured = [_norm_reply(x) for x in structured]
+    allergens = [_norm_reply(x) for x in allergens]
+    parts = _split_list(note)
+    out = set()
+    for p in (x.strip() for x in (*parts, *structured, *allergens)):
+        if not p:
+            continue
+        if p in allergens:
+            tags = ["Milk allergy" if t == "Dairy-free" else t for t in _tags_of_list(p)]
+            if not (any(t in ALLERGY_TAGS for t in tags) and diet_tag_for(p)):
+                out.add(_norm_full(p))
+        elif p not in parts:
+            out.add(_reply_allergy_key(p))
+    out.add(_reply_allergy_key(note))
+    every = [note, *structured, *allergens]
+    joined = _norm_reply(", ".join(every))
+    gluten = bool(re.search(r"\b(gluten|wheat)\b(?![- ]?free)", joined, re.I) and _says_allergy(joined)) or any(
+        re.search(r"\b(gluten|wheat)\b", p, re.I) and _says_allergy(p) for p in re.split(r"[,;\n]", joined))
+    if (re.search(r"\b(celiac|coeliac)\b", " ".join(every), re.I) or gluten
+            or any("Gluten-free" in _tags_of_list(p) for p in allergens)):
+        out.add(_CELIAC_KEY)
+    out.discard(None)
+    return out
+
+
+def _answer_list(v) -> list:
+    if isinstance(v, list):
+        return [str(x) for x in v if x]
+    s = str(v if v is not None else "").strip()
+    return [s] if s else []
+
+
+def allergy_choices_of(ev: dict) -> list:
+    """dietRows.js allergyChoicesOf: the host's ticked allergies."""
+    fc = ev.get("foodChoices") if isinstance(ev.get("foodChoices"), dict) else {}
+    return [*_answer_list(fc.get("allergies")),
+            *(o for o in _answer_list(fc.get("dietary"))
+              if o in _ALLERGY_OPTIONS or (o in ALLERGY_TAGS and o != "Gluten-free"))]
+
+
+def brief_allergy_extras(ev: dict) -> dict:
+    ev = ev or {}
+    out: dict = {}
+    guests = [g for g in (ev.get("guests") or []) if isinstance(g, dict)]
+    lists = lambda g, k: g.get(k) if isinstance(g.get(k), list) else []  # noqa: E731
+    declared = {_norm_full(a) for g in guests for a in lists(g, "allergens")} - {""}
+    for g in guests:
+        if re.match(r"^n", str(g.get("rsvp") or ""), re.I):
+            continue
+        people = [_other_allergies(g.get("needs"), lists(g, "diets"), lists(g, "allergens"))]
+        po, po_meal = _clean(g.get("plusOneNeeds")), _clean(g.get("plusOneMeal"))
+        if po or (po_meal and po_meal != "\u2014"):
+            people.append(_other_allergies(po, [], []))
+        for words in people:
+            for name in sorted(words):
+                if name == _CELIAC_KEY:
+                    key = BRIEF_OTHER + name
+                else:
+                    parts = _split_list(name, r"[,;/\n]")
+                    if _is_denial(name) or (name not in declared and all(x in declared for x in parts)):
+                        continue
+                    key = BRIEF_ASK if name in declared or _says_allergy(name) else BRIEF_NOTE
+                out[key] = out.get(key, 0) + 1
+    host = ev.get("dietCounts") if isinstance(ev.get("dietCounts"), dict) else {}
+    for k, v in host.items():
+        w = _norm_full(k)
+        if k in DIET_TAGS or not _num(v) > 0:
+            continue
+        if (_ALLERGY_WORDS.search(w) and not _is_denial(w)) or _names_allergy(w):
+            out[BRIEF_ASK] = out.get(BRIEF_ASK, 0) + int(_num(v))
+        elif _dairy_ctx(k) or _reply_allergy_key(k) is not None:   # "Mustard" alone
+            out[BRIEF_NOTE] = out.get(BRIEF_NOTE, 0) + int(_num(v))
+    if not ev.get("allergiesAskAgain"):
+        counts = diet_counts_for(ev)
+        for c in allergy_choices_of(ev):
+            if _num(counts.get(c)) > 0:
+                continue
+            if c in _ALLERGY_OPTIONS or c in DIET_TAGS:
+                out[BRIEF_HOST + c] = 1
+            else:
+                out[BRIEF_ASK] = out.get(BRIEF_ASK, 0) + 1
+    return out
 
 
 def guest_diet_counts(ev: dict) -> dict:
@@ -547,11 +810,11 @@ def guest_diet_counts(ev: dict) -> dict:
     for g in (ev or {}).get("guests") or []:
         if not isinstance(g, dict) or re.match(r"^n", str(g.get("rsvp") or ""), re.I):
             continue
-        structured = [x for k in ("diets", "allergens") if isinstance(g.get(k), list) for x in g.get(k)]
-        people = [_person_tags(str(g.get("needs") or "").split(","), structured, g.get("meal"))]
+        diets, allergens = (g.get(k) if isinstance(g.get(k), list) else [] for k in ("diets", "allergens"))
+        people = [_person_tags(g.get("needs"), diets, g.get("meal"), allergens)]
         po, po_meal = _clean(g.get("plusOneNeeds")), _clean(g.get("plusOneMeal"))
         if po or (po_meal and po_meal != "\u2014"):
-            people.append(_person_tags(po.split(","), [], po_meal))
+            people.append(_person_tags(po, [], po_meal))
         for tags in people:
             for tag in tags:
                 out[tag] = out.get(tag, 0) + 1
