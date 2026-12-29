@@ -775,36 +775,37 @@ async def refuse_retired_event_id(conn, event_id: str) -> None:
 
 
 # ── The one rule for "may this co-host speak for the host" (041 can_message) ──
-# Lives here, beside the read guard, because communication imports from this
-# module and never the other way. Both guards ask it; no route carries a copy.
-async def _cohost_may_message(conn, event_id: str, uid) -> Optional[bool]:
-    """True/False for a claimed co-host of this event (041's can_message);
-    None when the caller is not its co-host, or 041 is not applied yet.
-    Fails closed: any error reads as "not a co-host", and the caller is refused."""
+# and "may they touch the money" (041 can_money). Lives here, beside the read
+# guard, because communication imports from this module and never the other way.
+# Both guards ask it; no route carries a copy.
+async def _cohost_may(conn, event_id: str, uid, column: str) -> Optional[bool]:
+    """True/False for a claimed co-host of this event (041's `column`, one of the
+    two literals the callers below pass); None when the caller is not its co-host,
+    or 041 is not applied yet. Fails closed: any error reads as "not a co-host",
+    and the caller is refused."""
     try:
-        return await _cohost_may_message_q(conn, event_id, uid)
+        ready = await conn.fetchval(
+            "select count(*) = 1 from information_schema.columns where table_schema='public' "
+            f"and table_name='event_cohosts' and column_name='{column}'")
+        if not ready:
+            return None
+        row = await conn.fetchrow(
+            f"select {column} from public.event_cohosts where event_id=$1 and user_id=$2::uuid and accepted_at is not null",
+            event_id, str(uid))
+        return bool(row[column]) if row else None
     except Exception:  # noqa: BLE001 — an auth question never fails open
         return None
 
 
-async def _cohost_may_message_q(conn, event_id: str, uid) -> Optional[bool]:
-    ready = await conn.fetchval(
-        "select count(*) = 1 from information_schema.columns where table_schema='public' "
-        "and table_name='event_cohosts' and column_name='can_message'")
-    if not ready:
-        return None
-    row = await conn.fetchrow(
-        "select can_message from public.event_cohosts where event_id=$1 and user_id=$2::uuid and accepted_at is not null",
-        event_id, str(uid))
-    if not row:
-        return None
-    return bool(row["can_message"])
+async def _cohost_may_message(conn, event_id: str, uid) -> Optional[bool]:
+    return await _cohost_may(conn, event_id, uid, "can_message")
 
 
 COHOST_BARRED_DETAIL = "The host keeps messaging guests for themselves on this plan."
 
 
-async def _assert_event_studio_read(conn, event_id: str, principal: dict, *, message: bool = False) -> None:
+async def _assert_event_studio_read(conn, event_id: str, principal: dict, *, message: bool = False,
+                                    money: bool = False) -> None:
     """Authorize a planner to read an event's RSVPs.
 
     Order of checks (first grant wins):
@@ -829,6 +830,9 @@ async def _assert_event_studio_read(conn, event_id: str, principal: dict, *, mes
     needs the host's allowance (041 can_message); one the host barred, or any
     co-host before 041 is applied, is refused. Studio members are never asked.
     Reads leave it False: a claimed co-host reads like the host (026).
+
+    money (default False): the route shows or changes a money record (receipt
+    photos). A claimed co-host then needs 041 can_money, on reads too.
 
     Still safe: require_planner gates upstream.
     """
@@ -862,6 +866,8 @@ async def _assert_event_studio_read(conn, event_id: str, principal: dict, *, mes
             "select 1 from public.event_cohosts where event_id=$1 and user_id=$2::uuid and accepted_at is not null",
             event_id, uid,
         ):
+            if money and await _cohost_may(conn, event_id, uid, "can_money") is not True:
+                raise HTTPException(status_code=403, detail="You don't have access to this event.")
             if not message:
                 return
             allowed = await _cohost_may_message(conn, event_id, uid)
