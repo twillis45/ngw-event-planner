@@ -179,7 +179,10 @@ for (const vp of [{ width: 390, height: 844 }, { width: 820, height: 1180 }]) {
     expect(open.at(-1).id, 'the same tile is still last').toBe('more');
     expect(open.at(-1).label).toBe('Fewer');
     expect(open.slice(0, closed.length - 1).map((d) => d.id), 'order is stable').toEqual(closed.slice(0, -1).map((d) => d.id));
-    expect(open.map((d) => d.id).filter((i) => EXTRAS.includes(i)), 'every extra, in order').toEqual(EXTRAS);
+    // the phone's header carries the Settings gear, so Settings is not a tile there too (owner 12/28/2026, "remove the repeats"); 820 keeps the tile
+    const phone = vp.width < 600;
+    expect(open.map((d) => d.id).filter((i) => EXTRAS.includes(i)), 'every extra, in order').toEqual(phone ? EXTRAS.filter((x) => x !== 'settings') : EXTRAS);
+    if (phone) await expect(pg.locator('[data-settings-key]:visible'), 'one Settings, the header’s gear').toHaveCount(1);
     const wide = await boot(browser, COOKOUT, VPS[0], 'dark');
     await wide.page.locator('[data-shell-place="plan"]').click();
     await expect(wide.page.locator(PAGE_BTN).first()).toBeVisible({ timeout: 10_000 });

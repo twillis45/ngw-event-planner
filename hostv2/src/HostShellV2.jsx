@@ -14298,19 +14298,22 @@ export default function HostShellV2() {
             const present = new Set(railTiles ? [...shellLooseParts().map(shellLooseState), ...shellDoors().flatMap((g) => g.rows).map((r) => shellRowState(r.k))].filter(Boolean) : []);
             if (railTiles && PLAN_NEXT_MARK && railNextK) present.add('next');
             if (railTiles && sheet && (dateHere && shellLooseParts().some((p) => p.id === 'datetime' || p.id === 'date') || shellDoors().some((g) => g.rows.some((r) => (sheet.kind === 'bringing' || sheet.kind === 'foodplan' ? 'food' : sheet.kind) === r.k)))) present.add('here');
-            return shellDoors().map((g, gi) => (
+            return shellDoors().map((g, gi) => { const noHead = neuMode && shellOn && gi === 0 && !quietPane; return (
               (railTiles && gi > 0) ? null : (
-              <div className="srail-g" key={g.title}>
+              <div className="srail-g" key={g.title} role={noHead ? 'group' : undefined} aria-label={noHead ? 'Your plan' : undefined}>
               {/* The new shell's first group is the plan's parts, headed by the
                   one progress line. It goes to Your plan like every other entry
                   (owner 12/17/2026); What's counted opens from the lines on the board. */}
-              {shellOn && gi === 0 && shellRibbon && !dayHero && !isPast ? (
+              {noHead ? (
+                /* NO HEADING OVER THE TILES in the depth look (owner 12/29/2026, "drop the heading"). This unseen mark keeps the group the plan's: the
+                   sidebar's styles read it (.srail-g:has(.srail-prog)). */
+                <span className="srail-prog" hidden />
+              ) : shellOn && gi === 0 && shellRibbon && !dayHero && !isPast ? (
                 <button type="button" className="srail-t srail-prog" data-side-prog
-                  aria-label={deskSide ? 'Sections · ' + shellHandledLine() : undefined}
                   onClick={() => goShellTab('plan')}>
-                  {quietPane ? <><span>Plan parts</span>{partsStands && <span className="srail-n">{planPartsCount(shellRibbon)}</span>}<Glyph name="chevron" size={12} /></> : deskSide ? 'Sections' : shellHandledLine()}
+                  {quietPane ? <><span>Plan parts</span>{partsStands && <span className="srail-n">{planPartsCount(shellRibbon)}</span>}<Glyph name="chevron" size={12} /></> : shellHandledLine()}
                 </button>
-              ) : <div className="shelf-label srail-t">{neuMode && shellOn && gi === 0 ? 'Sections' : g.title}</div>}
+              ) : <div className="shelf-label srail-t">{g.title}</div>}
               {/* The sidebar's foot carries SIDEBAR_DOORS, so no row here says them again (owner 12/28/2026, "remove the repeats"). */}
               {railTiles ? tileGroups.map((tg, ti) => (
                 <Fragment key={tg.title}>
@@ -14329,7 +14332,7 @@ export default function HostShellV2() {
                 </div>
               )}
             </div>
-            )));
+            )); });
           })()}
           {/* ── THE REST OF THE MENU, FOLDED IN (host, 2026-08-21) ───────────
               With the rail up, the top menu had become a sheet of duplicates:

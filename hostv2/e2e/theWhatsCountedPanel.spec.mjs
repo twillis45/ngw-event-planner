@@ -167,12 +167,16 @@ test('the phone strip opens Your plan with What’s counted already open', async
   } finally { await ctx.close(); }
 });
 
-test('the sidebar’s Your plan header goes to Your plan, like every other entry', async ({ browser }) => {
+test('no heading over the sidebar’s tiles; the Your plan row goes to Your plan', async ({ browser }) => {
   test.setTimeout(120_000);
   const { ctx, page } = await boot(browser, VPS[1], 'some', 'dark');
   try {
-    const head = page.locator('[data-side-prog]');
-    await expect(head).toHaveAttribute('aria-label', /^Your plan · /);
+    // owner 12/29/2026, "drop the heading": no heading over the tiles; the group is named for a screen reader and the Your plan row is the door
+    await expect(page.locator('[data-side-prog]')).toHaveCount(0);
+    const group = page.locator('.srail .srail-g:has(.srail-prog)');
+    await expect(group).toHaveAttribute('aria-label', 'Your plan');
+    await expect(group.locator('.srail-t:not(.srail-gt):visible')).toHaveCount(0);
+    const head = page.locator('[data-shell-place="plan"]');
     await expect(page.locator('.board[data-shell-view="next"]')).toBeVisible();
     await head.click();
     await expect(page.locator('.board[data-shell-view="plan"]')).toBeVisible();
