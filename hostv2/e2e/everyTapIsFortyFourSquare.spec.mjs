@@ -63,7 +63,9 @@ const boot = async (page, url = '?elegant=1', event = EVENT) => {
 // under the floor on either axis, minus the one exemption) lives in
 // floorProbes.mjs now, shared with the every-sheet sweep (cohesion batch B).
 
-const SECTIONS = ['Calls to make', 'Space & seats', 'Who sits where'];
+// UPDATED 12/28/2026 (owner approved): Space & seats is now Gear and Helpers, each its own screen (no sheet).
+const OWN_VIEW = { Gear: '[data-view="space"]', Helpers: '[data-view="helpers"]' };
+const SECTIONS = ['Calls to make', 'Gear', 'Helpers', 'Who sits where'];
 
 test('the board, and the sections the audit measured, have no tap under 44x44', async ({ page }, info) => {
   test.skip(!TOUCH.test(info.project.name), 'the 44x44 floor is a touch rule (UX_03 rule 2)');
@@ -75,8 +77,9 @@ test('the board, and the sections the audit measured, have no tap under 44x44', 
   found.push(...board.map((s) => `board: ${s}`));
   for (const name of SECTIONS) {
     await openSectionByName(page, name, { settle: 600 });
-    await sheetSettled(page);
-    const r = await page.evaluate(underFloor, ['.sheet', FLOOR]);
+    if (OWN_VIEW[name]) await page.locator(OWN_VIEW[name]).waitFor({ state: 'visible' });
+    else await sheetSettled(page);
+    const r = await page.evaluate(underFloor, [OWN_VIEW[name] || '.sheet', FLOOR]);
     found.push(...r.map((s) => `${name}: ${s}`));
     await page.keyboard.press('Escape');
     await page.waitForTimeout(250);

@@ -1365,9 +1365,7 @@ export const budgetChoiceNote = (amount, planX, lit) => {
 };
 
 // ─── WHERE A TRIP'S DATES AND DAYS LIVE NOW (owner, 12/18/2026, Space Option 2) ──
-// Space, seats & helpers' WHOLE SHEET keeps no dates row and no days row ("the address, dates, your days and decor each have
-// their own page and are not here", NeuSpaceSheet.jsx); its PART PAGE still lists "Dates" and "Your days" as link rows
-// (SpacePartPage.jsx, data-row="dates" / "days"). The dates are read and set in Date & time; the day count is read in Your days.
+// UPDATED 12/28/2026: Gear (Space's screen now) holds no dates row and no days row; the dates are read and set in Date & time, the day count in Your days.
 // A spec that wants a date, a span or a day count asks the helpers below, so the door, the label and the words are written once.
 // The seed sentence and every expected span, day count and day list come from ./tripDatesKit.mjs (read from the engine).
 /** One tap down from a part page: its ⋯ > "Everything on one page", the sheet it had before it had a page. THROWS when the part page is not up (no kit), so a spec cannot pass on an empty page. */
@@ -1391,15 +1389,6 @@ export const openDateEditor = async (page, opts = {}) => {
   await sheetSettled(page);
   return partSurface(page);
 };
-/** Space, seats & helpers' PART PAGE. Its link rows (data-row="dates", "days", ...) are drawn here only: the whole sheet below has none. Throws without the page. */
-export const openSpacePage = async (page) => {
-  await openSectionByName(page, 'Gear');
-  await settled(page);
-  const kit = page.locator('[data-parts-kit="space"]');
-  await expect(kit, 'the Space part page is up').toHaveCount(1);
-  return kit;
-};
-
 // THE MADE-UP PLANS THE HERO SPECS SHARE (moved here from theHeroHeadlineIsShort.spec.mjs, production fix L1, 12/24/2026, so a second spec reads them instead of copying them): a couples trip, a cookout, a wedding and the three longest playbook steps.
 export const HERO_SEEDS = (() => {
 const g = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email: 'g' + n + '@example.com' });

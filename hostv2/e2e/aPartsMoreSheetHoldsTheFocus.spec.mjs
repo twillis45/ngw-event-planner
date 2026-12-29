@@ -48,7 +48,8 @@ test('every part page’s ⋯ sheet is a modal that takes the focus, keeps Tab i
     await page.goto('?elegant=1');
     await settled(page);
     await openSectionByName(page, title).catch(() => {});
-    const kit = page.locator(`[data-parts-kit="${part}"]`);
+    // UPDATED 12/28/2026: Gear is its own screen; its ⋯ is there only when the plan has decor to list.
+    const kit = page.locator(part === 'space' ? '[data-view="space"]' : `[data-parts-kit="${part}"]`);
     if (!(await kit.count())) continue;
     const more = kit.getByRole('button', { name: 'More', exact: true }).first();
     if (!(await more.count())) continue;
