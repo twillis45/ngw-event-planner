@@ -4,7 +4,7 @@
    Every selector starts [data-neu]; tokens only; no change to what any line says. */
 [data-neu] .grounding.build-line{ margin:var(--sp-4) 0 0; text-align:left; font-size:12px; color:var(--neu-c-ink2); }
 [data-neu] .whats-new-toggle{ min-height:44px; padding:0; color:var(--neu-c-ink2); }
-[data-neu] .whats-new-link{ margin-left:0; color:var(--neu-c-ink); text-decoration:underline; text-underline-offset:3px; }
+[data-neu] .whats-new-link{ color:var(--neu-c-ink); text-decoration:underline; text-underline-offset:3px; }
 [data-neu] .whats-new-toggle:focus-visible{ outline:2px solid var(--neu-c-accent); outline-offset:3px; border-radius:6px; }
 [data-neu] .whats-new{ margin-top:var(--sp-2); }
 [data-neu] .whats-new-entry{ padding:var(--sp-3) 0; }
