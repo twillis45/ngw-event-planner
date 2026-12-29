@@ -55,7 +55,7 @@ export const collectDots = (plain = []) => {
     const hc = hue(c); if (hc.c < 0.05) continue;
     let best = null; for (const k of Object.keys(tok)) { const hk = hue(tok[k]); const dh = Math.abs(((hc.h - hk.h) + 540) % 360 - 180); if (dh <= 25 && (best === null || dh < best.dh)) best = { k, dh, d: dE(c, tok[k]) }; }
     if (!best) continue;
-    out.push({ sel: name(e, ps || ''), cls: [...e.classList].join(' '), state: best.k, dE: best.d, structural: recipe[best.k].faces.some((f) => STRIP(f) === STRIP(cs.backgroundImage)) && (breathes(cs) || STRIP(cs.boxShadow) === STRIP(recipe[best.k].shadow)), fill: cs.backgroundColor, size: w, bare: cs.backgroundImage === 'none', plainLight: plain.some((q) => e.matches(q)), tile: (e.closest('[class]') || {}).className || '' });
+    out.push({ sel: name(e, ps || ''), cls: [...e.classList].join(' '), state: best.k, dE: best.d, structural: recipe[best.k].faces.some((f) => STRIP(f) === STRIP(cs.backgroundImage)) && (breathes(cs) || STRIP(cs.boxShadow) === STRIP(recipe[best.k].shadow)), fill: cs.backgroundColor, size: w, bare: cs.backgroundImage === 'none', plainLight: plain.some((q) => e.matches(q)) || (e.matches('.neu-light.is-now') && !!e.parentElement && e.parentElement.matches('.neu-af-cta, .neu-key.is-lit')), tile: (e.closest('[class]') || {}).className || '' });
   }
   return out;
 };

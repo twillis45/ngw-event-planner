@@ -759,7 +759,7 @@ export function applyStudioMatte(override) {
     // floor also catches the light along one side.
     const fill = st.token ? `var(${st.token})` : 'var(--neu-c-well, var(--neu-c-page))';
     const own = C.ringOwn[st.key] && NEU[C.ringOwn[st.key]];
-    const ring = `inset 0 0 0 ${C.rim}px ${own || `color-mix(in srgb, ${st.token ? fill : `var(${st.ring || '--neu-c-muted'})`} ${C.ringMix[isLight ? 'light' : 'dark']}%, var(--neu-c-ink))`}`;
+    const ring = `inset 0 0 0 ${st.token ? C.rim : C.hairline}px ${own || `color-mix(in srgb, ${st.token ? fill : `var(${st.ring || '--neu-c-muted'})`} ${C.ringMix[isLight ? 'light' : 'dark']}%, var(--neu-c-ink))`}`;
     // (with a rim of its own in light, the lit edge is that color too: a mix with ink would put the brown back)
     const edge = st.token ? `inset ${at}px ${at}px 0 0 ${own && isLight ? own : `color-mix(in srgb, ${fill} ${T.mix}%, var(--neu-c-${T.with}))`}, ${ring}` : ring;
     set('--neu-dot-' + name, fill);
