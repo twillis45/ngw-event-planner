@@ -1,0 +1,129 @@
+[
+ {
+  "id": "typed-in-a-note",
+  "event": {
+   "guests": [
+    {
+     "id": "g0",
+     "name": "Guest 0",
+     "rsvp": "Yes",
+     "needs": "severe peanut allergy"
+    }
+   ]
+  },
+  "expect": "keep it nut-free, a guest is allergic"
+ },
+ {
+  "id": "typed-for-a-plus-one",
+  "event": {
+   "guests": [
+    {
+     "id": "g0",
+     "name": "Guest 0",
+     "rsvp": "Yes",
+     "plusOneNeeds": "allergic to shellfish"
+    }
+   ]
+  },
+  "expect": "keep it shellfish-free, a guest is allergic"
+ },
+ {
+  "id": "celiac-is-gluten",
+  "event": {
+   "guests": [
+    {
+     "id": "g0",
+     "name": "Guest 0",
+     "rsvp": "Yes",
+     "needs": "celiac"
+    }
+   ]
+  },
+  "expect": "keep it gluten-free, a guest is allergic"
+ },
+ {
+  "id": "chip-and-note-are-one-person",
+  "event": {
+   "guests": [
+    {
+     "id": "g0",
+     "name": "Guest 0",
+     "rsvp": "Yes",
+     "allergens": [
+      "Sesame"
+     ],
+     "needs": "sesame allergy"
+    }
+   ]
+  },
+  "expect": "keep it sesame-free, a guest is allergic"
+ },
+ {
+  "id": "two-people",
+  "event": {
+   "guests": [
+    {
+     "id": "g0",
+     "name": "Guest 0",
+     "rsvp": "Yes",
+     "needs": "egg allergy"
+    },
+    {
+     "id": "g1",
+     "name": "Guest 1",
+     "rsvp": "Yes",
+     "allergens": [
+      "Soy"
+     ]
+    }
+   ]
+  },
+  "expect": "keep it egg-free and soy-free, guests are allergic"
+ },
+ {
+  "id": "diets-and-denials-say-nothing",
+  "event": {
+   "guests": [
+    {
+     "id": "g0",
+     "name": "Guest 0",
+     "rsvp": "Yes",
+     "needs": "vegetarian, gluten-free"
+    },
+    {
+     "id": "g1",
+     "name": "Guest 1",
+     "rsvp": "Yes",
+     "needs": "no allergies"
+    },
+    {
+     "id": "g2",
+     "name": "Guest 2",
+     "rsvp": "Yes",
+     "needs": "dairy-free"
+    },
+    {
+     "id": "g3",
+     "name": "Guest 3",
+     "rsvp": "Yes",
+     "meal": "Fish"
+    }
+   ]
+  },
+  "expect": ""
+ },
+ {
+  "id": "a-guest-who-said-no",
+  "event": {
+   "guests": [
+    {
+     "id": "g0",
+     "name": "Guest 0",
+     "rsvp": "No",
+     "needs": "peanut allergy"
+    }
+   ]
+  },
+  "expect": ""
+ }
+]

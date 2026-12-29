@@ -6,7 +6,7 @@
 // honoree, head count). An AI key can polish later; the honest baseline is here.
 
 import { eventClock, eventTimeLine } from './eventWhen';
-import { personNeeds, hostAllergyNames } from './dietRows';
+import { personNeeds, hostAllergyNames, CELIAC_TAG } from './dietRows';
 import { isVendorBooked } from './workstreams';
 import { transportDecision } from './travelPlan';
 import { venueFor } from './venueFor';
@@ -750,8 +750,15 @@ export function helperAllergyNote(event) {
   for (const g of (Array.isArray(ev.guests) ? ev.guests : [])) {
     const mine = (Array.isArray(g && g.allergens) ? g.allergens : [])
       .map((a) => GUEST_ALLERGEN[String(a || '').trim().toLowerCase()]).filter(Boolean);
-    if (mine.length) guestsWith += 1;
-    mine.forEach((w) => words.add(w));
+    // Typed in her notes, or a plus-one's (audit 12/19): the plan's one reader, per person.
+    const people = g && !/^n/i.test(String(g.rsvp || ''))
+      ? personNeeds(g).map((p) => [...p.tags.map((t) => DIET_ALLERGEN[t]).filter(Boolean),
+        ...(p.otherAllergies.includes(CELIAC_TAG) ? ['gluten'] : [])]) : [];
+    people[0] = [...mine, ...(people[0] || [])];
+    for (const theirs of people) {
+      if (theirs.length) guestsWith += 1;
+      theirs.forEach((w) => words.add(w));
+    }
   }
   let counted = 0;
   const dc = (ev.dietCounts && typeof ev.dietCounts === 'object') ? ev.dietCounts : {};

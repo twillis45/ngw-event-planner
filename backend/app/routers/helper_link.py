@@ -55,7 +55,8 @@ from ..db import get_pool
 from ..auth import require_planner
 from ..config import APP_BASE_URL
 from ..email_frame import clock12, frame, hue_for, paragraphs_html, when_fact, where_fact
-from ..outward import event_days, host_name_for, place_parts, outward_refusal, real_host_name, time_line
+from ..outward import (_CELIAC_KEY, _other_allergies, _person_tags, event_days, host_name_for, outward_refusal,
+                       place_parts, real_host_name, time_line)
 from ..email_pictures import with_picture
 from ..emailer import send_thread_email
 from .rsvp import _assert_event_studio_read, _client_ip
@@ -534,6 +535,24 @@ def _join_and(xs: list) -> str:
     return f"{', '.join(xs[:-1])}, and {xs[-1]}"
 
 
+def _typed_allergies(g, chips: list) -> list:
+    """Per person (the guest, then a plus-one): the chips plus the allergens typed
+    in their notes (audit 12/19), read as the vendor brief reads them."""
+    if not isinstance(g, dict) or str(g.get("rsvp") or "").lower().startswith("n"):
+        return [chips]
+    lists = lambda k: g.get(k) if isinstance(g.get(k), list) else []  # noqa: E731
+    people = [(g.get("needs"), lists("diets"), g.get("meal"), lists("allergens")),
+              (g.get("plusOneNeeds"), [], g.get("plusOneMeal"), [])]
+    out = []
+    for note, diets, meal, allergens in people:
+        words = [_DIET_ALLERGEN[t] for t in _person_tags(note, diets, meal, allergens) if t in _DIET_ALLERGEN]
+        if _CELIAC_KEY in _other_allergies(note, diets, allergens):
+            words.append("gluten")
+        out.append(words)
+    out[0] = chips + out[0]
+    return out
+
+
 def helper_allergy_note(data: dict) -> str:
     """helperAsk.js helperAllergyNote: "keep it nut-free, a guest is allergic",
     or '' when the plan knows of no allergy. Names the allergen, never the guest."""
@@ -542,9 +561,10 @@ def helper_allergy_note(data: dict) -> str:
         mine = [_GUEST_ALLERGEN.get(str(a or "").strip().lower()) for a in
                 (g.get("allergens") if isinstance(g, dict) and isinstance(g.get("allergens"), list) else [])]
         mine = [w for w in mine if w]
-        if mine:
-            guests_with += 1
-        words.update(mine)
+        for theirs in _typed_allergies(g, mine):
+            if theirs:
+                guests_with += 1
+            words.update(theirs)
     dc = data.get("dietCounts") if isinstance(data.get("dietCounts"), dict) else {}
     for tag, word in _DIET_ALLERGEN.items():
         try:
