@@ -42,7 +42,9 @@ import { buildCrabProcurement } from '@app/lib/procurement';
 import { buildAssembleRevealStages, unresolvedBlockerStages } from '@app/lib/assembleRevealEngines';
 import { buildExperienceContext } from '@app/lib/experienceContext';
 import { STATUS } from './statusLegend';
-import { deriveHelperResponsibilities, helperStatusLine, guestHelperRoles, helperNoun } from '@app/lib/helperResponsibility';
+import { openJobs, giveJobPatch } from '@app/lib/openJobs';
+import { whoFrom } from './WhoPicker.jsx';
+import { deriveHelperResponsibilities, helperStatusLine, guestHelperRoles, dropStaleConfirmations, helperNoun } from '@app/lib/helperResponsibility';
 import { buildCrabPlan, crabSex, defaultCountPerUnit, lineCrabCount, recommendCrabOrder } from '@app/lib/crabPlan';
 import { buildVendorPlan, vendorFitsRole } from '@app/lib/vendorPlan';
 // A VISIBLE freshness tag on the food estimates (per-screen audit: "add a
@@ -8364,21 +8366,30 @@ export default function HostShellV2() {
   // Add-a-helper form (host report 2026-07-28: the helpers block had no action).
   // Writes a real timeline row with an owner — the shape deriveHelperResponsibilities
   // already reads (source: 'timeline.owner'), so one write reaches every surface.
-  const [helperForm, setHelperForm] = useState({ name: '', job: '', guestId: null });
+  const [helperForm, setHelperForm] = useState({ name: '', job: '', guestId: null, jobKey: '' });
   // The borrowed list's Add it (owner pick B, 11/21/2026).
   const [borrowForm, setBorrowForm] = useState({ what: '', from: '' });
   // Money coming in · sponsors: the add form (owner pick B, 11/21/2026).
   const [sponsorForm, setSponsorForm] = useState({ business: '', amount: '', recognition: '' });
   const [unfurling, setUnfurling] = useState(false);
-  const addHelper = () => {
-    const name = String(helperForm.name || '').trim();
-    const job = String(helperForm.job || '').trim();
+  // `over.chosen` is a job picked from the drop down (a real dish, item or step): it is written where that job already lives (lib/openJobs).
+  const addHelper = (over) => {
+    const name = String((over && over.name) || helperForm.name || '').trim();
+    const chosen = (over && over.chosen) || null;
+    const job = chosen ? chosen.label : String(helperForm.job || '').trim();
     if (!name) { toast('Give them a name first.'); return; }
     if (!job) { toast('Say what they’ve got — that’s what lands on the day plan.'); return; }
     // A guest picked in the Who drop down carries their id (the row's optional `guestId`; helperResponsibility reads it first), so two
     // guests with one name stay two people. A typed "Someone new" has none. A stale id (guest gone, or a name edited after the pick) is dropped.
-    const picked = helperForm.guestId && (event.guests || []).find((g) => g && g.id === helperForm.guestId);
+    const gid = (over && 'guestId' in over) ? over.guestId : helperForm.guestId;
+    const picked = gid && (event.guests || []).find((g) => g && g.id === gid);
     const pickedId = picked && String(picked.name || '').trim() === name ? picked.id : null;
+    const done = () => { setHelperForm({ name: '', job: '', guestId: null, jobKey: '' }); return true; };
+    if (chosen) {
+      patchEvent(giveJobPatch(event, chosen, name, pickedId),
+        chosen.kind === 'step' ? `Noted — ${name} has "${job}". They haven't been told yet; you still owe them the ask.` : `${name} is bringing ${job}.`);
+      return done();
+    }
     const row = {
       id: 'help-' + Date.now().toString(36) + '-' + randomId(4),
       task: job, owner: name, ...(pickedId ? { guestId: pickedId } : {}), done: false,
@@ -8386,9 +8397,8 @@ export default function HostShellV2() {
       week: 'Day of', leadDays: 0, category: 'event-day',
     };
     patchEvent({ timeline: [...(Array.isArray(event.timeline) ? event.timeline : []), row] },
-      `${name} has it — ${job.charAt(0).toLowerCase() + job.slice(1)}. It’s on the day plan and their message now.`);
-    setHelperForm({ name: '', job: '', guestId: null });
-    return true;
+      `${name} has it — ${job.charAt(0).toLowerCase() + job.slice(1)}. It’s on your checklist and their message now.`);
+    return done();
   };
   // ── A RISK THE HOST CAN ACT ON, NOT JUST ERASE (board, 2026-08-08) ─────────
   // Four seats scored this surface 3/3/4/5 and all four landed on the same
@@ -11315,6 +11325,8 @@ export default function HostShellV2() {
     const carried = carrySettled(obj, event, pendingSatisfiedRef.current);
     // Any price entered on an item settles its two-price ask (lib/mergePlan).
     obj = settlePaidConflicts(event, carried.obj);
+    // A new person always starts at Not confirmed, whichever screen handed the job over (WHO-GOT-IT.md §3).
+    obj = dropStaleConfirmations(event, obj);
     // A co-host is told BEFORE an edit the host keeps for themselves; the database
     // refuses it anyway (041), and a refused write would only queue and retry.
     if (event && event._cohostOf && cohostRoles) {
@@ -18708,11 +18720,10 @@ export default function HostShellV2() {
               helperOpening: helperOpening ? helperOpening.helperId : null,
               helperSend: (id) => { openHelperDraft(id); keepHere(); },
               helperGo: (route) => routeSheet(route, { legacy: true, from: here }),
-              // Who: the guests, the people already helping (the helper engine's own list), and a note of the job a person already has (owner, 12/18/2026). Names only; nothing here is a guest write.
-              helperForm: { guests: event.guests, helperNames: bringerNamesExtra,
-                hints: (() => { const by = {}; for (const r of helpers) { const k = r.guestId ? 'g:' + r.guestId : String(r.helperName || '').toLowerCase(); (by[k] = by[k] || []).push(r.label); }
-                  return Object.fromEntries(Object.entries(by).map(([k, l]) => [k, l[0] + (l.length > 1 ? ' +' + (l.length - 1) + ' more' : '')])); })(),
-                name: helperForm.name, job: helperForm.job, guestId: helperForm.guestId, setGuestId: (v) => setHelperForm(f => ({ ...f, guestId: v })), setName: (v) => setHelperForm(f => ({ ...f, name: v })), setJob: (v) => setHelperForm(f => ({ ...f, job: v })) },
+              // Who's got it: the one people drop down's list, and the jobs nobody has (lib/openJobs).
+              who: whoFrom(event, helpers, bringerNamesExtra),
+              openJobs: () => openJobs(event, { foodPlan, capacity }),
+              helperForm: { name: helperForm.name, job: helperForm.job, jobKey: helperForm.jobKey, guestId: helperForm.guestId, setGuestId: (v) => setHelperForm(f => ({ ...f, guestId: v })), setName: (v) => setHelperForm(f => ({ ...f, name: v })), setJob: (v) => setHelperForm(f => ({ ...f, job: v })), setJobKey: (v) => setHelperForm(f => ({ ...f, jobKey: v })) },
               helperSendMany: (ids) => { if (ids.length) { openHelperDraft(ids[0], ids.slice(1)); keepHere(); } },
               addHelper,
               reopenHelpers: (ids, name) => setHelpersConfirmed(ids, false, name),

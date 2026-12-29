@@ -452,3 +452,21 @@ export function helperStandingWords(people) {
   const same = ps.length > 1 && ps.every((p) => p.standing.id === ps[0].standing.id && p.standing.id !== 'partial');
   return { list: same ? ps[0].standing.word : null, row: (p) => (same ? null : p.standing.word) };
 }
+
+// ── A NEW PERSON ALWAYS STARTS AT NOT CONFIRMED (WHO-GOT-IT.md §3, owner approved 12/28/2026) ─────────────────────────────────
+// The host's yes (event.helperConfirmed[itemId]) is about one person. Every screen that changes who has a job writes one of these keys, and all of
+// them go through the shell's one write path, which calls this: where the job's person changed or left, the old yes goes with them.
+const NAMING_KEYS = ['foodOwner', 'foodAdd', 'capacityHelpers', 'timeline', 'ros', 'vendors'];
+export function dropStaleConfirmations(event, patch) {
+  if (!patch || 'helperConfirmed' in patch || !NAMING_KEYS.some((k) => k in patch)) return patch;
+  const yes = confirmMap(event);
+  if (!Object.keys(yes).length) return patch;
+  const who = (ev) => new Map(deriveHelperResponsibilities(ev).responsibilities.map((r) => [String(r.itemId), r]));
+  const before = who(event); const after = who({ ...event, ...patch });
+  const same = (a, b) => !!a && !!b && (a.helperId === b.helperId || a.helperName.toLowerCase() === b.helperName.toLowerCase());
+  const stale = Object.keys(yes).filter((id) => before.has(id) && !same(before.get(id), after.get(id)));
+  if (!stale.length) return patch;
+  const next = { ...yes };
+  for (const id of stale) delete next[id];
+  return { ...patch, helperConfirmed: next };
+}

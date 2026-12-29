@@ -3,7 +3,8 @@
 // what is left, our price range); an item is one of them with the four ways to cover it. Nothing here is new data. "You have it"
 // is the sheet's own write (capacityHave / capacityQty / capacityOwned, as its setHave does); the other three open the places
 // that already own them (the helpers, the retail links, the shopping list).
-import { useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import WhoPicker from './WhoPicker.jsx';
 
 const chev = <svg className="neu-hr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const cap = (t) => { const x = String(t || ''); return x ? x[0].toUpperCase() + x.slice(1) : x; };
@@ -43,20 +44,30 @@ export function BringList({ rows, guests, type, onItem }) {
 }
 
 /** SS4: one item and the four ways to cover it. */
-export function BringItem({ r, onHave, onHelper, onRentals, onList }) {
+export function BringItem({ r, onHave, who, onWho, onRentals, onList }) {
+  // "A helper brings it" opens the people drop down right there (WHO-GOT-IT.md item 3); a picked or typed name saves at once.
+  const [picking, setPicking] = useState(() => !!r.helper);
+  const [name, setName] = useState(r.helper || '');
   const verb = cap(r.verb || 'Get');
   const line = (r.costLow || r.costHigh)
     ? verb + ' · about $' + Math.round(r.costLow) + (r.costHigh && r.costHigh !== r.costLow ? '–$' + Math.round(r.costHigh) : '') + ' · our estimate, sized from your guest count.'
     : verb + ' · no price: the app doesn’t guess one.';
-  const keys = [['have', 'You have it', 'counts it covered', onHave], ['helper', 'A helper brings it', 'pick who', onHelper], ['rentals', 'Find rentals nearby', 'and buy links', onRentals], onList ? ['list', 'On your shopping list', 'decor, cleanup and rentals', onList] : null].filter(Boolean);
+  const keys = [['have', 'You have it', 'counts it covered', onHave], ['helper', 'A helper brings it', r.helper || 'pick who', () => setPicking((v) => !v)], ['rentals', 'Find rentals nearby', 'and buy links', onRentals], onList ? ['list', 'On your shopping list', 'decor, cleanup and rentals', onList] : null].filter(Boolean);
   return (<>
     <p className="neu-hr-fine" data-sp-bring-line>{line}</p>
     <div className="neu-dt-rows" data-sp-bring-keys>
       {keys.map(([k, t, sub, go]) => (
-        <button key={k} type="button" className="neu-dt-row" data-sp-bring-key={k} onClick={go}>
+        <Fragment key={k}>
+        <button type="button" className="neu-dt-row" data-sp-bring-key={k} aria-expanded={k === 'helper' ? picking : undefined} onClick={go}>
           <span className="neu-dt-row-w"><span className="neu-dt-row-t">{t}</span><small>{sub}</small></span>
           {chev}
         </button>
+        {k === 'helper' && picking ? (
+          <div data-sp-who><label className="neu-hr-fine" htmlFor="sp-who">Who’s got it</label>
+            <WhoPicker id="sp-who" who={who} value={name} onChange={setName} label="Who’s got it" noneLabel="Nobody yet"
+              onCommit={(v) => { const n = String(v || '').trim(); if (n !== r.helper) onWho(n); }} /></div>
+        ) : null}
+        </Fragment>
       ))}
     </div>
   </>);

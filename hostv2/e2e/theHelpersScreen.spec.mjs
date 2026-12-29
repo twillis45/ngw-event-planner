@@ -88,16 +88,55 @@ test('the key opens a message for the first person still not confirmed, and send
   expect((await stored(page)).sendLedger || {}).toEqual({});
 });
 
-test('+ adds a helper with today’s name picker; the More menu drafts messages to everyone', async ({ page }) => {
+test('the More menu drafts messages to everyone', async ({ page }) => {
   await open(page, [390, 844]);
   await page.locator('[data-view="helpers"] .pageacts').getByRole('button', { name: 'More' }).click();
   await expect(page.locator('[data-helper-draft]')).toContainText('Draft helper messages');
-  await page.locator('.gk-sheet').getByRole('button', { name: 'Done' }).click();
+});
+
+test('+ gives a job: the real dish, saved on picking, with Undo; the people list runs helping, then guests, then someone new', async ({ page }) => {
+  await open(page, [390, 844]);
   await page.locator('[data-hp-add]').click();
-  await page.locator('#hp-helper-who').selectOption({ index: 1 });
-  await page.getByLabel('What this helper is covering').fill('Bring ice');
+  const who = page.locator('#hp-helper-who');
+  await expect(who.locator('optgroup').first()).toHaveAttribute('label', 'Already helping');
+  await expect(who.locator('option').last()).toHaveText('Someone new…');
+  const job = page.locator('[data-hp-jobpick]');
+  await expect(job.locator('optgroup')).toHaveCount(3);
+  await expect(job.locator('optgroup').first()).toHaveAttribute('label', 'Food nobody has yet');
+  await expect(job.locator('optgroup').nth(1)).toHaveAttribute('label', 'Gear still to get');
+  await expect(job.locator('option').last()).toHaveText('Something else…');
+  const before = (await stored(page)).timeline.length;
+  await who.selectOption({ value: 'g:g2' });
+  await job.selectOption({ label: 'Cornbread' });
+  await expect.poll(async () => ((await stored(page)).foodOwner || {}).p_cornbread).toBe('Jordan Ellis');
+  await expect(page.locator('body')).toContainText('Jordan Ellis is bringing Cornbread.');
+  await expect(page.getByRole('button', { name: 'Undo' }).first()).toBeVisible();
+  expect((await stored(page)).timeline).toHaveLength(before);
+  await expect(row(page, 'Jordan Ellis')).toContainText('Cornbread');
+});
+
+test('something else is typed, becomes a checklist step, and says so', async ({ page }) => {
+  await open(page, [390, 844]);
+  await page.locator('[data-hp-add]').click();
+  await page.locator('#hp-helper-who').selectOption({ value: 'g:g2' });
+  await page.locator('[data-hp-jobpick]').selectOption('else');
+  await page.getByLabel('The job, in your words').fill('Bring ice');
   await page.locator('[data-helper-add-save]').click();
-  await expect.poll(async () => (await stored(page)).timeline.filter((t) => t.task === 'Bring ice' && !!t.owner).length).toBe(1);
+  await expect.poll(async () => (await stored(page)).timeline.filter((t) => t.task === 'Bring ice' && t.owner === 'Jordan Ellis').length).toBe(1);
+  await expect(page.locator('body')).toContainText('It’s on your checklist');
+});
+
+test('Gear: "A helper brings it" opens the people list right there, and a new person starts at Not confirmed', async ({ page }) => {
+  const ev = { ...EV, capacityHelpers: { canopies: 'Renee Carter' }, helperConfirmed: { canopies: true, t2: true } };
+  await bootSpace(page, { vp: { width: 390, height: 844 }, theme: 'light', plan: ev });
+  await openSectionByName(page, 'Space');
+  await page.locator('[data-sp-bring-door]').first().click();
+  await page.locator('[data-sp-bring-row="canopies"]').click();
+  const who = page.locator('[data-sp-who] select');
+  await expect(who).toBeVisible();
+  await who.selectOption({ value: 'g:g2' });
+  await expect.poll(async () => (await stored(page)).capacityHelpers.canopies).toBe('Jordan Ellis');
+  expect((await stored(page)).helperConfirmed).toEqual({ t2: true });
 });
 
 test('nobody helping yet: one key to add one, no counts', async ({ page }) => {

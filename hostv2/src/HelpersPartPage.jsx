@@ -12,7 +12,7 @@ import { useLayout, typingIn } from '@app/guestsKit/layout.js';
 import { helperWord, helperHasJobPage } from '@app/lib/helperResponsibility';
 import { helperReach } from '@app/lib/helperJob';
 import { partPathFor } from './partPathFor.js';
-import BringerPicker from './BringerPicker';
+import WhoPicker from './WhoPicker.jsx';
 import ContactLink from './ContactLink.jsx';
 import HelpingMark from './HelpingMark.jsx';
 import SiblingNav from './SiblingNav.jsx';
@@ -174,22 +174,31 @@ function Detail({ p, event, a }) {
   );
 }
 
-/** "Add a helper": who (today's picker: guests, people already helping, then someone new) and what they've got. */
-function AddSheet({ form, onAdd, onDone }) {
+/** "Give someone a job" (WHO-GOT-IT.md mock 1): who, then what they've got, only things in the plan with nobody on them. Picking saves at once
+ *  (with Undo, nobody messaged); "Something else" is typed and becomes a checklist step. */
+function AddSheet({ form, who, jobs, onAdd, onDone }) {
+  const save = (over) => { if (onAdd(over)) onDone(); };
+  const elsewise = form.jobKey === 'else';
+  const groups = [['Food nobody has yet', jobs.food], ['Gear still to get', jobs.gear], ['Checklist steps that are still yours', jobs.steps]].filter(([, l]) => l.length);
+  const jobOf = (key) => [...jobs.food, ...jobs.gear, ...jobs.steps].find((j) => j.kind + ':' + j.id === key) || null;
   return (
-    <Sheet label="Add a helper" onDone={onDone}>
+    <Sheet label="Give someone a job" onDone={onDone}>
       <div className="grabber" aria-hidden="true" />
-      <div className="sheethead"><h2>Add a helper</h2><button type="button" className="link" onClick={onDone}>Done</button></div>
-      <form className="hp-form" data-helper-form onSubmit={(e) => { e.preventDefault(); if (onAdd()) onDone(); }}>
+      <div className="sheethead"><h2>Give someone a job</h2><button type="button" className="link" onClick={onDone}>Done</button></div>
+      <form className="hp-form" data-helper-form onSubmit={(e) => { e.preventDefault(); save(); }}>
         <div><label className="lbl" htmlFor="hp-helper-who">Who</label>
-          <BringerPicker id="hp-helper-who" guests={form.guests} extra={form.helperNames} hints={form.hints}
-            value={form.name} onChange={form.setName} byId guestId={form.guestId} onGuestId={form.setGuestId}
-            label="Who is helping" textLabel="Who: helper name" placeholder="Aunt Rose"
-            noneLabel="Pick who’s helping" otherLabel="Someone new" pickLabel="Pick from the list"
-            groups={{ guests: 'Guests', extra: 'Already helping' }} style={{ display: 'flex', width: '100%' }} /></div>
+          <WhoPicker id="hp-helper-who" who={who} value={form.name} guestId={form.guestId} onChange={form.setName} onGuestId={form.setGuestId} label="Who is helping" noneLabel="Pick who’s helping"
+            onCommit={(name, guestId) => { const j = jobOf(form.jobKey); if (j && name) save({ name, guestId, chosen: j }); }} /></div>
         <label><span className="lbl">What they’ve got</span>
-          <input className="gk-field" placeholder="Runs the welcome table" value={form.job} aria-label="What this helper is covering" onChange={(e) => form.setJob(e.target.value)} /></label>
-        <button type="submit" className="primary" data-helper-add-save>Add this helper</button>
+          <select className="gk-field" aria-label="What this helper is covering" data-hp-jobpick value={form.jobKey || ''}
+            onChange={(e) => { const key = e.target.value; form.setJobKey(key); const j = jobOf(key); if (j && String(form.name || '').trim()) save({ chosen: j }); }}>
+            <option value="">Pick a job</option>
+            {groups.map(([head, l]) => <optgroup key={head} label={head}>{l.map((j) => <option key={j.id} value={j.kind + ':' + j.id}>{j.count ? j.label + ' · ' + j.count : j.label}</option>)}</optgroup>)}
+            <option value="else">Something else…</option>
+          </select></label>
+        {elsewise ? <label><span className="lbl">Something else</span>
+          <input className="gk-field" placeholder="Runs the welcome table" value={form.job} aria-label="The job, in your words" onChange={(e) => form.setJob(e.target.value)} /></label> : null}
+        {elsewise ? <button type="submit" className="primary" data-helper-add-save>Add this helper</button> : null}
       </form>
     </Sheet>
   );
@@ -259,7 +268,7 @@ export default function HelpersPartPage({ event, engine, a, common }) {
     <Group id="confirmed" label="Confirmed" people={groups.confirmed} selectedId={wide && shown ? shown.id : null} onOpen={open} />
   </>);
   const sheets = (<>
-    {sheet === 'add' ? <AddSheet form={a.helperForm} onAdd={a.addHelper} onDone={() => setSheet(null)} /> : null}
+    {sheet === 'add' ? <AddSheet form={a.helperForm} who={a.who} jobs={a.openJobs()} onAdd={a.addHelper} onDone={() => setSheet(null)} /> : null}
     {sheet === 'more' ? (
       <Sheet label="More about helpers" onDone={() => setSheet(null)}>
         <div className="grabber" aria-hidden="true" />

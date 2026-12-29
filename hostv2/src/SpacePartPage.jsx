@@ -71,9 +71,10 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
   // SS2 / SS4: the page's own view in place of its hub: the list, or one item of it with the four ways to cover it.
   const item = neuBring && bringView && bringView.item ? s.bring.rows.find((r) => r.key === bringView.item) : null;
   const viewBody = !neuBring || !bringView ? null : item ? (
-    <BringItem r={item}
+    <BringItem key={item.key} r={item}
       onHave={() => { const h = item.need; save && save({ patch: { capacityHave: { ...(event.capacityHave || {}), [item.key]: h }, capacityQty: { ...(event.capacityQty || {}), [item.key]: 0 }, capacityOwned: { ...(event.capacityOwned || {}), [item.key]: true } }, msg: item.label + ' fully covered — the plan stops pricing it.' }); setBringView({ list: true }); }}
-      onHelper={() => a.openBring(item.key)} onRentals={() => a.openBring(item.key)} onList={a.decor || null} />
+      who={a.who} onWho={(n) => { const next = { ...(event.capacityHelpers || {}) }; if (n) next[item.key] = n; else delete next[item.key];
+        save && save({ patch: { capacityHelpers: next }, msg: n ? n + ' is bringing ' + item.label + '.' : 'Cleared — nobody is named for ' + item.label + ' yet.' }); }} onRentals={() => a.openBring(item.key)} onList={a.decor || null} />
   ) : <BringList rows={s.bring.rows} guests={a.guestCount} type={event.type} onItem={(key) => setBringView({ item: key })} />;
   if (viewBody) {
     return (
