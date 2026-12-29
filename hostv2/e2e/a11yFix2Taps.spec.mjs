@@ -77,14 +77,15 @@ test('pressing Enter on a skipped token thanks it and clears skipped; skipping a
   expect((await event(page)).guests[0].thankYouSent).not.toBe(true);
 });
 
-test('Mark all also clears skipped on the guests it thanks', async ({ page }) => {
+// Audit DL11 (12/29/2026): this asked for the skipped guest to be thanked too. A skip now stays a skip.
+test('Mark all leaves a skipped guest skipped, and nobody is both', async ({ page }) => {
   await toThanks(page);
   const tok = page.locator('.neu-af-tray').first().getByRole('button', { name: 'Guest Number1', exact: true });
   await tok.focus();
   await page.keyboard.press('Shift+ArrowLeft');
   await expect.poll(async () => (await event(page)).guests[1].thankYouSkipped).toBe(true);
   await page.locator('[data-thanks-all]').click();
-  await expect.poll(async () => (await event(page)).guests.every((g) => g.thankYouSent === true)).toBe(true);
+  await expect.poll(async () => (await event(page)).guests.every((g, i) => (i === 1 ? g.thankYouSkipped === true && g.thankYouSent !== true : g.thankYouSent === true))).toBe(true);
   const both = (await event(page)).guests.filter((g) => g.thankYouSent === true && g.thankYouSkipped === true).length;
   expect(both, 'guests both thanked and skipped').toBe(0);
 });
