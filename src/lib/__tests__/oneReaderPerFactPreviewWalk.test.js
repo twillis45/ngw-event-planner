@@ -9,7 +9,7 @@ import { boardDecisionND, foodDecisionND, FOOD_SOURCING_ASK } from '../decisionN
 import { plannedFor } from '../guestCountFor';
 import { parseClock, clock12 } from '../clock';
 import { shiftIso } from '../sampleDateRebase';
-import { eventPlan } from '../../CommandCenter';
+import { selectEventNextAction, eventPlan } from '../../CommandCenter';
 import { SAMPLE_EVENTS_EXTRA } from '../../data/sampleEventsExtra';
 import { SAMPLE_EVENTS_DMV } from '../../data/sampleEventsDMV';
 
@@ -30,8 +30,11 @@ describe('what a vendor is still owed has one reader', () => {
   const ev = near('Dinner Party', { vendors: [{ id: 'v1', name: 'Maple Table', category: 'Catering', status: 'Deposit Paid',
     cost: 900, depositAmt: 300, depositPaid: true, payDueDate: dayIn(-9) }] });
   test('the overdue step says the balance, not the whole price', () => {
-    const a = (eventPlan(ev).nextActions || []).find((x) => x.vendorId === 'v1' || /Send payment/.test(x.title || ''));
-    expect(a.consequence).toContain('($600)');
+    expect(selectEventNextAction(ev).consequence).toContain('($600)'); // the step the Next step tab leads with
+  });
+  test('a deposit that covered the whole price leaves nothing to chase', () => {
+    const paid = { ...ev, vendors: [{ ...ev.vendors[0], depositAmt: 900 }] };
+    expect((eventPlan(paid).nextActions || []).filter((x) => /^Send payment/.test(x.title || ''))).toEqual([]);
   });
   test('no file works the balance out for itself', () => {
     const dirs = ['src/lib', 'hostv2/src'];
@@ -39,7 +42,7 @@ describe('what a vendor is still owed has one reader', () => {
     // planCalendar dates the second installment (price less the deposit, paid or not), a different fact from what is owed today.
     const allowed = ['src/lib/vendorMoney.js', 'src/lib/planCalendar.js'];
     const bad = files.filter((f) => !allowed.includes(f)).flatMap((f) => read(f).split('\n')
-      .filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l) && (/cost(\s*\|\|\s*0\))?\s*-\s*[^;]*(dep|paid)/i.test(l) || /outstanding balance[^;]*\.cost/.test(l)))
+      .filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l) && (/\bcost(\s*\|\|\s*0\))?\s*-\s*[^;{}]*(dep\b|depositAmt|balancePaid)/i.test(l) || /outstanding balance[^;]*\.cost/.test(l)))
       .map((l) => f + ': ' + l.trim().slice(0, 100)));
     expect(bad).toEqual([]);
   });

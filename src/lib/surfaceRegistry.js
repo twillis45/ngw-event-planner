@@ -56,6 +56,7 @@
 // none of them are new intelligence. The failure was never the engines. It was that nothing
 // composed them.
 
+import { vendorBalance } from './vendorMoney';
 import { computeDayAlerts } from './dayAlerts';
 import { deriveVendorPromiseConflicts } from './vendorAccountability/conflicts';
 import { inferPromisesFromVendor } from './vendorAccountability/derive';
@@ -1015,7 +1016,7 @@ export const SURFACES = [
       const out = [];
       for (const v of vendors) {
         if (!v || !v.id) continue;
-        if (!(v.payDueDate && !v.balancePaid && (v.cost || 0) > 0)) continue;
+        if (!(v.payDueDate && vendorBalance(v) > 0)) continue;
         let od = null;
         try { od = daysUntil(v.payDueDate); } catch (_e) { continue; }
         // Future due dates are chips, not interruptions — but the DAY it comes
@@ -1089,7 +1090,7 @@ export const SURFACES = [
       const vendors = Array.isArray(event && event.vendors) ? event.vendors : [];
       let soonest = null;
       for (const v of vendors) {
-        if (!v || !v.payDueDate || v.balancePaid || !(v.cost > 0)) continue;
+        if (!v || !v.payDueDate || !(vendorBalance(v) > 0)) continue;
         let d = null;
         try { d = daysUntil(v.payDueDate); } catch (_e) { continue; }
         if (d == null) continue;

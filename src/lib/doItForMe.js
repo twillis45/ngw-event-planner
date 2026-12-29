@@ -8,6 +8,7 @@
 import { eventClock, eventTimeLine } from './eventWhen';
 import { personNeeds, hostAllergyNames, CELIAC_TAG, allergyChoicesOf, briefAllergyExtras, hostFoodNotes, BRIEF_ASK } from './dietRows';
 import { isVendorBooked } from './workstreams';
+import { vendorBalance } from './vendorMoney';
 import { transportDecision } from './travelPlan';
 import { venueFor } from './venueFor';
 import { retailerById, retailerSearchUrl } from './retailers';
@@ -1300,7 +1301,7 @@ export function draftVendorPaymentReminder(event, vendor, profile = null) {
     return { subject: `Payment details — ${evName}`, body: [greeting, '', `Our notes show a deposit of ${money(dep)}${dueStr ? ` due by ${dueStr}` : ''}.`, '', closer, '', 'Thanks.', ...signTail].join('\n') };
   }
   if (booked && cost > 0 && v.depositPaid === true && v.balancePaid !== true) {
-    const bal = Math.max(0, cost - dep);
+    const bal = vendorBalance(v);
     if (bal > 0) {
       return { subject: `Payment details — ${evName}`, body: [greeting, '', `Our notes show a remaining balance of ${money(bal)}${dueStr ? ` due by ${dueStr}` : ''}.`, '', closer, '', 'Thanks.', ...signTail].join('\n') };
     }
