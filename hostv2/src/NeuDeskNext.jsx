@@ -17,16 +17,33 @@ import { Glyph } from './glyphs';
 import { planPartsCount, planPartsOpenName } from '@app/lib/planProgress';
 
 export function NeuDnProgress({ ribbon, open, onToggle }) {
-  if (!ribbon || !ribbon.parts || !ribbon.parts.length) return null;
   // The count's words and the one open part's name come from the one reader (lib/planProgress).
   const openName = planPartsOpenName(ribbon);
+  // THE NAME IS SAID WHOLE OR NOT AT ALL (owner's iPad, 12/29/2026: "Expected costs ar..."; as on a sideways phone, 12/28/2026): a fragment says
+  // nothing, and the lines under the bar name the part. Read after every render and whenever the line's own width moves.
+  const lineRef = useRef(null);
+  const nameRef = useRef(null);
+  const fit = () => {
+    const el = nameRef.current;
+    if (!el) return;
+    el.removeAttribute('data-cut');
+    if (el.scrollWidth > el.clientWidth) el.setAttribute('data-cut', '');
+  };
+  useLayoutEffect(fit);
+  useEffect(() => {
+    if (!lineRef.current || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(fit);
+    ro.observe(lineRef.current.parentElement);
+    return () => ro.disconnect();
+  }, []);
+  if (!ribbon || !ribbon.parts || !ribbon.parts.length) return null;
   return (
     <div className="neu-dn-prog" data-dn-prog>
       <span className="neu-dn-segs" aria-hidden="true">
         {ribbon.parts.map((p) => <i key={p.id} className="neu-dn-seg" data-dn-seg data-state={p.handled ? 'done' : p.now ? 'now' : 'open'} />)}
       </span>
-      <button type="button" className="neu-dn-line" data-dn-prog-line aria-expanded={open} aria-controls="whats-counted" onClick={onToggle}>
-        <span className="neu-dn-count">{'Plan parts · ' + planPartsCount(ribbon)}</span>{openName && <span className="neu-dn-open" data-dn-open><span className="neu-dn-dot"> · </span>{openName}</span>}<span className="neu-dn-dot"> · </span><b>{open ? 'What’s counted ▴' : 'What’s counted ▾'}</b>
+      <button type="button" ref={lineRef} className="neu-dn-line" data-dn-prog-line aria-expanded={open} aria-controls="whats-counted" onClick={onToggle}>
+        <span className="neu-dn-count">{'Plan parts · ' + planPartsCount(ribbon)}</span>{openName && <span className="neu-dn-open" data-dn-open ref={nameRef}><span className="neu-dn-dot"> · </span>{openName}</span>}<span className="neu-dn-dot"> · </span><b>{open ? 'What’s counted ▴' : 'What’s counted ▾'}</b>
       </button>
     </div>
   );
