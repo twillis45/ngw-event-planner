@@ -11,7 +11,7 @@ import { AHEAD } from './phoneSweepKit.mjs';
 const PHONE = { width: 390, height: 844 };
 const OPEN = {
   split: async (page) => { await page.locator('[data-shell-tab="plan"]').click(); await page.locator('[data-yp-section="split"]').first().click(); },
-  settings: async (page) => { await page.locator('[data-shell-tab="plan"]').click(); await unfoldYourPlanMore(page); await page.locator('[data-yp-section="settings"]').first().click(); },
+  settings: async (page) => { await page.locator('[data-shell-tab="plan"]').click(); await page.locator('[data-settings-key]:visible').first().click(); },
   help: async (page) => { await page.locator('[data-shell-tab="plan"]').click(); await unfoldYourPlanMore(page); await page.locator('[data-yp-section="help"]').first().click(); },
 };
 const chrome = (page) => page.evaluate(() => {

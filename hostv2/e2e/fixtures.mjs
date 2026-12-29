@@ -753,6 +753,9 @@ const openRailRow = async (page, name, timeout) => {
   await seen.click({ timeout });
 };
 
+// The phone's Settings key: in the page's header, or in the small title bar once she has scrolled.
+const phoneGear = (page) => page.locator('[data-settings-key]:visible').first();
+
 // THE IPAD UPRIGHT'S SIDEBAR SLIDES IN (the new shell's pane, the default
 // since 12/1/2026): its rows are in the page but inert until the menu button
 // opens it, so a helper that walks the rail opens it first, as she would. A
@@ -818,7 +821,8 @@ export const openSectionByName = async (page, name, opts = {}) => {
     // THE PHONE'S LIST FOLDS ITS "MORE" GROUP behind one tile at the end (planDoors.js collapseExtras,
     // 12/15/2026): Make it yours, Share with family, Co-hosts, Ask, Feeling stuck? and You & settings sit
     // behind it. A row that is not drawn yet is one More tap away, as she would find it.
-    const yp = page.locator('[data-your-plan] [data-yp-section]', { hasText: name }).first();
+    // Settings has no tile there: the page's own header carries the gear (owner 12/28/2026, "remove the repeats").
+    const yp = String(name) === 'You & settings' ? phoneGear(page) : page.locator('[data-your-plan] [data-yp-section]', { hasText: name }).first();
     await page.locator('[data-your-plan]').first().waitFor({ timeout });
     if (!(await yp.count())) await unfoldYourPlanMore(page, timeout);
     await yp.click({ timeout });
@@ -979,7 +983,7 @@ export const openMenuDoor = async (page, label, opts = {}) => {
     // On the phone and the upright iPad the extras (You & settings, Ask, Feeling stuck?, the Pass) sit behind the one
     // "More" tile at the end of Your plan (planDoors.js collapseExtras; dfe6d6953, 12/15/2026). Open it when the row is not out.
     await page.locator('[data-your-plan]').first().waitFor({ timeout });
-    const row = page.locator('[data-your-plan] [data-yp-section]', { hasText: label }).first();
+    const row = String(label) === 'You & settings' ? phoneGear(page) : page.locator('[data-your-plan] [data-yp-section]', { hasText: label }).first();
     if (!(await row.count())) await unfoldYourPlanMore(page, timeout);
     await row.click({ timeout });
     return;

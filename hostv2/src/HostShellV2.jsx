@@ -14237,11 +14237,11 @@ export default function HostShellV2() {
                   (owner 12/17/2026); What's counted opens from the lines on the board. */}
               {shellOn && gi === 0 && shellRibbon && !dayHero && !isPast ? (
                 <button type="button" className="srail-t srail-prog" data-side-prog
-                  aria-label={deskSide ? 'Your plan · ' + shellHandledLine() : undefined}
+                  aria-label={deskSide ? 'Sections · ' + shellHandledLine() : undefined}
                   onClick={() => goShellTab('plan')}>
-                  {quietPane ? <><span>Plan parts</span>{partsStands && <span className="srail-n">{planPartsCount(shellRibbon)}</span>}<Glyph name="chevron" size={12} /></> : deskSide ? 'Your plan' : 'Your plan · ' + shellHandledLine()}
+                  {quietPane ? <><span>Plan parts</span>{partsStands && <span className="srail-n">{planPartsCount(shellRibbon)}</span>}<Glyph name="chevron" size={12} /></> : deskSide ? 'Sections' : shellHandledLine()}
                 </button>
-              ) : <div className="shelf-label srail-t">{g.title}</div>}
+              ) : <div className="shelf-label srail-t">{neuMode && shellOn && gi === 0 ? 'Sections' : g.title}</div>}
               {/* The sidebar's foot carries SIDEBAR_DOORS, so no row here says them again (owner 12/28/2026, "remove the repeats"). */}
               {railTiles ? tileGroups.map((tg, ti) => (
                 <Fragment key={tg.title}>
@@ -14723,7 +14723,7 @@ export default function HostShellV2() {
                   ...loose.map((p) => ({ k: 'part:' + p.id, label: partTitle(event, p.id), sub: '', state: shellLooseState(p), page: p.id === 'datetime' || p.id === 'date' ? 'date' : null, open: () => openPart(p) })),
                   ...planGroups(groups).flatMap((g) => g.rows)
                     .map((r) => ({ k: r.k, label: r.label, sub: r.k === PASS_DOOR ? passNote() : r.sub, state: r.k === PASS_DOOR ? null : shellRowState(r.k), page: SECTION_PAGE[r.k] || null, open: () => goToSection(r.k) })),
-                ].filter((x) => !(deskSel && SIDEBAR_DOORS.includes(x.k))) : [];
+                ].filter((x) => !(deskSel && SIDEBAR_DOORS.includes(x.k)) && !(shellTabs && x.k === 'settings')) : [];
                 // THE NEXT STEP DECIDES (owner 12/15/2026): the tile that is next is the one the hero's ask lands on (src/planDoors.js heroDoorId); an ask
                 // that lands on no tile marks none.
                 const heroK = heroTileK(deskKeys.map((x) => x.k));
@@ -14799,7 +14799,7 @@ export default function HostShellV2() {
                     {neuMode && roundTwoNoteOpen(event) && (
                       <NeuRoundTwoNote lesson={roundTwoOf(event).lesson} onPutAway={() => patchEvent({ roundTwo: { ...roundTwoOf(event), lessonSeen: true } })} />
                     )}
-                    {planDoorGroups({ groups, loose, labelOf: (id) => partTitle(event, id), keyLabelOf: (id) => partTitle(event, id), collapseExtras: !deskSel, extrasOpen: deskMore, besideSidebar: deskSel }).map((dg) => {
+                    {planDoorGroups({ groups, loose, labelOf: (id) => partTitle(event, id), keyLabelOf: (id) => partTitle(event, id), collapseExtras: !deskSel, extrasOpen: deskMore, besideSidebar: deskSel, headerSettings: shellTabs }).map((dg) => {
                       const moreOpen = deskMore;
                       // THE ONE LIST (src/planDoors.js): the order, the headings and the one-word keys are decided there, and the rail's tiles read the same list.
                       // FEELING STUCK? rides right after Ask (12/1/2026): the phone's four tabs had no other way in.
@@ -14818,9 +14818,8 @@ export default function HostShellV2() {
                               if (d.kind === 'part') { const p = d.part; return (
                                 <button key={'part-' + p.id} type="button" className="yp-row" data-yp-part={p.id} data-yp-next={heroK === 'part:' + p.id ? '' : undefined} data-yp-open={deskSel && deskK === 'part:' + p.id ? '' : undefined} data-yp-sel={selK === 'part:' + p.id ? '' : undefined} aria-current={selK === 'part:' + p.id ? 'true' : undefined} aria-pressed={deskSel ? deskK === 'part:' + p.id : undefined} onClick={deskTap('part:' + p.id, () => openPart(p))}>
                                   {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
-                                  <span className="yp-name">{partTitle(event, p.id)}</span><span className="neu-yp-key" aria-hidden="true">{d.key}</span>
+                                  <span className="yp-name">{partTitle(event, p.id)}{when && (p.id === 'datetime' || p.id === 'date') ? <small>{when}</small> : null}</span><span className="neu-yp-key" aria-hidden="true">{d.key}</span>
                                   {PLAN_NEXT_MARK && heroK === 'part:' + p.id && <span className="yp-nx" data-yp-nx>Next</span>}
-                                  <span className="yp-name">{d.label}</span>
                                   {st(shellLooseState(p))}
                                   <Glyph name="chevron" size={12} className="chev" />
                                 </button>
