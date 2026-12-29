@@ -38,13 +38,13 @@ test('WHAT THE HOST MULTIPLIES COMES OUT RIGHT', async ({ page }) => {
 
   const txt = await page.evaluate(() => document.body.innerText || '');
   // The line that invites the multiplication, read exactly as it is written.
-  const line = (txt.match(/estimate, all in · \$([\d,]+)–\$([\d,]+) a head · ([^\n]+?) guests/i) || []);
-  expect(line.length, 'the all-in line is on screen').toBeGreaterThan(0);
+  const line = (txt.match(/estimate for your list · \$([\d,]+)–\$([\d,]+) a head · ([^\n]+?) guests/i) || []);
+  expect(line.length, 'the estimate line is on screen').toBeGreaterThan(0);
   const [, phLow, phHigh, guestPhrase] = line;
 
   // The headline it sits under.
-  const head = (txt.match(/\$([\d,]+)–\$([\d,]+)\s*\n\s*estimate, all in/i)
-    || txt.match(/\$([\d,]+)–\$([\d,]+)[\s\S]{0,40}estimate, all in/i) || []);
+  const head = (txt.match(/\$([\d,]+)–\$([\d,]+)\s*\n\s*estimate for your list/i)
+    || txt.match(/\$([\d,]+)–\$([\d,]+)[\s\S]{0,40}estimate for your list/i) || []);
   expect(head.length, 'the headline band is on screen above it').toBeGreaterThan(0);
 
   const n = (v) => Number(String(v).replace(/,/g, ''));

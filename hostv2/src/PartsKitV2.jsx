@@ -35,7 +35,7 @@ import { moneyFigures, moneyBar, moneyText, headroomLabel } from '@app/lib/money
 import { sliceExtents } from '@app/lib/sliceFloor';
 import { sourcingTier } from '@app/lib/sourcing';
 import { settleChoicePatch } from '@app/lib/choiceProvenance';
-import { allInTotal, perHeadLine } from '@app/lib/planCosts';
+import { allInTotal, foodTotalReading, costRowIsEstimate, paidRowWords } from '@app/lib/planCosts';
 import { foodLeadReading } from '@app/lib/tripFood';
 import { formatCurrency, formatMoney } from '@app/lib/currency';
 import { confirmVenue, venueKindsFor, venueKindQuestion } from '@app/lib/venueFor';
@@ -83,7 +83,7 @@ const SOURCE = { vendor: 'Booked price', budget: 'Added by you', estimate: '', p
 // A PART FINISHES, AND HANDS OVER: DoneCard.jsx (shared by every part's page).
 
 // ── THE FOOD PAGE ────────────────────────────────────────────────────────────
-function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine: engineIn, a, common, hero, foodReading = null, onBack = null }) {
+function FoodPage({ event, save, foodPlan, noKitchen, capacity, shop, engine: engineIn, a, common, hero, foodReading = null, onBack = null }) {
   const layout = useLayout();
   // An open menu call with no pick of ours opens the choices (the style question among them), not the board's food sheet.
   const engine = engineIn && engineIn.lead && engineIn.lead.step === 'menu' && !engineIn.lead.pick ? { ...engineIn, lead: { ...engineIn.lead, go: a.choices } } : engineIn;
@@ -122,22 +122,28 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine: engineIn
   const boughtCash = neuIsOn() ? boughtMoney(items.map((it) => ({ low: it.low, high: it.high, skipped: it.skipped, added: it.added, got: !!got[it.id], locked: it.locked, real: (event.foodReal || {})[it.id] === true }))) : null;
   // W4, W6, W9 (phone boards): the step is the page's Next-step plate, its key inside it (one lit key, so the docked key goes).
   const plate = neuIsOn() && layout === 'phone' && !noKitchen && !s.qs.length && !menuCalls && !reopen && !!path.action && ['diet', 'bring', 'list', 'bought'].includes(path.current) && pathStatus(path) !== 'done';
-  const est = fp.hasRealCount ? (() => { try { return allInTotal(fp, capacity); } catch { return null; } })() : null;
+  // The sheet's own reading (lib/planCosts foodTotalReading): one figure, one sentence, gear on its own line.
+  const food = fp.hasRealCount ? (() => { try { return foodTotalReading({ event, foodPlan: fp, capacity, allIn: allInTotal(fp, capacity), plan: shop.plan, storeTotals: shop.storeTotals, fmt: formatCurrency }); } catch { return null; } })() : null;
+  const priced = !!(food && food.high > 0);
   // The guess line is for a count that is a guess. A real count with nothing priced yet says that (a couple's 2 is not a "typical guess"), and a stay with no
   // kitchen has no estimate to explain, so it says nothing (couples-meals neighbor check, 12/16/2026).
   // ON A TRIP THE LINE IS THE REASON "Food across the trip" READS: foodLeadReading (tripFood), never a line of its own (owner 12/16/2026).
-  const says = foodLeadReading(foodReading, !!(est && (est.low || est.high)));
+  const says = foodLeadReading(foodReading, priced || !!(food && food.gear));
+  const how = says !== 'included' && !(food && food.state === 'paid');
+  const dietKey = neuIsOn() && (event.guests || []).length > 0;
   const lead = !s.qs.length && !noKitchen && says !== 'none' && (
     <p className="fine" data-part-lead>
-      {says === 'included' ? 'Included in the stay. ' : est && (est.low || est.high) ? <>{hero ? 'Estimate' : <><b>{range(est.low, est.high)}</b> estimate</>}, all in · {(() => { try { return perHeadLine(est.low, est.high, event, usd); } catch { return ''; } })()}{est.gearHigh > 0 ? ' · seating & gear included' : ''}. </> : fp.hasRealCount ? NOTHING_PRICED + ' ' : 'Sized to a typical guess until you have a count. '}
-      {says === 'included' ? null : <button className="link" data-how onClick={a.estimate}>How we got this</button>}{neuIsOn() && (event.guests || []).length > 0 ? <>{says === 'included' ? null : ' · '}<GuestsKey filter="dietary" label="Guests and what they eat" /></> : null}
+      {says === 'included' ? 'Included in the stay. ' : priced ? <>{hero ? cap(food.sentence) : <><b>{food.figure}</b> {food.sentence}</>}. </> : fp.hasRealCount ? (food && food.gear ? '' : NOTHING_PRICED + ' ') : 'Sized to a typical guess until you have a count. '}
+      {food && food.gear ? <><br /><button className="link" onClick={a.gear}>{food.gear.words}</button><br /></> : null}
+      {how ? <button className="link" data-how onClick={a.estimate}>How we got this</button> : null}{dietKey ? <>{how ? ' · ' : null}<GuestsKey filter="dietary" label="Guests and what they eat" /></> : null}
     </p>
   );
   // A PART FINISHES, AND HANDS OVER (behind ?neu=1; partDone.js, canvas WM1): every step
   // done, the page says what that means in words, names who is bringing what, and
   // points at the engine's next step, with one key back to it.
   const doneCopy = neuIsOn() && !s.qs.length && pathStatus(path) === 'done' ? foodDoneCopy({ s, rows: bringingRows(fp), lead: engine && (engine.lead || engine.planNext) }) : null;
-  const handoff = doneCopy ? <DoneCard copy={doneCopy} part="food" onBack={onBack} /> : null;
+  // With everything bought, the card that hands over does not take the total's words off the page.
+  const handoff = doneCopy ? <>{food && food.done ? lead : null}<DoneCard copy={doneCopy} part="food" onBack={onBack} /></> : null;
   const tier = (fp.sourcingTiers || []).length ? (() => { try { return sourcingTier(event.sourcing); } catch { return null; } })() : null;
   // ONE GATE for the sourcing row (a grocery tier is a shopping answer): it is withheld whenever the stay has no kitchen (stayTypes.noKitchenWords),
   // and on a trip until a meal is cooked in (tripFood.groceriesAsked).
@@ -187,7 +193,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine: engineIn
         <div className="neu-vp-col neu-vp-b">
           {reopen ? <NeuDietReopen copy={reopen} /> : null}
           <div className="neu-vp-est">
-            {hero ? <p className="neu-vp-fig" data-part-hero role="heading" aria-level={2}>{hero.figure}</p> : null}
+            {hero ? <p className="neu-vp-fig" data-part-hero data-neu-done={hero.done ? '' : undefined} role="heading" aria-level={2}>{hero.figure}</p> : null}
             {lead || null}
           </div>
           {sourcingEl}
@@ -534,9 +540,9 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
     : <h2 className="psh">Expected costs</h2>}
       <div className="neu-costcard" data-part-rows="costs">
         {costRows.map((r, i) => {
-          const est = r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind);
+          const est = costRowIsEstimate(r);
           return (<button key={'cost-' + i} className={'neu-costrow' + (est ? ' is-est' : '')} data-row={'cost-' + i} onClick={r.go || a.budget}>
-            <span className="neu-cr-t">{cap(r.label)}<small>{est ? <><i className="neu-cr-led" aria-hidden="true" />{r.fromList ? 'estimate · from your shopping list' : 'estimate'}</> : r.fromList ? 'From your shopping list' : SOURCE[r.source] || ''}</small></span>
+            <span className="neu-cr-t">{cap(r.label)}<small>{est ? <><i className="neu-cr-led" aria-hidden="true" />{r.fromList ? 'estimate · from your shopping list' : 'estimate'}</> : paidRowWords(r) || (r.fromList ? 'From your shopping list' : SOURCE[r.source] || '')}</small></span>
             <span className="neu-row-end"><span className="neu-cr-v">{formatMoney(r.est)}</span>{chevron}</span>
           </button>);
         })}
@@ -550,7 +556,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
     {disagreeEl}
     {costsEl}
     {!neu && (costRows || []).length > 0 && <><h2 className="psh">Expected costs</h2>
-      <PartRows data="costs" rows={costRows.map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: r.fromList ? 'From your shopping list' : SOURCE[r.source] || '', val: formatMoney(r.est, { estimate: r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) }) + (r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) ? ' est.' : ''), go: r.go || a.budget }))} /></>}
+      <PartRows data="costs" rows={costRows.map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: paidRowWords(r) || (r.fromList ? 'From your shopping list' : SOURCE[r.source] || ''), val: formatMoney(r.est, { estimate: costRowIsEstimate(r) }) + (costRowIsEstimate(r) ? ' est.' : ''), go: r.go || a.budget }))} /></>}
     {sponsorsEl}
   </>);
   const tap = { budget: a.budget, cost: a.budget, spent: a.pay, owed: a.vendors };
@@ -606,7 +612,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
  * @param {object} p.status    the shell's saved line ({ msg, ok, action, onAction })
  * @param {object} p.actions   the shell's own sheets and closures for each step
  */
-export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, calls = null, heroes = null, foodReading = null, engine = null, beside = false, under = false, auto = false, dinnerIds = null, risks = null, cardOwnsAction = false, actions }) {
+export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, shop, spend, costRows, calls = null, heroes = null, foodReading = null, engine = null, beside = false, under = false, auto = false, dinnerIds = null, risks = null, cardOwnsAction = false, actions }) {
   const layout = useLayout();
   const box = useKitBox();
   const [wide1440, setWide1440] = useState(() => { try { return window.matchMedia('(min-width: 1440px)').matches; } catch { return false; } });
@@ -709,7 +715,7 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
   const common = { pair, nav, status: line, actionOff: !!(beside && cardOwnsAction), pathAside: wide1440 && layout !== 'phone' && !beside && !under && ['food', 'venue', 'money', 'date', 'space', 'seating', 'meaning'].includes(page) };
   const body = (
     <div className="gk-app pushed" key={page}>
-      {page === 'food' && <FoodPage key={event.id} event={event} save={save} foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} engine={engine} a={a} common={common} hero={heroes && heroes.food} foodReading={foodReading} onBack={onBack} />}
+      {page === 'food' && <FoodPage key={event.id} event={event} save={save} foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} shop={shop} engine={engine} a={a} common={common} hero={heroes && heroes.food} foodReading={foodReading} onBack={onBack} />}
       {page === 'venue' && <VenuePage key={event.id} event={event} save={save} engine={engine} a={a} common={common} onBack={onBack} risks={risks} />}
       {page === 'money' && <MoneyPage key={event.id} event={event} spend={spend} costRows={costRows} engine={engine} a={a} common={common} hero={heroes && heroes.money} onBack={onBack} />}
       {page === 'vendors' && neuIsOn() && isTripType(event) && <TripBookings key={event.id} event={event} a={a} common={common} save={save} />}

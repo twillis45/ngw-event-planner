@@ -263,13 +263,15 @@ export function hostSpending(event, priceFactor, itemFactors) {
   // With her headcount the plan's forecast stands, but it rounds its bands to
   // $5 and can land a few dollars under the list's own total. Expected never
   // reads below what the list already shows (coordinator ruling, 12/2/2026).
-  const floor = (forecast, listed) => (shop && !listWithheld ? Math.max(forecast, listed) : forecast);
-  const listFood = useList ? shop.listed.food - shop.listed.drinks : (hasFood ? floor(foodEstimate - drinks, shop ? shop.listed.food - shop.listed.drinks : 0) : foodEstimate - drinks);
-  const listDrinks = useList ? shop.listed.drinks : (hasFood ? floor(drinks, shop ? shop.listed.drinks : 0) : drinks);
-  const listSupplies = useList ? shop.listed.supplies : (hasRealCount ? floor(suppliesEstimate, shop ? shop.listed.supplies : 0) : suppliesEstimate);
-  // What the floor added over the forecast, reported so the sum of the named
-  // estimates plus this term is expected, to the dollar.
-  const listFloor = useList ? 0 : roundCurrency(Math.max(0, listFood - (foodEstimate - drinks)) + Math.max(0, listDrinks - drinks) + Math.max(0, listSupplies - suppliesEstimate));
+  // A row she has PAID IN FULL reads what she paid, not the forecast's rounded band (owner, 12/29/2026).
+  const paid = shop && !listWithheld ? shop.paid : {};
+  const floor = (forecast, listed, inFull) => (shop && !listWithheld ? (inFull ? listed : Math.max(forecast, listed)) : forecast);
+  const listFood = useList ? shop.listed.food - shop.listed.drinks : (hasFood ? floor(foodEstimate - drinks, shop ? shop.listed.food - shop.listed.drinks : 0, paid.food) : foodEstimate - drinks);
+  const listDrinks = useList ? shop.listed.drinks : (hasFood ? floor(drinks, shop ? shop.listed.drinks : 0, paid.drinks) : drinks);
+  const listSupplies = useList ? shop.listed.supplies : (hasRealCount ? floor(suppliesEstimate, shop ? shop.listed.supplies : 0, paid.supplies) : suppliesEstimate);
+  // What reading the list added to the forecast (or, paid in full under it, took
+  // off), so the sum of the named estimates plus this term is expected, to the dollar.
+  const listFloor = useList ? 0 : roundCurrency((listFood - (foodEstimate - drinks)) + (listDrinks - drinks) + (listSupplies - suppliesEstimate));
   // ── THE MEALS THE HOST PAYS FOR, ON A TRIP (owner 12/17/2026: "planned cost of meals is tied to budget") ──
   // The note above declined a restaurant figure because none was researched. One has been since (tripFood.
   // RESTAURANT_DINNER, 11/21), and the trip panel prices the host-pays dinners with it while this file did not
@@ -290,6 +292,10 @@ export function hostSpending(event, priceFactor, itemFactors) {
     { label: 'Lodging', expected: lodgingCommitted_, spent: 0 },
     { label: MEALS_OUT_LABEL, expected: mealsOutEstimate, spent: 0 },
   ]).filter(c => c.expected > 0 || c.spent > 0);
+  // A list row paid in full says "paid", not "estimate" (lib/planCosts costRowIsEstimate). Rentals are never paid here: what
+  // she marked got is still the seating sheet's estimate.
+  const paidRows = { Catering: paid.food, 'Bar / Beverage': paid.drinks, Supplies: paid.supplies };
+  categories.forEach(c => { if (c.source === 'estimate' && paidRows[c.label]) c.paid = true; });
   // A chosen, priced stay is a commitment, unlike a generated shopping estimate.
   categories.forEach(c => { if (['Lodging', 'Crab order'].includes(c.label) && c.source === 'estimate') c.committed = c.expected; });
   const sum = key => roundCurrency(categories.reduce((s, c) => s + num(c[key]), 0));

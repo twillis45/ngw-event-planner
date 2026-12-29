@@ -45,7 +45,7 @@ export function shoppingLineIsFirm(it, event) {
 /**
  * @param {object} event  the plan (reads foodGot, foodReal)
  * @param {object} plan   playbookFoodPlan(event, …) — the SAME list the sheet renders
- * @returns {{ food, drinks, supplies, total, firm, estimated, toBuy, bought, listed, listTotal }}
+ * @returns {{ food, drinks, supplies, total, firm, estimated, toBuy, bought, listed, listTotal, paid }}
  *   food/drinks/supplies: { total, firm }. `food` is every non-Supplies line
  *   (drinks included), the convention hostSpending's Catering row splits.
  *   `toBuy` is the figure for lines not yet ticked, the bar's "to go".
@@ -57,6 +57,9 @@ export function shoppingSpent(event, plan, opts) {
   const zero = () => ({ total: 0, firm: 0 });
   const out = { food: zero(), drinks: zero(), supplies: zero(), toBuy: 0, bought: 0 };
   const left = { food: 0, drinks: 0, supplies: 0 };
+  // PAID IN FULL, by Your money's three rows (owner, 12/29/2026): every counted line of the row is ticked at her own figure.
+  const lineCount = { food: 0, drinks: 0, supplies: 0 };
+  const paidCount = { food: 0, drinks: 0, supplies: 0 };
   const list = plan && Array.isArray(plan.list) ? plan.list : [];
   const got = (event && event.foodGot && typeof event.foodGot === 'object') ? event.foodGot : {};
   for (const it of list) {
@@ -64,6 +67,9 @@ export function shoppingSpent(event, plan, opts) {
     if (it.excludeFromFoodTotal) continue; // the crab order is tracked on its own (crabBought)
     if (it.friendBrings || it.broughtByCommunity) continue; // someone else's dish, not her money (hostBuysLine)
     const c = shoppingLineCost(it, storeTotals);
+    const row = it.group === 'Supplies' ? 'supplies' : it.cat === 'beverage' ? 'drinks' : 'food';
+    lineCount[row] += 1;
+    if (got[it.id] && shoppingLineIsFirm(it, event)) paidCount[row] += 1;
     if (!got[it.id]) {
       out.toBuy += c;
       if (it.group === 'Supplies') left.supplies += c;
@@ -85,7 +91,8 @@ export function shoppingSpent(event, plan, opts) {
   // `listed`: the whole list's figure by group, bought and still to buy, the
   // forecast Your money's expected reads (owner ruling 12/2/2026).
   const listed = { food: cents(out.food.total + left.food), drinks: cents(out.drinks.total + left.drinks), supplies: cents(out.supplies.total + left.supplies) };
-  return { ...out, toBuy: cents(out.toBuy), total, firm, estimated: cents(total - firm), listed, listTotal: cents(listed.food + listed.supplies) };
+  const paid = Object.fromEntries(Object.keys(lineCount).map((k) => [k, lineCount[k] > 0 && paidCount[k] === lineCount[k]]));
+  return { ...out, toBuy: cents(out.toBuy), total, firm, estimated: cents(total - firm), listed, listTotal: cents(listed.food + listed.supplies), paid };
 }
 
 // A line the receipt can be shared across: ticked, hers to buy, priced, and
