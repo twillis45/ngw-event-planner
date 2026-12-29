@@ -31,7 +31,9 @@ const boot = async (page, ev, vp, look) => {
   await settled(page);
   await page.waitForTimeout(500);
 };
-const turn = async (page, vp) => { await page.setViewportSize(vp); await page.waitForTimeout(900); };
+// The app keeps her place two frames after a turn; on a busy machine two frames can outlast any fixed wait, so wait for frames too.
+const frames = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
+const turn = async (page, vp) => { await page.setViewportSize(vp); await frames(page); await page.waitForTimeout(900); };
 const focused = (page) => page.evaluate(() => { const a = document.activeElement; return !a || a === document.body ? 'the page body' : a.textContent.trim(); });
 const place = (page) => page.evaluate(() => Math.round(document.querySelector('.app').scrollTop));
 const scrollTo = async (page, y) => { await page.evaluate((v) => { document.querySelector('.app').scrollTop = v; }, y); await page.waitForTimeout(300); return place(page); };
@@ -70,7 +72,7 @@ for (const [look, q] of [['depth', '&neu=1'], ['flat', '']]) {
       expect(start, 'the screen scrolls').toBeGreaterThan(20);
       await turn(page, b);
       await turn(page, a);
-      expect(Math.abs(await place(page) - start), 'back where she was').toBeLessThanOrEqual(16);
+      expect(Math.abs(await place(page) - start), 'back where she was: start ' + start + ' end ' + await place(page)).toBeLessThanOrEqual(16);
     });
 
     // A scroll in between needs a page that scrolls after the turn; the flat look upright does not.
@@ -84,4 +86,17 @@ for (const [look, q] of [['depth', '&neu=1'], ['flat', '']]) {
       expect(await place(page)).toBeLessThanOrEqual(Math.max(moved, start - 17));
     });
   }
+
+  // Turned and turned back before the app had a frame to settle: the place is still hers.
+  test(`${look}, starting sideways: a turn and back inside two frames keeps the place`, async ({ page }) => {
+    await boot(page, EVENTS.wedding, SIDE, q);
+    const start = await scrollTo(page, 60);
+    expect(start, 'the screen scrolls').toBeGreaterThan(20);
+    await page.evaluate(() => { window.__held = []; window.__raf = window.requestAnimationFrame; window.requestAnimationFrame = (f) => window.__held.push(f); window.cancelAnimationFrame = (i) => { window.__held[i - 1] = null; }; });
+    await page.setViewportSize(UP); await page.waitForTimeout(600);
+    await page.setViewportSize(SIDE); await page.waitForTimeout(600);
+    await page.evaluate(async () => { for (let n = 0; n < 4; n++) { const run = window.__held.splice(0, window.__held.length, ...window.__held.map(() => null)); run.forEach((f) => f && f(performance.now())); await new Promise((r) => window.__raf(r)); } });
+    expect(Math.abs(await place(page) - start), 'back where she was').toBeLessThanOrEqual(16);
+  });
+
 }

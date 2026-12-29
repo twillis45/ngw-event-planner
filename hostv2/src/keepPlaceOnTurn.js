@@ -24,8 +24,9 @@ export function keepPlaceOnTurn(app, win = window) {
     width = w; tall = t;
     if (!turned) return;
     // BOTH WAYS (iPad walk, 12/28/2026: started sideways, the place was lost). Every turn remembers the place she is leaving;
-    // the turn back puts her there, unless she scrolled in between.
-    const back = before !== null && shown !== null && Math.abs(at - shown) <= 1 ? before : null;
+    // the turn back puts her there, unless she scrolled in between. A turn back before this one has settled (two frames, a second or
+    // more on a busy device) has nothing of hers in between: the place she left still stands.
+    const back = before !== null && (shown === null || Math.abs(at - shown) <= 1) ? before : null;
     before = at; shown = null;
     settle(() => {
       if (back !== null) app.scrollTop = back;
