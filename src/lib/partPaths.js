@@ -375,10 +375,10 @@ export function vendorsPathState(ev) {
       const fits = all.filter((v) => v.id === r.vendorId || vendorFitsRole(v.category, r.category)).filter(isVendorNamed);
       const booked = fits.find(isVendorBooked) || null;
       const on = booked || fits[0] || null;
-      return { category: r.category, vendorId: on ? on.id : r.vendorId || null, hired: !!booked, named: !!on, diy: !booked && !!flags[r.category] };
+      return { category: r.category, vendorId: on ? on.id : r.vendorId || null, hired: !!booked, named: !!on, diy: !on && !!flags[r.category] };
     });
     return { roles: rows.length, rows: roleRows, hired: roleRows.filter((r) => r.hired).length,
-      considering: roleRows.filter((r) => r.named && !r.hired && !r.diy).length, diy: roleRows.filter((r) => r.diy).map((r) => r.category) };
+      considering: roleRows.filter((r) => r.named && !r.hired).length, diy: roleRows.filter((r) => r.diy).map((r) => r.category) };
   }, { roles: 0, rows: [], hired: 0, considering: 0, diy: [] });
   const diyRoles = cover.diy;
   return {

@@ -63,7 +63,7 @@ export function HiringRoles({ rows, extras, helping, said, a, onSuggest, conflic
                 <button type="button" className="neu-hr-key" data-hr-hire aria-pressed={r.booked}
                   onClick={() => { if (!r.vendorId) a.hireRole(r.category); else a.openVendor(r.vendorId, null); }}>Hire</button>
                 <button type="button" className="neu-hr-key" data-hr-diy aria-pressed={r.diy} disabled={r.booked}
-                  aria-disabled={r.booked || undefined} onClick={() => a.setDiy(r.category, !r.diy)}>DIY</button>
+                  aria-disabled={r.booked || undefined} onClick={() => (r.named ? a.openVendor(r.vendorId, null) : a.setDiy(r.category, !r.diy))}>DIY</button>
               </div>
             </div>
           );
