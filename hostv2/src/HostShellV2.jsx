@@ -3816,8 +3816,21 @@ export default function HostShellV2() {
     const b = lineBefore.current; lineBefore.current = null;
     if (!b || b.id !== id) return;
     paidHold.current.delete(id);
+    // Putting back a half-typed save can untick the line; what she is still typing stays in the box.
+    if (!(b.event.foodGot || {})[id] && (event.foodGot || {})[id]) keepDraft.current = id;
     patchEvent(restoreLinePatch(b.event, event, id));
   };
+  // A LINE TAKEN BACK STAYS TAKEN BACK (REVIEW-eggs2, 12/29/2026): however the open line stops being bought (Uncheck, the swipe,
+  // Undo), its box empties and no waiting save runs, or leaving the box paid it again.
+  const keepDraft = useRef(null);
+  const openGot = useRef({ id: null, got: false });
+  const foodTuneGot = !!(event.foodGot || {})[foodTune];
+  useEffect(() => {
+    const was = openGot.current; const kept = keepDraft.current;
+    openGot.current = { id: foodTune, got: foodTuneGot }; keepDraft.current = null;
+    if (was.id !== foodTune || !was.got || foodTuneGot || kept === foodTune) return;
+    clearTimeout(paidTimer.current); lineBefore.current = null; setTuneCost('');
+  }, [foodTune, foodTuneGot]);
   const openLineWithItsPrice = (id) => {
     clearTimeout(paidTimer.current);
     const nx = ((foodPlan && foodPlan.list) || []).find((x) => x && x.id === id);
@@ -23721,6 +23734,9 @@ export default function HostShellV2() {
                                   return;
                                 }
                                 const idx = storePriceIndex(r.results);
+                                // Who the store answered for: "No price found" is said of these only (not of a line added, swapped or
+                                // brought back since, nor of one the service refused).
+                                idx.asked = new Set(r.results.filter((x) => !x.failed).map((x) => x.name));
                                 setPriceStore(s); setPriceIdx(idx); setStorePicker(null);
                                 // The choice is made: back to the list it prices.
                                 if (sheetNowRef.current && sheetNowRef.current.kind === 'shop-prices') closeSheet();
@@ -27470,6 +27486,11 @@ export default function HostShellV2() {
                             setRowSwipe(null);
                             const out = swipeOutcome({ dx: r.dx, pointerType: r.pointerType }, it, got);
                             if (!out) return;
+                            // The pane's box is settled first, as its keys do (leave): a finger swipe does not leave a box by itself.
+                            if (at === 'pane') {
+                              const box = document.activeElement;
+                              if (box && box.matches('.fo-pane .fo-paid')) box.blur(); else commitPaid();
+                            }
                             // Leaving the line from its own pane closes it, as the pane's Skip does.
                             if (at === 'pane' && (out === 'skip' || out === 'remove')) setFoodTune(null);
                             if (out === 'bought') patchEvent({ foodGot: { ...(event.foodGot || {}), [it.id]: true } }, name + ' bought');
@@ -27880,7 +27901,7 @@ export default function HostShellV2() {
                         // What the picked store gave for this line, when no product row says it: a match, or nothing found.
                         const storeNote = !priceStore || !priceIdx || !it.item || it.skipped || it.broughtByCommunity || L.layer === 'quote' || (shelf && shelf.product) ? null : (
                           shelf ? <p className="v-meta" data-store-match>{storeFirstMatch(storeName)}</p>
-                            : <p className="v-meta" data-store-nomatch>{storeNoMatch(storeName, it.locked != null)}</p>
+                            : priceIdx.asked.has(String(it.item).trim()) ? <p className="v-meta" data-store-nomatch>{storeNoMatch(storeName, it.locked != null)}</p> : null
                         );
                         const conflictEl = !(event.paidConflicts || {})[it.id] ? null : (
 <div className="plist" data-paid-conflict={it.id}>
@@ -28576,7 +28597,7 @@ export default function HostShellV2() {
                         </>
                       )}
                       {(shopStore ? runLeft : activeAll.filter((it) => !(event.foodGot || {})[it.id])).length > 0
-                        && <p className="swipe-hint" data-swipe-hint="list">{swipeHint()}</p>}
+                        && <p className="swipe-hint" data-swipe-hint="list">{swipeHint((shopStore ? runLeft : activeAll.filter((it) => !(event.foodGot || {})[it.id])).every((it) => it.added) ? { added: true } : null)}</p>}
                       {/* EVERY GROUP BOUGHT: the whole list is one line (owner,
                           render 8, 11/24/2026) until "Show the list". */}
                       {(() => {

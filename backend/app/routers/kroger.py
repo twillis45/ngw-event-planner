@@ -369,7 +369,8 @@ async def kroger_search_list(req: SearchListRequest):
                         "Kroger products %s for %r: %s",
                         resp.status_code, term, resp.text[:200],
                     )
-                    results.append({"name": name, "matched": False})
+                    # Refused, not looked at: the app says nothing about what the store carries.
+                    results.append({"name": name, "matched": False, "failed": True})
                     continue
                 data = resp.json()
                 products = data.get("data") or []

@@ -214,7 +214,10 @@ export async function storePrices(items, locationId, assetId) {
     const d = await res.json();
     if (d && d.configured === false) return { configured: false, results: [], reason: 'no-keys' };
     if (d && d.error) return { configured: true, results: [], reason: d.error };
-    return { configured: true, results: Array.isArray(d && d.results) ? d.results : [], reason: null };
+    const results = Array.isArray(d && d.results) ? d.results : [];
+    // Every item refused is a failed lookup, not a store with no prices.
+    if (results.length && results.every((x) => x && x.failed)) return { configured: true, results: [], reason: 'unavailable' };
+    return { configured: true, results, reason: null };
   } catch (_e) {
     return { configured: true, results: [], reason: 'unavailable' };
   }
