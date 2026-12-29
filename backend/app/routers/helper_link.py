@@ -55,7 +55,7 @@ from ..db import get_pool
 from ..auth import require_planner
 from ..config import APP_BASE_URL
 from ..email_frame import clock12, frame, hue_for, paragraphs_html, when_fact, where_fact
-from ..outward import (_CELIAC_KEY, _other_allergies, _person_tags, event_days, host_name_for, outward_refusal,
+from ..outward import (BRIEF_ASK, _CELIAC_KEY, _other_allergies, _person_tags, allergy_choices_of, brief_allergy_extras, event_days, host_name_for, outward_refusal,
                        place_parts, real_host_name, time_line)
 from ..email_pictures import with_picture
 from ..emailer import send_thread_email
@@ -553,7 +553,7 @@ def _typed_allergies(g, chips: list) -> list:
     return out
 
 
-def helper_allergy_note(data: dict) -> str:
+def helper_allergy_note(data: dict, asker: str = "me") -> str:
     """helperAsk.js helperAllergyNote: "keep it nut-free, a guest is allergic",
     or '' when the plan knows of no allergy. Names the allergen, never the guest."""
     words, guests_with, counted = set(), 0, 0
@@ -574,10 +574,21 @@ def helper_allergy_note(data: dict) -> str:
         if n > 0:
             counted += n
             words.add(word)
+    ticks = [] if data.get("allergiesAskAgain") else allergy_choices_of(data)
+    words.update(_DIET_ALLERGEN[c] for c in ticks if c in _DIET_ALLERGEN)
+    try:
+        celiac = float(dc.get("Celiac") or 0) > 0
+    except (TypeError, ValueError):
+        celiac = False
+    if celiac or "Celiac" in ticks:
+        words.add("gluten")
+    # One the words above cannot name is never left out in silence, nor named.
+    more = brief_allergy_extras(data).get(BRIEF_ASK, 0) > 0
     if not words:
-        return ""
+        return f"a guest has a food allergy, ask {asker} what to leave out" if more else ""
     people = max(guests_with, counted)
-    return f"keep it {_join_and([w + '-free' for w in sorted(words)])}, {'guests are' if people > 1 else 'a guest is'} allergic"
+    note = f"keep it {_join_and([w + '-free' for w in sorted(words)])}, {'guests are' if people > 1 else 'a guest is'} allergic"
+    return note + (f"; there’s another allergy too, ask {asker} what to leave out" if more else "")
 
 
 def helper_page_url(code: str) -> str:
@@ -632,7 +643,7 @@ def compose_helper_email(data: dict, helper: dict, page_url: str, stop_url, word
     name = " ".join(str(helper.get("eventName") or "").split()) or "the party"
     ev = helper_event(helper)
     facts = [f for f in (when_fact(event_days(ev), time_line(helper)), where_fact(*place_parts(ev))) if f]
-    allergy = helper_allergy_note(data)
+    allergy = helper_allergy_note(data, host_first or "your host")
     lines = []
     for j in helper.get("jobs") or []:
         label = " ".join(str(j.get("label") or "").split())

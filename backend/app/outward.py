@@ -752,6 +752,14 @@ def _answer_list(v) -> list:
     return [s] if s else []
 
 
+def allergy_choices_of(ev: dict) -> list:
+    """dietRows.js allergyChoicesOf: the host's ticked allergies."""
+    fc = ev.get("foodChoices") if isinstance(ev.get("foodChoices"), dict) else {}
+    return [*_answer_list(fc.get("allergies")),
+            *(o for o in _answer_list(fc.get("dietary"))
+              if o in _ALLERGY_OPTIONS or (o in ALLERGY_TAGS and o != "Gluten-free"))]
+
+
 def brief_allergy_extras(ev: dict) -> dict:
     ev = ev or {}
     out: dict = {}
@@ -778,16 +786,15 @@ def brief_allergy_extras(ev: dict) -> dict:
     host = ev.get("dietCounts") if isinstance(ev.get("dietCounts"), dict) else {}
     for k, v in host.items():
         w = _norm_full(k)
-        if k not in DIET_TAGS and _num(v) > 0 and (
-                (_ALLERGY_WORDS.search(w) and not _is_denial(w)) or _names_allergy(w)):
+        if k in DIET_TAGS or not _num(v) > 0:
+            continue
+        if (_ALLERGY_WORDS.search(w) and not _is_denial(w)) or _names_allergy(w):
             out[BRIEF_ASK] = out.get(BRIEF_ASK, 0) + int(_num(v))
+        elif _dairy_ctx(k) or _reply_allergy_key(k) is not None:   # "Mustard" alone
+            out[BRIEF_NOTE] = out.get(BRIEF_NOTE, 0) + int(_num(v))
     if not ev.get("allergiesAskAgain"):
-        fc = ev.get("foodChoices") if isinstance(ev.get("foodChoices"), dict) else {}
         counts = diet_counts_for(ev)
-        ticked = [*_answer_list(fc.get("allergies")),
-                  *(o for o in _answer_list(fc.get("dietary"))
-                    if o in _ALLERGY_OPTIONS or (o in ALLERGY_TAGS and o != "Gluten-free"))]
-        for c in ticked:
+        for c in allergy_choices_of(ev):
             if _num(counts.get(c)) > 0:
                 continue
             if c in _ALLERGY_OPTIONS or c in DIET_TAGS:

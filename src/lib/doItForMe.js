@@ -6,7 +6,7 @@
 // honoree, head count). An AI key can polish later; the honest baseline is here.
 
 import { eventClock, eventTimeLine } from './eventWhen';
-import { personNeeds, hostAllergyNames, CELIAC_TAG } from './dietRows';
+import { personNeeds, hostAllergyNames, CELIAC_TAG, allergyChoicesOf, briefAllergyExtras, BRIEF_ASK } from './dietRows';
 import { isVendorBooked } from './workstreams';
 import { transportDecision } from './travelPlan';
 import { venueFor } from './venueFor';
@@ -766,10 +766,15 @@ export function helperAllergyNote(event) {
     const n = Number(dc[tag]) || 0;
     if (n > 0) { counted += n; words.add(word); }
   }
-  if (!words.size) return '';
+  // The host's own ticks (a copied plan's wait for her word).
+  if (!ev.allergiesAskAgain) for (const c of allergyChoicesOf(ev)) if (DIET_ALLERGEN[c]) words.add(DIET_ALLERGEN[c]);
+  if ((!ev.allergiesAskAgain && allergyChoicesOf(ev).includes('Celiac')) || Number(dc.Celiac) > 0) words.add('gluten');
+  // One the words above cannot name is never left out in silence, and never named to the helper.
+  const more = briefAllergyExtras(ev)[BRIEF_ASK] > 0;
+  if (!words.size) return more ? 'a guest has a food allergy, ask me what to leave out' : '';
   const people = Math.max(guestsWith, counted);
   const free = joinAnd([...words].sort().map((w) => `${w}-free`));
-  return `keep it ${free}, ${people > 1 ? 'guests are' : 'a guest is'} allergic`;
+  return `keep it ${free}, ${people > 1 ? 'guests are' : 'a guest is'} allergic${more ? '; there’s another allergy too, ask me what to leave out' : ''}`;
 }
 const CARRY = { hot: 'bring it hot, wrapped in towels', cold: 'bring it cold, in a cooler' };
 
