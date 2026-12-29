@@ -3689,7 +3689,8 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .vc-top{display:flex; align-items:baseline; gap:var(--sp-2); min-width:0}
 .vc-top .vc-name{flex:1 1 auto; min-width:0}
 .vc-sub{display:flex; flex-wrap:wrap; align-items:center; column-gap:var(--sp-2); row-gap:var(--sp-1); margin-top:1px}
-.vc-sub .vc-cat{flex:0 1 auto; min-width:0; margin-top:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+/* the line carries the balance, so it wraps before it is cut ("$600 still t…" in the 1194 pane, 12/28/2026) */
+.vc-sub .vc-cat{flex:0 1 auto; min-width:0; margin-top:0}
 .vc-sub .vc-pill{margin-left:auto}
 /* THE OPENED VENDOR'S GROUPS (cohesion batch B, approved renders). */
 .vd-group{margin:0 0 var(--sp-4)}
