@@ -29,7 +29,8 @@ test('a skipped guest stays skipped after Mark all', async ({ page }) => {
   const after = page.locator('[data-after-page]');
   await expect(after).toHaveAttribute('data-after-step', 'lesson');
   await page.locator('#v2-lesson').fill('Start the rice sooner.');
-  await page.locator('[data-lesson-save]').click();
+  // by keyboard: a tap on the lit key where Mark all just was is held for a moment, so a double tap cannot save by accident
+  await page.locator('[data-lesson-save]').press('Enter');
   await expect(after).toHaveAttribute('data-after-step', 'done');
   await expect(page.locator('.neu-af-done')).toContainText('Every yes is thanked or skipped.');
   await page.locator('[data-step-row="thanks"]').click();
