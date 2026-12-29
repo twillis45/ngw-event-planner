@@ -27462,8 +27462,9 @@ export default function HostShellV2() {
                         // In a run at the store she priced, a line with a shelf price
                         // leads with that store's product and price (render f-3).
                         const runLead = shopStore === PRICED_RUN && shelf;
+                        // data-sel-own: a tick says done, not chosen; its round dot is the mark, so no pressed box or ring is drawn round it (owner 12/29/2026).
                         const checkBtn = (
-                          <button type="button" className="fcheck-hit" aria-pressed={got}
+                          <button type="button" className="fcheck-hit" data-sel-own aria-pressed={got}
                             aria-label={it.skipped ? 'Bring back ' + name : got ? 'Unmark ' + name : 'Mark ' + name + ' bought'}
                             onClick={toggle}>
                             <span className="fcheck" aria-hidden="true" />
