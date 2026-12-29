@@ -651,9 +651,8 @@
       "size": 16
     },
     "carve": {
-      "$rim15": "1.5 on a filled floor, so the amber ring token reads 3:1 from pixels on a lifted tile (at 1 it read 2.73); to do keeps a 1px hairline.",
-      "rim": 1.5,
-      "hairline": 1,
+      "$rim125": "1.25: at 1 the amber ring token and the steel read 2.7 to 2.9 from pixels on a tile; at 1.5 the rim ate into the carve (under dot.minDelta).",
+      "rim": 1.25,
       "$ringMix": "The rim all round: mix % of the state color (to do: the steel) with the ink, so the mark's edge clears 3:1 on the plate and on a selected key.",
       "ringMix": { "light": 44, "dark": 72 },
       "$ringOwn": "A rim that is this color, unmixed: needs you and late wear the amber ring token (a mix with ink is brown in light), to do the plain steel.",
