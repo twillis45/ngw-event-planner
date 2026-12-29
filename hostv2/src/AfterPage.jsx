@@ -27,6 +27,7 @@ import { Glyph } from './glyphs';
 import { neuOn } from './neuMode.js';
 import NeuAfterPage from './NeuAfterPage.jsx';
 import { coveredByBar } from './coveredByBar.js';
+import { MONEY_HINT, typedMoney } from '@app/lib/vendorMoney';
 
 // A money row is an estimate when the plan priced it (not a vendor, her own
 // line, a priced crab order or a chosen stay).
@@ -212,9 +213,9 @@ function blocks(p, ui) {
                 <input className="field" style={{ flex: '1 1 auto', minWidth: 0, minHeight: 'var(--tap-min)', fontSize: 'var(--t-input)' }} maxLength={80}
                   placeholder="What it was" aria-label={'What ' + g.name + ' gave'} defaultValue={g.giftWhat || ''}
                   onBlur={(e) => { const v = e.target.value.trim(); if (v !== String(g.giftWhat || '')) writeGuest(i, { giftWhat: v }, null); }} />
-                <input className="field" style={{ flex: '0 0 112px', width: 112, minHeight: 'var(--tap-min)', fontSize: 'var(--t-input)' }} type="number" min="0" step="1" inputMode="decimal"
+                <input className="field" style={{ flex: '0 0 112px', width: 112, minHeight: 'var(--tap-min)', fontSize: 'var(--t-input)' }} type="text" inputMode="decimal" autoComplete="off"
                   placeholder="$ cash/card" aria-label={'Cash or card amount from ' + g.name} defaultValue={Number(g.giftCash) > 0 ? String(g.giftCash) : ''}
-                  onBlur={(e) => { const n = Math.max(0, Number(e.target.value) || 0); if (n !== (Number(g.giftCash) || 0)) writeGuest(i, { giftCash: n }, null); }} />
+                  onBlur={(e) => { const read = typedMoney(e.target.value); if (read === null) { toast(MONEY_HINT); return; } const n = Number(read); if (n !== (Number(g.giftCash) || 0)) writeGuest(i, { giftCash: n }, null); }} />
               </div>
             )}
           </div>

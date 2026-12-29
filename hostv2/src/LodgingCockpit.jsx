@@ -62,7 +62,7 @@ import { proposeTownFromHeard } from '@app/lib/cityText';
 import { settleChoicePatch } from '@app/lib/choiceProvenance';
 import { spanNights } from '@app/lib/dates';
 import { tripInsuranceRange } from '@app/lib/budgetEstimator';
-import { withTripRow, tripPrepaid } from '@app/lib/tripBudget';
+import { withTripRow, tripPrepaid, tripMoney } from '@app/lib/tripBudget';
 import { moneyDisclosure } from '@app/lib/budgetEstimator/moneyProvenance';
 import { formatCurrency } from '@app/lib/currency';
 import { LS_CUSTOMS, LS_LAST_EVENT, loadCustomEvents } from './eventPool.js';
@@ -81,6 +81,7 @@ import { changedFields } from '@app/lib/formPatch';
 const neuLook = () => { try { return neuOn(window.location.search); } catch { return false; } };
 import './neu.css';
 import { Glyph } from './glyphs';
+import { MONEY_HINT, typedMoney } from '@app/lib/vendorMoney';
 
 // ─── THE WORKED EXAMPLE (2026-08-04) ───────────────────────────────────────
 // A fresh device has an empty store (localStorage is per origin), so a phone on
@@ -2092,7 +2093,7 @@ function AlreadySorted({ event, patch, link = '' }) {
   const [rate, setRate] = useState('');
   if (String(stay.hotelName || '').trim()) return null;   // already sorted
   const Wrap = link ? Panel : FoldPanel;
-  const n = Number(rate);
+  const n = typedMoney(rate);
   // The rate is only a GROUP rate when the rooms are actually held — the guest
   // note reads `from` to decide exactly that.
   const save = (from) => patch({
@@ -2129,6 +2130,7 @@ function AlreadySorted({ event, patch, link = '' }) {
         <input className="lc-field" value={rate} onChange={(e) => setRate(e.target.value)}
           placeholder="$ a night" inputMode="decimal" aria-label="Nightly rate you were quoted" />
       </div>
+      {n === null && <p className="lc-field-msg" role="alert">{MONEY_HINT}</p>}
       <div className="lc-ctas lc-ctas-wrap">
         <button className="cta" disabled={!name.trim()}
           onClick={() => save(STAY_FROM_CONFIRMATION)}>The rooms are held</button>
@@ -2784,7 +2786,8 @@ function Weighing({ event, intel, patch }) {
     if (!txt) return;
     let value = txt;
     if (field !== 'cancellationTier') {
-      const n = Number(txt.replace(/[$,\s]/g, ''));
+      const n = field === 'totalPrice' || field === 'fees' ? typedMoney(txt) : Number(txt.replace(/[$,\s]/g, ''));
+      if (n === null) { window.alert(MONEY_HINT); return; }
       // A number we cannot read is not stored as one — a NaN in a money field
       // is how a total silently becomes "$NaN" three surfaces downstream.
       if (!Number.isFinite(n) || n < 0) return;
@@ -3174,7 +3177,8 @@ function StayDetails({ event, patch }) {
   const [name, setName] = field('name', c0.name || '');
   const [phone, setPhone] = field('phone', c0.phone || '');
   const [email, setEmail] = field('email', c0.email || '');
-  const num = (v) => { const n = Number(String(v || '').replace(/[^0-9.]/g, '')); return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null; };
+  const num = tripMoney;
+  const unclear = typedMoney(quoted === 'night' ? rate : total) === null;
   const c = normalizeCvbContact({ name, phone, url: link, email });
   const badLink = !!link.trim() && !(c && c.siteHref);
   const empty = !num(total) && !num(rate) && !code.trim() && !link.trim() && !name.trim() && !phone.trim() && !email.trim();
@@ -3190,7 +3194,7 @@ function StayDetails({ event, patch }) {
   const nights = d0 != null && d1 != null && d1 > d0 ? Math.round((d1 - d0) / 86400000) : null;
   const effTotal = quoted === 'night' ? (num(rate) != null && nights ? Math.round(num(rate) * nights * 100) / 100 : null) : num(total);
   const withStayRow = () => withTripRow(event, 'stay', effTotal);
-  const save = () => { patch({
+  const save = () => { if (unclear) return; patch({
     ...withStayRow(),
     lodging: {
       ...latestStay(event),
@@ -3224,6 +3228,7 @@ function StayDetails({ event, patch }) {
             ? (effTotal != null ? `${nights} night${nights === 1 ? '' : 's'} × ${formatCurrency(num(rate))} = ${formatCurrency(effTotal)}, saved as the stay’s total.` : `${nights} night${nights === 1 ? '' : 's'} on this plan’s dates. Add the nightly rate and the total follows.`)
             : 'This plan has no start and end dates yet, so there is no total to work out. Set the dates, or choose The whole stay.'}</p>
         </>)}
+        {unclear && <p className="lc-field-msg" role="alert">{MONEY_HINT}</p>}
         {insure && <p className="lc-note" role="note">Travel insurance, if you want it, usually runs 4–10% of what is prepaid: {formatCurrency(insure.low)}–{formatCurrency(insure.high)} ({insureMark}). Source: Squaremouth, 2026.</p>}
         <input className="lc-field" placeholder="Confirmation number" value={code}
           onChange={(e) => setCode(e.target.value)} aria-label="Confirmation number" />

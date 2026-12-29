@@ -242,6 +242,7 @@ import { shoppingSpent, paidEdit, tickEdit, repairPaidTicks, shoppingLineCost, s
 import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan, vendorBalance, vendorPaid } from '@app/lib/vendorMoney';
+import { MONEY_HINT, typedMoney } from '@app/lib/vendorMoney';
 import { itemKind } from '@app/lib/itemKind';
 import { packsToCover, storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
@@ -8488,7 +8489,8 @@ export default function HostShellV2() {
     const backups = (Array.isArray(f.backups) ? f.backups : [])
       .map(x => (t(x.name) ? { name: t(x.name), note: t(x.note) || null } : null))
       .filter(Boolean);
-    const rate = parseFloat(f.rate);
+    const rate = typedMoney(f.rate);
+    if (rate === null) { toast(MONEY_HINT); return; }
     patchEvent({
       lodging: {
         ...((event.lodging && typeof event.lodging === 'object') ? event.lodging : {}),
@@ -8522,8 +8524,9 @@ export default function HostShellV2() {
     const t = (v) => String(v || '').trim();
     // Unlabeled tiers are dropped on save — same rule as the engine reader
     // (a tier the host can't name isn't a tier yet); amounts stay optional.
+    if ((f.tiers || []).some(x => t(x.label) && typedMoney(x.amount) === null)) { toast(MONEY_HINT); return; }
     const tiers = (f.tiers || []).map(x => {
-      const amt = parseFloat(x.amount);
+      const amt = typedMoney(x.amount);
       return t(x.label)
         ? { label: t(x.label), amount: Number.isFinite(amt) && amt > 0 ? amt : null, note: t(x.note) || null }
         : null;
@@ -10200,9 +10203,10 @@ export default function HostShellV2() {
     : fmt(m.total) + ' so far (' + fmt(m.estimated) + ' est.)');
   // One line's paid amount, written as her receipt (the row box's own write).
   const commitLinePaid = (it, el) => {
-    const v = String(el.value || '').trim().replace(/^\$/, '').replace(/,/g, '');
-    if (v === '' || !(parseFloat(v) >= 0)) return;
-    const n = Math.max(0, roundCurrency(parseFloat(v)));
+    const v = typedMoney(el.value);
+    if (v === null) { toast(MONEY_HINT); return; }
+    if (v === '') return;
+    const n = roundCurrency(v);
     const isReal = it.locked != null && (event.foodReal || {})[it.id] === true;
     if (isReal && n === Number(it.locked)) return;
     patchEvent(paidEdit(event, it, n), (it.short || it.item) + ' — paid ' + fmt(n) + '.');
@@ -10673,7 +10677,9 @@ export default function HostShellV2() {
     const twins = names.map(n => similarPlanLine(n, (foodPlan && foodPlan.list) || [])).filter(Boolean);
     const stamp = Date.now().toString(36);
     // The cost belongs to ONE item; with several, it would be a guess which.
-    const cost = names.length === 1 ? Math.max(0, Math.round(Number(foodAddCost) || 0)) : 0;
+    const typedCost = typedMoney(foodAddCost);
+    if (names.length === 1 && typedCost === null) { toast(MONEY_HINT); return; }
+    const cost = names.length === 1 ? Math.round(Number(typedCost)) : 0;
     const added = names.map((name, i) => {
       const guess = guessFoodCategory(name);
       return {
@@ -12845,7 +12851,7 @@ export default function HostShellV2() {
           Number(prev) > 0 ? 'Budget back to ' + fmt(Number(prev)) + '.' : 'Budget cleared — no number set.'),
       });
     };
-    const customN = parseInt(customBudget, 10) || 0;
+    const customN = Math.round(typedMoney(customBudget) || 0);
     const linkBtn = { background: 'none', border: 'none', padding: 0, font: 'inherit', color: 'var(--steel-soft)', fontWeight: 600, cursor: 'pointer' };
 
     // ── THE ROOMS NOTE BELONGS TO ALL THREE BRANCHES ───────────────────────
@@ -13102,12 +13108,12 @@ export default function HostShellV2() {
         )}
         {!neuMode && <CtaRow gap={ASK_COMPACT.whyToCta}>
           <input className="field" style={{ maxWidth: 170, fontSize: 'var(--t-input)', padding: 'var(--field-pad)' }}
-            type="number" inputMode="numeric" min="0" placeholder="Your own number"
+            type="text" inputMode="decimal" autoComplete="off" placeholder="Your own number"
             value={customBudget} onChange={e => setCustomBudget(e.target.value)}
             aria-label="Custom budget amount" />
           <button className="cta" {...whyOff('why-own-budget', customN <= 0, 'Type your own number first.')}
             onClick={() => setB(customN)}>Use it</button>
-          <WhyOff id="why-own-budget" off={customN <= 0}>Type your own number first.</WhyOff>
+          <WhyOff id="why-own-budget" off={customN <= 0}>{typedMoney(customBudget) === null ? MONEY_HINT : 'Type your own number first.'}</WhyOff>
         </CtaRow>}
         <Grounding gap={ASK_COMPACT.ctaToFoot}>
           {est ? `For ${_bc.guestsLabel || _bc.guests} at ${aOccasion(event.type)}: lean runs about ${fmt(est.lowTotal)}, all-out about ${fmt(est.highTotal)}.${est.nightsAdjusted ? ` That covers your ${spanNights(event) + 1} days — food and drinks for the extra days are in the range.` : spanNights(event) > 0 && !est.destinationAdjusted ? ` That prices the main day — your ${spanNights(event) + 1}-day stretch adds food and drinks for each extra day; the menu sizes those.` : ''}` : ''}
@@ -20214,7 +20220,7 @@ export default function HostShellV2() {
                           <label className="lodge-f"><span className="of">Who</span>
                             <input className="field" style={fld} placeholder="e.g. Working adults" value={t.label} onChange={setTier(i, 'label')} aria-label={'Group ' + (i + 1) + ' — who this covers'} /></label>
                           <label className="lodge-f"><span className="of">Amount</span>
-                            <input className="field" style={fld} type="number" min="0" inputMode="decimal" placeholder="$ — leave blank if unset" value={t.amount} onChange={setTier(i, 'amount')} aria-label={'Group ' + (i + 1) + ' amount in dollars'} /></label>
+                            <input className="field" style={fld} type="text" inputMode="decimal" autoComplete="off" placeholder="$ — leave blank if unset" value={t.amount} onChange={setTier(i, 'amount')} aria-label={'Group ' + (i + 1) + ' amount in dollars'} /></label>
                           <label className="lodge-f full"><span className="of">Worth knowing</span>
                             <input className="field" style={fld} placeholder="e.g. covered by the pool" value={t.note} onChange={setTier(i, 'note')} aria-label={'Group ' + (i + 1) + ' note'} /></label>
                           <button className="mini" style={{ justifySelf: 'start' }} onClick={() => setCsForm({ ...f, tiers: f.tiers.filter((_, j) => j !== i) })}>Remove this group</button>
@@ -21282,12 +21288,12 @@ export default function HostShellV2() {
                           <div style={{ display: 'flex', gap: 'var(--sp-2)' }}>
                             <input className="field" style={{ ...fldR, flex: 2 }} placeholder="Call it (“Lakefront A-frame”)" value={rf.label} onChange={(e) => setRentalForm({ ...rf, label: e.target.value })} aria-label="Rental name" />
                             <input className="field" style={{ ...fldR, flex: 1 }} placeholder="Sleeps" inputMode="numeric" value={rf.sleeps} onChange={(e) => setRentalForm({ ...rf, sleeps: e.target.value })} aria-label="Sleeps how many" />
-                            <input className="field" style={{ ...fldR, flex: 1 }} placeholder="Total $" inputMode="numeric" value={rf.total} onChange={(e) => setRentalForm({ ...rf, total: e.target.value })} aria-label="Listing total price" />
+                            <input className="field" style={{ ...fldR, flex: 1 }} placeholder="Total $" inputMode="decimal" value={rf.total} onChange={(e) => setRentalForm({ ...rf, total: e.target.value })} aria-label="Listing total price" />
                             {/* Fees are what turn an $1,800 listing into a $2,300 bill
                                 (host 2026-07-28: "include fees in rate for the per person
                                 cost"). Optional — left blank, the split says it is BEFORE
                                 fees rather than pretending it is the whole number. */}
-                            <input className="field" style={{ ...fldR, flex: 1 }} placeholder="Fees $" inputMode="numeric" value={rf.fees || ''} onChange={(e) => setRentalForm({ ...rf, fees: e.target.value })} aria-label="Cleaning and service fees" />
+                            <input className="field" style={{ ...fldR, flex: 1 }} placeholder="Fees $" inputMode="decimal" value={rf.fees || ''} onChange={(e) => setRentalForm({ ...rf, fees: e.target.value })} aria-label="Cleaning and service fees" />
                           </div>
                           {/* WHAT'S GOOD ABOUT IT — and it is not decoration: the
                               "has to have" requirements match against THIS text, so
@@ -21343,6 +21349,7 @@ export default function HostShellV2() {
                               // app had the URL and made the host go back and fill the rest.
                               // Now the add reads the listing first when it can, and falls
                               // straight through when it can't.
+                              if (typedMoney(rf.total) === null || typedMoney(rf.fees || '') === null) { toast(MONEY_HINT); return; }
                               const nameless = !rf.label.trim();
                               if (nameless && rf.url.trim() && isUnfurlConfigured()) {
                                 unfurlListing(rf.url.trim()).then((r) => {
@@ -21360,8 +21367,8 @@ export default function HostShellV2() {
                                 id: 'lodge-' + randomId(6),
                                 label: rf.label.trim(), url: rf.url.trim(),
                                 sleeps: rf.sleeps.trim() ? Number(rf.sleeps) : undefined,
-                                totalPrice: rf.total.trim() ? Number(rf.total) : undefined,
-                                fees: String(rf.fees || '').trim() ? Number(rf.fees) : undefined,
+                                totalPrice: rf.total.trim() ? typedMoney(rf.total) : undefined,
+                                fees: String(rf.fees || '').trim() ? typedMoney(rf.fees) : undefined,
                                 photoUrl: (rf.photo || '').trim() || undefined,
                                 notes: String(rf.notes || '').trim() || undefined,
                                 cancellationTier: String(rf.cancel || '').trim() || undefined,
@@ -21500,9 +21507,10 @@ export default function HostShellV2() {
                         {dateFld('headcountDue', 'Final headcount due')}
                         <div className="line" style={{ padding: '2px 0 8px' }}>
                           <span>Fronted so far <span className="of">— what’s on your card</span></span>
-                          <input className="field" type="number" inputMode="numeric" min="0" style={{ maxWidth: 110 }}
-                            value={event.frontedAmount != null ? event.frontedAmount : ''}
-                            onChange={(e) => { const n = parseFloat(e.target.value); patchEvent({ frontedAmount: Number.isFinite(n) && n > 0 ? n : null }); }}
+                          <input className="field" type="text" inputMode="decimal" autoComplete="off" style={{ maxWidth: 110 }}
+                            key={'fronted-' + (event.frontedAmount ?? '')} defaultValue={event.frontedAmount != null ? event.frontedAmount : ''}
+                            onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+                            onBlur={(e) => { const n = typedMoney(e.target.value); if (n === null) { toast(MONEY_HINT); return; } const next = n > 0 ? n : null; if (next !== (event.frontedAmount ?? null)) patchEvent({ frontedAmount: next }); }}
                             aria-label="Amount you have fronted" />
                         </div>
                         {m.exposureLine && (
@@ -21600,7 +21608,7 @@ export default function HostShellV2() {
                         onPick={sg => setLodgeForm(d => ({ ...d, hotelName: sg.label }))}
                         placeholder="Hotel or rental name" ariaLabel="Where guests stay" inputStyle={fld} /></label>
                     <label className="lodge-f"><span className="of">A night</span>
-                      <input className="field" style={fld} type="number" min="0" inputMode="decimal" placeholder="$" value={f.rate} onChange={setF('rate')} aria-label="Nightly rate in dollars" /></label>
+                      <input className="field" style={fld} type="text" inputMode="decimal" autoComplete="off" placeholder="$" value={f.rate} onChange={setF('rate')} aria-label="Nightly rate in dollars" /></label>
                     <label className="lodge-f"><span className="of">Booking code</span>
                       <input className="field" style={fld} placeholder="Say this when booking" value={f.code} onChange={setF('code')} aria-label="Booking code" /></label>
                     <label className="lodge-f full"><span className="of">Group rate ends</span>
@@ -24006,9 +24014,10 @@ export default function HostShellV2() {
                         <label className="of" style={{ display: 'flex', gap: 'var(--sp-1)', alignItems: 'center' }}>
                           price per {UNIT_LABEL[l.unit] || l.unit}
                           <input id={`crabline-${l.id}-price`} className="field" style={{ maxWidth: 86, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
-                            type="number" min="0" placeholder="quote"
-                            value={l.pricePerUnit ?? ''}
-                            onChange={e => { const n = parseFloat(e.target.value); writeLine({ pricePerUnit: Number.isFinite(n) && n > 0 ? n : undefined }); }} />
+                            type="text" inputMode="decimal" autoComplete="off" placeholder="quote"
+                            key={'price-' + (l.pricePerUnit ?? '')} defaultValue={l.pricePerUnit ?? ''}
+                            onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+                            onBlur={e => { const n = typedMoney(e.target.value); if (n === null) { toast(MONEY_HINT); return; } const next = n > 0 ? n : undefined; if (next !== l.pricePerUnit) writeLine({ pricePerUnit: next }); }} />
                         </label>
                         {perUnitCount != null && <span className="of">≈ {perUnitCount} crabs</span>}
                       </div>
@@ -24084,11 +24093,12 @@ export default function HostShellV2() {
                   <div style={{ display: 'flex', gap: 'var(--sp-2)', marginTop: 10, alignItems: 'center' }}>
                     <input className="field" style={{ maxWidth: 70, fontSize: 'var(--t-input)', padding: 'var(--field-pad)' }} type="number" min="1" aria-label="How many"
                       value={crabAdd.qty} onChange={e => setCrabAdd(a => ({ ...a, qty: Math.max(1, parseInt(e.target.value, 10) || 1) }))} />
-                    <input className="field" style={{ maxWidth: 120, fontSize: 'var(--t-input)', padding: 'var(--field-pad)' }} type="number" min="0" placeholder="$ each" aria-label="Price each"
+                    <input className="field" style={{ maxWidth: 120, fontSize: 'var(--t-input)', padding: 'var(--field-pad)' }} type="text" inputMode="decimal" autoComplete="off" placeholder="$ each" aria-label="Price each"
                       value={crabAdd.price} onChange={e => setCrabAdd(a => ({ ...a, price: e.target.value }))} />
                     <button className="cta" onClick={() => {
+                      if (typedMoney(crabAdd.price) === null) { toast(MONEY_HINT); return; }
                       // The id never reuses a removed line's: lines.length did, after a remove.
-                      const l = { id: 'cl-' + Date.now().toString(36) + randomId(4) + '-' + crabAdd.size + '-' + crabAdd.unit, size: crabAdd.size, unit: crabAdd.unit, ...(crabAdd.sex ? { sex: crabAdd.sex } : {}), quantity: crabAdd.qty, pricePerUnit: parseFloat(crabAdd.price) || undefined, estimatedCountPerUnit: defaultCountPerUnit(crabAdd.size, crabAdd.unit) || undefined };
+                      const l = { id: 'cl-' + Date.now().toString(36) + randomId(4) + '-' + crabAdd.size + '-' + crabAdd.unit, size: crabAdd.size, unit: crabAdd.unit, ...(crabAdd.sex ? { sex: crabAdd.sex } : {}), quantity: crabAdd.qty, pricePerUnit: typedMoney(crabAdd.price) || undefined, estimatedCountPerUnit: defaultCountPerUnit(crabAdd.size, crabAdd.unit) || undefined };
                       writeCp({ lines: [...lines, l] }, 'On the order. Coverage and cost updated.');
                       setCrabAdd(a => ({ ...a, qty: 1, price: '', sex: null }));
                     }}>Add it</button>
@@ -24106,7 +24116,7 @@ export default function HostShellV2() {
                   {(() => {
                     const per = defaultCountPerUnit(crabAdd.size, crabAdd.unit);
                     const crabsAdded = per ? per * crabAdd.qty : null;
-                    const priceN = parseFloat(crabAdd.price) || 0;
+                    const priceN = typedMoney(crabAdd.price) || 0;
                     const refLo = refs.length ? Math.min(...refs.map(r => r.price)) : null;
                     const refHi = refs.length ? Math.max(...refs.map(r => r.price)) : null;
                     const costLine = priceN > 0
@@ -27460,8 +27470,9 @@ export default function HostShellV2() {
                         // The paid box commits on Enter or on leaving it. Only a
                         // typed number is written, and a typed number is a receipt.
                         const saveTyped = (v) => {
-                          if (v === '' || !(parseFloat(v) >= 0)) return;
-                          const n = Math.max(0, roundCurrency(parseFloat(v) || 0));
+                          const read = typedMoney(v);
+                          if (read === '' || read === null) return;   // half typed: blur or Enter says so
+                          const n = roundCurrency(read);
                           if (real && n === Number(it.locked)) return;
                           if (!got) paidHold.current.add(it.id);
                           patchEvent(paidEdit(event, it, n), name + ' set at ' + fmt(n) + ' — a real price now, not a range.');
@@ -27470,16 +27481,19 @@ export default function HostShellV2() {
                         const stepLine = (dir) => {
                           const id = neuOrder[neuOrder.indexOf(it.id) + dir];
                           if (!id) return false;
-                          commitPaid(); openLineWithItsPrice(id); return true;
+                          if (!commitPaid()) return false; openLineWithItsPrice(id); return true;
                         };
                         const commitPaid = () => {
                           clearTimeout(paidTimer.current);
-                          if (tuneCost === '' || !(parseFloat(tuneCost) >= 0)) return;
-                          const n = Math.max(0, roundCurrency(parseFloat(tuneCost) || 0));   // cents kept: $42.50, not $43
-                          if (real && n === Number(it.locked)) return;   // the box opens holding what she paid
+                          const read = typedMoney(tuneCost);
+                          if (read === null) { toast(MONEY_HINT); return false; }
+                          if (read === '') return true;
+                          const n = roundCurrency(read);   // cents kept: $42.50, not $43
+                          if (real && n === Number(it.locked)) return true;   // the box opens holding what she paid
                           if (!got) paidHold.current.add(it.id);
                           patchEvent(paidEdit(event, it, n), name + ' set at ' + fmt(n) + ' — a real price now, not a range.');
                           setTuneCost(paidText(n));   // the box keeps showing what she paid
+                          return true;
                         };
                         const setEnd = (n, which) => {
                           patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: false }, foodPaidFrom: paidFromTyped(event, it.id) },
@@ -27553,9 +27567,10 @@ export default function HostShellV2() {
                           const showPaid = !neuMode && got && !it.skipped && !it.added && !it.broughtByCommunity && !withDish && !inPane;
                           const estPaid = it.locked != null ? Number(it.locked) : Math.round(fig.count);
                           const commitRowPaid = (el) => {
-                            const v = String(el.value || '').trim().replace(/^\$/, '').replace(/,/g, '');
-                            if (v === '' || !(parseFloat(v) >= 0)) return;
-                            const n = Math.max(0, roundCurrency(parseFloat(v)));
+                            const v = typedMoney(el.value);
+                            if (v === null) { toast(MONEY_HINT); return; }
+                            if (v === '') return;
+                            const n = roundCurrency(v);
                             if (real && n === Number(it.locked)) return;   // unchanged
                             patchEvent(paidEdit(event, it, n), name + ' — paid ' + fmt(n) + '.');
                           };
@@ -27564,10 +27579,12 @@ export default function HostShellV2() {
                           // item, so the light, the counts and the total move together. The selected row beside the pane keeps one field.
                           const rowPay = neuMode && !it.skipped && !it.added && !it.broughtByCommunity && !it.friendBrings && !withDish && !inPane;
                           const rowValue = rowDraft && rowDraft.id === it.id ? rowDraft.v : real ? '$ ' + paidText(it.locked) : '';
-                          const commitBox = (v) => {
-                            const t = String(v || '').replace(/[$,\s]/g, '');
-                            if (t === '' || !(parseFloat(t) >= 0)) return;
-                            const n = Math.max(0, roundCurrency(parseFloat(t)));
+                          // false = not clear; the box keeps what was typed. `typing` is the pause while she types, which says nothing.
+                          const commitBox = (v, typing) => {
+                            const t = typedMoney(v);
+                            if (t === null) { if (!typing) toast(MONEY_HINT); return false; }
+                            if (t === '') return;
+                            const n = roundCurrency(t);
                             if (real && n === Number(it.locked)) return;
                             if (!got) paidHold.current.add(it.id);
                             patchEvent(paidEdit(event, it, n), name + ' — paid ' + fmt(n) + '.');
@@ -27695,15 +27712,14 @@ export default function HostShellV2() {
                                   <input className="field" data-row-paid={it.id} type="text" inputMode="decimal" enterKeyHint="done" autoComplete="off"
                                     placeholder="$ paid" aria-label={'What you paid for ' + name} value={rowValue}
                                     onFocus={() => setPaidTyping(true)}
-                                    onChange={(e) => { const v = e.target.value; setRowDraft({ id: it.id, v }); clearTimeout(rowTimer.current); rowTimer.current = setTimeout(() => commitBox(v), 600); }}
+                                    onChange={(e) => { const v = e.target.value; setRowDraft({ id: it.id, v }); clearTimeout(rowTimer.current); rowTimer.current = setTimeout(() => commitBox(v, true), 600); }}
                                     onKeyDown={(e) => {
                                       if (e.key === 'Enter') { e.preventDefault(); clearTimeout(rowTimer.current); commitBox(e.currentTarget.value); }
                                       else if (e.key === 'Escape') setRowDraft(null);
                                     }}
                                     onBlur={(e) => {
                                       clearTimeout(rowTimer.current);
-                                      if (rowDraft && rowDraft.id === it.id) commitBox(rowDraft.v);
-                                      setRowDraft(null);
+                                      if (!(rowDraft && rowDraft.id === it.id && commitBox(rowDraft.v) === false)) setRowDraft(null);
                                       // Rows move only once she has left the boxes, never between one box and the next.
                                       if (!(e.relatedTarget && e.relatedTarget.matches('[data-row-paid]'))) setPaidTyping(false);
                                     }} />
@@ -28297,9 +28313,9 @@ export default function HostShellV2() {
                                 return (
                                   <form className="ni-found" data-store-found onSubmit={(e) => {
                                     e.preventDefault();
-                                    const v = String(foundTyped[it.id] != null ? foundTyped[it.id] : e.currentTarget.elements.found.value || '').trim().replace(/^\$/, '').replace(/,/g, '');
-                                    const per = parseFloat(v);
-                                    if (!(per >= 0)) { setFoundErr((m) => ({ ...m, [it.id]: 'Type a price as a number, like 4.50 for one ' + unit + '.' })); return; }
+                                    const v = String(foundTyped[it.id] != null ? foundTyped[it.id] : e.currentTarget.elements.found.value || '');
+                                    const per = typedMoney(v);
+                                    if (per === null || per === '') { setFoundErr((m) => ({ ...m, [it.id]: /\d/.test(v) ? MONEY_HINT : 'Type a price as a number, like 4.50 for one ' + unit + '.' })); return; }
                                     setFoundErr((m) => { const k = { ...m }; delete k[it.id]; return k; });
                                     const n = Math.max(0, foundTotal(per, qty));   // to the cent: per x amount is the total, never a rounded one
                                     patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: false }, foodPaidFrom: paidFromTyped(event, it.id), foodPerUnit: { ...(event.foodPerUnit || {}), [it.id]: per } },
@@ -28593,7 +28609,7 @@ export default function HostShellV2() {
                           style={{ maxWidth: 260, flex: 1 }} value={foodAddOwner} onChange={setFoodAddOwner} />
                         <span data-food-add-cost-wrap style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)', border: '1px solid var(--line)', borderRadius: 'var(--r-md)', padding: '0 10px' }}>
                           <span className="of">$</span>
-                          <input data-food-add-cost type="number" inputMode="decimal" min="0" placeholder="cost (optional)"
+                          <input data-food-add-cost type="text" inputMode="decimal" autoComplete="off" placeholder="cost (optional)"
                             style={{ width: 115, background: 'none', border: 'none', outline: 'none', color: 'var(--ink)', fontSize: 'var(--t-input)', fontWeight: 650, fontFamily: 'inherit', padding: '9px var(--sp-1)' }}
                             value={foodAddCost} onChange={e => setFoodAddCost(e.target.value)}
                             onKeyDown={e => { if (e.key === 'Enter') commitFoodAdd(); }} />
@@ -29557,9 +29573,9 @@ export default function HostShellV2() {
                                   defaultValue={Number(v.depositAmt) > 0 ? String(v.depositAmt) : ''}
                                   onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }}
                                   onBlur={e => {
-                                    const raw = String(e.target.value || '').replace(/[$,\s]/g, '');
-                                    const n = raw === '' ? 0 : Number(raw);
-                                    if (!Number.isFinite(n) || n < 0) { toast('That isn’t an amount.'); e.target.value = Number(v.depositAmt) > 0 ? String(v.depositAmt) : ''; return; }
+                                    const read = typedMoney(e.target.value);
+                                    if (read === null) { toast(MONEY_HINT); return; }   // her text stays in the box; nothing is saved
+                                    const n = Number(read);
                                     if (Number(v.cost) > 0 && n > Number(v.cost)) { toast('A deposit can’t be more than the agreed price.'); e.target.value = Number(v.depositAmt) > 0 ? String(v.depositAmt) : ''; return; }
                                     if (n === (Number(v.depositAmt) || 0)) return;
                                     writeVendor(v.id, { depositAmt: n }, n ? 'Deposit noted.' : null);
@@ -30220,7 +30236,7 @@ export default function HostShellV2() {
                         options={[...manualRows.map(r => r.category), ...hostRows.filter(c => !['Lodging', 'Crab order'].includes(c.label)).map(c => c.label)]}
                         value={payment.category} onPick={v => setPaymentEntry({ ...payment, category: v, error: '' })} /></label>}
                       {neuMode && <PayKeypad value={payment.amount} onChange={v => setPaymentEntry({ ...payment, amount: v, error: '' })} />}
-                      {!neuMode && <label>Payment amount<input className="field" style={{ minHeight: 'var(--tap-min)' }} aria-label="Payment amount" type="number" min="0.01" step="0.01" required value={payment.amount} onChange={e => setPaymentEntry({ ...payment, amount: e.target.value, error: '' })} /></label>}
+                      {!neuMode && <label>Payment amount<input className="field" style={{ minHeight: 'var(--tap-min)' }} aria-label="Payment amount" type="text" inputMode="decimal" autoComplete="off" required value={payment.amount} onChange={e => setPaymentEntry({ ...payment, amount: e.target.value, error: '' })} /></label>}
                       {payment.error && <p role="alert" className="grounding">{payment.error}</p>}
                       <div className="payform-acts">
                         <button className={neuMode ? 'mini neu-pay-go' : 'mini'} style={{ minHeight: 'var(--tap-min)' }} type="submit" disabled={neuMode && !(Number(payment.amount) > 0)}>Record payment</button>
@@ -30350,7 +30366,9 @@ export default function HostShellV2() {
                     if (!list.length && !asked && !SPONSOR_TYPES.includes(event.type)) return null;
                     const tot = sponsorTotals(event);
                     const add = () => {
-                      const next = addSponsor(event, sponsorForm);
+                      const amount = typedMoney(sponsorForm.amount);
+                      if (amount === null) { toast(MONEY_HINT); return; }
+                      const next = addSponsor(event, { ...sponsorForm, amount });
                       if (!next) { toast('Which business? Add its name first.'); return; }
                       patchEvent({ sponsors: next }, sponsorForm.business.trim() + ' is on your sponsor list.');
                       setSponsorForm({ business: '', amount: '', recognition: '' });
@@ -30392,7 +30410,7 @@ export default function HostShellV2() {
                               <input className="field" style={fld} placeholder="Main St. Hardware" aria-label="Sponsor business" value={sponsorForm.business}
                                 onChange={(e) => setSponsorForm((f) => ({ ...f, business: e.target.value }))} /></label>
                             <label className="lodge-f"><span className="of">Amount</span>
-                              <input className="field" style={fld} type="number" min="0" step="1" inputMode="decimal" placeholder="250" aria-label="Sponsor amount" value={sponsorForm.amount}
+                              <input className="field" style={fld} type="text" inputMode="decimal" autoComplete="off" placeholder="250" aria-label="Sponsor amount" value={sponsorForm.amount}
                                 onChange={(e) => setSponsorForm((f) => ({ ...f, amount: e.target.value }))} /></label>
                           </div>
                           <label className="lodge-f" style={{ display: 'block', marginTop: 'var(--sp-1)' }}><span className="of">What their name goes on</span>

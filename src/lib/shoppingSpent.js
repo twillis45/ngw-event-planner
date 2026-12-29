@@ -15,6 +15,7 @@
 // Unticking a line takes its figure back out. PURE.
 
 import { settleClaim } from './statusBasis';
+import { MONEY_HINT, typedMoney } from './vendorMoney';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const mid = (lo, hi) => {
@@ -105,7 +106,8 @@ const splittable = (it, event, got) => !!(it && !it.skipped && got[it.id] && !it
 const typedOnReceipt = (it, event, got) => !!(it && !it.skipped && got[it.id] && !it.friendBrings && !it.broughtByCommunity
   && !it.excludeFromFoodTotal && shoppingLineIsFirm(it, event) && shoppingLineCost(it) > 0);
 const dollars = (c) => '$' + (c % 100 === 0 ? String(c / 100) : (c / 100).toFixed(2));
-const toCents = (v) => Math.round(Number(String(v == null ? '' : v).replace(/[$,\s]/g, '')) * 100);
+// NaN when the amount is not clear (lib/vendorMoney typedMoney).
+const toCents = (v) => { const n = typedMoney(v); return n === null ? NaN : Math.round(Number(n) * 100); };
 
 // ── A RECEIPT IS KEPT (owner designs R1–R4 and R6, 12/5/2026; solo host) ──────
 // event.foodReceipts [{ id, store, at, total, notForParty, lineIds }]: one entry
@@ -233,6 +235,7 @@ export function receiptSplit(event, plan, amount, opts) {
   const base = { typed: typedC / 100, kept: kept.map((it) => it.id), total: total > 0 ? total / 100 : 0, notForParty: notC / 100, forParty: forC > 0 ? forC / 100 : 0 };
   const none = (extra) => ({ ids: [], patch: { foodLocked: locked, foodReal: real, foodPaidFrom: from }, ...base, ...extra });
   if (!lines.length) return none({ empty: true });
+  if (Number.isNaN(total) || typedMoney(o.notForParty) === null) return none({ refused: MONEY_HINT, total: 0, notForParty: 0, forParty: 0 });
   if (!(total > 0)) return none();
   if (forC <= 0) {
     return none({ refused: `${dollars(notC)} not for the party is the whole receipt${notC > total ? ' and more' : ''}, which leaves nothing for the party. Check the amounts.` });

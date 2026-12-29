@@ -18,6 +18,7 @@ import { addFare, chooseFare } from '@app/lib/flightFares';
 import FlightsCockpit from './FlightsCockpit.jsx';
 import { neuOn } from './neuMode.js';
 import { whyOff, WhyOff } from './whyOff.jsx';
+import { MONEY_HINT, typedMoney } from '@app/lib/vendorMoney';
 
 // The depth look (?neu=1) is the staged flow (canvas FLC1–FLC11); every link without it keeps the one card below.
 export default function TripFlights(props) {
@@ -81,7 +82,7 @@ function TripFlightsCard({ event, patch }) {
     }, now ? 'Chosen: ' + o.airline + '. It is the Flights line in Your money.' : 'Let go.');
   };
   const lowest = opts.length > 1 ? Math.min(...opts.map((o) => tripMoney(o.total))) : null;
-  const save = () => patch({
+  const save = () => typedMoney(total) !== null && patch({
     ...withTripRow(event, 'flights', total),
     flights: { ...f, ...(n != null ? { totalCost: n } : null), from: from.trim(), airline: airline.trim(), confirmation: code.trim(), note: note.trim() },
   }, n != null ? 'Flights saved — they are a line in Your money now.' : 'Flights saved.');
@@ -127,12 +128,13 @@ function TripFlightsCard({ event, patch }) {
         </select>
         <input className="field" inputMode="decimal" placeholder="Total in dollars" value={newTot} onChange={(e) => setNewTot(e.target.value)} aria-label="Total for this fare" />
         <button type="button" className="mini" {...whyOff('why-add-fare', tripMoney(newTot) == null, 'Type the total in dollars first.')} onClick={addOpt}>Add this fare</button>
-        <WhyOff id="why-add-fare" off={tripMoney(newTot) == null}>Type the total in dollars first.</WhyOff>
+        <WhyOff id="why-add-fare" off={tripMoney(newTot) == null}>{typedMoney(newTot) === null ? MONEY_HINT : 'Type the total in dollars first.'}</WhyOff>
       </div>
       <div className="lodge-form">
         <label className="lodge-f full"><span className="of">Total for the flights</span>
           <input className="field" inputMode="decimal" placeholder="Amount in dollars" value={total}
             onChange={(e) => setTotal(e.target.value)} aria-label="Total cost of the flights" /></label>
+        {typedMoney(total) === null && <p className="grounding" role="alert" style={{ gridColumn: '1 / -1', margin: 0 }}>{MONEY_HINT}</p>}
         {insure && <p className="grounding" role="note" style={{ gridColumn: '1 / -1', margin: 0 }}>Travel insurance, if you want it, usually runs 4–10% of what is prepaid: {formatCurrency(insure.low)}–{formatCurrency(insure.high)} ({mark}). Source: Squaremouth, 2026.</p>}
         <label className="lodge-f full"><span className="of">Airline</span>
           <select className="field" value={otherAir ? '__other' : airline} aria-label="Airline"

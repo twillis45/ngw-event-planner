@@ -23,6 +23,7 @@ import { getEventSyncStatus, SYNC_STATUS } from '@app/lib/api/syncState';
 import { useBx, BxPair, BxPane } from './NeuBx.jsx';
 import { useIpadP } from './NeuIpadP.jsx';
 import TOK from './neuTokens.json';
+import { MONEY_HINT, typedMoney } from '@app/lib/vendorMoney';
 
 const ORDER = ['turnout', 'thanks', 'recap', 'lesson'];
 const MARK = TOK.glyph.size.mark;
@@ -199,7 +200,7 @@ function Tray({ label, xs, pressedOf, onPick, onSwipe }) {
 
 // What a gift was, and what it came to: optional, typed under the tray for the guest whose gift was just marked. A gift is
 // marked by tapping the token; this never has to be filled in for it to count.
-function GiftFields({ x, writeGuest }) {
+function GiftFields({ x, writeGuest, toast }) {
   const { g, i } = x;
   return (
     <div className="neu-af-card" data-gift-row={g.id || i}>
@@ -207,9 +208,9 @@ function GiftFields({ x, writeGuest }) {
       <div className="neu-af-gift" key={g.id || i}>
         <input className="neu-af-field" maxLength={80} placeholder="What it was (optional)" aria-label={'What ' + g.name + ' gave'} defaultValue={g.giftWhat || ''}
           onBlur={(e) => { const v = e.target.value.trim(); if (v !== String(g.giftWhat || '')) writeGuest(i, { giftWhat: v }, null); }} />
-        <input className="neu-af-field" type="number" min="0" step="1" inputMode="decimal" placeholder="$" aria-label={'Cash or card amount from ' + g.name}
+        <input className="neu-af-field" type="text" inputMode="decimal" autoComplete="off" placeholder="$" aria-label={'Cash or card amount from ' + g.name}
           defaultValue={Number(g.giftCash) > 0 ? String(g.giftCash) : ''}
-          onBlur={(e) => { const n = Math.max(0, Number(e.target.value) || 0); if (n !== (Number(g.giftCash) || 0)) writeGuest(i, { giftCash: n }, null); }} />
+          onBlur={(e) => { const read = typedMoney(e.target.value); if (read === null) { toast(MONEY_HINT); return; } const n = Number(read); if (n !== (Number(g.giftCash) || 0)) writeGuest(i, { giftCash: n }, null); }} />
       </div>
     </div>
   );
@@ -288,7 +289,7 @@ function ThanksStep({ event, fmt, writeGuest, writeGuests, setSheet }) {
           </select>
         </div>
       ) : null}
-      {lastGuest && lastGuest.g.giftReceived ? <GiftFields x={lastGuest} writeGuest={writeGuest} /> : null}
+      {lastGuest && lastGuest.g.giftReceived ? <GiftFields x={lastGuest} writeGuest={writeGuest} toast={toast} /> : null}
       <div className="neu-af-row" data-gift-cash>
         <span>Cash and gift cards</span>
         <span className="neu-af-rowv">{fmt(cash.total)}{cash.from ? ' from ' + cash.from : ''}</span>
