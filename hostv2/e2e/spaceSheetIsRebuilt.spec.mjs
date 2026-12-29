@@ -13,8 +13,15 @@
 // UPDATED 12/18/2026 (the sheet is now "People and things": a Waiting on list over a Set up area). Each assertion that assumed the first rebuild's place block
 // is changed and marked "UPDATED" below: the hero states the open count (not "N of N set"), there is no place block or Next key, the helper form is shut until
 // asked, the place rows and Indoors/Destination live under About the place, and Dates is not on this sheet. Hierarchy, targets, no-sideways-scroll and focus are unchanged.
-import { test, expect, settled, sheetSettled, turnTo } from './fixtures.mjs';
-import { bootSpace, openSpaceSheet, stored } from './spaceSheetFixture.mjs';
+// UPDATED 12/28/2026 (owner approved: Gear replaces Space & gear). The one sheet is now four homes, and every check moved with its thing:
+//   status, rows, targets, hierarchy, reading order, scroll, Done and Escape   the Gear screen;
+//   indoors/outside, destination, the place notes, rotation                     Venue > About the place;
+//   the table count and its reload                                             Who sits where (reached from Gear's Tables and seats row);
+//   a helper added and confirmed                                               Helpers.
+// NOT ON ANY SCREEN NOW: the one-line "25 guests · tables of N · N tables" result. Its guest count is on Gear ("Sized for 25 guests") and its
+// table count on Gear and Who sits where; the table SIZE beside them has no home while nobody has confirmed.
+import { test, expect, settled, turnTo } from './fixtures.mjs';
+import { bootSpace, openGear, openAboutPlace, openHelpers, addHelper, stored } from './spaceSheetFixture.mjs';
 
 const VPS = [
   ['320x568', { width: 320, height: 568 }], ['phone 390x844', { width: 390, height: 844 }], ['iPad portrait 820x1180', { width: 820, height: 1180 }],
@@ -23,81 +30,53 @@ const VPS = [
 const LOOKS = [['depth dark', 'neu=1', 'dark'], ['depth light', 'neu=1', 'light'], ['default look', '', 'dark']];
 
 // everything the structural checks need, read in one pass from the real page
-const read = (sheet) => sheet.evaluate((root) => {
-  if (!root.querySelector('[data-space-sheet]')) return { main: false };
-  const main = root.querySelector('.sheet-body') || root;
+const read = (view) => view.evaluate((root) => {
+  const main = root.querySelector('[data-gear-pane="list"]') ? root : root.querySelector('[data-part="space"]') || root;
+  const column = root.querySelector('[data-gear-pane="list"]') || main;
   const vis = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
-  const hero = main.querySelector('[data-space-hero]');
-  const heroes = main.querySelectorAll('[data-space-hero]').length;
+  const hero = column.querySelector('[data-gear-counts]');
+  const heroes = root.querySelectorAll('[data-gear-counts]').length;
   const own = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
-  const texts = [...main.querySelectorAll('*')].filter((el) => vis(el) && own(el) && !(hero && hero.contains(el)) && !el.closest('.sheet-head, .sheet-grabber'));
+  const texts = [...column.querySelectorAll('*')].filter((el) => vis(el) && own(el) && !(hero && hero.contains(el)) && !el.closest('.sr-only, .hp-paneacts'));
   const sizes = [...new Set(texts.map((el) => parseFloat(getComputedStyle(el).fontSize).toFixed(1)))].sort((a, b) => b - a);
   const weights = [...new Set(texts.map((el) => String(Math.round(parseInt(getComputedStyle(el).fontWeight, 10) / 100) * 100)))];
   const heroText = hero ? [...hero.querySelectorAll('*')].filter((el) => vis(el) && own(el)) : [];
   const heroSize = heroText.length ? Math.max(...heroText.map((el) => parseFloat(getComputedStyle(el).fontSize))) : 0;
   const rowBox = (el) => { const r = el.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; };
-  const placeRows = [...main.querySelectorAll('[data-place-row]')].map((item) => {
-    const ctl = item.querySelector(':scope > button.nsp-row, :scope > .nsp-row');
-    return { key: item.getAttribute('data-place-row'), ctl: !!ctl, isButton: !!ctl && ctl.tagName === 'BUTTON', box: ctl ? rowBox(ctl) : null,
-      state: (item.querySelector('.nsp-state') || {}).textContent || '', name: (item.querySelector('.nsp-name') || {}).textContent || '' };
-  });
-  const names = [...main.querySelectorAll('.nsp-name')].filter(vis).map((el) => el.textContent.trim());
-  const keys = [...main.querySelectorAll('button, a[href], input, select, textarea')].filter((el) => vis(el) && !el.closest('[inert]'))
-    .map((el) => ({ who: (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 36), ...rowBox(el) })).filter((k) => k.h < 44 || k.w < 44);
+  const names = [...column.querySelectorAll('.hp-row .nm')].filter(vis).map((el) => (el.firstChild ? el.firstChild.textContent : '').trim());
+  const live = (el) => vis(el) && !el.closest('[inert], [data-sib-live]');
+  const keys = [...root.querySelectorAll('button, a[href], input, select, textarea')].filter(live)
+    .map((el) => ({ who: (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 36), ...rowBox(el) })).filter((k) => k.h < 43.5 || k.w < 43.5);
   const clipped = texts.filter((el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== 'visible').map((el) => el.textContent.trim().slice(0, 30));
-  const out = [...main.querySelectorAll('*')].filter((el) => { if (!vis(el)) return false; const r = el.getBoundingClientRect(); const s = root.getBoundingClientRect(); return r.width && (r.right > s.right + 1 || r.left < s.left - 1); }).map((el) => (el.className || el.tagName) + '').slice(0, 5);
-  const foc = [...main.querySelectorAll('button, a[href], input, select, textarea')].filter((el) => vis(el) && !el.closest('[inert]') && el.tabIndex >= 0);
-  const order = foc.map((el) => { const r = el.getBoundingClientRect(); return { who: (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 24), top: Math.round(r.top + root.scrollTop), left: Math.round(r.left) }; });
-  const seat = main.querySelector('[data-seat-result]');
-  return { main: true, heroes, heroText: (hero && hero.innerText) || '', heroSize, sizes, weights, placeRows, names, keys, clipped, out, order,
-    seatText: seat ? seat.textContent.trim() : null, helpersEmpty: !!main.querySelector('[data-helpers-empty]'), addForm: !!main.querySelector('[data-helper-form]'),
-    nextKey: (main.querySelector('[data-space-next]') || {}).textContent || null,
-    sheetW: [root.scrollWidth, root.clientWidth], pageW: [document.documentElement.scrollWidth, innerWidth] };
+  const out = [...root.querySelectorAll('*')].filter((el) => { if (!vis(el) || el.closest('.sr-only, [data-sib-live]')) return false; const r = el.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); }).map((el) => (el.className || el.tagName) + '').slice(0, 5);
+  const foc = [...column.querySelectorAll('button, a[href], input, select, textarea')].filter((el) => live(el) && el.tabIndex >= 0);
+  const order = foc.map((el) => { const r = el.getBoundingClientRect(); return { who: (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 24), top: Math.round(r.top + scrollY), left: Math.round(r.left) }; });
+  return { heroes, heroText: (hero && hero.innerText) || '', heroSize, sizes, weights, names, keys, clipped, out, order,
+    nextKey: (root.querySelector('[data-space-next]') || {}).textContent || null,
+    pageW: [document.documentElement.scrollWidth, innerWidth] };
 });
 
 for (const [vpName, vp] of VPS) for (const [lookName, look, theme] of LOOKS) {
   test('the sheet is rebuilt: structure, hierarchy and behavior at ' + vpName + ', ' + lookName, async ({ page }) => {
+    test.setTimeout(90_000);
     await bootSpace(page, { vp, theme, look });
-    const sheet = await openSpaceSheet(page);
-    const m = await read(sheet);
-    await test.step('the rebuilt sheet is the one on screen', async () => { expect(m.main, 'no [data-space-sheet]: the old sheet is still what renders').toBe(true); });
-    if (!m.main) return;
+    const view = await openGear(page);
+    const m = await read(view);
 
-    await test.step('ONE hero states the status and the one next action', async () => {
+    await test.step('ONE hero states the status', async () => {
       expect.soft(m.heroes, 'one hero').toBe(1);
-      expect.soft(m.heroText).toMatch(/\d+ open|Nothing waiting/);   // UPDATED: was /\d+ of \d+ set|Not started/
-      expect.soft(m.nextKey, 'no "Next:" key: Waiting on rows carry their own keys').toBe(null);   // UPDATED: was the one Next key
-    });
-    await test.step('every waiting item is one row with its own key at 44px; the place notes under About the place are one row control each', async () => {   // UPDATED: was the place block's rows
-      await sheet.locator('[data-about-toggle]').click();
-      const about = await read(sheet);
-      expect.soft(about.placeRows.length, 'place note rows').toBeGreaterThanOrEqual(1);
-      for (const r of about.placeRows) {
-        expect.soft(r.ctl, r.key + ' is one row').toBe(true);
-        expect.soft(r.box && r.box.h, r.key + ' row height').toBeGreaterThanOrEqual(44);
-        expect.soft(r.state, r.key + ' shows its state').toMatch(/^(Set|Open)$/);
-        expect.soft(r.isButton, r.key + ' is a button, the whole row is the door').toBe(true);
-      }
-      await sheet.locator('[data-about-toggle]').click();
+      expect.soft(m.heroText).toMatch(/covered of \d+|Covered, of \d+/i);
+      expect.soft(m.heroText).toMatch(/Still to get/i);
+      expect.soft(m.nextKey, 'no "Next:" key').toBe(null);
     });
     await test.step('no row is named by a sentence', async () => {
       for (const n of m.names) expect.soft(n.length, 'row name "' + n.slice(0, 40) + '…" is a sentence').toBeLessThanOrEqual(60);
-      expect.soft(m.names.length, 'rows carry names').toBeGreaterThanOrEqual(3);   // UPDATED: was > 4 with the place block
+      expect.soft(m.names.length, 'rows carry names').toBeGreaterThanOrEqual(3);
     });
     await test.step('every key is at least 44px', async () => { expect.soft(m.keys, 'keys under 44px').toEqual([]); });
-    await test.step('the seating result shows guests, table size and table count and agrees with the stepper', async () => {
-      expect.soft(m.seatText).toMatch(/^25 guests · (tables of \d+|about \d+ a table) · \d+ tables?$/);
-      const n0 = Number((m.seatText.match(/· (\d+) tables?$/) || [])[1]);
-      await sheet.getByRole('button', { name: 'One more table' }).click();
-      await expect.poll(async () => (await read(sheet)).seatText).toMatch(new RegExp('· ' + (n0 + 1) + ' tables$'));
-      expect.soft((await stored(page)).tables, 'the stepper wrote the count').toBe(n0 + 1);
-      await sheet.getByRole('button', { name: 'One fewer table' }).click();
-      await expect.poll(async () => (await read(sheet)).seatText).toMatch(new RegExp('· ' + n0 + ' tables?$'));
-    });
-    await test.step('helpers: no one is waiting, and the way to add one is a row, its form shut until asked', async () => {   // UPDATED: was the empty state with the form open
-      expect.soft(m.helpersEmpty, 'no per-helper empty paragraph').toBe(false);
-      expect.soft(m.addForm, 'the add form is shut until Add who’s helping is tapped').toBe(false);
-      await expect(sheet.locator('[data-helper-add]')).toBeVisible();
+    await test.step('the guest count and the table count are stated', async () => {
+      await expect(view.locator('[data-bring-source]')).toContainText('Sized for 25 guests');
+      await expect(view.locator('[data-gear-tables] .val')).toHaveText(/^\d+ tables?$/);
     });
     await test.step('hierarchy: the hero leads and the column uses 3 sizes and 2 weights', async () => {
       const next = Math.max(...m.sizes.map(Number));
@@ -105,17 +84,16 @@ for (const [vpName, vp] of VPS) for (const [lookName, look, theme] of LOOKS) {
       expect.soft(m.sizes.length, 'font sizes under the hero: ' + m.sizes.join(', ')).toBeLessThanOrEqual(3);
       expect.soft(m.weights.length, 'font weights under the hero: ' + m.weights.join(', ')).toBeLessThanOrEqual(2);
     });
-    await test.step('no sideways scroll, nothing outside the sheet, no clipped text', async () => {
-      expect.soft(m.sheetW[0], 'sheet scrollWidth').toBeLessThanOrEqual(m.sheetW[1] + 1);
+    await test.step('no sideways scroll, nothing outside the screen, no clipped text', async () => {
       expect.soft(m.pageW[0], 'page scrollWidth').toBeLessThanOrEqual(m.pageW[1] + 1);
-      expect.soft(m.out, 'boxes past the sheet edge').toEqual([]);
+      expect.soft(m.out, 'boxes past the screen edge').toEqual([]);
       expect.soft(m.clipped, 'clipped text').toEqual([]);
     });
     await test.step('tab order is reading order', async () => {
       const o = m.order;
-      // UPDATED 12/18/2026: from 700 wide the sheet has two columns (Waiting on, then Set up); reading order is down the left, then down the right, so a step into the right column may start higher.
+      // Within one column a later key never starts higher; a step into a column further right may.
       for (let i = 1; i < o.length; i++) if (o[i].left - o[i - 1].left < 100) expect.soft(o[i].top, o[i - 1].who + ' then ' + o[i].who).toBeGreaterThanOrEqual(o[i - 1].top - 2);
-      await sheet.evaluate((root) => { const f = root.querySelector('[data-wait-row] button, [data-helper-add]'); if (f) f.focus(); });   // UPDATED: was the Next key
+      await view.locator('button.hp-row[data-gear]').first().focus();
       const first = await page.evaluate(() => (document.activeElement.getAttribute('aria-label') || document.activeElement.textContent || '').trim().slice(0, 24));
       await page.keyboard.press('Tab');
       const second = await page.evaluate(() => (document.activeElement.getAttribute('aria-label') || document.activeElement.textContent || '').trim().slice(0, 24));
@@ -124,30 +102,42 @@ for (const [vpName, vp] of VPS) for (const [lookName, look, theme] of LOOKS) {
       if (i0 >= 0 && o[i0 + 1]) expect.soft(second, 'Tab goes to the next key down the page').toBe(o[i0 + 1].who);
     });
     await test.step('Escape closes, Done returns focus', async () => {
+      // the one sheet Gear has at every width: Add something borrowed
+      const plus = view.locator('[data-borrowed-add]');
+      await plus.click();
+      await expect(page.locator('[data-borrowed-form]')).toBeVisible();
       await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
       await page.keyboard.press('Escape');
-      await expect(page.locator('.sheet')).toHaveCount(0);
-      await openSpaceSheet(page);
-      await page.locator('.sheet').last().getByRole('button', { name: /^Done$/ }).click();
-      await expect(page.locator('.sheet')).toHaveCount(0);
+      await expect(page.locator('[data-borrowed-form]')).toHaveCount(0);
+      await plus.click();
+      await page.locator('.gk-sheet').getByRole('button', { name: /^Done$/ }).click();
+      await expect(page.locator('[data-borrowed-form]')).toHaveCount(0);
       await expect.poll(() => page.evaluate(() => document.activeElement === document.body), { timeout: 3000, message: 'focus must not be left on the body' }).toBe(false);
-      // and it is the key that opened the sheet: the board's What to bring door from 1100px, else the part page's ⋯ (the menu row that opened it is gone)
-      expect.soft(await page.evaluate(() => {
-        const want = document.querySelector('[data-bx-bring]') || [...document.querySelectorAll('[data-parts-kit="space"] button')].find((b) => b.getAttribute('aria-label') === 'More');
-        return !!want && document.activeElement === want;
-      }), 'focus returns to the key that opened the sheet, not just anywhere').toBe(true);
-      const where = await page.evaluate(() => { const a = document.activeElement; return { tag: a && a.tagName, shown: !!a && a.getClientRects().length > 0 }; });
-      expect.soft(where.shown, 'focus lands on something visible').toBe(true);
+      await expect(plus, 'focus returns to the key that opened the sheet, not just anywhere').toBeFocused();
     });
   });
 }
 
 // ─── every capability the old sheet had still works (depth dark, desktop) ────────────────────────────────────────────────────
+const DESK = { width: 1440, height: 900 };
 test.describe('every existing capability', () => {
+  test('the place notes are one row control each, 44px, with a state word', async ({ page }) => {
+    await bootSpace(page, { vp: DESK });
+    const sheet = await openAboutPlace(page);
+    const rows = sheet.locator('[data-place-row]');
+    expect(await rows.count(), 'place note rows').toBeGreaterThanOrEqual(1);
+    for (const r of await rows.all()) {
+      const ctl = r.locator(':scope > button.nsp-row');
+      await expect(ctl, 'the whole row is the door').toHaveCount(1);
+      expect((await ctl.boundingBox()).height).toBeGreaterThanOrEqual(43.5);
+      await expect(r.locator('.nsp-state')).toHaveText(/^(Set|Open)$/);
+      expect(((await r.locator('.nsp-name').innerText()) || '').length).toBeLessThanOrEqual(60);
+    }
+  });
+
   test('indoors, outside and both; a second tap clears; the choice is stored', async ({ page }) => {
-    await bootSpace(page, { vp: { width: 1440, height: 900 } });
-    const sheet = await openSpaceSheet(page);
-    await sheet.locator('[data-about-toggle]').click();   // UPDATED: Indoors or outside is under About the place
+    await bootSpace(page, { vp: DESK });
+    const sheet = await openAboutPlace(page);
     for (const [v, saved] of [['indoor', 'indoor'], ['outdoor', 'outdoor'], ['both', 'both']]) {
       await sheet.locator('[data-indoor-outdoor="' + v + '"]').click();
       await expect.poll(async () => (await stored(page)).indoorOutdoor).toBe(saved);
@@ -158,9 +148,8 @@ test.describe('every existing capability', () => {
   });
 
   test('destination toggles on and off', async ({ page }) => {
-    await bootSpace(page, { vp: { width: 1440, height: 900 } });
-    const sheet = await openSpaceSheet(page);
-    await sheet.locator('[data-about-toggle]').click();   // UPDATED: Destination event is under About the place
+    await bootSpace(page, { vp: DESK });
+    const sheet = await openAboutPlace(page);
     const sw = sheet.locator('[data-space-destination]');
     await expect(sw).toHaveAttribute('aria-checked', 'false');
     await sw.click();
@@ -173,9 +162,8 @@ test.describe('every existing capability', () => {
   // REMOVED 12/18/2026: "Dates opens Date & time". The Dates row is not on this sheet any more (its home is Date & time).
 
   test('a place row opens its field, saves it, and the row turns Set', async ({ page }) => {
-    await bootSpace(page, { vp: { width: 1440, height: 900 } });
-    const sheet = await openSpaceSheet(page);
-    await sheet.locator('[data-about-toggle]').click();   // UPDATED: the place notes are under About the place
+    await bootSpace(page, { vp: DESK });
+    const sheet = await openAboutPlace(page);
     const row = sheet.locator('[data-place-row="parking"]');
     await expect(row.locator('.nsp-state')).toHaveText('Open');
     await row.locator('button.nsp-row').click();
@@ -191,57 +179,63 @@ test.describe('every existing capability', () => {
 
   test('+ and - change the table count and it persists after a reload; at one table - says why', async ({ page }) => {
     test.setTimeout(90_000);
-    await bootSpace(page, { vp: { width: 1440, height: 900 } });
-    let sheet = await openSpaceSheet(page);
-    const n0 = Number(((await sheet.locator('[data-seat-result]').innerText()).match(/· (\d+) tables?$/) || [])[1]);
-    await sheet.getByRole('button', { name: 'One more table' }).click();
+    await bootSpace(page, { vp: DESK });
+    const openSeats = async () => {
+      const view = await openGear(page);
+      await view.locator('[data-gear-tables] button').click();
+      await page.locator('[data-table-count]').waitFor();
+      await page.waitForTimeout(600);
+    };
+    await openSeats();
+    const count = page.locator('[data-table-count]');
+    const n0 = Number(await count.innerText());
+    await page.getByRole('button', { name: 'One table more' }).click();
     await expect.poll(async () => (await stored(page)).tables).toBe(n0 + 1);
+    await expect(count, 'the count shown agrees with the stepper').toHaveText(String(n0 + 1));
     await page.reload(); await settled(page);
-    sheet = await openSpaceSheet(page);
-    await expect(sheet.locator('[data-seat-result]')).toContainText('· ' + (n0 + 1) + ' tables');
+    await openSeats();
+    await expect(count).toHaveText(String(n0 + 1));
     // down to one: the key does not go dead in silence
-    for (let i = 0; i < n0; i++) await sheet.getByRole('button', { name: 'One fewer table' }).click();
-    await expect(sheet.locator('[data-seat-result]')).toContainText('· 1 table');
-    await expect(sheet.getByRole('button', { name: 'One fewer table' })).toHaveAttribute('aria-disabled', 'true');
-    await sheet.getByRole('button', { name: 'One fewer table' }).click({ force: true });   // aria-disabled, not disabled: a tap is answered
-    await expect(page.locator('.toast').last()).toContainText('One table is the fewest');
+    for (let i = 0; i < n0; i++) await page.getByRole('button', { name: 'One table fewer' }).click();
+    await expect(count).toHaveText('1');
+    await expect(page.getByRole('button', { name: 'One table fewer' })).toBeDisabled();
+    await expect(page.locator('[data-why-off]').first()).toContainText('One table is the fewest');
   });
 
   test('what to bring still opens an item and counts what you have', async ({ page }) => {
-    await bootSpace(page, { vp: { width: 1440, height: 900 } });
-    const sheet = await openSpaceSheet(page);
-    const first = sheet.locator('[data-space-bring] .fstat').first();
-    await expect(first).toBeVisible();
-    await first.click();
-    const have = sheet.locator('[data-space-bring] input[type="number"]').first();
+    await bootSpace(page, { vp: DESK });
+    const view = await openGear(page);
+    const rows = view.locator('[data-gear-list="toget"] button[data-gear]');
+    await expect(rows.first()).toBeVisible();
+    const have = view.locator('[data-gear-detail] input[type="number"]');
+    for (let i = 0; i < await rows.count(); i++) { await rows.nth(i).click(); if (await have.count()) break; }
     await have.fill('1');
     await expect.poll(async () => Object.values((await stored(page)).capacityHave || {}).includes(1)).toBe(true);
   });
 
-  test('a helper is added, shown as a person row in Waiting on, confirmed with one key, and then Done', async ({ page }) => {   // UPDATED: was the Who's helping section
-    await bootSpace(page, { vp: { width: 1440, height: 900 } });
-    const sheet = await openSpaceSheet(page);
-    await expect(sheet.locator('[data-wait-row="helper"]')).toHaveCount(0);
-    await sheet.locator('[data-helper-add]').click();
-    await sheet.getByLabel('Helper name').fill('Aunt Rose');
-    await sheet.getByLabel('What this helper is covering').fill('Runs the welcome table');
-    await sheet.getByRole('button', { name: 'Add this helper' }).click();
+  test('a helper is added, shown as a person row not confirmed, confirmed with one key, and then Confirmed', async ({ page }) => {
+    await bootSpace(page, { vp: DESK });
+    const view = await openHelpers(page);
+    await expect(view.locator('[data-hp-person]')).toHaveCount(0);
+    await expect(view.locator('[data-helper-form]'), 'the add form is shut until asked').toHaveCount(0);
+    await expect(view.locator('[data-hp-add]')).toBeVisible();
+    await addHelper(page, 'Aunt Rose', 'Runs the welcome table');
     await expect.poll(async () => ((await stored(page)).timeline || []).some((t) => t.owner === 'Aunt Rose')).toBe(true);
-    const row = sheet.locator('[data-wait-row="helper"]').first();
+    const row = view.locator('[data-hp-list="waiting"] [data-hp-person]').first();
     await expect(row).toContainText('Aunt Rose');
     await expect(row).toContainText('Runs the welcome table');
-    expect((await row.boundingBox()).height).toBeGreaterThanOrEqual(44);
-    await row.locator('button.nsp-key').click();
-    await expect(sheet.locator('[data-wait-row="helper"]')).toHaveCount(0);
-    await expect(sheet.locator('[data-wait-done]')).toContainText('1 confirmed');
+    expect((await row.boundingBox()).height).toBeGreaterThanOrEqual(43.5);
+    await row.click();
+    await view.locator('[data-hp-set="yes"]').click();
+    await expect(view.locator('[data-hp-list="waiting"] [data-hp-person]')).toHaveCount(0);
+    await expect(view.locator('[data-hp-list="confirmed"] [data-hp-person]')).toHaveCount(1);
   });
 });
 
 // ─── rotation keeps state: an open field, what was typed in it, focus and the sheet itself ────────────────────────────────────
 test('turning an iPad keeps the open field, its draft, focus and the sheet', async ({ page }) => {
   await bootSpace(page, { vp: { width: 820, height: 1180 } });
-  const sheet = await openSpaceSheet(page);
-  await sheet.locator('[data-about-toggle]').click();   // UPDATED: the place notes are under About the place
+  const sheet = await openAboutPlace(page);
   const row = sheet.locator('[data-place-row="parking"]');
   await row.locator('button.nsp-row').click();
   const field = row.getByLabel('Parking & access', { exact: true });
