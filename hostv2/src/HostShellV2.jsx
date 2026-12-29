@@ -239,9 +239,11 @@ import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending, mealsNotPricedLine } from '@app/lib/hostSpending';
 import { whatMoved, whatMovedLine, movesHeadcount } from '@app/lib/whatMoved';
 import { shoppingSpent, paidEdit, tickEdit, repairPaidTicks, shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped, paidQtyPatch } from '@app/lib/shoppingSpent';
+import { restoreLinePatch } from '@app/lib/shoppingSpent';
 import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan, vendorBalance, vendorPaid } from '@app/lib/vendorMoney';
+import { MONEY_HINT, typedMoney } from '@app/lib/vendorMoney';
 import { itemKind } from '@app/lib/itemKind';
 import { packsToCover, storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
@@ -478,7 +480,7 @@ import { COUNT_LABELS } from '@app/lib/itemCounts';
 import { perHead, perHeadBasis } from '@app/lib/perHead';
 import { budgetChoices, suggestedBudget } from '@app/lib/budgetChoices';
 import { datePremiumLine } from '@app/lib/estimatorFactors';
-import { listTotal, allInTotal, perHeadLine } from '@app/lib/planCosts';
+import { listTotal, allInTotal, perHeadLine, foodTotalReading, costRowIsEstimate, paidRowWords } from '@app/lib/planCosts';
 import { landingStage } from '@app/lib/landingStage';
 import { checklistPhases, upNextStep, stepWhen, stepDateText, keepDinnerTogether } from '@app/lib/checklistPhases';
 import { planPartsProgress, planPartsLine, planPartsCount, planPartsOpenName, planPartsWord, PLAN_PANEL_COPY } from '@app/lib/planProgress';
@@ -600,6 +602,9 @@ import { focusKeepScroll } from './focusKeepScroll.js';
 
 
 const fmt = formatCurrency;
+// The underlined text link under the food figure ("What's in the estimate", "Also to borrow or rent"). A 44px target (W7 a11y, owner OK 12/3/2026; it was 118x14).
+const FOOD_HERO_LINK = { font: 'inherit', fontSize: 'var(--t-caption-min)', fontWeight: 600, color: 'var(--steel-soft)', background: 'none', border: 'none', padding: 0,
+  display: 'inline-flex', alignItems: 'center', minHeight: 44, cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 'var(--neu-sz-underline)' };
 
 const REDUCE_MOTION = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -3799,6 +3804,16 @@ export default function HostShellV2() {
   const [paidTyping, setPaidTyping] = useState(false); // a row's Paid box has the focus
   const [rowDraft, setRowDraft] = useState(null);      // { id, v }: what is being typed in it
   const rowTimer = useRef(null);
+  // A PAUSE SAVES WHAT IS IN THE BOX, so "12", a pause, then ",50" had kept $12 (review, 12/29/2026). The plan as it was before the
+  // first of those saves is held until she leaves the box; a refused amount puts that line back.
+  const lineBefore = useRef(null);   // { id, event }
+  const noteLineBefore = (id) => { if (!lineBefore.current || lineBefore.current.id !== id) lineBefore.current = { id, event }; };
+  const putLineBack = (id) => {
+    const b = lineBefore.current; lineBefore.current = null;
+    if (!b || b.id !== id) return;
+    paidHold.current.delete(id);
+    patchEvent(restoreLinePatch(b.event, event, id));
+  };
   const openLineWithItsPrice = (id) => {
     clearTimeout(paidTimer.current);
     const nx = ((foodPlan && foodPlan.list) || []).find((x) => x && x.id === id);
@@ -8475,7 +8490,8 @@ export default function HostShellV2() {
     const backups = (Array.isArray(f.backups) ? f.backups : [])
       .map(x => (t(x.name) ? { name: t(x.name), note: t(x.note) || null } : null))
       .filter(Boolean);
-    const rate = parseFloat(f.rate);
+    const rate = typedMoney(f.rate);
+    if (rate === null) { toast(MONEY_HINT); return; }
     patchEvent({
       lodging: {
         ...((event.lodging && typeof event.lodging === 'object') ? event.lodging : {}),
@@ -8509,8 +8525,9 @@ export default function HostShellV2() {
     const t = (v) => String(v || '').trim();
     // Unlabeled tiers are dropped on save — same rule as the engine reader
     // (a tier the host can't name isn't a tier yet); amounts stay optional.
+    if ((f.tiers || []).some(x => t(x.label) && typedMoney(x.amount) === null)) { toast(MONEY_HINT); return; }
     const tiers = (f.tiers || []).map(x => {
-      const amt = parseFloat(x.amount);
+      const amt = typedMoney(x.amount);
       return t(x.label)
         ? { label: t(x.label), amount: Number.isFinite(amt) && amt > 0 ? amt : null, note: t(x.note) || null }
         : null;
@@ -9594,32 +9611,6 @@ export default function HostShellV2() {
     }, 120);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bringFocus]);
-  // ── THE DINNER INSIDE THE TRIP (owner decision 11/21/2026, "B with A's money") ──
-  // One read of the trip's food for every surface: the board card, the dinner
-  // sheet, Your days, the Spread and Your money. The money is ONE calculation
-  // (lib/tripFood.tripFoodMoney); the celebration layer is priced by the very
-  // number the Spread shows, so the two can never disagree.
-  const trip = useMemo(() => {
-    try {
-      if (!tripIsMultiDay(event)) return null;
-      const cel = celebrationApplies(event);
-      const est = foodPlan && foodPlan.hasRealCount
-        // The Spread's own "all in" (lib/planCosts), seating gear included, so
-        // the celebration layer and the Spread's hero stay one number.
-        ? (({ low, high }) => ({ low, high }))(allInTotal(foodPlan, capacity))
-        : null;
-      return {
-        cel,
-        days: tripDays(event),
-        night: celebrationNight(event),
-        title: cel ? celebrationTitle(event) : null,
-        place: cel ? celebrationPlace(event) : null,
-        parts: cel ? dinnerParts(event) : [],
-        meals: aroundMeals(event, { celebration: cel }),
-        tripMoney: tripFoodMoney(event, { foodEstimate: est }),
-      };
-    } catch (_e) { return null; }
-  }, [event, foodPlan, capacity]);
   const tripMealsNow = (event.tripMeals && typeof event.tripMeals === 'object') ? event.tripMeals : {};
   const pickDinnerNight = (d) => patchEvent(
     { celebration: { ...((event.celebration && typeof event.celebration === 'object') ? event.celebration : {}), night: d.iso } },
@@ -9653,7 +9644,7 @@ export default function HostShellV2() {
         <div className="fstat-list" style={{ marginTop: 'var(--sp-3)' }}>
           {trip.cel && mo.celebration && (
             <button type="button" className="fstat" data-layer="celebration" onClick={() => setSheet({ kind: 'celebration' })}>
-              <span className="fstat-l">The celebration<span className="trip-part-sub">{mo.celebration.title} · {mo.celebration.basis === 'restaurant' ? 'the restaurant’s rate, before drinks, tax and tip' : mo.celebration.needs === 'priceSource' ? 'no shopping list on this stay to price it' : 'this spread’s estimate · all in'}</span></span>
+              <span className="fstat-l">The celebration<span className="trip-part-sub">{mo.celebration.title} · {mo.celebration.basis === 'restaurant' ? 'the restaurant’s rate, before drinks, tax and tip' : mo.celebration.needs === 'priceSource' ? 'no shopping list on this stay to price it' : foodTotal && foodTotal.state === 'paid' ? 'from your shopping list' : 'this spread’s estimate'}</span></span>
               <RowValue status="open" chev>{mo.celebration.low != null ? money(mo.celebration.low, mo.celebration.high) : mo.celebration.needs === 'priceSource' ? 'needs a price source' : 'needs a guest count'}</RowValue>
             </button>
           )}
@@ -9924,6 +9915,38 @@ export default function HostShellV2() {
   const shopStoreTotals = useMemo(() => (shopPlan && priceIdx && priceIdx.size
     ? storeTotalsOf(shopPlan.list || [], (it) => layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: priceIdx }))
     : {}), [shopPlan, priceIdx]);
+  // THE FOOD TOTAL, READ ONCE (owner-approved mock-up, 12/29/2026): the sheet's headline, the Food page's hero and the trip's dinner.
+  const foodTotal = useMemo(() => {
+    if (!foodPlan || !foodPlan.hasRealCount) return null;
+    try { return foodTotalReading({ event, foodPlan, capacity, allIn: allInTotal(foodPlan, capacity), plan: shopPlan, storeTotals: shopStoreTotals, fmt }); } catch { return null; }
+  }, [event, foodPlan, capacity, shopPlan, shopStoreTotals]);
+  // "Also to borrow or rent" opens What to bring, from the sheet and from the Food page.
+  const openWhatToBring = (from) => { setSheet({ kind: 'space', legacy: true, focus: 'bring', from }); focusLanding(['[data-space-bring]']); };
+  // ── THE DINNER INSIDE THE TRIP (owner decision 11/21/2026, "B with A's money") ──
+  // One read of the trip's food for every surface: the board card, the dinner
+  // sheet, Your days, the Spread and Your money. The money is ONE calculation
+  // (lib/tripFood.tripFoodMoney); the celebration layer is priced by the very
+  // number the Spread shows (foodTotal), so the two can never disagree.
+  const trip = useMemo(() => {
+    try {
+      if (!tripIsMultiDay(event)) return null;
+      const cel = celebrationApplies(event);
+      const est = foodTotal
+        // The Spread's own headline (lib/planCosts foodTotalReading): the shopping list only, no gear.
+        ? { low: foodTotal.low, high: foodTotal.high }
+        : null;
+      return {
+        cel,
+        days: tripDays(event),
+        night: celebrationNight(event),
+        title: cel ? celebrationTitle(event) : null,
+        place: cel ? celebrationPlace(event) : null,
+        parts: cel ? dinnerParts(event) : [],
+        meals: aroundMeals(event, { celebration: cel }),
+        tripMoney: tripFoodMoney(event, { foodEstimate: est }),
+      };
+    } catch (_e) { return null; }
+  }, [event, foodPlan, foodTotal]);
   // A STORE THAT SELLS NO ALCOHOL (owner, 11/24/2026). The picked store priced
   // groceries and no alcohol line, so the bar fell back to its averages; the
   // Shop list says why once, above the drinks. Same rows as the coverage count.
@@ -9983,7 +10006,7 @@ export default function HostShellV2() {
           // "$8.47 paid · about $136 still estimated". Paid is only what she
           // typed; everything else counts by the price rule (a computable store
           // total, else the estimate). With everything bought it takes two
-          // lines: "… estimated / plan $166". lib/shoppingPriceRule shoppingBar.
+          // lines: "… estimated / our estimate: $166". lib/shoppingPriceRule shoppingBar.
           const b = shoppingBar(event, shopPlan, shopStoreTotals);
           const est = Math.round(b.estimated);
           const paidPart = b.paid > 0 ? `${fmt(b.paid)} paid` : '';
@@ -9992,7 +10015,7 @@ export default function HostShellV2() {
           return (
             <span className={'ftotal-r' + (b.allBought ? ' two' : '')} data-shop-bar>
               <span className="ft-a">{line1}</span>
-              {b.allBought ? <span className="ft-b">plan {fmt(Math.round(b.plan))}</span> : null}
+              {b.allBought ? <span className="ft-b">our estimate: {fmt(Math.round(b.plan))}</span> : null}
             </span>
           );
         })()
@@ -10181,9 +10204,10 @@ export default function HostShellV2() {
     : fmt(m.total) + ' so far (' + fmt(m.estimated) + ' est.)');
   // One line's paid amount, written as her receipt (the row box's own write).
   const commitLinePaid = (it, el) => {
-    const v = String(el.value || '').trim().replace(/^\$/, '').replace(/,/g, '');
-    if (v === '' || !(parseFloat(v) >= 0)) return;
-    const n = Math.max(0, roundCurrency(parseFloat(v)));
+    const v = typedMoney(el.value);
+    if (v === null) { toast(MONEY_HINT); return; }
+    if (v === '') return;
+    const n = roundCurrency(v);
     const isReal = it.locked != null && (event.foodReal || {})[it.id] === true;
     if (isReal && n === Number(it.locked)) return;
     patchEvent(paidEdit(event, it, n), (it.short || it.item) + ' — paid ' + fmt(n) + '.');
@@ -10654,7 +10678,9 @@ export default function HostShellV2() {
     const twins = names.map(n => similarPlanLine(n, (foodPlan && foodPlan.list) || [])).filter(Boolean);
     const stamp = Date.now().toString(36);
     // The cost belongs to ONE item; with several, it would be a guess which.
-    const cost = names.length === 1 ? Math.max(0, Math.round(Number(foodAddCost) || 0)) : 0;
+    const typedCost = typedMoney(foodAddCost);
+    if (names.length === 1 && typedCost === null) { toast(MONEY_HINT); return; }
+    const cost = names.length === 1 ? Math.round(Number(typedCost)) : 0;
     const added = names.map((name, i) => {
       const guess = guessFoodCategory(name);
       return {
@@ -12826,7 +12852,7 @@ export default function HostShellV2() {
           Number(prev) > 0 ? 'Budget back to ' + fmt(Number(prev)) + '.' : 'Budget cleared — no number set.'),
       });
     };
-    const customN = parseInt(customBudget, 10) || 0;
+    const customN = Math.round(typedMoney(customBudget) || 0);
     const linkBtn = { background: 'none', border: 'none', padding: 0, font: 'inherit', color: 'var(--steel-soft)', fontWeight: 600, cursor: 'pointer' };
 
     // ── THE ROOMS NOTE BELONGS TO ALL THREE BRANCHES ───────────────────────
@@ -12893,7 +12919,7 @@ export default function HostShellV2() {
                 <ul className="neu-over-parts" data-neu-over-parts>
                   {overPanel.parts.map((pt) => (
                     <li key={pt.key}><button type="button" className="neu-over-part" data-bop-part={pt.label} onClick={() => goMoneyPart(pt)}>
-                      <span className="neu-over-part-nm">{pt.label}{pt.estimated && <small> · estimated</small>}</span>
+                      <span className="neu-over-part-nm">{pt.label}{pt.tag && <small> · {pt.tag}</small>}</span>
                       <span className="neu-over-part-v">{fmt(pt.amount)}</span>
                     </button></li>
                   ))}
@@ -13083,12 +13109,12 @@ export default function HostShellV2() {
         )}
         {!neuMode && <CtaRow gap={ASK_COMPACT.whyToCta}>
           <input className="field" style={{ maxWidth: 170, fontSize: 'var(--t-input)', padding: 'var(--field-pad)' }}
-            type="number" inputMode="numeric" min="0" placeholder="Your own number"
+            type="text" inputMode="decimal" autoComplete="off" placeholder="Your own number"
             value={customBudget} onChange={e => setCustomBudget(e.target.value)}
             aria-label="Custom budget amount" />
           <button className="cta" {...whyOff('why-own-budget', customN <= 0, 'Type your own number first.')}
             onClick={() => setB(customN)}>Use it</button>
-          <WhyOff id="why-own-budget" off={customN <= 0}>Type your own number first.</WhyOff>
+          <WhyOff id="why-own-budget" off={customN <= 0}>{typedMoney(customBudget) === null ? MONEY_HINT : 'Type your own number first.'}</WhyOff>
         </CtaRow>}
         <Grounding gap={ASK_COMPACT.ctaToFoot}>
           {est ? `For ${_bc.guestsLabel || _bc.guests} at ${aOccasion(event.type)}: lean runs about ${fmt(est.lowTotal)}, all-out about ${fmt(est.highTotal)}.${est.nightsAdjusted ? ` That covers your ${spanNights(event) + 1} days — food and drinks for the extra days are in the range.` : spanNights(event) > 0 && !est.destinationAdjusted ? ` That prices the main day — your ${spanNights(event) + 1}-day stretch adds food and drinks for each extra day; the menu sizes those.` : ''}` : ''}
@@ -18512,7 +18538,7 @@ export default function HostShellV2() {
             cardOwnsAction={!!besideTask}
             // Under a card (below 1024) the page is out of reach, so the shell keeps the line.
             status={toastMsg && !partsUnder ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction, dismiss: toastMeta.dismiss ? dismissReplyNotice : null } : null}
-            foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend}
+            foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend} shop={{ plan: shopPlan, storeTotals: shopStoreTotals }}
             engine={engineFor(partPage)}
             costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? legacy('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? over({ kind: 'space' }) : legacy('budget') }))}
             calls={{ board: decisionBoard, ordered: callsOrdered, ndFor: playbookDecisionND }}
@@ -18527,10 +18553,11 @@ export default function HostShellV2() {
             heroes={{
               food: noKitchen ? { label: 'Food for the trip', figure: noKitchenWords(event).figure }
                 : (foodPlan && foodPlan.hasRealCount) ? (() => { try {
-                  const t = allInTotal(foodPlan, capacity);
+                  const t = foodTotal; if (!t) return null;
                   // A trip's food reads one way everywhere: with nothing priced, the hero says what "Food across the trip" says (tripFoodReading: not set), and "not set" is a row's word, so the hero prints no figure at all (owner 12/16/2026: a bare dash reads like a divider rule), never a $0 nobody entered.
                   if (!(t.high > 0) && trip && tripFoodReading(event, trip.tripMoney).kind === 'notSet') return null;
-                  return { figure: moneyRange(t.low, t.high, fmt) };
+                  if (!(t.high > 0) && t.gear) return null; // only gear to price: the gear has its own line, and the headline prints no $0
+                  return { figure: t.figure, done: t.done };
                 } catch { return null; } })()
                 : null,
               money: (() => {
@@ -18561,6 +18588,7 @@ export default function HostShellV2() {
               choices: () => { setFoodSect(m => ({ ...m, choices: true })); legacy('food')(); [150, 450, 900, 1400].forEach((ms) => setTimeout(() => { try { const el = [...document.querySelectorAll('.sheet-body .sect-h')].find((h) => /^Your choices/.test(h.textContent || '')); if (el) el.scrollIntoView({ block: 'start' }); } catch { /* the sheet is still the right landing */ } }, ms)); },
               diet: over({ kind: 'food', focus: 'diet' }),
               bring: legacy('bringing'),
+              gear: () => openWhatToBring(here),
               bringDish: (id) => legacy('bringing', { focus: id })(),
               add: () => { setFoodAddOpen(true); legacy('food')(); },
               sourcing: () => { setFoodSect(m => ({ ...m, sourced: true })); legacy('food')(); },
@@ -20193,7 +20221,7 @@ export default function HostShellV2() {
                           <label className="lodge-f"><span className="of">Who</span>
                             <input className="field" style={fld} placeholder="e.g. Working adults" value={t.label} onChange={setTier(i, 'label')} aria-label={'Group ' + (i + 1) + ' — who this covers'} /></label>
                           <label className="lodge-f"><span className="of">Amount</span>
-                            <input className="field" style={fld} type="number" min="0" inputMode="decimal" placeholder="$ — leave blank if unset" value={t.amount} onChange={setTier(i, 'amount')} aria-label={'Group ' + (i + 1) + ' amount in dollars'} /></label>
+                            <input className="field" style={fld} type="text" inputMode="decimal" autoComplete="off" placeholder="$ — leave blank if unset" value={t.amount} onChange={setTier(i, 'amount')} aria-label={'Group ' + (i + 1) + ' amount in dollars'} /></label>
                           <label className="lodge-f full"><span className="of">Worth knowing</span>
                             <input className="field" style={fld} placeholder="e.g. covered by the pool" value={t.note} onChange={setTier(i, 'note')} aria-label={'Group ' + (i + 1) + ' note'} /></label>
                           <button className="mini" style={{ justifySelf: 'start' }} onClick={() => setCsForm({ ...f, tiers: f.tiers.filter((_, j) => j !== i) })}>Remove this group</button>
@@ -21261,12 +21289,12 @@ export default function HostShellV2() {
                           <div style={{ display: 'flex', gap: 'var(--sp-2)' }}>
                             <input className="field" style={{ ...fldR, flex: 2 }} placeholder="Call it (“Lakefront A-frame”)" value={rf.label} onChange={(e) => setRentalForm({ ...rf, label: e.target.value })} aria-label="Rental name" />
                             <input className="field" style={{ ...fldR, flex: 1 }} placeholder="Sleeps" inputMode="numeric" value={rf.sleeps} onChange={(e) => setRentalForm({ ...rf, sleeps: e.target.value })} aria-label="Sleeps how many" />
-                            <input className="field" style={{ ...fldR, flex: 1 }} placeholder="Total $" inputMode="numeric" value={rf.total} onChange={(e) => setRentalForm({ ...rf, total: e.target.value })} aria-label="Listing total price" />
+                            <input className="field" style={{ ...fldR, flex: 1 }} placeholder="Total $" inputMode="decimal" value={rf.total} onChange={(e) => setRentalForm({ ...rf, total: e.target.value })} aria-label="Listing total price" />
                             {/* Fees are what turn an $1,800 listing into a $2,300 bill
                                 (host 2026-07-28: "include fees in rate for the per person
                                 cost"). Optional — left blank, the split says it is BEFORE
                                 fees rather than pretending it is the whole number. */}
-                            <input className="field" style={{ ...fldR, flex: 1 }} placeholder="Fees $" inputMode="numeric" value={rf.fees || ''} onChange={(e) => setRentalForm({ ...rf, fees: e.target.value })} aria-label="Cleaning and service fees" />
+                            <input className="field" style={{ ...fldR, flex: 1 }} placeholder="Fees $" inputMode="decimal" value={rf.fees || ''} onChange={(e) => setRentalForm({ ...rf, fees: e.target.value })} aria-label="Cleaning and service fees" />
                           </div>
                           {/* WHAT'S GOOD ABOUT IT — and it is not decoration: the
                               "has to have" requirements match against THIS text, so
@@ -21322,6 +21350,9 @@ export default function HostShellV2() {
                               // app had the URL and made the host go back and fill the rest.
                               // Now the add reads the listing first when it can, and falls
                               // straight through when it can't.
+                              const total = typedMoney(rf.total); const fees = typedMoney(rf.fees || '');
+                              if (total === null || fees === null) { toast(MONEY_HINT); return; }
+                              Object.assign(rf, { total: String(total), fees: String(fees) });   // "1,200" is clear, and Number() below reads the plain figure
                               const nameless = !rf.label.trim();
                               if (nameless && rf.url.trim() && isUnfurlConfigured()) {
                                 unfurlListing(rf.url.trim()).then((r) => {
@@ -21479,9 +21510,10 @@ export default function HostShellV2() {
                         {dateFld('headcountDue', 'Final headcount due')}
                         <div className="line" style={{ padding: '2px 0 8px' }}>
                           <span>Fronted so far <span className="of">— what’s on your card</span></span>
-                          <input className="field" type="number" inputMode="numeric" min="0" style={{ maxWidth: 110 }}
-                            value={event.frontedAmount != null ? event.frontedAmount : ''}
-                            onChange={(e) => { const n = parseFloat(e.target.value); patchEvent({ frontedAmount: Number.isFinite(n) && n > 0 ? n : null }); }}
+                          <input className="field" type="text" inputMode="decimal" autoComplete="off" style={{ maxWidth: '13ch' }}
+                            key={'fronted-' + (event.frontedAmount ?? '')} defaultValue={event.frontedAmount != null ? event.frontedAmount : ''}
+                            onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+                            onBlur={(e) => { const n = typedMoney(e.target.value); if (n === null) { toast(MONEY_HINT); return; } const next = n > 0 ? n : null; if (next !== (event.frontedAmount ?? null)) patchEvent({ frontedAmount: next }); }}
                             aria-label="Amount you have fronted" />
                         </div>
                         {m.exposureLine && (
@@ -21579,7 +21611,7 @@ export default function HostShellV2() {
                         onPick={sg => setLodgeForm(d => ({ ...d, hotelName: sg.label }))}
                         placeholder="Hotel or rental name" ariaLabel="Where guests stay" inputStyle={fld} /></label>
                     <label className="lodge-f"><span className="of">A night</span>
-                      <input className="field" style={fld} type="number" min="0" inputMode="decimal" placeholder="$" value={f.rate} onChange={setF('rate')} aria-label="Nightly rate in dollars" /></label>
+                      <input className="field" style={fld} type="text" inputMode="decimal" autoComplete="off" placeholder="$" value={f.rate} onChange={setF('rate')} aria-label="Nightly rate in dollars" /></label>
                     <label className="lodge-f"><span className="of">Booking code</span>
                       <input className="field" style={fld} placeholder="Say this when booking" value={f.code} onChange={setF('code')} aria-label="Booking code" /></label>
                     <label className="lodge-f full"><span className="of">Group rate ends</span>
@@ -23985,9 +24017,10 @@ export default function HostShellV2() {
                         <label className="of" style={{ display: 'flex', gap: 'var(--sp-1)', alignItems: 'center' }}>
                           price per {UNIT_LABEL[l.unit] || l.unit}
                           <input id={`crabline-${l.id}-price`} className="field" style={{ maxWidth: 86, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
-                            type="number" min="0" placeholder="quote"
-                            value={l.pricePerUnit ?? ''}
-                            onChange={e => { const n = parseFloat(e.target.value); writeLine({ pricePerUnit: Number.isFinite(n) && n > 0 ? n : undefined }); }} />
+                            type="text" inputMode="decimal" autoComplete="off" placeholder="quote"
+                            key={'price-' + (l.pricePerUnit ?? '')} defaultValue={l.pricePerUnit ?? ''}
+                            onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+                            onBlur={e => { const n = typedMoney(e.target.value); if (n === null) { toast(MONEY_HINT); return; } const next = n > 0 ? n : undefined; if (next !== l.pricePerUnit) writeLine({ pricePerUnit: next }); }} />
                         </label>
                         {perUnitCount != null && <span className="of">≈ {perUnitCount} crabs</span>}
                       </div>
@@ -24063,11 +24096,12 @@ export default function HostShellV2() {
                   <div style={{ display: 'flex', gap: 'var(--sp-2)', marginTop: 10, alignItems: 'center' }}>
                     <input className="field" style={{ maxWidth: 70, fontSize: 'var(--t-input)', padding: 'var(--field-pad)' }} type="number" min="1" aria-label="How many"
                       value={crabAdd.qty} onChange={e => setCrabAdd(a => ({ ...a, qty: Math.max(1, parseInt(e.target.value, 10) || 1) }))} />
-                    <input className="field" style={{ maxWidth: 120, fontSize: 'var(--t-input)', padding: 'var(--field-pad)' }} type="number" min="0" placeholder="$ each" aria-label="Price each"
+                    <input className="field" style={{ maxWidth: '14ch', fontSize: 'var(--t-input)', padding: 'var(--field-pad)' }} type="text" inputMode="decimal" autoComplete="off" placeholder="$ each" aria-label="Price each"
                       value={crabAdd.price} onChange={e => setCrabAdd(a => ({ ...a, price: e.target.value }))} />
                     <button className="cta" onClick={() => {
+                      if (typedMoney(crabAdd.price) === null) { toast(MONEY_HINT); return; }
                       // The id never reuses a removed line's: lines.length did, after a remove.
-                      const l = { id: 'cl-' + Date.now().toString(36) + randomId(4) + '-' + crabAdd.size + '-' + crabAdd.unit, size: crabAdd.size, unit: crabAdd.unit, ...(crabAdd.sex ? { sex: crabAdd.sex } : {}), quantity: crabAdd.qty, pricePerUnit: parseFloat(crabAdd.price) || undefined, estimatedCountPerUnit: defaultCountPerUnit(crabAdd.size, crabAdd.unit) || undefined };
+                      const l = { id: 'cl-' + Date.now().toString(36) + randomId(4) + '-' + crabAdd.size + '-' + crabAdd.unit, size: crabAdd.size, unit: crabAdd.unit, ...(crabAdd.sex ? { sex: crabAdd.sex } : {}), quantity: crabAdd.qty, pricePerUnit: typedMoney(crabAdd.price) || undefined, estimatedCountPerUnit: defaultCountPerUnit(crabAdd.size, crabAdd.unit) || undefined };
                       writeCp({ lines: [...lines, l] }, 'On the order. Coverage and cost updated.');
                       setCrabAdd(a => ({ ...a, qty: 1, price: '', sex: null }));
                     }}>Add it</button>
@@ -24085,7 +24119,7 @@ export default function HostShellV2() {
                   {(() => {
                     const per = defaultCountPerUnit(crabAdd.size, crabAdd.unit);
                     const crabsAdded = per ? per * crabAdd.qty : null;
-                    const priceN = parseFloat(crabAdd.price) || 0;
+                    const priceN = typedMoney(crabAdd.price) || 0;
                     const refLo = refs.length ? Math.min(...refs.map(r => r.price)) : null;
                     const refHi = refs.length ? Math.max(...refs.map(r => r.price)) : null;
                     const costLine = priceN > 0
@@ -26109,24 +26143,17 @@ export default function HostShellV2() {
                         priced, low and high meet; a range of one number is said as that number. */}
                     <BigValue style={{ fontVariantNumeric: 'tabular-nums', ...(done ? { color: 'var(--ok)' } : null) }}
                       valueProps={done ? { 'data-neu-done': '' } : undefined}>
-                      {(() => { const at = allInTotal(foodPlan, capacity); return fmt(at.low) === fmt(at.high) ? fmt(at.low) : fmt(at.low) + '–' + fmt(at.high); })()}
+                      {foodTotal && foodTotal.figure}
                     </BigValue>
-                    {/* ── "ALL IN" HAS TO BE ALL IN (2026-10-06) ──────────────
-                        The headline above sums food AND supplies; this line used
-                        to print `perGuestLow/High`, which `isFood` filters to
-                        food only. So the screen said "all in · $17–$39 a head ·
-                        30 guests" under a printed $535–$1,320, and a host who
-                        took the invitation to multiply came out at $1,170 — 13%
-                        short at the top, with the gap exactly equal to supplies,
-                        on the one screen whose job is the grocery number.
-                        The food-only pair is NOT widened: the money row below
-                        prints it against the food-only subtotal and reconciles
-                        there. The engine gained an all-in pair instead and this
-                        line reads that. */}
-                    <Grounding gap={ASK_RHYTHM.valueToWhy}>
-                      {/* "All in" counts the seating sheet's gear too (lib/planCosts), as Your money does. */}
-                      estimate, all in · {perHeadLine(allInTotal(foodPlan, capacity).low, allInTotal(foodPlan, capacity).high, event, fmt)}{allInTotal(foodPlan, capacity).gearHigh > 0 ? ' · seating & gear included' : ''}
-                    </Grounding>
+                    {/* THE SENTENCE MATCHES THE FIGURE (owner-approved mock-up, 12/29/2026): the list only, and what kind of number
+                        it is. lib/planCosts foodTotalReading, the Food page's words too. */}
+                    <Grounding gap={ASK_RHYTHM.valueToWhy}>{foodTotal && foodTotal.sentence}</Grounding>
+                    {/* GEAR IS ITS OWN LINE, not in the figure above, while any is still to be borrowed or rented. */}
+                    {foodTotal && foodTotal.gear ? (
+                      <div style={{ margin: 'var(--sp-3) 0 0' }}>
+                        <button type="button" className="tap-44" onClick={() => openWhatToBring(sheet)} style={FOOD_HERO_LINK}>{foodTotal.gear.words}</button>
+                      </div>
+                    ) : null}
                     {/* BOTH MONEY TRUTHS, NEITHER PRETENDING TO BE THE OTHER.
                         Host ruling 2026-09-24 ("do one of each") after the review
                         board split: three seats held that a precise number for the
@@ -26139,7 +26166,7 @@ export default function HostShellV2() {
                         `storeSum` counts ONLY the lines the unit map resolved to a
                         real total — a shelf price the plan's units cannot be
                         reconciled against contributes nothing. */}
-                    {priceCoverage.storeTotal > 0 ? (
+                    {priceCoverage.storeTotal > 0 && !(foodTotal && foodTotal.state === 'paid') ? (
                       <Grounding gap={3}>
                         <b style={{ fontWeight: 600, color: 'var(--ink)' }}>{fmt(priceCoverage.storeSum)}</b>
                         {` of it priced at your store · ${priceCoverage.storeTotal} of ${priceCoverage.total} line${priceCoverage.total === 1 ? '' : 's'}`}
@@ -26183,7 +26210,8 @@ export default function HostShellV2() {
                     decision the sheet exists for (UX_04: figures never above the
                     ask). Content is byte-identical and still on the same screen;
                     only its type size changed. It is a tally, not a headline. */}
-                {(() => {
+                {/* Everything paid: there is no estimate left to open. */}
+                {foodTotal && foodTotal.state === 'paid' ? null : (() => {
                   const { counts, answered } = mealTally(event);  // lib/dietRows, the one tally
                   // Stable order: the invite's own meal choices first, then any
                   // free-text meals a CSV brought in.
@@ -26232,11 +26260,7 @@ export default function HostShellV2() {
                           lives in that row (owner, 11/24/2026), from mealTally. */}
                       <button type="button" className="tap-44" onClick={() => setEstOpen(o => !o)}
                         aria-expanded={estOpen}
-                        style={{ font: 'inherit', fontSize: 'var(--t-caption-min)', fontWeight: 600,
-                          color: 'var(--steel-soft)', background: 'none', border: 'none', padding: 0,
-                          /* A 44px target (W7 a11y, owner OK 12/3/2026; it was 118x14). */
-                          display: 'inline-flex', alignItems: 'center', minHeight: 44,
-                          cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: '3px' }}>
+                        style={FOOD_HERO_LINK}>
                         {estOpen ? 'Hide what’s in the estimate' : 'What’s in the estimate'}
                       </button>
                     </div>
@@ -26293,6 +26317,8 @@ export default function HostShellV2() {
                         stay behind the door — nothing asserts those, and they are
                         reference, not a qualifier on the number above them.
                         Resting state is still two lines instead of four. */}
+                    {/* EVERYTHING PAID (owner, 12/29/2026): no regional note or price stamp; the span of days still qualifies the figure. */}
+                    {foodTotal && foodTotal.state === 'paid' ? (fSpan ? <Grounding gap={3}>{fSpan.text}</Grounding> : null) : (
                     <p className="grounding" style={{ margin: 'var(--sp-3) 0 0', paddingTop: 'var(--sp-2)', borderTop: '1px solid var(--line-soft)', fontSize: 'var(--t-caption-min)', color: 'var(--faint)' }}>
                       {/* The vintage suffix is the NATIONAL branch's stamp. When a
                           regional factor actually applied, geoPlanNote already ends
@@ -26365,6 +26391,7 @@ export default function HostShellV2() {
                           in one place instead of sixteen. */}
                       {foodPP.priceContext ? ' · “area average” means the region’s basket stood in — BLS publishes no price for that line itself' : ''}
                     </p>
+                    )}
                     {/* WHAT THE PRICES REST ON (owner rule, 11/22/2026): how many
                         are estimates with no source yet, and each pick priced as
                         another until a source exists. lib/priceBasis — the same
@@ -27436,8 +27463,9 @@ export default function HostShellV2() {
                         // In a run at the store she priced, a line with a shelf price
                         // leads with that store's product and price (render f-3).
                         const runLead = shopStore === PRICED_RUN && shelf;
+                        // data-sel-own: a tick says done, not chosen; its round dot is the mark, so no pressed box or ring is drawn round it (owner 12/29/2026).
                         const checkBtn = (
-                          <button type="button" className="fcheck-hit" aria-pressed={got}
+                          <button type="button" className="fcheck-hit" data-sel-own aria-pressed={got}
                             aria-label={it.skipped ? 'Bring back ' + name : got ? 'Unmark ' + name : 'Mark ' + name + ' bought'}
                             onClick={toggle}>
                             <span className="fcheck" aria-hidden="true" />
@@ -27446,26 +27474,33 @@ export default function HostShellV2() {
                         // The paid box commits on Enter or on leaving it. Only a
                         // typed number is written, and a typed number is a receipt.
                         const saveTyped = (v) => {
-                          if (v === '' || !(parseFloat(v) >= 0)) return;
-                          const n = Math.max(0, roundCurrency(parseFloat(v) || 0));
+                          const read = typedMoney(v);
+                          if (read === null) { putLineBack(it.id); return; }   // half typed or unclear: nothing of it is kept; blur or Enter says so
+                          if (read === '') return;
+                          const n = roundCurrency(read);
                           if (real && n === Number(it.locked)) return;
                           if (!got) paidHold.current.add(it.id);
+                          noteLineBefore(it.id);
                           patchEvent(paidEdit(event, it, n), name + ' set at ' + fmt(n) + ' — a real price now, not a range.');
                         };
                         // Prev (-1) or next (+1) line in the list's order, keeping what was typed first.
                         const stepLine = (dir) => {
                           const id = neuOrder[neuOrder.indexOf(it.id) + dir];
                           if (!id) return false;
-                          commitPaid(); openLineWithItsPrice(id); return true;
+                          if (!commitPaid()) return false; openLineWithItsPrice(id); return true;
                         };
                         const commitPaid = () => {
                           clearTimeout(paidTimer.current);
-                          if (tuneCost === '' || !(parseFloat(tuneCost) >= 0)) return;
-                          const n = Math.max(0, roundCurrency(parseFloat(tuneCost) || 0));   // cents kept: $42.50, not $43
-                          if (real && n === Number(it.locked)) return;   // the box opens holding what she paid
+                          const read = typedMoney(tuneCost);
+                          if (read === null) { putLineBack(it.id); toast(MONEY_HINT); return false; }
+                          if (read === '') return true;
+                          const n = roundCurrency(read);   // cents kept: $42.50, not $43
+                          lineBefore.current = null;   // a clear amount: what the pause saved stands
+                          if (real && n === Number(it.locked)) return true;   // the box opens holding what she paid
                           if (!got) paidHold.current.add(it.id);
                           patchEvent(paidEdit(event, it, n), name + ' set at ' + fmt(n) + ' — a real price now, not a range.');
                           setTuneCost(paidText(n));   // the box keeps showing what she paid
+                          return true;
                         };
                         const setEnd = (n, which) => {
                           patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: false }, foodPaidFrom: paidFromTyped(event, it.id) },
@@ -27539,9 +27574,10 @@ export default function HostShellV2() {
                           const showPaid = !neuMode && got && !it.skipped && !it.added && !it.broughtByCommunity && !withDish && !inPane;
                           const estPaid = it.locked != null ? Number(it.locked) : Math.round(fig.count);
                           const commitRowPaid = (el) => {
-                            const v = String(el.value || '').trim().replace(/^\$/, '').replace(/,/g, '');
-                            if (v === '' || !(parseFloat(v) >= 0)) return;
-                            const n = Math.max(0, roundCurrency(parseFloat(v)));
+                            const v = typedMoney(el.value);
+                            if (v === null) { toast(MONEY_HINT); return; }
+                            if (v === '') return;
+                            const n = roundCurrency(v);
                             if (real && n === Number(it.locked)) return;   // unchanged
                             patchEvent(paidEdit(event, it, n), name + ' — paid ' + fmt(n) + '.');
                           };
@@ -27550,10 +27586,13 @@ export default function HostShellV2() {
                           // item, so the light, the counts and the total move together. The selected row beside the pane keeps one field.
                           const rowPay = neuMode && !it.skipped && !it.added && !it.broughtByCommunity && !it.friendBrings && !withDish && !inPane;
                           const rowValue = rowDraft && rowDraft.id === it.id ? rowDraft.v : real ? '$ ' + paidText(it.locked) : '';
-                          const commitBox = (v) => {
-                            const t = String(v || '').replace(/[$,\s]/g, '');
-                            if (t === '' || !(parseFloat(t) >= 0)) return;
-                            const n = Math.max(0, roundCurrency(parseFloat(t)));
+                          // false = not clear; the box keeps what was typed. `typing` is the pause while she types, which says nothing.
+                          const commitBox = (v, typing) => {
+                            const t = typedMoney(v);
+                            if (t === null) { putLineBack(it.id); if (!typing) toast(MONEY_HINT); return false; }
+                            if (t === '') return;
+                            const n = roundCurrency(t);
+                            if (typing) noteLineBefore(it.id); else lineBefore.current = null;
                             if (real && n === Number(it.locked)) return;
                             if (!got) paidHold.current.add(it.id);
                             patchEvent(paidEdit(event, it, n), name + ' — paid ' + fmt(n) + '.');
@@ -27681,15 +27720,15 @@ export default function HostShellV2() {
                                   <input className="field" data-row-paid={it.id} type="text" inputMode="decimal" enterKeyHint="done" autoComplete="off"
                                     placeholder="$ paid" aria-label={'What you paid for ' + name} value={rowValue}
                                     onFocus={() => setPaidTyping(true)}
-                                    onChange={(e) => { const v = e.target.value; setRowDraft({ id: it.id, v }); clearTimeout(rowTimer.current); rowTimer.current = setTimeout(() => commitBox(v), 600); }}
+                                    onChange={(e) => { const v = e.target.value; setRowDraft({ id: it.id, v }); clearTimeout(rowTimer.current); rowTimer.current = setTimeout(() => commitBox(v, true), 600); }}
                                     onKeyDown={(e) => {
                                       if (e.key === 'Enter') { e.preventDefault(); clearTimeout(rowTimer.current); commitBox(e.currentTarget.value); }
                                       else if (e.key === 'Escape') setRowDraft(null);
                                     }}
                                     onBlur={(e) => {
                                       clearTimeout(rowTimer.current);
-                                      if (rowDraft && rowDraft.id === it.id) commitBox(rowDraft.v);
-                                      setRowDraft(null);
+                                      if (!(rowDraft && rowDraft.id === it.id && commitBox(rowDraft.v) === false)) setRowDraft(null);
+                                      lineBefore.current = null;   // the held plan belongs to one visit to the box (Escape commits nothing)
                                       // Rows move only once she has left the boxes, never between one box and the next.
                                       if (!(e.relatedTarget && e.relatedTarget.matches('[data-row-paid]'))) setPaidTyping(false);
                                     }} />
@@ -27847,11 +27886,17 @@ export default function HostShellV2() {
                         const paidEl = (
 <>
 <label className="fo-cap" htmlFor={'paid-' + it.id}>What you paid · optional</label>
-                              <input id={'paid-' + it.id} className="field fo-paid" type="text" inputMode="decimal" enterKeyHint="next" autoComplete="off" placeholder="$ paid"
+                              <input id={'paid-' + it.id} className="field fo-paid" type="text" inputMode="decimal" autoComplete="off" placeholder="$ paid"
+                                // NEXT, OR DONE ON THE LAST LINE: set once the whole list has drawn, so neuOrder is complete.
+                                ref={el => { if (el) el.setAttribute('enterkeyhint', neuOrder[neuOrder.indexOf(it.id) + 1] ? 'next' : 'done'); }}
                                 aria-label={'What you paid for ' + name}
                                 value={tuneCost} onChange={e => { const v = e.target.value; setTuneCost(v); clearTimeout(paidTimer.current); paidTimer.current = setTimeout(() => saveTyped(v), 600); }}
                                 onKeyDown={e => {
-                                  if (e.key === 'Enter') commitPaid();
+                                  if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    if (neuOrder[neuOrder.indexOf(it.id) + 1]) stepLine(1);
+                                    else if (commitPaid()) e.currentTarget.blur();
+                                  }
                                   else if (e.key === 'ArrowDown') { e.preventDefault(); stepLine(1); }
                                   else if (e.key === 'ArrowUp') { e.preventDefault(); stepLine(-1); }
                                   else if (e.key === 'Escape') setTuneCost(real ? paidText(it.locked) : '');
@@ -27865,7 +27910,7 @@ export default function HostShellV2() {
                                   if (Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
                                   stepLine(dx < 0 ? 1 : -1);
                                 }}
-                                onBlur={commitPaid} />
+                                onBlur={() => { commitPaid(); lineBefore.current = null; }} />
 </>
                         );
                         const endsEl = real ? (
@@ -28283,9 +28328,9 @@ export default function HostShellV2() {
                                 return (
                                   <form className="ni-found" data-store-found onSubmit={(e) => {
                                     e.preventDefault();
-                                    const v = String(foundTyped[it.id] != null ? foundTyped[it.id] : e.currentTarget.elements.found.value || '').trim().replace(/^\$/, '').replace(/,/g, '');
-                                    const per = parseFloat(v);
-                                    if (!(per >= 0)) { setFoundErr((m) => ({ ...m, [it.id]: 'Type a price as a number, like 4.50 for one ' + unit + '.' })); return; }
+                                    const v = String(foundTyped[it.id] != null ? foundTyped[it.id] : e.currentTarget.elements.found.value || '');
+                                    const per = typedMoney(v);
+                                    if (per === null || per === '') { setFoundErr((m) => ({ ...m, [it.id]: /\d/.test(v) ? MONEY_HINT : 'Type a price as a number, like 4.50 for one ' + unit + '.' })); return; }
                                     setFoundErr((m) => { const k = { ...m }; delete k[it.id]; return k; });
                                     const n = Math.max(0, foundTotal(per, qty));   // to the cent: per x amount is the total, never a rounded one
                                     patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: false }, foodPaidFrom: paidFromTyped(event, it.id), foodPerUnit: { ...(event.foodPerUnit || {}), [it.id]: per } },
@@ -28579,7 +28624,7 @@ export default function HostShellV2() {
                           style={{ maxWidth: 260, flex: 1 }} value={foodAddOwner} onChange={setFoodAddOwner} />
                         <span data-food-add-cost-wrap style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)', border: '1px solid var(--line)', borderRadius: 'var(--r-md)', padding: '0 10px' }}>
                           <span className="of">$</span>
-                          <input data-food-add-cost type="number" inputMode="decimal" min="0" placeholder="cost (optional)"
+                          <input data-food-add-cost type="text" inputMode="decimal" autoComplete="off" placeholder="cost (optional)"
                             style={{ width: 115, background: 'none', border: 'none', outline: 'none', color: 'var(--ink)', fontSize: 'var(--t-input)', fontWeight: 650, fontFamily: 'inherit', padding: '9px var(--sp-1)' }}
                             value={foodAddCost} onChange={e => setFoodAddCost(e.target.value)}
                             onKeyDown={e => { if (e.key === 'Enter') commitFoodAdd(); }} />
@@ -29543,9 +29588,9 @@ export default function HostShellV2() {
                                   defaultValue={Number(v.depositAmt) > 0 ? String(v.depositAmt) : ''}
                                   onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }}
                                   onBlur={e => {
-                                    const raw = String(e.target.value || '').replace(/[$,\s]/g, '');
-                                    const n = raw === '' ? 0 : Number(raw);
-                                    if (!Number.isFinite(n) || n < 0) { toast('That isn’t an amount.'); e.target.value = Number(v.depositAmt) > 0 ? String(v.depositAmt) : ''; return; }
+                                    const read = typedMoney(e.target.value);
+                                    if (read === null) { toast(MONEY_HINT); return; }   // her text stays in the box; nothing is saved
+                                    const n = Number(read);
                                     if (Number(v.cost) > 0 && n > Number(v.cost)) { toast('A deposit can’t be more than the agreed price.'); e.target.value = Number(v.depositAmt) > 0 ? String(v.depositAmt) : ''; return; }
                                     if (n === (Number(v.depositAmt) || 0)) return;
                                     writeVendor(v.id, { depositAmt: n }, n ? 'Deposit noted.' : null);
@@ -30206,7 +30251,7 @@ export default function HostShellV2() {
                         options={[...manualRows.map(r => r.category), ...hostRows.filter(c => !['Lodging', 'Crab order'].includes(c.label)).map(c => c.label)]}
                         value={payment.category} onPick={v => setPaymentEntry({ ...payment, category: v, error: '' })} /></label>}
                       {neuMode && <PayKeypad value={payment.amount} onChange={v => setPaymentEntry({ ...payment, amount: v, error: '' })} />}
-                      {!neuMode && <label>Payment amount<input className="field" style={{ minHeight: 'var(--tap-min)' }} aria-label="Payment amount" type="number" min="0.01" step="0.01" required value={payment.amount} onChange={e => setPaymentEntry({ ...payment, amount: e.target.value, error: '' })} /></label>}
+                      {!neuMode && <label>Payment amount<input className="field" style={{ minHeight: 'var(--tap-min)' }} aria-label="Payment amount" type="number" min="0.01" step="0.01" required onKeyDown={e => { if (e.key === ',') { e.preventDefault(); toast(MONEY_HINT); } }} value={payment.amount} onChange={e => setPaymentEntry({ ...payment, amount: e.target.value, error: '' })} /></label>}
                       {payment.error && <p role="alert" className="grounding">{payment.error}</p>}
                       <div className="payform-acts">
                         <button className={neuMode ? 'mini neu-pay-go' : 'mini'} style={{ minHeight: 'var(--tap-min)' }} type="submit" disabled={neuMode && !(Number(payment.amount) > 0)}>Record payment</button>
@@ -30336,7 +30381,9 @@ export default function HostShellV2() {
                     if (!list.length && !asked && !SPONSOR_TYPES.includes(event.type)) return null;
                     const tot = sponsorTotals(event);
                     const add = () => {
-                      const next = addSponsor(event, sponsorForm);
+                      const amount = typedMoney(sponsorForm.amount);
+                      if (amount === null) { toast(MONEY_HINT); return; }
+                      const next = addSponsor(event, { ...sponsorForm, amount });
                       if (!next) { toast('Which business? Add its name first.'); return; }
                       patchEvent({ sponsors: next }, sponsorForm.business.trim() + ' is on your sponsor list.');
                       setSponsorForm({ business: '', amount: '', recognition: '' });
@@ -30378,7 +30425,7 @@ export default function HostShellV2() {
                               <input className="field" style={fld} placeholder="Main St. Hardware" aria-label="Sponsor business" value={sponsorForm.business}
                                 onChange={(e) => setSponsorForm((f) => ({ ...f, business: e.target.value }))} /></label>
                             <label className="lodge-f"><span className="of">Amount</span>
-                              <input className="field" style={fld} type="number" min="0" step="1" inputMode="decimal" placeholder="250" aria-label="Sponsor amount" value={sponsorForm.amount}
+                              <input className="field" style={fld} type="text" inputMode="decimal" autoComplete="off" placeholder="250" aria-label="Sponsor amount" value={sponsorForm.amount}
                                 onChange={(e) => setSponsorForm((f) => ({ ...f, amount: e.target.value }))} /></label>
                           </div>
                           <label className="lodge-f" style={{ display: 'block', marginTop: 'var(--sp-1)' }}><span className="of">What their name goes on</span>
@@ -30416,7 +30463,7 @@ export default function HostShellV2() {
                               onClick={r.go} aria-label={'Open ' + r.label}>
                               <div className="line" style={{ padding: '0 0 5px' }}>
                                 <span>{r.label} <Glyph name="chevron" size={12} className="chev" style={{ position: 'static', color: 'var(--faint)' }} /></span>
-                                <span className="amt">{formatMoney(r.est, { estimate: r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) })}{r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) ? ' est.' : ''} <span className="of">{r.source === 'vendor' ? 'Booked price' : r.source === 'budget' ? 'Added by you' : ['crabs', 'lodging'].includes(r.kind) ? 'Your price' : r.fromList ? 'From your shopping list' : ''}</span></span>
+                                <span className="amt">{formatMoney(r.est, { estimate: costRowIsEstimate(r) })}{costRowIsEstimate(r) ? ' est.' : ''} <span className="of">{paidRowWords(r) || (r.source === 'vendor' ? 'Booked price' : r.source === 'budget' ? 'Added by you' : ['crabs', 'lodging'].includes(r.kind) ? 'Your price' : r.fromList ? 'From your shopping list' : '')}</span></span>
                               </div>
                               {/* The 4% floor keeps a small-but-real category findable. It must
                                   not apply to a category costing nothing: while the fill was

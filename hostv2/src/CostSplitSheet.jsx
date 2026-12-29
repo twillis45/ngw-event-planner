@@ -13,6 +13,7 @@ import { Eyebrow, BigValue, GuideLine } from './parity/askKit';
 import { randomId } from '@app/lib/eventIds';
 import { SplitToken } from './NeuMoneySheets.jsx';
 import { headingMap } from './headingRows.js';
+import { MONEY_HINT, typedMoney } from '@app/lib/vendorMoney';
 
 const newId = (p) => p + randomId(7);
 
@@ -66,8 +67,8 @@ export default function CostSplitSheet({ event, plan, onSave, onLine, neu = fals
     save({ people: people.filter((x) => x.id !== id), expenses: expenses.filter((x) => x.who !== id) },
       `${p ? p.name : 'They'}’s out of the split${expenses.some((x) => x.who === id) ? ', with what they paid' : ''}.`);
   };
-  const amt = Number(String(amount).replace(/[$,\s]/g, ''));
-  const canAdd = who && Number.isFinite(amt) && amt > 0;
+  const amt = typedMoney(amount);
+  const canAdd = who && amt > 0;
   const addExpense = () => {
     if (!canAdd) return;
     const payer = people.find((p) => p.id === who);
@@ -204,6 +205,7 @@ export default function CostSplitSheet({ event, plan, onSave, onLine, neu = fals
               onChange={(e) => setAmount(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') addExpense(); }} />
             <button className="mini" disabled={!canAdd} onClick={addExpense}>Add it</button>
           </div>
+          {amt === null ? <p className="grounding" role="alert">{MONEY_HINT}</p> : null}
         </>
       )}
       {neu && resultEl}

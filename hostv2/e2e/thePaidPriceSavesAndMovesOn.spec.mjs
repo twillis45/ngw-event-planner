@@ -39,6 +39,31 @@ for (const vp of [[390, 844], [1194, 834]]) {
       await box(item).fill('9'); await box(item).press('Enter');
       await expect.poll(async () => Object.values(await stored(page))).toContain(9);
     });
+    // NEXT SAVES AND OPENS THE NEXT ITEM; THE LAST ONE READS DONE (owner, "Opus recommendations", 12/29/2026).
+    test('the keyboard key reads Next, saves, and opens the next line', async ({ page }) => {
+      const item = await boot(page, vp);
+      const first = await which(page);
+      await expect(box(item)).toHaveAttribute('enterkeyhint', 'next');
+      await box(item).fill('8'); await box(item).press('Enter');
+      await expect.poll(() => which(page)).not.toBe(first);
+      await expect(box(item)).toHaveValue(''); await expect(box(item)).toBeFocused();
+      expect(Object.values(await stored(page))).toEqual([8]);
+    });
+    test('on the last line the key reads Done, saves, and puts the keyboard away', async ({ page }) => {
+      const item = await boot(page, vp);
+      let at = await which(page);
+      for (let i = 0; i < 80; i += 1) {
+        if (await box(item).getAttribute('enterkeyhint') === 'done') break;
+        await box(item).press('ArrowDown');
+        await expect.poll(() => which(page)).not.toBe(at);
+        at = await which(page);
+      }
+      await expect(box(item)).toHaveAttribute('enterkeyhint', 'done');
+      await box(item).fill('8'); await box(item).press('Enter');
+      await expect(box(item)).not.toBeFocused();
+      expect(await which(page)).toBe(at);
+      expect(Object.values(await stored(page))).toContain(8);
+    });
     test('typing saves after a pause, with no Enter and no leaving the box', async ({ page }) => {
       const item = await boot(page, vp);
       await box(item).fill('9');
