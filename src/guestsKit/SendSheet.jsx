@@ -20,13 +20,14 @@
 // sheet opens, so she knows before she sends. If it can't be made the sheet says
 // so and why (lib/invitePicture), holds the send, and offers the picture again
 // or the plain card the server builds as its fallback. Never a silent plain card.
+import { hostNameFor } from '@app/lib/hostNameFor';
 import { useEffect, useRef, useState } from 'react';
 import { guestContactEdit } from '@app/lib/guestEdits';
 import { sendRecipients } from '@app/lib/invitesOut';
 import { isCommApiConfigured } from '@app/lib/commApi';
 import { PICTURE_WORDS, pictureFailureLine } from '@app/lib/invitePicture';
 import { emailInviteTo, invitesReachedEdit, inviteSentFields, isRetryable } from '@app/lib/inviteSend';
-import { useSendReady, useGuestLinks, NotReady } from './sendKit.jsx';
+import { useSendReady, useGuestLinks, NotReady, readProfile } from './sendKit.jsx';
 import { useKitHost } from './kitHost.js';
 import { inviteRecipients, inviteContacts, sendInviteEmails, smsHref, inviteSubjectAndBody, sendFailedLine, reachReason, mergeRun, invitedRowLine } from '@app/lib/inviteBatch';
 import { guestToldMap } from '@app/lib/guestTold';
@@ -121,7 +122,7 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
 
   const full = withLink(draft, link.url);
   const email = inviteSubjectAndBody(full, subject);
-  const textBody = textMessageBody(full, subject);
+  const textBody = textMessageBody(full, subject, hostNameFor(ev, readProfile()));
   const canEmail = isCommApiConfigured() && acct.state === 'in';
   const reached = (list, via) => {
     const at = new Date().toISOString();

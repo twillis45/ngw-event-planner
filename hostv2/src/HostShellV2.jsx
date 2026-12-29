@@ -25253,7 +25253,7 @@ export default function HostShellV2() {
                 </div>
                 <button className="si-link" onClick={() => setSheet((sh) => ({ ...sh, mode: 'save', heading: null, title: 'Invite message' }))}>Edit the message</button>
                 <InviteToTheList guests={event.guests} told={guestToldMap(event)} recipients={sendRecipients(event)}
-                  textBody={textMessageBody(shownDraft(), inviteSubject)}
+                  textBody={textMessageBody(shownDraft(), inviteSubject, hostNameFor(event, profile))}
                   canEmail={isCommApiConfigured() && !!session} disabled={noLink}
                   sendOne={sendInviteTo} onReached={reachInvite} onUndo={undoReach} onLead={setDraftListLead} onNotYet={closeSheet} />
               </>
@@ -25477,7 +25477,7 @@ export default function HostShellV2() {
                     service took it (lib/appEmail), never "Sent". */}
                 {sheet.sendsInvite && mode !== 'copy' && (
                   <InviteToTheList guests={event.guests} told={guestToldMap(event)} recipients={sendRecipients(event)}
-                    textBody={textMessageBody(shownDraft(), inviteSubject)}
+                    textBody={textMessageBody(shownDraft(), inviteSubject, hostNameFor(event, profile))}
                     canEmail={isCommApiConfigured() && !!session} disabled={noLink}
                     sendOne={sendInviteTo} onReached={reachInvite} onUndo={undoReach} onLead={setDraftListLead} />
                 )}

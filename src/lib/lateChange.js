@@ -28,8 +28,11 @@ export function guestFacts(event) {
     time: timePhrase(ev), place: placeLine(ev),
   };
 }
-const differs = (a, b) => KEYS.filter(([, ks]) => ks.some((k) => (a[k] || '') !== (b[k] || ''))).map(([w]) => w);
-const keyOf = (f) => [f.date, f.endDate, f.time, f.place].join('|');
+// A time is compared as a clock time: "3:00 PM" typed and "15:00" from the picker are one time.
+const same = (v) => String(v || '').replace(/\b\d{1,2}(:\d{2})?\s*([ap]\.?m\.?)?(?![\d:])/gi, (t) => clock12(t.trim()) || t).trim();
+const val = (f, k) => (k === 'time' ? same(f[k]) : f[k] || '');
+const differs = (a, b) => KEYS.filter(([, ks]) => ks.some((k) => val(a, k) !== val(b, k))).map(([w]) => w);
+const keyOf = (f) => [f.date, f.endDate, same(f.time), f.place].join('|');
 
 /** The patch about to be written, with the record a late change needs. */
 export function withToldFacts(event, patch) {

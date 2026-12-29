@@ -87,9 +87,20 @@ describe('a late change', () => {
     expect(decodeURIComponent(smsHref({ name: '', phone: '703-555-0101' }, body))).toContain('body=There\'s a change to');
   });
   test('an invite text with no reply link says "Just text me back." above her name', () => {
-    const text = textMessageBody('Come by Saturday.\n\n- Vida', '');
+    const text = textMessageBody('Come by Saturday.\n\n- Vida', '', 'Vida');
     expect(text).toBe('Come by Saturday.\n\n' + JUST_TEXT_BACK_LINE + '\n- Vida');
-    expect(textMessageBody(text, '')).toBe(text);
+    expect(textMessageBody(text, '', 'Vida')).toBe(text);
+  });
+  test('a dash list is not a signature: the line goes at the end, never inside the list', () => {
+    const list = 'Come hungry.\n- bring wine\n- bring bread';
+    expect(textMessageBody(list, '', 'Vida')).toBe(list + '\n\n' + JUST_TEXT_BACK_LINE);
+    expect(textMessageBody(list, '')).toBe(list + '\n\n' + JUST_TEXT_BACK_LINE);
+  });
+  test('a time put back as the picker writes it is not a change', () => {
+    const typed = { ...BASE, startTime: '3:00 PM' };
+    const back = after(after(typed, { startTime: '16:00' }), { startTime: '15:00' });
+    expect(lateChange(back)).toBeNull();
+    expect(lateChange(after(typed, { startTime: '16:00' })).words).toEqual(['time']);
   });
   test('marking a guest told sticks for this change only, and can be undone; "all know" clears it', () => {
     let ev = after(BASE, { date: '2027-03-13' });
