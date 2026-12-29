@@ -5355,6 +5355,18 @@ export default function HostShellV2() {
     try { return coiBundle(event.vendors, event); } catch { return { first: null, open: 0, total: 0 }; }
   }, [event]);
   const coiFirst = coiOwed.first;
+  // The step an insurance ask speaks: the first vendor who owes one, else the vendor the ask itself names (a recommendation nobody has taken up
+  // is worth asking, though it is owed by no one). Null when there is no one to ask.
+  const coiStepFor = (a) => {
+    if (coiFirst) return coiFirst;
+    const id = a && (a.vendorId != null ? a.vendorId : a.route && a.route.vendorId);
+    for (const v of event.vendors || []) {
+      if (!v || !String(v.name || '').trim() || !(a.kind === 'bundle' || String(v.id) === String(id))) continue;
+      const act = coiNextAction(v, event, String(v.name).trim());
+      if (act) return { vendor: v, ...act };
+    }
+    return null;
+  };
   // COI bundle counts for the all-clear payoff (parity with conflicts/decisions): how many
   // REQUIRED-COI vendors still owe a step, and the total required (the "N of N · on file"
   // denominator once cleared). Waived / not-required vendors never count toward the bundle.
@@ -6119,9 +6131,21 @@ export default function HostShellV2() {
       });
     } catch { /* never break a settle */ }
   }, [analyticsCtx]);
+  // ── THE RUNGS THAT OWN THE HERO, BY DECLARED KIND (six root causes, cause 1,
+  // part 2). These tested the item's TITLE for /conflict/ and /collect.*coi|
+  // vendor coi/. The producers declare it now: the conflicts bundle declares
+  // askKind 'conflict' (a single conflict raise never owned this rung: no
+  // conflict's title says "conflict"), and a COI step declares askKind 'coi'
+  // (the classification also rides as sourceCategory). Read here and at every
+  // other place the hero and its card ask the same question.
+  const heroRungKind = (a) => (!a ? null
+    : (a.kind === 'bundle' && a.askKind === 'conflict') ? 'conflict'
+    : (a.askKind === 'coi' || a.sourceCategory === 'coi') ? 'coi'
+    : null);
   const queueRanked = elegantMode
     ? [
-        ...unsettledActions(actions, event).filter(a => !(isVendorConfirmAction(a) && !confirmGating)),
+        // AN INSURANCE ASK NEEDS SOMEONE TO ASK (12/29/2026): it led the board as "You're clear on insurance." with nothing to tap.
+        ...unsettledActions(actions, event).filter(a => !(isVendorConfirmAction(a) && !confirmGating) && !(heroRungKind(a) === 'coi' && !coiStepFor(a))),
         // Foundational pick-decisions (Ceremony Timing, …) join the queue AFTER the ranked
         // actions — so after the last real action is settled the hero rolls to them (staying in
         // the ask flow), instead of jumping to the calm "all quiet" screen with a decision still open.
@@ -6338,17 +6362,6 @@ export default function HostShellV2() {
   // resolveSelection (lib/selectedAction) owns the rule: an action is a decision
   // only when it DECLARES one. The resolvers below only fetch; they never decide
   // whether there is something to fetch.
-  // ── THE RUNGS THAT OWN THE HERO, BY DECLARED KIND (six root causes, cause 1,
-  // part 2). These tested the item's TITLE for /conflict/ and /collect.*coi|
-  // vendor coi/. The producers declare it now: the conflicts bundle declares
-  // askKind 'conflict' (a single conflict raise never owned this rung: no
-  // conflict's title says "conflict"), and a COI step declares askKind 'coi'
-  // (the classification also rides as sourceCategory). Read here and at every
-  // other place the hero and its card ask the same question.
-  const heroRungKind = (a) => (!a ? null
-    : (a.kind === 'bundle' && a.askKind === 'conflict') ? 'conflict'
-    : (a.askKind === 'coi' || a.sourceCategory === 'coi') ? 'coi'
-    : null);
   const heroSelection = (() => {
     const q0 = queue[0];
     if (!q0) return null;
@@ -6445,7 +6458,7 @@ export default function HostShellV2() {
     if (elegantMode && /^blocker:/.test(String(q0.id || '')) && q0.ask) return q0.ask;
     if (elegantMode && heroRungKind(q0) === 'conflict' && conflictItems[0]) return conflictItems[0].ask;
     // COI-collection task → the REAL first step (coiNextAction), not "Your next step."
-    if (elegantMode && heroRungKind(q0) === 'coi') return coiFirst ? coiFirst.title : 'You’re clear on insurance.';
+    if (elegantMode && heroRungKind(q0) === 'coi') return coiStepFor(q0).title;
     // THE CANONICAL SELECTION SPEAKS (PR #70). resolveSelection already ran the
     // whole ask ladder for this item — the authored question for the decision it
     // actually carries, else the identity-free wording fallback (heroAskFor, the
@@ -16205,10 +16218,7 @@ export default function HostShellV2() {
                 // shape. The narrow regex that stayed for checklist rows ("Collect
                 // COIs…") is gone too (cause 1, part 2): a row's words decide nothing.
                 const isCoiTask = elegantMode && isHero && !decHeroActions && heroRungKind(a) === 'coi';
-                const coiHero = (isCoiTask && coiFirst) ? coiFirst : null;
-                // Every vendor's COI is handled but the solver task still lingers open — don't
-                // fall back to the ugly generic "Overdue · Decide". Show the calm done state.
-                const coiTaskDone = isCoiTask && !coiFirst;
+                const coiHero = isCoiTask ? coiStepFor(a) : null;
                 // Budget hero: the action panel (budgetEditorBlock) always carries its own
                 // grounded reasoning in every state, so the ask's `consequence` subhead just
                 // repeats it. Suppress the subhead here so the hero reads like Figma 344:61's
@@ -16241,16 +16251,14 @@ export default function HostShellV2() {
                     <div className="card-head">
                       <div className="card-top">
                         {!isHero && <span className={'tag-lens ' + (DOMAIN_LENS[a.domain] || 'Plan').toLowerCase()}>{DOMAIN_LENS[a.domain] || 'Plan'}</span>}
-                        {!lands && !coiHero && !coiTaskDone && !decHeroActions && <span className="tag plan">in the full app</span>}
-                        {!coiHero && !coiTaskDone && dueChip(a)}
+                        {!lands && !coiHero && !decHeroActions && <span className="tag plan">in the full app</span>}
+                        {!coiHero && dueChip(a)}
                       </div>
-                      {isHero ? ((rec && !coiHero && !coiTaskDone && !heroBudgetAsk) ? <h3>{rec}</h3> : null) : <h3>{String(a.title || '').replace(/\s*—\s*they'?re past their easy window$/i, '')}</h3>}
-                      {coiTaskDone
-                        ? <p className="because">Every vendor's proof is on file — you're clear here.</p>
-                        /* When the hero renders a decision (decopt), suppress the action's own
+                      {isHero ? ((rec && !coiHero && !heroBudgetAsk) ? <h3>{rec}</h3> : null) : <h3>{String(a.title || '').replace(/\s*—\s*they'?re past their easy window$/i, '')}</h3>}
+                      {/* When the hero renders a decision (decopt), suppress the action's own
                            consequence line — otherwise vendor-status copy ("Currently quoted…")
-                           bleeds onto a menu decision. The decision's options carry the meaning. */
-                        : (!decHeroActions && !heroBudgetAsk && (coiHero ? coiHero.consequence : a.consequence) && <p className="because">{coiHero ? coiHero.consequence : ((askMode && i === 0) ? (String(a.consequence).match(/^[^.!?]{10,}?[.!?]/) || [String(a.consequence)])[0] : a.consequence)}</p>)}
+                           bleeds onto a menu decision. The decision's options carry the meaning. */}
+                      {!decHeroActions && !heroBudgetAsk && (coiHero ? coiHero.consequence : a.consequence) && <p className="because">{coiHero ? coiHero.consequence : ((askMode && i === 0) ? (String(a.consequence).match(/^[^.!?]{10,}?[.!?]/) || [String(a.consequence)])[0] : a.consequence)}</p>}
                       {/* WHY THIS ONE IS FIRST (host, 2026-07-14). The list is ordered and has
                           been for a while, and it never once said WHY — the host was handed a
                           ranking and asked to trust it. Every line below is true of the item's
@@ -16347,7 +16355,7 @@ export default function HostShellV2() {
                             through the same toggleTask the checklist uses. */}
                         {(() => {
                           const markDone = (() => {
-                            if (decHeroActions || coiHero || coiTaskDone) return null;
+                            if (decHeroActions || coiHero) return null;
                             const norm = (x) => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim();
                             // By id when the action names its step (tier 2's taskId, a route's
                             // taskId); else by the card's title, which may be cut short.
@@ -16358,7 +16366,7 @@ export default function HostShellV2() {
                             if (ti < 0) return null;
                             return <button className="mini" data-mark-step-done onClick={() => toggleTask(ti)}>Mark done</button>;
                           })();
-                          if (!(a.cta && !(isHero && wired) && !decHeroActions && !coiHero && !coiTaskDone)) return markDone;
+                          if (!(a.cta && !(isHero && wired) && !decHeroActions && !coiHero)) return markDone;
                           // In-place settles wear `.stay` (glyph doctrine: no arrow on a
                           // non-navigating CTA) — which also makes them visible to the
                           // Layer-2 loop-advance probe (2026-07-22).
@@ -30703,7 +30711,7 @@ export default function HostShellV2() {
               // up to is a reply status, not "likely on the day" — the plan is the size.
               const sized = (() => { try { return sizingRange(event); } catch { return null; } })();
               const bandLbl = sized && !sized.plannedOverRoster ? sized.label : null;
-              const planLbl = sized && sized.plannedOverRoster ? sized.label : null;
+              const planLbl = sized && sized.plannedOverRoster ? String(Number(guests)) : null;   // the number she planned, not the range the food is sized to
               const quickAdd = (
                 <div style={{ marginTop: 'var(--sp-3)' }}>
                   {/* §25 · PRIMARY WORK IS STATE-DEPENDENT. With no list, adding
