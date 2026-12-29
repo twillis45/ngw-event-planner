@@ -161,8 +161,8 @@ export function moneyCategories(event, estimates = []) {
     // the food estimate vanished. Allocation owns expected only when one was set.
     const expected = Math.max(committed, contract > 0 ? contract : allocated > 0 ? allocated : g.rows.length && !g.estimates.length ? allocated : estimate);
     return { label, source, expected: roundCurrency(expected), committed: roundCurrency(committed), spent: roundCurrency(spent),
-      spentEstimated: bought > Math.max(contract > 0 ? paid : actual, paid)
-        ? Math.min(spent, Math.max(0, g.estimates.reduce((s, e) => s + num(e.spentEstimated), 0))) : 0,
+      // Ticked list or rentals lines with no price she paid (lib/shoppingSpent).
+      unpriced: g.estimates.reduce((s, e) => s + num(e.unpriced), 0),
       budgetRowIds: g.rows.map(r => r.id), vendorIds: g.vendors.map(v => v.id),
       discrepancy: (contract > 0 && g.rows.length > 0 && actual !== paid) || (bought > 0 && ((contract > 0 && bought !== paid) || (actual > 0 && bought !== actual)))
         ? { budgetActual: actual, vendorPaid: paid, shoppingPaid: bought } : null };

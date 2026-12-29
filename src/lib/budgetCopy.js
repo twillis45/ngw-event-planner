@@ -43,7 +43,7 @@ export function budgetHeroCopy(event, priceFactor, itemFactors) {
   const { total, spent, committed } = sp;
   const unpriced = unpricedVendorCount(event);
   const caveat = [
-    unpriced > 0 ? `${unpriced} vendor${unpriced === 1 ? ' is' : 's are'} still unpriced, so this can change.` : null,
+    unpriced > 0 ? `${unpriced} vendor${unpriced === 1 ? ' still needs' : 's still need'} a price, so this can change.` : null,
     sp.moneyDiscrepancies.length > 0 ? 'Payment records differ — review them before relying on spent.' : null,
   ].filter(Boolean).join(' ') || null;
 

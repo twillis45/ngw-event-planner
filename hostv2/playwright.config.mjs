@@ -26,6 +26,8 @@ const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewport, 390x844 (only a price the host paid counts as spent: the words on the shopping list and Your money; owner 12/16/2026).
+  '**/onlyAPaidPriceIsSpent.spec.mjs',
   // Its own viewports, 390x844 and 1194x834 (the food total is the shopping list; owner 12/29/2026 "Yes mock up").
   '**/theFoodTotalIsTheList.spec.mjs',
   '**/aCommaPriceIsRefused.spec.mjs', // its own viewports, 390x844 and 1194x834 (one money reader; 12/29/2026)

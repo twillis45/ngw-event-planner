@@ -131,9 +131,9 @@ for (const [w, h] of VIEWPORTS) for (const theme of ['dark', 'light']) {
       }
 
       // C5 the Expected costs rows add up to expected.
-      const rowsSum = c2(part.rows.reduce((t, s) => t + (grab(s, /\$([\d,.]+)(?: est\.)?\s*$/) || 0), 0));
-      // Each row marked est. is printed whole, and so is the total when any is.
-      const estRows = part.rows.filter((r) => / est\.\s*$/.test(r)).length;
+      const rowsSum = c2(part.rows.reduce((t, s) => t + (grab(s, /\$([\d,.]+)(?: planned)?\s*$/) || 0), 0));
+      // Each row marked planned is printed whole, and so is the total when any is.
+      const estRows = part.rows.filter((r) => / planned\s*$/.test(r)).length;
       if (part.rows.length) expect.soft(within(rowsSum, E, estRows ? estRows + 1 : 0), `C5 the rows (${rowsSum}) add up to $${E}`).toBe(true);
 
       // C6 the part page names the expected cost its headline is measured on.

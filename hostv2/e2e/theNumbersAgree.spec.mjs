@@ -309,7 +309,8 @@ const violationsOf = ({ screens, lit }, label) => {
   // hired count; the money caveat cannot name more unpriced vendors than that.
   // (The exact reader, hiredVendors, is pinned in
   // src/lib/__tests__/theNumbersAgreeAtTheSource.test.js.)
-  const unpriced = /(\d+) vendors? (?:are|is) still unpriced/.exec(S['Your money'] || '');
+  // Words approved by the owner 12/26/2026 ("Use Opus wording").
+  const unpriced = /(\d+) vendors? still needs? a price/.exec(S['Your money'] || '');
   const hired = /Booked so far \d+ of (\d+)/.exec(S['People you’re hiring'] || '');
   if (unpriced && hired && Number(unpriced[1]) > Number(hired[1])) {
     say(`Your money says "${unpriced[0]}" but the hiring screen counts ${hired[1]} hired`);

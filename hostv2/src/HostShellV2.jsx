@@ -238,7 +238,7 @@ import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending, mealsNotPricedLine } from '@app/lib/hostSpending';
 import { whatMoved, whatMovedLine, movesHeadcount } from '@app/lib/whatMoved';
-import { shoppingSpent, paidEdit, tickEdit, repairPaidTicks, shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped, paidQtyPatch } from '@app/lib/shoppingSpent';
+import { shoppingSpent, paidEdit, tickEdit, repairPaidTicks, shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, unpricedText, paidEstimatedText, paidFromReceipt, paidFromTyped, paidQtyPatch } from '@app/lib/shoppingSpent';
 import { restoreLinePatch } from '@app/lib/shoppingSpent';
 import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
@@ -373,7 +373,7 @@ import { isFoodPricesConfigured, getFoodPriceFactor } from '@app/lib/foodPrices'
 // Northeast that never throws and never looks wrong. `layerForLine` reads the
 // decision the engine recorded (`geoBasis`) instead of re-deriving it.
 import { layerForLine, storePriceIndex, layerCoverage, coverageNote, storeSellsNoAlcohol, noAlcoholNote } from '@app/lib/priceLayers';
-import { storeTotalsOf, lineFigure, lineFigureText, lineFigureParts, walkInRange, shoppingBar, splitBundles, shareBundles, storeMathLine } from '@app/lib/shoppingPriceRule';
+import { storeTotalsOf, lineFigure, lineFigureText, lineFigureParts, walkInRange, shoppingBar, splitBundles, shareBundles, setSeparatePrices, markNewPrices, storeMathLine } from '@app/lib/shoppingPriceRule';
 import { rowWords, amountLine } from './shoppingRowWords';
 import { shopCategories, shopCategoryOf } from './shopCategories';
 import { MealTypeCounts, AllergyLines, DietLines, AllergyCheckLine, splitDietaryOptions, allergiesFirst, GuestNeedLists, ListField, guestNeedsLine, MEAL_TYPE_OPTIONS, AllergyKey } from './DietaryAnswer';
@@ -1786,6 +1786,7 @@ export default function HostShellV2() {
     elegantMode = q.get('elegant') !== '0';
     peopleMode = q.get('people') === '1';
     neuMode = neuOn(window.location.search);
+    setSeparatePrices(neuMode);
     if (q.get('voice') === 'sans') elegantVoice = 'sans';
   } catch { /* leave both false */ }
   // The tall iPad is a layout of the elegant board (the default since 7/21);
@@ -5758,7 +5759,7 @@ export default function HostShellV2() {
     // resolved async after mount, this stale figure and the recovery panel's
     // fresh one could show two different "how far over" dollar amounts on
     // the same sheet (found in the per-screen audit).
-  const money = { planned: spend.total, expected: spend.expected || 0, expectedEstimated: spend.expectedEstimated || 0, spokenFor: spend.spokenFor || 0, committed: spend.committed, committedEstimated: spend.committedEstimated || 0, spent: spend.spent, spentEstimated: spend.spentEstimated || 0, lines: Array.isArray(event.budget) ? event.budget.length : 0 };
+  const money = { planned: spend.total, expected: spend.expected || 0, expectedEstimated: spend.expectedEstimated || 0, spokenFor: spend.spokenFor || 0, committed: spend.committed, spent: spend.spent, unpricedItems: spend.unpricedItems || 0, unpricedPlanned: spend.unpricedPlanned || 0, lines: Array.isArray(event.budget) ? event.budget.length : 0 };
   // THE OVER-BUDGET PANEL (owner-approved renders, 12/4/2026): its one reader,
   // lib/budgetOverPanel. Null unless the plan is expected over a set budget.
   const overPanel = useMemo(() => { try { return budgetOverPanel({ planned: money.planned, spend }); } catch (_e) { return null; } },
@@ -9907,11 +9908,12 @@ export default function HostShellV2() {
   const shopPlan = useMemo(() => {
     if (!foodPlan) return foodPlan;
     const shelfOf = (it) => { const L = layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: priceIdx }); return L.layer === 'store' ? L.exact : null; };
-    let list = priceIdx && priceIdx.size ? splitBundles(foodPlan.list || [], shelfOf) : (foodPlan.list || []);
-    // Owner 12/10 ("stop bundling"): under ?neu=1 every part carries its own share.
-    if (neuMode) list = shareBundles(list);
+    // Under ?neu=1 the plan's list is already separate (playbookFoodPlan); a shelf
+    // split starts from the whole dishes, then the rest share as the plan does.
+    let list = priceIdx && priceIdx.size ? splitBundles(foodPlan.bundledList || foodPlan.list || [], shelfOf) : (foodPlan.list || []);
+    if (neuMode) list = shareBundles(list, event);
     return list === foodPlan.list ? foodPlan : { ...foodPlan, list };
-  }, [foodPlan, priceIdx, neuMode]);
+  }, [foodPlan, priceIdx, neuMode, event]);
   const shopStoreTotals = useMemo(() => (shopPlan && priceIdx && priceIdx.size
     ? storeTotalsOf(shopPlan.list || [], (it) => layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: priceIdx }))
     : {}), [shopPlan, priceIdx]);
@@ -10003,19 +10005,19 @@ export default function HostShellV2() {
       ) : sheet.kind !== 'food' ? null : (
         (() => {
           // PAID VS ESTIMATED (shopping package, approved renders 12/4/2026):
-          // "$8.47 paid · about $136 still estimated". Paid is only what she
-          // typed; everything else counts by the price rule (a computable store
-          // total, else the estimate). With everything bought it takes two
-          // lines: "… estimated / our estimate: $166". lib/shoppingPriceRule shoppingBar.
+          // "$8.47 paid · about $136 still estimated", then "3 prices to add"
+          // (owner 12/26/2026). Paid is only what she typed; everything else counts
+          // by the price rule (a computable store total, else the estimate). With
+          // everything bought and priced the second line is "our estimate: $166".
+          // lib/shoppingPriceRule shoppingBar.
           const b = shoppingBar(event, shopPlan, shopStoreTotals);
           const est = Math.round(b.estimated);
-          const paidPart = b.paid > 0 ? `${fmt(b.paid)} paid` : '';
-          const estPart = est > 0 ? `about ${fmt(est)} ${b.allBought ? 'estimated' : 'still estimated'}` : '';
-          const line1 = [paidPart, estPart].filter(Boolean).join(' · ') || 'nothing priced yet';
+          const line1 = paidEstimatedText(b.paid, est, fmt) || 'nothing priced yet';
+          const line2 = unpricedText(b.unpriced) || (b.allBought ? `our estimate: ${fmt(Math.round(b.plan))}` : '');
           return (
-            <span className={'ftotal-r' + (b.allBought ? ' two' : '')} data-shop-bar>
+            <span className={'ftotal-r' + (line2 ? ' two' : '')} data-shop-bar>
               <span className="ft-a">{line1}</span>
-              {b.allBought ? <span className="ft-b">our estimate: {fmt(Math.round(b.plan))}</span> : null}
+              {line2 ? <span className="ft-b">{line2}</span> : null}
             </span>
           );
         })()
@@ -10196,12 +10198,10 @@ export default function HostShellV2() {
   // What she paid, as she would write it in a box: $24 → "24", $5.6 → "5.60".
   const paidText = (n) => { const v = Number(n) || 0; return Number.isInteger(v) ? String(v) : v.toFixed(2); };
   // ── WHAT YOU PAID HAS ONE ENTRY (owner, 12/2/2026: "Go with recommendations") ──
-  // What a group (or the list) has bought, in the host's words: "$9 paid",
-  // "est. $36 so far", or "$45 so far ($36 est.)". lib/shoppingSpent groupMoney.
-  const boughtMoneyLine = (m) => (!m || !(m.total > 0) ? null
-    : m.estimated <= 0 ? fmt(m.total) + ' paid'
-    : m.firm <= 0 ? 'est. ' + fmt(m.total) + ' so far'
-    : fmt(m.total) + ' so far (' + fmt(m.estimated) + ' est.)');
+  // What a group (or the list) has bought, in the host's words: "$9 paid", or
+  // "$52 paid · about $26 still estimated · 1 price to add". lib/shoppingSpent groupMoney.
+  const boughtMoneyLine = (m) => (!m || !(m.paid > 0 || m.unpriced > 0) ? null
+    : [paidEstimatedText(m.paid, m.planned, fmt), unpricedText(m.unpriced)].filter(Boolean).join(' · '));
   // One line's paid amount, written as her receipt (the row box's own write).
   const commitLinePaid = (it, el) => {
     const v = typedMoney(el.value);
@@ -10380,12 +10380,16 @@ export default function HostShellV2() {
     // estimate midpoint laundered into a "real price." Real prices get nudged
     // after the fact on the lines that move the budget, not blocked mid-aisle.
     const next = { ...(event.foodGot || {}), [it.id]: !cur };
-    const isFirm = it.added || (it.locked != null && (event.foodReal || {})[it.id]);
-    let ns = null;
-    try { ns = hostSpending({ ...event, foodGot: next }, foodPP.priceFactor).spent; } catch { ns = null; }
-    const priceNote = cur ? '' : (isFirm ? ' (' + fmt(cost) + ')' : ' (~' + fmt(cost) + ' est.)');
+    const isFirm = shoppingLineIsFirm(it, event);
+    let ns = null; let nu = 0;
+    try { const h = hostSpending({ ...event, foodGot: next }, foodPP.priceFactor); ns = h.spent; nu = h.unpricedItems; } catch { ns = null; }
+    // "Bought Ribs (~$46 est.) — 1 price to add." / "Bought Ice ($8) — spent is now $120." (owner ruling 1, 12/16).
+    const priceNote = cur || !(cost > 0) ? '' : isFirm ? ' (' + fmt(cost) + ')' : ' (~' + fmt(cost) + ' est.)';
+    const unpriced = unpricedText(nu);
+    const sayspent = ns !== null && (isFirm || (cur && ns > 0));
     patchEvent(tickEdit(event, [it.id], !cur),
-      (cur ? 'Put back ' : 'Bought ') + (it.short || it.item) + priceNote + (ns !== null ? ' — spent is now ' + fmt(ns) + '.' : '.'));
+      (cur ? 'Put back ' : 'Bought ') + (it.short || it.item) + priceNote
+      + (sayspent ? ' — spent is now ' + fmt(ns) + (unpriced ? ', ' + unpriced : '') : unpriced ? ' — ' + unpriced : '') + '.');
   };
   // Ported from App.js's guessFoodCategory (~10549-10559): auto-categorize a
   // typed item name into Food/Drinks/Supplies + a rough aisle, so a host-added
@@ -11363,7 +11367,7 @@ export default function HostShellV2() {
     // snapshot below, so the answer's Undo restores the ask with the answer.
     const carried = carrySettled(obj, event, pendingSatisfiedRef.current);
     // Any price entered on an item settles its two-price ask (lib/mergePlan).
-    obj = settlePaidConflicts(event, carried.obj);
+    obj = markNewPrices(event, settlePaidConflicts(event, carried.obj));
     // A co-host is told BEFORE an edit the host keeps for themselves; the database
     // refuses it anyway (041), and a refused write would only queue and retry.
     if (event && event._cohostOf && cohostRoles) {
@@ -17358,7 +17362,7 @@ export default function HostShellV2() {
                           owner-approved 12/5/2026): what is left of the budget
                           after what the plan is expected to cost, then expected
                           and spent, all from moneyFigures, each printed by its kind. */}
-                      {money.planned ? (() => { const mf = moneyFigures(money); return <>{mf.headroom >= 0 ? <><b>{moneyText(mf, 'headroom')}</b> left · </> : null}<b>{moneyText(mf, 'expected')}</b> expected{estNote(mf.expected, money.expectedEstimated)} · <b>{moneyText(mf, 'spent')}</b> spent{estNote(mf.spent, money.spentEstimated)}{mf.headroom < 0 ? <>{' · '}<span className="over-seg">{moneyText(mf, 'headroom') + ' over'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>; })()
+                      {money.planned ? (() => { const mf = moneyFigures(money); return <>{mf.headroom >= 0 ? <><b>{moneyText(mf, 'headroom')}</b> left · </> : null}<b>{moneyText(mf, 'expected')}</b> expected{estNote(mf.expected, money.expectedEstimated)} · <b>{moneyText(mf, 'spent')}</b> spent{mf.headroom < 0 ? <>{' · '}<span className="over-seg">{moneyText(mf, 'headroom') + ' over'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>; })()
                         : (suggestedTotal
                           /* NO POPULATION. This read "mid-range for an event
                              this size", and the comment here claimed it shared
@@ -27287,6 +27291,8 @@ export default function HostShellV2() {
                     const gBought = gActive.filter(it => (event.foodGot || {})[it.id]).length;
                     const gLow = gActive.reduce((t, it) => t + (it.locked != null ? Number(it.locked) : Number(it.low) || 0), 0);
                     const gHigh = gActive.reduce((t, it) => t + (it.locked != null ? Number(it.locked) : Number(it.high) || 0), 0);
+                    // Nothing paid or ticked: what the plan has the group at.
+                    const gRange = foodPlan.hasRealCount ? (gLow === gHigh ? fmt(gLow) : fmt(gLow) + '–' + fmt(gHigh)) + ' est.' : '';
                     // SAME RULE AS THE ROW CHIPS, or the two disagree. Work
                     // tags were dropped from community-carried lines — a dish
                     // the committee brings is not the host's decision — but this
@@ -27324,7 +27330,7 @@ export default function HostShellV2() {
                           <span className="nch-name">{g}</span>
                           <span className="nch-count">{gActive.length ? gBought + ' of ' + gActive.length : 'skipped'}</span>
                           <span className="nch-end">
-                            <span className="nch-money">{gMoneyText || (foodPlan.hasRealCount && gActive.length ? (gLow === gHigh ? fmt(gLow) : fmt(gLow) + '–' + fmt(gHigh)) + ' est.' : '')}</span>
+                            <span className="nch-money">{gMoneyText || (gActive.length ? gRange : '')}</span>
                             <Glyph name="chevron" size={12} className="nch-chev" />
                           </span>
                         </button>
@@ -27337,8 +27343,8 @@ export default function HostShellV2() {
                           <div className="fg-sub" style={{ color: gDone ? 'var(--ok)' : 'var(--muted)' }}>
                             {neuMode
                               // ?neu=1: the title's "N of M" is the only count, so the group says only its money.
-                              ? (!gActive.length ? 'all skipped' : gDone ? 'all bought' + (gMoneyText ? ' · ' + gMoneyText : '') : (gMoneyText || (foodPlan.hasRealCount ? (gLow === gHigh ? fmt(gLow) : fmt(gLow) + '–' + fmt(gHigh)) + ' est.' : '')))
-                              : !gActive.length ? 'all skipped' : gDone ? 'all ' + gActive.length + ' bought' + (gMoneyText ? ' · ' + gMoneyText : '') : gBought + ' of ' + gActive.length + ' bought' + (gMoneyText ? ' · ' + gMoneyText : foodPlan.hasRealCount ? ' · ' + (gLow === gHigh ? fmt(gLow) : fmt(gLow) + '–' + fmt(gHigh)) + ' est.' : '')}
+                              ? (!gActive.length ? 'all skipped' : gDone ? 'all bought' + (gMoneyText ? ' · ' + gMoneyText : '') : (gMoneyText || gRange))
+                              : !gActive.length ? 'all skipped' : gDone ? 'all ' + gActive.length + ' bought' + (gMoneyText ? ' · ' + gMoneyText : '') : gBought + ' of ' + gActive.length + ' bought' + (gMoneyText ? ' · ' + gMoneyText : gRange ? ' · ' + gRange : '')}
                           </div>
                           {/* ?neu=1 (SH1): no group progress bar; "N of M" by the title is the only count. */}
                           {neuMode ? null : <div className={'fg-track' + (gDone ? ' done' : '')}><i style={{ '--fill': gActive.length ? gBought / gActive.length : 1 }} /></div>}
@@ -30463,7 +30469,7 @@ export default function HostShellV2() {
                               onClick={r.go} aria-label={'Open ' + r.label}>
                               <div className="line" style={{ padding: '0 0 5px' }}>
                                 <span>{r.label} <Glyph name="chevron" size={12} className="chev" style={{ position: 'static', color: 'var(--faint)' }} /></span>
-                                <span className="amt">{formatMoney(r.est, { estimate: costRowIsEstimate(r) })}{costRowIsEstimate(r) ? ' est.' : ''} <span className="of">{paidRowWords(r) || (r.source === 'vendor' ? 'Booked price' : r.source === 'budget' ? 'Added by you' : ['crabs', 'lodging'].includes(r.kind) ? 'Your price' : r.fromList ? 'From your shopping list' : '')}</span></span>
+                                <span className="amt">{formatMoney(r.est, { estimate: costRowIsEstimate(r) })}{costRowIsEstimate(r) ? ' est.' : ''} <span className="of">{(r.unpriced > 0 && unpricedText(r.unpriced)) || paidRowWords(r) || (r.source === 'vendor' ? 'Booked price' : r.source === 'budget' ? 'Added by you' : ['crabs', 'lodging'].includes(r.kind) ? 'Your price' : r.fromList ? 'From your shopping list' : '')}</span></span>
                               </div>
                               {/* The 4% floor keeps a small-but-real category findable. It must
                                   not apply to a category costing nothing: while the fill was
@@ -30503,7 +30509,7 @@ export default function HostShellV2() {
                                   return ph ? <>Full food and drink plan: ≈ {ph}. </> : null;
                                 })()}
                                 {foodPlan.realCount > 0
-                                  ? <>{foodPlan.realCount} of {foodPlan.itemCount} priced for real, the rest estimated.</>
+                                  ? <>{foodPlan.realCount} of {foodPlan.itemCount} priced, the rest estimated.</>
                                   : <>All {COUNT_LABELS.foodItems(foodPlan.itemCount)} still estimated — add a real price anytime (bought or not).</>}
                                 {/* SILENCE READS AS "THESE ARE YOUR PRICES" (2026-09-18).
                                     priceContext is set only when the regional factor is
@@ -30527,25 +30533,21 @@ export default function HostShellV2() {
                             )}
                             {/* #39 POST-HOC PRICE NUDGE — only when the budget is
                                 actually tight (heroCopy 'over'/'near') AND lines the
-                                host already BOUGHT are still counted at an estimate,
-                                not a real receipt (foodGot set, but not locked+foodReal).
-                                Those estimated dollars are the ones most likely to be
+                                host already BOUGHT have no price she paid (lib/shoppingSpent
+                                unpricedIds). Those estimated dollars are the ones most likely to be
                                 wrong when money is close — so ask for what was really
                                 paid. Routes to the FIRST such line's tune field
                                 (row-level CTA rule), never the sheet top. Silent when
                                 the budget has room: no nagging an on-track host. */}
                             {r.kind === 'food' && foodPlan && heroCopy && (heroCopy.state === 'over' || heroCopy.state === 'near') && (() => {
-                              const boughtEst = (foodPlan.list || []).filter(it => it && !it.skipped
-                                && (event.foodGot || {})[it.id]
-                                && !((it.locked != null) && (event.foodReal || {})[it.id] === true)
-                                && (Number(it.low) || Number(it.high) || it.locked != null));
-                              if (!boughtEst.length) return null;
-                              const first = boughtEst[0];
-                              const n = boughtEst.length;
+                              const ids = shoppingSpent(event, foodPlan).unpricedIds;
+                              if (!ids.length) return null;
+                              const first = (foodPlan.list || []).find((it) => it && it.id === ids[0]);
+                              const n = ids.length;
                               return (
                                 <div className="later-row" style={{ marginTop: 6, background: 'var(--warn-tint)', border: 'none', borderRadius: 'var(--r-md)', padding: 'var(--sp-2) var(--sp-3)', flexWrap: 'wrap', gap: 6 }}>
                                   <span className="t" style={{ color: 'var(--warn)', fontWeight: 600, flex: '1 1 auto' }}>
-                                    {n === 1 ? 'One item you already bought is' : `${n} items you already bought are`} still counted at an estimate. The budget’s tight — enter what you actually paid so “spent” is real, not a guess.
+                                    {unpricedText(n)}. The budget’s tight, so add what you paid.
                                   </span>
                                   <button className="mini" onClick={() => { setSheet({ kind: 'food', focus: first.id }); setFoodTune(first.id); }}>
                                     {n === 1 ? 'Enter the real price' : 'Enter the real prices'}

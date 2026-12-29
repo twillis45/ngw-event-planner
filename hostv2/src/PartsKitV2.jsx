@@ -15,11 +15,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useKitBox } from './GuestsKitV2.jsx';
 import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { useLayout } from '@app/guestsKit/layout.js';
+import { unpricedText, groupMoney } from '@app/lib/shoppingSpent';
 import { partPath, stepReading } from '@app/lib/partPath';
 import { NOTHING_PRICED, shortPick, engineChoice } from '@app/lib/partPaths';
 import NeuBringTokens from './NeuBringTokens.jsx';
 import NeuBoughtBar from './NeuBoughtBar.jsx';
-import { foodStepWhy, boughtMoney } from '@app/lib/foodStepWhy';
+import { foodStepWhy } from '@app/lib/foodStepWhy';
 import { noKitchenWords } from '@app/lib/stayTypes';
 import { foodPageSub } from '@app/lib/sectionDirectory';
 import { FOOD_LABEL } from '@app/lib/foodWords';
@@ -119,7 +120,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, shop, engine: en
   // W4, W9 (canvas, ?neu=1, phone): the next step says what is true now, under the page's lead.
   const stepWhy = neuIsOn() && !noKitchen && !s.qs.length && !menuCalls
     ? foodStepWhy(path.current, s, items.map((it) => ({ item: it.item, low: it.low, high: it.high, skipped: it.skipped, got: !!got[it.id], locked: it.locked }))) : null;
-  const boughtCash = neuIsOn() ? boughtMoney(items.map((it) => ({ low: it.low, high: it.high, skipped: it.skipped, added: it.added, got: !!got[it.id], locked: it.locked, real: (event.foodReal || {})[it.id] === true }))) : null;
+  const boughtCash = neuIsOn() ? groupMoney(event, items) : null;   // the list's own count: paid is only what she typed (ruling 1, 12/16)
   // W4, W6, W9 (phone boards): the step is the page's Next-step plate, its key inside it (one lit key, so the docked key goes).
   const plate = neuIsOn() && layout === 'phone' && !noKitchen && !s.qs.length && !menuCalls && !reopen && !!path.action && ['diet', 'bring', 'list', 'bought'].includes(path.current) && pathStatus(path) !== 'done';
   // The sheet's own reading (lib/planCosts foodTotalReading): one figure, one sentence, gear on its own line.
@@ -542,7 +543,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
         {costRows.map((r, i) => {
           const est = costRowIsEstimate(r);
           return (<button key={'cost-' + i} className={'neu-costrow' + (est ? ' is-est' : '')} data-row={'cost-' + i} onClick={r.go || a.budget}>
-            <span className="neu-cr-t">{cap(r.label)}<small>{est ? <><i className="neu-cr-led" aria-hidden="true" />{r.fromList ? 'estimate · from your shopping list' : 'estimate'}</> : paidRowWords(r) || (r.fromList ? 'From your shopping list' : SOURCE[r.source] || '')}</small></span>
+            <span className="neu-cr-t">{cap(r.label)}<small>{est ? <><i className="neu-cr-led" aria-hidden="true" />{unpricedText(r.unpriced) || (r.fromList ? 'estimate · from your shopping list' : 'estimate')}</> : paidRowWords(r) || (r.fromList ? 'From your shopping list' : SOURCE[r.source] || '')}</small></span>
             <span className="neu-row-end"><span className="neu-cr-v">{formatMoney(r.est)}</span>{chevron}</span>
           </button>);
         })}
@@ -556,7 +557,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
     {disagreeEl}
     {costsEl}
     {!neu && (costRows || []).length > 0 && <><h2 className="psh">Expected costs</h2>
-      <PartRows data="costs" rows={costRows.map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: paidRowWords(r) || (r.fromList ? 'From your shopping list' : SOURCE[r.source] || ''), val: formatMoney(r.est, { estimate: costRowIsEstimate(r) }) + (costRowIsEstimate(r) ? ' est.' : ''), go: r.go || a.budget }))} /></>}
+      <PartRows data="costs" rows={costRows.map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: unpricedText(r.unpriced) || paidRowWords(r) || (r.fromList ? 'From your shopping list' : SOURCE[r.source] || ''), val: formatMoney(r.est, { estimate: costRowIsEstimate(r) }) + (costRowIsEstimate(r) ? ' est.' : ''), go: r.go || a.budget }))} /></>}
     {sponsorsEl}
   </>);
   const tap = { budget: a.budget, cost: a.budget, spent: a.pay, owed: a.vendors };

@@ -34,14 +34,14 @@ describe('host pays for dinners out', () => {
     expect(s.committed).toBe(none.committed);
     expect(s.mealsOut).toMatchObject({ basis: 'restaurant', estimate: midOf(planned) });
   });
-  test('it counts as an estimate, so the over-budget panel prints "est."', () => {
+  test('it counts as an estimate, so the over-budget panel prints "planned"', () => {
     const ev = withPayer('host', { totalBudget: 300 });
     const s = hostSpending(ev, 1);
     expect(s.expectedEstimated).toBeGreaterThanOrEqual(midOf(tripMealsPlanned(ev)));
     const panel = budgetOverPanel({ planned: 300, spend: s });
     expect(panel).not.toBe(null);
-    expect(panel.sentence).toMatch(/est\./);
-    expect(panel.parts.find((p) => p.label === LINE)).toMatchObject({ estimated: true });
+    expect(panel.sentence).toMatch(/\(planned\)/);
+    expect(panel.parts.find((p) => p.label === LINE)).toMatchObject({ mark: 'planned' });
   });
 });
 

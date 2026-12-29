@@ -43,7 +43,7 @@ export function whatDiffersLine(mine, theirs) {
 // A save merged with another device's copy (lib/mergePlan) keeps this device's
 // value where both changed the same thing. That is never silent: these are the
 // parts, in her words, from the merge's `collisions` (paths like "vendors.v1").
-const ALSO_FOOD = ['foodLocked', 'foodReal', 'foodPaidFrom', 'paidConflicts', 'foodQty', 'foodWhere', 'foodSwap'];
+const ALSO_FOOD = ['foodLocked', 'foodReal', 'foodPaidFrom', 'paidConflicts', 'foodLinePrice', 'foodQty', 'foodWhere', 'foodSwap'];
 /** "The name also changed on another device at the same time. Check that it’s right." or null. */
 export function bothChangedLine(paths) {
   const keys = new Set((paths || []).map((p) => String(p).split('.')[0]).filter((k) => !RECOMPUTED.includes(k))

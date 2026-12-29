@@ -64,7 +64,8 @@ describe('budgetHeroCopy states', () => {
       ],
     });
     expect(unpricedVendorCount(e)).toBe(1);
-    expect(budgetHeroCopy(e, 1).caveat).toBe('1 vendor is still unpriced, so this can change.');
+    // Words approved by the owner 12/26/2026 ("Use Opus wording").
+    expect(budgetHeroCopy(e, 1).caveat).toBe('1 vendor still needs a price, so this can change.');
     expect(budgetHeroCopy(ev({ totalBudget: 2000, budget: [{ id: 'r1', actual: 500 }] }), 1).caveat).toBeNull();
   });
 

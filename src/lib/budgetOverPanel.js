@@ -16,6 +16,7 @@
 //     part carries expected cost).
 // est. marks follow the app's one vocabulary (UX_08): "(est.)" when the whole
 // figure is an estimate, "($N est.)" when part of it is.
+import { unpricedText } from './shoppingSpent';
 import { expectedHeadroom } from './budgetCopy';
 import { stillEstimated } from './hostSpending';
 import { formatCurrency, roundCurrency } from './currency';
@@ -65,6 +66,18 @@ const estMark = (total, estimated) => {
   return e >= t ? ' (est.)' : ` (${fmt(e)} est.)`;
 };
 
+// "$52 paid, $900 booked but not paid, $301 planned" — the plan's total by what
+// each part is (owner 12/26/2026). A stay only chosen, or a crab order, is not
+// booked: it stays planned. A zero part is left out; the parts add to the total.
+const planParts = (spend, expected) => {
+  const paid = Math.min(expected, Math.max(0, roundCurrency(num(spend.spent))));
+  const notBooked = (spend.categories || []).reduce((s, c) => s + num(c && c.notBooked), 0);
+  const booked = Math.max(0, roundCurrency(Math.min(expected, num(spend.committed) - notBooked) - paid));
+  const planned = Math.max(0, roundCurrency(expected - paid - booked));
+  if (!paid && !booked) return ', all of it planned';
+  return ': ' + [[paid, 'paid'], [booked, 'booked but not paid'], [planned, 'planned']].filter(([n]) => n > 0).map(([n, w]) => `${fmt(n)} ${w}`).join(', ');
+};
+
 /**
  * → null when the plan is not expected over a set budget; otherwise
  * { over, expected, budget, spent, sentence, head, figures, legend,
@@ -97,11 +110,11 @@ export function budgetOverPanel({ planned, spend } = {}) {
   return {
     over: -left, expected, budget, spent,
     sentence: `The plan is expected to cost ${fmt(expected)}${estMark(expected, spend.expectedEstimated)}. Your budget is ${fmt(budget)}.`,
-    // Plain words for the "($160 est.)" mark (owner 12/11: "unclear — $ not shown").
-    plain: `Your plan adds up to ${fmt(expected)}${(() => { const e = num(spend.expectedEstimated); return e > 0 ? (e >= expected ? ', all of it estimated' : ` — ${fmt(e)} of that is estimated`) : ''; })()}. Your budget is ${fmt(budget)}.`,
+    // Plain words (owner 12/11: "unclear — $ not shown"; the paid / booked / planned words approved 12/26/2026).
+    plain: `Your plan adds up to ${fmt(expected)}${planParts(spend, expected)}.${num(spend.unpricedItems) > 0 ? ` ${unpricedText(spend.unpricedItems)}.` : ''} Your budget is ${fmt(budget)}.`,
     head: `${fmt(-left)} over, expected`,
     figures: `Expected ${fmt(expected)} / Budget ${fmt(budget)}`,
-    legend: `${fmt(spent)} bought so far${estMark(spent, spend.spentEstimated)}`,
+    legend: `${fmt(spent)} bought so far`,
     // The tick is the budget, said as hers (budget audit class G, 12/5/2026):
     // "budget line" also named a row she entered on Your money.
     tick: 'your budget',

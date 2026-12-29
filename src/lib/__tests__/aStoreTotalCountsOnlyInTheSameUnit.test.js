@@ -77,11 +77,12 @@ describe('shoppingBar', () => {
 });
 
 describe('shoppingSpent with store totals', () => {
-  test('a bought line at its store total counts the store total; without one, nothing changes', () => {
+  // Ruling 12/16/2026: a store total is not a price she paid, so it is planned, never spent.
+  test('a bought line with no price she paid is unpriced, planned at its store total when there is one', () => {
     const ev = { foodGot: { wings: true } };
     const pl = { list: [wings, chips] };
-    expect(shoppingSpent(ev, pl).total).toBe(48);
-    expect(shoppingSpent(ev, pl, { storeTotals: { wings: 40 } }).total).toBe(40);
+    expect(shoppingSpent(ev, pl)).toMatchObject({ total: 0, unpriced: 1, unpricedPlanned: 48 });
+    expect(shoppingSpent(ev, pl, { storeTotals: { wings: 40 } })).toMatchObject({ total: 0, unpriced: 1, unpricedPlanned: 40 });
     expect(shoppingSpent(ev, pl, { storeTotals: { wings: 40 } }).toBuy).toBe(11);
   });
 });

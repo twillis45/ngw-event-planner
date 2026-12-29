@@ -1,7 +1,7 @@
 import { answerPlanQuestion } from '../askPlan';
 
 const CTX = {
-  money: { planned: 5000, committed: 3250, spent: 2568, spentEstimated: 900 },
+  money: { planned: 5000, committed: 3250, spent: 2568, unpricedItems: 2, unpricedPlanned: 900 },
   foodPlan: { foodLow: 800, foodHigh: 1100, perHeadLow: 32, perHeadHigh: 44, guests: 25 },
   guests: 25,
   guestBand: 'planned around · likely 21–26 on the day',
@@ -51,10 +51,11 @@ describe('answerPlanQuestion — deterministic, honest, sourced', () => {
     expect(r.matched).toBe(false);
   });
 
-  test('spend so far reads money.spent and flags the estimated part', () => {
+  test('spend so far reads money.spent and counts what has no price', () => {
     const r = answerPlanQuestion('how much have I spent?', CTX);
     expect(r.answer).toMatch(/\$2,568/);
-    expect(r.basis.join(' ')).toMatch(/\$900/);
+    expect(r.answer).toContain('2 prices to add ($900 planned).');
+    expect(r.basis).toEqual(['Only prices you enter count as spent. Add what you paid and this updates.']);
   });
 
   test('food cost gives the range; per-person gives the per-head band', () => {
@@ -93,7 +94,7 @@ describe('answerPlanQuestion — deterministic, honest, sourced', () => {
 // Run 2 (11/6/2026): R2-17 crab copy on a game night; R2-18 Ask compared
 // against `committed` ($255) while Home and Money showed the expected total ($285).
 describe('one figure for what the plan costs, in words true to any event', () => {
-  const GAME = { money: { planned: 0, expected: 285, committed: 255, spent: 0, spentEstimated: 255 }, guests: 10, eventName: 'Vida’s Game Night' };
+  const GAME = { money: { planned: 0, expected: 285, committed: 255, spent: 0, unpricedPlanned: 255 }, guests: 10, eventName: 'Vida’s Game Night' };
   test('"will $270 cover it?" answers against the expected total Home shows', () => {
     const r = answerPlanQuestion('will $270 cover it?', GAME);
     expect(r.answer).toMatch(/short/);
@@ -109,7 +110,7 @@ describe('one figure for what the plan costs, in words true to any event', () =>
 // matcher and fell to the broader look. Over/under with no amount is a money
 // question the plan can answer directly.
 describe('over / under budget with no amount', () => {
-  const OVER = { money: { planned: 3000, committed: 3392, spent: 0, spentEstimated: 400 }, eventName: 'Pool Party' };
+  const OVER = { money: { planned: 3000, committed: 3392, spent: 0, unpricedPlanned: 400 }, eventName: 'Pool Party' };
   test('"how much am I over budget" answers the overage, routed to budget', () => {
     const r = answerPlanQuestion('How much am I over budget', OVER);
     expect(r.matched).toBe(true);

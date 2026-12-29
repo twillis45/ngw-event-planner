@@ -16,6 +16,8 @@
 // passes the store totals it has: `storeTotalsOf(list, layerOf)`. With none,
 // every figure here is exactly lib/shoppingSpent's. PURE.
 
+import { shoppingLineIsFirm, pricedInItsDish } from './shoppingSpent';
+
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const cents = (n) => Math.max(0, Math.round(n * 100) / 100);
 
@@ -105,28 +107,26 @@ export function walkInRange(lines, event, storeTotals) {
 }
 
 /**
- * The bottom bar: what is paid (typed by her), what is still an estimate
- * (bought at an estimate, plus everything still to buy, each by the rule), and
+ * The bottom bar: what is paid (typed by her), what is still estimated (ticked
+ * with no price, plus everything still to buy), how many ticked are unpriced, and
  * the plan (the list as the plan priced it: estimates only, no store, nothing
- * typed). "$8.47 paid · about $136 still estimated", and at the end
- * "… estimated / plan $166".
+ * typed). "$8.47 paid · about $136 still estimated", then "3 prices to add" (owner 12/26/2026).
  */
 export function shoppingBar(event, plan, storeTotals) {
   const list = plan && Array.isArray(plan.list) ? plan.list : [];
   const got = (event && event.foodGot) || {};
-  const real = (event && event.foodReal) || {};
-  let paid = 0; let estimated = 0; let planned = 0; let bought = 0; let lines = 0;
+  let paid = 0; let estimated = 0; let planned = 0; let bought = 0; let lines = 0; let unpriced = 0;
   for (const it of list) {
     if (!countsOnList(it)) continue;
     lines += 1;
-    const typed = it.added || (it.locked != null && real[it.id] === true);
+    const typed = shoppingLineIsFirm(it, event);
     const f = lineFigure(it, storeTotals);
     if (got[it.id]) bought += 1;
-    if (got[it.id] && typed) paid += f.count; else estimated += f.count;
+    if (got[it.id] && typed) paid += f.count; else { estimated += f.count; if (got[it.id] && !pricedInItsDish(it)) unpriced += 1; }
     // The plan's own figure: the estimate midpoint, or the cost of her own line.
     planned += it.added ? num(it.low) : lineFigure({ ...it, locked: null }, null).count;
   }
-  return { paid: cents(paid), estimated: cents(estimated), plan: cents(planned), bought, lines, allBought: lines > 0 && bought === lines };
+  return { paid: cents(paid), estimated: cents(estimated), plan: cents(planned), bought, lines, unpriced, allBought: lines > 0 && bought === lines };
 }
 
 /**
@@ -204,12 +204,14 @@ export function storeMathLine(L, opts) {
  * dish's estimate. Runs after splitBundles, so a shelf-price split wins.
  * Returns a new list; lines it split carry `bundleShare: true`.
  */
-export function shareBundles(list) {
+export function shareBundles(list, event) {
   const src = Array.isArray(list) ? list : [];
   const byId = new Map(src.filter(Boolean).map((it) => [it.id, it]));
   const patch = new Map();
   for (const dish of src) {
     if (!dish || !Array.isArray(dish.priceCovers) || !dish.priceCovers.length) continue;
+    // Owner 12/26 ("keep old saved prices"): an unmarked saved dish price still covers its parts.
+    if (event && dish.locked != null && !(event.foodLinePrice && event.foodLinePrice[dish.id])) continue;
     const members = [dish, ...dish.priceCovers.map((id) => byId.get(id))];
     if (members.some((m) => !m) || members.some((m) => m.shelfShare)) continue;
     const units = new Set(members.map((m) => String(m.unit || '')));
@@ -232,4 +234,27 @@ export function shareBundles(list) {
     if (Array.isArray(out.priceCovers)) { delete out.priceCovers; out.priceNote = null; }
     return out;
   });
+}
+
+// ONE LIST (owner 12/10 "stop bundling", restated 12/26): under the preview
+// look (?neu=1) every part is its own line, on the list AND in Your money. The
+// shell says so once; lib/playbooks' playbookFoodPlan is the one reader.
+let separate = false;
+export const setSeparatePrices = (on) => { separate = !!on; };
+export const separatePrices = () => separate;
+
+/**
+ * KEEP OLD SAVED PRICES (owner 12/26). The one mark for a price written from
+ * now on, on the separate list: event.foodLinePrice[id]. Called at the shell's
+ * one write path. A marked dish price covers only its own line; an unmarked one
+ * keeps covering its parts, so no saved plan's totals move. A write of a price
+ * carries foodReal; a changed amount re-scaling a saved price does not, and an
+ * Undo hands foodLinePrice back itself.
+ */
+export function markNewPrices(event, patch) {
+  if (!separate || !patch || !patch.foodLocked || !patch.foodReal || 'foodLinePrice' in patch) return patch;
+  const was = (event && event.foodLocked) || {}; const wasReal = (event && event.foodReal) || {};
+  const ids = Object.keys(patch.foodLocked).filter((id) => patch.foodLocked[id] !== was[id] || patch.foodReal[id] !== wasReal[id]);
+  if (!ids.length) return patch;
+  return { ...patch, foodLinePrice: { ...((event && event.foodLinePrice) || {}), ...Object.fromEntries(ids.map((id) => [id, true])) } };
 }
