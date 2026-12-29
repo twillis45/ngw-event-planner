@@ -47,7 +47,8 @@ describe('dayOfTickEdit', () => {
 describe('cuesDoneEdit', () => {
   test('one or many steps done, on the same rosDone ledger', () => {
     const ed = cuesDoneEdit({ ...TG, rosDone: { a: true } }, ['b', 'c']);
-    expect(ed.patch).toEqual({ rosDone: { a: true, b: true, c: true } });
+    const said = { basis: 'host_claim', at: expect.any(String) };
+    expect(ed.patch).toEqual({ rosDone: { a: true, b: true, c: true }, statusBasis: { 'rosDone:b': said, 'rosDone:c': said } });
     expect(ed.msg).toBe('2 steps marked done.');
     expect(cuesDoneEdit(TG, ['b'], 'Done: baste').msg).toBe('Done: baste');
     expect(cuesDoneEdit(TG, [])).toBe(null);

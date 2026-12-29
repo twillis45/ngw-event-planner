@@ -86,7 +86,7 @@ test('reaching guests writes it on each, stamps the first send, and keeps what w
 test('sent another way: the first send is stamped and what went out kept; a copy is not a send', () => {
   const snap = { body: 'b' };
   // "Another way" is the host's word: it says so (theInviteSaysHowItWentOut, 12/1/2026).
-  expect(inviteSentFields(ev, 'other', snap, 'now')).toEqual({ invitesSentAt: 'now', invitesSentVia: 'marked', invitesSentMessage: snap });
+  expect(inviteSentFields(ev, 'other', snap, 'now')).toEqual({ invitesSentAt: 'now', invitesSentVia: 'marked', invitesSentMessage: snap, statusBasis: { 'invite:event': { basis: 'host_claim', at: 'now' } } });
   expect(inviteSentFields({ ...ev, invitesSentAt: 'earlier' }, 'other', snap, 'now')).toEqual({ invitesSentMessage: snap });
   expect(inviteSentFields(ev, 'copy', snap, 'now')).toEqual({});
 });

@@ -13,6 +13,7 @@ import { NOT_SAVED_PHRASE } from '../guestsKit/linkNotReady';
 import { commApi } from './commApi';
 import { publicAppUrl } from './publicAppUrl';
 import { markInvited } from './inviteBatch';
+import { settleClaim, STATUS_BASIS_FIELD } from './statusBasis';
 import { markNudged } from './replyNudge';
 import { messageEmailResult } from './appEmail';
 import { isSendGated, GATE_RETRYABLE } from './sendGated';
@@ -107,6 +108,18 @@ const touched = (guests, reached) => {
   return new Map((guests || []).filter((g) => g && ids.has(g.id)).map((g) => [g.id, g]));
 };
 
+// WHAT THE FIRST SEND RESTS ON (38 S5), stored in the same patch. "delivered" only means the server took it: inferred,
+// never act or evidence. A shared link or her own mark is her word. A later send records nothing.
+const firstSend = (event, via, at) => settleClaim(event, 'invite', at, via === 'delivered' ? 'inferred' : 'host_claim', undefined,
+  { at, valuePatch: { invitesSentAt: at, invitesSentVia: via } });
+// Undo of the first send: the invite's earlier basis back (or none), every other entry as it is now.
+const basisBack = (current, before) => {
+  const map = { ...(current[STATUS_BASIS_FIELD] || {}) };
+  const was = (before[STATUS_BASIS_FIELD] || {})['invite:event'];
+  if (was) map['invite:event'] = was; else delete map['invite:event'];
+  return { [STATUS_BASIS_FIELD]: map };
+};
+
 /**
  * Guests the invite reached, by email or text: on each guest, the first send's
  * date, and what went out. `undo(current)` is the patch that takes this mark
@@ -120,13 +133,13 @@ export function invitesReachedEdit(event, reached, via, at, snapshot) {
   const first = !ev.invitesSentAt;
   const patch = {
     guests: markInvited(ev.guests || [], reached, via, at),
-    ...(first ? { invitesSentAt: at, invitesSentVia: 'delivered' } : {}),
+    ...(first ? firstSend(ev, 'delivered', at) : {}),
     ...(reached && reached.length ? { invitesSentMessage: snapshot } : {}),
   };
   const undo = (current) => {
     const cur = current || {};
     const back = { guests: restoreGuestFields(cur.guests, was, ['invitedAt', 'invitedVia']) };
-    if (first && cur.invitesSentAt === at) Object.assign(back, { invitesSentAt: null, invitesSentVia: null });
+    if (first && cur.invitesSentAt === at) Object.assign(back, { invitesSentAt: null, invitesSentVia: null }, basisBack(cur, ev));
     if ('invitesSentMessage' in patch && JSON.stringify(cur.invitesSentMessage) === JSON.stringify(snapshot)) back.invitesSentMessage = ev.invitesSentMessage ?? null;
     // The one undo path counts it back (coordinator ruling, 12/4/2026).
     trackInviteSentUndone(via, (reached || []).length);
@@ -145,7 +158,7 @@ export function inviteSentFields(event, channel, snapshot, at) {
   // "Another way" is the host's word that it went out; Share, Text, WhatsApp
   // and a post put the reply link in front of guests.
   const via = channel === 'other' ? 'marked' : 'link';
-  return { ...((event && event.invitesSentAt) ? {} : { invitesSentAt: at, invitesSentVia: via }), invitesSentMessage: snapshot };
+  return { ...((event && event.invitesSentAt) ? {} : firstSend(event, via, at)), invitesSentMessage: snapshot };
 }
 
 /**
@@ -188,12 +201,12 @@ export function nudgedEdit(event, reached, via, at) {
 
 /** A completed share of the reply link is the invite going out; the first share's date stays. */
 export function linkSharedFields(event, at) {
-  return (event && event.invitesSentAt) ? {} : { invitesSentAt: at, invitesSentVia: 'link' };
+  return (event && event.invitesSentAt) ? {} : firstSend(event, 'link', at);
 }
 
 /** "I sent it" / "Mark it sent": the host's word, not a delivery. The first send's date stays. */
 export function markedSentFields(event, at) {
-  return (event && event.invitesSentAt) ? {} : { invitesSentAt: at, invitesSentVia: 'marked' };
+  return (event && event.invitesSentAt) ? {} : firstSend(event, 'marked', at);
 }
 
 // HOW THE INVITE WENT OUT (owner, 12/1/2026: "Your invite · Sent" with no one

@@ -24,7 +24,7 @@ import ContactLink from './ContactLink.jsx';
 import { ASK_COMPACT, CtaRow, Eyebrow, Grounding } from './parity/askKit';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { SCHEDULE_WORD, THE_SCHEDULE } from '@app/lib/scheduleWords';
-import { addMomentEdit, dayOfList, dayOfTickEdit, editWithinRun, vendorArrivalEdit } from '@app/lib/dayOfEdits';
+import { addMomentEdit, dayOfList, dayOfTickEdit, editWithinRun, rosDoneEdit, vendorArrivalEdit } from '@app/lib/dayOfEdits';
 import { coversWithWord } from '@app/lib/confirmedCovers';
 import { dayOfHero } from '@app/lib/dayOfHero';
 import { draftHelperBrief, draftParkingInstructions } from '@app/lib/doItForMe';
@@ -519,7 +519,7 @@ export default function DayPage(props) {
   // Done acts on the moment that is on: the key, the Return key and the board's key all write this one thing.
   const markNowDone = () => {
     if (nowCue && nowCue.id) {
-      patchEvent({ rosDone: { ...(event.rosDone || {}), [nowCue.id]: true } }, null);
+      patchEvent(rosDoneEdit(event, [nowCue.id]), null);
       announce('Marked done: ' + (nowCue.segment || 'this step') + '.');
       if (!solemn && openCues.length === 1) feedback('magic');
     }
@@ -528,7 +528,7 @@ export default function DayPage(props) {
   // The board's own Done: the moment it shows as next, which is not always the one the clock is on.
   const markDone = (cue) => {
     if (!cue || !cue.id) return;
-    patchEvent({ rosDone: { ...(event.rosDone || {}), [cue.id]: true } }, null);
+    patchEvent(rosDoneEdit(event, [cue.id]), null);
     announce('Marked done: ' + (cue.segment || 'this step') + '.');
     if (!solemn && openCues.length === 1) feedback('magic');
   };
@@ -886,7 +886,7 @@ export default function DayPage(props) {
                     // Same single-truth write as ever: per-cue rosDone only; the
                     // NOW cue re-derives, so this IS the advance.
                     if (nowCue.id) {
-                      patchEvent({ rosDone: { ...(event.rosDone || {}), [nowCue.id]: true } }, null);
+                      patchEvent(rosDoneEdit(event, [nowCue.id]), null);
                       if (!solemn && openCues.length === 1) feedback('magic');
                     }
                   }}>
@@ -919,7 +919,7 @@ export default function DayPage(props) {
                       // NOW card alone can't reach a cue whose time already passed.
                       <button className={'then-row' + (behind ? ' is-behind' : i === 0 ? ' is-next' : '')} key={r.id || i}
                         style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', borderBottom: '1px solid var(--carbon-line)', color: 'inherit', font: 'inherit', cursor: 'pointer' }}
-                        onClick={() => { if (r.id) patchEvent({ rosDone: { ...(event.rosDone || {}), [r.id]: true } }, 'Recorded: ' + String(r.segment || '').slice(0, 44) + '…'); }}>
+                        onClick={() => { if (r.id) patchEvent(rosDoneEdit(event, [r.id]), 'Recorded: ' + String(r.segment || '').slice(0, 44) + '…'); }}>
                         <span className="dot" aria-hidden="true" />
                         <span className="d" style={behind ? { color: 'var(--warn)', fontWeight: 800 } : i === 0 ? { color: 'var(--steel-soft)', fontWeight: 800 } : undefined}>
                           {behind ? 'Behind · ' + fmt12h(r.time || '') : i === 0 ? 'Next · ' + fmt12h(r.time || '') : fmt12h(r.time)}
@@ -1448,7 +1448,7 @@ export default function DayPage(props) {
                           const cue = cur;
                           // DAY-OF ONLY: write the per-cue done flag (event.rosDone; effectiveRos overlays it).
                           if (days === 0 && cue && cue.id) {
-                            patchEvent({ rosDone: { ...(event.rosDone || {}), [cue.id]: true } }, null);
+                            patchEvent(rosDoneEdit(event, [cue.id]), null);
                             if (!solemn && dayIdx === ros.length - 1) feedback('magic');
                           } else {
                             feedback(!solemn && dayIdx === ros.length - 1 ? 'magic' : 'act');
@@ -1503,7 +1503,7 @@ export default function DayPage(props) {
                           <button key={c.id} className={'then-row' + (done[c.id] ? ' is-done' : '')}
                             style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', borderBottom: '1px solid var(--carbon-line)', color: 'inherit', font: 'inherit', cursor: 'pointer' }}
                             aria-pressed={!!done[c.id]}
-                            onClick={() => patchEvent({ rosDone: { ...done, [c.id]: !done[c.id] }, ...(done[c.id] ? {} : { rosTicks: { ...(event.rosTicks || {}), [c.id]: ((event.rosTicks || {})[c.id] || 0) + 1 } }) },
+                            onClick={() => patchEvent({ ...rosDoneEdit(event, [c.id], !done[c.id]), ...(done[c.id] ? {} : { rosTicks: { ...(event.rosTicks || {}), [c.id]: ((event.rosTicks || {})[c.id] || 0) + 1 } }) },
                               done[c.id] ? null : 'Handled: ' + String(c.segment || '').slice(0, 46) + '…')}>
                             <span className="dot" aria-hidden="true" />
                             <span className="d" style={{ minWidth: 54, color: 'var(--carbon-muted)' }}>ongoing</span>

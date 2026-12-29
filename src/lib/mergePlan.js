@@ -75,7 +75,7 @@ const isCheck = (path) => (path.length === 2 && CHECK_MAPS.includes(path[0]))
   || (path.length === 3 && path[0] === 'timeline' && path[2] === 'done');
 const isReply = (path) => path.length === 3 && path[0] === 'guests' && REPLY_FIELDS.includes(path[2]);
 function collide(path, cx) {
-  if (RECOMPUTED.includes(path[0])) return;
+  if (RECOMPUTED.includes(path[0]) || path[0] === 'statusBasis') return;   // a basis is bookkeeping beside a value: the value says it
   const p = path.join('.');
   if (!cx.collisions.includes(p)) cx.collisions.push(p);
 }

@@ -19,6 +19,7 @@ import { parseMin } from './dayAlerts';
 import { clock12 } from './clock';
 import { buildMomentSegment } from './momentLibrary';
 import { isVendorBooked, isHiredVendor } from './workstreams';
+import { settleClaim, STATUS_BASIS_FIELD } from './statusBasis';
 
 /** Today's schedule: the effective run of show; mid-trip, day K's rows only
  *  (dayless rows count as day 1). Done is read from event.rosDone. */
@@ -80,13 +81,22 @@ export function dayOfTickEdit(event, key, label) {
   return { patch: { safetyChecked: next }, msg: (on ? 'Confirmed: ' : 'Reopened: ') + String(item ? item.label : key).slice(0, 48) };
 }
 
+/** THE ONE rosDone WRITE (38 S5): a tick is her word, stored beside it (lib/statusBasis settleClaim); an untick takes
+ *  that row's basis out with it. Each id is settled on the one before, so no tick drops another's. */
+export function rosDoneEdit(event, ids, on = true) {
+  return ids.reduce((out, id) => {
+    const fact = 'rosDone:' + id;
+    const patch = settleClaim({ ...event, ...out }, fact, on, 'host_claim');
+    if (!on) delete patch[STATUS_BASIS_FIELD][fact];   // settleClaim built a fresh map
+    return { ...out, ...patch };
+  }, {});
+}
+
 /** Steps marked done on the rosDone ledger. null when there is nothing to mark. */
 export function cuesDoneEdit(event, ids, msg) {
-  const list = (ids || []).filter((id) => id != null);
+  const list = (ids || []).filter((id) => id != null && id !== '');
   if (!list.length) return null;
-  const done = { ...(event.rosDone || {}) };
-  list.forEach((id) => { done[id] = true; });
-  return { patch: { rosDone: done }, msg: msg || (list.length === 1 ? 'Step marked done.' : list.length + ' steps marked done.') };
+  return { patch: rosDoneEdit(event, list), msg: msg || (list.length === 1 ? 'Step marked done.' : list.length + ' steps marked done.') };
 }
 
 /** The first unchecked check, most important first (the list's own order). */

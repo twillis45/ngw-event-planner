@@ -158,7 +158,6 @@
   "src/lib/vendorQuestions.js": 17
  },
  "claimBasisProof": {
-  "rosDone @ hostv2/src/DayPage.jsx": 6,
   "shopGot @ hostv2/src/HostShellV2.jsx": 5,
   "shopSkip @ hostv2/src/HostShellV2.jsx": 4,
   "shopLocked @ hostv2/src/HostShellV2.jsx": 28,
@@ -195,7 +194,7 @@
   "shopSkip @ src/lib/foodBringing.js": 2,
   "guestTold @ src/lib/guestEdits.js": 2,
   "sendLedger @ src/lib/helperJob.js": 1,
-  "invite @ src/lib/inviteSend.js": 13,
+  "invite @ src/lib/inviteSend.js": 7,
   "decision @ src/lib/knownFacts.js": 1,
   "shopLocked @ src/lib/mergePlan.js": 8,
   "shopLocked @ src/lib/shoppingSpent.js": 12,

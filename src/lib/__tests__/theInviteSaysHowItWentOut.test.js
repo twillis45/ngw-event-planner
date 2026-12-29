@@ -11,6 +11,7 @@ const { inviteSentLabel, guestPath, guestPathState } = require('../guestPath');
 
 const AT = '2026-12-01T10:00:00.000Z';
 const EV = { id: 'ev', guestCount: 12, guestMode: 'list', plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', rsvpDeadline: '2026-12-26', guests: [] };
+const said = { 'invite:event': { basis: 'host_claim', at: AT } };
 const G = [{ id: 'g1', name: 'Rosa Lane', email: 'rosa@example.com' }, { id: 'g2', name: 'Sam Ortiz', phone: '555-010-2211' }];
 
 describe('each writer records how the invite went out', () => {
@@ -29,10 +30,10 @@ describe('each writer records how the invite went out', () => {
     expect(inviteSentFields(EV, 'copy', { at: AT }, AT)).toEqual({});
   });
   test('a completed share of the reply link: the link went out', () => {
-    expect(linkSharedFields(EV, AT)).toEqual({ invitesSentAt: AT, invitesSentVia: 'link' });
+    expect(linkSharedFields(EV, AT)).toEqual({ invitesSentAt: AT, invitesSentVia: 'link', statusBasis: said });
   });
   test('"I sent it" / "Mark it sent": marked', () => {
-    expect(markedSentFields(EV, AT)).toEqual({ invitesSentAt: AT, invitesSentVia: 'marked' });
+    expect(markedSentFields(EV, AT)).toEqual({ invitesSentAt: AT, invitesSentVia: 'marked', statusBasis: said });
   });
   test('the first send stays the first: a later one writes nothing', () => {
     const out = { ...EV, invitesSentAt: AT, invitesSentVia: 'marked' };

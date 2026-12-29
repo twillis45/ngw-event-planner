@@ -143,7 +143,7 @@ describe('the More section', () => {
   });
   test('a completed share is the invite going out; a second keeps the first date', () => {
     // It says how it went out (theInviteSaysHowItWentOut, 12/1/2026): the link.
-    expect(linkSharedFields({}, 'now')).toEqual({ invitesSentAt: 'now', invitesSentVia: 'link' });
+    expect(linkSharedFields({}, 'now')).toEqual({ invitesSentAt: 'now', invitesSentVia: 'link', statusBasis: { 'invite:event': { basis: 'host_claim', at: 'now' } } });
     expect(linkSharedFields({ invitesSentAt: 'earlier' }, 'now')).toEqual({});
   });
 });

@@ -3,6 +3,7 @@ import { answerList } from './decisionType';
 import { dietChoicesOffered } from './stayTypes';
 import { ALLERGY_OPTIONS } from './dietOptions';
 import { splitList } from './splitList';
+import { settleClaim } from './statusBasis';
 // ─── THIRTEEN STEPPERS, OR TWO AND A DOOR ────────────────────────────────────
 //
 // The same dietary control renders on two surfaces, and until now they disagreed
@@ -402,19 +403,20 @@ export function unnotedGuestNeeds(event, kind) {
 // never the reverse); `allergiesNoted` is the allergies' own. Each patch records, in the one `dietaryNotedTags` list, the
 // guest-reported needs of ITS kind it covered and keeps what the other word recorded; neither covers the other's.
 // One writer of the list (kind: 'diets' | 'allergies' | undefined = every kind guests reported), so the three patches below
-// state the flag they set and nothing else.
-const _noted = (event, kind, flag) => {
+// state the flag they set and nothing else. A flag is her word, stored with it (38 S5): `fact` names the one it settles.
+const _noted = (event, kind, flag, fact) => {
   const guest = guestNeedCounts(event);
   const mine = Object.keys(guest).filter((k) => guest[k] > 0 && (!kind || (kind === 'diets' ? !isAllergyTag(k) : isAllergyTag(k))));
   const kept = (Array.isArray(event && event.dietaryNotedTags) ? event.dietaryNotedTags : []);
-  return { ...flag, dietaryNotedTags: [...new Set([...kept, ...mine])] };
+  const said = fact ? settleClaim(event, fact, true, 'host_claim', undefined, { valuePatch: { [fact]: flag[fact] } }) : {};
+  return { ...flag, ...said, dietaryNotedTags: [...new Set([...kept, ...mine])] };
 };
 /** The patch the diets' "That's everyone — noted" writes: the diets are noted, the allergies are not, and a guest's allergy is not recorded as seen. */
-export const notedDietsPatch = (event) => _noted(event, 'diets', { dietaryNoted: true });
+export const notedDietsPatch = (event) => _noted(event, 'diets', { dietaryNoted: true }, 'dietaryNoted');
 /** The patch the reopen card's "Noted" writes: the needs guests reported are seen. It records them and sets neither word. */
 export const notedRepliesPatch = (event) => _noted(event, undefined, null);
 /** The patch the Allergies' own explicit answer writes ("Nobody has an allergy"): the allergies are noted, the diets are not. */
-export const notedAllergiesPatch = (event) => _noted(event, 'allergies', { allergiesNoted: true, allergiesAskAgain: false });
+export const notedAllergiesPatch = (event) => _noted(event, 'allergies', { allergiesNoted: true, allergiesAskAgain: false }, 'allergiesNoted');
 
 /**
  * How the dietary steppers should be laid out for THIS event.
