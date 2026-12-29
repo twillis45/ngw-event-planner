@@ -249,7 +249,20 @@
    "guests": []
   },
   "expect": {
-   "Other allergy: ?allergy": 2
+   "Other allergy: ?allergy": 2,
+   "Other allergy: ?note": 1
+  }
+ },
+ {
+  "id": "a-host-typed-count-naming-only-mustard-is-a-note",
+  "event": {
+   "dietCounts": {
+    "Mustard": 2
+   },
+   "guests": []
+  },
+  "expect": {
+   "Other allergy: ?note": 2
   }
  }
 ]

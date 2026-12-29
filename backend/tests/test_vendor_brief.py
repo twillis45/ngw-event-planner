@@ -223,7 +223,7 @@ def test_public_resolve_carries_host_name_headcount_and_day_of_contact(monkeypat
     brief = r.json()["brief"]
     assert brief["hostName"] == "Vida Reyes"
     assert brief["guestCount"] == 40
-    assert brief["dietCounts"] == {"Vegetarian": 3, "Nut allergy": 1}
+    assert brief["dietCounts"] == {"Vegetarian": 3, "Nut allergy": 1, "Other allergy: ?note": 1}   # a count, never her words
     assert brief["briefContactName"] == "Sam Ortiz"
     assert brief["briefContactPhone"] == "(555) 010-2000"
     # numbers only: no guest, no guest contact, no free-text diet key

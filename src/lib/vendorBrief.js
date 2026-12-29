@@ -72,8 +72,8 @@ export function dietParts(dietCounts, asker = 'the host') {
   const parts = DIET_TAGS.filter((tag) => count(tag) > 0).map((tag) => `${count(tag)} ${tagWord(tag)}`);
   for (const k of Object.keys(dc).filter((key) => key.startsWith(BRIEF_OTHER) && count(key) > 0)) {
     const n = count(k);
-    if (k === BRIEF_ASK) parts.push(`${n} other ${n > 1 ? 'allergies' : 'allergy'}, ask ${asker}`);
-    else if (k === BRIEF_NOTE) parts.push(`${n} dietary ${n > 1 ? 'notes' : 'note'}, ask ${asker}`);
+    if (k === BRIEF_ASK) parts.push(`ask ${asker} about ${n} other ${n > 1 ? 'allergies' : 'allergy'}`);
+    else if (k === BRIEF_NOTE) parts.push(`ask ${asker} about ${n} food ${n > 1 ? 'notes' : 'note'}`);
     else if (k === CELIAC_TAG) parts.push(`${n} ${k.slice(BRIEF_OTHER.length)}`);
   }
   // The host's own tick has no number: she named it, nobody counted it.

@@ -403,7 +403,9 @@ export function briefAllergyExtras(event) {
   const counts = dietCountsFor(event);
   for (const [k, v] of Object.entries((event && event.dietCounts) || {})) {
     const w = normFull(k);
-    if (!DIET_TAGS.includes(k) && Number(v) > 0 && (allergyWordsIn(w) || namesAllergy(w))) add(BRIEF_ASK, Math.floor(Number(v)));
+    if (DIET_TAGS.includes(k) || !(Number(v) > 0)) continue;
+    if (allergyWordsIn(w) || namesAllergy(w)) add(BRIEF_ASK, Math.floor(Number(v)));
+    else if (dairyCtx(k) || !wholeUnderstood(k)) add(BRIEF_NOTE, Math.floor(Number(v)));   // hostAllergyNames' rule: "Mustard" alone
   }
   if (!(event && event.allergiesAskAgain)) {
     for (const c of allergyChoicesOf(event)) {
