@@ -2,8 +2,7 @@
    Chosen = pressed in + the blue ring (--neu-sel-glow-key), in tokens that already exist; every unselected option stays raised; no new color.
    The 3px left bar small keys wore (owner 12/16 and 12/19) is replaced by the ring (12/28).
      --neu-sel   the look a chosen control takes: --neu-sel-big (press + ring), or --neu-sel-track (ring on a flat face) for a key in a carved track.
-   A key in a set where SEVERAL can be chosen (data-pick-many) also draws its chosen label heavier; no key draws a check (owner 12/28). A radio
-   row's dot is its mark.
+   Every chosen button also draws its label heavier (owner 12/28); no key draws a check. A radio row's dot stays its mark.
    The rule below applies it by STATE, to any control that says it is selected (aria-pressed / aria-selected / aria-checked /
    aria-current, or a selected class or data attribute), so a new control gets it free and a hand-rolled box-shadow cannot
    leave a selected control looking like its neighbors (the playbooks' "What kind of stay?" keys were selected but not lit
@@ -35,8 +34,7 @@
      (none of which this rule matches) keep --neu-sel-glow. */
   --neu-sel-big: var(--neu-sel-glow-key), var(--neu-press);
   --neu-sel-track: var(--neu-sel-glow-key);
+  /* AND ITS LABEL IS HEAVIER, one-of-many and pick-several alike (owner 12/28/2026). A stroke on the letters takes no more room, so no neighbour
+     moves. No key draws a check; a pick-several set says "Pick all that apply" (pickAll.js). */
+  -webkit-text-stroke:var(--neu-sz-pickBold) currentColor;
 }
-
-/* PICK SEVERAL (owner 12/28/2026 ~6:20 PM, "remove the check"): the ring, and a heavier chosen label. The weight is a stroke on the letters, so it takes
-   no more room and no neighbour moves. The screen says "Pick all that apply" (pickAll.js). */
-[data-neu] [data-pick-many][aria-pressed="true"]{ -webkit-text-stroke:var(--neu-sz-pickBold) currentColor; }

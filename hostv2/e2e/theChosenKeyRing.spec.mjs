@@ -3,6 +3,7 @@
 // ("remove the check", ~6:20 PM): the ring and a heavier label that takes no more room, and the set says several can be picked.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 import { SEEDS } from './compactOptionsSeeds.mjs';
+import { bootSpace, openSpaceSheet } from './spaceSheetFixture.mjs';
 
 const open = async (page, width, theme) => {
   await page.setViewportSize({ width, height: width < 500 ? 844 : 834 });
@@ -43,6 +44,27 @@ for (const theme of ['light', 'dark']) for (const width of [390, 1194]) {
     expect(before.every((b) => b.includes(',true,')), 'no label is cut').toBe(true);
   });
 }
+// Owner 12/28: a ONE-OF-MANY button is heavier when chosen too, by the same stroke, and nothing moves. A place (the rail) is not.
+for (const theme of ['light', 'dark']) for (const width of [390, 1194]) {
+  test('a one-of-many key: heavier when chosen, nothing moves, ' + width + ' ' + theme, async ({ page }) => {
+    await bootSpace(page, { vp: { width, height: width < 500 ? 844 : 834 }, theme });
+    const sheet = await openSpaceSheet(page);
+    await sheet.locator('[data-about-toggle]').click();
+    const keys = sheet.locator('[data-indoor-outdoor]'), key = sheet.locator('[data-indoor-outdoor="indoor"]');
+    const stroke = () => keys.evaluateAll((els) => els.map((e) => [e.getAttribute('aria-pressed') === 'true', parseFloat(getComputedStyle(e).webkitTextStrokeWidth) > 0]));
+    const before = await boxes(keys);
+    await key.click();
+    await expect(key).toHaveAttribute('aria-pressed', 'true');
+    expect(await stroke(), '[chosen, heavier] for each key').toEqual([[true, true], [false, false], [false, false]]);
+    expect(await boxes(keys), 'no key moved or grew').toEqual(before);
+  });
+}
+test('the side rail\'s chosen place is not stroked', async ({ page }) => {
+  await bootSpace(page, { vp: { width: 1440, height: 900 }, theme: 'light' });
+  const on = page.locator('.srail .srail-place.on, .srail .srail-row.on').first();
+  await expect(on).toBeVisible();
+  expect(await on.evaluate((e) => getComputedStyle(e).webkitTextStrokeWidth)).toBe('0px');
+});
 test('each traveler list says several can be picked', async ({ page }) => {
   await open(page, 390, 'light');
   const t = page.locator('[data-traveler="0"]');

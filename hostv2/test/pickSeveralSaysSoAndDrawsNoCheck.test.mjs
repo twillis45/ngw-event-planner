@@ -20,10 +20,12 @@ describe('pick-several sets say so and draw no check', () => {
     expect(found).toEqual(SETS);
     expect(read('pickAll.js')).toContain("export const PICK_ALL = 'Pick all that apply';");
   });
-  it('no check and no reserved slot; the chosen label is heavier without growing', () => {
+  it('no check and no reserved slot; every chosen button (one-of-many too, owner 12/28) is heavier without growing', () => {
     const css = read('neu-selected.css');
     expect(css).not.toMatch(/\[data-pick-many\][^{]*::(before|after)/);
     expect(css).not.toMatch(/neu-sz-pick(Slot|End|At|W|H|Line)\b/);
-    expect(css).toMatch(/\[data-pick-many\]\[aria-pressed="true"\]\{ -webkit-text-stroke:var\(--neu-sz-pickBold\) currentColor; \}/);
+    // one declaration, inside the one selected recipe (so rail, Your plan and the tab pill, which it skips, keep their weight)
+    expect(css.match(/-webkit-text-stroke:/g)).toHaveLength(1);
+    expect(css).toMatch(/:not\(\.srail-place, \.srail-row, \.yp-row, \[data-sel-own\]\)\{[^}]*-webkit-text-stroke:var\(--neu-sz-pickBold\) currentColor;[^}]*\}/);
   });
 });
