@@ -29,20 +29,27 @@ afterEach(() => { act(() => root.unmount()); document.body.innerHTML = ''; });
 const EV = { id: 'e1', type: 'Game Night', name: 'Game night', date: '2027-06-12', guestCount: 8, guestCountSource: 'host' };
 
 describe('Gear says why nothing was added', () => {
-  it('"Add it" with nothing typed says to add it first, and writes nothing', () => {
+  // THE LINE IS IN THE SHEET, BESIDE THE FIELD (browser check 12/29/2026): as a toast it sat on the page behind the dimmed cover.
+  it('"Add it" with nothing typed says to add it first, in the sheet, and writes nothing', () => {
     const saved = mount(EV);
     click(document.querySelector('[data-borrowed-add]'));
     click(document.querySelector('[data-borrowed-add-save]'));
-    expect(saved).toEqual([{ msg: 'What was borrowed? Add it first.' }]);
+    const why = document.querySelector('[data-borrowed-form] [data-add-why]');
+    expect(why && why.textContent).toBe('What was borrowed? Add it first.');
+    expect(why.getAttribute('role')).toBe('alert');
+    expect(saved, 'no toast behind the cover, and nothing written').toEqual([]);
     expect(document.querySelector('[data-borrowed-form]'), 'the form stays open').not.toBeNull();
   });
-  it('a game already on the list says so, and writes nothing', () => {
+  it('a game already on the list says so beside the field, and writes nothing', () => {
     const key = playbookCapacity(EV).items.find(isGameLibrary).key;
     const saved = mount({ ...EV, gameLineup: [{ id: 'gm1', name: 'Codenames' }] }, { gearFocus: 'item:' + key });
     const box = document.querySelector('input[aria-label="Add a game you have"]');
     expect(box, 'the game library is open').not.toBeNull();
     box.value = 'codenames';
     act(() => { box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
-    expect(saved).toEqual([{ msg: 'That one’s already on your games.' }]);
+    const why = document.querySelector('[data-gear-item] [data-add-why]') || document.querySelector('[data-add-why]');
+    expect(why && why.textContent).toBe('That one’s already on your games.');
+    expect(why.previousElementSibling, 'right after the field').toBe(box);
+    expect(saved).toEqual([]);
   });
 });

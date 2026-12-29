@@ -35,6 +35,8 @@ import './helpers.css';
 export const SPACE_TITLE = 'Gear';
 const usd = (n) => formatCurrency(Math.round(Number(n) || 0));
 const cap = (t) => { const x = String(t || ''); return x ? x[0].toUpperCase() + x.slice(1) : x; };
+// The engine's "Have the" is written to stand before a name; Gear prints the verb on its own, so that one is left out.
+const verbAlone = (v) => (v === 'Have the' ? '' : cap(v));
 const firstOf = (name) => String(name || '').trim().split(/\s+/)[0] || 'They';
 const est = (r) => ((r.costLow || r.costHigh) ? moneyRange(r.costLow, r.costHigh, usd) + ' est.' : 'No price');
 
@@ -124,10 +126,12 @@ function ItemDetail({ r, raw, event, a, save }) {
   const [rentals, setRentals] = useState(false);
   useEffect(() => { setName(r.helper || ''); }, [r.helper]);
   const first = firstOf(r.helper);
-  const verb = cap(r.verb || 'Get');
+  const verb = verbAlone(r.verb || 'Get');
+  const after = (t) => (verb ? verb + ' · ' + t : cap(t));
+  const [gameWhy, setGameWhy] = useState('');
   const line = r.confirmed ? r.helper + ' is bringing it. It’s out of your money total.'
-    : (r.costLow || r.costHigh) ? verb + ' · about ' + moneyRange(r.costLow, r.costHigh, usd) + ' · our estimate, sized from your guest count.'
-      : verb + ' · no price: the app doesn’t guess one.';
+    : (r.costLow || r.costHigh) ? after('about ' + moneyRange(r.costLow, r.costHigh, usd) + ' · our estimate, sized from your guest count.')
+      : after('no price: the app doesn’t guess one.');
   const coverPatch = (h) => ({
     capacityHave: { ...(event.capacityHave || {}), [r.key]: h },
     capacityQty: { ...(event.capacityQty || {}), [r.key]: Math.max(0, r.need - h) },
@@ -178,14 +182,16 @@ function ItemDetail({ r, raw, event, a, save }) {
           </div>
         ) : null}
         <input className="gk-field" type="text" maxLength={GAME_NAME_MAX} placeholder="Add a game you have — e.g. Codenames" aria-label="Add a game you have"
+          onChange={() => setGameWhy('')}
           onKeyDown={(e) => {
             if (e.key !== 'Enter') return;
             const added = addGame(lineup, e.currentTarget.value);
-            if (!added.added) { if (added.reason === 'duplicate') save({ msg: 'That one’s already on your games.' }); return; }
+            if (!added.added) { if (added.reason === 'duplicate') setGameWhy('That one’s already on your games.'); return; }
             const left = Math.max(0, r.need - added.list.length);
             writeGames(added.list, added.list[added.list.length - 1].name + ' is on your games' + (left ? ' — ' + left + ' more to go.' : ' — the library is covered.'));
             e.currentTarget.value = '';
           }} />
+        {gameWhy ? <p className="fine" role="alert" data-add-why>{gameWhy}</p> : null}
       </>) : null}
       {r.remaining > 0 && linkList.length ? <Act k="rentals" title="Find rentals nearby" sub="and buy links" aria-expanded={rentals} onClick={() => setRentals((v) => !v)} /> : null}
       {rentals ? (
@@ -212,9 +218,10 @@ function LoanDetail({ r, event, save }) {
 function AddBorrowedSheet({ event, a, save, onDone }) {
   const [what, setWhat] = useState('');
   const [from, setFrom] = useState('');
+  const [why, setWhy] = useState('');   // said in the sheet, beside the field: a toast sits behind the sheet's cover
   const add = () => {
     const next = addBorrowed(event, what, from);
-    if (!next) { save({ msg: 'What was borrowed? Add it first.' }); return; }   // a msg with no patch is the shell's toast
+    if (!next) { setWhy('What was borrowed? Add it first.'); return; }
     save({ patch: { borrowed: next }, msg: what.trim() + ' is on the borrowed list.' });
     onDone();
   };
@@ -223,7 +230,8 @@ function AddBorrowedSheet({ event, a, save, onDone }) {
       <div className="grabber" aria-hidden="true" />
       <div className="sheethead"><h2>Add something borrowed</h2><button type="button" className="link" onClick={onDone}>Done</button></div>
       <form className="hp-form" data-borrowed-form onSubmit={(e) => { e.preventDefault(); add(); }}>
-        <label><span className="lbl">What</span><input className="gk-field" placeholder="Coffee urn" value={what} aria-label="What was borrowed" onChange={(e) => setWhat(e.target.value)} /></label>
+        <label><span className="lbl">What</span><input className="gk-field" placeholder="Coffee urn" value={what} aria-label="What was borrowed" onChange={(e) => { setWhat(e.target.value); setWhy(''); }} /></label>
+        {why ? <p className="fine" role="alert" data-add-why>{why}</p> : null}
         <div><span className="lbl">From whom</span>
           <BringerPicker {...whoProps(a.who, from)} onChange={setFrom} label="Borrowed from whom" textLabel="Borrowed from: name" placeholder="Aunt Rose" /></div>
         <button type="submit" className="primary" data-borrowed-add-save>Add it</button>
@@ -252,7 +260,7 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
   const names = Object.fromEntries(Object.values(rawOf).map((it) => [it.key, it.short || it.item]));
   const loans = borrowedList(event, names).rows;
   const item = (r) => ({ id: 'g:' + r.key, r, label: cap(r.label),
-    sub: r.helper && (r.confirmed || r.remaining > 0) ? r.helper : r.remaining === 0 ? '' : (r.verb ? cap(r.verb) + ' · ' : '') + 'Need ' + r.remaining,
+    sub: r.helper && (r.confirmed || r.remaining > 0) ? r.helper : r.remaining === 0 ? '' : (verbAlone(r.verb) ? verbAlone(r.verb) + ' · ' : '') + 'Need ' + r.remaining,
     val: r.confirmed ? helperWord('confirmed') : r.remaining === 0 ? 'Covered' : r.helper ? helperWord('assigned') : est(r),
     status: rowStatus({ settled: r.confirmed || r.remaining === 0 }) });   // settled is green (owner 11/24)
   const loan = (r) => ({ id: 'b:' + r.id, loan: r, label: cap(r.what), sub: r.from ? 'from ' + r.from : 'not sure who', val: r.returned ? 'Back' : 'Not back', status: rowStatus({ settled: !!r.returned }) });

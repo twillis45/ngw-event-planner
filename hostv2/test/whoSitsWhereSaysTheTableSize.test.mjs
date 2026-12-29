@@ -5,6 +5,7 @@ import { describe, test, expect } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import SeatingPartPage from '../src/SeatingPartPage.jsx';
+import { NeuBxSeats } from '../src/NeuBxB.jsx';
 import { buildSeatingPlan } from '@app/lib/seatingPlan';
 
 const EV = { id: 'e1', type: 'Cookout', name: 'Cookout', date: '2027-06-12', guestMode: 'count', guestEstimate: 15, guestCount: 15, guestCountSource: 'host', guests: [] };
@@ -29,5 +30,19 @@ describe('Who sits where says the table size beside the count', () => {
   });
   test('a buffet has no table line', () => {
     expect(line({ ...EV, type: 'Dinner Party', foodChoices: { format: 'Buffet' } })).toBe(null);
+  });
+});
+
+// The two-pane page (1100 and wider) with nobody named yet drew no size line at all (browser check 12/29/2026).
+describe('Who sits where on a wide screen, before anyone is named', () => {
+  test('the size line is there with the empty words', () => {
+    const event = { ...EV, type: 'Other' };
+    const html = renderToStaticMarkup(createElement(NeuBxSeats, {
+      event, sp: buildSeatingPlan(event), s: { confirmed: 0, seated: 0, unseated: 0 }, n: 2, a: {}, countWhy: '',
+      result: '15 guests · tables of 8 · 2 tables · our estimate', basis: 'default', save: () => {},
+      empty: { label: 'Seats', figure: 'No one to seat yet', sub: 'Add names.' },
+    }));
+    expect(html).toContain('No one to seat yet');
+    expect((/data-seat-result[^>]*>([^<]*)</.exec(html) || [])[1]).toBe('15 guests · tables of 8 · 2 tables · our estimate');
   });
 });

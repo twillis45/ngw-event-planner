@@ -217,7 +217,10 @@ export function NeuBxSeats({ event, sp, s, n, a, countWhy, result = null, basis,
         {done}
         {confirmed
           ? <NeuSeats sp={sp} n={n} a={a} countWhy={countWhy} result={result} basis={basis} confirmed={confirmed} pickId={pickId} setPickId={setPickId} />
-          : <p className="neu-af-fine" data-seat-empty>{empty.sub}</p>}
+          : (<>
+            {result && <p className="neu-af-fine" data-seat-result>{result}</p>}
+            <p className="neu-af-fine" data-seat-empty>{empty.sub}</p>
+          </>)}
         {spread ? <BxLit label="Spread everyone across tables" onClick={a.spread} data={{ 'data-bx-spread': '' }} /> : null}
       </BxPane>
       <BxPane id="floor" label="The floor plan">

@@ -1,7 +1,7 @@
 // ─── THE GEAR SCREEN (?neu=1; GEAR.md + WHO-GOT-IT.md items 6-7, owner approved 12/28/2026) ──────────────────────────────
 // "Space & gear" is now "Gear": what someone is bringing, what is still to get, what is covered, what was borrowed. A phone is a
 // list, then a sheet with Done; from 601 wide, two panes. The place moved to Venue (About the place). Made-up plans; nothing is sent.
-import { test, expect, openSectionByName } from './fixtures.mjs';
+import { test, expect, openSectionByName, partTitle } from './fixtures.mjs';
 import { bootSpace, PLAN, stored } from './spaceSheetFixture.mjs';
 
 const EV = PLAN({
@@ -71,7 +71,7 @@ test('a trip: Gear has no tables row or Your days row, and Your days is its own 
   await open(page, [390, 844], 'light', PLAN({ id: 'e2e-gear-trip', name: 'Lake week', type: 'Group Trip', date: '2027-01-08', endDate: '2027-01-11', venueKind: 'venue', venue: 'Lakeside Cabins' }));
   await expect(page.locator('[data-gear-tables]')).toHaveCount(0);
   await openSectionByName(page, 'Your days');
-  await expect(page.locator('[data-shell-main], main').first()).toContainText(/Day 1|Your days/);
+  await expect(partTitle(page)).toHaveText('Your days');
 });
 
 test('Venue: About the place holds indoors or outside, the destination switch and the rain plan', async ({ page }) => {

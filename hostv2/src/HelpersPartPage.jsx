@@ -28,6 +28,8 @@ import './helpers.css';
 export const HELPERS_TITLE = 'Helpers';
 const EMPTY_LINE = 'Nobody is helping yet. Add a name and the job; it lands on your checklist with their name.';
 const OWN_LINE = 'Helpers are your own. They aren’t guests and don’t need an account.';
+// A job reads with a capital wherever Helpers prints it, as Gear and the approved picture do (gear keys are stored in lower case).
+const cap = (t) => { const x = String(t || ''); return x ? x[0].toUpperCase() + x.slice(1) : x; };
 const firstOf = (name) => String(name || '').trim().split(/\s+/)[0] || 'They';
 
 /** The three groups a helper can stand in, from their one standing. */
@@ -53,7 +55,7 @@ function Avatar({ p }) {
 function PersonRow({ p, selected, onOpen }) {
   const st = p.standing;
   const val = st.id === 'partial' ? p.open.length + ' of ' + p.items.length + ' left' : st.id === 'said-yes' || st.id === 'brought' ? st.word : '';
-  const sub = p.items.map((i) => i.label).join(', ') + (p.guestId ? '' : ' · not a guest');
+  const sub = p.items.map((i) => cap(i.label)).join(', ') + (p.guestId ? '' : ' · not a guest');
   return (
     <button type="button" className="row gk-go hp-row" data-hp-person={p.id} data-standing={st.id} aria-current={selected ? 'true' : undefined} onClick={onOpen}>
       <Avatar p={p} />
@@ -155,7 +157,7 @@ function Detail({ p, event, a, onElse }) {
         {p.items.map((j) => (
           <div className="grp" key={j.itemType + ':' + j.itemId}>
             <button type="button" className="row gk-go" data-hp-job={j.itemId} onClick={() => a.helperGo(j.route)}>
-              <span className="nm">{j.label}{j.itemType === 'supply' ? <small>{SPACE_TITLE}</small> : null}</span><span className="val">{helperWord(j.status)}</span>
+              <span className="nm">{cap(j.label)}{j.itemType === 'supply' ? <small>{SPACE_TITLE}</small> : null}</span><span className="val">{helperWord(j.status)}</span>
               <Glyph name="chevron" size={12} />
             </button>
           </div>
@@ -187,7 +189,7 @@ function JobPicker({ label, jobs, value, onChange, ...rest }) {
   return (
     <select className="gk-field" aria-label={label} data-hp-jobpick value={value} onChange={(e) => onChange(e.target.value)} {...rest}>
       <option value="">Pick a job</option>
-      {groups.map(([head, l]) => <optgroup key={head} label={head}>{l.map((j) => <option key={j.id} value={j.kind + ':' + j.id}>{j.count ? j.label + ' · ' + j.count : j.label}</option>)}</optgroup>)}
+      {groups.map(([head, l]) => <optgroup key={head} label={head}>{l.map((j) => <option key={j.id} value={j.kind + ':' + j.id}>{j.count ? cap(j.label) + ' · ' + j.count : cap(j.label)}</option>)}</optgroup>)}
       <option value="else">Something else…</option>
     </select>
   );
