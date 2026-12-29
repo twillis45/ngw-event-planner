@@ -37,8 +37,7 @@ const HEADS = 'h1, h2, .shell-pane-t';
 
 for (const [look, q] of LOOKS) for (const size of SIZES) {
   const [w] = size; const tag = `${w}, ${look}`;
-  test(`Your plan is titled once, and offers Settings and help once — ${tag}`, async ({ page }, ti) => {
-    test.skip(ti.project.name !== 'desktop');
+  test(`Your plan is titled once, and offers Settings and help once — ${tag}`, async ({ page }) => {
     await boot(page, size, q);
     await go(page, 'plan');
     await expect(page.locator('[data-your-plan]')).toBeVisible();
@@ -48,16 +47,14 @@ for (const [look, q] of LOOKS) for (const size of SIZES) {
       expect(await seen(page, 'button', /stuck/), 'one Feeling stuck?').toHaveLength(1);
     }
   });
-  if (w >= 820) test(`the sidebar has one Settings and one Feeling stuck? — ${tag}`, async ({ page }, ti) => {
-    test.skip(ti.project.name !== 'desktop');
+  if (w >= 820) test(`the sidebar has one Settings and one Feeling stuck? — ${tag}`, async ({ page }) => {
     await boot(page, size, q);
     await openShellMenu(page);
     const rows = await page.locator('[data-shell-side] button').evaluateAll((bs) => bs.map((b) => (b.getAttribute('aria-label') || b.textContent || '').trim()));
     expect(rows.filter((t) => /settings/i.test(t)), 'one Settings').toHaveLength(1);
     expect(rows.filter((t) => /stuck/i.test(t)), 'one Feeling stuck?').toHaveLength(1);
   });
-  if (w >= 1024) test(`no menu button beside the sidebar — ${tag}`, async ({ page }, ti) => {
-    test.skip(ti.project.name !== 'desktop');
+  if (w >= 1024) test(`no menu button beside the sidebar — ${tag}`, async ({ page }) => {
     await boot(page, size, q);
     await expect(page.locator('[data-shell-side]')).toBeVisible();
     for (const id of ['next', 'plan', 'day', 'after']) {
