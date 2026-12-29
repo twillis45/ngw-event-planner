@@ -277,25 +277,29 @@ const G = {
   ),
   // The standalone cloud is drawn larger: alone in its box it must hold the
   // same visual weight as the sun beside it.
-  cloudy: <path d="M4.3 13.1h7.6a3.05 3.05 0 0 0 .4-6.07 4.45 4.45 0 0 0-8.6-.86A3.47 3.47 0 0 0 4.3 13.1z" />,
+  cloudy: <path className="wx-drift" d="M4.3 13.1h7.6a3.05 3.05 0 0 0 .4-6.07 4.45 4.45 0 0 0-8.6-.86A3.47 3.47 0 0 0 4.3 13.1z" />,
   // Fog: the cloud, with mist lying under it (three bare lines read as a
   // text-align control, not weather).
   fog: (
     <>
       <path d={CLOUD_UP} />
-      <path d="M2.6 12.2h10.8M4.6 14.6h6.8" />
+      <path className="wx-drift" d="M2.6 12.2h10.8M4.6 14.6h6.8" />
     </>
   ),
   drizzle: (
     <>
       <path d={CLOUD_UP} />
-      <path className="wx-fall" d="M5.4 12.2v.9M8 13.2v.9M10.6 12.2v.9" />
+      <path className="wx-fall" d="M5.4 12.2v.9" />
+      <path className="wx-fall wx-d2" d="M8 13.2v.9" />
+      <path className="wx-fall wx-d3" d="M10.6 12.2v.9" />
     </>
   ),
   rain: (
     <>
       <path d={CLOUD_UP} />
-      <path className="wx-fall" d="M5.6 11.6l-.9 2.6M8.4 11.6l-.9 2.6M11.2 11.6l-.9 2.6" />
+      <path className="wx-fall" d="M5.6 11.6l-.9 2.6" />
+      <path className="wx-fall wx-d2" d="M8.4 11.6l-.9 2.6" />
+      <path className="wx-fall wx-d3" d="M11.2 11.6l-.9 2.6" />
     </>
   ),
   storm: (
@@ -307,20 +311,24 @@ const G = {
   snow: (
     <>
       <path d={CLOUD_UP} />
-      <path className="wx-fall" d="M5.3 12h.01M8 12h.01M10.7 12h.01M6.65 14.4h.01M9.35 14.4h.01" />
+      <path className="wx-fall" d="M5.3 12h.01M6.65 14.4h.01" />
+      <path className="wx-fall wx-d2" d="M8 12h.01M9.35 14.4h.01" />
+      <path className="wx-fall wx-d3" d="M10.7 12h.01" />
     </>
   ),
   sleet: (
     <>
       <path d={CLOUD_UP} />
-      <path className="wx-fall" d="M5.6 11.6l-.7 2M10.1 11.6l-.7 2M7.9 12.6h.01M12.1 12.6h.01" />
+      <path className="wx-fall" d="M5.6 11.6l-.7 2" />
+      <path className="wx-fall wx-d2" d="M7.9 12.6h.01M10.1 11.6l-.7 2" />
+      <path className="wx-fall wx-d3" d="M12.1 12.6h.01" />
     </>
   ),
   wind: (
     <>
-      <path d="M1.8 6.2h8.1a2 2 0 1 0-2-2" />
-      <path d="M1.8 9.4h10.6a1.9 1.9 0 1 1-1.9 1.9" />
-      <path d="M1.8 12.4h4.4" />
+      <path className="wx-drift" d="M1.8 6.2h8.1a2 2 0 1 0-2-2" />
+      <path className="wx-drift" d="M1.8 9.4h10.6a1.9 1.9 0 1 1-1.9 1.9" />
+      <path className="wx-drift" d="M1.8 12.4h4.4" />
     </>
   ),
 };
@@ -329,6 +337,9 @@ export const WEATHER_GLYPH_KINDS = Object.keys(G);
 
 /** weatherGlyph(kind, size) -> an inline <svg>, aria-hidden: the words beside
  *  it carry the meaning. An unknown kind draws the plain cloud. */
+//
+// MOTION (owner 12/28/2026: "loop 5 to 10 times then stop"): every kind moves, one rule in neu.css keyed on the part
+// (wx-fall, wx-sun, wx-drift). `still` is for calendar list rows, which stay still.
 //
 // COLOR (owner, 11/18/2026: "Ok for some color"). Two tones from the existing
 // vocabulary — no new hue: the cloud, mist and wind keep the line's own ink;
@@ -340,9 +351,9 @@ export const WEATHER_GLYPH_KINDS = Object.keys(G);
 // status signal, so it does not count against UX_02's 3-color budget. `mono`
 // keeps one tone where the glyph sits inside a status surface (the weather
 // pill speaks in its alert tone alone).
-export function weatherGlyph(kind, { size = 16, className = 'wx-g', mono = false } = {}) {
+export function weatherGlyph(kind, { size = 16, className = 'wx-g', mono = false, still = false } = {}) {
   return (
-    <Svg size={size} className={className + (mono ? '' : ' wx-color')} data-wx-glyph={G[kind] ? kind : 'cloudy'}>
+    <Svg size={size} className={className + (mono ? '' : ' wx-color') + (still ? ' wx-still' : '')} data-wx-glyph={G[kind] ? kind : 'cloudy'}>
       {G[kind] || G.cloudy}
     </Svg>
   );

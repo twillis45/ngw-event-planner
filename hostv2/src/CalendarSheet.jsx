@@ -64,7 +64,7 @@ function Item({ it, forecast, step, onRoute }) {
   return (
     <li className={'cal-item cal-' + it.kind + (it.done ? ' is-done' : '') + (it.overdue ? ' is-late' : '')} data-kind={it.kind}>
       {own ? <Check it={it} step={own} /> : <Kind kind={it.kind} />}
-      <span className="cal-text">{own || mine ? <button type="button" className="cal-open" onClick={() => step.open(it)}>{it.label}</button> : goes ? <button type="button" className="cal-open" data-cal-route onClick={() => onRoute(goes)}>{it.label}</button> : it.label}{it.who ? <span className="cal-who"> · {it.who}</span> : null}{wx ? <span className="cal-wx" data-cal-wx>{weatherGlyph(wx.kind)}{wx.line}</span> : null}</span>
+      <span className="cal-text">{own || mine ? <button type="button" className="cal-open" onClick={() => step.open(it)}>{it.label}</button> : goes ? <button type="button" className="cal-open" data-cal-route onClick={() => onRoute(goes)}>{it.label}</button> : it.label}{it.who ? <span className="cal-who"> · {it.who}</span> : null}{wx ? <span className="cal-wx" data-cal-wx>{weatherGlyph(wx.kind, { still: true })}{wx.line}</span> : null}</span>
       {/* The event's hour (owner, 11/18/2026: "Calendar should show on day and
           time of event"). A time the app set is marked as its suggestion. */}
       {it.time ? <span className="cal-tag cal-time" data-cal-time>{it.time}{it.timeSuggested ? ' · suggested' : ''}</span> : null}

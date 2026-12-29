@@ -440,6 +440,10 @@
     "dnKbdW": 26,
     "dnKbdH": 24,
     "$swipe": "A guest token swipes to thank (right) or skip (left): the distance that commits, and the slop before the drag picks its axis, so a vertical scroll is never taken for a swipe (owner 12/12/2026).",
+    "$wx": "The weather alert row (owner 12/28/2026): its least height, the carved well and the drawing in it.",
+    "wxRow": 60,
+    "wxWell": 40,
+    "wxGlyph": 26,
     "swipe": 56,
     "swipeSlop": 10,
     "$zoom": "Small screens and 200% zoom (reviewer 12/12/2026): the narrowest a Your plan key may be before the grid drops a column, and the narrowest the After count field may be before the stepper wraps.",
@@ -489,7 +493,12 @@
         "sun": "--wx-sun (sun, rays, bolt, heat)",
         "fall": "--wx-fall (rain, drizzle, snow, sleet, cold)"
       },
-      "colorWhen": "only on the part that carries the news, and only where the weather touches the day (the weather pill)"
+      "colorWhen": "only on the part that carries the news, and only where the weather touches the day (the weather pill)",
+      "loops": 5,
+      "$drop": "How far a drop falls, in the glyph's own 16-grid units (about 5px on the alert's 26px drawing).",
+      "drop": 3,
+      "$ringW": "The alert's amber edge, px: thicker in light, where 1px was lost on the pale plate (owner 12/28/2026).",
+      "ringW": { "light": 2, "dark": 1 }
     }
   },
   "motion": {
@@ -505,6 +514,9 @@
       "release": 160,
       "keyShadow": 180,
       "glyphOnce": 280,
+      "wxLoop": 900,
+      "wxAfter": 350,
+      "wxStep": 150,
       "tickDraw": 280,
       "pageFlip": 320,
       "coverLift": 640,
@@ -535,7 +547,7 @@
       "behind": "lane fades to amber 360",
       "allClear": "dial closes 360",
       "screenOff": "only the clock moves; the lit key breathes once 5 min out",
-      "weather": "moves once when the weather pill appears (glyphOnce 280, after the pill settles): sun turns 1/8, drops fall, the bolt brightens once and never flickers"
+      "weather": "loops 5 times, then stops (owner 12/28/2026, replaces the 12/9 once): dur.wxLoop each, starting dur.wxAfter after the opening screen leaves; drops fall one after another (dur.wxStep), the sun turns, the bolt brightens gently and never flickers; calendar list rows stay still"
     }
   },
   "haptic": {

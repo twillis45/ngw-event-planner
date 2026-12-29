@@ -406,7 +406,7 @@
 /* Rename is a round key on the name's line, not a row under the date. */
 [data-neu][data-bp="mobile"] .tt-head{ flex-direction:row; flex-wrap:wrap; align-items:center; column-gap:12px; }
 [data-neu][data-bp="mobile"] .tt-head > .tt-title-row > .tt-title{ flex:1 1 0; min-width:0; }
-[data-neu][data-bp="mobile"] .tt-head > .tt-r1{ flex-basis:100%; }
+[data-neu][data-bp="mobile"] .tt-head > .tt-r1{ flex-basis:100%; min-width:0; max-width:100%; }
 [data-neu][data-bp="mobile"] .tt-head > .tt-sub{ flex-basis:100%; }
 [data-neu] .tt-nameit.neu-rename{ order:-2; flex:none; width:44px; height:44px; padding:0; margin:0; border:0; border-radius:50%;
   display:inline-flex; align-items:center; justify-content:center; background:var(--neu-c-page); color:var(--neu-c-ink2);
@@ -459,19 +459,48 @@
 
 /* ── Weather glyphs (owner 12/9 12:23: "go with recommendations for glyphs"; canvas WX1/WX2) ──
    A coloured glyph is a light, so weather glyphs are ink everywhere in the depth look. Colour appears only on the
-   part that carries the news (the sun, the bolt: amber; what falls: blue), and only in the weather pill, which
-   shows only when the weather touches the day. Each glyph moves once when the pill appears, then rests. */
+   part that carries the news (the sun, the bolt: amber; what falls: blue), and only in the weather alert, which
+   shows only when the weather touches the day. */
 [data-neu] .wx-g.wx-color .wx-sun, [data-neu] .wx-g.wx-color .wx-fall{ stroke:currentColor; }
-[data-neu] .wx-glyph{ color:var(--neu-c-ink); }   /* every weather line's glyph, not only the pill's: amber reads brown in light (owner screenshot 12/9 12:58) */
+[data-neu] .wx-glyph{ color:var(--neu-c-ink); }   /* every weather line's glyph, not only the alert's: amber reads brown in light (owner screenshot 12/9 12:58) */
 [data-neu] .wxpill .wx-g .wx-sun{ stroke:var(--wx-sun); }
 [data-neu] .wxpill .wx-g .wx-fall{ stroke:var(--wx-fall); }
+/* THEY LOOP, THEN REST (owner 12/28/2026: "loop 5 to 10 times then stop"; replaces 12/9's once). One rule on the glyph
+   for every kind, wherever it is drawn: not while the opening screen is up (data-cover), never on a calendar list row
+   (.wx-still), never under Reduce Motion. Each loop ends where the drawing rests. */
 @keyframes neu-wx-turn{ from{ transform:rotate(-45deg); } to{ transform:none; } }
-@keyframes neu-wx-fall{ from{ transform:translateY(-2px); opacity:.2; } to{ transform:none; opacity:1; } }
-@keyframes neu-wx-bolt{ from{ opacity:.45; } to{ opacity:1; } }
-[data-neu] .wxpill .wx-g[data-wx-glyph="clear"] .wx-sun{ transform-box:view-box; transform-origin:50% 50%; animation:neu-wx-turn 280ms cubic-bezier(.2,.8,.2,1) .34s both; }
-[data-neu] .wxpill .wx-g .wx-fall{ animation:neu-wx-fall 280ms cubic-bezier(.2,.8,.2,1) .34s both; }
-[data-neu] .wxpill .wx-g[data-wx-glyph="storm"] .wx-sun{ animation:neu-wx-bolt 280ms ease-out .34s both; }
-@media (prefers-reduced-motion:reduce){ [data-neu] .wxpill .wx-g .wx-sun, [data-neu] .wxpill .wx-g .wx-fall{ animation:none; } }
+@keyframes neu-wx-fall{ 0%{ transform:translateY(calc(-1 * var(--neu-wx-drop))); opacity:.2; } 70%, 100%{ transform:none; opacity:1; } }
+@keyframes neu-wx-glow{ 0%, 100%{ opacity:1; } 50%{ opacity:.45; } }
+@keyframes neu-wx-drift{ 0%, 100%{ transform:none; } 50%{ transform:translateX(1px); } }
+[data-neu].stagewrap:not([data-cover]) .wx-g:not(.wx-still) .wx-fall{ animation:neu-wx-fall var(--neu-wx-loop) ease-in var(--neu-wx-after) var(--neu-wx-loops) both; }
+[data-neu].stagewrap:not([data-cover]) .wx-g:not(.wx-still) .wx-fall.wx-d2{ animation-delay:calc(var(--neu-wx-after) + var(--neu-wx-step)); }
+[data-neu].stagewrap:not([data-cover]) .wx-g:not(.wx-still) .wx-fall.wx-d3{ animation-delay:calc(var(--neu-wx-after) + var(--neu-wx-step) + var(--neu-wx-step)); }
+[data-neu].stagewrap:not([data-cover]) .wx-g:not(.wx-still) .wx-sun{ animation:neu-wx-glow var(--neu-wx-loop) ease-in-out var(--neu-wx-after) var(--neu-wx-loops); }
+[data-neu].stagewrap:not([data-cover]) .wx-g[data-wx-glyph="clear"]:not(.wx-still) .wx-sun{ transform-box:view-box; transform-origin:50% 50%; animation:neu-wx-turn var(--neu-wx-loop) linear var(--neu-wx-after) var(--neu-wx-loops); }
+[data-neu].stagewrap:not([data-cover]) .wx-g:not(.wx-still) .wx-drift{ animation:neu-wx-drift var(--neu-wx-loop) ease-in-out var(--neu-wx-after) var(--neu-wx-loops); }
+@media (prefers-reduced-motion:reduce){ [data-neu].stagewrap[data-neu] .wx-g :is(.wx-fall, .wx-sun, .wx-drift){ animation:none; } }
+
+/* ── THE WEATHER ALERT, ONE SLIM ROW (owner 12/28/2026 "go": ALERT-fable; WeatherAlert.jsx) ──
+   The fact in bold, then the one thing to know; the whole row taps. Amber light and edge only while an outdoor event
+   has no rain plan; the edge is thicker in light (--neu-wx-ring-w). */
+[data-neu].stagewrap[data-neu][data-neu][data-neu] .wxpill.wxrow{ position:static; flex:1 0 100%; box-sizing:border-box; width:100%; min-width:0; max-width:100%; display:block; margin:0; padding:0; overflow:visible;
+  background:var(--neu-c-page); border:var(--neu-wx-ring-w) solid transparent; border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise-sm); -webkit-backdrop-filter:none; backdrop-filter:none; animation:none; transition:none; text-align:left; }
+[data-neu].stagewrap[data-neu][data-neu][data-neu] .wxpill.wxrow.wx-needs{ border-color:var(--neu-c-led-warn-ring); }
+[data-neu].stagewrap[data-neu][data-neu][data-neu] .wxrow > .wxpill-head{ display:flex; align-items:center; gap:var(--neu-sp-gap); box-sizing:border-box; width:100%; min-height:var(--neu-sz-wxRow); margin:0 !important; padding:var(--neu-sp-gapTight) var(--neu-sp-gap); border:0; border-radius:inherit; background:none; box-shadow:none; color:var(--neu-c-ink) !important; font:inherit; text-align:left; cursor:pointer; }
+[data-neu].stagewrap[data-neu][data-neu][data-neu] .wxrow > .wxpill-head:active{ box-shadow:var(--neu-press); }
+[data-neu].stagewrap[data-neu][data-neu][data-neu] .wxrow .wx-glyph{ flex:none; display:inline-flex; align-items:center; justify-content:center; width:var(--neu-sz-wxWell); height:var(--neu-sz-wxWell); border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); }
+[data-neu].stagewrap[data-neu][data-neu][data-neu] .wxrow :is(.wx-glyph, .wx-text, .wx-go, .neu-light){ font-style:normal; }
+[data-neu].stagewrap[data-neu][data-neu][data-neu] .wxrow .wx-text{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:var(--neu-sp-gapKey); }
+[data-neu].stagewrap[data-neu][data-neu][data-neu] .wxrow .wx-line{ flex:none; overflow:visible; text-overflow:clip; white-space:normal; font-size:var(--neu-ty-lead); font-weight:700; line-height:1.3; color:var(--neu-c-ink); }
+[data-neu].stagewrap[data-neu][data-neu][data-neu] .wxrow .wx-sub{ font-size:var(--neu-ty-sub); font-weight:500; line-height:1.3; color:var(--neu-c-ink2); }
+[data-neu].stagewrap[data-neu][data-neu][data-neu] .wxrow .wx-sub b{ font-weight:700; color:var(--neu-c-ink); }
+[data-neu].stagewrap[data-neu][data-neu][data-neu] .wxrow .wx-sub .neu-light{ display:inline-block; margin-right:var(--neu-sp-gapRow); vertical-align:middle; }
+[data-neu].stagewrap[data-neu][data-neu][data-neu] .wxrow .wx-go{ flex:none; display:inline-flex; color:var(--neu-c-ink2); }
+[data-neu].stagewrap[data-neu][data-neu][data-neu] .wxrow.open .wx-go{ transform:rotate(90deg); }
+[data-neu].stagewrap[data-neu][data-neu][data-neu] .wxrow .wx-body{ padding:0 var(--neu-sp-gap) var(--neu-sp-gap); font-size:var(--neu-ty-body); font-weight:500; color:var(--neu-c-ink); }
+/* beside the sidebar it is the column's row; on the upright iPad it stands over the question, at the question's measure */
+[data-neu].stagewrap[data-neu][data-rail="1"] .wx-band:not(:empty){ padding-top:var(--neu-sp-gapKey); padding-bottom:var(--neu-sp-gap); }   /* the plates below must not lay their lift over the row's edge */
+[data-neu].stagewrap[data-neu] .wx-band.wx-pane{ box-sizing:border-box; width:100%; max-width:var(--neu-sz-measure); margin:0 auto; padding:0 0 var(--neu-sp-gapWide); }
 /* ── A PART'S OWN PAGE, AND EVERY KIT PAGE (owner 12/9 12:45: "do the recommended": phone screens first, starting with
    the rows and steps inside each part; the Guests room and the invite share the same kit; canvas FD / Part / GI boards). Groups sink into one well; rows sit in it with no hairlines. A done
    step is pressed in, the step that is now stands up, later steps stay flat. The page's one light is its action key;
