@@ -165,6 +165,40 @@ for (const vp of [PHONE, IPAD]) {
   });
 }
 
+// The preview walk (12/29): the item's head scrolled away at 1440, and a phone turned on its side left it a sliver.
+const itemSheet = (page) => page.locator('[data-shop-item-sheet]');
+const headStays = async (page) => {
+  const s = itemSheet(page);
+  for (const where of ['as it opens', 'scrolled to the end']) {
+    for (const sel of ['.sheet-head strong', '.sheet-head .sheet-done', '.sheet-head .ni-step']) await expect(s.locator(sel), `${sel} ${where}`).toBeInViewport({ ratio: 0.95 });
+    await s.locator('.sheet-body').evaluate((n) => { n.scrollTop = n.scrollHeight; });
+  }
+  await s.locator('.sheet-body').evaluate((n) => { n.scrollTop = 0; });
+};
+
+for (const vp of [[1440, 900], [1920, 1080]]) {
+  test(`5 · ${vp[0]}: an opened item keeps its name, Done and next on screen`, async ({ page }) => {
+    const list = await boot(page, vp);
+    await openRow(list, await firstId(list));
+    await expect(itemSheet(page)).toBeVisible();
+    await page.waitForTimeout(900);   // the sheet's own scroll to the price has landed
+    await shot(page, `item-${vp[0]}`);
+    await headStays(page);
+  });
+}
+
+test('5 · a phone turned on its side with an item open still shows the item', async ({ page }) => {
+  const list = await boot(page, PHONE);
+  await openRow(list, await firstId(list));
+  await expect(itemSheet(page)).toBeVisible();
+  await page.setViewportSize({ width: PHONE[1], height: PHONE[0] });
+  await page.waitForTimeout(900);
+  await shot(page, 'item-turned');
+  await headStays(page);
+  const room = await itemSheet(page).evaluate((s) => Math.round(s.querySelector('.ni-foot').getBoundingClientRect().top - s.querySelector('.sheet-head').getBoundingClientRect().bottom));
+  expect(room, 'room for the item itself between its head and its keys').toBeGreaterThanOrEqual(150);
+});
+
 test('2 · a mouse screen is not told to swipe', async ({ page }) => {
   const list = await boot(page, IPAD);
   await expect(list.locator('[data-swipe-hint]')).toBeHidden();
