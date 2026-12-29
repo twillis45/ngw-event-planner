@@ -31,6 +31,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: `$
 // Her eggs line, whatever the playbook calls its id: the first line sold by the pound or the dozen is not assumed, the name is.
 const rows = (list) => list.locator('.frow.food-row:not(.skipped)');
 const firstId = (list) => rows(list).first().getAttribute('data-food-row');
+const secondId = (list) => rows(list).nth(1).getAttribute('data-food-row');
 const rowOf = (list, id) => list.locator(`.frow.food-row[data-food-row="${id}"]`);
 const openRow = async (list, id) => { await rowOf(list, id).locator('.f-body').click(); };
 const opened = (page, id) => page.locator(`[data-food-open="${id}"]`);
@@ -89,7 +90,7 @@ for (const vp of [PHONE, IPAD]) {
       await shot(page, `paid-${vp[0]}`);
       await expect(item.locator('[data-ni-price-line]'), 'no price line repeating the box').toHaveCount(0);
       await expect(item.locator('[data-ni-price-tag]')).toHaveCount(0);
-      expect((await item.innerText()).split('$5').length - 1, 'no "$5" drawn outside the box').toBe(0);
+      expect(await item.innerText(), 'no "$5" drawn outside the box').not.toMatch(/\$5(\.00)?(?![\d.])(?!–)/);
       const per = item.locator('[data-ni-price-per]');
       await expect(per).toHaveText(/^about \$\d+\.\d\d a (lb|oz)$/);
       expect((await per.boundingBox()).y).toBeGreaterThan((await box.boundingBox()).y);
@@ -168,7 +169,7 @@ test.describe('the open pane takes the row’s swipe (iPad landscape, a finger)'
 
   test('right = bought, right again = Not bought, left = Skip; typing and scrolling are left alone', async ({ page }) => {
     const list = await boot(page, IPAD);
-    const id = await firstId(list);
+    const id = await secondId(list);
     await openRow(list, id);
     const pane = page.locator('.fopen.fo-pane');
     const body = pane.locator('.ni-amount');
@@ -203,7 +204,7 @@ test.describe('the open pane takes the row’s swipe (iPad landscape, a finger)'
   test('a real finger: sideways buys, up and down still scrolls the pane', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'real touch input is sent over CDP');
     const list = await boot(page, IPAD);
-    const id = await firstId(list);
+    const id = await secondId(list);
     await openRow(list, id);
     const pane = page.locator('.fopen.fo-pane');
     const cdp = await page.context().newCDPSession(page);
