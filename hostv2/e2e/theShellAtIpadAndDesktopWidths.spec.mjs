@@ -100,11 +100,11 @@ for (const vp of [D, IL]) {
     expect(await places.count()).toBe(4);
     for (let i = 0; i < 4; i++) expect(Math.round((await rect(places.nth(i))).h)).toBe(TOK.size.tap);
     expect(await css(page.locator('[data-shell-place="next"]'), 'boxShadow')).toContain('inset');
-    // the plan's parts are a three-across board of keys, a mark and its word each, so a board key's height (size.keyMaster, as on Your plan)
+    // the plan's parts are a three-across board of keys, a mark and its word each, taller than the plain tile (size.keyTileWord)
     const keys = page.locator('.srail-g:has(.srail-prog) > .srail-row');
     expect(await keys.count()).toBeGreaterThanOrEqual(6);
     const first = await rect(keys.nth(0)), second = await rect(keys.nth(1)), third = await rect(keys.nth(2)), fourth = await rect(keys.nth(3));
-    expect(Math.round(first.h)).toBe(TOK.size.keyMaster);
+    expect(Math.round(first.h)).toBe(TOK.size.keyTileWord);
     expect(Math.abs(first.y - second.y) + Math.abs(second.y - third.y), 'three across').toBeLessThan(2);
     expect(fourth.y, 'the fourth wraps').toBeGreaterThan(first.y + first.h);
     expect(await css(keys.nth(0), 'borderTopLeftRadius')).toBe(TOK.radius.keyBig + 'px');
