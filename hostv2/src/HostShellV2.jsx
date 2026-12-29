@@ -21349,7 +21349,9 @@ export default function HostShellV2() {
                               // app had the URL and made the host go back and fill the rest.
                               // Now the add reads the listing first when it can, and falls
                               // straight through when it can't.
-                              if (typedMoney(rf.total) === null || typedMoney(rf.fees || '') === null) { toast(MONEY_HINT); return; }
+                              const total = typedMoney(rf.total); const fees = typedMoney(rf.fees || '');
+                              if (total === null || fees === null) { toast(MONEY_HINT); return; }
+                              Object.assign(rf, { total: String(total), fees: String(fees) });   // "1,200" is clear, and Number() below reads the plain figure
                               const nameless = !rf.label.trim();
                               if (nameless && rf.url.trim() && isUnfurlConfigured()) {
                                 unfurlListing(rf.url.trim()).then((r) => {
@@ -21367,8 +21369,8 @@ export default function HostShellV2() {
                                 id: 'lodge-' + randomId(6),
                                 label: rf.label.trim(), url: rf.url.trim(),
                                 sleeps: rf.sleeps.trim() ? Number(rf.sleeps) : undefined,
-                                totalPrice: rf.total.trim() ? typedMoney(rf.total) : undefined,
-                                fees: String(rf.fees || '').trim() ? typedMoney(rf.fees) : undefined,
+                                totalPrice: rf.total.trim() ? Number(rf.total) : undefined,
+                                fees: String(rf.fees || '').trim() ? Number(rf.fees) : undefined,
                                 photoUrl: (rf.photo || '').trim() || undefined,
                                 notes: String(rf.notes || '').trim() || undefined,
                                 cancellationTier: String(rf.cancel || '').trim() || undefined,
