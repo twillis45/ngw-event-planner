@@ -25,7 +25,7 @@ from pydantic import BaseModel, field_validator
 
 from ..auth import require_planner
 from ..db import get_pool
-from ..guest_notices import notify_guests_of_announcement
+from ..guest_notices import notify_guests_of_announcement, opted_in_recipients
 from .guest_messages import MAX_BODY, MAX_CODE, NOT_FOUND, _limit, _plain
 from .rsvp import _assert_event_studio_read, _resolve_event
 
@@ -69,10 +69,7 @@ async def _host_list(conn, event_id: str):
 
 
 async def _opted_in(conn, event_id: str) -> int:
-    return await conn.fetchval(
-        """select count(distinct lower(guest_email)) from public.guest_threads
-            where event_id = $1 and email_opt_in and guest_email is not null and blocked_at is null""",
-        event_id) or 0
+    return len(await opted_in_recipients(conn, event_id))
 
 
 @router.get("/api/events/{event_id}/announcements")

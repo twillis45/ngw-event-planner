@@ -22,6 +22,7 @@ from ..config import APP_BASE_URL, API_PUBLIC_BASE_URL
 from ..auth import require_planner
 from ..email_pictures import with_picture
 from ..emailer import send_approval_email, send_thread_email, is_email_configured
+from ..guest_notices import may_email
 from ..email_frame import frame, hue_for, paragraphs_html
 from ..outward import host_name_for, real_host_name
 from ..invite_email import compose_invite_email, invite_gaps
@@ -600,6 +601,8 @@ async def create_message(
                 raise HTTPException(422, "This invite is missing " + " and ".join(words[m] for m in missing)
                                     + ". Add it in the app, then send again.")
         stop_token = await _email_stop_token(conn, event_id, payload.recipient_email) if standard_email else None
+        # An approval request is kept either way; only its email is held.
+        approval_stopped = bool(approval_email_to) and not await may_email(conn, event_id, approval_email_to)
         ch = await _channel(conn, event_id, channel_type)
 
         # Build initial metadata. Sprint 58.2: delivery intent is recorded here
@@ -741,9 +744,8 @@ async def create_message(
         # The event's SAVED name titles the email (found 11/20/2026: the id was
         # passed here, so the client read the id as the title).
         ev_name = " ".join(str((event_data or {}).get("name") or "").split()) or "your event"
-        email_result = await send_approval_email(
-            approval_recipient, ev_name, payload.approval_context or "", link
-        )
+        email_result = ({"ok": False, "error": "recipient_stopped"} if approval_stopped else
+                        await send_approval_email(approval_recipient, ev_name, payload.approval_context or "", link))
 
         # Build delivery metadata so the planner can see notification status
         if approval_recipient:
@@ -756,7 +758,7 @@ async def create_message(
                 }
                 if email_result.get("resend_id"):
                     approval_delivery["resend_id"] = email_result["resend_id"]
-            elif email_result.get("error") == "email_not_configured" or not is_email_configured():
+            elif email_result.get("error") == "email_not_configured" or (not approval_stopped and not is_email_configured()):
                 approval_delivery = {
                     "intent": "approval_email",
                     "recipient_email": approval_recipient,

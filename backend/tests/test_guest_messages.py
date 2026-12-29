@@ -37,6 +37,7 @@ if "asyncpg" not in sys.modules:
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 
+import app.guest_notices as gn
 import app.routers.guest_messages as gm_mod
 import app.routers.rsvp as rsvp_mod
 
@@ -236,6 +237,7 @@ class _Pool:
 
 
 def _client(monkeypatch, conn, principal=None):
+    monkeypatch.setattr(gn, "is_email_configured", lambda: True)
     async def fake_require_planner(*a, **k):
         return principal or {"id": "planner-1", "via": "dev_token"}
 

@@ -9,7 +9,7 @@ load_dotenv()
 DATABASE_URL = os.environ.get("DATABASE_URL") or os.environ.get("SUPABASE_DB_URL")
 
 RESEND_API_KEY           = os.environ.get("RESEND_API_KEY")
-COMMUNICATION_EMAIL_FROM = os.environ.get("COMMUNICATION_EMAIL_FROM", "events@example.com")
+COMMUNICATION_EMAIL_FROM = os.environ.get("COMMUNICATION_EMAIL_FROM", "")
 RESEND_FROM_NAME         = os.environ.get("RESEND_FROM_NAME", "NGW Events")
 # Webhook signing secret from Resend Dashboard → Webhooks → endpoint → Signing Secret.
 # When set, all inbound webhook payloads are verified via HMAC-SHA256 (Svix protocol).

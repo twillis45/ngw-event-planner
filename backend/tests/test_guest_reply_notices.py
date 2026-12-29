@@ -28,7 +28,7 @@ class _NoticeConn(_Conn):
             # The event's data and the planner's profile name, as the query reads
             # them (cohesion G, 11/24/2026: the host is read through
             # real_host_name(profile name, host_name_for(event))).
-            return {**{k: t[k] for k in ("guest_email", "email_opt_in", "guest_token", "blocked_at", "rsvp_code")},
+            return {**{k: t[k] for k in ("event_id", "guest_email", "email_opt_in", "guest_token", "blocked_at", "rsvp_code")},
                     "event_name": data.get("name"), "event_data": data, "profile_name": getattr(self, "profile_name", None)}
         return await super().fetchrow(q, *a)
 
@@ -154,5 +154,6 @@ def test_emailer_sends_the_headers(monkeypatch):
             return _Resp()
 
     monkeypatch.setattr(em.httpx, "AsyncClient", _Client)
+    monkeypatch.setattr(em, "COMMUNICATION_EMAIL_FROM", "events@example.com")   # no default sender since BG2
     asyncio.run(em._send_via_resend("g@example.test", "s", "<p>h</p>", headers={"List-Unsubscribe": "<u>"}))
     assert captured["headers"] == {"List-Unsubscribe": "<u>"}

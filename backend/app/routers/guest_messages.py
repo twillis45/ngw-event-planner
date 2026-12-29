@@ -67,7 +67,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 from ..db import get_pool
 from ..host_alerts import alert_host
-from ..guest_notices import notify_guest_of_reply
+from ..guest_notices import notify_guest_of_reply, will_email
 from ..auth import require_planner
 from .rsvp import _assert_event_studio_read, _client_ip, _rate_check, _resolve_event
 
@@ -207,7 +207,12 @@ def _unanswered(t) -> bool:
             and (t["last_host_at"] is None or t["last_host_at"] < t["last_guest_at"]))
 
 
-def _host_view(t) -> dict:
+async def _host_view_now(conn, event_id: str, t) -> dict:
+    """_host_view, asking whether a notice can actually go (email set up, not stopped)."""
+    return _host_view(t, await will_email(conn, event_id, t["guest_email"]))
+
+
+def _host_view(t, reachable: bool = True) -> dict:
     """The host's whitelist: no email, key, token or code."""
     return {
         "id": str(t["id"]),
@@ -217,7 +222,8 @@ def _host_view(t) -> dict:
         "last_host_at": _iso(t["last_host_at"]),
         "blocked": t["blocked_at"] is not None,
         "unanswered": _unanswered(t),
-        "email_notices": bool(t["guest_email"]) and bool(t["email_opt_in"]),
+        # Opted in, email set up, not stopped: the host is told "gets it by email".
+        "email_notices": bool(t["guest_email"]) and bool(t["email_opt_in"]) and reachable,
     }
 
 
@@ -399,8 +405,8 @@ async def host_list_threads(
                  where t.event_id = $1""",
             event_id,
         )
-    out = [{**_host_view(r), "message_count": int(r["message_count"] or 0),
-            "last_author": r["last_author"], "last_body": r["last_body"]} for r in rows]
+        out = [{**await _host_view_now(conn, event_id, r), "message_count": int(r["message_count"] or 0),
+                "last_author": r["last_author"], "last_body": r["last_body"]} for r in rows]
     out.sort(key=lambda x: x["last_guest_at"] or x["last_host_at"] or x["created_at"] or "", reverse=True)
     out.sort(key=lambda x: not x["unanswered"])   # stable: unanswered first
     return out
@@ -418,7 +424,7 @@ async def host_get_thread(
     async with pool.acquire() as conn:
         await _assert_event_studio_read(conn, event_id, principal)
         t = await _host_thread(conn, event_id, thread_id)
-        return {"ok": True, "thread": _host_view(t), "messages": await _messages(conn, t["id"])}
+        return {"ok": True, "thread": await _host_view_now(conn, event_id, t), "messages": await _messages(conn, t["id"])}
 
 
 @router.post("/api/events/{event_id}/guest-threads/{thread_id}/reply")
@@ -466,7 +472,7 @@ async def host_block(
         )
         if not t:
             raise HTTPException(404, NOT_FOUND)
-        return {"ok": True, "thread": _host_view(t)}
+        return {"ok": True, "thread": await _host_view_now(conn, event_id, t)}
 
 
 # ── "Opened your invite" ────────────────────────────────────────────────────────
