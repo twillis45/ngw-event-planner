@@ -1,6 +1,6 @@
 // ─── A WORD BESIDE EVERY MARK, AND THE MARK INSIDE ITS PLATE (?neu=1; owner 12/29/2026, "Build B, with a word beside every mark") ──────────
 // A mark alone is color and shape; the word says which state. Checked where a mark names a part or a moment: the Your plan tiles, the sidebar's
-// tiles, The Day's whole list, and Next step's late rows (which also wear the "!", not plain amber). Over budget's mark stays inside its plate.
+// tiles, The Day's whole list, and Next step's late rows (which also wear the "!", not plain amber). Over budget's mark stays inside its plate (phone).
 // NOT checked here (no state word today; the owner has not ruled): step trackers, tick rows and the small counted lights (guests, seats, sent).
 import { test, expect, settled, goToStage, quietDateIn } from './fixtures.mjs';
 import { VPS, open, toPlan, collect } from './dotDomeFixture.mjs';
@@ -65,7 +65,8 @@ for (const vp of [{ width: 360, height: 780 }, { width: 390, height: 844 }, { wi
   });
 }
 
-for (const vp of [DESK, PHONE]) {
+// the "Then, in order" list is beside the sidebar; a phone's Next step draws no late row
+for (const vp of [DESK, { name: 'IL', width: 1180, height: 820 }]) {
   test(`a late row on Next step wears the "!", beside the word late: ${vp.width}`, async ({ page }) => {
     await open(page, vp, 'dark'); await settled(page);
     const got = await page.evaluate(() => {
@@ -83,9 +84,10 @@ for (const vp of [DESK, PHONE]) {
 
 const OVER = { id: 'e2e-mark-over', name: 'Test Cookout', type: 'Cookout', date: quietDateIn(24), startTime: '3:00 PM', venue: 'Elm Court Hall', venueKind: 'venue', guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', budget: [], guests: [], timeline: [], totalBudget: 600,
   foodChoices: { hosting_model: 'Host provides everything', main_dish: 'Ribs and chicken' }, vendors: [{ id: 'v1', name: 'Sam Example Photo', category: 'Photographer', status: 'Booked', cost: 250, depositPaid: true, depositAmt: 100 }, { id: 'v2', name: 'DJ Example', category: 'DJ', status: 'Booked', cost: 400, depositPaid: true, depositAmt: 100 }] };
-for (const w of [360, 390, 412, 1440]) for (const theme of ['dark', 'light']) {
+// phone widths: the desk's money page says "over" in a pill and draws no mark on the figure
+for (const w of [360, 390, 412, 430]) for (const theme of ['dark', 'light']) {
   test(`over budget's mark trails its figure inside the plate: ${w} ${theme}`, async ({ page }) => {
-    await page.setViewportSize({ width: w, height: w > 1000 ? 900 : 844 });
+    await page.setViewportSize({ width: w, height: 844 });
     await bootNeu(page, OVER, { section: 'Your money', query: '&neu=1&theme=' + theme }); await settled(page);
     const { dots } = await page.evaluate(collect, [{ kind: 'over', state: 'needs', sel: '[data-part="money"] .parthero .fig.warn', pseudo: '::before' }]);
     const d = dots.find((x) => x.kind === 'over');
