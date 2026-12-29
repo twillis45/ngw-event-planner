@@ -253,7 +253,6 @@
   "neu-date.css | [data-neu][data-neu] .neu-dt-row | min-height | 58px",
   "neu-date.css | [data-neu][data-neu] .neu-dt-row | padding | 10px",
   "neu-date.css | [data-neu][data-neu] .neu-dt-row | padding | 16px",
-  "neu-day-morning.css | [data-neu] .neu-mo-foot | z-index | 2",
   "neu-day-morning.css | [data-neu] .neu-mo-when | gap | 2px",
   "neu-day.css | [data-neu] .neu-day-agenda | border-radius | 24px",
   "neu-day.css | [data-neu] .neu-day-agenda | gap | 4px",

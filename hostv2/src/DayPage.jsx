@@ -63,6 +63,9 @@ export default function DayPage(props) {
   // The day stood up as a board (NeuVpDay.jsx): it is looked at, not touched, so the two-minute clock never covers it.
   const [board, setBoard] = useState(false);
   const leaveBoard = useCallback(() => setBoard(false), []);
+  // From 768px up the dial's own beads and its Earlier / Later row step aside (the beads were 5px marks, not controls): the
+  // key and "The whole day" move the day.
+  const stageWide = useMatch('(min-width:768px)');
   // THE LIVE DAY IS THE DIAL (canvas TD5; owner 12/9 9:26 PM "Yes … canvas parity in preview"): behind ?neu=1,
   // once the doors are open and a moment is on, the dial leads with the moment inside it, one lit Done key under
   // it and the next two moments; the rest of the day (the full list, the crew, If something goes wrong) folds
@@ -75,9 +78,6 @@ export default function DayPage(props) {
   // MORE FOR TODAY AS A SHEET (canvas TA1): on the live day the key opens a bottom sheet over the day; the inline
   // fold (neuMore) stays for the rest of the page, reached from the sheet's last row.
   const [neuSheet, setNeuSheet] = useState(false);
-  // From 768px up the dial's own beads and its Earlier / Later row step aside (the beads were 5px marks, not controls): the
-  // key and "The whole day" move the day.
-  const stageWide = useMatch('(min-width:768px)');
   // THE WHOLE DAY (owner 12/26/2026): the live screen shows the next two moments and one row; the row opens the list.
   const [neuWhole, setNeuWhole] = useState(false);
   // The dial turns on the live day too (owner screenshot 12/9 9:50 PM: "Dial is not moving"): turn it to look at any
@@ -933,7 +933,9 @@ export default function DayPage(props) {
                       </p>
                     );
                   })()}
-                  <button className={'cta' + ((pathLitsTheList || (partsNew && !nowActive)) ? ' soft' : '')} style={{ marginTop: 6 }} onClick={() => markDone(nowCue)}>
+                  <button className={'cta' + ((pathLitsTheList || (partsNew && !nowActive)) ? ' soft' : '')} style={{ marginTop: 6 }} onClick={() => {
+                    markDone(nowCue);
+                  }}>
                     {cueDoneLabel({ solemn, last: openCues.length === 1 })}
                   </button>
                 </div>
