@@ -11,6 +11,7 @@
 import { seasonShown } from '../season';
 import { rsvpState, rsvpIsSettled, notRepliedYet } from '../rsvp';
 import { guestCountFor, guestCountIsConfirmed, lockedHeadcount } from '../guestCountFor';
+import { vendorUnit } from '../vendorUnit';
 import { plusOneCount } from '../plusOneCount';
 import { guestTally, tallyLine, rosterPeople } from '../guestTally';
 import { isHostName, hostIsHonoree } from '../hostNameFor';
@@ -23,7 +24,7 @@ import { cashBarDecisionsFor, cashBarKeeps, aliasedChoices } from './cashBarCove
 import { cateredCourseDecisionsFor, cateredCourseCovers, cateredCoursePendingWhy } from './cateredCourse';
 import { serviceStyleDecisionsFor } from './serviceStyles';
 import { stayFoodDecisionsFor } from './stayFood';
-import { buildFacts, proposedPickFor, resolveCopy } from './recommendedPick';
+import { buildFacts, proposedPickFor, resolveCopy, defaultIsOffered } from './recommendedPick';
 import { matchGuestIndexByName } from '../guestMerge';
 import { ANCHOR_HOUR, parseStartMinutes, eventArrivalMinutes } from '../eventWhen';
 import { spanNights, spanEnd, daysUntil } from '../dates';
@@ -5594,7 +5595,8 @@ export function playbookDecisionOptions(event, id) {
     // default is the safe call. Surfaced so the hero can show grounded option notes
     // + a real "why this pick" — never invented at render time. Absent ⇒ names only.
     optionNotes: (d.optionNotes && typeof d.optionNotes === 'object') ? d.optionNotes : null,
-    default: d.default || null,
+    // A default tied to a dated occasion is offered only on its date (defaultIsOffered).
+    default: defaultIsOffered(d, event.date) ? d.default || null : null,
     // NO FALLBACK TO `why` (2026-09-18). The comment four lines up already says
     // what this should do — "never invented at render time. Absent ⇒ names only"
     // — and the `|| d.why` contradicted it. `why` answers "why does this DECISION
@@ -6228,8 +6230,8 @@ export function playbookFoodPlan(event, opts = {}) {
   // Thanksgiving's "Prepared holiday dinner" is not called a caterer, so the
   // word match missed it and its ordered dinner priced at the [15, 35] fallback
   // below, never at its own (now cited) $10-25 (11/21/2026).
-  const _catVendor = _usesCaterer ? ((playbook.vendors || []).find((v) => v && v.cateringRate === true && /guest/i.test(String(v.costUnit || '')))
-    || (playbook.vendors || []).find((v) => v && /cater/i.test(String(v.category)) && /guest/i.test(String(v.costUnit || '')))) : null;
+  const _catVendor = _usesCaterer ? ((playbook.vendors || []).find((v) => v && v.cateringRate === true && vendorUnit(v.costUnit).guest)
+    || (playbook.vendors || []).find((v) => v && /cater/i.test(String(v.category)) && vendorUnit(v.costUnit).guest)) : null;
   // The band of the answer she picked, where the vendor prices by pick
   // (vendorRateFor); otherwise the vendor's own band.
   const _catRate = _catVendor ? vendorRateFor(_catVendor, _fa.pick) : null;
