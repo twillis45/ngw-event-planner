@@ -14872,6 +14872,7 @@ export default function HostShellV2() {
                                   {sectionIcon(r.k)}
                                   <span className="yp-name">{r.label}<small>{beforeDayNeeds.get(r.k) ? 'Before the day: ' + beforeDayNeeds.get(r.k) : r.sub}</small></span><span className="neu-yp-key" aria-hidden="true">{d.key}</span>
                                   {PLAN_NEXT_MARK && heroK === r.k && <span className="yp-nx" data-yp-nx>Next</span>}
+                                  {(beforeDayNeeds.get(r.k) || s0) ? <span className="neu-yp-word" aria-hidden="true">{beforeDayNeeds.get(r.k) ? STATUS.needs.word : SHELL_STATE[s0]}</span> : null}
                                   {beforeDayNeeds.get(r.k) ? <span className="neu-yp-why" aria-hidden="true">{beforeDayNeeds.get(r.k)}</span> : null}
                                   {st(s0)}
                                   <Glyph name="chevron" size={12} className="chev" />

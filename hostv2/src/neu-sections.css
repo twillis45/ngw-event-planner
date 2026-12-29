@@ -46,13 +46,13 @@
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-before-day]::after{ content:''; position:absolute; top:10px; right:10px; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
 [data-neu][data-neu] .board[data-shell-view="plan"] .day-node[data-day-before] .db-rows{ display:none; }
 /* A light always says why (owner 12/10): a day-before key names what's left, small, under its word. */
-.neu-yp-why{ display:none; }
-[data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .neu-yp-why{ display:block; max-width:100%; margin-top:2px; padding:0 6px; box-sizing:border-box; font-size:12px; line-height:1.2; font-weight:500; color:var(--neu-c-ink2); text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.neu-yp-why, .neu-yp-word{ display:none; }
+[data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row :is(.neu-yp-why, .neu-yp-word){ display:block; max-width:100%; margin-top:2px; padding:0 6px; box-sizing:border-box; font-size:12px; line-height:1.2; font-weight:500; color:var(--neu-c-ink2); text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 /* A key that says why packs tighter so the line fits inside the square at 390 (owner 12/10). Its neighbors pack the same
    way and start from the same top, so a third line never lifts one mark over the others (12/28/2026). */
-[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.neu-yp-why){ gap:3px; padding-block:6px; }
-[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-panel:has(.neu-yp-why) .yp-row{ justify-content:flex-start; gap:calc(var(--neu-sp-gapRow) / 2); padding-block:var(--neu-sp-gapRow); }
-[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .neu-yp-why{ margin-top:0; font-size:11px; }
+[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.neu-yp-word){ gap:3px; padding-block:6px; }
+[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-panel:has(.neu-yp-word) .yp-row{ justify-content:flex-start; gap:calc(var(--neu-sp-gapRow) / 2); padding-block:var(--neu-sp-gapRow); }
+[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row :is(.neu-yp-why, .neu-yp-word){ margin-top:0; font-size:11px; }
 /* ─── RADIO LISTS, ONE RULE FOR EVERY CALL SITE (owner 12/11/2026) ─────────────
    "Innovative and minimalist." A choice row is a label with its note UNDER it, not
    a three-column row that wraps the label to three lines on a phone. The dot is a
