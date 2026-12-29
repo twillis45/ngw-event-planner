@@ -7,7 +7,7 @@ const sized = (ev) => {
   const fp = playbookFoodPlan(ev);
   const s = eventSizing(ev);
   const r = sizingRange(ev);
-  return { size: sizingGuests(ev), ceiling: s.ceiling, floor: s.floor, label: r.label, low: fp.totalLow, high: fp.totalHigh, guests: fp.guests };
+  return { size: sizingGuests(ev), ceiling: s.ceiling, floor: s.floor, label: r.label, low: fp.foodLow, high: fp.foodHigh, guests: fp.guests };
 };
 
 test.each(['Brunch', 'Birthday', 'Dinner Party'])('%s: no names and one name give the same size and food total', (type) => {
