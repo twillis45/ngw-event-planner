@@ -247,4 +247,5 @@ function main(argv) {
   return r.newFailures.length || r.stale.length || r.rose || r.duplicates || r.overlap.length || unowned.length ? 1 : 0;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exit(main(process.argv.slice(2)));
+// exitCode, never process.exit(): a pipe is written asynchronously on macOS, and exiting at once cut a long list of names at 8192 bytes.
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = main(process.argv.slice(2));

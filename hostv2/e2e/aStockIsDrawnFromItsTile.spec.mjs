@@ -10,7 +10,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect, settled, dateIn, openInviteDesign, partTitle, withPartsOld, sheetSettled } from './fixtures.mjs';
-import { NEW_INVITE_TEXTURES } from '../../src/lib/inviteNewLooks.js';
+import { loadRootLib } from './rootLibKit.mjs';
+
+// The offer switch, read from its one source (a root src/lib file cannot be imported on Node 20: rootLibKit.mjs).
+const { NEW_INVITE_TEXTURES } = await loadRootLib('inviteNewLooks.js');
+if (typeof NEW_INVITE_TEXTURES !== 'boolean') throw new Error('src/lib/inviteNewLooks.js no longer exports NEW_INVITE_TEXTURES');
 
 const CODE = 'stock-tile-code-000000001';
 const EVENT = (over = {}) => ({

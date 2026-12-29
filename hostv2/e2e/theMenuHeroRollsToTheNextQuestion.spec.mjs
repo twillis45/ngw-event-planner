@@ -71,8 +71,10 @@ const SET_ASIDE = { 'decision:dietary': dateIn(4) };
 const TG_ALLERGY = 'Who at the table has a food allergy to plan around?';
 const TG_DIETS = 'Who at the table follows a diet to cook for?';
 const NO_DIETS = 'Nobody — the traditional menu works for everyone';
-// The allergy step, in either of its wordings, once the table has said "nobody".
-const NO_ALLERGY_ASK = /Who has a food allergy|Note dietary needs|dietary restrictions/i;
+// The allergy step, once the table has said "nobody": the question (playbooks, knownFacts allergyAsk), the gate's card
+// (playbooks/index "Collect food allergies", "Collect allergies"), the food cue (phaseProgress "Note food allergies on the plan"),
+// the domain ask (heroAsk "Note the food allergies."), and the wordings from before allergies and diets were split.
+const NO_ALLERGY_ASK = /Who( at the table)? has a food allergy|Collect (food )?allergies|Note (the )?food allergies|Note dietary needs|dietary restrictions/i;
 
 test('Thanksgiving: the turkey, then the table, then the hero moves on', async ({ page }) => {
   await boot(page, seed('Thanksgiving Hosting', 'E2E_menu_tg', {
