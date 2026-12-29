@@ -16,6 +16,7 @@ const paneTitle = (view) => (SHELL_TABS.find(([id]) => id === view) || [null, ''
 // the production engines: eventPlan() (CommandCenter.jsx), identityStatement()
 // (lib/eventIdentity), real sample events, real budget + run-of-show data.
 // Nothing invented — where data is missing, the UI says so.
+import { PICK_ALL } from './pickAll.js';
 import { reportFailure, recordPassFunnel } from '@app/lib/failureTelemetry';
 import { createVoice, speechCtor, voiceProblem, UNSUPPORTED } from '@app/lib/voiceInput';
 import { Fragment, useMemo, useState, useEffect, useLayoutEffect, useRef, useCallback, useSyncExternalStore, cloneElement, createElement } from 'react';
@@ -12341,10 +12342,11 @@ export default function HostShellV2() {
       const _ad = (() => { try { return ((playbookFoodPlan(event) || {}).choices || []).find((c) => c && c.id === 'allergies') || null; } catch { return null; } })();
       return (
         <div data-allergy-editor style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' }}>
+          {_ad && <p className="v-meta" data-pick-all style={{ margin: 0 }}>{PICK_ALL}</p>}
           {_ad && (
             <div className="chips" role="group" aria-label="Allergies">
               {(_ad.options || []).map((opt) => (
-                <button key={opt} className="chip" aria-pressed={answerList(_ad.chosen).includes(opt)}
+                <button key={opt} className="chip" data-pick-many="" aria-pressed={answerList(_ad.chosen).includes(opt)}
                   onClick={() => { const patch = settleChoicePatch(event, _ad.id, opt, 'host', _ad); patchEvent(patch, _ad.label + ': ' + (answerText(patch.foodChoices[_ad.id]) || 'nothing yet') + ' — noted.'); }}>{opt}</button>
               ))}
             </div>
@@ -19521,6 +19523,7 @@ export default function HostShellV2() {
                                 </span>
                                 <Glyph name="chevron" size={12} className="fstat-chev" style={{ transform: 'rotate(90deg)' }} />
                               </button>
+                              {canChange && isMultiDecision(r) && <p className="v-meta" data-pick-all style={{ margin: 'var(--sp-2) 0 0' }}>{PICK_ALL}</p>}
                               {canChange && (
                                 <div className="chips-compact" style={{ display: 'flex', flexWrap: 'wrap', gap: 7, margin: '10px 0 0' }}>
                                   {opts.options.map(opt => (
@@ -19529,7 +19532,7 @@ export default function HostShellV2() {
                                     // (2026-09-18). Equality reads false for every chip the
                                     // moment the answer becomes a list, and the host loses
                                     // sight of what they have already recorded.
-                                    <button key={opt} className="chip"
+                                    <button key={opt} className="chip" data-pick-many={isMultiDecision(r) ? '' : undefined}
                                       aria-pressed={isMultiDecision(r)
                                         ? answerList(opts.chosen).includes(opt)
                                         : opts.chosen === opt}
@@ -20936,16 +20939,17 @@ export default function HostShellV2() {
                                       A link on its own carries no name or price, so I’m looking each one up now.
                                     </p>
                                   )}
+                                  <p className="v-meta" data-pick-all style={{ margin: '0 0 var(--sp-1)' }}>{PICK_ALL}</p>
                                   <ul className="req-list">
                                     {staged.ranked.slice(0, STAGED_SHOWN).map((c) => (
                                       <li key={c.url}>
-                                        <button type="button" className="req-row" aria-pressed={staged.pick.has(c.url)}
+                                        <button type="button" className="req-row" data-pick-many="" aria-pressed={staged.pick.has(c.url)}
                                           onClick={() => setLodgeStaged((s) => {
                                             const pick = new Set(s.pick);
                                             if (pick.has(c.url)) pick.delete(c.url); else pick.add(c.url);
                                             return { ...s, pick };
                                           })}>
-                                          <span className="req-tick" aria-hidden="true"
+                                          <span className="req-tick" data-sel-mark="" aria-hidden="true"
                                             style={staged.pick.has(c.url) ? undefined : { color: 'var(--faint)' }}>
                                             {staged.pick.has(c.url) ? '✓' : '○'}
                                           </span>
@@ -23484,12 +23488,12 @@ export default function HostShellV2() {
                     {stores.map((x) => (
                       <button key={x.store} type="button" className="navrow sl-row" role="radio" aria-checked={store === x.store} data-run-pick={x.store}
                         onClick={() => setShopRun((r) => ({ ...r, store: x.store }))}>
-                        <span className="nr-l">{x.store}</span><span className="nr-r">{x.left} left{store === x.store ? <Glyph name="tick" /> : null}</span>
+                        <span className="nr-l">{x.store}</span><span className="nr-r">{x.left} left{store === x.store ? <span data-sel-mark=""><Glyph name="tick" /></span> : null}</span>
                       </button>
                     ))}
                     <button type="button" className="navrow sl-row" role="radio" aria-checked={store === null} data-run-pick="whole"
                       onClick={() => setShopRun((r) => ({ ...r, store: null }))}>
-                      <span className="nr-l">Whole list</span><span className="nr-r">{runLines(lines, event, null).length} left{store === null ? <Glyph name="tick" /> : null}</span>
+                      <span className="nr-l">Whole list</span><span className="nr-r">{runLines(lines, event, null).length} left{store === null ? <span data-sel-mark=""><Glyph name="tick" /></span> : null}</span>
                     </button>
                   </div>
                   <div className="nr-cap">Who it goes to</div>
@@ -23497,12 +23501,12 @@ export default function HostShellV2() {
                     {people.map((h) => (
                       <button key={h.id} type="button" className="navrow sl-row" role="radio" aria-checked={shopRun.helper === h.id} data-run-helper={h.id}
                         onClick={() => setShopRun((r) => ({ ...r, helper: h.id }))}>
-                        <span className="nr-l">{h.name}</span><span className="nr-r">{shopRun.helper === h.id ? <Glyph name="tick" /> : (h.role || '')}</span>
+                        <span className="nr-l">{h.name}</span><span className="nr-r">{shopRun.helper === h.id ? <span data-sel-mark=""><Glyph name="tick" /></span> : (h.role || '')}</span>
                       </button>
                     ))}
                     <button type="button" className="navrow sl-row" role="radio" aria-checked={!who} data-run-helper="anyone"
                       onClick={() => setShopRun((r) => ({ ...r, helper: null }))}>
-                      <span className="nr-l">{people.length ? 'Someone else' : 'Anyone you choose'}</span><span className="nr-r">{!who ? <Glyph name="tick" /> : 'you pick in Messages'}</span>
+                      <span className="nr-l">{people.length ? 'Someone else' : 'Anyone you choose'}</span><span className="nr-r">{!who ? <span data-sel-mark=""><Glyph name="tick" /></span> : 'you pick in Messages'}</span>
                     </button>
                   </div>
                   <p className="grounding" data-run-summary>
@@ -23532,12 +23536,12 @@ export default function HostShellV2() {
                   <button type="button" className="navrow sl-row" role="radio" aria-checked={!priceStore} data-price-opt="typical"
                     onClick={() => { setPriceStore(null); setPriceIdx(null); setStorePicker(null); closeSheet(); }}>
                     <span className="nr-l">Typical prices</span>
-                    <span className="nr-r">{!priceStore ? '✓' : 'the plan’s estimates'}</span>
+                    <span className="nr-r">{!priceStore ? <span data-sel-mark="">✓</span> : 'the plan’s estimates'}</span>
                   </button>
                   <button type="button" className="navrow sl-row" role="radio" aria-checked={!!priceStore} data-price-opt="store"
                     onClick={() => { if (!priceStore && !storePicker) setStorePicker({ zip: areaOf(venueFor(event)), stores: [], busy: false, reason: null }); }}>
                     <span className="nr-l">A store near you</span>
-                    <span className="nr-r">{priceStore ? '✓ ' + priceStore.name : ''}</span>
+                    <span className="nr-r">{priceStore ? <><span data-sel-mark="">✓ </span>{priceStore.name}</> : ''}</span>
                   </button>
                 </div>
                 {!noKitchen && (
@@ -26749,6 +26753,7 @@ export default function HostShellV2() {
                       return (
                         <div key={d.id} className={(isNext ? 'choice-next' : '') + (isAllergy ? ' dm-allergy' : '') || undefined} {...(isAllergy ? { 'data-allergy-decision': true } : {})} style={{ marginBottom: 'var(--sp-3)' }}>
                           <div className="f-name" style={{ marginBottom: 6 }}>{d.label}</div>
+                          {isMultiDecision(d) && <p className="v-meta" data-pick-all style={{ margin: '0 0 var(--sp-1)' }}>{PICK_ALL}</p>}
                           {/* THE DIETARY DECISION IN TWO GROUPS (owner, 12/12/2026): meal
                               types, then allergies and restrictions, each its own control. */}
                           {(isDietary ? (() => { const sp = splitDietaryOptions(d.options); return [['Meal types', sp.meal], ['Other diets', sp.diet], ['Allergies', sp.allergy]].filter(([, o]) => o.length); })() : [[null, d.options || []]]).map(([groupLabel, groupOpts]) => (
@@ -26756,7 +26761,7 @@ export default function HostShellV2() {
                           {groupLabel && <div className="v-meta dm-group">{groupLabel}</div>}
                           <div className="chips">
                             {groupOpts.map(opt => (
-                              <button key={opt} className="chip"
+                              <button key={opt} className="chip" data-pick-many={isMultiDecision(d) ? '' : undefined}
                                 aria-pressed={isMultiDecision(d)
                                   ? answerList(d.chosen).includes(opt)
                                   : (d.chosen || d.default) === opt}
@@ -28449,7 +28454,7 @@ export default function HostShellV2() {
                                 {opts.map(([key, label]) => (
                                   <button key={String(key)} type="button" role="menuitemradio" aria-checked={shopStore === key || (!shopStore && key == null)}
                                     className="sm-row" onClick={() => { setShopStore(key); setStoreMenuOpen(false); }}>
-                                    <span className="sm-check" aria-hidden="true">{shopStore === key || (!shopStore && key == null) ? '✓' : ''}</span>
+                                    <span className="sm-check" data-sel-mark="" aria-hidden="true">{shopStore === key || (!shopStore && key == null) ? '✓' : ''}</span>
                                     <span className="sm-l">{label}</span>
                                     <span className="sm-n">{countFor(key)}</span>
                                   </button>

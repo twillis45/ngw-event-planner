@@ -454,7 +454,7 @@
     "raiseReach": 21,
     "$raiseSmReach": "The same for a small raised key (shadow.raiseSm): offset 4 plus blur 9, 13. A clip that must stay (a guest row's .swipe hides the action tray) is widened by this so the row's own shadow is drawn.",
     "raiseSmReach": 13,
-    "focusHalo": 7, "railMark": 3
+    "focusHalo": 7, "pickBold": 0.4, "railMark": 3
   },
   "glass": {
     "$why": "THE DOCK AS FROSTED GLASS (owner 12/12 02:11: the phone's floating nav dominates and covers; 'glassify? glassmorphism?'). The plate is the page colour at alpha % over a blur, so the board reads softly through it as it scrolls beneath; 88 (not 70: at 70 the muted labels measured 2.3 to 3.0:1 over the extremes, and the lit key showed through) keeps the labels readable over the darkest and the lightest content; the dock labels are ink2, and neu-dock spec measures them. Read by theme.js into --neu-glass-*; neu-dock.css is the only place that uses them. OWNER 12/24/2026 (\"Render the recommendations\"): keep the glass (11/21 Keep) but FROSTED, so the words beneath the bar cannot be read: 88 -> 94 (the dock spec holds it under .95, still glass; the labels are ink2 and read 10:1; e2e/theTabBarSelectedIsOnePill.spec.mjs measures what shows through at under 1.1:1).",
@@ -639,6 +639,8 @@
     "$spread": "Light -3 -> -10 (12/25/2026; measured, container Chromium): the light glow is the deeper blue over a pale face, and at -3 it still tinted the face 10px in, dropping the selected label's ink to 4.04-4.08 against the owner-accepted 4.2 floor (selectedInkFloor.mjs; theSelectedTileIsOneBlue, railSelectedIsClear). -10 keeps blur and mix and moves the glow's edge out so it fades before the text zone. test/theGlowDoesNotTintTheInk.test.mjs holds it.",
     "glowMix": { "dark": 85, "light": 60 },
     "$glowMix": "Light 100 -> 60 (owner 12/24/2026; Opus: the full-strength light glow read as a muddy blue wash). The glow layer is decoration; the 3:1 floor belongs to the ring, the edge.",
+    "key": { "spread": { "dark": -4, "light": -4 }, "glowMix": { "dark": 85, "light": 85 } },
+    "$key": "THE CHOSEN BUTTON'S GLOW (owner 12/28/2026, \"c\": \"Use C on the chosen buttons only, leaving the side menu as it is\"). Light: blur 16 (blur.light), spread -4, blue 85 %. These override spread and glowMix for --neu-sel-glow-key (every chosen button the recipe in neu-selected.css paints); ring and blur are shared. The numbers above stay the glow of the side rail, Your plan rows and the phone tab pill (--neu-sel-glow). Dark is the same for both.",
     "spill": { "blur": 0, "spread": 0, "mix": 0, "$why": "THE OUTWARD SPILL (variant B of owner 12/24/2026; Fable: the glow is a stroke, not light, zero spill onto the page). blur 0 = off = variant A (inward only, Opus). On: an outer layer of the bar color, blur px / spread px at mix %, painted on the control or its ::before. Variant B asks 6 to 10 px at about 40%." }
   },
   "dot": {

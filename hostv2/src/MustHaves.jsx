@@ -17,6 +17,7 @@
 // Extracted rather than copied. CLAUDE.md forbids duplicate surfaces, and the
 // req-* classes live in styles.css, which main.jsx loads for both trees — so
 // one component renders identically in both places.
+import { PICK_ALL } from './pickAll.js';
 import { Glyph } from './glyphs';
 import {
   LODGING_MUST_HAVES, mustHaveBasis, mustHavesFor, suggestedMustHaves,
@@ -67,13 +68,14 @@ export default function MustHaves({ event, onChange, style }) {
         </span>
       </summary>
 
+      <p className="v-meta" data-pick-all style={{ margin: '0 0 var(--sp-1)' }}>{PICK_ALL}</p>
       <ul className="req-list">
         {chosen.map((m) => (
           <li key={m.id}>
-            <button type="button" className="req-row" aria-pressed="true"
+            <button type="button" className="req-row" data-pick-many="" aria-pressed="true"
               onClick={() => toggle(m.id)}
               aria-label={`${m.label} — asked for${m.search ? ', and it filters the search' : ''}. Tap to drop it.`}>
-              <Glyph name="tick" size={12} className="req-tick" />
+              <span data-sel-mark=""><Glyph name="tick" size={12} className="req-tick" /></span>
               <span className="req-body">
                 <span className="req-label">
                   {m.label}
@@ -97,7 +99,7 @@ export default function MustHaves({ event, onChange, style }) {
           <div className="of" style={{ margin: '12px 0 6px' }}>Add if you want it</div>
           <div className="chips">
             {rest.map((m) => (
-              <button key={m.id} type="button" className="chip" aria-pressed="false"
+              <button key={m.id} type="button" className="chip" data-pick-many="" aria-pressed="false"
                 onClick={() => toggle(m.id)}
                 aria-label={`Add ${m.label} to what the house needs${m.search ? ' — it filters the search' : ''}`}>
                 + {m.label}{m.search ? ' ·' : ''}

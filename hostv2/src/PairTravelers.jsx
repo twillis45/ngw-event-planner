@@ -3,6 +3,7 @@
 // the name as on their ID, a passport expiry DATE, a birthday, allergies and diets as two separate lists each holding several,
 // access needs and an emergency contact. Nothing here asks for a passport, ID or loyalty NUMBER. What they eat is written to the
 // food plan's own answers, so the menu sees it. Saves go through the kit's one write path, so Undo is the page's own.
+import { PICK_ALL } from './pickAll.js';
 import { useState } from 'react';
 import { travelersOf, setTraveler, toggleIn, travelerFoodPatch, travelerGaps, TRAVELER_ALLERGIES, TRAVELER_DIETS } from '@app/lib/travelers';
 import CompactOptions from './CompactOptions.jsx';
@@ -40,7 +41,7 @@ export default function PairTravelers({ ev, save, nav }) {
           {field(i, 'passportExpiry', 'Passport expires', { type: 'date' }, 'third')}
           {group(i, 'allergies', TRAVELER_ALLERGIES, 'Allergies', { warn: true, summarize: (o) => o.replace(/ allergy$/, ''),
             note: 'Pick every one that applies. Ask about ingredients at every meal and read the labels.' })}
-          {group(i, 'diets', TRAVELER_DIETS, 'Diets')}
+          {group(i, 'diets', TRAVELER_DIETS, 'Diets', { note: PICK_ALL })}
           {field(i, 'access', 'Anything that needs planning around (mobility, a seat, medicine)')}
           {field(i, 'emergency', 'Emergency contact, a name and a phone')}
         </section>))}

@@ -57,11 +57,11 @@ describe('Money\'s "The well / Line by line" tabs are a track like the others, n
   });
 });
 
-describe('the small recipe is the one other look, and the file says so', () => {
-  it('neu-selected.css names the small recipe and the ring recipe, and assigns --neu-sel exactly three ways (small, big, track)', () => {
-    expect(sel).toMatch(/THE SMALL RECIPE/);
-    const assigns = sel.match(/--neu-sel:\s*[^;}]+/g) || [];
-    expect(assigns.length, assigns.join(' | ')).toBe(3);
+describe('the ring is the one look, small keys too (owner 12/28/2026, replacing "small = 3px bar")', () => {
+  it('neu-selected.css assigns --neu-sel exactly three times (every button, the named keys, the track keys), each to the ring, never a bar', () => {
+    const assigns = (sel.match(/--neu-sel:\s*[^;}]+/g) || []).map((a) => a.replace(/\s+/g, ''));
+    expect(assigns).toEqual(['--neu-sel:var(--neu-sel-big)', '--neu-sel:var(--neu-sel-big)', '--neu-sel:var(--neu-sel-track)']);
+    expect(sel).not.toMatch(/neu-sz-railMark|neu-c-bar\)/);
   });
 });
 

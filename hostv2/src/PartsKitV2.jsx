@@ -9,6 +9,7 @@
 // Nothing the old sheets do is lost (test/partFeatureMap.json): what the page
 // doesn't hold itself opens the old sheet's own section over the page ("one tap
 // down"), and its Back returns here, the way the Guests kit started (G2c-2a).
+import { PICK_ALL } from './pickAll.js';
 import { GuestsKey } from './GuestPanel.jsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useKitBox } from './GuestsKitV2.jsx';
@@ -364,10 +365,11 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
     </div>);
   }
   const waysList = (<>
+        <p className="neu-wq-flex" data-pick-all>{PICK_ALL}</p>
         <ul>
           {ways.map((c) => (
             <li key={c.id}>
-              <button type="button" className="neu-wq-way" onClick={() => pickWay(c)} data-way={c.id} title={c.label + (c.why ? ' — ' + c.why : '')} aria-pressed={chosen.includes(c.id)}>
+              <button type="button" className="neu-wq-way" data-pick-many="" onClick={() => pickWay(c)} data-way={c.id} title={c.label + (c.why ? ' — ' + c.why : '')} aria-pressed={chosen.includes(c.id)}>
                 <i className="neu-wq-wled" aria-hidden="true" />
                 <span className="neu-wq-wt"><span className="neu-wq-wn">{c.label}</span><small>{c.why}</small></span>
                 <b>{c.estimatedSavings > 0 ? '−' + formatMoney(Math.round(c.estimatedSavings)) : ''}</b>
@@ -438,10 +440,11 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
       </div>
       : <div className="neu-wq-ways" data-money-ways>
         <span className="neu-wq-wh">Find a way back under</span>
+        <p className="neu-wq-flex" data-pick-all>{PICK_ALL}</p>
         <ul>
           {ways.map((c) => (
             <li key={c.id}>
-              <button type="button" className="neu-wq-way" onClick={() => pickWay(c)} data-way={c.id} title={c.label + (c.why ? ' — ' + c.why : '')} aria-pressed={chosen.includes(c.id)}>
+              <button type="button" className="neu-wq-way" data-pick-many="" onClick={() => pickWay(c)} data-way={c.id} title={c.label + (c.why ? ' — ' + c.why : '')} aria-pressed={chosen.includes(c.id)}>
                 <i className="neu-wq-wled" aria-hidden="true" />
                 <span className="neu-wq-wt">{c.label}<small>{c.why}</small></span>
                 <b>{c.estimatedSavings > 0 ? '−' + formatMoney(Math.round(c.estimatedSavings)) : ''}</b>

@@ -1,26 +1,27 @@
-/* ─── THE ONE SELECTED RECIPE (owner 12/16/2026: "every selected control is built by one recipe") ───────────────────────────────
-   Selected = pressed in + a 3px bar, in tokens that already exist; every unselected option stays raised; no new color.
-     --neu-sel   the press token (--neu-press) plus an inset left bar: --neu-sz-railMark wide, in --neu-c-bar.
+/* ─── THE ONE SELECTED RECIPE (owner 12/16/2026: "every selected control is built by one recipe"; owner 12/28/2026: every chosen button wears the ring) ──
+   Chosen = pressed in + the blue ring (--neu-sel-glow-key), in tokens that already exist; every unselected option stays raised; no new color.
+   The 3px left bar small keys wore (owner 12/16 and 12/19) is replaced by the ring (12/28).
+     --neu-sel   the look a chosen control takes: --neu-sel-big (press + ring), or --neu-sel-track (ring on a flat face) for a key in a carved track.
+   Every chosen button also draws its label heavier (owner 12/28); no key draws a check. A radio row's dot stays its mark.
    The rule below applies it by STATE, to any control that says it is selected (aria-pressed / aria-selected / aria-checked /
    aria-current, or a selected class or data attribute), so a new control gets it free and a hand-rolled box-shadow cannot
    leave a selected control looking like its neighbors (the playbooks' "What kind of stay?" keys were selected but not lit
    because a hand-written .mini[aria-pressed] rule lost to the neu styles). It sets box-shadow only: fills, ink and weight stay
-   with each control. The rail's places and tiles and Your plan's rows wear the same two tokens through a ::before bar
+   with each control. The rail's places and tiles and Your plan's rows draw the ring on a ::before
    (neu-vp-shell.css, neu-dp.css), so they are left out here. A control that must differ (a tab, a toggle switch, a round puck)
    is named, with its reason, in test/selectedExceptions.json and carries data-sel-own, which this rule skips.
    Last of the sheets (neu.css @import). test/selectedStateCensus.test.mjs counts hand-rolled selected rules and only lets it fall;
    e2e/everySelectedIsOneRecipe.spec.mjs measures every selected control on the app's own screens against these tokens. ── */
-/* THE SMALL RECIPE (the only look besides the ring): a control too small for a ring (a chip, a count tile, a reply key, a small key) is pressed in with a 3px bar. */
-[data-neu]{ --neu-sel: var(--neu-press), inset var(--neu-sz-railMark) 0 0 0 var(--neu-c-bar); }
+/* EVERY CHOSEN BUTTON TAKES THE PRESS AND THE RING (owner 12/28/2026). Zero-weight element list, so the lists below outrank it. */
+[data-neu] :where(button, a, label, summary, [role="button"], [role="radio"], [role="option"], [role="menuitemradio"]){ --neu-sel: var(--neu-sel-big); }
 [data-neu]{ --neu-sel-big: var(--neu-sel-glow), var(--neu-press); }
 /* THE RING ON A FLAT FACE (owner 12/24/2026, "do the fixes"; Opus + Fable: "a well in a well"): a key that sits in a carved TRACK is selected by the same ring, on a flat page-colored face
    (no press: the track is already the one sunken level, the selected key is one level inside it). It is the ring token itself, not a third look. */
 [data-neu]{ --neu-sel-track: var(--neu-sel-glow); }
-/* BIG CONTROLS WEAR THE GLOW, NOT THE BAR (owner 12/19/2026, "Glow B on big controls"; "and more saturated for light"). One rule, one place: a control is
-   BIG when it is named in the list below (an EXPLICIT list, no wildcard: the Guests seg, the After/Tables seg, the invite seg keys, the budget lean seg, the space indoor/outdoor keys, The Day's Walk it / Full agenda, which is a .picker drawn as one) or carries data-sel-big. Left SMALL on purpose: .ged-seg-b (a one-guest reply radio) and .neu-fl-segbtn (the traveler count). A new big control opts in with data-sel-big. It takes --neu-sel-big (neuTokens.selGlow: pressed in +
-   an all-around inner glow of the bar color, stronger in light) in place of --neu-sel (--neu-sel-big is declared beside --neu-sel on [data-neu], where --neu-press resolves; theme.js sets only --neu-sel-glow), so the recipe below, and any rule that reads var(--neu-sel), follow.
-   The rail's tiles and rows and Your plan's rows are BIG too (named in the same list; the recipe below skips them, they draw it on their ::before (neu-vp-shell.css, neu-dp.css) from --neu-sel-glow). e2e/everySelectedIsOneRecipe.spec.mjs reads this list, so there is one source. The glow layers come first so the glow paints over the press shadows, the same on a seg key as on a rail row.
-   Everything else (count tiles, reply keys, the Helping key, chips, small keys) is SMALL and keeps the 3px bar. */
+/* THE NAMED KEYS (owner 12/19/2026, "Glow B on big controls"). An EXPLICIT list, no wildcard: the Guests seg, the After/Tables seg, the invite seg keys, the budget lean
+   seg, the space indoor/outdoor keys, The Day's Walk it / Full agenda (a .picker drawn as one), or data-sel-big. Since 12/28/2026 every chosen button wears the same
+   ring, so this list now serves two things: the rail's tiles and rows and Your plan's rows are named in it (the recipe below skips them; they draw the ring on their
+   ::before from --neu-sel-glow), and the track list after it draws from it. e2e/everySelectedIsOneRecipe.spec.mjs reads this list, so there is one source. */
 [data-neu] :is(.srail-place, .srail-row, .yp-row, .neu-g-seg > button, .neu-af-seg > button, .neu-iv-segkey, .neu-bd-segb, .nsp-segkey, [data-neu-day-preview] > .picker > button, .gk.gk-v2 .seg > button, .neu-wv, [data-sel-big]){ --neu-sel: var(--neu-sel-big); }
 /* The BIG keys that live in a carved track (the Guests reply bar, After/Tables, the budget lean bar, Walk it / Full agenda, the kit's .seg, Money's The well / Line by line tabs, owner 12/24/2026) wear the ring without the press. test/oneSelectedIdiomInATrack.test.mjs reads this list. */
 [data-neu] :is(.neu-g-seg > button, .neu-af-seg > button, .neu-bd-segb, [data-neu-day-preview] > .picker > button, .gk.gk-v2 .seg > button, .neu-wv){ --neu-sel: var(--neu-sel-track); }
@@ -29,4 +30,15 @@
   /* AND IT DRAWS NO OUTLINE (owner 12/28/2026, "wrong blue"): a classic skin's selected border does not survive into the depth look. A control
      whose look is an underline names it in --neu-sel-underline (the flights sort tab). */
   border-color:transparent transparent var(--neu-sel-underline, transparent) !important;
+  /* CHOSEN BUTTONS WEAR THE KEY GLOW (owner 12/28/2026, "c"). Set here, where the buttons are, so the side rail, Your plan and the phone tab pill
+     (none of which this rule matches) keep --neu-sel-glow. */
+  --neu-sel-big: var(--neu-sel-glow-key), var(--neu-press);
+  --neu-sel-track: var(--neu-sel-glow-key);
+  /* AND ITS LABEL IS HEAVIER, one-of-many and pick-several alike (owner 12/28/2026). A stroke on the letters takes no more room, so no neighbour
+     moves. No key draws a check; a pick-several set says "Pick all that apply" (pickAll.js). */
+  -webkit-text-stroke:var(--neu-sz-pickBold) currentColor;
 }
+/* NO CHECK ON A CHOSEN BUTTON (owner 12/28/2026, "remove the check"): a mark that says "chosen" carries data-sel-mark, so the classic skin keeps
+   it and the depth look does not draw it. test/pickSeveralSaysSoAndDrawsNoCheck.test.mjs finds every check inside a chosen control. */
+[data-neu] [data-sel-mark]{ display:none !important; }
+[data-neu] .invite-rules .chip[aria-pressed="true"]::before{ content:none; }

@@ -9,6 +9,7 @@
 //     backend when REACT_APP_API_BASE_URL is configured
 // Honest states: delivered ("Thanks!") vs queued-offline ("Saved — we'll send
 // it"). No fake AI, no invented data: everything shown comes off the event.
+import { PICK_ALL } from './pickAll.js';
 import { useMemo, useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { BRAND } from '@app/lib/brand';
 import { splitList } from '@app/lib/splitList';
@@ -915,11 +916,12 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
   // single-select attendance chips inside role="radiogroup"; without it a chip
   // renders aria-pressed (toggle-button), which is invalid as a radiogroup child.
   // Multi-select chips (NEEDS) legitimately keep aria-pressed, so this is opt-in.
-  const chip = (on, label, onClick, key, radio, cls) => (
+  const chip = (on, label, onClick, key, radio, cls, many) => (
     <button key={key || label} className={'chip' + (cls ? ' ' + cls : '')}
       role={radio ? 'radio' : undefined}
       aria-checked={radio ? on : undefined}
       aria-pressed={radio ? undefined : on}
+      data-pick-many={many ? '' : undefined}
       onClick={onClick}>{label}</button>
   );
   const first = guestName.trim().split(/\s+/)[0] || '';
@@ -1536,20 +1538,21 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
                         </button>
                       ) : (
                         <>
+                          <p className="inv2-fine" data-pick-all style={{ margin: 'var(--sp-3) 0 0' }}>{PICK_ALL}</p>
                           <div className="shelf-label" style={{ margin: '14px 0 6px' }}>Allergies</div>
                           <div className="chips" role="group" aria-label="Allergies">
                             {ALLERGENS.map(n => chip(allergensSel.includes(n), n,
-                              () => setAllergensSel(s => s.includes(n) ? s.filter(x => x !== n) : [...s, n]), 'al-' + n))}
+                              () => setAllergensSel(s => s.includes(n) ? s.filter(x => x !== n) : [...s, n]), 'al-' + n, false, '', true))}
                           </div>
                           <div className="shelf-label" style={{ margin: '14px 0 6px' }}>Diet</div>
                           <div className="chips" role="group" aria-label="Diet">
                             {DIET_RULES.map(n => chip(rulesSel.includes(n), n,
-                              () => setRulesSel(s => s.includes(n) ? s.filter(x => x !== n) : [...s, n]), 'di-' + n))}
+                              () => setRulesSel(s => s.includes(n) ? s.filter(x => x !== n) : [...s, n]), 'di-' + n, false, '', true))}
                           </div>
                           <div className="shelf-label" style={{ margin: '14px 0 6px' }}>Getting around</div>
                           <div className="chips" role="group" aria-label="Access needs">
                             {ACCESS_NEEDS.map(n => chip(accessSel.includes(n), n,
-                              () => setAccessSel(s => s.includes(n) ? s.filter(x => x !== n) : [...s, n]), 'ac-' + n))}
+                              () => setAccessSel(s => s.includes(n) ? s.filter(x => x !== n) : [...s, n]), 'ac-' + n, false, '', true))}
                           </div>
                           <input className="field" style={{ maxWidth: 'none', marginTop: 8, fontSize: 'var(--t-input)' }} placeholder="Anything else we should know about food or access"
                             value={needsOther} onChange={e => setNeedsOther(e.target.value)} aria-label="Other needs" />

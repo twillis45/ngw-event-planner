@@ -587,9 +587,11 @@ export function applyStudioMatte(override) {
   // THE BIG CONTROL'S GLOW (neuTokens.selGlow; owner 12/19/2026): light is stronger than dark, so it reads as clearly on the light plate.
   // DIRECTIONAL RING (owner 12/24/2026): positive offsets draw the top and left lines at the weak mix, negative offsets the bottom and right lines at the strong mix; an outer spill layer only when selGlow.spill.blur > 0 (variant B).
   { const G = NEU_TOKENS.selGlow, th = isLight ? 'light' : 'dark', bar = NEU[G.color[th]], cm = (pct) => `color-mix(in srgb, ${bar} ${pct}%, transparent)`;
-    const layers = [`inset ${G.ring}px ${G.ring}px 0 0 ${cm(G.ringMix[th].weak)}`, `inset -${G.ring}px -${G.ring}px 0 0 ${cm(G.ringMix[th].strong)}`, `inset 0 0 ${G.blur[th]}px ${G.spread[th]}px ${cm(G.glowMix[th])}`];
-    if (G.spill.blur > 0) layers.push(`0 0 ${G.spill.blur}px ${G.spill.spread}px ${cm(G.spill.mix)}`);
-    set('--neu-sel-glow', layers.join(', ')); }
+    // --neu-sel-glow: the side rail, Your plan and the phone tab pill. --neu-sel-glow-key: chosen buttons (selGlow.key, owner 12/28/2026).
+    const layers = (spread, glowMix) => [`inset ${G.ring}px ${G.ring}px 0 0 ${cm(G.ringMix[th].weak)}`, `inset -${G.ring}px -${G.ring}px 0 0 ${cm(G.ringMix[th].strong)}`, `inset 0 0 ${G.blur[th]}px ${spread}px ${cm(glowMix)}`,
+      ...(G.spill.blur > 0 ? [`0 0 ${G.spill.blur}px ${G.spill.spread}px ${cm(G.spill.mix)}`] : [])].join(', ');
+    set('--neu-sel-glow', layers(G.spread[th], G.glowMix[th]));
+    set('--neu-sel-glow-key', layers(G.key.spread[th], G.key.glowMix[th])); }
   // Words on a filled accent pill (owner 12/11 pop-up card): deep ink, 7:1 on the accent.
   set('--neu-c-on-accent', NEU.onAccent);
   // Focus rings draw in the focus token itself: ONE colour, so the ring that renders is the one the 3:1 gate (theDepthLookIsAccessible) measures.
