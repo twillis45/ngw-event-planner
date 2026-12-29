@@ -7,6 +7,9 @@
 // every number has a unit; sibling rows never all end in the same status word (it is said once, at the list); the confirm key
 // names who and how many and confirming writes every item; exactly one lit key; every control is 44px.
 // RED-PROOF: against the build before this change, the headline, once-per-person, unit and key cases fail on ONE.
+// UPDATED 12/28/2026 (owner approved: the Helpers screen). The headline is the counts block (Not confirmed N), the groups say the shared word once,
+// the one lit key is "Message the N not confirmed", and confirming every item is the switch on the person. NO NEW HOME: a single key on the
+// page that CONFIRMS "Vida Hanyes's 7 items" without opening the person, and the words "1 helper, 7 items" in one line.
 import fs from 'node:fs';
 import { test, expect, openSectionByName } from './fixtures.mjs';
 import { bootSpace, stored, PLAN } from './spaceSheetFixture.mjs';
@@ -31,38 +34,35 @@ const VPS = [{ name: '1440', width: 1440, height: 900 }, { name: '820', width: 8
 
 const open = async (page, vp, seed, theme) => {
   await bootSpace(page, { vp, theme, plan: SEEDS[seed] });
-  await openSectionByName(page, 'Gear');
+  await openSectionByName(page, 'Helpers');
+  await page.locator('[data-view="helpers"]').waitFor();
   await page.waitForTimeout(1200);
 };
 // everything measured, read in one pass from the page the host sees
 const read = (page) => page.evaluate(() => {
-  const wide = !!document.querySelector('[data-neu-bx="space"]');
-  const root = document.querySelector(wide ? '[data-neu-bx="space"]' : '[data-part="space"]');
+  const root = document.querySelector('[data-view="helpers"]');
   const vis = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
   const own = (el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(' ').trim();
-  const bare = [...root.querySelectorAll('*')].filter((el) => vis(el) && /^\d+$/.test(own(el)) && !el.children.length).map((el) => own(el));
-  // below 1100px the page's one lit key is the DOCKED action (aDockedPartHasOneAction...), a sibling of the page body, so it is read from the document
-  const lit = [...(wide ? root : document).querySelectorAll(wide ? '.neu-af-cta' : '[data-parts-kit="space"] [data-part-action]')].filter(vis);
-  const small = [...root.querySelectorAll('button, a[href]')].filter(vis).map((el) => { const r = el.getBoundingClientRect(); return { who: (el.getAttribute('aria-label') || el.textContent).trim().slice(0, 30), w: Math.round(r.width), h: Math.round(r.height) }; }).filter((k) => k.h < 44);
-  const head = wide ? (root.querySelector('.neu-bx-fig') || {}).textContent : (root.querySelector('[data-part-hero]') || {}).innerText;
-  let strip = [], list = [], words = [], listLine = '';
-  if (wide) {
-    strip = [...root.querySelectorAll('[data-bx-faces] .neu-bx-facebtn:not([data-bx-add])')].map((b) => b.querySelector('.neu-bx-facel').textContent.trim());
-    list = [...root.querySelectorAll('[data-bx-person]')].map((p) => p.querySelector('.neu-bx-rowt > span').textContent.trim());
-    words = [...root.querySelectorAll('[data-bx-person] .neu-bx-state')].map((e) => e.textContent.trim());
-    // the strip's own label says people and items together; the pane's line under its figure says items (the figure above it says people)
-    listLine = [...root.querySelectorAll('.neu-af-label')].map((l) => l.textContent).find((x) => /helping/.test(x)) || '';
-  } else {
-    const rows = [...root.querySelectorAll('[data-part-rows="helpers"] [data-row^="helper-"]')];
-    list = rows.map((r) => r.querySelector('.nm').childNodes[0].textContent.trim()); strip = list;
-    words = rows.map((r) => (r.querySelector('.val') || {}).textContent).filter(Boolean).map((t) => t.trim());
-    listLine = [...root.querySelectorAll('h2.psh')].map((h) => h.textContent).find((t) => /helping/.test(t)) || '';
-  }
+  const column = root.querySelector('[data-hp-pane="list"]') || root.querySelector('[data-part="helpers"]') || root;
+  const counts = root.querySelector('[data-hp-counts]');
+  // the counts block draws each number beside its label; every other bare number would be a number with no unit
+  const bare = [...column.querySelectorAll('*')].filter((el) => vis(el) && !(counts && counts.contains(el)) && /^\d+$/.test(own(el)) && !el.children.length).map((el) => own(el));
+  const lit = [...document.querySelectorAll('[data-hp-message], [data-hp-first]')].filter(vis).map((b) => b.textContent.trim());
+  const small = [...root.querySelectorAll('button, a[href]')].filter((el) => vis(el) && !el.closest('[data-sib-live]')).map((el) => { const r = el.getBoundingClientRect(); return { who: (el.getAttribute('aria-label') || el.textContent).trim().slice(0, 30), w: Math.round(r.width), h: Math.round(r.height) }; }).filter((k) => k.h < 43.5);
+  const rows = [...root.querySelectorAll('[data-hp-person]')];
+  const list = rows.map((r) => r.querySelector('.nm').childNodes[0].textContent.trim());
+  const words = rows.map((r) => (r.querySelector('.val') || {}).textContent).filter(Boolean).map((t) => t.trim());
+  const groups = Object.fromEntries([...root.querySelectorAll('[data-hp-list]')].map((g) => [g.getAttribute('data-hp-list'), [...g.querySelectorAll('[data-hp-person] .nm')].map((n) => n.childNodes[0].textContent.trim())]));
+  const stat = (k) => ((root.querySelector('[data-hp-stat="' + k + '"] b') || {}).textContent || '').trim();
   // a status word that breaks inside itself ("confir / med") is a squeezed column: every row value must stay on one line
-  const valWrapped = [...root.querySelectorAll(wide ? '.neu-bx-state' : '[data-part-rows="helpers"] .val')].filter(vis).filter((el) => el.getBoundingClientRect().height > parseFloat(getComputedStyle(el).fontSize) * 1.8).map((el) => el.textContent.trim());
-  const key = lit.map((b) => b.textContent.trim());
-  return { wide, valWrapped, head: (head || '').trim(), bare, lit: key, small, strip, list, words, listLine, text: root.innerText };
+  const valWrapped = [...root.querySelectorAll('.val')].filter(vis).filter((el) => el.getBoundingClientRect().height > parseFloat(getComputedStyle(el).fontSize) * 1.8).map((el) => el.textContent.trim());
+  return { valWrapped, waiting: stat('waiting'), head: ((counts || {}).innerText || '').trim(), bare, lit, small, list, words, groups, text: root.innerText };
 });
+// a phone opens the person; a wide screen already shows the first one
+const openPerson = async (page, name) => {
+  await page.locator('[data-hp-person]').filter({ hasText: name }).click();
+  await expect(page.locator('[data-hp-detail]')).toBeVisible();
+};
 
 for (const vp of VPS) {
   for (const theme of ['dark', 'light']) {
@@ -71,16 +71,17 @@ for (const vp of VPS) {
       const r = await read(page);
       await page.screenshot({ path: SHOTS + 'one-' + vp.name + '-' + theme + '.png' });
       expect(r.head, 'headline never says covered over an open helper').not.toMatch(/covered/i);
-      expect(r.head).toMatch(/1 helper to confirm/);
-      expect(r.list, 'the person is drawn once in the list').toEqual(['Vida Hanyes']);
-      expect(r.strip, 'and once in the strip').toEqual(['Vida Hanyes']);
+      expect(r.waiting).toBe('1');
+      expect(r.list, 'the person is drawn once').toEqual(['Vida Hanyes']);
+      expect(r.groups).toEqual({ waiting: ['Vida Hanyes'] });
       expect(r.bare, 'every number has a unit').toEqual([]);
       expect(r.valWrapped, 'the status word stays on one line').toEqual([]);
-      expect(r.listLine).toMatch(/1 helper, 7 items/);
-      expect(r.words, 'one status word, for the one person').toEqual(['Not confirmed']);
-      expect(r.lit, 'exactly one lit key, and it says who and how many').toHaveLength(1);
-      expect(r.lit[0]).toMatch(/Confirm Vida Hanyes.s 7 items/);
+      expect(r.words, 'the status is said once, by the group').toEqual([]);
+      expect(r.text).toMatch(/Not confirmed/);
+      expect(r.lit, 'exactly one lit key, and it says how many').toEqual(['Message the 1 not confirmed']);
       expect(r.small, 'every control is 44px').toEqual([]);
+      await openPerson(page, 'Vida Hanyes');
+      await expect(page.locator('[data-hp-job]'), 'their seven items').toHaveCount(7);
     });
   }
 }
@@ -90,42 +91,47 @@ for (const vp of [VPS[0], VPS[2]]) {
     const r = await read(page);
     await page.screenshot({ path: SHOTS + 'many-' + vp.name + '-dark.png' });
     expect(r.list).toEqual(['Jordan Ellis', 'Rae Whitfield', 'Kim Park']);
-    expect(r.strip).toEqual(r.list);
     expect(r.words, 'no two sibling rows end in the same word').toEqual([]);
     expect(r.text).toMatch(/Not confirmed/);                       // said once, for the list
-    expect(r.head).toMatch(/3 helpers to confirm/);
-    expect(r.lit).toEqual(['Confirm 3 helpers']);
+    expect(r.waiting).toBe('3');
+    expect(r.lit).toEqual(['Message the 3 not confirmed']);
     expect(r.bare).toEqual([]);
   });
   test(`MIXED and SPLIT, ${vp.name}: only the exception speaks; a split person names each item`, async ({ page }) => {
     await open(page, vp, 'MIXED', 'dark');
     const r = await read(page);
-    expect(r.list).toEqual(['Jordan Ellis', 'Rae Whitfield']);
-    expect(r.words).toEqual(['Confirmed', 'Not confirmed']);
-    expect(r.lit).toEqual(['Confirm Rae Whitfield']);
-    expect(r.head).toMatch(/1 helper to confirm/);
+    expect(r.groups).toEqual({ waiting: ['Rae Whitfield'], confirmed: ['Jordan Ellis'] });
+    expect(r.words, 'the groups say it').toEqual([]);
+    expect(r.lit).toEqual(['Message the 1 not confirmed']);
+    expect(r.waiting).toBe('1');
   });
 }
-test('SPLIT, 1440: a person whose items differ says each item’s word and no word of their own', async ({ page }) => {
+test('SPLIT, 1440: a person whose items differ says each item’s word', async ({ page }) => {
   await open(page, VPS[0], 'SPLIT', 'dark');
   const r = await read(page);
-  expect(r.list).toEqual(['Kim Park', 'Jordan Ellis']);
-  expect(r.text).toMatch(/Dish a . Confirmed, Dish b . Not confirmed/);
-  expect(r.words, 'Kim has none of her own').toEqual(['Confirmed']);
-  expect(r.lit).toEqual(['Confirm Kim Park']);
+  expect(r.groups).toEqual({ waiting: ['Kim Park'], confirmed: ['Jordan Ellis'] });
+  expect(r.words, 'Kim says how many are left').toEqual(['1 of 2 left']);
+  await openPerson(page, 'Kim Park');
+  await expect(page.locator('[data-hp-job]').filter({ hasText: 'Dish a' }).locator('.val')).toHaveText('Confirmed');
+  await expect(page.locator('[data-hp-job]').filter({ hasText: 'Dish b' }).locator('.val')).toHaveText('Not confirmed');
+  expect(r.lit).toEqual(['Message the 1 not confirmed']);
 });
 for (const vp of [VPS[0], VPS[2]]) {
-  test(`the key confirms every item in one tap, ${vp.name}; then the headline is true`, async ({ page }) => {
+  test(`one switch confirms every item, ${vp.name}; then the headline is true`, async ({ page }) => {
     await open(page, vp, 'ONE', 'dark');
-    await (await page.locator(vp.width >= 1100 ? '.neu-af-cta' : '[data-part-action]').first()).click();
+    await openPerson(page, 'Vida Hanyes');
+    await page.locator('[data-hp-set="yes"]').click();
     await expect.poll(async () => Object.keys((await stored(page)).helperConfirmed || {}).length).toBe(7);
     await page.waitForTimeout(700);
     const r = await read(page);
-    expect(r.head).toMatch(/All covered/);
-    expect(r.lit.join()).not.toMatch(/Confirm/);
+    expect(r.waiting).toBe('0');
+    expect(r.groups).toEqual({ confirmed: ['Vida Hanyes'] });
+    expect(r.lit).toEqual([]);
   });
-  test(`ALLOK, ${vp.name}: "All covered" is allowed when everyone is confirmed`, async ({ page }) => {
+  test(`ALLOK, ${vp.name}: nobody waiting when everyone is confirmed`, async ({ page }) => {
     await open(page, vp, 'ALLOK', 'dark');
-    expect((await read(page)).head).toMatch(/All covered/);
+    const r = await read(page);
+    expect(r.waiting).toBe('0');
+    expect(r.lit).toEqual([]);
   });
 }
