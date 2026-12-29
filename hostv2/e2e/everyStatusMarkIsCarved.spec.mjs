@@ -82,7 +82,8 @@ for (const theme of ['light', 'dark']) {
       // 0. the recipe is tokens
       expect(minDelta, 'dot.minDelta reaches the page as --neu-dot-min-delta').toBeGreaterThan(0);
       // 1. every mark wears its state's face and carve. A lit key's LED is not a status mark: the plain floor, no glyph.
-      const isKey = (d) => d.kind === 'light' && d.state === 'now' && d.bgImage === 'none';
+      const isKey = (d) => d.keyLed;
+      expect.soft(all.filter((d) => isKey(d) && d.bgImage !== 'none').map((d) => d.scene), 'a key light carries no glyph').toEqual([]);
       expect.soft(all.filter((d) => !isKey(d) && (d.bgImage !== ref[d.state].face || d.shadow !== ref[d.state].shadow)).map((d) => `${d.scene}/${d.kind}/${d.state}`), 'marks off their state\'s face or carve').toEqual([]);
       expect.soft(ref.done.face !== 'none' && ref.late.face !== 'none' && ref.now.face !== 'none', 'done, late and on now carry a glyph').toBe(true);
       expect.soft([ref.needs.face, ref.open.face], 'needs you and to do are plain').toEqual(['none', 'none']);

@@ -654,6 +654,8 @@
       "rim": 1,
       "$ringMix": "The rim all round: mix % of the state color (to do: the steel) with the ink, so the mark's edge clears 3:1 on the plate and on a selected key.",
       "ringMix": { "light": 44, "dark": 72 },
+      "$ringOwn": "A rim that is this color, unmixed: needs you and late wear the amber ring token (a mix with ink is brown in light), to do the plain steel.",
+      "ringOwn": { "needs": "warnRing", "open": "muted" },
       "inX": 1.5,
       "inBlur": 2.5,
       "inShade": "#000000",
@@ -697,7 +699,7 @@
       "$why": "The check drawn as an svg on the done well (part list, thank-you run, The Day, shopping): size px across, tick stroke px."
     },
     "minDelta": 0.04,
-    "$minDelta": "How much darker the carved top-left third of a mark must read than its bottom-right third, from pixels (0 to 1)."
+    "$minDelta": "How much darker the carved top-left third of a mark must read than its bottom-right third, from pixels (0 to 1). Measured 12/29: light done 0.069."
   },
   "status": {
     "$comment": "STATUS IS COLOUR AGAIN, FROM ONE PLACE (owner 12/9 8:24 PM: \"go with the before in app\"; 9:52 PM: \"make sure we tokenized status, I don't see done and amber updates everywhere\"). Three states, one token each, read by theme.js into --neu-status-*; every done, needs-you and now mark in neu.css reads these, never a colour of its own. Light theme: amber stays a light or a fill, never words ($light).",

@@ -13,6 +13,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Glyph } from './glyphs';
 import { doneOf } from '@app/lib/cueDone';
+import { STATUS } from './statusLegend';
 
 const initials = (who) => String(who || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 const isHost = (o) => !o || /^(you|host|me)$/i.test(String(o).trim());
@@ -89,7 +90,7 @@ export function NeuDayList({ ros, done, shown, nowIdx, nowMin, minsOf, fmt12h, o
                 <button type="button" className={cls} data-neu-vpd-row={r.id || i} aria-current={i === shown ? 'step' : undefined} onClick={() => onPick(i)}>
                   {isDone ? <Glyph name="tick" tone="ok" size={13} />
                     : <i className={'neu-light ' + (late ? 'is-late' : i === nowIdx ? 'is-now' : 'is-open')} aria-hidden="true" />}
-                  <span className="neu-vpd-row-at">{r.time ? fmt12h(r.time) : ''}</span>
+                  <span className="neu-vpd-row-at">{r.time ? fmt12h(r.time) : ''}<span className="neu-vpd-now">{isDone ? STATUS.done.word : late ? 'Late' : i === nowIdx ? 'On now' : STATUS.open.word}</span></span>
                   <span className="neu-vpd-row-t">{r.segment}</span>
                 </button>
               </li>

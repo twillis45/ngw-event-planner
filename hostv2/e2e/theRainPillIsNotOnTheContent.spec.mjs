@@ -19,7 +19,7 @@ const EV = (extra = {}) => ({ id: 'wx-pill', name: 'Dana and Chris', type: 'Wedd
   guestMode: 'count', guestCount: 80, guests: [], vendors: [], budget: [], timeline: [], ...extra });
 
 const VPS = [['1440', { width: 1440, height: 900 }, true], ['1180', { width: 1180, height: 820 }, true], ['390', { width: 390, height: 844 }, false]];
-const PLATE_MIN = 3;   // WCAG 1.4.11 non-text contrast; the same floor everyStatusDotIsADome holds a dot to
+const PLATE_MIN = 3;   // WCAG 1.4.11 non-text contrast; the same floor everyStatusDotIsSeen holds a dot to
 
 const boot = async (page, theme, ev) => {
   const noon = new Date(ISO + 'T12:00:00');

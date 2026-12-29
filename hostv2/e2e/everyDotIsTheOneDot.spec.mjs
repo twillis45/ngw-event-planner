@@ -5,7 +5,7 @@
 // The amber fill #F0A12E and ring #B06400 are owner-ruled: the reference IS the token, so nothing here can move them. Rows are logged as DOT lines.
 import { test, expect } from './fixtures.mjs';
 import { VPS, open, toPlan } from './dotDomeFixture.mjs';
-import { visitDoors, DELTA_E, collectDots } from './dotSurfaces.mjs';
+import { visitDoors, DELTA_E, collectDots, PLAIN_LIGHTS } from './dotSurfaces.mjs';
 
 for (const theme of ['light', 'dark']) for (const vp of VPS) {
   test(`${theme} ${vp.name}: every status dot is the one dot`, async ({ page }) => {
@@ -13,9 +13,10 @@ for (const theme of ['light', 'dark']) for (const vp of VPS) {
     await open(page, vp, theme); await toPlan(page, vp);
     const bad = []; let seen = 0;
     const scan = async (sc) => {
-      const dots = await page.evaluate(collectDots);
+      const dots = await page.evaluate(collectDots, PLAIN_LIGHTS);
       for (const d of dots) {
         seen++; const off = d.dE > DELTA_E, flat = !d.structural;
+        if (d.state !== 'needs' && d.bare && !d.plainLight) bad.push(`${sc} ${d.state} ${d.sel} no glyph`);
         console.log('DOT', theme, vp.name, sc, d.state, d.sel, 'dE', d.dE.toFixed(2), d.structural ? 'recipe' : 'OFF-RECIPE', 'size', d.size);
         if (off || flat) bad.push(`${sc} ${d.state} ${d.sel} dE ${d.dE.toFixed(2)}${flat ? ' off-recipe' : ''}`);
       }

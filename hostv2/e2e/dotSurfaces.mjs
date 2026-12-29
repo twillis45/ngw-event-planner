@@ -18,7 +18,16 @@ export const visitDoors = async (page, vp, toPlan, fn) => {
 };
 export const DELTA_E = 1;
 
-export const collectDots = () => {
+// THE PLAIN LIGHTS: the only done / on-now dots that may show the bare carved floor. They are not status marks (a key's LED, a radio, a handle, a
+// picked option, a counted guest or seat), so no glyph. Any other done or on-now dot without its glyph is a failure: add here only with a reason.
+export const PLAIN_LIGHTS = [
+  '.neu-led', '.neu-fl-dot', '.neu-inv-led', '.neu-lc-led', '.neu-dn-kicker', '.neu-iv-here', '.neu-iv-led', '.neu-iv-segkey', '.neu-cat', '.neu-pay-go', '.neu-cut-dot', '.neu-cut',
+  '.neu-copy', '.optdot', '.radio', '.mini', '.toast-eye', '.srctier-name', '.nr-l', '.sl-when', '.pulse-day', '.vc-pill', '.vd-reply-apply', '.cta', '.neu-key', '.neu-hr-lit',
+  '.neu-set-key', '.primary', '.neu-handoff-go', '.neu-live-done', '.store-busy-dot', '.busy-dot', '.fcheck', '.tok', '.seat', '.tq-tok', '.neu-sent-led', '.trim-gap b', '[data-qr-save]',
+  '.neu-hr-light.is-ok', '.acts .a',
+];
+
+export const collectDots = (plain = []) => {
   const cv = document.createElement('canvas'); cv.width = cv.height = 1; const cx = cv.getContext('2d', { willReadFrequently: true });
   const rgb = (c) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
   const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
@@ -46,7 +55,7 @@ export const collectDots = () => {
     const hc = hue(c); if (hc.c < 0.05) continue;
     let best = null; for (const k of Object.keys(tok)) { const hk = hue(tok[k]); const dh = Math.abs(((hc.h - hk.h) + 540) % 360 - 180); if (dh <= 25 && (best === null || dh < best.dh)) best = { k, dh, d: dE(c, tok[k]) }; }
     if (!best) continue;
-    out.push({ sel: name(e, ps || ''), cls: [...e.classList].join(' '), state: best.k, dE: best.d, structural: recipe[best.k].faces.some((f) => STRIP(f) === STRIP(cs.backgroundImage)) && (breathes(cs) || STRIP(cs.boxShadow) === STRIP(recipe[best.k].shadow)), fill: cs.backgroundColor, size: w, tile: (e.closest('[class]') || {}).className || '' });
+    out.push({ sel: name(e, ps || ''), cls: [...e.classList].join(' '), state: best.k, dE: best.d, structural: recipe[best.k].faces.some((f) => STRIP(f) === STRIP(cs.backgroundImage)) && (breathes(cs) || STRIP(cs.boxShadow) === STRIP(recipe[best.k].shadow)), fill: cs.backgroundColor, size: w, bare: cs.backgroundImage === 'none', plainLight: plain.some((q) => e.matches(q)), tile: (e.closest('[class]') || {}).className || '' });
   }
   return out;
 };

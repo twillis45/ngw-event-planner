@@ -105,7 +105,9 @@ export const collect = (extra = []) => {
     // a sheet or a plate can sit over a dot that is still in the page: only a dot the eye can reach (the topmost thing at its center) is read from pixels
     const hit = !!box && (() => { const t = document.elementFromPoint(box.x + box.w / 2, box.y + box.h / 2); return !!t && (t === el || el.contains(t)); })();
     if (box && !hit) box = null;
-    out.push({ kind, state, pseudo: pseudo || '', style: el.getAttribute('style') || '', bgImage: cs.backgroundImage, shadow: cs.boxShadow, tile: tileBg(el), box });
+    // a lit key's own LED (the light whose parent is the key) is not a status mark; every other light is, and must wear its glyph
+    const keyLed = el.matches('.neu-light.is-now') && !!el.parentElement && el.parentElement.matches('.neu-af-cta, .neu-key.is-lit');
+    out.push({ kind, state, keyLed, pseudo: pseudo || '', style: el.getAttribute('style') || '', bgImage: cs.backgroundImage, shadow: cs.boxShadow, tile: tileBg(el), box });
   };
   for (const row of document.querySelectorAll('.board[data-shell-view="plan"] .yp-row, .srail .srail-g:has(.srail-prog) > .srail-row')) {
     if (!vis(row)) continue; const s = tileState(row); if (s) push(row.closest('.srail') ? 'rail-tile' : 'plan-tile', s, row, '::after');

@@ -1,0 +1,103 @@
+// ─── A WORD BESIDE EVERY MARK, AND THE MARK INSIDE ITS PLATE (?neu=1; owner 12/29/2026, "Build B, with a word beside every mark") ──────────
+// A mark alone is color and shape; the word says which state. Checked where a mark names a part or a moment: the Your plan tiles, the sidebar's
+// tiles, The Day's whole list, and Next step's late rows (which also wear the "!", not plain amber). Over budget's mark stays inside its plate.
+// NOT checked here (no state word today; the owner has not ruled): step trackers, tick rows and the small counted lights (guests, seats, sent).
+import { test, expect, settled, goToStage, quietDateIn } from './fixtures.mjs';
+import { VPS, open, toPlan, collect } from './dotDomeFixture.mjs';
+import { bootDay, ROS, DONE_UP_TO } from './theDayParityFixture.mjs';
+import { bootNeu } from './neuBoardMeasure.mjs';
+
+const WORDS = ['Done', 'Needs you', 'Open'];
+const [DESK, PHONE] = VPS;
+const NARROW = { name: 'P360', width: 360, height: 780 };
+
+// shown whole: it takes room, nothing of it is clipped away, and it sits inside its host
+const shown = (el, hostSel) => {
+  if (!el) return 'no word';
+  const r = el.getBoundingClientRect(), h = el.closest(hostSel).getBoundingClientRect(), cs = getComputedStyle(el);
+  if (cs.display === 'none' || cs.visibility === 'hidden' || r.width < 8 || r.height < 8) return 'hidden';
+  if (el.scrollWidth > el.clientWidth + 1) return 'cut off';
+  if (r.left < h.left - 1 || r.right > h.right + 1 || r.top < h.top - 1 || r.bottom > h.bottom + 1) return 'outside its tile';
+  return null;
+};
+
+for (const vp of [DESK, PHONE, NARROW]) {
+  test(`every Your plan tile with a mark says its state or why, whole: ${vp.width}`, async ({ page }) => {
+    await open(page, vp, 'dark'); await toPlan(page, vp);
+    const got = await page.evaluate((src) => {
+      const shown = new Function('return ' + src)();
+      return [...document.querySelectorAll('.board[data-shell-view="plan"] .yp-row')].filter((r) => r.getClientRects().length && (r.querySelector('.yp-st') || r.hasAttribute('data-before-day')))
+        .map((r) => ({ k: r.getAttribute('data-yp-section') || r.getAttribute('data-yp-part'), bad: shown(r.querySelector('.neu-yp-why') || r.querySelector('.neu-yp-word'), '.yp-row') }));
+    }, shown.toString());
+    expect(got.length, 'tiles with a mark').toBeGreaterThan(5);
+    expect(got.filter((x) => x.bad), 'tiles whose word is missing or cut').toEqual([]);
+  });
+}
+
+for (const vp of [DESK, { name: 'IL', width: 1180, height: 820 }, { name: 'W', width: 1920, height: 1080 }]) {
+  test(`every sidebar tile with a mark says its state, whole: ${vp.width}`, async ({ page }) => {
+    await open(page, vp, 'dark'); await settled(page);
+    const got = await page.evaluate(([src, words]) => {
+      const shown = new Function('return ' + src)();
+      return [...document.querySelectorAll('.srail .srail-g:has(.srail-prog) > .srail-row')].filter((r) => r.getClientRects().length && r.querySelector('.yp-st'))
+        .map((r) => { const w = r.querySelector('.yp-st'); return { k: r.textContent, bad: shown(w, '.srail-row') || (words.includes(w.textContent) ? null : 'not a status word') }; });
+    }, [shown.toString(), WORDS]);
+    expect(got.length, 'sidebar tiles with a mark').toBeGreaterThan(5);
+    expect(got.filter((x) => x.bad), 'sidebar tiles whose word is missing or cut').toEqual([]);
+  });
+}
+
+for (const vp of [{ width: 360, height: 780 }, { width: 390, height: 844 }, { width: 820, height: 1180 }]) {
+  test(`The Day's whole list says done, late, on now or open beside every mark: ${vp.width}`, async ({ page }) => {
+    await bootDay(page, vp);
+    const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();
+    await goToStage(page, 'The Day'); await settled(page);
+    await page.locator('[data-neu-day-whole]').click(); await settled(page);
+    await page.locator('[data-neu-vpd-earlier]').click(); await settled(page);
+    const rows = await page.locator('[data-neu-whole-sheet] .neu-vpd-line').evaluateAll((els) => els.map((li) => {
+      const l = li.querySelector('.neu-light'); const w = li.querySelector('.neu-vpd-now');
+      return { mark: ['is-done', 'is-late', 'is-now', 'is-open'].find((c) => l.classList.contains(c)), word: w && w.getClientRects().length && w.scrollWidth <= w.clientWidth + 1 ? w.textContent : null };
+    }));
+    expect(rows).toHaveLength(ROS.length);
+    const WORD = { 'is-done': 'Done', 'is-late': 'Late', 'is-now': 'On now', 'is-open': 'Open' };
+    expect(rows.filter((r) => r.word !== WORD[r.mark]), 'rows whose word is not their mark\'s').toEqual([]);
+    expect(rows.filter((r) => r.mark === 'is-done').length, 'done rows are on the list').toBeGreaterThanOrEqual(DONE_UP_TO);
+  });
+}
+
+for (const vp of [DESK, PHONE]) {
+  test(`a late row on Next step wears the "!", beside the word late: ${vp.width}`, async ({ page }) => {
+    await open(page, vp, 'dark'); await settled(page);
+    const got = await page.evaluate(() => {
+      const p = document.createElement('i'); p.style.backgroundImage = 'var(--neu-dot-late-face)'; document.body.appendChild(p); const face = getComputedStyle(p).backgroundImage; p.remove();
+      return [...document.querySelectorAll('.ef-row .ef-why, .watch-row .ef-why')].filter((w) => /days? late\b/.test(w.textContent) && w.closest('.ef-row, .watch-row').getClientRects().length).map((w) => {
+        // the row's one mark: its own beside the sidebar, else the one before the words
+        const marks = [[w.closest('.ef-row, .watch-row'), '::before'], [w, '::before']].map(([e, ps]) => getComputedStyle(e, ps)).filter((cs) => cs.content !== 'none' && cs.content !== 'normal' && parseFloat(cs.width) >= 12);
+        return { text: w.textContent, faces: marks.map((cs) => (cs.backgroundImage === face ? 'late' : 'other')) };
+      });
+    });
+    expect(got.length, 'late rows on Next step').toBeGreaterThan(0);
+    expect(got.filter((r) => r.faces.join() !== 'late'), 'late rows without exactly one "!"').toEqual([]);
+  });
+}
+
+const OVER = { id: 'e2e-mark-over', name: 'Test Cookout', type: 'Cookout', date: quietDateIn(24), startTime: '3:00 PM', venue: 'Elm Court Hall', venueKind: 'venue', guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', budget: [], guests: [], timeline: [], totalBudget: 600,
+  foodChoices: { hosting_model: 'Host provides everything', main_dish: 'Ribs and chicken' }, vendors: [{ id: 'v1', name: 'Sam Example Photo', category: 'Photographer', status: 'Booked', cost: 250, depositPaid: true, depositAmt: 100 }, { id: 'v2', name: 'DJ Example', category: 'DJ', status: 'Booked', cost: 400, depositPaid: true, depositAmt: 100 }] };
+for (const w of [360, 390, 412, 1440]) for (const theme of ['dark', 'light']) {
+  test(`over budget's mark trails its figure inside the plate: ${w} ${theme}`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: w > 1000 ? 900 : 844 });
+    await bootNeu(page, OVER, { section: 'Your money', query: '&neu=1&theme=' + theme }); await settled(page);
+    const { dots } = await page.evaluate(collect, [{ kind: 'over', state: 'needs', sel: '[data-part="money"] .parthero .fig.warn', pseudo: '::before' }]);
+    const d = dots.find((x) => x.kind === 'over');
+    expect(d && d.box, 'the over-budget mark is drawn and nothing covers it').toBeTruthy();
+    const at = await page.locator('[data-part="money"] .parthero .fig.warn').first().evaluate((fig) => {
+      let plate = fig.parentElement; while (plate && getComputedStyle(plate).boxShadow === 'none') plate = plate.parentElement;
+      const r = (e) => e.getBoundingClientRect(); const range = document.createRange(); range.selectNodeContents(fig); const t = range.getBoundingClientRect();
+      return { plate: plate && { l: r(plate).left, r: r(plate).right }, textRight: t.right, textLeft: t.left };
+    });
+    expect(at.plate, 'the figure stands on a plate').toBeTruthy();
+    expect(d.box.x, 'the mark trails the figure').toBeGreaterThanOrEqual(at.textRight - 1);
+    expect(d.box.x + d.box.w, 'inside the plate').toBeLessThanOrEqual(at.plate.r - 1);
+    expect(d.box.x + d.box.w, 'inside the screen').toBeLessThanOrEqual(w);
+  });
+}

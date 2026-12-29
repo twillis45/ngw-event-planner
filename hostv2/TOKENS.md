@@ -20,15 +20,17 @@ Not bars, left alone on purpose: `color.*.accentInk` (text that must clear 4.5:1
 
 The guard: `test/everyBarReadsTheBarToken.test.mjs` (no bar may read a hex, focus or accent-ink; a new left bar in another color fails) and `e2e/everyBarIsTheAccent.spec.mjs` (the rail bar and the strip's current segment compute to the same color). To add a bar, paint it `var(--neu-c-bar)` and add its selector to `BARS` in that test.
 
-## Change a status dot in one place
+## Change a status mark in one place
 
-Every status dot (a tile's corner dot, the lit key's bead, the legend swatches, a step's mark) is one convex bead drawn from one recipe. Nothing else draws a dot's shape.
+Every status mark (a tile's corner mark, a row's light, the legend's swatches, a step's mark) is one well carved into the plate, color on the floor, with the state's glyph (owner 12/29/2026). No gloss, no glow. Nothing else draws a mark's shape.
 
 | To change | Edit | What it moves |
 |---|---|---|
-| The dome (highlight spot, rim, edge, cast shadow, glow, size of the glow) | `src/neuTokens.json` `dot` (`hlX`, `hlY`, `hlSpec`, `hlReach`, `rimFrom`, `rimMix`, `edge`, `castY`, `castBlur`, `castMix`, `glowBlur`, `glowSpread`, `glowMix.<state>`) | `--neu-dot-bead` and `--neu-dot-<state>-shadow` (theme.js), so every dot at once |
-| A status color | `color.*` and `status.done / needs / now` (the same tokens as before) | the dot's fill and its glow; the ring comes from `statusLegend.js` STATUS (`ring`) |
-| How domed a dot must read | `dot.minDelta` | the least top-left over bottom-right luminance `e2e/everyStatusDotIsADome.spec.mjs` accepts |
-| Which dots are on the recipe | `src/neu-dot.css`: add the selector to its state's list (done, needs, now, open) | the selector takes the bead, the fill and the shadow; it writes no color, px or shadow |
+| The carve (rim, inner shade, lit edge, lip) | `src/neuTokens.json` `dot.carve` | `--neu-dot-<state>-shadow` |
+| A rim that is a color of its own (amber, to do) | `dot.carve.ringOwn` | the rim of that state |
+| The glyphs (done check, on-now ring and dot, late "!") | `dot.glyph` | `--neu-dot-<state>-face` |
+| The size | `dot.mark.size` | every status mark |
+| A status color | `color.*` and `status.done / needs / now` | the floor; the word comes from `statusLegend.js` STATUS |
+| Which marks are on the recipe | `src/neu-dot.css`: add the selector to its state's color list and to its state's rule at the foot | it writes no color, px or shadow |
 
-Open grey is a state like the others (`dot.open.fillMix`, `dot.open.ringMix`). A dot's place and size stay with its surface. The guard: `e2e/everyStatusDotIsADome.spec.mjs` (a radial-gradient bead, one structure with the colors stripped, lit up and left, the done green stays its hue and clears 3:1, no inline color). Side by side: `node scripts/dotSideBySide.mjs --before <old dist> --after dist`.
+The guards: `e2e/everyStatusMarkIsCarved.spec.mjs` (one carve, each state's glyph, read from pixels), `e2e/everyDotIsTheOneDot.spec.mjs` (every surface), `e2e/everyMarkHasItsWord.spec.mjs` (a word beside every mark).
