@@ -384,7 +384,7 @@ import { swipeIntent, swipeOutcome, swipeLabel, swipeHint } from './rowSwipe';
 import './shoppingList.css';
 import './neu-pop.css';
 import './neu-wc.css';
-import { isStorePricesConfigured, STORE_CHECK_LINE, nearbyStores, parsePlace, storePrices, STORE_FAMILY, STORE_FAMILY_SHORT, STORE_FAMILY_TEACH } from '@app/lib/storePrices';
+import { isStorePricesConfigured, STORE_CHECK_TITLE, STORE_CHECK_LINE, STORE_UNREACHABLE, storeFirstMatch, storeNoMatch, nearbyStores, parsePlace, storePrices, STORE_FAMILY, STORE_FAMILY_SHORT, STORE_FAMILY_TEACH } from '@app/lib/storePrices';
 import { quickAccountabilityForVendor, inferPromisesFromVendor, promiseNeedsHost } from '@app/lib/vendorAccountability/derive';
 import { deriveVendorPromiseConflicts } from '@app/lib/vendorAccountability/conflicts';
 import { conflictsToActionItems, deriveResolution } from '@app/lib/vendorAccountability/actionItems';
@@ -1754,7 +1754,7 @@ export default function HostShellV2() {
   const neuOrder = [];
   // THE STORE CHECK, NAMED ONCE: the list's key and the opened item's (owner 12/29/2026: it sat above the visible list).
   const openShopPrices = () => setSheet((prev) => ({ kind: 'shop-prices', from: prev }));
-  const storeCheckFace = <><span className="neu-pc-t"><b>Check a store near you</b><small>{STORE_CHECK_LINE}</small></span><Glyph name="chevron" size={12} /></>;
+  const storeCheckFace = <><span className="neu-pc-t"><b>{STORE_CHECK_TITLE}</b><small>{STORE_CHECK_LINE}</small></span><Glyph name="chevron" size={12} /></>;
   // THE GUESTS KIT IS THE DEFAULT (G2c-2c; owner, 11/28/2026, UX_12 §8a): the
   // plain Guests door opens the shared kit's screens (GuestsKitV2). The old
   // sheet stays reachable with ?guests=old for one release after the switch,
@@ -23713,6 +23713,13 @@ export default function HostShellV2() {
                                   s.locationId,
                                   event && event.type,
                                 );
+                                // A lookup that FAILED is not a store with no prices: the store is not picked, and the sheet says why.
+                                // ('no-items' is an empty list, not a failure.)
+                                if (r.reason && r.reason !== 'no-items') {
+                                  setStorePicker(m => ({ ...m, busy: false, reason: r.reason }));
+                                  if (!(sheetNowRef.current && sheetNowRef.current.kind === 'shop-prices')) toast(STORE_UNREACHABLE);
+                                  return;
+                                }
                                 const idx = storePriceIndex(r.results);
                                 setPriceStore(s); setPriceIdx(idx); setStorePicker(null);
                                 // The choice is made: back to the list it prices.
@@ -23739,7 +23746,7 @@ export default function HostShellV2() {
                               : p.reason === 'no-keys' ? 'Store pricing is not switched on for this deployment.'
                                 : p.reason === 'no-zip' ? 'Type a five-digit ZIP, or pick a town from the list (City, ST).'
                                   : p.reason === 'no-place' ? 'Could not find that town in that state — try its ZIP.'
-                                  : 'Could not reach the store service just now. The estimate stands.'
+                                  : STORE_UNREACHABLE
                           }</Grounding>
                         )}
                       </div>
@@ -27063,7 +27070,7 @@ export default function HostShellV2() {
                       {/* SAYS WHAT IT DOES (owner, 12/5/2026: asked where the store
                           check went; "Change" hid it). Typical prices: the
                           button names the check. A store picked: Change. */}
-                      {priceStore ? 'Change' : 'Check a store near you'}
+                      {priceStore ? 'Change' : STORE_CHECK_TITLE}
                     </button>
                   </div>
                 )}
@@ -27865,10 +27872,15 @@ export default function HostShellV2() {
                                     <div className="prow">
                                       <div className="k">
                                         <div className="t">{shelf.product}</div>
-                                        <div className="m">{storeName} · the product that shelf price is for</div>
+                                        <div className="m" data-store-match>{storeFirstMatch(storeName)}</div>
                                       </div>
                                     </div>
                                   </div>
+                        );
+                        // What the picked store gave for this line, when no product row says it: a match, or nothing found.
+                        const storeNote = !priceStore || !priceIdx || !it.item || it.skipped || it.broughtByCommunity || L.layer === 'quote' || (shelf && shelf.product) ? null : (
+                          shelf ? <p className="v-meta" data-store-match>{storeFirstMatch(storeName)}</p>
+                            : <p className="v-meta" data-store-nomatch>{storeNoMatch(storeName, it.locked != null)}</p>
                         );
                         const conflictEl = !(event.paidConflicts || {})[it.id] ? null : (
 <div className="plist" data-paid-conflict={it.id}>
@@ -28112,6 +28124,7 @@ export default function HostShellV2() {
                                     disagrees is said, never explained. */}
 {shelfRow}
                               </div>
+                              {storeNote}
                               {/* TWO PRICES, ONE ON EACH DEVICE (owner decision 7, 12/5/2026):
                                   the merge kept both and counts the estimate until she
                                   picks (lib/mergePlan resolvePaidConflict). */}
@@ -28315,6 +28328,7 @@ export default function HostShellV2() {
                               {quiet ? <p className="ni-quiet" data-ni-quiet>{quiet}</p> : null}
                               {productRow}
                               {(storeLeadsRow || shelfRow) ? <div className="plist">{storeLeadsRow}{shelfRow}</div> : null}
+                              {storeNote}
                               {where.length > 1 ? (
                                 <>
                                   <div className="ni-cap" id={'ni-at-' + it.id}>Buy it at</div>
@@ -28330,10 +28344,6 @@ export default function HostShellV2() {
                                     })}
                                   </div>
                                 </>
-                              ) : null}
-                              {!priceStore && !got && !real && !it.skipped && !it.broughtByCommunity && it.item && !noKitchen && isStorePricesConfigured() ? (
-                                <button type="button" className="mini neu-prices" data-price-check aria-haspopup="dialog"
-                                  onClick={() => { commitPaid(); openShopPrices(); }}>{storeCheckFace}</button>
                               ) : null}
                               {endsEl}
                               {conflictEl}
@@ -28376,6 +28386,11 @@ export default function HostShellV2() {
                                     patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: false }, foodPaidFrom: paidFromTyped(event, it.id), foodPerUnit: { ...(event.foodPerUnit || {}), [it.id]: per } },
                                       name + ' — counted at ' + (Number.isInteger(n) ? fmt(n) : '$' + n.toFixed(2)) + ', the price you found.');
                                   }}>
+                                    {/* THE STORE CHECK FIRST (owner 12/29/2026): the list's own key, on a line still to buy with no store picked. */}
+                                    {!priceStore && it.item && !noKitchen && isStorePricesConfigured() ? (
+                                      <button type="button" className="mini neu-prices" data-price-check aria-haspopup="dialog"
+                                        onClick={() => { commitPaid(); openShopPrices(); }}>{storeCheckFace}</button>
+                                    ) : null}
                                     <span className="ni-cap">Check a price · opens their site</span>
                                     <span className="ni-found-stores" data-store-search>
                                       {links.map((l) => <a key={l.id} className="mini" data-retailer={l.id} href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a>)}

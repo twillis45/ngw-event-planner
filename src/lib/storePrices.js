@@ -73,8 +73,14 @@ export const STORE_FAMILY_SHORT = 'Kroger-owned store';
 /** The teaching line: names the parent AND the banners a host would recognize. */
 export const STORE_FAMILY_TEACH = 'Kroger\'s two dozen banners — Harris Teeter, Ralphs, QFC, Fred Meyer and more';
 
-/** The line under "Check a store near you" on the shopping list, while typical prices show (owner, 12/28/2026). */
-export const STORE_CHECK_LINE = 'Kroger, Harris Teeter and more. Now showing typical prices.';
+// THE STORE CHECK'S WORDS (owner 12/29/2026: a host must learn it puts store prices on her items and helps find the product).
+// The key on the list and in an opened item, and what the item says once a store is picked. No aisle or stock is promised.
+export const STORE_CHECK_TITLE = 'See prices at a store near you';
+export const STORE_CHECK_LINE = 'Kroger, Harris Teeter and more. We show the product and price we find for each item.';
+export const STORE_UNREACHABLE = 'Could not reach the store service just now. The estimate stands.';
+export const storeFirstMatch = (store) => `First match at ${store}. Check it is the one you want.`;
+/** `ownPrice`: she typed or paid a price, so the list no longer uses the estimate. */
+export const storeNoMatch = (store, ownPrice) => `No price found at ${store} for this item.` + (ownPrice ? '' : ' Your list uses the estimate.');
 
 export function isStorePricesConfigured() {
   return Boolean(BASE);

@@ -1,7 +1,7 @@
 // ─── THE OPENED LINE AT THE STORE (owner, 12/29/2026, four reports on one eggs panel; "Swipe on panel too") ──
 // 1. The paid figure is drawn once: the box under "What you paid" is the figure, not a price line above it too.
 // 2. One line says the swipe on a touch screen, and right on a bought line takes it back. The open pane takes the same swipe.
-// 3. A line still to buy offers "Check a store near you" in its own panel, the list's own button.
+// 3. A line still to buy offers "See prices at a store near you" in its own panel, the list's own button.
 // 4. Beside the sidebar at iPad landscape and up, the open pane covers no part of the list, its Paid boxes or its total.
 // Its own viewports, 390x844 to 2560x1440, the depth look. Demo data; nothing sent.
 import { test, expect, settled, openSectionByName, quietDateIn } from './fixtures.mjs';
@@ -98,15 +98,16 @@ for (const vp of [PHONE, IPAD]) {
       await expect(item.locator('[data-ni-price-line]')).toHaveCount(1);
     });
 
-    test('3 · a line to buy offers Check a store near you; a bought one does not', async ({ page }) => {
+    test('3 · a line to buy offers See prices at a store near you; a bought one does not', async ({ page }) => {
       const list = await boot(page, vp);
       const id = await firstId(list);
       await openRow(list, id);
       const item = opened(page, id);
       const key = item.locator('[data-price-check]');
       await expect(key).toHaveCount(1);
-      await expect(key).toContainText('Check a store near you');
-      await expect(key).toContainText('Kroger, Harris Teeter and more. Now showing typical prices.');
+      expect(await item.locator('[data-store-found] > *').first().getAttribute('data-price-check'), 'first in Check a price').not.toBeNull();
+      await expect(key).toContainText('See prices at a store near you');
+      await expect(key).toContainText('Kroger, Harris Teeter and more. We show the product and price we find for each item.');
       await key.scrollIntoViewIfNeeded();
       expect((await key.boundingBox()).height).toBeGreaterThanOrEqual(44);
       await shot(page, `store-key-${vp[0]}`);
@@ -225,4 +226,67 @@ test.describe('the open pane takes the row’s swipe (iPad landscape, a finger)'
     await finger(at, { x: at.x + 200, y: at.y });
     await expect.poll(async () => got(page, id)).toBe(true);
   });
+});
+
+// What the picked store says in the item, and what a lookup that failed says (owner 12/29/2026). The store service is mocked.
+const STORE = 'Harris Teeter – Towne Center at Laurel';
+const mockStore = async (page, search) => {
+  await page.route('**/api/shopping/kroger/locations**', (r) => r.fulfill({ status: 200, contentType: 'application/json',
+    body: JSON.stringify({ configured: true, locations: [{ locationId: '09700001', name: STORE, address: '1 Demo Way' }] }) }));
+  await page.route('**/api/shopping/kroger/search-list', search);
+};
+const pick = async (page, list) => {
+  await list.locator('[data-price-change]').click();
+  await page.locator('[data-price-opt="store"]').click();
+  await page.getByRole('button', { name: /Find stores/ }).click();
+  await page.getByRole('button', { name: new RegExp(STORE) }).first().click();
+};
+const openNamed = async (list, name) => { await list.locator('.frow.food-row .f-body').filter({ hasText: name }).first().click(); };
+
+for (const vp of [PHONE, IPAD]) {
+  test(`3 · ${vp[0]}: the item says what the picked store gave: a first match, or nothing found`, async ({ page }) => {
+    await mockStore(page, async (r) => {
+      const sent = JSON.parse(r.request().postData() || '{}');
+      await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ configured: true, results: (sent.items || []).map((i, k) => (k === 0
+        ? { name: i.name, matched: true, price: 10, size: '1 each', soldBy: 'UNIT', description: 'Demo Brand Product' } : { name: i.name, matched: false })) }) });
+    });
+    const list = await boot(page, vp);
+    const ids = await rows(list).evaluateAll((els) => els.map((e) => e.getAttribute('data-food-row')));
+    await pick(page, list);
+    await expect(page.locator('[data-shop-prices-sheet]')).toHaveCount(0);
+    let matched = 0; let missed = 0;
+    for (const id of ids) {
+      if (matched && missed) break;
+      await openRow(list, id);
+      const item = opened(page, id);
+      await expect(item).toBeVisible();
+      await expect(item.locator('[data-price-check]'), 'a store is picked').toHaveCount(0);
+      if (await item.locator('[data-store-match]').count()) {
+        await expect(item.locator('[data-store-match]')).toHaveText(`First match at ${STORE}. Check it is the one you want.`);
+        if (!matched) await shot(page, `store-match-${vp[0]}`);
+        matched += 1;
+      } else if (await item.locator('[data-store-nomatch]').count()) {
+        await expect(item.locator('[data-store-nomatch]')).toHaveText(`No price found at ${STORE} for this item. Your list uses the estimate.`);
+        if (!missed) {
+          await shot(page, `store-nomatch-${vp[0]}`);
+          await item.locator('.fo-paid').fill('5'); await item.locator('.fo-paid').press('Tab');
+          await expect(item.locator('[data-store-nomatch]')).toHaveText(`No price found at ${STORE} for this item.`);
+        }
+        missed += 1;
+      }
+      if (vp === PHONE) await page.locator('[data-shop-item-sheet] .sheet-done').click();
+      else await rowOf(list, id).locator('.f-body').click();
+    }
+    expect([matched > 0, missed > 0]).toEqual([true, true]);
+  });
+}
+
+test('3 · a lookup that fails says so, and the store is not picked', async ({ page }) => {
+  await mockStore(page, (r) => r.fulfill({ status: 502, contentType: 'application/json', body: '{}' }));
+  const list = await boot(page, PHONE);
+  await pick(page, list);
+  const sheet = page.locator('[data-shop-prices-sheet]');
+  await expect(sheet).toContainText('Could not reach the store service just now. The estimate stands.');
+  await expect(sheet.locator('[data-price-opt="typical"]')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByText(/had no prices/)).toHaveCount(0);
 });
