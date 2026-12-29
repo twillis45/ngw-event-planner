@@ -169,3 +169,7 @@ export async function fetchInviteOpens(eventId) {
   if (!r.ok) return r.reason === 'not-found' ? { ok: false, reason: 'unavailable' } : r;
   return { ok: true, guests: r.data.guests || [], days: r.data.days || [] };
 }
+
+/** What the invite page says after saving the email choice. A stop is kept whatever is ticked and the page is never told of it
+ *  (anyone can type any address), so an opt-in promises nothing about email. */
+export const emailSavedLine = (optedIn) => (optedIn ? 'Answers show here, even if no email arrives.' : 'Saved.');
