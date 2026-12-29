@@ -34,8 +34,9 @@ export function menuCallsOf(event, ids, plan) {
 export const pickedCalls = (calls) => calls.filter((c) => c.proposed);
 
 /** The reason in one short sentence (the whole of it is on the choices sheet, one tap away). */
-const oneLine = (t) => {
-  const first = String(t || '').split(/(?<=[.!?])\s/)[0];
+export const oneLine = (t) => {
+  const s = String(t || '');
+  const first = (s.match(/^[\s\S]*?[.!?](?=\s)/) || [s])[0]; // no lookbehind: Safari below 16.4
   if (first.length <= 100) return first;
   const cut = first.slice(0, 100).replace(/\s+\S*$/, '').replace(/[,;:\s]+$/, '');
   return cut + '…';

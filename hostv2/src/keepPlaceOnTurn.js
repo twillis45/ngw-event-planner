@@ -17,17 +17,22 @@ export function keepPlaceOnTurn(app, win = window) {
       const r = el.getBoundingClientRect(); const a = app.getBoundingClientRect();
       if (r.top < a.top || r.bottom > Math.min(a.bottom, win.innerHeight)) app.scrollTop += r.top - a.top - (a.height - r.height) / 2;
     }
-    shown = at = app.scrollTop;
   };
   const onResize = () => {
     const w = win.innerWidth; const t = win.innerHeight >= w;
     const turned = w !== width && t !== tall;
     width = w; tall = t;
     if (!turned) return;
-    if (!t) { before = at; shown = null; settle(showFocused); return; }
-    const back = before !== null && shown !== null && Math.abs(at - shown) <= 1 ? before : null;
-    before = null;
-    if (back !== null) settle(() => { app.scrollTop = at = back; });
+    // BOTH WAYS (iPad walk, 12/28/2026: started sideways, the place was lost). Every turn remembers the place she is leaving;
+    // the turn back puts her there, unless she scrolled in between. A turn back before this one has settled (two frames, a second or
+    // more on a busy device) has nothing of hers in between: the place she left still stands.
+    const back = before !== null && (shown === null || Math.abs(at - shown) <= 1) ? before : null;
+    before = at; shown = null;
+    settle(() => {
+      if (back !== null) app.scrollTop = back;
+      else if (!t) showFocused();
+      shown = at = app.scrollTop;
+    });
   };
   app.addEventListener('scroll', onScroll, { passive: true });
   win.addEventListener('resize', onResize);

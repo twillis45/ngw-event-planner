@@ -36,7 +36,7 @@ const defaultFetch = (...a) => fetch(...a);
 
 export const PUSH_LABEL = 'Notifications on this device';
 
-const WHAT_IT_DOES = 'A ping when a guest replies or asks, or a vendor answers your brief. It says who, never what they wrote.';
+const WHAT_IT_DOES = 'A ping when a guest replies or asks a question, or a vendor answers your brief. It shows who, and a guest’s yes, no or maybe, never what they wrote.';
 
 /**
  * The one line under the row. PURE. `device` is 'iPhone' or 'iPad' there;
@@ -50,15 +50,15 @@ export function pushLine({ on, permission, outcome, device, alwaysShows } = {}) 
       : 'To allow them, open site settings (tap the icon by the address) and set Notifications to Allow.';
   }
   if (outcome === 'dismissed') return `Your ${device || 'browser'} didn’t turn them on. Tap again and choose Allow.`;
-  if (outcome === 'no-worker') return 'This device couldn’t set them up. Reload the app and try again.';
+  if (outcome === 'no-worker') return 'This device couldn’t set them up. Close the app, open it again, and try once more.';
   if (outcome === 'failed') return 'Couldn’t turn them on for this device. Try again in a moment.';
-  if (on) return `On. At most one an hour for each event${alwaysShows ? '' : ', none while the app is on screen'}. Turn an event off from its guest list.`;
+  if (on) return `On. At most one an hour for each event, or one every 15 minutes on the day${alwaysShows ? '' : ', none while the app is on screen'}. Turn an event off from its guest list.`;
   return WHAT_IT_DOES;
 }
 
 /** The line in an iPhone or iPad browser tab: what they get, and how. */
 export function installLine(device) {
-  return `${WHAT_IT_DOES} On an ${device}, tap Share, then “Add to Home Screen.” Open it from there, sign in, and turn this on.`;
+  return `${WHAT_IT_DOES} On an ${device}, open your browser’s Share menu and choose “Add to Home Screen.” Open the app from there, sign in, and turn this on in You & settings.`;
 }
 
 /** Where the switch would be, once the host has said no. */

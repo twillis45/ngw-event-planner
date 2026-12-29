@@ -89,6 +89,7 @@ import { inviteRecipients, inviteSubjectAndBody, greetingName } from '@app/lib/i
 import { nudgeRecipients, nudgeCount, markNudged, nudgeRowLine, nudgeDeliveryFor, nudgeTextBody, wasInvited, NUDGE_GAP_DAYS } from '@app/lib/replyNudge';
 import { LINK_PLACEHOLDER, savedInviteDraft, withLink, lineChange, swapPageLine, textMessageBody, sentSnapshot, draftStatus, plainText, sentRecipients, saveDraftEdit } from '@app/lib/inviteMessageDraft';
 import { inviteGaps } from '@app/lib/inviteGaps';
+import { withToldFacts, lateChangeToast } from '@app/lib/lateChange';
 import { inviteCardModel } from '@app/lib/inviteCard';
 import { inviteCardFor } from './inviteCardSend.js';
 import { PICTURE_WORDS } from '@app/lib/invitePicture';
@@ -128,7 +129,7 @@ function rankReasonForV2(row) {
 // for the first playbook to use one of those words. The surface now reads the engine.
 import { buildTravelPlan, nextLodgingStatus, LODGING_STATUS_LABEL, rideStatusOf, nextRideStatus, rideFieldsFor, RIDE_STATUS_LABEL, arrivalClusters } from '@app/lib/travelPlan';
 import { dropAt, hotOnly } from './seatNameDrag.jsx';
-import { buildSeatingPlan, seatingClaim, assignGuestToTable, unassignGuest, autoAssignByGroup, spreadKeepingHouseholds, renameTable, clampTableCount, tableCountBasis, MEAL_SHORT } from '@app/lib/seatingPlan';
+import { buildSeatingPlan, seatingClaim, seatsFor, assignGuestToTable, unassignGuest, autoAssignByGroup, spreadKeepingHouseholds, renameTable, clampTableCount, tableCountBasis, MEAL_SHORT } from '@app/lib/seatingPlan';
 import { costSharingSummary } from '@app/lib/costSharing';
 import { answerPlanQuestion } from '@app/lib/askPlan';
 import { askExchange, appendAskExchange, attachBroaderLook } from '@app/lib/askHistory';
@@ -244,6 +245,7 @@ import { itemKind } from '@app/lib/itemKind';
 import { packsToCover, storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
 import { guestCountFor, lockedHeadcount } from '@app/lib/guestCountFor';
+import { guestTally, rosterPeople } from '@app/lib/guestTally';
 import { bringRowFor } from '@app/lib/bringRows';
 import { plusOneCount, plusOneLabel } from '@app/lib/plusOneCount';
 import { serviceStyle } from '@app/lib/serviceStyle';
@@ -753,7 +755,7 @@ const kidsTotal = (gs) => (gs || []).reduce((t, g) => t + (Number(g && g.kids) |
 // ENGINE precedence (guestCountResolved): the CONFIRMED count wins, then the
 // estimate, then the roster. (Audit fix: V2 wrote guestCount from the
 // confirm-count panel but never read it back — tiles kept the old estimate.)
-const guestNumber = e => Number(e.guestCount) || Number(e.guestEstimate) || (e.guests || []).length || 0;
+const guestNumber = e => guestCountFor(e).count || 0;
 
 const DOMAIN_LENS = { guests: 'Guests', budget: 'Budget', food: 'Food', vendors: 'Vendors', date: 'Plan', start: 'Guests' };
 
@@ -1151,7 +1153,7 @@ function AddressField({ value, onChange, onPick, onEnter, placeholder, ariaLabel
     setSugs(r.sugs); setFailed(r.failed); setEmpty(!!r.empty);
   };
   return (
-    <div data-lookup-row={sugs.length > 0 || failed || empty ? '' : undefined} style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 'var(--sp-2)', flex: 1, ...style }}>
+    <div data-pick-field data-lookup-row={sugs.length > 0 || failed || empty ? '' : undefined} style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 'var(--sp-2)', flex: 1, ...style }}>
         <input className={className || 'field'} style={{ flex: 1, minWidth: 0, ...inputStyle }} value={value} placeholder={placeholder}
           aria-label={ariaLabel} autoComplete="off"
           onChange={e => { picked.current = null; clear(); onChange(e.target.value); }}
@@ -1527,6 +1529,9 @@ const VENDOR_SOURCE_TAB = { booking: 'status', communication: 'status', logistic
 const foodOpenSel = (id) => (id == null ? '[data-food-open]' : '[data-food-open="' + String(id).replace(/"/g, '\\"') + '"]');
 // Its store links, where "Shop the list" lands (owner 12/25/2026, "there is no way to look up prices").
 const priceLinksSel = (id) => foodOpenSel(id) + ' [data-retailer]';
+
+// The screen's keys a turn gives focus back to.
+const HELD_KEYS = '.board[data-shell-view="next"] button, [data-shell-cta] button';
 
 export default function HostShellV2() {
   const [bootDraft] = useState(readCreateDraft);
@@ -3750,6 +3755,24 @@ export default function HostShellV2() {
   }, [stage]);
   // A turn of the phone keeps her place (keepPlaceOnTurn.js).
   useEffect(() => (appRef.current ? keepPlaceOnTurn(appRef.current) : undefined), [stage]);
+  // AND HER FOCUS (iPad walk, 12/28/2026). The main key changes home with the layout (the pane's bar upright, under its question
+  // sideways: toShellCta), so a turn removes the focused button and builds it again, and focus fell to the page body. Remember the
+  // button she is on; when its home changes and focus fell, give it back to the new one. Focus she moved herself stays where she put it.
+  const heldKey = useRef('');
+  useEffect(() => {
+    const inKeys = (t) => !!(t && t.matches && t.matches(HELD_KEYS));
+    const onIn = (e) => { heldKey.current = inKeys(e.target) ? e.target.textContent : ''; };
+    // Left by her own hand: still on the page a moment later. A button removed by the layout is gone by then.
+    const onOut = (e) => { const t = e.target; if (!e.relatedTarget) queueMicrotask(() => { if (t.isConnected && document.activeElement !== t) heldKey.current = ''; }); };
+    document.addEventListener('focusin', onIn); document.addEventListener('focusout', onOut);
+    return () => { document.removeEventListener('focusin', onIn); document.removeEventListener('focusout', onOut); };
+  }, []);
+  useLayoutEffect(() => {
+    if (!heldKey.current || (document.activeElement && document.activeElement !== document.body)) return;
+    const key = [...document.querySelectorAll(HELD_KEYS)]
+      .find((b) => b.textContent === heldKey.current && b.getClientRects().length);
+    if (key) focusKeepScroll(key);
+  }, [shellPane, shellCtaSlot]);
   // WHAT SITS ABOVE THE FIRST SCREEN, MEASURED. The phone's first screen ends at
   // the fold just above the pill (owner ruling 7, 11/23/2026), and every first
   // screen with a pull handle keeps it in view under a weather alert (owner
@@ -6936,6 +6959,17 @@ export default function HostShellV2() {
   // THE FOUR TABS (?shell=new, phone): places, never actions. Next step and
   // Your plan are the Plan stage's two views; The Day and After are stages.
   const shellView = stage === 'plan' ? planView : stage;
+  // THE HELD KEY IS THE ONE SHE IS ON NOW (iPad walk, 12/28/2026). Answering can keep her on the same button with the next step's
+  // words ("Go with buffet" became "Go with baked egg dish", no new focus event), so read it after every render. And it belongs to
+  // its question: once hers is answered and focus fell, a later turn must not focus the next one's key of the same name.
+  const askShown = String(heroAskText || '') + '|' + shellView;
+  const heldAsk = useRef(askShown);
+  useLayoutEffect(() => {
+    const a = document.activeElement;
+    if (a && a.matches && a.matches(HELD_KEYS)) heldKey.current = a.textContent;
+    else if (heldAsk.current !== askShown) heldKey.current = '';
+    heldAsk.current = askShown;
+  });
   // EACH PLACE NAMES ITSELF IN THE TAB TITLE (reviewer 12/12: Your plan kept the ask's title, "How much do you want to spend?", and After and
   // The Day wore the bare brand). Declared after the ask's title effect above so it wins for the three places that are not the ask.
   const shellPlaceName = shellTabs || quietPane ? (SHELL_TABS.find((t) => t[0] === shellView) || [])[1] : null;
@@ -8203,10 +8237,11 @@ export default function HostShellV2() {
     // back to the needs-a-seat list in the same write, never invisible.
     let gs = event.guests || [];
     const bumped = gs.filter(g => g && Number(g.table) > next);
+    const chairs = bumped.reduce((n, g) => n + seatsFor(g), 0); // people, not rows
     bumped.forEach(g => { gs = unassignGuest(gs, g.id); });
     patchEvent({ tables: next, ...(bumped.length ? { guests: gs } : {}) },
       next + (next === 1 ? ' table' : ' tables') + ' now'
-      + (bumped.length ? ' — ' + bumped.length + (bumped.length === 1 ? ' person needs' : ' people need') + ' a seat again' : '') + '.');
+      + (chairs ? ' — ' + chairs + (chairs === 1 ? ' person needs' : ' people need') + ' a seat again' : '') + '.');
   };
   // KEEP OUR ESTIMATE AS HERS (owner notes, 12/5/2026, D4): "3 tables · our
   // estimate" had only − and +, so the Tables step could not finish without
@@ -11299,6 +11334,8 @@ export default function HostShellV2() {
     return () => { live = false; };
   }, [eventId, event && event._cohostOf]); // eslint-disable-line react-hooks/exhaustive-deps
   const patchEvent = (obj, msg, opts) => {
+    // A new day, time or place with the invites out keeps what guests were told (lib/lateChange).
+    obj = withToldFacts(event, obj);
     // The host's stored tick is never rewritten by what a surface read (withDerivedDone).
     if (obj && obj.timeline) obj = { ...obj, timeline: restoreTicks(obj.timeline) };
     // GENERIC UNDO (build-map #8): patchEvent is the ONE write path every edit
@@ -11339,6 +11376,7 @@ export default function HostShellV2() {
         if (line) msg = msg + ' ' + line;
       } catch { /* the receipt stays as it was */ }
     }
+    if (msg) { const late = lateChangeToast(event, obj); if (late) msg = msg + ' ' + late; }
     // Any write that is not itself undoable ends the chain: what follows it does not follow her edit.
     if (!undoable && !(opts && opts.keepsUndo)) lastUndoRef.current = null;
     let result;
@@ -12267,7 +12305,7 @@ export default function HostShellV2() {
                 // Answering the ask advances the loop (W14b): the engine stops
                 // generating this action once guestCount is set, but the session
                 // mark makes the roll immediate, same as every decision settle.
-                const ed = lockHeadcountEdit(guestN);
+                const ed = lockHeadcountEdit(guestN, event);
                 settleAndSetDown(a && a.id ? a.id : null, () => patchEvent(ed.patch, ed.msg));
               }}>{guestN > 0 ? 'Lock ' + guestN + ' in' : LOCK_COUNT_WAITING}</button>
               <WhyOff id="why-lock-count" off={guestN <= 0}>{LOCK_COUNT_WHY}</WhyOff>
@@ -12403,7 +12441,7 @@ export default function HostShellV2() {
         return (
           <div className="chips hc-row">
             <span className="chip" aria-pressed="true" style={{ pointerEvents: 'none' }}>Confirmed at {confirmedAt}</span>
-            <button className="chip" onClick={() => { const ed = reopenCountEdit(); patchEvent(ed.patch, ed.msg); }}>Reopen the count</button>
+            <button className="chip" onClick={() => { const ed = reopenCountEdit(event); patchEvent(ed.patch, ed.msg); }}>Reopen the count</button>
             <button className="chip" onClick={() => { patchEvent(modeEdit('list').patch, 'Switched to a guest list — the roster drives the count now.'); setSheet({ kind: 'guests' }); }}>Switch to a guest list</button>
           </div>
         );
@@ -12414,8 +12452,8 @@ export default function HostShellV2() {
       const litCount = lit ? litCountPick(yes, planned, { replied: repliedN, hers: hersN }) : null;
       // The keys, in the order they read; the lit one stands FIRST in the column (UX_12 §1.2), the quiet ones under it.
       const keys = [
-        ...(yes > 0 ? [['yes', 'Set it at ' + yes + ' — ' + countYesWords({ replied: repliedN, hers: hersN }), () => { const ed = lockCountEdit(yes, 'yes'); patchEvent(ed.patch, ed.msg); }]] : []),
-        ...(planned > 0 && planned !== yes ? [['planned', 'Set it at ' + planned + ' — as planned', () => { const ed = lockCountEdit(planned, 'planned'); patchEvent(ed.patch, ed.msg); }]] : []),
+        ...(yes > 0 ? [['yes', 'Set it at ' + yes + ' — ' + countYesWords({ replied: repliedN, hers: hersN }), () => { const ed = lockCountEdit(yes, 'yes', event); patchEvent(ed.patch, ed.msg); }]] : []),
+        ...(planned > 0 && planned !== yes ? [['planned', 'Set it at ' + planned + ' — as planned', () => { const ed = lockCountEdit(planned, 'planned', event); patchEvent(ed.patch, ed.msg); }]] : []),
         ['list', 'Check the list first', () => setSheet({ kind: 'guests' })],
       ].sort((x, y) => (y[0] === litCount) - (x[0] === litCount));
       return (
@@ -25215,7 +25253,7 @@ export default function HostShellV2() {
                 </div>
                 <button className="si-link" onClick={() => setSheet((sh) => ({ ...sh, mode: 'save', heading: null, title: 'Invite message' }))}>Edit the message</button>
                 <InviteToTheList guests={event.guests} told={guestToldMap(event)} recipients={sendRecipients(event)}
-                  textBody={textMessageBody(shownDraft(), inviteSubject)}
+                  textBody={textMessageBody(shownDraft(), inviteSubject, hostNameFor(event, profile))}
                   canEmail={isCommApiConfigured() && !!session} disabled={noLink}
                   sendOne={sendInviteTo} onReached={reachInvite} onUndo={undoReach} onLead={setDraftListLead} onNotYet={closeSheet} />
               </>
@@ -25439,7 +25477,7 @@ export default function HostShellV2() {
                     service took it (lib/appEmail), never "Sent". */}
                 {sheet.sendsInvite && mode !== 'copy' && (
                   <InviteToTheList guests={event.guests} told={guestToldMap(event)} recipients={sendRecipients(event)}
-                    textBody={textMessageBody(shownDraft(), inviteSubject)}
+                    textBody={textMessageBody(shownDraft(), inviteSubject, hostNameFor(event, profile))}
                     canEmail={isCommApiConfigured() && !!session} disabled={noLink}
                     sendOne={sendInviteTo} onReached={reachInvite} onUndo={undoReach} onLead={setDraftListLead} />
                 )}
@@ -30812,11 +30850,11 @@ export default function HostShellV2() {
                 let n, sub;
                 if (roster) {
                   const yes = (event.guests || []).filter(g => g && g.rsvp === 'Yes');
-                  const heads = yes.length + yes.reduce((t, g) => t + plusOneCount(g), 0);
+                  const heads = guestTally(event).coming; // plus-ones and kids
                   // A headcount host's big number is the names ON THE LIST — the
                   // sub says so. It read the yes-count under that label (gold run,
                   // 11/5/2026), so five names showed "—" until someone replied.
-                  n = chase ? heads : (event.guests || []).length;
+                  n = chase ? heads : rosterPeople(event.guests);
                   const tail = planLbl ? ' — planning for ' + planLbl : bandLbl ? ' — likely ' + bandLbl + ' on the day' : '';
                   sub = !chase
                     // Says the plan's size when it is bigger than the list (round 2,
@@ -30825,7 +30863,7 @@ export default function HostShellV2() {
                     // planLbl covers a LIST host; a headcount host's plan is `guests`
                     // (live demo-account check, 11/16/2026: "4" with no plan beside it).
                     ? 'on the list — counted, never chased' + (planLbl ? ' · planning for ' + planLbl
-                      : Number(guests) > (event.guests || []).length ? ' · planning for ' + Number(guests) : '')
+                      : Number(guests) > rosterPeople(event.guests) ? ' · planning for ' + Number(guests) : '')
                     // FIX (host report): "said yes" must track the uncheck — never claim yeses
                     // when the count is 0.
                     : yes.length === 0
@@ -31570,7 +31608,7 @@ export default function HostShellV2() {
                   <div className="v-meta" style={{ padding: '2px 2px var(--sp-3)', display: peopleMode ? 'none' : undefined }}>
                     {(() => {
                       const yes = (event.guests || []).filter(g => g && g.rsvp === 'Yes');
-                      const heads = yes.length + yes.reduce((t, g) => t + plusOneCount(g), 0);
+                      const heads = guestTally(event).coming; // plus-ones and kids
                       const parts = [];
                       // §4: internal calculation, not a host decision. The redesigned
                       // surface keeps it behind the attendance disclosure instead of
@@ -31593,7 +31631,7 @@ export default function HostShellV2() {
                     {(() => {
                       // leading separator only when something precedes the hint
                       const yes = (event.guests || []).filter(g => g && g.rsvp === 'Yes');
-                      const heads = yes.length + yes.reduce((t, g) => t + plusOneCount(g), 0);
+                      const heads = guestTally(event).coming; // plus-ones and kids
                       const hasPre = (heads !== yes.length) || (rsvpBy && rsvpBy.iso && !isPast) || !isPast;
                       // Was "tap a tag to change an RSVP, a name to edit" — two doors
                       // described as doing different things. Since the reply picker moved
@@ -31636,7 +31674,7 @@ export default function HostShellV2() {
                     <SectionHead
                       title="Your guest list"
                       note={(() => {
-                        const n = (event.guests || []).length;
+                        const n = rosterPeople(event.guests);
                         return n === 1 ? '1 person' : n + ' people';
                       })()}
                       action={{
@@ -32049,7 +32087,7 @@ export default function HostShellV2() {
                           device notifications set in You & settings. */}
                       {event.hostAlerts === false
                         ? 'Reply alerts are off for this event, by email and on your devices. '
-                        : 'You hear when a guest replies or asks a question, by email and on devices with notifications on. At most once an hour. '}
+                        : 'You hear when a guest replies or asks a question, by email and on devices with notifications on. At most once an hour, or every 15 minutes on the day. '}
                       <button className="mini" onClick={() => { const ed = replyAlertsEdit(event); patchEvent(ed.patch, ed.msg); }}>
                         {event.hostAlerts === false ? 'Turn on' : 'Turn off'}
                       </button>

@@ -64,7 +64,7 @@ for (const vp of [D, IL]) {
     keepsTheStage(await rect(page.locator('[data-neu-cal-month-plate]')), vp, 'the month', { last: false, bottom: false });
     const rail = await rect(page.locator('[data-neu-cal-rail-plate]'));
     expect(rail.top, 'the rail starts at the stage’s top padding').toBe(vp.padY);
-    expect(vp.width - rail.right, 'the rail ends the stage’s right padding from the window').toBe(vp.padX);
+    expect(vp.width - rail.right, 'the rail ends where the column frame ends, space.stageY from the window (owner 12/25/2026)').toBe(TOK.space.stageY);
     const sb = await rect(page.locator('.srail'));
     const month = await rect(page.locator('[data-neu-cal-month-plate]'));
     expect(month.top, 'the plates start where the sidebar starts').toBe(sb.top);

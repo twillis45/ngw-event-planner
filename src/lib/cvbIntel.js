@@ -21,6 +21,7 @@
 //     block" — say the real tradeoff instead.
 
 import { venueFor } from './venueFor';
+import { guestCountFor } from './guestCountFor';
 import { DESTINATION_SOURCES } from './knowledge/destinationContext';
 import { formatPhoneUS, phoneHref } from './contactFormat';
 
@@ -67,7 +68,7 @@ export function cvbIntelFor(event) {
   const finder = { label: 'Find the visitors bureau', href: search(`${cityQ} convention visitors bureau`) };
   const contactFinder = { label: 'Find their contact page', href: search(`${cityQ} visitors bureau contact phone`) };
 
-  const guests = Number(ev.guestCount) || Number(ev.guestEstimate) || (Array.isArray(ev.guests) ? ev.guests.length : 0) || null;
+  const guests = guestCountFor(ev).count;
   const rentalChosen = Array.isArray(ev.lodgingOptions) && ev.lodgingOptions.some((o) => o && o.status === 'chosen');
   const roomBlockFits = !rentalChosen && (guests == null || guests >= 8);
 

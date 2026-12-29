@@ -218,6 +218,10 @@ html[data-kb] .palette-scrim .palette{ max-height:100%; }
    label's height, and wrapping put the field in a second column that ran off the screen (12/25/2026). */
 :not(.lodge-f) > [data-lookup-row]{ flex:1 0 100% !important; }
 :has(> [data-lookup-row]):not(.lodge-f){ flex-wrap:wrap; }
+/* A SUGGESTION LIST MOVES NOTHING BESIDE ITS FIELD (iPad walk, 12/28/2026): the list opens in the page, so the field's cell grows,
+   and a row that stretched or centred its items grew or slid them with it. Every ROW that directly holds a pick field aligns to the
+   start. Rows by name: a column (.lodge-f, the new-event ask) would shrink its field. e2e aSuggestionListMovesNothingBesideIt. */
+:is(.split-add, .hc-row, .later-row, .actions-row, .lc-row-form):has(> [data-pick-field]){ align-items:flex-start !important; }
 /* Every Find key is a full tap target (it drew 31px in the Venue page's address box). */
 [data-address-find]{ min-height:var(--tap-min); }
 /* A calendar step's sheet sizes itself by the screen: with the keyboard up it stops at the stage's height and scrolls. */

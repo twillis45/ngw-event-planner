@@ -170,24 +170,15 @@ const hasRoster = (ev) => ev.guestMode !== 'count' && Array.isArray(ev.guests) &
 // Seating ("Seated N of N"), the attendance band and the plates every caterer
 // and budget-recovery line is sized against.
 
-agree('people · seating confirmed = attendance band confirmed (people on Yes rows)', {}, (ev) => {
+agree('people · seating confirmed = attendance band confirmed, their kids included', {}, (ev) => {
   const seat = buildSeatingPlan(ev);
   const band = pb.attendanceBand(asRoster(ev));
-  const bandConfirmed = band && band.basis === 'rsvp' ? band.confirmed : 0;
+  const bandConfirmed = band && band.basis === 'rsvp' ? band.low : 0; // low = confirmed plus their kids
   expect(seat.totals.confirmed).toBe(bandConfirmed);
 });
 
-// D-01: seating counts chairs for adults and plus-ones but not the kids those
-// confirmed rows bring; confirmedRsvpCovers (plates, budget recovery, the
-// caterer mismatch) counts the kids. "Seated 5 of 5" beside 6 plates.
-const D01 = 'D-01 seating omits confirmed kids';
-agree('people · seating confirmed = confirmed covers (plates)', {
-  'ev-x-engagement-party': D01, 'ev-x-vow-renewal': D01, 'ev-x-anniversary': D01, 'ev-x-baby-shower': D01,
-  'ev-x-birthday': D01, 'ev-x-graduation': D01, 'ev-x-retirement-party': D01, 'ev-x-home-gathering': D01,
-  'ev-x-gender-reveal': D01, 'ev-dmv-wedding': D01, 'ev-dmv-home-gathering': D01,
-  'test-roster-rsvp': D01, 'test-roster-final-count': D01,
-  'var-headcount-rows': D01, 'var-roster': D01, 'var-roster-all-replied': D01,
-}, (ev) => {
+// D-01 closed (owner, 12/28/2026: kids get chairs): seating, plates and the caterer count the same people.
+agree('people · seating confirmed = confirmed covers (plates)', {}, (ev) => {
   expect(buildSeatingPlan(ev).totals.confirmed).toBe(confirmedRsvpCovers(ev));
 });
 

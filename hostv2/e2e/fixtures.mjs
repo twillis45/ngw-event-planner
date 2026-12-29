@@ -1466,3 +1466,11 @@ export const installVisibleBox = () => {
     return box;
   };
 };
+
+// THE SAMPLE, FROM THE FIRST SCREEN: "Explore a sample first", with the calm entry closed if it opens.
+export const exploreTheSample = async (page) => {
+  await page.getByText('Explore a sample first').first().click();
+  await expect(page.locator('[data-neu-calm]:visible, [data-shell-tabs]:visible, [data-shell-place="plan"]:visible').first()).toBeVisible();
+  await settled(page);
+  if (await page.locator('[data-neu-calm]').count()) { await page.keyboard.press('Escape'); await expect(page.locator('[data-neu-calm]')).toHaveCount(0); }
+};

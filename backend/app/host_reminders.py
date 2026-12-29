@@ -41,6 +41,7 @@ from zoneinfo import ZoneInfo
 
 from . import analytics, host_email
 from .config import APP_BASE_URL
+from .going_count import roster_people
 from .email_frame import frame, hue_for
 from .email_pictures import with_picture
 from .emailer import ResendRejected, SenderMisconfigured, _send_via_resend, failure_reason, is_email_configured
@@ -75,14 +76,12 @@ def _num(v) -> float:
 def qualified(event_id, data) -> bool:
     """qualifiedEvents (src/lib/analytics.js): an id, a date, and
     guestCountFor's count known and above zero (guestCount || guestEstimate ||
-    guests.length)."""
+    the people on the guest list)."""
     if not event_id or not isinstance(data, dict):
         return False
     if not str(data.get("date") or "").strip():
         return False
-    guests = data.get("guests")
-    count = _num(data.get("guestCount")) or _num(data.get("guestEstimate")) or (
-        len(guests) if isinstance(guests, list) else 0)
+    count = _num(data.get("guestCount")) or _num(data.get("guestEstimate")) or roster_people(data.get("guests"))
     return count > 0
 
 

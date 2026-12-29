@@ -626,7 +626,7 @@ export function deriveCommandCenterData(event, foodPP = null) {
   // Meta line (sub-header). Board trust-fix: bind the displayed count to the SAME
   // resolution the food/seating engine uses (guestCount → estimate → list length),
   // so the header can never say "18 guests" while Seating computes for 30.
-  const resolvedGuests = Number(event.guestCount) || Number(event.guestEstimate) || guests.length || 0;
+  const resolvedGuests = guestCountFor(event).count || 0;
   const metaParts = [
     event.venue,
     resolvedGuests > 0 ? `${resolvedGuests} guests` : null,
@@ -1691,7 +1691,7 @@ export function _eventFoundationActions(event) {
         // ONE COUNT (single-source audit 11/18/2026): this row put the yes
         // replies first, so a host planning for 40 with 3 yeses saw "3 guests"
         // handled while every other tile said 40. guestCountFor is the count.
-        ? (() => { const n = guestCountFor(event).count || guests.length; return tripKind(event) ? `${n} ${n === 1 ? 'traveler' : 'travelers'}` : `${n} guests`; })()
+        ? (() => { const n = guestCountFor(event).count || 0; return tripKind(event) ? `${n} ${n === 1 ? 'traveler' : 'travelers'}` : `${n} guests`; })()
         : null,
     },
     {

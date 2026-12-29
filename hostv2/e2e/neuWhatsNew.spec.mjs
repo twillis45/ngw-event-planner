@@ -46,6 +46,21 @@ test('SN1: the version line is a quiet, left-aligned 44px line with an underline
   }
 });
 
+test('SN1: a word space stands before What’s new, the same as the one after Version', async ({ page }) => {
+  await boot(page);
+  const toggle = page.locator('[data-whats-new]');
+  await toggle.scrollIntoViewIfNeeded();
+  // The toggle is a flex box, which drops the space that ends the text before the link: measured from the drawn glyphs.
+  const { before, after } = await toggle.evaluate((b) => {
+    const [label, sep] = b.childNodes; const r = document.createRange();  // "Version …", then " · ", then the link
+    const box = (node, i) => { r.setStart(node, i); r.setEnd(node, i + 1); return r.getBoundingClientRect(); };
+    const sp = label.data.indexOf(' '); const dot = sep.data.indexOf('·');
+    return { before: box(label, sp + 1).left - box(label, sp - 1).right, after: b.querySelector('.whats-new-link').getBoundingClientRect().left - box(sep, dot).right };
+  });
+  expect(before).toBeGreaterThan(0);
+  expect(after, 'gap before What’s new').toBeGreaterThanOrEqual(before - 0.5);
+});
+
 test('SN2: opened, the list is date / headline / bullets, hairlines between entries, nothing overflows', async ({ page }) => {
   await boot(page);
   const toggle = page.locator('[data-whats-new]');

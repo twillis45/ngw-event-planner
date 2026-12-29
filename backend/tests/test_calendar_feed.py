@@ -175,3 +175,21 @@ def test_her_own_dated_things_keep_their_hour():
     assert "DTSTART:20261202T143000\r\nDTEND:20261202T153000\r\n" in out
     assert "DTSTART;VALUE=DATE:20261205\r\n" in out
     assert "SUMMARY:Cake tasting\r\n" in out   # her words, no prefix
+
+
+def test_the_day_of_times_ring_and_move_with_the_plan():
+    """DEV-12 (owner 12/28/2026): the reminder rows ride the feed, timed, each
+    with its alert before it, under an id that does not carry the date."""
+    row = {"id": "ros-r1", "date": "2026-11-21", "start": "15:00", "label": "Set the tables", "lead": 10}
+    stamp = datetime(2026, 11, 1, tzinfo=timezone.utc)
+    ev = {**EVENT, "id": "e1", "calendarDay": [row, {"id": "bad", "date": "2026-11-21", "label": "no time"}, "junk"]}
+    out = cf.feed_ics(ev, stamp).replace("\r\n ", "")
+    assert "UID:e1-day-ros-r1@ngw-plan" in out
+    assert "DTSTART:20261121T150000" in out
+    assert "SUMMARY:Set the tables" in out
+    assert "TRIGGER:-PT10M" in out
+    assert "no time" not in out
+    moved = cf.feed_ics({**ev, "calendarDay": [{**row, "date": "2026-11-22", "start": "15:30"}]}, stamp)
+    assert "UID:e1-day-ros-r1@ngw-plan" in moved and "DTSTART:20261122T153000" in moved
+    at_time = cf.feed_ics({**ev, "calendarDay": [{**row, "lead": 0}]}, stamp)
+    assert "TRIGGER:PT0M" in at_time

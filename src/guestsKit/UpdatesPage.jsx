@@ -37,6 +37,8 @@ import { recordHandoff } from '@app/lib/sendLedger';
 const UPDATE_TITLE = 'Update to everyone';
 const BRIEF_TITLE = 'The guest brief';
 import { useKitHost } from './kitHost.js';
+import TextQueue from './TextQueue.jsx';
+import { lateChange, lateChangeRecipients, lateChangeText, changeTextedEdit, isChangeTexted, allToldEdit } from '@app/lib/lateChange';
 import Sheet from './Sheet.jsx';
 
 const when = (iso) => { try { return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch { return ''; } };
@@ -373,6 +375,28 @@ function DetailsSheet({ ev, save, onDone }) {
 // approval (lib/guestUpdatesKit usePhotosWaiting), from the event day on (the
 // old sheet's rule); it opens hostv2's photos, where she approves them.
 
+// THE DAY, TIME OR PLACE MOVED (owner, 12/28/2026): the guests hold the old one. The one place it is said and done: who to text,
+// with the new details written, one at a time (TextQueue), and "Mark everyone told". The post below reaches those who asked for email.
+function LateChange({ ev, save, canPost }) {
+  const late = lateChange(ev);
+  const [texting, setTexting] = useState(false);
+  const [marked, setMarked] = useState(null);
+  if (!late) return null;
+  const r = lateChangeRecipients(ev);
+  const markSent = (g) => { const ed = changeTextedEdit(ev, g); save(ed); setMarked({ name: g.name || 'This guest', undo: ed.undo }); };
+  return (
+    <section className="gk-upd" data-late-change>
+      <p className="fine warn" data-late-line>{late.line}</p>
+      {canPost && <p className="fine">Your invite page already shows the new {late.what}. Post an update below to point it out; guests who asked for email get it by email.</p>}
+      {r.text.length > 0 && !texting && <button type="button" className="primary" data-late-texts onClick={() => setTexting(true)}>Text {r.text.length === 1 ? '1 guest' : r.text.length + ' guests'}, one at a time</button>}
+      {texting && <TextQueue list={r.text} body={lateChangeText(ev, readProfile())} isSent={(g) => isChangeTexted(ev, g)} onSent={markSent} what="change" pending="Not told yet" doneLine="That’s everyone with a phone number." />}
+      {marked && <p className="done" role="status">{marked.name} marked sent by you. <button className="link" data-undo-sent onClick={() => { save({ patch: marked.undo(ev), msg: null }); setMarked(null); }}>Undo</button></p>}
+      {r.noPhone.length > 0 && <p className="fine" data-late-no-phone>No phone number, so tell them another way: {r.noPhone.map((g) => g.name || 'A guest').join(', ')}.</p>}
+      <button type="button" className="link" data-late-all-told onClick={() => save(allToldEdit())}>Mark everyone told</button>
+    </section>
+  );
+}
+
 export default function UpdatesPage({ ev, save, nav, status, openSheet = null }) {
   const [details, setDetails] = useState(false);
   // PHOTOS FROM GUESTS, HERE (Guests path audit F-05, 12/3/2026; UX_12 §8a
@@ -395,6 +419,7 @@ export default function UpdatesPage({ ev, save, nav, status, openSheet = null })
       <main className="view" data-view="updates">
         {nav}
         {status}
+        <LateChange ev={ev} save={save} />
         {acctNow.state === 'checking' && !(host && host.sample)
           ? <p className="fine" role="status">Checking your account…</p>
           : <p className="fine" data-updates-signed-out>{n.why}
@@ -410,6 +435,7 @@ export default function UpdatesPage({ ev, save, nav, status, openSheet = null })
     <main className="view" data-view="updates">
       {nav}
       {status}
+      <LateChange ev={ev} save={save} canPost />
       <h3 className="sh">{UPDATES_LABEL.post}</h3>
       <Updates ev={ev} save={save} />
       <h3 className="sh">{UPDATES_LABEL.questions}</h3>

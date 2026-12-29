@@ -42,7 +42,7 @@ export const WRITE_FAILURES = Object.freeze([
 const MIN_SENTENCE = 25;
 
 const sentences = (s) => String(s || '')
-  .split(/(?<=[.!?])\s+/)
+  .replace(/([.!?])\s+/g, '$1\u0000').split('\u0000') // no lookbehind: Safari below 16.4
   .map((x) => x.trim())
   .filter((x) => x.length >= MIN_SENTENCE);
 

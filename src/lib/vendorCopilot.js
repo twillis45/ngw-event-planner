@@ -52,6 +52,7 @@ import { daysUntil } from './dates';
 // BOOKED_STATUSES = {Confirmed, Booked, Paid, Deposit Paid, Contracted}). The
 // `committed` gate below was a private 4-value list that omitted 'Paid'.
 import { isVendorBooked } from './workstreams';
+import { guestTally } from './guestTally';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 1. Context builder — assembles the grounded "facts" object passed to BOTH
@@ -71,9 +72,7 @@ export function buildVendorCopilotContext(vendor, event) {
   const categoryKey = getVendorCategoryKey(vendor);
 
   const eventDays = event && event.date ? daysFrom(event.date) : null;
-  const confirmedGuests = event && event.guests
-    ? event.guests.filter(g => g.rsvp === 'Yes').length
-    : 0;
+  const confirmedGuests = guestTally(event).coming; // people: this is compared with the caterer's count
 
   return {
     vendor: {

@@ -19,6 +19,7 @@ import { getLesson } from './eventMemory';
 import { hostIntel } from './hostIntel';
 import { evaluationStats } from './intelEval';
 import { isVendorBooked } from './workstreams';
+import { guestCountFor } from './guestCountFor';
 
 // ── Seed / sample filtering ───────────────────────────────────────────────────
 // App.js owns the canonical SEED_EVENT_IDS set; we do NOT import from there (it
@@ -35,11 +36,7 @@ const isSeedId = (id) => {
 const arr = (x) => (Array.isArray(x) ? x : []);
 const realEvents = (events) => arr(events).filter((e) => e && !isSeedId(e.id));
 
-const guestCountOf = (e) =>
-  Number(e && e.guestCount) ||
-  Number(e && e.guestEstimate) ||
-  (e && Array.isArray(e.guests) ? e.guests.length : 0) ||
-  0;
+const guestCountOf = (e) => Number(guestCountFor(e).count) || 0;
 
 const hasOutcomes = (e) => Boolean(e && e.outcomes && e.outcomes.capturedAt);
 

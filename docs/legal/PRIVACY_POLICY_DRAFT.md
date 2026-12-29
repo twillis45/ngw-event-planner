@@ -327,7 +327,8 @@ Every email below goes through **Resend** (section 4).
   `supabase/migrations/031_email_stops.sql` (one stop per event and address) ⟵
 - **Alerts to the host** when a guest replies or asks a question, or a vendor
   answers a brief: who answered and what kind of answer, never what they wrote,
-  at most one an hour for each event. The host can turn these off for each
+  at most one an hour for each event, or one every 15 minutes on the event
+  day. The host can turn these off for each
   event in its guest list. ⟶ `backend/app/host_alerts.py` (`compose`,
   `WINDOW_SECONDS`, `hostAlerts: false`) ⟵
 - **Emails to a guest who asked for them** (section 1): the host's answers and
@@ -372,8 +373,8 @@ Screen (iOS 16.4 or later).
   `backend/app/web_push.py` (`PUSH_HOSTS`, RFC 8291 encryption) ⟵
 - **What it says:** who answered and what kind of answer (for example, "Jordan
   replied Yes") and the event's name — never what anyone wrote. At most one an
-  hour for each event, shared with the alert email, and none while the app is
-  on your screen, except through Apple's service (Safari, iPhone, and iPad),
+  hour for each event, or one every 15 minutes on the event day, shared with
+  the alert email, and none while the app is on your screen, except through Apple's service (Safari, iPhone, and iPad),
   which shows each one. ⟶ `backend/app/host_alerts.py` (`push_payload`, the shared
   `_claim`); the worker's `push` handler, `hostv2/src/offline/swTemplate.js` ⟵
 - **Turning it off:** tap the same row on that device, or turn reply alerts

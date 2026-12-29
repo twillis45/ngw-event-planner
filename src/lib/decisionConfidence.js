@@ -16,6 +16,7 @@
 import { audiencePersona } from './nextActionRenderer';
 import { guestCountResolved } from './playbooks';
 import { summarizeCrew } from './studioTeam';
+import { guestTally } from './guestTally';
 
 export function decisionsOn() {
   // Host Activation v1: default ON (persona-gated downstream). QA off-switch:
@@ -64,7 +65,7 @@ export function decisionConfidence(event, readiness) {
 
   // ── 1 · GUEST COUNT — reuse guestCountResolved() ────────────────────────────
   const gc = guestCountResolved(event);
-  const yes = guests.filter((g) => g && g.rsvp === 'Yes').length;
+  const yes = guestTally(event).coming; // people, beside the headcount
   items.push({
     key: 'guestCount', label: 'Guest count',
     state: gc.resolved ? 'ready_to_lock' : 'gathering',

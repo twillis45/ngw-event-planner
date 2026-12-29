@@ -69,9 +69,29 @@ export function plainText(s) {
     .replace(/ /g, ' ');
 }
 
-/** The text a guest gets: the body without the subject line, in plain punctuation. */
-export function textMessageBody(draft, subject) {
-  return plainText(inviteSubjectAndBody(draft, subject).body);
+/** Every text ends the guest's way back (owner, 12/28/2026); an email has Reply. */
+export const TEXT_BACK_LINE = 'Or just text me back.';
+/** With no reply link above it there is nothing to say "Or" to. */
+export const JUST_TEXT_BACK_LINE = 'Just text me back.';
+
+/** The text a guest gets: the body without the subject line, in plain punctuation, with the text-back line under the reply link. */
+export function textMessageBody(draft, subject, hostName) {
+  const body = plainText(inviteSubjectAndBody(draft, subject).body);
+  if (!body || body.toLowerCase().includes('text me back')) return body;
+  const lines = body.split('\n');
+  let at = lines.length - 1;
+  while (at >= 0 && !(lines[at].includes('?rsvp=') || lines[at].includes(LINK_PLACEHOLDER))) at -= 1;
+  if (at < 0) {
+    // No link: the line goes before her signature, not after it. Only a last line that is "- " and HER name is
+    // a signature; any other dash line is hers (a list), and the line goes at the end.
+    const sig = lines.length - 1;
+    const name = plainText(hostName).trim().toLowerCase();
+    if (!name || sig <= 0 || lines[sig].replace(/^\s*-\s*/, '').trim().toLowerCase() !== name || !/^\s*-/.test(lines[sig])) return body + '\n\n' + JUST_TEXT_BACK_LINE;
+    lines.splice(sig, 0, JUST_TEXT_BACK_LINE);
+    return lines.join('\n');
+  }
+  lines.splice(at + 1, 0, TEXT_BACK_LINE);
+  return lines.join('\n');
 }
 
 // The GSM 03.38 basic alphabet; its extension characters count twice.

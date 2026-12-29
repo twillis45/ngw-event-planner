@@ -110,7 +110,8 @@ test.describe('BASELINE · Who sits where', () => {
 
     // Five yeses out of six rows. The NO is not seated and not counted — the
     // surface seats people who said they are coming, not people who were asked.
-    expect(s).toMatch(/Seated so far 0 of 5/);
+    // Those five bring two kids, and kids get chairs (owner, 12/28/2026): seven.
+    expect(s).toMatch(/Seated so far 0 of 7/);
     expect(s, 'a guest who declined is not given a chair').not.toMatch(/Alma Pierce/);
 
     // The three tallies, each traceable to one roster field.
@@ -120,7 +121,7 @@ test.describe('BASELINE · Who sits where', () => {
 
     // And the table suggestion explains itself rather than appearing as a bare
     // number the host cannot argue with.
-    expect(s).toMatch(/1 table · about 5 a table/);
+    expect(s).toMatch(/1 table · about 7 a table/);
     expect(s).toMatch(/1 table — what a reunion this size usually needs/);
   });
 
@@ -152,7 +153,7 @@ test.describe('BASELINE · Who sits where', () => {
     // The count moves, the chip leaves the unassigned list, and the TABLE now
     // carries both the person and her dietary tally — the same fact in the two
     // places the host reads it.
-    expect(s).toMatch(/Seated so far 1 of 5/);
+    expect(s).toMatch(/Seated so far 1 of 7/);
     expect(s).toMatch(/Table 1 Veg 1 1 seated/);
     // Reversible: a mistap is correctable in place.
     expect(s, 'the assignment can be undone from where it was made').toMatch(/unseat/);

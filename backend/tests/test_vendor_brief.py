@@ -231,6 +231,17 @@ def test_public_resolve_carries_host_name_headcount_and_day_of_contact(monkeypat
         assert needle not in r.text
 
 
+def test_headcount_is_people_not_rows():
+    # P8b (12/28/2026): one reply bringing five was told to the caterer as 1.
+    # Mirrors src/lib/__tests__/aReplyOfFiveIsFivePeople.test.js (rosterPeople).
+    family = {"rsvp": "Yes", "plusOne": "+2 (Sam + Jo)", "kids": 2}
+    gone = {"rsvp": "Declined", "plusOne": "Kim", "kids": 3}
+    gc = vb_mod._brief_guest_count
+    assert gc({"guests": [family, gone]}) == 5
+    assert gc({"guests": [family, {"rsvp": "Maybe", "plusOne": "A", "kids": 1}, {"kids": 2}]}) == 11
+    assert gc({"guests": [gone]}) is None
+
+
 def test_headcount_the_app_invented_is_withheld():
     gc = vb_mod._brief_guest_count
     assert gc({"guestEstimate": 40, "guestCountSource": "playbook-typical"}) is None

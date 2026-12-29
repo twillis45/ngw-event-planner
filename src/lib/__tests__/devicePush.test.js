@@ -291,7 +291,7 @@ describe('the line under the row', () => {
   test('off and on say what it does, and that it never carries anyone\'s words', () => {
     const d = load();
     expect(d.pushLine({ on: false })).toMatch(/never what they wrote/);
-    expect(d.pushLine({ on: true })).toMatch(/At most one an hour for each event/);
+    expect(d.pushLine({ on: true })).toMatch(/At most one an hour for each event, or one every 15 minutes on the day/);
     expect(d.PUSH_LABEL).toBe('Notifications on this device');
   });
 
