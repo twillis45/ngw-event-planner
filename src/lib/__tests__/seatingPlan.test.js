@@ -83,7 +83,7 @@ test('per-table meal + kids rollups match the legacy card math', () => {
   const t1 = buildSeatingPlan(ev({ guests, tables: 2 })).tables[0];
   expect(t1.meals).toEqual({ Vegetarian: 2, Standard: 2 });
   expect(t1.kids).toBe(3);
-  expect(t1.count).toBe(4);
+  expect(t1.count).toBe(7); // kids get chairs (owner, 12/28/2026)
 });
 
 test('table labels: host name wins, blank falls back to "Table N"', () => {

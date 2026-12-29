@@ -178,12 +178,12 @@ export function confirmedGuests(guests) {
 /**
  * Chairs a guest row actually needs: the guest plus everyone their plusOne
  * brings. A party stays ONE assignment unit (they sit together), but it is
- * several people — one row = one chair undercounted every couple at every table
+ * several people, kids included (owner, 12/28/2026) — one row = one chair undercounted every couple at every table
  * until the 2026-07-27 audit, and a "+3 (Nia + 2 boys)" row read as two chairs
  * until the Wanda audit (P0-8). plusOneCount is the one reader.
  */
 export function seatsFor(g) {
-  return 1 + plusOneCount(g);
+  return 1 + plusOneCount(g) + Math.max(0, Math.round(Number(g && g.kids) || 0));
 }
 const seatSum = (rows) => rows.reduce((s, g) => s + seatsFor(g), 0);
 

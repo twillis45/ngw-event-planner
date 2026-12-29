@@ -15,6 +15,7 @@ import { buildAssembleRevealStages } from '../assembleRevealEngines';
 import { lastHeadcount } from '../roundTwo';
 import { answerPlanQuestion } from '../askPlan';
 import { bedroomsNeeded } from '../lodgingIntel';
+import { buildSeatingPlan } from '../seatingPlan';
 
 const family = { name: 'Dana', rsvp: 'Yes', plusOne: '+2 (Sam + Jo)', kids: 2 };
 const gone = { name: 'Lee', rsvp: 'No', plusOne: 'Kim', kids: 3 };
@@ -106,4 +107,10 @@ test('a bedroom count sleeps every plus-one', () => {
 test('a row that declined gets no bedroom: not her partner, not her kids', () => {
   const couple = { name: 'Dana', rsvp: 'Yes', plusOne: 'Sam' };
   expect(bedroomsNeeded(ev([couple, gone], { guestEstimate: 2 }))).toEqual(bedroomsNeeded(ev([couple], { guestEstimate: 2 })));
+});
+
+// ENG-F1 (owner, 12/28/2026): kids get chairs.
+test('a family of five takes five chairs at its table', () => {
+  const p = buildSeatingPlan(ev([{ id: 'f', ...family, table: 1 }], { tableCount: 2, tables: 2 }));
+  expect([p.tables[0].count, p.totals.seated]).toEqual([5, 5]);
 });
