@@ -1,9 +1,9 @@
-// ─── THE DONE CHECK IS THE SAME DOME AS EVERY OTHER STATUS DOT (?neu=1; owner 12/15/2026 19:28, a light screenshot of the part list) ─────────
+// ─── THE DRAWN DONE CHECK IS THE SAME CARVED WELL AS EVERY OTHER STATUS MARK (?neu=1; owner 12/29/2026 replaces the dome; before: owner 12/15/2026 19:28, a light screenshot of the part list) ─────────
 // "The menu / All set" wore a flat dark-green sticker disc with a white check; the row under it, "Dietary needs", wore a glossy blue dome in a raised
-// well. Owner: "green check mark is fine doesn't look like same family as blue." The check stays; it is drawn ON the done dome (src/neu-dot.css),
+// well. Owner: "green check mark is fine doesn't look like same family as blue." The check stays; it is drawn ON the done floor (src/neu-dot.css),
 // from the one recipe (neuTokens.dot via theme.js), in the part list's well where there is one. Measured here, in a real browser, at 1440 and 390,
 // light and dark, on every done check on every door of the plan (dotSurfaces.visitDoors):
-//   1. the check's background is the dot recipe (radial-gradient bead; its structure, colors stripped, hashes the same as a done status dot's)
+//   1. the check wears the done recipe (no highlight gradient; its carve, colors stripped, hashes the same as a done status mark's)
 //      and its fill is the done token (the one --neu-status-done green the tile's dot and the legend use);
 //   2. the tick is there: a path drawn, about dot.check.stroke px wide (never thinner than 1.8), 2px-class round caps from the glyph;
 //   3. the ink clears 3:1 (WCAG 1.4.11) against the WORST pixel of the dome under the tick (the highlight included), dome drawn without its tick;
@@ -47,7 +47,7 @@ const hueOf = ([r, g, b]) => { [r, g, b] = [r / 255, g / 255, b / 255]; const mx
 
 for (const dpr of [1, 4]) for (const theme of ['light', 'dark']) for (const vp of VPS) {
   test.describe(`${dpr}x`, () => { test.use({ deviceScaleFactor: dpr });
-  test(`${theme} ${vp.name} ${dpr}x: every done check is the done dome`, async ({ page }) => {
+  test(`${theme} ${vp.name} ${dpr}x: every done check is the done well`, async ({ page }) => {
     test.setTimeout(540000);
     // The part list is what carries the done check. A phone draws it only on Calls to make, and only done once every call is answered (CALLS_SETTLED);
     // a phone's open page (a part page, the guests page, a sheet) is closed (Escape) before the next row.
@@ -80,10 +80,10 @@ for (const dpr of [1, 4]) for (const theme of ['light', 'dark']) for (const vp o
       }
     });
     const tag = (m) => `${m.scene}/${m.kind}`;
-    for (const m of all) console.log('MARK', theme, vp.name, tag(m), 'size', m.box.w.toFixed(1), 'stroke', m.strokePx.toFixed(2), 'bg', /radial-gradient/.test(m.bgImage) ? 'dome' : 'FLAT', 'fill', m.fill, m.px ? `peak-fill ${(m.px.peak - lumOf(m.tok)).toFixed(3)} worst-ink:dome ${Math.min(...m.px.under.map((u) => ratio(m.inkRgb, u))).toFixed(2)}` : '');
+    for (const m of all) console.log('MARK', theme, vp.name, tag(m), 'size', m.box.w.toFixed(1), 'stroke', m.strokePx.toFixed(2), 'bg', /inset/.test(m.shadow) ? 'well' : 'FLAT', 'fill', m.fill, m.px ? `peak-fill ${(m.px.peak - lumOf(m.tok)).toFixed(3)} worst-ink:dome ${Math.min(...m.px.under.map((u) => ratio(m.inkRgb, u))).toFixed(2)}` : '');
     expect(seenPartList, 'the part list (.neu-vp-mark.is-done) is on a scene: nothing below is vacuous').toBe(true);
     expect(all.length, 'done checks were found').toBeGreaterThan(0);
-    expect.soft(all.filter((m) => !/radial-gradient/.test(m.bgImage)).map(tag), 'done checks with no radial-gradient (flat discs)').toEqual([]);
+    expect.soft(all.filter((m) => m.bgImage !== 'none' || !/inset/.test(m.shadow)).map(tag), 'done checks that are not a plain floor in a well').toEqual([]);
     expect.soft(all.filter((m) => m.hash !== m.refHash).map(tag), 'done checks whose structure is not the done dot recipe').toEqual([]);
     expect.soft(all.filter((m) => m.fillRgb.some((v, i) => Math.abs(v - m.tok[i]) > 1)).map(tag), 'done checks not filled with the done token').toEqual([]);
     expect.soft(all.filter((m) => !m.hasCheck || m.strokePx < 1.8).map((m) => tag(m) + ' ' + m.strokePx.toFixed(2)), 'done checks with no tick or one thinner than 1.8px').toEqual([]);

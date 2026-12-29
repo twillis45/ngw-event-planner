@@ -15,7 +15,7 @@ describe('More for today opens as a sheet on the live day', () => {
   });
   it('a handle, the open moments with now / behind lights from the real cues, and a close control', () => {
     expect(DAY).toContain('className="neu-more-handle"');
-    expect(DAY).toContain("(isNow ? ' is-now' : behind ? ' is-needs' : '')");
+    expect(DAY).toContain("(isNow ? ' is-now' : behind ? ' is-late' : '')");
     expect(DAY).toContain('data-neu-more-close onClick={close}>Done</button>');
     expect(DAY).toContain('role="dialog" aria-modal="true" aria-label="More for today"');
   });

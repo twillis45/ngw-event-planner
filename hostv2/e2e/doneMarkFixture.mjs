@@ -1,4 +1,4 @@
-// ─── SHARED BY theDoneMarkIsADome.spec.mjs AND scripts/doneMarkSideBySide.mjs: where every done check is, and how to read it ───
+// ─── SHARED BY theDoneMarkIsCarved.spec.mjs AND scripts/doneMarkSideBySide.mjs: where every done check is, and how to read it ───
 // The done mark is a check drawn ON the done dome (src/neu-dot.css, "THE DONE CHECK"): the tick glyph's own <svg> is the bead.
 export const DONE_SEL = '.neu-vp-mark.is-done > svg, .neu-af-donemark > svg, .neu-af-tick > svg, .neu-vpd-row.is-done > svg[data-glyph="tick"], .done-fold .done-ck';
 

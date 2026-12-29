@@ -97,7 +97,7 @@ function OpenCalls({ open, rowId, onSel, held }) {
             <li key={r.id}>
               <button type="button" className="neu-key neu-calls-row" data-neu-call={r.id} data-state={r.status === 'overdue' ? 'late' : 'open'}
                 aria-current={on ? 'true' : undefined} onClick={() => onSel(r.id)}>
-                <i className={'neu-light ' + (r.status === 'overdue' ? 'is-needs' : 'is-open')} aria-hidden="true" />
+                <i className={'neu-light ' + (r.status === 'overdue' ? 'is-late' : 'is-open')} aria-hidden="true" />
                 <span className="neu-calls-rn"><b>{r.label}</b>{line && <small data-call-due data-late={r.status === 'overdue' ? '' : undefined}>{line}</small>}</span>
               </button>
             </li>

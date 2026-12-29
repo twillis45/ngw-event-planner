@@ -129,9 +129,9 @@ for (const theme of ['dark', 'light']) {
         for (const k of r) { expect(k.state, 'each holds a .neu-light with a state').toMatch(/^is-(done|now|open)$/); expect(k.w).toBeGreaterThanOrEqual(44); expect(k.h).toBeGreaterThanOrEqual(44); }
         expect(r.filter((k) => k.here).length, 'exactly one is here').toBe(1);
         expect(r.find((k) => k.here).state).toBe('is-now');
-        // The dome recipe (branch neu-dot-dome, e2e/everyStatusDotIsADome.spec.mjs) is not on this branch yet. When it lands, these dots must hash the
+        // The dome recipe (branch neu-dot-dome, e2e/everyStatusMarkIsCarved.spec.mjs) is not on this branch yet. When it lands, these dots must hash the
         // same as it does: the dot's structure (background-image and box-shadow with every color stripped) is one string for all states.
-        if (fs.existsSync(new URL('./everyStatusDotIsADome.spec.mjs', import.meta.url))) {
+        if (fs.existsSync(new URL('./everyStatusMarkIsCarved.spec.mjs', import.meta.url))) {
           const hashes = await inPage(page, `
             const strip = (s) => String(s).replace(/color\\([^)]*\\)|rgba?\\([^)]*\\)|oklab\\([^)]*\\)|oklch\\([^)]*\\)|hsla?\\([^)]*\\)|#[0-9a-fA-F]{3,8}\\b/g, 'C').replace(/\\s+/g, ' ').trim();
             return [...new Set([...document.querySelectorAll('[data-lc-step-key] .neu-light')].map((d) => { const cs = getComputedStyle(d); return strip(cs.backgroundImage) + ' | ' + strip(cs.boxShadow); }))];`);

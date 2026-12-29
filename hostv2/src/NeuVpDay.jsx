@@ -81,7 +81,7 @@ export function NeuDayList({ ros, done, shown, nowIdx, nowMin, minsOf, fmt12h, c
       <li key={r.id || i} className={'neu-vp-item neu-vpd-line' + state + starts} data-ros-id={r.id || ''}>
         <button type="button" className="neu-vpd-tick" data-neu-vpd-tick={r.id || i} aria-label={(isDone ? 'Done: ' : 'Not done yet: ') + name} disabled={!r.id} onClick={() => onTick(r, isDone)}>
           {/* the shopping list's tick: one round socket, the row's dot in it (neu.css; owner 12/29/2026). Not aria-pressed: a done mark is not a chosen key. */}
-          <span className={'neu-vpd-mark' + (isDone ? ' is-done' : '')} aria-hidden="true"><i className={'neu-light ' + (isDone ? 'is-done' : late ? 'is-needs' : i === nowIdx ? 'is-now' : 'is-open')} /></span>
+          <span className={'neu-vpd-mark' + (isDone ? ' is-done' : '')} aria-hidden="true"><i className={'neu-light ' + (isDone ? 'is-done' : late ? 'is-late' : i === nowIdx ? 'is-now' : 'is-open')} /></span>
         </button>
         {edit === r.id && r.id ? (
           <input type="time" className="field neu-vpd-edit" data-neu-vpd-edit={r.id} autoFocus aria-label={'Time for ' + name} value={clock24(r.time)}
@@ -133,7 +133,7 @@ function Lane({ lane, fmt12h, onDone }) {
         <span className="neu-bo-lane-n" title="moments left">{lane.left}</span>
       </div>
       {f ? (<>
-        <p className="neu-bo-lane-st">{late ? <><i className="neu-light is-needs" aria-hidden="true" />Behind · {minsText(lane.behind)}</> : 'Up next · ' + (f.time ? fmt12h(f.time) : 'penciled')}</p>
+        <p className="neu-bo-lane-st">{late ? <><i className="neu-light is-late" aria-hidden="true" />Behind · {minsText(lane.behind)}</> : 'Up next · ' + (f.time ? fmt12h(f.time) : 'penciled')}</p>
         <p className="neu-bo-lane-t">{f.segment}</p>
       </>) : <p className="neu-bo-lane-st">All done</p>}
     </article>
@@ -201,7 +201,7 @@ export function NeuBoard({ ros, done, nowMin, minsOf, fmt12h, eventName, dateLab
         </div>
         <div className="neu-bo-tools">
           <span className="neu-bo-pill" data-neu-board-pill>
-            <i className={'neu-light ' + (m.behindN > 0 ? 'is-needs' : 'is-done')} aria-hidden="true" />
+            <i className={'neu-light ' + (m.behindN > 0 ? 'is-late' : 'is-done')} aria-hidden="true" />
             {m.behindN > 0 ? m.behindN + ' behind' : 'Nothing behind'} · {crew} on the crew
           </span>
           {onScreenOff && <button type="button" className="neu-key neu-bo-off" data-neu-board-off onClick={onScreenOff}>Screen off</button>}

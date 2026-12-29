@@ -654,7 +654,7 @@ export default function DayPage(props) {
               const d = minsTo(r);
               const behind = !isNow && d != null && d < 0;
               return (
-                <button type="button" key={r.id || i} className={'neu-more-row' + (isNow ? ' is-now' : behind ? ' is-needs' : '')} data-neu-more-row
+                <button type="button" key={r.id || i} className={'neu-more-row' + (isNow ? ' is-now' : behind ? ' is-late' : '')} data-neu-more-row
                   onClick={() => { setLiveIdx(i); close(); }}>
                   <i className="neu-more-led" aria-hidden="true" />
                   <span className="neu-more-at">{r.time ? fmt12h(r.time) : ''}</span>

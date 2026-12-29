@@ -27,7 +27,7 @@ test('calls: answers are keys, our pick is chosen, the open calls are rows with 
   assert.match(k, /neu-key neu-calls-ans/);
   assert.match(k, /neu-key neu-calls-row/);
   assert.match(k, /data-our-pick/);
-  assert.match(k, /r\.status === 'overdue' \? 'is-needs'/); // overdue = amber light
+  assert.match(k, /r\.status === 'overdue' \? 'is-late'/); // overdue = the amber "!" (owner 12/29: late is its own state)
   assert.match(k, /a\.decide\(nd, v\)/);                    // the page's own settle, from the lit key only
   assert.match(k, /Every call is made\./);
   assert.match(k, /costly to change/);
@@ -40,7 +40,7 @@ test('calls: answers are keys, our pick is chosen, the open calls are rows with 
 test('checklist: phases are keys with their light and count, steps carry data-late', () => {
   const k = read('NeuChecklist.jsx');
   assert.match(k, /neu-key neu-ck-phase/);
-  assert.match(k, /p\.late > 0 \? 'is-needs'/);
+  assert.match(k, /p\.late > 0 \? 'is-late'/);
   assert.match(k, /data-late=\{p\.late > 0 \? '' : undefined\}/);
   assert.match(k, /data-late=\{r\.late \? '' : undefined\}/);
   assert.match(k, /isNext \? 'is-now'/);
