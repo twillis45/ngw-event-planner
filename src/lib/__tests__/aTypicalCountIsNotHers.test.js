@@ -22,6 +22,7 @@ test('"how many are coming" says it is typical', () => {
   const r = answerPlanQuestion('how many guests are coming?', { guests: 40, guestNotice: guestCountNotice(typical) });
   expect(r.answer).toBe(guestCountNotice(typical));
   expect([r.answer, ...r.basis].join(' ')).not.toMatch(/your entered|planning around/i);
+  expect(r.basis).toEqual(['Typical for this kind of event, not a number you gave.']);
   expect(answerPlanQuestion('how many guests are coming?', { guests: 40, guestNotice: null }).answer).toMatch(/planning around 40/);
 });
 

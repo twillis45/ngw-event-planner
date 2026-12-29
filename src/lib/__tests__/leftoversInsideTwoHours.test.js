@@ -40,5 +40,5 @@ test('every row that packs leftovers on those days is within two hours of the fo
 test('a guest’s dish left out from arrival is held hot or cold until dinner', () => {
   const dishes = all(thanksgiving).filter((r) => /arriving dish/i.test(text(r)));
   expect(dishes.length).toBe(2);
-  for (const r of dishes) expect(text(r)).toMatch(/hot or cold until dinner/i);
+  for (const r of dishes) expect(text(r)).toMatch(/keep hot food hot and cold food cold until dinner/i);
 });

@@ -8,7 +8,8 @@ const PLAN = {
 };
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
 
-test('"25 is typical. Plan for 25?" is one tap', async ({ page }) => {
+// One key, not two (review, 12/29/2026): a plain line says the number is typical, above the lit key that takes it.
+test('a typical count says so above the one key that takes it', async ({ page }) => {
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
@@ -17,9 +18,11 @@ test('"25 is typical. Plan for 25?" is one tap', async ({ page }) => {
   await page.goto('?elegant=1&neu=1');
   await settled(page);
   await openSectionByName(page, 'Guests');
-  const key = page.getByRole('button', { name: '25 is typical. Plan for 25?' });
-  await key.click();
+  const line = page.getByText('25 is typical for this kind of event.', { exact: true });
+  await expect(line).toBeVisible();
+  await expect(page.getByRole('button', { name: /is typical/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Plan for 25', exact: true }).click();
   await expect.poll(async () => (await stored(page)).guestCountSource).toBe('host');
   expect((await stored(page)).guestEstimate).toBe(25);
-  await expect(key).toHaveCount(0);
+  await expect(line).toHaveCount(0);
 });
