@@ -225,6 +225,12 @@ export function Glyph({ name, size = 16, tone, label, open, back, className, ...
   );
 }
 
+/** glyphMask('tick') -> the same mark as a CSS mask image, for a stylesheet that has no element to render it in (one-path marks only). */
+export function glyphMask(name) {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='${STROKE.fill}' stroke='${STROKE.stroke}' stroke-width='${STROKE.strokeWidth}' stroke-linecap='${STROKE.strokeLinecap}' stroke-linejoin='${STROKE.strokeLinejoin}'><path d='${MARKS[name].props.d}'/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
 /** icon(kind) -> an <svg> for a section door. Never returns null: a collapsed,
  *  icons-only rail with a missing mark would be an unlabelled dead target. */
 export function sectionIcon(kind) {

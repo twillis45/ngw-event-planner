@@ -12,6 +12,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parse } from '@babel/parser';
 import _traverse from '@babel/traverse';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import * as glyphs from '../src/glyphs.jsx';
 
 const traverse = _traverse.default || _traverse;
 const SRC = path.join(__dirname, '..', 'src');
@@ -436,8 +439,19 @@ describe('pick-several sets say so and draw no check', () => {
     expect(css.replace(block('none'), '')).not.toMatch(/\[data-sel-mark\]\{ display:none|content:none/);
     const on = block('active');
     for (const state of ['[aria-pressed="true"]', '[aria-checked="true"]', '[aria-current]:not([aria-current="false"])', '.is-on', '.selected']) expect(on, state).toContain(state);
-    expect(on).toMatch(/content:" ✓" !important/);
+    // the check is the family's own tick (glyphs.jsx), drawn as a mask in the system ink, not a text character (12/29)
+    expect(on).toContain('content:"\\00a0" !important');
+    expect(on).toContain('forced-color-adjust:none;');
+    expect(on).toContain('background:CanvasText !important;');
+    expect(on).toContain('-webkit-mask:var(--neu-gl-tick) center/contain no-repeat !important;');
+    expect(on).toMatch(/[\s;]mask:var\(--neu-gl-tick\) center\/contain no-repeat !important;/);
     expect(on).toContain(':not(:has([data-sel-mark], .chk, .check, .lk-check, .ged-box, .fcheck))'); // never two checks
+  });
+  it('that mask is the tick the shell draws everywhere else', () => {
+    const drawn = renderToStaticMarkup(createElement(glyphs.Glyph, { name: 'tick' })).match(/ d="([^"]+)"/)[1];
+    const url = glyphs.glyphMask('tick');
+    expect(url).toMatch(/^url\("data:image\/svg\+xml,/);
+    expect(decodeURIComponent(url)).toContain("d='" + drawn + "'");
   });
   it('a check drawn by a stylesheet on a chosen control is taken off in the depth look', () => {
     const rules = [];

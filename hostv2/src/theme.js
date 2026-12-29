@@ -15,6 +15,7 @@ import { color as dsColor } from '@app/design/tokens';
 import { LINEN, DARK_TEXT, DARK_STATUS_B } from './textInks.js';
 import NEU_TOKENS from './neuTokens.json';
 import { STATUS } from './statusLegend.js';
+import { GLYPH_SIZES, glyphMask } from './glyphs.jsx';
 
 export { LINEN, DARK_TEXT };
 
@@ -669,6 +670,8 @@ export function applyStudioMatte(override) {
   // GLYPH WEIGHT (canvas Glyphs board: 16 grid, 1.3 stroke): one token, read by `.gl` under [data-neu] (neu.css).
   set('--neu-gl-stroke', String(NEU_TOKENS.glyph.stroke.key));
   set('--neu-gl-stroke-mark', String(NEU_TOKENS.glyph.stroke.mark));
+  set('--neu-gl-row', GLYPH_SIZES.row + 'px');
+  set('--neu-gl-tick', glyphMask('tick'));
   // RADII, TYPE, SPACE AND CONTROL SIZES, ONE LOOP (neuTokens.radius / .type / .space / .size; owner 12/12 01:33,
   // "always systematic, one source, tokenize"). --neu-r-key, --neu-ty-body, --neu-sp-gap, --neu-sz-cta, … : a new
   // token in the JSON needs no code here. 999 is the pill, written as 999px.

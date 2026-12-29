@@ -52,7 +52,9 @@
 @media (forced-colors: active){
   [data-neu] :is(button, a, label, summary, [role="button"], [role="radio"], [role="option"], [role="menuitemradio"]):is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"]), .on, .is-on, .sel, .selected, .chosen, .is-selected, .is-active, .picked, .is-picked, [data-selected], [data-picked], [data-on]):not(.srail-place, .srail-row, .yp-row, [data-sel-own], [role="switch"], [data-told], .invite-rules .chip):not(:has([data-sel-mark], .chk, .check, .lk-check, .ged-box, .fcheck)):not(.chip)::after,
   [data-neu] :is(button, a, label, summary, [role="button"], [role="radio"], [role="option"], [role="menuitemradio"]):is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"]), .on, .is-on, .sel, .selected, .chosen, .is-selected, .is-active, .picked, .is-picked, [data-selected], [data-picked], [data-on]):not(.srail-place, .srail-row, .yp-row, [data-sel-own], [role="switch"], [data-told], .invite-rules .chip):not(:has([data-sel-mark], .chk, .check, .lk-check, .ged-box, .fcheck)):is(.chip)::before{
-    content:" ✓" !important; position:static !important; display:inline !important; width:auto !important; height:auto !important;
-    margin:0 !important; border:0 !important; background:none !important; transform:none !important; visibility:visible !important; opacity:1 !important;
+    content:"\00a0" !important; position:static !important; display:inline-block !important; width:var(--neu-gl-row) !important; height:auto !important;
+    margin:0 !important; border:0 !important; transform:none !important; visibility:visible !important; opacity:1 !important;
+    forced-color-adjust:none; background:CanvasText !important;
+    -webkit-mask:var(--neu-gl-tick) center/contain no-repeat !important; mask:var(--neu-gl-tick) center/contain no-repeat !important;
   }
 }
