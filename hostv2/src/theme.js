@@ -758,7 +758,7 @@ export function applyStudioMatte(override) {
     // A hairline all round in the state's ring color (to do: the steel), so every mark keeps its edge against the plate (WCAG 1.4.11); a filled
     // floor also catches the light along one side.
     const fill = st.token ? `var(${st.token})` : 'var(--neu-c-well, var(--neu-c-page))';
-    const ring = `inset 0 0 0 ${C.rim}px var(${st.ring || '--neu-c-muted'})`;
+    const ring = `inset 0 0 0 ${C.rim}px color-mix(in srgb, ${st.token ? fill : `var(${st.ring || '--neu-c-muted'})`} ${C.ringMix}%, var(--neu-c-ink))`;
     const edge = st.token ? `inset ${at}px ${at}px 0 0 color-mix(in srgb, ${fill} ${T.mix}%, var(--neu-c-${T.with})), ${ring}` : ring;
     set('--neu-dot-' + name, fill);
     set('--neu-dot-' + name + '-shadow', `${edge}, ${inner}, ${lip}`);
