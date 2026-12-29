@@ -43,7 +43,7 @@
   [data-neu] .neu-vp-main .neu-dial{ width:min(var(--neu-sz-dial), 100%); }
 }
 @media (min-width:1024px){
-  [data-neu] .neu-vp-enter{ display:flex; align-items:center; justify-content:center; gap:var(--neu-sp-gapTight); margin:0; font-size:var(--neu-ty-small); color:var(--neu-c-faint); }
+  [data-neu] .neu-vp-enter{ display:flex; align-items:center; justify-content:center; gap:var(--neu-sp-gapTight); margin:0; font-size:var(--neu-ty-small); color:var(--neu-c-ink2); }
   [data-neu] .neu-vp-enter kbd{ display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; min-width:var(--neu-sz-tokenSm); height:var(--neu-sz-tokenBadge); border-radius:var(--neu-r-field); font:inherit; color:var(--neu-c-ink2); box-shadow:inset 0 0 0 1px var(--neu-c-line); }
 }
 

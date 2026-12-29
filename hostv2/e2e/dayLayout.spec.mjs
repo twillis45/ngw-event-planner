@@ -115,3 +115,22 @@ for (const [width, height] of [[820, 1180], [1024, 1366], [1032, 1376]]) test('t
   expect((await box(page.locator('[data-neu-dial]').first())).w, 'the dial is wider than a third of its column').toBeGreaterThan(now.w / 3);
   expect(await cut(page.locator('.neu-vp-top .eyebrow')), 'the date is whole').toEqual([]);
 });
+
+// The hour numbers go round the face and the turn keys stand beside it: no number is drawn over a key at any turn, and the face is never squeezed by the keys (12/29/2026).
+for (const [width, height] of [[390, 844], [375, 667], [360, 780], [320, 568], [667, 375], [240, 520], [195, 422]]) test('the hour numbers clear the turn keys, ' + width + 'x' + height, async ({ page }) => {
+  await bootDay(page, { width, height });
+  const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();
+  await goToStage(page, 'The Day');
+  await settled(page);
+  await page.locator('.neu-dial').evaluate((n) => n.scrollIntoView({ block: 'center' }));
+  const over = [];
+  for (let k = 0; k < 17; k++) {
+    over.push(...await page.evaluate((k) => { const keys = [...document.querySelectorAll('.neu-dial-turn > button')].map((e) => e.getBoundingClientRect());
+      return [...document.querySelectorAll('.neu-dial-tick b')].filter((e) => e.textContent).filter((e) => { const q = document.createRange(); q.selectNodeContents(e); const r = q.getBoundingClientRect();
+        return keys.some((u) => r.left < u.right && r.right > u.left && r.top < u.bottom && r.bottom > u.top); }).map((e) => 'turn ' + k + ' ' + e.textContent); }, k));
+    await page.locator('.neu-dial-well').click();
+    await page.waitForTimeout(450);
+  }
+  expect(over, 'hour numbers over a turn key').toEqual([]);
+  expect(await page.locator('.neu-dial-well').evaluate((w) => { const b = w.getBoundingClientRect(); return [...w.querySelectorAll('.neu-dial-phase, .neu-dial-sub, .neu-dial-who')].filter((e) => { const r = e.getBoundingClientRect(); return r.top < b.top || r.bottom > b.bottom || r.left < b.left || r.right > b.right; }).map((e) => e.className); }), 'the face holds its words').toEqual([]);
+});

@@ -125,7 +125,7 @@
 /* a dot reached by keyboard wears the focus token's ring (it had outline:0, so the dial's one tab stop was invisible). The ring sits on a
    page-coloured halo, so it is measured against the page and not against the lit dot's own glow or the phase arc it crosses. */
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .neu-dial-dot:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:6px;
-  box-shadow:0 0 0 3px var(--neu-c-page), 0 0 0 4px var(--dial-dot, var(--neu-c-ink)), 0 0 0 12px var(--neu-c-page); }
+  box-shadow:0 0 0 3px var(--neu-c-page), 0 0 0 4px var(--dial-dot, var(--neu-c-ink)), 0 0 0 12px var(--neu-c-page) !important; z-index:1; }   /* !important: the moment that is on is aria-current, and the one selected recipe (neu-selected.css) dropped this halo; over the next dot, which lay on it (12/29/2026) */
 [data-neu][data-neu] .neu-dial-tick::before{ opacity:.55; }
 [data-neu][data-neu] .neu-dial-tick > b{ font-weight:500; letter-spacing:.02em; }
 /* ONE ACCENT ON A FINE LINE (owner 12/11 3:24 "not minimalist enough nor expensive"): no rainbow. The day is one

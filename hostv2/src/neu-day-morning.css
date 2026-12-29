@@ -22,7 +22,6 @@
 [data-neu][data-neu] .neu-mo-row.is-got{ background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink2); }
 [data-neu] .neu-mo-row .neu-light{ flex:none; }
 [data-neu] .neu-mo-row-t{ flex:1; min-width:0; }
-/* the one lit key stays on the first screen, above the places bar: pinned to the foot of the page, which on a phone is the bar's own height up */
-[data-neu] .neu-mo-foot{ position:sticky; bottom:var(--neu-mo-foot-bottom, var(--neu-sp-gap)); margin-top:auto; padding-top:var(--neu-sp-gap); z-index:2; }
-/* on a phone the places bar floats over the foot of the page: the key clears it (the bar's height and its gap above the edge, tokens) */
-@media (max-width:1023px){ [data-neu] .neu-mo-foot{ --neu-mo-foot-bottom:calc(var(--neu-sz-dockH) + var(--neu-sp-dockBottom) + var(--neu-sp-gap)); } }
+/* the one lit key stays on the first screen, above the places bar: pinned to the foot of the page. On a phone the page's own padding already keeps the
+   bar's room (--neu-dock-reserve, neu-panel-top.css); asking for it here too held the key a bar's height up, over the last check (12/29/2026) */
+[data-neu] .neu-mo-foot{ position:sticky; bottom:var(--neu-sp-gap); margin-top:auto; padding-top:var(--neu-sp-gap); z-index:2; }
