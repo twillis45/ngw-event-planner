@@ -51,7 +51,7 @@ const openSpread = async (page) => {
 const tops = (page) => page.evaluate(() => {
   const sh = [...document.querySelectorAll('.sheet')].pop();
   const y = (el) => (el ? Math.round(el.getBoundingClientRect().top + sh.querySelector('.sheet-body').scrollTop) : null);
-  const est = [...sh.querySelectorAll('*')].find((e) => e.childElementCount === 0 && /estimate, all in/.test(e.textContent));
+  const est = [...sh.querySelectorAll('*')].find((e) => e.childElementCount === 0 && /estimate for your list/.test(e.textContent));
   return {
     estimate: y(est),
     choices: y(sh.querySelector('[data-food-section="choices"]')),

@@ -55,7 +55,7 @@ export default function NeuSpaceSheet({
 }) {
   const [addHelper, setAddHelper] = useState(false);
   const [addBorrowed, setAddBorrowed] = useState(!!askedBorrowed && borrowed.list.total === 0);
-  const [suppliesOpen, setSuppliesOpen] = useState(false);
+  const [suppliesOpen, setSuppliesOpen] = useState(focus === 'bring');   // "Also to borrow or rent" lands on the list, open
   const [aboutOpen, setAboutOpen] = useState(!!openKey || focus === 'indoors');   // a deep link to a place note, or the part page's "Indoors or outside" door, lands in it
   const [doneOpen, setDoneOpen] = useState(false);
   const suppliesRef = useRef(null);

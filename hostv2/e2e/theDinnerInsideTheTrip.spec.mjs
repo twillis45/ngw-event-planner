@@ -155,7 +155,7 @@ test('the Spread shows "The celebration" and "Around it" with one calculation', 
   // The celebration is priced by the Spread's own estimate (the hero above it).
   await page.waitForTimeout(1200); // the hero's number ticks into place
   const text = await sheet(page).innerText();
-  const m = text.match(/(\$[\d,]+–\$[\d,]+)\s*estimate, all in/);
+  const m = text.match(/(\$[\d,]+–\$[\d,]+)\s*estimate for your list/);
   expect(m, 'the Spread hero reads a range').toBeTruthy();
   m[0] = m[1];
   const cel = layers.locator('[data-layer="celebration"]');
