@@ -27,7 +27,7 @@
 [data-neu] .neu-vn-cap .field-label{ display:block; margin:0 2px 6px; font-size:13px; font-weight:500; color:var(--neu-c-ink2); }
 [data-neu][data-neu] .neu-vn-cap .field{ width:100%; min-height:52px; padding:0 16px; border:0; border-radius:18px; background:var(--neu-c-well, var(--neu-c-page)); box-shadow:var(--neu-carve); color:var(--neu-c-ink); font:inherit; font-size:16px; }
 [data-neu] .neu-vn-cap .field::placeholder{ color:var(--neu-c-muted); }
-[data-neu] .neu-vn-cap .field:focus-visible{ outline:2px solid var(--steel); outline-offset:2px; }
+[data-neu] .neu-vn-cap .field:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--steel)); outline-offset:2px; }
 [data-neu][data-neu] .neu-vn-cap > div:first-child{ flex-direction:column !important; align-items:stretch !important; gap:var(--sp-3) !important; margin-top:0 !important; }
 [data-neu][data-neu] .neu-vn-cap > div:first-child > button.cta{ width:100%; min-height:56px; border:0; border-radius:20px; background:var(--neu-c-page); box-shadow:var(--neu-lit-hi); color:var(--neu-c-ink); font:inherit; font-size:var(--t-cta-big, 17px); font-weight:700; cursor:pointer; }
 /* disabled Save uses the shared resting-key rule in neu-states.css */

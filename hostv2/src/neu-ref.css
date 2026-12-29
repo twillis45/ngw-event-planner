@@ -4,7 +4,7 @@
 .neu-ref{ appearance:none; -webkit-appearance:none; background:none; border:0; margin:0; padding:0; font:inherit; letter-spacing:inherit; text-align:inherit;
   color:var(--neu-c-accent-ink, currentColor); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; cursor:pointer; position:relative; display:inline; }
 .neu-ref::after{ content:''; position:absolute; left:-3px; right:-3px; top:50%; height:max(100%, 28px); transform:translateY(-50%); }
-.neu-ref:focus-visible{ outline:2px solid var(--neu-c-accent, currentColor); outline-offset:2px; border-radius:3px; }
+.neu-ref:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--neu-c-accent, currentColor)); outline-offset:2px; border-radius:3px; }
 .neu-ref-block{ display:flex; align-items:center; min-height:var(--neu-sz-tapMin); width:100%; }
 .neu-ref-block::after{ display:none; }
 /* an address on its own line: a 44px-tall target (the app's floor), still inline-sized */

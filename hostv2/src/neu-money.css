@@ -31,7 +31,7 @@
 .neu-dial-dot.is-behind{ background:var(--warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--warn) 60%, transparent); }
 .neu-dial-dot.is-active{ width:16px; height:16px; margin:-8px 0 0 -8px; background:var(--steel);
   box-shadow:0 0 10px 2px color-mix(in srgb, var(--steel) 70%, transparent); }
-.neu-dial-dot:focus-visible{ outline:2px solid var(--steel); outline-offset:3px; }
+.neu-dial-dot:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--steel)); outline-offset:3px; }
 .neu-dial-well{ position:absolute; inset:16%; border-radius:50%; background:var(--bg); box-shadow:var(--neu-carve);
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:0 18%; text-align:center; }
 .neu-dial-sub{ font-size:var(--t-note, 12px); color:var(--muted); font-variant-numeric:tabular-nums; }
@@ -71,7 +71,7 @@
 .neu-rail-b.is-focus .neu-rail-txt{ transform:translateX(4px); }
 .neu-rail-txt{ transition:transform 180ms cubic-bezier(.2,.8,.2,1); }
 @media (prefers-reduced-motion:reduce){ .neu-rail-knob, .neu-rail-txt{ transition:none; } }
-.neu-rail-b:focus-visible{ outline:2px solid var(--steel); outline-offset:3px; border-radius:12px; }
+.neu-rail-b:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--steel)); outline-offset:3px; border-radius:12px; }
 
 /* ─── YOUR MONEY, THE WELL (owner 12/10 6:01 AM: "parity with MN section"; canvas MN7 / MN6 / MN9 / MN10) ───────────
    A carved well that fills, band by band, up to what it should cost, with your budget as a line across it. The
@@ -265,18 +265,18 @@
 .neu-bd-lit{ stroke:var(--neu-now); filter:drop-shadow(0 0 4px color-mix(in srgb, var(--neu-now) 60%, transparent)); }
 .neu-bd-knob{ position:absolute; width:var(--neu-led-size); height:var(--neu-led-size); margin:calc(var(--neu-led-size) / -2) 0 0 calc(var(--neu-led-size) / -2); border-radius:50%; background:var(--neu-now); box-shadow:var(--neu-glow-now); pointer-events:none; }
 .neu-bd-grip{ position:absolute; inset:0; border-radius:50%; }
-.neu-bd-grip:focus-visible{ outline:2px solid var(--neu-now); outline-offset:3px; }
+.neu-bd-grip:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--neu-now)); outline-offset:3px; }
 .neu-bd-disc{ position:absolute; inset:12.5%; border-radius:50%; background:var(--neu-c-page); box-shadow:var(--neu-raise); display:flex; align-items:center; justify-content:center; }
 .neu-bd-mid{ display:flex; flex-direction:column; align-items:center; gap:2px; width:100%; padding:0; border:0; background:none; color:var(--neu-c-ink); font:inherit; cursor:text; }
 .neu-bd-amt{ font-size:38px; font-weight:800; letter-spacing:-.025em; line-height:1.1; font-variant-numeric:tabular-nums; color:var(--neu-c-ink); }
 .neu-bd-sub{ font-size:var(--t-note, 12px); color:var(--neu-c-ink2); }
 .neu-bd-in{ width:70%; box-sizing:border-box; padding:var(--sp-2); border:0; border-radius:var(--neu-r-field); background:var(--neu-c-well); box-shadow:var(--neu-carve); text-align:center; font:inherit; font-size:var(--sp-6); font-weight:800; font-variant-numeric:tabular-nums; color:var(--neu-c-ink); }
-.neu-bd-in:focus-visible{ outline:2px solid var(--neu-now); outline-offset:2px; }
+.neu-bd-in:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--neu-now)); outline-offset:2px; }
 .neu-bd-seg{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--sp-1); padding:var(--sp-1); border-radius:var(--neu-r-key); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
 .neu-bd-segb{ height:var(--neu-sz-tap, 46px); border:0; border-radius:var(--neu-r-field); background:none; font:inherit; font-size:13px; color:var(--neu-c-ink2); cursor:pointer; }
 .neu-bd-segb:disabled{ cursor:default; opacity:.5; }
 .neu-bd-segb[aria-current="true"]{ background:var(--neu-c-page); color:var(--neu-c-ink); font-weight:600; }
-.neu-bd-segb:focus-visible{ outline:2px solid var(--neu-now); outline-offset:2px; }
+.neu-bd-segb:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--neu-now)); outline-offset:2px; }
 .neu-bd-line{ display:flex; justify-content:space-between; gap:var(--sp-3); font-size:14px; color:var(--neu-c-ink2); }
 .neu-bd-fig{ color:var(--neu-c-ink); font-variant-numeric:tabular-nums; text-align:right; }
 .neu-bd-save{ align-self:stretch; }
@@ -333,7 +333,7 @@
 [data-neu] .neu-wq-tally{ margin:10px 2px 0; font-size:13px; color:var(--neu-c-ink2); font-variant-numeric:tabular-nums; }
 [data-neu] .neu-wq-openlist{ display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:var(--neu-sz-tap, 46px); margin-top:12px; border:0; border-radius:var(--neu-r-field, 16px); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); font:inherit; font-size:14px; font-weight:600; color:var(--neu-c-ink); cursor:pointer; }
 [data-neu] .neu-wq-openlist:active{ box-shadow:var(--neu-press); }
-[data-neu] .neu-wq-openlist:focus-visible, [data-neu] .neu-wq-way:focus-visible{ outline:2px solid var(--neu-now); outline-offset:2px; }
+[data-neu] .neu-wq-openlist:focus-visible, [data-neu] .neu-wq-way:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--neu-now)); outline-offset:2px; }
 [data-neu] .neu-wq-foot{ margin:8px 2px 0; font-size:12px; color:var(--neu-c-ink2); }
 [data-neu][data-neu] .neu-wq-ways{ display:flex; flex-direction:column; gap:10px; }
 [data-neu][data-neu] .neu-wq-ways > *{ margin-top:0; margin-bottom:0; }

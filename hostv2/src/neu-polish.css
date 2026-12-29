@@ -27,7 +27,7 @@
 [data-neu][data-neu][data-neu] .neu-rk-row.is-medium{ box-shadow:var(--neu-raise-sm); }
 [data-neu][data-neu][data-neu] .neu-rk-row.is-low{ box-shadow:none; }
 [data-neu][data-neu][data-neu] .neu-rk-row:active{ box-shadow:var(--neu-press); }
-[data-neu] .neu-rk-row:focus-visible{ outline:2px solid var(--neu-now); outline-offset:2px; }
+[data-neu] .neu-rk-row:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--neu-now)); outline-offset:2px; }
 
 /* ── Calendar: the rail reads like CA1. Coming days are empty rings, not dark dots; the date is small, the step
    plain; "+ N more" has its own muted line; the Months key is a quiet 44px key ── */

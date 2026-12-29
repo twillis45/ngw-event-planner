@@ -94,7 +94,7 @@
   touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
   cursor:pointer; transition:box-shadow .18s ease, transform .18s ease;
 }
-.neu-hold:focus-visible{ outline:2px solid var(--steel); outline-offset:3px; }
+.neu-hold:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--steel)); outline-offset:3px; }
 /* pressed in while held: the plate sinks */
 .neu-hold.is-holding{
   transform:translateY(1px);
@@ -134,7 +134,7 @@
   box-shadow:
     var(--neu-carve, inset 4px 4px 9px var(--neu-c-sh-dark));
 }
-.neu-strip:focus-visible{ outline:2px solid var(--steel); outline-offset:3px; }
+.neu-strip:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--steel)); outline-offset:3px; }
 /* the row holds the title, the lights and the count; the one open part, when there is one, is named under it and ends in an ellipsis */
 .neu-strip{ flex-direction:column; align-items:stretch; justify-content:center; gap:4px; }
 .neu-strip-row{ display:flex; align-items:center; gap:14px; min-width:0; }
@@ -253,7 +253,7 @@
 .neu-key.is-lit{ box-shadow:var(--neu-raise), var(--neu-lit-ring); font-weight:700; }
 .neu-key.is-lit.is-pressed{ box-shadow:var(--neu-press), var(--neu-lit-ring); }
 .neu-key.is-big{ min-height:58px; border-radius:20px; font-size:var(--t-cta-big, 17px); width:100%; }
-.neu-key:focus-visible{ outline:2px solid var(--steel); outline-offset:3px; }
+.neu-key:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--steel)); outline-offset:3px; }
 .neu-key:disabled{ opacity:.45; cursor:default; box-shadow:none; }
 
 .neu-well{
@@ -722,7 +722,7 @@
 .neu-r2-go{ position:relative; width:100%; min-height:58px; border:0; border-radius:20px; background:var(--neu-c-page); color:var(--neu-c-ink);
   font:inherit; font-size:16px; font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:12px; cursor:pointer; box-shadow:var(--neu-lit); }
 .neu-r2-go:active{ box-shadow:var(--neu-press), var(--neu-lit-ring); }
-.neu-r2-go:focus-visible, .neu-r2-later:focus-visible, .neu-r2-away:focus-visible{ outline:2px solid var(--neu-c-accent); outline-offset:3px; }
+.neu-r2-go:focus-visible, .neu-r2-later:focus-visible, .neu-r2-away:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--neu-c-accent)); outline-offset:3px; }
 .neu-r2-later, .neu-r2-away{ align-self:center; min-height:44px; border:0; background:none; font:inherit; font-size:13px; color:var(--neu-c-ink); text-decoration:underline; text-decoration-color:var(--neu-c-line); text-underline-offset:3px; cursor:pointer; }
 .neu-r2-note{ margin:14px 0 0; }
 [data-neu] .board[data-shell-view="plan"] .neu-r2-note{ order:1; }   /* Your plan's board orders its children; the note rides right under the heading */
@@ -772,7 +772,7 @@
 [data-neu] .neu-week-well{ flex:none; width:40px; display:flex; justify-content:center; }
 [data-neu] .neu-week-well::before{ content:''; width:calc(14px + var(--neu-well, 1) * 5px); height:calc(14px + var(--neu-well, 1) * 5px); border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
 [data-neu] .neu-week.is-now .neu-week-well::before{ box-shadow:var(--neu-raise-sm); }
-[data-neu] .neu-week.is-day .neu-week-well::before{ box-shadow:var(--neu-raise-sm), 0 0 0 2px var(--neu-status-now, var(--neu-c-accent)); }
+[data-neu] .neu-week.is-day .neu-week-well::before{ box-shadow:var(--neu-raise-sm), 0 0 0 2px var(--neu-c-focus-ring, var(--neu-status-now, var(--neu-c-accent))); }
 [data-neu] .neu-week.is-done .neu-rail-t{ color:var(--neu-c-ink2); }
 /* ── THE SHOPPING LIST (canvas SH1; the Shop tab's list). Each line is a raised plate; a bought line is pressed in. The
    tick is a carved well that holds the line's one status light, from real data (shoppingLight.js): bought is the
@@ -1028,7 +1028,7 @@
 [data-neu] .neu-set-key{ position:relative; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:8px; min-height:104px; min-width:0; padding:0 14px;
   border:0; border-radius:var(--neu-r-card, 24px); background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise); font:inherit; text-align:left; cursor:pointer; }
 [data-neu] .neu-set-key:active{ box-shadow:var(--neu-press); }
-[data-neu] .neu-set-key:focus-visible{ outline:2px solid var(--neu-c-accent); outline-offset:3px; }
+[data-neu] .neu-set-key:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--neu-c-accent)); outline-offset:3px; }
 [data-neu] .neu-set-key svg{ width:20px; height:20px; flex:none; }
 [data-neu] .neu-set-key-t{ font-size:14px; font-weight:600; line-height:1.25; }
 [data-neu] .neu-set-key-s{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; color:var(--neu-c-ink2); }
@@ -1088,11 +1088,11 @@
 [data-neu][data-neu][data-neu] .gk.gk-v2 .gk-upd-post:disabled{ opacity:1; color:var(--neu-c-muted); box-shadow:var(--neu-carve); }
 /* the news field is a carved well; focus is the blue light, not a bright outline (owner 12/11 review) */
 [data-neu][data-neu] .gk.gk-v2 .gk-upd-news{ border:0; border-radius:var(--neu-r-field, 12px); background:var(--neu-c-well); box-shadow:var(--neu-carve); outline:0; }
-[data-neu][data-neu] .gk.gk-v2 .gk-upd-news:focus, [data-neu][data-neu] .gk.gk-v2 .gk-upd-news:focus-visible{ outline:0; box-shadow:var(--neu-carve), 0 0 0 2px color-mix(in srgb, var(--neu-status-now) 70%, transparent); }
+[data-neu][data-neu] .gk.gk-v2 .gk-upd-news:focus, [data-neu][data-neu] .gk.gk-v2 .gk-upd-news:focus-visible{ outline:0; box-shadow:var(--neu-carve), 0 0 0 2px color-mix(in srgb, var(--neu-c-focus-ring, var(--neu-status-now)) 70%, transparent); }
 /* ONE BLUE IN BOTH THEMES (owner 12/11, markup on the Ask sheet: "light theme blue same as dark").
    The light theme's lights, LEDs, lit lips and glows now take dark's accent (neuTokens.json), and every
-   focus ring draws in --neu-c-focus-ring, which IS --neu-c-focus (dark #4DA3FF, light #1762B7): a ring is measured against the
-   pixel outside it (theDepthLookIsAccessible), and light's old #087FFF read 2.56 to 3.0 there. Link and
+   focus ring draws in --neu-c-focus-ring, which IS --neu-c-focus: the accent blue in both themes (owner 12/28/2026; it reads
+   under 3:1 on the light plate). Link and
    label TEXT keeps --neu-c-accent-ink: the bright blue as text reads 2.2:1 on the light plate. */
 [data-neu][data-neu] :focus-visible,
 [data-neu][data-neu] :focus-within{ outline-color: var(--neu-c-focus-ring, var(--neu-c-accent)); }

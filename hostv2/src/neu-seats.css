@@ -14,7 +14,7 @@
 [data-neu] .neu-s-nkey{ width:48px; height:48px; border:0; border-radius:50%; background:var(--neu-c-page); box-shadow:var(--neu-key-raised, var(--neu-raise-sm)); font:inherit; font-size:24px; color:var(--neu-c-ink); cursor:pointer; }
 [data-neu] .neu-s-nkey:active:not(:disabled){ box-shadow:var(--neu-press); }
 [data-neu] .neu-s-nkey:disabled{ color:var(--neu-c-muted); cursor:default; }
-[data-neu] .neu-s-nkey:focus-visible{ outline:2px solid var(--neu-c-ink2); outline-offset:3px; }
+[data-neu] .neu-s-nkey:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--neu-c-ink2)); outline-offset:3px; }
 [data-neu] .neu-s-cn{ min-width:28px; text-align:center; font-size:26px; font-weight:800; font-variant-numeric:tabular-nums; }
 
 /* the room: two tables across, as many down as there are tables */
@@ -23,7 +23,7 @@
 [data-neu] .neu-s-ring{ position:relative; width:100%; max-width:176px; min-width:calc(44px / sin(180deg / max(var(--n), 3)) + 44px); aspect-ratio:1; container-type:inline-size; } /* a seat is 44, and the ring is as wide as 44px seats need (hero r4 item 3) */
 [data-neu] .neu-s-plate{ position:absolute; left:50%; top:50%; width:50%; height:50%; transform:translate(-50%, -50%); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; padding:0; border:0; border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); font:inherit; color:var(--neu-c-ink); cursor:default; }
 [data-neu] .neu-s-plate.is-ready{ cursor:pointer; }
-[data-neu] .neu-s-plate:focus-visible{ outline:2px solid var(--neu-c-ink2); outline-offset:3px; }
+[data-neu] .neu-s-plate:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--neu-c-ink2)); outline-offset:3px; }
 [data-neu] .neu-s-n{ font-size:30px; line-height:1.05; font-weight:800; font-variant-numeric:tabular-nums; }
 [data-neu] .neu-s-of{ font-size:12px; color:var(--neu-c-ink2); }
 [data-neu] .neu-s-table.is-over .neu-s-of{ color:var(--neu-c-ink); font-weight:700; }
@@ -42,8 +42,8 @@
 [data-neu] .neu-s-traylab{ margin:0 0 0 4px; font-size:14px; color:var(--neu-c-ink2); }
 [data-neu] .neu-s-toks{ display:flex; flex-wrap:wrap; gap:14px 10px; padding:2px 2px 0; }
 [data-neu] .neu-s-pick{ display:inline-flex; border-radius:50%; }
-[data-neu] .neu-s-pick.is-picked .neu-g-disc{ box-shadow:var(--neu-raise-sm), 0 0 0 2px var(--neu-status-now); }
-[data-neu] .neu-s-slot.is-picked .neu-g-disc{ box-shadow:var(--neu-raise-sm), 0 0 0 2px var(--neu-status-now); }
+[data-neu] .neu-s-pick.is-picked .neu-g-disc{ box-shadow:var(--neu-raise-sm), 0 0 0 2px var(--neu-c-focus-ring, var(--neu-status-now)); }
+[data-neu] .neu-s-slot.is-picked .neu-g-disc{ box-shadow:var(--neu-raise-sm), 0 0 0 2px var(--neu-c-focus-ring, var(--neu-status-now)); }
 [data-neu] .neu-s-more{ cursor:pointer; }
 [data-neu] .neu-s-hint{ text-align:center; padding:0 4px; }
 

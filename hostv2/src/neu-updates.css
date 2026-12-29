@@ -43,7 +43,7 @@
   border:0; border-radius:22px; min-height:52px; background:var(--neu-c-page); color:var(--neu-c-ink);
   box-shadow:var(--neu-key-raised, var(--neu-raise-sm));
 }
-[data-neu] .gk-ga .gk-ga-key:focus-visible, [data-neu] .gk-ga .gk-ga-well:focus-visible, [data-neu] .gk-ga .gk-upd-key:focus-visible{ outline:2px solid var(--neu-c-ink2); outline-offset:3px; }
+[data-neu] .gk-ga .gk-ga-key:focus-visible, [data-neu] .gk-ga .gk-ga-well:focus-visible, [data-neu] .gk-ga .gk-upd-key:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--neu-c-ink2)); outline-offset:3px; }
 
 /* who opened: raised round chips, initials only */
 [data-neu] .gk-ga .gk-ga-opens-t{ font-size:12.5px; color:var(--neu-c-ink2); }

@@ -87,7 +87,7 @@
 }
 [data-neu] .sl-index .tt-tile:hover{ background:var(--bg); }
 [data-neu] .sl-index .tt-tile:active{ box-shadow:var(--neu-press); transform:translateY(1px); }
-[data-neu] .sl-index .tt-tile:focus-visible{ outline:2px solid var(--steel); outline-offset:3px; }
+[data-neu] .sl-index .tt-tile:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--steel)); outline-offset:3px; }
 [data-neu] .sl-index .tt-tile[data-dim]{ box-shadow:none; opacity:.5; }
 [data-neu] .sl-index .tt-tile .srail-i{ color:var(--steel); }
 [data-neu] .sl-index .tt-index-search{ border:0; border-radius:999px; background:var(--bg); box-shadow:var(--neu-carve); }

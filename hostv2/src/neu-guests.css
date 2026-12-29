@@ -32,7 +32,7 @@
 [data-neu] .neu-g-skey{ display:inline-flex; align-items:center; gap:7px; min-height:44px; margin:2px 2px; padding:0 13px; border:0; border-radius:14px; vertical-align:middle; font:inherit; font-size:17px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--neu-c-ink); background:var(--neu-c-well); box-shadow:var(--neu-carve); cursor:pointer; }
 [data-neu] .neu-g-skey.is-blank{ color:var(--neu-c-muted); font-weight:400; }
 [data-neu] .neu-g-skey.is-lit{ background:var(--neu-c-page); box-shadow:var(--neu-lit-hi); }
-[data-neu] .neu-g-skey:focus-visible, [data-neu] .neu-g-choice:focus-within, [data-neu] .neu-g-tok:focus-visible .neu-g-disc, [data-neu] .neu-g-row:focus-visible, [data-neu] .neu-g-nkey:focus-visible{ outline:2px solid var(--neu-c-ink2); outline-offset:3px; }
+[data-neu] .neu-g-skey:focus-visible, [data-neu] .neu-g-choice:focus-within, [data-neu] .neu-g-tok:focus-visible .neu-g-disc, [data-neu] .neu-g-row:focus-visible, [data-neu] .neu-g-nkey:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--neu-c-ink2)); outline-offset:3px; }
 
 /* the answer cards under it */
 [data-neu] .neu-g-choices{ display:flex; gap:12px; }
@@ -75,8 +75,9 @@
 [data-neu] .neu-g-find{ min-height:48px; padding:0 16px; border:0; border-radius:18px; background:var(--neu-c-well); box-shadow:var(--neu-carve); font:inherit; font-size:15px; color:var(--neu-c-ink); }
 
 /* add a guest: one carved field with its plus */
-[data-neu] .neu-g-add{ display:flex; align-items:center; gap:8px; min-height:52px; padding:4px 6px 4px 16px; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
-[data-neu] .neu-g-addin{ flex:1; min-width:0; height:30px; padding:0; border:0; resize:none; outline:0; background:none; font:inherit; font-size:15px; line-height:30px; color:var(--neu-c-ink); }
+/* 12/28/2026: the field is a full tap target on every size (it was 30px inside its 52px box); the box adds no top or bottom padding. */
+[data-neu] .neu-g-add{ display:flex; align-items:center; gap:8px; min-height:52px; padding:0 6px 0 16px; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
+[data-neu] .neu-g-addin{ flex:1; min-width:0; height:var(--neu-sz-tap); min-height:var(--neu-sz-tap); padding:0; border:0; resize:none; outline:0; background:none; font:inherit; font-size:15px; line-height:var(--neu-sz-tap); color:var(--neu-c-ink); }
 [data-neu] .neu-g-addin::placeholder{ color:var(--neu-c-muted); }
 [data-neu] .neu-g-addgo{ width:44px; height:44px; border:0; border-radius:50%; background:none; font:inherit; font-size:22px; color:var(--neu-c-ink); cursor:pointer; }
 [data-neu] .neu-g-addgo:disabled{ color:var(--neu-c-muted); cursor:default; }
@@ -132,7 +133,7 @@
 [data-neu] .neu-g-hkey{ display:inline-flex; align-items:center; gap:var(--neu-sp-gapRow); min-height:var(--neu-sz-tapMin); padding:0 var(--neu-sp-gap); border:0; border-radius:var(--neu-r-field); background:var(--neu-c-page); box-shadow:var(--neu-key-raised, var(--neu-raise-sm)); font:inherit; font-size:var(--neu-ty-small); color:var(--neu-c-ink); cursor:pointer; }
 [data-neu] .neu-g-hkey b{ font-weight:600; }
 [data-neu] .neu-g-hkey span{ font-variant-numeric:tabular-nums; color:var(--neu-c-ink2); }
-[data-neu] .neu-g-hkey:focus-visible{ outline:2px solid var(--neu-c-ink2); outline-offset:3px; }
+[data-neu] .neu-g-hkey:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--neu-c-ink2)); outline-offset:3px; }
 [data-neu] .neu-g-help .neu-g-fine{ display:flex; align-items:center; gap:var(--neu-sp-gapRow); }
 [data-neu] .neu-g-help ul{ margin:var(--neu-sp-gapTight) 0 0; padding:var(--neu-sp-gap); list-style:none; display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); border-radius:var(--neu-r-card); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
 [data-neu] .neu-g-help li{ display:flex; justify-content:space-between; gap:var(--neu-sp-gap); font-size:var(--neu-ty-body); color:var(--neu-c-ink); }

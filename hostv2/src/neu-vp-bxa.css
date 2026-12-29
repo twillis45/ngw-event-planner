@@ -46,7 +46,7 @@
   box-shadow:var(--neu-raise-sm), var(--neu-c-rim-raise);
 }
 [data-neu] .neu-bx-row:active{ box-shadow:var(--neu-press); transform:translateY(1px); }
-[data-neu] .neu-bx-row:focus-visible{ outline:2px solid var(--neu-now); outline-offset:2px; }
+[data-neu] .neu-bx-row:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--neu-now)); outline-offset:2px; }
 [data-neu] .neu-bx-row .neu-light{ flex:none; }
 [data-neu] .neu-bx-rown{ flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 [data-neu] .neu-bx-rowv{ flex:none; font-size:var(--neu-ty-small); color:var(--neu-c-muted); }
@@ -103,7 +103,7 @@
    the word on the left, its light and number on the right. Each count is said once. A long word wraps inside its key and keeps a gap before the number (at 768 "Can't
    make it" used to touch its dot). The right plate holds Updates, then Your invite and Your answers, then a quiet keyboard line at its foot. */
 [data-neu] button.neu-gp-ring{ appearance:none; border:0; padding:0; background:none; font:inherit; color:var(--neu-c-ink); cursor:pointer; border-radius:var(--neu-r-pill); }
-[data-neu] button.neu-gp-ring:focus-visible{ outline:2px solid var(--neu-c-ink2); outline-offset:2px; }
+[data-neu] button.neu-gp-ring:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--neu-c-ink2)); outline-offset:2px; }
 /* Pressed, the ring wears THE ONE SELECTED RECIPE on its groove: the button's own shadow sits under the groove, which covers the whole ring. */
 [data-neu] button.neu-gp-ring[aria-pressed="true"] .neu-gp-groove{ box-shadow:var(--neu-sel); }
 [data-neu] .neu-gp-stats{ grid-template-columns:minmax(0, 1fr); }

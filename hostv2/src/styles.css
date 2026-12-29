@@ -165,7 +165,7 @@ button{font-family:inherit}
    and left every focus ring behind on the failing one — the same shape as a
    dozen other findings here: the fix landed at one site and the token stayed
    wrong at the others. */
-:focus-visible{outline:2px solid var(--steel-soft); outline-offset:-2px; border-radius:var(--r-sm)}
+:focus-visible{outline:2px solid var(--neu-c-focus-ring, var(--steel-soft)); outline-offset:-2px; border-radius:var(--r-sm)}
 
 /* background-color here backs .app's bottom FADE (see .app.has-nextbar): the mask
    fades .app's own background along with its content, so without an identical
@@ -482,7 +482,7 @@ html[data-kb] .board:not(#_) .escreen.on [data-kb-block]:has(> [data-lookup-row]
    272 baseline — exactly the two I added). 12 and 16 are on the ladder and give
    17+28 = 45px, still clear of the floor. */
 .spread-link{ padding-block:12px 16px !important; }
-.navseg-b.on{ background:var(--sel-bg); color:var(--sel-ink); font-weight:700; box-shadow:inset 0 0 0 1px var(--sel-line); }
+.navseg-b.on{ background:var(--sel-bg); color:var(--sel-ink); font-weight:700; box-shadow:inset 0 0 0 1px var(--neu-c-focus-ring, var(--sel-line)); }
 .navrows{ margin-top:14px; }
 .navrow{ display:flex; align-items:center; justify-content:space-between; gap:14px; width:100%; text-align:left;
   background:none; border:none; border-top:1px solid var(--line-soft); cursor:pointer; font:inherit; padding:16px 2px; }
@@ -534,7 +534,7 @@ html[data-kb] .board:not(#_) .escreen.on [data-kb-block]:has(> [data-lookup-row]
   box-shadow:0 2px 8px -3px var(--shadow-50)}
 .tpuck:active{cursor:grabbing; z-index:2}
 .tpuck.seated{background:var(--steel); border-color:var(--steel); color:var(--on-steel)}
-.tpuck.seatable{box-shadow:0 0 0 2px var(--steel-soft), 0 2px 8px -3px var(--shadow-50)}
+.tpuck.seatable{box-shadow:0 0 0 2px var(--neu-c-focus-ring, var(--steel-soft)), 0 2px 8px -3px var(--shadow-50)}
 .tp-label{font-size:var(--t-caption-min); font-weight:750; line-height:1.05; text-align:center; max-width:74px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .tp-count{font-size:var(--t-caption-min); font-weight:700; opacity:.8; font-variant-numeric:tabular-nums}
 /* Guest first-names float just below the round table token (pointer-events off so
@@ -557,7 +557,7 @@ html[data-kb] .board:not(#_) .escreen.on [data-kb-block]:has(> [data-lookup-row]
 .tpuck.long{border-radius:14px; min-width:74px; min-height:44px}
 /* v5 progressive disclosure: calm count tokens by default; the tapped table gets a
    clear ink ring and opens an inline panel of its guests below the floor. */
-.tpuck.sel{border-color:var(--ink) !important; box-shadow:0 0 0 2px var(--steel-soft), 0 2px 12px -3px rgba(0,0,0,.65) !important; z-index:3}
+.tpuck.sel{border-color:var(--ink) !important; box-shadow:0 0 0 2px var(--neu-c-focus-ring, var(--steel-soft)), 0 2px 12px -3px rgba(0,0,0,.65) !important; z-index:3}
 .tsel-panel{margin-top:10px; background:var(--card); border:1px solid var(--line); border-radius:var(--r-md); padding:10px var(--sp-3)}
 .tsel-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:2px}
 .tsel-title{font-weight:650; font-size:var(--t-body-s); color:var(--ink)}
@@ -578,8 +578,8 @@ html[data-kb] .board:not(#_) .escreen.on [data-kb-block]:has(> [data-lookup-row]
   background:var(--steel); color:var(--on-steel); font-size:var(--t-pill); font-weight:700;
   padding:6px 12px; border-radius:999px; box-shadow:0 6px 18px -4px var(--shadow-60); white-space:nowrap}
 .frow.dragging{opacity:.4}
-.seat-tray.droptarget{outline:1px dashed var(--steel-soft); outline-offset:4px; border-radius:var(--r-md)}
-.tpuck.seatable{box-shadow:0 0 0 2px var(--steel-soft), 0 2px 8px -3px var(--shadow-50)}
+.seat-tray.droptarget{outline:1px dashed var(--neu-c-focus-ring, var(--steel-soft)); outline-offset:4px; border-radius:var(--r-md)}
+.tpuck.seatable{box-shadow:0 0 0 2px var(--neu-c-focus-ring, var(--steel-soft)), 0 2px 8px -3px var(--shadow-50)}
 .floorplan-hint{position:absolute; left:0; right:0; bottom:6px; text-align:center; font-size:var(--t-caption-min); color:var(--faint); pointer-events:none}
 /* ── ONE FAMILY, ONE SIZE (owner, 2026-09-26) ────────────────────────────────
    "I dont want super round pill and chips. they should match the style of the
@@ -973,11 +973,11 @@ h2.ask .ask-keep{ white-space:nowrap; }
    dark's own (--shadow-60): dark's --panel-shadow is `none`, and a `none`
    inside a shadow list voids the whole declaration. */
 :root[data-theme="dark"] .hero.elegant .cta:not(.soft):not(.ghost){
-  box-shadow:0 0 0 1px color-mix(in srgb, var(--steel-soft) 55%, transparent), 0 3px 0 var(--steel-dark), 0 9px 22px -9px var(--shadow-60), inset 0 1px 0 var(--hair-14); }
+  box-shadow:0 0 0 1px color-mix(in srgb, var(--neu-c-focus-ring, var(--steel-soft)) 55%, transparent), 0 3px 0 var(--steel-dark), 0 9px 22px -9px var(--shadow-60), inset 0 1px 0 var(--hair-14); }
 :root[data-theme="dark"] .hero.elegant .cta:not(.soft):not(.ghost):hover:not(:disabled){
-  box-shadow:0 0 0 1px color-mix(in srgb, var(--steel-soft) 55%, transparent), 0 4px 0 var(--steel-dark), 0 13px 26px -10px var(--shadow-60), inset 0 1px 0 var(--hair-14); }
+  box-shadow:0 0 0 1px color-mix(in srgb, var(--neu-c-focus-ring, var(--steel-soft)) 55%, transparent), 0 4px 0 var(--steel-dark), 0 13px 26px -10px var(--shadow-60), inset 0 1px 0 var(--hair-14); }
 :root[data-theme="dark"] .hero.elegant .cta:not(.soft):not(.ghost):active{
-  box-shadow:0 0 0 1px color-mix(in srgb, var(--steel-soft) 55%, transparent), 0 0 0 var(--steel-dark), inset 0 1px 0 var(--hair-07); }
+  box-shadow:0 0 0 1px color-mix(in srgb, var(--neu-c-focus-ring, var(--steel-soft)) 55%, transparent), 0 0 0 var(--steel-dark), inset 0 1px 0 var(--hair-07); }
 /* DECLUTTERED CONFLICT (host 2026-07-18): tight situation with a quiet "why?" tap, and
    the fixes as compact tappable rows (no faked "our fix" — genuine either/or). */
 .hero.elegant .conf-sit{ display:flex; align-items:flex-start; gap:10px; }
@@ -1139,7 +1139,7 @@ h2.ask .ask-keep{ white-space:nowrap; }
    Text color is not touched: each control keeps its own ink. */
 :root[data-theme="light"] :where(.mini, .food-act, .chip):not(:where(.reveal-stage, .welcome, .inv2) *),
 :root[data-theme="light"] .cta.soft:not(:where(.reveal-stage, .welcome, .inv2) *){ background:var(--bg); border:1px solid var(--line-strong); box-shadow:none; }
-:root[data-theme="light"] .chip:is([aria-pressed="true"], [aria-checked="true"]):not(:where(.reveal-stage, .welcome, .inv2) *){ background:var(--sel-bg); border-color:var(--sel-line); box-shadow:inset 0 0 0 1px var(--sel-line); font-weight:700; }
+:root[data-theme="light"] .chip:is([aria-pressed="true"], [aria-checked="true"]):not(:where(.reveal-stage, .welcome, .inv2) *){ background:var(--sel-bg); border-color:var(--sel-line); box-shadow:inset 0 0 0 1px var(--neu-c-focus-ring, var(--sel-line)); font-weight:700; }
 :root[data-theme="light"] .sheet-x{ background:var(--field); color:var(--ink); }
 :root[data-theme="light"] .p-warn,
 :root[data-theme="light"] .vc-chip.warn,
@@ -1186,7 +1186,7 @@ h2.ask .ask-keep{ white-space:nowrap; }
   flex:0 0 auto; width:44px; height:44px; padding:0; border:0; border-radius:var(--r-pill);
   background:none; color:var(--muted); font-size:var(--t-body-s); line-height:1; cursor:pointer;
 }
-.keep-ask-x:focus-visible{ outline:2px solid var(--steel); outline-offset:-2px; }
+.keep-ask-x:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--steel)); outline-offset:-2px; }
 /* A vendor card is already its own object; in light it takes the panel's edge. */
 :root[data-theme="light"] .sheet .vcard{ border-color:var(--line); box-shadow:var(--panel-shadow); }
 /* Who's confirmed (the board's triage block): its frame moved out of an inline
@@ -1771,7 +1771,7 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
   padding:var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-4); border-radius:var(--r-lg); width:max-content; max-width:min(88vw,400px); text-align:left; line-height:1.45;
   /* A — LIT EDGE (owner pick, 11/16/2026): the steel glow the green "ok" toast
      already wears, so every note reads as lit rather than as one more card. */
-  box-shadow:0 8px 32px var(--shadow-55), 0 0 0 1px color-mix(in srgb, var(--steel-soft) 40%, transparent),
+  box-shadow:0 8px 32px var(--shadow-55), 0 0 0 1px color-mix(in srgb, var(--neu-c-focus-ring, var(--steel-soft)) 40%, transparent),
              0 0 28px -4px color-mix(in srgb, var(--steel-soft) 60%, transparent);
   animation:toastin var(--ms-escalation) var(--ease-out) both;
 }
@@ -1791,7 +1791,7 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
 .toast-eye{ display:flex; align-items:center; gap:8px; font-size:var(--t-overline, 11px); font-weight:700;
   letter-spacing:normal; color:var(--steel-soft); margin-bottom:4px; }
 .toast-eye::before{ content:''; width:7px; height:7px; border-radius:50%; background:var(--steel-soft);
-  box-shadow:0 0 0 3px color-mix(in srgb, var(--steel-soft) 25%, transparent); }
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--neu-c-focus-ring, var(--steel-soft)) 25%, transparent); }
 .toast.ok .toast-eye{ color:inherit; }
 .toast.ok .toast-eye::before{ background:currentColor; }
 /* C — SPOTLIGHT (opts.spotlight): a one-time notice sits above the rail. Until
@@ -1845,7 +1845,7 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
      (--field-compact, ~31-34px) now clear 44px without losing their tight look. */
   min-height:44px;
 }
-.field:focus{outline:2px solid var(--steel-soft); outline-offset:-2px}
+.field:focus{outline:2px solid var(--neu-c-focus-ring, var(--steel-soft)); outline-offset:-2px}
 /* Status states — make the VISUAL track the aria-invalid the markup already sets
    (email/validation fields), so a sighted host gets the same signal a screen
    reader does. Focus + status combine: a red ring when focused-and-invalid.
@@ -1953,7 +1953,7 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
 @media (prefers-reduced-motion: reduce){
   .excl-fold > summary::after{ transition: none; }
 }
-.excl-fold > summary:focus-visible{ outline: 2px solid var(--steel-soft); outline-offset: -2px; border-radius: 4px; }
+.excl-fold > summary:focus-visible{ outline: 2px solid var(--neu-c-focus-ring, var(--steel-soft)); outline-offset: -2px; border-radius: 4px; }
 .excl-fold[open] > summary{ margin-bottom: 2px; }
 /* The 1.1em indent aligned the detail under the native marker, which is gone
    and was on the other side anyway. */
@@ -2892,13 +2892,13 @@ button:disabled, .cta:disabled{ pointer-events:none; }
   animation:spotring 7.5s var(--ease-standard) 1;
 }
 @keyframes spotring{
-  0%{box-shadow:0 0 0 2.5px var(--steel), 0 0 0 14px color-mix(in srgb, var(--steel) 28%, transparent), 0 18px 60px -12px rgba(0,0,0,.6)}
-  85%{box-shadow:0 0 0 2.5px var(--steel), 0 0 0 5px color-mix(in srgb, var(--steel) 10%, transparent), 0 18px 60px -12px rgba(0,0,0,.5)}
+  0%{box-shadow:0 0 0 2.5px var(--neu-c-focus-ring, var(--steel)), 0 0 0 14px color-mix(in srgb, var(--neu-c-focus-ring, var(--steel)) 28%, transparent), 0 18px 60px -12px rgba(0,0,0,.6)}
+  85%{box-shadow:0 0 0 2.5px var(--neu-c-focus-ring, var(--steel)), 0 0 0 5px color-mix(in srgb, var(--neu-c-focus-ring, var(--steel)) 10%, transparent), 0 18px 60px -12px rgba(0,0,0,.5)}
   100%{box-shadow:0 0 0 0 transparent}
 }
 @media(prefers-reduced-motion:reduce){
   .dimveil{animation:none}
-  .card.spot{animation:none; box-shadow:0 0 0 2.5px var(--steel)}
+  .card.spot{animation:none; box-shadow:0 0 0 2.5px var(--neu-c-focus-ring, var(--steel))}
 }
 
 /* ── Weather live-activity pill: glanceable, expands on tap ── */
@@ -3188,7 +3188,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
   background:rgba(255,255,255,.55); border:1.5px solid rgba(196,178,148,.6); color:#1a1a1a;
   transition:border-color var(--ms-fast) ease, background-color var(--ms-fast) ease; }
 .lodge-opt[aria-checked="true"]{ border-color:#3E7A5A; background:rgba(62,122,90,.10); }
-.lodge-opt:focus-visible{ outline:2px solid #3E7A5A; outline-offset:-2px; }
+.lodge-opt:focus-visible{ outline:2px solid var(--neu-c-focus-ring, #3E7A5A); outline-offset:-2px; }
 /* The invite centres its fine print by default (it is stationery). Inside a card
    the facts sit under a left-aligned name, so centring them reads as a mistake. */
 .lodge-opt, .lodge-opt .inv2-fine, .lodge-opt a{ text-align:left; }
@@ -3648,7 +3648,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .vcard{background:var(--card); border:1px solid var(--line-soft); border-radius:var(--r-lg);/* card-radius unification (was 18px) — see .card */
   padding:var(--pad-card-compact); margin-bottom:var(--sp-3); cursor:pointer; box-shadow:inset 0 1px 0 var(--sheen);/* audit R2 */
   transition:border-color var(--ms-ambient) var(--ease-standard), box-shadow var(--ms-ambient) var(--ease-standard)}
-.vcard:focus-visible{outline:2px solid var(--steel); outline-offset:3px}
+.vcard:focus-visible{outline:2px solid var(--neu-c-focus-ring, var(--steel)); outline-offset:3px}
 .vcard.open{border-color:var(--steel-tint); box-shadow:inset 0 1px 0 var(--sheen), 0 10px 30px -18px rgba(0,0,0,.3)}
 .vc-head{display:flex; align-items:center; gap:var(--sp-3)}
 /* 24px, down from 40 (ruling clause 2: "monogram to 20px or gone"). At 40 the
@@ -3722,7 +3722,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 /* WAVE-B: the status pill is a WRITE control now (tap cycles the booking
    ladder) — same visual language, button semantics. */
 button.vc-pill{border:none; cursor:pointer; font-family:inherit}
-button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset:-2px}
+button.vc-pill:focus-visible{outline:2px solid var(--neu-c-focus-ring, var(--steel-soft)); outline-offset:-2px}
 .vc-chips{display:flex; flex-wrap:wrap; gap:var(--gap-chip); margin-top:9px}/* audit D1 */
 /* ── AMBER IS NOW THE EXCEPTION, NOT THE DEFAULT ─────────────────────────────
    Vendors ruling 2026-08-21, clause 3. The BASE was `--warn`, so every chip was
@@ -3994,12 +3994,12 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
 .frow.got .f-sub{ color:var(--faint); }
 
 /* Row-level landing ring — the exact field a CTA promised */
-.rowfocus{box-shadow:0 0 0 2px var(--steel-soft), 0 0 0 8px var(--steel-tint); animation:rowfade var(--ms-land) var(--ease-standard) 1 forwards}
+.rowfocus{box-shadow:0 0 0 2px var(--neu-c-focus-ring, var(--steel-soft)), 0 0 0 8px var(--steel-tint); animation:rowfade var(--ms-land) var(--ease-standard) 1 forwards}
 /* THE KEYFRAMES CARRY THE COLOUR FOR 70% OF THE RING'S VISIBLE LIFE, so
    moving the base rule to --steel-soft and leaving these on --steel fixed
    nothing a host sees. My own widened gate caught it within minutes of being
    taught to read box-shadow — which is the whole argument for widening it. */
-@keyframes rowfade{0%,70%{box-shadow:0 0 0 2px var(--steel-soft), 0 0 0 8px var(--steel-tint)} 100%{box-shadow:0 0 0 0 transparent}}
+@keyframes rowfade{0%,70%{box-shadow:0 0 0 2px var(--neu-c-focus-ring, var(--steel-soft)), 0 0 0 8px var(--steel-tint)} 100%{box-shadow:0 0 0 0 transparent}}
 /* ── THE RING WAS STUCK ON UNDER REDUCED MOTION (motion audit, 2026-08-21) ──
    The ring lives in the BASE rule and `rowfade` is the only thing that removes
    it. The global reduced-motion kill sets `animation:none !important`, so a
@@ -4029,7 +4029,7 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
    the accommodation is a static ring at 6.24 on a card instead of 3.01. One
    ring, legible, and it no longer fails the floor. */
 @media(prefers-reduced-motion:reduce){
-  .rowfocus{ box-shadow:0 0 0 2px var(--steel-soft); }
+  .rowfocus{ box-shadow:0 0 0 2px var(--neu-c-focus-ring, var(--steel-soft)); }
 }
 
 /* ── Event masthead: kicker / title / venue (replaces the caps eyebrow) ──
@@ -4060,7 +4060,7 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
 /* Editable draft body — same look as the read-only card, but yours */
 .draft-edit{width:100%; border:1px solid var(--line); background:var(--bg-band); color:var(--ink);
   font:inherit; font-size:var(--t-input); line-height:1.55; resize:vertical; outline:none}
-.draft-edit:focus{border-color:var(--steel-soft)}
+.draft-edit:focus{border-color:var(--neu-c-focus-ring, var(--steel-soft))}
 
 /* ── Print: the day sheet — a paper cue sheet a helper can hold. On paper the
    palette is ink-on-paper by definition; screen tokens don't apply. ── */
@@ -5064,7 +5064,7 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
 .srail-l{ min-width:0; }
 .srail-row:hover{ color:var(--ink); background:var(--steel-tint); }
 .srail-row:hover .srail-i{ opacity:1; }
-.srail-row:focus-visible{ outline:2px solid var(--steel-soft); outline-offset:-2px; }
+.srail-row:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--steel-soft)); outline-offset:-2px; }
 /* WHERE AM I, not just where can I go — the thing the eyebrow menu could never
    answer, because it only exists while it is open. One weight change and one
    tint; no accent colour is spent here. */
@@ -6426,7 +6426,7 @@ button.vc-pill::after{
   min-height:var(--tap-min); min-width:var(--tap-min); padding:0 var(--sp-1); border:none; border-radius:var(--r-sm);
   background:none; color:var(--muted); font:inherit; font-size:var(--t-btn); font-weight:600; cursor:pointer;
 }
-.ged-seg-b[aria-checked="true"]{ background:var(--sel-bg); color:var(--sel-ink); font-weight:700; box-shadow:inset 0 0 0 1px var(--sel-line); }
+.ged-seg-b[aria-checked="true"]{ background:var(--sel-bg); color:var(--sel-ink); font-weight:700; box-shadow:inset 0 0 0 1px var(--neu-c-focus-ring, var(--sel-line)); }
 .ged-card{
   display:flex; flex-direction:column; gap:var(--sp-2); padding:var(--sp-3); margin-bottom:var(--sp-2);
   border:1px solid var(--line); border-radius:var(--r-md);
@@ -7048,11 +7048,11 @@ button.vc-pill::after{
    control itself, then it gets out of the way.
    Honours prefers-reduced-motion: the ring still appears (that is the
    information), it simply does not animate. */
-.vgo-lands{ outline:2px solid var(--steel-soft); outline-offset:3px; border-radius:6px;
+.vgo-lands{ outline:2px solid var(--neu-c-focus-ring, var(--steel-soft)); outline-offset:3px; border-radius:6px;
   animation:vgoPulse 1.4s var(--ease-standard) 1; }
 @keyframes vgoPulse{
-  0%{ outline-color:var(--steel-soft); }
-  60%{ outline-color:var(--steel-soft); }
+  0%{ outline-color:var(--neu-c-focus-ring, var(--steel-soft)); }
+  60%{ outline-color:var(--neu-c-focus-ring, var(--steel-soft)); }
   100%{ outline-color:transparent; }
 }
 @media (prefers-reduced-motion: reduce){ .vgo-lands{ animation:none } }
@@ -7162,7 +7162,7 @@ button.vc-pill::after{
   margin-left:calc(var(--sp-2) * -1); margin-right:calc(var(--sp-2) * -1);
   padding:var(--sp-2);
   background:color-mix(in srgb, var(--steel) 9%, transparent);
-  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--steel) 26%, transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--neu-c-focus-ring, var(--steel)) 26%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce){
@@ -7577,7 +7577,7 @@ html[data-kb] .create-submitbar{ bottom:calc(env(safe-area-inset-bottom, 0px) - 
 .people-roster .grow > button:focus-visible,
 .people-rail button:focus-visible,
 .people-aside button:focus-visible{
-  outline:2px solid var(--steel-soft); outline-offset:2px; border-radius:var(--r-sm);
+  outline:2px solid var(--neu-c-focus-ring, var(--steel-soft)); outline-offset:2px; border-radius:var(--r-sm);
 }
 .people-grid{ width:100%; }
 
@@ -8151,7 +8151,7 @@ html[data-kb] .create-submitbar{ bottom:calc(env(safe-area-inset-bottom, 0px) - 
 .pass-status{margin:0 0 var(--sp-3)}
 .pass-status-needed{display:inline-flex;align-self:flex-start;align-items:center;gap:4px;max-width:100%;cursor:pointer;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--steel-tint);color:var(--ink-soft);font:inherit;font-size:var(--t-pill);font-weight:600;text-align:left}
 .pass-status-needed:hover{border-color:var(--steel)}
-.pass-status-needed:focus-visible{outline:2px solid var(--steel);outline-offset:2px}
+.pass-status-needed:focus-visible{outline:2px solid var(--neu-c-focus-ring, var(--steel));outline-offset:2px}
 /* The Jump to row: its note ("$39 · this event needs it") stays on one line. */
 .nav-pass .nr-r{white-space:nowrap}
 
@@ -8291,7 +8291,7 @@ html[data-kb] .create-submitbar{ bottom:calc(env(safe-area-inset-bottom, 0px) - 
 .cal-toggle{ display:inline-flex; gap:4px; padding:4px; border:1px solid var(--line-soft); border-radius:999px; }
 .cal-toggle .mini{ border:0; min-height:40px; }
 .cal-toggle .mini{ background:transparent; color:var(--muted); }
-.cal-toggle .mini.on{ background:var(--sel-bg); color:var(--sel-ink); box-shadow:inset 0 0 0 1px var(--sel-line); }
+.cal-toggle .mini.on{ background:var(--sel-bg); color:var(--sel-ink); box-shadow:inset 0 0 0 1px var(--neu-c-focus-ring, var(--sel-line)); }
 .cal-bar .mini, .cal-nav .mini{ min-height:44px; min-width:44px; }
 .cal-range{ font-size:var(--t-body); font-weight:700; color:var(--ink); text-align:center; }
 .cal-week{ list-style:none; margin:0; padding:0; }
@@ -8354,7 +8354,7 @@ html[data-kb] .create-submitbar{ bottom:calc(env(safe-area-inset-bottom, 0px) - 
 .cal-check{ flex:none; width:44px; height:44px; margin:-12px -4px -12px -4px; padding:0; border:0; border-radius:50%; background:transparent; cursor:pointer; display:grid; place-items:center; }
 .cal-open{ all:unset; cursor:pointer; color:inherit; min-height:44px; display:inline-flex; flex-direction:column; justify-content:center; }
 .cal-trow .cal-open{ flex:1; min-width:0; }
-.cal-open:focus-visible, .cal-check:focus-visible{ outline:2px solid var(--sel-line); outline-offset:2px; border-radius:6px; }
+.cal-open:focus-visible, .cal-check:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--sel-line)); outline-offset:2px; border-radius:6px; }
 .cal-check:focus-visible{ border-radius:50%; }
 .cal-trow-col{ flex-direction:column; align-items:stretch; }
 .cal-move{ display:flex; flex-wrap:wrap; align-items:flex-end; gap:var(--sp-2); margin-top:var(--sp-2); }
@@ -8369,7 +8369,7 @@ html[data-kb] .create-submitbar{ bottom:calc(env(safe-area-inset-bottom, 0px) - 
 .cal-program-note{ font-size:13px; color:var(--muted); }
 .cal-who{ color:var(--muted); }
 .cal-mine{ margin-top:12px; }
-.cal-mine.on{ background:var(--sel-bg); color:var(--sel-ink); box-shadow:inset 0 0 0 1px var(--sel-line); }
+.cal-mine.on{ background:var(--sel-bg); color:var(--sel-ink); box-shadow:inset 0 0 0 1px var(--neu-c-focus-ring, var(--sel-line)); }
 .cal-aside{ margin:24px 0 0; }
 .cal-aside summary{ cursor:pointer; min-height:44px; display:flex; align-items:center; font-size:15px; font-weight:600; color:var(--muted); }
 .cal-notice{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:16px 0 0; padding:12px 16px; border-radius:12px; background:var(--card); font-size:14px; color:var(--muted); }
@@ -8387,7 +8387,7 @@ html[data-kb] .create-submitbar{ bottom:calc(env(safe-area-inset-bottom, 0px) - 
 .cal-stepsheet .cal-rows{ background:var(--card); }
 .cal-grabber{ width:36px; height:4px; margin:0 auto 8px; border-radius:2px; background:var(--muted); opacity:.5; touch-action:none; }
 .cal-done{ all:unset; cursor:pointer; min-height:44px; min-width:44px; display:inline-flex; align-items:center; justify-content:flex-end; font-weight:600; color:var(--sel-line); }
-.cal-done:focus-visible{ outline:2px solid var(--sel-line); outline-offset:2px; border-radius:6px; }
+.cal-done:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--sel-line)); outline-offset:2px; border-radius:6px; }
 .cal-stepsheet-head{ display:flex; align-items:center; gap:var(--sp-2); touch-action:none; }
 .cal-stepsheet-head h3{ flex:1; margin:0; font-size:17px; font-weight:700; }
 .cal-stepsheet-when{ margin:4px 0 0; font-size:13px; color:var(--muted); }
@@ -8438,10 +8438,10 @@ html[data-kb] .create-submitbar{ bottom:calc(env(safe-area-inset-bottom, 0px) - 
 /* THE EVENT DAY'S OUTLINE (owner 12/15/2026 12:55, "circle doesn't work for this calendar": a circle is narrower at the bottom than the day,
    and three marks and "+2" crossed its lower arc). One rounded rectangle, 2px, drawn just outside the day so the whole marks row sits
    inside it, and the key's swatch is this same rule: the cell and the key cannot differ. Today stays a raised key; a day that is both wears both. */
-.cal-cell.has-event::after, .cal-key-day{ box-shadow:inset 0 0 0 2px var(--cal-day-ring, var(--steel, #4a6b7c)); border-radius:var(--cal-day-r, var(--r-md)); }
+.cal-cell.has-event::after, .cal-key-day{ box-shadow:inset 0 0 0 2px var(--cal-day-ring, var(--neu-c-focus-ring, var(--steel, #4a6b7c))); border-radius:var(--cal-day-r, var(--r-md)); }
 .cal-cell.has-event::after{ content:''; position:absolute; inset:-3px; pointer-events:none; }
 .cal-key-day{ width:18px; height:18px; border:0; border-radius:calc(var(--cal-day-r, var(--r-md)) * .28); }   /* the same radius token as the cell, scaled to the swatch's size: at the cell's 16px a 18px swatch would be a circle */
-.cal-key:focus-visible{ outline:2px solid var(--steel); outline-offset:2px; }
+.cal-key:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--steel)); outline-offset:2px; }
 /* iPad: dots only, as on a phone (owner, 12/6/2026, option C); the cells are a
    little taller and the number reads larger. Tap a day to list it under the grid. */
 @media (min-width:700px){
@@ -8472,7 +8472,7 @@ html[data-kb] .create-submitbar{ bottom:calc(env(safe-area-inset-bottom, 0px) - 
   background:var(--bg-band); cursor:zoom-in; overflow:hidden; }
 .photo-tile-btn img{ width:100%; height:100%; object-fit:cover; display:block; transition:transform .25s ease; }
 @media (hover:hover){ .photo-tile-btn:hover img{ transform:scale(1.03); } }
-.photo-tile-btn:focus-visible{ outline:3px solid var(--steel, #4a6b7c); outline-offset:-3px; }
+.photo-tile-btn:focus-visible{ outline:3px solid var(--neu-c-focus-ring, var(--steel, #4a6b7c)); outline-offset:-3px; }
 .photo-badge{ position:absolute; left:8px; bottom:8px; padding:2px 8px; border-radius:999px;
   background:rgba(20,20,22,.72); color:#fff; font-size:11px; font-weight:700; letter-spacing:.01em; }
 .pv{ position:fixed; inset:0; z-index:10000; background:#0b0b0c; color:var(--on-photo);
@@ -8826,7 +8826,7 @@ html[data-kb] .create-submitbar{ bottom:calc(env(safe-area-inset-bottom, 0px) - 
 .trip-go{ display:flex; align-items:center; justify-content:center; width:100%; min-height:var(--tap-min);
   border:1px solid var(--line); border-radius:var(--r-row); background:var(--steel-tint); color:var(--ink);
   font:inherit; font-size:var(--t-row); font-weight:650; cursor:pointer; box-shadow:inset 0 1px 0 var(--sheen); }
-.trip-go:focus-visible, .trip-days-row:focus-visible, .meal-seg:focus-visible, .meal-cel:focus-visible{ outline:2px solid var(--steel-soft); outline-offset:2px; }
+.trip-go:focus-visible, .trip-days-row:focus-visible, .meal-seg:focus-visible, .meal-cel:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--steel-soft)); outline-offset:2px; }
 .trip-days-row{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); width:100%;
   min-height:var(--tap-min); padding:var(--sp-2) 0; background:none; border:none; font:inherit; color:var(--ink); text-align:left; cursor:pointer; }
 .trip-days-l{ display:flex; flex-direction:column; gap:var(--sp-1); min-width:0; }
@@ -9289,26 +9289,26 @@ button.tt-row{ cursor:pointer; }
    it is drawn with outline, so its own keycap shadow is untouched. The
    shell sets [data-cue] on one element and clears it on her first tap or key. */
 @keyframes cue-breathe{
-  0%{ outline-color:color-mix(in srgb, var(--steel-soft) 0%, transparent); outline-offset:0; }
-  40%{ outline-color:color-mix(in srgb, var(--steel-soft) 75%, transparent); outline-offset:4px; }
-  100%{ outline-color:color-mix(in srgb, var(--steel-soft) 0%, transparent); outline-offset:12px; }
+  0%{ outline-color:color-mix(in srgb, var(--neu-c-focus-ring, var(--steel-soft)) 0%, transparent); outline-offset:0; }
+  40%{ outline-color:color-mix(in srgb, var(--neu-c-focus-ring, var(--steel-soft)) 75%, transparent); outline-offset:4px; }
+  100%{ outline-color:color-mix(in srgb, var(--neu-c-focus-ring, var(--steel-soft)) 0%, transparent); outline-offset:12px; }
 }
 @keyframes cue-settle{
-  from{ outline-color:color-mix(in srgb, var(--steel-soft) 0%, transparent); }
-  to{ outline-color:color-mix(in srgb, var(--steel-soft) 45%, transparent); }
+  from{ outline-color:color-mix(in srgb, var(--neu-c-focus-ring, var(--steel-soft)) 0%, transparent); }
+  to{ outline-color:color-mix(in srgb, var(--neu-c-focus-ring, var(--steel-soft)) 45%, transparent); }
 }
-[data-cue]{ outline:3px solid color-mix(in srgb, var(--steel-soft) 45%, transparent); outline-offset:0;
+[data-cue]{ outline:3px solid color-mix(in srgb, var(--neu-c-focus-ring, var(--steel-soft)) 45%, transparent); outline-offset:0;
   animation:cue-breathe 1.2s var(--ease-standard) 0s 2, cue-settle .6s ease-out 2.4s forwards; }
 /* A field is focused when the hero settles, and its focus ring is the outline,
    so on a field the cue is the render's own ring, a box-shadow (a field casts
    none of its own). */
 @keyframes cue-breathe-ring{ 0%{ box-shadow:0 0 0 0 color-mix(in srgb, var(--steel-soft) 0%, transparent); }
-  40%{ box-shadow:0 0 0 8px color-mix(in srgb, var(--steel-soft) 75%, transparent); }
-  100%{ box-shadow:0 0 0 16px color-mix(in srgb, var(--steel-soft) 0%, transparent); } }
+  40%{ box-shadow:0 0 0 8px color-mix(in srgb, var(--neu-c-focus-ring, var(--steel-soft)) 75%, transparent); }
+  100%{ box-shadow:0 0 0 16px color-mix(in srgb, var(--neu-c-focus-ring, var(--steel-soft)) 0%, transparent); } }
 @keyframes cue-settle-ring{ from{ box-shadow:0 0 0 0 color-mix(in srgb, var(--steel-soft) 0%, transparent); }
-  to{ box-shadow:0 0 0 3px color-mix(in srgb, var(--steel-soft) 45%, transparent); } }
+  to{ box-shadow:0 0 0 3px color-mix(in srgb, var(--neu-c-focus-ring, var(--steel-soft)) 45%, transparent); } }
 input[data-cue], textarea[data-cue]{ outline:revert-layer; border-color:color-mix(in srgb, var(--steel-soft) 42%, transparent);
-  box-shadow:0 0 0 3px color-mix(in srgb, var(--steel-soft) 45%, transparent);
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--neu-c-focus-ring, var(--steel-soft)) 45%, transparent);
   animation:cue-breathe-ring 1.2s var(--ease-standard) 0s 2, cue-settle-ring .6s ease-out 2.4s forwards; }
 @media (prefers-reduced-motion: reduce){ [data-cue], input[data-cue], textarea[data-cue]{ animation:none; } }
 /* The hero card and its editor slot clip their contents (overflow hidden and
@@ -9478,7 +9478,7 @@ input[data-cue], textarea[data-cue]{ outline:revert-layer; border-color:color-mi
 .f-paid-row{display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2) var(--sp-3); padding:0 var(--sp-2) var(--sp-3) 48px}
 .f-paid-l{font-weight:650; font-size:var(--t-row)}
 .f-paid-box{display:inline-flex; align-items:center; padding:0 12px; border:1px solid var(--line); border-radius:10px; color:var(--ink); font-variant-numeric:tabular-nums}
-.f-paid-box:focus-within{border-color:var(--steel-soft)}
+.f-paid-box:focus-within{border-color:var(--neu-c-focus-ring, var(--steel-soft))}
 .f-paid-box input{border:0; background:transparent; color:inherit; font:inherit; font-size:16px; width:6.5em; min-height:44px; padding:0 0 0 4px; outline:none}
 .f-paid-est{font-size:var(--t-caption-min); color:var(--muted)}
 .f-chev{flex:0 0 auto; align-self:center; color:var(--faint); font-size:18px}
@@ -9656,7 +9656,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .pv-head{display:flex; align-items:center; justify-content:space-between; gap:12px; margin:var(--sp-4) 0 var(--sp-2)}
 .pv-seg{display:grid; grid-template-columns:1fr 1fr; gap:4px; background:var(--bg-band); border:1px solid var(--line); border-radius:12px; padding:2px; min-width:180px}
 .pv-seg button{min-height:44px; border:none; background:none; border-radius:10px; color:var(--muted); font-size:var(--t-btn); font-weight:650; cursor:pointer}
-.pv-seg button[aria-checked="true"]{background:var(--steel-tint); color:var(--ink); box-shadow:inset 0 0 0 1px var(--steel-soft); font-weight:750}
+.pv-seg button[aria-checked="true"]{background:var(--steel-tint); color:var(--ink); box-shadow:inset 0 0 0 1px var(--neu-c-focus-ring, var(--steel-soft)); font-weight:750}
 .pv-mail{background:var(--pv-mail-paper); color:var(--pv-mail-ink); border-radius:14px; overflow:hidden; border:1px solid var(--line)}
 .pv-mh{padding:12px 16px 8px; border-bottom:1px solid var(--pv-mail-rule)}
 .pv-from{display:flex; gap:8px; align-items:center; font-size:var(--t-row-sub); line-height:1.35}
@@ -9917,7 +9917,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .stagewrap[data-shell] .srail-place{ font-size:var(--t-body); }
 .srail-prog{ display:block; width:100%; min-height:var(--tap-min); padding-top:0; padding-bottom:0; background:none; border:0; border-radius:var(--r-sm); font:inherit; text-align:left; cursor:pointer; }
 .srail-prog:hover{ color:var(--ink); background:var(--steel-tint); }
-.srail-prog:focus-visible{ outline:2px solid var(--steel-soft); outline-offset:-2px; }
+.srail-prog:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--steel-soft)); outline-offset:-2px; }
 
 /* Each pane's bar: its name, and its one action at the right (UX_13 §2). */
 .shell-panebar{ display:flex; align-items:center; gap:var(--sp-3); min-height:56px; box-sizing:border-box; padding:var(--sp-2) var(--sp-5); background:var(--bg); }
@@ -10021,7 +10021,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .shell-menu{ flex:none; display:flex; align-items:center; justify-content:center; width:var(--tap-min); height:var(--tap-min); margin:0; padding:0;
   background:none; border:0; border-radius:var(--r-sm); color:var(--ink); cursor:pointer; }
 .shell-menu:hover{ background:var(--steel-tint); }
-.shell-menu:focus-visible{ outline:2px solid var(--steel-soft); outline-offset:2px; }
+.shell-menu:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--steel-soft)); outline-offset:2px; }
 .stagewrap[data-shell="pane"] > .srail{ display:block; position:absolute; top:0; bottom:0; left:0; z-index:var(--neu-z-paneDrawer); width:300px; max-width:85%; box-sizing:border-box;
   overflow-y:auto; overscroll-behavior:contain; padding:calc(var(--sp-6) + env(safe-area-inset-top, 0px)) var(--sp-2) 40px max(var(--sp-2), env(safe-area-inset-left, 0px));
   background:var(--card); border-right:1px solid var(--line-soft); transform:translateX(-105%); visibility:hidden;
@@ -10407,7 +10407,7 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .bop-part .bop-pa{ flex:0 0 auto; font-weight:650; font-variant-numeric:tabular-nums; }
 .bop-part .chev{ flex:0 0 auto; color:var(--muted); }
 .bop-part:hover .bop-pl{ color:var(--steel-soft); }
-.bop-part:focus-visible{ outline:2px solid var(--steel); outline-offset:2px; border-radius:var(--r-md); }
+.bop-part:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--steel)); outline-offset:2px; border-radius:var(--r-md); }
 .bop-note{ margin:var(--sp-2) 0 0; font-size:var(--t-note); color:var(--muted); }
 @media (max-width:743px){ .bop-note{ display:none; } }
 /* In Where you stand the tile is a column: its label, then the panel. The
@@ -10463,7 +10463,7 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .phone-search{ display:grid; place-items:center; flex:none; align-self:flex-start; width:44px; height:44px; margin:0; padding:0;
   border:0; border-radius:22px; background:var(--card); color:var(--ink); cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .phone-search .srail-i{ width:22px; height:22px; }
-.phone-search:focus-visible{ outline:2px solid var(--steel-soft, currentColor); outline-offset:2px; }
+.phone-search:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--steel-soft, currentColor)); outline-offset:2px; }
 .day-head{ display:flex; align-items:center; margin:0; }
 .day-title{ margin:0; font-size:32px; font-weight:800; letter-spacing:-.02em; line-height:1.1; color:var(--ink); }
 /* ── THE PAPERS AND THEIR FOIL (owner-approved invite renders r2b and the foil
@@ -10732,7 +10732,7 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .stagewrap[data-tall="1"] .tt-part .rk-why{ line-height:1.15; }
 .rk-open{ list-style:none; margin:var(--sp-3) 0 0; padding:0; display:flex; flex-direction:column; gap:var(--sp-1); font-size:14px; }
 .rk-open li{ display:flex; align-items:baseline; gap:var(--sp-2); color:var(--ink); font-weight:600; }
-.rk-open li > i{ display:inline-block; width:8px; height:8px; border-radius:50%; box-shadow:inset 0 0 0 1.5px var(--steel-soft); flex:0 0 auto; }
+.rk-open li > i{ display:inline-block; width:8px; height:8px; border-radius:50%; box-shadow:inset 0 0 0 1.5px var(--neu-c-focus-ring, var(--steel-soft)); flex:0 0 auto; }
 .rk-open li.is-now > i{ background:var(--steel-soft); }
 .rk-open li.is-now .rk-nm{ font-weight:750; }
 .rk-open .rk-why{ margin-left:auto; color:var(--muted); font-weight:500; font-size:13px; }

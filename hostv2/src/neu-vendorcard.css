@@ -100,7 +100,7 @@
 /* the checkbox is the light: green when kept, a carved dot when dropped (still the real, labelled control) */
 [data-neu][data-neu] .vd-reply-row input[type="checkbox"]{ appearance:none; -webkit-appearance:none; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); margin:0 !important; border:0; border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
 [data-neu][data-neu] .vd-reply-row input[type="checkbox"]:checked{ background:var(--neu-done); box-shadow:var(--neu-glow-done); }
-[data-neu][data-neu] .vd-reply-row input[type="checkbox"]:focus-visible{ outline:2px solid var(--neu-now); outline-offset:3px; }
+[data-neu][data-neu] .vd-reply-row input[type="checkbox"]:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--neu-now)); outline-offset:3px; }
 [data-neu][data-neu] .vd-reply-from{ color:var(--neu-c-ink2) !important; }
 [data-neu][data-neu] .vd-reply-to{ color:var(--neu-c-ink) !important; }
 [data-neu][data-neu] .vd-reply-quote, [data-neu][data-neu] .vd-reply-note{ color:var(--neu-c-ink2) !important; }

@@ -30114,7 +30114,7 @@ export default function HostShellV2() {
                     return (
                       <div style={{ margin: '2px 0 var(--sp-4)' }}>
                         <div className="mbar" role="img" aria-label={bar.key}>
-                          {bar.segments.map((g) => <i key={g.key} data-mbar-seg={g.key} style={{ width: pct(g.pct) + '%', background: FILL[g.key], ...(g.key === 'estimated' ? { boxShadow: 'inset 0 0 0 1px var(--steel-soft)' } : null) }} />)}
+                          {bar.segments.map((g) => <i key={g.key} data-mbar-seg={g.key} style={{ width: pct(g.pct) + '%', background: FILL[g.key], ...(g.key === 'estimated' ? { boxShadow: 'inset 0 0 0 1px var(--neu-c-focus-ring, var(--steel-soft))' } : null) }} />)}
                           <span className={'mbar-line' + (bar.over ? ' is-over' : '')} style={{ left: pct(bar.linePct) + '%' }} />
                         </div>
                         <div className="mbar-key">

@@ -61,7 +61,7 @@ describe('the dark theme is molded like light', () => {
       dim: '#555B64', accent: '#4DA3FF', accentRgb: '77,163,255', ok: '#1B7047', warn: '#2E3238', warnLight: '#F0A12E', warnRing: '#B06400',
       danger: '#B3261E', dotWell: '#C6CBD2', dotEdge: '#A9AFB8', shHero: '#B9C0CB', hint: '#555B64', warnRgb: '240,161,46', okRgb: '31,122,76',
       dangerRgb: '179,38,30', keyTop: '#F4F6F8', keyBottom: '#DADDE2', inkHi: '#16181C', segOpen: '#BCC2CA', segDone: '#4E545C', dotDeep: '#C9CED5',
-      glassRgb: '22,24,28', mistRgb: '110,118,130', accentInk: '#1762B7', selectedInk: '#1D68BE', focus: '#1762B7', shLightIn: '#FFFFFF',
+      glassRgb: '22,24,28', mistRgb: '110,118,130', accentInk: '#1762B7', selectedInk: '#1D68BE', focus: '#4DA3FF', shLightIn: '#FFFFFF',
     });
   });
   it('the reveal stage follows the theme (so only the welcome screen is dark-pinned in light mode)', () => {

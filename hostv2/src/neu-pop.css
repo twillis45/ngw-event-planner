@@ -53,7 +53,7 @@
 [data-neu][data-neu] .palette-scrim .palette-done:active{ box-shadow:var(--neu-press); }
 [data-neu][data-neu] .neu-more-close:focus-visible,
 [data-neu][data-neu] .neu-vc-sheet-done:focus-visible,
-[data-neu][data-neu] .palette-scrim .palette-done:focus-visible{ outline:2px solid var(--neu-c-accent); outline-offset:3px; }
+[data-neu][data-neu] .palette-scrim .palette-done:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--neu-c-accent)); outline-offset:3px; }
 
 /* 4 — The primary action in a pop-up is a filled accent pill with a soft glow of its own colour. */
 [data-neu][data-neu] .neu-more-sheet .cta:not(:disabled),

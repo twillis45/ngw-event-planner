@@ -98,7 +98,7 @@
 /* who sleeps where: each room a carved tray, each name a raised key; picked is pressed in */
 [data-neu][data-neu] .lc-room{ margin:0 0 12px; padding:12px; border:0; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-press); }
 [data-neu][data-neu] .lc-room-name{ border:0; border-radius:22px; padding:8px 16px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); }
-[data-neu][data-neu] .lc-room-name.is-on{ background:var(--neu-c-page); box-shadow:var(--neu-press), 0 0 0 2px var(--neu-status-now); }
+[data-neu][data-neu] .lc-room-name.is-on{ background:var(--neu-c-page); box-shadow:var(--neu-press), 0 0 0 2px var(--neu-c-focus-ring, var(--neu-status-now)); }
 
 /* who's booked a room: raised rows */
 [data-neu][data-neu] .lc-staged{ margin:0 0 8px; padding:12px 16px; border:0; border-radius:18px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); }

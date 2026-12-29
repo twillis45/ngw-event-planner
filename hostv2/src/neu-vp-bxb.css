@@ -27,7 +27,7 @@
 }
 [data-neu] .neu-bx-round:active{ box-shadow:var(--neu-press); }
 [data-neu] .neu-bx-round:focus-visible, [data-neu] .neu-bx-row:focus-visible, [data-neu] .neu-bx-tier:focus-visible, [data-neu] .neu-bx-line:focus-visible,
-[data-neu] .neu-bx-puck:focus-visible, [data-neu] .neu-bx-facebtn:focus-visible{ outline:2px solid var(--neu-now); outline-offset:2px; }
+[data-neu] .neu-bx-puck:focus-visible, [data-neu] .neu-bx-facebtn:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--neu-now)); outline-offset:2px; }
 
 [data-neu] .neu-bx-pane .neu-af-label{ margin:0; }
 [data-neu] .neu-bx-pane .neu-s{ margin-top:0; gap:var(--neu-sp-gap); }

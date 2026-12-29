@@ -133,7 +133,7 @@
   [data-neu] .neu-fl-who{ grid-area:who; } [data-neu] .neu-fl-when{ grid-area:when; } [data-neu] .neu-fl-price{ grid-area:price; } [data-neu] .neu-fl-status{ grid-area:status; } [data-neu] .neu-fl-acts{ grid-area:acts; }
   [data-neu] .neu-fl-drow[data-kept]{ opacity:1; }
   [data-neu] .neu-fl-drow:has(input:checked){ box-shadow:var(--neu-press); border-radius:16px; border-bottom-color:transparent; }
-  [data-neu] .neu-fl-crow[data-focused]{ box-shadow:var(--neu-press), 0 0 0 1px var(--neu-status-now); border-radius:16px; border-bottom-color:transparent; }
+  [data-neu] .neu-fl-crow[data-focused]{ box-shadow:var(--neu-press), 0 0 0 1px var(--neu-c-focus-ring, var(--neu-status-now)); border-radius:16px; border-bottom-color:transparent; }
   [data-neu] .neu-fl-status{ display:flex; justify-content:flex-end; text-align:right; }
   [data-neu] .neu-fl-keptmark{ display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 14px; border-radius:18px; background:var(--neu-c-well); box-shadow:var(--neu-carve); font-size:13px; font-weight:600; color:var(--neu-c-ink); }
   [data-neu] .neu-fl-acts{ display:flex; flex-direction:column; align-items:stretch; gap:0; }

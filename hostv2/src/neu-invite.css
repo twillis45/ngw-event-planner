@@ -47,7 +47,7 @@
   border:1.5px dashed color-mix(in srgb, currentColor 55%, transparent); background:color-mix(in srgb, currentColor 6%, transparent);
   box-shadow:inset 1px 1px 3px color-mix(in srgb, currentColor 24%, transparent);
 }
-.neu-inv-sock.is-lit{ border-style:solid; box-shadow:inset 1px 1px 3px color-mix(in srgb, currentColor 24%, transparent), 0 0 0 1.5px color-mix(in srgb, var(--neu-status-now) 65%, transparent); }
+.neu-inv-sock.is-lit{ border-style:solid; box-shadow:inset 1px 1px 3px color-mix(in srgb, currentColor 24%, transparent), 0 0 0 1.5px color-mix(in srgb, var(--neu-c-focus-ring, var(--neu-status-now)) 65%, transparent); }
 .neu-inv-led{ width:7px; height:7px; border-radius:50%; flex:0 0 auto; background:var(--neu-status-now); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-now) 75%, transparent); }
 .neu-inv-sock.is-need .neu-inv-led{ background:var(--neu-status-needs); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 70%, transparent); }
 [data-neu] .neu-iv-led{ width:7px; height:7px; border-radius:50%; flex:0 0 auto; background:var(--neu-now); box-shadow:var(--neu-glow-now); }

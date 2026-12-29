@@ -9,7 +9,7 @@
 .neu-ak-in{ flex:1; min-width:0; height:44px; border:0; outline:0; background:transparent; color:var(--ink);
   font:inherit; font-size:var(--t-input, 16px); }
 .neu-ak-in::placeholder{ color:var(--muted); opacity:1; }
-.neu-ak-q:focus-within{ outline:2px solid var(--steel); outline-offset:3px; }
+.neu-ak-q:focus-within{ outline:2px solid var(--neu-c-focus-ring, var(--steel)); outline-offset:3px; }
 .neu-ak-send{ flex:none; width:44px; min-width:44px; min-height:44px; padding:0; border-radius:50%; font-size:22px; line-height:1; }
 
 .neu-ak-label{ display:block; margin:0 0 6px 4px; font-size:var(--t-note, 12px); color:var(--muted); }
@@ -27,7 +27,7 @@
 .neu-ak-reply{ margin-top:14px; }
 .neu-ak-new{ display:block; min-height:44px; margin:6px auto 0; padding:0 14px; border:0; background:none; color:var(--muted);
   font:inherit; font-size:var(--t-btn, 14px); cursor:pointer; }
-.neu-ak-new:focus-visible{ outline:2px solid var(--steel); outline-offset:3px; border-radius:12px; }
+.neu-ak-new:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--steel)); outline-offset:3px; border-radius:12px; }
 
 .neu-ak-sub{ margin:0 0 var(--sp-4, 16px); font-size:var(--t-meta, 15px); line-height:1.4; color:var(--muted); }
 [data-neu] .neu-ak-q .neu-ak-in, [data-neu] .neu-ak-q input.neu-ak-in{ border:0 !important; outline:0 !important; background:transparent !important; box-shadow:none !important; padding:0 !important; border-radius:0 !important; width:auto; }

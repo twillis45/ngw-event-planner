@@ -18,7 +18,7 @@
   --neu-glow-done: 0 0 0 1px var(--neu-status-done), 0 0 var(--neu-led-glow-blur) 1px color-mix(in srgb, var(--neu-status-done) var(--neu-led-glow-mix), transparent);
   --neu-glow-now: 0 0 var(--neu-led-glow-blur) 2px color-mix(in srgb, var(--neu-status-now) var(--neu-led-glow-mix), transparent);
   --neu-ring-done: 0 0 0 2px var(--neu-status-done);
-  --neu-ring-pick: 0 0 0 2px var(--neu-status-now);
+  --neu-ring-pick: 0 0 0 2px var(--neu-c-focus-ring, var(--neu-status-now));
   /* the raised recipes again, with the lower rim (light only: --neu-c-rim-lo is transparent in dark), canvas C1 */
   --neu-raise: 7px 7px 14px var(--neu-c-sh-dark), -7px -7px 14px var(--neu-c-sh-light), var(--neu-c-rim-lo-line), var(--neu-c-rim-hi);
   --neu-raise-sm: 4px 4px 9px var(--neu-c-sh-dark), -4px -4px 9px var(--neu-c-sh-light), var(--neu-c-rim-lo-line), var(--neu-c-rim-hi);
@@ -86,10 +86,10 @@
    third beat beside the LED and the glow). Under the flag the lit key IS the cue, so the cue's ring steps aside;
    focus rings, picked seats and the toast's mark are the blue light. ── */
 [data-neu][data-neu] [data-cue]{ outline:none; animation:none; }
-[data-neu][data-neu] :focus-visible, [data-neu][data-neu] .field:focus{ outline-color:var(--neu-now); }
+[data-neu][data-neu] :focus-visible, [data-neu][data-neu] .field:focus{ outline-color:var(--neu-c-focus-ring, var(--neu-now)); }
 [data-neu][data-neu] .tpuck.seatable{ box-shadow:var(--neu-ring-pick), var(--neu-raise-sm); }
 [data-neu][data-neu] .tpuck.sel{ box-shadow:var(--neu-ring-pick), var(--neu-press) !important; }
-[data-neu][data-neu] .seat-tray.droptarget{ outline-color:var(--neu-now); }
+[data-neu][data-neu] .seat-tray.droptarget{ outline-color:var(--neu-c-focus-ring, var(--neu-now)); }
 [data-neu][data-neu] .toast-eye::before{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
 
 /* LATE IS A LIGHT, NOT A BEIGE PILL (owner 12/10, "I thought amber is a

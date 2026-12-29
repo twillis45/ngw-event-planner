@@ -592,7 +592,7 @@ export function applyStudioMatte(override) {
     set('--neu-sel-glow', layers.join(', ')); }
   // Words on a filled accent pill (owner 12/11 pop-up card): deep ink, 7:1 on the accent.
   set('--neu-c-on-accent', NEU.onAccent);
-  // Focus rings draw in the focus token itself: ONE colour, so the ring that renders is the one the 3:1 gate (theDepthLookIsAccessible) measures.
+  // Focus rings draw in the focus token itself: ONE colour, the accent blue in both themes (owner 12/28/2026).
   // (Light's old #087FFF ring measured 2.56 to 3.0 on the lit key, dock tab, tokens, Search and Mark all, 12/12.)
   set('--neu-c-focus-ring', NEU.focus);
   set('--neu-c-accent-40', `rgba(${NEU.accentRgb},.4)`);
@@ -658,7 +658,7 @@ export function applyStudioMatte(override) {
   set('--neu-c-accent-ink', NEU.accentInk);
   // THE SELECTED TILE'S INK (owner 12/15/2026 19:24, "tick the accent a tad lighter"): the icon and label of the selected rail place, rail tile and plan tile. One token; a theme with none (dark) keeps accentInk, which is already the bar's own blue.
   set('--neu-c-selected-ink', NEU.selectedInk || NEU.accentInk);
-  // Focus rings and selected edges (3:1 on page and well, both themes); never the accent light.
+  // Focus rings, highlight rings and selected edges: the accent blue in both themes (owner 12/28/2026).
   set('--neu-c-focus', NEU.focus);
   // GLYPH WEIGHT (canvas Glyphs board: 16 grid, 1.3 stroke): one token, read by `.gl` under [data-neu] (neu.css).
   set('--neu-gl-stroke', String(NEU_TOKENS.glyph.stroke.key));

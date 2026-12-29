@@ -58,7 +58,7 @@
 [data-neu] .neu-gs-remove:not(:disabled):active{ box-shadow:var(--neu-press); border-radius:var(--neu-r-key); }
 [data-neu] .neu-gs-note{ padding:0 var(--neu-sp-gapRow); }
 
-[data-neu] .neu-gs-key:focus-visible, [data-neu] .neu-gs-remove:focus-visible, [data-neu] .row.neu-gs-all:focus-visible, [data-neu] .row.guest.is-pick:focus-visible{ outline:2px solid var(--neu-c-ink2); outline-offset:2px; }
+[data-neu] .neu-gs-key:focus-visible, [data-neu] .neu-gs-remove:focus-visible, [data-neu] .row.neu-gs-all:focus-visible, [data-neu] .row.guest.is-pick:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--neu-c-ink2)); outline-offset:2px; }
 
 /* While selecting in a LANDSCAPE window the plate gives the list the room: the ring and its big number go, the reply keys sit in ONE row (they are still the filter), and the
    plate's own "Replies by" line goes (NeuGuests GuestCounts). Measured on the mock, the ring header left two names at 1024x768. Upright, the plate is about 1000px tall and keeps
@@ -88,7 +88,7 @@
   box-shadow:var(--neu-raise-sm), var(--neu-c-rim-raise); color:var(--neu-c-ink); font:inherit; font-size:var(--neu-ty-lead); font-weight:700; cursor:pointer;
 }
 [data-neu] .neu-gp-done:active{ box-shadow:var(--neu-press); }
-[data-neu] .neu-gp-done:focus-visible, [data-neu] .neu-gs-pkey:focus-visible{ outline:2px solid var(--neu-c-ink2); outline-offset:2px; }
+[data-neu] .neu-gp-done:focus-visible, [data-neu] .neu-gs-pkey:focus-visible{ outline:2px solid var(--neu-c-focus-ring, var(--neu-c-ink2)); outline-offset:2px; }
 
 @media (prefers-reduced-motion: reduce){
   [data-neu] .neu-gs-key{ transition:none; }
