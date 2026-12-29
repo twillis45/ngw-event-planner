@@ -5,7 +5,9 @@
 // adds nothing to spent, stays in the plan as planned money, and every surface
 // says so with one phrase. Made-up plan only.
 // Words approved by the owner 12/26/2026 ("Use Opus wording").
-import { moneyFigures, moneyPartsLine, MONEY_BAR_NOTE } from '../moneyFigures';
+import { moneyFigures, moneyPartsLine, moneyText, MONEY_BAR_NOTE } from '../moneyFigures';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { costRowIsEstimate, unpricedRowWords } from '../planCosts';
 import { hostSpending } from '../hostSpending';
 import { playbookFoodPlan, playbookCapacity, ALL_PLAYBOOKS } from '../playbooks';
@@ -373,5 +375,42 @@ describe('the words around the money (Opus review, 12/29/2026)', () => {
   test('a booked row keeps its own words when the list under it has unpriced ticks', () => {
     expect(unpricedRowWords({ source: 'vendor', unpriced: 2, got: 52 }, (n) => '$' + n)).toBe('');
     expect(unpricedRowWords({ source: 'estimate', unpriced: 2, got: 52 }, (n) => '$' + n)).toBe('$52 paid · 2 prices to add');
+  });
+});
+
+// REVIEW ROUND 2 (12/29/2026). A: with a cent in a price the sentence's parts did not add to the total it printed
+// ("$943.55: $95.55 paid, $848.45 still estimated" next to parts of a $944 whole).
+describe('over budget, with a price that has cents', () => {
+  const ev = { ...SOME, totalBudget: 50, foodLocked: { p_ribs: 95.55 }, vendors: [{ id: 'v-dj', name: 'Elm Sound', category: 'DJ', status: 'Booked', cost: 900 }] };
+  const spend = money(ev);
+  const p = budgetOverPanel({ planned: 50, spend });
+  const mf = moneyFigures({ ...spend, planned: 50 });
+  const num = (t) => Number(t.replace(/[$,]/g, ''));
+  test('the total and each part are the money line’s own printing', () => {
+    expect(p.plain).toBe(`Your plan adds up to ${moneyText(mf, 'expected')}: $95.55 paid, $900 booked but not paid, ${moneyText(mf, 'estimated')} still estimated. 3 prices to add. Your budget is $50.`);
+    const line = moneyPartsLine(mf);
+    ['expected', 'spent', 'booked', 'estimated'].forEach((k) => expect(line).toContain(moneyText(mf, k)));
+  });
+  test('the parts add to the total, within the one whole-dollar rounding', () => {
+    const [total, ...parts] = p.plain.split('. ')[0].match(/\$[\d,]+(\.\d\d)?/g).map(num);
+    expect(parts).toHaveLength(3);
+    expect(Math.abs(parts.reduce((a, b) => a + b, 0) - total)).toBeLessThanOrEqual(0.5);
+    expect(Number.isInteger(total)).toBe(true);
+  });
+  test('the panel prints one total', () => {
+    const total = moneyText(mf, 'expected');
+    expect(p.sentence).toContain(`cost ${total}`);
+    expect(p.figures).toContain(`Expected ${total} /`);
+    expect(p.head).toBe(`${moneyText(mf, 'headroom')} over, expected`);
+  });
+});
+
+describe('the money words are typed in one place', () => {
+  const code = (f) => readFileSync(join(__dirname, '../../..', f), 'utf8').replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$|\s\/\/ .*$/gm, '');
+  test.each(['src/lib/shoppingSpent.js', 'src/lib/budgetOverPanel.js', 'src/lib/askPlan.js', 'src/lib/planCosts.js', 'hostv2/src/HostShellV2.jsx'])('%s reads them from MONEY_LABELS', (f) => {
+    expect(code(f).match(/.{0,50}(still estimated|\} paid\b|<\/b> spent\b).{0,20}/g) || []).toEqual([]);
+  });
+  test('the well’s spoken label too', () => {
+    expect(code('hostv2/src/PartsKitV2.jsx')).not.toMatch(/' spent\. '/);
   });
 });

@@ -141,8 +141,12 @@ for (const [w, h] of VIEWPORTS) for (const theme of ['dark', 'light']) {
       expect.soft(grab(part.lead, /your \$([\d,.]+) budget/), 'C6 … against the budget').toBe(B);
 
       // C7 "spent" prints one value on every screen.
+      // The Where you stand tile must print the figure, under either word, or it drops out of the comparison unseen.
+      const wysSpent = grab(wys, /\$([\d,.]+) (?:spent|paid)/);
+      expect(wysSpent, `premise: Where you stand prints what is paid ("${wys}")`).not.toBeNull();
+      expect.soft(wys, 'Where you stand uses the money line’s word').toMatch(/\$[\d,.]+ paid\b/);
       const spents = [['sheet', sheetSpent(sheet.text)], ['bar', grab(sheet.keyParts.join(' · '), /\$([\d,.]+) paid/)],
-        ['part page', grab(part.spentStep, /\$([\d,.]+)/)], ['Where you stand', grab(wys, /\$([\d,.]+) paid/)]].filter(([, v]) => v != null);
+        ['part page', grab(part.spentStep, /\$([\d,.]+)/)], ['Where you stand', wysSpent]].filter(([, v]) => v != null);
       expect.soft(new Set(spents.map(([, v]) => v)).size, `C7 spent: ${spents.map(([k, v]) => k + ' $' + v).join(' · ')}`).toBeLessThanOrEqual(1);
       if (key === 'mid') expect(spents.length, 'premise: spent is printed').toBeGreaterThan(1);
       // Rounded once, to the cent: the bar keeps the cents the sheet prints.
