@@ -47,12 +47,13 @@ export const planGroups = (groups) => groups.map((g) => ({ ...g, rows: g.rows.fl
  * @param extrasOpen      the narrow layout's More is open
  * @param besideSidebar   the Your plan page beside the sidebar (1024 and up): a door the sidebar already has is not drawn, and the Pass is the
  *                        More group's own door (owner 12/26/2026, "Build the compact grid"). The rail's tiles and narrow layouts leave it off.
+ * @param headerSettings  the page's own header carries the Settings gear (the phone's tabs), so Settings is not a door too (owner 12/28/2026)
  * @returns [{ title, heading, extra, doors }] where a door is { id, kind: 'part'|'section'|'help'|'pass'|'more', k, label, key, part?, row? }
  */
-export function planDoorGroups({ groups, loose = [], labelOf, keyLabelOf, collapseExtras = false, extrasOpen = false, besideSidebar = false }) {
+export function planDoorGroups({ groups, loose = [], labelOf, keyLabelOf, collapseExtras = false, extrasOpen = false, besideSidebar = false, headerSettings = false }) {
   const out = planGroups(groups).map((g, gi) => {
     // Without the sidebar beside it the page draws the Pass itself, on its own row, after these groups.
-    const rows = g.rows.filter((r) => (besideSidebar ? !SIDEBAR_DOORS.includes(r.k) : r.k !== PASS_DOOR));
+    const rows = g.rows.filter((r) => (besideSidebar ? !SIDEBAR_DOORS.includes(r.k) : r.k !== PASS_DOOR) && !(headerSettings && r.k === 'settings'));
     const sectionDoors = rows.map((r) => ({ id: r.k, kind: r._help ? 'help' : r.k === PASS_DOOR ? 'pass' : 'section', k: r.k, label: r.label, key: keyWord(r.label), row: r }));
     const partDoors = gi === 0 ? loose.map((p) => ({ id: 'part:' + p.id, kind: 'part', k: 'part:' + p.id, label: labelOf(p.id), key: keyWord(keyLabelOf(p.id)), part: p })) : [];
     return { title: g.title, heading: g.title === 'Your plan' ? 'Sections' : g.title, extra: g.title === 'More', doors: [...partDoors, ...sectionDoors] };

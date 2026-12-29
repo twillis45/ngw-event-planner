@@ -2,7 +2,7 @@
 // (28) The menu button is only in the sidebar at 1280 and wider: no ☰ in a page header beside it.
 // (29) One title for a screen; one "Settings" and one "Feeling stuck?" on screen and in the sidebar.
 // Made-up plan only (@example.com). Its own viewports, 390 to 1440.
-import { test, expect, settled, dateIn, openShellMenu } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openShellMenu, unfoldYourPlanMore } from './fixtures.mjs';
 
 const EV = { id: 'e2e-no-repeats', name: 'Thanksgiving at ours', type: 'Thanksgiving', createdAt: '2026-11-20', date: dateIn(18), startTime: '15:00', startTimeSource: 'host',
   venueKind: 'home', venueAddress: '12 Elm St', venueCity: 'Springfield, VA', guestMode: 'list', guestEstimate: 14, guestCountSource: 'host', totalBudget: 900,
@@ -46,6 +46,38 @@ for (const [look, q] of LOOKS) for (const size of SIZES) {
       expect(await seen(page, 'button', /settings/), 'one Settings').toHaveLength(1);
       expect(await seen(page, 'button', /stuck/), 'one Feeling stuck?').toHaveLength(1);
     }
+  });
+  test(`the Date & time row says its name once — ${tag}`, async ({ page }) => {
+    await boot(page, size, q);
+    await go(page, 'plan');
+    const row = page.locator('[data-your-plan] [data-yp-part="datetime"]');
+    await expect(row).toHaveCount(1);
+    expect((await row.textContent()).match(/Date & time/g), 'the name, once').toHaveLength(1);
+    // and under it, the day itself, in the words the page's own header uses
+    await expect(row).toContainText(new Date(EV.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }));
+  });
+  if (w < 700) test(`no Settings tile under the header gear; "Feeling stuck?" stays — ${tag}`, async ({ page }) => {
+    await boot(page, size, q);
+    await go(page, 'plan');
+    await expect(page.locator('[data-settings-key]:visible')).toHaveCount(1);
+    await unfoldYourPlanMore(page);
+    await expect(page.locator('[data-yp-section="help"]')).toHaveCount(1);
+    await expect(page.locator('[data-yp-section="settings"]')).toHaveCount(0);
+  });
+  if (w >= 1024) test(`the sidebar's list heading does not say "Your plan" again — ${tag}`, async ({ page }) => {
+    await boot(page, size, q);
+    await go(page, 'plan');
+    await expect(page.locator('[data-side-prog]')).toHaveText(look === 'depth' ? 'Sections' : /^(All \d+|\d+ of \d+) sections done$/);
+  });
+  if (w >= 1024 && look === 'depth') test(`"Your plan" heads the middle column, not the panel — ${tag}`, async ({ page }) => {
+    await boot(page, size, q);
+    await go(page, 'plan');
+    const title = page.locator('[data-your-plan] h2.yp-title');
+    await expect(title).toBeVisible();
+    await expect.poll(() => page.locator('.neu-screen-name').allTextContents()).not.toContain('Your plan');
+    const [t, sub, grid] = await Promise.all([title.boundingBox(), page.locator('[data-your-plan] .yp-sub').first().boundingBox(), page.locator('[data-your-plan] .yp-g').first().boundingBox()]);
+    expect(t.y, 'above the name and date line').toBeLessThan(sub.y);
+    expect(t.x + t.width, 'inside the column of keys').toBeLessThanOrEqual(grid.x + grid.width + 1);
   });
   if (w >= 820) test(`the sidebar has one Settings and one Feeling stuck? — ${tag}`, async ({ page }) => {
     await boot(page, size, q);
