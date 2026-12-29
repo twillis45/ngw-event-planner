@@ -814,8 +814,9 @@ h2.ask .ask-keep{ white-space:nowrap; }
 /* THE HANDLE STAYS IN THE FIRST VIEWPORT UNDER ANYTHING (owner 12/26/2026): the reserve assumed little sits above the screen; a two-line
    weather alert there pushed the handle past the fold (795 in a 768 window, only on days whose name wraps it). Where a handle is drawn, the
    reserve is never less than what is measured above the screen (--first-screen-above, the shell) plus the handle's own box. */
-.hero.elegant{ --first-screen-reserve:72px; }
-.hero.elegant:has(.efold){ --first-screen-reserve:max(72px, calc(var(--first-screen-above, 0px) + var(--efold-lead) + var(--efold-pad) + var(--efold-grab-h))); }
+:root{ --first-screen-floor:72px; }
+.hero.elegant{ --first-screen-reserve:var(--first-screen-floor); }
+.hero.elegant:has(.efold){ --first-screen-reserve:max(var(--first-screen-floor), calc(var(--first-screen-above, 0px) + var(--efold-lead) + var(--efold-pad) + var(--efold-grab-h))); }
 /* HERO CENTERING DOCTRINE: the ask+action cluster centers in the space between the eyebrow and
    the foot progress, at ANY content length. .ecenter is invisible (display:contents) outside
    elegant; inside, it's a flex:1 column that justify-centers its content. */
@@ -8685,7 +8686,7 @@ html[data-kb] .create-submitbar{ bottom:calc(env(safe-area-inset-bottom, 0px) - 
   .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant .escreen.on > .ecenter:has(> .eanswer .card) .ask{ margin-bottom:var(--sp-2); }
   .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant .escreen.on > .ecenter:has(> .eanswer .card) > .eanswer > .hero-card{ margin-top:var(--sp-2); }
   /* The reserve is measured from the scroller's top, and the frame sets the scroller down: one step of slack keeps the whole handle in. */
-  .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant:has(.efold){ --first-screen-reserve:max(72px, calc(var(--first-screen-above, 0px) + var(--efold-lead) + var(--efold-pad) + var(--efold-grab-h) + var(--sp-1))); }
+  .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant:has(.efold){ --first-screen-reserve:max(var(--first-screen-floor), calc(var(--first-screen-above, 0px) + var(--efold-lead) + var(--efold-pad) + var(--efold-grab-h) + var(--sp-1))); }
 }
 /* ON A SHORT TOUCH SCREEN THE STAT CARD'S CHIPS ARE 46px, not 28 (the touch
    floor), three rows of them: the Where you stand card grows 62px and, as the
