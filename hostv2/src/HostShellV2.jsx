@@ -12000,7 +12000,7 @@ export default function HostShellV2() {
     // The write runs THROUGH onSettled, so the ask it sets down rides on its
     // own Undo (batch 11; settleCountRow in ./setDown.js says why).
     const matchYes = () => settleCountRow({ write: () => patchEvent({ catererCount: yes }, CATERING_COUNT_SET(yes)), close: () => setChoiceOpen(null), onSettled });
-    const holdAt = (n) => () => settleCountRow({ write: () => patchEvent({ catererCount: n }, CATERING_COUNT_SET(n)), close: () => setChoiceOpen(null), onSettled });
+    const holdGuests = (n) => () => settleCountRow({ write: () => patchEvent({ catererCount: n }, CATERING_COUNT_SET(n)), close: () => setChoiceOpen(null), onSettled });
     const typedFirst = listOverTyped(event);
     // `lit` (the hero's own ask): lib/litPick litCountPick, the one reader. The covered number lights only when it is a fact she gave us (guests replied, or the number is her own); else the safe key lights.
     const hers = guestCountFor(event).fromHost;
@@ -12009,8 +12009,8 @@ export default function HostShellV2() {
     // Both number rows are shown only while the two numbers differ: "as planned" at the same number is the same tap. "Check the list first" opens the guests sheet and settles nothing (never through onSettled).
     const rows = [
       ...(yes > 0 ? [['yes', 'Set it at ' + yes + ' — ' + countYesWords({ replied, hers }), matchYes]] : []),
-      ...(guests > 0 && guests !== yes ? [['planned', 'Set it at ' + guests + (typedFirst ? ' — everyone on your list' : ' — as planned'), holdAt(guests)]] : []),
-      ...(typedFirst && typedFirst !== yes ? [['typed', 'Set it at ' + typedFirst + ' — the number you first typed', holdAt(typedFirst)]] : []),
+      ...(guests > 0 && guests !== yes ? [['planned', 'Set it at ' + guests + (typedFirst ? ' — everyone on your list' : ' — as planned'), holdGuests(guests)]] : []),
+      ...(typedFirst && typedFirst !== yes ? [['typed', 'Set it at ' + typedFirst + ' — the number you first typed', holdGuests(typedFirst)]] : []),
       ...(pick === 'list' ? [['list', 'Check the list first', () => setSheet({ kind: 'guests' })]] : []),
     ].sort((x, y) => (y[0] === pick) - (x[0] === pick));
     return (

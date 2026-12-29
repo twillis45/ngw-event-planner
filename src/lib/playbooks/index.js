@@ -10,7 +10,7 @@
 
 import { seasonShown } from '../season';
 import { rsvpState, rsvpIsSettled, notRepliedYet } from '../rsvp';
-import { guestCountFor, guestCountIsConfirmed, lockedHeadcount } from '../guestCountFor';
+import { guestCountFor, guestCountIsConfirmed, lockedHeadcount, listOverTyped } from '../guestCountFor';
 import { coiHoldsStep } from '../vendorIntelligence';
 import { vendorUnit } from '../vendorUnit';
 import { plusOneCount } from '../plusOneCount';
@@ -917,8 +917,9 @@ export function eventSizing(event, playbook) {
 export function sizingRange(event, playbook) {
   if (!event) return null;
   const { band, ceiling, floor, plannedOverRoster } = eventSizing(event, playbook);
-  // With nobody replied yet the band starts at 0, which is a reply status and not a turnout ("0–45 guests"): the low end is the one the price uses.
-  if (plannedOverRoster || (band.band && !(band.low > 0))) {
+  // A list past the typed number with nobody replied: the band starts at 0, a reply status and not a turnout ("0–45 guests"),
+  // so the low end is the one the price uses (owner-approved 12/29/2026).
+  if (plannedOverRoster || (band.band && !(band.low > 0) && listOverTyped(event) > 0)) {
     const spread = floor < ceiling;
     return { label: attendanceBandLabel({ applicable: true, band: spread, low: floor, high: ceiling }), low: floor, high: ceiling, spread, plannedOverRoster, basis: band.basis };
   }

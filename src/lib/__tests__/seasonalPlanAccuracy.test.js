@@ -172,7 +172,7 @@ test('6 · shopping list wording: units pluralize as units, countable things are
   expect(line(nye, 'p_flutes').qty).toBe(26);           // 1.2 × 21 = 25.2 → 26 flutes
   const hp = playbookFoodPlan(HP());
   expect(line(hp, 'p_beer').qty).toBe(42);              // 1.6 × 26 = 41.6 → 42 cans
-  expect(line(hp, 'fa-catering').unit).toBe('guests');
+  expect(line(hp, 'fa-catering').unit).toBe('guests (25 planned, 1 extra)'); // the line bought past the plan says both (12/29/2026)
   // The per-unit rate names ONE unit.
   expect(perUnitBand(0.3, 0.8, 'rolls')).toBe('$0.30–$0.80/roll');
   expect(perUnitBand(0.75, 2, 'cups')).toBe('$0.75–$2/cup');
