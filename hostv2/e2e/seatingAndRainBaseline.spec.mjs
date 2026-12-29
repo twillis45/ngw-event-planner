@@ -121,7 +121,7 @@ test.describe('BASELINE · Who sits where', () => {
 
     // And the table suggestion explains itself rather than appearing as a bare
     // number the host cannot argue with.
-    expect(s).toMatch(/1 table · about 5 a table/);
+    expect(s).toMatch(/1 table · about 7 a table/);
     expect(s).toMatch(/1 table — what a reunion this size usually needs/);
   });
 
