@@ -27879,11 +27879,17 @@ export default function HostShellV2() {
                         const paidEl = (
 <>
 <label className="fo-cap" htmlFor={'paid-' + it.id}>What you paid · optional</label>
-                              <input id={'paid-' + it.id} className="field fo-paid" type="text" inputMode="decimal" enterKeyHint="next" autoComplete="off" placeholder="$ paid"
+                              <input id={'paid-' + it.id} className="field fo-paid" type="text" inputMode="decimal" autoComplete="off" placeholder="$ paid"
+                                // NEXT, OR DONE ON THE LAST LINE: set once the whole list has drawn, so neuOrder is complete.
+                                ref={el => { if (el) el.setAttribute('enterkeyhint', neuOrder[neuOrder.indexOf(it.id) + 1] ? 'next' : 'done'); }}
                                 aria-label={'What you paid for ' + name}
                                 value={tuneCost} onChange={e => { const v = e.target.value; setTuneCost(v); clearTimeout(paidTimer.current); paidTimer.current = setTimeout(() => saveTyped(v), 600); }}
                                 onKeyDown={e => {
-                                  if (e.key === 'Enter') commitPaid();
+                                  if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    if (neuOrder[neuOrder.indexOf(it.id) + 1]) stepLine(1);
+                                    else if (commitPaid()) e.currentTarget.blur();
+                                  }
                                   else if (e.key === 'ArrowDown') { e.preventDefault(); stepLine(1); }
                                   else if (e.key === 'ArrowUp') { e.preventDefault(); stepLine(-1); }
                                   else if (e.key === 'Escape') setTuneCost(real ? paidText(it.locked) : '');
