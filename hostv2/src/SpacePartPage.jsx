@@ -181,7 +181,7 @@ function ItemDetail({ r, raw, event, a, save }) {
           onKeyDown={(e) => {
             if (e.key !== 'Enter') return;
             const added = addGame(lineup, e.currentTarget.value);
-            if (!added.added) return;
+            if (!added.added) { if (added.reason === 'duplicate') save({ msg: 'That one’s already on your games.' }); return; }
             const left = Math.max(0, r.need - added.list.length);
             writeGames(added.list, added.list[added.list.length - 1].name + ' is on your games' + (left ? ' — ' + left + ' more to go.' : ' — the library is covered.'));
             e.currentTarget.value = '';
@@ -214,7 +214,7 @@ function AddBorrowedSheet({ event, a, save, onDone }) {
   const [from, setFrom] = useState('');
   const add = () => {
     const next = addBorrowed(event, what, from);
-    if (!next) return;
+    if (!next) { save({ msg: 'What was borrowed? Add it first.' }); return; }   // a msg with no patch is the shell's toast
     save({ patch: { borrowed: next }, msg: what.trim() + ' is on the borrowed list.' });
     onDone();
   };
