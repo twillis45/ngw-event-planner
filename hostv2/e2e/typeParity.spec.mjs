@@ -33,11 +33,13 @@ const EVENT = {
 const SECTIONS = ['Date & time', 'Venue', 'Guests & invite', 'Food & supplies', 'Your money', 'People you’re hiring',
   'Space, seats & helpers', 'Who sits where', 'Your checklist', 'Calendar', 'Calls to make', 'What could go wrong',
   'Messages', 'Split the costs', 'Make it yours', 'Share with family', 'Co-hosts', 'Ask No Guesswork',
-  'The One-Event Pass', 'You & settings', 'Feeling stuck?'];
+  'The One-Event Pass', 'Feeling stuck?'];
 
 // The sidebar ends in its own Settings key (owner 12/13/2026: Settings in one tap, the header that held it being hidden in this
-// shell). It opens the "You & settings" sheet the walk already reads, so it is not walked twice.
+// shell). It is the one row for the "You & settings" sheet (owner 12/28/2026), so the list above has no row of that name; the
+// walk still opens and reads that sheet, through this key.
 const RAIL_SETTINGS = 'Settings';
+const SETTINGS_SHEET = 'You & settings';
 const expectSettingsKey = async (page) => {
   const key = page.locator('.srail [data-settings-key]');
   await expect(key).toBeVisible();
@@ -116,6 +118,7 @@ const read = (page, where) => page.evaluate(({ where, ABBREVIATIONS, STATIONERY,
 }, { where, ABBREVIATIONS, STATIONERY, ROLES });
 
 const walk = async (page, w, sections = SECTIONS) => {
+  const walked = [...sections, SETTINGS_SHEET];
   const bad = []; const off = [];
   const take = async (where) => { const r = await read(page, `${w} ${where}`); bad.push(...r.bad); off.push(...r.off); };
   await take('board');
@@ -126,7 +129,7 @@ const walk = async (page, w, sections = SECTIONS) => {
   }
   await goToStage(page, 'Plan');
   await settled(page);
-  for (const name of sections) {
+  for (const name of walked) {
     // On the phone's Your plan, Date & time is its own part row (data-yp-part),
     // not a section row: walk it the way theShellHasFourTabs does.
     if (name === 'Date & time' && await page.locator('[data-shell-tabs]').count()) {
