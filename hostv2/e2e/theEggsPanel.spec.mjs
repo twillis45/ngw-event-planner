@@ -27,7 +27,7 @@ const boot = async (page, [w, h], extra) => {
   return page.locator('.sheet[role="dialog"]:not([data-shop-item-sheet])');
 };
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
-const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` }); };
+const shot = async (page, name) => { if (!SHOTS) return; await page.waitForTimeout(700); /* past the sheet's slide, for the picture only */ await page.screenshot({ path: `${SHOTS}/${name}.png` }); };
 // Her eggs line, whatever the playbook calls its id: the first line sold by the pound or the dozen is not assumed, the name is.
 const rows = (list) => list.locator('.frow.food-row:not(.skipped)');
 const firstId = (list) => rows(list).first().getAttribute('data-food-row');
@@ -188,6 +188,7 @@ test.describe('the open pane takes the row’s swipe (iPad landscape, a finger)'
     await drag(body, 160, { release: false });
     await expect(pane.locator('.fswipe-l')).toHaveText('Bought');
     await expect(rowOf(list, id).locator('.fswipe-l')).toHaveCount(0);
+    await expect(pane.locator('.fo-pane-bar .fo-name'), 'the word is not printed over the name').toBeHidden();
     await shot(page, 'pane-swipe-1194');
     await up(body);
     await expect.poll(async () => got(page, id)).toBe(true);

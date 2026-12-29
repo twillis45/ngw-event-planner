@@ -101,6 +101,7 @@
 /* The pane takes the row's swipe: up and down stays its scroll, the word covers its bar, the rest follows the finger. */
 .fopen.fo-pane { touch-action:pan-y pinch-zoom; }
 .fopen.fo-pane.swiping { overflow-x:hidden; }
+.fopen.fo-pane.swiping > .fo-pane-bar > :not(.fswipe-l) { visibility:hidden; }   /* the word alone: its tint is see-through */
 .fopen.fo-pane.swiping > :not(.fo-pane-bar) { transform:translateX(var(--sx, 0)); }
 /* The swipe is said only where there is a finger. */
 .swipe-hint { display:none; margin:0 0 var(--sp-2); color:var(--muted); font-size:var(--t-row-sub); }
