@@ -11,6 +11,7 @@ import { repeatedGuestNames, confirmSameGuest, keepSeparateGuest, askedGuests, a
 import { rsvpState } from './rsvp';
 import { kidsCountAfterRoster } from './kidsCountAfterRoster';
 import { confirmedRsvpCovers } from './confirmedCovers';
+import { reachedPatch } from './guestTally';
 import { guestToldMap, isTold, recordTold, clearTold } from './guestTold';
 import { toCSV, COLUMNS, exportFileSlug } from './csvParsers';
 import { stampContactAdded } from './contactAdded';
@@ -172,7 +173,7 @@ export function removeGuestEdit(event, i) {
   const all = (event && event.guests) || [];
   const g = all[i];
   const gs = all.filter((_, ix) => ix !== i);
-  return { patch: { guests: gs, kidsCount: kidsCountAfterRoster(event, gs) }, msg: ((g && g.name) || 'Guest') + ' removed from the list.' };
+  return { patch: { guests: gs, kidsCount: kidsCountAfterRoster(event, gs), ...reachedPatch(event, gs) }, msg: ((g && g.name) || 'Guest') + ' removed from the list.' };
 }
 
 /** Can guests bring someone? 'plus_one_ok', 'no_plus_ones' or null (not set). */
@@ -307,7 +308,7 @@ export function guestFieldEdit(event, i, fields, msg, { now } = {}) {
   const f = thanksExclusive(gone ? { ...fields, plusOneMeal: '—', plusOneNeeds: '' } : fields);
   // A contact added to a guest who had none, once the invite is out, is stamped (lib/contactAdded).
   const gs = stampContactAdded(event, was, was.map((g, ix) => (ix === i ? { ...g, ...f } : g)), now);
-  return { patch: { guests: gs, kidsCount: kidsCountAfterRoster(event, gs) }, msg };
+  return { patch: { guests: gs, kidsCount: kidsCountAfterRoster(event, gs), ...reachedPatch(event, gs) }, msg };
 }
 
 /**
@@ -466,7 +467,7 @@ export function sameGuestEdit(event, rowId, pick) {
     const who = askedGuests(gs0, row).find((g) => pick === true || g.id === pick) || {};
     const gs = confirmSameGuest(gs0, rowId, pick === true ? undefined : pick);
     const msg = pick === true ? 'The reply is on ' + (who.name || 'their') + '’s row now.' : saidLine(who.name, { ...row, rsvp: (gs.find((g) => g && g.id === who.id) || row).rsvp });
-    return { patch: { guests: gs, kidsCount: kidsCountAfterRoster(event, gs) }, msg };
+    return { patch: { guests: gs, kidsCount: kidsCountAfterRoster(event, gs), ...reachedPatch(event, gs) }, msg };
   }
   const msg = (row.name || 'They') + (several ? ' is on your list as a new guest.' : ' stay on the list as a separate guest.');
   return { patch: { guests: keepSeparateGuest(gs0, rowId) }, msg };

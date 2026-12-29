@@ -8,7 +8,7 @@
 //   * Nudge: the recipients are lib/replyNudge's (nudgeRecipients with a list of ids, the 3-day rule kept). Selecting sends nothing.
 // Pure. No clock but replyNudge's own; no network.
 import { rsvpState, rsvpHasResponded } from './rsvp';
-import { guestTally } from './guestTally';
+import { guestTally, reachedPatch } from './guestTally';
 import { kidsCountAfterRoster } from './kidsCountAfterRoster';
 import { nudgeRecipients, nudgedRecently, NUDGE_GAP_DAYS } from './replyNudge';
 
@@ -63,7 +63,7 @@ export function bulkRemoveEdit(event, ids) {
   const gs = all.filter((g) => !(g && on.has(g.id)));
   const n = all.length - gs.length;
   if (!n) return null;
-  return { patch: { guests: gs, kidsCount: kidsCountAfterRoster(event, gs) }, msg: 'Removed ' + n + (n === 1 ? ' guest' : ' guests') + '. Nobody was told.' };
+  return { patch: { guests: gs, kidsCount: kidsCountAfterRoster(event, gs), ...reachedPatch(event, gs) }, msg: 'Removed ' + n + (n === 1 ? ' guest' : ' guests') + '. Nobody was told.' };
 }
 
 /**

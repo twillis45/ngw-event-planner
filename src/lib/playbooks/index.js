@@ -844,12 +844,13 @@ export function attendanceBandLabel(band) {
 
 // NAMING THE FIRST GUEST DOES NOT SHRINK THE FOOD (batch 2 item 23, owner 12/29): 20 typed bought for 21, and one name
 // dropped it to 20. While the list is shorter than the typed count, the typed count is sized as it was with no names
-// (attendanceBand of the same event without them: locked and destination counts stay exact there). Null otherwise.
+// (attendanceBand of the same event without them: locked and destination counts stay exact there). Null otherwise,
+// and null once the list has reached that count (listReachedCount, lib/guestTally reachedPatch).
 function shortListBand(event) {
   const explicit = Number(event.guestCount) || Number(event.guestEstimate) || 0;
   // "Short" is in people, not rows, and everyone named counts toward reaching it (lib/guestTally listedPeople).
   const listed = Array.isArray(event.guests) && event.guestMode !== 'count' && event.guests.length > 0;
-  if (!(listed && listedPeople(event.guests) < explicit)) return null;
+  if (!(listed && listedPeople(event.guests) < explicit) || Number(event.listReachedCount) >= explicit) return null;
   const typed = attendanceBand({ ...event, guests: [] });
   return typed.applicable ? typed : null;
 }
