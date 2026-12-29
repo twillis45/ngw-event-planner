@@ -27,7 +27,7 @@ test('a vendor role’s do-it-yourself words are words or nothing, never true or
 });
 
 describe('what a vendor is still owed has one reader', () => {
-  const ev = near('Dinner Party', { totalBudget: 1500, vendors: [{ id: 'v1', name: 'Maple Table', category: 'Catering', status: 'Deposit Paid',
+  const ev = near('Dinner Party', { totalBudget: 1500, venueAddress: '12 Elm St, Springfield, VA 22150', venueCity: 'Springfield', venueState: 'VA', startTime: '18:00', startTimeSource: 'host', vendors: [{ id: 'v1', name: 'Maple Table', category: 'Catering', status: 'Deposit Paid',
     cost: 900, depositAmt: 300, depositPaid: true, payDueDate: dayIn(-9) }] });
   test('the overdue step says the balance, not the whole price', () => {
     expect(_selectEventNextActionInner(ev).consequence).toContain('($600)'); // the ladder's overdue step, the card in the preview picture
