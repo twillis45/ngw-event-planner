@@ -9,14 +9,19 @@
 // The rule: a leading number ("+3", "3", "+3 (…)") is that many people; any
 // other text is one; blank is none. A name never starts with a digit, so the
 // number reading cannot swallow a name. PURE.
+//
+// A +1 NEED NOT BE NAMED (simulator walk, batch 2): the invite lets a guest say
+// "a plus-one" and leave the name blank. It sends the +1's meal then, and '—'
+// when nobody is coming, so a real meal with no name is one person.
 
 const text = (g) => String((g && g.plusOne) == null ? '' : g.plusOne).trim();
 const LEADING_COUNT = /^\+?\s*(\d+)/;
+const unnamed = (g) => !['', '—'].includes(String((g && g.plusOneMeal) || '').trim());
 
 /** People riding this row's answer besides the guest named on it. */
 export function plusOneCount(g) {
   const s = text(g);
-  if (!s) return 0;
+  if (!s) return unnamed(g) ? 1 : 0;
   const m = s.match(LEADING_COUNT);
   return m ? Math.max(0, parseInt(m[1], 10)) : 1;
 }
@@ -24,6 +29,6 @@ export function plusOneCount(g) {
 /** The row's party words: "+3 (Nia + 2 boys)" as written, "+1 Jordan Lee" for a name. */
 export function plusOneLabel(g) {
   const s = text(g);
-  if (!s) return '';
+  if (!s) return unnamed(g) ? '+1' : '';
   return LEADING_COUNT.test(s) ? (s.startsWith('+') ? s : `+${s}`) : `+1 ${s}`;
 }

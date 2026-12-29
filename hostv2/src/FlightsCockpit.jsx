@@ -28,6 +28,7 @@ import useWorldAirports from './useWorldAirports.js';
 import './neu-flights.css';
 import { whyOff, WhyOff } from './whyOff.jsx';
 import { coveredByBar } from './coveredByBar.js';
+import { MONEY_HINT, typedMoney } from '@app/lib/vendorMoney';
 
 const AIRLINES = ['American', 'Delta', 'United', 'Southwest', 'JetBlue', 'Spirit', 'Frontier', 'Alaska'];
 const STEPS = ['Find a fare', 'Bring it back', 'Compare', 'Choose', 'Booked'];
@@ -390,6 +391,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
         </select></label>
       <label className="neu-fl-f"><span className="neu-fl-lab">Total, per person</span>
         <input className="field neu-fl-in" inputMode="decimal" placeholder="Per person, in dollars" value={newTot} onChange={(e) => setNewTot(e.target.value)} aria-label="Total for this fare" /></label>
+      {typedMoney(newTot) === null ? <p className="neu-fl-note" role="alert">{MONEY_HINT}</p> : null}
       <button type="button" className="neu-fl-key" disabled={tripMoney(newTot) == null} onClick={addTyped}>Add to my fares</button>
     </div>);
   const sites = (
@@ -717,6 +719,7 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
         <label className="neu-fl-f"><span className="neu-fl-lab">Total, per person</span>
           <input className="field neu-fl-in" inputMode="decimal" placeholder="Per person, in dollars" value={retype} onChange={(e) => setRetype(e.target.value)} aria-label="Type a total for this fare"
             ref={(el) => { if (i === focusedI) retypeEl.current = el; }} onFocus={() => { retypeHad.current = true; }} onBlur={() => { retypeHad.current = false; }} /></label>
+        {typedMoney(retype) === null ? <p className="neu-fl-note" role="alert">{MONEY_HINT}</p> : null}
         <button type="button" className="neu-fl-key" disabled={tripMoney(retype) == null} onClick={() => typeOver(i)}>Type a total instead</button>
       </div>);
     // where each fare's list was read from: above the list on the phone; a footnote under it from 720px up (the first fare belongs near the top of the screen)

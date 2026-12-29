@@ -14,12 +14,13 @@ import { lateChange } from '@app/lib/lateChange';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { typingIn } from './layout.js';
 import { escapeBelongsToField } from './escapeOwner.js';
+import { plusOneCount } from '@app/lib/plusOneCount';
 import { countEdit, modeEdit, addNamesEdit, nameLines, rsvpEdit, removeGuestEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, clearReplyByEdit, guestFieldEdit, mealEdit, listToggleEdit, kidsAddedLine, toldEdit, MEAL_PICKS, guestListCsv, replyAlertsEdit, kidsCountEdit, sameGuestEdit, whichRepliedAsk, repliedAsEdit, guestLine, addPreview, contactFields } from '@app/lib/guestEdits';
 import { formatPhoneUS, cleanEmail, phoneProblem, emailProblem } from '@app/lib/contactFormat';
 import { guestMeal } from '@app/lib/guestMeal';
 import { guestToldMap, isTold } from '@app/lib/guestTold';
 import { detectCoupleNames } from '@app/lib/guestSplit';
-import { guestCountFor } from '@app/lib/guestCountFor';
+import { SOURCE_PLAYBOOK_TYPICAL, typicalCountLine, guestCountFor } from '@app/lib/guestCountFor';
 import { confirmedRsvpCovers } from '@app/lib/confirmedCovers';
 import { rsvpState } from '@app/lib/rsvp';
 import { guestTally, openSeats, rosterPeople } from '@app/lib/guestTally';
@@ -135,6 +136,7 @@ export function QuestionCard({ k, ev, count, setCount, save }) {
   if (k === 'count') return (<>
     <h2 className="gk-q">About how many are coming?</h2>
     <div className="grp"><Stepper value={count} onChange={setCount} label="guests" /></div>
+    {guestCountFor(ev).source === SOURCE_PLAYBOOK_TYPICAL && <p className="fine" data-count-typical>{typicalCountLine(guestCountFor(ev).count)}</p>}
     <p className="fine">A guess is fine. You can change it later.</p>
   </>);
   if (k === 'mode') return (<>
@@ -457,11 +459,11 @@ export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge, neu = false
         </div>
         <Field label="Other needs" placeholder="Anything else, if any" value={g.needs} onSave={(v) => field({ needs: v })} />
       </>))}
-      {plusOk && row('plus', 'Their +1', plusName || (r === 'yes' ? 'Coming · name not given' : 'Name not given'), (<>
+      {plusOk && row('plus', 'Their +1', plusName || (!plusOneCount(g) ? 'None yet' : r === 'yes' ? 'Coming · name not given' : 'Name not given'), (<>
         <Field label="Plus one name" placeholder="Their +1’s name, if any" value={g.plusOne} onSave={(v) => field({ plusOne: v })} />
-        {plusName && (<>
-          <MealPick label={'Meal for ' + g.plusOne} value={g.plusOneMeal} onPick={(m) => save(mealEdit(ev, i, 'plusOneMeal', m, plusName))} />
-          <Field label={'Dietary needs for ' + g.plusOne} placeholder="Dietary needs, if any" value={g.plusOneNeeds} onSave={(v) => field({ plusOneNeeds: v })} />
+        {plusOneCount(g) > 0 && (<>
+          <MealPick label={'Meal for ' + (plusName || 'their +1')} value={g.plusOneMeal} onPick={(m) => save(mealEdit(ev, i, 'plusOneMeal', m, plusName || 'Their +1'))} />
+          <Field label={'Dietary needs for ' + (plusName || 'their +1')} placeholder="Dietary needs, if any" value={g.plusOneNeeds} onSave={(v) => field({ plusOneNeeds: v })} />
         </>)}
       </>))}
       {kidsOk && row('kids', 'Children', kids ? String(kids) : 'None', (<>
@@ -537,9 +539,9 @@ export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge, neu = false
         {plusOk && (<>
           <h3 className="lbl">Their +1</h3>
           <Field label="Plus one name" placeholder="Their +1’s name, if any" value={g.plusOne} onSave={(v) => field({ plusOne: v })} />
-          {String(g.plusOne || '').trim() && (<>
-            <MealPick label={'Meal for ' + g.plusOne} value={g.plusOneMeal} onPick={(m) => save(mealEdit(ev, i, 'plusOneMeal', m, String(g.plusOne).trim()))} />
-            <Field label={'Dietary needs for ' + g.plusOne} placeholder="Dietary needs, if any" value={g.plusOneNeeds} onSave={(v) => field({ plusOneNeeds: v })} />
+          {plusOneCount(g) > 0 && (<>
+            <MealPick label={'Meal for ' + (String(g.plusOne || '').trim() || 'their +1')} value={g.plusOneMeal} onPick={(m) => save(mealEdit(ev, i, 'plusOneMeal', m, String(g.plusOne || '').trim() || 'Their +1'))} />
+            <Field label={'Dietary needs for ' + (String(g.plusOne || '').trim() || 'their +1')} placeholder="Dietary needs, if any" value={g.plusOneNeeds} onSave={(v) => field({ plusOneNeeds: v })} />
           </>)}
         </>)}
         {kidsOk && (<>

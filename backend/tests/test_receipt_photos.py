@@ -44,6 +44,8 @@ class Db:
         self.events = {EVENT: STUDIO, OTHER_EVENT: "99999999-0000-0000-0000-000000000000"}
         self.members = {(STUDIO, OWNER), (STUDIO, MEMBER)}
         self.cohosts = {(EVENT, COHOST)}
+        self.money = {(EVENT, COHOST)}     # 041 can_money; emptied = the host barred them
+        self.roles_041 = True
         self.rows = {}          # storage_path -> {id, event_id}
 
 
@@ -55,11 +57,14 @@ class Conn:
         if "to_regclass('public.event_cohosts')" in sql: return True
         if "select 1 from public.events" in sql: return 1 if a[0] in self.db.events else None
         if "from studio_members" in sql: return 1 if (a[0], a[1]) in self.db.members else None
+        if "column_name='can_money'" in sql: return self.db.roles_041
         if "from public.event_cohosts" in sql: return 1 if (a[0], a[1]) in self.db.cohosts else None
         if "count(*) from public.receipt_photos" in sql: return sum(1 for r in self.db.rows.values() if r["event_id"] == a[0])
         raise AssertionError("unexpected fetchval: " + sql)
 
     async def fetchrow(self, sql, *a):
+        if "select can_money from public.event_cohosts" in sql:
+            return {"can_money": (a[0], a[1]) in self.db.money} if (a[0], a[1]) in self.db.cohosts else None
         if "select studio_id from public.events" in sql:
             return {"studio_id": self.db.events[a[0]]} if a[0] in self.db.events else None
         if "from public.receipt_photos where event_id" in sql:
@@ -278,3 +283,27 @@ def test_the_log_names_the_plan_and_a_size_never_the_photo(world, caplog):
     text = "\n".join(r.getMessage() for r in caplog.records if r.name.startswith("ngw"))
     assert "receipt_photo" in text and "outcome=kept" in text
     assert "MadeUpPhone" not in text and "Exif" not in text
+
+
+def _three_routes(w, who, path):
+    u = f"/api/events/{EVENT}/receipt-photos"
+    h = {"Authorization": who}
+    return [keep(w, who).status_code,
+            w.c.get(u + "/url", params={"path": path}, headers=h).status_code,
+            w.c.delete(u, params={"path": path}, headers=h).status_code]
+
+
+@pytest.mark.parametrize("state", ["barred", "before_041"])
+def test_a_cohost_kept_out_of_money_cannot_see_add_or_remove_a_receipt(world, state):
+    """Audit 12/19, BG1: the route asked only whether they could read the plan."""
+    path = keep(world).json()["path"]
+    if state == "barred":
+        world.db.money.clear()
+    else:
+        world.db.roles_041 = False             # not knowable: refuse, like messaging
+    assert _three_routes(world, COHOST, path) == [403, 403, 403]
+    said = keep(world, COHOST).json()["detail"]
+    assert said == ("The host keeps receipts and payments for themselves on this plan." if state == "barred"
+                    else "You don't have access to this event.")
+    assert list(world.store) == [path] and len(world.db.rows) == 1
+    assert _three_routes(world, MEMBER, path) == [200, 200, 200]      # the studio is never asked

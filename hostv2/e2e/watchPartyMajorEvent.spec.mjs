@@ -16,7 +16,7 @@
 // data) fails here instead of silently reaching nobody, the exact failure
 // mode `checklistFollowsDecisions.spec.mjs` and `dayOfChecklist.spec.mjs` were
 // each written to catch for other engines.
-import { test, expect, settled, openSectionByName, partSurface, partTitle, openPartMore } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, partSurface, partTitle, openPartMore, quietDateIn } from './fixtures.mjs';
 
 const WP_EVENT = {
   id: 'wp-e2e', name: 'Watch Party E2E', type: 'watch party', createdAt: '2026-09-01',
@@ -31,7 +31,7 @@ const localISO = (d) => {
 
 /** Seeds a real Watch Party event, optionally pre-answering major_event (and
  * any other foodChoices) the way a stored patch would carry a host's picks. */
-const bootWatchParty = async (page, foodChoices = {}) => {
+const bootWatchParty = async (page, foodChoices = {}, date = null) => {
   const d = new Date(); d.setDate(d.getDate() + 7);
   await page.addInitScript(([ev, patch, iso]) => {
     localStorage.setItem('ngw-events', JSON.stringify([{ ...ev, date: iso }]));
@@ -42,7 +42,7 @@ const bootWatchParty = async (page, foodChoices = {}) => {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
-  }, [WP_EVENT, { foodChoices }, localISO(d)]);
+  }, [WP_EVENT, { foodChoices }, date || localISO(d)]);
   await page.goto('?elegant=1');
   await settled(page);
 };
@@ -166,23 +166,24 @@ test.describe('Watch Party — a named event genuinely reshapes the plan', () =>
 // Mirrors checklistFollowsDecisions.spec.mjs's crab-swap test: everything above
 // seeds foodChoices directly, which proves the DATA reaches the screen but not
 // that a host can actually GET there by tapping. This walks the real path —
-// open the board, disclose the alternatives, pick one — for the one event
+// open the board, pick one — for the one event
 // whose content differs the most (Kentucky Derby), so a break in the decision
 // board's own click-through wiring fails here even if every seeded-data test
 // above still passes.
 test('the major_event pick, made on the board itself, reaches the spread', async ({ page }) => {
-  await bootWatchParty(page);
+  await bootWatchParty(page, {}, quietDateIn(7));   // a midweek date, so never Super Bowl Sunday
   await openSectionByName(page, 'Calls to make', { timeout: 8000 });
   await openPartMore(page, ...SHEET_OF['Calls to make']);
   await expect(partTitle(page)).toHaveText(/calls to make/i, { timeout: 8000 });
   const board = partSurface(page);
 
-  // The default pick (Super Bowl) is shown; the other 15 options sit behind
-  // "Other ways" — same disclosure pattern every other decision card uses.
-  // The card is a `[data-flip="major_event"]` row, not an <article>.
+  // Super Bowl is our pick only on its own Sunday (batch 2 item 13, 12/29/2026):
+  // any other day no pick is made for her, so every event shows at once, with
+  // nothing behind "Other ways". The card is a `[data-flip="major_event"]` row, not an <article>.
   const card = board.locator('[data-flip="major_event"]');
-  await card.locator('button', { hasText: 'Other ways' }).first().click();
-  await settled(page);
+  await expect(card.locator('button', { hasText: /^Super Bowl$/ })).toBeVisible();
+  await expect(card.locator('button', { hasText: 'Other ways' })).toHaveCount(0);
+  await expect(card).not.toContainText(/Go with|Our pick is first/);
   await card.locator('button', { hasText: 'Kentucky Derby' }).first().click();
   await settled(page);
 

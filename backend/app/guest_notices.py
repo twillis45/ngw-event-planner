@@ -92,7 +92,7 @@ async def notify_guest_of_reply(thread_id, reply: str) -> None:
         pool = await get_pool()
         async with pool.acquire() as conn:
             row = await conn.fetchrow(
-                """select t.guest_email, t.email_opt_in, t.guest_token, t.blocked_at, t.rsvp_code,
+                """select t.event_id, t.guest_email, t.email_opt_in, t.guest_token, t.blocked_at, t.rsvp_code,
                           e.data->>'name' as event_name, e.data as event_data,
                           (select ss.data->>'name' from public.studio_settings ss
                             where ss.studio_id = e.studio_id) as profile_name
@@ -100,6 +100,8 @@ async def notify_guest_of_reply(thread_id, reply: str) -> None:
                     where t.id = $1""",
                 thread_id,
             )
+            if not row or not await may_email(conn, row["event_id"], row["guest_email"]):
+                return
         if not row or not row["email_opt_in"] or not row["guest_email"] or row["blocked_at"] is not None:
             return
         from_name, subject, body, headers, text = compose_reply_notice(
@@ -110,6 +112,38 @@ async def notify_guest_of_reply(thread_id, reply: str) -> None:
         log.info("reply notice sent thread=%s", thread_id)
     except Exception as e:  # noqa: BLE001 — fail-soft by design
         log.error("reply notice failed thread=%s error=%s", thread_id, failure_reason(e))
+
+
+# ── MAY THIS ADDRESS BE EMAILED ABOUT THIS EVENT (audit 12/19, BG2) ──────────
+# The stop page writes email_stops (031); a thread's opt-in says nothing about
+# it. Every notice, its count and what the host is told ask here.
+async def may_email(conn, event_id: str, address: str) -> bool:
+    """False when this address pressed stop for this event. Errors propagate:
+    every sender is fail-soft, so an unanswerable check sends nothing."""
+    addr = (address or "").strip().lower()
+    if not addr:
+        return False
+    if not await conn.fetchval("select to_regclass('public.email_stops')"):
+        return True
+    return not await conn.fetchval(
+        "select 1 from public.email_stops where event_id=$1 and email=$2 and stopped_at is not null",
+        event_id, addr)
+
+
+async def will_email(conn, event_id: str, address: str) -> bool:
+    """Email is set up and this address has not stopped it."""
+    return is_email_configured() and await may_email(conn, event_id, address)
+
+
+async def opted_in_recipients(conn, event_id: str) -> list:
+    """Who an update goes to: one per opted-in address (case-insensitive), never
+    a blocked thread or a stopped address. The send and its count both read this."""
+    rows = await conn.fetch(
+        """select distinct on (lower(guest_email)) guest_email, guest_token
+             from public.guest_threads
+            where event_id = $1 and email_opt_in and guest_email is not null and blocked_at is null
+            order by lower(guest_email), created_at""", event_id)
+    return [r for r in rows if await will_email(conn, event_id, r["guest_email"])]
 
 
 # ── Announcements (027): one post, emailed once to every opted-in guest ──────
@@ -146,11 +180,7 @@ async def notify_guests_of_announcement(announcement_id) -> None:
                     where a.id = $1""", announcement_id)
             if not a or a["removed_at"] is not None or not a["rsvp_code"]:
                 return
-            rows = await conn.fetch(
-                """select distinct on (lower(guest_email)) guest_email, guest_token
-                     from public.guest_threads
-                    where event_id = $1 and email_opt_in and guest_email is not null and blocked_at is null
-                    order by lower(guest_email), created_at""", a["event_id"])
+            rows = await opted_in_recipients(conn, a["event_id"])
         first = host_first(a["profile_name"], a["event_data"])
         sent = failed = 0
         pictures = {}     # one picture for the whole batch: the card is the same for every guest

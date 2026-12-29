@@ -137,7 +137,7 @@ test('the price says what it is: "est." until she types what she paid, then "you
   await expect(turkeyRow(page).locator('.f-amt2')).toContainText(/\$[\d.]+–\$[\d.]+\/lb/);
   await turkeyRow(page).getByRole('button', { name: /^Open Turkey/ }).click();
   const box = turkeyOpen(page).getByLabel('What you paid for Turkey');
-  await box.fill('42.50'); await box.press('Enter');
+  await box.fill('42.50'); await box.blur();   // Enter saves and opens the next line (owner 12/29/2026; thePaidPriceSavesAndMovesOn)
   await settled(page);
   const ev = await stored(page);
   expect(ev.foodLocked.p_turkey).toBe(42.5);

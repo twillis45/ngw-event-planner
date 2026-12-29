@@ -30,3 +30,13 @@ test('the iOS build is defined as the no-sales build, and the web build is not',
 test('the receipt photo input can open the camera without crashing', () => {
   assert.ok(read('ios/App/App/Info.plist').includes('NSCameraUsageDescription'));
 });
+
+// The iOS floor is 17.0 (owner, 12/28/2026). Xcode, Swift Package Manager and
+// the web bundle's syntax target must say the same floor.
+test('the iOS floor is 17 in the project, the package and the web bundle', () => {
+  const floors = read('ios/App/App.xcodeproj/project.pbxproj').match(/IPHONEOS_DEPLOYMENT_TARGET = [^;]+;/g) || [];
+  assert.equal(floors.length, 4);
+  for (const line of floors) assert.equal(line, 'IPHONEOS_DEPLOYMENT_TARGET = 17.0;');
+  assert.match(read('ios/App/CapApp-SPM/Package.swift'), /platforms: \[\.iOS\(\.v17\)\],/);
+  assert.match(read('vite.config.mjs'), /config\.build = \{[^}]*\btarget: 'safari17'/);
+});

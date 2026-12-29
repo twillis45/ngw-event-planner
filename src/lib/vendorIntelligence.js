@@ -236,6 +236,40 @@ export function getVendorCOIState(vendor, event) {
   return { required: true, status, label, level, dueInDays, verified: false, expiry, need: req.level, hostCopy: req.hostCopy, needReason: req.reason };
 }
 
+/**
+ * THE ONE ANSWER TO "DOES INSURANCE HOLD A STEP OPEN?" (batch 2 item 21). No when
+ * the host waived it or marked it not needed, when it is in hand and good, and
+ * when it is only a recommendation nobody has taken up: that stays on the
+ * vendor's page to ask about and holds nothing open.
+ */
+export function coiHoldsStep(vendor, event) {
+  const coi = getVendorCOIState(vendor, event);
+  if (!coi || !coi.required || coi.level === 'safe') return false;
+  return !(coi.need === 'recommended' && !coiStatusOf(vendor));
+}
+
+/** No certificate to collect from this vendor: waived, not needed, or only a recommendation (the solver's "handled"). */
+export function coiNothingToCollect(vendor, event) {
+  const coi = getVendorCOIState(vendor, event);
+  if (!coi) return false;
+  if (coi.status === 'waived' || coi.status === 'not_required') return true;
+  return coi.required && coi.need === 'recommended' && !coiStatusOf(vendor);
+}
+
+/**
+ * The hero's insurance bundle: the first vendor with a step, how many still owe one, out of how many must. A waiver, a
+ * "not needed" or a bare recommendation is in none of the three.
+ */
+export function coiBundle(vendors, event) {
+  const owed = (Array.isArray(vendors) ? vendors : []).filter((v) => {
+    if (!v || !String(v.name || '').trim() || v.isInformal) return false;
+    const st = getVendorCOIState(v, event);
+    return !!(st && st.required) && !coiNothingToCollect(v, event);
+  });
+  const steps = owed.map((v) => { const act = coiNextAction(v, event, String(v.name).trim()); return act ? { vendor: v, ...act } : null; }).filter(Boolean);
+  return { first: steps[0] || null, open: steps.length, total: owed.length };
+}
+
 // Centralized COI next-action so the priority ladder and the false-done guard
 // agree. Returns {title, consequence, ctaCopy, sourceCategory:'coi'} or null.
 export function coiNextAction(vendor, event, vname) {

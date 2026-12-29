@@ -19,8 +19,11 @@ if "asyncpg" not in sys.modules:
     sys.modules["asyncpg"] = _stub
 
 import asyncio
+import base64
 import hashlib
+import hmac
 import json
+import time
 
 import pytest
 
@@ -165,9 +168,13 @@ def test_the_open_your_plan_link_carries_the_tag_and_the_stop_link_does_not():
 
 # ── 5. email_delivery ───────────────────────────────────────────────────────
 
+HOOK_KEY = b"a-test-signing-secret-32-bytes!!"
+HOOK_SECRET = "whsec_" + base64.b64encode(HOOK_KEY).decode()
+
+
 class _Req:
-    def __init__(self, body: bytes):
-        self._body, self.headers = body, {}
+    def __init__(self, body: bytes, headers: dict):
+        self._body, self.headers = body, headers
 
     async def body(self):
         return self._body
@@ -194,7 +201,7 @@ class HookConn:
 
 
 def hook(monkeypatch, conn, event_type, email_id="re_1"):
-    monkeypatch.setattr(M, "RESEND_WEBHOOK_SECRET", None, raising=False)
+    monkeypatch.setattr(M, "RESEND_WEBHOOK_SECRET", HOOK_SECRET, raising=False)
 
     class Acq:
         async def __aenter__(self): return conn
@@ -207,7 +214,10 @@ def hook(monkeypatch, conn, event_type, email_id="re_1"):
     import app.db as DB
     monkeypatch.setattr(DB, "get_pool", get_pool, raising=False)
     body = json.dumps({"type": event_type, "data": {"email_id": email_id}}).encode()
-    return asyncio.run(M.resend_webhook(_Req(body)))
+    ts = str(int(time.time()))
+    mac = hmac.new(HOOK_KEY, f"m.{ts}.".encode() + body, hashlib.sha256).digest()
+    return asyncio.run(M.resend_webhook(_Req(body, {"svix-id": "m", "svix-timestamp": ts,
+                                                    "svix-signature": "v1," + base64.b64encode(mac).decode()})))
 
 
 ROW = lambda **d: {"owner_id": "user-owner", "delivery": {"resend_id": "re_1", "status": "accepted",  # noqa: E731

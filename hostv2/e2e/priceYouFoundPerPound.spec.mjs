@@ -159,7 +159,7 @@ test('what you paid is not re-priced when the amount changes', async ({ page }) 
   const paid = item.getByLabel(/^What you paid for Chicken wings/);
   await paid.scrollIntoViewIfNeeded();
   await paid.fill('50');
-  await paid.press('Enter');
+  await paid.blur();
   await expect.poll(() => savedLock(page)).toBe(50);
   await changeAmount(item, qty + 6);
   await page.waitForTimeout(400);

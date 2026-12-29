@@ -8,6 +8,7 @@ import { splitList } from './splitList';
 import { PLATFORMS, transformRows, validateRows, computeMergeSummary, applyMerge } from './csvParsers';
 import { newImportBatchId, computeImportAuditMeta, makeImportBatch, undoLastImportBatch, PLATFORM_LABELS, MAX_PERSISTED_BATCHES } from './importHistory';
 import { kidsCountAfterRoster } from './kidsCountAfterRoster';
+import { tableValue } from './seatingPlan';
 
 /** A platform's own name ("The Knot", "Zola"). PLATFORM_LABELS covers 4 of the 7
  *  csvParsers platforms, so it falls back to the parser's own label, then the
@@ -23,7 +24,7 @@ export function importRows(rows, platform, ts = Date.now()) {
     id: 'g-csv-' + ts + '-' + i,
     name: r.name || '', group: r.group || '',
     rsvp: r.rsvp_status === 'Pending' ? '' : (r.rsvp_status || ''),
-    meal: r.meal_preference || '—', table: r.table_number ?? null,
+    meal: r.meal_preference || '—', table: tableValue(r.table_number) ?? null,
     plusOne: r.plus_one_name || '', plusOneMeal: '—', kids: 0,
     needs: r.dietary_restrictions || '',
     // An Allergies column is its own list, never folded into Dietary; absent column, absent key (a merge keeps what the row has).

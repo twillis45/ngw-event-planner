@@ -109,5 +109,8 @@ export function guestCountNotice(event) {
   return `We used ${g.count} as a typical headcount for this kind of event — it is not in anything we send until you confirm it.`;
 }
 
+/** The plain line under a typical count where it is asked (approved wording, 12/29/2026). */
+export const typicalCountLine = (n) => `${n} is typical for this kind of event.`;
+
 /** The number she LOCKED on a plan that goes by headcount, else 0. A headcount plan is stored as guestMode 'count' and a number whether or not she locked it. */
 export const lockedHeadcount = (event) => (event && event.guestMode === 'count' && event.guestCountLocked === true ? num(event.guestCount) : 0);

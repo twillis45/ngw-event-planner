@@ -28,15 +28,18 @@ class _NoticeConn(_Conn):
             # The event's data and the planner's profile name, as the query reads
             # them (cohesion G, 11/24/2026: the host is read through
             # real_host_name(profile name, host_name_for(event))).
-            return {**{k: t[k] for k in ("guest_email", "email_opt_in", "guest_token", "blocked_at", "rsvp_code")},
+            return {**{k: t[k] for k in ("event_id", "guest_email", "email_opt_in", "guest_token", "blocked_at", "rsvp_code")},
                     "event_name": data.get("name"), "event_data": data, "profile_name": getattr(self, "profile_name", None)}
         return await super().fetchrow(q, *a)
 
     async def execute(self, q, *a):
-        if "set email_opt_in = false, guest_email = null where guest_token" in q:
-            for t in self.threads.values():
-                if t["guest_token"] == a[0]:
-                    t["email_opt_in"], t["guest_email"] = False, None
+        if "set email_opt_in = false, guest_email = null" in q:
+            every = "from public.guest_threads s" in q and "lower(t.guest_email) = lower(s.guest_email)" in q
+            mine = [t for t in self.threads.values() if t["guest_token"] == a[0]]
+            same = [t for t in self.threads.values() for m in mine if every and t["event_id"] == m["event_id"]
+                    and (t["guest_email"] or "").lower() == (m["guest_email"] or "").lower()]
+            for t in [*mine, *same]:
+                t["email_opt_in"], t["guest_email"] = False, None
             return "UPDATE"
         return await super().execute(q, *a)
 
@@ -138,6 +141,21 @@ def test_stop_link_get_changes_nothing_post_clears_unknown_token_same_page(monke
     assert c.post("/api/public/questions/unsubscribe/short").status_code == 404
 
 
+def test_stop_clears_every_thread_of_that_address_on_that_event_only(monkeypatch):
+    """A guest who asked from two devices has two threads (audit 12/19, BG2 review)."""
+    conn, c, sent = _setup(monkeypatch)
+    _ask(c)
+    _opt_in(c, "jordan.guest@example.com")
+    first = next(iter(conn.threads.values()))
+    add = lambda k, **over: conn.threads.setdefault(k, {**first, "id": k, "guest_token": k * 8, **over})  # noqa: E731
+    second = add("second-device", guest_email="Jordan.Guest@example.com")
+    someone = add("another-guest", guest_email="lee.guest@example.com")
+    elsewhere = add("another-event", event_id="e2")
+    assert c.post(f"/api/public/questions/unsubscribe/{first['guest_token']}").status_code == 200
+    assert (first["guest_email"], second["guest_email"], second["email_opt_in"]) == (None, None, False)
+    assert someone["email_opt_in"] is True and elsewhere["email_opt_in"] is True
+
+
 def test_emailer_sends_the_headers(monkeypatch):
     captured = {}
 
@@ -154,5 +172,6 @@ def test_emailer_sends_the_headers(monkeypatch):
             return _Resp()
 
     monkeypatch.setattr(em.httpx, "AsyncClient", _Client)
+    monkeypatch.setattr(em, "COMMUNICATION_EMAIL_FROM", "events@example.com")   # no default sender since BG2
     asyncio.run(em._send_via_resend("g@example.test", "s", "<p>h</p>", headers={"List-Unsubscribe": "<u>"}))
     assert captured["headers"] == {"List-Unsubscribe": "<u>"}

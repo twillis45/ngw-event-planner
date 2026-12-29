@@ -98,7 +98,7 @@ test('an invalid draft cannot appear as another provider’s price', async ({ pa
   const input = await boot(page);
   await input.fill('-500');
   await input.press('Enter');
-  await expect(page.getByRole('alert')).toContainText('Enter a nonnegative amount');
+  await expect(page.getByRole('alert')).toContainText('Type it like 12.50 or 1,200.');
   // Another card, the way she reaches it: on the sheet, or, from 1194 where the
   // open card is its own column beside the part page, its row in the list.
   if (await page.locator('.vcard[data-vid="v-other"]').count()) await page.locator('.vcard[data-vid="v-other"] .vc-head').click();
@@ -111,7 +111,7 @@ for (const raw of ['-500', 'not a price']) {
     const input = await boot(page);
     await input.fill(raw);
     await input.press('Enter');
-    await expect(page.getByRole('alert')).toContainText('Enter a nonnegative amount');
+    await expect(page.getByRole('alert')).toContainText('Type it like 12.50 or 1,200.');
     expect((await savedVendor(page)).cost).toBe(100);
     await expect(input).toHaveValue(raw);
     await expect(savedLine(page).filter({ hasText: 'agreed' })).toHaveCount(0);

@@ -54,7 +54,7 @@ for (const [w, h] of VIEWPORTS) {
       // The food sheet's count.
       await openSectionByName(page, /Food & supplies/);
       await toFoodSheet(page);
-      const sheetLine = page.locator('.sheet').last().getByText(/estimate, all in ·/).first();
+      const sheetLine = page.locator('.sheet').last().getByText(/estimate for your list ·/).first();
       await expect(sheetLine).toContainText('a head');
       const food = (flat(await sheetLine.innerText()).match(/a head · ([\d–]+) guests/) || [])[1];
       expect(food, 'premise: the food sheet names the count').toBe(want);

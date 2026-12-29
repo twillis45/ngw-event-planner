@@ -9,14 +9,16 @@
 // ONE helper for every trip line, so the stay and the flights write the same
 // row shape every budget line has: { id, category, budgeted, actual }. An
 // overall budget the host set is left alone (budgetFor reads it first).
+import { typedMoney } from './vendorMoney';
+
 export const TRIP_ROWS = {
   stay: { id: 'trip-stay', category: 'The stay' },
   flights: { id: 'trip-flights', category: 'Flights' },
 };
 
 const money = (v) => {
-  const n = Number(String(v == null ? '' : v).replace(/[^0-9.]/g, ''));
-  return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null;
+  const n = typedMoney(v);
+  return n > 0 ? Math.round(n * 100) / 100 : null;
 };
 export { money as tripMoney };
 

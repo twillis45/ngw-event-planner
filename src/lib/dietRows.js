@@ -1,4 +1,5 @@
 import { guestMeal, plusOneMeal } from './guestMeal';
+import { plusOneCount } from './plusOneCount';
 import { answerList } from './decisionType';
 import { dietChoicesOffered } from './stayTypes';
 import { ALLERGY_OPTIONS } from './dietOptions';
@@ -156,6 +157,8 @@ export const needLabel = (t, declared) => {
   const n = otherAllergyName(t);
   return n.replace(/^./u, (c) => c.toUpperCase()) + (isDeclared(t, declared) && !ALLERGY_WORDS.test(n) ? ' allergy' : '');
 };
+/** A host's own tick as a vendor reads it: "celiac" -> "celiac allergy", "nut allergy" unchanged. */
+export const asAllergy = (w) => (ALLERGY_WORDS.test(w) || (/celiac/i.test(w) && /allergy/i.test(w)) ? w : `${w} allergy`);
 /** A guest's Allergies entry, named by the same rule: it was given AS an allergen, so it is a declared one. */
 export const allergenLabel = (entry) => needLabel(otherAllergyTag(entry), new Set([entry]));
 export const needLabelLower = (t, declared) => needLabel(t, declared).replace(/^./u, (c) => c.toLowerCase());
@@ -220,6 +223,24 @@ const wholeUnderstood = (text) => {
   const ctx = dairyCtx(t);
   return splitList(t, /[,;/\n]/).every((p) => understoodPart(p, ctx));
 };
+// The words that go with an access word in an access request ("needs an accessible seat").
+const ACCESS_COMPANY = /\b(seats?|seating|chairs?|entrance|entry|ramps?|elevator|parking|needs?|needed|uses?|requires?|required|access|route)\b/gi;
+/**
+ * Is this reply ONLY an access need (batch 2 item 27)? It names one, says no allergy and no allergen, and nothing is
+ * left once the access words and what goes with them are taken out. Anything unclear is no.
+ */
+export const isAccessOnlyReply = (text) => {
+  const t = normReply(text);
+  if (!t.match(ACCESS_RE) || saysAllergy(t) || tagsOfList(t).some((tag) => ALLERGY_TAGS.includes(tag))) return false;
+  return splitList(t, /[,;/\n]/).every((p) => understoodPart(p.replace(ACCESS_COMPANY, ' ')));
+};
+/** An unlisted-reply tag whose reply is only an access need. It is still counted (fail closed); only the allergy key reads this. */
+export const isAccessOnlyTag = (tag) => String(tag).startsWith(OTHER_ALLERGY + ': ') && isAccessOnlyReply(otherAllergyName(tag));
+/** The guest replies behind those tags, as written: [{ name, text }]. */
+export const accessReplies = (event) => (Array.isArray(event && event.guests) ? event.guests : [])
+  .filter((g) => g && !/^n/i.test(String(g.rsvp || '')))
+  .flatMap((g) => personNeeds(g)).filter((p) => p.otherAllergies.some(isAccessOnlyTag)).map((p) => ({ name: p.name, text: p.text }));
+
 /**
  * FAIL CLOSED (Opus rounds 8 and 9): the question is not "does this look like an allergy?" (every new language and spelling slips past) but
  * "was every part of it consumed by something we understood?". If not, the whole reply is an allergy that is known and un-noted, in any language.
@@ -343,6 +364,8 @@ const _fc = (event) => ((event && event.foodChoices && typeof event.foodChoices 
 // known only "Those are all of them" is, and it claims no more than the list in front of the host.
 export const NOBODY_ALLERGY_LABEL = 'Nobody has an allergy — noted';
 export const ALL_ALLERGIES_LABEL = 'Those are all of them — noted';
+/** The key where every unnoted reply is only an access need: it opens them and notes no allergy (owner-approved wording, item 27). */
+export const ACCESS_NEEDS_LABEL = 'Access needs';
 /** The allergies the HOST has named: chips picked on the Allergies call, plus any allergy row she gave a count. The one reader (the cook's note, allergyKnown). */
 export const hostAllergyNames = (event) => {
   const host = (event && event.dietCounts && typeof event.dietCounts === 'object') ? event.dietCounts : {};
@@ -375,6 +398,50 @@ export function dietCountsFor(event) {
     merged[k] = ALLERGY_TAGS.includes(k) ? Math.max(Number(v) || 0, merged[k] || 0) : Number(v) || 0;
   }
   return merged;
+}
+
+// ─── WHAT A VENDOR IS TOLD BEYOND THE FIXED LIST (audit 12/19, G9 follow-up) ─
+// An allergy the list cannot name, celiac, and the host's own ticks, as brief keys beside the DIET_TAGS. NO TYPED WORDS LEAVE
+// (independent review, 12/29/2026): an unlisted allergy is a count and "ask the host"; only the app's own words are named.
+// TWIN: backend/app/outward.py brief_allergy_extras (same fixture: briefAllergies.fixture.json).
+export const BRIEF_OTHER = 'Other allergy: ';
+export const BRIEF_HOST = 'Host allergy: ';
+export const BRIEF_ASK = BRIEF_OTHER + '?allergy';
+export const BRIEF_NOTE = BRIEF_OTHER + '?note';
+/** Typed counts the app cannot read and that say no allergy ("Mustard" alone): [key, count]. */
+export const hostFoodNotes = (event) => Object.entries((event && event.dietCounts) || {}).filter(([k, v]) => {
+  const w = normFull(k);
+  return !DIET_TAGS.includes(k) && Number(v) > 0 && !(allergyWordsIn(w) || namesAllergy(w)) && !/^(celiac|coeliac)$/.test(w)
+    && (dairyCtx(k) || !wholeUnderstood(k));
+});
+export function briefAllergyExtras(event) {
+  const out = {};
+  const add = (k, n = 1) => { out[k] = (out[k] || 0) + n; };
+  const declared = declaredAllergens(event);
+  for (const g of (Array.isArray(event && event.guests) ? event.guests : [])) {
+    if (!g || /^n/i.test(String(g.rsvp || ''))) continue;
+    for (const p of personNeeds(g)) for (const name of new Set(p.otherAllergies.map(otherAllergyName))) {   // a chip and the note repeating it are one
+      if (name === otherAllergyName(CELIAC_TAG)) { add(CELIAC_TAG); continue; }
+      const parts = splitList(name, /[,;/\n]/);
+      if (isDenial(name) || (!declared.has(name) && parts.every((x) => declared.has(x)))) continue;   // said once, by the entry itself
+      add(declared.has(name) || saysAllergy(name) ? BRIEF_ASK : BRIEF_NOTE);
+    }
+  }
+  const counts = dietCountsFor(event);
+  for (const [k, v] of Object.entries((event && event.dietCounts) || {})) {
+    const w = normFull(k);
+    if (DIET_TAGS.includes(k) || !(Number(v) > 0)) continue;
+    if (allergyWordsIn(w) || namesAllergy(w)) add(BRIEF_ASK, Math.floor(Number(v)));
+  }
+  for (const [, v] of hostFoodNotes(event)) add(BRIEF_NOTE, Math.floor(Number(v)));   // hostAllergyNames' rule
+  if (!(event && event.allergiesAskAgain)) {
+    for (const c of allergyChoicesOf(event)) {
+      if (counts[c] > 0) continue;
+      if (ALLERGY_OPTIONS.includes(c) || DIET_TAGS.includes(c)) out[BRIEF_HOST + c] = 1;
+      else add(BRIEF_ASK);
+    }
+  }
+  return out;
 }
 
 // ─── A NEED REPORTED AFTER NOTING REOPENS IT (owner, 12/6/2026) ──────────────
@@ -524,7 +591,7 @@ export function mealTally(event) {
   const add = (m) => { counts[m] = (counts[m] || 0) + 1; };
   // A guest with no pick eats the standard meal (lib/guestMeal, owner 12/15/2026), so the meals add up to the
   // people: each guest, and each named plus-one. Nobody is "unanswered".
-  gs.forEach((g) => { if (!g) return; add(guestMeal(g)); if (String(g.plusOne || '').trim()) add(plusOneMeal(g)); });
+  gs.forEach((g) => { if (!g) return; add(guestMeal(g)); if (plusOneCount(g)) add(plusOneMeal(g)); });
   const answered = Object.values(counts).reduce((a, b) => a + b, 0);
   return { counts, answered, unanswered: 0 };
 }

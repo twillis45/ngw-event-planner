@@ -50,14 +50,14 @@ const ask = async (page, q) => {
   return sheetText(page);
 };
 
-test('roster, 40 planned, 6 named: Board, Money, Guests, and Ask all size for 40', async ({ page }) => {
+test('roster, 40 planned, 6 named: Board, Guests and Ask plan for 40; Money and the food size to its 34–42', async ({ page }) => {
   await seed(page, EV({}));
   // Board — the Guests tile's number.
   await expect.poll(() => page.locator('.tile-b .t-num').first().innerText(), { timeout: 20000 }).toBe('40');
 
   await openSection(page, 'Your money');
   const money = await sheetText(page);
-  expect(money).toMatch(/sized for 40 guests/);
+  expect(money).toMatch(/sized for 34–42 guests/);   // the typed 40's own range, as with no names (batch 2 item 23, owner 12/29/2026)
   expect(money).not.toMatch(/sized for 2–5/);
 
   await openSection(page, 'Guests');
@@ -68,7 +68,7 @@ test('roster, 40 planned, 6 named: Board, Money, Guests, and Ask all size for 40
   await openSection(page, 'Ask No Guesswork');
   // The answer now names the line it reads and says it mid-sentence ("For catering, your plan calls for 40 guests — sized for 40 guests.",
   // 8f4c6a51a, 12/11/2026: Ask reads a named list line), so the phrase is lower-case.
-  expect(await ask(page, 'How much food do I need?')).toMatch(/sized for 40 guests/);
+  expect(await ask(page, 'How much food do I need?')).toMatch(/sized for 42 guests/);   // food is bought to the top of that range, as with no names (item 23)
   const howMany = await ask(page, 'How many guests are coming?');
   expect(howMany).toMatch(/planning around 40/);
   expect(howMany).not.toMatch(/2–5/);

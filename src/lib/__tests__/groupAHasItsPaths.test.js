@@ -92,10 +92,14 @@ describe('people you’re hiring', () => {
     const ev0 = { ...PARTY, venue: 'The Grange Hall', vendors: [] };
     const cat = cats.find((c) => coiNextAction({ id: 'z', name: 'Z', category: c, status: 'Booked' }, ev0, 'Z'));
     expect(cat).toBeTruthy();
-    const ev = { ...ev0, vendors: [{ id: 'k', name: 'Hearth Kitchen', category: cat, status: 'Booked' }], briefSharedVendorIds: ['k'] };
+    const ev = { ...ev0, vendors: [{ id: 'k', name: 'Hearth Kitchen', category: cat, status: 'Booked', coiStatus: 'required' }], briefSharedVendorIds: ['k'] };
     const p = partPath(VENDORS_PART, vendorsPathState(ev));
     expect(p.current).toBe('paperwork');
     expect(p.action).toEqual({ step: 'paperwork', kind: 'paperwork', label: 'Get Hearth Kitchen’s insurance', id: 'k', section: 'coi' });
+    // Only recommended (nothing recorded): no step is held on it (batch 2 item 21).
+    const only = partPath(VENDORS_PART, vendorsPathState({ ...ev, vendors: [{ id: 'k', name: 'Hearth Kitchen', category: cat, status: 'Booked' }] }));
+    expect(only.current).not.toBe('paperwork');
+    expect(only.action && only.action.kind).not.toBe('paperwork');
   });
 
   test('all locked in, paid, insured and sent: every step done and no button', () => {

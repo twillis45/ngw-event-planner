@@ -15,6 +15,7 @@
 // Unticking a line takes its figure back out. PURE.
 
 import { settleClaim } from './statusBasis';
+import { MONEY_HINT, typedMoney } from './vendorMoney';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const mid = (lo, hi) => {
@@ -45,7 +46,7 @@ export function shoppingLineIsFirm(it, event) {
 /**
  * @param {object} event  the plan (reads foodGot, foodReal)
  * @param {object} plan   playbookFoodPlan(event, …) — the SAME list the sheet renders
- * @returns {{ food, drinks, supplies, total, firm, estimated, toBuy, bought, listed, listTotal }}
+ * @returns {{ food, drinks, supplies, total, firm, estimated, toBuy, bought, listed, listTotal, paid }}
  *   food/drinks/supplies: { total, firm }. `food` is every non-Supplies line
  *   (drinks included), the convention hostSpending's Catering row splits.
  *   `toBuy` is the figure for lines not yet ticked, the bar's "to go".
@@ -57,6 +58,9 @@ export function shoppingSpent(event, plan, opts) {
   const zero = () => ({ total: 0, firm: 0 });
   const out = { food: zero(), drinks: zero(), supplies: zero(), toBuy: 0, bought: 0 };
   const left = { food: 0, drinks: 0, supplies: 0 };
+  // PAID IN FULL, by Your money's three rows (owner, 12/29/2026): every counted line of the row is ticked at her own figure.
+  const lineCount = { food: 0, drinks: 0, supplies: 0 };
+  const paidCount = { food: 0, drinks: 0, supplies: 0 };
   const list = plan && Array.isArray(plan.list) ? plan.list : [];
   const got = (event && event.foodGot && typeof event.foodGot === 'object') ? event.foodGot : {};
   for (const it of list) {
@@ -64,6 +68,9 @@ export function shoppingSpent(event, plan, opts) {
     if (it.excludeFromFoodTotal) continue; // the crab order is tracked on its own (crabBought)
     if (it.friendBrings || it.broughtByCommunity) continue; // someone else's dish, not her money (hostBuysLine)
     const c = shoppingLineCost(it, storeTotals);
+    const row = it.group === 'Supplies' ? 'supplies' : it.cat === 'beverage' ? 'drinks' : 'food';
+    lineCount[row] += 1;
+    if (got[it.id] && shoppingLineIsFirm(it, event)) paidCount[row] += 1;
     if (!got[it.id]) {
       out.toBuy += c;
       if (it.group === 'Supplies') left.supplies += c;
@@ -85,7 +92,8 @@ export function shoppingSpent(event, plan, opts) {
   // `listed`: the whole list's figure by group, bought and still to buy, the
   // forecast Your money's expected reads (owner ruling 12/2/2026).
   const listed = { food: cents(out.food.total + left.food), drinks: cents(out.drinks.total + left.drinks), supplies: cents(out.supplies.total + left.supplies) };
-  return { ...out, toBuy: cents(out.toBuy), total, firm, estimated: cents(total - firm), listed, listTotal: cents(listed.food + listed.supplies) };
+  const paid = Object.fromEntries(Object.keys(lineCount).map((k) => [k, lineCount[k] > 0 && paidCount[k] === lineCount[k]]));
+  return { ...out, toBuy: cents(out.toBuy), total, firm, estimated: cents(total - firm), listed, listTotal: cents(listed.food + listed.supplies), paid };
 }
 
 // A line the receipt can be shared across: ticked, hers to buy, priced, and
@@ -98,7 +106,8 @@ const splittable = (it, event, got) => !!(it && !it.skipped && got[it.id] && !it
 const typedOnReceipt = (it, event, got) => !!(it && !it.skipped && got[it.id] && !it.friendBrings && !it.broughtByCommunity
   && !it.excludeFromFoodTotal && shoppingLineIsFirm(it, event) && shoppingLineCost(it) > 0);
 const dollars = (c) => '$' + (c % 100 === 0 ? String(c / 100) : (c / 100).toFixed(2));
-const toCents = (v) => Math.round(Number(String(v == null ? '' : v).replace(/[$,\s]/g, '')) * 100);
+// NaN when the amount is not clear (lib/vendorMoney typedMoney).
+const toCents = (v) => { const n = typedMoney(v); return n === null ? NaN : Math.round(Number(n) * 100); };
 
 // ── A RECEIPT IS KEPT (owner designs R1–R4 and R6, 12/5/2026; solo host) ──────
 // event.foodReceipts [{ id, store, at, total, notForParty, lineIds }]: one entry
@@ -167,6 +176,21 @@ export function paidEdit(event, it, amount) {
   };
 }
 
+/** Put one line back the way `before` held it: the box saved a half-typed price on a pause, and what she finished typing was refused. */
+export function restoreLinePatch(before, current, id) {
+  const patch = {};
+  const put = (k, entries) => {
+    const was = (before && before[k]) || {};
+    const now = { ...((current && current[k]) || {}) };
+    entries.forEach((e) => { if (e in was) now[e] = was[e]; else delete now[e]; });
+    patch[k] = now;
+  };
+  ['foodLocked', 'foodReal', 'foodPaidFrom', 'foodGot', 'foodPaidQty'].forEach((k) => put(k, [id]));
+  put('statusBasis', ['shopLocked:' + id, 'shopGot:' + id]);
+  if (before && before.paidConflicts && before.paidConflicts[id] !== undefined) put('paidConflicts', [id]);
+  return patch;
+}
+
 // Several of her words in one patch, each stored with what it rests on (lib/statusBasis settleClaim).
 const claims = (ev, list) => list.reduce((out, [fact, value]) => ({ ...out, ...settleClaim({ ...ev, ...out }, fact, value, 'host_claim') }), {});
 
@@ -226,6 +250,7 @@ export function receiptSplit(event, plan, amount, opts) {
   const base = { typed: typedC / 100, kept: kept.map((it) => it.id), total: total > 0 ? total / 100 : 0, notForParty: notC / 100, forParty: forC > 0 ? forC / 100 : 0 };
   const none = (extra) => ({ ids: [], patch: { foodLocked: locked, foodReal: real, foodPaidFrom: from }, ...base, ...extra });
   if (!lines.length) return none({ empty: true });
+  if (Number.isNaN(total) || typedMoney(o.notForParty) === null) return none({ refused: MONEY_HINT, total: 0, notForParty: 0, forParty: 0 });
   if (!(total > 0)) return none();
   if (forC <= 0) {
     return none({ refused: `${dollars(notC)} not for the party is the whole receipt${notC > total ? ' and more' : ''}, which leaves nothing for the party. Check the amounts.` });

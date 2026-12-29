@@ -21,16 +21,15 @@
 # the deploy — not in this code. Without these tests, a failed live run has two
 # suspects and no way to separate them.
 #
-# ── THE SPOOF WINDOW, PINNED RATHER THAN ASSUMED ────────────────────────────
+# ── NO SECRET, NO WRITE (audit 12/19, BG3) ──────────────────────────────────
 #
-# With no RESEND_WEBHOOK_SECRET set, the handler accepts any caller — its own
-# docstring says so. That is a real, deliberate dev-mode gap, and the last test
-# here pins it so it is a KNOWN state with a failing test the day someone
-# believes production is protected without setting the secret.
+# An unset RESEND_WEBHOOK_SECRET used to mean "accept anyone". It now refuses
+# every delivery, and a signed one older than five minutes is refused too.
 import base64
 import hashlib
 import hmac
 import json
+import time
 
 import pytest
 
@@ -40,6 +39,7 @@ import app.main as M
 # ── helpers ─────────────────────────────────────────────────────────────────
 
 SECRET = "whsec_" + base64.b64encode(b"a-test-signing-secret-32-bytes!!").decode()
+NOW = str(int(time.time()))
 
 
 def _sign(body: bytes, svix_id: str, ts: str, secret: str) -> str:
@@ -136,8 +136,8 @@ def test_premise_the_status_map_is_exactly_this():
 
 def test_a_correctly_signed_delivered_event_is_accepted_and_written(monkeypatch):
     body = _payload("email.delivered")
-    sig = _sign(body, "msg_1", "1700000000", SECRET)
-    req = _Req(body, {"svix-id": "msg_1", "svix-timestamp": "1700000000", "svix-signature": sig})
+    sig = _sign(body, "msg_1", NOW, SECRET)
+    req = _Req(body, {"svix-id": "msg_1", "svix-timestamp": NOW, "svix-signature": sig})
     seen = []
     out = _call(monkeypatch, req, secret=SECRET, capture=seen)
     assert out == {"ok": True}
@@ -154,7 +154,7 @@ def test_A_FORGED_SIGNATURE_IS_REJECTED_WITH_401(monkeypatch):
     # product makes to a host about a real vendor — forging it is the one thing
     # that must not be possible once a secret is set.
     body = _payload("email.delivered")
-    req = _Req(body, {"svix-id": "msg_1", "svix-timestamp": "1700000000",
+    req = _Req(body, {"svix-id": "msg_1", "svix-timestamp": NOW,
                       "svix-signature": "v1,bm90LXRoZS1yaWdodC1zaWduYXR1cmU="})
     seen = []
     out = _call(monkeypatch, req, secret=SECRET, capture=seen)
@@ -180,9 +180,9 @@ def test_the_signature_covers_the_BODY_not_just_the_headers(monkeypatch):
     # an attacker could keep a captured signature and swap the payload — turning
     # a real "bounced" callback into a forged "delivered".
     signed_body = _payload("email.bounced")
-    sig = _sign(signed_body, "msg_1", "1700000000", SECRET)
+    sig = _sign(signed_body, "msg_1", NOW, SECRET)
     tampered = _payload("email.delivered")
-    req = _Req(tampered, {"svix-id": "msg_1", "svix-timestamp": "1700000000", "svix-signature": sig})
+    req = _Req(tampered, {"svix-id": "msg_1", "svix-timestamp": NOW, "svix-signature": sig})
     seen = []
     out = _call(monkeypatch, req, secret=SECRET, capture=seen)
     assert getattr(out, "status_code", None) == 401
@@ -198,8 +198,8 @@ def test_an_event_it_does_not_map_is_ignored_quietly(monkeypatch, event_type):
     # `email.opened` and `email.clicked` ARE mapped, which this test asserted
     # the wrong way round on its first run.)
     body = _payload(event_type)
-    sig = _sign(body, "m", "1", SECRET)
-    req = _Req(body, {"svix-id": "m", "svix-timestamp": "1", "svix-signature": sig})
+    sig = _sign(body, "m", NOW, SECRET)
+    req = _Req(body, {"svix-id": "m", "svix-timestamp": NOW, "svix-signature": sig})
     seen = []
     assert _call(monkeypatch, req, secret=SECRET, capture=seen) == {"ok": True}
     assert seen == []
@@ -209,8 +209,8 @@ def test_a_mapped_event_with_no_email_id_writes_nothing(monkeypatch):
     # The row is found BY resend_id. Without one there is no row to key on, and
     # the update's WHERE clause would match nothing at best.
     body = json.dumps({"type": "email.delivered", "data": {}}).encode()
-    sig = _sign(body, "m", "1", SECRET)
-    req = _Req(body, {"svix-id": "m", "svix-timestamp": "1", "svix-signature": sig})
+    sig = _sign(body, "m", NOW, SECRET)
+    req = _Req(body, {"svix-id": "m", "svix-timestamp": NOW, "svix-signature": sig})
     seen = []
     assert _call(monkeypatch, req, secret=SECRET, capture=seen) == {"ok": True}
     assert seen == []
@@ -218,8 +218,8 @@ def test_a_mapped_event_with_no_email_id_writes_nothing(monkeypatch):
 
 def test_a_body_that_is_not_json_does_not_raise(monkeypatch):
     body = b"<html>not json</html>"
-    sig = _sign(body, "m", "1", SECRET)
-    req = _Req(body, {"svix-id": "m", "svix-timestamp": "1", "svix-signature": sig})
+    sig = _sign(body, "m", NOW, SECRET)
+    req = _Req(body, {"svix-id": "m", "svix-timestamp": NOW, "svix-signature": sig})
     assert _call(monkeypatch, req, secret=SECRET) == {"ok": True}
 
 
@@ -227,8 +227,8 @@ def test_it_also_accepts_the_id_field_resend_sends_on_some_events(monkeypatch):
     # The handler reads `email_id` OR `id`. Both appear in Resend's payloads
     # depending on the event, and getting this wrong silently drops updates.
     body = json.dumps({"type": "email.bounced", "data": {"id": "re_xyz"}}).encode()
-    sig = _sign(body, "m", "1", SECRET)
-    req = _Req(body, {"svix-id": "m", "svix-timestamp": "1", "svix-signature": sig})
+    sig = _sign(body, "m", NOW, SECRET)
+    req = _Req(body, {"svix-id": "m", "svix-timestamp": NOW, "svix-signature": sig})
     seen = []
     _call(monkeypatch, req, secret=SECRET, capture=seen)
     assert len(seen) == 1
@@ -236,21 +236,23 @@ def test_it_also_accepts_the_id_field_resend_sends_on_some_events(monkeypatch):
     assert seen[0]["args"][1] == "re_xyz"
 
 
-# ── the documented dev-mode gap, pinned so nobody assumes it away ───────────
+# ── no secret, and old deliveries ──────────────────────────────────────────
 
-def test_WITHOUT_A_SECRET_ANY_CALLER_CAN_WRITE_DELIVERED(monkeypatch):
-    # This is NOT an endorsement — it is the gap, recorded. With no
-    # RESEND_WEBHOOK_SECRET the handler accepts an unsigned request and writes
-    # the status, which means anyone who learns a resend_id can mark a message
-    # delivered. The handler logs a warning when it takes this path.
-    #
-    # It is here so that "is production protected?" has a test-shaped answer
-    # rather than a belief: the secret must be set on the deployment, and
-    # `scripts/validate-production-config.mjs` is where that is enforced.
+@pytest.mark.parametrize("signed", [False, True])
+def test_without_a_secret_nothing_is_written(monkeypatch, signed):
     body = _payload("email.delivered")
-    req = _Req(body, {})            # no signature headers at all
+    headers = {"svix-id": "m", "svix-timestamp": NOW, "svix-signature": _sign(body, "m", NOW, SECRET)} if signed else {}
     seen = []
-    out = _call(monkeypatch, req, secret=None, capture=seen)
-    assert out == {"ok": True}
-    assert len(seen) == 1, "documented dev-mode behaviour — accepted unsigned"
-    assert seen[0]["args"][0] == "email-delivered"
+    out = _call(monkeypatch, _Req(body, headers), secret=None, capture=seen)
+    assert getattr(out, "status_code", None) == 401
+    assert seen == []
+
+
+@pytest.mark.parametrize("ts", [str(int(NOW) - 3600), str(int(NOW) + 3600), "1", "", "soon"])
+def test_a_correctly_signed_delivery_from_another_time_is_refused(monkeypatch, ts):
+    body = _payload("email.delivered")
+    req = _Req(body, {"svix-id": "m", "svix-timestamp": ts, "svix-signature": _sign(body, "m", ts, SECRET)})
+    seen = []
+    out = _call(monkeypatch, req, secret=SECRET, capture=seen)
+    assert getattr(out, "status_code", None) == 401
+    assert seen == []

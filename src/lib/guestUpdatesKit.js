@@ -28,7 +28,7 @@ export const updatesRoom = (limits) => {
 };
 export const updatesReachLine = (emailN) => (emailN > 0
   ? `It shows on every guest’s invite, and the ${guests(emailN)} who asked for email ${gets(emailN)} it by email.`
-  : 'It shows on every guest’s invite. No guest has asked for email yet, so nobody is emailed.');
+  : 'It shows on every guest’s invite. Nobody will be emailed.');
 export const updatesLimitLine = (limits, eventLeft) => (eventLeft === 0
   ? `You’ve posted the most updates this event allows (${limits.per_event}).`
   : `You’ve posted ${limits.per_day} updates in the last day — you can post again tomorrow.`);
@@ -59,7 +59,7 @@ export const inboxWhy = (reason, what) => (reason === 'signed-out'
   : `Couldn’t load ${what} — check your connection and reopen this list.`);
 export const replyHintLine = (thread) => {
   const f = firstName(thread && thread.guest_name);
-  return thread && thread.email_notices ? `It shows on ${f}’s invite, and ${f} gets it by email.` : `It shows on ${f}’s invite. ${f} didn’t ask for email.`;
+  return thread && thread.email_notices ? `It shows on ${f}’s invite, and ${f} gets it by email.` : `It shows on ${f}’s invite. ${f} won’t get an email.`;
 };
 export const replySentLine = (thread) => {
   const f = firstName(thread && thread.guest_name);
