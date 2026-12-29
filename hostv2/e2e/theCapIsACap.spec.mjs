@@ -62,7 +62,7 @@ test('a kept row that already has its facts is not read again', async ({ page })
 
   // Seven arrived with a name, sleeps and amenities. One did not, and it is the
   // only row with anything left to look up.
-  await expect(page.getByText(/untick down to 8 or fewer/i)).toHaveCount(0);
+  await expect(page.getByText(/leave out enough to get down to 8 or fewer/i)).toHaveCount(0);
 
   await add.click();
   await expect(page.locator('.lc-card-name').first()).toBeVisible({ timeout: 60_000 });

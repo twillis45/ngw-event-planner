@@ -1414,8 +1414,8 @@ function Looking({ event, patch }) {
   if (staged) return (
     <Panel label="FROM THE PAGE YOU PASTED">
       <p className="lc-body">
-        {staged.cands.length} found, best fit for this party first. Untick anything
-        you were not really considering.
+        {staged.cands.length} found, best fit for this party first. Tap any place
+        you don’t want to leave it out.
       </p>
       {/* ── SAY WHAT UNTICKING IS FOR ──────────────────────────────────────
           Driven against production 2026-09-30: a real Airbnb search staged
@@ -1460,7 +1460,7 @@ function Looking({ event, patch }) {
         <p className="lc-note">
           Keeping {staged.pick.size}, and {staged.cands.filter((c) => staged.pick.has(c._k) && needsLookup(c)).length} of
           them still need reading. I read up to {UNFURL_MAX} for sleeps, price
-          and amenities — untick down to {UNFURL_MAX} or fewer of those and you
+          and amenities — leave out enough to get down to {UNFURL_MAX} or fewer of those and you
           get those facts for the ones you keep.
         </p>
       )}

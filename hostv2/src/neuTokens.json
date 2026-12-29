@@ -155,6 +155,10 @@
       "shLightIn": "#FFFFFF"
     }
   },
+  "focusEdge": {
+    "$use": "The light ring's 1px outer edge (owner 12/28/2026; focusRingEdge.js): a key of color.light. Dark has none.",
+    "light": "accentInk"
+  },
   "shadow": {
     "raise": "7px 7px 14px {shDark}, -7px -7px 14px {shLight}",
     "raiseSm": "4px 4px 9px {shDark}, -4px -4px 9px {shLight}",

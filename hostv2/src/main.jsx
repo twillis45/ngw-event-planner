@@ -30,6 +30,7 @@ import { registerOfflineShell } from './offline/register';
 import { watchLayoutViewport } from './layoutViewport.js';
 import { watchKeyboardSight } from './keyboardSight.js';
 import './neuScreenName.js';
+import { watchFocusRingEdge } from './focusRingEdge.js';
 
 // A VENDOR IS NEVER GIVEN A WORKER. That was true by redirect (a synchronous
 // replace() pre-empted the `load` listener below); now that the brief renders
@@ -95,6 +96,7 @@ fitPhone();
 try { watchLayoutViewport(); } catch (_) { /* never block boot */ }
 // The field being typed in stays above the keyboard, on every page this file mounts; see keyboardSight.js.
 try { watchKeyboardSight(); } catch (_) { /* never block boot */ }
+try { watchFocusRingEdge(); } catch (_) { /* never block boot */ }
 
 // ?rsvp=CODE is the PUBLIC self-RSVP invite (same mechanic as the original
 // app) — guests get the invite page, never the host shell.

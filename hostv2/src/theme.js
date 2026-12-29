@@ -595,6 +595,8 @@ export function applyStudioMatte(override) {
   // Focus rings draw in the focus token itself: ONE colour, the accent blue in both themes (owner 12/28/2026).
   // (Light's old #087FFF ring measured 2.56 to 3.0 on the lit key, dock tab, tokens, Search and Mark all, 12/12.)
   set('--neu-c-focus-ring', NEU.focus);
+  // Light only: the 1px edge just outside the ring (focusRingEdge.js draws it; owner 12/28/2026).
+  { const edge = NEU_TOKENS.focusEdge[isLight ? 'light' : 'dark']; if (edge) set('--neu-c-focus-edge', NEU[edge]); else r.removeProperty('--neu-c-focus-edge'); }
   set('--neu-c-accent-40', `rgba(${NEU.accentRgb},.4)`);
   set('--neu-c-accent-80', `rgba(${NEU.accentRgb},.8)`);
   set('--neu-c-accent-30', `rgba(${NEU.accentRgb},.3)`);

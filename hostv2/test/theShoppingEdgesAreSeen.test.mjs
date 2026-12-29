@@ -15,7 +15,9 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
 describe('shopping focus and selected edges are seen in both themes', () => {
   for (const theme of ['dark', 'light']) {
     it(`${theme} focus clears 3:1 on the page and on a well`, () => {
-      for (const g of ['page', 'well']) expect(ratio(TOK[theme].focus, TOK[theme][g])).toBeGreaterThanOrEqual(3);
+      // what is seen: the ring's 1px outer edge where the theme has one (light; owner 12/28/2026, focusRingEdge.js), else the ring
+      const { focusEdge } = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'neuTokens.json'), 'utf8'));
+      for (const g of ['page', 'well']) expect(ratio(TOK[theme][focusEdge?.[theme] || 'focus'], TOK[theme][g])).toBeGreaterThanOrEqual(3);
     });
   }
   it('every focus ring and selected edge rule in neu-shop.css uses var(--neu-c-focus) and no other color', () => {

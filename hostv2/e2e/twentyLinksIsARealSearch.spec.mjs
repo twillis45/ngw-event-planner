@@ -100,7 +100,7 @@ test('a whole search is read, so the rows can be told apart', async ({ page }) =
 
   // And the over-cap notice is gone: it exists to tell a host to untick down to
   // what can be read, and there is nothing left to untick down to.
-  await expect(page.getByText(/untick down to 8 or fewer/i)).toHaveCount(0);
+  await expect(page.getByText(/leave out enough to get down to 8 or fewer/i)).toHaveCount(0);
   // Nothing says "nothing read from this link" either, because something was.
   await expect(page.getByText(/nothing read from this link/i)).toHaveCount(0);
 
