@@ -16,6 +16,7 @@ const MAX_OBS = 8;          // keep only the last N observations per rollup
 const STALE_MONTHS = 18;    // observations older than this stop counting toward confidence
 const ATTENDANCE_CLAMP = 0.25; // P4 R1 — attendance memory may move the plan-to count at most ±25%
 
+import { guestCountIsConfirmed } from './guestCountFor';
 export const CONFIDENCE = { NONE: 'None', LOW: 'Low', MEDIUM: 'Medium', HIGH: 'High' };
 export const STABILITY  = { NONE: 'None', LOW: 'Low', MEDIUM: 'Medium', HIGH: 'High' };
 
@@ -342,6 +343,7 @@ export function attendanceAdjustment(profile, event, asOf) {
   };
   if (!planned) return base;
   if (ev.intelAttendanceReverted) return base;           // host kept their own number for this event
+  if (!guestCountIsConfirmed(ev)) return base;           // a typical count is not one she gave (audit G5)
   if (!r.applicable || num(r.ratio) == null) return base; // gate: Medium+ confidence AND stability
 
   const lo = 1 - ATTENDANCE_CLAMP, hi = 1 + ATTENDANCE_CLAMP;

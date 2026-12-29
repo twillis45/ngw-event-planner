@@ -20,7 +20,7 @@ import { formatPhoneUS, cleanEmail, phoneProblem, emailProblem } from '@app/lib/
 import { guestMeal } from '@app/lib/guestMeal';
 import { guestToldMap, isTold } from '@app/lib/guestTold';
 import { detectCoupleNames } from '@app/lib/guestSplit';
-import { guestCountFor } from '@app/lib/guestCountFor';
+import { SOURCE_PLAYBOOK_TYPICAL, typicalCountLine, guestCountFor } from '@app/lib/guestCountFor';
 import { confirmedRsvpCovers } from '@app/lib/confirmedCovers';
 import { rsvpState } from '@app/lib/rsvp';
 import { guestTally, openSeats, rosterPeople } from '@app/lib/guestTally';
@@ -136,6 +136,7 @@ export function QuestionCard({ k, ev, count, setCount, save }) {
   if (k === 'count') return (<>
     <h2 className="gk-q">About how many are coming?</h2>
     <div className="grp"><Stepper value={count} onChange={setCount} label="guests" /></div>
+    {guestCountFor(ev).source === SOURCE_PLAYBOOK_TYPICAL && <p className="fine" data-count-typical>{typicalCountLine(guestCountFor(ev).count)}</p>}
     <p className="fine">A guess is fine. You can change it later.</p>
   </>);
   if (k === 'mode') return (<>

@@ -20,7 +20,7 @@ import { spanNights } from './dates';
 import { startTimeIsConfirmed } from './startTime';
 import { clockLabel12, parseStartMinutes } from './eventWhen';
 import { dateOptionsOf, datePollTally, datePollSettled } from './datePoll';
-import { tableCountBasis, guestNeedsAccessibleSeat, guestHasDietNeed } from './seatingPlan';
+import { hasSeat, tableCountBasis, guestNeedsAccessibleSeat, guestHasDietNeed } from './seatingPlan';
 import { borrowedList } from './borrowedList';
 import { bringRows } from './bringRows';
 import { helperPeople, confirmHelpersKey, helperNoun } from './helperResponsibility';
@@ -230,7 +230,7 @@ export function seatingPathState(ev, plan) {
     seated: Number(t.seated) || 0,
     unseated: Number(t.unassigned) || 0,
     canSpread: (p.unassigned || []).some((g) => g && g.group),
-    needs: { total: needy.length, placed: needy.filter((g) => !!g.table).length },
+    needs: { total: needy.length, placed: needy.filter((g) => hasSeat(g, Number(p.tableCount) || 0)).length },
   };
 }
 

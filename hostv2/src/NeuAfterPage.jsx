@@ -9,7 +9,7 @@
 // third (owner ruling Q4, lib/afterPart): this page SHOWS the canvas order and keeps the app's done rules.
 // Every step is a module-level component (not one made inside a render): an input's focus must survive the page
 // re-rendering on a save (#417, the gift amount that was never stored).
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Glyph } from './glyphs';
 import AfterGuestLines from './AfterGuestLines.jsx';
 import { NeuVenueKick } from './NeuVenuePage.jsx';
@@ -227,8 +227,10 @@ function ThanksStep({ event, fmt, writeGuest, writeGuests, setSheet, toast }) {
   const [markedAll, setMarkedAll] = useState(false);
   const all = (event.guests || []).map((g, i) => ({ g, i })).filter((x) => named(x.g));
   const yes = all.filter((x) => x.g.rsvp === 'Yes');
-  const unthanked = yes.filter((x) => x.g.thankYouSent !== true);
-  const thanked = yes.length - unthanked.length;
+  // A guest she skipped stays skipped: not in Mark all's count or its write (audit DL11, 12/29/2026).
+  const unthanked = yes.filter((x) => x.g.thankYouSent !== true && x.g.thankYouSkipped !== true);
+  const thanked = yes.filter((x) => x.g.thankYouSent === true).length;
+  const skipped = yes.length - thanked - unthanked.length;
   if (!all.length) {
     return (
       <Hero title="Write the thank-yous." sub="One note for everyone, written from your plan.">
@@ -271,7 +273,7 @@ function ThanksStep({ event, fmt, writeGuest, writeGuests, setSheet, toast }) {
             setMarkedAll(true);
             writeGuests(unthanked.map((x) => x.i), { thankYouSent: true }, 'Marked ' + unthanked.length + ' thanked.');
           }}>
-          {unthanked.length < 2 ? 'All ' + yes.length + ' thanked' : 'Mark all ' + unthanked.length + ' thanked'}
+          {unthanked.length >= 2 ? 'Mark all ' + unthanked.length + ' thanked' : skipped ? thanked + ' thanked · ' + skipped + ' skipped' : 'All ' + yes.length + ' thanked'}
         </button>
       ) : null}
       {away.length > 0 ? (
@@ -357,7 +359,7 @@ function DonePlate({ s }) {
       <span className="neu-af-donemark" aria-hidden="true"><Glyph name="tick" tone="ok" size={MARK} /></span>
       <p>
         <b>That’s everyone.</b>
-        <span>{'Every yes has a thank-you.' + (s.actual != null ? ' ' + s.actual + ' came.' : '') + (s.recapLive ? ' The recap is on your invite link.' : '')}</span>
+        <span>{(s.thanked < s.yes ? 'Every yes is thanked or skipped.' : 'Every yes has a thank-you.') + (s.actual != null ? ' ' + s.actual + ' came.' : '') + (s.recapLive ? ' The recap is on your invite link.' : '')}</span>
       </p>
     </div>
   );
@@ -487,13 +489,15 @@ export default function NeuAfterPage(p) {
   // TWO PANES (canvas BX-after, 1440 and 1180): the steps on the left, the one you are on on the right. All done shows the
   // last step on the right (the lesson, canvas AF5) beside the all-done plate (AF6); a tap on a row changes the right plate.
   const shown = cur === 'done' ? (steps[steps.length - 1] || {}).k : cur;
-  const stepEl = (k) => (<>
+  // The one copy of the steps, for every layout, keyed by the plan: a count half typed or "All thanked" belongs to the event it
+  // was made on (audit DL5).
+  const stepEl = (k) => (<Fragment key={event.id}>
     {k === 'turnout' && <TurnoutStep s={s} planned={guests || 0} record={recordTurnout} />}
     {k === 'thanks' && <ThanksStep event={event} fmt={fmt} writeGuest={writeGuest} writeGuests={writeGuests} setSheet={setSheet} toast={toast} />}
     {k === 'recap' && <RecapStep event={event} profile={profile} isPast={isPast} patchEvent={patchEvent}
       recapDraft={recapDraft} setRecapDraft={setRecapDraft} albumDraft={albumDraft} setAlbumDraft={setAlbumDraft} />}
     {k === 'lesson' && <LessonStep event={event} lessonDraft={lessonDraft} setLessonDraft={setLessonDraft} saveLesson={saveLesson} />}
-  </>);
+  </Fragment>);
   if (wide && cur !== 'none') {
     return (
       <section className="neu-af" role="main" data-after-page data-after-neu data-after-wide data-after-step={cur} data-after-shown={shown} data-after-all={!open ? '' : undefined} onClickCapture={guardTap} onFocusCapture={holdFocus}>
@@ -534,11 +538,7 @@ export default function NeuAfterPage(p) {
       <h1 className="neu-af-title">{isPast ? 'How it landed.' : 'How it’ll land.'}</h1>
       {marks.length > 0 ? <NeuVenueKick steps={marks} label={label} /> : null}
       <div className="neu-af-body" ref={bodyRef}>
-      {cur === 'turnout' && <TurnoutStep s={s} planned={guests || 0} record={recordTurnout} />}
-      {cur === 'thanks' && <ThanksStep event={event} fmt={fmt} writeGuest={writeGuest} writeGuests={writeGuests} setSheet={setSheet} toast={toast} />}
-      {cur === 'recap' && <RecapStep event={event} profile={profile} isPast={isPast} patchEvent={patchEvent}
-        recapDraft={recapDraft} setRecapDraft={setRecapDraft} albumDraft={albumDraft} setAlbumDraft={setAlbumDraft} />}
-      {cur === 'lesson' && <LessonStep event={event} lessonDraft={lessonDraft} setLessonDraft={setLessonDraft} saveLesson={saveLesson} />}
+      {stepEl(cur)}
       {cur === 'done' && <DoneStep s={s} steps={steps} setView={setView} patchEvent={patchEvent} setRecapDraft={setRecapDraft} setAlbumDraft={setAlbumDraft} />}
       {cur === 'none' && <p className="neu-af-sub">After the day: how many came, the thank-yous and gifts, a recap for guests, and one lesson for next time.</p>}
       {isPast ? <AfterGuestLines guestPhotoList={guestPhotoList} guestQuestionsWaiting={guestQuestionsWaiting} setSheet={setSheet} /> : null}

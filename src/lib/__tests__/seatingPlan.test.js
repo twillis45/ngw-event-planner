@@ -63,12 +63,12 @@ test('unassigned = confirmed with no table; seated = the rest; totals reconcile'
   expect(p.totals.seated + p.totals.unassigned).toBe(p.totals.confirmed);
 });
 
-test('occupancy uses strict table === number, exactly as the legacy grid did', () => {
-  // A string table value never rendered in the legacy grid — preserved, not "fixed".
+test('a table number stored as text is that table (audit G8 remainder, 12/29/2026)', () => {
+  // The legacy grid never drew it, so she was counted seated and shown at no table.
   const guests = [g('a', { table: 2 }), g('b', { table: '2' }), g('c', { table: 2 })];
   const p = buildSeatingPlan(ev({ guests, tables: 3 }));
-  expect(p.tables[1].count).toBe(2);
-  expect(p.tables[1].guests.map(x => x.id)).toEqual(['a', 'c']);
+  expect(p.tables[1].count).toBe(3);
+  expect(p.tables[1].guests.map(x => x.id)).toEqual(['a', 'b', 'c']);
 });
 
 // ── Per-table rollups ────────────────────────────────────────────────────────

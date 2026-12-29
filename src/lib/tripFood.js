@@ -16,6 +16,7 @@
 //     source here, so they are counted and named — never priced by invention.
 import { getPlaybook, decisionAnswered, isMenuDecision } from './playbooks';
 import { guestCountFor, guestCountIsConfirmed } from './guestCountFor';
+import { hasSeat, tableCountOf } from './seatingPlan';
 import { foodSpanNote } from './foodSpan';
 import { accessNeedsFor } from './accessNeeds';
 import { venueFor } from './venueFor';
@@ -230,7 +231,7 @@ export function dinnerParts(event) {
     try { const r = accessNeedsFor(ev).requirements.find((x) => x.kind === 'step-free'); return r ? (r.phrase || 'a step-free need') : null; } catch { return null; }
   })();
   const walkDone = (Array.isArray(ev.timeline) ? ev.timeline : []).some((t) => t && t.id === `pbt-${ev.id}-dest_t_access` && t.done);
-  const seated = (Array.isArray(ev.guests) ? ev.guests : []).some((g) => g && g.tableNum != null && g.tableNum !== '');
+  const seated = (Array.isArray(ev.guests) ? ev.guests : []).some((g) => hasSeat(g, tableCountOf(ev)));
 
   const parts = [
     { id: 'night', label: 'The night', set: night.picked, goes: 'night' },

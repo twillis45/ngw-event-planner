@@ -89,7 +89,8 @@ for (const vp of VIEWPORTS) {
     });
 
     test('2 · a token swipes right to thank and left to skip; the keyboard does the same; a tap still thanks; a vertical drag does nothing', async ({ page }) => {
-      await boot(page, vp);
+      // one yes nobody acts on: skipping the last one finishes the step and the page moves on (audit DL11 review, 12/29/2026)
+      await boot(page, vp, { ...PAST, guests: [...GUESTS, { id: 'g8', name: 'Lee Chan', rsvp: 'Yes', email: 'lee@example.com' }] });
       await toThanks(page);
       const tok = (n) => page.locator('.neu-af-tray').first().getByRole('button', { name: new RegExp('^' + n) });
       const dist = TOK.size.swipe;

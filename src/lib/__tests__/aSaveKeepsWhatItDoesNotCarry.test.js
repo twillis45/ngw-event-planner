@@ -33,7 +33,7 @@ describe('a re-imported guest keeps what the file does not carry', () => {
   });
   it('a value the file does carry still wins', () => {
     const [g] = reimport({ name: 'Ada Pine', email: 'ada@example.com', rsvp_status: 'No', table_number: '7' });
-    expect(g).toMatchObject({ rsvp: 'No', table: '7', kids: 2, giftReceived: true, thankYouSent: true });
+    expect(g).toMatchObject({ rsvp: 'No', table: 7, kids: 2, giftReceived: true, thankYouSent: true });
   });
   it('a new guest still gets every default', () => {
     const added = reimport({ name: 'Cy Reed' })[1];
