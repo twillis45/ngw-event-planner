@@ -302,5 +302,8 @@ def test_a_cohost_kept_out_of_money_cannot_see_add_or_remove_a_receipt(world, st
     else:
         world.db.roles_041 = False             # not knowable: refuse, like messaging
     assert _three_routes(world, COHOST, path) == [403, 403, 403]
+    said = keep(world, COHOST).json()["detail"]
+    assert said == ("The host keeps receipts and payments for themselves on this plan." if state == "barred"
+                    else "You don't have access to this event.")
     assert list(world.store) == [path] and len(world.db.rows) == 1
     assert _three_routes(world, MEMBER, path) == [200, 200, 200]      # the studio is never asked

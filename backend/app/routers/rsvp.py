@@ -801,6 +801,7 @@ async def _cohost_may_message(conn, event_id: str, uid) -> Optional[bool]:
     return await _cohost_may(conn, event_id, uid, "can_message")
 
 
+COHOST_NO_MONEY_DETAIL = "The host keeps receipts and payments for themselves on this plan."
 COHOST_BARRED_DETAIL = "The host keeps messaging guests for themselves on this plan."
 
 
@@ -866,8 +867,11 @@ async def _assert_event_studio_read(conn, event_id: str, principal: dict, *, mes
             "select 1 from public.event_cohosts where event_id=$1 and user_id=$2::uuid and accepted_at is not null",
             event_id, uid,
         ):
-            if money and await _cohost_may(conn, event_id, uid, "can_money") is not True:
-                raise HTTPException(status_code=403, detail="You don't have access to this event.")
+            if money:
+                may = await _cohost_may(conn, event_id, uid, "can_money")
+                if may is not True:   # None: not knowable (before 041), so nothing about the host's choice
+                    raise HTTPException(status_code=403, detail=COHOST_NO_MONEY_DETAIL if may is False
+                                        else "You don't have access to this event.")
             if not message:
                 return
             allowed = await _cohost_may_message(conn, event_id, uid)
