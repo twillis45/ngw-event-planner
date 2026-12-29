@@ -987,7 +987,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
             <button className="row gk-go" data-share-link onClick={shareLink}><span>Share the link</span>{chev}</button>
             {named > 0 && <button className="row gk-go" data-download onClick={download}><span>Download the list</span>{chev}</button>}
             <button className="row gk-go" role="switch" aria-checked={ev.hostAlerts !== false} data-alerts onClick={() => save(replyAlertsEdit(ev))}>
-              <span className="nm">Tell me when someone replies<small>By email and notifications, at most once an hour</small></span>
+              <span className="nm">Tell me when someone replies<small>By email and notifications, at most once an hour, or every 15 minutes on the day</small></span>
               <span className={'switch' + (ev.hostAlerts !== false ? ' on' : '')} aria-hidden="true" />
             </button>
           </div>)}

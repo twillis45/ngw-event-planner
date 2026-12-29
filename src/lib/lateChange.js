@@ -16,7 +16,7 @@ import { clock12 } from './clock';
 import { guestWasInvited, canBeTexted } from './inviteBatch';
 import { guestToldMap } from './guestTold';
 import { rsvpHasResponded } from './rsvp';
-import { plainText, TEXT_BACK_LINE } from './inviteMessageDraft';
+import { plainText, JUST_TEXT_BACK_LINE } from './inviteMessageDraft';
 
 const KEYS = [['day', ['date', 'endDate']], ['time', ['time']], ['place', ['place']]];
 
@@ -61,7 +61,7 @@ export function lateChangeToast(event, patch) {
   const next = { ...(event || {}), ...(patch || {}) };
   const late = lateChange(next);
   if (!late || keyOf(guestFacts(event)) === keyOf(guestFacts(next))) return '';
-  return `Your guests still have the old ${late.what}. Tell them in Updates and questions.`;
+  return `Your guests haven’t been told the new ${late.what}. Tell them in Updates and questions.`;
 }
 
 /** Who had the invite and has not said no: { text: has a phone, noPhone: the rest }. */
@@ -80,7 +80,7 @@ export function lateChangeText(event, profile) {
   const time = timePhrase(ev);
   const facts = [fmtLongSpan(ev), clock12(time) || time, placeLine(ev)].filter(Boolean).join(', ');
   const host = hostNameFor(ev, profile);
-  return plainText([`A change to ${String(ev.name || '').trim() || 'our plans'}. It’s now ${facts}.`, TEXT_BACK_LINE, host ? `— ${host}` : ''].filter(Boolean).join('\n'));
+  return plainText([`there’s a change to ${String(ev.name || '').trim() || 'our plans'}. It’s now ${facts}.`, `Can you still make it? ${JUST_TEXT_BACK_LINE}`, host ? `— ${host}` : ''].filter(Boolean).join('\n'));
 }
 
 export function isChangeTexted(event, guest) {
@@ -105,5 +105,5 @@ export function changeTextedEdit(event, guest) {
 
 /** "Everyone knows": the next change compares with the details as they are then. */
 export function allToldEdit() {
-  return { patch: { guestsToldFacts: null }, msg: 'Noted — your guests have the new details.' };
+  return { patch: { guestsToldFacts: null }, msg: 'Marked: everyone has been told.' };
 }

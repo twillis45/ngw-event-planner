@@ -22,14 +22,13 @@ export default function LockSheet({ ev, save, onDone }) {
       <div className="sheethead"><h2>{locked ? 'Locked at ' + locked : 'Lock the count'}</h2><button className="link" onClick={onDone}>Done</button></div>
       {locked ? (<>
         <p className="qhelp">Food and seats size to {locked}. Reopen it if more replies come in.</p>
-        <div className="grp"><button className="row gk-go" data-reopen onClick={() => pick(reopenCountEdit())}>Reopen the count</button></div>
+        <div className="grp"><button className="row gk-go" data-reopen onClick={() => pick(reopenCountEdit(ev))}>Reopen the count</button></div>
       </>) : (<>
         <p className="qhelp">{guestPathState(ev).replyByPassed ? 'Replies were due by now. ' : ''}Lock the number so food and seats size to it.</p>
-        {/* WORDING NEEDS OWNER APPROVAL (B4, 12/28/2026). */}
-        {showsReplyTracking(ev) && <p className="qhelp" data-lock-changes>Locking switches this plan from a guest list to a headcount, and reply reminders stop.</p>}
+        {showsReplyTracking(ev) && <p className="qhelp" data-lock-changes>Your names stay. Once the count is locked, the app stops reminding you to chase replies.</p>}
         <div className="grp" data-lock-options>
-          {yes > 0 && <button className="row gk-go" data-lock="yes" onClick={() => pick(lockCountEdit(yes, 'yes'))}><span className="nm">Set it at {yes}<small>Your confirmed yeses</small></span></button>}
-          {planned > 0 && planned !== yes && <button className="row gk-go" data-lock="planned" onClick={() => pick(lockCountEdit(planned, 'planned'))}><span className="nm">Set it at {planned}<small>The number you planned around</small></span></button>}
+          {yes > 0 && <button className="row gk-go" data-lock="yes" onClick={() => pick(lockCountEdit(yes, 'yes', ev))}><span className="nm">Set it at {yes}<small>Your confirmed yeses</small></span></button>}
+          {planned > 0 && planned !== yes && <button className="row gk-go" data-lock="planned" onClick={() => pick(lockCountEdit(planned, 'planned', ev))}><span className="nm">Set it at {planned}<small>The number you planned around</small></span></button>}
         </div>
         <p className="fine"><button className="link" onClick={onDone}>Check the list first</button></p>
       </>)}

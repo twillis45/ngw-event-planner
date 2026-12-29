@@ -327,7 +327,8 @@ Every email below goes through **Resend** (section 4).
   `supabase/migrations/031_email_stops.sql` (one stop per event and address) ⟵
 - **Alerts to the host** when a guest replies or asks a question, or a vendor
   answers a brief: who answered and what kind of answer, never what they wrote,
-  at most one an hour for each event. The host can turn these off for each
+  at most one an hour for each event, or one every 15 minutes on the event
+  day. The host can turn these off for each
   event in its guest list. ⟶ `backend/app/host_alerts.py` (`compose`,
   `WINDOW_SECONDS`, `hostAlerts: false`) ⟵
 - **Emails to a guest who asked for them** (section 1): the host's answers and

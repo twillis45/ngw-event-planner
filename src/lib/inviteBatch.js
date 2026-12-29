@@ -220,7 +220,8 @@ export function smsHref(guest, body, own) {
   const hi = greetingName(guest && guest.name);
   const token = own && own.links && guest && guest.id != null ? own.links[String(guest.id)] : '';
   const words = herLinkIn(String(body || ''), own && own.code, token);
-  const text = (hi ? `Hi ${hi}, ` : '') + words;
+  // With no name to greet, the words open the text themselves (never a bare link).
+  const text = hi ? `Hi ${hi}, ${words}` : /^https?:/.test(words) ? words : words.charAt(0).toUpperCase() + words.slice(1);
   return 'sms:' + digitsOf(guest && guest.phone) + '?&body=' + encodeURIComponent(text);
 }
 

@@ -264,16 +264,20 @@ export function giftDetailEdit(event, detail) {
 }
 
 /** Lock the count: at the confirmed yeses ('yes') or at the number planned around ('planned'). */
-export function lockCountEdit(n, why) {
+export function lockCountEdit(n, why, event) {
+  // The lock turns a list into a headcount; it remembers the list so reopening can give it back (owner, 12/28/2026).
+  const fromList = event && event.guestMode !== 'count';
   return {
-    patch: { guestCount: n, guestMode: 'count', guestCountLocked: true },
+    patch: { guestCount: n, guestMode: 'count', guestCountLocked: true, ...(fromList ? { guestModeSource: 'lock', guestModeBeforeLock: event.guestMode || '' } : null) },
     msg: why === 'yes' ? 'Count set at ' + n + ' — your confirmed yeses. Food and seats now size to it.' : 'Count set at ' + n + ' — the number you planned around.',
   };
 }
 
-/** Reopen a locked count. */
-export function reopenCountEdit() {
-  return { patch: { guestCount: '', guestCountLocked: false }, msg: 'Count reopened — settle it when the maybes answer.' };
+/** Reopen a locked count. A list the lock turned into a headcount comes back; a headcount she chose stays. */
+export function reopenCountEdit(event) {
+  const back = event && event.guestCountLocked === true && event.guestModeSource === 'lock'
+    ? { guestMode: event.guestModeBeforeLock || '', guestModeSource: event.guestModeBeforeLock ? 'host' : '' } : null;
+  return { patch: { guestCount: '', guestCountLocked: false, ...back }, msg: 'Count reopened — settle it when the maybes answer.' };
 }
 
 /** The meal choices a guest (or their +1) can have; '—' is unanswered. */
@@ -467,6 +471,6 @@ export function sameGuestEdit(event, rowId, pick) {
 }
 
 /** The headcount stepper's own "Lock N in" (a plan that goes by headcount). */
-export function lockHeadcountEdit(n) {
-  return { patch: { ...lockCountEdit(n).patch, guestEstimate: n, guestCountSource: 'host' }, msg: n + ' locked in — food, seats, and buys now size from it.' };
+export function lockHeadcountEdit(n, event) {
+  return { patch: { ...lockCountEdit(n, undefined, event).patch, guestEstimate: n, guestCountSource: 'host' }, msg: n + ' locked in — food, seats, and buys now size from it.' };
 }

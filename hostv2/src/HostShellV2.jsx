@@ -12271,7 +12271,7 @@ export default function HostShellV2() {
                 // Answering the ask advances the loop (W14b): the engine stops
                 // generating this action once guestCount is set, but the session
                 // mark makes the roll immediate, same as every decision settle.
-                const ed = lockHeadcountEdit(guestN);
+                const ed = lockHeadcountEdit(guestN, event);
                 settleAndSetDown(a && a.id ? a.id : null, () => patchEvent(ed.patch, ed.msg));
               }}>{guestN > 0 ? 'Lock ' + guestN + ' in' : LOCK_COUNT_WAITING}</button>
               <WhyOff id="why-lock-count" off={guestN <= 0}>{LOCK_COUNT_WHY}</WhyOff>
@@ -12407,7 +12407,7 @@ export default function HostShellV2() {
         return (
           <div className="chips hc-row">
             <span className="chip" aria-pressed="true" style={{ pointerEvents: 'none' }}>Confirmed at {confirmedAt}</span>
-            <button className="chip" onClick={() => { const ed = reopenCountEdit(); patchEvent(ed.patch, ed.msg); }}>Reopen the count</button>
+            <button className="chip" onClick={() => { const ed = reopenCountEdit(event); patchEvent(ed.patch, ed.msg); }}>Reopen the count</button>
             <button className="chip" onClick={() => { patchEvent(modeEdit('list').patch, 'Switched to a guest list — the roster drives the count now.'); setSheet({ kind: 'guests' }); }}>Switch to a guest list</button>
           </div>
         );
@@ -12418,8 +12418,8 @@ export default function HostShellV2() {
       const litCount = lit ? litCountPick(yes, planned, { replied: repliedN, hers: hersN }) : null;
       // The keys, in the order they read; the lit one stands FIRST in the column (UX_12 §1.2), the quiet ones under it.
       const keys = [
-        ...(yes > 0 ? [['yes', 'Set it at ' + yes + ' — ' + countYesWords({ replied: repliedN, hers: hersN }), () => { const ed = lockCountEdit(yes, 'yes'); patchEvent(ed.patch, ed.msg); }]] : []),
-        ...(planned > 0 && planned !== yes ? [['planned', 'Set it at ' + planned + ' — as planned', () => { const ed = lockCountEdit(planned, 'planned'); patchEvent(ed.patch, ed.msg); }]] : []),
+        ...(yes > 0 ? [['yes', 'Set it at ' + yes + ' — ' + countYesWords({ replied: repliedN, hers: hersN }), () => { const ed = lockCountEdit(yes, 'yes', event); patchEvent(ed.patch, ed.msg); }]] : []),
+        ...(planned > 0 && planned !== yes ? [['planned', 'Set it at ' + planned + ' — as planned', () => { const ed = lockCountEdit(planned, 'planned', event); patchEvent(ed.patch, ed.msg); }]] : []),
         ['list', 'Check the list first', () => setSheet({ kind: 'guests' })],
       ].sort((x, y) => (y[0] === litCount) - (x[0] === litCount));
       return (
@@ -32053,7 +32053,7 @@ export default function HostShellV2() {
                           device notifications set in You & settings. */}
                       {event.hostAlerts === false
                         ? 'Reply alerts are off for this event, by email and on your devices. '
-                        : 'You hear when a guest replies or asks a question, by email and on devices with notifications on. At most once an hour. '}
+                        : 'You hear when a guest replies or asks a question, by email and on devices with notifications on. At most once an hour, or every 15 minutes on the day. '}
                       <button className="mini" onClick={() => { const ed = replyAlertsEdit(event); patchEvent(ed.patch, ed.msg); }}>
                         {event.hostAlerts === false ? 'Turn on' : 'Turn off'}
                       </button>

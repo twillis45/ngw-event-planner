@@ -4,7 +4,8 @@ import { withCalendarFeed, dayReminders, REMIND_LEAD_MIN } from '../planCalendar
 import {
   withToldFacts, lateChange, lateChangeRecipients, lateChangeText, changeTextedEdit, isChangeTexted, allToldEdit,
 } from '../lateChange';
-import { textMessageBody, TEXT_BACK_LINE } from '../inviteMessageDraft';
+import { textMessageBody, TEXT_BACK_LINE, JUST_TEXT_BACK_LINE } from '../inviteMessageDraft';
+import { smsHref } from '../inviteBatch';
 import { draftInvite, inviteVoicesFor } from '../doItForMe';
 import { duplicateEvent } from '../duplicateEvent';
 import { sameEventContent } from '../api/events';
@@ -77,7 +78,18 @@ describe('a late change', () => {
   });
   test('the text carries the new day, time, place and the text-back line', () => {
     const body = lateChangeText(after(BASE, { date: '2027-03-13', startTime: '18:00' }), { name: 'Vida' });
-    ['Saturday, March 13', '6:00 PM', 'Pine Hall', TEXT_BACK_LINE, 'Vida'].forEach((s) => expect(body).toContain(s));
+    ['there\'s a change to', 'Saturday, March 13', '6:00 PM', 'Pine Hall', 'Can you still make it? ' + JUST_TEXT_BACK_LINE, 'Vida'].forEach((s) => expect(body).toContain(s));
+    expect(body).not.toContain(TEXT_BACK_LINE);
+  });
+  test('the change text reads as a sentence with a name to greet and without one', () => {
+    const body = lateChangeText(after(BASE, { date: '2027-03-13' }), { name: 'Vida' });
+    expect(decodeURIComponent(smsHref({ name: 'Rosa Lane', phone: '703-555-0101' }, body))).toContain('Hi Rosa, there\'s a change to');
+    expect(decodeURIComponent(smsHref({ name: '', phone: '703-555-0101' }, body))).toContain('body=There\'s a change to');
+  });
+  test('an invite text with no reply link says "Just text me back." above her name', () => {
+    const text = textMessageBody('Come by Saturday.\n\n- Vida', '');
+    expect(text).toBe('Come by Saturday.\n\n' + JUST_TEXT_BACK_LINE + '\n- Vida');
+    expect(textMessageBody(text, '')).toBe(text);
   });
   test('marking a guest told sticks for this change only, and can be undone; "all know" clears it', () => {
     let ev = after(BASE, { date: '2027-03-13' });

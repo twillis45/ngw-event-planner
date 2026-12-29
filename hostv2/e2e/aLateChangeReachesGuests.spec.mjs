@@ -1,7 +1,7 @@
 // REMIND (DEV-12..15, owner 12/28/2026 "do the recommended"): the date moved after the invites went out. The save says so, the Guests
 // page's Updates row says so, and Updates and questions lists who to text with the new details, one at a time. Server mocked at the
 // e2e bundle's fake host; made-up names; nothing real is contacted. Its own viewports, 390, 820, 1194 and 1440.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, openDateEditor } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const ID = 'gk-late';
@@ -40,9 +40,10 @@ for (const [w, h] of [[390, 844], [820, 1180], [1194, 834], [1440, 900]]) {
     await page.goto('?elegant=1'); await settled(page);
     const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click().catch(() => {});
 
-    await openSectionByName(page, 'Date & time', { settle: 700 });
-    await page.locator('input[aria-label="Event date"]').first().fill(dateIn(27));
-    await expect(page.getByText('Your guests still have the old day.').first()).toBeVisible();
+    const when = await openDateEditor(page);
+    await when.locator('input[aria-label="Event date"]').first().fill(dateIn(27));
+    await when.getByRole('button', { name: 'Move everything to this date' }).click();   // a date change waits for her yes
+    await expect(page.getByText('Your guests haven’t been told the new day.').first()).toBeVisible();
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/1-saved-${w}.png` });
 
     await page.goto('?elegant=1'); await settled(page);
@@ -61,7 +62,7 @@ for (const [w, h] of [[390, 844], [820, 1180], [1194, 834], [1440, 900]]) {
     const first = block.locator('[data-text-guest="g0"]');
     const href = await first.getByRole('link', { name: 'Text' }).getAttribute('href');
     const body = decodeURIComponent(href.split('body=')[1]);
-    for (const s of ['Hi Rosa, ', '3:00 PM', 'Pine Street Commons', 'Or just text me back.', 'Vida']) expect(body).toContain(s);
+    for (const s of ['Hi Rosa, there\'s a change to', '3:00 PM', 'Pine Street Commons', 'Can you still make it? Just text me back.', 'Vida']) expect(body).toContain(s);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/4-list-${w}.png` });
     await first.locator('.tq-name').click();
     await first.locator('[data-mark-sent]').click();

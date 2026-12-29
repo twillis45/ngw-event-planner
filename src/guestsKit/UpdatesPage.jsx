@@ -376,7 +376,7 @@ function DetailsSheet({ ev, save, onDone }) {
 // old sheet's rule); it opens hostv2's photos, where she approves them.
 
 // THE DAY, TIME OR PLACE MOVED (owner, 12/28/2026): the guests hold the old one. The one place it is said and done: who to text,
-// with the new details written, one at a time (TextQueue), and "They all know". The post below reaches those who asked for email.
+// with the new details written, one at a time (TextQueue), and "Mark everyone told". The post below reaches those who asked for email.
 function LateChange({ ev, save, canPost }) {
   const late = lateChange(ev);
   const [texting, setTexting] = useState(false);
@@ -387,12 +387,12 @@ function LateChange({ ev, save, canPost }) {
   return (
     <section className="gk-upd" data-late-change>
       <p className="fine warn" data-late-line>{late.line}</p>
-      {canPost && <p className="fine">Post an update below to put it on every invite. Guests who asked for email get it there.</p>}
+      {canPost && <p className="fine">Your invite page already shows the new {late.what}. Post an update below to point it out; guests who asked for email get it by email.</p>}
       {r.text.length > 0 && !texting && <button type="button" className="primary" data-late-texts onClick={() => setTexting(true)}>Text {r.text.length === 1 ? '1 guest' : r.text.length + ' guests'}, one at a time</button>}
       {texting && <TextQueue list={r.text} body={lateChangeText(ev, readProfile())} isSent={(g) => isChangeTexted(ev, g)} onSent={markSent} what="change" pending="Not told yet" doneLine="That’s everyone with a phone number." />}
       {marked && <p className="done" role="status">{marked.name} marked sent by you. <button className="link" data-undo-sent onClick={() => { save({ patch: marked.undo(ev), msg: null }); setMarked(null); }}>Undo</button></p>}
-      {r.noPhone.length > 0 && <p className="fine" data-late-no-phone>No phone number: {r.noPhone.map((g) => g.name || 'A guest').join(', ')}.</p>}
-      <button type="button" className="link" data-late-all-told onClick={() => save(allToldEdit())}>They all know</button>
+      {r.noPhone.length > 0 && <p className="fine" data-late-no-phone>No phone number, so tell them another way: {r.noPhone.map((g) => g.name || 'A guest').join(', ')}.</p>}
+      <button type="button" className="link" data-late-all-told onClick={() => save(allToldEdit())}>Mark everyone told</button>
     </section>
   );
 }

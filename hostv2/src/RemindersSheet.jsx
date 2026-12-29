@@ -51,7 +51,7 @@ export default function RemindersSheet({ event, now = new Date(), showSource = f
       </ul>
       {showSource && all.length > 0 && <p className="grounding" data-remind-source>{dayRemindersSource(all)}</p>}
       {event.calendarCode && isCalendarFeedConfigured()
-        ? <p className="grounding" data-remind-subscribed>Your calendar subscription already has these and follows changes, so there’s no need to add them. To hear them on an iPhone or Mac, turn off “Remove Alerts” for that calendar.</p>
+        ? <p className="grounding" data-remind-subscribed>If you subscribed to this plan’s calendar, these are in it with an alert 10 minutes before. A change can take up to a day to show there. To hear them on an iPhone or Mac, turn off “Remove Alerts” for that calendar. Adding them here too gives you two.</p>
         : <p className="grounding">If the day moves, add them again so the times match.</p>}
       <div className="actions-row">
         <button type="button" className="cta" data-remind-add onClick={add}>Add {all.length} reminder{all.length === 1 ? '' : 's'}</button>
