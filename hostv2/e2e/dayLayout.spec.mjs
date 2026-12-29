@@ -102,3 +102,16 @@ test('the live day, phone: the last card scrolls clear of the places bar', async
   expect(await reachable(page.getByText(/past their window/).first()), 'the warning is above the bar').toBe(true);
   expect(await reachable(last), 'and so is the line under it').toBe(true);
 });
+
+// Item 14 (owner 12/26/2026, "Stack the 13-inch Day like the 11-inch"): upright, a 13-inch keeps the sidebar and stacks, and the dial is not squeezed.
+for (const [width, height] of [[820, 1180], [1024, 1366], [1032, 1376]]) test('the live day stacks upright with its date whole, ' + width + 'x' + height, async ({ page }) => {
+  await bootDay(page, { width, height });
+  const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();
+  await goToStage(page, 'The Day');
+  await settled(page);
+  if (width >= 1024) await expect(page.locator('[data-shell-side]')).toBeVisible();
+  const side = await box(page.locator('[data-neu-live-side]')); const now = await box(page.locator('[data-neu-live-now]'));
+  expect(side.y, 'the next two sit under the moment').toBeGreaterThanOrEqual(now.b);
+  expect((await box(page.locator('[data-neu-dial]').first())).w, 'the dial is wider than a third of its column').toBeGreaterThan(now.w / 3);
+  expect(await cut(page.locator('.neu-vp-top .eyebrow')), 'the date is whole').toEqual([]);
+});
