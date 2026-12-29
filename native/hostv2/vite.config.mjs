@@ -20,7 +20,7 @@ export default env => {
   appEnv.REACT_APP_AUTH_REDIRECT = process.env.REACT_APP_AUTH_REDIRECT || 'com.noguessworksystems.events://auth-callback';
   appEnv.REACT_APP_NATIVE_DEBUG = process.env.REACT_APP_NATIVE_DEBUG === '0' ? '0' : '1';
   config.define['process.env'] = JSON.stringify(appEnv);
-  config.build = { outDir: path.join(here, 'www'), emptyOutDir: true };
+  config.build = { outDir: path.join(here, 'www'), emptyOutDir: true, target: 'safari17' };
   config.plugins = config.plugins.filter(p => p.name !== 'ngw-offline-shell');
   config.plugins.push({ name: 'ngw-bundled-native-entry', transformIndexHtml: { order: 'pre', handler: html => html
     .replace('src="/src/main.jsx"', 'src="/../native/hostv2/runtime/bootstrap.js"')
