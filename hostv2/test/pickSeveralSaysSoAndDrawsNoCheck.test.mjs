@@ -124,6 +124,8 @@ Object.assign(NOT_A_SET, {
   'HostShellV2.jsx <button> here = sheet && (sheet.kind === \'bringing\' || sheet.kind === \'foodplan\' ? \'food\' : sheet.kind) === r.k': PLACE,
   'HostShellV2.jsx <button> here = dateHere && (p.id === \'datetime\' || p.id === \'date\')': PLACE,
   'HostShellV2.jsx <button> deskSel ? deskK === \'pass\' : undefined': PLACE,
+  'HostShellV2.jsx <button> sheet && sheet.kind === \'help\'': PLACE,
+  'HostShellV2.jsx <button> sheet && sheet.kind === \'settings\'': PLACE,
   'HostShellV2.jsx <button> detail && detail.a && String(detail.a.id) === String(a.id)': 'the one row open in the detail pane',
   'HostShellV2.jsx <button> told = isTold(guestToldMap(event), g.id)': TOLD,
   'LodgingCockpit.jsx <button> h = plan.habits[String(p.id)]': 'one person\'s early or late habit, stepped through on each tap',
