@@ -18,8 +18,7 @@
 //   indoors/outside, destination, the place notes, rotation                     Venue > About the place;
 //   the table count and its reload                                             Who sits where (reached from Gear's Tables and seats row);
 //   a helper added and confirmed                                               Helpers.
-// NOT ON ANY SCREEN NOW: the one-line "25 guests · tables of N · N tables" result. Its guest count is on Gear ("Sized for 25 guests") and its
-// table count on Gear and Who sits where; the table SIZE beside them has no home while nobody has confirmed.
+// The "25 guests · tables of N · N tables" result line is on Who sits where (data-seat-result), checked with the table count below.
 import { test, expect, settled, turnTo } from './fixtures.mjs';
 import { bootSpace, openGear, openAboutPlace, openHelpers, addHelper, stored } from './spaceSheetFixture.mjs';
 
@@ -189,15 +188,19 @@ test.describe('every existing capability', () => {
     await openSeats();
     const count = page.locator('[data-table-count]');
     const n0 = Number(await count.innerText());
+    const result = page.locator('[data-seat-result]');
+    await expect(result).toHaveText(/^25 guests · (tables of \d+|about \d+ a table) · \d+ tables?$/);
     await page.getByRole('button', { name: 'One table more' }).click();
     await expect.poll(async () => (await stored(page)).tables).toBe(n0 + 1);
     await expect(count, 'the count shown agrees with the stepper').toHaveText(String(n0 + 1));
     await page.reload(); await settled(page);
     await openSeats();
     await expect(count).toHaveText(String(n0 + 1));
+    await expect(result).toContainText('· ' + (n0 + 1) + ' tables');
     // down to one: the key does not go dead in silence
     for (let i = 0; i < n0; i++) await page.getByRole('button', { name: 'One table fewer' }).click();
     await expect(count).toHaveText('1');
+    await expect(result).toContainText('· 1 table');
     await expect(page.getByRole('button', { name: 'One table fewer' })).toBeDisabled();
     await expect(page.locator('[data-why-off]').first()).toContainText('One table is the fewest');
   });

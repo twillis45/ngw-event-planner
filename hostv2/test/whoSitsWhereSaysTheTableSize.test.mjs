@@ -1,0 +1,32 @@
+// THE TABLE SIZE LINE, BACK ON WHO SITS WHERE (12/28/2026). The Space sheet's "N guests · tables of 8 · N tables" /
+// "about N a table" line went with that sheet; the words and the rule are the old ones, on the page that owns the count.
+import { describe, test, expect } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import SeatingPartPage from '../src/SeatingPartPage.jsx';
+import { buildSeatingPlan } from '@app/lib/seatingPlan';
+
+const EV = { id: 'e1', type: 'Cookout', name: 'Cookout', date: '2027-06-12', guestMode: 'count', guestEstimate: 15, guestCount: 15, guestCountSource: 'host', guests: [] };
+const line = (event) => {
+  const html = renderToStaticMarkup(createElement(SeatingPartPage, {
+    event, engine: {}, save: null, common: { nav: () => null, status: null },
+    a: { guestCount: 15, seatingPlan: buildSeatingPlan(event), hasTables: true },
+  }));
+  const m = /data-seat-result[^>]*>([^<]*)</.exec(html);
+  return m ? m[1] : null;
+};
+
+describe('Who sits where says the table size beside the count', () => {
+  test('no count of her own, no run of show’s: tables of 8, or about N a table', () => {
+    expect(line({ ...EV, type: 'Other' })).toBe('15 guests · tables of 8 · 2 tables');
+  });
+  test('her own count: about N a table', () => {
+    expect(line({ ...EV, tables: 3 })).toBe('15 guests · about 5 a table · 3 tables');
+  });
+  test('one table reads in the singular', () => {
+    expect(line({ ...EV, tables: 1 })).toBe('15 guests · about 15 a table · 1 table');
+  });
+  test('a buffet has no table line', () => {
+    expect(line({ ...EV, type: 'Dinner Party', foodChoices: { format: 'Buffet' } })).toBe(null);
+  });
+});

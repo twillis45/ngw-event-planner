@@ -42,7 +42,7 @@ const boot = async (page, q = '?elegant=1') => {
 // row below; theDayTheRoomAndTheSeatsHaveTheirPages "Who sits where owns the
 // tables" drives the ± there).
 // UPDATED 12/28/2026 (owner approved: Gear), both paths: Gear's Tables and seats row says the count and opens Who sits where; the ± is only there.
-// The count says whose it is, "· your number" or "· our estimate". NO NEW HOME: "tables of 8" on the Gear side.
+// The count says whose it is, "· your number" or "· our estimate". The size ("tables of 8") is on Who sits where's result line; the old ?parts=old seating sheet prints none.
 test('#18, ?parts=old: once a guest has said yes, Gear routes to Who sits where for the tables', async ({ page }) => {
   await boot(page, '?elegant=1&parts=old');
   await openSectionByName(page, 'Gear');
@@ -69,6 +69,7 @@ test('#18, part pages: Gear says the tables and routes to Who sits where; the ±
   await expect(seating).toBeVisible();
   await expect(seating.locator('h1.lt')).toHaveText('Who sits where');
   await expect(seating.getByRole('button', { name: 'One table more' })).toBeVisible();
+  await expect(seating.locator('[data-seat-result]')).toHaveText('60 guests · tables of 8 · 8 tables');
 });
 
 test('#62: at 1440 the money summary is as wide as the list beside it', async ({ page }) => {

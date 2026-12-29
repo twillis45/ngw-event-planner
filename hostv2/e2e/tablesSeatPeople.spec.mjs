@@ -28,14 +28,16 @@ const boot = async (page, foodChoices = { service_style: 'Sit-down — everyone 
 };
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].tables);
 
-// NO NEW HOME: the old Space sheet's one result line, "15 guests · tables of 8 · 2 tables", then "15 guests · about 5 a table · 3 tables".
-// Who sits where states the table count and where it came from; with no names it states no guest count or table size beside them.
+// UPDATED 12/28/2026: the old Space sheet's result line is on Who sits where (data-seat-result), same words.
 test('15 guests, no names: 2 tables, and the ± sets her own number', async ({ page }) => {
   await boot(page);
   const count = page.locator('[data-table-count]');
   await expect(count).toHaveText('2');
+  const result = page.locator('[data-seat-result]');
+  await expect(result).toContainText('15 guests · tables of 8 · 2 tables');
   await page.getByRole('button', { name: 'One table more' }).click();
   await expect(count).toHaveText('3');
+  await expect(result).toContainText('15 guests · about 5 a table · 3 tables');
   await expect(page.locator('[data-table-basis]')).toContainText('Your number.');
   expect(await stored(page)).toBe(3);
 });

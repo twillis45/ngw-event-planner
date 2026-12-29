@@ -200,7 +200,7 @@ function Floor({ sp, event, save, pick, a, sel, setSel, clearPick }) {
   );
 }
 
-export function NeuBxSeats({ event, sp, s, n, a, countWhy, basis, save, empty, done = null }) {
+export function NeuBxSeats({ event, sp, s, n, a, countWhy, result = null, basis, save, empty, done = null }) {
   const [view, setView] = useState('floor');
   const [pickId, setPickId] = useState(null);
   const [sel, setSel] = useState(null);
@@ -216,7 +216,7 @@ export function NeuBxSeats({ event, sp, s, n, a, countWhy, basis, save, empty, d
         <BxHead kick={confirmed ? 'Who sits where · seated so far' : empty.label} figure={confirmed ? s.seated + ' of ' + confirmed : empty.figure} />
         {done}
         {confirmed
-          ? <NeuSeats sp={sp} n={n} a={a} countWhy={countWhy} basis={basis} confirmed={confirmed} pickId={pickId} setPickId={setPickId} />
+          ? <NeuSeats sp={sp} n={n} a={a} countWhy={countWhy} result={result} basis={basis} confirmed={confirmed} pickId={pickId} setPickId={setPickId} />
           : <p className="neu-af-fine" data-seat-empty>{empty.sub}</p>}
         {spread ? <BxLit label="Spread everyone across tables" onClick={a.spread} data={{ 'data-bx-spread': '' }} /> : null}
       </BxPane>

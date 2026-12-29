@@ -52,12 +52,22 @@ export default function SeatingPartPage({ event, engine, a, common, onBack = nul
   const buffetFor = (() => {
     try { return serviceStyle(event) === 'buffet' ? guestCountFor(event).count || null : null; } catch { return null; }
   })();
+  // THE TABLE SIZE, IN THE OLD SPACE SHEET'S LINE AND WORDS (12/28/2026; its home is here now). No per-table capacity is
+  // stored: the standard table of 8 is the stated size until the host sets a count of their own. A buffet has no table line.
+  const seatResult = (() => {
+    try {
+      const gc = guestCountFor(event).count;
+      if (!gc || serviceStyle(event) === 'buffet') return null;
+      const perTable = (basis === 'headcount' || basis === 'default') ? 'tables of 8' : 'about ' + Math.ceil(gc / n) + ' a table';
+      return gc + plural(gc, ' guest', ' guests') + ' · ' + perTable + ' · ' + n + plural(n, ' table', ' tables');
+    } catch { return null; }
+  })();
   const after = (<>
     <EngineBlock engine={engine} path={path} />
     {buffetFor && <p className="fine" data-seat-check data-service-style="buffet">Buffet — a seat for each of {buffetFor} guests, not all at a table: chairs, the couch, a folding table. The food goes on the buffet.</p>}
     {sp.dietChips && sp.dietChips.length > 0 && <p className="fine" data-seat-diets>{sp.dietChips.join(' · ')}</p>}
     {sp.accessibleSeats && sp.accessibleSeats.length > 0 && <p className="fine" data-seat-access>Seat with easy access: {sp.accessibleSeats.join(', ')} — asked for a step-free spot.</p>}
-    {neuIsOn() ? <NeuSeats sp={sp} n={n} a={a} countWhy={countWhy} basis={basis} confirmed={s.confirmed} /> : (<>
+    {neuIsOn() ? <NeuSeats sp={sp} n={n} a={a} countWhy={countWhy} result={seatResult} basis={basis} confirmed={s.confirmed} /> : (<>
     <h2 className="psh">Tables</h2>
     <div className="grp" data-seat-tables><div className="stepper">
       <span className="num" aria-live="polite" data-table-count>{n}</span>
@@ -66,6 +76,7 @@ export default function SeatingPartPage({ event, engine, a, common, onBack = nul
         <button aria-label="One table more" onClick={() => a.stepTables(+1)}>+</button>
       </span>
     </div><WhyOff id="why-tables-fewer" off={n <= 1}>One table is the fewest.</WhyOff></div>
+    {seatResult && <p className="fine" data-seat-result aria-live="polite">{seatResult}</p>}
     {/* Our estimate, kept as hers in one tap (owner notes, 12/5/2026, D4): the
         Tables step finishes on her number, and − / + was the only way to it. */}
     <p className="fine" data-table-basis>{countWhy}{basis !== 'host' && <> <button className="link" data-use-tables onClick={a.keepTables}>Use {n}</button></>}</p>
@@ -83,7 +94,7 @@ export default function SeatingPartPage({ event, engine, a, common, onBack = nul
   // every confirmed guest is seated.
   const seDone = neuIsOn() && s.confirmed > 0 && s.unseated === 0 && pathStatus(path) === 'done' ? seatingDoneCopy({ tables: sp.tables, seated: s.seated, lead: engine && (engine.lead || engine.planNext) }) : null;
   // TWO PANES (?neu=1, 1100 and wider; canvas BX-seats): the seating list beside the floor plan, one chosen name shared by both.
-  if (bx && save) return <NeuBxSeats event={event} sp={sp} s={s} n={n} a={a} countWhy={countWhy} basis={basis} save={save} empty={empty} done={seDone ? <DoneCard copy={seDone} part="seating" onBack={onBack} /> : null} />;
+  if (bx && save) return <NeuBxSeats event={event} sp={sp} s={s} n={n} a={a} countWhy={countWhy} result={seatResult} basis={basis} save={save} empty={empty} done={seDone ? <DoneCard copy={seDone} part="seating" onBack={onBack} /> : null} />;
   return (
     <PartPage {...common} part="seating" sub="" question={null}
       hero={s.confirmed ? { label: 'Seated so far', figure: s.seated + ' of ' + s.confirmed } : { label: empty.label, figure: empty.figure }}
