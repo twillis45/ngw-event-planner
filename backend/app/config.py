@@ -13,7 +13,7 @@ COMMUNICATION_EMAIL_FROM = os.environ.get("COMMUNICATION_EMAIL_FROM", "")
 RESEND_FROM_NAME         = os.environ.get("RESEND_FROM_NAME", "NGW Events")
 # Webhook signing secret from Resend Dashboard → Webhooks → endpoint → Signing Secret.
 # When set, all inbound webhook payloads are verified via HMAC-SHA256 (Svix protocol).
-# If unset, verification is skipped (dev/testing only — set this in production).
+# If unset, every webhook delivery is refused (401).
 RESEND_WEBHOOK_SECRET    = os.environ.get("RESEND_WEBHOOK_SECRET")
 APP_BASE_URL             = os.environ.get("APP_BASE_URL", "https://twillis45.github.io/ngw-event-planner")
 # This API's own public address, for links in emails (an unsubscribe link).
