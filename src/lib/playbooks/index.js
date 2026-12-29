@@ -38,7 +38,7 @@ import { answerText, answerList } from '../decisionType';
 import { marketFor } from '../marketFor';
 // A real price keeps its cents ($42.50, not $43): round to the cent, not the dollar.
 import { roundCurrency } from '../currency';
-import { guestDietCounts, dietCountsFor, unnotedGuestNeeds, personNeeds, mealTagFor, allergyChoicesOf, hostAllergyNames, guestNeedCounts, isAllergyTag, NOBODY_ALLERGY_LABEL, ALL_ALLERGIES_LABEL, notedAllergiesPatch, notedRepliesPatch } from '../dietRows';
+import { guestDietCounts, dietCountsFor, unnotedGuestNeeds, personNeeds, mealTagFor, allergyChoicesOf, hostAllergyNames, guestNeedCounts, isAllergyTag, isAccessOnlyTag, accessReplies, ACCESS_NEEDS_LABEL, NOBODY_ALLERGY_LABEL, ALL_ALLERGIES_LABEL, notedAllergiesPatch, notedRepliesPatch } from '../dietRows';
 import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, fishMainNote, forGuestsLabel, dietAlternatives, isProteinLine } from '../dietAlternatives';
 // No cycle: lodgingIntel reads destLodgingOptions, never this module — that
 // split exists precisely so the two can refer to one option list safely.
@@ -1007,7 +1007,7 @@ export function allergyKnown(event) {
   if (!event) return false;
   if (hostAllergyNames(event).length) return true;
   const guest = guestNeedCounts(event);
-  if (Object.keys(guest).some((k) => isAllergyTag(k) && guest[k] > 0)) return true;
+  if (Object.keys(guest).some((k) => isAllergyTag(k) && !isAccessOnlyTag(k) && guest[k] > 0)) return true;
   const pb = getPlaybook(event.type);
   const picks = (event.foodChoices && typeof event.foodChoices === 'object') ? event.foodChoices : {};
   return ((pb && pb.decisions) || []).some((d) => d && d.id === 'dietary_table' && !!picks[d.id] && !NOBODY_HAS_ONE.test(String(picks[d.id])));
@@ -1015,6 +1015,8 @@ export function allergyKnown(event) {
 /** The key that settles the allergies on this plan, or null when they are already settled: { label, known }. The one reader for every surface. */
 export function allergyKeyFor(event) {
   if (!event || allergiesNoted(event)) return null;
+  const unnoted = unnotedGuestNeeds(event, 'allergies');
+  if (unnoted.length && unnoted.every(isAccessOnlyTag)) return { label: ACCESS_NEEDS_LABEL, known: allergyKnown(event), needs: accessReplies(event) };
   return allergyKnown(event) ? { label: ALL_ALLERGIES_LABEL, known: true } : { label: NOBODY_ALLERGY_LABEL, known: false };
 }
 /** The receipt for the reopen card's "Noted": says what that tap actually changed (the allergies, the diets, or only that the replies were seen). */
@@ -1027,7 +1029,10 @@ export function repliesNotedReceipt(event) {
 /** What tapping that key writes ({ patch, receipt }), or null where there is nothing to settle. "Nobody" never acts where an allergy is known. */
 export function allergyKeyPatch(event) {
   const key = allergyKeyFor(event);
-  return key ? { patch: notedAllergiesPatch(event), receipt: allergiesNotedReceipt(event) } : null;
+  if (!key) return null;
+  // Opening the access needs marks them seen, and only that: no allergy is noted by it.
+  if (key.needs) return { patch: notedRepliesPatch(event), receipt: 'Noted.' };
+  return { patch: notedAllergiesPatch(event), receipt: allergiesNotedReceipt(event) };
 }
 const allergyResolved = (event) => ({ resolved: allergiesNoted(event) });
 

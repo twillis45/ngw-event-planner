@@ -10,6 +10,7 @@
 //   - an allergy names the lines on the list it affects, so they get checked.
 // Ticking one never changes the other: the answer list keeps both
 // (settleChoicePatch accumulates a multi answer) and the counts are separate keys.
+import { useState } from 'react';
 import { allergyKeyFor, allergyKeyPatch } from '@app/lib/playbooks';
 import { MEALS } from '@app/lib/dietOptions';
 import { dietaryCountsToAsk, itemDietaryFlags } from '@app/lib/playbooks';
@@ -50,11 +51,26 @@ export { NOBODY_ALLERGY_LABEL, ALL_ALLERGIES_LABEL } from '@app/lib/dietRows';
  * Renders nothing once the allergies are answered. `onDone` runs after the tap.
  */
 export function AllergyKey({ event, patchEvent, className = 'mini', style, onDone }) {
+  // The access needs the key opened, in the guests' own words. Held here: once seen, the key goes back to the allergy key.
+  const [opened, setOpened] = useState(null);
   const key = allergyKeyFor(event);
   if (!key) return null;
   return (
-    <button type="button" className={className} style={style} data-allergies-nobody={key.known ? undefined : true} data-allergies-all={key.known ? true : undefined}
-      onClick={() => { const w = allergyKeyPatch(event); if (!w) return; patchEvent(w.patch, w.receipt); if (onDone) onDone(); }}>{key.label}</button>
+    <>
+      {opened && (
+        <ul className="dm-allergies" data-access-needs>
+          {opened.map((n) => <li key={n.name}><b>{n.name}</b>{' · '}{n.text}</li>)}
+        </ul>
+      )}
+      <button type="button" className={className} style={style} data-allergies-access={key.needs ? true : undefined}
+        data-allergies-nobody={key.needs || key.known ? undefined : true} data-allergies-all={!key.needs && key.known ? true : undefined}
+        onClick={() => {
+          const w = allergyKeyPatch(event); if (!w) return;
+          if (key.needs) setOpened(key.needs);
+          patchEvent(w.patch, w.receipt);
+          if (!key.needs && onDone) onDone();
+        }}>{key.label}</button>
+    </>
   );
 }
 
