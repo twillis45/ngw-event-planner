@@ -50,7 +50,7 @@ export default function Menu({ label, options, value, onPick, data, none }) {
           }}>
           {options.map((o) => (
             <button key={o.value} role="menuitemradio" aria-checked={value === o.value} onClick={() => { close(); if (value !== o.value) onPick(o.value); }}>
-              {o.swatch && <Roles {...o.swatch} />}{o.name}{value === o.value && <span aria-hidden="true"> ✓</span>}
+              {o.swatch && <Roles {...o.swatch} />}{o.name}{value === o.value && <span data-sel-mark="" aria-hidden="true"> ✓</span>}
             </button>
           ))}
         </div>
