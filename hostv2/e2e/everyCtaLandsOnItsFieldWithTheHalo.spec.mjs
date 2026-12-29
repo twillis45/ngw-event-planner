@@ -7,7 +7,7 @@
 //   the hero's headline is the step's short title and its button opens the screen that step is about; "Mark done" marks THE step shown;
 //   each Your plan tile opens the screen it names; a landing survives a rotation (iPad 820x1180 <-> 1180x820) with its focus, halo, text and place.
 // Not real iPad Safari, not a real keyboard: Chromium with touch emulation (and WebKit where the project is installed; see the sweep doc).
-import { test, expect, settled, openSectionByName, openShellMenu } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, openShellMenu, unfoldYourPlanMore } from './fixtures.mjs';
 import { seedPlan, measureLanding, VIEWPORTS, newPage, press, owed } from './focusLandingKit.mjs';
 
 const BARE = { id: 'bare1', name: 'Game night', type: 'Watch Party', createdAt: '2026-12-01', guestMode: 'count', guests: [], budget: [], timeline: [], vendors: [] };
@@ -257,7 +257,7 @@ for (const [from, to] of [[IPAD_P, IPAD_L], [IPAD_L, IPAD_P]])
     const { ctx, page } = await boot(browser, from, CANCUN_NO_STAY, '2027-04-20T10:00:00');
     await goPlace(page, 'plan');
     // Upright, five parts wait behind "More" (owner 12/15/2026): open it, then every part has a tile.
-    const more = async () => { const m = page.locator('[data-yp-more]:visible').first(); if (await m.count() && await m.getAttribute('aria-expanded') !== 'true') { await m.click(); await page.waitForTimeout(500); } };
+    const more = async () => { if (await page.locator('[data-your-plan]:visible').count()) await unfoldYourPlanMore(page); };
     // The layout regime decides WHERE a plan part lives, never WHETHER it can be reached: a tile the grid drops at the wide size must be a row in the side rail.
     const seen = new Map();
     const tilesNow = async () => { await more(); const t = await page.locator('[data-your-plan] [data-yp-section]:visible').evaluateAll((e) => e.map((x) => [x.getAttribute('data-yp-section'), x.innerText.split('\n')[0].trim()])); t.forEach(([k, l]) => seen.set(k, l)); return t.map(([k]) => k); };
