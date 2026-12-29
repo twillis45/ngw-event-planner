@@ -760,6 +760,20 @@ def allergy_choices_of(ev: dict) -> list:
               if o in _ALLERGY_OPTIONS or (o in ALLERGY_TAGS and o != "Gluten-free"))]
 
 
+def host_food_notes(ev: dict) -> list:
+    """dietRows.js hostFoodNotes: typed counts the app cannot read that say no allergy."""
+    host = ev.get("dietCounts") if isinstance(ev.get("dietCounts"), dict) else {}
+    out = []
+    for k, v in host.items():
+        w = _norm_full(k)
+        if (k in DIET_TAGS or not _num(v) > 0 or (_ALLERGY_WORDS.search(w) and not _is_denial(w))
+                or _names_allergy(w) or re.fullmatch(r"celiac|coeliac", w)):
+            continue
+        if _dairy_ctx(k) or _reply_allergy_key(k) is not None:
+            out.append((k, v))
+    return out
+
+
 def brief_allergy_extras(ev: dict) -> dict:
     ev = ev or {}
     out: dict = {}
@@ -790,8 +804,8 @@ def brief_allergy_extras(ev: dict) -> dict:
             continue
         if (_ALLERGY_WORDS.search(w) and not _is_denial(w)) or _names_allergy(w):
             out[BRIEF_ASK] = out.get(BRIEF_ASK, 0) + int(_num(v))
-        elif _dairy_ctx(k) or _reply_allergy_key(k) is not None:   # "Mustard" alone
-            out[BRIEF_NOTE] = out.get(BRIEF_NOTE, 0) + int(_num(v))
+    for _, v in host_food_notes(ev):
+        out[BRIEF_NOTE] = out.get(BRIEF_NOTE, 0) + int(_num(v))
     if not ev.get("allergiesAskAgain"):
         counts = diet_counts_for(ev)
         for c in allergy_choices_of(ev):

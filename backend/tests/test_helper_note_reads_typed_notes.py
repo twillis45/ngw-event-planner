@@ -25,3 +25,6 @@ def test_the_server_email_names_whom_to_ask(host, ask):
     only = {"guests": [{"name": "Guest", "rsvp": "Yes", "allergens": ["Mustard"]}]}
     assert f"a guest has a food allergy, {ask} what to leave out" in hl.compose_helper_email(
         only, helper, "https://example.com/h", "https://example.com/s")[2]
+    need = {"guests": [], "dietCounts": {"Mustard": 1}}
+    assert f"a guest has a food need, {ask} before you make it" in hl.compose_helper_email(
+        need, helper, "https://example.com/h", "https://example.com/s")[2]
