@@ -206,7 +206,8 @@ async function openItem(page, what) {
   await section('Food & supplies')(page);
   await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
   await page.locator('.sheet[role="dialog"]:not([data-shop-item-sheet]) .frow.food-row').nth(1).getByRole('button', { name: /^Open / }).first().click();
-  const sheet = page.locator('[data-shop-item-sheet]');
+  // a sheet over the list up to 1023 wide; open in its own row from 1024
+  const sheet = page.locator('[data-shop-item-sheet], [data-food-open]').first();
   await expect(sheet).toBeVisible();
   if (what === 'amount') await sheet.locator('[data-qty-edit]').click();
   await page.waitForTimeout(600);
@@ -223,7 +224,7 @@ for (const [vp, visible] of UP) for (const mode of ['resize', 'overlay']) for (c
   });
 }
 
-// The same sheet on an iPad, upright (a centered panel) and sideways: the field is whole there too.
+// The same item on an iPad, upright (a centered panel) and sideways (open in its row, no sheet): the field is whole there too.
 const IPAD = { name: '820x1180 touch', w: 820, h: 1180, touch: true, mobile: true };
 const PADS = [[IPAD, 760], [TABLET, 420]];
 for (const [vp, visible] of PADS) for (const mode of ['resize', 'overlay']) for (const [what, field] of Object.entries(ITEM_FIELDS)) {
