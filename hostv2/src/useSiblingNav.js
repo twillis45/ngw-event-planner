@@ -13,7 +13,7 @@ import { siblingsOf, settledId, stepLabel, announce, swipeDirection, isSidewaysD
 
 // Parts of an item that scroll or are dragged sideways themselves, or that belong to the sheet's own
 // swipe-down handle: a swipe that starts there is theirs.
-const OWN_GESTURE = 'input, textarea, select, [contenteditable="true"], [data-no-sibling-swipe], .sheet-grabber, .sheet-head';
+export const OWN_GESTURE = 'input, textarea, select, [contenteditable="true"], [data-no-sibling-swipe], .sheet-grabber, .sheet-head';
 
 function scrollsSideways(el, stop) {
   for (let n = el; n && n !== stop; n = n.parentElement) {

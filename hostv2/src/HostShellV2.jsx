@@ -140,6 +140,7 @@ import { formatPhoneUS, phoneForStore, emailProblem, cleanEmail } from '@app/lib
 import ContactInput from './ContactInput.jsx';
 import ContactLink, { contactHref } from './ContactLink.jsx';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
+import { OWN_GESTURE } from './useSiblingNav';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
 import GuestPanelHost, { GuestsKey } from './GuestPanel.jsx';
 import { linkNotReady } from '@app/guestsKit/linkNotReady.js';
@@ -379,7 +380,7 @@ import { shopCategories, shopCategoryOf } from './shopCategories';
 import { MealTypeCounts, AllergyLines, DietLines, AllergyCheckLine, splitDietaryOptions, allergiesFirst, GuestNeedLists, ListField, guestNeedsLine, MEAL_TYPE_OPTIONS, AllergyKey } from './DietaryAnswer';
 import { shoppingLight } from './shoppingLight';
 import { trimGap, trimOrder, trimSkipNote } from '@app/lib/shoppingTrim';
-import { swipeIntent, swipeOutcome, swipeLabel } from './rowSwipe';
+import { swipeIntent, swipeOutcome, swipeLabel, swipeHint } from './rowSwipe';
 import './shoppingList.css';
 import './neu-pop.css';
 import './neu-wc.css';
@@ -1751,6 +1752,9 @@ export default function HostShellV2() {
   let neuItem = null;
   // The list's lines in the order drawn, so the opened item can swipe to the next one (owner 12/10).
   const neuOrder = [];
+  // THE STORE CHECK, NAMED ONCE: the list's key and the opened item's (owner 12/29/2026: it sat above the visible list).
+  const openShopPrices = () => setSheet((prev) => ({ kind: 'shop-prices', from: prev }));
+  const storeCheckFace = <><span className="neu-pc-t"><b>Check a store near you</b><small>{STORE_CHECK_LINE}</small></span><Glyph name="chevron" size={12} /></>;
   // THE GUESTS KIT IS THE DEFAULT (G2c-2c; owner, 11/28/2026, UX_12 §8a): the
   // plain Guests door opens the shared kit's screens (GuestsKitV2). The old
   // sheet stays reachable with ?guests=old for one release after the switch,
@@ -27033,11 +27037,9 @@ export default function HostShellV2() {
                   {neuMode && !noKitchen && isStorePricesConfigured()
                     ? (
                       <button type="button" className="mini neu-prices" data-price-change aria-haspopup="dialog"
-                        onClick={() => setSheet((prev) => ({ kind: 'shop-prices', from: prev }))}>
+                        onClick={openShopPrices}>
                         {/* SAYS WHAT IT DOES (owner, 12/28/2026 "Build shopping"; the 12/5 ruling on the depth look). Same picker. */}
-                        {priceStore ? <>{priceStore.name}<Glyph name="caret" className="neu-caret" /></> : (
-                          <><span className="neu-pc-t"><b>Check a store near you</b><small>{STORE_CHECK_LINE}</small></span><Glyph name="chevron" size={12} /></>
-                        )}
+                        {priceStore ? <>{priceStore.name}<Glyph name="caret" className="neu-caret" /></> : storeCheckFace}
                       </button>
                     )
                     : neuMode ? null : <span>The list</span>}
@@ -27434,7 +27436,50 @@ export default function HostShellV2() {
                           patchEvent({ foodSkip: m }, name + ' is back in the total.');
                         };
                         const toggle = () => { if (Date.now() - swipedAt.current < 450) return; if (it.skipped) { restore(); return; } toggleGot(it, cost); };
-                        const swipeHere = rowSwipe && rowSwipe.id === it.id ? rowSwipe : null;
+                        // ── ONE SWIPE, ON THE ROW AND ON THE OPEN PANE (slice 4; owner 12/29/2026 "Swipe on panel too") ──
+                        // Right = bought, or Not bought on a bought line; left = Skip (a plan line) or Remove (her own).
+                        // Touch only (rowSwipe). In the pane a swipe that starts in a box or a sideways tray is theirs,
+                        // and touch-action keeps up-and-down as the pane's scroll.
+                        const swipeAt = (at) => (rowSwipe && rowSwipe.id === it.id && rowSwipe.at === at ? rowSwipe : null);
+                        const swipeOn = (at) => ({
+                          onPointerDown: (e) => {
+                            if (e.pointerType !== 'touch' || it.skipped) return;
+                            if (at === 'pane' && e.target.closest(OWN_GESTURE + ', .ni-tray, [data-buy-at], .fo-pane-bar, .ni-foot')) return;
+                            swipeRef.current = { id: it.id, at, x: e.clientX, y: e.clientY, dx: 0, dir: null, pointerType: e.pointerType };
+                          },
+                          onPointerMove: (e) => {
+                            const r = swipeRef.current;
+                            if (!r || r.id !== it.id || r.at !== at) return;
+                            const dx = e.clientX - r.x; const dy = e.clientY - r.y;
+                            const dir = r.dir || swipeIntent({ dx, dy, pointerType: e.pointerType });
+                            if (!dir) return;
+                            r.dir = dx > 0 ? 'right' : 'left'; r.dx = dx;
+                            setRowSwipe({ id: it.id, at, dx, dir: r.dir });
+                          },
+                          onPointerUp: () => {
+                            const r = swipeRef.current; swipeRef.current = null;
+                            if (!r || r.id !== it.id || r.at !== at || !r.dir) return;
+                            swipedAt.current = Date.now();
+                            setRowSwipe(null);
+                            const out = swipeOutcome({ dx: r.dx, pointerType: r.pointerType }, it, got);
+                            if (!out) return;
+                            // Leaving the line from its own pane closes it, as the pane's Skip does.
+                            if (at === 'pane' && (out === 'skip' || out === 'remove')) setFoodTune(null);
+                            if (out === 'bought') patchEvent({ foodGot: { ...(event.foodGot || {}), [it.id]: true } }, name + ' bought');
+                            else if (out === 'unbought') toggleGot(it, cost);   // the same write as Uncheck
+                            else if (out === 'skip') patchEvent({ foodSkip: { ...(event.foodSkip || {}), [it.id]: true } }, shopTrim ? trimSkipNote(it, shopStoreTotals) : name + ' skipped and out of the total');
+                            else patchEvent({ foodAdd: (event.foodAdd || []).filter((a) => a.id !== it.id) }, name + ' removed');
+                          },
+                          onPointerCancel: () => { swipeRef.current = null; setRowSwipe(null); },
+                        });
+                        const swipeMark = (here) => {
+                          if (!here) return null;
+                          const lab = swipeLabel(here.dir, it, got);
+                          return <span className={'fswipe-l ' + lab.tone + ' ' + here.dir} aria-hidden="true">{lab.text}</span>;
+                        };
+                        const swipeHere = swipeAt('row');
+                        const paneSwipe = swipeAt('pane');
+                        const swipeLine = (at) => (!got && !it.skipped ? <p className="swipe-hint" data-swipe-hint={at}>{swipeHint(it)}</p> : null);
                         // Host-added lines carry a single committed cost (event.foodAdd's
                         // cost — never a range), so no invented spread. Blank/$0 at add
                         // time is an honest state, not a fake number: "bringing it" when
@@ -27616,38 +27661,8 @@ export default function HostShellV2() {
                               aria-current={inPane ? 'true' : undefined}
                               data-food-row={it.id} data-swipe={swipeHere ? swipeHere.dir : undefined}
                               style={{ animation: rowEnter(i), ...(swipeHere ? { '--sx': swipeHere.dx + 'px' } : null) }}
-                              // ── SWIPE AT THE STORE (slice 4, approved renders 12/4/2026) ──
-                              // Right = bought (Undo in the toast); left = Skip (a plan
-                              // line, amber) or Remove (her own line, red). Touch only
-                              // (rowSwipe): a trackpad's sideways scroll never swipes.
-                              onPointerDown={(e) => {
-                                if (e.pointerType !== 'touch' || it.skipped) return;
-                                swipeRef.current = { id: it.id, x: e.clientX, y: e.clientY, dx: 0, dir: null, pointerType: e.pointerType };
-                              }}
-                              onPointerMove={(e) => {
-                                const r = swipeRef.current;
-                                if (!r || r.id !== it.id) return;
-                                const dx = e.clientX - r.x; const dy = e.clientY - r.y;
-                                const dir = r.dir || swipeIntent({ dx, dy, pointerType: e.pointerType });
-                                if (!dir) return;
-                                r.dir = dx > 0 ? 'right' : 'left'; r.dx = dx;
-                                setRowSwipe({ id: it.id, dx, dir: r.dir });
-                              }}
-                              onPointerUp={() => {
-                                const r = swipeRef.current; swipeRef.current = null;
-                                if (!r || r.id !== it.id || !r.dir) return;
-                                swipedAt.current = Date.now();
-                                setRowSwipe(null);
-                                const out = swipeOutcome({ dx: r.dx, pointerType: r.pointerType }, it, got);
-                                if (out === 'bought') patchEvent({ foodGot: { ...(event.foodGot || {}), [it.id]: true } }, name + ' bought');
-                                else if (out === 'skip') patchEvent({ foodSkip: { ...(event.foodSkip || {}), [it.id]: true } }, shopTrim ? trimSkipNote(it, shopStoreTotals) : name + ' skipped and out of the total');
-                                else if (out === 'remove') patchEvent({ foodAdd: (event.foodAdd || []).filter((a) => a.id !== it.id) }, name + ' removed');
-                              }}
-                              onPointerCancel={() => { swipeRef.current = null; setRowSwipe(null); }}>
-                              {swipeHere ? (() => {
-                                const lab = swipeLabel(swipeHere.dir, it);
-                                return <span className={'fswipe-l ' + lab.tone + ' ' + swipeHere.dir} aria-hidden="true">{lab.text}</span>;
-                              })() : null}
+                              {...swipeOn('row')}>
+                              {swipeMark(swipeHere)}
                               {checkBtn}
                               <button type="button" className="f-body" aria-expanded={inPane ? 'true' : 'false'}
                                 aria-label={it.skipped ? 'Bring back ' + name : inPane ? 'Close ' + name : 'Open ' + name}
@@ -27991,16 +28006,19 @@ export default function HostShellV2() {
                           ? <button type="button" className="mini" data-pane-act onClick={toggle}>Uncheck</button>
                           : <button type="button" className="cta" data-pane-act onClick={toggle}>Mark {name} bought</button>;
                         const openEl = neuMode ? null : (
-                          <div key={it.id} className={'fopen' + (got ? ' got' : '') + (inPane ? ' fo-pane' : '')} data-food-row={inPane ? undefined : it.id} data-food-open={it.id}
-                            role={inPane ? 'region' : undefined} aria-label={inPane ? name : undefined}>
+                          <div key={it.id} className={'fopen' + (got ? ' got' : '') + (inPane ? ' fo-pane' : '') + (inPane && paneSwipe ? ' swiping' : '')} data-food-row={inPane ? undefined : it.id} data-food-open={it.id}
+                            role={inPane ? 'region' : undefined} aria-label={inPane ? name : undefined}
+                            {...(inPane ? { ...swipeOn('pane'), style: paneSwipe ? { '--sx': paneSwipe.dx + 'px' } : undefined } : null)}>
                             {inPane ? (
-                              <div className="fo-bar fo-pane-bar">
+                              <><div className="fo-bar fo-pane-bar">
                                 <span className="fo-name">
                                   {name}
                                   {dietText ? <span className="tag plan">{dietText}</span> : null}
                                 </span>
                                 {paneAct}
+                                {swipeMark(paneSwipe)}
                               </div>
+                              {swipeLine('pane')}</>
                             ) : (
                             <div className="fo-bar">
                               {checkBtn}
@@ -28185,6 +28203,8 @@ export default function HostShellV2() {
                           const leave = (fn) => () => { commitPaid(); fn(); setFoodTune(null); };
                           const closeIt = () => { commitPaid(); setFoodTune(null); };
                           const swapCount = it.swappedFrom ? 'swapped' : alts.length + (alts.length === 1 ? ' swap' : ' swaps');
+                          const priceNow = priceLine(it, { real, perUnit: (event.foodPerUnit || {})[it.id], paidAt: (event.foodPaidQty || {})[it.id] || null });
+                          const paidLine = priceNow && priceNow.src === 'paid' ? priceNow : null;
                           const pmX = hasAmount ? portionMeter(it, foodPlan.guests, { planned: (() => { try { return attendanceBand(event).planned; } catch { return 0; } })() }) : null;
                           const body = (
                             <>
@@ -28232,9 +28252,9 @@ export default function HostShellV2() {
                                 // ASSUMPTION: "found" = a per-unit price typed in the found form (kept as event.foodPerUnit) that still makes the counted total, to the cent;
                                 //   "typed" = a counted total with no such price (an end of the range); the per-unit price then reads "about". The total is kept in cents so the line's product is true.
                                 // ASSUMPTION: the amount and total at the moment of paying are kept (event.foodPaidQty) so a later amount change can be said; a receipt-paid line has none and says nothing.
-                                const pl = priceLine(it, { real, perUnit: (event.foodPerUnit || {})[it.id], paidAt: (event.foodPaidQty || {})[it.id] || null });
-                                if (!pl || (pl.src === 'estimate' && !foodPlan.hasRealCount)) return null;
-                                const target = (real ? 'paid-' : 'found-') + it.id;   // the one editable price figure: the per-unit price, or once paid the paid total
+                                const pl = priceNow;
+                                if (!pl || pl.src === 'paid' || (pl.src === 'estimate' && !foodPlan.hasRealCount)) return null;
+                                const target = 'found-' + it.id;   // the one editable price figure: the per-unit price
                                 const inner = (
                                   <>
                                     <span className="ni-price-line" data-ni-price-line>{pl.text}</span>
@@ -28311,9 +28331,21 @@ export default function HostShellV2() {
                                   </div>
                                 </>
                               ) : null}
+                              {!priceStore && !got && !real && !it.skipped && !it.broughtByCommunity && it.item && !noKitchen && isStorePricesConfigured() ? (
+                                <button type="button" className="mini neu-prices" data-price-check aria-haspopup="dialog"
+                                  onClick={() => { commitPaid(); openShopPrices(); }}>{storeCheckFace}</button>
+                              ) : null}
                               {endsEl}
                               {conflictEl}
                               {paidEl}
+                              {/* ONCE PAID, THE BOX IS THE FIGURE (owner 12/29/2026 "Are these 2 the same?"): what the price line
+                                  still knows sits under it. */}
+                              {paidLine && (paidLine.note || paidLine.perText) ? (
+                                <div className="ni-price" data-ni-price data-ni-price-src="paid">
+                                  {paidLine.perText ? <p className="ni-price-note" data-ni-price-per>{paidLine.perText}</p> : null}
+                                  {paidLine.note ? <p className="ni-price-note" data-ni-price-note>{paidLine.note}</p> : null}
+                                </div>
+                              ) : null}
                               {/* A STORE'S OWN PRICE, LOOKED UP BY HER (owner 12/10, "can we pull prices from Total
                                   Wine?" — no public feed, and scraping is off the table). One link opens the store's own
                                   search for this item; the price she sees there, per unit, is typed back and the list
@@ -28416,11 +28448,14 @@ export default function HostShellV2() {
                             return (
                               <Fragment key={it.id}>
                                 {paneRow}
-                                <div className={'fopen fo-pane' + (got ? ' got' : '')} data-food-open={it.id} role="region" aria-label={name}>
+                                <div className={'fopen fo-pane' + (got ? ' got' : '') + (paneSwipe ? ' swiping' : '')} data-food-open={it.id} role="region" aria-label={name}
+                                  {...swipeOn('pane')} style={paneSwipe ? { '--sx': paneSwipe.dx + 'px' } : undefined}>
                                   <div className="fo-bar fo-pane-bar">
                                     <span className="fo-name">{name}</span>
                                     {paneAct}
+                                    {swipeMark(paneSwipe)}
                                   </div>
+                                  {swipeLine('pane')}
                                   <div className="ni">{body}</div>
                                   {foot}
                                 </div>
@@ -28525,6 +28560,8 @@ export default function HostShellV2() {
                               faster tapped directly). */}
                         </>
                       )}
+                      {(shopStore ? runLeft : activeAll.filter((it) => !(event.foodGot || {})[it.id])).length > 0
+                        && <p className="swipe-hint" data-swipe-hint="list">{swipeHint()}</p>}
                       {/* EVERY GROUP BOUGHT: the whole list is one line (owner,
                           render 8, 11/24/2026) until "Show the list". */}
                       {(() => {
