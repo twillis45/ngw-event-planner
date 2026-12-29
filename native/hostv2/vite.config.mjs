@@ -1,4 +1,5 @@
 import hostConfig from '../../hostv2/vite.config.js';
+import { cspPlugin } from '../../hostv2/cspPolicy.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -21,7 +22,10 @@ export default env => {
   appEnv.REACT_APP_NATIVE_DEBUG = process.env.REACT_APP_NATIVE_DEBUG === '0' ? '0' : '1';
   config.define['process.env'] = JSON.stringify(appEnv);
   config.build = { outDir: path.join(here, 'www'), emptyOutDir: true, target: 'safari17' };
-  config.plugins = config.plugins.filter(p => p.name !== 'ngw-offline-shell');
+  // The web config's policy was built from the web env: rebuild it from the
+  // values this bundle bakes, or connect-src blocks its own API and sign-in.
+  config.plugins = config.plugins.filter(p => !['ngw-offline-shell', 'ngw-csp'].includes(p.name));
+  config.plugins.push(cspPlugin(appEnv, env.command));
   config.plugins.push({ name: 'ngw-bundled-native-entry', transformIndexHtml: { order: 'pre', handler: html => html
     .replace('src="/src/main.jsx"', 'src="/../native/hostv2/runtime/bootstrap.js"')
     .replace(/<link[^>]+rel="manifest"[^>]*>/g, '') } });
