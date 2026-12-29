@@ -19,6 +19,7 @@ from typing import Optional
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
+from ..guest_notices import may_email
 from ..auth import require_planner
 from ..config import APP_BASE_URL
 from ..db import get_pool
@@ -198,8 +199,9 @@ async def invite_cohost(event_id: str, payload: CohostInvite, authorization: Opt
             await conn.execute("delete from public.event_cohosts where id=$1", created)
             raise HTTPException(429, "This event has sent today's co-host invites. Try again tomorrow.")
         cohosts = await _list(conn, event_id)
+        stopped = bool(created) and not await may_email(conn, event_id, email)
     emailed = False
-    if created and is_email_configured():
+    if created and not stopped and is_email_configured():
         name = (ev["name"] or "an event").strip()
         subject = f"You're invited to co-host {name[:80]}"
         result = None

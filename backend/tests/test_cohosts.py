@@ -44,6 +44,8 @@ class Conn:
     async def fetchval(self, q, *a):
         if "information_schema.columns" in q: return getattr(self.db, "roles_ready", False)
         if "to_regclass('public.event_cohosts')" in q: return True
+        if "to_regclass('public.email_stops')" in q: return True
+        if "from public.email_stops" in q: return 1 if (a[0], a[1]) in getattr(self.db, "stops", set()) else None
         if "to_regclass('public.rate_counters')" in q: return True
         if "insert into public.rate_counters" in q:
             self.db.counters[a[0]] = self.db.counters.get(a[0], 0) + 1
@@ -241,3 +243,10 @@ def test_only_the_host_sets_roles_and_a_cohost_reads_their_own(env):
     assert me["roles"] == {"money": False, "message": True, "runOfShow": True, "handOff": False}
     env.who["id"] = STRANGER
     assert env.c.get("/api/events/ev1/cohosts/me").status_code == 404
+
+
+def test_an_address_that_pressed_stop_is_invited_but_not_emailed(env):
+    env.db.stops = {("ev1", "cohost@example.test")}
+    r = invite(env, "CoHost@Example.test")
+    assert r.status_code == 200 and r.json()["emailed"] is False
+    assert env.sent == [] and len(env.db.rows) == 1
