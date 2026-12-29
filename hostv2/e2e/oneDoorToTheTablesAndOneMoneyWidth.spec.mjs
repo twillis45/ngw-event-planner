@@ -41,35 +41,33 @@ const boot = async (page, q = '?elegant=1') => {
 // always: Space never carries the ±, its Tables row opens Who sits where (the
 // row below; theDayTheRoomAndTheSeatsHaveTheirPages "Who sits where owns the
 // tables" drives the ± there).
-test('#18, ?parts=old: once a guest has said yes, Space routes to Who sits where for the tables', async ({ page }) => {
+// UPDATED 12/28/2026 (owner approved: Gear), both paths: Gear's Tables and seats row says the count and opens Who sits where; the ± is only there.
+// NO NEW HOME: "tables of 8" on the Gear side, and "· your number / · our estimate" beside the count (Who sits where says where the count came from).
+test('#18, ?parts=old: once a guest has said yes, Gear routes to Who sits where for the tables', async ({ page }) => {
   await boot(page, '?elegant=1&parts=old');
   await openSectionByName(page, 'Gear');
-  await sheetSettled(page);
-  const seat = page.locator('.sheet [data-seat-check]');
-  await expect(seat).toContainText('60 guests · tables of 8 · 8 tables')   // the rebuilt sheet's result line (12/15/2026);
-  await expect(seat.getByRole('button', { name: 'One more table' })).toHaveCount(0);
-  await expect(seat.getByRole('button', { name: 'One fewer table' })).toHaveCount(0);
-  await seat.locator('[data-seat-door]').click();
+  const view = page.locator('[data-view="space"]');
+  await expect(view.locator('[data-bring-source]')).toContainText('Sized for 60 guests');
+  await expect(view.locator('[data-gear-tables] .val')).toHaveText('8 tables');
+  await expect(view.getByRole('button', { name: /^One (table more|more table|fewer table|table fewer)$/ })).toHaveCount(0);
+  await view.locator('[data-gear-tables] button').click();
   await expect(page.locator('#sheet-title')).toHaveText('Who sits where');
-  // The one ± that sets the tables lives there.
   await expect(page.locator('.sheet').last()).toContainText('Use the ± to change it.');
 });
 
-test('#18, part pages: Space says the tables and routes to Who sits where; the ± is only there', async ({ page }) => {
+test('#18, part pages: Gear says the tables and routes to Who sits where; the ± is only there', async ({ page }) => {
   await boot(page);
   await openSectionByName(page, 'Gear');
-  await sheetSettled(page);
-  const space = page.locator('[data-parts-kit="space"]');
-  const row = space.locator('[data-part-rows="links"] [data-row="tables"]');
+  const view = page.locator('[data-view="space"]');
+  const row = view.locator('[data-gear-tables] button');
   await expect(row).toBeVisible();
-  await expect(row).toContainText('Set on Who sits where');
-  await expect(row.locator('.val')).toHaveText(/^\d+ tables? · (your number|our estimate)$/);
-  await expect(space.getByRole('button', { name: /^One (table more|more table|fewer table|table fewer)$/ })).toHaveCount(0);
+  await expect(row).toContainText('Who sits where');
+  await expect(row.locator('.val')).toHaveText(/^\d+ tables?$/);
+  await expect(view.getByRole('button', { name: /^One (table more|more table|fewer table|table fewer)$/ })).toHaveCount(0);
   await row.click();
   const seating = page.locator('[data-parts-kit="seating"]:not([data-under])');
   await expect(seating).toBeVisible();
   await expect(seating.locator('h1.lt')).toHaveText('Who sits where');
-  // The one ± that sets the tables lives there.
   await expect(seating.getByRole('button', { name: 'One table more' })).toBeVisible();
 });
 

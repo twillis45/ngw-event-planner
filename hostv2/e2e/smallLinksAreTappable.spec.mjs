@@ -87,14 +87,15 @@ test('the "Mid-range $…" tier and the Space rows are big enough to tap', async
   await use.evaluate((el) => el.scrollIntoView({ block: 'center' }));
   expect(await hitHeight(use), 'Mid-range $… tier').toBeGreaterThanOrEqual(44);
 
-  await openSectionByName(page, 'Gear');
+  // UPDATED 12/28/2026 (owner approved): the place-note rows are under Venue's About the place.
+  await openSectionByName(page, 'Venue');
   await settled(page);
-  await wholeSheet(page, 'space', 'Space & seats');
-  await page.locator('.sheet [data-about-toggle]').first().click();   // UPDATED 12/18/2026: the place-note rows are under About the place
+  await page.getByRole('button', { name: /About the place/ }).first().click();
+  await expect(page.locator('[data-about-place]')).toBeVisible();
   const row = page.getByRole('button', { name: /^Add note for / }).first();
   await row.scrollIntoViewIfNeeded();
   // A one-line row is only as tall as its text plus the BUTTON's own padding
   // (a wrapping row is tall either way), so the padding is what is checked.
-  expect(await row.evaluate((b) => parseFloat(getComputedStyle(b).paddingTop)), 'Space row padding').toBeGreaterThanOrEqual(6);
-  expect(await hitHeight(row), 'Space row').toBeGreaterThanOrEqual(32);
+  expect(await row.evaluate((b) => parseFloat(getComputedStyle(b).paddingTop)), 'place row padding').toBeGreaterThanOrEqual(6);
+  expect(await hitHeight(row), 'place row').toBeGreaterThanOrEqual(32);
 });
