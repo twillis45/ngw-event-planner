@@ -172,4 +172,4 @@ export async function fetchInviteOpens(eventId) {
 
 /** What the invite page says after saving the email choice. A stop is kept whatever is ticked and the page is never told of it
  *  (anyone can type any address), so an opt-in promises nothing about email. */
-export const emailSavedLine = (optedIn) => (optedIn ? 'Answers show here, even if no email arrives.' : 'Saved.');
+export const emailSavedLine = (optedIn) => (optedIn ? 'Saved. Answers always show here, even if no email arrives.' : 'Saved.');
