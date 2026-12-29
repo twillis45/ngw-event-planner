@@ -358,3 +358,5 @@ html[data-status-ink-text~="next"] [data-neu][data-neu][data-neu][data-neu] .boa
 [data-neu][data-neu][data-neu][data-neu] .srail-lg.is-open .srail-lgdot{ background-color:var(--neu-dot-open) !important; background-image:var(--neu-dot-open-face) !important; box-shadow:var(--neu-dot-open-shadow) !important; }
 /* A tile's mark sits in its corner, clear of the icon at the narrowest tile (360). */
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row::after{ top:calc(var(--neu-sp-gapTight) / 2) !important; right:calc(var(--neu-sp-gapTight) / 2) !important; }
+/* Over budget's mark sits level with its figure by offset, not by a transform, so its pixels are where its box says. */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .gk .partpage[data-part="money"] .parthero .fig.warn::before{ top:calc(50% - var(--neu-dot-mark-size) / 2) !important; transform:none !important; }
