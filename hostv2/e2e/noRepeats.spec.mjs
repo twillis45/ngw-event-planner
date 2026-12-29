@@ -70,10 +70,15 @@ for (const [look, q] of LOOKS) for (const size of SIZES) {
     if (look === 'flat') { await expect(page.locator('[data-side-prog]')).toHaveText(/^(All \d+|\d+ of \d+) sections done$/); return; }
     // the depth look: no heading over the tiles at all (owner 12/29/2026); the group keeps a name for a screen reader
     const group = page.locator('.srail .srail-g:has(.srail-prog)');
-    await expect(group).toHaveAttribute('aria-label', 'Your plan');
-    await expect(group.locator('.srail-row:visible').first()).toBeVisible();
-    await expect(page.locator('[data-side-prog]')).toHaveCount(0);
-    await expect(group.locator('.srail-t:not(.srail-gt):visible')).toHaveCount(0);
+    const none = async () => {
+      await expect(group).toHaveAttribute('aria-label', 'Your plan');
+      await expect(page.locator('[data-side-prog]')).toHaveCount(0);
+      await expect(group.locator('.srail-t:not(.srail-gt):visible')).toHaveCount(0);
+    };
+    await none();   // on Your plan
+    await go(page, 'next');
+    await expect(group.locator('.srail-row:visible').first(), 'the keys are there, under no heading').toBeVisible();
+    await none();
   });
   if (w >= 1024 && look === 'depth') test(`"Your plan" heads the middle column, not the panel — ${tag}`, async ({ page }) => {
     await boot(page, size, q);

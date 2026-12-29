@@ -29,7 +29,7 @@ const boot = async (browser, createdAt) => {
   return { ctx, page };
 };
 const openPanel = async (page) => {
-  if (!(await page.locator('[data-yp-prog]').isVisible())) await page.locator('[data-side-prog]').click();
+  if (!(await page.locator('[data-yp-prog]').isVisible())) await page.locator('.srail [data-shell-place="plan"]').click();   // the sidebar has no heading over its keys (owner 12/29/2026): the Your plan row is the door
   await page.waitForTimeout(500);
   if (await page.locator('#whats-counted').getAttribute('inert') !== null) await page.locator('[data-yp-prog]').click();
   await expect(page.locator('#whats-counted')).not.toHaveAttribute('inert', '');
