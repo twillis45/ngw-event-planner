@@ -149,13 +149,14 @@ for (const vp of VPS) test(`${vp.width}x${vp.height}: every extra door is there 
   const pg = await read(page, 'page');
   for (const list of [rail, pg]) {
     expect(list.doors.some((d) => d.id === 'more'), 'no More tile').toBe(false);
-    // the page beside the sidebar leaves the sidebar's own doors to the sidebar (owner 12/26/2026)
-    const want = list === pg ? EXTRAS.filter((x) => !SIDEBAR_DOORS.includes(x)) : EXTRAS;
-    expect(list.doors.map((d) => d.id), 'every extra door is present, after the others').toEqual(expect.arrayContaining(want));
-    if (list === pg) expect(list.doors.filter((d) => SIDEBAR_DOORS.includes(d.id)), 'not drawn again beside the sidebar').toEqual([]);
+    // the sidebar's own doors stand at its foot, so neither list draws them again (owner 12/26/2026; 12/28/2026 for the rail's list)
+    expect(list.doors.map((d) => d.id), 'every extra door is present, after the others').toEqual(expect.arrayContaining(EXTRAS.filter((x) => !SIDEBAR_DOORS.includes(x))));
+    expect(list.doors.filter((d) => SIDEBAR_DOORS.includes(d.id)), 'not drawn again beside the sidebar').toEqual([]);
     expect(list.doors.findIndex((d) => d.id === 'meaning'), 'the extras come last').toBeGreaterThan(list.doors.findIndex((d) => d.id === 'split'));
   }
   expect(await page.locator('[data-yp-more]').count()).toBe(0);
+  await expect(page.locator('.srail-row[aria-label="Feeling stuck?"]'), 'at the foot').toHaveCount(1);
+  await expect(page.locator('.srail-row[data-settings-key]'), 'at the foot').toHaveCount(1);
   await ctx.close();
 });
 for (const vp of [{ width: 390, height: 844 }, { width: 820, height: 1180 }]) {

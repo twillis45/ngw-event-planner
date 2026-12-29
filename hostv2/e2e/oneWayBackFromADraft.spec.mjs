@@ -116,6 +116,8 @@ test('"‹ Sections" is on a section, and not on sheets that are not one', async
   // Your plans is a list of plans, not a section of this one.
   const rail = page.locator('.srail-row[aria-label="This event"]');
   if (await rail.count()) await rail.first().click();
+  // the sidebar's plan name is the door to her plans (no ☰ beside it, owner 12/28/2026)
+  else if (await page.locator('[data-shell-plan]').isVisible()) await page.locator('[data-shell-plan]').click();
   // A tall iPad's events list opens from the board's title (11/22/2026).
   else if (await page.locator('[data-tt-title]').count()) await openEventsSheet(page);
   else {

@@ -1815,16 +1815,13 @@ export default function HostShellV2() {
   // ONE FLAG for "the Next step's panel is drawn under or beside the question": the sidebar shell. Read by the dn spot, the ribbon strip, the Then cap (three rows) and the panel's Calls row.
   const nextPanel = shellSide;
   const shortSide = shellSide && navMode === 'short-rail';
-  // On the iPad (1024-1279) the sidebar is the menu, so the pane's header draws
-  // no ☰ beside it (live check 12/4/2026, theIpadPaneSaysWhatItShows). From
-  // 1280 the ☰ stays: the Menu sheet is pinned there (theShellListsWearTheFrame).
-  const sideIsTheMenu = shellSide && bp !== 'desktop';
   // ONE MENU PER LAYOUT (owner 12/4/2026: "Fixes have to be systematic"). Every
   // board header's ☰ (Next step, Your plan, The Day, After) reads this one flag:
   // it is drawn only where nothing else on screen is the menu. The tall header
-  // (phone tabs or pill, the tall iPad's bar) and the iPad's sidebar are.
+  // (phone tabs or pill, the tall iPad's bar) and the sidebar are, at every width
+  // (owner 12/28/2026, "Sidebar only": from 1280 the ☰ repeated the sidebar).
   // Where it is not drawn, the header keeps its Sample line on its own.
-  const headerMenu = !ttHead && !sideIsTheMenu;
+  const headerMenu = !ttHead && !shellSide;
   const shellOn = shellTabs || shellSide || shellPane;
   useEffect(() => {
     if (splash === 'up') {
@@ -14245,14 +14242,15 @@ export default function HostShellV2() {
                   {quietPane ? <><span>Plan parts</span>{partsStands && <span className="srail-n">{planPartsCount(shellRibbon)}</span>}<Glyph name="chevron" size={12} /></> : deskSide ? 'Your plan' : 'Your plan · ' + shellHandledLine()}
                 </button>
               ) : <div className="shelf-label srail-t">{g.title}</div>}
+              {/* The sidebar's foot carries SIDEBAR_DOORS, so no row here says them again (owner 12/28/2026, "remove the repeats"). */}
               {railTiles ? tileGroups.map((tg, ti) => (
                 <Fragment key={tg.title}>
                   {ti > 0 && <div className="shelf-label srail-t srail-gt" data-plan-group>{tg.heading}</div>}
-                  {tg.doors.map(tileDoor)}
+                  {tg.doors.filter((d) => !SIDEBAR_DOORS.includes(d.k)).map(tileDoor)}
                 </Fragment>
               )) : (<>
               {shellOn && gi === 0 && shellLooseParts().map((p) => railPart(p))}
-              {g.rows.map((r) => railRow(r))}
+              {g.rows.filter((r) => !SIDEBAR_DOORS.includes(r.k)).map((r) => railRow(r))}
               </>)}
               {railTiles && gi === 0 && present.size > 0 && (
                 <div className="srail-legend" data-plan-legend role="group" aria-label="What the lights mean">
@@ -14284,12 +14282,12 @@ export default function HostShellV2() {
               <span className="srail-l">Search</span>
             </button>
             </>)}
-            <button className="srail-row" data-shell-row={shellOn ? '' : undefined} aria-label="Feeling stuck?" title="Feeling stuck?" onClick={() => { setShellMenu(false); setSheet({ kind: 'help' }); }}>
+            <button className={'srail-row' + (sheet && sheet.kind === 'help' ? ' on' : '')} aria-current={sheet && sheet.kind === 'help' ? 'page' : undefined} data-shell-row={shellOn ? '' : undefined} aria-label="Feeling stuck?" title="Feeling stuck?" onClick={() => { setShellMenu(false); setSheet({ kind: 'help' }); }}>
               {sectionIcon('help')}
               <span className="srail-l">Feeling stuck?</span>
             </button>
             {/* Settings, one tap (owner 12/13: the header's "You and settings" lives in an app bar this shell hides, so Settings was reachable only through Search). */}
-            <button className="srail-row" data-settings-key data-shell-row={shellOn ? '' : undefined} aria-label="Settings" title="Settings" onClick={() => { setShellMenu(false); setSheet({ kind: 'settings' }); }}>
+            <button className={'srail-row' + (sheet && sheet.kind === 'settings' ? ' on' : '')} aria-current={sheet && sheet.kind === 'settings' ? 'page' : undefined} data-settings-key data-shell-row={shellOn ? '' : undefined} aria-label="Settings" title="Settings" onClick={() => { setShellMenu(false); setSheet({ kind: 'settings' }); }}>
               {sectionIcon('settings')}
               <span className="srail-l">Settings</span>
             </button>

@@ -3,7 +3,7 @@
 // write the key src/lib/analytics.js honors, say plainly what is (not) sent,
 // survive a reload, and turn back on. Red-proofed against the shell without
 // the row (nothing to press).
-import { test, expect } from './fixtures.mjs';
+import { test, expect, openMenuDoor } from './fixtures.mjs';
 
 const KEY = 'ngw-analytics-optout';
 
@@ -26,11 +26,8 @@ const boot = async (page) => {
 const openSettings = async (page) => {
   const header = page.locator('[aria-label="You and settings"]').first();
   if (await header.count() && await header.isVisible()) await header.click();
-  else {
-    await page.locator('[aria-label="Menu"]').first().click();
-    await page.waitForTimeout(600);
-    await page.locator('.navrow', { hasText: 'You & settings' }).first().click();
-  }
+  // no ☰ beside the sidebar (owner 12/28/2026, "Sidebar only"): the door is wherever this layout keeps it
+  else await openMenuDoor(page, 'You & settings');
   await expect(page.locator('#sheet-title')).toHaveText('You & settings', { timeout: 8000 });
 };
 

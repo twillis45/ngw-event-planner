@@ -17,6 +17,7 @@
 // either is answered below; nothing leaves the machine.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
+import { openMenuDoor } from './fixtures.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_RSVPSYNC_PORT || 5277));
 const PROJECT = 'https://rsvpsync.supabase.co';
@@ -94,11 +95,8 @@ const boot = async (page) => {
 const openSettings = async (page) => {
   const header = page.locator('[aria-label="You and settings"]').first();
   if (await header.count() && await header.isVisible()) await header.click();
-  else {
-    await page.locator('[aria-label="Menu"]').first().click();
-    await page.waitForTimeout(600);
-    await page.locator('.navrow', { hasText: 'You & settings' }).first().click();
-  }
+  // no ☰ beside the sidebar (owner 12/28/2026, "Sidebar only"): the door is wherever this layout keeps it
+  else await openMenuDoor(page, 'You & settings');
   await expect(page.locator('#sheet-title')).toHaveText('You & settings', { timeout: 8000 });
 };
 
