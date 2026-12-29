@@ -89,6 +89,18 @@ export function guestCountFor(event) {
 }
 
 /**
+ * THE NUMBER THE PLAN IS FOR, as a page states it (12/29/2026): Guests read "Planning for 24" over 45 names while Food and
+ * Money were sized for 45. A list longer than the typed count is the count; a shorter one, a headcount plan and a locked
+ * count keep the typed number. Null when there is none.
+ */
+export function plannedFor(event) {
+  const ev = event || {};
+  const { count } = guestCountFor(ev);
+  if (ev.guestMode === 'count' || ev.guestCountLocked === true) return count;
+  return Math.max(count || 0, rosterPeople(ev.guests)) || null;
+}
+
+/**
  * May this number be stated OUTWARD — to a vendor, on an invite, in a brief?
  *
  * The twin of startTimeIsConfirmed, and unknown resolves the same way: only a

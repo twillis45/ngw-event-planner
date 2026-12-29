@@ -1221,6 +1221,9 @@ export function openFoodChoices(event, plan) {
     && picks[c.id] == null && !decisionSettledByData(event, c));
 }
 export { isDietaryChoice };
+/** THE MENU CALLS among the open ones: not how the food happens, not diets or allergies. The food reason said "5 menu choices left"
+ *  over a menu step reading "3 to decide" (12/29/2026); both read this. */
+export const menuCallsIn = (open, approachId) => (open || []).filter((c) => c && c.id !== approachId && !isDietaryChoice(c));
 
 // ─── THE MENU COUNT IS ONE COUNT (Wanda audit P0-12, 11/22/2026) ─────────────
 // The Plan tab counted the host's picks over every authored choice ("4 open",

@@ -12,7 +12,7 @@
 import { useEffect, useState } from 'react';
 import PartPage, { PartRows, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { VENDORS_PART, vendorsPathState } from '@app/lib/partPaths';
-import { vendorDepositOwed } from '@app/lib/workstreams';
+import { vendorDepositOwed, isVendorNamed } from '@app/lib/workstreams';
 import { vendorsEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { raiseCounts } from '@app/lib/surfaceRegistry';
 import { engineGo } from './partsEngine.js';
@@ -139,7 +139,7 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
       view, strip,
       hero: cover
         ? { label: [cover.hired ? cover.hired + ' hired' : '', cover.diy ? cover.diy + ' you’re doing' : ''].filter(Boolean).join(' · ') || VENDORS_TITLE, figure: cover.covered + ' of ' + cover.roles + ' covered' }
-        : { label: VENDORS_TITLE, figure: hired.length ? hired.length + ' hired' : vendorsEmptyHeadline().figure },
+        : { label: VENDORS_TITLE, figure: hired.some(isVendorNamed) ? hired.filter(isVendorNamed).length + ' hired' : vendorsEmptyHeadline().figure },
       after: <HiringRoles rows={roleRows} extras={extras} helping={helping.map((v) => ({ id: v.id, name: v.name, category: v.category }))} said={said} a={a} conflicts={conflicts} onSuggest={() => setNeuView('suggest')} />,
     };
   })();

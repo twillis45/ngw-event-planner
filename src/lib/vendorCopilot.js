@@ -53,6 +53,7 @@ import { daysUntil } from './dates';
 // `committed` gate below was a private 4-value list that omitted 'Paid'.
 import { isVendorBooked } from './workstreams';
 import { guestTally } from './guestTally';
+import { vendorBalance } from './vendorMoney';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 1. Context builder — assembles the grounded "facts" object passed to BOTH
@@ -276,7 +277,7 @@ function buildTemplatedDraft(ctx) {
 
   switch (next.sourceCategory) {
     case 'financial':
-      lines.push(`I'm following up on the outstanding balance${v.cost ? ` ($${v.cost.toLocaleString()})` : ''}. Could you confirm receipt of payment or the best way to send it?`);
+      lines.push(`I'm following up on the outstanding balance${vendorBalance(v) > 0 ? ` ($${vendorBalance(v).toLocaleString()})` : ''}. Could you confirm receipt of payment or the best way to send it?`);
       break;
     case 'documents':
       lines.push(`Could you send over the signed contract when you have a moment? I want to make sure we have a clean booking record on file.`);

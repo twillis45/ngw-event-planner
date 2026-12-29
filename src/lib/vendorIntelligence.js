@@ -45,6 +45,7 @@ import { daysUntil } from './dates';
 // is a module cycle — safe because neither side calls the other at module-eval
 // time, only inside functions. Do not move a call to top level.
 import { isVendorBooked, isVendorConfirmed } from './workstreams';
+import { vendorBalance } from './vendorMoney';
 import { SCHEDULE, SCHEDULE_WORD, THE_SCHEDULE } from './scheduleWords';
 
 // ── Tiny date utils (deliberately self-contained — no import from elsewhere) ──
@@ -483,8 +484,8 @@ export function getVendorChallengeSummary(vendor, event) {
   // TRACKED?". With no payDueDate on file — which is the DEFAULT for every vendor
   // the app scaffolds — the answer is no. That is precisely 'not_tracked', and
   // untracked now blocks an all-clear and escalates as the event nears.
-  else if (depositPaid && !balancePaid && (cost - (vendor.depositAmt || 0)) > 0 && !vendor.payDueDate) {
-    const owed = Math.max(0, cost - (vendor.depositAmt || 0));
+  else if (depositPaid && !balancePaid && vendorBalance(vendor) > 0 && !vendor.payDueDate) {
+    const owed = vendorBalance(vendor);
     financial = { level: 'not_tracked', note: `Deposit paid; $${owed.toLocaleString()} balance has no due date on file.` };
   }
   else if (depositPaid) financial = { level: 'safe', note: 'Deposit paid; balance pending.' };
@@ -995,9 +996,7 @@ export function getActionableNextStep(nextAction, vendor) {
 
   // ── Closeout / financial — actually pay the balance ──
   if ((cat === 'closeout' || cat === 'financial') && !vendor.balancePaid && vendor.depositPaid) {
-    const balanceAmt = vendor.cost && vendor.depositAmt ? vendor.cost - vendor.depositAmt
-                     : vendor.cost ? vendor.cost
-                     : 0;
+    const balanceAmt = vendorBalance(vendor);
     return {
       kind: 'payment',
       ctaLabel: 'Send payment',

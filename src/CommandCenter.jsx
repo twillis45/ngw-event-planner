@@ -29,6 +29,7 @@ import { isSolemnEvent } from './lib/solemn';
 import { guestCountFor } from './lib/guestCountFor';
 import { tripKind } from './lib/tripCopy';
 import { budgetFor } from './lib/budgetFor';
+import { vendorBalance } from './lib/vendorMoney';
 import { hostSpending } from './lib/hostSpending';
 import { useState, useEffect, useMemo } from 'react';
 import { color, space, type, radius, elevation, edge } from './design/tokens';
@@ -3661,7 +3662,7 @@ export function _selectEventNextActionInner(event, prices = null) {
   // Tier 4: vendor — overdue payment first, then unconfirmed near event
   const vendors = event.vendors || [];
   const overduePayVendor = vendors
-    .filter(v => v.payDueDate && !v.balancePaid && (v.cost || 0) > 0)
+    .filter(v => v.payDueDate && vendorBalance(v) > 0)
     .map(v => ({ v, days: daysFrom(v.payDueDate) }))
     .filter(x => x.days !== null && x.days < 0)
     .sort((a, b) => a.days - b.days)[0];
@@ -3674,7 +3675,7 @@ export function _selectEventNextActionInner(event, prices = null) {
       title: `Send payment to ${v.name || 'this vendor'}${/\.$/.test(v.name || '') ? '' : '.'}`,
       // Declared (cause 1, part 2): the noun comes from this vendor's category.
       askKind: 'vendor-pay', vendorId: v.id,
-      consequence: `Balance was due ${daysWord(od)} ago${v.cost ? ` (${fmtMoney0(v.cost)})` : ''}. Late payments can affect how the vendor prioritizes your event — better to settle now.`,
+      consequence: `Balance was due ${daysWord(od)} ago (${fmtMoney0(vendorBalance(v))}). Late payments can affect how the vendor prioritizes your event — better to settle now.`,
       // Sprint 60.B: issue-specific CTA. Lands inside the payment section.
       primaryCta: 'Pay now',
       primaryRoute: { tab: 'Vendors', vendorId: v.id, vendorSection: 'payment' },

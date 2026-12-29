@@ -6,7 +6,7 @@
 // now. Every value is read from the lib the old sheet already reads, so the
 // page and the sheet never disagree (UX_11 rule 12).
 import { moneyFigures, moneyText } from './moneyFigures';
-import { foodApproach, whoCooksCallId, openFoodChoices, dietaryNoted, allergiesNoted, isDietaryChoice, getPlaybook, playbookFoodPlan } from './playbooks';
+import { foodApproach, whoCooksCallId, openFoodChoices, dietaryNoted, allergiesNoted, isDietaryChoice, menuCallsIn, getPlaybook, playbookFoodPlan } from './playbooks';
 import { boardDecisionND } from './decisionND';
 import { decisionIdentityFor } from './selectedAction';
 import { actionRoute } from './taskRoute';
@@ -113,7 +113,7 @@ export function foodPathState(ev, plan, { noKitchen = false } = {}) {
   const approachCall = approachId ? ((plan && plan.choices) || []).find((c) => c && c.id === approachId) || null : null;
   const approach = safe(() => foodApproach(ev), {});
   const open = safe(() => openFoodChoices(ev, plan || null), []) || [];
-  const menuOpen = open.filter((c) => c && c.id !== approachId && !safe(() => isDietaryChoice(c), false)).map((c) => c.id);
+  const menuOpen = menuCallsIn(open, approachId).map((c) => c.id);
   const counts = safe(() => dietCountsFor(ev), {});
   const dietLine = Object.keys(counts).map((k) => [k, Number(counts[k]) || 0]).filter(([, n]) => n > 0)
     .slice(0, 2).map(([k, n]) => n + ' ' + String(k).toLowerCase()).join(' · ');
@@ -352,8 +352,10 @@ export function vendorsPathState(ev) {
     const flags = (ev && ev.vendorDiy) || {};
     const plan = buildVendorPlan(ev);
     const rows = plan && plan.relevant ? plan.categories.filter(Boolean) : [];
-    const diy = rows.filter((r) => flags[r.category] && !r.vendorId).map((r) => r.category);
-    return { roles: rows.length, hired: rows.filter((r) => r.vendorId).length, diy };
+    // Someone named is on the role (isVendorNamed): an empty slot read "1 hired · 1 of 4 covered" (12/29/2026).
+    const named = new Set(all.filter(isVendorNamed).map((v) => v.id));
+    const diy = rows.filter((r) => flags[r.category] && !named.has(r.vendorId)).map((r) => r.category);
+    return { roles: rows.length, hired: rows.filter((r) => named.has(r.vendorId)).length, diy };
   }, { roles: 0, hired: 0, diy: [] });
   const diyRoles = cover.diy;
   return {

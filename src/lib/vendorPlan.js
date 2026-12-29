@@ -25,6 +25,7 @@ import { vendorUnit, unitSpan } from './vendorUnit';
 import { spanNights } from './dates';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+const wordsOnly = (v) => (typeof v === 'string' && v ? v : null);
 const fmt = (n) => '$' + Math.round(Math.abs(n)).toLocaleString();
 
 // ONE ROLE MAPPING (owner 12/10, HR workflow; Buttercream): which playbook role a vendor's category sits under. Every
@@ -200,7 +201,8 @@ export function buildVendorPlan(event, opts = {}) {
       checkFirst: heldVenue && normalizeCategory(cat.category) === 'catering' ? checkBeforeBooking(heldVenue) : null,
       requiredByChoice: catererChosen && normalizeCategory(cat.category) === 'catering' ? approach.pick : null,
       when: cat.when || null,
-      altToDIY: resolveAnsweredCopy(cat.altToDIY, cat.copyByAnswer, ev) || null,
+      // Words only: some playbooks author true/false ("can be done yourself"), and four reunion roles read "or true".
+      altToDIY: wordsOnly(resolveAnsweredCopy(cat.altToDIY, cat.copyByAnswer, ev)),
       costUnit: perGuest ? ('per guest' + (unit.per ? ' per ' + unit.per : '')) : 'flat',
       baseRange: range,
       estimateLow,

@@ -7,7 +7,8 @@ const pad = (n) => String(n).padStart(2, '0');
 
 /** "8:14 PM" → 1214. Null on anything else — we never guess at a time we cannot read. */
 export function parseClock(s) {
-  const t = String(s || '').trim();
+  // Sample vendors carry their arrival with its date ("2026-06-27 09:00"); it was shown raw (12/29/2026).
+  const t = String(s || '').trim().replace(/^\d{4}-\d{2}-\d{2}[ T](?=\d{1,2}:\d{2}$)/, '');
   let m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(t);
   if (m) {
     let h = Number(m[1]) % 12;

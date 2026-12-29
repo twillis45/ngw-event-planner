@@ -882,13 +882,7 @@ const stayRowsFor = (ev) => (Array.isArray(ev && ev.lodging) ? ev.lodging : [])
   .filter((r) => r && typeof r === 'object' && (String(r.address || '').trim() || String(r.who || '').trim()))
   .map((r, i) => ({ id: r.id || 'stay-' + i, address: String(r.address || '').trim(), who: String(r.who || '').trim(), notes: String(r.notes || '').trim() }));
 
-const fmt12h = (t) => {
-  const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '').trim());
-  if (!m) return String(t || '').trim();
-  const h = Number(m[1]);
-  if (h > 23) return String(t).trim();
-  return (h % 12 || 12) + ':' + m[2] + (h >= 12 ? ' PM' : ' AM');
-};
+const fmt12h = (t) => clock12(t) || String(t || '').trim(); // the one clock reader (lib/clock)
 
 // ── A SECTION ON ITS OWN PANEL (owner ruling 25, 11/21/2026: "W1"; dark too
 // since 11/22/2026) ──
